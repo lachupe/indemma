@@ -7,9 +7,9 @@ area: "presentation/houses"
 renamed_from: []
 owner: "unassigned"
 landed: "04214db2f857 2026-12-04"
-stage: "shots"
+stage: "user"
 branch: "fix/building-walls-768"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verified by shots 2026-12-07: yes: one drawing per house. Standing in 110566, its own room is cut open with its white walls, and the neighbour 110630 to the east shows only its elven house m"
 ---
 
 # FIX.768 — A neighbour house room seen from inside draws its house model inside the room's white walls: the house drawn twice (110566, 110630)
@@ -74,3 +74,15 @@ Forbid: union_rooms( without building_of. Rule tests and the header check: tests
 Measure (side stage on a world copy, release map, base 0c85ac518 vs branch): 983 lists, 123 changed (90 shrink, 33 grow: three buildings whose
 rooms a way joins, now one list each); 110566's own walls [110566, 110630] -> [110566], the party wall keeps both; lists reaching into another
 building 90 -> 0; T0-T10 0 on both, unproven 4 on both (FIX.799's). Waits for the bake (header inside_only); no capture taken.
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.768/2026-12-07-110566-play-north.png
+- <keep>/finds/after-pictures/FIX.768/2026-12-07-110566-play-south.png
+- <keep>/finds/after-pictures/FIX.768/2026-12-07-110566-overview.png
+- <keep>/finds/after-pictures/FIX.768/2026-12-07-110566-close.png
+- <keep>/finds/after-pictures/FIX.768/2026-12-07-110630-play-north.png
+- <keep>/finds/after-pictures/FIX.768/2026-12-07-110630-play-south.png
+- <keep>/finds/after-pictures/FIX.768/2026-12-07-110630-overview.png
+- <keep>/finds/after-pictures/FIX.768/2026-12-07-110630-close.png

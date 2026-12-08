@@ -128,14 +128,14 @@ func check_warning_rules() -> void:
 	room.call("2", 1, {"west": ["1", []], "east": ["3", []], "south": ["4", []]}, open_land)
 	room.call("3", 2, {"west": ["2", []]}, {"ridable": "NOT_RIDABLE", "sundeath": "SUNDEATH", "portable": "NOT_PORTABLE"})
 	room.call("4", 1, {}, open_land)
-	check(not map.discovery.troll and not map.discovery.portal_signs and not bool(DiscoveryOptions.DEFAULTS[DiscoveryOptions.PORTAL_SIGNS]),
+	check(not DiscoveryPolicy.of(map).troll and not DiscoveryPolicy.of(map).portal_signs and not bool(DiscoveryOptions.DEFAULTS[DiscoveryOptions.PORTAL_SIGNS]),
 		"As shipped: not a troll, the portal's signs off")
 	check(Array(RoomExits.sign_kinds(map, "1", "east")) == [SignKit.CLIMB, SignKit.FALL, SignKit.DAMAGE, SignKit.NO_FLEE],
 		"A way's own flags: climb, fall, damage, no flee: %s" % [RoomExits.sign_kinds(map, "1", "east")])
 	check(Array(RoomExits.sign_kinds(map, "2", "east")) == [SignKit.NO_RIDE], "Into a room no horse is ridden in: no riding alone: %s" % [
 		RoomExits.sign_kinds(map, "2", "east")])
-	map.discovery.troll = true
-	map.discovery.portal_signs = true
+	DiscoveryPolicy.of(map).troll = true
+	DiscoveryPolicy.of(map).portal_signs = true
 	check(Array(RoomExits.sign_kinds(map, "2", "east")) == [SignKit.NO_RIDE, SignKit.SUNDEATH, SignKit.NO_PORTAL],
 		"and for a troll the sun's, with the option the portal's: %s" % [RoomExits.sign_kinds(map, "2", "east")])
 	check(RoomExits.sign_kinds(map, "3", "west").is_empty(), "None on the way out of those rooms: %s" % [RoomExits.sign_kinds(map, "3", "west")])

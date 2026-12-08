@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "84edf4d3dfb2 2026-12-05"
 stage: "shots"
 branch: "perf/dim-setting-1205"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (needs the user's Windows GPU load; 5060 is the GPU): is the GPU load low when the window is idle or unfocused (Dim when unused 10/30/Off)?"
 ---
 
 # PERF.53 — The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a 60 fps cap): measure the frame's GPU passes and stop drawing what does not change
@@ -76,3 +76,8 @@ window.dim_rate (owner UnseenWindow.pace), drawn_check tests/graphics_settings_s
 beside the frame cap the way the other rows are (add_row), no layout change (fix/ui-fit-918 reworks the layout). The
 "Out of use" paragraph of unseen_window.gd's header removed by the no-comments rule; its content is in the fact rows
 window.unseen_draw and window.dim_rate and in slice (a) above.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: '5060' in the words is the GPU (RTX 5060 Ti), not a room; the four pictures of room 5060 A Patch of Brush (play-north, play-south, overview, close) are capture-machine stills whose fps line (19-63 fps) says nothing about GPU load while idle or unfocused on the user's machine
+Missing view: no room view answers it: GPU load of an idle and of an unfocused window (Dim when unused 10/30/Off) on the user's Windows machine with the RTX 5060 Ti at a 60 fps cap; per-pass GPU times of a still view by the profiling tools

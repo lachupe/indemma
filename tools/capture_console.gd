@@ -93,7 +93,12 @@ func run() -> void:
 			push_error(why)
 			quit(1)
 			return
-		BakedFixture.use(folder)
+		await BakedFixture.within(folder, serve.bind(map_path, plan, out, fixed, booted, script_path, inbox, true))
+		return
+	await serve(map_path, plan, out, fixed, booted, script_path, inbox, false)
+
+func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, booted: int, script_path: String, inbox: String, reload: bool) -> void:
+	if reload:
 		app.startup_watch.begin_load(map_path, str(plan["load"]))
 		while app.loading: await process_frame
 	console = CaptureConsole.new(app, self, out)

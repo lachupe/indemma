@@ -54,7 +54,7 @@ class Layout:
         from bake.room_facts.reads import room_token, touch
         if self._spaces is None:
             self._spaces = {}
-            for rid in sorted(self.rooms, key=int):
+            for rid in sorted(self.rooms):
                 self._spaces.setdefault(dict.__getitem__(self.rooms, rid).get("space", WORLD), []).append(rid)
         if space != WORLD:
             touch(room_token(SPACE, space))

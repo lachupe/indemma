@@ -139,8 +139,11 @@ model's raw size means:
 whole, then by parts) and pools every model under `assets/creatures` whose file or folder words match the
 archetype's `models` words (`exclude` drops some); a name picks one of the pool by hash, so a creature always looks
 the same, and models named by a word of the creature's own name win ("a white horse" gets Horse_White). With no
-model, a declared `stand_in` is drawn, else the neutral townsfolk, else (`fallback: false`) a silhouette from
-`assets/creatures/silhouettes` (`tools/make_silhouettes.gd`). `LOOK_KEYS` (`body_tint`, `clips`, `rise`, `turn`,
+model, a declared `stand_in` is drawn, else the neutral townsfolk, else (`fallback: false`) its silhouette. Every
+archetype and the townsfolk name a `silhouette` of the closed list `Silhouettes.SHAPES`
+(`src/runtime/bodies/silhouettes.gd`, made in code at first use, no files; model path `silhouette:<shape>`): a beast's
+fallback and every figure's stand-in while its body loads (PERF.3). World pieces' loading stand-ins are `StandIns.SHAPES`,
+each model file's shape and box in `data/render/model_stand_ins.json` (written by `tools/model_stand_ins.gd`). `LOOK_KEYS` (`body_tint`, `clips`, `rise`, `turn`,
 `girth`) belong to one model. Bodies that ship no clips borrow the Universal Animation Library's
 (`assets/animations`) through `RetargetedBody`, which knows Meshy's and Tripo's auto-rig bone names.
 

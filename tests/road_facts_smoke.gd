@@ -51,7 +51,7 @@ func check_map(map_path: String) -> void:
 	check(rooms.size() >= 3000, "the map has its road rooms: %d, %d of them standing on a cell, %d near a secret door" % [
 		rooms.size(), int(input.stats["centred"]), int(input.stats["sensitive"])])
 	check(int(input.stats["rooms"]) == rooms.size(), "every road room has baked offsets: %d of %d" % [int(input.stats["rooms"]), rooms.size()])
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var doors: Array[Array] = []
 	for id: String in catalogue.rooms:
 		var exits: Dictionary = catalogue.rooms[id]["exits"]
@@ -80,7 +80,7 @@ func check_map(map_path: String) -> void:
 func compare(catalogue: MapCatalogue, overlay: MapOverlay, rooms: PackedStringArray, input: GroundInput,
 		what: String, timed: bool) -> void:
 	var layout: MapLayout = catalogue.layout
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var every := Color(1, 1, 1, 1)
 	var live: Node3D = WorldTerrainScript.new()
 	var differ: PackedStringArray = []

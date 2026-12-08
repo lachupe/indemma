@@ -64,8 +64,12 @@ func run() -> void:
 		push_error("The map did not load")
 		quit(2)
 		return
-	if not HeadlessWorld.argument("relief", "").is_empty():
-		await merge_relief(self, app, HeadlessWorld.argument("relief", ""))
+	if HeadlessWorld.argument("relief", "").is_empty():
+		await survey_and_report()
+	else:
+		await merge_relief(self, app, HeadlessWorld.argument("relief", ""), survey_and_report)
+
+func survey_and_report() -> void:
 	var rooms: Array[String] = []
 	for id: String in HeadlessWorld.argument("rooms", ",".join(ROOMS)).split(",", false):
 		rooms.append(id)
@@ -74,19 +78,21 @@ func run() -> void:
 	var all: Array[Dictionary] = await survey(self, app, rooms, count)
 	quit(1 if report(all, threshold) > 0 else 0)
 
-static func merge_relief(tree: SceneTree, explorer: Node3D, path: String) -> void:
+static func merge_relief(tree: SceneTree, explorer: Node3D, path: String, then: Callable) -> void:
 	var app: MapExplorer = explorer as MapExplorer
 	var folder: String = BakedFixture.folder_for("figures_relief")
 	var why: String = BakedFixture.bake(app.map_path, path, folder)
 	if not why.is_empty():
 		push_error(why)
+		await then.call()
 		return
-	BakedFixture.use(folder)
-	app.startup_watch.begin_load(app.map_path, path)
-	while app.loading:
-		await tree.process_frame
-	print("figures_ground_probe: the map baked and loaded with %s" % path)
-	await settle(tree, explorer)
+	await BakedFixture.within(folder, func() -> void:
+		app.startup_watch.begin_load(app.map_path, path)
+		while app.loading:
+			await tree.process_frame
+		print("figures_ground_probe: the map baked and loaded with %s" % path)
+		await settle(tree, explorer)
+		await then.call())
 
 static func settle(tree: SceneTree, explorer: Node3D) -> void:
 	await HeadlessWorld.settle_ground(tree, explorer)

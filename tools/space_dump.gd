@@ -228,7 +228,7 @@ const WALK_SEED: int = 83
 func discovery_fixture(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var walked: int = fixture_walk(catalogue)
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var spaces: Dictionary = {}
 	for id: StringName in SpaceRead.space_ids(layout):
 		spaces[str(id)] = [policy.way_in_known(catalogue, id), policy.space_drawn(catalogue, id), policy.space_streamed(catalogue, id)]
@@ -257,7 +257,7 @@ func discovery_fixture(catalogue: MapCatalogue) -> Dictionary:
 func nodes_fixture(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	fixture_walk(catalogue)
-	var visited: Array = catalogue.discovery.visited.keys()
+	var visited: Array = DiscoveryPolicy.of(catalogue).visited.keys()
 	visited.sort()
 	var buildings := BuildingIndex.new()
 	buildings.configure(catalogue)
@@ -267,7 +267,7 @@ func nodes_fixture(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 			wanted[StringName(portal["space"])] = true
 	# And a space entered by a way out only (no Portal; MapLayout.front_way()) from such a room.
 	for id: StringName in SpaceRead.space_ids(layout):
-		if catalogue.discovery.visited.has(str(layout.front_way(id).get("room", ""))):
+		if DiscoveryPolicy.of(catalogue).visited.has(str(layout.front_way(id).get("room", ""))):
 			wanted[id] = true
 	var ids: Array = wanted.keys()
 	ids.sort()
@@ -316,7 +316,7 @@ static func node_lines(made: LocalSpaceRoot) -> Array[String]:
 ## The discovery fixture's walk with Discovery mode on: from every WALK_EVERY-th room (by id), WALK_STEPS seeded steps, a
 ## secret door found where one is walked through. How many steps were taken.
 func fixture_walk(catalogue: MapCatalogue) -> int:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	policy.configure(catalogue, {}, true)
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort()

@@ -1,96 +1,218 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The one reader of the model files (KitLoad, FEAT.154, 2026-10-29; PERF.11, 2026-12-04), no map, headless: the kits read
-# their files through KitLoad.scene() (tests/architecture_smoke.gd's model_read kind forbids a model read past it in src/,
-# its kit_read kind a threaded read), a file never asked for is read there and then (the sync fall back) and counted "cold",
-# a second read of it is no main-thread read, and what a kit read is used(), so that KitWarmer lets its hold go. The reads
-# ahead on the loader's threads run only with a renderer (KitLoad.threaded() is false under the headless display): the
-# long-frame probe measures them (tools/long_frames_probe.gd, KITLOAD and KITSLOW).
-# KitWarmer's hold (PERF.3, 2026-12-04, "a frame never waits for a file"): a room ahead waits for its files however long
-# that takes (no time-out that would build it on a read in flight or a cold read), its files go to the front of the reads,
-# and a file that is not there, or that the loader's threads could not read, holds no room.
-#
-#   ./run.sh --headless --script tests/kit_load_smoke.gd
+class HeldReader:
+	extends KitLoad.Reader
+
+	var asked: Dictionary[String, bool] = {}
+	var done: bool = false
+	var waited: int = 0
+
+	func ask(resolved: String) -> bool:
+		asked[resolved] = true
+		return true
+
+	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		return ResourceLoader.THREAD_LOAD_LOADED if done else ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+	func take(resolved: String) -> Resource:
+		if not done:
+			waited += 1
+		return ResourceLoader.load(resolved)
+
+const MISSING: String = "res://assets/no-such-kit/none.glb"
+const POLLS_MOST: int = 10000
 
 var failed: bool = false
 
 func run() -> void:
-	check(not KitLoad.threaded(), "no read ahead under the headless display (INDEMMA_KIT_WARM unset)")
-	# A piece of NatureKit's own, read cold the first time, by KitLoad.
-	var piece: String = ""
-	for each: String in NatureKit.PIECES:
-		var file: String = NatureKit.path_of(each)
-		if not file.is_empty() and ResourceLoader.exists(file) and not NatureKit.cached(each) and not ResourceLoader.has_cached(ModelTextures.resolve(file)):
-			piece = each
-			break
-	if piece.is_empty():
+	check(not KitLoad.threaded(), "no reads on the loader's threads under the headless display (INDEMMA_KIT_WARM unset)")
+	check(KitLoad.mode == KitLoad.Mode.OFFLINE, "headless tools and tests read at once")
+	check(KitLoad.scene(MISSING) == null, "a missing file gives null")
+	var pieces: Array[String] = nature_pieces()
+	if pieces.is_empty():
 		skip("no NatureKit piece installed")
+		end_test(0)
 		return
-	var path: String = NatureKit.path_of(piece)
-	check(not KitLoad.request(path), "request() asks nothing without threads")
-	check(not KitLoad.used(path) and not KitLoad.held(path) and not KitLoad.reading(path), "%s: not read yet" % piece)
-	var before: Dictionary = KitLoad.counts()
-	var mesh: Mesh = NatureKit.mesh(piece)
-	var after: Dictionary = KitLoad.counts()
-	check(mesh != null, "%s: made" % piece)
-	check_eq(int(after["cold"]) - int(before["cold"]), 1, "%s: read cold, once, by KitLoad.scene()" % piece)
-	check(KitLoad.used(path) and KitLoad.ready(path), "%s: used, no further read needed" % piece)
-	# The kit keeps the mesh, not the scene: read again, the file is read again (no kit asks; the warmer lets it go).
-	var again: PackedScene = KitLoad.scene(path)
-	check(again != null, "read again")
-	check(KitLoad.cached(path) and KitLoad.cached_scene(path) == again, "the scene is in memory while a caller holds it")
-	var cached_before: int = int(KitLoad.counts()["cached"])
-	check(KitLoad.scene(path) == again and int(KitLoad.counts()["cached"]) == cached_before + 1, "while held, a read is a cached one")
-	# The other kits read through it too: a cave piece and, where the town pack is installed, a town piece.
-	var rock: Mesh = CaveKit.mesh("wall")
-	if rock != null:
-		# Asked of the path, not of a counter: under load another run may have read the piece already.
-		check(KitLoad.used(CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY)), "CaveKit reads through KitLoad")
-	if TownKit.available():
-		var town_before: int = int(KitLoad.counts()["cold"]) + int(KitLoad.counts()["cached"])
-		check(TownKit.mesh("well") != null, "a town piece made")
-		check(int(KitLoad.counts()["cold"]) + int(KitLoad.counts()["cached"]) > town_before, "TownKit reads through KitLoad")
-	# A missing file: null, nothing counted.
-	var missing_before: Dictionary = KitLoad.counts()
-	check(KitLoad.scene("res://assets/no-such-kit/none.glb") == null, "a missing file gives null")
-	check_eq(KitLoad.counts(), missing_before, "a missing file is not counted")
-	warmer_holds()
-	KitLoad.drain()
-	check_eq(KitLoad.held_count(), 0, "drain() lets every file go")
+	offline_reads(pieces[0])
+	var early: Dictionary[String, AABB] = made_offline(pieces)
+	var reader := HeldReader.new()
+	var was: KitLoad.Reader = KitLoad.reader
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	never_waits(pieces, reader)
+	late_equals_early(pieces, reader, early)
+	KitLoad.settle(false)
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	rooms_late_equal_early(reader)
+	KitLoad.settle(false)
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
 	end_test(1 if failed else 0)
 
-## KitWarmer.ready_for() holds a room until its files are in, with no time-out; a missing file holds none.
-func warmer_holds() -> void:
-	var file: String = ""
-	for each: String in NatureKit.PIECES:
-		var path: String = NatureKit.path_of(each)
-		if not path.is_empty() and ResourceLoader.exists(path) and not NatureKit.cached(each) and not KitLoad.ready(path):
-			file = path
+func nature_pieces() -> Array[String]:
+	var found: Array[String] = []
+	var seen: Dictionary[String, bool] = {}
+	for piece: String in NatureKit.PIECES:
+		var path: String = NatureKit.path_of(piece)
+		if not path.is_empty() and ResourceLoader.exists(path) and not seen.has(path):
+			seen[path] = true
+			found.append(piece)
+	return found
+
+func offline_reads(piece: String) -> void:
+	var path: String = NatureKit.path_of(piece)
+	var before: Dictionary = KitLoad.counts()
+	var scene: PackedScene = KitLoad.scene(path)
+	check(scene != null and not KitLoad.is_stand_in(scene), "%s: OFFLINE gives the real scene at once" % piece)
+	check_eq(int(KitLoad.counts()["read"]) - int(before["read"]), 1, "%s: read at once, counted" % piece)
+	var called: Array[Resource] = []
+	KitLoad.late(path, func(real: Resource) -> void: called.append(real))
+	check(called.size() == 1 and called[0] == scene, "%s: late() calls at once where the file is in" % piece)
+
+func made_offline(pieces: Array[String]) -> Dictionary[String, AABB]:
+	NatureKit.forget_made()
+	var found: Dictionary[String, AABB] = {}
+	for piece: String in pieces:
+		var mesh: Mesh = NatureKit.mesh(piece)
+		if mesh != null:
+			found[piece] = mesh.get_aabb()
+	NatureKit.forget_made()
+	return found
+
+func never_waits(pieces: Array[String], reader: HeldReader) -> void:
+	var before: Dictionary = KitLoad.counts()
+	for piece: String in pieces:
+		var mesh: Mesh = NatureKit.mesh(piece)
+		check(mesh != null, "%s: a mesh while its file is being read" % piece)
+		check(not ResourceLoader.has_cached(ModelTextures.resolve(NatureKit.path_of(piece))) or not ModelMeshes.is_stand_in(mesh),
+			"%s: a stand-in only for a file not in" % piece)
+	for family: String in CaveKit.FAMILIES:
+		for piece: String in CaveKit.PIECES:
+			var path: String = CaveKit.path_of(piece, family)
+			if not path.is_empty() and ResourceLoader.exists(path):
+				check(CaveKit.mesh(piece, family) != null, "cave %s/%s: a mesh while its file is being read" % [family, piece])
+	if ResourceLoader.exists(CaveKit.LEAF_FILE):
+		check(CaveKit.door_leaf() != null, "the door leaf: a mesh while its file is being read")
+	if TownKit.available():
+		for piece: String in TownKit.PIECES:
+			var path: String = TownKit.path_of(piece)
+			if not path.is_empty() and ResourceLoader.exists(path):
+				check(TownKit.mesh(piece) != null, "town %s: a mesh while its file is being read" % piece)
+	for look: String in WallPieces.MODELS:
+		for piece: String in WallPieces.PIECES:
+			check(WallPieces.mesh(piece, look) != null, "wall piece %s/%s: a mesh while its file is being read" % [look, piece])
+	var holder := Node3D.new()
+	var placed: Node = KitLoad.instance(NatureKit.path_of(pieces[0]), holder)
+	check(placed != null and KitLoad.is_stand_in(KitLoad.scene(NatureKit.path_of(pieces[0]))), "instance(): the stand-in placed at once")
+	var after: Dictionary = KitLoad.counts()
+	check_eq(reader.waited, 0, "the reader was never waited on")
+	check_eq(int(after["read"]) - int(before["read"]), 0, "no file read on the main thread in play")
+	check(int(after["stand_ins"]) > int(before["stand_ins"]), "stand-ins were handed")
+	check(KitLoad.pending() > 0 and ModelMeshes.waiting() > 0, "the replacements wait for their files")
+	check(not reader.asked.is_empty(), "every file handed as a stand-in was asked for")
+	check(KitLoad.scene(MISSING) == null, "a missing file gives null in play too")
+	holder.set_meta(&"placed", placed)
+	set_meta(&"holder", holder)
+
+func late_equals_early(pieces: Array[String], reader: HeldReader, early: Dictionary[String, AABB]) -> void:
+	reader.done = true
+	var polls: int = 0
+	while (KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	check_eq(KitLoad.pending(), 0, "every replacement delivered")
+	check_eq(ModelMeshes.waiting(), 0, "the memo keeps no mesh made of a stand-in")
+	for piece: String in pieces:
+		var mesh: Mesh = NatureKit.mesh(piece)
+		check(mesh != null and not ModelMeshes.is_stand_in(mesh), "%s: the real mesh after its file came" % piece)
+		if mesh != null and early.has(piece):
+			check(mesh.get_aabb().is_equal_approx(early[piece]), "%s: late equals early (%s, %s)" % [piece, mesh.get_aabb(), early[piece]])
+	var holder: Node3D = get_meta(&"holder")
+	check_eq(holder.get_child_count(), 1, "instance(): one node after the swap")
+	var swapped: Node = holder.get_child(0) if holder.get_child_count() > 0 else null
+	check(swapped != null and swapped != holder.get_meta(&"placed"), "instance(): the stand-in node replaced by the real one")
+	holder.free()
+
+const TERRAINS: Array[String] = ["FOREST", "FIELD", "HILLS", "MOUNTAINS", "BRUSH", "CITY", "INDOORS", "CAVERN", "TUNNEL", "SHALLOW", "ROAD"]
+const RENEW_ROUNDS: int = 6
+
+func room_map() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	for i: int in range(TERRAINS.size()):
+		var exits: Dictionary = {}
+		if i > 0:
+			exits["west"] = {"flags": ["EXIT"], "outgoing": [str(i - 1)], "door_name": "", "door_flags": [], "fields": {}}
+		if i < TERRAINS.size() - 1:
+			exits["east"] = {"flags": ["EXIT"], "outgoing": [str(i + 1)], "door_name": "", "door_flags": [], "fields": {}}
+		map.index_room({"room_id": str(i), "server_id": "", "name": "Room %d" % i, "attributes": {},
+			"map_position_enu": [i, 0, 0], "fields": {"terrain": [TERRAINS[i]], "description": ["Trees and rocks and a house."]},
+			"exits": exits})
+	return map
+
+func built_window(map: MapCatalogue) -> MapWindow:
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, MapOverlay.new(), "0")
+	window.settle_now()
+	return window
+
+func signature(window: MapWindow) -> Dictionary[String, Array]:
+	var found: Dictionary[String, Array] = {}
+	for id: String in window.views:
+		var rows: Array[String] = []
+		for node: Node in (window.views[id] as Node).find_children("*", "GeometryInstance3D", true, false):
+			var mesh: Mesh = null
+			var count: int = 1
+			if node is MeshInstance3D:
+				mesh = (node as MeshInstance3D).mesh
+			elif node is MultiMeshInstance3D and (node as MultiMeshInstance3D).multimesh != null:
+				mesh = (node as MultiMeshInstance3D).multimesh.mesh
+				count = (node as MultiMeshInstance3D).multimesh.instance_count
+			if mesh == null:
+				continue
+			var at: Vector3 = (node as Node3D).global_transform.origin.snappedf(0.01)
+			var box: AABB = mesh.get_aabb()
+			rows.append("%s %s %s %s %d %d" % [node.get_class(), at, box.position.snappedf(0.01), box.size.snappedf(0.01), mesh.get_surface_count(), count])
+		rows.sort()
+		found[id] = rows
+	return found
+
+func rooms_late_equal_early(reader: HeldReader) -> void:
+	var map: MapCatalogue = room_map()
+	ModelMeshes.forget("")
+	var early_window: MapWindow = built_window(map)
+	var early: Dictionary[String, Array] = signature(early_window)
+	early_window.free()
+	ModelMeshes.forget("")
+	reader.done = false
+	reader.waited = 0
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var before: Dictionary = KitLoad.counts()
+	var window: MapWindow = built_window(map)
+	check_eq(reader.waited, 0, "rooms: the reader was never waited on while the window was built")
+	check(not ModelMeshes.under(window).is_empty() or int(KitLoad.counts()["stand_ins"]) == int(before["stand_ins"]),
+		"rooms: a room built while its files are read holds stand-ins")
+	reader.done = true
+	for _round: int in range(RENEW_ROUNDS):
+		var polls: int = 0
+		while (KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
+			KitLoad.poll()
+			polls += 1
+		window.settle_now()
+		if ModelMeshes.under(window).is_empty() and KitLoad.pending() == 0:
 			break
-	if file.is_empty():
-		skip("no NatureKit file left unread")
-		return
-	var warmer := KitWarmer.new()
-	warmer.enabled = true
-	var other: String = "res://assets/no-such-kit/other.glb"
-	warmer.want(other)
-	warmer.expect("held", PackedStringArray([file]))
-	var now: int = Time.get_ticks_msec()
-	check(not warmer.ready_for("held", now), "a room whose file is not in is held")
-	check_eq(warmer.next_read(), file, "its file is asked for ahead of the other reads")
-	# Long past the old time-outs (1.5 s, 6 s): still held, said once in the log, never built on a read.
-	var later: int = now + KitWarmer.HELD_WARN_MSEC + 1
-	check(not warmer.ready_for("held", later) and not warmer.ready_for("held", later + 1), "no time-out builds it on its file")
-	check_eq(warmer.held_long, 1, "a room held past HELD_WARN_MSEC is said once")
-	check(warmer.held_most_msec >= KitWarmer.HELD_WARN_MSEC, "the longest hold is counted")
-	# Its file in (here read by a kit): the room is built.
-	check(KitLoad.scene(file) != null and warmer.ready_for("held"), "a room whose file is in is ready")
-	# A file that is not there holds no room (KitLoad.request() marks it failed; threads on only for the ask).
-	var missing: String = "res://assets/no-such-kit/held.glb"
-	var was: String = OS.get_environment(KitLoad.ENV)
-	OS.set_environment(KitLoad.ENV, "1")
-	check(not KitLoad.request(missing), "a missing file is not read")
-	OS.set_environment(KitLoad.ENV, was)
-	warmer.expect("missing", PackedStringArray([missing]))
-	check(KitLoad.failed(missing) and warmer.ready_for("missing"), "a missing file holds no room")
+	check_eq(KitLoad.pending(), 0, "rooms: every replacement delivered")
+	check_eq(Array(ModelMeshes.under(window)), [], "rooms: nothing in the window is a stand-in once its files are in")
+	var late: Dictionary[String, Array] = signature(window)
+	var late_rooms: Array = late.keys()
+	var early_rooms: Array = early.keys()
+	late_rooms.sort()
+	early_rooms.sort()
+	check_eq(late_rooms, early_rooms, "rooms: the same rooms late as early (a room built again stands last in the window)")
+	for id: String in early:
+		if late.has(id):
+			check(late[id] == early[id], "room %s (%s): late equals early, every piece real with the same bounds (%d pieces early, %d late)" % [
+				id, TERRAINS[int(id)], (early[id] as Array).size(), (late[id] as Array).size()])
+	window.free()

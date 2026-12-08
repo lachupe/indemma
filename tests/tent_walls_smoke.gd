@@ -85,7 +85,7 @@ func check_rooms() -> void:
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "3", Vector3i(3, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "4", Vector3i(5, 0, 0), "INDOORS")
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.set_room_entry("1", {"materials": {"walls": "hide", "how": {"walls": "stated"},
 		"evidence": 'reading (Y.21): walls hide (stated) canvas: "This peaked canvas tent creates"'}})
 	overlay.set_room_entry("3", {"materials": {"walls": "hide", "how": {"walls": "stated"},
@@ -93,7 +93,6 @@ func check_rooms() -> void:
 	overlay.set_room_entry("4", {"materials": {"walls": "hide", "how": {"walls": "stated"},
 		"evidence": 'reading (Y.21): walls hide (stated) soft padded leather plates: "upholstered with soft, padded leather"'}})
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	# The walls are the bake's (SideDraw, FEAT.67): its own decision, KitFace.of() (the face that looks into the room), is asked here.
 	var tent: Dictionary = KitFace.of(map, overlay, "1", 2)
 	check(str(tent.get("look", "-")) == MaterialRule.CANVAS, "The canvas tent's own face of its east wall is canvas: %s" % tent)
 	var beside: Dictionary = KitFace.of(map, overlay, "2", 0)

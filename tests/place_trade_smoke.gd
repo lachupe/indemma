@@ -84,6 +84,7 @@ func run() -> void:
 	await settle(3)
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
+	check_eq(BakedFixture.layout(map, app.overlay), "", "the made-up map's layout is baked")
 	app.window.configure(map, app.overlay, "1")
 	keepers = app.keepers
 	windows = app.trade_windows
@@ -96,7 +97,6 @@ func run() -> void:
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "trade": 1, "echo": true}]])
 	await settle(2)
 
-	# -- A stable with no keeper: Trade on the header, opening the shop, which asks `list` --
 	await enter("1")
 	check(keepers.place_roles() == ["shopkeeper"] and info.place_verbs_read() == PackedStringArray(["Trade"]) and info.place_verbs.visible,
 		"a stable with no keeper to click has Trade on the room card's header: %s" % [info.place_verbs_read()])
@@ -116,7 +116,6 @@ func run() -> void:
 	finish()
 	windows.close_all()
 
-	# -- A guild whose master is out: Practise; a lane: nothing --
 	await enter("2")
 	check(info.place_verbs_read() == PackedStringArray(["Practise"]), "a guild flagged on the map has Practise though no master stands in it: %s" % [info.place_verbs_read()])
 	before = link.packages.size()
@@ -127,14 +126,12 @@ func run() -> void:
 	await enter("3")
 	check(info.place_verbs_read().is_empty() and not info.place_verbs.visible, "a plain lane has neither")
 
-	# -- A room the map flags nothing of, where a `list` returned a table: Trade from then on --
 	await enter("4", [{"id": 41, "name": "a landlord", "type": "npc", "desc": "A landlord leans on the bar."}])
 	check(info.place_verbs_read().is_empty(), "an unflagged bar has nothing before MUME answered there")
 	link.feed([[Protocol.MMAPPER_SHOP_LIST, {"keeper": "The landlord", "rows": [{"number": 1, "name": "a mug of ale", "priceCopper": 5}]}]])
 	await worked_out()
 	check(info.place_verbs_read() == PackedStringArray(["Trade"]), "once a list returned a table there it has Trade: %s" % [info.place_verbs_read()])
 
-	# -- A room with a known shopkeeper standing in it, the map flagging nothing --
 	await enter("5", [{"id": 51, "name": "a merchant", "type": "npc", "desc": "A merchant is here, waiting to buy or sell."}])
 	check(info.place_verbs_read() == PackedStringArray(["Trade"]), "a keeper of a shop standing here gives the place Trade: %s" % [info.place_verbs_read()])
 	before = link.packages.size()
@@ -144,7 +141,6 @@ func run() -> void:
 	finish()
 	windows.close_all()
 
-	# -- Observing: nothing --
 	await enter("6")
 	check(info.place_verbs_read() == PackedStringArray(["Trade"]), "a weapon shop has Trade")
 	link.driving = false

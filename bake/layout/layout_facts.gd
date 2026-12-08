@@ -3,9 +3,7 @@ extends RefCounted
 
 static func fill(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
-	if not layout.ground is GroundChoice:
-		GroundChoice.take(layout)
-	var choice: GroundChoice = layout.ground as GroundChoice
+	var choice: GroundChoice = GroundChoice.of(layout)
 	layout.grounds = choice.records(overlay)
 	layout.space_grounds = choice.space_records(overlay)
 	layout.storeys = Storeys.records(catalogue, overlay, layout)

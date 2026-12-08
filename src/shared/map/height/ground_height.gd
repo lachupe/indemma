@@ -44,6 +44,24 @@ func attach_sampler(sampler: Callable) -> void:
 		source = Source.SAMPLER
 		_sampler = sampler
 
+func land_from(other: GroundHeight) -> GroundHeight:
+	if other != null:
+		other.lend_land(self)
+	return self
+
+func lend_land(to: GroundHeight) -> void:
+	to._forget()
+	to.source = source
+	to.surface = surface
+	to._sampler = _sampler
+	to._image = _image
+	to._cuts = _cuts
+	to._per = _per
+	to._west = _west
+	to._north = _north
+	to._wide = _wide
+	to._deep = _deep
+
 func _forget() -> void:
 	_land_rooms_of = null
 	source = Source.NONE
@@ -850,8 +868,10 @@ func plain_relief(id: String) -> PackedFloat32Array:
 
 func _floats(id: String, key: String) -> PackedFloat32Array:
 	var found: Variant = _record(id).get(key)
-	if found is PackedFloat32Array or found is PackedFloat64Array or found is Array:
-		return PackedFloat32Array(found)
+	if found is PackedFloat32Array:
+		return found
+	if found is PackedFloat64Array or found is Array:
+		return PackedFloat32Array(Array(found))
 	return PackedFloat32Array()
 
 func land_cell(id: String) -> bool:

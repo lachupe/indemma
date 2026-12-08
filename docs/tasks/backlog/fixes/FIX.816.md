@@ -1,15 +1,15 @@
 ---
 id: "FIX.816"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a73e244b86fa 2026-12-04"
-stage: "shots"
+stage: "fixing"
 branch: "fix/hewn-816-s3"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.816 — Hewn rooms drawn as the owner says: straight lines, rough flat floor, rough ceiling; one wall per side
@@ -139,3 +139,25 @@ tool records found.json `facts.chamber` and the shell reads it (bake/masonry.py 
 Census (tunnels and caverns, the branch's resolve): Moria 639, halls 410, ways 229; ways cut now 30 (were the kit). Other places that
 state walls, ways hewn now (a complex's some already before, by its verdict): the Troll Warrens 70, Goblin-town 42, the Blue Mountains 4. Moria's roads and avenues stay halls (built ways).
 NEEDS: the found refresh (facts.masonry and facts.chamber), then the bake; tests/test_masonry_drawn.py red until then.
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: 16165 A Dark, Underground Pool, a cave under the rock, is drawn as a built room with straight plastered walls and pillars. It is neither a cave nor hewn rock, and its west and east walls stand as offset pieces of a double wall (16165-close). 116341 and 110036 are natural caves, as their names say (116341-close, 110036-close). No picture shows a hewn room, such as 35 In a Mine Shaft or 17658 in the Blue Mountains, with straight lines, a rough flat floor and one wall per side.
+
+Look at: room 35 In a Mine Shaft and room 17658 (Blue Mountains), each at eye height from inside toward every side, plus one overhead close view, lit enough to see the walls
+
+Pictures:
+- <storage>/ticket-shots/shots1207-r0/FIX.816/116341-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/116341-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/116341-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/116341-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/110036-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/110036-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/110036-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/110036-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/16165-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/16165-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/16165-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.816/16165-close.png

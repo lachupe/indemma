@@ -28,12 +28,11 @@ func run() -> void:
 		"The Dunedain build as the Numenoreans, the orcs as orcs; nobody is no culture")
 
 	var map := MapCatalogue.new()
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["havens"] = {"culture": "elven"}
 	overlay.data["areas"]["Havens"] = {"region": "havens", "culture": "elven"}
 	for id: String in ["1", "2", "3", "4"]:
 		LayoutOrder.add_room(map, id, Vector3i(int(id) * 2, 0, 0), "CITY", {}, {"area": "Havens"})
-	# A reading and a layer that say other builders than the record: the record wins.
 	overlay.set_room_entry("1", {"culture": "elven", "materials": {"culture": "elven"}})
 	overlay.set_room_entry("3", {"materials": {"culture": "orcish"}})
 	PlacePeople.use_record({"rooms": {"1": ["dwarven", "room reading"], "2": ["elven", "region"], "3": ["mannish", "spread"]}})
@@ -51,6 +50,7 @@ func run() -> void:
 	check(str(one.get("masonry", "")) == "worked" and str(overlay.resolve(map, "3").get("masonry", "")) != "natural",
 		"Its builders' masonry follows the record's read people, not the reading's own culture word (orcs' natural rock for 3)")
 	check(PlacePeople.by(map, "2") == "region" and PlacePeople.of(map, "4").is_empty(), "by() is the chain's level, of() the people")
+	BakedFixture.rooms(map, overlay)
 	check(MapRoof.is_elven(map, overlay, "2") and not MapRoof.is_elven(map, overlay, "1") and not MapRoof.is_elven(map, overlay, "4"),
 		"The elven roofs follow the record, not the region")
 

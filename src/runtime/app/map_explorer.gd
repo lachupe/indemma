@@ -519,7 +519,7 @@ func update_room_details(away_first: bool = false) -> void:
 				suffix = " · DEATHTRAP — blocked"
 			elif ExitSigns.says_one_way(catalogue, body_view.current, direction, target):
 				suffix = " · one way"
-			var road: Dictionary = BakedRooms.road(catalogue, body_view.current, direction)
+			var road: Dictionary = KnownExits.road(catalogue, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""
 			if BakedEdges.secret(catalogue, body_view.current, direction):
 				suffix += " · hidden door"
@@ -528,7 +528,7 @@ func update_room_details(away_first: bool = false) -> void:
 			entries.append([direction.capitalize() + " → " + str(catalogue.rooms[target]["name"]) + suffix,
 				func() -> void: navigator.follow_exit(way, destination)])
 		exits.append({"direction": direction, "door": "DOOR" in entry["flags"],
-			"door_name": BakedRooms.door_name(catalogue, body_view.current, direction) if "DOOR" in entry["flags"] \
+			"door_name": KnownExits.door_name(catalogue, body_view.current, direction) if "DOOR" in entry["flags"] \
 				else str(entry.get("door_name", "")),
 			"flags": flags,
 			"open": get_node_or_null("DoorState") != null and TypedRead.flag_of(get_node("DoorState").call("is_open",

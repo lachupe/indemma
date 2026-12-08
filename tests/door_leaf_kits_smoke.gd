@@ -181,12 +181,11 @@ func check_leaves() -> void:
 	var map: MapCatalogue = build_map()
 	var overlay: MapOverlay = build_overlay()
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var hall: MapRoomView = build_view(map, overlay, "1")
 	var street: MapRoomView = build_view(map, overlay, "20")
 	check(hall.wall_kit == "dwarven", "The hall wears the dwarven kit: %s" % hall.wall_kit)
 
-	# The dwarven doorway's leaf is the kit's own, filling its opening (FIX.261; until 2026-10-08 the shared leaf, stretched). The row
-	# says "kit" at the opening's size; WayObject draws it by its look (WayLooks), the kit's leaf model, not a plain board.
 	var clear: Vector3 = DoorwayOpenings.clear("wallkits/dwarven/gate")
 	check(near(clear, Vector3(0.75, 3.05, 0.7), 0.06), "The dwarven opening, measured on its doorway, is 1.5 x 3.05: %s" % clear)
 	var doors := WayFixture.FakeDoors.new()
@@ -213,7 +212,6 @@ func check_leaves() -> void:
 	var turn: Transform3D = Door.of(shared[0]).frame
 	var surface: Node3D = shared[0].get_parent()
 
-	# A single leaf of the true dwarven size, a stand-in for the model to come.
 	unhang(way)
 	var dwarven := WallKits.leaf_from({"file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false})
 	var box := BoxMesh.new()
@@ -230,7 +228,6 @@ func check_leaves() -> void:
 		check_swing(hall, single, "the dwarven leaf")
 	check(warnings.said.is_empty(), "A leaf that fits is hung without a warning: %s" % [warnings.said])
 
-	# A pair of elven leaves, in an opening of the elven archway's measure (1.70 wide, apex 3.6).
 	unhang(way)
 	var elven := WallKits.leaf_from({"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true})
 	var half := BoxMesh.new()
@@ -255,7 +252,6 @@ func check_leaves() -> void:
 		check_swing(hall, two, "the pair")
 	check(warnings.said.is_empty(), "A pair that fits is hung without a warning: %s" % [warnings.said])
 
-	# A leaf too big for its opening: fitted to it on each axis, as every leaf is.
 	unhang(way)
 	var big := BoxMesh.new()
 	big.size = Vector3(3.0, 3.6, 0.8)
@@ -268,15 +264,12 @@ func check_leaves() -> void:
 		check(absf(shut.size.x - 2.0 * clear.x) < 0.01 and absf(shut.size.y - clear.y) < 0.01, "fitted to the opening: %s in %.2f x %.2f" % [shut.size, 2.0 * clear.x, clear.y])
 		check(absf(shut.get_center().x) < 0.01, "in the middle of the opening: %s" % shut)
 	check(warnings.said.is_empty(), "without a warning: %s" % [warnings.said])
-	# A model that is not the size its entry says is warned of.
 	unhang(way)
 	var wrong := BoxMesh.new()
 	wrong.size = Vector3(1.0, 2.0, 0.2)
 	WayLid.hang_own_leaf(hall, surface, turn, false, clear, dwarven, wrong)
 	check(warnings.said.size() == 1 and warnings.said[0].contains("entry says"), "A model not of its entry's size is warned of: %s" % [warnings.said])
 
-	# The other kinds of leaf the rows name each draw their look (WayLooks), not the plain board: a pair of the town's timber gate,
-	# a slab, a thicket and a boulder, each one WayObject's WayLeaf holding pieces of the look and sized by its row.
 	for kind: Array in [["pair", "timber"], ["timber_gate", "timber"], ["slab", "stone"], ["thicket", "growth"], ["boulder", "rock"], ["plank", "timber"]]:
 		var other: Dictionary = WayFixture.row_of(street, EAST, "21", {"kind": kind[0], "material": kind[1]}, false, 1.6, 2.4)
 		var drawn: WayObject = WayFixture.hang(street, map, doors, other, overlay)
@@ -314,7 +307,7 @@ func check_furniture() -> void:
 	var map: MapCatalogue = build_map()
 	var overlay: MapOverlay = build_overlay()
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	# The chest's height is its rule's (data/props/rules.json), not a number kept here.
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var chest: Dictionary = (PropNames.kinds()["chest"] as Dictionary)
 	var chest_men: float = float(((chest.get("pieces", [{}]) as Array)[0] as Dictionary).get("height", 0.75))
 	var chest_dwarf: float = float((chest.get("appearances", {}).get("dwarven", {}) as Dictionary).get("height", chest_men * 0.735))
@@ -334,8 +327,6 @@ func check_furniture() -> void:
 			placed += 1
 			check(str(holder.get_meta("appearance", "")) == row[2], "The %s in room %s is in the appearance \"%s\": \"%s\"" % [kind, row[0], row[2], holder.get_meta("appearance", "")])
 			if kind == "bed":
-				# By its length: the dwarven bed is its own model (models-1119), not the Man's bed scaled, so only the
-				# size the kind sets (0.735 of a Man's, along the bed) compares.
 				var extent := holder.get_meta("extent") as AABB
 				beds.append(maxf(extent.size.x, extent.size.z))
 				continue
@@ -346,8 +337,6 @@ func check_furniture() -> void:
 				var tall: float = piece.mesh.get_aabb().size.y * piece.scale.y * holder.scale.y
 				var wanted: float = float(heights[kind][row[1]])
 				if kind == "bench":
-					# A bench is laid by its length since 2026-10-08 (the plank bench or the settle, of unlike heights):
-					# 1.6 long for Men (the settle held to 1.45 tall), 1.2 for dwarves.
 					var long: float = maxf(piece.mesh.get_aabb().size.x, piece.mesh.get_aabb().size.z) * piece.scale.y * holder.scale.y
 					var most: float = 1.2 if row[1] == 1 else 1.6
 					check(long <= most + 0.01 and long > most * 0.85 and tall <= 1.46, "The bench in room %s is at most %.1f long: %.3f (%.3f tall)" % [row[0], most, long, tall])

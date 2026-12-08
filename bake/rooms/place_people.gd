@@ -3,7 +3,6 @@ extends RefCounted
 
 
 const PATH: String = "res://data/world/people.json"
-const ARGUMENT: String = "--people="
 const KIT_CULTURES: Dictionary = {"mannish": "mannish", "dunland": "dunlending", "hobbit": "hobbit", "dwarven": "dwarven", "orc": "orcish",
 	"elven": "elven", "dunedain": "numenorean", "troll": "trollish", "silvan": "silvan", "rohan": "mannish", "beorning": "mannish", "ent": ""}
 const PLACE_LEVELS: Array[String] = ["area", "region", "shire"]
@@ -15,10 +14,8 @@ static var _index: Dictionary = {}
 static var _index_of: Array = []
 
 static func path() -> String:
-	for argument: String in OS.get_cmdline_user_args():
-		if argument.begins_with(ARGUMENT):
-			return argument.trim_prefix(ARGUMENT)
-	return PATH
+	var given: String = BakeLoad.argument("people")
+	return PATH if given.is_empty() else given
 
 static func use_record(record: Dictionary) -> void:
 	_lock.lock()

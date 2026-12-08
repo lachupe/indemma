@@ -225,6 +225,24 @@ func is_free(rect: Rect2, frame: StringName, storey: int, except: Array = [], li
 				return false
 	return true
 
+func index_world_without(held: Dictionary[String, StringName]) -> void:
+	if held.is_empty():
+		_world_cells = cells
+		return
+	_world_cells = cells.duplicate()
+	var emptied: Dictionary[Vector3i, bool] = {}
+	for room: String in held:
+		emptied[mmapper_cell(room)] = true
+	for cell: Vector3i in emptied:
+		var left: Array = []
+		for room: String in cells.get(cell, []):
+			if not held.has(room):
+				left.append(room)
+		if left.is_empty():
+			_world_cells.erase(cell)
+		else:
+			_world_cells[cell] = left
+
 func own_world_cells() -> Dictionary:
 	if is_same(_world_cells, cells):
 		_world_cells = cells.duplicate()

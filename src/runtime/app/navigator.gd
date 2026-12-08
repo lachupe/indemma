@@ -379,7 +379,7 @@ func step_target(from: String, direction: String) -> String:
 		return ""
 	if targets.size() == 1:
 		return targets[0]
-	var taken: String = BakedRooms.target(ports.map.catalogue(), from, direction)
+	var taken: String = KnownExits.target(ports.map.catalogue(), from, direction)
 	if DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		# Only the rooms discovered are told apart, or counted: request_room() turns down the others.
 		var known: Array[String] = targets.filter(func(target: String) -> bool: return ports.map.catalogue().mapped(target))

@@ -416,7 +416,7 @@ task records once per request id and deletes each on the Worker once processed (
 | `tests/editor_smoke.gd` | Origins, `place`/`remove`/`hand`, undo, places, line-per-thing saves, fingerprints, recovery, file watch (parked) | map |
 | `tests/client_verbs_smoke.gd` | No bare client word but `offline-step` and `offline-door`; former m-/s- words go to MUME | fast |
 | `tests/geo_tool_smoke.gd` (`@render`: capture) | The tool in-process; with a map, query and verify | map |
-| `tests/relax_smoke.gd`, `tests/overlay_keys_smoke.gd`, `tests/adopt_overlay_smoke.gd` | `mrelax`; stable keys and rekey; adopting a laid-out overlay | map |
+| `tests/relax_smoke.gd`, `tests/overlay_keys_smoke.gd` | `mrelax`; stable keys and rekey | map |
 
 Run them with `tests/run_all.sh NAME ...` or through the quick gate (`docs/current/testing-and-tools.md`).
 

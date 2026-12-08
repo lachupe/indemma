@@ -52,7 +52,7 @@ func run() -> void:
 			if way == null:
 				continue
 			holder.add_child(way)
-			way.follow(catalogue, doors, catalogue.discovery)
+			way.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 			ways.append(way)
 			var shut: bool = "closed" in (row.get("states", []) as Array)
 			if bool(row["faces"][f]["secret"]) and shut:
@@ -60,7 +60,7 @@ func run() -> void:
 						"%s %s: unknown and shut, the cover stands (%s)" % [key, f, way.shown])
 		# Found from one room (the last face's): at once, on both faces, no cover.
 		var finder: Dictionary = row["faces"][(row["faces"] as Dictionary).keys().back()]
-		catalogue.discovery.learn(str(finder["room"]), str(finder["dir"]))
+		DiscoveryPolicy.of(catalogue).learn(str(finder["room"]), str(finder["dir"]))
 		for way: WayObject in ways:
 			var said: String = "%s %s found" % [key, way.face]
 			check(way.shown != WayObject.COVER and way.find_child(WayObject.COVER_NODE, true, false) == null, "%s: no cover left" % said)

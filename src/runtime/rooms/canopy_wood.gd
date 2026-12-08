@@ -151,7 +151,7 @@ static func close(room: MapRoomView, rng: RandomNumberGenerator, catalogue: MapC
 static func closed_sides(room: MapRoomView, catalogue: MapCatalogue) -> Array[int]:
 	var sides: Array[int] = []
 	for side: int in range(4):
-		if not BakedRooms.shown(catalogue, room.id, BakedRooms.SIDES[side]):
+		if not KnownExits.shown(catalogue, room.id, BakedRooms.SIDES[side]):
 			sides.append(side)
 	return sides
 

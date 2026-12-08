@@ -39,9 +39,9 @@ func run() -> void:
 	check(not MapeditRequest.capture(" ", map, chosen)["ok"] and not MapeditRequest.capture(text, null, chosen)["ok"],
 		"refuse empty description or no map")
 	check(not MapeditRequest.capture("x".repeat(4097), map, chosen)["ok"], "bound request description")
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	check(not MapeditRequest.capture(text, map, chosen)["ok"], "do not reveal unentered room context")
-	map.discovery.visit("2")
+	DiscoveryPolicy.of(map).visit("2")
 	check(MapeditRequest.capture(text, map, chosen)["ok"], "filing works for entered rooms in Discovery")
 
 	var service := MapeditRequest.new()

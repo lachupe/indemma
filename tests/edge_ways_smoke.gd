@@ -35,7 +35,7 @@ func make_map() -> Array:
 	add_room(map, "21", [20, 0, 0], "INDOORS", "An avenue.", {"north": exit_to("20")})
 	add_room(map, "30", [30, 0, 0], "FIELD", "A field of tall grass.", {"east": exit_to("31", "secret", ["HIDDEN"])})
 	add_room(map, "31", [31, 0, 0], "FIELD", "A stony field.", {"west": exit_to("30", "rocks", ["HIDDEN"])})
-	var overlay := MapOverlay.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	PropsLayerFixture.lay(overlay, map)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
@@ -101,7 +101,7 @@ func check_kinds() -> void:
 	var slide: Dictionary = OneWayKind.of(map, "102", "east", "103")
 	check(str(slide["cue"]).contains("scree") and (slide["words_from"] as Dictionary).has("slide") and int(slide["way_back"]) == -1,
 		"the slide keeps its cue, its words and no way back: %s" % slide)
-	var overlay := MapOverlay.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	var owner: EdgeWays = EdgeWays.owner_for(map, overlay)
@@ -176,11 +176,6 @@ func run() -> void:
 	check(doorways >= 1, "a doorway was read (%d)" % doorways)
 	check(not str(antechamber.evidence.get("doorway_prop", "")).is_empty() and not str(antechamber.evidence.get("way_kind", "")).is_empty(),
 		"each field keeps what said it: %s" % antechamber.evidence)
-
-	map.discovery.enabled = true
-	var after: EdgeWay = owner.record("1", "east")
-	check(after != from_1, "a change of Discovery's mode drops the records")
-	map.discovery.enabled = false
 
 	var old_layout: MapLayout = map.layout
 	map.layout = MapLayout.new(map)

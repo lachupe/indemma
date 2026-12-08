@@ -45,7 +45,7 @@ func run() -> void:
 		if not map.rooms.has(id):
 			skip("the map has no room %s of the Grey Havens" % id)
 			return
-	map.discovery.configure(map, {}, false)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	lap("the map load")
 
 	var square: Dictionary = MapPresentation.boundary(map, overlay, "1679", EAST)

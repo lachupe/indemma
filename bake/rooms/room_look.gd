@@ -2,8 +2,9 @@ class_name RoomLook
 extends RefCounted
 
 
-static func install() -> void:
-	MapOverlay.resolver = resolve
+static func adopt(overlay: MapOverlay) -> MapOverlay:
+	overlay.look_rule = resolve
+	return overlay
 
 static func resolve(overlay: MapOverlay, catalogue: MapCatalogue, id: String) -> Dictionary:
 	if not BuildClock.on:
@@ -14,10 +15,6 @@ static func resolve(overlay: MapOverlay, catalogue: MapCatalogue, id: String) ->
 	return result
 
 static func resolve_body(overlay: MapOverlay, catalogue: MapCatalogue, id: String) -> Dictionary:
-	var own: bool = overlay._owns_memo("resolve")
-	if own and not is_same(catalogue, overlay._resolved_catalogue):
-		overlay._resolved.clear()
-		overlay._resolved_catalogue = catalogue
 	var facts: Array = map_facts(overlay, catalogue, id)
 	var terrain: String = facts[0]
 	var area: String = facts[1]
@@ -34,10 +31,11 @@ static func resolve_body(overlay: MapOverlay, catalogue: MapCatalogue, id: Strin
 	var complex: String = ComplexRule.culture_of(area_patch) if terrain in ComplexRule.WALLED and catalogue.rooms.has(id) else ""
 	var key: String = "%s|%s|%s|%s" % [id, builders, read_builders, street] if room_patch != null or not complex.is_empty() \
 		else "%s|%s|%s|%s|%s|%s%s" % [terrain, region, area, builders, read_builders, street, rural]
-	var kept: Array = overlay._resolved.get(key, []) if own else []
-	if not kept.is_empty() and is_same(kept[0], terrain_patch) and is_same(kept[1], region_patch) \
-			and is_same(kept[2], room_patch):
-		return (kept[3] as Dictionary).duplicate(true)
+	return overlay.remembered_look(catalogue, key, [terrain_patch, region_patch, room_patch],
+		compose.bind(overlay, catalogue, id, terrain, terrain_patch, region_patch, room_patch, builders, read_builders, street, complex))
+
+static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, terrain: String, terrain_patch: Variant, region_patch: Variant,
+		room_patch: Variant, builders: String, read_builders: String, street: String, complex: String) -> Dictionary:
 	var result: Dictionary = {}
 	for patch: Dictionary in [
 		terrain_patch if terrain_patch != null else {},
@@ -90,24 +88,10 @@ static func resolve_body(overlay: MapOverlay, catalogue: MapCatalogue, id: Strin
 		kit = WallKitRule.hewn_kit(str(result.get("culture", "")))
 	if not kit.is_empty():
 		result["wall_kit"] = kit
-	if own:
-		overlay._resolved[key] = [terrain_patch, region_patch, room_patch, result.duplicate(true)]
 	return result
 
 static func map_facts(overlay: MapOverlay, catalogue: MapCatalogue, id: String) -> Array:
-	if not overlay._owns_memo("map_facts"):
-		return read_map_facts(catalogue, id)
-	var layout: MapLayout = catalogue.layout
-	var stamp := PackedInt64Array([catalogue.get_instance_id(), layout.get_instance_id() if layout != null else 0,
-		layout.version if layout != null else 0, layout.places.version if layout != null else 0])
-	if stamp != overlay._map_facts_stamp:
-		overlay._map_facts.clear()
-		overlay._map_facts_stamp = stamp
-	var found: Array = overlay._map_facts.get(id, [])
-	if found.is_empty():
-		found = read_map_facts(catalogue, id)
-		overlay._map_facts[id] = found
-	return found
+	return overlay.remembered_map_facts(catalogue, id, read_map_facts)
 
 static func read_map_facts(catalogue: MapCatalogue, id: String) -> Array:
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)

@@ -13,7 +13,7 @@ static func save(overlay: MapOverlay, path: String) -> Error:
 		return ERR_INVALID_DATA
 	var changes: Dictionary = written["file"]
 	var old_text: String = FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
-	var held: Variant = JSON.parse_string(old_text) if not old_text.is_empty() else null
+	var held: Variant = JsonFile.read_quiet(path) if not old_text.is_empty() else null
 	var layer: Dictionary = (held as Dictionary).duplicate(true) if held is Dictionary else OverlaySchema.empty()
 	apply(layer, changes)
 	var text: String = OverlayIO.patch_layer(old_text, layer) if not old_text.is_empty() else ""

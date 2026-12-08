@@ -268,7 +268,7 @@ func door(map: MapCatalogue, id: String, direction: String, target: String) -> v
 	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]}
 
 func build_overlay() -> MapOverlay:
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["delving"] = {"culture": "dwarven", "masonry": "worked", "sky": "underground"}
 	overlay.data["regions"]["havens"] = {"culture": "elven"}
 	overlay.data["regions"]["eriador"] = {}
@@ -286,8 +286,6 @@ func build_overlay() -> MapOverlay:
 	overlay.set_room_entry("14", {"materials": {"walls": "timber"}})
 	overlay.set_room_entry("15", {"props": ["lamp"]})
 	overlay.set_room_entry("22", {"props": ["lamp"]})
-	# Who built each room (the people step's record, made up as bake/folk.py would decide it from these layers): the region's people, a
-	# reading's, the elven area's; the town of Men and the valley name nobody.
 	var rooms: Dictionary = {"2": ["dwarven", "room reading"], "13": ["mannish", "room reading"], "40": ["elven", "area"]}
 	for id: String in ["1", "3", "4", "5"]:
 		rooms[id] = ["dwarven", "region"]
@@ -423,7 +421,7 @@ func check_cut_rock() -> void:
 	var map := MapCatalogue.new()
 	for at: int in range(4):
 		LayoutOrder.add_room(map, str(80 + at), Vector3i(at * 2, 30, 0), "CAVERN", {}, {"area": "Old Mine"})
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["hills"] = {"masonry": "natural"}
 	overlay.data["areas"]["Old Mine"] = {"region": "hills"}
 	overlay.set_room_entry("80", {"masonry": "hewn"})
@@ -489,6 +487,7 @@ func check_resolve() -> void:
 		and not overlay.resolve(map, "20").has("culture"), "resolve()'s culture is the record's people, as the kits know them")
 	check(str(overlay.resolve(map, "40").get("wall_kit", "")) == "elven" and str(overlay.resolve(map, "41").get("wall_kit", "")).is_empty(),
 		"The town of an area that says elven wears the kit; the country of its region does not")
+	BakedFixture.rooms(map, overlay)
 	check(MapRoof.is_elven(map, overlay, "40") and not MapRoof.is_elven(map, overlay, "41"), "and the elven lids follow the area")
 	check(MapRoof.is_elven(map, overlay, "11") and not MapRoof.is_elven(map, overlay, "21") and not MapRoof.is_elven(map, overlay, "1"),
 		"MapRoof's elven lids follow the people who built the room")
@@ -623,7 +622,7 @@ func check_mannish_kit() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "CITY", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "2", Vector3i(4, 0, 0), "CITY", {}, {"area": "Nowhere"})
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["areas"]["Bree"] = {"region": "bree"}
 	overlay.data["regions"]["bree"] = {"masonry": "worked", "culture": "mannish"}
 	PlacePeople.use_record({"rooms": {"1": ["mannish", "region"]}})

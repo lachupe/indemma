@@ -55,7 +55,7 @@ func make_map() -> Array:
 	add_room(map, "95", [105, 0, 0], "INDOORS", "A cellar.", {"up": exit_to("98")})
 	add_room(map, "96", [106, 0, 0], "INDOORS", "Another cellar.", {"up": exit_to("98")})
 	add_room(map, "98", [105, 0, 1], "INDOORS", "A hall above.", {})
-	var overlay := MapOverlay.new()
+	var overlay := RoomLook.adopt(MapOverlay.new())
 	PropsLayerFixture.lay(overlay, map)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
@@ -167,7 +167,7 @@ func run() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_buffer(EdgeTable.encode(table))
 	file.close()
-	_test_paths.append(write_twin(path))
+	_test_paths.append(BakedFixture.twin(path))
 	var again: Array = make_map()
 	var reader: BakedEdges = BakedEdges.of(again[0])
 	check(reader.read(path), "the table reads for the same map")
@@ -237,7 +237,7 @@ func roofless_buildings() -> void:
 	add_room(map, "95", [105, 0, 0], "INDOORS", "A cellar.", {"up": exit_to("98")})
 	add_room(map, "96", [106, 0, 0], "INDOORS", "Another cellar.", {"up": exit_to("98")})
 	add_room(map, "98", [105, 0, 1], "INDOORS", "A hall above.", {})
-	var overlay := MapOverlay.new()
+	var overlay := RoomLook.adopt(MapOverlay.new())
 	PropsLayerFixture.lay(overlay, map)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
@@ -453,7 +453,7 @@ func run_closures() -> void:
 	add_room(map, "200", [0, 0, 0], "INDOORS", "A vault.", {"east": hidden, "north": exit_to("202")})
 	add_room(map, "201", [1, 0, 0], "INDOORS", "A passage.", {"west": back})
 	add_room(map, "202", [0, 1, 0], "FIELD", "A yard.", {"south": exit_to("200")})
-	var overlay := MapOverlay.new()
+	var overlay := RoomLook.adopt(MapOverlay.new())
 	PropsLayerFixture.lay(overlay, map)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
@@ -462,20 +462,20 @@ func run_closures() -> void:
 		for side: int in range(4):
 			for run: Dictionary in RoomFacts.side_runs_of(map.layout, id, side, map.layout.beside(id, side)):
 				for own_way: bool in [true, false]:
-					check_eq(baked.run_closure(id, side, run["rooms"], own_way).get("kind"),
+					check_eq(KnownExits.run_closure_on(map, id, side, run["rooms"], own_way).get("kind"),
 						MapPresentation.boundary(map, overlay, id, side, run["rooms"], own_way, map.layout).get("kind"),
 						"closures: %s %s %s (own way %s) is the bake's" % [id, Grid.SIDES[side], run["rooms"], own_way])
-	var found: Dictionary = baked.run_closure("200", 2, ["201"], true)
+	var found: Dictionary = KnownExits.run_closure_on(map, "200", 2, ["201"], true)
 	check(bool(found.get("door", false)), "closures: a secret door with Discovery off is a door: %s" % found)
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	for room: String in map.rooms:
-		map.discovery.visited[room] = true
-	var unfound: Dictionary = baked.run_closure("200", 2, ["201"], true)
+		DiscoveryPolicy.of(map).visited[room] = true
+	var unfound: Dictionary = KnownExits.run_closure_on(map, "200", 2, ["201"], true)
 	check(not bool(unfound.get("door", false)) and not bool(unfound.get("opening", false)),
 		"closures: a secret door not found is no door nor opening: %s" % unfound)
 	check_eq(unfound, BakedEdges.OPEN_SIDE.merged(MapPresentation.boundary(map, overlay, "200", 2, ["201"], true, map.layout), true),
 		"closures: the unfound closure is what boundary() says with the secret hidden")
-	map.discovery.secrets["200"] = {"east": true}
-	map.discovery.secrets["201"] = {"west": true}
-	map.discovery.map_revision += 1
-	check(bool(baked.run_closure("200", 2, ["201"], true).get("door", false)), "closures: found, the secret door is the bake's door again")
+	DiscoveryPolicy.of(map).secrets["200"] = {"east": true}
+	DiscoveryPolicy.of(map).secrets["201"] = {"west": true}
+	DiscoveryPolicy.of(map).map_revision += 1
+	check(bool(KnownExits.run_closure_on(map, "200", 2, ["201"], true).get("door", false)), "closures: found, the secret door is the bake's door again")

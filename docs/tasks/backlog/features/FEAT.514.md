@@ -1,14 +1,13 @@
 ---
 id: "FEAT.514"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "aab58339c797 2026-12-05"
-stage: "shots"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 test_bake_layering.py,test_bake_manifest.py,test_code_stages.py,test_ingest.py,test_mapxml.py,test_piece_store.py,test_room_key_stable.py,test_transform_rules.py"
 ---
 
 # FEAT.514 — Piece store slice 1: SQLite results store, read-on-write ingest of the map and hand layers, people and reading facts as the first transformers (option A, the user 2026-12-05)

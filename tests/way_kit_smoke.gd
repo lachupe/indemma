@@ -312,7 +312,8 @@ func laid_out() -> Array:
 		positions[id] = {"local": {"space": "caves", "at": [cell.x, cell.y, cell.z], "origin": "hand"}}
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"caves": {"rooms": ids, "front": "1 east",
 		"origin": "hand", "display": "instance", "name": "The Caves"}}), null, positions)
-	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
+	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, BakedFixture.baking(overlay)))
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	return [map, overlay]
 
 func build_window(map: MapCatalogue, overlay: MapOverlay, first: String) -> MapWindow:
@@ -546,9 +547,9 @@ func check_built() -> void:
 	check(backing != null and arch != null and backing.has_meta("opaque_material") and arch.has_meta("opaque_material") and backing.transform == arch.transform,
 		"The arch and its backing are pieces of the wall group, and fade with it")
 	hall.free()
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	for id: String in ["350", "351"]:
-		map.discovery.visited[id] = true
+		DiscoveryPolicy.of(map).visited[id] = true
 	var hidden: MapWindow = build_window(map, overlay, "350")
 	var cave: MapRoomView = hidden.views.get("350")
 	check(cave != null, "The cave with the hidden way is built")
@@ -559,14 +560,14 @@ func check_built() -> void:
 			covered += minf(wall.y, 8.0) - maxf(wall.x, -8.0)
 		check(opening_in(cave, 2) == null and covered >= 15.9, "and its wall stands whole, with no piece in it: %.2f of 16 walled" % covered)
 	hidden.free()
-	map.discovery.secrets["350"] = {"up": true}
+	DiscoveryPolicy.of(map).secrets["350"] = {"up": true}
 	var found: MapWindow = build_window(map, overlay, "350")
 	cave = found.views.get("350")
 	check(cave != null and opening_in(cave, 2) != null and str(opening_in(cave, 2).get_meta("way_piece", "")) == "way_mouth",
 		"Found, the wall is opened where the way stands, the mouth in it")
 	found.free()
-	map.discovery.enabled = false
-	map.discovery.secrets.clear()
+	DiscoveryPolicy.of(map).enabled = false
+	DiscoveryPolicy.of(map).secrets.clear()
 
 
 func check_places(map_path: String) -> void:

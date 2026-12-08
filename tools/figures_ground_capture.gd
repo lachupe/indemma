@@ -41,8 +41,12 @@ func run() -> void:
 	for layer: Node in app.hud.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).visible = false
 	app.window.tooltip.visible = false
-	if not HeadlessWorld.argument("relief").is_empty():
-		await Probe.merge_relief(self, app, HeadlessWorld.argument("relief"))
+	if HeadlessWorld.argument("relief").is_empty():
+		await take(out, tag)
+	else:
+		await Probe.merge_relief(self, app, HeadlessWorld.argument("relief"), take.bind(out, tag))
+
+func take(out: String, tag: String) -> void:
 	var times: Array[float] = []
 	for word: String in HeadlessWorld.argument("times", "0.5,1.0,3.0").split(",", false):
 		times.append(float(word))
@@ -60,13 +64,11 @@ func run() -> void:
 			crowd.append({"id": 41 + k, "name": Probe.CROWD[k], "type": "npc"})
 		app.link.feed([[Protocol.ROOM_CHARS_SET, crowd]])
 		await Probe.still(self, app)
-		# The map camera as the game leaves it (its default distance and pitch).
 		await create_timer(1.0).timeout
 		await RenderingServer.frame_post_draw
 		var camera_path: String = "%s/%s-camera-%s.png" % [out, id, tag]
 		root.get_texture().get_image().save_png(camera_path)
 		print("figures_ground_capture: %s" % ProjectSettings.globalize_path(camera_path))
-		# Bearings as tools/relief_capture.gd turns the eyes: 270, 0, 90, 180 for west, north, east, south.
 		for bearing: String in HeadlessWorld.argument("bearings", "0").split(",", false):
 			app.camera_controller.set_first_person(true)
 			app.fps.yaw = -deg_to_rad(float(bearing))

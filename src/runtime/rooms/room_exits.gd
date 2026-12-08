@@ -210,7 +210,7 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 	var flags: Array = entry.get("flags", [])
 	if manner.is_empty():
 		manner = str(BakedRooms.exit_value(catalogue, id, direction, "manner"))
-	var taken: String = BakedRooms.target(catalogue, id, direction)
+	var taken: String = KnownExits.target(catalogue, id, direction)
 	var onward: bool = not taken.is_empty() and not BakedRooms.deathtrap(catalogue, taken)
 	if manner.begins_with("climb") and Grid.SIDES.has(direction):
 		signs.append(SIGN_CLIMB)
@@ -224,10 +224,10 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 		return signs
 	if bool(BakedRooms.exit_value(catalogue, id, direction, "into_noride")):
 		signs.append(SIGN_NO_RIDE)
-	if catalogue.discovery.troll and str(catalogue.field(id, "sundeath", "")) != "SUNDEATH" \
+	if DiscoveryPolicy.of(catalogue).troll and str(catalogue.field(id, "sundeath", "")) != "SUNDEATH" \
 			and str(catalogue.field(taken, "sundeath", "")) == "SUNDEATH":
 		signs.append(SIGN_SUNDEATH)
-	if catalogue.discovery.portal_signs and str(catalogue.field(id, "portable", "")) != "NOT_PORTABLE" \
+	if DiscoveryPolicy.of(catalogue).portal_signs and str(catalogue.field(id, "portable", "")) != "NOT_PORTABLE" \
 			and str(catalogue.field(taken, "portable", "")) == "NOT_PORTABLE":
 		signs.append(SIGN_NO_PORTAL)
 	return signs
@@ -356,7 +356,7 @@ static func hidden_hatch(view: MapRoomView, entry: Dictionary, direction: String
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if catalogue == null or not BakedEdges.secret(catalogue, view.id, direction):
 		return false
-	if catalogue.discovery != null and catalogue.discovery.secret_found(view.id, direction):
+	if DiscoveryPolicy.of(catalogue).secret_found(view.id, direction):
 		return false
 	var owner: BakedEdges = BakedEdges.of(catalogue)
 	return owner == null or not owner.described(view.id, direction)
@@ -367,7 +367,7 @@ static func hidden_down(view: MapRoomView, entry: Dictionary, direction: String)
 static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
 	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(view.anchors.get("exit:" + direction, {})): return
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(BakedRooms.far_end(catalogue, view.id, "up")): return
+	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(KnownExits.far_end(catalogue, view.id, "up")): return
 	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, entry, direction)
 	if hidden and direction != "down": return
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
@@ -425,7 +425,7 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 		lid_material(view, lid, direction, BakedEdges.seamless(view.room_build.catalogue, view.id, direction)))
 	cover.name = COVER_NODE
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	if catalogue == null or catalogue.discovery == null:
+	if catalogue == null:
 		return
 	var found_it: Callable = func(id: String, way: String) -> void:
 		if id != view.id or way != direction or not is_instance_valid(hatch) or not is_instance_valid(view):
@@ -435,15 +435,14 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 		if view.stair_frames.has(direction) and view.stair_frames[direction].get_parent() is Node3D:
 			(view.stair_frames[direction].get_parent() as Node3D).visible = true
 		build_vertical_door(view, entry, direction, lid if not lid.is_empty() else {"found": true})
-	catalogue.discovery.secrets_changed.connect(found_it)
+	DiscoveryPolicy.of(catalogue).secrets_changed.connect(found_it)
 	hatch.tree_exiting.connect(func() -> void:
-		if catalogue.discovery.secrets_changed.is_connected(found_it):
-			catalogue.discovery.secrets_changed.disconnect(found_it))
+		if DiscoveryPolicy.of(catalogue).secrets_changed.is_connected(found_it):
+			DiscoveryPolicy.of(catalogue).secrets_changed.disconnect(found_it))
 
 static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and catalogue.discovery != null \
-		and catalogue.discovery.secret_found(view.id, direction)))
+	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and DiscoveryPolicy.of(catalogue).secret_found(view.id, direction)))
 	return view.stone[0] if lid_of_stone(lid, found, seamless) else view.make_material(Color("514334"))
 
 static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:

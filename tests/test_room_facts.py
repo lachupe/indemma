@@ -70,13 +70,13 @@ def write_map(folder, rooms):
     map_import.fresh_seed(folder + ".xml", folder)
 
 
-def write_project(folder):
+def write_project(folder, trees=()):
     for rel in overlay_mod.DEFAULTS:
         path = os.path.join(folder, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         doc = {"schema": 4, "world": "mume"}
         if rel == overlay_mod.FOUND:
-            doc.update(found={}, spaces={}, rooms={})
+            doc.update(found={}, spaces={}, rooms={}, facts={"aloft": list(trees)})
         if rel.endswith(".gz"):
             import gzip
             with gzip.open(path, "wt", encoding="utf-8") as handle:
@@ -153,7 +153,8 @@ class Rules(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp(prefix="room_facts_")
         write_map(os.path.join(cls.tmp, "map"), BASE)
-        write_project(os.path.join(cls.tmp, "project"))
+        mapped = Catalogue.read(os.path.join(cls.tmp, "map"))
+        write_project(os.path.join(cls.tmp, "project"), [mapped.keys["8"]])
         cls.w = world(cls.tmp)
 
     @classmethod
@@ -213,7 +214,7 @@ class Rules(unittest.TestCase):
         self.assertTrue(self.w.maze.is_maze("4"))
         self.assertFalse(self.w.maze.is_maze("7"))
 
-    def test_a_room_up_a_tree_from_the_forest_floor_stands_aloft(self):
+    def test_a_room_the_found_layer_puts_up_a_tree_stands_aloft(self):
         from bake.room_facts import presentation
         self.assertTrue(presentation.stands_aloft(self.w, "8"))
         self.assertFalse(presentation.stands_aloft(self.w, "7"))
@@ -249,6 +250,16 @@ class Rules(unittest.TestCase):
         facts.room_of(self.w, "1")
         again = reads.end()
         self.assertEqual(first, again)
+
+
+class SpaceRooms(unittest.TestCase):
+    def test_a_space_lists_every_room_in_godots_string_order_whatever_its_ids(self):
+        rooms = {rid: {"space": "hall", "family": "house"} for rid in ("10", "C", "9", "B2", "100")}
+        rooms["7"] = {"space": Layout.WORLD}
+        layout = Layout(rooms)
+        self.assertEqual(layout.space_rooms("hall"), sorted(r for r in rooms if r != "7"))
+        self.assertEqual(layout.space_rooms(Layout.WORLD), ["7"])
+        self.assertEqual(layout.family_of("hall"), "house")
 
 
 class Step(unittest.TestCase):

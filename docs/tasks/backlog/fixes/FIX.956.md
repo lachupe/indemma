@@ -52,3 +52,8 @@ Implemented: the headless output's custom mode carries @1000Hz
 Validation: the refresh table above; quick_gate
 Next action: none
 Blockers / unverified: none
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture: the words are the off-screen harness's frame pacing (cage output at 60 Hz flooring frame times at 16 ms); no room and no picture
+Missing view: no room view answers it: prove by a cage run of tools/headless_gpu_run.sh showing frame times below 16 ms when GPU time is ~6 ms

@@ -108,7 +108,7 @@ static func ways_of(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	return found
 
 static func words(catalogue: MapCatalogue, from: String, direction: String, to: String) -> String:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if policy.enabled and (not policy.visited.has(from) or not policy.visited.has(to) or policy.secret_unknown(catalogue, from, direction)):
 		return ""
 	if BakedRooms.deathtrap(catalogue, to):
@@ -159,7 +159,7 @@ func follow(window: MapWindow) -> void:
 
 func stale(window: MapWindow) -> bool:
 	if window.catalogue.layout.version != _version or window.current != _current \
-			or window.catalogue.discovery.map_revision != _discovered or window.views.size() != _views:
+			or DiscoveryPolicy.of(window.catalogue).map_revision != _discovered or window.views.size() != _views:
 		return true
 	if is_same(window.desired, _desired):
 		return false
@@ -170,7 +170,7 @@ func rebuild(window: MapWindow) -> void:
 	var catalogue: MapCatalogue = window.catalogue
 	_version = catalogue.layout.version
 	_current = window.current
-	_discovered = catalogue.discovery.map_revision
+	_discovered = DiscoveryPolicy.of(catalogue).map_revision
 	_views = window.views.size()
 	_desired = window.desired
 	for way: Dictionary in ways:

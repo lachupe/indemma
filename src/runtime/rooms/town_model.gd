@@ -96,7 +96,7 @@ static func walled(across: float, deep: float, look: Dictionary, seed: String, g
 		var at := Vector3(corner.x * half.x, 0.0, corner.y * half.y)
 		if tower != null:
 			var rise: float = TOWER_HIGH / NatureKit.height_of("tower_round")
-			towers.append_from(tower, 0, Transform3D(Basis.from_scale(Vector3(TOWER_ACROSS, rise, TOWER_ACROSS)), at))
+			GpuReadback.append(towers, tower, 0, Transform3D(Basis.from_scale(Vector3(TOWER_ACROSS, rise, TOWER_ACROSS)), at))
 		else:
 			var drum := ShapeLibrary.make_cylinder(TOWER_ACROSS * 0.55, TOWER_ACROSS * 0.5, TOWER_HIGH, 10)
 			Smial.add_part(stone, drum, Transform3D(Basis(), at + Vector3.UP * TOWER_HIGH * 0.5), Color.WHITE)
@@ -299,10 +299,10 @@ static func houses(lots: Array[Dictionary], look: Dictionary, tint: Color, rng: 
 		if roof != null:
 			var stretch := Vector3((size.x + 0.35) / NatureKit.width_of("roof_gable"), rise / NatureKit.height_of("roof_gable"),
 				(size.y + 0.35) / NatureKit.depth_of("roof_gable"))
-			roofs[covering].append_from(roof, 0, Transform3D(turn * Basis.from_scale(stretch), at + Vector3.UP * high))
+			GpuReadback.append(roofs[covering], roof, 0, Transform3D(turn * Basis.from_scale(stretch), at + Vector3.UP * high))
 		else:
 			var prism := ShapeLibrary.make_prism(Vector3(size.x + 0.35, rise, size.y + 0.35))
-			roofs[covering].append_from(prism, 0, Transform3D(turn, at + Vector3.UP * (high + rise * 0.5)))
+			GpuReadback.append(roofs[covering], prism, 0, Transform3D(turn, at + Vector3.UP * (high + rise * 0.5)))
 	parts.append([GpuReadback.made(walls), Palette.shade(null, tint * Color(0.9, 0.88, 0.84), 1.0, 0.0, Palette.DETAIL_NONE), "Houses"])
 	for covering: String in roofs:
 		var kind: Dictionary = MapRoof.COVERINGS[covering]
@@ -441,7 +441,7 @@ static func hill_houses(lots: Array[Dictionary], look: Dictionary, seed: String)
 					merged[label] = SurfaceTool.new()
 					merged[label].begin(Mesh.PRIMITIVE_TRIANGLES)
 					materials[label] = each[2]
-				merged[label].append_from(each[0], 0, place * (placed["transform"] as Transform3D) * (each[1] as Transform3D))
+				GpuReadback.append(merged[label], each[0], 0, place * (placed["transform"] as Transform3D) * (each[1] as Transform3D))
 			continue
 		for part: Array in Smial.build([spec], door_at, Vector3.FORWARD, look, seed + ":" + str(i)):
 			var label: String = str(part[2])
@@ -451,7 +451,7 @@ static func hill_houses(lots: Array[Dictionary], look: Dictionary, seed: String)
 				materials[label] = part[1]
 			var mesh: Mesh = part[0]
 			for surface: int in range(mesh.get_surface_count()):
-				merged[label].append_from(mesh, surface, place)
+				GpuReadback.append(merged[label], mesh, surface, place)
 	var parts: Array[Array] = []
 	for label: String in merged:
 		parts.append([GpuReadback.made(merged[label]), materials[label], "Hill" + label])

@@ -57,3 +57,15 @@ Validation: tests/test_front_stair_plates.py; tests/front_stairs_smoke.gd (rule:
 and on the baked file); the census (bake/tools/stair_bounds_census.py) after the bake.
 Next action: bake coordinator's review, then a later batch's bake; re-run the census on it.
 Blockers / unverified: none
+
+## Diagnosis of the stair pictures (Bake reshaping coordinator's worker, 2026-12-08; note `<storage>/fix969/DIAGNOSIS.md`, pictures `fix969/diag/`)
+
+The user saw no stair in the four development sheets (10037, 113197, 106509, 10042). Read-only diagnosis, per room:
+
+- The two ways DOWN in the sheets (10042, 113197) are HIDDEN secret exits the capture's character has not found. By design the way is built but invisible, the land is not cut, and only a cover slab marks the spot (`RoomExits.hidden_down`, `cover_until_found`, ADR 0039, FIX.795 step 5). 113197's slab is visible. 10042's slab is in the tree but not in the picture: it lies at the plate's height while the stair stands off its plate on land drawn higher, so the land buries it (inferred; the land height was not measured). So the unheld-plate fault of this ticket has a visible consequence: a buried cover.
+- Count: 211 of 395 down front stairs are behind a hidden undescribed door; 176 of those are also in the off-plate census (the candidates for a buried cover).
+- Ways UP: 106509 draws its steps. 10037 (a hole up in natural rock) draws a rock column with a plank frame and no steps, the climb being a rope; whether that look is wanted is the user's call.
+- Not determined: a ring of about 12 grey stones exactly round 10042's opening that is not part of the room view (source unknown: possibly a prop or cover clutter marking the hidden spot).
+
+Redo for the pictures, when it fits: (1) 10042 and two more of the 176 with the cover's spot marked, to confirm "buried"; (2) the same down ways with the secrets FOUND (needs the found set-up of FIX.980; if no capture profile can do it yet, that is the blocker); (3) 10037 close, from the side, to judge the column.
+

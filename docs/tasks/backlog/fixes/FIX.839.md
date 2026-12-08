@@ -1,16 +1,13 @@
 ---
 id: "FIX.839"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "cd78c7bed111 2026-12-03"
-prove_by: "architecture_smoke,net_fuzz_smoke,protocol_decoder_smoke"
-stage: "shots"
-branch: "fix/net-fuzz-470"
-stage_note: "prove on arch after the perf run: red on the laptop only because native/bin/libmumecore_godot.so is missing (2026-12-07)"
+proven: "2bf649aadea6 2026-12-07 architecture_smoke,net_fuzz_smoke,protocol_decoder_smoke"
 ---
 
 # FIX.839 — Link edge: every field a package reader reads typed in the decoder's shape table, raw casts ratcheted (audit A8)

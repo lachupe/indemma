@@ -23,5 +23,5 @@ Commands and traps: docs/manual/store-and-machine.md; where a file goes: docs/ma
 2. Push a pack you changed: `tools/store.sh push --only=PACK[,..]`, then commit `data/store.json` on your branch. The `world` pack is the coordinator's (one bake per release). On a conflict it names the file and stops: never force.
 3. Where a file goes: skill indemma-where-files-go. No machine paths in committed files (`tools/store_paths.py` prints them).
 4. Machine facts come from `tools/machine.sh --show` (slots, jobs, NICE, SCRATCH, SCREEN, CAPTURES, ROLE, TEST_HOST; the key table: docs/manual/store-and-machine.md), never typed numbers. Run Godot through `run.sh` / `tools/godot_slot.sh --headless`; exit 75 is no slot: run again later, never bypass a lock.
-5. Wait for a job only on its record: `tools/wait_for.sh NAME`; never `pgrep -f` or a log loop.
+5. Wait for a job only on its record: `tools/wait_for.sh NAME`; never `pgrep -f` or a log loop. To start a job when the machine is free: `tools/job.sh start --when-free NAME -- CMD` (one first-come queue; no package, low memory pressure), never an until/grep loop over `job.sh list` (job.sh refuses it; FIX.967).
 6. A new MMapper map: new-map-intake.

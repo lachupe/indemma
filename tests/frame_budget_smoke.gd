@@ -29,6 +29,7 @@ func run() -> void:
 	await check_caps()
 	await check_watched()
 	await check_forced()
+	await check_stretch()
 	await check_long_frames()
 	check_held()
 	check_rotation()
@@ -87,6 +88,41 @@ func check_forced() -> void:
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.REST)
 	check(bool(budget.last_frame["over"]), "budgeted work past the cap makes the frame over")
+
+func check_stretch() -> void:
+	var caps: Array[int] = []
+	for named: int in range(3):
+		var window := MapWindow.new()
+		var budget: FrameBudget = fresh()
+		window.budget = budget
+		budget.share()
+		await process_frame
+		budget.begin_frame(FrameBudget.Mode.REST)
+		var left: int = budget.take(&"fill", 1)
+		var at: int = window.lap()
+		if named >= 1:
+			FrameBudget.begin(&"dress.lay")
+		if named == 2:
+			FrameBudget.begin(&"dress.lay.mesh")
+		OS.delay_usec(8000)
+		if named == 2:
+			FrameBudget.end(&"dress.lay.mesh")
+		if named >= 1:
+			FrameBudget.end(&"dress.lay")
+		window.charge_split(&"fill", at, left)
+		caps.append(budget.take(&"roofs", 2))
+		var report: Dictionary = budget.report()
+		if named >= 1:
+			var noted: Dictionary = budget.noted()
+			var scoped: int = int(noted.get(&"dress.lay", 0)) + int(noted.get(&"dress.lay.mesh", 0))
+			check(scoped >= 8000 and int(report.get(&"fill", 0)) < 2000,
+				"a scope's time stays its owner's, not the stretch's (noted %s, spent %s)" % [str(noted), str(report)])
+		budget.unshare()
+		window.free()
+		await process_frame
+		budget.begin_frame(FrameBudget.Mode.REST)
+		check(not bool(budget.last_frame["over"]), "a stretch past what take() gave is forced, not over (%s)" % str(budget.last_frame))
+	check(caps == [0, 0, 0], "8 ms charged by the window leaves nothing of the 6 ms cap, named or not, nested or not (%s)" % str(caps))
 
 ## A long frame is written as one line with its mode, its time and its owners; a short one is not.
 ## PERF.50: how long a frame held the main thread (FrameBudget.held_usec(): the process step whole and the drawing's own
@@ -482,7 +518,9 @@ func check_gradual_reload() -> void:
 	var window := MapWindow.new()
 	window.radius = 3
 	root.add_child(window)
-	window.configure(map, MapOverlay.new(), "3_3")
+	var baked_overlay := MapOverlay.new()
+	check_eq(BakedFixture.layout(map, baked_overlay), "", "the made-up map's layout is baked")
+	window.configure(map, baked_overlay, "3_3")
 	window.build_all_pending()
 	window.update_boundaries()
 	var count: int = window.views.size()
@@ -528,11 +566,9 @@ func check_gradual_reload() -> void:
 	check(window.pending.is_empty() and window._stale.is_empty() and window.roofing.stale_roofs.is_empty() and renewed == count
 		and lids_renewed == window.roofing.roofs.size() and lids_renewed > 0,
 		"in the end every room and lid is built again (%d of %d rooms, %d lids)" % [renewed, count, lids_renewed])
-	# A room drawn elsewhere now goes at once rather than standing where it no longer is.
 	window.views["0_0"].position += Vector3(3.0, 0.0, 0.0)
 	window.reload_visuals(false, true)
 	check(not window.views.has("0_0") and window.pending.has("0_0"), "a room drawn elsewhere now is built again, not kept")
-	# Built down whole, as the editors build it: the body's room alone at once, as before.
 	window.reload_visuals()
 	check(window.views.size() == 1 and window._stale.is_empty(), "the whole reload takes the rooms down at once (%d)" % window.views.size())
 	window.queue_free()

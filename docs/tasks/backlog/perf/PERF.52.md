@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "08f3d3ace770 2026-12-05"
 stage: "shots"
 branch: "perf/warm-figures-1205"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (needs the user's Windows machine, cold shader cache): does the profile editor still freeze while you pick options?"
 ---
 
 # PERF.52 — Profile editor: shader compilation blocks the rendering on Windows (the figure preview compiles on demand)
@@ -118,3 +118,8 @@ load, script) from the frames after it and waits for the stage to show the figur
 
 The cold worst frame after is the first body's; the update call's 192 ms is the model's load (a headless run of the
 same probe has 293 ms there with no renderer at all), not compiling.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture: the words are a render-thread freeze while the profile editor's figure preview compiles shaders on Windows; a still cannot show a frozen frame, and the fix's own note leaves the Windows cold-cache run open
+Missing view: no room view answers it: the user's Windows machine, cold shader cache, profile editor, swap bodies/hair/clothes/gear and watch for a frozen frame (or tools/figure_preview_probe.gd frame times)

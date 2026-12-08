@@ -17,11 +17,13 @@ extends RefCounted
 
 ## The arrays a mesh was made from, one entry a surface (add_surface()), kept on the mesh.
 const KEPT: StringName = &"gpu_readback_arrays"
+const BOXES: StringName = &"gpu_readback_boxes"
+const TRIANGLES: StringName = &"gpu_readback_triangles"
 ## The read backs counted (count()), meshes' surfaces and pictures: static, under a lock, since BarrierPreload reads on a
 ## worker. Never reset: count() is read as a difference (the tests, the long-frame probe). (A RefCounted tally in
 ## Engine's meta crashed Godot on exit.)
 static var _lock := Mutex.new()
-static var _tally: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+static var _tally: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 
 ## Set to 1, every read back is printed ("READBACK mesh|image <resource> ... frame=N"): what still waits for the GPU.
 const LOG_ENV: String = "INDEMMA_READBACK_LOG"
@@ -47,6 +49,41 @@ static func _counted(kind: int) -> void:
 	_lock.lock()
 	_tally[kind] += 1
 	_lock.unlock()
+
+static func surface_box(mesh: Mesh, surface: int) -> AABB:
+	if surface >= mesh.get_surface_count():
+		return mesh.get_aabb()
+	var custom: Variant = mesh.get("custom_aabb")
+	if (mesh is PrimitiveMesh or mesh.get_surface_count() == 1) and (not custom is AABB or custom == AABB()):
+		return mesh.get_aabb()
+	var boxes: Array = mesh.get_meta(BOXES) if mesh.has_meta(BOXES) else []
+	var count: int = (mesh as ArrayMesh).surface_get_array_len(surface) if mesh is ArrayMesh else -1
+	if surface < boxes.size() and boxes[surface] is Array and boxes[surface][1] == count:
+		return boxes[surface][0]
+	var points: PackedVector3Array = PackedVector3Array()
+	var read: Array = arrays(mesh, surface)
+	if read.size() > Mesh.ARRAY_VERTEX and read[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+		points = read[Mesh.ARRAY_VERTEX]
+	var box: AABB = mesh.get_aabb()
+	if not points.is_empty():
+		box = AABB(points[0], Vector3.ZERO)
+		for point: Vector3 in points:
+			box = box.expand(point)
+	if boxes.size() <= surface:
+		boxes.resize(surface + 1)
+	boxes[surface] = [box, count]
+	mesh.set_meta(BOXES, boxes)
+	return box
+
+static func _forget(mesh: Mesh, surface: int) -> void:
+	if mesh.has_meta(TRIANGLES):
+		mesh.remove_meta(TRIANGLES)
+	if not mesh.has_meta(BOXES):
+		return
+	var boxes: Array = mesh.get_meta(BOXES)
+	if surface < boxes.size():
+		boxes[surface] = null
+		mesh.set_meta(BOXES, boxes)
 
 ## Surface `surface` of `mesh`, as surface_get_arrays() gives it: the arrays kept on it (made with add_surface(), or
 ## read back once before), a deep copy (a packed array is shared by reference, and callers write theirs); else, for a
@@ -150,6 +187,7 @@ static func _hold(mesh: ArrayMesh, surface: int, arrays: Array) -> void:
 		held.resize(surface + 1)
 	held[surface] = arrays
 	mesh.set_meta(HELD, held)
+	_forget(mesh, surface)
 
 ## Surface `surface` of a mesh made through made()/add_held(), as the renderer gives it back; kept (KEPT), the arrays
 ## held let go. Counted (count()["held"]). Empty when it was made otherwise or ImportedSource.held() does not follow it.
@@ -294,6 +332,7 @@ static func add_surface(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: 
 	kept.resize(at + 1)
 	kept[at] = arrays.duplicate(true)
 	mesh.set_meta(KEPT, kept)
+	_forget(mesh, at)
 	# The levels of detail too, for copy(); a surface added otherwise (no entry) leaves the mesh to be read back.
 	var levels: Array = mesh.get_meta(WHOLE) if mesh.has_meta(WHOLE) else []
 	if levels.size() == at:
@@ -307,6 +346,7 @@ static func keep(mesh: Mesh, surface: int, arrays: Array) -> void:
 		kept.resize(surface + 1)
 	kept[surface] = arrays.duplicate(true)
 	mesh.set_meta(KEPT, kept)
+	_forget(mesh, surface)
 
 ## Whether `mesh`'s surface `surface` reads without the GPU.
 static func kept(mesh: Mesh, surface: int = 0) -> bool:
@@ -323,9 +363,74 @@ static func kept(mesh: Mesh, surface: int = 0) -> bool:
 static func count() -> Dictionary:
 	_lock.lock()
 	var result: Dictionary = {"meshes": _tally[0], "images": _tally[1], "copies": _tally[2], "copy_reads": _tally[3],
-		"sources": _tally[8], "source_images": _tally[9], "source_copies": _tally[10], "held": _tally[11], "held_images": _tally[12]}
+		"sources": _tally[8], "source_images": _tally[9], "source_copies": _tally[10], "held": _tally[11], "held_images": _tally[12],
+		"appends": _tally[13], "append_usec": _tally[14], "triangles": _tally[15], "triangles_usec": _tally[16]}
 	_lock.unlock()
 	return result
+
+static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform3D) -> void:
+	var at: int = Time.get_ticks_usec()
+	var held: Array[Array] = [_cpu_arrays(mesh, surface)]
+	tool.append_from(CpuMesh.new(held, PackedInt32Array([_primitive(mesh, surface)])), 0, place)
+	_timed(13, Time.get_ticks_usec() - at)
+
+static func triangles(mesh: Mesh) -> TriangleMesh:
+	var at: int = Time.get_ticks_usec()
+	var sizes: PackedInt32Array = _sizes(mesh)
+	if mesh.has_meta(TRIANGLES):
+		var kept: Array = mesh.get_meta(TRIANGLES)
+		var kept_sizes: PackedInt32Array = kept[1]
+		if kept_sizes == sizes:
+			var known: TriangleMesh = kept[0]
+			_timed(15, Time.get_ticks_usec() - at)
+			return known
+	var held: Array[Array] = []
+	var primitives: PackedInt32Array = []
+	for surface: int in range(mesh.get_surface_count()):
+		held.append(_cpu_arrays(mesh, surface))
+		primitives.append(_primitive(mesh, surface))
+	var found: TriangleMesh = CpuMesh.new(held, primitives).generate_triangle_mesh()
+	if found == null:
+		found = TriangleMesh.new()
+	mesh.set_meta(TRIANGLES, [found, sizes])
+	if mesh is PrimitiveMesh and not mesh.changed.is_connected(_reshaped.bind(mesh.get_instance_id())):
+		mesh.changed.connect(_reshaped.bind(mesh.get_instance_id()), CONNECT_ONE_SHOT)
+	_timed(15, Time.get_ticks_usec() - at)
+	return found
+
+static func _reshaped(id: int) -> void:
+	var mesh: Mesh = instance_from_id(id) as Mesh
+	if mesh != null and mesh.has_meta(TRIANGLES):
+		mesh.remove_meta(TRIANGLES)
+
+static func _primitive(mesh: Mesh, surface: int) -> int:
+	if mesh is ArrayMesh:
+		return (mesh as ArrayMesh).surface_get_primitive_type(surface)
+	return Mesh.PRIMITIVE_TRIANGLES
+
+static func _sizes(mesh: Mesh) -> PackedInt32Array:
+	var sizes: PackedInt32Array = []
+	if mesh is ArrayMesh:
+		for surface: int in range(mesh.get_surface_count()):
+			sizes.append((mesh as ArrayMesh).surface_get_array_len(surface))
+	return sizes
+
+static func _cpu_arrays(mesh: Mesh, surface: int) -> Array:
+	if mesh is PrimitiveMesh and surface == 0:
+		return (mesh as PrimitiveMesh).get_mesh_arrays()
+	if mesh.has_meta(KEPT):
+		var held: Array = mesh.get_meta(KEPT)
+		if surface < held.size() and held[surface] is Array:
+			var mine: Array = held[surface]
+			if _fits(mine, mesh, surface):
+				return mine
+	return arrays(mesh, surface)
+
+static func _timed(kind: int, usec: int) -> void:
+	_lock.lock()
+	_tally[kind] += 1
+	_tally[kind + 1] += usec
+	_lock.unlock()
 
 ## A copy of `mesh` to give other materials (a MultiMesh has no per-surface override, so a toned or a see-through tree
 ## is a mesh of its own: TerrainDressing.toned_mesh()/canopy_mesh(), NatureKit.as_rock(), MapFiller.mesh_for()): the one

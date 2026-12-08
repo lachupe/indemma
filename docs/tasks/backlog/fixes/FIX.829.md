@@ -1,14 +1,14 @@
 ---
 id: "FIX.829"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "6e8d228d7af9 2026-12-03"
-stage: "shots"
-stage_note: "landed n1203a; picture a cave floor with loot: 8513, 13038, 118630"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.829 — Items lying in a room (loot, a corpse's contents) float above the ground
@@ -62,3 +62,28 @@ Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 8513 13038 118630 (the Handoff's rooms for lying loot: close, play eye height)
 Capture set-up: #ground a corpse, a board, a chessboard
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the loot still floats. In 8513-up and 13038-up the chessboard and the corpse hang at about the player's waist height above the cave floor, although they lie south of the player, nearer the camera. Only the tan board sits on the floor. Three pictures are missing: 118630-up, 118630-overview and 118630-close.
+
+Look at: rooms 8513 and 118630 with the corpse, board and chessboard on the ground: an eye-level side view (camera about 0.5 m high, looking across the items) showing the gap between each item and the floor
+
+Pictures:
+- <storage>/ticket-shots/shots1207-r0/FIX.829/8513-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/8513-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/8513-up.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/8513-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/8513-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/13038-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/13038-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/13038-up.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/13038-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/13038-close.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/118630-play-north.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/118630-play-south.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/118630-up.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/118630-overview.png
+- <storage>/ticket-shots/shots1207-r0/FIX.829/118630-close.png

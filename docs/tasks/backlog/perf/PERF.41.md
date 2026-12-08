@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "84bb82a0738e 2026-12-05"
 stage: "shots"
 branch: "perf/41-visibility"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (range rule tested; a lit daylight capture at zoom 21/35/52 is not taken): on Balanced at Fangorn and Bree, are primitives down 20% or more and does nothing vanish when zooming out?"
 ---
 
 # PERF.41 — one rule for visibility ranges: by size, by preset, following the zoom (HLOD study, package 2)
@@ -62,3 +62,8 @@ The study probe and the tour before and after on both machines; quick gate. No b
 Updated: 2026-12-05
 Implemented: DrawReach (one owner, by size and preset, following the zoom) on perf/41-visibility
 Next action: land; pictures at sizes 21, 35, 52 (nothing vanishes when zooming out; Balanced's near tree shadows stay)
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture: the words ask that ranges follow the zoom (nothing vanishes when zooming out) and that the forest band has ranges again in first person; no room was named and no picture was taken
+Missing view: Fangorn (and Bree for props), daylight, one fixed spot: third-person at zoom sizes 21, 35 and 52 on the Balanced preset (nothing near vanishes, near tree shadows stay), plus Fangorn's first-person eye view showing the forest band drawn near and cut far

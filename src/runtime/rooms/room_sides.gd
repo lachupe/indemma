@@ -40,13 +40,13 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 	var open_way: bool = false
 	for piece: Dictionary in pieces:
 		if bool(piece["way"]) or bool(piece["open"]):
-			var leaving: Dictionary = BakedEdges.run_closure_on(catalogue, view.id, side, piece["rooms"], bool(piece["way"]))
+			var leaving: Dictionary = KnownExits.run_closure_on(catalogue, view.id, side, piece["rooms"], bool(piece["way"]))
 			RoomDoors.close_to_frame(view, catalogue, overlay, side, piece["rooms"], leaving)
 			open_way = open_way or (str(leaving["kind"]) == "none" and not bool(leaving["door"]))
 	for piece: Dictionary in pieces:
 		var neighbours: Array = piece["rooms"]
 		var own_way: bool = bool(piece["way"])
-		var boundary: Dictionary = BakedEdges.run_closure_on(catalogue, view.id, side, neighbours, own_way)
+		var boundary: Dictionary = KnownExits.run_closure_on(catalogue, view.id, side, neighbours, own_way)
 		RoomDoors.close_to_frame(view, catalogue, overlay, side, neighbours, boundary)
 		open_to_unclaimed(view, catalogue, overlay, side, piece, boundary)
 		if open_way and neighbours.is_empty() and not own_way and not bool(piece["open"]) and not bool(piece["closed"]):
@@ -71,7 +71,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 		view.mouth_sides[side] = bool(boundary.get("mouth", false))
 		view.building_sides[side] = view.neighbouring_building(catalogue, index, side, neighbours)
 		view.wide_sides[side] = view.open_wide(catalogue, overlay, boundary, neighbours)
-		view.door_entries[side] = BakedEdges.entry_on(catalogue, view.id, side) if here else {}
+		view.door_entries[side] = KnownExits.entry_on(catalogue, view.id, side) if here else {}
 		view.door_faces[side] = int(BakedEdges.door_on(catalogue, view.id, side).get("faces", 3))
 		var joined: bool = false
 		for other: Variant in neighbours:
@@ -520,6 +520,8 @@ static func course_of(piece: MeshInstance3D) -> Mesh:
 	if not PLAIN_SPAN.has(kit):
 		return plain
 	var span: Vector2 = PLAIN_SPAN[kit]
+	if ModelMeshes.is_stand_in(source):
+		return ModelMeshes.derived(source, func() -> Mesh: return plain_slice(source, span))
 	return MaterialLibrary.shapes().built("wall_course|%d|%s" % [source.get_instance_id(), span],
 		func() -> Mesh: return plain_slice(source, span))
 

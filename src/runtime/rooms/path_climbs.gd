@@ -18,7 +18,7 @@ extends RefCounted
 static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
 	for piece: Dictionary in layout.ground.path_climbs(view.id):
-		if catalogue.discovery != null and catalogue.discovery.secret_unknown(catalogue, str(piece["from"]), str(piece["dir"])):
+		if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, str(piece["from"]), str(piece["dir"])):
 			continue
 		var way: Dictionary = piece["way"]
 		# World units off the rectangle's middle (WayShape.local_points()), built at the land's scale (MapRoomView.land_frame()).

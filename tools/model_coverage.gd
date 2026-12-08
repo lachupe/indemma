@@ -677,7 +677,7 @@ func model_section(rows: Array[Dictionary]) -> PackedStringArray:
 		rows.size(), ", ".join(PackedStringArray(by_rig.keys().map(func(rig: String) -> String: return "%d %s" % [by_rig[rig], rig]))),
 		library_clips.size()])
 	lines.append("")
-	lines.append("`x`: a clip for it. `~`: only a clip that stands in for it (a walk played for a run, a hit reaction for a knockdown, a duck for a block, the head-low idle for a sit). Blank: nothing, and EntityView falls back (`POSE_FALLBACK`: sleep to rest to sit to idle) or shows no animation. Silhouettes (%d shapes) are not models and have no clips at all. Riding, casting, blocking and swimming are not asked of an animal; the gaps that show on animals in play are sleep, getting up and a real knockdown." % Array(DirAccess.get_files_at(CreatureCatalogue.SILHOUETTE_ROOT)).filter(func(file: String) -> bool: return file.ends_with(".tscn")).size())
+	lines.append("`x`: a clip for it. `~`: only a clip that stands in for it (a walk played for a run, a hit reaction for a knockdown, a duck for a block, the head-low idle for a sit). Blank: nothing, and EntityView falls back (`POSE_FALLBACK`: sleep to rest to sit to idle) or shows no animation. Silhouettes (%d shapes) are not models and have no clips at all. Riding, casting, blocking and swimming are not asked of an animal; the gaps that show on animals in play are sleep, getting up and a real knockdown." % Silhouettes.SHAPES.size())
 	lines.append("")
 	lines.append("**%d of %d models cover every main action** (%s)." % [complete.size(), rows.size(),
 		"all of them library bodies" if complete.all(func(row: Dictionary) -> bool: return row["rig"] == "library") else "see the table"])

@@ -132,11 +132,14 @@ static func surrender(view: EntityView) -> void:
 	view.transitions.clear()
 	view.actions.cut()
 
-## A model's scene: an imported one from the project, or, for a path outside it -- a tool or a test
-## trying a download before it is installed -- a glTF read straight from the file.
+static func exists(path: String) -> bool:
+	return Silhouettes.shape_of(path) in Silhouettes.SHAPES or (not path.is_empty() and ResourceLoader.exists(path))
+
 static func load_scene(path: String) -> PackedScene:
 	if path.is_empty():
 		return null
+	if Silhouettes.is_path(path):
+		return Silhouettes.scene(Silhouettes.shape_of(path))
 	if ResourceLoader.exists(path):
 		var scene: Resource = load(path)
 		return scene as PackedScene

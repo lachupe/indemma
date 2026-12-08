@@ -1,14 +1,14 @@
 ---
 id: "FIX.893"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "0acae4ae31d2 2026-12-05"
-stage: "shots"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-07: failed, see the record"
 ---
 
 # FIX.893 — A flat blue hole in the land beside the Prancing Pony (117079): the inn's shifted local frame leaves its cell uncovered
@@ -99,3 +99,15 @@ east column to the middle", at 243.1 against its cell 244) draws the plate over 
 covered by neither. Next action: find the one place the land's cut for a room is decided (the room's grid cell) and make it the drawn
 rectangle the room's plate covers (or the plate cover its cell): one rule for every `local` room, the drawn check from Acceptance.
 
+
+## Verification 2026-12-07: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> no: the flat uniform blue rectangles with stepped edges are still beside the Prancing Pony (117079). 117079-close.png: right of the inn's east wall, x 900-1280. 117079-overview.png: on both sides of the inn's floor. 117079-play-north.png: east of the inn (x 735-900) and west (x 170-340). 117079-play-south.png: on both sides. No water is drawn there; it is the blue backdrop showing through.
+
+Pictures:
+- <storage>/verify/shots-1207-arch/FIX.893/117079-play-north.png
+- <storage>/verify/shots-1207-arch/FIX.893/117079-play-south.png
+- <storage>/verify/shots-1207-arch/FIX.893/117079-overview.png
+- <storage>/verify/shots-1207-arch/FIX.893/117079-close.png

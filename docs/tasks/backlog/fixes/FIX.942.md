@@ -1,14 +1,13 @@
 ---
 id: "FIX.942"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "82e2eb8fe8f6 2026-12-05"
-stage: "shots"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 test_cave_shell_ways.py,test_way_supports.py,vertical_entrance_smoke"
 ---
 
 # FIX.942 — A vertical space seated with its entrance's way past its cell claims the ways meet (vertical_entrance_smoke red)

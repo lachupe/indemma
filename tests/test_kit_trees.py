@@ -18,9 +18,9 @@ ALLOWED = {
     "src/runtime/rooms/feature_dressing.gd": 2,
     "src/runtime/rooms/portal_icon.gd": 6,
     "src/runtime/rooms/terrain_dressing.gd": 5,
-    "src/runtime/world/map_filler.gd": 1,
+    "src/runtime/world/filler_pose.gd": 1,
     "src/runtime/world/side_draw.gd": 3,
-    "bake/ground/forest_band.gd": 3,
+    "src/runtime/world/forest_band.gd": 3,
 }
 
 

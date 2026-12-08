@@ -134,7 +134,6 @@ func run() -> void:
 	print("  skies: %s" % [skies])
 	check(skies["t-C"] != SkyRule.OPEN, "The cellar is not under the open sky")
 
-	# The rule.
 	var waters: Array[String] = open_water(map, overlay, town)
 	var banked: Dictionary = Storeys.bank_rooms(map, overlay, layout, town, river)
 	var with_banks: Array[String] = waters.filter(func(id: String) -> bool: return not banks(map, overlay, id).is_empty())
@@ -153,6 +152,7 @@ func run() -> void:
 	current_scene = app
 	app.catalogue = map
 	app.overlay = overlay
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	app.window.configure(map, overlay, "t-N1")
 	await go("t-N1")
 	var window: MapWindow = app.window
@@ -161,13 +161,11 @@ func run() -> void:
 	check(window.key_storey("t-R1") == window.key_storey("t-N1") and window.floor_storey("t-R1") == river,
 		"The river's storey is kept under the streets' key (%d) and drawn down to its own (%d)" % [window.key_storey("t-R1"), window.floor_storey("t-R1")])
 
-	# The gate check: from every room of open water, its banks are in the window.
 	for id: String in waters:
 		var held: Array[String] = window.window_rooms(id, float(window.reach_for(id) * Grid.SIZE))
 		var missing: Array[String] = banks(map, overlay, id).filter(func(bank: String) -> bool: return not held.has(bank))
 		check(missing.is_empty(), "From %s every bank is in window_rooms(): missing %s" % [id, missing])
 
-	# In the game: down from the street to the water.
 	var on_street: Dictionary[String, bool] = drawn()
 	check(not on_street.has("t-R1") and on_street.has("t-S1"), "On the street its own storey is drawn, the river's not: %s" % [on_street.keys()])
 	var key: int = window.drawn_storey
@@ -180,9 +178,6 @@ func run() -> void:
 		check(window.drawn_storey == key and window.active_frame == town, "and nothing was switched: the frame is kept under the key %d" % key)
 		check(window.horizon.level == street and window.lowest_storey == river and window.storeys_drawn() == [river, street],
 			"the distant map is the banks' level (%d), drawn down to the river's (%d)" % [window.horizon.level, window.lowest_storey])
-	# The deck over the body (WallFade.decks_over(), update_bridge()): the bridge B, a room of the banks' storey drawn over the
-	# river's middle room R2 in its own cell, is seen through while the body is in R2, and solid again once it is on the deck
-	# or in water with nothing over it: from the water the deck drawn with its banks hid the body (11530 over 11595).
 	await go("t-R2")
 	var over: Array[String] = WallFade.decks_over(layout, "t-R2", window.shown_storey("t-R2"))
 	check(over.has("t-B") and WallFade.decks_over(layout, "t-R1", window.shown_storey("t-R1")).is_empty(),

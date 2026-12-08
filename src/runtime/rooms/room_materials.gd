@@ -258,7 +258,7 @@ static func dress_piece(view: MapRoomView, wall: MeshInstance3D, piece: String, 
 	if materials.is_empty():
 		return
 	var look: String = str(materials.get(LOOK, ""))
-	var tint: Color = BakedRooms.tint(view._catalogue, view.id, "culture_tint") if bool(materials.get(BY_CULTURE, true)) \
+	var tint: Color = BakedRooms.tint(view.catalogue_of(), view.id, "culture_tint") if bool(materials.get(BY_CULTURE, true)) \
 		else materials[TINT] as Color
 	var in_kit: bool = wall.has_meta("wall_kit")
 	# One of three shades, by where the piece stands, as MapRoomView.vary_wall() shades worked stone.

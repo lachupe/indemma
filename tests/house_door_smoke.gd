@@ -27,8 +27,7 @@ func run() -> void:
 		var entry: Dictionary = map.rooms[pair[0]]["exits"][pair[1]]
 		entry["flags"] = ["EXIT", "DOOR"]
 		entry["door_flags"] = ["HIDDEN"]
-	map.layout.ground = GroundHeight.new()
-	map.discovery = DiscoveryPolicy.new()
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "1")
@@ -44,11 +43,11 @@ func check_model(map: MapCatalogue, view: MapRoomView, name: String, count: int)
 	var path: String = "res://assets/props/meshy-houses/%s.glb" % name
 	check(icon.place_model(path, 12.0, 12.0, INF, 0.0, true, "House"), "%s draws" % name)
 	check(HouseDoor.adopt(map, icon, "1", "north") == count, "%s has its %d leaf piece(s)" % [name, count])
-	map.discovery.enabled = true
-	map.discovery.secrets.clear()
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).secrets.clear()
 	check(HouseDoor.leaves_of(view, "north").is_empty(), "%s: hidden and not found, the door state moves nothing" % name)
 	check(WayLid.door_leaves(view, "north").filter(func(n: Node) -> bool: return n.get_parent() == icon).is_empty(), "%s: nor does the one door path find it" % name)
-	map.discovery.learn("1", "north")
+	DiscoveryPolicy.of(map).learn("1", "north")
 	var leaves: Array[Node] = HouseDoor.leaves_of(view, "north")
 	check(leaves.size() == count, "%s: found, its %d leaf piece(s) are the door's" % [name, count])
 	var shut: Array[Transform3D] = []
@@ -66,8 +65,8 @@ func check_model(map: MapCatalogue, view: MapRoomView, name: String, count: int)
 	for i: int in range(leaves.size()):
 		check((leaves[i] as MeshInstance3D).transform.is_equal_approx(shut[i]), "%s: shut again, it is where it was" % name)
 	check(HouseDoor.leaves_of(view, "east").is_empty(), "%s: another way of the room has none of its leaves" % name)
-	map.discovery.secrets.clear()
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).secrets.clear()
+	DiscoveryPolicy.of(map).enabled = false
 	check(HouseDoor.leaves_of(view, "north").size() == count, "%s: with Discovery mode off the door state moves it" % name)
 	root.remove_child(icon)
 	icon.free()

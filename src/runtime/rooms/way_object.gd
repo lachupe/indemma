@@ -124,7 +124,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 		way.frame_node(Placement.view_ground(view))
 		if view is MapRoomView:
 			way.labelled(view as MapRoomView)
-		way.follow(catalogue, null, catalogue.discovery)
+		way.follow(catalogue, null, DiscoveryPolicy.of(catalogue))
 	if holder != null and view is MapRoomView:
 		for side: int in range(Grid.SIDES.size()):
 			InsideOnly.tag_leaves(view as MapRoomView, side)
@@ -433,7 +433,7 @@ func labelled(view: MapRoomView) -> void:
 	var entry: Dictionary = view.door_entries[side]
 	if entry.is_empty() and _catalogue != null and is_found():
 		# A secret the room was built without (unfound: no entry then) and the finder has found since: the map's entry for it now.
-		entry = BakedEdges.entry_on(_catalogue, str((row["faces"][face] as Dictionary).get("room", "")), side, false)
+		entry = BakedEdges.entry_on(_catalogue, str((row["faces"][face] as Dictionary).get("room", "")), side)
 	if entry.is_empty() or int(entry.get("shown_face", 0)) != 0:
 		return
 	var text: String = str(entry.get("label", ""))
@@ -764,6 +764,6 @@ static func gate_mesh(width: float, height: float) -> Mesh:
 	parts.append(Transform3D(Basis(Vector3.BACK, -atan2(rise, span)) * Basis.from_scale(Vector3(long, 0.1, 0.06)),
 		Vector3(-width * 0.5, 0.18 + rise * 0.5 - 0.06, 0.0)))
 	for part: Transform3D in parts:
-		tool.append_from(bar, 0, part)
+		GpuReadback.append(tool, bar, 0, part)
 	tool.generate_normals()
 	return tool.commit()

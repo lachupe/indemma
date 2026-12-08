@@ -1,15 +1,13 @@
 ---
 id: "FIX.947"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "78da4f6c1e36 2026-12-05"
-stage: "shots"
-branch: "fix/instance-cache-1205"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "f346b0811c88 2026-12-07 body_scale_smoke,instance_cache_smoke,side_one_drawer_smoke"
 ---
 
 # FIX.947 — instance_cache_smoke red: side pieces judged on the loader's layout before commit (PERF.54)
@@ -58,3 +56,8 @@ Validation: instance_cache_smoke passed (65 checks, 528 s, was 787 s on main); s
 body_scale_smoke: the "Into the Pony" sampling red stays (also on wide15bake without this fix), the 10 synthetic reds also on main
 Next action: none
 Blockers / unverified: none
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture can show it: the words are a cached-vs-fresh node count of room 3855 after an edit (35 vs 34 nodes); the four pictures of 3855 (play-north, play-south, overview, close) show one still state of the walled yard, nothing of the cache before and after the edit
+Missing view: no room view answers it: prove by tests/instance_cache_smoke.gd ('cached == fresh in Fornost, kept through the edit', room 3855) on the landed main

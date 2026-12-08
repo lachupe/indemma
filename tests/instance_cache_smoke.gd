@@ -160,9 +160,9 @@ func nothing_kept() -> bool:
 	return true
 
 func go(id: String, relocate: bool = false) -> void:
-	if app.catalogue.discovery.enabled:
+	if DiscoveryPolicy.of(app.catalogue).enabled:
 		app.knowledge.record_visit(app.catalogue, id, "live")
-		if app.catalogue.discovery.visit(id):
+		if DiscoveryPolicy.of(app.catalogue).visit(id):
 			app.discovery.queue_discovery_refresh([id])
 	app.navigator.request_room(id, relocate)
 	check(app.body_view.current == id, "at %s" % id) if app.body_view.current != id else null
@@ -683,7 +683,7 @@ func bounded(gate: String, inside: String, nested_door: String, nested_room: Str
 ## A room found by the profile, as a live visit is taken: known to the policy, and the views told at the frame's end.
 func find(id: String) -> void:
 	app.knowledge.record_visit(app.catalogue, id, "live")
-	if app.catalogue.discovery.visit(id):
+	if DiscoveryPolicy.of(app.catalogue).visit(id):
 		app.discovery.queue_discovery_refresh([id])
 
 ## Discovery mode on: what is found while a frame is hidden shows when the frame is shown again.
@@ -708,7 +708,7 @@ func discovering(gate: String, inside: String) -> void:
 		knowledge.record_visit(catalogue, id, "live")
 	app.discovery.refresh_discovery(true)
 	await settle_scene()
-	check(catalogue.discovery.enabled and nothing_kept() and window.views.size() < land.size(),
+	check(DiscoveryPolicy.of(catalogue).enabled and nothing_kept() and window.views.size() < land.size(),
 		"the mode on, nothing is kept from before and %d of %d rooms are drawn" % [window.views.size(), land.size()])
 	same_as_fresh("in the world, Discovery on")
 	go(inside)
@@ -767,5 +767,5 @@ func discovering(gate: String, inside: String) -> void:
 	app.profile["mode"] = "cartographer"
 	app.discovery.refresh_discovery(true)
 	await settle_scene()
-	check(not catalogue.discovery.enabled and nothing_kept(), "the mode off again, nothing is kept from it")
+	check(not DiscoveryPolicy.of(catalogue).enabled and nothing_kept(), "the mode off again, nothing is kept from it")
 	same_as_fresh("in the world, Discovery off again")

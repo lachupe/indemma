@@ -1,15 +1,13 @@
 ---
 id: "FEAT.527"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "7c12e93bacec 2026-12-06"
-stage: "shots"
-branch: "feat/cast-stance-527"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 cast_stance_smoke,combat_smoke,fx_player_smoke,head_ties_smoke,skin_binding_smoke"
 ---
 
 # FEAT.527 — Cast clips stand side-on to the target

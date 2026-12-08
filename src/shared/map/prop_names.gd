@@ -37,27 +37,11 @@ static func name_of(record: Dictionary) -> String:
 
 const RULES_PATH: String = "res://data/props/rules.json"
 
-static var _kinds: Dictionary = {}
-static var _limits: Dictionary = {"max_props": 6, "max_same": 2}
-static var _read: bool = false
-static var _lock := Mutex.new()
+const RULES: JSON = preload("res://data/props/rules.json")
+const DEFAULT_LIMITS: Dictionary = {"max_props": 6, "max_same": 2}
 
 static func kinds() -> Dictionary:
-	_load()
-	return _kinds
+	return (RULES.data as Dictionary).get("kinds", {})
 
 static func limits() -> Dictionary:
-	_load()
-	return _limits
-
-static func _load() -> void:
-	_lock.lock()
-	if not _read:
-		_read = true
-		var parsed: Variant = JsonFile.read_quiet(RULES_PATH) if FileAccess.file_exists(RULES_PATH) else null
-		if parsed is Dictionary:
-			_kinds = (parsed as Dictionary).get("kinds", {})
-			_limits.merge((parsed as Dictionary).get("limits", {}), true)
-		else:
-			push_error("Invalid prop rules: " + RULES_PATH)
-	_lock.unlock()
+	return DEFAULT_LIMITS.merged((RULES.data as Dictionary).get("limits", {}), true)

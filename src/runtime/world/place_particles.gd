@@ -146,7 +146,7 @@ func rebuild() -> void:
 	var wanted: Dictionary = detail_now()
 	if var_to_str(wanted) != _detail_seen:
 		moved = true
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	_seen.take(window)
 	_detail_seen = var_to_str(wanted)
 	_desired_seen = window.desired

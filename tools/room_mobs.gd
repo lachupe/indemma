@@ -478,7 +478,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 				if evidence == line:
 					entry.erase("evidence")
 			entry["_model"] = str(appearance.get("model", ""))
-			entry["_borrowed"] = "silhouette" if appearance.has("silhouette") or str(entry["_model"]).contains("/silhouettes/") \
+			entry["_borrowed"] = "silhouette" if appearance.has("silhouette") or Silhouettes.is_path(str(entry["_model"])) \
 				else ("stand-in" if appearance.has("stand_in") else ("townsfolk" if kind.is_empty() else ""))
 			at[same] = entries.size()
 			entries.append(entry)

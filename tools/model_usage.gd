@@ -63,12 +63,13 @@ func run() -> void:
 		MapProps.build(view, catalogue, overlay)
 		BridgeAbutment.build(view, catalogue, overlay)
 		built += 1
-		if NatureKit._cache.size() != known_nature or CaveKit._cache.size() != known_cave:
-			known_nature = NatureKit._cache.size()
+		var nature: Dictionary[String, Mesh] = ModelMeshes.made(NatureKit.MESH_KEY)
+		if nature.size() != known_nature or CaveKit._cache.size() != known_cave:
+			known_nature = nature.size()
 			known_cave = CaveKit._cache.size()
 			by_mesh.clear()
-			for name: String in NatureKit._cache:
-				by_mesh[NatureKit._cache[name].get_instance_id()] = ["piece", name]
+			for name: String in nature:
+				by_mesh[nature[name].get_instance_id()] = ["piece", name]
 			for name: String in CaveKit._cache:
 				if CaveKit._cache[name] != null:
 					by_mesh[CaveKit._cache[name].get_instance_id()] = ["cave", name]

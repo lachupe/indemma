@@ -298,14 +298,7 @@ def stands_aloft(w, rid):
         return False
     if any(is_span(kind_of(prop)) for prop in w.room_props(rid)):
         return False
-    return up_a_tree(w, rid)
-
-
-def up_a_tree(w, rid):
-    said = (w.overlay.rooms().get(rid) or {}).get("up_a_tree")
-    if isinstance(said, bool):
-        return said
-    return w.climbed_into_tree(rid)
+    return w.up_a_tree(rid)
 
 
 def roofless_building(w, rid):

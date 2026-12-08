@@ -1,0 +1,144 @@
+class_name CaveRoomField
+extends RefCounted
+
+const META: StringName = &"cave_field"
+const SHELL: StringName = &"cave_shell"
+const WALL_KEEP: float = 0.7
+const STEP: float = 1.0
+const DEPTH_STEPS: float = 8.0
+const FLOOR_STEPS: float = 64.0
+const PIECE: int = 10
+const WALL_REACH: float = 14.0
+const WALL_STEP: float = 0.2
+
+var columns: int = 0
+var rows: int = 0
+var west: float = 0.0
+var north: float = 0.0
+var depths := PackedByteArray()
+var floors := PackedByteArray()
+var pieces := PackedByteArray()
+
+func _cell(x: float, z: float) -> Vector4:
+	var u: float = clampf((x - west) / STEP, 0.0, float(columns - 1))
+	var v: float = clampf((z - north) / STEP, 0.0, float(rows - 1))
+	var i: int = mini(int(u), columns - 2)
+	var j: int = mini(int(v), rows - 2)
+	return Vector4(i, j, u - i, v - j)
+
+func depth_at(x: float, z: float) -> float:
+	var c: Vector4 = _cell(x, z)
+	var at: int = int(c.y) * columns + int(c.x)
+	var near: float = lerpf(depths.decode_s8(at), depths.decode_s8(at + 1), c.z)
+	var far: float = lerpf(depths.decode_s8(at + columns), depths.decode_s8(at + columns + 1), c.z)
+	return lerpf(near, far, c.w) / DEPTH_STEPS
+
+func floor_at(x: float, z: float) -> float:
+	var c: Vector4 = _cell(x, z)
+	var at: int = (int(c.y) * columns + int(c.x)) * 2
+	var step: int = columns * 2
+	var near: float = lerpf(floors.decode_s16(at), floors.decode_s16(at + 2), c.z)
+	var far: float = lerpf(floors.decode_s16(at + step), floors.decode_s16(at + step + 2), c.z)
+	return lerpf(near, far, c.w) / FLOOR_STEPS
+
+func into(x: float, z: float) -> Vector3:
+	var way := Vector3(depth_at(x + STEP, z) - depth_at(x - STEP, z), 0.0, depth_at(x, z + STEP) - depth_at(x, z - STEP))
+	return way.normalized() if way.length() > 0.001 else Vector3.ZERO
+
+func against_wall(start: Vector3, way: Vector3, keep: float) -> Vector3:
+	var best: Vector3 = Vector3.INF
+	var run: float = 0.0
+	while run <= WALL_REACH:
+		var at: Vector3 = start + way * run
+		if depth_at(at.x, at.z) >= keep:
+			best = at
+		elif best != Vector3.INF:
+			break
+		run += WALL_STEP
+	return best
+
+static func attach(view: Node, field: CaveRoomField) -> void:
+	view.set_meta(SHELL, true)
+	if field != null:
+		view.set_meta(META, field)
+
+static func of(room: Node) -> CaveRoomField:
+	if room == null or not room.has_meta(META):
+		return null
+	var held: Object = room.get_meta(META)
+	return held as CaveRoomField
+
+static func in_rock(room: Node, point: Vector3, radius: float) -> bool:
+	var field: CaveRoomField = of(room)
+	return field != null and field.depth_at(point.x, point.z) < radius
+
+static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary, keep: float = WALL_KEEP) -> Dictionary:
+	var field: CaveRoomField = of(room)
+	if field == null:
+		return slot
+	var seat: Vector3 = field.against_wall(start, way, keep)
+	if seat == Vector3.INF:
+		return {}
+	slot["position"] = seat
+	slot["off_wall"] = field.depth_at(seat.x, seat.z)
+	var out: Vector3 = field.into(seat.x, seat.z)
+	if out != Vector3.ZERO:
+		slot["yaw"] = atan2(out.x, out.z)
+	return slot
+
+static func ground_of(room: Node) -> Callable:
+	var field: CaveRoomField = of(room)
+	return (func(point: Vector3) -> float: return field.floor_at(point.x, point.z)) if field != null else Callable()
+
+static func takes_ceiling(room: Node) -> bool:
+	if not room.has_meta(SHELL):
+		return false
+	var own: Variant = room.get("ceiling")
+	if own is Node3D:
+		var node: Node3D = own
+		node.visible = false
+	return true
+
+static func in_shell(file: CaveShellFile, id: String) -> CaveRoomField:
+	if file == null or not file.frame_of.has(id):
+		return null
+	var frame: String = file.frame_of[id]
+	var held: Dictionary = file.fields_of(frame, read_fields.bind(file, TypedRead.arr_of(file.frames[frame]["fields"])))
+	var found: Object = held.get(id)
+	return found as CaveRoomField
+
+static func read_fields(file: CaveShellFile, row: Array) -> Dictionary:
+	var out: Dictionary = {}
+	var raw: PackedByteArray = file.section(row)
+	if raw.size() < 4:
+		return out
+	var at: int = 4
+	for index: int in range(raw.decode_u32(0)):
+		if at + 16 > raw.size():
+			file.fault("a room map's head runs past its block's end")
+			break
+		var field := CaveRoomField.new()
+		var id: String = str(raw.decode_u32(at))
+		field.columns = raw.decode_u16(at + 4)
+		field.rows = raw.decode_u16(at + 6)
+		field.west = raw.decode_float(at + 8)
+		field.north = raw.decode_float(at + 12)
+		at += 16
+		var cells: int = field.columns * field.rows
+		if at + cells * 3 + 2 > raw.size():
+			file.fault("a room map's cells run past its block's end")
+			break
+		field.depths = raw.slice(at, at + cells)
+		field.floors = raw.slice(at + cells, at + cells * 3)
+		at += cells * 3
+		var pieces: int = raw.decode_u16(at)
+		if at + 2 + pieces * CaveRoomField.PIECE > raw.size():
+			file.fault("a room map's formations run past its block's end")
+			break
+		field.pieces = raw.slice(at + 2, at + 2 + pieces * CaveRoomField.PIECE)
+		at += 2 + pieces * CaveRoomField.PIECE
+		if field.columns < 2 or field.rows < 2:
+			file.fault("a room map smaller than 2 by 2 cells (room %s)" % id)
+			continue
+		out[id] = field
+	return out

@@ -39,14 +39,14 @@ static func word(catalogue: MapCatalogue, id: String, direction: String, door_na
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if policy != null and policy.enabled and door_names == DiscoveryOptions.DOOR_NAMES_NEVER:
 		return ANY_DOOR
-	var name: String = BakedRooms.door_name(catalogue, id, direction).to_lower()
+	var name: String = KnownExits.door_name(catalogue, id, direction).to_lower()
 	return name if not name.is_empty() else ANY_DOOR
 
 ## The way of room `id`'s first secret door the client offers (offered()), in the map's order; "" for none. Bare
 ## `$map.door` is its word (FEAT.400).
 static func first_secret_way(catalogue: MapCatalogue, id: String, door_names: String) -> String:
 	for direction: String in offered_ways(catalogue, id, door_names):
-		if BakedEdges.secret_known(catalogue, id, direction):
+		if KnownExits.secret_known(catalogue, id, direction):
 			return direction
 	return ""
 

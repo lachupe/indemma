@@ -239,7 +239,7 @@ static func wander(point: Vector2) -> float:
 	return 0.7 * ValueHash.noise(point * 1.6) + 0.3 * ValueHash.noise(point * 4.1 + Vector2(17.3, 5.9))
 
 static func of(layout: MapLayout) -> SettledLand:
-	return layout.get_meta(&"settled_land", null) as SettledLand
+	return layout.get_meta(&"settled_land") as SettledLand if layout.has_meta(&"settled_land") else null
 
 static func settle(layout: MapLayout, surface_: WorldSurfaceScript) -> void:
 	layout.set_meta(&"settled_land", SettledLand.new(surface_, layout))

@@ -10,6 +10,7 @@ sea_sides_hand.json, data/world/terrain_facts_hand.json (and the `elevation` the
   statements(path)    heights_hand.json's statements (any kind; the story, the floors, the side facts and the planes take views of it).
   landmarks(path)     the landmark registry's entries (landmarks_hand.json, FEAT.137; [] without the file).
   gems(path)          the special places' rows (gems_hand.json, FEAT.287), each held by gem_fault() when the file is read.
+  solve_rows(path)    per room entry of a layer, only the fields the height solve takes (SOLVE_FIELDS); solve_rooms() the same by room id.
   path_of(layer)      the shipped file of a layer (LAYERS: "heights", "land", "rivers", "sea_sides", "facts", "layout", "readings", "landmarks", "instances", "gems"); the bake passes its own --statements
                       path on (ctx), so a trial given another file reads no heights_hand.json.
 """
@@ -372,6 +373,28 @@ def read(path):
     _check_ids(path, data, _id_lists(path))
     _CACHE[key] = data
     return data
+
+
+SOLVE_FIELDS = ("elevation", "waterfall", "side_kinds")
+
+
+def solve_rows(path="readings"):
+    """{overlay key: {field: value}} of a layer's room entries, each holding only the fields the height solve takes (SOLVE_FIELDS: the story's
+    elevation steps, the hand's waterfalls, the sea cliffs' side kinds), sorted by key; entries without one are left out. The one reader of
+    those fields for the solve's readers (story.read_elevation_entries(), water_falls.hand_falls(), side_hand.sea_cliffs()) and for the
+    height windows' keys (solve_regions.window_keys())."""
+    out = {}
+    for key, room in sorted((read(path).get("rooms") or {}).items()):
+        if isinstance(room, dict):
+            row = {field: room[field] for field in SOLVE_FIELDS if field in room}
+            if row:
+                out[key] = row
+    return out
+
+
+def solve_rooms(id_of_key, path="readings"):
+    """{room id: its solve_rows() row} of the rooms `id_of_key` ({overlay key: room id}) names: what a height window's key holds per room."""
+    return {id_of_key[key]: row for key, row in solve_rows(path).items() if key in id_of_key}
 
 
 def provenance_ok(entry):

@@ -245,7 +245,7 @@ func load_map(map_path: String) -> String:
 		_parsed = catalogue
 		_parsed_path = map_path
 		say("found: the map read in %.1f s" % ((Time.get_ticks_msec() - started) / 1000.0))
-	overlay = MapOverlay.new()
+	overlay = RoomLook.adopt(MapOverlay.new())
 	for path: String in layer_paths:
 		if not FileAccess.file_exists(path):
 			return "Layer not found: " + path
@@ -707,7 +707,7 @@ func land_holder() -> MapLayout:
 			sampler = _surface.height_at
 	if sampler.is_valid():
 		_holder = MapLayout.new(catalogue)
-		GroundChoice.take(_holder)
+		GroundChoice.of(_holder)
 		LayoutLand.set_land(_holder, sampler)
 	return _holder
 
@@ -1194,9 +1194,9 @@ func write_layout(map_path: String) -> String:
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, OverlaySchema.GAME_OVERLAY)
 	if not laid.error.is_empty():
 		return "found land could not lay the map out as the game draws it: " + laid.error
-	var text: String = JSON.stringify(BakedLayout.state_of(laid.catalogue), "", true, true)
-	if AtomicFile.write_text(BakedLayout.path_in(land_dir), text) != OK:
-		return "Could not write " + BakedLayout.path_in(land_dir)
+	var why: String = BakedLayout.write(laid.catalogue, land_dir)
+	if not why.is_empty():
+		return why
 	return OverlayBake.write(laid.overlay, laid.catalogue, land_dir)
 
 ## The map laid out on the land from the file `file` (found_land.json as written): every fit answer (to the bit) must be the

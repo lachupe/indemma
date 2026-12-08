@@ -46,13 +46,18 @@ var provenance_index: Dictionary = {}
 var provenance_paths: Array[String] = []
 var _resolved: Dictionary[String, Array] = {}
 var forgotten: int = 0
-var _resolved_catalogue: MapCatalogue
+var _resolved_for: int = 0
 var _memo_owner: int = Threads.id()
 var _warned_sites: Dictionary = {}
 var _warned_lock := Mutex.new()
 var _map_facts: Dictionary[String, Array] = {}
 var _map_facts_stamp := PackedInt64Array()
-var bound_to: MapCatalogue
+var _bound: WeakRef = null
+var bound_to: MapCatalogue:
+	get:
+		return _bound.get_ref() if _bound != null else null
+	set(value):
+		_bound = weakref(value) if value != null else null
 var seeding: Callable
 var _warned_unseeded: bool = false
 var said: Dictionary = {}
@@ -139,13 +144,13 @@ func town_edge(catalogue: MapCatalogue, id: String) -> String:
 	var found: Variant = data["areas"].get(catalogue.field(id, "area", ""))
 	return str((found as Dictionary).get("town_edge", "")) if found is Dictionary else ""
 
-static var resolver: Callable = Callable()
 var looks: Dictionary = {}
+var look_rule: Callable = Callable()
 var _unbaked_told: bool = false
 
 func resolve(catalogue: MapCatalogue, id: String) -> Dictionary:
-	if resolver.is_valid():
-		return resolver.call(self, catalogue, id)
+	if look_rule.is_valid():
+		return look_rule.call(self, catalogue, id)
 	var look: Variant = looks.get(id)
 	if look is Dictionary:
 		return (look as Dictionary).duplicate(true)
@@ -172,7 +177,7 @@ func _owns_memo(what: String) -> bool:
 		var site: String = what
 		for frame: Variant in stack:
 			var at: Dictionary = frame
-			if str(at.get("function", "")) not in ["_owns_memo", "_resolve_body", "map_facts", "resolve"]:
+			if str(at.get("function", "")) not in ["_owns_memo", "remembered_look", "remembered_map_facts", "resolve_body", "map_facts", "resolve"]:
 				site = "%s:%s %s" % [at.get("source", "?"), at.get("line", 0), at.get("function", "?")]
 				break
 		_warned_lock.lock()
@@ -182,6 +187,44 @@ func _owns_memo(what: String) -> bool:
 		if fresh:
 			push_warning("MapOverlay.%s asked of the live overlay from a worker thread, at %s (ARCH.27: resolve a snapshot())" % [what, site])
 	return false
+
+func remembered_look(catalogue: MapCatalogue, key: String, patches: Array, make: Callable) -> Dictionary:
+	if not _owns_memo("resolve"):
+		return make.call()
+	if catalogue.get_instance_id() != _resolved_for:
+		_resolved.clear()
+		_resolved_for = catalogue.get_instance_id()
+	var kept: Array = _resolved.get(key, [])
+	if _kept_for(kept, patches):
+		return (kept[patches.size()] as Dictionary).duplicate(true)
+	var result: Dictionary = make.call()
+	var entry: Array = patches.duplicate()
+	entry.append(result.duplicate(true))
+	_resolved[key] = entry
+	return result
+
+func _kept_for(kept: Array, patches: Array) -> bool:
+	if kept.size() != patches.size() + 1:
+		return false
+	for at: int in patches.size():
+		if not is_same(kept[at], patches[at]):
+			return false
+	return true
+
+func remembered_map_facts(catalogue: MapCatalogue, id: String, read: Callable) -> Array:
+	if not _owns_memo("map_facts"):
+		return read.call(catalogue, id)
+	var layout: MapLayout = catalogue.layout
+	var stamp := PackedInt64Array([catalogue.get_instance_id(), layout.get_instance_id() if layout != null else 0,
+		layout.version if layout != null else 0, layout.places.version if layout != null else 0])
+	if stamp != _map_facts_stamp:
+		_map_facts.clear()
+		_map_facts_stamp = stamp
+	var found: Array = _map_facts.get(id, [])
+	if found.is_empty():
+		found = read.call(catalogue, id)
+		_map_facts[id] = found
+	return found
 
 func forget_resolved() -> void:
 	_resolved.clear()
@@ -565,6 +608,8 @@ func snapshot() -> MapOverlay:
 	copy.warnings = warnings.duplicate()
 	copy.bound_to = bound_to
 	copy.seeding = seeding
+	copy.look_rule = look_rule
+	copy.looks = looks
 	copy.snapshot_of = get_instance_id()
 	copy.said = said
 	copy.disown()

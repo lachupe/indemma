@@ -170,14 +170,15 @@ func follow_reach() -> void:
 			resting_pool.trim_resting()
 			window.reserve_rooms()
 		return
-	# The eyes away from the body: what stands is kept, and nothing more is built until they are back.
 	if not reach_on():
 		return
 	if not reach.searching and (reach.from != window.current or _reach_stale):
 		_reach_stale = false
 		_steps_since_search = 0
 		var steps_most: int = int(reach_seconds_most * Reach.STEPS_PER_SECOND)
-		reach.begin(window.catalogue, window.current, steps_most, int(reach_seconds_least * Reach.STEPS_PER_SECOND), reach_allowance(), wanted)
+		var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
+		var shown: int = policy.map_revision if policy.enabled else -1
+		reach.begin(window.catalogue, window.current, steps_most, int(reach_seconds_least * Reach.STEPS_PER_SECOND), reach_allowance(), wanted, shown)
 	if reach.searching:
 		if reach.advance(Time.get_ticks_usec() + REACH_SLICE_USEC):
 			plan_ahead()
@@ -433,10 +434,6 @@ func wants_ahead(id: String) -> bool:
 func build_next_ahead(ways_cache: Dictionary) -> bool:
 	while _ahead_at < ahead.size():
 		var id: String = ahead[_ahead_at]
-		# Its kits' files not read yet (KitWarmer.ready_for()): it waits, and what is built ahead with it, this frame.
-		if wants_ahead(id) and not window.warmer.ready_for(id):
-			window.hold_for_kits()
-			return false
 		_ahead_at += 1
 		if build_ahead(id, ways_cache):
 			return true

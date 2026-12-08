@@ -64,7 +64,7 @@ ADRs: [0009](../adr/0009-mmapper-owns-the-grid.md), [0010](../adr/0010-edits-are
 Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-every-item-respects),
 [room rectangles](../current/map-layout.md#rooms-as-rectangles), [OverlaySchema](../../src/shared/map/overlay_schema.gd),
 [local-space frame model](../current/map-layout.md#frames-and-local-spaces),
-[GeometryOps](../../src/runtime/features/edit/geometry_ops.gd),
+[GeometryOps](../../tools/edit/geometry_ops.gd),
 [key binding](../../src/shared/map/overlay_keys.gd).
 
 ## Directions, miniatures and instances

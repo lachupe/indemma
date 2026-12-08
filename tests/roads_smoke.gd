@@ -477,7 +477,9 @@ func arrives_on_the_road() -> void:
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(hand)) == OK, "The made-up overlay is written")
 	var baked_folder: String = BakedFixture.folder_for("roads")
 	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
-	BakedFixture.use(baked_folder)
+	await BakedFixture.within(baked_folder, arrive.bind(xml_path, overlay_path))
+
+func arrive(xml_path: String, overlay_path: String) -> void:
 	var app: Node = await explorer(xml_path, overlay_path)
 	check(app != null, "The explorer loads the made-up roads")
 	if app == null:
@@ -538,7 +540,6 @@ func arrives_on_the_road() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(overlay_path))
 
 func real_walks(map_path: String) -> void:
-	BakedFixture.leave()
 	var app: Node = await explorer(map_path, MapSource.OVERLAY)
 	check(app != null, "The explorer loads the real map")
 	if app == null:

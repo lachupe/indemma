@@ -28,6 +28,43 @@ func run() -> void:
 	print("Forest filler smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
+func drawn_layers(filler: Node) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for chunk: Vector2i in filler.chunks:
+		for child: Node in filler.chunks[chunk].get_children():
+			var layer := child as MultiMeshInstance3D
+			if layer != null:
+				found.append("%s %s %d %d %s" % [chunk, str(layer.get_meta("key", "")), layer.multimesh.instance_count, int(layer.get_meta(DialRanks.BASE, -1)), var_to_str(BatchPoses.of(layer))])
+	found.sort()
+	return found
+
+func worker_as_at_once(window: MapWindow, filler: Node) -> void:
+	var at_once: PackedStringArray = drawn_layers(filler)
+	var totals: Dictionary = filler.totals()
+	filler.clear_chunks()
+	(filler.get("_pieces") as Dictionary).clear()
+	filler.threaded = true
+	var rounds: int = 0
+	while rounds < 1000:
+		filler.build_near(window, MapFillerScript.ASKED_AT_ONCE)
+		if not filler.building():
+			break
+		(filler.get("_jobs") as JobQueue).drain()
+		filler.take_posed()
+		rounds += 1
+	filler.threaded = false
+	var on_worker: PackedStringArray = drawn_layers(filler)
+	var differ: PackedStringArray = []
+	for line: String in on_worker:
+		if not at_once.has(line) and differ.size() < 3:
+			differ.append("worker: " + line.left(300))
+	for line: String in at_once:
+		if not on_worker.has(line) and differ.size() < 6:
+			differ.append("at once: " + line.left(300))
+	check(rounds > 0 and on_worker == at_once and filler.totals() == totals,
+		"Chunks posed on a worker are the chunks built at once: %d rounds, %d layers (%d on the worker), %s vs %s; first differences %s" % [
+			rounds, at_once.size(), on_worker.size(), filler.totals(), totals, differ])
+
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String) -> void:
 	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
@@ -133,6 +170,7 @@ func synthetic() -> void:
 			stray += 1
 	check(stray == 0, "No piece on a room or the footprint: %d" % stray)
 	not_pickable(filler)
+	worker_as_at_once(window, filler)
 	var wide: int = 0
 	for chunk: Vector2i in filler.chunks:
 		for child: Node in filler.chunks[chunk].get_children():
@@ -146,9 +184,9 @@ func synthetic() -> void:
 				low = low.min(Vector2(pose.origin.x, pose.origin.z))
 				high = high.max(Vector2(pose.origin.x, pose.origin.z))
 			check(poses.size() == layer.multimesh.instance_count, "A filler layer keeps its poses")
-			if high.x - low.x > MapFillerScript.LAYER_CELL or high.y - low.y > MapFillerScript.LAYER_CELL:
+			if high.x - low.x > FillerPose.LAYER_CELL or high.y - low.y > FillerPose.LAYER_CELL:
 				wide += 1
-	check(wide == 0, "No filler layer wider than a cell of %.0f units: %d" % [MapFillerScript.LAYER_CELL, wide])
+	check(wide == 0, "No filler layer wider than a cell of %.0f units: %d" % [FillerPose.LAYER_CELL, wide])
 	filler.tree_shadows = "off"
 	for word: String in ["near", "normal", "far"]:
 		filler.detail = word
@@ -191,17 +229,17 @@ func synthetic() -> void:
 	filler.build_all(window)
 	filler.clear_chunks()
 	for chunk: Vector2i in filler.get("_by_chunk").keys():
-		filler.build_chunk(window, chunk, wanted)
+		filler.take_chunk(chunk, filler.pose_now(chunk, wanted), wanted)
 	check(int(filler.totals().get(key, 0)) <= 50 and not filler.capped.is_empty(), "A cap of 50 holds: %d" % int(filler.totals().get(key, 0)))
 	filler.clear_chunks()
 	filler.build_all(window)
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	filler.build_all(window)
 	check(filler.piece_count() == 0 and filler.band.cells.is_empty(), "Discovery: nothing drawn with nothing entered: %d" % filler.piece_count())
 	knowledge.record_visit(map, "36", "live")
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	await frames(2)
 	filler.build_all(window)
 	var seed := Vector2i(5, 5)
@@ -211,7 +249,7 @@ func synthetic() -> void:
 			round_seed = false
 	check(round_seed and filler.piece_count() > 0 and not filler.band.cells.has(Vector2i(-2, -2)),
 		"Discovery: the band only round the room entered: %d cells, %d pieces" % [filler.band.cells.size(), filler.piece_count()])
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	filler.build_all(window)
 	check(filler.piece_count() >= normal * 0.9, "The mode off draws it all again: %d" % filler.piece_count())
 	race_with_editor(filler, map, overlay)
@@ -228,7 +266,7 @@ func race_with_editor(filler: Node, map: MapCatalogue, overlay: MapOverlay) -> v
 	var stale: int = 0
 	filler.threaded = true
 	for round: int in range(40):
-		filler.call("prepare", map.discovery)
+		filler.call("prepare", DiscoveryPolicy.of(map))
 		(regions["fangorn"] as Dictionary).erase("filler")
 		WorkerThreadPool.wait_for_task_completion(int(filler.get("_task")))
 		filler.set("_task", -1)

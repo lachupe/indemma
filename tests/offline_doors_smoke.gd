@@ -53,7 +53,6 @@ func run() -> void:
 	add_room(map, "5", Vector3i(2, 0, 0), false)
 	link_rooms(map, "2", "east", "5", "hedge")
 	link_rooms(map, "5", "west", "2", "hedge")
-	# The two doors' ways as the bake's "sides" rows give them (FIX.794: WayObject draws every leaf; this made-up map has no bake).
 	for pair: Array in [["1", 2, "2", "plank"], ["2", 2, "5", "plank"]]:
 		var way_row: Dictionary = WayFixture.row_between(pair[0], pair[1], pair[2], {"kind": pair[3], "material": "timber"})
 		WayRecords.sides(map)[str(way_row["key"])] = way_row
@@ -71,6 +70,7 @@ func run() -> void:
 	await settle()
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
+	check_eq(BakedFixture.layout(map, app.overlay), "", "the made-up map's layout is baked")
 	app.window.configure(map, app.overlay, "1")
 	await settle(5)
 	check(app.navigator.free_travel(), "no link: free travel")
@@ -82,16 +82,13 @@ func run() -> void:
 		"arriving tells DoorState the room: doors shut, the iron one locked (%s, %s)" % [doors.room, doors.state_of("north")])
 	check(doors.state_of("south") == "unknown" or doors.is_open("1001", "south"), "a way with no door is open")
 
-	# By default (FIX.421, the user) every offline movement goes through a shut door.
 	await type("e")
 	check(app.body_view.body_room == "2", "by default a step goes through the shut gate: %s" % app.body_view.body_room)
 	check(app.navigator.request_room("1", true), "back in room 1")
 	await settle(10)
-	# Developer › Offline doors stop steps: the step is refused in MUME's words.
 	app.navigator.doors_block = true
 	await type("e")
 	check(app.body_view.body_room == "1" and said().contains("The gate seems to be closed."), "a step into the shut gate is refused: %s" % said())
-	# Open it with an abbreviation; the leaf turns, the line is MUME's.
 	await type("op e")
 	check(said().contains("Ok.") and doors.is_open("1001", "east"), "`op e` opens the gate")
 	var view: MapRoomView = app.window.views.get("1")
@@ -116,7 +113,6 @@ func run() -> void:
 		await type("close exit e")
 		check(not WayObject.open_at(view, "east"), "`close exit e` turns the leaf shut")
 
-	# Locked and missing.
 	await type("open north")
 	check(said().contains("It seems to be locked.") and not doors.is_open("1001", "north"), "a locked door stays shut")
 	await type("n")
@@ -130,7 +126,6 @@ func run() -> void:
 	check(said().contains("You don't see any door there."), "no way at all: answered")
 	check(app.session_controller.verbs.find("o e") == null, "`o` is no abbreviation")
 
-	# A room with no MUME id: known by its map id, its door opens and its leaf turns.
 	check(app.navigator.request_room("5", true), "the body is put in room 5, which has no MUME id")
 	await settle(10)
 	await type("open w")

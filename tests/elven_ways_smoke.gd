@@ -32,7 +32,7 @@ func arch_in(map: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> b
 
 func run() -> void:
 	var map := MapCatalogue.new()
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["havens"] = {"culture": "elven"}
 	overlay.data["areas"]["Havens"] = {"region": "havens"}
 	var street: String = pair(map, 0, "CITY", "INDOORS")
@@ -44,7 +44,6 @@ func run() -> void:
 	var other_side: String = pair(map, 6, "INDOORS", "INDOORS", "The north side is open to the sea.")
 	var walled: String = pair(map, 7, "INDOORS", "INDOORS", "Bare.", [])
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	# Every room of the Havens is the Elves' by its region: the people step's record (bake/folk.py; made up here, O1), which the arch reads.
 	var built: Dictionary = {}
 	for id: Variant in map.rooms:
 		built[str(id)] = ["elven", "region"]

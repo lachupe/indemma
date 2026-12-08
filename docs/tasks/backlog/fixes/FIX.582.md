@@ -65,3 +65,16 @@ Pictures for shots: 3185 low and north-west (the view of the study), and the tre
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture looks north-west over the hills: side-north is blocked by near trees, side-west shows the west horizon at dusk (all trees have trunks), and the top-down views cannot show whether crowns float
 Missing view: 3185, low camera (the a-3185-low distance-dial view) facing north-west across the hills north-west of the Old Forest, daylight
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: the hills north-west of the Old Forest are not in view in any picture. 3185 pictures (clear daylight): play-north/play-west/close are top-down on the forest around 3185; side-north and side-west are at eye height but the near oaks block all distance; overview is top-down and cannot show crowns floating. The low NW distance view the last retake asked for was not taken. Note: the brief says 3185 did not change in the landing ('unchanged room' fail rule) - the coordinator may apply that, but the pictures themselves cannot answer the words
+Missing view: 3185, daylight, low camera (the a-3185-low distance-dial view, a few metres up, above the near canopy) facing north-west across the hills north-west of the Old Forest, far draw distance, showing whether full-size crowns without trunks float over the hills
+
+Capture rooms: 3185
+Capture views: far
+
+## Retake 2026-12-08
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows it (daylight, clear): the hills north-west of the Old Forest are in no picture. 3185-side-north is blocked by the near oaks, 3185-side-west looks due west at eye height (trees there all have trunks, no hills), play-north/play-west/close/overview/far are top-down (far at 300 m shows the forest edge and the land north-west from overhead, where floating crowns cannot be told from standing trees). The low north-west distance view asked by both earlier retakes was not taken again
+Missing view: 3185, daylight, camera a few metres above the near canopy facing north-west (yaw 315, a near-level pitch such as orbit:315:0.15:60, not top-down), far draw distance, looking across the hills north-west of the Old Forest (the a-3185-low distance-dial view), so crowns without trunks over the hills would show against the sky

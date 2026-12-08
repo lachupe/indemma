@@ -92,6 +92,10 @@ const FACE_HORN: float = 0.6
 func land_spans_of(catalogue: MapCatalogue, terrain_type: int) -> Array:
 	return catalogue.layout.ground.land_spans(id)
 
+func catalogue_of() -> MapCatalogue:
+	return _catalogue
+
+
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
 		index: BuildingIndex = null, ways_cache: Dictionary = {}) -> void:
 	id = room_id
@@ -133,11 +137,11 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		and culture != "trollish" else culture
 	stone.append(make_material(Color(0.39, 0.42, 0.43)))
 	trim = make_material(Color(0.52, 0.51, 0.46))
-	road_data = BakedRooms.roads(catalogue, id)
+	road_data = KnownExits.roads(catalogue, id)
 	paths.assign(road_data.keys())
 	var exits: Dictionary = catalogue.exits_of(id)
 	for direction: String in ["up", "down"]:
-		if BakedRooms.shown(catalogue, id, direction): vertical_exits.append(direction)
+		if KnownExits.shown(catalogue, id, direction): vertical_exits.append(direction)
 	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
 	for direction: String in vertical_exits.duplicate():
 		if not anchors.has("exit:" + direction):
@@ -156,7 +160,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	if aloft:
 		set_meta("canopy", true)
 		set_meta("aloft", true)
-	sides_known = BakedRooms.side_facts(catalogue, id)
+	sides_known = KnownExits.side_facts(catalogue, id)
 	if phases != null: phases.lap(RoomPhases.FACTS)
 	FrameBudget.begin(&"room.ground", id)
 	spiral_share = RoomAnchors.spiral(catalogue, id)
@@ -193,7 +197,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 			guides.append(RoomExits.build_guide(self, side))
 			if phases != null: phases.lap(RoomPhases.MARKERS)
 			continue
-		var boundary: Dictionary = BakedEdges.closure_on(catalogue, id, side)
+		var boundary: Dictionary = KnownExits.closure_on(catalogue, id, side)
 		if listed_openings.has(id + ":" + str(side)):
 			boundary["opening"] = true
 		for other: String in facts["beside"]:
@@ -212,7 +216,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		building_sides.append(neighbouring_building(catalogue, index, side))
 		wide_sides.append(open_wide(catalogue, overlay, boundary, facts["beside"]))
 		if boundary["door"]: doors.append(Grid.SIDES[side])
-		door_entries.append(BakedEdges.entry_on(catalogue, id, side))
+		door_entries.append(KnownExits.entry_on(catalogue, id, side))
 		door_faces.append(int(BakedEdges.door_on(catalogue, id, side).get("faces", 3)))
 		var across: bool = false
 		for other: String in facts["beside"]:
@@ -246,7 +250,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	if phases != null: phases.lap(RoomPhases.TAIL)
 	for direction: String in vertical_exits:
 		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, overlay, id, direction):
-			var entry: Dictionary = BakedRooms.named(catalogue, id, direction, exits.get(direction, {}))
+			var entry: Dictionary = KnownExits.named(catalogue, id, direction, exits.get(direction, {}))
 			build_vertical_exit(direction, RoomExits.hidden_down(self, entry, direction))
 			RoomExits.build_vertical_door(self, entry, direction)
 		else:
@@ -491,7 +495,7 @@ func neighbouring_building(catalogue: MapCatalogue, index: BuildingIndex, side: 
 			return true
 	if not SpaceRead.building_beside(catalogue.layout, id, side):
 		return false
-	return catalogue.discovery.building_drawn(catalogue, catalogue.layout.frame_of(id), catalogue.layout.cell_of(id) + Grid.OFFSETS[side])
+	return DiscoveryPolicy.of(catalogue).building_drawn(catalogue, catalogue.layout.frame_of(id), catalogue.layout.cell_of(id) + Grid.OFFSETS[side])
 
 func open_wide(catalogue: MapCatalogue, overlay: MapOverlay, boundary: Dictionary, across: Array) -> bool:
 	if not bool(boundary.get("opening", false)) or bool(boundary.get("door", false)) or bool(boundary.get("mouth", false)) \
@@ -928,7 +932,7 @@ static func side_pieces(catalogue: MapCatalogue, room_id: String, side: int, tar
 			opens.append(key)
 	var way: float = NAN
 	if present:
-		way = float((facts if not facts.is_empty() else BakedRooms.side_facts(catalogue, room_id)[side])["along"])
+		way = float((facts if not facts.is_empty() else KnownExits.side_facts(catalogue, room_id)[side])["along"])
 	var pieces: Array[Dictionary] = plan_side(RoomSpots.side_span(layout.rect_of(room_id), side), others, opens, way, MapLayout.room_scale(layout, room_id))
 	if catalogue.field(room_id, "terrain", "") == "CITY":
 		return SideGaps.mark(pieces, SideGaps.runs(layout, room_id, side, catalogue.drawn))

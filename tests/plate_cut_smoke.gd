@@ -27,7 +27,6 @@ func run() -> void:
 	LayoutOrder.add_room(map, "upstairs", Vector3i(246, -109, 1), "INDOORS")
 	var layout: MapLayout = map.layout
 	layout.rects.centres["shifted"] = Vector2(243.1, -109.0)
-	# A land that owns every cell of a small box round the rooms.
 	var surface := WorldSurfaceScript.new()
 	surface.west = 240
 	surface.north = -105
@@ -39,10 +38,13 @@ func run() -> void:
 	surface.owned.resize(surface.width * surface.height)
 	surface.owned.fill(1)
 	surface.owned_cells = surface.owned.size()
+	surface.fine = Image.create_empty(surface.width * WorldSurfaceScript.FINE_PER_CELL, surface.height * WorldSurfaceScript.FINE_PER_CELL, false, Image.FORMAT_RF)
+	surface.loaded = true
 	var ground := GroundHeight.new(layout)
-	ground.surface = surface
-	ground.source = GroundHeight.Source.FINE
+	ground.attach(surface)
 	layout.ground = ground
+	check_eq(BakedFixture.layout(map), "", "the made-up map's layout is baked")
+	ground = layout.ground
 	check(ground.owns_any() and ground.owns(Vector2i(244, -109)), "the made-up land owns the cells")
 
 	var shifted: Rect2 = ground.plate_rect("shifted")

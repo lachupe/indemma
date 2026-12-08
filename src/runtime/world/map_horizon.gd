@@ -347,7 +347,7 @@ static func new_batch(count: int) -> MultiMesh:
 	return batch
 
 func start_batch(catalogue: MapCatalogue, overlay: MapOverlay, origin: Vector3i, table: GroundTable) -> Dictionary:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var job: Dictionary = {"catalogue": catalogue, "overlay": overlay, "origin": origin, "frame": MapLayout.WORLD, "level": 0,
 		"ids": table.ids, "next": 0, "table": table,
 		"fog_revision": policy.map_revision, "fog_configured_at": policy.configured_at}
@@ -466,7 +466,7 @@ func keep_level(job: Dictionary) -> void:
 		"low": Vector3.INF, "high": -Vector3.INF, "colours": job["colours"], "roads": job["roads"], "kinds": job["kinds"],
 		"rooms_minimum": job["minimum"], "rooms_maximum": job["maximum"], "tiles_minimum": made["minimum"],
 		"tiles_maximum": made["maximum"], "free": PackedInt32Array(), "rects": job["rects"]}
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if job.has("fog"):
 		var worked: Dictionary = job["fog"]
 		record["fogged"] = worked["fogged"]
@@ -504,7 +504,7 @@ static func room_pose(layout: MapLayout, id: String, origin: Vector3i) -> Transf
 static func known_roads(catalogue: MapCatalogue, id: String, widths: Color) -> Color:
 	var known: Color = widths
 	for side: int in range(4):
-		if catalogue.discovery.secret_unknown(catalogue, id, BakedRooms.SIDES[side]):
+		if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, BakedRooms.SIDES[side]):
 			known[side] = 0.0
 	return known
 
@@ -533,14 +533,14 @@ func apply_discovery(catalogue: MapCatalogue) -> void:
 	maximum = _record["maximum"]
 
 func fog(record: Dictionary, catalogue: MapCatalogue, detailed: Dictionary, detailed_tiles: Dictionary) -> void:
-	if int(record["fog_revision"]) == catalogue.discovery.map_revision:
+	if int(record["fog_revision"]) == DiscoveryPolicy.of(catalogue).map_revision:
 		return
 	meter.begin()
 	fog_now(record, catalogue, detailed, detailed_tiles)
 	meter.end()
 
 func fog_now(record: Dictionary, catalogue: MapCatalogue, detailed: Dictionary, detailed_tiles: Dictionary) -> void:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var since: int = int(record["fog_revision"])
 	record["fog_revision"] = policy.map_revision
 	var batch: MultiMesh = record["multimesh"]
@@ -606,7 +606,7 @@ func fog_now(record: Dictionary, catalogue: MapCatalogue, detailed: Dictionary, 
 	settle_corners(record, policy)
 
 func fog_spaces(record: Dictionary, catalogue: MapCatalogue, spaces: Array, detailed_tiles: Dictionary) -> void:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var owned: Dictionary = record["tile_indices"]
 	var none := Basis.from_scale(Vector3.ONE * 0.000001)
 	var tile_batch: MultiMesh = record["tiles"]

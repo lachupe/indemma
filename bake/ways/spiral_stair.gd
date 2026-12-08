@@ -36,9 +36,6 @@ static func share_of(catalogue: MapCatalogue, id: String) -> Dictionary:
 		return {}
 	return SpiralShape.share_at(catalogue.layout.storey_of(id))
 
-static func lay_spots(catalogue: MapCatalogue, id: String, places: Dictionary) -> void:
-	SpiralShape.lay_spots(share_of(catalogue, id), places)
-
 static func lay_ways(catalogue: MapCatalogue, id: String, ways: Dictionary) -> void:
 	var share: Dictionary = share_of(catalogue, id)
 	if share.is_empty():

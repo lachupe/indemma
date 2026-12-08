@@ -151,6 +151,10 @@ if (( run )); then
 fi
 bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
+mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(realpath -m "$release")" "--out=$inputs/.ways_seated.json.gz" \
+  "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people")
+log_tag=8s step 8 "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
+log_tag=8r step 8 "the seated ground ways put into the world's records" python3 -m bake.way_records seat-ground "--world=$release" "--seated=$inputs/.ways_seated.json.gz"
 step 8 "found land" env "MUME_WORLD_FINE=$(realpath -m "$release")" ./run.sh --headless --no-header --script tools/found.gd -- "--map=$map" land
 step 9 "manifest again" "${command[@]}" --manifest-only
 if (( verify )); then

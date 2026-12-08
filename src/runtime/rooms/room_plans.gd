@@ -36,6 +36,16 @@ var dropped: int = 0
 var bands_at_once: int = 0
 var waiting_most: int = 0
 
+static func build(plans: RoomPlans, view: MapRoomView, urgent: bool, body: Callable, tail: Callable) -> bool:
+	if plans != null:
+		plans.begin(view, urgent)
+	body.call()
+	if plans != null and plans.end(view):
+		plans.waiting[view.get_instance_id()]["tail"] = tail
+		return true
+	tail.call()
+	return false
+
 func begin(view: MapRoomView, urgent: bool = false) -> void:
 	deferring = true
 	var jobs: Array[PlanJob] = []
@@ -193,7 +203,7 @@ const SKIRT_SLICE_USEC: int = 3000
 
 func finish_ready(until: int = -1) -> int:
 	var done: int = 0
-	while not ready.is_empty() and (until < 0 or done == 0 or Time.get_ticks_usec() < until):
+	while not ready.is_empty() and (until < 0 or done == 0 or Time.get_ticks_usec() + lay_usec < until):
 		var id: int = ready.pop_front()
 		var entry: Dictionary = waiting.get(id, {})
 		if entry.is_empty():
@@ -208,9 +218,14 @@ func finish_ready(until: int = -1) -> int:
 			if not skirt.step(slice_end):
 				ready.push_front(id)
 				break
+		var from: int = Time.get_ticks_usec()
 		if finish(entry["view"], false):
 			done += 1
+			var cost: int = Time.get_ticks_usec() - from
+			lay_usec = cost if cost > lay_usec else (lay_usec * 7 + cost) / 8
 	return done
+
+var lay_usec: int = 2000
 
 func finish(view: MapRoomView, now: bool = true) -> bool:
 	var id: int = view.get_instance_id()
@@ -233,11 +248,7 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 	var floor_arrays: Array = []
 	var laid_outs: Array = []
 	var shifted: Dictionary = {}
-	var rocky: bool = false
 	for order: int in range(by_order.size()):
-		if order == 3 and rocky:
-			view.mark_rock()
-			IceCoat.again(view)
 		for job: PlanJob in by_order[order]:
 			if job is BorderSite and not is_instance_valid(job.holder):
 				continue
@@ -256,13 +267,11 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 				FrameBudget.end(owner)
 			if use is BandSite:
 				laid_outs.append((use as BandSite).ctx["out"])
-				rocky = true
-			elif use is BorderSite:
-				rocky = true
 			elif use is FloorJob:
 				floor_arrays = (use as FloorJob).arrays
 	if bake != null and (bake.recording or bake.checking):
 		bake.record(view.id, laid_outs, floor_arrays)
+	(entry["tail"] as Callable).call()
 	return true
 
 const RETRIES: int = 2

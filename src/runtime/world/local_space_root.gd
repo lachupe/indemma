@@ -372,7 +372,7 @@ func terrain_colour(terrain: String) -> Color:
 	return Color(str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE)))
 
 func build_cap() -> void:
-	if wanted.is_empty() or not catalogue.discovery.space_drawn(catalogue, space):
+	if wanted.is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space):
 		return
 	var layout: MapLayout = catalogue.layout
 	var cells: Array[Vector2i] = []
@@ -385,7 +385,7 @@ func build_cap() -> void:
 			if not Vector2i(covered.x, covered.y) in cells:
 				cells.append(Vector2i(covered.x, covered.y))
 		for side: int in range(4):
-			var edge: Dictionary = BakedEdges.closure_on(catalogue, id, side)
+			var edge: Dictionary = KnownExits.closure_on(catalogue, id, side)
 			if bool(edge.get("mouth", false)):
 				mouths.append({"cell": flat, "side": side})
 			elif cap_door(id, side, edge):
@@ -732,7 +732,7 @@ static func leave(view: MapRoomView) -> void:
 func build_masses() -> void:
 	var level: int = int(record.get("front_level", 0))
 	for cell: Vector3i in SpaceRead.holes(catalogue.layout, space):
-		if cell.z != level or not catalogue.discovery.hole_drawn(catalogue, space, cell):
+		if cell.z != level or not DiscoveryPolicy.of(catalogue).hole_drawn(catalogue, space, cell):
 			continue
 		var mass := Node3D.new()
 		mass.name = "VacatedMass_%d_%d_%d" % [cell.x, cell.y, cell.z]
@@ -876,7 +876,7 @@ static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal
 	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"
 
 func build_ground() -> void:
-	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not catalogue.discovery.space_drawn(catalogue, space) \
+	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space) \
 			or (StringName(record["parent"]) != MapLayout.WORLD and FrameLandFile.has(StringName(record["parent"]))):
 		return
 	var layout: MapLayout = catalogue.layout
@@ -938,7 +938,7 @@ func build_ground() -> void:
 				continue
 			widths[side] = painted[side]
 			for room: String in layout.rooms_at(parent, cell + Grid.OFFSETS[side]):
-				var road: Dictionary = BakedRooms.road(catalogue, room, Grid.SIDES[(side + 2) % 4], true)
+				var road: Dictionary = TypedRead.dict_of(BakedRooms.exit_value(catalogue, room, Grid.SIDES[(side + 2) % 4], "road"))
 				if not road.is_empty():
 					styles[side] = float(MapTerrain.STYLE_IDS[road["style"]])
 		var middle: Vector3 = RectIndex.units(cell)

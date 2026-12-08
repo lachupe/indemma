@@ -47,10 +47,10 @@ static func owner_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, s
 	var layout: MapLayout = catalogue.layout
 	var opposite: int = (side + 2) % 4
 	var across: Array = layout.beside(id, side)
-	var mine: bool = surfaced(catalogue, overlay, id)
+	var mine: bool = layout.ground.surfaced(id)
 	if across.size() == 1:
 		var other: String = str(across[0])
-		var theirs: bool = surfaced(catalogue, overlay, other)
+		var theirs: bool = layout.ground.surfaced(other)
 		var back: Array = layout.beside(other, opposite)
 		if back.size() > 1 and back.has(id):
 			return [other, opposite] if theirs else []
@@ -59,9 +59,6 @@ static func owner_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, s
 				return [id, side] if id < other else [other, opposite]
 			return [id, side] if mine else [other, opposite] if theirs else []
 	return [id, side] if mine else []
-
-static func surfaced(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	return catalogue.layout.ground.surfaced(id)
 
 static func _read(catalogue: MapCatalogue, id: String, side: int) -> CliffSide:
 	var layout: MapLayout = catalogue.layout

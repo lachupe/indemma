@@ -1,7 +1,7 @@
 ---
 id: "FIX.959"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -34,5 +34,6 @@ Updated: 2026-12-06 (Blue Mountains)
 Commit: none
 Implemented: nothing yet
 Validation: none
-Next action: wait for Bake reshaping's worker A (stale.py deleted?); if stale.py stays, profile the module's setup
+Next action: none. Superseded 2026-12-07 (arch worker): bake/stale.py and tests/test_bake_stale.py were deleted in 6826788b6d
+("A release bakes into its own folder; NEEDS BAKE has one answer (A1a)"), the case this ticket named.
 Blockers / unverified: none

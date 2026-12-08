@@ -128,7 +128,7 @@ func rebuild() -> void:
 	if _seen.differs(window):
 		_placed.clear()
 	_seen.take(window)
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	_desired_seen = window.desired
 	_fall_rooms = fall_rooms_of(window.desired)
 	var kept: Dictionary[String, Node3D] = {}
@@ -361,7 +361,7 @@ func measure(window: MapWindow, field: GroundField, id: String, other: String, s
 		if not lip.is_empty():
 			reach_lip = window.to_local(lip[0] as Vector3)
 			reach_out = lip[1]
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	if not policy.mapped(other):
 		return {"why": "the room it falls to not entered"}
 	var placed: Transform3D = window.placement(id)
@@ -449,7 +449,7 @@ func foot_beyond(window: MapWindow, field: GroundField, foot: String, section: P
 
 func stream_beside(window: MapWindow, id: String, other: String, side: int) -> Array[String]:
 	var catalogue: MapCatalogue = window.catalogue
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var theirs: Array[String] = neighbours(window, other)
 	for here: String in neighbours(window, id):
 		if here == other or not is_water(catalogue, here) or not policy.mapped(here):

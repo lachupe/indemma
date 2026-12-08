@@ -1,11 +1,13 @@
 ---
 id: "FIX.910"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "a38f607ee450 2026-12-07"
+proven: "44a01ac9fc07 2026-12-07 error_ring_smoke"
 ---
 
 # FIX.910 — Engine errors in a bug ticket keep unquoted user:// paths that name a character (IoQueue 'could not write %s')
@@ -36,9 +38,13 @@ text, and about other values a path may hold. Decide which of the two fixes befo
 
 ## Handoff / resume
 
-Updated: 2026-12-04 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: list the push_error/push_warning sites that format a user:// path, pick the fix
-Blockers / unverified: none
+Updated: 2026-12-07 CET (arch worker)
+Commit: branch fix/ring-profile-folder
+Implemented: the first of the two fixes. The ring blanks the folder after user://profiles/ (and after
+user://profiles/.deleted/, either slash) to ~, as it does after a home folder (ErrorRing.PROFILE_MARKERS in redact()). Any
+writer is covered, quoted or not, so no push_warning site has to change; IoQueue's `could not write %s` stays as it is.
+Validation: tests/error_ring_smoke.gd raises three warnings naming a made-up character's profile files (IoQueue's message, a
+deleted profile's folder, a Windows-slashed path). Each entry must keep its .json file and not name the character. With
+the old ring all three fail ("user://profiles/samwise/profile.json"); with the new one the smoke passes (arch, 6 s).
+Next action: land.
+Blockers / unverified: none.

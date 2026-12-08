@@ -110,3 +110,8 @@ Missing view: Live capture in room 3885 (Market Square) while riding the pack ho
 Live test 2026-12-03 10:14-10:19 CET, Idwar online on Indemma's main of that morning through the sandbox MMapper (release build session).
 NOT TESTED: Idwar has 0 gold (his equipment was confiscated at the last rent: "Your rent was two copper, but you had no money."), so no horse could be ridden. Needs money for a pack horse in Fornost, or the user. Stays at shots.
 
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: in all four pictures of room 3885 Market Square (play-north, play-south, overview, close) the player stands on foot on the cobbles and no pack horse is anywhere in the square; the off-screen capture carries no mount, the same as the 2026-12-03 retake
+Missing view: Live capture in room 3885 (Market Square) while riding the pack horse: close view at play eye height from the side, daylight, the character seated on the horse's saddle in the ride pose

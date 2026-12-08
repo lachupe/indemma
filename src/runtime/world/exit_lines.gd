@@ -160,7 +160,7 @@ func stale(window: MapWindow) -> bool:
 	if not is_same(window.catalogue, _catalogue) or not is_same(window.overlay, _overlay):
 		return true
 	if layout.version != _version or window.active_frame != _frame or window.origin != _origin \
-			or window.current != _current or window.catalogue.discovery.map_revision != _discovered:
+			or window.current != _current or DiscoveryPolicy.of(window.catalogue).map_revision != _discovered:
 		return true
 	if is_same(window.desired, _desired_seen):
 		return false
@@ -213,7 +213,7 @@ func rebuild() -> void:
 	_current = window.current
 	_desired_seen = window.desired
 	_desired = window.desired.duplicate()
-	_discovered = window.catalogue.discovery.map_revision
+	_discovered = DiscoveryPolicy.of(window.catalogue).map_revision
 	lines.clear()
 	var inside: Dictionary[String, bool] = {}
 	for id: String in window.desired:
@@ -228,7 +228,7 @@ func rebuild() -> void:
 			var to: String = way["to"]
 			var back: String = OPPOSITE[direction]
 			var two_way: bool = not bool(way["fall"]) and plain_way(to, back, id) \
-				and not _catalogue.discovery.secret_unknown(_catalogue, to, back)
+				and not DiscoveryPolicy.of(_catalogue).secret_unknown(_catalogue, to, back)
 			if two_way:
 				var first: bool = int(id) < int(to) or (int(id) == int(to) and id < to)
 				var key: String = "%s|%s|%s" % ([id, direction, to] if first else [to, back, id])
@@ -503,7 +503,7 @@ func jumps_of(id: String) -> Array:
 	return found
 
 func shown_jumps(id: String) -> Array:
-	var policy: DiscoveryPolicy = _catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(_catalogue)
 	if not policy.enabled:
 		return jumps_of(id)
 	if not policy.visited.has(id):

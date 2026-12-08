@@ -990,10 +990,6 @@ func edges(id: String) -> Array[int]:
 		result.append(EDGE_DOOR if door else (EDGE_OPEN if open else EDGE_WALL))
 	return result
 
-## Which of a room's four sides are one-way exits: an exit whose destination has no exit back. Where
-## the map gives an exit several rooms, the one a step takes (BakedRooms.target()): a stray
-## destination beside the true one does not make the exit one way. None on a way that leads at random or by MUME's
-## own rule, and none in a maze's room (ExitSigns.says_one_way(), as the warnings on the floor).
 func one_ways(id: String) -> Array[bool]:
 	var result: Array[bool] = []
 	for side: String in BakedRooms.SIDES:

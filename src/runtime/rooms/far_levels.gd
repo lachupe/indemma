@@ -28,7 +28,7 @@ const KEEP_SHARE: float = 0.7
 const MADE: StringName = &"far_levels"
 
 ## `mesh` with levels on its triangle surfaces (a new mesh in the same materials, names and metas), or `mesh` itself where
-## no surface wins one, or already has levels made at run time, or the mesh has blend shapes or a script of its own (StandIns.Shape). Thread-safe (BarrierPreload).
+## no surface wins one, or already has levels made at run time, or the mesh has blend shapes or a script of its own (StandInMesh.Shape). Thread-safe (BarrierPreload).
 static func with_levels(mesh: Mesh) -> Mesh:
 	if not mesh is ArrayMesh or mesh.get_script() != null or mesh.has_meta(MADE) or (mesh as ArrayMesh).get_blend_shape_count() > 0:
 		return mesh

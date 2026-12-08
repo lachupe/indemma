@@ -27,14 +27,13 @@ class Loaded:
 	var error: String = ""
 
 
-static func load(map_path: String, opts: Options = null) -> Loaded:
+static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	if opts == null:
 		opts = Options.new()
 	var started: int = Time.get_ticks_usec()
 	var progress: StartupMonitor = opts.progress
 	var loaded := Loaded.new()
 	loaded.catalogue = MapCatalogue.new()
-	loaded.catalogue.discovery = DiscoveryPolicy.new()
 	loaded.overlay = MapOverlay.new()
 	loaded.overlay.claim()
 	loaded.overlay.seeding = opts.seeding

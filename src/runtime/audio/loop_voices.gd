@@ -24,7 +24,6 @@ func settled() -> bool:
 	return fade.slots.all(func(slot: MusicFade.Slot) -> bool: return not slot.loading)
 
 func tick(delta: float, fade_seconds: float, scale: float, paused: bool) -> void:
-	poll()
 	for order: MusicFade.Order in fade.step(delta, fade_seconds):
 		if order.verb == MusicFade.LOAD:
 			start(order)
@@ -45,18 +44,14 @@ func start(order: MusicFade.Order) -> void:
 	if not path.begins_with("res://"):
 		begin(order.slot, AudioStreamMP3.load_from_file(path))
 		return
-	KitLoad.request(path)
 	pending[order.slot] = path
+	KitLoad.late(path, arrived.bind(order.slot, path))
 
-func poll() -> void:
-	KitLoad.poll()
-	for index: int in pending.size():
-		var path: String = pending[index]
-		if path.is_empty() or KitLoad.reading(path):
-			continue
-		pending[index] = ""
-		var stream: AudioStream = KitLoad.take(path) as AudioStream
-		begin(index, stream if stream != null else load(path) as AudioStream)
+func arrived(got: Resource, index: int, path: String) -> void:
+	if pending[index] != path:
+		return
+	pending[index] = ""
+	begin(index, got as AudioStream)
 
 func begin(index: int, stream: AudioStream) -> void:
 	if stream == null:

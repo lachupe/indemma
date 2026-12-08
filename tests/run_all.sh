@@ -61,6 +61,15 @@
 # runner's process (a quit() instead of end_test()) fails or passes on its own exit code and the runner starts again
 # after it. Their leaks.txt counts are the objects each left alive, not the engine's exit report, and do not fail a
 # test. --no-shared (and --cold) runs every test in a Godot of its own, as before.
+# The map tier's tests share Godots too (PERF.57), in lists of their own (OUT/shared-map-N.txt, MAP_GROUPS of them, the
+# fast rule's count by default): a map test is pooled when its tiers.txt line is `name map` and nothing more (no `own`,
+# `serial`, `idle`, `timeout=`, engine or test arguments; a header asking for more than the pool gives runs alone).
+# Their Godots charge godot_slot.sh under the key tests/shared_runner.gd@map (GODOT_SLOT_KEY), get the room-buffer
+# ceiling TEST_ROOM_BUDGET_GB (2) as every map test's Godot does, and end cleanly between two tests past MAP_RSS_CAP_MB
+# resident (9000) or MAP_GROUP_SECONDS since their start (870 less TEST_TIMEOUT: godot_slot.sh stops a light job at
+# 900 s), the rest of the list started again. OUT/rss.txt holds each pooled test's resident MB after it. Pooled tests
+# fail on no leak allowance (leaks.txt counts them only). tools/map_own.py marks the tests that need a Godot of their
+# own from a machine's slot log: over 8500 MB or 200 s.
 #
 # --record-deps (TODO T.12) runs every test in a Godot of its own with the ENGINE under strace (run.sh's
 # INDEMMA_ENGINE_WRAP; not run.sh itself, which reads every script) and keeps what it touched inside the repository in
@@ -136,11 +145,17 @@ case "$tier" in
   *) echo "run_all.sh: unknown tier $tier" >&2; exit 5 ;;
 esac
 [[ -n "$out" ]] || { echo "run_all.sh: --out must name a directory" >&2; exit 5; }
-if [[ -n "${SHARED_GROUPS:-}" && ! "$SHARED_GROUPS" =~ ^[1-9][0-9]*$ ]]; then
-  echo "run_all.sh: SHARED_GROUPS must be a positive integer" >&2; exit 5
-fi
+for groups_var in SHARED_GROUPS MAP_GROUPS; do
+  if [[ -n "${!groups_var:-}" && ! "${!groups_var}" =~ ^[1-9][0-9]*$ ]]; then
+    echo "run_all.sh: $groups_var must be a positive integer" >&2; exit 5
+  fi
+done
 # A test's tier, once even where tiers.txt lists it twice (offline_avatar_smoke, 2026-11-06).
 tier_of() { awk -v n="$1" '$1 == n { t = $2 } END { print (t == "" ? "map" : t) }' tests/tiers.txt; }
+export -f tier_of
+export TEST_ROOM_BUDGET_GB="${TEST_ROOM_BUDGET_GB:-2}"
+export MAP_RSS_CAP_MB="${MAP_RSS_CAP_MB:-9000}"
+export MAP_GROUP_SECONDS="${MAP_GROUP_SECONDS:-$(( 870 - ${TEST_TIMEOUT:-600} > 60 ? 870 - ${TEST_TIMEOUT:-600} : 60 ))}"
 # Only python_unittests named: that and nothing more.
 if (( ${#names[@]} == 0 )) && ! (( python )); then
   for path in tests/*_smoke.gd; do
@@ -245,7 +260,8 @@ one() {
       *) extra+=("$word") ;;
     esac
   done
-  local trace=()
+  local trace=() budget=()
+  [[ "$(tier_of "$1")" == map ]] && budget=("INDEMMA_ROOM_BUDGET_GB=${INDEMMA_ROOM_BUDGET_GB:-$TEST_ROOM_BUDGET_GB}")
   (( record )) && trace=("INDEMMA_ENGINE_WRAP=strace -f -qq --kill-on-exit -e trace=%file -e signal=none -o $out/$1.strace")
   if (( cold )); then
     passes=(cold warm)
@@ -261,7 +277,7 @@ one() {
     # and the wait for it is kept apart.
     asked=$at
     GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$out/$1.started" \
-      "${launch[@]}" env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$limit" "${data[@]}" "${trace[@]}" ./run.sh "${engine[@]}" --script "tests/${1%%@*}.gd" -- "--map=$map" "${extra[@]}" > "$log" 2>&1
+      "${launch[@]}" env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$limit" "${data[@]}" "${trace[@]}" "${budget[@]}" ./run.sh "${engine[@]}" --script "tests/${1%%@*}.gd" -- "--map=$map" "${extra[@]}" > "$log" 2>&1
     code=$?
     if [[ -f "$out/$1.started" ]]; then
       at=$(cat "$out/$1.started")
@@ -328,7 +344,7 @@ by_length() {
 word_of() { awk -v n="$1" -v w="$2" '$1 == n { for (i = 3; i <= NF; i++) { if ($i == "--") break; if ($i == w) found = 1 } } END { exit !found }' tests/tiers.txt; }
 serial_of() { word_of "$1" serial; }
 idle_of() { word_of "$1" idle; }
-shared_of() { awk -v n="$1" '$1 == n && $2 == "fast" { ok = 1; for (i = 3; i <= NF; i++) if ($i == "serial" || $i == "own" || $i == "idle") ok = 0; if (ok) found = 1 } END { exit !found }' tests/tiers.txt; }
+shared_of() { awk -v n="$1" 'BEGIN { ok = 0 } $1 == n { t = $2; ok = (t == "map" && NF >= 3) ? 0 : 1; for (i = 3; i <= NF; i++) { if ($i == "--") break; if ($i == "serial" || $i == "own" || $i == "idle") ok = 0 } } END { exit !(ok && (t == "fast" || t == "map")) }' tests/tiers.txt; }
 # Waits until the machine is idle for a test that checks wall-clock time (the header's `idle`), at most TEST_IDLE_WAIT
 # seconds; says what it waited for. Never fails: a test run on a busy machine skips its timing checks itself.
 idle_wait() {
@@ -350,12 +366,18 @@ export -f idle_wait
 # One list of tests run in one Godot after another (the header); again for those after a test that ended it.
 group() {
   local list="$1" log code=0 asked at name tag previous
+  local pool=() cap=0 cap_s=0
   tag="@$(basename "$list" .txt)"
+  if [[ "$tag" == @shared-map-* ]]; then
+    pool=(GODOT_SLOT_KEY=tests/shared_runner.gd@map "INDEMMA_ROOM_BUDGET_GB=${INDEMMA_ROOM_BUDGET_GB:-$TEST_ROOM_BUDGET_GB}")
+    cap="$MAP_RSS_CAP_MB"
+    cap_s="$MAP_GROUP_SECONDS"
+  fi
   while [[ -s "$list" ]]; do
     log="$list.$(date +%s%N).log"
     asked=$(date +%s.%N)
-    GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$list.started" \
-      env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$(( TEST_TIMEOUT * 4 ))" \
+    env "${pool[@]}" GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$list.started" \
+      env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$(( TEST_TIMEOUT * 4 ))" SHARED_RSS_CAP_MB="$cap" SHARED_TIME_CAP_S="$cap_s" \
       TEST_DEADLINE="$TEST_TIMEOUT" ./run.sh --headless --script tests/shared_runner.gd -- "--tests=$list" "--map=$map" \
       2>&1 | head -c "$(( ${TEST_LOG_CAP_MB:-512} * 1024 * 1024 ))" > "$log"
     code=${PIPESTATUS[0]}
@@ -412,29 +434,43 @@ if printf '%s\n' "${names[@]}" | grep -qx scripts_compile_smoke && (( ${#names[@
     echo "run_all.sh: the scripts do not compile (scripts_compile_smoke); $not_compiled other Godot test(s) not run (listed in $out/not-compiled.txt)" >&2
   fi
 fi
-together=() alone=() pooled=() idle=()
+together=() alone=() pooled=() pooled_map=() idle=()
 for name in "${names[@]}"; do
   if idle_of "$name"; then idle+=("$name")
   elif serial_of "$name"; then alone+=("$name")
-  elif (( shared && ! cold )) && [[ "$name" != *@* ]] && shared_of "$name"; then pooled+=("$name")
+  elif (( shared && ! cold )) && [[ "$name" != *@* ]] && shared_of "$name"; then
+    if [[ "$(tier_of "$name")" == map ]]; then pooled_map+=("$name"); else pooled+=("$name"); fi
   else together+=("$name"); fi
 done
+# Those --first names, in its order, then the rest longest first.
+in_order() {
+  { tr ',' '\n' <<< "$first" | grep . | grep -x -F -f <(printf '%s\n' "$@"); by_length "$@"; } | awk '!seen[$0]++'
+}
 lists=()
+pack() {
+  local prefix="$1" count="$2" name
+  shift 2
+  for name in $(in_order "$@"); do
+    awk -v n="$name" '$1 == n { s = $2 } END { print (s == "" ? 5 : s), n }' "$durations" 2>/dev/null || echo "5 $name"
+  done | awk -v k="$count" -v out="$out" -v prefix="$prefix" '{ best = 0; for (i = 1; i < k; i++) if (load[i] < load[best]) best = i
+    load[best] += ($1 < 1 ? 1 : $1); print $2 > (out "/" prefix best ".txt") }'
+  for (( i = 0; i < count; i++ )); do [[ -s "$out/$prefix$i.txt" ]] && lists+=("@$out/$prefix$i.txt"); done
+}
+slots="$(tools/godot_slot.sh --limit 2>/dev/null)"
+[[ "$slots" =~ ^[0-9]+$ ]] || slots=2
 if (( ${#pooled[@]} > 1 )); then
-  # One list fewer than the machine's Godot slots (tools/godot_slot.sh), so that the tests of their own run beside them.
-  slots="$(tools/godot_slot.sh --limit 2>/dev/null)"
-  [[ "$slots" =~ ^[0-9]+$ ]] || slots=2
   count="${SHARED_GROUPS:-$(( slots > 2 ? slots - 1 : 1 ))}"
   (( count > ${#pooled[@]} )) && count=${#pooled[@]}
-  # Longest first, each to the list with the fewest seconds so far; a test counts for a second at least (those timed
-  # at 0 s, half the tier, all went to one list: 93 of 159 tests in one Godot and four idle, 2026-10-08).
-  for name in $(by_length "${pooled[@]}"); do
-    awk -v n="$name" '$1 == n { s = $2 } END { print (s == "" ? 5 : s), n }' "$durations" 2>/dev/null || echo "5 $name"
-  done | awk -v k="$count" -v out="$out" '{ best = 0; for (i = 1; i < k; i++) if (load[i] < load[best]) best = i
-    load[best] += ($1 < 1 ? 1 : $1); print $2 > (out "/shared-" best ".txt") }'
-  for (( i = 0; i < count; i++ )); do [[ -s "$out/shared-$i.txt" ]] && lists+=("@$out/shared-$i.txt"); done
+  pack shared- "$count" "${pooled[@]}"
 else
   together+=("${pooled[@]}")
+fi
+if (( ${#pooled_map[@]} > 1 )); then
+  count="${MAP_GROUPS:-$(( slots > 2 ? slots - 1 : 1 ))}"
+  (( count > ${#pooled_map[@]} )) && count=${#pooled_map[@]}
+  pack shared-map- "$count" "${pooled_map[@]}"
+else
+  together+=("${pooled_map[@]}")
 fi
 python_pid=""
 if (( python )); then
@@ -455,10 +491,6 @@ if (( python )); then
     echo "python_unittests $code $(( $(date +%s) - started ))s" >> "$out/results.txt" ) &
   python_pid=$!
 fi
-# The tests of their own: those --first names, in its order, then the rest longest first.
-in_order() {
-  { tr ',' '\n' <<< "$first" | grep . | grep -x -F -f <(printf '%s\n' "$@"); by_length "$@"; } | awk '!seen[$0]++'
-}
 schedule_bad=0
 # The serial tests first, with nothing beside them (they were the tail of the run, after the pool; the pool's own time no longer
 # decides when they can start).

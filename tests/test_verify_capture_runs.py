@@ -1,0 +1,84 @@
+"""tools/verify_capture.sh splits its views into runs that fit godot_slot.sh's light-job cap (FIX.985): a capture of
+184 views ran past the 900 s cap in one Godot. Run here in a scratch checkout with a stub godot_slot.sh that records each
+run's capture script and draws a picture for each view.
+
+    python3 -m unittest tests.test_verify_capture_runs
+"""
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STUB = r'''#!/usr/bin/env bash
+out="" script=""
+for a in "$@"; do
+  [[ "$a" == --out=* ]] && out="${a#--out=}"
+  [[ "$a" == --capture-script=* ]] && script="${a#--capture-script=}"
+done
+{ echo "RUN"; cat "$script"; } >> "$STUB_LOG"
+mkdir -p "$out/run"; echo log > "$out/run/godot.log"
+sed -n 's/^#view \([^:]*\):.*/\1/p' "$script" | grep -v '^warmup$' | while read -r name; do echo x > "$out/$name.png"; done
+exit 0
+'''
+
+
+class CaptureRuns(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="capture-runs-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        repo = self.repo = self.tmp / "repo"
+        (repo / "tools").mkdir(parents=True)
+        shutil.copy2(ROOT / "tools/verify_capture.sh", repo / "tools/verify_capture.sh")
+        (repo / "map.conf").write_text("MUME_MAP=/nowhere/map.xml\n")
+        (repo / "tools/machine.sh").write_text('machine_resolve() { machine_value=""; }\n')
+        (repo / "tools/store_paths.py").write_text(f"print({str(self.tmp / 'storage')!r})\n")
+        (repo / "tools/godot_slot.sh").write_text(STUB)
+        (repo / "tools/godot_slot.sh").chmod(0o755)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "VERIFY", "GIT_"))}
+        self.env = dict(env, STUB_LOG=str(self.tmp / "runs.log"), GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
+                        GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+        for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "first"]):
+            subprocess.run(["git", *args], cwd=repo, env=self.env, check=True, capture_output=True)
+        names = [f"FIX_1__{i}-close" for i in range(28)] + [f"FIX_2__{i}-close" for i in range(5)]
+        lines = ["@hour 12.5", "warmup:7049:orbit:0:1.1:120"]
+        lines += [f"{n}:{100 + i}:orbit:0:0.9:16" for i, n in enumerate(names[:28])]
+        lines += ["@hud show"] + [f"{n}:{200 + i}:orbit:0:0.9:16" for i, n in enumerate(names[28:])] + ["@hud hide"]
+        self.names = names
+        self.views = self.tmp / "views.txt"
+        self.views.write_text("\n".join(lines) + "\n")
+
+    def capture(self, **env):
+        out = self.tmp / "out"
+        done = subprocess.run(["bash", str(self.repo / "tools/verify_capture.sh"), str(self.views), str(out), str(self.repo)],
+                              env={**self.env, **env}, capture_output=True, text=True, timeout=60)
+        runs = (self.tmp / "runs.log").read_text().split("RUN\n")[1:]
+        return done, out, runs
+
+    def test_the_views_go_in_runs_that_fit_the_cap(self):
+        done, out, runs = self.capture()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(len(runs), 3, "33 views at 14 a run (240 s + 45 s a view under 900 s)")
+        viewed = []
+        for n, run in enumerate(runs):
+            views = [line.split()[1].split(":")[0] for line in run.splitlines() if line.startswith("#view ")]
+            shown = [v for v in views if v != "warmup"]
+            self.assertLessEqual(len(shown), 14, run)
+            self.assertEqual(views[0], "warmup", f"run {n + 1} starts with its own warm-up view")
+            self.assertIn("#hour 12.5", run.split("#view")[0], f"run {n + 1} replays the hour set before it")
+            viewed += shown
+        self.assertEqual(viewed, self.names, "every view once, in order")
+        self.assertIn("#hud show", runs[2].split("#view")[0], "the last run replays the HUD set-up seen in the second")
+        self.assertEqual(len(list(out.glob("*.png"))), 33)
+        self.assertEqual(sorted(p.name for p in (out / "run").glob("godot.*.log")), ["godot.1.log", "godot.2.log", "godot.3.log"])
+
+    def test_an_uncapped_capture_is_one_run(self):
+        done, _out, runs = self.capture(GODOT_SLOT_UNCAPPED="1")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(len(runs), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

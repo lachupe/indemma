@@ -18,7 +18,7 @@ var discovery_on: bool = false
 func differs(window: MapWindow) -> bool:
 	if not is_same(window.catalogue, catalogue) or not is_same(window.overlay, overlay):
 		return true
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	return window.catalogue.layout.version != version or window.active_frame != frame or window.origin != origin \
 		or policy.map_revision != discovered or policy.enabled != discovery_on
 
@@ -29,6 +29,6 @@ func take(window: MapWindow) -> void:
 	version = window.catalogue.layout.version
 	frame = window.active_frame
 	origin = window.origin
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	discovered = policy.map_revision
 	discovery_on = policy.enabled

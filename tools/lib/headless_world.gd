@@ -194,9 +194,9 @@ static func busy(app: MapExplorer) -> bool:
 	var window: MapWindow = app.window
 	if not window.settled() or window.surround.building or window.horizon.building:
 		return true
-	var sides := window.get_node_or_null(^"SideDraw") as SideDraw
-	if sides != null and sides.building():
-		return true
+	for hook: Node in window.get_children():
+		if hook is WindowHook and (hook as WindowHook).building():
+			return true
 	return app.world_terrain.progress().y > 0
 
 static func settle_quiet(tree: SceneTree, app: MapExplorer, most: int, quiet_frames: int = 30) -> void:

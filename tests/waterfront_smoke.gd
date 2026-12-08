@@ -32,7 +32,7 @@ func run() -> void:
 		if not map.rooms.has(id):
 			skip("the map has no room %s" % id)
 			return
-	map.discovery.configure(map, {}, false)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	check_sea_edges(map, overlay)
 	check_waterfronts(map, overlay)
 	await check_pier(map, overlay)

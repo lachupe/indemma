@@ -84,7 +84,7 @@ from bake.warp import (Coast, CoastWarp, DEM_EXTENT, DEM_LEFT, DEM_TOP, KERNEL_S
                        solve_dense)
 from bake.arda import arda_classes, arda_dem, arda_pictures, heights_of, rasterise, to_mume  # noqa: E402,F401
 from bake.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
-from bake import arda_cache, arda_rivers, land_codecs, land_digest, land_lay, land_result, miniature_levels  # noqa: E402
+from bake import arda_cache, arda_rivers, land_codecs, land_lay, miniature_levels  # noqa: E402
 from bake import course_joins, gem_fronts, gem_nodes, land_pieces, manifest, story_cache, tile_keep, valleys, water_falls  # noqa: E402
 from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
@@ -119,7 +119,7 @@ from bake.hand import (carve_rivers, course_texels,  # noqa: E402,F401
                        flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers,
                        planned_ledges, read_at_statements, read_hand_rivers, read_hand_summits, read_land_extras, read_ledges,
                        relist_rising, rivers_rising, stamp_hand_summits, water_floors)
-from bake.story import (DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, READINGS_PATH, SET_IN_SIDES, STEP_DRIFT,  # noqa: E402,F401
+from bake.story import (DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT,  # noqa: E402,F401
                         STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_LEVEL_TOLERANCE,
                         STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STEP_DEFAULT, STORY_STOREY, STORY_TOLERANCE,
                         STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES,
@@ -175,7 +175,6 @@ class BakeContext:
     width: Any = None
     rows: Any = None
     land_inputs: Any = None
-    land_digest: Any = None
     # land: the coarse land (a list, as float16 holds it), the ground and the classes
     area_reports: Any = None
     surface: Any = None
@@ -532,6 +531,7 @@ def fit_stage(ctx):
 
 WINDOW_BY_ARDA = ("arda", "fit_report", "box", "grid")
 NOT_INPUTS = ("started", "stage_marks", "planes_dump", "reads", "rooms")
+SOURCE_PROVENANCE = ("found",)
 
 
 def _handed(value):
@@ -546,15 +546,21 @@ def handed_paths(ctx):
 
 
 def window_leave(args):
-    """The files whose content a window is handed as keyed values only: the map and the landform objects, per room, and Arda's cache
-    (bake/arda_cache.py), whose entry every window takes from the context under its key (window_shared())."""
+    """The files whose content a window is handed as keyed values only: the map and the landform objects, per room; Arda's cache
+    (bake/arda_cache.py), whose entry every window takes from the context under its key (window_shared()); readings.json, whose
+    every value the solve takes is a room's hand_layers.solve_rows() row, per room in the key (solve_regions.window_keys()); and the
+    found layer (--found), whose values reach the solve only through the context read_stage() fills: the rooms' positions and
+    rectangles in their records, per room, its spaces, paths and realised rooms whole in window_shared(), its header (provenance) in
+    none (SOURCE_PROVENANCE)."""
     arda = arda_cache.cache_dir()
-    return [args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)] + ([arda] if arda else [])
+    return ([args.map] + [os.path.join(args.out, name) for name in (landform_field.GROUPS, landform_field.ROOMS)] + ([arda] if arda else [])
+            + [hand_layers.path_of("readings")] + ([args.found] if args.found else []))
 
 
 def window_shared(ctx):
     """What every window of the solve is handed whole: every field the stages before it set (Arda's by its key, the rooms per room in
-    window_keys(), the paths by what is read through them), the arguments' values, the environment's knobs and the code key."""
+    window_keys(), the paths by what is read through them, the spaces' source without its provenance: SOURCE_PROVENANCE, found.json's
+    header, which the solve never reads), the arguments' values, the environment's knobs and the code key."""
     out = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "knobs": manifest.knobs()}
     for field in dataclasses.fields(ctx):
         name, value = field.name, getattr(ctx, field.name)
@@ -564,6 +570,8 @@ def window_shared(ctx):
             out[name] = ctx.arda["key"]
         elif name == "args":
             out[name] = {k: (None if _handed(v) else v) for k, v in sorted(vars(value).items())}
+        elif name == "spaces_source":
+            out[name] = {k: v for k, v in value.items() if k not in SOURCE_PROVENANCE}
         else:
             out[name] = None if _handed(value) else value
     return out
@@ -577,7 +585,8 @@ def window_regions(ctx, rooms, body):
     if step:
         from bake.store import Store, store_path
         kept = {"step": step, "store": Store(store_path()), "keys": solve_regions.window_keys(
-            solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx))}
+            solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx),
+            hand_layers.solve_rooms(overlay_ids(rooms, args.map)))}
     return solve_regions.Regions(solve_stage, ctx, rooms, body, before=ctx.reads, leave=window_leave(args), names=handed_paths(ctx), **kept)
 
 
@@ -647,7 +656,7 @@ def solve_stage(ctx, region=None):
         if args.settle:
             with open(args.settle) as handle:
                 settle_doc = json.load(handle)
-        story = story_begin(rooms, solve_body, solve_out, args.statements, os.path.join(PROJECT, "data", "overlays"), id_of_key,
+        story = story_begin(rooms, solve_body, solve_out, args.statements, hand_layers.OVERLAYS, id_of_key,
                             heights.get("storey_keep") or [], heights.get("storey_zero") or [], settle_doc.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in landform_field.load(args.out).canyons], stand_in=stand_in, way_in=way_in,
                             under_rivers={str(row[0]) for row in settle_doc.get("under") or []})
         if args.settle:
@@ -820,39 +829,18 @@ def fall_cells_of(args):
         return json.load(handle).get("fall_cells") or []
 
 
-def land_beside(ctx):
-    """What the land stage reads beside its record (land_digest.LandBeside): the hand's layers and the fall cells read here, once."""
-    solve = ctx.solve
-    return land_digest.LandBeside(
-        arda=ctx.arda, recipe=ctx.recipe, areas=ctx.layer["surface"], height=ctx.height, area_reports=solve["areas"], first=solve["first"],
-        owner=solve["owner"], flows=solve["flows"], flagged=solve["flagged"], step=land_pieces.step_of(ctx.args), falls=fall_cells_of(ctx.args),
-        hand_courses=read_hand_rivers(), hand_summits=read_hand_summits(), hand_horns=horns.read_hand_horns())
-
-
 def land_stage(ctx):
-    """The coarse land of the stage's inputs, written into the context by land_result.apply(): computed (coarse_land()), or read back
-    from the store where the inputs' digest (land_digest.parts()) is the kept result's (land_result.staged())."""
-    if ctx.masks is not None:
-        raise ValueError("the land stage ran on this context before: its rows stand in the solve's areas, so the digest would not be the solve's")
-    inputs, beside = ctx.land_inputs, land_beside(ctx)
-    parts = land_digest.parts(inputs, beside)
-    ctx.land_digest = {"key": land_digest.key(parts), "parts": parts}
-    log("  the land's inputs %s: %s" % (ctx.land_digest["key"][:12], land_digest.line(parts)))
-    pieces = land_pieces.StepPieces(beside.step) if beside.step else None
-    result = land_result.staged(pieces, ctx.land_digest["key"], parts, lambda: coarse_land(inputs, beside, pieces, ctx.started), log)
-    land_result.apply(result, ctx)
-    ctx.mark("land")
-
-
-def coarse_land(inputs, rest, pieces, started):
-    """The coarse land (land_result.LandResult): the areas' land, the ground and the classes, the rivers carved, the hand's summits,
-    the coast, the seats and the rivers let down. Reads `inputs` (land_lay.LandInputs) and `rest` (land_digest.LandBeside) and changes
-    neither; `pieces` (land_pieces.StepPieces or None) keeps the relief areas' land."""
+    """The coarse land, computed in every pass and written into the context: the areas' land, the ground and the classes, the rivers
+    carved, the hand's summits, the coast, the seats and the rivers let down. It reads the stage's record (ctx.land_inputs,
+    land_lay.LandInputs), the solve, Arda and the hand's layers and changes none of them but the solve's area rows, which take the
+    land's numbers; the relief areas' land is kept as pieces of this pass's step (land_pieces.of())."""
+    inputs, solve, started = ctx.land_inputs, ctx.solve, ctx.started
     rooms, body, left_out, spaces, box, texels, width, rows, prior, shaping = (
         inputs.rooms, inputs.body, inputs.left_out, inputs.spaces, inputs.box, inputs.texels, inputs.width, inputs.rows, inputs.prior,
         inputs.shaping)
-    recipe, arda, areas, height, hand_summits, hand_horns = rest.recipe, rest.arda, rest.areas, rest.height, rest.hand_summits, rest.hand_horns
-    hand_courses = copy.deepcopy(rest.hand_courses)
+    recipe, arda, areas, height = ctx.recipe, ctx.arda, ctx.layer["surface"], ctx.height
+    hand_courses, hand_summits, hand_horns = copy.deepcopy(read_hand_rivers()), read_hand_summits(), horns.read_hand_horns()
+    falls, pieces = fall_cells_of(ctx.args), land_pieces.of(ctx.args)
     heights, land_inputs = recipe["heights"], inputs
     height_report, added, coast_carved = {}, {}, None
     if not areas:
@@ -860,7 +848,7 @@ def coarse_land(inputs, rest, pieces, started):
         surface = land_lay.blended(land_inputs, rooms_height)
     else:
         before = dict(height)
-        before.update(rest.first)
+        before.update(solve["first"])
         old_rooms, _ = land_lay.laid(land_inputs, before, {})
         surface = land_lay.blended(land_inputs, old_rooms)
         rooms_height, corridor_water = land_lay.laid(land_inputs, height, height_report)
@@ -870,7 +858,7 @@ def coarse_land(inputs, rest, pieces, started):
         changed = {index for index in set(old_rooms) | set(rooms_height)
                    if index not in old_rooms or index not in rooms_height or abs(old_rooms[index] - rooms_height[index]) > CHANGED_TEXEL}
         owned = {}
-        for room_id, name in sorted(rest.owner.items(), key=lambda kv: int(kv[0])):
+        for room_id, name in sorted(solve["owner"].items(), key=lambda kv: int(kv[0])):
             room = rooms[room_id]
             if room_id in height and room_id in body and room_id not in left_out:
                 for i, j in rect_texels(rect_of(room), box, texels):
@@ -900,7 +888,7 @@ def coarse_land(inputs, rest, pieces, started):
                 added.setdefault(area["name"], {})["drops"] = dropped
             if area["settings"].get("raises"):
                 surface, lifted = raise_land(surface, area["settings"]["raises"], rooms, height, rooms_height, box, texels, width, rows,
-                                             falls=rest.falls)
+                                             falls=falls)
                 added.setdefault(area["name"], {})["raises"] = lifted
             if relief and not area["settings"]["relief_land"]:
                 beside = {}
@@ -915,7 +903,7 @@ def coarse_land(inputs, rest, pieces, started):
             for index in region:
                 x, y = box["west"] + (index % width) // texels, box["north"] - (index // width) // texels
                 cells.update((x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
-            if area["name"] not in added and area["name"] not in rest.area_reports:
+            if area["name"] not in added and area["name"] not in solve["areas"]:
                 raise KeyError(area["name"])
             land = added.setdefault(area["name"], {})["land"] = {
                 "texels": len(region), "last_change": round(change, 4), "cells": len(cells),
@@ -987,9 +975,9 @@ def coarse_land(inputs, rest, pieces, started):
 
     texels_of, land_at = room_land(surface, box, texels, width)
 
-    order, _ = flow_order(rest.flows)
+    order, _ = flow_order(solve["flows"])
     upstream = collections.defaultdict(list)
-    for up, down in rest.flows:
+    for up, down in solve["flows"]:
         upstream[down].append(up)
     let_down = {}
     for i in order:
@@ -1001,7 +989,7 @@ def coarse_land(inputs, rest, pieces, started):
                 cell = (rooms[i]["x"], rooms[i]["y"])
                 let_down[cell] = let_down.get(cell, 0.0) + rise
     rising = []
-    for up, down in rest.flagged:
+    for up, down in solve["flagged"]:
         rise = land_at(rooms[down]) - land_at(rooms[up])
         if rise > RIVER_TOLERANCE:
             rising.append({"from": up, "to": down, "names": [rooms[up]["name"], rooms[down]["name"]], "by": round(rise, 3),
@@ -1012,14 +1000,23 @@ def coarse_land(inputs, rest, pieces, started):
         "what": "MMapper's FLOW exits read on the land as shipped (the mean of each room's cell, float16), after the "
                 "cells of the channel that stood over the cell upstream of them were let down to it: how many exits "
                 "still lead to a room standing higher by more than the tolerance, each listed",
-        "flow_exits": len(rest.flagged), "tolerance": RIVER_TOLERANCE,
+        "flow_exits": len(solve["flagged"]), "tolerance": RIVER_TOLERANCE,
         "cells_let_down": {"cells": len(cuts), "over_0.3": sum(1 for v in cuts if v > 0.3), "over_1": sum(1 for v in cuts if v > 1.0),
                            "median": round(cuts[len(cuts) // 2], 3) if cuts else 0, "max": round(cuts[-1], 3) if cuts else 0},
         "rising": sorted(rising, key=lambda row: -row["by"])}
-    return land_result.LandResult(
-        surface=surface, rooms_height=rooms_height, ground_mume=ground_mume, masks=masks, classes=classes, far_blue=far_blue,
-        hand_courses=hand_courses, hand_summits=hand_summits, per_room=per_room, areas=added, height_rows=height_report,
-        on_the_land=on_the_land, coast_carved=coast_carved)
+    area_reports = dict(solve["areas"])
+    for name, rows_added in added.items():
+        area_reports.setdefault(name, {}).update(rows_added)
+    rivers = ctx.height_report["rivers"]
+    ctx.height_report.update(height_report)
+    rivers["on_the_land"] = on_the_land
+    if coast_carved is not None:
+        ctx.fit_report.setdefault("coast", {})["carved"] = coast_carved
+    if pieces is not None:
+        pieces.done(log)
+    (ctx.area_reports, ctx.surface, ctx.rooms_height, ctx.ground_mume, ctx.masks, ctx.classes, ctx.far_blue, ctx.hand_courses, ctx.hand_summits,
+     ctx.per_room) = (area_reports, surface, rooms_height, ground_mume, masks, classes, far_blue, hand_courses, hand_summits, per_room)
+    ctx.mark("land")
 
 
 def fine_field_stage(ctx):
@@ -1256,21 +1253,21 @@ def write_stage(ctx):
         "anchors": [{"room": ids[0], "name": rooms[ids[0]]["name"], "x": rooms[ids[0]]["x"], "y": rooms[ids[0]]["y"]}
                     for ids in (mume_rooms(rooms, entry["mume"]) for entry in recipe["named"]) if ids],
     }
-    # The ledges the notch was cut for, shipped beside the grid (fix10 round 4): the client draws exactly these and plans none
-    # (WorldSurface.ledges, GroundWays.between()); a bake without --ledges ships none, and the client then draws a ladder up those faces.
-    # `planned` (null without --ledges) and `left_to_ladders` say why `count` may be short of what the planner found: the verify holds
-    # count + left_to_ladders == planned and no planned ledges shipping none (bake/tools/verify.py ledge_faults()).
-    shipped = read_ledges(args.ledges)
-    planned = len(planned_ledges(args.ledges)) if args.ledges else None
-    world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned,
-                       "left_to_ladders": (planned - len(shipped)) if planned is not None else 0,
-                       "why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
-                       "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)" if args.ledges else
-                               "no --ledges: none planned, the client draws a ladder up those faces"}
-    with open(os.path.join(args.out, "ledges.json"), "w") as handle:
-        json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
-                   "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
-        handle.write("\n")
+    ledges_path = os.path.join(args.out, "ledges.json")
+    if args.ledges:
+        shipped = read_ledges(args.ledges)
+        planned = len(planned_ledges(args.ledges))
+        world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned, "left_to_ladders": planned - len(shipped),
+                           "why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
+                           "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"}
+        with open(ledges_path, "w") as handle:
+            json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
+                       "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
+            handle.write("\n")
+    else:
+        for stale in (ledges_path, godot_variant.twin_path(ledges_path)):
+            if os.path.exists(stale):
+                os.remove(stale)
     with open(os.path.join(args.out, "world.json"), "w") as handle:
         json.dump(world, handle, indent="\t", ensure_ascii=False)
         handle.write("\n")

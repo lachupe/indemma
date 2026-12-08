@@ -57,7 +57,7 @@ var _spaces_sweep: bool = false
 func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void:
 	var layout: MapLayout = window.catalogue.layout
 	var wanted: Dictionary[StringName, bool] = {}
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	spaces_waiting.clear()
 	var at_body: StringName = layout.space_of(window.current) if window.catalogue.rooms.has(window.current) else MapLayout.WORLD
 	for space: StringName in held_spaces(holding):
@@ -171,6 +171,25 @@ func build_space(space: StringName, signature: int) -> LocalSpaceRoot:
 	space_roots[space] = root
 	return root
 
+func renew_root(root: LocalSpaceRoot) -> void:
+	var key: Variant = space_roots.find_key(root)
+	if key == null:
+		key = resting_spaces.find_key(root)
+		if key != null:
+			resting_spaces.erase(key)
+			window.remove_child(root)
+			root.queue_free()
+		return
+	space_roots.erase(key)
+	var door: String = side_door_room(key)
+	if door.is_empty():
+		build_space(key, root.drawn_signature).follow(window.current)
+	else:
+		build_side_door(key, door, int(str(key).get_slice("|", 2)), window.active_frame, true)
+	window.remove_child(root)
+	root.queue_free()
+	_shells_for = ""
+
 ## Takes a space's root back from rest (resting_spaces) into the roots the window stands for, as it was built.
 func wake_space(space: StringName) -> LocalSpaceRoot:
 	var root: LocalSpaceRoot = resting_spaces[space]
@@ -260,12 +279,12 @@ func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 		kept = entry.state.space_roots
 	var keys: Array[StringName] = []
 	for space: StringName in by_room.get(id, []):
-		if window.catalogue.discovery.space_streamed(window.catalogue, space):
+		if DiscoveryPolicy.of(window.catalogue).space_streamed(window.catalogue, space):
 			keys.append(space)
 	var doors: Dictionary = layout.side_models_of(id)
 	if layout.frame_of(id) == frame:
 		for side: int in doors:
-			if window.catalogue.mapped(id) and not window.catalogue.discovery.secret_unknown(window.catalogue, id, BakedRooms.SIDES[side]):
+			if window.catalogue.mapped(id) and not DiscoveryPolicy.of(window.catalogue).secret_unknown(window.catalogue, id, BakedRooms.SIDES[side]):
 				keys.append(StringName("%s|%s|%d" % [doors[side]["space"], id, side]))
 	for key: StringName in keys:
 		if (here and (space_roots.has(key) or resting_spaces.has(key))) or kept.has(key):
@@ -310,7 +329,7 @@ func build_space_ahead() -> bool:
 			var miniature: bool = layout.miniature_space(key)
 			root = LocalSpaceRoot.new()
 			root.window = window
-			root.drawn_signature = drawn_signature(key) if miniature and window.catalogue.discovery.enabled else 0
+			root.drawn_signature = drawn_signature(key) if miniature and DiscoveryPolicy.of(window.catalogue).enabled else 0
 			root.visible = false
 			window.add_child(root)
 			root.configure(window.catalogue, window.overlay, key, window.buildings, window.origin, frame)
@@ -354,7 +373,7 @@ func build_waiting_spaces(fits: Callable, all: bool = false) -> int:
 			continue
 		spaces_waiting.remove_at(index)
 		var miniature: bool = layout.miniature_space(space)
-		var root: LocalSpaceRoot = build_space(space, drawn_signature(space) if miniature and window.catalogue.discovery.enabled else 0)
+		var root: LocalSpaceRoot = build_space(space, drawn_signature(space) if miniature and DiscoveryPolicy.of(window.catalogue).enabled else 0)
 		root.follow(window.current)
 		built += 1
 	if built > 0:
@@ -392,7 +411,7 @@ func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.a
 			found[space] = true
 	var held: Array[StringName] = []
 	for space: StringName in found:
-		if window.catalogue.discovery.space_streamed(window.catalogue, space):
+		if DiscoveryPolicy.of(window.catalogue).space_streamed(window.catalogue, space):
 			held.append(space)
 	held.sort_custom(func(a: StringName, b: StringName) -> bool: return int(order[a]) < int(order[b]))
 	return held
@@ -401,7 +420,7 @@ func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.a
 ## and whether it and each space nested in it are.
 func drawn_signature(space: StringName) -> int:
 	var layout: MapLayout = window.catalogue.layout
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	var parts: PackedStringArray = ["1" if policy.space_drawn(window.catalogue, space) else "0"]
 	for nested: StringName in RectIndex.spaces_in(layout, space):
 		parts.append("%s=%d" % [nested, int(policy.space_drawn(window.catalogue, nested))])

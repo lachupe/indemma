@@ -32,7 +32,7 @@
   "src/runtime/rooms/terrain_dressing.gd": 1313,
   "src/runtime/rooms/portal_icon.gd": 1556,
   "src/runtime/world/world_terrain.gd": 1449,
-  "bake/ground/ground_height.gd": 1137,
+  "src/shared/map/height/ground_height.gd": 1137,
   "src/runtime/app/session_controller.gd": 1188,
   "bake/layout/room_layout.gd": 1016,
   "src/runtime/rooms/map_terrain.gd": 1317,

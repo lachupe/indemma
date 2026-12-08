@@ -76,7 +76,8 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	var layout: MapLayout = map.layout
 	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 2 and (y == 0 or y == 4) else 10.0 if (x == 40 or x == 60 or x == 70) and y == 0 else 0.0)
-	PathRules.find_all(layout, map, overlay, null)
+	PathRules.find_all(layout, map, BakedFixture.baking(overlay), null)
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var steep: PathRecord = layout.path_of("500", "east")
 	var stairs: PathRecord = layout.path_of("510", "east")
 	var sideways: PathRecord = layout.path_of("520", "down")
@@ -97,8 +98,6 @@ func run() -> void:
 		end_test(1)
 		return
 
-	# Off: nothing drawn, and the steep record keeps its line.
-	# On by default since the path rules' switch (2026-10-03); turned off here to see the look before.
 	check(layout.paths_drawn, "paths are drawn by default")
 	layout.paths_drawn = false
 	for room: String in ["500", "501", "520", "521"]:
@@ -118,6 +117,7 @@ func run() -> void:
 	check(lines.jumps_of("520").is_empty(), "a sideways climb draws no line either way")
 	lines.free()
 
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths off")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -132,8 +132,10 @@ func run() -> void:
 	check(walker.path_way("500", "501").is_empty() and walker.step_way("520", "521") == "down" and built_pieces("500").is_empty(),
 		"off: no path walked, the climb is a way down as before, no piece built")
 
-	# On.
 	layout.paths_drawn = true
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths on")
+	steep = layout.path_of("500", "east")
+	sideways = layout.path_of("520", "down")
 	check(MapPresentation.roads(map, overlay, "500").has("east") and MapPresentation.roads(map, overlay, "501").has("west"),
 		"on: the steep W's arms: %s %s" % [MapPresentation.roads(map, overlay, "500"), MapPresentation.roads(map, overlay, "501")])
 	check(MapPresentation.roads(map, overlay, "520").has("east") and MapPresentation.roads(map, overlay, "521").has("west"),

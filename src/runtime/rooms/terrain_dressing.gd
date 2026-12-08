@@ -63,7 +63,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 			placed = [] as Array[Transform3D] if CaveRoomField.of(room) != null else stalagmites(rng, RoomArea.dressing_of(room))
 		if not relief.is_empty() or room.has_meta(CaveRoomField.META):
 			settle_on_ground(placed, relief, "pillar", room.ground_facts.land_edge,
-				room.ground_facts.relief_scale, CaveRoomField.ground_of(room))
+				room.ground_facts.relief_scale, Placement.each_point(CaveRoomField.ground_of(room)))
 		batch(room, "CavePillars", CaveFormations.or_pillar(pillars, room), placed)
 
 	if rubble == null or room.has_meta(CaveRoomField.META):
@@ -83,7 +83,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 static func colonnade(room: MapRoomView, catalogue: MapCatalogue) -> Array[Transform3D]:
 	var ways: int = 0
 	for direction: String in Grid.SIDES:
-		if BakedRooms.shown(catalogue, room.id, direction):
+		if KnownExits.shown(catalogue, room.id, direction):
 			ways += 1
 	var placed: Array[Transform3D] = []
 	if ways < 3:
@@ -261,6 +261,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 
 static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary[String, Array], rng: RandomNumberGenerator,
 		deep: bool, ground_tint: Color, prefix: String, dial: bool = false) -> void:
+	FrameBudget.begin(&"dress.lay.keep")
 	var feature: bool = prefix != "Terrain_"
 	var extras: Dictionary[String, Array] = {}
 	var starts: Dictionary = {}
@@ -277,16 +278,20 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 	var extra_rng := RandomNumberGenerator.new()
 	extra_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":dial-colours").hash()
 	var kinds: Array = groups.keys() + extras.keys().filter(func(kind: String) -> bool: return not groups.has(kind))
+	FrameBudget.end(&"dress.lay.keep")
 	for kind: String in kinds:
 		var base: int = (groups.get(kind, []) as Array).size()
 		var placements: Array = (groups.get(kind, []) as Array) + (extras.get(kind, []) as Array)
 		var custom: Array[Color] = []
 		if dial: custom = PiecePlacer.customs_of(DistanceDial.numbers(catalogue), kind, placements, base, starts, feature, room.get_meta(DialRanks.FIXED, []), room.get_meta(DialRanks.COUNTED, []))
+		FrameBudget.begin(&"dress.lay.settle")
 		if not relief.is_empty() or room.has_meta(Placement.LAND):
 			settle_on_ground(placements, relief, kind, room.ground_facts.land_edge,
-				room.ground_facts.relief_scale, Placement.view_ground(room) if room.has_meta(Placement.LAND) else Callable())
+				room.ground_facts.relief_scale, Placement.view_heights(room) if room.has_meta(Placement.LAND) else Callable())
 			for i: int in range(base):
 				groups[kind][i] = placements[i]
+		FrameBudget.end(&"dress.lay.settle")
+		FrameBudget.begin(&"dress.lay.mesh")
 		var mesh: Mesh = mesh_for(kind)
 		var toned: bool = mesh.get_surface_count() > 1 and not kind in GROUND_PIECES
 		var crown: bool = kind.begins_with("tree_")
@@ -294,6 +299,8 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 		var material: Material = DressingLook.material_of(room, kind, mesh, toned, crown, deep, ground_tint)
 		var on: bool = dial and DialRanks.palette_drawn(shown, material)
 		if not on: placements.resize(base)
+		FrameBudget.end(&"dress.lay.mesh")
+		FrameBudget.begin(&"dress.lay.fill")
 		var instances := MultiMesh.new()
 		instances.transform_format = MultiMesh.TRANSFORM_3D
 		instances.use_colors = true
@@ -327,6 +334,7 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 		if NatureKit.is_tree(kind):
 			DrawReach.tree(batch)
 		room.add_child(batch)
+		FrameBudget.end(&"dress.lay.fill")
 
 const BORDER_OPEN: StringName = &"border_open"
 const BORDER_TERRAINS: Array[String] = ["FOREST", "FIELD", "BRUSH", "HILLS", "MOUNTAINS", "SHALLOW", "ROAD"]
@@ -336,14 +344,14 @@ const LEAN_LEAST: float = 0.6
 static func open_sides_of(catalogue: MapCatalogue, id: String) -> Array:
 	var out: Array = []
 	for name: String in BakedRooms.SIDES:
-		out.append(catalogue != null and BakedRooms.shown(catalogue, id, name))
+		out.append(catalogue != null and KnownExits.shown(catalogue, id, name))
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if layout != null:
 		for direction: String in MapLayout.VERTICAL:
-			if not BakedRooms.shown(catalogue, id, direction):
+			if not KnownExits.shown(catalogue, id, direction):
 				continue
 			var side: int = layout.ground.ground_way_side(id, direction)
-			if side >= 0 and not BakedRooms.far_end(catalogue, id, direction).is_empty():
+			if side >= 0 and not KnownExits.far_end(catalogue, id, direction).is_empty():
 				out[side] = true
 	return out
 
@@ -542,7 +550,7 @@ static func limb(surface: SurfaceTool, from: Vector3, to: Vector3, wide: float, 
 	piece.cap_top = false
 	var up: Vector3 = (to - from).normalized()
 	var turn := Basis(Quaternion(Vector3.UP, up)) if absf(up.dot(Vector3.UP)) < 0.9999 else Basis()
-	surface.append_from(piece, 0, Transform3D(turn, (from + to) * 0.5))
+	GpuReadback.append(surface, piece, 0, Transform3D(turn, (from + to) * 0.5))
 
 static func close_canopy(room: MapRoomView, rng: RandomNumberGenerator, patch: Dictionary, catalogue: MapCatalogue, groups: Dictionary[String, Array]) -> void:
 	var tall: Array = patch.get("tree_height", [9.5, 14.0])
@@ -740,15 +748,18 @@ static func watch_eyes(room: MapRoomView, rng: RandomNumberGenerator, chance: fl
 
 static var _canopies: Dictionary[String, Mesh] = {}
 static func canopy_mesh(room: MapRoomView, mesh: Mesh, from_above: bool = true) -> Mesh:
+	var make: Callable = func() -> Mesh:
+		var copy: Mesh = GpuReadback.copy(mesh)
+		for surface: int in range(copy.get_surface_count()):
+			var own: ShaderMaterial = room.kit_surface_material(mesh, surface)
+			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(own) if from_above else Palette.foliage(own), mesh, surface))
+		return copy
+	if ModelMeshes.is_stand_in(mesh):
+		return ModelMeshes.derived(mesh, make)
 	var key: String = "%d|%s|%.3f|%s" % [mesh.get_instance_id(), room.kit_tint.to_html(), room.kit_saturation, from_above]
-	if _canopies.has(key):
-		return _canopies[key]
-	var copy: Mesh = GpuReadback.copy(mesh)
-	for surface: int in range(copy.get_surface_count()):
-		var own: ShaderMaterial = room.kit_surface_material(mesh, surface)
-		copy.surface_set_material(surface, Palette.crowned(Palette.canopy(own) if from_above else Palette.foliage(own), mesh, surface))
-	_canopies[key] = copy
-	return copy
+	if not _canopies.has(key):
+		_canopies[key] = make.call()
+	return _canopies[key]
 
 static func dress_field(groups: Dictionary[String, Array], room: MapRoomView, rng: RandomNumberGenerator,
 		density: float, road: bool) -> void:
@@ -913,31 +924,47 @@ static func scatter(groups: Dictionary[String, Array], room: MapRoomView, rng: R
 			plant(groups, kind, point, size, rng.randf_range(0.0, TAU))
 
 static func settle_on_ground(placements: Array, relief: PackedFloat32Array, kind: String,
-		edge: PackedFloat32Array = PackedFloat32Array(), ground_scale: float = 1.0, land: Callable = Callable()) -> void:
+		edge: PackedFloat32Array = PackedFloat32Array(), ground_scale: float = 1.0, heights: Callable = Callable()) -> void:
 	var stone: bool = NatureKit.is_rock(kind)
+	var known: bool = NatureKit.has(kind)
+	var per: int = 0
+	var points := PackedVector3Array()
+	for pose: Transform3D in placements:
+		var at := Vector3(pose.origin.x, 0.0, pose.origin.z)
+		var reach: float = maxf(NatureKit.radius_of(kind) * pose.basis.get_scale().x, 0.2) if known else 0.5
+		var foot: Array[Vector3] = RoomBorders.footprint(at, reach)
+		per = foot.size() + 1
+		points.append(at)
+		points.append_array(PackedVector3Array(foot))
+	var ground_at := PackedFloat64Array()
+	if heights.is_valid():
+		ground_at = heights.call(points)
+	else:
+		ground_at.resize(points.size())
+		for i: int in range(points.size()):
+			ground_at[i] = GroundHeight.room_ground_at(relief, edge, Vector2(points[i].x, points[i].z) * ground_scale)
 	for i: int in range(placements.size()):
 		var pose: Transform3D = placements[i]
-		var at := Vector2(pose.origin.x, pose.origin.z)
-		var reach: float = maxf(NatureKit.radius_of(kind) * pose.basis.get_scale().x, 0.2) if NatureKit.has(kind) else 0.5
-		var ground: float = float(land.call(Vector3(at.x, 0.0, at.y))) if land.is_valid() \
-			else GroundHeight.room_ground_at(relief, edge, at * ground_scale)
+		var ground: float = ground_at[i * per]
 		var lowest: float = ground
-		for point: Vector3 in RoomBorders.footprint(Vector3(at.x, 0.0, at.y), reach):
-			lowest = minf(lowest, float(land.call(point)) if land.is_valid()
-				else GroundHeight.room_ground_at(relief, edge, Vector2(point.x, point.z) * ground_scale))
+		for k: int in range(1, per):
+			lowest = minf(lowest, ground_at[i * per + k])
 		var sink: float = (ground - lowest) + (NatureKit.height_of(kind) * pose.basis.get_scale().y * 0.25 if stone else 0.0)
 		placements[i] = Placement.lay_pose(pose, ground, pose.origin.y - sink)
 
 static var _toned: Dictionary[String, Mesh] = {}
 static func toned_mesh(room: MapRoomView, mesh: Mesh) -> Mesh:
+	var make: Callable = func() -> Mesh:
+		var copy: Mesh = GpuReadback.copy(mesh)
+		for surface: int in range(copy.get_surface_count()):
+			copy.surface_set_material(surface, room.kit_surface_material(mesh, surface))
+		return copy
+	if ModelMeshes.is_stand_in(mesh):
+		return ModelMeshes.derived(mesh, make)
 	var key: String = "%d|%s|%.3f" % [mesh.get_instance_id(), room.kit_tint.to_html(), room.kit_saturation]
-	if _toned.has(key):
-		return _toned[key]
-	var copy: Mesh = GpuReadback.copy(mesh)
-	for surface: int in range(copy.get_surface_count()):
-		copy.surface_set_material(surface, room.kit_surface_material(mesh, surface))
-	_toned[key] = copy
-	return copy
+	if not _toned.has(key):
+		_toned[key] = make.call()
+	return _toned[key]
 
 static func fits(area: ActiveArea, point: Vector3, radius: float, trunk: float = -1.0, roads: Dictionary = NO_ROADS,
 		height: float = INF) -> bool:
@@ -1018,7 +1045,6 @@ static func mesh_for(kind: String) -> Mesh:
 	if NatureKit.has(kind):
 		var supplied: Mesh = NatureKit.mesh(kind)
 		if supplied != null:
-			shared_meshes[kind] = supplied
 			return supplied
 	var sphere := ShapeLibrary.make_sphere(1.0, 1.5, 7, 3)
 	var material := StandardMaterial3D.new()

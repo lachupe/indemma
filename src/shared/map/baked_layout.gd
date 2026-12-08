@@ -13,33 +13,74 @@ const FIELDS: Array[StringName] = [
 const METAS: Array[StringName] = [&"water_flow", &"water_pace"]
 const CATALOGUE_FIELDS: Array[StringName] = [&"open_skies", &"house_floors", &"rock_floors"]
 
-static var _classes: Dictionary = {}
-static var _classes_lock := Mutex.new()
+const _LAYOUTFRAMES = preload("res://src/shared/map/layout_frames.gd")
+const _SPACECLAIMS = preload("res://src/shared/map/space_claims.gd")
+const _ROOMPLACES = preload("res://src/shared/map/room_places.gd")
+const _ROOMLIFTS = preload("res://src/shared/map/room_lifts.gd")
+const _LANDSTATE = preload("res://src/shared/map/land_state.gd")
+const _ROOMRECTS = preload("res://src/shared/map/room_rects.gd")
+const _HEIGHTSTORY = preload("res://src/shared/map/height_story.gd")
+const _PATHRECORD = preload("res://src/shared/map/path_record.gd")
+const _SPACEDOORS = preload("res://src/shared/map/space_doors.gd")
+
+const CLASSES: Dictionary = {
+	"LayoutFrames": _LAYOUTFRAMES,
+	"SpaceClaims": _SPACECLAIMS,
+	"RoomPlaces": _ROOMPLACES,
+	"RoomLifts": _ROOMLIFTS,
+	"LandState": _LANDSTATE,
+	"RoomRects": _ROOMRECTS,
+	"HeightStory": _HEIGHTSTORY,
+	"PathRecord": _PATHRECORD,
+	"SpaceDoors": _SPACEDOORS,
+	"PathRecord.Crossing": _PATHRECORD.Crossing,
+}
 
 
-static func state_of(catalogue: MapCatalogue) -> Dictionary:
+static func state_of(catalogue: MapCatalogue, refused: Array[String]) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
+	var seen: Dictionary = {}
 	var fields: Dictionary = {}
 	for name: StringName in FIELDS:
-		fields[str(name)] = encode(layout.get(name))
+		fields[str(name)] = _encode_field(layout.get(name), name, refused, seen)
 	var metas: Dictionary = {}
 	for name: StringName in METAS:
 		if layout.has_meta(name):
-			metas[str(name)] = encode(layout.get_meta(name))
+			metas[str(name)] = _encode_field(layout.get_meta(name), name, refused, seen)
 	var held: Dictionary = {}
 	for name: StringName in CATALOGUE_FIELDS:
-		held[str(name)] = encode(catalogue.get(name))
+		held[str(name)] = _encode_field(catalogue.get(name), name, refused, seen)
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort()
 	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held}
 
 
+static func write(catalogue: MapCatalogue, folder: String) -> String:
+	var refused: Array[String] = []
+	var state: Dictionary = state_of(catalogue, refused)
+	if not refused.is_empty():
+		return _refuse("the layout cannot be baked", refused)
+	if JsonFile.write(path_in(folder), state, JsonFile.Style.FULL, false) != OK:
+		return "Could not write " + path_in(folder)
+	return ""
+
+
+static func _encode_field(value: Variant, name: StringName, refused: Array[String], seen: Dictionary) -> Variant:
+	var before: int = refused.size()
+	var kept: Variant = encode(value, refused, false, seen)
+	for at: int in range(before, refused.size()):
+		refused[at] = "%s: %s" % [name, refused[at]]
+	return kept
+
+
+static func _refuse(what: String, refused: Array[String]) -> String:
+	var why: String = "%s (%s): %d values BakedLayout cannot hold: %s" % [what, FILE, refused.size(), "; ".join(PackedStringArray(refused.slice(0, 5)))]
+	push_error(why)
+	return why
+
+
 static func path_in(folder: String) -> String:
 	return folder.path_join(FILE)
-
-
-static func exists(folder: String = "") -> bool:
-	return WorldPack.exists(path_in(folder if not folder.is_empty() else BakeFolder.folder()))
 
 
 static func read(folder: String = "") -> Dictionary:
@@ -55,22 +96,24 @@ static func fill(catalogue: MapCatalogue, state: Dictionary) -> String:
 	if ids.is_empty() or known * 2 <= ids.size():
 		return "the baked layout (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, known, ids.size()]
 	var layout: MapLayout = catalogue.layout
+	var refused: Array[String] = []
+	var made: Dictionary = {}
 	var fields: Dictionary = state.get("layout", {})
 	for name: StringName in FIELDS:
 		if fields.has(str(name)):
-			_take(layout, name, fields[str(name)])
+			_take(layout, name, fields[str(name)], refused, made)
 	var metas: Dictionary = state.get("meta", {})
 	for name: StringName in METAS:
 		if metas.has(str(name)):
-			layout.set_meta(name, decode(metas[str(name)]))
+			layout.set_meta(name, decode(metas[str(name)], refused, made))
 	var held: Dictionary = state.get("catalogue", {})
 	for name: StringName in CATALOGUE_FIELDS:
 		if held.has(str(name)):
-			_put(catalogue, name, decode(held[str(name)]))
-	return ""
+			_put(catalogue, name, decode(held[str(name)], refused, made))
+	return _refuse("the baked layout cannot be read", refused) if not refused.is_empty() else ""
 
 
-static func encode(value: Variant, typed: bool = false) -> Variant:
+static func encode(value: Variant, refused: Array[String], typed: bool = false, seen: Dictionary = {}) -> Variant:
 	match typeof(value):
 		TYPE_NIL, TYPE_BOOL, TYPE_STRING:
 			return value
@@ -129,7 +172,7 @@ static func encode(value: Variant, typed: bool = false) -> Variant:
 			var element_typed: bool = array.is_typed()
 			var items: Array = []
 			for item: Variant in array:
-				items.append(encode(item, element_typed))
+				items.append(encode(item, refused, element_typed, seen))
 			return items
 		TYPE_DICTIONARY:
 			var dictionary: Dictionary = value
@@ -143,24 +186,25 @@ static func encode(value: Variant, typed: bool = false) -> Variant:
 			if plain:
 				var out: Dictionary = {}
 				for key: Variant in dictionary:
-					out[str(key)] = encode(dictionary[key], values_typed)
+					out[str(key)] = encode(dictionary[key], refused, values_typed, seen)
 				return out
 			var keys: Array = []
 			var values: Array = []
 			for key: Variant in dictionary:
-				keys.append(encode(key, keys_typed))
-				values.append(encode(dictionary[key], values_typed))
+				keys.append(encode(key, refused, keys_typed, seen))
+				values.append(encode(dictionary[key], refused, values_typed, seen))
 			return {TAG: "d", "k": keys, "v": values}
 		TYPE_OBJECT:
-			return _encode_object(value)
+			return _encode_object(value, refused, seen)
+	refused.append("a value of type %s" % type_string(typeof(value)))
 	return null
 
 
-static func decode(value: Variant) -> Variant:
+static func decode(value: Variant, refused: Array[String], made: Dictionary = {}) -> Variant:
 	if value is Array:
 		var items: Array = []
 		for item: Variant in value:
-			items.append(decode(item))
+			items.append(decode(item, refused, made))
 		return items
 	if not value is Dictionary:
 		return value
@@ -169,7 +213,7 @@ static func decode(value: Variant) -> Variant:
 	if tag == null:
 		var out: Dictionary = {}
 		for key: Variant in dictionary:
-			out[key] = decode(dictionary[key])
+			out[key] = decode(dictionary[key], refused, made)
 		return out
 	var v: Variant = dictionary.get("v")
 	match str(tag):
@@ -225,10 +269,11 @@ static func decode(value: Variant) -> Variant:
 			var out: Dictionary = {}
 			var keys: Array = dictionary["k"]
 			for i: int in keys.size():
-				out[decode(keys[i])] = decode(dictionary["v"][i])
+				out[decode(keys[i], refused, made)] = decode(dictionary["v"][i], refused, made)
 			return out
 		"o":
-			return _decode_object(dictionary)
+			return _decode_object(dictionary, refused, made)
+	refused.append("a stored value tagged %s" % str(tag))
 	return null
 
 
@@ -247,46 +292,68 @@ static func _finite_or(item: Variant) -> float:
 	return float(item)
 
 
-static func _encode_object(value: Object) -> Variant:
-	if value == null or not value is RefCounted:
+static func _encode_object(value: Object, refused: Array[String], seen: Dictionary) -> Variant:
+	if value == null:
 		return null
 	var script: Script = value.get_script()
-	if script == null:
-		return null
 	var name: String = _class_name(script)
 	if name.is_empty():
+		refused.append("an object of class %s, not in BakedLayout.CLASSES" % _named(value))
 		return null
 	var fields: Dictionary = {}
 	for property: Dictionary in script.get_script_property_list():
 		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
 			continue
 		var field: Variant = value.get(property["name"])
-		var kept: Variant = encode(field)
-		if kept == null and field != null:
+		if runtime_handle(property, field):
 			continue
-		fields[str(property["name"])] = kept
-	return {TAG: "o", "c": name, "v": fields}
+		fields[str(property["name"])] = encode(field, refused, false, seen)
+	if not seen.has(value.get_instance_id()):
+		seen[value.get_instance_id()] = seen.size()
+	return {TAG: "o", "c": name, "id": seen[value.get_instance_id()], "v": fields}
 
 
-static func _decode_object(record: Dictionary) -> Variant:
+static func runtime_handle(property: Dictionary, field: Variant) -> bool:
+	if int(property["type"]) == TYPE_CALLABLE:
+		return true
+	if int(property["type"]) != TYPE_OBJECT or not ClassDB.class_exists(StringName(str(property["class_name"]))):
+		return false
+	return field == null or (field as Object).get_script() == null
+
+
+static func _named(value: Object) -> String:
+	var script: Script = value.get_script()
+	if script == null:
+		return value.get_class()
+	if not script.get_global_name().is_empty():
+		return str(script.get_global_name())
+	return script.resource_path if not script.resource_path.is_empty() else "%s with an unnamed script" % value.get_class()
+
+
+static func _decode_object(record: Dictionary, refused: Array[String], made_before: Dictionary) -> Variant:
+	if record.has("id") and made_before.has(int(record["id"])):
+		return made_before[int(record["id"])]
 	var script: Script = _script_of(str(record["c"]))
 	if script == null:
+		refused.append("a stored object of class %s, not in BakedLayout.CLASSES" % str(record["c"]))
 		return null
 	var made: Object = script.new()
+	if record.has("id"):
+		made_before[int(record["id"])] = made
 	var fields: Dictionary = record.get("v", {})
 	for name: Variant in fields:
-		_put(made, StringName(str(name)), decode(fields[name]))
+		_put(made, StringName(str(name)), decode(fields[name], refused, made_before))
 	return made
 
 
-static func _take(target: Object, name: StringName, encoded: Variant) -> void:
+static func _take(target: Object, name: StringName, encoded: Variant, refused: Array[String], made: Dictionary) -> void:
 	var held: Variant = target.get(name)
 	if held is Object and held != null and encoded is Dictionary and str((encoded as Dictionary).get(TAG, "")) == "o":
 		var fields: Dictionary = (encoded as Dictionary).get("v", {})
 		for field: Variant in fields:
-			_take(held, StringName(str(field)), fields[field])
+			_take(held, StringName(str(field)), fields[field], refused, made)
 		return
-	_put(target, name, decode(encoded))
+	_put(target, name, decode(encoded, refused, made))
 
 
 static func _put(target: Object, name: StringName, value: Variant) -> void:
@@ -324,38 +391,16 @@ static func _as(value: Variant, type: int) -> Variant:
 
 
 static func _class_name(script: Script) -> String:
-	var global: String = str(script.get_global_name())
-	if not global.is_empty():
-		return global
-	for outer: Dictionary in _global_scripts():
-		var owner: Script = _script_of(str(outer["class"]))
-		if owner == null:
-			continue
-		var inner: Dictionary = owner.get_script_constant_map()
-		for key: String in inner:
-			if inner[key] == script:
-				return "%s.%s" % [outer["class"], key]
+	if script == null:
+		return ""
+	for key: String in CLASSES:
+		if CLASSES[key] == script:
+			return key
 	return ""
 
 
 static func _script_of(name: String) -> Script:
-	_classes_lock.lock()
-	if _classes.is_empty():
-		for entry: Dictionary in ProjectSettings.get_global_class_list():
-			_classes[str(entry["class"])] = str(entry["path"])
-	var path: String = str(_classes.get(name.get_slice(".", 0), ""))
-	_classes_lock.unlock()
-	if path.is_empty():
-		return null
-	var script: Script = load(path)
-	if name.contains(".") and script != null:
-		var inner: Variant = script.get_script_constant_map().get(name.get_slice(".", 1))
-		return inner as Script
-	return script
-
-
-static func _global_scripts() -> Array[Dictionary]:
-	return ProjectSettings.get_global_class_list()
+	return CLASSES.get(name, null) as Script
 
 
 static func baked_room(catalogue: MapCatalogue, id: String) -> bool:

@@ -201,7 +201,7 @@ Goldberry Bombadil""".split())
 # id (`ids`, adra.xml's), its key (`keys`), or its area and a name pattern (`area`, `name`).
 CHIMNEY_IDS = {34314, 34315, 34316, 37216, 37217, 37452, 37453, 37520, 37521, 37770, 37771, 37813, 37835, 37894,
                37895, 37896, 94997, 37958, 37959, 37960}
-STAIR_FILE = os.path.join(ROOT, 'src', 'shared', 'map', 'spiral_stair.gd')
+STAIR_FILE = os.path.join(ROOT, 'bake', 'ways', 'spiral_stair.gd')
 
 
 def stair_names(path=STAIR_FILE):

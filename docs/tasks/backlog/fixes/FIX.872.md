@@ -1,14 +1,13 @@
 ---
 id: "FIX.872"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "8efc4f3134e3 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "381d5580dcd6 2026-12-07 portal_icons_smoke"
 ---
 
 # FIX.872 — portal_icons_smoke red on main: new_hobbit_hole's smial ground and four Shire hobbit holes with a house entrance model (after the folk sizes)
@@ -69,3 +68,8 @@ front sunk into its hill, the turf behind it. portal_icons_smoke's "fits a smial
 Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 3079 (Old Captain's Home, a Shire hobbit hole: no house entrance model)
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the place the words name. All four 3079 pictures are night shots from inside the house instance (a walled stone-floored room alone in the dark). None shows the world-map front of space:house-3079, where the entrance model (house versus hobbit hole) stands. The ask is also a test (portal_icons_smoke) and covers three other places.
+Missing view: The world front of space:house-3079 from outside at eye height, daylight (hour 12.5), showing its entrance model; same for fishing-supplies-store, maggot-s-farm and mayor-of-newbury-s-office. Or prove with tests/portal_icons_smoke.gd green on main

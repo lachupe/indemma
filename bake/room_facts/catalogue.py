@@ -14,10 +14,6 @@ STREET = "street"
 SEED_EXIT_TAGS = ("door_kept",)
 
 
-def _exit_flags(flags):
-    return list(flags) + ["EXIT"] if exit_rule.is_exit(flags) else [f for f in flags if f != exit_rule.NO_EXIT]
-
-
 def room_of(room):
     fields = {}
     for tag, value in room.fields():
@@ -29,7 +25,7 @@ def room_of(room):
             if tag in SEED_EXIT_TAGS:
                 kept.setdefault(tag, []).append(str(value))
         exits[e.dir] = {"outgoing": [t.strip() for t in e.to], "door_name": e.door_name or "",
-                        "flags": _exit_flags([f.strip() for f in e.flags]), "door_flags": [f.strip() for f in e.door_flags],
+                        "flags": exit_rule.finish_flags([f.strip() for f in e.flags]), "door_flags": [f.strip() for f in e.door_flags],
                         "fields": kept, "attributes": dict({"dir": e.dir}, **({} if e.door_name is None else {"doorname": e.door_name}))}
     return {"room_id": str(room.id), "server_id": room.server, "name": room.first("name", "") or "", "fields": fields, "exits": exits,
             "coord": room.coord(), "key": room.key}

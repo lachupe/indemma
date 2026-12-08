@@ -157,7 +157,7 @@ func rebuild() -> void:
 	if not is_same(window.catalogue, _seen.catalogue) or not is_same(window.overlay, _seen.overlay):
 		_entries = entries_of(window.catalogue, window.overlay)
 		_pieces.clear()
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	if window.catalogue.layout.version != _seen.version or window.active_frame != _seen.frame or window.origin != _seen.origin:
 		_pieces.clear()
 	var wanted: Dictionary = detail_now()

@@ -229,33 +229,33 @@
    "id": "hand.valid",
    "sees": "whether a hand row (a gem, an envelope) is taken or dropped",
    "stage": "1 hand",
-   "owner": "src/runtime/world/gem_schema.gd:gem_fault",
+   "owner": "src/runtime/map/gem_schema.gd:gem_fault",
    "record": "",
    "readers": [],
    "mirrors": [
     {
      "file": "bake/hand_layers.py:gem_fault",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_gems.py"
     },
     {
      "file": "bake/hand_layers.py:hedge_open_ok",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/hand_layers.py:part_ok",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/curtain_walls.py:fault",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
      "file": "bake/socket_fit.py:ditch_fault",
-     "of": "src/runtime/world/gem_schema.gd",
+     "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
@@ -377,7 +377,7 @@
    "id": "edges.baked_in_use",
    "sees": "whether the bake's edge table (edges.json.gz) answers EdgeWays' records and doors, and under which map state: the stamp (RoomDataCache.stamp_of(): layout versions, overlay, Discovery) taken when the table is adopted at the first EdgeWays.of() ask, as before PERF.54; the loader's thread only reads and parses the file (EdgeWays.read_ahead()), so a table read before commit() is never stamped with the loader's state and dropped for computed records (FIX.947)",
    "stage": "game runtime",
-   "owner": "src/runtime/rooms/baked_edges.gd:of",
+   "owner": "src/runtime/map/baked_edges.gd:of",
    "record": "",
    "readers": [
     "src/runtime/app/startup_watch.gd",
@@ -681,7 +681,7 @@
    "readers": [
     "bake/edges/checks.py",
     "bake/edges/records.py",
-    "src/shared/rooms/edge_way.gd"
+    "src/shared/map/edge_way.gd"
    ],
    "mirrors": [
     {
@@ -763,7 +763,7 @@
     },
     {
      "file": "bake/edge_records.py",
-     "of": "src/shared/rooms/edge_way.gd",
+     "of": "src/shared/map/edge_way.gd",
      "parity": "tests/test_edge_records.py"
     },
     {
@@ -972,7 +972,7 @@
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/way_openings.gd",
     "src/runtime/world/kit_warmer.gd",
-    "src/shared/rooms/edge_way.gd"
+    "src/shared/map/edge_way.gd"
    ],
    "mirrors": [
     {
@@ -1108,7 +1108,7 @@
    "owner": "bake/edges/door_look.py:of",
    "record": "data/world/edges.json.gz",
    "readers": [
-    "src/shared/rooms/edge_doors.gd:look_at",
+    "src/shared/map/edge_doors.gd:look_at",
     "bake/edges/land_ask.gd:door_look"
    ],
    "mirrors": [
@@ -1221,6 +1221,39 @@
    "state": "settled"
   },
   {
+   "id": "way.ground",
+   "sees": "a way over the ground between two rooms of the land: whether it is a ledge up the face or a ladder (its notch lost), its lanes and its stages, standing on the land the game loads",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/bake_ways.gd:seat_ground",
+   "record": "data/world/ways.json.gz (the ends over the ground, seated on the final land after the world bake, bake/way_records.py seat_ground())",
+   "readers": [
+    "src/shared/map/way_records.gd:ends",
+    "bake/tools/verify.py:verify_ground_ways"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bGroundLedges\\.(seated_whole|ledge_whole)\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "bake/ground/ground_ways.gd",
+      "bake/ground/ground_ledges.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.987 (the bake decides a ground way on the final land; the game reads the record)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_records_contract.py"
+   ],
+   "drawn_check": "tests/float_smoke.gd",
+   "ticket": "FIX.987, FIX.533",
+   "state": "settled"
+  },
+  {
    "id": "way.front_stair",
    "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
    "stage": "4 bake Godot steps",
@@ -1271,7 +1304,7 @@
       "src/runtime/rooms/*.gd"
      ],
      "allow": [
-      "src/runtime/rooms/stand_in_openings.gd"
+      "src/runtime/render/stand_in_openings.gd"
      ],
      "known": [],
      "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads WayShape.hatch() in the way's well)"
@@ -1330,7 +1363,7 @@
     "bake/edges/edge_ways.gd",
     "bake/ways/way_rules.gd",
     "bake/layout/space_elevation.gd",
-    "src/shared/rooms/edge_way.gd"
+    "src/shared/map/edge_way.gd"
    ],
    "mirrors": [
     {
@@ -1357,7 +1390,7 @@
    "readers": [
     "bake/edges/edge_ways.gd",
     "bake/edges/edge_table.gd",
-    "src/runtime/rooms/baked_edges.gd",
+    "src/runtime/map/baked_edges.gd",
     "src/runtime/rooms/room_bands.gd",
     "src/runtime/rooms/room_borders.gd"
    ],
@@ -1384,7 +1417,7 @@
    "owner": "bake/edges/runs.py:segments",
    "record": "data/world/edges.json.gz (a record's `runs_a` / `runs_b`: the whole side's `hidden`, a run's `hidden` and `hidden_still`)",
    "readers": [
-    "src/runtime/rooms/baked_edges.gd"
+    "src/runtime/map/baked_edges.gd"
    ],
    "mirrors": [
     {
@@ -4313,7 +4346,7 @@
    "owner": "src/runtime/rooms/prop_slots.gd:wall_slot",
    "record": "",
    "readers": [
-    "src/runtime/rooms/cave_room_field.gd",
+    "src/runtime/ground/cave_room_field.gd",
     "src/runtime/rooms/map_props.gd",
     "src/runtime/rooms/prop_amounts.gd"
    ],
@@ -4681,7 +4714,7 @@
     "tools/world_bake.py:hold_people",
     "bake/recipe.py:inputs",
     "bake/rooms/place_people.gd",
-    "src/shared/map/map_overlay.gd:_resolve_body",
+    "bake/rooms/room_look.gd:resolve_body",
     "bake/edges/kit_face.gd:room_kit",
     "bake/edges/edge_ways.gd",
     "bake/rooms/settlements.gd",
@@ -5248,7 +5281,7 @@
       "bake/rooms/map_buildings.gd"
      ],
      "known": [
-      "src/runtime/world/building_index.gd"
+      "src/runtime/map/building_index.gd"
      ],
      "removed_by": "FIX.934 slice 2 (MapRoof.ways_out() and named_house_model() deleted: MapBuildings.ways_out(), house_plan(), DoorLook.house_record())"
     },
@@ -6229,7 +6262,7 @@
    "owner": "bake/rooms/map_buildings.gd:keeps_inside",
    "record": "data/world/layout.json buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts)",
    "readers": [
-    "src/runtime/world/building_index.gd",
+    "src/runtime/map/building_index.gd",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/world/map_window.gd",
     "src/runtime/world/window_roofs.gd",
@@ -6319,6 +6352,29 @@
    "state": "settled"
   },
   {
+   "id": "bake.height_window_key",
+   "sees": "nothing in the game directly: whether a bake reads a height window's solve back from the store or solves it again. A window's key holds, per room drawn in it, exactly the values its solve takes (the room's record, its landform row, its floor shift, its hand readings' elevation, waterfall and side_kinds and the waterfalls of the rooms its exits lead to), plus what every window takes whole; no whole file and no provenance (ADR 0291). A height read back under a key that misses a value is a stale floor in the game",
+   "stage": "3-4 bake",
+   "owner": "bake/solve_regions.py:window_keys",
+   "record": "the bake store's pieces of kind solve_regions.<stage>.<pass>.window; no shipped file",
+   "readers": [
+    "tools/world_bake.py",
+    "bake/hand_layers.py",
+    "bake/story.py",
+    "bake/water_falls.py",
+    "bake/side_hand.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_warm_read_back.py",
+    "tests/test_solve_regions.py"
+   ],
+   "drawn_check": "tests/test_warm_read_back.py KeyedByValue (on a made-up map baked warm: a readings.json `materials` entry and a found.json header change read every window back; an `elevation`, a hand `waterfall`, a sea cliff's `side_kinds` and a room moved in found.json's `bake` solve the windows holding that room and no other)",
+   "ticket": "FIX.995",
+   "state": "open"
+  },
+  {
    "id": "floor.joined_side",
    "sees": "how high the floors of two rooms beside each other stand where they meet at their side: halfway between the two floors, each room's ground sloping to it over its half of the cell; where one of the two holds its level whatever stands round it (MapElevation.holds_level(): a level floor on the land, a miniature's room drawn in the world, a room the cave shell draws, WayRules.shell_owns()), the other's ground comes up to that floor at their side, and the cave shell keeps its room's floor level to any side into a room it does not draw",
    "stage": "shared rule",
@@ -6371,6 +6427,119 @@
    "state": "settled"
   },
   {
+   "id": "machine.job_start",
+   "sees": "when a recorded job may start on a machine: the one first-come job queue (no package, low memory pressure), never a loop over job names",
+   "stage": "machine tools",
+   "owner": "tools/lib/job.sh:job_queue_free",
+   "record": "",
+   "readers": [
+    "tools/job.sh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_jobs_wait.py"
+   ],
+   "drawn_check": "tests/test_jobs_wait.py",
+   "ticket": "FIX.967",
+   "state": "settled"
+  },
+  {
+   "id": "figure.silhouette",
+   "sees": "the plain shape a figure is drawn as while its body loads, and what a beast with no installed model is drawn as (a man, an elf, a mount, a hound...: Silhouettes.SHAPES, made in code; PERF.3)",
+   "stage": "game runtime",
+   "owner": "data/creature_catalogue.json",
+   "record": "data/creature_catalogue.json archetypes[].silhouette, neutral.silhouette",
+   "readers": [
+    "src/runtime/data/creature_catalogue.gd:silhouette_of",
+    "src/runtime/bodies/silhouettes.gd",
+    "src/runtime/bodies/body_model.gd:load_scene"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "assets/creatures/silhouettes",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "tools/**/*.py",
+      "bake/**/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.3 S0"
+    }
+   ],
+   "guards": [
+    "tests/creatures_smoke.gd",
+    "tests/stand_ins_smoke.gd"
+   ],
+   "drawn_check": "tests/creatures_smoke.gd (a thick mist drawn through its silhouette path stands at its archetype's height) and tests/stand_ins_smoke.gd _loading_shapes() (every shape's path builds the drawn body, one surface in the stand-in material)",
+   "ticket": "PERF.3",
+   "state": "settled"
+  },
+  {
+   "id": "model.stand_in",
+   "sees": "the plain shape a world piece is drawn as while its model file loads, and the box it fills (the real model's, so the piece stands where the model will)",
+   "stage": "game runtime",
+   "owner": "tools/model_stand_ins.gd:shape_of",
+   "record": "data/render/model_stand_ins.json models[path] = [shape, box min, box size, file hash]",
+   "readers": [
+    "src/runtime/render/stand_ins.gd:shape_mesh",
+    "src/runtime/render/kit_load.gd:stand_in"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_model_stand_ins.py",
+    "tests/stand_ins_smoke.gd"
+   ],
+   "drawn_check": "tests/stand_ins_smoke.gd _loading_shapes() (every world shape builds one surface in the stand-in material; every row of the record names one of them) and tests/test_model_stand_ins.py (every model file has a row written from its current bytes)",
+   "ticket": "PERF.3",
+   "state": "settled"
+  },
+  {
+   "id": "start.graphics",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them), and the adapter rule that writes Minimum before the first start on a listed adapter (data/render/adapter_rules.json)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/graphics_settings.gd:store_preset",
+   "record": "data/render/adapter_rules.json",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/render/adapter_rule.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/adapter_rule_smoke.gd"
+   ],
+   "drawn_check": "tests/adapter_rule_smoke.gd check_matching_adapter() (every row of the list at its cheapest, read back through the owners)",
+   "ticket": "FEAT.556",
+   "state": "settled"
+  },
+  {
+   "id": "start.safe_step",
+   "sees": "the safer settings a start comes up on after a start that died before it settled: one step down per death, the Minimum preset on the same renderer, then Mobile, then Compatibility (the last), with one line saying why; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/safe_start.gd:next_step",
+   "record": "",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/render/shader_warmup.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/safe_start_smoke.gd"
+   ],
+   "drawn_check": "tests/safe_start_smoke.gd check_rows_written() (every step's rows read back through RendererChoice and GraphicsSettings)",
+   "ticket": "FEAT.556",
+   "state": "settled"
+  },
+  {
    "id": "layout.placement",
    "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
    "stage": "bake (found land, release step 8)",
@@ -6406,8 +6575,9 @@
    "owner": "bake/room_facts/facts.py:room_of",
    "record": "data/world/rooms.json.gz (and its twin rooms.var)",
    "readers": [
-    "src/runtime/baked/baked_rooms.gd",
-    "src/runtime/baked/exit_signs.gd"
+    "src/runtime/map/baked_rooms.gd",
+    "src/runtime/profile/exit_signs.gd",
+    "src/runtime/profile/known_exits.gd"
    ],
    "mirrors": [],
    "forbid": [],

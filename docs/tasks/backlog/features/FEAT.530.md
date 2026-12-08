@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "c83ea1093ee5 2026-12-06"
 stage: "shots"
 branch: "feat/ambience-beds-530"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (sound; rule tests pass): does each room play a fitting ambience bed that changes with night and weather? Waits for the user's listen."
 ---
 
 # FEAT.530 — Ambience beds: the sound of the room, its small subzone or its biome, with night and weather
@@ -90,3 +90,8 @@ Slice 1 (Sound, 2026-12-06, feat/ambience-beds-530): the beds, built to the seco
 - Tests: tests/bed_player_smoke.gd (fast, 30 checks: fallback, room > Space > terrain > default, indoor and under rock,
   night and weather mixes, the file on the Ambience bus after the fade, the crossfade, ambience off pauses, silent
   plays nothing), tests/test_readings_sound.py; music_player_smoke follows LoopVoices.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); ambience beds by room/subzone/biome with night and weather are sound, which no room picture can show
+Missing view: a listen: walk field -> forest -> town -> indoors -> cave, the bed changing with a few seconds' crossfade; the night loop at #hour 22; rain/storm over the bed outdoors and muffled indoors

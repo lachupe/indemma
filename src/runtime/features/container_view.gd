@@ -70,7 +70,6 @@ var _menu_verbs: Array[Dictionary] = []
 var card: ThingCard = null
 var _holder := Node3D.new()
 var reaches: int = 0
-static var _meshes: Dictionary[String, Mesh] = {}
 func _init() -> void:
 	name = "Containers"
 	top_level = true
@@ -362,7 +361,7 @@ func _boundary(side: int) -> Dictionary:
 	var overlay: MapOverlay = ctx.map.overlay() if ctx != null else null
 	if catalogue == null or overlay == null or not catalogue.rooms.has(shown_room):
 		return {"kind": "stone", "opening": false}
-	return BakedEdges.closure_on(catalogue, shown_room, side)
+	return KnownExits.closure_on(catalogue, shown_room, side)
 
 func stand_in(keyword: String, state: Dictionary, view: Node3D) -> Node3D:
 	var node := Node3D.new()
@@ -407,17 +406,14 @@ func model_instance(model: String, height: float, view: Node3D, sized_by: String
 	return instance
 
 static func model_mesh(model: String) -> Mesh:
-	if _meshes.has(model):
-		return _meshes[model]
 	var path: String = MODELS % model
 	if not ResourceLoader.exists(path):
 		return null
-	var root: Node3D = (KitLoad.scene(path)).instantiate()
-	var mesh: Mesh = NatureKit.merged_mesh(root)
-	root.free()
-	if mesh != null:
-		_meshes[model] = mesh
-	return mesh
+	return ModelMeshes.of("container|" + model, func() -> Mesh:
+		var root: Node3D = KitLoad.scene(path).instantiate()
+		var mesh: Mesh = NatureKit.merged_mesh(root)
+		root.free()
+		return mesh)
 
 func show_state(record: Dictionary, view: Node3D) -> void:
 	var node: Node3D = record["node"]

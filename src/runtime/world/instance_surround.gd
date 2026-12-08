@@ -302,7 +302,7 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
 	return "%s|%d|%d|%s|%d|%d" % [space, storey, catalogue.layout.version, window.origin,
-		catalogue.discovery.map_revision if catalogue.discovery.enabled else -1, catalogue.get_instance_id()]
+		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id()]
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -476,7 +476,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	var land: Dictionary = front_land(catalogue, overlay, space)
 	var claims: Dictionary = SpaceRead.footprints(layout, space)
 	for cell: Vector3i in claims:
-		if cell.z == storey and catalogue.discovery.space_drawn(catalogue, StringName(str(claims[cell]))):
+		if cell.z == storey and DiscoveryPolicy.of(catalogue).space_drawn(catalogue, StringName(str(claims[cell]))):
 			var rect: Rect2 = SurroundMesh.window_rect(RectIndex.cell_rect(cell), origin)
 			if SpaceRead.is_ship(layout, StringName(str(claims[cell]))):
 				(state["seeds"] as Array).append({"rect": rect, "floor": RectIndex.units(cell - origin).y, "sky": OPEN,

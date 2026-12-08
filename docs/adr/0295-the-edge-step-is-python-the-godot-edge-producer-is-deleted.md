@@ -18,7 +18,7 @@ to the producer on proof maps and on the whole map by `tools/edges_parity.py`, a
   `layout_room` and `layout_space` pieces, and decides again only the records an edit reaches. It writes `edges.json.gz`.
 - The Godot producer `bake/steps/bake_edges.gd` is deleted, with its comparison mode `edges_parity ref` and the test that ran it.
   The kinds `edge_rank`, `edge_view` and `edge_named` that the producer's run kept are retired; the step removes them.
-- The Godot steps that remain read a door's look through `src/shared/rooms/edge_doors.gd`, from the table.
+- The Godot steps that remain read a door's look through `src/shared/map/edge_doors.gd`, from the table.
 - The rooms layout step decides a door's look at layout time. That is a registered mirror of the edge step's rule, held equal by
   `python3 tools/edges_parity.py looks`.
 - The data files the producer read (`wall_kits.json`, the one-way words and the kit tables) are inputs of the Python step.

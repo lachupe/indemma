@@ -439,7 +439,7 @@ func discovery(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	app.profile["mode"] = "explorer"
 	app.discovery.refresh_discovery(true)
 	await settle()
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	check(policy.enabled and terrain.visible and terrain.level == 0, "Discovery mode is on, the land drawn on level 0")
 	var builds: int = int(terrain.stats.get("mask_builds", 0))
 	var visited: int = 0
@@ -558,7 +558,7 @@ func sight(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	app.window.radius = SIGHT_RADIUS
 	app.discovery.refresh_discovery(true)
 	await settle()
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var looked: int = 0
 	for room: String in rooms:
 		if app.first_person:
@@ -620,7 +620,7 @@ func compare_sight(terrain: Node3D, catalogue: MapCatalogue, what: String) -> vo
 	laid.mask = before
 	laid.partial = (terrain.takeup.base.partial as Dictionary).duplicate() if drawn else {}
 	laid.foot_cover = terrain.takeup.base.foot_cover if drawn else {}
-	for id: String in catalogue.discovery.seen:
+	for id: String in DiscoveryPolicy.of(catalogue).seen:
 		if layout.frame_of(id) == MapLayout.WORLD and layout.storey_of(id) == terrain.level:
 			laid.add_room_rect(layout.rect_of(id))
 	var now: PackedByteArray = base.duplicate()

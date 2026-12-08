@@ -79,7 +79,7 @@ func run() -> void:
 		skip("the map has no Guild Street or Guild of Warriors of Fornost")
 		return
 	var layout: MapLayout = map.layout
-	var policy: DiscoveryPolicy = map.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 
 	# Fornost as FIX.135 (1d2112b29) draws it: no footprint south of Guild Street, the guild a room of the town.
 	var fornost: StringName = layout.frame_of(GUILD_STREET)

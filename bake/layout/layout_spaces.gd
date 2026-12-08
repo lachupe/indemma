@@ -4,6 +4,7 @@ extends RefCounted
 
 static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRules = null, positions: Dictionary = {}) -> void:
 	var started: int = Time.get_ticks_usec()
+	GroundChoice.of(layout)
 	mark_falls(layout)
 	var reshaped: bool = not layout.frames.spaces.is_empty() or not layout.places.local.is_empty()
 	layout.frames.reset()
@@ -15,7 +16,7 @@ static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRul
 	layout.land.under.clear()
 	layout.frames.order.clear()
 	GroundChoice.drop_elevation(layout)
-	layout._world_cells = layout.cells
+	layout.index_world_without({})
 	layout.warnings.clear()
 	layout.superseded.clear()
 	layout.rejected.clear()
@@ -112,25 +113,13 @@ static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRul
 			RoomPositions.place_detached(layout)
 		RoomPositions.apply_world_sizes(layout)
 		LayoutLand.place_under_bridges(layout)
-		SpaceNesting.warn_shared_cells(layout, MapLayout.WORLD, layout._world_cells)
+		SpaceNesting.warn_shared_cells(layout, MapLayout.WORLD, layout.index_of(MapLayout.WORLD))
 		layout.surface_version += 1
 		if rules != null and layout.story != null:
 			StoryStoreys.settle_storeys(layout.story, layout)
 		layout.apply_ms = {"resolve": snappedf(resolved_ms, 0.1), "total": snappedf(settled_ms, 0.1)}
 		return
-	layout._world_cells = layout.cells.duplicate()
-	var emptied: Dictionary[Vector3i, bool] = {}
-	for room: String in holder:
-		emptied[layout.mmapper_cell(room)] = true
-	for cell: Vector3i in emptied:
-		var left: Array = []
-		for room: String in layout.cells.get(cell, []):
-			if not holder.has(room):
-				left.append(room)
-		if left.is_empty():
-			layout._world_cells.erase(cell)
-		else:
-			layout._world_cells[cell] = left
+	layout.index_world_without(holder)
 	for id: StringName in layout.frames.spaces:
 		var record: Dictionary = layout.frames.spaces[id]
 		LayoutPlacement.lay_out(layout, record)
@@ -141,7 +130,7 @@ static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRul
 		RoomPositions.place_detached(layout)
 	RoomPositions.apply_world_sizes(layout)
 	LayoutLand.place_under_bridges(layout)
-	SpaceNesting.warn_shared_cells(layout, MapLayout.WORLD, layout._world_cells)
+	SpaceNesting.warn_shared_cells(layout, MapLayout.WORLD, layout.index_of(MapLayout.WORLD))
 	var laid_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	layout.surface_version += 1
 	LayoutPlacement.place_spaces(layout)

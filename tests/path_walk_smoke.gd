@@ -216,7 +216,8 @@ func record_to(from: String) -> String:
 func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var overlay := MapOverlay.new()
-	PathRules.find_all(map.layout, map, overlay, null)
+	PathRules.find_all(map.layout, map, BakedFixture.baking(overlay), null)
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var x: PathRecord = map.layout.path_of("100", "east")
 	var w: PathRecord = map.layout.path_of("140", "east")
 	var k: PathRecord = map.layout.path_of("120", "north")
@@ -231,7 +232,6 @@ func run() -> void:
 	current_scene = app
 	app.catalogue = map
 	app.overlay = overlay
-	# On by default since the path rules' switch (2026-10-03); turned off here to see the walk before.
 	check(map.layout.paths_drawn, "the layout draws the paths by default")
 	map.layout.paths_drawn = false
 	app.window.configure(map, overlay, "100")
@@ -239,7 +239,6 @@ func run() -> void:
 	await settle_scene()
 	var walker: Walker = app.walker
 
-	# Off: as with no paths at all.
 	check(not map.layout.paths_drawn and walker.path_way("100", "101").is_empty(), "Off: no step walks a path")
 	var kept: Dictionary[String, PathRecord] = map.layout.paths
 	var ways_with: Array[String] = []
@@ -262,7 +261,6 @@ func run() -> void:
 	check(ways_with == ways_without and app.actor.target_position.is_equal_approx(end_without),
 		"Off, the steps and the walk's end are as with no paths: %s, %s" % [ways_with, app.actor.target_position])
 
-	# On: the floors draw the paths' arms (MapPresentation.path_arms()), and the window is built again with them.
 	map.layout.paths_drawn = true
 	app.window.configure(map, overlay, "100")
 	app.navigator.confirm_room("100", true)
@@ -282,7 +280,6 @@ func run() -> void:
 		await settle_scene()
 		await check_walk(str(case[0]), str(case[1]), land)
 
-	# LandHeight on its own: the mesh between its vertices on the slope.
 	var gap: float = 0.0
 	for n: int in range(200):
 		var at := Vector2(-40.0 + n * 1.37, -20.0 + fmod(n * 7.3, 60.0))
