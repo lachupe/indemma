@@ -199,8 +199,11 @@ table, `data/render/adapter_rules.json`: one row per adapter name (a substring, 
 
 A start that dies before it settled comes up one step safer next time (`SafeStart`, called from
 `RendererChoice.check_at_start()` after the adapter rule). The death record is the shader warm-up sentinel's file,
-`user://warm_up.pending`: since FEAT.556 it stands over the whole start, from the first load until the start-up
-monitor settled (`ShaderWarmup.start_clean()`), not only over the pass. It names the renderer the start ran on and the
+`user://warm_up.pending`: since FEAT.556 it stands over the whole start, from the first load until the start is
+stable (`ShaderWarmup.start_settled()`, `start_stable()`): at least 30 s after the start-up monitor finished loading
+and the land bake idle (or none: `land_detail` off), at the latest 180 s after loading, so that a land bake that never
+goes idle does not keep the record for the whole session. The Mac's deaths (FIX.996) came after loading, in the land
+bake's first draw and in room building, so loading finished is not enough. It names the renderer the start ran on and the
 step in force (`safe_step`); `pass: false` marks a death outside the pass, which the warm-up does not count against
 itself. `renderer.cfg.failed` is not read: only `run.sh` writes it, players' starts never do.
 

@@ -328,7 +328,7 @@ func watch_startup() -> void:
 			startup.settle_if_done()
 	if not startup.is_active():
 		warmup.restore_chunk()
-		warmup.start_clean()
+		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
 	startup.poll()
 
 ## Why the land's mask was not worked out ahead after this load, in the panel's words.

@@ -14,6 +14,7 @@ func run() -> void:
 	check_off_key()
 	check_clean_start_writes_nothing()
 	check_death_record()
+	check_stable_mark()
 	check_start_watch()
 	print("safe_start_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
@@ -161,6 +162,19 @@ func check_death_record() -> void:
 		"and it still counts against the warm-up")
 
 
+func check_stable_mark() -> void:
+	var most: int = ShaderWarmup.STABLE_MOST_MS
+	var rows: Array = [[-1, 999999, true, false, "not settled yet: never clean"],
+		[0, ShaderWarmup.STABLE_MS - 1, true, false, "settled, the land baked, but not long enough"],
+		[0, ShaderWarmup.STABLE_MS, true, true, "settled long enough with the land baked (or none to bake)"],
+		[0, ShaderWarmup.STABLE_MS, false, false, "long enough, but the land bake still has chunks queued"],
+		[0, most - 1, false, false, "the land bake still busy before the ceiling"],
+		[0, most, false, true, "the ceiling: a land bake that never goes idle does not keep the record forever"]]
+	check(ShaderWarmup.STABLE_MS >= 30000 and most > ShaderWarmup.STABLE_MS, "stable means at least 30 s after loading finished")
+	for row: Array in rows:
+		check(ShaderWarmup.start_stable(row[0], row[1], row[2]) == row[3], str(row[4]))
+
+
 func check_start_watch() -> void:
 	var pending: String = folder + "/watch.pending"
 	var verdicts: String = folder + "/watch.json"
@@ -169,8 +183,16 @@ func check_start_watch() -> void:
 	var warmup: ShaderWarmup = watched(pending, verdicts, key)
 	check(FileAccess.file_exists(pending) and not ShaderWarmup.start_record(pending)["pass"],
 		"a start writes its record as it begins, outside the pass")
-	warmup.start_clean()
-	check(not FileAccess.file_exists(pending), "a clean start clears it")
+	warmup.start_settled(true, 1000)
+	warmup.start_settled(true, 1000 + ShaderWarmup.STABLE_MS - 1)
+	var left: Dictionary = ShaderWarmup.start_record(pending)
+	check(FileAccess.file_exists(pending) and not left.is_empty()
+		and int(SafeStart.next_step(left, SafeStart.NONE, SafeStart.AUTO)["step"]) == SafeStart.MINIMUM,
+		"a death between loading finished and the stable mark is recorded: the file is still there for the next start")
+	warmup.start_settled(false, 1000 + ShaderWarmup.STABLE_MS)
+	check(FileAccess.file_exists(pending), "nor is the start clean while the land bake still draws its first chunks")
+	warmup.start_settled(true, 1000 + ShaderWarmup.STABLE_MS)
+	check(not FileAccess.file_exists(pending), "a start stable for its time with the land baked clears it")
 	root.remove_child(warmup)
 	warmup.free()
 	warmup = watched(pending, verdicts, key)

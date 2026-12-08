@@ -175,6 +175,8 @@ const SHADER_FOLDER: String = "res://src/runtime/world/shaders"
 const PENDING: String = "user://warm_up.pending"
 const VERDICTS: String = "user://warm_up.json"
 const SENTINEL_FRAMES: int = 120
+const STABLE_MS: int = 30000
+const STABLE_MOST_MS: int = 180000
 const OK_MOST: int = 8
 ## How many starts in a row may die in or right after the pass on one device before it is off there. 2: the hang of
 ## 2026-10-02 came 3 times of 3, so a second death straight after the first tells it from one kill or one crash of
@@ -370,6 +372,7 @@ var _counted: Dictionary[String, int] = {}
 var _pending_written: bool = false
 var _start_watched: bool = false
 var _start_open: bool = false
+var _settled_ms: int = -1
 var _sentinel_looked: bool = false
 ## The project's own chunk while `--pipeline-cache-chunk` holds another.
 var _chunk_raised: bool = false
@@ -663,6 +666,17 @@ func _watch_start() -> void:
 
 func _write_start_pending() -> void:
 	write_pending(pending_path, sentinel_key, _pending_facts(false), flags(), Time.get_datetime_string_from_system())
+
+static func start_stable(settled_ms: int, now_ms: int, land_idle: bool) -> bool:
+	return settled_ms >= 0 and now_ms - settled_ms >= STABLE_MS and (land_idle or now_ms - settled_ms >= STABLE_MOST_MS)
+
+func start_settled(land_idle: bool, now_ms: int = Time.get_ticks_msec()) -> void:
+	if not _start_open:
+		return
+	if _settled_ms < 0:
+		_settled_ms = now_ms
+	if start_stable(_settled_ms, now_ms, land_idle):
+		start_clean()
 
 func start_clean() -> void:
 	if not _start_open:
