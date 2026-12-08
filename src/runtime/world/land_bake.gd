@@ -58,7 +58,7 @@ var _reported: bool = true
 var stopped: bool = false
 var _format: RDTextureFormat
 var _unorm: int = -1
-var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": ""}
+var stats: Dictionary = {"chunks": 0, "passes": 0, "copied": 0, "changed": 0, "levels": [], "stopped": "", "late_frames": 0, "late_worst": 0, "whole_frames": 0}
 var drawing: bool = false
 var held_live: bool = false
 var warm_stage: int = 0
@@ -377,6 +377,8 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 			_viewports[bake_pass].size = pixels
 
 func draw_pass(tile: LandBakePlan.Plan) -> void:
+	if tile.passes == PASSES:
+		stats["whole_frames"] += 1
 	for bake_pass: int in range(tile.pass_index, tile.last_pass() + 1):
 		_viewports[bake_pass].render_target_update_mode = SubViewport.UPDATE_ONCE
 		var drawn := LandBakePlan.Plan.new()
@@ -396,6 +398,10 @@ func read_measures() -> void:
 		for k: int in range(_measures.size()):
 			if _measures[k].pass_index == bake_pass and _drawn_at[k] < _frame:
 				var tile: LandBakePlan.Plan = _measures[k]
+				if gpu > 0.0:
+					var late: int = _frame - _drawn_at[k]
+					stats["late_frames"] += late
+					stats["late_worst"] = maxi(int(stats["late_worst"]), late)
 				_measures.remove_at(k)
 				_drawn_at.remove_at(k)
 				record(tile, gpu)
@@ -421,6 +427,11 @@ func cost_words() -> String:
 		var cost: LandBakePlan.Cost = stats["levels"][index]
 		words.append("L%d=%.2f/%.2f/%.2f@%d(n=%d,unmeasured=%d)" % [index, cost.last, cost.mean, cost.worst,
 			cost.size * CHUNK, cost.draws, cost.unmeasured])
+	var read: int = 0
+	for cost: LandBakePlan.Cost in stats["levels"]:
+		read += cost.draws
+	words.append("late_frames_mean=%.1f late_frames_worst=%d whole_tile_frames=%d" % [
+		float(stats["late_frames"]) / float(maxi(read, 1)), stats["late_worst"], stats["whole_frames"]])
 	return " ".join(words)
 
 func stop(why: LandBakePlan.Plan) -> void:
