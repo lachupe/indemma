@@ -16,6 +16,7 @@ from bake.room_facts.people import People  # noqa: E402
 from bake.room_facts.world import World  # noqa: E402
 from bake.room_facts.catalogue import OFFSETS, OPPOSITE, SIDES  # noqa: E402
 from bake.room_facts.layout import WORLD  # noqa: E402
+from bake.sides import boundary  # noqa: E402
 
 CAVE = "cave"
 LONG = 30
@@ -624,6 +625,95 @@ class TheUnits(unittest.TestCase):
         with mock.patch.object(step, "decide", lambda edge, *more: (asked.append(edge["key"]), decide(edge, *more))[1]):
             per_room.run(step)
         self.assertEqual(len(asked), len(set(asked)))
+
+
+def bent_doors():
+    spec = street(10, 1)
+    spec["3"]["ways"]["east"] = "9"
+    spec["4"]["ways"]["west"] = "3"
+    spec["9"]["ways"]["west"] = "8"
+    spec["3"]["doors"]["east"] = "door"
+    spec["4"]["doors"]["west"] = "door"
+    return spec
+
+
+def sized(inputs, rid, own):
+    layout = copy.deepcopy(inputs.layout)
+    layout[rid]["own_size"] = own
+    return inputs.edited(layout=layout)
+
+
+class TheNewReads(AnEdit):
+    def test_an_edit_of_the_held_doors_look_decides_the_side_of_the_other_room_that_reads_it(self):
+        spec = bent_doors()
+        reader = "mm:3:east|"
+        base, only, whole, _after = self.runs(spec, lambda s: s["4"]["doors"].update(west="hedge"))
+        self.assertNotIn("mm:4", per_room.rooms_of_edge(reader), "the reader has a face on the edited room: the map tests nothing")
+        self.assertEqual((base.pieces[("edge", reader)]["closure_a"]["kind"], whole.pieces[("edge", reader)]["closure_a"]["kind"]), ("fence", "hedge"))
+        self.assertEqual((base.pieces[("edge", "mm:4:west|")]["door"]["look"], whole.pieces[("edge", "mm:4:west|")]["door"]["look"]), ("fence", "growth"))
+        self.assertIn("mm:4", read_by(base, reader))
+        self.assertIn(reader, only.records)
+        self.assertEqual(only.records, on_room(whole, "4") | {reader})
+
+    def test_a_held_door_named_from_a_far_room_decides_again_the_side_across_that_reads_its_look(self):
+        spec = edited(bent_doors(), lambda s: s["9"]["doors"].update(west="door"))
+        reader = "mm:4:west|"
+        base, only, whole, _after = self.runs(spec, lambda s: s["9"]["doors"].update(west="hedge"))
+        self.assertFalse({"mm:9", "mm:3"} & set(per_room.rooms_of_edge(reader)))
+        self.assertEqual((base.pieces[("edge", "mm:3:east|")]["door"]["look"], whole.pieces[("edge", "mm:3:east|")]["door"]["look"]), ("fence", "growth"))
+        self.assertEqual((base.pieces[("edge", reader)]["door"]["look"], whole.pieces[("edge", reader)]["door"]["look"]), ("fence", "fence"))
+        self.assertEqual((base.pieces[("edge", reader)]["closure_a"]["kind"], whole.pieces[("edge", reader)]["closure_a"]["kind"]), ("fence", "hedge"))
+        self.assertIn("mm:9", read_by(base, reader))
+        self.assertEqual(only.records, on_room(whole, "9") | {"mm:3:east|", reader})
+
+    def test_a_rooms_own_size_flipped_decides_that_rooms_sides(self):
+        spec = street(8)
+        spec["5"]["doors"]["east"] = "door"
+        spec["7"]["doors"]["west"] = "door"
+        before = inputs_of(spec)
+        layout = copy.deepcopy(before.layout)
+        layout["5"]["edge_rooms"][SIDES.index("east")] = [["7"], ["8"]]
+        before = before.edited(layout=layout)
+        after = sized(before, "5", True)
+        base = per_room.run(tool.step_of(before))
+        only, whole, step = tool.only_and_whole(base, before, after)
+        self.assertEqual(tool.differing(only, whole), [])
+        self.woken_for_a_reason(base, only, whole)
+        door = "mm:5:east|mm:7:west"
+        window = lambda run: run.pieces[("side_row", door)]["faces"]["a"]["window"]["at"]
+        self.assertNotEqual(window(base), window(whole), "the door does not move with the room's own size: the map tests nothing")
+        self.assertEqual(only.records, on_room(whole, "5"))
+        self.assertIn("5", only.rooms)
+
+    def test_a_memo_of_a_run_holds_nothing_for_the_next_run(self):
+        spec = street(10, 1)
+        spec["10"]["ways"]["east"] = "99"
+        spec["10"]["doors"]["east"] = "door"
+        step = tool.step_of(inputs_of(spec))
+        asked = []
+        look = boundary.door_look
+        runs = []
+        with mock.patch.object(boundary, "door_look", lambda w, rid, side, named=None: (asked.append((len(runs), rid, side) if named is None else None),
+                                                                                          look(w, rid, side, named))[1]):
+            for _ in range(2):
+                runs.append(None)
+                runs[-1] = per_room.run(step)
+        first = [ask[1:] for ask in asked if ask and ask[0] == 1]
+        second = [ask[1:] for ask in asked if ask and ask[0] == 2]
+        self.assertTrue(first, "no side's look is its own loose look: the map tests nothing")
+        self.assertEqual(first, second)
+        self.assertEqual(runs[0].pieces, runs[1].pieces)
+
+    def test_a_loose_look_asked_twice_gives_its_asker_what_it_read_both_times(self):
+        step = tool.step_of(inputs_of(street(10, 1)))
+        per_room.run(step)
+        found = []
+        for _ in range(2):
+            reads.begin()
+            step.look_on("5", SIDES.index("north"))
+            found.append(reads.end())
+        self.assertEqual(found[0], found[1])
+        self.assertIn(reads.fact_token("5", "look_sky"), found[0])
 
 
 if __name__ == "__main__":

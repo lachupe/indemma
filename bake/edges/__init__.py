@@ -18,15 +18,12 @@ class Step(World):
         super().__init__(catalogue, overlay, people, layout, reads.Valued())
         self.land = land_ask.Asked()
         self.records = None
-        self._loose = {}
 
     def look_on(self, rid, side):
         held = self.records.doors.door(rid, SIDES[side])
         if held:
             return str(held["look"])
-        if (rid, side) not in self._loose:
-            self._loose[(rid, side)] = boundary.door_look(self, rid, side)
-        return self._loose[(rid, side)]
+        return reads.memo(self.records.loose, (rid, side), lambda: boundary.door_look(self, rid, side))
 
     @classmethod
     def of_seed(cls, map_folder, layout):

@@ -53,6 +53,7 @@ class Records:
         self._made = 0
         self._raw, self._emitted, self._rows, self._land = {}, {}, {}, {}
         self._final, self._entry_of, self._now = {}, {}, []
+        self.loose = {}
         self.doors = doors.Doors(step, self)
         step.records = self
         self.portals = portals.Portals(step)
