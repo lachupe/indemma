@@ -51,7 +51,8 @@ static func roads(catalogue: MapCatalogue, id: String) -> Dictionary:
 		if not out.has(direction):
 			out[direction] = arm.duplicate()
 		elif TypedRead.flag(arm, "own"):
-			(out[direction] as Dictionary)["offset"] = arm["offset"]
+			var road: Dictionary = TypedRead.dict(out, direction)
+			road["offset"] = arm["offset"]
 	return out
 
 static func _arm_shown(catalogue: MapCatalogue, course: Dictionary, leaving: bool) -> bool:
