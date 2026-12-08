@@ -464,7 +464,7 @@ func bake_land() -> void:
 			counts = [int(bake.stats["chunks"]), int(bake.stats["passes"])]
 			if bake.drawing and bake.idle():
 				break
-		elif seen:
+		elif seen or (app.world_terrain.land_detail != "off" and frames > 30):
 			break
 		await process_frame
 		frames += 1
