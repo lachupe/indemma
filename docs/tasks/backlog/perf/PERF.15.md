@@ -45,12 +45,20 @@ layers of their own; or per room in play (LandBake's way). The floors (terrain_l
 
 ## Handoff / resume
 
-Updated: 2026-11-21
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: refine, then measure with the tour
-Blockers / unverified: the tour (PERF.1)
+Updated: 2026-12-08 (Europe/Berlin)
+Commit: `perf/15-land-placer` (cut from `perf/38-far-rings-merged-b` @ d80d80681; lands after it): 6e3529ef4 levels
+as two texture arrays, f8fd41cc0 near detail from the patch, 6701abeed PERF.62 filed; uncommitted: the forbid rule
+(`tests/test_land_placer_reach.py`, reachability in `tools/shader_inputs.py`) and the validity bits as a pure function
+under the planner's rule test.
+Implemented: study slice 3a and the arrays (brief steps 1 and 2): sampled inputs 42 -> 32 (rd), 35 -> 25
+(Compatibility); the sampled fragment no longer reaches `cover_read()` (1,896 -> 1,433 reachable lines, 150 -> 102
+`if`). Near levels draw five passes, far levels three.
+Validation: test machine: shader_compile_smoke drawn on Forward+, Mobile and Compatibility, ok; land_bake_plan_smoke
+17,567 checks ok. No gate, no probe, no picture yet.
+Next action: study slice 3b, the placer's own body (design in `<storage>/bake-model/switch/PLACER-STATE.md`), then the
+proofs of brief step 4 (frame_cost_probe rows, compile time, picture pairs, gate).
+Blockers / unverified: the patch time of the two new passes; the look near the figure; 16 inputs are not reached
+(about 20 after 3b; PERF.62 holds the merges; the coordinator's word: land at the tool's exact counts).
 
 ## Refined 2026-12-07: the ground's shaders small in play (the land and the floors, one plan)
 
