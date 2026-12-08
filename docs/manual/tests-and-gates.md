@@ -97,6 +97,30 @@ run. **See** a results line per test (name, exit, seconds, TIMEOUT) under `--out
 only over recorded inputs (`--no-cache`, `--cold` for clean ones); `./run.sh --quiet --headless --script
 tests/NAME.gd -- --map=...` runs one test and prints only the verdict lines and the log path.
 
+## shader_inputs.py (texture inputs per shader)
+
+**For**: count the texture inputs every `.gdshader` under `src/` declares, as Forward+ and as Compatibility, with its
+includes and defines followed and the variants code makes (`LandBake.variant()`'s defines in front of the land shader,
+named in `tests/shader_inputs_ratchet.json`). **The rule is proposed, not yet decided by the user**: no shader variant
+declares more than 16 texture inputs (macOS OpenGL, the lowest bar's Compatibility run, gives a fragment shader 16).
+`tests/test_shader_inputs.py` (fast tier) holds the tree to it. The land variants over 16 are exempt by name, each with its
+present count as a ceiling that may only fall: the test fails when one rises, when an unlisted variant goes over, and when a
+ceiling stands above its present count, so the change that lowers a count lowers its ceiling (PERF.15 does). Shaders under
+the limit are not recorded.
+
+```
+python3 tools/shader_inputs.py                  # the table: shader, variant, renderer, declared, used
+python3 tools/shader_inputs.py --over=16        # only the rows over the limit
+python3 tools/shader_inputs.py --json           # the same rows as data
+python3 tools/shader_inputs.py --lower-ratchet  # write the present counts into the lowered ceilings (never raises one)
+python3 -m unittest tests.test_shader_inputs
+```
+
+**See**: "declared" is every `uniform`, `global uniform` and `instance uniform` of a `sampler*` type (an array counts its
+size); "used" is those named in code reachable from `vertex`, `fragment`, `light` or `sky`; the engine's own textures come
+on top. **Traps**: a new variant made in code is named in the data file's `variants`, or its count is never taken (the test
+checks the land's `variant("...")` calls); a ceiling rises only by the user's word.
+
 ## Timing checks warn
 
 A check by the clock uses `timing_check()` (`tests/test_support.gd`) in a `nightly` test whose line says `idle`. On a

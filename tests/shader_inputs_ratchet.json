@@ -1,0 +1,45 @@
+{
+ "_what": "tests/test_shader_inputs.py and tools/shader_inputs.py. The rule (proposed, not decided): no shader variant declares more than 16 texture inputs on either renderer family. 'variants' names the defines code puts in front of a shader (LandBake.variant()); a new variant made in code is named here. 'ceilings' exempts the variants over the limit by name (shader::variant::renderer) with their present declared count; a ceiling only falls, in the change that lowers the count, and rises only by the user's word. PERF.15 lowers them. Shaders under the limit are not recorded.",
+ "limit": 16,
+ "variants": {
+  "src/runtime/world/shaders/world_terrain.gdshader": [
+   {
+    "name": "LAND_LIT",
+    "defines": [
+     "LAND_LIT"
+    ]
+   },
+   {
+    "name": "LAND_BAKE",
+    "defines": [
+     "LAND_BAKE"
+    ]
+   },
+   {
+    "name": "LAND_SAMPLED",
+    "defines": [
+     "LAND_SAMPLED"
+    ]
+   },
+   {
+    "name": "LAND_SAMPLED+LAND_LIT",
+    "defines": [
+     "LAND_SAMPLED",
+     "LAND_LIT"
+    ]
+   }
+  ]
+ },
+ "ceilings": {
+  "src/runtime/world/shaders/world_terrain.gdshader::base::rd": 30,
+  "src/runtime/world/shaders/world_terrain.gdshader::base::compatibility": 23,
+  "src/runtime/world/shaders/world_terrain.gdshader::LAND_LIT::rd": 30,
+  "src/runtime/world/shaders/world_terrain.gdshader::LAND_LIT::compatibility": 23,
+  "src/runtime/world/shaders/world_terrain.gdshader::LAND_BAKE::rd": 30,
+  "src/runtime/world/shaders/world_terrain.gdshader::LAND_BAKE::compatibility": 23,
+  "src/runtime/world/shaders/world_terrain.gdshader::LAND_SAMPLED::rd": 42,
+  "src/runtime/world/shaders/world_terrain.gdshader::LAND_SAMPLED::compatibility": 35,
+  "src/runtime/world/shaders/world_terrain.gdshader::LAND_SAMPLED+LAND_LIT::rd": 42,
+  "src/runtime/world/shaders/world_terrain.gdshader::LAND_SAMPLED+LAND_LIT::compatibility": 35
+ }
+}
