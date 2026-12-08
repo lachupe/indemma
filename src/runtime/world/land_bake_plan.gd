@@ -1,6 +1,6 @@
 extends RefCounted
 
-const TILE_CHUNKS: Array[int] = [1]
+const TILE_CHUNKS: Array[int] = [1, 2, 4]
 const PASSES: int = 3
 const PIXEL_COST: float = 1.0
 const VERTEX_COST: float = 12.0

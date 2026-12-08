@@ -137,7 +137,7 @@ func run() -> void:
 	check(stop_of(plan(null, spiked)) == "",
 		"a level's first pass is predicted for a stop from the lower of the last two readings: one spike does not stop it")
 	var cheap: Array[LandBakePlan.LevelState] = levels_at(1024)
-	LandBakePlan.measured(cheap[0], smallest, TARGET / float(LandBakePlan.PASSES) * 0.5)
+	LandBakePlan.measured(cheap[0], smallest, TARGET * 0.001)
 	for index: int in range(1, count):
 		cheap[index].queue.clear()
 	var whole: LandBakePlan.Plan = plan(null, cheap)
