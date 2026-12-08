@@ -90,7 +90,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 			placed = [] as Array[Transform3D] if CaveRoomField.of(room) != null else stalagmites(rng, RoomArea.dressing_of(room))   # a shell room: CaveFormationDraw
 		if not relief.is_empty() or room.has_meta(CaveRoomField.META):
 			settle_on_ground(placed, relief, "pillar", room.ground_facts.land_edge,
-				room.ground_facts.relief_scale, CaveRoomField.ground_of(room))
+				room.ground_facts.relief_scale, Placement.each_point(CaveRoomField.ground_of(room)))
 		batch(room, "CavePillars", CaveFormations.or_pillar(pillars, room), placed)
 
 	# The floor-detail piece is a full four-unit tile. Scattered at random it tiles the room
@@ -365,7 +365,7 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 		FrameBudget.begin(&"dress.lay.settle")
 		if not relief.is_empty() or room.has_meta(Placement.LAND):
 			settle_on_ground(placements, relief, kind, room.ground_facts.land_edge,
-				room.ground_facts.relief_scale, Placement.view_ground(room) if room.has_meta(Placement.LAND) else Callable())
+				room.ground_facts.relief_scale, Placement.view_heights(room) if room.has_meta(Placement.LAND) else Callable())
 			# The groups keep their pieces settled: what is hung on them later (webs, a wood's roof) reads them.
 			for i: int in range(base):
 				groups[kind][i] = placements[i]
@@ -1156,22 +1156,32 @@ static func scatter(groups: Dictionary[String, Array], room: MapRoomView, rng: R
 ## `land`, where given (Placement.view_ground() of a room the land holds), is the ground instead: GroundHeight.at() under each piece, so
 ## scatter in a room of the land stands on the land and not on the room's flat relief (review 2026-10-18 point 7, rocks levitating).
 static func settle_on_ground(placements: Array, relief: PackedFloat32Array, kind: String,
-		edge: PackedFloat32Array = PackedFloat32Array(), ground_scale: float = 1.0, land: Callable = Callable()) -> void:
+		edge: PackedFloat32Array = PackedFloat32Array(), ground_scale: float = 1.0, heights: Callable = Callable()) -> void:
 	var stone: bool = NatureKit.is_rock(kind)
+	var known: bool = NatureKit.has(kind)
+	var per: int = 0
+	var points := PackedVector3Array()
+	for pose: Transform3D in placements:
+		var at := Vector3(pose.origin.x, 0.0, pose.origin.z)
+		var reach: float = maxf(NatureKit.radius_of(kind) * pose.basis.get_scale().x, 0.2) if known else 0.5
+		var foot: Array[Vector3] = RoomBorders.footprint(at, reach)
+		per = foot.size() + 1
+		points.append(at)
+		points.append_array(PackedVector3Array(foot))
+	var ground_at := PackedFloat64Array()
+	if heights.is_valid():
+		ground_at = heights.call(points)
+	else:
+		ground_at.resize(points.size())
+		for i: int in range(points.size()):
+			ground_at[i] = GroundHeight.room_ground_at(relief, edge, Vector2(points[i].x, points[i].z) * ground_scale)
 	for i: int in range(placements.size()):
 		var pose: Transform3D = placements[i]
-		var at := Vector2(pose.origin.x, pose.origin.z)
-		var reach: float = maxf(NatureKit.radius_of(kind) * pose.basis.get_scale().x, 0.2) if NatureKit.has(kind) else 0.5
-		var ground: float = float(land.call(Vector3(at.x, 0.0, at.y))) if land.is_valid() \
-			else GroundHeight.room_ground_at(relief, edge, at * ground_scale)
+		var ground: float = ground_at[i * per]
 		var lowest: float = ground
-		# Every piece reads its whole footprint (RoomBorders.footprint(), the rock runs' rule, to its box's corners): on four points a stone
-		# of 15258 hung 0.97 over 15248's west drop (the trial landing of 2026-10-26), a tuft of 15164's grass 0.42 over its south drop (release h).
-		for point: Vector3 in RoomBorders.footprint(Vector3(at.x, 0.0, at.y), reach):
-			lowest = minf(lowest, float(land.call(point)) if land.is_valid()
-				else GroundHeight.room_ground_at(relief, edge, Vector2(point.x, point.z) * ground_scale))
+		for k: int in range(1, per):
+			lowest = minf(lowest, ground_at[i * per + k])
 		var sink: float = (ground - lowest) + (NatureKit.height_of(kind) * pose.basis.get_scale().y * 0.25 if stone else 0.0)
-		# SLOPE (Placement): on the ground, let down by the slope under its reach, a stone a little further.
 		placements[i] = Placement.lay_pose(pose, ground, pose.origin.y - sink)
 
 static var _toned: Dictionary[String, Mesh] = {}
