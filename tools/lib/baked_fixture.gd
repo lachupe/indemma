@@ -44,13 +44,53 @@ static func _python(step: String, arguments: Array[String]) -> void:
 	assert(code == 0, "%s failed: %s" % [" ".join(arguments), "".join(printed)])
 
 
+static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
+	if overlay == null:
+		overlay = MapOverlay.new()
+	var bake_overlay: MapOverlay = baking(overlay)
+	LayoutFacts.fill(catalogue, bake_overlay)
+	rooms(catalogue, bake_overlay)
+	var refused: Array[String] = []
+	var state: Dictionary = BakedLayout.state_of(catalogue, refused)
+	if not refused.is_empty():
+		return "the made-up layout cannot be baked: " + "; ".join(PackedStringArray(refused.slice(0, 5)))
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update((code_key() + "\n" + JSON.stringify(state)).to_utf8_buffer())
+	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("layout-" + hashing.finish().hex_encode())
+	if not FileAccess.file_exists(WorldPack.twin_of(BakedLayout.path_in(folder))):
+		var making: String = folder + "-%d" % OS.get_process_id()
+		DirAccess.make_dir_recursive_absolute(making)
+		var wrote: String = BakedLayout.write(catalogue, making)
+		if not wrote.is_empty():
+			return wrote
+		twin(BakedLayout.path_in(making))
+		if DirAccess.rename_absolute(making, folder) != OK:
+			for name: String in DirAccess.get_files_at(making):
+				DirAccess.remove_absolute(making.path_join(name))
+			DirAccess.remove_absolute(making)
+	catalogue.layout.ground = GroundHeight.new(catalogue.layout)
+	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(folder))
+	if not why.is_empty():
+		return why
+	overlay.looks = BakedRooms.looks(catalogue)
+	return ""
+
+
 static func rooms(catalogue: MapCatalogue, overlay: MapOverlay = null) -> BakedRooms:
 	return BakedRooms.install(catalogue, JSON.parse_string(FileAccess.get_file_as_string(_table(catalogue, overlay))) as Dictionary)
 
 
+static func baking(overlay: MapOverlay) -> MapOverlay:
+	if overlay.look_rule.is_valid():
+		return overlay
+	var made: MapOverlay = RoomLook.adopt(overlay.snapshot())
+	made.claim()
+	return made
+
+
 static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
-	if overlay == null:
-		overlay = MapOverlay.new()
+	overlay = baking(overlay if overlay != null else MapOverlay.new())
 	var layout: Dictionary = {}
 	var paths_drawn: bool = true
 	if catalogue.layout != null:

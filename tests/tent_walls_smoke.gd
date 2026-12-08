@@ -85,7 +85,7 @@ func check_rooms() -> void:
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "3", Vector3i(3, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "4", Vector3i(5, 0, 0), "INDOORS")
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.set_room_entry("1", {"materials": {"walls": "hide", "how": {"walls": "stated"},
 		"evidence": 'reading (Y.21): walls hide (stated) canvas: "This peaked canvas tent creates"'}})
 	overlay.set_room_entry("3", {"materials": {"walls": "hide", "how": {"walls": "stated"},

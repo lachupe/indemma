@@ -28,7 +28,7 @@ func run() -> void:
 		"The Dunedain build as the Numenoreans, the orcs as orcs; nobody is no culture")
 
 	var map := MapCatalogue.new()
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["havens"] = {"culture": "elven"}
 	overlay.data["areas"]["Havens"] = {"region": "havens", "culture": "elven"}
 	for id: String in ["1", "2", "3", "4"]:

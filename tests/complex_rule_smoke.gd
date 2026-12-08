@@ -24,7 +24,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	var map := MapCatalogue.new()
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["mountains"] = {}
 	overlay.data["areas"]["Delving"] = {"region": "mountains", "culture": "dwarven", "complex": true}
 	overlay.data["areas"]["Plain"] = {"region": "mountains", "culture": "dwarven"}

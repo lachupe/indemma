@@ -144,13 +144,13 @@ func town_edge(catalogue: MapCatalogue, id: String) -> String:
 	var found: Variant = data["areas"].get(catalogue.field(id, "area", ""))
 	return str((found as Dictionary).get("town_edge", "")) if found is Dictionary else ""
 
-static var resolver: Callable = Callable()
 var looks: Dictionary = {}
+var look_rule: Callable = Callable()
 var _unbaked_told: bool = false
 
 func resolve(catalogue: MapCatalogue, id: String) -> Dictionary:
-	if resolver.is_valid():
-		return resolver.call(self, catalogue, id)
+	if look_rule.is_valid():
+		return look_rule.call(self, catalogue, id)
 	var look: Variant = looks.get(id)
 	if look is Dictionary:
 		return (look as Dictionary).duplicate(true)
@@ -608,6 +608,8 @@ func snapshot() -> MapOverlay:
 	copy.warnings = warnings.duplicate()
 	copy.bound_to = bound_to
 	copy.seeding = seeding
+	copy.look_rule = look_rule
+	copy.looks = looks
 	copy.snapshot_of = get_instance_id()
 	copy.said = said
 	copy.disown()

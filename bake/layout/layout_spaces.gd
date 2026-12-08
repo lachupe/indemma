@@ -4,6 +4,7 @@ extends RefCounted
 
 static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRules = null, positions: Dictionary = {}) -> void:
 	var started: int = Time.get_ticks_usec()
+	GroundChoice.of(layout)
 	mark_falls(layout)
 	var reshaped: bool = not layout.frames.spaces.is_empty() or not layout.places.local.is_empty()
 	layout.frames.reset()

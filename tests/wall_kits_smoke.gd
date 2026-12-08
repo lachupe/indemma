@@ -268,7 +268,7 @@ func door(map: MapCatalogue, id: String, direction: String, target: String) -> v
 	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]}
 
 func build_overlay() -> MapOverlay:
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["delving"] = {"culture": "dwarven", "masonry": "worked", "sky": "underground"}
 	overlay.data["regions"]["havens"] = {"culture": "elven"}
 	overlay.data["regions"]["eriador"] = {}
@@ -423,7 +423,7 @@ func check_cut_rock() -> void:
 	var map := MapCatalogue.new()
 	for at: int in range(4):
 		LayoutOrder.add_room(map, str(80 + at), Vector3i(at * 2, 30, 0), "CAVERN", {}, {"area": "Old Mine"})
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["hills"] = {"masonry": "natural"}
 	overlay.data["areas"]["Old Mine"] = {"region": "hills"}
 	overlay.set_room_entry("80", {"masonry": "hewn"})
@@ -623,7 +623,7 @@ func check_mannish_kit() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "CITY", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "2", Vector3i(4, 0, 0), "CITY", {}, {"area": "Nowhere"})
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["areas"]["Bree"] = {"region": "bree"}
 	overlay.data["regions"]["bree"] = {"masonry": "worked", "culture": "mannish"}
 	PlacePeople.use_record({"rooms": {"1": ["mannish", "region"]}})

@@ -102,7 +102,7 @@ func cells(list: Array[Vector2i]) -> String:
 
 func run() -> void:
 	var map: MapCatalogue = made_up_map()
-	var overlay := MapOverlay.new()
+	var overlay := RoomLook.adopt(MapOverlay.new())
 	overlay.data["rooms"]["162"] = {"props": ["bridge"]}
 	overlay.data["rooms"]["302"] = {"boundaries": {"south": "hedge"}}
 	check(overlay.room_props(map, "162").has("bridge"), "The bridge room carries its bridge: %s" % [overlay.room_props(map, "162")])

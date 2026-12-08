@@ -25,6 +25,7 @@ class Context:
 	var bridges: Dictionary[String, bool] = {}
 
 static func find_all(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverlay, surface: WorldSurfaceScript) -> Dictionary[String, PathRecord]:
+	GroundChoice.of(layout)
 	var ctx: Context = context(layout, catalogue, overlay, surface)
 	var found: Dictionary[String, PathRecord] = {}
 	var rooms: Dictionary[String, Dictionary] = catalogue.rooms

@@ -2,8 +2,9 @@ class_name RoomLook
 extends RefCounted
 
 
-static func install() -> void:
-	MapOverlay.resolver = resolve
+static func adopt(overlay: MapOverlay) -> MapOverlay:
+	overlay.look_rule = resolve
+	return overlay
 
 static func resolve(overlay: MapOverlay, catalogue: MapCatalogue, id: String) -> Dictionary:
 	if not BuildClock.on:

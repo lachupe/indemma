@@ -27,7 +27,7 @@ func run() -> void:
 		var entry: Dictionary = map.rooms[pair[0]]["exits"][pair[1]]
 		entry["flags"] = ["EXIT", "DOOR"]
 		entry["door_flags"] = ["HIDDEN"]
-	map.layout.ground = GroundHeight.new()
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "1")

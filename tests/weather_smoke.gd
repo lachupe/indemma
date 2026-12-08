@@ -622,7 +622,7 @@ func sky_dome() -> void:
 	await process_frame
 
 ## A strip of open rooms, x 0 to 5, with floors that take `cover`, and one under a roof.
-func make_ground() -> Array:
+func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "The Shire", roof_at: Array = [1, 1, 0]) -> Array:
 	var catalogue := MapCatalogue.new()
 	var window := MapWindow.new()
 	window.catalogue = catalogue
@@ -630,7 +630,7 @@ func make_ground() -> Array:
 	var shader: Shader = load("res://src/runtime/world/shaders/terrain.gdshader")
 	for x: int in range(6):
 		var id: String = str(100 + x)
-		catalogue.rooms[id] = {"map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"]}}
+		catalogue.index_room({"room_id": id, "server_id": str(9000 + x), "map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"], "terrain": ["FIELD"]}, "exits": {}})
 		catalogue.server_ids[str(9000 + x)] = id
 		var view := MapRoomView.new()
 		view.id = id
@@ -642,7 +642,7 @@ func make_ground() -> Array:
 		surface.material_override = material
 		RoomGroundFrame.ground_node(view).add_child(surface)
 		window.views[id] = view
-	catalogue.rooms["200"] = {"map_position_enu": [1, 1, 0], "fields": {"area": ["The Shire"]}}
+	catalogue.index_room({"room_id": "200", "server_id": "9200", "map_position_enu": roof_at, "fields": {"area": [roof_area], "terrain": ["INDOORS"]}, "exits": {}})
 	var roofed := MapRoomView.new()
 	roofed.id = "200"
 	roofed.sky = SkyRule.ROOFED
@@ -651,6 +651,7 @@ func make_ground() -> Array:
 	roof_surface.material_override = ShaderMaterial.new()
 	RoomGroundFrame.ground_node(roofed).add_child(roof_surface)
 	window.views["200"] = roofed
+	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up ground's layout is baked")
 	return [catalogue, window]
 
 func cover_of(window: MapWindow, id: String) -> Vector4:
@@ -744,14 +745,12 @@ func ground_cover() -> void:
 ## stands in a room takes a dusting of it. Rooms 100 to 104 are the Shire, 105 Bree, here made a cold region; the roofed
 ## room 200 is made Bree too, and moved to stand over 105.
 func roof_snow() -> void:
-	var made: Array = make_ground()
-	var catalogue: MapCatalogue = made[0]
-	var window: MapWindow = made[1]
-	catalogue.rooms["200"]["fields"]["area"] = ["Bree"]
-	catalogue.rooms["200"]["map_position_enu"] = [5, 1, 0]
 	var overlay := MapOverlay.new()
 	overlay.data["regions"]["cold"] = {"snow": 0.8}
 	overlay.data["areas"]["Bree"] = {"region": "cold"}
+	var made: Array = make_ground(overlay, "Bree", [5, 1, 0])
+	var catalogue: MapCatalogue = made[0]
+	var window: MapWindow = made[1]
 	window.overlay = overlay
 	var weather := WeatherState.new()
 	var lighting := MapLighting.new()

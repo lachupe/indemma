@@ -32,7 +32,7 @@ func arch_in(map: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> b
 
 func run() -> void:
 	var map := MapCatalogue.new()
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["havens"] = {"culture": "elven"}
 	overlay.data["areas"]["Havens"] = {"region": "havens"}
 	var street: String = pair(map, 0, "CITY", "INDOORS")

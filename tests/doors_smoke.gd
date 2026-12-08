@@ -102,6 +102,7 @@ func run() -> void:
 				DiscoveryPolicy.of(map).learn(id, direction)
 	# The gate of room 70 stands off the middle of its side, beside its way up (the row's window, as the bake lays it).
 	WayRecords.sides(map)["70:east|71:west"]["faces"]["a"]["window"]["at"] = [2.0, -3.0]
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.link.free()

@@ -27,6 +27,8 @@ static func said_snapshot(source: MapOverlay) -> MapOverlay:
 	copy.warnings = source.warnings.duplicate()
 	copy.bound_to = source.bound_to
 	copy.seeding = source.seeding
+	copy.look_rule = source.look_rule
+	copy.looks = source.looks
 	copy.snapshot_of = source.get_instance_id()
 	copy.said = groups.duplicate(false)
 	return copy

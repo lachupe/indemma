@@ -42,6 +42,7 @@ func run() -> void:
 		overlay.set_room_entry(id, {"masonry": "natural"})
 	overlay.set_room_entry("6", {"masonry": "dressed_stone"})
 	overlay.set_room_entry("7", {"masonry": "natural", "ceiling_rise": 2.0})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked under overlay")
 	check(RoomCeiling.hall_of(map, overlay, "1").get("id", "") == RoomCeiling.hall_of(map, overlay, "2").get("id", "x"), "rooms 1 and 2 are one read hall")
 	var hall: String = str(RoomCeiling.hall_of(map, overlay, "1").get("id", ""))
 	check(str(RoomCeiling.hall_of(map, overlay, "3").get("id", "")) == hall and bool(RoomCeiling.hall_of(map, overlay, "3").get("unseen", false)),
@@ -56,6 +57,8 @@ func run() -> void:
 	risen.set_room_entry("3", {"masonry": "natural"})
 	var plain := MapOverlay.new()
 	plain.set_room_entry("3", {"masonry": "natural"})
+	check_eq(BakedFixture.layout(map, plain), "", "the made-up map's layout is baked under plain")
+	check_eq(BakedFixture.layout(map, risen), "", "the made-up map's layout is baked under risen")
 	check(float(RoomCeiling.hall_of(map, risen, "3").get("rise", 0.0)) == 6.0, "the room open onto a risen hall is in it")
 	# Its height, not its span (FIX.764): the hall's vault or dome is as wide as its read rooms, and the joined room runs on from its edge.
 	var read_box: Rect2 = map.layout.rect_of("1").merge(map.layout.rect_of("2"))
@@ -69,6 +72,7 @@ func run() -> void:
 	# hill for them to come out through is checked here; an instance's dark stands as high as said).
 	var dark_high := MapOverlay.new()
 	dark_high.set_room_entry("8", {"masonry": "natural", "ceiling_unseen": true, "ceiling_rise": 20.0})
+	check_eq(BakedFixture.layout(map, dark_high), "", "the made-up map's layout is baked under dark_high")
 	var high: Dictionary = RoomCeiling.outline_of(map, dark_high, "8")
 	check(bool(high.get("unseen", false)), "a dark said with a rise is still the dark: %s" % [high])
 	check(float(high["lift"]) <= RoomCeiling.LIFT_MOST_UNDER + 0.01, "on the world's land it is capped as under rock: lift %.2f" % float(high["lift"]))

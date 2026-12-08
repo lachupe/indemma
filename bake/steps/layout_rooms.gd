@@ -105,7 +105,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 		under.append(other)
 	var level: Array = []
 	for other: String in layout.taken_by(in_space, space, cell.z, [id]):
-		level.append([other, layout.ground.room_floor(other)])
+		level.append([other, GroundChoice.of(layout).room_floor(other)])
 	var village: StringName = Settlements.settlement_of(layout, id)
 	var settlement: Dictionary = space_record(layout, village) if village != MapLayout.WORLD else {}
 	var placed: Transform3D = RectIndex.room_transform(layout, id, MapLayout.WORLD)
@@ -119,7 +119,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 		"river_under": MapLayout.river_under(layout, id), "deck_banks": LandRead.deck_banks(layout, id), "flow": [flow.x, flow.y], "by_cell": ElevationRead.by_cell(layout, id), "cell_rooms": cell_rooms, "settlement": settlement,
 		"frame": str(frame), "space": str(space), "family": layout.family_of(space), "walls": str((layout.space(space).get("entry", {}) as Dictionary).get("walls", "")), "parents": parents, "group": str(layout.group_of(id)),
 		"cell": [cell.x, cell.y, cell.z], "centre": [layout.centre_of(id).x, layout.centre_of(id).y], "size": [layout.dims_of(id).x, layout.dims_of(id).y],
-		"scale": layout.scale_of(id), "realised": layout.realised(id), "floor": layout.ground.room_floor(id), "beside": beside,
+		"scale": layout.scale_of(id), "realised": layout.realised(id), "floor": GroundChoice.of(layout).room_floor(id), "beside": beside,
 		"around": around, "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,
 		"side_models": (layout.side_models_of(id).keys() as Array), "incoming": layout.frames.incoming.get(id, []), "steps": steps,
 		"paths": paths, "under": under, "level": level, "side_door_inside": door_inside, "homes": homes, "edge_rooms": edge_rooms,

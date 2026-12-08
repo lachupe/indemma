@@ -183,6 +183,7 @@ func check_leaves() -> void:
 	var map: MapCatalogue = build_map()
 	var overlay: MapOverlay = build_overlay()
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var hall: MapRoomView = build_view(map, overlay, "1")
 	var street: MapRoomView = build_view(map, overlay, "20")
 	check(hall.wall_kit == "dwarven", "The hall wears the dwarven kit: %s" % hall.wall_kit)
@@ -316,6 +317,7 @@ func check_furniture() -> void:
 	var map: MapCatalogue = build_map()
 	var overlay: MapOverlay = build_overlay()
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	# The chest's height is its rule's (data/props/rules.json), not a number kept here.
 	var chest: Dictionary = (PropNames.kinds()["chest"] as Dictionary)
 	var chest_men: float = float(((chest.get("pieces", [{}]) as Array)[0] as Dictionary).get("height", 0.75))

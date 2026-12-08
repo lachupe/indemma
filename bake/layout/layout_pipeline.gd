@@ -42,14 +42,13 @@ class LayoutResult:
 	var error: String = ""
 
 static func load(map_path: String, overlay_paths: Array[String], opts: Options = null) -> LayoutResult:
-	RoomLook.install()
 	if opts == null:
 		opts = Options.new()
 	var started: int = Time.get_ticks_usec()
 	var result := LayoutResult.new()
 	var parsed: MapCatalogue = _parsed_once(map_path) if shared_parse() else null
 	result.catalogue = parsed.sibling() if parsed != null else MapCatalogue.new()
-	result.overlay = MapOverlay.new()
+	result.overlay = RoomLook.adopt(MapOverlay.new())
 	result.overlay.claim()
 	result.overlay.seeding = opts.seeding
 	result.overlay.space_ids = opts.space_ids
@@ -72,7 +71,7 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	if not read:
 		return _failed(result, "map", catalogue.error)
 	result.layout = catalogue.layout
-	GroundChoice.take(result.layout)
+	GroundChoice.of(result.layout)
 	result.layout.plan_ledges = opts.plan_ledges
 	_end(result, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
 	var layers: Array[String] = overlay_paths if not overlay_paths.is_empty() else OverlayMerge.stack(opts.edited_path)
@@ -156,20 +155,19 @@ static func _read_only(value: Variant) -> void:
 		(value as Array).make_read_only()
 
 static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options = null) -> LayoutResult:
-	RoomLook.install()
 	if opts == null:
 		opts = Options.new()
 	var started: int = Time.get_ticks_usec()
 	var old: MapLayout = opts.share_from if opts.share_from != null else catalogue.layout
 	var result := LayoutResult.new()
 	result.catalogue = catalogue
-	result.overlay = overlay
+	result.overlay = RoomLook.adopt(overlay)
 	overlay.claim()
 	catalogue.open_skies = RoomLook.open_skies(overlay)
 	catalogue.house_floors = overlay.house_models(catalogue)
 	catalogue.rock_floors = RoomLook.rock_floors(overlay)
 	result.layout = MapLayout.new(catalogue)
-	GroundChoice.take(result.layout)
+	GroundChoice.of(result.layout)
 	result.layout.plan_ledges = opts.plan_ledges
 	result.surface = opts.surface
 	result.layout.share_caches(old)
@@ -202,7 +200,6 @@ static func commit(result: LayoutResult) -> void:
 	LayoutFacts.fill(result.catalogue, result.overlay)
 
 static func warm() -> void:
-	RoomLook.install()
 	RoomWays.warm()
 	RoomProps.warm()
 
