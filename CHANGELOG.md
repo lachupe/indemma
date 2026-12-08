@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-08 — The 0.2.0 thank-you says what really happened.
+
 ## 2026-12-08 — The launcher's What's new text no longer breaks its sentences in the middle.
 
 ## 2026-12-08 — A ticket asks for city and special-place ambience in the sound system.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-06 — The update build makes one launcher for both platforms again.
 
 ## 2026-12-06 — Release builds no longer stop on the world files the game stopped shipping on 12-05.
-
-## 2026-12-06 — A small fix can now be released the same day: a quick-fix release skips the two-hour map test, and an update is built with one command.
