@@ -460,6 +460,8 @@ func bake_land() -> void:
 	var words: String = "-"
 	var counts: Array[int] = [0, 0]
 	var stamped: bool = false
+	var walls: Array[float] = []
+	var gpus: Array[float] = []
 	while frames < 12000:
 		var bake: Node = app.world_terrain.land_bake
 		if bake != null:
@@ -472,12 +474,25 @@ func bake_land() -> void:
 				break
 		elif seen or (app.world_terrain.land_detail != "off" and frames > 30):
 			break
+		var at: int = Time.get_ticks_usec()
 		await process_frame
+		walls.append((Time.get_ticks_usec() - at) / 1000.0)
+		gpus.append(RenderingServer.viewport_get_measured_render_time_gpu(vp))
 		frames += 1
 	var left: Node = app.world_terrain.land_bake
 	print("FC bake ms=%d frames=%d tiles=%d passes=%d drawing=%s stopped=%s gpu_ms_last_mean_worst_at_texels %s" % [
 		Time.get_ticks_msec() - started, frames, counts[0], counts[1], left != null and left.drawing, seen and left == null,
 		words])
+	print("FC bake frames n=%d wall_ms p50/p99/worst=%s gpu_ms p50/p99/worst=%s" % [walls.size(), spread(walls), spread(gpus)])
+
+func spread(samples: Array[float]) -> String:
+	if samples.is_empty():
+		return "n/a"
+	var sorted: Array[float] = samples.duplicate()
+	sorted.sort()
+	if sorted[sorted.size() - 1] <= 0.0:
+		return "n/a"
+	return "%.2f/%.2f/%.2f" % [sorted[sorted.size() / 2], sorted[mini(sorted.size() - 1, int(sorted.size() * 0.99))], sorted[sorted.size() - 1]]
 
 func stamp_line(bake: Node) -> bool:
 	var rd: RenderingDevice = RenderingServer.get_rendering_device()
