@@ -2,10 +2,17 @@ class_name SecretsHidden
 extends RefCounted
 
 static func asking(catalogue: MapCatalogue, ask: Callable) -> Variant:
-	var known: RefCounted = catalogue.discovery
+	var kept: RefCounted = catalogue.discovery
 	catalogue.discovery = SecretsHidden.new()
 	var said: Variant = ask.call()
-	catalogue.discovery = known
+	catalogue.discovery = kept
+	return said
+
+static func known(catalogue: MapCatalogue, ask: Callable) -> Variant:
+	var hidden: RefCounted = catalogue.discovery
+	catalogue.discovery = null
+	var said: Variant = ask.call()
+	catalogue.discovery = hidden
 	return said
 
 func mapped(_id: String) -> bool:

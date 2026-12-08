@@ -111,6 +111,9 @@ static func family_between(catalogue: MapCatalogue, overlay: MapOverlay, from: S
 	return ""
 
 static func look_on(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null) -> String:
+	return str(SecretsHidden.known(catalogue, _found_look.bind(catalogue, overlay, id, side, layout)))
+
+static func _found_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout) -> String:
 	var owner: EdgeWays = of(catalogue, overlay, layout)
 	if owner == null:
 		return MapPresentation.door_look(catalogue, overlay, id, side, layout)

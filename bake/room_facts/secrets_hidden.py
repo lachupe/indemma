@@ -6,12 +6,21 @@ from bake.room_facts import presentation as p
 class SecretsHidden:
     @staticmethod
     def asking(catalogue, ask):
-        known = catalogue.discovery
+        kept = catalogue.discovery
         catalogue.discovery = SecretsHidden()
         try:
             return ask()
         finally:
-            catalogue.discovery = known
+            catalogue.discovery = kept
+
+    @staticmethod
+    def known(catalogue, ask):
+        hidden = catalogue.discovery
+        catalogue.discovery = None
+        try:
+            return ask()
+        finally:
+            catalogue.discovery = hidden
 
     def secret_unknown(self, catalogue, rid, direction):
         return rid in catalogue.rooms and p.secret_door(catalogue.rooms[rid]["exits"].get(direction, {}))

@@ -789,7 +789,7 @@ def rides_into_noride(w, rid, taken):
 
 
 def far_end(w, rid, direction):
-    found = w.catalogue.targets(rid, direction)
+    found = w.catalogue.entry_targets(w.catalogue.exits_of(rid).get(direction, {}))
     if len(found) > 1:
         back = OPPOSITE.get(direction, "")
         for target in found:

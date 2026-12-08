@@ -66,7 +66,9 @@ class Catalogue:
         return self.rooms[rid]["exits"] if self.discovery is None else self.discovery.exits(self, rid)
 
     def targets(self, rid, direction):
-        entry = self.rooms[rid]["exits"].get(direction, {})
+        return self.entry_targets(self.rooms[rid]["exits"].get(direction, {}))
+
+    def entry_targets(self, entry):
         if "EXIT" not in entry.get("flags", ()):
             return []
         return [t for t in entry.get("outgoing", ()) if t in self.rooms]

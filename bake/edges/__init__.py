@@ -7,6 +7,7 @@ from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
 from bake.room_facts.layout import Layout
 from bake.room_facts.overlay import Overlay
 from bake.room_facts.people import People
+from bake.room_facts.secrets_hidden import SecretsHidden
 from bake.room_facts.world import World
 from bake.sides import boundary
 
@@ -20,6 +21,9 @@ class Step(World):
         self.records = None
 
     def look_on(self, rid, side):
+        return SecretsHidden.known(self.catalogue, lambda: self.found_look(rid, side))
+
+    def found_look(self, rid, side):
         held = self.records.doors.door(rid, SIDES[side])
         if held:
             return str(held["look"])

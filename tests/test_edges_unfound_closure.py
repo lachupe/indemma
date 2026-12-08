@@ -5,7 +5,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tests")]
 from bake import edges  # noqa: E402
-from bake.edges import runs  # noqa: E402
+from bake.edges import records, runs  # noqa: E402
+from bake.room_facts.secrets_hidden import SecretsHidden  # noqa: E402
 from bake.sides import boundary  # noqa: E402
 from test_edges_side_look import KEY, SIDE, decided, door, world  # noqa: E402
 
@@ -69,6 +70,38 @@ class TheUnfoundClosure(unittest.TestCase):
         self.assertIsNone(step.catalogue.discovery)
         self.assertEqual(closed(step, "1", SIDE["east"], ["2"], True), made["runs_a"]["2"]["way"])
         self.assertIn("east", step.catalogue.exits_of("1"))
+
+
+class TheUnfoundClosureAndTheMemos(unittest.TestCase):
+    PAIRS = (([], ["HIDDEN"]), (["HIDDEN"], []), (["HIDDEN"], ["HIDDEN"]))
+
+    def rooms(self, mine, theirs):
+        return {"1": {"east": door(["2"], "dirtwall", mine)}, "2": {"west": door(["1"], "torch", theirs)}}
+
+    def test_a_door_first_asked_inside_the_unfound_closure_is_the_found_door(self):
+        for terrain in ("TUNNEL", "INDOORS", "FIELD"):
+            for mine, theirs in self.PAIRS:
+                made = []
+                for inside in (True, False):
+                    step = world(self.rooms(mine, theirs), {"1": terrain, "2": terrain})
+                    held = records.Records(step)
+                    ask = lambda: (step.look_on("1", SIDE["east"]), step.look_on("2", SIDE["west"]))
+                    looks = SecretsHidden.asking(step.catalogue, ask) if inside else ask()
+                    made.append((looks, held.doors.door("1", "east"), held.doors.door("2", "west")))
+                self.assertEqual(made[0], made[1], (terrain, mine, theirs))
+
+    def test_a_sides_unfound_closures_do_not_depend_on_what_was_asked_before(self):
+        for terrain in ("TUNNEL", "INDOORS", "FIELD"):
+            for mine, theirs in self.PAIRS:
+                said = []
+                for before in (False, True):
+                    step = world(self.rooms(mine, theirs), {"1": terrain, "2": terrain})
+                    held = records.Records(step)
+                    if before:
+                        for edge in held.sides():
+                            edges.emitted(held, edge)
+                    said.append((runs.segments(step, held.doors, "1", "east"), runs.segments(step, held.doors, "2", "west")))
+                self.assertEqual(said[0], said[1], (terrain, mine, theirs))
 
 
 if __name__ == "__main__":
