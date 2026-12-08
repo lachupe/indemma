@@ -6,6 +6,8 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/1005-white-walls"
 ---
 
 # FIX.1005 — Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are lit bright white while the near floor is dark; dungeon objects to remove
@@ -47,3 +49,21 @@ the far rings (perf/38), PERF.14 dressing. Check main without each, starting wit
 Updated: 2026-12-08
 Next action: bisect against the landings of 12-07/12-08 (far rings, PERF.14 dressing, FEAT.556 safe start, launcher
 graphics) in the halls; ask the user which objects to remove.
+
+## Cause and fix (2026-12-08, branch fix/1005-white-walls)
+
+One class of bug, two places: something drawn from a stand-in (PERF.3: in play a kit file not yet read is drawn as a
+stand-in) outlived the file's arrival, so the piece kept the stand-in's flat palette colour (white, with only the
+model's relief).
+
+- Bake-drawn kit walls (SideKitDraw.material_of(), the city walls of Tharbad's south gate): the palette material was
+  kept by the piece's name, made the first time from the stand-in mesh (no texture); the mesh was replaced when its file
+  came, the material never. Now kept through ModelMeshes.keep() like the mesh, dropped when the file comes.
+- Rooms built in steps (the Blue Mountains halls' rooms away from the body): StandInRenew looked at a room for stand-ins
+  as it entered the window, but since PERF.14 S2 such a room lays its tail (materials, kit swaps, walls, props) only once
+  its plan is laid; the stand-ins the tail laid were never watched, so the room was never built again. Now a room is
+  looked at once it is whole.
+
+Rule tests in tests/kit_load_smoke.gd: a side kit wall asked for while its file is read is drawn in its file's stone
+once the file is in; a room built in steps is built again for the stand-ins its finish laid; rooms built late equal
+rooms built early in what each piece is drawn in, not only its bounds. The objects to remove are not part of this fix.
