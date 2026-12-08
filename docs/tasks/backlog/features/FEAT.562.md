@@ -91,3 +91,12 @@ reviewed and tested by the arch Release train session before the next; one gated
   and broken exits red.
 - S5 drafts and mapedit highlights in the page.
 - S6 export to a tools/place_by_hand/ file; the check re-runs the layout dump with the draft (the session runs it).
+
+## S7 (the user, 2026-12-08, after a look: "looks nice. can i open big world?" and "gotta add entrances. and may be room descs in tool tip or additional view")
+
+- `world` as an Open name: the whole world grid (about 21,000 rooms).
+- Entrances: every instance's portals (space_dump --all `portals`: key, look, at, size, facing, storey) and front room
+  marked in the world and area views with the instance's name; a click opens the instance; inside an instance, its
+  front room and the side it attaches on.
+- Room descriptions on demand: an excerpt in the hover tooltip and a side panel on click (description, terrain, area,
+  exits, MAPEDIT ids).
