@@ -9,12 +9,12 @@ const HARD: float = 1000.0
 const FIRST := Vector2i(-5, 3)
 const STAMP_PASSES: int = 3
 
-func levels_at(detail_texels: int) -> Array[LandBakePlan.LevelState]:
+func levels_at(detail_texels: int, only: int = -1) -> Array[LandBakePlan.LevelState]:
 	var made: Array[LandBakePlan.LevelState] = []
 	for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
 		var chunks: int = LandBakeScript.level_chunks(index, detail_texels)
 		var queue: Dictionary[Vector2i, bool] = {}
-		for j: int in range(chunks):
+		for j: int in range(chunks if only < 0 or only == index else 0):
 			for i: int in range(chunks):
 				queue[FIRST + Vector2i(i, j)] = true
 		made.append(LandBakePlan.LevelState.new(queue, Vector2(FIRST) + Vector2(chunks, chunks) * 0.37, chunks,
@@ -92,8 +92,32 @@ func held_bits_are_one_a_chunk() -> void:
 		check(fits, "%s: a level's bits lie in its own rows of the held array, 32 to a row" % detail)
 		check(wraps, "%s: a chunk a window away takes the same bit (the level wraps)" % detail)
 
+func chosen_tile_finishes_the_most_chunks_a_millisecond() -> void:
+	for detail: String in LandBakeScript.DETAIL_TEXELS:
+		var texels: int = LandBakeScript.DETAIL_TEXELS[detail]
+		for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
+			for passes: int in range(1, 7):
+				for size: int in LandBakePlan.sizes_for(LandBakeScript.level_chunks(index, texels)):
+					for ms: float in [0.05, 0.3, 0.8, 1.5, 3.0]:
+						var levels: Array[LandBakePlan.LevelState] = levels_at(texels, index)
+						levels[index].passes = passes
+						LandBakePlan.measured(levels[index], size, ms)
+						var made: LandBakePlan.Plan = plan(null, levels)
+						if made == null or made.stop != "":
+							continue
+						var options: Array[int] = [LandBakePlan.tile_size(levels, index, TARGET)]
+						var whole: int = LandBakePlan.tile_size(levels, index, TARGET, passes)
+						if LandBakePlan.passes_for(levels, index, whole, TARGET) == passes:
+							options.append(whole)
+						var finished: float = LandBakePlan.throughput(levels, index, made.size)
+						for option: int in options:
+							check(finished >= LandBakePlan.throughput(levels, index, option),
+								"%s: level %d at %d passes, a %d-chunk pass of %.2f ms: the tile chosen (%d) finishes no fewer chunks a predicted millisecond than %d"
+								% [detail, index, passes, size, ms, made.size, option])
+
 func run() -> void:
 	held_bits_are_one_a_chunk()
+	chosen_tile_finishes_the_most_chunks_a_millisecond()
 	var count: int = LandBakeScript.LEVEL_UNITS.size()
 	var smallest: int = LandBakePlan.TILE_CHUNKS[0]
 	for detail: String in LandBakeScript.DETAIL_TEXELS:

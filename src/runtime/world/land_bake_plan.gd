@@ -107,6 +107,10 @@ static func predicted(levels: Array[LevelState], index: int, size: int, steady: 
 	var rate: float = rate_of(levels, index, steady)
 	return INF if rate < 0.0 else rate * work(levels[index], size)
 
+static func throughput(levels: Array[LevelState], index: int, size: int) -> float:
+	var ms: float = predicted(levels, index, size) * float(levels[index].passes)
+	return INF if ms <= 0.0 else float(size * size) / ms
+
 static func known(level: LevelState) -> bool:
 	return level.cost.measured() or level.cost.blind() or level.queue.is_empty()
 
@@ -244,8 +248,8 @@ static func plan(flight: Plan, levels: Array[LevelState], order: Array[int], tar
 		var single: int = tile_size(levels, index, target_ms)
 		var whole: int = tile_size(levels, index, target_ms, level.passes)
 		var passes: int = passes_for(levels, index, whole, target_ms)
-		var made: Plan = pick_tile(level, whole if passes == level.passes and whole * whole * level.passes >= single * single
-			else single)
+		var whole_first: bool = passes == level.passes and throughput(levels, index, whole) >= throughput(levels, index, single)
+		var made: Plan = pick_tile(level, whole if whole_first else single)
 		made.level = index
 		made.passes = passes_for(levels, index, made.size, target_ms)
 		return made
