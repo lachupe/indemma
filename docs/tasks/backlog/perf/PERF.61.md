@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Bake reshaping"
+owner: "Land build"
 ---
 
 # PERF.61 — A local change of the land requeues its own chunks
