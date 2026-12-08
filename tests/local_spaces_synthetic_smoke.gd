@@ -191,7 +191,9 @@ func check_side_ways() -> void:
 	current_scene = app
 	var baked_folder: String = BakedFixture.folder_for("local_spaces_synthetic")
 	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
-	BakedFixture.use(baked_folder)
+	await BakedFixture.within(baked_folder, walk_side_ways.bind(xml_path, overlay_path))
+
+func walk_side_ways(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
@@ -682,7 +684,9 @@ func check_explorer(xml_path: String, overlay_path: String) -> void:
 	current_scene = app
 	var baked_folder: String = BakedFixture.folder_for("local_spaces_synthetic")
 	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
-	BakedFixture.use(baked_folder)
+	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
+
+func explore(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return

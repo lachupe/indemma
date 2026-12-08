@@ -260,7 +260,9 @@ func check_explorer() -> void:
 	current_scene = app
 	var baked_folder: String = BakedFixture.folder_for("instance_surround")
 	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
-	BakedFixture.use(baked_folder)
+	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
+
+func explore(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
@@ -270,7 +272,6 @@ func check_explorer() -> void:
 	var window: MapWindow = app.window
 	var lighting: MapLighting = app.lighting
 	check(app.layout.space(&"inst:test").get("display", "") == "portal", "The made-up instance is a portal: %s" % [app.layout.space(&"inst:test")])
-	# FIX.724: the way out's ground is laid on the entrance's own storey only, never over the void of a storey under or over it.
 	var entrance_storey: int = RectIndex.authored_cell(app.layout, "60").z
 	var none: Array[Dictionary] = []
 	check(not InstanceSurround.way_out(app.catalogue, app.overlay, window, &"inst:test", entrance_storey, none).is_empty()
@@ -286,8 +287,6 @@ func check_explorer() -> void:
 	check(SkyRule.on(app.catalogue, app.overlay).sky("60") == SkyRule.UNDERGROUND
 		and SkyRule.on(app.catalogue, app.overlay).sky("61") == SkyRule.OPEN, "The hall is under rock and the court open")
 	app.overlay.data["rooms"]["61"] = {"looks_out": {"side": "east", "note": "made up"}}
-	# The overlay changed under the window: what the surround gathered of it, standing or ahead of the body
-	# (InstanceSurround.prepare()), is forgotten, as MapWindow.reload_visuals() does when an overlay is taken up.
 	window.surround.key = ""
 	app.navigator.request_room("60", true)
 	await settle_scene()
@@ -319,8 +318,6 @@ func check_explorer() -> void:
 		"and ground east of the court: %.2f" % (surround.height_at(Vector2(court.x + 20.0, court.z)) - court.y))
 	check(surround.looking_out.has("61") and str(surround.looking_out["61"].get("side", "")) == "east",
 		"The court's hand entry that it looks out is read: %s" % [surround.looking_out])
-	# The court looks out east: the world seen from the anchor (the field by the door, "2") stands past its
-	# east side, under its floor, drawn only in the wedge.
 	var view: Node3D = surround.views.get("61", null)
 	check(view != null, "The court that looks out has the world's view past its opening: %s" % [surround.views.keys()])
 	if view != null:
@@ -336,7 +333,6 @@ func check_explorer() -> void:
 		var tiles: ShaderMaterial = view.get_meta("tiles", null)
 		check(tiles != null and (tiles.get_shader_parameter("wedge_facing") as Vector2).is_equal_approx(Vector2(1, 0)),
 			"drawn only in the wedge east of the court")
-	# The rock and ground fall away in the wedge east of the court: no face of the surround in it past the lip.
 	var east_faces: int = 0
 	for mesh_node: MeshInstance3D in [surround.rock, surround.ground]:
 		if mesh_node == null:
@@ -348,14 +344,11 @@ func check_explorer() -> void:
 			if ahead > InstanceSurround.LIP + 8.0 and absf(middle.z - court.z) < ahead * 0.4 and ahead < 300.0:
 				east_faces += 1
 	check(east_faces == 0, "and nothing of the surround stands in that wedge: %d faces" % east_faces)
-	# The camera looking down on the hall from the orbit: the rock is not in the way.
 	surround.update_view(app.rig.camera, hall, true)
 	check(not surround.faded, "From the orbit camera over the hall the rock is not in the way")
-	# Going back to the storey takes up the surround kept, without making it again.
 	surround.key = ""
 	surround.follow(app.catalogue, app.overlay, window, "60")
 	check(not surround.building and bool(surround.stats.get("kept", false)), "Made again from what was kept: %s" % [surround.stats])
-	# Discovery: with the mode on and only the hall entered, the court leaves no hole and no sky of its own.
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	DiscoveryPolicy.of(app.catalogue).visit("60")
 	DiscoveryPolicy.of(app.catalogue).visit("2")

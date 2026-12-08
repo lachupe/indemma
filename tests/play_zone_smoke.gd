@@ -26,14 +26,17 @@ func run() -> void:
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	LayoutLand.set_land(map.layout, func(_x: int, _y: int) -> float: return 3.0)
 	var strip: Array = [[-2.5, 0.4], [2.5, 0.4], [2.5, -0.4], [-2.5, -0.4]]
-	# A bake folder of one file, the record (BakeFolder: MUME_WORLD_FINE names it); the made-up rooms read nothing else of a bake.
 	var folder: String = ProjectSettings.globalize_path(test_path("play_zone_smoke"))
 	DirAccess.make_dir_recursive_absolute(folder)
 	var record := FileAccess.open(folder.path_join(PlayZone.FILE), FileAccess.WRITE)
 	record.store_string(JSON.stringify({"rooms": {"200": {"scale": 0.4, "zone": strip, "stand": [0.0, 0.0]}, "202": {"scale": 0.1, "zone": strip, "stand": [0.0, 0.0], "dressing": PlayZone.BARE}}}))
 	record.close()
-	var before: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
-	OS.set_environment(BakeFolder.WORLD_FINE_ENV, folder)
+	await BakedFixture.within(folder, zoned.bind(map))
+	DirAccess.remove_absolute(folder.path_join(PlayZone.FILE))
+	print("Play zone smoke: %s" % ("FAILED" if failed else "OK"))
+	end_test(1 if failed else 0)
+
+func zoned(map: MapCatalogue) -> void:
 	check(is_equal_approx(PlayZone.scale_of("200"), 0.4) and is_equal_approx(PlayZone.scale_of("201"), 1.0),
 		"the zoned room's scale is its record's, another's 1")
 	check(is_equal_approx(PlayZone.scale_of("202"), PlayZone.SMALLEST), "no figure is drawn under %.1f" % PlayZone.SMALLEST)
@@ -83,14 +86,10 @@ func run() -> void:
 		size = load("res://src/runtime/app/walker.gd").eased(size, 0.4, 1.0 / 60.0, PlayZone.CHANGE_SECONDS)
 	check(absf(size - 0.4) < 0.04, "after %.1f s it is there: %.3f" % [PlayZone.CHANGE_SECONDS, size])
 	check_dressing(view, plain)
-	OS.set_environment(BakeFolder.WORLD_FINE_ENV, before)
-	DirAccess.remove_absolute(folder.path_join(PlayZone.FILE))
 	holder.free()
 	items.free()
 	view.free()
 	plain.free()
-	print("Play zone smoke: %s" % ("FAILED" if failed else "OK"))
-	end_test(1 if failed else 0)
 
 ## The dressing at the zone's scale (ZoneDressing): `view` the zoned room (0.4, the strip), `plain` one with no record.
 func check_dressing(view: MapRoomView, plain: MapRoomView) -> void:

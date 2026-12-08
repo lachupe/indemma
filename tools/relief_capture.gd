@@ -77,7 +77,9 @@ func run() -> void:
 		push_error(why)
 		quit(1)
 		return
-	BakedFixture.use(folder)
+	await BakedFixture.within(folder, take_after.bind(map_path, views))
+
+func take_after(map_path: String, views: Array[Dictionary]) -> void:
 	app.startup_watch.begin_load(map_path, HeadlessWorld.argument("relief"))
 	while app.loading: await process_frame
 	await settle()

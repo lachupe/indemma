@@ -121,13 +121,8 @@ func run() -> void:
 			check(OverlayIO.same(bake.get(part), made[part]), "the bake's %s are the layers' now (run found bake-input if not): %d stored, %d now" % [
 				part, (bake.get(part) as Dictionary).size() if bake.get(part) is Dictionary else int(bake.get(part, -1)),
 				(made[part] as Dictionary).size() if made[part] is Dictionary else int(made[part])])
-		var world: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
-		OS.set_environment(BakeFolder.WORLD_FINE_ENV, ProjectSettings.globalize_path(BakeFolder.DATA))
-		var over_world: Dictionary = FoundTool.new().bake_answer(map_path)
-		if world.is_empty():
-			OS.unset_environment(BakeFolder.WORLD_FINE_ENV)
-		else:
-			OS.set_environment(BakeFolder.WORLD_FINE_ENV, world)
+		var over_world: Dictionary = await BakedFixture.within(ProjectSettings.globalize_path(BakeFolder.DATA),
+			func() -> Dictionary: return FoundTool.new().bake_answer(map_path))
 		check(OverlayIO.same(over_world, made), "found's bake input is the same whichever bake folder is set: no bake output is one of its inputs")
 	print("Found fresh smoke: %s (%d checks)" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)

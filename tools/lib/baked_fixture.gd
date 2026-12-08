@@ -98,21 +98,13 @@ static func _gather(folder: String, suffix: String, into: Array[String]) -> void
 			_gather(folder.path_join(name), suffix, into)
 
 
-static func use(folder: String) -> String:
+static func within(folder: String, body: Callable) -> Variant:
 	var held: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
+	var was_set: bool = OS.has_environment(BakeFolder.WORLD_FINE_ENV)
 	OS.set_environment(BakeFolder.WORLD_FINE_ENV, folder)
-	return held
-
-
-static func leave(held: String) -> void:
-	if held.is_empty():
-		OS.unset_environment(BakeFolder.WORLD_FINE_ENV)
-	else:
+	var result: Variant = await body.call()
+	if was_set:
 		OS.set_environment(BakeFolder.WORLD_FINE_ENV, held)
-
-
-static func forget(folder: String, held: String) -> void:
-	leave(held)
-	for name: String in DirAccess.get_files_at(folder):
-		DirAccess.remove_absolute(folder.path_join(name))
-	DirAccess.remove_absolute(folder)
+	else:
+		OS.unset_environment(BakeFolder.WORLD_FINE_ENV)
+	return result

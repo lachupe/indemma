@@ -807,3 +807,4 @@ point_sounds_smoke fast
 audio_command_smoke fast
 side_run_facts_smoke fast
 cast_stance_smoke map own
+baked_fixture_smoke fast
