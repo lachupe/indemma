@@ -8,9 +8,9 @@ from __future__ import annotations
 import argparse
 import json
 
-from bake import transform_rooms
+from bake import exit_rule, transform_rooms
 from bake.room_facts import overlay as overlay_mod
-from bake.room_facts.catalogue import Catalogue, exit_flags
+from bake.room_facts.catalogue import Catalogue
 from bake.room_facts.layout import Layout
 from bake.room_facts.people import People
 from bake.room_facts.world import World
@@ -20,7 +20,7 @@ def room_of(rid, room):
     exits = {}
     for direction, entry in (room.get("exits") or {}).items():
         exits[direction] = dict(entry, outgoing=[str(t).strip() for t in entry.get("outgoing") or []], door_name=str(entry.get("door_name") or ""),
-                                flags=exit_flags([str(f).strip() for f in entry.get("flags") or []]),
+                                flags=exit_rule.finish_flags([str(f).strip() for f in entry.get("flags") or []]),
                                 door_flags=[str(f).strip() for f in entry.get("door_flags") or []])
     return {"room_id": rid, "server_id": str(room.get("server_id", "")), "name": str(room.get("name", "")), "fields": room.get("fields") or {},
             "exits": exits, "coord": tuple(room.get("map_position_enu") or (0, 0, 0)), "key": rid}
