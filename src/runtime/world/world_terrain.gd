@@ -703,16 +703,16 @@ func land_changed_in(cells: Array[Rect2]) -> void:
 		return
 	var region: Array[Rect2] = []
 	for rect: Rect2 in cells:
-		region.append(cells_xz(rect))
+		region.append(cells_xz(rect, origin))
 	land_bake.changed_in(region)
 
-func cells_xz(cells: Rect2) -> Rect2:
-	var west: float = (cells.position.x - float(origin.x)) * Grid.SIZE
-	var north: float = -(cells.end.y - float(origin.y)) * Grid.SIZE
+static func cells_xz(cells: Rect2, at: Vector3i) -> Rect2:
+	var west: float = (cells.position.x - float(at.x)) * Grid.SIZE
+	var north: float = -(cells.end.y - float(at.y)) * Grid.SIZE
 	return Rect2(west, north, cells.size.x * Grid.SIZE, cells.size.y * Grid.SIZE)
 
-func grounds_cells(texels: Rect2i) -> Rect2:
-	return Rect2(surface.west + texels.position.x - 0.5, surface.north - texels.end.y + 0.5, texels.size.x, texels.size.y)
+static func grounds_cells(texels: Rect2i, west: int, north: int) -> Rect2:
+	return Rect2(west + texels.position.x - 0.5, north - texels.end.y + 0.5, texels.size.x, texels.size.y)
 
 func mask_taken(whole: bool, cells: Rect2) -> void:
 	if whole:
@@ -1089,7 +1089,7 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	var cells: Array[Rect2] = []
 	for rect: Rect2i in takeup.base.dirty:
 		if rect.has_area():
-			cells.append(grounds_cells(rect))
+			cells.append(grounds_cells(rect, surface.west, surface.north))
 	var handed: int = Time.get_ticks_usec()
 	textures.upload_grounds()
 	takeup.request_mipmaps()
