@@ -126,3 +126,9 @@ again stands last in the window). Gate passed; named tests passed (sounds, guide
 ships, weapons, bridges, smials, portals, town sides, map). Red shared with main: local_spaces_smoke (117063 tree pick).
 Not done: S3 (figures), S5 (textures), the before/after tour.
 
+
+### 2026-12-08: handed back (arch worker winds down)
+
+S0, S1 and S2 are on main (nb1207k, 8390545124). Open and unowned: S3 (figures' bodies read through KitLoad.late()), S5 (textures
+through into() with a placeholder), and a before/after tour on the laptop preset. The `blocking_load` allowance in
+tests/architecture_allowlist.json names the files S3 and S5 must bring to 0. Next owner: whoever the coordinator gives it.

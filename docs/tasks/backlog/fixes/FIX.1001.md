@@ -55,4 +55,4 @@ Commit: none yet
 Implemented: nothing; filed from the FIX.994 review
 Validation: none
 Next action: list the 50 meshes with INDEMMA_READBACK_LOG=1 on a tour of main after FIX.994 lands
-Blockers / unverified: FIX.994 landing (perf/994-helper-reads @ ae0b3b4841)
+Blockers / unverified: FIX.994 landing (perf/994-helper-reads @ ae0b3b4841). Handed back 2026-12-08 by the arch worker (winding down): unowned.
