@@ -221,3 +221,25 @@ itself. `renderer.cfg.failed` is not read: only `run.sh` writes it, players' sta
 - The start that took a step says why in one line, in the log and as a flash on screen.
 - To turn it off: `safe_start = "off"` under `[indemma]` in `user://renderer.cfg` (default `auto`).
 - Compatibility has no warm-up sentinel, so a death there is not recorded; it is the last step anyway.
+
+## The launcher's Graphics panel (FEAT.556, FIX.996)
+
+The launcher (Compatibility, so it starts where the game does not) offers the start settings before Play: the preset
+(Auto, Minimum, Laptop, Balanced, Full) and, each changeable on its own, the renderer, the shader warm-up, land detail,
+render scale, frame cap and the three texture rows. `LauncherGraphics` (src/runtime/launcher/launcher_graphics.gd) holds it.
+
+- **Pre-selected.** The same owners the game runs at its start are run on a scratch copy of the file, so the panel shows
+  what the game would write and the game's file is not touched until Play: first start, `AdapterRule.settle` (the
+  launcher cannot see the adapter's type, so a file naming a renderer counts as the player's there); after a start that
+  died (the warm-up sentinel's record, `SafeStart.record`), `SafeStart.settle`, with its one-line reason; after a clean
+  start, the file as the player left it. A clean start is one the sentinel's `ok` list holds for this adapter (the Vulkan
+  and the OpenGL name of one card are one adapter).
+- **Open once.** The panel opens by itself after a start that died, and once on the first start with an adapter
+  (`seen_adapter` in launcher-settings.cfg), saying "You can change this later under Game > Graphics."
+- **Play writes** through `RendererChoice` and `GraphicsSettings` only (`store_preset` for the preset's other rows, then the
+  panel's rows) and carries the adapter rule's mark and the safe step's mark, so the game's start does not take its step
+  again over what the player chose. Auto removes every start row and both marks: the game decides again.
+- **The export.** `RendererChoice` names `AdapterRule`, `SafeStart` and `RenderScale`, so the Launcher preset lists them,
+  `SystemReport`, `ErrorRing` and `data/render/adapter_rules.json` (tests/test_launcher_export.py). The sentinel's readers
+  (`SafeStart.record`, `SafeStart.verdicts`) live in `SafeStart` and `RenderScale.gpu_source` is given by the game, so the
+  launcher carries no `ShaderWarmup`, `FrameBudget` or material code.

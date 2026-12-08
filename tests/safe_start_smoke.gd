@@ -139,26 +139,26 @@ func check_clean_start_writes_nothing() -> void:
 func check_death_record() -> void:
 	var pending: String = folder + "/warm_up.pending"
 	var verdicts: String = folder + "/warm_up.json"
-	check(ShaderWarmup.start_record(pending).is_empty(), "no file: no death")
+	check(SafeStart.record(pending).is_empty(), "no file: no death")
 	var key: String = ShaderWarmup.device_key("forward_plus", "AMD", "Radeon", "1.2 abc")
 	var facts: Dictionary = {"method": "forward_plus", "vendor": "AMD", "adapter": "Radeon", "driver": "1.2 abc", "pass": false,
 		"safe_step": SafeStart.MINIMUM}
 	ShaderWarmup.write_pending(pending, key, facts, "warm-up=off", "t0")
-	var record: Dictionary = ShaderWarmup.start_record(pending)
+	var record: Dictionary = SafeStart.record(pending)
 	check(record["step"] == SafeStart.MINIMUM and record["method"] == "forward_plus" and not record["pass"] and record["key"] == key,
 		"the start's file is the death record: its step and renderer: %s" % [record])
 	var found: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t1")
-	check(not FileAccess.file_exists(pending) and not found["died"] and (ShaderWarmup.read_verdicts(verdicts)["failed"] as Dictionary).is_empty()
+	check(not FileAccess.file_exists(pending) and not found["died"] and (SafeStart.verdicts(verdicts)["failed"] as Dictionary).is_empty()
 		and str(found["note"]).contains("outside the pass"),
 		"a death outside the pass is not counted against the warm-up, and the file is folded away: %s" % found["note"])
 	var old: Dictionary = facts.duplicate()
 	old.erase("pass")
 	old.erase("safe_step")
 	ShaderWarmup.write_pending(pending, key, old, "warm-up=default", "t2")
-	check(ShaderWarmup.start_record(pending)["step"] == SafeStart.NONE and ShaderWarmup.start_record(pending)["pass"],
+	check(SafeStart.record(pending)["step"] == SafeStart.NONE and SafeStart.record(pending)["pass"],
 		"a file written by the pass alone is a death at full settings")
 	found = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t3")
-	check(found["died"] and ShaderWarmup.deaths_of(ShaderWarmup.read_verdicts(verdicts)["failed"], key) == 1,
+	check(found["died"] and ShaderWarmup.deaths_of(SafeStart.verdicts(verdicts)["failed"], key) == 1,
 		"and it still counts against the warm-up")
 
 
@@ -181,11 +181,11 @@ func check_start_watch() -> void:
 	var key: String = ShaderWarmup.device_key("mobile", "AMD", "Radeon", "1.2 abc")
 	ShaderWarmup.write_verdicts(verdicts, {"ok": [key], "failed": {}})
 	var warmup: ShaderWarmup = watched(pending, verdicts, key)
-	check(FileAccess.file_exists(pending) and not ShaderWarmup.start_record(pending)["pass"],
+	check(FileAccess.file_exists(pending) and not SafeStart.record(pending)["pass"],
 		"a start writes its record as it begins, outside the pass")
 	warmup.start_settled(true, 1000)
 	warmup.start_settled(true, 1000 + ShaderWarmup.STABLE_MS - 1)
-	var left: Dictionary = ShaderWarmup.start_record(pending)
+	var left: Dictionary = SafeStart.record(pending)
 	check(FileAccess.file_exists(pending) and not left.is_empty()
 		and int(SafeStart.next_step(left, SafeStart.NONE, SafeStart.AUTO)["step"]) == SafeStart.MINIMUM,
 		"a death between loading finished and the stable mark is recorded: the file is still there for the next start")

@@ -4,11 +4,7 @@ extends RefCounted
 const TABLE: String = "res://data/render/adapter_rules.json"
 const KEY: String = "adapter_rule"
 const OFF: String = "off"
-const PLAYER_KEYS: Array[String] = [GraphicsSettings.WARM_KEY, GraphicsSettings.SHADOWS_KEY, GraphicsSettings.PROPS_KEY,
-	GraphicsSettings.TREES_KEY, GraphicsSettings.TREE_SHADOWS_KEY, GraphicsSettings.CASCADES_KEY,
-	GraphicsSettings.LAND_DETAIL_KEY, GraphicsSettings.WATER_KEY, GraphicsSettings.GROUND_FINE_KEY,
-	GraphicsSettings.SKY_CLOUDS_KEY, GraphicsSettings.LAND_LIGHT_KEY, GraphicsSettings.TEXTURES_KEY,
-	GraphicsSettings.CHARACTER_TEXTURES_KEY, GraphicsSettings.BARRIER_DETAIL_KEY, GraphicsSettings.FULL_TEXTURES_KEY]
+const PLAYER_KEYS: Array[String] = GraphicsSettings.START_KEYS
 
 
 static func rules(table: String = TABLE) -> Array:
