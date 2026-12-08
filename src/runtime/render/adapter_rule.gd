@@ -38,8 +38,9 @@ static func player_made(auto_method: String, path: String = RendererChoice.CFG) 
 		return true
 	if RendererChoice.scale_in(path) > 0.0 and not RendererChoice.scale_automatic(path):
 		return true
+	var file: ConfigFile = RendererChoice._open(path)
 	for key: String in PLAYER_KEYS:
-		if GraphicsSettings.stored(key, null, path) != null:
+		if file.has_section_key(GraphicsSettings.SECTION, key):
 			return true
 	return false
 
