@@ -253,7 +253,6 @@
   "src/runtime/hud/vital_bar.gd": 1,
   "src/runtime/hud/zone_card.gd": 1,
   "src/runtime/hud/zone_notice.gd": 1,
-  "src/runtime/world/surround_mesh.gd": 1,
   "src/shared/core/json_file.gd": 1,
   "src/shared/map/edge_way.gd": 3,
   "tests/account_screen_smoke.gd": 1,
