@@ -547,7 +547,8 @@ func count_all() -> Dictionary:
 				continue
 			for kind: String in KINDS:
 				if family_only and kind != "space_family" and not (kind == REACH and path.ends_with(".gd")) \
-						and not (kind in TEST_KINDS and path.begins_with("res://tests/") and path.ends_with(".gd")):
+						and not (kind in TEST_KINDS and path.begins_with("res://tests/") and path.ends_with(".gd")) \
+						and not (kind == "map_bake_read" and path.begins_with("res://bake/") and path.ends_with(".gd")):
 					continue
 				if OWNERS.get(kind, "") == path:
 					continue
