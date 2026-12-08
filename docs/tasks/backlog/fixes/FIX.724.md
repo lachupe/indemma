@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "b1114585f423 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 b1114585f423 ee8b10611251ae3f the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 ---
 
 # FIX.724 — An instance's way-out ground plate is laid on every storey (instance_surround way_out ignores the entrance's storey)

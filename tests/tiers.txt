@@ -736,6 +736,7 @@ window_escape_smoke fast
 launcher_install_smoke fast
 action_receipt_smoke fast
 launcher_run_smoke fast
+launcher_graphics_smoke fast
 launcher_http_smoke fast
 user_data_migration_smoke fast
 shell_open_smoke fast

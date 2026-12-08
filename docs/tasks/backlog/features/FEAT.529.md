@@ -7,12 +7,22 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "6c8db6de4303 2026-12-06"
-stage: "shots"
+asked_user: "2026-12-08 6c8db6de4303 df0fc0743ba2f85b the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 branch: "feat/zone-music-529"
 stage_note: "acceptance question (no test or picture can judge sound; rule tests pass): walking from one zone into another, does the music crossfade slowly (tens of seconds) and does Settings > Sound Music fade act on it? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen."
 ---
 
 # FEAT.529 — Zone music: each area's track with slow crossfades
+
+## User acceptance draft 2026-12-07
+
+Prepared from the shots session's retake requests; awaiting a listen, with no acceptance verdict recorded.
+
+- Walk from one area into another: the old track fades out and the new track fades in over several tens of seconds. Turn back during the fade: it turns back from its current levels.
+- Change the Music slider and music on/off control: both act on the track. Mute silences it.
+- Check the Music fade row in Settings > Sound and the music credit on the Zone card.
+
 ## Goal and scope
 
 Parent: [FEAT.454](FEAT.454.md) (the concept, its catalogue data/audio/sound_catalogue.json and Fable's review of
