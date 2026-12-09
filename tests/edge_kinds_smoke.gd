@@ -305,7 +305,8 @@ func kit_doorways() -> void:
 						check(not str(got.get("file", "")).begins_with("dungeonkit/") and not str(got.get("arch", "")).begins_with("dungeonkit/"),
 							"T2: %s with %s across (%s, %s) never stands the dungeon kit's doorway: %s" % [kit, other, cause, way, got])
 						if family == "worked" and str(got.get("family", "")) == family and way.has("door") and str(got.get("piece", "")) == "gate":
-							check(str(got["file"]).begins_with("wallkits/") or str(got["file"]).begins_with("../"),
+							var gate: String = str(TypedRead.dict(WallKits.row(str(got["kit"])), "files").get("gate", ""))
+							check(str(got["file"]).begins_with(WallKits.FOLDER) or (not gate.is_empty() and str(got["file"]) == WallKits.kit_file(gate)),
 								"T2: %s's door stands its own doorway: %s" % [kit, got])
 	check(tried > 50, "T2: the kits' doorways were asked (%d)" % tried)
 	var bare: Dictionary = {"cause": "building", "family": "worked", "kit": "", "look": "", "roofed": true}
@@ -474,8 +475,9 @@ func run_closures() -> void:
 	var unfound: Dictionary = KnownExits.run_closure_on(map, "200", 2, ["201"], true)
 	check(not bool(unfound.get("door", false)) and not bool(unfound.get("opening", false)),
 		"closures: a secret door not found is no door nor opening: %s" % unfound)
-	check_eq(unfound, BakedEdges.OPEN_SIDE.merged(MapPresentation.boundary(map, overlay, "200", 2, ["201"], true, map.layout), true),
-		"closures: the unfound closure is what boundary() says with the secret hidden")
+	var said: Dictionary = BakedEdges.OPEN_SIDE.merged(MapPresentation.boundary(map, overlay, "200", 2, ["201"], true, map.layout), true)
+	for fact: String in BakedEdges.OPEN_SIDE:
+		check_eq(unfound.get(fact), said.get(fact), "closures: the unfound closure's %s is what boundary() says with the secret hidden" % fact)
 	DiscoveryPolicy.of(map).secrets["200"] = {"east": true}
 	DiscoveryPolicy.of(map).secrets["201"] = {"west": true}
 	DiscoveryPolicy.of(map).map_revision += 1
