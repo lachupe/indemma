@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 extends "res://tests/test_support.gd"
 
 # What a room stands under, and what that does to the light.

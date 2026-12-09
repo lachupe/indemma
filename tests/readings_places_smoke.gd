@@ -14,11 +14,12 @@ func run() -> void:
 	if map_path.is_empty():
 		end_test(1)
 		return
-	var map := MapCatalogue.new()
-	check(map.load_map(map_path), map.error)
-	var overlay := MapOverlay.new()
-	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
+		end_test(1)
+		return
+	var map: MapCatalogue = laid.catalogue
+	var overlay: MapOverlay = laid.overlay
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_PLACES_LAYER))
 	check(layer is Dictionary and (layer as Dictionary).get("rooms") is Dictionary, "The layer reads: %s" % OverlaySchema.READINGS_PLACES_LAYER)
 	if not layer is Dictionary:
