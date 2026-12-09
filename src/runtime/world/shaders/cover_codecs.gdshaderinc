@@ -124,11 +124,17 @@ const vec3 COVER_CRACKED_TINT = vec3(0.97, 0.96, 0.97);
 // cover_table(COVER_<NAME>_ROW, kind * COVER_<NAME>_WIDTH + column). Not const arrays: one read at a computed index is the whole
 // array copied in the compiled shader, at every read, and the land's shader compiled for half an hour or for ever on Intel's
 // driver (FIX.572; tests/test_shader_tables.py forbids them).
+#ifdef COVER_TABLES_HELD
+uniform float cover_held_tables[363];
+float cover_table(int row, int at) {
+	return cover_held_tables[(row == 9 ? 195 : 0) + at];
+}
+#else
 global uniform sampler2D cover_tables;
-// Table `row`'s value at `at` (row * width + column of its kind).
 float cover_table(int row, int at) {
 	return texelFetch(cover_tables, ivec2(at, row), 0).r;
 }
+#endif
 // One row a kind: layer A, layer B (-1 none), tint r, g, b, scale, bump, hue kept, roughness, grass family (1: the land's own grass, no patch).
 const int COVER_BASE_ROW = 0;
 const int COVER_BASE_WIDTH = 10;

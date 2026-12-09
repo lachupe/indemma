@@ -374,6 +374,8 @@ const EDGE_TABLE: Array = [
 ## The tables the land's shader reads, in the order of their rows in tables_texture() (cover_codecs.gdshaderinc COVER_*_ROW).
 const SHADER_TABLES: Array = [BASE_TABLE, STATE_TABLE, ACCENT_TABLE, ROAD_TABLE, ROAD_CONDITION_TABLE, FLOOR_TABLE, PEOPLE_TABLE, ROCK_TABLE, ROCK_TINT_TABLE, LAYER_TABLE, WARP_TABLE, PATCH_TABLE, FADE_TABLE, CROP_ROW_TABLE, EDGE_TABLE]
 
+const HELD_TABLES: Array = [ROAD_TABLE, LAYER_TABLE]
+
 ## The kind tables as the land's shader reads them (FIX.572): a float texture, one table a row (SHADER_TABLES), each kind's row
 ## laid out one after the other along it, as the global `cover_tables` (WorldTerrain). Not const arrays in the shader: a const
 ## array read at a computed index is copied whole at every read in the compiled shader, and the land's shader came out so big
@@ -393,6 +395,14 @@ static func tables_texture() -> ImageTexture:
 		for x: int in range(rows[y].size()):
 			image.set_pixel(x, y, Color(rows[y][x], 0.0, 0.0))
 	return ImageTexture.create_from_image(image)
+
+static func held_tables() -> PackedFloat32Array:
+	var flat := PackedFloat32Array()
+	for table: Array in HELD_TABLES:
+		for row: Array in table:
+			for value: float in row:
+				flat.append(value)
+	return flat
 
 static func base_kind_name(n: int) -> String:
 	return BASE_KINDS[n] if n >= 0 and n < BASE_KINDS.size() else "unknown"
