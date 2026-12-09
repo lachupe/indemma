@@ -27,6 +27,7 @@ KEY_COUNT = 128
 ACCENT_COUNT = 32
 STATE_COUNT = 8
 UNSEEN = 1 << 20
+PATCH_GRAIN_UNITS = 2.5
 
 CROP = np.zeros(32, bool)
 CROP[[cc.B[k] for k in cc.CROP_KINDS]] = True
@@ -90,17 +91,6 @@ def wander(pe, ps):
         we += (value_noise(qx + 3.1, qy + 8.3) - 0.5) * 2.0 * amp
         ws += (value_noise(qx + 41.9, qy + 12.7) - 0.5) * 2.0 * amp
     return we, ws
-
-
-def picture_noise(picture, u, v):
-    rows, cols = picture.shape
-    x, y = u * cols - 0.5, v * rows - 0.5
-    ix, iy = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64)
-    fx, fy = x - ix, y - iy
-    a, b = picture[iy % rows, ix % cols], picture[iy % rows, (ix + 1) % cols]
-    c, d = picture[(iy + 1) % rows, ix % cols], picture[(iy + 1) % rows, (ix + 1) % cols]
-    top, low = a + (b - a) * fx, c + (d - c) * fx
-    return (top + (low - top) * fy) / 255.0
 
 
 def smoothstep(e0, e1, x):
@@ -211,7 +201,7 @@ def edge_pull(window, r, r_u, pe, ps):
     return best, toward, kind
 
 
-def natural(window, pe, ps, r_u, noise, fade):
+def natural(window, pe, ps, r_u, fade):
     count = len(pe)
     mix = Mix(count)
     we, ws = wander(pe, ps)
@@ -234,7 +224,7 @@ def natural(window, pe, ps, r_u, noise, fade):
     rw4 = [(1.0 - t[:, 0]) * (1.0 - t[:, 1]), t[:, 0] * (1.0 - t[:, 1]), (1.0 - t[:, 0]) * t[:, 1], t[:, 0] * t[:, 1]]
     rw4 = [np.where(see, w, 0.0) for see, w in zip(see4, rw4)]
     rw_sum = np.sum(rw4, axis=0)
-    grain = (picture_noise(noise, pe / cc.PATCH_NOISE[0] + 0.71, ps / cc.PATCH_NOISE[0] + 0.23) - 0.5) * 2.0 * cc.PATCH_NOISE[1]
+    grain = (value_noise(pe / PATCH_GRAIN_UNITS + 0.71, ps / PATCH_GRAIN_UNITS + 0.23) - 0.5) * 2.0 * cc.PATCH_NOISE[1]
     pw4 = []
     for k, (x, s) in enumerate(at4):
         cls = reg4[k][..., 3] & cc.PATCH_MASK
@@ -369,12 +359,12 @@ def pack(mix):
     return out
 
 
-def at_points(window, pe, ps, noise, fade=0.0):
+def at_points(window, pe, ps, fade=0.0):
     pe, ps = np.asarray(pe, np.float64).ravel(), np.asarray(ps, np.float64).ravel()
     r_u = np.stack([pe / CELL + 0.5, ps / CELL + 0.5], -1)
     home = np.floor(r_u).astype(np.int64)
     crop = is_crop(window.read(window.base, home[:, 0], home[:, 1]))
-    wild, field = natural(window, pe, ps, r_u, np.asarray(noise, np.float64), fade), planted(window, r_u)
+    wild, field = natural(window, pe, ps, r_u, fade), planted(window, r_u)
     mix = Mix(len(pe))
     for name in ("kinds", "states", "bloom", "open", "total", "shares", "few", "seen"):
         setattr(mix, name, pick(crop, getattr(field, name), getattr(wild, name)))
@@ -391,9 +381,9 @@ def tile_window(window, tile_x, tile_s):
     return window.cut(tile_x * TILE_CELLS - REACH, tile_s * TILE_CELLS - REACH, side, side)
 
 
-def tile(window, tile_x, tile_s, noise, fade=0.0):
+def tile(window, tile_x, tile_s, fade=0.0):
     pe, ps = tile_points(tile_x, tile_s)
-    return at_points(tile_window(window, tile_x, tile_s), pe, ps, noise, fade).reshape(TILE, TILE, BYTES)
+    return at_points(tile_window(window, tile_x, tile_s), pe, ps, fade).reshape(TILE, TILE, BYTES)
 
 
 def split(points):
