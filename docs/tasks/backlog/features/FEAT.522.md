@@ -64,7 +64,7 @@ Dependencies: none to start (parallel with FEAT.521); blocks FEAT.523, FEAT.524,
 
 ## Handoff / resume
 
-Landed: Indemma 17c91669e4 (2026-12-05, land/nb1205l); libs 4975322c8c on indemma-libs main; MMapper f464c02eca on lachupe/mume3d.
+Landed: Indemma 17c91669e4 (2026-12-05, land/nb1205l); libs 4975322c8c on indemma-libs main; the MMapper half is the commit of the MMapper field below, on its branch mume3d.
 Updated: 2026-12-05 CET
 Commit: Indemma feat/fx-events-522 (this branch); the libs and the mapper commits are on the lines below.
 Libs: https://github.com/lachupe/indemma-libs.git feat/fx-events-522 4975322c8ccbc0cb092709e8c1cf50e6a9017e48
