@@ -156,7 +156,6 @@ func open_profiles() -> void:
 		WindowPlace.lift(ports.ui.profile_screen(), MapGate.CHARACTER_LIFT)
 		# The character select and the login window wait behind it: all stand in the middle of the screen.
 		ports.ui.profile_screen().visibility_changed.connect(session_controller.update_account_hold)
-		loading_panel.beside_of = ports.ui.profile_screen()
 	# Choosing needs the pointer, which looking out of the character's eyes has taken.
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)
@@ -184,7 +183,7 @@ func last_played_character() -> String:
 	var store: ProfileStore = ports.session.profiles()
 	if store == null or store.last_slug().is_empty():
 		return ""
-	return str(store.load_profile(store.last_slug()).get("character", ""))
+	return ProfileStore.plays_of(store.load_profile(store.last_slug()))
 
 func profile_name_for(character: String) -> String:
 	if ports.session.profiles() == null:
@@ -231,9 +230,7 @@ func on_profile_cancelled() -> void:
 func on_account_play(character: String) -> void:
 	if ports.session.profiles() == null:
 		return
-	var own: String = str(ports.session.profile().get("character", ""))
-	if own.is_empty():
-		own = str(ports.session.profile().get("name", ""))
+	var own: String = str(ports.session.profile().get("name", ""))
 	if not ports.session.profile().is_empty() and own.to_lower() == character.to_lower():
 		return
 	var found: Dictionary = ports.session.profiles().find_character(character)
@@ -405,19 +402,13 @@ func check_observed() -> void:
 		status = {}
 	var race_seen: String = str(status.get("race", ""))
 	var subrace_seen: String = str(status.get("subrace", ""))
-	var profile_name: String = str(ports.session.profile().get("name", ""))
-	var character: String = str(ports.session.profile().get("character", ""))
-	var own: String = character if not character.is_empty() else profile_name
+	var own: String = str(ports.session.profile().get("name", ""))
 	var doubts: PackedStringArray = []
 	if name_seen.to_lower() == own.to_lower():
 		var level_seen: Variant = status.get("level", 0)
 		var observed: Dictionary = {"name": name_seen, "race": race_seen, "subrace": subrace_seen,
 			"level": TypedRead.int_val(level_seen) if level_seen is float or level_seen is int else 0}
-		var changed: bool = observed != ports.session.profile().get("observed", {})
-		if character.is_empty():
-			ProfileStore.put_field(ports.session.profile(), "character", name_seen)
-			changed = true
-		if changed:
+		if observed != ports.session.profile().get("observed", {}):
 			ports.session.profiles().set_field_now(ports.session.profile(), "observed", observed)
 		var race_id: String = str(ports.session.profile().get("race", ""))
 		for word: String in [race_seen, subrace_seen]:

@@ -40,7 +40,7 @@ func run() -> void:
 	root.add_child(app)
 	await settle(5)
 	app.profiles = ProfileStoreScript.new(test_path("connected-profile"), false)
-	var idwar: Dictionary = app.profiles.create({"name": "Idwar", "character": "Idwar", "race": "man", "subrace": "eriadorian",
+	var idwar: Dictionary = app.profiles.create({"name": "Idwar", "race": "man", "subrace": "eriadorian",
 		"side": "free", "sex": "male", "class": "warrior", "avatar_id": AVATAR})
 	var ennor: Dictionary = app.profiles.create({"name": "Ennor", "race": "numenorean", "side": "free", "sex": "male",
 		"class": "mage", "avatar_id": "numenorean--mage--male--02"})

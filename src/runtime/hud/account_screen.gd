@@ -1033,7 +1033,7 @@ func hide_create() -> void:
 ## Why the name typed cannot be a MUME character's, or "".
 func check_name() -> String:
 	var typed: String = create_field.text.strip_edges()
-	var problem: String = "" if typed.is_empty() else ProfileStoreScript.character_problem(typed)
+	var problem: String = "" if typed.is_empty() else ProfileStoreScript.spelling_problem(typed)
 	create_problem.text = problem
 	create_problem.visible = not problem.is_empty()
 	return problem

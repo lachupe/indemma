@@ -778,7 +778,7 @@ func discovering(gate: String, inside: String) -> void:
 	go(gate)
 	await settle_scene()
 	var land: Array[String] = window.desired.duplicate()
-	app.profile = {"name": "Cache", "character": "Cache", "slug": "instance-cache-smoke", "mode": "explorer"}
+	app.profile = {"name": "Cache", "slug": "instance-cache-smoke", "mode": "explorer"}
 	var knowledge: ProfileKnowledge = app.knowledge
 	knowledge.persist = false
 	var known: Array[String] = [gate, inside, PONY_STREET]

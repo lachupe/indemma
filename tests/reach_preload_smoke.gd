@@ -759,7 +759,7 @@ func discovering() -> void:
 	if not await settle_reach("the window and its reach settling on the East Road"):
 		return
 	var east: Array[String] = line_from(ROAD, "east", 12)
-	app.profile = {"name": "Reach", "character": "Reach", "slug": "reach-preload-smoke", "mode": "explorer"}
+	app.profile = {"name": "Reach", "slug": "reach-preload-smoke", "mode": "explorer"}
 	var knowledge: ProfileKnowledge = app.knowledge
 	knowledge.persist = false
 	# What the profile knows: the rooms round the start and six rooms of the road east; not the road past them.

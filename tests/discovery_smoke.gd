@@ -218,7 +218,7 @@ func explorer_checks() -> void:
 	# The map editor's commands are a developer's (FEAT.77).
 	app.hud.menu.registry.set_developer(true)
 	await settle(4)
-	app.profile = {"name": "Explorer", "character": "Explorer", "slug": "discovery-test", "mode": "explorer"}
+	app.profile = {"name": "Explorer", "slug": "discovery-test", "mode": "explorer"}
 	app.startup_watch.finish_load({"catalogue": map, "overlay": MapOverlay.new(), "map_path": "synthetic.xml", "overlay_path": "", "stale": {}, "landmarks": LandmarkRegistry.read()})
 	await settle(4)
 	check(app.window.views.is_empty() and app.hud.info.title.text == "Undiscovered",

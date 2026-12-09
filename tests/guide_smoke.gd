@@ -146,6 +146,12 @@ func walk_rules(registry: MenuRegistry) -> void:
 	guide.press_key(key(KEY_LEFT))
 	check(guide.current() == guide.book.ids()[1], "the left arrow is Back")
 	check(guide.page == guide.book.ids()[1], "the page reached is kept")
+	check(guide.view.dots.clickable, "the walk's dots take a click")
+	guide.view.dot_pressed.emit(2)
+	check(guide.current() == guide.book.ids()[1], "a dot ahead skips no page of the first walk")
+	guide.view.dot_pressed.emit(0)
+	check(guide.current() == guide.book.ids()[0] and guide.page == guide.book.ids()[0], "a dot behind goes back to its page")
+	guide.next()
 	var resumed: Guide = make_guide(registry)
 	resumed.restore_settings(guide.settings())
 	resumed.at_start(backdrop)
@@ -182,6 +188,11 @@ func walk_rules(registry: MenuRegistry) -> void:
 	later.restore_settings(guide.settings())
 	later.at_start(backdrop)
 	check(later.mode == Guide.SLIDES, "a later start shows the slide show")
+	var far: int = later.order.size() - 1
+	later.view.dot_pressed.emit(far)
+	check(later.view.dots.clickable and later.at == far and later.mode == Guide.SLIDES, "a dot of the slide show turns to its page")
+	later.view.dot_pressed.emit(0)
+	check(later.at == 0, "and back to the first")
 	for at: int in range(later.order.size()):
 		later.at = at
 		later.show_at_page()
