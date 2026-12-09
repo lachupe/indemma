@@ -219,6 +219,7 @@ func bare_explorer() -> void:
 	app.add_child(items)
 	app.features.append(items)
 	feature = TradeWindowsScript.new()
+	feature.use_state(TradeState.new())
 	feature.bind_contexts(contexts_of(app))
 	root.add_child(app)
 	app.add_child(feature)

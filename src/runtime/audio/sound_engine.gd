@@ -4,6 +4,7 @@ extends Node
 const HEAD: float = 1.6
 const QUIET_ENV: String = "INDEMMA_SOUND"
 const QUIET_ARG: String = "--no-sound"
+const LOUD_ARG: String = "--sound"
 
 var settings: SoundSettings
 var silent: bool = false
@@ -12,17 +13,24 @@ var music: MusicPlayer = null
 var beds: BedPlayer = null
 var points: PointSounds = null
 var commands: CommandVoices = null
+var shots: ShotVoices = null
+var fights: FightSounds = null
+var notes: NotifySounds = null
+var spells: SpellSounds = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
 func _init(made: SoundSettings = null, quiet: bool = false) -> void:
 	name = "SoundEngine"
 	settings = made if made != null else SoundSettings.new()
-	silent = quiet or not settings.persist or quiet_asked()
+	silent = quiet or quiet_asked() or not (settings.persist or loud_asked())
 	settings.changed.connect(func(_key: StringName) -> void: apply())
 
 static func quiet_asked() -> bool:
 	return OS.get_environment(QUIET_ENV) == "0" or QUIET_ARG in OS.get_cmdline_user_args()
+
+static func loud_asked() -> bool:
+	return LOUD_ARG in OS.get_cmdline_user_args()
 
 func bind_contexts(contexts: Contexts) -> void:
 	_body = contexts.body
@@ -39,6 +47,19 @@ func bind_contexts(contexts: Contexts) -> void:
 	if commands == null:
 		commands = CommandVoices.new(self)
 		add_child(commands)
+	if shots == null:
+		shots = ShotVoices.new(self)
+		add_child(shots)
+		fights = FightSounds.new(shots)
+		add_child(fights)
+		fights.profile = func() -> Dictionary: return contexts.session.profiles().opened if contexts.session.profiles() != null else {}
+		notes = NotifySounds.new(shots)
+		add_child(notes)
+		spells = SpellSounds.new(shots)
+		add_child(spells)
+		spells.actor = func() -> EntityView: return contexts.ui.combat.actor if contexts.ui.combat != null else null
+	fights.bind(contexts.ui.combat, contexts.session.vitals)
+	spells.bind(contexts.ui.combat.fx if contexts.ui.combat != null else null)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
 
@@ -124,3 +145,7 @@ static func ear(body: Contexts.BodyContext, peeking: bool = false) -> Transform3
 func forget() -> void:
 	if commands != null:
 		commands.stop_all()
+	if shots != null:
+		shots.stop_all()
+		fights.forget()
+		spells.forget()

@@ -19,6 +19,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake import manifest, transform_edges  # noqa: E402
+from tools.python_test_timeout import run_godot  # noqa: E402
 
 MAP = os.path.join(ROOT, "tests", "fixtures", "ground_map")
 GIVEN = {"data/world/people.json", "data/world/people.var"}
@@ -35,7 +36,7 @@ def opened_files():
         cmd = transform_edges.producer(MAP, emit, {"view": os.path.join(tmp, "view.json")})
         env = dict(os.environ, LD_PRELOAD=shim, OPENTRACE_OUT=trace, OPENTRACE_EXE="godot",
                    OPENTRACE_SCRIPT=transform_edges.PRODUCER, INDEMMA_MAP_CHECK="0")
-        code = subprocess.call(cmd, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        code = run_godot(cmd, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
         if code == 75:
             return None
         if code != 0:
@@ -75,7 +76,7 @@ class NoLand(unittest.TestCase):
     def test_the_producer_refuses_the_land(self):
         with tempfile.TemporaryDirectory() as tmp:
             cmd = transform_edges.producer(MAP, os.path.join(tmp, "emit.json.gz"), {})
-            code = subprocess.call(cmd[3:], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            code = run_godot(cmd[3:], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
             if code == 75:
                 self.skipTest("no Godot slot came")
             self.assertEqual(code, 2)

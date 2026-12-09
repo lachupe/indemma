@@ -4,13 +4,19 @@ extends RefCounted
 const PATH: String = "res://data/audio/sound_catalogue.json"
 const FILES: String = "res://assets/sounds"
 const NIGHT: String = ".night"
+const ON: String = "on"
+const PART: String = "."
 
 var sounds: Dictionary = {}
 var folder: String = FILES
+var heard: Dictionary[String, String] = {}
 
 func _init(made: Dictionary = {}, files_folder: String = FILES) -> void:
 	sounds = made
 	folder = files_folder
+	for id: String in sounds:
+		for event: String in TypedRead.strings(entry(id), ON):
+			heard[event] = id
 
 static func shipped() -> SoundCatalogue:
 	var data: Variant = JsonFile.fixed(PATH)
@@ -49,6 +55,24 @@ func same_kind(id: String, other: String) -> bool:
 func path_of(id: String) -> String:
 	var held: PackedStringArray = files(id)
 	return folder.path_join(held[0]) if not held.is_empty() else ""
+
+func paths_of(id: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for held: String in files(id):
+		out.append(folder.path_join(held))
+	return out
+
+func heard_on(event: String) -> String:
+	var at: String = event
+	while not heard.has(at):
+		var cut: int = at.rfind(PART)
+		if cut < 0:
+			return ""
+		at = at.left(cut)
+	return heard[at]
+
+func number(id: String, field: String, otherwise: float) -> float:
+	return TypedRead.num(entry(id), field) if entry(id).has(field) else otherwise
 
 func bus_of(id: String) -> StringName:
 	return SoundMix.BUS_OF.get(TypedRead.text(entry(id), "bus"), SoundMix.WORLD)

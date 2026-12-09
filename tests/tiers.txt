@@ -802,6 +802,8 @@ front_stairs_smoke map
 sound_mix_smoke fast
 material_kinds_smoke fast
 spell_sounds_smoke map
+cast_stance_smoke map own
+caster_voice_smoke map
 guide_smoke fast
 music_fade_smoke fast
 music_player_smoke fast
@@ -819,3 +821,5 @@ bed_stingers_smoke fast
 warm_pick_smoke fast
 shipped_fonts_smoke fast
 main_thread_waits_smoke fast
+fight_sounds_smoke map
+spell_shots_smoke map

@@ -13,8 +13,8 @@ extends Node
 # - once each time the session state says a character is in the game (`game` "playing"), after
 #   login or a return from the menu;
 # - at once on a level-up (Char.StatusVars' level going up), for the new level's figures;
-# - after the experience changes, at most once every THROTTLE_MS and never while fighting
-#   (CharVitals.engaged()): a kill gives experience, and the request waits for the fight to end.
+# - after the experience changes, at most once every THROTTLE_MS; QuietRead's gate (FIX.714) holds it while a fight
+#   is in the room: a kill gives experience, and the request waits for the fight to end.
 #
 # `reader` is the one way out; the tests give it a recorder. The reply of a quiet request is not
 # read here: MMapper.Char.Level comes all the same. A request MMapper refuses is not sent again by
@@ -92,10 +92,8 @@ func ask() -> bool:
 	xp_due = false
 	return true
 
-## Whether an experience change may be asked about now: in the game, not fighting, and the last
-## request at least THROTTLE_MS ago.
+## Whether an experience change may be asked about now: in the game and the last request at least THROTTLE_MS ago.
 func may_ask_for_xp(now_ms: int) -> bool:
-	# A fight holds the request in QuietRead (the session's gate, FIX.714), not here.
 	if not xp_due or not playing or vitals == null:
 		return false
 	return last_sent_ms < 0 or now_ms - last_sent_ms >= THROTTLE_MS

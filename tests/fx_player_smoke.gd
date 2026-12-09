@@ -188,7 +188,7 @@ func director_checks_fx() -> void:
 	check(int(fx.played.get("cast/backfire", 0)) == 1 and not fx.holding(orc), "a backfire pops at the caster")
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "you", "detail": "heal"})
 	check(int(fx.played.get("affect/heal", 0)) == 1, "a heal rises round the one healed")
-	CombatBlows.clang(director, actor, orc)
+	CombatBlows.clang(director, {}, actor, orc)
 	check(int(fx.played.get("blow/clang", 0)) == 1, "a parry's clang throws its sparks through the fx layer")
 	await end_fight(room)
 

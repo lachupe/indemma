@@ -180,7 +180,7 @@ func run() -> void:
 		and spells.command_for({"name": "sleep"}, "troll") == "cast 'sleep' troll", "command_for, the one place a command is put together")
 
 	# -- Slots, and while the player cannot act --
-	check(skills.slots.is_empty() and skills.hint_of("bash").is_empty() and skills.entry_in_slot(1).is_empty() and skills.keys == null,
+	check(skills.slots.is_empty() and skills.hint_of("bash").is_empty() and skills.entry_in_slot(1).is_empty() and skills.bindings == null,
 		"a row alone has no slots and no key table")
 	skills.set_slots({"kick": 2, "no such": 3})
 	check(skills.slots == {"kick": 2} and skills.entry_in_slot(2).get("name") == "kick" and skills.hint_of("kick").is_empty()

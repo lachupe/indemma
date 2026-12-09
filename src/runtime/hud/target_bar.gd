@@ -204,11 +204,8 @@ var _shown: String = ""
 var _ground: StyleBox
 var _fight_ground: StyleBoxFlat
 
-## A palette switch repaints the two grounds in place (they are built once). Written only where a colour differs: a
-## StyleBox's change is a theme change once more, and writing it unconditionally recursed without end (a 24.8 GB gate
-## log, 2026-12-04).
-func _notification(what: int) -> void:
-	if what != NOTIFICATION_THEME_CHANGED or not _ground is StyleBoxFlat or _fight_ground == null:
+func repaint() -> void:
+	if not _ground is StyleBoxFlat or _fight_ground == null:
 		return
 	var ground := Color(HudStyle.ink(self, &"surface_corner"), HudFade.FIGHT_PILL_ALPHA)
 	var edge := Color(HudStyle.ink(self, &"danger"), 0.7)
@@ -222,6 +219,7 @@ func _notification(what: int) -> void:
 
 func _init() -> void:
 	name = "TargetBar"
+	HudStyle.on_theme(self, repaint)
 	_ground = HudStyle.soft_panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.FIGHT_PILL_ALPHA), HudStyle.ROUND, 4.0, 2.0)
 	# The same ground with a thin edge in the danger colour, in a fight: the margins are the ground's, so nothing moves.
 	_fight_ground = _ground.duplicate() as StyleBoxFlat

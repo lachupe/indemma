@@ -19,7 +19,7 @@ check fails on:
   - a key bound twice, a mob key data/mobs/mobs.json lacks, a notable key data/mobs/notables.json lacks;
   - a bound model that the library lacks or that is not in the release set (the release would draw the generic body);
   - a model also named for a bound key elsewhere: a hand entry's `model` in mobs.json or a bound notable's `models`
-    (two writers of one fact);
+    in notables.json or a copy in its form (NOTABLE_COPIES: the demo studio's proposals) (two writers of one fact);
   - a shadow: a notable name that is a mob key whose drawn model (its binding, else its hand entry's) differs from the
     notable's binding, or a bound mob key that a notable with another model names (the hand entry wins in play);
   - a model the user made for a mob (a pack whose provenance author says "made by the user") that neither a binding nor
@@ -40,6 +40,7 @@ sys.path.insert(0, HERE)
 TABLE = "data/mobs/made_for.json"
 MOBS = "data/mobs/mobs.json"
 NOTABLES = "data/mobs/notables.json"
+NOTABLE_COPIES = ("data/demo/smob_proposals.json",)
 PROVENANCE = "data/asset-provenance.json"
 RES = "res://"
 MADE_BY_USER = "made by the user"
@@ -55,6 +56,11 @@ def name_key(name):
     return re.sub(r"^(a|an|the)\s+", "", name.strip().lower())
 
 
+def notable_copies(root):
+    """{path: notables} of every table in notables.json's form besides it."""
+    return {rel: load(root, rel)["notables"] for rel in NOTABLE_COPIES}
+
+
 def made_by_user(root):
     """{res path: pack id} of every model of a pack the user made per mob (its provenance author says so)."""
     out = {}
@@ -66,7 +72,7 @@ def made_by_user(root):
     return out
 
 
-def table_problems(root, table, mobs, notables, made, released):
+def table_problems(root, table, mobs, notables, made, released, copies=None):
     """The check's failures, as text lines. `released`: set of checkout paths the release holds, or None (not checked)."""
     fails = []
     by_mob, by_notable = {}, {}
@@ -99,6 +105,11 @@ def table_problems(root, table, mobs, notables, made, released):
             elif notables[k].get("models"):
                 fails.append("notable %r: %s names models %s for a notable bound to %s: one writer (drop them there)" % (
                     k, NOTABLES, notables[k]["models"], rel))
+    for rel_copy, rows in sorted((copies or {}).items()):
+        for k, e in sorted(rows.items()):
+            if k in by_notable and e.get("models"):
+                fails.append("notable %r: %s names models %s for a notable bound to %s: one writer (drop them there)" % (
+                    k, rel_copy, e["models"], by_notable[k][len(RES):]))
     # Shadows: what play draws for a name a notable gives, against the notable's own model.
     for nk, e in sorted(notables.items()):
         own = by_notable.get(nk) or (e.get("models") or [""])[0]
@@ -164,7 +175,7 @@ def cmd_check(a):
     mobs = load(root, MOBS)["mobs"]
     notables = load(root, NOTABLES)["notables"]
     released = released_files(root)
-    fails = table_problems(root, table, mobs, notables, made_by_user(root), released)
+    fails = table_problems(root, table, mobs, notables, made_by_user(root), released, notable_copies(root))
     n_mobs = sum(len(b.get("mobs", [])) for b in table.get("bindings", []))
     n_not = sum(len(b.get("notables", [])) for b in table.get("bindings", []))
     for f in fails:

@@ -154,6 +154,8 @@ def add_brief(record, brief):
 
 
 ABSOLUTE = re.compile(r'(^|[\s"\'])/(home|Users|tmp|mnt)/')
+SILHOUETTE_FILE = re.compile(r'"(?:res://assets/creatures/)?silhouettes/([a-z_]+)\.tscn"')
+SILHOUETTE_PREFIX = 'silhouette:'
 
 
 def check(record, thing_id=None, game_keys=None):
@@ -179,6 +181,10 @@ def check(record, thing_id=None, game_keys=None):
         subject = {}
     if game_keys is not None and subject.get('db') in GAME_DBS and subject.get('key') not in game_keys.get(subject['db'], ()):
         problems.append('%s has no %r any more (a rename? put the old key in aliases)' % (subject['db'], subject.get('key')))
-    if ABSOLUTE.search(json.dumps(record, ensure_ascii=False)):
+    text = json.dumps(record, ensure_ascii=False)
+    if ABSOLUTE.search(text):
         problems.append('a machine path in the record')
+    for shape in sorted(set(SILHOUETTE_FILE.findall(text))):
+        problems.append('silhouettes/%s.tscn: a silhouette is named %s%s since PERF.3 (CreatureCatalogue)' % (
+            shape, SILHOUETTE_PREFIX, shape))
     return problems

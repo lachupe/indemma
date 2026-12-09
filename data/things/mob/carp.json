@@ -43,7 +43,7 @@
     "now": {
      "archetype": "fish",
      "how": "name",
-     "model": "silhouettes/fish.tscn"
+     "model": "silhouette:fish"
     },
     "race": "fish",
     "room": [

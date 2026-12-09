@@ -17,8 +17,9 @@ extends "res://tests/test_support.gd"
 # floor, replacing the lowest figure seen, in the session and in the next one; that the XP line
 # turns reddish while only travel points are lacking, with the TP figures in the tooltip, and does
 # not where a figure is missing or the reply is about another level; and CharLevelRequest: asked
-# once on entering the game, at once on a level-up, after experience at most every 45 s and never
-# in a fight, and through a sender that does not echo (input_routing_smoke checks the transcript).
+# once on entering the game, at once on a level-up, after experience at most every 45 s (a fight holds it in
+# QuietRead's gate, FIX.714: auto_gate_smoke), and through a sender that does not echo (input_routing_smoke checks the
+# transcript).
 #
 #   ./run.sh --headless --script tests/xp_floor_smoke.gd
 #
@@ -329,7 +330,7 @@ func request_checks() -> void:
 	check(sent == [LevelRequest.REQUEST] and not request.entry_due, "driving: asked once on entering the game: %s" % str(sent))
 	request.on_session_state(state.merged({"game": "playing"}))
 	check(sent.size() == 1, "and only once")
-	# Experience: waits out the throttle, and the fight.
+	# Experience: waits out the throttle.
 	v.receive("Char.StatusVars", {"level": 10, "next-level-xp": 1000})
 	v.receive("Char.Vitals", {"xp": 5000})
 	check(not request.xp_due, "the first experience figure is not a change")
@@ -338,12 +339,9 @@ func request_checks() -> void:
 	check(request.xp_due and not request.may_ask_for_xp(now), "a change right after a request waits for the throttle")
 	check(request.may_ask_for_xp(request.last_sent_ms + LevelRequest.THROTTLE_MS), "and may go %d s after it" % (LevelRequest.THROTTLE_MS / 1000))
 	check(not request.may_ask_for_xp(request.last_sent_ms + LevelRequest.THROTTLE_MS - 1000), "not a second before")
-	v.receive("Char.Vitals", {"opponent": "a burly orc"})
-	check(not request.may_ask_for_xp(request.last_sent_ms + LevelRequest.THROTTLE_MS), "never in a fight")
-	v.receive("Char.Vitals", {"opponent": ""})
 	request.last_sent_ms -= LevelRequest.THROTTLE_MS
 	request._process(0.0)
-	check(sent.size() == 2 and not request.xp_due, "after the fight and the throttle it goes, once: %d" % sent.size())
+	check(sent.size() == 2 and not request.xp_due, "after the throttle it goes, once: %d" % sent.size())
 	request._process(0.0)
 	check(sent.size() == 2, "and not again without another change")
 	# A level-up: at once, throttle or not, fight or not.

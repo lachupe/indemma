@@ -595,6 +595,12 @@ class MapContext extends RefCounted:
 	func start_progress() -> float:
 		return float(host_start_progress.call()) if host_start_progress.is_valid() else 1.0
 
+	static func wait_words(ready: Callable, progress: Callable) -> String:
+		if not ready.is_valid() or bool(ready.call()):
+			return ""
+		var done: float = clampf(float(progress.call()) if progress.is_valid() else 0.0, 0.0, 0.99)
+		return "Preparing the world · %d %%" % floori(done * 100.0)
+
 	func set_catalogue(catalogue: MapCatalogue) -> void:
 		if host_set_catalogue.is_valid(): host_set_catalogue.call(catalogue)
 

@@ -118,6 +118,8 @@ class LayoutEditorServerTests(unittest.TestCase):
         self.assertEqual(first, {
             **document,
             "name": "first-draft_1",
+            "tickets": [],
+            "handed_over": None,
             "saved": first["saved"],
             "touching_exits": [{"from": WEST, "to": EAST, "dir": "e", "ud": False, "touching": True}],
             "sized_rooms": [],
@@ -127,17 +129,37 @@ class LayoutEditorServerTests(unittest.TestCase):
         status, second = self.request("PUT", "/api/drafts/second", {**document, "moves": []})
         self.assertEqual(status, 200)
         self.assertEqual(self.request("GET", "/api/drafts"), (200, [
-            {"name": "second", "open": DISPLAY, "saved": second["saved"], "moves": 0},
-            {"name": "first-draft_1", "open": DISPLAY, "saved": first["saved"], "moves": 1},
+            {"name": "second", "open": DISPLAY, "saved": second["saved"], "moves": 0, "tickets": [], "handed_over": None},
+            {"name": "first-draft_1", "open": DISPLAY, "saved": first["saved"], "moves": 1, "tickets": [],
+             "handed_over": None},
         ]))
         drafts = self.editor.drafts
         self.assertEqual(sorted(path.name for path in drafts.iterdir()), ["first-draft_1.json", "second.json"])
         self.assertEqual(json.loads((drafts / "first-draft_1.json").read_text(encoding="utf-8")), first)
 
-        status, updated = self.request("PUT", "/api/drafts/first-draft_1", {**first, "note": "Revised"})
+        status, updated = self.request("PUT", "/api/drafts/first-draft_1", {**document, "note": "Revised"})
         self.assertEqual(status, 200)
         self.assertNotEqual(updated["saved"], first["saved"])
         self.assertEqual(self.request("GET", "/api/drafts/first-draft_1"), (200, updated))
+
+    def test_a_draft_is_handed_over_with_its_tickets(self):
+        records = self.editor.root / "docs/tasks/backlog/mapedits"
+        records.mkdir(parents=True, exist_ok=True)
+        for number in (7, 12):
+            (records / f"MAPEDIT.{number}.md").write_text("# ledge\n", encoding="utf-8")
+        document = {"open": DISPLAY, "frame": self.open_layout()["frame"], "note": "", "words": "",
+                    "moves": [move(EAST, 0.25)], "tickets": "MAPEDIT.7, 12 7", "handed_over": True}
+        status, draft = self.request("PUT", "/api/drafts/ledge", document)
+        self.assertEqual(status, 200)
+        self.assertEqual(draft["tickets"], ["MAPEDIT.7", "MAPEDIT.12"])
+        self.assertEqual(draft["handed_over"], draft["saved"])
+        self.assertEqual(self.request("GET", "/api/drafts")[1][0]["handed_over"], draft["saved"])
+        status, again = self.request("PUT", "/api/drafts/ledge", {**document, "handed_over": False})
+        self.assertIsNone(again["handed_over"])
+        for change in ({"tickets": "MAPEDIT.99"}, {"tickets": "ledge"}, {"tickets": ""}, {"moves": []}):
+            status, error = self.request("PUT", "/api/drafts/refused", {**document, **change})
+            self.assertEqual(status, 400, change)
+            self.assertIn("error", error)
 
     def test_room_details_read_the_map_seed_and_shared_annotations(self):
         status, details = self.request("GET", "/api/room?" + urlencode({"key": WEST}))

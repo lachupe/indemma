@@ -34,7 +34,7 @@
     "now": {
      "archetype": "beast",
      "how": "name",
-     "model": "silhouettes/mound.tscn"
+     "model": "silhouette:mound"
     },
     "race": "animal",
     "room": [],

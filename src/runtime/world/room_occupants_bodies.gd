@@ -162,13 +162,11 @@ static func dressed(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
 static func appearance_for(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
 	return SpiderComfort.swapped(occ.database, mob, own_appearance(occ, mob))
 
-## What a creature is drawn as by its own looks, whatever Settings > Comfort says (appearance_for()).
 static func own_appearance(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
 	var identity: String = RoomChars.identity(mob)
 	var choice: Dictionary = {} if occ.database == null or RoomChars.is_player(mob) \
 		else occ.database.assignment(MobDatabase.key_of(str(mob.get("name", ""))), str(mob.get("desc", "")))
 	if choice.is_empty():
-		## Hook: appearance_hooks, after a hand's choice and before the catalogue reads the name.
 		for hook: Callable in occ.appearance_hooks:
 			var answer: Variant = hook.call(mob, identity)
 			if answer is Dictionary and not (answer as Dictionary).is_empty():
@@ -187,7 +185,9 @@ static func own_appearance(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
 	var appearance: Dictionary = occ.catalogue.appearance_of(archetype, identity) if not archetype.is_empty() \
 		else occ.catalogue.resolve(identity)
 	appearance = CreatureCatalogue.with_choice(appearance, choice)
-	appearance["by_hand"] = true
+	appearance["by_hand"] = MobDatabase.chosen_by_hand(choice)
+	if choice.has("made_for"):
+		appearance["made_for"] = str(choice["made_for"])
 	return appearance
 
 ## Draws again everyone filed under `key`, after a hand changed which body it gets. Only the body

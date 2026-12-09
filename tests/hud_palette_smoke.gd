@@ -371,6 +371,29 @@ func swap() -> void:
 	await process_frame
 	check(near(box.bg_color, UiTheme.colour(first, &"surface_dense")) and near(warned.get_theme_color(&"font_color"),
 		UiTheme.colour(first, &"warning")), "and back")
+	var both := Button.new()
+	HudStyle.soft_button(both, "Door")
+	layer.add_child(both)
+	HudStyle.tint(both, &"title")
+	HudStyle.follow(both, [&"font_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"warning"), 0.5))
+	palette.set_preset(other)
+	palette.apply(root)
+	await process_frame
+	check(near(both.get_theme_color(&"font_color"), Color(UiTheme.colour(other, &"warning"), 0.5)),
+		"a button tinted and then followed has one colour writer, the last: it shows the follow's colour after a switch")
+	HudStyle.tint(both, &"title")
+	palette.reset()
+	palette.apply(root)
+	await process_frame
+	check(near(both.get_theme_color(&"font_color"), UiTheme.colour(first, &"title")), "and tinted again, the tint's")
+	var runs: Array[int] = [0]
+	var flip := Label.new()
+	layer.add_child(flip)
+	HudStyle.on_theme(flip, func() -> void:
+		runs[0] += 1
+		flip.add_theme_color_override(&"font_color", Color(randf(), randf(), randf())))
+	flip.add_theme_constant_override(&"outline_size", 1)
+	check(runs[0] == 1, "a theme writer whose every run writes a new colour runs once for one change, never re-entered: %d runs" % runs[0])
 	layer.queue_free()
 
 	root.size = Vector2i(1920, 1080)

@@ -1,0 +1,296 @@
+# tier: map
+extends "res://tests/combat_smoke.gd"
+
+var PATH: String = test_path("fight-sounds-smoke.cfg")
+
+func run() -> void:
+	place_checks()
+	event_checks()
+	stagger_checks()
+	hurt_checks()
+	await tell_checks()
+	await blow_checks()
+	await burst_checks()
+	await voice_checks()
+	await cap_checks()
+	print("fight sounds smoke " + ("FAILED" if failed else "OK"))
+	end_test(1 if failed else 0)
+
+func made_engine() -> SoundEngine:
+	var engine := SoundEngine.new(SoundSettings.new(PATH, false), true)
+	root.add_child(engine)
+	engine.shots = ShotVoices.new(engine)
+	engine.add_child(engine.shots)
+	engine.shots.set_process(false)
+	engine.shots.rng.seed = 532
+	return engine
+
+func place_checks() -> void:
+	var ear := Vector3(1.0, 1.6, 1.0)
+	var none: SoundPlace.Place = SoundPlace.none()
+	var struck: SoundPlace.Place = SoundPlace.point(ear)
+	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.BACK, Vector3.FORWARD]:
+		var from: SoundPlace.Place = SoundPlace.point(ear + side * 3.0 + Vector3.UP * 2.0)
+		var place: SoundPlace.Place = SoundPlace.of_contact(ear, true, from, struck)
+		check(place.placed and place.at.is_equal_approx(ear + side * SoundPlace.TOWARDS),
+			"a blow on the listener sounds %.1f towards its attacker, level with the ear: %s" % [SoundPlace.TOWARDS, place.at])
+	check(not SoundPlace.of_contact(ear, true, none, struck).placed, "a blow on the listener from nobody has no direction")
+	check(not SoundPlace.of_contact(ear, true, SoundPlace.point(ear + Vector3.UP), struck).placed,
+		"nor one from straight above")
+	var other: SoundPlace.Place = SoundPlace.point(Vector3(5.0, 0.0, 0.0))
+	check(SoundPlace.of_contact(ear, false, none, other) == other, "a blow on another sounds at the one struck")
+	check(SoundPlace.of_contact(ear, false, other, none) == other, "with nobody struck, at the attacker")
+	check(not SoundPlace.of_contact(ear, false, none, none).placed, "with neither, at the listener")
+
+func event_checks() -> void:
+	var made := SoundCatalogue.new({
+		"hit": {"on": ["blow.hit", "blow.hit.whip"], "files": ["a.ogg"]},
+		"hard": {"on": ["blow.hard"], "files": ["b.ogg"]},
+		"shatter": {"on": ["blow.hard.shatter"], "files": ["c.ogg"]},
+	})
+	check(made.heard_on("blow.hit.slash") == "hit" and made.heard_on("blow.hit.") == "hit", "an event with no sound of its own takes its kind's")
+	check(made.heard_on("blow.hard.shatter") == "shatter" and made.heard_on("blow.hard.crush") == "hard",
+		"a shatter has its own sound where one is named, else the hard blow's")
+	check(made.heard_on("tell.group").is_empty(), "an event nothing names is silent")
+
+func stagger_checks() -> void:
+	check(ShotVoices.staggered(1.0, 0.05) == 0.0, "a sound after its gap starts at once")
+	check(is_equal_approx(ShotVoices.staggered(0.02, 0.05), 0.03), "one inside the gap waits for it")
+	check(ShotVoices.staggered(0.0, 0.08) <= ShotVoices.STAGGER_MOST, "never longer than the most")
+	check(ShotVoices.staggered(0.1, 1.0) < 0.0, "one that would wait longer is merged into the first")
+
+func hurt_checks() -> void:
+	check(FightSounds.fall_kind(100.0, 96.0, 100.0) == FightSounds.Hurt.PLAIN, "a small fall is a plain hurt")
+	check(FightSounds.fall_kind(100.0, 84.0, 100.0) == FightSounds.Hurt.HEAVY, "a sixth of the pool at once is heavy")
+	check(FightSounds.fall_kind(48.0, 44.0, 100.0) == FightSounds.Hurt.HEAVY, "crossing down into a worse word is heavy")
+	check(FightSounds.fall_kind(98.0, 94.0, 100.0) == FightSounds.Hurt.PLAIN, "above the first bad word a crossing is plain")
+	check(FightSounds.fall_kind(50.0, 60.0, 100.0) == FightSounds.Hurt.NONE, "healing is no hurt")
+	check(FightSounds.fall_kind(-1.0, 60.0, 100.0) == FightSounds.Hurt.NONE, "the first reading is no hurt")
+	check(FightSounds.hurt_of(FightSounds.Hurt.HEAVY, 0.4) == FightSounds.Hurt.NONE, "a fall beside a blow is the blow's sound")
+	check(FightSounds.hurt_of(FightSounds.Hurt.HEAVY, -0.3) == FightSounds.Hurt.NONE, "also with the blow still in the air")
+	check(FightSounds.hurt_of(FightSounds.Hurt.PLAIN, 5.0) == FightSounds.Hurt.PLAIN, "a fall with no blow sounds")
+
+func tell_checks() -> void:
+	check(NotifySounds.tell_heard(SoundSettings.TELL_IDLE, false, 0.0), "a tell sounds with the window in the background")
+	check(NotifySounds.tell_heard(SoundSettings.TELL_IDLE, true, NotifySounds.IDLE_AFTER), "and after a minute without input")
+	check(not NotifySounds.tell_heard(SoundSettings.TELL_IDLE, true, 5.0), "not while the player is at the keys")
+	check(NotifySounds.tell_heard(SoundSettings.TELL_ALWAYS, true, 0.0), "always, when set so")
+	check(not NotifySounds.tell_heard(SoundSettings.TELL_NEVER, false, 999.0), "never, when set so")
+	var engine: SoundEngine = made_engine()
+	var notes := NotifySounds.new(engine.shots)
+	engine.add_child(notes)
+	var now: Array[float] = [100.0]
+	notes.clock = func() -> float: return now[0]
+	notes.focused = func() -> bool: return false
+	await settle()
+	check(notes.tell() and engine.shots.sounding() == 1, "a tell in the background sounds")
+	check(not notes.tell() and engine.shots.sounding() == 1, "its second copy, markup then GMCP, is the same sound")
+	check(engine.shots.flats.any(func(voice: ShotVoices.Voice) -> bool: return voice.shot != null and voice.flat.bus == SoundMix.NOTIFY),
+		"on the notifications' bus, with no place")
+	engine.shots.clock += 0.01
+	check(notes.group_tell() and engine.shots.sounding() == 2, "a group tell has its own sound beside the tell's")
+	engine.settings.set_value(SoundSettings.TELL, "sometimes", false)
+	check(engine.settings.choice(SoundSettings.TELL) == SoundSettings.TELL_IDLE, "a tell setting that is no choice is the default")
+	engine.queue_free()
+	await settle()
+
+func bound(room: Dictionary) -> SoundEngine:
+	var engine: SoundEngine = made_engine()
+	engine.fights = FightSounds.new(engine.shots)
+	engine.add_child(engine.fights)
+	engine.fights.bind(room["director"], room["vitals"])
+	var actor: EntityView = room["actor"]
+	engine.listener.global_position = actor.global_position + Vector3.UP * SoundEngine.HEAD
+	return engine
+
+func sounding(engine: SoundEngine) -> Array[ShotVoices.Shot]:
+	var out: Array[ShotVoices.Shot] = []
+	for voice: ShotVoices.Voice in engine.shots.voices():
+		if voice.shot != null:
+			out.append(voice.shot)
+	return out
+
+func ids_of(shots: Array[ShotVoices.Shot]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for shot: ShotVoices.Shot in shots:
+		out.append(shot.id)
+	out.sort()
+	return out
+
+func blow_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var actor: EntityView = room["actor"]
+	var orc: EntityView = room["occupants"].views[10]
+	var engine: SoundEngine = bound(room)
+	var ear: Vector3 = engine.listener.global_position
+	var swings: Array[Dictionary] = []
+	var contacts: Array[Dictionary] = []
+	director.blow_swung.connect(func(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching: bool) -> void:
+		var shot: ShotVoices.Shot = engine.fights.swing_shot(event, attacker, defender, lands, catching, 0)
+		swings.append({"event": event, "lands": lands, "shot": shot}))
+	director.blow_contact.connect(func(event: Dictionary, attacker: EntityView, defender: EntityView, _catching: bool) -> void:
+		contacts.append({"event": event, "shots": engine.fights.contact_shots(event, attacker, defender)}))
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": "a burly orc", "target": "you",
+		"verb": "slash", "part": "body", "severity": "extremely hard"})
+	await impact(director)
+	check(swings.size() == 1 and contacts.size() == 1, "a hit is one swing and one contact: %d, %d" % [swings.size(), contacts.size()])
+	var swing: ShotVoices.Shot = swings[0]["shot"]
+	check(swing != null and swing.id == "fight.swing" and swing.place.placed, "the orc's swing sounds from the orc")
+	check(swing.span > 0.0 and swing.span <= float(swings[0]["lands"]) - FightSounds.SWING_EARLY + 0.001,
+		"and is over before the blow lands: %.2f of %.2f" % [swing.span, float(swings[0]["lands"])])
+	var hit: Array[ShotVoices.Shot] = contacts[0]["shots"]
+	check(ids_of(hit) == PackedStringArray(["fight.hit.heavy", "fight.hit.slash", "fight.hurt"]),
+		"a hard slash on the player is the blade, the heavy layer and the hurt: %s" % [ids_of(hit)])
+	var towards: Vector3 = orc.global_position - ear
+	towards.y = 0.0
+	check(hit[0].place.placed and hit[0].place.at.is_equal_approx(ear + towards.normalized() * SoundPlace.TOWARDS),
+		"placed towards the orc from the ear")
+	check(not hit[2].place.placed, "the hurt is the player's own body: no place")
+	var shattering: Dictionary = {"kind": "blow", "outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "pound",
+		"effect": "shatter"}
+	check(ids_of(engine.fights.contact_shots(shattering, actor, orc)) == PackedStringArray(["fight.hit.crush", "fight.hit.shatter"]),
+		"a blow that shatters has the breaking layer, not the heavy one")
+	swings.clear()
+	contacts.clear()
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "miss", "actor": "you", "target": "a burly orc",
+		"verb": "pierce", "part": "body"})
+	await impact(director)
+	check(swings.size() == 1 and contacts.is_empty(), "a miss is the swing with nothing after it")
+	check(swings[0]["shot"] != null and not (swings[0]["shot"] as ShotVoices.Shot).place.placed, "the player's own swing has no place")
+	swings.clear()
+	for outcome: Array in [["parry", "", "fight.parry"], ["parry", "block", "fight.block"], ["dodge", "", "fight.dodge"],
+			["dodge", "shimmer", "fight.dodge"]]:
+		contacts.clear()
+		feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": outcome[0], "detail": outcome[1], "actor": "you",
+			"target": "a burly orc", "verb": "pierce", "part": "body"})
+		await impact(director)
+		check(contacts.size() == 1 and ids_of(contacts[0]["shots"]) == PackedStringArray([outcome[2]]),
+			"a %s %s is %s: %s" % [outcome[0], outcome[1], outcome[2], contacts])
+	contacts.clear()
+	swings.clear()
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": "a tall man", "target": "a burly orc",
+		"verb": "pound", "part": "body"})
+	await impact(director)
+	var others: Array[ShotVoices.Shot] = contacts[0]["shots"]
+	check(ids_of(others) == PackedStringArray(["fight.hit.crush"]) and others[0].place.at.is_equal_approx(SoundPlace.figure(orc).at),
+		"a stranger's blow on the orc sounds at the orc")
+	check(others[0].rank < hit[0].rank and others[0].gain_db < hit[0].gain_db + FightSounds.OTHERS_DB + 6.0,
+		"lower and quieter than a blow on the player")
+	var stranger: Dictionary = {"kind": "blow", "outcome": "hit", "actor": "a tall man", "target": "a burly orc", "verb": "pound"}
+	check(engine.fights.swing_shot(stranger, room["occupants"].views[11], orc, 0.3, false, FightSounds.BUSY + 1) == null,
+		"a stranger's swing is dropped while the fight is loud")
+	check(engine.fights.swing_shot({"actor": "you"}, actor, orc, 0.3, false, FightSounds.BUSY + 1) != null, "the player's never")
+	check(engine.fights.swing_shot({"actor": "you"}, actor, orc, 0.3, true, 0) == null, "no swing while catching up")
+	contacts.clear()
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": "you", "target": "a burly orc",
+		"detail": "fireball"})
+	await impact(director)
+	check(contacts.is_empty(), "a spell's hit never sounds as a blow")
+	check(not sounding(engine).is_empty() or engine.shots.last.size() > 0, "the blows played on the pool")
+	engine.queue_free()
+	await end_fight(room)
+
+func burst_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var orc: EntityView = room["occupants"].views[10]
+	var engine: SoundEngine = bound(room)
+	engine.fights.set_process(false)
+	engine.shots.stop_all()
+	engine.shots.clock = 100.0
+	engine.fights.on_contact({"outcome": "dodge", "actor": "you", "target": "a burly orc"}, room["actor"], orc, true)
+	engine.fights.on_contact({"outcome": "hit", "actor": "a burly orc", "target": "you", "verb": "slash"}, orc, room["actor"], true)
+	engine.fights.on_contact({"outcome": "dodge", "actor": "you", "target": "a burly orc"}, room["actor"], orc, true)
+	check(sounding(engine).is_empty(), "a burst catching up waits for its frame")
+	engine.fights.tick()
+	check(ids_of(sounding(engine)) == PackedStringArray(["fight.hit.slash", "fight.hurt"]),
+		"and plays only its most important contact: %s" % [ids_of(sounding(engine))])
+	engine.queue_free()
+	await end_fight(room)
+
+func voice_checks() -> void:
+	check(FightSounds.voice_of({}) == "man", "with no profile the voice is the man's")
+	check(FightSounds.voice_of({"sex": "female", "side": "free"}) == "woman.free", "a woman of the west side")
+	check(FightSounds.voice_of({"sex": "female", "side": "shadow"}) == "woman.shadow", "a woman of the dark side")
+	check(FightSounds.cry_due(false, 3.0) and not FightSounds.cry_due(false, 1.5), "a cry rests %.1f s" % FightSounds.CRY_REST)
+	check(FightSounds.cry_due(true, 1.5) and not FightSounds.cry_due(true, 0.5), "a scream rests %.1f s" % FightSounds.SCREAM_REST)
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var orc: EntityView = room["occupants"].views[10]
+	var engine: SoundEngine = bound(room)
+	var fights: FightSounds = engine.fights
+	var time: Array[float] = [100.0]
+	fights.set_process(false)
+	fights.clock = func() -> float: return time[0]
+	var heard: Dictionary[String, String] = {}
+	for played: Dictionary in [{"sex": "male", "side": "free"}, {"sex": "male", "side": "shadow"}, {"sex": "female", "side": "free"},
+			{"sex": "female", "side": "shadow"}]:
+		fights.profile = func() -> Dictionary: return played
+		heard[FightSounds.voice_of(played)] = fights.cry_shot(false).id + " " + fights.cry_shot(true).id
+	check(heard["man.free"] == heard["man.shadow"] and heard["man.free"] == "voice.man.cry voice.man.scream",
+		"one man's voice for every race: %s" % [heard])
+	check(heard["woman.free"] == "voice.woman.cry voice.woman.scream", "the west side's women have theirs: %s" % heard["woman.free"])
+	check(heard["woman.shadow"] == "voice.woman_dark.cry voice.woman_dark.scream",
+		"the dark side's women have theirs: %s" % heard["woman.shadow"])
+	fights.profile = func() -> Dictionary: return {"sex": "female", "side": "free"}
+	var blow: Dictionary = {"outcome": "hit", "actor": "a burly orc", "target": "you", "verb": "slash"}
+	engine.shots.stop_all()
+	fights.on_contact(blow, orc, room["actor"], false)
+	check(ids_of(sounding(engine)).has("voice.woman.cry"), "a blow on you makes your character cry out: %s" % [ids_of(sounding(engine))])
+	engine.shots.stop_all()
+	time[0] += 1.0
+	fights.on_contact(blow, orc, room["actor"], false)
+	check(not ids_of(sounding(engine)).has("voice.woman.cry"), "not again within the rest")
+	engine.shots.stop_all()
+	fights.on_contact({"outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "slash"}, room["actor"], orc, false)
+	time[0] += 5.0
+	fights.on_contact({"outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "slash"}, room["actor"], orc, false)
+	check(not Array(ids_of(sounding(engine))).any(func(id: String) -> bool: return id.begins_with("voice.")), "your own blows make no cry")
+	engine.shots.stop_all()
+	fights.cried = -INF
+	fights.play_hurt(FightSounds.Hurt.HEAVY)
+	check(ids_of(sounding(engine)).has("voice.woman.scream"), "a heavy fall with no blow is a scream: %s" % [ids_of(sounding(engine))])
+	engine.queue_free()
+	await end_fight(room)
+
+func cap_checks() -> void:
+	var engine: SoundEngine = made_engine()
+	engine.shots.clock = 10.0
+	var most: int = int(engine.shots.sounds.number("fight.parry", "max_instances", 0.0))
+	var played: int = 0
+	for index: int in most + 3:
+		var shot := ShotVoices.Shot.new()
+		shot.id = "fight.parry"
+		shot.place = SoundPlace.point(Vector3(float(index), 0.0, 0.0))
+		engine.shots.clock += 0.2
+		if engine.shots.play(shot):
+			played += 1
+	check(most > 0 and played == most, "one sound plays at most its max_instances at once: %d of %d" % [played, most])
+	engine.shots.stop_all()
+	var low: Array[ShotVoices.Shot] = []
+	for id: String in ["fight.hit.slash", "fight.hit.crush", "fight.hit.pierce", "fight.dodge"]:
+		for index: int in 3:
+			var shot := ShotVoices.Shot.new()
+			shot.id = id
+			shot.rank = 1
+			shot.place = SoundPlace.point(Vector3.ZERO)
+			engine.shots.clock += 0.2
+			engine.shots.play(shot)
+			low.append(shot)
+	check(engine.shots.sounding() == ShotVoices.SPOTS, "the placed voices are full: %d" % engine.shots.sounding())
+	var high := ShotVoices.Shot.new()
+	high.id = "fight.parry"
+	high.rank = 5
+	high.place = SoundPlace.point(Vector3.ZERO)
+	check(engine.shots.play(high) and engine.shots.sounding() == ShotVoices.SPOTS, "a more important sound takes a lesser one's voice")
+	var equal := ShotVoices.Shot.new()
+	equal.id = "fight.block"
+	equal.rank = 1
+	equal.place = SoundPlace.point(Vector3.ZERO)
+	check(not engine.shots.play(equal), "one no more important than the rest is dropped")
+	var far := ShotVoices.Shot.new()
+	far.id = "fight.parry"
+	far.place = SoundPlace.point(Vector3(500.0, 0.0, 0.0))
+	check(engine.shots.heard("fight.parry", far.place) == 0.0, "past its reach a sound is silent")
+	engine.queue_free()
+	await settle()

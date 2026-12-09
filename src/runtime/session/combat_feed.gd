@@ -123,6 +123,8 @@ const DISENGAGE_REFUSALS: PackedStringArray = ["not-fighting", "nobody-fighting-
 ## The `detail` of a `blow` `attempt` that readies a missile weapon rather than swinging.
 const RANGED_READY: PackedStringArray = ["aim", "nock", "load"]
 const SKILL_STUB_UNTIL: String = "FEAT.524"
+const SUN: String = "sun"
+const SUN_STUB_UNTIL: String = "FEAT.543"
 
 ## Events of a kind, phase, outcome or reason this client does not route, counted so that a newer
 ## MMapper's additions show up rather than vanish. Every `match` below counts its fall-through here.
@@ -278,6 +280,9 @@ static func refusal_words(reason: String) -> String:
 		"ice": return "Ice holds"
 		"boat": return "Boat cannot go"
 	return ""
+
+static func strained(event: Dictionary) -> bool:
+	return str(event.get("quality", "")) == SUN
 
 static func is_you(name: String) -> bool:
 	return name.to_lower() == "you"

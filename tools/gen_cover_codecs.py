@@ -63,6 +63,18 @@ def float_consts():
 
 WIDTH = {"BASE": 10, "STATE": 6, "ACCENT": 7, "ROAD": 13, "ROAD_CONDITION": 4, "FLOOR": 5, "PEOPLE": 6, "ROCK": 5, "ROCK_TINT": 3, "LAYER": 6,
          "WARP": 3, "PATCH": 3, "FADE": 3, "CROP_ROW": 10, "EDGE": 8}
+HELD = ("ROAD", "LAYER")
+
+
+def held_offsets():
+    made = {}
+    at = 0
+    for name in HELD:
+        made[name] = at
+        at += len(tables()[name]) * WIDTH[name]
+    return made, at
+
+
 COLUMNS = {
     "BASE": "layer A, layer B (-1 none), tint r, g, b, scale, bump, hue kept, roughness, grass family (1: the land's own grass, no patch)",
     "STATE": "tint multiplier r, g, b, desaturation, char speckle, dry plants (0/1)",
@@ -123,6 +135,7 @@ def godot_source():
             "\t[%s],\n" % ", ".join(fl(x) for x in row) for row in rows)))
     out.append("\n## The tables the land's shader reads, in the order of their rows in tables_texture() (cover_codecs.gdshaderinc COVER_*_ROW).\n"
                "const SHADER_TABLES: Array = [%s]\n" % ", ".join("%s_TABLE" % n for n in tables().keys()))
+    out.append("\nconst HELD_TABLES: Array = [%s]\n" % ", ".join("%s_TABLE" % n for n in HELD))
     out.append('''
 ## The kind tables as the land's shader reads them (FIX.572): a float texture, one table a row (SHADER_TABLES), each kind's row
 ## laid out one after the other along it, as the global `cover_tables` (WorldTerrain). Not const arrays in the shader: a const
@@ -143,6 +156,14 @@ static func tables_texture() -> ImageTexture:
 		for x: int in range(rows[y].size()):
 			image.set_pixel(x, y, Color(rows[y][x], 0.0, 0.0))
 	return ImageTexture.create_from_image(image)
+
+static func held_tables() -> PackedFloat32Array:
+	var flat := PackedFloat32Array()
+	for table: Array in HELD_TABLES:
+		for row: Array in table:
+			for value: float in row:
+				flat.append(value)
+	return flat
 
 static func base_kind_name(n: int) -> String:
 	return BASE_KINDS[n] if n >= 0 and n < BASE_KINDS.size() else "unknown"
@@ -219,8 +240,14 @@ def shader_source():
         out.append("const float COVER_%s = %s;\n" % (name, fl(val)))
     out.append("const vec3 COVER_CRACKED_TINT = vec3(%s);\n" % v3(cc.CRACKED_TINT))
     out.append(TABLES_NOTE)
+    offsets, held = held_offsets()
+    rows = list(tables().keys())
+    pick = "0"
+    for name in reversed(HELD[1:]):
+        pick = "(row == %d ? %d : %s)" % (rows.index(name), offsets[name], pick)
+    out.append("#ifdef COVER_TABLES_HELD\nuniform float cover_held_tables[%d];\nfloat cover_table(int row, int at) {\n\treturn cover_held_tables[%s + at];\n}\n#else\n" % (held, pick))
     out.append("global uniform sampler2D cover_tables;\n")
-    out.append("// Table `row`'s value at `at` (row * width + column of its kind).\nfloat cover_table(int row, int at) {\n\treturn texelFetch(cover_tables, ivec2(at, row), 0).r;\n}\n")
+    out.append("float cover_table(int row, int at) {\n\treturn texelFetch(cover_tables, ivec2(at, row), 0).r;\n}\n#endif\n")
     for row, (name, rows) in enumerate(tables().items()):
         out.append("// One row a kind: %s.\nconst int COVER_%s_ROW = %d;\nconst int COVER_%s_WIDTH = %d;\n" % (COLUMNS[name], name, row, name, WIDTH[name]))
     out.append('''

@@ -37,6 +37,8 @@ signal quake(strength: float)
 ## player down (on_bash()), or the player died (on_death()): the combat camera gives the view a slight,
 ## short jolt (CombatCamera.jolt()), well under an earthquake's shake.
 signal jolt(strength: float)
+signal blow_swung(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool)
+signal blow_contact(event: Dictionary, attacker: EntityView, defender: EntityView, catching_up: bool)
 
 const INCOMING := Color(0.97, 0.47, 0.41)
 const OUTGOING := Color(0.98, 0.86, 0.55)
@@ -213,12 +215,15 @@ var _hurry_until: float = 0.0
 var _hurry_stepped: bool = false
 ## What of the blows waits for its moment (later()): {"at", "views", "run"}, soonest first.
 var _pending: Array[Dictionary] = []
+var catching_up: bool = false
 ## Until when each figure (by instance id) is held by a blow it is in, either side of it; by one it swings;
 ## and when its last answer to a blow plays (blow_start(), strike()).
 var _busy: Dictionary = {}
 var _striking: Dictionary = {}
 var _answered: Dictionary = {}
 var fx := FxPlayer.new()
+var voices := CasterVoice.new()
+var _strained: bool = false
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 
 func _init() -> void:
@@ -245,6 +250,10 @@ func bind(source: CombatFeed, state: CharVitals, room: RoomChars, crowd: RoomOcc
 	occupants = crowd
 	actor = player
 	fx.player = actor
+	voices.player = actor
+	voices.vitals = state
+	voices.chars = room
+	voices.occupants = crowd
 	feed.blow.connect(func(event: Dictionary) -> void: CombatBlows.on_blow(self, event))
 	feed.flee.connect(func(event: Dictionary) -> void: CombatStates.on_flee(self, event))
 	feed.refused.connect(func(_event: Dictionary) -> void: CombatStates.on_refused(self, _event))
@@ -267,27 +276,19 @@ func bind(source: CombatFeed, state: CharVitals, room: RoomChars, crowd: RoomOcc
 	feed.assist.connect(func(phase: String, helper: String, ally: String, _event: Dictionary) -> void: CombatStates.on_assist(self, phase, helper, ally, _event))
 	feed.disengage_refused.connect(func(reason: String, _event: Dictionary) -> void: CombatStates.on_disengage_refused(self, reason, _event))
 	feed.ranged_ready.connect(func(how: String, shooter: String, target: String, _weapon: String, _event: Dictionary) -> void: CombatStates.on_ranged_ready(self, how, shooter, target, _weapon, _event))
-	# The player rides their own mount, where Room.Chars says they have one (RoomOccupants).
 	if occupants != null:
 		occupants.player = actor
-		# Someone else's flee attempt makes their departure a run (RoomOccupants.flee_seen()).
 		feed.flee.connect(func(event: Dictionary) -> void: RoomOccupantsHints.flee_seen(occupants, event))
 	if vitals != null:
 		vitals.vitals_changed.connect(on_vitals)
-		# The player's opponent is Char.Vitals': the pairs' tethers leave that pair to the player's own.
 		vitals.vitals_changed.connect(func() -> void: _pairs_stale = true)
 	watch_pick()
 	if chars != null:
-		# Who fights whom is Room.Chars' `fighting`: the pairs' tethers are read again when it changes, a `look`'s
-		# whole Set at once (sync_pairs()).
 		chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: _pairs_stale = true)
 		chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
 			if "fighting" in changed or "name" in changed:
 				_pairs_stale = true)
 
-## The pick's own wiring (TODO 8.13 step 2b): the room's changes that take the pick away, change the words it is
-## addressed by or bring a label, and the opponent taken while nothing is picked. bind() calls it; a fight line
-## with no world behind it (a test) calls it alone.
 func watch_pick() -> void:
 	if vitals != null and not vitals.vitals_changed.is_connected(pick_opponent):
 		vitals.vitals_changed.connect(pick_opponent)
@@ -446,6 +447,12 @@ func engage_hint(attacker: EntityView, defender: EntityView, attacker_id: int) -
 ## figure whose stance nothing has said (the player before a Char.Equipment, a figure outside the
 ## room's list) swings as before.
 ## Returns whether anything plays (EntityView.act()).
+func swung(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float) -> void:
+	blow_swung.emit(event, attacker, defender, lands, catching_up)
+
+func contacted(event: Dictionary, attacker: EntityView, defender: EntityView) -> void:
+	blow_contact.emit(event, attacker, defender, catching_up)
+
 func swing(view: EntityView, id: int, verb: String = "") -> bool:
 	if view == null:
 		return false
@@ -682,6 +689,18 @@ func foe_view(view: EntityView) -> EntityView:
 		return actor
 	return occupants.view_of(foe) if foe >= 0 else null
 
+func play_fx(cue: String, facts: Dictionary = {}) -> FxCue:
+	var given: Variant = facts.get("caster", null)
+	var caster: EntityView = given as EntityView if is_instance_valid(given) and given is EntityView else null
+	var who: String = str(facts.get("who", ""))
+	var said: Dictionary = facts.duplicate()
+	said["voice"] = voices.of(caster, who)
+	said["strained"] = _strained and ((caster != null and caster == actor) or CombatFeed.is_you(who))
+	return fx.play(cue, said)
+
+func own_cast(view: EntityView, name: String) -> bool:
+	return (view != null and view == actor) or CombatFeed.is_you(name)
+
 func on_cast(event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
 	var view: EntityView = figure(name)
@@ -689,13 +708,16 @@ func on_cast(event: Dictionary) -> void:
 		on_unseen_cast(name, event)
 		return
 	var key: int = view.get_instance_id()
+	var own: bool = own_cast(view, name)
 	match str(event.get("phase", "")):
 		"started":
+			if own:
+				_strained = CombatFeed.strained(event)
 			view.set_casting(true)
 			_casts[key] = [view, clock.call() + CastRing.CAST_TIMEOUT]
 			start_ring(view)
 			CombatBlows.face_off(self, view, foe_view(view))
-			fx.play("cast/gather", {"caster": view, "who": name})
+			play_fx("cast/gather", {"caster": view, "who": name})
 		"step":
 			if _casts.has(key):
 				_casts[key][1] = maxf(float(_casts[key][1]), clock.call() + CastRing.CAST_TIMEOUT)
@@ -705,11 +727,17 @@ func on_cast(event: Dictionary) -> void:
 			CombatBlows.release(self, view, words.to_lower(), name)
 			if not words.is_empty():
 				CombatBlows.say(self, view, "'%s'" % words, BYSTANDER)
+			if own:
+				_strained = false
 		"broken":
+			if own:
+				_strained = CombatFeed.strained(event)
 			_casts.erase(key)
 			view.set_casting(false)
 			var backfired: bool = str(event.get("detail", "")) == "backfire"
-			fx.play("cast/backfire" if backfired else "cast/fizzle", {"caster": view, "who": name})
+			play_fx("cast/backfire" if backfired else "cast/fizzle", {"caster": view, "who": name})
+			if own:
+				_strained = false
 			end_ring(view, "broken")
 			if backfired:
 				view.marks.pulse(BACKFIRE_WASH)
@@ -723,17 +751,25 @@ func on_unseen_cast(name: String, event: Dictionary) -> void:
 	var yours: bool = CombatFeed.is_you(name)
 	match str(event.get("phase", "")):
 		"started":
+			if yours:
+				_strained = CombatFeed.strained(event)
 			_casts[name] = [null, now + CastRing.CAST_TIMEOUT]
-			fx.play("cast/gather", {"who": name, "yours": yours})
+			play_fx("cast/gather", {"who": name, "yours": yours})
 		"step":
 			if _casts.has(name):
 				_casts[name][1] = maxf(float(_casts[name][1]), now + CastRing.CAST_TIMEOUT)
 		"done":
 			_casts.erase(name)
 			CombatBlows.release(self, null, str(event.get("detail", "")).to_lower(), name)
+			if yours:
+				_strained = false
 		"broken":
+			if yours:
+				_strained = CombatFeed.strained(event)
 			_casts.erase(name)
-			fx.play("cast/backfire" if str(event.get("detail", "")) == "backfire" else "cast/fizzle", {"who": name, "yours": yours})
+			play_fx("cast/backfire" if str(event.get("detail", "")) == "backfire" else "cast/fizzle", {"who": name, "yours": yours})
+			if yours:
+				_strained = false
 
 ## The player's cast refused before it began: "You can't concentrate enough while resting." Nothing
 ## was being held, so nothing is let go; any cast still held is over, and a few words say why.
@@ -863,6 +899,7 @@ func forget() -> void:
 		if is_instance_valid(caster):
 			(caster as EntityView).set_casting(false)
 	_casts.clear()
+	_strained = false
 	for child: Node in get_children():
 		if child is CastRing:
 			(child as CastRing).clear()

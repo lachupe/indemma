@@ -59,6 +59,7 @@ var fail_on_signal_errors: bool = false
 var _support_failures: PackedStringArray = []
 var _skipped: bool = false
 var _deadline_passed: bool = false
+var _ended_by_script_error: bool = false
 var _live_overlay_found: bool = false
 ## When this test began, by Time.get_ticks_msec(): the process's start when run alone, later under the shared runner.
 var _started_msec: int = Time.get_ticks_msec()
@@ -179,6 +180,10 @@ func _process(_delta: float) -> bool:
 		_support_failures.append("the watchdog's deadline of %d s passed" % int(deadline_seconds))
 		printerr("test_support: FAILED: the test was still running after %d s (deadline_seconds); it is stopped"
 			% int(deadline_seconds))
+		end_test(1)
+	if _script_errors.count > 0 and not _ended_by_script_error:
+		_ended_by_script_error = true
+		printerr("test_support: FAILED: a SCRIPT ERROR (above) ended the test")
 		end_test(1)
 	_refuse_live_overlay()
 	return false

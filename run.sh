@@ -80,12 +80,6 @@ if [[ "${INDEMMA_MAP_CHECK:-1}" != 0 ]]; then
   done
   python3 tools/store_check.py map-warn "$checked_map" || true
 fi
-# A test keeps its user:// apart from the game's (Godot puts user:// under XDG_DATA_HOME): the game's settings,
-# logs, saves and shader cache are not the tests' to read, rotate or fill, and the shader programs a test builds
-# for a shader being edited no longer push the game's out. One place for every test and worktree, so the space
-# rules and shader caches stay warm between runs; INDEMMA_TEST_DATA names another, and an XDG_DATA_HOME already
-# set is kept. The tools (geo, spaces, elevation) still use the game's: they read the overlay it last opened; only
-# their log goes elsewhere (below).
 # Godot finds a class_name only through .godot/global_script_class_cache.cfg, which only an import writes. A merge
 # that brings a new class_name leaves the checkout's cache without it, and every script naming the class fails to
 # parse: the game, the tests and the capture the geo tool starts (2026-09-30: CastRing, CharSheet and GroupFrames
@@ -153,9 +147,26 @@ fi
 # test script before (stage 1: a full reach was tens of seconds of 16-45 ms frames in every test that opens the map).
 # INDEMMA_REACH=off in the environment still switches it off, for a machine short of memory: a full reach is a
 # thousand rooms and more, about a gigabyte a test, six tests at a time.
-if (( test_script )) && [[ -z "${XDG_DATA_HOME:-}" ]]; then
-  export XDG_DATA_HOME="${INDEMMA_TEST_DATA:-$HOME/.local/share/indemma-tests}"
+if (( test_script )) && [[ -z "${XDG_DATA_HOME:-}" && -n "${INDEMMA_TEST_DATA:-}" ]]; then
+  export XDG_DATA_HOME="$INDEMMA_TEST_DATA"
   mkdir -p "$XDG_DATA_HOME"
+elif (( test_script )) && [[ -z "${XDG_DATA_HOME:-}" ]]; then
+  test_users="$SCRATCH/test-user"
+  mkdir -p "$test_users"
+  for test_user in "$test_users"/*/; do
+    [[ -d "$test_user" ]] || continue
+    test_pid="$(basename "$test_user")"
+    [[ "$test_pid" =~ ^[0-9]+$ ]] && ! kill -0 "$test_pid" 2> /dev/null && rm -rf "${test_users:?}/${test_pid:?}"
+  done
+  project_name="$(grep -oP '^config/name="\K[^"]+' project.godot)"
+  shared_user="$HOME/.local/share/indemma-tests/godot/app_userdata/$project_name"
+  own_user="$test_users/$$/godot/app_userdata/$project_name"
+  mkdir -p "$own_user"
+  for warm in cache shader_cache vulkan sync; do
+    mkdir -p "$shared_user/$warm"
+    ln -sfn "$shared_user/$warm" "$own_user/$warm"
+  done
+  export XDG_DATA_HOME="$test_users/$$" INDEMMA_OWN_USER=1
 fi
 # Every worktree's tests share that user://, and so the space rules' cache in it, whose key hashes only the rules' own
 # scripts: a test read a result another worktree's code had made (TODO T.15). A test's cache lies in a folder named by

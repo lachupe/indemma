@@ -9,8 +9,8 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/rooster_death_smoke.gd
 #
 # Before: the first death was pinned on the rooster still standing (it was the only "rooster" left in the room),
-# the dying one walked off and vanished, and the second vanished with the Set; and the rooster's body, the fowl's
-# silhouette, has no clips, so nothing fell either way. Headless: the state of the figures, not how they look.
+# the dying one walked off and vanished, and the second vanished with the Set; and a body with no clips (a
+# silhouette, as the rooster's was) did not fall either way. Headless: the state of the figures, not how they look.
 
 var failed: bool = false
 
@@ -25,9 +25,7 @@ func run() -> void:
 
 ## A body with no clip to lie down or die by falls over on its side, and gets up again.
 func fallback_checks() -> void:
-	var appearance: Dictionary = CreatureCatalogue.load_default().resolve("rooster")
-	check(str(appearance.get("model", "")).ends_with("fowl.tscn"),
-		"a rooster is drawn as the fowl's silhouette: %s" % appearance.get("model", ""))
+	var appearance: Dictionary = {"model": CreatureCatalogue.SILHOUETTE_PREFIX + "fowl"}
 	var view := EntityView.new()
 	root.add_child(view)
 	view.configure_creature(appearance, "Rooster")
