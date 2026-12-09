@@ -58,6 +58,10 @@ static func _python(step: String, arguments: Array[String]) -> void:
 static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
 	if overlay == null:
 		overlay = MapOverlay.new()
+	return str(SecretsHidden.known(catalogue, _layout.bind(catalogue, overlay)))
+
+
+static func _layout(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	var bake_overlay: MapOverlay = baking(overlay)
 	LayoutFacts.fill(catalogue, bake_overlay)
 	rooms(catalogue, bake_overlay)
@@ -104,7 +108,8 @@ static func loaded(result: Dictionary) -> Dictionary:
 
 
 static func rooms(catalogue: MapCatalogue, overlay: MapOverlay = null) -> BakedRooms:
-	return BakedRooms.install(catalogue, JSON.parse_string(FileAccess.get_file_as_string(_table(catalogue, overlay))) as Dictionary)
+	var table: String = str(SecretsHidden.known(catalogue, _table.bind(catalogue, overlay)))
+	return BakedRooms.install(catalogue, JSON.parse_string(FileAccess.get_file_as_string(table)) as Dictionary)
 
 
 static func baking(overlay: MapOverlay) -> MapOverlay:
@@ -161,6 +166,10 @@ static func _map_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 
 
 static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
+	return str(SecretsHidden.known(catalogue, _ways.bind(catalogue, overlay)))
+
+
+static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	var refused: String = _edges_refused(catalogue)
 	if not refused.is_empty():
 		return refused
