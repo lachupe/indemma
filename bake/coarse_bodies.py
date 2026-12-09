@@ -1109,12 +1109,11 @@ def report_text(result, edges=None):
 # =================================================================================================================================
 # The bake's reader (real inputs)
 # =================================================================================================================================
-def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None, record_dir=None):
+def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
     """The world of the pass from the bake's own files: the MMapper map (cells, terrain, text), `floors` (room id -> floor, and so which rooms
     stand on the world's land: bake/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
     massifs) and the landmarks. `drawn`: the edge bake's `world` (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper
-    cell); such a room stands where it is drawn (drawn_at()). `record_dir`: the folder whose cover.json holds the desolation record (default
-    `land_dir`): a release's stage 1 names stage 2's folder, so that both stages plan on one record (world_bake.py --desolation-of)."""
+    cell); such a room stands where it is drawn (drawn_at())."""
     from bake import mapxml
     from bake import room_reading as rr
     from bake import sky as room_sky
@@ -1145,7 +1144,7 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None, record
                   "agrees": {"ridge": ("ridge", "escarpment"), "settlement": ("town_wall",)}.get(lm.get("kind", ""), ())}
                  for lm in hand_layers.read("landmarks").get("landmarks") or []]
     world = make_world(rooms, filler=filler, hand_rooms=hand, landmarks=landmarks, regions=biomes)
-    world["desolation"] = desolation.load_states(record_dir or land_dir or landform_field.WORLD)     # FEAT.318: the ruin body and the field walls follow the room's record
+    world["desolation"] = desolation.states(desolation.record(map_path)[0])
     # hill land: the members of land_compile's hill objects (bake/landform_field.py; the bake compiles them into its folder `land_dir`)
     world["hill"] = landform_field.hill_rooms(landform_field.load(land_dir or landform_field.WORLD)) & set(rooms)
     # the marshes (bake/marsh.py marsh_rooms(), the one marsh rule): reeds and pools close their sides, not rock (FIX.547)
@@ -1182,14 +1181,14 @@ def massif_rooms(overlays_dir):
         return [str(r) for m in json.load(handle).get("massifs") or [] for r in m.get("rooms", ())]
 
 
-def extras(map_path, edges_path, floors, overlays_dir, out_dir, record_dir=None):
+def extras(map_path, edges_path, floors, overlays_dir, out_dir):
     """The bake's call (world_bake.fine_field_stage): the pass over the edges table at `edges_path` on the solve's floors. Writes masses.json and the
     table with its `coarse` marks (edges.json.gz) into `out_dir`; returns (ridge records for land_extras, the report text). FIX.397: an edge with a
     face off the world's land (bake/spaces.py land_floors(), by the table's own `frames`) keeps no mark (the side passes leave it to its frame),
     while the bodies and ridges stay planned on all of `floors`: a room of an instance still holds the land at its cell (avoid, caps), as before
     the fix (pits verify)."""
     from bake.spaces import land_floors
-    world = load_world(map_path, floors, overlays_dir, land_dir=out_dir, record_dir=record_dir)
+    world = load_world(map_path, floors, overlays_dir, land_dir=out_dir)
     table = read_edges(edges_path)
     from bake import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))      # MAPEDIT.1089: a way into a gem-fronted space keeps no doorway or portal piece

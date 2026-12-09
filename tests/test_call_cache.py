@@ -78,23 +78,16 @@ class CallCacheTest(unittest.TestCase):
             self.assertEqual(handle.read(), "FOUR")
 
     def test_a_named_file_that_appears_runs_again(self):
-        """An entry made while a named file was missing (the desolation record of a folder no bake has written yet: call_cache.record_file())
-        must not hit once the file is there, nor one made on another folder's record."""
-        first, second = os.path.join(self.dir, "a"), os.path.join(self.dir, "b")
-        record = call_cache.record_file(first)
-        self.assertEqual(record, call_cache.record_file(second, first))
-        self.assertNotEqual(record, call_cache.record_file(second))
-        kept = lambda named: call_cache.kept("test", ("bake.call_cache",), [1], [named], [self.out], self.call)  # noqa: E731
-        kept(record)
-        kept(record)
+        named = os.path.join(self.dir, "a", "named.json")
+        kept = lambda: call_cache.kept("test", ("bake.call_cache",), [1], [named], [self.out], self.call)  # noqa: E731
+        kept()
+        kept()
         self.assertEqual(self.calls, 1)
-        os.makedirs(first)
-        with open(record, "w") as handle:
+        os.makedirs(os.path.dirname(named))
+        with open(named, "w") as handle:
             handle.write("{}")
-        kept(record)
+        kept()
         self.assertEqual(self.calls, 2)
-        kept(call_cache.record_file(second))
-        self.assertEqual(self.calls, 3)
 
     def test_a_task_store_reads_back_only_what_reads_the_same(self):
         """TaskStore: an entry is a task's name, its arguments and the store's named files; it hits only while the files the task read still read

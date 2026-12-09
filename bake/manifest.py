@@ -112,7 +112,7 @@ INPUTS = {
     "data/overlays/readings_water.json": "planes",
     "data/overlays/rock_hand.json": "planes",
     "data/vocab/cover_areas.json": "planes",
-    "data/vocab/desolation_words.json": "planes",
+    "data/vocab/desolation_words.json": "fine_field",
     "data/props/hobbit_holes.json": "planes",
     "data/model_doors.json": "planes",
     "data/vocab/room_words.json": "fine_field",

@@ -599,7 +599,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     records = fill(rooms, own)
     heights = world.load("heights.json")["rooms"]
     readings = load_readings(readings_path)
-    desol, desol_census = desolation.run(mm, keys, heights, readings, road_surfaces.load_materials(), say=say)
+    desol, desol_census = desolation.record(map_path, say=say)
     apply_desolation(records, desol, desol_census)
     census["desolation"] = desol_census
     cell_of = {rid: cell for rid, cell, _p in placed}

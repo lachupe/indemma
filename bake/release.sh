@@ -45,7 +45,6 @@ trial=0
 if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 found=0 push=0; fi
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }
 target="${out:-data/world}"
-desolation="$(realpath -m data/world)"
 if (( run )) && [[ "${LANDING_QUEUE_HELD:-}" != 1 ]] && busy="$(tools/godot_slot.sh --package-status)"; then
   echo "release.sh: refused, $busy; run it again after the package's ENDED line" >&2; exit 75
 fi
@@ -110,7 +109,7 @@ bake_command() {
   local tier="$1"; shift
   mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" \
     "--people=$people" "--arda=$arda" "--front-stairs=$inputs/no_land/front_stairs.json" "--rooms=$inputs/rooms.json.gz" \
-    "--readings=$facts" "--resume=$work/surface" "--desolation=$desolation" "$@")
+    "--readings=$facts" "--resume=$work/surface" "$@")
 }
 
 if (( run )); then

@@ -1300,12 +1300,12 @@ def load_plates(map_path, world):
     return {m.id: {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "text": m.desc, "deathtrap": "DEATHTRAP" in m.loadflags} for m in mapxml.rooms_of(map_path) if m.id not in world["rooms"]}
 
 
-def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None, record_dir=None):
+def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None):
     """The world the land's side passes compose on: the rooms on the world's land (bake/spaces.py land_floors(): no local frame of the edge
     table holds them) with their `floors`, each where the game draws it (the table's `world`, FrameGeometry.world_moved()), and the plates.
     `off` (spaces.off_land()): rooms drawn a storey over or under the land, left to the plates but a room up a tree (its canopy at its platform)."""
     from bake.spaces import land_floors
-    world = cb.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir, record_dir)
+    world = cb.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir)
     world["way_sides"] = way_records.sides(table)        # every way's window (FIX.793 S3: the edge step's rows, WaySides): plan_openings() opens them
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)       # where the table's rooms stand, frames included (side_city.stacked_town())
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)      # the towns'' stated edges: their course (town_courses(), S4c C5)
@@ -1319,12 +1319,12 @@ def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None, rec
     return world
 
 
-def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=(), record_dir=None):
+def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
     """The bake's call (world_bake.fine_field_stage, after the fine grid: the floors of every room it stamps, heights.json's): the edge table at
     `edges_path` (with the coarse marks), the floors and the rooms' landforms (room id -> crown / flank / foot / hollow, P1.8); writes sides.json
     into `out_dir` and returns the report text."""
     table = cb.read_edges(edges_path)
-    world = land_world(map_path, floors, overlays_dir, table, off, out_dir, record_dir)
+    world = land_world(map_path, floors, overlays_dir, table, off, out_dir)
     world["landforms"] = landforms or {}
     result = compose(world, portals.split(world, table, off=set(off) - cn.aloft_rooms()))      # S4c C1: a way between two frames is planned on each face alone (off: as side_pieces splits)
     write_sides(result, os.path.join(out_dir, "sides.json"))

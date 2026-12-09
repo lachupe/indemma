@@ -296,10 +296,9 @@ push); `--no-found` and `--no-push` leave steps out.
    such face (the releases of 2026-10-22 shipped 0). Stage 2 runs `--from-stage fine_field` on stage 1's `land` snapshot, and both
    stages `--surface-resume` in the scratch folder: stage 2 reads back the stamped grid and the surface up to the notch, the ledges
    counting only from the notch on (FEAT.107; `bake/surface_resume.py`). The same bytes as the two stages baked whole.
-   The read back needs both stages to plan the same ridges: the coarse bodies read the desolation record of a folder's `cover.json`
-   (`desolation.load_states()`), which the cover stage writes last, so both stages name the release in place, `data/world`
-   (`--desolation-of`, `recipe.py`'s `desolation`). The record is still the bake before's: FEAT.207 has the follow-up (the record made
-   before the coarse bodies, in the same bake).
+   The read back needs both stages to plan the same ridges: the coarse bodies and the side plan read the desolation record,
+   which `bake/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`
+   alone, so both stages and every other reader (building fronts, the cover step) hold the same record of this bake.
 5. `python3 -m bake.tools.verify <release folder> --ledges L.json`: also fails where ledges were planned and none shipped, or where
    the count shipped plus the courses left to ladders (`world.json` `ledges.left_to_ladders`, a stretch steeper than a lane) is not
    the count planned (`bake/tools/verify.py ledge_faults()`; made-up cases in `--check`).
