@@ -42,3 +42,7 @@ Implemented: nothing
 Validation: none
 Next action: with FEAT.575; the user's powwow files are on the edit machine
 Blockers / unverified: the user's own powwow files for azazello's content
+
+### 2026-12-09 (ADR 0304)
+
+Changed by ADR 0304 items 4-5 (the user: "when I say MY. I mean exactly my configs"): the source is the user's powwow folder on the test machine (the main config file, the `pow` packs, the class and character files), not the earlier shipped include. One `templates/core.txt` and `templates/player/<way>.txt` files (warrior, mage, cleric, thief, troll ...), each in short sections opened by a comment saying what it is for and how it works. The blocker (files on the edit machine) is gone. Design section 5 as rewritten.

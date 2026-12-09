@@ -51,3 +51,7 @@ Blockers / unverified: FEAT.541 (step 3), and so FEAT.457 slice 3.
 ### 2026-12-09 (ADR 0302: powwow form stays)
 
 Form by ADR 0302 item 6: one `#reaction ID level=N zone=ZONE colour=C sound=ID|off` line an id, the shipped table in the system layer (`reactions.txt`), a player's line of the same id overrides it. The Log level joins the table. Built with FEAT.456 (the kind ids are its keys).
+
+### 2026-12-09 (ADR 0304)
+
+The Log level is set by `#level` (ADR 0304 items 1-2); `#reaction` keeps zone, colour and sound. A right click on a Log line offers "Set level" and writes the `#level` line into the player's file.

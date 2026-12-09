@@ -50,3 +50,7 @@ Implemented: nothing
 Validation: none
 Next action: read InputProfile, InputBindings' shipped layers and ConfigIncludes; write the one layer resolver
 Blockers / unverified: none
+
+### 2026-12-09 (ADR 0304)
+
+Changed by ADR 0304 (the user): the levels are system < core < player < character, joined by includes; a character's file is the root (`#include core`, `#include player/warrior`, then its own lines); system is always read. On disk: `config/core.txt`, `config/player/NAME.txt`, `config/characters/NAME.txt`, with `config/system/` and `config/templates/` as read-only mirrors. No `#template` line and no template layer: a template is copied (FEAT.576). A file holds every kind of line in commented sections; writing one line back keeps comments, blank lines and order. Design section 4 as rewritten.
