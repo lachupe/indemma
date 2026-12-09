@@ -93,7 +93,7 @@ const OWNER_DIRS: Dictionary[String, Array] = {
 	"explorer_reach": ["res://src/runtime/app/map_explorer.gd", "res://src/runtime/app/explorer_root.gd"],
 	"height_source": HEIGHT_IMPL,
 	"gpu_readback": ["res://src/runtime/core/gpu_readback.gd"],
-	"write_in_frame": ["res://src/runtime/launcher/"],
+	"write_in_frame": ["res://src/runtime/launcher/", "res://src/runtime/core/io_queue.gd"],
 	"link_driving": ["res://src/runtime/session/mume_link.gd"],
 	"word_const": ["res://bake/layout/rule_settings.gd", "res://src/shared/map/room_words.gd"],
 	"regex_inline": ["res://bake/layout/rule_settings.gd", "res://src/shared/map/room_words.gd", "res://src/shared/map/word_lists.gd"],
