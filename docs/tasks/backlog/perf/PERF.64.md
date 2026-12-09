@@ -6,7 +6,7 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+stage: "gate"
 branch: "perf/64-input-output-delay"
 ---
 
