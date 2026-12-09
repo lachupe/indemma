@@ -130,3 +130,30 @@ Validation: none
 Next action: slice 1: the state repository, the event writer called by the gate, hand-over check, landing and stage
 command, and the report script with the lost-items rules
 Blockers / unverified: none for slice 1; the open points belong to the third step
+
+## Slice 1 (2026-12-09, branch feat/status-board-583)
+
+The user, 2026-12-09: "GO on, do all the things you need. Just make sure other sessions here get notified about the
+switch, when needed,".
+
+Done:
+- The state repository indemma-status (private), cloned beside the checkout by `tools/status.py setup`.
+- `tools/status_store.py`: events per machine and day, machine snapshots, sync; a tool in a repository that is not the
+  project's writes nothing.
+- Events written by the quick gate, the hand-over check, `task_index.py stage|set|new`, the landing queue, each
+  package step and the landing.
+- `tools/status.py beat`: the machine snapshot (sessions, memory, disk, jobs, package, queue, worktrees), called by
+  the SessionStart and Stop hooks; `hello` for a session's role and topics.
+- `tools/status.py board` and `lost`: the blocks and the five lost-items rules of docs/manual/status-board.md, the
+  records read from origin/main.
+- ADR 0306, the manual page, two rows in the facts registry, a line in skill indemma-start-session.
+
+Not in this slice (each its own slice, in this order): comms as events with an ack (design point 5); the live fields
+out of the records on main (point 1); topics as records with generated goals and roadmap; session hand-over notes as
+events; health of main and the release, resource requests, money, model requests on the board; the page (step 2);
+phone access (step 3); the skill.
+
+First findings of the lost-items report on the day it was built: 84 unlanded branches silent for over a day, 130
+tickets at `fixing` or `gate` whose branch is landed, gone or named nowhere, 3 worktrees with old uncommitted files.
+They are the first job for the board's readers, not for this slice.
+

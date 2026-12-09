@@ -57,6 +57,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0289 — The land stage is computed in every pass and keeps no result in the store](0289-the-land-stage-is-computed-in-every-pass-and-keeps-no-result-in-the-st.md) · accepted · bake, store, caches
 - [0290 — A shared red is the same failing checks, not only the same test](0290-a-shared-red-is-the-same-failing-checks-not-only-the-same-test.md) · accepted · landing, tests, process
 - [0294 — A landed ticket goes to the acceptance page without pictures only by the user's word, through `stage ID ask-user`](0294-a-ticket-no-picture-can-judge-goes-to-the-acceptance-page-by-the-user.md) · accepted · acceptance, verify, tickets, process
+- [0306 — Live ticket state is events in a state repository written by the tools; topics are records](0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) · accepted · process, tickets, landing, sessions
 - [0296 — Release notes ride in the signed manifest, and a reporter is thanked by name only if they opted in](0296-release-notes-ride-in-the-signed-manifest-and-a-reporter-is-thanked-by.md) · proposed · release, launcher, privacy, tickets
 
 ## Bake, data and map truth
@@ -379,7 +380,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0286, 0288
 - **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
-- **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290
+- **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306
 - **launcher**: 0209, 0221, 0278, 0296, 0298
 - **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228
 - **log**: 0001, 0125, 0156, 0213, 0214, 0277, 0302, 0304
@@ -404,7 +405,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210
 - **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184, 0223
@@ -421,6 +422,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145
 - **security**: 0207
+- **sessions**: 0306
 - **shaders**: 0293
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234
 - **skills**: 0160, 0161, 0253
@@ -435,7 +437,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290
-- **tickets**: 0222, 0294, 0296
+- **tickets**: 0222, 0294, 0296, 0306
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284
 - **tools**: 0220
 - **tripo**: 0112

@@ -1,0 +1,74 @@
+---
+status: current
+checked: 2026-12-09
+---
+# The status board
+
+Where things stand, for the user and for every session: `tools/status.py board`. Decided in
+[ADR 0306](../adr/0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md); the ticket is FEAT.583.
+
+## Reading it
+
+    tools/status.py board              the whole board, and what happened since you last ran it
+    tools/status.py board --since=8    the same, with the events of the last 8 hours
+    tools/status.py lost               the lost items alone, 30 rows each
+
+The board fetches origin and the state store first (`--no-fetch` skips both). Its blocks:
+
+- **waits on you**: tickets with an open question, tickets at stage `user`, tickets that need a decision.
+- **tickets**: map edits, fixes, features and perf tickets by pipeline stage, read from the records on origin/main.
+  The three kinds of tested are three columns: `package` (the gate passed), `user` (picture-verified after the
+  landing), `closed` (accepted).
+- **slices in flight**: every unlanded branch a tool has touched, with its last gate, hand-over check, queue line and
+  package step, and the tickets staged from it.
+- **machines and sessions**: each machine's last snapshot (memory, disk, the running package, the queue, the recorded
+  jobs) and the sessions alive on it, with the role and topics a session gave.
+- **last landings**.
+- **lost?**: see below.
+- **since**: the events since the last look.
+
+## The lost items
+
+| Line | Rule |
+|---|---|
+| ready, not taken | the hand-over check passed on the branch's present commit over 2 hours ago, and no queue line or package names the branch since |
+| silent branches | an unlanded branch on origin with no commit and no event for 24 hours, in no queue or package; those older than 30 days are only counted |
+| tickets adrift | a ticket at stage `fixing` or `gate` that names no branch, or whose branch is landed or gone from origin, or silent for 3 days |
+| dirty worktrees | a worktree with uncommitted tracked files whose last commit is over 24 hours old |
+| silent machine | a machine whose last snapshot is over 30 minutes old |
+
+## Where the state lives
+
+The state store is a clone of the private repository indemma-status beside the game's checkout
+(`tools/status.py setup` clones it; `INDEMMA_STATUS_REPO` names another folder).
+
+- `events/<machine>/<day>.jsonl`: one line per event, appended by that machine's tools.
+- `machines/<machine>.json`: that machine's last snapshot.
+
+Each write is committed there and pushed in the background; `tools/status.py sync` does it at once and says why
+it failed. A machine writes only its own files, so a rebase on another machine's commits never conflicts.
+
+## Who writes what
+
+| Event | Written by | Says |
+|---|---|---|
+| `gate` | `tools/quick_gate.sh` | passed, failed or no slot, the seconds, whether a bake is needed |
+| `handover` | `tools/handover_check.sh` | ok or refused, on which commit |
+| `stage`, `status`, `ticket` | `tools/task_index.py stage`, `set`, `new` | the ticket and its new stage or status |
+| `queue` | `tools/landing_queue.py add`, and when it starts a package | the package and its branches |
+| `package` | `tools/land_package.sh`, each step | the package, the step, its branches |
+| `landed` | `tools/land.sh` | the commit on main and the branch |
+| `hello` | a session, once: `tools/status.py hello --role=ROLE --topics=A,B` | its role and the topics it leads |
+
+Every event carries the time, the machine, the session that ran the tool, and the branch and commit of the folder it
+ran in. A tool run in a repository whose origin is not the project's writes nothing.
+
+The snapshot is written by `tools/status.py beat`, which the session hooks call when a session starts and when a turn
+ends (`tools/status.py setup --hooks` adds them to the settings of the folder the sessions start in); it writes at
+most once in two minutes and lists the worktrees at most once in half an hour.
+
+## A new machine
+
+    tools/status.py setup --hooks
+    tools/status.py beat --force
+    tools/status.py board

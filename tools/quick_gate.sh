@@ -424,4 +424,7 @@ cp "$out/tests/results.txt" "$out/results-all.txt" 2>/dev/null || : > "$out/resu
 python3 tools/gate_results.py record "--kind=$plan_kind" \
   "--status=$status" "--line=${tests_line:+$tests_line; }$(tail -n 1 "$out/gate.line" 2>/dev/null | sed 's/^quick_gate: //; s/; logs in .*//')" --results "$out/results-all.txt" ${dirty[@]+"${dirty[@]}"} \
   "--needs-bake=$needs_bake" "--bake-reds=${bake_reds[*]-}" "--checks-failed=$checks_bad" > /dev/null 2> "$out/record.err" || true
+gate_result=failed; (( status == 0 )) && gate_result=passed; (( status == 75 )) && gate_result=no-slot
+gate_bake=""; [[ -n "$needs_bake" ]] || (( ${#bake_reds[@]} )) && gate_bake=yes
+python3 tools/status.py event gate "result=$gate_result" "seconds=$wall" "needs_bake=$gate_bake" > /dev/null || true
 exit "$status"
