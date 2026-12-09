@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1390"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "17002a51030c46ed254d9a8eac26fda2"
 requested_at: "2026-12-08T21:21:05Z"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1390 — again, broken ground under the huts. This time in an instance

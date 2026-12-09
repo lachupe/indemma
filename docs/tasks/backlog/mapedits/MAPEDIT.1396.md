@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1396"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "8afc76b67de638ae4eebdc0519b63e75"
 requested_at: "2026-12-08T21:36:01Z"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1396 — north has a door. possibly secret, i dont remember
