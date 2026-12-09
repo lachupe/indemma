@@ -47,7 +47,7 @@
     "now": {
      "archetype": "snake",
      "how": "name",
-     "model": "silhouettes/serpent.tscn"
+     "model": "silhouette:serpent"
     },
     "race": "snake",
     "room": [

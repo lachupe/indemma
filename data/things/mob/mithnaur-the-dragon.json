@@ -42,7 +42,7 @@
       "height": 5.0,
       "models": [
        "res://assets/creatures/tripo/Mithnaur_Tripo.glb",
-       "res://assets/creatures/silhouettes/dragon.tscn"
+       "silhouette:dragon"
       ],
       "role": "notable",
       "title": "Mithnaur"
