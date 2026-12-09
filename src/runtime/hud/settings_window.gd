@@ -573,12 +573,12 @@ func refresh() -> void:
 				for index: int in picker.item_count:
 					if picker.get_item_text(index) == entry.label:
 						picker.select(index)
-		elif control is Button:
-			(control as Button).disabled = not entry.is_enabled()
 		elif control is BaseButton and entry.kind == MenuRegistry.Kind.RADIO:
 			(control as BaseButton).set_pressed_no_signal(entry.is_ticked())
 			(control as BaseButton).disabled = not entry.is_enabled()
 			control.queue_redraw()
+		elif control is Button:
+			(control as Button).disabled = not entry.is_enabled()
 		var shown: Row = rows.get(id)
 		if shown != null and is_instance_valid(shown) and shown.cell.is_ancestor_of(control):
 			shown.set_enabled(entry.is_enabled())

@@ -7,7 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "feat/theme-493-s2"
+branch: "feat/theme-493-s4"
 ---
 
 # FEAT.493 — Theme: one Look owner; three Tolkien palettes and three frame levels, each user's choice

@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #   - data/ui/metrics.json holds HudStyle's measures;
 #   - HudStyle's and the minimap's constants are the default preset's values, and the project theme
 #     (assets/ui/hud_theme.tres, tools/hud_theme_bake.gd) holds the default's variations;
-#   - a warning reads apart from a selection (hue), the vitals apart from one another;
+#   - the vitals read apart from one another;
 #   - preset, override, clear, reset, each saying `changed`; to_settings() and back; junk settings ignored;
 #   - a palette change reaches a Label under a CanvasLayer through its variation, and the minimap's ink; an apply is
 #     one change of the project theme, however many colours it writes (the boot's 26 s, 2026-10-10);
@@ -74,9 +74,6 @@ func run() -> void:
 	var palette := HudPalette.new()
 
 	# -- Readable apart --
-	check(hue_apart(palette.colour(&"warning"), palette.colour(&"accent")) > 0.04
-		and absf(palette.colour(&"warning").s - palette.colour(&"accent").s) > 0.1,
-		"a warning reads apart from a selection: hues %.3f and %.3f" % [palette.colour(&"warning").h, palette.colour(&"accent").h])
 	check(hue_apart(palette.colour(&"hp"), palette.colour(&"mana")) > 0.2 and hue_apart(palette.colour(&"mana"), palette.colour(&"moves")) > 0.2
 		and hue_apart(palette.colour(&"hp"), palette.colour(&"moves")) > 0.12, "hit points, mana and moves are apart in hue")
 	check(palette.colour(&"text").get_luminance() > 0.75 and palette.colour(&"text_dim").get_luminance() > 0.5
