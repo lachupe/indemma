@@ -1,3 +1,4 @@
+#define COVER_TABLES_HELD
 #include "res://src/runtime/world/shaders/land_vertex.gdshaderinc"
 #include "res://src/runtime/world/shaders/cover_codecs.gdshaderinc"
 #include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
