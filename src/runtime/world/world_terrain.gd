@@ -74,8 +74,9 @@ var surface: WorldSurfaceScript:
 		takeup.surface = value
 ## One material per ring (their spacing and inner squares differ), every one standing on the surface.
 var materials: Array[ShaderMaterial] = []
-## NearWindow.version as last handed to the materials.
 var _near_bound: int = -1
+var _near_window: NearWindow = null
+var _said_local: Dictionary[String, bool] = {}
 var rings: Array[MeshInstance3D] = []
 ## Every material that stands on the surface: the rings' and the distant map's and the horizon's.
 var bound: Array[ShaderMaterial] = []
@@ -93,6 +94,7 @@ var noise_texture: ImageTexture
 ## The bake's paint of the ground (R6, LandPaint), handed to every ring.
 var paint: LandPaintScript = LandPaintScript.new()
 var _mask_key: String = ""
+var _mask_whole_key: String = ""
 ## The time of the base worked out whole in update_mask(), left out of the frame's work on the mask
 ## (GroundTakeup._frame_work_us).
 var _build_us: int = 0
@@ -167,6 +169,7 @@ func _init() -> void:
 	takeup.ways = ways
 	takeup.adopt_chain = textures.adopt_chain
 	takeup.bind_mask = textures.bind_mask
+	takeup.mask_changed = mask_taken
 	takeup.hold_base = hold_base
 	takeup.spaces_index = GroundDiscovery.spaces_index
 	takeup.foot_of = GroundDiscovery.foot_of
@@ -600,10 +603,37 @@ func ring0_cut_frame() -> void:
 	if standing != null:
 		standing.ring0_tiled = ring0_tiles != null
 
-## The land's inputs changed (the near window, the masks, the classes, the country, the paint): the bake bakes again.
 func land_changed() -> void:
 	if land_bake != null:
 		land_bake.changed()
+
+func land_changed_in(cells: Array[Rect2], source: String) -> void:
+	if land_bake == null:
+		return
+	var region: Array[Rect2] = []
+	for rect: Rect2 in cells:
+		region.append(cells_xz(rect, origin))
+	var before: int = int(land_bake.stats["requeued"])
+	land_bake.changed_in(region)
+	if not _said_local.has(source) and not cells.is_empty():
+		_said_local[source] = true
+		print("WorldTerrain: the first local land change from %s: cells %s, world xz %s, %d units queued" % [source, cells,
+			region, int(land_bake.stats["requeued"]) - before])
+
+static func cells_xz(cells: Rect2, at: Vector3i) -> Rect2:
+	var west: float = (cells.position.x - float(at.x)) * Grid.SIZE
+	var north: float = -(cells.end.y - float(at.y)) * Grid.SIZE
+	return Rect2(west, north, cells.size.x * Grid.SIZE, cells.size.y * Grid.SIZE)
+
+static func grounds_cells(texels: Rect2i, west: int, north: int) -> Rect2:
+	return Rect2(west + texels.position.x - 0.5, north - texels.end.y + 0.5, texels.size.x, texels.size.y)
+
+func mask_taken(whole: bool, cells: Rect2) -> void:
+	if whole:
+		land_changed()
+	elif cells.has_area():
+		var region: Array[Rect2] = [cells]
+		land_changed_in(region, "the room mask's arrival")
 
 ## The layout's GroundHeight where it reads a grid, the fine one or today's coarse heights (the near texture is cut from
 ## it), else null.
@@ -648,22 +678,27 @@ static func _shader_value(material: ShaderMaterial, name: String, otherwise: Var
 	var value: Variant = material.get_shader_parameter(name)
 	return otherwise if value == null else value
 
-## Puts the near texture round the point the rings follow (`at`, in this node's XZ), and hands the rings' materials and the water's sheet the window when it moved (SPEC section 1: re-centred once the camera is 24 cells from its middle).
 func follow_near(at: Vector2) -> void:
 	var ground: GroundHeight = near_ground()
 	if ground == null:
 		return
 	var cell := Vector2(at.x / Grid.SIZE + origin.x, -at.y / Grid.SIZE + origin.y)
+	var before: Vector4 = ground.near.rect() if ground.near == _near_window else Vector4.ZERO
 	if ground.near.follow(cell) or _near_bound != ground.near.version:
+		var moved: bool = before.w > 0.5 and _near_bound == ground.near.version - 1
 		_near_bound = ground.near.version
+		_near_window = ground.near
 		for each: ShaderMaterial in materials:
 			ground.near.bind(each)
-		if water != null and water.material != null: ground.near.bind(water.material)  # (the sheet's shore is this fine land's: FIX.372)
-		# R6: the paint's near window, the same points as the heights' (LandPaint).
+		if water != null and water.material != null:
+			ground.near.bind(water.material)
 		paint.follow(ground, surface)
 		for each: ShaderMaterial in materials:
 			paint.bind(each)
-		land_changed()
+		if moved:
+			land_changed_in(LandHeight.near_changed(before, ground.near.rect()), "the near window")
+		else:
+			land_changed()
 
 ## Centres the rings on a point, in this node's XZ: each on its own spacing twice over, so a ring's
 ## vertices always fall on the next coarser ring's, and tells each ring the square the finer one
@@ -938,33 +973,34 @@ func update_mask(catalogue: MapCatalogue, window: MapWindow) -> void:
 	meter.end()
 
 func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
-	# Over the ground the ground floor's rooms give the land way only where the distant map draws them.
 	var ground: bool = level > 0 and window.horizon.ground_below.visible
 	var policy: DiscoveryPolicy = catalogue.discovery
-	var key: String = "%d|%d|%d|%d|%s|%s|%d" % [catalogue.get_instance_id(), catalogue.layout.get_instance_id(), level,
-		catalogue.layout.version, ground, window.horizon.kept_level(0).get("ground_version", "none"), policy.map_revision]
+	var whole_key: String = "%d|%d|%d|%d|%s|%s" % [catalogue.get_instance_id(), catalogue.layout.get_instance_id(), level,
+		catalogue.layout.version, ground, window.horizon.kept_level(0).get("ground_version", "none")]
+	var key: String = "%s|%d" % [whole_key, policy.map_revision]
 	if key == _mask_key:
 		textures.update_sight(catalogue)
 		return
 	var started: int = Time.get_ticks_msec()
 	var started_usec: int = Time.get_ticks_usec()
+	var same_frame: bool = whole_key == _mask_whole_key
 	_mask_key = key
+	_mask_whole_key = whole_key
 	_build_us = 0
 	show_owned(catalogue)
-	# The land draws the ground floor's rooms on level 0 and on a storey over it where the distant map shows the ground
-	# floor under it; both are level 0's base (keep_base()), which is kept whatever level is drawn. Elsewhere -- a storey
-	# with no ground floor kept under it -- the land gives way to nothing but the rooms the eyes see (update_sight()): it
-	# has the empty mask (bind_mask()), and the base's is kept for the way back.
 	rooms_drawn = level == 0 or ground
 	if rooms_drawn:
 		keep_base(catalogue, window)
 	count("base_us", Time.get_ticks_usec() - started_usec)
 	takeup.mask_texels = takeup.base.texels if rooms_drawn else 0
 	takeup.mask_cells = takeup.mask_texels / (MASK_TEXELS * MASK_TEXELS)
+	var local: bool = same_frame and not takeup.whole_pending()
+	var cells: Array[Rect2] = []
+	for rect: Rect2i in takeup.base.dirty:
+		if rect.has_area():
+			cells.append(grounds_cells(rect, surface.west, surface.north))
 	var handed: int = Time.get_ticks_usec()
 	textures.upload_grounds()
-	# The mipmaps say how near rooms are, for the shader's calm: worked out on a worker (request_mipmaps()), and the mask
-	# handed to the land when they come (take_mipmaps()).
 	takeup.request_mipmaps()
 	textures.bind_mask()
 	count("upload_us", Time.get_ticks_usec() - handed)
@@ -973,7 +1009,10 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	count("mask_updates")
 	takeup._frame_work_us += Time.get_ticks_usec() - started_usec - _build_us
 	textures.update_sight(catalogue)
-	land_changed()
+	if local:
+		land_changed_in(cells, "the grounds")
+	else:
+		land_changed()
 
 ## Everything the land's ground has waiting brought to its end at once, on the main thread: the grounds handed over, and
 ## the mask's mipmaps worked out and taken up (the tests, and _exit_tree()); never in play, where it would stall a frame.

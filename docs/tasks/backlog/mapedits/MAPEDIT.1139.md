@@ -83,6 +83,10 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open with MAPEDIT.1140 (one relayout). (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-To place 111407 normally (one cell) beside 111406 at (599,-74), the block south of it moves 3 cells north, which puts Boulder-strewn Forested Mountainside (600,-78) and Massive Forlorn Tree (601,-78) onto the two Bottom of a Chasm rooms (600,-75) and Crumbling Edge of a Chasm (601,-75): should the chasm bottom go under the crags as a storey below, or should the block move fewer cells?
+The question: To place 111407 normally (one cell) beside 111406 at (599,-74), the block south of it moves 3 cells north, which puts Boulder-strewn Forested Mountainside (600,-78) and Massive Forlorn Tree (601,-78) onto the two Bottom of a Chasm rooms (600,-75) and Crumbling Edge of a Chasm (601,-75): should the chasm bottom go under the crags as a storey below, or should the block move fewer cells?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Well, move it 2 rooms north then. right now the gap is too big

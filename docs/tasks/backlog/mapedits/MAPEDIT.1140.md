@@ -83,10 +83,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open with MAPEDIT.1139 (one relayout, the question is there): moving the block 3 north clashes with the chasm rooms at (600,-75) and (601,-75), and "all rooms east, south" reaches far into Mirkwood; a relayout job of its own (geo mrelax over a box) once the chasm question is answered.
 
-## Question for the user
-
-Answered with MAPEDIT.1139 (one relayout): should the chasm bottom (600,-75)/(601,-75) go under the crags as a storey below, or should the block move fewer cells?
-
 ## Root cause (2026-12-02)
 
 Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
@@ -98,3 +94,11 @@ ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket 
 each is kept at <keep>/finds/request-pictures/<request id>.webp.
 
 - REQ-34, request 78c1ff2a28488bf23e1212514cd6244a, 2026-12-01 21:25, room Black Brook in a Dark Mountainous Grove (111408): "whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north"; picture <keep>/finds/request-pictures/78c1ff2a28488bf23e1212514cd6244a.webp.
+
+## Answer 2026-12-08
+
+The question: Answered with MAPEDIT.1139 (one relayout): should the chasm bottom (600,-75)/(601,-75) go under the crags as a storey below, or should the block move fewer cells?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> I think chasm now sits where it belongs, close the ticket

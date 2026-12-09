@@ -1,14 +1,13 @@
 ---
 id: "FIX.926"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4948e2168624 2026-12-05"
 asked_user: "2026-12-08 4948e2168624 9337bcf5cc888509 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
-stage: "user"
 ---
 
 # FIX.926 — Exits with several targets pair on the first target, not the one that leads back (12 of 62; 6919 up)

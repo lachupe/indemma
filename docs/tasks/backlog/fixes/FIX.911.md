@@ -1,14 +1,12 @@
 ---
 id: "FIX.911"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "7364b2cfc82c 2026-12-05"
-stage: "user"
-stage_note: "verified by shots 2026-12-07: yes. With the swimmer in 11595, the bridge deck 11530 is seen through. 11595-close.png (night, lit by the player) and FIX.904's 11595-close.png (day): the deck'"
 ---
 
 # FIX.911 — The deck over the body seen through: a room of a storey drawn over the body's room (Tharbad's bridge over Under the Bridge)

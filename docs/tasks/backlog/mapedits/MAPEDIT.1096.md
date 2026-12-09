@@ -85,6 +85,10 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): needs th
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open. (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-111837's west side is already drawn as rock and its words' log pile is south (drawn as the forest's growth); should the log pile itself be laid on the west side as a barricade of logs (as MAPEDIT.1073 now puts 111298's obstruction east, the two ends of the blocked road facing each other)?
+The question: 111837's west side is already drawn as rock and its words' log pile is south (drawn as the forest's growth); should the log pile itself be laid on the west side as a barricade of logs (as MAPEDIT.1073 now puts 111298's obstruction east, the two ends of the blocked road facing each other)?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> I think this may be closed

@@ -25,13 +25,6 @@ four are tree tops (103783, 111306, 116049, 118068): a tree, not the land, and n
 Fact and owner: room.floor's land under a stacked room (no row yet; the story owns the floors, bake/story.py; the cell's land is the
 planes stage's).
 
-## Question for the user
-
-Should a stacked outdoor room "on top of" a rock make its cell's land rise from the foot to the top, a tor: the foot room keeps its
-floor at the bottom, the land of that one cell rises to the top room's floor, with cliff faces on the sides the words call sheer and the
-descent where they say it is (22650: the west)? The alternative is a rock model standing on the foot's cell, its top at the room's floor.
-No code until the answer (the coordinator, 2026-12-04).
-
 ## Acceptance
 
 - 22650 and 17792 read as a rock whose top is the room: its sheer sides faces, its descent walkable, the foot room at its bottom.
@@ -51,3 +44,11 @@ Commit: none (record only)
 Implemented: nothing
 Next action: the user's answer at the acceptance, then a design (Fable if the answer leaves it open).
 Blockers / unverified: the user's answer
+
+## Answer 2026-12-08
+
+The question: Should a stacked outdoor room "on top of" a rock make its cell's land rise from the foot to the top, a tor: the foot room keeps its floor at the bottom, the land of that one cell rises to the top room's floor, with cliff faces on the sides the words call sheer and the descent where they say it is (22650: the west)? The alternative is a rock model standing on the foot's cell, its top at the room's floor. No code until the answer (the coordinator, 2026-12-04).
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Lets go for the model, i think. It feels like our terrain mechanics here are too brittle

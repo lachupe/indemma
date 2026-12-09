@@ -86,17 +86,6 @@ The whole design, with the review of today's code, the window's layout, the dele
 - Tests: `tests/group_view_smoke.gd`, `tests/group_frames_smoke.gd`, `tests/group_window_smoke.gd` as the design's
   section 5 lists them; rules only, no pictures of a state.
 
-## Question for the user
-
-"Where each card appears": places set in the window, or dragging cards on the screen?
-Recommended: places. The order of the rows says which place each member takes, and "Stands" puts the places across the
-top or in a column at the left; windows stay clear of the cards and a joiner has a place without being asked. Dragging
-every card anywhere on the HUD and keeping its position is about twice the work (a position per person, joiners with
-none, windows dodging loose cards, other window sizes) and is not built unless the user says so.
-
-Decided by Fable meanwhile, the user may overturn: kept per profile (per character played), not for all the user's
-characters; a freed core place goes to the next automatic member; followers stay outside the window.
-
 ## The user's answer on places (2026-12-03)
 
 Asked "Group cards: set places or free drag?", the user, exact words: "Mmmm, free drag would be nice too. Colours assigned. Visible on the minimap too."
@@ -111,3 +100,11 @@ Implemented: none
 Validation: none
 Next action: after the UI package lands (group_frames.gd, the window area): slice 1 of the design (the owner, the store, its smoke), then frames, window, drag and sizes
 Blockers / unverified: none
+
+## Answer 2026-12-08
+
+The question: "Where each card appears": places set in the window, or dragging cards on the screen? Recommended: places. The order of the rows says which place each member takes, and "Stands" puts the places across the top or in a column at the left; windows stay clear of the cards and a joiner has a place without being asked. Dragging every card anywhere on the HUD and keeping its position is about twice the work (a position per person, joiners with none, windows dodging loose cards, other window sizes) and is not built unless the user says so. Decided by Fable meanwhile, the user may overturn: kept per profile (per character played), not for all the user's characters; a freed core place goes to the next automatic member; followers stay outside the window.
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> had no chance to test yet

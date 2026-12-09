@@ -1,15 +1,12 @@
 ---
 id: "FIX.820"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "adbfbb82cf9e 2026-12-03"
-stage: "user"
-branch: "fix/inventory-rework-820"
-stage_note: "live shots pass (figure always there); drag by the user's hand"
 ---
 
 # FIX.820 — Inventory: the character figure (equipment doll) must always be there; dragging onto it to wear and off it to the inventory

@@ -331,6 +331,51 @@ class MadeUpLayer(unittest.TestCase):
         with open(self.path) as handle:
             self.assertEqual(json.loads(handle.read()), json.loads(text))
 
+    def test_an_explicit_replacement_checks_the_held_line(self):
+        earlier = dict(copy.deepcopy(SPEC), who="the user, 2026-12-08")
+        self.apply_spec(earlier)
+        before = layer_of(self.path)
+        held = before["rooms"]["mume:1"]
+        draft = {
+            "name": "layout_editor_example",
+            "who": earlier["who"],
+            "rooms": [{"room": "map:1", "frame": "space:s", "at": [2.25, 4, 1], "size": [0.25, 1],
+                       "supersedes": held, "evidence": "Verbatim user text for map:999999"}],
+        }
+        original_keys = pbh.stable_keys
+        requested = []
+
+        def keys(ids):
+            requested.extend(ids)
+            return original_keys(ids)
+
+        changed = copy.deepcopy(before)
+        changed["rooms"]["mume:1"]["local"]["evidence"] = "Changed by a hand after export"
+        with open(self.path, "w") as handle:
+            json.dump(changed, handle)
+        with self.assertRaisesRegex(SystemExit, "changed since export"):
+            self.apply_spec(draft, force=True)
+        self.assertEqual(layer_of(self.path), changed)
+        with open(self.path, "w") as handle:
+            json.dump(before, handle)
+
+        pbh.stable_keys = keys
+        self.assertNotIn("refused", self.apply_spec(draft, force=True))
+        entry = layer_of(self.path)["rooms"]["mume:1"]
+        self.assertEqual(requested, ["1"])
+        self.assertEqual(set(entry), {"local", "size"})
+        self.assertEqual(entry["local"]["at"], [2.25, 4, 1])
+        self.assertTrue(entry["local"]["evidence"].endswith(pbh.tag_of(draft)))
+        self.assertEqual(entry["size"]["cells"], [0.25, 1])
+        self.assertNotIn("refused", self.apply_spec(draft, force=True))
+
+        changed = layer_of(self.path)
+        changed["rooms"]["mume:1"]["local"]["evidence"] = "Changed by a hand after export"
+        with open(self.path, "w") as handle:
+            json.dump(changed, handle)
+        self.assertIn("refused", self.apply_spec(draft, force=True))
+        self.assertEqual(layer_of(self.path), changed)
+
     def test_an_older_spec_never_takes_a_newer_line_even_forced(self):
         """FIX.560: a package applies every spec it changed with --force; an older spec re-applied after a newer one took the
         newer's line (the castle keep's model, 2026-11-18). Forced or not, a line newer than the spec stays; a newer spec

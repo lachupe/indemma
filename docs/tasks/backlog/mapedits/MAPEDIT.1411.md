@@ -1,0 +1,127 @@
+---
+id: "MAPEDIT.1411"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "8f5fc19f37fe3b760f73da301ffa085e"
+requested_at: "2026-12-08T22:04:01Z"
+---
+
+# MAPEDIT.1411 — the roof should be there, still.
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "106590",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "106590"
+  },
+  "created_at": "2026-12-08T22:04:01Z",
+  "description": "the roof should be there, still.",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "419218d35e67ee387e2903aa1eeb2d5be1caab6a0ca003e8812b80b002070928",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 109638,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 161.9,
+      "looking_down_degrees": -37,
+      "position": [
+        8000,
+        6.15,
+        909
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "8f5fc19f37fe3b760f73da301ffa085e",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          526,
+          -92
+        ],
+        "frame": "space:inside-a-dark-trunk",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 1
+      },
+      "display": {
+        "frame": "space:inside-a-dark-trunk",
+        "position": [
+          526,
+          -92,
+          1
+        ]
+      },
+      "key": "mume:11763662",
+      "map_id": "106590",
+      "mmapper_cell": [
+        527,
+        -95,
+        0
+      ],
+      "name": "Confusion of Webs"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-08T22:04:07.509Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks up at about 37 degrees above the horizon, on a heading of 161.9 degrees (south, slightly toward east). The field of view is 72 degrees. The viewed room is 106590, "Confusion of Webs", which is the only captured room. The camera position (8000, 6.15, 909) does not match the room's display position (526, -92, 1) in the frame "space:inside-a-dark-trunk", so the camera may be in a different frame. This is a guess.
+
+**What is drawn:**
+- **Above (north of the view, centre):** open blue sky with a bright sun at upper right. Nothing covers the top of the view.
+- **Left, upper:** a large wall face with a dense brown hatched texture, like wood grain or bark, running diagonally down toward the centre.
+- **Right:** a tall wall of the same texture, rising from the lower right to the top edge. A thin needle-like sliver of wall stands out near its left edge at mid-height.
+- **Lower left:** a flat, dark brown surface sloping down, with a smoother texture than the walls.
+- **Bottom centre and lower right:** jagged, sawtooth-edged wall tops and a rounded dark mound or ledge at the bottom centre.
+- **Edges:** several wall tops end in spikes and irregular notches instead of clean edges.
+
+**What looks wrong against the request ("the roof should be there, still"):**
+- The roof of 106590 is missing. The whole upper part of the view is open sky, where the request says a roof should be.
+- The wall tops at the top left, top right and centre are cut into spikes, which suggests the roof faces that should close them are absent.
+
+**Also seen:**
+- Spiky wall tops and the needle-like sliver on the right look like broken or stray faces.
+- The dark flat patch at lower left may be a floor or ground piece showing through.
+
+**Likely target:** Room 106590 "Confusion of Webs" (map id 106590, key mume:11763662). I am fairly confident, because it is the only viewed room and the request concerns a missing roof, but the camera position mismatch leaves some doubt.
+
+_Read at intake on 2026-12-08 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1411.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

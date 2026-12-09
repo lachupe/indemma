@@ -88,6 +88,10 @@ Not staged (2026-11-29 laptop batch): the Winding Stairwell 5614 (328,-65,-1) st
 
 Left open: moving the crypt under the stair is a layout of the whole crypt (note above). (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-May the Underground Crypt with A Chamber in the Rock 5611 move three cells west and four north so that 5611 stands under the Winding Stairwell, leaving the Narrow Winding Stair 5619 a stair two cells off?
+The question: May the Underground Crypt with A Chamber in the Rock 5611 move three cells west and four north so that 5611 stands under the Winding Stairwell, leaving the Narrow Winding Stair 5619 a stair two cells off?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> 5611 may move, yes. The whole underground part may be adjusted as needed

@@ -1,14 +1,13 @@
 ---
 id: "FIX.582"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "fd8d7110484e 2026-12-04"
 asked_user: "2026-12-08 fd8d7110484e 92e84ab4276fa811 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
-stage: "user"
 ---
 
 # FIX.582 — A block of large tree crowns floats over the hills north-west of the Old Forest (seen from 3185)

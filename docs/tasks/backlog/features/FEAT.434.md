@@ -54,7 +54,6 @@ inventory, sheet and loot smokes; captures (--windows, --sheet); quick_gate.
 
 ## Question for the user
 
-- The sheet hides the dot of every fresh part and names the out-of-date ones in a warning line under the lead ("Out of date: Fight, Purse · Refresh asks again"); keep that, or keep a dot on every part?
 - A narrow inventory opens on Carried (the doll one click away, or by resting a drag on Equipment); open on Equipment instead?
 - The inventory turns narrow only when the doll and the list do not fit beside the room panel and the map; should the small window size (ADR 0194) always be narrow?
 - Cancel remaining with no step left to cancel reads "Stop waiting"; keep, or hide it then?
@@ -89,3 +88,11 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/ui-434
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Answer 2026-12-08
+
+The question: The sheet hides the dot of every fresh part and names the out-of-date ones in a warning line under the lead ("Out of date: Fight, Purse · Refresh asks again"); keep that, or keep a dot on every part?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> which dot?
