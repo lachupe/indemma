@@ -82,6 +82,11 @@ Rule tests on the pure ladder function (every stage, every setting); a start kil
      first start's pick may be written where the player chose nothing, and the heavy shader kinds compile outside the hold
      once). Accept for the testers we have, or read the old file once?
 
+## Answer 2026-12-09
+
+- Question 1 (a warm-up switched off after deaths stays off until the player turns it on; no retry after 24 hours): the user, 2026-12-09: "yes".
+- Question 2 (installs that ran before count as a first start once): the user, 2026-12-09: "not sure". Decided by Fable, 2026-12-09: built as it is, no read of the old file. It reaches only a player who never chose a renderer or a preset (FEAT.573 never writes over a choice); for that player the table's pick is the intended first-start behaviour, and the heavy shader kinds compile once outside the hold. A one-time reader of the deleted files would be the old path kept beside the new. Open to the user's word.
+
 ## Handoff / resume
 
 Updated: 2026-12-09 CET
@@ -101,5 +106,5 @@ Validation (the test machine, 2026-12-09, each through the slot, `tests/run_all.
   `./run.sh -- --start-dies-in=warm_pass` (and `land_variants`, `land_draw`, `world_frame`, `first_minute`), then a second
   start that must name the stage; `tools/handover_check.sh`
 Next action: the quick gate and the map-tier tests, then the kill runs on the test machine; the Mac only confirms
-Blockers / unverified: the two questions above; merges by hand with perf/18-warm-gaps (it rewrites shader_warmup.gd and
+Blockers / unverified: merges by hand with perf/18-warm-gaps (it rewrites shader_warmup.gd and
 touches land_bake.gd's frame())
