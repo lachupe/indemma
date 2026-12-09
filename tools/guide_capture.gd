@@ -56,7 +56,6 @@ func run() -> void:
 	var room: String = HeadlessWorld.argument("room", "117089")
 	await stand_in(room)
 	app.hud.frame.set_profile("man", "Tester")
-	link.feed([ProtocolFrames.session_state({"upstream": "connected", "game": "playing", "role": "driving"})])
 	link.feed([ProtocolFrames.char_name("Tester")])
 	link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10, "next-level-xp": 250})])
 	link.feed([ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44,
@@ -162,6 +161,7 @@ func facts() -> String:
 			var control := node as Control
 			seen.append("%s %s %s" % [kind, "shown" if control.is_visible_in_tree() else "hidden", control.get_global_rect()])
 	seen.append("people %d things %d" % [app.hud.info.people_list.rows.size(), app.hud.info.things_list.rows.size()])
+	seen.append("at %s body %s observed %s chars %d" % [app.body_view.current, app.body_view.body_room, app.navigator.body_observed(), app.room_chars.order.size()])
 	return "; ".join(seen)
 
 
