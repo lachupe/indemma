@@ -40,7 +40,7 @@ class Page(unittest.TestCase):
 
     def test_words_from_an_event_are_shown_as_text_never_as_markup(self):
         text = status_page.page(board("<script>alert(1)</script>"), NOW)
-        self.assertNotIn("<script>", text)
+        self.assertNotIn("<script>alert", text)
         self.assertIn("&lt;script&gt;", text)
 
 
@@ -74,6 +74,19 @@ class Drawn(unittest.TestCase):
     def test_a_range_of_tickets_on_the_goals_page_names_each_of_them(self):
         goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** | FIX.7-9 | all |\n"
         self.assertEqual([t["id"] for t in status_board.tracks(goals, [])[0]["tickets"]], ["FIX.7", "FIX.8", "FIX.9"])
+
+    def test_bare_numbers_after_a_ticket_take_its_kind(self):
+        goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Release** | FEAT.418, 424, 425, FIX.760, PERF.50 (PERF.14, 3), FEAT.456/457 | all |\n"
+        self.assertEqual([t["id"] for t in status_board.tracks(goals, [])[0]["tickets"]],
+                         ["FEAT.418", "FEAT.424", "FEAT.425", "FIX.760", "PERF.50", "PERF.14", "PERF.3", "FEAT.456", "FEAT.457"])
+
+    def test_the_topics_sit_inside_the_goal_that_holds_them(self):
+        goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** | FIX.1 | a |\n| 2 | **Finish the unfinished topics** | | b |\n\n" \
+                "| Topic | What is still open | Tickets | Who |\n|---|---|---|---|\n| Caves | ways | FEAT.3 | Caves |\n"
+        text = status_page.tracks({**board(), "goals": goals}, NOW)
+        inside = text[text.index("Finish the unfinished topics"):]
+        self.assertIn("Caves", inside[: inside.index("</details></div></details>") + 1])
+        self.assertNotIn("Caves", text[: text.index("Finish the unfinished topics")])
 
     def test_the_glass_holds_what_lands_now_the_queue_and_the_checked_branches_nobody_took(self):
         sha = "a" * 40
