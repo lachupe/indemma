@@ -41,8 +41,10 @@ Not beads: our records, ids, acceptance page, verifier and trailers stay; its id
 5. **Comms are events in the same store**: a message has a sender, a receiver and an ack. The channel between the
    machines and the messages between sessions on one machine both go there; an unacknowledged message shows.
 6. **The site is the second step.** First a report script that prints the board in a terminal; then the same data as
-   a page reachable from a phone behind a login, with buttons (ack, take this, land this) that write events. Not
-   verified yet: the login set-up and the page's write path to the state repository.
+   a page, with buttons (ack, take this, land this) that write events.
+7. **Phone access is the third step**, after everything else is ready. The user, 2026-12-09: "Lets land phone access
+   as third step. after everything is ready. It might be access over vpn or tailwind" (read as Tailscale: a private
+   network, so the page needs no public login). The page's host must not be the test machine alone, which gets swept.
 
 Build order (the user agreed): the event writer in the tools and the lost-items script first, the skill last; the
 skill then only says how to read the board.
@@ -113,8 +115,9 @@ and the status script are removed.
 
 - The decision changes how tickets are kept and judged: its ADR lands with the first building branch (number
   reserved then).
-- Open, to verify in the first slice: a phone-reachable page with a login that can write to the state repository;
-  whether a scheduled cloud job may read the private repositories.
+- Open, for the third step, not the first slice (the user, 2026-12-09): how the phone reaches the page (the VPN or
+  Tailscale) and how its buttons write to the state repository; whether a scheduled cloud job may read the private
+  repositories.
 - Beads was considered and not taken (the user asked "shall we move to beads after all? Or adapt similar approach,
   that ticket state is on parallel branch in git?"): judged from memory, not from a trial.
 
@@ -126,4 +129,4 @@ Implemented: nothing
 Validation: none
 Next action: slice 1: the state repository, the event writer called by the gate, hand-over check, landing and stage
 command, and the report script with the lost-items rules
-Blockers / unverified: the two points under "Open" above
+Blockers / unverified: none for slice 1; the open points belong to the third step
