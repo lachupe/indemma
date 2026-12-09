@@ -594,7 +594,7 @@ class WaysStandLevel(unittest.TestCase):
     def test_a_way_at_a_side_stands_at_its_own_rooms_floor(self):
         """FIX.931: the storey's floors blend between rooms (heights()), inside a room too: a way at the side of a sloping cave's room stood on
         the blend, 1.03 over its floor at 60833, its arrow under the ground. Over its footprint the ground is its own room's floor; a way up
-        the shell only seats (`seat_only`, placed by another rule) too: 56 arrows stood 0.1 to 0.9 under its rolled ground."""
+        placed by another rule too: 56 arrows stood 0.1 to 0.9 under its rolled ground."""
         for direction, kind, placed_by in (("down", "hole", "shell"), ("up", "climb", "shell"), ("up", "ladder", "default")):
             p = cave(direction, kind, at=(6.5, 0.0), placed_by=placed_by)
             high = R.Room("3", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 1.5, "", "natural", True)    # east of 1, a storey's slope higher
