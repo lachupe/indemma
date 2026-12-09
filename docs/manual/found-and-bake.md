@@ -34,7 +34,7 @@ unexplained entries listed, found.json untouched. Exit 2: usage, or a merge in p
 
 **Once per change**: run it before the bake to settle the spaces; a bake never makes it stale. **Traps**: needs `--map`
 (an existing XML); never hand-merge found.json (take either side, refresh). A change to the code that seats a way or fits a
-space changes found_land.json only: the next release (or `MUME_WORLD_FINE=DIR found.gd -- --map=MAP land`) rewrites it.
+space changes found_land.json only: the next release (or `python3 -m bake.transform_layout step --map=MAP --world=DIR`) rewrites it.
 
 ## found.gd (the steps by hand)
 

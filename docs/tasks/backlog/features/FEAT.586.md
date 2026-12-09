@@ -99,3 +99,26 @@ Implemented: nothing
 Validation: none
 Next action: the Bake reshaping session plans the slices (FEAT.517 is theirs) and starts with the edges on the land
 Blockers / unverified: why the edges on the land took 211 s with unchanged inputs is not read yet
+
+### Slice 1a: the baked layout through the store, no layout JSON (branch `feat/layout-pieces`, 2026-12-09)
+
+Implemented:
+- The found land producer hands its layout over as Godot binary (`BakedLayout.emit()`, `found.gd land|layout --emit=FILE`); the JSON
+  writer (`BakedLayout.write()`, `found_tool.gd write_layout()`) is deleted.
+- `bake/transform_layout.py step` (STEP_CODE row `layout`) runs the producer and puts the layout into the piece store, read-on-write:
+  kinds `baked_layout` (a field of the layout), `baked_room`, `baked_space`, `baked_ground` (the form: `bake/baked_layout.py`).
+  Measured on the shipped layout: 61,774 pieces; `grounds` is 113 of 137 MB.
+- `bake/ground_owners.py`, `bake/tools/layout_pieces.py` and the verify's layout check read the pieces.
+- `bake/transform_layout.py export` writes the game's `layout.var` from the pieces; the game reads only that (`BakeFolder.LAYOUT`,
+  `WorldPack.read_file()`). The file is out of `godot_variant.TWINNED`, `manifest.OUTPUTS` and `packs.json`.
+- Contract: `tests/test_baked_layout_pieces.py` (nothing in `bake/`, `tools/`, `src/` names the old file, ratchet 0).
+
+Open:
+- The step runs its Godot producer every time: its inputs (the bake folder's land, found.json, the overlay layers) are not pieces yet,
+  so it has no honest skip. The pieces are read-on-write, so the steps after it see only what moved.
+- `overlay.var` is still written by the producer straight into the bake folder (binary, but not through the store).
+- `tools/edges_parity.py` keeps the rooms-layout producer's JSON emit in its own scratch folder (renamed; `bake/transform_layout_rooms.py`'s
+  hand-over is JSON too).
+- The ADR for part 3 (ADR 0262's decision text superseded where it differs) is not written.
+- No bake was run: the first release bake with this branch is its proof (the pieces put together are byte for byte the layout.var of
+  today, measured on the shipped file).

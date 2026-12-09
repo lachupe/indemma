@@ -41,20 +41,18 @@ class NotALayout(ValueError):
     pass
 
 
-def _fields(node):
-    if isinstance(node, dict) and node.get(TAG) == "o":
-        return node.get("v")
-    return node if isinstance(node, dict) and TAG not in node else None
-
-
-def _holder(root, names):
-    at = root
-    for name in names:
-        fields = _fields(at)
-        if fields is None or name not in fields:
-            return None
-        at = fields[name]
-    return _fields(at)
+def _own(fields, name):
+    node = fields.get(name)
+    if not isinstance(node, dict):
+        return None
+    if node.get(TAG) == "o":
+        node = dict(node, v=dict(node.get("v") or {}))
+        fields[name] = node
+        return node["v"]
+    if TAG in node:
+        return None
+    fields[name] = dict(node)
+    return fields[name]
 
 
 def _copy(node):
@@ -74,13 +72,15 @@ def split(state):
     for section in SECTIONS:
         for name, value in state[section].items():
             field = "%s/%s" % (section, name)
-            kept = {"at": _copy(value)}
+            kept = {"at": value}
             for path, kind in PATHS.items():
                 if path != field and not path.startswith(field + "/"):
                     continue
-                names = path.split("/")[2:]
-                holder = _holder(kept, ["at"] + names[:-1]) if names else kept
-                last = names[-1] if names else "at"
+                names = ["at"] + path.split("/")[2:]
+                holder = kept
+                for name in names[:-1]:
+                    holder = _own(holder, name) if holder is not None else None
+                last = names[-1]
                 table = holder.get(last) if holder is not None else None
                 if not isinstance(table, dict) or TAG in table:
                     continue
