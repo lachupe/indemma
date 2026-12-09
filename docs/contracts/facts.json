@@ -6051,9 +6051,10 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/plate_cut_smoke.gd"
+    "tests/plate_cut_smoke.gd",
+    "tests/drawn_ground_smoke.gd"
    ],
-   "drawn_check": "tools/plate_cut_check.gd --frames-only (a frame's footprint cells that rooms of the footprint stand in: no point cut by InstanceSurround.footprint_cut() and under no plate; 13 cells before FIX.893, 0 after); --world-only for the world's land, red until its cut reads plate_rects() (Caves, round 6), so out of the gate's tiers until then",
+   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: every land cell under a plate and every claimed footprint cell of a frame with a land, in both shell states (every shell standing; the body under each): no point cut by WorldTerrain.plate_cut() / InstanceSurround.claimed_cut() with nothing drawn there, a plate counted only while its room is shown; frames 104 points before hunt/ground, 0 after)",
    "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
   },
