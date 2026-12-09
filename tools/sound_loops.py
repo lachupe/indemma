@@ -173,10 +173,12 @@ MOANS = OGA + 'ghost-monster-voice-moaning-growling/unpacked/qubodup-GhostMoans/
 ETHEREAL = OGA + 'creepy-incoherent-chanting/unpacked/ethereal_chant_Subclip 01_01.wav'
 HUMMING = OGA + 'ghostly-humming/ghostly_humming.ogg'
 ICE = OGA + 'ice-breakingshattering/unpacked/IceShatters/LedasLuzta%s.ogg'
+ETHEREAL_N = OGA + 'creepy-incoherent-chanting/unpacked/ethereal_chant_Subclip %02d_%02d.wav'
 SPELLS = {
     'fire': [OGA + 'fireball-1/105016__julien-matthey__jm-fx-fireball-01.wav', SFX80 + 'spell_fire_01.ogg',
              SFX80 + 'spell_fire_03.ogg'],
-    'lightning': [(THUNDER, 22.2, 23.7), (THUNDER, 25.4, 26.9)],
+    'lightning': [(ELEC + 'hit.wav', 0.0, 0.4), (ELEC + 'shieldhit.wav', 0.0, 0.4), (OGA + 'electric-buzz/buzz_0.ogg', 0.0, 0.35)],
+    'call_lightning': [(THUNDER, 22.2, 23.7), (THUNDER, 25.4, 26.9)],
     'frost': [ICE % '4', ICE % '5', ICE % '33'],
     'earth': [OGA + 'sand-spell/sand-spell.flac', (OGA + 'rumble-fx/rumble.wav', 2.0, 3.2)],
     'force': [RPG + 'battle/magic1.wav', (OGA + 'air-whoosh/whoosh2_0.wav', 0.0, 1.0)],
@@ -189,7 +191,7 @@ SPELLS = {
     'sight': [OGA + 'pleasing-bell-sound-effect/pleasing-bell.wav', (BELL % 2, 0.0, 0.7)],
     'travel': [OGA + 'teleport-spell/teleport.wav'],
     'make': [SFX80 + 'spell_02.ogg'],
-    'other': [MAGICAL + '4.ogg'],
+    'other': [(BELL % 3, 0.0, 0.8)],
     'land': [BOOMS + 'explosion2.ogg', BOOMS + 'explosions4.ogg'],
     'received': [ELEC + 'groundhit.wav'],
     'bless': [BELL % 1],
@@ -198,7 +200,7 @@ SPELLS = {
 }
 CASTS = {
     'plain': ([(CHANT % 2, 0.0, 1.5), (CHANT % 9, 0.0, 1.5), (CHANT % 14, 0.0, 1.5)], 1.0),
-    'west': ([(CHANT % 3, 0.0, 1.5), (CHANT % 7, 0.0, 1.5), (CHANT % 10, 0.0, 1.5)], 1.0),
+    'west': ([(ETHEREAL_N % (5, 5), 0.0, 1.5), (ETHEREAL_N % (12, 12), 0.0, 1.5), (ETHEREAL_N % (14, 14), 0.0, 1.5)], 1.0),
     'elven': ([CHANT % 11, (CHANT % 22, 0.0, 1.5), (CHANT % 23, 0.0, 1.5)], 1.0),
     'orc': ([(CHANT % 5, 0.0, 1.8), (CHANT % 8, 0.0, 1.8)], 0.8),
     'black': ([(CHANT % 6, 0.0, 1.7), (CHANT % 16, 0.0, 1.7)], 0.87),
@@ -220,7 +222,8 @@ STEPS = {
     'wade': [SPLASH % 2, SPLASH % 5, SPLASH % 3],
     'hoof': [(TROT, 3.02, 3.3), (TROT, 3.56, 3.84), (TROT, 4.28, 4.56), (TROT, 4.74, 5.02)],
 }
-STROKES = {'swim': [SPLASH % 1, SPLASH % 4]}
+SPLASHES = OGA + '40-cc0-water-splash-slime-sfx/unpacked/splash_%02d.ogg'
+STROKES = {'swim': [SPLASHES % 3, SPLASHES % 9]}
 for _stem, _takes in STEPS.items():
     RECIPES.update(cuts('step', _stem, _takes, most=STEP_MOST))
 for _stem, _takes in STROKES.items():
@@ -229,9 +232,9 @@ IFACE = KENNEY + 'interface-sounds/Audio/'
 UI = {
     'click': [IFACE + 'click_001.ogg', IFACE + 'click_002.ogg'],
     'toggle': [IFACE + 'switch_002.ogg'],
-    'page': [IFACE + 'scroll_001.ogg', IFACE + 'scroll_003.ogg'],
-    'open': [IFACE + 'open_001.ogg'],
-    'close': [IFACE + 'close_001.ogg'],
+    'page': [IFACE + 'tick_004.ogg', IFACE + 'select_001.ogg'],
+    'open': [IFACE + 'maximize_003.ogg'],
+    'close': [IFACE + 'minimize_003.ogg'],
     'alert': [IFACE + 'error_004.ogg'],
 }
 for _stem, _takes in UI.items():
@@ -275,10 +278,10 @@ for _stem, _takes in MOBS.items():
 RPG_AUDIO = KENNEY + 'rpg-audio/Audio/%s.ogg'
 IMPACT = KENNEY + 'impact-sounds/Audio/impact%s.ogg'
 SKILLS = {
-    'bash': [IMPACT % 'Plate_heavy_000', IMPACT % 'Plate_heavy_003'],
-    'bash_dodged': [IMPACT % 'Soft_heavy_001', IMPACT % 'Soft_heavy_004'],
+    'bash': [IMPACT % 'Punch_heavy_000', IMPACT % 'Punch_heavy_003'],
+    'bash_dodged': [RPG + 'battle/swing2.wav', RPG + 'battle/swing3.wav'],
     'backstab': [RPG_AUDIO % 'drawKnife2', RPG_AUDIO % 'drawKnife3'],
-    'rescue': [ADVENTURER + 'attackbig1.wav'],
+    'rescue': [ADVENTURER + 'attackbig3.wav'],
     'flee': [RPG_AUDIO % 'cloth1', RPG_AUDIO % 'dropLeather'],
     'shoot_draw': [RPG_AUDIO % 'beltHandle1', RPG_AUDIO % 'beltHandle2'],
     'shoot_load': [RPG_AUDIO % 'metalLatch'],

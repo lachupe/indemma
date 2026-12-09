@@ -54,3 +54,6 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+- The user's listen, 2026-12-09 (verbatim): "bash - does not fit at all / bash dodged too / backstab - ok / rescue - too long and who is it? The one rescued or the rescuing? / page - too long, unclear why this sound / open close - what? doors - does not fit / swim - strange / west casting sounds more like black speech or something / lightning - first two only fit call lightning or so. For grasp and lightning both the sound shoul be faster, snappier / force 3 - remove / travel, remove 2 and 3 / other - also very electronic" and "The rest, where i did not comment - fits". Done: bash is a heavy body blow (punch), a dodged bash the rush
+  through air (a swing), the rescue is the rescuer's short shout (0.5 s) at the rescuer.

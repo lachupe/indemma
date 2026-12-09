@@ -674,7 +674,7 @@
    ]
   },
   "skill.bash": {
-   "what": "a bash landing: shield and body on plate",
+   "what": "a bash landing: a heavy body blow",
    "loop": false,
    "status": "chosen",
    "files": [
@@ -693,13 +693,13 @@
    "on": [
     "skill.bash"
    ],
-   "source": "https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio",
+   "source": "https://kenney.nl/assets/impact-sounds, https://opengameart.org/content/rpg-sound-pack",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
   "skill.bash_dodged": {
-   "what": "a bash dodged: the basher falls",
+   "what": "a bash dodged: the rush through empty air",
    "loop": false,
    "status": "chosen",
    "files": [
@@ -718,7 +718,7 @@
    "on": [
     "skill.bash.dodged"
    ],
-   "source": "https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio",
+   "source": "https://kenney.nl/assets/impact-sounds, https://opengameart.org/content/rpg-sound-pack",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
@@ -749,7 +749,7 @@
    "max_distance": 40.0
   },
   "skill.rescue": {
-   "what": "a rescue: the rescuer shouts",
+   "what": "a rescue: the rescuer's short shout, at the rescuer",
    "loop": false,
    "status": "chosen",
    "files": [
@@ -3059,19 +3059,20 @@
    ]
   },
   "spell.lightning": {
-   "what": "a lightning spell flies or lands",
+   "what": "a quick, snapping bolt: lightning bolt, shocking grasp",
    "loop": false,
    "source_first": "OpenGameArt CC0",
    "status": "have",
    "files": [
     "spell/lightning_1.ogg",
-    "spell/lightning_2.ogg"
+    "spell/lightning_2.ogg",
+    "spell/lightning_3.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 2,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -3435,6 +3436,30 @@
    "max_distance": 40.0,
    "on": [
     "spell.named.black_breath"
+   ]
+  },
+  "spell.call_lightning": {
+   "what": "the spell call lightning: thunder rolling in",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/call_lightning_1.ogg",
+    "spell/call_lightning_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.named.call_lightning"
    ]
   },
   "spell.raise_dead": {
