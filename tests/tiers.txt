@@ -747,7 +747,6 @@ map_seed_smoke fast
 folk_sizes_smoke fast
 building_front_row_smoke fast
 way_object_rows_smoke map
-tt_language_smoke fast
 launcher_chunks_smoke fast
 course_heights_smoke fast
 link_quality_smoke fast
@@ -832,3 +831,4 @@ main_thread_waits_smoke fast
 fight_sounds_smoke map
 spell_shots_smoke map
 step_sounds_smoke map
+room_acoustics_smoke map

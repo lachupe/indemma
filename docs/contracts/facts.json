@@ -6597,6 +6597,34 @@
    "state": "open"
   },
   {
+   "id": "sound.acoustics",
+   "sees": "which echo the world sounds get: the acoustic class of the room the listener stands in, a cave under rock or in a tunnel or cave space, a hall in a roofed space of four rooms or more, a room under any other roof, a street in a city, a forest, a gorge in the mountains, open land dry; its reverb (data/audio/acoustics.json) on the World bus alone, glided to in half a second, the dry sound whole; music, the ambience beds and notices never echo; a sound in another room keeps the listener's room's echo",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/room_acoustics.gd:class_of",
+   "record": "data/audio/acoustics.json",
+   "readers": [
+    "src/runtime/audio/sound_engine.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "AudioEffectReverb",
+     "allow": [
+      "src/runtime/audio/room_acoustics.gd",
+      "src/runtime/audio/sound_engine.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/room_acoustics_smoke.gd"
+   ],
+   "drawn_check": "tests/room_acoustics_smoke.gd (the class of made terrains, skies and spaces; every class has its echo, none drowns the sound; the glide never jumps; one reverb on the World bus, none on music, ambience or notices)",
+   "ticket": "FEAT.532",
+   "state": "open"
+  },
+  {
    "id": "fx.event_look",
    "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. A cast's gather and release start at the caster's hand anchor, which the fx layer reads from the body (EntityView.hand_anchor(), fact figure.cast) and never decides; the fx layer turns no figure. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",
