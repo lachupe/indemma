@@ -1,0 +1,171 @@
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+import numpy as np  # noqa: E402
+from bake import cover_codecs as cc, cover_field as cf  # noqa: E402
+
+NATURAL = [n for n, row in enumerate(cc.BASE_ROWS) if n > 0 and not row["grass"] and row["name"] not in cc.CROP_KINDS]
+CROPS = [cc.B[k] for k in cc.CROP_KINDS]
+
+
+def noise(seed=3):
+    return np.random.default_rng(seed).integers(0, 256, (64, 64)).astype(np.float64)
+
+
+def made_up(seed, cols, rows, left=0, top=0, crops=0.1, sharp=0.15, soft=0.3):
+    rng = np.random.default_rng(seed)
+    shape = (rows, cols)
+    kinds = np.array(NATURAL + [cc.B["grass"], cc.B["meadow"]])
+    ka, kb = rng.choice(kinds, shape), rng.choice(kinds, shape)
+    field = rng.random(shape) < crops
+    ka = np.where(field, rng.choice(CROPS, shape), ka)
+    base = cc.pack_base(ka, kb, rng.random(shape), rng.integers(0, len(cc.STATES), shape), rng.random(shape) < 0.2,
+        rng.integers(0, 3, shape), np.where(field, rng.integers(0, cc.ROW_STEPS, shape), 0))
+    base[..., 3] |= np.where(rng.random(shape) < sharp, cc.SHARP_EAST, 0).astype(np.uint8)
+    base[..., 3] |= np.where(rng.random(shape) < sharp, cc.SHARP_SOUTH, 0).astype(np.uint8)
+    sides = np.where(~field & (rng.random(shape) < soft), rng.integers(0, 16, shape), 0)
+    across = np.where(field, 0, rng.integers(0, len(cc.EDGE_KINDS), shape))
+    base[..., 0] |= ((sides & 7) << cc.EDGE_SHIFT).astype(np.uint8)
+    base[..., 1] |= ((((sides >> 3) & 1) << cc.EDGE_SHIFT) | (across << cc.EDGE_KIND_SHIFT)).astype(np.uint8)
+    region = cc.pack_region(rng.choice(kinds, shape), rng.choice(kinds, shape), rng.random(shape), rng.integers(0, len(cc.PATCHES), shape))
+    accent = np.zeros(shape + (4,), np.uint8)
+    for slot in range(cc.ACCENT_SLOTS):
+        on = rng.random(shape) < 0.4
+        accent[..., slot] = np.where(on, cc.accent_byte(rng.integers(1, len(cc.ACCENT_KINDS), shape), rng.integers(1, len(cc.SIZES), shape),
+            rng.random(shape) < 0.5), 0)
+    return cf.Window(base, accent, region, left, top)
+
+
+def uniform(kind, cols=8, rows=8, patch="whole"):
+    shape = (rows, cols)
+    base = cc.pack_base(np.full(shape, kind), np.full(shape, kind), np.ones(shape), np.zeros(shape, int))
+    region = cc.pack_region(np.full(shape, kind), np.full(shape, kind), np.ones(shape), np.full(shape, cc.PATCHES.index(patch)))
+    return cf.Window(base, np.zeros(shape + (4,), np.uint8), region, 0, 0)
+
+
+class WhatAPointHolds(unittest.TestCase):
+    def setUp(self):
+        self.window = made_up(11, 40, 40, -12, -12)
+        self.tile = cf.tile(self.window, 0, 0, noise())
+        self.read = cf.split(self.tile)
+
+    def test_the_grounds_take_at_most_the_whole_point(self):
+        self.assertLessEqual(int(self.tile[..., cf.WEIGHTS:cf.WEIGHTS + cf.ENTRIES].astype(int).sum(-1).max()), 255)
+        self.assertGreater(float(self.read["weights"].sum(-1).mean()), 0.2)
+
+    def test_every_ground_named_is_a_drawn_kind_of_the_table(self):
+        held = self.read["weights"] > 0.0
+        kinds = self.read["kinds"][held]
+        self.assertTrue(np.all((kinds > 0) & (kinds < len(cc.BASE_KINDS))))
+        self.assertFalse(np.any(cf.GRASS[kinds]), "the land's own grass is the rest of the point, never an entry")
+        self.assertTrue(np.all(self.read["kinds"][~held] == 0))
+
+    def test_a_ground_is_named_once(self):
+        keys = np.sort(self.tile[..., cf.KEYS:cf.KEYS + cf.ENTRIES].astype(int), axis=-1)
+        twice = (keys[..., 1:] == keys[..., :-1]) & (keys[..., 1:] > 0)
+        self.assertFalse(np.any(twice))
+
+    def test_states_and_accents_are_the_tables(self):
+        self.assertLess(int(self.read["state_a"].max()), len(cc.STATES))
+        self.assertLess(int(self.read["state_b"].max()), len(cc.STATES))
+        self.assertLess(int(self.read["accents"].max()), len(cc.ACCENT_KINDS))
+        self.assertTrue(np.all((self.read["accents"] > 0) == (self.read["accent_shares"] > 0.0)))
+        self.assertTrue(np.all(~self.read["few"] | (self.read["accents"] > 0)))
+
+    def test_the_heaviest_ground_comes_first(self):
+        w = self.tile[..., cf.WEIGHTS:cf.WEIGHTS + cf.ENTRIES].astype(int)
+        self.assertTrue(np.all(w[..., :-1] + 1 >= w[..., 1:]))
+
+
+class WhereAPointLooks(unittest.TestCase):
+    def test_a_tile_is_its_own_cells_and_two_around(self):
+        window = made_up(5, 48, 48, -16, -16)
+        first = cf.tile(window, 0, 0, noise())
+        far = made_up(6, 48, 48, -16, -16)
+        near = slice(16 - cf.REACH, 32 + cf.REACH)
+        for name in ("base", "accent", "region"):
+            getattr(far, name)[near, near] = getattr(window, name)[near, near]
+        self.assertTrue(np.array_equal(first, cf.tile(far, 0, 0, noise())))
+
+    def test_a_tile_does_not_follow_the_box(self):
+        window = made_up(5, 48, 48, -16, -16)
+        grown = window.cut(-40, -23, 90, 77)
+        for tile_x, tile_s in ((0, 0), (1, 0), (-1, 1)):
+            self.assertTrue(np.array_equal(cf.tile(window, tile_x, tile_s, noise()), cf.tile(grown, tile_x, tile_s, noise())))
+
+    def test_tiles_meet_on_the_points_a_map_of_them_would_hold(self):
+        pe, ps = cf.tile_points(0, 0)
+        qe, qs = cf.tile_points(1, -1)
+        self.assertEqual(float(qe[0, 0] - pe[0, -1]), 1.0)
+        self.assertEqual(float(pe[0, 0] - qs[-1, 0]), 1.0)
+        self.assertEqual(float(pe[0, 0]), 0.5 - cf.CELL / 2)
+
+
+class Sides(unittest.TestCase):
+    def two_lands(self, sharp):
+        west, east = cc.B["sand"], cc.B["gravel"]
+        shape = (10, 10)
+        kind = np.full(shape, west)
+        kind[:, 5:] = east
+        base = cc.pack_base(kind, kind, np.ones(shape), np.zeros(shape, int))
+        if sharp:
+            base[:, 4, 3] |= cc.SHARP_EAST
+        region = cc.pack_region(kind, kind, np.ones(shape), np.full(shape, cc.PATCHES.index("plain")))
+        window = cf.Window(base, np.zeros(shape + (4,), np.uint8), region, 0, 0)
+        pe, ps = np.meshgrid(np.arange(40.0, 104.0, 0.5), np.arange(40.0, 104.0, 0.5))
+        read = cf.split(cf.at_points(window, pe, ps, noise()))
+        of = lambda k: np.where(read["kinds"] == k, read["weights"], 0.0).sum(-1)
+        return of(west), of(east)
+
+    def test_no_share_crosses_a_sharp_side(self):
+        west, east = self.two_lands(True)
+        self.assertFalse(np.any((west > 0.0) & (east > 0.0)))
+        self.assertTrue(np.any(west > 0.9) and np.any(east > 0.9))
+
+    def test_a_soft_side_blends(self):
+        west, east = self.two_lands(False)
+        self.assertTrue(np.any((west > 0.1) & (east > 0.1)))
+
+
+class Fields(unittest.TestCase):
+    def test_a_planted_rooms_core_is_all_its_crop(self):
+        window = made_up(21, 12, 12, crops=0.0)
+        crop = cc.B["crop_grain"]
+        window.base[5, 6] = cc.pack_base(crop, crop, 1.0, 0)
+        core = (0.5 - cc.FIELD_MARGIN - cc.FIELD_EDGE_BAND) * cf.CELL
+        along = np.arange(-core + 0.01, core, 0.25)
+        pe, ps = np.meshgrid(6 * cf.CELL + along, 5 * cf.CELL + along)
+        points = cf.at_points(window, pe, ps, noise())
+        read = cf.split(points)
+        self.assertTrue(np.all(read["kinds"][:, 0] == crop))
+        self.assertTrue(np.all(points[:, cf.WEIGHTS] == 255))
+        self.assertTrue(np.all(points[:, cf.WEIGHTS + 1:cf.WEIGHTS + cf.ENTRIES] == 0))
+
+    def test_a_field_keeps_a_straight_edge(self):
+        window = uniform(cc.B["sand"])
+        crop = cc.B["orchard"]
+        window.base[4, 4] = cc.pack_base(crop, crop, 1.0, 0)
+        ps = np.arange(4 * cf.CELL - 7.5, 4 * cf.CELL + 8.0, 0.5)
+        for pe in (4 * cf.CELL - 8.5, 4 * cf.CELL + 8.5):
+            read = cf.split(cf.at_points(window, np.full(ps.shape, pe), ps, noise()))
+            self.assertFalse(np.any((read["kinds"] == crop) & (read["weights"] > 0.0)), "a field past its room's line")
+
+
+class SoftEdges(unittest.TestCase):
+    def test_the_open_grounds_grass_comes_in_only_at_a_soft_side(self):
+        window = uniform(cc.B["forest_floor"] if "forest_floor" in cc.B else NATURAL[0])
+        pe, ps = np.meshgrid(np.arange(32.0, 96.0, 1.0), np.arange(32.0, 96.0, 1.0))
+        closed = cf.split(cf.at_points(window, pe, ps, noise()))
+        self.assertEqual(float(closed["open"].max()), 0.0)
+        window.base[:, 3, 0] |= 4 << cc.EDGE_SHIFT
+        window.region[:, 4:] = cc.pack_region(cc.B["grass"], cc.B["grass"], 1.0, 0)
+        window.base[:, 4:] = cc.pack_base(cc.B["grass"], cc.B["grass"], 1.0, 0)
+        soft = cf.split(cf.at_points(window, pe, ps, noise()))
+        self.assertGreater(float(soft["open"].max()), 0.5)
+
+
+if __name__ == "__main__":
+    unittest.main()
