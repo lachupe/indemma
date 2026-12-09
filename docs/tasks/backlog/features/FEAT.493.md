@@ -1,13 +1,15 @@
 ---
 id: "FEAT.493"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "ec7ef48fe371 2026-12-09"
+stage: "shots"
 branch: "feat/theme-493-s4"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.493 — Theme: one Look owner; three Tolkien palettes and three frame levels, each user's choice
