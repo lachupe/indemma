@@ -595,7 +595,8 @@ under_bridge_smoke map
 variance_smoke map
 vertical_entrance_smoke map
 waterfalls_smoke map
-way_placement_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): GroundWays.plan() answers nothing for the map's ground ways (14975 up to 116235, 108025 up to 109181) and for the made-up pair 170/171 on the new bake; run by name when ground ways change
+way_placement_smoke parked
 ways_on_ground_smoke map
 ways_toward_smoke map
 way_looks_smoke map
