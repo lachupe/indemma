@@ -60,3 +60,12 @@ action's body: `#quick [-for SECONDS] LABEL=COMMAND` puts a button on the quick 
 `-mob`, `-item`) are the same cells, shown while they apply. `#button` stays the saved alias row.
 
 With it, the guide's page `the_action_panel` (data/guide/pages.json, FEAT.585) gets the `#quick` example line; `#button` stays named if it still holds. Settled by the user, 2026-12-09 (relayed by the UX/UI session, verbatim): "I mean the quick action bar. which appears above the slots". `#quick` puts its button on that bar, the one above the slots; the guide calls it "the quick action bar".
+
+The user, 2026-12-09 (verbatim): "Do we have a sane limit for the amount of quick actions? some prioritues?" Decided by
+Fable, 2026-12-09: `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, N 0 to 9, default 5. At most 6 session buttons stand at
+once; the game's own buttons of the band (fight line, door row) never leave for them and do not count. Higher priority
+first, among equals the newer first. A seventh pushes out the lowest priority, among equals the oldest; a newcomer lower than
+all six standing is not shown. On a narrow window the lowest in that order are not drawn; nothing wraps.
+
+Which bar (UX/UI, from docs/current/hud-and-input.md "HUD regions"): the band above the cells, with the fight line and the
+door row, not the saved `#button` row under the cells; the builder confirms against Hud.layout().
