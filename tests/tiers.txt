@@ -568,7 +568,7 @@ overlay_keys_smoke parked
 overlay_provenance_smoke parked
 panel_walk_description_smoke map
 place_mist_smoke map
-plans_late_smoke map
+plans_late_smoke map own
 portal_icons_smoke map
 profiles_smoke map
 props_placed_smoke map
