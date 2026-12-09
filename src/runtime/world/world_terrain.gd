@@ -175,6 +175,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 		surface.bind_faces_and_cover(each)
 		each.set_shader_parameter("noise_map", noise_texture)
 		each.set_shader_parameter("cover_held_tables", CoverCodecs.held_tables())
+		each.set_shader_parameter("cover_all_tables", CoverCodecs.all_tables())
 		each.set_shader_parameter("base", -ReliefMaths.LAND_UNDER)
 		for key: String in palette:
 			each.set_shader_parameter(key, palette[key])

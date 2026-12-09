@@ -129,6 +129,12 @@ uniform float cover_held_tables[363];
 float cover_table(int row, int at) {
 	return cover_held_tables[(row == 9 ? 195 : 0) + at];
 }
+#elif CURRENT_RENDERER != RENDERER_COMPATIBILITY
+uniform vec4 cover_all_tables[306];
+float cover_table(int row, int at) {
+	int i = (row == 1 ? 310 : (row == 2 ? 352 : (row == 3 ? 527 : (row == 4 ? 722 : (row == 5 ? 738 : (row == 6 ? 808 : (row == 7 ? 862 : (row == 8 ? 922 : (row == 9 ? 946 : (row == 10 ? 1114 : (row == 11 ? 1120 : (row == 12 ? 1135 : (row == 13 ? 1141 : (row == 14 ? 1191 : 0)))))))))))))) + at;
+	return cover_all_tables[i >> 2][i & 3];
+}
 #else
 global uniform sampler2D cover_tables;
 float cover_table(int row, int at) {
