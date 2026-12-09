@@ -151,9 +151,12 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   system level: the keys of this guide and a few aliases (`oe n` opens the door north, `ce`, `le`, `ue`, `pe` close,
   lock, unlock and pick it, `gt TEXT` tells the group, `x` examines the target). Over it stands `core.txt`, what all
   your characters share, and over that `characters/NAME.txt`, one character's own lines, which begins with
-  `#include core`. A new player's `core.txt` starts as a copy of the shipped template (gear swaps: `fur`, `cloak`,
-  `rings`, named with `#var cloak=grey cloak` in the character's file; the `$door` system: `do NAME`, Keypad +/- close
-  and open it), and a new character's file as a copy of its class's; both are yours to change. `config/system/` and
+  `#include core`. A new player's `core.txt` starts as a copy of the shipped template, Mr.
+  Azazello's own setup in short sections, each opened by a comment saying what it is for (targeting: `tt NAME`, F1
+  kills `$target`; the pack and pouch: `gp THING`, `pp THING`; the `$door` system: `do NAME`, F5 to F8 and Keypad +/-
+  open and close it; equipment swaps, potions, scrolls and herb kits; notices when a spell leaves you; the names of
+  herbs and keys), and a new character's file as a copy of its class's (the class's keys on F2 to F4); both are yours
+  to change. `config/system/` and
   `config/templates/` are copies of what the release ships, to read: an edit there is lost. A file may take in another
   with `#include NAME` (`config/include/NAME.txt`, or a shipped one: `keys-classic`, `keys-f3-target`); the lines after
   an `#include` win over the file it names. A line the game writes for you keeps your comments and order. `#include`

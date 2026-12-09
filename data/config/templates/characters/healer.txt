@@ -1,18 +1,39 @@
-# A healer's own lines. This file is a template: the game copies it to config/characters/NAME.txt for a new healer,
-# with `#include core` first, and from then on the copy is yours to change.
-#
-# --- Aliases
-#alias bl=cast 'blind' $1
-#alias bll=cast 'blind' $target
-#alias blk=cast 'block door' $door
-#
-# --- Keys
-#bind Alt+Y=cast 'blind' $target
-#bind Alt+X=cast 'burning hands' $target
-#
+# A healer's own lines (MUME's cleric), from Mr. Azazello's clerics. This file is a template: the game copies it to
+# config/characters/NAME.txt for a new healer, with `#include core` first, and from then on the copy is yours to
+# change.
+
+# --- Spell speed
+# $spellcasting is the speed word every cast key and alias puts into its command: Alt+2 sets it to normal, Alt+3 to
+# fast, Alt+4 to quick, and a line says which.
+#var spellcasting=normal
+#bind Alt+2={#var spellcasting=normal;#print ---[ spellcasting set to NORMAL}
+#bind Alt+3={#var spellcasting=fast;#print ---[ spellcasting set to FAST}
+#bind Alt+4={#var spellcasting=quick;#print ---[ spellcasting set to QUICK}
+
+# --- Cast keys
+# F2 burning hands, F3 lightning bolt, F4 harm, all at the target; Alt+Y blind, Alt+X burning hands. F10 breaks the
+# current door and F12 blocks it. These F keys take their cells of the action bar from the F keys; a click on a cell
+# still fires it.
+#bind F2=cast $spellcasting 'burning hands' $target
+#bind F3=cast $spellcasting 'lightning bolt' $target
+#bind F4=cast $spellcasting 'harm' $target
+#bind F10=cast $spellcasting 'break door' $door
+#bind F12=cast $spellcasting 'block door' $door
+#bind Alt+Y=cast $spellcasting 'blind' $target
+#bind Alt+X=cast $spellcasting 'burning hands' $target
+
+# --- Spell words
+# `bll` blinds the target, `bl orc` whom you name. `portkey home bree` makes a word in MUME, home, that casts a
+# portal to the key bree; `lockey` does the same for locate.
+#alias bll=cast $spellcasting 'blind' $target
+#alias bl=cast $spellcasting 'blind' $1
+#alias portkey=alias $1 cast 'portal' up $2
+#alias lockey=alias $1 cast 'locate' $2
+
 # --- Buttons on the action bar
-#button Burning hands=cast 'burning hands' $target
-#button Lightning bolt=cast 'lightning bolt' $target
-#button Harm=cast 'harm' $target
-#button Block door=cast 'block door' $door
+# Each button goes onto a free cell of the action bar once; drag them where you want them.
+#button Burning hands=cast $spellcasting 'burning hands' $target
+#button Lightning bolt=cast $spellcasting 'lightning bolt' $target
+#button Harm=cast $spellcasting 'harm' $target
+#button Block door=cast $spellcasting 'block door' $door
 #button Flee=flee

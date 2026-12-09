@@ -1,29 +1,55 @@
-# A mage's own lines. This file is a template: the game copies it to config/characters/NAME.txt for a new mage,
-# with `#include core` first, and from then on the copy is yours to change.
-#
-# --- Aliases
-#alias bl=cast 'blind' $1
-#alias bll=cast 'blind' $target
-#alias sl=cast 'sleep' $target
-#alias qq=cast 'earthquake'
-#alias csh=cast 'energy shield'
-#alias cma=cast 'inertial armor'
-#alias cs=cast 'stoneskin'
-#alias css=cast 'steel'
-#alias bob=cast 'refresh'
-#alias brk=cast 'break door' $door
-#alias blk=cast 'block door' $door
-#
-# --- Keys
-#bind Alt+Y=cast 'magic missile' $target
-#bind Alt+X=cast 'blind' $target
-#
+# A mage's own lines, from Mr. Azazello's mages. This file is a template: the game copies it to
+# config/characters/NAME.txt for a new mage, with `#include core` first, and from then on the copy is yours to change.
+
+# --- Spell speed
+# $spellcasting is the speed word every cast key and alias puts into its command: Alt+2 sets it to normal, Alt+3 to
+# fast, Alt+4 to quick, Alt+5 to thorough, and a line says which.
+#var spellcasting=normal
+#bind Alt+2={#var spellcasting=normal;#print ---[ spellcasting set to NORMAL}
+#bind Alt+3={#var spellcasting=fast;#print ---[ spellcasting set to FAST}
+#bind Alt+4={#var spellcasting=quick;#print ---[ spellcasting set to QUICK}
+#bind Alt+5={#var spellcasting=thoro;#print ---[ spellcasting set to THORO}
+
+# --- Cast keys
+# F2 burning hands, F3 lightning bolt, F4 fireball, all at the target; Alt+Y magic missile, Alt+X blind. F10 breaks
+# the current door and F12 blocks it. These F keys take their cells of the action bar from the F keys; a click on a
+# cell still fires it.
+#bind F2=cast $spellcasting 'burning hands' $target
+#bind F3=cast $spellcasting 'lightning bolt' $target
+#bind F4=cast $spellcasting 'fireball' $target
+#bind F10=cast $spellcasting 'break door' $door
+#bind F12=cast $spellcasting 'block door' $door
+#bind Alt+Y=cast $spellcasting 'magic missile' $target
+#bind Alt+X=cast $spellcasting 'blind' $target
+
+# --- Spell words
+# `qq` earthquake, `sl` sleep at the target, `bl orc` blind at whom you name. On yourself: `csh` energy shield,
+# `cma` inertial armor, `cs` stoneskin, `css` steel, `bob` refresh. `portkey home bree` makes a word in MUME, home,
+# that casts a portal to the key bree; `lockey` does the same for locate.
+#alias qq=cast $spellcasting 'earthquake'
+#alias sl=cast $spellcasting 'sleep' $target
+#alias bl=cast $spellcasting 'blind' $1
+#alias csh=cast $spellcasting 'energy shield'
+#alias cma=cast $spellcasting 'inertial armor'
+#alias cs=cast $spellcasting 'stoneskin'
+#alias css=cast $spellcasting 'steel'
+#alias bob=cast $spellcasting 'refresh'
+#alias portkey=alias $1 cast 'portal' up $2
+#alias lockey=alias $1 cast 'locate' $2
+
+# --- Followers
+# One letter orders whoever follows you: `v` to hit the target, `y` to assist you, `c` to rescue you.
+#alias v=order followers hit $target
+#alias y=order followers assist
+#alias c=order followers rescue $me
+
 # --- Buttons on the action bar
-#button Burning hands=cast 'burning hands' $target
-#button Lightning bolt=cast 'lightning bolt' $target
-#button Fireball=cast 'fireball' $target
-#button Colour spray=cast 'colour spray' $target
-#button Magic missile=cast 'magic missile' $target
-#button Break door=cast 'break door' $door
-#button Block door=cast 'block door' $door
+# Each button goes onto a free cell of the action bar once; drag them where you want them.
+#button Burning hands=cast $spellcasting 'burning hands' $target
+#button Lightning bolt=cast $spellcasting 'lightning bolt' $target
+#button Fireball=cast $spellcasting 'fireball' $target
+#button Colour spray=cast $spellcasting 'colour spray' $target
+#button Magic missile=cast $spellcasting 'magic missile' $target
+#button Break door=cast $spellcasting 'break door' $door
+#button Block door=cast $spellcasting 'block door' $door
 #button Flee=flee

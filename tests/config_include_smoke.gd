@@ -253,10 +253,10 @@ func new_character() -> void:
 		check(InputBindings.new().lay(engine.own_layers()).is_empty(), "and their keys lay with none refused")
 		check(not written.is_empty() and ConfigTree.start_character(root, "New " + class_id, class_id).is_empty(), "a file that is there is never written over")
 	put(root, "config/core.txt", "#alias kept=mine\n")
-	ConfigTree.start_character(root, "Later", "warrior", ["aliases"])
+	ConfigTree.start_character(root, "Later", "warrior", ["bindings"])
 	var later: String = read(root, "config/characters/later.txt")
 	check(read(root, "config/core.txt") == "#alias kept=mine\n", "a player's own core is never written over")
-	check(later.contains("#alias ") and not later.contains("#bind ") and not later.contains("#button "), "only the kinds chosen are taken: %s" % later)
+	check(later.contains("#bind ") and not later.contains("#alias ") and not later.contains("#button "), "only the kinds chosen are taken: %s" % later)
 	put(root, "config/characters/elder.txt", "#include core\n#alias elder=yes\n#bind F7=say elder\n")
 	ConfigTree.start_character(root, "Heir", "warrior", ["bindings"], "Elder")
 	var heir: String = read(root, "config/characters/heir.txt")
@@ -282,6 +282,39 @@ func shipped_files() -> void:
 		check(looked.include_path(name.trim_suffix(".txt")).begins_with(ROOT), "the player's own file of that name stands in for it")
 		DirAccess.remove_absolute(ConfigTree.own_include_path(ROOT, name.trim_suffix(".txt")))
 
+func template_shape() -> void:
+	var core_text: String = FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join("core.txt"))
+	var backticked := RegEx.create_from_string("`([^`]+)`")
+	for name: String in ConfigTree.files_under(ConfigTree.TEMPLATES):
+		var text: String = FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join(name))
+		var layer := InputProfile.new()
+		var errors: PackedStringArray = layer.read_text(text, name)
+		check(errors.is_empty() and not layer.is_empty(), "the template %s reads with no diagnostic: %s" % [name, errors])
+		var engine: CommandEngine = engine_of(text) if name == "core.txt" else engine_of(core_text, "#include core\n" + text)
+		var rows: PackedStringArray = text.split("\n")
+		var chords: Dictionary[String, int] = {}
+		var in_section: bool = false
+		check(rows[0].begins_with("# "), "%s opens with a comment saying whom it is for" % name)
+		for at: int in rows.size():
+			var row: String = rows[at].strip_edges()
+			if row.begins_with("# --- "):
+				in_section = true
+				check(at + 1 < rows.size() and rows[at + 1].begins_with("# ") and not rows[at + 1].begins_with("# --- "),
+					"%s:%d: a section opens with a comment saying what it is for" % [name, at + 1])
+			if InputProfile.is_comment(row):
+				for found: RegExMatch in backticked.search_all(row):
+					var word: String = found.get_string(1).get_slice(" ", 0)
+					check(word.begins_with("#") or word.begins_with("$") or engine.has_alias(word),
+						"%s:%d: the comment names `%s`, which is an alias" % [name, at + 1, word])
+				continue
+			check(in_section, "%s:%d: every line stands in a section" % [name, at + 1])
+			if row.begins_with("#bind "):
+				var key: String = InputBindings.key_of(CommandEngine.split_assignment(row.trim_prefix("#bind "))[0])
+				check(not chords.has(key), "%s:%d: %s is bound once in the file (also at line %d)" % [name, at + 1, key, chords.get(key, 0)])
+				chords[key] = at + 1
+	for class_id: String in ProfileScreen.CLASS_ORDER:
+		check(FileAccess.file_exists(ConfigTree.template_path(class_id)), "the class %s the profile screen offers has a template" % class_id)
+
 func run() -> void:
 	levels()
 	where_it_stands()
@@ -290,5 +323,6 @@ func run() -> void:
 	mirror()
 	move()
 	new_character()
+	template_shape()
 	shipped_files()
 	end_test()

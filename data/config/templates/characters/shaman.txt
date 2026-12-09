@@ -1,0 +1,16 @@
+# A shaman's own lines, from Mr. Azazello's shaman. This file is a template: copy it to config/characters/NAME.txt
+# under a first line `#include core`, and from then on the copy is yours to change.
+
+# --- Spell speed
+# A shaman changes the speed in MUME itself: Alt+2 sets normal, Alt+3 thorough, Alt+4 quick.
+#bind Alt+2=cha spell NORMAL
+#bind Alt+3=cha spell THORO
+#bind Alt+4=cha spell QUICK
+
+# --- Cast keys
+# F2 burning hands, F3 lightning bolt, F4 harm, Alt+Y blind, all at the target. F2 to F4 take cells 2 to 4 of the
+# action bar from the F keys; the 2, 3 and 4 keys still fire the cells.
+#bind F2=cast 'burning hands' $target
+#bind F3=cast 'lightning bolt' $target
+#bind F4=cast 'harm' $target
+#bind Alt+Y=cast 'blind' $target
