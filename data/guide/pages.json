@@ -229,6 +229,17 @@
       "picture": "res://assets/guide/prompting_keys.webp"
     },
     {
+      "id": "actions_make_buttons",
+      "chapter": "yours",
+      "headline": "An action can put a button on the bar",
+      "footer": "When MUME's line matches, the action puts a named button on the quick action bar. Here: someone raises a hand, and for thirty seconds a button stands ready to group them.",
+      "body": [
+        "#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1"
+      ],
+      "body_kind": "commands",
+      "picture": "res://assets/guide/actions_make_buttons.webp"
+    },
+    {
       "id": "the_prompt_panel",
       "chapter": "yours",
       "headline": "The prompt panel",

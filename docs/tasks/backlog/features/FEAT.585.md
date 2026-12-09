@@ -56,6 +56,8 @@ Fable's calls: three pages for the opening message (RPG play, the fresh look, le
 
 The user, 2026-12-09, asked which panel "quick actions" is: "I mean the quick action bar. which appears above the slots". The pages call it the quick action bar.
 
+The user, 2026-12-09: "Example: #action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1. Mention this as a separate slide. action puts a name on quick panel bar." The page `actions_make_buttons` holds it; `#quick` is the Builtin Client session's (FEAT.370), not built when the page was written: the page lands with or after it.
+
 ## Handoff / resume
 
 Updated: 2026-12-09
