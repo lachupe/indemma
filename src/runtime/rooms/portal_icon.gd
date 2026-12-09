@@ -418,7 +418,7 @@ static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) ->
 			var part: Mesh = mesh
 			if mesh.get_surface_count() > 1:
 				var single := ArrayMesh.new()
-				single.add_surface_from_arrays(mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
+				GpuReadback.add_held(single, mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
 				part = single
 			found.append([part, here, material, str(node.name if str(node.name).begins_with(GemLeaves.NODE_PREFIX) else node.get_parent().name) if GemLeaves.is_leaf(node) else ""])
 	for child: Node in node.get_children():
@@ -1149,7 +1149,7 @@ static func surface_of(mesh: Mesh, surface: int) -> Mesh:
 	if mesh.get_surface_count() == 1:
 		return mesh
 	var single := ArrayMesh.new()
-	single.add_surface_from_arrays(mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
+	GpuReadback.add_held(single, mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
 	return single
 
 ## A way on into open country drawn elsewhere -- the downs, a mountainside, a stretch of road -- which
@@ -1351,7 +1351,7 @@ static func mound_mesh(shape: Dictionary) -> ArrayMesh:
 			for corner: int in [a, b, c, a, c, d]:
 				tool.add_index(corner)
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 ## The ground a model stands on, as LocalSpaceRoot.build_ground() lays its footprint's or the room it stands
 ## inside is floored: its colour, its terrain_type, whether it is land (grass, forest floor, rock) rather than

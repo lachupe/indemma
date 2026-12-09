@@ -2804,6 +2804,65 @@
    "state": "settled"
   },
   {
+   "id": "mesh.arrays",
+   "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. A batch's rows are read from BatchPoses, never from the MultiMesh",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/gpu_readback.gd:made",
+   "record": "",
+   "readers": [
+    "src/runtime/core/batch_poses.gd",
+    "src/runtime/render/model_meshes.gd",
+    "src/runtime/rooms/floor_clear.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*(?<!LayoutPipeline)(?<!BarrierBatch)(?<!GpuReadback)(?<!batch)(?<!stones)(?<!rocks)(?<!editor)(?<!cycles)\\.commit\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/gpu_readback.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1001"
+    },
+    {
+     "pattern": "^[^#]*\\.add_surface_from_arrays\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/gpu_readback.gd"
+     ],
+     "known": [
+      "src/shared/map/cave_shell_file.gd"
+     ],
+     "removed_by": "FIX.1001 (the cave shell's add_batch(), a bake input folder: with the next bake package)"
+    },
+    {
+     "pattern": "^[^#]*(\\.get_instance_(transform|color|custom_data)(_2d)?\\(|multimesh_get_buffer|multimesh_instance_get_|\\.buffer\\b(?!\\s*=(?!=))(?![.(]))",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [
+      "src/runtime/world/local_space_root.gd",
+      "src/runtime/world/map_horizon.gd"
+     ],
+     "removed_by": "FIX.1001 (a batch keeping its colours and custom data beside its poses; the far map's level keeping its buffer)"
+    }
+   ],
+   "guards": [
+    "tests/gpu_readback_smoke.gd",
+    "tests/room_build_readback_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/room_build_readback_smoke.gd run() (the rooms of a made-up map built through the game's own window: the count of meshes read back from the GPU does not move)",
+   "ticket": "FIX.1001",
+   "state": "open"
+  },
+  {
    "id": "sun.cascades",
    "sees": "how many cascades the sun's shadow map is split into (Graphics > Shadow cascades: 2 or 4, set by the presets; the perf tours always 2)",
    "stage": "game runtime",

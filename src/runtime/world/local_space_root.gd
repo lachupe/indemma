@@ -1437,7 +1437,7 @@ func build_foot(layout: MapLayout, placed: Transform3D) -> void:
 		for corner: Vector3 in [upper[side], under[side], under[next], upper[side], under[next], upper[next]]:
 			tool.add_vertex(corner)
 	tool.generate_normals()
-	icon.add_piece(tool.commit(), Transform3D(icon.transform.affine_inverse()), PortalIcon.plain_material((look()["tint"] as Color) * RockMass.ROCK_TONE), Placement.FOOT)
+	icon.add_piece(GpuReadback.made(tool), Transform3D(icon.transform.affine_inverse()), PortalIcon.plain_material((look()["tint"] as Color) * RockMass.ROCK_TONE), Placement.FOOT)
 
 ## How far a footprint's level may stand off the land drawn over its cells before its ground is seated on that land
 ## (build_ground()): a storey, as tools/world_bake.py's SEAT_LIMIT, which lays the land under a footprint at its level
@@ -1597,7 +1597,7 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 	# The ground's shader reads no tangents.
 	arrays[Mesh.ARRAY_TANGENT] = null
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 ## How far in from a room's edge the ground under a miniature is left open (build_ground()): a little,

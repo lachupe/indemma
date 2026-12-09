@@ -845,7 +845,7 @@ static func vine_mesh() -> ArrayMesh:
 			if (i + line) % 2 == 0:
 				var leaf: Vector3 = (from + to) * 0.5
 				strand(surface, leaf, leaf + Vector3(0.05, -0.11, 0.0), 0.07)
-	var vine: ArrayMesh = surface.commit()
+	var vine: ArrayMesh = GpuReadback.made(surface)
 	vine.surface_set_material(0, MaterialLibrary.standard(SpiderComfort.VINE_COLOUR, 0.9, MaterialLibrary.CULL_OFF))
 	_webs[&"vine"] = vine
 	return vine
@@ -869,7 +869,7 @@ static func web_mesh() -> ArrayMesh:
 			var a: float = TAU * i / spokes + 0.2 * sin(i * 1.7)
 			var b: float = TAU * (i + 1) / spokes + 0.2 * sin((i + 1) * 1.7)
 			strand(surface, Vector3(cos(a), sin(a), 0.0) * reach * 0.98, Vector3(cos(b), sin(b), 0.0) * reach * 0.98, 0.008)
-	var web: ArrayMesh = surface.commit()
+	var web: ArrayMesh = GpuReadback.made(surface)
 	_webs[&"web"] = web
 	var silk := StandardMaterial3D.new()
 	silk.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -907,6 +907,8 @@ static func watch_eyes(room: MapRoomView, rng: RandomNumberGenerator, chance: fl
 		_eye_material.shader = EYES_SHADER
 	instances.mesh = _eye_mesh
 	instances.instance_count = pairs * 2
+	var eyes: Array = []
+	eyes.resize(pairs * 2)
 	for pair: int in range(pairs):
 		var at: Vector3 = edge_point(rng, room).normalized() * rng.randf_range(6.6, 7.6)
 		at.y = float(Placement.view_ground(room).call(at)) + rng.randf_range(0.3, 1.1)
@@ -916,10 +918,12 @@ static func watch_eyes(room: MapRoomView, rng: RandomNumberGenerator, chance: fl
 		for side: float in [-1.0, 1.0]:
 			var index: int = pair * 2 + (0 if side < 0.0 else 1)
 			instances.set_instance_transform(index, Transform3D(Basis(), at + across * side))
+			eyes[index] = Transform3D(Basis(), at + across * side)
 			instances.set_instance_custom_data(index, Color(phase, 0.0, 0.0, 0.0))
 	var batch := MultiMeshInstance3D.new()
 	batch.name = "Terrain_eyes"
 	batch.multimesh = instances
+	BatchPoses.keep(batch, eyes)
 	batch.material_override = _eye_material
 	DrawReach.none(batch)
 	DrawReach.camera_end(batch, 60.0)   # an effect: eyes in the dark wood, near the camera only

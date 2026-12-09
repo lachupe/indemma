@@ -818,3 +818,4 @@ land_bake_plan_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
 model_levels_smoke fast
+room_build_readback_smoke fast

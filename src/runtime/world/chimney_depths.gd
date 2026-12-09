@@ -250,4 +250,4 @@ static func face_mesh(axis: Vector2, side: int, floor_y: float, origin: Vector3i
 					tool.set_color(colours[t])
 					tool.add_vertex(corners[t])
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)

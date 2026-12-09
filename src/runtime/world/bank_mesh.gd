@@ -74,7 +74,7 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 	if arrays.is_empty():
 		return null
 	var made := ArrayMesh.new()
-	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made
 
 ## build()'s surface arrays (Mesh.ARRAY_MAX long), [] where the pieces make no bank: on any thread `land` may be called from

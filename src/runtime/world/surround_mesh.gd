@@ -35,7 +35,7 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 	if arrays.is_empty():
 		return null
 	var made := ArrayMesh.new()
-	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made
 
 ## The earthworks a hand gave a place (its space's `earthworks`, OverlaySchema.valid_earthworks()) for the storey drawn,

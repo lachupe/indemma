@@ -804,7 +804,7 @@ func face_mesh(fall: Dictionary) -> ArrayMesh:
 			tool.add_index(b + 1)
 			tool.add_index(b)
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.shown(tool)
 
 ## A whole number hash of a point and a seed, 0 to 1 (as the shaders' road_hash(): no sine hash).
 static func hashed(point: Vector3, salt: int) -> float:
@@ -876,7 +876,7 @@ func sheet_mesh(fall: Dictionary) -> ArrayMesh:
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 ## The middle line of a fall's sheet, ROWS + 1 points from the lip to the foot: the profile LIFT over the drawn ground,
@@ -937,7 +937,7 @@ func crash_of(fall: Dictionary) -> MeshInstance3D:
 	WaterCrash.add(tool, foot, out, float(fall["width"]), float(fall["drop"]), int(hashed(foot, 31) * 1000000.0))
 	var crash := MeshInstance3D.new()
 	crash.name = "Spray"
-	crash.mesh = tool.commit()
+	crash.mesh = GpuReadback.shown(tool)
 	crash.material_override = MaterialLibrary.shaded(CRASH_SHADER)
 	DrawReach.none(crash)
 	crash.gi_mode = GeometryInstance3D.GI_MODE_DISABLED

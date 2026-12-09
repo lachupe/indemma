@@ -177,7 +177,7 @@ func take_up(sets: Variant, key: String) -> void:
 		arrays[Mesh.ARRAY_TEX_UV] = one[3]
 		arrays[Mesh.ARRAY_COLOR] = one[4]
 		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var part := MeshInstance3D.new()
 		part.name = "inside" if layer == 1 else "map"
 		part.mesh = mesh

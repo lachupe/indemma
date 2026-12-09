@@ -290,7 +290,7 @@ static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 			GpuReadback.append(tool, shape, 0, Transform3D(Basis.IDENTITY, entry[0]))
 		var backing := MeshInstance3D.new()
 		backing.name = "WayBacking"
-		backing.mesh = tool.commit()
+		backing.mesh = GpuReadback.made(tool)
 		backing.transform = node.transform
 		backing.material_override = material
 		backing.set_meta("opaque_material", material)

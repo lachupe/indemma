@@ -640,7 +640,7 @@ static func skirt_mesh(ctx: Dictionary, samples: Array[Dictionary]) -> SkirtMesh
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := SkirtMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.boxes.assign(boxes)
 	return mesh
 

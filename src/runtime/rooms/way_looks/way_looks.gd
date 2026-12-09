@@ -613,7 +613,7 @@ static func append_mesh(target: ArrayMesh, source: Mesh, transform: Transform3D,
 				normals[i] = (turn * normals[i]).normalized()
 			arrays[Mesh.ARRAY_NORMAL] = normals
 		arrays[Mesh.ARRAY_TANGENT] = null
-		target.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		GpuReadback.add_held(target, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		target.surface_set_material(target.get_surface_count() - 1, material)
 
 ## A hidden door of rock or a lichen curtain (RoomDoors.build_doorway(), the record's `cover` "rocks" or "curtain") reads as its barrier until it

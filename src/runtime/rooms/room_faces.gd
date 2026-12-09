@@ -167,7 +167,7 @@ static func lay_face(view: MapRoomView, surface: Node3D, side: int, plane: Vecto
 	var node := MeshInstance3D.new()
 	node.name = "Rock"
 	SightLand.mark(node)
-	node.mesh = tool.commit()
+	node.mesh = GpuReadback.made(tool)
 	DrawReach.none(node)
 	node.material_override = view.face_material(str(step.get("kind", "")) == "tree")
 	# Never faded with the wall it stands in: the face is ground, drawn only from the lower room's side,

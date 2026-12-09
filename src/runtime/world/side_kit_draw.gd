@@ -97,7 +97,7 @@ static func plain_box(file: Mesh) -> Mesh:
 				tool.set_uv(spot)
 				tool.add_vertex(points[k])
 	tool.generate_tangents()
-	var made: ArrayMesh = tool.commit()
+	var made: ArrayMesh = GpuReadback.made(tool)
 	made.surface_set_material(0, rock)
 	return made
 
@@ -253,6 +253,7 @@ func build(pieces: SidePieces, tile: Vector2i, span: Vector2i, node: Node3D, dra
 			for name_part: String in FADE_OVER:
 				if str(row[0]).contains(name_part):
 					layer.set_meta("fades_over", true)
+					BatchPoses.keep(layer, list)
 			holder.add_child(layer)
 			made += Vector2i(list.size(), 1)
 		node.add_child(holder)
@@ -290,8 +291,8 @@ static func fade_over(built: Dictionary, subject: Vector3) -> void:
 				var inside: bool = false
 				var multi: MultiMesh = layer.multimesh if layer != null else null
 				var box: AABB = multi.mesh.get_aabb() if multi != null and multi.mesh != null else AABB()
-				for k: int in range(multi.instance_count if multi != null else 0):   # each tower by its own bounds, never the layer's
-					var at: Vector3 = (layer.global_transform * multi.get_instance_transform(k)).affine_inverse() * subject
+				for pose: Transform3D in BatchPoses.of(layer):
+					var at: Vector3 = (layer.global_transform * pose).affine_inverse() * subject
 					if at.x >= box.position.x and at.x <= box.end.x and at.z >= box.position.z and at.z <= box.end.z and at.y <= box.end.y:
 						inside = true
 						break

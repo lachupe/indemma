@@ -261,7 +261,7 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 	tool.generate_normals()
 	var node := MeshInstance3D.new()
 	node.name = "Walls"
-	node.mesh = tool.commit()
+	node.mesh = GpuReadback.made(tool)
 	DrawReach.none(node)
 	# Out of the fog: the fog by depth would turn the dark under the level its own colour, not black.
 	node.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG | MaterialLibrary.MATTE)

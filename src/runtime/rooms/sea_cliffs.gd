@@ -145,7 +145,7 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	surface.add_child(holder)
 	var rock := MeshInstance3D.new()
 	rock.name = "Rock"
-	rock.mesh = tool.commit()
+	rock.mesh = GpuReadback.made(tool)
 	DrawReach.none(rock)
 	var white: bool = chalk(view, side)
 	var stone: Mesh = NatureKit.mesh(NatureKit.BANK_ROCKS[0]) if white and NatureKit.available() else null

@@ -251,9 +251,6 @@ static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 		elif batch.name == "CavePillars":
 			reach = 1.3
 		var placements: Array = BatchPoses.of(batch)
-		if placements.is_empty() and batch.multimesh != null:
-			for i: int in range(batch.multimesh.instance_count):
-				placements.append(batch.multimesh.get_instance_transform(i))
 		for pose: Transform3D in placements.slice(0, int(batch.get_meta(DialRanks.BASE, placements.size()))):
 			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, kind, pose.origin)
 			# Ground cover -- a tuft of grass, a small stone -- is not an obstacle. A chest can

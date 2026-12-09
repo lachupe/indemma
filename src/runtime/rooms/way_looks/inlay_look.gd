@@ -245,7 +245,7 @@ static func face_mesh(tall: float, depth: float, opening_top: float, size: float
 	quad(tool, 0.0, Vector3(-half, opening_top, 0.0), Vector3(half, opening_top, 0.0), Vector3(half, opening_top, -run), Vector3(-half, opening_top, -run))
 	tool.index()
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 ## Even steps of `cell` from `from` to `to` with `keep` among them (the opening's edges). Pure.
 static func steps(from: float, to: float, keep: Array, cell: float = CELL) -> Array[float]:
@@ -357,5 +357,5 @@ static func stroke_mesh(lines: Array[PackedVector2Array], room_way: float, size:
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh

@@ -736,22 +736,22 @@ class Mesher:
 		shaft.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	func solid_mesh() -> ArrayMesh:
-		return solid.commit() if solid_used else null
+		return GpuReadback.made(solid) if solid_used else null
 
 	func plain_mesh() -> ArrayMesh:
-		return plain.commit() if plain_used else null
+		return GpuReadback.made(plain) if plain_used else null
 
 	func rough_mesh() -> ArrayMesh:
-		return rough.commit() if rough_used else null
+		return GpuReadback.made(rough) if rough_used else null
 
 	func timber_mesh() -> ArrayMesh:
-		return timber.commit() if timber_used else null
+		return GpuReadback.made(timber) if timber_used else null
 
 	func dark_mesh() -> ArrayMesh:
-		return dark.commit() if dark_used else null
+		return GpuReadback.made(dark) if dark_used else null
 
 	func shaft_mesh() -> ArrayMesh:
-		return shaft.commit() if shaft_used else null
+		return GpuReadback.made(shaft) if shaft_used else null
 
 	## A wall of a way down's well, `a` and `b` its top corners, `c` and `d` its bottom ones, facing `toward`: UV.y 0 at the lip, 1 at
 	## the bottom (OpeningDark.shaft()).

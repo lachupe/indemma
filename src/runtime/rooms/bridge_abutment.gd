@@ -75,7 +75,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		return
 	var node := MeshInstance3D.new()
 	node.name = NODE_NAME
-	node.mesh = tool.commit()
+	node.mesh = GpuReadback.made(tool)
 	node.material_override = stone
 	# Ground, at the land's scale (MapRoomView.ground, R.3 P2): the banks' edges it closes are the land's.
 	RoomGroundFrame.ground_node(view).add_child(node)

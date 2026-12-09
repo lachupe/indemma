@@ -151,6 +151,28 @@ No kit calls `FarLevels.with_levels()` itself (facts row `mesh.levels` forbids i
   The census: `tools/frame_cost_probe.gd` prints `FC levels room= without=<reason> class= meshes= nodes= tris=`.
   Models drawn as their own scene and wall-course slices are PERF.65.
 
+## Mesh arrays without the GPU
+
+Reading a mesh's vertices or a MultiMesh's rows back from the renderer makes the main thread wait for every frame of GPU
+work in flight; on a Mac whose GPU watchdog kills long work it can lose the device (FIX.996, FIX.1001). So nothing on the
+room build's path reads them back (facts row `mesh.arrays`):
+
+- **One maker.** Every mesh built in code is born through `GpuReadback`, which says what is kept of its arrays:
+  `made(tool)` / `add_held()` hold the arrays it was made from until someone first reads them; `commit(tool)` /
+  `add_surface()` keep them as given, with their levels; `shown(tool)` / `add_shown()` keep none, for a sheet nothing
+  reads (the land, water, the far ground, a room's floor). The row forbids a plain `.commit(` and
+  `.add_surface_from_arrays(` anywhere else in `src/`.
+- **One copy, shared.** The arrays hang on the mesh, so every node drawing it shares them; `GpuReadback.copy()` shares
+  them with its copy until one is written. After the first read only one form is kept.
+- **A read with nothing at hand** (a mesh declared shown, or one made outside the maker) still works, from the GPU,
+  counted as `meshes` in `GpuReadback.count()`, and is an error line in a debug build naming the mesh and its callers.
+- **A batch's rows** are read from `BatchPoses` (kept on the batch's node by its maker), never from the MultiMesh; a row
+  of a buffer about to be set is read from the buffer (`BatchPoses.from_rows()`).
+- **Triangles**: `GpuReadback.triangles()` and `faces()`; the architecture ratchet's `gpu_readback` kind also refuses
+  `get_faces()` and `create_trimesh*` / `create_convex*` on a mesh.
+- **The check**: `tests/room_build_readback_smoke.gd` builds a made-up map's rooms and asserts the count does not move.
+  On a real map: a tour with `INDEMMA_READBACK_LOG=1` prints a `READBACK mesh` line for each one left.
+
 ## Dead ends (measured, kept out)
 
 - **Folding the 4x4 mesh in the vertex shader** (the first Adaptive, 43ee63cca): the wireframe showed the fold right,

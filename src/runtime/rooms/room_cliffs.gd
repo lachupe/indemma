@@ -254,7 +254,7 @@ static func build_corner_lips(view: MapRoomView, side: int) -> void:
 		var node := MeshInstance3D.new()
 		node.name = "Rock"
 		SightLand.mark(node)
-		node.mesh = tool.commit()
+		node.mesh = GpuReadback.made(tool)
 		DrawReach.none(node)
 		node.material_override = view.face_material(false, apart > CLIFF_TONE.x)
 		holder.add_child(node)
@@ -381,7 +381,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 		var node := MeshInstance3D.new()
 		node.name = "Rock"
 		SightLand.mark(node)
-		node.mesh = tool.commit()
+		node.mesh = GpuReadback.made(tool)
 		DrawReach.none(node)
 		node.material_override = view.face_material(false, toned)
 		holder.add_child(node)
@@ -986,7 +986,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	var node := MeshInstance3D.new()
 	node.name = "Rock"
 	SightLand.mark(node)
-	node.mesh = tool.commit()
+	node.mesh = GpuReadback.made(tool)
 	DrawReach.none(node)
 	node.material_override = view.face_material(false, toned)
 	holder.add_child(node)

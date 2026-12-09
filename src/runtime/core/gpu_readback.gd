@@ -101,22 +101,18 @@ static func arrays(mesh: Mesh, surface: int) -> Array:
 			var mine: Array = held_list[surface]
 			if _fits(mine, mesh, surface):
 				return mine.duplicate(true)
-	# A mesh made at run time through made()/add_held(): what the renderer holds, worked out from the arrays it was made from.
 	var made_from: Array = _from_held(mesh, surface)
 	if not made_from.is_empty():
 		return made_from
-	# A model's mesh read back in an earlier run (DISK_DIR): read from the file, no GPU.
 	var stored: Array = _from_disk(mesh, surface)
 	if not stored.is_empty():
 		keep(mesh, surface, stored)
 		return stored
-	# An imported model's mesh: its arrays from the imported file (ImportedSource), the same bytes the GPU holds, no GPU.
 	var source: Array = _from_source(mesh, surface)
 	if not source.is_empty():
 		return source
 	_counted(0)
-	if logging():
-		print("READBACK mesh %s surface=%d frame=%d" % [_named(mesh), surface, Engine.get_process_frames()] + _callers())
+	_orphan(mesh, "surface=%d" % surface)
 	FrameBudget.begin(&"gpu.readback")
 	var read: Array = mesh.surface_get_arrays(surface)
 	FrameBudget.end(&"gpu.readback")
@@ -153,33 +149,49 @@ static func _from_source(mesh: Mesh, surface: int) -> Array:
 		print("READBACK source mesh %s surfaces=%d frame=%d" % [_named(mesh), decoded_count, Engine.get_process_frames()])
 	return wanted
 
-## Set to 0, meshes and pictures made at run time are read back from the GPU as before (made(), add_held(), keep_image()).
 const HELD_ENV: String = "INDEMMA_READBACK_HELD"
-
-## The arrays a mesh made at run time was made from, one entry a surface (made(), add_held()), until it is first read.
 const HELD: StringName = &"gpu_readback_held"
+const SHOWN: StringName = &"gpu_readback_shown"
+const CARRIED_FORMAT: int = (0xFFF << Mesh.ARRAY_FORMAT_CUSTOM_BASE) | Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES
 
-## A SurfaceTool's mesh, as `tool.commit()` makes it (its material, its custom formats), whose arrays read without the GPU:
-## what the renderer gives back for them is worked out on the CPU when first asked (ImportedSource.held(), bit for bit
-## what surface_get_arrays() reads back). For a mesh made at run time and read again (a town model draped on the land, a
-## way's stones, a barrier's stem); unlike commit(), which keeps the arrays as given, the arrays read are the renderer's,
-## so a reader sees what it saw when it read the GPU. Holding the arrays until then costs their memory. Thread-safe.
-static func made(tool: SurfaceTool) -> ArrayMesh:
-	var mesh: ArrayMesh = tool.commit()
-	var custom: bool = false
-	for channel: int in range(4):
-		custom = custom or tool.get_custom_format(channel) != SurfaceTool.CUSTOM_MAX
-	# commit() leaves the tool as it was: its arrays again are the ones the surface was made from.
-	if mesh.get_surface_count() == 1 and not custom:
-		_hold(mesh, 0, tool.commit_to_arrays())
+static func made(tool: SurfaceTool, onto: ArrayMesh = null) -> ArrayMesh:
+	var at: int = onto.get_surface_count() if onto != null else 0
+	var mesh: ArrayMesh = tool.commit(onto)
+	if mesh.get_surface_count() == at + 1:
+		_hold(mesh, at, tool.commit_to_arrays())
 	return mesh
 
-## ArrayMesh.add_surface_from_arrays() (no compression flags), holding `arrays` as made() does.
-static func add_held(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Array, lods: Dictionary = {}) -> void:
+static func add_held(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Array, blend_shapes: Array = [],
+		lods: Dictionary = {}, flags: int = 0) -> void:
 	var at: int = mesh.get_surface_count()
-	mesh.add_surface_from_arrays(primitive, arrays, [], lods)
-	if mesh.get_surface_count() == at + 1:
+	mesh.add_surface_from_arrays(primitive, arrays, blend_shapes, lods, flags)
+	if mesh.get_surface_count() != at + 1:
+		return
+	if lods.is_empty() and blend_shapes.is_empty():
 		_hold(mesh, at, arrays.duplicate(true))
+	else:
+		keep(mesh, at, arrays)
+
+static func shown(tool: SurfaceTool, onto: ArrayMesh = null) -> ArrayMesh:
+	var mesh: ArrayMesh = tool.commit(onto)
+	mesh.set_meta(SHOWN, true)
+	return mesh
+
+static func add_shown(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: Array, blend_shapes: Array = [],
+		lods: Dictionary = {}, flags: int = 0) -> void:
+	mesh.add_surface_from_arrays(primitive, arrays, blend_shapes, lods, flags)
+	mesh.set_meta(SHOWN, true)
+
+static func is_shown(mesh: Mesh) -> bool:
+	return mesh != null and mesh.has_meta(SHOWN)
+
+static func _orphan(mesh: Mesh, what: String) -> void:
+	var line: String = "READBACK %s %s %s frame=%d%s" % ["shown mesh" if is_shown(mesh) else "mesh", _named(mesh), what,
+		Engine.get_process_frames(), _callers()]
+	if logging():
+		print(line)
+	if OS.is_debug_build():
+		push_error("GpuReadback: a mesh with no arrays at hand is read back from the GPU (make it through made(), add_held(), commit() or add_surface()): " + line)
 
 static func _hold(mesh: ArrayMesh, surface: int, arrays: Array) -> void:
 	var held: Array = mesh.get_meta(HELD) if mesh.has_meta(HELD) else []
@@ -189,18 +201,25 @@ static func _hold(mesh: ArrayMesh, surface: int, arrays: Array) -> void:
 	mesh.set_meta(HELD, held)
 	_forget(mesh, surface)
 
-## Surface `surface` of a mesh made through made()/add_held(), as the renderer gives it back; kept (KEPT), the arrays
-## held let go. Counted (count()["held"]). Empty when it was made otherwise or ImportedSource.held() does not follow it.
-static func _from_held(mesh: Mesh, surface: int) -> Array:
-	if not mesh.has_meta(HELD) or ImportedSource.renderer().is_empty() or OS.get_environment(HELD_ENV) == "0":
+static func _held_at(mesh: Mesh, surface: int) -> Array:
+	if not mesh.has_meta(HELD) or OS.get_environment(HELD_ENV) == "0":
 		return []
 	var held: Array = mesh.get_meta(HELD)
 	if surface >= held.size() or not held[surface] is Array:
 		return []
+	var arrays: Array = held[surface]
+	return arrays
+
+static func _from_held(mesh: Mesh, surface: int) -> Array:
+	var held_arrays: Array = _held_at(mesh, surface)
+	if held_arrays.is_empty():
+		return []
 	FrameBudget.begin(&"readback.source")
-	var held_arrays: Array = held[surface]
-	var read: Array = ImportedSource.held(held_arrays)
+	var read: Array = ImportedSource.held(held_arrays) if not ImportedSource.renderer().is_empty() else []
 	FrameBudget.end(&"readback.source")
+	if read.is_empty():
+		read = held_arrays
+	var held: Array = mesh.get_meta(HELD)
 	held[surface] = null
 	if not _fits(read, mesh, surface):
 		return []
@@ -209,6 +228,20 @@ static func _from_held(mesh: Mesh, surface: int) -> Array:
 		print("READBACK held mesh %s surface=%d frame=%d" % [_named(mesh), surface, Engine.get_process_frames()])
 	keep(mesh, surface, read)
 	return read.duplicate(true)
+
+static func _born(mesh: ArrayMesh) -> Array:
+	var found: Array = []
+	if not mesh.has_meta(HELD) or mesh.get_blend_shape_count() > 0 or OS.get_environment(HELD_ENV) == "0":
+		return found
+	var kept: Array = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else []
+	for surface: int in range(mesh.get_surface_count()):
+		var arrays: Array = _held_at(mesh, surface)
+		if arrays.is_empty() and surface < kept.size() and kept[surface] is Array:
+			arrays = kept[surface]
+		if not _fits(arrays, mesh, surface):
+			return []
+		found.append(arrays)
+	return found
 
 ## Keeps `picture` as `texture`'s (ImageTexture.create_from_image(picture)), so image() needs no GPU: where the renderer
 ## gives back the same data (ImportedSource's formats; elsewhere image() reads the GPU as before). Counted when read
@@ -364,7 +397,7 @@ static func at_hand(mesh: Mesh) -> bool:
 	if mesh is PrimitiveMesh or not source_path(mesh).is_empty():
 		return true
 	var held: Array = mesh.get_meta(HELD) if mesh.has_meta(HELD) else []
-	var holds: bool = not ImportedSource.renderer().is_empty() and OS.get_environment(HELD_ENV) != "0"
+	var holds: bool = OS.get_environment(HELD_ENV) != "0"
 	for surface: int in range(mesh.get_surface_count()):
 		if not kept(mesh, surface) and not (holds and surface < held.size() and held[surface] is Array):
 			return false
@@ -390,6 +423,9 @@ static func append(tool: SurfaceTool, mesh: Mesh, surface: int, place: Transform
 	var held: Array[Array] = [_cpu_arrays(mesh, surface)]
 	tool.append_from(CpuMesh.new(held, PackedInt32Array([_primitive(mesh, surface)])), 0, place)
 	_timed(13, Time.get_ticks_usec() - at)
+
+static func faces(mesh: Mesh) -> PackedVector3Array:
+	return triangles(mesh).get_faces()
 
 static func triangles(mesh: Mesh) -> TriangleMesh:
 	var at: int = Time.get_ticks_usec()
@@ -469,10 +505,16 @@ static func copy(mesh: Mesh) -> Mesh:
 	var source := mesh as ArrayMesh
 	var result := ArrayMesh.new()
 	var whole: bool = _whole(source)
+	var born: Array = [] if whole else _born(source)
 	_lock.lock()
 	_tally[2] += 1
 	_lock.unlock()
-	if whole:
+	if not born.is_empty():
+		for surface: int in range(source.get_surface_count()):
+			var born_arrays: Array = born[surface]
+			result.add_surface_from_arrays(source.surface_get_primitive_type(surface), born_arrays, [], {},
+				source.surface_get_format(surface) & CARRIED_FORMAT)
+	elif whole:
 		var kept: Array = source.get_meta(KEPT)
 		var levels: Array = source.get_meta(WHOLE)
 		for surface: int in range(source.get_surface_count()):
@@ -514,8 +556,7 @@ static func surfaces_of(source: ArrayMesh) -> Array:
 		_lock.lock()
 		_tally[3] += source.get_surface_count()
 		_lock.unlock()
-		if logging():
-			print("READBACK copy %s surfaces=%d frame=%d" % [_named(source), source.get_surface_count(), Engine.get_process_frames()] + _callers())
+		_orphan(source, "copy surfaces=%d" % source.get_surface_count())
 		FrameBudget.begin(&"gpu.readback")
 		surfaces = source.get(&"_surfaces")
 		FrameBudget.end(&"gpu.readback")
