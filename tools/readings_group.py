@@ -34,6 +34,8 @@ import claude_batch  # noqa: E402
 
 PROMPT = os.path.join(store_paths.sibling_checkout('indemma-knowledge'), 'prompts', 'group-reading-gr1-2026-12-08.md')
 PROMPT_NAME = 'gr-1'
+ROLLUP_PROMPT = os.path.join(os.path.dirname(PROMPT), 'group-rollup-gr1-2026-12-09.md')
+ROLLUP_NAME = 'gr-1-rollup'
 MODEL = 'claude-sonnet-5-5'
 CONFS = (0.9, 0.7, 0.4, 0.2)
 RELS = ('above', 'below', 'level', 'wall_between', 'opens_to', 'overlooks', 'leads_into', 'same_feature')
@@ -222,8 +224,6 @@ def build(mm, keys, readings, groups, run, prompt_path, model, effort):
         text = f.read()
     system = text.split('\n---\n', 1)[1].strip() + '\n'
     os.makedirs(os.path.join(run, 'in'), exist_ok=True)
-    with open(os.path.join(run, 'system.txt'), 'w', encoding='utf-8') as f:
-        f.write(system)
     manifest, requests = {}, []
     for gid, kind, members, rims in groups:
         members = [m for m in members if m in mm]
@@ -243,18 +243,8 @@ def build(mm, keys, readings, groups, run, prompt_path, model, effort):
                          'neighbours': [keys[i] for i in outside]}
         out_tokens = min(12000, 600 + OUT_PER_ROOM * (len(members) + len(rims)))
         requests.append({'id': fname, 'file': 'in/%s.txt' % fname, 'out_tokens': out_tokens, 'max_tokens': 16000})
-    with open(os.path.join(run, 'requests.jsonl'), 'w', encoding='utf-8') as f:
-        for r in requests:
-            f.write(json.dumps(r) + '\n')
-    with open(os.path.join(run, 'manifest.json'), 'w', encoding='utf-8') as f:
-        json.dump({'prompt': PROMPT_NAME, 'groups': manifest}, f, ensure_ascii=False, indent=1)
-        f.write('\n')
-    job = {'model': model, 'effort': effort, 'max_tokens': 16000, 'system_file': 'system.txt', 'out_tokens': 4000,
-           'note': 'group reading %s, %d groups, tools/readings_group.py prepare' % (PROMPT_NAME, len(requests))}
-    with open(os.path.join(run, 'job.json'), 'w', encoding='utf-8') as f:
-        json.dump(job, f, indent=1)
-        f.write('\n')
-    return claude_batch.estimate(run, job, system, requests), len(requests)
+    note = 'group reading %s, %d groups, tools/readings_group.py prepare' % (PROMPT_NAME, len(requests))
+    return write_run(run, system, PROMPT_NAME, manifest, requests, model, effort, note), len(requests)
 
 
 def cmd_prepare(a):
@@ -274,6 +264,61 @@ def cmd_prepare(a):
     (tokens_in, tokens_out, dollars), n = build(mm, keys, readings, groups, a.run, a.prompt, a.model, a.effort)
     print('%d groups into %s; about %d input and %d output tokens, $%.2f at the batch price (%s)'
           % (n, a.run, tokens_in, tokens_out, dollars, a.model))
+    return 0
+
+
+def write_run(run, system, name, manifest, requests, model, effort, note):
+    os.makedirs(os.path.join(run, 'in'), exist_ok=True)
+    with open(os.path.join(run, 'system.txt'), 'w', encoding='utf-8') as f:
+        f.write(system)
+    with open(os.path.join(run, 'requests.jsonl'), 'w', encoding='utf-8') as f:
+        for r in requests:
+            f.write(json.dumps(r) + '\n')
+    with open(os.path.join(run, 'manifest.json'), 'w', encoding='utf-8') as f:
+        json.dump({'prompt': name, 'groups': manifest}, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    job = {'model': model, 'effort': effort, 'max_tokens': 16000, 'system_file': 'system.txt', 'out_tokens': 4000, 'note': note}
+    with open(os.path.join(run, 'job.json'), 'w', encoding='utf-8') as f:
+        json.dump(job, f, indent=1)
+        f.write('\n')
+    return claude_batch.estimate(run, job, system, requests)
+
+
+def read_groups(path):
+    with gzip.open(path, 'rt', encoding='utf-8') as lines:
+        return [json.loads(line) for line in lines]
+
+
+def parted(groups):
+    spaces = {}
+    for group in groups:
+        gid, mark, number = group['id'].partition('#')
+        if mark:
+            spaces.setdefault(gid, []).append((int(number), group))
+    return {gid: [group for _, group in sorted(parts, key=lambda part: part[0])] for gid, parts in sorted(spaces.items())}
+
+
+def cmd_rollup(a):
+    with open(a.prompt, encoding='utf-8') as f:
+        system = f.read().split('\n---\n', 1)[1].strip() + '\n'
+    os.makedirs(os.path.join(a.run, 'in'), exist_ok=True)
+    manifest, requests = {}, []
+    for gid, parts in parted(read_groups(a.groups)).items():
+        members = list(dict.fromkeys(key for part in parts for key in part['members']))
+        rims = [key for key in dict.fromkeys(key for part in parts for key in part['rims']) if key not in members]
+        body = {'place': {'id': gid, 'parts': [{'id': part['id'], 'summary': part.get('summary'), 'rooms': part['members'],
+                                                'profile': part.get('profile') or {}} for part in parts]}}
+        fname = re.sub(r'[^A-Za-z0-9_.-]', '_', gid)
+        with open(os.path.join(a.run, 'in', fname + '.txt'), 'w', encoding='utf-8') as f:
+            f.write(json.dumps(body, ensure_ascii=False, separators=(',', ':')) + '\n')
+        digest = hashlib.sha1('\n'.join(str(part.get('text_hash')) for part in parts).encode('utf-8')).hexdigest()
+        manifest[gid] = {'kind': parts[0]['kind'], 'file': fname, 'text_hash': digest, 'members': members, 'rims': rims,
+                         'neighbours': [], 'parts': [part['id'] for part in parts]}
+        requests.append({'id': fname, 'file': 'in/%s.txt' % fname, 'out_tokens': 3000, 'max_tokens': 16000})
+    note = 'roll-up %s, %d places read in parts, tools/readings_group.py rollup' % (ROLLUP_NAME, len(requests))
+    tokens_in, tokens_out, dollars = write_run(a.run, system, ROLLUP_NAME, manifest, requests, a.model, a.effort, note)
+    print('%d places into %s; about %d input and %d output tokens, $%.2f at the batch price (%s)'
+          % (len(requests), a.run, tokens_in, tokens_out, dollars, a.model))
     return 0
 
 
@@ -450,6 +495,8 @@ def merge(runs, out, date, model):
             kept['group'] = gid
             line = {'id': gid, 'kind': g['kind'], 'text_hash': g.get('text_hash'), 'members': g['members'], 'rims': g['rims'],
                     'reader': {'model': job.get('model', model), 'prompt': manifest.get('prompt', PROMPT_NAME), 'date': date}}
+            if g.get('parts'):
+                line['parts'] = g['parts']
             line.update({k: v for k, v in kept.items() if k != 'group'})
             lines[gid] = line
     for gid, line in lines.items():
@@ -491,6 +538,13 @@ def main(argv=None):
     pp.add_argument('--effort', default='low')
     pp.add_argument('--seed', type=int, default=1208)
     pp.set_defaults(func=cmd_prepare)
+    pr = sub.add_parser('rollup')
+    pr.add_argument('run')
+    pr.add_argument('--groups', default=os.path.join(GROUPS_OUT, 'groups.jsonl.gz'))
+    pr.add_argument('--prompt', default=ROLLUP_PROMPT)
+    pr.add_argument('--model', default=MODEL)
+    pr.add_argument('--effort', default='low')
+    pr.set_defaults(func=cmd_rollup)
     pc = sub.add_parser('check')
     pc.add_argument('run')
     pc.add_argument('--map', default=store_paths.map_path())

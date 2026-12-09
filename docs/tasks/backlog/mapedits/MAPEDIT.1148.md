@@ -98,3 +98,43 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: the Emyn-nu-Fuin heart: 27 rooms in the gap and each canyon its own instance; capture with the zone's real room ids
 
 Pictures:
+
+## Evidence from the group reading gr-1 (2026-12-09, FEAT.563 step 3)
+
+Asked by the user, 2026-12-08: "this emyn canyon we tried to fit - may be this reading will make it clear, where the
+canyon might fit?" gr-1 read the three canyon instances and the 22-room canyon run together with their rims
+(data/world/readings/groups: `space:emyn-gully`, `space:emyn-deep-fissure`, `space:emyn-black-canyon`,
+`trench-80ab0f04c6`, `hill-d461ffbf1e`). Every line below is a quote the checker found in the named room.
+
+**The canyons lie under the forest floor, not beside the forest.**
+
+- Gully: "The deep crevice winds its way below Mirkwood Forest in a north-south direction"; Deep Ravine: "narrow gap in
+  the forest floor above".
+- Deep Fissure: Rough Canyon, vines "hang down from the forest floor far above"; Dark Canyon: "The cover of Mirkwood
+  imposes itself over a canyon's narrow opening above".
+- Black Canyon: Canyon Crossroads, "the ancient trees of Mirkwood looming unseen above"; Bottom of a Black Canyon: "the
+  edges of the forest canopy can be seen hanging over the top".
+- Depth (the run as a whole, confidence 0.9): "Far above, the edges of the forest canopy can be seen".
+
+**How they join, top to bottom.**
+
+- Forest in the Hills is above Gully Slope ("The forest floor descends steeply here"): the one open way down from the
+  forest, at the north-west.
+- The Gully runs south, then west, down into Covered Canyon (Widening Ravine above Covered Canyon, confidence 0.4).
+- In the Deep Fissure, Rough Canyon is above Steep Canyon ("Uncounted stones fill the bottom of a steep incline"), and
+  Steep Canyon is above Bottom of a Black Canyon ("canyon that rises to the south").
+- The Black Canyon is the lowest: a north-south canyon from a pool in the north through a bog, with webbed tunnels west
+  from the crossroads and east from the swamp.
+- Rock, for all three: "Dark, ridged stone forms nearly vertical walls", black soil, mud and rubble.
+
+**What this says for the placement** (for the user's decision; nothing is changed by this note):
+
+- The canyons need no free cells beside the gap's forest rooms: they belong a storey or more below them, as narrow
+  slots whose tops are openings in the forest floor. This fits the user's "every canyon as its own instance" and frees
+  the gap of the fitting problem.
+- The order of depth is Gully (highest, entered from the forest) → Deep Fissure → Black Canyon (lowest).
+- The same reading gives Hidden Stream as "a few feet beneath the forest floor of Mirkwood", a shallow tunnel under
+  Rotting Trees and Menacing Forest: one storey under, no more.
+
+Not settled by the words: how many storeys deep each canyon is (only "far above", "deep"), and where under the gap each
+slot lies east to west (the readings give "north-south" for the Gully and the Black Canyon only).
