@@ -126,18 +126,6 @@ vec3 road_pools_lay(vec3 c, vec2 pools, float ref) {
 	return mix(c, water, pools.x);
 }
 
-// The sky a pool shows, by the angle it is seen at (view-dependent, so live, after the bake): a pale grey-blue, more at a low angle.
-// `pool` its share, `to_eye` the unit way to the camera.
-const vec3 ROAD_POOL_SKY = vec3(0.6, 0.67, 0.76);
-vec3 road_pool_sheen(vec3 c, float pool, vec3 to_eye) {
-	if (pool <= 0.001) {
-		return c;
-	}
-	float facing = clamp(to_eye.y, 0.0, 1.0);
-	float fresnel = mix(0.5, 0.95, pow(1.0 - facing, 3.0));
-	return mix(c, ROAD_POOL_SKY, pool * fresnel);
-}
-
 // The unit way across a road at a point (out from its middle line): the field `d`'s gradient over the ground, from the pixel's derivatives.
 vec2 road_across(float d, vec2 xz) {
 	vec2 dx = dFdx(xz);
@@ -171,7 +159,7 @@ const float ROAD_KERB_MIN_HALF = 0.9;
 // One road's kerb at a point: rgb its colour, a how much of the point it is. `d` from the way's middle (units), `hw` the half width,
 // `across` the unit way out (road_across()), `ground` the land's colour there (for the grass over a neglected one), `ref` the local ground's
 // light. `bump` what it adds to the land's normal (x east, z south).
-vec4 road_kerb_one(vec2 xz, float d, float hw, vec2 across, int surface, int condition, vec3 ground, float ref, float pixel, out vec3 bump) {
+vec4 road_kerb_one(vec2 xz, float d, float hw, vec2 across, int surface, int condition, vec3 ground_colour, float ref, float pixel, out vec3 bump) {
 	bump = vec3(0.0);
 	float have = road_kerb_of(surface, condition);
 	float half_width = max(hw, 0.3);
@@ -222,7 +210,7 @@ vec4 road_kerb_one(vec2 xz, float d, float hw, vec2 across, int surface, int con
 	float top = smoothstep(0.0, 0.22, v) * (1.0 - smoothstep(0.78, 1.0, v));
 	vec3 c = stone * mix(0.82, 1.04, top);
 	c = mix(c * 0.55, c, joint);
-	c = mix(c, ground * vec3(0.97, 1.0, 0.95), grass);
+	c = mix(c, ground_colour * vec3(0.97, 1.0, 0.95), grass);
 	float a = band * (1.0 - missing) * (1.0 - smoothstep(kw * 1.2, kw * 2.5, pixel)) * mix(1.0, 0.7, stones_far);
 	// the relief: up from the road's side, down to the verge's, by the arris (units of rise over the kerb's width)
 	float slope_v = (road_dsmooth(0.0, 0.22, v) - road_dsmooth(0.78, 1.0, v)) * 0.06 / kw;
@@ -232,11 +220,11 @@ vec4 road_kerb_one(vec2 xz, float d, float hw, vec2 across, int surface, int con
 }
 
 // A road's kerb as road_kerb_one() draws it, the cell beside's blended in (cover.road_b). A way with no surface from the bake has none.
-vec4 road_kerb(vec2 xz, float d, float hw, vec2 across, CoverMix cover, vec3 ground, float ref, float pixel, out vec3 bump) {
-	vec4 here = road_kerb_one(xz, d, hw, across, cover.road_surface, cover.road_condition, ground, ref, pixel, bump);
+vec4 road_kerb(vec2 xz, float d, float hw, vec2 across, CoverMix cover, vec3 ground_colour, float ref, float pixel, out vec3 bump) {
+	vec4 here = road_kerb_one(xz, d, hw, across, cover.road_surface, cover.road_condition, ground_colour, ref, pixel, bump);
 	if (cover.road_b > 0.001) {
 		vec3 bump_b;
-		vec4 beside = road_kerb_one(xz, d, hw, across, cover.road_surface_b, cover.road_condition_b, ground, ref, pixel, bump_b);
+		vec4 beside = road_kerb_one(xz, d, hw, across, cover.road_surface_b, cover.road_condition_b, ground_colour, ref, pixel, bump_b);
 		here = mix(here, beside, cover.road_b);
 		bump = mix(bump, bump_b, cover.road_b);
 	}

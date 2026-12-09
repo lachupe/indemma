@@ -60,13 +60,10 @@ func _next() -> void:
 	if _index >= _wanted.size():
 		quit(0)
 		return
-	# VARIANT:DEFINE,DEFINE also defines those (a bisect's switches)
 	var parts: PackedStringArray = _wanted[_index].split(":")
 	var define: String = parts[0]
-	var code: String = LandBakeScript.SHADER.code
+	var code: String = LandBakeScript.SHADER.code if define in ["PLAIN", "TRIVIAL"] else LandBakeScript.variant(define).code
 	var extra: PackedStringArray = parts[1].split(",") if parts.size() > 1 else PackedStringArray()
-	if define != "PLAIN":
-		extra.append(define)
 	for each: String in extra:
 		code = code.replace("shader_type spatial;", "shader_type spatial;\n#define %s" % each)
 	if define == "TRIVIAL":

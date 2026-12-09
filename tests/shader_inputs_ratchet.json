@@ -9,9 +9,9 @@
   "src/runtime/world/shaders/world_terrain_lit.gdshader::base::compatibility": 23,
   "src/runtime/world/shaders/world_terrain_bake.gdshader::base::rd": 30,
   "src/runtime/world/shaders/world_terrain_bake.gdshader::base::compatibility": 23,
-  "src/runtime/world/shaders/world_terrain_sampled.gdshader::base::rd": 42,
-  "src/runtime/world/shaders/world_terrain_sampled.gdshader::base::compatibility": 35,
-  "src/runtime/world/shaders/world_terrain_sampled_lit.gdshader::base::rd": 42,
-  "src/runtime/world/shaders/world_terrain_sampled_lit.gdshader::base::compatibility": 35
+  "src/runtime/world/shaders/world_terrain_sampled.gdshader::base::rd": 24,
+  "src/runtime/world/shaders/world_terrain_sampled.gdshader::base::compatibility": 18,
+  "src/runtime/world/shaders/world_terrain_sampled_lit.gdshader::base::rd": 24,
+  "src/runtime/world/shaders/world_terrain_sampled_lit.gdshader::base::compatibility": 18
  }
 }
