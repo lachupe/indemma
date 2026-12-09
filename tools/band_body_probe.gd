@@ -103,12 +103,11 @@ func collect(window: MapWindow) -> void:
 	RoomPlans.warm()
 	var cold: bool = HeadlessWorld.flag("cold")
 	var kinds_warm: Dictionary = {}
-	var ways_cache: Dictionary = {}
 	var gd_usec: int = 0
 	var gd_styled_usec: int = 0
 	for index: int in range(picked.size()):
 		var id: String = picked[index]
-		var view: MapRoomView = window.make_room(id, ways_cache, layout.frame_of(id), false, false, true)
+		var view: MapRoomView = window.make_room(id, layout.frame_of(id), false, false, true)
 		if view == null:
 			continue
 		var entry: Dictionary = plans.waiting.get(view.get_instance_id(), {})
@@ -146,7 +145,6 @@ func collect(window: MapWindow) -> void:
 		window.remove_child(view)
 		view.free()
 		if index % 200 == 199:
-			ways_cache.clear()
 			out("collecting: %d of %d rooms, %d bands, %.0f s" % [index + 1, picked.size(), band_count,
 				(Time.get_ticks_msec() - began) / 1000.0])
 			await process_frame

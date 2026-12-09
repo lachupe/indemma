@@ -78,7 +78,9 @@ func run() -> void:
 	var catalogue: MapCatalogue = town()
 	var window := MapWindow.new()
 	root.add_child(window)
-	window.configure(catalogue, MapOverlay.new(), "205")
+	var baked_overlay := MapOverlay.new()
+	check_eq(BakedFixture.layout(catalogue, baked_overlay), "", "the made-up map's layout is baked")
+	window.configure(catalogue, baked_overlay, "205")
 	window.build_all_pending()
 	window.update_boundaries()
 	var camera := Camera3D.new()
@@ -87,11 +89,8 @@ func run() -> void:
 	camera.current = true
 	check(not window.roofing.roofs.is_empty(), "The town has its lids: %d" % window.roofing.roofs.size())
 
-	# A glide across the town and out, as a step and the travel zoom take the camera.
 	var start: Vector3 = window.center("163")
 	var end: Vector3 = window.center("145")
-	# Its last frame is a long way on from the one before, and falls between two fade passes: what the glide skipped
-	# is made up once it stops.
 	var frames: int = 23
 	var passes: int = window.wall_fade._fade_pass
 	for frame: int in range(frames + 1):
@@ -101,12 +100,10 @@ func run() -> void:
 		window.wall_fade.update_walls(camera, focus)
 		await process_frame
 	var gliding: int = window.wall_fade._fade_pass - passes
-	# Stopped: the same camera over the next frames.
 	for frame: int in range(3):
 		window.wall_fade.update_walls(camera, end)
 		await process_frame
 	var settled: Dictionary = state(window)
-	# As faded from scratch, every room and lid looked at again for where the camera stands.
 	window.wall_fade._fade_key = []
 	window.wall_fade._roofs_for = []
 	window.wall_fade._spaces_for = []
@@ -129,8 +126,6 @@ func run() -> void:
 	check(settled.size() == exact.size() and differ.is_empty(),
 		"Once the camera stops, the walls and lids are as faded from scratch: %s" % [differ])
 
-	# A step across: the lids of the buildings it comes near are synced in the frames after it, each once, and come
-	# out as a pass over the whole window makes them.
 	window.refresh("305")
 	await await_frames_until(func() -> bool: return window.drawn_whole() and window.roofing.roofs_dirty.is_empty() and window._owners_dirty.is_empty())
 	check(window.roofing.roofs_dirty.is_empty() and window._owners_dirty.is_empty(), "The step's lids and walls are synced within the frames")

@@ -112,22 +112,16 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 				var record: Dictionary = layout.space(space)
 				var level: Dictionary = record.get("level", {})
 				var cells: Array = []
-				var claims: Dictionary = SpaceNesting.footprints(layout, record.get("parent", MapLayout.WORLD))
+				var claims: Dictionary = SpaceRead.footprints(layout, record.get("parent", MapLayout.WORLD))
 				for cell: Variant in claims:
 					if claims[cell] == space:
 						cells.append([(cell as Vector3i).x, (cell as Vector3i).y, (cell as Vector3i).z])
 				spaces[str(space)] = {"floor": str(level.get("floor", "")), "land": float(level.get("land", 0.0)), "cells": cells,
-					"front_room": SpaceEntries.front_room(record), "miniature": layout.miniature_space(space)}
-	# The rooms of the land a hand stands a building model over (MapLayout.house_floor(), the one rule; FIX.668): {map id: the model's path}.
-	# The bake levels a pad under the model's drawn footprint there, the land's own surface (bake/house_pads.py).
-	var house_floors: Dictionary = {}
+					"front_room": SpaceSchema.front_room(record), "miniature": layout.miniature_space(space)}
+	var house_floors: Array[String] = []
 	for id: String in surface_ids:
 		if layout.house_floor(id):
-			var path: String = str(catalogue.house_floors[id])
-			if path == MapOverlay.IN_PLACE:   # a building drawn in place: the one chooser's file (FIX.797 step 3b)
-				path = DoorLook.building_model(catalogue, overlay, id)
-			if not path.is_empty():
-				house_floors[id] = path
+			house_floors.append(id)
 	var cells_of: Dictionary = {}
 	for id: String in catalogue.rooms:
 		var cell: Vector3i = layout.cell_of(id)
@@ -144,10 +138,8 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 		"decks": decks, "bridges": bridges, "afloat": afloat, "over_by_hand": over, "deathtraps": deathtraps, "fall_cells": falls,
 		"death_kinds": death_kinds(layout, catalogue), "sea_rooms": sea_rooms, "waded": waded, "natural": natural_places(catalogue),
 		"frames": frames, "spaces": spaces, "cells": cells_of, "house_floors": house_floors,
-		"deck_fronts": deck_fronts,
-		# FIX.731: how far a way down's plate must reach to hold the small kind's opening (WayRules.small_plate_reach(), the one owner
-		# of the sizes): the planes stage grows a flat core to it (bake/planes_region.py core_holding_opening())
-		"way_down_reach": WayRules.small_plate_reach(), "way_hole_margin": RoomGround.HOLE_MARGIN}
+		"deck_fronts": deck_fronts, "storeys": layout.storey_rule,
+		"way_down_reach": WayRules.small_plate_reach(), "way_hole_margin": PlateRim.HOLE_MARGIN}
 
 
 ## The natural places of the map as the client finds them (PlaceFloor, the one owner of the rule, BAKE.5): {map id: the terrain

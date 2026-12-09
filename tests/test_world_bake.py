@@ -1071,8 +1071,8 @@ class BakeConstantsOnce(unittest.TestCase):
         def constant(path, name):
             with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
                 return float(re.search(r"^const %s: float = ([0-9.]+)" % name, handle.read(), re.M).group(1))
-        self.assertEqual(constant("src/shared/map/height/map_elevation.gd", "GRID_WALK"), grid.STEP_MAX)
-        self.assertEqual(constant("src/shared/map/height/map_elevation.gd", "GRID_STEEP"), grid.CLIMB_MAX)
+        self.assertEqual(constant("bake/ground/map_elevation.gd", "GRID_WALK"), grid.STEP_MAX)
+        self.assertEqual(constant("bake/ground/map_elevation.gd", "GRID_STEEP"), grid.CLIMB_MAX)
         self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.STEEP_MIN)
         # FIX.800 step 4: the bake's one home of a storey and a cell, every Python copy imports them
         self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.LEVEL_HEIGHT)

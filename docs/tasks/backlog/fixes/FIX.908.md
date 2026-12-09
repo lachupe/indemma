@@ -62,7 +62,7 @@ check tests/test_frame_water_baked.py. Measured on a copy of the world through t
 Tharbad 3 bodies (joined 1), dry 2 (Tharbad 11595, Ost-in-Edhil 13375), flush 4 frames, straight 4 frames; after, every check empty on all
 192 frames. 14 frames' land changed (water frames only). NEEDS BAKE; no picture taken.
 
-Slice 2 (2026-12-04, branch wide5/cities): R6 in the game, the fact `window.storeys` (owner src/shared/map/storeys.gd:bank_rooms). Cause: from
+Slice 2 (2026-12-04, branch wide5/cities): R6 in the game, the fact `window.storeys` (owner bake/layout/storeys.gd:bank_rooms). Cause: from
 a room of open water a storey under its banks (Under the Bridge 11595, storey -1) MapWindow drew the river's storey and those under it only
 (window_rooms()), the distant map and the lids at the river's level, and the frame's land cut at the river's floor (surround_storey(),
 FrameLand.cut_level()). Rule: a room of water under the open sky with a room of the next storey up under the open sky within half a cell in

@@ -56,3 +56,17 @@ static func name_of(catalogue: MapCatalogue, id: String) -> String:
 ## A room's description, normalized (the catalogue's field, Discovery's filter already applied).
 static func description_of(catalogue: MapCatalogue, id: String) -> String:
 	return str(of(catalogue, id)["description"])
+
+static func room_texts(catalogue: MapCatalogue, id: String) -> Dictionary:
+	var room: Dictionary = catalogue.rooms[id]
+	var contents: Array[String] = []
+	for line: String in catalogue.field(id, "contents").split("\n"):
+		var clean: String = RoomWords.normalize(line)
+		if not clean.is_empty():
+			contents.append(clean)
+	return {
+		"name": RoomWords.normalize(str(room.get("name", ""))),
+		"description": RoomWords.normalize(catalogue.field(id, "description")),
+		"note": RoomWords.normalize(catalogue.field(id, "note")),
+		"contents": contents,
+	}

@@ -26,27 +26,16 @@ extends "res://tests/test_support.gd"
 # (WorldTerrain.request_mipmaps(), take_mipmaps()), the grounds, roads and offsets written in by the texel -- the mask's
 # image holds the very bytes (md5) Image.generate_mipmaps() makes of the base, its grounds', roads' and offsets' images
 # the base's bytes, and both are those of the base worked out afresh. No Image or texture is made for an update.
-# Step 5 (layout_edits()): rounds of edits to the overlay as the editor makes them -- rooms moved, resized,
-# coloured, their road style changed, a room taken off level 0 and put back, the anchor of a space moved -- each laid
-# out again (LayoutPipeline.relayout(), commit()), told by GroundDiff.changed_level0() and taken up a room at a time
-# (WorldTerrain.adopt_layout(), MapHorizon.adopt_layout()) without making level 0 or the base again: the level-0 record
-# is then, room by room, the one made afresh (md5), its batch draws it (checked only with a renderer that keeps the
-# batch's instances: headless it is skipped, and said so), rooms_on() is the map's order, and the base's
-# mask, grounds, roads and offsets are the bytes of a base worked out afresh, with Discovery mode off and on. A region's
-# colour changed, and a layer of the overlay added, make the whole level again, as before, to the same bytes. The
-# times of the incremental take-up for 1, 10 and 100 rooms, and of a whole build, are printed.
-# Step 6: the roads' offsets come with the load (LayoutResult.ground, WorldTerrain.take_ground()) and are carried across
-# the layouts taken up a room at a time; the whole build at the end, with the ground's input, works none out itself and
-# makes the same bytes as one working them all out on the main thread (tests/road_facts_smoke.gd checks every room).
+# Step 6: the roads' offsets come with the load (the baked ground input, WorldTerrain.take_ground()); a layout changes only with the next
+# bake (no relayout in the game).
 # Step 8 (frozen()): the whole pass is one now (GroundRaster.build()), so the base after the load (a worker's) and the
 # one worked out afresh on the main thread with Discovery mode off have their md5s printed (FROZEN on the fixture).
 # The trodden paths (paths_turned_on(); docs/current/ground-and-ways.md, "Trodden paths", package P3): since the path rules' switch
 # (2026-10-03) MapLayout.paths_drawn is on by default, so the base after the load is FROZEN_PATHS's (on the fixture). Then
 # the paths are turned off and the base worked out again, FROZEN's (the land without paths); turned on again, the
 # mask is the same bytes, the grounds, roads and offsets differ only in cells marked GroundRaster.PATH_MARK (no room, a
-# path), and the base is the load's bytes again. The rest of the run (Discovery, the sight, the editor's steps, the
-# layout's edits) goes on with the paths on, so that every "incremental == whole" check covers them; every layout is
-# made with them on and lay_out_again() carries the flag. --paths=off turns them off after the load (the base then
+# path), and the base is the load's bytes again. The rest of the run (Discovery, the sight) goes on with the paths on, so that every "incremental == whole" check covers them; the layout is
+# baked with them on. --paths=off turns them off after the load (the base then
 # worked out on the main thread, FROZEN's) and keeps them off.
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -156,7 +145,7 @@ func reference(_paths_on: bool) -> Dictionary:
 
 ## What the base of level 0 is worked out from just now (WorldTerrain.base_input()), as one md5.
 func input_digest(terrain: Node3D, catalogue: MapCatalogue) -> String:
-	var table: GroundModel.GroundTable = app.window.horizon.ground_table(catalogue)
+	var table: GroundTable = app.window.horizon.ground_table(catalogue)
 	if table == null:
 		return ""
 	var input: GroundRaster.BaseInput = terrain.takeup.base_input(catalogue, table)
@@ -174,7 +163,7 @@ func input_digest(terrain: Node3D, catalogue: MapCatalogue) -> String:
 	# The paths, where they are painted: with them off the digest is FROZEN's input.
 	if input.paths_on:
 		var paths: Array = []
-		for row: GroundModel.PathRow in input.paths:
+		for row: GroundPath in input.paths:
 			paths.append([row.from, row.to, row.doors, row.cells, row.roads, row.offsets])
 		parts.append(paths)
 	return md5(var_to_bytes(parts))
@@ -322,15 +311,12 @@ func run() -> void:
 	if argument("paths", "on") != "off":
 		await paths_turned_on(terrain, catalogue)
 		mem("paths")
-	if not argument("only", "") == "layout":
-		await storeys_and_instance(terrain)
-		mem("storeys and instance")
-		await discovery(terrain, catalogue)
-		mem("discovery")
-		await sight(terrain, catalogue)
-		mem("sight")
-	await layout_edits(terrain, catalogue)
-	mem("layout edits")
+	await storeys_and_instance(terrain)
+	mem("storeys and instance")
+	await discovery(terrain, catalogue)
+	mem("discovery")
+	await sight(terrain, catalogue)
+	mem("sight")
 	end_test(1 if failed else 0)
 
 ## The trodden paths turned off and on again (MapLayout.paths_drawn, on by default since the switch; docs/current/ground-and-ways.md, "Trodden paths",
@@ -351,7 +337,7 @@ func paths_turned_on(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var after: Dictionary = snapshot(terrain)
 	var base: GroundRaster.Base = terrain.takeup.base
 	var cells: Dictionary[Vector2i, bool] = {}
-	for row: GroundModel.PathRow in base.paths:
+	for row: GroundPath in base.paths:
 		for cell: Vector2i in row.cells:
 			cells[cell] = true
 	var outside: int = 0
@@ -434,7 +420,7 @@ func discovery(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var doors: Array[String] = []
 	for space: StringName in RectIndex.spaces_in(layout, MapLayout.WORLD):
 		var record: Dictionary = layout.space(space)
-		for id: String in [SpaceEntries.front_room(record), SpaceEntries.front_into(record)]:
+		for id: String in [SpaceSchema.front_room(record), SpaceSchema.front_into(record)]:
 			if catalogue.rooms.has(id) and not known.has(id) and not doors.has(id):
 				doors.append(id)
 		var members: Array = record.get("members", [])
@@ -453,7 +439,7 @@ func discovery(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	app.profile["mode"] = "explorer"
 	app.discovery.refresh_discovery(true)
 	await settle()
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	check(policy.enabled and terrain.visible and terrain.level == 0, "Discovery mode is on, the land drawn on level 0")
 	var builds: int = int(terrain.stats.get("mask_builds", 0))
 	var visited: int = 0
@@ -572,7 +558,7 @@ func sight(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	app.window.radius = SIGHT_RADIUS
 	app.discovery.refresh_discovery(true)
 	await settle()
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var looked: int = 0
 	for room: String in rooms:
 		if app.first_person:
@@ -634,7 +620,7 @@ func compare_sight(terrain: Node3D, catalogue: MapCatalogue, what: String) -> vo
 	laid.mask = before
 	laid.partial = (terrain.takeup.base.partial as Dictionary).duplicate() if drawn else {}
 	laid.foot_cover = terrain.takeup.base.foot_cover if drawn else {}
-	for id: String in catalogue.discovery.seen:
+	for id: String in DiscoveryPolicy.of(catalogue).seen:
 		if layout.frame_of(id) == MapLayout.WORLD and layout.storey_of(id) == terrain.level:
 			laid.add_room_rect(layout.rect_of(id))
 	var now: PackedByteArray = base.duplicate()
@@ -707,314 +693,6 @@ func compare_sight(terrain: Node3D, catalogue: MapCatalogue, what: String) -> vo
 
 # --- Step 5: a layout laid out again, taken up a room at a time ------------------------------------------------------
 
-var LAYERED: String = test_path("ground-model-layer.json")
-
-## The level-0 record kept (MapHorizon.kept_level(0)) against one made afresh for the catalogue's layout and the overlay:
-## room by room (pose, colour, kind, roads, secret road), rooms_on() in the map's order, the corners and the tiles; and its
-## batch drawing each room as the record says (hidden where fogged or drawn in detail). Returns the record's md5.
-func compare_horizon(what: String) -> String:
-	var horizon: MapHorizon = app.window.horizon
-	var catalogue: MapCatalogue = app.catalogue
-	var record: Dictionary = horizon.kept_level(0)
-	check(not record.is_empty(), "%s: level 0 is kept" % what)
-	if record.is_empty():
-		return ""
-	var kept_list: PackedStringArray = horizon.rooms_on(catalogue, 0)
-	horizon._level_rooms_version = -1
-	var list: PackedStringArray = horizon.rooms_on(catalogue, 0)
-	check(kept_list == list, "%s: rooms_on() kept is the map's order: %d rooms, afresh %d" % [what, kept_list.size(), list.size()])
-	var job: Dictionary = horizon.start_level(catalogue, app.overlay, horizon._kept_origin, MapLayout.WORLD, 0)
-	horizon.make_rooms(job, -1)
-	var indices: Dictionary = record["indices"]
-	var poses: Array = record["transforms"]
-	var batch: MultiMesh = record["multimesh"]
-	var colours: PackedColorArray = record["colours"]
-	var kinds: PackedByteArray = record["kinds"]
-	var roads: PackedColorArray = record["roads"]
-	var secret: Dictionary = record["secret_roads"]
-	var kept_lines: PackedStringArray = []
-	var fresh_lines: PackedStringArray = []
-	var batch_wrong: PackedStringArray = []
-	var missing: int = 0
-	# The headless renderer keeps no instances to read back: the batch is checked where it does. (It does keep a buffer
-	# set whole, as a level 0 made on a worker sets it, so the buffer's size no longer tells.)
-	var readable: bool = DisplayServer.get_name() != "headless" and batch.buffer.size() == batch.instance_count * 20
-	for i: int in range(list.size()):
-		var id: String = list[i]
-		fresh_lines.append("%s|%s|%s|%d|%s|%s" % [id, job["transforms"][i], (job["colours"] as PackedColorArray)[i],
-			(job["kinds"] as PackedByteArray)[i], (job["roads"] as PackedColorArray)[i], (job["secret_roads"] as Dictionary).get(id)])
-		if not indices.has(id):
-			missing += 1
-			continue
-		var slot: int = indices[id]
-		kept_lines.append("%s|%s|%s|%d|%s|%s" % [id, poses[slot], colours[slot], kinds[slot], roads[slot], secret.get(id)])
-		var hidden: bool = (record["fogged"] as Dictionary).has(id) or (is_same(record, horizon._record) and horizon.hidden_ids.has(id))
-		var drawn: Transform3D = batch.get_instance_transform(slot)
-		var want: Transform3D = poses[slot]
-		var right: bool = batch.get_instance_color(slot).is_equal_approx(colours[slot]) and drawn.origin.is_equal_approx(want.origin) \
-			and (drawn.basis.get_scale().x < 0.001 if hidden else drawn.basis.is_equal_approx(want.basis))
-		var custom: Color = batch.get_instance_custom_data(slot)
-		var widths: Color = roads[slot]
-		var road_right: bool = custom.is_equal_approx(MapHorizon.known_roads(catalogue, id, widths)) if secret.has(id) \
-			else custom.is_equal_approx(widths)
-		if readable and not (right and road_right) and batch_wrong.size() < 5:
-			batch_wrong.append("%s (slot %d, hidden %s: %s, colour %s, custom %s)" % [id, slot, hidden, drawn,
-				batch.get_instance_color(slot), custom])
-	var kept_md5: String = "\n".join(kept_lines).md5_text()
-	var fresh_md5: String = "\n".join(fresh_lines).md5_text()
-	var differs: PackedStringArray = []
-	for i: int in range(mini(kept_lines.size(), fresh_lines.size())):
-		if kept_lines[i] != fresh_lines[i] and differs.size() < 3:
-			differs.append("%s / afresh %s" % [kept_lines[i], fresh_lines[i]])
-	check(missing == 0 and indices.size() == list.size() and kept_md5 == fresh_md5,
-		"%s: the level-0 record kept is the one made afresh: %s, afresh %s, %d missing, %d kept of %d; %s" % [what,
-		kept_md5.left(8), fresh_md5.left(8), missing, indices.size(), list.size(), "; ".join(differs)])
-	# Only where the renderer keeps the batch's instances to read back: headless (every run of the suite) it keeps
-	# none, batch_wrong is never filled, and a check counted here would be one that cannot fail. The print below
-	# says so each time.
-	if readable:
-		check(batch_wrong.is_empty(), "%s: the batch draws the record: %s" % [what, ", ".join(batch_wrong)])
-	var tiles: Dictionary = horizon.make_tiles(catalogue, horizon._kept_origin, MapLayout.WORLD, 0, Vector3.INF, -Vector3.INF)
-	var low: Vector3 = (job["minimum"] as Vector3).min(tiles["minimum"])
-	var high: Vector3 = (job["maximum"] as Vector3).max(tiles["maximum"])
-	if low == Vector3.INF:
-		low = Vector3.ZERO
-		high = Vector3.ZERO
-	check(record["full_minimum"] == low and record["full_maximum"] == high, "%s: the corners kept are the level's: %s %s, afresh %s %s" % [
-		what, record["full_minimum"], record["full_maximum"], low, high])
-	check(str(record["tile_transforms"]) == str(tiles["tile_transforms"]) and str(record["tile_indices"]) == str(tiles["tile_indices"]),
-		"%s: the spaces' tiles kept are the level's: %d, afresh %d" % [what, (record["tile_transforms"] as Array).size(),
-		(tiles["tile_transforms"] as Array).size()])
-	var policy: DiscoveryPolicy = catalogue.discovery
-	var fog_wrong: int = 0
-	for id: String in list:
-		if (record["fogged"] as Dictionary).has(id) == policy.mapped(id):
-			fog_wrong += 1
-	check(fog_wrong == 0, "%s: the fog kept hides the rooms not discovered: %d wrong" % [what, fog_wrong])
-	print("Ground model: %s, the level-0 record %s (%d rooms), afresh %s%s" % [what, kept_md5.left(8), indices.size(),
-		fresh_md5.left(8), "" if readable else " (SKIPPED, not checked: the batch drawing the record -- the headless renderer keeps no instances to read back)"])
-	return kept_md5
-
-## The rooms the edits pick from: of the world on level 0, in no space, and the anchors of spaces among them.
-func editable(catalogue: MapCatalogue) -> Array:
-	var layout: MapLayout = catalogue.layout
-	var plain: Array[String] = []
-	var anchors: Array[String] = []
-	for id: String in app.window.horizon.rooms_on(catalogue, 0):
-		if layout.space_of(id) == MapLayout.WORLD and not layout.realised(id):
-			plain.append(id)
-			if not SpaceNesting.fronts_from(layout, id).is_empty():
-				anchors.append(id)
-	return [plain, anchors]
-
-## One edit of a room, as the editor writes it into the overlay (set_room_entry()).
-func edit_room(catalogue: MapCatalogue, rng: RandomNumberGenerator, id: String, kind: String) -> void:
-	var entry: Dictionary = app.overlay.room_entry(id)
-	var rect: Rect2 = catalogue.layout.rect_of(id)
-	match kind:
-		"move":
-			var at: Vector2 = rect.get_center() + Vector2(rng.randi_range(-2, 2), rng.randi_range(-2, 2))
-			entry["position"] = {"at": [at.x, at.y, 0.0]}
-		"size":
-			entry["size"] = {"cells": [[1.0, 1.5, 2.0][rng.randi_range(0, 2)], [0.5, 1.0, 1.5][rng.randi_range(0, 2)]]}
-		"colour":
-			entry["ground_color"] = "%02x%02x%02x" % [rng.randi_range(0, 255), rng.randi_range(0, 255), rng.randi_range(0, 255)]
-		"road":
-			entry["road_style"] = ["trail", "dirt", "gravel", "paved"][rng.randi_range(0, 3)]
-		"up":
-			var middle: Vector2 = rect.get_center()
-			entry["position"] = {"at": [middle.x, middle.y, 1.0]}
-		"back":
-			entry.erase("position")
-	app.overlay.set_room_entry(id, entry)
-
-## The overlay as edited laid out again, taken up (commit()), told apart from the layout before and taken up by the
-## ground a room at a time, as the take-up sites will (GroundDiff's header). Returns the numbers.
-func lay_out_again(catalogue: MapCatalogue, old_overlay: MapOverlay, expect_kept: bool = true) -> Dictionary:
-	var horizon: MapHorizon = app.window.horizon
-	var terrain: Node3D = app.world_terrain
-	var old_layout: MapLayout = catalogue.layout
-	var opts := LayoutPipeline.Options.new()
-	opts.check_edits = false
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, app.overlay, opts)
-	# The trodden paths carried to the new layout (on by default since the switch; off with --paths=off).
-	result.layout.paths_drawn = old_layout.paths_drawn
-	LayoutPipeline.commit(result)
-	check(is_same(horizon.ground_layout(), old_layout), "the level 0 kept stands for the layout before")
-	var started: int = Time.get_ticks_usec()
-	var ids: PackedStringArray = GroundDiff.changed_level0(horizon.ground_layout(), catalogue.layout, old_overlay, app.overlay,
-		catalogue)
-	var diff_us: int = Time.get_ticks_usec() - started
-	# The horizon's own snapshot of the overlay the ground was made from (ground_overlay()) tells the same rooms as the
-	# test's copy of the whole overlay taken before the edits.
-	var own: PackedStringArray = GroundDiff.changed_level0(horizon.ground_layout(), catalogue.layout, horizon.ground_overlay(),
-		app.overlay, catalogue)
-	check(own == ids, "the horizon's snapshot of the overlay tells the rooms the test's copy tells: %d ids, the copy %d" % [
-		own.size(), ids.size()])
-	var builds: int = horizon.level0_builds
-	var mask_builds: int = int(terrain.stats.get("mask_builds", 0))
-	var adopts: int = int(terrain.stats.get("adopts", 0))
-	started = Time.get_ticks_usec()
-	# As the take-up sites take it (map_explorer's adopt_laid_out(), the editor's take-up).
-	var kept: bool = terrain.discovery.take_relayout(catalogue, app.overlay, app.window)
-	var adopt_us: int = Time.get_ticks_usec() - started
-	check(kept == expect_kept, "the level 0 kept is taken up a room at a time: %s, expected %s (%d ids%s)" % [kept, expect_kept,
-		ids.size(), ", the whole level" if GroundDiff.whole(ids) else ""])
-	if expect_kept:
-		check(int(terrain.stats.get("adopts", 0)) == adopts + 1, "the base is taken up with it")
-	app.window.reload_visuals(kept)
-	await settle()
-	terrain.follow(catalogue, app.window, app.body_view.current)
-	await settle()
-	if expect_kept:
-		check(horizon.level0_builds == builds and int(terrain.stats.get("mask_builds", 0)) == mask_builds,
-			"taken up a room at a time, level 0 made %d times and the base worked out %d times, not 0" % [
-			horizon.level0_builds - builds, int(terrain.stats.get("mask_builds", 0)) - mask_builds])
-	else:
-		check(horizon.level0_builds == builds + 1, "the whole level made again once: %d" % [horizon.level0_builds - builds])
-	return {"ids": GroundDiff.rooms(ids).size(), "spaces": GroundDiff.spaces_changed(ids), "diff_us": diff_us,
-		"adopt_us": adopt_us, "horizon_us": horizon.last_adopt_us, "base_us": int(terrain.stats.get("rooms_changed_us", 0)),
-		"cells": int(terrain.stats.get("changed_cells", 0)), "painters": int(terrain.stats.get("changed_painters", 0))}
-
-## Rounds of edits laid out again and taken up a room at a time, each compared with level 0 and the base made afresh;
-## then the changes that make the whole level again; then the times of a whole build, for the numbers.
-func layout_edits(terrain: Node3D, catalogue: MapCatalogue) -> void:
-	await go("1378")
-	# The editor's relayouts are made with the paths on: with --paths=off turned off again, and
-	# the base worked out so.
-	var paths_on: bool = argument("paths", "on") != "off"
-	if catalogue.layout.paths_drawn != paths_on:
-		catalogue.layout.paths_drawn = paths_on
-		terrain.build_mask_base(catalogue, app.window, true)
-		await settle()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = int(argument("seed", "7")) + 55
-	var pick: Array = editable(catalogue)
-	var plain: Array[String] = pick[0]
-	var anchors: Array[String] = pick[1]
-	var kinds: Array[String] = ["move", "move", "size", "colour", "road"]
-	var up: String = plain[rng.randi_range(0, plain.size() - 1)]
-	# [rooms, what, the base compared afresh after, Discovery mode on, the room the body is in]
-	var rounds: Array = [[1, "move", false, false, "1378"], [10, "mixed", true, false, "1378"], [100, "mixed", true, false, "1378"],
-		[1, "anchor", false, true, "1378"], [1, "up", true, true, "1378"], [10, "back", true, true, "1378"],
-		[10, "mixed", false, false, "1379"], [1, "move", true, false, "1378"], [1, "beside", true, false, "1378"]]
-	var summary: PackedStringArray = []
-	for index: int in range(rounds.size()):
-		var round: Array = rounds[index]
-		var what: String = "layout round %d (%d rooms, %s%s)" % [index + 1, round[0], round[1],
-			", Discovery mode on" if round[3] else ""]
-		if bool(round[3]) != catalogue.discovery.enabled:
-			await discovery_mode(catalogue, rng, bool(round[3]))
-		if str(app.body_view.current) != str(round[4]):
-			await go(str(round[4]))
-		var old_overlay: MapOverlay = app.overlay.snapshot()
-		for k: int in range(int(round[0])):
-			match str(round[1]):
-				"anchor":
-					edit_room(catalogue, rng, anchors[rng.randi_range(0, anchors.size() - 1)], "move")
-				"up":
-					edit_room(catalogue, rng, up, "up")
-				"back":
-					if k == 0:
-						edit_room(catalogue, rng, up, "back")
-					else:
-						edit_room(catalogue, rng, plain[rng.randi_range(0, plain.size() - 1)], kinds[rng.randi_range(0, kinds.size() - 1)])
-				"move":
-					edit_room(catalogue, rng, plain[rng.randi_range(0, plain.size() - 1)], "move")
-				"beside":
-					# A room moved beside a footprint that does not change gives the footprint's cell its road
-					# (GroundEdges.foot_roads()): the Old East Road (2707) beside the Small Lonely House's yard
-					# (enclosed:mume:13200751) on adra.xml. Taken up a room at a time, that cell was left without it.
-					# Moved there, or back to its own cell where an earlier round moved it there: either way the yard's
-					# cell gains or loses the road.
-					# On another map than adra.xml, or with 2707 gone from it, this round edits nothing and its compares
-					# hold trivially: said, not silent.
-					if not catalogue.rooms.has("2707"):
-						print("Ground model: SKIPPED, not checked: the room beside a footprint (2707 is not on this map)")
-					if catalogue.rooms.has("2707"):
-						var entry: Dictionary = app.overlay.room_entry("2707")
-						if catalogue.layout.cell_of("2707") == Vector3i(196, -74, 0):
-							entry.erase("position")
-						else:
-							entry["position"] = {"at": [196.0, -74.0, 0.0]}
-						app.overlay.set_room_entry("2707", entry)
-				_:
-					edit_room(catalogue, rng, plain[rng.randi_range(0, plain.size() - 1)], kinds[rng.randi_range(0, kinds.size() - 1)])
-		var numbers: Dictionary = await lay_out_again(catalogue, old_overlay)
-		# On a storey the batch drawn is the storey's, made again for the new layout, level 0 kept under it.
-		var horizon: MapHorizon = app.window.horizon
-		check(horizon.level == catalogue.layout.storey_of(str(round[4])) and not horizon._drawn_stale
-			and horizon._kept_layout == catalogue.layout, "%s: the level drawn is made for the new layout: level %d, stale %s" % [
-			what, horizon.level, horizon._drawn_stale])
-		compare_horizon(what)
-		if round[2]:
-			compare_fresh(terrain, what)
-		var line: String = "%s: %d ids%s, diff %.1f ms, taken up %.1f ms (level 0 %.1f ms, the base %.1f ms over %d cells, %d rooms painted)" % [
-			what, numbers["ids"], " and the spaces" if numbers["spaces"] else "", numbers["diff_us"] / 1000.0,
-			numbers["adopt_us"] / 1000.0, numbers["horizon_us"] / 1000.0, numbers["base_us"] / 1000.0, numbers["cells"],
-			numbers["painters"]]
-		summary.append(line)
-		print("Ground model: " + line)
-	# A region's colour: the whole level, made again as before.
-	await discovery_mode(catalogue, rng, false)
-	var old_overlay: MapOverlay = app.overlay.snapshot()
-	var regions: Dictionary = app.overlay.data["regions"]
-	var region: String = "lorien" if regions.has("lorien") else str(regions.keys()[0])
-	(regions[region] as Dictionary)["ground_color"] = "405060"
-	app.overlay.forget_resolved()
-	await lay_out_again(catalogue, old_overlay, false)
-	compare_horizon("a region's colour")
-	compare_fresh(terrain, "a region's colour")
-	# A layer added to the overlay's stack: the whole level.
-	old_overlay = app.overlay.snapshot()
-	AtomicFile.write_text(LAYERED, JSON.stringify({"schema": 3, "world": "mume", "rooms": {plain[0]: {"ground_color": "704030"}}}))
-	var layered := MapOverlay.new()
-	layered.seeding = RoomSeeding.seeded_items
-	var layers: Array[String] = []
-	layers.assign(app.overlay.sources)
-	layers.append(LAYERED)
-	check(OverlayIO.load_files(layered, layers, catalogue), "the overlay with a layer more is read: %s" % layered.error)
-	app.overlay = layered
-	app.window.overlay = layered
-	await lay_out_again(catalogue, old_overlay, false)
-	compare_horizon("a layer added")
-	compare_fresh(terrain, "a layer added")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(LAYERED))
-	# A whole build, for the numbers: level 0 made, and the base worked out afresh with the roads' offsets.
-	var horizon: MapHorizon = app.window.horizon
-	var started: int = Time.get_ticks_usec()
-	var job: Dictionary = horizon.start_level(catalogue, app.overlay, horizon._kept_origin, MapLayout.WORLD, 0)
-	horizon.make_rooms(job, -1)
-	var level0_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	terrain.ways._offsets_known.clear()
-	terrain.ways._sensitive.clear()
-	terrain.ways._offsets_key = ""
-	# The roads' offsets as the load worked them out (take_ground(), step 6) -- this layout is not the load's any more, so
-	# the input is made again for it here, as the load would -- then worked out on the main thread as before.
-	var input: GroundModel.GroundInput = GroundModel.prepare_for(catalogue, catalogue.layout)
-	terrain.take_ground(input)
-	var worked_before: int = int(terrain.stats.get("offsets_worked_out", 0))
-	started = Time.get_ticks_usec()
-	terrain.build_mask_base(catalogue, app.window, true)
-	var base_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	var worked_taken: int = int(terrain.stats.get("offsets_worked_out", 0)) - worked_before
-	check(worked_taken == 0, "a base built with the ground's input works no roads' offsets out itself: %d" % worked_taken)
-	var taken: Dictionary = snapshot(terrain)
-	terrain.take_ground(null)
-	terrain.ways._offsets_known.clear()
-	terrain.ways._sensitive.clear()
-	terrain.ways._offsets_key = ""
-	started = Time.get_ticks_usec()
-	terrain.build_mask_base(catalogue, app.window, true)
-	var live_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	var live: Dictionary = snapshot(terrain)
-	check(taken["offsets"] == live["offsets"] and taken["roads"] == live["roads"] and taken["mask"] == live["mask"],
-		"the base built with the ground's input is the base with the offsets worked out here: %s" % differences(taken, live))
-	print("Ground model: a whole build for comparison: level 0 made in %.0f ms (%d rooms), the base worked out in %.0f ms with the roads' offsets from the ground's input (made in %.0f ms off the main thread in a load: %s), %.0f ms working them out here" % [
-		level0_ms, (job["ids"] as PackedStringArray).size(), base_ms, float(input.stats["snapshot_ms"]) + float(input.stats["offsets_ms"]),
-		input.stats, live_ms])
-	for line: String in summary:
-		print("Ground model: summary: " + line)
 
 ## Discovery mode on with a random half of level 0 known, or off.
 func discovery_mode(catalogue: MapCatalogue, rng: RandomNumberGenerator, on: bool) -> void:

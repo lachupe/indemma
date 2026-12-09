@@ -1,0 +1,91 @@
+class_name MasonryRule
+extends RefCounted
+
+
+static func of(merged: String, room_stated: String, room_materials: Variant, materials: Variant,
+		description: String, rock_or_region: bool, verdict: Dictionary, complex: String, builders: String, read_builders: String,
+		in_rock: bool = false) -> Dictionary:
+	var masonry: String = merged
+	var cut_rock: bool = false
+	if room_materials != null and room_stated.is_empty():
+		var family: String = MaterialRule.masonry_of(room_materials, read_builders, rock_or_region)
+		if not family.is_empty():
+			masonry = cut_in_rock(family, room_materials, description) if in_rock else family
+			cut_rock = in_rock and masonry == "hewn"
+	masonry = of_words(masonry, materials, description)
+	cut_rock = cut_rock and masonry == "hewn"
+	match str(verdict.get("wears", ComplexRule.OWN)):
+		ComplexRule.COMPLEX:
+			masonry = "hewn" if bool(verdict.get("cut", false)) or room_stated == "hewn" or cut_rock else ComplexRule.masonry_of(complex)
+		ComplexRule.NATURAL:
+			masonry = "hewn" if cuts_caves(complex, room_stated) else "natural"
+	var answer: Dictionary = {"masonry": masonry, "hewn": false, "cut_kit": "", "stated": masonry}
+	if masonry != "hewn":
+		return answer
+	var cut_kit: String = str((WallKitRule.MASONRY_KITS.get(str(WallKitRule.CULTURE_KITS.get(builders, "")), {}) as Dictionary).get("worked", ""))
+	answer["masonry"] = "worked" if not cut_kit.is_empty() else "natural"
+	answer["hewn"] = true
+	answer["cut_kit"] = cut_kit
+	return answer
+
+static func in_rock(terrain: String, place_states: bool, name: String) -> bool:
+	return CaveRule.applies_to(terrain) and (not place_states or way_through(name))
+
+static func way_through(name: String) -> bool:
+	return passage_named(name) or MapBuildings.corridor_name(name) or WordLists.rx("masonry_rule.DUG_WORDS").search(name) != null
+
+static func passage_named(name: String) -> bool:
+	return WordLists.rx("masonry_rule.PASSAGE_NAME").search(name) != null and WordLists.rx("masonry_rule.CHAMBER_NAME").search(name) == null
+
+static func chamber(name: String, terrain: String) -> bool:
+	return not passage_named(name) and (terrain == "CAVERN" or WordLists.rx("masonry_rule.CHAMBER_NAME").search(name) != null)
+
+static func cut_in_rock(family: String, materials: Variant, description: String) -> String:
+	if family != "worked" or not materials is Dictionary:
+		return family
+	var walls: String = str((materials as Dictionary).get("walls", ""))
+	if walls in WallKitRule.HEWN_WALLS:
+		return "hewn"
+	return "hewn" if walls.is_empty() and WordLists.rx("masonry_rule.DUG_WORDS").search(description) != null else family
+
+static func of_words(masonry: String, materials: Variant, description: String) -> String:
+	return MaterialRule.uncut_masonry(materials, description, masonry)
+
+static func cuts_caves(complex: String, room_stated: String) -> bool:
+	return room_stated != "natural" and ComplexRule.masonry_of(complex) == "worked"
+
+static func wet(terrain: String) -> bool:
+	return terrain in Vocab.terrain("water_and_under")
+
+static func cave_terrain(terrain: String) -> bool:
+	return terrain in Vocab.terrain("enclosed") and not wet(terrain)
+const SHELL: String = "shell"
+const BUILDER: String = "builder"
+
+static func _has(key: String, text: String) -> bool:
+	return WordLists.rx(key).search(text) != null
+
+static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, kit: String,
+		family: String) -> Dictionary:
+	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
+	if wet(terrain):
+		if not under_rock and not _has("masonry_rule.INDOOR_CAVE", name):
+			return built
+	elif not cave_terrain(terrain) or (terrain == "INDOORS" and kit.is_empty() and not _has("masonry_rule.INDOOR_CAVE", name)):
+		return built
+	var finish: String = ""
+	if kit.is_empty():
+		finish = "natural"
+	elif bool(answer.get("hewn", false)) or kit.begins_with("orcish") or family == "natural":
+		finish = "finished" if kit.begins_with("dwarven") else "rough"
+	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has("masonry_rule.CAVE_NAME", name):
+		finish = "natural"
+	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has("masonry_rule.CAVE_WATER", description):
+		return {"drawer": SHELL, "finish": "rough" if _has("masonry_rule.HAND_WORKED", description) else "natural"}
+	if finish.is_empty():
+		return built
+	if finish == "natural" and _has("masonry_rule.ROAD_NAME", name):
+		finish = "finished"
+	elif finish == "natural" and _has("masonry_rule.HAND_WORKED", name):
+		finish = "rough"
+	return {"drawer": SHELL, "finish": finish}

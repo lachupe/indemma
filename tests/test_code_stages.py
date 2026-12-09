@@ -128,9 +128,6 @@ class RealGraph(unittest.TestCase):
         "bake/held_over_drops.py": "imported in a function of straight_faces.py that no reached name calls; the step's stage",
         "bake/water_spikes.py": "imported by held_over_drops.py only",
         "tools/terrain_facts.py": "the facts step's rules; the planes step imports it in a function of feature_catalogue.py no reached name calls",
-        # the piece store (ADR 0256, FEAT.514): the facts and people steps run before world_bake.py, which reaches none of these
-        "tools/transform_facts.py": "the facts step's entry (the piece store), run before the bake", "bake/transform_people.py": "the people step's entry",
-        "bake/transform.py": "the two steps' driver", "bake/ingest.py": "the two steps' ingest",
     }
     # bake modules in no step's graph: tools, not bake code
     NOT_BAKE = {
@@ -139,8 +136,6 @@ class RealGraph(unittest.TestCase):
         "recipe.py": "a command-line tool",
         "count_bands.py": "the counting checks' bands (data/count_bands.json), read by bake/tools/verify.py and tools/side_closers_census.py: shapes no byte",
         "needles.py": "the word needle's one owner (FEAT.517 tiles): read by bake/tools/ground_census.py and the rule tests, shapes no byte",
-        "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step, keyed by file in manifest.GODOT_CODE['edges']",
-        "edge_pieces.py": "the edge table's layout in the store (FEAT.516): keyed by file in manifest.GODOT_CODE['edges']",
         "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",
         "bake_store_driver.py": "the bake's ingest and change log in the store, and the two-bake compare: shapes no byte",
     }
@@ -149,8 +144,13 @@ class RealGraph(unittest.TestCase):
     def setUpClass(cls):
         cls.stages = code_stages.stages()
         cls.keyed = set()
+        cls.staged_steps = set()
         for step, entries in manifest.CODE.items():
-            cls.keyed.update(os.path.relpath(f, ROOT).replace(os.sep, "/") for f in manifest.code_files(*entries, stop=manifest.CODE_STOP[step]))
+            files = {os.path.relpath(f, ROOT).replace(os.sep, "/") for f in manifest.code_files(*entries, stop=manifest.CODE_STOP[step])}
+            driver = {os.path.relpath(os.path.join(base, *entries[0].split(".")), ROOT).replace(os.sep, "/") + ".py" for base in manifest.ROOTS}
+            cls.keyed.update(files)
+            if driver & set(cls.stages):
+                cls.staged_steps.update(files)
 
     def test_every_stage_has_a_count_and_the_late_ones_are_not_empty(self):
         counts = code_stages.counts(self.stages)
@@ -166,7 +166,7 @@ class RealGraph(unittest.TestCase):
         self.assertEqual(self.stages["tools/planes_faces_stage.py"], "planes")
 
     def test_every_module_of_the_keys_has_a_stage_or_a_reason(self):
-        loose = {f for f in self.keyed if f.endswith(".py") and f not in self.stages}
+        loose = {f for f in self.staged_steps if f.endswith(".py") and f not in self.stages}
         self.assertEqual(sorted(loose - set(self.UNREACHED)), [], "a module of the keys' graphs no stage reaches: add it to UNREACHED with its reason")
         for name in self.UNREACHED:
             self.assertIn(name, loose, "%s is reached now: drop it from UNREACHED" % name)

@@ -89,7 +89,7 @@ func check_cargo_road(map_path: String) -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	var overlay := MapOverlay.new()
 	overlay.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The shipped layers load: " + overlay.error)
 	catalogue.layout = LayoutPipeline.relayout(catalogue, overlay).layout
 	var id: String = "34358"
 	if not catalogue.rooms.has(id):

@@ -7,7 +7,7 @@ extends RefCounted
 # read as the loader reads a layer (SpaceSchema.file_from_v4(), which holds it as written), never a dictionary of the old
 # shape written out by hand.
 #
-#   map.layout.apply_spaces(SpaceFixture.section({"space:hut": {"rooms": ["20"], "front": "4 south", "origin": "hand"}}))
+#   LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"space:hut": {"rooms": ["20"], "front": "4 south", "origin": "hand"}}))
 #   AtomicFile.write_text(path, OverlayIO.layout(SpaceFixture.file({...})))   # a layer file; the loader reads it back
 
 const SCHEMA: int = 4

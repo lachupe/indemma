@@ -73,13 +73,13 @@ func row(map: MapCatalogue, layout: MapLayout, view: MapRoomView) -> String:
 	var base: float = view.global_position.y
 	var floor_y: float = base + FigureWalk.offset_of(view)
 	# The drawn ground over the room: its middle, and the lowest and highest of a 7 x 7 grid inside it.
-	var ground: float = base + GroundHeight.in_room(view, Vector3.ZERO)
+	var ground: float = base + DrawnGround.in_room(view, Vector3.ZERO)
 	var low: float = INF
 	var high: float = -INF
 	for i: int in range(7):
 		for j: int in range(7):
 			var local := Vector3((i - 3) * Grid.SIZE / 7.0, 0.0, (j - 3) * Grid.SIZE / 7.0)
-			var h: float = base + GroundHeight.in_room(view, local)
+			var h: float = base + DrawnGround.in_room(view, local)
 			low = minf(low, h)
 			high = maxf(high, h)
 	var parts: PackedStringArray = []
@@ -98,7 +98,7 @@ func row(map: MapCatalogue, layout: MapLayout, view: MapRoomView) -> String:
 				if there != null:
 					break
 		if there != null:
-			across = there.global_position.y + GroundHeight.in_room(there, there.to_local(view.global_position + out * (Grid.SIZE / 2.0 + 1.0)))
+			across = there.global_position.y + DrawnGround.in_room(there, there.to_local(view.global_position + out * (Grid.SIZE / 2.0 + 1.0)))
 		else:
 			var past: Vector3 = view.global_position + out * (Grid.SIZE / 2.0 + 1.0)
 			app.walker.land_height()

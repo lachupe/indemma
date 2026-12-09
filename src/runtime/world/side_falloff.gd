@@ -1,71 +1,45 @@
 class_name SideFalloff
 extends RefCounted
-## The neighbour's effect at a side (FEAT.306 step A; the user, 2026-11-17: "Plains may have an effect on forests room, on the sides ...
-## less forest, less trees on the sides and a bit of grass"). Where a wood meets open ground through an open side, the bake marks that
-## side on the wood's cell of cover.bin (bake/cover_stage.py soft_edges(), cover_codecs EDGE_*), and ONE falloff reads it: pull() here,
-## ported line for line from the land shader's cover_edge_pull() (cover_ground.gdshaderinc). Three readers, so the gap in the trees and the
-## grass line up:
-##   - the land shader: the ground gives way to the across kind's ground by the pull (ground(): an open cell's region, its grass the land's own);
-##   - CoverPlan.read(): the near pieces' kinds likewise (grass tufts where the forest floor's pieces were);
-##   - the room's own trees and undergrowth (TerrainDressing.add(), through room_of()): a wood's piece stands by keep(), and the open room
-##     stands a few trees and bushes over the line (TerrainDressing.spill()).
-## Step 5's pairs: what lies across the side is the across cell's edge kind (kind_of(), CoverCodecs.EDGE_KINDS: open, road, brush, water),
-## and the one falloff takes its numbers by it (CoverCodecs.EDGE_TABLE, row(): the band's depth, how much the trees and the undergrowth thin,
-## the ground it turns to (ground()), the accent it brings in (accent()): a verge's grass and a few bushes, a brush's bushes, a bank's reeds).
-## The seed of FEAT.306's one placer (step 2): a pull is an area's mask (PiecePlacer.Area.mask: keep()), from the two rooms' kinds and the
-## side between them, never per room.
 
-## Where a room sees the cover: its texture cell's bytes, the room's middle in texture coordinates and the box (for the absolute point).
 class Room:
 	extends RefCounted
-	var base: Callable          # (Vector2i) -> PackedByteArray: a cell's base texel
-	var middle: Vector2         # the room's middle (room-local 0, 0) in texture cell coordinates (a cell's middle at n + 0.5)
+	var base: Callable
+	var middle: Vector2
 	var west: int = 0
 	var north: int = 0
-	var band: bool = false      # the room's own cell has a soft side: its pieces thin toward it (a wood's, a field's toward water)
-	var facing: int = 0         # the sides (EDGE order) whose neighbour has a soft side toward this room
+	var band: bool = false
+	var facing: int = 0
 
-	## The texture point of a room-local point (x east, z south; the room -8..8).
 	func texture_point(local: Vector3) -> Vector2:
 		return middle + Vector2(local.x, local.z) / CoverPlan.SIZE
 
-	## The pull at a room-local point (pull(), at the point wandered as the cover reads it: CoverPlan.wander()).
 	func pull_at(local: Vector3) -> float:
 		return edge_at(local)[0]
 
-	## [pull, edge kind] at a room-local point (pull()'s first and third).
 	func edge_at(local: Vector3) -> Array:
 		var p: Vector2 = absolute(texture_point(local))
 		var e: Array = SideFalloff.pull(base, texture_point(local) + CoverPlan.wander(p) / CoverPlan.SIZE, p, texture_point(local))
 		return [e[0], e[2]]
 
-	## The absolute point (CoverPlan's frame: x east, z south) of a texture point.
 	func absolute(r: Vector2) -> Vector2:
 		return Vector2((r.x + west - 0.5) * CoverPlan.SIZE, (r.y - north - 0.5) * CoverPlan.SIZE)
 
-## The sides' steps in texture cells: west, north, east, south (rows run north to south).
-## The fine grid's points to a cell (WorldSurface.FINE_PER_CELL; heights.json's cores are in them, the bake's cells their middles // it).
 const FINE_PER_CELL: int = 8
 const STEPS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
 
-## A base texel's soft sides (cover_edges()): 0 on a planted field's (its row step).
 static func edges_of(tx: PackedByteArray) -> int:
 	if tx.size() < 4 or CoverPlan.is_crop(tx):
 		return 0
 	return ((tx[0] >> CoverCodecs.EDGE_SHIFT) & 7) | (((tx[1] >> CoverCodecs.EDGE_SHIFT) & 1) << 3)
 
-## A base texel's edge kind (cover_edge_kind(), CoverCodecs.EDGE_KINDS): what the cell shows across a soft side; a planted field's is open.
 static func kind_of(tx: PackedByteArray) -> int:
 	if tx.size() < 4 or CoverPlan.is_crop(tx):
 		return CoverCodecs.EDGE_OPEN
 	return (tx[1] >> CoverCodecs.EDGE_KIND_SHIFT) & CoverCodecs.EDGE_KIND_MASK
 
-## An edge kind's row of CoverCodecs.EDGE_TABLE (band in, thin trees, thin undergrowth, ground A, B, share, accent, accent share).
 static func row(kind: int) -> Array:
 	return CoverCodecs.EDGE_TABLE[clampi(kind, 0, CoverCodecs.EDGE_TABLE.size() - 1)]
 
-## cover_edge_ground(): [kind A, kind B, A's share] the ground turns to across a side of edge kind `kind`, `region` the across cell's region
-## texel (an open ground's and a brush's look; none: grass), or the kind's own (a road's verge grass, a bank's marsh grass and mud).
 static func ground(kind: int, region: PackedByteArray) -> Array:
 	var r: Array = row(kind)
 	if int(r[3]) >= 0:
@@ -75,15 +49,10 @@ static func ground(kind: int, region: PackedByteArray) -> Array:
 	var tk: int = ta if (region[1] & CoverCodecs.KIND_MASK) == 0 else region[1] & CoverCodecs.KIND_MASK
 	return [ta, tk, 1.0 if (region[0] & CoverCodecs.KIND_MASK) == 0 else region[2] / 255.0]
 
-## [accent kind (0 none), share] an edge kind's band brings in at full pull (bushes at a verge and at brush, reeds on a bank).
 static func accent(kind: int) -> Array:
 	var r: Array = row(kind)
 	return [int(r[6]), float(r[7])]
 
-## cover_edge_pull(): [pull 0..1, the across cell (Vector2i) whose region the point takes, its edge kind] at texture point `r` (wandered,
-## CoverPlan.wander()) and absolute point `pa`; `base` (Vector2i) -> a cell's base texel. The band's depth is the kind's (row()). A bank
-## (EDGE_WATER) follows the shore, not the cover's meander: its depth is measured at the point unwandered, `ru` (the wander reaches 6
-## units, more than a bank's band, and would carry the reeds into the water or the room's middle); `ru` defaults to `r`.
 static func pull(base: Callable, r: Vector2, pa: Vector2, ru: Vector2 = Vector2.INF) -> Array:
 	if ru == Vector2.INF:
 		ru = r
@@ -107,13 +76,12 @@ static func pull(base: Callable, r: Vector2, pa: Vector2, ru: Vector2 = Vector2.
 				to = n
 		elif ((edges_of(base.call(n)) >> ((s + 2) & 3)) & 1) != 0:
 			k = kind_of(base.call(home))
-			if k != CoverCodecs.EDGE_WATER:      # the water itself takes no band
+			if k != CoverCodecs.EDGE_WATER:
 				p = 1.0 - smoothstep(0.0, CoverCodecs.EDGE_OUT, depth[s])
 		if p > best:
 			best = p
 			toward = to
 			kind = k
-	# the bank: at the unwandered point, toward a water cell across a soft side
 	var home_u := Vector2i(floori(ru.x), floori(ru.y))
 	var fu: Vector2 = ru - Vector2(home_u) - Vector2(0.5, 0.5)
 	var depth_u: Array[float] = [0.5 + fu.x, 0.5 + fu.y, 0.5 - fu.x, 0.5 - fu.y]
@@ -128,17 +96,13 @@ static func pull(base: Callable, r: Vector2, pa: Vector2, ru: Vector2 = Vector2.
 			kind = CoverCodecs.EDGE_WATER
 	return [best, toward, kind]
 
-## How much of a soft room's pieces stand where the pull is `p` toward edge kind `kind`: a tree's share (`tree`) or the undergrowth's (a
-## verge keeps a few bushes, a brush edge most of its undergrowth); a few trees stand to the line.
 static func keep(p: float, kind: int = CoverCodecs.EDGE_OPEN, tree: bool = true) -> float:
 	return 1.0 - float(row(kind)[1 if tree else 2]) * p
 
-## The cover as a room sees it (Room), or null where there is none: no land, no cover map, no record of the room's core, or no soft side
-## at or toward the room.
 static func room_of(catalogue: MapCatalogue, id: String) -> Room:
 	if catalogue == null or catalogue.layout == null or catalogue.layout.ground == null:
 		return null
-	var surface: Variant = catalogue.layout.ground.surface
+	var surface: Variant = catalogue.layout.ground.land.surface
 	if surface == null or surface.get("cover_image") == null:
 		return null
 	var image: Image = surface.get("cover_image")

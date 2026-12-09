@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 #   - the classifier finds an X (round the corner over two free cells), a W over two free cells and a K;
 #   - off: step_way() and the walk's end are the same as with no paths at all;
 #   - on: each case's walked points pass every crossing of the course in order, stay within half a trail's width of the
-#     course as the floor and the land draw it (the floors' arms, MapPresentation.path_offset(), and each cell's
+#     course as the floor and the land draw it (the floors' arms, PathRecord.offset_on(), and each cell's
 #     MapTerrain.road_line(), worked out here on their own), and stand within 0.2 of the land's height over the free
 #     cells and of the drawn ground in the rooms; the X walked back the other way too;
 #   - the step is given time for its length at a jog (Walker.PATH_PACE), no more than Walker.PATH_LONGEST_STEP;
@@ -97,7 +97,7 @@ func drawn_course(record: PathRecord, from: String) -> Array[PackedVector3Array]
 		var widths := Vector4.ZERO
 		var offsets := Vector4.ZERO
 		widths[side] = width
-		offsets[side] = MapPresentation.path_offset(app.catalogue.layout, str(end[0]), side, end[2] as PathRecord.Crossing, width)
+		offsets[side] = PathRecord.offset_on(app.catalogue.layout, str(end[0]), side, end[2] as PathRecord.Crossing, width)
 		var piece := PackedVector3Array()
 		for at: Vector2 in MapTerrain.road_line({"kind": "arm", "sides": [side], "capped": false}, widths, Vector4.ZERO, offsets, reach, 0.1):
 			piece.append(app.window.in_room(str(end[0]), Vector3(at.x, 0.0, at.y)))
@@ -121,10 +121,10 @@ func drawn_course(record: PathRecord, from: String) -> Array[PackedVector3Array]
 
 ## A crossing's offset along a side of the cell `cell`, as the floor's road_offsets read it (east along a north or south
 ## side, south along a west or east one), worked out here: its share of the side from the cell's middle, kept half a
-## trail's width and MapPresentation.PATH_CORNER_CLEAR from the corners.
+## trail's width and PathRecord.CORNER_CLEAR from the corners.
 static func along_side(crossing: PathRecord.Crossing, cell: Vector2i, side: int) -> float:
 	var along: float = (crossing.cell.x + crossing.offset - cell.x) * 16.0 if side % 2 == 1 else -(crossing.cell.y + crossing.offset - cell.y) * 16.0
-	var reach: float = 8.0 - float(MapPresentation.ROAD_WIDTH["trail"]) * 0.5 - MapPresentation.PATH_CORNER_CLEAR
+	var reach: float = 8.0 - float(MapPresentation.ROAD_WIDTH["trail"]) * 0.5 - PathRecord.CORNER_CLEAR
 	return clampf(along, -reach, reach)
 
 ## Where a crossing is, worked out here: on its cell's side, along_side() off its middle.
@@ -216,7 +216,8 @@ func record_to(from: String) -> String:
 func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var overlay := MapOverlay.new()
-	PathRules.find_all(map.layout, map, overlay, null)
+	PathRules.find_all(map.layout, map, BakedFixture.baking(overlay), null)
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var x: PathRecord = map.layout.path_of("100", "east")
 	var w: PathRecord = map.layout.path_of("140", "east")
 	var k: PathRecord = map.layout.path_of("120", "north")
@@ -231,7 +232,6 @@ func run() -> void:
 	current_scene = app
 	app.catalogue = map
 	app.overlay = overlay
-	# On by default since the path rules' switch (2026-10-03); turned off here to see the walk before.
 	check(map.layout.paths_drawn, "the layout draws the paths by default")
 	map.layout.paths_drawn = false
 	app.window.configure(map, overlay, "100")
@@ -239,7 +239,6 @@ func run() -> void:
 	await settle_scene()
 	var walker: Walker = app.walker
 
-	# Off: as with no paths at all.
 	check(not map.layout.paths_drawn and walker.path_way("100", "101").is_empty(), "Off: no step walks a path")
 	var kept: Dictionary[String, PathRecord] = map.layout.paths
 	var ways_with: Array[String] = []
@@ -262,7 +261,6 @@ func run() -> void:
 	check(ways_with == ways_without and app.actor.target_position.is_equal_approx(end_without),
 		"Off, the steps and the walk's end are as with no paths: %s, %s" % [ways_with, app.actor.target_position])
 
-	# On: the floors draw the paths' arms (MapPresentation.path_arms()), and the window is built again with them.
 	map.layout.paths_drawn = true
 	app.window.configure(map, overlay, "100")
 	app.navigator.confirm_room("100", true)
@@ -282,7 +280,6 @@ func run() -> void:
 		await settle_scene()
 		await check_walk(str(case[0]), str(case[1]), land)
 
-	# LandHeight on its own: the mesh between its vertices on the slope.
 	var gap: float = 0.0
 	for n: int in range(200):
 		var at := Vector2(-40.0 + n * 1.37, -20.0 + fmod(n * 7.3, 60.0))

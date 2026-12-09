@@ -49,10 +49,10 @@ func _initialize() -> void:
 ## Every front measured: {"rows": [...], "counts": {fronts, off_line, turned, spikes, no_gate, by_piece: {piece: [fronts, off_line, spikes]}}}.
 static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var rows: Array[Dictionary] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal" or StringName(str(record.get("parent", ""))) != MapLayout.WORLD:
 			continue

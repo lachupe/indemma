@@ -1,22 +1,9 @@
 # tier: nightly
 extends "res://tests/test_support.gd"
 
-# The window's spaces by index, and what a step and the first-person view cost (TODO P.8, docs/current/world-streaming.md, "The window").
-#
-#   ./run.sh --headless --script tests/spaces_index_smoke.gd -- --map=/path/to/arda.xml [--rooms=117089,6244] [--steps=30]
-#
-# On the map given, laid out as the game lays it out, in the game's own scene: from each start room (Bree's Old East
-# Road, and the Great East Road in open country) a walk of real exits, and at every step the spaces the window stands
-# for the rooms it holds (LocalSpaces.held_spaces(), read from MapLayout.spaces_held_by()) are the ones a walk of every
-# space of its frame finds, in the same order -- the walk sync_spaces() made before the index, kept here as the
-# reference -- and again for the same windows with Discovery mode on, where only some of the rooms walked are known.
-# Then the first-person view in Bree: the ceilings over the rooms round the body are there in the toggle's frame, the
-# rest a few frames later, all of them hidden again off it. It prints `TIMING` lines: the step, the walk against the
-# index, the sync as a whole, a model built for a space entering the window (LocalSpaceRoot.configure()) and the
-# toggle; times are the machine's and not checked.
 
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
@@ -77,22 +64,19 @@ func run() -> void:
 	if "--survey" in OS.get_cmdline_user_args():
 		survey(catalogue, window)
 	discovery_checks(catalogue, window, windows)
-	# On the road in Bree, and indoors there (the Chief of Bree's Office, 117700), where the rooms round the body
-	# are roofed.
 	for room: String in argument("eyes", starts[0] + ",117700").split(",", false):
 		await first_person_checks(window, room)
 	if not failed:
 		print("PASS: the window's spaces by index are the walk's, over the walks and with Discovery mode on; ceilings near first")
 	end_test(1 if failed else 0)
 
-## The loader thread's work, as MapExplorer.begin_load() does it (and tools/perf_probe.gd after it).
 func lay_out(path: String) -> Dictionary:
 	var map_data := MapCatalogue.new()
 	if not map_data.load_map(path):
 		return {"error": map_data.error}
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(visuals, MapSource.layers(), map_data, not MapSource.OVERLAY.is_empty()):
+	if not OverlayMerge.load_files(visuals, MapSource.layers(), map_data, not MapSource.OVERLAY.is_empty()):
 		return {"error": visuals.error}
 	var surface := WorldSurfaceScript.new()
 	surface.load_file()
@@ -101,18 +85,14 @@ func lay_out(path: String) -> Dictionary:
 	if surface.loaded and surface.fits(map_data):
 		LayoutLand.set_land(map_data.layout, surface.height_at)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map_data, visuals)
-	map_data.layout.apply_spaces(visuals.spaces(), rules, visuals.room_positions())
+	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, OverlayPositions.room_positions(visuals))
 	LayoutLand.apply_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
 	WaterFlow.field(map_data)
-	return {"catalogue": map_data, "overlay": visuals, "map_path": path, "overlay_path": MapSource.OVERLAY,
-		"stale": visuals.check_edits(map_data), "dead_positions": visuals.dead_positions(map_data.layout), "surface": surface}
+	return StartupWatch.load_result(map_data, visuals, path, MapSource.OVERLAY, surface)
 
-## The spaces a window drawing `frame` stands for the rooms it holds, found as sync_spaces() found them before the
-## index (2026-09-30): every space of the frame, and down through each miniature the spaces nested in it, asked
-## whether it is drawn and whether its anchor or, for a miniature, one of its rooms is held.
 func walked_spaces(catalogue: MapCatalogue, frame: StringName, holding: Dictionary[String, bool]) -> Array[StringName]:
 	var layout: MapLayout = catalogue.layout
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var found: Array[StringName] = []
 	var wanted: Dictionary[StringName, bool] = {}
 	var queue: Array[StringName] = RectIndex.spaces_in(layout, frame)
@@ -128,12 +108,11 @@ func walked_spaces(catalogue: MapCatalogue, frame: StringName, holding: Dictiona
 		if not policy.space_streamed(catalogue, space):
 			continue
 		var record: Dictionary = layout.space(space)
-		var held: bool = holding.has(SpaceEntries.front_room(record))
-		# Or a room outside any of its Portals (FEAT.105, A11).
+		var held: bool = holding.has(SpaceSchema.front_room(record))
 		for portal: Dictionary in layout.portals_of(space):
 			held = held or holding.has(str(portal["room"]))
-		if not held and miniature and SpaceEntries.front_stair(record).is_empty():
-			for room: String in SpaceNesting.members_of(layout, space):
+		if not held and miniature and SpaceSchema.front_stair(record).is_empty():
+			for room: String in SpaceRead.members_of(layout, space):
 				if holding.has(room):
 					held = true
 					break
@@ -143,7 +122,6 @@ func walked_spaces(catalogue: MapCatalogue, frame: StringName, holding: Dictiona
 		found.append(space)
 	return found
 
-## The spaces a step left to the window's frames (LocalSpaces.spaces_waiting); none on a commit before them.
 func waiting_of(window: MapWindow) -> Array:
 	var waiting: Variant = window.local_spaces.get("spaces_waiting")
 	return waiting if waiting is Array else []
@@ -154,8 +132,6 @@ func holding_of(window: MapWindow) -> Dictionary[String, bool]:
 		holding[id] = true
 	return holding
 
-## Walks `steps` real exits from where the body stands, preferring rooms not walked yet and straight on, and at each
-## step checks the index against the walk and times the step, the two, the sync and each model built.
 func walk(catalogue: MapCatalogue, window: MapWindow, steps: int, windows: Array[Dictionary]) -> void:
 	var here: String = str(app.get("body_view").current)
 	var visits: Dictionary[String, int] = {here: 1}
@@ -184,8 +160,6 @@ func walk(catalogue: MapCatalogue, window: MapWindow, steps: int, windows: Array
 		heading = next[0]
 		here = next[1]
 		visits[here] = int(visits.get(here, 0)) + 1
-		# The window's own frames, as the game runs them: a space left waiting by the step stands by the end of the
-		# frame that builds the first room of the window holding it, never later.
 		var frames: int = 0
 		while frames < 600 and (not window.pending.is_empty() or not waiting_of(window).is_empty()):
 			at = Time.get_ticks_usec()
@@ -194,9 +168,9 @@ func walk(catalogue: MapCatalogue, window: MapWindow, steps: int, windows: Array
 			frames += 1
 			for space: StringName in waiting_of(window):
 				var record: Dictionary = catalogue.layout.space(space)
-				var rooms: Array[String] = [SpaceEntries.front_room(record)]
+				var rooms: Array[String] = [SpaceSchema.front_room(record)]
 				if catalogue.layout.miniature_space(space):
-					rooms.append_array(SpaceNesting.members_of(catalogue.layout, space))
+					rooms.append_array(SpaceRead.members_of(catalogue.layout, space))
 				for room: String in rooms:
 					check(not window.views.has(room), "At %s the space %s waits after its room %s was built" % [here, space, room])
 			await process_frame
@@ -211,7 +185,6 @@ func walk(catalogue: MapCatalogue, window: MapWindow, steps: int, windows: Array
 			index_ms.append(ms_since(at))
 			check(held == walked, "At %s the index gives the walk's spaces: %s against %s" % [here, held, walked])
 			compared += 1
-			# And the window stands exactly those, besides the models at portals' other ways in.
 			var standing: Array[StringName] = []
 			for space: StringName in window.local_spaces.space_roots:
 				if not str(space).contains("|"):
@@ -224,7 +197,6 @@ func walk(catalogue: MapCatalogue, window: MapWindow, steps: int, windows: Array
 		window.local_spaces.sync_spaces(holding)
 		sync_ms.append(ms_since(at))
 		windows.append({"frame": window.active_frame, "holding": holding, "room": here})
-		# What a model entering the window cost in the step: built again here, apart.
 		var entered: Array[String] = []
 		for space: StringName in window.local_spaces.space_roots:
 			if before.has(space):
@@ -267,8 +239,6 @@ func choose(catalogue: MapCatalogue, here: String, heading: String, visits: Dict
 				best = [direction, target]
 	return best
 
-## With --survey: a model built for every space of the world's frame, each the first time in this process, and the
-## slowest named, with what they are drawn as.
 func survey(catalogue: MapCatalogue, window: MapWindow) -> void:
 	var times: Array[float] = []
 	var slowest: Array = []
@@ -281,7 +251,7 @@ func survey(catalogue: MapCatalogue, window: MapWindow) -> void:
 		times.append(spent)
 		var record: Dictionary = catalogue.layout.space(space)
 		slowest.append([spent, "%s %s icon=%s way=%s cap=%s" % [space, record.get("display", ""), record.get("icon", ""),
-			SpaceEntries.front_stair(record), model.cap != null]])
+			SpaceSchema.front_stair(record), model.cap != null]])
 		window.remove_child(model)
 		model.free()
 	timing("survey_configure", times)
@@ -289,8 +259,6 @@ func survey(catalogue: MapCatalogue, window: MapWindow) -> void:
 	for entry: Array in slowest.slice(0, 15):
 		print("TIMING survey %.2f ms %s" % entry)
 
-## The same windows with Discovery mode on, half the rooms walked known: the index still gives the walk's spaces,
-## now fewer of them. Then the mode off again.
 func discovery_checks(catalogue: MapCatalogue, window: MapWindow, windows: Array[Dictionary]) -> void:
 	if not window.local_spaces.has_method("held_spaces"):
 		return
@@ -298,21 +266,19 @@ func discovery_checks(catalogue: MapCatalogue, window: MapWindow, windows: Array
 	knowledge.persist = false
 	for index: int in range(0, windows.size(), 2):
 		knowledge.record_visit(catalogue, str(windows[index]["room"]), "live")
-	catalogue.discovery.configure(catalogue, knowledge.data, true)
+	DiscoveryPolicy.of(catalogue).configure(catalogue, knowledge.data, true)
 	var fewer: int = 0
 	for seen: Dictionary in windows:
 		var holding: Dictionary[String, bool] = seen["holding"]
 		var walked: Array[StringName] = walked_spaces(catalogue, seen["frame"], holding)
 		var held: Array[StringName] = window.local_spaces.call("held_spaces", holding, seen["frame"])
 		check(held == walked, "With Discovery mode on at %s the index gives the walk's spaces: %s against %s" % [seen["room"], held, walked])
-		catalogue.discovery.enabled = false
+		DiscoveryPolicy.of(catalogue).enabled = false
 		fewer += walked_spaces(catalogue, seen["frame"], holding).size() - walked.size()
-		catalogue.discovery.enabled = true
+		DiscoveryPolicy.of(catalogue).enabled = true
 	print("TIMING discovery: %d windows compared, %d spaces fewer drawn with the mode on" % [windows.size(), fewer])
-	catalogue.discovery.configure(catalogue, knowledge.data, false)
+	DiscoveryPolicy.of(catalogue).configure(catalogue, knowledge.data, false)
 
-## First person in Bree: the toggle's time and the ceilings'. The rooms round the body have theirs in the toggle's
-## frame; the window's frames build the rest, nearest first; off again, every one is hidden.
 func first_person_checks(window: MapWindow, start: String) -> void:
 	check(bool(app.navigator.request_room(start, true)), "Back at %s" % start)
 	window.build_all_pending()
@@ -320,7 +286,6 @@ func first_person_checks(window: MapWindow, start: String) -> void:
 	window.set_view_regime(ViewRegime.EYES)
 	var eyes_ms: float = ms_since(at)
 	if "--eager" in OS.get_cmdline_user_args():
-		# The toggle as it was: every ceiling of the window in its frame.
 		at = Time.get_ticks_usec()
 		window.roofing.set_ceilings(true)
 		print("TIMING every ceiling at once at %s: %.2f ms" % [start, ms_since(at)])
@@ -330,14 +295,14 @@ func first_person_checks(window: MapWindow, start: String) -> void:
 	var roofed: int = 0
 	var built: int = 0
 	for view: MapRoomView in window.views.values():
-		if view.sky != RoomSky.OPEN:
+		if view.sky != SkyRule.OPEN:
 			roofed += 1
 			if view.ceiling != null and view.ceiling.visible:
 				built += 1
 	print("TIMING first person at %s: eyes %.2f ms, the toggle after them %.2f ms; %d of %d roofed rooms with a ceiling in its frame"
 		% [start, eyes_ms, toggle_ms, built, roofed])
 	var current: MapRoomView = window.views.get(str(app.get("body_view").current))
-	check(current == null or current.sky == RoomSky.OPEN or (current.ceiling != null and current.ceiling.visible),
+	check(current == null or current.sky == SkyRule.OPEN or (current.ceiling != null and current.ceiling.visible),
 		"The room the body stands in has its ceiling in the toggle's frame")
 	var frames: int = 0
 	var frame_ms: Array[float] = []
@@ -352,7 +317,7 @@ func first_person_checks(window: MapWindow, start: String) -> void:
 		await process_frame
 	timing("ceiling_frames", frame_ms)
 	for view: MapRoomView in window.views.values():
-		if view.sky != RoomSky.OPEN:
+		if view.sky != SkyRule.OPEN:
 			check(view.ceiling != null and view.ceiling.visible, "Room %s has its ceiling %d frames on" % [view.id, frames])
 	app.camera_controller.set_first_person(false)
 	for view: MapRoomView in window.views.values():

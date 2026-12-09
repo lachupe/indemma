@@ -58,7 +58,7 @@ func request_room(id: String, relocate: bool = false) -> bool:
 	if not ports.map.catalogue().mapped(id):
 		ports.ui.flash("That room has not been discovered. Travel there in MUME to discover it.")
 		return false
-	if MapPresentation.is_deathtrap(ports.map.catalogue(), id):
+	if BakedRooms.deathtrap(ports.map.catalogue(), id):
 		ports.ui.flash("DEATHTRAP — entry blocked: " + str(ports.map.catalogue().rooms[id]["name"]))
 		return false
 	if id != ports.body_view.body_room and not ports.body_view.body_how.is_empty():
@@ -108,7 +108,7 @@ func goto_command(args: String) -> String:
 	var area: String = map.field(id, "area", "")
 	if not area.is_empty():
 		label += " (%s)" % area
-	if MapPresentation.is_deathtrap(map, id):
+	if BakedRooms.deathtrap(map, id):
 		return "#goto %s: %s is a deathtrap, not entered." % [asked, label]
 	var live: bool = not free_travel()
 	end_peek()
@@ -144,6 +144,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 		discovery.note_live_visit(id, ports.body_view.body_room)
 	ports.ui.room_context.hide()
 	if id == ports.body_view.body_room: return true # A repeated look does not restart animation.
+	if not BakedLayout.baked_room(ports.map.catalogue(), id):
+		ports.ui.flash("This room is new since the last bake: drawn plain, its exits unknown, until the next bake.")
 	var way: String = "" if relocate else walker.step_way(ports.body_view.body_room, id)
 	var walk: bool = not way.is_empty()
 	# Into or out of a local space: a step, but cut rather than walked in phase 1.
@@ -231,7 +233,7 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	# The profile's map progress: the body has stood here. See note_visit().
 	discovery.note_visit(id, from, walk)
 	# Out of the character's eyes the rooms seen change with every step.
-	if ports.body.first_person() and ports.map.catalogue().discovery.enabled:
+	if ports.body.first_person() and DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		discovery.queue_discovery_refresh()
 	return true
 
@@ -271,7 +273,7 @@ func view_room(id: String, relocate: bool) -> void:
 	FrameBudget.begin(&"step.light")
 	ports.ui.lighting.enter(ports.map.catalogue(), ports.map.overlay(), id, relocate)
 	FrameBudget.end()
-	ports.body.set_underfoot_rock(ports.ui.lighting.sky == RoomSky.UNDERGROUND)
+	ports.body.set_underfoot_rock(ports.ui.lighting.sky == BakedRooms.UNDERGROUND)
 	# The frames on the body's way out are kept while the eyes are elsewhere, as those on the way out of the room
 	# looked at are (MapWindow.pin_way_out()).
 	ports.map.window().body_pin = ports.body_view.body_room
@@ -279,7 +281,7 @@ func view_room(id: String, relocate: bool) -> void:
 	# On a perch the horizon and the land centre on its foot, whose cell the miniature stands in.
 	var ground: String = id
 	FrameBudget.begin(&"step.horizon_view")
-	ports.map.horizon_view.follow(ports.map.catalogue(), ports.map.overlay(), ports.map.window(), ground) # horizon: what is seen from here
+	ports.map.horizon_view.follow(ports.map.catalogue(), ports.map.window(), ground)
 	FrameBudget.end()
 	FrameBudget.begin(&"step.land")
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ground)
@@ -325,7 +327,7 @@ func place_people(id: String) -> void:
 	# And on the drawn ground under their own feet, by the same surface query (R.3 P1).
 	ports.session.occupants.ground = walker.ground_field()
 	# In a play zone (FEAT.268) the crowd gathers round the zone's stand point, wherever the room's own spot is.
-	ports.session.occupants.set_anchor(ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(id))) if PlayZone.has(id) else ports.map.window().spot(id, "mobs"))
+	ports.session.occupants.set_anchor(ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "mobs"))
 	ports.session.occupants.set_spots(ports.map.window().role_spots(id), ports.map.window().spot(id, "group"), TypedRead.flag(TypedRead.dict(ports.map.window().places(id), "spot:group"), "by_hand"))
 	ports.session.occupants.set_water(walker.room_water(id))
 	# Everyone in a small room -- a miniature's, or a play zone's (FEAT.268) -- stands at its scale, and so do their rings and rows.
@@ -377,16 +379,16 @@ func step_target(from: String, direction: String) -> String:
 		return ""
 	if targets.size() == 1:
 		return targets[0]
-	var taken: String = MapPresentation.step_target(ports.map.catalogue(), from, direction)
-	if ports.map.catalogue().discovery.enabled:
+	var taken: String = KnownExits.target(ports.map.catalogue(), from, direction)
+	if DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		# Only the rooms discovered are told apart, or counted: request_room() turns down the others.
 		var known: Array[String] = targets.filter(func(target: String) -> bool: return ports.map.catalogue().mapped(target))
 		if known.size() == 1 or (not known.is_empty() and not taken in known):
 			return known[0]
-		if known.size() > 1 and MapPresentation.step_tied(ports.map.catalogue(), from, direction):
+		if known.size() > 1 and TypedRead.flag_of(BakedRooms.exit_value(ports.map.catalogue(), from, direction, "tied")):
 			ports.ui.flash("One of %d rooms %s: the Exits menu has the others." % [known.size(), direction])
 		return taken
-	if MapPresentation.step_tied(ports.map.catalogue(), from, direction):
+	if TypedRead.flag_of(BakedRooms.exit_value(ports.map.catalogue(), from, direction, "tied")):
 		ports.ui.flash("One of %d rooms %s: the Exits menu has the others." % [targets.size(), direction])
 	return taken
 
@@ -443,7 +445,7 @@ func ghost_step(direction: String) -> void:
 	if not ports.map.catalogue().mapped(target):
 		ports.ui.flash("A ghost goes only where the character has been.")
 		return
-	if MapPresentation.is_deathtrap(ports.map.catalogue(), target):
+	if BakedRooms.deathtrap(ports.map.catalogue(), target):
 		ports.ui.flash("DEATHTRAP — even a ghost is kept out of " + str(ports.map.catalogue().rooms[target]["name"]))
 		return
 	var from: String = ports.body_view.current

@@ -47,7 +47,7 @@ One answer per room, decided where its inputs are, so the house, the hut, the ki
   vocabulary, an input). bake/mouth_frames.py keeps reading the site's culture for a way's look on purpose (a natural den in dwarven
   hills is no dwarven gate).
 - Slice 2 (amended 2026-12-03, the Coordinator's decisions): the game and the Godot bake steps read the record through one reader,
-  PlacePeople (src/shared/map/place_people.gd: data/world/people.json, or `--people=FILE` on the bake facts, edge and ways steps; loud
+  PlacePeople (bake/rooms/place_people.gd: data/world/people.json, or `--people=FILE` on the bake facts, edge and ways steps; loud
   where the file is missing), with one map from the people rows to the kits' culture words (PlacePeople.KIT_CULTURES). MapOverlay.resolve()
   lays it as the room's `culture` and nothing else decides it: MapOverlay.place_culture/area_culture and WallKitRule.culture_of are deleted
   (forbidden in facts.json place.people), and every builder reader follows (the wall kit and the cut kit, KitFace's indoor wall, the

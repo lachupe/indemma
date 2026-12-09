@@ -109,7 +109,7 @@ func check_fornost(map_path: String, spacing: float) -> void:
 	check(catalogue.load_map(map_path), "The map loads: " + catalogue.error)
 	var overlay := MapOverlay.new()
 	overlay.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The shipped layers load: " + overlay.error)
 	for id: String in FORNOST:
 		check(catalogue.rooms.has(id), "The map has Market Square's room %s" % id)
 		if not catalogue.rooms.has(id):
@@ -120,7 +120,7 @@ func check_fornost(map_path: String, spacing: float) -> void:
 
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
-	var lamp: Dictionary = RoomProps.kinds().get("lamp", {})
+	var lamp: Dictionary = PropNames.kinds().get("lamp", {})
 	var spacing: float = float(lamp.get("spacing", 0.0))
 	check(spacing >= 6.0, "The street lamp keeps a spacing from its neighbours' lamps: %.1f" % spacing)
 	check(float((lamp.get("indoor", {}) as Dictionary).get("spacing", -1.0)) == 0.0,

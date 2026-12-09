@@ -2,7 +2,7 @@
 extends SceneTree
 
 # FEAT.144 T11 and T12: the sides whose kind changes to a wall with a doorway (MapBuildings.doorless_wall()), counted over the
-# map, one count a way (both its faces), and how many of those the bake draws (SidePieces.drawer_of() "bake" or "city" on
+# map, one count a way (both its faces), and how many of those the bake draws (SidePieces.drawer_of() "bake" on
 # either face: FEAT.67's, left alone). Headless; prints counts and a few examples.
 #
 #   ./run.sh --headless --script tools/doorways_probe.gd -- --map=$(tools/store_paths.py map)
@@ -48,8 +48,8 @@ func _initialize() -> void:
 				if rule == "T11" and (was or not MapBuildings.built_inside(map, overlay, room, map.layout) \
 						or not MapBuildings.built_inside(map, overlay, other, map.layout)):
 					continue   # walled before this change, or a building and the open ground (walled before)
-				var drawers: String = "%s/%s" % [SidePieces.drawer_of(map, overlay, room, side), SidePieces.drawer_of(map, overlay, other, back)]
-				var baked: bool = drawers.contains("bake") or drawers.contains("city")
+				var drawers: String = "%s/%s" % [SidePieces.drawer_of(map, room, side), SidePieces.drawer_of(map, other, back)]
+				var baked: bool = drawers.contains("bake")
 				var label: String = "%s %s" % [rule, "bake-drawn" if baked else "client-drawn"]
 				counts[label] = int(counts.get(label, 0)) + 1
 				if not examples.has(label):

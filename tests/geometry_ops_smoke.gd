@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The operations layer with no scene (src/runtime/features/edit/geometry_ops.gd, docs/current/editor-and-map-edits.md, "The commands"), headless, on a
+# The operations layer with no scene (tools/edit/geometry_ops.gd, docs/current/editor-and-map-edits.md, "The commands"), headless, on a
 # made-up map: every verb run through GeometryOps.run() against the overlay and the layout, what each would
 # write (its diff, entries before and after) and whether the map must be laid out again, the refusals with
 # their codes and the ids in the way, a bare id refused where a script is read and taken where the explorer
@@ -15,7 +15,7 @@ var failed: bool = false
 var map: MapCatalogue
 var overlay: MapOverlay
 var ops: GeometryOps
-var sel: GeometryOps.Selection
+var sel: EditSelection
 ## Every verb run at least once, and the codes of the refusals seen.
 var ran: Dictionary[String, bool] = {}
 var codes: Dictionary[StringName, bool] = {}
@@ -64,7 +64,7 @@ func make_map() -> void:
 
 ## The map laid out again from the overlay as it now stands, as the explorer's worker does, and taken up.
 func relayout() -> void:
-	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	ops.laid_out_again(map.layout)
 
 ## Runs a line, notes its verb, and takes up the selection it leaves; with `write` what it writes is written.
@@ -103,15 +103,15 @@ func run_all() -> void:
 	scratch.append(user_file)
 	AtomicFile.write_text(user_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {}}))
 	overlay = MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	check(OverlayMerge.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	ops = GeometryOps.new(map, overlay, map.layout, Callable())
 	# FEAT.83 step 6 (DESIGN 2.9) ended the space-structure freeze; sdoor went with the anchor, naming what replaces it.
-	var gone: GeometryOps.OpResult = ops.run("sdoor 1", GeometryOps.Selection.new())
+	var gone: GeometryOps.OpResult = ops.run("sdoor 1", EditSelection.new())
 	codes[gone.code] = true
 	check(not gone.ok and gone.code == &"unknown_verb" and "FEAT.84" in gone.message,
 		"sdoor is gone, and says what replaces it: %s" % gone.message)
-	sel = GeometryOps.Selection.new()
+	sel = EditSelection.new()
 	sel.looked_at = "2"
 	sel.body = "2"
 	check_words()
@@ -172,19 +172,19 @@ func check_words() -> void:
 	refused("m_nothing", &"unknown_verb")
 	refused("mrun somewhere.geo", &"unknown_verb")
 	var empty := GeometryOps.new()
-	var none: GeometryOps.OpResult = empty.run("mincx", GeometryOps.Selection.new())
+	var none: GeometryOps.OpResult = empty.run("mincx", EditSelection.new())
 	codes[none.code] = true
 	check(not none.ok and none.code == &"no_map", "with no map a step is refused: %s" % none.message)
 	var read: Array[Dictionary] = GeometryOps.script_lines("# the east end\n\nselect mume:5003  # a comment after\nspace space:mume:5002#2\n  mincy 2\n")
 	check(read.size() == 3 and read[0]["line"] == 3 and read[0]["text"] == "mselect mume:5003" and read[1]["text"] == "sselect space:mume:5002#2"
 		and read[2]["line"] == 5 and read[2]["text"] == "mincy 2", "a script reads with its comments out, its aliases in and its line numbers: %s" % [read])
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	refused("mincx", &"discovery_mode")
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 
 ## The room verbs: selection, moves typed ahead, sizes, heights, keeping and resetting, where a room stands.
 func check_rooms() -> void:
-	var nobody := GeometryOps.Selection.new()
+	var nobody := EditSelection.new()
 	var nothing: GeometryOps.OpResult = ops.run("mincx", nobody)
 	codes[nothing.code] = true
 	check(nothing.code == &"nothing_selected", "with nothing selected and nothing looked at a step is refused: %s" % nothing.message)
@@ -409,7 +409,7 @@ func check_spaces() -> void:
 	relayout()
 	check(step("sreset").message.begins_with("Nothing to change"), "sreset with nothing changed changes nothing")
 	# The oak put where the house's footprint stands is refused, naming the house.
-	var claims: Dictionary = SpaceNesting.footprints(map.layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(map.layout, MapLayout.WORLD)
 	var claimed := Vector3i.MAX
 	for cell: Vector3i in claims:
 		# No room of the world's own there: the house's rooms are rectangles of the world on it (R3).
@@ -509,7 +509,7 @@ func check_plan_and_apply() -> void:
 	print("  a plan of 3 lines on the made-up map in %d ms, %d jumps after it" % [plan_ms, int(after.get("jumps", -1))])
 	# The same lines typed one by one, then taken back.
 	var typed: Dictionary = {"rooms": {}, "spaces": {}}
-	var chosen: GeometryOps.Selection = sel.copy()
+	var chosen: EditSelection = sel.copy()
 	for line: String in lines:
 		var result: GeometryOps.OpResult = ops.run(line, chosen)
 		check(result.ok, "%s runs: %s" % [line, result.message])

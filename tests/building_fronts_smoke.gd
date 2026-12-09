@@ -20,7 +20,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	# a bake from before the rule (mouth_seats.json without `buildings`: bake/building_fronts.py) has nothing to hold yet
-	var seats: Variant = JsonFile.read(BakeFolder.named(BuildingFront.SEATS))
+	var seats: Variant = JsonFile.read(BakeFolder.folder().path_join(BuildingFront.SEATS))
 	if not seats is Dictionary or not (seats as Dictionary).has("buildings"):
 		print("building_fronts_smoke: the bake has no building fronts yet (baked before the rule): skipped")
 		check(true, "a bake before the rule: nothing to hold")

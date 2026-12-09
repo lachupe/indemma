@@ -21,7 +21,7 @@ func check(condition: bool, message: String) -> void:
 ## Whether the window built none of the rooms of the space `root` draws (a portal: its model alone). R5b removed
 ## LocalSpaceRoot.views, which these checks read and which was always empty.
 func none_built(window: MapWindow, root: LocalSpaceRoot) -> bool:
-	return SpaceNesting.members_of(window.catalogue.layout, root.space).all(func(id: String) -> bool: return not window.views.has(id))
+	return SpaceRead.members_of(window.catalogue.layout, root.space).all(func(id: String) -> bool: return not window.views.has(id))
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary = {}) -> void:
 	var built: Dictionary = {}

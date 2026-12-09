@@ -19,6 +19,7 @@ STEP_MB = {
     "frame_storeys": 600,
     "people": 200,
     "pmap": 1000,
+    "rooms": 200,
 }
 DEFAULT_MB = 1000
 RESERVE_MB = 3000

@@ -1,38 +1,13 @@
-# ticket: FIX.81
 extends SceneTree
 
-# The ground of the roads and trails through hill and mountain country (TODO FIX.81, FIX.82; MAPEDIT.9, MAPEDIT.10: the
-# Redhorn Pass 15161 "drawn as a round rock dome, not a pass", 15257 "boulders floating in the air, an open green valley
-# instead of a mountainside"). Two parts:
-#
-# 1. Map-wide, from the map and the layout alone (no room built):
-#    - every room a road or trail of hill or mountain country leaves by a side (TerrainFacts.way_sides()), its ground
-#      as GroundHeight.room_ground_at() lays it, BEFORE (its relief without the ways: the ground as it lay until FIX.81)
-#      and AFTER: the span of its ground over the cell; along each way, from the room's middle to the middle of its
-#      side, how far the ground stands off the even grade between the two ends (the way's bump) and how far it tilts
-#      across the way (1.5 either side of its line); whether hills stand on the way's line; and how far the rule moves
-#      the room's ground at the most;
-#    - the doors of open country by how far the ground at their side stands off the floor (what RoomSides.door_seat()
-#      moves, an estimate);
-#    - the cells of open land that take the mountains' ground (WorldTerrain.country_image()), by the land's height.
-# 2. The rooms named (--rooms=15161,15257): built in the explorer's window, then the floor as drawn (the mesh's span
-#    against GroundHeight.room_floor()), the ways' profiles on the drawn floor, the rooms and the land across each side,
-#    every piece standing in the room -- boundary pieces, bands, props, dressing, doors -- with its foot over the lowest
-#    drawn floor under it (the ground audit's measure, tools/terrain_faults_probe.gd), and what hangs in the air: every
-#    piece of the room, of the eight round it and of the footprints near against everything solid drawn under it
-#    (floors, faces, lips, masses, plinths, skirts, the land).
-#
-#   GODOT_SLOTS=1 tools/godot_slot.sh ./run.sh --headless --script tools/pass_ground_probe.gd -- \
-#       --map=$(tools/store_paths.py map) [--rooms=15161,15257] [--no-map-wide]
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const Audit = preload("res://tools/terrain_faults_probe.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 
 const SIDES: Array[String] = ["west", "north", "east", "south"]
-## How far either side of a way's line its tilt is read.
 const WAY_HALF: float = 1.5
 
 var app: MapExplorer
@@ -61,8 +36,6 @@ func run() -> void:
 			await room_report(id)
 	quit(0)
 
-## A way's profile on a ground `height_at` (a Callable of a point, east and south of the room's middle) towards `side`:
-## [the worst the ground stands off the even grade from the middle to the side, the worst tilt across the way].
 static func way_profile(height_at: Callable, side: int) -> Vector2:
 	var out := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
 	var across := Vector2(-out.y, out.x)
@@ -92,7 +65,6 @@ func map_wide(catalogue: MapCatalogue) -> void:
 	var ways: int = 0
 	var by_terrain: Dictionary = {}
 	var moved: Dictionary = {}
-	# Before (the relief without its ways: the ground as it lay until FIX.81) and after, by measure.
 	var counts: Array[Dictionary] = [{"spans": {}, "bumps": {}, "tilts": {}, "hilly": 0, "worst": []}, {"spans": {}, "bumps": {}, "tilts": {}, "hilly": 0, "worst": []}]
 	for id: String in catalogue.rooms:
 		var sides: int = TerrainFacts.way_sides(catalogue, id)
@@ -107,7 +79,7 @@ func map_wide(catalogue: MapCatalogue) -> void:
 			bucket(moved, 0.0, [0.05, 0.3, 1.0, 2.0, 4.0])
 			continue
 		var bare: PackedFloat32Array = relief.duplicate()
-		bare[TerrainFacts.LAND_AT] = float(int(relief[TerrainFacts.LAND_AT]) & ~(TerrainFacts.WAY_MASK << TerrainFacts.WAY_AT))
+		bare[ReliefMaths.LAND_AT] = float(int(relief[ReliefMaths.LAND_AT]) & ~(ReliefMaths.WAY_MASK << ReliefMaths.WAY_AT))
 		var terrain: String = catalogue.field(id, "terrain", "FIELD")
 		by_terrain[terrain] = int(by_terrain.get(terrain, 0)) + 1
 		rooms += 1
@@ -163,10 +135,6 @@ func map_wide(catalogue: MapCatalogue) -> void:
 			print("PASS %s worst: %s" % [name, worst[k][1]])
 	doors(catalogue)
 
-## Doors on the shaped ground of open country (an estimate of what RoomSides.door_seat() moves: a door in a bank or a
-## hedge; a door in a wall or an arch keeps the floor's height): the rooms of the world of one cell on ground that may
-## be shaped, each way out along the ground flagged DOOR, by how far the ground at the middle of that side stands off
-## the room's floor.
 func doors(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	var by: Dictionary = {}
@@ -174,7 +142,7 @@ func doors(catalogue: MapCatalogue) -> void:
 	var worst: Array = []
 	for id: String in catalogue.rooms:
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.field(id, "terrain", "FIELD") in TerrainFacts.RELIEF_TERRAINS \
-				or layout.dims_of(id) != Vector2.ONE or not MapElevation.whole_cells(layout, id):
+				or layout.dims_of(id) != Vector2.ONE or not ElevationRead.whole_cells(layout, id):
 			continue
 		var exits: Dictionary = catalogue.rooms[id]["exits"]
 		var relief := PackedFloat32Array()
@@ -202,9 +170,6 @@ func doors(catalogue: MapCatalogue) -> void:
 	print("PASS doors of open country (%d sides with a door, rooms of one cell on ground that may be shaped), by how far the ground at the side's middle stands off the floor: %s; the furthest: %s" % [
 		total, by, "; ".join(names)])
 
-## The land round the mountains' rooms as WorldTerrain.country_image() marks it: the cells of open land (no room) by
-## how much of the mountains' ground they are, and those drawn as it on the whole (half and more) by the land's height
-## there -- under 70 the land's own colours had no scree or rock but on steep ground, to 95 scree in part.
 func mountain_land(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	var surface: Object = app.world_surface
@@ -251,16 +216,15 @@ func room_report(id: String) -> void:
 		catalogue.field(id, "terrain", "FIELD"), cell.x, cell.y, floor_of, layout.ground.ground_under(id), layout.ground.raise_of(id)])
 	var relief: PackedFloat32Array = view.ground_facts.relief
 	var edge: PackedFloat32Array = view.ground_facts.land_edge
-	if relief.size() >= TerrainFacts.LIFT_AT + 9:
-		print("ROOM   hills (centre W N E S NW NE SE SW): %s; bits %d" % [relief.slice(2, 11), int(relief[TerrainFacts.LAND_AT])])
-		print("ROOM   lift  (centre W N E S NW NE SE SW): %s" % [relief.slice(TerrainFacts.LIFT_AT, TerrainFacts.LIFT_AT + 9)])
+	if relief.size() >= ReliefMaths.LIFT_AT + 9:
+		print("ROOM   hills (centre W N E S NW NE SE SW): %s; bits %d" % [relief.slice(2, 11), int(relief[ReliefMaths.LAND_AT])])
+		print("ROOM   lift  (centre W N E S NW NE SE SW): %s" % [relief.slice(ReliefMaths.LIFT_AT, ReliefMaths.LIFT_AT + 9)])
 	else:
 		print("ROOM   relief: %s" % [relief])
-	print("ROOM   eased edge: %s, ways %d" % ["none" if edge.is_empty() else "bits %d mask %d" % [int(edge[TerrainFacts.EDGE_BITS]),
-		int(edge[TerrainFacts.EDGE_MASK])], TerrainFacts.way_sides(catalogue, id)])
-	# The floor as drawn.
+	print("ROOM   eased edge: %s, ways %d" % ["none" if edge.is_empty() else "bits %d mask %d" % [int(edge[ReliefMaths.EDGE_BITS]),
+		int(edge[ReliefMaths.EDGE_MASK])], TerrainFacts.way_sides(catalogue, id)])
 	var base: float = view.global_position.y
-	var height_at := func(at: Vector2) -> float: return GroundHeight.in_room(view, Vector3(at.x, 0.0, at.y))
+	var height_at := func(at: Vector2) -> float: return DrawnGround.in_room(view, Vector3(at.x, 0.0, at.y))
 	var low: float = INF
 	var high: float = -INF
 	var low_at := Vector2.ZERO
@@ -298,7 +262,6 @@ func room_report(id: String) -> void:
 			{"face": step.get("face", false), "joined": step.get("joined", false), "ground": snappedf(float(step.get("ground", 0.0)), 0.01)},
 			view.boundary_styles[side] if view.boundary_styles.size() > side else "?", roads.get(SIDES[side], {}),
 			float(height_at.call(out * 8.0)), profile.x, profile.y])
-	# Everything standing in the room, against the drawn ground under it.
 	var all: Array = []
 	for other: MapRoomView in app.window.views.values():
 		if other != null and other.is_visible_in_tree():
@@ -346,8 +309,6 @@ func room_report(id: String) -> void:
 	for line: Array in lines:
 		if float(line[0]) > -0.5 or lines.size() < 30:
 			print("ROOM     " + str(line[1]))
-	# What hangs in the air round it: every piece of the room and of the eight rooms round it against everything solid
-	# drawn under it -- the floors, and the faces, lips, masses, plinths and skirts of every room's Ground.
 	var solid: Dictionary = solid_index(all)
 	var hanging: Array = []
 	var pieces: int = 0
@@ -376,8 +337,6 @@ func room_report(id: String) -> void:
 					var local: Vector3 = view.to_local(centre)
 					hanging.append([least, "%s %s: its foot %.2f to %.2f over everything solid under it (foot %.2f, %.1f x %.1f x %.1f, %.1f east and %.1f south of %s's middle)" % [
 						other.id, piece_name(other, shape), least, most, box.position.y - base + floor_of, box.size.x, box.size.y, box.size.z, local.x, local.z, id]])
-	# And the footprints of the spaces standing within two cells (a cave's mouth, a tower): each model's foot against
-	# its own ground, the rooms' and the land.
 	for space: StringName in app.window.local_spaces.space_roots:
 		var root: LocalSpaceRoot = app.window.local_spaces.space_roots[space]
 		if root == null or not root.is_visible_in_tree() or root.global_position.distance_to(view.global_position) > 2.9 * Grid.SIZE:
@@ -414,7 +373,6 @@ func room_report(id: String) -> void:
 	print("ROOM   %d pieces of the room, the eight round it and the footprints near; %d hang more than %.1f over everything solid under them:" % [pieces, hanging.size(), HANGING])
 	for line: Array in hanging:
 		print("ROOM     " + str(line[1]))
-	# The cells round it: a room's terrain, or the land with its height.
 	var around: PackedStringArray = []
 	for dy: int in [2, 1, 0, -1, -2]:
 		var row: PackedStringArray = []
@@ -428,11 +386,8 @@ func room_report(id: String) -> void:
 		around.append("ROOM     " + " | ".join(row))
 	print("ROOM   the cells round it (north at the top):\n" + "\n".join(around))
 
-## How far over everything solid a piece's whole foot must stand to count as hanging in the air.
 const HANGING: float = 0.3
 
-## Everything solid the views' Grounds draw, as world triangles by unit square: the floors, faces, lips, corner masses,
-## plinths and soil skirts (MapRoomView.ground_node() and all under it; a batch by its placements).
 static func solid_index(views: Array, others: Array = []) -> Dictionary:
 	var squares: Dictionary = {}
 	var grounds: Array = others.duplicate()
@@ -470,7 +425,6 @@ static func solid_index(views: Array, others: Array = []) -> Dictionary:
 							squares[key] = held
 	return squares
 
-## The highest solid thing at the world point `p` no higher than `top`; NAN where nothing is.
 static func solid_under(squares: Dictionary, p: Vector2, top: float) -> float:
 	var tris: PackedVector3Array = squares.get(Vector2i(floori(p.x), floori(p.y)), PackedVector3Array())
 	var best: float = NAN
@@ -480,9 +434,6 @@ static func solid_under(squares: Dictionary, p: Vector2, top: float) -> float:
 			best = h
 	return best
 
-## How far a piece's foot (its `box`'s bottom) stands over what is solid under the world point `p`: the highest solid
-## thing no higher than its top, else (it is buried) the lowest over it, else the land drawn there (LandHeight.drawn_at(), what
-## the terrain's rocks are seated on; land_hang_measure_smoke).
 static func air_under(squares: Dictionary, land: LandHeight, p: Vector2, box: AABB) -> float:
 	var under: float = solid_under(squares, p, box.end.y)
 	if is_nan(under):
@@ -507,7 +458,6 @@ static func span_within(height_at: Callable, radius: float) -> String:
 				high = maxf(high, h)
 	return "%.2f..%.2f" % [low, high]
 
-## A piece's name as its path under its view, the generated names left out.
 static func piece_name(view: MapRoomView, shape: Node) -> String:
 	var parts: PackedStringArray = []
 	var node: Node = shape

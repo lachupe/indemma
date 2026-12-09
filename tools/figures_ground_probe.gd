@@ -64,8 +64,12 @@ func run() -> void:
 		push_error("The map did not load")
 		quit(2)
 		return
-	if not HeadlessWorld.argument("relief", "").is_empty():
-		await merge_relief(self, app, HeadlessWorld.argument("relief", ""))
+	if HeadlessWorld.argument("relief", "").is_empty():
+		await survey_and_report()
+	else:
+		await merge_relief(self, app, HeadlessWorld.argument("relief", ""), survey_and_report)
+
+func survey_and_report() -> void:
 	var rooms: Array[String] = []
 	for id: String in HeadlessWorld.argument("rooms", ",".join(ROOMS)).split(",", false):
 		rooms.append(id)
@@ -74,33 +78,21 @@ func run() -> void:
 	var all: Array[Dictionary] = await survey(self, app, rooms, count)
 	quit(1 if report(all, threshold) > 0 else 0)
 
-## Merges a relief_scale layer's rooms into the explorer's overlay (tools/relief_capture.gd's way) and waits for the
-## window to be built again.
-static func merge_relief(tree: SceneTree, explorer: Node3D, path: String) -> void:
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not parsed is Dictionary:
-		push_error("No relief layer read from " + path)
+static func merge_relief(tree: SceneTree, explorer: Node3D, path: String, then: Callable) -> void:
+	var app: MapExplorer = explorer as MapExplorer
+	var folder: String = BakedFixture.folder_for("figures_relief")
+	var why: String = BakedFixture.bake(app.map_path, path, folder)
+	if not why.is_empty():
+		push_error(why)
+		await then.call()
 		return
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(candidate, HeadlessWorld.stack([]), explorer.catalogue, true):
-		push_error(candidate.error)
-		return
-	var rooms: Dictionary = candidate.data.get("rooms", {})
-	var given: Dictionary = (parsed as Dictionary).get("rooms", {})
-	var bound: int = 0
-	for key: String in given:
-		var id: String = SpaceIds.bound_key(key, explorer.catalogue)
-		if not explorer.catalogue.rooms.has(id) or not given[key] is Dictionary or not (given[key] as Dictionary).has("relief_scale"):
-			continue
-		if not rooms.has(id):
-			rooms[id] = {}
-		(rooms[id] as Dictionary)["relief_scale"] = clampf(float(given[key]["relief_scale"]), 0.7, 1.0)
-		bound += 1
-	candidate.data["rooms"] = rooms
-	explorer.document.adopt_overlay(candidate, Callable(), true)
-	print("figures_ground_probe: %d relief_scale rooms merged from %s" % [bound, path])
-	await settle(tree, explorer)
+	await BakedFixture.within(folder, func() -> void:
+		app.startup_watch.begin_load(app.map_path, path)
+		while app.loading:
+			await tree.process_frame
+		print("figures_ground_probe: the map baked and loaded with %s" % path)
+		await settle(tree, explorer)
+		await then.call())
 
 static func settle(tree: SceneTree, explorer: Node3D) -> void:
 	await HeadlessWorld.settle_ground(tree, explorer)
@@ -284,11 +276,11 @@ static func diagnose(room: MapRoomView, feet: Vector3, row: Dictionary, field: G
 	var at := Vector2(local.x, local.z) * s
 	row["local"] = Vector2(local.x, local.z)
 	row["scale"] = s
-	row["fn"] = (room.global_transform * Vector3(local.x, GroundHeight.in_room(room, local), local.z)).y
+	row["fn"] = (room.global_transform * Vector3(local.x, DrawnGround.in_room(room, local), local.z)).y
 	row["floor"] = room.global_position.y
 	row["hill"] = GroundHeight.room_hills_at(relief, at) if relief.size() >= 11 else 0.0
 	row["lift"] = GroundHeight.room_lift_at(relief, at) if relief.size() >= 11 else 0.0
-	row["ease"] = TerrainFacts.ease_weight(edge, at) if edge.size() >= TerrainFacts.EDGE_SIZE else 0.0
+	row["ease"] = ReliefMaths.ease_weight(edge, at) if edge.size() >= ReliefMaths.EDGE_SIZE else 0.0
 	row["plinth"] = room.find_child("Plinth", true, false) != null
 
 ## Every figure in the body's room, and the player: its feet against the drawn ground, and what the ground is made of
@@ -391,7 +383,7 @@ static func obstacles_of(room: MapRoomView) -> Array[Vector3]:
 			var placed := holder as Node3D
 			if placed == null:
 				continue
-			var spec: Dictionary = RoomProps.kinds().get(str(placed.get_meta("kind", "")), {})
+			var spec: Dictionary = PropNames.kinds().get(str(placed.get_meta("kind", "")), {})
 			if spec.is_empty() or str(spec.get("place", "")) == "span":
 				continue
 			for spot: Vector3 in PropSlots.footprints(spec, {"position": placed.position, "yaw": placed.rotation.y}):
@@ -560,16 +552,16 @@ static func report(rows: Array[Dictionary], threshold: float) -> int:
 
 ## The kinds of room a figure stands, wades or swims in, as the audit asks them: a room of open water alone among the land
 ## drawn as a pool or a creek's run (WaterRooms.pool_shape()), a river's course with its banks painted (course_sides()),
-## other open water, the shallows, a river room under a bridge's deck (LayoutLand.under_bridge()), the deck itself
+## other open water, the shallows, a river room under a bridge's deck (LandRead.under_bridge()), the deck itself
 ## (river_under()), a waterfront's deck (MapPresentation.waterfront_deck(), FIX.73), and land. Rooms of the world's frame that can be stood in.
 static func figure_kind(explorer: Node3D, id: String) -> String:
 	var catalogue: MapCatalogue = explorer.catalogue
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD or not catalogue.drawn(id) or not catalogue.mapped(id) or MapPresentation.is_deathtrap(catalogue, id):
 		return ""
-	if not LayoutLand.under_bridge(layout, id).is_empty():
+	if not LandRead.under_bridge(layout, id).is_empty():
 		return "under a bridge"
-	if not LayoutLand.river_under(layout, id).is_empty():
+	if not MapLayout.river_under(layout, id).is_empty():
 		return "bridge deck"
 	# A pier, jetty, dock or landing (FIX.73): its people stand on its deck over the water, not on the water room's floor
 	# (A Ruined Log Dock in the River Anduin, 105885, sampled as a creek's run, its figures 1.20 "over the ground").
@@ -582,7 +574,7 @@ static func figure_kind(explorer: Node3D, id: String) -> String:
 			return "lone pool"
 		if pool.x == 2.0:
 			return "lone creek run"
-		if MapTerrain.course_sides(catalogue, explorer.overlay, id) != Vector4.ZERO:
+		if MapTerrain.course_sides(catalogue, id) != Vector4.ZERO:
 			return "river course (painted banks)"
 		return "shallows" if terrain == "SHALLOW" else "open water"
 	if terrain in ["FIELD", "FOREST"]:

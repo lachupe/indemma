@@ -26,8 +26,8 @@ func run() -> void:
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var overlay: MapOverlay = loaded["overlay"]
 	overlay.seeding = RoomSeeding.seeded_items
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var tried: int = 0
 	var rows_seen: int = 0
 	for id: String in RoomSignatures.sample(catalogue):

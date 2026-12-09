@@ -1,18 +1,8 @@
-# ticket: FIX.150
 extends SceneTree
 
-# FIX.150 probe: what closes the view underground at the end of the drawn rooms. Headless, off screen:
-# it draws into a hidden compositor and prints the window's state, the distant map's own parameters and
-# pictures of several views for a pixel reading. Nothing is written outside --out.
-#
-#   tools/godot_slot.sh tools/headless_gpu_run.sh --out=/tmp/opencode/fix150 --method=forward_plus \
-#       --gpu=auto --size=1280x800 --timeout=1200 -- --script res://tools/fix150_probe.gd -- \
-#       --map=$(tools/store_paths.py map) --room=33
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const RoomSky = preload("res://src/shared/map/room_sky.gd")
 
-## name, yaw in degrees (0 north, positive to the west), the view, and what to hide.
 const SHOTS: Array[Dictionary] = [
 	{"name": "fpv-west", "yaw": 90.0, "view": "fpv"},
 	{"name": "fpv-west-horizon-off", "yaw": 90.0, "view": "fpv", "hide": "horizon"},
@@ -73,8 +63,8 @@ func report(when: String) -> void:
 	say("[%s] window: radius %d eyes %s ceilings %s storey_reach %d reach_for %d views %d pending %d" % [when,
 		window.radius, str(window.view_regime()), str(window.roofing.ceilings), window.storey_reach(home),
 		window.reach_for(home), window.views.size(), window.pending.size()])
-	say("[%s] sky of %s: %s / look %s" % [when, home, RoomSky.sky_of(catalogue, app.overlay, home),
-		RoomSky.look_sky_of(catalogue, app.overlay, home)])
+	say("[%s] sky of %s: %s / look %s" % [when, home, SkyRule.on(catalogue, app.overlay).sky(home),
+		SkyRule.on(catalogue, app.overlay).look_sky(home)])
 	var shown: Dictionary = app.lighting.shown
 	for key: String in ["background", "exposure", "darkness", "fog", "fog_color", "ambient", "lantern", "mist"]:
 		if shown.has(key): say("[%s] shown[%s] = %s" % [when, key, str(shown[key])])
@@ -115,7 +105,6 @@ func take(name: String, yaw_deg: float, view: String, hide: String) -> void:
 	profile(name, path)
 	say("[%s] wrote " % [name] + path)
 
-## The rows' mean brightness across the middle of the frame, and the brightest pixel of each row.
 func profile(name: String, path: String) -> void:
 	var image: Image = Image.load_from_file(path)
 	var width: int = image.get_width()

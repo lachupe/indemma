@@ -62,8 +62,8 @@ const RECESS: float = 1.0
 const LINES_NODE: String = "InlayLines"
 
 ## The land stage's row (mouth_seats.json `buildings`) of a door in the rock on `room`'s side `dir`: {} where there is none.
-static func baked_row(room: String, dir: String) -> Dictionary:
-	var seats: Variant = WorldPack.cached(BakeFolder.named("mouth_seats.json"))
+static func baked_row(catalogue: MapCatalogue, room: String, dir: String) -> Dictionary:
+	var seats: Variant = CaveMouth.seats_of(catalogue)
 	var row: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get("%s:%s" % [room, dir]) if seats is Dictionary else null
 	if not row is Dictionary or str((row as Dictionary).get("piece", "")) != "rockdoor":
 		return {}
@@ -71,17 +71,17 @@ static func baked_row(room: String, dir: String) -> Dictionary:
 
 ## How deep the bake cut the land to the door of `room`'s side `dir` (a laid row of piece "rockdoor": bake/building_fronts.py), 0 where
 ## it cut none (an unlaid row: the game draws nothing of its own to make up for it, B3 step 2b).
-static func baked_cut(room: String, dir: String) -> float:
-	var row: Dictionary = baked_row(room, dir)
+static func baked_cut(catalogue: MapCatalogue, room: String, dir: String) -> float:
+	var row: Dictionary = baked_row(catalogue, room, dir)
 	return float(row.get("depth", 0.0)) if bool(row.get("laid", false)) else 0.0
 
 ## How far along the side the bake slid the door off its doorway to the spot it cut (0 where it did not).
-static func baked_along(room: String, dir: String) -> float:
-	var row: Dictionary = baked_row(room, dir)
+static func baked_along(catalogue: MapCatalogue, room: String, dir: String) -> float:
+	var row: Dictionary = baked_row(catalogue, room, dir)
 	return float(row.get("along", 0.0)) if bool(row.get("laid", false)) else 0.0
 
 ## Builds the slab and its lines on `side` in `holder`, in the side's frame `turn`; returns the height a label stands at.
-static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, door_scale: float = 1.0, pictured: bool = true) -> float:
+static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, turn: Transform3D, side: int, door_scale: float = 1.0, pictured: bool = true) -> float:
 	var size: float = door_scale
 	var opening: Vector2 = OPENING * size
 	var ground: float = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
@@ -98,10 +98,10 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 	# the side it found free; the face stands at the back of that cut. The game searches no cliff of its own: a door the bake did not lay
 	# stands on the side (the land draws the way).
 	var set_back: float = NAN
-	var cut: float = baked_cut(view.id, MapPresentation.SIDES[side])
+	var cut: float = baked_cut(catalogue, view.id, BakedRooms.SIDES[side])
 	if cut > 0.0:
 		set_back = cut + INTO_CLIFF
-		turn = turn * Transform3D(Basis(), Vector3(baked_along(view.id, MapPresentation.SIDES[side]), 0.0, 0.0))
+		turn = turn * Transform3D(Basis(), Vector3(baked_along(catalogue, view.id, BakedRooms.SIDES[side]), 0.0, 0.0))
 	if not is_nan(set_back) and set_back > INTO_CLIFF:
 		turn = turn * Transform3D(Basis(), Vector3(0.0, 0.0, -room_way * (set_back - INTO_CLIFF)))
 		ground = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)

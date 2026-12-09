@@ -1,4 +1,4 @@
-"""FEAT.303: one owner of where people stand. The room's active area (src/shared/map/active_area.gd, ActiveArea; the
+"""FEAT.303: one owner of where people stand. The room's active area (src/runtime/rooms/active_area.gd, ActiveArea; the
 runtime's RoomArea) is the only notion of a clear middle and its ways: no code keeps the old walkable cross, the old
 thin-middle weighting or a clearing of its own (the names below, ratchet 0 across the tree).
 The land cover's pieces read it too (FEAT.298: PiecePlacer's clear places), so no file is exempt.

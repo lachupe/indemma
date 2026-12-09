@@ -106,7 +106,7 @@ func _exit_tree() -> void:
 ## Builds the horizon for a map, once: the parts are resolved to cells here, on the main thread,
 ## and the meshes are made on a worker, taken up by _process() when done. `threaded` false builds
 ## at once, for the tests.
-func build(catalogue: MapCatalogue, overlay: MapOverlay, threaded: bool = true) -> void:
+func build(catalogue: MapCatalogue, threaded: bool = true) -> void:
 	if catalogue == null or is_same(catalogue, _built_for):
 		return
 	if building:
@@ -118,7 +118,7 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, threaded: bool = true) 
 	if not landmarks.load_file():
 		push_warning(landmarks.error)
 		return
-	landmarks.resolve(catalogue, overlay)
+	landmarks.resolve(catalogue)
 	stats = {"resolve_ms": Time.get_ticks_msec() - _started_ms}
 	var specs: Array[Dictionary] = specs_of(landmarks)
 	if threaded:
@@ -216,11 +216,11 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 
 ## After a room step: where the character stands, whether they stand under the open sky, and
 ## which parts they see from there.
-func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id: String) -> void:
+func follow(catalogue: MapCatalogue, window: MapWindow, id: String) -> void:
 	if catalogue == null or window == null or not catalogue.rooms.has(id):
 		return
 	var cell: Vector3i = catalogue.coordinate(id)
-	step(cell, RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.OPEN, window.origin, window.radius)
+	step(cell, BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN, window.origin, window.radius)
 
 func step(cell: Vector3i, open_sky: bool, origin: Vector3i, radius: int) -> void:
 	position = Vector3(-origin.x * ROOM, -origin.z * Grid.LEVEL_HEIGHT, origin.y * ROOM)
