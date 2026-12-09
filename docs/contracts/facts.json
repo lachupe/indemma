@@ -1075,9 +1075,9 @@
   },
   {
    "id": "wall.wears",
-   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
+   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793), decided once for its building or space (the rooms of one building or space wear one kit, look and tint); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
    "stage": "4 bake Godot steps",
-   "owner": "bake/room_facts/facts.py:room_kit",
+   "owner": "bake/room_facts/wear.py:of",
    "record": "data/world/edges.json.gz",
    "readers": [
     "bake/side_kits.py",
@@ -1182,7 +1182,8 @@
     "tests/edge_kinds_smoke.gd",
     "tests/wall_kits_smoke.gd",
     "tests/test_edges_kits.py",
-    "tests/test_edges_doorways.py"
+    "tests/test_edges_doorways.py",
+    "tests/test_wall_wear.py"
    ],
    "drawn_check": "bake/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
    "ticket": "FIX.793",
