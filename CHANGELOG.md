@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-09 — The built-in client keeps powwow syntax; its design for configs, templates, slots and one line engine is written (ADR 0302).
+
 ## 2026-12-09 — The land drawn from the pre-drawn textures uses a smaller shader of its own, which no longer contains the ground cover and road decisions the pre-drawing already made.
 
 ## 2026-12-09 — Spell sound moments now say the spell's group and the caster's voice (elven, west, orc, black, fell, plain)
@@ -294,5 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — Houses and caves keep their front stairs on a plate the land around them can carry
 
 ## 2026-12-07 — The great eagle size test measures its drawn wingspan against the room
-
-## 2026-12-07 — The creature animation test draws each mob with the model made for it
