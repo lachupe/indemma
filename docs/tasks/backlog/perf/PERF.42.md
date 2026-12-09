@@ -6,6 +6,8 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "perf/42-levels-at-the-memo"
 ---
 
 # PERF.42 — every drawn mesh has levels of detail (HLOD study, package 3)
@@ -58,6 +60,45 @@ Design calls, decided by Fable, 2026-12-09 (reading: `<storage>/perf/draw-cost-1
 
 ## Handoff / resume
 
-Updated: 2026-11-27
-Implemented: nothing (study)
-Next action: a per-path census of meshes without levels
+Updated: 2026-12-09
+Branch: perf/42-levels-at-the-memo (the gate is not run; no `Fixes:` trailer yet)
+Implemented: levels at the memo (`ModelMeshes.leveled()`), the three kit calls deleted, `FarLevels` in render/, facts row
+`mesh.levels` with two forbids, `GpuReadback.at_hand()` and `FROM`, `SideKitDraw.mirrored()` fixed, BarrierBatch's
+`lod_bias`, the wall slab through `ModelMeshes.derived()`, `FarLevels.WITHOUT` / `without()`, the `FC levels` census lines,
+tests/model_levels_smoke.gd (fast tier, no map), docs/current/performance.md "Levels of detail for meshes".
+
+Run on the test machine, each alone through `tools/godot_slot.sh ./run.sh --headless --script tests/<name>.gd`, no map:
+model_levels_smoke (41 checks), far_levels_smoke (20), barrier_preload_smoke (286), kit_load_smoke, wall_kits_smoke,
+gpu_readback_smoke, way_kit_smoke, architecture_smoke: all exit 0. `--check-only` of tools/frame_cost_probe.gd: parses.
+Python: test_fact_owners, test_tiers_declared, test_folder_split and 14 convention modules: passed. gdlint on the changed
+scripts: nothing new. `tools/facts.py check`: no problem.
+
+NOT run (the lead's window):
+
+- The gate: `tools/quick_gate.sh`, then `tools/handover_check.sh`.
+- The census and the triangles in view, before (origin/main) and after (this branch), one Godot at a time, off screen:
+
+      OUT=$(tools/store_paths.py storage)/perf/perf42
+      tools/godot_slot.sh tools/headless_gpu_run.sh --gpu=auto --out=$OUT/<tree>-117089 --method=forward_plus --size=1920x1080 --timeout=1500 --done='^FC done' -- --script res://tools/frame_cost_probe.gd -- --map=$(tools/store_paths.py map) --rooms=117089 --only=base --census=40
+
+  and the same with `--rooms=8778`. Read `FC room=.. row=base vis_prims=` (both trees) and, on this branch,
+  `FC levels room=.. without=<reason> class=ALL meshes= nodes= tris=`. The census lines were never run with a map
+  (the script parses); `FarLevels.without()` is covered by the smoke. origin/main prints no `FC levels` line: its
+  `FC census ... with_lods=` per class is the before.
+- Start time and memory against PERF.3 (levels are made where the mesh is made; newly: town kit pieces, wall-piece
+  models, hedge crowns and masses, containers, door leaves, turned way models, mirrored kit pieces, wall slabs):
+  `tools/perf_quick.sh --room=117089 --label=perf42-<tree>` on both trees for loading ms and RSS, and the tour's
+  long frames (`kit.mesh`, `room.ways`).
+- Pictures at play distance in a town and a hall with mirrored wall kit pieces (they have levels for the first time).
+
+The measured-later ratchet: "drawn meshes over 200 triangles without levels" = the `meshes=` of
+`FC levels ... without=built class=ALL` plus `without=scene class=ALL` at 117089 and 8778 from the run above. No
+ratchet file is in this branch: its start is a measured number, never a guess. With the numbers, add
+`tests/levels_census_ratchet.json` (falling) and its reader in the same landing, or decide that a count at two rooms is
+map state and keep it as a probe line only (principle 2).
+
+Next action: the lead runs the gate and the measuring run; then PERF.65 is built or closed by the `without=scene` number.
+Blockers / unverified: none for the gate. On the bake package's tree (feat/edges-python-main) redo: cave_kit.gd
+`_file_mesh()` returns `GpuReadback.copy(found) if copied else found` (the comment above FILE_KEY that names the old call
+is gone there already); way_looks.gd `slab_mesh()` merges clean; facts.json merges by `tools/facts.py merge`;
+tests/tiers.txt by `tools/tiers.py --write`; docs/architecture/where-things-are-decided.md by `tools/facts.py table --write`.
