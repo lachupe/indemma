@@ -36,7 +36,7 @@ static func rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[GroundPath
 		var row := GroundPath.new()
 		row.from = record.from
 		row.to = record.to
-		if BakedEdges.secret(catalogue, record.from, record.dir):
+		if DiscoveryPolicy.secret_of(catalogue, record.from, record.dir):
 			row.doors.append([record.from, record.dir])
 		for index: int in range(record.cells.size()):
 			var coming: PathRecord.Crossing = record.crossings[index]

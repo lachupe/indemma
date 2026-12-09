@@ -151,10 +151,10 @@ func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 		return false
 	return secret_of(map, id, direction) and not secret_known(map, id, direction)
 
-func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
+static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
 	var row: Dictionary = WayRecords.side_row(map, id, direction)
 	if row.is_empty():
-		return BakedEdges.secret(map, id, direction)
+		return BakedEdges.secret_exit(map, id, direction)
 	var faces: Dictionary = TypedRead.dict(row, "faces")
 	for f: String in faces:
 		var face: Dictionary = TypedRead.dict_of(faces[f])

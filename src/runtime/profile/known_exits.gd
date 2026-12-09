@@ -78,7 +78,7 @@ static func side_facts(catalogue: MapCatalogue, id: String) -> Array[Dictionary]
 	return BakedRooms.side_facts(catalogue, id, known)
 
 static func secret_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return BakedEdges.secret(catalogue, id, direction) and not _unknown(catalogue, id, direction)
+	return DiscoveryPolicy.secret_of(catalogue, id, direction) and not _unknown(catalogue, id, direction)
 
 static func entry_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var entry: Dictionary = BakedEdges.entry_on(catalogue, id, side)

@@ -379,7 +379,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		if not text.is_empty():
 			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
-			marker_label(text, top, Color("aad6d5") if BakedEdges.secret(view.room_build.catalogue, view.id, direction) else Color("d0c9ae"), hatch)
+			marker_label(text, top, Color("aad6d5") if DiscoveryPolicy.secret_of(view.room_build.catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
 	if anchor.has("ground_way"):
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
@@ -390,7 +390,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	if WayModel.is_way(view, direction):
 		var lid: Vector3 = place["center"]
 		Placement.lay_point(hatch, Vector3(lid.x, 0.0, lid.z), func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)))
-	var secret: bool = BakedEdges.secret(view.room_build.catalogue, view.id, direction)
+	var secret: bool = DiscoveryPolicy.secret_of(view.room_build.catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
