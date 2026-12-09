@@ -335,13 +335,15 @@ static func land_words(land: Dictionary) -> String:
 
 
 static func read(path: String = RECORD) -> Dictionary:
+	IoQueue.settle()
 	if not FileAccess.file_exists(path):
 		return normal(null)
 	return normal(JsonFile.read_quiet(path))
 
 
 static func write(path: String, record: Dictionary) -> bool:
-	return JsonFile.write(path, record, JsonFile.Style.TAB_KEPT) == OK
+	IoQueue.replace(path, JsonFile.text(record, JsonFile.Style.TAB_KEPT))
+	return true
 
 
 static func mode_in(path: String = RendererChoice.CFG) -> String:
@@ -449,6 +451,7 @@ static func launch(machine: Dictionary, cfg: String = RendererChoice.CFG, path: 
 
 static func dies_in(stage: String) -> void:
 	if DIES_IN_ARGUMENT + stage in OS.get_cmdline_user_args():
+		IoQueue.flush_shared()
 		OS.kill(OS.get_process_id())
 
 
