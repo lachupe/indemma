@@ -302,14 +302,15 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	# The super mobs with bodies of their own (Tripo, 2026-10-06/07) are in the first list and wear them there; what
 	# each has of its own (its look's clips) heads the clips list for the figure chosen, and plays.
 	check(not studio.candidates(0, "balrog").is_empty(), "the Balrog is among the super mobs")
-	# Each one's body is read from its proposal (data/demo/smob_proposals.json), not written here: a new body replaces
-	# an old one now and then (the Balrog's Durins_Bane_Tripo gave way to Flame_Of_Udun_Tripo on 2026-11-21, FIX.609).
 	var own_bodies: Dictionary = {}
 	for key: String in studio.proposals.notables:
 		var proposal: Dictionary = studio.proposals.notables[key]
 		var title_of: String = str(proposal.get("title", ""))
-		if title_of in ["Balrog", "Kraken", "Mithnaur", "Mormaeg", "The scaly beast"] and not (proposal.get("models", []) as Array).is_empty():
-			own_bodies[title_of] = str(proposal["models"][0]).get_file()
+		var models: Array = proposal.get("models", [])
+		var bound: String = studio.proposals.made_for.model_of_notable(key)
+		var body: String = bound if not bound.is_empty() else str(models[0]) if not models.is_empty() else ""
+		if title_of in ["Balrog", "Kraken", "Mithnaur", "Mormaeg", "The scaly beast"] and not body.is_empty():
+			own_bodies[title_of] = body.get_file()
 	check(own_bodies.size() == 5, "the five super mobs have proposed bodies: %s" % str(own_bodies.keys()))
 	studio.set_proposed(true)
 	for title: String in own_bodies:
