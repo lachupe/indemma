@@ -359,7 +359,7 @@ def no_hollow(place, r, view):
             t = near_box(v, t, *box, pad=2.0)
             if not len(t):
                 continue
-            t = t[face_up(v, t) >= FLAT]
+            t = t[face_up(v, t) >= (FLAT if test == "floor" else ROOF_FLAT)]
             if not len(t):
                 continue
             inside, h = covered(px, pz, v, t)
