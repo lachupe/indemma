@@ -183,6 +183,7 @@ const ROW_CLASSES: Dictionary = {"W": "warrior", "M": "mage", "C": "healer", "T"
 ## The character whose play waits for its new profile (TODO 11.10), or "".
 var _pending_play: String = ""
 
+const NEW_SEX: String = "male"
 const OUT_OF_GAME: PackedStringArray = ["menu", "rented", "quit"]
 const MADE_LINE: String = "Made the profile %s from what MUME says of the character. Game › Profile… changes its looks."
 
@@ -207,20 +208,19 @@ func mume_facts(race_word: String, subrace_word: String, class_id: String, kept_
 	return facts
 
 func take_mume_facts(profile: Dictionary, facts: Dictionary) -> bool:
-	var changed: bool = false
+	var taken: Dictionary = {}
 	for key: String in facts:
 		if str(profile.get(key, "")) != str(facts[key]) and not (key == "subrace" and str(facts[key]).is_empty()):
-			profile[key] = str(facts[key])
-			changed = true
-	if not changed:
+			taken[key] = str(facts[key])
+	if taken.is_empty():
 		return false
 	var table: ProfileRacesScript = ports.session.race_table()
-	var race_id: String = str(profile.get("race", ""))
+	var race_id: String = str(taken.get("race", profile.get("race", "")))
 	if not str(profile.get("model", "")) in table.bodies(race_id):
-		var fitting: PackedStringArray = table.bodies(race_id, str(profile.get("class", "")), str(profile.get("sex", "")))
-		profile["model"] = fitting[0] if not fitting.is_empty() else ""
-		profile["avatar_id"] = ""
-	ports.session.profiles().save_profile(profile)
+		var fitting: PackedStringArray = table.bodies(race_id, str(taken.get("class", profile.get("class", ""))), str(profile.get("sex", "")))
+		taken["model"] = fitting[0] if not fitting.is_empty() else ""
+		taken["avatar_id"] = ""
+	ports.session.profiles().set_fields_now(profile, taken)
 	return true
 
 func profile_of_character(character: String, race_word: String, subrace_word: String, class_id: String = "") -> Dictionary:
@@ -233,13 +233,12 @@ func profile_of_character(character: String, race_word: String, subrace_word: St
 	if not fields.has("race"):
 		return {}
 	fields["name"] = character
+	fields["sex"] = NEW_SEX
+	var fitting: PackedStringArray = ports.session.race_table().bodies(str(fields["race"]), class_id, NEW_SEX)
+	fields["model"] = fitting[0] if not fitting.is_empty() else ""
 	var made: Dictionary = store.create(fields)
 	if made.is_empty():
 		return {}
-	var fitting: PackedStringArray = ports.session.race_table().bodies(str(made["race"]), str(made["class"]), str(made["sex"]))
-	if not fitting.is_empty():
-		made["model"] = fitting[0]
-		store.save_profile(made)
 	ports.ui.console.write_notice(MADE_LINE % str(made["name"]), "#c4a000")
 	return made
 
@@ -412,7 +411,9 @@ static func switch_spiders(on: bool, tree: SceneTree, occupants: RoomOccupants) 
 		RoomOccupantsBodies.refresh_spiders(occupants)
 
 func check_observed() -> void:
-	if _no_profile or ports.session.profiles() == null or ports.session.race_table() == null:
+	if ports.session.profiles() == null or ports.session.race_table() == null:
+		return
+	if _no_profile and ports.session.profile().is_empty():
 		return
 	if not ports.session.link_open() or ports.session.mume_upstream() != "connected" or _named.is_empty():
 		return

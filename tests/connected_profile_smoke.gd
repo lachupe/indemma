@@ -1,16 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.183, synthetic: the world scene with no map, a link that says it is attached and driving, and a profile store in
-# memory holding Idwar's profile (the user's: a man warrior with a chosen portrait) beside another. Logged in straight
-# into the game -- MMapper already playing, so MUME's account menu and the client's character select never come --
-# nobody chose a profile, and the player's frame kept the empty silhouette. Now:
-#
-#   - under --no-profile, MUME naming the character plays nothing;
-#   - otherwise MUME naming Idwar (Char.Name, then Char.StatusVars, as MMapper sends them once MUME is there) plays
-#     Idwar's profile, and the player's frame draws its chosen portrait;
-#   - a character no profile plays leaves the run as it is.
-#
 #   ./run.sh --headless --script tests/connected_profile_smoke.gd
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
@@ -55,7 +45,9 @@ func run() -> void:
 	app.profiles_controller._no_profile = false
 
 	await connect_as("Gimli")
-	check(app.profile.is_empty(), "a character no profile plays leaves the run playing none")
+	var gimli: Dictionary = app.profiles.find_character("Gimli")
+	check(str(app.profile.get("name", "")) == "Gimli" and str(gimli.get("race", "")) == "man" and str(gimli.get("side", "")) == "free",
+		"a character no profile plays gets one from what MUME says, and it is played: %s" % str(gimli))
 
 	await connect_as("Idwar")
 	check(str(app.profile.get("slug", "")) == str(idwar.get("slug", "")),
@@ -64,10 +56,15 @@ func run() -> void:
 		"the player's frame draws Idwar's chosen portrait: '%s'" % portrait.avatar_id)
 	check(portrait._image.size.x > 0.0, "the portrait has room to be drawn: %s" % str(portrait._image.size))
 
-	# Another name while Idwar is played switches nothing (the doubt stays a line in the Info tab, as before).
 	await connect_as("Ennor")
-	check(str(app.profile.get("slug", "")) == str(idwar.get("slug", "")) and portrait.avatar_id == AVATAR,
-		"a profile already played is not replaced by another name the game says")
+	check(str(app.profile.get("slug", "")) == str(ennor.get("slug", "")),
+		"another character named in the game plays its own profile: '%s'" % str(app.profile.get("slug", "")))
+	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true, "game": "menu"})
+	await settle(2)
+	app.profiles_controller.apply_profile(app.profiles.load_profile(str(idwar.get("slug", ""))))
+	await settle(2)
+	check(str(app.profile.get("slug", "")) == str(idwar.get("slug", "")),
+		"at the account menu the name of the character before switches nothing")
 	link.session_state_changed.emit({"upstream": "disconnected", "role": "driving", "echo": true})
 	await settle(2)
 	end_test(1 if failed else 0)

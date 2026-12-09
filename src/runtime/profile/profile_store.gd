@@ -363,6 +363,11 @@ func set_field_now(profile: Dictionary, field: String, value: Variant) -> Error:
 
 ## Puts Discovery's `values` (every option, DiscoveryOptions.of()) in `profile`'s preferences and writes the profile now (what
 ## else was put in it with put_field() rides along): the Settings window's choices, the edit view's section.
+func set_fields_now(profile: Dictionary, values: Dictionary) -> Error:
+	for field: String in values:
+		put_field(profile, field, values[field])
+	return save_profile(profile)
+
 func set_discovery(profile: Dictionary, values: Dictionary) -> Error:
 	DiscoveryOptions.store_in(profile, values)
 	return save_profile(profile)
