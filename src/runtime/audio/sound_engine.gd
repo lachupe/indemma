@@ -15,6 +15,7 @@ var points: PointSounds = null
 var commands: CommandVoices = null
 var shots: ShotVoices = null
 var fights: FightSounds = null
+var skills: SkillSounds = null
 var notes: NotifySounds = null
 var spells: SpellSounds = null
 var steps: StepSounds = null
@@ -66,8 +67,13 @@ func bind_contexts(contexts: Contexts) -> void:
 		add_child(acoustics)
 		ui = UiSounds.new(shots)
 		add_child(ui)
+		skills = SkillSounds.new(shots)
+		add_child(skills)
 		spells.actor = func() -> EntityView: return contexts.ui.combat.actor if contexts.ui.combat != null else null
+	if fights.mobs == null:
+		fights.mobs = MobVoices.shipped(contexts.session.mob_db)
 	fights.bind(contexts.ui.combat, contexts.session.vitals)
+	skills.bind(contexts.ui.combat)
 	spells.bind(contexts.ui.combat.fx if contexts.ui.combat != null else null)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)

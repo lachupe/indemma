@@ -824,3 +824,5 @@ step_sounds_smoke map
 room_acoustics_smoke map
 ui_sounds_smoke map
 place_bed_smoke fast
+mob_voices_smoke fast
+skill_sounds_smoke fast

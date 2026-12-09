@@ -16,7 +16,7 @@ QUALITY = '3'
 RATE = '44100'
 LOUDNESS = {'beds': -32.0, 'points': -24.0, 'places': -32.0}
 PEAK = -1.0
-PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0, 'ui': -18.0}
+PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0, 'ui': -18.0, 'mob': -8.0, 'skill': -9.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
 RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
@@ -28,7 +28,8 @@ SPELL_MOST = 1.5
 STEP_MOST = 0.5
 STROKE_MOST = 0.8
 UI_MOST = 0.6
-LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST}
+MOB_MOST = 1.0
+LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST, 'mob': MOB_MOST, 'skill': MOB_MOST}
 ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
 WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
 ORC = OGA + 'orc-voice/unpacked/'
@@ -235,6 +236,57 @@ UI = {
 }
 for _stem, _takes in UI.items():
     RECIPES.update(cuts('ui', _stem, _takes, most=UI_MOST))
+CREATURE = OGA + '80-cc0-creature-sfx/unpacked/%s.ogg'
+NPC = RPG + 'NPC/%s.wav'
+DOGS = OGA + 'dog-sounds/unpacked/Dog/%s.wav'
+RAT = OGA + 'squeaky-rat/unpacked/qubodupSqueakyRat/qubodupSqueakyRat%s.flac'
+MOBS = {
+    'undead_attack': [NPC % 'shade/shade1', NPC % 'shade/shade5'],
+    'undead_hurt': [OGA + 'undead-moans/unpacked/undead-1.ogg', OGA + 'undead-moans/unpacked/undead-3.ogg'],
+    'undead_death': [NPC % 'shade/shade10', MOANS % 3],
+    'beast_attack': [CREATURE % 'roar_01', CREATURE % 'monster_01'],
+    'beast_hurt': [CREATURE % 'hurt_01', CREATURE % 'hurt_02'],
+    'beast_death': [NPC % 'gutteral beast/mnstr5', CREATURE % 'hurt_05'],
+    'wolf_attack': [OGA + 'dog-snarl-grunt-grumble/unpacked/dog/dog-snarl.flac', CREATURE % 'barking_01'],
+    'wolf_hurt': [DOGS % 'Sad Dog', OGA + 'dog-growl/dog-growl.ogg'],
+    'wolf_death': [DOGS % 'Sad Dog 1', CREATURE % 'howl'],
+    'bear_attack': [OGA + 'bear-growls/unpacked/ogg/bear_01.ogg', OGA + 'bear-growls/unpacked/ogg/bear_02.ogg'],
+    'boar_attack': [OGA + 'boar-0/boar_0.ogg'],
+    'rat_attack': [RAT % 'Attack'],
+    'rat_hurt': [RAT % 'Pain'],
+    'rat_death': [RAT % 'Death'],
+    'bat_attack': [OGA + 'bat-screeches/unpacked/ogg/bat_01.ogg', OGA + 'bat-screeches/unpacked/ogg/bat_02.ogg'],
+    'bird_attack': [OGA + 'crow-caw/crow_caw.wav'],
+    'insect_attack': [CREATURE % 'bug_01', OGA + 'insect-sounds/unpacked/insect0.ogg'],
+    'insect_hurt': [CREATURE % 'bug_02', OGA + 'insect-sounds/unpacked/insect2.ogg'],
+    'insect_death': [CREATURE % 'bug_04'],
+    'orc_attack': [ORC + 'ORC FIGHT 2.wav', ORC + 'ORC FIGHT 3.wav'],
+    'orc_hurt': [ORC + 'ORC GRUNT 1.wav', ORC + 'ORC GRUNT 3.wav'],
+    'orc_death': [ORC + 'ORC DIES.wav'],
+    'troll_attack': [CREATURE % 'troll_01', NPC % 'ogre/ogre1'],
+    'troll_hurt': [CREATURE % 'troll_02', NPC % 'ogre/ogre3'],
+    'troll_death': [CREATURE % 'troll_03', NPC % 'ogre/ogre5'],
+    'person_attack': [ADVENTURER + 'attack0.wav', ADVENTURER + 'attack3.wav'],
+    'person_hurt': [ADVENTURER + 'hurt3.wav', ADVENTURER + 'hurt5.wav'],
+    'person_death': [ADVENTURER + 'gameover0.wav'],
+}
+for _stem, _takes in MOBS.items():
+    RECIPES.update(cuts('mob', _stem, _takes, most=MOB_MOST))
+RPG_AUDIO = KENNEY + 'rpg-audio/Audio/%s.ogg'
+IMPACT = KENNEY + 'impact-sounds/Audio/impact%s.ogg'
+SKILLS = {
+    'bash': [IMPACT % 'Plate_heavy_000', IMPACT % 'Plate_heavy_003'],
+    'bash_dodged': [IMPACT % 'Soft_heavy_001', IMPACT % 'Soft_heavy_004'],
+    'backstab': [RPG_AUDIO % 'drawKnife2', RPG_AUDIO % 'drawKnife3'],
+    'rescue': [ADVENTURER + 'attackbig1.wav'],
+    'flee': [RPG_AUDIO % 'cloth1', RPG_AUDIO % 'dropLeather'],
+    'shoot_draw': [RPG_AUDIO % 'beltHandle1', RPG_AUDIO % 'beltHandle2'],
+    'shoot_load': [RPG_AUDIO % 'metalLatch'],
+    'use': [RPG_AUDIO % 'cloth3', RPG_AUDIO % 'handleSmallLeather'],
+    'pick': [RPG_AUDIO % 'metalClick'],
+}
+for _stem, _takes in SKILLS.items():
+    RECIPES.update(cuts('skill', _stem, _takes, most=MOB_MOST))
 for _stem, _takes in SPELLS.items():
     RECIPES.update(cuts('spell', _stem, _takes))
 for _stem, (_takes, _pitch) in CASTS.items():
@@ -244,7 +296,6 @@ for _stem, (_takes, _pitch) in CASTS.items():
 CROWD = OGA + 'crowd-shoutingspeaking-ambience/crowd_shouting_0.ogg'
 HEARTH = OGA + 'fireplace-sound-loop/fire.wav'
 SHOP = OGA + '68-workshop-sounds/unpacked/workshop/workshop - %s.wav'
-RPG_AUDIO = KENNEY + 'rpg-audio/Audio/%s.ogg'
 VOICES = OGA + 'background-voices/unpacked/%s.mp3'
 DOG = OGA + 'dog-snarl-grunt-grumble/unpacked/dog/dog-%s.flac'
 CHAIN = OGA + '80-cc0-rpg-sfx/unpacked/chain_0%d.ogg'

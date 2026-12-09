@@ -5937,15 +5937,16 @@
   },
   {
    "id": "sound.action",
-   "sees": "which action sound plays and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps. And the interface's own sounds, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds",
+   "sees": "which action sound plays and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps. And the interface's own sounds, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds. And the skills used in sight (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
    "owner": "src/runtime/audio/step_sounds.gd:step_shot",
-   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds); ui.* (on); assets/sounds/ui",
+   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds); ui.* (on); assets/sounds/ui; skill.* (on); assets/sounds/skill",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd",
     "src/runtime/bodies/entity_view.gd",
-    "src/runtime/audio/ui_sounds.gd"
+    "src/runtime/audio/ui_sounds.gd",
+    "src/runtime/audio/skill_sounds.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -5962,9 +5963,10 @@
     "tests/step_sounds_smoke.gd",
     "tests/ui_sounds_smoke.gd",
     "tests/test_sound_catalogue.py",
-    "tests/test_sound_levels.py"
+    "tests/test_sound_levels.py",
+    "tests/skill_sounds_smoke.gd"
    ],
-   "drawn_check": "tests/step_sounds_smoke.gd (cadence from made phases, every listed terrain has its own step and a hoof's, swimmers and waders, sneaking silent, others quieter and dropped when busy; a standing figure has no stride); tests/ui_sounds_smoke.gd (made buttons, a tick box, a tab and a grouped window under a made HUD: each sounds its own, a button outside the HUD none, the switch silences all)",
+   "drawn_check": "tests/step_sounds_smoke.gd (cadence from made phases, every listed terrain has its own step and a hoof's, swimmers and waders, sneaking silent, others quieter and dropped when busy; a standing figure has no stride); tests/ui_sounds_smoke.gd (made buttons, a tick box, a tab and a grouped window under a made HUD: each sounds its own, a button outside the HUD none, the switch silences all); tests/skill_sounds_smoke.gd (each typed skill event has its sound, a skill with none of its own the rustle, phases that are not a use none; the player's own unplaced, others quieter and dropped when busy)",
    "ticket": "FEAT.532",
    "state": "open"
   },
@@ -6022,6 +6024,33 @@
    ],
    "drawn_check": "tests/place_bed_smoke.gd (a made room's own place plays whole on the Ambience bus, the room beside it hears it at the next-door share, two rooms away nothing; the night share follows night_db) and tests/test_readings_sound.py (the place of made kinds and names; abandoned places and spider lairs have none)",
    "ticket": "FEAT.564",
+   "state": "open"
+  },
+  {
+   "id": "sound.mob_voice",
+   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never); played at the mob by FightSounds (sound.world_source)",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/mob_voices.gd:voice_of",
+   "record": "data/audio/mob_cries.json",
+   "readers": [
+    "src/runtime/audio/fight_sounds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "mob_cries\\.json",
+     "allow": [
+      "src/runtime/audio/mob_voices.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/mob_voices_smoke.gd"
+   ],
+   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; FightSounds makes the shot and drops others' cries in a busy fight)",
+   "ticket": "FEAT.551",
    "state": "open"
   },
   {
