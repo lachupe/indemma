@@ -35,10 +35,17 @@ static func own_include_path(user_root: String, name: String) -> String:
 static func template_path(class_id: String) -> String:
 	return TEMPLATES.path_join(CHARACTERS).path_join(class_id + ".txt")
 
+static func has(path: String) -> bool:
+	IoQueue.settle()
+	return FileAccess.file_exists(path)
+
+static func text_at(path: String) -> String:
+	return FileAccess.get_file_as_string(path) if has(path) else ""
+
 func include_path(name: String) -> String:
 	if not valid(name):
 		return ""
-	if not root.is_empty() and FileAccess.file_exists(own_include_path(root, name)):
+	if not root.is_empty() and has(own_include_path(root, name)):
 		return own_include_path(root, name)
 	var shipped: String = SYSTEM.path_join(INCLUDES).path_join(name + ".txt")
 	return shipped if FileAccess.file_exists(shipped) else ""
@@ -86,7 +93,7 @@ func read_character(character: String) -> InputProfile:
 
 func _read(layer: InputProfile, path: String) -> void:
 	layer.path = path
-	if not FileAccess.file_exists(path):
+	if not has(path):
 		return
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
@@ -150,7 +157,7 @@ func _included(file: InputProfile, name: String, core: InputProfile, chain: Arra
 	made.name = "include:" + name
 	made.under = file.under if not file.under.is_empty() else file.name
 	made.path = path
-	notices.append_array(made.read_text(FileAccess.get_file_as_string(path), path.get_file()))
+	notices.append_array(made.read_text(text_at(path), path.get_file()))
 	return made
 
 func save(layer: InputProfile) -> PackedStringArray:
@@ -160,11 +167,8 @@ func save(layer: InputProfile) -> PackedStringArray:
 		return PackedStringArray(["%s is read only: its lines are changed in core.txt or a character's file" % layer.name])
 	var path: String = core_path(root) if layer.character.is_empty() else character_path(root, layer.character)
 	layer.path = path
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var text: String = layer.written_over(FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else "")
-	var written: Error = AtomicFile.write_text(path, text)
-	if written != OK:
-		return PackedStringArray(["%s: cannot be written (%s)" % [path, error_string(written)]])
+	var text: String = layer.written_over(text_at(path))
+	IoQueue.replace(path, text)
 	layer.note_lines(text)
 	return PackedStringArray()
 
@@ -178,11 +182,10 @@ static func mirror(user_root: String) -> PackedStringArray:
 		for name: String in shipped:
 			var text: String = MIRROR_HEADER + FileAccess.get_file_as_string(str(pair[0]).path_join(name))
 			var path: String = into.path_join(name)
-			if FileAccess.file_exists(path) and FileAccess.get_file_as_string(path) == text:
+			if has(path) and FileAccess.get_file_as_string(path) == text:
 				continue
-			DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-			if AtomicFile.write_text(path, text) == OK:
-				written.append(path)
+			IoQueue.replace(path, text)
+			written.append(path)
 		for name: String in files_under(into):
 			if name not in shipped:
 				DirAccess.remove_absolute(into.path_join(name))
@@ -194,16 +197,16 @@ static func start_character(user_root: String, character: String, class_id: Stri
 	if character.is_empty() or ScriptRun.refuses(user_root, "ConfigTree"):
 		return written
 	var core: String = core_path(user_root)
-	DirAccess.make_dir_recursive_absolute(character_path(user_root, character).get_base_dir())
-	if not FileAccess.file_exists(core) and AtomicFile.write_text(core, FileAccess.get_file_as_string(TEMPLATES.path_join(CORE + ".txt"))) == OK:
+	if not has(core):
+		IoQueue.replace(core, FileAccess.get_file_as_string(TEMPLATES.path_join(CORE + ".txt")))
 		written.append(core)
 	var into: String = character_path(user_root, character)
-	if FileAccess.file_exists(into):
+	if has(into):
 		return written
 	var from: String = character_path(user_root, from_character) if not from_character.is_empty() else ""
-	if from.is_empty() or from == into or not FileAccess.file_exists(from):
+	if from.is_empty() or from == into or not has(from):
 		from = template_path(class_id) if valid(class_id) else ""
-	var body: String = InputProfile.only_kinds(FileAccess.get_file_as_string(from), kinds) if not from.is_empty() and FileAccess.file_exists(from) else ""
-	if AtomicFile.write_text(into, "#include %s\n%s" % [CORE, body]) == OK:
-		written.append(into)
+	var body: String = InputProfile.only_kinds(FileAccess.get_file_as_string(from), kinds) if not from.is_empty() and has(from) else ""
+	IoQueue.replace(into, "#include %s\n%s" % [CORE, body])
+	written.append(into)
 	return written
