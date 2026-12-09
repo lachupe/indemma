@@ -14,8 +14,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		if BakedRooms.flag(catalogue, room.id, "over_lava"):
 			lay_floor(room, catalogue, Color(0.72, 0.24, 0.07), GroundKinds.TYPES["WATER"], -2.5, false)
 			return
-		if not MapLayout.river_under(catalogue.layout, room.id).is_empty() or (not room.deck_front.is_empty() and RectIndex.below(catalogue.layout,
-				room.id).any(func(under: Variant) -> bool: return catalogue.field(str(under), "terrain", "") in Vocab.terrain("water_and_under"))):
+		if not BakedRooms.word(catalogue, room.id, "water_under").is_empty():
 			return
 		if catalogue.layout.ground != null and catalogue.layout.ground.land_under_deck(room.id):
 			return

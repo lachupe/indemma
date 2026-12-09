@@ -149,10 +149,8 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		if not anchors.has("exit:" + direction):
 			vertical_exits.erase(direction)
 	RoomExits.keep_clear_of_spaces(self, catalogue)
-	for prop: String in overlay.room_props(catalogue, id):
-		if str(PropNames.kinds().get(PropNames.kind_of(prop), {}).get("place", "")) == "span": bridge = true
+	bridge = BakedRooms.flag(catalogue, id, "bridge")
 	deck_front = BakedRooms.record(catalogue, id, "waterfront_deck")
-	if not deck_front.is_empty(): bridge = true
 	if terrain == "CITY" and not bridge and not indoor and not BakedRooms.flag(catalogue, id, "roofed_city") \
 			and BakedRooms.flag(catalogue, id, "street_like"):
 		frontage = 2 if BakedRooms.flag(catalogue, id, "many_buildings") else 1

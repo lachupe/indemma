@@ -141,6 +141,9 @@ func made_up_under() -> void:
 			k += 1
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	overlay.data["rooms"]["11"] = {"props": ["bridge"]}
+	var deck: Dictionary = BakedRooms.PLAIN.duplicate(true)
+	deck["bridge"] = true
+	BakedRooms.install(map, {"rooms": {"11": deck}})
 	var layout: MapLayout = map.layout
 	LayoutLand.set_land(layout, func(_x: int, _y: int) -> float: return 0.0)
 	LayoutSpaces.apply_spaces(layout, {}, null, {})

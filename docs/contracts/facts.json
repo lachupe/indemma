@@ -5934,6 +5934,32 @@
    "state": "settled"
   },
   {
+   "id": "room.bridge",
+   "sees": "whether a room is a bridge (a span prop on it or a waterfront deck) and the room of water under its cell (the river paired under a world bridge, else the water room a storey down under its rectangle in its frame): a bridge with water under its cell lays no plate of its own, the river is drawn there (MAPEDIT.1394, Tharbad's On the Bridge over Under the Bridge)",
+   "stage": "room facts",
+   "owner": "bake/room_facts/presentation.py:is_bridge",
+   "record": "rooms.json.gz rooms[id].bridge, rooms[id].water_under",
+   "readers": [
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/map_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*if .*\\.get\\(\"place\", \"\"\\)\\) == \"span\": bridge = true",
+     "allow": [],
+     "known": [],
+     "removed_by": "hunt/place (MAPEDIT.1394)"
+    }
+   ],
+   "guards": [
+    "tests/test_room_facts.py"
+   ],
+   "drawn_check": "tests/test_room_facts.py (every room knows the water under its cell; the bridge is baked once)",
+   "ticket": "MAPEDIT.1394",
+   "state": "settled"
+  },
+  {
    "id": "land.plate_cut",
    "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included. The world's land reads it and cuts only through WorldTerrain.set_cuts() and the mask of WorldTerrain.plate_cut()",
    "stage": "shared rule",

@@ -654,6 +654,13 @@ def is_bridge(w, rid):
     return any(is_span(kind_of(p)) for p in w.room_props(rid)) or bool(waterfront_deck(w, rid))
 
 
+def water_under(w, rid):
+    river = str(w.layout.land(rid)["river_under"])
+    if river:
+        return river
+    return next((other for other in w.layout.under(rid) if terrain(w, other) in WATER_AND_UNDER), "")
+
+
 def canopy(w, rid):
     t = terrain(w, rid)
     if t not in WOOD_TERRAINS and t not in OPEN_TERRAINS:

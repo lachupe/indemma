@@ -241,6 +241,37 @@ class Rules(unittest.TestCase):
             middle = 0.0 if side % 2 == 0 else 41.0
             self.assertTrue(middle - 0.5 <= record["along"] <= middle + 0.5)
 
+    def test_every_room_knows_the_water_under_its_cell_and_a_bridge_is_baked_once(self):
+        from bake.room_facts import facts
+        rooms = {
+            31: ["131", "On the Bridge", "Tharbad", "CITY", (0, 0, 0), {"down": [32]}, {}, "A stone bridge."],
+            32: ["132", "Under the Bridge", "Tharbad", "WATER", (0, 0, -1), {"up": [31]}, {}, "The river runs under the bridge."],
+            33: ["133", "The Stable", "Tharbad", "CITY", (1, 0, 0), {}, {}, "A big stable."],
+            34: ["134", "The Greyflood", "Tharbad", "WATER", (1, 0, -1), {}, {}, "The river."],
+            35: ["135", "Main Street", "Tharbad", "CITY", (2, 0, 0), {}, {}, "A street."],
+        }
+        tmp = tempfile.mkdtemp(prefix="room_facts_bridge_")
+        try:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            for over, under in (("31", "32"), ("33", "34")):
+                views[catalogue.keys[over]]["under"] = [under]
+            overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+            overlay.data["rooms"]["31"] = {"add": ["bridge:stone@north"]}
+            w = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            held = {rid: facts.room_of(w, rid) for rid in ("31", "33", "35")}
+            self.assertTrue(held["31"]["bridge"])
+            self.assertEqual(held["31"]["water_under"], "32")
+            self.assertFalse(held["33"]["bridge"])
+            self.assertEqual(held["33"]["water_under"], "34")
+            self.assertEqual(held["35"]["water_under"], "")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_memo_gives_its_reads_again(self):
         from bake.room_facts import facts
         reads.begin()
