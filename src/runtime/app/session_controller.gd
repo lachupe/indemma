@@ -354,6 +354,7 @@ func setup_link() -> void:
 		room_event_feed.listen(ports.session.link_now())
 	ports.ui.add_node(combat)
 	combat.bind(combat_feed, vitals, room_chars, occupants, actor)
+	combat.voices.profile = ports.session.profile
 	combat.notice.connect(func(text: String) -> void: console.write_notice(text, "#e0876a"))
 	# The group in the fight (TODO 12.3): the tints of its blows, the mark on one close to death, where one went.
 	CombatGroup.bind_group(combat, group)

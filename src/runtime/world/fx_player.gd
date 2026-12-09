@@ -200,7 +200,8 @@ func play(cue: String, facts: Dictionary = {}) -> FxCue:
 	record.serial = _serial
 	record.facts = Spells.identity(spell)
 	record.facts.merge({"yours": bool(facts.get("yours", false)) or _priority(record.caster, record.target) == 2,
-		"lands_at": record.lands_at, "serial": record.serial})
+		"lands_at": record.lands_at, "serial": record.serial, "voice": TypedRead.text(facts, "voice", CasterVoice.PLAIN),
+		"strained": bool(facts.get("strained", false))})
 	if record.opening in CAST_PHASES:
 		_release_held(record.holder, record.opening != &"release")
 	if not record.opening.is_empty():
