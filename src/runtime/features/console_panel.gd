@@ -384,7 +384,7 @@ func input_style() -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(HudStyle.ink(input, &"surface_dense"), 0.62)
 	box.border_color = Color(HudStyle.ink(input, &"outline"), 0.6)
-	input.theme_changed.connect(func() -> void:
+	HudStyle.on_theme(input, func() -> void:
 		var ground := Color(HudStyle.ink(input, &"surface_dense"), 0.62)
 		var edge := Color(HudStyle.ink(input, &"outline"), 0.6)
 		if box.bg_color != ground:

@@ -49,6 +49,9 @@ class Rules(unittest.TestCase):
         notables = {"fenrir": {"names": ["fenrir"], "models": [OLD]}}
         table = {"bindings": [{"model": WOLF, "notables": ["fenrir"]}]}
         self.assertTrue(any("one writer" in f for f in problems(table, notables=notables)))
+        copy = {"fenrir": {"names": ["fenrir"], "models": [OLD]}}
+        fails = mf.table_problems(ROOT, table, {}, {"fenrir": {"names": ["fenrir"]}}, {}, None, {"demo.json": copy})
+        self.assertTrue(any("one writer" in f and "demo.json" in f for f in fails))
 
     def test_a_shadowed_binding_fails(self):
         # A notable bound to the wolf names a mob whose hand entry draws another model.
@@ -144,7 +147,8 @@ class ShippedTable(unittest.TestCase):
     def test_the_shipped_table_keeps_the_rules(self):
         released = mf.released_files(ROOT)
         fails = mf.table_problems(ROOT, mf.load(ROOT, mf.TABLE), mf.load(ROOT, mf.MOBS)["mobs"],
-                                  mf.load(ROOT, mf.NOTABLES)["notables"], mf.made_by_user(ROOT), released)
+                                  mf.load(ROOT, mf.NOTABLES)["notables"], mf.made_by_user(ROOT), released,
+                                  mf.notable_copies(ROOT))
         self.assertEqual(fails, [], "\n".join(fails[:40]))
 
 

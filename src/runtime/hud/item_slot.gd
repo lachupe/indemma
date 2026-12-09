@@ -80,6 +80,7 @@ func set_list_mode(enabled: bool) -> void:
 
 
 func _init(side: float = 40.0) -> void:
+	HudStyle.on_theme(self, queue_redraw)
 	custom_minimum_size = Vector2(side, side)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	HudStyle.keep_keys_away(self)
@@ -215,8 +216,6 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 
 func _notification(what: int) -> void:
 	match what:
-		NOTIFICATION_THEME_CHANGED:
-			queue_redraw()
 		NOTIFICATION_DRAG_BEGIN:
 			var data: Variant = get_viewport().gui_get_drag_data()
 			# Lit where the drop would go and, on the doll, only where the item is made to go: a hint, not a rule.

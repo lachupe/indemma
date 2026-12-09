@@ -31,6 +31,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.add_feature(preload("res://src/runtime/hud/character_sheet.gd").new()) # the character sheet (P), from char_sheet and vitals
 	explorer.add_feature(preload("res://src/runtime/hud/skills_list.gd").new()) # the skills and spells (Character menu), from the `prac` table
 	var trade_windows: TradeWindows = preload("res://src/runtime/hud/trade_windows.gd").new()
+	trade_windows.use_state(explorer.readers.trade)
 	explorer.trade_windows = trade_windows
 	explorer.add_feature(trade_windows) # the shop, guild, inn and trophies windows, asking MMapper (MMapper.Trade)
 	explorer.thing_card.bind_keepers(keepers, trade_windows, explorer.keeper_roles)
@@ -39,7 +40,6 @@ static func add_features(explorer: MapExplorer) -> void:
 	var door_state: Node = preload("res://src/runtime/features/door_state.gd").new()
 	explorer.add_feature(door_state) # the body's room's doors open or shut, from Room.Info and Room.UpdateExits
 	explorer.readers.doors = door_state
-	explorer.readers.trade = trade_windows.state
 	explorer.readers.use_clock()
 	explorer.add_feature(FarWays.new()) # a way to another storey of an instance: a stair and its words, no line
 	var live_capture := LiveCapture.new()

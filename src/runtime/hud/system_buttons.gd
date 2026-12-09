@@ -56,6 +56,7 @@ var _entries: Array = []
 
 func _init() -> void:
 	name = "SystemButtons"
+	HudStyle.on_theme(self, repaint)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	alignment = BoxContainer.ALIGNMENT_END
@@ -152,14 +153,12 @@ func tooltip_for(words: String, entry: MenuRegistry.Entry, off: bool) -> String:
 	var key: String = str(key_of.call(entry.key)) if entry != null and key_of.is_valid() and not entry.key.is_empty() else ""
 	return words if key.is_empty() else "%s · %s" % [words, key]
 
-## The grounds follow a palette change.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED:
-		for child: Node in get_children():
-			if child is Button:
-				HudStyle.frame_grounds(child as Button)
-				if (child as Button).icon != null:
-					tint(child as Button)
+func repaint() -> void:
+	for child: Node in get_children():
+		if child is Button:
+			HudStyle.frame_grounds(child as Button)
+			if (child as Button).icon != null:
+				tint(child as Button)
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:

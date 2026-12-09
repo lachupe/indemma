@@ -13,6 +13,11 @@ Policy: [AGENTS.md, Verify](../../AGENTS.md#verify). Machine limits (slots, jobs
 needs (those whose imports, runs or written paths reach a changed file: `tools/pick_tests.py --python-modules --explain
 --files=...` says why; run by `tools/py_tests.sh`, a process per module; a module of the preflight tier that already passed on this same clean tree is not run again), the tests the branch changed or you name, the always pair (architecture, overlay sources), no untracked `.uid`.
 
+`PY_TEST_TIMEOUT` gives each Python module 300 seconds by default. Modules marked `# runs: godot` use
+`tools.python_test_timeout.run_godot()` for synchronous commands that acquire a slot through `tools/godot_slot.sh`.
+The Python timer pauses for those calls. The slot separately limits queue wait and command runtime, with
+`PY_TEST_TIMEOUT` as the default `GODOT_SLOT_TIMEOUT` for those modules.
+
 ```
 tools/quick_gate.sh                          # what the branch changed against origin/main
 tools/quick_gate.sh editor_smoke clashes_smoke   # plus these (names without .gd, from tests/)

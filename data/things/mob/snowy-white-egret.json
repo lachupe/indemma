@@ -33,7 +33,7 @@
     "now": {
      "archetype": "fowl",
      "how": "name",
-     "model": "silhouettes/fowl.tscn"
+     "model": "silhouette:fowl"
     },
     "race": "bird",
     "room": [
