@@ -285,15 +285,25 @@ func shipped_files() -> void:
 func template_shape() -> void:
 	var core_text: String = FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join("core.txt"))
 	var backticked := RegEx.create_from_string("`([^`]+)`")
+	var shipped: Array[Array] = []
 	for name: String in ConfigTree.files_under(ConfigTree.TEMPLATES):
-		var text: String = FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join(name))
+		shipped.append([ConfigTree.TEMPLATES, name])
+	for name: String in ConfigTree.files_under(ConfigTree.SYSTEM.path_join(ConfigTree.INCLUDES)):
+		shipped.append([ConfigTree.SYSTEM.path_join(ConfigTree.INCLUDES), name])
+	for file: Array in shipped:
+		var name: String = file[1]
+		var template: bool = file[0] == ConfigTree.TEMPLATES
+		var text: String = FileAccess.get_file_as_string(str(file[0]).path_join(name))
 		var layer := InputProfile.new()
 		var errors: PackedStringArray = layer.read_text(text, name)
-		check(errors.is_empty() and not layer.is_empty(), "the template %s reads with no diagnostic: %s" % [name, errors])
-		var engine: CommandEngine = engine_of(text) if name == "core.txt" else engine_of(core_text, "#include core\n" + text)
+		check(errors.is_empty() and not layer.is_empty(), "the shipped file %s reads with no diagnostic: %s" % [name, errors])
+		var engine: CommandEngine = engine_of("#include %s\n" % name.trim_suffix(".txt")) if not template \
+			else (engine_of(text) if name == "core.txt" else engine_of(core_text, "#include core\n" + text))
 		var rows: PackedStringArray = text.split("\n")
 		var chords: Dictionary[String, int] = {}
-		var in_section: bool = false
+		var sectioned: bool = text.contains("\n# --- ")
+		var in_section: bool = not sectioned
+		check(sectioned or not template, "the template %s is laid out in sections" % name)
 		check(rows[0].begins_with("# "), "%s opens with a comment saying whom it is for" % name)
 		for at: int in rows.size():
 			var row: String = rows[at].strip_edges()

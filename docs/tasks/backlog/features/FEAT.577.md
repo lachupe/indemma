@@ -138,3 +138,29 @@ file, every section opened by a comment, every alias a comment names defined, a 
 profile screen), map_doors_smoke; the gate. Unverified: nothing was played; MUME's lines in the new actions are the
 user's powwow patterns with the colour codes taken off, not checked against a log.
 
+### Slice 2 (2026-12-09, feat/templates-577): Duke's packs out of the user's template
+
+The user: "BTW, when I say MY. I mean exactly my configs, not "dukes"". Seven packs in the user's powwow folder say
+"by Duke" in their headers: `condition.pow`, `herbs.pow`, `elestir.pow`, `lockpicks.pow`, `magsubs.pow`, `magic.pow`,
+`keys.pow`. Nothing from them stays in the templates, though `m` loads them and FEAT.394 kept them. This replaces
+Slice 1's rows for those packs and its judgement call (1).
+
+| Group of lines | Source | Went | Why |
+|---|---|---|---|
+| Duke's packs: herbs 68, keys 143, lockpicks 8, spell words 38, 16 affect-down notices, 11 reactions (poisons, presence, blood, bash, recovered, morgul, portal), `f`, autostand | the seven packs | moved to the optional include `data/config/system/include/duke.txt` | the user: not dukes |
+| what the seven packs hold beyond that (wimpy by percent, autobash, list helpers, affect clocks, health words, marks) | the seven packs | named by group in duke.txt's own "Waiting for the language" (FEAT.545, FEAT.456) | FEAT.394 had dropped them; none was quoted in core |
+
+- core.txt now holds 104 aliases, 23 keys, 47 actions, 22 variables (347 lines); duke.txt 1 alias, 285 actions (321
+  lines). No template includes duke.txt; a player switches it on with `#include duke` in core.txt or a character's
+  file. `ConfigTree.include_path` finds it as a shipped include; the export's include_filter already holds
+  `data/config/system/include/*.txt`.
+- Sections of core.txt gone: the four Duke reading aids (scroll runes, from `scrolls.pow`, stays) and "Getting away"
+  (its one line of the user's, the willow action, is under Reactions).
+- References of the user's own lines to Duke's dropped: `m`'s `herbs_off` and its commented `keys_off` (they switch
+  Duke's herb and key aids; with the include not taken in there is nothing to switch); core's Reactions comment named
+  `armour_down` as its example and now names `antidote_down`. Kept as they are: `group.pow`'s `gtell` and `gadd` under
+  core's Waiting, which call Duke's list helpers (`put_in_list`, `doincr`): they need those said too when FEAT.545 comes.
+- **Open question to the user:** whether duke.txt ships at all.
+- The shape test covers the shipped include files too (no diagnostic, a chord once a file, a section opened by a
+  comment where the file has sections, every alias a comment names defined).
+
