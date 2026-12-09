@@ -323,7 +323,12 @@ func template_shape() -> void:
 				check(not chords.has(key), "%s:%d: %s is bound once in the file (also at line %d)" % [name, at + 1, key, chords.get(key, 0)])
 				chords[key] = at + 1
 	for class_id: String in ProfileScreen.CLASS_ORDER:
-		check(FileAccess.file_exists(ConfigTree.template_path(class_id)), "the class %s the profile screen offers has a template" % class_id)
+		var root: String = ROOT.path_join("class")
+		var into: String = "config/characters/of_%s.txt" % class_id
+		ConfigTree.start_character(root, "Of " + class_id, class_id)
+		var template: String = ConfigTree.template_path(class_id)
+		check(read(root, into) == "#include core\n" + (FileAccess.get_file_as_string(template) if FileAccess.file_exists(template) else ""),
+			"a new %s starts with core and its class's template, or core alone where the class has none" % class_id)
 
 func run() -> void:
 	levels()

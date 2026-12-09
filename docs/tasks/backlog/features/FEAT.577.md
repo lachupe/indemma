@@ -171,3 +171,25 @@ adapted by me back in the day." So they belong to the proposed setup. Decided by
 (data/config/system/include/duke.txt, so an update can mend a reading aid) and templates/core.txt takes it in with
 `#include duke` in its first section; a player removes that line to play without them. The question "does duke.txt ship at
 all" is closed: it ships. Not gated alone: gated with the merge of main (see the hand-over).
+
+### Slice 4 (2026-12-09, feat/templates-577): one core file with everything, two character templates
+
+The user (verbatim), on Duke's packs: "That is ok, this were imported and adapted by me back in the day." Then: "This
+is a misunderstanding, i guess. All my settings should be core-template. My player additions are mind, not for release.
+But pick a mage and a warrior as two classes or character templates. I will curate the core.txt myself. We need some
+for the general play, but not all of my stuff. It is too opinionated"
+
+- **core.txt is the whole setup, for the user to curate.** `data/config/system/include/duke.txt` is folded back into
+  `templates/core.txt` and deleted, with Slice 3's `#include duke` section: Duke's sections (getting away, spells that
+  leave you, poisons and the fight, the four reading aids) stand at the end, before "Waiting for the language", which
+  now also names by group what Duke's packs hold beyond them. Every section is headed and stands alone; where it
+  needs another, its comment says so (the words that use `gp`/`pp`/`gpo` need Containers; the stat action needs
+  Targeting's spares and Doors' `$tmpdoor`; the three aiming keys need Targeting), so a section can be deleted whole.
+- **Two character templates: `mage.txt` and `warrior.txt`.** `azazello`, `healer`, `ranger`, `scout`, `shaman` and
+  `troll` are deleted: the user's own characters' additions are his, not for release. A ranger, scout or healer starts
+  with `#include core` alone, as `ConfigTree.start_character` already decides; the test holds that rule for every
+  class the profile screen offers. Slice 1's rows for those six files, and its judgement call (3), no longer apply.
+- **Dropped question:** whether an alias name may begin with a digit. Decided by Fable: not now; the user curates the
+  names (`tman`, `telf` ... stand in core; the numbered originals stay listed as comments).
+- Counts: core.txt 667 lines.
+

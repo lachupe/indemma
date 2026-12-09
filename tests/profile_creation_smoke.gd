@@ -138,7 +138,7 @@ func run() -> void:
 		"Defaults: the shipped profile, nothing copied: %s" % [plain])
 	var plain_class: String = str(plain["class"])
 	check(read(ConfigTree.character_path(rules, "Plain")) == "#include core\n" + read(ConfigTree.template_path(plain_class)),
-		"and the character's file is #include core and its class's template ('%s')" % plain_class)
+		"and the character's file is #include core and its class's template, where it has one ('%s')" % plain_class)
 
 	# -- Another profile, one group unticked --
 	screen.visible = true

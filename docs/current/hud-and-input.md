@@ -166,17 +166,15 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   `#include` with the file's other includes). Only `core.txt` and a character's file are written; an include file and
   the shipped files are read only, and a change to one of their lines goes into the file above.
 - **Templates** are shipped, `data/config/templates/core.txt` and `templates/characters/<kind>.txt`, and are the
-  user's own powwow setup converted (FEAT.577, ADR 0304 item 5): the core in sections, each a `# --- ` heading and a
-  comment saying what it is for and how it works, and a closing section "Waiting for the
-  language" that keeps as comments the powwow lines the language cannot say yet, under the ticket each waits for. The
-  kinds: warrior, ranger, scout, healer and mage (the classes the profile screen offers), and azazello, shaman and
-  troll, which no class picks: a player copies those from `config/templates/` by hand. A kind's file binds its
-  fight keys on F2 to F4 over the system's action bar keys and says so. `tests/config_include_smoke.gd` holds the
-  shape: no diagnostic, a chord once a file, every section opened by a comment, every alias a comment names in
-  backticks defined. What the user's setup loaded from Duke's packs (the reading aids for herbs, keys, lockpicks and
-  spell words, the affect-down notices, the poison and bash reactions) is one shipped include file,
-  `data/config/system/include/duke.txt`, which the core template takes in with `#include duke` (the user, 2026-12-09:
-  "That is ok, this were imported and adapted by me back in the day."). They are copied, never read while
+  user's own powwow setup converted (FEAT.577, ADR 0304 item 5). The core is the whole setup in one file, Duke's packs
+  that the user took in and adapted included, in sections: each a `# --- ` heading and a comment saying what it is for,
+  how it works and which other section it needs, so a section can be deleted whole (the user curates the file by
+  hand); the long reading aids last, then a closing section "Waiting for the language" that keeps as comments the
+  powwow lines the language cannot say yet, under the ticket each waits for. Two kinds have a file, warrior and mage
+  (the user: "pick a mage and a warrior"); a file binds its fight keys on F2 to F4 over the system's action bar keys
+  and says so. A class with no file (ranger, scout, healer) starts with core alone. `tests/config_include_smoke.gd`
+  holds the shape: no diagnostic, a chord once a file, every section opened by a comment, every alias a comment names
+  in backticks defined. They are copied, never read while
   playing: a new character (`ConfigTree.start_character()`,
   from the profile screen) copies `templates/core.txt` to `config/core.txt` where the player has none and writes
   `config/characters/NAME.txt` as `#include core` plus the class's template (or, started from another profile, that
