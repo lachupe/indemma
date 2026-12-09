@@ -8,8 +8,8 @@ extends SceneTree
 # Writes the overview (default <storage>/reports/model-coverage/model-coverage.md, tools/store_paths.py reports)
 # and the full per-mob list beside it (model-coverage-mobs.md, which tools/model_writeup.py reads), in three parts:
 #
-# 1. Every mob in data/mobs/mobs.json and every notable in data/mobs/notables.json, resolved the
-#    way RoomOccupants.appearance_for() does -- a body chosen by hand in mobs.json first, then the
+# 1. Every mob in data/mobs/mobs.json and every notable in data/mobs/notables.json, resolved
+#    by the game's own RoomOccupantsBodies.own_appearance() -- the model made for it, a hand's choice, the
 #    notable table, then the creature catalogue by name -- and classed by what it is drawn with:
 #    `model` (a model of its own kind), `stand-in` (another kind's model, declared as a stand-in),
 #    `townsfolk` (the neutral pool a name matching nothing falls back to), `silhouette`, `none`.
@@ -211,8 +211,7 @@ const SMOBS: Array = [
 var catalogue: CreatureCatalogue
 var notables: NotableMobs
 var mobs: Dictionary = {}
-## Name key to the mobs.json entry it is filed under, as MobDatabase.reindex() builds it.
-var index: Dictionary = {}
+var occupants: RoomOccupants
 var library_clips: Dictionary = {}
 var smob_keys: Dictionary = {}
 
@@ -231,7 +230,14 @@ func run() -> void:
 	notables.load_table()
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MOBS_PATH))
 	mobs = (parsed as Dictionary).get("mobs", {}) if parsed is Dictionary else {}
-	build_index()
+	var database := MobDatabase.new()
+	database.persist = false
+	database.local_path = ""
+	database.load_file(MOBS_PATH)
+	occupants = RoomOccupants.new()
+	occupants.catalogue = catalogue
+	occupants.database = database
+	occupants.appearance_hooks.append(notables.appearance)
 	for smob: Dictionary in SMOBS:
 		smob_keys[str(smob["key"])] = true
 		smob_keys[MobDatabase.key_of(str(smob["boss"]))] = true
@@ -265,64 +271,27 @@ func run() -> void:
 		verdicts[row["verdict"]] = int(verdicts.get(row["verdict"], 0)) + 1
 	print("smobs: %s" % str(verdicts))
 	print("wrote %s and %s" % [out, mobs_out])
+	occupants.database.free()
+	occupants.free()
 	notables.free()
 	quit(0)
 
 # -- Resolving ---------------------------------------------------------------------------------
 
-func build_index() -> void:
-	for key: String in mobs:
-		if not key.begins_with(LINE_PREFIX):
-			index[key] = key
-	for key: String in mobs:
-		if key.begins_with(LINE_PREFIX):
-			continue
-		for shown: Variant in (mobs[key] as Dictionary).get("names", []):
-			var alias: String = MobDatabase.key_of(str(shown))
-			if not alias.is_empty() and not index.has(alias):
-				index[alias] = key
-		var seen: Variant = ((mobs[key] as Dictionary).get("sources", {}) as Dictionary).get("seen", [])
-		if seen is Array:
-			for record: Variant in seen:
-				if record is Dictionary:
-					for shown: Variant in (record as Dictionary).get("names", []):
-						var alias: String = MobDatabase.key_of(str(shown))
-						if not alias.is_empty() and not index.has(alias):
-							index[alias] = key
-
-## Which model was made for which mob (FEAT.507), as MobDatabase reads it.
-var made_for: MadeFor = MadeFor.load_default()
-
-## What `name` is drawn with, as RoomOccupants.appearance_for() decides for an NPC: a hand's choice
-## in mobs.json, then a notable, then the catalogue. `line` is its room line, which a notable may
-## be found by. Returns the appearance with `how` (hand, notable, name), `notable` and `class`.
 func draw(name: String, line: String = "") -> Dictionary:
-	var identity: String = RoomChars.bare_name({"name": name})
-	var filed: String = str(index.get(MobDatabase.key_of(name), ""))
-	var choice: Variant = (mobs.get(filed, {}) as Dictionary).get("model") if not filed.is_empty() else null
-	# The model made for the mob first (MadeFor, FEAT.507), as MobDatabase.assignment() lays it.
-	if not filed.is_empty():
-		choice = made_for.bind(choice if choice is Dictionary else {}, made_for.model_of_mob([filed]), filed)
-	var appearance: Dictionary
+	var appearance: Dictionary = RoomOccupantsBodies.own_appearance(occupants, {"name": name, "desc": line, "type": "npc"})
+	var notable: String = str(appearance.get("notable", ""))
 	var how: String = "name"
-	var notable: String = ""
 	var chosen: bool = false
-	if choice is Dictionary and not (choice as Dictionary).is_empty():
-		var archetype: String = str((choice as Dictionary).get("archetype", ""))
-		appearance = catalogue.appearance_of(archetype, identity) if not archetype.is_empty() \
-			else catalogue.resolve(identity)
-		var model: String = str((choice as Dictionary).get("model", ""))
-		appearance = CreatureCatalogue.with_model(appearance, model)
-		chosen = not model.is_empty()
+	if appearance.has("made_for"):
+		how = "made_for"
+		chosen = true
+	elif bool(appearance.get("by_hand", false)):
 		how = "hand"
-	else:
-		notable = notables.match_key({"name": name, "desc": line, "type": "npc"}, "")
-		if not notable.is_empty():
-			appearance = notable_look(notable, identity)
-			chosen = appearance.has("chosen")
-			how = "notable"
-		else:
-			appearance = catalogue.resolve(identity)
+		chosen = not str(occupants.database.assignment(MobDatabase.key_of(name), line).get("model", "")).is_empty()
+	elif not notable.is_empty():
+		how = "notable"
+		chosen = not str(notables.look_of(notable).get("model", "")).is_empty()
 	appearance["how"] = how
 	appearance["notable"] = notable
 	appearance["class"] = class_of(appearance, chosen, notable)
@@ -513,8 +482,8 @@ static func label(row: Dictionary) -> String:
 	var text: String = str(row["key"]).trim_prefix(LINE_PREFIX)
 	if str(row["key"]).begins_with(LINE_PREFIX):
 		text = "\"%s\"" % (text.left(40) + ("..." if text.length() > 40 else ""))
-	if row["how"] == "hand":
-		text += " (hand)"
+	if row["how"] in ["hand", "made_for"]:
+		text += " (%s)" % ("hand" if row["how"] == "hand" else "made for it")
 	elif row["how"] == "notable" and not str(row["key"]).begins_with("notable:"):
 		text += " (notable)"
 	return text.replace("|", "/")
@@ -523,7 +492,7 @@ func mob_list(rows: Array[Dictionary]) -> PackedStringArray:
 	var lines := PackedStringArray()
 	lines.append("# Model coverage: every mob")
 	lines.append("")
-	lines.append("Generated by `tools/model_coverage.gd` on %s; the summary is in [model-coverage.md](model-coverage.md). One row per mobs.json entry and per notable no entry matches, by class and archetype. `how` says what decided the body: `hand` (mobs.json `model`), `notable` (notables.json) or `name` (the catalogue). **smob** marks a super mob." % Time.get_date_string_from_system())
+	lines.append("Generated by `tools/model_coverage.gd` on %s; the summary is in [model-coverage.md](model-coverage.md). One row per mobs.json entry and per notable no entry matches, by class and archetype. `how` says what decided the body: `made_for` (data/mobs/made_for.json), `hand` (mobs.json `model`), `notable` (notables.json) or `name` (the catalogue). **smob** marks a super mob." % Time.get_date_string_from_system())
 	lines.append("")
 	for name: String in CLASSES:
 		var of_class: Array = rows.filter(func(row: Dictionary) -> bool: return row["class"] == name)
@@ -789,7 +758,7 @@ func smob_section(rows: Array[Dictionary]) -> PackedStringArray:
 		var today: String = "%s: %s%s" % [row["class"], str(row["archetype"]) if not str(row["archetype"]).is_empty() else "(unmatched)",
 			", " + str(row["file"]).get_file() if str(row["file"]) != "--" else ""]
 		if row["how"] != "name":
-			today += " (by %s)" % ("hand" if row["how"] == "hand" else "notable " + str(row["notable"]))
+			today += " (by %s)" % (str(row["how"]) if row["how"] != "notable" else "notable " + str(row["notable"]))
 		var proposed: String = str(row["source"])
 		if not str(row["proposed"]).is_empty():
 			proposed += ": `%s`%s" % [short(str(row["proposed"])), "" if row["installed"] else " (not here yet)"]
