@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 extends "res://tests/test_support.gd"
 
 
@@ -73,6 +73,7 @@ func synthetic_checks() -> void:
 	(meadow["exits"]["up"]["flags"] as Array).append("CLIMB")
 	catalogue.index_room(meadow)
 	catalogue.index_room(room("101", "FIELD", "Over the Meadow", "Grass.", [130, 0, 1], {"down": "100"}))
+	bake_made_up(catalogue, overlay)
 
 	var sided: Dictionary = GroundWays.plan(catalogue.layout, "90", "91")
 	check(not sided.is_empty() and str(sided["piece"]) == "arrow" and str(sided.get("chosen_by", "")) == "side"
@@ -176,6 +177,7 @@ func side_passage_checks() -> void:
 	WayRules.shell_given = true
 	WayRules.shell_rooms = {"130": true, "131": true, "140": true, "141": true, "160": true, "161": true, "162": true, "170": true, "171": true,
 		"172": true}
+	bake_made_up(catalogue, overlay)
 	var layout: MapLayout = catalogue.layout
 	for pair: Array in [["130", "131"], ["140", "141"]]:
 		var upper: Dictionary = RoomLayout.resolve(catalogue, overlay, str(pair[0]), ["down"])["exit:down"]
@@ -268,6 +270,7 @@ func well_checks() -> void:
 	catalogue.index_room(room("121", "INDOORS", "Middle", "Stairs lead up and down.", [20, 0, 1], {"up": "122", "down": "120"}))
 	catalogue.index_room(room("122", "INDOORS", "Over", "Stairs lead down.", [20, 0, 2], {"down": "121"}))
 	overlay.set_room_entry("121", {"place": {"exit:up": {"at": [-4.2, 4.5], "facing": 270.0}}})
+	bake_made_up(catalogue, overlay)
 	for id: String in ["101", "102"]:
 		var ways: Dictionary = RoomLayout.resolve(catalogue, overlay, id, ["up", "down"])
 		var up: Dictionary = ways["exit:up"]

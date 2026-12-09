@@ -210,6 +210,19 @@ func load_real_map() -> MapCatalogue:
 		return null
 	return map
 
+func bake_made_up(map: MapCatalogue, overlay: MapOverlay = null) -> void:
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
+
+func open_baked_map(map_path: String) -> BakedMapLoad.Loaded:
+	var opts := BakedMapLoad.Options.new()
+	opts.seeding = RoomSeeding.seeded_items
+	var laid: BakedMapLoad.Loaded = BakedMapLoad.open_map(map_path, opts)
+	check(laid.error.is_empty(), "the baked map is opened as the game opens it %s" % laid.error)
+	if laid.error.is_empty():
+		BakedMapLoad.commit(laid.overlay)
+	return laid
+
 func made_up_catalogue(rooms: Dictionary) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	for id: String in rooms:

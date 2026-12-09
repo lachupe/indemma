@@ -68,3 +68,23 @@ static func covers_box(eye: Vector3, figure: Vector3, radius: float, box: AABB) 
 		if widened.has_point(eye.lerp(figure, share)):
 			return true
 	return false
+
+static func covers_span(eye: Vector3, figure: Vector3, radius: float, from: Vector3, to: Vector3) -> bool:
+	if radius <= 0.0:
+		return false
+	var start := Vector2(eye.x, eye.z)
+	var end := Vector2(figure.x, figure.z)
+	var a := Vector2(from.x, from.z)
+	var b := Vector2(to.x, to.z)
+	var far: float = radius * (AT_EYE + 1.0)
+	if start.distance_to(end) < 0.001:
+		return Geometry2D.get_closest_point_to_segment(end, a, b).distance_to(end) <= far
+	var across: Vector2 = (end - start).normalized().orthogonal()
+	var near: float = radius * AT_EYE
+	var outline := PackedVector2Array([start - across * near, start + across * near, end + across * far, end - across * far])
+	if Geometry2D.is_point_in_polygon(a, outline) or Geometry2D.is_point_in_polygon(b, outline):
+		return true
+	for corner: int in range(outline.size()):
+		if Geometry2D.segment_intersects_segment(a, b, outline[corner], outline[(corner + 1) % outline.size()]) != null:
+			return true
+	return false

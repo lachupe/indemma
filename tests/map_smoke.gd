@@ -62,7 +62,7 @@ func run() -> void:
 		"areas": {"The Shire": {"region": "shire"}},
 		"rooms": {"1": {"ground_color": "ffaa00", "server_id": "999"}},
 	}))
-	var visuals := MapOverlay.new()
+	var visuals: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	check(OverlayMerge.load_file(visuals, overlay_file, small), visuals.error)
 	var resolved: Dictionary = visuals.resolve(small, "1")
 	check(resolved["tree_scale"] == 0.5, "Terrain level applies")

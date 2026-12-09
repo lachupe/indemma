@@ -32,8 +32,9 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
     tools/status.py page [--port=N] [--bind=ADDRESS]    serve it; default 127.0.0.1:8583
     tools/status.py page --out=FILE                     write it once
 
-Drawn, from the top: a strip per machine (load, memory, disk, with an alert when memory or disk is short or the
-machine is silent); tiles with the main counts; what waits on the user, with each question's text; the tickets in
+Drawn, from the top: a strip per machine (load, memory, disk and Godot slots, with an alert when memory or disk is short
+or the machine is silent, and what occupies it: each running Godot as tests, screenshots, bake, import or game, the
+recorded jobs and the package); tiles with the main counts; what waits on the user, with each question's text; the tickets in
 flight by kind and phase; the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line,
 each ticket opening into its priority, stage, creation date, owner, slices and goal; the landing glass (landing now at
 the bottom, the queue above it, checked branches nobody took on top); the sessions with their role and last event; the
