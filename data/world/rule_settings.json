@@ -211,6 +211,7 @@
   "inside_rooms": 6,
   "inside_floor": 0.2,
   "tower_cells": 2,
+  "stacked_storeys": 3,
   "model_cells": 2,
   "stairwell_spot": 5.0,
   "vertical_scales": [
@@ -237,7 +238,8 @@
    "inside_spot": "L-12: the square, in room units, a space stands in inside its front room when the cell across is taken",
    "inside_rooms": "L-12: the most rooms of a building drawn as a miniature inside its front room",
    "inside_floor": "L-12: and the smallest scale it may be drawn at there",
-   "tower_cells": "L-13: the most cells a tower's storeys may span and still be drawn as the model of a tower",
+   "tower_cells": "L-13: the most cells a space's stacked storeys may span across and still count as stacked in one place (stacked_storeys)",
+   "stacked_storeys": "MAPEDIT.1377/1387/1397: a space this many storeys high or more within tower_cells is an instance (a portal), whatever its kind",
    "model_cells": "L-13: the most cells a model standing for a space takes across and out from its front room's side",
    "stairwell_spot": "L-14: the marker a space entered by a way up or down stands as at its front room's stairwell, in room units",
    "vertical_scales": "L-14: the scales a space entered by a way up or down is tried at, largest first",

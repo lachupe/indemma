@@ -136,15 +136,15 @@
 			"portals": {
 				"map:120584 east": {
 					"at": [
-						215.2,
+						215.3,
 						-105.0
 					],
 					"size": [
-						0.6,
-						1.0
+						0.4,
+						0.7
 					],
 					"facing": 270.0,
-					"evidence": "MAPEDIT.518 (the user, 2026-11-07: \"turns out this room is taken in the world and the icon for the village has to me placed west and squeezed in\"): South Downs 120595 (216,-105) is a room of the world, so the farm's model no longer stands over it: it is squeezed into the east half of Hills before a Gate 120584 (214.9 to 215.5), 0.6 wide, west of 120595. Undo: drop this line (spec hand-20261107-greenway)"
+					"evidence": "MAPEDIT.518 (the user, 2026-11-07: \"turns out this room is taken in the world and the icon for the village has to me placed west and squeezed in\"): South Downs 120595 (216,-105) is a room of the world, so the farm's model no longer stands over it: it is squeezed into the east half of Hills before a Gate 120584 (214.9 to 215.5), 0.6 wide, west of 120595. MAPEDIT.1374 (the user, 2026-12-08, at Hills before a Gate 120584: \"make the icon smaller a a bit more to the east\"): 0.4 by 0.7 (was 0.6 by 1.0), centred 215.3 (was 215.2), its east edge still at 215.5 against South Downs 120595. Undo: drop this line (spec hand-20261107-greenway)"
 				}
 			},
 			"name": "Expansive Farmhouse",

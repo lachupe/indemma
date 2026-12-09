@@ -337,5 +337,22 @@ func check_level_and_dark_tower() -> void:
 	check(map.layout.cell_of("7") == Vector3i(5, 5, 1) and RectIndex.level_of(map.layout, "7") == 1,
 		"A room of the world a hand put a storey up is on that level for the distant map: %s, %d" % [map.layout.cell_of("7"), RectIndex.level_of(map.layout, "7")])
 	var tower: Dictionary = map.layout.space(&"tower:dark")
-	check(tower.get("display") == "portal" and tower.get("display_by") == "a tower" and tower.get("kind") == "dark_tower",
-		"A hand's dark tower of three storeys stacked in a cell is drawn as the model of a tower: %s by %s" % [tower.get("display"), tower.get("display_by")])
+	check(tower.get("display") == "portal" and tower.get("display_by") == LayoutPlacement.STACKED and tower.get("kind") == "dark_tower",
+		"A hand's dark tower of three storeys stacked in a cell is an instance: %s by %s" % [tower.get("display"), tower.get("display_by")])
+	check_stacked_of_any_kind()
+
+func check_stacked_of_any_kind() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"east": "80"})
+	add_room(map, "80", Vector3i(30, 30, 0), "INDOORS", {"west": "1", "up": "81"}, {"sundeath": "NO_SUNDEATH"}, "A Cellar")
+	add_room(map, "81", Vector3i(31, 30, 0), "INDOORS", {"down": "80", "up": "82"}, {"sundeath": "NO_SUNDEATH"}, "A Hall")
+	add_room(map, "82", Vector3i(32, 30, 0), "INDOORS", {"down": "81"}, {"sundeath": "NO_SUNDEATH"}, "A Loft")
+	add_room(map, "83", Vector3i(30, 31, 0), "INDOORS", {"west": "84"}, {"sundeath": "NO_SUNDEATH"}, "A Shop")
+	add_room(map, "84", Vector3i(29, 31, 0), "FIELD", {"east": "83"})
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"house:stack": {"rooms": ["80", "81", "82"], "front": "1 east", "origin": "hand"},
+		"house:flat": {"rooms": ["83"], "front": "84 east", "origin": "hand"}}), null, {})
+	var stack: Dictionary = map.layout.space(&"house:stack")
+	check(stack.get("display") == "portal" and stack.get("display_by") == LayoutPlacement.STACKED,
+		"Any space of three storeys stacked in one place is an instance, whatever its kind (%s): %s by %s" % [stack.get("kind"), stack.get("display"), stack.get("display_by")])
+	var flat: Dictionary = map.layout.space(&"house:flat")
+	check(flat.get("display_by") != LayoutPlacement.STACKED, "and a space of one storey is not: %s by %s" % [flat.get("display"), flat.get("display_by")])

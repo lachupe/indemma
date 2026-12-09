@@ -79,6 +79,7 @@ var inside_spot: float = 7.0
 var inside_rooms: int = 6
 var inside_floor: float = 0.2
 var tower_cells: int = 2
+var stacked_storeys: int = 3
 var model_cells: int = 2
 var stairwell_spot: float = 5.0
 var vertical_scales: Array[float] = [1.0, 0.9, 0.8, 0.75, 2.0 / 3.0, 0.6, 0.5, 0.4, 1.0 / 3.0, 0.3, 0.25]
@@ -196,6 +197,7 @@ const KEYS: Dictionary[String, String] = {
 	"layout.inside_rooms": "inside_rooms",
 	"layout.inside_floor": "inside_floor",
 	"layout.tower_cells": "tower_cells",
+	"layout.stacked_storeys": "stacked_storeys",
 	"layout.model_cells": "model_cells",
 	"layout.stairwell_spot": "stairwell_spot",
 	"layout.vertical_scales": "vertical_scales",

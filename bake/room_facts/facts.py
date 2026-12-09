@@ -124,6 +124,8 @@ def room_of(w, rid):
         "many_buildings": p.many_buildings(w, rid),
         "over_lava": p.over_lava(w, rid),
         "over_water": p.over_water(w, rid),
+        "bridge": p.is_bridge(w, rid),
+        "water_under": p.water_under(w, rid),
         "water_kind": p.water_kind(w, rid),
         "water_kinds": p.water_kinds(w, rid),
         "water_edges": p.water_edges(w, rid),

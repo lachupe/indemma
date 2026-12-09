@@ -44,16 +44,6 @@
 			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8466, 8467 and 8464 can take their place in the world. Right north of 8278\"): On the Side of a Mountain in the world, east of Perilous Path 8466 as in MMapper; the Smelly Cave's instance (111100, \"should stay its own instance. its a cave\") keeps its Portal on its east side. Undo: drop this line"
 		},
 		{
-			"room": "map:8463",
-			"frame": "",
-			"at": [
-				458.0,
-				-52.0,
-				0.0
-			],
-			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8463 probably too. May be squeezed in, may full size. May be keep it as an instance.\"): A Deep Valley in the world at full size, directly north of Perilous Path 8466 as in MMapper; the cell was empty (between 8466 and Shady Place at 458,-51), so no squeeze. Undo: drop this line"
-		},
-		{
 			"room": "map:8469",
 			"frame": "",
 			"at": [
