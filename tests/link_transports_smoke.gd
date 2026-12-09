@@ -108,6 +108,10 @@ func same_packages() -> void:
 		transport.feed_from_mud(session.slice(i, mini(i + 37, session.size())))
 	transport.clock.advance(0.4)
 	core_link.process_frame_work(0.0)
+	transport.written.clear()
+	core_link.send_command("north")
+	check(transport.written.get_string_from_utf8().contains("north"),
+		"a command sent is MUME's bytes written in the same call, before the link's next frame: %s" % [transport.written.get_string_from_utf8()])
 	transport.mud_closed("MUME closed the connection")
 	var kinds: Dictionary = {}
 	for entry: Array in by_core:

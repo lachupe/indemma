@@ -4748,6 +4748,46 @@
    "state": "settled"
   },
   {
+   "id": "input.send_delay",
+   "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the embedded core's bytes written to MUME's socket): the last 512 sends' median, 95th and worst, and how many left a frame after their input; at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
+   "readers": [
+    "src/runtime/core/frame_budget.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/input_output_delay_smoke.gd",
+    "tests/test_perf_tour.py"
+   ],
+   "drawn_check": "tests/input_output_delay_smoke.gd (a typed line's commands reach the transport in the frame of its key press and are measured once; the meter's median, 95th, worst, late count and warning); tests/link_transports_smoke.gd (a command sent is MUME's bytes written in the same call)",
+   "ticket": "PERF.64",
+   "state": "settled"
+  },
+  {
+   "id": "output.show_delay",
+   "sees": "how long the client takes from the game's output read (MUME's bytes off the socket, or a package handed to the link) to the frame drawn with it (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst; packages left for the next frame by the link's frame budget count from their arrival; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
+   "readers": [
+    "src/runtime/core/frame_budget.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/input_output_delay_smoke.gd",
+    "tests/test_perf_tour.py"
+   ],
+   "drawn_check": "tests/input_output_delay_smoke.gd (a package's text is set in the call that hands it in and drawn with that frame; a frame's sample runs from its first arrival to its drawing; a backlog counts from its arrival)",
+   "ticket": "PERF.64",
+   "state": "settled"
+  },
+  {
    "id": "render.scale",
    "sees": "the share of the window the main view's 3D is drawn at this frame, and how it is scaled up (FSR 1 below 100 % on Forward+, bilinear otherwise): the Render scale setting as the ceiling, lowered a step of the menu's shares (floor 50 %) by Dynamic resolution while the main view's GPU time is over the frame's budget",
    "stage": "game runtime",
