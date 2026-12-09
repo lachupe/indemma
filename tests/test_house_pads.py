@@ -110,7 +110,7 @@ class Hilltop(unittest.TestCase):
                  room("2", 4, 5, 14.5, (("south", "1"),)), room("3", 4, 3, 14.5, (("north", "1"),)),
                  room("4", 3, 4, 14.5, (("east", "1"),)), room("5", 5, 4, 14.5, (("west", "1"),))]
         inputs = sb.synthetic(cls.box, rooms, land=12.0)
-        inputs["map"]["1"]["house_model"] = CABIN
+        inputs["map"]["1"]["house_floor"] = True
         inputs["houses"] = [{"rooms": ["1"], "model": CABIN, "front": {"room": "1", "dir": "north", "to": "2", "door": True}}]
         cls.result = sb.build(inputs, "quick", 2, lambda m: None)
         cls.doc = cls.result["document"]

@@ -31,6 +31,7 @@ import gem_spec  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
 from bake import folk, town_houses  # noqa: E402
+from bake.sides import door_models  # noqa: E402
 
 from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 FILL_MOST = 3.1                 # bake/building_fronts.py: the most a footprint's land is filled
@@ -171,6 +172,25 @@ def in_place_model(row, culture, state, hobbit, chosen=""):
         return TOWERS["numenorean" if culture in ("dunadan", "numenorean", "arnor") else "plain"]
     name, _why = type_of(row, culture, state, hobbit)
     return model_path(name) if name else ""
+
+
+OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+
+def standing(model, way, members, rooms):
+    inside = set(members)
+    ways = [(m, d, sorted(set(t) - inside, key=lambda other: (len(other), other))[0]) for m in members for d, t, _f in rooms[m]["exits"]
+            if d in OPPOSITE and set(t) - inside]
+    ways.sort(key=lambda found: (len(found[0]), found[0], door_models.model_doors.SIDES.index(found[1])))
+    front = next(({"room": m, "dir": d, "to": to, "door": False} for m, d, to in ways if way and to == way[0] and d == OPPOSITE[way[1]]), {})
+    return door_models.fit(model, front, ways, members[0], door_models.family(model))
+
+
+def type_named(path):
+    name = path.rsplit("/", 1)[-1].removesuffix(".glb")
+    if name in house_models.MODELS and model_path(name) == path:
+        return name
+    return next((kind for kind in PIECE_TYPES if model_path(kind) == path), "")
 
 
 def icon_of(name):
@@ -503,10 +523,11 @@ def run(world, shire=False):
             """The row drawn where it stands, or refused where it has no model or is no building with kit walls (one drawn with its model already keeps it)."""
             model = in_place_model({"names": names, "kind": r["kind"], "rooms": members}, culture, state, hobbit, chosen.get(members[0], "")) if (
                 walled or r["drawn"] == "model") and not reason.startswith(EXCEPTIONS) else ""
-            if model:
-                row.update(status="in place", why=reason, model=model)
+            stood = standing(model, house_spaces.main_way_of(members, rooms, floors), members, rooms) if model else {"model": "", "by": ""}
+            if stood["model"]:
+                row.update(status="in place", why=reason, model=stood["model"])
             else:
-                row.update(status="refused", why=reason)
+                row.update(status="refused", why="; ".join(part for part in (reason, stood["by"]) if part))
         city = next((in_city[m] for m in members if m in in_city), None)
         if city and not shire:      # FEAT.116, ADR 0128: no cottage model in a city; its building stays its own roofed rooms
             row.update(status="refused", why="a building of the city of %s: no cottage in a city (bake/town_houses.py); its town house is %s" % (
@@ -544,6 +565,10 @@ def run(world, shire=False):
         why = why or stacked_on_land(members, rooms, positions) or (doorstep_taken(members, way, rooms, layer_rooms) if not space and not shire else "")
         if not why and space and space not in pilot_spaces:
             why = drawn_on_land(members, realised)
+        if not why and kind_type != TOWER:
+            stood = standing(model_path(kind_type), way, members, rooms)
+            kind_type = type_named(stood["model"])
+            why = "" if kind_type else stood["by"] if not stood["model"] else "the model that offers its doorways (%s) is no house type" % stood["model"]
         if why:
             stands(why)
             continue

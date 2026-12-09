@@ -147,7 +147,7 @@ class Fixture:
             ("people.json",), ("no_land", "front_stairs.json"), ("settle_input.json",), ("found.json",)))
         write_json(people, cls.people)
         write_json(stairs, {})
-        write_json(settle, {"natural": {}, "house_floors": {}, "deck_fronts": {}})
+        write_json(settle, {"natural": {}, "house_floors": [], "deck_fronts": {}})
         write_json(found, cls.found)
         argv = ["--map", cls.map, "--arda", cls.arda, "--settle", settle, "--found", found, "--story-passes", str(len(PASSES)),
                 "--edges", os.path.join(work, "edges.json.gz"), "--front-stairs", stairs, "--people", people, "--tile-pieces", "land",
