@@ -279,26 +279,48 @@ NECK_PAST = 0.5
 
 
 def necks(place, storey):
-    """[(side (x0, y0, x1, y1), window (x0, y0, x1, y1), half)] in plan units: the rock the shell closes along the side of a shell room on
+    """[(side (x0, y0, x1, y1), [window (x0, y0, x1, y1)], half)] in plan units: the rock the shell closes along the side of a shell room on
     `storey` that a level way leaves through a framed window (way_records.framed_windows(): a door, a gate, an arch), `half` its band's
-    half thickness (the window's depth, at least RIB_HALF), open only over the window (MAPEDIT.1405: an arch 2.7 wide stood loose in a
-    hollow 7.6 wide). A way into a built room is not one: the room's own kit and the shell's jambs close that side (closing_rows())."""
-    out = []
-    for k, side, window, far in getattr(place, "windows", []):
+    half thickness (the window's depth, at least RIB_HALF), open over every window on that side's line (MAPEDIT.1405: an arch 2.7 wide
+    stood loose in a hollow 7.6 wide): its own, the face across it (a row's two faces may stand apart), and every other way's on the line,
+    a plain one's (way_records.plain_windows(): the shell's own tube) over its whole stretch, so no way on the side is closed by another's
+    frame. Between two shell rooms the band stands across the side; at a way out of the shell it stands inside the room, so the way's
+    end past the side (way_end()) stays as the step cut it. A way into a built room is not one: the room's own kit and the shell's jambs
+    close that side (closing_rows())."""
+    framed = [(k, side, window, far, True) for k, side, window, far in getattr(place, "windows", [])]
+    plain = [(k, side, window, far, False) for _key, _face, k, side, window, far in getattr(place, "plain", [])]
+    spans = []
+    for k, side, window, far, is_framed in framed + plain:
         r = place.rooms.get(k)
-        if r is None or r.storey != storey or side not in R.STEP or into_built(place, k, far) is not None:
+        if r is None or r.storey != storey or side not in R.STEP:
             continue
         (cx, cy), (hx, hy) = r.centre, r.half
         dx, dy = R.STEP[side]
         wx, wy = r.way_frame.in_plan(window.get("at") or (0.0, 0.0))
-        w = r.way_frame.shape(float(window["width"])) / 2.0
-        half = max(float(window.get("depth") or 0.0) / 2.0, RIB_HALF)
-        if dx:
-            x = cx + dx * hx
-            out.append(((x, cy - hy, x, cy + hy), (x - half - NECK_PAST, wy - w, x + half + NECK_PAST, wy + w), half))
+        if is_framed:
+            w = r.way_frame.shape(float(window["width"])) / 2.0
         else:
-            y = cy + dy * hy
-            out.append(((cx - hx, y, cx + hx, y), (wx - w, y - half - NECK_PAST, wx + w, y + half + NECK_PAST), half))
+            w = (hy / r.way_frame.dims[1]) if dx else (hx / r.way_frame.dims[0])
+        line = cx + dx * hx if dx else cy + dy * hy
+        spans.append((k, side, far, is_framed, bool(dx), line, (wy - w, wy + w) if dx else (wx - w, wx + w), window))
+    out = []
+    for k, side, far, is_framed, upright, line, _span, window in spans:
+        r = place.rooms[k]
+        if not is_framed or into_built(place, k, far) is not None:
+            continue
+        (cx, cy), (hx, hy) = r.centre, r.half
+        half = max(float(window.get("depth") or 0.0) / 2.0, RIB_HALF)
+        lo, hi = (cy - hy, cy + hy) if upright else (cx - hx, cx + hx)
+        opens = [(a, b) for _k, _s, _f, _fr, up, at, (a, b), _w in spans if up == upright and abs(at - line) < 1e-6 and b > lo and a < hi]
+        o = place.rooms.get(str(far))
+        across = o is not None and o.shell and o.storey == storey and R.shared_side(r, o) is not None
+        dx, dy = R.STEP[side]
+        mid = line if across else line - (dx if upright else dy) * half
+        a0, a1 = sorted((mid - half - NECK_PAST, mid + half + NECK_PAST)) if across else sorted((line + (dx if upright else dy) * NECK_PAST, line - (dx if upright else dy) * (2.0 * half + NECK_PAST)))
+        if upright:
+            out.append(((mid, lo, mid, hi), [(a0, a, a1, b) for a, b in opens], half))
+        else:
+            out.append(((lo, mid, hi, mid), [(a, a0, b, a1) for a, b in opens], half))
     return out
 
 
@@ -371,7 +393,7 @@ class StoreyField:
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
         self.necks = necks(place, storey)
         self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
-        self.prepared += [side for side, _window, _half in self.necks]
+        self.prepared += [side for side, _windows, _half in self.necks]
         self.secret_lines = [stub_line(place.rooms[k], d) for k, d, _, _ in place.secrets if k in ids]
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], cut[2]) if cut is not None else (None, None)
@@ -569,8 +591,8 @@ class StoreyField:
             d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
         for x0, y0, x1, y1 in self.guarded():
             d = np.minimum(d, segment(px, py, x0, y0, x1, y1) - WALK_CLEAR)
-        for side, window, half in self.necks:
-            d = np.maximum(d, np.minimum(half - segment(px, py, *side), outline_rect(px, py, *window)))
+        for side, windows, half in self.necks:
+            d = np.maximum(d, np.minimum(half - segment(px, py, *side), np.min([outline_rect(px, py, *w) for w in windows], axis=0)))
         for box in self.collars:
             d = np.minimum(d, collar_field(px, py, box))
         for r in self.built:
