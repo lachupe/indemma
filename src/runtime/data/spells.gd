@@ -6,6 +6,9 @@ const NEUTRAL: String = "neutral"
 const TARGET: String = "target"
 const SELF: String = "self"
 const AREA: String = "area"
+const GROUPS: PackedStringArray = ["light", "shadow", "fire", "lightning", "frost", "earth", "force", "bane", "mind",
+	"ward", "mend", "sight", "travel", "make"]
+const OTHER: String = "other"
 
 static func rows() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict_of(TABLE.data), "spells")
@@ -41,5 +44,12 @@ static func class_of(word: String) -> String:
 static func aim_of(word: String) -> String:
 	return TypedRead.text(row(word), "aim", TARGET)
 
+static func group_of(word: String) -> String:
+	return TypedRead.text(row(word), "group", OTHER)
+
+static func shaman_level_of(word: String) -> int:
+	return TypedRead.int_of(row(word), "shaman", -1)
+
 static func identity(word: String) -> Dictionary:
-	return {"spell": named(word), "school": school_of(word), "level": level_of(word)}
+	return {"spell": named(word), "school": school_of(word), "level": level_of(word), "group": group_of(word),
+		"class": class_of(word)}

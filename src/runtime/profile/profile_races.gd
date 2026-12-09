@@ -51,6 +51,18 @@ func stand_in_body() -> String:
 func race(id: String) -> Dictionary:
 	return find(races, id)
 
+static func standing(table: ProfileRaces, status: Dictionary, profile: Dictionary) -> Dictionary:
+	var found: String = ""
+	for word: String in [str(status.get("race", "")), str(status.get("subrace", ""))]:
+		if found.is_empty() and not word.is_empty():
+			found = table.race_for_mume(word) if table != null else word.strip_edges().to_lower()
+	if found.is_empty():
+		found = str(profile.get("race", ""))
+	var side: String = str(table.race(found).get("side", "")) if table != null and not found.is_empty() else ""
+	if side.is_empty():
+		side = str(profile.get("side", ""))
+	return {"race": found, "side": side}
+
 func side(id: String) -> Dictionary:
 	return find(sides, id)
 

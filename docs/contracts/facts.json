@@ -5957,7 +5957,7 @@
   },
   {
    "id": "spell.identity",
-   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the family of its look and its sound) and its aim (self, target or area: whether the caster throws it, FEAT.527): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
+   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the family of its look and its sound) its aim (self, target or area: whether the caster throws it, FEAT.527), its group (one of 14, what it is for its sound, FEAT.542) and the level an orc shaman learns it at: the colour and size of its effects and the school, level, group and class its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school, spell-to-level or spell-to-group map",
    "stage": "game runtime",
    "owner": "src/runtime/data/spells.gd",
    "record": "data/spells/spells.json",
@@ -6004,6 +6004,16 @@
      "allow": [],
      "known": [],
      "removed_by": "FEAT.536"
+    },
+    {
+     "pattern": "[\"']group[\"']\\s*:",
+     "paths": [
+      "src/runtime/world/fx_*.gd",
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.542"
     }
    ],
    "guards": [
@@ -6013,6 +6023,64 @@
    ],
    "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell)",
    "ticket": "FEAT.536",
+   "state": "settled"
+  },
+  {
+   "id": "cast.voice",
+   "sees": "whose voice a cast sounds in (elven, west, orc, black, fell, plain; FEAT.542): the player's by their race (Char.StatusVars race/subrace through the race table, else the profile), another player's by a race word in the name the fight lines give, else Room.Chars type (ally: the player's side's default, enemy: the other side's), a mob's by MobDatabase race and side, a caster with no figure by the name rule, else plain. Carried to FxPlayer.sounded as the voice fact; the sound engine reads only that",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/caster_voice.gd",
+   "record": "data/spells/voices.json",
+   "readers": [
+    "src/runtime/world/combat_director.gd:play_fx",
+    "src/runtime/world/fx_player.gd:play"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "voices\\.json",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "tools/**/*.py"
+     ],
+     "allow": [
+      "src/runtime/world/caster_voice.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.542"
+    },
+    {
+     "pattern": "[\"']voice[\"']\\s*[:\\]]",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/combat_director.gd",
+      "src/runtime/world/fx_player.gd",
+      "src/runtime/world/caster_voice.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.542"
+    },
+    {
+     "pattern": "[\"']elven[\"']",
+     "paths": [
+      "src/runtime/world/fx_*.gd",
+      "src/runtime/world/combat_*.gd",
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.542"
+    }
+   ],
+   "guards": [
+    "tests/caster_voice_smoke.gd",
+    "tests/test_spell_table.py"
+   ],
+   "drawn_check": "tests/spell_sounds_smoke.gd (every FxPlayer.sounded facts dictionary of the fight carries group, class, voice and strained, the voice one of the table's; the player's cast begun or broken under the sun is strained) and tests/caster_voice_smoke.gd (in a fight room with the mob database: an orc mob's gather sounds orc, an elf elven, an unknown plain, an enemy player by type, the player's own race over any name)",
+   "ticket": "FEAT.542",
    "state": "settled"
   },
   {
