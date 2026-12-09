@@ -178,3 +178,14 @@ machines (Validation above).
 Done (the user: "we forgot handovers, i guess"): `tools/status.py note --topic=TOPIC TEXT` writes a session's state
 note as an event and `notes [TOPIC]` reads it back; the board has a "topics" block with each topic's lead sessions
 (from `hello`) and last note. Topics are still names in events, not records; that is the topics slice.
+
+## Slice 4 (2026-12-09, branch feat/status-page-583, on top of slice 3)
+
+The user, 2026-12-09, on the per-prompt hook of slice 2: "FIne with me. Is that cost per prompt in time only or in
+tokens too?" and, told it costs the unread lines with every prompt until acknowledged, "Sounds ok to me, lets try it
+this way". Asked "Shall I pull the page forward and start it now?": "Yes".
+
+Done (step 2, read-only): `tools/status.py page` serves the board's blocks as a page on the machine itself
+(127.0.0.1:8583) or writes it once (`--out`); `tools/status_page.py`; the board's text and the page come from the same
+blocks. Not done: the buttons (ack, take this, land this); a host that is not the test machine alone; phone access
+(step 3; the user asked about ssh with a key from the phone, a port forward fits the page as built).

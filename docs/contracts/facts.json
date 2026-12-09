@@ -6455,7 +6455,8 @@
     "tools/status_board.py:slices",
     "tools/status_board.py:lost",
     "tools/status_messages.py:unread",
-    "tools/status_messages.py:unanswered"
+    "tools/status_messages.py:unanswered",
+    "tools/status_page.py:page"
    ],
    "mirrors": [],
    "forbid": [],

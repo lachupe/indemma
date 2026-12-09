@@ -230,7 +230,7 @@ def event_line(event: dict) -> str:
     return f"{clock(event['at'])} {event['machine']} [{who}] {event['kind']}: {brief(rest, 110)}"
 
 
-def render(board: dict, now: datetime.datetime, since: datetime.datetime | None = None, rows: int = 8) -> str:
+def lines(board: dict, now: datetime.datetime, since: datetime.datetime | None = None, rows: int = 8) -> list[str]:
     out = [f"Indemma status, {now.astimezone().strftime('%Y-%m-%d %H:%M')}; main {board['main']}"]
     out += [f"  NOTE: {note}" for note in board["notes"]]
     waits = waits_on_user(board["records"])
@@ -305,4 +305,18 @@ def render(board: dict, now: datetime.datetime, since: datetime.datetime | None 
         fresh = [e for e in board["events"] if status_store.moment(e["at"]) >= since]
         out.append(f"\n== since {since.astimezone().strftime('%m-%d %H:%M')}: {len(fresh)} event(s)")
         out += [f"  {event_line(e)}" for e in fresh[-rows * 5:]]
-    return "\n".join(out)
+    return out
+
+
+def blocks(board: dict, now: datetime.datetime, since: datetime.datetime | None = None, rows: int = 8) -> list[tuple[str, list[str]]]:
+    found: list[tuple[str, list[str]]] = [("", [])]
+    for line in lines(board, now, since, rows):
+        if line.startswith("\n== "):
+            found.append((line[4:], []))
+        else:
+            found[-1][1].append(line)
+    return found
+
+
+def render(board: dict, now: datetime.datetime, since: datetime.datetime | None = None, rows: int = 8) -> str:
+    return "\n".join(lines(board, now, since, rows))

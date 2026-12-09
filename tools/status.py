@@ -4,6 +4,8 @@
     tools/status.py board [--since=HOURS] [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, slices in flight, machines and
                                       sessions, the last landings, the lost items and what happened since the last look
+    tools/status.py page [--port=N] [--bind=ADDRESS] [--out=FILE]
+                                      the board as a page: served on this machine (127.0.0.1:8583), or written once
     tools/status.py lost [--no-fetch] the lost items alone
     tools/status.py event KIND [KEY=VALUE ...]
                                       one event of this machine (the tools call it; the branch and commit of the folder
@@ -299,6 +301,25 @@ def board(named: dict, only_lost: bool = False) -> int:
     return 0
 
 
+def page(named: dict) -> int:
+    import status_board
+    import status_page
+    rows = int(named.get("rows", 12))
+    if isinstance(named.get("out"), str):
+        now = store.now()
+        text = status_page.page(status_board.collect(fetch=not named.get("no-fetch")), now, now - datetime.timedelta(hours=24), rows)
+        Path(named["out"]).write_text(text)
+        return 0
+    bind, port = str(named.get("bind", status_page.BIND)), int(named.get("port", status_page.PORT))
+    served = status_page.server(status_page.Source(rows=rows), bind, port)
+    print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
+    try:
+        served.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
 def main(argv: list[str]) -> int:
     if not argv:
         print(__doc__, file=sys.stderr)
@@ -332,6 +353,8 @@ def main(argv: list[str]) -> int:
         return 0 if ok else 1
     if command == "setup":
         return setup(named)
+    if command == "page":
+        return page(named)
     if command in ("board", "lost"):
         return board(named, only_lost=command == "lost")
     print(__doc__, file=sys.stderr)
