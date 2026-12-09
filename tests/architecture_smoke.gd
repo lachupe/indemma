@@ -241,6 +241,7 @@ const OWNERS: Dictionary[String, String] = {
 	"kit_read": "res://src/runtime/render/kit_load.gd",
 	"model_read": "res://src/runtime/render/kit_load.gd",
 	"blocking_load": "res://src/runtime/render/kit_load.gd",
+	"thread_pause": "res://src/shared/core/threads.gd",
 	"window_internal": "res://src/runtime/world/map_window.gd",
 	"session_parse": "res://src/runtime/session/session_state.gd", "package_gate": "res://src/runtime/session/session_state.gd",
 	"fake_link": "res://src/runtime/session/offline_link.gd",
@@ -256,7 +257,7 @@ const OWNERS: Dictionary[String, String] = {
 const COUNTED_DIRS: Dictionary[String, Array] = {
 	"json_read": ["res://src/"], "json_parse_string": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
 	"profile_write": ["res://src/"], "window_internal": ["res://src/"], "space_anchor": ["res://src/"],
-	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "model_read": ["res://src/"], "blocking_load": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
+	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "model_read": ["res://src/"], "blocking_load": ["res://src/"], "thread_pause": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
 	"room_id": ["res://src/"],
 	"audio_player": ["res://src/", "res://tools/"], "audio_server": ["res://src/", "res://tools/"],
 	"mmapper_map_identity": ["res://src/", "res://tools/"],
@@ -355,7 +356,8 @@ const KINDS: Dictionary[String, String] = {
 	"kit_read": "\\bResourceLoader\\.load_threaded_(?:request|get)\\(",
 	# PERF.11 (2026-12-04): every model file is read through KitLoad.scene() (in src/).
 	"model_read": "ModelTextures\\.load_scene\\(|(?:\\bResourceLoader\\.|[^_.A-Za-z0-9])load\\([^)]*\\)\\)?\\s*as\\s+PackedScene\\b",
-	"blocking_load": "\\bload_threaded_get\\(|(?:\\bResourceLoader\\.|[^_.A-Za-z0-9])load\\(|\\bOS\\.delay_(?:usec|msec)\\(|\\bforce_sync\\(|\\bKitLoad\\.settle\\(|\\bKitLoad\\.mode\\s*=(?!=)",
+	"thread_pause": "\\bOS\\.delay_(?:usec|msec)\\(",
+	"blocking_load": "\\bload_threaded_get\\(|(?:\\bResourceLoader\\.|[^_.A-Za-z0-9])load\\(|\\bforce_sync\\(|\\bKitLoad\\.settle\\(|\\bKitLoad\\.mode\\s*=(?!=)",
 	# ARCH.5 (2026-10-29): MMapper.Session.State is parsed once, by SessionState; a reader asks it, never the payload's `game`
 	# or `upstream`. The HUD does not subscribe to the router itself (hud_router): what it reads comes through the contexts.
 	"session_parse": "\\.get\\(\\s*\"(?:game|upstream)\"",
