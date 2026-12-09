@@ -393,6 +393,8 @@ func setup_link() -> void:
 	ports.ui.set_login_dialog(LoginDialog.new())
 	ports.ui.login_dialog().send = sink.send_login
 	ports.ui.login_dialog().may_send = func() -> bool: return sink.driving()
+	ports.ui.login_dialog().world_ready = ports.map.world_ready
+	ports.ui.login_dialog().world_progress = ports.map.start_progress
 	# "Remember me" (TODO 11.10): the flag only; MMapper keeps what it relays, in memory while it runs (ADR 0170).
 	ports.ui.login_dialog().remember = func(on: bool) -> void:
 		sink.send_package(Protocol.MMAPPER_SESSION_REMEMBER_LOGIN, {"remember": on})

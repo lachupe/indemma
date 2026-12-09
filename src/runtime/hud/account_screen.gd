@@ -1117,10 +1117,7 @@ func ready_to_play() -> bool:
 
 ## Play's words while it waits for the world ("Preparing the world · 62 %"), "" once it may play.
 func play_wait_words() -> String:
-	if ready_to_play():
-		return ""
-	var done: float = clampf(float(world_progress.call()) if world_progress.is_valid() else 0.0, 0.0, 0.99)
-	return "Preparing the world · %d %%" % floori(done * 100.0)
+	return Contexts.MapContext.wait_words(world_ready, world_progress)
 
 static func wait_words(seconds: int) -> String:
 	if seconds <= 0:
