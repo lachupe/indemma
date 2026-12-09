@@ -64,8 +64,8 @@ func run() -> void:
 	var fixed: Dictionary = store.update_identity(str(profile["slug"]), {"race": "orc", "sex": "female", "side": "shadow", "subrace": "x"})
 	check(fixed["race"] == "elf" and fixed["sex"] == "male" and str(fixed.get("side", "")) == str(profile.get("side", "")),
 		"an edit never changes race, sex or side (they stay as the profile was made)")
-	check(store.update_identity(str(profile["slug"]), {"character": "bad name"}).is_empty(), "invalid character edit is rejected")
-	check(store.load_profile(str(profile["slug"]))["class"] == "mage", "rejected edit leaves saved profile intact")
+	var renamed: Dictionary = store.update_identity(str(profile["slug"]), {"name": "Othername", "character": "Othername"})
+	check(renamed["name"] == profile["name"] and not renamed.has("character"), "an edit never changes the name: one name, the character's in MUME")
 	var frame := UnitFrame.new()
 	frame.set_profile("elf", "Avatartest", "male", "healer", identity)
 	check(frame.portrait.avatar_id == id, "unit frame receives explicit saved portrait through small integration hook")
@@ -86,7 +86,6 @@ func run() -> void:
 	check(memory_store.load_profile(str(editable["slug"]))["avatar_id"] == id, "cancelled edit does not save changes")
 	screen.edit_selected()
 	screen.visible = true
-	screen.character_field.text = "Anothername"
 	screen.avatar_picker.choose("")
 	var edits: Array[Dictionary] = []
 	var switches: Array[Dictionary] = []
@@ -95,7 +94,8 @@ func run() -> void:
 	screen.create_profile()
 	check(edits.size() == 1 and switches.is_empty(), "Save emits an edit rather than switching the played profile")
 	var changed: Dictionary = memory_store.load_profile(str(editable["slug"]))
-	check(changed["character"] == "Anothername" and changed["avatar_id"] == "", "edit form saves character and explicit silhouette choice")
+	check(not screen.name_field.editable and changed["name"] == editable["name"] and changed["avatar_id"] == "",
+		"the edit form keeps the name and saves the explicit silhouette choice")
 	body_portraits(linked)
 	screen.queue_free()
 	picker.queue_free()

@@ -135,7 +135,6 @@ func open_start(why: String = "") -> void:
 		editor.set_enabled(false)
 	ports.ui.end_peek()
 	ports.ui.viewport().gui_release_focus()
-	loading_panel.beside_of = screen
 	if ports.session.link.state != "disconnected":
 		phase = "connecting"
 		sync_map()

@@ -136,9 +136,8 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle(5)
-	# A store of its own, in memory, with a profile that plays Azazello under another name.
 	app.profiles = ProfileStoreScript.new("user://account_screen_smoke_nowhere", false)
-	var made: Dictionary = app.profiles.create({"name": "Aza", "character": "Azazello", "side": "shadow", "race": "orc",
+	var made: Dictionary = app.profiles.create({"name": "Azazello", "side": "shadow", "race": "orc",
 		"class": "warrior"})
 	check(not made.is_empty(), "a profile for Azazello is made (%s)" % app.profiles.error)
 	var screen: Control = app.account_screen
@@ -260,7 +259,7 @@ func run() -> void:
 	play.pressed.emit()
 	await settle()
 	check(link.sent.back() == "play Azazello", "Play sends `play Azazello`: %s" % [link.sent])
-	check(str(app.profile.get("name", "")) == "Aza", "and plays the profile that plays Azazello: %s" % app.profile.get("name", ""))
+	check(str(app.profile.get("name", "")) == "Azazello", "and plays Azazello's profile: %s" % app.profile.get("name", ""))
 
 	# -- Replies --
 	link.feed([["MMapper.Account.Reply", {"kind": "wait", "seconds": 360,
