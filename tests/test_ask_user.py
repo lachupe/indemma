@@ -29,7 +29,8 @@ class AskUser(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         (self.root / "tools").mkdir()
-        shutil.copy(ROOT / "tools/task_index.py", self.root / "tools/task_index.py")
+        for name in ("task_index.py", "status_store.py"):
+            shutil.copy(ROOT / "tools" / name, self.root / "tools" / name)
         write_record(self.root, "FEAT.1", "feature", status="needs-verification", stage="shots")
         write_record(self.root, "MAPEDIT.2", "mapedit", status="needs-verification", stage="shots")
         write_record(self.root, "FIX.3", "fix", stage="fixing")
