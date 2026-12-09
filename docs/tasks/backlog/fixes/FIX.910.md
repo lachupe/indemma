@@ -14,7 +14,7 @@ proven: "44a01ac9fc07 2026-12-07 error_ring_smoke"
 ## Goal and scope
 
 ErrorRing (src/runtime/core/error_ring.gd, FEAT.505 slice 5b) blanks quoted values and redacts machine folders, but a
-message that names a path without quotes keeps what is under user:// as it is. src/shared/core/io_queue.gd:363 and :376
+message that names a path without quotes keeps what is under user:// as it is. src/runtime/core/io_queue.gd:363 and :376
 push_warning("IoQueue: could not write %s (%s)") with the full path, and a profile's files sit under a folder named after
 the character; a bug ticket (ADR 0250) would then carry the character's name in `engine_errors`. Other unquoted values may
 do the same (found by the second review of feat/505b-logger-ring, 2026-12-04).

@@ -118,6 +118,22 @@ class ReadingsSound(unittest.TestCase):
         self.assertEqual(rs.place_of(cold), '')
         self.assertEqual(rs.place_of(reading('c', features=camp)), '')
 
+    def test_group_effects_and_bed(self):
+        group = {'id': 'g', 'members': ['mm:1', 'mm:2'], 'rims': [],
+                 'effects': [{'room': 'mm:1', 'kind': 'sound', 'what': 'bats squeaking in the dark', 'where': 'here',
+                              'source': 'stated'},
+                             {'room': 'mm:2', 'kind': 'water_motion', 'what': 'water dripping from the roof', 'where': 'here',
+                              'source': 'stated'},
+                             {'room': 'mm:2', 'kind': 'light', 'what': 'a faint glow', 'where': 'here', 'source': 'stated'}],
+                 'profile': {'bed': [{'kind': 'sound', 'what': 'a distant rushing stream', 'where': 'throughout'}]}}
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'groups.jsonl.gz')
+            with gzip.open(path, 'wt', encoding='utf-8') as f:
+                f.write(json.dumps(group) + '\n')
+            points = rs.group_points(path)
+        self.assertEqual(points['mm:1'], [['pt.bats', rs.AROUND, rs.LOUD], ['pt.stream', rs.AROUND, rs.FAINT]])
+        self.assertEqual(points['mm:2'], [['pt.stream', rs.AROUND, rs.FAINT]])
+
     def test_drawn_sources_never_in_the_table(self):
         drawn = ('waterfall', 'drips', 'fire', 'torches')
         made = reading('k', features=[('ambience', 'sound', {'source': s, 'side': 'north', 'loudness': 'loud'}, 'stated')

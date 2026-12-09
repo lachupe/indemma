@@ -1,18 +1,9 @@
-# ticket: FIX.45
 extends SceneTree
 
-# How deep the player's figure stands in a room's water (FIX.45, the user's live test 2026-10-03: in A Gravel-bedded
-# Creek, #5939, the figure "stands sunk in water up to the head"). On the real map through the explorer as the game
-# runs it: the body is put in each room asked, and once it stands still this prints, with the source of each, the
-# room's floor (the view's y), the ground drawn under the feet (TerrainSurface triangles, which in a room of water are
-# its surface), app.window.shaped.surface_at(), the land and the layout's numbers behind the floor, how the figure is in the
-# water (walker.room_water(), EntityView.water, swims(), the depth it is lowered by), and its feet, hips and head.
-#
-#   ./run.sh --headless --script tools/water_depth_probe.gd -- --map=/path/to/adra.xml [--rooms=5939,...]
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const Probe = preload("res://tools/figures_ground_probe.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const ROOMS: Array[String] = ["5939"]
 
@@ -47,7 +38,6 @@ func run() -> void:
 		print(describe(row))
 	quit(0)
 
-## Every room of `rooms`: the body put there and measured once it stands still; one row of numbers each.
 static func survey(tree: SceneTree, explorer: Node3D, rooms: Array[String]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id: String in rooms:
@@ -57,7 +47,6 @@ static func survey(tree: SceneTree, explorer: Node3D, rooms: Array[String]) -> A
 		explorer.navigator.request_room(id, true)
 		await Probe.settle(tree, explorer)
 		await Probe.still(tree, explorer)
-		# The body settles into the water over EntityView.FLOAT_SECONDS.
 		await tree.create_timer(EntityView.FLOAT_SECONDS + 0.3).timeout
 		out.append(measure(explorer, id, await drawn_bones(tree, explorer.actor)))
 		if explorer.actor.swims():
@@ -70,7 +59,6 @@ static func survey(tree: SceneTree, explorer: Node3D, rooms: Array[String]) -> A
 			await tree.create_timer(EntityView.FLOAT_SECONDS + 0.3).timeout
 	return out
 
-## The numbers for the body in room `id`; its head, hips and shoulders from `bones` where given (drawn_bones()).
 static func measure(explorer: Node3D, id: String, bones: Dictionary = {}) -> Dictionary:
 	var layout: MapLayout = explorer.catalogue.layout
 	var body: EntityView = explorer.actor
@@ -92,8 +80,8 @@ static func measure(explorer: Node3D, id: String, bones: Dictionary = {}) -> Dic
 	row["surface_of"] = layout.ground.ground_under(id)
 	row["elevation"] = layout.ground.raise_of(id)
 	row["land"] = layout.ground.at_cell(layout.cell_of(id))
-	row["water_level"] = MapElevation.water_level(layout, id)
-	row["under_bridge"] = LayoutLand.under_bridge(layout, id)
+	row["water_level"] = ElevationRead.water_level(layout, id)
+	row["under_bridge"] = LandRead.under_bridge(layout, id)
 	row["bridge"] = view.bridge if view != null else false
 	row.merge(bones if not bones.is_empty() else bone_heights(body))
 	row["clip"] = "" if body.animator == null else str(body.animator.current_animation if not str(body.animator.current_animation).is_empty() else body.animator.assigned_animation)
@@ -115,11 +103,6 @@ static func measure(explorer: Node3D, id: String, bones: Dictionary = {}) -> Dic
 		print("bones over the feet, unlowered: ", ", ".join(names))
 	return row
 
-## The world heights of the body's head, hips and shoulders bones as drawn: read in the skeleton's
-## skeleton_updated, after its modifiers. Read at any other time, a retargeted body's bones are as the
-## retarget left them, the hips at rest, before RetargetedBody's HipMotion carries the clip's hips over:
-## treading water that read the head 1.4 over where it was drawn (FIX.228). bone_heights() where the
-## body has no skeleton of its own, or none updates within a few frames.
 static func drawn_bones(tree: SceneTree, body: EntityView) -> Dictionary:
 	var skeleton: Skeleton3D = body.skeleton
 	if skeleton == null:
@@ -136,8 +119,6 @@ static func drawn_bones(tree: SceneTree, body: EntityView) -> Dictionary:
 		skeleton.skeleton_updated.disconnect(take)
 	return bone_heights(body)
 
-## The world heights of the body's head and hips bones, NAN where it has none, as the bones stand when asked
-## (drawn_bones() for the pose as drawn).
 static func bone_heights(body: EntityView) -> Dictionary:
 	var result: Dictionary = {"head": NAN, "hips": NAN, "shoulders": NAN}
 	var skeletons: Array[Node] = body.find_children("*", "Skeleton3D", true, false)

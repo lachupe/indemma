@@ -50,7 +50,7 @@ func load_on_thread(map_path: String) -> LayoutPipeline.LayoutResult:
 ## How many of the layout's spaces have their two ways one over the other.
 func meeting(layout: MapLayout) -> int:
 	var met: int = 0
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if bool(layout.space(id).get("ways_meet", false)):
 			met += 1
 	return met
@@ -93,14 +93,14 @@ func check_map(map_path: String) -> void:
 	var said: int = overlay.data.hash()
 	print("  ways prepared in %.0f ms (cold), asked alone again in %.0f ms (warm); the overlay's hash %.1f ms (%d)" % [
 		prepare_ms, alone_ms, (Time.get_ticks_usec() - started) / 1000.0, said])
-	var met: int = layout.seat_vertical(catalogue, overlay, prepared)
+	var met: int = LayoutSeat.seat_vertical(layout, catalogue, overlay, prepared)
 	check(bool(prepared.get("used", false)), "seat_vertical() takes the prepared ways (%.0f ms)" % layout.seat_ms)
 	check(met == expected_met and meeting(layout) == expected_met,
 		"as many ways meet as when it works them out itself: %d, %d" % [met, expected_met])
 	var seated_print: String = LayoutPipeline.fingerprint(second)
 	check(seated_print == expected_print, "the fingerprints are equal: %s" % seated_print.left(16))
 	# Seated since: the same ways are refused, and seating again changes nothing.
-	met = layout.seat_vertical(catalogue, overlay, prepared)
+	met = LayoutSeat.seat_vertical(layout, catalogue, overlay, prepared)
 	check(not bool(prepared["used"]) and met == expected_met and LayoutPipeline.fingerprint(second) == expected_print,
 		"ways prepared before a seating are refused after it, and seating again changes nothing")
 	# Each seated space's front Portal is where and what it stands as now (FEAT.105: the Portals listed again).
@@ -129,8 +129,8 @@ func check_map(map_path: String) -> void:
 	if moved == &"":
 		return
 	var record: Dictionary = layout.space(moved)
-	var anchor: String = SpaceEntries.front_room(record)
-	var way: String = SpaceEntries.front_stair(record)
+	var anchor: String = SpaceSchema.front_room(record)
+	var way: String = SpaceSchema.front_stair(record)
 	var was: Vector2 = LayoutPlacement.fit_in_units(record)["at"]
 	var recorded: Dictionary = Storeys.vertical_ways(catalogue, overlay, record)
 	var spot: Array = [-2.5, -3.5]
@@ -143,7 +143,7 @@ func check_map(map_path: String) -> void:
 	rooms[anchor] = placed
 	overlay.forget_resolved()
 	check(not Storeys.prepared_holds(layout, catalogue, overlay, fresh, seating), "ways prepared before the overlay changed do not hold")
-	layout.seat_vertical(catalogue, overlay, fresh)
+	LayoutSeat.seat_vertical(layout, catalogue, overlay, fresh)
 	var now: Vector2 = LayoutPlacement.fit_in_units(layout.space(moved))["at"]
 	var asked: Dictionary = Storeys.vertical_ways(catalogue, overlay, layout.space(moved))
 	check(not bool(fresh["used"]) and now.is_equal_approx(was)
@@ -155,14 +155,14 @@ func check_map(map_path: String) -> void:
 	else:
 		rooms[anchor] = kept
 	overlay.forget_resolved()
-	layout.seat_vertical(catalogue, overlay)
+	LayoutSeat.seat_vertical(layout, catalogue, overlay)
 	check(LayoutPipeline.fingerprint(second) == expected_print, "the entry taken back, the layout is as it was")
 	# Discovery mode on: its hidden exits are the main thread's, so nothing is prepared and nothing prepared holds.
 	var before: Dictionary = Storeys.prepare_vertical(catalogue, overlay)
-	catalogue.discovery.enabled = true
+	DiscoveryPolicy.of(catalogue).enabled = true
 	check(Storeys.prepare_vertical(catalogue, overlay).is_empty() and not Storeys.prepared_holds(layout, catalogue, overlay, before, seating),
 		"with Discovery mode on nothing is prepared, and ways prepared before do not hold")
-	catalogue.discovery.enabled = false
+	DiscoveryPolicy.of(catalogue).enabled = false
 	check_relayout(second, expected_print, expected_met)
 
 ## LayoutPipeline.relayout() of `loaded` on a thread, as MapExplorer.take_overlay_laid_out() runs it, not committed.

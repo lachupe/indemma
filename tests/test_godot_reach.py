@@ -84,17 +84,17 @@ class Reach(unittest.TestCase):
 
     def test_the_real_reach_is_deep_and_holds_the_entries(self):
         reach = manifest.godot_reach()
-        for rel in ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd", "bake/steps/ledge_input.gd", "src/shared/map/height/ground_ledges.gd", "project.godot"):
+        for rel in ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd", "bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "project.godot"):
             self.assertIn(rel, reach)
-        for rel in ("data/vocab/room_words.json", "data/door_models.json", "data/props/ways.json", "data/props/rules.json"):
-            self.assertIn(rel, reach, "the edge and settle steps read it")
+        for rel in ("data/vocab/room_words.json", "data/props/ways.json", "data/props/rules.json", "data/props/wall_kits.json"):
+            self.assertIn(rel, reach, "the layout and settle steps read it")
         self.assertGreater(len(reach), 100, "the one-level rule found 44; the full reach is the layout's whole closure")
         self.assertFalse([r for r in reach if r.startswith("tests/")], "the bake must not reach a test script")
-        direct = set(manifest.GODOT_CODE["settle"]) | {"src/shared/map/height/ground_ways.gd"}
+        direct = set(manifest.GODOT_CODE["settle"]) | {"bake/ground/ground_ways.gd"}
         self.assertTrue(reach - direct)
 
     def test_the_kinds_are_apart(self):
-        self.assertEqual(manifest.kind_of_path("src/shared/map/height/ground_ways.gd"), "godot")
+        self.assertEqual(manifest.kind_of_path("bake/ground/ground_ways.gd"), "godot")
         self.assertEqual(manifest.kind_of_path("tools/world_bake.py"), "bake")
         self.assertEqual(manifest.kind_of_path("src/runtime/hud/hud.gd"), "not")
 

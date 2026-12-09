@@ -36,21 +36,21 @@ func run() -> void:
 	AtomicFile.write_text(path, JSON.stringify(FILE, "\t", false) + "\n")
 	var overlay := MapOverlay.new()
 	var files: Array[String] = []
-	check(OverlayIO.load_files(overlay, files, map), overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	check(OverlayMerge.load_files(overlay, files, map), overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var story := HeightStory.new()
 	story.data = {"statements": [{"id": "HS.4", "held": true, "why": ""}]}
 	map.layout.story = story
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
 	ops.heights_path = path
-	var sel := GeometryOps.Selection.new()
+	var sel := EditSelection.new()
 	sel.body = "2"
 	sel.looked_at = "2"
 	var tunnel: GeometryOps.OpResult = ops.run("mselect mume:1010 mume:1011", sel)
 	var made: GeometryOps.OpResult = ops.run("snew The Tunnel", tunnel.selection)
 	check(made.ok, "the tunnel is made a space: %s" % made.message)
 	ops.write(made.diff)
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	ops.laid_out_again(map.layout)
 	sel.looked_at = "2"
 
@@ -95,14 +95,14 @@ func run() -> void:
 	print("Height commands smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-func step(ops: GeometryOps, line: String, sel: GeometryOps.Selection, what: String) -> GeometryOps.OpResult:
+func step(ops: GeometryOps, line: String, sel: EditSelection, what: String) -> GeometryOps.OpResult:
 	var result: GeometryOps.OpResult = ops.run(line, sel)
 	check(result.ok and not GeometryOps.diff_empty(result.diff), "%s: %s" % [what, result.message])
 	if result.ok:
 		ops.write(result.diff)
 	return result
 
-func refusals(ops: GeometryOps, sel: GeometryOps.Selection) -> void:
+func refusals(ops: GeometryOps, sel: EditSelection) -> void:
 	for pair: Array in [["mheight above", &"bad_args"], ["mheight below mume:1001", &"bad_args"], ["mheight above mume:1001 by -1", &"bad_args"],
 			["mheight level mume:1001 by 2", &"bad_args"], ["mheight at", &"bad_args"], ["mheight above mume:1002", &"invalid_value"],
 			["mheight above mume:1099", &"no_such_room"], ["mheight above mume:1010", &"not_in_frame"], ["mstorey", &"bad_args"], ["mstorey 1.5", &"bad_args"]]:
@@ -113,7 +113,7 @@ func refusals(ops: GeometryOps, sel: GeometryOps.Selection) -> void:
 	var result: GeometryOps.OpResult = ops.run("mstorey 1", inside)
 	check(not result.ok and result.code == &"not_in_frame", "mstorey of a room of a space is refused: %s %s" % [result.code, result.message])
 
-func storey(ops: GeometryOps, map: MapCatalogue, overlay: MapOverlay, sel: GeometryOps.Selection) -> void:
+func storey(ops: GeometryOps, map: MapCatalogue, overlay: MapOverlay, sel: EditSelection) -> void:
 	step(ops, "mstorey 1 -- the loft is up a storey", sel, "mstorey 1")
 	var list: Array = OpsHeights.statements(ops)
 	var last: Dictionary = list[list.size() - 1]
@@ -126,7 +126,7 @@ func storey(ops: GeometryOps, map: MapCatalogue, overlay: MapOverlay, sel: Geome
 		storeys += 1 if str((statement as Dictionary)["kind"]) == "storey" else 0
 	check(storeys == 1, "a second mstorey replaces the room's first: %d" % storeys)
 
-func planned(ops: GeometryOps, path: String, sel: GeometryOps.Selection) -> void:
+func planned(ops: GeometryOps, path: String, sel: EditSelection) -> void:
 	var before: String = FileAccess.get_file_as_string(path)
 	var plan: Dictionary = ops.plan(["mheight at 70"], sel)
 	check(bool(plan["ok"]), "a plan of mheight runs: %s" % [plan.get("steps", [])])

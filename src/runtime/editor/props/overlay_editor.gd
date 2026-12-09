@@ -1,60 +1,19 @@
 class_name OverlayEditor
 extends Node
 
-# Edits the overlay from inside the explorer: what stands in a room, where, and where the
-# room's own places are -- its ways up and down, the spots people stand on, the slots the rules
-# place props into.
-#
-# Everything it changes is an overlay entry, written the way a hand would write it, so that
-# what the editor did can be read, diffed and curated afterwards and nothing it knows is kept
-# anywhere else.
-#
-# It never loses why a thing is in the room. A prop the words earned stays one when a hand
-# moves it: the move is written under the room's `place`, keyed by the prop's id, and the prop
-# keeps its evidence. Taking one out is written under `remove`, adding one puts it in the room's
-# `hand` list, and only a prop a hand added, or one in a list a hand keeps, is edited where it
-# is written. So the room always says which of its things were scattered at random, read out
-# of its words, or put there by hand.
-#
-# Everything is placed in its room's own frame, never in world coordinates: east and north of
-# the room's middle, in room units. The room is the frame its things move with, as a room is
-# meant to stand in a subzone's frame later and a subzone in the world's, so the tools here
-# only ever ask a frame to convert a point, and never care how deep it sits or how it is scaled.
-# docs/current/editor-and-map-edits.md, "How an edit is written" says how rooms, subzones and special locations are meant to join in.
-#
-# The selection is data -- a room, and the id of one thing in it -- rather than a node, because
-# every edit rebuilds its room and the node that was selected is gone. Every change goes through
-# one undo stack, whichever control made it: this editor, the explorer's Indoor / outdoor
-# button, or Keep room props.
 
-## Something about the selection, the stack or the saved state changed; the panel follows it.
 signal changed
 
-## The grid a drag snaps to while Ctrl is held, in room units.
 const SNAP: float = 0.5
-## One turn by key or by the wheel while dragging, in degrees. Shift turns a quarter.
 const TURN: float = 15.0
-## How far the pointer must travel before a press becomes a drag, in pixels.
 const DRAG_THRESHOLD: float = 5.0
-## How near a place's handle the pointer must be to take it, in pixels.
 const HANDLE_REACH: float = 12.0
-## What positions are rounded to when written, so that a file does not fill with noise.
 const PRECISION: float = 0.01
-## Fields whose change stays inside the room. Anything else -- its walls, its sky, whether it
-## is a building -- reaches its neighbours and the distant map, and only rebuilding the whole
-## window puts that right.
 const ROOM_FIELDS: Array[String] = ["props", "add", "hand", "remove", "place", "fingerprints", "suppress", "curated", "note", "server_id", "ways"]
-## Fields that say where the room stands, how large and how high, which only laying the map out again
-## puts right; the prop editor rebuilds the room's window only.
 const LAYOUT_FIELDS: Array[String] = ["position", "local", "size", "elevation"]
-## The ids whose changes carry a fingerprint of what they were made to: those the words, the
-## readers and the accents number, which a change to the rules or the text can renumber.
 const FINGERPRINTED: Array[String] = ["baked", "reading", "seed"]
-## Where unsaved changes are kept against a crash. In the explorer's own user directory, which is
-## always writable whatever the overlay file is, and which a crash does not touch.
 const RECOVERY: String = "user://overlay-recovery.json"
 
-## Items the editor adds to the explorer's room menu.
 const ITEM_ADD_HERE: int = 101
 const ITEM_REMOVE: int = 102
 const ITEM_PIN: int = 103
@@ -62,34 +21,22 @@ const ITEM_UNPIN: int = 104
 const ITEM_RESET: int = 105
 const ITEM_SPOT_BASE: int = 120
 
-## The explorer: its catalogue, overlay, window and camera rig.
 var ctx: Contexts.EditorContext
 var enabled: bool = false
 var dirty: bool = false
-## Whether the selected room's places are drawn, and can be taken hold of.
 var show_places: bool = true
 var history := UndoRedo.new()
-## {"room": id}, with "item" -- a prop's id or a place's -- when one thing in it is selected.
 var selection: Dictionary = {}
-## Where "Add a prop here" was asked: {"room": id, "at": [east, north]}, or nothing.
 var add_target: Dictionary = {}
-## A press on the world, until it is released: where, and what was under it.
 var press: Dictionary = {}
-## While something is being dragged: what it is, its frame, and where it was taken hold of.
 var drag: Dictionary = {}
-## What the room menu was opened on, for the item chosen from it.
 var context: Dictionary = {}
 var marker := SelectionMarker.new()
 var panel := OverlayEditorPanel.new()
 var discard_dialog := ConfirmationDialog.new()
 var _pending_discard: Callable
-## How long after the last change the recovery file is written, in seconds: long enough that a
-## drag or a run of key presses is one write, short enough that a crash loses next to nothing.
 var recovery_delay: float = 2.0
-## The recovery file in use, or "" to keep none: the explorer sets RECOVERY when it may keep state
-## of its own, and a test run keeps its own file or none, never the one a real session left.
 var recovery_path: String = ""
-## The recovery file the dialog is offering: recovery_path, or the one kept aside by Later.
 var _offered: String = ""
 var _recovery_due: int = -1
 var recovery_dialog := ConfirmationDialog.new()
@@ -99,14 +46,12 @@ func _init() -> void:
 	panel.editor = self
 	panel.visible = false
 
-## The editor's port to the explorer (Contexts.EditorContext); given before _ready() by whoever adds the editor.
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts.editor
 
 func _ready() -> void:
 	marker.name = "SelectionMarker"
 	marker.visible = false
-	# A Node3D under a plain Node places itself in world space, which is what the marks want.
 	add_child(marker)
 	discard_dialog.title = "Unsaved overlay changes"
 	discard_dialog.ok_button_text = "Discard changes"
@@ -117,8 +62,6 @@ func _ready() -> void:
 	recovery_dialog.cancel_button_text = "Later"
 	recovery_dialog.add_button("Discard them", true, "discard")
 	recovery_dialog.confirmed.connect(func() -> void: restore_recovery())
-	# Later keeps the changes out of the way of the ones this session is about to make, which
-	# would otherwise be written over them two seconds after the first edit.
 	recovery_dialog.canceled.connect(defer_recovery)
 	recovery_dialog.custom_action.connect(func(action: StringName) -> void:
 		if action == &"discard":
@@ -127,7 +70,6 @@ func _ready() -> void:
 	add_child(recovery_dialog)
 
 func _notification(what: int) -> void:
-	# UndoRedo is a plain Object and is not freed with the node that holds it.
 	if what == NOTIFICATION_PREDELETE and history != null:
 		history.free()
 		history = null
@@ -138,8 +80,6 @@ func toggle() -> void:
 func set_enabled(on: bool) -> void:
 	enabled = on
 	panel.visible = on
-	# A region's accents are scenery, passed over by the mouse in play; here they are named and
-	# taken hold of like any prop, since this is where they are moved and taken out.
 	PropTooltip.show_scenery = on
 	if not on:
 		press.clear()
@@ -151,17 +91,13 @@ func set_enabled(on: bool) -> void:
 		select(ctx.current())
 	refresh()
 
-## Whether the explorer has a world loaded to edit.
 func ready_to_edit() -> bool:
-	# Not while another overlay is being laid out to take this one's place (OverlayDocument.adopt_overlay()): a step
-	# made now would be made to the overlay about to go.
-	return ctx != null and ctx.catalogue() != null and not ctx.loading() and not ctx.current().is_empty() \
-		and not ctx.busy()
+	return ctx != null and ctx.catalogue() != null and not ctx.loading() and not ctx.current().is_empty()
+
 
 func refresh() -> void:
 	changed.emit()
 
-## The panel's and the keys' undo, redo and save.
 func run_panel(verb: String) -> void:
 	match verb:
 		"undo":
@@ -174,11 +110,8 @@ func run_panel(verb: String) -> void:
 			else:
 				ctx.save_overlay(str(ctx.overlay_path()))
 
-# --- Input -------------------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
-	# The release is read ahead of the GUI: a drag that ends over the panel or the transcript
-	# must still end, and the GUI would otherwise take the release and leave it running.
 	if not event is InputEventMouseButton:
 		return
 	var button := event as InputEventMouseButton
@@ -190,9 +123,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
-		# Shift and the left button pan the view, which editing leaves alone.
 		if button.button_index == MOUSE_BUTTON_LEFT and button.pressed and not button.shift_pressed:
-			# A click on the world leaves any text field, as it does outside the editor.
 			get_viewport().gui_release_focus()
 			begin_press(button.position)
 			get_viewport().set_input_as_handled()
@@ -214,8 +145,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or not key.pressed:
 		return
 	var handled: bool = true
-	# As the typed commands, which the command line echoes: a key and a command never mean two things.
-	# While the command line has the keys, Ctrl+Z is its own undo of what is typed there.
 	if key.ctrl_pressed and key.keycode == KEY_Z:
 		run_panel("redo" if key.shift_pressed else "undo")
 	elif key.ctrl_pressed and key.keycode == KEY_Y:
@@ -226,8 +155,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		handled = false
 	elif key.keycode == KEY_DELETE and not key.echo:
 		remove_selected()
-	# By position rather than by label: on many layouts the brackets need AltGr, and the two
-	# keys right of P are where a hand looks for them.
 	elif key.physical_keycode == KEY_BRACKETLEFT:
 		turn_selected(-(90.0 if key.shift_pressed else TURN))
 	elif key.physical_keycode == KEY_BRACKETRIGHT:
@@ -239,23 +166,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if handled:
 		get_viewport().set_input_as_handled()
 
-## Whether one of the panel's fields is being typed into. The keypad then types digits there
-## rather than walking, as it does in the explorer's search field.
 func editing_text() -> bool:
 	if not is_inside_tree():
 		return false
 	var focus: Control = get_viewport().gui_get_focus_owner()
 	return focus is LineEdit and (focus as LineEdit).is_editing() and panel.is_ancestor_of(focus)
 
-## What is under a point on screen: the prop drawn there, then the selected room's places whose
-## handles are near enough, nearest first. The prop comes first because it is what is seen; a
-## place's handle is a small ring on the floor, and often under a prop -- a fountain stands on its
-## quarter's slot.
-##
-## Several things can share a point -- the player's spot, the mobs' ring and the centre slot all
-## start in the middle of the room, where a rug may lie -- so what is already selected is kept
-## when it is among them, which is what lets a drag take hold of it, and `cycle` takes the next
-## one instead, which is what a second click on the same point does.
 func pick(point: Vector2, cycle: bool = false) -> Dictionary:
 	var room: String = selected_room()
 	var candidates: Array[Dictionary] = []
@@ -267,7 +183,7 @@ func pick(point: Vector2, cycle: bool = false) -> Dictionary:
 		var view: MapRoomView = ctx.window().view_of(room)
 		var near: Array[Array] = []
 		for id: String in view.anchors:
-			var at: Vector3 = view.to_global(RoomLayout.point(view.anchors[id]))
+			var at: Vector3 = view.to_global(WayShape.point(view.anchors[id]))
 			if ctx.camera().is_position_behind(at):
 				continue
 			var distance: float = ctx.camera().unproject_position(at).distance_to(point)
@@ -289,14 +205,12 @@ func pick(point: Vector2, cycle: bool = false) -> Dictionary:
 func begin_press(point: Vector2) -> void:
 	press = {"point": point, "found": pick(point)}
 
-## A press ends as a drag, or as a click selecting what was under it, or the room.
 func end_press(point: Vector2) -> void:
 	var ended: Dictionary = press
 	press = {}
 	if not drag.is_empty():
 		finish_drag()
 		return
-	# A click, not a drag: the next of whatever shares the point, if something is selected there.
 	var found: Dictionary = pick(point, true) if not ended.is_empty() else {}
 	if not found.is_empty() and not str(found["item"]).is_empty():
 		select(str(found["room"]), str(found["item"]))
@@ -317,10 +231,9 @@ func begin_drag() -> void:
 	var node: Node3D = null
 	var start: Vector3
 	var facing: float = 0.0
-	if RoomLayout.is_place(item):
-		start = RoomLayout.point(view.anchors[item])
+	if RoomSpots.is_place(item):
+		start = WayShape.point(view.anchors[item])
 		facing = float(view.anchors[item].get("facing", 0.0))
-		# A stairwell is carried along while it is dragged, so the room shows where it will be.
 		if item.begins_with("exit:") and view.stair_frames.has(item.trim_prefix("exit:")):
 			node = view.stair_frames[item.trim_prefix("exit:")].get_parent() as Node3D
 	else:
@@ -329,8 +242,6 @@ func begin_drag() -> void:
 			return
 		start = node.position
 		facing = Compass.bearing_of(node.rotation.y)
-	# A way up or down stands on the room's ground (MapRoomView.ground, R.3 P2), at the land's scale in a mild miniature:
-	# it is dragged, and its place written, in that frame.
 	var frame: Node3D = RoomGroundFrame.ground_node(view) if item.begins_with("exit:") else view
 	var grip: Variant = floor_point(ctx.camera(), frame, press["point"], start.y)
 	if grip == null:
@@ -352,14 +263,10 @@ func drag_to(point: Vector2, snap: bool) -> void:
 	target.z = clampf(target.z, -OverlaySchema.ROOM_HALF, OverlaySchema.ROOM_HALF)
 	target.y = start.y
 	drag["at"] = target
-	# Only what stands for the thing moves while the pointer does. The room is rebuilt once,
-	# on release, from what the drag wrote.
 	var node: Node3D = drag.get("node")
 	if node != null and is_instance_valid(node):
 		node.position = target
 
-## Turns what is being dragged, which the wheel does while the button is held. A way down turns
-## a quarter at a time, since its opening is cut square to the room.
 func turn_drag(degrees: float) -> void:
 	var item: String = drag["item"]
 	var step: float = signf(degrees) * 90.0 if item == "exit:down" else degrees
@@ -369,7 +276,7 @@ func turn_drag(degrees: float) -> void:
 	if node == null or not is_instance_valid(node):
 		return
 	if item.begins_with("exit:"):
-		node.rotation.y = RoomLayout.exit_turn(item.trim_prefix("exit:"), {"facing": facing})
+		node.rotation.y = WayShape.exit_turn(item.trim_prefix("exit:"), {"facing": facing})
 	else:
 		node.rotation.y = Compass.yaw_of(facing)
 
@@ -383,8 +290,6 @@ func finish_drag() -> void:
 	if moved:
 		place_item(room, item, placement, "Move the " + label_of(item))
 
-## Where a point on screen meets a frame's floor -- the plane `height` above its origin, along
-## its own up -- in that frame's coordinates, or null when the ray never reaches it.
 static func floor_point(camera: Camera3D, frame: Node3D, screen: Vector2, height: float = 0.0) -> Variant:
 	var origin: Vector3 = camera.project_ray_origin(screen)
 	var direction: Vector3 = camera.project_ray_normal(screen)
@@ -395,7 +300,6 @@ static func floor_point(camera: Camera3D, frame: Node3D, screen: Vector2, height
 		return null
 	return frame.to_local(hit)
 
-# --- Selection ---------------------------------------------------------------------------
 
 func select(room: String, item: String = "") -> void:
 	selection = {"room": room} if item.is_empty() else {"room": room, "item": item}
@@ -414,12 +318,10 @@ func selected_room() -> String:
 func selected_item() -> String:
 	return str(selection.get("item", ""))
 
-## The room the panel acts on: the selection's, or else the one the character stands in.
 func target_room() -> String:
 	var room: String = selected_room()
 	return room if not room.is_empty() else ctx.current()
 
-## A room's props as items, from the overlay: id, name, origin, evidence and where they stand.
 func items(room: String) -> Array[Dictionary]:
 	return ctx.overlay().room_items(ctx.catalogue(), room)
 
@@ -429,14 +331,11 @@ func item_of(room: String, item: String) -> Dictionary:
 			return candidate
 	return {}
 
-## A room's places by id, as the room was built with them, or as they would be if it was not.
 func places(room: String) -> Dictionary:
 	if ctx.window().view_of(room) != null:
 		return ctx.window().view_of(room).anchors
-	return RoomLayout.resolve(ctx.catalogue(), ctx.overlay(), room, [])
+	return RoomAnchors.resolve(ctx.catalogue(), ctx.overlay(), room, [])
 
-## The node standing for a prop in the current build, or null when its room is not built in
-## detail or the prop found no place in it.
 func holder_for(room: String, item: String) -> Node3D:
 	if item.is_empty() or ctx.window().view_of(room) == null:
 		return null
@@ -451,9 +350,8 @@ func holder_for(room: String, item: String) -> Node3D:
 func selected_holder() -> Node3D:
 	return holder_for(selected_room(), selected_item())
 
-## What a thing is called in the panel and the undo history.
 func label_of(item: String) -> String:
-	if RoomLayout.is_place(item):
+	if RoomSpots.is_place(item):
 		match item:
 			"exit:up": return "way up"
 			"exit:down": return "way down"
@@ -463,20 +361,17 @@ func label_of(item: String) -> String:
 		if item.begins_with("spot:"):
 			return item.trim_prefix("spot:") + "'s spot"
 		return item.trim_prefix("slot:").replace(":", " ") + " slot"
-	return RoomProps.kind_of(OverlaySchema.item_name(item)).replace("_", " ")
+	return PropNames.kind_of(OverlaySchema.item_name(item)).replace("_", " ")
 
 func facing_of(room: String, item: String) -> float:
 	return float((places(room).get(item, {}) as Dictionary).get("facing", 0.0))
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"props.overlay_editor")
 	process_frame_work(_delta)
 	FrameBudget.end(&"props.overlay_editor")
 
 func process_frame_work(_delta: float) -> void:
-	# Before anything to do with editing: changes made with the editor closed -- Indoor / outdoor,
-	# Keep room props -- are kept against a crash all the same.
 	if _recovery_due >= 0 and Time.get_ticks_msec() >= _recovery_due:
 		_recovery_due = -1
 		write_recovery()
@@ -489,16 +384,16 @@ func process_frame_work(_delta: float) -> void:
 	if view != null and show_places:
 		var points: Array[Vector3] = []
 		for id: String in view.anchors:
-			points.append(view.to_global(RoomLayout.point(view.anchors[id])))
+			points.append(view.to_global(WayShape.point(view.anchors[id])))
 		marker.show_handles(points)
 	else:
 		marker.hide_handles()
 	var holder: Node3D = selected_holder()
 	if holder != null:
 		marker.show_prop(holder, clampf(float(holder.get_meta("footprint", 0.5)) * holder.scale.x, 0.5, 7.5))
-	elif view != null and RoomLayout.is_place(item) and view.anchors.has(item):
+	elif view != null and RoomSpots.is_place(item) and view.anchors.has(item):
 		var dragging: bool = str(drag.get("item", "")) == item
-		var at: Vector3 = drag["at"] if dragging else RoomLayout.point(view.anchors[item])
+		var at: Vector3 = drag["at"] if dragging else WayShape.point(view.anchors[item])
 		var facing: float = float(drag["facing"]) if dragging else facing_of(room, item)
 		marker.show_place(view.to_global(at), Compass.yaw_of(facing))
 	elif ctx.catalogue().rooms.has(room) and ctx.layout().frame_of(room) == ctx.window().active_frame \
@@ -513,31 +408,20 @@ func process_frame_work(_delta: float) -> void:
 	else:
 		marker.hide_point()
 
-# --- Changes -----------------------------------------------------------------------------
 
-## A point in a room's frame as `at` is written: east and north, and height only when there is
-## one, to PRECISION.
 static func at_of(point: Vector3) -> Array:
 	var at: Array = [tidy(point.x), tidy(-point.z)]
 	if absf(point.y) > PRECISION:
 		at.append(tidy(point.y))
 	return at
 
-## A coordinate as written: to PRECISION, and never a negative zero.
 static func tidy(value: float) -> float:
 	var rounded: float = snappedf(value, PRECISION)
 	return 0.0 if is_zero_approx(rounded) else rounded
 
-## A bearing turned by `degrees` and brought to the next whole step of that size, so that a
-## turn from anywhere lands on the compass rather than keeping an odd starting angle.
 static func stepped(bearing: float, degrees: float) -> float:
 	return fposmod(snappedf(bearing + degrees, absf(degrees)), 360.0)
 
-## Where a prop's node stands, as the fields an entry holds. The Props node it hangs from sits
-## at its room's origin, so the node's own position is already in the room's frame. A chest the
-## container view stood ahead of the player for as long as MUME lists it ("stood_for_view": the
-## authored transform and the one it was given) counts where it was authored, unless a hand has
-## moved it since.
 static func placement_of(holder: Node3D) -> Dictionary:
 	var stood: Variant = holder.get_meta("stood_for_view") if holder.has_meta("stood_for_view") else null
 	if stood is Array and (stood as Array).size() == 2 and holder.transform.is_equal_approx(stood[1]):
@@ -546,15 +430,11 @@ static func placement_of(holder: Node3D) -> Dictionary:
 			"facing": snappedf(Compass.bearing_of(authored.basis.get_rotation_quaternion().get_euler().y), 0.1)}
 	return {"at": at_of(holder.position), "facing": snappedf(Compass.bearing_of(holder.rotation.y), 0.1)}
 
-## Changes one room's entry, as one step that can be undone. `edit` is given the whole merged
-## entry to change in place; what it leaves is written, and an empty entry resets the room.
 func edit_room(room: String, label: String, edit: Callable, select_item: String = "") -> void:
 	var before: Dictionary = ctx.overlay().room_entry(room)
 	var after: Dictionary = before.duplicate(true)
 	edit.call(after)
 	for field: String in ["props", "hand", "remove", "place", "fingerprints", "add"]:
-		# An emptied list the layers under the file do not have is noise; one they do have is
-		# what says the file wants it empty, and stays.
 		if after.has(field) and (after[field] as Variant).is_empty() and not ctx.overlay().base["rooms"].get(room, {}).has(field):
 			after.erase(field)
 	var server: String = str(ctx.catalogue().rooms[room]["server_id"])
@@ -562,8 +442,6 @@ func edit_room(room: String, label: String, edit: Callable, select_item: String 
 		after["server_id"] = server
 	commit(room, before, after, label, select_item)
 
-## Makes a change to one room's entry, as one step on the undo stack. `before` and `after` are
-## the whole merged entry; `select_item` is what is selected once it is done, "" the room.
 func commit(room: String, before: Dictionary, after: Dictionary, label: String, select_item: String = "") -> void:
 	if OverlayIO.same(before, after):
 		return
@@ -575,14 +453,9 @@ func commit(room: String, before: Dictionary, after: Dictionary, label: String, 
 	history.commit_action()
 	set_dirty(true)
 
-## Takes a step of room entries (EditStep) done or back, each room put in place as apply() does.
 func apply_step(step: EditStep, back: bool, select_item: String) -> void:
 	step.walk(back, {"rooms": func(room: String, entry: Dictionary) -> void: apply(room, entry, select_item)})
 
-## Puts a room's entry in place and rebuilds what shows it. The doing and the undoing of every
-## step both come through here. A change to where the room stands, its size or its height -- Reset room
-## taking a hand's position off -- lays the map out again, which rebuilds the window once it is done:
-## rebuilding the window alone left the room drawn where the old layout had it.
 func apply(room: String, entry: Dictionary, select_item: String) -> void:
 	var previous: Dictionary = ctx.overlay().room_entry(room)
 	var names: Array[String] = ctx.overlay().room_props(ctx.catalogue(), room)
@@ -599,7 +472,6 @@ func apply(room: String, entry: Dictionary, select_item: String) -> void:
 	ctx.room_changed(room)
 	refresh()
 
-## Whether two entries of a room differ in where it stands, how large it is or how high.
 static func moves_room(a: Dictionary, b: Dictionary) -> bool:
 	for field: String in LAYOUT_FIELDS:
 		if a.has(field) != b.has(field) or (a.has(field) and not OverlayIO.same(a[field], b[field])):
@@ -615,13 +487,11 @@ static func stays_in_room(a: Dictionary, b: Dictionary) -> bool:
 			return false
 	return true
 
-## The room, and its neighbours too when a prop in it reaches across a side: a way through is
-## built by one of the two rooms it stands between, and a deck takes the walls off its room.
 func affected_rooms(room: String, names: Array[String]) -> Array[String]:
 	var result: Array[String] = [room]
 	var reaching: bool = false
 	for name: String in names:
-		if not RoomProps.side_of(name).is_empty() or MapOverlay.is_span(RoomProps.kind_of(name)):
+		if not PropNames.side_of(name).is_empty() or MapOverlay.is_span(PropNames.kind_of(name)):
 			reaching = true
 	if not reaching:
 		return result
@@ -631,9 +501,6 @@ func affected_rooms(room: String, names: Array[String]) -> Array[String]:
 				result.append(neighbour)
 	return result
 
-## Where in a room's own lists an item a hand wrote is: which field, and which entry of it.
-## Items the room's lists did not write -- the words', a reader's, a seeded accent, the room's
-## places -- are nowhere in them, and are placed and removed by id instead.
 static func written_at(entry: Dictionary, item: String) -> Array:
 	var field: String = {"list": "props", "hand": "hand"}.get(OverlaySchema.item_list(item), "")
 	if field.is_empty():
@@ -649,8 +516,6 @@ static func written_at(entry: Dictionary, item: String) -> Array:
 		ordinal -= 1
 	return []
 
-## Writes where a thing stands, or how large it is: in its own entry if a hand wrote it, and
-## under the room's `place` by id if anything else put it there.
 func place_item(room: String, item: String, placement: Dictionary, label: String) -> void:
 	var print: String = print_of(room, item)
 	edit_room(room, label, func(entry: Dictionary) -> void:
@@ -670,15 +535,11 @@ func place_item(room: String, item: String, placement: Dictionary, label: String
 		stamp(entry, item, print)
 	, item)
 
-## The fingerprint of what an id names in a room now, for a change about to be made to it; "" for
-## what needs none -- the room's places, and whatever the room's own lists hold.
 func print_of(room: String, item: String) -> String:
 	if not OverlaySchema.item_list(item) in FINGERPRINTED:
 		return ""
 	return str(item_of(room, item).get("print", ""))
 
-## Records what a change was made to, so that a later change to the rules or the room's text that
-## gives the id to something else is caught rather than applied to it.
 static func stamp(entry: Dictionary, item: String, print: String) -> void:
 	if print.is_empty():
 		return
@@ -686,7 +547,6 @@ static func stamp(entry: Dictionary, item: String, print: String) -> void:
 	prints[item] = print
 	entry["fingerprints"] = prints
 
-## Forgets what a change was made to, once nothing in the entry refers to the id any more.
 static func unstamp(entry: Dictionary, item: String) -> void:
 	if (entry.get("place", {}) as Dictionary).has(item) or item in (entry.get("remove", []) as Array):
 		return
@@ -694,8 +554,6 @@ static func unstamp(entry: Dictionary, item: String) -> void:
 	if prints.erase(item):
 		entry["fingerprints"] = prints
 
-## Hands a thing back to whatever placed it before a hand did: the rules, a seeded accent's
-## draw, or a place's default. Its size is kept.
 func release_item(room: String, item: String) -> void:
 	edit_room(room, "Let the rules place the " + label_of(item), func(entry: Dictionary) -> void:
 		var found: Array = written_at(entry, item)
@@ -717,11 +575,8 @@ func release_item(room: String, item: String) -> void:
 		unstamp(entry, item)
 	, item)
 
-## Takes a prop out of the room. One a hand wrote is taken out of the list it is in; anything
-## else is named under `remove`, so that the room still says what earned it and that a hand
-## took it out.
 func remove_item(room: String, item: String) -> void:
-	if RoomLayout.is_place(item) or item.is_empty():
+	if RoomSpots.is_place(item) or item.is_empty():
 		return
 	var print: String = print_of(room, item)
 	edit_room(room, "Remove the " + label_of(item), func(entry: Dictionary) -> void:
@@ -741,8 +596,6 @@ func remove_item(room: String, item: String) -> void:
 			entry["place"] = placed
 	)
 
-## Adds a prop by hand, beside whatever else stands in the room: where "Add a prop here" was
-## asked if it was, and otherwise wherever the rules find it room.
 func add_prop(prop: String) -> void:
 	var room: String = target_room()
 	if room.is_empty() or not ctx.catalogue().rooms.has(room) or not OverlaySchema.valid_prop(prop):
@@ -751,31 +604,25 @@ func add_prop(prop: String) -> void:
 	if str(add_target.get("room", "")) == room:
 		var at: Array = add_target["at"]
 		written["at"] = at.duplicate()
-		# Facing the middle, as a landmark does, which also turns a wall piece set down beside
-		# a wall away from it.
 		var flat := Vector3(float(at[0]), 0.0, -float(at[1]))
 		written["facing"] = snappedf(Compass.bearing_of(PropSlots.facing(-flat)), 0.1) if flat.length() > 0.01 else 0.0
 	add_target.clear()
 	var hand: Array = ctx.overlay().room_entry(room).get("hand", [])
 	var ordinal: int = MapOverlay.names_in(hand).count(prop)
-	edit_room(room, "Add " + RoomProps.kind_of(prop).replace("_", " "), func(entry: Dictionary) -> void:
+	edit_room(room, "Add " + PropNames.kind_of(prop).replace("_", " "), func(entry: Dictionary) -> void:
 		var values: Array = (entry.get("hand", []) as Array).duplicate(true)
 		values.append(MapOverlay.stored(written, "hand"))
 		entry["hand"] = values
-		# Adding a kind the room suppresses means the hand wants it after all.
 		if entry.has("suppress"):
 			var kept: Array = []
 			for suppressed: Variant in entry["suppress"]:
-				if str(suppressed) != prop and str(suppressed) != RoomProps.kind_of(prop):
+				if str(suppressed) != prop and str(suppressed) != PropNames.kind_of(prop):
 					kept.append(suppressed)
 			entry["suppress"] = kept
 	, "hand:%s#%d" % [prop, ordinal])
 
-## Swaps what a prop is, keeping where it stands. One a hand wrote is changed where it is
-## written; anything else is taken out and a hand's prop put in its place, because what it is
-## is now a hand's decision and the room should say so.
 func replace_item(room: String, item: String, prop: String) -> void:
-	if RoomLayout.is_place(item) or not OverlaySchema.valid_prop(prop):
+	if RoomSpots.is_place(item) or not OverlaySchema.valid_prop(prop):
 		return
 	var current: Dictionary = item_of(room, item)
 	if current.is_empty():
@@ -813,8 +660,6 @@ func replace_item(room: String, item: String, prop: String) -> void:
 		entry["hand"] = values
 	, "hand:%s#%d" % [prop, ordinal])
 
-## Pins every prop in the room where it stands now, so that nothing in it moves again unless a
-## hand moves it. Why each is there is left as it was.
 func pin_all(room: String) -> void:
 	var placements: Dictionary = {}
 	var prints: Dictionary = {}
@@ -842,8 +687,6 @@ func pin_all(room: String) -> void:
 		entry["place"] = placed
 	, selected_item() if selected_room() == room else "")
 
-## Takes out the room's changes that no longer name what they were made to, so that nothing is
-## left in the file waiting to land on the wrong prop.
 func drop_stale(room: String) -> void:
 	var stale: Array[Dictionary] = ctx.overlay().stale_edits(ctx.catalogue(), room)
 	if stale.is_empty():
@@ -861,8 +704,6 @@ func drop_stale(room: String) -> void:
 		entry["fingerprints"] = prints
 	)
 
-## Keeps the room's changes whose id now names something else, and applies them to it: a hand
-## who looks and finds the change still right says so.
 func adopt_stale(room: String) -> void:
 	var changed_ids: Array[String] = []
 	for edit: Dictionary in ctx.overlay().stale_edits(ctx.catalogue(), room):
@@ -879,7 +720,6 @@ func adopt_stale(room: String) -> void:
 			stamp(entry, item, now[item])
 	)
 
-## Returns a room to what the layers under the edited file say about it.
 func reset_room(room: String) -> void:
 	if room.is_empty():
 		return
@@ -887,18 +727,16 @@ func reset_room(room: String) -> void:
 	var under: Dictionary = (ctx.overlay().base["rooms"].get(room, {}) as Dictionary).duplicate(true)
 	commit(room, before, under, "Reset the room", "")
 
-# --- What the panel, the keys and the room menu share ---------------------------------------
 
 func turn_selected(degrees: float) -> void:
 	var room: String = selected_room()
 	var item: String = selected_item()
 	if item.is_empty():
 		return
-	if RoomLayout.is_place(item):
+	if RoomSpots.is_place(item):
 		var anchor: Dictionary = places(room).get(item, {})
 		if anchor.is_empty():
 			return
-		# A way down turns a quarter at a time, since its opening is cut square to the room.
 		var step: float = 90.0 if item == "exit:down" else degrees
 		var facing: float = stepped(float(anchor.get("facing", 0.0)), signf(degrees) * absf(step))
 		place_item(room, item, {"at": (anchor["at"] as Array).duplicate(), "facing": facing}, "Turn the " + label_of(item))
@@ -910,14 +748,11 @@ func turn_selected(degrees: float) -> void:
 	placement["facing"] = stepped(float(placement["facing"]), degrees)
 	place_item(room, item, placement, "Turn the " + label_of(item))
 
-## Says by hand what a room's way up or down is -- one of RoomWays.KINDS -- or, with "", hands it
-## back to the room's words. The room is rebuilt with the way in its new shape, standing where
-## that kind stands by default unless a hand has placed it.
 func set_way(room: String, direction: String, kind: String) -> void:
-	if room.is_empty() or not direction in ["up", "down"] or not (kind.is_empty() or kind in RoomWays.KINDS):
+	if room.is_empty() or not direction in ["up", "down"] or not (kind.is_empty() or kind in WayShape.KINDS):
 		return
 	var label: String = ("Let the words say what the %s is" % label_of("exit:" + direction)) if kind.is_empty() \
-		else "Make the %s a %s" % [label_of("exit:" + direction), str(RoomWays.TITLES.get(kind, kind))]
+		else "Make the %s a %s" % [label_of("exit:" + direction), str(WayShape.TITLES.get(kind, kind))]
 	edit_room(room, label, func(entry: Dictionary) -> void:
 		var ways: Dictionary = (entry.get("ways", {}) as Dictionary).duplicate(true)
 		if kind.is_empty():
@@ -930,7 +765,6 @@ func set_way(room: String, direction: String, kind: String) -> void:
 			entry["ways"] = ways
 	, "exit:" + direction)
 
-## Places the selected thing exactly, from the panel's fields.
 func set_placement(east: float, north: float, facing: float) -> void:
 	var room: String = selected_room()
 	var item: String = selected_item()
@@ -938,7 +772,7 @@ func set_placement(east: float, north: float, facing: float) -> void:
 		return
 	var at: Array = [tidy(clampf(east, -OverlaySchema.ROOM_HALF, OverlaySchema.ROOM_HALF)),
 		tidy(clampf(north, -OverlaySchema.ROOM_HALF, OverlaySchema.ROOM_HALF))]
-	var current: Dictionary = places(room).get(item, {}) if RoomLayout.is_place(item) else item_of(room, item)
+	var current: Dictionary = places(room).get(item, {}) if RoomSpots.is_place(item) else item_of(room, item)
 	var existing: Array = current.get("at", [])
 	if existing.size() > 2:
 		at.append(existing[2])
@@ -946,14 +780,12 @@ func set_placement(east: float, north: float, facing: float) -> void:
 		facing = snappedf(facing, 90.0)
 	place_item(room, item, {"at": at, "facing": fposmod(snappedf(facing, 0.1), 360.0)}, "Place the " + label_of(item))
 
-## Draws the selected prop larger or smaller, wherever it stands.
 func set_scale(value: float) -> void:
 	var item: String = selected_item()
-	if item.is_empty() or RoomLayout.is_place(item):
+	if item.is_empty() or RoomSpots.is_place(item):
 		return
 	place_item(selected_room(), item, {"scale": snappedf(clampf(value, 0.25, 4.0), 0.01)}, "Scale the " + label_of(item))
 
-## Pins the selected prop where it happens to stand, so that the rules no longer move it.
 func pin_selected() -> void:
 	var holder: Node3D = selected_holder()
 	if holder != null and bool(holder.get_meta("movable", true)):
@@ -990,12 +822,10 @@ func mark_saved() -> void:
 	_recovery_due = -1
 	clear_recovery()
 
-## Writes the edited file's layer as it now stands to RECOVERY, with the overlay and map it was
-## made to and when. The same layer a save would write, so restoring it is loading it.
 func write_recovery() -> Error:
 	if recovery_path.is_empty() or not dirty or ctx == null or ctx.overlay() == null:
 		return OK
-	var file: Dictionary = OverlayIO.saved(ctx.overlay())["file"]
+	var file: Dictionary = OverlayEdits.edits(ctx.overlay())["file"]
 	file["recovery"] = {"overlay": str(ctx.overlay_path()), "map": str(ctx.map_path()),
 		"written": Time.get_datetime_string_from_system(false, true)}
 	return AtomicFile.write_text(recovery_path, OverlayIO.layout(file))
@@ -1004,11 +834,9 @@ func clear_recovery() -> void:
 	if not recovery_path.is_empty() and FileAccess.file_exists(recovery_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(recovery_path))
 
-## Where changes put aside with Later are kept, beside the recovery file.
 func deferred_path() -> String:
 	return "" if recovery_path.is_empty() else recovery_path.get_basename() + "-later.json"
 
-## What a recovery file says about itself, or nothing when there is none worth offering.
 func recovery_info(file: String = "") -> Dictionary:
 	var source: String = recovery_path if file.is_empty() else file
 	if source.is_empty() or not FileAccess.file_exists(source):
@@ -1018,9 +846,6 @@ func recovery_info(file: String = "") -> Dictionary:
 		return {}
 	return parsed["recovery"]
 
-## Offers back what a crash left unsaved, when it was made to the overlay now open: the latest
-## session's first, then any put aside with Later. Changes made to another file are kept for when
-## that one is opened.
 func offer_recovery() -> bool:
 	for file: String in [recovery_path, deferred_path()]:
 		var info: Dictionary = recovery_info(file)
@@ -1033,7 +858,6 @@ func offer_recovery() -> bool:
 		return true
 	return false
 
-## Puts the offered changes aside, where this session's own will not be written over them.
 func defer_recovery() -> void:
 	if _offered == recovery_path and not recovery_path.is_empty() and FileAccess.file_exists(recovery_path):
 		DirAccess.rename_absolute(ProjectSettings.globalize_path(recovery_path), ProjectSettings.globalize_path(deferred_path()))
@@ -1044,30 +868,20 @@ func discard_offered() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_offered))
 	_offered = ""
 
-## Lays the recovered changes over the shipped layers in place of the file's saved ones. They stay
-## unsaved -- the file on disk is untouched until the next save -- and stay kept against another
-## crash until then.
 func restore_recovery() -> bool:
 	var source: String = _offered if not _offered.is_empty() else recovery_path
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(candidate, OverlayIO.stack(source), ctx.catalogue()):
-		ctx.set_notice("The recovered changes could not be read: " + candidate.error)
+	var parsed: Variant = JsonFile.read_quiet(source)
+	if not parsed is Dictionary:
+		ctx.set_notice("The recovered changes could not be read: " + source)
 		return false
 	_offered = ""
-	# Laid out on a thread and taken up frames later on the real map (OverlayDocument.adopt_overlay()): the file it came
-	# from is deleted only once the changes are in this session, so that a crash meanwhile still finds them.
-	ctx.adopt_overlay(candidate, func(done: bool, _stale: Dictionary) -> void:
-		if not done:
-			return
-		# What was restored now lives in this session, and is kept in the recovery file from here on.
-		if source != recovery_path and FileAccess.file_exists(source):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(source))
-		set_dirty(true)
-		ctx.set_notice("Restored the changes that were never saved. Save the overlay to keep them."))
+	OverlayEdits.restore(ctx.overlay(), parsed as Dictionary, ctx.catalogue())
+	if source != recovery_path and FileAccess.file_exists(source):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(source))
+	set_dirty(true)
+	ctx.set_notice("Restored the changes that were never saved. Save the overlay to keep them.")
 	return true
 
-## Forgets every step. Called when the overlay they were made to has been replaced.
 func forget() -> void:
 	history.clear_history()
 	press.clear()
@@ -1081,7 +895,6 @@ func forget() -> void:
 		selection = {"room": ctx.current()}
 	refresh()
 
-## Saves to the overlay file already open, or asks where when there is none.
 func save() -> void:
 	if str(ctx.overlay_path()).is_empty():
 		save_as()
@@ -1091,13 +904,11 @@ func save() -> void:
 func save_as() -> void:
 	ctx.popup_save_picker()
 
-## Runs `action` straight away when nothing is unsaved, and otherwise asks first.
 func confirm_discard(action: Callable, what: String) -> void:
 	if not dirty:
 		action.call()
 		return
 	_pending_discard = action
-	# FEAT.438 slice 4: the confirmation names the file and the action, on its button too.
 	var named: String = str(ctx.overlay_path()).get_file() if ctx != null and not str(ctx.overlay_path()).is_empty() else "The overlay"
 	discard_dialog.dialog_text = "%s has changes that are not saved.\nDiscard them and %s?" % [named, what]
 	discard_dialog.ok_button_text = "Discard and %s" % what
@@ -1112,7 +923,6 @@ func _on_discard_confirmed() -> void:
 	if action.is_valid():
 		action.call()
 
-## Marks a point on the floor under the pointer for the next prop added there.
 func mark_add_point(room: String, point: Vector2) -> bool:
 	if ctx.window().view_of(room) == null:
 		return false
@@ -1126,8 +936,6 @@ func mark_add_point(room: String, point: Vector2) -> bool:
 	refresh()
 	return true
 
-## The items the explorer's room menu gains while editing, for the room and whatever is under
-## the pointer, as [id, label] pairs.
 func context_items(point: Vector2, room: String) -> Array[Array]:
 	var result: Array[Array] = []
 	if not enabled or room.is_empty():
@@ -1140,18 +948,17 @@ func context_items(point: Vector2, room: String) -> Array[Array]:
 		result.append([ITEM_ADD_HERE, "Add a prop here…"])
 	if not item.is_empty():
 		var name: String = label_of(item)
-		if not RoomLayout.is_place(item):
+		if not RoomSpots.is_place(item):
 			result.append([ITEM_REMOVE, "Remove the " + name])
-		var by_hand: bool = bool(places(room).get(item, {}).get("by_hand", false)) if RoomLayout.is_place(item) \
+		var by_hand: bool = bool(places(room).get(item, {}).get("by_hand", false)) if RoomSpots.is_place(item) \
 			else bool(item_of(room, item).get("by_hand", false))
 		if by_hand:
-			result.append([ITEM_UNPIN, "Put the %s back where it was" % name if RoomLayout.is_place(item) else "Let the rules place the " + name])
-		elif not RoomLayout.is_place(item):
+			result.append([ITEM_UNPIN, "Put the %s back where it was" % name if RoomSpots.is_place(item) else "Let the rules place the " + name])
+		elif not RoomSpots.is_place(item):
 			result.append([ITEM_PIN, "Pin the %s where it stands" % name])
 	if floor_hit != null:
-		# The spots people stand on, set to the point under the pointer.
-		var spots: Array[String] = RoomLayout.SPOTS.duplicate()
-		spots.append_array(RoomLayout.ROLES)
+		var spots: Array[String] = RoomSpots.SPOTS.duplicate()
+		spots.append_array(RoomSpots.ROLES)
 		for index: int in range(spots.size()):
 			result.append([ITEM_SPOT_BASE + index, "Set the %s here" % label_of("spot:" + spots[index])])
 	if ctx.overlay().edits_room(room):
@@ -1179,8 +986,8 @@ func context_action(id: int) -> void:
 		ITEM_RESET:
 			reset_room(room)
 		_:
-			var spots: Array[String] = RoomLayout.SPOTS.duplicate()
-			spots.append_array(RoomLayout.ROLES)
+			var spots: Array[String] = RoomSpots.SPOTS.duplicate()
+			spots.append_array(RoomSpots.ROLES)
 			var index: int = id - ITEM_SPOT_BASE
 			if index >= 0 and index < spots.size() and context.get("floor") != null:
 				var spot: String = "spot:" + spots[index]

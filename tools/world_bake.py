@@ -123,10 +123,10 @@ from bake.story import (DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SI
                         STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_LEVEL_TOLERANCE,
                         STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STEP_DEFAULT, STORY_STOREY, STORY_TOLERANCE,
                         STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES,
-                        apply_story_storeys, ground_at, overlay_ids, read_elevation_entries,
+                        ground_at, overlay_ids, read_elevation_entries,
                         story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce,
                         story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve,
-                        story_squeeze, story_step, story_step_of, story_storeys, unstacked_pairs)
+                        story_step, story_step_of, unstacked_pairs)
 
 
 CHANGED_TEXEL = 1e-6   # a room texel counts as moved by the layer only past this (m): the solve's last bits are float noise, and an exact != made them seeds of the areas' land (BAKE.21 noise chaos)
@@ -238,8 +238,10 @@ def argument_parser():
     parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
     parser.add_argument("--people", default=os.path.join(PROJECT, "data", "world", "people.json"), metavar="FILE", help="what the release's people step "
                         "(`python3 -m bake.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
-    parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the edge step wrote with no land: the placed ways of every space's "
+    parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
                         "front room and entrance entered up or down, shipped as OUT/front_stairs.json (default: beside --edges)")
+    parser.add_argument("--rooms", default=None, metavar="FILE", help="what the rooms step (`python3 -m bake.transform_rooms`) wrote: every "
+                        "room's facts, shipped as OUT/rooms.json.gz with its twin rooms.var")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
     parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
@@ -308,6 +310,7 @@ def bake(argv, made):
     if not args.story_shifts_only:
         hold_people(args)
         hold_front_stairs(args)
+        hold_rooms(args)
     if args.from_stage:
         return bake_from(args, argv, made)
     if args.story_passes > 1 and not args.no_story:
@@ -355,8 +358,20 @@ def hold_people(args):
     log("  people: %d rooms, the people step's (%s)" % (len(people.get("people") or {}), args.people))
 
 
+def hold_rooms(args):
+    """The rooms step's facts copied into OUT as they are, its twin beside them. None given: OUT keeps what it holds."""
+    if not args.rooms:
+        return
+    shipped = os.path.join(args.out, "rooms.json.gz")
+    if os.path.realpath(args.rooms) == os.path.realpath(shipped):
+        return
+    shutil.copyfile(args.rooms, shipped)
+    shutil.copyfile(godot_variant.twin_path(args.rooms), godot_variant.twin_path(shipped))
+    log("  rooms: %s" % args.rooms)
+
+
 def hold_front_stairs(args):
-    """The edge step's front stairs (FrontStairs, no land) copied into OUT as they are: every load with land there seats a space entered
+    """The layout step's front stairs (FrontStairs, no land) copied into OUT as they are: every load with land there seats a space entered
     up or down and draws its stair from them. None given: OUT holds none."""
     shipped = os.path.join(args.out, "front_stairs.json")
     if os.path.realpath(args.front_stairs) == os.path.realpath(shipped):
@@ -642,7 +657,7 @@ def solve_stage(ctx, region=None):
             with open(args.settle) as handle:
                 settle_doc = json.load(handle)
         story = story_begin(rooms, solve_body, solve_out, args.statements, hand_layers.OVERLAYS, id_of_key,
-                            heights.get("storey_keep") or [], heights.get("storey_zero") or [], settle_doc.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in landform_field.load(args.out).canyons], stand_in=stand_in, way_in=way_in,
+                            settle_doc.get("storeys"), settle_doc.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in landform_field.load(args.out).canyons], stand_in=stand_in, way_in=way_in,
                             under_rivers={str(row[0]) for row in settle_doc.get("under") or []})
         if args.settle:
             story["settle_floors"] = set(settle_doc.get("bridges") or []) | set(settle_doc.get("decks") or {})
@@ -651,19 +666,6 @@ def solve_stage(ctx, region=None):
                 len(story["links"]), story["stacked_links"], len(story["storeys"]), len(story["dropped"]), len(story["statements"]),
                 story["fall_edges"], len(story["water_fall_edges"]), story["clues"],
                 len(story["unpaired"]), len(story["squeezed"]), len(story["occupied"])))
-    if story and spaces_source.get("realised"):
-        moved_by = {d["room"]: -d["was"] for d in story["dropped"]}
-        followed = 0
-        for space in spaces.values():
-            delta = moved_by.get(space["front"], 0)
-            if delta:
-                for room_id in space["rooms"]:
-                    entry = spaces_source["realised"].get(room_id)
-                    if entry:
-                        spaces_source["realised"][room_id] = tuple(entry[:4]) + (entry[4] + delta,)
-                        followed += 1
-        if followed:
-            log("  %d realised rooms follow their miniature's front room put on storey 0" % followed)
     log("  the knowledge layer: %s%s" % (", ".join("%s (%s%s)" % (area["name"], area["kind"], ", a draft" if area["draft"] else "")
                                                    for area in layer["areas"]) or "no area applied",
                                          "; not applied: " + ", ".join(sorted(layer["report"]["not_applied"])) if layer["report"]["not_applied"] else ""))

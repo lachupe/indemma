@@ -4,7 +4,7 @@ docs/tasks/heavy-work/TASK.md task 0(d)): every stored room reading (rr-4, rr-5,
 decisive verdicts, map-wide, and the disagreements grouped into classes the user can accept or hold wholesale.
 
 The rules' answers are not worked out here: tools/proofreading_rules_probe.gd runs the real GDScript rules headless
-over the whole map (RoomSky, SkyRule, MapPresentation, RoomFacts, MapLayout's elevation and storeys, MazeRule) and
+over the whole map (SkyRule, MapPresentation, RoomFacts, MapLayout's elevation and storeys, MazeRule) and
 writes one line a room with the branch that answered. This tool only joins that with the readings and sorts the
 differences. Four comparisons need a reference the rules do not state as such, and are derived here from the
 probe's numbers (the review page, <storage>/reports/proofreading/disagreements.md, says so beside each):
@@ -58,7 +58,7 @@ SAMPLES = 5
 
 # Where each rule answer is produced (main at 8a4d57af, 2026-10-03).
 SKY_FILE = {
-    'stated': 'sky_rule.gd:121 (the overlay states the sky; src/shared/map/sky_rule.gd:396 stated())',
+    'stated': 'sky_rule.gd:121 (the overlay states the sky; bake/rooms/sky_rule.gd:396 stated())',
     'deathtrap': 'sky_rule.gd:124 (deathtrap_sky, :146)',
     'cave_terrain': 'sky_rule.gd:126 (TUNNEL/CAVERN terrain)',
     'town_under_rock': 'sky_rule.gd:129 (under_rock(): rule_settings under_rock_words, or flanked by cave terrain, :172)',
@@ -533,7 +533,7 @@ VERDICT_ABOUT = {
                  'either side.',
     'rises': 'one row per compass exit the reading grades (++ + = - --) against the rules\' floor of the room that exit '
              'leads to, less the room\'s own; counted per exit, not per room.',
-    'sky': 'the reading\'s sky (open, mixed, canopy, shaded count as open; roofed; under_rock) against RoomSky.sky_of() '
+    'sky': 'the reading\'s sky (open, mixed, canopy, shaded count as open; roofed; under_rock) against SkyRule.on().sky() '
            'and the SkyRule branch that answered.',
     'indoors': 'the reading\'s indoors against MapPresentation.is_indoor() (SkyRule.indoor()).',
     'up_a_tree': 'the reading\'s up_a_tree against RoomFacts.stands_aloft() and the branch or veto that answered.',
@@ -639,7 +639,7 @@ def write_doc(a):
     w('- **The rules\' answers** come from the real GDScript rules, run headless over every room of the map: '
       '`tools/proofreading_rules_probe.gd` (the zone pilot\'s `tools/room_reading_probe.gd` generalised to the whole '
       'map, with the branch of each rule that answered). It loads the map and the shipped layers as the game does '
-      '(GeoTool.load_world, LayoutPipeline) and asks RoomSky.sky_of(), MapPresentation.is_indoor(), '
+      '(GeoTool.load_world, LayoutPipeline) and asks SkyRule.on().sky(), MapPresentation.is_indoor(), '
       'RoomFacts.stands_aloft(), MapLayout\'s elevation, floors and storeys, and MazeRule. Nothing is re-implemented: '
       'the sky\'s branch is found by asking a SkyRule.OnLayout the same questions in the same order, and the probe '
       'checks that it gives RoomSky\'s answer in every room (it does: 0 differences). On the zone pilot\'s window it '

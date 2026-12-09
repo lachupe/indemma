@@ -20,29 +20,29 @@ func run() -> void:
 	if map_path.is_empty():
 		end_test(1)
 		return
-	check(RoomSky.OPEN == RoomSky.OPEN and RoomSky.ROOFED == RoomSky.ROOFED
-			and RoomSky.UNDERGROUND == RoomSky.UNDERGROUND, "The three skies are the same strings")
-	check(RoomSky.POCKET_ROOMS == RoomSky.POCKET_ROOMS and RoomSky.WATER_ROOMS == RoomSky.WATER_ROOMS,
+	check(SkyRule.OPEN == SkyRule.OPEN and SkyRule.ROOFED == SkyRule.ROOFED
+			and SkyRule.UNDERGROUND == SkyRule.UNDERGROUND, "The three skies are the same strings")
+	check(SkyRule.POCKET_ROOMS == SkyRule.POCKET_ROOMS and SkyRule.WATER_ROOMS == SkyRule.WATER_ROOMS,
 			"The pocket and water limits are the same")
 	var map := MapCatalogue.new()
 	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
-	map.layout.apply_spaces(overlay.spaces())
+	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	var skies: Dictionary = {}
 	var differ: Array[String] = []
 	for id: String in map.rooms:
-		var sky: String = RoomSky.sky_of(map, overlay, id)
+		var sky: String = SkyRule.on(map, overlay).sky(id)
 		skies[sky] = int(skies.get(sky, 0)) + 1
-		if RoomSky.sky_of(map, overlay, id) != sky:
+		if SkyRule.on(map, overlay).sky(id) != sky:
 			differ.append("%s sky_of" % id)
-		if RoomSky.indoor(map, overlay, id) != RoomSky.indoor(map, overlay, id):
+		if SkyRule.on(map, overlay).indoor(id) != SkyRule.on(map, overlay).indoor(id):
 			differ.append("%s indoor" % id)
-		if RoomSky.under_rock(map, id) != RoomSky.under_rock(map, id):
+		if SkyRule.on(map, overlay).under_rock(id) != SkyRule.on(map, overlay).under_rock(id):
 			differ.append("%s under_rock" % id)
 	check(map.rooms.size() > 1000, "The map has its rooms: %d" % map.rooms.size())
 	check(differ.is_empty(), "MapLighting and RoomSky agree on every room (%d differ: %s)" % [differ.size(), ", ".join(differ.slice(0, 10))])
-	for sky: String in [RoomSky.OPEN, RoomSky.ROOFED, RoomSky.UNDERGROUND]:
+	for sky: String in [SkyRule.OPEN, SkyRule.ROOFED, SkyRule.UNDERGROUND]:
 		check(int(skies.get(sky, 0)) > 0, "Some rooms are %s" % sky)
 	check_town_roofs(map, overlay)
 	print("Room sky smoke: %d rooms, %s" % [map.rooms.size(), skies])
@@ -70,10 +70,10 @@ func check_town_roofs(map: MapCatalogue, overlay: MapOverlay) -> void:
 		if not map.rooms.has(id):
 			check(false, "Town roofs: room %s is in the map" % id)
 			continue
-		var sky: String = RoomSky.sky_of(map, overlay, id)
-		check(sky == RoomSky.ROOFED and RoomSky.indoor(map, overlay, id) and MapBuildings.encloses(map, overlay, id),
+		var sky: String = SkyRule.on(map, overlay).sky(id)
+		check(sky == SkyRule.ROOFED and SkyRule.on(map, overlay).indoor(id) and MapBuildings.encloses(map, overlay, id),
 				"Town roofs: %s (%s) is a roofed building, indoors (sky %s, indoor %s)" % [id, map.rooms[id].get("name", ""),
-				sky, RoomSky.indoor(map, overlay, id)])
+				sky, SkyRule.on(map, overlay).indoor(id)])
 	# Small Cobblestone Street, Rampart Road, Light Jetty, Fish Quay (Forlond); and two the 2026-10-08 count named as
 	# buildings left open that are open by their words (tools/town_roofs.py HAND_OPEN): the Warriors' Guild (1635), "the
 	# yard dedicated to the teaching of warrior skills", and the Fishermen's Supply Shop (1730), "This open area", its
@@ -84,8 +84,8 @@ func check_town_roofs(map: MapCatalogue, overlay: MapOverlay) -> void:
 		if not map.rooms.has(id):
 			check(false, "Town roofs: room %s is in the map" % id)
 			continue
-		var sky: String = RoomSky.sky_of(map, overlay, id)
-		check(sky != RoomSky.ROOFED and not RoomSky.indoor(map, overlay, id),
+		var sky: String = SkyRule.on(map, overlay).sky(id)
+		check(sky != SkyRule.ROOFED and not SkyRule.on(map, overlay).indoor(id),
 				"Town roofs: %s (%s) stays open, not a building (sky %s)" % [id, map.rooms[id].get("name", ""), sky])
 	var named: int = 0
 	var wrong: Array[String] = []
@@ -95,9 +95,9 @@ func check_town_roofs(map: MapCatalogue, overlay: MapOverlay) -> void:
 		if UNTESTED_ROOMS.has(id):
 			continue
 		named += 1
-		var sky: String = RoomSky.sky_of(map, overlay, id)
-		if map.field(id, "sundeath", "") == "SUNDEATH" or not RoomSky.indoor(map, overlay, id) \
-				or (sky != RoomSky.ROOFED and not (sky == RoomSky.UNDERGROUND and RoomSky.under_rock(map, id))) \
+		var sky: String = SkyRule.on(map, overlay).sky(id)
+		if map.field(id, "sundeath", "") == "SUNDEATH" or not SkyRule.on(map, overlay).indoor(id) \
+				or (sky != SkyRule.ROOFED and not (sky == SkyRule.UNDERGROUND and SkyRule.on(map, overlay).under_rock(id))) \
 				or not MapBuildings.encloses(map, overlay, id):
 			wrong.append("%s %s (%s)" % [id, map.rooms[id].get("name", ""), sky])
 	print("Town roofs: %d rooms roofed by hand entries; not roofed: %s" % [named, ", ".join(wrong)])

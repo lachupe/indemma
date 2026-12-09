@@ -1,26 +1,14 @@
 class_name CaveShellFile
 extends RefCounted
-## The bake's cave shells (bake/cave_shell/step.py, FEAT.212 proof of concept): one rock hollow a storey for the places it lists, cut into
-## tiles packed one by one. Only the header stays in memory; a tile is read and unpacked on a worker when it is wanted (CaveShellDraw).
-## No file: nothing owns a room and the game draws as it always did.
-## Every section is read through the handle the header was read from (FIX.657): a landing or a store pull renames a new file over the
-## name while the game runs, and the old header's offsets read in the new file found no shell (no walls, no rock) and decoded past the
-## ends of what they unpacked. The open handle keeps the file the header describes. Every unpacked section is also held to its stated
-## size and every record to the section's end: what does not fit is left out with a warning that says why, never read out of bounds.
 
-const NAME: String = "cave_shell.bin"
+const NAME: String = BakeFolder.CAVE_SHELL
 const HEADER: int = 8
 const MAGIC: String = "CSH7"
-## The file before FEAT.453: its points carry no surfaces (POINT_BYTES_OLD), so the shell draws the land's rock everywhere until rebaked.
 const MAGIC_OLD: String = "CSH5"
-## Bytes a point (bake/cave_shell/packing.py POINT_BYTES): position 6, normal 2, tone 3, surfaces LAYER_BYTES.
 const POINT_BYTES: int = 19
 const POINT_BYTES_OLD: int = 11
 const LAYER_BYTES: int = 8
-## Bytes a point by the file's magic (packing.py POINT_BYTES_OF): CSH6 had four overlays (no dirt), CSH5 no surfaces; each still reads.
 const POINT_BYTES_OF: Dictionary[String, int] = {MAGIC: POINT_BYTES, "CSH6": 18, MAGIC_OLD: POINT_BYTES_OLD}
-## A batch's surfaces, in its mesh's CUSTOM0 (the layer that weighs most, the next, how much of the first shows, wet) and CUSTOM1 (moss,
-## organic, mineral, dirt): four bytes each, which the shell's shader reads as 0..1 (cave_shell_top.gdshader).
 const LAYER_FORMAT: int = (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 const TONE_STEPS: float = 128.0
 const QUANTUM: float = 64.0
@@ -30,39 +18,27 @@ var owned: Dictionary[String, bool] = {}
 var path: String = ""
 var start: int = 0
 var tile: float = 128.0
-## "room:side" -> the leaf of a door that is the cave's own rock (a boulder): it stands in the shell's opening, with no frame.
 var doors: Dictionary = {}
-## Each shell room's frame, and the frames' room maps once read (field_of()), under `_fields_lock`.
 var frame_of: Dictionary[String, String] = {}
-var _fields: Dictionary[String, Dictionary] = {}
-var _fields_lock := Mutex.new()
-## Each shell room's rock colour.
 var rock_of: Dictionary[String, String] = {}
-## The names of the formations a room's pieces number (CaveFormations).
 var formation_kinds: Array = []
-## The surfaces' names in the order of the points' layer bytes (bake/cave_shell/tone.py LAYERS; "" the land's rock), from the header.
 var layers: Array = [""]
-## Bytes a point in this file's tiles: POINT_BYTES, or POINT_BYTES_OLD for a file before FEAT.453.
 var point_bytes: int = POINT_BYTES
-## The file the header was read from, kept open: sections come from it, whatever is renamed over `path` later. Seek and read under the lock.
 var opened: FileAccess = null
 var _read_lock := Mutex.new()
-## The faults already reported, so that a broken file warns once a kind.
 var _warned: Dictionary[String, bool] = {}
+var _fields_lock := Mutex.new()
+var _fields: Dictionary[String, Dictionary] = {}
 
-## The shells of `catalogue`'s map, read once and kept on it: known from the first room built, before the edge table has loaded.
 static func of(catalogue: Object) -> CaveShellFile:
 	if catalogue == null:
 		return CaveShellFile.new()
 	if not catalogue.has_meta(&"cave_shells"):
-		catalogue.set_meta(&"cave_shells", read())
+		catalogue.set_meta(&"cave_shells", read(BakeFolder.in_map(catalogue, NAME)))
 	return catalogue.get_meta(&"cave_shells") as CaveShellFile
 
-## The header of the bake folder's file (or of the file at `named`), or an empty one.
-static func read(named: String = "") -> CaveShellFile:
+static func read(named: String) -> CaveShellFile:
 	var file := CaveShellFile.new()
-	if named.is_empty():
-		named = BakeFolder.named(NAME)
 	if not FileAccess.file_exists(named):
 		return file
 	var handle: FileAccess = FileAccess.open(named, FileAccess.READ)
@@ -90,80 +66,24 @@ static func read(named: String = "") -> CaveShellFile:
 		file.doors.merge(file.frames[frame].get("doors", {}) as Dictionary)
 	return file
 
-## What frame `frame`'s rock is drawn as: its colour, the key CaveShellDraw makes its materials by. Each point's surface (ice, hewn...)
-## is in its tile's layer bytes (FEAT.453), its colour against the frame's in its tone.
 func look_of(frame: String) -> String:
 	return str((frames.get(frame, {}) as Dictionary).get("rock", "6a6058"))
 
-## The heart of vast place `place` in `frame`: {x, y (plan units), up (over the floor), range, veils}, {} for none.
 func hall_of(frame: String, place: String) -> Dictionary:
 	if not frames.has(frame):
 		return {}
 	return ((frames[frame] as Dictionary).get("halls", {}) as Dictionary).get(place, {})
 
-## The leaf of the rock door on room `id`'s side named `side`, "" for none.
 func door_leaf(id: String, side: String) -> String:
 	return str((doors.get("%s:%s" % [id, side], {}) as Dictionary).get("leaf", ""))
 
-## The opening that door fills: half its width, its top, half its depth.
 func door_clear(id: String, side: String) -> Vector3:
 	var clear: Array = (doors.get("%s:%s" % [id, side], {}) as Dictionary).get("clear", [1.5, 2.6, 0.8])
 	return Vector3(float(clear[0]), float(clear[1]), float(clear[2]))
 
-## What room `id` is really like (CaveRoomField), null for a room with no map (not the shell's, or one of water). Any thread.
-func field_of(id: String) -> CaveRoomField:
-	if not frame_of.has(id):
-		return null
-	var frame: String = frame_of[id]
-	_fields_lock.lock()
-	if not _fields.has(frame):
-		_fields[frame] = read_fields(frames[frame]["fields"] as Array)
-	var field: CaveRoomField = _fields[frame].get(id) as CaveRoomField
-	_fields_lock.unlock()
-	return field
-
-## A frame's block of room maps (bake/cave_shell/packing.py pack_fields()).
-func read_fields(row: Array) -> Dictionary:
-	var out: Dictionary = {}
-	var raw: PackedByteArray = section(row)
-	if raw.size() < 4:
-		return out
-	var at: int = 4
-	for index: int in range(raw.decode_u32(0)):
-		if at + 16 > raw.size():
-			fault("a room map's head runs past its block's end")
-			break
-		var field := CaveRoomField.new()
-		var id: String = str(raw.decode_u32(at))
-		field.columns = raw.decode_u16(at + 4)
-		field.rows = raw.decode_u16(at + 6)
-		field.west = raw.decode_float(at + 8)
-		field.north = raw.decode_float(at + 12)
-		at += 16
-		var cells: int = field.columns * field.rows
-		if at + cells * 3 + 2 > raw.size():
-			fault("a room map's cells run past its block's end")
-			break
-		field.depths = raw.slice(at, at + cells)
-		field.floors = raw.slice(at + cells, at + cells * 3)
-		at += cells * 3
-		var pieces: int = raw.decode_u16(at)
-		if at + 2 + pieces * CaveRoomField.PIECE > raw.size():
-			fault("a room map's formations run past its block's end")
-			break
-		field.pieces = raw.slice(at + 2, at + 2 + pieces * CaveRoomField.PIECE)
-		at += 2 + pieces * CaveRoomField.PIECE
-		if field.columns < 2 or field.rows < 2:
-			fault("a room map smaller than 2 by 2 cells (room %s)" % id)
-			continue   # CaveRoomField reads a cell and the one past it: a room with none such is a room with no map
-		out[id] = field
-	return out
-
-## Whether the shell draws room `id`'s walls and ceiling.
 func owns(id: String) -> bool:
 	return owned.has(id)
 
-## Says once why part of the file is left out.
 func fault(why: String) -> void:
 	_read_lock.lock()
 	var first: bool = not _warned.has(why)
@@ -172,8 +92,14 @@ func fault(why: String) -> void:
 	if first:
 		push_warning("CaveShellFile: %s in %s: that part of the shell is left out" % [why, path])
 
-## Any thread: one section of the file ([offset, packed, raw] of the header), unpacked from the file the header came from, exactly `raw`
-## bytes; empty, with the reason said once, where it cannot be.
+func fields_of(frame: String, read: Callable) -> Dictionary:
+	_fields_lock.lock()
+	if not _fields.has(frame):
+		_fields[frame] = read.call()
+	var held: Dictionary = _fields[frame]
+	_fields_lock.unlock()
+	return held
+
 func section(row: Array) -> PackedByteArray:
 	if opened == null or row.size() < 3:
 		return PackedByteArray()
@@ -195,16 +121,12 @@ func section(row: Array) -> PackedByteArray:
 		return PackedByteArray()
 	return raw
 
-## Any thread: one tile ([offset, packed, raw] of the header) as [[batch, mesh arrays]...], [] where it cannot be read.
 func batches_of(row: Array) -> Array:
 	return decode_tile(section(row), self)
 
-## Adds a decoded batch's arrays to `mesh` as a surface, its surfaces' bytes (CUSTOM0, CUSTOM1) in LAYER_FORMAT where it has them.
 static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, LAYER_FORMAT if arrays[Mesh.ARRAY_CUSTOM0] != null else 0)
 
-## A tile's raw bytes (bake/cave_shell/packing.py pack_tile()) as [[batch, mesh arrays]...]: the batches that lie whole in `raw` and index
-## only their own points; the first that does not ends the tile, and `file` (if any) says why. A file before FEAT.453 has no surfaces.
 static func decode_tile(raw: PackedByteArray, file: CaveShellFile = null) -> Array:
 	var out: Array = []
 	var at: int = 0
@@ -236,7 +158,6 @@ static func decode_tile(raw: PackedByteArray, file: CaveShellFile = null) -> Arr
 		at += 21 + points * size + count * 2
 	return out
 
-## Why the batch at `at` of a tile's bytes (`size` bytes a point) cannot be read, "" when it lies whole in them.
 static func batch_fault(raw: PackedByteArray, at: int, size: int = POINT_BYTES) -> String:
 	if at + 21 > raw.size():
 		return "a batch's head runs past its tile's end"
@@ -248,7 +169,6 @@ static func batch_fault(raw: PackedByteArray, at: int, size: int = POINT_BYTES) 
 		return "a batch's points or triangles run past its tile's end"
 	return ""
 
-## The points of a batch: three axes, each its low bytes then its high bytes, steps from the point before.
 static func positions(raw: PackedByteArray, at: int, points: int, base: Vector3i) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	out.resize(points)
@@ -262,7 +182,6 @@ static func positions(raw: PackedByteArray, at: int, points: int, base: Vector3i
 		out[k] = Vector3((base.x + x) / QUANTUM, (base.y + y) / QUANTUM, (base.z + z) / QUANTUM)
 	return out
 
-## The normals of a batch: two octahedral bytes each, steps from the one before.
 static func normals(raw: PackedByteArray, at: int, points: int) -> PackedVector3Array:
 	var out := PackedVector3Array()
 	out.resize(points)
@@ -281,7 +200,6 @@ static func normals(raw: PackedByteArray, at: int, points: int) -> PackedVector3
 		out[k] = Vector3(u, up, v).normalized()
 	return out
 
-## What each point's rock is multiplied by: three bytes, steps from the point before.
 static func tones(raw: PackedByteArray, at: int, points: int) -> PackedColorArray:
 	var out := PackedColorArray()
 	out.resize(points)
@@ -295,8 +213,6 @@ static func tones(raw: PackedByteArray, at: int, points: int) -> PackedColorArra
 		out[k] = Color(r / TONE_STEPS, g / TONE_STEPS, b / TONE_STEPS)
 	return out
 
-## The surfaces of a batch's points: `planes` planes (LAYER_BYTES; 7 in a CSH6 file, its dirt 0), each steps from the point before, as
-## [CUSTOM0, CUSTOM1] of four bytes a point.
 static func layer_bytes(raw: PackedByteArray, at: int, points: int, planes: int = LAYER_BYTES) -> Array[PackedByteArray]:
 	var first := PackedByteArray()
 	var second := PackedByteArray()
@@ -317,7 +233,6 @@ static func layer_bytes(raw: PackedByteArray, at: int, points: int, planes: int 
 		second[k * 4 + 3] = run[7]
 	return [first, second]
 
-## The indices of a batch: low bytes then high bytes, steps from the index before. Empty where one names a point past `points`.
 static func indices(raw: PackedByteArray, at: int, count: int, points: int) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	out.resize(count)

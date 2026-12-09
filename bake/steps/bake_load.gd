@@ -39,14 +39,31 @@ static func argument(name: String) -> String:
 ## the caller keeps the result while it reads the layout (it holds the WorldSurface the land's sampler reads). `edited_overlay`: a
 ## user's overlay file laid over the shipped layers (the door re-bake of a hand edit, FEAT.207 step 3); never the full bake's.
 ## The ways up and down stand where the bake folder's records say (WayRecords, as the game reads them); `rules` (bake_ways.gd, which
-## writes those records), or a folder with none yet, lays the map out with the rules themselves (WayRecords.use_rules()).
-static func load(map_path: String, story: bool, plan_ledges: bool, edited_overlay: String = "", rules: bool = false) -> LayoutPipeline.LayoutResult:
-	WayRecords.use_rules(rules or not WayRecords.present())
+## writes those records), or a folder with none yet, lays the map out with the rules themselves (WayRules.use_rules()).
+static func load(map_path: String, story: bool, plan_ledges: bool, edited_overlay: String = "", rules: bool = false, layers: Array[String] = [], edges: Dictionary = {}) -> LayoutPipeline.LayoutResult:
+	WayRules.use_rules(rules or not WayRecords.present(BakeFolder.folder()))
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	options.apply_story = story
 	options.plan_ledges = plan_ledges
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, OverlayIO.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.DEFAULTS.duplicate(), options)
+	options.edge_table = edges
+	var stack: Array[String] = layers.duplicate() if not layers.is_empty() else OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.DEFAULTS.duplicate()
+	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, stack, options)
 	if laid.error.is_empty():
 		LayoutPipeline.commit(laid)
 	return laid
+
+static func edge_table() -> Dictionary:
+	var path: String = argument("edges")
+	if path.is_empty():
+		path = BakeFolder.baking(BakeFolder.EDGES)
+	if not FileAccess.file_exists(path):
+		push_error("no edge table at %s (--edges=)" % path)
+		return {}
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	var table: Variant = JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if path.ends_with(".gz") \
+			else bytes.get_string_from_utf8())
+	if not table is Dictionary or not (table as Dictionary).get("sides") is Dictionary or not (table as Dictionary).get(EdgeDoors.SECTION) is Dictionary:
+		push_error("%s has no sides or doors section (bake the edges again)" % path)
+		return {}
+	return table

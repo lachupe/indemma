@@ -34,7 +34,7 @@ def bake_paths(given, found_path=None):
 
 
 FOUND_PATH = os.path.join(PROJECT, "data", "overlays", "found.json")
-FOUND_FACTS = ("masonry", "chamber", "sky")
+FOUND_FACTS = ("masonry", "chamber", "sky", "aloft")
 # found.json holds nothing that depends on the baked land (BAKE.16 step 1): the placement answers, which do, are found_land.json,
 # a bake output the release writes after the bake (bake/steps/found_tool.gd `land`), so no part of found.json is left out of what the
 # bake reads (found_read()).

@@ -24,10 +24,11 @@ var failed: bool = false
 
 func run() -> void:
 	var pieces := SidePieces.new()
-	if not FileAccess.file_exists(BakeFolder.named("side_pieces.bin")):
+	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
+	if not FileAccess.file_exists(path):
 		skip("data/world/side_pieces.bin is not in this checkout")
 		return
-	check(pieces.read(), "the file reads: " + pieces.reason)
+	check(pieces.read(path), "the file reads: " + pieces.reason)
 	if not pieces.loaded:
 		end_test(1)
 		return
@@ -151,7 +152,7 @@ func run() -> void:
 		for id: String in [pieces.room_a[pick], pieces.room_b[pick]]:
 			if not id.is_empty():
 				map.rooms[id] = {}
-		map.discovery.enabled = true
+		DiscoveryPolicy.of(map).enabled = true
 		var hidden := SideDraw.new()
 		hidden.pieces = pieces
 		hidden.catalogue = map
@@ -161,7 +162,7 @@ func run() -> void:
 		hidden.build_tile(SideDraw.key_of(other))     # a tile with no pieces: built the real way, so free_tile finds it a child
 		hidden.follow_discovery()
 		check(hidden.built[SideDraw.key_of(best)].get_child_count() == 0, "no change in discovery: nothing is rebuilt")
-		map.discovery.visit(pieces.room_a[pick])
+		DiscoveryPolicy.of(map).visit(pieces.room_a[pick])
 		hidden.follow_discovery()
 		var wanted: int = 0
 		for at: int in range(span.x, span.x + span.y):
@@ -262,9 +263,9 @@ func check_incremental_discovery() -> void:
 	var map := MapCatalogue.new()
 	for id: String in ["a", "b", "c"]:
 		map.rooms[id] = {}
-	map.discovery.enabled = true
-	map.discovery.seen = {"a": true}
-	map.discovery.sight_revision += 1
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).seen = {"a": true}
+	DiscoveryPolicy.of(map).sight_revision += 1
 	var changed := SideDraw.new()
 	changed.pieces = made
 	changed.catalogue = map
@@ -276,8 +277,8 @@ func check_incremental_discovery() -> void:
 	var first_before: Node3D = changed.built[first]
 	var other_before: Node3D = changed.built[other]
 	var records_before: PackedInt32Array = changed.built_records(first)
-	map.discovery.seen = {"b": true}
-	map.discovery.sight_revision += 1
+	DiscoveryPolicy.of(map).seen = {"b": true}
+	DiscoveryPolicy.of(map).sight_revision += 1
 	changed.follow_discovery()
 	var records_after: PackedInt32Array = changed.built_records(first)
 	check(records_before.size() == 1 and records_after.size() == 1 and records_before != records_after,
@@ -294,12 +295,12 @@ func check_incremental_discovery() -> void:
 		"incremental sight has exactly the full recompute's shown records")
 	full.free()
 
-	map.discovery.configure(map, {}, false)
+	DiscoveryPolicy.of(map).configure(map, {}, false)
 	changed.follow_discovery()
 	var first_off: Node3D = changed.built[first]
 	var other_off: Node3D = changed.built[other]
-	map.discovery.seen["c"] = true
-	map.discovery.look(map, "a", true, func(_room: String, _direction: String) -> bool: return true)
+	DiscoveryPolicy.of(map).seen["c"] = true
+	DiscoveryPolicy.of(map).look(map, "a", true, func(_room: String, _direction: String) -> bool: return true)
 	changed.follow_discovery()
 	check(changed.built[first] == first_off and changed.built[other] == other_off,
 		"a sight revision while Discovery mode is off rechecks no side tile")
@@ -317,7 +318,7 @@ func check_lips() -> void:
 		"the pseudo sides are kept out of the edge table's exclusion")
 	check(SidePieces.rooms_of("9:north|7:south") == PackedStringArray(["9", "7"]) and SidePieces.rooms_of("9:north") == PackedStringArray(["9", ""]), "a plain key and one without a bar read")
 	var header := {"schema": 1, "meshes": ["tree", "rock"], "roles": ["core", "hero"], "edges": ["lip:ridge:1.2/4411#0", "lonely", "5:north|6:south", "7:north|8:south", "9:north|10:south"],
-		"inside_only": {}, "city": ["7:north|8:south"], "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
+		"inside_only": {}, "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
 	raw.append_array("SIDP".to_ascii_buffer())
@@ -341,17 +342,16 @@ func check_lips() -> void:
 	check(made.from_raw(raw), "synthetic file reads: " + made.reason)
 	check(made.room_a[0] == "4411" and made.room_b[0] == "" and made.room_a[1] == "lonely" and made.room_b[2] == "6", "the rooms of lip, lonely and plain edges")
 	check(made.draws("lip:ridge:1.2/4411#0") and made.draws("lonely"), "lip and bar-less pieces are closed courses")
-	check(made.city == PackedStringArray(["7:north|8:south"]) and made.interface == PackedStringArray(["9:north|10:south"]), "the header's city and interface lists read")
-	check(not made.draws("7:north|8:south"), "a city's own side keeps its old builders (not counted drawn)")
+	check(made.interface == PackedStringArray(["9:north|10:south"]), "the header's interface list reads")
 	check(made.draws("9:north|10:south"), "the interface beside a city counts drawn with no piece: the old builders stand down")
-	check(made.city_edges.has("7:north|8:south") and made.city_edges.has("9:north|10:south") and not made.city_edges.has("5:north|6:south"),
-		"a city's sides and its interface are the city's to close (SidePieces.by_city(): no hedge prop of the room's words there)")
+	check(made.interface_edges.has("9:north|10:south") and not made.interface_edges.has("7:north|8:south") and not made.interface_edges.has("5:north|6:south"),
+		"a city's interface is nobody's to close (SidePieces.in_interface(): no hedge prop of the room's words there); a city's own side is the bake's")
 	var map := MapCatalogue.new()
 	map.rooms["4411"] = {}
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	check(not made.lit(0, map), "a lip does not show while its room is not drawn")
 	made.forget_lit()
-	map.discovery.visit("4411")
+	DiscoveryPolicy.of(map).visit("4411")
 	check(made.lit(0, map) and not made.lit(2, map), "a lip shows when its room is drawn")
 	var draw := SideDraw.new()
 	draw.pieces = made

@@ -119,8 +119,8 @@ func check_tufts(cover: Dictionary) -> void:
 func check_builder() -> void:
 	var hall := Rect2(-8.0, -8.0, 16.0, 16.0)
 	var court := Rect2(24.0, -8.0, 16.0, 16.0)
-	var holes: Array[Dictionary] = [{"rect": hall, "floor": 0.0, "sky": RoomSky.UNDERGROUND},
-		{"rect": court, "floor": 0.0, "sky": RoomSky.OPEN}]
+	var holes: Array[Dictionary] = [{"rect": hall, "floor": 0.0, "sky": SkyRule.UNDERGROUND},
+		{"rect": court, "floor": 0.0, "sky": SkyRule.OPEN}]
 	var look: Dictionary = {"rock": InstanceSurround.ROCK_EARTH, "grounds": [Color(0.4, 0.45, 0.3), Color(0.35, 0.42, 0.3)], "green": 0.8}
 	var started: int = Time.get_ticks_usec()
 	var made: Dictionary = SurroundMesh.make(holes, look, 5)
@@ -175,16 +175,16 @@ func check_builder() -> void:
 			steep = steep or absf(normal.y) < 0.75
 	check(steep, "A steep face of rock a step out from the hall, not a long bank")
 	# An instance all under rock is rock all round; one all under the sky, ground all round.
-	var rock_only: Dictionary = SurroundMesh.make([{"rect": hall, "floor": 0.0, "sky": RoomSky.UNDERGROUND}] as Array[Dictionary], look, 1)
-	var sky_only: Dictionary = SurroundMesh.make([{"rect": court, "floor": 0.0, "sky": RoomSky.ROOFED}] as Array[Dictionary], look, 1)
+	var rock_only: Dictionary = SurroundMesh.make([{"rect": hall, "floor": 0.0, "sky": SkyRule.UNDERGROUND}] as Array[Dictionary], look, 1)
+	var sky_only: Dictionary = SurroundMesh.make([{"rect": court, "floor": 0.0, "sky": SkyRule.ROOFED}] as Array[Dictionary], look, 1)
 	check(int(rock_only["ground"]) == 0 and int(rock_only["rock"]) > 0 and (rock_only["ground_arrays"] as Array).is_empty(),
 		"A cave alone is surrounded by rock")
 	check(int(sky_only["rock"]) == 0 and int(sky_only["ground"]) > 0 and (sky_only["rock_arrays"] as Array).is_empty(),
 		"A roofed house alone by the ground outside")
 	# The way out: past a cave's entrance the anchor's ground, not cut and level with the floor.
 	var way := Rect2(-8.0, 8.0, 16.0, 16.0)
-	var mouth: Dictionary = SurroundMesh.make([{"rect": hall, "floor": 0.0, "sky": RoomSky.UNDERGROUND},
-		{"rect": way, "floor": 0.0, "sky": RoomSky.OPEN, "virtual": true}] as Array[Dictionary], look, 1)
+	var mouth: Dictionary = SurroundMesh.make([{"rect": hall, "floor": 0.0, "sky": SkyRule.UNDERGROUND},
+		{"rect": way, "floor": 0.0, "sky": SkyRule.OPEN, "virtual": true}] as Array[Dictionary], look, 1)
 	var mouth_ground: ArrayMesh = SurroundMesh.mesh_of(mouth["ground_arrays"])
 	check(mouth_ground != null and faces_over(mouth_ground.get_faces(), [way.grow(-3.0)]) > 0,
 		"Past a cave's way out the ground outside lies, not rock")
@@ -194,7 +194,7 @@ func check_builder() -> void:
 	var wedge: Dictionary = InstanceSurround.wedge_of("hall", hall, 0.0, "east")
 	var open_look: Dictionary = look.duplicate()
 	open_look["wedges"] = [wedge] as Array[Dictionary]
-	var opened: Dictionary = SurroundMesh.make([{"rect": hall, "floor": 0.0, "sky": RoomSky.UNDERGROUND}] as Array[Dictionary], open_look, 1)
+	var opened: Dictionary = SurroundMesh.make([{"rect": hall, "floor": 0.0, "sky": SkyRule.UNDERGROUND}] as Array[Dictionary], open_look, 1)
 	var open_rock: PackedVector3Array = SurroundMesh.mesh_of(opened["rock_arrays"]).get_faces()
 	var in_wedge: int = 0
 	var beside_wedge: int = 0
@@ -229,7 +229,7 @@ func check_large() -> void:
 			# Corridors every third row and column, and here and there a room off them.
 			if (row % 3 != 0 and column % 3 != 0 and dice.randf() > 0.12) or holes.size() >= 640:
 				continue
-			holes.append({"rect": Rect2(column * 16.0, row * 16.0, 16.0, 16.0), "floor": 0.0, "sky": RoomSky.UNDERGROUND})
+			holes.append({"rect": Rect2(column * 16.0, row * 16.0, 16.0, 16.0), "floor": 0.0, "sky": SkyRule.UNDERGROUND})
 	var started: int = Time.get_ticks_usec()
 	var made: Dictionary = SurroundMesh.make(holes, {"rock": InstanceSurround.ROCK_EARTH, "grounds": [Color.GRAY]}, 3)
 	var ms: float = (Time.get_ticks_usec() - started) / 1000.0
@@ -252,12 +252,19 @@ func check_explorer() -> void:
 	var overlay_path: String = "user://instance-surround-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
 	SeedMaps.write(xml_path, made_up_map())
-	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up_spaces())) == OK, "The made-up overlay is written")
+	var file: Dictionary = made_up_spaces()
+	file["rooms"] = {"61": {"looks_out": {"side": "east", "note": "made up"}}}
+	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(file)) == OK, "The made-up overlay is written")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
+	var baked_folder: String = BakedFixture.folder_for("instance_surround")
+	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
+	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
+
+func explore(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
@@ -267,12 +274,11 @@ func check_explorer() -> void:
 	var window: MapWindow = app.window
 	var lighting: MapLighting = app.lighting
 	check(app.layout.space(&"inst:test").get("display", "") == "portal", "The made-up instance is a portal: %s" % [app.layout.space(&"inst:test")])
-	# FIX.724: the way out's ground is laid on the entrance's own storey only, never over the void of a storey under or over it.
 	var entrance_storey: int = RectIndex.authored_cell(app.layout, "60").z
 	var none: Array[Dictionary] = []
-	check(not InstanceSurround.way_out(app.catalogue, app.overlay, window, &"inst:test", entrance_storey, none).is_empty()
-		and InstanceSurround.way_out(app.catalogue, app.overlay, window, &"inst:test", entrance_storey - 1, none).is_empty()
-		and InstanceSurround.way_out(app.catalogue, app.overlay, window, &"inst:test", entrance_storey + 1, none).is_empty(),
+	check(not InstanceSurround.way_out(app.catalogue, window, &"inst:test", entrance_storey, none).is_empty()
+		and InstanceSurround.way_out(app.catalogue, window, &"inst:test", entrance_storey - 1, none).is_empty()
+		and InstanceSurround.way_out(app.catalogue, window, &"inst:test", entrance_storey + 1, none).is_empty(),
 		"The way out's ground lies on the entrance's storey (%d) and on no other" % entrance_storey)
 	app.navigator.request_room("2", true)
 	await settle_scene()
@@ -280,11 +286,8 @@ func check_explorer() -> void:
 		"In the field the world is drawn and nothing surrounds it")
 	check(app.rig.max_zoom >= 12000.0, "Out in the world the camera goes far out: %.0f" % app.rig.max_zoom)
 	app.rig.camera.size = 3000.0
-	check(RoomSky.sky_of(app.catalogue, app.overlay, "60") == RoomSky.UNDERGROUND
-		and RoomSky.sky_of(app.catalogue, app.overlay, "61") == RoomSky.OPEN, "The hall is under rock and the court open")
-	app.overlay.data["rooms"]["61"] = {"looks_out": {"side": "east", "note": "made up"}}
-	# The overlay changed under the window: what the surround gathered of it, standing or ahead of the body
-	# (InstanceSurround.prepare()), is forgotten, as MapWindow.reload_visuals() does when an overlay is taken up.
+	check(SkyRule.on(app.catalogue, app.overlay).sky("60") == SkyRule.UNDERGROUND
+		and SkyRule.on(app.catalogue, app.overlay).sky("61") == SkyRule.OPEN, "The hall is under rock and the court open")
 	window.surround.key = ""
 	app.navigator.request_room("60", true)
 	await settle_scene()
@@ -303,7 +306,7 @@ func check_explorer() -> void:
 	check(surround.visible and surround.body != null and surround.rock != null and surround.ground != null,
 		"A surround stands round the instance's rooms, rock and ground")
 	check(surround.rock != null and surround.rock.layers == RenderLayers.ROCK_LAYER, "the rock on the rock's layer")
-	check(surround.counts.get(RoomSky.UNDERGROUND, 0) == 1 and surround.counts.get(RoomSky.OPEN, 0) == 1,
+	check(surround.counts.get(SkyRule.UNDERGROUND, 0) == 1 and surround.counts.get(SkyRule.OPEN, 0) == 1,
 		"made from each room's own sky: %s" % [surround.counts])
 	check(int(surround.stats.get("rock", 0)) > 0 and int(surround.stats.get("ground", 0)) > 0, "rock and ground both: %s" % [surround.stats])
 	print("Surround in the explorer: %s" % [surround.stats])
@@ -316,8 +319,6 @@ func check_explorer() -> void:
 		"and ground east of the court: %.2f" % (surround.height_at(Vector2(court.x + 20.0, court.z)) - court.y))
 	check(surround.looking_out.has("61") and str(surround.looking_out["61"].get("side", "")) == "east",
 		"The court's hand entry that it looks out is read: %s" % [surround.looking_out])
-	# The court looks out east: the world seen from the anchor (the field by the door, "2") stands past its
-	# east side, under its floor, drawn only in the wedge.
 	var view: Node3D = surround.views.get("61", null)
 	check(view != null, "The court that looks out has the world's view past its opening: %s" % [surround.views.keys()])
 	if view != null:
@@ -333,7 +334,6 @@ func check_explorer() -> void:
 		var tiles: ShaderMaterial = view.get_meta("tiles", null)
 		check(tiles != null and (tiles.get_shader_parameter("wedge_facing") as Vector2).is_equal_approx(Vector2(1, 0)),
 			"drawn only in the wedge east of the court")
-	# The rock and ground fall away in the wedge east of the court: no face of the surround in it past the lip.
 	var east_faces: int = 0
 	for mesh_node: MeshInstance3D in [surround.rock, surround.ground]:
 		if mesh_node == null:
@@ -345,29 +345,26 @@ func check_explorer() -> void:
 			if ahead > InstanceSurround.LIP + 8.0 and absf(middle.z - court.z) < ahead * 0.4 and ahead < 300.0:
 				east_faces += 1
 	check(east_faces == 0, "and nothing of the surround stands in that wedge: %d faces" % east_faces)
-	# The camera looking down on the hall from the orbit: the rock is not in the way.
 	surround.update_view(app.rig.camera, hall, true)
 	check(not surround.faded, "From the orbit camera over the hall the rock is not in the way")
-	# Going back to the storey takes up the surround kept, without making it again.
 	surround.key = ""
 	surround.follow(app.catalogue, app.overlay, window, "60")
 	check(not surround.building and bool(surround.stats.get("kept", false)), "Made again from what was kept: %s" % [surround.stats])
-	# Discovery: with the mode on and only the hall entered, the court leaves no hole and no sky of its own.
-	app.catalogue.discovery.configure(app.catalogue, {}, true)
-	app.catalogue.discovery.visit("60")
-	app.catalogue.discovery.visit("2")
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
+	DiscoveryPolicy.of(app.catalogue).visit("60")
+	DiscoveryPolicy.of(app.catalogue).visit("2")
 	surround.key = ""
 	surround.follow(app.catalogue, app.overlay, window, "60")
 	surround.finish()
-	check(not surround.kinds.has("61") and surround.counts.get(RoomSky.OPEN, 0) == 0,
+	check(not surround.kinds.has("61") and surround.counts.get(SkyRule.OPEN, 0) == 0,
 		"With Discovery mode on a room not entered leaves no trace in the surround: %s" % [surround.counts])
 	check(surround.height_at(Vector2(court.x, court.z)) - court.y >= InstanceSurround.ROCK_EDGE - InstanceSurround.ROCK_ROUGH,
 		"rock stands over where it is: %.2f" % (surround.height_at(Vector2(court.x, court.z)) - court.y))
-	app.catalogue.discovery.configure(app.catalogue, {}, false)
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, false)
 	surround.key = ""
 	app.navigator.request_room("61", true)
 	await settle_scene()
-	check(surround.visible and surround.counts.get(RoomSky.OPEN, 0) == 1, "In the court the same surround stands")
+	check(surround.visible and surround.counts.get(SkyRule.OPEN, 0) == 1, "In the court the same surround stands")
 	check(lighting.looking_out, "and the light knows the court looks out")
 	app.navigator.request_room("2", true)
 	await settle_scene()

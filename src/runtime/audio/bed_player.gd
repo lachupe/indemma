@@ -77,7 +77,7 @@ func tick(delta: float) -> void:
 	if here != room or catalogue != map:
 		room = here
 		map = catalogue
-		chosen = choice.bed_of(catalogue, ports.map.overlay(), here)
+		chosen = choice.bed_of(catalogue, here)
 		var before: String = heard.sound
 		heard = places.heard(catalogue, here)
 		if heard.sound != before:

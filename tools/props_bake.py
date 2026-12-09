@@ -547,10 +547,8 @@ def inputs_digest(map_path, readings_dir=None, root=None):
             for chunk in iter(lambda: f.read(1 << 20), b''):
                 h.update(chunk)
         files[name] = h.hexdigest()
-    for base, _, names in sorted(os.walk(readings_dir)):
-        for n in sorted(names):
-            if n.endswith(('.jsonl.gz', '.json', '.jsonl')):
-                add(os.path.relpath(os.path.join(base, n), root), os.path.join(base, n))
+    for path in rr.reading_files([readings_dir]):
+        add(os.path.relpath(path, root), path)
     for rel in ('data/props/registry.json', 'data/props/readings_rr7.jsonl.gz', 'data/overlays/regions.json') + \
             WORD_RULE_INPUTS + pc.INPUTS + tuple('data/overlays/' + n for n in HAND_LAYERS):
         if os.path.exists(os.path.join(root, rel)):

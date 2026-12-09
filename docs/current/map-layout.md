@@ -20,19 +20,19 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 | `src/shared/map/overlay_io.gd` | `OverlayIO`: the layer stack read, a file checked, schema 2 converted, a save of only what differs |
 | `src/shared/map/map_layout.gd` | `MapLayout`: the placement service; frames, rectangles, `apply_spaces()`, `realise()`, `seat_vertical()` |
 | `src/shared/map/rect_index.gd` | `RectIndex`: rectangle maths, `beside()`, `across()`, `pick()`, `adjacent()`, transforms |
-| `src/shared/map/room_positions.gd` | `RoomPositions`: a hand's `position`, `size` and `scale` applied; stale positions; the detached-group rule (L-4) |
-| `src/shared/map/layout_placement.gd` | `LayoutPlacement`: each space's local layout, its kind and model (`describe()`), fit, footprint, display, transform |
-| `src/shared/map/space_entries.gd` | `SpaceEntries`: a hand's entry over the rules' (`resolve_entry()`), `give_way()`, side doors at other ways in |
+| `bake/layout/room_positions.gd` | `RoomPositions`: a hand's `position`, `size` and `scale` applied; stale positions; the detached-group rule (L-4) |
+| `bake/layout/layout_placement.gd` | `LayoutPlacement`: each space's local layout, its kind and model (`describe()`), fit, footprint, display, transform |
+| `bake/layout/space_entries.gd` | `SpaceEntries`: a hand's entry over the rules' (`resolve_entry()`), `give_way()`, side doors at other ways in |
 | `src/shared/map/space_doors.gd` | `SpaceDoors`: the state of the ways into the spaces (side doors, way doors, Portals, main ways); `SpaceEntries` writes it, `layout.doors` holds it, MapLayout's readers answer from it |
-| `src/shared/map/space_nesting.gd` | `SpaceNesting`: spaces of a frame, members, claims of footprint cells, holes |
-| `src/shared/map/storeys.gd` | `Storeys`: which storeys of a space are drawn, spaces over or under their anchor, shafts |
-| `src/shared/map/space_rules.gd`, `src/map/space_rules_{map,frames}.gd`, `space_rules_finds.gd` | `SpaceRules`: the rules that find spaces on a whole map, and their cache |
+| `bake/layout/space_nesting.gd` | `SpaceNesting`: spaces of a frame, members, claims of footprint cells, holes |
+| `bake/layout/storeys.gd` | `Storeys`: which storeys of a space are drawn, spaces over or under their anchor, shafts |
+| `bake/layout/space_rules.gd`, `src/map/space_rules_{map,frames}.gd`, `space_rules_finds.gd` | `SpaceRules`: the rules that find spaces on a whole map, and their cache |
 | `src/runtime/world/local_space_root.gd` | `LocalSpaceRoot`: one space as its parent frame draws it: model, lids, rock, footprint ground |
 | `src/runtime/rooms/portal_icon.gd` | `PortalIcon`: the model a space is drawn as from outside |
-| `src/shared/map/room_layout.gd` | `RoomLayout`: the places in a room that are not props: stairwells, people's spots, prop slots |
+| `bake/layout/room_layout.gd` | `RoomLayout`: the places in a room that are not props: stairwells, people's spots, prop slots |
 | `src/runtime/world/exit_lines.gd`, `src/runtime/features/far_ways.gd` | Lines for exits that jump across the map; stairs and doorways instead of lines inside places |
-| `src/runtime/world/chimney_shaft.gd`, `src/runtime/map/chimney_levels.gd`, `src/shared/map/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code |
-| `src/shared/map/rule_settings.gd`, `data/world/rule_settings.json` | The tunable numbers: `miniature_floor`, `max_stretch`, `inside_rooms`, `house_max_rooms` ... |
+| `src/runtime/world/chimney_shaft.gd`, `src/runtime/map/chimney_levels.gd`, `bake/ways/spiral_stair.gd`, `src/runtime/rooms/spiral_stair_steps.gd` | Durin's Chimney and the Endless Stair, built in code |
+| `bake/layout/rule_settings.gd`, `data/world/rule_settings.json` | The tunable numbers: `miniature_floor`, `max_stretch`, `inside_rooms`, `house_max_rooms` ... |
 | `data/overlays/regions.json` | Shipped: 21 regions and the 43 areas assigned to them |
 | `data/overlays/layout_hand.json` | Shipped: hand spaces and corrections of the rules' spaces; hand `way_models` |
 | `data/overlays/found.json` | Shipped: what the rules and the layout found, read in place of running them ([map-knowledge.md](map-knowledge.md#the-found-layer)) |

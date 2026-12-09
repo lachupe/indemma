@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # The found rule's family by a place's words (FoundFamily, FIX.664; ADR 0144): a table of names and room names and the family the
-# words make a house, and the matcher keeping a stored house's id when its words now make it a den (FoundLayer.match_ids(),
+# words make a house, and the matcher keeping a stored house's id when its words now make it a den (FoundMatch.match_ids(),
 # same_family(), renamed()). Synthetic, no map.
 #
 #   ./run.sh --headless --script tests/found_family_smoke.gd
@@ -93,7 +93,7 @@ func id_checks() -> void:
 	}
 	var finds: Dictionary = {"space:rotting-stump": find([1], "house", "den"), "space:a-wooden-barn": find([10, 11], "house", ""),
 		"space:decaying-grave": find([20], "cave", "cave")}
-	var matched: Dictionary = FoundLayer.match_ids(finds, stored)
+	var matched: Dictionary = FoundMatch.match_ids(finds, stored)
 	for id: String in finds:
 		check_eq(str(matched["ids"][id]), id, "%s keeps its id" % id)
 		check_eq(str(matched["how"][id]), "exact", "%s is matched exactly (same front, same refined family)" % id)
@@ -108,7 +108,7 @@ func id_checks() -> void:
 	# The next run, on the file it wrote: every id kept again, every family the same.
 	var again: Dictionary = stored.duplicate(true)
 	again["spaces"] = next
-	var second: Dictionary = FoundLayer.match_ids(finds, again)
+	var second: Dictionary = FoundMatch.match_ids(finds, again)
 	var second_next: Dictionary = FoundLayer.renamed(finds, second)
 	for id: String in finds:
 		check_eq(str(second["ids"][id]), id, "%s keeps its id on the next run" % id)

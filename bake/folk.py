@@ -1,5 +1,5 @@
 """How tall a storey and a door are for each people (folk): the reader of data/folk_sizes.json, the one home of the fact (facts.json
-`folk.sizes`, ADR 0215). The game's reader is src/shared/core/folk_size.gd; both read the file, so no number is copied.
+`folk.sizes`, ADR 0215). The game's reader is src/runtime/rooms/folk_size.gd; both read the file, so no number is copied.
 
     size_of(folk)   {"storey", "rise", "one_storey", "door_tall", "door_wide", "k"} of a people's row (unknown: the default row's)
     cave_of(folk)   {"height", "plan", "way", "head"} a hollow dug for them is drawn over the plain cave (1.0 each where none is said)

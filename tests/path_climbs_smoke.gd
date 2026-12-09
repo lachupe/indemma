@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # Steep paths and sideways climbs (docs/current/ground-and-ways.md, "Trodden paths"; package P8): a course the path rules allow by position
 # but too steep for a level path (PathRecord.steep), and an up or down exit to a room a free cell or three aside on the
 # same storey (a sideways climb, a steep W keyed by the exit's own up or down), are drawn as paths that climb: the
-# floors' arms (MapPresentation.path_arms()), the land's cells (GroundModel.path_rows()), the walk (Walker), and one
+# floors' arms (MapPresentation.path_arms()), the land's cells (GroundPath.rows()), the walk (Walker), and one
 # piece (PathClimbs) at the steepest side crossing that touches a room, a way over the ground (GroundWays since part E,
 # 2026-10-17): the piece follows from the ground's profile (a path, steps, a ladder), no longer from the rooms' words. On a made-up map in the game itself; needs no map file, the fast tier.
 #
@@ -15,6 +15,7 @@ extends "res://tests/test_support.gd"
 #     (the made-up land is no bake's, so off the land a rise over a stair's is the arrow; the piece is only checked to be one and built);
 #   - a sideways down-climb is a steep W keyed "down", both ends, with its climb in the upper room; within GroundWays' reach (two
 #     cells, diagonal neighbours) the pair is a way over the ground instead, one way (review 2026-10-18 E15);
+#   - a pair with a third room on the run between them is no way over the ground (MAPEDIT.1381);
 #   - off (MapLayout.paths_drawn): no arm, no piece, no path walked, and ExitLines keeps the steep record's line;
 #   - on: the arms, the land's cells, the pieces built in the rooms' views, the walk's step over the course, and
 #     ExitLines with use_paths draws no line for the steep record.
@@ -53,6 +54,10 @@ func made_up_map() -> MapCatalogue:
 	add(map, "531", Vector3i(62, 0, 0), {"up": "530"})
 	add(map, "540", Vector3i(70, 0, 0), {"down": "541"})
 	add(map, "541", Vector3i(71, -1, 0), {"up": "540"})
+	# Two cells apart with a third room between them on their storey (MAPEDIT.1381): no way over the ground runs through that room.
+	add(map, "550", Vector3i(80, 0, 0), {"down": "551"})
+	add(map, "551", Vector3i(82, 0, 0), {"up": "550"})
+	add(map, "552", Vector3i(81, 0, 0))
 	return map
 
 func settle_scene() -> void:
@@ -76,7 +81,8 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	var layout: MapLayout = map.layout
 	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 2 and (y == 0 or y == 4) else 10.0 if (x == 40 or x == 60 or x == 70) and y == 0 else 0.0)
-	PathRules.find_all(layout, map, overlay, null)
+	PathRules.find_all(layout, map, BakedFixture.baking(overlay), null)
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var steep: PathRecord = layout.path_of("500", "east")
 	var stairs: PathRecord = layout.path_of("510", "east")
 	var sideways: PathRecord = layout.path_of("520", "down")
@@ -93,12 +99,12 @@ func run() -> void:
 		"its climb stands in the upper room, down: %s" % [sideways.climb if sideways != null else {}])
 	check(layout.path_of("530", "down") == null and layout.path_of("540", "down") == null and GroundWays.applies(layout, "530", "531")
 		and GroundWays.applies(layout, "540", "541"), "within GroundWays' reach a pair is a way over the ground, no sideways climb (E15)")
+	check(not GroundWays.applies(layout, "550", "551") and not GroundWays.applies(layout, "551", "550"),
+		"a pair whose run passes through a third room of their frame is no way over the ground (MAPEDIT.1381)")
 	if failed:
 		end_test(1)
 		return
 
-	# Off: nothing drawn, and the steep record keeps its line.
-	# On by default since the path rules' switch (2026-10-03); turned off here to see the look before.
 	check(layout.paths_drawn, "paths are drawn by default")
 	layout.paths_drawn = false
 	for room: String in ["500", "501", "520", "521"]:
@@ -118,6 +124,7 @@ func run() -> void:
 	check(lines.jumps_of("520").is_empty(), "a sideways climb draws no line either way")
 	lines.free()
 
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths off")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -132,14 +139,16 @@ func run() -> void:
 	check(walker.path_way("500", "501").is_empty() and walker.step_way("520", "521") == "down" and built_pieces("500").is_empty(),
 		"off: no path walked, the climb is a way down as before, no piece built")
 
-	# On.
 	layout.paths_drawn = true
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths on")
+	steep = layout.path_of("500", "east")
+	sideways = layout.path_of("520", "down")
 	check(MapPresentation.roads(map, overlay, "500").has("east") and MapPresentation.roads(map, overlay, "501").has("west"),
 		"on: the steep W's arms: %s %s" % [MapPresentation.roads(map, overlay, "500"), MapPresentation.roads(map, overlay, "501")])
 	check(MapPresentation.roads(map, overlay, "520").has("east") and MapPresentation.roads(map, overlay, "521").has("west"),
 		"on: the sideways climb's arms on the sides its course crosses: %s %s" % [MapPresentation.roads(map, overlay, "520"), MapPresentation.roads(map, overlay, "521")])
 	var cells: Array[Vector2i] = []
-	for row: GroundModel.PathRow in GroundModel.path_rows(map, layout):
+	for row: GroundPath in GroundPath.rows(map, layout):
 		cells.append_array(row.cells)
 	check(Vector2i(1, 0) in cells and Vector2i(1, 4) in cells and Vector2i(41, 0) in cells, "on: the land paints their free cells: %s" % [cells])
 	var pieces: Array[Dictionary] = PathClimbPieces.pieces(map, overlay, "500")
@@ -161,6 +170,17 @@ func run() -> void:
 		points[points.size() - 1].y if not points.is_empty() else 0.0])
 	check(walker.step_way("520", "521") == "down" and walker.path_record("520", "521") == sideways and walker.path_record("521", "520") == sideways,
 		"the sideways climb's step walks its course both ways")
+
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	policy.enabled = true
+	policy.visited = {"500": true}
+	app.window.rebuild_rooms(["500", "501"] as Array[String])
+	await settle_scene()
+	check(built_pieces("500").is_empty(), "Discovery: a climb between an entered and an unentered room is not drawn: %s" % [built_pieces("500")])
+	policy.visited["501"] = true
+	app.window.rebuild_rooms(["500", "501"] as Array[String])
+	await settle_scene()
+	check(built_pieces("500") == [str((pieces[0]["way"] as Dictionary)["piece"])], "Discovery: drawn once both rooms are entered: %s" % [built_pieces("500")])
 
 	print("Path climbs smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

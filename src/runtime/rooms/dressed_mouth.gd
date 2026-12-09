@@ -99,18 +99,18 @@ static func dress(icon: PortalIcon, record: Dictionary, piece_name: String = "")
 		var material: Material = icon.model_material(mesh.surface_get_material(0)) if made \
 			else Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, rock, saturation, 0.0, Palette.DETAIL_ROCK)
 		icon.add_piece(mesh, Transform3D(Basis(Vector3.UP, turn) * Basis.from_scale(scale), at) * Transform3D(Basis(), -foot), material, "Rock")
-	var leaf: String = leaf_of(icon.catalogue_of(), record, icon.way_in(), icon.overlay_of())
+	var leaf: String = leaf_of(icon.catalogue_of(), record, icon.way_in())
 	if not leaf.is_empty():
 		shut(icon, leaf, Vector3(middle, -BASE_SINK, front + LEAF_IN), opening, rock)
 	return false
 
 ## The leaf that shuts the mouth of the cave `record`: the bake's, on the way's portal (the bake's door look: "" where the way has no
 ## door, "iron" of a metal, "timber" of wood, "roots" of growth, "stone" of a slab, a rock, a wall or no name: a hidden door in rock reads as rock).
-static func leaf_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, overlay: MapOverlay = null) -> String:
+static func leaf_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> String:
 	if catalogue == null:
 		return ""
 	way = EntranceModels.way_of(catalogue, record, way)
-	return str(EdgeWays.portal_on(catalogue, overlay, str(way.get("room", "")), str(way.get("dir", "")), null, str(record.get("id", ""))).get("leaf", ""))
+	return str(BakedEdges.portal_on(catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(record.get("id", ""))).get("leaf", ""))
 
 ## Stands the leaf `leaf` (leaf_of()) in the opening of `icon`'s model, `size` across and high, its foot's middle `foot`: a
 ## Meshy shut door in its rough frame (LEAF_PIECES) as wide as the opening, at most as high, else the cave kit's door leaf in

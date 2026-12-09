@@ -20,7 +20,7 @@ his duties." In the picture only the pack horse and ONE man are visible, and the
 each other ("Innkeeper" and "Merchant").
 
 Owned paths for the fix: `src/runtime/world/room_occupants.gd` (stand_point / relayout), `src/runtime/features/notable_mobs.gd`
-(default_spots), `src/shared/map/room_layout.gd` (ROLE_WORDS), a new smoke.
+(default_spots), `bake/layout/room_layout.gd` (ROLE_WORDS), a new smoke.
 
 ## Cause
 
@@ -28,12 +28,12 @@ The innkeeper and the merchant are both sent to **the same role spot**, by desig
 stack them exactly:
 
 1. The room's map flags give it one role: `<mobflag>RENT</mobflag>` -> `innkeeper`
-   (`MapPresentation.keeper_roles()`, `src/shared/map/map_presentation.gd:1691-1704`).
+   (`MapPresentation.keeper_roles()`, `bake/rooms/map_presentation.gd:1691-1704`).
 2. `NotableMobs.default_spots()` lays the innkeeper's spot (`RoomLayout.keeper_spot`) and then, through
    `SHARED_ROLES = {"shopkeeper": "innkeeper", "innkeeper": "shopkeeper"}` (`src/runtime/features/notable_mobs.gd:51`), gives the
    **shopkeeper role the very same point** (`notable_mobs.gd:448-451`: `spots[shared] = spots[role]`). The intent was
    "an inn's shopkeeper": one keeper whichever word names him.
-3. `RoomLayout.role_of()` (`src/shared/map/room_layout.gd:590-605`) reads "merchant" as a shopkeeper word
+3. `RoomLayout.role_of()` (`bake/layout/room_layout.gd:590-605`) reads "merchant" as a shopkeeper word
    (`ROLE_WORDS["shopkeeper"]`, `room_layout.gd:61`). "A wealthy merchant is slowly strolling around" is a walker,
    not a keeper.
 4. `RoomOccupants.stand_point()` (`src/runtime/world/room_occupants.gd:549-551`) returns `role_spots[role]` for **every**

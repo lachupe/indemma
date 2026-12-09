@@ -1210,7 +1210,7 @@ func set_expanded(on: bool) -> void:
 	expand_toggled.emit(expanded)
 
 func update_expand_button() -> void:
-	expand_button.text = "⤡" if expanded else "⤢"
+	expand_button.text = "↧" if expanded else "↥"
 	expand_button.tooltip_text = ("Back down to the height it had [F2]" if expanded
 		else "Open the transcript up to read more [F2]")
 

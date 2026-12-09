@@ -1,10 +1,10 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.922 review F3: the contract between the opening a leaf is sized from (WayOpening.of(), the table tools/doorway_openings.py measured)
+# FIX.922 review F3: the contract between the opening a leaf is sized from (DoorwayOpenings.of(), the table tools/doorway_openings.py measured)
 # and the doorway piece that is drawn. Over EVERY file KitFace.doorway() can name -- the packs' gate and rock mouth, every wall kit's gate,
 # gate_open and gate_rock and its gate's variants (the ruins' broken gates, bake/side_kits.py door_mesh()), every wall look's gate
-# ("look/<look>/gate": WallPieces.mesh(), its model where WayOpening.LOOK_MODELS lists one, else built) -- the opening is known (an unknown
+# ("look/<look>/gate": WallPieces.mesh(), its model where DoorwayOpenings.look_models() lists one, else built) -- the opening is known (an unknown
 # piece would fall back to the folk's door: the edge bake stops on it, KitFace.doorway_problems()) and agrees with rays cast through the mesh
 # that is drawn: open just inside its jambs and under its crown, closed just beyond them, within MEASURE (the table's step and rounding).
 # The jambs are measured from the piece's middle, as the table's are. A kit whose gate is shut by its own doors is measured on its open
@@ -30,18 +30,18 @@ func covered(faces: PackedVector3Array, x: float, y: float) -> bool:
 ## look's: WallPieces draws it).
 func doorway_files() -> Dictionary:
 	var files: Dictionary = {}
-	for family: String in CaveRule.FAMILIES:
+	for family: String in WallKits.packs():
 		for piece: String in ["gate", "gate_rock"]:       # KitFace.way_piece(): a pack names no gate_open
-			var path: String = CaveRule.ROOT % [str(CaveRule.FAMILIES[family]), str(KitFace.WAY_FILES[piece])]
+			var path: String = WallKits.CAVE_ROOT % [str(WallKits.packs()[family]), str(WallKits.way_files()[piece])]
 			if ResourceLoader.exists(path):
-				files["%s/%s" % [CaveRule.FAMILIES[family], KitFace.WAY_FILES[piece]]] = path
-	for kit: String in WallKitRule.KITS:
+				files["%s/%s" % [WallKits.packs()[family], WallKits.way_files()[piece]]] = path
+	for kit: String in WallKits.kits():
 		var paths: Array[String] = []
-		for piece: String in KitFace.WAY_FILES:
-			if WallKitRule.has_piece(kit, piece):
-				paths.append(WallKitRule.path_of(kit, piece))
-		for variant: Variant in WallKitRule.variants_of(kit, "gate"):
-			paths.append(WallKitRule.ROOT % str(variant))
+		for piece: String in WallKits.way_files():
+			if WallKits.has_piece(kit, piece):
+				paths.append(WallKits.path_of(kit, piece))
+		for variant: Variant in WallKits.variants_of(kit, "gate"):
+			paths.append(WallKits.kit_path(str(variant)))
 		for path: String in paths:
 			files[path.trim_prefix("res://assets/").trim_suffix(".glb").simplify_path()] = path
 	for look: String in MaterialRule.PIECE_LOOKS:
@@ -52,7 +52,7 @@ func run() -> void:
 	var files: Dictionary = doorway_files()
 	var measured: int = 0
 	for file: String in files:
-		var opening: Dictionary = WayOpening.of(file)
+		var opening: Dictionary = DoorwayOpenings.of(file)
 		check(not opening.is_empty(), "%s: a doorway piece KitFace.doorway() can name has a measured opening (tools/doorway_openings.py)" % file)
 		if opening.is_empty():
 			continue
@@ -87,6 +87,6 @@ func agrees(file: String, mesh: Mesh, opening: Dictionary) -> void:
 		check(not covered(faces, middle + x * (half - MEASURE), low), "%s is open inside its jambs (%s)" % [file, opening])
 		check(covered(faces, middle + x * (half + MEASURE), low), "%s is closed just beyond its jambs (%s)" % [file, opening])
 	check(not covered(faces, middle, top - MEASURE), "%s is open under its crown (%s, foot %.2f)" % [file, opening, box.position.y])
-	if str(opening["shape"]) != WayOpening.OPEN:
+	if str(opening["shape"]) != DoorwayOpenings.OPEN:
 		check(covered(faces, middle, top + MEASURE), "%s is closed just over its crown (%s, foot %.2f)" % [file, opening, box.position.y])
 	check(absf(box.size.z - float(opening["depth"])) < MEASURE, "%s: the opening's depth is the piece's: %.2f, %s" % [file, box.size.z, opening])

@@ -30,7 +30,7 @@ from main's code and world pack (no bake or Godot run):
    `fit_of()` (:132) scales by `min(box_w/w, box_d/d, tallest/h)` with `tallest` 8.0 for every cottage piece. The Bee-keeper's
    Abode (one room) so gets `buildings["9575:south"]` 4.19 x 3.36 and 8.0 high: REQ-51's "5 storey building". 136 ways are picked
    this way; 11 carry the tower house, 9 the doorway.
-2. **A hand space's `family` never reaches its icon.** `src/shared/map/layout_placement.gd:609-619`: `icon = "house"` unless room
+2. **A hand space's `family` never reaches its icon.** `bake/layout/layout_placement.gd:609-619`: `icon = "house"` unless room
    counts say tower, cave or gate; only a hand `icon` key overrides. `family: "village"` (Hidden Village, Farmyard; of 23 hand
    villages 5 have no icon and fall to `house`, 6 more carry a hand `house` or `hut` icon) is read by no drawing code, so a village is a cottage (MAPEDIT.1116, REQ-23).
 3. **Six hand spellings of "this model here", five pickers, and a front's hand keys cannot say where.** layout_hand.json
@@ -384,7 +384,7 @@ houses' culture lines in readings.json; drawn check tests/place_people_drawn_smo
 package. Hand-over: <storage>/houses-sides-1202/o1/PLEASE-LAND-draft.md.
 
 Slice 4 + 3-storeys (2026-12-04, Worker C, branch wide5/blue-mountains; the Coordinator's go, option A): step 4, one kind for a place:
-src/shared/map/space_kind.gd SpaceKind.of() (facts row space.kind) decides a space's icon, first rung that speaks: a hand's icon, a hand's
+bake/rooms/space_kind.gd SpaceKind.of() (facts row space.kind) decides a space's icon, first rung that speaks: a hand's icon, a hand's
 settlement family (data/vocab/space_kinds.json: village, town; the hand's layout families house, cave, tower, legend... do not draw), its name's
 settlement noun (village, hamlet, town, city; over a house or a hut only: RuleSettings' farm / row / homestead words would make Farm House a
 village, its camp words a cave a gate), the rules' icon, the rooms' guess. LayoutPlacement.describe() calls it (icon, icon_by, new icon_rung);

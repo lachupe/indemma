@@ -1,5 +1,5 @@
 # 0145 — A secret gate its room's words describe openly is drawn before it is found; the way opens only after
-Status: accepted
+Status: accepted, narrowed by 0297 (applies with Discovery on; with Discovery off every door is drawn as it is)
 Date: 2026-11-27   Decided by: the user
 Tags: doors, secrets, discovery   Tickets: FIX.569   Amends: 0039
 

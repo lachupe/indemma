@@ -20,7 +20,7 @@ surface standing well over the floor of three caves placed by rule on steep land
 ledger's audit (archive: tasks/layout-ledger/LEDGER.md (git tag docs-archive-2026-10-21), class k) counts 128 footprint grounds over the land under them
 (portals 106, worst 3.18; miniatures 22, worst 12.44 at cave:mume:406831). Whether a cave's floor under the uphill
 land shows at all (a cave is drawn as rock with an opening, and its rooms are under rock) is not established.
-Likely paths: the cave placement (src/shared/map/layout_placement.gd, the footprint's seat on the land) and the land's
+Likely paths: the cave placement (bake/layout/layout_placement.gd, the footprint's seat on the land) and the land's
 footprint lowering (bake; not to be touched without a bake owner).
 
 ## Acceptance
