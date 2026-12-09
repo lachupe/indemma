@@ -94,12 +94,21 @@ on the card and for the member's mark on the minimap (the minimap's group marks 
 
 ## Handoff / resume
 
-Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: after the UI package lands (group_frames.gd, the window area): slice 1 of the design (the owner, the store, its smoke), then frames, window, drag and sizes
-Blockers / unverified: none
+Updated: 2026-12-10 CET
+Commit: branch feat/group-view-492 (WIP, not handed over)
+Implemented: `GroupView` (src/runtime/session/group_view.gd): the pure `arrange()` with tiers core / small / hidden /
+none / waiting, the settings (core places shipped 4, most shown 11, size, stands, new_members show|ask), choose / enable /
+forget / move / set_value / reset, stored in the profile's `group_view` field; `tests/group_view_smoke.gd` green.
+Validation: group_view_smoke passed alone (job gv-test, 2026-12-10).
+Next action, in this order, as one branch (the user, 2026-12-09: no slices to look at): (1) `GroupFrames` draws
+`GroupView.arranged()` only: core = the small card with a small avatar (CardFrame's look, in the column), small = name
+and three thin lines hp / mana / moves (new), the "+N" chip for no place, a chip for members waiting to be enabled, a
+hide button on a card for a few seconds after its member joined; delete Kind.FULL / COMPACT / LINE / ROSTER, `across`,
+`plan()`, `plan_for()`, `cards_fit()`, the pin menu and `profile_group_frames.gd`; (2) `GroupState.map_marks()` and the
+world's group marks (`figures()`, colours) skip members for which `GroupView.is_group_shown(id)` is false; (3) the
+Group window (View › Group…, the card's right-click "Group…", the chips); (4) registry row `group.shown_as`, ADR, docs.
+No migration of the old `group_frames` field: it is dropped (the user, 2026-12-05: rip out, do not migrate).
+Blockers / unverified: the user's "who supports group manager, (how to turn it on)" is asked, not answered yet.
 
 ## Answer 2026-12-08
 
