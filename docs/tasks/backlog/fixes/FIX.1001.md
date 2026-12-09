@@ -6,7 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+stage: "gate"
 branch: "fix/1001-no-readbacks"
 ---
 
