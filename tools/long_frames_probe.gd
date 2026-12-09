@@ -173,6 +173,9 @@ func load_world(start: String) -> bool:
 		app.link = link
 	root.add_child(app)
 	current_scene = app
+	var reach: int = int(HeadlessWorld.argument("reach", "0"))
+	if reach > 0:
+		app.window.radius = reach
 	await process_frame
 	if live:
 		app.profile = {"name": "Prober", "character": "Prober", "slug": "long-frames-probe",

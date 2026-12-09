@@ -119,6 +119,13 @@ func run() -> void:
 	app.set("persist_settings", false)
 	root.add_child(app)
 	current_scene = app
+	var reach: int = int(HeadlessWorld.argument("reach", "0"))
+	if reach > 0:
+		app.window.radius = reach
+	var lod_pixels: float = float(HeadlessWorld.argument("lod-pixels", "0"))
+	if lod_pixels > 0.0:
+		RenderingServer.frame_pre_draw.connect(func() -> void: root.mesh_lod_threshold = lod_pixels)
+	print("FC switches reach=%d lod_pixels=%s" % [app.window.radius, str(lod_pixels)])
 	var map_path: String = HeadlessWorld.require()
 	if map_path.is_empty():
 		print("FC done")
