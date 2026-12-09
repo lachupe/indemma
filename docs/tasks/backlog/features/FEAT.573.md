@@ -87,9 +87,10 @@ Rule tests on the table and the pick (stubbed adapters: the bar Mac, an Intel in
   light trees) where it got only Mobile, 30 fps and 70 % scale; a first start on an unlisted discrete card gets Balanced
   (75 % scale, cap 60) where it got the bare defaults (100 %, no cap).
 
-## Question for the user
+## Answer 2026-12-09
 
-What should "shaders amount" mean for the table? It is left out: the table reads the adapter's name and kind, the memory and the OS only.
+- "Shaders amount": the user, 2026-12-09: "we know hystorically how many shaders each generation hand". Read (by Fable) as: the number of shader units a GPU generation has is known per generation, so the table's rows by generation carry it; nothing more is asked of the machine. A row's strength may be set from that known figure when the table is refined.
+- The middle preset for a card the table does not know is Balanced as it stands (render scale 75 %, cap 60): the user, 2026-12-09: "yes".
 
 ## Handoff / resume
 
