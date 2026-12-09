@@ -820,3 +820,4 @@ land_bake_plan_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
 fight_sounds_smoke map
+spell_shots_smoke map
