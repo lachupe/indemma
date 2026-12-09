@@ -104,7 +104,7 @@ func start_profiles() -> void:
 			discovery.learn_discovery_exits(payload)
 			# A door opened or shut in the body's room opens or shuts what the eyes see through it, once
 			# DoorState has heard of it too.
-			if ports.body.first_person() and ports.map.catalogue() != null and ports.map.catalogue().discovery.enabled:
+			if ports.body.first_person() and ports.map.catalogue() != null and DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 				discovery.queue_discovery_refresh())
 	# The start window (TODO 11.10), made in every run and shown only where the start asks for it.
 	start_controller.setup()

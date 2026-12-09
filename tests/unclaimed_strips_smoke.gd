@@ -25,11 +25,13 @@ func fixture(side: int, indoors: bool = false) -> MapCatalogue:
 	LayoutOrder.add_room(map, "2", Grid.OFFSETS[side], "INDOORS", {}, {"area": "Test town"})
 	var at: Vector2 = Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
 	at += Vector2(0.0, 0.25) if side % 2 == 0 else Vector2(0.25, 0.0)
-	map.layout.apply_spaces({}, null, {"2": {"at": [at.x, at.y, 0],
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {"2": {"at": [at.x, at.y, 0],
 		"size": {"cells": [1, 0.5] if side % 2 == 0 else [0.5, 1]}}})
 	return map
 
 func build(map: MapCatalogue, overlay: MapOverlay, side: int) -> MapRoomView:
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "1")
@@ -39,7 +41,7 @@ func partial_cell(side: int) -> void:
 	var map: MapCatalogue = fixture(side)
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var gaps: Array[Vector2] = SideGaps.runs(map.layout, "1", side)
-	check(str(MapPresentation.boundary(map, overlay, "1", side, [], false)["kind"]) != "none",
+	check(str(MapPresentation.boundary(map, BakedFixture.baking(overlay), "1", side, [], false)["kind"]) != "none",
 		"Original no-neighbour decision produces the unwanted wall")
 	check(gaps.size() == 1 and gaps[0].is_equal_approx(Vector2(-0.5, 0.0)), "Exact unused half-cell on " + Grid.SIDES[side])
 	check(SideGaps.runs(map.layout, "1", (side + 2) % 4).is_empty(), "Empty perimeter cell is not a strip")
@@ -51,14 +53,13 @@ func partial_cell(side: int) -> void:
 		check((pieces[0][1] as Node3D).find_children("*", "MeshInstance3D", true, false).is_empty(), "No standalone wall mesh in the strip")
 		check(str(pieces[1][3]["kind"]) == "stone", "Shared side keeps the neighbour's wall")
 	check(view.boundary_styles[(side + 2) % 4] != "none", "Town perimeter remains closed")
-	var report: Dictionary = MapMeasures.measure(map, map.layout, overlay)
+	var report: Dictionary = MapMeasures.measure(map, map.layout, BakedFixture.baking(overlay))
 	check(int(report["totals"]["unclaimed_strips"]) == 1, "Report counts one interval")
 	check(int(report["by_area"]["Test town"]["unclaimed_strips"]) == 1, "Report counts the interval in its area")
 	check((report["unclaimed_strips"] as Array).size() == 1 and report["unclaimed_strips"][0]["side"] == Grid.SIDES[side], "Report names the source room's side")
 	check("Unclaimed town strips (1)" in MapReportTool.as_text(report), "Text report includes the diagnostic")
-	check((MapMeasures.measure(map, map.layout, overlay, ["Elsewhere"])["unclaimed_strips"] as Array).is_empty(), "Area filter excludes unrelated strips")
-	# Put the neighbour back at full size; the incomplete-layout finding must disappear.
-	map.layout.apply_spaces({})
+	check((MapMeasures.measure(map, map.layout, BakedFixture.baking(overlay), ["Elsewhere"])["unclaimed_strips"] as Array).is_empty(), "Area filter excludes unrelated strips")
+	LayoutSpaces.apply_spaces(map.layout, {})
 	check(SideGaps.runs(map.layout, "1", side).is_empty(), "Full neighbouring cell clears the finding")
 	view.free()
 
@@ -70,18 +71,18 @@ func geometry_exclusions() -> void:
 	map.layout.lifted.lifts["2"] = Grid.LEVEL_HEIGHT
 	check(SideGaps.runs(map.layout, "1", 2).is_empty(), "A room on another lift cannot make a ground-level cell occupied")
 	map.layout.lifted.lifts.clear()
-	map.discovery.enabled = true
-	map.discovery.visited["1"] = true
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).visited["1"] = true
 	check(SideGaps.runs(map.layout, "1", 2, map.drawn).is_empty(), "Hidden neighbour does not alter the visible boundary")
 	var hidden_view: MapRoomView = build(map, LayoutOrder.empty_overlay(), 2)
 	check(hidden_view.boundary_styles[2] != "none", "Discovery hides the unused strip's connection to an unentered room")
 	hidden_view.free()
-	map.discovery.visited["2"] = true
+	DiscoveryPolicy.of(map).visited["2"] = true
 	check(not SideGaps.runs(map.layout, "1", 2, map.drawn).is_empty(), "Entered neighbour enables the frame-ground treatment")
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 	# The short room leaves the whole side empty when it stands back from the street.
 	# This follows the whole-side rendering path rather than build_segments().
-	map.layout.apply_spaces({}, null, {"2": {"at": [1.25, 0.25, 0],
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {"2": {"at": [1.25, 0.25, 0],
 		"size": {"cells": [0.5, 0.5]}}})
 	check(SideGaps.runs(map.layout, "1", 2) == [Vector2(-0.5, 0.5)], "A room set back inside the adjacent cell leaves the full interval unused")
 	var view: MapRoomView = build(map, LayoutOrder.empty_overlay(), 2)

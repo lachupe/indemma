@@ -120,19 +120,22 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0255 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words](0255-a-room-is-keyed-by-its-server-id-else-its-mmapper-id-never-by-the-map-hash.md) · accepted · overlays, keys, mmapper, architecture
 - [0256 — Bake results live in a local piece store; inputs stay text in git](0256-bake-results-live-in-a-local-piece-store-inputs-stay-text-in-git.md) · accepted · bake, architecture, store, release
 - [0257 — Edges are pieces of the store; edges.json.gz has one writer, a Python exporter; the rooms mode and its merge are deleted](0257-edges-are-pieces-of-the-store-edges-json-gz-has-one-writer-a-python-ex.md) · accepted · bake, architecture, store, edges
+- [0291 — A height window's key holds per room exactly the values its solve takes](0291-a-height-window-s-key-holds-per-room-exactly-the-values-its-solve-take.md) · accepted · bake, store, caches
+- [0292 — The lowest hardware the release stands behind is the Intel MacBook Pro with a Radeon Pro 5300M](0292-the-lowest-hardware-the-release-stands-behind-is-the-intel-macbook-pro.md) · accepted · release, render, perf, start-up
+- [0293 — No shader over 16 texture inputs on any renderer](0293-no-shader-over-16-texture-inputs-on-any-renderer.md) · accepted · shaders, perf, release
+- [0295 — The edge step is Python; the Godot edge producer is deleted](0295-the-edge-step-is-python-the-godot-edge-producer-is-deleted.md) · accepted · bake, architecture, edges
 - [0260 — A height leaves its solve on a 1/1024 grid, and an edit stops spreading where its change falls under that threshold](0260-a-height-leaves-its-solve-on-a-1-1024-grid-and-an-edit-stops-spreading.md) · accepted · bake, heights, solver, store, architecture
 - [0261 — Land tiles are 8 cells with 4 of overlap, blended by smooth wandering weights; the land leaves them as blocks on the 1/1024 grid](0261-land-tiles-are-8-cells-with-4-of-overlap-blended-by-smooth-wandering-w.md) · accepted · bake, land, surface, store
-- [0262 — World pack files the game reads are Godot binary twins](0262-world-pack-files-the-game-reads-are-godot-binary-twins.md) · accepted · bake, release, store, perf, architecture
 - [0265 — The map is our own text seed in git; MMapper's export is an import into it](0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md) · accepted · map, mmapper, bake, architecture, store
+- [0266 — The game loads a baked layout; it lays nothing out](0266-the-game-loads-a-baked-layout-it-lays-nothing-out.md) · accepted · bake, architecture, layout
+- [0262 — World pack files the game reads are Godot binary twins](0262-world-pack-files-the-game-reads-are-godot-binary-twins.md) · accepted · bake, release, store, perf, architecture
 - [0269 — Releases bake the Forward+ shaders on Vulkan; Windows is pinned to Vulkan](0269-releases-bake-forward-shaders-on-vulkan-windows-pinned-to-vulkan.md) · accepted · release, render, perf, start-up
 - [0278 — The macOS release runs the shared packs on an unbundled universal engine; the CI Mac signs the launcher app ad hoc](0278-the-macos-release-runs-the-shared-packs-on-an-unbundled-universal-engi.md) · accepted · release, launcher, native, tooling
 - [0282 — A quick-fix release may skip the map tier](0282-a-quick-fix-release-may-skip-the-map-tier.md) · accepted · release, tooling
 - [0283 — Before 1.0 a release that adds a platform is a new base](0283-before-1-0-a-release-that-adds-a-platform-is-a-new-base.md) · accepted · release
 - [0284 — A release is built once; each platform adds only its engine](0284-a-release-is-built-once-each-platform-adds-only-its-engine.md) · accepted · release, tooling
-- [0291 — A height window's key holds per room exactly the values its solve takes](0291-a-height-window-s-key-holds-per-room-exactly-the-values-its-solve-take.md) · accepted · bake, store, caches
-- [0292 — The lowest hardware the release stands behind is the Intel MacBook Pro with a Radeon Pro 5300M](0292-the-lowest-hardware-the-release-stands-behind-is-the-intel-macbook-pro.md) · accepted · release, render, perf, start-up
-- [0293 — No shader over 16 texture inputs on any renderer](0293-no-shader-over-16-texture-inputs-on-any-renderer.md) · accepted · shaders, perf, release
 - [0298 — Old GPUs and the release: first preset by a launcher table, crash reports asked each time, 20 fps floor and one frame of input delay, dates](0298-old-gpus-and-the-release-first-preset-by-a-launcher-table-crash-report.md) · accepted · release, render, perf, start-up, launcher
+- [0300 — A room's storey is decided once, in the layout](0300-a-room-s-storey-is-decided-once-in-the-layout.md) · accepted · bake, layout, architecture
 
 ## Land, layout and sides
 
@@ -221,6 +224,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0142 — A fall death-trap room is not drawn: a cleft in the land and a skull post at the lip](0142-fall-death-traps-are-not-drawn.md) · accepted · deathtraps, caves, rooms, land
 - [0144 — A found place's family follows its words: dens, graves, perches and patches are no houses](0144-found-family-follows-its-words.md) · accepted · spaces, rooms, land
 - [0145 — A secret gate its room's words describe openly is drawn before it is found; the way opens only after](0145-an-openly-described-secret-gate-shows-before-it-is-found.md) · accepted · doors, secrets, discovery
+- [0297 — With Discovery off a door is drawn as it is, a secret one too; the cover is Discovery's](0297-with-discovery-off-a-door-is-drawn-as-it-is-a-secret-one-too-the-cover.md) · accepted · doors, secrets, discovery
 - [0146 — A house's socket is the land levelled under the model, in the land's own surface](0146-a-house-socket-is-the-land-levelled-under-the-model.md) · accepted · houses, models
 - [0147 — The ruins west of Fornost are an instance with the Old Castle inside; ruined Numenorean walls everywhere](0147-western-fornost-ruins-are-an-instance-of-ruined-numenorean-walls.md) · accepted · instances, miniatures, spaces, walls, culture, entrances
 - [0155 — Fornost's Old Castle stands on its own hill west of the town, not inside it](0155-old-castle-of-fornost-on-its-own-hill-not-in-the-town.md) · accepted · special-places, models, instances, walls, entrances, land
@@ -230,6 +234,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0247 — A way down in the land is seen through a real hole cut in the land; no painted opening](0247-a-way-down-in-the-land-is-seen-through-a-real-hole-cut-in-the-land-no.md) · accepted · ways, land, caves
 - [0249 — A cave way under a bridge is a dark opening in the abutment](0249-a-cave-way-under-a-bridge-is-a-dark-opening-in-the-abutment.md) · accepted · caves, entrances, water, bridges
 - [0287 — A default front stair stands the footing margin inside its room's block](0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) · accepted · bake, ways
+- [0303 — A room's look says its door before a fallback kit does](0303-a-room-s-look-says-its-door-before-a-fallback-kit-does.md) · accepted · doors, bake, edges
 
 ## Models, houses and kits
 
@@ -268,6 +273,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Look, view and interface
 
+- [0301 — The interface offers three palettes, Westmarch the default; no ornaments and no frame levels](0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md) · accepted · hud, palette, theme, settings, guide
 - [0250 — Bug tickets carry engine errors and system information; change requests do not](0250-bug-tickets-carry-engine-errors-and-system-information-change-requests.md) · accepted · privacy, ui
 - [0224 — Windows' type is one step over the HUD's, and list rows are at the controls' size](0224-windows-type-one-step-over-the-hud.md) · accepted · ui, hud
 - [0225 — One UI scale setting; Auto grows half as fast as the window](0225-one-ui-scale-setting-auto-grows-half-as-fast.md) · accepted · ui, hud
@@ -328,11 +334,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **acceptance**: 0029, 0063, 0064, 0294
 - **agents**: 0160, 0206, 0253
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0272, 0277, 0302
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0273, 0286, 0287, 0288, 0289, 0291
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -351,14 +357,14 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **deathtraps**: 0013, 0081, 0142
 - **dial**: 0068, 0069
 - **directions**: 0014, 0098
-- **discovery**: 0011, 0039, 0145, 0162, 0164
+- **discovery**: 0011, 0039, 0145, 0162, 0164, 0297
 - **distance**: 0215
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
-- **edges**: 0257
+- **edges**: 0257, 0295, 0303
 - **effects**: 0264, 0268, 0275
 - **elven**: 0174
 - **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249
@@ -369,11 +375,12 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **folk**: 0215
 - **ground**: 0066, 0067
 - **growth**: 0211
+- **guide**: 0301
 - **hand**: 0210, 0232
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
-- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276
+- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
@@ -383,7 +390,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290
 - **launcher**: 0209, 0221, 0278, 0296, 0298
-- **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228
+- **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0300
 - **log**: 0001, 0125, 0156, 0213, 0214, 0277, 0302, 0304
 - **lore**: 0124
 - **map**: 0265
@@ -400,6 +407,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **network**: 0223
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
+- **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
 - **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298
 - **performance**: 0031, 0078
@@ -422,8 +430,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **roofs**: 0174, 0259
 - **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190
 - **scale**: 0069, 0089, 0091, 0157
-- **secrets**: 0039, 0145
+- **secrets**: 0039, 0145, 0297
 - **security**: 0207
+- **settings**: 0301
 - **shaders**: 0293
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234
 - **skills**: 0160, 0161, 0253
@@ -438,6 +447,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290
+- **theme**: 0301
 - **tickets**: 0222, 0294, 0296
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284
 - **tools**: 0220

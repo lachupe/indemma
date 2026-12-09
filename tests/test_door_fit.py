@@ -216,8 +216,9 @@ class ModelFaces(unittest.TestCase):
         if not os.path.exists(os.path.join(ROOT, "assets", "props", "meshy-houses", "Small_Cabin.glb")):
             self.skipTest("no assets/")
         from bake import model_doors
+        recorded = measure.record_faces()
         for name in ("props/meshy-houses/Small_Cabin", "props/meshy-houses/Village_Timber", "props/meshy-ks2/Tower_Small_Mannish"):
-            self.assertEqual(model_doors.table().get(name), measure.measure(os.path.join(ROOT, "assets", name + ".glb")), name)
+            self.assertEqual(model_doors.table().get(name), measure.measure(os.path.join(ROOT, "assets", name + ".glb"), recorded.get(name, ())), name)
 
     def test_a_row_a_model_draws_is_reported_model_drawn(self):
         key = "1:west|2:east"

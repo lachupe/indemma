@@ -92,7 +92,7 @@ func note_live_visit(id: String, from: String) -> void:
 		return
 	ports.session.knowledge().record_visit(ports.map.catalogue(), id, "live", -1, _room_info_arrival, said if stepped else "")
 	# Discovered before the room is drawn (confirm_room() calls this first), so the window builds it.
-	if ports.map.catalogue().discovery.visit(id):
+	if DiscoveryPolicy.of(ports.map.catalogue()).visit(id):
 		queue_discovery_refresh([id])
 	# Its Zone found: said by the Zone found notice the first time, in Discovery mode (FEAT.6, decision 9).
 	zones.room_entered(ports.map.catalogue(), ports.session.knowledge(), id, discovery_enabled())
@@ -112,7 +112,7 @@ func note_live_visit(id: String, from: String) -> void:
 ## may come of it.
 func note_exit_used(id: String, direction: String) -> void:
 	ports.session.knowledge().record_exit_used(ports.map.catalogue(), id, direction)
-	if ports.map.catalogue().discovery.use(id, direction) and RoomExits.has_signs(ports.map.catalogue(), id, direction) \
+	if DiscoveryPolicy.of(ports.map.catalogue()).use(id, direction) and RoomExits.has_signs(ports.map.catalogue(), id, direction) \
 			and ports.map.window().view_of(id) != null:
 		ports.map.window().rebuild_rooms([id])
 
@@ -135,7 +135,7 @@ func note_room_info(payload: Variant) -> void:
 		learn_discovery_exits(fields.get("exits", {}))
 		# A room the body stands in and the profile has not recorded -- its first Room.Info went unpaired --
 		# is paired now, below, as a first word of where the character stands.
-		if ports.map.catalogue() == null or ports.map.catalogue().discovery.visited.has(ports.body_view.body_room): return
+		if ports.map.catalogue() == null or DiscoveryPolicy.of(ports.map.catalogue()).visited.has(ports.body_view.body_room): return
 	_room_info_arrival = not _room_info_id.is_empty() and said != _room_info_id
 	_room_info_id = said
 	_room_info_pending = said
@@ -178,7 +178,7 @@ func set_option(key: String, value: Variant) -> void:
 	if ports.map.catalogue() != null:
 		ports.ui.update_room_details()
 		# The death posts and road signs stand by these two (FEAT.11): the rooms built are built again to them.
-		if (key in [DiscoveryOptions.DEATHTRAPS, DiscoveryOptions.SIGNS_EARLY] and ports.map.catalogue().discovery.enabled
+		if (key in [DiscoveryOptions.DEATHTRAPS, DiscoveryOptions.SIGNS_EARLY] and DiscoveryPolicy.of(ports.map.catalogue()).enabled
 				or key == DiscoveryOptions.PORTAL_SIGNS) and ports.map.window().catalogue != null and not ports.map.window().views.is_empty():
 			ports.map.window().reload_visuals(true)
 
@@ -219,8 +219,8 @@ func found_doors_only() -> bool:
 ## The options carried to what follows them: the policy's hidden doors, and the minimap's rooms and whether it stands.
 func apply_options() -> void:
 	if ports.map.catalogue() != null:
-		ports.map.catalogue().discovery.found_doors_only = found_doors_only()
-		apply_sign_options(ports.map.catalogue().discovery)
+		DiscoveryPolicy.of(ports.map.catalogue()).found_doors_only = found_doors_only()
+		apply_sign_options(DiscoveryPolicy.of(ports.map.catalogue()))
 	var minimap: Minimap = ports.ui.hud.minimap
 	var mode: String = minimap_mode()
 	var everything: bool = mode == DiscoveryOptions.MINIMAP_EVERYTHING
@@ -247,9 +247,9 @@ func is_troll() -> bool:
 ## The character's sheet changed (CharVitals.status_changed): where it says the character is now a troll or no longer
 ## one, the sun's warning signs come or go, and the rooms built are built again to it.
 func follow_race() -> void:
-	if ports.map.catalogue() == null or ports.map.catalogue().discovery.troll == is_troll():
+	if ports.map.catalogue() == null or DiscoveryPolicy.of(ports.map.catalogue()).troll == is_troll():
 		return
-	ports.map.catalogue().discovery.troll = is_troll()
+	DiscoveryPolicy.of(ports.map.catalogue()).troll = is_troll()
 	if ports.map.window().catalogue != null and not ports.map.window().views.is_empty():
 		ports.map.window().reload_visuals(true)
 
@@ -319,17 +319,11 @@ func refresh_discovery(full: bool = false, visited: Array[String] = [], learned:
 
 func refresh_discovery_now(full: bool = false, visited: Array[String] = [], learned: Array[String] = []) -> void:
 	_discovery_refresh_queued = false
-	# The overlay reload's thread reads this catalogue's Discovery policy while it works the vertical ways out
-	# (take_overlay_laid_out(), package 1.12c); configured here meanwhile, the two threads would write its tables at
-	# once. The reload is taken up first, waited for if need be: a rare stall, and its ways still hold, since the
-	# mode is still as it was when they were worked out.
 	if full:
-		document.settle()
-		# The minimap's rooms and whether it stands follow the mode and the profile's options, map or none.
 		apply_options()
 	if ports.map.catalogue() == null or ports.session.knowledge() == null:
 		return
-	var policy: DiscoveryPolicy = ports.map.catalogue().discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(ports.map.catalogue())
 	# With the mode off before and after (a cartographer's profile chosen over the start's whole map) every room is
 	# drawn as it stands: nothing to tear down and build again (perf-quick, 2026-10-09: a frame of 300 ms and the
 	# start's whole window built twice).
@@ -362,9 +356,6 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 			ports.map.window().reload_visuals(true)
 	else:
 		ports.map.window().horizon.apply_discovery(ports.map.catalogue())
-		# Which rooms make up a building follows the rooms drawn (MapBuildings.key_of()).
-		if sight_changed or not changed.is_empty():
-			ports.map.window().buildings.forget_buildings()
 		# A room drawn now that the window has not built: seen from the eyes, or entered with no step.
 		if sight_changed or changed.any(func(id: String) -> bool: return ports.map.catalogue().drawn(id) and ports.map.window().view_of(id) == null):
 			ports.map.window().refresh(ports.body_view.current)
@@ -380,7 +371,7 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 		touched.append_array(DiscoveryNeighbours.spaces_beside(ports.map.catalogue(), learned))
 		# A secret way learned may open a trodden path: its far end's and its pivot's arms (MapPresentation.path_arms()).
 		for id: String in learned:
-			touched.append_array(MapPresentation.path_rooms(ports.map.catalogue().layout, id))
+			touched.append_array(BakedRooms.ids(ports.map.catalogue(), id, "path_rooms"))
 		for id: String in touched:
 			if not rebuild.has(id) and ports.map.window().view_of(id) != null:
 				rebuild.append(id)
@@ -416,11 +407,10 @@ func discovery_neighbours(visited: Array[String]) -> Array[String]:
 func refresh_sight() -> void:
 	if ports.map.catalogue() == null:
 		return
-	if not ports.map.catalogue().discovery.look(ports.map.catalogue(), ports.body_view.body_room, ports.body.first_person() and not ports.body_view.peeking and ports.body_view.body_confirmed, discovery_door_open):
+	if not DiscoveryPolicy.of(ports.map.catalogue()).look(ports.map.catalogue(), ports.body_view.body_room, ports.body.first_person() and not ports.body_view.peeking and ports.body_view.body_confirmed, discovery_door_open):
 		return
 	if ports.body_view.current.is_empty() or ports.map.window().catalogue == null:
 		return
-	ports.map.window().buildings.forget_buildings()
 	ports.map.window().refresh(ports.body_view.current)
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 
@@ -429,7 +419,7 @@ func refresh_sight() -> void:
 ## a relocation, which records nothing. With neither, the land is shown until MUME says where the
 ## character stands.
 func settle_discovery_view() -> void:
-	if not ports.map.catalogue().discovery.enabled or ports.map.catalogue().mapped(ports.body_view.current):
+	if not DiscoveryPolicy.of(ports.map.catalogue()).enabled or ports.map.catalogue().mapped(ports.body_view.current):
 		return
 	if ports.body_view.body_confirmed and ports.map.catalogue().rooms.has(ports.body_view.body_room):
 		ports.body_view.view(ports.body_view.body_room)
@@ -443,7 +433,7 @@ func settle_discovery_view() -> void:
 
 ## The room the profile's character entered last, by MUME's word, that this map has; "" for none.
 func latest_discovered() -> String:
-	if ports.map.catalogue() == null or ports.session.knowledge() == null or not ports.map.catalogue().discovery.enabled:
+	if ports.map.catalogue() == null or ports.session.knowledge() == null or not DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		return ""
 	var best: String = ""
 	var when: int = -1
@@ -467,22 +457,22 @@ func learn_discovery_secret(id: String, direction: String, evidence: String, cro
 	var learned: bool = ports.session.knowledge().record_secret(ports.map.catalogue(), id, direction, evidence)
 	var changed: Array[String] = []
 	if learned:
-		ports.map.catalogue().discovery.learn(id, direction)
+		DiscoveryPolicy.of(ports.map.catalogue()).learn(id, direction)
 		changed.append(id)
 	var targets: Array[String] = ExitRule.of_room(ports.map.catalogue().rooms, id, direction)
 	var room_exits: Dictionary = ports.map.catalogue().rooms[id]["exits"]
 	var door: bool = "DOOR" in TypedRead.arr(TypedRead.dict(room_exits, direction), "flags")
 	if (door or evidence == "traversed") and targets.size() == 1 and (crossed_to.is_empty() or targets[0] == crossed_to):
 		var target: String = targets[0]
-		var back: String = MapPresentation.opposite(direction)
+		var back: String = BakedRooms.opposite(direction)
 		var reverse: Array[String] = ExitRule.of_room(ports.map.catalogue().rooms, target, back)
 		if reverse.size() == 1 and reverse[0] == id and ports.session.knowledge().record_secret(ports.map.catalogue(), target, back, "same-door"):
-			ports.map.catalogue().discovery.learn(target, back)
+			DiscoveryPolicy.of(ports.map.catalogue()).learn(target, back)
 			changed.append(target)
 			learned = true
 		elif learned:
 			changed.append(target)
-	if learned and ports.map.catalogue().discovery.enabled:
+	if learned and DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		ports.ui.console.write_to("info", "Discovered a secret exit %s." % direction, "#a8bc92")
 		queue_discovery_refresh([], changed)
 	return learned

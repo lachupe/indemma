@@ -102,6 +102,7 @@ INPUTS = {
                                                            # (the solve: a gem it refuses adds no bed node, bake/gem_nodes.py)
     "data/vocab/road_words.json": "planes",                # bake/road_surfaces.py (the cover stage): a way's words to its road surface
     "data/props/mouth_frames.json": "planes",              # bake/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
+    "data/props/wall_kits.json": "fine_field",
     "data/cave_shell_waves.json": "planes",                # FEAT.212: the caves the shell draws (bake/cave_shell/step.py in_bake(), after the planes)
     "data/cave_shell_pilot.json": "planes",                # FEAT.212: the shell's hand table (a room's finish, shape, tone, a place's rock)
     "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
@@ -117,6 +118,15 @@ INPUTS = {
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
     "data/overlays/readings_materials.json": "read",       # bake/folk.py's people step (a room's own reading of its people), before Godot; bake/room_floors.py
+    "data/overlays/pandora_seed.json": "read",
+    "data/overlays/relief_climbs.json": "read",
+    "data/overlays/relief_scale.json": "read",
+    "data/overlays/props.json.gz": "read",
+    "data/overlays/readings_light.json": "read",
+    "data/overlays/readings_mist.json": "read",
+    "data/overlays/readings_ground.json": "read",
+    "data/overlays/places_envelopes.json": "read",
+    "data/overlays/readings_climbs.json": "read",
 }
 # the hand's layers, named once in bake/hand_layers.py (BAKE.8: its LAYERS; the only module that names their files)
 # (FEAT.137 P3: the landmarks layer is an input since its `fall` facts compile into the story's solve and the water stage, world_bake.py
@@ -137,7 +147,7 @@ NOT_READ = tuple(os.path.relpath(_hand_path(layer), PROJECT).replace(os.sep, "/"
 # the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
 # it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
 ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "edge_land": "fine_field", "ledges": "fine_field", "ways": "planes",
-                   "front_stairs": "planes",
+                   "front_stairs": "planes", "rooms": "planes",
                    "people": "read",       # O1: the people step's record (bake/folk.py), held before any stage and read by the land's fronts
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve",
@@ -149,23 +159,23 @@ CODE = {
     "people": ("bake.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/folk.py
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
+    "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
+    "edges": ("bake.transform_edges",),
+    "ground_owners": ("bake.ground_owners",),
 }
 NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
-             "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES}
+             "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES,
+             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
+    "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
-    "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
-    # the edge step (tools/edges_bake.sh, borders P1.1; FEAT.516, ADR 0257): EdgeWays run headless on the map (the producer), its table split
-    # into pieces of the store and data/world/edges.json.gz exported by bake/transform_edges.py from them (edge_pieces.py the layout, store.py
-    # the pieces' bytes); + every way through a side (FIX.793 S3)
-    "edges": ("bake/steps/bake_edges.gd", "src/shared/rooms/way_sides.gd", "src/shared/core/folk_size.gd",
-              "bake/transform_edges.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
+    "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"),
     "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
-    "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd"),
+    "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
 }
 
 STOP = ("bake.needs",) + NO_BYTES
@@ -186,8 +196,15 @@ _SIDES = StepCode(("bake.side_pieces",))
 STEP_CODE = {
     "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json")),
     "people": StepCode(CODE["people"], CODE_STOP["people"]),
-    "edges": StepCode(("bake.transform_edges",), CODE_STOP["edges"], godot=GODOT_CODE["edges"], skip_ingested=True),
+    "edges": StepCode(CODE["edges"], CODE_STOP["edges"], data=(
+        "data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
+        "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json", "data/folk_sizes.json",
+        "data/model_doors.json")),
     "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
+    "layout_rooms": StepCode(("bake.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"]),
+    "rooms": StepCode(CODE["rooms"], CODE_STOP["rooms"], data=(
+        "data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json",
+        "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint_stage",)),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
@@ -196,6 +213,7 @@ STEP_CODE = {
     "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
     "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
     "side_census": _SIDES, "side_census_view": _SIDES,
+    "ground_owners": StepCode(CODE["ground_owners"], CODE_STOP["ground_owners"]),
 }
 
 
@@ -312,12 +330,15 @@ OUTPUTS = {
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
     "found_land.json": ("world", True),         # the placement answers on this bake's land (BAKE.16 step 1): written after the bake by the
                                                 # found tool's `land` verb (release.sh), then the manifest again; read by MapOverlay.found_land
+    "layout.json": ("bake", False),
+    "overlay.var": ("world", True),
     "ground.bin": ("world", True),
     "height.bin": ("world", True),
     "height_fine.bin": ("world", True),         # a file of the world pack since the world branch (store_check.py, FIX.327)
     "heights.json": ("world", True),
     "ledges.json": ("world", True),
     "front_stairs.json": ("git", True),
+    "rooms.json.gz": ("world", True),
     "ways.json.gz": ("world", True),             # the way records (FIX.795): bake_ways.gd's, fitted and seated (bake/way_records.py); WayRecords
     "paint.bin": ("world", True),
     "paint_classes.bin": ("world", False),      # the planes stage's and the crags' own (rock footprints, gravel bars); the game reads the cover
@@ -360,6 +381,7 @@ OUTPUTS = {
     "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
     "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_frames.py ways_doc(), FIX.833): the
                                                 # census of the drawn file reads it (bake/tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
+    "ground_owners.json.gz": ("world", False),  # who draws the ground at every point (bake/ground_owners.py, fact ground.owner): by frame, storey and cell, rects with one owner a state
     "frame_land.bin": ("world", True),          # each local frame's own land and water (bake/frame_land.py, FEAT.231): heights, faces, bodies; the client draws it (step C)
     "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
     "steps.json": ("git", True),
@@ -895,6 +917,19 @@ def _waterfall_sum(path):
     return "falls:" + key(waterfalls(doc))
 
 
+def _water_readings_sum(path):
+    """readings_water.json by what its readers read: the planes stage's falls (bake/mouth_water.py waterfalls()) and the rooms step's
+    layer (bake/room_facts/overlay.py layer_read())."""
+    from bake.mouth_water import waterfalls
+    from bake.room_facts.overlay import layer_read
+    try:
+        with open(path) as handle:
+            doc = json.load(handle)
+    except ValueError:
+        return _file_sha(path)
+    return "water:" + key({"falls": waterfalls(doc), "layer": layer_read(doc)})
+
+
 def _hand_sides_sum(project):
     """The hand sides the planes stage's side kinds read (tools/readings_sides.py build(): every overlay's rooms' `boundaries` but its
     own layer's), as one key: an overlay edit outside its rooms' boundaries is no change of the bake's input."""
@@ -911,7 +946,7 @@ def _hand_sides_sum(project):
 
 # input -> its sum where the bake reads only a part of the file (the default: the file's sha256); a pattern's sum takes the project
 PART_SUMS = {"data/overlays/found.json": _found_sum, "data/world_overlay.json": _waterfall_sum,
-             "data/overlays/readings_water.json": _waterfall_sum}
+             "data/overlays/readings_water.json": _water_readings_sum}
 PATTERN_SUMS = {"data/overlays/*.json": _hand_sides_sum}
 ARGUMENT_PART_SUMS = {"found": _found_sum}
 

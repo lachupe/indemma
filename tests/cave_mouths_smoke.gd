@@ -200,7 +200,7 @@ func made_up() -> void:
 	room(map, "10", Vector3i(40, 40, 0), "CAVERN", {"south": "1", "east": "11"})
 	room(map, "11", Vector3i(41, 40, 0), "CAVERN", {"west": "10", "south": "2"})
 	room(map, "20", Vector3i(5, 0, 0), "INDOORS", {})
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"cave:test": {"rooms": ["10", "11"], "front": "1 north", "origin": "hand", "display": "instance"},
 		"house:test": {"rooms": ["20"], "front": "2 east", "origin": "hand", "display": "instance"}}))
 	var holder := Node3D.new()
@@ -307,11 +307,11 @@ func real_map() -> void:
 	var knobs: int = 0
 	var closed: bool = CaveMouth.FREE_FRAMES.any(func(f: String) -> bool:
 		return not MouthFrame.row_of(f).is_empty() and ResourceLoader.exists(str(MouthFrame.row_of(f)["path"])))
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal" or str(record.get("icon", "")) != "cave" or str(record.get("kind", "")) != "cave":
 			continue
-		var mouth: String = CaveMouth.mouth_of(map, record, {}, laid.overlay)
+		var mouth: String = CaveMouth.mouth_of(map, record, {})
 		counts[mouth] = int(counts.get(mouth, 0)) + 1
 		var front := LocalSpaceRoot.new()
 		holder.add_child(front)
@@ -368,6 +368,7 @@ func real_map() -> void:
 		check(labelled(stood, "Mouth").is_empty(), "The free-standing rock has no dark panel (its hollow is black)")
 		stood.free()
 	waterline(map, laid.overlay, holder)
+	bank_ways_carry_their_arrow(map, laid.overlay, holder)
 	every_cave_way_draws_a_mouth(map, laid.overlay, holder)
 	secret_cave_ways_hide_until_found(map)
 	print("Cave fronts by baked mouth: %s; knobs standing free: %d" % [counts, knobs])
@@ -410,7 +411,7 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	var seen: int = 0
 	var falls: int = 0
 	for id: String in map.rooms:
-		if not layout.terrain_of(id) in SpaceEntries.WATER_GROUNDS:
+		if not layout.terrain_of(id) in SpaceSchema.WATER_GROUNDS:
 			continue
 		for way: Dictionary in layout.portals_from(id):
 			if str(way.get("look", "")) != "model":
@@ -418,7 +419,7 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 			var record: Dictionary = layout.space(StringName(str(way["space"])))
 			if str(record.get("icon", "")) != "cave":
 				continue
-			var look: String = str(CaveMouth.look_of(map, record, way, overlay)["look"])
+			var look: String = str(CaveMouth.look_of(map, record, way)["look"])
 			if falls_side(overlay, id) == str(way["dir"]):
 				# A place hidden behind a waterfall: the falling water is its way in, never the free rock (16444 W).
 				falls += 1
@@ -456,6 +457,26 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	print("Free rocks at the waterline: %d; ways behind a waterfall: %d" % [seen, falls])
 	check(bad.is_empty(), "A way into a cave from open water is the free rock, its sill at the waterline: %s" % [bad.slice(0, 12)])
 
+func bank_ways_carry_their_arrow(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
+	var layout: MapLayout = map.layout
+	var bad: Array[String] = []
+	var banks: int = 0
+	for space: StringName in layout.frames.spaces.keys():
+		var record: Dictionary = layout.space(space)
+		var front: Dictionary = layout.front_way(space)
+		if BankMouth.way_of(map, space, record, front).is_empty():
+			continue
+		banks += 1
+		var stood := LocalSpaceRoot.new()
+		holder.add_child(stood)
+		stood.configure(map, overlay, space, null, Vector3i.ZERO)
+		var marks: int = 0 if stood.icon == null else stood.icon.find_children(RoomExits.WAY_ARROW + "*", "Label3D", true, false).size()
+		if marks != 1:
+			bad.append("%s up %s: %d arrows on its bank mouth" % [front.get("room"), space, marks])
+		stood.free()
+	print("Ways up out of a river at their bank: %d" % banks)
+	check(bad.is_empty(), "A way up out of a river carries its one arrow on its bank mouth, never in the stream (FIX.645): %s" % [bad])
+
 ## The side the overlay's `waterfall` of `room` comes down on (its `side`), "" where none: a way there passes behind the falling water.
 func falls_side(overlay: MapOverlay, room: String) -> String:
 	var entry: Variant = overlay.rooms().get(room)
@@ -478,14 +499,14 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 			if str(record.get("icon", "")) != "cave":
 				continue
 			var key: String = "%s:%s" % [id, way["dir"]]
-			var look: String = str(CaveMouth.look_of(map, record, way, overlay)["look"])
+			var look: String = str(CaveMouth.look_of(map, record, way)["look"])
 			looks[look] = int(looks.get(look, 0)) + 1
 			if not look in CaveMouth.LOOKS:
 				bad.append("%s: no look (%s)" % [key, look])
 				continue
 			if look == CaveMouth.NONE:
 				# nothing stands only with the bake's reason (bake/mouth_choice.py WHY_NONE; tests/test_wayin_drawn.py holds the list)
-				if str(CaveMouth.look_of(map, record, way, overlay)["why"]).is_empty():
+				if str(CaveMouth.look_of(map, record, way)["why"]).is_empty():
 					bad.append("%s: none with no reason" % key)
 				continue
 			if look == CaveMouth.FALLS:

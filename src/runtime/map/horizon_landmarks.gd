@@ -61,7 +61,7 @@ func load_file(path: String = PATH) -> bool:
 ## Turns every part into map cells and every region into a box, from the map it will be drawn on.
 ## Reads the map's terrain and MapLighting.sky_of() for "outdoor", so it runs on the main thread;
 ## it looks only at the cells in each part's box, a few hundred at most.
-func resolve(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+func resolve(catalogue: MapCatalogue) -> void:
 	parts.clear()
 	groups.clear()
 	var level: int = TypedRead.int_of(TypedRead.dict_of(data.get("world", {})), "level")
@@ -74,7 +74,7 @@ func resolve(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				"shape": str(part.get("shape", "")), "height": TypedRead.num(part, "height"),
 				"open": open, "sight": 0.0, "entry": part,
 			}
-			resolved_part["cells"] = part_cells(part, catalogue, overlay, level)
+			resolved_part["cells"] = part_cells(part, catalogue, level)
 			resolved_part["footprint"] = footprint_of(part)
 			parts.append(resolved_part)
 		for group: Dictionary in landmark.get("visible_from", []):
@@ -94,7 +94,7 @@ func resolve(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 ## The map cells a part stands on, by its kind: a ridge sampled every room, a wall line every half
 ## room, or the cells of a box chosen by terrain, whether they are outdoors, and whether a room
 ## holds them.
-static func part_cells(part: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay, level: int) -> PackedVector2Array:
+static func part_cells(part: Dictionary, catalogue: MapCatalogue, level: int) -> PackedVector2Array:
 	if part.has("ridge"):
 		return sample_line(points_of(part["ridge"]), SAMPLE_STEP)
 	if part.has("line"):
@@ -116,7 +116,7 @@ static func part_cells(part: Dictionary, catalogue: MapCatalogue, overlay: MapOv
 			var room: String = str(catalogue.cells[Vector3i(x, y, level)][0])
 			if not terrains.is_empty() and not catalogue.field(room, "terrain", "") in terrains:
 				continue
-			if outdoor and RoomSky.look_sky_of(catalogue, overlay, room) != RoomSky.OPEN:
+			if outdoor and BakedRooms.look_sky(catalogue, room) != BakedRooms.OPEN:
 				continue
 			result.append(Vector2(x, y))
 	return result

@@ -49,7 +49,7 @@ func run() -> void:
 	var layout: MapLayout = app.catalogue.layout
 	for anchor: String in PLACES:
 		var id: StringName = space_holding(layout, PLACES[anchor])
-		check(str(layout.space(id).get("stairwell_model", "")) == CATACOMB and SpaceEntries.front_stair(layout.space(id)) == "down",
+		check(str(layout.space(id).get("stairwell_model", "")) == CATACOMB and SpaceSchema.front_stair(layout.space(id)) == "down",
 			"%s is entered down from %s and has the catacomb" % [id, anchor])
 		app.navigator.request_room(anchor, true)
 		await await_frames_until(func() -> bool: return app.window.drawn_whole())
@@ -64,7 +64,7 @@ func run() -> void:
 				"standing at the stairwell's size: %s" % box)
 	# Every catacomb a hand stood at a space's way down sits in the land by its ground line, from its anchor room.
 	var spaces: int = 0
-	for key: StringName in SpaceNesting.space_ids(layout):
+	for key: StringName in SpaceRead.space_ids(layout):
 		if str(layout.space(key).get("stairwell_model", "")) != CATACOMB:
 			continue
 		var anchor_room: String = str(layout.front_way(key).get("room", ""))
@@ -92,7 +92,7 @@ func run() -> void:
 	var plain: int = 0
 	for key: Variant in app.window.local_spaces.space_roots:
 		var other: LocalSpaceRoot = app.window.local_spaces.space_roots[key]
-		if other.icon != null and not SpaceEntries.front_stair(layout.space(key)).is_empty() and str(layout.space(key).get("stairwell_model", "")).is_empty():
+		if other.icon != null and not SpaceSchema.front_stair(layout.space(key)).is_empty() and str(layout.space(key).get("stairwell_model", "")).is_empty():
 			plain += 1
 			check(str(other.icon.get_meta("model", "")).is_empty(), "%s keeps its head of a stair or rim of a shaft" % key)
 	print("ways up or down with their built heads in the window: %d" % plain)
@@ -141,7 +141,7 @@ func room_checks() -> void:
 			and box.position.x >= -half and box.end.x <= half and box.position.z >= -half and box.end.z <= half,
 			"%s: within the room, clear of its sides, no taller than %.1f: %s" % [id, RoomWaysBuilder.HEAD_TALLEST, box])
 		var to_view: Transform3D = view.global_transform.affine_inverse() * head.global_transform
-		landed(head, to_view, func(at: Vector3) -> float: return GroundHeight.in_room(view, at * Vector3(1, 0, 1)), id)
+		landed(head, to_view, func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)), id)
 		way_marks(view, id)
 		if tall_here >= 2.5:
 			tall += 1
@@ -213,7 +213,7 @@ func way_marks(view: MapRoomView, label: String) -> void:
 			at = box.get_center()
 	if low == INF:
 		return
-	var ground: float = GroundHeight.in_room(view, at * Vector3(1, 0, 1))
+	var ground: float = DrawnGround.in_room(view, at * Vector3(1, 0, 1))
 	print("The lid of the way down at %s: its foot %.2f, the land %.2f" % [label, low, ground])
 	check(low <= ground + LANDED_TOLERANCE, "%s: the lid of the way down on the land (%.2f over it)" % [label, low - ground])
 

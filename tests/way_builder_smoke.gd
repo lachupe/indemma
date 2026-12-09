@@ -56,7 +56,7 @@ func ladder() -> void:
 	root.add_child(holder)
 	# A profile up a face of 4 (points 1..2), climbed by a ladder in a built place (no rock).
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, 0.8), Vector3(0.0, 4.0, 0.6), Vector3(0.0, 4.0, -2.0)])
-	var ground: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], GroundWays.WIDTH, PackedVector3Array(), null, [], "ladder")
+	var ground: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], WayShape.WIDTH, PackedVector3Array(), null, [], "ladder")
 	var timber: MeshInstance3D = timber_of(ground)
 	check(timber != null, "LADDER: a ladder over the ground draws timber")
 	var room := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
@@ -83,7 +83,7 @@ func rope() -> void:
 	check(colours.has(wood) and colours.has(rope_colour), "ROPE: a rope ladder off a deck is rope with wooden rungs: %s" % [colours.keys()])
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, 0.8), Vector3(0.0, 6.0, 0.6), Vector3(0.0, 6.0, -2.0)])
 	var face_rock: ShaderMaterial = Palette.shade(null, Color(0.55, 0.53, 0.5), 0.2, 0.0, Palette.DETAIL_ROCK)
-	var climb: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], GroundWays.WIDTH, PackedVector3Array(), face_rock, [], "rope")
+	var climb: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], WayShape.WIDTH, PackedVector3Array(), face_rock, [], "rope")
 	timber = timber_of(climb)
 	colours = colours_of(timber.mesh) if timber != null else {}
 	check(colours.has(rope_colour), "ROPE: a rope up a face is the rooms' rope (WayPalette.ROPE): %s" % [colours.keys()])
@@ -94,7 +94,7 @@ func tint() -> void:
 	root.add_child(holder)
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 3.0), Vector3(0.0, 0.0, 0.8), Vector3(0.0, 4.0, 0.6), Vector3(0.0, 4.0, -2.0)])
 	var wash := Color(0.7, 0.8, 0.95)
-	var node: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], GroundWays.WIDTH, PackedVector3Array(), null, [], "ladder",
+	var node: Node3D = GroundWayBuilder.build(holder, points, "ladder", [[1, 2]], WayShape.WIDTH, PackedVector3Array(), null, [], "ladder",
 		"words", wash)
 	var timber: MeshInstance3D = timber_of(node)
 	var want: ShaderMaterial = WayMaterial.plain(wash, WayMaterial.TIMBER)

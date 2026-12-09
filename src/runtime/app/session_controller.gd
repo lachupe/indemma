@@ -686,7 +686,7 @@ func room_indoors() -> bool:
 	var here: String = ports.body_view.body_room
 	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().rooms.has(here):
 		return false
-	return MapPresentation.is_indoor(ports.map.catalogue(), ports.map.overlay(), here)
+	return BakedRooms.indoor(ports.map.catalogue(), here)
 
 func room_keys() -> PackedStringArray:
 	var here: String = ports.body_view.body_room
@@ -1010,7 +1010,7 @@ func create_ticket(description: String) -> void:
 	if ed.catalogue() == null or ed.loading():
 		console.write_notice("#createticket: no map is loaded yet.", "#c4a000")
 		return
-	var chosen := GeometryOps.Selection.new()
+	var chosen := EditSelection.new()
 	chosen.looked_at = ed.current()
 	chosen.body = ed.body_room()
 	var answer: Dictionary = mapedit_requests.submit(description.strip_edges(), ed.catalogue(), chosen, str(ed.overlay_path()))

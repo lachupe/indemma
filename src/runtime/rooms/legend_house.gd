@@ -1,13 +1,13 @@
 class_name LegendHouse
 extends RefCounted
 
-# A legend's home's house (LayoutPlacement.legend_house()): the town's own ordinary roofed house standing in the free cell
+# A legend's home's house (SpaceSchema.legend_house()): the town's own ordinary roofed house standing in the free cell
 # across the side of the room it is entered from, not an instance's cottage icon. The user, 2026-10-25: "Oh, no. I did not
 # mean the cottage houses. I mean the normal city roofed houses"; and of Rivendell: "In rivendell the houses are also not of
 # elven architecture. They should be just like the rest of elven roofed houses".
 #
 # So it is built as the town's built rooms are: walls of the wall kit its builders' roofed rooms wear (the home's entrance
-# room's `wall_kit` under a roof, WallKitRule.under_roof(), over its masonry's own pieces; CaveKit.mesh()), in the street's
+# room's `wall_kit` under a roof, WallKits.under_roof(), over its masonry's own pieces; CaveKit.mesh()), in the street's
 # palette (Palette.for_room() of the room it is entered from, the kit's own colours where the kit keeps them), and the
 # lid every building of the town has (MapRoof: the elven slate in the elven lands, the area's covering elsewhere, chosen
 # by the street it stands on, as a building's lid is by its anchor). Closed on three sides; on the side towards the street the
@@ -29,29 +29,18 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	var unturn := Transform3D(root.transform.basis.orthonormalized().inverse(), Vector3.ZERO)
 	house.transform = unturn
 	root.add_child(house)
-	var entrance: String = SpaceEntries.front_into(record)
-	var front: String = SpaceEntries.front_room(record)
-	var inside: Dictionary = overlay.resolve(catalogue, entrance) if catalogue.rooms.has(entrance) else {}
+	var entrance: String = SpaceSchema.front_into(record)
+	var front: String = SpaceSchema.front_room(record)
 	var street: Dictionary = overlay.resolve(catalogue, front) if catalogue.rooms.has(front) else {}
-	var terrain: String = catalogue.layout.terrain_of(entrance) if catalogue.rooms.has(entrance) else "INDOORS"
-	var family: String = str(inside.get("masonry", CaveRule.default_family(terrain)))
-	# Who built the town: the street's own builders (PlacePeople, as MapRoomView reads a room's), else the town's (town_culture()):
-	# Rivendell's residency street names nobody in several rooms, and its houses are elven all the same.
-	var culture: String = PlacePeople.kit_culture(catalogue, front) if catalogue.rooms.has(front) else ""
-	if culture.is_empty():
-		culture = town_culture(catalogue, overlay, front)
-	# The home's own kit, else the roofed kit its builders' houses wear (WallKitRule.kit_for()), as the town's other houses.
-	var own_kit: String = str(inside.get("wall_kit", ""))
-	var kit: String = WallKitRule.under_roof(own_kit if not own_kit.is_empty() else WallKitRule.kit_for(culture, "", family, true))
-	# FIX.793 S2a: no kit of its builders, their indoor wall (WallKitRule.built_of(), the rule KitFace.room_kit() reads), never the
-	# dungeon kit's slabs; a look of its own (timber) is not drawn here, so a home of such builders keeps its masonry's pieces as before.
-	if kit.is_empty() and family == "worked":
-		kit = WallKitRule.built_of(culture, true)[0]
+	var family: String = BakedRooms.word(catalogue, entrance, "masonry") if catalogue.rooms.has(entrance) else WallKits.DEFAULT_FAMILY
+	var baked: Dictionary = SettleRead.legend_house(catalogue.layout, StringName(str(record.get("id", ""))))
+	var culture: String = str(baked.get("culture", ""))
+	var kit: String = str(baked.get("kit", ""))
 	var colours: Array = Palette.for_room(street)
 	var tint: Color = colours[0]
 	var saturation: float = float(colours[1])
 	# The house's side towards the street, where the street's doorway stands.
-	var door_side: int = (SpaceEntries.front_side(record) + 2) % 4
+	var door_side: int = (SpaceSchema.front_side(record) + 2) % 4
 	var roof := MapRoof.new()
 	roof.transform = unturn
 	roof.map_catalogue = catalogue
@@ -63,7 +52,7 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	# builders found above ride along as the cluster's `culture`: Rivendell's streets have no area for the anchor's culture
 	# to be read from, and its houses wear the elven lid.
 	roof.build({"rooms": [entrance], "cells": [Vector3i.ZERO], "anchor": front if not front.is_empty() else entrance, "ridge_x": door_side % 2 == 1,
-		"culture": culture,
+		"culture": culture, "roof": baked.get("roof", {}),
 		"capped": [false], "eaves": [[true, true, true, true]]}, {"tint": tint, "saturation": saturation,
 		"roof": Color(0.63, 0.47, 0.33) * light, "gable": Color(0.58, 0.53, 0.45) * light})
 	# A whole house model over the home (MapRoof.build_turf_model(): a hand's `house_model`, a Shire hobbit-house) is the house:
@@ -86,9 +75,9 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 			node.position = plane + tangent * float(segment["offset"])
 			node.rotation = Vector3(0.0, CaveKit.facing(normal), 0.0)
 			node.scale = Vector3(float(segment["scale"]), 1.0, CaveKit.FACE_DEPTH)
-			var own: bool = WallKitRule.own_colour(CaveKit.kit_of(mesh))
+			var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
 			node.material_override = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
-				WallKitRule.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else saturation)
+				WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else saturation)
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
 	# Without the pack: the closed building's plain walls, as a vacated cell's (MapWindow.build_mass()).
@@ -102,17 +91,3 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	house.set_meta("lid", roof)
 	MaterialLibrary.keep_under(house)
 	return house
-
-## Who built the town the room `id` stands in: the first people named (PlacePeople.kit_culture()) among the rooms of its frame (the
-## town's space, MapLayout.frame_of()), "" where none does or it stands in the world's frame.
-static func town_culture(catalogue: MapCatalogue, _overlay: MapOverlay, id: String) -> String:
-	if id.is_empty() or not catalogue.rooms.has(id):
-		return ""
-	var frame: StringName = catalogue.layout.frame_of(id)
-	if frame == &"":
-		return ""
-	for member: Variant in catalogue.layout.space(frame).get("members", []):
-		var found: String = PlacePeople.kit_culture(catalogue, str(member)) if catalogue.rooms.has(str(member)) else ""
-		if not found.is_empty():
-			return found
-	return ""

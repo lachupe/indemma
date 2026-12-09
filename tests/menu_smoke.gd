@@ -39,6 +39,10 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Keys and aliases",
 	"Settings › Log and Transcript",
 	# FEAT.432: by the player's task: Layout, Readability, View.
+	"Settings › Interface › Palette › Westmarch",
+	"Settings › Interface › Palette › Imladris",
+	"Settings › Interface › Palette › Gondor",
+	"Settings › Interface › Palette › Reset palette",
 	"Settings › Interface › HUD panels",
 	"Settings › Interface › Quick actions",
 	"Settings › Interface › Group frames",
@@ -51,9 +55,6 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › Key hints › Hold Alt for 5 s",
 	"Settings › Interface › Key hints › Always shown",
 	"Settings › Interface › Key hints › Never",
-	"Settings › Interface › HUD palette › Claude",
-	"Settings › Interface › HUD palette › Classic (cool grey)",
-	"Settings › Interface › HUD palette › Reset palette",
 	# ADR 0225: the one UI scale (UiScale), drawn in Settings by the settings row (the UX review's ST6).
 	"Settings › Interface › UI scale › Auto",
 	"Settings › Interface › UI scale › 85 %",
@@ -276,7 +277,9 @@ const MOVES: Array = [
 	["Game › Characters…", "HUD › Characters…"],
 	["Game › Profile…", "HUD › Profile…"],
 	["Game › Graphics…", "Settings › Graphics"],
-	["Game › HUD palette › ", "Settings › Interface › HUD palette › "],
+	["Game › HUD palette › Claude", "Settings › Interface › Palette › Westmarch"],
+	["Game › HUD palette › Classic (cool grey)", "Settings › Interface › Palette › Westmarch"],
+	["Game › HUD palette › ", "Settings › Interface › Palette › "],
 	["Game › Keys and aliases…", "Settings › Keys and aliases"],
 	# FEAT.386 (ADR 0165): the rules files are the Keys and aliases tab's footer, and these commands.
 	["Game › Rules › Open the rules files' folder", "#rules"],

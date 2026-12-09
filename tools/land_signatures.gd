@@ -212,14 +212,14 @@ static func sample(catalogue: MapCatalogue, ids: Array[String], count: int) -> A
 ## 5,000 rooms.
 static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[String], building: Array[String], tree: SceneTree,
 		telling: bool = false) -> PackedStringArray:
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var wanted: Dictionary[String, bool] = {}
 	for id: String in building:
 		wanted[id] = true
 	var lines: PackedStringArray = []
 	for id: String in ids:
-		var row: Dictionary = land_fields(catalogue, overlay, id)
+		var row: Dictionary = land_fields(catalogue, id)
 		row.merge(built_fields(catalogue, overlay, id, buildings, tree) if wanted.has(id) else not_built())
 		row["id"] = id
 		row["name"] = str((catalogue.rooms[id] as Dictionary).get("name", "")).replace("\t", " ").replace("\n", " ")
@@ -232,13 +232,13 @@ static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[Str
 	return lines
 
 ## What the land decides for a room without a view (LAND_FIELDS).
-static func land_fields(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+static func land_fields(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var cell: Vector3i = catalogue.layout.cell_of(id)
 	var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
 	var numbers: PackedStringArray = []
 	for value: float in edge:
 		numbers.append("%.4f" % value)
-	var spans: Array = GroundEdges.land_spans(catalogue, id, GroundEdges.ground_type(catalogue, id), GroundEdges.lies_open(catalogue, overlay, id), overlay)
+	var spans: Array = catalogue.layout.ground.land_spans(id)
 	return {"cell": "%d,%d,%d" % [cell.x, cell.y, cell.z], "eases": "1" if TerrainFacts.eases(catalogue, id) else "0",
 		"land_edge": NOT_BUILT if edge.is_empty() else short(" ".join(numbers)), "land_spans": short(str(spans))}
 
@@ -250,7 +250,7 @@ static func not_built() -> Dictionary:
 
 ## What a room built alone shows (BUILT_FIELDS): its sides' steps as letters, its floor meshes' boxes, its steps'
 ## numbers with its face and plinth meshes' boxes, and RoomSignatures.signature_of()'s hash.
-static func built_fields(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: MapBuildings, tree: SceneTree) -> Dictionary:
+static func built_fields(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: BuildingIndex, tree: SceneTree) -> Dictionary:
 	var view := MapRoomView.new()
 	tree.root.add_child(view)
 	view.build_map_room(catalogue, overlay, id, buildings)

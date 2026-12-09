@@ -21,9 +21,9 @@ func _initialize() -> void:
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var overlay: MapOverlay = loaded["overlay"]
 	var layout: MapLayout = catalogue.layout
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
-	for id: StringName in SpaceNesting.space_ids(layout):
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
+	for id: StringName in SpaceRead.space_ids(layout):
 		var space: Dictionary = layout.space(id)
 		if str(space.get("display", "")) != "portal" or StringName(str(space.get("parent", ""))) != MapLayout.WORLD:
 			continue

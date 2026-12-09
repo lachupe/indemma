@@ -300,6 +300,10 @@ func _show(fade: bool) -> void:
 		"next_words": "Next ›" if at < order.size() - 1 else ("Done" if mode == MENU else "Start ›"),
 	}
 	var settings: Array[GuideSetting] = GuideSetting.all_of(row, registry)
+	for setting: GuideSetting in settings:
+		if setting.previewed():
+			model["previews"] = setting
+	model["previews_live"] = mode != SLIDES
 	if mode == SLIDES:
 		var places := PackedStringArray()
 		for setting: GuideSetting in settings:

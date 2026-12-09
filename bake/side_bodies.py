@@ -314,12 +314,13 @@ def wall_materials(sp, world, edges):
     return {c: wall_material(words_by_tier(sp, world, es)) for c, es in chains.items()}
 
 
-def lay_palisade(sp, g, rng, e):
-    """A straight row of vertical logs, a hair apart and overlapping, on the side's line."""
+def lay_palisade(sp, g, rng, e, u0=0.0, u1=None, role="core"):
+    """A straight row of vertical logs, a hair apart and overlapping, on the side's line from u0 to u1 (the whole side by default)."""
+    u1 = g.L if u1 is None else u1
     out = []
-    n = max(1, int(math.ceil(g.L / 0.7)))
+    n = max(1, int(math.ceil((u1 - u0) / 0.7)))
     for i in range(n):
-        p = sp.make(g, rng, "palisade", "core", (i + 0.5) * g.L / n, 0.8, 0.0, rng.uniform(0.92, 1.08))
+        p = sp.make(g, rng, "palisade", role, u0 + (i + 0.5) * (u1 - u0) / n, 0.8, 0.0, rng.uniform(0.92, 1.08))
         out.append(p)
     return out
 

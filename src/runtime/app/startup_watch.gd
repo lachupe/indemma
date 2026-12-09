@@ -1,20 +1,12 @@
 class_name StartupWatch
 extends RefCounted
 
-# The explorer's (src/runtime/app/map_explorer.gd) map load and the watch over what it makes afterwards: the load begun on
-# the loader thread (begin_load()), taken up once the monitor lets the view open (finish_load()), and the steps made
-# over the frames after it -- the rooms round the body, the distant map, the land's mask, the horizon, the graphics'
-# warm-up -- followed for the start-up monitor (StartupMonitor) and its panel. Moved out of the explorer as it was
-# (docs/current/architecture.md, "Split files"), with the state only it keeps. The loader thread itself (`worker`) and
-# `loading` stay the explorer's, which the rest reads.
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
-## The explorer's ports (Contexts, ARCH.17): the map, the body, the HUD, the session and the load's own state.
 var ports: Contexts
-## The peers it calls and the monitor it feeds, set once by ExplorerRoot.wire_controllers().
 var map_match: MapMatch
 var startup: StartupMonitor
 var session_controller: SessionController
@@ -29,7 +21,6 @@ var room_menu: RoomMenu
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
 
-## Lets go of the peers and the ports, which hold the lifecycle that holds this (a cycle otherwise).
 func release() -> void:
 	map_match = null
 	startup = null
@@ -43,11 +34,8 @@ func release() -> void:
 	room_menu = null
 	ports = null
 
-## The shader warm-up of the RenderingDevice renderers (ShaderWarmup: the pass and its record of the kinds play
-## draws), a node of the explorer's from the first load on.
 var warmup := ShaderWarmup.new()
 
-## What the distant map's step says of this load: made at once, the ground floor made ahead (watch_startup()).
 var _distant_note: String = ""
 
 func begin_load(path: String, visual_path: String = "") -> void:
@@ -60,34 +48,27 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
-	var opts := LayoutPipeline.Options.new()
-	opts.edited_path = visual_path
+	var opts := BakedMapLoad.Options.new()
 	opts.surface = known_surface
 	opts.progress = monitor
 	opts.seeding = RoomSeeding.seeded_items
-	opts.ground_prep = GroundModel.prepare
-	opts.ground_warm = GroundModel.warm_stage
-	opts.prepare_vertical = not discovery.discovery_enabled()
+	opts.ground_prep = GroundInput.of
 	opts.edges_read = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay) -> bool:
-		var ways: EdgeWays = EdgeWays.read_ahead(on_map, on_overlay, laid)
-		if ways == null:
+		var ways: BakedEdges = BakedEdges.of(on_map)
+		if ways == null or not ways.loaded():
 			return false
-		SidePieces.read_ahead(ways)
+		SidePieces.of(ways, laid)
 		return true
 	opts.land_prep = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay, on_surface: WorldSurfaceScript) -> Dictionary:
 		return WorldTerrainScript.land_pictures(on_map, laid, on_overlay, on_surface)
-	LayoutPipeline.warm()
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
-		var none: Array[String] = []
 		Prof.begin("map_load")
-		var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(path, none, opts)
+		var laid: BakedMapLoad.Loaded = BakedMapLoad.open_map(path, opts)
 		Prof.end("map_load")
 		if not laid.error.is_empty():
 			return {"error": laid.error}
-		laid.overlay.features()
-		return {"catalogue": laid.catalogue, "overlay": laid.overlay, "map_path": path, "overlay_path": visual_path,
-			"stale": laid.stale, "dead_positions": laid.dead, "surface": laid.surface, "laid": laid,
-			"landmarks": LandmarkRegistry.read()}
+		FeatureLayer.of(laid.catalogue)
+		return load_result(laid.catalogue, laid.overlay, path, visual_path, laid.surface, laid.ground, laid.land_pictures)
 	))
 	if not ports.start.worker().is_started():
 		ports.map.set_loading(false)
@@ -95,6 +76,11 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		ports.ui.tell("Could not start map loader")
 		startup.fail("map", ports.ui.notice())
 		warmup.view_opening(null)
+
+static func load_result(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String, overlay_path: String,
+		surface: WorldSurfaceScript = null, ground: RefCounted = null, land_pictures: Dictionary = {}) -> Dictionary:
+	return {"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": overlay_path,
+		"surface": surface, "ground": ground, "land_pictures": land_pictures, "landmarks": LandmarkRegistry.read()}
 
 func begin_warmup() -> void:
 	if warmup.get_parent() == null:
@@ -120,9 +106,9 @@ func finish_load(result: Dictionary) -> void:
 	var loaded_catalogue: MapCatalogue = result["catalogue"]
 	ports.map.set_catalogue(loaded_catalogue)
 	if ports.session.knowledge() != null: ports.session.knowledge().rekey(ports.map.catalogue())
-	ports.map.catalogue().discovery.configure(ports.map.catalogue(), ports.session.knowledge().data if ports.session.knowledge() != null else {}, discovery.discovery_enabled())
+	DiscoveryPolicy.of(ports.map.catalogue()).configure(ports.map.catalogue(), ports.session.knowledge().data if ports.session.knowledge() != null else {}, discovery.discovery_enabled())
 	zones.count_found(ports.map.catalogue(), ports.session.knowledge())
-	mob_panel.discovery_mode = ports.map.catalogue().discovery.enabled
+	mob_panel.discovery_mode = DiscoveryPolicy.of(ports.map.catalogue()).enabled
 	FrameBudget.end(&"view.adopt")
 	var loaded_overlay: MapOverlay = result["overlay"]
 	var loaded_map_path: String = result["map_path"]
@@ -130,14 +116,8 @@ func finish_load(result: Dictionary) -> void:
 	ports.map.set_overlay(loaded_overlay)
 	ports.map.set_map_path(loaded_map_path)
 	ports.map.set_overlay_path(loaded_overlay_path)
-	var laid: LayoutPipeline.LayoutResult = result.get("laid")
-	if laid == null:
-		laid = LayoutPipeline.LayoutResult.new()
-		laid.catalogue = ports.map.catalogue()
-		laid.overlay = ports.map.overlay()
-		laid.layout = ports.map.catalogue().layout
 	FrameBudget.begin(&"view.commit")
-	LayoutPipeline.commit(laid)
+	BakedMapLoad.commit(ports.map.overlay())
 	FrameBudget.end(&"view.commit")
 	FrameBudget.begin(&"view.link")
 	ports.session.link_now().use_map(ports.map.catalogue())
@@ -159,21 +139,22 @@ func finish_load(result: Dictionary) -> void:
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
 	if first.is_empty(): first = "1" if ports.map.catalogue().rooms.has("1") else ports.map.catalogue().rooms.keys()[0]
-	warmup.start_place(ShaderWarmup.UNDERGROUND if RoomSky.look_sky_of(ports.map.catalogue(), ports.map.overlay(), first) == RoomSky.UNDERGROUND
+	warmup.start_place(ShaderWarmup.UNDERGROUND if BakedRooms.look_sky(ports.map.catalogue(), first) == BakedRooms.UNDERGROUND
 		else ShaderWarmup.OUTDOORS)
-	var ground_input := laid.ground as GroundModel.GroundInput
+	var ground_held: Object = result.get("ground")
+	var ground_input: GroundInput = ground_held as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
 	FrameBudget.begin(&"view.configure")
 	ports.map.window().configure(ports.map.catalogue(), ports.map.overlay(), first)
 	FrameBudget.end(&"view.configure")
 	ports.map.window().maze_mist.lighting = ports.ui.lighting
 	FrameBudget.begin(&"view.horizon")
-	ports.map.horizon_view.build(ports.map.catalogue(), ports.map.overlay())
+	ports.map.horizon_view.build(ports.map.catalogue())
 	FrameBudget.end(&"view.horizon")
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
-	ports.map.terrain.take_pictures(laid.land_pictures)
+	ports.map.terrain.take_pictures(TypedRead.dict(result, "land_pictures"))
 	FrameBudget.begin(&"view.terrain")
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
 	FrameBudget.end(&"view.terrain")
@@ -210,7 +191,6 @@ func finish_load(result: Dictionary) -> void:
 		ports.ui.tell(ports.ui.notice() + (" Requested room was not found."))
 	ports.start.set_initial_reference("")
 	if not ports.map.overlay().warnings.is_empty(): ports.ui.tell(ports.ui.notice() + (" %d unresolved overlay references." % ports.map.overlay().warnings.size()))
-	ports.ui.tell(ports.ui.notice() + (OverlayDocument.stale_notice(TypedRead.dict(result, "stale"))))
 	var start_mode: StringName = ports.start.start_view_mode()
 	if not start_mode.is_empty():
 		ports.start.set_start_view_mode(&"")
@@ -224,13 +204,8 @@ func finish_load(result: Dictionary) -> void:
 	startup.end("view", {"done": ports.map.catalogue().rooms.size()})
 	begin_settling()
 
-## The steps made over frames after a load that are already under way once the view is open, begun for the
-## monitor; watch_startup() follows them, and the land's mask, which starts with the distant map's ground floor
-## (distant_level_made()), to their end. A step with nothing to do ends at once, saying why.
 func begin_settling() -> void:
 	startup.begin("rooms")
-	# The distant map: the level drawn, made over frames where it is large, and then the world's ground floor made
-	# ahead where the body is elsewhere (MapWindow.make_distant()), once the rooms round it are built.
 	startup.begin("distant")
 	_distant_note = "" if ports.map.window().horizon.building else "the level drawn made at once with the view"
 	if ports.map.horizon_view.building:
@@ -240,14 +215,10 @@ func begin_settling() -> void:
 	else:
 		startup.skip("horizon", "no landmarks to draw")
 
-## A level of the world's distant map made over frames (MapHorizon.make_some()) is there: the land, which draws the
-## rooms of level 0 from it and waited for it, comes with it, and the camera's bounds take in the level drawn as
-## view_room() sets them.
 func distant_level_made(made_frame: StringName, made_level: int) -> void:
 	if ports.map.catalogue() == null or ports.body_view.current.is_empty() or made_frame != MapLayout.WORLD:
 		return
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
-	# The ground floor made ahead, with the body elsewhere: its land's mask is worked out ahead too.
 	if made_level == 0:
 		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
 		if ports.map.terrain.progress().y > 0:
@@ -259,21 +230,11 @@ func distant_level_made(made_frame: StringName, made_level: int) -> void:
 	ports.body.rig.pan_bounds = Rect2(low, high - low).grow(128)
 	ports.body.rig.max_zoom = maxf(12000.0, maxf(high.x - low.x, high.y - low.y) * 2.5)
 
-## Whether a map is loaded and the body can move, but what a load makes over frames -- the rooms round the body,
-## the distant map, the land's mask, the graphics, the horizon -- is not all made yet, so that a frame may still
-## hitch (StartupMonitor). `loading` is over by then.
 func settling() -> bool:
 	return not ports.map.loading() and startup.settling()
 
-## The start-up progress monitor's frame: the frame's length counted, the steps made over frames followed from
-## what they leave in public (MapWindow.pending and drawn_whole(), MapHorizon.progress(), WorldTerrain.progress(), HorizonView.building,
-## MapLighting.warm_progress()), the run ended once they are all done, and the panel told what changed.
 func watch_startup() -> void:
-	# The view waits for the shader warm-up's set (StartupMonitor.may_open_view()); held with its 3D off, it is told
-	# when the window's rooms are all built.
 	startup.view_held = ports.map.loading() and warmup.holding_load()
-	# Nothing is built ahead while the view is held: the warm-up waits for the worker threads to stand still, and the
-	# reach's plans run on them (ReachPreload.reach_waits).
 	if ports.map.window() != null:
 		ports.map.window().hold_reach(warmup.holding_view())
 	if warmup.holding_view():
@@ -282,7 +243,6 @@ func watch_startup() -> void:
 		watch_graphics(startup.note_frame())
 		if startup.settling():
 			if startup.state_of("rooms") == "running":
-				# The rooms begun, less those built in steps that are not laid and shown yet (RestingPool.waking).
 				var made: int = ports.map.window().created_count
 				if ports.map.window().drawn_whole():
 					startup.end("rooms", {"done": made, "total": made})
@@ -294,8 +254,6 @@ func watch_startup() -> void:
 					startup.count("distant", distant.x, distant.y)
 					if not ports.map.window().horizon.building and not "ground floor" in _distant_note:
 						_distant_note += ("; " if not _distant_note.is_empty() else "") + "the ground floor made ahead"
-				# Over once nothing is being made and nothing can start: the ground floor is made ahead only once the
-				# window has nothing waiting or retiring, and that is looked at after the rooms in the same frame.
 				elif not ports.map.window().horizon.building and ports.map.window().pending.is_empty() and ports.map.window().retiring.is_empty():
 					startup.end("distant", {"note": _distant_note})
 			match startup.state_of("mask"):
@@ -306,7 +264,6 @@ func watch_startup() -> void:
 					else:
 						startup.end("mask")
 				"waiting":
-					# Begun by distant_level_made() as the distant map's ground floor is made, or not needed.
 					if startup.state_of("distant") in ["done", "skipped"]:
 						startup.skip("mask", mask_skipped())
 			if startup.state_of("horizon") == "running" and not ports.map.horizon_view.building:
@@ -317,7 +274,6 @@ func watch_startup() -> void:
 		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
 	startup.poll()
 
-## Why the land's mask was not worked out ahead after this load, in the panel's words.
 func mask_skipped() -> String:
 	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not ports.map.world_surface().fits(ports.map.catalogue()):
 		return "no land under this map"
@@ -325,9 +281,6 @@ func mask_skipped() -> String:
 		return "the land in view works its mask out as it is drawn"
 	return "nothing to work out ahead"
 
-## Follows the warm-up for the monitor (StartupMonitor.follow_graphics()): ShaderWarmup's where it runs (Mobile, or
-## asked for), MapLighting's on Compatibility, or, on Forward+ without one, the pipelines the renderer compiles by
-## itself (MapLighting.warm_progress()).
 func watch_graphics(frame_ms: float) -> void:
 	startup.follow_graphics(warmup.progress() if warmup.begun else ports.ui.lighting.warm_progress(), frame_ms,
 		ports.map.loading())

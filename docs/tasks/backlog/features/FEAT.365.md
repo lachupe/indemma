@@ -29,7 +29,7 @@ Spec: [docs/tasks/client-language/spec.md](../../client-language/spec.md), rules
   written from it plus the bindings.
 - Every `keys.*` consumer moves to the resolver: about 20 files call `keys.matches/hint/chords`, including the
   windows' own keys (`inventory.gd`, `character_sheet.gd`, `skills_list.gd`, `trade_windows.gd`),
-  `src/shared/rooms/edge_table.gd`, `src/shared/map/map_buildings.gd`, `KeyCombos` (`input_controller.gd:116`).
+  `src/shared/rooms/edge_table.gd`, `bake/rooms/map_buildings.gd`, `KeyCombos` (`input_controller.gd:116`).
 - Fight, order and call rows become shipped bindings to plain commands; the smart panel's and door row's rows are
   unbound until FEAT.370 and FEAT.369, their cells stay clickable.
 - The action guard on the outgoing line (spec rule 7): a bound `flee`, `escape`, `kill`, `bash` asks

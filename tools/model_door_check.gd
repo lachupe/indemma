@@ -74,8 +74,8 @@ func run() -> void:
 		for face: Variant in ((rows[key] as Dictionary).get("faces", {}) as Dictionary).values():
 			var room: String = str((face as Dictionary).get("room", ""))
 			var dir: String = str((face as Dictionary).get("dir", ""))
-			if app.catalogue.discovery != null and app.catalogue.discovery.secret_unknown(app.catalogue, room, dir):
-				learnt += 1 if app.catalogue.discovery.learn(room, dir) else 0
+			if DiscoveryPolicy.of(app.catalogue).way_unknown(app.catalogue, room, dir):
+				learnt += 1 if DiscoveryPolicy.of(app.catalogue).learn(room, dir) else 0
 	print("model_door_check: %d secret faces learnt as found" % learnt)
 	var walled: Dictionary = walled_waits()
 	print("model_door_check: %d ways drawn by a model (%s)" % [chosen.size(), "seat only" if seat_only else "all"])

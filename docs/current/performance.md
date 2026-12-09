@@ -20,7 +20,7 @@ Current state, every load test and every change: [perf/progress.md](../perf/prog
 | `src/runtime/world/land_bake.gd` | `LandBake`: the land's colour, normal and cover baked into 6 wrap-round levels round the camera, a chunk a frame; every ring draws from them (PERF.38) |
 | `src/runtime/world/land_rings.gd` | `LandRings`: each ring's spacing, grid, centre, square and hole (rings 1-7 hollow, PERF.37) |
 | `src/runtime/world/ring0_tiles.gd` | `Ring0Tiles`: ring 0 as world-fixed tiles, 4x4 only in the lattice quads a cut crosses and the ring round them (`GroundHeight.quad_refined()`) (`tile_arrays()`, `folded()`) |
-| `src/shared/map/height/ground_height.gd` | `drawn_ring0()`, `drawn_tiled()`: the surface ring 0 draws, where figures stand (`ring0_at()`) |
+| `bake/ground/ground_height.gd` | `drawn_ring0()`, `drawn_tiled()`: the surface ring 0 draws, where figures stand (`ring0_at()`) |
 | `src/runtime/render/graphics_settings.gd`, `src/runtime/hud/graphics_dialog.gd` | Graphics > Land detail (off, low, medium, high) and Land mesh (4, adaptive, 2, 1); the presets |
 | `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up: only the kinds the settings, the start's place and the adapter's record call for (`ShaderWarmup.pick()`, the `needs` of `data/render/warm_kinds.json`); the land bake's variants are LandBake's own (`LandBake.warm_step()`) |
 | `src/runtime/core/frame_budget.gd`, `src/runtime/render/worker_clock.gd` | the long-frame log and its owners; the worker threads' run time |

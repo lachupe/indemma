@@ -40,5 +40,5 @@ static func section(notes: Dictionary) -> Dictionary:
 		var text: String = RoomNotes.line(notes, str(pair[1]))
 		if not text.is_empty():
 			# Not RoomDossier.add(): it cuts a value at VALUE_LIMIT, and this section lists every item.
-			(found["rows"] as Array).append({"label": pair[0], "value": text, "source": "room_notes.json.gz", "routine": not RoomDossier.overridden("room_notes.json.gz")})
+			(found["rows"] as Array).append({"label": pair[0], "value": text, "source": RoomNotes.FILE, "routine": not RoomDossier.overridden(RoomNotes.FILE)})
 	return found

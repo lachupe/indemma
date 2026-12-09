@@ -112,7 +112,7 @@ func wake(id: String) -> void:
 	wall_fade.look_again(id, view)
 	if view.ceiling != null:
 		view.set_ceiling(roofing.ceilings)
-	elif roofing.ceilings and view.sky != RoomSky.OPEN:
+	elif roofing.ceilings and view.sky != BakedRooms.OPEN:
 		roofing.ceilings_pending.append(id)
 	woken_count += 1
 
@@ -169,7 +169,7 @@ func wake_some(count: int, at_once: bool = false) -> Array[String]:
 ## again from the cache builds those again: every room at rest went for each room found before the pool held the
 ## body's reach, which with the mode on was the whole pool at every step into a room not yet found.
 func check_resting() -> void:
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	var built_for: Array = resting_stamp()
 	if built_for != _resting_for or _resting_revision < policy.configured_at:
 		flush_resting()
@@ -190,7 +190,7 @@ func check_resting() -> void:
 ## filled under, or where it has grown past SOIL_NEAR_MOST rooms.
 func soil_shared() -> Dictionary:
 	var layout: MapLayout = window.catalogue.layout
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	var built_for: Array = [window.catalogue.get_instance_id(), window.overlay.get_instance_id() if window.overlay != null else 0, layout.get_instance_id(),
 		layout.version, layout.elevation_version, layout.surface_version, policy.enabled, policy.map_revision, policy.sight_revision,
 		policy.configured_at]
@@ -209,7 +209,7 @@ func stamp(revision: int) -> void:
 
 func resting_stamp() -> Array:
 	return [window.catalogue.get_instance_id(), window.overlay.get_instance_id() if window.overlay != null else 0, window.catalogue.layout.version, window.origin,
-		window.catalogue.discovery.enabled]
+		DiscoveryPolicy.of(window.catalogue).enabled]
 
 ## Retires those of `ids` that are at rest.
 func retire_resting(ids: Array[String]) -> void:

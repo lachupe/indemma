@@ -391,8 +391,8 @@ func visit(place: String, round: int) -> void:
 	if record.is_empty():
 		print("PLACE %s %s: no such space" % [label, place])
 		return
-	var anchor: String = SpaceEntries.front_room(record)
-	var entrance: String = SpaceEntries.front_into(record)
+	var anchor: String = SpaceSchema.front_room(record)
+	var entrance: String = SpaceSchema.front_into(record)
 	var start: String = far_room(anchor, int(HeadlessWorld.argument("approach", "25")), space)
 	var approach: Array[String] = way_to(start, anchor)
 	# Put there by a relocation, the window let settle: the walk begins from a place at rest.
@@ -418,7 +418,7 @@ func visit(place: String, round: int) -> void:
 		await step(place, "away", id)
 	for index: int in range(60):
 		await frame(place, "after", "")
-	end_stats(place, round, SpaceNesting.members_of(layout, space).size())
+	end_stats(place, round, SpaceRead.members_of(layout, space).size())
 
 func begin_stats() -> void:
 	times = []
@@ -555,7 +555,7 @@ func choose_inside(here: String, visits: Dictionary[String, int], space: StringN
 				continue
 			# In the place, or in a space of it (a house of the town).
 			var at: StringName = layout.space_of(target)
-			if at != space and not SpaceNesting.within(layout, at, space):
+			if at != space and not SpaceRead.within(layout, at, space):
 				continue
 			var count: int = int(visits.get(target, 0))
 			if count < least:
@@ -594,15 +594,15 @@ func step(place: String, leg: String, id: String) -> void:
 var _revision: int = -1
 var _near_version: int = -1
 func land_inputs(id: String) -> void:
-	var policy: DiscoveryPolicy = app.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
 	if policy.enabled and policy.map_revision != _revision:
 		_revision = policy.map_revision
 		print("DISCOVERED %s room=%s cells=%s frame=%d" % [label, id, app.catalogue.layout.rect_of(id),
 			Engine.get_frames_drawn()])
 	var ground: GroundHeight = app.world_terrain.near_ground()
-	if ground != null and ground.near.version != _near_version:
-		_near_version = ground.near.version
-		print("NEAR %s rect=%s frame=%d" % [label, ground.near.rect(), Engine.get_frames_drawn()])
+	if ground != null and NearWindow.of(ground).version != _near_version:
+		_near_version = NearWindow.of(ground).version
+		print("NEAR %s rect=%s frame=%d" % [label, NearWindow.of(ground).rect(), Engine.get_frames_drawn()])
 
 ## --gpu (FIX.580): one line LAND a frame, long or not: its whole time, the GPU's time of the main view
 ## (RenderingServer's measure), and how the land draws: hidden or shown, ring 0 live or from its bake (LandBake), the

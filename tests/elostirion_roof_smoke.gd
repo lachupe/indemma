@@ -50,10 +50,10 @@ func run() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
-	check(RoomSky.sky_of(catalogue, overlay, ROOF) == RoomSky.OPEN and not MapPresentation.is_indoor(catalogue, overlay, ROOF, layout),
+	check(SkyRule.on(catalogue, overlay).sky(ROOF) == SkyRule.OPEN and not MapPresentation.is_indoor(catalogue, overlay, ROOF, layout),
 		"The roof is open to the sky")
 	# Up from the land at the tower's foot, as a player comes: the world's level kept, which the view past the wall shows.
-	await view_at(SpaceEntries.front_room(layout.space(layout.frame_of(ROOF))))
+	await view_at(SpaceSchema.front_room(layout.space(layout.frame_of(ROOF))))
 	# The horizon's landmarks are worked out on a worker after the load; a player climbing the tower finds them long done.
 	var horizon_view: Node = app.get("horizon_view")
 	if not await await_until(func() -> bool: return bool(horizon_view.get("built")) and bool(horizon_view.get("landmarks").get("resolved")), 120.0, "the horizon"):
@@ -77,9 +77,9 @@ func run() -> void:
 			"The world is drawn round the roof: %s" % [surround.views.keys()])
 		if seen != null:
 			var land: Node3D = seen.get_node_or_null("Land")
-			var entrance: String = SpaceEntries.front_into(layout.space(layout.frame_of(ROOF)))
+			var entrance: String = SpaceSchema.front_into(layout.space(layout.frame_of(ROOF)))
 			var foot: float = RectIndex.room_transform(layout, entrance, layout.frame_of(ROOF), app.window.origin).origin.y
-			var sea_under: float = float(app.world_terrain.height_under(layout.rect_of(SpaceEntries.front_room(layout.space(layout.frame_of(ROOF))))))
+			var sea_under: float = float(app.world_terrain.height_under(layout.rect_of(SpaceSchema.front_room(layout.space(layout.frame_of(ROOF))))))
 			var plane: float = land.global_position.y + 0.4 if land != null else NAN
 			check(floor_y - foot > ROOF_HIGH and is_equal_approx(plane, foot - sea_under),
 				"The roof stands %.1f over the tower's foot (%s at %.1f); the land plane under the view at the sea's level, %.1f under the foot"
@@ -92,7 +92,7 @@ func run() -> void:
 				"and the ranges seen from the tower's anchor stand round it: %d" % [ridges.get_child_count() if ridges != null else -1])
 			# The land's heights: the tiles and the ranges stand on them, read where each point stood in the world, lifted
 			# by their height over the anchor's (the user: "it looks like height is not in play here").
-			var anchor: String = SpaceEntries.front_room(layout.space(layout.frame_of(ROOF)))
+			var anchor: String = SpaceSchema.front_room(layout.space(layout.frame_of(ROOF)))
 			var under: float = float(app.world_terrain.height_under(layout.rect_of(anchor)))
 			for key: String in ["tiles", "relief"]:
 				var material: ShaderMaterial = seen.get_meta("tiles" if key == "tiles" else "relief_view", null)

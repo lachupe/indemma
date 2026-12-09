@@ -1,0 +1,147 @@
+from __future__ import annotations
+
+import json
+import os
+import re
+import unittest
+
+from bake import manifest
+
+ROOT = manifest.PROJECT
+
+DRAWING = re.compile(r"\b(ArrayMesh|ImmediateMesh|SurfaceTool|Mesh|MeshInstance3D|MultiMesh\w*|ImageTexture\w*|Texture2D\w*|Texture3D|"
+                     r"ShaderMaterial|StandardMaterial3D|BaseMaterial3D|Material|Shader|Node3D|Node2D|Control|CanvasItem|Camera3D|"
+                     r"Viewport|SubViewport|RenderingServer|Light3D|\w+Light3D|Label3D|Sprite\w*|GPUParticles\w*|"
+                     r"InputEvent\w*|Input|AudioStream\w*|AudioServer)\b")
+
+DRAWING_LEFT = {
+    "src/shared/map/cave_shell_file.gd": "the shell's mesh decode (decode_tile, add_batch) sits beside the header the way rules read (owns)",
+    "src/shared/map/world_surface.gd": "the land's textures and their shader binding sit beside the sampler the bake reads",
+}
+
+FACT_FORMATS = {
+    "grid.numbers": "numbers: cell and level sizes",
+    "room.key": "format: a room's stable key",
+    "exit.is_exit": "reader: MMapper's exit flags as the map file writes them",
+    "exit.far": "reader: MMapper's exit targets as the map file writes them",
+    "map.bake_folder": "location: the folder of the loaded map's own baked files",
+}
+
+DECIDING_LEFT = {
+    "way.lid": "WayShape.hatch: to become a baked way field",
+    "way.height": "WayShape.reach_of: to become a baked way field",
+    "way.opening": "WayShape.hole: to become a baked way field",
+    "plate.rim": "PlateRim: to become a baked plate field",
+    "room.house_floor": "MapLayout.house_floor: to become a baked room field",
+    "room.on_ground": "MapLayout.on_its_ground: to become a baked room field",
+    "land.plate_cut": "GroundHeight.plate_rect: to become a baked plate field",
+}
+
+
+def _scripts(folder):
+    out = []
+    for base, dirs, files in os.walk(os.path.join(ROOT, folder)):
+        dirs.sort()
+        out += [os.path.relpath(os.path.join(base, name), ROOT).replace(os.sep, "/") for name in sorted(files) if name.endswith(".gd")]
+    return out
+
+
+def _named(rel, classes):
+    with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as handle:
+        text = handle.read()
+    code = manifest._gd_strip(text, False)
+    found = {classes[word] for word in set(re.findall(r"\b[A-Za-z_]\w+\b", code)) if word in classes}
+    found |= set(manifest._GD_LOAD.findall(manifest._gd_strip(text, True)))
+    found |= set(manifest._GD_EXTENDS.findall(manifest._gd_strip(text, True)))
+    return {path for path in found if path.endswith(".gd") and path != rel}
+
+
+def reach(entries, classes):
+    parent = {rel: None for rel in entries}
+    stack = list(entries)
+    while stack:
+        rel = stack.pop()
+        if not os.path.isfile(os.path.join(ROOT, rel)):
+            continue
+        for named in sorted(_named(rel, classes)):
+            if named not in parent:
+                parent[named] = rel
+                stack.append(named)
+    return parent
+
+
+def chain(parent, rel):
+    out = [rel]
+    while parent.get(out[-1]) is not None:
+        out.append(parent[out[-1]])
+    return " <- ".join(out)
+
+
+def through_shared(entries, classes):
+    shared = set(_scripts("src/shared"))
+    seen = set()
+    stack = []
+    for rel in entries:
+        for named in _named(rel, classes):
+            if named in shared and named not in seen:
+                seen.add(named)
+                stack.append(named)
+    while stack:
+        for named in _named(stack.pop(), classes):
+            if named in shared and named not in seen:
+                seen.add(named)
+                stack.append(named)
+    return seen
+
+
+def bake_entries():
+    entries = sorted({rel for scripts in manifest.GODOT_CODE.values() for rel in scripts if rel.endswith(".gd")})
+    return entries + [rel for rel in _scripts("bake") if rel not in entries]
+
+
+class BakeRuntimeSeparate(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.classes = manifest._gd_classes(ROOT)
+
+    def test_every_shared_script_is_used_by_both_sides(self):
+        bake = through_shared(bake_entries(), self.classes)
+        game = through_shared(_scripts("src/runtime"), self.classes)
+        one_side = [("bake only " if rel in bake else "game only " if rel in game else "unused ") + rel
+                    for rel in _scripts("src/shared") if not (rel in bake and rel in game)]
+        self.assertEqual([], one_side)
+
+    def test_shared_draws_nothing(self):
+        drawing = {}
+        for rel in _scripts("src/shared"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as handle:
+                found = sorted(set(DRAWING.findall(manifest._gd_strip(handle.read(), False))))
+            if found:
+                drawing[rel] = found
+        self.assertEqual([], sorted(rel for rel in drawing if rel not in DRAWING_LEFT))
+        self.assertEqual([], sorted(rel for rel in DRAWING_LEFT if rel not in drawing))
+
+    def test_shared_decides_nothing(self):
+        with open(os.path.join(ROOT, "docs", "contracts", "facts.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        owned = {row["id"] for row in rows if row["owner"].startswith("src/shared/")}
+        self.assertEqual([], sorted(owned - set(FACT_FORMATS) - set(DECIDING_LEFT)))
+        self.assertEqual([], sorted((set(FACT_FORMATS) | set(DECIDING_LEFT)) - owned))
+
+    def test_the_game_reaches_no_rule(self):
+        parent = reach(_scripts("src/runtime"), self.classes)
+        crossing = sorted(rel for rel in parent if rel.startswith("bake/"))
+        self.assertEqual([], [chain(parent, rel) for rel in crossing])
+
+    def test_the_bake_reaches_no_runtime_script(self):
+        parent = reach(bake_entries(), self.classes)
+        crossing = sorted(rel for rel in parent if rel.startswith("src/runtime/"))
+        self.assertEqual([], [chain(parent, rel) for rel in crossing])
+
+    def test_shared_reaches_only_shared(self):
+        parent = reach(_scripts("src/shared"), self.classes)
+        self.assertEqual([], [chain(parent, rel) for rel in sorted(parent) if not rel.startswith("src/shared/")])
+
+
+if __name__ == "__main__":
+    unittest.main()

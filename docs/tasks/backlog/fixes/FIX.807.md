@@ -26,7 +26,7 @@ Fact and owner: room.deck (new row in docs/contracts/facts.json; `python3 tools/
 
 - Fact (player): a room drawn as a plank deck over its water, at what height its planks and the figure stand, and whether a
   wharf or quay is a deck or a stone edge.
-- Candidate owner: src/shared/map/map_presentation.gd:798 waterfront_deck() (the overlay's `waterfront` kind in DECK_FRONTS
+- Candidate owner: bake/rooms/map_presentation.gd:798 waterfront_deck() (the overlay's `waterfront` kind in DECK_FRONTS
   :491 = pier, jetty, dock, landing, vessel; not UNDERWATER; not indoor), written by tools/readings_place.py into
   data/overlays/readings_place.json (37) and readings.json (10); shipped to the bake as a found/bake fact.
 - Copies (the bake decides the same rooms by name words only):
@@ -42,7 +42,7 @@ Fact and owner: room.deck (new row in docs/contracts/facts.json; `python3 tools/
   bake; an indoor landing (inside_landing()) is raised by the bake as a pier.
 - Drift: bake/water_verdict.py 59 lone / map_presentation.gd 135 lone / 1 together.
 - Proposed row: {"id": "room.deck", "sees": "whether a room is a deck over water and its deck's height", "owner":
-  "src/shared/map/map_presentation.gd:waterfront_deck (shipped by bake/steps/bake_facts.gd as `decks`)", "readers":
+  "bake/rooms/map_presentation.gd:waterfront_deck (shipped by bake/steps/bake_facts.gd as `decks`)", "readers":
   ["bake/water_bake.py", "bake/dock_water.py", "bake/frame_land.py"], "forbid": [{"pattern": "DOCK_WORDS", "paths":
   ["bake/*.py"], "known": ["bake/water_verdict.py", "bake/water_bake.py", "bake/dock_water.py", "bake/frame_land.py"]},
   {"pattern": "DECK_OVER_WATER\\s*=", "allow": ["src/shared/map/land_codecs.gd"], "known": ["bake/land_codecs.py"]}]}
@@ -71,7 +71,7 @@ Proposed fix: one owner, the copies deleted, the forbid test above. Evidence: st
 Updated: 2026-12-04 (CET), UI Fixes, lane 6 of the wide session
 Commit: fix/deck-owner-807
 Implemented:
-- Owner: src/shared/map/map_presentation.gd deck_over_water(): a waterfront deck's kind (waterfront_deck(): pier, jetty, dock, landing,
+- Owner: bake/rooms/map_presentation.gd deck_over_water(): a waterfront deck's kind (waterfront_deck(): pier, jetty, dock, landing,
   vessel under the sky) or "wharf" (wharf(): a quay of planks, a timber wharf on pilings). bake/steps/bake_facts.gd ships it as settle
   `deck_fronts`; bake/fine.py attach_deck_fronts() puts it on the rooms (`deck_front`), the surface inputs carry it, water.json writes it
   for the frames (bake/frame_land.py with_decks()). One reader: bake/water_verdict.py is_deck_room() (dock_water.pier_decks(), water_bake's

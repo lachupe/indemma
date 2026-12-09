@@ -208,27 +208,27 @@ func role_checks() -> void:
 ## The default spot is ahead of the player whichever way they face and wherever they stand.
 func spot_checks() -> void:
 	var floor_rect := Rect2(-8.0, -8.0, 16.0, 16.0)
-	var limit: float = cos(deg_to_rad(RoomLayout.KEEPER_VIEW)) - 0.001
+	var limit: float = cos(deg_to_rad(RoomSpots.KEEPER_VIEW)) - 0.001
 	for facing: Vector3 in [Vector3(0, 0, -1), Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0.6, 0, -0.8)]:
 		for viewer: Vector3 in [-facing * 6.0, Vector3.ZERO, -facing * 6.0 + Vector3(-facing.z, 0, facing.x) * 4.0]:
-			var spot: Vector3 = RoomLayout.keeper_spot(viewer, facing, floor_rect)
+			var spot: Vector3 = RoomSpots.keeper_spot(viewer, facing, floor_rect)
 			var towards: Vector3 = spot - viewer
-			check(towards.length() >= RoomLayout.KEEPER_NEAREST and towards.normalized().dot(facing) >= limit,
+			check(towards.length() >= RoomSpots.KEEPER_NEAREST and towards.normalized().dot(facing) >= limit,
 				"the far-side spot %s is ahead of a player at %s facing %s" % [spot, viewer, facing])
 			check(floor_rect.grow(-1.0).has_point(Vector2(spot.x, spot.z)), "and inside the room")
 	# A counter behind the player is passed over; one ahead of them is stood at.
 	var viewer := Vector3(0, 0, 6)
 	var behind: Dictionary = {"at": Vector3(0, 0, 7.4), "front": Vector3(0, 0, -1), "reach": 1.2}
 	var ahead: Dictionary = {"at": Vector3(3, 0, -7.2), "front": Vector3(0, 0, 1), "reach": 1.2}
-	var spot: Vector3 = RoomLayout.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [behind])
-	check(spot.z < viewer.z - RoomLayout.KEEPER_NEAREST, "a counter behind the player is not stood at: " + str(spot))
-	spot = RoomLayout.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [behind, ahead])
+	var spot: Vector3 = RoomSpots.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [behind])
+	check(spot.z < viewer.z - RoomSpots.KEEPER_NEAREST, "a counter behind the player is not stood at: " + str(spot))
+	spot = RoomSpots.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [behind, ahead])
 	check(spot.distance_to(Vector3(3, 0, -6.0)) < 0.01, "the keeper stands at the counter ahead: " + str(spot))
 	# Something standing on the far-side spot moves the keeper along, still in view.
-	var free: Vector3 = RoomLayout.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect)
+	var free: Vector3 = RoomSpots.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect)
 	var crate: Array[Vector3] = [Vector3(free.x, free.z, 1.0)]
-	spot = RoomLayout.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [], 0.0, crate)
-	check(RoomLayout.clear(spot, crate) and RoomLayout.in_view(viewer, Vector3(0, 0, -1), spot),
+	spot = RoomSpots.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [], 0.0, crate)
+	check(RoomSpots.clear(spot, crate) and RoomSpots.in_view(viewer, Vector3(0, 0, -1), spot),
 		"a keeper is not stood inside what already stands there: %s beside %s" % [spot, free])
 	# FIX.874: the floor rule (`stands`: FigureFloor.allows()) wins over being seen. Where every spot in view is a doorway, the keeper stands
 	# at an allowed spot out of view, never on a forbidden one; the far side as it is only where the floor allows nothing.
@@ -236,7 +236,7 @@ func spot_checks() -> void:
 	# the old last fallback stood him at the far spot, x 0, in the doorway; now he stands west of it, unseen but allowed.
 	var east_seen: Callable = func(point: Vector3, _at_anchor: bool) -> bool: return point.x >= 0.0
 	var off_doorway: Callable = func(point: Vector3) -> bool: return point.x < 0.0
-	var kept: Vector3 = RoomLayout.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [], 0.0, [] as Array[Vector3], east_seen, off_doorway)
+	var kept: Vector3 = RoomSpots.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [], 0.0, [] as Array[Vector3], east_seen, off_doorway)
 	check(bool(off_doorway.call(kept)), "a keeper never stands where the floor rule forbids, even to be seen: %s" % kept)
 	# FIX.347: two names in a row never print over each other, however long they are.
 	var row: Array[Dictionary] = [{"short": "fireplace"}, {"short": "bulletin board"}, {"short": "bag"}]
@@ -261,8 +261,8 @@ func spot_checks() -> void:
 							"a marker at %s keeps off the player at %s, the camera looking %s, near the middle" % [place, player, look])
 					for place: Vector3 in places:
 						var wanted: Array[Vector3] = [Vector3(place.x, place.z, GroundItemsView.MARKER_RADIUS * room_scale)]
-						var stands: Vector3 = RoomLayout.keeper_spot(Vector3(place.x, 0.0, place.z + 8.0), Vector3(0, 0, -1), floor_rect, [], 0.0, wanted)
-						check(RoomLayout.clear(stands, wanted), "a keeper does not stand on the ground's marker: %s beside %s" % [stands, place])
+						var stands: Vector3 = RoomSpots.keeper_spot(Vector3(place.x, 0.0, place.z + 8.0), Vector3(0, 0, -1), floor_rect, [], 0.0, wanted)
+						check(RoomSpots.clear(stands, wanted), "a keeper does not stand on the ground's marker: %s beside %s" % [stands, place])
 	# FIX.347: a keeper stands where the view shows: ahead along the camera's look in the map view, in the upper middle of
 	# its picture (RoomOccupantsFloor.keeper_seen()), whichever way the player faces -- the innkeeper of the Crown of
 	# Arnor Inn stood ahead of a player facing the camera, under the hotbar.
@@ -277,7 +277,7 @@ func spot_checks() -> void:
 					occupants.look = look
 					occupants.eyes = eyes
 					for lateral: float in [0.0, -1.8, 1.8]:
-						var keeper: Vector3 = RoomLayout.keeper_spot(at, look, floor_rect, [], lateral, [], RoomOccupantsFloor.keeper_seer(occupants))
+						var keeper: Vector3 = RoomSpots.keeper_spot(at, look, floor_rect, [], lateral, [], RoomOccupantsFloor.keeper_seer(occupants))
 						check(RoomOccupantsFloor.keeper_seen(occupants, keeper) and floor_rect.grow(-1.0).has_point(Vector2(keeper.x, keeper.z)),
 							"a keeper at %s is seen by a player at %s facing %s, looking %s%s" % [keeper, at, facing, look, " (eyes)" if eyes else ""])
 						var along: float = (keeper - at).dot(look)
@@ -374,7 +374,7 @@ func prop_checks() -> void:
 			continue
 		var records: Array[Dictionary] = RoomProps.derive(app.catalogue, id)
 		var record: Dictionary = record_of(records, case[2])
-		check(not record.is_empty(), "%s earns a %s: %s" % [case[0], case[2], RoomProps.names(records)])
+		check(not record.is_empty(), "%s earns a %s: %s" % [case[0], case[2], PropNames.names(records)])
 		if record.is_empty():
 			continue
 		check(str(record["appearance"]) == case[3], "%s's %s is %s: %s" % [case[0], case[2], case[3], record["appearance"]])
@@ -383,7 +383,7 @@ func prop_checks() -> void:
 	var kennels: String = room_named("Warg Kennels")
 	check(not kennels.is_empty(), "the map has a room named %s" % "Warg Kennels")
 	if not kennels.is_empty():
-		var kinds: Array[String] = RoomProps.names(RoomProps.derive(app.catalogue, kennels))
+		var kinds: Array[String] = PropNames.names(RoomProps.derive(app.catalogue, kennels))
 		check(not "target" in kinds or not "weapon_rack" in kinds, "a guild nothing names is not furnished as a warriors' guild: %s" % [str(kinds)])
 	# The guild's colour reaches the banner's material.
 	var room := MapRoomView.new()
@@ -419,7 +419,7 @@ func keeper_checks() -> void:
 	check(keeper != null, "Faldor is drawn")
 	if keeper == null:
 		return
-	var limit: float = cos(deg_to_rad(RoomLayout.KEEPER_VIEW)) - 0.01
+	var limit: float = cos(deg_to_rad(RoomSpots.KEEPER_VIEW)) - 0.01
 	var towards: Vector3 = keeper.position - occupants.viewer
 	towards.y = 0.0
 	# Where the view shows him (FIX.347): on the map, ahead along the camera's look, whichever way the player faces.
@@ -458,7 +458,7 @@ func keeper_checks() -> void:
 		await settle(2)
 		towards = keeper.position - occupants.viewer
 		towards.y = 0.0
-		check(towards.length() >= RoomLayout.KEEPER_NEAREST - 0.01 and towards.normalized().dot(facing) >= limit,
+		check(towards.length() >= RoomSpots.KEEPER_NEAREST - 0.01 and towards.normalized().dot(facing) >= limit,
 			"facing %s the keeper is ahead: %s from %s" % [facing, keeper.position, occupants.viewer])
 
 	# A spot a hand set wins over the default.

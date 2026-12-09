@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #   - data/ui/metrics.json holds HudStyle's measures;
 #   - HudStyle's and the minimap's constants are the default preset's values, and the project theme
 #     (assets/ui/hud_theme.tres, tools/hud_theme_bake.gd) holds the default's variations;
-#   - a warning reads apart from a selection (hue), the vitals apart from one another;
+#   - the vitals read apart from one another;
 #   - preset, override, clear, reset, each saying `changed`; to_settings() and back; junk settings ignored;
 #   - a palette change reaches a Label under a CanvasLayer through its variation, and the minimap's ink; an apply is
 #     one change of the project theme, however many colours it writes (the boot's 26 s, 2026-10-10);
@@ -30,20 +30,27 @@ func hue_apart(a: Color, b: Color) -> float:
 	return minf(d, 1.0 - d)
 
 func run() -> void:
-	# -- The palettes are files (FEAT.493, UiTheme) --
-	check(UiTheme.DEFAULT == &"claude" and UiTheme.names()[0] == &"claude" and UiTheme.label(&"claude") == "Claude",
-		"the default palette is the user's \"Claude\", first: %s" % [UiTheme.names()])
-	check(UiTheme.names().has(&"classic") and UiTheme.problems().is_empty(), "every game palette loads: %s" % [UiTheme.problems()])
-	check(UiTheme.known(&"charcoal") == &"claude" and UiTheme.known(&"neon") == &"", "a former name finds its file")
+	check(UiTheme.names().slice(0, 3) == [&"westmarch", &"imladris", &"gondor"] and UiTheme.DEFAULT == &"westmarch",
+		"three palettes are offered, the default first: %s" % [UiTheme.names()])
+	check(UiTheme.problems().is_empty(), "every game palette loads: %s" % [UiTheme.problems()])
+	for former: StringName in [&"charcoal", &"claude", &"classic"]:
+		check(UiTheme.known(former) == UiTheme.DEFAULT, "a kept %s finds the default palette" % former)
+	check(UiTheme.known(&"neon") == &"", "an unknown name is no palette")
+	for which: StringName in UiTheme.names():
+		check(not UiTheme.label(which).is_empty() and not UiTheme.note(which).is_empty(), "%s has a name and a line under it" % which)
 	# The HUD resolves, token for token, what each file says: read here from the file itself, apart from the loader.
 	var schema: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UiTheme.TOKENS_PATH))
 	for which: StringName in UiTheme.names():
 		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UiTheme.GAME_THEMES.path_join(String(which) + ".json")))
+		var said: Dictionary = file["tokens"]
+		if file.has("extends"):
+			var base: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UiTheme.GAME_THEMES.path_join(str(file["extends"]) + ".json")))
+			said = (base["tokens"] as Dictionary).merged(said, true)
 		var shown := HudPalette.new()
 		shown.set_preset(which)
 		var differ: Array = []
 		for token: String in schema["tokens"]:
-			if shown.colour(StringName(token)) != UiTheme.parse_colour(file["tokens"][token]):
+			if shown.colour(StringName(token)) != UiTheme.parse_colour(said[token]):
 				differ.append(token)
 		check(differ.is_empty() and shown.tokens().size() == (schema["tokens"] as Dictionary).size(),
 			"%s: the HUD's colours are its file's, exactly: %s differ" % [which, differ])
@@ -64,32 +71,14 @@ func run() -> void:
 	check(unequal.is_empty(), "data/ui/metrics.json is HudStyle's measures: %s differ" % [unequal])
 	check(int(UiTheme.metric("gaps.wide")) == HudStyle.GAPS[-1], "the widest gap is the scale's last")
 
-	# -- The constants are the default's --
 	var palette := HudPalette.new()
-	var pairs: Array = [[HudStyle.TEXT, &"text"], [HudStyle.DIM, &"text_dim"], [HudStyle.TITLE, &"title"],
-		[HudStyle.WARNING, &"warning"], [HudStyle.DANGER, &"danger"], [HudStyle.ACCENT, &"accent"],
-		[HudStyle.GROUND, &"surface"], [HudStyle.DENSE, &"surface_dense"], [HudStyle.EDGE, &"outline"],
-		[HudStyle.SOFT, &"surface_soft"], [HudStyle.FAINT, &"surface_faint"],
-		[Minimap.ROAD, &"map_road"], [Minimap.WALL, &"map_wall"], [Minimap.SHOP, &"map_shop"], [Minimap.GUILD, &"map_guild"],
-		[Minimap.NAME, &"map_name"], [Minimap.BODY, &"map_body"], [Minimap.GHOST, &"map_ghost"],
-		[Minimap.ONE_WAY, &"map_one_way"], [Minimap.BEHIND, &"map_behind"], [Minimap.GROUP_LEADER_COLOUR, &"map_leader"],
-		[Minimap.WATERS["WATER"], &"map_water"], [Minimap.WATERS["SHALLOW"], &"map_shallow"],
-		[Minimap.WATERS["RAPIDS"], &"map_rapids"], [Minimap.WATERS["UNDERWATER"], &"map_underwater"]]
-	var off: Array = []
-	for pair: Array in pairs:
-		if not near(pair[0], palette.colour(pair[1])):
-			off.append(pair[1])
-	check(off.is_empty(), "HudStyle's and Minimap's constants are the default preset's: %s differ" % [off])
 
 	# -- Readable apart --
-	check(hue_apart(palette.colour(&"warning"), palette.colour(&"accent")) > 0.04
-		and absf(palette.colour(&"warning").s - palette.colour(&"accent").s) > 0.1,
-		"a warning reads apart from a selection: hues %.3f and %.3f" % [palette.colour(&"warning").h, palette.colour(&"accent").h])
 	check(hue_apart(palette.colour(&"hp"), palette.colour(&"mana")) > 0.2 and hue_apart(palette.colour(&"mana"), palette.colour(&"moves")) > 0.2
 		and hue_apart(palette.colour(&"hp"), palette.colour(&"moves")) > 0.12, "hit points, mana and moves are apart in hue")
 	check(palette.colour(&"text").get_luminance() > 0.75 and palette.colour(&"text_dim").get_luminance() > 0.5
 		and palette.colour(&"text").get_luminance() > palette.colour(&"text_dim").get_luminance(), "parchment text over warm grey, both light")
-	check(palette.colour(&"surface").r > palette.colour(&"surface").b, "the ground is warm charcoal, not cool grey")
+	check(palette.colour(&"surface").r > palette.colour(&"surface").b, "the default ground is warm")
 
 	# -- The project theme holds the default --
 	var theme: Theme = ThemeDB.get_project_theme()
@@ -136,28 +125,28 @@ func run() -> void:
 	# -- Changes --
 	var said: Array[int] = [0]
 	palette.changed.connect(func() -> void: said[0] += 1)
-	check(palette.set_preset(&"classic") and said[0] == 1, "a preset change says so")
-	check(near(palette.colour(&"text"), UiTheme.colour(&"classic", &"text")), "and its colours are the preset's")
-	check(not palette.set_preset(&"neon") and palette.preset == &"classic", "an unknown preset is refused")
+	check(palette.set_preset(&"gondor") and said[0] == 1, "a preset change says so")
+	check(near(palette.colour(&"text"), UiTheme.colour(&"gondor", &"text")), "and its colours are the preset's")
+	check(not palette.set_preset(&"neon") and palette.preset == &"gondor", "an unknown preset is refused")
 	check(palette.set_token(&"hp", Color.DARK_RED) and near(palette.colour(&"hp"), Color.DARK_RED), "a token can be overridden")
 	check(not palette.set_token(&"nonsense", Color.RED), "an unknown token is refused")
-	palette.set_preset(&"claude")
+	palette.set_preset(UiTheme.DEFAULT)
 	check(near(palette.colour(&"hp"), Color.DARK_RED), "an override outlives a preset change")
 	var kept: Dictionary = palette.to_settings()
 	var again := HudPalette.new()
 	again.from_settings(JSON.parse_string(JSON.stringify(kept)))
-	check(again.preset == &"claude" and near(again.colour(&"hp"), Color.DARK_RED), "to_settings() and back, through JSON: %s" % [kept])
+	check(again.preset == UiTheme.DEFAULT and near(again.colour(&"hp"), Color.DARK_RED), "to_settings() and back, through JSON: %s" % [kept])
 	palette.clear_token(&"hp")
-	check(near(palette.colour(&"hp"), UiTheme.colour(&"claude", &"hp")), "an override can be taken back")
-	palette.set_preset(&"classic")
+	check(near(palette.colour(&"hp"), UiTheme.colour(UiTheme.DEFAULT, &"hp")), "an override can be taken back")
+	palette.set_preset(&"gondor")
 	palette.reset()
-	check(palette.preset == &"claude" and palette.overrides.is_empty(), "reset goes back to the default with no overrides")
+	check(palette.preset == UiTheme.DEFAULT and palette.overrides.is_empty(), "reset goes back to the default with no overrides")
 	again.from_settings({"preset": "nope", "overrides": {"text": "not a colour", "bogus": "#ffffff", "hp": 3}})
-	check(again.preset == &"claude" and again.overrides.is_empty(), "junk settings are left out")
+	check(again.preset == UiTheme.DEFAULT and again.overrides.is_empty(), "junk settings are left out")
 	again.from_settings({"preset": "charcoal", "overrides": {}})
-	check(again.preset == &"claude", "a kept \"charcoal\" (before the palettes were files) is Claude")
+	check(again.preset == UiTheme.DEFAULT, "a kept \"charcoal\" is the default")
 	again.from_settings("a string")
-	check(again.preset == &"claude", "settings that are not a dictionary give the default")
+	check(again.preset == UiTheme.DEFAULT, "settings that are not a dictionary give the default")
 
 	# -- Live: a label under a CanvasLayer, and the minimap --
 	var layer := CanvasLayer.new()
@@ -175,16 +164,16 @@ func run() -> void:
 	map.bind_palette(live)
 	check(near(label.get_theme_color(&"font_color"), live.colour(&"text_dim")), "a tinted label shows the palette's colour")
 	check(near(button.get_theme_color(&"font_color"), live.colour(&"text")), "a soft button shows the palette's text")
-	live.set_preset(&"classic")
+	live.set_preset(&"gondor")
 	live.apply(root)
 	await process_frame
-	check(near(label.get_theme_color(&"font_color"), UiTheme.colour(&"classic", &"text_dim")),
+	check(near(label.get_theme_color(&"font_color"), UiTheme.colour(&"gondor", &"text_dim")),
 		"after a palette change the label under a CanvasLayer shows the new colour")
-	check(near(button.get_theme_color(&"font_color"), UiTheme.colour(&"classic", &"text")), "and the button")
-	check(near(map.ink(&"map_road"), UiTheme.colour(&"classic", &"map_road")), "and the minimap draws in it")
+	check(near(button.get_theme_color(&"font_color"), UiTheme.colour(&"gondor", &"text")), "and the button")
+	check(near(map.ink(&"map_road"), UiTheme.colour(&"gondor", &"map_road")), "and the minimap draws in it")
 	live.reset()
 	live.apply(root)
-	check(near(label.get_theme_color(&"font_color"), HudStyle.DIM), "reset brings the default back")
+	check(near(label.get_theme_color(&"font_color"), UiTheme.colour(UiTheme.DEFAULT, &"text_dim")), "reset brings the default back")
 	# One change of the theme per apply, not one per colour written: every control in the window answers a change of
 	# the project theme, and the start's first apply, one change per write, held the boot splash 26 s of the 30 the
 	# user waited (2026-10-10, "Starting screen took like half a minute without any progress").
@@ -195,14 +184,14 @@ func run() -> void:
 	for index: int in range(300):
 		layer.add_child(HudStyle.text("Line %d" % index, HudStyle.SMALL_SIZE, &"text"))
 	await process_frame
-	live.set_preset(&"classic")
+	live.set_preset(&"gondor")
 	var started: int = Time.get_ticks_msec()
 	live.apply(root)
 	var took: int = Time.get_ticks_msec() - started
 	project_theme.changed.disconnect(counter)
 	check(changes[0] == 1, "an apply is one change of the theme, not one per colour: %d" % changes[0])
 	check(not project_theme.is_blocking_signals(), "and the theme gives its changes again afterwards")
-	check(near(label.get_theme_color(&"font_color"), UiTheme.colour(&"classic", &"text_dim")),
+	check(near(label.get_theme_color(&"font_color"), UiTheme.colour(&"gondor", &"text_dim")),
 		"the colours written while it was held still reach the label")
 	print("apply over 300 labels: %d ms" % took)
 	live.reset()

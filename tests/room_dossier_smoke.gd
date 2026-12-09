@@ -2,16 +2,8 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
-# The room details window's data (FEAT.26, src/runtime/features/room_dossier.gd), on a small map made here: that a room's
-# dossier has the General sections (Room, Nature, Features & services, Exits, Note, Description, Where) and the
-# Developer ones; that Height says where the height came from (a hand's) and Props each prop's origin; that the
-# text copy holds the name and the section titles, and leaves the developer's out unless asked; that missing sources
-# -- no sources, a catalogue alone, an unknown room -- build without a crash. With --map, the same of a real room.
-#
-#   ./run.sh --headless --script tests/room_dossier_smoke.gd
-#   ./run.sh --headless --script tests/room_dossier_smoke.gd -- --map=/path/to/arda.xml
 
 var failed: bool = false
 
@@ -28,7 +20,6 @@ func add_room(map: MapCatalogue, id: String, cell: Array, name: String, fields: 
 	map.index_room({"room_id": id, "server_id": str(9000 + int(id)), "name": name, "attributes": {},
 		"map_position_enu": cell, "fields": fields, "exits": exits})
 
-## The loader's options with the region's accents scattered, as the game gives them.
 func seeded() -> LayoutPipeline.Options:
 	var options := LayoutPipeline.Options.new()
 	options.seeding = RoomSeeding.seeded_items
@@ -57,7 +48,7 @@ func run() -> void:
 	add_room(map, "3", [0, 1, 0], "A Street", {"terrain": ["ROAD"], "description": ["Cobbles."]}, {"south": exit_to("1")})
 	var overlay := MapOverlay.new()
 	overlay.data["rooms"]["1"] = {"elevation": 2.0, "hand": ["anvil"]}
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 
 	var sources := RoomDossier.Sources.new()
@@ -80,8 +71,6 @@ func run() -> void:
 	var east: Dictionary = row_of(dossier, "Exits", "East")
 	check("The Yard" in str(east.get("value", "")) and "door" in str(east.get("value", "")),
 		"the east exit names its room and its door: %s" % east)
-	# A hand's `elevation` on a room of the world's frame is no longer applied by the layout: the bake takes it as a step of its solve
-	# (height-field step 3, heights.json), so the layout keeps no elevation record and there is no "Origin" row. The Height section says the floor.
 	var floor_row: Dictionary = row_of(dossier, "Height", "Floor")
 	check(not floor_row.is_empty() and "elevation 0.00" in str(floor_row.get("value", "")),
 		"Height says the floor of a room of the world's frame, the land and no raising: %s" % floor_row)
@@ -99,7 +88,6 @@ func run() -> void:
 		"and leaves the developer's sections out unless asked")
 	check(JSON.stringify(dossier).length() > 0, "the dossier stringifies as JSON")
 
-	# Missing sources: nothing to crash on.
 	check((RoomDossier.build(null, "1")["sections"] as Array).is_empty(), "no sources: an empty dossier")
 	check((RoomDossier.build(sources, "999")["sections"] as Array).is_empty(), "an unknown room: an empty dossier")
 	var bare := RoomDossier.Sources.new()

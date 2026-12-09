@@ -1,7 +1,7 @@
 extends RefCounted
 
 
-static func failures(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay) -> Array[String]:
+static func failures(layout: MapLayout, map: MapCatalogue) -> Array[String]:
 	var said: Array[String] = []
 	if not layout.warnings.is_empty():
 		said.append("The spaces apply without warnings: %s" % [layout.warnings.slice(0, 5)])
@@ -10,9 +10,9 @@ static func failures(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay) 
 	var doorless: Array[StringName] = []
 	var not_entered: Array[StringName] = []
 	var off_stair: Array[StringName] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
-		for room: String in SpaceNesting.members_of(layout, id):
+		for room: String in SpaceRead.members_of(layout, id):
 			if holder.has(room) or layout.space_of(room) != id or (layout.frame_of(room) != id) != layout.miniature_space(id) \
 					or (layout.miniature_space(id) and layout.frame_of(room) != layout.drawn_frame(id)):
 				twice.append(room)
@@ -27,7 +27,7 @@ static func failures(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay) 
 					not_entered.append(id)
 			elif str(front.get("room", "")).is_empty() or not bool(entering.get("entering", false)) or entering.get("space") != id:
 				not_entered.append(id)
-		if not at_stairwell(layout, map, visuals, id, record):
+		if not at_stairwell(layout, map, id, record):
 			off_stair.append(id)
 	if not twice.is_empty():
 		said.append("No room is in two frames: %s" % [twice.slice(0, 5)])
@@ -43,19 +43,19 @@ static func failures(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay) 
 	return said
 
 
-static func at_stairwell(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay, id: StringName, record: Dictionary) -> bool:
-	var way: String = SpaceEntries.front_stair(record)
-	if way.is_empty() or str(record["display"]) == LayoutPlacement.LEGEND_HOME or not BankMouth.way_of(map, id, record, layout.front_way(id)).is_empty():
+static func at_stairwell(layout: MapLayout, map: MapCatalogue, id: StringName, record: Dictionary) -> bool:
+	var way: String = SpaceSchema.front_stair(record)
+	if way.is_empty() or str(record["display"]) == SpaceSchema.LEGEND_HOME or not BankMouth.way_of(map, id, record, layout.front_way(id)).is_empty():
 		return true
-	var spot: Array = RoomLayout.EXITS[way]["at"]
+	var spot: Array = WayShape.EXITS[way]["at"]
 	var seated: bool = bool(record.get("seated", false))
 	var by_hand: bool = record["footprint_by"] == "hand"
-	var standing: bool = (record["footprint_by"] == "stairwell" or by_hand) and bool(record["inside"]) and SpaceEntries.front_side(record) == -1 \
+	var standing: bool = (record["footprint_by"] == "stairwell" or by_hand) and bool(record["inside"]) and SpaceSchema.front_side(record) == -1 \
 		and (by_hand or seated or (LayoutPlacement.fit_in_units(record)["at"] as Vector2).is_equal_approx(Vector2(float(spot[0]), float(spot[1])))) \
 		and (record["icon"] in ["stair", "shaft"] or record["icon_by"] == "hand"
-			or LocalSpaceRoot.stairwell_model_of(map, visuals, record) in ["stair", "shaft"])
+			or LocalSpaceRoot.stairwell_model_of(map, record) in ["stair", "shaft"])
 	if standing and record["display"] == "miniature":
-		var entrance: Vector3 = RectIndex.room_transform(layout, SpaceEntries.front_into(record), record["parent"]).origin
+		var entrance: Vector3 = RectIndex.room_transform(layout, SpaceSchema.front_into(record), record["parent"]).origin
 		var centre: Vector3 = record["footprint_centre"]
 		var reach: Vector2 = (record.get("reach", Vector2.ZERO) as Vector2) * float(record["scale"]) if seated else Vector2.ZERO
 		var middle := Vector2(centre.x - reach.x, centre.z + reach.y)

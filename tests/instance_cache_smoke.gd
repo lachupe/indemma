@@ -21,8 +21,6 @@ extends "res://tests/test_support.gd"
 #     window built in its place is kept in its turn;
 #   - bounded: with the budget set small by hand frames are evicted, least lately left first, the way out never, at
 #     most 3 nodes freed a frame, and the node count comes back once everything is dropped;
-#   - an overlay edit drops the frame it changed and keeps the others; a change that cannot be told by the frame
-#     drops them all (FrameDiff);
 #   - Discovery mode on: a room found while a frame was hidden shows right when the frame is shown again, and a
 #     miniature's root follows the rooms drawn of it (FIX.12's drawn_signature).
 #
@@ -98,7 +96,17 @@ func check(condition: bool, message: String) -> void:
 ## that go on laying their pieces in the frames after its settle_now(), hidden or not, so the fresh window's count grew
 ## between two rounds while the game's window came back to the node (FIX.169).
 func node_count() -> int:
-	return int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - reach_nodes() - (nodes_under(fresh) if fresh != null else 0)
+	return int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - reach_nodes() - streamed_nodes() - (nodes_under(fresh) if fresh != null else 0)
+
+func streamed_nodes() -> int:
+	var total: int = 0
+	for hook: Node in window.get_children():
+		var chunks: Variant = hook.get("chunks")
+		if hook is WindowHook and chunks is Dictionary:
+			for chunk: Variant in (chunks as Dictionary).values():
+				if chunk is Node:
+					total += nodes_under(chunk as Node)
+	return total
 
 ## The nodes of what the reach keeps built out of sight: the rooms at rest beside the frame drawn and the spaces'
 ## roots at rest with them, the rooms at rest and the roots of every frame kept, and the frames built ahead whole.
@@ -162,9 +170,9 @@ func nothing_kept() -> bool:
 	return true
 
 func go(id: String, relocate: bool = false) -> void:
-	if app.catalogue.discovery.enabled:
+	if DiscoveryPolicy.of(app.catalogue).enabled:
 		app.knowledge.record_visit(app.catalogue, id, "live")
-		if app.catalogue.discovery.visit(id):
+		if DiscoveryPolicy.of(app.catalogue).visit(id):
 			app.discovery.queue_discovery_refresh([id])
 	app.navigator.request_room(id, relocate)
 	check(app.body_view.current == id, "at %s" % id) if app.body_view.current != id else null
@@ -348,9 +356,6 @@ func run() -> void:
 	if only.is_empty() or "bounded" in only:
 		await bounded(host_gate, host_inside, nested_door, nested_room)
 		lap("bounded")
-	if only.is_empty() or "edited" in only:
-		await edited(host_gate, host_inside, nested_door, nested_room)
-		lap("edited")
 	if only.is_empty() or "discovering" in only:
 		await discovering(gate, inside)
 		lap("discovering")
@@ -475,14 +480,14 @@ func miniatures(gate: String, inside: String) -> void:
 ## 2026-10-27: "Caves become instances"), and a miniature stays one only where its rooms do not stand on their own cells.
 func world_miniature() -> Array:
 	var layout: MapLayout = app.catalogue.layout
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		if not layout.miniature_space(space):
 			continue
 		var record: Dictionary = layout.space(space)
-		var outside: String = SpaceEntries.front_room(record)
-		var inside: String = SpaceEntries.front_into(record)
+		var outside: String = SpaceSchema.front_room(record)
+		var inside: String = SpaceSchema.front_into(record)
 		if outside.is_empty() or inside.is_empty() or layout.frame_of(outside) != MapLayout.WORLD or layout.space_of(inside) != space \
-				or SpaceEntries.front_side(record) < 0:
+				or SpaceSchema.front_side(record) < 0:
 			continue
 		return [outside, inside, "%s (%s)" % [space, inside]]
 	return []
@@ -496,7 +501,7 @@ func storeys(gate: String) -> void:
 	# apart (MapWindow.key_storey()), not a storey of the world over the ground, kept under the ground's (FIX.211).
 	var pair: Array[String] = []
 	for space: StringName in [bree, MapLayout.WORLD]:
-		for id: String in (SpaceNesting.members_of(layout, space) if space != MapLayout.WORLD else catalogue.rooms.keys()):
+		for id: String in (SpaceRead.members_of(layout, space) if space != MapLayout.WORLD else catalogue.rooms.keys()):
 			if not pair.is_empty() or layout.frame_of(id) != space or not catalogue.drawn(id):
 				continue
 			for direction: String in ["up", "down"]:
@@ -535,8 +540,8 @@ func far(gate: String) -> void:
 	print("Far from the frame kept")
 	var layout: MapLayout = app.catalogue.layout
 	var space: StringName = layout.frame_of(elsewhere)
-	var door: String = SpaceEntries.front_room(layout.space(space))
-	var entrance: String = SpaceEntries.front_into(layout.space(space))
+	var door: String = SpaceSchema.front_room(layout.space(space))
+	var entrance: String = SpaceSchema.front_into(layout.space(space))
 	check(space != MapLayout.WORLD and layout.frame_of(door) == MapLayout.WORLD and layout.frame_of(entrance) == space,
 		"the explorer opened the map in an instance of the world (%s, entered at %s from %s)" % [space, entrance, door])
 	go(gate, true)
@@ -685,85 +690,10 @@ func bounded(gate: String, inside: String, nested_door: String, nested_room: Str
 	window.follow_memory = true
 	same_as_fresh("in the world with nothing kept", true)
 
-## An overlay edit taken up: the frame it changed is dropped, the others kept and shown as they are.
-func edited(gate: String, inside: String, nested_door: String, nested_room: String) -> void:
-	print("An overlay edit")
-	await tour(gate, inside, nested_door, nested_room)
-	var cache: FrameCache = window.cache
-	check(cache.has(host, 0) and cache.has(minas, 0), "before the edit the town and Minas Brethil are kept: %s" % [cache.order()])
-	var nested_kept: Node = window.resting_pool.kept_view(nested_room)
-	var nested_was: int = nested_kept.get_instance_id() if nested_kept != null else 0
-	var catalogue: MapCatalogue = app.catalogue
-	# What the frames kept were built from, and FrameDiff's word on three edits.
-	var before: MapOverlay = app.overlay.snapshot()
-	var entry: Dictionary = app.overlay.room_entry(nested_room)
-	entry["note"] = "instance_cache_smoke"
-	app.overlay.set_room_entry(nested_room, entry)
-	var named: Array[StringName] = FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, app.overlay, catalogue)
-	check(named == [minas], "a room's entry changed names its frame alone: %s" % [named])
-	var regions: MapOverlay = app.overlay.snapshot()
-	regions.data["regions"]["instance_cache_smoke"] = {"ground_color": "445544"}
-	check(FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, regions, catalogue) == MapWindow.ALL_FRAMES,
-		"a region changed names every frame")
-	var spaces: MapOverlay = before.snapshot()
-	var record: Dictionary = (spaces.data["spaces"].get(str(host), {}) as Dictionary).duplicate(true)
-	record["note"] = "instance_cache_smoke"
-	spaces.data["spaces"][str(host)] = record
-	named = FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, spaces, catalogue)
-	check(host in named and MapLayout.WORLD in named and minas in named, "a space's record changed names it, the world it stands in and the spaces in it: %s" % [named])
-	check(FrameDiff.changed_frames(null, catalogue.layout, before, app.overlay, catalogue) == MapWindow.ALL_FRAMES
-		and FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, before, catalogue).is_empty(),
-		"no layout to compare with names every frame; nothing changed, none")
-	# The edit taken up as the game takes one up: laid out again, committed, the ground, the window.
-	var level0: int = window.horizon.level0_builds
-	var started: int = Time.get_ticks_usec()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, app.overlay)
-	var laid_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	started = Time.get_ticks_usec()
-	app.document.take_up(app.overlay, laid)
-	print("  laid out again in %.0f ms, taken up in %.0f ms" % [laid_ms, (Time.get_ticks_usec() - started) / 1000.0])
-	check(cache.has(host, 0) and not cache.has(minas, 0), "after the edit the town is kept and Minas Brethil dropped: %s" % [cache.order()])
-	check(window.horizon.level0_builds == level0, "level 0 was not made again (%d builds)" % (window.horizon.level0_builds - level0))
-	await settle_scene()
-	same_as_fresh("in the world after the edit")
-	var built: int = window.created_count
-	var hits: int = cache.hits
-	go(inside)
-	check(cache.hits == hits + 1 and window.created_count == built, "the town is shown from the cache, no room built (%d)" % (window.created_count - built))
-	await settle_scene()
-	check(window.created_count == built, "nor in the frames after (%d)" % (window.created_count - built))
-	same_as_fresh("in Fornost, kept through the edit", true)
-	go(nested_door, true)
-	await settle_scene()
-	built = window.created_count
-	go(nested_room)
-	await settle_scene()
-	# Its room is another view than the one kept before the edit: built in the step in, or, with the reach on, ahead of
-	# it from the door (so the rooms built to be drawn are not what tells).
-	check(nested_was != 0 and window.views.has(nested_room) and window.views[nested_room].get_instance_id() != nested_was,
-		"Minas Brethil is built again (%d rooms built in the step, the room another view than before the edit)" % (window.created_count - built))
-	same_as_fresh("in Minas Brethil, built again")
-	go(nested_door)
-	await settle_scene()
-	go(inside, true)
-	await settle_scene()
-	go(gate)
-	await settle_scene()
-	# A change that cannot be told by the frame: everything kept goes.
-	check(cache.entries.size() >= 2, "the town and Minas Brethil are kept again: %s" % [cache.order()])
-	window.reload_visuals(true, false, FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, regions, catalogue))
-	check(cache.entries.is_empty(), "a change of every frame drops them all: %s" % [cache.order()])
-	# The edit undone at once, without settling the window in between: nothing was compared there, and each settle
-	# after a drop of everything fills the body's whole reach again (some 50 s).
-	app.overlay.set_room_entry(nested_room, before.room_entry(nested_room))
-	window.reload_visuals(true)
-	await settle_scene()
-	same_as_fresh("in the world with the edit undone")
-
 ## A room found by the profile, as a live visit is taken: known to the policy, and the views told at the frame's end.
 func find(id: String) -> void:
 	app.knowledge.record_visit(app.catalogue, id, "live")
-	if app.catalogue.discovery.visit(id):
+	if DiscoveryPolicy.of(app.catalogue).visit(id):
 		app.discovery.queue_discovery_refresh([id])
 
 ## Discovery mode on: what is found while a frame is hidden shows when the frame is shown again.
@@ -788,7 +718,7 @@ func discovering(gate: String, inside: String) -> void:
 		knowledge.record_visit(catalogue, id, "live")
 	app.discovery.refresh_discovery(true)
 	await settle_scene()
-	check(catalogue.discovery.enabled and nothing_kept() and window.views.size() < land.size(),
+	check(DiscoveryPolicy.of(catalogue).enabled and nothing_kept() and window.views.size() < land.size(),
 		"the mode on, nothing is kept from before and %d of %d rooms are drawn" % [window.views.size(), land.size()])
 	same_as_fresh("in the world, Discovery on")
 	go(inside)
@@ -847,5 +777,5 @@ func discovering(gate: String, inside: String) -> void:
 	app.profile["mode"] = "cartographer"
 	app.discovery.refresh_discovery(true)
 	await settle_scene()
-	check(not catalogue.discovery.enabled and nothing_kept(), "the mode off again, nothing is kept from it")
+	check(not DiscoveryPolicy.of(catalogue).enabled and nothing_kept(), "the mode off again, nothing is kept from it")
 	same_as_fresh("in the world, Discovery off again")

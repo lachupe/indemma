@@ -55,13 +55,13 @@ func run() -> void:
 	check(frame.hp.fill_token == &"hp" and frame.mana.fill_token == &"mana" and frame.moves.fill_token == &"moves",
 		"the tracks draw the palette's tokens")
 	var palette := HudPalette.new()
-	palette.set_preset(&"classic")
+	palette.set_preset(&"gondor")
 	palette.apply(root)
 	await process_frame
-	check(frame.hp.fill_colour().is_equal_approx(UiTheme.colour(&"classic", &"hp")), "a palette change reaches the bar's fill")
+	check(frame.hp.fill_colour().is_equal_approx(UiTheme.colour(&"gondor", &"hp")), "a palette change reaches the bar's fill")
 	palette.reset()
 	palette.apply(root)
-	check(frame.hp.fill_colour().is_equal_approx(UiTheme.colour(&"claude", &"hp")), "and back")
+	check(frame.hp.fill_colour().is_equal_approx(UiTheme.colour(UiTheme.DEFAULT, &"hp")), "and back")
 	frame.queue_free()
 
 	# -- The group across the top --

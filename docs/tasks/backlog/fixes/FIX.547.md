@@ -13,7 +13,7 @@ owner: "unassigned"
 
 The user, 2026-11-16 23:00 (via the coordinator): "rocks in the marshes". Marshes get marsh things (reeds, pools, tussocks); rock only
 where a marsh room's own words say stone or rock, or the land drops. Owned: bake/marsh.py (the one marsh rule), bake/side_compose.py,
-bake/coarse_bodies.py (world["marsh"]), bake/words.py (MARSH_ROOM), src/shared/ground/ground_edges.gd, src/runtime/rooms/terrain_dressing.gd.
+bake/coarse_bodies.py (world["marsh"]), bake/words.py (MARSH_ROOM), bake/ground/ground_edges.gd, src/runtime/rooms/terrain_dressing.gd.
 
 ## Acceptance
 

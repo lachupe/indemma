@@ -156,7 +156,7 @@ Not part of the delete list: `MapRoof.CLEARANCE`, `RoomLamps.CLEARANCE`, `RoomWa
 Verdict: one ticket (no bake), but the props' slot geometry (PropSlots) is built round the cross and moves with it.
 
 ### Build, 2026-11-16 (Opus worker, branch feat/active-area)
-- **One definition**: `ActiveArea` (src/shared/map/active_area.gd: RADIUS 4, WAY_HALF 1 (ways 2 wide), INDOOR_SHARE 0.9,
+- **One definition**: `ActiveArea` (bake/rooms/active_area.gd: RADIUS 4, WAY_HALF 1 (ways 2 wide), INDOOR_SHARE 0.9,
   LOW 0.3, LOW_KEEP 0.35, CORE 2); the runtime's `RoomArea` (src/runtime/rooms/room_area.gd) makes one per built room and
   keeps it on the room. Built interior = terrain INDOORS and indoor; caves, natural places under rock and streets keep the
   disc (their pillars, stalagmites and props stand round it).
