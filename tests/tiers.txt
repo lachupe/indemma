@@ -818,6 +818,8 @@ safe_start_smoke fast
 land_bake_plan_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
+shipped_fonts_smoke fast
+main_thread_waits_smoke fast
 fight_sounds_smoke map
 spell_shots_smoke map
 step_sounds_smoke map
