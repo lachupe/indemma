@@ -84,7 +84,11 @@ Blockers / unverified: FEAT.530 beds must be in place first
 
 ### Merge with the group points (2026-12-09)
 
-After the merge with the bake package the room sounds table holds group points and places side by side. 89 group rows
-are gone (pt.tavern 76, pt.forge 13, all "around"): the inn and smithy sound has one owner, the place bed. 72 of those
-rooms carry the bed themselves; 17 hear it only through the next-door share. Decided by Fable with the Tools session,
-2026-12-09: not kept as points; if one of the 17 is found silent, the fix belongs in the share, not in the group points.
+After the merge with the bake package the room sounds table holds group points and places side by side. No group row
+changed: the groups still name a tavern or a forge where their words do (pt.tavern 33, pt.forge 8), and those points
+play on top of a place bed. The user on the group sounds, 2026-12-09 (to the Tools session): "Yours sound more
+unportant, they probably have to come in top".
+
+What is gone is the per-room point a room got for being an inn or a smithy by its kind (89 rows: pt.tavern 76, pt.forge
+13): the place bed is that sound now. 72 of those rooms carry the bed; 17 carry none, nearly all of them left places
+(Ruined Inn, Abandoned Tavern, Forsaken Inn, Ruined Smithy, Abandoned Forge), which are silent on purpose.
