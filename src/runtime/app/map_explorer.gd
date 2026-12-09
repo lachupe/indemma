@@ -279,9 +279,8 @@ var game_away: String = ""
 # -- Walker (src/runtime/app/walker.gd): callers use it directly (FEAT.88).
 var walker: Walker = Walker.new(contexts)
 
-## The engine's errors with their backtraces kept from the earliest moment this node knows it is the game (its children's
-## _ready() come before its own): ErrorRing, FEAT.505 5b.
 func _enter_tree() -> void:
+	ShippedFonts.seal()
 	if not _error_ring_added and get_tree().current_scene == self:
 		OS.add_logger(error_ring)
 		_error_ring_added = true

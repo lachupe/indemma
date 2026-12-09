@@ -195,8 +195,8 @@ func _ready() -> void:
 	remove_button = add_button_to(item_row, "Remove", func() -> void: editor.remove_selected())
 	var turn_row := HBoxContainer.new()
 	selected.add_child(turn_row)
-	add_button_to(turn_row, "⟲ 15°", func() -> void: editor.turn_selected(-OverlayEditor.TURN))
-	add_button_to(turn_row, "⟳ 15°", func() -> void: editor.turn_selected(OverlayEditor.TURN))
+	add_button_to(turn_row, "↺ 15°", func() -> void: editor.turn_selected(-OverlayEditor.TURN))
+	add_button_to(turn_row, "↻ 15°", func() -> void: editor.turn_selected(OverlayEditor.TURN))
 	replace_button = add_button_to(turn_row, "Replace with ↓", func() -> void:
 		var name: String = chosen_kind()
 		if not name.is_empty():
@@ -422,14 +422,14 @@ func refresh() -> void:
 	show_stale(ctx.overlay().stale_edits(ctx.catalogue(), room))
 	# The room's props, each with why it is there, then its places.
 	for item: Dictionary in editor.items(room):
-		var mark: String = "✋ " if bool(item.get("by_hand", false)) else ""
+		var mark: String = "✍ " if bool(item.get("by_hand", false)) else ""
 		var placed: bool = editor.holder_for(room, item["id"]) != null
 		contents.add_item("%s%s · %s%s" % [mark, str(item["prop"]).replace("_", " "), origin_word(str(item["origin"])),
 			"" if placed or not built else " · no room found"])
 		_rows.append(str(item["id"]))
 	for id: String in editor.places(room):
 		var anchor: Dictionary = editor.places(room)[id]
-		contents.add_item("%s%s · place" % ["✋ " if bool(anchor.get("by_hand", false)) else "", editor.label_of(id)])
+		contents.add_item("%s%s · place" % ["✍ " if bool(anchor.get("by_hand", false)) else "", editor.label_of(id)])
 		_rows.append(id)
 	var item: String = editor.selected_item()
 	var row: int = _rows.find(item)
