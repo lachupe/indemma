@@ -112,24 +112,12 @@ func receive(package: String, payload: Variant) -> void:
 			note_floor()
 			status_changed.emit()
 
-## The session names the character. Where it names another than the one it named before, on the
-## same link, the last one's experience and level are not this one's, nor is its floor: they are
-## dropped until MUME sends this one's, so that neither is remembered under the new name.
 func name_heard(name: String) -> void:
 	if name.is_empty():
 		return
 	if _named and not character.is_empty() and name.to_lower() != character.to_lower():
 		vitals.erase("xp")
-		status.clear()
-		level_floor_xp = -1.0
-		floor_exact = false
-		floor_from_mume = false
-		floor_remembered = false
-		floor_seen = 0
-		_floor_level = -1
-		level_reply = {}
-		_tp_at_reply = -1.0
-		level_starts.clear()
+		drop_character()
 	_named = true
 
 ## MUME's reply to `info MMXP %l %x %X %t %T`, as MMapper.Char.Level: where the next level begins is
@@ -256,6 +244,7 @@ func wimpy_serial() -> int:
 func _wimpy_changed() -> void:
 	vitals_changed.emit()
 
+
 ## The hit points now and at most, as figures, or -1 while MUME has not given one.
 func hit_points() -> float:
 	return number(vitals.get("hp"), -1.0)
@@ -263,9 +252,7 @@ func hit_points() -> float:
 func max_hit_points() -> float:
 	return number(vitals.get("maxhp"), -1.0)
 
-## Nothing is observed any more once the link is gone, so nothing is claimed either.
-func clear() -> void:
-	vitals.clear()
+func drop_character() -> void:
 	status.clear()
 	level_reply = {}
 	_tp_at_reply = -1.0
@@ -276,6 +263,10 @@ func clear() -> void:
 	floor_remembered = false
 	floor_seen = 0
 	_floor_level = -1
+
+func clear() -> void:
+	vitals.clear()
+	drop_character()
 	_named = false
 	vitals_changed.emit()
 	status_changed.emit()

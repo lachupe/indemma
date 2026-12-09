@@ -7464,6 +7464,104 @@
    "drawn_check": "tests/test_status_board.py test_worktrees_and_machines (a dirty worktree and a silent machine are found from the snapshots)",
    "ticket": "FEAT.583",
    "state": "settled"
+  },
+  {
+   "id": "profile.mume_facts",
+   "sees": "what of a profile is MUME's: race, subrace, side, class and sex, taken from the account row and from Char.StatusVars when a character is named; a character with no profile gets one made from them (ADR 0309)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/profiles_controller.gd:mume_facts",
+   "record": "<profile folder>/profile.json race, subrace, side, class, sex, model; written by take_mume_facts() through ProfileStore.set_fields_now() only",
+   "readers": [
+    "src/runtime/app/profiles_controller.gd",
+    "src/runtime/profile/profile_store.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/connected_profile_smoke.gd",
+    "tests/profiles_smoke.gd"
+   ],
+   "drawn_check": "tests/connected_profile_smoke.gd (a character MUME names plays a profile made from MUME's race, side and sex; a stored profile takes the sex MUME says and keeps its own where MUME says none; the frame draws the played profile's portrait)",
+   "ticket": "FIX.1015",
+   "state": "settled"
+  },
+  {
+   "id": "profile.name",
+   "sees": "the one name of a profile: the MUME character's name (ADR 0307); a profile kept with the former `character` field has it moved into the name when it is loaded (ProfileStore.one_name(), the only place the old field is read)",
+   "stage": "game runtime",
+   "owner": "src/runtime/profile/profile_store.gd:plays_of",
+   "record": "<profile folder>/profile.json name",
+   "readers": [
+    "src/runtime/app/profiles_controller.gd",
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/offline_screen.gd",
+    "src/runtime/hud/account_screen.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/profiles_smoke.gd",
+    "tests/offline_start_smoke.gd"
+   ],
+   "drawn_check": "tests/profiles_smoke.gd (the profile screen and the offline list draw one name and no character field or Role column; a name MUME would refuse is refused with its reason)",
+   "ticket": "FIX.1012",
+   "state": "settled"
+  },
+  {
+   "id": "hud.startup_details_place",
+   "sees": "where the start-up details stand: above every window, in the middle when nothing stands there, else at the right of the window in the middle",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/loading_panel.gd:details_corner",
+   "record": "not kept: computed from the windows on the screen at each place()",
+   "readers": [
+    "src/runtime/hud/loading_panel.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/startup_monitor_smoke.gd"
+   ],
+   "drawn_check": "tests/startup_monitor_smoke.gd (the details draw above the windows and the line; with a window in the middle they stand to its right, clear of it, and return once it is gone)",
+   "ticket": "FIX.1013",
+   "state": "settled"
+  },
+  {
+   "id": "room.card_people_rows",
+   "sees": "which of the room's characters get a row on the room card: a mount ridden by another has none unless it fights the player (the rider's row says it)",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/info_bar.gd:ridden_by_another",
+   "record": "not kept: from RoomChars at each show_present_entries()",
+   "readers": [
+    "src/runtime/hud/info_bar.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/room_card_smoke.gd"
+   ],
+   "drawn_check": "tests/room_card_smoke.gd (a steed another rides has no row, the rider and the player's own mount have theirs; one that fights the player is listed)",
+   "ticket": "FIX.1016",
+   "state": "settled"
+  },
+  {
+   "id": "char.per_character_state",
+   "sees": "what of the session's character state belongs to one character and is dropped when MUME names another or the link goes: the status data (race, subrace, sex, level), the level reply and the level floor",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/char_vitals.gd:drop_character",
+   "record": "not kept: CharVitals' status, level_reply, level_starts and the floor fields",
+   "readers": [
+    "src/runtime/session/char_vitals.gd",
+    "src/runtime/app/profiles_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/connected_profile_smoke.gd",
+    "tests/xp_floor_smoke.gd"
+   ],
+   "drawn_check": "tests/connected_profile_smoke.gd (after a character with a sex, the next character named plays its own profile with its own portrait, not the one before's)",
+   "ticket": "FIX.1015",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
