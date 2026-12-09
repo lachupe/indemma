@@ -686,18 +686,19 @@ def door_look(leaf="plank", material="timber", **more):
 
 
 class EntranceLook(unittest.TestCase):
-    """FEAT.217: the plan's entrance carries the bake's look of its door: frame, leaf, material and the leaf's size fitted to the frame."""
+    """FEAT.217: the plan's entrance carries the frame of its door and the edge step's leaf it frames; the leaf in its course is the way record's (way_records.set_walls())."""
     KEY = "a:east|b:west"
 
     def plan(self, **kw):
         return Entrances.setup(None, **kw)[1]["sides"][self.KEY]["entrance"]
 
-    def test_a_door_in_a_hedge_or_a_low_wall_is_a_field_gate_under_its_posts(self):
+    def test_a_door_in_a_hedge_or_a_low_wall_stands_under_a_field_gates_posts_with_the_edge_steps_leaf(self):
         for words in ("A thick hedge runs here.", "A low dry-stone wall runs here."):
             rooms = {"a": room(0, 0, "FIELD", text=words), "b": room(1, 0, "FIELD", text=words)}
             way = opening("a", "east", "b", "west", way="door", door=door_look())
             ent = run(rooms, [way])[1]["sides"][self.KEY]["entrance"]
-            self.assertEqual((ent["type"], ent["frame"], ent["leaf"], ent["material"]), ("gap", "posts", "field_gate", "timber"), words)
+            self.assertEqual((ent["type"], ent["frame"], ent["leaf"]), ("gap", "posts", "plank"), words)
+            self.assertNotIn("material", ent, "the way record's leaf is the one (way_records.yard_gate())")
             self.assertLessEqual(ent["opening"][1], sc.fr.FIELD_GATE_H + 1e-9)
             self.assertLessEqual(ent["opening"][0], ent["width"])
 
