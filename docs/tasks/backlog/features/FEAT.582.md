@@ -35,10 +35,18 @@ FEAT.572 all come with it. Four parts, each can be done alone:
 
 Fact and owner: none new; part 3 writes hand elevations through the hand overlay, part 4 through the map-edit tools.
 
-## Question for the user
+## Answer 2026-12-09
 
-Emyn-nu-Fuin: shall the three canyons be placed a storey or more under the gap's forest rooms, as slots whose tops are
+Asked: Emyn-nu-Fuin: shall the three canyons be placed a storey or more under the gap's forest rooms, as slots whose tops are
 openings in the forest floor (Gully highest, then Deep Fissure, Black Canyon lowest), instead of beside them?
+
+The user, 2026-12-09: "I have no idea how you would put the canyon beneath, but would be very curious to see that. If
+the descs suggest where the canyons also run, where they come up - go ahead. Currently the canyons we failed to place
+are either instances or packed in some nasty way".
+
+So: place the three canyons under the forest floor, on the condition that the room descriptions say where each runs
+and where it comes up; where they do not, MAPEDIT.1148 records what is missing and the canyon stays as it is. The
+result is for the user's look ("very curious to see that").
 
 ## Acceptance
 
