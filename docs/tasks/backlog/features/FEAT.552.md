@@ -1,13 +1,15 @@
 ---
 id: "FEAT.552"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
-stage: "gate"
+owner: "unassigned"
+landed: "2b637edee775 2026-12-09"
+stage: "shots"
 branch: "feat/echo-552"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.552 — Room acoustics: the listener's room gives every world sound its echo (halls, caves, stairwells, small rooms, open land, forest)
