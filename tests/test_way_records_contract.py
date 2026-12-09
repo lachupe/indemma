@@ -70,9 +70,9 @@ class OnePlacer(unittest.TestCase):
 
     def test_one_reader_of_the_records_file_a_language(self):
         name = re.compile(r"[\"']ways\.json\.gz[\"']")
-        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd",)) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/godot_variant.py"))
+        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd", "src/shared/map/bake_folder.gd")) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/godot_variant.py"))
                  + hits("tools", ".py", name))
-        self.assertEqual(found, [], "WayRecords and bake/way_records.py read the records (by NAME, path_in())")
+        self.assertEqual(found, [], "BakeFolder names the file once; WayRecords and bake/way_records.py read the records (by NAME, path_in())")
 
     def test_python_places_no_way(self):
         mirror = re.compile(r"(?<!WayRules\.)\b(shell_anchor|rules_spot|rules_anchor|placed_by_rules|place_in_corner|place_against|place_in_slot|inside_stand|"
@@ -102,7 +102,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_decides_a_course_whole(self):
         whole = re.compile(r"\bGroundLedges\.(seated_whole|ledge_whole)\(")
-        found = hits("src", ".gd", whole, ("src/shared/map/height/ground_ways.gd",)) + hits("bake", ".gd", whole, ("bake/steps/ledge_input.gd",)) \
+        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole, ("bake/steps/ledge_input.gd", "bake/ground/ground_ways.gd")) \
             + hits("tools", ".gd", whole)
         self.assertEqual(found, [])
 
