@@ -67,6 +67,12 @@ either seats the model on the building's own room (where the texts name one) or 
 and the result goes to the user as before/after pictures at acceptance, never as a question in words. 13397 (roofed,
 standing nowhere for another reason) is looked into by the owner.
 
+Told that most of the 27 were chosen by rules and not by a hand, the user, 2026-12-09: "Then don't put them, if it
+does not fit". This replaces the Fable decision above for the rule-chosen ones: a model a rule (the house census, a
+building in place, hut words) chose for a room that is open ground or a cellar is not put at all; the rule's pick for
+that room is dropped, and the rule is changed so it no longer picks for such rooms (the source, not 27 cases). Only a
+model that one of the user's own map edits named is seated on the building's own room instead.
+
 The question as it stood: Hand-picked (house_model) and Dunland hut models over rooms that are no ruin, so ADR 0259 ("ruin models - i guess let ruins stand chosen models") does not cover them: 27 rooms whose chosen model stands nowhere (probe on 046365b4b). Standing a house model over open ground or a cellar puts the body inside the model; slice 1c took 15690 (an open camp) off for that. Should a chosen model stand over such a room too? Recommended: no; the hand line goes on the building's own room instead. Asked through the Coordinator at its next report.
 
 - Roofed, standing nowhere for another reason: 13397 Dunland_Round_House (hut).
