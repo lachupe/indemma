@@ -5,7 +5,7 @@
 
 doubles   a side's kit wall shown under a building model while another model stands over the same side: counted by the rule
           that takes a model off (`cluster`: the model's own rooms, before FIX.768's second slice; `lists`: its rooms and every
-          room its kit walls are shown from, MapRoof.holds() on SidePieces.drawn_with); and pieces laid on a model room's side
+          room its kit walls are shown from, MapRoof.holds() on SidePieces.together); and pieces laid on a model room's side
           that no list hides, so they stand beside the model from outside
           and the lines whose pieces come from two kits (a two-faced wall, each face its room's kit: one wall white, the next grey)
 wear      rooms, buildings (one model's rooms) and frames whose kit faces wear more than one kit or look, or more than one tint

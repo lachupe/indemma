@@ -5457,7 +5457,7 @@
    "sees": "which rooms' kit walls show and which building models come off together while the body stands in a house: one model's rooms, and every two models whose rooms share a side drawn together, so a house's shell never stands beside its own or its neighbour's standing model (FIX.768: 110566 and 110630)",
    "stage": "5 bake Python stages",
    "owner": "bake/side_small.py:drawn_together",
-   "record": "data/world/side_pieces.bin header inside_only (each list its group's rooms; the game's SidePieces.drawn_with, MapRoof.holds())",
+   "record": "data/world/side_pieces.bin header inside_only (each list its group's rooms; the game's SidePieces.together, MapRoof.holds())",
    "readers": [
     "bake/side_compose.py",
     "bake/side_frames.py",

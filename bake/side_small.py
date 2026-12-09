@@ -298,7 +298,7 @@ def building_of(houses):
 
 def drawn_together(houses, edges):
     """{room: its group's id}: the rooms one model stands over (building_of()), and every two models whose rooms share a side (a party
-    wall) one group, so that the walls shown inside (`inside_only`) and the models taken off (MapRoof.holds() on SidePieces.drawn_with)
+    wall) one group, so that the walls shown inside (`inside_only`) and the models taken off (MapRoof.holds() on SidePieces.together)
     are the same rooms (FIX.768)."""
     owner = building_of(houses)
 
