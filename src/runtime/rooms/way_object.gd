@@ -368,15 +368,8 @@ func is_open() -> bool:
 			return true
 	return false
 
-## Whether either face's room has found the way (DiscoveryPolicy.secret_found(), the profile's knowledge).
 func is_found() -> bool:
-	if _discovery == null:
-		return false
-	for f: String in faces():
-		var face_row: Dictionary = row["faces"][f]
-		if _discovery.secret_found(str(face_row.get("room", "")), str(face_row.get("dir", ""))):
-			return true
-	return false
+	return _discovery != null and _discovery.row_known(row)
 
 ## The direction of this face's window out of its room.
 func direction() -> String:

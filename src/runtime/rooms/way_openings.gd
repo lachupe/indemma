@@ -91,7 +91,7 @@ const NODE: String = "WayOpening"
 ## as both rooms read it:
 ## - {} where the layout has no way on a side for the pair: the wall is opened as it was, at its middle;
 ## - {"hidden": true} where every way up or down joining the two is a secret door Discovery mode has not shown the
-##   character (DiscoveryPolicy.secret_unknown()): the wall stays whole (TODO FIX.87);
+##   character (DiscoveryPolicy.way_unknown()): the wall stays whole (TODO FIX.87);
 ## - else {"along", "width", "rise", "on_face", "ledge", "kind", "lower", "upper"}: where it crosses the side, along
 ##   the map (east or north positive) from the side's middle; how wide its tread is there; how high it climbs; whether
 ##   it is a ledge laid along the face, and comes to its head sideways; and the two rooms.
@@ -109,7 +109,7 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 		for direction: String in ["up", "down"]:
 			if str(pair[1]) in ExitRule.of_room(catalogue.rooms, str(pair[0]), direction):
 				joining += 1
-				if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, str(pair[0]), direction):
+				if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, str(pair[0]), direction):
 					hidden += 1
 	if joining > 0 and hidden == joining:
 		return {"hidden": true}

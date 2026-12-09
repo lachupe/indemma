@@ -152,7 +152,7 @@ func run() -> void:
 	var field: MapRoomView = app.window.views["12926"]
 	var darkness: Dictionary = MapPresentation.named_door(catalogue, "12926", "down", catalogue.exits_of("12926").get("down", {}))
 	var described: BakedEdges = BakedEdges.of(catalogue)
-	if MapPresentation.secret_door(darkness) and not DiscoveryPolicy.of(catalogue).secret_found("12926", "down") \
+	if MapPresentation.secret_door(darkness) and not DiscoveryPolicy.of(catalogue).way_found(catalogue, "12926", "down") \
 			and (described == null or not described.described("12926", "down")):
 		check(lid_node(field, RoomExits.COVER_NODE) != null and lid_node(field, "DoorLeaf") == null,
 			"12926's hidden way down shows its cover and no leaf until found")

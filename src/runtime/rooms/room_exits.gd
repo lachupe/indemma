@@ -354,9 +354,7 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 
 static func hidden_hatch(view: MapRoomView, direction: String) -> bool:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	if catalogue == null or not BakedEdges.secret(catalogue, view.id, direction):
-		return false
-	if DiscoveryPolicy.of(catalogue).secret_found(view.id, direction):
+	if catalogue == null or not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
 		return false
 	var owner: BakedEdges = BakedEdges.of(catalogue)
 	return owner == null or not owner.described(view.id, direction)
@@ -442,7 +440,7 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 
 static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and DiscoveryPolicy.of(catalogue).secret_found(view.id, direction)))
+	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction)))
 	return view.stone[0] if lid_of_stone(lid, found, seamless) else view.make_material(Color("514334"))
 
 static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:

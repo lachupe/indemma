@@ -21,7 +21,7 @@ func mapped(_id: String) -> bool:
 func drawn(_id: String) -> bool:
 	return true
 
-func secret_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
+func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not map.rooms.has(id):
 		return false
 	var entry: Variant = (map.rooms[id].get("exits", {}) as Dictionary).get(direction)
@@ -30,11 +30,11 @@ func secret_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 func exits(map: MapCatalogue, id: String) -> Dictionary:
 	var filtered: Dictionary = {}
 	for direction: String in map.rooms[id]["exits"]:
-		if not secret_unknown(map, id, direction):
+		if not way_unknown(map, id, direction):
 			filtered[direction] = map.rooms[id]["exits"][direction]
 	return filtered
 
 func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[String]:
-	if secret_unknown(map, id, direction):
+	if way_unknown(map, id, direction):
 		return []
 	return ExitRule.of_room(map.rooms, id, direction)

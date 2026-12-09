@@ -481,7 +481,7 @@ func update_room_details(away_first: bool = false) -> void:
 	if DiscoveryPolicy.of(catalogue).enabled and not DiscoveryPolicy.of(catalogue).found_doors_only:
 		shown_exits = shown_exits.duplicate()
 		for direction: String in room["exits"]:
-			if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, body_view.current, direction):
+			if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, body_view.current, direction):
 				shown_exits[direction] = room["exits"][direction]
 				unfound[direction] = true
 	var exits: Array[Dictionary] = []

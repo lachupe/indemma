@@ -337,7 +337,7 @@ func fixture_walk(catalogue: MapCatalogue) -> int:
 			if ways.is_empty():
 				break
 			var way: Array = ways[random.randi_range(0, ways.size() - 1)]
-			if policy.secret_unknown(catalogue, at, str(way[0])):
+			if policy.way_unknown(catalogue, at, str(way[0])):
 				policy.learn(at, str(way[0]))
 			at = str(way[1])
 			policy.visit(at)

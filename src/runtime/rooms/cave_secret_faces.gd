@@ -9,10 +9,10 @@ static func hidden_in_shell(view: MapRoomView, side: int) -> bool:
 	if view.room_build == null or not view.room_build.in_shell(view.id):
 		return false
 	var map: MapCatalogue = view.room_build.catalogue
-	if not DiscoveryPolicy.of(map).secret_unknown(map, view.id, Grid.SIDES[side]):
+	if not DiscoveryPolicy.of(map).way_unknown(map, view.id, Grid.SIDES[side]):
 		return false
 	var back: String = back_of(view, side)
-	return back.is_empty() or DiscoveryPolicy.of(map).secret_unknown(map, back.get_slice(":", 0), back.get_slice(":", 1))
+	return back.is_empty() or DiscoveryPolicy.of(map).way_unknown(map, back.get_slice(":", 0), back.get_slice(":", 1))
 
 ## Which face of the side a door stands on while only one is known: 1 the room across (+Z of the side's frame), -1 `view`'s own, 0 both.
 ## `catalogue`: the map, where the view's build is over (a WayObject draws again after it).
@@ -21,8 +21,8 @@ static func face_of(view: MapRoomView, side: int, catalogue: MapCatalogue = null
 	var back: String = back_of(view, side, map)
 	if back.is_empty():
 		return 0
-	var own: bool = DiscoveryPolicy.of(map).secret_unknown(map, view.id, Grid.SIDES[side])
-	var across: bool = DiscoveryPolicy.of(map).secret_unknown(map, back.get_slice(":", 0), back.get_slice(":", 1))
+	var own: bool = DiscoveryPolicy.of(map).way_unknown(map, view.id, Grid.SIDES[side])
+	var across: bool = DiscoveryPolicy.of(map).way_unknown(map, back.get_slice(":", 0), back.get_slice(":", 1))
 	return 0 if own == across else (1 if own else -1)
 
 ## "room:direction" of the same hidden way's other end in the shell, "" for none.
@@ -35,4 +35,4 @@ static func back_of(view: MapRoomView, side: int, catalogue: MapCatalogue = null
 
 ## Whether the character may know this end ("room:direction"): always with Discovery off.
 static func known(map: MapCatalogue, key: String) -> bool:
-	return not DiscoveryPolicy.of(map).secret_unknown(map, key.get_slice(":", 0), key.get_slice(":", 1))
+	return not DiscoveryPolicy.of(map).way_unknown(map, key.get_slice(":", 0), key.get_slice(":", 1))

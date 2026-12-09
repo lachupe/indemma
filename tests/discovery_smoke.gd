@@ -128,7 +128,7 @@ func policy_checks() -> void:
 	check(DiscoveryPolicy.of(map).exit_said(map, "2", "east"), "the mode off names every exit, the hidden door too")
 	DiscoveryPolicy.of(map).found_doors_only = true
 	check(DiscoveryPolicy.of(map).exit_said(map, "2", "east") and DiscoveryPolicy.of(map).exit_said(map, "3", "west")
-		and DiscoveryPolicy.of(map).exit_said(map, "2", "west") and not DiscoveryPolicy.of(map).secret_found("2", "east"),
+		and DiscoveryPolicy.of(map).exit_said(map, "2", "west") and not DiscoveryPolicy.of(map).way_found(map, "2", "east"),
 		"with the mode off 'hidden doors only once found' hides nothing: the hidden door is named, found or not")
 	check(not map.exits_of("2").get("east", {}).is_empty(), "as the map itself, drawn whole, has it")
 	var horizon := MapHorizon.new()
@@ -172,7 +172,7 @@ func policy_checks() -> void:
 	# Found, a secret door is a door, and its road runs through it.
 	knowledge.record_secret(map, "2", "east", "observed-open")
 	DiscoveryPolicy.of(map).learn("2", "east")
-	check(DiscoveryPolicy.of(map).secret_found("2", "east") and DiscoveryPolicy.of(map).exit_said(map, "2", "east") and not DiscoveryPolicy.of(map).exit_said(map, "3", "west"),
+	check(DiscoveryPolicy.of(map).way_found(map, "2", "east") and DiscoveryPolicy.of(map).exit_said(map, "2", "east") and not DiscoveryPolicy.of(map).exit_said(map, "3", "west"),
 		"found, the hidden door is named on the side it was found from")
 	DiscoveryPolicy.of(map).found_doors_only = false
 	horizon.apply_discovery(map)
@@ -249,7 +249,7 @@ func explorer_checks() -> void:
 	link.package_received.emit("Room.Info", {"id": 102, "exits": {"e": {"id": 103, "name": "slab", "flags": ["hidden", "closed"]}, "w": {"id": 101}}})
 	link.position_changed.emit({"serverId": 102})
 	await settle(4)
-	check(map.mapped("2") and DiscoveryPolicy.of(map).secret_unknown(map, "2", "east"), "a hidden flag alone finds nothing")
+	check(map.mapped("2") and DiscoveryPolicy.of(map).way_unknown(map, "2", "east"), "a hidden flag alone finds nothing")
 	app.navigator.step_target("2", "east")
 	check(app.contexts.ui.notice() == "No mapped exit east.", "a secret door not found says what a wall says: %s" % app.contexts.ui.notice())
 	# Search: the rooms discovered, and what it found stays as more is discovered.
@@ -259,9 +259,9 @@ func explorer_checks() -> void:
 	link.package_received.emit("Room.UpdateExits", {"e": {"id": 103, "name": "slab", "flags": ["hidden"]}})
 	link.package_received.emit("Room.UpdateExits", {"e": false})
 	await settle(4)
-	check(not DiscoveryPolicy.of(map).secret_unknown(map, "2", "east") and not map.mapped("3"),
+	check(not DiscoveryPolicy.of(map).way_unknown(map, "2", "east") and not map.mapped("3"),
 		"a secret door seen open is found, without mapping the room beyond")
-	check(not DiscoveryPolicy.of(map).secret_unknown(map, "3", "west"), "the same door is found from the room beyond")
+	check(not DiscoveryPolicy.of(map).way_unknown(map, "3", "west"), "the same door is found from the room beyond")
 	check(app.results.item_count == 2, "what the search found stays")
 	# A door with its leaf, and its name over it with a ◇ (the user, 2026-09-30).
 	var found_ways: Array[WayObject] = WayObject.of_view(app.window.views["2"]) if app.window.views.has("2") else ([] as Array[WayObject])

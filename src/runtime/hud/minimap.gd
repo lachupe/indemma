@@ -975,7 +975,7 @@ func edges(id: String) -> Array[int]:
 	var cell: Vector3i = source.cell(id)
 	for side: int in range(4):
 		var entry: Dictionary = exits.get(BakedRooms.SIDES[side], {})
-		if source.secret_unknown(id, BakedRooms.SIDES[side]):
+		if source.way_unknown(id, BakedRooms.SIDES[side]):
 			result.append(EDGE_WALL)
 			continue
 		var open: bool = source.exit_shown(id, BakedRooms.SIDES[side])

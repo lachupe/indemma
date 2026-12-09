@@ -100,7 +100,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 			continue
 		for side: int in doors:
 			# Its way in is this room's side: known once the room is, unless the way is a secret not found.
-			if not window.catalogue.mapped(id) or policy.secret_unknown(window.catalogue, id, BakedRooms.SIDES[side]):
+			if not window.catalogue.mapped(id) or policy.way_unknown(window.catalogue, id, BakedRooms.SIDES[side]):
 				continue
 			var key := StringName("%s|%s|%d" % [doors[side]["space"], id, side])
 			wanted[key] = true
@@ -284,7 +284,7 @@ func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 	var doors: Dictionary = layout.side_models_of(id)
 	if layout.frame_of(id) == frame:
 		for side: int in doors:
-			if window.catalogue.mapped(id) and not DiscoveryPolicy.of(window.catalogue).secret_unknown(window.catalogue, id, BakedRooms.SIDES[side]):
+			if window.catalogue.mapped(id) and not DiscoveryPolicy.of(window.catalogue).way_unknown(window.catalogue, id, BakedRooms.SIDES[side]):
 				keys.append(StringName("%s|%s|%d" % [doors[side]["space"], id, side]))
 	for key: StringName in keys:
 		if (here and (space_roots.has(key) or resting_spaces.has(key))) or kept.has(key):
