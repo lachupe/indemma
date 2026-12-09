@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-09 — The client's config levels are system, core and character (ADR 0305).
+
 ## 2026-12-09 — The client design now has gags as Log level 0 and configs as system, core, player and character files (ADR 0304).
 
 ## 2026-12-09 — Fight sounds remade after the first listen: real sword clashes and shield blocks, heavier blows, a breaking sound for a hit that shatters, and a sound for a group tell
@@ -294,5 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — The story cache keeps no shifts of a pass that read height windows back from the store, as it keeps none of a pass that forked.
 
 ## 2026-12-07 — A warm bake reads the solve's height windows back from the store: each of the three passes keeps its own.
-
-## 2026-12-07 — Picture check of the first 14 tickets: all retaken, the missing views named in their records.
