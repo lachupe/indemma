@@ -128,6 +128,29 @@ went in, and `ring0_tiles_smoke` checks area, winding, edge sharing, no T-juncti
 only on the square's own edge (`ring_centre`, `ring_half`); the band to ring 1 is measured from `ring_centre`. The
 square moves a tile at a time, its near edge at least 192 units from the camera.
 
+## Levels of detail for meshes (PERF.42)
+
+One place gives a drawn mesh its lighter levels for the distance: `ModelMeshes.leveled()`, called by the memo of meshes
+made of model files (`of()`, `keep()`, `derived()`, `adopt()`) and by a worker that makes meshes ahead (BarrierPreload).
+No kit calls `FarLevels.with_levels()` itself (facts row `mesh.levels` forbids it).
+
+- **How a level is made** (`FarLevels`, FEAT.314): vertex clustering of the mesh's own vertices on a grid of 1/64 of its
+  longest side, twice as coarse each level, at most five, kept where it drops 30 % of the triangles; a surface under 200
+  triangles gets none. No vertex is added, so up close the mesh is the model's own. A level is keyed by its cell's size,
+  which Godot compares with a pixel where the mesh stands (`mesh_lod_threshold`, written every frame by DrawReach).
+- **Why not the import's levels**: they do not survive the copies the kits make (merged, centred, mirrored, turned), and
+  the importer's simplifier stops early on Meshy's split, open meshes.
+- **Copies**: `GpuReadback.copy()` carries the levels; a copy with moved vertices (turned, mirrored, stretched) gets
+  its own when it passes the memo. A mesh is given levels once (the meta `far_levels`), whatever keys name it.
+- **Cost**: clustering runs where the mesh is made (a worker for what is made ahead, else the main thread, once a mesh).
+  A mesh with no heavy surface is told by its counts, without reading its arrays. The memo never reads a mesh back from
+  the GPU for levels (`GpuReadback.at_hand()`): a mesh handed straight to the renderer stays as it is.
+- **A MultiMesh** takes its level by its box and does not see its instances' scale: its drawer sets
+  `lod_bias = FarLevels.bias_of(poses)` and keeps a batch about 16 units wide (`FarLevels.cells_of()`, FIX.578).
+- **What has no levels, and why**: `FarLevels.WITHOUT`, one list; `FarLevels.without(mesh)` names the reason for a mesh.
+  The census: `tools/frame_cost_probe.gd` prints `FC levels room= without=<reason> class= meshes= nodes= tris=`.
+  Models drawn as their own scene and wall-course slices are PERF.65.
+
 ## Dead ends (measured, kept out)
 
 - **Folding the 4x4 mesh in the vertex shader** (the first Adaptive, 43ee63cca): the wireframe showed the fold right,

@@ -2746,6 +2746,64 @@
    "state": "settled"
   },
   {
+   "id": "mesh.levels",
+   "sees": "which drawn meshes carry lighter levels for the distance (Godot's levels of detail, FarLevels' vertex clustering): every mesh made of a model file, as the memo hands it out (of(), keep(), derived(), adopt(), and a worker's own hand-over through leveled()), a copy keeping its source's levels (GpuReadback.copy()) or getting its own (a turned, mirrored or stretched one); never at the cost of a GPU read back (GpuReadback.at_hand()), never for a stand-in. What has none, and why, is FarLevels.WITHOUT, told for a mesh by FarLevels.without()",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/model_meshes.gd:leveled",
+   "record": "",
+   "readers": [
+    "src/runtime/render/far_levels.gd",
+    "src/runtime/world/barrier_preload.gd",
+    "tools/frame_cost_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "FarLevels\\.with_levels\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/model_meshes.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.42"
+    },
+    {
+     "pattern": "KitLoad\\.(scene|instance)\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/rooms/nature_kit.gd",
+      "src/runtime/rooms/town_kit.gd",
+      "src/runtime/rooms/cave_kit.gd",
+      "src/runtime/rooms/wall_pieces.gd",
+      "src/runtime/features/container_view.gd",
+      "src/runtime/world/barrier_preload.gd"
+     ],
+     "known": [
+      "src/runtime/bodies/ground_items_view.gd",
+      "src/runtime/bodies/object_bridges.gd",
+      "src/runtime/bodies/weapon_props.gd",
+      "src/runtime/rooms/gem_leaves.gd",
+      "src/runtime/rooms/map_roof.gd",
+      "src/runtime/rooms/portal_icon.gd",
+      "src/runtime/rooms/ship_model.gd",
+      "src/runtime/rooms/smial_model.gd"
+     ],
+     "removed_by": "PERF.65"
+    }
+   ],
+   "guards": [
+    "tests/model_levels_smoke.gd",
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/model_levels_smoke.gd (the meshes the memo hands out carry levels over their own vertices, once, a mirrored copy its own; none is read back from the GPU for them) and tests/far_levels_smoke.gd (every heavy wall kit module, its mirrored copy and every prop kind's model as the kits hand them out)",
+   "ticket": "PERF.42",
+   "state": "settled"
+  },
+  {
    "id": "sun.cascades",
    "sees": "how many cascades the sun's shadow map is split into (Graphics > Shadow cascades: 2 or 4, set by the presets; the perf tours always 2)",
    "stage": "game runtime",

@@ -19,10 +19,10 @@ extends RefCounted
 ## The surfaces of `mesh` as ArrayMesh's `_surfaces` property holds them (one Dictionary a surface: format, primitive,
 ## vertex_data, attribute_data, skin_data, vertex_count, index_data, index_count, aabb, uv_scale, lods, bone_aabbs),
 ## read from its imported file; materials are left out (null). Empty when the mesh has no imported binary file.
-static func surfaces(mesh: Mesh) -> Array:
-	if renderer().is_empty() or not mesh is ArrayMesh or mesh.resource_path.is_empty() or (mesh as ArrayMesh).get_blend_shape_count() > 0:
+static func surfaces(mesh: Mesh, from: String = "") -> Array:
+	var path: String = mesh.resource_path if from.is_empty() else from
+	if renderer().is_empty() or not mesh is ArrayMesh or path.is_empty() or (mesh as ArrayMesh).get_blend_shape_count() > 0:
 		return []
-	var path: String = mesh.resource_path
 	var file: String = path.get_slice("::", 0)
 	var id: String = path.get_slice("::", 1) if path.contains("::") else ""
 	var data: String = _imported_file(file)

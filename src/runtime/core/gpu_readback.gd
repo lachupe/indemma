@@ -132,7 +132,7 @@ static func _from_source(mesh: Mesh, surface: int) -> Array:
 	if OS.get_environment(SOURCE_ENV) == "0":
 		return []
 	FrameBudget.begin(&"readback.source")
-	var raw: Array = ImportedSource.surfaces(mesh)
+	var raw: Array = ImportedSource.surfaces(mesh, source_path(mesh))
 	var wanted: Array = []
 	var decoded_count: int = 0
 	for at: int in range(raw.size()):
@@ -243,12 +243,16 @@ const DISK_ENV: String = "INDEMMA_READBACK_DISK"
 const DISK_VERSION: int = 1
 
 static func _disk_file(mesh: Mesh, surface: int) -> String:
-	if mesh.resource_path.is_empty() or OS.get_environment(DISK_ENV) == "0":
+	if source_path(mesh).is_empty() or OS.get_environment(DISK_ENV) == "0":
 		return ""
-	return "%s/%s-%d.bin" % [DISK_DIR, mesh.resource_path.md5_text(), surface]
+	return "%s/%s-%d.bin" % [DISK_DIR, source_path(mesh).md5_text(), surface]
 
 static func _source_time(mesh: Mesh) -> int:
-	return FileAccess.get_modified_time(mesh.resource_path.get_slice("::", 0))
+	return FileAccess.get_modified_time(source_path(mesh).get_slice("::", 0))
+
+const FROM: StringName = &"gpu_readback_from"
+static func source_path(mesh: Mesh) -> String:
+	return mesh.resource_path if not mesh.resource_path.is_empty() else str(mesh.get_meta(FROM, ""))
 
 static func _from_disk(mesh: Mesh, surface: int) -> Array:
 	var path: String = _disk_file(mesh, surface)
@@ -261,7 +265,7 @@ static func _from_disk(mesh: Mesh, surface: int) -> Array:
 	if not record is Array:
 		return []
 	var fields: Array = record
-	if fields.size() != 4 or fields[0] != DISK_VERSION or fields[1] != mesh.resource_path \
+	if fields.size() != 4 or fields[0] != DISK_VERSION or fields[1] != source_path(mesh) \
 			or TypedRead.int_val(fields[2]) != _source_time(mesh) or not fields[3] is Array:
 		return []
 	var stored: Array = fields[3]
@@ -279,7 +283,7 @@ static func _to_disk(mesh: Mesh, surface: int, read: Array) -> void:
 	var file := FileAccess.open(aside, FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_var([DISK_VERSION, mesh.resource_path, _source_time(mesh), read])
+	file.store_var([DISK_VERSION, source_path(mesh), _source_time(mesh), read])
 	file.close()
 	DirAccess.rename_absolute(aside, path)
 
@@ -355,6 +359,19 @@ static func kept(mesh: Mesh, surface: int = 0) -> bool:
 		return false
 	var held_list: Array = held
 	return surface < held_list.size() and held_list[surface] is Array
+
+static func at_hand(mesh: Mesh) -> bool:
+	if mesh is PrimitiveMesh or not source_path(mesh).is_empty():
+		return true
+	var held: Array = mesh.get_meta(HELD) if mesh.has_meta(HELD) else []
+	var holds: bool = not ImportedSource.renderer().is_empty() and OS.get_environment(HELD_ENV) != "0"
+	for surface: int in range(mesh.get_surface_count()):
+		if not kept(mesh, surface) and not (holds and surface < held.size() and held[surface] is Array):
+			return false
+	return true
+
+static func own_meta(key: StringName) -> bool:
+	return str(key).begins_with("gpu_readback")
 
 ## Read backs since the start: {"meshes": surfaces read, "images": pictures read, "copies": meshes copied (copy()),
 ## "copy_reads": the surfaces those copies read back from the GPU}; and what was read from imported files instead, no
@@ -465,6 +482,8 @@ static func copy(mesh: Mesh) -> Mesh:
 	else:
 		result.set(&"_surfaces", surfaces_of(source))
 		result.blend_shape_mode = source.blend_shape_mode
+		if not source.resource_path.is_empty():
+			result.set_meta(FROM, source.resource_path)
 	for surface: int in range(source.get_surface_count()):
 		result.surface_set_material(surface, source.surface_get_material(surface))
 		result.surface_set_name(surface, source.surface_get_name(surface))

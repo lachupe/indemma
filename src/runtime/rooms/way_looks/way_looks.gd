@@ -365,13 +365,13 @@ static func slab_mesh(family: String, width: float, kit: String = "", height: fl
 		var stretch := Basis.from_scale(Vector3(width / CaveKit.SEGMENT, tall, CaveKit.FACE_DEPTH))
 		for yaw: float in [0.0, PI]:
 			GpuReadback.append(tool, wall, 0, Transform3D(Basis(Vector3.UP, yaw) * stretch, Vector3.ZERO))
-		var mesh: ArrayMesh = tool.commit()
+		var mesh: ArrayMesh = GpuReadback.made(tool)
 		mesh.surface_set_material(0, wall.surface_get_material(0))
 		return mesh
-	if ModelMeshes.is_stand_in(wall):
-		return ModelMeshes.derived(wall, make)
-	_slabs[key] = make.call()
-	return _slabs[key]
+	var slab: Mesh = ModelMeshes.derived(wall, make)
+	if not ModelMeshes.is_stand_in(wall):
+		_slabs[key] = slab
+	return slab
 
 ## The piece a door of furniture is (the row's leaf.furniture): {"piece", "width", "height", "depth", "lie"}; a crate where the row
 ## names none.

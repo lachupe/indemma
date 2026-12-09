@@ -54,10 +54,6 @@ const STAIRS_DEPTH: float = 8.0
 const SEGMENT: float = 4.0
 
 static var _cache: Dictionary[String, Mesh] = {}
-## The key prefix (FILE_KEY + the file's path) under which loaded() keeps each file's mesh with its far levels (FarLevels.with_levels(), a
-## new mesh), so that one file is one mesh under every key that names it: a kit that borrows a piece shares it (one resource, batched
-## alike), and the kit's key tells what it is (FIX.587: from f3617a5c6 each key held its own copy, and the elven house's doorway was no
-## longer the elven one). No piece's or owner's name: key_of() passes it by.
 const FILE_KEY: String = "cave_file:"
 const OPEN_KEY: String = "cave_open:"
 const LEAF_KEY: String = "cave_leaf"
@@ -109,7 +105,7 @@ static func _file_mesh(path: String, copied: bool) -> Mesh:
 	var found: Mesh = _first_mesh(path, "*")
 	if found == null:
 		return null
-	return FarLevels.with_levels(GpuReadback.copy(found) if copied else found)
+	return GpuReadback.copy(found) if copied else found
 
 static func _first_mesh(path: String, named: String) -> Mesh:
 	var node: Node3D = KitLoad.scene(path).instantiate()
