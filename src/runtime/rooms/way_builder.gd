@@ -3,8 +3,6 @@ extends RefCounted
 
 
 static func build(view: MapRoomView, well: Node3D, stairs: Node3D, direction: String, anchor: Dictionary) -> Vector3:
-	if direction == "up" and BankMouth.from_room(view.room_build.catalogue, view.id):
-		return WayShape.exit_pivot(direction) + Vector3.UP * 0.35
 	if anchor.has("ground_way"):
 		return build_ground(view, well, direction, anchor)
 	if anchor.has("way") and WayShape.arrow_only(anchor):

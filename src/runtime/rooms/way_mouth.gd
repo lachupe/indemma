@@ -29,7 +29,6 @@ const FINISHED: String = WayShape.FINISHED
 const FINISH: String = "way_finish"
 const SEED: String = "mouth_seed"
 const TOPS: String = "mouth_tops"
-const ARROW_Y: String = "mouth_arrow_y"
 ## How many ring variants there are (a way's is a hash of its room and direction): meshes are shared among the ways that match.
 const SEEDS: int = 8
 
@@ -58,13 +57,6 @@ const REACH: float = CLEAR + BAND - WayShape.OPENING_MARGIN + 0.35
 const STONES_LEAST: int = 5
 const STONES_MOST: int = 9
 const GAP: float = 0.62
-## The arrow on the floor: its length, the width of its head and its shaft, how far over the floor.
-const ARROW_LENGTH: float = 0.7
-const ARROW_HEAD: float = 0.42
-const ARROW_SHAFT: float = 0.13
-const ARROW_LIFT: float = 0.025
-## What the arrow is drawn in: the pale of the glyph over it (MapRoomView.way_arrow()).
-const ARROW_STUFF: String = "arrow"
 
 ## What a way's well is lined with (the Mesher's stuff): the room's rock in a cave, earth under open ground, dressed stone where built.
 static func lining(view: MapRoomView) -> String:
@@ -133,7 +125,7 @@ static func to_edge(cut: Rect2, dir: Vector2) -> float:
 	var ty: float = hy / absf(dir.y) if absf(dir.y) > 0.0001 else INF
 	return minf(tx, ty)
 
-## The lip's height over the way's floor at each ring point (TOPS) and the arrow's (ARROW_Y), where the way is set into the drawn
+## The lip's height over the way's floor at each ring point (TOPS), where the way is set into the drawn
 ## ground (RoomWaysBuilder.sunk()): `ground` reads the land at (x, z) of the room's frame, `floor_y` the way's floor.
 static func on_ground(anchor: Dictionary, direction: String, ground: Callable, floor_y: float) -> void:
 	var over: Callable = func(local: Vector2) -> float:
@@ -145,8 +137,6 @@ static func on_ground(anchor: Dictionary, direction: String, ground: Callable, f
 		for p: Vector2 in ring(WayShape.hole(anchor), int(anchor.get(SEED, 0))):
 			tops.append(over.call(p))
 		anchor[TOPS] = tops
-	var mouth: Vector3 = WayShape.mouth(anchor)
-	anchor[ARROW_Y] = over.call(Vector2(mouth.x, mouth.z))
 
 # --- Drawn into the way's Mesher (RoomWaysBuilder.shape()) -----------------------------------------------------------------------
 
@@ -270,36 +260,6 @@ static func climbing_rope(m: RoomWaysBuilder.Mesher, anchor: Dictionary, up: boo
 	var over := Vector3(0.0, lip + 0.06, rim - 0.04)
 	m.rope(tie, over)
 	m.rope(over, Vector3(0.0, -h + 0.4, rim - 0.3))
-
-## The arrow on the floor at the record's arrow point (WayShape.mouth()), pointing at `target` (x, z of the way's frame: the opening,
-## or a way up's piece), into `m`.
-static func arrow(m: RoomWaysBuilder.Mesher, anchor: Dictionary, target: Vector2) -> void:
-	var mouth: Vector3 = WayShape.mouth(anchor)
-	var from := Vector2(mouth.x, mouth.z)
-	var dir: Vector2 = (target - from).normalized() if (target - from).length() > 0.01 else Vector2(0.0, 1.0)
-	var side := Vector2(-dir.y, dir.x)
-	var y: float = float(anchor.get(ARROW_Y, 0.0)) + ARROW_LIFT
-	var tail: Vector2 = from - dir * ARROW_LENGTH * 0.5
-	var neck: Vector2 = from + dir * (ARROW_LENGTH * 0.5 - ARROW_HEAD * 0.75)
-	var tip: Vector2 = from + dir * ARROW_LENGTH * 0.5
-	var flat: Callable = func(p: Vector2, lift: float) -> Vector3:
-		return Vector3(p.x, y + lift, p.y)
-	var shaft: Array[Vector3] = []
-	var head: Array[Vector3] = []
-	for lift: float in [-0.015, 0.015]:
-		for p: Vector2 in [tail - side * ARROW_SHAFT / 2.0, neck - side * ARROW_SHAFT / 2.0, neck + side * ARROW_SHAFT / 2.0, tail + side * ARROW_SHAFT / 2.0]:
-			shaft.append(flat.call(p, lift))
-		for p: Vector2 in [neck - side * ARROW_HEAD / 2.0, tip - side * 0.01, tip + side * 0.01, neck + side * ARROW_HEAD / 2.0]:
-			head.append(flat.call(p, lift))
-	m.hexa(shaft, ARROW_STUFF)
-	m.hexa(head, ARROW_STUFF)
-
-## Where the arrow of way `direction` points (x, z of the way's frame): a way down's opening, a way up's piece.
-static func arrow_target(anchor: Dictionary, direction: String) -> Vector2:
-	if direction == "down":
-		return WayShape.hole(anchor).get_center()
-	var stand: Vector2 = WayShape.stand(anchor, direction)
-	return stand if stand != Vector2.ZERO else WayShape.footprint(anchor).get_center()
 
 # --- On the land (GroundWayBuilder.mouth(), WayBuilder.throat()) ---------------------------------------------------------------
 

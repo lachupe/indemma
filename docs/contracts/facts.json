@@ -4332,7 +4332,7 @@
   },
   {
    "id": "way.mouth",
-   "sees": "what the end of a way up or down looks like: where the record says shell_cut the cave shell is the one drawer of the opening (its edge on its own round line, its lining, its dark bottom and the stones on its rim) and the game draws only what one goes by inside it, the arrow and a lid the bake gave the door (never a natural slope's ramp, never a stand-in hatch); elsewhere its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones), the stones on its rim, the piece standing over the rim or hanging from the roof, and the arrow on the floor pointing at it",
+   "sees": "what the end of a way up or down looks like: where the record says shell_cut the cave shell is the one drawer of the opening (its edge on its own round line, its lining, its dark bottom and the stones on its rim) and the game draws only what one goes by inside it and a lid the bake gave the door (never a natural slope's ramp, never a stand-in hatch); elsewhere its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones), the stones on its rim, the piece standing over the rim or hanging from the roof; the way's one marker is the glyph over it (MapRoomView.way_arrow), never a second arrow on the floor",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_mouth.gd:opening",
    "record": "data/world/ways.json.gz (the end's kind, opening, arrow point via WayShape.mouth(), material, shell_cut)",
@@ -4364,6 +4364,17 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.795 B2 step 1 (the game reads the record's way_material; RoomWays.material_for() decides it once, in the bake's rules)"
+    },
+    {
+     "pattern": "WayMouth\\.arrow|\\bARROW_Y\\b|arrow_target\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1401/1392 (two markers per way: the floor arrow pointed from the arrow point at the hole and read as a level exit; the glyph is the one marker)"
     }
    ],
    "guards": [

@@ -628,6 +628,8 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	well.add_child(stairs)
 	stair_frames[direction] = stairs
 	well.visible = not hidden
+	if direction == "up" and BankMouth.from_room(room_build.catalogue, id):
+		return
 	var arrow: Label3D = way_arrow(direction)
 	arrow.position = WayBuilder.build(self, well, stairs, direction, anchor)
 	stairs.add_child(arrow)
@@ -635,7 +637,7 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 func laid_out(other: String) -> bool:
 	return _catalogue != null and _catalogue.layout.rooms.has(other)
 
-func way_arrow(direction: String) -> Label3D:
+static func way_arrow(direction: String) -> Label3D:
 	var arrow := SteadyLabel.make("↑" if direction == "up" else "↓", Vector3.ZERO, Color(0.8, 0.78, 0.62), 18.0, 42, 0.01)
 	arrow.name = RoomExits.WAY_ARROW + direction
 	arrow.set_meta(&"way_arrow", true)

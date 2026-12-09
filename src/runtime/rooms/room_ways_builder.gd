@@ -11,7 +11,6 @@ const EARTH := Color(0.38, 0.33, 0.26)
 const ROCK := Color(0.38, 0.37, 0.36)
 const STONE := WayPalette.STONE
 const IRON := Color(0.24, 0.24, 0.25)
-const ARROW := Color(0.8, 0.78, 0.62)
 const WORN := Color(0.8, 0.75, 0.66)
 const HEWN := Color(1.0, 0.98, 0.94)
 const LEDGE_ROCKS: Array[String] = ["boulder", "rock", "rock_c", "rock_f", "boulder_round_a", "boulder_round_b"]
@@ -73,8 +72,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		WayShape.reach_of(anchor, direction), model, walled] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
-		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
-			float(anchor.get(WayMouth.ARROW_Y, 0.0))]
+		+ "|%s|%d|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, "")]
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
@@ -119,19 +117,6 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		bottom.mesh = meshes[5]
 		bottom.material_override = OpeningDark.flat(view.kit_tint * STONE)
 		parent.add_child(bottom)
-	if kind != "water" and parent.get_parent() is Node3D:
-		var arrow_key: String = "arrow|%s|%s|%.2f,%.2f|%.2f" % [kind, direction, size.x, size.y, float(anchor.get(WayMouth.ARROW_Y, 0.0))]
-		if not _meshes.has(arrow_key):
-			var drawn := Mesher.new(false, Vector2.ZERO)
-			WayMouth.arrow(drawn, anchor, WayMouth.arrow_target(anchor, direction))
-			_meshes[arrow_key] = drawn.plain_mesh()
-		var arrow := MeshInstance3D.new()
-		arrow.name = "Arrow"
-		arrow.mesh = _meshes[arrow_key]
-		arrow.transform = parent.transform
-		arrow.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.STONE)
-		DrawReach.none(arrow)
-		(parent.get_parent() as Node3D).add_child(arrow)
 	if not str(meshes[3]).is_empty():
 		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", WayShape.reach_of(anchor, direction), size)
 		if walled and material in ROCK_MATERIALS:
@@ -606,7 +591,6 @@ class Mesher:
 			"cliff": return Color.WHITE
 			"cliff_worn": return WORN
 			"cliff_hewn": return HEWN
-			"arrow": return ARROW
 		return STONE
 
 	func from_kit(stuff: String) -> bool:
