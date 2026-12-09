@@ -1,5 +1,6 @@
 import os
 import sys
+import types
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -53,8 +54,9 @@ class Layout:
 
 
 class World:
-    def __init__(self, patches, houses=(), spaces=None, terrains=None, skies=None):
+    def __init__(self, patches, houses=(), spaces=None, terrains=None, skies=None, hand=None):
         self.patches = patches
+        self.overlay = types.SimpleNamespace(data={"rooms": hand or {}})
         self.catalogue = Catalogue(terrains or {r: "INDOORS" for r in patches})
         self.sky = Sky(skies or {r: "roofed" for r in patches})
         self.people = People()
@@ -116,6 +118,21 @@ class OneSpaceOneWear(unittest.TestCase):
         w = World({"1": timber(), "2": stone()})
         got = worn(w)
         self.assertEqual((got["1"][2], got["2"][2]), ("1", "2"))
+
+
+class TheHandWins(unittest.TestCase):
+    def test_a_hands_kit_wins_over_any_count_of_readings(self):
+        hand = {"4": {"wall_kit": "dwarven"}}
+        w = World({"1": stone(), "2": stone(), "3": stone(), "4": dict(stone(), wall_kit="dwarven")}, houses=[("1", "2", "3", "4")], hand=hand)
+        got = worn(w)
+        self.assertEqual({kit for kit, _, _ in got.values()}, {"dwarven"})
+        self.assertEqual({source for _, _, source in got.values()}, {"4"})
+
+    def test_a_hands_room_keeps_its_kit_whatever_its_group_says(self):
+        hand = {"1": {"wall_kit": "elven"}, "2": {"wall_kit": "dwarven"}}
+        w = World({"1": {"wall_kit": "elven"}, "2": {"wall_kit": "dwarven"}, "3": timber()}, houses=[("1", "2", "3")], hand=hand)
+        got = worn(w)
+        self.assertEqual((wear.open_kit(got["1"][0]), wear.open_kit(got["2"][0])), ("elven", "dwarven"))
 
 
 class EachRoomKeepsItsRoof(unittest.TestCase):

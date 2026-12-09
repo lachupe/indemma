@@ -415,6 +415,16 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.1073 (the user, 2026-11-19, at Obstruction in the Old Forest Road 111298: \"the barricade should be placed atr the eastern corner\"): with the obstruction moved east, the south side is the plain forest edge (growth) like its neighbours (was rock from the reading of the words). Undo: drop this line and mapedit1073-111298-obstruction-east, then run tools/side_kinds.py again"
+  },
+  "mapedit1399-117095-palisade": {
+   "kind": "palisade",
+   "sides": [
+    "117095 north",
+    "117095 south",
+    "117095 east"
+   ],
+   "origin": "hand",
+   "evidence": "the user, 2026-12-08 (MAPEDIT.1399, Outside the West Gate of Bree): \"comooon, make this wall one wooden palisade and gate. as in the movie! override the bushes here\""
   }
  }
 }

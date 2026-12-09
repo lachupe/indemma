@@ -22,7 +22,7 @@ WHY_MOUND = ("words", "drop")
 HAND_KINDS = {"cliff": "cliff_face", "chasm": "crevice", "slope": "steep_hillside", "rock": "boulder_field", "mountain": "crag", "ice": "ice",
               "marsh": "marsh_pool", "water": "shore", "hedge": "hedgerow", "thorns": "bramble", "growth": "forest_edge", "fence": "fence",
               "ruin": "ruined_wall", "wall": "drystone_wall", "rock_slope": "scree", "bank": "bank", "reeds": "reed_bed", "shore": "shore",
-              "rapids": "rapids"}      # rocks across a river, the one kind laid in water (side_water.HAND_WET_KINDS)
+              "rapids": "rapids", "palisade": "palisade"}      # rocks across a river, the one kind laid in water (side_water.HAND_WET_KINDS)
 SIDES = ("north", "east", "south", "west")
 FACE_KINDS = ("cliff_face", "earth_bank", "ledge")    # S4 B1: kinds whose closing element is the land's step (a face, a shelf); side_compose reads them here
 # FIX.798 call C: a hand line of a face kind is a height statement across its side: the land beyond stands `way` (up: over the room, down:

@@ -378,6 +378,8 @@ def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
         return sparse.lay(sys.modules[__name__], g, rng, kind, u0, u1, role)
     if kind in WALL_BOX_KINDS:
         return lay_stone_wall(g, rng, kind, u0, u1, role) if u1 - u0 >= 0.3 else []
+    if kind == "palisade":
+        return sb.lay_palisade(sys.modules[__name__], g, rng, None, u0, u1, role) if u1 - u0 >= 0.3 else []
     mesh, wm, hm, blo, bhi, linear, *_ = SPEC.get(kind, SPEC[DEFAULT_KIND])
     out, spans = [], []
     if u1 - u0 < 0.3:

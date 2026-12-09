@@ -340,6 +340,10 @@ def hewn_kit(culture):
     return HEWN_KITS.get(culture, HEWN_KITS[""])
 
 
+def hand_kit(room_patch):
+    return str(room_patch.get("wall_kit", "")) if isinstance(room_patch, dict) else ""
+
+
 def resolve(catalogue, overlay, people, floors, rid):
     data = overlay.data
     terrain = floors.terrain_of(rid)
@@ -396,6 +400,7 @@ def resolve(catalogue, overlay, people, floors, rid):
     kit = rural_kit(kit, name, terrain)
     if not kit and result.get("hewn", False):
         kit = hewn_kit(str(result.get("culture", "")))
+    kit = hand_kit(room_patch) or kit
     if kit:
         result["wall_kit"] = kit
     return result

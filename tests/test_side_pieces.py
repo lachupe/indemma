@@ -665,7 +665,7 @@ class EntranceRules(unittest.TestCase):
         self.assertFalse([p for p in ps if p.role in ("frame", "lintel")])
 
     def test_r2_a_named_arch_has_a_wall_run_on_both_sides(self):
-        rec, ps, g = self.lay(terrain="FOREST", way="arch")
+        rec, ps, g = self.lay(terrain="FOREST", way="arch", text="An old arch leads east.")
         flank = rec["enclosure"].get("flank")
         self.assertTrue(flank)
         self.assertAlmostEqual(rec["entrance"]["along"], 0.0)          # at the side's middle, where the arch piece stands
@@ -691,9 +691,11 @@ class EntranceRules(unittest.TestCase):
         rec, ps, g = self.lay(way="arch", text="A thick hedge runs along the east.")
         self.assertEqual(rec["enclosure"]["family"], "hedge")
         self.assertNotIn("flank", rec["enclosure"])
-        rec, ps, g = self.lay(way="arch", neighbours=False)
+        rec, ps, g = self.lay(way="arch", neighbours=False, text="An old arch leads east.")
         self.assertEqual((rec["enclosure"]["family"], rec["enclosure"]["by"]), ("fence", "terrain"))
         self.assertIn("flank", rec["enclosure"])
+        rec, ps, g = self.lay(way="arch", neighbours=False)
+        self.assertNotIn("flank", rec["enclosure"], "an arch no words name gets no wall stubs (MAPEDIT.1384)")
 
     def test_r7_a_lone_gate_gets_the_course_running_to_it(self):
         for text, kind in (("A wooden gate stands to the east.", "hedgerow"), ("A gate in a fence stands to the east.", "fence")):
@@ -910,6 +912,31 @@ def wet_rows(wet_from_y, sheet_height=10.6):
     sheet[(rows >= wet_from_y) if wet_from_y > 0 else (rows <= wet_from_y), :] = sheet_height
     ground.sheet = sheet
     return ground
+
+
+class HandPalisade(unittest.TestCase):
+    def test_a_hand_palisade_is_a_row_of_logs_on_its_sides_and_round_its_gate(self):
+        """MAPEDIT.1399 (Bree's west gate: "make this wall one wooden palisade and gate ... override the bushes here"): a hand line of kind
+        palisade lays its closed sides as upright logs and is the course either side of a way's gate on its line, over every word."""
+        rooms = {"o": room(0, 0, "ROAD", "A tall hedge runs north and south."), "i": room(1, 0, "CITY")}
+        gate = dict(opening("o", "east", "i", "west", "gate"), closure_a={"kind": "hedge", "door": True}, closure_b={"kind": "hedge", "door": True})
+        edges = [closed("o", "north"), closed("o", "south"), gate]
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        world["hand_sides"] = {("o", d): ("palisade", "test-palisade") for d in ("north", "south", "east")}
+        composed = sc.compose(world, edges)
+        self.assertEqual(composed["sides"]["o:north|"]["blocker"], "palisade")
+        self.assertEqual((composed["sides"][gate["key"]]["enclosure"]["kind"], composed["sides"][gate["key"]]["enclosure"]["by"]), ("palisade", "hand"))
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+        for key in ("o:north|", "o:south|"):
+            core = [p for p in result["pieces"][key] if p.role == "core"]
+            self.assertTrue(core and all(p.kind == "palisade" for p in core), key)
+        uc, w = sp.entrance_gap(result["geos"][gate["key"]], composed["sides"][gate["key"]])
+        logs = [p for p in result["pieces"][gate["key"]] if p.kind == "palisade"]
+        self.assertTrue([p for p in logs if p.u < uc] and [p for p in logs if p.u > uc], "the palisade runs either side of the gate")
 
 
 class HandRapids(unittest.TestCase):

@@ -90,6 +90,7 @@ CATALOGUE = {
     "broken_wall":    ("wall",  0.6, False, "the broken wall run and its fallen stones (a ruined room's field wall, FEAT.318)"),
     "ruined_wall":    ("ruin",  1.0, True,  "the stubs and the rubble that closes their gaps"),
     "fence":          ("fence", 0.5, False, "the post-and-rail run"),
+    "palisade":       ("fence", 0.8, False, "the row of upright logs (a hand line's: MAPEDIT.1399, Bree's west gate)"),
     "field_fence":    ("fence", 0.5, False, "the fence run (rail, hurdle, split-rail or stone-and-rail)"),
     "building_back":  ("front", 0.0, False, "the building's own back wall"),
     "snow":           ("bank",  2.0, True,  "the drift ridge"),
@@ -1036,7 +1037,11 @@ def compose(world, edges):
 # 4. Enclosures and entrances
 # =================================================================================================================================
 def enclosure_family(world, e, neighbours):
-    """The enclosure family of an opening and what said it: words of either room, the closure's kind, the neighbouring closed courses, terrain."""
+    """The enclosure family of an opening and what said it: a hand line on either face (above every word, MAPEDIT.1399), words of either room,
+    the closure's kind, the neighbouring closed courses, terrain."""
+    hand = hand_of(world.get("hand_sides"), faces_of(world, e))
+    if hand and hand[0] in CATALOGUE:
+        return CATALOGUE[hand[0]][0], HAND_BY
     words, _ = words_of(world, e)
     named = {k: v for k, v in words.items() if v >= 5 and k in CATALOGUE}
     if named:
@@ -1153,6 +1158,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                 if k != e["key"] and k in sides and "blocker" in sides[k]:
                     neighbours.append(sides[k])
         family, by = sm.enclosure(world, faces_of(world, e), *enclosure_family(world, e, neighbours), ROCK_WORDS)
+        hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if by == HAND_BY else None
         wk = e.get("way_kind") or ""
         door = e.get("door") or {}
         flags = door.get("flags") or []
@@ -1217,7 +1223,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), BUILT + ("field_fence", "broken_wall", "building_back")), "units": JOIN_UNITS})
                 else:
                     joins.append({"edge": k, "end": name, "kind": n["blocker"], "units": 0.0})
-        rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "by": by, "gaps": 1,
+        rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": hand[0] if hand else sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "by": by, "gaps": 1,
                                               "run": {"left": left, "right": right, "to_corner": not free}, "joins": joins},
                "frame": frame, "entrance": {"type": etype, "width": width, "at": at, "along": round(jitter, 3), "profile": profile, "state": state,
                             "ornament": orn[0] if orn else "", "faces": face},
