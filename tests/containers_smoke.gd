@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 extends "res://tests/test_support.gd"
 
 # The containers MUME lists in the body's room, as the explorer draws them and offers them in the

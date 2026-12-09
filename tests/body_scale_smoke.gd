@@ -167,6 +167,11 @@ func made_up_checks() -> void:
 	root.add_child(app)
 	current_scene = app
 	await frames(2)
+	var baked_folder: String = BakedFixture.folder_for("body_scale")
+	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
+	await BakedFixture.within(baked_folder, made_up_explored.bind(xml_path, overlay_path))
+
+func made_up_explored(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return

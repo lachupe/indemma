@@ -29,13 +29,13 @@ func run() -> void:
 	if map_path.is_empty():
 		skip("no --map= given: the props are asked of a real map")
 		return
-	var catalogue := MapCatalogue.new()
-	check(catalogue.load_map(map_path), "The map loads: " + catalogue.error)
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
-	var overlay := MapOverlay.new()
-	# Given its seeding as the game's overlays are (MapOverlay.seeding); room_items() holding none fails below by name.
-	overlay.seeding = RoomSeeding.seeded_items
-	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(""), catalogue), "The shipped layers load: " + overlay.error)
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
+		end_test(1)
+		return
+	var catalogue: MapCatalogue = laid.catalogue
+	var overlay: MapOverlay = laid.overlay
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a).naturalnocasecmp_to(str(b)) < 0)
 	var started: int = Time.get_ticks_msec()

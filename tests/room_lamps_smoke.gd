@@ -32,16 +32,17 @@ func run() -> void:
 	var schema_kinds: Array = Array(OverlaySchema.LAMP_KINDS).duplicate()
 	schema_kinds.sort()
 	check(kinds == schema_kinds, "RoomLamps draws every kind the schema allows: %s vs %s" % [kinds, schema_kinds])
-	var map := MapCatalogue.new()
-	check(map.load_map(map_path), map.error)
-	var overlay := MapOverlay.new()
-	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
+		end_test(1)
+		return
+	var map: MapCatalogue = laid.catalogue
+	var overlay: MapOverlay = laid.overlay
 	var plain_layers: Array[String] = []
 	for path: String in MapOverlay.DEFAULTS:
 		if path != OverlaySchema.READINGS_LIGHT_LAYER:
 			plain_layers.append(path)
-	var plain := MapOverlay.new()
+	var plain: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	check(OverlayMerge.load_files(plain, plain_layers, map), "The overlay without the readings' light loads: " + plain.error)
 
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_LIGHT_LAYER))
