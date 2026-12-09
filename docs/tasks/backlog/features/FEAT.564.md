@@ -92,3 +92,7 @@ unportant, they probably have to come in top".
 What is gone is the per-room point a room got for being an inn or a smithy by its kind (89 rows: pt.tavern 76, pt.forge
 13): the place bed is that sound now. 72 of those rooms carry the bed; 17 carry none, nearly all of them left places
 (Ruined Inn, Abandoned Tavern, Forsaken Inn, Ruined Smithy, Abandoned Forge), which are silent on purpose.
+
+The user gave the group points to this track, 2026-12-09 (to the Tools session): "Hand this dats and wish to sound
+session". Owned here from now on: GROUPS, group_points(), the group loop of table() in tools/readings_sound.py and the
+rows they write; the Tools session keeps the input (the group readings) and says first if its shape changes.
