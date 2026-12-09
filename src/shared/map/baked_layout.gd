@@ -55,13 +55,18 @@ static func state_of(catalogue: MapCatalogue, refused: Array[String]) -> Diction
 	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held}
 
 
-static func write(catalogue: MapCatalogue, folder: String) -> String:
+static func emit(catalogue: MapCatalogue, path: String) -> String:
 	var refused: Array[String] = []
 	var state: Dictionary = state_of(catalogue, refused)
 	if not refused.is_empty():
 		return _refuse("the layout cannot be baked", refused)
-	if JsonFile.write(path_in(folder), state, JsonFile.Style.FULL, false) != OK:
-		return "Could not write " + path_in(folder)
+	var file := FileAccess.open_compressed(path + ".part", FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
+	if file == null:
+		return "Could not write %s (%s)" % [path, error_string(FileAccess.get_open_error())]
+	file.store_var(state, false)
+	file.close()
+	if DirAccess.rename_absolute(path + ".part", path) != OK:
+		return "Could not move %s.part to %s" % [path, path]
 	return ""
 
 
@@ -84,7 +89,7 @@ static func path_in(folder: String) -> String:
 
 
 static func read(folder: String) -> Dictionary:
-	var value: Variant = WorldPack.read(path_in(folder))
+	var value: Variant = WorldPack.read_file(path_in(folder))
 	return value if value is Dictionary else {}
 
 

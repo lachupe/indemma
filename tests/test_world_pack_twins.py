@@ -164,8 +164,9 @@ class WorldPackTwins(unittest.TestCase):
 
     def test_no_twin_written_in_gdscript(self):
         """Ratchet 0: a twin is written by bake/godot_variant.py alone (a test's fixture through BakedFixture.twin()); store_var()
-        stays with the files that are no twin (the compiled overlay, the space rules cache, the GPU readback)."""
-        allowed = {"bake/layout/overlay_bake.gd", "bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd"}
+        stays with the files that are no twin (the compiled overlay, the space rules cache, the GPU readback, the layout the producer
+        hands to bake/transform_layout.py)."""
+        allowed = {"bake/layout/overlay_bake.gd", "bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "src/shared/map/baked_layout.gd"}
         found = []
         for top in ("tests", "tools", "src", "bake"):
             for folder, _dirs, files in os.walk(os.path.join(ROOT, top)):

@@ -17,8 +17,8 @@ extends SceneTree
 # level way between two rooms of the space that do not touch, which the placer counts as left over, and which the game
 # draws as a line only with Map > Exit lines inside places ticked (a doorway and its words otherwise).
 #
-#   ./run.sh --headless --script tools/space_dump.gd -- --map=$(tools/store_paths.py map) --all --out=/tmp/layout.json
-#       [--against=/tmp/layout-before.json]
+#   ./run.sh --headless --script tools/space_dump.gd -- --map=$(tools/store_paths.py map) --all --out=<scratch>/spaces.json
+#       [--against=<scratch>/spaces-before.json]
 #
 # --all writes the layout fingerprint of every space instead (FEAT.83, docs/tasks/archive/space-model/DESIGN.md 3.1): each
 # space's parent, display, icon, kind, main way (front_room, front_side, front_stair, front_into), front_fit

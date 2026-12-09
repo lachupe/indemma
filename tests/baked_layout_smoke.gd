@@ -121,9 +121,10 @@ func _check_foreign_refused(laid: LayoutPipeline.LayoutResult, state: Dictionary
 	laid.layout.grounds["foreign"] = Foreign.new()
 	var folder: String = test_path("baked-layout-refused")
 	DirAccess.make_dir_recursive_absolute(folder)
-	var why: String = BakedLayout.write(laid.catalogue, folder)
+	var emitted: String = folder.path_join("layout.emit")
+	var why: String = BakedLayout.emit(laid.catalogue, emitted)
 	laid.layout.grounds.erase("foreign")
-	check(not why.is_empty() and not FileAccess.file_exists(BakedLayout.path_in(folder)), "the bake writes no layout that would lose an object: %s" % why)
+	check(not why.is_empty() and not FileAccess.file_exists(emitted), "the bake hands over no layout that would lose an object: %s" % why)
 	var stored: Dictionary = state.duplicate(true)
 	(stored["layout"] as Dictionary)["grounds"] = {"foreign": {BakedLayout.TAG: "o", "c": "Foreign", "v": {}}}
 	var fresh := MapCatalogue.new()

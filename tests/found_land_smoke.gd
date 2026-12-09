@@ -82,7 +82,7 @@ func run() -> void:
 	var spaces_layer: Dictionary = OverlaySchema.empty()
 	check(AtomicFile.write_text(layer_path, OverlayIO.layout(spaces_layer)) == OK, "the spaces layer is written")
 	base = PackedStringArray(["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path, "--layers=" + layer_path,
-		"--dir=" + work])
+		"--dir=" + work, "--emit=" + dir + "/layout.emit"])
 	# The first run, everything accepted: it reads no land and keeps no answer.
 	var first: Array = tool_run(["run"], false)
 	check(first[0]["code"] == FoundTool.DONE and (first[1] as FoundTool).problems.is_empty(), "the first run is done and its checks hold: %s %s %s" % [

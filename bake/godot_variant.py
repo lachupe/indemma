@@ -6,6 +6,10 @@ Variant encoding, so the game reads it with FileAccess.get_var() instead of pars
     python3 -m bake.godot_variant missing DIR...     the twins DIR lacks or holds older than their JSON (tools/preview_bake.sh)
     python3 -m bake.godot_variant check FILE...      exit 1 where a FILE's twin is missing or is not FILE's value now
 
+A file with no JSON beside it (the game's layout, bake/transform_layout.py) is written by write_file() and read by read_file(); decode()
+reads what a Godot step hands over with store_var(): null, bool, int, float, String, StringName, untyped Array and Dictionary, and
+raises on any other kind.
+
 The encoding is the one marshalls.cpp writes for var_to_bytes() / FileAccess.store_var(): a 4-byte little-endian header
 (the type, ENCODE_FLAG_64 in bit 16 for a 64-bit number), then the value. Only the kinds JSON gives are written: null, bool,
 number, string, array, dictionary. Every number is a FLOAT, as Godot's JSON.parse() gives every number, so the value read is
@@ -31,7 +35,7 @@ import struct
 import sys
 import zlib
 
-NIL, BOOL, INT, FLOAT, STRING, DICTIONARY, ARRAY = 0, 1, 2, 3, 4, 27, 28
+NIL, BOOL, INT, FLOAT, STRING, STRING_NAME, DICTIONARY, ARRAY = 0, 1, 2, 3, 4, 21, 27, 28
 ENCODE_FLAG_64 = 1 << 16
 MAGIC = b"GCPF"
 MODE_DEFLATE = 1
@@ -42,7 +46,7 @@ SUFFIX = ".var"
 TWINNED = (
     "world.json", "heights.json", "ledges.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
     "edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json",
-    "rooms.json.gz", "layout.json",
+    "rooms.json.gz",
 )
 
 
@@ -115,6 +119,97 @@ def file_bytes(value) -> bytes:
     return compressed_file(struct.pack("<I", len(encoded)) + encoded)
 
 
+class NotDecoded(ValueError):
+    pass
+
+
+def decode(data: bytes):
+    unpack = struct.unpack_from
+    size = len(data)
+
+    def text(at):
+        (length,) = unpack("<I", data, at)
+        end = at + 4 + length
+        return data[at + 4:end].decode("utf-8"), end + (-length % 4)
+
+    def value(at):
+        (head,) = unpack("<I", data, at)
+        kind, flags = head & 0xFF, head >> 16
+        at += 4
+        if kind == STRING or kind == STRING_NAME:
+            return text(at)
+        if kind == DICTIONARY:
+            if flags:
+                raise NotDecoded("a typed Dictionary at byte %d" % (at - 4))
+            (count,) = unpack("<I", data, at)
+            at += 4
+            out = {}
+            for _ in range(count & 0x7FFFFFFF):
+                key, at = value(at)
+                if not isinstance(key, str):
+                    raise NotDecoded("a Dictionary key of kind %s at byte %d" % (type(key).__name__, at))
+                out[key], at = value(at)
+            return out, at
+        if kind == ARRAY:
+            if flags:
+                raise NotDecoded("a typed Array at byte %d" % (at - 4))
+            (count,) = unpack("<I", data, at)
+            at += 4
+            out = []
+            for _ in range(count & 0x7FFFFFFF):
+                item, at = value(at)
+                out.append(item)
+            return out, at
+        if kind == FLOAT:
+            return (unpack("<d", data, at)[0], at + 8) if flags & 1 else (unpack("<f", data, at)[0], at + 4)
+        if kind == INT:
+            return (unpack("<q", data, at)[0], at + 8) if flags & 1 else (unpack("<i", data, at)[0], at + 4)
+        if kind == BOOL:
+            return unpack("<I", data, at)[0] != 0, at + 4
+        if kind == NIL:
+            return None, at
+        raise NotDecoded("a Variant of kind %d at byte %d" % (kind, at - 4))
+
+    made, end = value(0)
+    if end != size:
+        raise NotDecoded("%d bytes after the value" % (size - end))
+    return made
+
+
+def payload_of(data: bytes) -> bytes:
+    if data[:4] != MAGIC:
+        raise NotDecoded("not a FileAccess compressed file")
+    mode, block, total = struct.unpack_from("<III", data, 4)
+    if mode != MODE_DEFLATE:
+        raise NotDecoded("a compressed file of mode %d" % mode)
+    count = total // block + 1
+    sizes = struct.unpack_from("<%dI" % count, data, 16)
+    at, parts = 16 + 4 * count, []
+    for size in sizes:
+        parts.append(zlib.decompress(data[at:at + size]) if size else b"")
+        at += size
+    payload = b"".join(parts)[:total]
+    if len(payload) != total:
+        raise NotDecoded("%d of %d bytes" % (len(payload), total))
+    return payload
+
+
+def read_file(path: str):
+    with open(path, "rb") as handle:
+        payload = payload_of(handle.read())
+    (length,) = struct.unpack_from("<I", payload, 0)
+    return decode(payload[4:4 + length])
+
+
+def write_file(path: str, value) -> str:
+    data = file_bytes(value)
+    temp = path + ".tmp"
+    with open(temp, "wb") as handle:
+        handle.write(data)
+    os.replace(temp, path)
+    return path
+
+
 def json_value(path: str):
     """The value of the JSON file at `path`; a .gz one is unpacked (the plain one through bake/paths.py read_json, the one reader)."""
     if path.endswith(".gz"):
@@ -129,13 +224,7 @@ def write_twin(path: str, value=None) -> str:
     renamed into place. Returns the twin's path."""
     if value is None:
         value = json_value(path)
-    target = twin_path(path)
-    data = file_bytes(value)
-    temp = target + ".tmp"
-    with open(temp, "wb") as handle:
-        handle.write(data)
-    os.replace(temp, target)
-    return target
+    return write_file(twin_path(path), value)
 
 
 def twin_all(folder: str) -> list:

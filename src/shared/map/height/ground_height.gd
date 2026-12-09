@@ -949,7 +949,7 @@ func _record(id: String) -> Dictionary:
 		return record
 	if map.grounds.is_empty() and not _unbaked_told and not map.rooms.is_empty():
 		_unbaked_told = true
-		push_error("GroundHeight: the layout holds no baked ground records (layout.json `grounds`): run the bake")
+		push_error("GroundHeight: the baked layout holds no ground records (`grounds`): run the bake")
 	return {}
 
 static func floor_ray(layout: MapLayout, active: StringName, start: Vector3, direction: Vector3, origin: Vector3i, room: String) -> Vector3:

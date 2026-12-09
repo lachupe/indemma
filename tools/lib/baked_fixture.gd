@@ -4,6 +4,7 @@ extends RefCounted
 const LAYOUT_ROOMS = preload("res://bake/steps/layout_rooms.gd")
 const BAKE_WAYS = preload("res://bake/steps/bake_ways.gd")
 const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.room_facts import fixture; sys.exit(fixture.main(sys.argv[2:]))"
+const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
 const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import godot_variant; sys.exit(godot_variant.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
 const WAYS_CODE: Array[String] = ["res://bake", "res://src"]
@@ -20,7 +21,7 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	if not laid.error.is_empty():
 		return laid.error
 	DirAccess.make_dir_recursive_absolute(folder)
-	var laid_out: String = BakedLayout.write(laid.catalogue, folder)
+	var laid_out: String = layout_file(laid.catalogue, folder)
 	if not laid_out.is_empty():
 		return laid_out
 	var wrote: String = OverlayBake.write(laid.overlay, laid.catalogue, folder)
@@ -41,6 +42,17 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	WayRules.use_rules(rules)
 	WorldPack.forget()
 	return wrote_ways
+
+
+static func layout_file(catalogue: MapCatalogue, folder: String) -> String:
+	var emitted: String = folder.path_join("layout-%d.emit" % OS.get_process_id())
+	var why: String = BakedLayout.emit(catalogue, emitted)
+	if not why.is_empty():
+		return why
+	_python(LAYOUT_STEP, ["pack", ProjectSettings.globalize_path(emitted), ProjectSettings.globalize_path(BakedLayout.path_in(folder))])
+	DirAccess.remove_absolute(emitted)
+	WorldPack.forget()
+	return ""
 
 
 static func twin(path: String) -> String:
@@ -73,13 +85,12 @@ static func _layout(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + JSON.stringify(state)).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("layout-" + hashing.finish().hex_encode())
-	if not FileAccess.file_exists(WorldPack.twin_of(BakedLayout.path_in(folder))):
+	if not FileAccess.file_exists(BakedLayout.path_in(folder)):
 		var making: String = folder + "-%d" % OS.get_process_id()
 		DirAccess.make_dir_recursive_absolute(making)
-		var wrote: String = BakedLayout.write(catalogue, making)
+		var wrote: String = layout_file(catalogue, making)
 		if not wrote.is_empty():
 			return wrote
-		twin(BakedLayout.path_in(making))
 		_settle(making, folder)
 	catalogue.layout.ground = GroundHeight.new(catalogue.layout).hold(catalogue.layout.ground.land if catalogue.layout.ground != null else null)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(folder))

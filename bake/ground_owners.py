@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Who draws the ground at every point (fact ground.owner): the one writer of ground_owners.json.gz.
 
-    python3 -m bake.ground_owners --world=DIR [--out=DIR] [--check]
+    python3 -m bake.ground_owners --world=DIR [--out=DIR] [--check] [--store=P]
 
-The record (schema 1), composed from the bake's own records in DIR (layout.json, edges.json.gz, world.json with its surface mask,
-heights.json, frame_land.bin), never from the map:
+The record (schema 1), composed from the baked layout's pieces in the store (bake/baked_layout.py) and the bake's own records in DIR
+(edges.json.gz, world.json with its surface mask, heights.json, frame_land.bin), never from the map:
 
     {"schema": 1, "frames": {FRAME: {"base": DRAWER, "storeys": {STOREY: {"x,y": [[x0, y0, x1, y1, CHAIN], ...]}}}}, "counts": {...}}
 
@@ -168,9 +168,14 @@ def rect_of_row(row):
     return (snapped(row[0]), snapped(row[1]), snapped(row[0] + row[2]), snapped(row[1] + row[3]))
 
 
-def read(world):
-    """The Inputs of bake folder `world`."""
-    layout = paths.read_json(os.path.join(world, "layout.json"))["layout"]
+LAYOUT_FIELDS = ("frames", "rects", "claimed", "_world_cells", "grounds", "places", "space_grounds")
+
+
+def read(world, store):
+    """The Inputs of bake folder `world`, its layout from the pieces of `store`."""
+    from bake import baked_layout
+    with store.tx() as tx:
+        layout = baked_layout.read(tx, LAYOUT_FIELDS)["layout"]
     table = paths.read_json(os.path.join(world, "edges.json.gz"))
     frames = plain(layout["frames"])
     rects = plain(layout["rects"])
@@ -198,7 +203,7 @@ def read(world):
             raise ValueError("ground_owners: room %s is drawn in %r by the layout and in %r by the edge table" % (rid, frame, rooms[rid][0]))
     grounds = layout.get("grounds", {})
     if not grounds:
-        raise ValueError("ground_owners: %s/layout.json holds no ground records (`grounds`): the found tool's land verb writes them" % world)
+        raise ValueError("ground_owners: the store's layout holds no ground records (`grounds`): python3 -m bake.transform_layout step puts them")
     holds = [rid for rid, record in grounds.items() if record.get("h")]
     lifted = [rid for rid, record in grounds.items() if record.get("x")]
     fixed = list((paths.read_json(os.path.join(world, "heights.json")).get("fixed") or {}).keys())
@@ -424,8 +429,14 @@ def main(argv=None):
     parser.add_argument("--world", required=True)
     parser.add_argument("--out", default=None)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--store", default=None)
     args = parser.parse_args(argv)
-    record = compose(read(args.world))
+    from bake.store import Store, store_path
+    store = Store(args.store or store_path())
+    try:
+        record = compose(read(args.world, store))
+    finally:
+        store.close()
     broken = faults(record)
     for fault in broken[:20]:
         print("ground_owners: FAULT %s" % fault, file=sys.stderr)

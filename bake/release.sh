@@ -155,8 +155,9 @@ mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(
   "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people")
 log_tag=8s step 8 "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
 log_tag=8r step 8 "the seated ground ways put into the world's records" python3 -m bake.way_records seat-ground "--world=$release" "--seated=$inputs/.ways_seated.json.gz"
-step 8 "found land" env "MUME_WORLD_FINE=$(realpath -m "$release")" ./run.sh --headless --no-header --script tools/found.gd -- "--map=$map" land
+step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.transform_layout step "--map=$map" "--world=$(realpath -m "$release")"
 log_tag=8o step 8 "who draws the ground at every point" python3 -m bake.ground_owners "--world=$release"
+log_tag=8x step 8 "the game's layout binary from the store" python3 -m bake.transform_layout export "--world=$release"
 step 9 "manifest again" "${command[@]}" --manifest-only
 if (( verify )); then
   step 10 "verify" python3 -m bake.tools.verify "$release" --ledges "$ledges"
