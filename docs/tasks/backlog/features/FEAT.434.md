@@ -54,10 +54,20 @@ inventory, sheet and loot smokes; captures (--windows, --sheet); quick_gate.
 
 ## Question for the user
 
-- A narrow inventory opens on Carried (the doll one click away, or by resting a drag on Equipment); open on Equipment instead?
 - The inventory turns narrow only when the doll and the list do not fit beside the room panel and the map; should the small window size (ADR 0194) always be narrow?
 - Cancel remaining with no step left to cancel reads "Stop waiting"; keep, or hide it then?
 - The sheet's Pools part is now titled "Vitals"; keep the new word?
+
+## Answer 2026-12-09 (first question; the other three stay open above)
+
+Asked: a narrow inventory opens on Carried; open on Equipment instead?
+
+The user, 2026-12-09: "Carried is the inventory, this is how its called in the game. Usually they are always together.
+Even examine shows inventory on someone you examine, if you have steal skill, for example."
+
+So: the list is named "Inventory", the game's own word, not "Carried" (the switch reads Equipment / Inventory); a
+narrow window opens on Inventory. Equipment and inventory belong together and are shown side by side wherever they
+fit (this session's reading of "Usually they are always together").
 
 ## Decisions and evidence
 
