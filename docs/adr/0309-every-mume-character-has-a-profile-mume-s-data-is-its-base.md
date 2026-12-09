@@ -25,8 +25,10 @@ Tags: ui, profile, start-up, client   Tickets: FIX.1015
 - What MUME says wins over what the profile holds. A profile made offline with another race, side or class is
   corrected when its character logs in, and its body follows where the old one is not of the new race. A race that
   fits MUME's word stays (MUME calls both Men and Black Númenóreans "Man").
-- What MUME does not say stays ours: the sex (Fable's reading of "to an extent": MUME's status data carries none),
-  the body, the picture, the way of playing and every client setting kept in the profile.
+- The sex is MUME's too, since MUME's news of 2026-12-09 ("Added `sex` as a field to GMCP Char.StatusVars to better
+  enable portraits"; the user the same evening: "GMCP now supports \"sex\" to better support portraits"): the profile
+  takes it and its body is chosen again for it. Where MUME sends none, the profile's own stays.
+- What MUME does not say stays ours: the picture, the way of playing and every client setting kept in the profile.
 - Client settings of the character level (ADR 0305) hang on the same name.
 
 ## Consequences

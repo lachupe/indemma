@@ -36,7 +36,7 @@ user's (a login through MMapper's remembered account).
 The cause: `play_named_character` only looked for a stored profile, and `check_observed` wrote a "Not acted on yet"
 line where the names differed. Both are replaced by `profile_of_character`, and `on_account_play` is deleted
 (`before_account_play` and `check_observed` cover it). Fable's calls, the user away: no form interrupts a live game;
-the sex stays the profile's. Told to the Builtin Client session: character-level settings key on the profile's name.
+the sex was the profile's until MUME's GMCP began to send it (2026-12-09): now it is taken like race and class. Told to the Builtin Client session: character-level settings key on the profile's name.
 
 ## Handoff / resume
 

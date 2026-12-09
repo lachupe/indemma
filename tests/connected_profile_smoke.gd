@@ -13,10 +13,13 @@ var link: OfflineLink
 func _initialize() -> void:
 	call_deferred("run")
 
-func connect_as(character: String) -> void:
+func connect_as(character: String, sex: String = "") -> void:
 	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true, "game": "playing"})
 	link.package_received.emit("Char.Name", {"name": character, "fullname": character + " the Brave"})
-	link.package_received.emit("Char.StatusVars", {"name": character, "race": "Man", "subrace": "Eriadorian", "level": 2})
+	var status: Dictionary = {"name": character, "race": "Man", "subrace": "Eriadorian", "level": 2}
+	if not sex.is_empty():
+		status["sex"] = sex
+	link.package_received.emit("Char.StatusVars", status)
 	await settle(4)
 
 func run() -> void:
@@ -48,6 +51,14 @@ func run() -> void:
 	var gimli: Dictionary = app.profiles.find_character("Gimli")
 	check(str(app.profile.get("name", "")) == "Gimli" and str(gimli.get("race", "")) == "man" and str(gimli.get("side", "")) == "free",
 		"a character no profile plays gets one from what MUME says, and it is played: %s" % str(gimli))
+
+	await connect_as("Eowyn", "Female")
+	var eowyn: Dictionary = app.profiles.find_character("Eowyn")
+	check(str(eowyn.get("sex", "")) == "female", "a profile made from MUME's data takes the sex MUME says: %s" % str(eowyn.get("sex", "")))
+	await connect_as("Gimli", "female")
+	check(str(app.profiles.find_character("Gimli").get("sex", "")) == "female", "a stored profile takes the sex MUME says for its character")
+	await connect_as("Gimli")
+	check(str(app.profiles.find_character("Gimli").get("sex", "")) == "female", "where MUME says none, the profile's sex stays")
 
 	await connect_as("Idwar")
 	check(str(app.profile.get("slug", "")) == str(idwar.get("slug", "")),

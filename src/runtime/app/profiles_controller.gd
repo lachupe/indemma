@@ -183,11 +183,12 @@ const ROW_CLASSES: Dictionary = {"W": "warrior", "M": "mage", "C": "healer", "T"
 ## The character whose play waits for its new profile (TODO 11.10), or "".
 var _pending_play: String = ""
 
+const SEXES: PackedStringArray = ["male", "female"]
 const NEW_SEX: String = "male"
 const OUT_OF_GAME: PackedStringArray = ["menu", "rented", "quit"]
 const MADE_LINE: String = "Made the profile %s from what MUME says of the character. Game › Profile… changes its looks."
 
-func mume_facts(race_word: String, subrace_word: String, class_id: String, kept_race: String = "") -> Dictionary:
+func mume_facts(race_word: String, subrace_word: String, class_id: String, kept_race: String = "", sex_word: String = "") -> Dictionary:
 	var table: ProfileRacesScript = ports.session.race_table()
 	var facts: Dictionary = {}
 	var race_id: String = table.race_for_mume(subrace_word)
@@ -205,6 +206,8 @@ func mume_facts(race_word: String, subrace_word: String, class_id: String, kept_
 				facts["subrace"] = str(sub.get("id", ""))
 	if not class_id.is_empty():
 		facts["class"] = class_id
+	if sex_word.to_lower() in SEXES:
+		facts["sex"] = sex_word.to_lower()
 	return facts
 
 func take_mume_facts(profile: Dictionary, facts: Dictionary) -> bool:
@@ -216,25 +219,26 @@ func take_mume_facts(profile: Dictionary, facts: Dictionary) -> bool:
 		return false
 	var table: ProfileRacesScript = ports.session.race_table()
 	var race_id: String = str(taken.get("race", profile.get("race", "")))
-	if not str(profile.get("model", "")) in table.bodies(race_id):
-		var fitting: PackedStringArray = table.bodies(race_id, str(taken.get("class", profile.get("class", ""))), str(profile.get("sex", "")))
+	if taken.has("sex") or not str(profile.get("model", "")) in table.bodies(race_id):
+		var fitting: PackedStringArray = table.bodies(race_id, str(taken.get("class", profile.get("class", ""))), str(taken.get("sex", profile.get("sex", ""))))
 		taken["model"] = fitting[0] if not fitting.is_empty() else ""
 		taken["avatar_id"] = ""
 	ports.session.profiles().set_fields_now(profile, taken)
 	return true
 
-func profile_of_character(character: String, race_word: String, subrace_word: String, class_id: String = "") -> Dictionary:
+func profile_of_character(character: String, race_word: String, subrace_word: String, class_id: String = "", sex_word: String = "") -> Dictionary:
 	var store: ProfileStore = ports.session.profiles()
 	var found: Dictionary = store.find_character(character)
 	if not found.is_empty():
-		take_mume_facts(found, mume_facts(race_word, subrace_word, class_id, str(found.get("race", ""))))
+		take_mume_facts(found, mume_facts(race_word, subrace_word, class_id, str(found.get("race", "")), sex_word))
 		return found
-	var fields: Dictionary = mume_facts(race_word, subrace_word, class_id)
+	var fields: Dictionary = mume_facts(race_word, subrace_word, class_id, "", sex_word)
 	if not fields.has("race"):
 		return {}
 	fields["name"] = character
-	fields["sex"] = NEW_SEX
-	var fitting: PackedStringArray = ports.session.race_table().bodies(str(fields["race"]), class_id, NEW_SEX)
+	if not fields.has("sex"):
+		fields["sex"] = NEW_SEX
+	var fitting: PackedStringArray = ports.session.race_table().bodies(str(fields["race"]), class_id, str(fields["sex"]))
 	fields["model"] = fitting[0] if not fitting.is_empty() else ""
 	var made: Dictionary = store.create(fields)
 	if made.is_empty():
@@ -423,8 +427,9 @@ func check_observed() -> void:
 		status = {}
 	var race_seen: String = str(status.get("race", ""))
 	var subrace_seen: String = str(status.get("subrace", ""))
+	var sex_seen: String = str(status.get("sex", ""))
 	if _named.to_lower() != str(ports.session.profile().get("name", "")).to_lower():
-		var theirs: Dictionary = profile_of_character(_named, race_seen, subrace_seen)
+		var theirs: Dictionary = profile_of_character(_named, race_seen, subrace_seen, "", sex_seen)
 		if not theirs.is_empty():
 			apply_profile(theirs)
 		return
@@ -434,6 +439,6 @@ func check_observed() -> void:
 		"level": TypedRead.int_val(level_seen) if level_seen is float or level_seen is int else 0}
 	if observed != ports.session.profile().get("observed", {}):
 		ports.session.profiles().set_field_now(ports.session.profile(), "observed", observed)
-	if take_mume_facts(ports.session.profile(), mume_facts(race_seen, subrace_seen, "", str(ports.session.profile().get("race", "")))):
+	if take_mume_facts(ports.session.profile(), mume_facts(race_seen, subrace_seen, "", str(ports.session.profile().get("race", "")), sex_seen)):
 		apply_appearance()
 		ports.ui.update_status()
