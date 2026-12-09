@@ -846,17 +846,21 @@ static func variant_from(mesh_name: String, edge: int, x: float, y: float, close
 ## the same of a worker (PERF.14); the tests and a rebuild of a tile on a Discovery or storey change come here.
 func build_tile(tile: Vector4i) -> void:
 	FrameBudget.begin(&"side_draw.poses")
+	var posed: Dictionary = posed_here(tile)
+	FrameBudget.end(&"side_draw.poses")
+	take_tile(tile, posed)
+
+func posed_here(tile: Vector4i) -> Dictionary:
 	var job: Dictionary = tile_job(tile)
 	var posed: Dictionary = pose_tile(job)
-	for _again: int in range(2):   # a file name's layer is met only once its file facts are known: twice at most
+	for _again: int in range(2):
 		var names: PackedStringArray = posed["missing"]
 		if names.is_empty():
 			break
 		learn(names)
 		job["facts"] = _facts.duplicate(true)
 		posed = pose_tile(job)
-	FrameBudget.end(&"side_draw.poses")
-	take_tile(tile, posed)
+	return posed
 
 ## Makes tile `tile`'s node from its posed layers (pose_tile()): one MultiMesh a part of a layer, its buffer set once, then the earth
 ## banks and the kit's walls, on the main thread.

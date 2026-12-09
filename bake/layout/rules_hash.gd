@@ -5,7 +5,7 @@ extends RefCounted
 const SOURCES: Array[String] = ["res://bake/layout/space_rules.gd", "res://bake/layout/space_rules_map.gd",
 	"res://bake/layout/space_rules_frames.gd", "res://bake/layout/space_rules_finds.gd", "res://bake/rooms/sky_rule.gd",
 	"res://src/shared/map/room_words.gd", "res://src/shared/map/space_ids.gd", "res://src/shared/map/room_key.gd",
-	"res://bake/rooms/found_family.gd", "res://bake/rooms/space_kind.gd"]
+	"res://bake/rooms/found_family.gd", "res://bake/rooms/space_kind.gd", "res://src/shared/map/exit_rule.gd"]
 
 const RULE_READS: Dictionary[String, String] = {"MapCatalogue": "input", "MapOverlay": "input", "MapLayout": "input",
 	"RuleSettings": "input", "Grid": "value", "WordLists": "value", "Vocab": "value", "SpaceSchema": "value"}
@@ -16,7 +16,7 @@ const RULE_WORDS: Array[String] = ["space_rules_map.DEATH_FIRE", "space_rules_ma
 
 const RULES_VERSION: int = 13
 
-const RULES_CODE: String = "0a9780d70c2df2c596d4200ae8fdb9b7"
+const RULES_CODE: String = "938505882edb4003780760cb45daa224"
 
 static func stamp(settings: RuleSettings = null) -> String:
 	return ("%d|%s" % [RULES_VERSION, rules_constants(settings)]).md5_text()
