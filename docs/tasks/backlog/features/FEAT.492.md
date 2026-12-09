@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "UX/UI"
 ---
 
 # FEAT.492 — Group manager window: core avatars, small bars, hidden, capacity, scale and where each card stands
@@ -91,6 +91,39 @@ The whole design, with the review of today's code, the window's layout, the dele
 Asked "Group cards: set places or free drag?", the user, exact words: "Mmmm, free drag would be nice too. Colours assigned. Visible on the minimap too."
 So: cards keep set places as the base and may also be dragged freely; every group member gets an assigned colour, used
 on the card and for the member's mark on the minimap (the minimap's group marks read the same colour from GroupView).
+
+## The user's overhaul, 2026-12-09
+
+The user, exact words: "I wanted to get an overhaul of the group manager, the place where your avatar is, planned space
+and minimalistic look for the other group memener avatars and configuration manager for the group - who is in, who
+supports group manager, (how to turn it on) whom you want to see and how)
+My idea was to show may be up to 4 more people in a very small version and the rest may be as simple minimal 3 lines hp,
+mana, moves, Manager should allow to hide some players from the group manager avatars shown on the screen. Also there
+should be a small button or config option to hide directly when one appears on the screen. new group members appear on
+the screen."
+
+And right after: "May be add an option to work the other way around - new member HAVE to be enabled to appear on the
+screen"
+
+What this changes in the design above (UX/UI's reading):
+
+- **The block is planned as one place**: the player's own frame and the group under it get a set space of the HUD,
+  which the window area keeps clear; the group never grows out of it.
+- **Three looks, smaller than today's**: the player's own frame; up to 4 more members "in a very small version" (a small
+  avatar with thin bars; the design's core places become 4 by default, and the card is the small one, not today's full
+  frame); everyone else as "simple minimal 3 lines hp, mana, moves" (three thin lines and the name, no avatar). Today's
+  full frames for the first three go.
+- **Hide at once**: a card that appears for a new member carries a small hide button for a short while (and "Hide" stays
+  in its right-click menu), so a joiner is hidden without opening the window.
+- **New members: shown or asked.** One option in the window, "New members": "appear by themselves" (today) or "wait until
+  I enable them". With the second, a joiner takes no place: a small chip says who joined, and a click (or the window)
+  enables them.
+- **The window** stays the one place for who is in, who is shown and how (small avatar / three lines / hidden), the
+  capacity, and the option above.
+
+Open, to ask the user once: "who supports group manager, (how to turn it on)" - read as: the window also says, per
+member, whether MUME sends that member's data to us (a member is in our group data or not) and how the feature is
+turned on; to be confirmed.
 
 ## Handoff / resume
 
