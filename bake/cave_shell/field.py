@@ -27,7 +27,7 @@ from bake import face_line
 from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
-from bake.cave_shell.ways import HOLE_CLEAR, SEAT_CLEAR
+from bake.cave_shell.ways import SEAT_CLEAR
 from bake.noise import value_noise
 
 STEP = 0.5
@@ -280,25 +280,16 @@ def kept_seats(place, storey):
 COLLAR = 2.0
 
 
-def collars(place, storey):
+def collars(place, storey, kept=False):
     """[(x0, y0, x1, y1)] in plan units: the openings of the ways up and down of `storey` the shell cuts (ways.shaft_boxes(), ways.up_boxes()),
     once seated (ways.seat(): its own mark), each grown by its wobble and COLLAR: where the hollow is always open. Before the ways are
-    seated (the field seat() reads) there are none, so the seat never reads its own opening."""
-    return grown_openings(place, storey, COLLAR)
-
-
-
-def holes(place, storey):
-    """collars() grown by HOLE_CLEAR only: the openings themselves, with the edge their cut needs. A neck's rock yields to these alone
-    (StoreyField.cut_into()): a way seated by the shell keeps off the necks (ways.seat()), one whose spot is kept (kept_seats()) may stand in
-    a framed side, and its opening is cut whole there."""
-    return grown_openings(place, storey, HOLE_CLEAR)
-
-
-def grown_openings(place, storey, by):
+    seated (the field seat() reads) there are none, so the seat never reads its own opening. `kept`: only the ways whose spot is kept
+    (kept_seats()): a neck's rock yields to these alone (StoreyField.cut_into()), since the shell seats every other way off the necks
+    (ways.seat()) and a kept one may stand in a framed side, where its opening is cut whole."""
     from bake.cave_shell import ways
-    seated = {k for k, a in getattr(place, "way_spots", {}).items() if a.get("seated")}
-    grow = ways.OPENING_WOBBLE + by
+    spots = getattr(place, "way_spots", {})
+    seated = {k for k, a in spots.items() if a.get("seated") and (a.get("stays") or not kept)}
+    grow = ways.OPENING_WOBBLE + COLLAR
     return [(x0 - grow, y0 - grow, x1 + grow, y1 + grow)
             for direction, boxes in (("down", ways.shaft_boxes(place, storey)), ("up", ways.up_boxes(place, storey)))
             for k, (x0, y0, x1, y1) in boxes if (k, direction) in seated]
@@ -464,7 +455,7 @@ class StoreyField:
         self.way_rooms = {row[0] for row in place.vertical}
         self.kept_seats = kept_seats(place, storey)
         self.collars = collars(place, storey)
-        self.holes = holes(place, storey)
+        self.kept_collars = collars(place, storey, kept=True)
         self.lines += [line for r, d, _, _ in self.stubs for line in stub_lines(r, d)]
         self.lines += [mouth_line(r, d) for r, d, _o in self.mouths]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
@@ -677,8 +668,8 @@ class StoreyField:
         for box in self.collars:
             d = np.minimum(d, collar_field(px, py, box))
         d = np.maximum(d, self.neck_rock(px, py))
-        for x0, y0, x1, y1 in self.holes:
-            d = np.minimum(d, rounded_rect(px, py, (x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0, HOLE_CLEAR))
+        for box in self.kept_collars:
+            d = np.minimum(d, collar_field(px, py, box))
         for r in self.built:
             cx, cy = r.centre
             hx, hy = r.half

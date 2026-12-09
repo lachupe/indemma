@@ -105,7 +105,7 @@ def in_own(room, x, y):
 def off_necks(f, room, anchor):
     """How far the opening of a way that shows (hole_box() at its spot, with its wobble) keeps off the rock of its storey's necks
     (StoreyField.neck_rock()), read round the opening's outline: negative where a framed side's wall would stand within HOLE_CLEAR of it
-    (the edge its cut needs, field.holes())."""
+    (the edge its cut needs)."""
     if anchor.get("hidden") or not getattr(f, "necks", None):
         return 1e9
     x0, y0, x1, y1 = hole_box(anchor, room)
@@ -147,10 +147,10 @@ def seat(fields, place):
 
         def clearance(x, y):
             local = frame.from_plan((x, y))
-            out = min(depth(x, y) - SEAT_CLEAR, off_necks(f, room, dict(anchor, at=local)))
+            out = depth(x, y) - SEAT_CLEAR
             for field, r, end in ends:
                 mx, my = way_records.arrow_spot(dict(end, at=local), r.way_frame)
-                out = min(out, depth(mx, my, field) - clear, in_own(r, mx, my))
+                out = min(out, depth(mx, my, field) - clear, in_own(r, mx, my), off_necks(field, r, dict(end, at=local)))
             return out
         inside = in_room(anchor, frame)
         at = nearest_clear(spot, clearance, inside)
