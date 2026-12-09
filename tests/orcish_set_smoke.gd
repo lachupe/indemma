@@ -38,17 +38,17 @@ func run() -> void:
 func check_kits() -> void:
 	var cave_wall: Mesh = CaveKit.mesh("wall", "natural")
 	for kit: String in ["orcish", "orcish_hewn"]:
-		var family: String = WallKitRule.base(kit)
+		var family: String = WallKits.base(kit)
 		for piece: String in ["wall", "wall_half", "wall_detail", "gate"]:
 			var own: Mesh = CaveKit.mesh(piece, family, kit)
 			check(own != null and CaveKit.kit_of(own) in ["orcish", "orcish_hewn"], "%s has its own %s" % [kit, piece])
 		var seen: Dictionary = {}
 		for n: int in range(300):
-			seen[WallKitRule.variant(kit, "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
-		check(seen.has("orcish/wall-eye") and seen.has("orcish/wall-shored") and seen.has(WallKitRule.PLAIN),
+			seen[WallKits.variant(kit, "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
+		check(seen.has("orcish/wall-eye") and seen.has("orcish/wall-shored") and seen.has(WallKits.PLAIN),
 			"%s's varied walls: the Red Eye, the shored one, and plain: %s" % [kit, seen.keys()])
-		var leaf: WallKitRule.Leaf = WallKitRule.leaf_of(kit, "irondoor")
-		var clear: Vector3 = WayOpening.clear(WallKitRule.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
+		var leaf: WallKits.Leaf = WallKits.leaf_of(kit, "irondoor")
+		var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
 		check(leaf != null and leaf.path.ends_with("orcish/door-leaf.glb") and CaveKit.kit_leaf(kit) != null, "%s hangs the orcs' iron leaf" % kit)
 		check(leaf != null and leaf.size.x <= clear.x * 2.0 and leaf.size.y <= clear.y, "which passes its doorway's opening: %s in %s" % [leaf.size if leaf != null else Vector3.ZERO, clear])
 	check(CaveKit.mesh("wall", "natural", "orcish") != cave_wall and CaveKit.family_of(CaveKit.mesh("wall", "natural", "orcish")) == "natural",
@@ -60,20 +60,20 @@ func check_kits() -> void:
 	var gates: Dictionary = {}
 	var pillars: Dictionary = {}
 	for n: int in range(300):
-		walls[WallKitRule.variant("dwarven_defiled", "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
-		gates[WallKitRule.variant("dwarven_defiled", "gate", "edge%d" % n)] = true
+		walls[WallKits.variant("dwarven_defiled", "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
+		gates[WallKits.variant("dwarven_defiled", "gate", "edge%d" % n)] = true
 		pillars[CaveKit.mesh("pillar", "worked", "dwarven_defiled", "room%d" % n)] = true
 	for file: String in ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
-		check(walls.has(file) and ResourceLoader.exists(WallKitRule.ROOT % file), "A defiled hall has the wall %s" % file)
+		check(walls.has(file) and ResourceLoader.exists(WallKits.kit_path(file)), "A defiled hall has the wall %s" % file)
 	check(gates.has("dwarven/gate") and gates.has("dwarven_defiled/gate") and gates.size() == 2, "its doorways are whole or daubed: %s" % [gates.keys()])
 	check(pillars.size() == 2 and pillars.has(CaveKit.mesh("pillar", "worked", "dwarven")), "and its pillars the dwarven one or the one wound with chain, by the room: %d" % pillars.size())
-	var iron: WallKitRule.Leaf = WallKitRule.leaf_of("dwarven_defiled", "irondoor")
-	var stone: WallKitRule.Leaf = WallKitRule.leaf_of("dwarven_defiled", "stonedoor")
-	var plain: WallKitRule.Leaf = WallKitRule.leaf_of("dwarven_defiled", "door")
+	var iron: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "irondoor")
+	var stone: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "stonedoor")
+	var plain: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "door")
 	check(iron != null and iron.path.ends_with("orcish/door-leaf.glb") and stone != null and stone.path.ends_with("dwarven/door-leaf.glb")
 		and plain != null and plain.path.ends_with("dwarven/door-leaf-iron.glb"),
 		"A defiled hall's iron door is the orcs' leaf, its stone door the slab, any other the iron-bound oak")
-	check(WallKitRule.leaf_of("dwarven", "irondoor").path.ends_with("dwarven/door-leaf-iron.glb"), "A kept hall's iron door stays the dwarves'")
+	check(WallKits.leaf_of("dwarven", "irondoor").path.ends_with("dwarven/door-leaf-iron.glb"), "A kept hall's iron door stays the dwarves'")
 
 func box_of(holder: Node3D) -> AABB:
 	var box := AABB()
@@ -88,13 +88,13 @@ func box_of(holder: Node3D) -> AABB:
 func stood(kind: String, appearance: String) -> Node3D:
 	var group := Node3D.new()
 	root.add_child(group)
-	return MapProps.place(group, RoomProps.kinds()[kind], appearance, {"position": Vector3.ZERO, "yaw": 0.0}, null)
+	return MapProps.place(group, PropNames.kinds()[kind], appearance, {"position": Vector3.ZERO, "yaw": 0.0}, null)
 
 ## The models a kind's orcish look may be, its own first: read from the rule itself (rules.json, kinds.<kind>.appearances
 ## .orcish: `piece`, then `any`), so the test follows the rules when a kit is retired (the old "chest" went with
 ## FEAT.399 and the rule's chest_wooden failed the copy kept here). `fallback` (the row's list) where the rule names none.
 func orcish_pieces(kind: String, fallback: Array) -> Array:
-	var row: Variant = RoomProps.kinds().get(kind)
+	var row: Variant = PropNames.kinds().get(kind)
 	if not row is Dictionary:
 		return fallback
 	var row_data: Dictionary = row
@@ -125,7 +125,7 @@ func draws(holder: Node3D, piece: String) -> bool:
 func check_props() -> void:
 	if not NatureKit.available():
 		return
-	check(RoomProps.kinds().has("barricade"), "A barricade is a prop kind")
+	check(PropNames.kinds().has("barricade"), "A barricade is a prop kind")
 	var barricade: Node3D = stood("barricade", "")
 	var box: AABB = box_of(barricade)
 	check(draws(barricade, "orc_barricade") and absf(box.size.x - 4.6) < 0.05 and box.size.y > 1.7 and box.size.y < 2.1 and box.size.z < 3.6,
@@ -170,7 +170,7 @@ func check_props() -> void:
 	# What hangs on a wall, where there is none (a kind's `standing`): the gibbet with the body in its cage, the torch
 	# on its post, the banner on its pole, ivy on the ground; and a gallows by word.
 	for row: Array in [["hanged", "night_gibbet", 3.4], ["torch", "night_torch_post", 2.7], ["banner", "night_banner_pole", 3.0], ["vine", "night_ground_ivy", 0.5]]:
-		var spec: Dictionary = MapProps.standing(RoomProps.kinds()[row[0]], RoomProps.kinds()[row[0]])
+		var spec: Dictionary = MapProps.standing(PropNames.kinds()[row[0]], PropNames.kinds()[row[0]])
 		var group := Node3D.new()
 		root.add_child(group)
 		var thing: Node3D = MapProps.place(group, spec, "", {"position": Vector3.ZERO, "yaw": 0.0}, null)
@@ -189,7 +189,7 @@ func check_props() -> void:
 	gallows.get_parent().free()
 	# A gallows carrying the hanged (MapProps.carried()): the corpse in its noose, its feet just over the platform's top
 	# (0.196 of the gallows' 4.6, measured in Blender), the whole within the gallows' height.
-	var carrying: Dictionary = (RoomProps.kinds()["gallows"] as Dictionary).duplicate(true)
+	var carrying: Dictionary = (PropNames.kinds()["gallows"] as Dictionary).duplicate(true)
 	carrying["pieces"] = (carrying["pieces"] as Array) + (carrying["carries"]["hanged"]["pieces"] as Array)
 	var carrier_group := Node3D.new()
 	root.add_child(carrier_group)
@@ -243,7 +243,7 @@ func check_map(map_path: String) -> void:
 		var patch: Dictionary = result.overlay.resolve(map, id)
 		var kit: String = str(patch.get("wall_kit", ""))
 		var label: String = "%s %s" % [id, map.rooms[id].get("name", "")]
-		# Rooms with a side no room stands across: their outer face there is bare (WallKitRule.outside_kit()).
+		# Rooms with a side no room stands across: their outer face there is bare (WallKits.outside_kit()).
 		if not kit.is_empty():
 			for side: int in range(4):
 				if map.layout.beside(id, side).is_empty():
@@ -255,7 +255,7 @@ func check_map(map_path: String) -> void:
 			by_region[where] = int(by_region.get(where, 0)) + 1
 			for direction: String in map.exits_of(id):
 				var called: String = MapPresentation.door_name(map, id, direction)
-				var leaf: WallKitRule.Leaf = WallKitRule.leaf_of(kit, called) if not called.is_empty() else null
+				var leaf: WallKits.Leaf = WallKits.leaf_of(kit, called) if not called.is_empty() else null
 				# A door in a side that says it is one: a crack, a slab of rock or a trapdoor is drawn otherwise.
 				var a_door: bool = direction in ["north", "east", "south", "west"] and (called.contains("door") or called.contains("gate") or called.contains("eye"))
 				if a_door and leaf != null and leaf.path.ends_with("orcish/door-leaf.glb"):
@@ -275,14 +275,14 @@ func check_map(map_path: String) -> void:
 		var builders: String = PlacePeople.kit_culture(map, id)
 		var holds: bool = builders == "orcish" or (said is Dictionary and str(said.get("state", "")) == "defiled" and builders != "trollish")
 		for name: String in result.overlay.room_props(map, id):
-			var thing_kind: String = RoomProps.kind_of(name)
-			if holds and RoomProps.appearance_of(name).is_empty() and (RoomProps.kinds()[thing_kind].get("appearances", {}) as Dictionary).has("orcish"):
+			var thing_kind: String = PropNames.kind_of(name)
+			if holds and PropNames.appearance_of(name).is_empty() and (PropNames.kinds()[thing_kind].get("appearances", {}) as Dictionary).has("orcish"):
 				looks[thing_kind] = int(looks.get(thing_kind, 0)) + 1
 			if name.begins_with("bones:skulls"):
 				pyramids.append(label)
-			if RoomProps.kind_of(name) == "barricade":
+			if PropNames.kind_of(name) == "barricade":
 				barricades.append(label)
-			elif RoomProps.kind_of(name) == "archway" and RoomProps.appearance_of(name) == "skulls":
+			elif PropNames.kind_of(name) == "archway" and PropNames.appearance_of(name) == "skulls":
 				skull_arches.append(label)
 	print("orcish set: props in the orcs' looks, by kind: %s; pyramids of skulls: %s" % [looks, pyramids])
 	# How many rooms stand each prop in the orcs' look, how many a barricade and how many an archway of skulls are printed above, no

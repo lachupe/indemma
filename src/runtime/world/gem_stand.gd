@@ -32,13 +32,13 @@ const FRONT_YAW: float = PI
 ## failed the fit check and keeps the place's old drawing (the row's `fallback` "old", the bake's switch) stands its model alone (old()).
 static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if layout == null or layout.ground == null or layout.ground.surface == null:
+	if layout == null or layout.ground == null or layout.ground.land.surface == null:
 		return null
-	for floor_row: Variant in layout.ground.surface.floor_gems_of(view.id):
+	for floor_row: Variant in layout.ground.land.surface.floor_gems_of(view.id):
 		stand_floor(view, floor_row as Dictionary, layout)
-	var row: Dictionary = layout.ground.surface.socket_of(view.id)
+	var row: Dictionary = layout.ground.land.surface.socket_of(view.id)
 	if row.is_empty():
-		return old(view, layout.ground.surface.failed_socket_of(view.id), layout.cell_of(view.id))
+		return old(view, layout.ground.land.surface.failed_socket_of(view.id), layout.cell_of(view.id))
 	hang_gates(view, catalogue, row)        # the leaves of the gates its ways in from this room pass (FIX.604)
 	# the model's own leaves on the exits of this room (FEAT.324), lifted as the model they are cut from
 	for leaf: MeshInstance3D in GemLeaves.hang(view, spot_in(row, layout, view.id) if (row.get("leaves", []) as Array).size() > 0 else Transform3D.IDENTITY, row):
@@ -165,12 +165,12 @@ static func carrier(row: Dictionary) -> String:
 ## Whether local space `space` has a drawn gem as its outside (WorldSurface.socket_of_space()): LocalSpaceRoot then stands no model, ground
 ## or ring of its own at its way in (the gem is all of them).
 static func fronts(layout: MapLayout, space: String) -> bool:
-	return layout != null and layout.ground != null and layout.ground.surface != null and not layout.ground.surface.socket_of_space(space).is_empty()
+	return layout != null and layout.ground != null and layout.ground.land.surface != null and not layout.ground.land.surface.socket_of_space(space).is_empty()
 
 ## What way_piece() gives for a way the drawn gem draws itself: no piece stands there.
 const FRONTED: String = "<gem>"
 
-## The piece at a way from room `room` into local space `space` whose Portal is `portal` (EdgeWays.portal_on()): FRONTED where the drawn
+## The piece at a way from room `room` into local space `space` whose Portal is `portal` (BakedEdges.portal_on()): FRONTED where the drawn
 ## gem of `space` (surface.json `sockets`, laid and drawn: the bake's verdict) is entered from `room` -- the way bake/gem_fronts.py marks,
 ## read from the row itself, so no record that lost the mark draws the old way-in model (MAPEDIT.1089: a live edge record, made again
 ## after the overlay moved, kept `piece` "" without `gem`, and LocalSpaceRoot.configure_portal() stood its fallback hut at the Blackened
@@ -188,7 +188,7 @@ static func way_piece(layout: MapLayout, portal: Dictionary, space: String, room
 static func fronted_way(layout: MapLayout, space: String, room: String) -> bool:
 	if not fronts(layout, space):
 		return false
-	return (layout.ground.surface.socket_of_space(space).get("rooms", {}) as Dictionary).has(room)
+	return (layout.ground.land.surface.socket_of_space(space).get("rooms", {}) as Dictionary).has(room)
 
 ## Where the gem's model stands in the frame of the room in `cell` whose floor is `room_floor`: its bottom at the bed's level less its
 ## sink, its middle at the socket's centre, turned by its turn, at its `scale` (sockets S3: uniform, the bake's solved one; the model, its

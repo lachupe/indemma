@@ -17,7 +17,7 @@ From a shell, one argument per line (read with `mapfile -t`), and the input step
                                [--resume DIR] [--ledges L] [--desolation DIR] [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
   python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
-  python3 bake/recipe.py ledges --map MAP --land DIR --out FILE
+  python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
 """
 import argparse
 import os
@@ -32,7 +32,7 @@ STORY_PASSES = "3"
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
             label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
-            ways=None, desolation=None, people=None, front_stairs=None, edge_land=None):
+            ways=None, desolation=None, people=None, front_stairs=None, edge_land=None, rooms=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's, `resume` the release's). `desolation` (both release tiers): the
     folder whose desolation record both stages read (--desolation-of)."""
@@ -48,6 +48,7 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     argv += ["--settle", settle, "--census", census, "--story-passes", STORY_PASSES]
     argv += ["--edges", edges] if edges else []
     argv += ["--front-stairs", front_stairs] if front_stairs else []
+    argv += ["--rooms", rooms] if rooms else []
     argv += ["--people", people] if people else []
     if tier == "quick":
         argv += ["--arda", arda, "--surface", "quick", "--planes-faces=all"]
@@ -74,6 +75,10 @@ def people_file(work):
     return os.path.join(work, "people.json")
 
 
+def rooms_file(work):
+    return os.path.join(work, "rooms.json.gz")
+
+
 def front_stairs_file(work):
     return os.path.join(work, "no_land", "front_stairs.json")
 
@@ -93,15 +98,20 @@ def inputs(map, work, facts_out=None):
         "./run.sh", "--headless", "--no-header", "--script", "tools/found.gd", "--", "--map=%s" % map, "bake-input",
         "--out=%s" % os.path.join(work, "bake_input.json"), "--facts=%s" % os.path.join(work, "settle_input.json"),
         "--census=%s" % os.path.join(work, "census_storyoff.json"), "--people=%s" % people_file(work)]
-    edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz"), "--people=%s" % people_file(work),
-             "--front-stairs=%s" % front_stairs_file(work)]
+    edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz")]
     people = [PYTHON, "-m", "bake.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
+    layout_rooms = [PYTHON, "-m", "bake.transform_layout_rooms", "--map=%s" % map, "--people=%s" % people_file(work),
+                    "--front-stairs=%s" % front_stairs_file(work)]
+    rooms = [PYTHON, "-m", "bake.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
     return [("reading facts", facts), ("people: who built each room (bake/folk.py)", people),
-            ("edges: every side one edge with its kind", edges), ("bake facts: settle input and census (story off)", godot)]
+            ("rooms layout: the layout the room facts read (bake/transform_layout_rooms.py)", layout_rooms), ("edges: every side one edge with its kind", edges),
+            ("rooms: every room's facts (bake/transform_rooms.py)", rooms),
+            ("bake facts: settle input and census (story off)", godot)]
 
 
-def ledges(map, land, out):
-    return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/ledge_input.gd", "--", "--map=%s" % map, "--out=%s" % out]
+def ledges(map, land, out, edges):
+    return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/ledge_input.gd", "--", "--map=%s" % map, "--out=%s" % out,
+            "--edges=%s" % edges]
 
 
 def ways(map, land, out, shell, edges, people=None, ledges=None):
@@ -120,13 +130,13 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "resume", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "ways", "desolation", "people", "front-stairs", "edge-land"):
+                 "from-stage", "ways", "desolation", "people", "front-stairs", "edge-land", "rooms"):
         one.add_argument("--" + name)
     two = sub.add_parser("inputs")
     for name in ("map", "work", "facts-out"):
         two.add_argument("--" + name)
     three = sub.add_parser("ledges")
-    for name in ("map", "land", "out"):
+    for name in ("map", "land", "out", "edges"):
         three.add_argument("--" + name)
     four = sub.add_parser("ways")
     for name in ("map", "land", "out", "shell", "edges", "people", "ledges"):
@@ -139,7 +149,7 @@ def main(argv=None):
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings, resume=a.resume,
                         ledges=a.ledges, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, ways=a.ways, desolation=a.desolation, front_stairs=a.front_stairs,
-                        people=a.people, edge_land=a.edge_land)
+                        people=a.people, edge_land=a.edge_land, rooms=a.rooms)
         print("\n".join(lines))
     elif a.what == "inputs":
         for name, line in inputs(a.map, a.work, a.facts_out):
@@ -149,7 +159,7 @@ def main(argv=None):
     elif a.what == "seat":
         print("\n".join(seat(a.map, a.world, a.out, a.shell, a.edges, a.people)))
     else:
-        print("\n".join(ledges(a.map, a.land, a.out)))
+        print("\n".join(ledges(a.map, a.land, a.out, a.edges)))
     return 0
 
 

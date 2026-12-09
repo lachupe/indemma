@@ -33,6 +33,8 @@ const CRITICAL_ICON: float = 26.0
 const VERBS: Dictionary[String, String] = {
 	MessagePlaces.GOT: "gained", MessagePlaces.REFRESHED: "refreshed", MessagePlaces.LOST: "lost"}
 
+signal alerted
+
 var affects: CharAffects
 var icons: HudIcons
 var needs: CharNeeds
@@ -134,6 +136,8 @@ func in_fight() -> bool:
 ## A notice line: `verb` "gained", "refreshed" or "lost" of the effect `key`. The same effect and verb join one line;
 ## in a fight any line of the effect does, saying the newest verb.
 func add(key: String, verb: String, critical: bool = false) -> void:
+	if critical:
+		alerted.emit()
 	var fighting: bool = in_fight()
 	for line: Dictionary in lines:
 		if line["name"] == key and (line["verb"] == verb or fighting):

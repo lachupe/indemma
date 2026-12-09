@@ -2,7 +2,7 @@
 """The play scale and play zone per room (FEAT.268): where a room is so large against its people that they are drawn small, the
 scale s they are drawn at (SMALLEST..1) and the outline on the room's floor they stand inside. Written by the bake as
 play_zones.json (one writer: this module, at the start of world_bake.py's planes stage, beside the sites); the game only reads it
-(src/shared/map/play_zone.gd). A room with no record keeps scale 1 and FEAT.303's active area: nothing changes.
+(src/runtime/map/play_zone.gd). A room with no record keeps scale 1 and FEAT.303's active area: nothing changes.
 
 Every place is in the ROOM'S OWN FRAME, never the world's: x east and z south of the room's middle, in room units of one cell
 (16 across, as ActiveArea), so a room moved, a cavern lowered a storey or a frame changed keeps its zone. Rows are keyed by room id.

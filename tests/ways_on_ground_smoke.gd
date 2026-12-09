@@ -11,8 +11,8 @@ extends "res://tests/test_support.gd"
 #   - map-wide, every way up or down placed in a room of open country (not indoors, not a miniature's or a space's
 #     room; not open water, a slope, a ledge or a way on a side, which are laid on the ground by their own rules; not
 #     the upper end of a facing pair, an arrow only): the drawn ground (GroundHeight.room_drawn_at() over the room's
-#     relief and land edge, as GroundHeight.in_room() reads it on a floor without a kept grid) sampled on a 5 by 5
-#     grid over the way's footprint (a way down: the opening it cuts, RoomWays.hole(); a way up: RoomWays.footprint()),
+#     relief and land edge, as DrawnGround.in_room() reads it on a floor without a kept grid) sampled on a 5 by 5
+#     grid over the way's footprint (a way down: the opening it cuts, WayShape.hole(); a way up: WayShape.footprint()),
 #     against the floor the way is built on (RoomWaysBuilder.way_floor()). PROUD: the floor more than PROUD over the
 #     lowest ground under it, so its lining or its frame stands out of the land. BURIED: the ground more than BURIED
 #     over the floor, so the land covers it. Held at nothing for the openings in the floor that FIX.231 sets into the
@@ -47,7 +47,7 @@ func block() -> Rect2i:
 
 ## The way's footprint on its floor, in its own frame (x across, z along), where the ground under it is read.
 func footprint(direction: String, way: Dictionary) -> Rect2:
-	return RoomWays.hole(way) if direction == "down" else RoomWays.footprint(way)
+	return WayShape.hole(way) if direction == "down" else WayShape.footprint(way)
 
 ## The lowest and highest drawn ground over `rect` of the way's frame, in the room's frame.
 func ground_span(relief: PackedFloat32Array, edge: PackedFloat32Array, direction: String, way: Dictionary, rect: Rect2) -> Vector2:
@@ -57,7 +57,7 @@ func ground_span(relief: PackedFloat32Array, edge: PackedFloat32Array, direction
 		for j: int in range(SAMPLES):
 			var local := Vector3(rect.position.x + rect.size.x * i / (SAMPLES - 1.0), 0.0,
 				rect.position.y + rect.size.y * j / (SAMPLES - 1.0))
-			var at: Vector3 = RoomWays.in_room(direction, way, local)
+			var at: Vector3 = WayShape.in_room(direction, way, local)
 			var y: float = GroundHeight.room_drawn_at(relief, edge, Vector2(at.x, at.z))
 			low = minf(low, y)
 			high = maxf(high, y)
@@ -65,7 +65,7 @@ func ground_span(relief: PackedFloat32Array, edge: PackedFloat32Array, direction
 
 ## Whether the way is one that this check holds (the header).
 func held(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, way: Dictionary) -> bool:
-	if way.is_empty() or RoomWays.arrow_only(way) or way.has("border"):
+	if way.is_empty() or WayShape.arrow_only(way) or way.has("border"):
 		return false
 	if str(way.get("way", "")) == "water":
 		return false
@@ -165,12 +165,12 @@ func run() -> void:
 			top = maxf(top, box.end.y)
 		var low: float = INF
 		var high: float = -INF
-		var rect: Rect2 = RoomWays.hole(way)
+		var rect: Rect2 = WayShape.hole(way)
 		for i: int in range(SAMPLES):
 			for j: int in range(SAMPLES):
 				var local := Vector3(rect.position.x + rect.size.x * i / (SAMPLES - 1.0), 0.0, rect.position.y + rect.size.y * j / (SAMPLES - 1.0))
-				var at: Vector3 = RoomGroundFrame.from_ground(view, RoomWays.in_room("down", way, local))
-				var ground: float = GroundHeight.in_room(view, at)
+				var at: Vector3 = RoomGroundFrame.from_ground(view, WayShape.in_room("down", way, local))
+				var ground: float = DrawnGround.in_room(view, at)
 				var y: float = (view.global_transform * Vector3(at.x, ground, at.z)).y
 				low = minf(low, y)
 				high = maxf(high, y)

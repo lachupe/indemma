@@ -1,21 +1,11 @@
 class_name OverlayEditorPanel
 extends PanelContainer
 
-# The overlay editor's controls, standing down the left-hand side while editing, as tall as the
-# window leaves (Hud.add_left_panel()). A header that stays put holds the file with its undo, redo
-# and save; under it a column scrolls: the room, the thing selected in it and where it stands, and
-# what can be added; and, folded away, the file's other steps and the keys.
-#
-# Everything here calls the editor. Nothing here changes the overlay itself, so a button in
-# this panel and a key in the 3D view make the same step on the same undo stack (OverlayEditor.run_panel()).
 
 const WIDTH: float = 500.0
-## Type sizes: the panel is a tool that is read and worked in, not a glance over the world, so its
-## type is larger than the HUD's (HudStyle).
 const CONTROL_SIZE: int = 15
 const SMALL_SIZE: int = 13
 const TITLE_SIZE: int = 18
-## The width a wrapped line takes: the panel's, less its margins and the scroll bar.
 const LINE_WIDTH: float = WIDTH - 48.0
 
 var editor: OverlayEditor
@@ -23,7 +13,6 @@ var header := Label.new()
 var file_label := Label.new()
 var room_label := Label.new()
 var room_state := Label.new()
-## The local space the room is in, and those entered from it, read only (docs/current/map-layout.md, "Frames and local spaces").
 var space_label := Label.new()
 var contents := ItemList.new()
 var item_label := Label.new()
@@ -33,7 +22,6 @@ var north := SpinBox.new()
 var facing := SpinBox.new()
 var scale_box := SpinBox.new()
 var placement_row := GridContainer.new()
-## For a way up or down: what kind of way it is, as its words say or as a hand set it.
 var way_row := HBoxContainer.new()
 var way_choice := OptionButton.new()
 var pin_button: Button
@@ -50,24 +38,18 @@ var save_button: Button
 var close_button: Button
 var filter := LineEdit.new()
 var kinds := ItemList.new()
-## How many kinds the search shows of all (FEAT.438 slice 3).
 var kinds_count := Label.new()
 var add_button: Button
 var add_hint := Label.new()
 var warning := Label.new()
-## The selected room's changes that no longer name what they were made to, and what to do.
 var stale_label := Label.new()
 var stale_row := HBoxContainer.new()
 var check_button: Button
-## The overlay file changed on disk while there are unsaved changes here (MapExplorer.watch_overlay()):
-## what to do about it, in the File section.
 var disk_label := Label.new()
 var disk_row := HBoxContainer.new()
 var file_section: VBoxContainer
-## The sections for the room's things (the panel has no other mode since FEAT.364).
 var things := VBoxContainer.new()
 var _refreshing: bool = false
-## What the contents list shows, row by row: an item's id.
 var _rows: Array[String] = []
 
 func _ready() -> void:
@@ -78,7 +60,6 @@ func _ready() -> void:
 	frame.add_theme_constant_override("separation", 8)
 	add_child(frame)
 
-	# The header stays put while the column under it scrolls.
 	var top := HBoxContainer.new()
 	frame.add_child(top)
 	header.text = "Editor"
@@ -229,8 +210,6 @@ func _ready() -> void:
 	add_button_to(file_row, "Save as…", func() -> void: editor.save_as())
 	check_button = add_button_to(file_row, "Check every change", func() -> void: check_file())
 	check_button.tooltip_text = "Check that every change in the file still names what it was made to"
-	# The file changed on disk under unsaved changes: take it up, dropping them, or keep them and write
-	# over it at the next save.
 	disk_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	disk_label.custom_minimum_size.x = LINE_WIDTH
 	disk_label.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
@@ -253,8 +232,6 @@ func _ready() -> void:
 	editor.changed.connect(refresh)
 	refresh()
 
-## The panel's own look: one type size for every control that does not set its own, and buttons that
-## read as buttons on the dark ground, the one chosen of a group lit in the title's colour.
 static func tool_theme() -> Theme:
 	var look := Theme.new()
 	look.default_font_size = CONTROL_SIZE
@@ -277,7 +254,6 @@ static func tool_theme() -> Theme:
 		look.set_color("font_pressed_color", type, HudStyle.ink(null, &"title"))
 		look.set_color("font_hover_pressed_color", type, HudStyle.ink(null, &"title"))
 		look.set_color("font_disabled_color", type, Color(0.5, 0.54, 0.57))
-	# A check box would take the buttons' frame as a kind of button: it keeps no frame.
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		var bare := StyleBoxEmpty.new()
 		bare.set_content_margin_all(4.0)
@@ -287,7 +263,6 @@ static func tool_theme() -> Theme:
 	look.set_color("font_hover_color", "CheckBox", Color.WHITE)
 	return look
 
-## A section under a title that folds it away and opens it again: its controls go in the box returned.
 static func foldable(parent: Node, title: String, open: bool) -> VBoxContainer:
 	var toggle := Button.new()
 	toggle.flat = true
@@ -309,7 +284,6 @@ static func foldable(parent: Node, title: String, open: bool) -> VBoxContainer:
 	parent.add_child(body)
 	return body
 
-## A button filling its share of a row.
 func add_button_to(parent: Node, title: String, action: Callable) -> Button:
 	var control := Button.new()
 	control.text = title
@@ -319,7 +293,6 @@ func add_button_to(parent: Node, title: String, action: Callable) -> Button:
 	parent.add_child(control)
 	return control
 
-## A button of the header, as wide as its words, saying what it does and its key on hover.
 func add_tool(parent: Node, title: String, hint: String, action: Callable) -> Button:
 	var control := add_button_to(parent, title, action)
 	control.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -335,16 +308,14 @@ func go_to_room() -> void:
 	if not room.is_empty() and editor.ctx.request_room(room, true):
 		editor.ctx.focus_room()
 
-## The kinds that match the filter, by name, with where each belongs in a room.
 func fill_kinds() -> void:
 	kinds.clear()
 	var query: String = filter.text.strip_edges().to_lower()
 	var typed: String = filter.text.strip_edges()
-	# A whole name typed in, with a look or a side, is offered as it is.
 	if (typed.contains(":") or typed.contains("@")) and OverlaySchema.valid_prop(typed):
 		kinds.add_item(typed + " · as typed")
 		kinds.set_item_metadata(kinds.item_count - 1, typed)
-	var all: Dictionary = RoomProps.kinds()
+	var all: Dictionary = PropNames.kinds()
 	var names: Array = all.keys()
 	names.sort()
 	for kind: String in names:
@@ -360,8 +331,6 @@ func fill_kinds() -> void:
 		kinds.set_item_disabled(0, true)
 		kinds.set_item_metadata(0, "")
 
-## Whether a kind answers the search as the names are shown: spaces and underscores are the same, so "stone bench"
-## finds stone_bench; a typed look or side (`bench:worn@east`) is left off; the placement class matches too.
 static func kind_matches(query: String, kind: String, where: String) -> bool:
 	var wanted: String = query.strip_edges().to_lower().get_slice(":", 0).get_slice("@", 0).replace("_", " ").strip_edges()
 	if wanted.is_empty():
@@ -415,12 +384,11 @@ func refresh() -> void:
 	var built: bool = ctx.window().views.has(room)
 	room_state.text = ("" if built else "Not built in detail from here. Go there to see and move its props.\n") \
 		+ ("Its overlay entry has changes of the file's own." if ctx.overlay().edits_room(room) else "Nothing about it in the file being edited.")
-	space_label.text = space_line(ctx.layout(), room, ctx.catalogue(), ctx.overlay())
+	space_label.text = space_line(ctx.layout(), room, ctx.catalogue())
 	go_button.disabled = room == ctx.current()
 	pin_all_button.disabled = not built
 	reset_button.disabled = not ctx.overlay().edits_room(room)
 	show_stale(ctx.overlay().stale_edits(ctx.catalogue(), room))
-	# The room's props, each with why it is there, then its places.
 	for item: Dictionary in editor.items(room):
 		var mark: String = "✍ " if bool(item.get("by_hand", false)) else ""
 		var placed: bool = editor.holder_for(room, item["id"]) != null
@@ -442,8 +410,6 @@ func refresh() -> void:
 	hide_empty()
 	_refreshing = false
 
-## Shows, or hides, what to do about the file changed on disk under unsaved changes, opening the File
-## section to it.
 func show_disk_change(on: bool) -> void:
 	disk_label.visible = on
 	disk_row.visible = on
@@ -452,22 +418,14 @@ func show_disk_change(on: bool) -> void:
 		if toggle != null:
 			toggle.button_pressed = true
 
-## A label with nothing to say takes no line of its own.
 func hide_empty() -> void:
 	for label: Label in [room_state, space_label, stale_label, origin_label, warning]:
 		label.visible = not label.text.is_empty()
 
-## What the room has to do with local spaces, in a line or two: the space it is in, and each space
-## entered from it, with how it is drawn and why it exists. Empty for a room of the world that no
-## space is entered from. Read only here: spaces are changed in the Spaces section, or with the s
-## commands on the command line. With the map and the overlay, a space entered by a
-## way up or down names the model its stairwell shows, which follows the room's way
-## (LocalSpaceRoot.stairwell_model_of()).
-static func space_line(layout: MapLayout, room: String, map: MapCatalogue = null, visuals: MapOverlay = null) -> String:
+static func space_line(layout: MapLayout, room: String, map: MapCatalogue = null) -> String:
 	if layout == null:
 		return ""
 	var lines: PackedStringArray = []
-	# The space that holds it: a miniature's rooms are drawn in the frame round it (MapLayout.realise()).
 	var frame: StringName = layout.space_of(room)
 	if frame != MapLayout.WORLD:
 		var record: Dictionary = layout.space(frame)
@@ -476,28 +434,24 @@ static func space_line(layout: MapLayout, room: String, map: MapCatalogue = null
 			why += ", its rooms by the %s rule" % record["rule"]
 		lines.append("In the local space %s (%s), %s: %s. Level %d of it." % [record["name"], frame, why,
 			drawn_as(record), RectIndex.authored_cell(layout, room).z - int(record["front_level"])])
-		# Every way into it, its Portals (MapLayout.portals_of(), docs/tasks/archive/space-model/DESIGN.md 2.6), the front first.
 		var ways: Array = layout.portals_of(frame)
 		if ways.size() > 1:
 			lines.append("Its %d ways in: %s." % [ways.size(), "; ".join(ways.map(func(way: Dictionary) -> String: return entrance_words(layout, way)))])
-	# A group draws its rooms nowhere else (R4): they are rooms of the frame round it.
 	var group: StringName = layout.group_of(room)
 	if group != MapLayout.WORLD:
 		lines.append("In the group %s (%s): a room of %s, selected and moved with the group's %d rooms." % [layout.space(group).get("name", group), group,
-			"the world" if frame == MapLayout.WORLD else "that space", SpaceNesting.members_of(layout, group).size()])
-	for space: StringName in SpaceNesting.fronts_from(layout, room):
+			"the world" if frame == MapLayout.WORLD else "that space", SpaceRead.members_of(layout, group).size()])
+	for space: StringName in SpaceRead.fronts_from(layout, room):
 		var record: Dictionary = layout.space(space)
-		var way: String = SpaceEntries.front_stair(record)
+		var way: String = SpaceSchema.front_stair(record)
 		lines.append("%s is entered from here, %s: %s." % [record["name"],
-			"by the way %s" % way if not way.is_empty() else "to the %s" % RectIndex.side_name(SpaceEntries.front_side(record)),
-			drawn_as(record, LocalSpaceRoot.stairwell_model_of(map, visuals, record) if map != null else "")])
-	# The other ways in a space has from here, beside its front (MapLayout.portals_from()).
+			"by the way %s" % way if not way.is_empty() else "to the %s" % RectIndex.side_name(SpaceSchema.front_side(record)),
+			drawn_as(record, LocalSpaceRoot.stairwell_model_of(map, record) if map != null else "")])
 	for way: Dictionary in layout.portals_from(room):
 		if not bool(way["front"]):
 			lines.append("%s is entered from here too: %s." % [layout.space(way["space"]).get("name", way["space"]), entrance_words(layout, way)])
 	return "\n".join(lines)
 
-## One way into a space, a Portal (MapLayout.portals_of()), in words: where it leaves from, and how it is drawn.
 static func entrance_words(layout: MapLayout, way: Dictionary) -> String:
 	var how: String
 	if bool(way["front"]):
@@ -508,27 +462,23 @@ static func entrance_words(layout: MapLayout, way: Dictionary) -> String:
 		how = "a plain way (%s)" % way["by"]
 	return "%s %s %s into %s: %s" % [layout.room_name(str(way["room"])), way["room"], way["dir"], way["to"], how]
 
-## How a space is drawn from the frame it stands in, in words. `model` is the model at the stairwell
-## of a space entered by a way up or down; its icon where it is not given.
 static func drawn_as(record: Dictionary, model: String = "") -> String:
 	var shown: String = model if not model.is_empty() else str(record.get("icon", ""))
 	match str(record.get("display", "")):
 		"miniature":
-			var way: String = SpaceEntries.front_stair(record)
+			var way: String = SpaceSchema.front_stair(record)
 			if not way.is_empty():
 				return "standing %s it at %.2f, shown here as the %s at its stairwell" % ["over" if way == "up" else "under",
 					float(record["scale"]), shown]
 			return "drawn as a miniature at %.2f" % float(record["scale"])
 		"portal":
-			if not SpaceEntries.front_stair(record).is_empty():
+			if not SpaceSchema.front_stair(record).is_empty():
 				return "drawn as the %s at its stairwell" % shown
 			return "drawn as the model of a %s%s" % [record["icon"], ", inside the room it is entered from" if bool(record.get("inside", false)) else ""]
 		"legendhome":
 			return "a legend's home: nothing but a door in each side it is entered by"
 	return "hidden, with no way in"
 
-## Says which of the room's changes no longer name what they were made to. Such a change is not
-## applied -- it would land on the wrong prop -- and waits here to be dropped or kept.
 func show_stale(stale: Array[Dictionary]) -> void:
 	stale_row.visible = not stale.is_empty()
 	if stale.is_empty():
@@ -546,7 +496,6 @@ func show_stale(stale: Array[Dictionary]) -> void:
 	stale_label.text = "%d of this room's changes no longer match, and are not applied:\n%s" % [stale.size(), "\n".join(lines)]
 	(stale_row.get_child(1) as Button).disabled = not changed_any
 
-## Runs the whole file's check and says what it found, in the explorer's notice.
 func check_file() -> void:
 	var ctx: Contexts.EditorContext = editor.ctx
 	if not editor.ready_to_edit():
@@ -560,7 +509,7 @@ func check_file() -> void:
 			int(report["missing"]), ", ".join(PackedStringArray((report["rooms"] as Array).slice(0, 5)))])
 
 func show_item(room: String, item: String) -> void:
-	var is_place: bool = RoomLayout.is_place(item)
+	var is_place: bool = RoomSpots.is_place(item)
 	var data: Dictionary = editor.places(room).get(item, {}) if is_place else editor.item_of(room, item)
 	var holder: Node3D = editor.holder_for(room, item)
 	for control: Control in [pin_button, release_button, remove_button, replace_button]:
@@ -576,7 +525,7 @@ func show_item(room: String, item: String) -> void:
 	if is_place:
 		origin_label.text = "One of the room's places. " + ("Moved by hand." if bool(data.get("by_hand", false)) else "Where it has always been.")
 		if data.has("way"):
-			origin_label.text = "%s, %s: %s.\n%s" % [sentence(str(RoomWays.TITLES.get(str(data["way"]), data["way"]))),
+			origin_label.text = "%s, %s: %s.\n%s" % [sentence(str(WayShape.TITLES.get(str(data["way"]), data["way"]))),
 				way_origin_word(str(data.get("way_origin", ""))), str(data.get("way_evidence", "")),
 				"Moved by hand." if bool(data.get("by_hand", false)) else "Stands where its kind stands in this room."]
 	else:
@@ -586,13 +535,13 @@ func show_item(room: String, item: String) -> void:
 	var point := Vector3.ZERO
 	var bearing: float = 0.0
 	if is_place:
-		point = RoomLayout.point(data)
+		point = WayShape.point(data)
 		bearing = float(data.get("facing", 0.0))
 	elif holder != null:
 		point = holder.position
 		bearing = Compass.bearing_of(holder.rotation.y)
 	elif data.has("at"):
-		point = RoomLayout.point(data)
+		point = WayShape.point(data)
 		bearing = float(data.get("facing", 0.0))
 	east.value = point.x
 	north.value = -point.z
@@ -606,24 +555,22 @@ func show_item(room: String, item: String) -> void:
 	remove_button.disabled = is_place
 	replace_button.disabled = is_place
 
-## The kinds a way can be set to, with the words' own first, and which of them it is now.
 func show_way(item: String, data: Dictionary) -> void:
 	way_row.visible = item.begins_with("exit:") and data.has("way")
 	if not way_row.visible:
 		return
 	way_choice.clear()
 	var said: String = str(data.get("way_said", data["way"]))
-	way_choice.add_item("As the words say (%s)" % str(RoomWays.TITLES.get(said, said)))
+	way_choice.add_item("As the words say (%s)" % str(WayShape.TITLES.get(said, said)))
 	way_choice.set_item_metadata(0, "")
-	for kind: String in RoomWays.KINDS:
-		way_choice.add_item(sentence(str(RoomWays.TITLES.get(kind, kind))))
+	for kind: String in WayShape.KINDS:
+		way_choice.add_item(sentence(str(WayShape.TITLES.get(kind, kind))))
 		way_choice.set_item_metadata(way_choice.item_count - 1, kind)
 		if str(data.get("way_origin", "")) == "hand" and kind == str(data["way"]):
 			way_choice.select(way_choice.item_count - 1)
 	if str(data.get("way_origin", "")) != "hand":
 		way_choice.select(0)
 
-## Why a way is the kind it is, in the panel's words.
 static func way_origin_word(origin: String) -> String:
 	match origin:
 		"words": return "from the room's words"
@@ -633,7 +580,6 @@ static func way_origin_word(origin: String) -> String:
 		"hand": return "set by hand"
 	return origin
 
-## Words begun as a sentence: only the first letter raised, where capitalize() raises every word's.
 static func sentence(words: String) -> String:
 	return words.left(1).to_upper() + words.substr(1) if not words.is_empty() else words
 

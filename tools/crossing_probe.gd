@@ -125,12 +125,12 @@ func run() -> void:
 	await HeadlessWorld.settle_quiet(self, app, 3000)
 	var catalogue: MapCatalogue = app.catalogue
 	print("LOADED label=%s ms=%.0f start=%s name=%s frame=%s discovery=%s rooms=%d" % [label, ms_since(started), app.body_view.current,
-		room_name(app.body_view.current), frame_name(app.window.active_frame), str(catalogue.discovery.enabled), app.window.views.size()])
+		room_name(app.body_view.current), frame_name(app.window.active_frame), str(DiscoveryPolicy.of(catalogue).enabled), app.window.views.size()])
 	for space: String in HeadlessWorld.argument("find", "").split(",", false):
 		var record: Dictionary = catalogue.layout.space(StringName(space))
 		print("FIND %s display=%s anchor=%s(%s) entrance=%s(%s) rooms=%d parent=%s" % [space, str(record.get("display", "?")),
-			SpaceEntries.front_room(record), room_name(SpaceEntries.front_room(record)), SpaceEntries.front_into(record),
-			room_name(SpaceEntries.front_into(record)), SpaceNesting.members_of(catalogue.layout, StringName(space)).size(),
+			SpaceSchema.front_room(record), room_name(SpaceSchema.front_room(record)), SpaceSchema.front_into(record),
+			room_name(SpaceSchema.front_into(record)), SpaceRead.members_of(catalogue.layout, StringName(space)).size(),
 			frame_name(StringName(str(record.get("parent", MapLayout.WORLD))))])
 	if app.body_view.current != start:
 		app.navigator.request_room(start, true)

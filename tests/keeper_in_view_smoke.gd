@@ -27,7 +27,6 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "5", "server_id": "705", "name": "The Crown of Arnor Inn", "map_position_enu": [0, 0, 0],
 		"fields": {"terrain": ["CITY"], "mobflag": ["RENT"], "description": ["A large rectangular room."]}, "exits": {}})
-	# Its only way out, south (FIX.364: the armourer of the King's Armoury stood in the only doorway).
 	map.index_room({"room_id": "6", "server_id": "706", "name": "A Street", "map_position_enu": [0, -1, 0],
 		"fields": {"terrain": ["CITY"]}, "exits": {}})
 	map.rooms["5"]["exits"]["south"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["6"]}
@@ -43,6 +42,8 @@ func run() -> void:
 	await settle(3)
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
+	check_eq(BakedFixture.layout(map, app.overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, app.overlay), "", "the made-up map's edges are baked")
 	app.window.configure(map, app.overlay, "5")
 	link.feed([ProtocolFrames.char_name("Tester")])
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "trade": 1, "echo": true}]])

@@ -3,7 +3,7 @@
 words state (the readings' `materials.floor`, data/overlays/readings_materials.json: flagstones, cobbles, tiles, marble, planks, rushes,
 broken; earth and sand on a street) is the room's floor on EVERY terrain, in place of the terrain's paint, wherever a texture for it
 exists. Written by the bake as room_floors.json (one writer: this module, at the start of world_bake.py's planes stage, beside the
-sites and the play zones); the game only reads it (src/shared/map/room_floors.gd) and lays the floor as the record says: it decides
+sites and the play zones); the game only reads it (src/runtime/rooms/room_floors.gd) and lays the floor as the record says: it decides
 no floor of its own (the terrain-gated floor_kind / street gating of RoomMaterials is deleted; tests/test_room_floors.py forbids it).
 
 One reader of the words: stated_floor() below reads the readings' materials row (the census, bake/tools/materials_census.py, and this

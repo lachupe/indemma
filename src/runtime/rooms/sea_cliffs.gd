@@ -47,7 +47,7 @@ static func tone_of(white: bool, stone: bool = false) -> Color:
 ## whole side's, built once (build()).
 static func applies(view: MapRoomView, side: int, door: bool) -> bool:
 	return not door and view._catalogue != null and view._overlay != null \
-		and MapPresentation.sea_cliff(view._catalogue, view._overlay, view.id, side)
+		and BakedRooms.on_side(view._catalogue, view.id, "sea_cliff", side)
 
 ## How far under this room's floor the sea beside its side `side` lies (negative), in the room's frame: in an instance's
 ## frame the frame's sea (SeaLevel.of_room()); in the world the floor of the rooms of water across that side, else of any
@@ -58,22 +58,22 @@ static func sea_drop(view: MapRoomView, side: int) -> float:
 	var frame: StringName = layout.frame_of(view.id)
 	var drop: float = NAN
 	if frame != MapLayout.WORLD:
-		var level: float = SeaLevel.of_room(catalogue, view.id, view._overlay)
+		var level: float = SeaRead.of_room(catalogue.layout, view.id)
 		if not is_nan(level):
-			drop = level - SeaLevel.floor_in_frame(layout, view.id, frame)
+			drop = level - SpaceRead.floor_in_frame(layout, view.id, frame)
 	else:
-		drop = SeaLevel.water_drop_across(catalogue, view.id, side)
+		drop = SeaRead.water_drop_across(catalogue, view.id, side)
 		if is_nan(drop):
-			var own: float = SeaLevel.world_floor(layout, view.id)
+			var own: float = SpaceRead.world_floor(layout, view.id)
 			var lowest: float = MapTerrain.water_beside(catalogue, view.id)
 			if lowest == INF or is_nan(lowest):
 				var cell: Vector3i = view.cell()
 				var beyond: Vector3i = cell + Grid.OFFSETS[side]
-				lowest = TerrainFacts.land_drawn(layout, Vector2(beyond.x, beyond.y))
+				lowest = GroundHeight.land_drawn(layout, Vector2(beyond.x, beyond.y))
 			if lowest != INF and not is_nan(lowest):
 				drop = lowest - own
 	if is_nan(drop):
-		drop = -SeaLevel.SEA_DROP
+		drop = -GroundKinds.SEA_DROP
 	return minf(drop, -LEAST_DROP)
 
 ## The face of side `side` into `surface` (RoomSides.build_side()), and the boulders at its foot. On a piece of a side (`segment`, its
@@ -95,7 +95,7 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 		var along: float = -Grid.SIZE * 0.5 + c * STEP
 		var edge: Vector3 = normal * (Grid.SIZE * 0.5 - TUCK) + tangent * along
 		var spot: Vector2 = origin + Vector2(edge.x, edge.z)
-		var top: float = GroundHeight.in_room(view, edge)
+		var top: float = DrawnGround.in_room(view, edge)
 		# A ragged lip: the floor's edge standing up a little here and there, by a quick field.
 		var lip: float = LIP * clampf(RoomHedges.hedge_noise(spot * 0.7 + Vector2(3.1, -7.7)) * 0.9 + 0.3, 0.0, 1.0)
 		# How far the face juts out, by a slow field and a quick one, more lower down.
@@ -216,7 +216,7 @@ static func edge_rocks(view: MapRoomView, holder: Node3D, side: int, key: String
 			var native: Vector3 = mesh.get_aabb().size.max(Vector3.ONE * 0.01)
 			node.scale = Vector3.ONE * (size / maxf(native.x, native.z))
 			node.rotation = Vector3(rng.randf_range(-0.15, 0.15), rng.randf_range(0.0, TAU), rng.randf_range(-0.15, 0.15))
-			node.position = at + Vector3.UP * (GroundHeight.in_room(view, at) - size * 0.2)
+			node.position = at + Vector3.UP * (DrawnGround.in_room(view, at) - size * 0.2)
 			node.material_override = view.shaded_material(mesh, rng.randi() % view.SHADES.size(), tone_of(white, true), true)
 			DrawReach.none(node)
 			holder.add_child(node, true)

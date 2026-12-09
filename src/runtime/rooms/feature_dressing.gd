@@ -1,39 +1,13 @@
 class_name FeatureDressing
 extends RefCounted
 
-# The feature catalogue's dressing drawn on the land (docs/tasks/archive/height-field/features.md, "How a client drawer would use it";
-# the user, 2026-10-20: the map enriched with what the words describe, more in the mountains): the boulders, boulder fields,
-# scree, outcrops, spires, ruined walls, standing stones, thickets and lone trees a room's `layer: dressing` entries name, and
-# where the room has a cliff face on that side, its overhang or arch (not cave mouths: KINDS). Read through MapOverlay.features() (the
-# generated data/world/features.json.gz, FeatureLayer); nothing here reads words.
-#
-# The rules, each from the design note:
-# - Never on a stand area or a walk: every piece goes through TerrainDressing's placing rules (add(), fits(): the active
-#   area, its ways and the room's roads; RoomExits.in_stairwell()) and then TerrainDressing.lay_groups()' keep-outs (a miniature's
-#   buildings, a cliff's cut floor), as the terrain's own scatter does.
-# - `side` puts it in the band along that side (beyond the active area), `here` anywhere the room's border draw allows.
-# - Stable per room: every random choice from the entry's `seed`.
-# - Density by terrain class: the words say what, the class how many (COUNTS).
-# - Skipped: doors and secret exits (other systems draw them), `trust: doubted`, `prop_drawn` (the props layer draws them),
-#   a side the readings' side kinds draw as a band (SideKindBands, the sea cliffs) or a waterfall falls over, and `needs_face`
-#   kinds where the room has no cliff face to set them against (they never float), and the boulders, boulder fields and scree of a
-#   room in a hand's massif (OFF_MASSIFS: its land's cut faces are the rock).
-# - Discovery: a room not drawn builds nothing (MapCatalogue.drawn()).
-# On as shipped (wanted()); Game > Settings > Graphics > Land features turns it off, INDEMMA_FEATURE_DRESSING=1|0 for one run.
 
 const ENV: String = "INDEMMA_FEATURE_DRESSING"
-## The batches' names start so (TerrainDressing.lay_groups()), and the room keeps what was drawn under DRAWN.
 const BATCH_PREFIX: String = "Feature_"
 const DRAWN: StringName = &"feature_dressing"
 
-## The kinds this drawer draws. Doors and secret exits are the doors' and the hidden exits'.
-## Not cave mouths (2026-10-21): one an exit names is the cave's own entrance, which the doors and the cave rule draw (112045's
-## Dry Cave), and one only the words name has no fitting model yet (docs/current/assets-and-models.md, "The things database"): the cave
-## kit's brow alone floated over open ground.
 const KINDS: Array[String] = ["boulder", "boulder_field", "scree", "outcrop", "spire", "ruined_wall", "standing_stones",
 	"thicket", "lone_tree", "overhang", "arch"]
-## How many pieces a kind takes by the room's terrain class, [least, most]: the words say what, the class how many.
-## Others take DEFAULT_COUNTS.
 const COUNTS: Dictionary = {
 	"boulder": {"MOUNTAINS": [3, 7], "HILLS": [2, 4], "": [1, 3]},
 	"boulder_field": {"MOUNTAINS": [6, 10], "HILLS": [4, 7], "": [3, 5]},
@@ -44,41 +18,30 @@ const COUNTS: Dictionary = {
 	"ruined_wall": {"": [3, 5]},
 }
 const DEFAULT_COUNTS: Array = [1, 1]
-## Scree lies on slopes: drawn in these terrains, elsewhere only on a room whose ground is shaped (relief).
 const SLOPES: Array[String] = ["MOUNTAINS", "HILLS"]
-## Where a side's pieces stand: this far from the middle toward the side (units, the room -8..8).
 const SIDE_BAND: Vector2 = Vector2(4.4, 7.3)
-## How far out a piece against a cliff face stands.
 const FACE_OUT: float = 6.6
-## The kinds left off a hand's massif (GroundHeight.massif_style(), FEAT.71): its tops and faces are the land's own rock (the user at
-## 8237 Trail over a Mountain Top: "There is no need to add boulders").
 const OFF_MASSIFS: Array[String] = ["boulder", "boulder_field", "scree"]
-## A face: the ground beyond a side this much higher (or lower, for an arch) than inside it, read from FACE_SAMPLE.x to
-## FACE_SAMPLE.y out from the middle, at the middle of the side and FACE_ALONG either way along it.
 const FACE_RISE: float = 2.0
 const FACE_SAMPLE: Vector2 = Vector2(5.0, 10.5)
 const FACE_ALONG: float = 4.0
-## Draws for a place that fits before a piece is given up.
 const TRIES: int = 6
-## The compass sides as room-local directions (Grid.SIDES' order and the diagonals): north is -z, east +x.
 const DIRECTIONS: Dictionary = {
 	"west": Vector2(-1, 0), "north": Vector2(0, -1), "east": Vector2(1, 0), "south": Vector2(0, 1),
 	"northwest": Vector2(-1, -1), "northeast": Vector2(1, -1), "southeast": Vector2(1, 1), "southwest": Vector2(-1, 1),
 }
 
-## Whether rooms built from now on draw the dressing: INDEMMA_FEATURE_DRESSING=1|0 wins, then the Graphics row.
 static func wanted() -> bool:
 	var asked: String = OS.get_environment(ENV)
 	if asked == "1" or asked == "0":
 		return asked == "1"
 	return GraphicsSettings.live_land_features()
 
-## The room's entries this drawer draws, in the catalogue's order, the rules above applied (not yet the placing rules).
 static func entries_for(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Dictionary]:
 	var chosen: Array[Dictionary] = []
 	if overlay == null or catalogue == null or not catalogue.rooms.has(room.id) or not catalogue.drawn(room.id):
 		return chosen
-	var layer: FeatureLayer = overlay.features()
+	var layer: FeatureLayer = FeatureLayer.of(catalogue)
 	if not layer.loaded:
 		return chosen
 	var entries: Array = layer.entries_of(OverlayKeys.stable_key(catalogue, room.id))
@@ -111,33 +74,23 @@ static func entries_for(room: MapRoomView, catalogue: MapCatalogue, overlay: Map
 		chosen.append(entry)
 	return chosen
 
-## Whether the room's own bridge is the arch its words name (MAPEDIT.26, the user, 2026-10-25, of the Natural Bridge over a
-## Fissure, 17898: "remove the archway from the room though. The bridge is the archway"): a room with a bridge prop
-## (a reading or the words') takes no separate arch of the dressing, a rock arch beside the bridge that is the arch; nor does
-## a room under a deck (LayoutLand.deck_over(): 13812 in the same cell, "natural bridge several dozen feet"), whose arch is
-## that deck.
 static func bridge_is_the_arch(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	if catalogue.layout != null and not LayoutLand.deck_over(catalogue.layout, id).is_empty():
+	if catalogue.layout != null and not catalogue.layout.ground.deck_over(id).is_empty():
 		return true
 	for item: Dictionary in overlay.room_items(catalogue, id, false):
-		if RoomProps.kind_of(str(item["prop"])) == "bridge":
+		if PropNames.kind_of(str(item["prop"])) == "bridge":
 			return true
 	return false
 
-## Whether the props layer draws the entry already (`prop_drawn`: the props' kinds, or true).
 static func drawn_by_props(entry: Dictionary) -> bool:
 	var value: Variant = entry.get("prop_drawn")
 	if value is Array:
 		return not (value as Array).is_empty()
 	return value != null and value != false and str(value) != ""
 
-## Plants the room's entries into `groups` (piece -> placements, as TerrainDressing's own draws), through the placing rules,
-## and keeps on the room what each drew (DRAWN: kind, side, seed, trust, source, quote, pieces). Called inside
-## TerrainDressing.build_details(), whose roads fits() keeps off. Returns how many pieces were planted.
 static func dress(groups: Dictionary[String, Array], room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> int:
 	var drawn: Array[Dictionary] = []
 	var total: int = 0
-	# What stands against a face stays off the distance dial (DialRanks.FIXED).
 	var fixed: Array = []
 	var faces: Vector4 = Vector4.ZERO
 	var faces_read: bool = false
@@ -170,10 +123,6 @@ static func dress(groups: Dictionary[String, Array], room: MapRoomView, catalogu
 	room.set_meta(DialRanks.FIXED, fixed)
 	return total
 
-## How far a face rises beyond each of the room's sides (west, north, east, south; negative where the ground falls away), from
-## the land itself: the ground just beyond the side against the ground inside the side's band, at three places along it. The
-## land is the release bake's height field, whose cliffs are its own steep slopes rather than marked sides (planes and faces);
-## a room the land does not hold reads its marked cliff sides (MapRoomView.cliff_facts()) as faces both ways.
 static func face_rises(room: MapRoomView, catalogue: MapCatalogue) -> Vector4:
 	var rises := Vector4.ZERO
 	if room.miniature:
@@ -183,7 +132,6 @@ static func face_rises(room: MapRoomView, catalogue: MapCatalogue) -> Vector4:
 	if room.has_meta(Placement.LAND):
 		ground = Placement.view_ground(room)
 	elif layout != null and layout.ground != null and layout.ground.has_land() and layout.frame_of(room.id) == MapLayout.WORLD:
-		# A view no window placed yet (a test, a report): the land through the room's own transform, as the window's would be.
 		ground = Placement.ground_through(layout, Vector3i.ZERO, RectIndex.room_transform(layout, room.id))
 	else:
 		var cliffs: Vector4 = RoomFaces.cliff_facts(room, catalogue)[0]
@@ -201,9 +149,6 @@ static func face_rises(room: MapRoomView, catalogue: MapCatalogue) -> Vector4:
 		rises[side] = (beyond - inside) / 3.0
 	return rises
 
-## The side a face kind stands against: the entry's own where a face fits it there, for `here` (and `up`) the side whose face
-## rises most; "" where there is none (it never floats). An overhang and a cave mouth need rock rising beyond the side (a brow
-## over the room, a mouth into the hill); an arch a face either way.
 static func face_side(rises: Vector4, side: String, kind: String) -> String:
 	var at: int = Grid.SIDES.find(side)
 	if at >= 0:
@@ -219,7 +164,6 @@ static func face_side(rises: Vector4, side: String, kind: String) -> String:
 static func face_fits(rise: float, kind: String) -> bool:
 	return absf(rise) >= FACE_RISE if kind == "arch" else rise >= FACE_RISE
 
-## How many placements each group holds now, for keep_clear() and the count of what an entry planted.
 static func sizes_of(groups: Dictionary[String, Array]) -> Dictionary:
 	var sizes: Dictionary = {}
 	for group: String in groups:
@@ -232,9 +176,6 @@ static func count_of_sizes(sizes: Dictionary) -> int:
 		count += int(sizes[group])
 	return count
 
-## Takes off what an entry just planted (past `before`) where it would stand, by its own reach, on a way up or down (its stair,
-## ladder or climb and the floor before it), a space's footprint in the room (RoomExits.in_stairwell()), or past the room's edge:
-## the placing rules test a cluster's or a ring's middle, this every piece.
 static func keep_clear(groups: Dictionary[String, Array], room: MapRoomView, before: Dictionary) -> void:
 	for group: String in groups:
 		var placed: Array = groups[group]
@@ -257,7 +198,6 @@ static func count_of(groups: Dictionary[String, Array]) -> int:
 		count += (groups[group] as Array).size()
 	return count
 
-## How many pieces `kind` takes in this room: the entry's `count` "one" one, else drawn between the terrain class's bounds.
 static func pieces_of(kind: String, terrain: String, entry: Dictionary, rng: RandomNumberGenerator) -> int:
 	var bounds: Array = DEFAULT_COUNTS
 	var by_class: Dictionary = COUNTS.get(kind, {})
@@ -268,7 +208,6 @@ static func pieces_of(kind: String, terrain: String, entry: Dictionary, rng: Ran
 	var most: int = int(bounds[1]) + (1 if str(entry.get("count", "")) == "many" else 0)
 	return rng.randi_range(int(bounds[0]), most)
 
-## A place for a piece: in `side`'s band, or anywhere the room's border draw puts it for `here` (and up, down).
 static func point_for(room: MapRoomView, rng: RandomNumberGenerator, side: String) -> Vector3:
 	if DIRECTIONS.has(side):
 		var toward: Vector2 = DIRECTIONS[side]
@@ -279,7 +218,6 @@ static func point_for(room: MapRoomView, rng: RandomNumberGenerator, side: Strin
 		return Vector3(toward.x * out + toward.y * along, 0.0, toward.y * out + toward.x * along)
 	return TerrainDressing.lean_point(room.get_meta(TerrainDressing.BORDER_OPEN, []), rng, 7.2)
 
-## A place `radius` round off the room's active area and its ways (RoomArea) and no stairwell, or Vector3.INF after TRIES draws.
 static func free_point(room: MapRoomView, rng: RandomNumberGenerator, side: String, radius: float) -> Vector3:
 	for draw: int in range(TRIES):
 		var point: Vector3 = point_for(room, rng, side)
@@ -287,8 +225,6 @@ static func free_point(room: MapRoomView, rng: RandomNumberGenerator, side: Stri
 			return point
 	return Vector3.INF
 
-## `count` stones from `pool` gathered round `centre`, thickest and biggest in the middle and thinning out to `spread`, each
-## drawn again (up to TRIES) where it would stand on the active area or a way, a stairwell or past the room's edge.
 static func cluster(groups: Dictionary[String, Array], room: MapRoomView, rng: RandomNumberGenerator, centre: Vector3,
 		spread: float, count: int, pool: Array[String], height: float) -> void:
 	for i: int in range(count):
@@ -303,27 +239,21 @@ static func cluster(groups: Dictionary[String, Array], room: MapRoomView, rng: R
 			TerrainDressing.strew(groups, pool[rng.randi() % pool.size()], point, width, rng.randf_range(0.0, TAU))
 			break
 
-## A size from the entry's `size` (units) where it gives one, clamped to what a room holds.
 static func size_of(entry: Dictionary, field: String, otherwise: float, least: float, most: float) -> float:
 	var size: Variant = entry.get("size", {})
 	var value: Variant = (size as Dictionary).get(field) if size is Dictionary else null
 	return clampf(float(value) if OverlaySchema.finite_number(value) else otherwise, least, most)
 
-## The first of `pieces` whose mesh is here, else `otherwise`.
 static func present(pieces: Array[String], otherwise: String) -> Array[String]:
 	var found: Array[String] = NatureKit.present(pieces)
 	return found if not found.is_empty() else ([otherwise] as Array[String])
 
-## The pieces draw_entry() names of its own: a spire's stones, a ruined wall's fragments, the standing stones.
 const SPIRE_PIECES: Array[String] = ["towers_rock_spire_narrow", "towers_rock_spire_slender", "towers_rock_spire_tall_single",
 	"towers_rock_spire_needle"]
 const RUINED_WALL_PIECES: Array[String] = ["mossy_wall_fragment_low", "mossy_wall_fragment_stepped", "mossy_wall_fragment_high"]
 const STANDING_STONE_PIECES: Array[String] = ["menhir"]
-## The rock pools draw_entry() picks from (NatureKit.pick()).
 const POOLS: Array[String] = ["boulders", "scree", "crags"]
 
-## Every piece the dressing may stand of any entry (draw_entry()), its rock pools whole: what KitWarmer asks for ahead of a
-## room the feature catalogue dresses (dresses()), so that its first crag is not read on the main thread.
 static func warm_pieces() -> Array[String]:
 	var found: Array[String] = []
 	found.append_array(SPIRE_PIECES)
@@ -333,11 +263,10 @@ static func warm_pieces() -> Array[String]:
 		found.append_array(NatureKit.pool(name))
 	return found
 
-## Whether the feature catalogue has a dressing entry for room `id` (entries_for()'s first reads, without a view).
 static func dresses(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	if overlay == null or catalogue == null or not catalogue.rooms.has(id) or not wanted():
 		return false
-	var layer: FeatureLayer = overlay.features()
+	var layer: FeatureLayer = FeatureLayer.of(catalogue)
 	if not layer.loaded:
 		return false
 	for value: Variant in layer.entries_of(OverlayKeys.stable_key(catalogue, id)):
@@ -359,8 +288,6 @@ static func draw_entry(groups: Dictionary[String, Array], room: MapRoomView, rng
 				if at != Vector3.INF:
 					TerrainDressing.strew(groups, pool[rng.randi() % pool.size()], at, size, rng.randf_range(0.0, TAU))
 		"boulder_field", "scree":
-			# Gathered round a centre, thickest in the middle and thinning out (TerrainDressing.thicket(), lying), a second
-			# patch where there are many: a field, not stones spaced like planted rows.
 			var field: bool = kind == "boulder_field"
 			var pool: Array[String] = TerrainDressing.pool_or(NatureKit.pick("boulders" if field else "scree", rng, 3),
 				["boulder", "rock"] if field else NatureKit.UNDERGROWTH["stones"])
@@ -373,8 +300,6 @@ static func draw_entry(groups: Dictionary[String, Array], room: MapRoomView, rng
 					continue
 				cluster(groups, room, rng, centre, spread, ceili(float(count) / float(patches)), pool, height)
 		"outcrop", "spire":
-			# A crag is a group of rock, a tall piece with lower ones leaning on it (TerrainDressing.dress_high_country());
-			# a spire one tall narrow stone.
 			var spire: bool = kind == "spire"
 			var tall: float = size_of(entry, "h", 6.0 if spire else 3.0, 2.0, TerrainDressing.MAX_TREE_HEIGHT)
 			var width: float = size_of(entry, "w", tall * (0.35 if spire else 0.7), 1.0, 3.0)
@@ -390,13 +315,10 @@ static func draw_entry(groups: Dictionary[String, Array], room: MapRoomView, rng
 					TerrainDressing.crag(groups, crags[rng.randi() % crags.size()], at + lean, width * rng.randf_range(0.7, 1.1),
 						tall * (1.0 - 0.3 * piece) * rng.randf_range(0.85, 1.15), yaw + piece * 1.9)
 		"ruined_wall":
-			# Broken masonry along a short wandering line: a built thing, so it runs straight-ish, but stepped, with gaps.
 			var pieces: Array[String] = present(RUINED_WALL_PIECES, "rock_flat")
 			var start: Vector3 = free_point(room, rng, side, 0.6)
 			if start == Vector3.INF:
 				return
-			# Along the nearer edge of the room, away from the middle (the active area keeps the rest clear), from near the
-			# cross so the run has the corner's length.
 			var by_x_edge: bool = absf(start.x) > absf(start.z)
 			var run: Vector2 = Vector2(0.0, signf(start.z)) if by_x_edge else Vector2(signf(start.x), 0.0)
 			var near: float = rng.randf_range(3.2, 4.2)
@@ -411,8 +333,6 @@ static func draw_entry(groups: Dictionary[String, Array], room: MapRoomView, rng
 				if absf(at.x) > 7.4 or absf(at.z) > 7.4:
 					break
 				if rng.randf() > 0.2:
-					# Stood up by its height, its footprint the wall's thickness rather than its length (a wall runs past the
-					# reach a boulder may have).
 					var piece: String = pieces[rng.randi() % pieces.size()]
 					var scale: float = NatureKit.scale_for(piece, height * rng.randf_range(0.55, 1.0))
 					TerrainDressing.add(groups, piece, at, Vector3.ONE * scale, heading - PI * 0.5 + rng.randf_range(-0.12, 0.12),
@@ -420,7 +340,6 @@ static func draw_entry(groups: Dictionary[String, Array], room: MapRoomView, rng
 				heading += rng.randf_range(-0.15, 0.15)
 				at += Vector3(sin(heading), 0.0, cos(heading)) * rng.randf_range(1.4, 1.9)
 		"standing_stones":
-			# A loose ring or a short row of tall stones, each leaning a little its own way.
 			var stones: Array[String] = present(STANDING_STONE_PIECES, "outcrop")
 			var centre: Vector3 = free_point(room, rng, side, 1.8)
 			if centre == Vector3.INF:
@@ -448,9 +367,6 @@ static func draw_entry(groups: Dictionary[String, Array], room: MapRoomView, rng
 			if at != Vector3.INF:
 				TerrainDressing.plant(groups, piece, at, height, rng.randf_range(0.0, TAU))
 		"overhang":
-			# Rock jutting out over the room from the face on `side`: a tall crag against the face, a second one leaning on it
-			# and a third laid across the two, standing out toward the room. Every piece stands on the one under it or on the
-			# ground (nothing floats: the cave kit's brow, made to sit on a cave wall 3.25 up, hung in the air on open ground).
 			var toward: Vector2 = DIRECTIONS[side]
 			var crags: Array[String] = TerrainDressing.pool_or(NatureKit.pick("crags", rng, 2), ["outcrop", "outcrop_b"])
 			var tall: float = size_of(entry, "h", 3.4, 2.4, 5.0)
@@ -462,13 +378,11 @@ static func draw_entry(groups: Dictionary[String, Array], room: MapRoomView, rng
 			var yaw: float = atan2(-toward.x, -toward.y)
 			TerrainDressing.crag(groups, crags[0], at, width, tall, yaw)
 			TerrainDressing.crag(groups, crags[crags.size() - 1], at + inward * width * 0.35, width * 0.8, tall * 0.7, yaw + 1.9)
-			# The jutting top: a flat slab of the same rock set on the two, its far edge out over the room.
 			var slab: String = "rock_flat" if NatureKit.has("rock_flat") else crags[0]
 			var across: float = width / maxf(NatureKit.radius_of(slab) * 2.0, 0.01)
 			TerrainDressing.add(groups, slab, at + inward * width * 0.55 + Vector3.UP * tall * 0.62,
 				Vector3(across, 0.6 / maxf(NatureKit.height_of(slab), 0.01), across), yaw, minf(width * 0.5, TerrainDressing.MAX_FOOTPRINT))
 		"arch":
-			# The cave kit's arch of rock, standing on the ground against the face on `side`, turned to face the room.
 			if not NatureKit.has("arch"):
 				return
 			var toward: Vector2 = DIRECTIONS[side]
@@ -477,6 +391,5 @@ static func draw_entry(groups: Dictionary[String, Array], room: MapRoomView, rng
 				* (1.0 if rng.randf() < 0.5 else -1.0)
 			var at := Vector3(toward.x * FACE_OUT + toward.y * along, 0.0, toward.y * FACE_OUT + toward.x * along)
 			var scale: float = width / maxf(NatureKit.radius_of("arch") * 2.0, 0.001)
-			# Its footprint is its depth against the face, not its width along it.
 			TerrainDressing.add(groups, "arch", at, Vector3.ONE * scale, atan2(-toward.x, -toward.y),
 				minf(width * 0.25, TerrainDressing.MAX_FOOTPRINT))

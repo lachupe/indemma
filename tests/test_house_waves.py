@@ -44,6 +44,30 @@ class Place(unittest.TestCase):
         self.assertTrue(w.place_of(["1"], {"1": (0, 0, 0)}, {"1": ("space:x", ["1", "9"])})[2])
 
 
+class Standing(unittest.TestCase):
+    ROOMS = {"1": {"exits": [("north", ["2"], []), ("south", ["3"], [])]}, "2": {"exits": [("south", ["1"], [])]}, "3": {"exits": [("north", ["1"], [])]}}
+
+    def test_the_census_takes_the_bake_s_fit(self):
+        from bake.sides import door_models
+        cabin = w.model_path("Small_Cabin")
+        front = {"room": "1", "dir": "north", "to": "2", "door": False}
+        ways = [("1", "north", "2"), ("1", "south", "3")]
+        self.assertEqual(w.standing(cabin, ("2", "south"), ["1"], self.ROOMS), door_models.fit(cabin, front, ways, "1", door_models.family(cabin)))
+
+    def test_a_model_stands_only_with_a_doorway_on_every_exit_side(self):
+        from bake import model_doors
+        cabin = w.model_path("Small_Cabin")
+        one_way = {"1": {"exits": self.ROOMS["1"]["exits"][:1]}}
+        self.assertEqual(w.standing(cabin, ("2", "south"), ["1"], one_way)["model"], cabin)
+        through = w.standing(cabin, ("2", "south"), ["1"], self.ROOMS)
+        offered = model_doors.doorways(through["model"]) if through["model"] else {}
+        self.assertTrue(not through["model"] or {"front", "back"} <= set(offered), through)
+
+    def test_a_type_is_named_by_its_file(self):
+        self.assertEqual(w.type_named(w.model_path("Small_Cabin")), "Small_Cabin")
+        self.assertEqual(w.type_named("res://assets/props/none/Nothing.glb"), "")
+
+
 class Type(unittest.TestCase):
     def test_what_has_no_name_says_why(self):
         self.assertEqual(w.type_of(row(names=[""]), "", "")[0], "")

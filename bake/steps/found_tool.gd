@@ -3,7 +3,7 @@ extends RefCounted
 # The logic of tools/found.gd (docs/current/map-knowledge.md, "The found layer"; TODO R.4): the found tool, which runs the
 # space rules and the facts once, offline, and keeps what they found as shipped data in data/overlays/found.json, so
 # that a load can read it instead of finding it again (landing 4). Only this tool writes found.json; FoundLayer
-# (src/shared/map/found_layer.gd) holds the file's format, the matcher that keeps a space's id from run to run and the diff.
+# (bake/layout/found_layer.gd) holds the file's format, the matcher that keeps a space's id from run to run and the diff.
 #
 #   run [--steps=1-5] [--scores]    steps 1-5 of the design: (1) the keys, every room by the key that outlasts an
 #                                   export (OverlayKeys.stable_key()), every space by today's id as a file writes it
@@ -96,7 +96,8 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
     [--layers=A,B] [--dir=PATH] [--people=FILE] [--json] COMMAND
   (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
-  land                                    (needs --map; the answers on the bake folder's land, into its found_land.json)
+  land                                    (needs --map; the answers on the bake folder's land, into its found_land.json, then layout.json)
+  layout                                  (needs --map; the layout the game draws, laid out on the bake folder, into its layout.json)
   review [--type=T] [--rule=S-8] [--flag=F] [--json]
   accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
   reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
@@ -206,6 +207,8 @@ func main(arguments: PackedStringArray) -> Dictionary:
 			return decide(verb, rest, options)
 		"land":
 			return land(str(options.get("--map", "")))
+		"layout":
+			return layout_only(str(options.get("--map", "")))
 		"status":
 			return status(str(options.get("--map", "")))
 		"bake-input":
@@ -242,11 +245,11 @@ func load_map(map_path: String) -> String:
 		_parsed = catalogue
 		_parsed_path = map_path
 		say("found: the map read in %.1f s" % ((Time.get_ticks_msec() - started) / 1000.0))
-	overlay = MapOverlay.new()
+	overlay = RoomLook.adopt(MapOverlay.new())
 	for path: String in layer_paths:
 		if not FileAccess.file_exists(path):
 			return "Layer not found: " + path
-	if not OverlayIO.load_files(overlay, layer_paths, catalogue, false):
+	if not OverlayMerge.load_files(overlay, layer_paths, catalogue, false):
 		return overlay.error
 	return ""
 
@@ -342,7 +345,7 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		if not taken.has(today):
 			return today
 		return SpaceIds.mint(find_name(finds[today]), taken)
-	var matched: Dictionary = FoundLayer.match_ids(finds, stored, reserved, mint if v4 else Callable())
+	var matched: Dictionary = FoundMatch.match_ids(finds, stored, reserved, mint if v4 else Callable())
 	var next: Dictionary = stored.duplicate(true)
 	next["spaces"] = FoundLayer.renamed(kept_frames(finds, today, matched, stored.get("spaces", {})), matched)
 	carry_numbers(next["spaces"], stored.get("spaces", {}), layers)
@@ -368,12 +371,12 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	# What the placement answers (the `land` verb) read of the layers: every statement, kept here as `layers.placements`
 	# for `refresh`, which finds the folder found.json was made from by it. No land is read by a run.
 	layers_said["placements"] = FoundLayer.placement_inputs(overlay.data)
-	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
+	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(RuleSettings.of_map(catalogue)),
 		"layers": layers_said, "steps": steps})
 	var moves_ms: int = Time.get_ticks_msec() - moves_started
 	census = census_of(next, matched)
 	var made: Variant = (next["found"] as Dictionary).get("made")
-	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
+	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(RuleSettings.of_map(catalogue)),
 		"layers": layers_said, "steps": steps, "census": census, "made": made})
 	var invalid: String = FoundLayer.validate(JsonFile.whole_numbers(next))
 	if not invalid.is_empty():
@@ -631,7 +634,7 @@ func way_kinds() -> Dictionary:
 		var kinds: Dictionary = {}
 		for direction: String in ["up", "down"]:
 			if exits.has(direction) and not RoomWays.far_end(catalogue, id, direction).is_empty():
-				kinds[direction] = str(RoomWays.derive(catalogue, id, direction).get("kind", ""))
+				kinds[direction] = str(RoomWays.derive(catalogue, id, direction, overlay).get("kind", ""))
 		if not kinds.is_empty():
 			result[key(id)] = kinds
 	return result
@@ -639,12 +642,10 @@ func way_kinds() -> Dictionary:
 ## Step 2: the maze rooms, every room with a RANDOM exit (the user, 2026-10-01: the mist's definition).
 func maze_rooms() -> Array:
 	var result: Array = []
+	var rule: MazeRule = MazeRule.of(catalogue)
 	for id: String in catalogue.rooms:
-		var exits: Dictionary = catalogue.rooms[id].get("exits", {})
-		for direction: Variant in exits:
-			if exits[direction] is Dictionary and "RANDOM" in (exits[direction] as Dictionary).get("flags", []):
-				result.append(key(id))
-				break
+		if rule.is_maze(id):
+			result.append(key(id))
 	result.sort()
 	return result
 
@@ -706,6 +707,7 @@ func land_holder() -> MapLayout:
 			sampler = _surface.height_at
 	if sampler.is_valid():
 		_holder = MapLayout.new(catalogue)
+		GroundChoice.of(_holder)
 		LayoutLand.set_land(_holder, sampler)
 	return _holder
 
@@ -732,7 +734,7 @@ func lay_out_from(next: Dictionary, land: bool, search: bool, answers: Dictionar
 	overlay.found_land = kept_land
 	return laid
 
-## The run's own spaces (`rules`) under the ids `matched` (FoundLayer.match_ids() in run()) gave them, every `parent_id`
+## The run's own spaces (`rules`) under the ids `matched` (FoundMatch.match_ids() in run()) gave them, every `parent_id`
 ## with them: what the reference layout is laid out from (TODO FIX.88). The rules name a space by today's anchor
 ## (`<prefix>:<anchor key>`); the file, and so every hand statement written since the first run (a rejection of
 ## `keep:mume:8041985`, a `frame`, a hand entry laid over a rule's space), names it by the id the matcher keeps for it.
@@ -1161,7 +1163,7 @@ func land(map_path: String) -> Dictionary:
 	var searched: LayoutPipeline.LayoutResult = land_search(stored)
 	if not searched.error.is_empty():
 		return refusal("found land could not lay the map out on the land: " + searched.error)
-	var answers: Dictionary = FoundLayer.placements(searched.layout, portable_id)
+	var answers: Dictionary = FoundMatch.placements(searched.layout, portable_id)
 	# Only the spaces found.json holds, as found.json's `placed` always did: a space only a hand's layer states is searched at load.
 	for id: Variant in answers.keys():
 		if not (stored.get("spaces", {}) as Dictionary).has(id):
@@ -1174,8 +1176,28 @@ func land(map_path: String) -> Dictionary:
 	DirAccess.make_dir_recursive_absolute(land_dir)
 	if FoundLayer.write_land(land_dir, file) != OK:
 		return refusal("Could not write " + land_dir.path_join(FoundLayer.LAND_FILE))
-	return {"code": DONE, "out": "found land: %d fits, searched on the land %s; every one read back from the stored form is the search's; %s (%.1f s)\n" % [
-		answers.size(), str(file["land"]), land_dir.path_join(FoundLayer.LAND_FILE), (Time.get_ticks_msec() - started) / 1000.0], "err": ""}
+	var laid_out: String = write_layout(map_path)
+	if not laid_out.is_empty():
+		return refusal(laid_out)
+	return {"code": DONE, "out": "found land: %d fits, searched on the land %s; every one read back from the stored form is the search's; %s and %s (%.1f s)\n" % [
+		answers.size(), str(file["land"]), land_dir.path_join(FoundLayer.LAND_FILE), BakedLayout.path_in(land_dir), (Time.get_ticks_msec() - started) / 1000.0], "err": ""}
+
+func layout_only(map_path: String) -> Dictionary:
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
+		return failure("found layout needs --map=<a map seed folder>")
+	var why: String = write_layout(map_path)
+	if not why.is_empty():
+		return refusal(why)
+	return {"code": DONE, "out": "found layout: %s\n" % BakedLayout.path_in(land_dir), "err": ""}
+
+func write_layout(map_path: String) -> String:
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, OverlaySchema.GAME_OVERLAY)
+	if not laid.error.is_empty():
+		return "found land could not lay the map out as the game draws it: " + laid.error
+	var why: String = BakedLayout.write(laid.catalogue, land_dir)
+	if not why.is_empty():
+		return why
+	return OverlayBake.write(laid.overlay, laid.catalogue, land_dir)
 
 ## The map laid out on the land from the file `file` (found_land.json as written): every fit answer (to the bit) must be the
 ## search's. The differences, "" lines none.
@@ -1227,7 +1249,7 @@ func bake_layout(map_path: String) -> LayoutPipeline.LayoutResult:
 	if not FileAccess.file_exists(spaces_path):
 		stack.erase(spaces_path)
 	var layers := MapOverlay.new()
-	if not OverlayIO.load_files(layers, stack, catalogue, false):
+	if not OverlayMerge.load_files(layers, stack, catalogue, false):
 		failed.error = layers.error
 		return failed
 	var options := LayoutPipeline.Options.new()
@@ -1365,7 +1387,7 @@ func status(map_path: String) -> Dictionary:
 			var error: String = load_map(map_path)
 			if not error.is_empty():
 				return failure(error)
-			var state: Dictionary = FoundLayer.check(found, RulesHash.stamp(catalogue.rule_settings))
+			var state: Dictionary = FoundLayer.check(found, RulesHash.stamp(RuleSettings.of_map(catalogue)))
 			var inputs: String = SpaceRulesLoad.fingerprint(overlay)
 			var made_with: String = str((top.get("layers", {}) as Dictionary).get("rule_inputs", "")) if top.get("layers") is Dictionary else ""
 			lines.append("against %s: %s%s" % [map_path, state["state"], "" if str(state["why"]).is_empty() else " (%s)" % state["why"]])
@@ -1495,7 +1517,7 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 		changed_layers[change["layer"]] = true
 	out.append_array(commit_lines(commits, func(name: String) -> bool: return changed_layers.has(name)))
 	var rules_was: String = str((before.get("found", {}) as Dictionary).get("rules", ""))
-	var rules_now: String = RulesHash.stamp(catalogue.rule_settings)
+	var rules_now: String = RulesHash.stamp(RuleSettings.of_map(catalogue))
 	var rules_changed: bool = not before.is_empty() and rules_was != rules_now
 	if rules_changed:
 		out.append("found refresh: the rules' version or settings changed since found.json was made (RULES_VERSION: raise it when a rule's output changed) (%s, now %s)" % [rules_was.left(12), rules_now.left(12)])
@@ -1566,7 +1588,7 @@ func base_placements(since: String) -> String:
 		if FileAccess.file_exists(since.path_join(path.get_file())):
 			paths.append(since.path_join(path.get_file()))
 	var base := MapOverlay.new()
-	if not OverlayIO.load_files(base, paths, catalogue, false):
+	if not OverlayMerge.load_files(base, paths, catalogue, false):
 		return ""
 	return FoundLayer.placement_inputs(base.data)
 
@@ -1749,7 +1771,7 @@ func explain(entries: Array[Dictionary], before: Dictionary, next: Dictionary, c
 			var into: Dictionary = stated_spaces if change["section"] == "spaces" else framed
 			if not into.has(id):
 				into[id] = index
-	var reach: int = catalogue.rule_settings.fit_reach
+	var reach: int = RuleSettings.of_map(catalogue).fit_reach
 	var result: Dictionary = {}
 	var firsts: Dictionary = {}
 	for change: Dictionary in entries:

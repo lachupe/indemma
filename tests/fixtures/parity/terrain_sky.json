@@ -1,5 +1,5 @@
 {
- "_comment": "FIX.800 step 5: the sky a terrain alone gives. bake/sky.py terrain_sky() and SkyRule.terrain_sky() (src/shared/map/sky_rule.gd) answer every row alike (tests/test_sky_parity.py, tests/sky_parity_smoke.gd).",
+ "_comment": "FIX.800 step 5: the sky a terrain alone gives. bake/sky.py terrain_sky() and SkyRule.terrain_sky() (bake/rooms/sky_rule.gd) answer every row alike (tests/test_sky_parity.py, tests/sky_parity_smoke.gd).",
  "rows": {"TUNNEL": "underground", "CAVERN": "underground", "INDOORS": "roofed", "CITY": "open", "FIELD": "open", "FOREST": "open",
   "HILLS": "open", "MOUNTAINS": "open", "ROAD": "open", "BRUSH": "open", "WATER": "open", "SHALLOW": "open", "RAPIDS": "open",
   "UNDERWATER": "open", "UNDEFINED": "open", "": "open"}

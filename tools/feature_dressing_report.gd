@@ -35,7 +35,7 @@ func run() -> void:
 	var catalogue: MapCatalogue = laid.catalogue
 	var overlay: MapOverlay = laid.overlay
 	print("feature_dressing_report: land %s" % ("on" if catalogue.layout.ground.has_land() else "MISSING"))
-	var layer: FeatureLayer = overlay.features()
+	var layer: FeatureLayer = FeatureLayer.of(catalogue)
 	var by_key: Dictionary = {}
 	for key: Variant in layer.rooms:
 		for entry: Variant in layer.entries_of(str(key)):

@@ -51,7 +51,7 @@ def read_map(path):
                    "exits": {e.dir: e.to[0] for e in r.exits if e.to and e.to[0].isdigit()}} for r in mapxml.rooms_of(path)}
 
 
-# An INDOORS room is a cave by its name only (MasonryRule.INDOOR_CAVE, src/shared/map/masonry_rule.gd: the owner of who draws a room, FIX.816;
+# An INDOORS room is a cave by its name only (MasonryRule.INDOOR_CAVE, bake/rooms/masonry_rule.gd: the owner of who draws a room, FIX.816;
 # this tool reads the raw export and lists candidates, the bake asks the owner's record).
 INDOOR_CAVE = re.compile(r"\b(caves?|caverns?|grotto|grot|tunnels?|burrows?|den|lair|hole|pits?|mines?|hollow|chasm|crevice|fissure|cleft|warrens?"
                          r"|delvings?|passages?|excavations?|shafts?|crawlway)\b", re.I)

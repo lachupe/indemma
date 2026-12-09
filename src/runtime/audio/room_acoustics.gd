@@ -28,9 +28,9 @@ func _init(contexts: Contexts) -> void:
 	heard = wanted(OPEN)
 
 static func class_of(terrain: String, sky: String, family: String, members: int) -> String:
-	if sky == RoomSky.UNDERGROUND or CAVE_TERRAINS.has(terrain) or family == "cave":
+	if sky == BakedRooms.UNDERGROUND or CAVE_TERRAINS.has(terrain) or family == "cave":
 		return CAVE
-	if sky == RoomSky.ROOFED or terrain == "INDOORS":
+	if sky == BakedRooms.ROOFED or terrain == "INDOORS":
 		return HALL if members >= HALL_ROOMS else ROOM
 	if terrain == "CITY":
 		return STREET
@@ -64,7 +64,7 @@ func class_here(map: MapCatalogue, window: MapWindow, id: String) -> String:
 		if space != MapLayout.WORLD:
 			family = map.layout.family_of(space)
 			members = maxi(1, TypedRead.arr(map.layout.space(space), "members").size())
-	return class_of(map.field(id, "terrain", ""), view.sky if view != null else RoomSky.OPEN, family, members)
+	return class_of(map.field(id, "terrain", ""), view.sky if view != null else BakedRooms.OPEN, family, members)
 
 static func effect() -> AudioEffectReverb:
 	var bus: int = AudioServer.get_bus_index(SoundMix.WORLD)

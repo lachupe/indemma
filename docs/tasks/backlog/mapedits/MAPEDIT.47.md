@@ -54,7 +54,7 @@ Edit / owned layer entries (data/overlays/readings.json, hand entries, `curated`
 - mume:11464854 (The Burning Stakes) and mume:9055211 (Fountain Court): `sky: open`, by their words ("in the middle of
   the plaza", "A large stone-laid courtyard ... the huge open space"). A reading's open look cannot override
   NO_SUNDEATH (SkyRule.look_sky()), hence the stated sky. NO_SUNDEATH is no roof here: Angmar's forests carry it too.
-Code: src/shared/map/map_buildings.gd off_streets(): in a town's streets (streets(), map-wide only the guard keep's Dark
+Code: bake/rooms/map_buildings.gd off_streets(): in a town's streets (streets(), map-wide only the guard keep's Dark
 Roads, 102796), the rooms that are no open way get lids of their own, joined among themselves; a room opening onto
 two or more of the streets is a stretch of them and has none (the Gates to the Citadel, 102823). The Black Hall,
 the Dark Chamber and the Ghastly House were lidless with the streets since 2026-10-15.

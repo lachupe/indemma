@@ -1,4 +1,4 @@
-"""One rule says who draws the leaves round a room up a tree (FIX.411): RoomFacts.canopy_of() (src/shared/map/room_facts.gd).
+"""One rule says who draws the leaves round a room up a tree (FIX.411): RoomFacts.canopy_of() (bake/rooms/room_facts.gd).
 The found export (bake/steps/bake_answer.gd, found.json `bake.aloft`) and the client (SidePieces.drawer_of()) both read it.
 
 The bug it removes: the export listed the tree rooms whose *space* was the world (`space_of()`), the client drew by the
@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OWNER = ROOT / "src" / "shared" / "map" / "room_facts.gd"
+OWNER = ROOT / "bake" / "rooms" / "room_facts.gd"
 TREE = re.compile(r"\b(?:stands_aloft|up_a_tree)\(")
 PLACE = re.compile(r"\b(?:space_of|frame_of|place_of)\(|\bMapLayout\.WORLD\b")
 
@@ -47,7 +47,7 @@ class OneCanopyRule(unittest.TestCase):
 
     def test_the_bake_asks_canopy_of(self):
         found = []
-        for path in gd_files("bake"):
+        for path in gd_files("bake/steps"):
             for number, code in code_lines(path):
                 if re.search(r"\bstands_aloft\(", code):
                     found.append("%s:%d" % (path.relative_to(ROOT), number))

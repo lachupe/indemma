@@ -31,7 +31,7 @@ y8-space-review.md, "Applied 2026-10-04"). After regenerating, run `found run`, 
 cave water and dwarven halls indoors (A2's indoor half).
 
 The rooms of LOOK_ONLY_KEYS (SKY_STOPPED_KEYS: a stated sky took them out of a hand or Pandora frame) get their sky as
-`look_sky` instead (the user, 2026-10-10, TODO B.6 P3b: "Look-only sky"): the drawing reads it (RoomSky.look_sky_of()),
+`look_sky` instead (the user, 2026-10-10, TODO B.6 P3b: "Look-only sky"): the drawing reads it (SkyRule.on().look_sky()),
 the space rules do not, and their `environment` is not written. The sun flag wins over it as over `sky`.
 
 A1 (the 597 CITY rooms with no sun flag, roofed) is Map Editing's: its P2 writes them in data/overlays/readings.json

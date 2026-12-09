@@ -106,7 +106,7 @@ static func settings(sky: String, lamp: Variant, roofed: Dictionary, roofed_heig
 		height = BELOW_HEIGHT
 	var energy: float = float(kind["energy"])
 	var range_: float = float(kind["range"])
-	if sky == RoomSky.UNDERGROUND:
+	if sky == BakedRooms.UNDERGROUND:
 		energy *= UNDER_ROCK_ENERGY
 	var at := Vector3(across.x, height, across.y)
 	return {"energy": energy, "color": kind["color"], "position": at, "range": minf(range_, reach(at)),

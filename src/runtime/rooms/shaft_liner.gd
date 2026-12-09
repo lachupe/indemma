@@ -4,7 +4,7 @@ extends RefCounted
 ## The rock of a shaft between its levels (the chasm of Unqalome, 2026-10-08; the user: "it does not look like a
 ## dangerous chasm where each misstep leads to a fall"; wanted: "from the rim the player SEES DOWN the shaft").
 ##
-## In a space that shows what lies below (Storeys.below_shown()) the storeys under the body's are drawn, each room with
+## In a space that shows what lies below (StoreyRead.below_shown()) the storeys under the body's are drawn, each room with
 ## its own face down to the floor of the fall beside it (a deathtrap's rectangle, the void: MapRoomView.build_cliff()),
 ## which is 9.2 under its storey at the most (OverlaySchema's reach of an elevation). The levels stand further apart
 ## than that, and the instance's rock (InstanceSurround) is the body's storey's alone: between the foot of one level's
@@ -24,7 +24,7 @@ extends RefCounted
 
 ## How far behind the cell's line the curtain stands; how much is left open over the room under it (the rule's).
 const BACK: float = 0.5
-const HEADROOM: float = Storeys.SHAFT_HEADROOM
+const HEADROOM: float = StoreyRead.SHAFT_HEADROOM
 ## Its points: how far apart along the side and down, and how far they wander in and out.
 const ALONG: float = 2.0
 const DOWN: float = 3.0
@@ -33,9 +33,9 @@ const WANDER: float = 0.8
 const SHADE_TOP: float = 0.62
 const SHADE_FOOT: float = 0.22
 
-## The heights in the frame a room's curtain on `side` hangs between (Storeys.shaft_span(), the rule).
+## The heights in the frame a room's curtain on `side` hangs between (StoreyRead.shaft_span(), the rule).
 static func span(layout: MapLayout, id: String, side: int) -> Vector2:
-	return Storeys.shaft_span(layout, id, side)
+	return StoreyRead.shaft_span(layout, id, side)
 
 ## How far a point of the curtain stands in (negative) or out of its plane: by the map's own place (`line` the cell
 ## line it hangs under, `along` the place along it, `row` the height's step), so that both rooms beside a point give

@@ -44,7 +44,7 @@ var orthographic: bool = false
 func _ready() -> void:
 	lighting.name = "Lighting"
 	add_child(lighting)
-	lighting.snap(RoomSky.OPEN)
+	lighting.snap(BakedRooms.OPEN)
 	figures.name = "Figures"
 	add_child(figures)
 	add_child(rig)
