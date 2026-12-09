@@ -107,11 +107,20 @@ static func make_buses() -> void:
 		AudioServer.set_bus_name(index, bus)
 		AudioServer.set_bus_send(index, SoundMix.MASTER)
 	make_muffled()
+	make_echo()
 	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
 	for at: int in AudioServer.get_bus_effect_count(master):
 		if AudioServer.get_bus_effect(master, at) is AudioEffectHardLimiter:
 			return
 	AudioServer.add_bus_effect(master, AudioEffectHardLimiter.new())
+
+static func make_echo() -> void:
+	if RoomAcoustics.effect() != null:
+		return
+	var echo := AudioEffectReverb.new()
+	echo.dry = 1.0
+	echo.wet = 0.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index(SoundMix.WORLD), echo)
 
 static func make_muffled() -> void:
 	if AudioServer.get_bus_index(SoundMix.MUFFLED) >= 0:

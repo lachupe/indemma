@@ -5982,7 +5982,8 @@
     {
      "pattern": "AudioEffectReverb",
      "allow": [
-      "src/runtime/audio/room_acoustics.gd"
+      "src/runtime/audio/room_acoustics.gd",
+      "src/runtime/audio/sound_engine.gd"
      ],
      "known": [],
      "removed_by": ""

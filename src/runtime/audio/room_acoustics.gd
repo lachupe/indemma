@@ -73,11 +73,7 @@ static func effect() -> AudioEffectReverb:
 	for at: int in AudioServer.get_bus_effect_count(bus):
 		if AudioServer.get_bus_effect(bus, at) is AudioEffectReverb:
 			return AudioServer.get_bus_effect(bus, at)
-	var made := AudioEffectReverb.new()
-	made.dry = 1.0
-	made.wet = 0.0
-	AudioServer.add_bus_effect(bus, made)
-	return made
+	return null
 
 static func set_on(reverb: AudioEffectReverb, values: Dictionary[String, float]) -> void:
 	reverb.room_size = values["size"]
