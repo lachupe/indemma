@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-09 — Saving finds, unread lines, shader records and model caches no longer writes files on the main thread, and zone music from an outside folder is read in the background.
+
+## 2026-12-09 — Walls turn see-through only where they stand between the camera and the figure, and a miniature's walls no longer ghost all at once when the camera is close.
+
 ## 2026-12-09 — The acceptance page shows a room for every ticket whose record names its picture rooms (30 tickets had none).
 
 ## 2026-12-09 — Interface sounds: clicks, windows opening and closing, pages and alerts, with their own switch.
@@ -292,7 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — The bake reads every data file it uses as an input of its key, so a changed file is never skipped.
 
 ## 2026-12-07 — A building's ground no longer joins the field beside it as flat ground across a step; the bake decides which rooms meet it.
-
-## 2026-12-07 — A building's ground no longer joins the field beside it as flat ground across a step; the bake decides which rooms meet it.
-
-## 2026-12-07 — A place's ground beside a cliff now stands where the rooms really meet it, so cliffs the room text describes are drawn.
