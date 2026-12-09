@@ -1,0 +1,18 @@
+{
+ "_about": "Which ground a step sounds of, by the room's terrain (FEAT.550). A terrain not listed has no ground of its own and sounds the plain step. Deep water needs no row: a figure that swims sounds its strokes.",
+ "grounds": {
+  "FIELD": "grass",
+  "HILLS": "grass",
+  "BRUSH": "leaves",
+  "FOREST": "leaves",
+  "ROAD": "gravel",
+  "CITY": "stone",
+  "INDOORS": "wood",
+  "MOUNTAINS": "stone",
+  "TUNNEL": "gravel",
+  "CAVERN": "stone",
+  "SHALLOW": "wade",
+  "RAPIDS": "wade",
+  "WATER": "wade"
+ }
+}

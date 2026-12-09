@@ -821,3 +821,4 @@ bed_stingers_smoke fast
 warm_pick_smoke fast
 fight_sounds_smoke map
 spell_shots_smoke map
+step_sounds_smoke map

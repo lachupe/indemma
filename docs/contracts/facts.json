@@ -5936,6 +5936,37 @@
    "state": "open"
   },
   {
+   "id": "sound.action",
+   "sees": "which action sound plays and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/step_sounds.gd:step_shot",
+   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/shot_voices.gd",
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/bodies/entity_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\.stride\\(\\)",
+     "allow": [
+      "src/runtime/audio/step_sounds.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/step_sounds_smoke.gd",
+    "tests/test_sound_catalogue.py",
+    "tests/test_sound_levels.py"
+   ],
+   "drawn_check": "tests/step_sounds_smoke.gd (cadence from made phases, every listed terrain has its own step and a hoof's, swimmers and waders, sneaking silent, others quieter and dropped when busy; a standing figure has no stride)",
+   "ticket": "FEAT.532",
+   "state": "open"
+  },
+  {
    "id": "fx.event_look",
    "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. A cast's gather and release start at the caster's hand anchor, which the fx layer reads from the body (EntityView.hand_anchor(), fact figure.cast) and never decides; the fx layer turns no figure. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",
