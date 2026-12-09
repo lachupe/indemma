@@ -49,7 +49,7 @@ func both(map: MapCatalogue, overlay: MapOverlay, lower: String) -> Array[Dictio
 func run() -> void:
 	WayRules.use_rules(true)
 	var map := MapCatalogue.new()
-	var overlay := MapOverlay.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	for kind: String in SAID:
 		var id: String = pair(map, "FIELD", "FIELD", SAID[kind])
 		var ends: Array[Dictionary] = both(map, overlay, id)
