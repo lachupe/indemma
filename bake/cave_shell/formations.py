@@ -199,7 +199,7 @@ def rim_stones(f, r):
     from bake.cave_shell import ways
     out = []
     for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():
-        if k != r.id or direction != "down" or anchor.get("hidden") or anchor.get("seat_only"):
+        if k != r.id or direction != "down" or anchor.get("hidden"):
             continue
         box = ways.hole_box(anchor, r)
         mx, my = (box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0

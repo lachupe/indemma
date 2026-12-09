@@ -260,6 +260,54 @@ def kept_seats(place, storey):
     return out
 
 
+COLLAR = 2.0
+
+
+def collars(place, storey):
+    """[(x0, y0, x1, y1)] in plan units: the openings of the ways up and down of `storey` the shell cuts (ways.shaft_boxes(), ways.up_boxes()),
+    once seated (ways.seat(): its own mark), each grown by its wobble and COLLAR: where the hollow is always open. Before the ways are
+    seated (the field seat() reads) there are none, so the seat never reads its own opening."""
+    from bake.cave_shell import ways
+    seated = {k for k, a in getattr(place, "way_spots", {}).items() if a.get("seated")}
+    grow = ways.OPENING_WOBBLE + COLLAR
+    return [(x0 - grow, y0 - grow, x1 + grow, y1 + grow)
+            for direction, boxes in (("down", ways.shaft_boxes(place, storey)), ("up", ways.up_boxes(place, storey)))
+            for k, (x0, y0, x1, y1) in boxes if (k, direction) in seated]
+
+
+NECK_PAST = 0.5
+
+
+def necks(place, storey):
+    """[(side (x0, y0, x1, y1), window (x0, y0, x1, y1), half)] in plan units: the rock the shell closes along the side of a shell room on
+    `storey` that a level way leaves through a framed window (way_records.framed_windows(): a door, a gate, an arch), `half` its band's
+    half thickness (the window's depth, at least RIB_HALF), open only over the window (MAPEDIT.1405: an arch 2.7 wide stood loose in a
+    hollow 7.6 wide). A way into a built room is not one: the room's own kit and the shell's jambs close that side (closing_rows())."""
+    out = []
+    for k, side, window, far in getattr(place, "windows", []):
+        r = place.rooms.get(k)
+        if r is None or r.storey != storey or side not in R.STEP or into_built(place, k, far) is not None:
+            continue
+        (cx, cy), (hx, hy) = r.centre, r.half
+        dx, dy = R.STEP[side]
+        wx, wy = r.way_frame.in_plan(window.get("at") or (0.0, 0.0))
+        w = r.way_frame.shape(float(window["width"])) / 2.0
+        half = max(float(window.get("depth") or 0.0) / 2.0, RIB_HALF)
+        if dx:
+            x = cx + dx * hx
+            out.append(((x, cy - hy, x, cy + hy), (x - half - NECK_PAST, wy - w, x + half + NECK_PAST, wy + w), half))
+        else:
+            y = cy + dy * hy
+            out.append(((cx - hx, y, cx + hx, y), (wx - w, y - half - NECK_PAST, wx + w, y + half + NECK_PAST), half))
+    return out
+
+
+def collar_field(px, py, box):
+    x0, y0, x1, y1 = box
+    hx, hy = (x1 - x0) / 2.0, (y1 - y0) / 2.0
+    return rounded_rect(px, py, (x0 + x1) / 2.0, (y0 + y1) / 2.0, hx, hy, min(hx, hy) * 0.9)
+
+
 def blocks(place, members):
     """The middles of four rooms joined all round: [(x, y)]."""
     ids = {r.id for r in members}
@@ -316,11 +364,14 @@ class StoreyField:
         self._guarded = None
         self.way_rooms = {row[0] for row in place.vertical}
         self.kept_seats = kept_seats(place, storey)
+        self.collars = collars(place, storey)
         self.lines += [stub_line(r, d) for r, d, _, _ in self.stubs]
         self.lines += [mouth_line(r, d) for r, d, _o in self.mouths]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
+        self.necks = necks(place, storey)
         self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
+        self.prepared += [side for side, _window, _half in self.necks]
         self.secret_lines = [stub_line(place.rooms[k], d) for k, d, _, _ in place.secrets if k in ids]
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], cut[2]) if cut is not None else (None, None)
@@ -481,6 +532,8 @@ class StoreyField:
             d = smin(d, np.hypot(qx - x, qy - y) - BLOCK_RADIUS, MELT_WIDE)
         for cx, cy, hx, hy in self.kept_seats:
             d = smin(d, rounded_rect(px, py, cx, cy, hx, hy, SEAT_CLEAR), MELT_WIDE)
+        for box in self.collars:
+            d = smin(d, collar_field(px, py, box), MELT_WIDE)
         for x0, y0, x1, y1 in self.place.open_over(self.storey):     # a shaft under a void: hollow, its rock only past it (mesh.open_voids())
             d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
         far = self.vast(px, py, fade)
@@ -516,6 +569,10 @@ class StoreyField:
             d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
         for x0, y0, x1, y1 in self.guarded():
             d = np.minimum(d, segment(px, py, x0, y0, x1, y1) - WALK_CLEAR)
+        for side, window, half in self.necks:
+            d = np.maximum(d, np.minimum(half - segment(px, py, *side), outline_rect(px, py, *window)))
+        for box in self.collars:
+            d = np.minimum(d, collar_field(px, py, box))
         for r in self.built:
             cx, cy = r.centre
             hx, hy = r.half

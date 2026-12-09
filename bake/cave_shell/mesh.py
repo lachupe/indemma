@@ -323,13 +323,12 @@ WAY_APRON = 1.2
 
 
 def way_boxes(f):
-    """[(the way's room, (x0, y0, x1, y1))]: the footprint of every way up or down of the storey, hidden ones and those only seated here
-    (`seat_only`, way_records.shell_spots()) too (Place.way_spots: ways.piece_box(), ways.hole_box())."""
+    """[(the way's room, (x0, y0, x1, y1))]: the footprint of every way up or down of the storey, hidden ones too (Place.way_spots: ways.piece_box(), ways.hole_box())."""
     from bake.cave_shell import ways
     out = []
     for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():     # a hidden way too: found, the game draws it there
         room = f.place.rooms[k]
-        if room.storey != f.storey:     # a way only seated here (`seat_only`) too: the game draws it on this ground (FIX.931)
+        if room.storey != f.storey:
             continue
         out.append((room, ways.hole_box(anchor, room) if direction == "down" else ways.piece_box("up", anchor, room)))
     return out
@@ -580,9 +579,13 @@ def in_open(f, px, py):
 
 
 def upright_at(f, px, py):
-    """1 on a way out's flat end (fields.way_end()), falling to 0 at END_NEAR from it: the wall there stands upright, never leaning into the way."""
+    """1 on a way out's flat end (fields.way_end()) and on a neck's band (fields.necks()), falling to 0 at END_NEAR from them: the wall there
+    stands upright, never leaning into the way or over the window its frame fills."""
     lines = getattr(f, "way_ends", [])
-    return np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+    out = np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+    for side, _window, half in getattr(f, "necks", []):
+        out = np.maximum(out, np.clip(1.0 - (f.near_lines(px, py, [side]) - half) / END_NEAR, 0.0, 1.0))
+    return out
 
 
 def lean_off_arrows(f, px, py):
@@ -594,6 +597,22 @@ def lean_off_arrows(f, px, py):
         return np.full(np.shape(px), np.inf)
     d = np.min(np.hypot(px[:, None] - arrows[None, :, 0], py[:, None] - arrows[None, :, 1]), axis=1)
     return np.maximum(d - ways.ARROW_HALF, 0.0)
+
+
+COLLAR_KEEP = 1.5
+
+
+def lean_off_collars(f, px, py):
+    """How far each wall point may be pushed into the cave and keep COLLAR_KEEP off every way's opening up or down of the storey (fields.collars()):
+    no wall, and no rim on its head, leans over an opening (MAPEDIT.1400: "caves cover exits almost completely")."""
+    boxes = getattr(f, "collars", [])
+    if not boxes:
+        return np.full(np.shape(px), np.inf)
+    near = np.full(np.shape(px), np.inf)
+    grow = fields.COLLAR
+    for x0, y0, x1, y1 in boxes:
+        near = np.minimum(near, fields.collar_field(px, py, (x0 + grow, y0 + grow, x1 - grow, y1 - grow)))
+    return np.maximum(near - COLLAR_KEEP, 0.0)
 
 
 def upright_by_opening(f, px, py):
@@ -907,7 +926,7 @@ def walls(f, loops, seed):
         rim_kept = kept.copy()               # at a side into a built room the cut wall stands upright, its rim still covering the rock's top
         kept = kept * (1.0 - upright_by_opening(f, px, py))
         gap = open_at(f, px, py)
-        clear = lean_off_arrows(f, px, py)
+        clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
 
         def row(h):
             t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
@@ -1163,17 +1182,16 @@ def under_built_above(f, part):
     return v, tri[~into]
 
 
-# FIX.796 step 3 (MAPEDIT.1261, REQ-69: "Still exactly the same tearing" at 118902 Lofty Cavern): the hollow is one closed surface. Its
-# floor, walls, ceiling and dark sheet, welded on the file's grid, use every edge in exactly two triangles, but on a declared opening.
-HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark")
-DECLARED_NEAR = 1.6    # units round a declared opening (a way's side into a built room, a void's or a shaft's column, a built room) an edge may end
+HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid")
+DECLARED_NEAR = 1.6    # units round a declared opening (a way's side into a built room, a void's column, a built room) an edge may end
 
 
-def loose_edges(f, parts, cut=(), names=HOLLOW, folds=True):
+def loose_edges(f, parts, names=HOLLOW, folds=True):
     """[(x, height, -y)] the middles of the edges of the storey's welded hollow (`names` of `parts`, {name: (points, normals, triangles)})
-    used by one triangle or by more than two, past every declared opening (declared()): a hole the eye sees through, or a fold. `cut`: plan
-    boxes (x0, y0, x1, y1) opened on purpose after build() (ways.cut_shafts()'s ways down and up). Without `folds`, only the edges used by
-    one triangle: the holes (two loops whose walls touch within the file's grid share an edge four times: closed, but no longer two)."""
+    used by one triangle or by more than two, past every declared opening (declared()): a hole the eye sees through, or a fold. A way's
+    opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.lining()), so the hollow is closed
+    round it too. Without `folds`, only the edges used by one triangle: the holes (two loops whose walls touch within the file's grid
+    share an edge four times: closed, but no longer two)."""
     from bake.cave_shell import packing
     vs, ts, at = [], [], 0
     for name in names:
@@ -1187,20 +1205,20 @@ def loose_edges(f, parts, cut=(), names=HOLLOW, folds=True):
     v, tri = np.vstack(vs), np.vstack(ts)
     _key, first = np.unique(np.rint(v * packing.QUANTUM).astype(np.int64), axis=0, return_inverse=True)
     tri = first.reshape(-1)[tri]
-    tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0])]     # a wall row run together: no triangle
+    tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0])]
     e = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)
     uniq, count = np.unique(e, axis=0, return_counts=True)
     loose = uniq[(count != 2) if folds else (count == 1)]
     pos = np.zeros((first.max() + 1, 3))
     pos[first.reshape(-1)] = v
     mid = (pos[loose[:, 0]] + pos[loose[:, 1]]) / 2.0
-    return mid[~declared(f, mid[:, 0], -mid[:, 2], cut)]
+    return mid[~declared(f, mid[:, 0], -mid[:, 2])]
 
 
-def declared(f, px, py, cut=()):
+def declared(f, px, py):
     """Whether plan points lie on a declared opening of the storey, within DECLARED_NEAR: a side a way crosses into a built room
     (fields.openings()) and the jambs along it (fields.closing_rows()), a void's column (rooms.Place.open_over()), a built room of the storey
-    or over it (in_built(), under_built_above()), a box of `cut` or an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
+    or over it (in_built(), under_built_above()), an open room a mouth opens into (in_open()), a window's border (a hidden way's patch, cropped there)."""
     out = np.zeros(np.shape(px), bool)
     lines = list(getattr(f, "openings", []))
     lines += [side for _step, side, _built, _ways in fields.closing_rows(f.place, f.storey)]
@@ -1208,8 +1226,8 @@ def declared(f, px, py, cut=()):
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways
     wide = ways.OPENING_WOBBLE + 3.0 * GRID - DECLARED_NEAR
-    opened = list(cut) + [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1])
-                          for _r, _d, o in getattr(f, "mouths", [])]
+    opened = [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1])
+              for _r, _d, o in getattr(f, "mouths", [])]
     rects = list(f.place.open_over(f.storey)) + [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in opened]
     rects += [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1]) for o in f.place.rooms.values()
               if o.storey >= f.storey and not o.shell and o not in f.place.voids]

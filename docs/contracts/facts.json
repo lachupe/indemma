@@ -5800,7 +5800,7 @@
   },
   {
    "id": "shell.hollow_closed",
-   "sees": "a cave's hollow seen from inside as one closed surface: floor, walls, ceiling and dark sheet meet edge to edge, the walls standing on the line the floor and the ceiling are cut to (their foot and head the floor's and the ceiling's edge), no sight line out through the lid or past a wall's foot, open only at a declared opening (a way's side into a built room, a void's or a shaft's column, a built room)",
+   "sees": "a cave's hollow seen from inside as one closed surface: floor, walls, ceiling and dark sheet meet edge to edge, the walls standing on the line the floor and the ceiling are cut to (their foot and head the floor's and the ceiling's edge), no sight line out through the lid or past a wall's foot, open only at a declared opening (a way's side into a built room, a void's column, a built room); a way's opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.rim_loops(), ways.lining()), so the hollow is closed round it too",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/mesh.py:build",
    "record": "the shell's tiles (floor, walls, walls_high, ceiling, dark: points shared on the file's grid)",
@@ -5830,7 +5830,7 @@
   },
   {
    "id": "shell.way_clear",
-   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, and each way seated so that its spot and its mouth stand on the hollow's open floor inside its room (ways.seat(), a linked pair as one column); a way whose spot is kept (keep_spot: a front stair, a way into a hand's space) never moves: its opening is cut where it stands, the hollow opens round its footprint (field.kept_seats()) and only its arrow is set on the open floor inside its room (ways.place_arrow(), way_records.set_arrow()); no wall leans, and no rim stands, over a way's arrow: the wall's lean falls to upright as it nears the arrow (mesh.lean_off_arrows()), and the ground under the arrow is level (mesh.stands_flat()); the rock is never moved for a way's arrow; the opening it cuts ends on the opening's own outline in the floor, bed and ceiling (ways.cut_shafts(), PULLED_PARTS), the rim and cap over the rock lose the triangles that reach into it whole, its lining starts there, and its rim's stones are the shell's (formations.rim_stones())",
+   "sees": "which ways of a cave's rooms the shell keeps its rock off and how: every way up or down of a shell room (the ways its rock's rule placed and every other, hidden too, linked ones under the way up they are seen from), its footprint, every one that shows cut by the shell (none by the game's floor holes), its opening held in a collar of floor no wall leans over (field.collars(), mesh.lean_off_collars()), and each way seated so that its spot and its mouth stand on the hollow's open floor inside its room (ways.seat(), a linked pair as one column); a way whose spot is kept (keep_spot: a front stair, a way into a hand's space) never moves: its opening is cut where it stands, the hollow opens round its footprint (field.kept_seats()) and only its arrow is set on the open floor inside its room (ways.place_arrow(), way_records.set_arrow()); no wall leans, and no rim stands, over a way's arrow: the wall's lean falls to upright as it nears the arrow (mesh.lean_off_arrows()), and the ground under the arrow is level (mesh.stands_flat()); the rock is never moved for a way's arrow; the opening it cuts ends on the opening's own outline in the floor, bed and ceiling (ways.cut_shafts(), PULLED_PARTS), the rim and cap over the rock lose the triangles that reach into it whole, its lining starts there, and its rim's stones are the shell's (formations.rim_stones())",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/mesh.py:lean_off_arrows",
    "record": "the way records' `shell_cut`, seated `at` and, for a kept spot, `arrow_off`; the shell's tiles",
@@ -5878,7 +5878,7 @@
   },
   {
    "id": "shell.side_end",
-   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own face over the whole side cut only by the way; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame as a way out's flat end; never by a kit wall expected from the neighbour",
+   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own face over the whole side cut only by the way; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame as a way out's flat end; never by a kit wall expected from the neighbour; a way through a framed window (a door, a gate, an arch: way_records.framed_windows()) has the shell's rock closed along its side but over the window (field.necks()), so the frame fills the opening",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/rooms.py:end_of",
    "record": "the shell's tiles",

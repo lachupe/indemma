@@ -114,11 +114,12 @@ def spot_ways(place, doc, hidden):
     """place.way_spots: the ways of the frame's shell rooms as the way records stand them (bake/way_records.py shell_spots(): the bake's rules,
     bake/steps/bake_ways.gd, decided them; the shell cuts and seats them, never places one). No records: none."""
     if doc is None:
-        place.way_spots, place.passages = {}, []
+        place.way_spots, place.passages, place.windows = {}, [], []
         return
     from bake import way_records as records
     shell = [k for k, r in place.rooms.items() if r.shell]
     place.way_spots = records.shell_spots(doc, shell, hidden)
+    place.windows = records.framed_windows(doc, shell)
     place.passages = []
     for k, far, foot, head in records.shell_passages(doc, shell, hidden):     # FIX.795 step 3: in plan units and heights
         (cx, cy), floor = place.rooms[k].centre, place.rooms[k].floor
@@ -217,6 +218,7 @@ class Place:
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view
     voids: list = field(default_factory=list)     # the deathtraps nobody draws (a fall into a shaft): their cells stay open below them
     closings: list = field(default_factory=list)  # (built room, side, (x0, y0, x1, y1), (dx, dy)): rock the shell closes behind a ruined kit (closing_sides())
+    windows: list = field(default_factory=list)   # (room, side, window, far room): a level way's framed window (way_records.framed_windows(), field.necks())
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the

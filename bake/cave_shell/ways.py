@@ -34,7 +34,7 @@ def shaft_boxes(place, storey):
     out = []
     for (k, direction), anchor in place.way_spots.items():
         room = place.rooms[k]
-        if direction != "down" or room.storey != storey or anchor.get("hidden") or anchor.get("seat_only"):
+        if direction != "down" or room.storey != storey or anchor.get("hidden"):
             continue
         out.append((k, hole_box(anchor, room)))
     return out
@@ -57,7 +57,7 @@ def up_boxes(place, storey):
     out = []
     for (k, direction), anchor in place.way_spots.items():
         room = place.rooms[k]
-        if direction != "up" or room.storey != storey or anchor.get("hidden") or anchor.get("seat_only"):
+        if direction != "up" or room.storey != storey or anchor.get("hidden"):
             continue
         out.append((k, hole_box(anchor, room)))
     return out
@@ -103,7 +103,7 @@ def in_own(room, x, y):
 
 
 def seat(fields, place):
-    """Every way of a shell room whose storey has a field in `fields` ({storey: StoreyField}), up and down, hidden and seat_only too, seated
+    """Every way of a shell room whose storey has a field in `fields` ({storey: StoreyField}), up and down, hidden too, seated
     once (`seated`: this function's own mark, set nowhere else): clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth
     (way_records.arrow_spot(), where a foot leaves it and its arrow lies) mouth_clear() deep inside its own room; else moved to the nearest
     point where it is (nearest_clear()), then leant back to its support (lean_back()). A way whose anchor `stays` (way_records.shell_spots()) never moves:
@@ -236,7 +236,6 @@ def lean_back(depth, anchor, at, frame, inside=None):
 
 OPENING_ROUND = 0.9
 OPENING_WOBBLE = 0.22
-LINING_RING = 32
 EDGE_PASSES = 3
 REACH_SAMPLES = 6
 LINING_DOWN = 4.6
@@ -319,61 +318,115 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
     return out
 
 
-def lining(f, box, direction):
-    """{"walls": (v, tri), "lid": (v, tri)} of one opening's lining: a ring on its opening's outline (cut_shafts()' edge), from just under the floor down
-    LINING_DOWN (a way down) or from just over the ceiling up LINING_UP (a way up), facing in, closed at its far end by a dark lid that
-    faces back toward the room."""
-    from bake.cave_shell import mesh
+def rim_loops(whole, parts, names, rects):
+    """{index into `rects`: [(N, 3) points]} of each loop of the edge the cut opened (cut_shafts(): `whole` the parts before it, `parts` after)
+    in the parts `names`: the edges used by one triangle after the cut and by two before it, the parts welded on the file's grid by their
+    points before the cut (cut_shafts() keeps each part's points in their order), chained in their triangles' order, each loop given to the
+    opening its middle lies in. The points are the cut parts' own, so a lining built on them shares them."""
+    from bake.cave_shell import packing
+    vs, before, after, at = [], [], [], 0
+    for name in names:
+        if name in whole and len(whole[name][-1]):
+            v = whole[name][0]
+            before.append(np.asarray(whole[name][-1]).reshape(-1, 3) + at)
+            if name in parts:
+                after.append(np.asarray(parts[name][-1]).reshape(-1, 3) + at)
+                vs.append(parts[name][0])
+            else:
+                vs.append(v)
+            at += len(v)
+    if not before or not after:
+        return {}
+    old = np.vstack([whole[name][0] for name in names if name in whole and len(whole[name][-1])])
+    _key, first, inverse = np.unique(np.rint(old * packing.QUANTUM).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    pos = np.vstack(vs)[first]
+    inverse = inverse.reshape(-1)
+
+    def lone(tri):
+        tri = inverse[tri]
+        tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0])]
+        directed = np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
+        _u, back, count = np.unique(np.sort(directed, axis=1), axis=0, return_inverse=True, return_counts=True)
+        return directed[count[back.reshape(-1)] == 1]
+    was = {tuple(sorted(e)) for e in lone(np.vstack(before)).tolist()}
+    opened = [e for e in lone(np.vstack(after)).tolist() if tuple(sorted(e)) not in was]
+    nxt = {a: b for a, b in opened}
+    out = {}
+    while nxt:
+        start = next(iter(nxt))
+        loop, at_ = [start], nxt.pop(start)
+        while at_ != start and at_ in nxt:
+            loop.append(at_)
+            at_ = nxt.pop(at_)
+        if at_ != start or len(loop) < 3:
+            continue
+        points = pos[np.array(loop)]
+        mx, my = float(points[:, 0].mean()), float(-points[:, 2].mean())
+        which = int(np.argmin([float(opening_field(np.array([mx]), np.array([my]), box)[0]) for box in rects]))
+        out.setdefault(which, []).append(points)
+    return out
+
+
+def lining(loop, box, direction):
+    """{"walls": (v, tri), "lid": (v, tri)} of one opening's lining on `loop` (rim_loops(): the cut edge's own points, in order): LINING_ROWS
+    rows from those points down to LINING_DOWN under the lowest of them (a way down) or up to LINING_UP over the highest (a way up), every
+    triangle facing the opening's middle, closed at its far end by a dark lid facing back toward the room. Its first row is the cut edge
+    itself, so floor (or ceiling) and lining share every point of their seam."""
     x0, y0, x1, y1 = box
     mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-    angle = np.linspace(0.0, 2.0 * np.pi, LINING_RING, endpoint=False)
-    dx, dy = np.cos(angle), np.sin(angle)
-    lo, hi = np.zeros(LINING_RING), np.full(LINING_RING, max(x1 - x0, y1 - y0) + 2.0)
-    for _ in range(24):
-        mid = (lo + hi) / 2.0
-        inside = opening_field(mx + dx * mid, my + dy * mid, box) < 0.0
-        lo, hi = np.where(inside, mid, lo), np.where(inside, hi, mid)
-    px, py = mx + dx * lo, my + dy * lo
-    fl, ce = mesh.heights(f, px, py)
-    if direction == "down":
-        near, far = fl - 0.05, fl - LINING_DOWN
-    else:
-        near, far = ce + 0.05, ce + LINING_UP
-    rows = [np.stack([px, near + (far - near) * r / LINING_ROWS, -py], axis=1) for r in range(LINING_ROWS + 1)]
+    n = len(loop)
+    near = loop[:, 1]
+    far = float(near.min()) - LINING_DOWN if direction == "down" else float(near.max()) + LINING_UP
+    rows = [np.stack([loop[:, 0], near + (far - near) * r / LINING_ROWS, loop[:, 2]], axis=1) for r in range(LINING_ROWS + 1)]
     v = np.concatenate(rows)
-    tri = mesh.quads(0, LINING_ROWS, LINING_RING)
-    # The ring runs counter-clockwise in plan (east, north), its inside on its left, as a cave wall's loop runs (mesh.build()): a way up's
-    # rows run upward, a way down's downward, so the down lining's triangles turn the other way to face in too.
-    if direction == "down":
-        tri = tri[:, ::-1]
-    centre = np.array([[mx, float(np.mean(far)), -my]])
-    lid_v = np.concatenate([np.stack([px, far, -py], axis=1), centre])
-    k = np.arange(LINING_RING)
-    lid = np.stack([np.full(LINING_RING, LINING_RING), (k + 1) % LINING_RING, k], axis=1)
-    if direction == "up":
-        lid = lid[:, ::-1]
+    tri = facing(v, mesh_quads(n), np.array([mx, 0.0, -my]), inward=True)
+    lid_v = np.concatenate([rows[-1], np.array([[mx, far, -my]])])
+    k = np.arange(n)
+    lid = np.stack([np.full(n, n), k, (k + 1) % n], axis=1)
+    up = 1.0 if direction == "down" else -1.0
+    face = -np.cross(lid_v[lid[:, 1]] - lid_v[lid[:, 0]], lid_v[lid[:, 2]] - lid_v[lid[:, 0]])
+    lid = np.where((face[:, 1] * up < 0)[:, None], lid[:, ::-1], lid)
     return {"walls": (v, tri), "lid": (lid_v, lid)}
 
 
-def lined(f, parts, rects, direction):
-    """`parts` with the linings (lining()) of the openings `rects` added to its walls (a way up's to walls_high, as the wall above the rock's top), their far ends a part of their own ("lid", drawn as
-    the dark sheet: packing.BATCHES)."""
+def mesh_quads(n):
+    from bake.cave_shell import mesh
+    return mesh.quads(0, LINING_ROWS, n)
+
+
+def facing(v, tri, centre, inward):
+    """`tri` with each triangle turned so that its front (mesh.normals(): Godot's clockwise) looks toward the plan axis through `centre` (inward) or away from it."""
+    face = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+    mid = v[tri].mean(axis=1)
+    toward = (centre[0] - mid[:, 0]) * face[:, 0] + (centre[2] - mid[:, 2]) * face[:, 2]
+    turn = toward < 0 if inward else toward > 0
+    return np.where(turn[:, None], tri[:, ::-1], tri)
+
+
+RIMMED = {"down": ("floor",), "up": ("ceiling", "dark")}
+
+
+def lined(parts, whole, rects, direction):
+    """`parts` (cut from `whole` over the openings `rects`, cut_shafts()) with each opening's lining (lining()) on the edge its cut opened
+    (rim_loops() in RIMMED[direction]): a way down's added to the walls, a way up's to walls_high, as the wall above the rock's top; their far
+    ends a part of their own ("lid", drawn as the dark sheet: packing.BATCHES)."""
     from bake.cave_shell import mesh, packing
     out = dict(parts)
-    for box in rects:
-        for name, (v, tri) in lining(f, box, direction).items():
-            if name == "walls":
-                name = packing.LINING_PARTS[direction]      # which batch the camera sees it in: packing's (BATCHES)
-            if name in out:
-                ov, _on, ot = out[name]
-                v, tri = np.concatenate([ov, v]), np.concatenate([ot, tri + len(ov)])
-            out[name] = (v, mesh.normals(v, tri), tri)
+    for i, loops in sorted(rim_loops(whole, parts, RIMMED[direction], rects).items()):
+        for loop in loops:
+            for name, (v, tri) in lining(loop, rects[i], direction).items():
+                if name == "walls":
+                    name = packing.LINING_PARTS[direction]
+                if name in out:
+                    ov, _on, ot = out[name]
+                    v, tri = np.concatenate([ov, v]), np.concatenate([ot, tri + len(ov)])
+                out[name] = (v, mesh.normals(v, tri), tri)
     return out
 
 
 def seated(place):
     """{(room, direction): anchor} of the frame's ways as seated: what the parent writes back into the way records (way_records.set_shell())."""
     from bake import way_records
-    return {key: dict({"at": a["at"], "hidden": bool(a.get("hidden")), "seat_only": bool(a.get("seat_only")), "support": a.get("support"),
+    return {key: dict({"at": a["at"], "hidden": bool(a.get("hidden")), "support": a.get("support"),
                        "stays": bool(a.get("stays"))}, **(way_records.arrow_of(a) if a.get("stays") else {}))
             for key, a in place.way_spots.items()}

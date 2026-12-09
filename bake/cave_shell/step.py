@@ -88,21 +88,24 @@ def verify(out):
 
 
 def storey_parts(f, place, storey):
-    """The mesh parts of one storey as the file carries them (built_parts()), its ways seated first (ways.seat())."""
+    """The mesh parts of one storey as the file carries them (built_parts()), its ways seated first (ways.seat()) on `f`, then built on the
+    field of the seated ways (their collars, field.collars()), as the step's tasks build it."""
     ways.seat({storey: f}, place)
-    return built_parts(f, place, storey)
+    seated = StoreyField(place, storey)
+    if hasattr(f, "aprons"):
+        seated.aprons = f.aprons
+    return built_parts(seated, place, storey)
 
 
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, a way down's shaft cut through ground
     and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot the way records give), and a way up's
     opening through the ceiling (B10c, ADR 0185)."""
-    parts = mesh.open_voids(mesh.build(f), place.open_over(storey))
+    whole = mesh.open_voids(mesh.build(f), place.open_over(storey))
     downs = [box for _k, box in ways.shaft_boxes(place, storey)]
     ups = [box for _k, box in ways.up_boxes(place, storey)]
-    parts = ways.cut_shafts(parts, downs)
-    parts = ways.cut_shafts(parts, ups, ways.CEILING_PARTS)
-    return ways.lined(f, ways.lined(f, parts, downs, "down"), ups, "up")
+    parts = ways.cut_shafts(ways.cut_shafts(whole, downs), ups, ways.CEILING_PARTS)
+    return ways.lined(ways.lined(parts, whole, downs, "down"), whole, ups, "up")
 
 
 # The pool (PERF.48 A1+A2). A frame is baked as tasks: frame_prep() loads it and seats all its ways against every storey's field at once
@@ -195,9 +198,8 @@ def tiles_task(place_bytes, spots, storey, plans, aprons):
     f.aprons = aprons
     parts = built_parts(f, place, storey)
     out = {"halls": mesh.hearts(f), "clears": {}, "triangles": sum(len(tri) for _, _, tri in parts.values()), "tiles": []}
-    cut = [box for _k, box in ways.shaft_boxes(place, storey)] + [box for _k, box in ways.up_boxes(place, storey)]
-    out["loose"] = [[round(float(c), 1) for c in m] for m in mesh.loose_edges(f, parts, cut, folds=False)]
-    out["folds"] = len(mesh.loose_edges(f, parts, cut)) - len(out["loose"])
+    out["loose"] = [[round(float(c), 1) for c in m] for m in mesh.loose_edges(f, parts, folds=False)]
+    out["folds"] = len(mesh.loose_edges(f, parts)) - len(out["loose"])
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
