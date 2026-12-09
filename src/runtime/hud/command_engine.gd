@@ -73,7 +73,7 @@ const BUILT_INS: Dictionary[String, String] = {
 	"gag": "#gag [-char] [>label] PATTERN: lines that match are kept out of the Log (the Transcript keeps them) · #gag lists them",
 	"ungag": "#ungag [-char] label|PATTERN|N (N from #gag's list)",
 	"help": "#help [GROUP]: the client commands, a group a page",
-	"include": "#include [-char] NAME: the include file NAME (include/NAME.txt in the rules folder, else a shipped one: aza, gear, doors)"
+	"include": "#include [-char] NAME: the include file NAME (config/include/NAME.txt, else a shipped one: keys-classic, keys-f3-target)"
 		+ " laid under the profile, whose own entries win · #include lists the files laid, lowest first",
 	"uninclude": "#uninclude [-char] NAME",
 }
