@@ -67,6 +67,17 @@ on every resize or shown/hidden panel and emits `laid_out`.
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
 
+The quick action bar is the band over the cells (`Hud.selected_row`): the fight line, the door row and, after them, the
+session buttons (`QuickButtons`, `quick_buttons.gd`; FEAT.370 slice 1). `#quick [-for SECONDS] [-pri N] LABEL=COMMAND` puts
+one, typed or from an action (`#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1`); a click runs COMMAND as a
+`#button` does; `#unquick LABEL` takes it away and `-for` lets it leave by itself. The same label again replaces the button
+and starts its time anew. At most six stand (`QuickButtons.MOST`), the higher priority first (`-pri` 0 to 9, 5 where
+none), the newer first among equals; one more pushes out the lowest priority, the oldest among equals, and a newcomer lower
+than all six is not shown. The fight line and the door row are never pushed out. A band too narrow leaves the last in
+that order undrawn (`QuickButtons.fit()`, asked by `Hud.fit_fight_row()`); nothing wraps. They are kept in no file and
+go when the link drops or the character leaves the game (`SessionController.forget_features()`); the node counts their
+time itself, so nothing fires afterwards (`tests/quick_buttons_smoke.gd`).
+
 The fight line (`TargetBar`, `target_bar.gd`; FEAT.480) keeps its buttons (Flee, Hit, Assist, the rescue pill, Rescue,
 the moods, Calls) and, in a fight, reads like MUME's classic prompt, left to right: the player's own hit points (a small
 bar and "66/66", or MUME's word where it gave no figures; `CharVitals`), the target and its condition (Char.Vitals
@@ -250,7 +261,7 @@ has no place yet. A zone only shows.
 | Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
-| Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N` |
+| Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#unquick LABEL` |
 | Project | `#createticket TEXT` |
 | Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FILE]`, `#savemobs` |
 
