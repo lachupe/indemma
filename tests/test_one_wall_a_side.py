@@ -1,0 +1,103 @@
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake import side_one_wall as one_wall  # noqa: E402
+from bake import wall_kits  # noqa: E402
+
+
+def mesh(file, mirrored=False):
+    return "kit:" + file + (":m" if mirrored else "")
+
+
+def kit_piece(kit, piece="wall"):
+    return mesh(wall_kits.kit_file(wall_kits.kits()[kit]["files"][piece]))
+
+
+def pack_piece(family):
+    return mesh("%s/template-wall" % wall_kits.packs()[family])
+
+
+def face(kit="", look=""):
+    return {"kit": kit, "look": ["", -1.0, look, [1.0, 1.0, 1.0]]}
+
+
+def two_bases():
+    by_base = {}
+    for kit, row in wall_kits.kits().items():
+        by_base.setdefault(str(row["base"]), kit)
+    return by_base
+
+
+class TheKitPiecesOfOneSide(unittest.TestCase):
+    def test_every_kit_alone_is_one_wall(self):
+        for kit, row in wall_kits.kits().items():
+            pieces = [mesh(wall_kits.kit_file(own)) for own in row["files"].values()]
+            self.assertEqual(one_wall.mixed(pieces), "", kit)
+
+    def test_a_kit_and_the_variants_the_table_gives_it_are_one_wall(self):
+        table = wall_kits.table()
+        pairs = list(table["roofed"].items()) + list(one_wall.RUINS.items())
+        pairs += [(kit, row[name]) for kit, row in table["kits"].items() for name in ("beside_roof", "outside") if row.get(name)]
+        for one, other in pairs:
+            self.assertEqual(one_wall.mixed([kit_piece(one), kit_piece(other)]), "", (one, other))
+
+    def test_two_kits_of_two_lines_are_two_walls(self):
+        lines = {}
+        for kit in wall_kits.kits():
+            lines.setdefault(one_wall.line_of(kit), kit)
+        kits = [kit for kit in lines.values() if len(one_wall.by_file()[one_wall.file_of(kit_piece(kit))]) == 1]
+        self.assertGreater(len(kits), 1)
+        self.assertEqual(one_wall.mixed([kit_piece(kits[0]), kit_piece(kits[1])]), one_wall.TWO_KITS)
+
+    def test_a_mirrored_copy_is_the_same_piece(self):
+        kit = next(iter(wall_kits.kits()))
+        self.assertEqual(one_wall.mixed([kit_piece(kit), kit_piece(kit) + ":m"]), "")
+
+    def test_a_packs_module_stands_in_for_a_kit_of_its_family_only(self):
+        for base, kit in two_bases().items():
+            for family in wall_kits.packs():
+                held = one_wall.by_file()[one_wall.file_of(kit_piece(kit))]
+                expected = "" if any(family in one_wall.families()[line] for line in held) else one_wall.OTHER_PACK
+                self.assertEqual(one_wall.mixed([kit_piece(kit), pack_piece(family)]), expected, (kit, family))
+
+    def test_two_looks_are_two_walls(self):
+        self.assertEqual(one_wall.mixed([mesh("look/timber/wall"), mesh("look/earth/wall")]), one_wall.TWO_LOOKS)
+
+    def test_a_looks_own_gate_model_is_the_looks(self):
+        for look, model in wall_kits.look_gates()["models"].items():
+            self.assertEqual(one_wall.mixed([mesh("look/%s/wall" % look), mesh(model)]), "", look)
+
+    def test_a_piece_that_is_no_kits_is_not_judged(self):
+        self.assertEqual(one_wall.mixed(["rock", "stone", mesh("props/some/Model")]), "")
+
+
+class AKitAndALookOnOneSide(unittest.TestCase):
+    def setUp(self):
+        self.kit = next(iter(wall_kits.kits()))
+        self.pieces = [kit_piece(self.kit), mesh("look/timber/wall")]
+
+    def test_is_named(self):
+        self.assertEqual(one_wall.mixed(self.pieces), one_wall.KIT_AND_LOOK)
+
+    def test_fails_where_the_faces_wear_two_things(self):
+        other = next(kit for kit in wall_kits.kits() if one_wall.line_of(kit) != one_wall.line_of(self.kit))
+        self.assertEqual(one_wall.failing(self.pieces, [face(self.kit, "timber"), face(other)]), one_wall.KIT_AND_LOOK)
+        self.assertEqual(one_wall.failing(self.pieces, [face(self.kit, "timber"), face(look="earth")]), one_wall.KIT_AND_LOOK)
+        self.assertEqual(one_wall.failing(self.pieces, []), one_wall.KIT_AND_LOOK)
+
+    def test_is_two_buildings_wall_where_a_face_keeps_its_inner_surface(self):
+        other = next(kit for kit in wall_kits.kits() if one_wall.line_of(kit) != one_wall.line_of(self.kit))
+        self.assertEqual(one_wall.failing(self.pieces, [dict(face(look="timber"), inner=True), face(other)]), "")
+
+    def test_is_one_wall_where_one_wear_states_both(self):
+        self.assertEqual(one_wall.failing(self.pieces, [face(self.kit, "timber"), face(self.kit, "timber")]), "")
+
+    def test_is_one_wall_where_the_look_is_inside_and_its_kit_outside(self):
+        self.assertEqual(one_wall.failing(self.pieces, [face(self.kit, "timber"), face(self.kit)]), "")
+
+
+if __name__ == "__main__":
+    unittest.main()

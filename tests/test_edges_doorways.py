@@ -241,7 +241,7 @@ class TheFamilyAWayIsBuiltIn(MadeUpWays):
 
 class WhatARecordIsGiven(MadeUpWays):
     def annotated(self, record, faces):
-        with mock.patch.object(kit_face, "of", lambda held, rid, at, narrowed=False: dict(faces.get(rid, {}))):
+        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False: dict(faces.get(rid, {}))):
             kit_face.annotate(world(OPEN_PAIR, PAIR), record)
         return record
 

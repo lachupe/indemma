@@ -49,12 +49,13 @@ from bake import side_fallen as fallen, side_water as sw, side_stones as ss, sid
 from bake import side_miniature
 from bake import side_takers as st
 from bake import side_stretches as stretches
+from bake import side_one_wall as one_wall
 from bake.spaces import VACATED_IN, drawn_floors, faces_vacated
 
 CELL = cb.CELL
 PLAN_SHIFT = CELL / 2.0
 OVER_WALL = "over_wall"     # FIX.833 (Fable's calls A, D): the header's `held` reason of a way whose side another room's closed face stands on (the wall wins, the way is drawn as its marker; the header's `over_wall` {way key: the wall's key})
-FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10")      # the side checks; T10 (FIX.793 S4a): two keys' courses on one stretch (side_stretches.owners())
+FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11")      # the side checks; T10 (FIX.793 S4a): two keys' courses on one stretch (side_stretches.owners())
 SCHEMA, TILE = 1, 64.0
 ENCLOSURE_BAND = 3.2        # an enclosure's band depth in units (a fence, a wall, a hedge line is thin; split evenly across the side)
 FILL_H = 1.15                 # FIX.496: a filler stands this tall at the least, over side_checks.CLOSE_H
@@ -1449,6 +1450,10 @@ def verify(result, world, edges, doc, ground):
     keys, ps, c = flat(result); edge_of = {e["key"]: e for e in edges}
     for key, spans in sorted(stretches.owners(world["rooms"], stretches.edges_of(edge_of, result["pieces"]), result["pieces"], stretches.drawn_together(world, result.get("inside")), result.get("joined")).items()):
         fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))     # FIX.793 S4a: a stretch laid by two keys, on the pieces the game draws
+    for key, laid in sorted(result["pieces"].items()):
+        why = one_wall.failing([p.mesh for p in laid], list(((result.get("sides") or {}).get(key) or {}).get("faces", {}).values()))
+        if why:
+            fails.setdefault("T11", []).append((key, why))
     if len(ps):
         off, hero, hang = chk.check_footing(ground, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
                                             np.array([p.role.startswith("kit_") for p in ps], bool))      # FIX.792: on the support surface (bake/support.py), never a level the laying chose

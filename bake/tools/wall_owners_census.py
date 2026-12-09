@@ -7,7 +7,7 @@ doubles   a side's kit wall shown under a building model while another model sta
           that takes a model off (`cluster`: the model's own rooms, before FIX.768's second slice; `lists`: its rooms and every
           room its kit walls are shown from, MapRoof.holds() on SidePieces.together); and pieces laid on a model room's side
           that no list hides, so they stand beside the model from outside
-          and the lines whose pieces come from two kits (a two-faced wall, each face its room's kit: one wall white, the next grey)
+          and the lines whose kit pieces are not one wear's (bake/side_one_wall.py: two kits, two looks, another family's pack, a kit and a look)
 wear      rooms, buildings (one model's rooms) and frames whose kit faces wear more than one kit or look, or more than one tint
 models    the model paths of the baked records with no row in data/render/model_stand_ins.json as written and as their file
           (a path with no row stands in as the unit block while it loads)"""
@@ -21,7 +21,7 @@ import posixpath
 import re
 from collections import Counter, defaultdict
 
-from bake import side_pieces_file, side_small
+from bake import side_one_wall, side_pieces_file, side_small
 from bake.paths import ROOT
 
 MODEL_PATH = re.compile(rb"res://[A-Za-z0-9_./ -]+?\.(?:glb|tscn|gltf)")
@@ -36,21 +36,15 @@ def room_of(half):
     return half.split(":")[0] if half else ""
 
 
-def kit_family(name):
-    if not name.startswith("kit:"):
-        return ""
-    return posixpath.normpath(name[len("kit:"):].split(":")[0]).rsplit("/", 1)[0]
-
-
 def two_kits(head, rec):
-    worn = defaultdict(set)
+    laid = defaultdict(set)
     meshes = head["meshes"]
     for mesh, edge in zip(rec["mesh"].tolist(), rec["edge"].tolist()):
-        family = kit_family(meshes[mesh])
-        if family:
-            worn[edge].add(family)
-    lines = [head["edges"][e] for e, kits in worn.items() if len(kits) > 1]
-    return len(worn), len(lines), sum(1 for key in lines if not key.endswith("|"))
+        if meshes[mesh].startswith(side_one_wall.KIT):
+            laid[edge].add(meshes[mesh])
+    found = Counter(side_one_wall.mixed(names) for names in laid.values())
+    found.pop("", None)
+    return len(laid), dict(found)
 
 
 def doubles(world, table):
@@ -83,7 +77,9 @@ def doubles(world, table):
                 found["kit wall beside a standing model, by the %s rule" % rule] += 1
             if any(x not in inside[key] for h in standing for x in rooms_off[h]):
                 found["model off and this wall of it not shown, by the %s rule" % rule] += 1
-    found["lines laid in kit pieces"], found["lines in two kits"], found["lines in two kits between two rooms"] = two_kits(head, rec)
+    found["lines laid in kit pieces"], mixed = two_kits(head, rec)
+    for why, count in mixed.items():
+        found["lines whose kit pieces are not one wear's: " + why] = count
     return found, shown
 
 

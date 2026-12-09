@@ -52,6 +52,7 @@ from bake import coarse_bodies as cb
 from bake import desolation as dz
 from bake import side_compose as sc
 from bake import side_frame as fr
+from bake import side_one_wall as one_wall
 from bake import side_stand as sstand
 from bake import wall_kits
 
@@ -296,8 +297,7 @@ def shared(room, side, other, other_side):
 
 # The kit a ruined or razed room (the desolation record, FEAT.318 step 2) wears instead of the whole one: the installed ruined variants, one rule with
 # WallKitRule.STATE_KITS (which says it for a room the readings' own `materials.state` calls ruined). Variant choice, no mesh cutting.
-RUINED_KITS = {"dwarven": "dwarven_ruined", "elven": "elven_ruined", "elven_house": "elven_house_ruined", "numenorean": "numenorean_ruined",
-               "mannish": "mannish_ruined"}
+RUINED_KITS = one_wall.RUINS
 
 
 def ruined_of(world, room, kit):
@@ -317,11 +317,13 @@ def record(world, e):
     family = family_of(list(given.values()))
     faces = {}
     for k, f in given.items():
-        kit = ruined_of(world, e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""))
+        kit = ruined_of(world, (e.get("owned_by") or {}).get("room") or e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""))
         faces[k] = {"look": [str(f.get("palette") or ""), f.get("saturation", -1.0), str(f.get("look") or ""), list(f.get("tint") or [1.0, 1.0, 1.0])],
                     "built": bool(f.get("built")), "kit": kit, "bare": False, "cause": str(f.get("cause", "cave")),
                     "under_rock": e.get(k) in (world.get("underground") or ()), "walls": str(f.get("walls") or ""),
                     "family": str(f.get("family") or ""), "pack": str(f.get("pack") or "")}
+        if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
+            faces[k]["inner"] = True
         if f.get("battlement"):
             faces[k]["battlement"] = f["battlement"]
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
@@ -348,6 +350,7 @@ def record(world, e):
 
 # B5 (decided by Fable, 2026-11-28): the kit facts a building's room states when the edge bake gave its side none: the room's own kind, a
 # building's timber wall (a tree's inside is wood: the same timber look; no bark look exists). The edge's own facts always come first.
+OWNED = ("family", "hewn", "kit", "face_kit", "look", "tint", "palette", "saturation", "pack", "walls")
 DERIVED_FACTS = {"built": True, "cause": "building", "face_kit": "", "family": "worked", "hewn": False, "kit": "", "look": "timber", "palette": "",
                  "plain": False, "roofed": True, "saturation": -1.0, "tint": [1.0, 1.0, 1.0]}
 
@@ -358,10 +361,12 @@ def inside_record(world, e):
     whose room is under a model (side_small.model_rooms(): `over`), the face across (a yard, a street) plain and unbuilt."""
     over = world.get("over") or {}
     given = dict(e)
+    stated = e.get("kit_a") or e.get("kit_b") or {}
     for k in ("a", "b"):
         room = e.get(k)
         if room and not e.get("kit_" + k):
-            given["kit_" + k] = dict(DERIVED_FACTS, derived=True) if room in over else dict(DERIVED_FACTS, built=False, cause="stone")
+            worn = dict(DERIVED_FACTS, **{n: v for n, v in stated.items() if n in OWNED})
+            given["kit_" + k] = dict(worn, derived=True) if room in over else dict(worn, built=False, cause="stone")
     return dict(record(world, given), by="kit", derived=not (e.get("kit_a") and (e.get("kit_b") or not e.get("b"))))
 
 

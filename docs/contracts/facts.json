@@ -1190,6 +1190,42 @@
    "state": "settled"
   },
   {
+   "id": "side.wall_owner",
+   "sees": "which room's wall a side between two rooms is: one owner a side, whose wear (family, kit, look, tint, palette) both faces read, each under its own roof; a hand's kit first, then the cave's rock, the building against a room that is none, the room that states a wear against one that states none, else the first building; the room that is no building sees the owner's outside (its kit's outside, else its look)",
+   "stage": "3 bake Python",
+   "owner": "bake/edges/kit_face.py:one_wall",
+   "record": "data/world/edges.json.gz (owned_by, kit_a, kit_b)",
+   "readers": [
+    "bake/side_kits.py",
+    "bake/side_one_wall.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_kits.py",
+    "tests/test_one_wall_a_side.py"
+   ],
+   "drawn_check": "bake/side_pieces.py verify(): T11, the side stage stops on any side whose kit pieces are not one wear's (bake/side_one_wall.py failing())",
+   "ticket": "MAPEDIT.1393",
+   "state": "settled"
+  },
+  {
+   "id": "side.closure_by",
+   "sees": "the room whose words put a closure kind on a side (`by`), and, where a wall stands on a face whose own room says the side is open, why that room says so (`over`: bridge, waterfront, stated, water)",
+   "stage": "3 bake Python",
+   "owner": "bake/sides/boundary.py:boundary",
+   "record": "data/world/edges.json.gz (closure_a.by, closure_b.by, .over)",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_provenance.py"
+   ],
+   "drawn_check": "tests/test_side_provenance.py (a kind names the room that said it on both faces; water has no bank against a deck over it)",
+   "ticket": "MAPEDIT.1393",
+   "state": "settled"
+  },
+  {
    "id": "building.drawn_box",
    "sees": "where a building front's model stands on the land and how much of it: the box the game draws the house in, the land levelled under it, the stretch of its plot's sides it closes",
    "stage": "3 bake Python",
