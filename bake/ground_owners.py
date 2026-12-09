@@ -28,6 +28,8 @@ import os
 import sys
 import zlib
 
+from bake import paths
+
 WORLD = ""
 SCHEMA = 1
 FILE = "ground_owners.json.gz"
@@ -142,14 +144,8 @@ class Inputs:
         self.rooms_cells = rooms_cells or {}
 
 
-def read_json(path):
-    opener = gzip.open if path.endswith(".gz") else open
-    with opener(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
 def owned_reader(world):
-    info = read_json(os.path.join(world, "world.json"))
+    info = paths.read_json(os.path.join(world, "world.json"))
     mask = (info.get("surface") or {}).get("mask") or {}
     box = info.get("box") or {}
     path = os.path.join(world, str(mask.get("file", "surface_mask.bin")))
@@ -174,8 +170,8 @@ def rect_of_row(row):
 
 def read(world):
     """The Inputs of bake folder `world`."""
-    layout = read_json(os.path.join(world, "layout.json"))["layout"]
-    table = read_json(os.path.join(world, "edges.json.gz"))
+    layout = paths.read_json(os.path.join(world, "layout.json"))["layout"]
+    table = paths.read_json(os.path.join(world, "edges.json.gz"))
     frames = plain(layout["frames"])
     rects = plain(layout["rects"])
     claimed = plain(layout["claimed"])
@@ -205,7 +201,7 @@ def read(world):
         raise ValueError("ground_owners: %s/layout.json holds no ground records (`grounds`): the found tool's land verb writes them" % world)
     holds = [rid for rid, record in grounds.items() if record.get("h")]
     lifted = [rid for rid, record in grounds.items() if record.get("x")]
-    fixed = list((read_json(os.path.join(world, "heights.json")).get("fixed") or {}).keys())
+    fixed = list((paths.read_json(os.path.join(world, "heights.json")).get("fixed") or {}).keys())
     lands = set()
     land_path = os.path.join(world, "frame_land.bin")
     if os.path.exists(land_path):
