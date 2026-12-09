@@ -29,15 +29,29 @@ func playable(id: String) -> String:
 	var at: String = id
 	var seen: Dictionary[String, bool] = {}
 	while not at.is_empty() and has(at) and not seen.has(at):
+		if not same_kind(id, at):
+			return ""
 		if not files(at).is_empty():
 			return at
 		seen[at] = true
 		at = TypedRead.text(entry(at), "fallback")
 	return ""
 
+func looped(id: String) -> bool:
+	return TypedRead.flag(entry(id), "loop")
+
+func emitter_of(id: String) -> String:
+	return TypedRead.text(entry(id), "emitter")
+
+func same_kind(id: String, other: String) -> bool:
+	return looped(id) == looped(other) and emitter_of(id) == emitter_of(other)
+
 func path_of(id: String) -> String:
 	var held: PackedStringArray = files(id)
 	return folder.path_join(held[0]) if not held.is_empty() else ""
+
+func bus_of(id: String) -> StringName:
+	return SoundMix.BUS_OF.get(TypedRead.text(entry(id), "bus"), SoundMix.WORLD)
 
 func fade_of(id: String) -> float:
 	return TypedRead.num(entry(id), "fade_s")

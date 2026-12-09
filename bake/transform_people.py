@@ -28,11 +28,6 @@ PER_ROOM = tuple("%s#rooms#" % rel for rel in (folk.INPUTS[0], "data/overlays/re
                                                "data/overlays/place_culture.json"))
 
 
-def code():
-    from bake import manifest
-    return manifest.code_key("bake.transform_people", stop=manifest.CODE_STOP["people"])
-
-
 def all_calls(got):
     return set(got.keys.values())
 

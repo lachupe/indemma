@@ -240,15 +240,10 @@ func check_wet_ground() -> void:
 		var land: ShaderMaterial = app.world_terrain.materials[0]
 		check(is_equal_approx(float(land.get_shader_parameter("lit_share")), 1.0) and (land.get_shader_parameter("lit_ambient") as Vector3).is_equal_approx(light["ambient"]),
 			"and the land is drawn in it")
-	# One slope light for a room's shaped ground and for the land beside it (the review of 2026-09-30, T6): both
-	# shaders shade a slope by slope_light.gdshaderinc and keep no light of their own, and the land takes the sun on
-	# the slope's own normal, as the renderer lights a room's. What the two draw is measured off screen by
-	# tools/slope_light_probe.gd, which no headless run can do.
-	# (The floor's shader is its body, terrain_body.gdshaderinc, which terrain.gdshader and its cliff variant include.)
-	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/runtime/world/shaders/world_terrain.gdshader"]:
+	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/runtime/world/shaders/world_terrain_body.gdshaderinc"]:
 		var code: String = (load(path) as ShaderInclude).code if path.ends_with("inc") else (load(path) as Shader).code
 		check(not code.contains("vec3(-0.55") and not code.contains("shade_from"), "%s keeps no slope light of its own" % path.get_file())
-	var land_code: String = (load("res://src/runtime/world/shaders/world_terrain.gdshader") as Shader).code
+	var land_code: String = (load("res://src/runtime/world/shaders/world_terrain_body.gdshaderinc") as ShaderInclude).code
 	check(not land_code.contains("lit_as_rooms(color, vec3(0.0, 1.0, 0.0))"), "The land takes the sun on its slope's own normal, as a room's slope does")
 	var field_patch: Dictionary = app.overlay.data.get("terrain", {}).get("FIELD", {})
 	if field_patch.has("ground_color"):
@@ -1648,10 +1643,6 @@ func check_mask_cells() -> void:
 		for cell: Vector3i in layout.cells_under(id):
 			if surface.contains(cell.x, cell.y):
 				expected[Vector2i(cell.x, cell.y)] = true
-	# A miniature standing on the land (GroundEdges.stands_on_land(), FIX.18) cuts no footprint: its rooms, of less
-	# than a cell, cut their own rectangles, and the land runs on over the rest. Its cells are left out of the count.
-	# Since 2026-10-18 two more cut none: a footprint whose cells the land owns (GroundEdges.land_owns_foot(), 7efe0761e: the land
-	# is its ground) and a miniature lying under the land (GroundEdges.under_land(), 780e56101). Their cells are left out too.
 	var on_land: Dictionary = {}
 	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
 	var by_space: Dictionary = {}
@@ -1662,13 +1653,17 @@ func check_mask_cells() -> void:
 				by_space[space] = []
 			(by_space[space] as Array).append(cell)
 	var uncut: Dictionary = {}
+	var taken: Dictionary = {}
 	for space: StringName in by_space:
 		if GroundEdges.land_owns_foot(layout, space, by_space[space]) or GroundEdges.under_land(layout, space, by_space[space]):
 			uncut[space] = true
+		for kept: Vector3i in LayoutLand.ground_cells(layout, space, by_space[space]):
+			taken[kept] = true
 	for cell: Vector3i in claims:
 		if cell.z != terrain.level or not surface.contains(cell.x, cell.y):
 			continue
-		if GroundEdges.stands_on_land(layout, StringName(str(claims[cell]))) or uncut.has(StringName(str(claims[cell]))):
+		if GroundEdges.stands_on_land(layout, StringName(str(claims[cell]))) or uncut.has(StringName(str(claims[cell]))) \
+				or (cell.z == 0 and not taken.has(cell)):
 			on_land[Vector2i(cell.x, cell.y)] = true
 			expected.erase(Vector2i(cell.x, cell.y))
 		else:

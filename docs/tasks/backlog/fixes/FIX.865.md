@@ -1,15 +1,13 @@
 ---
 id: "FIX.865"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c1d92c8de33b 2026-12-04"
-stage: "shots"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.865 on a main checkout with a Godot slot"
-prove_by: "badges_smoke"
+proven: "8876c97b1b79 2026-12-07 badges_smoke"
 ---
 
 # FIX.865 — Ride (R) cannot be clicked right after leading a horse: it waits for a mount the client already knows

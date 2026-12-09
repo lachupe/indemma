@@ -1,14 +1,12 @@
 ---
 id: "FIX.828"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e70f2506138d 2026-12-03"
-stage: "user"
-stage_note: "live shot passes (prompt over a window)"
 ---
 
 # FIX.828 — #prompt fields (the Report flag's, gtell/reply prompts, the room search) open under windows opened earlier: the prompt is not on the popup layer

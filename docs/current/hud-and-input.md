@@ -111,7 +111,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Settings/<tab>` | `SettingsWindow` tabs: Graphics, Interface, Discovery, Keys and aliases, Log and Transcript, Comfort, Data and logs |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
-| `HUD` | single controls: MMapper link (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
+| `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
 | `Developer` | overlay editor and overlay files, sky previews, mob panel, collector, offline doors stop steps (FIX.421), demo studio |
 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
@@ -382,6 +382,31 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
    has the start window's notice (`AwayWords`).
 7. Game › Log off… (also under the system buttons' "…"; `LogOffController`)
    offers Rent at an inn, else Disconnect from MUME or Quit and drop equipment (confirmed twice).
+
+**The logo screen and the newcomer guide** (ADR 0209, FEAT.442). `MapGate`'s veil is the logo screen
+(`LogoScreen`): until a character is in, it stands behind the start window, the login and the character select. The
+guide (`Guide`, `src/runtime/hud/guide/`) stands on it. Its pages are data, `data/guide/pages.json`, in the order
+there; every page has a picture under `assets/guide/` (drawn by code over the game's captures, `<storage>/guide-final/render3.py`);
+a page with its own lines too shows the picture left and the lines right in the walk, the picture alone in the slide show.
+- **First start**: the guide walks every page in the data's order before the start window opens (`StartController`
+  holds it until `walk_ended`); Next, Enter and the right arrow go on, Back and the left arrow go back. A page's settings
+  (`settings`, a list) are the game's own: each it names registry entries (`choices`: a submenu's radio entries; `check`: one tick shown as two
+  words; `tick`: one tick), shows what is chosen and writes through `MenuRegistry.run()`, at once. The data question
+  page shows `DataProgramDialog`'s words with Not now and Join, the same size and role, neither focused; Enter, the
+  arrows, Next and Back do nothing there; the answer goes through `FindsShare.answer_offer()` and is asked once per
+  install (an answered install's walk leaves it out). The page reached is kept (Settings section `guide`), so an
+  interrupted walk resumes there. No guide opens in a start that restarts for its renderer (`MapExplorer.restarting`),
+  nor in a test or tool run.
+- **Later starts** (and after the walk): the slide show, in a column from the screen's left edge to the start window's
+  (`Guide.beside`, measured each frame), in the HUD's plain face, larger and brighter than the walk's: least seen first, 12 s a
+  page with a cross-fade, the arrows flip, the pointer over it pauses it; no settings, a dim "Change it in …" line with
+  the registry path instead; never the data question.
+- **Game › Guide…** opens the walk's form over the game, every page but the question, the dots clickable, Escape or
+  Close leaves it. **Game › Proxy** holds the link choice (MMapper or the integrated core), the start window's Proxy
+  line's twin through `StartController.choose_link()`; the guide's MMapper page writes it. **Settings › Interface › New
+  characters start in** (High view, Third person, First person; High view as shipped; the user file's `view` section) is
+  the view a profile with no view of its own starts in (`ProfilesController.restore_view_prefs()`, fact
+  `view.new_character`); a new profile is made without one, so a new character starts there; the views page writes it.
 
 `ProfileScreen` makes or edits a profile: name, MUME character name, sex, side, race and subrace
 (`data/races.json`), class, body, and the Discovery section. The body stands on a 320x440 stage left of the fields

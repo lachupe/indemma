@@ -16,7 +16,7 @@ import numpy as np
 from bake import exit_rule
 from bake import area_solve, gem_nodes, hand_layers, hand_receipts, landform_field, sea_cliffs, solver, vocab
 from bake import paths as store_paths
-from bake.common import PROJECT, TOOLS, WATERY
+from bake.common import TOOLS, WATERY
 from bake.grid import FINE, rects_overlap, rects_touch
 from bake.room_heights import flat_clusters
 from bake.set_in import SET_IN_SIDES, story_set_in  # noqa: F401  (FIX.618 (a): a set_in's orders, bake/set_in.py)
@@ -412,10 +412,9 @@ def read_elevation_entries(folder):
     overlay key, value)], sorted. Zero (keep it on its level) is kept: it is counted, not a step."""
     entries = []
     for name in (hand_layers.LAYERS[layer][0] for layer in ("layout", "readings")):
-        data = hand_layers.read(os.path.join(folder, name))       # a missing one is quiet, a broken one stops the bake
-        for key, room in sorted((data.get("rooms") or {}).items()):
-            if isinstance(room, dict) and isinstance(room.get("elevation"), (int, float)) and not isinstance(room.get("elevation"), bool):
-                entries.append((name, key, float(room["elevation"])))
+        for key, row in hand_layers.solve_rows(os.path.join(folder, name)).items():
+            if isinstance(row.get("elevation"), (int, float)) and not isinstance(row.get("elevation"), bool):
+                entries.append((name, key, float(row["elevation"])))
     return entries
 
 
@@ -732,9 +731,6 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
             "largest_move": round(max(moves), 3) if moves else 0.0}
 
 
-READINGS_PATH = os.path.join(PROJECT, "data", "overlays", "readings.json")
-
-
 def overlay_ids(rooms, map_path):
     """{overlay key (`mume:<server id>`, `fp:<fingerprint>`): MMapper id} of the rooms of `rooms` (room_keys.overlay_keys())."""
     from bake import pandora_match
@@ -1044,7 +1040,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     lap("step_rounds")
     report["step_limit_inequalities"] = 2 * len(held_steps)
     report["near_ties"] = {"band": solver.STEP_BAND, "steps": len(near_ties), "first": near_ties[:50]}     # the change log's near ties (ADR 0260)
-    # room.floor's read-back (Fable's review 2026-12-03): every bound this solve gives, by kind, so that bake/verify.py
+    # room.floor's read-back (Fable's review 2026-12-03): every bound this solve gives, by kind, so that bake/tools/verify.py
     # guarantee_faults() reads each back from the floors the bake writes last and lists the ones a later pass broke ("upper over lower by
     # at least need"; a kept step: "within need of each other")
     story["guarantees"] = [[kind, u, l, round(float(need), 3)] for kind, rows_ in sorted(bounds.items()) for u, l, need, *_ in rows_] + \

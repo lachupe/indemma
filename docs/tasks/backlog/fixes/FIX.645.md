@@ -1,14 +1,14 @@
 ---
 id: "FIX.645"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "379d3c013d64 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.645 — Cave entered up out of a river: cut its mouth seat into the bank's cliff face (12721)
@@ -48,3 +48,23 @@ verify's mouth_faults (1, []), rims whole, the water untouched; 4745 and 116348 
 tests/test_mouth_land.py UpBank, tests/test_wayin_drawn.py.
 Next action: after the landing bake, capture 12721 and 4745 play and eyes.
 Blockers / unverified: NEEDS BAKE; no footholds drawn from the water up to the inset's sill (the rock's BankMouth footholds are not drawn for the inset).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the bank's cliff face from the side: at night, 12721-close shows a door in a rock lobe on the east bank from above, at the water's edge, but not whether the mouth sits half way up the cliff or at its foot in the water; 12721-up shows the east face with no mouth in view
+Missing view: 12721, daylight, eye height from the river looking east at the bank's cliff face, showing the mouth's sill against the face and the water line
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.645/2026-12-07-12721-play-north.png
+- <keep>/finds/after-pictures/FIX.645/2026-12-07-12721-play-south.png
+- <keep>/finds/after-pictures/FIX.645/2026-12-07-12721-up.png
+- <keep>/finds/after-pictures/FIX.645/2026-12-07-12721-overview.png
+- <keep>/finds/after-pictures/FIX.645/2026-12-07-12721-close.png
+
+## Acceptance 2026-12-08: broken
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Hmm, draw an arrow up though, towards the cave entrance

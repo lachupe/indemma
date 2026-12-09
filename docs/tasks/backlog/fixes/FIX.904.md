@@ -1,14 +1,14 @@
 ---
 id: "FIX.904"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "2c7f3677f828 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.904 — A mouth under a bridge or behind water: a dark opening in the abutment (the user: "Dark opening in the abutment")
@@ -54,3 +54,28 @@ Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 11595 7349 (Tharbad's north side and the other's south side: the opening in the abutment)
 Capture set-up: #hour 12.5
+
+## 2026-12-07: the tests no longer judge the abutment opening as a land door
+
+entrances_smoke counted 7349 S (drawn `abutment_opening`, unlaid "under a bridge") as a door under the land (front's ground 23.94 over
+its base 16.15), on main since v0.0.1; it stopped package nb1206z after its bake. The user: "Fix test like rules_build". One rule,
+CaveMouth.at_water() (a mouth whose sill is the water: the bake's `bank` mouth, the BANK and ABUTMENT looks), read by rules_build_smoke
+(its on-water check) and entrances_smoke (its buried check). The one look at 7349 S stays open here: nothing judges that opening now.
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.904/2026-12-07-11595-play-north.png
+- <keep>/finds/after-pictures/FIX.904/2026-12-07-11595-play-south.png
+- <keep>/finds/after-pictures/FIX.904/2026-12-07-11595-overview.png
+- <keep>/finds/after-pictures/FIX.904/2026-12-07-11595-close.png
+- <keep>/finds/after-pictures/FIX.904/2026-12-07-7349-play-north.png
+- <keep>/finds/after-pictures/FIX.904/2026-12-07-7349-play-south.png
+- <keep>/finds/after-pictures/FIX.904/2026-12-07-7349-overview.png
+- <keep>/finds/after-pictures/FIX.904/2026-12-07-7349-close.png
+
+## Acceptance 2026-12-08: broken
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Missing room number for acceptance

@@ -243,15 +243,15 @@ static func next_mode(from: StringName, steps: int = 1) -> StringName:
 	var at: int = maxi(0, ORDER.find(from))
 	return ORDER[posmod(at + steps, ORDER.size())]
 
-## The mode a settings file or a profile's preferences keep: "view_mode", or from a file written before it the old
-## "first_person" (true: first person); the high view where neither says.
-static func mode_in(saved: Variant) -> StringName:
+static func mode_in(saved: Variant, otherwise: StringName = HIGH_VIEW) -> StringName:
 	if not saved is Dictionary:
-		return HIGH_VIEW
+		return otherwise
 	var kept: Dictionary = saved
 	var named := StringName(str(kept.get("view_mode", "")))
 	if named in ORDER:
 		return named
+	if not kept.has("first_person"):
+		return otherwise
 	return FIRST_PERSON if TypedRead.flag(kept, "first_person") else HIGH_VIEW
 
 ## V and Shift+V: the next mode, or the one before.

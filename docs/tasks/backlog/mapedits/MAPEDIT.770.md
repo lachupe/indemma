@@ -91,8 +91,10 @@ The map export gives Hills before a Gate 120584 no south exit (north to 120582, 
 
 (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-The map has no south exit at 120584 - does the game show a way south here today (then the map lacks it), or should the closed south look different?
+The question: The map has no south exit at 120584 - does the game show a way south here today (then the map lacks it), or should the closed south look different? See also (ticket cleanup 2026-12-01): MAPEDIT.810 (exit south must be blocked; at gate). Same room, related ask: the verifier judges them together.
 
-See also (ticket cleanup 2026-12-01): MAPEDIT.810 (exit south must be blocked; at gate). Same room, related ask: the verifier judges them together.
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Yes, this is my wierd way of saying - there is no exit south, so it should be blocked by some side, or cliff etc. And in fact - it is, so close the ticket

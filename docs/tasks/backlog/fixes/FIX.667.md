@@ -1,15 +1,15 @@
 ---
 id: "FIX.667"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "bbbdc294121d 2026-12-04"
-stage: "shots"
+stage: "fixing"
 branch: "fix/cave-hand-ways-wide"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.667 — Wall lamps of shell room 113517 Excavated Tunnel hang off the rock (props_smoke)
@@ -49,3 +49,17 @@ Implemented: Cause: MapProps.arrange_along() (the words' "lamps" set along the w
 Validation: props_smoke (KNOWN line removed; check_sets_on_map() reads the rock in a shell room) in the branch's quick_gate.
 Next action: land with the package; no bake needed.
 Blockers / unverified: none
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-play-north.png
+- <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-play-south.png
+- <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-overview.png
+- <keep>/finds/after-pictures/FIX.667/2026-12-07-113517-close.png
+
+## Acceptance 2026-12-08: broken
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Now its some city or even victorian city lamps

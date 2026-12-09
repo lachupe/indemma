@@ -1,15 +1,12 @@
 ---
 id: "FIX.861"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f073ad3c069f 2026-12-04"
-stage: "shots"
-branch: "fix/gate-towers"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.861 — Bree's West Gate towers gone: FenceDoors.build_gate_towers() was cut with the old leaf drawers (FIX.794 slice 2c)
@@ -39,3 +36,11 @@ way_sides_smoke (frame by ring), town_sides_smoke (the West Gate's two towers). 
 Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 117094 (Bree's West Gate: its two towers on the west side)
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.861/2026-12-07-117094-play-west.png
+- <keep>/finds/after-pictures/FIX.861/2026-12-07-117094-side-west.png
+- <keep>/finds/after-pictures/FIX.861/2026-12-07-117094-overview.png
+- <keep>/finds/after-pictures/FIX.861/2026-12-07-117094-close.png

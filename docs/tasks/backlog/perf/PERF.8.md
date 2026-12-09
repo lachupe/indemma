@@ -1,11 +1,10 @@
 ---
 id: "PERF.8"
 kind: "perf"
-status: "open"
+status: "parked"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.336"]
-owner: "unassigned"
 ---
 
 # PERF.8 — flat pictures (impostors) for far models
@@ -23,6 +22,9 @@ Far trees and other far models drawn as flat pictures (billboards or octahedral 
 the load test tour (PERF yardstick, PERF.1) before and after, on the ThinkPad and on arch; the numbers in this ticket; quick gate.
 
 ## Decisions and evidence
+
+Verdict 2026-12-06: parked; flat far pictures are not needed at the measured cost (models vs code study, perf-models-measure.md). The user, 2026-12-06 (verbatim): "The ones deemed or measured not to bring any performance boost maked as such and closed or marked as cancelled or so"
+
 
 Design call (impostor kind, distance, how they are made: baked or at start) for a Fable adviser.
 Filed from the performance draft of 2026-11-21 (the user's list, in the user's order, and the additions); to refine, with a

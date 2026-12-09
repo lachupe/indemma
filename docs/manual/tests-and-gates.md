@@ -17,7 +17,7 @@ needs (those whose imports, runs or written paths reach a changed file: `tools/p
 tools/quick_gate.sh                          # what the branch changed against origin/main
 tools/quick_gate.sh editor_smoke clashes_smoke   # plus these (names without .gd, from tests/)
 tools/quick_gate.sh --auto --dry-run         # prints the tests tools/gate_auto.py would choose; runs nothing
-tools/quick_gate.sh --auto                   # the coordinator's only (its trial bake is preview_bake.sh --stale --verify); workers gate plain (ADR 0140)
+tools/quick_gate.sh --auto                   # the picked tests; a bake change says "needs a bake (the package bakes)", no trial bake; workers gate plain (ADR 0140)
 ```
 
 **See**: a verdict line last; logs in the folder the last line names. Exit codes:
@@ -45,12 +45,12 @@ Never `pkill -f` a pattern your own command line contains: it kills your shell (
 scratch, building on the kept trial and the incremental stages; never the found refresh, the store push, a census or a suite.
 Then ONE look, the one you name with `--then` (a smoke, or an off-screen capture); `--verify` later runs the bake's checks and
 the map tier on the SAME output. The full checks stay with the landing package. The one trial: `release.sh --out` trials, the
-old scratch edge bake plus python side pass and `INDEMMA_SIDE_PIECES` are folded into it (`quick_gate --auto` calls it).
+old scratch edge bake plus python side pass and `INDEMMA_SIDE_PIECES` are folded into it.
 What each step costs: [bake pipeline, "The preview bake"](../current/bake-pipeline.md#the-preview-bake-feat222).
 
 ```
-tools/preview_bake.sh --dry-run                                        # what stale.py makes stale, the planned commands
-tools/preview_bake.sh --then=capture:8186                              # the default plan (stale.py), one capture of room 8186
+tools/preview_bake.sh --dry-run                                        # what bake/needs.py says, the planned commands
+tools/preview_bake.sh --then=capture:8186                              # the default plan (bake/needs.py), one capture of room 8186
 tools/preview_bake.sh --steps=edges,sides --then=side_draw_smoke     # door/side edit: the edge table and the sides, one smoke
 tools/preview_bake.sh --verify                                         # checks + map tier on the same output; no new bake
 tools/preview_bake.sh --no-bake --then=NAME                            # another look at the output as it is
@@ -96,6 +96,30 @@ A line's words: `serial` runs alone, `idle` waits for an idle machine, `xvfb` is
 run. **See** a results line per test (name, exit, seconds, TIMEOUT) under `--out`. **Traps**: cached green is proof
 only over recorded inputs (`--no-cache`, `--cold` for clean ones); `./run.sh --quiet --headless --script
 tests/NAME.gd -- --map=...` runs one test and prints only the verdict lines and the log path.
+
+## shader_inputs.py (texture inputs per shader)
+
+**For**: count the texture inputs every `.gdshader` under `src/` declares, as Forward+ and as Compatibility, with its
+includes and defines followed and any variant code makes by defines in front of a shader (named in
+`tests/shader_inputs_ratchet.json`; the land's five variants are shader files of their own, each with a saved material). **The rule is decided** (ADR 0293; the user, 2026-12-08: "Ok, lets do for 16 always"): no shader variant
+declares more than 16 texture inputs on any renderer (macOS OpenGL, the lowest bar's run, gives a fragment shader 16; `rd` is Forward+ and Mobile, one source).
+`tests/test_shader_inputs.py` (fast tier) holds the tree to it. The land variants over 16 are exempt by name, each with its
+present count as a ceiling that may only fall: the test fails when one rises, when an unlisted variant goes over, and when a
+ceiling stands above its present count, so the change that lowers a count lowers its ceiling (PERF.15 does). Shaders under
+the limit are not recorded.
+
+```
+python3 tools/shader_inputs.py                  # the table: shader, variant, renderer, declared, used
+python3 tools/shader_inputs.py --over=16        # only the rows over the limit
+python3 tools/shader_inputs.py --json           # the same rows as data
+python3 tools/shader_inputs.py --lower-ratchet  # write the present counts into the lowered ceilings (never raises one)
+python3 -m unittest tests.test_shader_inputs
+```
+
+**See**: "declared" is every `uniform`, `global uniform` and `instance uniform` of a `sampler*` type (an array counts its
+size); "used" is those named in code reachable from `vertex`, `fragment`, `light` or `sky`; the engine's own textures come
+on top. **Traps**: a new variant made in code is named in the data file's `variants`, or its count is never taken (the test
+checks the land's `variant("...")` calls); a ceiling rises only by the user's word.
 
 ## Timing checks warn
 

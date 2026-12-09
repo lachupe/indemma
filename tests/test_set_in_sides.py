@@ -54,7 +54,7 @@ class SetInLand(unittest.TestCase):
     """The land a set_in asks for is read half a cell beyond the side: a face's foot, which climbs from the floor, is no shortfall."""
 
     def unmet(self, profile, walked=frozenset()):
-        from bake import ground_census as gs
+        from bake.tools import ground_census as gs
         fine = np.zeros((32, 32), dtype=np.float32)
         for k, height in enumerate(profile):
             fine[16:24, 16 + k] = height

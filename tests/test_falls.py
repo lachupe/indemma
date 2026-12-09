@@ -9,6 +9,7 @@
 
     python3 -m unittest tests.test_falls
 """
+# reads: world
 import os
 import sys
 import unittest

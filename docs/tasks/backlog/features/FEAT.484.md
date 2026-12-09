@@ -162,3 +162,7 @@ So: the `<emote>` tag is the primary signal (mume.org/help/xml lists it), to be 
 capture shows emotes untagged, the fallback is the user's: the talker's name at the line's start plus the emote colour
 (the player's MUME colour setting for emotes), never a match against the names known in the room, because a sneaking
 player's first line in the room may be the emote itself.
+
+### 2026-12-06 (Fable client review)
+
+- Fable's client review (<storage>/ui/client-review-fable.md, 4 row 9, 5.4 step 9): this is step 9 of the client-language plan (comms filters and short stamps; a player tab is a later slice), as priced; any time after FEAT.457 slice 3.

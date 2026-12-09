@@ -1,16 +1,15 @@
 ---
 id: "MAPEDIT.1356"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "7e61abd0538290a89fedad323affc513"
 requested_at: "2026-12-02T23:46:29Z"
-stage: "shots"
-stage_note: "needs a live ride (money or the user)"
 landed: "6892878c8527 2026-12-03"
+asked_user: "2026-12-08 6892878c8527 264badb6c91c64d5 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
 ---
 
 # MAPEDIT.1356 — riding a horse does not work. i am riding this pack horse
@@ -110,3 +109,8 @@ Missing view: Live capture in room 3885 (Market Square) while riding the pack ho
 Live test 2026-12-03 10:14-10:19 CET, Idwar online on Indemma's main of that morning through the sandbox MMapper (release build session).
 NOT TESTED: Idwar has 0 gold (his equipment was confiscated at the last rent: "Your rent was two copper, but you had no money."), so no horse could be ridden. Needs money for a pack horse in Fornost, or the user. Stays at shots.
 
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: in all four pictures of room 3885 Market Square (play-north, play-south, overview, close) the player stands on foot on the cobbles and no pack horse is anywhere in the square; the off-screen capture carries no mount, the same as the 2026-12-03 retake
+Missing view: Live capture in room 3885 (Market Square) while riding the pack horse: close view at play eye height from the side, daylight, the character seated on the horse's saddle in the ride pose

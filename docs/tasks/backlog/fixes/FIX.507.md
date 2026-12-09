@@ -1,14 +1,12 @@
 ---
 id: "FIX.507"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 landed: "1cc773b8e0fd 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.507 — A land room moved onto a water reach is covered by the reach's translucent sheet (117114 Edge of the Brush after MAPEDIT.621): the floor reads transparent
@@ -50,3 +48,11 @@ The laptop's development view of main 570a0b780 (storage/dev-1204/fix507/fix507-
 stands on solid brush ground, the pool north of it; no see-through floor, no sheet over the room. No code changed here; the candidate in
 the record (GroundHeight.land_holds() asking the authored cell, not the drawn rectangle) is still how the code reads, but the bake's land
 under the moved rectangle (FIX.764, one land under one rectangle) seems to have taken the case away. Judge on the picture.
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.507/2026-12-07-117114-play-north.png
+- <keep>/finds/after-pictures/FIX.507/2026-12-07-117114-play-south.png
+- <keep>/finds/after-pictures/FIX.507/2026-12-07-117114-overview.png
+- <keep>/finds/after-pictures/FIX.507/2026-12-07-117114-close.png

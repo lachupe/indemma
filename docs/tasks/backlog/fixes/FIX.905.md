@@ -1,14 +1,13 @@
 ---
 id: "FIX.905"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "733d2ecc0fc2 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 733d2ecc0fc2 80fb321783071f93 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
 ---
 
 # FIX.905 — Cave shell cuts a way's opening off the game's spot in rooms larger than one cell (104839: 4.1 apart; the record's at read unstretched)
@@ -47,3 +46,8 @@ over its rope), at most 14.28 (117968, 3x3).
 Next action: the package bake (the coordinator); then 104839's opening over its rope.
 Blockers / unverified: no bake run (workers do not bake). WayRules itself lays shapes in the room's frame unstretched (side_support(), the
 against-the-wall spots): in a stretched room the rules' support spot and gaps are not plan distances (a rules-side class, not this ticket).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): All four pictures look down on 104839 with the cave roof taken off. The rope rises at the up arrow, but no picture shows the ceiling opening, so it cannot be checked whether the hole is over the rope. The cave is also dark.
+Missing view: 104839 Underground Tunnel, lit: eyes at standing height beside the up arrow and rope in the room's east part, looking up at the ceiling, so the rope and the opening it goes through show in one picture. Add a second view from the room's west end at eye height.

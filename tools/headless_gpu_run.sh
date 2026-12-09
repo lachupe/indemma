@@ -9,9 +9,10 @@
 #       [--size=1920x1080] [--deco=37] [--data=DIR] [--cache=DIR] [--project=PATH] [--godot=BIN] \
 #       [--timeout=900] [--expect=Intel] [--done=REGEX] [--display=cage|xvfb|window] [--xvfb-number=N] [--gpu=auto] -- --script res://tools/render_probe.gd -- --map=... --mode=igpu ...
 #
-# --gpu=auto (the off-screen pictures: render_capture_set.sh, verify_capture.sh): this machine's GPU, chosen here and
-# nowhere else. With the NVIDIA driver (nvidia_icd.json): Xvfb, the NVIDIA ICD and EGL vendor, --expect=NVIDIA. Without it
-# (an Intel iGPU on Mesa): cage on --render-node with the Intel defaults, --expect=Intel, Mesa's shader cache kept between
+# --gpu=auto (every off-screen run: pictures, perf_tour.sh, perf_quick.sh): this machine's GPU and display, chosen here
+# and nowhere else (FIX.958). The display: cage wherever cage and wlr-randr are installed, else Xvfb; meta.txt's
+# "display" line says which ran. With the NVIDIA driver (nvidia_icd.json): the NVIDIA ICD and EGL vendor,
+# --expect=NVIDIA. Without it (an Intel iGPU on Mesa): the Intel defaults, --expect=Intel, Mesa's shader cache kept between
 # runs in SCRATCH/capture-mesa-cache unless --cache names one, and --timeout raised by CAPTURE_IGPU_BOOT_S (default 660):
 # the iGPU's boot took about 200 s with that cache warm and 600 s cold (2026-11-28). Options after --gpu=auto win.
 #
@@ -77,10 +78,11 @@ while [[ $# -gt 0 ]]; do
     --xvfb-number=*) xvfb_number="${1#*=}" ;;
     --gpu=auto)
       if [[ -f /usr/share/vulkan/icd.d/nvidia_icd.json ]]; then
-        display=xvfb icd=/usr/share/vulkan/icd.d/nvidia_icd.json egl=/usr/share/glvnd/egl_vendor.d/10_nvidia.json expect=NVIDIA
+        icd=/usr/share/vulkan/icd.d/nvidia_icd.json egl=/usr/share/glvnd/egl_vendor.d/10_nvidia.json expect=NVIDIA
       else
-        display=cage expect=Intel cache="${cache:-${SCRATCH:-${TMPDIR:-/tmp}}/capture-mesa-cache}" igpu_extra="${CAPTURE_IGPU_BOOT_S:-660}"
-      fi ;;
+        expect=Intel cache="${cache:-${SCRATCH:-${TMPDIR:-/tmp}}/capture-mesa-cache}" igpu_extra="${CAPTURE_IGPU_BOOT_S:-660}"
+      fi
+      if command -v cage >/dev/null && command -v wlr-randr >/dev/null; then display=cage; else display=xvfb; fi ;;
     --) shift; break ;;
     *) echo "headless_gpu_run: unknown option $1" >&2; exit 2 ;;
   esac
@@ -218,6 +220,12 @@ setsid env "${keep_display[@]}" \
   timeout "$limit" nice -n "$NICE" "${launch[@]}" \
     --rendering-method "$method" --rendering-driver "$driver" --disable-vsync "$@" > "$out/godot.log" 2>&1 &
 runner=$!
+stop_runner() {
+  pkill -TERM -s $runner 2>/dev/null
+  sleep 3
+  pkill -KILL -s $runner 2>/dev/null
+}
+trap 'stop_runner; kill $sampler 2>/dev/null; exit 143' TERM INT HUP
 # Godot 4.7.2 can hang in quit() under this compositor (every thread in a futex wait, seen with Forward+ and with
 # Compatibility): once the log shows the probe's last line (--done), it gets 20 s to exit and is then killed.
 done_at=0 hung=0
@@ -226,9 +234,7 @@ while kill -0 $runner 2>/dev/null; do
   if [[ $done_at -eq 0 ]] && grep -qE "$done_re" "$out/godot.log" 2>/dev/null; then done_at=$SECONDS; fi
   if [[ $done_at -gt 0 && $((SECONDS - done_at)) -ge 20 ]]; then
     hung=1
-    pkill -TERM -s $runner 2>/dev/null
-    sleep 3
-    pkill -KILL -s $runner 2>/dev/null
+    stop_runner
     break
   fi
 done

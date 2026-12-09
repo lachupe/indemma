@@ -8,8 +8,7 @@ extends SceneTree
 # 2026-10-29) with ~30 ms pending: mesh_arrays and texture_image 27-29 ms, the uploads 0.1-0.2 ms, mesh_arrays_kept (through
 # GpuReadback, arrays kept) 0.2 ms. Run off screen on a real GPU, never on the user's display:
 #
-#   tools/godot_slot.sh tools/headless_gpu_run.sh --out=DIR --method=mobile --size=1920x1080 --display=xvfb \
-#       --vk-icd=/usr/share/vulkan/icd.d/nvidia_icd.json --egl-vendor=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
+#   tools/godot_slot.sh tools/headless_gpu_run.sh --out=DIR --method=mobile --size=1920x1080 --gpu=auto \
 #       --expect=NVIDIA --done='^GPU_SYNC done' -- --script res://tools/gpu_sync_probe.gd -- [--pending=200000] \
 #       [--load=10] [--reps=10] [--big=6]
 # (the ThinkPad: --expect=Intel and the default cage display, as in docs/manual/store-and-machine.md)

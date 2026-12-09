@@ -189,17 +189,14 @@ SEA_LAYERS = ("readings_sides.json", "readings.json", "layout_hand.json")     # 
 def sea_cliffs(map_path, overlays_dir=None):
     """{(room id, side name)} of the cliff tops' sides onto the sea (the layers' side_kinds sea_edge with `cliff`: MapPresentation.sea_cliff()),
     the client's own SeaCliffs face: no course is composed there. Read here, not through closed_sides (a later bake stage's module)."""
-    from bake import room_reading as rr
-    overlays_dir = overlays_dir or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "overlays")
+    from bake import hand_layers, room_reading as rr
+    overlays_dir = overlays_dir or hand_layers.OVERLAYS
     entries = {}
     for name in SEA_LAYERS:
-        path = os.path.join(overlays_dir, name)
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as handle:
-                for key, patch in (json.load(handle).get("rooms") or {}).items():
-                    for side, e in ((patch or {}).get("side_kinds") or {}).items() if isinstance(patch, dict) else ():
-                        if isinstance(e, dict):
-                            entries[(key, side)] = e
+        for key, row in hand_layers.solve_rows(os.path.join(overlays_dir, name)).items():
+            for side, e in (row.get("side_kinds") or {}).items():
+                if isinstance(e, dict):
+                    entries[(key, side)] = e
     cliffs = {k for k, e in entries.items() if e.get("kind") == "sea_edge" and e.get("cliff") and k[1] in SIDES}
     if not cliffs:
         return set()

@@ -16,6 +16,7 @@ the worktree root. Machine limits come from `tools/machine.sh --show`, never fro
 | move, size or house rooms by hand; write a spec; batch several edits | [map-edits.md](map-edits.md) |
 | know what a map-edit script command does | [map-edits.md](map-edits.md#map-edit-script-commands) |
 | undo a map edit, see who made it, take a look at a place | [map-edits.md](map-edits.md#undo-and-provenance) |
+| move rooms by hand in 3D, keep drafts, export a layout change for the bake | [map-edits.md](map-edits.md#the-layout-editor-feat562) |
 | file a player's `#createticket` as a MAPEDIT ticket | [map-edits.md](map-edits.md#findspy) |
 | gate my branch before handing over; know what exit 75 means | [tests-and-gates.md](tests-and-gates.md) |
 | pick the tests for a file; run a tier; gate on the test machine from the edit machine (remote gate) | [tests-and-gates.md](tests-and-gates.md) |

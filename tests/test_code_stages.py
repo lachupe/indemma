@@ -1,11 +1,10 @@
-"""BAKE.10 C3 P1: bake/code_stages.py, the first bake stage that runs each Python module, and bake/stale.py's restart from it.
+"""BAKE.10 C3 P1: bake/code_stages.py, the first bake stage that runs each Python module.
 Made-up module graphs for the rules, the real graph for the guards (a dynamic import, a module no stage reaches).
 
     python3 -m unittest tests.test_code_stages        (or tests/run_all.sh python_unittests)
 """
 import ast
 import glob
-import json
 import os
 import sys
 import tempfile
@@ -15,7 +14,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake import code_stages, manifest, stale  # noqa: E402
+from bake import code_stages, manifest  # noqa: E402
 
 ENTRY = '''from __future__ import annotations
 import os
@@ -117,50 +116,6 @@ class MadeUpGraph(unittest.TestCase):
         self.assertEqual(found[os.path.join(self.tmp.name, "bake", "ghost.py")], "write")
 
 
-def record(stages, files, code=None):
-    return {"code_stages": stages, "code_files": files, "code": code or {}}
-
-
-class Restart(unittest.TestCase):
-    MAP = {"tools/world_bake.py": "read", "bake/shape.py": "write", "bake/surf.py": "fine_field", "bake/planes_only.py": "planes"}
-
-    def test_the_earliest_stage_with_a_changed_module_of_its_own(self):
-        code = {"world": ["bake/shape.py", "bake/surf.py"]}
-        self.assertEqual(stale.earliest(["code:world"], code=code, stages=self.MAP), "fine_field")
-        self.assertEqual(stale.earliest(["code:world"], code={"world": ["bake/shape.py"]}, stages=self.MAP), "write")
-        self.assertEqual(stale.earliest(["code:world"], code={"world": ["tools/world_bake.py", "bake/shape.py"]}, stages=self.MAP), "read")
-
-    def test_an_old_manifest_or_an_unknown_file_counts_from_the_step(self):
-        self.assertEqual(stale.earliest(["code:world"], code={"world": ["bake/shape.py"]}, stages=None), "read")
-        self.assertEqual(stale.earliest(["code:world"], code={"world": None}, stages=self.MAP), "read")
-        self.assertEqual(stale.earliest(["code:world"], code={"world": ["bake/new.py"]}, stages=self.MAP), "read")
-        self.assertEqual(stale.earliest(["code:planes"], code={"planes": ["bake/new.py"]}, stages=self.MAP), "planes")
-
-    def test_other_names_keep_their_stage(self):
-        code = {"world": ["bake/shape.py"]}
-        self.assertEqual(stale.earliest(["code:world", "data/overlays/regions.json"], code=code, stages=self.MAP),
-                         stale.earliest(["data/overlays/regions.json"]))
-
-    def test_the_map_takes_the_earlier_of_the_record_and_the_tree(self):
-        merged = stale.code_stage_map({"code_stages": {"a": "write", "b": "read"}}, {"code_stages": {"a": "fit", "b": "write", "c": "land"}})
-        self.assertEqual(merged, {"a": "fit", "b": "read", "c": "land"})
-        self.assertEqual(stale.code_stage_map({}, {}), {})
-
-    def test_the_status_of_a_late_module_names_a_late_stage(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            now = stale.current()
-            late = next(f for f, s in now["code_stages"].items() if s == "planes" and f.endswith(".py"))
-            old = json.loads(json.dumps(now))
-            old["code"]["planes"] = "other"
-            old["code_files"]["planes"][late] = "other"
-            old["key"] = "k"
-            os.makedirs(tmp, exist_ok=True)
-            with open(os.path.join(tmp, "manifest.json"), "w") as handle:
-                json.dump(old, handle)
-            result = stale.status(tmp)
-            self.assertEqual(result["earliest"], "planes", result["reason"])
-
-
 class RealGraph(unittest.TestCase):
     # dynamic imports in the bake's graphs, each with what it loads
     DYNAMIC = {
@@ -172,7 +127,6 @@ class RealGraph(unittest.TestCase):
     UNREACHED = {
         "bake/held_over_drops.py": "imported in a function of straight_faces.py that no reached name calls; the step's stage",
         "bake/water_spikes.py": "imported by held_over_drops.py only",
-        "bake/count_bands.py": "the verify's bands, shapes no byte: world_bake --verify's pieces_on_support() (FIX.792) reaches it through tools/pieces_hang.py and side_closers_census.py",
         "tools/terrain_facts.py": "the facts step's rules; the planes step imports it in a function of feature_catalogue.py no reached name calls",
         # the piece store (ADR 0256, FEAT.514): the facts and people steps run before world_bake.py, which reaches none of these
         "tools/transform_facts.py": "the facts step's entry (the piece store), run before the bake", "bake/transform_people.py": "the people step's entry",
@@ -180,20 +134,15 @@ class RealGraph(unittest.TestCase):
     }
     # bake modules in no step's graph: tools, not bake code
     NOT_BAKE = {
-        "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "stale.py": "reads manifests, shapes no byte",
-        "verify.py": "NO_BYTES", "influence.py": "a command-line tool", "recipe.py": "a command-line tool",
-        "stage_bisect.py": "a command-line tool", "band_dry_run.py": "a command-line tool: land_package.sh judges changed bands on the shipped world, shapes no byte",
-        "snapshot_retention.py": "NO_BYTES (FIX.680): lists and prunes the snapshot runs beside a bake",
-        "seat_census.py": "the read-only seat census (tools/seat_census.py, verify_seats()), shapes no byte",
-        "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and tools/ground_spikes.py's, shapes no byte",
-        "needles.py": "the word needle's one owner (FEAT.517 tiles): read by ground_census.py and the rule tests, shapes no byte",
-        "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step for stale.py, keyed by file in manifest.GODOT_CODE['edges']",
+        "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "needs.py": "reads manifests, shapes no byte",
+        "place.py": "places a finished release folder, shapes no byte",
+        "recipe.py": "a command-line tool",
+        "count_bands.py": "the counting checks' bands (data/count_bands.json), read by bake/tools/verify.py and tools/side_closers_census.py: shapes no byte",
+        "needles.py": "the word needle's one owner (FEAT.517 tiles): read by bake/tools/ground_census.py and the rule tests, shapes no byte",
+        "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step, keyed by file in manifest.GODOT_CODE['edges']",
         "edge_pieces.py": "the edge table's layout in the store (FEAT.516): keyed by file in manifest.GODOT_CODE['edges']",
         "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",
-        # FEAT.517: the store's wrapper around the steps (release.sh BAKE_STORE_WRAP=1): it exports each file's own bytes back, shapes none
-        "bake_store_driver.py": "the store's wrapper (FEAT.517): splits each step's files into pieces and writes the same bytes back",
-        "file_pieces.py": "the wrapper's table over piece_formats.py (FEAT.517), shapes no byte",
-        "piece_formats.py": "split/join of every bake output (FEAT.517 Wave 0): join(split(f)) == f, shapes no byte",
+        "bake_store_driver.py": "the bake's ingest and change log in the store, and the two-bake compare: shapes no byte",
     }
 
     @classmethod

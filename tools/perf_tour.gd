@@ -22,6 +22,7 @@ extends "res://tools/long_frames_probe.gd"
 # STAMP lines at the start and end: CPU temperature and clock, AC power, load average (a throttled run is thrown away).
 
 const QUIET_RUN: int = 3
+const LAND_KEYS: Array[String] = ["changed", "changed_local", "requeued", "chunks", "stale_chunks", "passes", "copied"]
 
 var tour: Dictionary = {}
 var _leg: Dictionary = {}
@@ -95,7 +96,22 @@ func apply_preset(name: String) -> bool:
 func new_stats() -> Dictionary:
 	return {"walk": [], "stay": [], "held": [], "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
 		"kit_usec": 0, "kit_worst": 0, "walk_s": 0.0, "stay_s": 0.0, "arrive_s": 0.0, "settle_s": 0.0, "rooms": 0,
-		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec()}
+		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "land0": land_numbers()}
+
+func land_numbers() -> Dictionary:
+	var made: Dictionary = {}
+	var bake: Node = app.world_terrain.land_bake if app != null and app.world_terrain != null else null
+	for key: String in LAND_KEYS:
+		made[key] = int(bake.stats.get(key, -1)) if bake != null else -1
+	return made
+
+func land_words(before: Dictionary) -> String:
+	var now: Dictionary = land_numbers()
+	var words: PackedStringArray = []
+	for key: String in LAND_KEYS:
+		var known: bool = int(now[key]) >= 0 and int(before[key]) >= 0
+		words.append("%s=%d" % [key, int(now[key]) - int(before[key]) if known else -1])
+	return " ".join(words)
 
 func run_leg(leg: Dictionary, first: bool) -> void:
 	var start: String = str(leg["start"])
@@ -253,6 +269,18 @@ func merge_total(leg: Dictionary) -> void:
 		owners[owner] = float(owners.get(owner, 0.0)) + float(leg["owners"][owner])
 
 func print_leg(name: String, start: String, s: Dictionary) -> void:
+	print("STANDINS %s leg=%s %s" % [label, name, " ".join(PackedStringArray(KitLoad.stood_in(15)))])
+	var shared: FrameBudget = FrameBudget.shared()
+	if shared != null:
+		var owners_all: Array = shared.ran.keys()
+		owners_all.sort_custom(func(a: StringName, b: StringName) -> bool: return shared.ran[a] > shared.ran[b])
+		print("RAN %s leg=%s %s" % [label, name, " ".join(PackedStringArray(owners_all.slice(0, 30).map(
+			func(owner: StringName) -> String: return "%s:%.0f" % [owner, shared.ran[owner] / 1000.0])))])
+	var copied: Dictionary = GpuReadback.count()
+	print("COPIES %s leg=%s copies=%d copy_reads=%d toned=%d canopies=%d meshes=%d appends=%d append_ms=%.0f triangles=%d triangles_ms=%.0f" % [
+		label, name, int(copied["copies"]), int(copied["copy_reads"]), TerrainDressing._toned.size(), TerrainDressing._canopies.size(),
+		int(copied["meshes"]), int(copied["appends"]), int(copied["append_usec"]) / 1000.0, int(copied["triangles"]),
+		int(copied["triangles_usec"]) / 1000.0])
 	var frames: Array = (s["walk"] as Array).duplicate()
 	frames.append_array(s["stay"])
 	var proc: Dictionary = proc_numbers()
@@ -275,6 +303,8 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		int(bake.warm_stage) if bake != null else -1, held_words(s["held"]), pct(s["scale"], 0.5),
 		scale_changes() - int(s["changes0"]), int(s["stay_changes"]),
 		",".join(owner_words) if not owner_words.is_empty() else "-"])
+	var detail: String = GraphicsSettings.live_land_detail() if bake != null else "off"
+	print("TOUR_LAND %s leg=%s detail=%s %s" % [label, name, detail, land_words(s["land0"])])
 
 ## The held times' fields of a TOUR line (PERF.50): median, p99, worst, and how many past 15, 33 and 100 ms.
 static func held_words(held: Array) -> String:

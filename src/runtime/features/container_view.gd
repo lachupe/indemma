@@ -145,7 +145,6 @@ var _menu_verbs: Array[Dictionary] = [] # a tied fixture's verbs as its menu sho
 var card: ThingCard = null # the thing card, whose verbs and presses a tied fixture's menu takes; set by the explorer
 var _holder := Node3D.new()
 var reaches: int = 0 # the figure's reaches for a container, for the tests
-static var _meshes: Dictionary[String, Mesh] = {}
 func _init() -> void:
 	name = "Containers"
 	# Placed in the world's own frame, like the pile.
@@ -530,19 +529,15 @@ func model_instance(model: String, height: float, view: Node3D, sized_by: String
 			instance.set_surface_override_material(surface, (view as MapRoomView).kit_surface_material(mesh, surface))
 	return instance
 
-## A model's meshes as one, loaded once.
 static func model_mesh(model: String) -> Mesh:
-	if _meshes.has(model):
-		return _meshes[model]
 	var path: String = MODELS % model
 	if not ResourceLoader.exists(path):
 		return null
-	var root: Node3D = (KitLoad.scene(path)).instantiate()
-	var mesh: Mesh = NatureKit.merged_mesh(root)
-	root.free()
-	if mesh != null:
-		_meshes[model] = mesh
-	return mesh
+	return ModelMeshes.of("container|" + model, func() -> Mesh:
+		var root: Node3D = KitLoad.scene(path).instantiate()
+		var mesh: Mesh = NatureKit.merged_mesh(root)
+		root.free()
+		return mesh)
 
 ## Shows what is known of a container on its model: the open chest while open, the padlock while
 ## known locked (dark iron when no pick opens it), and the ring, dimmer once it is known empty.

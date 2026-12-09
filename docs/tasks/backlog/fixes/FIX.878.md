@@ -1,15 +1,13 @@
 ---
 id: "FIX.878"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "9ab8435c76a9 2026-12-04"
-stage: "shots"
-branch: "fix/town-core-878"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 9ab8435c76a9 2a486c900a4a1648 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
 ---
 
 # FIX.878 — A built town room loses half its flat core to a neighbour's overlapping land (121320 Inside a Decaying Building: core 4x3 points peeled to 2x3)
@@ -60,3 +58,13 @@ with a plate-fitted way loses plate. Planes dry run of the block 204,238,-153,-1
 (before 5.12-5.24, the field's slope inside its walls); 34 points moved in the block, at most 0.07.
 NEEDS BAKE: bake_ways' plate_nowhere count (tests/way_plate_ratchet.json left at 14; lower it when the bake shows 12 or 13);
 the whole map's peel count read from the bake's planes report (plates_on_shared_cores).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): unclear: the close view shows one flat floor but grass tufts show inside the west half and the play views are too dark to read
+Missing view: 121320 in daylight: close and play views over the floor, to see that no grass or ground shows through inside the Decaying Building and the trapdoor sits on one flat floor
+
+## Retake 2026-12-08
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): too dark to read, not daylight: all four 121320 pictures came out dusk-dim (mean brightness about 40 against about 100 for the noon pictures of 3185 in the same run, although '#hour 12.5' was sent). Only brightened does 121320-close read: one floor inside the four walls with the trapdoor (orange square) by the player, but grass blades and mottled field ground still show inside the west half and along the south wall, the place the last verifier named; at this light it cannot be told whether that is the field's land through the floor or grass on the plate. If a lit picture shows it again it is a fail
+Missing view: 121320 Inside a Decaying Building, really lit (check the picture is noon-bright; this room rendered dusk-dim at '#hour 12.5'): close view steep from above over the whole floor inside the walls, plus an eye-height view inside from the east wall looking west across the west half and the trapdoor, to see whether grass or field ground shows inside the west and south parts and whether the trapdoor sits on one flat floor

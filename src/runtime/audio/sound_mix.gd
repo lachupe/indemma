@@ -15,6 +15,11 @@ const SLIDER_OF: Dictionary[StringName, StringName] = {
 	WORLD: SoundSettings.EFFECTS, NOTIFY: SoundSettings.NOTIFY,
 }
 const SILENT_DB: float = -80.0
+const DULL_DB: float = -9.0
+const CUTOFF_HZ: float = 5000.0
+const BUS_OF: Dictionary[String, StringName] = {
+	"master": MASTER, "music": MUSIC, "ambience": AMBIENCE, "world": WORLD, "notify": NOTIFY,
+}
 
 static func gain(slider: float) -> float:
 	var at: float = clampf(slider, 0.0, 1.0)
@@ -31,4 +36,23 @@ static func levels(settings: SoundSettings, silent: bool) -> Dictionary[StringNa
 	out[MASTER]["mute"] = silent or settings.on(SoundSettings.MUTE)
 	out[MUSIC]["mute"] = not settings.on(SoundSettings.MUSIC_ON)
 	out[AMBIENCE]["mute"] = not settings.on(SoundSettings.AMBIENCE_ON)
+	out[WORLD]["mute"] = not settings.on(SoundSettings.EFFECTS_ON)
+	out[NOTIFY]["mute"] = not settings.on(SoundSettings.NOTIFY_ON)
 	return out
+
+static func ambience_off(settings: SoundSettings) -> bool:
+	return not settings.on(SoundSettings.AMBIENCE_ON) or settings.on(SoundSettings.MUTE)
+
+static func heard(unit: float, reach: float, distance: float) -> float:
+	if unit <= 0.0 or distance > reach:
+		return 0.0
+	if distance <= unit:
+		return 1.0
+	return unit / distance * clampf((reach - distance) / (reach - unit), 0.0, 1.0)
+
+static func dull_db(near: float) -> float:
+	return (1.0 - clampf(near, 0.0, 1.0)) * DULL_DB
+
+static func shelf_db(dull: float, volume: float) -> float:
+	var open: float = 1.0 - minf(1.0, volume)
+	return 0.0 if open <= 0.0 else clampf(dull / open, SILENT_DB, 0.0)

@@ -33,6 +33,7 @@ const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const Ring0TilesScript = preload("res://src/runtime/world/ring0_tiles.gd")
+const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 ## The mountains' surface (mountain_surface.gdshaderinc): the rock, scree and snow pictures (assets/mountain/README.md),
 ## by shader parameter. They are the store's "mountain" pack (tools/store.sh pull, docs/setup.md): without it the land
 ## draws its old flat rock and snow, with one warning. MUME_MOUNTAIN_SURFACE=off draws the old ones too, to compare.
@@ -52,19 +53,6 @@ const GROUND_MAPS: Dictionary[String, String] = {
 ## The window's farthest corner is about 192 units from its middle.
 const RAMP_NEAR: float = 200.0
 const RAMP_FAR: float = 600.0
-## Quads across a ring, and the rings' spacings in world units (design/render.md section 2.1, R1). Ring 0 is the fine grid
-## itself: its vertices stand on the grid's points, FINEST (2) units apart, GRID_FINE (192) quads across (384 units, as
-## the finest ring was); ring 1 is NEXT_SPACING (8, every fourth point), and each ring after is twice the last's.
-const GRID: int = 96
-const GRID_FINE: int = 192
-const FINEST: float = 2.0
-const NEXT_SPACING: float = 8.0
-## Rings: the coarsest, 2^(LEVELS - 2) times NEXT_SPACING, covers the whole box from anywhere in it.
-const LEVELS: int = 8
-## The fine points stand at texel centres, odd world units from a cell's middle (a cell spans -8 .. 8, its points -7, -5
-## .. 7): every ring's vertices stand at LATTICE + n * spacing, which is the grid's points for ring 0 and every fourth,
-## eighth .. of them for the rings out.
-const LATTICE: float = 1.0
 ## How far the shader drops a ring's skirt (the loop of vertices round its edge, flagged in the vertex colour): ring 0's
 ## and 1.5 spacings for the rest, at most SKIRT_MOST.
 const SKIRT_FINE: float = 2.0
@@ -86,8 +74,9 @@ var surface: WorldSurfaceScript:
 		takeup.surface = value
 ## One material per ring (their spacing and inner squares differ), every one standing on the surface.
 var materials: Array[ShaderMaterial] = []
-## NearWindow.version as last handed to the materials.
 var _near_bound: int = -1
+var _near_window: NearWindow = null
+var _said_local: Dictionary[String, bool] = {}
 var rings: Array[MeshInstance3D] = []
 ## Every material that stands on the surface: the rings' and the distant map's and the horizon's.
 var bound: Array[ShaderMaterial] = []
@@ -105,6 +94,7 @@ var noise_texture: ImageTexture
 ## The bake's paint of the ground (R6, LandPaint), handed to every ring.
 var paint: LandPaintScript = LandPaintScript.new()
 var _mask_key: String = ""
+var _mask_whole_key: String = ""
 ## The time of the base worked out whole in update_mask(), left out of the frame's work on the mask
 ## (GroundTakeup._frame_work_us).
 var _build_us: int = 0
@@ -179,6 +169,7 @@ func _init() -> void:
 	takeup.ways = ways
 	takeup.adopt_chain = textures.adopt_chain
 	takeup.bind_mask = textures.bind_mask
+	takeup.mask_changed = mask_taken
 	takeup.hold_base = hold_base
 	takeup.spaces_index = GroundDiscovery.spaces_index
 	takeup.foot_of = GroundDiscovery.foot_of
@@ -339,93 +330,15 @@ static func palette_for(overlay: MapOverlay) -> Dictionary:
 		result["marsh_color"] = Color(str(terrains["SHALLOW"]["ground_color"])) * MARSH_TURN
 	return result
 
-## Ring `index`'s vertex spacing, and how many quads it has across.
-static func ring_spacing(index: int) -> float:
-	return FINEST if index == 0 else NEXT_SPACING * pow(2.0, index - 1)
-
-static func ring_grid(index: int) -> int:
-	return GRID_FINE if index == 0 else GRID
-
-## The spacing a ring's outer band eases to: the next ring's; the coarsest, which has none, eases to twice its own.
-static func ring_coarse(index: int) -> float:
-	return ring_spacing(index + 1) if index + 1 < LEVELS else ring_spacing(index) * 2.0
-
-## A ring's mesh arrays (design/render.md 2.1): `grid` quads across, vertices `spacing` apart from -half to +half on x and
-## z (y 0), each quad cut along a diagonal that alternates by the parity of its global point index (a checkerboard,
-## isotropic, so a cliff does not lean one way), as GroundHeight.at() reads the grid's triangles: quad (i, j) is cut
-## north-west to south-east (corners 00 and 11) where i + j is even, north-east to south-west where it is odd. A ring's
-## centre always stands at LATTICE + 2 * spacing * m, so its vertex i is global point 2m + i - grid / 2, of the parity of i,
-## wherever the ring is (the fine points' parity is i + j of the grid's image: the same, tests/ground_height_smoke.gd).
-## Round the edge a skirt: a second loop of the border's vertices (vertex colour red 1) at the same place, which the shader
-## drops, with a quad to each edge vertex facing both ways, so a crack to the next ring shows the ring's own colour.
-## VERTEX, COLOR and INDEX of the arrays.
-static func ring_arrays(grid: int, spacing: float) -> Array:
-	var side: int = grid + 1
-	var half: float = spacing * grid * 0.5
-	var vertices := PackedVector3Array()
-	var colours := PackedColorArray()
-	vertices.resize(side * side)
-	colours.resize(side * side)
-	for j: int in range(side):
-		for i: int in range(side):
-			vertices[j * side + i] = Vector3(i * spacing - half, 0.0, j * spacing - half)
-			colours[j * side + i] = Color(0.0, 0.0, 0.0, 1.0)
-	var indices := PackedInt32Array()
-	indices.resize(grid * grid * 6)
-	var at: int = 0
-	for j: int in range(grid):
-		for i: int in range(grid):
-			var a: int = j * side + i  # north-west
-			var b: int = a + 1  # north-east
-			var c: int = a + side  # south-west
-			var d: int = c + 1  # south-east
-			var tris: Array[int]
-			# Clockwise seen from above, which is the front of a face.
-			if ((i + j) & 1) == 0:
-				tris = [a, b, d, a, d, c]
-			else:
-				tris = [a, b, c, b, d, c]
-			for k: int in range(6):
-				indices[at + k] = tris[k]
-			at += 6
-	# The skirt: the four sides' border vertices again, along each side.
-	var border: Array[PackedInt32Array] = []
-	for edge: int in range(4):
-		var line := PackedInt32Array()
-		for k: int in range(side):
-			match edge:
-				0: line.append(k)  # north
-				1: line.append(grid * side + k)  # south
-				2: line.append(k * side)  # west
-				3: line.append(k * side + grid)  # east
-		border.append(line)
-	for line: PackedInt32Array in border:
-		var first: int = vertices.size()
-		for k: int in range(side):
-			vertices.append(vertices[line[k]])
-			colours.append(Color(1.0, 0.0, 0.0, 1.0))
-		for k: int in range(side - 1):
-			var p: int = line[k]
-			var q: int = line[k + 1]
-			var dp: int = first + k
-			var dq: int = first + k + 1
-			indices.append_array(PackedInt32Array([p, q, dp, q, dq, dp, p, dp, q, q, dp, dq]))
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_COLOR] = colours
-	arrays[Mesh.ARRAY_INDEX] = indices
-	return arrays
-
 ## How finely ring 0 cuts each lattice quad (RING0_SUB x RING0_SUB small quads): where a cliff's cut line crosses a quad, its vertices
 ## stand on their side of the line (the shader's split_height(), GroundHeight.split_height()), so the face follows the cut's curve to
 ## a quarter of a quad, not the lattice's staircase (review 2026-10-18 point 26).
 const RING0_SUB: int = 4
 
 ## Ring 0's mesh: the fine grid's lattice quads, each cut into RING0_SUB x RING0_SUB small quads along its own parity's diagonal (as
-## ring_arrays()' quads are cut, so where no cut crosses the small triangles lie on the quad's two and the land is as the lattice
+## LandRings.arrays()' quads are cut, so where no cut crosses the small triangles lie on the quad's two and the land is as the lattice
 ## draws it), one continuous surface: the shader stands every vertex at the ground of its quad (split_height()), whose cut line is a
-## face between two vertices a quarter quad apart. The skirt round the edge as ring_arrays()'s. VERTEX, COLOR and INDEX.
+## face between two vertices a quarter quad apart. The skirt round the edge as LandRings.arrays()'s. VERTEX, COLOR and INDEX.
 ## `sub` is Graphics > Land mesh's (RING0_SUB unless chosen coarser).
 static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Array:
 	var half: float = spacing * grid * 0.5
@@ -450,7 +363,7 @@ static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Arr
 			var b: int = a + 1
 			var c: int = a + side
 			var d: int = c + 1
-			# Clockwise seen from above, which is the front of a face (ring_arrays()); the diagonal of the lattice quad it is of.
+			# Clockwise seen from above, which is the front of a face (LandRings.arrays()); the diagonal of the lattice quad it is of.
 			if ((i / sub + parent_j) & 1) == 0:
 				indices[n] = a; indices[n + 1] = b; indices[n + 2] = d
 				indices[n + 3] = a; indices[n + 4] = d; indices[n + 5] = c
@@ -480,8 +393,6 @@ static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Arr
 	arrays[Mesh.ARRAY_INDEX] = indices
 	return arrays
 
-## The rings, once: an ArrayMesh for each (ring_arrays()), ring 0 on the fine grid's points, the rest NEXT_SPACING, then
-## twice the last apart.
 ## A surface's pictures by shader parameter (`paths`, res:// paths), read by build_rings() once for all the rings; empty
 ## when the environment variable `switch` says off or a file of the store's pack `pack` is not installed (then a warning
 ## that ends with `without`, what the land draws instead). Empty on Compatibility too, the web's renderer (FEAT.154 S-c):
@@ -520,17 +431,17 @@ func build_rings() -> void:
 	# here and, the setting being "adaptive" by default (its one quad a cell, the tiles drawing over it), cut again at once in
 	# the first frame, the 4x4 cut's 76 ms thrown away in the view's frame (PERF.54).
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
-	for index: int in range(LEVELS):
-		var spacing: float = ring_spacing(index)
-		var grid: int = ring_grid(index)
+	for index: int in range(LandRingsScript.LEVELS):
+		var spacing: float = LandRingsScript.spacing(index)
+		var grid: int = LandRingsScript.grid(index)
 		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else ring_arrays(grid, spacing))
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
 		var extent: float = spacing * grid
 		mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
 		var material := ShaderMaterial.new()
 		material.shader = SHADER
 		material.set_shader_parameter("spacing", spacing)
-		material.set_shader_parameter("coarse", ring_coarse(index))
+		material.set_shader_parameter("coarse", LandRingsScript.coarse(index))
 		material.set_shader_parameter("ring_half", extent / 2.0)
 		material.set_shader_parameter("skirt_depth", SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST))
 		material.set_shader_parameter("split_on", index == 0)
@@ -670,17 +581,17 @@ func ring0_cut_frame() -> void:
 			ring0_tiles.queue_free()
 			ring0_tiles = null
 		rings[0].visible = not tiled
-		var spacing: float = ring_spacing(0)
+		var spacing: float = LandRingsScript.spacing(0)
 		var sub: int = ring0_sub_of(cut)
 		if sub != _ring0_sub:
 			_ring0_sub = sub
 			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(ring_grid(0), spacing, sub))
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(LandRingsScript.grid(0), spacing, sub))
 			mesh.custom_aabb = rings[0].mesh.custom_aabb
 			rings[0].mesh = mesh
 		# The tiles' vertices of a cut quad stand a quarter quad apart, as the 4x4 mesh's.
 		materials[0].set_shader_parameter("ring0_step", spacing / float(RING0_SUB if tiled else sub))
-		materials[0].set_shader_parameter("ring_half", Ring0TilesScript.square_half() if tiled else spacing * ring_grid(0) / 2.0)
+		materials[0].set_shader_parameter("ring_half", LandRingsScript.half(0, tiled))
 		if _followed != Vector2.INF:
 			_centre = Vector2.INF
 			follow_point(_followed)
@@ -692,10 +603,37 @@ func ring0_cut_frame() -> void:
 	if standing != null:
 		standing.ring0_tiled = ring0_tiles != null
 
-## The land's inputs changed (the near window, the masks, the classes, the country, the paint): the bake bakes again.
 func land_changed() -> void:
 	if land_bake != null:
 		land_bake.changed()
+
+func land_changed_in(cells: Array[Rect2], source: String) -> void:
+	if land_bake == null:
+		return
+	var region: Array[Rect2] = []
+	for rect: Rect2 in cells:
+		region.append(cells_xz(rect, origin))
+	var before: int = int(land_bake.stats["requeued"])
+	land_bake.changed_in(region)
+	if not _said_local.has(source) and not cells.is_empty():
+		_said_local[source] = true
+		print("WorldTerrain: the first local land change from %s: cells %s, world xz %s, %d units queued" % [source, cells,
+			region, int(land_bake.stats["requeued"]) - before])
+
+static func cells_xz(cells: Rect2, at: Vector3i) -> Rect2:
+	var west: float = (cells.position.x - float(at.x)) * Grid.SIZE
+	var north: float = -(cells.end.y - float(at.y)) * Grid.SIZE
+	return Rect2(west, north, cells.size.x * Grid.SIZE, cells.size.y * Grid.SIZE)
+
+static func grounds_cells(texels: Rect2i, west: int, north: int) -> Rect2:
+	return Rect2(west + texels.position.x - 0.5, north - texels.end.y + 0.5, texels.size.x, texels.size.y)
+
+func mask_taken(whole: bool, cells: Rect2) -> void:
+	if whole:
+		land_changed()
+	elif cells.has_area():
+		var region: Array[Rect2] = [cells]
+		land_changed_in(region, "the room mask's arrival")
 
 ## The layout's GroundHeight where it reads a grid, the fine one or today's coarse heights (the near texture is cut from
 ## it), else null.
@@ -740,50 +678,49 @@ static func _shader_value(material: ShaderMaterial, name: String, otherwise: Var
 	var value: Variant = material.get_shader_parameter(name)
 	return otherwise if value == null else value
 
-## Puts the near texture round the point the rings follow (`at`, in this node's XZ), and hands the rings' materials and the water's sheet the window when it moved (SPEC section 1: re-centred once the camera is 24 cells from its middle).
 func follow_near(at: Vector2) -> void:
 	var ground: GroundHeight = near_ground()
 	if ground == null:
 		return
 	var cell := Vector2(at.x / Grid.SIZE + origin.x, -at.y / Grid.SIZE + origin.y)
+	var before: Vector4 = ground.near.rect() if ground.near == _near_window else Vector4.ZERO
 	if ground.near.follow(cell) or _near_bound != ground.near.version:
+		var moved: bool = before.w > 0.5 and _near_bound == ground.near.version - 1
 		_near_bound = ground.near.version
+		_near_window = ground.near
 		for each: ShaderMaterial in materials:
 			ground.near.bind(each)
-		if water != null and water.material != null: ground.near.bind(water.material)  # (the sheet's shore is this fine land's: FIX.372)
-		# R6: the paint's near window, the same points as the heights' (LandPaint).
+		if water != null and water.material != null:
+			ground.near.bind(water.material)
 		paint.follow(ground, surface)
 		for each: ShaderMaterial in materials:
 			paint.bind(each)
-		land_changed()
+		if moved:
+			land_changed_in(LandHeight.near_changed(before, ground.near.rect()), "the near window")
+		else:
+			land_changed()
 
 ## Centres the rings on a point, in this node's XZ: each on its own spacing twice over, so a ring's
 ## vertices always fall on the next coarser ring's, and tells each ring the square the finer one
 ## covers.
 func follow_point(at: Vector2) -> void:
 	_followed = at
-	var lattice := Vector2.ONE * LATTICE
-	var snapped := ((at - lattice) / (FINEST * 2.0)).floor() * FINEST * 2.0 + lattice
+	var snapped: Vector2 = LandRingsScript.centre(0, at)
 	if snapped == _centre:
 		return
 	_centre = snapped
+	var tiled: bool = ring0_tiles != null
+	if tiled:
+		ring0_tiles.show_square(Ring0TilesScript.tile_of(at))
 	var previous := Vector4.ZERO
 	var world := Vector2(global_position.x, global_position.z)
 	for index: int in range(rings.size()):
-		var spacing: float = ring_spacing(index)
-		var centre := ((at - lattice) / (spacing * 2.0)).floor() * spacing * 2.0 + lattice
-		var half: float = spacing * ring_grid(index) / 2.0
-		if index == 0 and ring0_tiles != null:
-			# Ring 0 as tiles: the square of whole tiles round the point's tile, which moves a tile at a time.
-			var tile: Vector2i = Ring0TilesScript.tile_of(at)
-			centre = Ring0TilesScript.square_centre(tile)
-			half = Ring0TilesScript.square_half()
-			ring0_tiles.show_square(tile)
+		var centre: Vector2 = LandRingsScript.centre(index, at, tiled)
+		var square: Rect2 = LandRingsScript.square(index, at, tiled)
 		rings[index].position = Vector3(centre.x, 0.0, centre.y)
-		materials[index].set_shader_parameter("inner", previous if index > 0 else Vector4.ZERO)
+		materials[index].set_shader_parameter("inner", previous)
 		materials[index].set_shader_parameter("ring_centre", centre + world)
-		previous = Vector4(centre.x - half, centre.y - half, centre.x + half, centre.y + half) \
-			+ Vector4(global_position.x, global_position.z, global_position.x, global_position.z)
+		previous = Vector4(square.position.x + world.x, square.position.y + world.y, square.end.x + world.x, square.end.y + world.y)
 
 ## A point of the map (cells) in this node's xz.
 # --- The land's cuts (ADR 0247, fact way.land_hole) ---------------------------------------------------------------------------
@@ -1036,33 +973,34 @@ func update_mask(catalogue: MapCatalogue, window: MapWindow) -> void:
 	meter.end()
 
 func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
-	# Over the ground the ground floor's rooms give the land way only where the distant map draws them.
 	var ground: bool = level > 0 and window.horizon.ground_below.visible
 	var policy: DiscoveryPolicy = catalogue.discovery
-	var key: String = "%d|%d|%d|%d|%s|%s|%d" % [catalogue.get_instance_id(), catalogue.layout.get_instance_id(), level,
-		catalogue.layout.version, ground, window.horizon.kept_level(0).get("ground_version", "none"), policy.map_revision]
+	var whole_key: String = "%d|%d|%d|%d|%s|%s" % [catalogue.get_instance_id(), catalogue.layout.get_instance_id(), level,
+		catalogue.layout.version, ground, window.horizon.kept_level(0).get("ground_version", "none")]
+	var key: String = "%s|%d" % [whole_key, policy.map_revision]
 	if key == _mask_key:
 		textures.update_sight(catalogue)
 		return
 	var started: int = Time.get_ticks_msec()
 	var started_usec: int = Time.get_ticks_usec()
+	var same_frame: bool = whole_key == _mask_whole_key
 	_mask_key = key
+	_mask_whole_key = whole_key
 	_build_us = 0
 	show_owned(catalogue)
-	# The land draws the ground floor's rooms on level 0 and on a storey over it where the distant map shows the ground
-	# floor under it; both are level 0's base (keep_base()), which is kept whatever level is drawn. Elsewhere -- a storey
-	# with no ground floor kept under it -- the land gives way to nothing but the rooms the eyes see (update_sight()): it
-	# has the empty mask (bind_mask()), and the base's is kept for the way back.
 	rooms_drawn = level == 0 or ground
 	if rooms_drawn:
 		keep_base(catalogue, window)
 	count("base_us", Time.get_ticks_usec() - started_usec)
 	takeup.mask_texels = takeup.base.texels if rooms_drawn else 0
 	takeup.mask_cells = takeup.mask_texels / (MASK_TEXELS * MASK_TEXELS)
+	var local: bool = same_frame and not takeup.whole_pending()
+	var cells: Array[Rect2] = []
+	for rect: Rect2i in takeup.base.dirty:
+		if rect.has_area():
+			cells.append(grounds_cells(rect, surface.west, surface.north))
 	var handed: int = Time.get_ticks_usec()
 	textures.upload_grounds()
-	# The mipmaps say how near rooms are, for the shader's calm: worked out on a worker (request_mipmaps()), and the mask
-	# handed to the land when they come (take_mipmaps()).
 	takeup.request_mipmaps()
 	textures.bind_mask()
 	count("upload_us", Time.get_ticks_usec() - handed)
@@ -1071,7 +1009,10 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	count("mask_updates")
 	takeup._frame_work_us += Time.get_ticks_usec() - started_usec - _build_us
 	textures.update_sight(catalogue)
-	land_changed()
+	if local:
+		land_changed_in(cells, "the grounds")
+	else:
+		land_changed()
 
 ## Everything the land's ground has waiting brought to its end at once, on the main thread: the grounds handed over, and
 ## the mask's mipmaps worked out and taken up (the tests, and _exit_tree()); never in play, where it would stall a frame.
@@ -1660,11 +1601,11 @@ func set_land_lit(on: bool) -> void:
 	if on and _lit_shader == null:
 		_lit_shader = LandBakeScript.variant("LAND_LIT")
 	var full: Shader = _lit_shader if on else SHADER
-	for each: ShaderMaterial in materials:
-		if land_bake == null or each != land_bake.live:
-			each.shader = full
 	if land_bake != null:
 		land_bake.set_lit(on, full)
+		return
+	for each: ShaderMaterial in materials:
+		each.shader = full
 
 var _land_lit: bool = false
 var _lit_shader: Shader = null

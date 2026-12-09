@@ -1,14 +1,13 @@
 ---
 id: "FEAT.514"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "aab58339c797 2026-12-05"
-stage: "shots"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 test_bake_layering.py,test_bake_manifest.py,test_code_stages.py,test_ingest.py,test_mapxml.py,test_piece_store.py,test_room_key_stable.py,test_transform_rules.py"
 ---
 
 # FEAT.514 — Piece store slice 1: SQLite results store, read-on-write ingest of the map and hand layers, people and reading facts as the first transformers (option A, the user 2026-12-05)
@@ -114,3 +113,8 @@ Review fixes (FABLE-REVIEW-S1.md F1/F2) done: facts whole map, per-piece compare
 Next action: quick_gate once, handover_check, PLEASE LAND. A NEEDS BAKE line is
 expected (manifest CODE changed). The landing bake is the last proof: its people.json == `python3 -m bake.transform_people` on main's inputs.
 Blockers / unverified: the first release bake on the store (Godot steps unchanged, not run here).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: the 8 pictures (11998 meadow by the river and boar pen, 20818 mountain ledge with the goat hut; north, south, overview, close) only show both rooms drawing normally with their mobs; none can show a SQLite store, ingest, transformers or one writer
+Missing view: not a room picture: the landing bake's people.json and reading_facts.json equal to python3 -m bake.transform_people / tools/transform_facts.py on main's inputs, tests/test_transform_rules.py OneWriter green at ratchet 0

@@ -1,14 +1,13 @@
 ---
 id: "FEAT.527"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "feat/cast-stance-527"
-stage_note: "cast_stance, fx_player, combat, head_ties, skin_binding smokes green; quick_gate next"
+landed: "7c12e93bacec 2026-12-06"
+proven: "2bf649aadea6 2026-12-07 cast_stance_smoke,combat_smoke,fx_player_smoke,head_ties_smoke,skin_binding_smoke"
 ---
 
 # FEAT.527 — Cast clips stand side-on to the target

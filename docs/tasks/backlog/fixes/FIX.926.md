@@ -1,14 +1,13 @@
 ---
 id: "FIX.926"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "4948e2168624 2026-12-05"
-stage: "shots"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 4948e2168624 9337bcf5cc888509 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
 ---
 
 # FIX.926 — Exits with several targets pair on the first target, not the one that leads back (12 of 62; 6919 up)
@@ -53,3 +52,8 @@ Implemented: ExitRule.far() in both languages; far_end() asks it.
 Validation: test_exit_rule (parity, drawn check skipped until the bake), test_fact_owners, exit_rule_smoke (gate).
 Next action: the bake; then the drawn check must pass (6919:up|119854:down).
 Blockers / unverified: none
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: the words ask that 6919 up pair with 119854 (whose down leads back), not a one-way climb into Dark Dip 6923; all five pictures (6919-up, play-north, play-south, overview, close) show only the cave floor of 6919 with a CLIMB marker and up arrow at its north wall; the room above is not drawn, so which target the climb reaches cannot be read
+Missing view: rooms 6919 and 119854 together: side view at the north wall of 6919 with the upper storey drawn, showing the climb arriving at 119854's way down (not at Dark Dip 6923), daylight; or prove by the drawn check 6919:up|119854:down in test_exit_rule after the bake

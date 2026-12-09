@@ -87,7 +87,7 @@ import argparse, contextlib, datetime, fcntl, glob, hashlib, json, os, shutil, s
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
-from bake import godot_variant, paths as store_paths  # noqa: E402
+from bake import paths as store_paths  # noqa: E402
 from bake import manifest; sys.path.append(HERE); import texture_imports  # noqa: E402,E702
 import release_set  # noqa: E402
 
@@ -338,6 +338,13 @@ def by_sha(files, prefix, sha):
     return next((p for p, v in sorted(files.items()) if p.startswith(prefix) and v['sha256'] == sha), None)
 
 
+def seed_digest(root=ROOT):
+    """The sha256 of the checkout's map seed, data/map (ADR 0265: the map is the repository's own); None where there is none."""
+    from bake import map_seed
+    path = os.path.join(root, 'data', 'map')
+    return map_seed.file_digest(path, 'sha256') if map_seed.is_seed(path) else None
+
+
 def placed(root=ROOT, record=None):
     """The files pull copies out of the store, as entries {where: 'placed', path (in the store), file (the copy),
     sha256, bytes}; an entry with `why` and no path where world.json names a map the record lacks."""
@@ -345,7 +352,8 @@ def placed(root=ROOT, record=None):
     files, made, out = record.get('files', {}), world_made(root), []
     def add(path, file):
         out.append({'where': 'placed', 'store': 'placed', 'path': path, 'file': file, **files[path]})
-    m = by_sha(files, 'maps/', made['map_sha256']) if made['map_sha256'] else None
+    m = 'data/map' if made['map_sha256'] and seed_digest(root) == made['map_sha256'] else None
+    m = m or (by_sha(files, 'maps/', made['map_sha256']) if made['map_sha256'] else None)
     if not m and not made['map_sha256'] and made['map_sha1']:
         # A bake from before 2026-10-18 names its map by sha1 only (world.json is a land file: found.json's stamp
         # changes with it, so it is not edited by hand): the store's map of that sha1.
@@ -359,7 +367,7 @@ def placed(root=ROOT, record=None):
     # a bake's map the store lacks is named here.
     if not m and made['map_sha256']:
         out.append({'where': 'placed', 'store': 'placed', 'path': f'maps/ (sha256 {made["map_sha256"]})', 'file': map_file(),
-                    'sha256': made['map_sha256'], 'why': 'no map of this sha256 in data/store.json'})
+                    'sha256': made['map_sha256'], 'why': 'neither data/map nor a map of data/store.json has this sha256'})
     # The grid is a file of the world pack (BAKE.14): pull_packs() puts it, pack_report() checks it. A record from before
     # the world branch (its world entry has no `branch`) still names it apart, as world/height_fine-<sha8>.bin of the
     # main tree or its history: until the release that moves the world to the branch lands everywhere.
@@ -858,9 +866,6 @@ def release_set_files(root=ROOT, repo=None):
     return out
 
 
-TWINS = frozenset(godot_variant.twin_name(n) for n in godot_variant.TWINNED)
-
-
 def take_away_outside(root, outside, sums, park=False):
     """A release checkout (FEAT.440): take away each pack file here that the release set does not hold and that is the
     library's copy (the store keeps it). A file that differs from the library's, or that the library lacks, is left and
@@ -871,7 +876,7 @@ def take_away_outside(root, outside, sums, park=False):
     gone, left = 0, []
     for name, (e, files, held) in sorted(outside.items()):
         for p, c in sorted(pack_files(root, name).items()):
-            if p in held or (name == 'world' and p in TWINS): continue
+            if p in held: continue
             file, v = os.path.join(root, c), files.get(p)
             if v and os.path.getsize(file) == v['bytes'] and sums.of(file) == v['sha256']:
                 os.remove(file); gone += 1
@@ -1306,8 +1311,6 @@ def pull(root=ROOT, fetch=True, link_from=None, kind=None):
                 continue
             put(e['file'], data=data)
         print(f'wrote    {e["file"]}  ({e["path"]})')
-    for written in godot_variant.write_missing(os.path.join(root, 'data', 'world')):
-        print(f'twin     {os.path.relpath(written, root)}')
     rep = report(root)
     print(show(rep))
     return 0 if rep['ok'] else 1
@@ -1717,13 +1720,13 @@ def world_ready(root=ROOT):
 # stamp says that the candidate in the folder was verified: its manifest.json (every output by its sum), its world.json (git-kept,
 # not an output the manifest names) and the verifier's code, by the bake's own code key (bake/manifest.py code_key()).
 VERIFIED = 'verified.json'
-# The program step 10 runs (tools/world_bake.py --verify): its module and every module it imports (bake/verify.py among them).
-VERIFIER = 'world_bake'
+VERIFIER = 'verify'
 
 
 def verifier_key(root):
-    """The code key of VERIFIER as this checkout has it: each file it imports, recursively, by its syntax tree."""
-    return manifest.code_key(VERIFIER, root=(os.path.join(root, 'tools'), root))
+    """The code key of the check release step 10 runs (bake/tools/verify.py, its row VERIFIER of manifest.TOOL_CODE) as this checkout has
+    it: each file it imports, recursively, by its syntax tree."""
+    return manifest.tool_code(VERIFIER, root=(os.path.join(root, 'tools'), root), project=root)
 
 
 def verified_stamp(folder, root):
@@ -1752,7 +1755,7 @@ def unverified(folder, root=ROOT):
         return f'no {VERIFIED}'
     now = verified_stamp(folder, root)
     for field, what in (('manifest_sha256', 'another manifest.json'), ('world_json_sha256', 'another world.json'),
-                        ('verifier_key', 'another verifier (tools/world_bake.py or a module it imports)')):
+                        ('verifier_key', 'another verifier (bake/tools/verify.py or a module it imports)')):
         if stamp.get(field) != now[field]:
             return f'{VERIFIED} names {what}'
     return ''
@@ -1764,7 +1767,7 @@ def world_pending(root=ROOT):
     VERIFIED) that data/store.json does not record yet: publish it (push --only=world; where the world branch already holds it,
     the push only records it). 1: data/store.json records this world: nothing to publish (release step 11 pushes only after
     verify). 3: data/world is not one world (a stale grid, files of another bake, no manifest): nothing may be published;
-    bake/stale.py plans the recovery. 4: one world, unpublished, but no stamp of a passed verify on it (verify failed or was
+    a release bakes it again. 4: one world, unpublished, but no stamp of a passed verify on it (verify failed or was
     stopped after step 9 wrote the manifest, or the verifier changed): nothing may be published, nor landed as it is."""
     folder = os.path.join(root, 'data/world')
     record = store_paths.read_json(os.path.join(folder, 'manifest.json'), missing_ok=True)
@@ -1783,8 +1786,7 @@ def world_pending(root=ROOT):
         return 1, f'published: data/store.json records {pk.store_name}'
     why = unverified(folder, root)
     if why:
-        return 4, (f'not verified: {why}: no release verify passed on this world; run bake/release.sh --run --from=10 --no-push '
-                   f'(the verify, then its stamp) and --resume again, or run the package without --resume')
+        return 4, (f'not verified: {why}: no release verify passed on this world; a release bakes and verifies it again (land.sh --bake)')
     return 0, f'pending: data/world is {pk.store_name}, data/store.json records {entry.get("store", "none").split("/")[-1]}'
 
 

@@ -179,14 +179,14 @@ func anchor_of(id: String, direction: String) -> Dictionary:
 	var record: Variant = (rooms.get(id, {}) as Dictionary).get(direction)
 	if not record is Dictionary:
 		return {}
-	var anchor: Dictionary = decode(record)
+	var anchor: Dictionary = decode(record, direction)
 	_lock.lock()
 	_anchors[key] = anchor
 	_lock.unlock()
 	return anchor
 
 ## An end's record as the place the rules made, its plain fields laid over.
-static func decode(record: Dictionary) -> Dictionary:
+static func decode(record: Dictionary, direction: String) -> Dictionary:
 	var native: Variant = JSON.to_native(record.get("place", {}))
 	var place: Dictionary = (native as Dictionary).duplicate() if native is Dictionary else {}
 	for field: String in PLAIN:
@@ -202,6 +202,10 @@ static func decode(record: Dictionary) -> Dictionary:
 	place["facing"] = float(place.get("facing", 0.0))
 	if bool(record.get("shell_cut", false)):
 		place["shell_cut"] = true
+	var off: Variant = record.get("arrow_off")
+	if off is Array and (off as Array).size() == 2 and place.has("way"):
+		var local: Vector3 = Basis(Vector3.UP, RoomLayout.exit_turn(direction, place)).inverse() * Vector3(float(off[0]), 0.0, -float(off[1]))
+		place[RoomWays.MOUTH_AT] = [local.x, local.z]
 	return place
 
 ## An end's record from the place the rules made (bake_ways.gd).
@@ -254,6 +258,14 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 		var mouth: Vector3 = RoomWays.in_room(direction, place, RoomWays.mouth(place))
 		row["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
 	return row
+
+static func stand_box(record: Dictionary, direction: String, dims: Vector2, scale: float) -> Rect2:
+	var off: Array = record.get("opening_off" if direction == "down" else "footprint_off", [])
+	if off.size() < 4:
+		return Rect2()
+	var at: Array = record["at"]
+	var spot := Vector2(float(at[0]) * dims.x, float(at[1]) * dims.y)
+	return Rect2(spot + Vector2(float(off[0]), float(off[1])) * scale, Vector2(float(off[2]) - float(off[0]), float(off[3]) - float(off[1])) * scale)
 
 ## A rectangle of the room's frame (x east, y south) as [west, south, east, north] offsets from `here` (east, north).
 static func offsets(rect: Rect2, here: Vector2) -> Array:

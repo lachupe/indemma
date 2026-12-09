@@ -7,12 +7,22 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "84bb82a0738e 2026-12-05"
-stage: "shots"
+asked_user: "2026-12-08 84bb82a0738e e6d90e85a2896e8d the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 branch: "perf/41-visibility"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (range rule tested; a lit daylight capture at zoom 21/35/52 is not taken): on Balanced at Fangorn and Bree, are primitives down 20% or more and does nothing vanish when zooming out?"
 ---
 
 # PERF.41 — one rule for visibility ranges: by size, by preset, following the zoom (HLOD study, package 2)
+
+## User acceptance draft 2026-12-07
+
+- At one fixed daylight spot in Fangorn, use the Balanced preset and compare third-person zoom sizes 21, 35 and 52. Nearby geometry must not vanish as the camera draws back; nearby tree shadows must stay.
+- Repeat at Bree for props.
+- In Fangorn's first-person eye view, check that the forest band is drawn near and cut off far away.
+
+The shots session prepares and judges the comparison views. The user can then judge the look. The acceptance's primitives and draw-call measurements at Fangorn and Bree remain outstanding; this draft supplies no images, measurements or verdict.
+
 Depends on: PERF.40. Study: docs/perf/hlod-lod-study.md. Refines PERF.4.
 ## Goal and scope
 
@@ -62,3 +72,8 @@ The study probe and the tour before and after on both machines; quick gate. No b
 Updated: 2026-12-05
 Implemented: DrawReach (one owner, by size and preset, following the zoom) on perf/41-visibility
 Next action: land; pictures at sizes 21, 35, 52 (nothing vanishes when zooming out; Balanced's near tree shadows stay)
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture: the words ask that ranges follow the zoom (nothing vanishes when zooming out) and that the forest band has ranges again in first person; no room was named and no picture was taken
+Missing view: Fangorn (and Bree for props), daylight, one fixed spot: third-person at zoom sizes 21, 35 and 52 on the Balanced preset (nothing near vanishes, near tree shadows stay), plus Fangorn's first-person eye view showing the forest band drawn near and cut far

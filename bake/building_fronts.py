@@ -544,7 +544,7 @@ def seat(before, out, along, floor, held, width, depth, at=0.0, shares=SHRINK, p
     return None, worst or "no footprint"
 
 
-def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None, houses=()):
+def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None, houses=(), class_water=None):
     """One front `m` on its window of the land `h` (float32): (new land or None, row, footprint mask or None). The footprint at the side's
     middle, on the line, sized by seat(); the terrace (mouth_land.terrace()) at the door's floor over it and MARGIN round it, no face
     behind; its fill capped at FILL_MOST over the land as it was outside the footprint (so its outline never stands a cliff of its own).
@@ -654,6 +654,9 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         air = box_air(new, out - gap, along - at, floor, d - BACK_PAD, w - 2.0 * SIDE_PAD)
         if air > AIR_KEEP:
             why = "the land laid leaves the model %.1f in the air" % air
+            continue
+        if box_wet(class_water, out - gap, along - at, d - BACK_PAD, w - 2.0 * SIDE_PAD, (j0, i0)):
+            why = why or WATER_UNDER
             continue
         # the row says the size the game fits the model to
         row.update(width=round(w - 2.0 * SIDE_PAD, 2), depth=round(d - BACK_PAD, 2))
@@ -874,6 +877,27 @@ def box_air(land, out, along, floor, depth, width):
     return max(floor - low, 0.0)
 
 
+def box_wet(water, out, along, depth, width, origin):
+    """Whether any of the 5 x 5 samples of a front's box the game reads (ModelFooting.wet_points(): the box from the side line `depth` out,
+    `width` across its middle) lies in a classes.bin texel the game reads as water: `water` the window's class_wet() points, `origin` the
+    window's (row, column) on the fine grid. A sample at fine coordinate c lies in texel floor((c + 0.5) / CLASS_K) (WorldSurface.uv_of() on
+    grid.east_cells()), so the box's edge reads the texel past its last point (17751 E's hut, FIX.968 item 4). Pure."""
+    if water is None or not water.any():
+        return False
+    a = np.array([[out[0, 0], out[0, 1] - out[0, 0], out[1, 0] - out[0, 0]], [along[0, 0], along[0, 1] - along[0, 0], along[1, 0] - along[0, 0]]], np.float64)
+    inv = np.linalg.inv(np.array([[a[0, 1], a[0, 2]], [a[1, 1], a[1, 2]]]))
+    j0, i0 = origin
+    rows, cols = water.shape
+    for o in np.linspace(0.0, depth, 5):
+        for al in np.linspace(-width / 2.0, width / 2.0, 5):
+            col, row = inv @ np.array([o - a[0, 0], al - a[1, 0]])
+            tc = int(np.floor((col + i0 + 0.5) / CLASS_K)) * CLASS_K - i0
+            tr = int(np.floor((row + j0 + 0.5) / CLASS_K)) * CLASS_K - j0
+            if water[max(tr, 0):min(max(tr + CLASS_K, 0), rows), max(tc, 0):min(max(tc + CLASS_K, 0), cols)].any():
+                return True
+    return False
+
+
 def reads_class_water(row):
     """Whether the game reads classes.bin's water under the model of `row` (a laid seats row): the model it draws, at the row's width and depth,
     is no wider than CLASS_WET_LARGEST (ModelFooting.OFF_WATER_LARGEST). The one test of the rule, by the size laid, never the hand's asked size
@@ -963,8 +987,10 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid="the window leaves the map")))
             continue
         wet_here = wet[j0:j1, i0:i1]
+        class_here = None
         if classes_wet is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
-            wet_here = wet_here | classes_wet[j0:j1, i0:i1]       # the water the game reads under this model (FIX.708)
+            class_here = classes_wet[j0:j1, i0:i1]
+            wet_here = wet_here | class_here       # the water the game reads under this model (FIX.708)
         keep = held[j0:j1, i0:i1] | wet_here | ml.corridor_lines(
             [r for r in ml.near_rows(corridors, boxes, win, box) if {str(r[0]), str(r[1])} != {str(m["room"]), ml.across_of({"key": m["key"], "room": m["room"]})}], win, box)
         for oid, (c0, c1, d0, d1) in cores:
@@ -995,14 +1021,14 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
                     house_doors[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
                 keep[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
         new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box, keep, m["key"],
-                             wet_here, house_doors, own_core, houses)
+                             wet_here, house_doors, own_core, houses, class_here)
         # The game asks of the model it DRAWS (ModelFooting.OFF_WATER_LARGEST), at the row's size: a hand's box over CLASS_WET_LARGEST the seat laid
         # no wider (its side's run, SHRINK) reads the water the game reads too, laid again (bake1204: 1151 E's Shelter, its hand 12.48 drawn at
         # 7.8, stood on the 25 water points FIX.708 named, read by the hand's size).
         if row is not None and classes_wet is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
             drawn_wet = classes_wet[j0:j1, i0:i1]
             new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box,
-                                 keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses)
+                                 keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses, drawn_wet)
         if row is None:
             continue                       # a rock door whose land is the floor's already: no row
         stepped = {n: st for n, (st, at) in steps.items() if laid is not None and (at & laid).any()}

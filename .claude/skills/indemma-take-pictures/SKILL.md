@@ -63,7 +63,7 @@ costs one read of it and `tools/channel.sh --as=laptop new` (then indemma-start-
 - Off screen only; `SCREEN`/`CAPTURES` in `tools/machine.sh --show` say what is allowed.
 - The laptop has no native core (the library needs a newer Qt): tests that need it or the baked world are red here whatever
   the branch; say so, do not chase it. The coordinator's arch gate decides.
-- Under load `test_quick_gate` and `test_bake_stale` time out at 300 s here; report it, never raise a timeout or ratchet.
+- Under load the `test_quick_gate_*` modules (split from one that timed out at 300 s) can still time out here; report it, never raise a timeout or ratchet.
 - No absolute home or `/tmp` paths in anything committed; before a hand-over
   `git diff origin/main...HEAD | grep '^+' | grep -E '/(home|tmp)/'` is empty.
 - Code you write goes through indemma-gate-and-hand-over; an independent read (Fable) of a complex fix happens before "PLEASE LAND".

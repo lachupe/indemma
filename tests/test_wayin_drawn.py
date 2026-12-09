@@ -11,6 +11,7 @@ checked where the baked world holds the word.
 
     python3 -m unittest tests/test_wayin_drawn.py
 """
+# reads: world
 import gzip
 import json
 import os

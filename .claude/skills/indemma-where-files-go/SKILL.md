@@ -29,5 +29,5 @@ beside them, `generations/image-batches/<date>-<name>-inbox/` (gitignored), and 
 pictures are imported (the 7 pictures tracked in f08331d6c are the exception, not the pattern).
 
 Never kept: finished run output (a done map-edit batch, a before/after census dump, a run's manifests). What lasts is the finding, written in the study, the ticket or the overlay entry's origin; the run's files stay scratch.
-Owned by tools, never by hand: `storage/release-keep/` (the release snapshots, pruned by `bake/snapshots.py`), `storage/packages/` and `storage/jobs/` (landings and job records), `.godot/` import caches (`tools/import_cache.py`).
+Owned by tools, never by hand: `storage/packages/` and `storage/jobs/` (landings and job records), `.godot/` import caches (`tools/import_cache.py`).
 When a finding leans on files in `keep/` or `storage/`, its README names them (relative to the folder that holds the checkouts: `keep/...`, `storage/...`).

@@ -1,5 +1,5 @@
 """The faults of a house drawn on the land, map-wide (s1128g's house pads, 2026-11-28): one detector, called by the land stage after the
-building fronts are laid (bake/building_fronts.py apply()) and by the release verify (bake/verify.py verify_house_faults()), one rule.
+building fronts are laid (bake/building_fronts.py apply()) and by the release verify (bake/tools/verify.py verify_house_faults()), one rule.
 
 The laptop's verdict on the 12 house pads of package s1128g: 4 passed (every one a front stood BEYOND its room's side line), 6 had the
 house reaching into the room the player stands in and 2 drew no house at all (every one a front stood INSIDE its room). The faults:

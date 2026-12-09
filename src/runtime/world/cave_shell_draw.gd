@@ -214,8 +214,8 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 		var anchor: Dictionary = view.anchors["exit:down"]
 		if RoomWays.arrow_only(anchor):
 			continue
-		if RoomLayout.baked(anchor):
-			continue   # the bake cut this way's shaft through the shell (its record's shell_cut, ADR 0185); a hidden way's floor is whole in the file, so found, it is cut here
+		if RoomWays.shell_cut(anchor):
+			continue
 		var rect: Rect2 = RoomLayout.hole_rect(anchor).grow(RoomWays.OPENING_MARGIN)
 		var a: Vector3 = view.to_global(Vector3(rect.position.x, 0.0, rect.position.y))
 		var b: Vector3 = view.to_global(Vector3(rect.end.x, 0.0, rect.end.y))

@@ -444,9 +444,7 @@ def sub_inputs(inputs, cells, extra):
     x0, x1, y0, y1 = cells
     keep = [s for s in inputs["specs"] if x0 - extra - 0.5 <= s["rect"][0] + s["rect"][2] / 2 < x1 + extra + 0.5
             and y0 - extra - 0.5 <= s["rect"][1] + s["rect"][3] / 2 < y1 + extra + 0.5]
-    sub = dict(inputs)
-    sub["specs"] = keep
-    return sub
+    return inputs.replaced(specs=keep)
 
 
 # =================================================================================================================================
@@ -833,14 +831,6 @@ def classify(r, plate, descs):
     if re.search(r"\b(bridge|tower)\b", name, re.I):
         return "cultivated", "name"
     return "natural", ""
-
-
-def run_region(pc, C, key, inputs, descs, today):
-    """One region (REGIONS[key], a tile of the stage): the rooms' planes, the faces, one membrane solve, the water and the style. Returns
-    (the report: side facts, door openings, solve; the result: the window, its core, the new land with and without style, the game's
-    records and the debug fields). The steps are bake/planes_region.py's STEPS over a RegionContext."""
-    from bake import planes_region
-    return planes_region.run(pc, C, key, inputs, descs, today)
 
 
 # =================================================================================================================================

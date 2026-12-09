@@ -1,15 +1,13 @@
 ---
 id: "FEAT.485"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "ui/console"
 renamed_from: []
 owner: "unassigned"
 landed: "a6d73232a219 2026-12-03"
-stage: "shots"
-branch: "feat/timestamps-485"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 log_settings_smoke,peeks_smoke,settings_sections_smoke,time_gutter_smoke,transcript_filter_smoke"
 ---
 
 # FEAT.485 — Timestamps on a key in the Transcript and the Log
@@ -97,3 +95,8 @@ old 0.048/0.235/0.467 ms per 5-line chunk, new 0.020/0.093/0.184 (2.5x cheaper).
 Next action: the coordinator lands it; the user's look (hold Alt over the Transcript and the Log; the tick box).
 Blockers / unverified: no picture taken (no captures); the times in the split's live part and in a line with newlines
 inside are drawn by the same code but only the main label and a short tab are tested.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: Transcript and Log showing times while Alt is held are not shown
+Missing view: not a room picture: UI capture of the Transcript and the Log with Alt held (time gutter visible, '21:04:17' form) and released (gutter gone), plus the 'Always show times' box in Log and Transcript settings

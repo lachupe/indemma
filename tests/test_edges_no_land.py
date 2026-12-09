@@ -1,5 +1,5 @@
 """The edge step's producer, run as bake/transform_edges.py runs it (transform_edges.producer(): the bake folder an empty one, the story
-off) on a small map under an open() tracer (tools/lib/opentrace.c, LD_PRELOAD) that records the Godot processes only (OPENTRACE_EXE). Every file of the project it opens is in the step's key
+off) on a small map under an open() tracer (tools/lib/opentrace.c, LD_PRELOAD) that records the Godot process running the producer only (OPENTRACE_EXE, OPENTRACE_SCRIPT: an import the launcher starts first is not the step). Every file of the project it opens is in the step's key
 (manifest.godot_sums(), the files a layout load reads with it) or is an input the step is given (the ingested layers, the people's
 record): an edit of any other would leave the Godot steps' outputs stale. It opens no file of data/world but those: no world, heights,
 ledges, land rasters, way records, cave shell or found answers of any bake (FEAT.517; the user, 2026-12-05: "Lets try to break it and
@@ -8,6 +8,7 @@ make the map reproducible"). Run by hand without the empty folder, the producer 
     python3 -m unittest tests.test_edges_no_land
 """
 # runs: godot
+# guards: src/*.gd scenes/*.tscn run.sh tools/godot_slot.sh tools/lib/opentrace.c
 import os
 import shutil
 import subprocess
@@ -32,7 +33,8 @@ def opened_files():
                         os.path.join(ROOT, "tools", "lib", "opentrace.c"), "-ldl"], check=True)
         trace, emit = os.path.join(tmp, "opens.txt"), os.path.join(tmp, "emit.json.gz")
         cmd = transform_edges.producer(MAP, emit, {"view": os.path.join(tmp, "view.json")})
-        env = dict(os.environ, LD_PRELOAD=shim, OPENTRACE_OUT=trace, OPENTRACE_EXE="godot", INDEMMA_MAP_CHECK="0")
+        env = dict(os.environ, LD_PRELOAD=shim, OPENTRACE_OUT=trace, OPENTRACE_EXE="godot",
+                   OPENTRACE_SCRIPT=transform_edges.PRODUCER, INDEMMA_MAP_CHECK="0")
         code = subprocess.call(cmd, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if code == 75:
             return None
@@ -60,7 +62,7 @@ class NoLand(unittest.TestCase):
 
     def test_every_file_it_opens_is_in_its_key(self):
         key = set(manifest.godot_sums(manifest.GODOT_CODE["edges"]))
-        inputs = transform_edges.ingested_files() | GIVEN | map_files()
+        inputs = manifest.ingested_files() | GIVEN | map_files()
         missing = sorted(rel for rel in self.opened if not rel.startswith(ENGINE_CACHE) and rel not in key and rel not in inputs)
         self.assertEqual(missing, [], "the edge producer read files no key of the Godot steps holds")
 

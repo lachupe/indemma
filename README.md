@@ -24,8 +24,8 @@ This repository is the game. Beside it:
 
 ### What you need
 
-- **Linux** (x86_64, glibc 2.35 or newer) or **Windows** (x86_64). macOS is in progress: its native libraries are
-  built, the app and its launcher are not yet.
+- **Linux** (x86_64, glibc 2.35 or newer), **Windows** (x86_64) or **macOS** 13.3 or newer (Apple Silicon or Intel;
+  one app for both). macOS is new and untested on a real Mac so far: tell us how it goes.
 - A MUME character. Indemma connects to MUME itself: it carries MMapper's core inside, so you need no separate mapper.
 - A graphics card with Vulkan is best. On integrated graphics Indemma picks a lighter renderer by itself.
 - A few GB of disk space for the models and the world.
@@ -44,13 +44,20 @@ You download only the launcher; it fetches the game, checks it and keeps it up t
 3. Log in with your MUME account as usual. Your password goes only to MUME. Indemma never writes it to its logs or
    captures.
 
+On macOS, download `indemma-launcher-macos.zip`, open it and move `Indemma.app` to your Applications folder. Start it:
+it installs the game into `~/Library/Application Support/indemma-game/` and offers Play. Every later start of
+`Indemma.app` checks for an update the same way.
+
 The programs carry no publisher's signature yet. Windows may warn about an "unknown publisher"; choose *More info*,
-then *Run anyway*.
+then *Run anyway*. macOS refuses the app the first time ("Apple could not verify Indemma is free of malware"): choose
+*Done* (not *Move to Trash*), open System Settings › Privacy & Security, scroll to Security, click *Open Anyway* next
+to the line about Indemma and confirm with your password; from then on it opens normally. (The app is signed ad hoc,
+not by an Apple developer account, so Apple has not checked it.)
 
 At each start the launcher looks for an update and fetches only what changed. When the update server cannot be
 reached it starts the game you have, and *Go back* returns to the release installed before the last update.
 The launcher writes only its own folder. Settings, logs and play data live in your user folder
-(`~/.local/share/indemma/` on Linux).
+(`~/.local/share/indemma/` on Linux, `~/Library/Application Support/indemma/` on macOS).
 
 ### What a release holds
 
@@ -177,6 +184,6 @@ The art, music, map and MUME-derived data each keep their own terms, and some ma
 - Item stats from the players of MUME: **Faine**'s lists and the MUME wiki's editors.
 - **Godot Engine** (MIT).
 - 3D models are generated with Meshy and Tripo from reference pictures; room readings are by Claude; code, bake,
-  docs and map edits are done by AI agents. The author, Idwar in MUME, writes the requests and makes the decisions.
+  docs and map edits are done by AI agents. The author, Azazello in MUME, writes the requests and makes the decisions.
 
 Every pack and its licence is in [data/asset-provenance.json](data/asset-provenance.json).

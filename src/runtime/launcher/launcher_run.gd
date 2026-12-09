@@ -41,6 +41,7 @@ const LAUNCHER_RENDERER: String = "gl_compatibility"
 ## The launcher's own settings beside the install (not the game's user folder, not in the manifest: they survive
 ## updates): [update] automatic.
 const SETTINGS: String = "launcher-settings.cfg"
+const MACOS_PLATFORM: String = "macos.universal"
 
 signal changed
 
@@ -80,6 +81,10 @@ var automatic: bool = true
 ## What AVAILABLE offers: the release and its download size.
 var available_release: String = ""
 var available_bytes: int = 0
+## The "What's new" text of the release on offer, being installed, or just installed (simple markdown); "" when the
+## release carries none or nothing was fetched.
+var notes: String = ""
+var graphics: LauncherGraphics = null
 ## The running check installs because "Update automatically" is on (not because Update was clicked).
 var _automatic_run: bool = false
 
@@ -95,8 +100,9 @@ func _init(install_root: String, run_platform: String = this_platform(), on_wind
 	automatic = read_automatic(root)
 
 
-## The platform as the release names it (packer.py --platform): "linux.x86_64", "windows.x86_64".
 static func this_platform() -> String:
+	if OS.has_feature("macos"):
+		return MACOS_PLATFORM
 	return "%s.%s" % [OS.get_name().to_lower(), Engine.get_architecture_name()]
 
 
@@ -161,6 +167,8 @@ func _check(fetch_files: bool, clicked: bool) -> void:
 		await _wait(retry_after_s)
 		result = await installer.install(config.base_source(), config.delta_source(), platform, windows, fetch_files,
 			can_start_offline())
+	var fetched: bool = result.plan != null and (result.pending or not result.plan.fetches.is_empty())
+	notes = result.plan.release_notes if fetched else ""
 	if result.pending:
 		available_release = str(result.plan.manifest.get("release", ""))
 		available_bytes = result.plan.download_bytes()
@@ -281,10 +289,46 @@ func _installed(program: String, pack: String) -> bool:
 ## Starts the installed game and ends the launcher. False (and FAILED) when it cannot be started.
 func play() -> bool:
 	OS.unset_environment(RESTARTED_ENV)
+	if graphics != null:
+		var unwritten: PackedStringArray = graphics.apply()
+		if not unwritten.is_empty():
+			installer.said.append("graphics settings not written: " + ", ".join(unwritten))
 	if not _start(game_command(), Step.STARTING, "the game"):
 		return false
 	quit.call()
 	return true
+
+
+func start_from_app(arguments: PackedStringArray) -> bool:
+	if not LauncherInstaller.in_app_bundle():
+		return false
+	var problem_now: String = take_app_config(LauncherInstaller.app_resources())
+	if not problem_now.is_empty():
+		_fail(problem_now)
+		return true
+	var command: PackedStringArray = launcher_command()
+	if command.is_empty():
+		return false
+	command.append_array(arguments)
+	if not _start(command, Step.RESTARTING, "the installed launcher"):
+		return true
+	quit.call()
+	return true
+
+
+func take_app_config(resources: String) -> String:
+	var bundled: String = resources.path_join(LauncherConfig.FILE)
+	if not FileAccess.file_exists(bundled):
+		return ""
+	var text: String = FileAccess.get_file_as_string(bundled)
+	var placed: String = root.path_join(LauncherConfig.FILE)
+	if FileAccess.file_exists(placed) and FileAccess.get_file_as_string(placed) == text:
+		return ""
+	DirAccess.make_dir_recursive_absolute(root)
+	var err: Error = AtomicFile.write_text(placed, text)
+	if err != OK:
+		return "%s could not be written (%s)" % [placed, error_string(err)]
+	return ""
 
 
 ## Starts the newly installed launcher and ends this one.
@@ -324,6 +368,7 @@ func _on_fetching(index: int, fetch: LauncherPlan.Fetch, part: String) -> void:
 	fetch_index = index
 	fetch_count = installer.current_plan.fetches.size()
 	bytes_total = installer.current_plan.download_bytes()
+	notes = installer.current_plan.release_notes
 	_go(Step.FETCHING)
 
 
@@ -352,5 +397,7 @@ func _fail(why: String) -> void:
 
 
 func _go(next: Step) -> void:
+	if next != step:
+		print("launcher: step %s" % Step.keys()[next])
 	step = next
 	changed.emit()

@@ -1,0 +1,126 @@
+---
+id: "MAPEDIT.1383"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "bd41b2c41028103e60b6abe26f1af824"
+requested_at: "2026-12-08T21:15:51Z"
+---
+
+# MAPEDIT.1383 — and what is this set of walls? Thick, double. whitish
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "118095",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "118095"
+  },
+  "created_at": "2026-12-08T21:15:51Z",
+  "description": "and what is this set of walls? Thick, double. whitish",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "419218d35e67ee387e2903aa1eeb2d5be1caab6a0ca003e8812b80b002070928",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 206206,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 27.1,
+      "looking_down_degrees": 30.8,
+      "position": [
+        3041.48,
+        8.35,
+        661.87
+      ]
+    },
+    "format": "webp",
+    "height": 913,
+    "width": 1669
+  },
+  "request_id": "bd41b2c41028103e60b6abe26f1af824",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          248,
+          -92
+        ],
+        "frame": "space:fields-of-combe",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          216,
+          -76,
+          1.12941300868988
+        ]
+      },
+      "key": "mume:1199518",
+      "map_id": "118095",
+      "mmapper_cell": [
+        248,
+        -92,
+        0
+      ],
+      "name": "Log Preparation Site"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-08T21:16:02.882Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera is elevated and looks down at about 31 degrees, heading about 27 degrees (north, tilted slightly toward east). The viewed room is 118095 "Log Preparation Site" (display position 216, -76). The camera position (3041, 8, 662) is far from that position, so the picture may not be centred on that room, or the frames differ.
+
+**What is drawn:**
+- **Walls:** Most of the structure is pale cream or whitish, with thick walls shown as two parallel slabs. The long run across the upper left (north-west of the centre) and the block at the upper right have this double look.
+- **Courtyard:** A dark brown, open ground area sits in the middle of the view, enclosed on its north and west sides by the walls.
+- **Doorways and arches:** A pale arched opening stands near the centre-right, with a dark recess beside it. Several openings are cut into the walls on the north side.
+- **Stairs:** Grey steps descend along the lower right, in the foreground.
+- **Ground:** Dark grey-brown and speckled, with bushes and grass patches at the lower right.
+- **Props and surroundings:** A stone well sits at the far left, bottom. A tall orange-brown wooden tower rises at the upper right, with trees beyond and scattered trees and bushes in the background. A wooden cart or crate stands inside the courtyard.
+- **Labels:** None are readable.
+
+**What looks wrong:** The double walls are thick and whitish, as the request says. The request does not say what should replace them, so I cannot judge the walls against an expected form.
+
+**Also seen:**
+- Tall, translucent dark vertical streaks run through the centre and lower middle, like extruded or clipping geometry.
+- Some wall and floor slabs look floating or misaligned, and there are overlapping pale slabs in the lower left.
+
+**Likely target:** The request most likely points at the pale double-walled block around the viewed room 118095 "Log Preparation Site" (map id 118095). I am only moderately sure, because the camera is far from that room's display position.
+
+_Read at intake on 2026-12-08 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1383.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

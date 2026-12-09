@@ -99,8 +99,6 @@ const HOLE_ROUND := Color(0.28, 0.26, 0.22)
 ## The label of the hole's piece, which PortalIcon draws as an opening's dark (OpeningDark).
 const HOLE_LABEL := "Ship_hole"
 
-## The wreck's pieces, as pieces() gives them: the hull as long as the footprint across allows (no wider than `deep`),
-## its keel WRECK_SINK under the footprint's ground (the anchor room's sea bed), with the hole last.
 static func wreck_pieces(across: float, deep: float) -> Array:
 	var parts: Dictionary = parts_of(LARGE)
 	if parts.is_empty():
@@ -110,7 +108,7 @@ static func wreck_pieces(across: float, deep: float) -> Array:
 	for part: String in parts:
 		if part in WRECK_LEFT_OUT:
 			continue
-		var cut: Mesh = cut_above(parts[part] as Mesh, keel_of(parts) + WRECK_CUT)
+		var cut: Mesh = ModelMeshes.derived(parts[part] as Mesh, cut_above.bind(parts[part] as Mesh, keel_of(parts) + WRECK_CUT))
 		if cut == null:
 			continue
 		kept[part] = cut
@@ -120,10 +118,8 @@ static func wreck_pieces(across: float, deep: float) -> Array:
 		return []
 	var fit: float = minf(across * 0.95 / maxf(box.size.x, 0.01), deep * 0.9 / maxf(box.size.z, 0.01))
 	var centre := Vector3(box.get_center().x, box.position.y, box.get_center().z)
-	# Lying: the hull turned about its keel's middle, then set with its keel WRECK_SINK in the bed, alongside the front.
 	var lie := Basis(Vector3.RIGHT, WRECK_LIST) * Basis(Vector3.BACK, WRECK_PITCH)
 	var turned := Transform3D(lie * Basis.from_scale(Vector3.ONE * fit), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -centre)
-	# Its lowest point as it lies (the keel's bow end, the bilge on the side turned down) WRECK_SINK under the bed.
 	var lowest: float = INF
 	for part: String in kept:
 		var mesh: Mesh = kept[part]
@@ -134,8 +130,6 @@ static func wreck_pieces(across: float, deep: float) -> Array:
 	var out: Array = []
 	for part: String in kept:
 		out.append([kept[part], placement, WRECK_LOOK.get(part, Color(0.28, 0.28, 0.23)), "Ship_" + part])
-	# The hole: a flattened cylinder along the hull's beam, in its front side (-Z, the anchor's) at its middle, reaching
-	# HOLE_DEPTH in and a little proud of the side, so that where it pierces the hull a dark opening shows.
 	var hole := ShapeLibrary.make_cylinder(1.0, 1.0, HOLE_DEPTH + 0.3, 12, 1)
 	var hole_y: float = box.position.y + HOLE_AT
 	var side_z: float = side_of(kept, hole_y, HOLE_HALF.y * 0.5)
@@ -194,13 +188,16 @@ const ALONGSIDE: float = 0.4
 static func alongside_z(beam: float, deep: float) -> float:
 	return minf(0.0, -deep * 0.5 + ALONGSIDE + beam * 0.5)
 
-## The kit ship `file` cut into one mesh per part of ATLAS (LEFT_OUT left out). Not cached (no static state,
-## tests/architecture_smoke.gd): three ships are built, at some tens of milliseconds each.
 static func parts_of(file: String) -> Dictionary:
 	var result: Dictionary = {}
 	var scene: PackedScene = KitLoad.scene(KIT + file) if ResourceLoader.exists(KIT + file) else null
+	if scene == null:
+		return result
+	if KitLoad.is_stand_in(scene):
+		result["hull"] = KitLoad.stand_in_mesh(KIT + file)
+		return result
 	var atlas: Image = atlas_of(KIT + file)
-	if scene == null or atlas == null:
+	if atlas == null:
 		return result
 	var root: Node = scene.instantiate()
 	var meshes: Array[MeshInstance3D] = []

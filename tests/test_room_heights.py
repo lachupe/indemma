@@ -4,6 +4,7 @@ statue, the halls, the checker's refusal of a wrong quote and an unknown key, an
 
     python3 -m unittest tests/test_room_heights.py
 """
+# reads: world
 import os
 import sys
 import tempfile

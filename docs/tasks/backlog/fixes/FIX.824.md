@@ -1,16 +1,13 @@
 ---
 id: "FIX.824"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "acdd4bccd32d 2026-12-03"
-stage: "shots"
-branch: "fix/net-decoder-824-825"
-stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.824 on a main checkout with a Godot slot"
-prove_by: "link_frame_size_smoke,link_transports_smoke,offline_link_smoke,protocol_decoder_smoke,protocol_smoke,session_smoke"
+proven: "2bf649aadea6 2026-12-07 link_frame_size_smoke,link_transports_smoke,offline_link_smoke,protocol_decoder_smoke,protocol_smoke,session_smoke"
 ---
 
 # FIX.824 — ADR 0223 slice 3: a frame budget and size caps on the WebSocket and core transports

@@ -170,11 +170,15 @@ const SPRITE_PROPERTIES: PackedStringArray = ["billboard", "shaded", "double_sid
 const PALETTE: String = "res://src/runtime/world/shaders/palette.gdshader"
 const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdshader"
 const SHADER_FOLDER: String = "res://src/runtime/world/shaders"
+const OUTDOORS: String = "outdoors"
+const UNDERGROUND: String = "underground"
 ## The sentinel's files: PENDING stands while a pass that may hang the GPU runs and for SENTINEL_FRAMES after its view
 ## is shown; VERDICTS has the devices (device_key()) a start died on, and those the pass went through on (OK_MOST).
-const PENDING: String = "user://warm_up.pending"
-const VERDICTS: String = "user://warm_up.json"
+const PENDING: String = SafeStart.PENDING
+const VERDICTS: String = SafeStart.VERDICTS
 const SENTINEL_FRAMES: int = 120
+const STABLE_MS: int = 30000
+const STABLE_MOST_MS: int = 180000
 const OK_MOST: int = 8
 ## How many starts in a row may die in or right after the pass on one device before it is off there. 2: the hang of
 ## 2026-10-02 came 3 times of 3, so a second death straight after the first tells it from one kill or one crash of
@@ -219,8 +223,6 @@ const STAGE_NAMES: Dictionary[Stage, String] = {Stage.OFF: "", Stage.PUMP: "the 
 	Stage.HOLD: "the first view's rooms being built", Stage.OPEN: "showing the first view",
 	Stage.STEP: "waiting between two steps of the first view", Stage.CLOSE: "the first view shown"}
 
-## The ShaderMaterials of the project's shaders and of those made in code, one each, asked for once the shaders are
-## made (WarmMaterials.all(), given by the explorer's StartupWatch).
 var materials_provider: Callable = Callable()
 ## Whether every kind met is recorded (`--warm-record`), and where the record goes.
 var record_all: bool = false
@@ -242,6 +244,14 @@ var tail_capped: bool = false
 ## A warm start's tail compiled a shader from its source: the stamp lied, and was deleted.
 var stamp_stale: bool = false
 var shipped_path: String = SHIPPED
+var needs: Dictionary = {}
+var settings: Variant = null
+var place: String = ""
+var proven: bool = false
+var shader_paths: Callable = WarmMaterials.shader_paths
+var dropped: int = 0
+var deferred: int = 0
+var _heavy_made: Dictionary[String, bool] = {}
 ## The modes (the header), as the command line gives them (_init()) over the adapter's defaults (adopt_device()); a
 ## test sets them by hand.
 var hold: Hold = Hold.BLIND
@@ -317,6 +327,7 @@ var _skeleton: Skeleton3D = null
 var _skin: Skin = null
 ## What is still to be made: the materials' ids, then the kinds.
 var _kick: Array[String] = []
+var _kicked: Array[String] = []
 var _queue: Array[Dictionary] = []
 ## The batch on the stage, hidden, whose pipelines are being compiled, and the one before it, being shown; how many
 ## the next step makes, and the next shows; whether the last frame showed any, and until when none are shown.
@@ -368,6 +379,9 @@ var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
 var _pending_written: bool = false
+var _start_watched: bool = false
+var _start_open: bool = false
+var _settled_ms: int = -1
 var _sentinel_looked: bool = false
 ## The project's own chunk while `--pipeline-cache-chunk` holds another.
 var _chunk_raised: bool = false
@@ -504,19 +518,6 @@ func graphics_extra() -> Dictionary:
 static func device_key(method: String, vendor: String, adapter: String, driver: String) -> String:
 	return "%s|%s|%s|%s" % [method, vendor, adapter, driver]
 
-## VERDICTS as read: {ok: [device keys the pass went through on], failed: {device key: {flags, started, found}}}.
-static func read_verdicts(path: String) -> Dictionary:
-	var verdicts: Dictionary = {"ok": [], "failed": {}}
-	if not FileAccess.file_exists(path):
-		return verdicts
-	var parsed: Variant = JsonFile.read(path)
-	if parsed is Dictionary:
-		if (parsed as Dictionary).get("ok") is Array:
-			verdicts["ok"] = (parsed as Dictionary)["ok"]
-		if (parsed as Dictionary).get("failed") is Dictionary:
-			verdicts["failed"] = (parsed as Dictionary)["failed"]
-	return verdicts
-
 static func write_verdicts(path: String, verdicts: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
@@ -543,22 +544,8 @@ static func deaths_of(failed: Dictionary, key: String) -> int:
 		return 0
 	return maxi(1, int((failed[key] as Dictionary).get("deaths", 1)))
 
-## What a start makes of what the last ones left, on the device `key`, with the command line's `forced_word` ("on",
-## "off", ""): {allowed: whether the pass may run where it is wanted, died: PENDING was found, deaths: how many starts
-## in a row died on this device, recorded: that is DEATHS_MOST or more, pending_wanted: PENDING is to be written as
-## the pass begins, note: a line for the log}.
-##   - PENDING found: the last start died in or right after the pass (or was killed there, or something else crashed
-##     meanwhile: the file cannot tell). Its device's count in VERDICTS goes up by one, with its modes; PENDING is
-##     removed.
-##   - Fewer than DEATHS_MOST on this device: the pass runs again. A cold pass gone through clears the count
-##     (sentinel_passed()); one from the caches leaves it, since only cold starts ever hung.
-##   - DEATHS_MOST or more: without the pass, until the renderer, the adapter or the driver changes, or RETRY_HOURS
-##     have gone by since the last death was found (`now` and the entry's `found`, both dates; then one try).
-##   - `--warm-up=on` runs the pass all the same, and writes PENDING again.
-##   - PENDING is written as the pass begins where VERDICTS does not have the device as gone through (a first start,
-##     a new driver, a start after a death); otherwise only once a pass is found cold (_end_set()).
 static func sentinel_start(pending: String, verdicts_file: String, key: String, forced_word: String, now: String) -> Dictionary:
-	var verdicts: Dictionary = read_verdicts(verdicts_file)
+	var verdicts: Dictionary = SafeStart.verdicts(verdicts_file)
 	var failed: Dictionary = verdicts["failed"]
 	var passed: Array = verdicts["ok"]
 	var found: Dictionary = {"allowed": true, "died": false, "deaths": 0, "recorded": false, "pending_wanted": false, "note": ""}
@@ -566,14 +553,17 @@ static func sentinel_start(pending: String, verdicts_file: String, key: String, 
 	if FileAccess.file_exists(pending):
 		var parsed: Variant = JsonFile.read(pending)
 		var left: Dictionary = parsed if parsed is Dictionary else {}
-		dead = str(left.get("key", key))
-		failed[dead] = {"flags": str(left.get("flags", "")), "started": str(left.get("time", "")), "found": now,
-			"deaths": deaths_of(failed, dead) + 1}
-		passed.erase(dead)
-		write_verdicts(verdicts_file, verdicts)
+		if bool(left.get("pass", true)):
+			dead = str(left.get("key", key))
+			failed[dead] = {"flags": str(left.get("flags", "")), "started": str(left.get("time", "")), "found": now,
+				"deaths": deaths_of(failed, dead) + 1}
+			passed.erase(dead)
+			write_verdicts(verdicts_file, verdicts)
+			found["died"] = true
+			found["note"] = "the last start (%s, %s) died in or right after the pass" % [str(left.get("time", "?")), str(left.get("flags", "?"))]
+		else:
+			found["note"] = "the last start (%s, %s) died before it settled, outside the pass" % [str(left.get("time", "?")), str(left.get("flags", "?"))]
 		remove_file(pending)
-		found["died"] = true
-		found["note"] = "the last start (%s, %s) died in or right after the pass" % [str(left.get("time", "?")), str(left.get("flags", "?"))]
 	var deaths: int = deaths_of(failed, key)
 	found["deaths"] = deaths
 	found["recorded"] = deaths >= DEATHS_MOST
@@ -581,7 +571,7 @@ static func sentinel_start(pending: String, verdicts_file: String, key: String, 
 		if bool(found["died"]) and dead == key:
 			found["note"] += ", the %s in a row on this adapter and driver" % ordinal(deaths)
 		else:
-			found["note"] += ("; " if bool(found["died"]) else "") + "%d starts in a row (the last %s, %s) died in or right after the pass on this adapter and driver" % [
+			found["note"] += ("; " if not str(found["note"]).is_empty() else "") + "%d starts in a row (the last %s, %s) died in or right after the pass on this adapter and driver" % [
 				deaths, str((failed[key] as Dictionary).get("started", "?")), str((failed[key] as Dictionary).get("flags", "?"))]
 		var last: int = int(Time.get_unix_time_from_datetime_string(str((failed[key] as Dictionary).get("found", ""))))
 		var at: int = int(Time.get_unix_time_from_datetime_string(now))
@@ -609,7 +599,7 @@ static func ordinal(count: int) -> String:
 ## from the caches leaves the count and the device not yet "gone through", since no start with warm caches ever hung.
 static func sentinel_passed(pending: String, verdicts_file: String, key: String, was_cold: bool = true) -> void:
 	remove_file(pending)
-	var verdicts: Dictionary = read_verdicts(verdicts_file)
+	var verdicts: Dictionary = SafeStart.verdicts(verdicts_file)
 	var passed: Array = verdicts["ok"]
 	var failed: Dictionary = verdicts["failed"]
 	if failed.has(key):
@@ -646,12 +636,57 @@ func _write_pending() -> void:
 	if _pending_written or sentinel_key.is_empty():
 		return
 	_pending_written = true
-	write_pending(pending_path, sentinel_key, device_facts, flags(), Time.get_datetime_string_from_system())
+	write_pending(pending_path, sentinel_key, _pending_facts(true), flags(), Time.get_datetime_string_from_system())
 
-## PENDING of this run's own goes: the run ends by itself, which is not dying.
+func _pending_facts(in_pass: bool) -> Dictionary:
+	var facts: Dictionary = device_facts.duplicate()
+	facts["pass"] = in_pass
+	facts["safe_step"] = SafeStart.held_step()
+	return facts
+
+func _watch_start() -> void:
+	if _start_watched or sentinel_key.is_empty():
+		return
+	_start_watched = true
+	_start_open = true
+	_write_start_pending()
+
+func _write_start_pending() -> void:
+	write_pending(pending_path, sentinel_key, _pending_facts(false), flags(), Time.get_datetime_string_from_system())
+
+static func start_stable(settled_ms: int, now_ms: int, land_idle: bool) -> bool:
+	return settled_ms >= 0 and now_ms - settled_ms >= STABLE_MS and (land_idle or now_ms - settled_ms >= STABLE_MOST_MS)
+
+func start_settled(land_idle: bool, now_ms: int = Time.get_ticks_msec()) -> void:
+	if not _start_open:
+		return
+	if _settled_ms < 0:
+		_settled_ms = now_ms
+	if start_stable(_settled_ms, now_ms, land_idle):
+		start_clean()
+
+func start_clean() -> void:
+	if not _start_open:
+		return
+	_start_open = false
+	if not _pending_written:
+		remove_file(pending_path)
+
+func _fold_record() -> void:
+	if _sentinel_looked:
+		return
+	var key: String = str(SafeStart.record(pending_path).get("key", ""))
+	if key.is_empty():
+		return
+	_sentinel_looked = true
+	sentinel = sentinel_start(pending_path, verdicts_path, key, forced, Time.get_datetime_string_from_system())
+	if not str(sentinel["note"]).is_empty():
+		print("Shader warm-up: %s." % sentinel["note"])
+
 func _remove_pending() -> void:
-	if _pending_written:
+	if _pending_written or _start_open:
 		_pending_written = false
+		_start_open = false
 		remove_file(pending_path)
 
 # --- The pipeline cache's chunk -----------------------------------------------------------------------------------
@@ -797,6 +832,17 @@ func read_kinds() -> void:
 		if _take(kind):
 			recorded_count += 1
 			recorded.append(kind)
+
+func take_twins() -> Array:
+	var made: Array[Dictionary] = []
+	for kind: Dictionary in twins():
+		if _take(kind):
+			made.append(kind)
+	var drawable: Array[Dictionary] = []
+	for kind: Dictionary in kinds:
+		if int(kind["f"]) != ANY_FORMAT or str(kind["m"]).begins_with(NODE):
+			drawable.append(kind)
+	return [drawable, made]
 
 ## Takes a kind into the set if it is new: whether it was.
 func _take(kind: Dictionary) -> bool:
@@ -1090,18 +1136,19 @@ func save_record() -> void:
 
 # --- The pass -----------------------------------------------------------------------------------------------------
 
-## Starts the pass (see the header): once per run. `force` runs it where it is not wanted (the tests, headless).
 func begin(force: bool = false) -> void:
 	if begun or not is_inside_tree():
 		return
 	if not force:
-		# Nothing to warm and no device to watch headless or on Compatibility (wanted()).
-		if DisplayServer.get_name() == "headless" or RenderPath.srgb_output():
+		if DisplayServer.get_name() == "headless":
+			return
+		if RenderPath.srgb_output():
+			_fold_record()
 			return
 		if sentinel_key.is_empty():
 			_read_device()
-	# What the last starts left is looked at whether or not the pass is wanted: a start forced on that died is recorded.
 	_look_at_sentinel()
+	_watch_start()
 	if not force and not (wanted() and bool(sentinel.get("allowed", true))):
 		return
 	begun = true
@@ -1111,19 +1158,22 @@ func begin(force: bool = false) -> void:
 		_write_pending()
 	if known.is_empty():
 		read_kinds()
-	var made: Array[Dictionary] = []
-	for kind: Dictionary in twins():
-		if _take(kind):
-			made.append(kind)
-	var drawable: Array[Dictionary] = kinds.filter(func(kind: Dictionary) -> bool:
-		return int(kind["f"]) != ANY_FORMAT or str(kind["m"]).begins_with(NODE))
-	var parts: Array = held_and_later(drawable, recorded, made, twins_after and pass_mode == Pass.BACKGROUND)
+	needs = read_needs(shipped_path)
+	if settings == null:
+		settings = live_settings(needs)
+	proven = not sentinel_key.is_empty() and sentinel_key in SafeStart.verdicts(verdicts_path)["ok"]
+	var taken: Array = take_twins()
+	var drawable: Array[Dictionary] = taken[0]
+	var made: Array[Dictionary] = taken[1]
+	var parts: Array = pick(drawable, recorded, made, twins_after and pass_mode == Pass.BACKGROUND, needs, settings, place,
+		proven)
 	_queue = parts[0]
 	_later = parts[1]
+	deferred = int(parts[2])
+	dropped = int(parts[3])
 	total = _queue.size() + _later.size()
-	_kick = materials_of(_queue)
+	_kick = materials_of(_queue, needs)
 	if pass_mode == Pass.PLAIN:
-		# Each material is made with its piece, in the piece's frame.
 		_kick.clear()
 	_wait = CompileWait.new()
 	_wait.cap_ms = VIEW_CAP_MS
@@ -1159,15 +1209,10 @@ func _begin_warm() -> void:
 	else:
 		stage = Stage.AWAIT_VIEW
 
-## Which kinds hold a first start and which compile after the view (ADR 0243; facts row `start.held_kinds`): of
-## `drawable` (every kind of the set that can be drawn, the twins among them), the held part is all but the twins
-## (`twins_made`) and this machine's record (`record`); the later part is the twins, then the recorded kinds, the newest first. With `after` false (the
-## plain pass, `--warm-twins=held`) everything is held. Returns [held, later].
 static func held_and_later(drawable: Array[Dictionary], record: Array[Dictionary], twins_made: Array[Dictionary], after: bool) -> Array:
 	var held: Array[Dictionary] = []
 	var later: Array[Dictionary] = []
 	if not after:
-		# The twins are in `drawable` too (_take() put them in the set).
 		held.assign(drawable)
 		return [held, later]
 	var mine: Dictionary[String, bool] = {}
@@ -1190,12 +1235,101 @@ static func held_and_later(drawable: Array[Dictionary], record: Array[Dictionary
 	later.append_array(recorded_later)
 	return [held, later]
 
-## The materials of `queue` to be made ahead, each once, in its order.
-static func materials_of(queue: Array[Dictionary]) -> Array[String]:
+static func pick(drawable: Array[Dictionary], record: Array[Dictionary], twins_made: Array[Dictionary], after: bool,
+		table: Dictionary, settings_in: Variant, start_place: String, adapter_proven: bool) -> Array:
+	var given: Dictionary = settings_in if settings_in is Dictionary else {}
+	var wanted: Array[Dictionary] = []
+	for kind: Dictionary in drawable:
+		if feature_on(need_of(kind, table), given):
+			wanted.append(kind)
+	var wanted_twins: Array[Dictionary] = []
+	for kind: Dictionary in twins_made:
+		if feature_on(need_of(kind, table), given):
+			wanted_twins.append(kind)
+	var parts: Array = held_and_later(wanted, record, wanted_twins, after)
+	var held: Array[Dictionary] = []
+	var later: Array[Dictionary] = []
+	for kind: Dictionary in parts[0]:
+		var need: Dictionary = need_of(kind, table)
+		var bound: String = str(need.get("place", ""))
+		if (is_heavy(need) and not adapter_proven) or not bound.is_empty():
+			later.append(kind)
+		else:
+			held.append(kind)
+	var moved: int = later.size()
+	later.append_array(parts[1])
+	return [by_cost(held, table), tail_order(later, table, start_place), moved, drawable.size() - wanted.size()]
+
+static func need_of(kind: Dictionary, table: Dictionary) -> Dictionary:
+	var found: Variant = table.get(str(kind["m"]), {})
+	return found if found is Dictionary else {}
+
+static func is_heavy(need: Dictionary) -> bool:
+	return bool(need.get("heavy", false))
+
+static func feature_on(need: Dictionary, given: Dictionary) -> bool:
+	var setting: Variant = need.get("setting", {})
+	if not setting is Dictionary or str((setting as Dictionary).get("key", "")).is_empty():
+		return true
+	var word: String = str(given.get(str(setting["key"]), "")).to_lower()
+	for off: Variant in (setting as Dictionary).get("off", []):
+		if str(off).to_lower() == word:
+			return false
+	return true
+
+static func by_cost(queue: Array[Dictionary], table: Dictionary) -> Array[Dictionary]:
+	var light: Array[Dictionary] = []
+	var heavy: Array[Dictionary] = []
+	for kind: Dictionary in queue:
+		if is_heavy(need_of(kind, table)):
+			heavy.append(kind)
+		else:
+			light.append(kind)
+	light.append_array(heavy)
+	return light
+
+static func tail_order(queue: Array[Dictionary], table: Dictionary, start_place: String) -> Array[Dictionary]:
+	var here: Array[Dictionary] = []
+	var elsewhere: Array[Dictionary] = []
+	for kind: Dictionary in queue:
+		var bound: String = str(need_of(kind, table).get("place", ""))
+		if bound.is_empty() or bound == start_place:
+			here.append(kind)
+		else:
+			elsewhere.append(kind)
+	var ordered: Array[Dictionary] = by_cost(here, table)
+	ordered.append_array(by_cost(elsewhere, table))
+	return ordered
+
+static func read_needs(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JsonFile.read(path)
+	if not parsed is Dictionary or not (parsed as Dictionary).get("needs") is Dictionary:
+		return {}
+	return (parsed as Dictionary)["needs"]
+
+static func live_settings(table: Dictionary) -> Dictionary:
+	var found: Dictionary = {}
+	for material: Variant in table:
+		var setting: Variant = (table[material] as Dictionary).get("setting", {}) if table[material] is Dictionary else {}
+		if setting is Dictionary and not str((setting as Dictionary).get("key", "")).is_empty():
+			found[str(setting["key"])] = GraphicsSettings.live(str(setting["key"]), "")
+	return found
+
+func start_place(where: String) -> void:
+	if place == where:
+		return
+	place = where
+	print("Shader warm-up: the start room is %s; its place's kinds go first in the tail." % where)
+
+static func materials_of(queue: Array[Dictionary], table: Dictionary = {}) -> Array[String]:
 	var made: Array[String] = []
 	var seen: Dictionary[String, bool] = {}
 	for kind: Dictionary in queue:
 		var material: String = str(kind["m"])
+		if is_heavy(need_of(kind, table)):
+			continue
 		if not seen.has(material) and not material.begins_with(NODE):
 			seen[material] = true
 			made.append(material)
@@ -1360,6 +1494,8 @@ func _after_release(frame_ms: float) -> void:
 		if _pending_written:
 			_pending_written = false
 			sentinel_passed(pending_path, verdicts_path, sentinel_key, cold)
+			if _start_open:
+				_write_start_pending()
 
 ## A line that must be in the log before what follows it hangs the GPU and takes the program along: print() where the
 ## project flushes every line (application/run/flush_stdout_on_print: debug builds do), else the error stream, which
@@ -1461,10 +1597,12 @@ func _advance(frame_ms: float) -> void:
 		Stage.KICK:
 			_pace(frame_ms)
 			for index: int in range(mini(_step, _kick.size())):
-				_make_material(_kick.pop_front())
+				var id: String = _kick.pop_front()
+				_make_material(id)
+				_kicked.append(id)
 			if _kick.is_empty():
-				# The provider's own (the shaders made in code) are made here, a frame before the first is bound.
-				_provided()
+				_provided(_kicked)
+				_kicked = []
 				_mark(Stage.ATTACH, 1, true)
 		Stage.MARK:
 			if _after_mark == Stage.REVEAL:
@@ -1483,6 +1621,8 @@ func _advance(frame_ms: float) -> void:
 				_paced("quiet", _wait.quiet_ms)
 				stage = _after_mark
 		Stage.ATTACH:
+			if not _queue.is_empty() and _heavy_first(_queue[0]):
+				return
 			_since_ms = now
 			_asked_since = CompileWait.pipelines_asked()
 			if _bind_ms > SLOW_MS:
@@ -1493,12 +1633,17 @@ func _advance(frame_ms: float) -> void:
 			_paced("batches", 1)
 			if _batch_size == BATCH_LEAST:
 				_paced("least", 1)
-			for index: int in range(mini(_batch_size, _queue.size())):
+			var taken: int = 0
+			while taken < _batch_size and not _queue.is_empty():
+				var alone: bool = is_heavy(need_of(_queue[0], needs))
+				if alone and taken > 0:
+					break
 				var piece: Node3D = _make_piece(_queue.pop_front())
+				taken += 1
 				if piece != null:
 					_batch.append(piece)
-			# The frame after binds the materials and has the renderer asked for the pipelines; the marker goes behind them.
-			# The batch is shown after the next one's marker; the last of all after a wait of its own.
+				if alone:
+					break
 			_mark(Stage.REVEAL, 2, _queue.is_empty())
 		Stage.REVEAL:
 			# The batch before the one just bound: its pipelines were asked for a whole batch earlier. A frame that was
@@ -1530,9 +1675,6 @@ func _advance(frame_ms: float) -> void:
 				else:
 					_end_set()
 		Stage.PLAIN:
-			# A kind a frame, made and shown in it in the main view: what it needs compiled is compiled in that frame's
-			# drawing, as on a start without the pass. Then a frame of rest, whose length paces nothing; then the next.
-			_provided()
 			if _plain_piece != null:
 				_plain_piece.visible = false
 				_plain_piece = null
@@ -1541,6 +1683,7 @@ func _advance(frame_ms: float) -> void:
 			else:
 				var kind: Dictionary = _queue.pop_front()
 				_make_material(str(kind["m"]))
+				_provided([str(kind["m"])])
 				_stage_root.global_transform = _plain_place()
 				_plain_piece = _make_piece(kind)
 				if _plain_piece != null:
@@ -1703,10 +1846,11 @@ func _close() -> void:
 ## The tail (header step 6): the twins, with a view and a stage made again, after the first view is open.
 func _begin_tail() -> void:
 	tail = true
-	_queue = _later
+	_queue = tail_order(_later, needs, place)
 	_later = []
 	tail_kinds = _queue.size()
-	_kick = materials_of(_queue)
+	_kick = materials_of(_queue, needs)
+	_kick.append_array(unlisted(_kick))
 	_batch_size = BATCH_FIRST
 	_bind_ms = SLOW_MS
 	_show = 1
@@ -1715,6 +1859,18 @@ func _begin_tail() -> void:
 	_tail_pipelines0 = pipelines_all()
 	_wait_frames = 0
 	stage = Stage.PUMP
+
+func unlisted(kicked: Array[String]) -> Array[String]:
+	var found: Array[String] = []
+	if not shader_paths.is_valid():
+		return found
+	var given: Dictionary = settings if settings is Dictionary else {}
+	for path: String in shader_paths.call():
+		var need: Dictionary = needs.get(path, {}) if needs.get(path) is Dictionary else {}
+		if not _materials.has(path) and not path in kicked and not _heavy_made.has(path) and not is_heavy(need) \
+				and feature_on(need, given):
+			found.append(path)
+	return found
 
 func _end_tail() -> void:
 	if warm_start and cold_by(true, _cache_files0, cache_files.call()):
@@ -1819,6 +1975,9 @@ func summary() -> String:
 		skipped, pipelines, set_ms / 1000.0, each, verdict_words(), worst_frame_ms]
 	if not worst_frame_in.is_empty():
 		said += " (%s)" % worst_frame_in
+	if deferred > 0 or dropped > 0:
+		said += "; %d kinds left to the tail by place or cost (%s adapter, start %s), %d left out with their feature off" % [
+			deferred, "proven" if proven else "unproven", place if not place.is_empty() else "unknown", dropped]
 	if capped:
 		said += "; stopped by its time cap, the rest compiles when first seen"
 	if held_ms > 0:
@@ -1867,38 +2026,49 @@ func verdict_words() -> String:
 func out_of_sight() -> bool:
 	return out_of_sight_frames >= 10 and out_of_sight_frames * 2 >= set_frames
 
-## Makes the material of an id, bound to nothing: its shader starts compiling, and nothing waits for it.
 func _make_material(id: String) -> void:
 	if _materials.has(id):
 		return
 	if id.begins_with(STD):
 		var plain: BaseMaterial3D = plain_from(id)
 		if plain != null:
-			# One of each combination stays for good (the library's own keeping), and with it the shader.
 			MaterialLibrary.keep(plain)
 			_held.append(plain)
 			_materials[id] = plain
 	elif id.begins_with("res://"):
-		# The shader alone: its material comes from the provider once they are all made (_provided()).
 		var shader := load(id) as Shader if ResourceLoader.exists(id) else null
-		if shader != null:
+		if shader != null and shader.get_mode() == Shader.MODE_SPATIAL:
 			shader.get_rid()
 			_held.append(shader)
 	_piece = _short(id)
 
-## The ShaderMaterials of the provider, by id, asked for once.
-func _provided() -> void:
+func _provided(ids: Array[String]) -> void:
 	if not materials_provider.is_valid():
 		return
-	var given: Array = materials_provider.call()
-	materials_provider = Callable()
-	for entry: Variant in given:
+	var asked: Array[String] = []
+	for id: String in ids:
+		if not _materials.has(id) and (id.begins_with("res://") or id.begins_with(CODE)):
+			asked.append(id)
+	if asked.is_empty():
+		return
+	for entry: Variant in materials_provider.call(asked):
 		var material := entry as ShaderMaterial
 		if material != null:
 			var id: String = id_of(material)
 			if not id.is_empty() and not _materials.has(id):
 				_materials[id] = material
 				_held.append(material)
+
+func _heavy_first(kind: Dictionary) -> bool:
+	var id: String = str(kind["m"])
+	if not is_heavy(need_of(kind, needs)) or _heavy_made.has(id) or pass_mode == Pass.PLAIN:
+		return false
+	_heavy_made[id] = true
+	_make_material(id)
+	_provided([id])
+	_step_name = "one heavy shader alone"
+	_mark(Stage.ATTACH, 1, true)
+	return true
 
 ## A kind's name for the panel: the shader's file, or "standard material".
 static func _short(id: String) -> String:

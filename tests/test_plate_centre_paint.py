@@ -1,5 +1,5 @@
 """The points round a plate's centre are the plate's own in the paint as in the land (bake/surface_plates.py centre_points()): however thin
-a plate is, paint.bin's R reads whole there, at the point the release verify reads (bake/verify.py, "the plates' centres painted as their
+a plate is, paint.bin's R reads whole there, at the point the release verify reads (bake/tools/verify.py, "the plates' centres painted as their
 floors"). A strip a quarter cell deep is two points deep, each a unit from its edge, where the rim's softness, its clip and the cell line's
 hold leave less than the whole; the rule holds it for any such strip, wherever its centre falls between the points."""
 import os

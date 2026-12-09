@@ -7,9 +7,10 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "a27833ebd048 2026-12-05"
-stage: "shots"
+asked_user: "2026-12-08 a27833ebd048 4f27d3e19077cf25 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "user"
 branch: "feat/logo-screen"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance question (tests cover the rename tool; the title, launcher, download and About page show only on a release build): do they all say Indemma, never mume3d?"
 ---
 
 # FEAT.441 — Indemma: the player-facing places that still say mume3d (window title, launcher, releases, about) (ADR 0192)
@@ -111,3 +112,13 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the window title, launcher window and title, start screen/boot splash and the repo-wide rename are not shown anywhere
+Missing view: not a room picture: the game window's title bar ('Indemma'), the launcher's window and title, the boot splash and the logo screen ('Starting Indemma'); plus a text check: git grep -i mume3d outside the tool's stays list
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture at all (FEAT.441/ holds only ticket.md); the words ask for the player-facing name (window title, launcher, releases, about), which no room picture can show
+Missing view: not a room picture: the game window's title bar reading 'Indemma', the launcher's window and title, the boot splash and the logo screen ('Starting Indemma' / INDEMMA with the tengwar), the About page; plus the text check git grep -i mume3d outside the rename tool's stays list

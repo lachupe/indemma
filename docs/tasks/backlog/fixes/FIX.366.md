@@ -1,14 +1,15 @@
 ---
 id: "FIX.366"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "15cf0003580f 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 15cf0003580f 363effa7b26cea05 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
+stage: "fixing"
+stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.366 — Miniature rooms stand off the land: five spaces over 0.25 (small-street +0.26, chieftain's lodge, east gate of Moria, log jam, below the cliff wall)
@@ -171,3 +172,19 @@ tests/test_miniature_levels.py test_a_stand_under_the_rooms_own_land_is_not_writ
 ## Under FIX.365 (2026-12-03)
 
 Acceptance item of FIX.365 (P0, room.floor, one owner): this is a kind of bake/verify.py guarantee_faults()'s read-back list, closed when its kind reads 0 broken on a release.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the five spaces the words name (small-street, chieftain's lodge, east gate of Moria, log jam in the Anduin, below the cliff wall); the pictures are of 101581 (the damp chamber's front room) only, whose floor meets the hill land in 101581-down/close
+Missing view: each of space:small-street, space:chieftain-s-lodge, space:the-east-gate-of-moria, space:log-jam-in-the-anduin-river, space:below-the-cliff-wall: a side view at eye height along the edge of a held room, showing its floor against the land beside it
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: the words name five spaces (small-street, chieftain's lodge, east gate of Moria, log jam in the Anduin, below the cliff wall) and no picture shows any of them; all 5 pictures are of 101581 (the damp chamber's front room, daylight). There 101581-side-east shows a flat straight-edged plate standing above the sloping land at the room's east edge (and 101581-close a square flat patch at the cliff top), but that is not one of the five named spaces
+Missing view: daylight, for each of space:small-street, space:chieftain-s-lodge, space:the-east-gate-of-moria, space:log-jam-in-the-anduin-river, space:below-the-cliff-wall: a side view at eye height along the edge of a held room, showing its floor against the land beside it (and for the log jam the logs against the river bed)
+
+## Acceptance 2026-12-08: broken
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> This exit north is broken. Should be an instance with icon with exit s

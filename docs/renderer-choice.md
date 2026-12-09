@@ -178,3 +178,68 @@ plan and backups for this run live outside git in `storage/model-quality-audit/a
 The earlier 49 player models were rebuilt from their original rigs with smooth normals using
 `tools/blender/player_texture_variants.py`; its special fists model retains its hand-bending recipe.
 The general texture pass preserves that work and the individual finishing recipes used by other packs.
+
+## The adapter rule (FEAT.556, FIX.996)
+
+Before the first start on a listed adapter the game writes the Minimum preset and the rule's renderer into
+`user://renderer.cfg`, through `RendererChoice` and `GraphicsSettings` (`AdapterRule.settle()`, called from
+`RendererChoice.check_at_start()`), then restarts once for the renderer as for any renderer choice. The list is a data
+table, `data/render/adapter_rules.json`: one row per adapter name (a substring, case ignored) and OS name
+(`OS.get_name()`), with the preset and the renderer. First row: AMD Radeon Pro 5300M on macOS, Minimum on Mobile.
+
+- Written once, then marked: `[indemma] adapter_rule = "<rule id>"`. A later start holds the rule's renderer while the
+  file still names it, and writes nothing.
+- Never over a player's choice: nothing is written when Game > Renderer holds a fixed renderer, when the file names a
+  renderer other than what Auto would give, or holds a row of the presets or a frame cap or render scale the game did
+  not write itself.
+- To turn it off (a tester): put `adapter_rule = "off"` under `[indemma]` in `user://renderer.cfg`; the rule then does
+  nothing on that machine.
+
+## The safe start after a start that died (FEAT.556, FIX.996)
+
+A start that dies before it settled comes up one step safer next time (`SafeStart`, called from
+`RendererChoice.check_at_start()` after the adapter rule). The death record is the shader warm-up sentinel's file,
+`user://warm_up.pending`: since FEAT.556 it stands over the whole start, from the first load until the start is
+stable (`ShaderWarmup.start_settled()`, `start_stable()`): at least 30 s after the start-up monitor finished loading
+and the land bake idle (or none: `land_detail` off), at the latest 180 s after loading, so that a land bake that never
+goes idle does not keep the record for the whole session. The Mac's deaths (FIX.996) came after loading, in the land
+bake's first draw and in room building, so loading finished is not enough. It names the renderer the start ran on and the
+step in force (`safe_step`); `pass: false` marks a death outside the pass, which the warm-up does not count against
+itself. `renderer.cfg.failed` is not read: only `run.sh` writes it, players' starts never do.
+
+| The start that died ran | The next start comes up on |
+| --- | --- |
+| at full settings, on any renderer | the Minimum preset, same renderer (step 1) |
+| at Minimum, on Forward+ | Mobile (step 2) |
+| at Minimum or the Mobile step, on Mobile | Compatibility (step 3) |
+| on Compatibility, or at step 3 | nothing changes: the last step |
+
+- One step per death, never back up by itself: a clean start only clears the record. The step is kept as
+  `[indemma] safe_start_step`; while the file still names the step's renderer, later starts hold it.
+- Rows are written only when a death was recorded, and only the step's own rows (step 1 the Minimum preset, steps 2 and 3
+  the renderer); a row or renderer the player sets afterwards stays.
+- The start that took a step says why in one line, in the log and as a flash on screen.
+- To turn it off: `safe_start = "off"` under `[indemma]` in `user://renderer.cfg` (default `auto`).
+- Compatibility has no warm-up sentinel, so a death there is not recorded; it is the last step anyway.
+
+## The launcher's Graphics panel (FEAT.556, FIX.996)
+
+The launcher (Compatibility, so it starts where the game does not) offers the start settings before Play: the preset
+(Auto, Minimum, Laptop, Balanced, Full) and, each changeable on its own, the renderer, the shader warm-up, land detail,
+render scale, frame cap and the three texture rows. `LauncherGraphics` (src/runtime/launcher/launcher_graphics.gd) holds it.
+
+- **Pre-selected.** The same owners the game runs at its start are run on a scratch copy of the file, so the panel shows
+  what the game would write and the game's file is not touched until Play: first start, `AdapterRule.settle` (the
+  launcher cannot see the adapter's type, so a file naming a renderer counts as the player's there); after a start that
+  died (the warm-up sentinel's record, `SafeStart.record`), `SafeStart.settle`, with its one-line reason; after a clean
+  start, the file as the player left it. A clean start is one the sentinel's `ok` list holds for this adapter (the Vulkan
+  and the OpenGL name of one card are one adapter).
+- **Open once.** The panel opens by itself after a start that died, and once on the first start with an adapter
+  (`seen_adapter` in launcher-settings.cfg), saying "You can change this later under Game > Graphics."
+- **Play writes** through `RendererChoice` and `GraphicsSettings` only (`store_preset` for the preset's other rows, then the
+  panel's rows) and carries the adapter rule's mark and the safe step's mark, so the game's start does not take its step
+  again over what the player chose. Auto removes every start row and both marks: the game decides again.
+- **The export.** `RendererChoice` names `AdapterRule`, `SafeStart` and `RenderScale`, so the Launcher preset lists them,
+  `SystemReport`, `ErrorRing` and `data/render/adapter_rules.json` (tests/test_launcher_export.py). The sentinel's readers
+  (`SafeStart.record`, `SafeStart.verdicts`) live in `SafeStart` and `RenderScale.gpu_source` is given by the game, so the
+  launcher carries no `ShaderWarmup`, `FrameBudget` or material code.

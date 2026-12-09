@@ -112,7 +112,7 @@ class MemoComputesWhatChanged(unittest.TestCase):
 
     def run_memo(self, recs, fine):
         c, mod = self.context(recs, fine), self.module()
-        memo = side_keys.Memo(self.store, code="c1")
+        memo = side_keys.Memo(self.store)
         memo.view(c, mod)
         del self.calls[:]
         out = memo.first(c, mod, sorted(c.geos))
@@ -151,14 +151,14 @@ class ModelSizes(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store = Store(os.path.join(tmp, "p.sqlite"))
             try:
-                memo = side_keys.Memo(store, code="c1")
+                memo = side_keys.Memo(store)
                 self.assertFalse(memo.models_changed())          # nothing read before
                 with store.tx() as tx:
                     tx.put_bytes(side_keys.K_MODELS, "size:res://no/such.glb", side_keys.pack(side_keys.canon([1.0, 2.0, 3.0])), side_keys.MODELS)
-                self.assertTrue(side_keys.Memo(store, code="c1").models_changed())     # unreadable now (None): not the size it had
+                self.assertTrue(side_keys.Memo(store).models_changed())     # unreadable now (None): not the size it had
                 with store.tx() as tx:
                     tx.put_bytes(side_keys.K_MODELS, "size:res://no/such.glb", side_keys.pack(side_keys.canon(None)), side_keys.MODELS)
-                self.assertFalse(side_keys.Memo(store, code="c1").models_changed())
+                self.assertFalse(side_keys.Memo(store).models_changed())
             finally:
                 store.close()
 

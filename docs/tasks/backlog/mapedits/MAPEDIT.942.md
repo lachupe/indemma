@@ -83,6 +83,10 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): partly done on main: the natural bridge is back, A Natural Bridge over a Fissure 17898 baked as a bridge deck at 13.0 over Dark Depths of the Fissure 13812 (heights.json kind bridge, river 13812; hand line `over` of MAPEDIT.26), so the trail Worn Trail 13823 to Three Way Crossing 13783 crosses on it. The depth is FEAT.227's canyon rule (the fissure floors 13812/13813 at about -4.6, some 18 under the plains at 13-14, near the class cap of 19). (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-How deep should the fissure lie under the plains (now about 18; the words say "well below the level of the plains" and "towering rock walls")?
+The question: How deep should the fissure lie under the plains (now about 18; the words say "well below the level of the plains" and "towering rock walls")?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> The bridge is indeed there, just transparent when i am below. It is ok. The fissure feels like too deep, but the description indeed states it is hundred feets deep. So, lkets keep iut that way. Close the ticket

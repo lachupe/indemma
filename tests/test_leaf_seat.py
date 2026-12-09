@@ -5,6 +5,7 @@ nothing is T8. Rules on made maps and made stage results, no map state.
 
     python3 -m unittest tests.test_leaf_seat
 """
+# reads: world
 import gzip
 import json
 import os

@@ -7,6 +7,7 @@ to freeze the zones in stone"): nothing here holds it to what the tool would wri
 
     python3 -m unittest discover -s tests -p 'test_*.py'
 """
+# reads: world
 import collections
 import contextlib
 import io

@@ -7,8 +7,8 @@ area: "runtime"
 renamed_from: []
 owner: "unassigned"
 landed: "46d28616f76b 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "user"
+stage_note: "verified by shots 2026-12-07: yes: past the rooms at 104303 the river valley (the dark water running north-east) has green and olive banks, with no pale white mottled sand band along it (104"
 ---
 
 # FIX.368 — Inland low ground drawn as shore sand: the white dried-river band in valleys far from the sea
@@ -72,3 +72,11 @@ Pictures for shots: 104303 at orbit:200:1.1:60 (the laptop's view b) and one Gul
 Rooms from this record's own evidence, for tools/verify_tickets.py capture.
 
 Capture rooms: 104303 (the Lhun valley up from its mouth: no sand band)
+
+## Verification 2026-12-07: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/FIX.368/2026-12-07-104303-play-north.png
+- <keep>/finds/after-pictures/FIX.368/2026-12-07-104303-play-south.png
+- <keep>/finds/after-pictures/FIX.368/2026-12-07-104303-overview.png
+- <keep>/finds/after-pictures/FIX.368/2026-12-07-104303-close.png

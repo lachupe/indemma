@@ -60,7 +60,7 @@ const CODE_SUFFIXES: Array[String] = [".gd", ".gdshader", ".gdshaderinc"]
 ## The code a product is stamped with: the whole of src/, never a hand list of scripts. A test's is run.sh's
 ## INDEMMA_CODE_KEY; the game's, run from a checkout, the md5 of every script and shader under src/ (source_digest(), about
 ## 100 ms). "" where no product is kept, and the product is worked out fresh: a tool or a bake step (a script run that
-## run.sh gave no key: a bake's inputs are bake/stale.py's and its manifest's, never a cache outside them), and an export
+## run.sh gave no key: a bake's inputs are its manifest's (bake/needs.py), never a cache outside them), and an export
 ## (its scripts are tokenized: a release reads its shipped file, shipped_path()).
 static func code_key() -> String:
 	var key: String = OS.get_environment(CODE_KEY_ENV)

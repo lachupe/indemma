@@ -1,15 +1,13 @@
 ---
 id: "FIX.831"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/riding-players"
-stage_note: "needs a live ride (money or the user)"
 landed: "6892878c8527 2026-12-03"
+asked_user: "2026-12-08 6892878c8527 58cff244bf470027 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
 ---
 
 # FIX.831 — Riding players are not drawn on their mounts: MUME says who rides only in the room line ("ridden by you"), never a riding field
@@ -67,3 +65,8 @@ Blockers / unverified: another player's riding in GMCP never captured; the ride 
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No room and no pictures: riding is a live client behaviour (MUME's 'ridden by' room line feeding the mount pairing), which an off-screen still of a stored room cannot show.
 Missing view: Live capture: in room 3885 (Market Square), mount the pack horse and shoot at play eye height from the side, showing the own character seated in the saddle, then one moving step and one after dismount; plus another player seen riding if available.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no room picture can show this: the off-screen still of 3885 (Market Square, daylight) has the player standing on foot beside the Pack horse (3885-close x545-610 y370-480), because no live 'ridden by you' line feeds a stored room. Riding is live client behaviour.
+Missing view: Live capture in 3885: mount the pack horse and shoot from the side at play eye height with the own character seated in the saddle, then one move and one dismount; plus another player seen riding. Or prove RoomChars.mount_pairs() on the 'ridden by you' / 'riding a ...' desc lines

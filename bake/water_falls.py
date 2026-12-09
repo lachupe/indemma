@@ -1,5 +1,5 @@
 """The waterfalls the bake keeps (FEAT.137 P3): one list and one rule. Every hand waterfall reading (readings.json `waterfall`, origin
-hand: hand_falls()) at HAND_FALL, and every `fall` fact of the landmark registry (landmarks.fall_facts()) at its drop, a fact winning on
+hand: hand_falls()) at HAND_FALL, and every `fall` fact of the landmark registry (fall_facts()) at its drop, a fact winning on
 its pair (water_falls_of(); world_bake.py reads them once). From that list:
   - the story's solve stands the top over the foot by the drop (story_water_falls(), called by story.story_begin()); heights.json
     `falls` says what the story's floors hold (story_fall_rows());
@@ -11,9 +11,8 @@ hand_falls() came from story.py, hand_fall_levels(), HAND_FALL and HAND_RISE fro
 from __future__ import annotations
 
 import collections
-import os
 
-from bake import paths as store_paths
+from bake import hand_layers
 from bake.common import f16, f16_down
 
 ## A fall's drop where it gives none (every hand waterfall reading, the one rule: the user, 2026-10-29), and how far the top's water may
@@ -26,13 +25,10 @@ def hand_falls(rooms, id_of_key, path=None):
     """The hand's waterfalls across a side (readings.json `waterfall`, origin hand, partner across, role top): [{"top", "foot", "side"}],
     the foot the room across the top's side (by its exit that way, a hand's foot first; else a hand's foot any exit leads to). The water bake keeps
     them two reaches with a fall between (HAND_FALL; the Glanduin, 12354 to 12353, MAPEDIT.25)."""
-    if path is None:
-        from bake.story import READINGS_PATH as path
-    entries = (store_paths.read_json(path).get("rooms") or {}) if os.path.exists(path) else {}
     feet = set()
     tops = []
-    for key, entry in sorted(entries.items()):
-        fall = entry.get("waterfall") if isinstance(entry, dict) else None
+    for key, entry in hand_layers.solve_rows(path or "readings").items():
+        fall = entry.get("waterfall")
         room = id_of_key.get(key)
         if not isinstance(fall, dict) or room is None or fall.get("origin") != "hand" or fall.get("partner", "across") != "across" or fall.get("corner"):
             continue
@@ -53,7 +49,7 @@ def hand_falls(rooms, id_of_key, path=None):
 
 def water_falls_of(hand, facts, rooms, default_drop=HAND_FALL):
     """The waterfalls the bake keeps: every hand reading (hand_falls(), {"top", "foot", "side"}) at `default_drop` and every registry fact
-    (landmarks.fall_facts(), {"top", "foot", "drop", "basis"}) at its drop, a fact's drop winning over the reading's on the same pair. Facts
+    (fall_facts(), {"top", "foot", "drop", "basis"}) at its drop, a fact's drop winning over the reading's on the same pair. Facts
     naming a room not in `rooms` are left out. Returns [{"top", "foot", "side", "drop", "basis"}], the readings then the facts; `side` is the
     reading's, else the side the foot lies on (None where it is not beside the top)."""
     out, at = [], {}
@@ -74,10 +70,20 @@ def water_falls_of(hand, facts, rooms, default_drop=HAND_FALL):
     return out
 
 
+def fall_facts(path=None):
+    """The registry's `fall` facts, whatever the entry's status (FEAT.137 P3: the bake keeps every one, as it keeps a hand statement): [{"top",
+    "foot", "drop", "basis" (the landmark's id)}]. world_bake.py merges them with the hand's waterfall readings (story.water_falls_of())."""
+    out = []
+    for entry in hand_layers.landmarks(path):
+        for fact in entry.get("facts") or []:
+            if fact.get("kind") == "fall" and fact.get("top") and fact.get("foot") and fact.get("drop") is not None:
+                out.append({"top": str(fact["top"]), "foot": str(fact["foot"]), "drop": float(fact["drop"]), "basis": str(entry["id"])})
+    return out
+
+
 def bake_water_falls(rooms, id_of_key):
     """world_bake.py's one list: the hand's readings (by the overlay keys `id_of_key`) and the registry's shipped facts merged."""
-    from bake import landmarks
-    return water_falls_of(hand_falls(rooms, id_of_key), landmarks.fall_facts(), rooms)
+    return water_falls_of(hand_falls(rooms, id_of_key), fall_facts(), rooms)
 
 
 def story_water_falls(water_falls, land, exit_pairs):

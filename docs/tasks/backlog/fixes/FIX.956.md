@@ -1,14 +1,13 @@
 ---
 id: "FIX.956"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "tools"
 renamed_from: []
 owner: "unassigned"
 landed: "24e67960c8c4 2026-12-06"
-stage: "shots"
-stage_note: "landed 2026-12-06; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 24e67960c8c4 b1d6ece875091cbd the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
 ---
 
 # FIX.956 — headless_gpu_run: cage's headless output paces at 60 Hz, so off-screen frame times floor at 16 ms
@@ -52,3 +51,8 @@ Implemented: the headless output's custom mode carries @1000Hz
 Validation: the refresh table above; quick_gate
 Next action: none
 Blockers / unverified: none
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture: the words are the off-screen harness's frame pacing (cage output at 60 Hz flooring frame times at 16 ms); no room and no picture
+Missing view: no room view answers it: prove by a cage run of tools/headless_gpu_run.sh showing frame times below 16 ms when GPU time is ~6 ms

@@ -154,7 +154,7 @@ over. It checks the files changed against the merge base with `origin/main`, com
 
 The last line is `quick_gate: PASSED|NO SLOT|FAILED in N s; logs in DIR`. Exit codes: 0 passed, 1 failed, 75 no slot
 or not ready (run again; not a failure), 5 usage. The broad tiers are the verifier's, not the gate's.
-`tests/test_quick_gate.py` and `tests/test_gate_syntax.py` check the gate without Godot.
+`tests/test_quick_gate_cache.py`, `tests/test_quick_gate_gate.py`, `tests/test_quick_gate_verifier.py` (one scratch repository, `tests/quick_gate_support.py`) and `tests/test_gate_syntax.py` check the gate without Godot.
 
 ## The verifier
 

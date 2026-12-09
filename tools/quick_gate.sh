@@ -14,10 +14,9 @@
 # a fetch that fails warns and goes on with the ref as last fetched).
 #
 # AUTO (docs/tasks/agent-efficiency/PLAN.md, A): --auto adds the tests tools/gate_auto.py picks from the diff to those
-# named. A change to the bake (bake/, world_bake.py, data/world/) also runs a trial bake (tools/preview_bake.sh --stale --verify,
-# ending in world_bake.py --verify) and the map tier against it (MUME_WORLD_FINE, no cache), and says which reds are
-# new on the branch and which main has too (tools/gate_results.py: main's map-tier result, kept per main commit and tree outside
-# the repo; --record-main stores it). Docs only: no test. --dry-run (it implies --auto) prints only what it would run and why.
+# named. A change to the bake (bake/, world_bake.py, data/world/, the Godot steps' scripts) needs a bake: the gate says so and the
+# package bakes; no trial bake (the user, 2026-12-06). Docs only: no test. --dry-run (it implies --auto) prints only what it
+# would run and why.
 # Every run leaves a record for HEAD (`<git common dir>/gate-results/<sha>.json`: tools/handover_check.sh reads it).
 #
 # It checks, for the files this branch changes against its merge base with origin/main (as last fetched; --base names
@@ -103,10 +102,8 @@ if [[ -n "$markers" ]]; then
   exit 1
 fi
 if (( auto )); then
-  # BAKE.10 G3: a change only the Godot steps reach runs the probe (release.sh --probe, about a minute) first; the trial bake only when an output changed
-  probe_flag="--probe"; (( dry )) && probe_flag=""
-  python3 tools/gate_auto.py "--files-from=$out/changed.txt" "--write=$out/auto" $probe_flag; auto_code=$?
-  (( auto_code == 0 )) || { echo "quick_gate: FAILED: the bake probe (above)" >&2; exit $(( auto_code == 1 ? 1 : 5 )); }
+  python3 tools/gate_auto.py "--files-from=$out/changed.txt" "--write=$out/auto"; auto_code=$?
+  (( auto_code == 0 )) || { echo "quick_gate: FAILED: tools/gate_auto.py (above)" >&2; exit 5; }
   if (( dry )); then echo "quick_gate: dry run: nothing was run"; exit 0; fi
   mapfile -t named < <(printf '%s\n' "${named[@]}" "$(cat "$out/auto/tests.txt")" | awk 'NF && !seen[$0]++')
 fi
@@ -123,64 +120,39 @@ gate_jobs() {
 if (( record_main )); then
   [[ -z "$(git status --porcelain --untracked-files=no)" ]] || { echo "quick_gate: --record-main needs a clean tree" >&2; exit 5; }
   [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || { echo "quick_gate: --record-main runs at origin/main; HEAD is $(git rev-parse --short HEAD), origin/main $(git rev-parse --short origin/main)" >&2; exit 5; }
+  tested="$(git rev-parse HEAD)"
   tests/run_all.sh --tier=map --jobs="$(gate_jobs)" "--out=$out/main-map" ${map:+"$map"} --no-cache > "$out/main-map.log" 2>&1
   code=$?
   (( code == 75 )) && { echo "quick_gate: NO SLOT (not a failure; run it again)"; exit 75; }
   [[ -s "$out/main-map/results.txt" ]] || { echo "quick_gate: FAILED: the map tier left no results; $out/main-map.log" >&2; exit 1; }
   grep -qE ' (NOSLOT|75)( |$)' "$out/main-map/results.txt" && { echo "quick_gate: NO SLOT for some tests: not stored; run it again" >&2; exit 75; }
-  echo "quick_gate: main $(git rev-parse --short HEAD) map tier: $(python3 tools/gate_results.py main-put "$out/main-map/results.txt" | tail -n 1)"
+  echo "quick_gate: main ${tested:0:10} map tier: $(python3 tools/gate_results.py main-put "$out/main-map/results.txt" "--sha=$tested" | tail -n 1)"
   python3 tools/gate_json.py get "$out/main-map/summary.json" line | sed 's/^/quick_gate: /'
   exit 0
 fi
 echo "quick_gate: $(grep -c . "$out/changed.txt") files changed against $(git rev-parse --short "$base")"
-# BAKE.17: whether data/world is the bake of this tree's inputs and code (bake/stale.py, the one answer); a warning, never a failure
-echo "quick_gate: $(python3 bake/stale.py 2>&1 | tail -n 1)"
-status=0
+echo "quick_gate: $(python3 -m bake.needs 2>&1 | tail -n 1)"
+status=0 checks_bad=0
 # GATE_PHASE (the user, 2026-11-08: "If some tests would fail BEFORE bake - just run them before bake and not anymore after.
 # If some tests would only fail after bake, run them only after bake."): `before` runs every check but those that read the
 # baked world, `after` only those, unset both. A test reads the baked world when it is a smoke of the map tier (it loads
-# data/world) or a Python module whose code names data/world/, props.json.gz or a readings_ layer. land.sh --bake runs
+# data/world) or a Python module whose header has the line `# reads: world` (tools/lib/gate_phase.sh). land.sh --bake runs
 # `before` ahead of the bake and `after` behind it, so each test runs once.
 phase="${GATE_PHASE:-}"; unset GATE_PHASE   # for this gate only, never for what it starts (test_quick_gate runs gates of its own)
-reads_world() {
-  local name="$1"
-  if [[ "$name" == tests.* ]]; then grep -qE 'data/world/|"data", "world"|props\.json\.gz|readings_' "tests/${name#tests.}.py" 2>/dev/null; return; fi
-  case "$name" in scripts_compile_smoke) return 1 ;; esac
-  ! awk -v n="$name" '$1 == n && $2 == "fast" { found = 1 } END { exit !found }' tests/tiers.txt
-}
-in_phase() {
-  [[ -z "$phase" ]] && return 0
-  if reads_world "$1"; then [[ "$phase" == after ]]; else [[ "$phase" == before ]]; fi
-}
+source tools/lib/gate_phase.sh
 
 # NEEDS BAKE (2026-11-15: branch gates were red on checks of the shipped world each time the branch itself needed the bake,
-# and each time someone decided by hand that "it's the bake"). When bake/stale.py says data/world is stale against this tree
-# (exit 1), a plain gate (no phase, no --auto trial) still runs every check, but a red one that reads the baked world
+# and each time someone decided by hand that "it's the bake"). When bake/needs.py says data/world is not this tree's bake
+# (exit 1), a gate outside a landing phase still runs every check, but a red one that reads the baked world
 # (reads_world) is the bake's to settle: it is listed as waiting for the package's bake and does not fail the gate. The props
 # layer's freshness check (tests.test_props_layer_fresh) waits likewise whenever it is red: the package bakes the layer
 # (tools/land_package.sh). The landing holds every one of them after its bake (land.sh's `after` phase), so nothing is let
 # through; the record says needs_bake and bake_reds, which tools/handover_check.py prints in the hand-over line.
-# Where only the Godot code the bake runs changed (stale.py exit 3, "unknown until probed": a change of an edges script such as
-# src/shared/rooms/way_sides.gd, 2026-12-04), the first red that reads the baked world asks stale.py --decide, the probe's one owner (about
-# a minute; a passed probe is remembered): stale, the reds wait for the bake; fresh, they are red; the probe FAILED (4: a Godot step of the
-# bake fails with this code), the gate fails with the probe's log named; unknown (3: no kept release, or a package runs), they wait for the
-# bake with that said, and the landing's own probe or bake decides before its gate holds them.
-needs_bake="" bake_reds=() stale_code=0 probe_failed=0
-if [[ -z "$phase" && "$auto" == 0 && -f bake/stale.py ]]; then
-  python3 bake/stale.py > "$out/stale.txt" 2>&1; stale_code=$?
-  (( stale_code == 1 )) && needs_bake="$(tail -n 1 "$out/stale.txt")"
+needs_bake="" bake_reds=()
+if [[ -z "$phase" && -f bake/needs.py ]]; then
+  python3 -m bake.needs > "$out/needs.txt" 2>&1
+  (( $? == 1 )) && needs_bake="$(tail -n 1 "$out/needs.txt")"
 fi
-decide_bake() {   # once, at the first red of the baked world when only the Godot code changed
-  (( stale_code == 3 )) || return 0
-  stale_code=0
-  python3 bake/stale.py --decide > "$out/stale-decide.txt" 2>&1
-  case $? in
-    1) needs_bake="$(tail -n 1 "$out/stale-decide.txt")" ;;
-    3) needs_bake="$(tail -n 1 "$out/stale-decide.txt") (unknown: the landing's probe decides)" ;;
-    4) probe_failed=1 ;;
-  esac
-  echo "quick_gate: bake probe for a red of the baked world: $(tail -n 1 "$out/stale-decide.txt")"
-}
 # A KILLED TEST IS NEVER THE BAKE'S (Fable's lane-4 review, 2026-12-04: a test the HANG stopper ended, exit 143, was listed as
 # waiting for the bake and the gate passed). Both kinds of stop are red and never NEEDS BAKE; stopped_red says which, in one line:
 # - TIMED OUT: exit 124, or 137 on a TIMEOUT line (run_all.sh's hard kill after it): the test ran over its own limit, which a
@@ -211,7 +183,6 @@ hang_lines() {   # once: the HANG stopper's lines in runs.log written since this
 waits_for_bake() {   # a red check NAME that the package's bake settles
   [[ "$1" == tests.test_props_layer_fresh ]] && return 0
   reads_world "$1" || return 1
-  decide_bake
   [[ -n "$needs_bake" ]]
 }
 
@@ -226,7 +197,7 @@ while read -r path; do
     echo "quick_gate: FAILED: $path does not parse: $(tail -n 1 "$out/json.err")"
   fi
 done < "$checks"
-(( json_bad == 0 )) || status=1
+(( json_bad == 0 )) || { status=1; checks_bad=1; }
 echo "quick_gate: json: $json_count changed, $json_bad broken"
 
 # Cheap syntax checks also cover new tools with no selected test module. Python's
@@ -246,7 +217,7 @@ while IFS= read -r path; do
     tail -n 4 "$out/syntax.err" | sed 's/^/quick_gate:   /'
   fi
 done < "$checks"
-(( syntax_bad == 0 )) || status=1
+(( syntax_bad == 0 )) || { status=1; checks_bad=1; }
 echo "quick_gate: syntax: $syntax_count changed scripts, $syntax_bad broken"
 
 # gdlint on the changed GDScript files, no Godot (gdlintrc; tools/gdlint_check.py): only findings beyond
@@ -257,10 +228,10 @@ if [[ ! -f tools/gdlint_check.py ]]; then
   :   # a checkout without the lint (the gate's own tests run it in a bare repository)
 elif grep -qxE 'gdlintrc|tools/gdlint_(check\.py|baseline\.json)' "$checks"; then
   # The rules or the baseline changed: the whole tree against them (about a minute, still no Godot).
-  python3 tools/gdlint_check.py check > "$out/gdlint.txt" 2>&1 || status=1
+  python3 tools/gdlint_check.py check > "$out/gdlint.txt" 2>&1 || { status=1; checks_bad=1; }
   sed 's/^/quick_gate: /' "$out/gdlint.txt"
 elif [[ -s "$out/lint-files.txt" ]]; then
-  python3 tools/gdlint_check.py check "--files-from=$out/lint-files.txt" > "$out/gdlint.txt" 2>&1 || status=1
+  python3 tools/gdlint_check.py check "--files-from=$out/lint-files.txt" > "$out/gdlint.txt" 2>&1 || { status=1; checks_bad=1; }
   sed 's/^/quick_gate: /' "$out/gdlint.txt"
   python3 tools/gdlint_check.py format "--files-from=$out/lint-files.txt" 2>&1 | sed 's/^/quick_gate: /'
 else
@@ -273,7 +244,7 @@ fi
 if [[ "$phase" != after ]]; then
   mapfile -t need_uids < <(python3 tools/uid_check.py "--base=$base")
   if (( ${#need_uids[@]} )); then
-    status=1
+    status=1 checks_bad=1
     mapfile -t absent_uids < <(python3 tools/uid_check.py "--base=$base" --list-absent)
     if (( ${#absent_uids[@]} )); then
       echo "quick_gate: ${#absent_uids[@]} new script(s) have no .uid yet: importing once to generate it"
@@ -291,7 +262,7 @@ fi
 # (and no other .uid file is left untracked; ignored folders, the packs installed by script, are not looked into)
 uids=(); [[ "$phase" == after ]] || mapfile -t uids < <(git ls-files --others --exclude-standard -- '*.uid')
 if (( ${#uids[@]} )); then
-  status=1
+  status=1 checks_bad=1
   echo "quick_gate: FAILED: ${#uids[@]} untracked .uid file(s). Add them: a script's .uid is committed with it (git add <file>.uid)."
   printf '%s\n' "${uids[@]}" | head -n 20 | sed 's/^/quick_gate:   /'
   (( ${#uids[@]} <= 20 )) || echo "quick_gate:   ... and $(( ${#uids[@]} - 20 )) more (git ls-files --others --exclude-standard '*.uid')"
@@ -308,7 +279,7 @@ if [[ -s "$out/changed.txt" ]]; then
     kept=(); for m in "${modules[@]}"; do in_phase "$m" && kept+=("$m"); done; modules=("${kept[@]}")
     sed 's/^/quick_gate: /' "$out/python-pick.log"
   else
-    status=1
+    status=1 checks_bad=1
     echo "quick_gate: FAILED: the Python picker (tools/pick_tests.py --python-modules):"
     sed 's/^/quick_gate:   /' "$out/python-pick.log"
   fi
@@ -418,7 +389,7 @@ if [[ -n "$python_pid" ]]; then
     bake_reds+=("${python_bake[@]}")
     echo "quick_gate: python: ${#modules[@]} modules, ${#python_bake[@]} wait for the bake ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
   else
-    status=1
+    status=1 checks_bad=1
     echo "quick_gate: FAILED: python ($(sed 's/\.py$//' "$out/python/failed.txt" 2>/dev/null | paste -sd ' ')); the logs are in $out/python:"
     while read -r module; do
       tail -n 12 "$out/python/$module.log" 2>/dev/null | sed "s/^/quick_gate:   ${module%.py}: /"
@@ -431,34 +402,13 @@ fi
 
 if (( godot_code != 0 && godot_code != 75 )); then status=1; fi
 
-# A (bake): a trial bake of the branch, the map tier against it, its reds set beside main's (F). Not when something already failed.
-if [[ -f "$out/auto/bake" ]]; then
-  if (( status != 0 )); then
-    echo "quick_gate: trial bake: skipped, an earlier check failed"
-  else
-    trial="$out/trial"
-    echo "quick_gate: trial bake into $trial (tools/preview_bake.sh --stale --verify)"
-    tools/preview_bake.sh --stale --verify "--out=$trial" ${map:+"--map=${map#--map=}"} > "$out/trial-bake.log" 2>&1
-    trial_code=$?
-    grep '^preview_bake:' "$out/trial-bake.log" | sed 's/^preview_bake:/quick_gate: trial/'
-    [[ -s "$trial/verify-map/results.txt" ]] && cp "$trial/verify-map/results.txt" "$out/results-all.txt"
-    case "$trial_code" in
-      0) ;;
-      75) godot_code=75 ;;
-      *) status=1; echo "quick_gate: FAILED: trial bake or its map tier (the end of $out/trial-bake.log):"
-         tail -n 15 "$out/trial-bake.log" | sed 's/^/quick_gate:   /' ;;
-    esac
-  fi
-fi
-if (( probe_failed )); then
-  status=1; echo "quick_gate: FAILED: the bake's Godot step fails with this code ($(tail -n 1 "$out/stale-decide.txt" | sed 's/^bake data\/world: FAILED: //'))"
-fi
 if (( status == 0 && godot_code == 75 )); then status=75; fi
 wall=$(( $(date +%s) - began ))
 case "$status" in
   0) if (( ${#bake_reds[@]} )); then
        echo "quick_gate: NEEDS BAKE: ${#bake_reds[@]} check(s) of the baked world are red and wait for the package's bake (${bake_reds[*]}); ${needs_bake:-the props layer is stale}"
-       echo "quick_gate: PASSED in $wall s, ${#bake_reds[@]} waiting for the bake (${bake_reds[*]}); logs in $out"
+       echo "quick_gate: PASSED in $wall s, ${#bake_reds[@]} waiting for the bake (${bake_reds[*]}); needs a bake (the package bakes); logs in $out"
+     elif [[ -n "$needs_bake" ]]; then echo "quick_gate: PASSED in $wall s; needs a bake (the package bakes); logs in $out"
      else echo "quick_gate: PASSED in $wall s; logs in $out"; fi ;;
   75) echo "quick_gate: NO SLOT in $wall s (not a failure: no Godot slot came; run it again); logs in $out" ;;
   *) echo "quick_gate: FAILED in $wall s; logs in $out" ;;
@@ -470,8 +420,8 @@ dirty=(); [[ -z "$(git status --porcelain --untracked-files=no)" ]] || dirty=(--
 python3 tools/gate_json.py gate "$out" --status="$status" --wall="$wall" --kind="$plan_kind" --tests-line="$tests_line" \
   --changed="$changed_count" ${dirty[@]+"${dirty[@]}"} 2> "$out/gate-json.err" || true
 # The record for this commit (B reads it): the verdict, the reds, which of them main has too.
-[[ -f "$out/results-all.txt" ]] || cp "$out/tests/results.txt" "$out/results-all.txt" 2>/dev/null || : > "$out/results-all.txt"
+cp "$out/tests/results.txt" "$out/results-all.txt" 2>/dev/null || : > "$out/results-all.txt"
 python3 tools/gate_results.py record "--kind=$plan_kind" \
   "--status=$status" "--line=${tests_line:+$tests_line; }$(tail -n 1 "$out/gate.line" 2>/dev/null | sed 's/^quick_gate: //; s/; logs in .*//')" --results "$out/results-all.txt" ${dirty[@]+"${dirty[@]}"} \
-  "--needs-bake=$needs_bake" "--bake-reds=${bake_reds[*]-}" > /dev/null 2> "$out/record.err" || true
+  "--needs-bake=$needs_bake" "--bake-reds=${bake_reds[*]-}" "--checks-failed=$checks_bad" > /dev/null 2> "$out/record.err" || true
 exit "$status"

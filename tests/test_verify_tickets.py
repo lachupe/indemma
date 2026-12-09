@@ -101,8 +101,18 @@ class PlanTest(Records):
         self.assertTrue(any(v.startswith("FEAT_5__4951-s2-close:") for v in views))
         self.assertIn("FEAT.5/4951-s2-close.png", feat["pictures"])
         self.assertEqual(views[-2:], ["@hud hide", "@close all"])
-        self.assertEqual(views[0], "warmup:3926:orbit:0:1.1:120")
+        self.assertEqual(views[:2], ["@hour 12.5", "warmup:3926:orbit:0:1.1:120"])
         self.assertIn("Set up for the pictures: #mobs theory, #hour 22", (self.out / "FIX.4/ticket.md").read_text())
+
+    def test_the_players_recorded_camera_is_the_first_view_of_the_viewed_room(self):
+        camera = {"position": [3481.07, 14.26, 1200.4], "heading_degrees": 0, "looking_down_degrees": 45.8, "fov_degrees": 40}
+        views = verify_tickets.views_for("MAPEDIT.9", "117079", ["east"], camera)
+        self.assertEqual(views[0], ("117079-player", "MAPEDIT_9__117079-player:117079:pose:3481.07:14.26:1200.4:0:45.8"))
+        self.assertEqual(len(views), len(verify_tickets.views_for("MAPEDIT.9", "117079", ["east"])) + 1)
+        for broken in (None, {}, {"position": [1, 2], "heading_degrees": 0, "looking_down_degrees": 1},
+                       {"position": [1, 2, 3], "heading_degrees": "x", "looking_down_degrees": 1}):
+            self.assertEqual(verify_tickets.player_pose(broken), "")
+            self.assertEqual(verify_tickets.views_for("MAPEDIT.9", "117079", [], broken)[0][0], "117079-play-north")
 
     def test_rooms_words_sides_and_views(self):
         index = verify_tickets.plan_capture(["MAPEDIT.1", "FIX.2"], None, self.out, self.root)
@@ -118,8 +128,8 @@ class PlanTest(Records):
         self.assertIn("FIX_2__14538-play-south:14538:orbit:180:0.7:46", views)
         self.assertTrue(any(v.startswith("MAPEDIT_1__117141-overview:") for v in views))
         self.assertTrue(any(v.startswith("MAPEDIT_1__117141-close:") for v in views))
-        self.assertEqual(views[0], "warmup:117141:orbit:0:1.1:120")   # the run's black first picture is thrown away
-        self.assertEqual(index["views"], len(views) - 1)
+        self.assertEqual(views[:2], ["@hour 12.5", "warmup:117141:orbit:0:1.1:120"])
+        self.assertEqual(index["views"], len(views) - 2)
         ticket = (self.out / "MAPEDIT.1/ticket.md").read_text()
         self.assertIn("> the tower should be smaller", ticket)
         self.assertIn("MAPEDIT.1/117141-close.png", ticket)

@@ -68,11 +68,21 @@ static func configured_in(path: String = CFG) -> String:
 ## Takes the override away (Auto on a machine whose adapter this start cannot see): the project's own method next.
 ## The frame cap in the same file stays; a file left with nothing in it goes.
 static func forget(path: String = CFG) -> void:
+	_forget_keys(path, [["rendering", "renderer/rendering_method"]])
+
+static func forget_scale(path: String = CFG) -> void:
+	_forget_keys(path, [[SCALE_SECTION, SCALE_KEY], [AUTO_SECTION, AUTO_SCALE_KEY]])
+
+static func forget_fps(path: String = CFG) -> void:
+	_forget_keys(path, [[FPS_SECTION, FPS_KEY], [AUTO_SECTION, AUTO_KEY]])
+
+static func _forget_keys(path: String, keys: Array) -> void:
 	if not FileAccess.file_exists(path):
 		return
 	var file: ConfigFile = _open(path)
-	if file.has_section_key("rendering", "renderer/rendering_method"):
-		file.erase_section_key("rendering", "renderer/rendering_method")
+	for key: Array in keys:
+		if file.has_section_key(key[0], key[1]):
+			file.erase_section_key(key[0], key[1])
 	if file.get_sections().is_empty():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	else:
@@ -365,10 +375,23 @@ static func name_of(method: String) -> String:
 ## The adapter, as the StartupMonitor's row says it.
 static func adapter_words() -> String:
 	var adapter_name: String = RenderingServer.get_video_adapter_name()
-	var kind: String = {RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU: "integrated GPU",
-		RenderingDevice.DEVICE_TYPE_DISCRETE_GPU: "discrete GPU", RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU: "virtual GPU",
-		RenderingDevice.DEVICE_TYPE_CPU: "CPU"}.get(RenderingServer.get_video_adapter_type(), "type unknown")
+	var kind: String = SystemReport.adapter_kind()
 	return "%s, %s" % [adapter_name if not adapter_name.is_empty() else "no adapter", kind]
+
+static func adapter_line(choice: String) -> String:
+	var graphics: Dictionary = SystemReport.collect({}).get("graphics", {})
+	var all: Dictionary = graphics.get("limits", {})
+	var limits: PackedStringArray = []
+	for key: String in SystemReport.SHADER_LIMITS:
+		limits.append("%s=%s" % [key, all.get(key, SystemReport.UNKNOWN)])
+	limits.append("%d limits in all, in the bug report" % all.size())
+	var wanted_method: String = wanted(choice, RenderingServer.get_video_adapter_type())
+	return "Indemma graphics: adapter \"%s\" (vendor \"%s\", %s), driver %s %s, API %s, %s/%s, video memory used %s MB; %s; judged by RendererChoice on: %s, choice %s wants %s." % [
+		graphics.get("adapter", ""), graphics.get("vendor", ""), graphics.get("adapter_type", ""),
+		graphics.get("driver", ""), graphics.get("driver_version", ""), graphics.get("api_version", ""),
+		graphics.get("rendering_driver", ""), graphics.get("rendering_method", ""),
+		graphics.get("video_mem_used_mb", SystemReport.UNKNOWN), ", ".join(limits), adapter_words(), choice,
+		wanted_method if not wanted_method.is_empty() else "nothing"]
 
 ## The StartupMonitor's renderer row: {label, note}.
 static func summary() -> Dictionary:
@@ -391,6 +414,14 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		RenderScale.choose(host.get_viewport(), flagged)
 	if not bool(host.get("persist_settings")) or DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		return false
+	choice = AdapterRule.settle(choice, RenderingServer.get_video_adapter_name(), OS.get_name(),
+		wanted("auto", RenderingServer.get_video_adapter_type()))
+	var safe: Dictionary = SafeStart.settle(choice, SafeStart.record())
+	choice = str(safe["choice"])
+	var safe_words: String = str(safe["note"])
+	if not safe_words.is_empty():
+		print(safe_words)
+	print(adapter_line(choice))
 	if not pinned_fps():
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
 	if flagged <= 0.0:
@@ -399,6 +430,8 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 	if method.is_empty():
 		if restarted():
 			print(started_again_notice(RenderingServer.get_current_rendering_method()))
+		if not safe_words.is_empty():
+			host.call("flash", safe_words)
 		return false
 	var words: String = restart_notice(method, adapter_words())
 	print(words)

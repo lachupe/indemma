@@ -1,15 +1,13 @@
 ---
 id: "FEAT.463"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/report-button-463"
-stage_note: "flag passes live; the map-requests page still to be seen"
 landed: "2cacd5c18407 2026-12-03"
+proven: "2bf649aadea6 2026-12-07 live_capture_smoke,mapedit_request_smoke,menu_smoke"
 ---
 
 # FEAT.463 — Report button in the top bar runs #createticket; a wizard page explains map requests
@@ -65,3 +63,8 @@ Implemented: report flag (EdgeMenu.report_button -> HUD › Report a map problem
 Validation: mapedit_request_smoke (flag request == typed request), menu_smoke, live_capture_smoke; quick_gate
 Next action: land; show the user the flag icon and the page on a live session
 Blockers / unverified: none
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: neither the report button on the right of the top bar nor the wizard page on map requests is shown
+Missing view: not a room picture: UI capture of the top bar's right side with the report (flag) button, the #createticket question it opens, and the wizard page 'How map requests work' open

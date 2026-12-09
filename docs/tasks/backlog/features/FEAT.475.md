@@ -7,9 +7,10 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "749bf731cf5f 2026-12-03"
-stage: "shots"
+prove_by: "list_row_smoke,tooltips_smoke,window_fit_smoke,test_hud_style_contract.py"
+asked_user: "2026-12-08 749bf731cf5f 1924eaa6a49b5d4a the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+stage: "user"
 branch: "feat/ux-a-foundations"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.475 — UI foundations: UI scale, one highlight, tooltips that name, list rows, size classes (UX review slice A)
@@ -84,3 +85,8 @@ Implemented: see Acceptance.
 Validation: tools/quick_gate.sh on the branch.
 Next action: slices B-F migrate their callers; lower the ceilings in tests/hud_style_ratchet.json as they land.
 Blockers / unverified: no picture taken (packages ran); the UI scale and the hover look are unseen on a screen.
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: UI scale, the one highlight, naming tooltips, list rows and size classes are not shown on a screen
+Missing view: not a room picture: HUD/window captures at two UI scales, a hovered list row (the one highlight), an open tooltip, and a window at a small and a large size class

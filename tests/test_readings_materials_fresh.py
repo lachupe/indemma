@@ -2,6 +2,7 @@
 (`inputs`: the readings, the map, tools/readings_materials.py and its words, the regions and the places) matches the tree. A change
 to an input without the tool run again is caught here; on 2026-11-30 848 rooms had drifted unseen. The fix is
 `python3 tools/readings_materials.py` (and review its diff: never edit the file by hand)."""
+# reads: world
 import json
 import os
 import sys

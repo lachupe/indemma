@@ -1,14 +1,13 @@
 ---
 id: "FIX.890"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "efe9e36dbfdb 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 efe9e36dbfdb 0dabd841fbd08592 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
 ---
 
 # FIX.890 — Quarter-cell town rooms share a core point with their neighbour, so their plates still peel (Hobbiton holes, Combe: 2-point cores cut to 1)
@@ -72,3 +71,13 @@ town rooms healed: 2429, 2430, 117734-117872, Combe's 118073-118158; none newly 
 cultivated 54 -> 54. plate_nowhere: none of the healed rooms has a plate-fitted way, so the estimate stays FIX.878's 12 (ratchet 14
 untouched).
 NEEDS BAKE: the planes report's plates_on_shared_cores count; bake_ways' plate_nowhere (expect 12, from FIX.878).
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): All 12 pictures are night. In 2429 Tembur's Pet Store, 2430 Small Hobbit Hole and 117734 Dirt Road the tiny floors are too dark and small to tell whether each floor is whole or cut back by its neighbour.
+Missing view: Daylight, close and steep from above at low height, over Hobbiton 2429, 2430 and 2431 side by side, and over Bree's 117734 and 117735: each room's floor should be seen whole up to its walls or edges, with no strip of the neighbour's land through it.
+
+## Retake 2026-12-08
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): Hobbiton too dark to read, not daylight: 2429 and 2430 (all 8 pictures) are dusk-dim (mean brightness about 41 against about 105 for 117734), and 2431 has no pictures. Brightened, 2429-close shows the walled yard and 2430-close shows its floor only as a narrow grey strip between the cream walls (about a fifth of 2429's width), which may be the cut plate or just the hole's passage; it cannot be judged at this light. Bree 117734 is daylight and readable: in 117734-close the room plates beside the Dirt Road read as whole flat rectangles up to their edges with no strip of neighbouring land through them, but dark-blue strips flank the houses south and north-east of the road (long house south of the road, house at top right), unexplained; 117735 has no own pictures
+Missing view: Hobbiton in real daylight (check the light; these came out dusk-dim at '#hour 12.5'): close view steep from above at low height over 2429, 2430 and 2431 side by side, plus 2430 and 2431 each on its own close; Bree 117735 close from above beside 117734, so each quarter-cell floor can be seen whole up to its walls or edges and the dark-blue strips beside the houses of 117734-close can be told apart from a neighbour's land

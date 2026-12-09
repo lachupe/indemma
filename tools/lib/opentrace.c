@@ -18,6 +18,15 @@ static int tracing(void) {
   exe[n] = 0;
   const char *base = strrchr(exe, '/');
   traced = strncasecmp(base ? base + 1 : exe, only, strlen(only)) == 0;
+  const char *script = getenv("OPENTRACE_SCRIPT");
+  if (!traced || !script || !*script) return traced;
+  int fd = ((int(*)(const char*,int,...))dlsym(RTLD_NEXT, "open"))("/proc/self/cmdline", O_RDONLY);
+  if (fd < 0) return traced = 0;
+  char line[8192]; ssize_t m = read(fd, line, sizeof line - 1); close(fd);
+  if (m <= 0) return traced = 0;
+  for (ssize_t i = 0; i < m; i++) if (!line[i]) line[i] = ' ';
+  line[m] = 0;
+  traced = strstr(line, script) != NULL;
   return traced;
 }
 static void logp(const char *p) {

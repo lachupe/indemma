@@ -441,14 +441,16 @@ confirm_new() {
 # One part of a pass: tests/run_all.sh with these arguments, its results in $1; with $early its results are watched
 # and a red test is run again while the others go on. Its exit code.
 run_part() {
-  local out="$1" pid code
+  local out="$1" pid code tick
   if (( ! early )); then run_tests "$@"; return; fi
   start_tests "$@"
   pid="$started"
   while kill -0 "$pid" 2>/dev/null; do
     confirm_new "$out/results.txt"
-    kill -0 "$pid" 2>/dev/null || break
-    nap 2
+    for tick in 1 2 3 4 5 6 7 8 9 10; do
+      kill -0 "$pid" 2>/dev/null || break
+      nap 0.2
+    done
   done
   finish_held "$pid"; code=$?
   confirm_new "$out/results.txt"

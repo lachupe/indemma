@@ -402,20 +402,6 @@ quaternius/people/Medieval_Woman.gltf
 quaternius/people/Traveller_Female.glb
 quaternius/people/Traveller_Male.glb
 quaternius/people/Witch.glb
-silhouettes/bat.tscn
-silhouettes/bush.tscn
-silhouettes/cloud.tscn
-silhouettes/crawler.tscn
-silhouettes/demon.tscn
-silhouettes/dragon.tscn
-silhouettes/fish.tscn
-silhouettes/fowl.tscn
-silhouettes/golem.tscn  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-silhouettes/mound.tscn
-silhouettes/quadruped.tscn  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-silhouettes/serpent.tscn  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-silhouettes/swarm.tscn
-silhouettes/tree.tscn
 tripo/Aldereon_Noldo_Tripo.glb
 tripo/Aldereon_Noldo_Tripo_Image_0.jpg
 tripo/Amanrandil_Daedeltir_Tripo.glb

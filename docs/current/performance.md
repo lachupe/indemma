@@ -13,14 +13,16 @@ Current state, every load test and every change: [perf/progress.md](../perf/prog
 
 | Path | Role |
 |---|---|
-| `src/runtime/world/shaders/world_terrain.gdshader` | the land's shader: ring 0's vertex stage (cut snapping, heights, band, skirt), the pictures, the bake's variants (`LAND_BAKE`, `LAND_SAMPLED`) |
+| `src/runtime/world/shaders/world_terrain_body.gdshaderinc` | the land's shader: ring 0's vertex stage (cut snapping, heights, band, skirt), the pictures, the bake's variants (`LAND_BAKE`, `LAND_SAMPLED`, `LAND_LIT`) |
+| `src/runtime/world/shaders/world_terrain*.gdshader`, `src/runtime/world/land_materials/*.tres` | the land shader's five variants as files (a `#define` and the body's include), each with a saved material: the export's shader baker bakes them, `LandBake.variant()` loads them (PERF.18 1.6, PERF.39 notes item 4) |
 | `src/runtime/world/shaders/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
 | `src/runtime/world/world_terrain.gd` | the land node: the 8 rings (`build_rings()`, `follow_point()`), Land mesh (`ring0_cut_frame()`), Land detail (`land_bake_frame()`) |
-| `src/runtime/world/land_bake.gd` | `LandBake`: ring 0's colour, normal and cover baked into 3 wrap-round levels round the camera, a chunk a frame |
+| `src/runtime/world/land_bake.gd` | `LandBake`: the land's colour, normal and cover baked into 6 wrap-round levels round the camera, a chunk a frame; every ring draws from them (PERF.38) |
+| `src/runtime/world/land_rings.gd` | `LandRings`: each ring's spacing, grid, centre, square and hole (rings 1-7 hollow, PERF.37) |
 | `src/runtime/world/ring0_tiles.gd` | `Ring0Tiles`: ring 0 as world-fixed tiles, 4x4 only in the lattice quads a cut crosses and the ring round them (`GroundHeight.quad_refined()`) (`tile_arrays()`, `folded()`) |
 | `src/shared/map/height/ground_height.gd` | `drawn_ring0()`, `drawn_tiled()`: the surface ring 0 draws, where figures stand (`ring0_at()`) |
 | `src/runtime/render/graphics_settings.gd`, `src/runtime/hud/graphics_dialog.gd` | Graphics > Land detail (off, low, medium, high) and Land mesh (4, adaptive, 2, 1); the presets |
-| `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up; the bake's variants warmed with it (`LandBake.warm_materials()`) |
+| `src/runtime/render/shader_warmup.gd`, `src/runtime/app/startup_watch.gd` | the start's shader warm-up: only the kinds the settings, the start's place and the adapter's record call for (`ShaderWarmup.pick()`, the `needs` of `data/render/warm_kinds.json`); the land bake's variants are LandBake's own (`LandBake.warm_step()`) |
 | `src/runtime/core/frame_budget.gd`, `src/runtime/render/worker_clock.gd` | the long-frame log and its owners; the worker threads' run time |
 | `tools/frame_cost_probe.gd` | GPU and CPU ms of one view, row by row, each row between two base samples (A-B-A) |
 | `tools/long_frames_probe.gd` | a walk through places, every frame over a limit named by its owners |
@@ -73,6 +75,34 @@ ThinkPad, ~130 ms of it the land, ring 0 most of that. What it was made of:
 
 Not the cost there (each hidden or off, no gain over noise): sun and tree shadows, trees, props, land features, the
 rooms' built geometry and grounds, scatter, figures, water, horizon. Towns with many built rooms were not measured.
+
+### How the land bake works
+
+The full land shader (`world_terrain.gdshader`) works the land's colour, its bumped normal and what the cover reads of
+it per pixel from a few hundred texture reads. `LandBake` draws that once into textures round the camera and every ring
+draws from them (`LAND_SAMPLED`: about ten reads; the cut-outs, the cutaway, cut faces, the cover and the light stay
+live). Graphics > Land detail chooses the near levels' size (`DETAIL_TEXELS`) or the live shader (off).
+
+- Levels (`LEVEL_UNITS`): 64, 192 and 512 units at Land detail's texels (ring 0), 2048, 8192 and 32768 units at 1024
+  texels (2, 8 and 32 units a texel: the outer rings, PERF.38, FEAT.198 folded in). Each wraps: a world point always has
+  the same texel, so only the chunks the camera uncovers are baked. Far levels bake their grid at their texel and read
+  their slope at a ring's spacing no finer than it (`chunk_subdivisions()`, `level_spacing()`).
+- A ring reads three consecutive levels (`slots_for()`): from the finest whose square reaches past the ring's hole, the
+  last repeated where fewer are left. Where two rings meet the outer reads the inner's coarsest level: no seam in look.
+- A chunk (256 texels) a frame, in three passes (colour; normal x, z and flat water; cover's snow hold, road and open
+  water), drawn by the shader in `LAND_BAKE` on a flat grid seen from above in SubViewports of their own world and
+  copied on the GPU the frame after. Order (`bake_order()`): ring 0's coarsest level, then the near levels finest
+  first, then the far ones. A chunk not yet held shows the next coarser level, and past the coarsest the stand-in of
+  the classes' flat colours (`land_stand_in()`, FIX.580). The bake runs while the land is hidden too, round the way out
+  of an instance.
+- The bake reads ring 0's material for its parameters before each chunk; `changed()` queues every chunk of every level
+  again (156 at Medium with the far levels), the old texels shown until then. No mipmaps: the shader picks the level by
+  the pixel's size.
+- The variants are the land's whole shader (a 29.7 s first frame on the ThinkPad, 2026-10-23): nothing is baked until
+  they are compiled (`warm_step()`, no time cap, FIX.573), and the start's warm-up compiles the same materials
+  (`StartupWatch.warm_materials()`). Rings 1-7 draw the same `LAND_SAMPLED` pipeline as ring 0 (same vertex format).
+- The shader writes `to_output()` of sRGB colours and the viewport stores sRGB: the textures are read through a UNORM
+  view where the viewport's format is sRGB.
 
 ## Done on 2026-10-23
 

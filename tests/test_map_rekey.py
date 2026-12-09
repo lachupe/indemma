@@ -2,6 +2,7 @@
 
     python3 -m unittest tests.test_map_rekey
 """
+# reads: world
 from __future__ import annotations
 
 import os
@@ -137,7 +138,7 @@ class EveryKeyedFileTest(unittest.TestCase):
     2026-11-25 left the place-apply tables (.tsv) and the cloud readings (.jsonl) on the old keys: their tests no longer met the accept
     list). Prose (.md) and shaders are not stores of keys."""
 
-    PROSE = (".md", ".gdshader")
+    PROSE = (".md", ".gdshader", ".gdshaderinc")
 
     def test_no_keyed_file_is_skipped(self):
         import re

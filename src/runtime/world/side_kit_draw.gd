@@ -31,8 +31,9 @@ static func is_kit(mesh_name: String) -> bool:
 
 ## The mesh of kit module `mesh_name` by its table row `facts`, or null where its file is not installed.
 func mesh_of(mesh_name: String, facts: Dictionary) -> Mesh:
-	if _meshes.has(mesh_name):
-		return _meshes[mesh_name]
+	return ModelMeshes.keep(_meshes, mesh_name, _make_mesh.bind(mesh_name, facts))
+
+func _make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	var base_name: String = mesh_name.trim_suffix(":m")
 	var base: Mesh
 	if bool(facts.get("box", false)) and facts.has("look"):
@@ -45,8 +46,7 @@ func mesh_of(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.substr(4), str(facts.get("path", "")))
 	var made: Mesh = mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
 	if made != null:
-		made = FarLevels.with_levels(made)   # its far levels (FEAT.314), the mirrored copy's and a look's built piece's too
-	_meshes[mesh_name] = made
+		made = FarLevels.with_levels(made)
 	return made
 
 ## A unit box, its foot at 0 and its middle over the origin, in the rock of kit file `file` (its ROCK_MATERIALS surface, as material_of() reads it):
@@ -150,14 +150,12 @@ static func mirrored(source: Mesh) -> Mesh:
 		made.set_meta(key, source.get_meta(key))
 	return made
 
-## The palette material of `mesh` in look `look` ([palette, saturation, wall look, tint]) at shade `shade`, by the mesh's table row `facts` (B2):
-## - a wall look's piece: WallPieces.material() in the palette times the shade (as RoomMaterials.dress_piece()), a model through the palette;
-## - a wall kit that keeps its own colours (`own`): its own tint times the shade times the look's tint, at full saturation (MapRoomView.shaded_material());
-## - any other kit piece: the face's palette times the shade times the look's tint.
 func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}) -> ShaderMaterial:
 	var key: String = "%s|%s|%d" % [mesh_name.trim_suffix(":m"), str(look), shade]
-	if _materials.has(key):
-		return _materials[key]
+	return ModelMeshes.keep(_materials, key, _make_material.bind(mesh, look, shade, facts)) as ShaderMaterial
+
+func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> ShaderMaterial:
+	KitLoad.note_stand_ins(KitLoad.paths_of(mesh))
 	var patch: Dictionary = {}
 	if look.size() > 0 and not str(look[0]).is_empty():
 		patch["palette"] = str(look[0])
@@ -180,7 +178,6 @@ func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: 
 			var rgb: Array = facts["own"]
 			tint = Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
 			saturation = 1.0
-		# A rock is drawn in its rock, not in whatever its first surface is (MapRoomView.shaded_material()).
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		for surface: int in range(mesh.get_surface_count()):
 			var candidate := mesh.surface_get_material(surface) as StandardMaterial3D
@@ -188,7 +185,6 @@ func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: 
 				source = candidate
 				break
 		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
-	_materials[key] = made
 	return made
 
 ## Builds the kit modules among `pieces`' records `span` (first, count) of tile `tile` under `node` (the tile's node, in tile space), those `drawn` lets through (the edge drawn

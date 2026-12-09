@@ -1,4 +1,4 @@
-# tier: map timeout=600 -- --quads=1000
+# tier: map own timeout=600 -- --quads=1000
 extends "res://tests/test_support.gd"
 
 # Nothing floats off its drawn land (2026-10-19, the height-field hand-over, deleted 2026-10-30 (git history), "Why things float: height vs drawn faces"):

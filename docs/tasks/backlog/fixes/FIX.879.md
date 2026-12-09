@@ -1,14 +1,13 @@
 ---
 id: "FIX.879"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "91a2d3c27842 2026-12-05"
-stage: "shots"
-stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 91a2d3c27842 baa0a5a3894d43eb the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
 ---
 
 # FIX.879 — Ways trial 6 weak views: pale square on a deck (pair-down), eyes inside the hill (land-hole-up), no clear opening in dark shell holes
@@ -65,3 +64,8 @@ Implemented: nothing yet
 Validation: none
 Next action: after bake1204 lands, retake the six weak views on the landed world and split real faults into tickets
 Blockers / unverified: which room each named view is: storage/caves/fix795-trial6/looks.txt
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): Only the pair-down room (106703) was photographed, and it is now fine. The other five weak views named in the ticket have no picture. FIX.905's 104839 views look down with the roof taken off, so no opening shows there either.
+Missing view: Use the #cam way eyes, brought close to each way, with light inside caves: 10037 way up (land-hole-up, eyes outside the hill); 104838 way down and 104839 way up (shell-hole), at eye height under or over the opening; 105677 way up (shell-climb-up); 101292 way down (land-trapdoor-down) and 1310 way down (1310-small), eyes close enough that the way is more than a speck.

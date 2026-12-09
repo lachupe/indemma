@@ -1,15 +1,13 @@
 ---
 id: "FEAT.480"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "4c9c4cf54218 2026-12-03"
-stage: "shots"
-branch: "feat/fight-line-prompt-480"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 badges_smoke,fight_prompt_smoke"
 ---
 
 # FEAT.480 — Fight line reads like MUME's prompt: your HP, the target and its condition, the tank and its condition
@@ -44,3 +42,8 @@ Implemented: target_bar.gd: own HP (OwnHealth, CharVitals) before the target; "�
 Validation: tests/fight_prompt_smoke.gd (Gandalf tanking, you tanking, out of a fight, 1280 fit: 628 px fits unfolded); badges_smoke "→ you" colour
 Next action: land with feat/ux-package; picture check of the line in a fight
 Blockers / unverified: none
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the fight line (your HP, target and condition bar, tank and condition bar) is not shown
+Missing view: not a room picture: HUD capture of the fight line during a fight with another avatar tanking: own HP bar '66/66', target with six-step bar and word, tank with bar and word, in danger colours

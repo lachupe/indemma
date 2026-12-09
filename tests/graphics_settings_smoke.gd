@@ -147,7 +147,8 @@ func check_tree_words_before() -> void:
 		and GraphicsSettings.tree_word("odd") == "", "2k and high read as full, classic as light, an unknown word as none")
 
 func check_presets() -> void:
-	check(GraphicsSettings.PRESETS.keys() == ["laptop", "balanced", "full"], "three presets: Laptop, Balanced, Full")
+	check(GraphicsSettings.PRESETS.keys() == ["minimum", "laptop", "balanced", "full"], "four presets: Minimum, Laptop, Balanced, Full")
+	check_minimum_is_lowest()
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
@@ -189,6 +190,38 @@ func check_presets() -> void:
 		check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "%s changed after Balanced reads Custom" % row[0])
 	check(RendererChoice.configured_in(PATH) == "mobile" and GraphicsSettings.warm_up_in(PATH) == "off",
 		"a preset leaves the renderer and the warm-up alone")
+
+func check_minimum_is_lowest() -> void:
+	var minimum: Dictionary = GraphicsSettings.PRESETS["minimum"]
+	for name: String in GraphicsSettings.PRESETS:
+		if name == "minimum":
+			continue
+		var other: Dictionary = GraphicsSettings.PRESETS[name]
+		check(float(minimum["scale"]) <= float(other["scale"]) and RendererChoice.SCALE_CHOICES.min() >= float(minimum["scale"]),
+			"Minimum's render scale is not above %s's, and is the lowest the picker offers" % name)
+		check(int(minimum["fps"]) > 0 and (int(other["fps"]) == 0 or int(minimum["fps"]) <= int(other["fps"])), "Minimum's frame cap is not above %s's" % name)
+		check(not bool(minimum["shadows"]) and not bool(minimum["fine"]), "Minimum draws no shadows and no fine ground")
+		check(GraphicsSettings.PROP_CHOICES.find(minimum["props"]) <= GraphicsSettings.PROP_CHOICES.find(other["props"]),
+			"Minimum's props are not above %s's" % name)
+		check(GraphicsSettings.TREE_CHOICES.find(minimum["trees"]) <= GraphicsSettings.TREE_CHOICES.find(other["trees"]),
+			"Minimum's trees are not above %s's" % name)
+		check(GraphicsSettings.TREE_SHADOW_CHOICES.find(minimum["tree_shadows"]) <= GraphicsSettings.TREE_SHADOW_CHOICES.find(other["tree_shadows"]),
+			"Minimum's tree shadows are not above %s's" % name)
+		check(GraphicsSettings.LAND_DETAIL_CHOICES.find(minimum["land"]) <= GraphicsSettings.LAND_DETAIL_CHOICES.find(other["land"]),
+			"Minimum's land detail is not above %s's" % name)
+		check(GraphicsSettings.WATER_CHOICES.find(minimum["water"]) <= GraphicsSettings.WATER_CHOICES.find(other["water"]),
+			"Minimum's water is not above %s's" % name)
+		check(GraphicsSettings.SKY_CLOUDS_CHOICES.find(minimum["clouds"]) <= GraphicsSettings.SKY_CLOUDS_CHOICES.find(other["clouds"]),
+			"Minimum's clouds are not above %s's" % name)
+		check(int(minimum["cascades"]) <= int(other["cascades"]), "Minimum's cascades are not above %s's" % name)
+	check(minimum["land"] == GraphicsSettings.LAND_DETAIL_CHOICES[0] and minimum["warm_up"] == "off"
+		and minimum["model_textures"] == GraphicsSettings.TEXTURE_CHOICES.back() and minimum["character_textures"] == GraphicsSettings.CHARACTER_TEXTURE_CHOICES[0]
+		and minimum["full_textures"] == false, "Minimum has land detail and the warm-up off and the lowest texture rows")
+	check(GraphicsSettings.PRESET_NAMES.has("minimum") and GraphicsSettings.PRESETS.keys().all(func(each: String) -> bool: return GraphicsSettings.PRESET_NAMES.has(each)),
+		"every preset has its name for the dialog")
+	GraphicsSettings.store_preset("minimum", PATH)
+	GraphicsSettings.write_model_textures("high", PATH)
+	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "a start row raised after Minimum reads Custom")
 
 func check_command_line() -> void:
 	check(ShaderWarmup.decided("off", "on", true) == false and ShaderWarmup.decided("on", "off", false) == true,
@@ -409,7 +442,7 @@ func check_menu() -> void:
 	if dialog == null:
 		app.queue_free()
 		return
-	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
+	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "dynamic_scale", "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
 		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "clouds", "land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion",
 		"sdfgi_sky", "sdfgi_energy", "ambient_fill"],
 		"its rows: %s" % str(dialog.pickers.keys()))

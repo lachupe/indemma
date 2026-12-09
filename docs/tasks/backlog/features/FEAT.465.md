@@ -1,15 +1,13 @@
 ---
 id: "FEAT.465"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "ae4a59978ed1 2026-12-03"
-stage: "shots"
-branch: "feat/link-quality-465"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "2bf649aadea6 2026-12-07 link_quality_smoke"
 ---
 
 # FEAT.465 — Link mark: with the built-in MMapper show MUME's link quality (ping, loss, jitter) instead of MMapper's states
@@ -70,3 +68,8 @@ Blockers / unverified: none
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No pictures: a UI feature with no room; nothing shows the link mark beside capture on the top bar.
 Missing view: no room: live UI capture of the top bar with the built-in MMapper connected to MUME, the link mark reading 'Connected NNms and N%' and its tooltip open; also the 'MUME connecting' state
+
+## Retake 2026-12-07
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture at all: the link mark beside capture ('Connected NNms and N%', 'MUME connecting', 'ping blocked') and its tooltip are not shown
+Missing view: not a room picture: live UI capture of the top bar with the built-in MMapper connected to MUME, the mark reading 'Connected NNms and N%' with its tooltip open; also 'MUME connecting' / 'MUME disconnected'

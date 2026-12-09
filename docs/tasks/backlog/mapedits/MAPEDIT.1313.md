@@ -1,15 +1,14 @@
 ---
 id: "MAPEDIT.1313"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "5a79e596e628628723cea18395ce371f"
 requested_at: "2026-11-28T12:17:33Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+superseded_by: "MAPEDIT.1394"
 ---
 
 # MAPEDIT.1313 — why is only THIS room with the somehow flowing water and others are just bluish? Why is water like t
@@ -137,3 +136,7 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1313.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-08 by MAPEDIT.1394
+
+A fresh request on the same room (MAPEDIT.1394, 2026-12-08) carries its ask; the page shows the new one only (FIX.791 step 6).
