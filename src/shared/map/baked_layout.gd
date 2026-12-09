@@ -94,16 +94,26 @@ static func fill(catalogue: MapCatalogue, state: Dictionary) -> String:
 	var made: Dictionary = {}
 	var fields: Dictionary = state.get("layout", {})
 	for name: StringName in FIELDS:
-		if fields.has(str(name)):
-			_take(layout, name, fields[str(name)], refused, made)
+		var field: String = str(name)
+		if fields.has(field):
+			var encoded: Variant = fields[field]
+			fields.erase(field)
+			_take(layout, name, encoded, refused, made)
+			encoded = null
 	var metas: Dictionary = state.get("meta", {})
 	for name: StringName in METAS:
-		if metas.has(str(name)):
-			layout.set_meta(name, decode(metas[str(name)], refused, made))
+		var field: String = str(name)
+		if metas.has(field):
+			var encoded: Variant = metas[field]
+			metas.erase(field)
+			layout.set_meta(name, decode(encoded, refused, made))
 	var held: Dictionary = state.get("catalogue", {})
 	for name: StringName in CATALOGUE_FIELDS:
-		if held.has(str(name)):
-			_put(catalogue, name, decode(held[str(name)], refused, made))
+		var field: String = str(name)
+		if held.has(field):
+			var encoded: Variant = held[field]
+			held.erase(field)
+			_put(catalogue, name, decode(encoded, refused, made))
 	return _refuse("the baked layout cannot be read", refused) if not refused.is_empty() else ""
 
 

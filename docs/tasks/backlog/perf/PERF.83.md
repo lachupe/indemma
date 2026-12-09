@@ -66,6 +66,26 @@ Static memory of `FileAccess.get_var` per file, nothing else loaded (main 005367
 
 The file reads take about 5 s of the 39 s; the rest is inside the stage and is timed first.
 
+The stage's steps, one headless Godot, nothing else in it (`<storage>/tmp/perf83/stage_time.gd`, main 0cd402ba17, 2026-12-10, a quiet
+machine; the ledger's 39 s is the same work on a loaded one):
+
+| step | before ms | static MB |
+|---|---|---|
+| `LandRead.take_land`, `SettledLand.settle` | 0 | 0 |
+| `BakedLayout.read` (layout.var) | 1541 | +946 |
+| `BakedLayout.fill` (the decoded copy) | 4214 | +275 |
+| freeing the layout's source | 414 | -828 |
+| `BakedRooms.of` (rooms.var) | 2763 | +1638 |
+| `BakedEdges.of` (edges.var, `EdgeWay.from_dict` of 75 380 edges, the door table) | 9269 | +1759 |
+| `BakedRooms.looks` (every room) | 197 | +3 |
+
+So the "other 34 s" are no file reads at all: every second of the stage is building and freeing Variant trees (millions of heap strings
+and dictionaries), and it grows with the machine's load. Peak static 5962 MB.
+
+The rows themselves (30 035 rooms, 75 380 edges, 5 780 door faces): even sparse against the defaults a room's look, exits and sides and an
+edge's runs are its own, 310 MB of Variant bytes (rooms 134, edges 166, doors 10). Deflated one by one they are 81 MB (rooms 40, edges 37,
+doors 4), so the row file got `packed: "deflate"` per table (`<storage>/bake-model/switch/GAME-BINARY-FORMAT.md`, changed 2026-12-10).
+
 Design (Fable, 2026-12-09): the JSON files and every bake stage stay as they are. The twin of rooms and of edges becomes
 an index and one Variant-encoded byte blob per row, sparse against the defaults the readers already apply
 (`BakedRooms.PLAIN`, `NO_EXIT`); `BakedRooms.row()` and `BakedEdges.record()` decode one row on demand behind a bounded

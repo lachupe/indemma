@@ -55,8 +55,12 @@ static func _of_value(value: Variant, file_path: String) -> WorldRows:
 		return null
 	var made := WorldRows.new()
 	made.path = file_path
-	made._head = doc.get("head", {})
-	made._defaults = doc.get("defaults", {})
+	return made if made.fill(doc) else null
+
+
+func fill(doc: Dictionary) -> bool:
+	_head = doc.get("head", {})
+	_defaults = doc.get("defaults", {})
 	var tables: Dictionary = doc.get("tables", {})
 	for name: String in tables:
 		var from: Dictionary = tables[name]
@@ -64,14 +68,14 @@ static func _of_value(value: Variant, file_path: String) -> WorldRows:
 		table.index = from.get("index", {})
 		table.starts = from.get("starts", PackedInt64Array())
 		table.bytes = from.get("bytes", PackedByteArray())
-		table.defaults = made._defaults.get(str(from.get("defaults", "")), EMPTY)
+		table.defaults = _defaults.get(str(from.get("defaults", "")), EMPTY)
 		table.nested = from.get("nested", {})
 		var packed: String = str(from.get("packed", ""))
 		if packed != "" and packed != DEFLATE:
-			return null
+			return false
 		table.deflated = packed == DEFLATE
-		made._tables[name] = table
-	return made
+		_tables[name] = table
+	return true
 
 
 static func _word(value: Variant, key: String) -> String:

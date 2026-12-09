@@ -1,19 +1,10 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The world pack's binary twins (FEAT.519, ADR 0262) hold what the game used to parse: for every twinned file of the bake folder
-# (BakeFolder.folder(): data/world, or a trial's under MUME_WORLD_FINE), the twin read as the game reads it (WorldPack.read(), the
-# compressed file's get_var()) deep-equals JSON.parse() of the JSON beside it, key by key and type by type, floats exactly (every
-# number a float, as JSON gives it in Godot; where Godot's parse drops digits past the 17th, the twin holds the bake's exact
-# value, said). Also: the encoder's fixture is the bytes Godot's own var_to_bytes() gives
-# (tests/test_world_pack_twins.py holds bake/godot_variant.py to tests/fixtures/world_pack/variant_fixture.bin; `-- --fixture`
-# writes that file again from this Godot), a JSON without its twin is a loud error and null, and no file is no value, quietly.
-# The list of twinned files is bake/godot_variant.py TWINNED (TWINNED below; tests/test_world_pack_twins.py holds the two equal).
-#
-#   ./run.sh --headless --script tests/world_pack_twins_smoke.gd [-- --fixture]
 
 const TWINNED: Array[String] = ["world.json", "heights.json", "ledges.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
 	"edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json", "rooms.json.gz"]
+const ROW_FILES: Array[String] = [BakeFolder.ROOMS, BakeFolder.EDGES]
 const FIXTURE: String = "res://tests/fixtures/world_pack/variant_fixture"
 
 const NATIVE_FIXTURE: String = "res://tests/fixtures/world_pack/native_fixture.bin"
@@ -59,13 +50,20 @@ func run() -> void:
 		var parsed: Variant = JsonFile.read(path)
 		var parse_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 		started = Time.get_ticks_usec()
-		var twin: Variant = WorldPack.read(path)
+		var diffs: Array[String] = []
+		if name in ROW_FILES:
+			var rows: WorldRows = WorldRows.open(WorldPack.twin_of(path))
+			check(rows != null and parsed is Dictionary, "%s: its row file opens" % name)
+			if rows != null and parsed is Dictionary:
+				var held: int = rooms_hold(rows, parsed, diffs) if name == BakeFolder.ROOMS else edges_hold(rows, parsed, diffs)
+				check(diffs.is_empty(), "%s: each of its %d rows, filled with the file's defaults, is its JSON row (%s)" % [name, held,
+					"; ".join(diffs.slice(0, 5)) if not diffs.is_empty() else "equal"])
+		else:
+			same(WorldPack.read(path), parsed, name, diffs)
+			check(diffs.is_empty(), "%s: the twin is what JSON.parse gives (%s)" % [name, "; ".join(diffs.slice(0, 5)) if not diffs.is_empty() else "equal"])
 		var read_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 		json_ms += parse_ms
 		twin_ms += read_ms
-		var diffs: Array[String] = []
-		same(twin, parsed, name, diffs)
-		check(diffs.is_empty(), "%s: the twin is what JSON.parse gives (%s)" % [name, "; ".join(diffs.slice(0, 5)) if not diffs.is_empty() else "equal"])
 		print("  %s: JSON parse %.0f ms, twin read %.0f ms%s" % [name, parse_ms, read_ms,
 			", %d numbers past the 17 digits Godot's JSON parse keeps (the twin holds the bake's exact value)" % _ulp_off if _ulp_off > 0 else ""])
 		_ulp_off = 0
@@ -73,7 +71,6 @@ func run() -> void:
 	print("  %d files: JSON parse %.0f ms, twin read %.0f ms in all" % [compared, json_ms, twin_ms])
 	check(compared > 0 or not FileAccess.file_exists(folder.path_join("world.json")), "the bake folder's twinned files are compared")
 
-	# The rules of the reader, on made-up files.
 	var dir: String = test_path("world_pack_twins")
 	DirAccess.make_dir_recursive_absolute(dir)
 	check(WorldPack.read(dir.path_join("nothing.json")) == null and not WorldPack.exists(dir.path_join("nothing.json")),
@@ -88,10 +85,76 @@ func run() -> void:
 
 var failed: bool = false
 
-## Floats where Godot's JSON parse of the same text dropped digits past the 17th (same()).
+func rooms_hold(rows: WorldRows, parsed: Dictionary, diffs: Array[String]) -> int:
+	var rooms: Dictionary = parsed["rooms"]
+	if rows.count("rooms") != rooms.size():
+		diffs.append("%d rows against %d rooms" % [rows.count("rooms"), rooms.size()])
+	for id: String in rooms:
+		row_holds(rows, "rooms", id, rooms[id], diffs)
+	for name: String in parsed:
+		if name != "rooms":
+			same(rows.head(name), parsed[name], "head." + name, diffs)
+	return rooms.size()
+
+func edges_hold(rows: WorldRows, parsed: Dictionary, diffs: Array[String]) -> int:
+	var edges: Array = parsed.get("edges", [])
+	if rows.count("edges") != edges.size():
+		diffs.append("%d rows against %d edges" % [rows.count("edges"), edges.size()])
+	var faces: Dictionary = {}
+	for edge: Dictionary in edges:
+		faces["%s:%s" % [edge["a"], edge["dir_a"]]] = edge
+		if not str(edge.get("b", "")).is_empty():
+			faces["%s:%s" % [edge["b"], edge["dir_b"]]] = edge
+	if rows.keys("edges").size() != faces.size():
+		diffs.append("%d faces against %d" % [rows.keys("edges").size(), faces.size()])
+	var seen: Dictionary = {}
+	for face: String in faces:
+		var at: int = rows.number("edges", face)
+		if not seen.has(at):
+			seen[at] = true
+			row_holds(rows, "edges", face, faces[face], diffs)
+		elif str(rows.value("edges", face, "key")) != str(faces[face]["key"]):
+			diffs.append("face %s answers the record %s" % [face, str(rows.value("edges", face, "key"))])
+	if seen.size() != edges.size():
+		diffs.append("%d records reached by their faces of %d" % [seen.size(), edges.size()])
+	for section: String in ["doors", "exit_doors"]:
+		var records: Dictionary = parsed.get(section, {})
+		if rows.count(section) != records.size():
+			diffs.append("%s: %d rows against %d" % [section, rows.count(section), records.size()])
+		for face: String in records:
+			row_holds(rows, section, face, records[face], diffs)
+	same(rows.head("models"), parsed.get("models", {}), "head.models", diffs)
+	same(rows.head("rooms"), parsed.get("rooms"), "head.rooms", diffs)
+	return edges.size() + (parsed.get("doors", {}) as Dictionary).size() + (parsed.get("exit_doors", {}) as Dictionary).size()
+
+func row_holds(rows: WorldRows, table: String, key: String, source: Dictionary, diffs: Array[String]) -> void:
+	if diffs.size() >= 5:
+		return
+	var sparse: Dictionary = rows.row(table, key)
+	if not rows.has(table, key):
+		diffs.append("%s: no row %s" % [table, key])
+		return
+	for field: String in sparse:
+		if not source.has(field):
+			diffs.append("%s.%s: the row holds %s, its JSON row does not" % [table, key, field])
+	for field: String in source:
+		var base: Dictionary = rows.nested_defaults(table, field)
+		if base.is_empty() or not source[field] is Dictionary:
+			same(rows.value(table, key, field), source[field], "%s.%s.%s" % [table, key, field], diffs)
+			continue
+		var records: Dictionary = source[field]
+		var held: Dictionary = TypedRead.dict_of(rows.value(table, key, field))
+		if held.size() != records.size():
+			diffs.append("%s.%s.%s: %d records against %d" % [table, key, field, held.size(), records.size()])
+		for name: String in records:
+			for inner: String in records[name]:
+				same(rows.nested_value(table, key, field, name, inner), records[name][inner], "%s.%s.%s.%s.%s" % [table, key, field, name, inner], diffs)
+			for inner: String in rows.nested(table, key, field, name):
+				if not (records[name] as Dictionary).has(inner):
+					diffs.append("%s.%s.%s.%s: the record holds %s, its JSON does not" % [table, key, field, name, inner])
+
 static var _ulp_off: int = 0
 
-## Type and value, key by key and item by item; floats exactly, but where Godot's own parse drops digits past the 17th.
 static func same(a: Variant, b: Variant, at: String, diffs: Array[String]) -> void:
 	if diffs.size() >= 5:
 		return
@@ -121,10 +184,6 @@ static func same(a: Variant, b: Variant, at: String, diffs: Array[String]) -> vo
 		var fb: float = b
 		if not (fa == fb or (is_nan(fa) and is_nan(fb))):
 			if absf(fa - fb) <= maxf(1.0e-17, 1.0e-15 * absf(fa)):
-				# Godot's JSON parse keeps about 17 digits, the zeros after the point counted (core/io/json.cpp: String::to_float):
-				# a number written with more (0.000661849975585938, a float32 value printed whole, in ways.json.gz) loses its last
-				# digits (0.00066184997558593). The twin holds the value the bake wrote, Python's correctly rounded parse
-				# (bake/godot_variant.py check holds it so); here it is counted and said, any larger difference fails.
 				_ulp_off += 1
 				return
 			diffs.append("%s: %s against %s (bits %s, %s)" % [at, var_to_str(fa), var_to_str(fb), var_to_bytes(fa).hex_encode(), var_to_bytes(fb).hex_encode()])

@@ -37,7 +37,7 @@ func made_map() -> MapCatalogue:
 	map.layout.frames.spaces[&"village"] = {"members": ["2", "3", "4"]}
 	for id: String in ["2", "3", "4"]:
 		map.layout.frames.frame_of[id] = &"village"
-	BakedRooms.install(map, {"rooms": {"7": {"indoor": true}, "8": {"indoor": true, "cave": true}}})
+	BakedFixture.room_rows(map, {"7": {"indoor": true}, "8": {"indoor": true, "cave": true}})
 	return map
 
 func made_choice(map: MapCatalogue, sounds: SoundCatalogue) -> BedChoice:

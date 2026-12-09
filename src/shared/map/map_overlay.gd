@@ -144,17 +144,17 @@ func town_edge(catalogue: MapCatalogue, id: String) -> String:
 	var found: Variant = data["areas"].get(catalogue.field(id, "area", ""))
 	return str((found as Dictionary).get("town_edge", "")) if found is Dictionary else ""
 
-var looks: Dictionary = {}
+var looks: Callable = Callable()
 var look_rule: Callable = Callable()
 var _unbaked_told: bool = false
 
 func resolve(catalogue: MapCatalogue, id: String) -> Dictionary:
 	if look_rule.is_valid():
 		return look_rule.call(self, catalogue, id)
-	var look: Variant = looks.get(id)
-	if look is Dictionary:
-		return (look as Dictionary).duplicate(true)
-	if looks.is_empty() and not _unbaked_told:
+	if looks.is_valid():
+		var look: Variant = looks.call(id)
+		return (look as Dictionary).duplicate(true) if look is Dictionary else {}
+	if not _unbaked_told:
 		_unbaked_told = true
 		push_error("MapOverlay.resolve: no baked looks (rooms.json.gz `look`): run the bake")
 	return {}
