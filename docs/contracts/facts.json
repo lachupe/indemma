@@ -7549,6 +7549,26 @@
    "drawn_check": "tests/test_status_board.py test_worktrees_and_machines (a dirty worktree and a silent machine are found from the snapshots)",
    "ticket": "FEAT.583",
    "state": "settled"
+  },
+  {
+   "id": "hud.quick_buttons",
+   "sees": "the session buttons of the quick action bar (the band over the cells, beside the fight line and the door row): which stand, in what order (priority, then newest), at most six, how long each stays, and what a click runs; put by `#quick`, never saved, gone with the link",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/quick_buttons.gd:put",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/quick_buttons_smoke.gd"
+   ],
+   "drawn_check": "tests/quick_buttons_smoke.gd run() (the buttons as drawn on the HUD: over the cells, in order, on one line, the lowest left out of a narrow band)",
+   "ticket": "FEAT.370",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

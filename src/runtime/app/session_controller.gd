@@ -1104,6 +1104,7 @@ func on_link_state(state: String) -> void:
 ## observed, too, as the readers have been asked.
 func forget_features() -> void:
 	hud.group_calls().forget()
+	hud.quick.clear()
 	ground_cover.forget()
 	for feature: Node in ports.ui.features:
 		if feature.has_method("forget") and not readers.owns(feature):

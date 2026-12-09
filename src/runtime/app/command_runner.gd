@@ -181,6 +181,8 @@ func _init(explorer_ports: Contexts) -> void:
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
 	add("slot", "#slot N: press cell N of the action bar (F1-F12 and 1-4 bind it) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; the cell's picker does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
 	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
+	add("quick", QuickButtons.QUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args)), "Slots", "Quick button")
+	add("unquick", QuickButtons.UNQUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.unquick_command(args)), "Slots", "Remove a quick button")
 	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
 		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
 	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
@@ -188,6 +190,10 @@ func _init(explorer_ports: Contexts) -> void:
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
 
 var audio: AudioCommand
+
+func quick_reply(reply: QuickButtons.Reply) -> void:
+	if not reply.text.is_empty():
+		engine.said.emit(reply.text, reply.bad)
 
 ## Where #show puts its line (FEAT.368), made with the HUD's places once they are there.
 var zones := OutputZones.new()
@@ -321,6 +327,7 @@ func setup() -> void:
 		cells.run_cell = run_cell
 		cells.aliases_of = func() -> Dictionary: return engine.effective_aliases()
 	ports.ui.hud.action_bar.engine = engine
+	ports.ui.hud.quick.run = func(command: String) -> void: run(command)
 	# The hero frame's "flee at once" button (FEAT.512) runs its Command here, as a cell or a key does.
 	ports.ui.hud.frame.run = func(command: String) -> void: run(command)
 	# The command line reads Escape before the explorer does (its own _input): it asks the contexts here.
