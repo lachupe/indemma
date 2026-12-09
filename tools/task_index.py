@@ -29,8 +29,12 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import status_store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKLOG = ROOT / "docs/tasks/backlog"
@@ -56,6 +60,13 @@ def read_title(text: str) -> str:
     return heading[1] if heading else ""
 
 
+def front_of(text: str) -> dict:
+    front = text.split("---", 2)[1]
+    row = {k: json.loads(v) for k, v in (line.split(":", 1) for line in front.strip().splitlines())}
+    row.setdefault("legacy_id", row["id"])
+    return row
+
+
 def load(root: Path = ROOT) -> list[dict]:
     records = []
     seen = set()
@@ -63,9 +74,7 @@ def load(root: Path = ROOT) -> list[dict]:
         text = path.read_text()
         if not text.startswith("---\n"):
             continue
-        front = text.split("---", 2)[1]
-        row = {k: json.loads(v) for k, v in (line.split(":", 1) for line in front.strip().splitlines())}
-        row.setdefault("legacy_id", row["id"])  # new records name former IDs in `renamed_from` instead
+        row = front_of(text)
         row["path"] = path.relative_to(root).as_posix()
         row["title"] = read_title(text)
         if not row["title"]:
@@ -773,6 +782,7 @@ def main() -> None:
             file.write(front + f"# {ident} — {args.title.strip()}\n" + body)
         # A branch leaves TODO.md alone (it is rebuilt after the merge, so two branches never conflict there).
         write_indexes(load(), ROOT, todo=args.rebuild or on_main())
+        status_store.append("ticket", {"ticket": ident, "title": args.title.strip()}, root=ROOT)
         print(path.relative_to(ROOT))
     elif args.command == "assign":
         matched = [r for r in rows if r["id"] == args.id]
@@ -794,6 +804,7 @@ def main() -> None:
             set_status(ROOT, matched[0], args.value)
         except StageRefused as error:
             parser.exit(1, f"refused: {error}\n")
+        status_store.append("status", {**status_store.place(ROOT), "ticket": args.id, "status": args.value}, root=ROOT)
         print(f"{args.id}: {args.value}")
     elif args.command in ("block", "unblock"):
         matched = [r for r in rows if r["id"] == args.id]
@@ -820,9 +831,11 @@ def main() -> None:
             try:
                 if stage == ASK_USER:
                     ask_user(ROOT, by_id[ident], args.why, args.question, day)
+                    status_store.append("stage", {**status_store.place(ROOT), "ticket": ident, "stage": "user"}, root=ROOT)
                     print(f"{ident}: stage user (asked the user, no pictures)")
                     continue
                 set_stage(ROOT, by_id[ident], stage, args.branch, args.note)
+                status_store.append("stage", {**status_store.place(ROOT), "ticket": ident, "stage": stage}, root=ROOT)
                 print(f"{ident}: stage {stage}")
             except StageRefused as error:
                 refused.append(str(error))
