@@ -163,6 +163,60 @@ def jobs_here() -> list[dict]:
     return sorted(running, key=lambda j: j["minutes"])
 
 
+def godot_kind(words: list[str]) -> str:
+    line = " ".join(words)
+    script = next((words[i + 1] for i, word in enumerate(words[:-1]) if word == "--script"), "")
+    if "--import" in words:
+        return "import"
+    if "capture" in line or "shots" in line:
+        return "screenshots"
+    if "bake" in script or "found" in script:
+        return "bake"
+    return "tests" if script.startswith("tests/") else "game" if not script else "tool"
+
+
+def godots_here() -> list[dict]:
+    found = []
+    ticks = os.sysconf("SC_CLK_TCK")
+    up = float(Path("/proc/uptime").read_text().split()[0])
+    for folder in Path("/proc").iterdir():
+        if not folder.name.isdigit():
+            continue
+        try:
+            if not os.path.basename(os.readlink(folder / "exe")).startswith("Godot"):
+                continue
+            words = (folder / "cmdline").read_bytes().decode(errors="replace").split("\0")
+            pages = int((folder / "statm").read_text().split()[1])
+            began = int((folder / "stat").read_text().rsplit(")", 1)[1].split()[19]) / ticks
+        except (OSError, IndexError, ValueError):
+            continue
+        named = {word: words[i + 1] for i, word in enumerate(words[:-1]) if word in ("--path", "--script")}
+        tests = next((Path(word.split("=", 1)[1]).parent.parent.name for word in words if word.startswith("--tests=")), "")
+        found.append({"kind": godot_kind(words), "folder": Path(named.get("--path", "")).name, "what": Path(named.get("--script", "")).name or tests,
+                      "run": tests, "minutes": int((up - began) // 60), "gb": round(pages * os.sysconf("SC_PAGE_SIZE") / 2**30, 1)})
+    return sorted(found, key=lambda g: -g["minutes"])
+
+
+def waiting_for_a_slot(queue: Path) -> int:
+    live = 0
+    for ticket in queue.iterdir() if queue.is_dir() else []:
+        try:
+            words = ticket.read_text().split()
+        except OSError:
+            continue
+        live += len(words) >= 2 and started(words[0]) == words[1]
+    return live
+
+
+def slots_here() -> dict:
+    folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
+    try:
+        said = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--limit"], capture_output=True, text=True, timeout=10).stdout.split()
+    except subprocess.TimeoutExpired:
+        said = []
+    return {"limit": int(said[0]) if said and said[0].isdigit() else None, "waiting": waiting_for_a_slot(folder / "queue")}
+
+
 def worktrees_here() -> list[dict]:
     listed = store.git(ROOT, "worktree", "list", "--porcelain").stdout.split("\n\n")
     found = []
@@ -274,7 +328,8 @@ def beat(named: dict) -> int:
     snapshot = {"at": store.stamp(), "machine": store.machine(), "boot": boot(), "memory_free_gb": memory_free_gb(),
                 "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
                 "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
-                "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1, "sessions": sessions_here(), "jobs": jobs_here(),
+                "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
+                "godots": godots_here(), "slots": slots_here(), "sessions": sessions_here(), "jobs": jobs_here(),
                 "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
                 "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
     stale = not last.get("worktrees_at") or (store.now() - store.moment(last["worktrees_at"])).total_seconds() > WORKTREES_SECONDS

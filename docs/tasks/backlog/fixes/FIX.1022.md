@@ -50,6 +50,16 @@ Run way_placement_smoke by name on the current bake (map tier); the quick gate o
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
 
+## Diagnosis (2026-12-09, the after-bake worker)
+
+Class B, a real bake regression of 2026-12-09, not a stale test. In today's data/world/ways.json.gz 14975 up is a stair placed "default" and 116235 down "default"; 108025 up a slope "described", 109181 down "default": none is a way over the ground. In the earlier world of the same day (kept at <storage>/store-kept/20261209-221233-before-pull) all four ends were ground ways. Over the whole map the ground ends fell from 1415 to 1261.
+
+Cause: bc0b60b0fe (MAPEDIT.1381, "no ground way through a third room") GroundWays.crosses_room(), bake/ground/ground_ways.gd. It walked the line between the two rooms' centres with a square probe of 0.05 cell a side and asked MapLayout.taken_by(). For diagonal neighbours (108025 at 551.5,-72.5 and 109181 at 550.5,-71.5) the line passes through the corner the two share; the probe there overlaps the rooms in the two other cells of that corner, and the pair counted as crossing a third room. Every diagonal ground way with a room at its corner was refused.
+
+Done on fix/after-bake-bake (NEEDS BAKE): crosses_room() measures the length of the line inside the third room, between where the line leaves the one room and enters the other; it is a crossing above WayRules.PIECE_CROSS, the least a piece into a neighbour is counted by. Rule test: tests/path_climbs_smoke.gd, a diagonal pair with rooms in both other cells of its corner stays a way over the ground, and the MAPEDIT.1381 case stays refused.
+
+Left: the test's made-up 170/171 case ("a room over the lower room leaves the pair a side passage: none": WayRules.shell_rooms set by hand, which BakedFixture.ways() does not read) and its "Every stacked pair's two ends stand at one point" (FIX.1032) keep way_placement_smoke parked.
+
 ## Handoff / resume
 
 Updated: 2026-12-09 Europe/Riga

@@ -43,6 +43,8 @@ Run plans_late_smoke by name on the current bake (map tier); the quick gate of t
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
 
+- 2026-12-09 Diagnosis (after-bake worker): class C, a fault of the test's tier, not of the game or the bake. Alone the test is green on today's world (exit 0, 50 s; `<storage>/tmp/hunt/afterbake/`); it was red only inside a shared map Godot behind other tests, where the plans it waits for arrive after its own deadline. Done: its tier is `map own` (tests/tiers.txt and the test's `# tier:` header), so it gets its own Godot. Left: nothing; the timing check itself was not loosened.
+
 ## Handoff / resume
 
 Updated: 2026-12-09 Europe/Riga

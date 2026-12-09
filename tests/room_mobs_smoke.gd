@@ -268,6 +268,7 @@ func run() -> void:
 	var map: MapCatalogue = fixture_map()
 	var layer: Dictionary = check_rules(map)
 	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
