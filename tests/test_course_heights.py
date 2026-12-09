@@ -1,6 +1,6 @@
 """course.height (FIX.794 sweep S5): a built course stands as tall in the bake as beside its gate in the game. data/course_heights.json is the
 one home; the bake's courses (bake/side_pieces.py SPEC, bake/side_bodies.py) read it through bake/course_heights.py, the game's gate and
-town fences through CourseHeights (src/shared/map/course_heights.gd). The user's MAPEDIT.901: "make the fence higher. like 1m at least.
+town fences through CourseHeights (src/runtime/rooms/course_heights.gd). The user's MAPEDIT.901: "make the fence higher. like 1m at least.
 and thicker".
 
     python3 -m unittest tests.test_course_heights

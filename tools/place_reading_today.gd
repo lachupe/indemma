@@ -4,7 +4,7 @@ extends SceneTree
 # with --today (derive, propose) and tools/place_reading_show.py reads with --today: {"spaces": {<space>: {"anchor",
 # "entrance", "display", "rooms": {<key>: {"name", "terrain", "sky", "masonry", "mm", "at", "storey", "size",
 # "elevation", "height"}}}}}. A room's key is the overlay's (OverlayKeys.stable_key(): mume:<id>, else fp:<fingerprint>), as the
-# readings and the layers name it. `sky` is the client's own answer for the room (RoomSky.sky_of(): open, roofed, underground), `masonry`
+# readings and the layers name it. `sky` is the client's own answer for the room (SkyRule.on().sky(): open, roofed, underground), `masonry`
 # the stone its walls are drawn in as the layers resolve it (natural, worked; CaveRule.default_family() unsaid), `at`,
 # `storey`, `size`, `elevation` and `height` as tools/space_dump.gd writes them: where the game's layout stands the
 # room with the given stack of layers (the shipped layers alone with no --overlay).
@@ -60,7 +60,7 @@ func rooms_of(catalogue: MapCatalogue, overlay: MapOverlay, members: Array) -> D
 		var dims: Vector2 = layout.dims_of(id)
 		rooms[OverlayKeys.stable_key(catalogue, id)] = {
 			"name": str(catalogue.rooms[id].get("name", "")), "terrain": catalogue.field(id, "terrain", ""),
-			"sky": RoomSky.sky_of(catalogue, overlay, id, layout), "space": str(layout.space_of(id)),
+			"sky": SkyRule.on(catalogue, overlay, layout).sky(id), "space": str(layout.space_of(id)),
 			"masonry": str(overlay.resolve(catalogue, id).get("masonry", CaveRule.default_family(str(catalogue.field(id, "terrain", ""))))),
 			"mm": catalogue.rooms[id]["map_position_enu"], "at": [centre.x, centre.y], "storey": layout.storey_of(id),
 			"size": [dims.x, dims.y], "elevation": layout.ground.raise_of(id),

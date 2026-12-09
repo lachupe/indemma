@@ -31,7 +31,7 @@ AUTHORS = ("Kenney", "Quaternius")
 # The seven Quaternius animals, clip sources of tools/blender/tripo_quadruped_retarget.py (FEAT.399): no provenance row
 # imports this folder (the animals' row names the bodies' folder), so it is named here.
 EXTRA = ("assets/animations/quaternius-animals",)
-# Kit names the code uses bare, as quoted strings (src/shared/map/cave_rule.gd FAMILIES, nature_kit.gd's "pack"); the
+# Kit names the code uses bare, as quoted strings (bake/rooms/cave_rule.gd FAMILIES, nature_kit.gd's "pack"); the
 # kits named by an ordinary word (forest, castle, survival...) count only by their path.
 NAMED = ("cavekit", "dungeonkit", "naturekit", "fantasytown", "megakit-rocks", "megakit-bushes", "quaternius-items",
          "quaternius-village", "quaternius-pirate-kit", "quaternius-animals")

@@ -38,7 +38,7 @@ func run() -> void:
 	studio.app = app
 	app.add_feature(studio)
 	await process_frame
-	app.startup_watch.finish_load(DemoStudioScript.load_result(TEST_OVERLAY))
+	app.startup_watch.finish_load(BakedFixture.loaded(DemoStudioScript.load_result(TEST_OVERLAY)))
 	check(app.catalogue != null and app.catalogue.rooms.size() == DemoStage.KINDS.size() * 5,
 		"the studio's map is loaded: %d rooms" % (app.catalogue.rooms.size() if app.catalogue != null else -1))
 	check(FileAccess.file_exists(TEST_OVERLAY), "an empty overlay was made for the studio")
@@ -69,7 +69,7 @@ func run() -> void:
 	check(MapOverlay.names_in(hand).has("bed"), "the editor put a bed in the hall: %s" % [hand])
 	app.editor.save()
 	var saved := MapOverlay.new()
-	check(OverlayIO.load_files(saved, [TEST_OVERLAY], app.catalogue), "the studio's overlay reads back")
+	check(OverlayMerge.load_files(saved, [TEST_OVERLAY], app.catalogue), "the studio's overlay reads back")
 	check(MapOverlay.names_in(saved.room_entry(DemoStage.room_of("indoor")).get("hand", [])).has("bed"), "with the bed in it")
 	# The Overlay menu's "Default overlay" is turned back to the studio's file.
 	app.overlay_path = OverlaySchema.GAME_OVERLAY
@@ -302,14 +302,15 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	# The super mobs with bodies of their own (Tripo, 2026-10-06/07) are in the first list and wear them there; what
 	# each has of its own (its look's clips) heads the clips list for the figure chosen, and plays.
 	check(not studio.candidates(0, "balrog").is_empty(), "the Balrog is among the super mobs")
-	# Each one's body is read from its proposal (data/demo/smob_proposals.json), not written here: a new body replaces
-	# an old one now and then (the Balrog's Durins_Bane_Tripo gave way to Flame_Of_Udun_Tripo on 2026-11-21, FIX.609).
 	var own_bodies: Dictionary = {}
 	for key: String in studio.proposals.notables:
 		var proposal: Dictionary = studio.proposals.notables[key]
 		var title_of: String = str(proposal.get("title", ""))
-		if title_of in ["Balrog", "Kraken", "Mithnaur", "Mormaeg", "The scaly beast"] and not (proposal.get("models", []) as Array).is_empty():
-			own_bodies[title_of] = str(proposal["models"][0]).get_file()
+		var models: Array = proposal.get("models", [])
+		var bound: String = studio.proposals.made_for.model_of_notable(key)
+		var body: String = bound if not bound.is_empty() else str(models[0]) if not models.is_empty() else ""
+		if title_of in ["Balrog", "Kraken", "Mithnaur", "Mormaeg", "The scaly beast"] and not body.is_empty():
+			own_bodies[title_of] = body.get_file()
 	check(own_bodies.size() == 5, "the five super mobs have proposed bodies: %s" % str(own_bodies.keys()))
 	studio.set_proposed(true)
 	for title: String in own_bodies:

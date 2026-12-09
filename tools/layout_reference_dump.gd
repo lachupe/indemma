@@ -24,7 +24,7 @@ func _initialize() -> void:
 	var overlay: MapOverlay = loaded["overlay"]
 	var layout: MapLayout = catalogue.layout
 	var spaces: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var members: Array = (record.get("members", []) as Array).map(func(room: Variant) -> String: return str(room))
 		members.sort()
@@ -57,7 +57,7 @@ func _initialize() -> void:
 			ways[str(direction)] = {"kind": str(anchor.get("kind", "")), "at": plain(anchor.get("at", [])),
 				"facing": plain(anchor.get("facing", 0.0)), "placed_by": str(anchor.get("placed_by", ""))}
 		rooms[id] = {
-			"key": SpaceNesting.key_of(layout, id), "name": str(catalogue.rooms[id].get("name", "")),
+			"key": SpaceRead.key_of(layout, id), "name": str(catalogue.rooms[id].get("name", "")),
 			"area": str(catalogue.field(id, "area", "")), "region": overlay.region_of(catalogue, id),
 			"frame": str(layout.frame_of(id)), "space": str(space), "display": display, "kind": layout.family_of(space),
 			"centre": plain(layout.centre_of(id)), "rect": plain(rect), "storey": layout.storey_of(id),

@@ -16,7 +16,7 @@ extends RefCounted
 ##   doorway stay as they are, so the dial never covers or narrows a way through); a course's piece within GATE_REACH of one keeps
 ##   its height towards it (gate_share()): a far wall comes up to its gate's posts, smoothly, and meets them at full height. A town
 ##   wall and a building's back (mesh wall) and a palisade (post): a town's and a building's own, as are the city sides the old
-##   per-room builders still draw (RoomSides, SidePieces.city_draws()); earth banks (one land mesh, BankMesh); a ridge lip's crag
+##   per-room builders still draw (RoomSides: faces, sea cliffs); earth banks (one land mesh, BankMesh); a ridge lip's crag
 ##   (the cliff's, land); a tree platform's crowns and limbs; the trees of a side (they close nothing; their size is the woods'
 ##   question); the kit walls (SideKitDraw: a cave's rock face and a building's walls, with their door and arch modules).
 ## - The pivot: the land under the piece's middle (SideDraw.land_of(), the world's land at storey 0). What stands over it comes

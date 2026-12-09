@@ -15,7 +15,7 @@ func run() -> void:
 	for id: String in ["1", "2", "3"]:
 		map.index_room({"room_id": id, "server_id": str(100 + int(id)), "name": "Room " + id,
 			"map_position_enu": [int(id), 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {}})
-	var chosen := GeometryOps.Selection.new()
+	var chosen := EditSelection.new()
 	chosen.looked_at = "1"
 	chosen.body = "2"
 	var text: String = "Move  this room closer; keep \"the door\".\nMake a miniature?"
@@ -39,9 +39,9 @@ func run() -> void:
 	check(not MapeditRequest.capture(" ", map, chosen)["ok"] and not MapeditRequest.capture(text, null, chosen)["ok"],
 		"refuse empty description or no map")
 	check(not MapeditRequest.capture("x".repeat(4097), map, chosen)["ok"], "bound request description")
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	check(not MapeditRequest.capture(text, map, chosen)["ok"], "do not reveal unentered room context")
-	map.discovery.visit("2")
+	DiscoveryPolicy.of(map).visit("2")
 	check(MapeditRequest.capture(text, map, chosen)["ok"], "filing works for entered rooms in Discovery")
 
 	var service := MapeditRequest.new()

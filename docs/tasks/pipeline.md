@@ -127,7 +127,7 @@ Counts: fixing 101, gate 31, package 0, baking 0, shots 10, live 0, user 25 (167
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
 - [FEAT.442](../../docs/tasks/backlog/features/FEAT.442.md) Newcomer guide: an illustrated wizard during the first shader compile… (open, P2) — feat/guide-shell-442 — slice 1: shell and walk; needs the user's look
-- [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note
+- [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s4 — no note
 - [FEAT.499](../../docs/tasks/backlog/features/FEAT.499.md) Capture: #cam way up/down aims the eyes at a way's opening in the room (open, P2) — fix/way-openings-795-ab — no note
 - [FEAT.512](../../docs/tasks/backlog/features/FEAT.512.md) Wimpy from the HP bar: a click on the bar sets wimpy to that level; a… (open, P2) — feat/512-wimpy — no note
 - [FEAT.520](../../docs/tasks/backlog/features/FEAT.520.md) The fx seam and the first spell looks (client only) (open, P2) — feat/fx-520 — no note

@@ -62,8 +62,8 @@ func run() -> void:
 	# Built last to first: what a room builds must not follow which rooms were built before it in the process.
 	if HeadlessWorld.flag("reverse"):
 		ids.reverse()
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var prints: Dictionary = {}
 	var began: int = Time.get_ticks_msec()
 	# --steps: each room built in steps as the window builds a room out of sight (RoomPlans: its bands' bodies and its
@@ -84,7 +84,7 @@ func run() -> void:
 			func() -> void:
 				RoomMaterials.dress(view, catalogue, overlay)
 				MapProps.build(view, catalogue, overlay)
-				BridgeAbutment.build(view, catalogue, overlay)
+				BridgeAbutment.build(view, catalogue)
 				view.mark_rock())
 		main_usec += Time.get_ticks_usec() - from
 		var rounds: int = 0

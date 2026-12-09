@@ -1,28 +1,11 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The waterfalls (src/runtime/world/waterfalls.gd, TODO Y.15): a falling sheet and a little spray where a room's overlay gives
-# it a `waterfall` (data/overlays/readings_water.json, tools/readings_water.py) and the drawn ground drops at least
-# MIN_DROP there; facing from the top to the foot, none elsewhere, culled and held small.
-#
-#   ./run.sh --headless --script tests/waterfalls_smoke.gd
-#   ./run.sh --headless --script tests/waterfalls_smoke.gd -- --map=$(tools/store_paths.py map) [--census]
-#
-# First a made-up map, its drops made by rooms a storey apart (Grid.LEVEL_HEIGHT): a river room over the next one east
-# (no side named: the drop picks it), a river running level (no drop: none), a field over a field (no water: none), a
-# top and its foot both read (one fall), a room read as the top whose ground is the lower (none), a fall down a down
-# exit at a named side, and an ordinary room. The falls stand where they should, face the foot, are as tall as the
-# drop, narrower than the side, with wandering edges; one shared material of the waterfall shader; spray small and cut
-# off with distance; nothing in the whole-map view; Discovery mode drops a fall to a room not entered. With a map: the
-# explorer stands at a few of the readings' waterfalls; every fall drawn is a listed room's, over a drop of MIN_DROP or
-# more. --census visits every listed room's window and prints how many falls were drawn and why the rest were not
-# (slow: a window for each place).
 
 const MapSource = preload("res://tests/map_source.gd")
 const Waterfalls = preload("res://src/runtime/world/waterfalls.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
-## How far the made-up map's lower rooms stand under their neighbours, in units.
 const DROP: float = 4.0
 
 var failed: bool = false
@@ -44,11 +27,6 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ex
 func fall_entry(side: String = "", partner: String = "across", role: String = "") -> Dictionary:
 	return {"waterfall": {"side": side, "partner": partner, "role": role, "basis": "test", "origin": "reading", "evidence": "test"}}
 
-## 1 a river room DROP over 2 to the east; 3 and 4 a river running level; 5 a field DROP over 6, a field; 8 DROP over
-## 7 (both read: 8 the top, its east side, 7 the foot, its west side); 9 read as the top, DROP under 10; 11 over
-## 12 by its down exit, a storey under it, the fall at 11's south side; 13 an ordinary river room east of 4. The world
-## draws one storey at a time (MapWindow.window_rooms()), so 12 is not built and 11's fall hangs a storey down into it
-## (wire what's read, package 5; the user, 2026-10-04: "the sheet hangs into the storey that isn't drawn").
 func made_up() -> Array:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), "WATER", {"east": "2"})
@@ -65,10 +43,6 @@ func made_up() -> Array:
 	add_room(map, "11", Vector3i(3, 4, 0), "WATER", {"down": "12"})
 	add_room(map, "12", Vector3i(3, 4, -1), "WATER", {"up": "11"})
 	var overlay := MapOverlay.new()
-	# The drops: since step 2b nothing of the world is raised (no hand `elevation`, no solver), the land is the height; a
-	# made-up land stands 2 DROP higher at the cells of the upper rooms (1, 5, 8, 10), a base well above the sea elsewhere (the
-	# land is read bilinear between the cells' middles, so it ramps over the whole cell and the fall's line, a little either side
-	# of the side, sees about half the step: DROP).
 	var upper: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 4), Vector2i(3, 0), Vector2i(1, 6)]
 	LayoutLand.set_land(map.layout, func(x: int, y: int) -> float: return 3.0 + (2.0 * DROP if Vector2i(x, y) in upper else 0.0))
 	overlay.set_room_entry("1", fall_entry())
@@ -93,7 +67,6 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func synthetic() -> void:
-	# The schema takes what the tool writes and refuses what it never would.
 	check(OverlaySchema.valid_value("waterfall", {"side": "", "partner": "across", "role": "", "basis": "drop", "origin": "reading", "evidence": "x"}),
 		"The schema takes a waterfall on no side")
 	check(not OverlaySchema.valid_value("waterfall", {"side": "", "partner": "down"}), "but not a fall between storeys with no side")
@@ -124,8 +97,6 @@ func synthetic() -> void:
 		for point: Vector3 in fall["profile"]:
 			heights.append("%.2f" % point.y)
 		print("  its profile: %s" % ", ".join(heights))
-		# The made-up land ramps over the whole cell, so past RUN the foot's ground still falls steeply: the line follows it
-		# down to the cell's middle, where it levels (Waterfalls.foot_beyond(), the user 2026-10-25 at 16477).
 		check(float(fall["drop"]) > DROP and float(fall["drop"]) <= 2.0 * DROP + 0.3,
 			"as tall as the drawn ground drops along its line, most of the rooms' step: %.2f" % float(fall["drop"]))
 		check(float(fall["width"]) < Grid.SIZE * 0.85, "narrower than the side: %.2f" % float(fall["width"]))
@@ -160,7 +131,6 @@ func synthetic() -> void:
 				lowest = minf(lowest, point.y)
 			check(absf(highest - lip.y - Waterfalls.LIFT) < 0.2 and absf(lowest - (lip.y - float(fall["drop"]) + Waterfalls.LIFT)) < 0.2,
 				"lying just over the ground from the lip to the foot: %.2f to %.2f" % [highest, lowest])
-			# The left edge, row by row: off the straight line from its first point to its last.
 			var columns: int = Waterfalls.COLUMNS + 1
 			var edge_first: Vector3 = points[0]
 			var edge_last: Vector3 = points[Waterfalls.ROWS * columns]
@@ -171,7 +141,6 @@ func synthetic() -> void:
 				off_line = maxf(off_line, point.distance_to(edge_first.lerp(edge_last, t)))
 			check(off_line > 0.05, "Its edge wanders, no straight line: %.2f" % off_line)
 		if spray != null:
-			# The crash (WaterCrash): one mesh of the crash shader, a few pieces, cut off with distance, at the foot out from the lip.
 			var bounds: AABB = spray.mesh.get_aabb() if spray.mesh != null else AABB()
 			check(spray.mesh != null and spray.visibility_range_end > 0.0 and (spray.material_override as ShaderMaterial).shader == Waterfalls.CRASH_SHADER,
 				"The crash is one mesh of the crash shader, cut off with distance")
@@ -201,7 +170,6 @@ func synthetic() -> void:
 		if not child.is_queued_for_deletion():
 			children += 1
 	check(children == falls.falls.size(), "A node for each fall, and no more: %d" % children)
-	# Built again with nothing changed, each fall keeps its node; a step that keeps the waterfall rooms is no change.
 	var nodes_before: Array = falls.falls.map(func(fall: Dictionary) -> Node: return fall["node"])
 	falls.rebuild()
 	var nodes_after: Array = falls.falls.map(func(fall: Dictionary) -> Node: return fall["node"])
@@ -209,15 +177,14 @@ func synthetic() -> void:
 		"A fall measured as it was keeps its node")
 	check(falls.measured_count == 0, "Built again with the same views, no room is measured afresh: %d" % falls.measured_count)
 	check(not falls.stale(window), "Nothing changed: not stale")
-	# Discovery mode: the fall to a room not entered goes.
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
 	for id: String in ["1", "3", "5", "7", "8", "9", "10", "11", "12"]:
 		knowledge.record_visit(map, id, "live")
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	await frames(3)
 	check(falls.falls_of("1").is_empty() and falls.falls.size() == 2, "No fall into a room not entered: %d" % falls.falls.size())
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
 	check(falls.falls.size() == 3, "The mode off draws it again")
 	window.details_shown = false
@@ -253,7 +220,6 @@ func real_map(map_path: String, census: bool) -> void:
 	ids.sort()
 	var visit: Array = ids
 	if not census:
-		# A few: the readings' tops and feet of named falls, and the first listed.
 		visit = []
 		for id: String in ids:
 			var name: String = str(catalogue.rooms[id].get("name", ""))

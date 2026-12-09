@@ -41,11 +41,15 @@ func run() -> void:
 	if ledges.is_empty() and not give_shell():
 		done(1)
 		return
-	if not FileAccess.file_exists(BakeFolder.named(FrontStairs.NAME)):
-		push_error("bake_ways: %s has no %s (the edge step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairs.NAME])
+	if not FileAccess.file_exists(BakeFolder.baking(FrontStairsRead.NAME)):
+		push_error("bake_ways: %s has no %s (the layout step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		done(1)
 		return
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, not ledges.is_empty(), "", true)
+	var table: Dictionary = BakeLoad.edge_table()
+	if table.is_empty():
+		done(1)
+		return
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, not ledges.is_empty(), "", true, [], table)
 	if not laid.error.is_empty():
 		push_error(laid.error)
 		done(1)
@@ -59,17 +63,18 @@ func run() -> void:
 		done(seat_ground(laid.catalogue, laid.overlay, out, started))
 		return
 	var counts: Dictionary = {}
-	var ends: Dictionary = records(laid.catalogue, laid.overlay, counts)
-	var sides: Variant = _sides(counts)
-	if sides == null:
+	var doc: Dictionary = file_of(laid.catalogue, laid.overlay, table, counts)
+	var ends: Dictionary = doc["ends"]
+	var sides: Dictionary = doc["sides"]
+	var refused: PackedStringArray = refused_ends(laid.catalogue, ends)
+	for line: String in refused:
+		push_error("bake_ways: %s" % line)
+	if not refused.is_empty():
+		done(4)
+		return
+	if not write_gzip(out, doc):
 		done(1)
 		return
-	if not write_gzip(out, {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends, "sides": sides}):
-		done(1)
-		return
-	# FIX.795 step 5: a way down whose plate holds no opening, not even the small kind's (WayRules.fit_on_plate()), is a bake error with
-	# its room named, never a spot at the plate's middle (the file is written first, for the rooms to be looked at).
-	# Each is named; past the ceiling (RATCHET, only falls: FIX.731 grows those plates) the bake stops.
 	var nowhere: PackedStringArray = unfitted(ends)
 	var most: int = unfit_ceiling()
 	for line: String in nowhere:
@@ -87,10 +92,30 @@ func run() -> void:
 	var by: PackedStringArray = []
 	for key: Variant in keys:
 		by.append("%s %d" % [key, counts[key]])
-	var side_rows: int = ((sides as Dictionary)["rows"] as Dictionary).size()
+	var side_rows: int = (sides["rows"] as Dictionary).size()
 	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
 		(Time.get_ticks_msec() - started) / 1000.0])
 	done(0)
+
+static func refused_ends(catalogue: MapCatalogue, ends: Dictionary) -> PackedStringArray:
+	var refused: PackedStringArray = []
+	for id: String in ends:
+		var exits: Dictionary = catalogue.exits_of(id) if catalogue.rooms.has(id) else {}
+		var own: Dictionary = ends[id]
+		for direction: String in own:
+			var end: Dictionary = own[direction]
+			if not exits.has(direction):
+				refused.append("room %s: an end %s where the room has no exit %s" % [id, direction, direction])
+			elif not end.has("at") or (end["at"] as Array).size() < 2:
+				refused.append("room %s: its way %s has no spot" % [id, direction])
+			elif str(end.get("way", "")).is_empty() and not bool(end.get("arrow", false)):
+				refused.append("room %s: its way %s has no kind" % [id, direction])
+			elif end.has("column") and str(end["column"]) != str(end.get("far", "")):
+				refused.append("room %s: its way %s stands in the column of %s, not of its far room %s" % [id, direction, end["column"], end.get("far", "")])
+	return refused
+
+static func file_of(catalogue: MapCatalogue, overlay: MapOverlay, table: Dictionary, counts: Dictionary) -> Dictionary:
+	return {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": records(catalogue, overlay, counts), "sides": _sides(table, counts)}
 
 static func write_gzip(out: String, doc: Dictionary) -> bool:
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
@@ -103,7 +128,7 @@ static func write_gzip(out: String, doc: Dictionary) -> bool:
 	return true
 
 static func seat_ground(catalogue: MapCatalogue, overlay: MapOverlay, out: String, started: int) -> int:
-	var surface: GroundHeight.WorldSurfaceScript = catalogue.layout.ground.surface
+	var surface: GroundHeight.WorldSurfaceScript = catalogue.layout.ground.land.surface
 	if surface == null or not surface.ledges_shipped:
 		push_error("bake_ways: --seat=ground needs the folder's ledges.json, the world bake's after the notch: %s" % BakeFolder.folder())
 		return 1
@@ -143,28 +168,20 @@ static func give_shell() -> bool:
 		WayRules.shell_rooms[str(id)] = true
 	return true
 
-## The "sides" section (FIX.794): {"schema", "rows": {edge key: row}} of every way through a side, as the edge step decided it (WaySides' rows()
-## in bake/steps/bake_edges.gd, edges.json.gz "sides") and carried here unchanged for the game (WayRecords.sides()); nothing is decided here.
-## The edge table --edges names (BakeFolder's when not given); null, said, where there is none or it has no sides. `counts` gets the rows by
-## kind ("side " first).
-static func _sides(counts: Dictionary) -> Variant:
-	var path: String = BakeLoad.argument("edges")
-	if path.is_empty():
-		path = BakeFolder.named("edges.json.gz")
-	if not FileAccess.file_exists(path):
-		push_error("bake_ways: no edge table at %s (--edges=)" % path)
-		return null
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	var table: Variant = JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if path.ends_with(".gz") \
-			else bytes.get_string_from_utf8())
-	if not table is Dictionary or not (table as Dictionary).get("sides") is Dictionary:
-		push_error("bake_ways: %s has no sides section (an edge table older than FIX.793 S3: bake the edges again)" % path)
-		return null
-	var sides: Dictionary = (table as Dictionary)["sides"]
-	for row: Variant in (sides.get("rows", {}) as Dictionary).values():
-		var kind: String = "side " + str((row as Dictionary).get("kind", ""))
+static func _sides(table: Dictionary, counts: Dictionary) -> Dictionary:
+	var sides: Dictionary = (table["sides"] as Dictionary).duplicate()
+	var rows: Dictionary = {}
+	for key: Variant in (sides.get("rows", {}) as Dictionary):
+		var row: Dictionary = (sides["rows"][key] as Dictionary).duplicate()
+		for prose: String in PROSE:
+			row.erase(prose)
+		rows[key] = row
+		var kind: String = "side " + str(row.get("kind", ""))
 		counts[kind] = int(counts.get(kind, 0)) + 1
+	sides["rows"] = rows
 	return sides
+
+const PROSE: Array[String] = ["by", "disagree"]
 
 ## The ceiling of ways down no plate holds (`most.plate_nowhere`): it only falls, by the user's word up (AGENTS.md, Verify).
 const RATCHET: String = "res://tests/way_plate_ratchet.json"
@@ -192,22 +209,28 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictio
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key: Variant in ids:
 		var id: String = str(key)
-		var front: Dictionary = FrontStairs.records_of(catalogue, id)
+		var front: Dictionary = FrontStairsRead.records_of(catalogue, id)
 		var own: Dictionary = front.duplicate(true)
 		for direction: String in front:
 			var named: String = str((front[direction] as Dictionary).get("placed_by", ""))
 			counts[named] = int(counts.get(named, 0)) + 1
 		var exits: Dictionary = catalogue.exits_of(id)
 		var shown: Dictionary = WayRules.placed_ways(catalogue, overlay, id, [], cache)
+		var anchors: Dictionary = {}
 		for direction: String in ["up", "down"]:
-			if not exits.has(direction) or front.has(direction):
+			if not exits.has(direction):
 				continue
-			var anchor: Dictionary = shown.get(direction, {})
+			var anchor: Dictionary = WayRecords.decode(front[direction], direction) if front.has(direction) else shown.get(direction, {})
 			if anchor.is_empty():
 				anchor = (WayRules.placed_ways(catalogue, overlay, id, [direction], cache) as Dictionary).get(direction, {})
-			if anchor.is_empty():
+			if not anchor.is_empty():
+				anchors[direction] = anchor
+		var kept: Array[Rect2] = WayRecords.kept_of(anchors)
+		for direction: String in anchors:
+			if front.has(direction):
 				continue
-			own[direction] = WayRecords.encode(direction, anchor)
+			var anchor: Dictionary = anchors[direction]
+			own[direction] = WayRecords.encode(direction, anchor, kept)
 			own[direction]["room_name"] = str(catalogue.rooms[id].get("name", ""))
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			own[direction]["far"] = far

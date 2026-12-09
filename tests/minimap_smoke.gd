@@ -78,7 +78,7 @@ func run() -> void:
 	map.rooms["2"]["fields"]["mobflag"] = ["SHOP"]
 	# Three named spaces: a hall of two rooms, a place with a long name north of it, and a hut whose
 	# name would lie across both.
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"hall": {"name": "The Hall", "rooms": ["3", "4"], "front": "1 south", "origin": "hand"},
 		"a_long": {"name": "The Long Gallery of the Very Far North", "rooms": ["5"], "front": "1 north", "origin": "hand"},
 		"b_hut": {"name": "A Hut", "rooms": ["0"], "front": "1 west", "origin": "hand"},
@@ -182,15 +182,15 @@ func water_checks() -> void:
 		"the land is its ground lightened: %s" % minimap.look("w0")["colour"])
 	for index: int in range(1, terrains.size()):
 		var colour: Color = minimap.look("w%d" % index)["colour"]
-		check(colour == Minimap.WATERS[terrains[index]], "%s is drawn in its own colour: %s" % [terrains[index], colour])
+		check(colour == HudStyle.ink(null, Minimap.WATER_TOKENS[terrains[index]]), "%s is drawn in its own colour: %s" % [terrains[index], colour])
 		check(colour.b > colour.g and colour.g > colour.r and colour.b - colour.r > 0.15,
 			"and it is blue: %s" % colour)
-	check(minimap.look("wood")["colour"] == Minimap.WATERS["WATER"], "a river in a region with a ground of its own is blue too")
-	var deep: Color = Minimap.WATERS["WATER"]
-	check(Minimap.WATERS["UNDERWATER"].get_luminance() < deep.get_luminance()
+	check(minimap.look("wood")["colour"] == HudStyle.ink(null, &"map_water"), "a river in a region with a ground of its own is blue too")
+	var deep: Color = HudStyle.ink(null, &"map_water")
+	check(HudStyle.ink(null, &"map_underwater").get_luminance() < deep.get_luminance()
 		and deep.get_luminance() < minimap.look("w0")["colour"].get_luminance()
-		and deep.get_luminance() < Minimap.WATERS["SHALLOW"].get_luminance()
-		and deep.get_luminance() < Minimap.WATERS["RAPIDS"].get_luminance(),
+		and deep.get_luminance() < HudStyle.ink(null, &"map_shallow").get_luminance()
+		and deep.get_luminance() < HudStyle.ink(null, &"map_rapids").get_luminance(),
 		"deep water is darker than the land, the shallows and rapids, and the way under it darker still")
 	minimap.queue_free()
 
@@ -513,8 +513,8 @@ func behind_checks(minimap: Minimap) -> void:
 	var step: float = minimap.cell_size()
 	check(behind_ground.visible and behind_lines.visible and behind_ground.get_index() < behind_lines.get_index()
 		and behind_lines.get_index() < ground.get_index(), "on z 1, z 0 is drawn behind, on two layers under the level's")
-	check(behind_ground.modulate == Minimap.BEHIND and Minimap.BEHIND.r < 1.0 and Minimap.BEHIND.a < 1.0
-		and behind_lines.modulate == Minimap.BEHIND, "dimmed: %s" % behind_ground.modulate)
+	check(behind_ground.modulate == HudStyle.ink(null, &"map_behind") and HudStyle.ink(null, &"map_behind").r < 1.0 and HudStyle.ink(null, &"map_behind").a < 1.0
+		and behind_lines.modulate == HudStyle.ink(null, &"map_behind"), "dimmed: %s" % behind_ground.modulate)
 	var tiles_behind: Dictionary[Vector3i, Array] = minimap.tiles_behind()
 	var all_main: bool = not tiles_behind.is_empty()
 	for place: Vector3i in tiles_behind:
@@ -598,7 +598,7 @@ func mine_checks(path: String) -> void:
 	var world := MapCatalogue.new()
 	check(world.load_map(path), world.error)
 	var visuals := MapOverlay.new()
-	check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
+	check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 	if not world.rooms.has("744"):
 		check(false, "the map has no room 744")
 		return

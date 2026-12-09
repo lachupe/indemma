@@ -276,7 +276,7 @@ static func place_extent(window: MapWindow, id: String) -> Rect2:
 	var storey: int = layout.storey_of(id)
 	var rooms: Array[String] = []
 	if miniature_place(window, id):
-		for member: String in SpaceNesting.members_of(layout, layout.space_of(id)):
+		for member: String in SpaceRead.members_of(layout, layout.space_of(id)):
 			if layout.realised(member) and layout.storey_of(member) == storey:
 				rooms.append(member)
 	elif instance_place(window, id):

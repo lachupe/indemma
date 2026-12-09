@@ -25,11 +25,11 @@ var border_ways: Dictionary[String, Dictionary] = {}
 ## The rooms with a way on a side drawn as a ledge or left as a slope (docs/current/ground-and-ways.md, "Ways up and down"), from `border_ways` (LayoutLand.apply_elevation()):
 ## asking a room that has none (RoomFacts.climb_side(), once per side of every room of the ground) costs one lookup.
 var ledge_rooms: Dictionary[String, bool] = {}
-## The rivers the paths run on (package P6), registered with `paths`, never lazily: LayoutLand.facing_in() reads them on
-## worker threads. An UNDER record's bridge with no river room under it -> [a, b] (LayoutLand.waters_under()), and a
-## W-river record's free cells -> its first water room (LayoutLand.river_cell()). Read only while paths_drawn.
+## The rivers the paths run on (package P6), registered with `paths`, never lazily: LandRead.facing_in() reads them on
+## worker threads. An UNDER record's bridge with no river room under it -> [a, b] (MapLayout.waters_under()), and a
+## W-river record's free cells -> its first water room (MapLayout.river_cell()). Read only while paths_drawn.
 var under_paths: Dictionary[String, Array] = {}
 var river_cells: Dictionary[Vector3i, String] = {}
-## The words of the banks and the ways, compiled from the settings on first use (LayoutLand.waters_under()).
+## The words of the banks and the ways, compiled from the settings on first use (MapLayout.waters_under()).
 var bank_words: RegEx = null
 var way_words: RegEx = null

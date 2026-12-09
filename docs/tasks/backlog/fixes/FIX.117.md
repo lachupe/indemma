@@ -52,7 +52,7 @@ The following is dated source material; the triage above and current decisions/c
 
 Checked, nothing changed. The Pony's model stands as built: house:mume:15496063 in data/overlays/spaces.json, `model`
 res://assets/town/meshy-mannish/Prancing_Pony_Inn.glb, no shift, centred over its five rooms.
-- (a) the porch: a hand's `model_shift` exists since this record was written (src/shared/map/layout_placement.gd:451,
+- (a) the porch: a hand's `model_shift` exists since this record was written (bake/layout/layout_placement.gd:451,
   src/runtime/world/local_space_root.gd:821; the Bree East Gate's tower uses [4, 0]), so the model can be moved east towards
   the door room without code. As written in (a), the whole 9.6 east puts the model into the Towering Stable (117613);
   a part of it moves the porch only part of the way. The user's call: shift (and how far, overlap accepted or not),

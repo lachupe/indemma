@@ -1,0 +1,240 @@
+import os
+import sys
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake.edges import houses  # noqa: E402
+from bake.model_pool import godot_hash  # noqa: E402
+from bake.sides import door_models  # noqa: E402
+from tests.test_edges_doors import piece, way, world  # noqa: E402
+
+HALL = "res://made-up/hall.glb"
+BARN = "res://made-up/barn.glb"
+FRONT = {"room": "1", "dir": "east", "to": "2", "door": True}
+POOL = {"cabin_a": {"path": "res://made-up/cabin_a.glb", "entrance": {"looks": ["cabin"]}},
+        "cabin_b": {"path": "res://made-up/cabin_b.glb", "entrance": {"looks": ["cabin"]}},
+        "cabin_c": {"path": "res://made-up/cabin_c.glb", "entrance": {"looks": ["cabin"]}},
+        "mill_a": {"path": "res://made-up/mill_a.glb", "entrance": {"looks": ["mill"]}},
+        "chapel_a": {"path": "res://made-up/chapel_a.glb", "entrance": {"looks": ["chapel"]}}}
+
+
+EVERY_FACE = ["back", "front", "left", "right"]
+ONE_DOOR = "res://made-up/cabin_a.glb"
+THROUGH = "res://made-up/cabin_b.glb"
+DOORWAYS = {ONE_DOOR: ["front"], THROUGH: ["back", "front"], "res://made-up/cabin_c.glb": ["front"]}
+
+
+def installed(path, project=None):
+    return path.startswith("res://made-up/")
+
+
+def stood(step, rooms, key="", front=None):
+    for rid in rooms:
+        piece(step, rid).update(house=list(rooms), house_key=key, house_front=dict(front or {}))
+
+
+def town(count, hand=None, said=None, names=None):
+    rooms = {str(n): {} for n in range(1, count + 1)}
+    for n in range(1, count):
+        rooms[str(n)]["east"] = way([str(n + 1)])
+        rooms[str(n + 1)]["west"] = way([str(n)])
+    step = world(rooms, [(str(n), "east", str(n + 1)) for n in range(1, count)], said=said, hand=hand)
+    for rid, name in (names or {}).items():
+        step.catalogue.rooms[rid]["name"] = name
+        step.catalogue.rooms[rid]["fields"]["name"] = [name]
+    return step
+
+
+class Made(unittest.TestCase):
+    def setUp(self):
+        for name, stand_in in (("exists", installed), ("pieces", lambda project=None: POOL)):
+            patch = mock.patch.object(door_models, name, stand_in)
+            patch.start()
+            self.addCleanup(patch.stop)
+        patch = mock.patch.object(door_models.model_doors, "doorways", lambda file: DOORWAYS.get(file, EVERY_FACE))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+
+class WhichRoomsAreAHouse(Made):
+    def test_a_room_the_layout_stands_no_house_on_is_no_house_whatever_the_hand_names(self):
+        self.assertEqual(houses.records(town(2, hand={"1": {"house_model": HALL}})), [])
+
+    def test_a_standing_house_with_no_model_is_no_record(self):
+        step = town(2)
+        stood(step, ["1"], "1", FRONT)
+        self.assertEqual(houses.records(step), [])
+
+    def test_a_standing_house_with_a_model_is_one_record_with_its_rooms_model_and_front(self):
+        step = town(2, hand={"1": {"house_model": HALL}})
+        stood(step, ["1"], "1", FRONT)
+        self.assertEqual(houses.records(step), [{"rooms": ["1"], "model": HALL, "front": FRONT}])
+
+    def test_a_house_with_no_way_out_has_no_front(self):
+        step = town(2, hand={"1": {"house_model": HALL}})
+        stood(step, ["1"], "1")
+        self.assertEqual(houses.records(step), [{"rooms": ["1"], "model": HALL}])
+
+    def test_a_building_of_several_rooms_is_one_record(self):
+        step = town(4, hand={"2": {"house_model": HALL}})
+        stood(step, ["2", "3"], "2", FRONT)
+        self.assertEqual(houses.records(step), [{"rooms": ["2", "3"], "model": HALL, "front": FRONT}])
+
+    def test_the_model_of_any_room_of_the_building_is_the_buildings(self):
+        step = town(4, hand={"3": {"house_model": HALL}})
+        stood(step, ["2", "3"], "2")
+        self.assertEqual(houses.records(step), [{"rooms": ["2", "3"], "model": HALL}])
+
+    def test_the_first_room_of_the_plan_that_names_a_model_gives_it(self):
+        step = town(4, hand={"2": {"house_model": BARN}, "3": {"house_model": HALL}})
+        stood(step, ["3", "2"], "2")
+        self.assertEqual(houses.records(step)[0]["model"], HALL)
+
+    def test_two_buildings_side_by_side_are_two_records(self):
+        step = town(4, hand={"1": {"house_model": HALL}, "2": {"house_model": BARN}})
+        stood(step, ["1"], "1")
+        stood(step, ["2"], "2")
+        self.assertEqual([house["model"] for house in houses.records(step)], [HALL, BARN])
+
+    def test_a_legends_home_has_no_building_key_and_is_a_house_of_its_own(self):
+        step = town(3, hand={"1": {"house_model": HALL}, "2": {"house_model": BARN}})
+        stood(step, ["1"])
+        stood(step, ["2"])
+        self.assertEqual([(house["rooms"], house["model"]) for house in houses.records(step)], [(["1"], HALL), (["2"], BARN)])
+
+    def test_the_houses_stand_in_the_order_of_their_rooms_numbers(self):
+        step = town(11, hand={"9": {"house_model": HALL}, "10": {"house_model": BARN}})
+        stood(step, ["9"], "9")
+        stood(step, ["10"], "10")
+        self.assertEqual([house["rooms"] for house in houses.records(step)], [["9"], ["10"]])
+
+
+class WhichModelStands(Made):
+    def house(self, step, rooms=("1",)):
+        stood(step, list(rooms), rooms[0])
+        return houses.records(step)
+
+    def test_a_named_model_whose_file_is_not_installed_is_no_model(self):
+        self.assertEqual(self.house(town(2, hand={"1": {"house_model": "res://nowhere/hall.glb"}})), [])
+
+    def test_a_house_in_place_takes_a_piece_of_the_look_its_words_make_by_its_name(self):
+        step = town(2, hand={"1": {"house_in_place": {"with": "the old mill", "icon": "house"}}}, names={"1": "The Water Mill"})
+        self.assertEqual(self.house(step)[0]["model"], "res://made-up/mill_a.glb")
+
+    def test_the_piece_of_a_pool_is_picked_by_the_buildings_name(self):
+        picked = set()
+        for name in ("a", "b", "c", "d", "e", "f", "g", "h"):
+            step = town(2, hand={"1": {"house_in_place": {"with": name, "icon": "house"}}})
+            pool = sorted(piece_name for piece_name, row in POOL.items() if "cabin" in row["entrance"]["looks"])
+            wanted = POOL[pool[godot_hash(name) % len(pool)]]["path"]
+            self.assertEqual(self.house(step)[0]["model"], wanted, name)
+            picked.add(wanted)
+        self.assertGreater(len(picked), 1)
+
+    def test_the_rooms_of_one_house_in_place_are_read_together(self):
+        said = {"with": "the mill", "icon": "house"}
+        step = town(3, hand={"1": {"house_in_place": said}, "2": {"house_in_place": said}}, names={"2": "The Mill Race"})
+        self.assertEqual(self.house(step, ("1", "2"))[0]["model"], "res://made-up/mill_a.glb")
+
+    def test_a_room_of_another_house_in_place_is_not_read_with_it(self):
+        step = town(3, hand={"1": {"house_in_place": {"with": "the hut", "icon": "house"}},
+                             "2": {"house_in_place": {"with": "the mill", "icon": "house"}}}, names={"2": "The Mill Race"})
+        self.assertIn("cabin", self.house(step)[0]["model"])
+
+    def test_the_icon_of_a_house_in_place_goes_before_its_words(self):
+        step = town(2, hand={"1": {"house_in_place": {"with": "the mill", "icon": "chapel"}}}, names={"1": "The Water Mill"})
+        self.assertEqual(self.house(step)[0]["model"], "res://made-up/chapel_a.glb")
+
+    def test_a_look_with_no_installed_piece_stands_no_model(self):
+        step = town(2, hand={"1": {"house_in_place": {"with": "the barn", "icon": "house"}}}, names={"1": "The Old Barn"})
+        self.assertEqual(self.house(step), [])
+
+    def test_a_named_model_goes_before_a_house_in_place(self):
+        step = town(2, hand={"1": {"house_model": HALL, "house_in_place": {"with": "the mill", "icon": "house"}}})
+        self.assertEqual(self.house(step)[0]["model"], HALL)
+
+    def test_a_dunlendings_named_building_is_a_hut_and_its_name_says_which(self):
+        for name, model in (("A Round Hut", door_models.DUNLAND_HUT), ("The Chieftain's Hall", door_models.DUNLAND_HALL),
+                            ("A Longhouse", door_models.DUNLAND_LODGE)):
+            step = town(2, names={"1": name})
+            step.catalogue.rooms["1"]["fields"]["terrain"] = ["INDOORS"]
+            with mock.patch.object(door_models, "exists", lambda path, project=None: True), \
+                    mock.patch.object(step.people, "kit_culture", lambda rid: door_models.DUNLAND_CULTURE):
+                self.assertEqual(self.house(step)[0]["model"], model, name)
+
+    def test_a_tent_and_a_room_under_the_sky_are_no_hut(self):
+        for name, terrain in (("A Tent by the Hut", "INDOORS"), ("A Round Hut", "FIELD")):
+            step = town(2, names={"1": name})
+            step.catalogue.rooms["1"]["fields"]["terrain"] = [terrain]
+            with mock.patch.object(door_models, "exists", lambda path, project=None: True), \
+                    mock.patch.object(step.people, "kit_culture", lambda rid: door_models.DUNLAND_CULTURE):
+                self.assertEqual(self.house(step), [], name)
+
+    def test_a_house_in_place_goes_before_a_hut(self):
+        step = town(2, hand={"1": {"house_in_place": {"with": "the mill", "icon": "chapel"}}}, names={"1": "A Round Hut"})
+        step.catalogue.rooms["1"]["fields"]["terrain"] = ["INDOORS"]
+        with mock.patch.object(step.people, "kit_culture", lambda rid: door_models.DUNLAND_CULTURE):
+            self.assertEqual(self.house(step)[0]["model"], "res://made-up/chapel_a.glb")
+
+
+class TheRoomsUnderAModel(Made):
+    def test_every_room_of_every_house_is_under_its_houses_model(self):
+        step = town(5, hand={"1": {"house_model": HALL}, "4": {"house_model": BARN}})
+        stood(step, ["1", "2"], "1")
+        stood(step, ["4"], "4")
+        self.assertEqual(houses.models(houses.records(step)), {"1": HALL, "2": HALL, "4": BARN})
+
+    def test_a_room_whose_model_is_its_inside_is_listed_and_no_other(self):
+        step = town(5, hand={"1": {"house_model": HALL}, "2": {"house_inside": True}, "4": {"house_model": BARN}, "5": {"house_inside": True}})
+        stood(step, ["1", "2"], "1")
+        stood(step, ["4"], "4")
+        self.assertEqual(houses.models_inside(houses.parts(step), houses.models(houses.records(step))), ["2"])
+
+    def test_no_house_no_rooms(self):
+        self.assertEqual(houses.models([]), {})
+        self.assertEqual(houses.models_inside(houses.parts(town(2, hand={"1": {"house_inside": True}})), {}), [])
+
+
+class AModelOffersADoorwayOnEveryExit(Made):
+    def house(self, model, front, hand=False):
+        step = town(3, hand={"2": {"house_model": model, "house_model_by_hand": hand}})
+        stood(step, ["2"], "2", front)
+        return step
+
+    def test_a_model_with_a_doorway_on_every_side_its_house_has_an_exit_stands_as_asked(self):
+        front = {"room": "2", "dir": "east", "to": "3", "door": True}
+        self.assertEqual(door_models.standing(self.house(THROUGH, front), "2"), {"model": THROUGH, "front": front, "by": "asked"})
+
+    def test_a_model_short_of_a_doorway_gives_way_to_one_of_its_family_that_has_them(self):
+        front = {"room": "2", "dir": "east", "to": "3", "door": True}
+        found = door_models.standing(self.house(ONE_DOOR, front), "2")
+        self.assertEqual((found["model"], found["front"], found["by"]), (THROUGH, front, "family"))
+
+    def test_a_house_no_model_of_its_family_fits_is_built_of_its_kit(self):
+        step = town(3, hand={"2": {"house_model": "res://made-up/mill_a.glb"}})
+        stood(step, ["2"], "2", {"room": "2", "dir": "east", "to": "3", "door": True})
+        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
+            self.assertEqual(door_models.standing(step, "2")["model"], "")
+            self.assertEqual(houses.records(step), [])
+
+    def test_a_model_is_turned_to_the_exit_before_another_is_taken(self):
+        step = town(2, hand={"2": {"house_model": ONE_DOOR}})
+        stood(step, ["2"], "2", {"room": "2", "dir": "north", "to": "", "door": False})
+        with mock.patch.object(door_models.model_doors, "doorways", lambda file: ["front"]):
+            found = door_models.standing(step, "2")
+        self.assertEqual((found["model"], found["front"]["dir"], found["front"]["to"], found["by"]), (ONE_DOOR, "west", "1", "asked turned"))
+
+    def test_a_hands_model_stands_whatever_its_doorways(self):
+        front = {"room": "2", "dir": "east", "to": "3", "door": True}
+        self.assertEqual(door_models.standing(self.house(ONE_DOOR, front, hand=True), "2")["by"], "hand")
+
+    def test_the_ways_between_a_houses_own_rooms_ask_for_no_doorway(self):
+        step = town(3, hand={"2": {"house_model": ONE_DOOR}})
+        stood(step, ["2", "3"], "2", {"room": "2", "dir": "west", "to": "1", "door": True})
+        self.assertEqual(door_models.standing(step, "2")["model"], ONE_DOOR)
+
+
+if __name__ == "__main__":
+    unittest.main()

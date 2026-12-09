@@ -16,6 +16,7 @@ const NOTIFY_ON: StringName = &"sound_notify_on"
 const MUSIC_FADE: StringName = &"sound_music_fade"
 const TELL: StringName = &"sound_tell"
 const STEPS_ON: StringName = &"sound_steps_on"
+const UI_ON: StringName = &"sound_ui_on"
 const TELL_IDLE: String = "idle"
 const TELL_ALWAYS: String = "always"
 const TELL_NEVER: String = "never"
@@ -23,7 +24,7 @@ const LEVELS: Array[StringName] = [MASTER, MUSIC, AMBIENCE, EFFECTS, NOTIFY]
 const DEFAULTS: Dictionary[StringName, Variant] = {
 	MASTER: 0.7, MUSIC: 0.5, AMBIENCE: 0.6, EFFECTS: 0.8, NOTIFY: 0.7,
 	MUTE: false, MUSIC_ON: true, AMBIENCE_ON: true, EFFECTS_ON: true, NOTIFY_ON: true, MUSIC_FADE: 25.0,
-	TELL: TELL_IDLE, STEPS_ON: true,
+	TELL: TELL_IDLE, STEPS_ON: true, UI_ON: true,
 }
 const TELLS: PackedStringArray = [TELL_IDLE, TELL_ALWAYS, TELL_NEVER]
 const RANGES: Dictionary[StringName, Vector2] = {MUSIC_FADE: Vector2(10.0, 60.0)}

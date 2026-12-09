@@ -136,9 +136,9 @@ static func surround_holes() -> Array[Dictionary]:
 	var rects: Array[Rect2] = group_rects()
 	for index: int in range(4):
 		var made: Dictionary = envelope(ORDER[index], [])
-		holes.append({"rect": rects[index], "floor": 0.0, "sky": RoomSky.UNDERGROUND, "reach": REACH, "dark": true,
+		holes.append({"rect": rects[index], "floor": 0.0, "sky": SkyRule.UNDERGROUND, "reach": REACH, "dark": true,
 			"side_reach": PlaceEnvelope.side_reaches(made, REACH), "recesses": PlaceEnvelope.recesses_of(rects[index], made)})
-	holes.append({"rect": TUNNEL, "floor": 0.0, "sky": RoomSky.UNDERGROUND})
+	holes.append({"rect": TUNNEL, "floor": 0.0, "sky": SkyRule.UNDERGROUND})
 	return holes
 
 func check_builder() -> void:
@@ -394,7 +394,7 @@ func check_surround() -> void:
 	rects.append(TUNNEL)
 	check(rock != null and faces_over(rock.get_faces(), rects) == 0, "and no rock over a room")
 	# A room not of a place: the surround as ever (a plain hole's face a step out).
-	var plain := SurroundField.new([{"rect": TUNNEL, "floor": 0.0, "sky": RoomSky.UNDERGROUND}] as Array[Dictionary], look, 5)
+	var plain := SurroundField.new([{"rect": TUNNEL, "floor": 0.0, "sky": SkyRule.UNDERGROUND}] as Array[Dictionary], look, 5)
 	plain.sample(Vector2(-8.0, -32.0 - InstanceSurround.FACE - 6.0))
 	check(plain.s_height >= InstanceSurround.ROCK_EDGE - InstanceSurround.ROCK_ROUGH, "A room of no place keeps its rock: %.2f" % plain.s_height)
 
@@ -489,6 +489,11 @@ func check_explorer() -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
+	var baked_folder: String = BakedFixture.folder_for("place_envelope")
+	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
+	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
+
+func explore(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
@@ -503,7 +508,6 @@ func check_explorer() -> void:
 	app.navigator.request_room("10", true)
 	await settle_scene()
 	check(window.active_frame == &"inst:cave", "In the cavern the window draws the instance: %s" % window.active_frame)
-	# The sides: between the cavern's rooms wide, toward the tunnel as it was.
 	var view: MapRoomView = window.views.get("10", null)
 	check(view != null and view.wide_sides.size() == 4, "The north-west room is built")
 	if view != null and view.wide_sides.size() == 4:
@@ -512,9 +516,6 @@ func check_explorer() -> void:
 		check(not view.wide_sides[Grid.SIDES.find("north")], "and the side toward the tunnel stays walled: %s" % [view.wide_sides])
 	var tunnel: MapRoomView = window.views.get("20", null)
 	check(tunnel != null and not tunnel.wide_sides[Grid.SIDES.find("south")], "The tunnel's side toward the cavern stays as it was")
-	# One floor: no wall between the cavern's rooms, none on a side with no way out (its near wall is the surround's rock,
-	# its rim the apron); the side with the way to the tunnel as it was; the north-east room's door east a boulder
-	# closing a mouth in the rock, its exit still an exit.
 	for id: String in CAVERN:
 		var room: MapRoomView = window.views.get(id, null)
 		check(room != null, "The cavern's room %s is built" % id)
@@ -523,8 +524,6 @@ func check_explorer() -> void:
 		for side: int in range(4):
 			var pieces: int = wall_pieces(room, side)
 			if id == "10" and Grid.SIDES[side] == "north":
-				# As it is without the envelope: what MapPresentation.boundary() makes of a way between two rooms under
-				# rock (a passage, open floor), its way open.
 				var today: Dictionary = MapPresentation.boundary(app.catalogue, app.overlay, id, side)
 				check(room.open_sides[side] and room.boundary_styles[side] == str(today["kind"]),
 					"%s's side to the tunnel is as it was: %s, today's %s" % [id, room.boundary_styles[side], today["kind"]])
@@ -532,8 +531,6 @@ func check_explorer() -> void:
 				check(room.boundary_styles[side] == "rock" and room.mouth_sides[side] and "east" in room.doors,
 					"13's east door is a mouth in the rock (its boulder is WayObject's, from the bake's row): %s, mouth %s, doors %s" % [room.boundary_styles[side], room.mouth_sides[side], room.doors])
 				check(MapPresentation.visible_exit(app.catalogue.exits_of("13").get("east", {})), "and the way east is still an exit")
-				# The side's walls not raised to the unseen top and lit to a straight top under the black (the user's second look,
-				# 2026-10-16). Its door's leaf is its WayObject's (FIX.794, way_object_smoke).
 				var wall_top: float = -INF
 				for piece: Node in room.wall_groups[side].find_children("*", "MeshInstance3D", true, false):
 					var shape := piece as MeshInstance3D
@@ -546,16 +543,12 @@ func check_explorer() -> void:
 	if back_cave != null:
 		var west: int = Grid.SIDES.find("west")
 		check(back_cave.mouth_sides[west] and back_cave.boundary_styles[west] == "rock", "The Back Cave's copy of the side agrees: %s" % back_cave.boundary_styles[west])
-		# Its walls are the bake's (SideDraw, FEAT.67; no bake on this made-up map): the bake's own decision is asked.
 		check(not KitFace.of(app.catalogue, app.overlay, "14", Grid.SIDES.find("north")).is_empty(), "and a room of no place keeps its walls")
-	# Over a side open onto the apron the ceiling runs on into the dark, no cave mouth's droop and face of rock.
 	var corner: MapRoomView = window.views.get("11", null)
 	if corner != null:
 		var outline: Dictionary = RoomCeiling.outline_of(app.catalogue, app.overlay, "11", corner.boundary_styles)
 		check(not (outline.get("sides", []) as Array).has(RoomCeiling.MOUTH) and bool(outline.get("unseen", false)),
 			"The south-west room's ceiling is unseen and has no mouth on its open sides: %s" % [outline.get("sides", [])])
-	# The dark overhead: the place's one canopy with the ceilings, no flat sheet nor veil of a room of it; the tunnel's
-	# ceiling as ever.
 	window.roofing.set_ceilings(true)
 	envelope_node.process_frame_work()
 	for id: String in CAVERN:
@@ -575,7 +568,6 @@ func check_explorer() -> void:
 	envelope_node.process_frame_work()
 	check(envelope_node.canopies.size() == 1 and not envelope_node.canopies.values()[0].visible, "and goes with them (the orbit camera's view)")
 	check(envelope_node.brows.size() == 1 and not envelope_node.brows.values()[0].visible, "the rock over the kept wall too")
-	# The mist veils along the rims only.
 	check(envelope_node.mists.size() == 1, "The place's mist veils stand")
 	if envelope_node.mists.size() == 1:
 		var veils: MeshInstance3D = envelope_node.mists.values()[0]
@@ -593,7 +585,6 @@ func check_explorer() -> void:
 		check(not KitFace.of(app.catalogue, app.overlay, "20", Grid.SIDES.find("north")).is_empty()
 			and not KitFace.of(app.catalogue, app.overlay, "20", Grid.SIDES.find("east")).is_empty(),
 			"and its sides with no way out stand walled (the bake's decision)")
-	# One place, its four rooms, its apron, one light.
 	check(envelope_node.plans.size() == 1, "One place drawn: %s" % [envelope_node.plans.keys()])
 	var plan: Dictionary = envelope_node.plans.values()[0] if envelope_node.plans.size() == 1 else {}
 	var ids: Array = (plan.get("group", []) as Array).map(func(member: Dictionary) -> String: return str(member["id"]))
@@ -622,7 +613,6 @@ func check_explorer() -> void:
 	print("Lamps before the cavern %d, in it %d; dressing %d pieces" % [lights_before, lights_after, envelope_node.piece_count()])
 	check(envelope_node.piece_count() > 0 and envelope_node.piece_count() <= PlaceEnvelope.DRESSING_MOST,
 		"The dressing under its cap: %d" % envelope_node.piece_count())
-	# The surround's rock at the reach: sunk beside the cavern, standing past it.
 	var surround: InstanceSurround = window.surround
 	var south_east: Vector3 = window.center("12")
 	var sunk: float = surround.height_at(Vector2(south_east.x + 12.0, south_east.z + 8.0 + 14.0)) - south_east.y
@@ -632,10 +622,9 @@ func check_explorer() -> void:
 	var hall_floor: float = window.center("10").y
 	check(surround.height_at(Vector2(window.center("20").x - 40.0, window.center("20").z - 40.0)) - hall_floor > -100.0,
 		"The surround stands round the tunnel too")
-	# Discovery: only the north-west room of the cavern (and the tunnel) entered.
-	app.catalogue.discovery.configure(app.catalogue, {}, true)
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	for id: String in ["2", "21", "20", "10"]:
-		app.catalogue.discovery.visit(id)
+		DiscoveryPolicy.of(app.catalogue).visit(id)
 	check(not app.catalogue.drawn("11") and not app.catalogue.drawn("13"), "The other rooms of the cavern are not drawn")
 	envelope_node.process_frame_work()
 	envelope_node.finish()
@@ -651,7 +640,7 @@ func check_explorer() -> void:
 		check(not view.open_wide(app.catalogue, app.overlay, {"opening": true}, ["11"])
 			and not view.open_wide(app.catalogue, app.overlay, {"opening": true}, ["13"]),
 			"Its sides toward the rooms not entered stay walled")
-	app.catalogue.discovery.visit("13")
+	DiscoveryPolicy.of(app.catalogue).visit("13")
 	envelope_node.process_frame_work()
 	envelope_node.finish()
 	plan = envelope_node.plans.values()[0] if envelope_node.plans.size() == 1 else {}
@@ -663,7 +652,7 @@ func check_explorer() -> void:
 		var joined: Dictionary = {"opening": true, "kind": "rock"}
 		view.open_to_envelope(app.catalogue, app.overlay, ["13"], joined)
 		check(str(joined["kind"]) == "none" and str(joined.get("envelope", "")) == "joined", "as one floor: %s" % [joined])
-	app.catalogue.discovery.configure(app.catalogue, {}, false)
+	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, false)
 	app.navigator.request_room("2", true)
 	await settle_scene()
 	check(window.active_frame == MapLayout.WORLD and envelope_node.plans.is_empty(), "Back in the field no envelope stands")

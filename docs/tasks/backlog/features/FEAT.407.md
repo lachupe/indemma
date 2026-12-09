@@ -26,7 +26,7 @@ smaller buildings" (8036), white-stone balconies and terraces over the river (80
 (111186). Today: closed plaster walls with one church-like lancet window (`elven_house` kit), grey slate lids.
 
 Owned paths: `src/runtime/rooms/map_roof.gd` (the elven lid's look), `src/shared/map/overlay_schema.gd` (`elven_roof`),
-`src/shared/map/wall_kit_rule.gd` (the new kit, step 2), `data/overlays/regions.json` (region `rivendell`), `assets/wallkits/`
+`bake/rooms/wall_kit_rule.gd` (the new kit, step 2), `data/overlays/regions.json` (region `rivendell`), `assets/wallkits/`
 (the new pieces), `tests/elven_roof_smoke.gd`. Not owned: Rivendell's icon, gate and outside (Cities Icons session, goal A,
 after this lands).
 

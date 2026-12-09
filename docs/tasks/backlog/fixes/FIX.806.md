@@ -35,7 +35,7 @@ Fact and owner: figure.spot (new row in docs/contracts/facts.json; `python3 tool
     DOOR_CLEARANCE 1.5, role spots 1.2, wells + STAIRWELL_CLEARANCE 0.3; WALL_MARGIN 1.0 (room_occupants.gd:42). No road test.
   - keeper at a counter: src/runtime/world/room_mobs.gd:424-432 behind the counter (at - front*(back + COUNTER_GAP 0.7)),
     front only against a wall; src/runtime/features/notable_mobs.gd:446-461 anchors_for() + RoomLayout.keeper_spot
-    (src/shared/map/room_layout.gd:958): always in front (at + front*reach). Same counter, opposite sides.
+    (bake/layout/room_layout.gd:958): always in front (at + front*reach). Same counter, opposite sides.
   - what is taken: room_mobs.gd:521 taken_in() and :537 counters_in(), notable_mobs.gd:466 taken_in() (the miniature-scale fix,
     "the crowd stood in them", only here), room_mobs.gd:561 band_pieces_in() and notable_mobs.gd:502 band_pieces() with
     BAND_PIECE_HEIGHT/RADIUS/WIDEST copied at room_mobs.gd:554-556 and notable_mobs.gd:493-496 ("as the live crowd's").
@@ -43,7 +43,7 @@ Fact and owner: figure.spot (new row in docs/contracts/facts.json; `python3 tool
 - Drift: room_mobs.gd vs notable_mobs.gd 15 lone / 21 lone / 6 together; vs room_occupants_floor.gd 18 / 6 / 3. The miniature
   scale fix and the band pieces' transform landed on one side each.
 - Proposed row: {"id": "figure.spot", "sees": "where a mob or person stands on a room's floor, and a keeper at its counter",
-  "owner": "src/runtime/world/room_occupants_floor.gd:clear_floor + src/shared/map/room_layout.gd:keeper_spot", "readers":
+  "owner": "src/runtime/world/room_occupants_floor.gd:clear_floor + bake/layout/room_layout.gd:keeper_spot", "readers":
   ["src/runtime/world/room_mobs.gd", "src/runtime/features/notable_mobs.gd"], "forbid": [{"pattern":
   "const (BAND_PIECE_HEIGHT|BAND_PIECE_RADIUS|BAND_PIECE_WIDEST|COUNTER_GAP|WALL_MARGIN)\\b", "allow":
   ["src/runtime/features/notable_mobs.gd", "src/runtime/world/room_occupants.gd"], "known": ["src/runtime/world/room_mobs.gd"]},

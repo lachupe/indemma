@@ -17,8 +17,8 @@ a `## Cases to check` table is the exception: its cases
 are rooms the user looks at to decide, not a fix to accept, so it opens at any stage (`accept.py FIX.551`).
 
 The page (template tools/accept/page.html) shows one row per ticket: id, room number (click to copy), room name, the
-request's words and title (a ticket without a captured request, e.g. a FIX, shows the first room its record names,
-`sample_room`), Done / Broken / Skip and a comment (needed for Broken; unmarked counts as Skip). Under a ticket with a
+request's words and title (a ticket without a captured request, e.g. a FIX, shows the first room of its record's newest
+`Capture rooms:` line, else the first room its prose names: `ticket_room`), Done / Broken / Skip and a comment (needed for Broken; unmarked counts as Skip). Under a ticket with a
 `## Cases to check` table (a Markdown table with a `room` column, optionally `name`; every other column is the case's
 description) each case is its own row: the room (click to copy), the name, the description and a comment box. Submit
 writes <storage>/acceptance/YYYY-MM-DD-HHMM.json, appends a line to <storage>/laptop-channel/FROM-LAPTOP.md when that
@@ -105,6 +105,24 @@ def sample_room(text: str) -> tuple[str, str]:
         name = re.sub(r"(?: (?:of|the|in|on|near|under|by|a|an|and))+$", "", (match[3] or "").strip(" ,"))
         return room, name.strip(" ,")
     return "", ""
+
+
+ROOM_LINE = re.compile(r"^Capture rooms?:\s*(.+)$", re.M)
+
+
+def named_rooms(text: str) -> list[str]:
+    named = ROOM_LINE.findall(text)
+    return re.findall(r"\d{1,6}", named[-1]) if named else []
+
+
+def ticket_room(text: str) -> tuple[str, str]:
+    room, name = room_of(request_block(text))
+    if room:
+        return room, name
+    named = named_rooms(text)
+    if named:
+        return named[0], map_names().get(named[0], "")
+    return sample_room(text)
 
 
 _MAP_NAMES: dict[str, str] | None = None
@@ -256,9 +274,7 @@ def build_questions(ids: list[str], root: Path = task_index.ROOT, storage: Path 
         found = questions_of(text)
         if not found.get("items"):
             continue
-        room, name = room_of(request_block(text))
-        if not room:
-            room, name = sample_room(text)
+        room, name = ticket_room(text)
         pictures = [{"path": p, "url": f"/picture/{record['id']}/{n}" if picture_file(p, storage) else ""}
                     for n, p in enumerate(found["pictures"])]
         blocks.append({"id": record["id"], "group": GROUPS.get(record["kind"], record["kind"]),
@@ -294,9 +310,7 @@ def build_rows(ids: list[str], stage: str | None, root: Path = task_index.ROOT) 
     for record in select(task_index.load(root), ids, stage):
         text = (root / record["path"]).read_text()
         request = request_block(text)
-        room, name = room_of(request)
-        if not room:
-            room, name = sample_room(text)
+        room, name = ticket_room(text)
         asked = task_index.asked_user_why(record) if record.get("stage") == PAGE_STAGE else None
         kept = {"request": None, "after": []} if asked else kept_pictures(text)
         rows.append({"id": record["id"], "group": GROUPS.get(record["kind"], record["kind"]),

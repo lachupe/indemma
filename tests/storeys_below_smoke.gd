@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A space's word `below` (OverlaySchema.BELOW, Storeys.below_shown()): "shown", and while the body is in the space its
+# A space's word `below` (OverlaySchema.BELOW, StoreyRead.below_shown()): "shown", and while the body is in the space its
 # storeys under the body's are drawn with it, down to its lowest, so that a shaft is seen down its void (the user on
 # the chasm of Unqalome, 2026-10-07: "the lower rooms are not rendered at all, when you stand high above. Could we try
 # to lift the limitation? May be as a flag for this instance?"). On two made-up caves of three storeys each in the
@@ -73,7 +73,7 @@ func made_up_map() -> MapCatalogue:
 		if space == "shaft":
 			entry["below"] = "shown"
 		spaces[space] = entry
-	map.layout.apply_spaces(SpaceFixture.section(spaces), null, positions)
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section(spaces), null, positions)
 	return map
 
 func frames(count: int) -> void:
@@ -106,7 +106,6 @@ func names(prefix: String, rooms: Array) -> Array[String]:
 	return found
 
 func run() -> void:
-	# The schema.
 	check(OverlaySchema.space_error({"below": "shown"}).is_empty() and OverlaySchema.space_error({"below": "hidden"}).is_empty(),
 		"A space's entry may say below: shown, or hidden")
 	check(not OverlaySchema.space_error({"below": "yes"}).is_empty() and not OverlaySchema.space_error({"below": true}).is_empty()
@@ -123,10 +122,9 @@ func run() -> void:
 		"Their rooms stand on three storeys: %d %d %d" % [layout.storey_of("s-T1"), layout.storey_of("s-M1"), layout.storey_of("s-B1")])
 	var top: int = layout.storey_of("s-T1")
 	var bottom: int = layout.storey_of("s-B1")
-	# The rule.
-	check(Storeys.below_shown(layout, &"shaft") and not Storeys.below_shown(layout, &"cave") and not Storeys.below_shown(layout, MapLayout.WORLD),
+	check(StoreyRead.below_shown(layout, &"shaft") and not StoreyRead.below_shown(layout, &"cave") and not StoreyRead.below_shown(layout, MapLayout.WORLD),
 		"The shaft shows what lies below; the cave and the world do not")
-	check(Storeys.lowest_storey(layout, &"shaft") == bottom, "The shaft's lowest storey is its bottom's (%d)" % bottom)
+	check(StoreyRead.lowest_storey(layout, &"shaft") == bottom, "The shaft's lowest storey is its bottom's (%d)" % bottom)
 
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -136,11 +134,12 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	app.catalogue = map
 	app.overlay = overlay
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	app.window.configure(map, overlay, "s-T1")
 	app.navigator.confirm_room("s-T1", true)
 	await settle_scene()
 	var window: MapWindow = app.window
-	check(RoomSky.sky_of(map, overlay, "s-T1") == RoomSky.UNDERGROUND and RoomSky.sky_of(map, overlay, "c-T1") == RoomSky.UNDERGROUND,
+	check(SkyRule.on(map, overlay).sky("s-T1") == SkyRule.UNDERGROUND and SkyRule.on(map, overlay).sky("c-T1") == SkyRule.UNDERGROUND,
 		"Both caves are under rock, where a storey was drawn alone")
 	check(window.key_storey("s-T1") == bottom and window.key_storey("s-M1") == bottom and window.key_storey("s-B1") == bottom
 		and window.floor_storey("s-T1") == bottom and window.floor_storey("s-M2") == bottom,
@@ -150,7 +149,6 @@ func run() -> void:
 	check(window.surround_storey("s-T1") == top and window.surround_storey("s-M1") == top - 1 and window.surround_storey("c-M1") == layout.storey_of("c-M1"),
 		"The surround is the body's storey's in both")
 
-	# From the top: every storey under it.
 	var all: Array[String] = names("s-", ["T1", "T2", "M1", "M2", "B1", "B2", "B3", "B4"])
 	check(window.active_frame == &"shaft" and drawn() == all, "On the shaft's top the window draws the three storeys, and no fall: %s" % [drawn()])
 	check(window.lowest_storey == bottom and window.surround.level == top, "down to the bottom (%d), the surround round the top storey (%d)" % [
@@ -160,30 +158,26 @@ func run() -> void:
 			(window.views["s-B1"] as Node3D).position.y]
 		check(absf(heights[0] - heights[1] - Grid.LEVEL_HEIGHT) < 0.01 and absf(heights[1] - heights[2] - Grid.LEVEL_HEIGHT) < 0.01,
 			"each a storey's height under the one over it: %s" % [heights])
-		# Picking: the body's storey's floor gives its room, not the one under it.
 		var picked: String = RectIndex.pick(layout, window.active_frame, (window.views["s-T1"] as Node3D).position, window.origin, "s-T1")
 		check(picked == "s-T1", "A press on the top room's floor picks the top room: %s" % picked)
 		print("  note: a press on the bottom room with nothing over it (no land in this test) picks '%s'" % RectIndex.pick(
 			layout, window.active_frame, (window.views["s-B3"] as Node3D).position, window.origin, "s-T1"))
 	print("  count: %d room views drawn from the top, %d nodes under the window" % [drawn().size(), window.get_child_count()])
 
-	# From the middle: the top is not drawn.
 	await go("s-M1")
 	check(drawn() == names("s-", ["M1", "M2", "B1", "B2", "B3", "B4"]), "On the middle storey the top is not drawn, the bottom is: %s" % [drawn()])
 	check(window.surround.level == top - 1 and window.drawn_storey == bottom, "the surround round the middle storey")
 	await go("s-B1")
 	check(drawn() == names("s-", ["B1", "B2", "B3", "B4"]), "On the bottom it is drawn alone: %s" % [drawn()])
-	# Seen from below (2026-10-08). The rule: which room stands under the open shaft.
-	check(Storeys.highest_storey(layout, &"shaft") == top, "The shaft's highest storey is its top's (%d)" % top)
-	check(Storeys.open_above(layout, "s-B4") and not Storeys.open_above(layout, "s-B1") and not Storeys.open_above(layout, "s-B3")
-		and not Storeys.open_above(layout, "s-M1") and not Storeys.open_above(layout, "c-B4"),
+	check(StoreyRead.highest_storey(layout, &"shaft") == top, "The shaft's highest storey is its top's (%d)" % top)
+	check(StoreyRead.open_above(layout, "s-B4") and not StoreyRead.open_above(layout, "s-B1") and not StoreyRead.open_above(layout, "s-B3")
+		and not StoreyRead.open_above(layout, "s-M1") and not StoreyRead.open_above(layout, "c-B4"),
 		"Under the open shaft stands the room the two falls stand over: not one under a room, not one under rock, none in the cave without the word")
 	check((window.views["s-B4"] as MapRoomView).open_over and not (window.views["s-B1"] as MapRoomView).open_over, "and its view knows")
 	check(app.lighting.over_void, "In the shaft the light is the void's (MapLighting.over_void)")
 	check(is_equal_approx(app.lighting.void_floor, layout.ground.stand_height("s-B1")), "its dark begins under the body's floor: %.2f" % app.lighting.void_floor)
-	check(((app.lighting.target(RoomSky.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color).v < 0.08,
+	check(((app.lighting.target(SkyRule.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color).v < 0.08,
 		"and what stands behind the rooms is near black, darker than the rock")
-	# Through the character's eyes the storeys overhead are drawn too, and the room under the shaft has no ceiling.
 	app.camera_controller.set_first_person(true)
 	await settle_scene()
 	check(drawn() == all, "Through the eyes, from the bottom, the storeys overhead are drawn too: %s" % [drawn()])
@@ -206,21 +200,19 @@ func run() -> void:
 	await go("s-T2")
 	check(drawn() == all, "Back on the top the three storeys are drawn again: %s" % [drawn()])
 
-	# Discovery mode: nothing of a room not entered.
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	for seen: String in ["1", "s-T1", "s-T2", "s-M2", "s-B1"]:
-		map.discovery.visit(seen)
+		DiscoveryPolicy.of(map).visit(seen)
 	window.refresh("s-T2")
 	await settle_scene()
 	check(drawn() == names("s-", ["T1", "T2", "M2", "B1"]), "With Discovery mode on only the rooms entered are drawn, on every storey: %s" % [drawn()])
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 	window.refresh("s-T2")
 	await settle_scene()
 	check(drawn() == all, "and off, all again")
 
-	# Without the word: a storey alone, as before.
 	await go("c-T1")
-	check(not app.lighting.over_void and ((app.lighting.target(RoomSky.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color)
+	check(not app.lighting.over_void and ((app.lighting.target(SkyRule.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color)
 		.v >= CaveLight.BACKDROP.v - 0.001, "In the cave without the word the backdrop is no darker than the rock's, as before")
 	check(window.active_frame == &"cave" and drawn() == names("c-", ["T1", "T2"]), "On the cave's top its storey is drawn alone: %s" % [drawn()])
 	check(window.lowest_storey == layout.storey_of("c-T1") and window.surround.level == layout.storey_of("c-T1")

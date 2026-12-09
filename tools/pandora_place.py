@@ -190,7 +190,7 @@ How a room is placed:
    one (lean_path()). Only where there is none the column stands where Pandora draws most of its rooms, and the
    step from `from` is then long. They are placed before the pieces and the derived rooms, so what stands beyond
    `to` is derived from the column's end; a column's rooms are not moved by 7. A column may say its `way`, the kind
-   of stair it is (RoomWays.KINDS: "winding"), written as each room's `ways` for its way up and its way down.
+   of stair it is (WayShape.KINDS: "winding"), written as each room's `ways` for its way up and its way down.
 7. Slopes (`place.slopes`, with `place.heights: "stated"`). The client walks a compass step only between two rooms
    of one storey, and runs the ground between two joined rooms of a storey as a slope whatever their elevations.
    With rule 2 alone a passage that climbs along the ground crosses storeys: a room at z 1 under a floor is a
@@ -2368,7 +2368,7 @@ def build(name, cfg, area, match, mm, keys, pieces=None, storeys=None):
                                                       ', %s in its column' % mm[row['taken_by']]['name'] if row['taken_by'] is not None else '')}
                             for row in placement.leans]
         numbers['in_columns'] = tally['column']
-        # `way` of a column: what its stair is (RoomWays.KINDS), said for every room of it, so that a stair of rooms
+        # `way` of a column: what its stair is (WayShape.KINDS), said for every room of it, so that a stair of rooms
         # alike reads as one stairwell where it passes a floor (Moria's Endless Stair: a winding stair).
         for row, chain in zip(said['columns'], placement.columns):
             if row.get('way'):

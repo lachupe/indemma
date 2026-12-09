@@ -363,6 +363,6 @@ static func drawn_scale(holder: Node3D, layout: MapLayout) -> float:
 	var scale: float = 1.0
 	for id: String in holder.get_meta("rooms", PackedStringArray()):
 		if layout.rooms.has(id):
-			scale = minf(scale, RoomFacts.room_scale(layout, id))
+			scale = minf(scale, MapLayout.room_scale(layout, id))
 	holder.set_meta("drawn_scale", scale)
 	return scale

@@ -45,7 +45,7 @@ func run() -> void:
 	pair(map, "90", 8, ["INDOORS", "A Small Cave"], ["INDOORS", "A Cave"])
 	var overlay := MapOverlay.new()
 	PropsLayerFixture.lay(overlay, map)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 
 	# T11: a corridor and a different room.
 	for side_of: Array in [["10", 2, "End of a Corridor east"], ["11", 0, "Dark Hallway west"]]:

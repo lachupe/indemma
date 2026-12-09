@@ -48,9 +48,9 @@ func run() -> void:
 	var found: Array = []
 	var counts: Dictionary = {}
 	var taken: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
-		if str(record.get("display", "")) != "miniature" or not SpaceEntries.front_stair(record).is_empty():
+		if str(record.get("display", "")) != "miniature" or not SpaceSchema.front_stair(record).is_empty():
 			continue
 		var space := LocalSpaceRoot.new()
 		window.add_child(space)
@@ -62,7 +62,7 @@ func run() -> void:
 		var reason: String = "natural" if space.natural else "under rock"
 		var state: String = "rock" if space.cap != null else ("model" if space.shell != null else ("town, refused" if space.cap_refused() else "none"))
 		counts[state] = int(counts.get(state, 0)) + 1
-		var entry: Dictionary = {"space": str(id), "name": str(record.get("name", "")), "anchor": SpaceEntries.front_room(record), "reason": reason,
+		var entry: Dictionary = {"space": str(id), "name": str(record.get("name", "")), "anchor": SpaceSchema.front_room(record), "reason": reason,
 			"state": state, "town": space.in_town(), "words_rock": space.words_say_rock()}
 		if space.cap != null:
 			var massif: Array = space.cap.get_meta("massif", [])

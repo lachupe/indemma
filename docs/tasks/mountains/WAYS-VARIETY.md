@@ -12,7 +12,7 @@ code, but the current bake ships none). So in the mountains about 9 ways in 10 o
 
 There are two layers. Both run per up/down exit pair.
 
-**A. The kind (`RoomWays`, src/shared/map/room_ways.gd).** It reads the words first, then the door, the CLIMB flag and the terrain.
+**A. The kind (`RoomWays`, bake/ways/room_ways.gd).** It reads the words first, then the door, the CLIMB flag and the terrain.
 - `KINDS` (room_ways.gd:37): stairs, winding, ladder, rope, rope_ladder, trapdoor, slope, climb, tree, hole, water.
   `CLIMBED` (:40) lists the kinds a figure climbs with the clip (ladder, rope, rope_ladder, trapdoor, climb, tree, hole).
   Every other kind is walked.
@@ -28,8 +28,8 @@ There are two layers. Both run per up/down exit pair.
   turns a slope into stone steps in a town, a building, or where the words say "steps/carved/cut".
   `material_for()` (:398) picks wood, rope, bark, stone, rock or earth.
 
-**B. The piece over the ground (`GroundWays`, src/shared/map/height/ground_ways.gd).** It applies when the two rooms stand side by
-side on one frame, within 2.5 cells; `RoomLayout` calls it at src/shared/map/room_layout.gd:317. `choose()` (:550) decides:
+**B. The piece over the ground (`GroundWays`, bake/ground/ground_ways.gd).** It applies when the two rooms stand side by
+side on one frame, within 2.5 cells; `RoomLayout` calls it at bake/layout/room_layout.gd:317. `choose()` (:550) decides:
 - A hand kind maps to a piece through `HAND_PIECES` (:48).
 - The profile is sampled every 0.5 units over the land. A *face* is a stretch steeper than `FACE_GRADE` 1.6 that rises
   at least 1.2.
@@ -206,10 +206,10 @@ Licensing: emaceart (EA03_*) and arcane-workshop pieces need a provenance check 
   - data/props/ways.json: a new `looks` table (look → words regex, culture, terrains, piece family, models).
   - data/props/imported_pieces.json: `way` entries for the new models.
 - Runtime src (the "Optimizations" coordinator's):
-  - src/shared/map/height/ground_ways.gd: `choose()` returns the piece plus a `look`; `between()` keeps its ledge fallback.
+  - bake/ground/ground_ways.gd: `choose()` returns the piece plus a `look`; `between()` keeps its ledge fallback.
   - src/runtime/rooms/ground_way_builder.gd: builders for holds, crack, rope-on-pins, boulder steps, model-laid looks.
   - src/runtime/rooms/room_ways_builder.gd: the shared look picker.
-  - src/shared/map/room_ways.gd: hand `way_looks`.
+  - bake/ways/room_ways.gd: hand `way_looks`.
   - src/shared/map/overlay_schema.gd.
 - Docs: docs/current/ground-and-ways.md.
 

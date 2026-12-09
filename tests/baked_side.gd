@@ -4,10 +4,10 @@ extends RefCounted
 ## reads it, so a smoke checks the pieces the player sees, not a builder's nodes.
 
 ## Every piece of the edge on room `id`'s side `side`, as SidePieces.piece() gives it; empty where the bake has no record for the side.
-static func pieces_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Array[Dictionary]:
+static func pieces_of(catalogue: MapCatalogue, id: String, side: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	# The face's own key where the bake keyed it alone (a way between two frames, FEAT.67 S4c C1), else the edge's: as SideDraw reads it
 	# (SidePieces.key_of()). Read by the edge's key alone, the growth of a way into another frame (1552 east) was not found (FIX.424).
 	var edge_key: String = pieces.key_of(ways, id, side) if pieces != null else ""

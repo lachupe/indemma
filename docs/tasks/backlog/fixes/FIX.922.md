@@ -25,7 +25,7 @@ Count on the world baked before the fix (tools/door_fit.py, read only): 1904 lea
 piece (1106 width and height, 129 also a square leaf in an arch, 73 width only, 35 a kit model in a pack's arch), and 560 in ways with no
 piece, whose opening nobody owns yet.
 
-Fact and owner: new `way.side_opening`, owner src/shared/rooms/way_opening.gd:of (the measured table data/doorway_openings.json,
+Fact and owner: new `way.side_opening`, owner bake/edges/way_opening.gd:of (the measured table data/doorway_openings.json,
 tools/doorway_openings.py; a look's built gate WayOpening.LOOK_CLEAR_*), written once on the edge's `doorway.opening` by KitFace.doorway().
 
 ## Acceptance

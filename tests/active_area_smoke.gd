@@ -41,7 +41,7 @@ func made_up_map() -> MapCatalogue:
 		LayoutOrder.add_room(made, str(120 + i), Vector3i(i, 3, 0), "ROAD", exits)
 	LayoutOrder.add_room(made, "130", Vector3i(6, 3, 0), "FIELD", {})
 	LayoutOrder.add_room(made, "140", Vector3i(9, 9, 0), "INDOORS", {})
-	made.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(made.layout, {}, null, {})
 	LayoutLand.set_land(made.layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
 	return made
 
@@ -54,6 +54,7 @@ func build(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
 func run() -> void:
 	map = made_up_map()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var views: Dictionary[String, MapRoomView] = {}
 	for id: String in map.rooms:
 		views[id] = build(map, overlay, id)

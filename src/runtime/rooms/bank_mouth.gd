@@ -46,9 +46,9 @@ static func applies(map: MapCatalogue, record: Dictionary, entry: Dictionary) ->
 ## {"side": Grid.OFFSETS' index, "sill": units} of the mouth of the way `entry` (applies()): the bake's row; {} where the bake gave none
 ## (every side has an exit: never a mouth on a side with one, the stairwell's drawing stays) or where the world has no `banks` table at all
 ## (refused with one error, nothing drawn in its place).
-static func bank_of(_map: MapCatalogue, entry: Dictionary) -> Dictionary:
+static func bank_of(map: MapCatalogue, entry: Dictionary) -> Dictionary:
 	var room: String = str(entry.get("room", ""))
-	var seats: Variant = WorldPack.cached(BakeFolder.named(CaveMouth.SEATS))
+	var seats: Variant = CaveMouth.seats_of(map)
 	if not (seats is Dictionary and (seats as Dictionary).get(BANKS) is Dictionary):
 		_refuse_old_world()
 		return {}

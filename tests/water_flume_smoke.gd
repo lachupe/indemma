@@ -8,7 +8,7 @@ extends "res://tests/test_support.gd"
 #   - SPIKES: no two joined water points side by side in the flume differ by SPIKE_LEAST or more (bake/tools/water_spikes.py counts them
 #     map-wide);
 #   - STAND: where each room's figure stands (its plate's middle), the water it stands on (WorldSurface.water_sheet_at(), what
-#     GroundHeight.swum_level() reads) is the sheet drawn round it: within SMOOTH of every water point of its sheet within a point (along each axis),
+#     DrawnGround.swum_level() reads) is the sheet drawn round it: within SMOOTH of every water point of its sheet within a point (along each axis),
 #     never over its reach's level by more than RISE_MOST; and the bed under it lies under that water (the bake let it
 #     down under the sheet: water_verdict.sheet_beds()), so the figure swims, neither flying nor standing on a dry bed;
 #   - BANK: on a dry point of 8197's bank, the water stood on is the sheet at its nearest water point, not the reach's level over it.

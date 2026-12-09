@@ -4,7 +4,7 @@ extends RefCounted
 # The one surface query of R.3 (docs/current/ground-and-ways.md, "The surface query", package P1): what a figure, a prop or an item stands on at a
 # point of the world, and whether that is water. surface(x, z, y_hint) gives
 #   ground_y  the drawn ground there in world space: the room's floor as its mesh draws it (ShapedRooms.surface_room():
-#             the shaped rooms' kept grid, GroundHeight.in_room(); a deck over a river where that is nearer the
+#             the shaped rooms' kept grid, DrawnGround.in_room(); a deck over a river where that is nearer the
 #             hint), a level room's floor, or outside every room the land as drawn (LandHeight, the CPU copy of
 #             world_terrain's land_height());
 #   water_y   the water's surface there, NAN where none is painted. Water in a room is painted on its floor (the river
@@ -100,15 +100,15 @@ func surface(x: float, z: float, y_hint: float, water: bool = true) -> Dictionar
 	if room == null:
 		room = level_room(point)
 		if room != null and (room.surfaced or CaveRoomField.of(room) != null) and not room.bridge:
-			# A room the land holds is stood on the land under the point (GroundHeight.in_room(): the land it kept), not
+			# A room the land holds is stood on the land under the point (DrawnGround.in_room(): the land it kept), not
 			# on its level: where the land slopes across the room, figures off its middle floated or sank (BUGHUNT 1.2).
-			# A cave's room, on its shell's floor (GroundHeight.in_room() reads it, FEAT.212), not on its level: what lay on
+			# A cave's room, on its shell's floor (DrawnGround.in_room() reads it, FEAT.212), not on its level: what lay on
 			# the floor of a cave stood up to half a metre in or over the rock drawn (FIX.829).
 			var on: Vector3 = room.global_transform.affine_inverse() * point
-			ground = (room.global_transform * Vector3(on.x, GroundHeight.in_room(room, on), on.z)).y
+			ground = (room.global_transform * Vector3(on.x, DrawnGround.in_room(room, on), on.z)).y
 		elif room != null:
 			# A bridge's own view is walked at its deck, arched where its banks cannot rise (BridgeArch).
-			ground = room.global_position.y + floor_offset(room) + (GroundHeight.deck_lift(room, point) if room.bridge else 0.0)
+			ground = room.global_position.y + floor_offset(room) + (DrawnGround.deck_lift(room, point) if room.bridge else 0.0)
 	if room == null:
 		var at_sea: Dictionary = sea_at(x, z)
 		if not at_sea.is_empty():
@@ -174,7 +174,7 @@ func water_at(room: MapRoomView, at: Vector2) -> String:
 	if not inputs.has("pool") and room.has_meta("pool"):
 		inputs["pool"] = room.get_meta("pool")
 	var margin: float = water_margin(inputs, at)
-	var swum: String = MapPresentation.water_kind(catalogue, room.id) if catalogue != null else ""
+	var swum: String = BakedRooms.word(catalogue, room.id, "water_kind") if catalogue != null else ""
 	var under: bool = room.has_meta("deck")
 	var kind: String
 	var terrain: int = int(inputs.get("terrain_type", -1))
@@ -286,7 +286,7 @@ static func river_margin(inputs: Dictionary, q: Vector2, p: Vector2) -> float:
 	var water_edges: Vector4 = inputs.get("water_edges", Vector4.ZERO)
 	var wander: float = 0.0
 	if land_sides != Vector4.ZERO:
-		wander = footprint_reach(p) if float(inputs.get("land_round", 0.0)) > 0.0 else TerrainFacts.edge_reach(p)
+		wander = footprint_reach(p) if float(inputs.get("land_round", 0.0)) > 0.0 else ReliefMaths.edge_reach(p)
 	var from_side := Vector4(q.x + 8.0, q.y + 8.0, 8.0 - q.x, 8.0 - q.y)
 	for side: int in range(4):
 		var beyond: Vector2 = side_middle(side) / 8.0
@@ -590,15 +590,15 @@ static func marsh_near(grounds: PackedColorArray, q: Vector2) -> float:
 		total += w
 	return share / total if total > 0.0 else 0.0
 
-## ground_warp(): the grounds' lines' bend at the map's point (road_noise() is TerrainFacts.edge_noise()).
+## ground_warp(): the grounds' lines' bend at the map's point (road_noise() is ReliefMaths.edge_noise()).
 static func ground_warp(p: Vector2) -> Vector2:
-	return (Vector2(TerrainFacts.edge_noise(p * 0.07 + Vector2(3.1, 7.7)), TerrainFacts.edge_noise(p * 0.07 + Vector2(11.3, 1.9))) - Vector2(0.5, 0.5)) * 5.0 \
-		+ (Vector2(TerrainFacts.edge_noise(p * 0.23 + Vector2(5.2, 0.4)), TerrainFacts.edge_noise(p * 0.23 + Vector2(17.8, 9.6))) - Vector2(0.5, 0.5)) * 5.0 \
-		+ (Vector2(TerrainFacts.edge_noise(p * 0.8 + Vector2(1.7, 4.4)), TerrainFacts.edge_noise(p * 0.8 + Vector2(8.3, 2.6))) - Vector2(0.5, 0.5)) * 1.6
+	return (Vector2(ReliefMaths.edge_noise(p * 0.07 + Vector2(3.1, 7.7)), ReliefMaths.edge_noise(p * 0.07 + Vector2(11.3, 1.9))) - Vector2(0.5, 0.5)) * 5.0 \
+		+ (Vector2(ReliefMaths.edge_noise(p * 0.23 + Vector2(5.2, 0.4)), ReliefMaths.edge_noise(p * 0.23 + Vector2(17.8, 9.6))) - Vector2(0.5, 0.5)) * 5.0 \
+		+ (Vector2(ReliefMaths.edge_noise(p * 0.8 + Vector2(1.7, 4.4)), ReliefMaths.edge_noise(p * 0.8 + Vector2(8.3, 2.6))) - Vector2(0.5, 0.5)) * 1.6
 
 ## footprint_reach() (edge_wander.gdshaderinc).
 static func footprint_reach(p: Vector2) -> float:
-	return TerrainFacts.edge_reach(p) + FOOTPRINT_SWEEP * smoothstep(0.2, 0.8, TerrainFacts.edge_noise(p * 0.025 + Vector2(-31.0, 11.0)))
+	return ReliefMaths.edge_reach(p) + FOOTPRINT_SWEEP * smoothstep(0.2, 0.8, ReliefMaths.edge_noise(p * 0.025 + Vector2(-31.0, 11.0)))
 
 ## land_past(): how far along the side `side` the point lies past the nearest stretch of it the land lies across.
 static func land_past(inputs: Dictionary, side: int, local: Vector2) -> float:
@@ -701,10 +701,10 @@ func level_room(point: Vector3) -> MapRoomView:
 		# as a bank 3.4 over the river's level (Bend in the River, 7721) was more than half a storey off the level, and a
 		# figure standing on it found no room and swam on the bank's top.
 		if (view.surfaced or CaveRoomField.of(view) != null) and not view.bridge:
-			off = minf(off, absf(view.global_position.y + GroundHeight.in_room(view, view.to_local(point)) - point.y))
-		if view.bridge and view.has_meta(GroundHeight.DECK_ARCH):
+			off = minf(off, absf(view.global_position.y + DrawnGround.in_room(view, view.to_local(point)) - point.y))
+		if view.bridge and view.has_meta(DrawnGround.DECK_ARCH):
 			# An arched deck (BridgeArch) is stood on anywhere from its level up to the arch there.
-			var lift: float = GroundHeight.deck_lift(view, point)
+			var lift: float = DrawnGround.deck_lift(view, point)
 			off = maxf(0.0, maxf(view.global_position.y - point.y, point.y - view.global_position.y - lift))
 		if off < nearest:
 			nearest = off

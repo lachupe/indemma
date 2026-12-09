@@ -57,7 +57,7 @@ var _spaces_sweep: bool = false
 func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void:
 	var layout: MapLayout = window.catalogue.layout
 	var wanted: Dictionary[StringName, bool] = {}
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	spaces_waiting.clear()
 	var at_body: StringName = layout.space_of(window.current) if window.catalogue.rooms.has(window.current) else MapLayout.WORLD
 	for space: StringName in held_spaces(holding):
@@ -85,7 +85,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 			# with that room before, and left waiting it stood a frame without its lids and ground
 			# (tests/spaces_index_smoke.gd).
 			if defer and not rebuilt and str(layout.front_way(space).get("room", "")) != window.current \
-					and not SpaceNesting.within(layout, at_body, space) and not space_stands(space):
+					and not SpaceRead.within(layout, at_body, space) and not space_stands(space):
 				spaces_waiting.append(space)
 				continue
 			root = build_space(space, signature)
@@ -100,7 +100,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 			continue
 		for side: int in doors:
 			# Its way in is this room's side: known once the room is, unless the way is a secret not found.
-			if not window.catalogue.mapped(id) or policy.secret_unknown(window.catalogue, id, MapPresentation.SIDES[side]):
+			if not window.catalogue.mapped(id) or policy.way_unknown(window.catalogue, id, BakedRooms.SIDES[side]):
 				continue
 			var key := StringName("%s|%s|%d" % [doors[side]["space"], id, side])
 			wanted[key] = true
@@ -131,7 +131,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 		for space: StringName in spaces_waiting:
 			var best: int = int(nearest.get(str(layout.front_way(space).get("room", "")), 1 << 30))
 			if layout.miniature_space(space):
-				for room: String in SpaceNesting.members_of(layout, space):
+				for room: String in SpaceRead.members_of(layout, space):
 					best = mini(best, int(nearest.get(room, 1 << 30)))
 			rank[space] = best
 		spaces_waiting.sort_custom(func(a: StringName, b: StringName) -> bool: return rank[a] < rank[b])
@@ -144,7 +144,7 @@ func space_stands(space: StringName) -> bool:
 	if window.views.has(str(layout.front_way(space).get("room", ""))):
 		return true
 	if layout.miniature_space(space):
-		for room: String in SpaceNesting.members_of(layout, space):
+		for room: String in SpaceRead.members_of(layout, space):
 			if window.views.has(room):
 				return true
 	return false
@@ -231,7 +231,7 @@ func space_held_at_rest(space: StringName) -> bool:
 	if resting_pool.resting.has(str(layout.front_way(space).get("room", ""))):
 		return true
 	if layout.miniature_space(space):
-		for room: String in SpaceNesting.members_of(layout, space):
+		for room: String in SpaceRead.members_of(layout, space):
 			if resting_pool.resting.has(room):
 				return true
 	return false
@@ -269,7 +269,7 @@ func flush_resting_spaces() -> void:
 ## nowhere yet: built ahead over the frames after (build_space_ahead()).
 func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 	var layout: MapLayout = window.catalogue.layout
-	var by_room: Dictionary = SpaceNesting.spaces_held_by(layout, frame)["by_room"]
+	var by_room: Dictionary = SpaceRead.spaces_held_by(layout, frame)["by_room"]
 	var here: bool = frame == window.active_frame and storey == window.drawn_storey
 	var kept: Dictionary = {}
 	if not here:
@@ -279,12 +279,12 @@ func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 		kept = entry.state.space_roots
 	var keys: Array[StringName] = []
 	for space: StringName in by_room.get(id, []):
-		if window.catalogue.discovery.space_streamed(window.catalogue, space):
+		if DiscoveryPolicy.of(window.catalogue).space_streamed(window.catalogue, space):
 			keys.append(space)
 	var doors: Dictionary = layout.side_models_of(id)
 	if layout.frame_of(id) == frame:
 		for side: int in doors:
-			if window.catalogue.mapped(id) and not window.catalogue.discovery.secret_unknown(window.catalogue, id, MapPresentation.SIDES[side]):
+			if window.catalogue.mapped(id) and not DiscoveryPolicy.of(window.catalogue).way_unknown(window.catalogue, id, BakedRooms.SIDES[side]):
 				keys.append(StringName("%s|%s|%d" % [doors[side]["space"], id, side]))
 	for key: StringName in keys:
 		if (here and (space_roots.has(key) or resting_spaces.has(key))) or kept.has(key):
@@ -329,7 +329,7 @@ func build_space_ahead() -> bool:
 			var miniature: bool = layout.miniature_space(key)
 			root = LocalSpaceRoot.new()
 			root.window = window
-			root.drawn_signature = drawn_signature(key) if miniature and window.catalogue.discovery.enabled else 0
+			root.drawn_signature = drawn_signature(key) if miniature and DiscoveryPolicy.of(window.catalogue).enabled else 0
 			root.visible = false
 			window.add_child(root)
 			root.configure(window.catalogue, window.overlay, key, window.buildings, window.origin, frame)
@@ -364,7 +364,7 @@ func build_waiting_spaces(fits: Callable, all: bool = false) -> int:
 			continue
 		var standing: bool = all or window.views.has(str(layout.front_way(space).get("room", "")))
 		if not standing and layout.miniature_space(space):
-			for room: String in SpaceNesting.members_of(layout, space):
+			for room: String in SpaceRead.members_of(layout, space):
 				if window.views.has(room):
 					standing = true
 					break
@@ -373,7 +373,7 @@ func build_waiting_spaces(fits: Callable, all: bool = false) -> int:
 			continue
 		spaces_waiting.remove_at(index)
 		var miniature: bool = layout.miniature_space(space)
-		var root: LocalSpaceRoot = build_space(space, drawn_signature(space) if miniature and window.catalogue.discovery.enabled else 0)
+		var root: LocalSpaceRoot = build_space(space, drawn_signature(space) if miniature and DiscoveryPolicy.of(window.catalogue).enabled else 0)
 		root.follow(window.current)
 		built += 1
 	if built > 0:
@@ -402,7 +402,7 @@ func settle_spaces() -> void:
 ## walk of every space of the frame, which was 946 in the world's and about 2-4 ms a step (TODO P.8);
 ## tests/spaces_index_smoke.gd checks the two agree.
 func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.active_frame) -> Array[StringName]:
-	var index: Dictionary = SpaceNesting.spaces_held_by(window.catalogue.layout, frame)
+	var index: Dictionary = SpaceRead.spaces_held_by(window.catalogue.layout, frame)
 	var by_room: Dictionary = index["by_room"]
 	var order: Dictionary = index["order"]
 	var found: Dictionary[StringName, bool] = {}
@@ -411,7 +411,7 @@ func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.a
 			found[space] = true
 	var held: Array[StringName] = []
 	for space: StringName in found:
-		if window.catalogue.discovery.space_streamed(window.catalogue, space):
+		if DiscoveryPolicy.of(window.catalogue).space_streamed(window.catalogue, space):
 			held.append(space)
 	held.sort_custom(func(a: StringName, b: StringName) -> bool: return int(order[a]) < int(order[b]))
 	return held
@@ -420,11 +420,11 @@ func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.a
 ## and whether it and each space nested in it are.
 func drawn_signature(space: StringName) -> int:
 	var layout: MapLayout = window.catalogue.layout
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	var parts: PackedStringArray = ["1" if policy.space_drawn(window.catalogue, space) else "0"]
 	for nested: StringName in RectIndex.spaces_in(layout, space):
 		parts.append("%s=%d" % [nested, int(policy.space_drawn(window.catalogue, nested))])
-	for room: String in SpaceNesting.members_of(layout, space):
+	for room: String in SpaceRead.members_of(layout, space):
 		if window.catalogue.drawn(room):
 			parts.append(room)
 	return hash("|".join(parts))
