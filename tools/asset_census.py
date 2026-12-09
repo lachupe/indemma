@@ -114,7 +114,7 @@ LISTERS = {
     "full_textures": ("src/runtime/render/full_textures.gd", "a model's folder, for the .glb stems beside a picture",
                       "resolver: a model's pictures (stem_) follow the model"),
     "warm_materials": ("src/runtime/render/warm_materials.gd", "src/runtime/world/shaders", "no pack file (shaders are in git)"),
-    "space_rules_load": ("src/shared/map/space_rules_load.gd", "user://cache/spaces", "no pack file (a user cache)"),
+    "space_rules_load": ("bake/layout/space_rules_load.gd", "user://cache/spaces", "no pack file (a user cache)"),
     "quit_exit": ("src/runtime/core/quit_exit.gd", "the pipeline cache", "no pack file"),
 }
 RESOLVERS = {

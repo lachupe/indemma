@@ -161,7 +161,7 @@ func weather_follows_vitals() -> void:
 	weather.free()
 
 func sky_model() -> void:
-	var day: Dictionary = MapLighting.SKIES[RoomSky.OPEN]
+	var day: Dictionary = MapLighting.SKIES[SkyRule.OPEN]
 	var noon: Dictionary = SkyModel.outdoor(day, {})
 	for key: String in ["sun", "ambient", "fog", "lantern", "darkness", "mist"]:
 		check(near(float(noon[key]), float(day[key]), 0.0001), "A clear midday is the old open sky: %s" % key)
@@ -572,10 +572,10 @@ func sky_dome() -> void:
 	check(float(values["darkness"]) > 0.9 and float(values["moon_disc"]) < 0.1, "The Darkness rolls its shroud over the moon")
 	check(float(values["cloud_lamp_light"]) < 0.1, "and nothing lights the clouds under it")
 	# Under a roof, and pulled back to read the map, there is no dome.
-	lighting.sky = RoomSky.UNDERGROUND
+	lighting.sky = SkyRule.UNDERGROUND
 	run_for(lighting, clock, 3.0)
 	check(float(lighting.dome.values["presence"]) < 0.01, "Under rock there is no sky")
-	lighting.sky = RoomSky.OPEN
+	lighting.sky = SkyRule.OPEN
 	run_for(lighting, clock, 3.0)
 	var presence: float = float(lighting.dome.values["presence"])
 	lighting.frame(MapLighting.FAR_ZOOM * 2.0)
@@ -610,10 +610,10 @@ func sky_dome() -> void:
 	run_for(lighting, clock, 2.0)
 	check(float(lighting.dome.values["volume"]) < 0.01, "Reading the map, the flat layer stands in for the volume")
 	lighting.frame(21.0)
-	lighting.sky = RoomSky.UNDERGROUND
+	lighting.sky = SkyRule.UNDERGROUND
 	run_for(lighting, clock, 3.0)
 	check(float(lighting.dome.values["volume"]) < 0.01, "and under rock there is none")
-	lighting.sky = RoomSky.OPEN
+	lighting.sky = SkyRule.OPEN
 	lighting.dome.clouds_wanted = "flat"
 	run_for(lighting, clock, 1.0)
 	check(lighting.dome.material.shader == SkyDome.SHADER and float(lighting.dome.values["volume"]) == 0.0, "Back to flat")
@@ -622,7 +622,7 @@ func sky_dome() -> void:
 	await process_frame
 
 ## A strip of open rooms, x 0 to 5, with floors that take `cover`, and one under a roof.
-func make_ground() -> Array:
+func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "The Shire", roof_at: Array = [1, 1, 0]) -> Array:
 	var catalogue := MapCatalogue.new()
 	var window := MapWindow.new()
 	window.catalogue = catalogue
@@ -630,11 +630,11 @@ func make_ground() -> Array:
 	var shader: Shader = load("res://src/runtime/world/shaders/terrain.gdshader")
 	for x: int in range(6):
 		var id: String = str(100 + x)
-		catalogue.rooms[id] = {"map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"]}}
+		catalogue.index_room({"room_id": id, "server_id": str(9000 + x), "map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"], "terrain": ["FIELD"]}, "exits": {}})
 		catalogue.server_ids[str(9000 + x)] = id
 		var view := MapRoomView.new()
 		view.id = id
-		view.sky = RoomSky.OPEN
+		view.sky = SkyRule.OPEN
 		var surface := MeshInstance3D.new()
 		surface.name = "TerrainSurface"
 		var material := ShaderMaterial.new()
@@ -642,15 +642,16 @@ func make_ground() -> Array:
 		surface.material_override = material
 		RoomGroundFrame.ground_node(view).add_child(surface)
 		window.views[id] = view
-	catalogue.rooms["200"] = {"map_position_enu": [1, 1, 0], "fields": {"area": ["The Shire"]}}
+	catalogue.index_room({"room_id": "200", "server_id": "9200", "map_position_enu": roof_at, "fields": {"area": [roof_area], "terrain": ["INDOORS"]}, "exits": {}})
 	var roofed := MapRoomView.new()
 	roofed.id = "200"
-	roofed.sky = RoomSky.ROOFED
+	roofed.sky = SkyRule.ROOFED
 	var roof_surface := MeshInstance3D.new()
 	roof_surface.name = "TerrainSurface"
 	roof_surface.material_override = ShaderMaterial.new()
 	RoomGroundFrame.ground_node(roofed).add_child(roof_surface)
 	window.views["200"] = roofed
+	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up ground's layout is baked")
 	return [catalogue, window]
 
 func cover_of(window: MapWindow, id: String) -> Vector4:
@@ -706,7 +707,7 @@ func ground_cover() -> void:
 	check(ground.estimate("100") == Vector4.ZERO, "An old report is forgotten")
 	# Rain soaks the ground round the body, and it dries.
 	weather.receive("Char.Vitals", {"weather": "'"})
-	lighting.sky = RoomSky.OPEN
+	lighting.sky = SkyRule.OPEN
 	lighting.mix["rain"] = 1.0
 	for step: int in range(int(GroundCover.SOAK_SECONDS / 0.25) + 4): ground.advance(0.25)
 	check(ground.estimate("100").w > 0.95 and ground.estimate("102").w > 0.95, "Rain soaks the rooms round the body")
@@ -744,14 +745,12 @@ func ground_cover() -> void:
 ## stands in a room takes a dusting of it. Rooms 100 to 104 are the Shire, 105 Bree, here made a cold region; the roofed
 ## room 200 is made Bree too, and moved to stand over 105.
 func roof_snow() -> void:
-	var made: Array = make_ground()
-	var catalogue: MapCatalogue = made[0]
-	var window: MapWindow = made[1]
-	catalogue.rooms["200"]["fields"]["area"] = ["Bree"]
-	catalogue.rooms["200"]["map_position_enu"] = [5, 1, 0]
 	var overlay := MapOverlay.new()
 	overlay.data["regions"]["cold"] = {"snow": 0.8}
 	overlay.data["areas"]["Bree"] = {"region": "cold"}
+	var made: Array = make_ground(overlay, "Bree", [5, 1, 0])
+	var catalogue: MapCatalogue = made[0]
+	var window: MapWindow = made[1]
 	window.overlay = overlay
 	var weather := WeatherState.new()
 	var lighting := MapLighting.new()
@@ -780,14 +779,12 @@ func roof_snow() -> void:
 		"In summer it has little: %.2f" % ground.estimate("105").x)
 	clock.season = "winter"
 	ground.advance(GroundCover.REFRESH + 0.1)
-	# What MUME says of the ground round the character wins over the climate, a clear day included.
 	weather.receive("MMapper.Weather.Ground", {"snow": "none", "frost": "none", "ice": "none", "entered": true,
 		"room": {"serverId": 9005}})
 	ground.advance(0.0)
 	check(ground.estimate("105").x == 0.0, "A report of no snow in the cold region is believed: %.2f" % ground.estimate("105").x)
-	# Snow falling where the body stands lays some on the rooms round it that MUME said nothing of, roofs included.
 	weather.set_preview("snow")
-	lighting.sky = RoomSky.OPEN
+	lighting.sky = SkyRule.OPEN
 	lighting.mix["snow"] = 1.0
 	ground.advance(GroundCover.REFRESH + 0.1)
 	check(ground.estimate("100").x > 0.4 and ground.estimate("101").x > 0.4, "Snow falling round the body settles: %.2f" % ground.estimate("100").x)

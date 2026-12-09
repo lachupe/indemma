@@ -63,7 +63,7 @@ Closed 2026-10-25 by test: catacomb_entrance_smoke (the catacomb is the way down
 
 Updated: 2026-10-14 Europe/Berlin
 Commit: a99b25ad5 and 9eec09290 (the rule without an upward edge) on mume-da/reds-ways (from origin/main 64dd9ba9b)
-Implemented: src/shared/map/room_layout.gd (a way a hand stood a model on is turned to its partner, never the arrow alone); tests/catacomb_entrance_smoke.gd (heights in the room's units)
+Implemented: bake/layout/room_layout.gd (a way a hand stood a model on is turned to its partner, never the arrow alone); tests/catacomb_entrance_smoke.gd (heights in the room's units)
 Validation: catacomb_entrance_smoke alone on adra.xml: before FAIL (5 failures, 47 checks), after ok (56 checks); quick gate on 9eec09290: "quick_gate: PASSED in 381 s" (exit 0; stairs, exit_lines, catacomb_entrance, falls_hand, discovery_city_edges, facing_ways, way_placement, elevation, architecture). The earlier gate on b90a8fe8b with town_sides, buildings, exit_directions and vertical_ways named: those four red, town_sides on 110069 alone, the other three the reds FIX.131 (6894), FIX.162 and FIX.180 (the Bear Market and General 113256) already file, none from this branch
 Next action: look at the ruins of 13328, 13332 and 5586 (now turned to the partner they lead down to) and 3965's in Fornost's slot miniature; then done
 Blockers / unverified: the map is /home/aza/mume/adra.xml of 2026-09-20; not checked on the ThinkPad's map

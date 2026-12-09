@@ -200,7 +200,7 @@ func rows_alone() -> void:
 	var orc: Dictionary = {"id": 5, "name": "a big orc", "type": "npc", "target": "2.orc"}
 	var plain: Dictionary = row(orc)
 	check(plain["name"] == "big orc" and plain["state"] == "" and plain["word"] == "2.orc" and plain["key"] == 5
-		and plain["kind"] == InfoBar.PERSON and plain["colour"] == HudStyle.TEXT,
+		and plain["kind"] == InfoBar.PERSON and plain["colour"] == HudStyle.ink(null, &"text"),
 		"a creature nothing is known of: its bare name, plain, no state, its word at the end: %s" % [plain])
 	check(RoomList.row_text(plain) == "big orc · 2.orc", "a row reads name, state, word: %s" % RoomList.row_text(plain))
 	check(row({"id": 6, "name": "Gandalf", "type": "ally", "target": "gandalf"})["word"] == "" and row({"id": 6, "name": "Gandalf", "type": "ally", "target": "g"})["word"] == "g"
@@ -245,7 +245,7 @@ func rows_alone() -> void:
 	var all: Dictionary = {"name": "a hungry warg", "type": "npc", "fighting": "you", "position": "resting", "mount_name": "pony",
 		"rider_name": "Stolb", "role": "innkeeper"}
 	var states: Array = [
-		[{}, "fighting you", HudStyle.DANGER],
+		[{}, "fighting you", HudStyle.ink(null, &"danger")],
 		[{"fighting": "a black wolf"}, "fighting black wolf", InfoBar.state_colour_of()],
 		[{"fighting": 7, "fighting_name": "big orc"}, "fighting big orc", InfoBar.state_colour_of()],
 		[{"fighting": 7}, "fighting", InfoBar.state_colour_of()],
@@ -267,7 +267,7 @@ func rows_alone() -> void:
 		var state: Array = InfoBar.person_state(mob)
 		check(state[0] == case[1] and (state[1] as Color).is_equal_approx(case[2]) and row(mob)["state"] == case[1],
 			"with %s the one state is \"%s\": %s" % [case[0], case[1], state])
-	check(not HudStyle.DANGER.is_equal_approx(InfoBar.state_colour_of()) and InfoBar.state_colour_of().is_equal_approx(HudStyle.ink(null, &"text_dim")),
+	check(not HudStyle.ink(null, &"danger").is_equal_approx(InfoBar.state_colour_of()) and InfoBar.state_colour_of().is_equal_approx(HudStyle.ink(null, &"text_dim")),
 		"\"fighting you\" alone has the danger colour; every other state is dim")
 	# No bare name: MUME's sentence.
 	var nameless: Dictionary = row({"id": 9, "name": "", "desc": "Someone is standing here, wrapped in a cloak."})
@@ -295,7 +295,7 @@ func rows_alone() -> void:
 		and things[0]["kind"] == InfoBar.THING, "a merged row stands for the first of its things, a container for itself")
 	var dim: bool = true
 	for one: Dictionary in things:
-		dim = dim and one["colour"] == HudStyle.DIM and (one["state_colour"] as Color).a < 1.0
+		dim = dim and one["colour"] == HudStyle.ink(null, &"text_dim") and (one["state_colour"] as Color).a < 1.0
 	check(dim, "the things are dim")
 
 ## The list control by itself: rows of HudStyle.ROW (FIX.452), nothing wrapped, what gives way in a narrow one, the scroll, the
@@ -491,9 +491,9 @@ func in_the_game() -> void:
 	var unexamined: Array = people.rows.map(func(one: Dictionary) -> bool: return app.occupants.unexamined(chars.occupants[one["key"]]))
 	check(marks == unexamined and marks.has(true), "an unexamined creature's row carries the mark, the others not: %s" % [marks])
 	var shades: Array = people.rows.map(func(one: Dictionary) -> Color: return one["colour"])
-	check(shades == [HudStyle.DANGER, HudStyle.WARNING, HudStyle.TEXT, ModeLetters.colour(null, "on"), HudStyle.TITLE, ModeLetters.colour(null, "on"), HudStyle.TEXT],
+	check(shades == [HudStyle.ink(null, &"danger"), HudStyle.ink(null, &"warning"), HudStyle.ink(null, &"text"), ModeLetters.colour(null, "on"), HudStyle.ink(null, &"title"), ModeLetters.colour(null, "on"), HudStyle.ink(null, &"text")],
 		"the orc fighting you red, the other warm (of the other side by its name); the Bree-lander plain (the player's side by the friend rules, but not his own); the group's member and the mount green; the innkeeper gold; the dog plain: %s" % [shades])
-	check(people.rows[0]["state_colour"] == HudStyle.DANGER and (people.rows[1]["state_colour"] as Color).is_equal_approx(HudStyle.DIM),
+	check(people.rows[0]["state_colour"] == HudStyle.ink(null, &"danger") and (people.rows[1]["state_colour"] as Color).is_equal_approx(HudStyle.ink(null, &"text_dim")),
 		"\"fighting you\" in the danger colour, \"resting\" dim")
 	# Round 4: lines that start beside the player's frame stop short of it (InfoBar.set_cover()); the others take the
 	# whole width.
@@ -692,17 +692,17 @@ func in_the_game() -> void:
 		{"id": 72, "name": "a fat merchant", "type": "npc", "desc": "A fat merchant is here, waiting to buy or sell some goods."}]
 	link.feed([[Protocol.ROOM_CHARS_SET, keeper]])
 	await settle(3)
-	check(people.rows[0]["state"] == "innkeeper" and people.rows[0]["colour"] == HudStyle.TITLE and people.rows[1]["state"] == "shopkeeper",
+	check(people.rows[0]["state"] == "innkeeper" and people.rows[0]["colour"] == HudStyle.ink(null, &"title") and people.rows[1]["state"] == "shopkeeper",
 		"with Discovery mode off a keeper has his role from whatever knows it: %s" % present(info))
 	app.profile = {"mode": "explorer"}
 	app.refresh_present()
-	check(app.discovery.discovery_enabled() and people.rows[0]["state"] == "" and people.rows[0]["colour"] != HudStyle.TITLE,
+	check(app.discovery.discovery_enabled() and people.rows[0]["state"] == "" and people.rows[0]["colour"] != HudStyle.ink(null, &"title"),
 		"in Discovery mode an innkeeper known only from the mob database is nobody in particular: %s" % present(info))
-	check(people.rows[1]["state"] == "shopkeeper" and people.rows[1]["colour"] == HudStyle.TITLE,
+	check(people.rows[1]["state"] == "shopkeeper" and people.rows[1]["colour"] == HudStyle.ink(null, &"title"),
 		"one the room's own line says is a shopkeeper has his role")
 	app.trade_windows.state.keeper_answered.emit("Barliman Butterbur", "innkeeper", false, "")
 	await settle(3)
-	check(people.rows[0]["state"] == "innkeeper" and people.rows[0]["colour"] == HudStyle.TITLE,
+	check(people.rows[0]["state"] == "innkeeper" and people.rows[0]["colour"] == HudStyle.ink(null, &"title"),
 		"and the innkeeper has his once MUME has answered him: %s" % present(info))
 	app.profile = {}
 	app.refresh_present()

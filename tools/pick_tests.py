@@ -93,12 +93,13 @@ ALWAYS = ["architecture_smoke", "overlay_source_smoke"]
 # Rule code (ARCH.16 S2): a change to a script RulesHash hashes (its SOURCES), or to rules_hash.gd itself, makes these map-tier
 # tests REQUIRED (named with the picked ones, so a landing runs them), not suggested: a rule edit that moves found.json's
 # output is otherwise caught only by the nightly run.
-RULES_HASH = "src/shared/map/rules_hash.gd"
+RULES_HASH = "bake/layout/rules_hash.gd"
 RULE_TESTS = ["found_fresh_smoke", "found_equivalence_smoke"]
-# The overlay's merge code (PERF.51): a change to a script OverlayCompiled.MERGE_CODE names makes the compiled overlay's
-# contract REQUIRED, as rule code makes the found smokes: a compiled overlay that differs from a fresh merge is read by
-# every test that loads the map, and only this smoke compares the two.
-OVERLAY_COMPILED = "src/shared/map/overlay_compiled.gd"
+MERGE_CODE = {"src/shared/map/overlay_compiled.gd", "src/shared/map/overlay_io.gd", "bake/layout/overlay_bake.gd", "bake/layout/overlay_merge.gd",
+              "src/shared/map/map_overlay.gd", "src/shared/map/overlay_keys.gd", "src/shared/map/overlay_schema.gd",
+              "src/shared/map/space_schema.gd", "src/shared/map/space_ids.gd", "bake/layout/found_layer.gd",
+              "src/shared/map/overlay_provenance.gd", "src/shared/map/room_key.gd", "src/shared/map/map_catalogue.gd",
+              "src/shared/map/prop_names.gd", "src/shared/core/json_file.gd"}
 MERGE_TESTS = ["overlay_compiled_smoke"]
 DEPTH = 2
 NEAREST = 3
@@ -122,12 +123,7 @@ def rule_code_files(root: Path = ROOT) -> set[str]:
 
 
 def merge_code_files(root: Path = ROOT) -> set[str]:
-    """The repository paths of OverlayCompiled.MERGE_CODE, read from the script, plus the script itself."""
-    path = root / OVERLAY_COMPILED
-    if not path.is_file():
-        return set()
-    match = re.search(r"const MERGE_CODE[^=]*=\s*\[(.*?)\]", path.read_text(), re.S)
-    return {OVERLAY_COMPILED} | set(re.findall(r'"res://([^"]+)"', match.group(1) if match else ""))
+    return {path for path in MERGE_CODE if (root / path).is_file()}
 
 
 def git(*args: str) -> str:

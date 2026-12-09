@@ -163,7 +163,7 @@ func in_view(ground: Floor, viewer: Vector3, facing: Vector3, from_eyes: bool, p
 	var s: float = ground.scale
 	for point: Vector3 in points:
 		var towards: Vector3 = point - Vector3(viewer.x, 0.0, viewer.z)
-		check(towards.length() >= (RoomLayout.KEEPER_NEAREST - EPSILON) * s, "%s: %s is no nearer than a keeper (%.2f)" % [where, point, towards.length()])
+		check(towards.length() >= (RoomSpots.KEEPER_NEAREST - EPSILON) * s, "%s: %s is no nearer than a keeper (%.2f)" % [where, point, towards.length()])
 		if from_eyes:
 			check(towards.angle_to(facing) <= RoomOccupants.EYES_LIMIT + 0.001, "%s: %s is in the eyes' view (%.2f rad off)" % [where, point, towards.angle_to(facing)])
 		else:

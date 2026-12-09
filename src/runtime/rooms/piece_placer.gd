@@ -106,7 +106,7 @@ static func landmark_of(dial: Dictionary, stood: Array) -> Node3D:
 	for pair: Array in stood:
 		var holder: Node3D = pair[0]
 		var item: Dictionary = pair[1]
-		if str(item.get("origin", "")) == "seeded" or not RoomProps.kind_of(str(item.get("prop", ""))) in kinds \
+		if str(item.get("origin", "")) == "seeded" or not PropNames.kind_of(str(item.get("prop", ""))) in kinds \
 				or str(item.get("amount", "one")) != "one" or int(item.get("n", 0)) > 1 or item.has("amount_copy"):
 			continue
 		var height: float = MapProps.extent_of(holder).size.y * holder.scale.y

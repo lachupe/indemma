@@ -59,11 +59,11 @@ func _initialize() -> void:
 ## Every way measured: {"rows": [...], "counts": {ways, <bucket>: n ..., "skipped": {why: n}, "by": {"<kind>/<bucket>": n}}}.
 static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var rows: Array[Dictionary] = []
 	var skipped: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var display: String = str(record.get("display", ""))
 		if layout.miniature_space(id):
@@ -105,7 +105,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				"footprint_by": str(record.get("footprint_by", "")) if bool(portal["front"]) else "", "inside": bool(record.get("inside", false)) if bool(portal["front"]) else bool(portal.get("inside", false)),
 				"sized": portal.has("sized"), "hand_at": portal.has("hand_at"), "frame": str(layout.frame_of(room))}
 			row["drawn"] = str(CaveMouth.drawn_of(catalogue, record, portal).get("drawn", ""))   # the bake's word (fact wayin.drawn)
-			row["elsewhere"] = drawn_elsewhere(str(row["drawn"]), "%s:%s" % [room, dir])
+			row["elsewhere"] = drawn_elsewhere(catalogue, str(row["drawn"]), "%s:%s" % [room, dir])
 			if shown == null or shown.pieces.is_empty():
 				row["bucket"] = "undrawn"
 			else:
@@ -145,10 +145,10 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 
 ## Whether the way "room:side" `key` whose bake's word is `word` is drawn by another than its own icon: the waterfall's opening
 ## (`fall_opening`: Waterfalls), or one house's model standing at its other front (`front` with the building row's `with`, ADR 0163).
-static func drawn_elsewhere(word: String, key: String) -> bool:
+static func drawn_elsewhere(catalogue: MapCatalogue, word: String, key: String) -> bool:
 	if word == "fall_opening":
 		return true
-	var seats: Variant = JsonFile.cached(BakeFolder.named(CaveMouth.SEATS))
+	var seats: Variant = CaveMouth.seats_of(catalogue)
 	var row: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get(key) if seats is Dictionary else null
 	return word == "front" and row is Dictionary and (row as Dictionary).has("with")
 

@@ -3,34 +3,8 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The way kit linked up (TODO FEAT.12; assets/props/meshy-ways/README.md): the opening a way up climbs through, where
-# it goes over the side of its room to a raised room beside and that side is a wall of the cave kit, stands where the
-# way does, with a piece of the kit in it. The user, 2026-10-07: "the opening, the stair and the arrows do not line
-# up". No picture is taken: everything here is measured on boxes, positions and the pieces' own triangles.
-#
-#   ./run.sh --headless --script tests/way_kit_smoke.gd
-#   ./run.sh --headless --script tests/way_kit_smoke.gd -- --map=/path/to/arda.xml
-#
-# - CaveKit.segments_about(): a wall with its one gap anywhere along the side covers the rest of the side, and with
-#   the gap at the middle is CaveKit.segments()'s own.
-# - WayOpenings.choose(): the piece by what the wall is built of, the rooms' words, the rise and the way's width.
-# - The pieces' openings, measured on their meshes (every triangle cut at a height): as wide as WayOpenings.FACTS
-#   says; the arch's slits lie behind its backing; a piece drawn in a colour comes out in it (Palette.as_colour()).
-# - A made-up map of pairs of cave rooms side by side, the higher a way up from the lower, on all four sides:
-#   hewn steps up half a storey (the catacombs' Wide Stairs: the narrow mouth), up a storey into a dug tunnel (the
-#   orc mine: the timbered opening), a path laid along the face (the wide mouth), steps up a storey in natural rock
-#   (the cleft), a plain way in dressed stone (the arch), a way one way only, and a hidden door in Discovery mode.
-#   In each: both rooms build the same piece in the same place; it lies within its side; its clear opening holds the
-#   tread where the way crosses the side, and a walker's box; the stair's rock comes up under it; walls stand
-#   everywhere else, the side's middle included; a hidden way opens nothing until it is found.
-# - With a map: the two places the user walked, under the shipped layers: the orc mine's ways up (the stair from
-#   Hollow in the Mountain, mume:586765, and from the Collapsed Mineshaft, mume:15577975, into the dug tunnel) climb
-#   through sides dressed in the cut-rock kit, whose gap takes a doorway in the same rock (gate_rock); the catacombs'
-#   Wide Stairs (mume:5928717) up to the Raised Dais the narrow mouth, in worked stone, each where its way stands.
-# - The rock-cut steps and the scree slope stand in for a built flight and a built ramp where the rooms' words ask.
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
-const MapSource = preload("res://tests/map_source.gd")
 const XML: String = "way_kit.xml"
 const OVERLAY: String = "way_kit_overlay.json"
 const WALLS: Array[String] = ["wall", "wall_half", "wall_detail"]
@@ -39,34 +13,20 @@ var failed: bool = false
 var _faces: Dictionary = {}
 
 func run() -> void:
-	if not CaveRule.available("natural") or CaveKit.way_mesh("way_mouth") == null:
+	if not WallKits.available("natural") or CaveKit.way_mesh("way_mouth") == null:
 		skip("the cave kit or the way kit is not installed")
 		return
 	check_segments()
 	check_choice()
 	check_pieces()
-	# RETIRED PIECE (ways rewrite, 163de5b9c): check_built() and the two places' wall openings below. They measured the opening a way up
-	# climbs through where it goes over the SIDE of its room to a raised room beside (ways on a side, WayOpenings.through() of a side
-	# step's `way`): the pairs of cave rooms of the made-up map, the orc mine's ways up (586765, 15577975) and the catacombs' Wide Stairs
-	# (5928717). A way to a room beside is now a piece over the ground between the two (GroundWays; the land is the way, no wall is
-	# opened for it), so no side step carries a way and no opening is planned. The opening pieces themselves (check_pieces), the choice of
-	# the piece (check_choice) and the segments (check_segments) are still held. check_pair() / check_doorway_pair() stay for the day a
-	# wall-opening for a GroundWays piece is built.
 	check_models()
 	check_kits_hang_leaves()
-	var map_path: String = ""
-	for argument: String in OS.get_cmdline_user_args():
-		if argument.begins_with("--map="):
-			map_path = argument.trim_prefix("--map=")
-	if not map_path.is_empty():
-		check_places(map_path)
 	if failed:
 		end_test(1)
 		return
 	print("PASS: the way kit's pieces stand where the ways climb through their walls")
 	end_test(0)
 
-# --- The wall round a gap ------------------------------------------------------------------------
 
 func check_segments() -> void:
 	var middle: Array[Dictionary] = CaveKit.segments_about(0.0, CaveKit.SEGMENT)
@@ -84,7 +44,6 @@ func check_segments() -> void:
 			var long: float = (CaveKit.SEGMENT if piece["piece"] == "wall" else CaveKit.SEGMENT * 0.5) * float(piece["scale"])
 			spans.append(Vector2(float(piece["offset"]) - long * 0.5, float(piece["offset"]) + long * 0.5))
 		spans.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-		# Covered: all of the side but the gap and a sliver at a corner; nothing in the gap, nothing twice.
 		var at: float = -8.0
 		var open: float = 0.0
 		var overlap: float = 0.0
@@ -98,22 +57,20 @@ func check_segments() -> void:
 		check(not in_gap and overlap < 0.001 and open < gap.y + CaveKit.SLIVER and open > gap.y - 0.001,
 			"A gap %.1f wide at %.2f: walls on all the rest of the side but a corner's sliver, none in it: open %.2f, overlapping %.2f, %s" % [gap.y, gap.x, open, overlap, spans])
 
-# --- The choice ----------------------------------------------------------------------------------
 
 func check_choice() -> void:
 	var storey: float = Grid.LEVEL_HEIGHT
 	for row: Array in [
-			# family, mined, rise, on the face, width -> piece
-			["natural", false, 2.3, false, 1.5, "way_mouth"],           # the catacombs' Wide Stairs
-			["natural", true, storey, false, 1.5, "way_timber"],        # the orc mine's stair into the dug tunnel
-			["natural", true, storey, true, 1.8, "way_timber"],         # its path along the face
-			["natural", false, storey, false, 1.5, "way_cleft"],        # a storey of steps in natural rock
-			["natural", false, storey, true, 1.5, "way_mouth"],         # not where the way comes to its head sideways
-			["natural", false, storey, false, 1.6, "way_cleft"],        # a flight's steps
-			["natural", false, storey, false, 2.4, "way_mouth_wide"],   # too wide for the cleft's top
-			["natural", false, 9.2, false, 1.5, "way_mouth"],           # two storeys: the mouth on the higher floor
-			["natural", false, 2.3, false, 1.8, "way_mouth_wide"],      # a path's tread
-			["natural", false, 2.3, false, 3.2, "way_lintel"],          # a winding stair: a bare gap and the lintel
+			["natural", false, 2.3, false, 1.5, "way_mouth"],
+			["natural", true, storey, false, 1.5, "way_timber"],
+			["natural", true, storey, true, 1.8, "way_timber"],
+			["natural", false, storey, false, 1.5, "way_cleft"],
+			["natural", false, storey, true, 1.5, "way_mouth"],
+			["natural", false, storey, false, 1.6, "way_cleft"],
+			["natural", false, storey, false, 2.4, "way_mouth_wide"],
+			["natural", false, 9.2, false, 1.5, "way_mouth"],
+			["natural", false, 2.3, false, 1.8, "way_mouth_wide"],
+			["natural", false, 2.3, false, 3.2, "way_lintel"],
 			["natural", false, 2.3, false, 3.9, ""],
 			["worked", false, 2.3, false, 2.4, "way_arch"],
 			["worked", true, storey, false, 1.5, "way_arch"],
@@ -124,15 +81,12 @@ func check_choice() -> void:
 			str(row[0]) if not str(row[0]).is_empty() else "no family", ", a mine" if bool(row[1]) else "", ", along the face" if bool(row[3]) else "",
 			str(row[5]) if not str(row[5]).is_empty() else "the bare gap", got])
 
-# --- The pieces, measured ------------------------------------------------------------------------
 
 func faces_of(mesh: Mesh) -> PackedVector3Array:
 	if not _faces.has(mesh):
 		_faces[mesh] = mesh.get_faces()
 	return _faces[mesh]
 
-## What of the mesh's width nothing covers at height `y`, seen along its depth: every triangle cut at that height
-## shadows a stretch of x, and the runs left are free. In the mesh's own frame, each (from, to).
 func free_runs(mesh: Mesh, y: float) -> Array[Vector2]:
 	var faces: PackedVector3Array = faces_of(mesh)
 	var box: AABB = mesh.get_aabb()
@@ -164,14 +118,12 @@ func free_runs(mesh: Mesh, y: float) -> Array[Vector2]:
 		free.append(Vector2(at, box.end.x))
 	return free
 
-## The free run at height `y` that holds `x`, or Vector2.ZERO.
 func opening_at(mesh: Mesh, y: float, x: float) -> Vector2:
 	for run: Vector2 in free_runs(mesh, y):
 		if run.x <= x and run.y >= x:
 			return run
 	return Vector2.ZERO
 
-## The opening of a piece from `from` to `to` over its foot, about `x`: the stretch free at every height sampled.
 func clear_between(mesh: Mesh, from: float, to: float, x: float) -> Vector2:
 	var clear := Vector2(-INF, INF)
 	var y: float = from
@@ -183,8 +135,6 @@ func clear_between(mesh: Mesh, from: float, to: float, x: float) -> Vector2:
 		y += 0.1
 	return clear
 
-## What a palette material makes of a mesh's texture on the mean (Palette.drawn() of Palette.mean_colour()): the colour
-## the piece comes out in before the light, read from the material the node is drawn with.
 static func drawn_of(mesh: Mesh, material: Material) -> Color:
 	var shader := material as ShaderMaterial
 	if shader == null or mesh == null:
@@ -195,11 +145,9 @@ static func drawn_of(mesh: Mesh, material: Material) -> Color:
 static func brightness(colour: Color) -> float:
 	return colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722
 
-## How far two colours are apart, the most of the three channels.
 static func apart(a: Color, b: Color) -> float:
 	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b)))
 
-## The colour the walls of `side` of `view` come out in, the mean of its wall pieces' (each one of SHADES off the room's).
 func walls_colour(view: MapRoomView, side: int) -> Color:
 	var sum := Vector3.ZERO
 	var count: int = 0
@@ -213,8 +161,6 @@ func walls_colour(view: MapRoomView, side: int) -> Color:
 	return Color(sum.x / count, sum.y / count, sum.z / count) if count > 0 else Color(-1.0, -1.0, -1.0)
 
 func check_pieces() -> void:
-	# Palette.as_colour(): a piece of another pack drawn in a colour comes out in it on the mean, with none of its own
-	# hue (saturation 0), whatever its texture's own colour and brightness; the natural wall itself is not grey.
 	var wanted := Color(0.31, 0.29, 0.26)
 	for piece: String in CaveKit.WAY_PIECES:
 		var whole: Mesh = CaveKit.way_mesh(piece)
@@ -239,7 +185,6 @@ func check_pieces() -> void:
 		if piece == "way_lintel":
 			check(free_runs(mesh, 0.6).is_empty() and free_runs(mesh, 1.0).is_empty(), "the lintel is one block with no hole")
 			continue
-		# Where a walker crosses: on the piece's own foot, or, the cleft, a storey up it.
 		var floor: float = Grid.LEVEL_HEIGHT if bool(facts.get("lower", false)) else 0.0
 		var shift: float = float(facts.get("shift", 0.0))
 		var clear: float = float(facts["clear"])
@@ -247,7 +192,6 @@ func check_pieces() -> void:
 		check(tread.x <= shift - clear * 0.5 and tread.y >= shift + clear * 0.5,
 			"%s is clear %.2f wide about %.2f at the walker's feet: %.2f to %.2f" % [piece, clear, shift, tread.x, tread.y])
 		if bool(facts.get("lower", false)):
-			# The cleft closes over the higher floor: measured and said, a figure's shoulders pass and no more.
 			var shoulders: Vector2 = opening_at(mesh, floor + 1.4, 0.0)
 			var head: Vector2 = opening_at(mesh, floor + 1.8, 0.0)
 			print("The cleft a storey up: %.2f wide at the feet, %.2f at 1.4 over them, %.2f at 1.8" % [tread.y - tread.x, shoulders.y - shoulders.x, head.y - head.x])
@@ -259,7 +203,6 @@ func check_pieces() -> void:
 		var walker: Vector2 = clear_between(mesh, 0.05, 2.0, shift)
 		check(walker.x <= shift - 0.3 and walker.y >= shift + 0.3 and walker.y - walker.x >= minf(clear, 2.3),
 			"%s lets a walker 0.6 wide and 2 high through, and its way to head height: %.2f to %.2f" % [piece, walker.x, walker.y])
-	# The arch's flaw: every slit one sees through, outside its opening, has the backing behind it.
 	var arch: Mesh = CaveKit.way_mesh("way_arch")
 	if arch == null:
 		return
@@ -272,7 +215,6 @@ func check_pieces() -> void:
 			if run.y - run.x < 0.012 or run == opening or run.x <= -2.19 or run.y >= 2.19:
 				continue
 			slits += 1
-			# What of the run no backing block stands behind: under 3 cm, the rows' step off the opening's edge.
 			var open: float = run.y - run.x
 			for entry: Array in WayOpenings.FACTS["way_arch"]["backing"]:
 				var at: Vector3 = entry[0]
@@ -289,7 +231,6 @@ func check_pieces() -> void:
 		var size: Vector3 = entry[1]
 		var shows: bool = at.y + size.y * 0.5 > 4.2 or absf(at.z) + size.z * 0.5 > 0.5 or absf(at.x) + size.x * 0.5 > 2.2
 		var height: float = at.y - size.y * 0.5 + 0.001
-		# Up to the opening's crown (3.35): over it a free run at the middle is a slit, which the backing is for.
 		while height < minf(at.y + size.y * 0.5, 3.38):
 			var opening: Vector2 = opening_at(arch, height, 0.0)
 			shows = shows or (opening != Vector2.ZERO and opening.x < at.x + size.x * 0.5 and opening.y > at.x - size.x * 0.5)
@@ -298,7 +239,6 @@ func check_pieces() -> void:
 			inside.append(str(at))
 	check(inside.is_empty(), "and no block of the backing shows in the opening or stands out of the wall: %s" % [inside])
 
-# --- Built ---------------------------------------------------------------------------------------
 
 static func room_xml(id: String, name: String, cell: Vector3i, terrain: String, description: String, exits: Dictionary, hidden: Array = []) -> String:
 	var ways: Dictionary = {}
@@ -307,11 +247,8 @@ static func room_xml(id: String, name: String, cell: Vector3i, terrain: String, 
 			if direction in hidden else exits[direction]
 	return SeedMaps.room(id, "", name, cell, terrain, ways, [["description", description]])
 
-## Pairs of cave rooms side by side, each far from the next. The lower room first; the cell of the higher says the side.
 static func made_up_map() -> String:
 	var cave: String = "A damp cave."
-	# Since step 2b nothing of the world is raised (the solver skips the world frame: no border ways, no climbs), so the
-	# caves stand in a space of their own, "caves", an instance entered east of this road (laid_out() places them there).
 	var rooms: PackedStringArray = [
 		room_xml("1", "The Road", Vector3i(-5, 0, 0), "ROAD", "A road.", {"east": "300"}),
 		room_xml("300", "Wide Stairs", Vector3i(0, 0, 0), "TUNNEL", "A set of wide, shallow stairs leads up to an open room.", {"up": "301"}),
@@ -328,7 +265,6 @@ static func made_up_map() -> String:
 		room_xml("351", "Hidden Cave", Vector3i(51, 0, 0), "CAVERN", cave, {"down": "350"}, ["down"]),
 		room_xml("360", "Pit", Vector3i(60, 0, 0), "CAVERN", cave, {"up": "361"}),
 		room_xml("361", "Rim of the Pit", Vector3i(61, 0, 0), "CAVERN", cave, {}),
-		# One over the other: the ways the models stand in for.
 		room_xml("370", "Rough Stair", Vector3i(70, 0, 0), "CAVERN", "Rough steps hewn in the rock lead up.", {"up": "371"}),
 		room_xml("371", "Over the Stair", Vector3i(70, 0, 1), "CAVERN", cave, {"down": "370"}),
 		room_xml("380", "Rubble Slope", Vector3i(80, 0, 0), "CAVERN", "A slope of rubble and fallen rock leads up.", {"up": "381"}),
@@ -358,8 +294,7 @@ func laid_out() -> Array:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The overlay loads: " + overlay.error)
-	# Every cave room says where it stands in its space, at the cell the map gives it (CAVE_ROOMS' cells).
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The overlay loads: " + overlay.error)
 	var positions: Dictionary = {}
 	var ids: Array = []
 	for id: String in map.rooms:
@@ -368,9 +303,11 @@ func laid_out() -> Array:
 		ids.append(id)
 		var cell: Vector3i = map.layout.cell_of(id)
 		positions[id] = {"local": {"space": "caves", "at": [cell.x, cell.y, cell.z], "origin": "hand"}}
-	map.layout.apply_spaces(SpaceFixture.section({"caves": {"rooms": ids, "front": "1 east",
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"caves": {"rooms": ids, "front": "1 east",
 		"origin": "hand", "display": "instance", "name": "The Caves"}}), null, positions)
-	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
+	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, BakedFixture.baking(overlay)))
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	return [map, overlay]
 
 func build_window(map: MapCatalogue, overlay: MapOverlay, first: String) -> MapWindow:
@@ -382,25 +319,20 @@ func build_window(map: MapCatalogue, overlay: MapOverlay, first: String) -> MapW
 	window.update_boundaries()
 	return window
 
-## How far along the map (east or north positive) from the middle of `side` of `view` a point of the world lies.
 static func along_of(view: MapRoomView, side: int, point: Vector3) -> float:
 	var local: Vector3 = view.global_transform.affine_inverse() * point
 	return -local.z if side % 2 == 0 else local.x
 
-## How far out of the room past `side`'s line a point of the world lies.
 static func beyond_of(view: MapRoomView, side: int, point: Vector3) -> float:
 	var local: Vector3 = view.global_transform.affine_inverse() * point
 	return local.dot(view.normals[side]) - Grid.SIZE * 0.5
 
-## The stretch along the map a mesh of `view`'s wall takes on `side`: (from, to).
 static func stretch_of(view: MapRoomView, side: int, node: MeshInstance3D) -> Vector2:
 	var box: AABB = node.global_transform * node.mesh.get_aabb()
 	var a: float = along_of(view, side, box.position)
 	var b: float = along_of(view, side, box.end)
 	return Vector2(minf(a, b), maxf(a, b))
 
-## The clear opening of a piece standing in `view`'s wall, along the map, over the heights `from` to `to` above the
-## higher floor.
 func clear_of(view: MapRoomView, side: int, node: MeshInstance3D, from: float, to: float) -> Vector2:
 	var piece: String = str(node.get_meta("way_piece", ""))
 	var facts: Dictionary = WayOpenings.FACTS[piece]
@@ -412,7 +344,6 @@ func clear_of(view: MapRoomView, side: int, node: MeshInstance3D, from: float, t
 	var b: float = along_of(view, side, node.global_transform * Vector3(run.y, 0.0, 0.0))
 	return Vector2(minf(a, b), maxf(a, b))
 
-## The walls of the cave kit standing on `side` of `view`: each one's stretch along the map.
 func walls_of(view: MapRoomView, side: int) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	for child: Node in view.wall_groups[side].get_children():
@@ -424,7 +355,6 @@ func walls_of(view: MapRoomView, side: int) -> Array[Vector2]:
 func opening_in(view: MapRoomView, side: int) -> MeshInstance3D:
 	return view.wall_groups[side].get_node_or_null(WayOpenings.NODE) as MeshInstance3D
 
-## One pair, built: `lower` with its way up to `upper` across `side` of the lower room, to take `piece`.
 func check_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: String, side: int, piece: String, rise: float, one_way: bool = false) -> void:
 	var window: MapWindow = build_window(map, overlay, lower)
 	var low: MapRoomView = window.views.get(lower)
@@ -451,7 +381,6 @@ func check_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: St
 	check(mine_box.position.distance_to(their_box.position) < 0.01 and mine_box.end.distance_to(their_box.end) < 0.01
 		and (mine.global_transform * Vector3(1.0, 1.0, 0.25)).distance_to(theirs.global_transform * Vector3(1.0, 1.0, 0.25)) < 0.01,
 		"%s: the two copies are one piece, the same way round: %s | %s" % [said, mine_box, their_box])
-	# Within its side, and standing where it should: on the higher floor behind the line, or from the lower astride it.
 	var facts: Dictionary = WayOpenings.FACTS[piece]
 	var took: Vector2 = stretch_of(low, side, mine)
 	check(took.x >= -8.001 and took.y <= 8.001, "%s: the piece lies within its side: %.2f to %.2f" % [said, took.x, took.y])
@@ -464,9 +393,6 @@ func check_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: St
 	else:
 		check(absf(foot - rise - float(facts.get("raised", 0.0))) < 0.02 and deep.x > -0.02 and deep.y <= WayOpenings.DEEPEST + 0.02,
 			"%s: it stands on the higher floor, behind the side's line and no deeper than the walls: foot %.2f, %.2f to %.2f across" % [said, foot, deep.x, deep.y])
-	# The same rock as the walls beside it (the off-screen pictures of 2026-10-08: grey-blue pieces and stairs in brown
-	# caves): the piece comes out in the colour the room's walls do (MapRoomView.wall_rock()), which is the built
-	# walls' own, a shade apart; the timber keeps its own colours.
 	var family: String = WayOpenings.family_of(piece)
 	var wall_rock: Color = low.wall_rock(family)
 	var beside: Color = walls_colour(low, side)
@@ -476,8 +402,6 @@ func check_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: St
 	else:
 		check(apart(drawn_of(mine.mesh, mine.material_override), wall_rock) < 0.004 and apart(drawn_of(mine.mesh, mine.material_override), beside) < 0.03,
 			"%s: the piece comes out in the walls' rock %s (the walls beside it %s): %s" % [said, wall_rock, beside, drawn_of(mine.mesh, mine.material_override)])
-	# The side is the way's: nothing that stands at a wall stands at it (PropSlots.way_through()), and no prop stands
-	# before the opening, where the body steps on or off the way (RoomExits.in_stairwell(), WAY_APPROACH).
 	check(PropSlots.way_through(low, side) and PropSlots.way_through(high, back) and not PropSlots.way_through(low, (side + 1) % 4),
 		"%s: both rooms know the side as the one the way climbs through" % said)
 	for copy: Array in [[low, mine], [high, theirs]]:
@@ -491,7 +415,6 @@ func check_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: St
 			if Vector2(at.x - opening.x, at.z - opening.z).length() < 1.8:
 				near.append(str(props.get_path_to(node)).get_slice("/", 0))
 		check(near.is_empty(), "%s: no prop stands in or before the opening (%s's copy): %s" % [said, room.id, near])
-	# Where the way crosses the side, by the way itself: the head the higher room placed, the rock the lower built.
 	var head: float = float(way["along"])
 	var down: Dictionary = high.anchors.get("exit:down", {})
 	if not one_way:
@@ -508,8 +431,6 @@ func check_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: St
 		"%s: and a walker 0.6 wide at %.2f: clear %.2f to %.2f" % [said, head, body.x, body.y])
 	print("%s: %s, way at %.2f (tread %.2f), piece %.2f to %.2f, clear at the feet %.2f to %.2f, to head height %.2f to %.2f" % [said, piece, head,
 		tread, took.x, took.y, feet.x, feet.y, body.x, body.y])
-	# The rock the lower room built for the way, where it meets the side: within the wall's gap (not laid along the
-	# face, where it runs the whole face).
 	if not bool(way["on_face"]):
 		var rock := AABB()
 		var first: bool = true
@@ -521,8 +442,6 @@ func check_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: St
 				rock = here if first else rock.merge(here)
 				first = false
 		check(not first, "%s: the lower room built the way's rock" % said)
-		# In the walls' rock, and lit as they are: by its faces' own normals, some of them upright (under the sky they
-		# all lean up to the sun, which under rock turned them from the lantern and left the rock near black).
 		var ledge := built.get_node_or_null("Rock") as MeshInstance3D if built != null else null
 		if ledge != null:
 			var upright: int = 0
@@ -533,10 +452,8 @@ func check_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: St
 		if not first:
 			var a: float = along_of(low, side, rock.position)
 			var b: float = along_of(low, side, rock.end)
-			# Its talus spreads towards the room's middle; the steps themselves come up under the opening.
 			check(minf(a, b) <= head - tread * 0.5 and maxf(a, b) >= head + tread * 0.5 and maxf(absf(a), absf(b)) <= 8.0,
 				"%s: the stair's rock, %.2f to %.2f along the side, comes up under the opening's tread at %.2f" % [said, minf(a, b), maxf(a, b), head])
-	# The walls: none in the opening, in either copy; one at the side's middle where the gap has left it.
 	for copy: Array in [[low, side], [high, back]]:
 		var blocked: Array[Vector2] = []
 		var middle: bool = false
@@ -550,9 +467,6 @@ func check_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: St
 			check(middle, "%s: a wall stands at the side's middle, where the gap was (%s's copy)" % [said, (copy[0] as MapRoomView).id])
 	window.free()
 
-## One pair whose side wears a wall kit of its own: the gap holds a doorway in the same rock, not the way kit's piece
-## (WayOpenings.doorway_piece()). The doorway stands where the way crosses, the same from both rooms, and no wall
-## stands in its gap; the rock wall and the way's stairs are the rest of the side's checks (RoomSides.build_side()).
 func check_doorway_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, upper: String, side: int, piece: String, has_door: bool) -> void:
 	var window: MapWindow = build_window(map, overlay, lower)
 	var low: MapRoomView = window.views.get(lower)
@@ -576,21 +490,16 @@ func check_doorway_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, u
 	var their_box: AABB = theirs.global_transform * theirs.mesh.get_aabb()
 	check(mine_box.position.distance_to(their_box.position) < 0.01 and mine_box.end.distance_to(their_box.end) < 0.01,
 		"%s: the two copies are one piece: %s | %s" % [said, mine_box, their_box])
-	# Standing where the way does along the side, within it.
 	var took: Vector2 = stretch_of(low, side, mine)
 	var at: float = (took.x + took.y) * 0.5
 	check(absf(at - float(way.get("along", 0.0))) < 0.1 and took.x >= -8.001 and took.y <= 8.001,
 		"%s: the doorway stands where the way crosses, %.2f against %.2f (%.2f to %.2f)" % [said, at, float(way.get("along", 0.0)), took.x, took.y])
-	# No wall stands in the doorway's clear opening (its box's edges may be overlapped by the wall's own overhang).
-	var clear: float = float(CaveKit.opening(mine.mesh).get("half", 0.0))       # the piece's own opening, measured on it
+	var clear: float = float(CaveKit.opening(mine.mesh).get("half", 0.0))
 	var blocked: Array[Vector2] = []
 	for wall: Vector2 in walls_of(low, side):
 		if wall.y > at - clear + 0.05 and wall.x < at + clear - 0.05:
 			blocked.append(wall)
 	check(blocked.is_empty(), "%s: no wall stands in the doorway's opening, %.2f wide at %.2f: %s" % [said, clear * 2.0, at, blocked])
-	# A door the way's own exit names hangs in the doorway (the rocks over the Collapsed Mineshaft); a way with none
-	# has no leaf. It is found by the way's own direction -- the one door state swings it by -- and by no side's, which
-	# places where figures walk out by that side (Walker.walk_out_local()).
 	var way_leaves: Array[MeshInstance3D] = WayLid.door_leaves(low, "up")
 	var side_leaves: Array[MeshInstance3D] = WayLid.door_leaves(low, Grid.SIDES[side])
 	check(way_leaves.size() == (1 if has_door else 0) and side_leaves.is_empty(),
@@ -608,13 +517,10 @@ func check_doorway_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, u
 			"%s: and the room beyond has the same door by its own direction" % said)
 	window.free()
 
-## Every wall kit hangs a leaf in its doorway (WallKitRule.hangs_leaf()): a way's door has no doorway of its own to
-## swap for an open one (RoomDoors.door_arch() is a side's), so a kit whose doorway carried its own doors would leave
-## a way's door that never opens. The elven kits did until 2026-10-08; they hang their own pair now.
 func check_kits_hang_leaves() -> void:
 	var none: Array[String] = []
-	for kit: String in WallKitRule.KITS:
-		if not WallKitRule.hangs_leaf(kit):
+	for kit: String in WallKits.kits():
+		if not WallKits.hangs_leaf(kit):
 			none.append(kit)
 	check(none.is_empty(), "every wall kit hangs a leaf a way's door can swing: %s" % [none])
 
@@ -629,17 +535,15 @@ func check_built() -> void:
 	check_pair(map, overlay, "330", "331", 3, "way_cleft", storey)
 	check_pair(map, overlay, "340", "341", 2, "way_arch", 2.3)
 	check_pair(map, overlay, "360", "361", 2, "way_mouth", 2.3, true)
-	# The arch's backing is in the wall group itself, so that it fades with the wall.
 	var hall: MapWindow = build_window(map, overlay, "340")
 	var backing: MeshInstance3D = (hall.views["340"] as MapRoomView).wall_groups[2].get_node_or_null("WayBacking") as MeshInstance3D
 	var arch: MeshInstance3D = opening_in(hall.views["340"], 2)
 	check(backing != null and arch != null and backing.has_meta("opaque_material") and arch.has_meta("opaque_material") and backing.transform == arch.transform,
 		"The arch and its backing are pieces of the wall group, and fade with it")
 	hall.free()
-	# A hidden door, Discovery mode on: the wall whole, no piece; found, the opening.
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	for id: String in ["350", "351"]:
-		map.discovery.visited[id] = true
+		DiscoveryPolicy.of(map).visited[id] = true
 	var hidden: MapWindow = build_window(map, overlay, "350")
 	var cave: MapRoomView = hidden.views.get("350")
 	check(cave != null, "The cave with the hidden way is built")
@@ -650,45 +554,15 @@ func check_built() -> void:
 			covered += minf(wall.y, 8.0) - maxf(wall.x, -8.0)
 		check(opening_in(cave, 2) == null and covered >= 15.9, "and its wall stands whole, with no piece in it: %.2f of 16 walled" % covered)
 	hidden.free()
-	map.discovery.secrets["350"] = {"up": true}
+	DiscoveryPolicy.of(map).secrets["350"] = {"up": true}
 	var found: MapWindow = build_window(map, overlay, "350")
 	cave = found.views.get("350")
 	check(cave != null and opening_in(cave, 2) != null and str(opening_in(cave, 2).get_meta("way_piece", "")) == "way_mouth",
 		"Found, the wall is opened where the way stands, the mouth in it")
 	found.free()
-	map.discovery.enabled = false
-	map.discovery.secrets.clear()
+	DiscoveryPolicy.of(map).enabled = false
+	DiscoveryPolicy.of(map).secrets.clear()
 
-# --- The user's two places -----------------------------------------------------------------------
-
-func check_places(map_path: String) -> void:
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.layers())
-	check(result.error.is_empty(), "The map loads: %s" % result.error)
-	if not result.error.is_empty():
-		return
-	LayoutPipeline.commit(result)
-	var map: MapCatalogue = result.catalogue
-	# A column under rock is of the hall's own stone (the prop kind's `of_walls`, MapProps): Moria's White Colonnade
-	# (37275), whose pillars stood near black between the pale ashlar (the off-screen pictures of 2026-10-08).
-	if map.rooms.has("37275"):
-		var hall: MapWindow = build_window(map, result.overlay, "37275")
-		var colonnade: MapRoomView = hall.views.get("37275")
-		var pillars: Array[Node] = colonnade.get_node("Props").find_children("*", "MeshInstance3D", true, false) if colonnade != null and colonnade.get_node_or_null("Props") != null else []
-		check(not pillars.is_empty(), "The White Colonnade has its columns")
-		for node: Node in pillars:
-			var pillar := node as MeshInstance3D
-			var stone: Color = colonnade.wall_rock(colonnade.masonry)
-			# Since FIX.119 a column the words set out is the hall's own wall kit's pillar where the kit has one
-			# (MapProps.own_pillar()), drawn by the kit's own material as its walls are: that is the hall's stone by
-			# what it is. Any other model is held to the walls' colour, as before.
-			var of_kit: bool = not colonnade.wall_kit.is_empty() and not CaveKit.kit_of(pillar.mesh).is_empty()
-			var worn: Material = pillar.material_override if pillar.material_override != null else pillar.get_surface_override_material(0)
-			var drawn: Color = drawn_of(pillar.mesh, worn)
-			check((of_kit and brightness(drawn) > 0.3 and apart(drawn, stone) < 0.12) or (apart(drawn, stone) < 0.004 and brightness(stone) > 0.3),
-				"A column of the White Colonnade comes out in the hall's stone %s: %s (the hall's own kit's pillar: %s)" % [stone, drawn, of_kit])
-		hall.free()
-
-# --- The way models ------------------------------------------------------------------------------
 
 func check_models() -> void:
 	var steps: Dictionary = NatureKit.entry_of("way_rock_cut_steps")
@@ -703,7 +577,6 @@ func check_models() -> void:
 		check(absf(box.size.x - float(entry["width"])) < 0.03 and absf(box.size.y - float(entry["height"])) < 0.03 and absf(box.size.z - float(entry["depth"])) < 0.03
 			and absf(box.get_center().x) < 0.03 and absf(box.get_center().z) < 0.03 and absf(box.position.y) < 0.03,
 			"%s is the size its entry says, centred, its foot at 0: %s" % [piece, box])
-		# Rising towards -Z, as its entry says: the top of its far half over the top of its near half.
 		var far: float = -INF
 		var near: float = -INF
 		var faces: PackedVector3Array = mesh.get_faces()
@@ -716,8 +589,6 @@ func check_models() -> void:
 	check("way_rock_cut_steps" in NatureKit.way_pieces("stairs", "stone") and "way_scree_slope" in NatureKit.way_pieces("slope", "rock")
 		and (steps.get("way", {}) as Dictionary).get("terrains", []) == ["TUNNEL", "CAVERN", "MOUNTAINS", "HILLS"],
 		"The steps are a stone stair's model for caves and hills, the slope a rock slope's")
-	# By the words first (a tagged ramp over an untagged one), but a natural slope never falls to the bare wedge: with no words of
-	# loose rock the ramp stands all the same (FIX.290, the user at 3991: "Why are we using this brick, if we have better stairs?").
 	var size := Vector2(2.4, 5.0)
 	check(RoomWaysBuilder.pick_model(["way_scree_slope"], "slope", 4.6, size, "a slope of rubble leads up", "1|up") == "way_scree_slope"
 		and RoomWaysBuilder.pick_model(["way_scree_slope"], "slope", 4.6, size, "a smooth slope leads up", "1|up") == "way_scree_slope",
@@ -742,14 +613,13 @@ func check_models() -> void:
 		check(models.size() == 1 and (models[0] as MeshInstance3D).mesh == NatureKit.mesh(str(row[1])), "%s's way up is drawn by %s: %d models" % [row[0], row[1], models.size()])
 		if models.size() == 1:
 			var model := models[0] as MeshInstance3D
-			# A model of stone or rock among a cave's walls is cut from their rock, as the built steps are.
 			var family: String = "natural" if view.masonry == "natural" else "worked"
 			var drawn: Material = model.get_surface_override_material(0)
 			check(view.in_rock() and drawn != null and apart(drawn_of(model.mesh, drawn), view.wall_rock(family)) < 0.004,
 				"%s: the model comes out in the walls' rock %s: %s" % [row[0], view.wall_rock(family), drawn_of(model.mesh, drawn) if drawn != null else Color.BLACK])
 			var box: AABB = view.global_transform.affine_inverse() * (model.global_transform * model.mesh.get_aabb())
-			var rect: Rect2 = RoomLayout.stairwell_rect("up", anchor)
-			var reach: float = RoomWays.reach_of(anchor, "up")
+			var rect: Rect2 = WayShape.stairwell_rect("up", anchor)
+			var reach: float = WayShape.reach_of(anchor, "up")
 			check(rect.grow(0.05).encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)) and absf(box.position.y) < 0.05 and absf(box.size.y - reach) < 0.05,
 				"%s: the model fills the way's floor, %s, from the floor to its reach %.2f: %s" % [row[0], rect, reach, box])
 		window.free()

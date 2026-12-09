@@ -16,6 +16,7 @@ func run() -> void:
 	print("Local spaces smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
+
 func real_map(map_path: String) -> void:
 	var started: int = Time.get_ticks_msec()
 	var world := MapCatalogue.new()
@@ -28,7 +29,6 @@ func real_map(map_path: String) -> void:
 	var sampled: int = 0
 	for index: int in range(0, every.size(), 37):
 		var id: String = every[index]
-		# But for the deathtraps, which are never drawn.
 		var grid: Array[String] = []
 		for room: String in world.neighborhood(id, 8, 100000):
 			if room == id or not world.layout.deathtrap(room):
@@ -45,11 +45,6 @@ func real_map(map_path: String) -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
-	# The reach stays on, as the game runs: switched off (FEAT.37, 2026-10-15) the map tier's run took 337 s against 364,
-	# within the machine's noise, and the window's checks would no longer be of the game's window.
-	# Over the shipped layers the committed fixture with a hand's Hobbiton (HAND), as the game lays the one overlay it
-	# edits over them: white_square() checks a hand's entries, and the explorer's
-	# crossings below were measured with them in place. Never the user's live overlay (tests/map_source.gd).
 	app.startup_watch.begin_load(map_path, HAND)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
@@ -62,8 +57,6 @@ func real_map(map_path: String) -> void:
 	lap("the white square")
 	check_rules_real(app.layout)
 	lap("the rules over the map")
-	# Bree's gate on the Old East Road, the base of the White Tower, the Prancing Pony's sign and
-	# Metalworker's Square: where the four local spaces of phase 1 stand.
 	for place: String in ["117063", "1191", "117078", "117651"]:
 		if not app.catalogue.rooms.has(place):
 			check(false, "Room %s is in the map" % place)
@@ -72,32 +65,23 @@ func real_map(map_path: String) -> void:
 		await settle_scene()
 		var window: MapWindow = app.window
 		check(window.active_frame == app.layout.frame_of(place), "At %s the window draws the room's frame" % place)
-		# The frame's rooms near it, less the storeys of the miniatures the body is not on (MapLayout.drawn_with()).
 		var near_drawn: Array[String] = RectIndex.near(app.layout, place, window.reach_for(place), window.limit).filter(func(id: String) -> bool:
-			return app.catalogue.drawn(id) and Storeys.drawn_with(app.layout, id, place))
+			return app.catalogue.drawn(id) and StoreyRead.drawn_with(app.layout, id, place))
 		check(window.desired == near_drawn, "At %s the window holds its frame's rooms near it" % place)
 		if window.active_frame != MapLayout.WORLD:
-			# In Bree, an instance of fewer rooms than the window holds, every room of the storey is built in detail,
-			# however far from the body: past `radius` the distant map drew a town's far streets as flat grey cells.
 			var whole: Array[String] = RectIndex.near(app.layout, place, 64, 100000).filter(func(id: String) -> bool:
-				return app.catalogue.drawn(id) and Storeys.drawn_with(app.layout, id, place))
+				return app.catalogue.drawn(id) and StoreyRead.drawn_with(app.layout, id, place))
 			var held: Array[String] = window.desired.duplicate()
 			held.sort()
 			whole.sort()
 			check(whole.size() <= window.limit and held == whole and window.reach_for(place) > window.radius,
 				"At %s the window holds the instance's whole storey: %d of %d rooms, reach %d" % [place, held.size(), whole.size(), window.reach_for(place)])
 		if window.active_frame == MapLayout.WORLD:
-			# Spaces stand all over the map now: the grid's neighbourhood less the rooms they hold, and the
-			# miniatures' rooms drawn as rectangles of the world among them (MapLayout.realise()).
 			var grid: Array[String] = []
 			for id: String in app.catalogue.neighborhood(place, window.radius, window.limit):
 				if app.layout.space_of(id) == MapLayout.WORLD and not app.layout.deathtrap(id):
 					grid.append(id)
 			var own: Array[String] = window.desired.filter(func(id: String) -> bool: return not app.layout.realised(id))
-			# A room the bake's story put on another storey than MMapper's (heights.json storeys_dropped, step 3) is not where the grid's
-			# neighbourhood counts it: left out of both lists.
-			# So is a room a hand moved off its MMapper cell in the world (MAPEDIT.89: Beneath a Small Bridge 17694, from (57,-68)
-			# to under the bridge at (69,-76), near 1191).
 			var kept_storey: Callable = func(id: String) -> bool: return app.layout.cell_of(id) == app.layout.mmapper_cell(id)
 			own = own.filter(kept_storey)
 			grid = grid.filter(kept_storey)
@@ -113,10 +97,6 @@ func real_map(map_path: String) -> void:
 				misplaced.append(id)
 			if app.layout.frame_of(id) != window.active_frame:
 				foreign.append(id)
-			# A room of the world is where it always was, but for the land under it (the world surface)
-			# and a raised room's height off its level (MapElevation): its floor.
-			# (a room the story put on storey 0 stands at its floor on the storey the layout has now, old_center() counts MMapper's)
-			# (and a room squeezed into half a cell, or any room whose rectangle is not centred on its MMapper cell, stands at its rectangle's middle)
 			if window.active_frame == MapLayout.WORLD and not app.layout.realised(id) and app.layout.cell_of(id).z == app.layout.mmapper_cell(id).z \
 					and app.layout.rect_of(id).get_center() == Vector2(app.catalogue.coordinate(id).x, app.catalogue.coordinate(id).y) \
 					and where != Transform3D(Basis.IDENTITY,
@@ -126,13 +106,11 @@ func real_map(map_path: String) -> void:
 		check(foreign.is_empty(), "At %s the window holds no room of another frame: %s" % [place, foreign])
 		if place == "117063":
 			var bree_rooms: Array[String] = []
-			for id: String in SpaceNesting.members_of(app.layout, space_holding(app.layout, "mume:5449420")):
+			for id: String in SpaceRead.members_of(app.layout, space_holding(app.layout, "mume:5449420")):
 				if window.views.has(id):
 					bree_rooms.append(id)
 			check(bree_rooms.is_empty() and window.local_spaces.space_roots.has(space_holding(app.layout, "mume:5449420")),
 				"At Bree's gate the world's window holds none of Bree's rooms, and Bree's gate stands there: %s" % [bree_rooms])
-			# The world's distant map: no room of any space, and one tile for each space on its level that draws anything at
-			# its way in (not one whose `outside` is "none": Avallone, a legend's home).
 			var in_batch: int = 0
 			for id: String in window.horizon.indices:
 				if app.layout.frame_of(id) != MapLayout.WORLD:
@@ -152,8 +130,6 @@ func real_map(map_path: String) -> void:
 					walks += 1
 					var moved: bool = app.layout.cell_of(id) != app.catalogue.coordinate(id) or app.layout.cell_of(to) != app.catalogue.coordinate(to)
 					if app.layout.frame_of(to) == app.layout.frame_of(id) and not app.layout.realised(id) and not app.layout.realised(to) and moved:
-						# A hand moved one of them in its frame (FIX.52: Bree's Hummock Lane quarter a cell south, so that
-						# its way to Stone Passage no longer jumps): it is walked where the two now meet across the side.
 						var side: int = Grid.SIDES.find(direction)
 						var meets: bool = side >= 0 and app.layout.cell_of(to) - app.layout.cell_of(id) == Grid.OFFSETS[side]
 						if meets:
@@ -162,11 +138,9 @@ func real_map(map_path: String) -> void:
 						check(app.walker.can_animate(id, to) == old_can_animate(app.catalogue, id, to),
 							"A step from %s to %s is walked as it was" % [id, to])
 					elif app.layout.frame_of(to) == app.layout.frame_of(id):
-						# Into or out of a miniature, or within one: a step like any other, in one frame.
 						check(RectIndex.crossing(app.layout, id, to).is_empty() and not app.walker.step_way(id, to) in ["enter", "leave"],
 							"A step from %s into or out of the miniature of %s is no crossing" % [id, to])
 					else:
-						# Across a boundary it is a cut, entered or left, never walked.
 						check(not app.walker.can_animate(id, to) and app.walker.step_way(id, to) in ["enter", "leave", ""],
 							"A step from %s to %s crosses into or out of a space" % [id, to])
 		check(walks > 50, "At %s the window's exits were walked: %d" % [place, walks])
@@ -182,18 +156,13 @@ func real_map(map_path: String) -> void:
 	await perch_walked_in_place()
 	lap("the perch walked in place")
 
-## White Square (a hand's, in the fixture HAND: space:mume:2944614), its footprint a hand placed east
-## of its door room, the Path Surrounded by Trees (2420). Measured from the door room's rectangle
-## (LayoutPlacement.put_fit(), R3), it moves as that room moves: a quarter of a cell for a quarter of a cell. It
-## was measured from the door room's cell and moved a whole cell west when the door room's middle crossed into the
-## cell west of it. The square's rooms, rectangles of the world (MapLayout.realise()), go with it.
 func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> void:
 	var square: StringName = space_holding(beside, "mume:11173232")
 	var door: String = "2420"
 	if beside.space(square).is_empty() or not map.rooms.has(door):
 		check(false, "White Square (%s) is laid out from the fixture: %s" % [square, why_not_laid_out(beside, square, visuals.spaces())])
 		return
-	var entrance: String = SpaceEntries.front_into(beside.space(square))
+	var entrance: String = SpaceSchema.front_into(beside.space(square))
 	var start: Vector2 = beside.centre_of(door)
 	var level: int = beside.storey_of(door)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, visuals)
@@ -201,16 +170,16 @@ func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> 
 	var rooms: Array[Vector2] = []
 	var origins: Array[Vector2] = []
 	for shift: float in [0.0, -0.25, -0.5, -0.75, 0.25]:
-		var positions: Dictionary = visuals.room_positions().duplicate(true)
+		var positions: Dictionary = OverlayPositions.room_positions(visuals).duplicate(true)
 		var line: Dictionary = (positions.get(door, {}) as Dictionary).duplicate(true)
 		line["at"] = [start.x + shift, start.y, level]
 		line.erase("was")
 		positions[door] = line
 		var layout := MapLayout.new(map)
 		layout.share_caches(beside)
-		if LayoutLand.land_sampler(beside).is_valid():
-			LayoutLand.use_land(layout, LayoutLand.land_sampler(beside))
-		layout.apply_spaces(visuals.spaces(), rules, positions)
+		if LandRead.land_sampler(beside).is_valid():
+			LayoutLand.use_land(layout, LandRead.land_sampler(beside))
+		LayoutSpaces.apply_spaces(layout, visuals.spaces(), rules, positions)
 		centres.append(layout.space(square).get("footprint_centre", Vector3.INF))
 		rooms.append(layout.centre_of(entrance))
 		var fit: Dictionary = layout.space(square)["front_fit"]
@@ -241,7 +210,7 @@ static func why_not_laid_out(layout: MapLayout, id: StringName, spaces: Dictiona
 
 func check_rules_real(layout: MapLayout) -> void:
 	check(layout.rules_source == "found", "The explorer applied the rules' spaces from found.json: '%s'" % layout.rules_source)
-	for failure: String in LayoutRules.failures(layout, app.catalogue, app.overlay):
+	for failure: String in LayoutRules.failures(layout, app.catalogue):
 		check(false, failure)
 	var started: int = Time.get_ticks_usec()
 	var again: SpaceRules = SpaceRulesLoad.derive(app.catalogue, app.overlay)
@@ -254,24 +223,17 @@ func check_rules_real(layout: MapLayout) -> void:
 	timing_check(float(layout.apply_ms.get("total", INF)) < 2500.0 * busy,
 		"Laying out every space costs well under the load: %s against %.0f ms" % [layout.apply_ms, 2500.0 * busy])
 
-## How much busier than it has cores the machine is: its load over the last minute (/proc/loadavg) over
-## its processors, and 1 where that is less or cannot be read, as off Linux (machine_load(), tests/test_support.gd).
 static func load_factor() -> float:
 	var minute: float = machine_load()
 	if minute < 0.0:
 		return 1.0
 	return maxf(1.0, minute / maxf(1.0, float(OS.get_processor_count())))
 
-## A space entered by a way down, seen from its anchor: its marker stands at the anchor room's
-## stairwell, and none of its rooms is built.
 func check_stairwell_marker() -> void:
 	var layout: MapLayout = app.layout
 	var chosen: StringName = &""
 	for id: StringName in RectIndex.spaces_in(layout, MapLayout.WORLD):
-		# One its anchor has the way down into: where the space is left only by a one-way exit up into the anchor,
-		# nothing stands there (LocalSpaceRoot.way_leads_in()).
-		# Not one entered out of water: nothing stands at the lake's face (MapLayout.water_down(), MAPEDIT.77).
-		if SpaceEntries.front_stair(layout.space(id)) == "down" and LocalSpaceRoot.way_leads_in(app.catalogue, layout.space(id)) \
+		if SpaceSchema.front_stair(layout.space(id)) == "down" and LocalSpaceRoot.way_leads_in(app.catalogue, layout.space(id)) \
 				and not layout.water_down(str(layout.front_way(id).get("room", "")), "down"):
 			chosen = id
 			break
@@ -289,26 +251,21 @@ func check_stairwell_marker() -> void:
 	if root == null:
 		return
 	var place: Dictionary = window.places(anchor).get("exit:down", {})
-	var pivot: Vector3 = window.center(anchor) + RoomLayout.point(place)
+	var pivot: Vector3 = window.center(anchor) + WayShape.point(place)
 	check(root.global_position.is_equal_approx(pivot), "and it stands at the room's stairwell: %s at %s" % [root.global_position, pivot])
-	# The marker is the head of the way the room itself is drawn with: a stair's over a flight or a slope, a shaft's over anything climbed.
 	var way_kind: String = str(place.get("way", ""))
 	var wanted: String = "stair" if way_kind in LocalSpaceRoot.STAIR_WAYS else "shaft"
 	check(root.icon != null and (way_kind.is_empty() or str(record.get("icon_by", "")) == "hand" or root.icon.kind == wanted),
 		"and it is the head of the room's own way down, a %s over its %s" % [root.icon.kind if root.icon != null else "nothing", way_kind])
-	# The head of a way up is a landing and no doorway: the door at the top is the room upstairs', not the room's below -- the Pine Grove's "fully renders its doorway, even though its up there".
 	app.navigator.request_room("17720", true)
 	await settle_scene()
 	if space_holding(layout, "mm:18070") == layout.space_of("17720"):
-		return      # one legend home holds the Pine Grove and the Guild (MAPEDIT.293): the way up has no head
+		return
 	var up: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space_holding(layout, "mm:18070"))
 	check(up != null and up.icon != null and up.icon.kind == "stair" and up.icon.has_node("Landing") and not up.icon.has_node("Arch"),
 		"At the Pine Grove the way up to the Guild of Mystics is a landing and no arch: %s" % [
 			up.icon.get_children().map(func(child: Node) -> String: return str(child.name)) if up != null and up.icon != null else "nothing"])
 
-## The models at an instance's other ways in, as the window stands them: a hobbit-hole's front inside
-## Bridgefields, facing into the room, with no door of the room's own on that side. (The tunnels' mouth in the cell west
-## of A Beautiful Valley is no longer pinned: MAPEDIT.850, 2073e875d, moved the valley a cell east.)
 func side_doors_drawn() -> void:
 	for case: Array in [["2773", "hut", true]]:
 		var room: String = case[0]
@@ -326,14 +283,11 @@ func side_doors_drawn() -> void:
 			"on the west, %s the room: %s" % ["inside" if case[2] else "across the side from", offset])
 		var bound: Dictionary = MapPresentation.boundary(app.catalogue, app.overlay, room, 0)
 		check(not bool(bound["door"]), "and the room builds no door of its own there: %s" % [bound])
-	# Which footprints meet the world's land along a wandering line (GroundEdges.blends_with_land()): portals in the
-	# world beside their anchor. A space standing in another frame -- an instance's, a miniature's -- keeps its flat
-	# ground, and so does every miniature (its ground is stands_on_land()'s matter).
 	var blending: int = 0
 	var wrong: Array[String] = []
-	for id: StringName in SpaceNesting.space_ids(app.layout):
+	for id: StringName in SpaceRead.space_ids(app.layout):
 		var record: Dictionary = app.layout.space(id)
-		if not GroundEdges.blends_with_land(app.layout, id):
+		if not FootRead.blends_with_land(app.layout, id):
 			continue
 		blending += 1
 		if str(record.get("display", "")) == "miniature" or StringName(str(record.get("parent", MapLayout.WORLD))) != MapLayout.WORLD \
@@ -347,12 +301,8 @@ func side_doors_drawn() -> void:
 		check(("Door" in names and "Front" in names) or ("Model" in names and hole.icon.has_meta("smial_model")),
 			"The holes' way in is a hobbit-hole's front, or one of the Shire's hobbit-hole models: %s %s" % [names, hole.icon.get_meta("smial_model", "")])
 
-## Stepping into and out of the places drawn as models, and what the window does then; and walking
-## into the miniatures, which keeps the world drawn round them.
 func real_crossings() -> void:
 	var window: MapWindow = app.window
-	# The Prancing Pony at two thirds and the Weapon Shop, both in Bree: Bree's streets stay drawn, the
-	# body goes in at the miniature's size, and walks back out.
 	for walk: Array in [["117078", "117079", space_holding(app.layout, "mume:11103264")], ["117651", "117652", space_holding(app.layout, "mume:10977145")]]:
 		app.navigator.request_room(str(walk[0]), true)
 		await settle_scene()
@@ -403,9 +353,6 @@ func real_crossings() -> void:
 		var leaving_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 		check(window.active_frame == outside and window.views.size() == views_before, "and out again, the same rooms shown: %d %d" % [window.views.size(), views_before])
 		print("  %s -> %s: entering %.1f ms, leaving %.1f ms, %d rooms inside, %d outside" % [walk[0], walk[1], entering_ms, leaving_ms, inside_views, views_before])
-	# The ridge's one way north leads into whichever state of the Small Village MUME puts the body in (MAPEDIT.82, MAPEDIT.1018):
-	# the map of 2026-11-25 has the door to the Razed Village (113418) only (walked above), the intact village's room (9191) a
-	# way back south; the hand's `into` keeps the ridge the intact village's way in.
 	app.navigator.request_room("8896", true)
 	await settle_scene()
 	var ridge_frame: StringName = window.active_frame
@@ -415,8 +362,6 @@ func real_crossings() -> void:
 	app.navigator.request_room("8896")
 	await settle_scene()
 	check(window.active_frame == ridge_frame, "and back on the ridge: %s" % window.active_frame)
-	# Elostirion's storeys: only the body's is drawn, up the stair is the storey over it, and out of
-	# the door the body stands in front of the model.
 	app.navigator.request_room("1191", true)
 	await settle_scene()
 	app.navigator.request_room("1494")
@@ -433,9 +378,8 @@ func real_crossings() -> void:
 	check(first_floor.is_equal_approx(window.center("1494") + Vector3.UP * Grid.LEVEL_HEIGHT), "one level height up")
 	app.navigator.request_room("1191")
 	await settle_scene()
-	var door: Dictionary = SpaceNesting.inner_footprint(app.layout, "1191", 1)
+	var door: Dictionary = SpaceRead.inner_footprint(app.layout, "1191", 1)
 	check(not door.is_empty() and app.actor.position.z > window.center("1191").z - 0.01, "Out of the tower the body stands in front of its door")
-	# A click on the Pony's common room, drawn at two thirds in the street.
 	app.navigator.request_room("117078", true)
 	await settle_scene()
 	var pony: LocalSpaceRoot = window.local_spaces.space_roots.get(space_holding(app.layout, "mume:11103264"))
@@ -446,15 +390,9 @@ func real_crossings() -> void:
 		check(RectIndex.pick(app.layout, window.active_frame, hit, window.origin, app.body_view.current) == "117611", "A click on the Pony's common room picks it")
 	else:
 		check(false, "The Pony's common room is built in the street")
-	# A closed building stands only on a hole of the frame drawn (SpaceNesting.holes(); FIX.565: the Game Room, realised in Bree,
-	# leaves Bree's ground at its old cell, no box).
 	var stray_masses: Array = window.masses.keys().filter(func(cell: Vector3i) -> bool: return not SpaceNesting.holes(app.layout, window.active_frame).has(cell))
 	check(stray_masses.is_empty(), "Every closed building in the street stands on a hole of its frame: %s" % [stray_masses])
 
-## Top of the Hill, a perch: squeezed into the cell of the Foot of the Hill and drawn with it as a
-## miniature there, the top higher than the foot. Both are walked in place: from the path into the
-## foot, up to the top and back, the window never leaves the world, keeps the rooms round the path
-## drawn, and the body stands on the miniature.
 func perch_walked_in_place() -> void:
 	var window: MapWindow = app.window
 	var space: StringName = space_holding(app.layout, "mume:14661055")
@@ -475,7 +413,6 @@ func perch_walked_in_place() -> void:
 	path_rooms.assign(window.views.keys())
 	app.navigator.request_room("12524")
 	await settle_scene()
-	# The window is centred on the foot's rectangle now, a room's width from the path's: about as many rooms.
 	check(window.active_frame == outside and window.views.has("12160") and window.views.has("12524") and window.views.size() * 10 >= path_rooms.size() * 9,
 		"At the foot the world stays drawn round it: %d rooms, %d from the path" % [window.views.size(), path_rooms.size()])
 	var foot: Vector3 = window.center("12524")
@@ -496,10 +433,6 @@ func perch_walked_in_place() -> void:
 	await settle_scene()
 	check(window.active_frame == outside and window.views.has("12160"), "Back on the path")
 
-## The room under the mouse, all over the screen, at room zoom and zoomed out: in the world, away
-## from the spaces standing in it and the cells their rooms left, what the old formula picked through
-## the same camera; on a space's footprint, the room its miniature draws there or its entrance; and
-## anywhere else the room of the window's frame drawn at the point.
 func picks_agree(place: String) -> void:
 	var camera: Camera3D = app.rig.camera
 	var screen: Vector2 = app.get_viewport().get_visible_rect().size
@@ -509,9 +442,6 @@ func picks_agree(place: String) -> void:
 	var found: int = 0
 	var spaced: int = 0
 	var vacated: int = 0
-	# At the game's angle, and at the steepest the player can set (OrbitRig's 1.35), zoomed out: there a point on
-	# house:mume:1758033's footprint picked 103346 at 1191, and one 0.6 off patch:mume:14342778's a room of it at
-	# 117063 (FIX.92, 3ccd6f69's body; with the click on the land as drawn now, Walker.drawn_field()).
 	for pose: Vector2 in [Vector2(48.0, 0.8), Vector2(400.0, 0.8), Vector2(400.0, 1.35)]:
 		var size: float = pose.x
 		app.rig.follow_enabled = false
@@ -519,9 +449,6 @@ func picks_agree(place: String) -> void:
 		app.rig.pitch = pose.y
 		camera.size = size
 		app.rig.update_camera()
-		# The camera's rays follow its transform as the frame takes it up: where the window had nothing left to build
-		# (an instance's whole storey, MapWindow.storey_reach()) settle_scene() returned in the step's own frame, and the rays
-		# went out from where the camera stood before.
 		await process_frame
 		var columns: int = 20
 		var rows: int = 12
@@ -536,11 +463,7 @@ func picks_agree(place: String) -> void:
 				if absf(ray.y) < 0.00001:
 					check(picked.is_empty(), "At %s a ray along the floor picks nothing" % place)
 					continue
-				# Where the ray meets the floors: the ground as drawn (RoomMenu.ground_hit(), R.3 P1), which the click
-				# reads too; where it finds none, the eye's room's plane and over the land the storey's floor on the land
-				# under each point (LayoutLand.ray_floor()), which over a hill or a raised room's ramp stood a few units off
-				# the drawn ground and named the cell beside or behind.
-				var hit: Vector3 = LayoutLand.ray_floor(layout, window.active_frame, ray_origin, ray, window.origin, app.body_view.current)
+				var hit: Vector3 = GroundHeight.floor_ray(layout, window.active_frame, ray_origin, ray, window.origin, app.body_view.current)
 				var drawn: Dictionary = app.room_menu.ground_hit(ray_origin, ray)
 				if not drawn.is_empty():
 					hit = drawn["point"]
@@ -553,11 +476,6 @@ func picks_agree(place: String) -> void:
 				var on: StringName = &""
 				var strip: bool = false
 				for space: StringName in RectIndex.spaces_in(layout, window.active_frame):
-					# Not in the strip along the footprint's edge: a footprint spills up to a few units past the cells it
-					# claims, and the pick asks the claimed cells (SpaceNesting.spaces_over()), so a point in that strip
-					# is in the footprint and not yet over the space. The drawn ground moved with height-field step 2b
-					# (the ground is the grid's), and one pixel of the 5,000 landed there (1191 at the patch 7048574's edge):
-					# such a point is not asked.
 					var record: Dictionary = layout.space(space)
 					if RectIndex.footprint_holds(record, at):
 						if RectIndex.footprint_holds(record, at + Vector3(EDGE_STRIP, 0.0, 0.0)) \
@@ -572,14 +490,12 @@ func picks_agree(place: String) -> void:
 					continue
 				if not on.is_empty():
 					spaced += 1
-					# One of its rooms, or of a space nested in it drawn there: a house in a town.
 					var within: bool = false
 					var up: StringName = layout.space_of(picked) if not picked.is_empty() else MapLayout.WORLD
 					while up != MapLayout.WORLD and not within:
 						within = up == on
 						up = layout.space(up).get("parent", MapLayout.WORLD)
-					# The message is made only for a failure: some 2,500 checks a run.
-					if picked == SpaceEntries.front_into(layout.space(on)) or within:
+					if picked == SpaceSchema.front_into(layout.space(on)) or within:
 						checks_run += 1
 					else:
 						check(false, "At %s, zoom %d pitch %.2f, %s on %s picks one of its rooms or of a space nested in it, not %s" % [place, int(size), pose.y, point, on, picked])
@@ -588,8 +504,6 @@ func picks_agree(place: String) -> void:
 					floori(-hit.z / Grid.SIZE + 0.5) + window.origin.y, window.horizon.level)
 				var here: Array = layout.rooms_at(window.active_frame, cell)
 				var expected: String = app.body_view.current if app.body_view.current in here else (str(here[0]) if not here.is_empty() else "")
-				# Where rooms share the cell (a sized room's rectangle takes part of it), the one whose rectangle holds the
-				# point: the eye's room, then the room whose drawn ground the ray met, then the first (RectIndex.pick_room()).
 				var spot := Vector2(hit.x / Grid.SIZE + window.origin.x, -hit.z / Grid.SIZE + window.origin.y)
 				var holding: Array = here.filter(func(id: Variant) -> bool:
 					return layout.rect_in(str(id), window.active_frame).grow(0.0001).has_point(spot))
@@ -597,11 +511,7 @@ func picks_agree(place: String) -> void:
 				if not holding.is_empty():
 					expected = app.body_view.current if app.body_view.current in holding else (met if met in holding else str(holding[0]))
 				elif not here.is_empty() and not app.body_view.current in here:
-					# The free part of a cell its one sized room left (MAPEDIT.38: A Shack, 108324, in the west half of its
-					# cell): nothing stands there, so nothing is picked.
 					expected = ""
-				# A ray landing within a hundredth of a cell outside the picked room's rectangle is the edge of that room, not a
-				# stray pick (2026-10-17: 1191, 113591's north edge, 0.01 over, after the land's heights moved by hundredths).
 				var on_edge: bool = expected.is_empty() and not picked.is_empty() and layout.rect_in(picked, window.active_frame).grow(0.02).has_point(spot)
 				if picked == expected or on_edge:
 					checks_run += 1

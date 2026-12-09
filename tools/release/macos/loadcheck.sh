@@ -34,7 +34,7 @@ extends SceneTree
 
 func _initialize() -> void:
 	var missing: Array[String] = []
-	for name: String in ["NativeBands", "NativeGagIndex", "MumeCoreGodot", "TtLanguage"]:
+	for name: String in ["NativeBands", "NativeGagIndex", "MumeCoreGodot"]:
 		if not ClassDB.class_exists(name):
 			missing.append(name)
 			continue

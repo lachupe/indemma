@@ -26,23 +26,23 @@ const CAVE_BATCHES: Array[String] = ["CavePillars", "CavePillarFeet", "CavePilla
 const FACE_NEAR: float = 0.01
 
 ## Whether room `id` has any dressing drawn (false: a BARE play zone).
-static func dressed(id: String) -> bool:
-	return PlayZone.dressing_of(id) != PlayZone.BARE
+static func dressed(catalogue: MapCatalogue, id: String) -> bool:
+	return PlayZone.dressing_of(catalogue, id) != PlayZone.BARE
 
 ## The props of `items` a room keeps (MapProps.build()): all, but in a BARE play zone only a deck or a way through (the place itself),
 ## the rest lost to `fates` with the reason.
-static func kept(id: String, items: Array[Dictionary], fates: Dictionary) -> Array[Dictionary]:
-	if dressed(id):
+static func kept(catalogue: MapCatalogue, id: String, items: Array[Dictionary], fates: Dictionary) -> Array[Dictionary]:
+	if dressed(catalogue, id):
 		return items
 	return PropFates.lose(items, fates, "the room's play zone has no dressing: the place's model is the room (FEAT.268)",
-		func(item: Dictionary) -> bool: return str(RoomProps.kinds().get(RoomProps.kind_of(str(item["prop"])), {}).get("place", "")) != "span")
+		func(item: Dictionary) -> bool: return str(PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {}).get("place", "")) != "span")
 
 ## Draws `view`'s dressing at its play zone's scale (nothing in a room with none, or BARE). Once, after MapProps.build().
 static func lay(view: MapRoomView) -> void:
-	var record: Dictionary = PlayZone.of(view.id)
-	if record.is_empty() or not dressed(view.id):
+	var record: Dictionary = view.play_zone
+	if record.is_empty() or PlayZone.dressing_in(record) == PlayZone.BARE:
 		return
-	var s: float = PlayZone.scale_of(view.id)
+	var s: float = PlayZone.scale_in(record)
 	if s >= 1.0:
 		return
 	var stand: Vector3 = PlayZone.stand_of(record)

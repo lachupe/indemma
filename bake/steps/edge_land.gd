@@ -23,7 +23,7 @@ func run() -> void:
 		done(1)
 		return
 	var layout: MapLayout = laid.catalogue.layout
-	if not layout.has_land() or layout.ground == null or layout.ground.surface == null:
+	if not layout.has_land() or layout.ground == null or layout.ground.land.surface == null:
 		push_error("edge_land: no land in %s (MUME_WORLD_FINE): the answers would be the edge step's own" % BakeFolder.folder())
 		done(1)
 		return
@@ -54,7 +54,7 @@ static func answer_of(catalogue: MapCatalogue, question: String) -> Variant:
 	var side: int = int(parts[2])
 	match parts[0]:
 		LandAsk.BANK:
-			return LandAsk.bank(layout, id, side, Array(parts[3].split(",", false)))
+			return LandAsk.land_bank(layout, id, side, Array(parts[3].split(",", false)))
 		LandAsk.FACE:
 			return MapPresentation.raised_face(catalogue, id, side, layout)
 		LandAsk.LAND, LandAsk.SEA:
@@ -62,5 +62,5 @@ static func answer_of(catalogue: MapCatalogue, question: String) -> Variant:
 			if xy.size() != 2:
 				return null
 			var cell := Vector3i(int(xy[0]), int(xy[1]), 0)
-			return LandAsk.land_at(layout, id, side, cell) if parts[0] == LandAsk.LAND else LandAsk.sea_at(layout, id, side, cell)
+			return LandAsk.land_land_at(layout, cell) if parts[0] == LandAsk.LAND else LandAsk.land_sea_at(layout, cell)
 	return null

@@ -63,7 +63,7 @@ func run() -> void:
 	catalogue = laid.catalogue
 	overlay = laid.overlay
 	check_that(catalogue.layout.ground.has_land(), "The land is under the rooms")
-	check_that(overlay.features().loaded, "The feature catalogue loads: " + overlay.features().path)
+	check_that(FeatureLayer.of(catalogue).loaded, "The feature catalogue loads: " + FeatureLayer.of(catalogue).path)
 	OS.set_environment(FeatureDressing.ENV, "1")
 	for id: String in PINNED:
 		check_room(id, PINNED[id])
@@ -174,7 +174,7 @@ func check_side() -> void:
 const WAY_ROOMS: int = 6
 
 func check_ways_and_people() -> void:
-	var layer: FeatureLayer = overlay.features()
+	var layer: FeatureLayer = FeatureLayer.of(catalogue)
 	var by_key: Dictionary = {}
 	for key: Variant in layer.rooms:
 		by_key[str(key)] = true

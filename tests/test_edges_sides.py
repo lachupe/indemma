@@ -1,0 +1,442 @@
+import os
+import sys
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake import folk, wall_kits  # noqa: E402
+from bake.edges import doorway_openings, way_opening, way_sides  # noqa: E402
+from tests.test_door_local_parity import world_of  # noqa: E402
+
+KITS = {
+    "schema": 1, "roofed": {}, "varied_share": 0.5, "whole_files": "../whole/", "look_leaves": {},
+    "leaves": {"timber_gate": {"file": "shared/timber-leaf", "size": [1.5, 3.0, 0.25], "pair": True}},
+    "kits": {
+        "hall": {"base": "worked", "files": {"wall": "hall/wall", "gate": "hall/gate"},
+                 "own_leaf": {"file": "hall/leaf", "size": [1.1, 2.0, 0.25], "pair": False},
+                 "named_leaves": [{"has": ["oak"], "file": "hall/leaf-oak", "size": [1.25, 2.5, 0.125], "pair": True}]},
+        "bower": {"base": "worked", "leaf": "none", "files": {"wall": "bower/wall", "gate": "bower/gate"}},
+        "bare": {"base": "worked", "files": {"wall": "bare/wall"}},
+    },
+}
+LEAVES = {"wallkits/hall/leaf": {"width": 1.1, "height": 2.0, "shape": "square", "depth": 0.25},
+          "wallkits/hall/leaf-oak": {"width": 1.25, "height": 2.5, "shape": "arch", "depth": 0.125},
+          "wallkits/shared/timber-leaf": {"width": 1.5, "height": 3.0, "shape": "square", "depth": 0.25}}
+FOLK = {"base": {"storey": 4.0, "rise": 4.0}, "default": "tall",
+        "folks": {"tall": {"k": 1.0, "door_tall": [2.25, 3.0], "door_wide": [1.25, 2.5]},
+                  "small": {"k": 0.5, "door_tall": [1.5, 2.0], "door_wide": [1.0, 2.0]},
+                  "sea": {"size_as": "small"}},
+        "words": {"smallfolk": "small", "seafarer": "sea"}}
+ROOMS = {"1": {"cell": [0, 0, 0], "exits": {"east": "2"}}, "2": {"cell": [1, 0, 0], "exits": {"west": "1"}}}
+SQUARE = {"width": 1.1, "height": 2.0, "shape": "square", "depth": 0.5}
+ARCH = {"width": 2.5, "height": 2.5, "shape": "arch", "depth": 0.5}
+WEAR = {"kit": "hall", "look": "", "family": "worked", "walls": ""}
+
+
+def edge(**more):
+    record = {"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "exit_a": True, "exit_b": True, "way_kind": "open"}
+    record.update(more)
+    return record
+
+
+def door(**more):
+    held = {"leaf": "plank", "material": "timber", "size": 1.0}
+    held.update(more)
+    return held
+
+
+class MadeUpSides(unittest.TestCase):
+    rooms = ROOMS
+
+    def setUp(self):
+        for held in (mock.patch.object(wall_kits, "table", lambda: KITS), mock.patch.object(folk, "table", lambda: FOLK),
+                     mock.patch.object(doorway_openings, "document", lambda: {"openings": {}, "leaves": LEAVES})):
+            held.start()
+            self.addCleanup(held.stop)
+        self.step = world_of(self.rooms)
+
+    def piece(self, rid):
+        return dict.__getitem__(self.step.layout.rooms, rid)
+
+    def row(self, **more):
+        return way_sides.row(self.step, edge(**more))
+
+
+class WhichRecordsAreWaysThroughASide(MadeUpSides):
+    def test_a_side_without_an_exit_has_no_row(self):
+        self.assertEqual(self.row(exit_a=False, exit_b=False), {})
+
+    def test_a_way_up_or_down_has_no_row(self):
+        self.assertEqual(self.row(dir_a="up", dir_b="down"), {})
+
+    def test_an_exit_on_either_face_makes_the_row(self):
+        for a, b in ((True, False), (False, True), (True, True)):
+            self.assertEqual(self.row(exit_a=a, exit_b=b)["key"], "1:east|2:west")
+
+    def test_the_section_holds_the_rows_by_edge_key_and_only_the_ways(self):
+        made = way_sides.section(self.step, [edge(), edge(key="1:up|", dir_a="up"), edge(key="shut", exit_a=False, exit_b=False)])
+        self.assertEqual((made["schema"], list(made["rows"])), (way_sides.SCHEMA, ["1:east|2:west"]))
+
+
+class TheKindOfAWay(MadeUpSides):
+    def test_each_way_kind_has_its_side_kind_and_any_other_is_open(self):
+        for way, kind in (("door", "door"), ("hidden", "door"), ("gate", "gate"), ("gateway", "arch"), ("arch", "arch"), ("portal", "portal"),
+                          ("ford", "ford"), ("cleft", "cleft"), ("open", "open"), ("slope", "open"), (None, "open")):
+            self.assertEqual(self.row(way_kind=way)["kind"], kind, way)
+
+    def test_a_caves_mouth_on_either_face_is_a_mouth_unless_the_way_is_named(self):
+        for f in ("a", "b"):
+            self.assertEqual(self.row(**{"closure_" + f: {"mouth": True}})["kind"], "mouth")
+        self.assertEqual(self.row(way_kind="door", closure_a={"mouth": True})["kind"], "door")
+        self.assertEqual(self.row(closure_a={"mouth": False})["kind"], "open")
+
+
+class TheWindow(MadeUpSides):
+    def window(self, **more):
+        return self.row(**more)["faces"]["a"]["window"]
+
+    def test_every_kind_but_a_door_has_its_own_window(self):
+        for way, kind in (("gate", "gate"), ("arch", "arch"), ("portal", "portal"), ("ford", "ford"), ("cleft", "cleft"), ("open", "open")):
+            got = self.window(way_kind=way)
+            self.assertEqual([got["width"], got["height"]], way_sides.WINDOWS[kind])
+        mouth = self.window(closure_a={"mouth": True})
+        self.assertEqual([mouth["width"], mouth["height"]], way_sides.WINDOWS["mouth"])
+
+    def test_a_door_is_the_least_door_of_the_folk_of_the_face_it_hangs_on(self):
+        small, tall = dict(WEAR, culture="smallfolk"), dict(WEAR, culture="tall")
+        got = self.window(way_kind="door", door=door(), kit_a=small, kit_b=tall)
+        self.assertEqual((got["width"], got["height"]), (1.0, 1.5))
+        other = self.window(way_kind="door", door=door(face="b"), kit_a=small, kit_b=tall)
+        self.assertEqual((other["width"], other["height"]), (1.25, 2.25))
+
+    def test_the_kit_word_names_the_folk_where_no_culture_does(self):
+        for kit in ("small", "small_house"):
+            got = self.window(way_kind="door", door=door(), kit_a=dict(WEAR, kit=kit))
+            self.assertEqual((got["width"], got["height"]), (1.0, 1.5), kit)
+
+    def test_a_people_sized_as_another_has_that_peoples_door(self):
+        got = self.window(way_kind="door", door=door(), kit_a=dict(WEAR, culture="seafarer"))
+        self.assertEqual((got["width"], got["height"]), (1.0, 1.5))
+
+    def test_no_folk_named_is_the_default_row(self):
+        got = self.window(way_kind="door", door=door())
+        self.assertEqual((got["width"], got["height"]), (1.25, 2.25))
+
+    def test_the_doors_own_size_widens_the_folks_door_and_never_raises_it(self):
+        got = self.window(way_kind="door", door=door(size=2.0))
+        self.assertEqual((got["width"], got["height"]), (2.5, 2.25))
+        self.assertEqual(self.row(way_kind="door", door=door(size=2.0))["leaf"]["size"], [2.5, 2.25])
+
+    def test_a_doorway_pieces_opening_is_the_window_whatever_the_kind_or_the_doors_size(self):
+        for way in ("door", "gate", "open"):
+            made = self.row(way_kind=way, door=door(size=2.0), doorway={"piece": "gate", "opening": SQUARE})
+            got = made["faces"]["a"]["window"]
+            self.assertEqual((got["width"], got["height"]), (1.1, 2.0), way)
+            self.assertEqual((made["opening"], made["leaf"]["size"]), (SQUARE, [1.1, 2.0]))
+
+    def test_an_opening_without_a_size_is_no_opening(self):
+        made = self.row(way_kind="gate", doorway={"piece": "gate", "opening": {"width": 0.0, "height": 2.0}})
+        self.assertEqual(made["opening"], {})
+        self.assertEqual(made["faces"]["a"]["window"]["width"], way_sides.WINDOWS["gate"][0])
+
+    def test_both_faces_have_the_same_size(self):
+        faces = self.row(way_kind="door", door=door(size=1.5))["faces"]
+        self.assertEqual(faces["a"]["window"]["width"], faces["b"]["window"]["width"])
+        self.assertEqual(faces["a"]["window"]["height"], faces["b"]["window"]["height"])
+
+
+class WhereTheWindowStands(MadeUpSides):
+    rooms = {"1": {"cell": [0, 0, 0], "centre": [0.0, 0.0], "size": [1.0, 3.0], "exits": {"east": "2"}},
+             "2": {"cell": [1, 1, 0], "exits": {"west": "1"}}, "3": {"cell": [1, -1, 0]}}
+
+    def test_a_unit_rooms_window_is_in_the_middle_of_its_side(self):
+        self.assertEqual(self.row()["faces"]["b"]["window"]["at"], [-8.0, 0.0])
+
+    def test_a_long_sides_window_is_on_the_stretch_its_exit_leads_across_in_single_precision(self):
+        self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 5.333])
+
+    def test_with_no_room_led_to_on_the_side_it_is_the_first_stretch_nobody_stands_on(self):
+        self.step.catalogue.rooms["1"]["exits"] = {}
+        self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 0.0])
+
+    def test_with_every_stretch_taken_it_is_the_middle_one(self):
+        self.step.catalogue.rooms["1"]["exits"] = {}
+        self.piece("1")["edge_rooms"][2][1] = ["9"]
+        self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 0.0])
+        self.piece("1")["edge_rooms"][2] = [["9"], ["8"]]
+        self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, -4.0])
+
+    def test_a_stretch_only_the_room_itself_stands_on_is_free(self):
+        self.step.catalogue.rooms["1"]["exits"] = {}
+        self.piece("1")["edge_rooms"][2] = [["9"], ["1"]]
+        self.assertEqual(self.row()["faces"]["a"]["window"]["at"], [8.0, 4.0])
+
+
+class TheFaces(MadeUpSides):
+    def test_one_face_per_room_that_has_the_side(self):
+        self.assertEqual(sorted(self.row()["faces"]), ["a", "b"])
+        self.assertEqual(sorted(self.row(key="1:east|", b="", dir_b="", exit_b=False, far="7")["faces"]), ["a"])
+
+    def test_a_faces_far_room_is_the_other_face_or_the_one_face_records_far_and_none_without_an_exit(self):
+        faces = self.row(exit_b=False)["faces"]
+        self.assertEqual((faces["a"]["far"], faces["b"]["far"]), ("2", ""))
+        self.assertEqual(self.row(key="1:east|", b="", dir_b="", exit_b=False, far="7")["faces"]["a"]["far"], "7")
+        self.assertEqual(self.row(key="1:east|", b="", dir_b="", exit_b=False)["faces"]["a"]["far"], "")
+
+    def test_a_row_keyed_by_other_faces_than_its_own_is_refused_with_its_room_named(self):
+        with self.assertRaisesRegex(way_sides.BadRow, "room 1: the way 1:east\\|2:west is keyed by other faces"):
+            self.row(b="", dir_b="", exit_b=False)
+        with self.assertRaisesRegex(way_sides.BadRow, "room 2: .* no side of its own room"):
+            self.row(key="|2:west", a="", dir_a="east", exit_a=False)
+
+    def test_a_face_names_its_frame_and_the_worlds_is_world(self):
+        self.piece("2")["frame"] = "space:inn"
+        faces = self.row()["faces"]
+        self.assertEqual((faces["a"]["frame"], faces["b"]["frame"]), ("world", "space:inn"))
+
+
+class TheCoverOfASecretFace(MadeUpSides):
+    SECRET = {"secret": True, "secret_a": True, "secret_b": False}
+
+    def test_only_the_secret_face_carries_a_cover(self):
+        faces = self.row(way_kind="hidden", door=door(), discovery=self.SECRET, kit_a=WEAR, kit_b=WEAR)["faces"]
+        self.assertEqual((faces["a"]["secret"], faces["b"]["secret"]), (True, False))
+        self.assertEqual(faces["a"]["cover"], {"of": "wall", "kit": "hall", "look": "", "family": "worked", "walls": ""})
+        self.assertIsNone(faces["b"]["cover"])
+
+    def test_a_face_with_no_wall_is_covered_by_the_doors_own_leaf(self):
+        got = self.row(way_kind="hidden", door=door(leaf="thicket", look="growth", family="wild", cover="brush"), discovery=self.SECRET)
+        self.assertEqual(got["faces"]["a"]["cover"], {"of": "leaf", "leaf": "thicket", "look": "growth", "family": "wild", "cover": "brush"})
+
+    def test_a_door_its_words_describe_openly_stays_a_secret_drawn_with_no_cover(self):
+        """ADR 0145: described openly changes the drawing only (no cover); the client treats it as unfound in every other respect, so the
+        face stays `secret`, the one bake answer the exit's (exit_doors) also gives (MapPresentation.secret_door())."""
+        faces = self.row(way_kind="hidden", door=door(described=True), discovery=self.SECRET, kit_a=WEAR)["faces"]
+        self.assertEqual((faces["a"]["secret"], faces["a"]["cover"]), (True, None))
+
+    def test_a_way_with_no_discovery_has_no_secret_face(self):
+        self.assertFalse(self.row()["faces"]["a"]["secret"])
+
+
+class TheLeaf(MadeUpSides):
+    def test_a_door_mume_does_not_have_never_shuts(self):
+        """hunt ways: a leaf the words or a hand give a way MUME has no door on stood shut and nothing could open it (11 rows): only a
+        MUME door, on either face, gives the way its closed state."""
+        self.assertEqual(self.row(way_kind="door", door=door())["states"], ["open"])
+        self.step.catalogue.exits_of("2")["west"]["flags"].append("DOOR")
+        self.assertEqual(self.row(way_kind="door", door=door())["states"], ["open", "closed"])
+
+    def test_no_door_no_leaf_and_the_way_is_only_ever_open(self):
+        made = self.row()
+        self.assertEqual((made["leaf"], made["states"]), ({"kind": "none"}, ["open"]))
+
+    def test_a_door_opens_and_closes_and_its_leaf_is_the_door_records(self):
+        self.step.catalogue.exits_of("1")["east"]["flags"].append("DOOR")
+        made = self.row(way_kind="door", door=door(leaf="boulder", material="rock", look="rock", family="natural", found_leaf="x", found_material="y", cover="z"))
+        self.assertEqual(made["states"], ["open", "closed"])
+        self.assertEqual({k: made["leaf"][k] for k in ("kind", "material", "look", "family", "found_leaf", "found_material", "cover", "pivot")},
+                         {"kind": "boulder", "material": "rock", "look": "rock", "family": "natural", "found_leaf": "x", "found_material": "y",
+                          "cover": "z", "pivot": "left"})
+
+    def test_the_leaf_names_a_face_only_where_the_door_does(self):
+        self.assertNotIn("face", self.row(way_kind="door", door=door())["leaf"])
+        self.assertEqual(self.row(way_kind="door", door=door(face="b"))["leaf"]["face"], "b")
+
+    def test_a_portal_that_names_another_leaf_is_counted_as_disagreeing(self):
+        made = self.row(way_kind="door", door=door(), portal={"leaf": "stone", "space": "s"})
+        self.assertIn({"field": "leaf", "lost": "stone", "by": "the portal's leaf (edge.portal)"}, made["disagree"])
+        for same in ("timber", "plank"):
+            self.assertNotIn("leaf", [lost["field"] for lost in self.row(way_kind="door", door=door(), portal={"leaf": same}).get("disagree", [])])
+
+    def test_a_leafs_scale_is_the_doors_size(self):
+        self.assertEqual(self.row(way_kind="door", door=door(size=1.5))["leaf"]["scale"], 1.5)
+        self.assertEqual(self.row(way_kind="door", door={"leaf": "plank"})["leaf"]["scale"], 1.0)
+        self.assertNotIn("scale", self.row()["leaf"])
+
+
+class TheLeafFittedToTheOpening(MadeUpSides):
+    def gated(self, opening, **more):
+        return self.row(way_kind="door", doorway={"piece": "gate", "kit": "hall", "opening": opening}, kit_a=WEAR, kit_b=WEAR, **more)["leaf"]
+
+    def test_a_kit_leaf_whose_model_fits_keeps_its_model_on_every_face_in_single_precision(self):
+        leaf = self.gated(SQUARE, door=door(leaf="kit"))
+        self.assertEqual((leaf["kind"], leaf.get("plain")), ("kit", None))
+        model = {"kit": "hall", "file": "res://assets/wallkits/hall/leaf.glb", "size": [1.10000002384186, 2.0, 0.25], "pair": False}
+        self.assertEqual(leaf["per_face"], {"a": {"model": model}, "b": {"model": model}})
+        self.assertEqual(leaf["opening"], SQUARE)
+
+    def test_a_kit_leaf_out_of_shape_in_a_square_opening_is_a_plank(self):
+        leaf = self.gated(dict(SQUARE, width=3.0), door=door(leaf="kit"))
+        self.assertEqual(leaf["kind"], "plank")
+        self.assertNotIn("per_face", leaf)
+
+    def test_in_an_arch_a_leaf_without_a_fitting_model_is_the_plain_arched_leaf_with_no_seat_details(self):
+        for hung in ("kit", "plank", "slab", "timber_gate"):
+            leaf = self.gated(ARCH, door=door(leaf=hung))
+            self.assertEqual((leaf["kind"], leaf["plain"], leaf["per_face"]), ("kit", True, {"a": {}, "b": {}}), hung)
+
+    def test_the_doors_name_chooses_the_kits_named_leaf_and_a_pair_is_an_arched_leaf(self):
+        leaf = self.gated(ARCH, door=door(leaf="pair", named="oakdoor"))
+        self.assertEqual((leaf["kind"], leaf.get("plain")), ("kit", None))
+        self.assertEqual(leaf["per_face"]["a"]["model"]["file"], "res://assets/wallkits/hall/leaf-oak.glb")
+        self.assertTrue(leaf["per_face"]["a"]["model"]["pair"])
+
+    def test_what_a_door_is_called_goes_before_its_name(self):
+        leaf = self.gated(ARCH, door=door(leaf="kit", named="stone", called="oaken gate"))
+        self.assertEqual(leaf["per_face"]["a"]["model"]["file"], "res://assets/wallkits/hall/leaf-oak.glb")
+
+    def test_the_model_must_fit_on_every_face_the_leaf_may_hang_on(self):
+        for a, b in ((WEAR, dict(WEAR, kit="bare")), (dict(WEAR, kit="bare"), WEAR)):
+            leaf = self.row(way_kind="door", door=door(leaf="kit"), doorway={"piece": "gate", "opening": SQUARE}, kit_a=a, kit_b=b)["leaf"]
+            self.assertEqual(leaf["kind"], "plank")
+
+    def test_with_no_doorway_piece_the_form_is_chosen_for_a_square_cut_and_no_opening_is_kept(self):
+        leaf = self.row(way_kind="door", door=door(leaf="kit"), kit_a=WEAR, kit_b=WEAR)["leaf"]
+        self.assertEqual(leaf["kind"], "plank")
+        self.assertNotIn("opening", leaf)
+
+    def test_a_leaf_that_is_no_board_and_no_kit_leaf_keeps_its_kind_in_any_opening(self):
+        for opening in (SQUARE, ARCH):
+            self.assertEqual(self.gated(opening, door=door(leaf="boulder"))["kind"], "boulder")
+
+
+class WhatTheDrawerNeedsOfALeaf(MadeUpSides):
+    rooms = {"1": {"cell": [0, 0, 0], "exits": {"east": "2"}}, "2": {"cell": [1, 0, 0], "exits": {"west": "1"}}}
+
+    def leaf(self, **held):
+        return self.row(way_kind="door", door=door(**held), kit_a=WEAR, kit_b=dict(WEAR, kit="bare", family="natural"))["leaf"]
+
+    def test_a_furniture_door_names_its_piece(self):
+        got = self.leaf(leaf="furniture", named="bookcase")["furniture"]
+        self.assertEqual((got["piece"], sorted(got)), ("shelf", ["depth", "height", "lie", "piece", "width"]))
+
+    def test_a_hanging_names_its_make(self):
+        self.assertEqual(self.leaf(leaf="cloth", named="spiderweb")["cloth"], "web")
+
+    def test_growth_carries_the_doors_growth(self):
+        for kind in ("thicket", "branches", "growth"):
+            got = self.leaf(leaf=kind, growth={"style": "thorn", "tall": 2.5, "thorny": True, "more": 1})
+            self.assertEqual(got["growth"], {"style": "thorn", "tall": 2.5, "thorny": True})
+        self.assertNotIn("growth", self.leaf(leaf="thicket"))
+        self.assertNotIn("growth", self.leaf(leaf="plank", growth={"style": "thorn"}))
+
+    def test_a_slab_is_cut_from_the_wall_of_the_face_it_hangs_on(self):
+        self.assertEqual(self.leaf(leaf="slab")["per_face"], {"a": {"slab": {"kit": "hall", "family": "worked"}}, "b": {"slab": {"kit": "bare", "family": "natural"}}})
+
+    def test_an_inlaid_door_is_pictured_where_its_room_or_the_room_it_leads_to_is_in_a_pictured_area(self):
+        for kind in ("inlay", "rockdoor"):
+            self.assertEqual(self.leaf(leaf=kind)["per_face"], {"a": {"pictured": False}, "b": {"pictured": False}})
+        self.step.catalogue.rooms["2"]["fields"]["area"] = ["The Mines of Moria"]
+        self.assertEqual(self.leaf(leaf="inlay")["per_face"], {"a": {"pictured": True}, "b": {"pictured": True}})
+        self.step.catalogue.rooms["1"]["exits"] = {}
+        self.assertEqual(self.leaf(leaf="inlay")["per_face"], {"a": {"pictured": False}, "b": {"pictured": True}})
+
+    def test_a_slab_or_furniture_with_a_model_is_carved_as_it(self):
+        for kind in ("slab", "furniture"):
+            self.assertEqual(self.leaf(leaf=kind, model="res://assets/doors/x.glb", named="statue")["carved"], {"file": "res://assets/doors/x.glb", "named": "statue"})
+        self.assertNotIn("carved", self.leaf(leaf="plank", model="res://assets/doors/x.glb"))
+        self.assertNotIn("carved", self.leaf(leaf="slab"))
+
+
+class TheFrame(MadeUpSides):
+    def test_nothing_names_a_frame(self):
+        self.assertEqual(self.row()["frame"], {"kind": "none", "file": "", "piece": ""})
+
+    def test_each_thing_that_names_a_frame(self):
+        self.assertEqual(self.row(doorway={"piece": "gate_open", "file": "wallkits/hall/gate"})["frame"], {"kind": "kit_gate", "file": "wallkits/hall/gate", "piece": "gate_open"})
+        self.assertEqual(self.row(arch={"kind": "timber"})["frame"], {"kind": "arch", "file": "", "piece": "timber"})
+        self.assertEqual(self.row(doorway_prop={"loose_arch": True, "kind": "ruin"})["frame"], {"kind": "arch", "file": "", "piece": "ruin"})
+        self.assertEqual(self.row(portal={"entrance_model": "m.glb", "piece": "house", "space": "s"})["frame"], {"kind": "portal", "file": "m.glb", "piece": "house"})
+
+    def test_a_palisades_gate_stands_between_towers_from_the_towns_named_gate_on(self):
+        for ring, kind in ((0, "none"), (1, "none"), (2, "gate_towers"), (3, "gate_towers")):
+            frame = self.row(way_kind="door", door=door(palisade=ring))["frame"]
+            self.assertEqual(frame["kind"], kind, ring)
+        self.assertEqual(self.row(way_kind="door", door=door(palisade=2))["frame"]["piece"], way_sides.GATE_TOWER_PIECE)
+
+    def test_a_doorway_piece_that_is_no_gate_and_a_prop_that_is_no_loose_arch_name_none(self):
+        self.assertEqual(self.row(doorway={"piece": "client"}, doorway_prop={"kind": "ruin"})["frame"]["kind"], "none")
+
+    def test_the_first_named_is_the_frame_and_every_other_is_counted(self):
+        made = self.row(way_kind="door", doorway={"piece": "gate", "file": "f"}, arch={"kind": "timber"}, door=door(palisade=3), portal={"space": "s"})
+        self.assertEqual(made["frame"]["kind"], "kit_gate")
+        self.assertEqual([lost["lost"] for lost in made["disagree"] if lost["field"] == "frame"], ["arch", "gate_towers", "portal"])
+        self.assertNotIn("disagree", self.row(arch={"kind": "timber"}))
+
+
+class TheOneDrawer(MadeUpSides):
+    HOME = {"space": "space:home", "house_model": True}
+
+    def test_a_plain_way_is_way_objects(self):
+        self.assertEqual(self.row()["drawer"], "way_object")
+
+    def test_a_portals_entrance_model_draws_the_way(self):
+        self.assertEqual(self.row(portal={"entrance_model": "m.glb", "space": "space:inn"})["drawer"], "model:space:inn")
+
+    def test_a_portals_model_draws_it_unless_its_piece_is_an_opening_set_into_the_land(self):
+        self.assertEqual(self.row(portal={"model": "m.glb", "piece": "house", "space": "space:inn"})["drawer"], "model:space:inn")
+        for piece in ("cut", "inset"):
+            self.assertEqual(self.row(portal={"model": "m.glb", "piece": piece, "space": "space:inn"})["drawer"], "way_object", piece)
+
+    def test_a_house_drawn_as_a_model_hangs_its_own_leaves_from_either_face(self):
+        for rid in ("1", "2"):
+            step = world_of(self.rooms)
+            dict.__getitem__(step.layout.rooms, rid).update(space="space:home", own_space=self.HOME)
+            self.assertEqual(way_sides.row(step, edge())["drawer"], "model:space:home", rid)
+
+    def test_a_space_that_is_no_house_model_and_the_world_draw_none(self):
+        self.piece("1").update(space="space:home", own_space={"space": "space:home", "house_model": False})
+        self.piece("2").update(own_space={"space": "", "house_model": True})
+        self.assertEqual(self.row()["drawer"], "way_object")
+
+    def test_a_kit_doorway_that_hangs_no_leaf_carries_its_own_doors(self):
+        self.assertEqual(self.row(doorway={"piece": "gate", "kit": "bower"})["drawer"], "model:kit:bower")
+        self.assertEqual(self.row(doorway={"piece": "gate", "kit": "hall"})["drawer"], "way_object")
+        self.assertEqual(self.row(doorway={"piece": "client", "kit": "bower"})["drawer"], "way_object")
+
+    def test_the_portals_model_goes_before_the_house_and_the_house_before_the_kit(self):
+        self.piece("1").update(space="space:home", own_space=self.HOME)
+        self.assertEqual(self.row(portal={"entrance_model": "m.glb", "space": "space:inn"}, doorway={"piece": "gate", "kit": "bower"})["drawer"], "model:space:inn")
+        self.assertEqual(self.row(doorway={"piece": "gate", "kit": "bower"})["drawer"], "model:space:home")
+
+    def test_every_field_names_its_source(self):
+        self.assertEqual(sorted(self.row()["by"]), ["cover", "drawer", "frame", "kind", "leaf", "window"])
+
+
+class TheFormALeafTakes(unittest.TestCase):
+    def setUp(self):
+        for held in (mock.patch.object(wall_kits, "table", lambda: KITS), mock.patch.object(doorway_openings, "document", lambda: {"openings": {}, "leaves": LEAVES})):
+            held.start()
+            self.addCleanup(held.stop)
+
+    def test_a_model_fits_within_the_tolerance_of_its_own_shape_and_never_across_forms(self):
+        self.assertTrue(way_opening.model_fits("wallkits/hall/leaf", False, True, SQUARE))
+        self.assertTrue(way_opening.model_fits("wallkits/hall/leaf", False, True, dict(SQUARE, width=1.25)))
+        self.assertFalse(way_opening.model_fits("wallkits/hall/leaf", False, True, dict(SQUARE, width=1.5)))
+        self.assertFalse(way_opening.model_fits("wallkits/hall/leaf", False, True, dict(SQUARE, shape="arch")))
+        self.assertFalse(way_opening.model_fits("wallkits/none", False, True, SQUARE))
+
+    def test_two_leaves_hang_where_the_opening_is_nearer_two_wide(self):
+        wide = dict(SQUARE, width=2.2)
+        self.assertTrue(way_opening.model_fits("wallkits/hall/leaf", False, True, wide))
+        self.assertFalse(way_opening.model_fits("wallkits/hall/leaf", False, False, wide))
+        self.assertFalse(way_opening.model_fits("wallkits/hall/leaf", True, True, SQUARE))
+
+    def test_bars_hang_only_in_an_arch(self):
+        for bars in way_opening.BARS:
+            self.assertEqual(way_opening.fitted_leaf(bars, ARCH, [])["kind"], bars)
+            self.assertEqual(way_opening.fitted_leaf(bars, SQUARE, [])["kind"], "plank")
+
+    def test_a_timber_gate_keeps_its_leaves_only_where_they_fit(self):
+        self.assertEqual(way_opening.fitted_leaf("timber_gate", {"width": 3.0, "height": 3.0, "shape": "square"}, [])["kind"], "timber_gate")
+        self.assertEqual(way_opening.fitted_leaf("timber_gate", {"width": 1.0, "height": 3.0, "shape": "square"}, [])["kind"], "plank")
+        self.assertEqual(way_opening.fitted_leaf("timber_gate", ARCH, [])["kind"], "kit")
+
+    def test_a_changed_form_says_why_and_a_kept_one_says_nothing(self):
+        self.assertEqual(way_opening.fitted_leaf("plank", SQUARE, [])["why"], "")
+        self.assertTrue(way_opening.fitted_leaf("plank", ARCH, [])["why"])
+
+
+if __name__ == "__main__":
+    unittest.main()

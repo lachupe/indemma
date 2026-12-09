@@ -37,7 +37,7 @@ func run() -> void:
 	var plain: String = pair(map, 6, "INDOORS", "Great Hall", "Bare stone.", false, "Great Hall")
 	var wicket: String = pair(map, 7, "INDOORS", "Great Hall", "A wicket in the east wall is ajar.", false, "Great Hall")
 	var ford: String = pair(map, 8, "SHALLOW", "A Ford", "A doorway breaks the eastern bank.", false, "A Ford")
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 
 	var told: Dictionary = shown(map, overlay, hall)
 	check(str(told["kind"]) == "stone" and bool(told["opening"]) and bool(told.get("named", false)) and not bool(told["door"]),

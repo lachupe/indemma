@@ -37,7 +37,7 @@ Census before/after; captures of 762 and two more of the census's examples; side
   space and drawn on the land, so 22 tree rooms (17 land, 5 small: 762 In a Tree-top, 17190 Top of the Tree, 98309 Crown of an
   Ancient Oak, 118101 Top of an Enormous Yew, 21922 Small Flet, 3165 Natural Terrace...) were up a tree for the client only.
   All 22 are said up a tree by the readings and have floors in heights.json: the client was right.
-- Rule: RoomFacts.canopy_of() (src/shared/map/room_facts.gd): CANOPY_NONE / CANOPY_BAKE (up a tree, drawn in the world's frame:
+- Rule: RoomFacts.canopy_of() (bake/rooms/room_facts.gd): CANOPY_NONE / CANOPY_BAKE (up a tree, drawn in the world's frame:
   found.json bake.aloft) / CANOPY_FRAME (a local frame's tree room: the client's leaves). BakeAnswer and SidePieces.drawer_of()
   read it; tests/test_one_canopy_rule.py forbids a second place test for a tree room.
 - Scratch check (storage/tmp/fix411, `found bake-input --out`, release map and shipped layers): bake.aloft 72 -> 94, equal to the

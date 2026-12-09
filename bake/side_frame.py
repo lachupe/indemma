@@ -135,13 +135,8 @@ LOW_POST_H = 1.2                             # a gap's low posts in a wall, a st
 FRAME_POST_H = 2.6                           # a built wall's door posts ...
 LINTEL_LIFT = 2.4                            # ... and the lintel's foot over them: the doorway's clear height
 MOUTH_H = 2.2                                # a rock face's mouth
-GATE_LEAVES = ("field_gate", "palisade_gate", "iron_gate", "portcullis")      # leaves that are gates already: kept on field-gate posts
-NATURAL_LEAVES = ("thicket", "branches", "log", "boulder", "heap", "plug", "burrow", "cloth")    # a leaf of the place, not a door: kept (D4)
 GROWN_FAMILIES = ("hedge", "fence", "wood", "plant")      # courses of growth or rails: a natural leaf stands in them with no posts (doors track R1 / D5 answer 1 / D4)
 UNFRAMED_LEAVES = ("thicket", "branches", "log", "boulder", "heap", "plug", "burrow", "rockdoor")    # natural leaves (cloth is hung: it keeps its frame)
-HEDGE_GATE_OF = ("timber_gate",)            # a gate's leaf that, standing with no frame in a hedge, fence or wood (GROWN_FAMILIES), hangs as the plain
-                                             # wooden field gate in the course's line, no posts (MAPEDIT.1128, decided by Fable 2026-11-26: Beorn's
-                                             # hidden gate 9697 west, a tall planked gate in the hedge; the user: "just a door, without walls around")
 FOUND_OF = {"rock": "rock", "bank": "rock", "hedge": "branches", "wood": "branches", "fence": "branches", "plant": "branches"}     # D4 where the door says none
 FOUND_MATERIAL = {"rock": "rock", "branches": "growth", "boulder": "rock", "stonedoor": "stone"}
 
@@ -197,32 +192,15 @@ def opening_of(frame, etype, family, state, width, flank=None, kind=""):
     return None if h is None else [round(float(width), 3), h]
 
 
-def leaf_of(door, frame, etype, family, state, flank=None, kind=""):
-    """(leaf, material) the entrance hangs: the edge bake's look of the door (DoorLook, edges.json.gz `door`), but a built door's leaf on a field
-    gate's posts is the field gate (R1/R7; a palisade's gate in a palisade; a gate's or a natural leaf kept, and a gate the words name with no
-    door of its own); ("none", "") where nothing hangs (no door, or a way R1 opens to a break). A secret keeps its door's look (D4: unseen)."""
-    door = door or {}
-    leaf, material = str(door.get("leaf") or "none"), str(door.get("material") or "")
-    if leaf in HEDGE_GATE_OF and frame == "none" and family in GROWN_FAMILIES and kind != PALISADE:
-        return "field_gate", "timber"         # decision 8 (batch D4b): a gate in a hedge's line is its plain wooden gate, secret or not
-    if state == "secret":
-        return leaf, material
-    if state not in HUNG_LEAVES:
-        return "none", ""
-    gate = frame == "posts" and field_gate(etype, family, state, flank, kind)
-    if gate and (not door or leaf not in GATE_LEAVES + NATURAL_LEAVES):
-        return ("palisade_gate" if kind == PALISADE else "field_gate"), "timber"
-    return (leaf, material) if door and leaf != "none" else ("none", "")
-
-
 def entrance_look(door, ent, family, flank=None, kind="", secret=False):
-    """The look fields of a land entrance (side_compose.plan_openings, FEAT.217): frame, leaf, material, (the leaf is sized by the way's opening, FIX.922),
-    `opening` (the frame's [w, h], for a refit), and for a secret its found_leaf and found_material (D4: natural, unseen until found; no frame)."""
+    """The frame of a land entrance (side_compose.plan_openings, FEAT.217): `frame`, `leaf` the edge step's leaf it frames (DoorLook, never
+    chosen here: the way record's leaf is the one, way_records.set_walls() fits it to the course), `opening` (the frame's [w, h], for a refit),
+    and for a secret its found_leaf and found_material (D4: natural, unseen until found; no frame)."""
     etype, state = ent["type"], "secret" if secret else ent.get("state", "none")
-    frame = frame_of(etype, family, state, flank, kind, str((door or {}).get("leaf") or ""))
-    leaf, material = leaf_of(door, frame, etype, family, state, flank, kind)
+    leaf = str((door or {}).get("leaf") or "none")
+    frame = frame_of(etype, family, state, flank, kind, leaf)
     opening = opening_of(frame, etype, family, state, ent["width"], flank, kind)
-    out = {"frame": frame, "leaf": leaf, "material": material}
+    out = {"frame": frame, "leaf": leaf}
     if opening:
         out["opening"] = opening
     if state == "secret" and (door or {}).get("found_leaf"):     # FIX.512: a door's own found leaf only (DoorLook)
@@ -241,10 +219,10 @@ def as_laid(rec, door, kind):
 
 
 def header_look(ent):
-    """The header row's 5th element (side_pieces.bin `entrances[key][4]`): {frame, leaf, material, opening (the cut the frame leaves, where it sets one: the way's opening, FIX.922)} of an entrance with its look, and
+    """The header row's 5th element (side_pieces.bin `entrances[key][4]`): {frame, opening (the cut the frame leaves, where it sets one: the way's opening, FIX.922)} of an entrance with its look, and
     `secret_faces` where its door is hidden from one face only (FIX.434, side_portals.shared(): {"room:dir": {room, secret, cover, found_leaf,
     found_material}}; the client shows the cover toward the hidden face until found)."""
-    out = {"frame": ent.get("frame", "none"), "leaf": ent.get("leaf", "none"), "material": ent.get("material", "")}
+    out = {"frame": ent.get("frame", "none")}
     if ent.get("opening"):
         out["opening"] = [round(float(v), 3) for v in ent["opening"]]      # FIX.922: the cut the frame leaves, the way's opening (side_pieces.face_walls())
     if ent.get("secret_faces"):

@@ -64,10 +64,10 @@ func make_space(rooms: Dictionary = ROOMS) -> Dictionary:
 	scratch.append(user_file)
 	AtomicFile.write_text(user_file, JSON.stringify({"schema": 3, "world": "mume", "rooms": {}, "spaces": {}}))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [user_file], map), overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	check(OverlayMerge.load_files(overlay, [user_file], map), overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
-	var sel := GeometryOps.Selection.new()
+	var sel := EditSelection.new()
 	sel.body = "2"
 	sel.looked_at = "2"
 	sel = ops.run("mselect " + " ".join(PackedStringArray(MEMBERS.map(func(room: String) -> String: return "mume:%d" % (1000 + int(room))))), sel).selection
@@ -81,7 +81,7 @@ func make_space(rooms: Dictionary = ROOMS) -> Dictionary:
 	return {"map": map, "overlay": overlay, "ops": ops, "sel": made.selection, "id": id, "entry": overlay.space_entry(str(id))}
 
 func relayout(map: MapCatalogue, overlay: MapOverlay, ops: GeometryOps) -> void:
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	ops.laid_out_again(map.layout)
 
 ## Each room's cell in the frame its space lays it out in (RectIndex.authored_cell(): a miniature's rooms before they are
@@ -118,7 +118,7 @@ func removed(made: Dictionary, before: Dictionary, portals_before: Array[String]
 	var map: MapCatalogue = made["map"]
 	var ops: GeometryOps = made["ops"]
 	var id: StringName = made["id"]
-	var sel: GeometryOps.Selection = ops.run("mselect mume:1010", made["sel"]).selection
+	var sel: EditSelection = ops.run("mselect mume:1010", made["sel"]).selection
 	var out: GeometryOps.OpResult = ops.run("sremove", sel)
 	check(out.ok and not GeometryOps.diff_empty(out.diff), "sremove takes 10, the room the space is entered by, out: %s" % out.message)
 	if not out.ok:
@@ -154,7 +154,7 @@ func deleted(entry: Dictionary, before: Dictionary, portals_before: Array[String
 		said.erase("frame")
 		said.erase("parent")
 	var id: StringName = &"space:the-tunnel"
-	map.layout.apply_spaces({str(id): said}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {str(id): said}, null, {})
 	var what: String = "10 gone from the map" + ("" if stored else ", no frame stored")
 	check(not map.layout.space(id).is_empty(), "%s: the space stays: %s" % [what, map.layout.warnings])
 	kept(map.layout, id, before, ["11", "12", "20"], what)
@@ -168,7 +168,7 @@ func moved(before: Dictionary) -> void:
 	var map: MapCatalogue = fresh["map"]
 	var ops: GeometryOps = fresh["ops"]
 	var id: StringName = fresh["id"]
-	var sel: GeometryOps.Selection = ops.run("mselect mume:1010", fresh["sel"]).selection
+	var sel: EditSelection = ops.run("mselect mume:1010", fresh["sel"]).selection
 	var step: GeometryOps.OpResult = ops.run("mset 1 3 0", sel)
 	check(step.ok, "mset moves 10 in the space: %s" % step.message)
 	if not step.ok:

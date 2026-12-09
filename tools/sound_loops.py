@@ -16,7 +16,7 @@ QUALITY = '3'
 RATE = '44100'
 LOUDNESS = {'beds': -32.0, 'points': -24.0}
 PEAK = -1.0
-PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0}
+PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0, 'ui': -18.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
 RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
@@ -25,7 +25,10 @@ TAIL = 'areverse,afade=t=in:d=0.08,areverse'
 CRY_MOST = 0.6
 SCREAM_MOST = 1.0
 SPELL_MOST = 1.5
-LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST}
+STEP_MOST = 0.5
+STROKE_MOST = 0.8
+UI_MOST = 0.6
+LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST}
 ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
 WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
 ORC = OGA + 'orc-voice/unpacked/'
@@ -90,7 +93,7 @@ RECIPES = {
     'beds/cave.ogg': {'from': OGA + 'loopable-dungeon-ambience/dungeon_ambient_1.ogg', 'whole': True},
     'beds/tomb.ogg': {'from': OGA + '4-atmospheric-ghostly-loops/at.mp3', 'whole': True},
     'beds/rain.ogg': {'from': OGA + '30-cc0-sfx-loops/unpacked/rain.ogg', 'whole': True},
-    'points/stream.ogg': point(**{'from': OGA + 'sea-and-river-wave-sounds/VistulaShort.mp3', 'start': 30.0,
+    'points/stream.ogg': point(**{'from': OGA + 'park-ambiences/park_ambience_river.wav', 'start': 5.0,
                                   'length': 40.0, 'blend': 3.0}),
     'points/lapping.ogg': point(**{'from': OGA + 'sea-and-river-wave-sounds/VistulaShort.mp3', 'start': 150.0,
                                    'length': 40.0, 'blend': 3.0, 'filter': 'lowpass=f=900'}),
@@ -197,6 +200,36 @@ CASTS = {
     'fizzle': ([(ELEC + 'powerdown.wav', 0.0, 0.8)], 1.0),
     'backfire': ([(BOOMS + 'explosion3.ogg', 0.0, 1.2), (ELEC + 'death_1.wav', 0.0, 1.0)], 1.0),
 }
+FANTOZZI = OGA + 'fantozzis-footsteps-grasssand-stone/unpacked/Fantozzi-footsteps/flac/Fantozzi-%s.flac'
+GROUNDS = OGA + 'different-steps-on-wood-stone-leaves-gravel-and-mud/unpacked/'
+SPLASH = OGA + '6-short-water-splashes/unpacked/ezwa-water_splash/water_splash-0%d.flac'
+TROT = OGA + 'horse-trotting/Trot.ogg'
+STEPS = {
+    'foot': [KENNEY + 'rpg-audio/Audio/footstep0%d.ogg' % i for i in (0, 1, 2, 3)],
+    'grass': [FANTOZZI % n for n in ('SandL1', 'SandR1', 'SandL2', 'SandR2')],
+    'stone': [FANTOZZI % n for n in ('StoneL1', 'StoneR1', 'StoneL2', 'StoneR2')],
+    'wood': [GROUNDS + 'wood0%d.ogg' % i for i in (1, 2, 3)],
+    'leaves': [GROUNDS + 'leaves01.ogg', GROUNDS + 'leaves02.ogg'],
+    'gravel': [GROUNDS + 'gravel.ogg', GROUNDS + 'mud02.ogg'],
+    'wade': [SPLASH % 2, SPLASH % 5, SPLASH % 3],
+    'hoof': [(TROT, 3.02, 3.3), (TROT, 3.56, 3.84), (TROT, 4.28, 4.56), (TROT, 4.74, 5.02)],
+}
+STROKES = {'swim': [SPLASH % 1, SPLASH % 4]}
+for _stem, _takes in STEPS.items():
+    RECIPES.update(cuts('step', _stem, _takes, most=STEP_MOST))
+for _stem, _takes in STROKES.items():
+    RECIPES.update(cuts('step', _stem, _takes, most=STROKE_MOST))
+IFACE = KENNEY + 'interface-sounds/Audio/'
+UI = {
+    'click': [IFACE + 'click_001.ogg', IFACE + 'click_002.ogg'],
+    'toggle': [IFACE + 'switch_002.ogg'],
+    'page': [IFACE + 'scroll_001.ogg', IFACE + 'scroll_003.ogg'],
+    'open': [IFACE + 'open_001.ogg'],
+    'close': [IFACE + 'close_001.ogg'],
+    'alert': [IFACE + 'error_004.ogg'],
+}
+for _stem, _takes in UI.items():
+    RECIPES.update(cuts('ui', _stem, _takes, most=UI_MOST))
 for _stem, _takes in SPELLS.items():
     RECIPES.update(cuts('spell', _stem, _takes))
 for _stem, (_takes, _pitch) in CASTS.items():

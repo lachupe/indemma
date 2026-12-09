@@ -10,9 +10,7 @@ extends "res://tests/test_support.gd"
 #
 # No map is needed. The broken file it makes is under user://, removed at the end.
 
-## The word lists outside the digest (RuleSettings.opening_words: "Not in KEYS: a drawing rule"); FEAT.158's one-way kinds likewise.
-const UNKEYED_WORDS: Array[String] = ["opening_words", "opening_away", "opening_far", "gap_words", "oneway_water", "oneway_chute",
-	"oneway_slide", "oneway_drop", "oneway_magic", "oneway_guard", "oneway_growth", "oneway_arrival"]
+const UNKEYED_WORDS: Array[String] = ["opening_words", "opening_away", "opening_far", "gap_words"]
 
 var failed: bool = false
 
@@ -81,8 +79,8 @@ func run() -> void:
 		"the rules' hash leaves comment lines out and keeps code lines")
 	# A catalogue reads the shipped file; its layout and rules hold the catalogue's.
 	var map := MapCatalogue.new()
-	check(map.rule_settings != null and map.rule_settings.source == RuleSettings.PATH and map.layout.settings == map.rule_settings
-		and SpaceRules.new(map, null).settings == map.rule_settings,
+	check(RuleSettings.of_map(map) != null and RuleSettings.of_map(map).source == RuleSettings.PATH and RuleSettings.of(map.layout) == RuleSettings.of_map(map)
+		and SpaceRules.new(map, null).settings == RuleSettings.of_map(map),
 		"A catalogue holds the settings it read, and its layout and rules read those")
 
 	# A missing or a broken file is an error, and the defaults stand in.

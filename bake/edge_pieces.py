@@ -27,8 +27,8 @@ import zlib
 
 TABLE = "edge_table"
 LAND = "edge_land"
-KINDS = ("edge", "door", "side_row", "frame", "world_moved", "model", LAND, TABLE)
-SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "houses", "sides",
+KINDS = ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", LAND, TABLE)
+SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "exit_doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "houses", "sides",
             "land_if")
 
 
@@ -89,6 +89,8 @@ def split(table, keys):
         by_file_key[record["key"]] = key
     for face, door in table["doors"].items():
         put("door", _face(face, K), door)
+    for face, facts in table["exit_doors"].items():
+        put("exit_door", _face(face, K), facts)
     for file_key, row in table["sides"]["rows"].items():
         if file_key not in by_file_key:
             raise ValueError("edge table: side row %s has no edge" % file_key)
@@ -138,10 +140,14 @@ def table_of(pieces, keys):
     for key, door in by["door"].items():
         room, direction = key.rsplit(":", 1)
         doors["%s:%s" % (room_of(room), direction)] = door
+    exit_doors = {}
+    for key, facts in by["exit_door"].items():
+        room, direction = key.rsplit(":", 1)
+        exit_doors["%s:%s" % (room_of(room), direction)] = facts
     rows = {by["edge"][key]["key"]: row for key, row in by["side_row"].items()}
     land_if = {by["edge"][key]["key"]: value for key, value in by[LAND].items()}
     return {"schema": meta["schema"], "rooms": meta["rooms"], "counts": counts, "edges": edges, "doors": doors,
-            "unplaced": table["unplaced"], "kit_table": table["kit_table"], "frames": dict(by["frame"]),
+            "exit_doors": exit_doors, "unplaced": table["unplaced"], "kit_table": table["kit_table"], "frames": dict(by["frame"]),
             "world": {room_of(k): v for k, v in by["world_moved"].items()},
             "models": {room_of(k): v for k, v in by["model"].items()}, "models_inside": table["models_inside"],
             "houses": table["houses"], "sides": {"schema": meta["sides_schema"], "rows": rows}, "land_if": land_if}

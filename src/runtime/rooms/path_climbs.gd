@@ -15,18 +15,20 @@ extends RefCounted
 # does (MapPresentation.path_shown()).
 
 ## Builds into `view` the pieces of the steep paths whose climb stands in its room (PathRecord.climb's "room").
-static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
-	for piece: Dictionary in PathClimbPieces.pieces(catalogue, overlay, view.id):
+	for piece: Dictionary in layout.ground.path_climbs(view.id):
+		if not KnownExits.course_shown(catalogue, str(piece["from"]), str(piece["to"]), str(piece["dir"])):
+			continue
 		var way: Dictionary = piece["way"]
-		# World units off the rectangle's middle (GroundWays.local_points()), built at the land's scale (MapRoomView.land_frame()).
-		var points: PackedVector3Array = GroundWays.local_points(layout, view.id, way["profile"])
-		var course: PackedVector3Array = GroundWays.local_points(layout, view.id, way.get("course", PackedVector3Array()))
+		# World units off the rectangle's middle (WayShape.local_points()), built at the land's scale (MapRoomView.land_frame()).
+		var points: PackedVector3Array = WayShape.local_points(layout, view.id, way["profile"])
+		var course: PackedVector3Array = WayShape.local_points(layout, view.id, way.get("course", PackedVector3Array()))
 		var stages: Array = []
 		for stage: Array in way.get("stages", []):
-			var two: PackedVector3Array = GroundWays.local_points(layout, view.id, PackedVector3Array([stage[0], stage[1]]))
+			var two: PackedVector3Array = WayShape.local_points(layout, view.id, PackedVector3Array([stage[0], stage[1]]))
 			stages.append([two[0], two[1]])
-		var node: Node3D = GroundWayBuilder.build(RoomGroundFrame.land_frame(view), points, str(way["piece"]), way.get("faces", []), GroundWays.WIDTH, course,
+		var node: Node3D = GroundWayBuilder.build(RoomGroundFrame.land_frame(view), points, str(way["piece"]), way.get("faces", []), WayShape.WIDTH, course,
 			GroundWayBuilder.rock_for(view, str(way["piece"])), stages, str(way.get("look", "")))
 		node.name = "PathClimb%s" % Grid.SIDES[int(piece["side"])].capitalize()
 		node.set_meta("path_climb", str(way["piece"]))

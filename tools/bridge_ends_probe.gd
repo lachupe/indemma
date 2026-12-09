@@ -47,7 +47,7 @@ func census() -> void:
 		var room: String = str(id)
 		var spans: bool = false
 		for prop: String in app.overlay.room_props(app.catalogue, room):
-			spans = spans or str(RoomProps.kind_of(prop)) in DECKS
+			spans = spans or str(PropNames.kind_of(prop)) in DECKS
 		if not spans:
 			continue
 		counts["decks"] += 1

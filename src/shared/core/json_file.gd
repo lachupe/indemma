@@ -29,7 +29,7 @@ extends RefCounted
 ## 200 ms for a character who knows the map). TAB_KEPT: a tab of indent, keys in the order the Dictionary keeps them, numbers
 ## as they are (heights_hand.json: the editor keeps its statements' key order). Each ends with a newline, unless `newline` is
 ## false (a file written before JsonFile, whose bytes stay: the loader's settings, the capture status, the skills list, the demo's overlay).
-enum Style { SORTED, TAB, COMPACT, TAB_KEPT }
+enum Style { SORTED, TAB, COMPACT, TAB_KEPT, FULL }
 
 ## path -> [modified time, length, the parsed value]. Behind _kept_lock (any thread); emptied by forget().
 static var _kept: Dictionary = {}
@@ -45,6 +45,8 @@ static func text(data: Variant, style: Style = Style.SORTED, newline: bool = tru
 			return JSON.stringify(data, "\t") + end
 		Style.TAB_KEPT:
 			return JSON.stringify(data, "\t", false) + end
+		Style.FULL:
+			return JSON.stringify(data, "", true, true) + end
 	return JSON.stringify(data) + end
 
 ## Writes `data` to `path` as `style` lays it out, beside the file and renamed into place (AtomicFile), so a failed write

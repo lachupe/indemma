@@ -33,7 +33,7 @@ func run() -> void:
 	var catalogue := MapCatalogue.new()
 	catalogue.load_map(map_path)
 	var overlay := MapOverlay.new()
-	OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue)
+	OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue)
 	var lines: PackedStringArray = []
 	var counts: Dictionary = {"rooms": 0, "wall": 0, "ceiling": 0, "window": 0, "hidden": 0, "painting": 0, "off": 0, "missing": 0,
 		"detail": 0, "nowall": 0, "unread": 0, "side": 0}
@@ -44,7 +44,7 @@ func run() -> void:
 		var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
 		var named: bool = not PropWallArt.mural_item(key, items).is_empty()
 		for item: Dictionary in items:
-			if RoomProps.kind_of(str(item["prop"])) == PropWallArt.MURAL:
+			if PropNames.kind_of(str(item["prop"])) == PropWallArt.MURAL:
 				named = true
 		if not named:
 			continue

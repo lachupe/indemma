@@ -280,6 +280,10 @@ push); `--no-found` and `--no-push` leave steps out.
 1. The found layer fresh for the change (`tools/found_refresh.sh --map=MAP`, by the found layer's owner).
 2. The readings' facts (`tools/transform_facts.py` on the piece store, ADR 0256; a trial writes them into its scratch folder).
 3. The story-off Godot inputs: the settle input and the census, one start (`INDEMMA_HEIGHTS=off`, `tools/found.gd bake-input --facts --census`, `BakeFacts`).
+4. The edge step is Python (ADR 0295): `bake/transform_edges.py` with `bake/edges/per_room.py`. It runs after the rooms layout step, reads the
+   layout pieces and writes `edges.json.gz`; there is no Godot producer. The Godot steps after it read a door's look through
+   `src/shared/map/edge_doors.gd`. The layout step decides a door's look at layout time as a checked mirror of the edge step's rule
+   (`python3 tools/edges_parity.py looks`).
 4. The edge table reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step
    (`bake/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
    side onto land, a shore onto the sea) is listed under every answer (`land_if`). Stage 1 reads that table; between the stages
@@ -367,7 +371,7 @@ What it bakes (by default what `bake/needs.py` says, or `--steps=`):
 | Step | What runs | Limited to the edit? |
 |---|---|---|
 | land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`, placed into OUT | **By the store.** Every stage runs; the tiled steps inside it compute only the parts whose inputs changed (FEAT.517). The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
-| edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT (the step on the piece store, ADR 0257), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_bodies carry`) | **Yes, per change** (FEAT.517 C): the rooms the changed input pieces wake (the room, the cells around it, its exits' targets and sources, the rooms sharing a record) through the producer's `--only`. A changed or removed entry wakes the rooms it named when the step last ran together with the rooms it names now (in its key or anywhere in its value): the step keeps what each entry named as a piece of its own (`edge_named`), since the store holds no earlier value of a piece, so a room an entry stops naming is decided again. A new store, a code key change or an entry naming no room now and none before runs the whole map. The store's journal names the pieces that changed. |
+| edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT (the Python step on the piece store, ADR 0257 and 0295), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_bodies carry`) | **Yes, per change** (FEAT.517 C): the step reads the `layout_room` and `layout_space` pieces the rooms layout wrote and decides again only the records an edit reaches (the room, the cells around it, its exits' targets and sources, the rooms sharing a record; `bake/edges/per_room.py`). Each record keeps the reads it made, so a changed input wakes the records that read it and no others. A new store, a code key change or a change to a layer section that no room owns runs the whole map. The store's journal names the pieces that changed. |
 | sides (side rules, `bake/side_*`) | `python3 -m bake.side_compose` and `bake.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
 | props | refused: `props_bake.sh` writes `data/overlays` | — |
 

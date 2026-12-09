@@ -29,7 +29,7 @@ SUPPORTS = ("model", "face", "tree", "deck", "hand", "hang")
 HANGING = ("rope", "rope_ladder")       # WayRules.HANGING: hang from their opening, never stand free
 REACH = 0.5             # WayRules.SUPPORT_REACH
 CELL = way_records.RoomFrame((0.0, 0.0))     # a one-cell room at the plan's origin: plan = its frame
-DECK_HALF = 3.5         # RoomWays.DECK_WIDTH / 2
+DECK_HALF = 3.5         # WayShape.DECK_WIDTH / 2
 LADDER_HALF = 0.35      # GroundWays.LADDER_HALF
 LAND_SLACK = 0.15       # the way bake reads the land of its stage; the drawn land may differ by this much
 

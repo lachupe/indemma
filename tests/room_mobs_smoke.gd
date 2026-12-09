@@ -15,7 +15,7 @@ extends "res://tests/test_support.gd"
 #   - the switch on: each room of the layer has its mobs, as many as the layer says; each stands on the room's
 #     floor (its height the ground's), inside the room's box and its wall margin, off the walkable cross between
 #     the ways, off the ways up and down, off the props, and clear of every other by their widths; the keeper stands
-#     at the counter where the live keeper does (RoomLayout.counter_spot()) facing as it does and the guards beside a way in; a room the layer does not name has none;
+#     at the counter where the live keeper does (RoomSpots.counter_spot()) facing as it does and the guards beside a way in; a room the layer does not name has none;
 #   - the bodies come over the frames that follow, one figure a holder, and none while the real list is there
 #     (`yields`): every group hidden;
 #   - the switch off again takes them all away.
@@ -197,8 +197,8 @@ func check_view(view: MapRoomView, label: String) -> int:
 		var at: Vector3 = holder.position
 		var radius: float = float(holder.get_meta("radius", 0.4))
 		var keeper_at_counter: bool = str(holder.get_meta("role", "")) == "keeper" and not FigureFloor.anchors(view, RoomMobs.KEEPER_ROLE, view).is_empty()
-		# The one ground under the point (GroundHeight.in_room(): a cave shell's own floor where the room draws one).
-		var floor_here: float = GroundHeight.in_room(view, at)
+		# The one ground under the point (DrawnGround.in_room(): a cave shell's own floor where the room draws one).
+		var floor_here: float = DrawnGround.in_room(view, at)
 		if absf(at.y - floor_here) > 0.001:
 			bad += 1
 			print("FAILED CHECK: " + "%s: mob %d does not stand on the ground: %.3f for %.3f" % [label, index, at.y, floor_here])
@@ -336,9 +336,9 @@ func run() -> void:
 		check(str(keeper.get_meta("role", "")) == "keeper" and str(keeper.get_meta("source", "")) == "contents"
 			and not str(keeper.get_meta("evidence", "")).is_empty(), "The keeper carries its role, source and evidence")
 		if not anchors.is_empty():
-			# One keeper-at-counter rule (figure.spot, FIX.806): where the live keeper stands (RoomLayout.counter_spot()).
+			# One keeper-at-counter rule (figure.spot, FIX.806): where the live keeper stands (RoomSpots.counter_spot()).
 			var front: Vector3 = (anchors[0]["front"] as Vector3).normalized()
-			var live: Vector3 = RoomLayout.counter_spot(anchors[0], keeper.position)
+			var live: Vector3 = RoomSpots.counter_spot(anchors[0], keeper.position)
 			check(Vector2(keeper.position.x - live.x, keeper.position.z - live.z).length() < 0.01,
 				"The keeper stands at the counter where the live keeper does: %s for %s" % [keeper.position, live])
 			check(keeper.basis.z.normalized().dot(front) > 0.9, "and faces the room as the counter does")

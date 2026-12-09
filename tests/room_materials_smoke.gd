@@ -24,14 +24,14 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	check_vocabulary()
 	check_rules()
-	check_streets()
-	if not CaveRule.available("worked") or not CaveRule.available("natural"):
+	await check_streets()
+	if not WallKits.available("worked") or not WallKits.available("natural"):
 		print("Room materials smoke: the cave or dungeon kit is not installed; the walls were not checked")
 	else:
 		check_pieces()
 		check_models()
 		check_earth_shades()
-		check_rooms()
+		await check_rooms()
 		PlacePeople.reset()
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -63,7 +63,6 @@ func check_vocabulary() -> void:
 
 ## MaterialRule on its own: masonry, looks, tints, floors, rugs.
 func check_rules() -> void:
-	# The builders are given (PlacePeople.read_culture(), facts.json place.people), never read from the materials' own `culture`.
 	check(MaterialRule.masonry_of({"walls": "living_rock", "family": "natural"}, "dwarven") == "natural",
 		"The walls' family beats the culture")
 	check(MaterialRule.masonry_of({}, "dwarven") == "worked" and MaterialRule.masonry_of({}, "orcish") == "natural"
@@ -83,21 +82,17 @@ func check_rules() -> void:
 	check(MaterialRule.wall_tint({}, "") == Color.WHITE and MaterialRule.wall_tint({"culture": "elven"}, "") == Color.WHITE,
 		"Nothing said is no tint; the materials' own `culture` word gives none")
 	check(MaterialRule.wall_tint({}, "elven") == MaterialRule.CULTURE_TINTS["elven"], "The builders' tint where the words give none")
-	check(RoomFloors.kind_of("rushes") == MaterialRule.texture_kind("rushes") and MaterialRule.texture_kind("rushes") > 0 and RoomFloors.kind_of("flagstones") == 0
-		and RoomFloors.kind_of("carpet") == 0, "A floor's kind is the shader's: flagstones and a name with no kind are the paving")
+	check(RoomMaterials.kind_of_floor("rushes") > 0 and RoomMaterials.kind_of_floor("flagstones") == 0
+		and RoomMaterials.kind_of_floor("carpet") == 0, "A floor's kind is the shader's: flagstones and a name with no kind are the paving")
 
-## A bake folder of one file, room_floors.json (BakeFolder: MUME_WORLD_FINE names it) holding `records` ({room id: floor}); returns the
-## variable's earlier value, to put back.
 func seed_floors(name: String, records: Dictionary) -> String:
 	var folder: String = ProjectSettings.globalize_path(test_path("room_materials_smoke_" + name))
 	DirAccess.make_dir_recursive_absolute(folder)
 	var file := FileAccess.open(folder.path_join(RoomFloors.FILE), FileAccess.WRITE)
 	file.store_string(JSON.stringify({"rooms": records}))
 	file.close()
-	write_twin(folder.path_join(RoomFloors.FILE))
-	var before: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
-	OS.set_environment(BakeFolder.WORLD_FINE_ENV, folder)
-	return before
+	BakedFixture.twin(folder.path_join(RoomFloors.FILE))
+	return folder
 
 ## The pieces are the kit's module.
 func check_pieces() -> void:
@@ -126,9 +121,8 @@ func check_models() -> void:
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
 		check(source != null and source.albedo_texture != null, "with a texture of its own")
 	check(WallPieces.mesh("wall", MaterialRule.TIMBER) != WallPieces.mesh("wall_detail", MaterialRule.TIMBER), "The braced wall is another model than the plain one")
-	# The doorway: nothing of it inside its opening (WayOpening, measured on the model: FIX.922), through the wall's depth.
 	var gate: Mesh = WallPieces.mesh("gate", MaterialRule.TIMBER)
-	var clear: Vector3 = WayOpening.clear("look/timber/gate")
+	var clear: Vector3 = DoorwayOpenings.clear("look/timber/gate")
 	var inside: int = 0
 	for surface: int in range(gate.get_surface_count()):
 		for vertex: Vector3 in gate.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
@@ -150,7 +144,6 @@ func check_earth_shades() -> void:
 	var low: Dictionary = {}
 	var high: Dictionary = {}
 	for i: int in range(points.size()):
-		# The face: well into the room from the wall's back, off the top edge and the ends.
 		if absf(points[i].z) < 0.4 or absf(points[i].x) > 1.9 or points[i].y > 3.9:
 			continue
 		var key: Vector3 = points[i].snapped(Vector3.ONE * 0.001)
@@ -171,11 +164,10 @@ func check_earth_shades() -> void:
 ## A town whose streets are said not to be paved (an area's `streets`, MaterialRule.street_floor()): the user,
 ## 2026-10-08, of Bree: "the city doesn't really have that many paved roads ... make an exception in this case".
 func check_streets() -> void:
-	# The rule, pure.
 	var town: Dictionary = {"region": "bree", "streets": "earth"}
 	check(MaterialRule.street_floor("CITY", town, null, "") == "earth" and MaterialRule.street_floor("CITY", town, {}, "") == "earth",
 		"A street of a town whose streets are earth is earth where its words say nothing")
-	for culture: String in MaterialRule.TIMBER_CULTURES:   # FIX.440: a village of timber builders has earth paths, unless its words or a hand say otherwise
+	for culture: String in MaterialRule.TIMBER_CULTURES:
 		check(MaterialRule.street_floor("CITY", null, {}, culture) == "earth" and MaterialRule.street_floor("FIELD", null, {}, culture).is_empty(), "%s village streets are earth" % culture)
 		check(MaterialRule.street_floor("CITY", null, {"streets": "paved"}, culture).is_empty()
 			and MaterialRule.street_floor("CITY", null, {"materials": {"floor": "cobbles"}}, culture) == "cobbles", "%s: a hand's or the words' own floor wins" % culture)
@@ -189,7 +181,6 @@ func check_streets() -> void:
 	check(MaterialRule.street_floor("CITY", town, {"streets": "paved", "materials": {"floor": "earth"}}, "").is_empty()
 		and MaterialRule.street_floor("CITY", town, {"streets": "sand"}, "") == "sand"
 		and MaterialRule.street_floor("CITY", null, {"streets": "earth"}, "") == "earth", "and a room's own `streets` wins, in any town")
-	# FIX.116 (b), (d): a street's own words lay it in any town, stated or not.
 	var plain: Dictionary = {"region": "eriador"}
 	check(MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "cobbles"}}, "") == "cobbles"
 		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "earth"}}, "") == "earth"
@@ -207,7 +198,6 @@ func check_streets() -> void:
 		and OverlaySchema.patch_error({"streets": "broken"}).is_empty()
 		and not OverlaySchema.patch_error({"streets": "tarmac"}).is_empty() and not OverlaySchema.patch_error({"streets": true}).is_empty(),
 		"`streets` is an overlay field: earth, sand, cobbles, broken or paved")
-	# Resolved, drawn and on the distant map.
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "40", Vector3i(0, 0, 0), "CITY", {}, {"area": "Mudtown"})
 	LayoutOrder.add_room(map, "41", Vector3i(2, 0, 0), "CITY", {}, {"area": "Mudtown"})
@@ -225,37 +215,17 @@ func check_streets() -> void:
 	overlay.set_room_entry("44", {"streets": "sand", "ground_color": "112233"})
 	overlay.set_room_entry("46", entry({"floor": "broken", "how": {"floor": "desc"}}))
 	overlay.set_room_entry("47", entry({"floor": "earth", "how": {"floor": "stated"}}))
-	map.layout.apply_spaces({}, null, {})
-	var paving: String = str(GroundModel.COLOURS["CITY"])
-	var floors_before: String = seed_floors("streets", {"41": "cobbles", "46": "broken", "47": "earth"})   # the bake's record of the words' floors (bake/room_floors.py)
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	var paving: String = str(GroundKinds.COLOURS["CITY"])
+	var floors: String = seed_floors("streets", {"41": "cobbles", "46": "broken", "47": "earth"})
 	var wanted: Dictionary = {"40": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2], "41": ["cobbles", "", "", 4], "42": ["", "", "", 0],
 		"43": ["", "", "", 0], "44": ["sand", "112233", "gravel", 8], "45": ["", "", "", 0], "46": ["broken", "", "", 9],
 		"47": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2]}
-	# How the grounds round each lay it (GroundEdges.blend_kind(), FIX.116 (c)): earth and sand as themselves, not paving.
-	var blends: Dictionary = {"40": GroundEdges.BARE_EARTH, "41": GroundEdges.PAVING, "42": GroundEdges.PAVING, "43": GroundEdges.PAVING,
-		"44": GroundEdges.BARE_SAND, "46": GroundEdges.PAVING, "47": GroundEdges.BARE_EARTH}
-	for id: String in wanted:
-		var row: Array = wanted[id]
-		var patch: Dictionary = overlay.resolve(map, id)
-		check(str(patch.get("street_floor", "")) == str(row[0]) and (str(row[1]).is_empty() or str(patch.get("ground_color", "")) == str(row[1]))
-			and str(patch.get("road_style", "")) == str(row[2]),
-			"Room %s resolves to a street of '%s', ground %s, roads %s: %s %s %s" % [id, row[0], row[1], row[2], patch.get("street_floor", ""),
-				patch.get("ground_color", ""), patch.get("road_style", "")])
-		# The distant map's tile and the land's paint take the same colour (GroundModel.room_ground()).
-		var tile: Array = GroundModel.room_ground(map, overlay.data, id)
-		var colour: String = str(row[1]) if not str(row[1]).is_empty() else (paving if id != "45" else str(GroundModel.COLOURS["FIELD"]))
-		check((tile[0] as Color).is_equal_approx(Color(colour)), "and its tile on the distant map is that colour: %s, %s" % [tile[0], Color(colour)])
-		var view := MapRoomView.new()
-		root.add_child(view)
-		view.build_map_room(map, overlay, id)
-		RoomMaterials.dress(view, map, overlay)
-		check(maxi(floor_kind(view), 0) == int(row[3]), "and its floor is drawn as kind %d: %d" % [int(row[3]), floor_kind(view)])
-		if blends.has(id):
-			check(GroundEdges.blend_kind(map, overlay, id) == int(blends[id]),
-				"and the grounds round it lay it as kind %d: %d" % [int(blends[id]), GroundEdges.blend_kind(map, overlay, id)])
-		view.free()
-	OS.set_environment(BakeFolder.WORLD_FINE_ENV, floors_before)
-	# The shipped statement: Bree's streets are earth, and the rooms whose words pave them are stated.
+	var blends: Dictionary = {"40": GroundKinds.BARE_EARTH, "41": GroundKinds.PAVING, "42": GroundKinds.PAVING, "43": GroundKinds.PAVING,
+		"44": GroundKinds.BARE_SAND, "46": GroundKinds.PAVING, "47": GroundKinds.BARE_EARTH}
+	map.bake_folder = floors
+	await BakedFixture.within(floors, streets_drawn.bind(map, overlay, paving, wanted, blends))
 	var shipped: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays/regions.json"))
 	check(shipped is Dictionary and str(((shipped as Dictionary)["areas"]["Bree"] as Dictionary).get("streets", "")) == "earth",
 		"Bree's streets are said to be earth (data/overlays/regions.json)")
@@ -284,12 +254,8 @@ func check_towns(map_path: String) -> void:
 		elif not floor.is_empty():
 			elsewhere["%s %s" % [id, map.rooms[id].get("name", "")]] = floor
 	print("Bree's streets under the shipped layers: %s; streets not paved elsewhere: %s" % [bree, elsewhere])
-	# Bree's counts by kind were a snapshot of the map, red whenever a reading or a road rule moved one (FEAT.248's one road,
-	# one paving moved four); gone by the outdated-tests rule. The rule: earth where the words say nothing, paved where they pave.
 	check(int(bree.get("earth", 0)) > 0 and int(bree.get("paved", 0)) + int(bree.get("cobbles", 0)) > 0,
 		"Bree's streets are earth but where their words pave them: %s" % [bree])
-	# The count of streets laid outside Bree (a snapshot of the map, red whenever a reading or a village rule changes one) is gone
-	# (FIX.440, the outdated-tests rule); the rooms below are checked by their words, one by one.
 	for id: String in ["11549", "11563", "14427", "21424"]:
 		check(str(result.overlay.resolve(map, id).get("street_floor", "")) == "broken", "%s %s is broken paving by its words" % [id, map.rooms[id].get("name", "")])
 	for id: String in ["14414", "21423"]:
@@ -303,7 +269,6 @@ func entry(materials: Dictionary) -> Dictionary:
 
 func check_rooms() -> void:
 	var map := MapCatalogue.new()
-	# A row of buildings with no ways between them, so every side between two is a wall both build.
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "3", Vector3i(3, 0, 0), "INDOORS")
@@ -311,19 +276,15 @@ func check_rooms() -> void:
 	LayoutOrder.add_room(map, "5", Vector3i(7, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "6", Vector3i(9, 0, 0), "CAVERN")
 	LayoutOrder.add_room(map, "9", Vector3i(11, 0, 0), "INDOORS")
-	# The Elves' paved floors (TODO FEAT.3): flags take the elven paving picture, planks stay planks.
 	LayoutOrder.add_room(map, "40", Vector3i(13, 0, 0), "INDOORS")
 	LayoutOrder.add_room(map, "41", Vector3i(15, 0, 0), "INDOORS")
-	# The culture and the region.
 	LayoutOrder.add_room(map, "20", Vector3i(0, 4, 0), "TUNNEL", {}, {"area": "Deep Delvings"})
 	LayoutOrder.add_room(map, "21", Vector3i(2, 4, 0), "TUNNEL", {}, {"area": "Deep Delvings"})
 	LayoutOrder.add_room(map, "22", Vector3i(4, 4, 0), "TUNNEL", {}, {"area": "Deep Delvings"})
 	LayoutOrder.add_room(map, "23", Vector3i(6, 4, 0), "TUNNEL", {}, {"area": "Deep Delvings"})
-	# Walls the words say nobody cut (FIX.476): a mine of clay a place reading made hewn, the same said hewn, orcs' living rock.
 	LayoutOrder.add_room(map, "24", Vector3i(8, 4, 0), "CAVERN", {}, {"description": "The walls of this cave are a reddish hardened clay."})
 	LayoutOrder.add_room(map, "25", Vector3i(10, 4, 0), "CAVERN", {}, {"description": "Its walls were hewn from the hardened clay."})
 	LayoutOrder.add_room(map, "26", Vector3i(12, 4, 0), "TUNNEL", {}, {"description": "The uneven walls drip with water."})
-	# Rugs: carpeting the words' rules (rug-desc) do not read as a rug, and a rug they do.
 	LayoutOrder.add_room(map, "30", Vector3i(0, 8, 0), "INDOORS", {}, {"description": "Dark coloured carpeting serves the purpose of hiding the stains."})
 	LayoutOrder.add_room(map, "31", Vector3i(2, 8, 0), "INDOORS", {}, {"description": "A rug lies before the hearth."})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
@@ -344,25 +305,25 @@ func check_rooms() -> void:
 	overlay.set_room_entry("41", entry({"culture": "elven", "floor": "planks"}))
 	overlay.set_room_entry("30", entry({"floor": "carpet", "rug": "Dark coloured carpeting serves"}))
 	overlay.set_room_entry("31", entry({"floor": "carpet", "rug": "A rug lies before the hearth"}))
-	map.layout.apply_spaces({}, null, {})
-	# Who built each room: the people step's record (bake/folk.py; made up here from the readings above, O1): the kits read it.
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	var rooms: Dictionary = {"26": ["orc", "room reading"], "40": ["elven", "room reading"], "41": ["elven", "room reading"]}
 	for id: String in ["21", "22", "23", "24", "25"]:
 		rooms[id] = ["dwarven", "room reading"]
 	PlacePeople.use_record({"rooms": rooms})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 
-	check(str(overlay.resolve(map, "20").get("masonry", "")) == "natural", "A room of the warrens with nothing said is the region's natural rock")
-	check(str(overlay.resolve(map, "21").get("masonry", "")) == "worked", "A dwarven room there is worked: the culture beats the region")
-	check(str(overlay.resolve(map, "22").get("masonry", "")) == "natural", "Its walls said to be living rock beat the culture")
-	check(str(overlay.resolve(map, "23").get("masonry", "")) == "natural", "A hand's masonry beats the culture")
-	check(str(overlay.resolve(map, "3").get("masonry", "")) == "worked", "Rough stone keeps the worked family")
+	check(str(BakedFixture.baking(overlay).resolve(map, "20").get("masonry", "")) == "natural", "A room of the warrens with nothing said is the region's natural rock")
+	check(str(BakedFixture.baking(overlay).resolve(map, "21").get("masonry", "")) == "worked", "A dwarven room there is worked: the culture beats the region")
+	check(str(BakedFixture.baking(overlay).resolve(map, "22").get("masonry", "")) == "natural", "Its walls said to be living rock beat the culture")
+	check(str(BakedFixture.baking(overlay).resolve(map, "23").get("masonry", "")) == "natural", "A hand's masonry beats the culture")
+	check(str(BakedFixture.baking(overlay).resolve(map, "3").get("masonry", "")) == "worked", "Rough stone keeps the worked family")
 	for id: String in ["24", "26"]:
-		var said: Dictionary = overlay.resolve(map, id)
+		var said: Dictionary = BakedFixture.baking(overlay).resolve(map, id)
 		check(not said.has("wall_kit") and not bool(said.get("hewn", false)) and str(said.get("masonry", "")) == "natural",
 			"%s: walls its words say nobody cut beat a hewn masonry and the culture: no kit (%s)" % [id, said.get("wall_kit", "")])
-	check(str(overlay.resolve(map, "25").get("wall_kit", "")) == "dwarven_cut", "Earth walls said hewn keep their cut kit")
+	check(str(BakedFixture.baking(overlay).resolve(map, "25").get("wall_kit", "")) == "dwarven_cut", "Earth walls said hewn keep their cut kit")
 
-	check(overlay.room_items(map, "9", false).is_empty(), "An unlisted room has no rug")
+	check(BakedFixture.baking(overlay).room_items(map, "9", false).is_empty(), "An unlisted room has no rug")
 
 	var views: Dictionary = {}
 	for id: String in ["1", "2", "3", "4", "5", "6", "9", "40", "41"]:
@@ -370,26 +331,45 @@ func check_rooms() -> void:
 		root.add_child(view)
 		view.build_map_room(map, overlay, id)
 		views[id] = view
-	# The unlisted room, as built, before anything is dressed: its walls' meshes and materials.
 	var before: Array = wall_state(views["9"])
-	var rooms_before: String = seed_floors("rooms", {"1": "rushes", "3": "planks", "4": "earth", "41": "planks"})   # the bake's record of what these rooms' words state
-	for id: String in views:
-		RoomMaterials.dress(views[id], map, overlay)
-
-	# The walls' faces (wooden, rough, earth, tinted pieces on each side) are no longer checked here: since the sides block
-	# (1be8ba376, OLD_NO_BAKE gone) a made-up map below SideBake.BAKED_MIN_ROOMS draws no walls, by design; the bake decides a side's
-	# pieces (side_pieces.bin), as doors_smoke's fix (21a91d483) did for the doors.
-	check(floor_kind(views["1"]) == 3, "Rushes tint the timber room's floor: floor_kind %d" % floor_kind(views["1"]))
-	check(floor_kind(views["3"]) == 1, "Planks are the rough-stone room's floor: floor_kind %d" % floor_kind(views["3"]))
-	check(floor_kind(views["4"]) == 2, "Earth is the earth room's floor: floor_kind %d" % floor_kind(views["4"]))
-	check(floor_kind(views["6"]) == 0, "A room the bake recorded no floor for keeps its terrain's: floor_kind %d" % floor_kind(views["6"]))
-	check(floor_kind(views["9"]) == 0 and floor_kind(views["2"]) == 0, "An unlisted room's floor is today's")
-	OS.set_environment(BakeFolder.WORLD_FINE_ENV, rooms_before)
+	var floors: String = seed_floors("rooms", {"1": "rushes", "3": "planks", "4": "earth", "41": "planks"})
+	map.bake_folder = floors
+	await BakedFixture.within(floors, rooms_dressed.bind(map, overlay, views))
 	check(wall_state(views["9"]) == before, "The unlisted room stands exactly as built")
 	check(culture_floor(views["40"]) and not culture_floor(views["41"]) and not culture_floor(views["9"]) and not culture_floor(views["1"]),
 		"An elven room's flags are the elven paving; its planks, and every room not the Elves', keep their floor")
 	for view: MapRoomView in views.values():
 		view.queue_free()
+
+func streets_drawn(map: MapCatalogue, overlay: MapOverlay, paving: String, wanted: Dictionary, blends: Dictionary) -> void:
+	for id: String in wanted:
+		var row: Array = wanted[id]
+		var patch: Dictionary = BakedFixture.baking(overlay).resolve(map, id)
+		check(str(patch.get("street_floor", "")) == str(row[0]) and (str(row[1]).is_empty() or str(patch.get("ground_color", "")) == str(row[1]))
+			and str(patch.get("road_style", "")) == str(row[2]),
+			"Room %s resolves to a street of '%s', ground %s, roads %s: %s %s %s" % [id, row[0], row[1], row[2], patch.get("street_floor", ""),
+				patch.get("ground_color", ""), patch.get("road_style", "")])
+		var tile: Array = map.layout.ground.tile_ground(id)
+		var colour: String = str(row[1]) if not str(row[1]).is_empty() else (paving if id != "45" else str(GroundKinds.COLOURS["FIELD"]))
+		check((tile[0] as Color).is_equal_approx(Color(colour)), "and its tile on the distant map is that colour: %s, %s" % [tile[0], Color(colour)])
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, id)
+		RoomMaterials.dress(view, map, overlay)
+		check(maxi(floor_kind(view), 0) == int(row[3]), "and its floor is drawn as kind %d: %d" % [int(row[3]), floor_kind(view)])
+		if blends.has(id):
+			check(GroundEdges.blend_kind(map, overlay, id) == int(blends[id]),
+				"and the grounds round it lay it as kind %d: %d" % [int(blends[id]), GroundEdges.blend_kind(map, overlay, id)])
+		view.free()
+
+func rooms_dressed(map: MapCatalogue, overlay: MapOverlay, views: Dictionary) -> void:
+	for id: String in views:
+		RoomMaterials.dress(views[id], map, overlay)
+	check(floor_kind(views["1"]) == 3, "Rushes tint the timber room's floor: floor_kind %d" % floor_kind(views["1"]))
+	check(floor_kind(views["3"]) == 1, "Planks are the rough-stone room's floor: floor_kind %d" % floor_kind(views["3"]))
+	check(floor_kind(views["4"]) == 2, "Earth is the earth room's floor: floor_kind %d" % floor_kind(views["4"]))
+	check(floor_kind(views["6"]) == 0, "A room the bake recorded no floor for keeps its terrain's: floor_kind %d" % floor_kind(views["6"]))
+	check(floor_kind(views["9"]) == 0 and floor_kind(views["2"]) == 0, "An unlisted room's floor is today's")
 
 func culture_floor(view: MapRoomView) -> bool:
 	var surface: MeshInstance3D = view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D

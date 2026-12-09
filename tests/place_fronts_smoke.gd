@@ -60,7 +60,7 @@ func words() -> void:
 
 ## The front the bake's edge record holds for the way through room `id`'s side `side` (the edge's portal, DoorLook.portal_of()).
 func front_at(map: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> String:
-	var edge: EdgeWay = EdgeWays.of(map, overlay).record(id, MapPresentation.SIDES[side])
+	var edge: EdgeWay = EdgeWays.owner_for(map, overlay).record(id, MapPresentation.SIDES[side])
 	return PlaceFronts.look_at(map, edge, id, side)
 
 ## Made-up places: what each shows at its way in.
@@ -72,7 +72,7 @@ func made_up() -> void:
 	room(map, "20", Vector3i(5, 0, 0), "Beyond the Road", "A green place, quiet and still.", "FOREST", {"west": "1"})
 	room(map, "30", Vector3i(0, -5, 0), "A Clearing", "A small hut stands in the clearing.", "FIELD", {"north": "1"})
 	room(map, "40", Vector3i(-5, 0, 0), "A Tower Door", "A stone tower stands here.", "FIELD", {"east": "1"})
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"tree:test": {"rooms": ["10"], "front": "1 north", "origin": "hand", "display": "miniature"},
 		"plain:test": {"rooms": ["20"], "front": "1 east", "origin": "hand", "display": "miniature"},
 		"hut:test": {"rooms": ["30"], "front": "1 south", "origin": "hand", "display": "miniature"},
@@ -120,7 +120,7 @@ func real_map() -> void:
 		return
 	LayoutPipeline.commit(laid)
 	var map: MapCatalogue = laid.catalogue
-	var pieces: SidePieces = SidePieces.of(EdgeWays.of(map, laid.overlay))
+	var pieces: SidePieces = SidePieces.of(BakedEdges.of(map))
 	check(pieces != null and pieces.loaded, "The side pieces are read")
 	if pieces == null or not pieces.loaded:
 		return

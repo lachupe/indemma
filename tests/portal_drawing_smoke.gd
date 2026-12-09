@@ -1,23 +1,12 @@
 # tier: fast
 extends "res://tests/local_spaces_base.gd"
 
-# Drawing reads Portals (FEAT.83 step 1b, docs/tasks/archive/space-model/DESIGN.md A7, A8): the model at a space's main way and
-# at each of its other ways stand on one path (LocalSpaceRoot.stand_model()), each root knowing the way it stands at
-# (`entry`: MapLayout.front_way() for a space's root, the Portal MapLayout.side_portal() for the model at another way),
-# and what is drawn there -- the ground, the palette, the region, the floor it is seated by -- goes by the room outside
-# that way, never by the space's anchor. On a made-up map: a cave entered from 2 north (its main way) and 3 north (a side
-# door's model), and a contract over the drawing files: no space record's `anchor`, `entrance` or `way` read there, no
-# side-door record (MapLayout.side_door(), side_doors_of(), sized_side_doors(), configure_side_door()).
-#
-#   ./run.sh --headless --script tests/portal_drawing_smoke.gd
 
-## The drawing files of step 1b.
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const PositionCensus = preload("res://tools/entrance_position_census.gd")
 const DRAWING: Array[String] = ["res://src/runtime/world/local_space_root.gd", "res://src/runtime/rooms/portal_icon.gd",
 	"res://src/runtime/world/model_footing.gd", "res://src/runtime/rooms/entrance_models.gd", "res://src/runtime/rooms/map_room_view.gd",
-	"res://src/runtime/rooms/room_ways_builder.gd", "res://src/shared/ground/ground_edges.gd"]
-## The old reads: a space record's anchor, entrance or way, and the side doors' own records.
+	"res://src/runtime/rooms/room_ways_builder.gd", "res://bake/ground/ground_edges.gd"]
 const OLD_READS: String = "\\b(?:record|root\\.record)(?:\\.get\\(\\s*\"(?:anchor|entrance|way|side)\"|\\[\\s*\"(?:anchor|entrance|way|side)\"\\s*\\])" \
 	+ "|\\.side_door\\(|\\bside_doors_of\\(|\\bsized_side_doors\\(|\\bconfigure_side_door\\("
 
@@ -29,7 +18,7 @@ func run() -> void:
 	room(map, "3", Vector3i(2, 0, 0), "HILLS", {"west": "2", "north": "11"})
 	room(map, "10", Vector3i(40, 40, 0), "TUNNEL", {"south": "2", "east": "11"})
 	room(map, "11", Vector3i(41, 40, 0), "TUNNEL", {"west": "10", "south": "3"})
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"cave:test": {"rooms": ["10", "11"], "front": "2 north", "origin": "hand", "display": "instance"}}))
 	var layout: MapLayout = map.layout
 	var north: int = MapLayout.HORIZONTAL.find("north")
@@ -47,16 +36,10 @@ func run() -> void:
 	var door := LocalSpaceRoot.new()
 	holder.add_child(door)
 	door.configure_portal(map, MapOverlay.new(), side, null, Vector3i.ZERO)
-	check(door.entry == side and door.outside_room() == "3" and door.space == &"cave:test" and SpaceEntries.front_room(door.record) != "3",
+	check(door.entry == side and door.outside_room() == "3" and door.space == &"cave:test" and SpaceSchema.front_room(door.record) != "3",
 		"The side door's root stands at its Portal, from 3, by the same path, with no record made up that 3 is the anchor: %s" % [door.entry])
-	# Every cave way draws a mouth (CaveMouth.look_of(), MAPEDIT.1314): the inset in a pocket the bake laid, else the rock with its hole;
-	# never nothing, at the side door as at the main way.
 	check(door.icon != null and not door.icon.pieces.is_empty() and main.icon != null,
-		"A piece is drawn at 3 north, whatever the bake laid: icon %s, look %s" % [door.icon, CaveMouth.look_of(map, door.record, side, door.overlay)])
-	# Each piece stands AT THE SIDE its way leaves its room by (ModelFooting.to_side(), FIX.531): its front on the room's side line,
-	# at the way's middle; never a cell beyond the line at its footprint's middle, nor in the room at its plate's edge. Into a house
-	# from fields (a seated cave mouth is drawn only where a bake laid its seat): a side door's hut in the free cell across (5 north),
-	# and one inside its room where the cell across is taken (3 north), its back on the line and its depth in the room.
+		"A piece is drawn at 3 north, whatever the bake laid: icon %s, look %s" % [door.icon, CaveMouth.look_of(map, door.record, side)])
 	var field := MapCatalogue.new()
 	room(field, "1", Vector3i(0, 0, 0), "FIELD", {"east": "2"})
 	room(field, "2", Vector3i(1, 0, 0), "FIELD", {"west": "1", "east": "3", "north": "10"})
@@ -67,7 +50,7 @@ func run() -> void:
 	room(field, "10", Vector3i(40, 40, 0), "INDOORS", {"south": "2", "east": "11"})
 	room(field, "11", Vector3i(41, 40, 0), "INDOORS", {"west": "10", "south": "3", "east": "12"})
 	room(field, "12", Vector3i(42, 40, 0), "INDOORS", {"west": "11", "south": "5"})
-	field.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(field.layout, SpaceFixture.section({
 		"house:test": {"rooms": ["10", "11", "12"], "front": "2 north", "origin": "hand", "display": "instance"}}))
 	for stood: Array in [["5", false], ["3", true]]:
 		var way: Dictionary = field.layout.side_portal(str(stood[0]), north)
@@ -81,8 +64,8 @@ func run() -> void:
 		check(made.icon != null and not made.icon.pieces.is_empty(), "A piece is drawn at %s north" % [stood[0]])
 		if made.icon == null or made.icon.pieces.is_empty():
 			continue
-		check(made.entry == way and made.icon.outside_room() == str(stood[0]) and SpaceEntries.front_room(made.record) != str(stood[0]),
-			"and its model goes by %s, the room outside its way, with no record made up that it is the anchor: %s" % [stood[0], SpaceEntries.front_room(made.record)])
+		check(made.entry == way and made.icon.outside_room() == str(stood[0]) and SpaceSchema.front_room(made.record) != str(stood[0]),
+			"and its model goes by %s, the room outside its way, with no record made up that it is the anchor: %s" % [stood[0], SpaceSchema.front_room(made.record)])
 		check(made.icon.way_in() == way and EntranceModels.way_of(field, made.record, made.icon.way_in()) == way,
 			"its look is read from its own way: %s" % [made.icon.way_in()])
 		var at: Dictionary = PositionCensus.against(made.transform * made.icon.transform, ModelFooting.bounds(made.icon), field.layout, str(stood[0]), "north")
@@ -94,7 +77,6 @@ func run() -> void:
 	print("Portal drawing smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## No drawing file reads a space record's anchor, entrance, way or side, or a side door's own record (OLD_READS).
 func check_contract() -> void:
 	var rule := RegEx.create_from_string(OLD_READS)
 	var found: Array[String] = []
