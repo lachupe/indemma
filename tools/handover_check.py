@@ -37,6 +37,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import status_store  # noqa: E402
 import uid_check  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -230,6 +231,8 @@ def main() -> int:
         notes.append(f"CONTAINS {', '.join(inside)}: they land in the same package, or this branch not at all")
         print(f"handover_check: NOTE: this branch contains {', '.join(inside)} (unlanded): say so in the hand-over; merging one "
               "branch into another ties their landings together")
+    status_store.append("handover", {**status_store.place(root), "result": "refused" if faults else "ok", "faults": len(faults)},
+                        root=root)
     if faults:
         for fault in faults:
             print(f"handover_check: FAIL: {fault}")

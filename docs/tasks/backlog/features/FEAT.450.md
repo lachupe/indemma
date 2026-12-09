@@ -1,7 +1,7 @@
 ---
 id: "FEAT.450"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -43,3 +43,8 @@ Implemented: nothing
 Validation: none
 Next action: decide the archive's layout with FEAT.425
 Blockers / unverified: the repository and R2 names (FEAT.441, FEAT.425)
+
+## Closed 2026-12-09
+
+The user, 2026-12-09, looking at the release track on the status page: "It seems lots of release tickets are actually
+done. Launcher, releases on windows, linux and mac etc. Clean up". v0.1.0 ships one launcher archive per platform: indemma-launcher-linux.tar.gz, indemma-launcher-windows.zip, indemma-launcher-macos.zip. This record's own hand-off was never updated; the work was done under FEAT.424 and FEAT.425.
