@@ -28,6 +28,7 @@ func bind(source: SoundSettings) -> void:
 	HudStyle.group_heading(self, "Effects")
 	tick(SoundSettings.EFFECTS_ON, "Effects", "Fights, spells and doors")
 	slider(SoundSettings.EFFECTS, "Effects volume", "Fights, spells and doors, from where they happen")
+	tick(SoundSettings.STEPS_ON, "Footsteps", "Steps by the ground, hooves, wading and swimming")
 	tick(SoundSettings.NOTIFY_ON, "Notifications", "Tells, levels and effects on you")
 	slider(SoundSettings.NOTIFY, "Notifications volume")
 	choice(SoundSettings.TELL, "Tell sound", ["When idle", "Always", "Never"],
