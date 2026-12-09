@@ -50,9 +50,9 @@ user://cache/readback) printing COPIES meshes=0 on the room path. Then the Mac t
 
 ## Handoff / resume
 
-Updated: 2026-12-08 01:45 CET
+Updated: 2026-12-09 CET
 Commit: none yet
-Implemented: nothing; filed from the FIX.994 review
+Implemented: nothing; filed from the FIX.994 review. FIX.994 itself is on main (CpuMesh, `triangles()`), so the blocker is gone.
 Validation: none
-Next action: list the 50 meshes with INDEMMA_READBACK_LOG=1 on a tour of main after FIX.994 lands
-Blockers / unverified: FIX.994 landing (perf/994-helper-reads @ ae0b3b4841). Handed back 2026-12-08 by the arch worker (winding down): unowned.
+Next action: list the meshes read back with INDEMMA_READBACK_LOG=1 on a tour of main, then the one maker
+Blockers / unverified: none. The old-GPU hand-over of 2026-12-09 listed this as landed; only the ticket landed. Part of the goal row "Old GPUs".

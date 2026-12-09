@@ -189,6 +189,7 @@ func build() -> void:
 	app.catalogue.rooms["market"] = {"fields": {"mobflag": ["SHOP"]}}
 	app.body_room = "market"
 	feature = TradeWindowsScript.new()
+	feature.use_state(TradeState.new())
 	var contexts := Contexts.new()
 	contexts.session.link = link
 	contexts.session.readers.use_char_items(items)

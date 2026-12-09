@@ -91,10 +91,14 @@ The hill half is block B7 (FIX.376, rooms named as hills on flat land); the side
 
 (The question is under `## Question for the user`.)
 
-## Question for the user
-
-The words "western room should have a \"drawn on its western side" miss a word - what should be drawn on the west side of the room west of Small Hill (11738)?
-
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Answer 2026-12-08
+
+The question: The words "western room should have a \"drawn on its western side" miss a word - what should be drawn on the west side of the room west of Small Hill (11738)?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Entrance i guess. i think this ticket is done

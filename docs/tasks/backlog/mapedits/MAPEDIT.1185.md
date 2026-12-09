@@ -86,10 +86,14 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Left open (taste and a model). (The question is under `## Question for the user`.)
 
-## Question for the user
-
-Should 5704's hut be replaced by one tower-and-chapel model standing on Among the Ruins 5705 with the ways west and south, and which installed temple or chapel model should it be?
-
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Answer 2026-12-08
+
+The question: Should 5704's hut be replaced by one tower-and-chapel model standing on Among the Ruins 5705 with the ways west and south, and which installed temple or chapel model should it be?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Not quite, the model is 1N of the 5705. It turned out that this hut is part of the second entrance into the same temple, just the hallway is broken insode. The hut room should be placed into the same instance, just without further exit norther leading deeper. The hut is not needed., We need a model with two entrances, placed 1n

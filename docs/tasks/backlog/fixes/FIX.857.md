@@ -1,14 +1,13 @@
 ---
 id: "FIX.857"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f958ba017457 2026-12-04"
 asked_user: "2026-12-08 f958ba017457 93690d8fc55edea6 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
-stage: "user"
 ---
 
 # FIX.857 — UI package polish: the 13 minor points of the picture verdict of 2026-12-03

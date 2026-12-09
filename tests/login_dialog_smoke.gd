@@ -229,6 +229,21 @@ func run() -> void:
 	state("menu", "password", false, "", true)
 	await settle()
 	check(dialog.password_field.text == SECRET and link.sent == [ACCOUNT], "the state sent again leaves what is typed, and sends nothing")
+	var wired: Callable = dialog.entry_refusal
+	check(wired.is_valid() and str(wired.call()).is_empty(), "the pass phrase is wired to the sink's entry gate, open with no start under way")
+	var ready: Array[bool] = [false]
+	dialog.entry_refusal = func() -> String: return "" if ready[0] else Contexts.MapContext.wait_words(func() -> bool: return false, func() -> float: return 0.4)
+	await settle()
+	check(dialog.login_button.disabled and dialog.login_button.text == "Preparing the world · 40 %",
+		"while the world is prepared the pass phrase waits and says how far (FIX.1009): %s" % dialog.login_button.text)
+	dialog.password_field.text_submitted.emit(dialog.password_field.text)
+	await settle()
+	check(link.sent == [ACCOUNT] and dialog.password_field.text == SECRET,
+		"Enter sends nothing meanwhile, and what is typed stays: %s" % [link.sent])
+	ready[0] = true
+	await settle()
+	check(not dialog.login_button.disabled and dialog.login_button.text == "Log in", "once ready, Log in again: %s" % dialog.login_button.text)
+	dialog.entry_refusal = wired
 	dialog.password_field.text_submitted.emit(dialog.password_field.text)
 	await settle()
 	check(link.sent == [ACCOUNT, SECRET], "Enter sends the pass phrase once, after the name: %d lines" % link.sent.size())

@@ -1,15 +1,15 @@
 ---
 id: "FIX.768"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "presentation/houses"
 renamed_from: []
 owner: "unassigned"
 landed: "04214db2f857 2026-12-04"
-stage: "user"
+stage: "fixing"
 branch: "fix/building-walls-768"
-stage_note: "verified by shots 2026-12-07: yes: one drawing per house. Standing in 110566, its own room is cut open with its white walls, and the neighbour 110630 to the east shows only its elven house m"
+stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.768 — A neighbour house room seen from inside draws its house model inside the room's white walls: the house drawn twice (110566, 110630)
@@ -86,3 +86,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.768/2026-12-07-110630-play-south.png
 - <keep>/finds/after-pictures/FIX.768/2026-12-07-110630-overview.png
 - <keep>/finds/after-pictures/FIX.768/2026-12-07-110630-close.png
+
+## Acceptance 2026-12-08: broken
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> still the same, white, double walls

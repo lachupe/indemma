@@ -142,3 +142,37 @@ files a ticket for the room viewed and `#goto ID` moves the view.
 Off screen only, and only when asked (AGENTS.md). The batch tool makes before and after captures itself. By hand:
 `tools/geo.gd ... render --view=NAME [--out=PATH]` (needs `xvfb-run`, refuses without it, prints the PNG path). Keep
 pictures in `../storage/`, never the repo.
+
+## The layout editor (FEAT.562)
+
+A browser page over the game's own resolved layout: rooms as squares with exit lines, one layer per storey (the one
+above very faint, the one below faint), select and move rooms snapped to 1, 1/2 or 1/4 cell, squeeze rooms (1/4 to 1),
+drafts, MAPEDIT rooms highlighted, and an export the bake reads. A developer tool; nothing of it ships.
+
+```
+./run.sh --headless --script tools/space_dump.gd -- --map=$(python3 tools/store_paths.py map) --all --out=<storage>/layout-editor/layout-all.json
+python3 tools/layout_editor/server.py --layout=<storage>/layout-editor/layout-all.json [--port=8765]
+```
+
+Open http://localhost:8765 on the test machine, or from the edit machine through `ssh -L 8765:127.0.0.1:8765 <test
+machine>` (the server listens on 127.0.0.1 only). In the page: Open takes a space id, an instance's name, an area
+name or a box `x1,y1,x2,y2`; PageUp/PageDown change the storey; T switches the top and 3D views; click, Shift-click,
+box and R (the connected run) select; drag or arrows move; 1, 2, 4 set the snap; [ and ] squeeze; Ctrl+PageUp/Down move
+a selection a storey; Ctrl+Z undoes. Drafts are kept in `<storage>/layout-drafts`.
+
+**Handing a draft over.** Save draft takes the MAPEDIT tickets the draft answers (`MAPEDIT.1148, 1150`) and a tick "I
+edited it: hand the draft over" (it needs a move and a ticket). The session that takes over lists them with
+`python3 tools/layout_editor/server.py --handed-over`, exports and checks the draft as below, sets the tickets' stage and
+hands the branch to the coordinator.
+
+**Export for bake** writes `tools/place_by_hand/layout_editor_<draft>.json` (the hand format: `position` on the world
+grid, `local` in a space, `size.cells`; the draft's note and the user's words in each line's evidence) and an
+`.overlay.json` beside it. Check it with the game's own layout before handing it over:
+
+```
+./run.sh --headless --script tools/space_dump.gd -- --map=$M --all --overlay=tools/place_by_hand/layout_editor_<draft>.overlay.json --out=AFTER.json
+python3 tools/layout_editor/export.py check-after <storage>/layout-drafts/<draft>.json AFTER.json --map=$M --before=<storage>/layout-editor/layout-all.json
+```
+
+It exits 1 when a moved room is not where the draft put it, and lists overlaps and exits that stopped touching. The
+hand file then lands like any place_by_hand spec (the package applies it into data/overlays/layout_hand.json).

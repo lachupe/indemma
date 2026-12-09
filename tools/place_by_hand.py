@@ -97,10 +97,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from bake import paths as store_paths  # noqa: E402  (the default map, S1)
 import space_numbers  # noqa: E402  (a new space's number, FEAT.106)
 from bake import overlay_layer  # noqa: E402  (the laid-out form of an entry, ARCH.30)
+from tools.hand_room_lines import HAND_PATH, OWNER, room_lines, room_size, tag_of
 
 ROOT = store_paths.ROOT
-# The hand layer: data/overlays/spaces.json until FEAT.83's rekey renamed it layout_hand.json (overlay schema 4).
-LAYER = os.environ.get("PLACE_BY_HAND_LAYER") or os.path.join(ROOT, "data", "overlays", "layout_hand.json")
+LAYER = os.environ.get("PLACE_BY_HAND_LAYER") or os.path.join(ROOT, HAND_PATH)
 # A cell is this many room units across (a schema-3 footprint's `at` and `size` are in units, a Portal's in cells).
 from bake.grid import CELL_UNITS as UNITS  # noqa: E402  (FIX.800: the one home)
 MAP = store_paths.map_path()
@@ -109,10 +109,6 @@ MAP = store_paths.map_path()
 # The fields a space or room line carries that no spec states and that --force leaves alone (retired Pandora's, now
 # plain hand-layer fields, FIX.270); a forced apply takes the geometry a hand added to the spec's own entry, not these.
 DESCRIPTIVE = frozenset({"rooms", "note", "floor", "name", "number", "family", "title", "description", "tags"})
-
-
-def tag_of(spec):
-    return "(tools/place_by_hand.py, %s)" % spec["name"]
 
 
 # What each spec's applies have written (FIX.407): tools/place_by_hand/applied/<name>.json, a sorted list of "spaces <id>" and
@@ -156,8 +152,6 @@ def note_written(spec, before):
 
 # A date in a spec's `who` or a line's evidence (2026-11-16).
 DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
-# The spec whose apply wrote a line: the tag its evidence ends with.
-OWNER = re.compile(r"\(tools/place_by_hand\.py, ([^)]+)\)\s*$")
 _WHO_DATES = {}
 
 
@@ -644,20 +638,12 @@ def space_v4(entry):
     return out, ((front, relative) if relative is not None else None)
 
 
-def room_lines(entry, move, frame, at, was, evidence):
-    """A spec's room line in schema 4: `position` in the world, `local` in a space."""
-    line = {"at": at, "was": was, "origin": "hand", "evidence": evidence}
-    if move.get("over"):
-        # A bridge stood over the dry room of its cell (LayoutLand.rivers_under(), MAPEDIT.26).
-        line["over"] = True
-    if move.get("afloat"):
-        # A vessel stood afloat on the river of its cell (LayoutLand.afloat_by_hand(), FIX.113).
-        line["afloat"] = True
-    if frame:
-        line["space"] = frame
-        entry["local"] = line
-    else:
-        entry["position"] = line
+def supersession_conflicts(supersedes, field, held, tag):
+    if field not in supersedes or field not in ("position", "local", "size"):
+        return None
+    if isinstance(held, dict) and str(held.get("evidence", "")).endswith(tag):
+        return None
+    return held != supersedes[field]
 
 
 IDS = os.path.join(ROOT, "data", "overlays", "space_ids.json")
@@ -753,7 +739,10 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False):
     taken_out = []
     if not dry_run:
         write_layer(layer)
-    keys = stable_keys(named(spec, set()))
+    references = named(spec.get("spaces", {}), set())
+    for move in spec.get("rooms", []):
+        named([move.get("room"), move.get("frame")], references)
+    keys = stable_keys(references)
     # The spaces first: they take rooms out of the frame the positions below are made in.
     placing = {}
     replaced = set()  # the spaces whose line says `replace`: written whole, as the spec states them
@@ -835,14 +824,17 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False):
         for field, value in move.get("fields", {}).items():
             entry[field] = value
         if "size" in move:
-            entry["size"] = {"cells": [float(value) for value in move["size"]],
-                             "origin": "hand", "evidence": "%s; the size its position's evidence gives %s" % (move["evidence"].split(":")[0], tag)}
-            if frame:
-                entry["size"]["in"] = "local"
-                entry.setdefault("local", {"space": frame})
+            room_size(entry, move["size"], frame, "%s; the size its position's evidence gives %s" % (move["evidence"].split(":")[0], tag))
         held = before.get("rooms", {}).get(keys[id], {})
+        supersedes = move.get("supersedes", {}) if force and not drift else {}
         for field in list(entry):
-            if refuses(held.get(field), entry[field], tag, removed("rooms %s %s" % (move["room"], field))) \
+            receipt = "rooms %s %s" % (move["room"], field)
+            conflict = supersession_conflicts(supersedes, field, held.get(field), tag)
+            if conflict is False:
+                continue
+            if conflict and (wrote is None or receipt not in wrote):
+                sys.exit("%s changed since export; export the draft again" % receipt)
+            if conflict or refuses(held.get(field), entry[field], tag, removed(receipt)) \
                     and not (force and taken(held.get(field), entry[field])):
                 refused.append("rooms %s %s%s" % (keys[id], field, why(held.get(field), entry[field])))
                 if field in held:

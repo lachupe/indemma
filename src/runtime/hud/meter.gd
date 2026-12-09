@@ -53,9 +53,8 @@ func share() -> float:
 class Bar extends Control:
 	var meter: Meter
 
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_THEME_CHANGED:
-			queue_redraw()
+	func _init() -> void:
+		HudStyle.on_theme(self, queue_redraw)
 
 	func _draw() -> void:
 		var rect := Rect2(Vector2(0.0, roundf((size.y - Meter.BAR_HEIGHT) * 0.5)), Vector2(size.x, Meter.BAR_HEIGHT))

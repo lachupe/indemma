@@ -50,11 +50,6 @@ Validation: the measurement above
 Next action: the user's answer, "A, or leave it", after the stabilization phase
 Blockers / unverified: the stabilization phase (the user: "100% stabilization only")
 
-## Question for the user
-
-Troll height: A (a step about 2 m deeper under storeys holding troll rooms, 6858 to 7.4 m, about 1 M tokens and a package bake), or
-leave it at 4.3 m under a room above?
-
 ## Answer (the user, 2026-12-02)
 
 "Troll headroom - natural solution would be to make storey size depend on the culture. hobbits - small, trolls - huge."
@@ -62,3 +57,11 @@ So neither A nor leaving it: a storey's height comes from the culture of the spa
 today), from one owner (the storey number is the registry row `grid.numbers`, today one constant). Needs a design (which
 places take which height, how stacked storeys of different cultures meet) and an ADR when built. Waits behind goal 1's walls
 (docs/plan/goals.md, unfinished topics).
+
+## Answer 2026-12-08
+
+The question: Troll height: A (a step about 2 m deeper under storeys holding troll rooms, 6858 to 7.4 m, about 1 M tokens and a package bake), or leave it at 4.3 m under a room above?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> shoud be ok

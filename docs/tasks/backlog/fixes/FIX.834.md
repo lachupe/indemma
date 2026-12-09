@@ -155,12 +155,6 @@ pair after the package bake; the whole room judged in pictures.
 | `99010:north|` | `123146:south|` |
 | `rest:south/37325#0` | `37392:north|` |
 
-## Question for the user
-
-- 5584 south: your MAPEDIT.16 line draws the Old Courtyard two cells deep, down to the Tower Stairwell (5587), whose way north climbs to the
-  Tower's Second Floor (5630) across the courtyard's south wall. Keep the courtyard two deep (the wall stands over the stair, the pair stays
-  listed), or draw it one cell deep so the stair climbs over the free cell under 5630?
-
 ## Handoff / resume
 
 Updated: 2026-12-03 (Cities, filed for the coordinator from Fable's call A)
@@ -169,3 +163,11 @@ Implemented: nothing yet
 Validation: none
 Next action: the coordinator assigns the map-edit session; start with the 20 two-room crossings.
 Blockers / unverified: the list is the S4a trial's; re-read the header of the next package bake before editing.
+
+## Answer 2026-12-08
+
+The question: 5584 south: your MAPEDIT.16 line draws the Old Courtyard two cells deep, down to the Tower Stairwell (5587), whose way north climbs to the Tower's Second Floor (5630) across the courtyard's south wall. Keep the courtyard two deep (the wall stands over the stair, the pair stays listed), or draw it one cell deep so the stair climbs over the free cell under 5630?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> I guess its fixed

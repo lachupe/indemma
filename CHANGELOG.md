@@ -6,6 +6,31 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-09 — Bug hunt, client fixes (FIX.1011, FIX.1009, FIX.1007)
+
+- The freeze on entering Fornost's gate room is fixed: a door button whose colour two rules kept rewriting looped forever.
+- A fresh install no longer lets you log in while the first shader compile is unfinished (the empty world); a start that was killed no longer counts as warmed up.
+- The Mobs panel no longer calls a model made for a mob a hand's choice.
+- Tests: a broken or runaway test ends in seconds, tests no longer share one user folder, and a busy test machine no longer fails a gate.
+
+## 2026-12-09 — Tickets for the empty world during the first shader compile, and for music that stutters.
+
+## 2026-12-08 — Walls, towers and city walls no longer come out plain white when their models finish loading after the place is drawn.
+
+## 2026-12-08 — Walking and discovering rooms no longer redraws the whole land round the camera: only the part a change reaches is drawn again, nearest first.
+
+## 2026-12-08 — The acceptance round's verdicts are applied, and 44 new reports are packed for debugging.
+
+## 2026-12-08 — A ticket for gates that fail only because the test machine is busy.
+
+## 2026-12-08 — The white-walls regression ticket has its second place, Tharbad's south gate.
+
+## 2026-12-08 — Two tickets: far walls lit white in the Blue Mountains halls, and the profile list's Role column.
+
+## 2026-12-08 — Fourteen landed fixes wait for the user's acceptance without pictures.
+
+## 2026-12-08 — The 0.2.0 notes no longer promise more for older Macs than was tested.
+
 ## 2026-12-08 — Old GPUs is listed among the unfinished topics, with its hand-over.
 
 ## 2026-12-08 — The 0.2.0 thank-you says what really happened.
@@ -271,29 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — The sea colour test checks colours, not shader wording
 
 ## 2026-12-07 — The map tool's room query is tested against today's room ids
-
-## 2026-12-07 — Huts and small houses by water no longer stand with a corner in the water (Hidden Islet)
-
-## 2026-12-07 — An edit of the planes stage's tile steps (bake/planes_region.py) now reruns the planes step only, not the land, surface, paint and side steps.
-
-## 2026-12-07 — Ways down from cave rooms to rooms below that are not caves stand over the way up again.
-
-## 2026-12-07 — none of its own; the entrance test fix above carries the entry.
-
-## 2026-12-07 — The entrance tests read a cave mouth at the water, as under a bridge, by one rule.
-
-## 2026-12-07 — Two bake tests know the bake tools now live in bake/tools/.
-
-## 2026-12-06 — Requests of 2026-12-06 filed: five map edits (MAPEDIT.1365-1369) and six reports held by the doors, double-wall and house-scale fixes.
-
-## 2026-12-06 — Two map tests (discovery, ground_build) hand finish_load the landmark registry again; FIX.968 lists six further map-tier reds.
-
-## 2026-12-06 — A main test result is now filed under the commit it tested, not under whatever main is when the run ends.
-
-## 2026-12-06 — A release is built once for all three platforms: the game's packs are made once and each platform adds only its program files.
-
-## 2026-12-06 — Planned for v0.2.0: the launcher updates itself first, then installs the rest with its new code.
-
-## 2026-12-06 — v0.1.0 is a full release for Linux, Windows and now macOS.
-
-## 2026-12-06 — The update build makes one launcher for both platforms again.

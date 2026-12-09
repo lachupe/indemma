@@ -99,6 +99,7 @@ var _named_width: float = -1.0
 
 func _init() -> void:
 	name = "StatsBar"
+	HudStyle.on_theme(self, repaint)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 0)
 	for figure: String in FIGURES:
@@ -338,12 +339,10 @@ func set_named(on: bool) -> void:
 	measure()
 	refresh()
 
-func _notification(what: int) -> void:
-	# The font is the theme's: measured again where that changes.
-	if what == NOTIFICATION_THEME_CHANGED and not figure_cells.is_empty():
+func repaint() -> void:
+	if not figure_cells.is_empty():
 		_named_width = -1.0
 		measure()
-		# The effort's colour and ground are the palette's (FIX.453).
 		if effort != null and effort.has_meta(&"hasty"):
 			effort.remove_meta(&"hasty")
 		if is_inside_tree():

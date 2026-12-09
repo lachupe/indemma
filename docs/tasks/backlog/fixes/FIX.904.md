@@ -1,14 +1,14 @@
 ---
 id: "FIX.904"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "2c7f3677f828 2026-12-04"
-stage: "user"
-stage_note: "verified by shots 2026-12-07: yes, at both rooms. 11595-close.png (day) and 11595-play-north.png: a grey stone block at the north bank, under the faded bridge deck, has a dark arched opening"
+stage: "fixing"
+stage_note: "acceptance 2026-12-08: broken, see the record"
 ---
 
 # FIX.904 — A mouth under a bridge or behind water: a dark opening in the abutment (the user: "Dark opening in the abutment")
@@ -73,3 +73,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.904/2026-12-07-7349-play-south.png
 - <keep>/finds/after-pictures/FIX.904/2026-12-07-7349-overview.png
 - <keep>/finds/after-pictures/FIX.904/2026-12-07-7349-close.png
+
+## Acceptance 2026-12-08: broken
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Missing room number for acceptance

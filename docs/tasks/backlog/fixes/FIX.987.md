@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "a24ec728928f 2026-12-08"
-stage: "shots"
-stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 a24ec728928f e6c531803c2e9392 the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
+stage: "user"
 ---
 
 # FIX.987 — Ladders' tops stored on an older ground: the bake plans the ways' stages before the world bake rewrites the fine ground (float_smoke red since 976cdc6f73)

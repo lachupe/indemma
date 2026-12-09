@@ -83,6 +83,10 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): left open: the user's own words leave it undecided ("Or may be thats ok"). (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-Should Small Landing 118302 be drawn smaller (how much of its cell), or is it right as it is?
+The question: Should Small Landing 118302 be drawn smaller (how much of its cell), or is it right as it is?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> May be, though it connects south and north, so possibly is ok. CLose the ticket

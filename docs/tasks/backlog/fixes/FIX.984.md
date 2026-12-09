@@ -1,14 +1,13 @@
 ---
 id: "FIX.984"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 landed: "89032af98410 2026-12-08"
-stage: "shots"
-stage_note: "landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+asked_user: "2026-12-08 89032af98410 8949ee3612887d1e the user decided 2026-12-08 evening: \"I can refresh the page, no need to wait for pictures.\""
 ---
 
 # FIX.984 — The land stage's bytes move with the hash seed on a made-up land: a set or dict order leaks

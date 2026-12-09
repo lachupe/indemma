@@ -1,15 +1,12 @@
 ---
 id: "FIX.861"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f073ad3c069f 2026-12-04"
-stage: "user"
-branch: "fix/gate-towers"
-stage_note: "verified by shots 2026-12-07: yes: Bree's West Gate at 117094 west has its two towers again. Two wooden watchtowers flank the palisade gate, each standing on the ground: 117094-side-west at"
 ---
 
 # FIX.861 — Bree's West Gate towers gone: FenceDoors.build_gate_towers() was cut with the old leaf drawers (FIX.794 slice 2c)

@@ -83,6 +83,7 @@ const DYING_FILL := Color(0.14, 0.13, 0.13)
 const DYING_EDGE := Color(0.96, 0.42, 0.36, 0.7)
 
 func _init() -> void:
+	HudStyle.on_theme(self, repaint)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = "Not reported yet"
 	set_process(false)
@@ -100,12 +101,13 @@ func configure_token(token: StringName, tip: String) -> void:
 	tooltip_text = tip
 	queue_redraw()
 
+func repaint() -> void:
+	if not fill_token.is_empty():
+		fill = HudStyle.ink(self, fill_token)
+	queue_redraw()
+
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED:
-		if not fill_token.is_empty():
-			fill = HudStyle.ink(self, fill_token)
-		queue_redraw()
-	elif what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
 		cancel_drag()
 
 ## `fraction` is the pool's fill, 0..1, or negative when unknown; `figures_text` is "94/120" or "";

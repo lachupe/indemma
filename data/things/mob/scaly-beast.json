@@ -45,8 +45,8 @@
       "height": 2.5,
       "models": [
        "res://assets/creatures/tripo/Scaly_Tripo.glb",
-       "res://assets/creatures/silhouettes/dragon.tscn",
-       "res://assets/creatures/silhouettes/mound.tscn"
+       "silhouette:dragon",
+       "silhouette:mound"
       ],
       "role": "notable",
       "title": "The scaly beast"

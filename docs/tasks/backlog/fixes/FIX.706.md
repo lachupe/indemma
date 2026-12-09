@@ -1,15 +1,12 @@
 ---
 id: "FIX.706"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "1239ca067089 2026-12-04"
-stage: "user"
-branch: "fix/cave-hand-ways-wide"
-stage_note: "verified by shots 2026-12-07: yes: the north side of On the Edge 8594 opens straight into the Outpost's cave, with no entrance model standing at the crack, only the cave's own rock mouth (85"
 ---
 
 # FIX.706 — Zaugurz crack 8594 north no longer a plain hand way (entrances_smoke: the way reads {} on main)

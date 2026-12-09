@@ -85,6 +85,10 @@ Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): supersed
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open. (The question is under `## Question for the user`.)
 
-## Question for the user
+## Answer 2026-12-08
 
-Your MAPEDIT.322 decision (11-20) keeps the Mountain River as a gorge in the world; should 8552 still go one storey under the bridge with the river rooms west of it made an instance, which undoes that decision here?
+The question: Your MAPEDIT.322 decision (11-20) keeps the Mountain River as a gorge in the world; should 8552 still go one storey under the bridge with the river rooms west of it made an instance, which undoes that decision here?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> Works, close the ticket

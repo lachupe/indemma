@@ -13,13 +13,16 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [FIX.365](docs/tasks/backlog/fixes/FIX.365.md) The land code (room_planes, planes_faces) depends on Python's hash seed; make it order-independent (open, P0)
 - [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
-- [FIX.818](docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting (needs-verification, P0)
 - [FIX.832](docs/tasks/backlog/fixes/FIX.832.md) A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2… (open, P0)
 - [FIX.833](docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exits with none of their own) (open, P0)
 - [FIX.922](docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (open, P0)
 - [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (open, P0)
+- [FIX.1005](docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are lit bright white while the ne… (needs-verification, P0)
+- [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
+- [FIX.1011](docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, between the Gates) with four guards… (open, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
+- [PERF.63](docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from session.link_quality) (open, P0)
 
 ## Map edits and presentation checks
 
@@ -70,11 +73,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
 - [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
 - [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
-- [MAPEDIT.1345](docs/tasks/backlog/mapedits/MAPEDIT.1345.md) platform has to be higher, like twice (open, P1)
-- [MAPEDIT.1346](docs/tasks/backlog/mapedits/MAPEDIT.1346.md) The door is a flying black square piece of unknown material. Rocks are too small. place them in THIS (open, P1)
-- [MAPEDIT.1347](docs/tasks/backlog/mapedits/MAPEDIT.1347.md) this seems to be a crude stone house actually (open, P1)
-- … 21 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 67 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3005 records; blocked=7; done=1449; needs-decision=8; needs-review=6; needs-verification=75; open=1276; parked=18; superseded=166.
+Accounting: 3066 records; blocked=7; done=1482; needs-decision=8; needs-review=6; needs-verification=44; open=1332; parked=18; superseded=169.

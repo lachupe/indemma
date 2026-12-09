@@ -21,6 +21,7 @@ func _init() -> void:
 	add_child(_image)
 	resized.connect(_layout_image)
 	set_race("")
+	HudStyle.on_theme(self, queue_redraw)
 
 func _ready() -> void:
 	_layout_image()

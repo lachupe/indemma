@@ -228,10 +228,7 @@ class StateMark extends Control:
 		name = "StateMark"
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		set_anchors_preset(Control.PRESET_FULL_RECT)
-
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_THEME_CHANGED:
-			queue_redraw()
+		HudStyle.on_theme(self, queue_redraw)
 
 	func _draw() -> void:
 		var low: float = size.y - 1.0

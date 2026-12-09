@@ -78,7 +78,7 @@ else
   code=$?
   log="$out/godot.log"
 fi
-grep -E "^(ENV|START|PRESET|STAMP|TOUR) " "$log" > "$out/tour.txt"
+grep -E "^(ENV|START|PRESET|STAMP|TOUR|TOUR_LAND) " "$log" > "$out/tour.txt"
 grep -E "^(START|TOUR .* leg=total|STAMP) " "$out/tour.txt"
 if ! grep -q "leg=total" "$out/tour.txt"; then
   echo "perf_tour: no total line (exit $code); see $log" >&2

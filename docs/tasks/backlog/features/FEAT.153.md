@@ -119,9 +119,10 @@ Parked: the user, 2026-12-02: "Ok, note it down, write a ticket. Moria will have
 Next action: when the user takes Moria up again, check the sheets against the room files, then the first unit (the Chimney and the
 Endless Stair as columns) with its price stated again.
 
-## Question for the user
+## Answer 2026-12-08
 
-Moria's layout: adopt the derived layout (FEAT.140: exits 99.9% in their direction, from room graph, texts and lore),
-keep today's Pandora/hand layout, or the study's blend (Pandora's plan with derived heights, extended region by region)?
-The four rules both routes share go ahead meanwhile as FEAT.451.
+The question: Moria's layout: adopt the derived layout (FEAT.140: exits 99.9% in their direction, from room graph, texts and lore), keep today's Pandora/hand layout, or the study's blend (Pandora's plan with derived heights, extended region by region)? The four rules both routes share go ahead meanwhile as FEAT.451.
 
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> We will come back to this. derived layout had issues, for sure, but possibly some nice ideas too

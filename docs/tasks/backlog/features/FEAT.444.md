@@ -27,10 +27,6 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 
 The user, 2026-12-01: "scaling of players should be applied when it gets too crowded. Automatically. We dont have it yet". Relates to ADR 0089 (bigger rooms first) and the September idea of scaled local spaces.
 
-## Question for the user
-
-How crowded must a place get before players are drawn smaller (how many in a room or place), and how small may they get?
-
 ## Handoff / resume
 
 Updated: <date and timezone>
@@ -41,3 +37,11 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Answer 2026-12-08
+
+The question: How crowded must a place get before players are drawn smaller (how many in a room or place), and how small may they get?
+
+The user's words (tools/accept.py, 2026-12-08-2309.json):
+
+> haven't seen it yet
