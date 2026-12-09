@@ -55,7 +55,7 @@ def cut_edges(p, direction):
     whole = mesh.build(f)
     box = (ways.shaft_boxes if direction == "down" else ways.up_boxes)(p, 0)[0][1]
     cut = ways.cut_shafts(whole, [box], ways.CUT_PARTS if direction == "down" else ways.CEILING_PARTS)
-    return ways.rim_loops(whole, cut, ways.RIMMED[direction], [box])[0]
+    return [points for points, closed in ways.rim_loops(whole, cut, ways.RIMMED[direction], [box])[0] if closed]
 
 
 def middle(box):
@@ -210,6 +210,35 @@ class Cut(unittest.TestCase):
             ln = mesh.normals(lv, lt)
             toward = np.stack([mx - lv[:, 0], np.zeros(len(lv)), -my - lv[:, 2]], axis=1)
             self.assertTrue(((ln * toward).sum(axis=1) > 0).all(), direction + ": the lining faces in")
+
+    def test_an_opening_that_runs_into_a_void_is_lined_to_its_edge(self):
+        """A way down that stays at a room's side where a void's column opens (dunland 60838): its cut edge is no loop but a chain from the
+        void's edge back to it; the lining stands on that chain and the hollow is open only on the void's edge (mesh.loose_edges())."""
+        for x in (7.8, 8.3, 8.6):
+            p = cave("down", "hole", at=(x, 0.0))
+            p.rooms["3"] = R.Room("3", "Shaft", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "built", False)
+            p.stubs.append(("1", R.STEP["east"], "open", "3"))
+            p.voids = [p.rooms["3"]]
+            p.way_spots[("1", "down")]["stays"] = True
+            ways.seat({0: StoreyField(p, 0)}, p)
+            f = StoreyField(p, 0)
+            whole = mesh.open_voids(mesh.build(f), p.open_over(0))
+            box = ways.shaft_boxes(p, 0)[0][1]
+            chains = ways.rim_loops(whole, ways.cut_shafts(whole, [box]), ways.RIMMED["down"], [box])[0]
+            self.assertTrue(any(not closed for _points, closed in chains), "at %s the opening reaches the void" % x)
+            self.assertEqual(len(mesh.loose_edges(f, step.storey_parts(StoreyField(p, 0), p, 0), folds=False)), 0, "at %s" % x)
+
+    def test_a_point_two_parts_share_moves_as_one(self):
+        """The cut draws an opening's edge onto its outline: a point the floor shares with another part moves in both, so the cut never
+        opens a seam between them (the troll caves' way up: the ceiling's copy drawn, the dark sheet's left)."""
+        v = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [1.0, 0.0, -1.0], [2.0, 0.0, 0.0], [2.0, 0.0, -1.0]])
+        a = (v, np.zeros_like(v), np.array([[0, 1, 2], [1, 3, 2], [1, 4, 3], [4, 5, 3]]))
+        b = (v.copy(), np.zeros_like(v), np.array([[1, 4, 3], [4, 5, 3]]))
+        box = (-0.6, 0.2, 0.6, 1.4)
+        cut = ways.cut_shafts({"floor": a, "walls": b}, [box])
+        moved = np.abs(cut["floor"][0] - v).max(axis=1) > 1e-9
+        self.assertTrue(moved.any(), "the cut drew a corner")
+        self.assertTrue(np.allclose(cut["floor"][0][[1, 3, 4, 5]], cut["walls"][0][[1, 3, 4, 5]]), "every shared point stands where both parts say")
 
     def test_an_openings_edge_is_its_own_round_line_never_the_grids(self):
         for direction in ("down", "up"):

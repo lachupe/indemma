@@ -282,14 +282,15 @@ def reaches_in(corners_x, corners_y, rects):
 
 def cut_shafts(parts, rects, cut=CUT_PARTS):
     """`parts` with `cut` (CUT_PARTS: a way down's) opened over each of `rects`' openings (opening_field() < 0): every triangle with a corner
-    inside, or any point of it (reaches_in()), goes, and every corner the opening's new edge runs through is drawn onto its outline
-    (mesh.onto_line()) in PULLED_PARTS, so the hole's edge seen from inside is the opening's own round line, never the grid's; the
-    rim and the cap over the rock keep their cut triangles whole, never dragged across the hollow onto a line at the floor. A triangle over an opening's middle goes too, so the
-    middle is always bare: no part keeps a triangle over any of the opening."""
-    from bake.cave_shell import mesh
+    inside, or any point of it (reaches_in()), goes, and every corner the opening's new edge runs through in PULLED_PARTS is drawn onto its
+    outline (mesh.onto_line()), so the hole's edge seen from inside is the opening's own round line, never the grid's; the rim and the cap
+    over the rock keep their cut triangles whole, never dragged across the hollow onto a line at the floor. A triangle over an opening's
+    middle goes too, so the middle is always bare: no part keeps a triangle over any of the opening. A point moves as one: every part's
+    copy of a drawn corner (the same point on the file's grid, packing.QUANTUM) moves with it, so a seam between two parts never opens."""
+    from bake.cave_shell import mesh, packing
     if not rects:
         return parts
-    out = {}
+    out, pulled = {}, set()
     for name, (v, n, tri) in parts.items():
         if name in cut and len(tri):
             px, py = v[:, 0], -v[:, 2]
@@ -305,24 +306,40 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
             used = np.zeros(len(v), bool)
             used[np.unique(kept)] = True
             edge &= used & ~inside
-            if edge.any() and name in PULLED_PARTS:
-                v = v.copy()
-                qx, qy = px[edge], py[edge]
-                for _ in range(EDGE_PASSES):
-                    qx, qy = mesh.onto_line(lambda x, y: openings_field(x, y, rects), 0.0, qx, qy, True)
-                    qx, qy = mesh.onto_line(lambda x, y: openings_field(x, y, rects), 0.0, qx, qy, False)
-                v[edge, 0], v[edge, 2] = qx, -qy
+            if name in PULLED_PARTS:
+                pulled |= set(map(tuple, np.rint(v[edge] * packing.QUANTUM).astype(np.int64).tolist()))
             tri = kept
         if len(tri):
+            out[name] = (v, n, tri)
+    if not pulled:
+        return out
+    keys = sorted(pulled)
+    at = np.array(keys, dtype=np.float64) / packing.QUANTUM
+    qx, qy = at[:, 0], -at[:, 2]
+    for _ in range(EDGE_PASSES):
+        qx, qy = mesh.onto_line(lambda x, y: openings_field(x, y, rects), 0.0, qx, qy, True)
+        qx, qy = mesh.onto_line(lambda x, y: openings_field(x, y, rects), 0.0, qx, qy, False)
+    moved = {key: (x, y) for key, x, y in zip(keys, qx.tolist(), qy.tolist())}
+    lo_x, hi_x, lo_y, hi_y = float(at[:, 0].min()), float(at[:, 0].max()), float(-at[:, 2].max()), float(-at[:, 2].min())
+    for name, (v, n, tri) in list(out.items()):
+        near = np.nonzero((v[:, 0] >= lo_x - 0.01) & (v[:, 0] <= hi_x + 0.01) & (-v[:, 2] >= lo_y - 0.01) & (-v[:, 2] <= hi_y + 0.01))[0]
+        hits = [(i, moved[key]) for i, key in zip(near.tolist(), map(tuple, np.rint(v[near] * packing.QUANTUM).astype(np.int64).tolist()))
+                if key in moved]
+        if hits:
+            v = v.copy()
+            for i, (x, y) in hits:
+                v[i, 0], v[i, 2] = x, -y
             out[name] = (v, n, tri)
     return out
 
 
 def rim_loops(whole, parts, names, rects):
-    """{index into `rects`: [(N, 3) points]} of each loop of the edge the cut opened (cut_shafts(): `whole` the parts before it, `parts` after)
+    """{index into `rects`: [((N, 3) points, closed)]} of each loop of the edge the cut opened (cut_shafts(): `whole` the parts before it, `parts` after)
     in the parts `names`: the edges used by one triangle after the cut and by two before it, the parts welded on the file's grid by their
     points before the cut (cut_shafts() keeps each part's points in their order), chained in their triangles' order, each loop given to the
-    opening its middle lies in. The points are the cut parts' own, so a lining built on them shares them."""
+    opening its middle lies in. The points are the cut parts' own, so a lining built on them shares them. Where an opening runs into an
+    edge that was open before the cut (a declared opening: mesh.declared(), a built room's side, a void's column), its edge is no loop
+    but a chain from that edge back to it (`closed` false), first to last in the cut's order."""
     from bake.cave_shell import packing
     vs, before, after, at = [], [], [], 0
     for name in names:
@@ -351,27 +368,35 @@ def rim_loops(whole, parts, names, rects):
     was = {tuple(sorted(e)) for e in lone(np.vstack(before)).tolist()}
     opened = [e for e in lone(np.vstack(after)).tolist() if tuple(sorted(e)) not in was]
     nxt = {a: b for a, b in opened}
+    heads = [a for a in nxt if a not in {b for _a, b in opened}]
     out = {}
     while nxt:
-        start = next(iter(nxt))
+        start = heads.pop() if heads else next(iter(nxt))
+        if start not in nxt:
+            continue
         loop, at_ = [start], nxt.pop(start)
         while at_ != start and at_ in nxt:
             loop.append(at_)
             at_ = nxt.pop(at_)
-        if at_ != start or len(loop) < 3:
+        closed = at_ == start
+        if not closed:
+            loop.append(at_)
+        if len(loop) < (3 if closed else 2):
             continue
         points = pos[np.array(loop)]
         mx, my = float(points[:, 0].mean()), float(-points[:, 2].mean())
         which = int(np.argmin([float(opening_field(np.array([mx]), np.array([my]), box)[0]) for box in rects]))
-        out.setdefault(which, []).append(points)
+        out.setdefault(which, []).append((points, closed))
     return out
 
 
-def lining(loop, box, direction):
+def lining(loop, box, direction, closed=True):
     """{"walls": (v, tri), "lid": (v, tri)} of one opening's lining on `loop` (rim_loops(): the cut edge's own points, in order): LINING_ROWS
     rows from those points down to LINING_DOWN under the lowest of them (a way down) or up to LINING_UP over the highest (a way up), every
     triangle facing the opening's middle, closed at its far end by a dark lid facing back toward the room. Its first row is the cut edge
-    itself, so floor (or ceiling) and lining share every point of their seam."""
+    itself, so floor (or ceiling) and lining share every point of their seam. A chain that is no loop (`closed` false: the opening runs
+    into a declared opening) is lined from end to end, its lid a fan from its first point, so the lining stays open only on the declared
+    opening's edge, between the chain's two ends."""
     x0, y0, x1, y1 = box
     mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
     n = len(loop)
@@ -379,10 +404,18 @@ def lining(loop, box, direction):
     far = float(near.min()) - LINING_DOWN if direction == "down" else float(near.max()) + LINING_UP
     rows = [np.stack([loop[:, 0], near + (far - near) * r / LINING_ROWS, loop[:, 2]], axis=1) for r in range(LINING_ROWS + 1)]
     v = np.concatenate(rows)
-    tri = facing(v, mesh_quads(n), np.array([mx, 0.0, -my]), inward=True)
-    lid_v = np.concatenate([rows[-1], np.array([[mx, far, -my]])])
-    k = np.arange(n)
-    lid = np.stack([np.full(n, n), k, (k + 1) % n], axis=1)
+    tri = mesh_quads(n)
+    if not closed:
+        tri = tri.reshape(LINING_ROWS, n, 2, 3)[:, :-1].reshape(-1, 3)
+    tri = facing(v, tri, np.array([mx, 0.0, -my]), inward=True)
+    if closed:
+        lid_v = np.concatenate([rows[-1], np.array([[mx, far, -my]])])
+        k = np.arange(n)
+        lid = np.stack([np.full(n, n), k, (k + 1) % n], axis=1)
+    else:
+        lid_v = rows[-1]
+        k = np.arange(1, n - 1)
+        lid = np.stack([np.zeros(n - 2, int), k, k + 1], axis=1)
     up = 1.0 if direction == "down" else -1.0
     face = -np.cross(lid_v[lid[:, 1]] - lid_v[lid[:, 0]], lid_v[lid[:, 2]] - lid_v[lid[:, 0]])
     lid = np.where((face[:, 1] * up < 0)[:, None], lid[:, ::-1], lid)
@@ -413,8 +446,8 @@ def lined(parts, whole, rects, direction):
     from bake.cave_shell import mesh, packing
     out = dict(parts)
     for i, loops in sorted(rim_loops(whole, parts, RIMMED[direction], rects).items()):
-        for loop in loops:
-            for name, (v, tri) in lining(loop, rects[i], direction).items():
+        for loop, closed in loops:
+            for name, (v, tri) in lining(loop, rects[i], direction, closed).items():
                 if name == "walls":
                     name = packing.LINING_PARTS[direction]
                 if name in out:
