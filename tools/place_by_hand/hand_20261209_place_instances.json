@@ -1,6 +1,6 @@
 {
 	"name": "hand-20261209-place-instances",
-	"who": "the user, 2026-12-08 (MAPEDIT.1353, MAPEDIT.1377, MAPEDIT.1397), applied by the bug hunt's place lane 2026-12-09",
+	"who": "the user, 2026-12-08 (MAPEDIT.1353, MAPEDIT.1377, MAPEDIT.1397, MAPEDIT.1414), applied by the bug hunt's place lane 2026-12-09",
 	"queries": [],
 	"rooms": [],
 	"spaces": {
@@ -23,6 +23,15 @@
 			"front": "map:117664 east",
 			"name": "A Hillside Burrow",
 			"evidence": "MAPEDIT.1397 (the user, 2026-12-08, at A Hillside Burrow 117692: \"wtf is tha, really? Make it an instance may be then? south of it should be a house\"): the burrow (\"halfway formed as a hobbit hole ... one and a half wall built from leftover planks\"), Hill Road's \"door set between two windows in a hillside\" east of 117664, stood in Bree's frame as a rock shell mound; one instance entered east from Hill Road. Undo: drop this line (spec hand-20261209-place-instances)"
+		},
+		"space:farthing-lane": {
+			"portals": {
+				"map:2423 west": {
+					"look": "none",
+					"evidence": "MAPEDIT.1414 (the user, 2026-12-08, at Hobbiton Village 2423: \"please, remove this entrance icon. It is ugly\"): no model at Farthing Lane's way in west from Hobbiton Village; the way stays, drawn as the room's own west side. Undo: drop this line (spec hand-20261209-place-instances)"
+				}
+			},
+			"evidence": "MAPEDIT.1414 (the user, 2026-12-08, at Hobbiton Village 2423: \"please, remove this entrance icon. It is ugly\"): no model at the way in (the portal's look none). Undo of 1414: drop the portal line (spec hand-20261209-place-instances)"
 		}
 	},
 	"watch": [
@@ -30,6 +39,7 @@
 		8466,
 		8464,
 		117692,
-		117664
+		117664,
+		2423
 	]
 }
