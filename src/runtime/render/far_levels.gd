@@ -78,8 +78,12 @@ static func without(mesh: Mesh) -> StringName:
 	var standing: bool = mesh.get_script() != null or mesh.has_meta(KitLoad.STAND_IN)
 	var array := mesh as ArrayMesh
 	if array == null:
-		if mesh.get_faces().size() / 3 < TRIANGLES_LEAST:
-			return &""
+		if mesh is PrimitiveMesh:
+			var arrays: Array = GpuReadback.arrays(mesh, 0)
+			var index: Variant = arrays[Mesh.ARRAY_INDEX]
+			var corners: int = (index as PackedInt32Array).size() if index is PackedInt32Array else (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			if corners / 3 < TRIANGLES_LEAST:
+				return &""
 		return &"stand_in" if standing else &"not_array"
 	if not heavy(array):
 		return &""
