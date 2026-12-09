@@ -837,6 +837,8 @@ land_bake_plan_smoke fast
 detail_changed_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
+model_levels_smoke fast
+room_build_readback_smoke fast
 secret_owner_smoke fast
 way_kind_rules_smoke fast
 shipped_fonts_smoke fast

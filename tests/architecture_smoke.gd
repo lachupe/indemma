@@ -133,7 +133,7 @@ const KINDS: Dictionary[String, String] = {
 	"thread_new": "\\bThread\\.new\\(",
 	"placement_y": "\\b(?:position|origin)\\.y\\s*(?:=|\\+=|-=)(?!=)",
 	"height_source": "\\b(?:(?:TerrainFacts|ReliefHeight|RoomRelief|MapElevation|MapTerrain|BridgeArch|LayoutLand|LandHeight|GroundField)\\.(?!inner_floors|see_through_floor)\\w*(?:height|lift|floor|elevation)\\w*\\(|(?:GroundField|LandHeight)\\.new\\(|\\.(?:floor_of|elevation_of|lift_of|same_lift|miniature_lift|surface_of|land_floor|frame_height|baked_heights|cell_mean|height_at)\\(|\\blifted\\.floors\\b)",
-	"gpu_readback": "\\.surface_get_arrays\\(|\\.append_from\\(|\\.generate_triangle_mesh\\(|(?<!\\))\\.get_faces\\(|\\bmesh_get_surface\\(|\\.get_image\\(\\)|\\.create_from\\(|\\bMeshDataTool\\b|\\b\\w*[Mm]esh\\)?\\.duplicate\\(|:\\s*(?:Array)?Mesh\\s*=\\s*[\\w.]+\\.duplicate\\(|\\.duplicate\\([^)]*\\)\\s+as\\s+(?:Array)?Mesh\\b|\\.get\\(&?\"_surfaces\"\\)",
+	"gpu_readback": "\\.surface_get_arrays\\(|\\.append_from\\(|\\.generate_triangle_mesh\\(|\\.get_faces\\(|\\.create_(?:trimesh|convex|multiple_convex)\\w*\\(|\\bmesh_get_surface\\(|\\.get_image\\(\\)|\\.create_from\\(|\\bMeshDataTool\\b|\\b\\w*[Mm]esh\\)?\\.duplicate\\(|:\\s*(?:Array)?Mesh\\s*=\\s*[\\w.]+\\.duplicate\\(|\\.duplicate\\([^)]*\\)\\s+as\\s+(?:Array)?Mesh\\b|\\.get\\(&?\"_surfaces\"\\)",
 	"kit_read": "\\bResourceLoader\\.load_threaded_(?:request|get)\\(",
 	"model_read": "ModelTextures\\.load_scene\\(|(?:\\bResourceLoader\\.|[^_.A-Za-z0-9])load\\([^)]*\\)\\)?\\s*as\\s+PackedScene\\b",
 	"thread_pause": "\\bOS\\.delay_(?:usec|msec)\\(",

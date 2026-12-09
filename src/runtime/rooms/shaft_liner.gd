@@ -142,7 +142,7 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	holder.set_meta("liner_span", heights)
 	var node := MeshInstance3D.new()
 	node.name = "Rock"
-	node.mesh = tool.commit()
+	node.mesh = GpuReadback.made(tool)
 	DrawReach.none(node)
 	node.material_override = view.face_material(false, false)
 	holder.add_child(node)

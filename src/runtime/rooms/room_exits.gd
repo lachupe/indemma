@@ -87,7 +87,7 @@ static func build_guide(view: MapRoomView, side: int) -> MeshInstance3D:
 			for point: Vector3 in [a - across, a + across, b + across, a - across, b + across, b - across]:
 				surface.add_vertex(point)
 			distance += 0.95
-		_guide_meshes[side] = surface.commit()
+		_guide_meshes[side] = GpuReadback.made(surface)
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = _guide_meshes[side]
 	mesh.material_override = guide_material()

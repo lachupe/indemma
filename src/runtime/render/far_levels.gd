@@ -1,20 +1,5 @@
 class_name FarLevels
 extends RefCounted
-## Simpler distant versions of the kits' pieces and the props (FEAT.314): every triangle surface of a kit piece (a wall kit's
-## module, a cave kit's, a door's) and of a prop's model (NatureKit.mesh(): the Meshy props, the side pieces' models) gets
-## Godot levels of detail made here, by vertex clustering. A level is the surface's own triangles with each vertex moved to
-## the first vertex of its cell that faces its way (facing()) on a grid (cells CELLS_FIRST, then twice as coarse each level, of the mesh's longest side),
-## the triangles that collapse dropped: no vertex is added, so its UVs, normals and colours are the model's own and what reads
-## the mesh's arrays again reads them as before. A level is keyed its cell's size, which Godot compares with the size of a
-## pixel where the mesh stands (mesh_lod_threshold, 1 pixel): a level is drawn only where its cells are a pixel or smaller on
-## screen, so up close the whole model is drawn as before and the change from afar stays under a pixel.
-##
-## Why here and not at import: the models' imported levels (meshes/generate_lods) do not survive the copies the kits make
-## (NatureKit.merged_mesh() and centred(), SideKitDraw.mirrored()), and the importer's simplifier stops early on the Meshy
-## models' split, open meshes (a shelf of 6000 triangles kept one level of 3177; a mannish corner none). A mesh whose surface
-## already carries levels made at run time (FarTree's far rings, a bush's reduced copies: GpuReadback.WHOLE) keeps them.
-## A MultiMesh takes the level by its box as a single mesh does; its instances' own scale is not seen by Godot, so the
-## drawer sets lod_bias to the largest (bias_of()).
 
 ## The share of the mesh's longest side the finest level's cells are; each next level's are twice as large.
 const CELLS_FIRST: float = 1.0 / 64.0
@@ -27,14 +12,21 @@ const KEEP_SHARE: float = 0.7
 ## The meta a mesh made here carries (made()).
 const MADE: StringName = &"far_levels"
 
-## `mesh` with levels on its triangle surfaces (a new mesh in the same materials, names and metas), or `mesh` itself where
-## no surface wins one, or already has levels made at run time, or the mesh has blend shapes or a script of its own (StandInMesh.Shape). Thread-safe (BarrierPreload).
+const WITHOUT: Dictionary[StringName, String] = {
+	&"not_array": "a PrimitiveMesh or another mesh class of the shape library: Godot keeps levels on an ArrayMesh only",
+	&"stand_in": "a stand-in shape drawn while its model file loads (PERF.3): replaced by the model when it comes",
+	&"blend_shapes": "a mesh with blend shapes: a level's triangles would not follow its shapes",
+	&"nothing_won": "a mesh of the memo whose clustering keeps over KEEP_SHARE of its triangles at every level (an even sheet, loose blades)",
+	&"scene": "an imported model drawn as its own scene (houses, smials, ships, bridges, weapons, bodies): it keeps the levels its import gave it",
+	&"built": "geometry built in code and handed straight to the renderer (ground, cliffs, roofs, ceilings, the cave shell, a way's own pieces): its arrays are the GPU's, and reading them back is a long frame",
+}
+
 static func with_levels(mesh: Mesh) -> Mesh:
 	if not mesh is ArrayMesh or mesh.get_script() != null or mesh.has_meta(MADE) or (mesh as ArrayMesh).get_blend_shape_count() > 0:
 		return mesh
 	var source := mesh as ArrayMesh
 	var size: float = source.get_aabb().get_longest_axis_size()
-	if size <= 0.0:
+	if size <= 0.0 or not heavy(source):
 		return mesh
 	var surfaces: Array[Array] = []
 	var levels: Array[Dictionary] = []
@@ -52,6 +44,7 @@ static func with_levels(mesh: Mesh) -> Mesh:
 		surfaces.append(arrays)
 		levels.append(lods)
 	if not won:
+		source.set_meta(MADE, false)
 		return mesh
 	var result := ArrayMesh.new()
 	for surface: int in range(source.get_surface_count()):
@@ -69,6 +62,38 @@ static func with_levels(mesh: Mesh) -> Mesh:
 		result.set_meta(key, (value as Array).duplicate() if value is Array else (value as Dictionary).duplicate() if value is Dictionary else value)
 	result.set_meta(MADE, true)
 	return result
+
+static func heavy(mesh: ArrayMesh) -> bool:
+	for surface: int in range(mesh.get_surface_count()):
+		if mesh.surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES or has_own(mesh, surface):
+			continue
+		var indexed: int = mesh.surface_get_array_index_len(surface)
+		if (indexed if indexed > 0 else mesh.surface_get_array_len(surface)) / 3 >= TRIANGLES_LEAST:
+			return true
+	return false
+
+static func without(mesh: Mesh) -> StringName:
+	if mesh == null:
+		return &""
+	var standing: bool = mesh.get_script() != null or mesh.has_meta(KitLoad.STAND_IN)
+	var array := mesh as ArrayMesh
+	if array == null:
+		if mesh is PrimitiveMesh:
+			var arrays: Array = GpuReadback.arrays(mesh, 0)
+			var index: Variant = arrays[Mesh.ARRAY_INDEX]
+			var corners: int = (index as PackedInt32Array).size() if index is PackedInt32Array else (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+			if corners / 3 < TRIANGLES_LEAST:
+				return &""
+		return &"stand_in" if standing else &"not_array"
+	if not heavy(array):
+		return &""
+	if standing:
+		return &"stand_in"
+	if array.get_blend_shape_count() > 0:
+		return &"blend_shapes"
+	if array.has_meta(MADE):
+		return &"nothing_won"
+	return &"built" if array.resource_path.is_empty() else &"scene"
 
 ## Whether surface `surface` of `mesh` already carries levels made at run time (GpuReadback.add_surface() with levels).
 static func has_own(mesh: Mesh, surface: int) -> bool:

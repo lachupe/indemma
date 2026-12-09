@@ -407,7 +407,7 @@ static func make(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Arr
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var rock := ArrayMesh.new()
-	rock.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(rock, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var room_low := Vector2(INF, INF)
 	var room_high := Vector2(-INF, -INF)
 	for cell: Vector2i in field.rooms:
@@ -623,7 +623,7 @@ static func veil(field: Field) -> ArrayMesh:
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 ## The pieces on the rock, as [piece, Transform3D, stone]: by its look, on its crown and its slopes; boulders

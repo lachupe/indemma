@@ -2070,7 +2070,7 @@ static func make_mesh(format: int, primitive: int, blended: bool = false) -> Arr
 		for slot: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT]:
 			shape[slot] = arrays[slot]
 		shapes.append(shape)
-	mesh.add_surface_from_arrays(primitive, arrays, shapes, {}, flags)
+	GpuReadback.add_shown(mesh, primitive, arrays, shapes, {}, flags)
 	if mesh.get_surface_count() != 1 or (mesh.surface_get_format(0) & FORMAT_BITS) != format:
 		return null
 	return mesh

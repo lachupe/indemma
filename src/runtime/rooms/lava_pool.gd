@@ -90,7 +90,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				surface.add_vertex(at)
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHEET
-	sheet.mesh = surface.commit()
+	sheet.mesh = GpuReadback.shown(surface)
 	sheet.material_override = MaterialLibrary.shaded(LavaShader)
 	DrawReach.none(sheet)
 	# Its layer before it is in the tree (RenderLayers.UNDRAWN_LAYER says why).

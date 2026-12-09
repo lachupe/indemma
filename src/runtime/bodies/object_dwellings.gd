@@ -193,6 +193,6 @@ static func prism(half_x: float, half_z: float, base: float, top: float, surface
 			tool.add_vertex(corners[face[index]])
 	tool.generate_normals()
 	var view := MeshInstance3D.new()
-	view.mesh = tool.commit()
+	view.mesh = GpuReadback.made(tool)
 	view.material_override = surface
 	return view

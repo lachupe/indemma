@@ -3118,6 +3118,123 @@
    "state": "settled"
   },
   {
+   "id": "mesh.levels",
+   "sees": "which drawn meshes carry lighter levels for the distance (Godot's levels of detail, FarLevels' vertex clustering): every mesh made of a model file, as the memo hands it out (of(), keep(), derived(), adopt(), and a worker's own hand-over through leveled()), a copy keeping its source's levels (GpuReadback.copy()) or getting its own (a turned, mirrored or stretched one); never at the cost of a GPU read back (GpuReadback.at_hand()), never for a stand-in. What has none, and why, is FarLevels.WITHOUT, told for a mesh by FarLevels.without()",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/model_meshes.gd:leveled",
+   "record": "",
+   "readers": [
+    "src/runtime/render/far_levels.gd",
+    "src/runtime/world/barrier_preload.gd",
+    "tools/frame_cost_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "FarLevels\\.with_levels\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/model_meshes.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.42"
+    },
+    {
+     "pattern": "KitLoad\\.(scene|instance)\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/rooms/nature_kit.gd",
+      "src/runtime/rooms/town_kit.gd",
+      "src/runtime/rooms/cave_kit.gd",
+      "src/runtime/rooms/wall_pieces.gd",
+      "src/runtime/features/container_view.gd",
+      "src/runtime/world/barrier_preload.gd"
+     ],
+     "known": [
+      "src/runtime/bodies/ground_items_view.gd",
+      "src/runtime/bodies/object_bridges.gd",
+      "src/runtime/bodies/weapon_props.gd",
+      "src/runtime/rooms/gem_leaves.gd",
+      "src/runtime/rooms/map_roof.gd",
+      "src/runtime/rooms/portal_icon.gd",
+      "src/runtime/rooms/ship_model.gd",
+      "src/runtime/rooms/smial_model.gd"
+     ],
+     "removed_by": "PERF.65"
+    }
+   ],
+   "guards": [
+    "tests/model_levels_smoke.gd",
+    "tests/far_levels_smoke.gd"
+   ],
+   "drawn_check": "tests/model_levels_smoke.gd (the meshes the memo hands out carry levels over their own vertices, once, a mirrored copy its own; none is read back from the GPU for them) and tests/far_levels_smoke.gd (every heavy wall kit module, its mirrored copy and every prop kind's model as the kits hand them out)",
+   "ticket": "PERF.42",
+   "state": "settled"
+  },
+  {
+   "id": "mesh.arrays",
+   "sees": "that building rooms never waits for the GPU to give a mesh's vertices or a batch's rows back (a long frame; on a Mac with a GPU watchdog a lost device): every mesh the game makes in code is born through GpuReadback, which says what is kept of its arrays: made() / add_held() hold the arrays it was made from until first read (then what the renderer would give back, or the arrays as made where that cannot be worked out: custom channels, Compatibility), commit() / add_surface() keep them as given with their levels, shown() / add_shown() keep none for a sheet nothing reads (land, water, the far ground: a read of one is an error in a debug build). A copy (copy()) is made from the kept arrays. A batch's rows are read from BatchPoses, never from the MultiMesh",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/gpu_readback.gd:made",
+   "record": "",
+   "readers": [
+    "src/runtime/core/batch_poses.gd",
+    "src/runtime/render/model_meshes.gd",
+    "src/runtime/rooms/floor_clear.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*(?<!LayoutPipeline)(?<!BakedMapLoad)(?<!BarrierBatch)(?<!GpuReadback)(?<!batch)(?<!stones)(?<!rocks)(?<!editor)(?<!cycles)\\.commit\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/gpu_readback.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1001"
+    },
+    {
+     "pattern": "^[^#]*\\.add_surface_from_arrays\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/core/gpu_readback.gd"
+     ],
+     "known": [
+      "src/shared/map/cave_shell_file.gd"
+     ],
+     "removed_by": "FIX.1001 (the cave shell's add_batch(), a bake input folder: with the next bake package)"
+    },
+    {
+     "pattern": "^[^#]*(\\.get_instance_(transform|color|custom_data)(_2d)?\\(|multimesh_get_buffer|multimesh_instance_get_|\\.buffer\\b(?!\\s*=(?!=))(?![.(]))",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [
+      "src/runtime/world/local_space_root.gd",
+      "src/runtime/world/map_horizon.gd"
+     ],
+     "removed_by": "FIX.1001 (a batch keeping its colours and custom data beside its poses; the far map's level keeping its buffer)"
+    }
+   ],
+   "guards": [
+    "tests/gpu_readback_smoke.gd",
+    "tests/room_build_readback_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/room_build_readback_smoke.gd run() (the rooms of a made-up map built through the game's own window: the count of meshes read back from the GPU does not move)",
+   "ticket": "FIX.1001",
+   "state": "open"
+  },
+  {
    "id": "sun.cascades",
    "sees": "how many cascades the sun's shadow map is split into (Graphics > Shadow cascades: 2 or 4, set by the presets; the perf tours always 2)",
    "stage": "game runtime",

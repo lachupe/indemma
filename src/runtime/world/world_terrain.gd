@@ -320,7 +320,7 @@ func build_rings() -> void:
 		var spacing: float = LandRingsScript.spacing(index)
 		var grid: int = LandRingsScript.grid(index)
 		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
+		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
 		var extent: float = spacing * grid
 		mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
 		var material := ShaderMaterial.new()
@@ -461,7 +461,7 @@ func ring0_cut_frame() -> void:
 		if sub != _ring0_sub:
 			_ring0_sub = sub
 			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(LandRingsScript.grid(0), spacing, sub))
+			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(LandRingsScript.grid(0), spacing, sub))
 			mesh.custom_aabb = rings[0].mesh.custom_aabb
 			rings[0].mesh = mesh
 		materials[0].set_shader_parameter("ring0_step", spacing / float(RING0_SUB if tiled else sub))

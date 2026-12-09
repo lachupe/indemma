@@ -180,7 +180,7 @@ static func board_mesh(points: PackedVector2Array, thick: float) -> ArrayMesh:
 			tool.set_normal(out)
 			tool.set_color(grain)
 			tool.add_vertex(corner)
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 ## A shared board (board_mesh()) by its shape: the same key, the same mesh.
 static func board(view: RoomObjectView, key: String, points: PackedVector2Array, thick: float = BOARD_THICK) -> Mesh:
