@@ -35,7 +35,7 @@
     "now": {
      "archetype": "bat",
      "how": "name",
-     "model": "silhouettes/bat.tscn"
+     "model": "silhouette:bat"
     },
     "race": "bat",
     "room": [

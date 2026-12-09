@@ -240,10 +240,11 @@ func check_wet_ground() -> void:
 		var land: ShaderMaterial = app.world_terrain.materials[0]
 		check(is_equal_approx(float(land.get_shader_parameter("lit_share")), 1.0) and (land.get_shader_parameter("lit_ambient") as Vector3).is_equal_approx(light["ambient"]),
 			"and the land is drawn in it")
-	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/runtime/world/shaders/world_terrain_body.gdshaderinc"]:
+	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/runtime/world/shaders/world_terrain_body.gdshaderinc",
+			"res://src/runtime/world/shaders/land_finish.gdshaderinc"]:
 		var code: String = (load(path) as ShaderInclude).code if path.ends_with("inc") else (load(path) as Shader).code
 		check(not code.contains("vec3(-0.55") and not code.contains("shade_from"), "%s keeps no slope light of its own" % path.get_file())
-	var land_code: String = (load("res://src/runtime/world/shaders/world_terrain_body.gdshaderinc") as ShaderInclude).code
+	var land_code: String = (load("res://src/runtime/world/shaders/land_finish.gdshaderinc") as ShaderInclude).code
 	check(not land_code.contains("lit_as_rooms(color, vec3(0.0, 1.0, 0.0))"), "The land takes the sun on its slope's own normal, as a room's slope does")
 	var field_patch: Dictionary = app.overlay.data.get("terrain", {}).get("FIELD", {})
 	if field_patch.has("ground_color"):

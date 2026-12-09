@@ -74,6 +74,14 @@ class Core(unittest.TestCase):
         for part in ("status", "has no 'old barman'", "machine path"):
             self.assertIn(part, problems)
 
+    def test_a_silhouette_is_named_by_its_id(self):
+        record = core.new_record("mob:hen", {"db": "data/mobs/mobs.json", "key": "hen"})
+        record["briefs"] = [{"input": {"now": {"model": "silhouette:fowl"}}}]
+        record["status"] = core.derived_status(record)
+        self.assertEqual(core.check(record, "mob:hen"), [])
+        record["briefs"] = [{"input": {"now": {"model": "silhouettes/fowl.tscn"}}}]
+        self.assertIn("silhouette:fowl", " | ".join(core.check(record, "mob:hen")))
+
 
 class RealData(unittest.TestCase):
     """The real check over the real data/things records, not fixtures: a dead check (one that crashes on a record) cannot stay green. The records may

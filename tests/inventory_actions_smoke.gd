@@ -161,6 +161,7 @@ func build() -> void:
 	contexts.ui.features = features
 	contexts.commands._send_to_mume = func(text: String, _echo: bool) -> bool: return link.send_command(text)
 	trade = TradeWindowsScript.new()
+	trade.use_state(TradeState.new())
 	trade.bind_contexts(contexts)
 	features.append(trade)
 	inventory = InventoryScript.new()

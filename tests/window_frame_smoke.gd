@@ -138,9 +138,21 @@ func check_window(id: String, window: Control) -> void:
 			"%s: margin %d inside its ground: %s" % [id, HudStyle.WINDOW_MARGIN, box.content_margin_left])
 	var closes: Array[String] = words_close(window)
 	check(closes.is_empty(), "%s has no Close button (the × closes): %s" % [id, closes])
+	var marked: bool = false
+	for found_button: Node in window.find_children("*", "Button", true, false):
+		if shown_within(found_button as Control, window) and found_button.get_meta(HudStyle.ROLE, &"") == &"primary":
+			marked = true
 	for foot: Node in window.find_children("*", "HBoxContainer", true, false):
 		if foot.is_in_group(HudStyle.FOOT_GROUP):
-			check_foot(id, foot as HBoxContainer)
+			check_foot(id, foot as HBoxContainer, marked)
+
+static func shown_within(control: Control, window: Control) -> bool:
+	var at: Node = control
+	while at != null and at != window:
+		if at is CanvasItem and not (at as CanvasItem).visible:
+			return false
+		at = at.get_parent()
+	return true
 
 ## The heads under `node` (HudStyle.window_head()).
 static func heads(node: Node) -> Array[Node]:
@@ -159,7 +171,7 @@ static func words_close(node: Node) -> Array[String]:
 	return found
 
 ## A foot's order: [danger…] gap [dismiss] [secondary] [Primary].
-func check_foot(id: String, foot: HBoxContainer) -> void:
+func check_foot(id: String, foot: HBoxContainer, window_marked: bool = false) -> void:
 	var past_gap: bool = false
 	var primary_at: int = -1
 	var dismiss_at: int = -1
@@ -192,7 +204,7 @@ func check_foot(id: String, foot: HBoxContainer) -> void:
 	for button: Button in buttons:
 		if not button.text in DISMISS_WORDS:
 			acts.append(button.text)
-	if primary_at < 0 and not acts.is_empty() and not NO_DEFAULT.has(id):
+	if primary_at < 0 and not window_marked and not acts.is_empty() and not NO_DEFAULT.has(id):
 		unmarked.append("%s: %s" % [id, ", ".join(acts)])
 	if primary_at >= 0:
 		check(primary_at == buttons.size() - 1, "%s: the primary is rightmost: %s" % [id, buttons[primary_at].text])

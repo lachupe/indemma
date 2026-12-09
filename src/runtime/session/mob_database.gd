@@ -639,6 +639,9 @@ func assignment(key: String, desc: String = "") -> Dictionary:
 	var bound: String = made_for.model_of_mob([own, by_line])
 	return made_for.bind(choice, bound, own if made_for.by_mob.has(own) else by_line)
 
+static func chosen_by_hand(choice: Dictionary) -> bool:
+	return str(choice.get("by", "")) == "hand"
+
 ## Every creature whose name, tags or keywords contain `text`: those met first, the most widely
 ## met first, then those known only from what players have written, so that a body can be chosen
 ## before the first meeting. A line the importer could not name is left out once the creature it

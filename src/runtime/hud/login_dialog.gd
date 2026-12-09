@@ -44,6 +44,8 @@ var may_send: Callable = func() -> bool: return true
 var remember: Callable
 ## Whether the MMapper in use is the core built into the game, () -> bool (the session controller's; unset: separate).
 var built_in: Callable
+var entry_refusal: Callable
+var _wait_shown: String = ""
 
 ## What MMapper said of remembering: the account it logs in to by itself ("" for none), and why it cannot ("" when it can).
 var remembered_account: String = ""
@@ -282,6 +284,8 @@ func press() -> void:
 		if echo:
 			say(ECHO_ON_WORDS)
 			return
+		if not world_wait_words().is_empty():
+			return
 		# Out of the field before anything else happens to it, and kept in this one variable until sent.
 		var phrase: String = password_field.text
 		wipe_password()
@@ -303,6 +307,11 @@ func _process(_delta: float) -> void:
 
 func process_frame_work(_delta: float) -> void:
 	check_wait()
+	if visible and kind == KIND_PASSWORD and world_wait_words() != _wait_shown:
+		refresh()
+
+func world_wait_words() -> String:
+	return str(entry_refusal.call()) if entry_refusal.is_valid() else ""
 
 ## Gives the button back, with NO_ANSWER_WORDS, once MUME has not answered for WAIT_GIVE_UP_MS.
 func check_wait() -> void:
@@ -348,8 +357,11 @@ func refresh() -> void:
 	elif notice.text == ECHO_ON_WORDS and not (asks_password and echo):
 		notice.text = ""
 	notice.visible = not notice.text.is_empty()
-	login_button.disabled = waiting or not active() or (asks_password and echo)
-	login_button.text = "Waiting for MUME…" if waiting else (LOG_IN_WORD if asks_password else CONTINUE_WORD)
+	_wait_shown = world_wait_words() if asks_password else ""
+	login_button.disabled = waiting or not active() or (asks_password and echo) or not _wait_shown.is_empty()
+	login_button.text = "Waiting for MUME…" if waiting else (_wait_shown if not _wait_shown.is_empty() \
+		else (LOG_IN_WORD if asks_password else CONTINUE_WORD))
+	login_button.tooltip_text = "Waiting for the world and its shaders" if not _wait_shown.is_empty() else ""
 	refresh_remember()
 	if visible != show:
 		visible = show

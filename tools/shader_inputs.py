@@ -183,10 +183,40 @@ CONST_INT = re.compile(r'^const\s+(?:i)?int\s+(\w+)\s*=\s*(\d+)\s*$')
 FUNCTION = re.compile(r'^[\w\[\]]+\s+(\w+)\s*\([^)]*\)$', re.S)
 
 
+def functions_of(code):
+    found = {}
+    for head, body in top_level(code):
+        if body is not None:
+            match = FUNCTION.match(' '.join(head.split()))
+            if match:
+                found[match.group(1)] = body
+    return found
+
+
+def reachable(functions, entries=ENTRY_POINTS):
+    reach = set()
+    todo = [name for name in entries if name in functions]
+    while todo:
+        name = todo.pop()
+        if name in reach:
+            continue
+        reach.add(name)
+        for word in set(re.findall(r'[A-Za-z_]\w*', functions[name])):
+            if word in functions and word not in reach:
+                todo.append(word)
+    return reach
+
+
+def defined_in(path):
+    with open(path, encoding='utf-8') as handle:
+        text = strip_comments(handle.read())
+    text = '\n'.join(line for line in text.split('\n') if not line.strip().startswith('#'))
+    return set(functions_of(text))
+
+
 def analyse(code):
     consts = {}
     declared = {}
-    functions = {}
     for head, body in top_level(code):
         if body is None:
             const = CONST_INT.match(' '.join(head.split()))
@@ -199,20 +229,8 @@ def analyse(code):
                 size = found.group(3)
                 count = 1 if size is None else (int(size) if size.isdigit() else consts[size])
                 declared[found.group(2)] = count
-        else:
-            found = FUNCTION.match(' '.join(head.split()))
-            if found:
-                functions[found.group(1)] = body
-    reach = set()
-    todo = [name for name in ENTRY_POINTS if name in functions]
-    while todo:
-        name = todo.pop()
-        if name in reach:
-            continue
-        reach.add(name)
-        for word in set(re.findall(r'[A-Za-z_]\w*', functions[name])):
-            if word in functions and word not in reach:
-                todo.append(word)
+    functions = functions_of(code)
+    reach = reachable(functions)
     words = set()
     for name in reach:
         words.update(re.findall(r'[A-Za-z_]\w*', functions[name]))

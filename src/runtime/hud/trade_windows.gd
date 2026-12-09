@@ -47,7 +47,7 @@ const REDRAW_S: float = 1.0
 var ctx: Contexts = null
 ## The key table: the HUD's, or the defaults where there is no HUD (a test's bare explorer).
 var bindings: InputBindings = InputBindings.as_shipped()
-var state := TradeState.new()
+var state: TradeState = null
 var shop := ShopWindowScript.new()
 var guild := GuildWindowScript.new()
 var inn := InnDialogScript.new()
@@ -67,16 +67,20 @@ var _since_redraw: float = 0.0
 
 func _init() -> void:
 	name = "TradeWindows"
-	state.name = "TradeState"
-	add_child(state)
 	shop.feature = self
 	for window: Variant in windows():
-		window.bind(state)
 		window.closed.connect(func() -> void: close(window))
+	set_process(false)
+
+func use_state(given: TradeState) -> void:
+	state = given
+	state.name = "TradeState"
+	add_child(state)
+	for window: Variant in windows():
+		window.bind(state)
 	state.gate = gate
 	state.deal_seen.connect(on_deal)
 	state.operation_changed.connect(on_answer_ended)
-	set_process(false)
 
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts

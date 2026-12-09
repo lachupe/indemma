@@ -133,9 +133,9 @@ float sea_surf(vec2 xz, float edge, float time, float strength) {
 	float pace = mix(0.2, 0.38, strength);
 	float stretch = mix(1.0, 1.6, strength);
 	float wave = sin(sea_phase(xz, time, vec2(0.992, 0.124), 11.0 * stretch, 0.0, pace));
-	float reach = edge + wave * 0.15 - 0.4;
+	float run_up = edge + wave * 0.15 - 0.4;
 	float broken = noise_d(xz * 0.35 + vec2(time * 0.05, 0.0)).x * 0.65 + noise_d(xz * 1.1 - vec2(0.0, time * 0.07)).x * 0.35;
-	return smoothstep(0.0, 0.2, reach) * (1.0 - smoothstep(0.4, 0.6, reach)) * smoothstep(0.34, 0.6, broken) * mix(0.5, 0.65, strength);
+	return smoothstep(0.0, 0.2, run_up) * (1.0 - smoothstep(0.4, 0.6, run_up)) * smoothstep(0.34, 0.6, broken) * mix(0.5, 0.65, strength);
 }
 
 // The flow across a room at `local` (the room's own units, -8 to 8 either way), from the four corners' flow: `north_corners` the
