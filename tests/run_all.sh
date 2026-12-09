@@ -70,11 +70,6 @@
 # 900 s), the rest of the list started again. OUT/rss.txt holds each pooled test's resident MB after it. Pooled tests
 # fail on no leak allowance (leaks.txt counts them only). tools/map_own.py marks the tests that need a Godot of their
 # own from a machine's slot log: over 8500 MB or 200 s.
-# Every test Godot runs with glibc's MALLOC_MMAP_THRESHOLD_ fixed at 128 KB (PERF.58): the allocator's own threshold
-# climbs to 32 MB as large blocks are freed, after which a freed world's tables stay in the heap; fixed, each large
-# block is its own mapping and goes back to the system when it is freed.
-# A test whose second line is `# world: readonly` (PERF.59) shares the world LayoutPipeline holds for the process with the
-# other such tests of its Godot; they stand first in each map list, and the first test without the header lets the world go.
 #
 # --record-deps (TODO T.12) runs every test in a Godot of its own with the ENGINE under strace (run.sh's
 # INDEMMA_ENGINE_WRAP; not run.sh itself, which reads every script) and keeps what it touched inside the repository in
