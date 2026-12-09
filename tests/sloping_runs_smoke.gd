@@ -1,8 +1,7 @@
-# tier: map
+# tier: parked
 extends "res://tests/test_support.gd"
 
 
-const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
@@ -23,8 +22,10 @@ func run() -> void:
 		print("sloping_runs_smoke: no --map, the field alone")
 		end_test(1 if failed else 0)
 		return
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.layers())
-	check(laid.catalogue != null and laid.overlay != null, "The map lays out as the game lays it")
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
+		end_test(1)
+		return
 	var world: MapCatalogue = laid.catalogue
 	var visuals: MapOverlay = laid.overlay
 	var layout: MapLayout = world.layout

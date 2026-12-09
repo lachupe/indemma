@@ -2,7 +2,6 @@
 extends "res://tests/test_support.gd"
 
 
-const LandSignatures = preload("res://tools/land_signatures.gd")
 const MapSource = preload("res://tests/map_source.gd")
 
 const A015_ROOM: String = "13789"
@@ -18,12 +17,11 @@ func run() -> void:
 		print("miniature_ground_smoke: no --map, the synthetic checks alone")
 		end_test(1 if failed else 0)
 		return
-	var world: Dictionary = LandSignatures.load_world(map_path, MapSource.layers())
-	check(not world.has("error"), "The real map loads: %s" % world.get("error", ""))
-	if world.has("error"):
+	var world: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not world.error.is_empty():
 		end_test(1)
 		return
-	var catalogue: MapCatalogue = world["catalogue"]
+	var catalogue: MapCatalogue = world.catalogue
 	var layout: MapLayout = catalogue.layout
 	a015_id = space_holding(layout, A015_ROOM)
 	check(layout.has_land(), "The world has its land")

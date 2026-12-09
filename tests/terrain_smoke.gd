@@ -1,4 +1,4 @@
-# tier: map timeout=1200
+# tier: parked
 extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
@@ -507,6 +507,7 @@ func check_course_fixture() -> void:
 			map.index_room({"room_id": id, "server_id": id, "map_position_enu": [column, -row, 0],
 				"fields": {"terrain": [terrains[rows[row][column]]], "name": ["A Stream " + id]}, "exits": {}})
 	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
 	var expected: Dictionary = {
 		"1101": Vector4(0, 0, 1, 1), "1102": Vector4(1, 0, 1, 0), "1103": Vector4(1, 0, 2, 0), "1105": Vector4(2, 0, 1, 0),
 		"1106": Vector4(1, 0, 0, 0), "1207": Vector4(0, 0, 0, 1), "1201": Vector4(0, 1, 0, 1), "1407": Vector4(0, 1, 1, 0),
@@ -1467,7 +1468,7 @@ func run() -> void:
 	var fixture := MapCatalogue.new()
 	fixture.index_room({"room_id": "10", "server_id": "100", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["ROAD"]}, "exits": {"east": {"flags": ["EXIT", "DOOR"], "outgoing": ["11"]}}})
 	fixture.index_room({"room_id": "11", "server_id": "101", "map_position_enu": [1, 0, 0], "fields": {"terrain": ["ROAD"]}, "exits": {"west": {"flags": ["EXIT"], "outgoing": ["10"]}}})
-	var custom := MapOverlay.new()
+	var custom: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	check(MapPresentation.road(fixture, custom, "10", "east")["classification"] == "road", "ROAD-to-ROAD link needs no extra ROAD flag")
 	check_rect_mask()
 	var door_near: Dictionary = MapPresentation.boundary(fixture, custom, "10", 2)

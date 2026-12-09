@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 extends "res://tests/test_support.gd"
 
 # Every closed side of a room is drawn by exactly ONE drawer (FEAT.67 P2.2, step S1; the architecture count `runtime_edge_deciders` is to

@@ -95,6 +95,7 @@ func check_placement() -> void:
 		{"prop": "house:stone@north", "origin": "reading", "evidence": evidence + " [the second of several]"}]})
 	overlay.set_room_entry("4", {"add": [{"prop": "barn:stone@west", "origin": "reading", "evidence": evidence},
 		{"prop": "house:timber_cozy@north", "origin": "reading", "evidence": evidence}]})
+	bake_made_up(map, overlay)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -141,12 +142,11 @@ func all_in(id: String, kind: String) -> Array[Node3D]:
 	return found
 
 func check_real_map(map_path: String) -> void:
-	var catalogue := MapCatalogue.new()
-	if not catalogue.load_map(map_path):
-		check(false, catalogue.error)
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
 		return
-	var overlay := MapOverlay.new()
-	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(""), catalogue), "The shipped layers load: " + overlay.error)
+	var catalogue: MapCatalogue = laid.catalogue
+	var overlay: MapOverlay = laid.overlay
 	var count: Dictionary[String, int] = {}
 	for id: String in catalogue.rooms:
 		for item: Dictionary in overlay.room_items(catalogue, id, false):
