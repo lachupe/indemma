@@ -4287,10 +4287,11 @@
    "sees": "whether a start holds the world back for the shader warm-up (a start proven warm by its stamp does not; ADR 0242)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:warm_by",
-   "record": "user://warm_up_stamp.json (stamp_now(), by device key)",
+   "record": "user://warm_up_stamp.json (stamp_now(), by device key; written only after PipelineCacheSeal saw the pipeline cache saved after the pass, with its size, FIX.1009)",
    "readers": [
     "src/runtime/app/startup_watch.gd",
-    "src/shared/core/startup_monitor.gd"
+    "src/shared/core/startup_monitor.gd",
+    "src/runtime/render/pipeline_cache_seal.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -4309,27 +4310,32 @@
    "guards": [
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/shader_warmup_smoke.gd (a pass begun on a matching stamp: holding_load() false in its first frame, all kinds in the tail; a stamp with one field changed, fewer cache files, a missing pipeline cache or no stamp: the load is held; a stale stamp deleted)",
+   "drawn_check": "tests/shader_warmup_smoke.gd (a pass begun on a matching stamp: holding_load() false in its first frame, all kinds in the tail; a stamp with one field changed, fewer cache files, a missing or shorter pipeline cache, a stamp without the saved size or no stamp: the load is held; no stamp before the cache is saved after the pass, none from a start that ends first; a stale stamp deleted)",
    "ticket": "FEAT.422",
    "state": "settled"
   },
   {
    "id": "start.play_ready",
-   "sees": "whether online Play may put a character in the game: off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
+   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase typed on the command line is not held): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
    "stage": "game runtime",
    "owner": "src/runtime/features/contexts.gd:world_ready",
    "record": "",
    "readers": [
+    "src/runtime/session/command_sink.gd",
     "src/runtime/hud/account_screen.gd",
+    "src/runtime/hud/login_dialog.gd",
     "src/runtime/app/session_controller.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/account_screen_smoke.gd",
+    "tests/login_dialog_smoke.gd",
+    "tests/command_sink_smoke.gd",
+    "tests/test_entry_gate_contract.py",
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(); off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
+   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
    "state": "settled"
   },
