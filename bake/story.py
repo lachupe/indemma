@@ -179,7 +179,7 @@ def story_hand(path, rooms):
 
 def story_storey(raw, rooms):
     """A hand `storey` statement (heights_hand.json; the editor's `mstorey N`, FEAT.81): {id, kind "storey", rooms [X], storey N, reason,
-    author, made}: room X stands on storey N of the world frame, whatever MMapper's storey or the layers say (story_storeys() gives it that
+    author, made}: room X stands on storey N of the world frame, whatever MMapper's storey or the layers say (the layout's storey rule, bake/layout/storey_rule.gd, gives it that
     storey with the reason `hand:<id>`, never dropped to the land). ([entry], []) or ([], [the refused row])."""
     entry = {"id": str(raw.get("id", "")), "kind": "storey", "rooms": [str(r) for r in (raw.get("rooms") or [])], "to": raw.get("storey"),
              "by_at_least": None, "storey": True, "reason": str(raw.get("reason") or ""), "author": str(raw.get("author") or ""),
@@ -214,197 +214,15 @@ def story_ledge(raw, rooms, path):
     return dict(row, held=True, why="sides", cliffs=len(cliffs))
 
 
-def story_storeys(rooms, world, links, statements, keep=(), zero=(), rock_from=None):
-    """Which rooms of the world frame stand off storey 0, and why (SPEC section 4). Returns (storeys, dropped): storeys
-    {id: {"storey", "reason", "origin"}} for the rooms that are off storey 0 (the layout's storey where it has a reason, a
-    hand statement's where it gives one), dropped [{"room", "was", "name"}] for the rooms the layers put off storey 0 without
-    a reason, which the client sets to storey 0. The reasons: (a) the way up or down leads to a room of another storey whose
-    rect overlaps this one's (`stacked:<id>`, origin layout); (b) the upper end of an up exit, above storey 0, whose name or
-    description says flet, talan, tree house, platform, tower, battlements, rampart, wall walk, in/on/up a tree or in the
-    branches (`words:<word>:<name|description>`, origin bake rule); (e) over a TUNNEL or CAVERN room of its own cell on a storey under
-    it (`rock:<id>`, origin bake rule; the client's HeightStory.on_rock()); (c) a hand statement with storey true or of kind storey (`hand:<id>`; (f) below); (d) a
-    member of a group, the rooms joined by compass exits on one storey, of which another member is stacked, decided or hand-kept (`group:<id>`);
-    `keep`: [{"room", "storey", "reason", "origin"}], the rooms a decision keeps where they are (SPEC, decisions after the spec)."""
-    by_room = collections.defaultdict(list)
-    for link in links:
-        by_room[link["upper"]].append(link)
-        by_room[link["lower"]].append(link)
-    kept = {str(k["room"]): k for k in keep}
-    forced = {str(k["room"]) for k in zero}               # the decisions that name a room for storey 0 (bake.json heights.storey_zero)
-    storeys, dropped = {}, []
-    # (e) the rooms of rock under a cell: a room over a TUNNEL or CAVERN room of its own cell keeps its storey, on the rock's lid (the client's
-    # HeightStory.on_rock(), height/rooms 05cc3e9d6: 745 Woody Slope over the Abandoned Dwarven Mine, 545)
-    # (rock_from: the rooms that may be that rock, the world's and the miniatures' drawn in it; the world's by default)
-    rock_under = collections.defaultdict(list)
-    for j in (rock_from if rock_from is not None else world):
-        if rooms[j].get("terrain") in ("TUNNEL", "CAVERN"):
-            w_, s_, ww_, hh_ = rect_of(rooms[j])[:4]
-            rock_under[(int(math.floor(w_ + ww_ / 2.0 + 0.5)), int(math.floor(s_ + hh_ / 2.0 + 0.5)))].append((rooms[j]["z"], j))
-    for i in sorted(world, key=int):
-        z = rooms[i]["z"]
-        if z == 0:
-            continue
-        # (e) first: the rock under it holds it over the rock whatever a decision for storey 0 says (745's 'higher land' of 2026-10-16
-        # opened the mine's rock; the client keeps the storey: HeightStory.on_rock())
-        w_, s_, ww_, hh_ = rect_of(rooms[i])[:4]
-        under = sorted(j for zz, j in rock_under.get((int(math.floor(w_ + ww_ / 2.0 + 0.5)), int(math.floor(s_ + hh_ / 2.0 + 0.5))), ())
-                       if zz < z and j != i)
-        if under:
-            storeys[i] = {"storey": z, "reason": "rock:%s" % under[0], "origin": "bake rule", "was": z}
-            continue
-        if i in forced:
-            dropped.append({"room": i, "was": z, "name": rooms[i]["name"]})
-            continue
-        reason = None
-        for link in by_room[i]:
-            other = link["lower"] if link["upper"] == i else link["upper"]
-            if rooms[other]["z"] != z and rects_overlap(rect_of(rooms[i]), rect_of(rooms[other])):
-                reason = ("stacked:%s" % other, "layout")
-                break
-        if reason is None and z > 0 and any(link["upper"] == i for link in by_room[i]):
-            for where, text in (("name", rooms[i]["name"]), ("description", rooms[i]["desc"])):
-                found = STORY_WORDS.search(text)
-                if found:
-                    reason = ("words:%s:%s" % (found.group(0).lower(), where), "bake rule")
-                    break
-        if reason is None and i in kept:
-            reason = ("decided:%s" % kept[i]["reason"], kept[i].get("origin", "decision"))
-        if reason is not None:
-            storeys[i] = {"storey": z, "reason": reason[0], "origin": reason[1], "was": z}
-        else:
-            dropped.append({"room": i, "was": z, "name": rooms[i]["name"]})
-    for statement in statements:
-        if statement["kind"] == "above" and statement["storey"]:
-            upper, lower = statement["rooms"]
-            if upper in world and lower in world:
-                base = storeys[lower]["storey"] if lower in storeys else 0
-                storeys[upper] = {"storey": base + 1, "reason": "hand:%s" % statement["id"], "origin": "hand", "was": rooms[upper]["z"]}
-    for statement in statements:
-        # (f) the hand's storey (`mstorey N`): the room on storey N, after every rule; on storey 0 it stands on the land
-        if statement["kind"] == "storey" and statement["rooms"][0] in world:
-            room, to = statement["rooms"][0], int(statement["to"])
-            dropped[:] = [entry for entry in dropped if entry["room"] != room]
-            storeys.pop(room, None)
-            if to != 0:
-                storeys[room] = {"storey": to, "reason": "hand:%s" % statement["id"], "origin": "hand", "was": rooms[room]["z"]}
-            elif rooms[room]["z"] != 0:
-                dropped.append({"room": room, "was": rooms[room]["z"], "name": rooms[room]["name"]})
-    # (d) The group (SPEC, decisions after the spec, 4): rooms joined by compass exits on one layout storey change storey together.
-    # A group keeps its storey where a member is really stacked, kept by a decision or by a hand statement (not by its words alone); the
-    # other members take it with `group:<the member that holds it>`. A group with no such member goes to storey 0 whole.
-    # (a room the hand puts on storey 0, as one a decision does, is in no group: no holder gives it its layout storey back, FIX.316 BC-1)
-    hand_zero = {s["rooms"][0] for s in statements if s["kind"] == "storey" and s["rooms"][0] in world and int(s["to"]) == 0}
-    off = {i for i in world if rooms[i]["z"] != 0 and i not in forced and i not in hand_zero}
-    joined = collections.defaultdict(set)
-    for i in off:
-        for direction, targets, _ in rooms[i]["exits"]:
-            if direction in ("north", "east", "south", "west"):
-                for j in targets:
-                    if j in off and j != i and rooms[j]["z"] == rooms[i]["z"]:
-                        joined[i].add(j)
-                        joined[j].add(i)
-    seen = set()
-    for start in sorted(off, key=int):
-        if start in seen:
-            continue
-        group, todo = [], [start]
-        seen.add(start)
-        while todo:
-            at = todo.pop()
-            group.append(at)
-            for other in joined[at]:
-                if other not in seen:
-                    seen.add(other)
-                    todo.append(other)
-        # Only a member really stacked (reason a), kept by a decision (storey_keep) or by a hand statement holds the group: words alone do not
-        # (the user, via the coordinator, 2026-10-17: round 1 item 1; a worded flet keeps its own storey, its neighbours do not follow).
-        holders = sorted((i for i in group if i in storeys and storeys[i]["was"] == rooms[i]["z"]
-                          and storeys[i]["reason"].split(":")[0] in ("stacked", "decided", "hand")),
-                         key=lambda i: (not storeys[i]["reason"].startswith("stacked:"), int(i)))
-        if not holders:
-            continue
-        for i in group:
-            if i not in storeys:
-                storeys[i] = {"storey": rooms[i]["z"], "reason": "group:%s" % holders[0], "origin": "bake rule", "was": rooms[i]["z"]}
-    return storeys, [entry for entry in dropped if entry["room"] not in storeys]
-
-
-def story_squeeze(rooms, world, storeys, dropped):
-    """A room the story drops onto storey 0 may land on a cell another room of storey 0 holds (round 3): two rooms of one rectangle share the
-    land under it, and the way up between them lifts both. Such a room is squeezed with the occupant into halves of the cell, the dropped
-    room on the side of its compass exits and the occupant on the other, each half with a floor of its own on the fine grid. Where no
-    squeeze fits (several occupants, a room that is not a whole cell, both halves wanted by exits) the room keeps its storey with the
-    reason `occupied:<room>`. Changes `rooms[...]["rect"]`, `storeys` and `dropped` in place. Returns (squeezed [{"room", "rect",
-    "with"}], occupied [{"room", "storey", "with"}])."""
-    dropped_ids = {entry["room"] for entry in dropped}
-    held = collections.defaultdict(list)                 # cell -> rooms of storey 0 whose rect covers it
-    for i in world:
-        if i in dropped_ids or rooms[i]["z"] != 0:
-            continue
-        west, south, wide, deep = rect_of(rooms[i])
-        for cx in range(int(math.floor(west + 0.5)), int(math.floor(west + wide - 1e-9 + 0.5)) + 1):
-            for cy in range(int(math.floor(south + 0.5)), int(math.floor(south + deep - 1e-9 + 0.5)) + 1):
-                held[(cx, cy)].append(i)
-    whole = lambda r: abs(r[2] - 1.0) < 1e-9 and abs(r[3] - 1.0) < 1e-9 and abs(r[0] + 0.5 - round(r[0] + 0.5)) < 1e-9 and abs(r[1] + 0.5 - round(r[1] + 0.5)) < 1e-9
-    opposite = {"north": "south", "south": "north", "east": "west", "west": "east"}
-
-    def compass(i):
-        found = collections.Counter()
-        for direction, targets, flags in rooms[i]["exits"]:
-            if direction in opposite and exit_rule.is_exit(flags):
-                found[direction] += len(targets)
-        return found
-
-    squeezed, occupied, done = [], [], []
-    for entry in sorted(dropped, key=lambda e: (len(e["room"]), e["room"])):
-        d = entry["room"]
-        rd = rect_of(rooms[d])
-        cells = [(cx, cy) for cx in range(int(math.floor(rd[0] + 0.5)), int(math.floor(rd[0] + rd[2] - 1e-9 + 0.5)) + 1)
-                 for cy in range(int(math.floor(rd[1] + 0.5)), int(math.floor(rd[1] + rd[3] - 1e-9 + 0.5)) + 1)]
-        there = []
-        for cell in cells:
-            for i in held[cell]:
-                if i not in there and rects_overlap(rd, rect_of(rooms[i])):
-                    there.append(i)
-        if not there:
-            for cell in cells:
-                held[cell].append(d)
-            done.append(d)
-            continue
-        occupant = there[0]
-        ro = rect_of(rooms[occupant])
-        fit = None
-        if len(there) == 1 and whole(rd) and whole(ro) and rd == ro:
-            mine, theirs = compass(d), compass(occupant)
-            for side in sorted(opposite, key=lambda k: (-mine[k], ("north", "east", "south", "west").index(k))):
-                if mine[opposite[side]] == 0 and theirs[side] == 0:
-                    fit = side
-                    break
-        if fit is None:
-            storeys[d] = {"storey": entry["was"], "reason": "occupied:%s" % occupant, "origin": "bake rule", "was": entry["was"]}
-            occupied.append({"room": d, "storey": entry["was"], "with": occupant, "name": rooms[d]["name"]})
-            continue
-        west, south = rd[0], rd[1]
-        halves = {"north": ((west, south + 0.5, 1.0, 0.5), (west, south, 1.0, 0.5)), "south": ((west, south, 1.0, 0.5), (west, south + 0.5, 1.0, 0.5)),
-                  "east": ((west + 0.5, south, 0.5, 1.0), (west, south, 0.5, 1.0)), "west": ((west, south, 0.5, 1.0), (west + 0.5, south, 0.5, 1.0))}
-        rooms[d]["rect"], rooms[occupant]["rect"] = halves[fit]
-        squeezed.append({"room": d, "rect": list(halves[fit][0]), "with": occupant, "side": fit})
-        squeezed.append({"room": occupant, "rect": list(halves[fit][1]), "with": d, "side": opposite[fit]})
-        done.append(d)
-    dropped[:] = [entry for entry in dropped if entry["room"] not in {o["room"] for o in occupied}]
-    return squeezed, occupied
-
-
-def apply_story_storeys(rooms, storeys, dropped):
-    """Stands the rooms where the story puts them: the dropped on storey 0, a hand statement's room on its storey (the layout's
-    storey kept as `storey_was`). The bake's land is made of the rooms of storey 0 only."""
-    for entry in dropped:
-        rooms[entry["room"]]["storey_was"] = entry["was"]
-        rooms[entry["room"]]["z"] = 0
-    for i, entry in storeys.items():
-        if rooms[i]["z"] != entry["storey"]:
-            rooms[i]["storey_was"] = rooms[i]["z"]
-            rooms[i]["z"] = entry["storey"]
+def story_decided(decided):
+    """The layout's storey decision (bake/layout/storey_rule.gd, the settle input's `storeys`) as the story holds it: (storeys {id: {"storey",
+    "reason", "origin", "was"}}, dropped, squeezed, occupied). The rooms already stand where it puts them: the story reads it, it moves none."""
+    decided = decided or {}
+    storeys = {str(i): dict(entry, storey=int(entry["storey"]), was=int(entry["was"])) for i, entry in (decided.get("storeys") or {}).items()}
+    dropped = [dict(entry, room=str(entry["room"]), was=int(entry["was"])) for entry in decided.get("dropped") or []]
+    squeezed = [dict(entry, room=str(entry["room"])) for entry in decided.get("squeezed") or []]
+    occupied = [dict(entry, room=str(entry["room"]), storey=int(entry["storey"])) for entry in decided.get("occupied") or []]
+    return storeys, dropped, squeezed, occupied
 
 
 def read_elevation_entries(folder):
@@ -739,12 +557,11 @@ def overlay_ids(rooms, map_path):
     return {key: str(i) for i, key in keys.items() if str(i) in rooms}
 
 
-def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_key=None, keep=(), zero=(), fall_cells=(), water_falls=(), canyons=(), stand_in=None, way_in=None,
+def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_key=None, decided=None, fall_cells=(), water_falls=(), canyons=(), stand_in=None, way_in=None,
                 under_rivers=()):
-    """Decides the story before the first solve: the storeys (and so which rooms stand on the land), the hand's statements,
-    the elevation entries as steps. `body - left_out` is the world frame. Rooms the layers put off storey 0 without a reason
-    are set to storey 0 here (the client does the same with heights.json `storeys_dropped`: LayoutLand.apply_storeys()),
-    those a hand statement gives a storey are lifted off the land. `fall_cells` (bake_facts.gd's, the client's rule): every room that
+    """Decides the story before the first solve: which rooms stand on the land, the hand's statements, the elevation entries as steps.
+    `body - left_out` is the world frame. `decided`: the layout's storey decision (story_decided()); the rooms of `rooms` stand on the storeys
+    it gave them, so the land is the rooms of storey 0. `fall_cells` (bake_facts.gd's, the client's rule): every room that
     steps into a chasm stands its depth over the floor below it (bake/falls.py fall_edges()), an inequality as a hand's `above`.
     `water_falls` ((top, foot, drop, basis), FEAT.137 P3: water_falls_of()): the top of each waterfall over its foot by its drop, an
     inequality of the solve (story["water_fall_edges"]; rows in story["water_falls"]). `stand_in`: gem_nodes.rekey_statements(). `way_in`: story_links().
@@ -754,9 +571,7 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     world = {i for i in rooms if i in body and i not in left_out}
     links = story_links(rooms, world, way_in)
     statements, refused = gem_nodes.rekey_statements(*story_hand(hand_path, rooms), stand_in)      # a room of an AWAY gem's space names its bed's node
-    storeys, dropped = story_storeys(rooms, world, links, statements, keep, zero, rock_from={i for i in rooms if i in body})
-    squeezed, occupied = story_squeeze(rooms, world, storeys, dropped)
-    apply_story_storeys(rooms, storeys, dropped)
+    storeys, dropped, squeezed, occupied = story_decided(decided)
     land = {i for i in world if rooms[i]["z"] == 0}
     stacked = lambda link: rects_overlap(rect_of(rooms[link["upper"]]), rect_of(rooms[link["lower"]]))
     enforced = [link for link in links if link["upper"] in land and link["lower"] in land and not stacked(link)]
@@ -790,7 +605,6 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     for statement in statements:
         row = dict(statement, held=None, why="")
         if statement["kind"] == "storey":
-            # held where the room is of the world frame and stands on the storey stated (story_storeys() put it there)
             room = statement["rooms"][0]
             row.update(held=room in world and rooms[room]["z"] == int(statement["to"]), why="storey")
             results.append(row)

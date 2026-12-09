@@ -1,15 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The bake's story in the client (height-field step 3, docs/tasks/archive/height-field/SPEC.md sections 4 and 5): that HeightStory.apply_storeys()
-# puts a room the layers put off storey 0 without a reason (heights.json `storeys_dropped`) on storey 0 and leaves its x and y, a room
-# off storey 0 for a reason where it is, and moves nothing that data made for another layout names; and that the room panel's Height
-# section (RoomDossier) shows, on three rooms of a small map, the baked floor, where it comes from, the four sides, the storey with its
-# reason and origin, the hand statement that names the room (held or not, and why) and the up or down the bake could not keep. Without a
-# heights.json the panel says so. The file is made here and read into a HeightStory.
-#
-#   ./run.sh --headless --script tests/height_story_smoke.gd
-
 var failed: bool = false
 
 func _initialize() -> void:
@@ -37,21 +28,18 @@ func run() -> void:
 	add_room(map, "3", [3, 0, -1], "A Hollow", {"west": exit_to("1")})
 	var overlay := MapOverlay.new()
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
-
-	# No heights.json: nothing is applied, and the panel says so.
+	StoreyRule.settle(map.layout, StoreyRule.Given.new())
+	check(map.layout.cell_of("3") == Vector3i(3, 0, 0) and map.layout.cell_of("2") == Vector3i(0, 0, 1), "the layout's storey rule stood the rooms before the story is read")
 	var path: String = "user://height_story_smoke_%d.json" % OS.get_process_id()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var story: HeightStory = HeightStory.read(path)
 	check(not story.loaded, "no file is not loaded")
-	check(StoryStoreys.apply_storeys(story, map.layout) == 0 and map.layout.cell_of("3").z == -1, "without a heights.json no room is moved")
 	var sources := RoomDossier.Sources.new()
 	sources.story = story
 	sources.catalogue = map
 	sources.overlay = overlay
 	check("none" in str(row_of(RoomDossier.build(sources, "1"), "Height", "Source").get("value", "")), "and the Height section says no heights.json has been baked")
 
-	# A heights.json as the bake writes it: room 1 on the grid, room 2 stacked over it, room 3 put on storey 0; a statement against
-	# the exit and an up the bake could not keep.
 	var baked: Dictionary = {
 		"schema": 1,
 		"rooms": {
@@ -69,13 +57,6 @@ func run() -> void:
 	story = HeightStory.read(path)
 	sources.story = story
 	check(story.loaded, "the file is read")
-
-	check(StoryStoreys.apply_storeys(story, map.layout) == 1, "one room is put on storey 0: the one whose storey is the one the bake saw")
-	check(map.layout.cell_of("3") == Vector3i(3, 0, 0), "room 3 stands on storey 0 with its x and y untouched: %s" % map.layout.cell_of("3"))
-	check(map.layout.cell_of("2") == Vector3i(0, 0, 1) and map.layout.cell_of("1") == Vector3i(0, 0, 0),
-		"room 2, stacked for a reason, stays on storey 1, and data for another layout (was 5) moves nothing")
-	check(StoryStoreys.apply_storeys(story, map.layout) == 0, "applying it again moves nothing")
-	check(str(map.layout.moved("3").get("rule", "")) == "storeys", "and the layout says why room 3 was moved")
 
 	var yard: Dictionary = RoomDossier.build(sources, "1")
 	check(str(row_of(yard, "Height", "Source").get("value", "")) == "grid", "room 1 stands on the bake's grid: %s" % row_of(yard, "Height", "Source"))
