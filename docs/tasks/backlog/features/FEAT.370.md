@@ -46,3 +46,15 @@ Implemented: nothing yet
 Validation: none
 Next action: claim after FEAT.366 lands
 Blockers / unverified: none
+
+
+### 2026-12-09 (quick actions from an #action)
+
+The user, 2026-12-09, on the guide slides (relayed by the UX/UI session, verbatim): "We need a way to add quick action
+through #action! (communicate with builtin session)".
+
+Decided by Fable, 2026-12-09: the quick row's cells take a session form of `#quick`, usable in any command line and so in an
+action's body: `#quick [-for SECONDS] LABEL=COMMAND` puts a button on the quick row, `#unquick LABEL` takes it away; with
+`-for` it leaves by itself. Such a button is never written to a file and is cleared when the link drops. Example:
+`#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1`. The saved forms of this ticket (`#quick -room ID ...`,
+`-mob`, `-item`) are the same cells, shown while they apply. `#button` stays the saved alias row.
