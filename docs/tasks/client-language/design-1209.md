@@ -91,25 +91,26 @@ Presentation: yes, stage 2's table, because unlike MMapper the client presents e
 
 ## 4. Config: files and where they lie
 
-Amended 2026-12-09 by ADR 0304 (the user): four levels, joined by includes, and the templates are copied.
+Amended 2026-12-09 by ADR 0304 and ADR 0305 (the user): three levels, joined by includes; the templates are copied.
 
-Later wins: **system < core < player < character**. What the player wrote always beats what was shipped.
+Later wins: **system < core < character**. What the player wrote always beats what was shipped.
 
 | Level | Whose | Holds | In the user's own powwow setup |
 |---|---|---|---|
 | system | shipped, always there, replaced by each update | native key list, the keys every setup shares, window placement and UI defaults, the shipped Log levels and reactions | powwow's built-ins |
 | core | the player's | what holds for all their characters: targeting, containers, doors, comms, the Log levels, marks and actions | the general config file and its packs (`binds.pow`, `doors.pow`, `keys.pow` ...) |
-| player | the player's | a way of playing, shared by the characters that play that way: a warrior's keys, a caster's, a troll's | the class files (`cleric`, `thief`, `shaman`) |
-| character | the player's | one character's own lines, and the two includes that make its setup | a character's file (`azazello`, `tauriel`) |
+| character | the player's | one character's own lines: its class's keys and aliases, its habits | the class and character files (`cleric`, `azazello`, `tauriel`) |
 
-Reading by Fable, for the user to confirm: "player" is the way-of-playing file between core and the character.
+There is no level for the player as a person: one account on the machine plays one MUME account (the user, ADR 0305),
+so the person's own config is the core. A way of playing that several characters share is an ordinary include file,
+not a level.
 
 Everything is an include. A character's file is the root of what is read when that character logs in:
 
 ```
 # characters/woland.txt
 #include core
-#include player/warrior
+#bind F3=bash $target
 #bind F4=cast $spellcasting 'shocking grasp' $target
 ```
 
@@ -122,16 +123,16 @@ player's disk, under the user folder:
 ```
 config/
   system/            read-only mirror of the release's, rewritten at each update
-  templates/         read-only mirror: core.txt, player/warrior.txt, player/mage.txt, player/troll.txt ...
-  core.txt           the player's (with core/NAME.txt packs it includes, when it grows)
-  player/NAME.txt    the player's
+  templates/         read-only mirror: core.txt, characters/warrior.txt, characters/mage.txt, characters/troll.txt ...
+  core.txt           the player's
   characters/NAME.txt
+  include/NAME.txt   pieces the player shares between files, if any
   MANUAL.md  CONVERT.md
 ```
 
 - **A template is copied, then it is the player's** (the user: "once they are take over by the player - they become
   player templates. They should still be there, but then it's players decision"). Setup copies `templates/core.txt` to
-  `core.txt` and the chosen `templates/player/X.txt` to `player/X.txt`. The shipped originals stay in `templates/` to
+  `core.txt` and the chosen `templates/characters/X.txt` to `characters/NAME.txt`. The shipped originals stay in `templates/` to
   read, compare and copy again. The price: an update to a template does not reach a copy; the Keys window can show what
   differs.
 - A file may hold every kind of line (aliases, bindings, variables, levels, marks, actions, slots, buttons), in
@@ -147,7 +148,7 @@ already does natively left out and said so.
 - `templates/core.txt`: the general config and the packs. Short, clear sections, each opened by two or three comment
   lines saying what it is for and how it works: targeting, containers, doors, group, comms, Log levels and marks,
   reactions to lines, slots.
-- `templates/player/warrior.txt`, `mage.txt`, `cleric.txt`, `thief.txt`, `troll.txt` ...: the F keys and class aliases,
+- `templates/characters/warrior.txt`, `mage.txt`, `cleric.txt`, `thief.txt`, `troll.txt` ...: the F keys and class aliases,
   from the user's class and character files.
 - No template chosen: system alone.
 
@@ -155,18 +156,18 @@ already does natively left out and said so.
 
 **First setup** (once, and again from the Keys window): one page explaining the proposed setup in a few lines per
 section (the template's own headings), then three ways on:
-1. "Use Azazello's": copies core and one player file, preselected from class and race.
+1. "Use Azazello's": copies core and one character template, preselected from class and race.
 2. "Bring my own": shows `CONVERT.md` and the manual with a copy button and the folder to put the AI's `core.txt` and
-   `player/X.txt` in; "Import" reads them, lists every line it could not read, and makes them this player's core and
-   player files.
+   character files in; "Import" reads them, lists every line it could not read, and makes them this player's core and
+   character files.
 3. "Start empty".
-Creating a later character asks only which player file it includes (or a new copy of a template).
+Creating a later character asks only which character template it starts from (or another character's file, or none).
 
 **The editors** (bindings, aliases, variables, slots, Log levels and marks, actions) keep editing one line, and it is
 always plain which file the line is in:
 - A tab a kind, as today. Each tab is the whole effective list for this character, every file merged, sortable by
   name or key, by file, or in file order with the files' section headings as group rows.
-- A "From" column on every row: system, core, player/warrior, woland. A row that another file overrides is shown
+- A "From" column on every row: system, core, woland (or an include's name). A row that another file overrides is shown
   struck through under the winner when "show overridden" is on.
 - A file filter above the list: All, or one file. With one file chosen the list is that file alone, in its own order.
 - Editing a row of the player's own file changes that line in place. Editing a system row writes an override into the
@@ -192,7 +193,7 @@ The user's design, and close to what runs (`#bind F5=#slot 3`; a bare `#slot N` 
   run by a test. `#help TOPIC` shows its sections; the verbs' own lines come from the registry.
 - `CONVERT.md`: one self-contained prompt a player gives an AI together with their powwow, TinTin++, Mudlet, JMC or
   zMUD config. It carries the language reference, the list of events and kind ids, the template's content, and the
-  rule for the output: what every character shares goes to `core.txt`, a way of playing to `player/X.txt`, what
+  rule for the output: what every character shares goes to `core.txt`, one character's to `characters/NAME.txt`, what
   the client does natively is left out, what cannot be expressed is listed. Tested on the
   user's own powwow files and one config of each other client.
 

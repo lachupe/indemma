@@ -48,3 +48,7 @@ Blockers / unverified: FEAT.545, FEAT.541, FEAT.456, FEAT.575
 ### 2026-12-09 (ADR 0304)
 
 ADR 0304 item 4: the prompt's output is a `core.txt` and a `player/X.txt`; the client's Import (FEAT.576) takes them.
+
+### 2026-12-09 (ADR 0305)
+
+The prompt's output is `core.txt` and one file per character.
