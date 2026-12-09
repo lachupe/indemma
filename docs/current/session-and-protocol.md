@@ -306,6 +306,16 @@ user 2026-12-06: "I love fables list!"). The sound engine never looks at figures
   yet: FEAT.543 marks those two lines, and until then `strained` is always false. No line text is read in fx or
   combat code.
 
+A blow's own sounds hang off two signals of the director,
+emitted at the blow's times and never for a spell: `blow_swung(event, attacker, defender, lands, catching_up)` as the
+swing starts (`lands` seconds before the impact) and `blow_contact(event, attacker, defender, catching_up)` at the
+impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
+`CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
+`sound.world_source`) listens; each sound's event is its `on` list in `data/audio/sound_catalogue.json`
+(`blow.swing`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `tell`, `tell.group`), found by
+`SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
+`./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`.
+
 Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
 puffs) in three shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`), the fires' flame and their particle
 materials; a show's dots live no longer than the show and stop with it; at most 12 live on

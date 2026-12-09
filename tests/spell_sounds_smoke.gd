@@ -252,7 +252,7 @@ func no_blow_checks() -> void:
 		feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": outcome, "actor": "you", "target": "a burly orc",
 			"verb": "pierce", "part": "body"})
 		await impact(director)
-	CombatBlows.clang(director, room["actor"], room["occupants"].views[10])
+	CombatBlows.clang(director, {}, room["actor"], room["occupants"].views[10])
 	check(int(director.fx.played.get("blow/clang", 0)) >= 1, "the parries' sparks played")
 	check(heard.is_empty(), "no blow, swing or clang sounds through the spell moments: %s" % [phases_of(heard)])
 	await end_fight(room)
