@@ -173,6 +173,23 @@ two variants: one elf like for all west side women and one for the dark side."
   screams; the dark side's women the orc voice raised a little (grunts for the cry, growls for the scream). Sources in
   the kept libraries' SOURCES.md, fourth batch; audition table `auditions/532-voices.json` there.
 
+## Built, second branch: spells and casting (feat/spell-sounds-532, 2026-12-09)
+
+- `SpellSounds` listens to `FxPlayer.sounded` and reads only its facts. Gather: a murmur in the caster's voice (six
+  voices; plain is the fallback), ended at the release, the break or the end; lower when strained. Break and backfire:
+  their own sounds. Carrier: the spell's group sound at the caster (14 groups and `other`; a named spell's own row
+  first: bless a bell, black breath a breath, raise dead a swell). Impact: the strike for a carried spell, the group
+  sound for a spell with no carrier; on the player with no place plus a dull thump. Others' casts 6 dB quieter; size
+  by level (below 7 smaller and higher, from 14 lower).
+- Files: 63 CC0 takes in `assets/sounds/spell` and `assets/sounds/cast`, none longer than 1.5 s (the user,
+  2026-12-09: "Make them not too long btw. Sound queue is precious"), chosen by Fable by description after the user's
+  "you pick" on the voices; the kept libraries' SOURCES.md, fifth batch. The user's listen in game may swap any.
+- The old wanted rows are gone (spell.arcane, dark, divine, door, create, heal; cast.start, release, broken, refused,
+  enemy_start).
+- Not built, from the approved list's touches (they need bus effects, not one-shots): the Elbereth cry on dispel
+  evil, black breath ducking ambience and music, darkness dulling the highs, hold's near silence. FEAT.581 carries
+  them.
+
 ## Handoff / resume
 
 Updated: 2026-12-09

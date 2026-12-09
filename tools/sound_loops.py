@@ -16,7 +16,7 @@ QUALITY = '3'
 RATE = '44100'
 LOUDNESS = {'beds': -32.0, 'points': -24.0}
 PEAK = -1.0
-PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0}
+PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
 RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
@@ -24,7 +24,8 @@ LEAD = 'silenceremove=start_periods=1:start_threshold=-45dB'
 TAIL = 'areverse,afade=t=in:d=0.08,areverse'
 CRY_MOST = 0.6
 SCREAM_MOST = 1.0
-LONGEST = {'voice': SCREAM_MOST}
+SPELL_MOST = 1.5
+LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST}
 ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
 WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
 ORC = OGA + 'orc-voice/unpacked/'
@@ -47,7 +48,7 @@ def shots(folder, stem, files, length=None, filter=None):
     return made
 
 
-def voices(stem, takes, pitch=1.0, most=CRY_MOST):
+def cuts(folder, stem, takes, pitch=1.0, most=SPELL_MOST):
     made = {}
     tone = 'asetrate=%d,aresample=%s,' % (round(int(RATE) * pitch), RATE) if pitch != 1.0 else ''
     for i, take in enumerate(takes):
@@ -56,8 +57,12 @@ def voices(stem, takes, pitch=1.0, most=CRY_MOST):
         if start is not None:
             recipe['start'] = start
             recipe['length'] = round(end - start, 3)
-        made['voice/%s_%d.ogg' % (stem, i + 1)] = point(**recipe)
+        made['%s/%s_%d.ogg' % (folder, stem, i + 1)] = point(**recipe)
     return made
+
+
+def voices(stem, takes, pitch=1.0, most=CRY_MOST):
+    return cuts('voice', stem, takes, pitch, most)
 
 
 def beats(folder, names, every, length, filter=None):
@@ -146,6 +151,58 @@ RECIPES = {
                                 'ui_ogg/Ding.ogg', 'whole': True, 'filter': LEAD}),
     'notify/group_tell.ogg': point(**{'from': OGA + 'kalimba-two-notes/kalimba.wav', 'whole': True, 'filter': LEAD}),
 }
+
+ELEC = OGA + 'electricity-game-sound-pack/'
+MAGICAL = OGA + 'magic-spell-sfx/magical_'
+SFX80 = OGA + '80-cc0-rpg-sfx/unpacked/'
+BOOMS = OGA + 'explosions-4/'
+SPARKLE = OGA + 'theremin-sci-fi-sparkles/unpacked/Big Sparkles/Big Sparkle %d.wav'
+SHIELD = OGA + 'space-ship-shield-sounds/unpacked/space shield sounds - %d.wav'
+CURE = OGA + 'cure-magic/unpacked/Cure%d.wav'
+CHANT = OGA + 'creepy-incoherent-chanting/unpacked/chant%d.wav'
+GHOST = OGA + 'ghost-voice-pack/unpacked/Ghost and Lich Voice Pack/output (%d).wav'
+DARK = OGA + '3-dark-magic-spells/unpacked/dark_magic/fout-0%d.flac'
+BELL = OGA + 'bell-dingschimes/bell_ding%d.wav'
+SPELLS = {
+    'fire': [OGA + 'fireball-1/105016__julien-matthey__jm-fx-fireball-01.wav', SFX80 + 'spell_fire_01.ogg',
+             SFX80 + 'spell_fire_03.ogg'],
+    'lightning': [ELEC + 'hit.wav', OGA + 'electric-buzz/buzz_0.ogg', ELEC + 'shieldhit.wav'],
+    'frost': [OGA + 'ice-spells/unpacked/ice.wav', OGA + 'freeze-spell-0/freeze.wav',
+              OGA + 'ice-breakingshattering/unpacked/IceShatters/LedasLuzta4.ogg'],
+    'earth': [OGA + 'earth-element-magic-spell/Earth%20Element%20Magic%20Spell_0.flac', OGA + 'sand-spell/sand-spell.flac'],
+    'force': [RPG + 'battle/magic1.wav', RPG + 'battle/spell.wav', MAGICAL + '6_0.ogg'],
+    'bane': [DARK % 2, OGA + 'energy-drain/unpacked/qubodup-PowerDrain/flac/qubodup-PowerDrain.flac'],
+    'shadow': [DARK % 1, DARK % 3],
+    'light': [BELL % 2, MAGICAL + '1_0.ogg', OGA + 'pleasing-bell-sound-effect/pleasing-bell.wav'],
+    'mind': [MAGICAL + '3.ogg', MAGICAL + '5.ogg', SPARKLE % 17],
+    'ward': [SHIELD % 1, SHIELD % 4, SHIELD % 7],
+    'mend': [CURE % 2, CURE % 4, CURE % 1],
+    'sight': [SPARKLE % 20, SPARKLE % 21, MAGICAL + '2.ogg'],
+    'travel': [OGA + 'teleport-spell/teleport.wav', OGA + 'teleport/172206__fins__teleport.wav',
+               OGA + 'portal-sound/unpacked/PortalSFX/porta.ogg'],
+    'make': [MAGICAL + '7_0.ogg', SFX80 + 'spell_01.ogg', SFX80 + 'spell_02.ogg'],
+    'other': [MAGICAL + '4.ogg'],
+    'land': [BOOMS + 'explosion2.ogg', BOOMS + 'explosions4.ogg'],
+    'received': [ELEC + 'groundhit.wav'],
+    'bless': [BELL % 1],
+    'black_breath': [OGA + 'ghost-breath/ghostbreath.flac'],
+    'raise_dead': [(OGA + 'monster-spawn-rune-summon-sound-obscure/incarnatewav.wav', 2.0, 3.5)],
+}
+CASTS = {
+    'plain': ([CHANT % 11, (CHANT % 22, 0.0, 1.5), (CHANT % 23, 0.0, 1.5)], 1.0),
+    'west': ([(CHANT % 2, 0.0, 1.5), (CHANT % 9, 0.0, 1.5), (CHANT % 14, 0.0, 1.5)], 1.0),
+    'elven': ([(OGA + 'creepy-incoherent-chanting/unpacked/ethereal_chant_Subclip 01_01.wav', 0.0, 1.4),
+               (CHANT % 4, 0.0, 1.4)], 1.1),
+    'orc': ([(CHANT % 5, 0.0, 1.8), (CHANT % 8, 0.0, 1.8)], 0.8),
+    'black': ([(CHANT % 6, 0.0, 1.7), (CHANT % 16, 0.0, 1.7)], 0.87),
+    'fell': ([(GHOST % 1, 0.0, 1.5), (GHOST % 11, 0.0, 1.5)], 1.0),
+    'fizzle': ([(ELEC + 'powerdown.wav', 0.0, 0.8)], 1.0),
+    'backfire': ([(BOOMS + 'explosion3.ogg', 0.0, 1.2), (ELEC + 'death_1.wav', 0.0, 1.0)], 1.0),
+}
+for _stem, _takes in SPELLS.items():
+    RECIPES.update(cuts('spell', _stem, _takes))
+for _stem, (_takes, _pitch) in CASTS.items():
+    RECIPES.update(cuts('cast', _stem, _takes, _pitch))
 
 
 def sources(recipe):
