@@ -67,6 +67,32 @@ var _catalogue: MapCatalogue = null
 var _doors: Node = null
 var _discovery: DiscoveryPolicy = null
 
+## The game's door state (DoorState) while it stands in the tree: every WayObject follows it from the moment either joins, in any order
+## (use_doors(), _enter_tree()).
+static var doors_now: Node = null
+## The group every WayObject in the tree is in, for use_doors().
+const GROUP: StringName = &"way_objects"
+
+## DoorState has joined the tree: every WayObject standing follows it now; those built later take it when they join (_enter_tree()).
+static func use_doors(doors: Node) -> void:
+	doors_now = doors
+	if doors == null or not doors.is_inside_tree():
+		return
+	for node: Node in doors.get_tree().get_nodes_in_group(GROUP):
+		var way: WayObject = node as WayObject
+		if way != null and way._doors != doors:
+			way.follow(way._catalogue, doors, way._discovery)
+
+## DoorState has left the tree: no WayObject follows a state that is gone.
+static func drop_doors(doors: Node) -> void:
+	if doors_now == doors:
+		doors_now = null
+
+func _enter_tree() -> void:
+	add_to_group(GROUP)
+	if _catalogue != null and doors_now != null and _doors != doors_now and is_instance_valid(doors_now):
+		follow(_catalogue, doors_now, _discovery)
+
 ## The WayObject of face `f` of `row`, placed at its window; null where the row is drawn by a model, or has no such face.
 static func make(row_in: Dictionary, f: String) -> WayObject:
 	if str(row_in.get("drawer", "")) != DRAWER:
@@ -103,8 +129,7 @@ static func refusal(row_in: Dictionary) -> String:
 	return ""
 
 ## Hangs one WayObject per face `view`'s room has in the "sides" rows (WayRecords.sides_of()), under one holder (HOLDER), each at its
-## window in the room's frame, following the finds at once (DiscoveryPolicy) and the doors once DoorState hands itself over
-## (follow_doors()). Built once with the room; the state changes only what fills each window, never the room.
+## window in the room's frame, following the finds at once (DiscoveryPolicy) and the door state (doors_now) in whatever order the two were made. Built once with the room; the state changes only what fills each window, never the room.
 static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:
 	if catalogue == null:
 		return
@@ -124,7 +149,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 		way.frame_node(Placement.view_ground(view))
 		if view is MapRoomView:
 			way.labelled(view as MapRoomView)
-		way.follow(catalogue, null, DiscoveryPolicy.of(catalogue))
+		way.follow(catalogue, doors_now, DiscoveryPolicy.of(catalogue))
 	if holder != null and view is MapRoomView:
 		for side: int in range(Grid.SIDES.size()):
 			InsideOnly.tag_leaves(view as MapRoomView, side)
@@ -136,15 +161,6 @@ static func over_walls(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictiona
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces.over_wall if pieces != null else {}
-
-## Hands `doors` (DoorState) to every WayObject `view` holds, so opening from either face's room changes its window at once.
-static func follow_doors(view: Node3D, doors: Node) -> void:
-	var holder: Node = view.get_node_or_null(HOLDER)
-	if holder == null:
-		return
-	for way: Node in holder.get_children():
-		if way is WayObject:
-			(way as WayObject).follow((way as WayObject)._catalogue, doors, (way as WayObject)._discovery)
 
 ## The middle of the way room `view` has on side `side`, in the view's frame: its WayObject's window (window.at on the floor), what the
 ## walker and the window read of a side's door once the room stands (ARCH.15); for a side the window freed (RoomSides.free_side()), what it

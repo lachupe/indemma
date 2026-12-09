@@ -445,12 +445,3 @@ func entrance_of(ways: BakedEdges, id: String, side: int) -> Vector2:
 func under_tower(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)
 	return not key.is_empty() and tower_ways.has(key)
-
-func look_of(ways: BakedEdges, id: String, side: int) -> Dictionary:
-	var key: String = key_of(ways, id, side)
-	if key.is_empty():
-		return {}
-	if not draws(key) or not entrances.has(key):
-		return {}
-	var row: Array = entrances[key]
-	return row[4] if row.size() > 4 and row[4] is Dictionary else {}

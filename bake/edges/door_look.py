@@ -292,7 +292,12 @@ def leaf_of(facts, by):
 def word_leaf(door, by):
     name = str(door.get("named", ""))
     family = str(door.get("family", ""))
-    if family not in WORD_LEAVES or door_rules.door_wall(name) or words.compiled(SURFACE_GROWTH).search(name.lower()):
+    surface = words.compiled(SURFACE_GROWTH)
+    if surface.search(name.lower()):
+        name = surface.sub("", name.lower()).lstrip("ys ")
+        family = boundary.door_family(name)
+        door = dict(door, named=name, names=[name])
+    if family not in WORD_LEAVES or door_rules.door_wall(name):
         return ""
     leaf = WORD_LEAVES[family]
     if family == "growth" and str(door.get("growth", {}).get("style", "")) == "branches":
