@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 extends "res://tests/test_support.gd"
 
 

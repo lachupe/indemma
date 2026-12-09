@@ -391,7 +391,8 @@ catacomb_entrance_smoke map
 smial_roofs_smoke map
 readings_places_smoke map
 console_lines_smoke map
-sloping_runs_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): on the huntbake bake the rock at five rooms' edges stands off the edge's floor (37221, 38115, 41092); 13 of its 18 reds went with opening the map as the game does; run by name when cave floors change
+sloping_runs_smoke parked
 drawn_ground_smoke map
 lava_smoke map
 console_lines_smoke@drawn capture xvfb -- 
