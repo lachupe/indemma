@@ -44,6 +44,8 @@ const FAR_SIDE: String = "other side"
 ## MMapper.Room.Door's words for a door's state.
 const STATES: PackedStringArray = ["open", "closed", "locked", "iced", "blocked", "broken", "molten", "unknown"]
 ## The commands whose last two words are a door's name and its direction, when the player types them.
+const PRINTED_OPEN: PackedStringArray = ["open", "broken"]
+const PRINTED_SHUT: PackedStringArray = ["closed", "locked", "iced", "blocked", "molten"]
 const DOOR_VERBS: PackedStringArray = ["open", "close", "unlock", "lock", "pick", "bash", "knock"]
 const DOOR_SPELLS: PackedStringArray = ["'break door'", "'block door'"]
 ## MUME's own word for any door that is not hidden: never kept as a name.
@@ -98,16 +100,16 @@ func _init() -> void:
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts
 
+func _enter_tree() -> void:
+	WayObject.use_doors(self)
+
 func _ready() -> void:
 	if ctx == null:
 		return
 	var router: PackageRouter = ctx.session.router()
 	router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS, Protocol.MMAPPER_ROOM_DOOR], on_package)
 	router.on_session_state(on_session_state)
-	# A room built after its doors became known is given them once it is standing.
 	ctx.map.window().child_entered_tree.connect(func(node: Node) -> void:
-		if node is MapRoomView:
-			WayObject.follow_doors.call_deferred(node, self)   # its ways' windows follow this state (FIX.794)
 		if node is MapRoomView and not room.is_empty():
 			dress_view.call_deferred(node))
 
@@ -167,6 +169,13 @@ func read_doors(payload: Variant) -> void:
 	var before: Dictionary = said.get(where, {})
 	said[where] = doors
 	sideless[where] = loose
+	if where == room:
+		for direction: String in doors:
+			var printed: Variant = printed_open(str((doors[direction] as Dictionary)["state"]))
+			if printed is bool:
+				listed[direction] = true
+				want(direction, printed)
+		update_openings()
 	changed.emit()
 	# Somebody beyond a door of the body's room moved it: said once per change (its `since`), not on a restatement.
 	if where != room:
@@ -207,6 +216,9 @@ func sideless_state(door: String, only: bool) -> String:
 ## The state of the door this way out of the body's room: MUME's last word. Room.Info says open or shut; what
 ## MMapper.Room.Door printed says the rest (locked, iced, blocked, broken, molten), and stands while the door is
 ## not seen open. "unknown" where MUME has said nothing of that way.
+static func printed_open(state: String) -> Variant:
+	return true if state in PRINTED_OPEN else false if state in PRINTED_SHUT else null
+
 func state_of(direction: String) -> String:
 	var printed: String = str(((said.get(room, {}) as Dictionary).get(direction, {}) as Dictionary).get("state", ""))
 	if not room.is_empty() and open.has(direction):
@@ -305,6 +317,11 @@ func read_room_info(payload: Variant) -> void:
 		if room.is_empty():
 			return
 		open = states
+		var ahead: Dictionary = self.said.get(room, {})
+		for direction: String in ahead:
+			var printed: Variant = printed_open(str((ahead[direction] as Dictionary).get("state", "")))
+			if printed is bool:
+				open[direction] = printed
 		for direction: String in open:
 			listed[direction] = true
 			shown[direction] = open[direction]
@@ -529,9 +546,9 @@ func update_openings() -> void:
 	if not local.is_empty() and catalogue.rooms.has(local):
 		for direction: String in listed:
 			var side: int = Grid.SIDES.find(direction)
-			if side < 0 or MapPresentation.visible_exit(catalogue.rooms[local]["exits"].get(direction, {})):
+			if side < 0 or BakedRooms.visible(catalogue, local, direction):
 				continue
-			if bool(MapPresentation.boundary(catalogue, ctx.map.overlay(), local, side)["opening"]):
+			if bool(KnownExits.closure_on(catalogue, local, side)["opening"]):
 				continue
 			wanted[local + ":" + str(side)] = true
 			for other: String in catalogue.layout.beside(local, side):

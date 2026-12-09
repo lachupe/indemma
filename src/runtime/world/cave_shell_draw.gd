@@ -37,7 +37,7 @@ const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 ## Tiles on their way at once, and taken up a frame.
 const ASKED_MOST: int = 4
-## The floor holes one material holds (cave_shell_top.gdshader); a hole runs RoomWays.OPENING_MARGIN past a way's footprint.
+## The floor holes one material holds (cave_shell_top.gdshader); a hole runs WayShape.OPENING_MARGIN past a way's footprint.
 const MOST_HOLES: int = 16
 const TAKEN_A_FRAME: int = 2
 ## The ground is the rock worn to dust: paler than its walls, so the floor reads from the map camera.
@@ -208,15 +208,14 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 		var view: MapRoomView = views[key] as MapRoomView
 		if view == null or not view.is_inside_tree() or file == null or not file.owns(view.id) or not view.anchors.has("exit:down"):
 			continue
-		if view.room_build != null and view.room_build.catalogue.discovery != null \
-				and view.room_build.catalogue.discovery.secret_unknown(view.room_build.catalogue, view.id, "down"):
-			continue   # a hidden way down: the floor stays whole
+		if view.room_build != null and DiscoveryPolicy.of(view.room_build.catalogue).way_unknown(view.room_build.catalogue, view.id, "down"):
+			continue
 		var anchor: Dictionary = view.anchors["exit:down"]
-		if RoomWays.arrow_only(anchor):
+		if WayShape.arrow_only(anchor):
 			continue
-		if RoomWays.shell_cut(anchor):
+		if WayShape.shell_cut(anchor):
 			continue
-		var rect: Rect2 = RoomLayout.hole_rect(anchor).grow(RoomWays.OPENING_MARGIN)
+		var rect: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
 		var a: Vector3 = view.to_global(Vector3(rect.position.x, 0.0, rect.position.y))
 		var b: Vector3 = view.to_global(Vector3(rect.end.x, 0.0, rect.end.y))
 		found.append([a.distance_squared_to(here), Vector4(minf(a.x, b.x), minf(a.z, b.z), maxf(a.x, b.x), maxf(a.z, b.z))])

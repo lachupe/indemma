@@ -61,14 +61,17 @@ func shown(id: String, everything: bool = false) -> bool:
 	return true if everything else _seed.mapped(id)
 
 ## Whether the exit of room `id` across `side` is a secret the player has not found (drawn as a wall).
-func secret_unknown(id: String, side: String) -> bool:
+func way_unknown(id: String, side: String) -> bool:
 	if not has(id):
 		return false
-	return _seed.discovery.secret_unknown(_seed, id, side)
+	return DiscoveryPolicy.of(_seed).way_unknown(_seed, id, side)
 
 ## Whether a local space's name may be written: its way in drawn (every space with `everything`).
 func space_shown(space: StringName, everything: bool = false) -> bool:
-	return everything or _seed.discovery.space_drawn(_seed, space)
+	return everything or DiscoveryPolicy.of(_seed).space_drawn(_seed, space)
+
+func exit_shown(id: String, side: String) -> bool:
+	return has(id) and KnownExits.shown(_seed, id, side)
 
 ## The exits of room `id` as the minimap draws them, by direction.
 func exits_of(id: String) -> Dictionary:
@@ -76,15 +79,14 @@ func exits_of(id: String) -> Dictionary:
 		return {}
 	return _seed.exits_of(id)
 
-## The room a step from `id` through `side` takes, "" for none (MapPresentation.step_target()).
 func step_target(id: String, side: String) -> String:
 	if not has(id):
 		return ""
-	return MapPresentation.step_target(_seed, id, side)
+	return KnownExits.target(_seed, id, side)
 
-## Whether the exit of `id` across `side` to `target` is drawn one way (MapPresentation.says_one_way()).
+## Whether the exit of `id` across `side` to `target` is drawn one way (ExitSigns.says_one_way()).
 func one_way(id: String, side: String, target: String) -> bool:
-	return MapPresentation.says_one_way(_seed, id, side, target)
+	return ExitSigns.says_one_way(_seed, id, side, target)
 
 ## A field of room `id` ("terrain", "area", ...), or `fallback`.
 func field(id: String, key: String, fallback: String = "") -> String:
@@ -107,7 +109,7 @@ func ground_colour(id: String, fallback: String) -> Color:
 
 ## Whether a road leaves room `id` across `side`.
 func road(id: String, side: String) -> bool:
-	return overlay != null and not MapPresentation.road(_seed, overlay, id, side).is_empty()
+	return overlay != null and not KnownExits.road(_seed, id, side).is_empty()
 
 ## The minimap's room for MUME's room id `mapid` (the group's members, the body), "" for one the map does not have.
 func room_of_server(mapid: int) -> String:
@@ -147,7 +149,7 @@ func links(id: String) -> Array[Dictionary]:
 	var here: Vector3i = cell(id)
 	var exits: Dictionary = exits_of(id)
 	for side: String in STEPS:
-		if not MapPresentation.visible_exit(exits.get(side, {})):
+		if not exit_shown(id, side):
 			continue
 		var target: String = step_target(id, side)
 		if target.is_empty() or not has(target):
@@ -155,10 +157,10 @@ func links(id: String) -> Array[Dictionary]:
 		var there: Vector3i = cell(target)
 		if there == here + STEPS[side]:
 			continue
-		var back: String = MapPresentation.opposite(side)
+		var back: String = BakedRooms.opposite(side)
 		var returning: Dictionary = exits_of(target).get(back, {})
 		result.append({"side": side, "to": target, "back": back,
-			"two_way": MapPresentation.visible_exit(returning) and id in returning.get("outgoing", []),
+			"two_way": exit_shown(target, back) and id in returning.get("outgoing", []),
 			"one_way": one_way(id, side, target), "level": there.z != here.z})
 	return result
 

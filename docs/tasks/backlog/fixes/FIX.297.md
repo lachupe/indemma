@@ -17,7 +17,7 @@ beside a stepped, squared notch): "The trail is affected by some water but goes 
 washed away. It's still passable, but don't get too close to the edge. The trail goes east and south and the northwest edge has been
 completely washed down into the river far below." Exits east and south (ROAD).
 
-Owned: bake/fine.py (way_over_water(), natural_places()), src/shared/map/place_floor.gd (way_over_water(), terrain_of()),
+Owned: bake/fine.py (way_over_water(), natural_places()), bake/rooms/place_floor.gd (way_over_water(), terrain_of()),
 tests/test_held_over_drops.py, tests/place_floor_smoke.gd.
 
 ## Acceptance
@@ -55,7 +55,7 @@ planes stage lays; not a separate model.
 
 Updated: 2026-10-25 (CEST)
 Commit: fix/washed-out-trail-7658
-Implemented: the rule in bake/fine.py and src/shared/map/place_floor.gd; tests.
+Implemented: the rule in bake/fine.py and bake/rooms/place_floor.gd; tests.
 Validation: unit tests and place_floor_smoke; no bake.
 Next action: the next trial bake; then the user's eye at 7658.
 Blockers / unverified: the drawn result needs the bake.

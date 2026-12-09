@@ -120,13 +120,13 @@ func made_up(big: String, plain: String, joined: String) -> void:
 	LayoutOrder.add_room(map, joined, Vector3i(1, 1, 0), "INDOORS", {"south": big})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {big: {"size": {"cells": [2, 1], "grow": "ne"}}})
+	LayoutSpaces.apply_spaces(layout, {}, null, {big: {"size": {"cells": [2, 1], "grow": "ne"}}})
 	check(layout.size_of(big) == Vector2i(2, 1) and layout.beside(big, NORTH) == [plain, joined],
 		"Room %s is two cells wide with %s and %s across its north side: %s %s" % [big, plain, joined, layout.size_of(big), layout.beside(big, NORTH)])
 	var window := MapWindow.new()
 	window.catalogue = map
 	window.overlay = overlay
-	window.buildings.configure(map, overlay)
+	window.buildings.configure(map)
 	var views: Dictionary[String, MapRoomView] = {}
 	for id: String in [big, plain, joined]:
 		var view := MapRoomView.new()
@@ -179,14 +179,14 @@ func miniature_edges() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
 	var layout: MapLayout = map.layout
-	layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(layout, overlay.spaces())
 	check(layout.realised("10") and is_equal_approx(layout.scale_of("10"), 0.5), "The nook's rooms are drawn at half scale in the world")
 	var window := MapWindow.new()
 	window.catalogue = map
 	window.overlay = overlay
-	window.buildings.configure(map, overlay)
+	window.buildings.configure(map)
 	var views: Dictionary[String, MapRoomView] = {}
 	for id: String in map.rooms:
 		if not map.drawn(id):
@@ -278,7 +278,7 @@ func real_map(map_path: String) -> void:
 			if pieces.is_empty():
 				continue
 			sided += 1
-			var span: Vector2 = RoomFacts.side_span(layout.rect_of(id), side)
+			var span: Vector2 = RoomSpots.side_span(layout.rect_of(id), side)
 			check(covers(pieces.map(func(piece: Array) -> Vector2: return piece[4]), span),
 				"Room %s side %d: its pieces cover the side end to end: %s" % [id, side, pieces.map(func(piece: Array) -> Vector2: return piece[4])])
 		view.free()

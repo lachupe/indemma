@@ -86,7 +86,7 @@ static func space_list(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 		looks[look] = int(looks.get(look, 0)) + 1
 	return {"looks": looks, "rooms": rooms}
 
-## The floor terrains laid as built paving (the ground shader's CITY and INDOORS type, GroundEdges.TYPES): never under natural walls.
+## The floor terrains laid as built paving (the ground shader's CITY and INDOORS type, GroundKinds.TYPES): never under natural walls.
 const BUILT_FLOORS: Array[String] = ["CITY", "INDOORS"]
 
 ## {area: {culture, rooms, complex, natural, own, kits, reasons, listed, mixed, other_share}} for every complex of `overlay` (the header).
@@ -105,7 +105,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	for id: String in ids:
 		var area: String = catalogue.field(id, "area", "")
 		# The terrain the rule itself reads (MapOverlay.map_facts(): a natural place is its land's terrain, not a walled room).
-		if not report.has(area) or not str(overlay.map_facts(catalogue, id)[0]) in ComplexRule.WALLED:
+		if not report.has(area) or not str(RoomLook.map_facts(overlay, catalogue, id)[0]) in ComplexRule.WALLED:
 			continue
 		var row: Dictionary = report[area]
 		var patch: Dictionary = overlay.resolve(catalogue, id)
@@ -153,7 +153,7 @@ static func mixed_of(culture: String, wears: String, patch: Dictionary, stated: 
 			if not look.is_empty():
 				return "a complex room in the wall look %s" % look
 			# The people's kit, or what its state or a roof turns it into (WallKitRule.STATE_KITS, ROOFED_KITS).
-			var kits: Array = [of_people, WallKitRule.under_roof(of_people)]
+			var kits: Array = [of_people, WallKits.under_roof(of_people)]
 			for state: Variant in WallKitRule.STATE_KITS:
 				kits.append(str((WallKitRule.STATE_KITS[state] as Dictionary).get(of_people, of_people)))
 			# Its people's rock left as the picks cut it (ComplexRule's `cut`): their cut kit (WallKitRule.hewn_kit()).

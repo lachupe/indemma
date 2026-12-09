@@ -81,7 +81,7 @@ Fixed as far as the existing canopy goes (hand reading). Dark Clump of Trees 518
 
 ## Outcome 2026-11-14 (branch fix/ground-canopy: the class, GroundCanopy)
 
-The batch-4 `gloom` hand entries are replaced by a rule for the whole class. A ground room under a closed roof of tree crowns, outside Mirkwood and Dol Guldur, is now drawn under crowns. The rule is `GroundCanopy` (src/shared/map/ground_canopy.gd), drawn by `CanopyWood` (src/runtime/rooms/canopy_wood.gd).
+The batch-4 `gloom` hand entries are replaced by a rule for the whole class. A ground room under a closed roof of tree crowns, outside Mirkwood and Dol Guldur, is now drawn under crowns. The rule is `GroundCanopy` (bake/ground/ground_canopy.gd), drawn by `CanopyWood` (src/runtime/rooms/canopy_wood.gd).
 - Closed wood: FOREST/BRUSH whose words close the crowns over it (canopy, trees blocking out the sun/sky/light, sunlight cannot reach, branches meeting overhead, under the boughs), or flagged DARK and NO_SUNDEATH. The room's own trees stand 10-14 trunks, 9-13 tall, in the corners and across closed sides; 5 crowns hang over the walkable cross, undersides 7-9 up; gloom is 0.55 with DARK, 0.30 without; a few dead trees stand only where the words say gnarled/twisted/dead.
 - Shaded wood: FOREST/BRUSH with NO_SUNDEATH only. 8-10 trunks 8-12 tall, 3 crowns over corners and closed sides, no gloom.
 - Lone: FIELD/HILLS/ROAD whose words put it under trees. 1-3 big trees at closed sides (one, 14 tall, under "a big tree"), 2-3 crowns reaching in, roads kept clear, gloom 0.20/0.45.

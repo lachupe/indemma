@@ -3,27 +3,22 @@ extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 const WorldSurface = preload("res://src/shared/map/world_surface.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 var failed: bool = false
 var app: Node3D
-## The window's radius in the sections that read one room and the rooms beside it (run()).
 const SECTION_RADIUS: int = 2
-## When the section being run began (lap()).
 var lap_started: int = Time.get_ticks_msec()
 
 func _initialize() -> void: call_deferred("run")
-## Prints the seconds the section just run took. The test is many sections in one Godot, and its log could not say
-## which of them a long frame belonged to (the test audit of 2026-10-08: one frame of 106 s, one of 34 s).
 func lap(what: String) -> void:
 	var now: int = Time.get_ticks_msec()
 	print("terrain_smoke: %s: %.1f s" % [what, (now - lap_started) / 1000.0])
 	lap_started = now
 
 func settle_scene() -> void:
-	# What the window's frames would stream in, done at once (MapWindow.settle_now()); the frames are left for the rest.
 	app.window.settle_now()
 	if await await_frames_until(func() -> bool: return app.window.drawn_whole()):
 		return
@@ -43,13 +38,8 @@ func keypad(physical: Key, logical: Key) -> void:
 	await process_frame
 	event.pressed = false
 	Input.parse_input_event(event)
-	# Flushed before returning. A keypad arrow still buffered as held would stop a text field
-	# that gains focus next from entering edit mode, and a field outside edit mode takes no
-	# keys, so the keypad would rightly move instead of typing.
 	await process_frame
 
-## Where a stairwell's geometry actually reaches, which is the thing that matters and is
-## the same question whether it is built from boxes or from one flight out of a pack.
 func vertical_extent(node: Node3D) -> AABB:
 	var box := AABB()
 	var first: bool = true
@@ -60,7 +50,6 @@ func vertical_extent(node: Node3D) -> AABB:
 		first = false
 	return box
 
-## The hill room with the most hill country round it, which is where the ground should rise most.
 func hill_room() -> String:
 	var best: String = ""
 	var score: int = -1
@@ -81,10 +70,6 @@ func hill_room() -> String:
 			best = id
 	return best
 
-## Where a field meets a wood the two grounds run into each other along a wandering line (MapTerrain
-## .cell_grounds(), terrain.gdshader's blended_ground()): each room is told the grounds of the eight
-## cells round it, in the colour each room lays its own in, and the ground shader gets them; a town or
-## water keeps its edge, and a cell with no room in it takes no part.
 func check_ground_edges() -> void:
 	var field: String = ""
 	var wood: String = ""
@@ -93,11 +78,11 @@ func check_ground_edges() -> void:
 	ids.sort()
 	for id: String in ids:
 		if app.catalogue.field(id, "terrain", "") != "FIELD" or app.layout.frame_of(id) != MapLayout.WORLD \
-				or GroundEdges.cell_grounds(app.catalogue, app.overlay, id).is_empty():
+				or app.catalogue.layout.ground.cell_grounds(id).is_empty():
 			continue
 		for s: int in range(4):
 			for other: String in app.layout.beside(id, s):
-				if app.catalogue.field(other, "terrain", "") == "FOREST" and not GroundEdges.blend_ground(app.catalogue, app.overlay, other).is_empty():
+				if app.catalogue.field(other, "terrain", "") == "FOREST" and not app.catalogue.layout.ground.blend_ground(other).is_empty():
 					field = id
 					wood = other
 					side = s
@@ -106,23 +91,20 @@ func check_ground_edges() -> void:
 	check(not field.is_empty(), "The map has a field beside a wood")
 	if field.is_empty():
 		return
-	# The cell across each side, in the nine: west 3, north 1, east 5, south 7.
 	var across: int = [3, 1, 5, 7][side]
-	var cells: PackedColorArray = GroundEdges.cell_grounds(app.catalogue, app.overlay, field)
-	var wood_colour: Color = GroundEdges.ground_colour(app.catalogue, app.overlay, wood)
-	check(cells.size() == 9 and is_equal_approx(cells[across].a, float(GroundEdges.TYPES["FOREST"] + 1)),
+	var cells: PackedColorArray = app.catalogue.layout.ground.cell_grounds(field)
+	var wood_colour: Color = app.catalogue.layout.ground.ground_colour(wood)
+	check(cells.size() == 9 and is_equal_approx(cells[across].a, float(GroundKinds.TYPES["FOREST"] + 1)),
 		"The field is told the wood's ground across its side: %s" % str(cells))
 	check(cells.size() == 9 and Color(cells[across], 1.0).is_equal_approx(Color(wood_colour, 1.0)),
 		"in the colour the wood lays it in")
-	var back: PackedColorArray = GroundEdges.cell_grounds(app.catalogue, app.overlay, wood)
+	var back: PackedColorArray = app.catalogue.layout.ground.cell_grounds(wood)
 	check(back.size() == 9 and back[8 - across] == cells[4] and back[4] == cells[across],
 		"and the wood is told the same two grounds, the other way round")
 	app.navigator.confirm_room(field, true)
 	await settle_scene()
 	var view: MapRoomView = app.window.views.get(field, null)
 	var floor_view: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") if view != null else null
-	# A field the surface owns lays no plate (R2 a7b6aba2c/1cad09b44): the land draws its ground and blends it into the
-	# wood's by the cover map (cover.bin), not the room's shader.
 	if view != null and view.surfaced:
 		check(floor_view == null, "The field %s the surface owns lays no floor of its own: the land draws and blends it" % field)
 	else:
@@ -131,13 +113,12 @@ func check_ground_edges() -> void:
 		var material := floor_view.material_override as ShaderMaterial
 		check(bool(material.get_shader_parameter("cell_blend")) and (material.get_shader_parameter("cell_grounds") as PackedColorArray).size() == 9,
 			"and its ground shader blends it into the wood's")
-	# A room whose ground is paving keeps a clean edge; a cell with no room in it takes no part.
 	for id: String in ids:
 		if app.catalogue.field(id, "terrain", "") == "CITY":
-			check(GroundEdges.cell_grounds(app.catalogue, app.overlay, id).is_empty(), "A street keeps its edge: %s" % id)
+			check(app.catalogue.layout.ground.cell_grounds(id).is_empty(), "A street keeps its edge: %s" % id)
 			break
 	for id: String in ids:
-		var nine: PackedColorArray = GroundEdges.cell_grounds(app.catalogue, app.overlay, id)
+		var nine: PackedColorArray = app.catalogue.layout.ground.cell_grounds(id)
 		if nine.is_empty() or app.layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var middle: Vector3i = app.layout.cell_of(id)
@@ -150,40 +131,28 @@ func check_ground_edges() -> void:
 			check(nine[empty].a == 0.0, "A cell with no room takes no part in %s's blend" % id)
 			break
 
-## Where a marsh and a river meet the fields and the land round them (GroundEdges.cell_grounds(),
-## terrain.gdshader's land_blend() and water_field()), on the Rushock Bog: the bog and the Water blend with
-## the grounds round them as the fields do, a river's bank is the land across it, lit as that land's slope
-## running on down to the water, and a room of land beside water alone keeps its own ground. A marsh slopes
-## with the land (MapElevation.water_level()), a river beside a bridge keeps its level instead of climbing
-## to the deck, a floor where its ground gives way to the land has a copy under it for the slit it leaves,
-## and a floor opens only under a miniature standing on it. The land and the distant map are lit as the
-## rooms' ground is (MapLighting.flat_light()), in the rooms' own colours (WorldTerrain.palette_for()).
 func check_wet_ground() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	for id: String in ["2396", "2397", "2398", "2399", "18128"]:
 		if not catalogue.rooms.has(id):
 			print("wet ground: the Rushock Bog is not on this map; not checked")
 			return
-	var bog: PackedColorArray = GroundEdges.cell_grounds(catalogue, app.overlay, "2397")
-	check(bog.size() == 9 and is_equal_approx(bog[4].a, float(GroundEdges.TYPES["SHALLOW"] + 1) + 0.4 * GroundEdges.marshiness(catalogue, "2397")),
+	var bog: PackedColorArray = catalogue.layout.ground.cell_grounds("2397")
+	check(bog.size() == 9 and is_equal_approx(bog[4].a, float(GroundKinds.TYPES["SHALLOW"] + 1) + 0.4 * catalogue.layout.ground.marshiness("2397")),
 		"The bog is told its own ground as shallows with its marsh share: %s" % str(bog))
-	check(bog.size() == 9 and int(bog[1].a + 0.5) - 1 == GroundEdges.TYPES["WATER"], "and the Water across its north side")
-	var river: PackedColorArray = GroundEdges.cell_grounds(catalogue, app.overlay, "2398")
+	check(bog.size() == 9 and int(bog[1].a + 0.5) - 1 == GroundKinds.TYPES["WATER"], "and the Water across its north side")
+	var river: PackedColorArray = catalogue.layout.ground.cell_grounds("2398")
 	var kinds: Array[int] = []
 	for cell: Color in river:
 		kinds.append(int(cell.a + 0.5) - 1 if cell.a >= 0.5 else -1)
-	check(kinds.size() == 9 and kinds[1] == int(GroundEdges.TYPES.get("FIELD", 0)) and kinds[7] == GroundEdges.TYPES["SHALLOW"],
+	check(kinds.size() == 9 and kinds[1] == int(GroundKinds.TYPES.get("FIELD", 0)) and kinds[7] == GroundKinds.TYPES["SHALLOW"],
 		"The Water blends into the field and the bog along its banks: %s" % str(kinds))
 	check(MapTerrain.water_round(river) and MapTerrain.water_round(bog), "and both know there is open water round them")
-	check(GroundEdges.cell_grounds(catalogue, app.overlay, "18129").is_empty(),
+	check(catalogue.layout.ground.cell_grounds("18129").is_empty(),
 		"A field with only the river beside it keeps its own ground: the river draws the bank")
 	var layout: MapLayout = app.layout
-	check(not MapElevation.water_level(layout, "2397") and MapElevation.water_level(layout, "2399"),
+	check(not ElevationRead.water_level(layout, "2397") and ElevationRead.water_level(layout, "2399"),
 		"A marsh slopes with the land; the river keeps its level")
-	# Cut (step 2b): "A field meets the bog beside it halfway, not the whole way down" read MapElevation.controls() of the
-	# field 18128, the half step the second solver gave a room beside a lower one. The world solves nothing now (controls()
-	# is empty on the world's storey 0, every floor is the grid's), so there is no easing to measure; the land's own
-	# height is continuous across the two rooms by construction (GroundHeight).
 	app.navigator.confirm_room("2397", true)
 	await settle_scene()
 	for id: String in ["2396", "2398"]:
@@ -199,22 +168,14 @@ func check_wet_ground() -> void:
 		var copied: bool = false
 		for point: Vector3 in points:
 			copied = copied or point.is_equal_approx(points[0] - Vector3(0.0, 0.32, 0.0))
-		# R.3 P3: the slit the land leaves under the floor's wandering edge is closed by the soil skirt hung from that edge
-		# (SoilSkirt), not by a copy of the floor laid 0.32 under it (tests/soil_skirt_smoke.gd).
 		check(not copied, "and its floor lays no copy of itself under it: the soil skirt closes the slit the land leaves")
 		var skirt: MeshInstance3D = view.get_node_or_null("Ground/" + SoilSkirt.NAME) as MeshInstance3D
 		check(skirt == null or skirt.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 			"and its soil skirt, where it has one, casts no shadow")
-		# Cut (step 2b): "The river's north bank is lit as the field's slope running down to it" (bank_slopes.y > 0.05). The
-		# bank slope was read off the field's relief (MapTerrain.bank_profile(), TerrainFacts.relief_of()), which is empty for
-		# a whole-cell room on the world's storey 0 (its floor is the grid's), so the slope is 0 there. Open question for the
-		# bank lighting if the grid's slope across a river should still light the bank (report of tests g4).
-	# The Water beside the Bridge over the Water runs on into the river under it, not up to the deck.
 	if catalogue.rooms.has("2465") and catalogue.rooms.has("2434") and layout.cell_of("2434") == layout.cell_of("2466"):
 		var beside: PackedFloat32Array = MapElevation.controls(catalogue, "2465")
 		check(beside.is_empty() or absf(beside[3]) < 0.5,
 			"The water beside the bridge keeps its level, not the deck's %.1f: %s" % [layout.ground.room_floor("2434") - layout.ground.room_floor("2465"), str(beside)])
-	# A floor opens under a miniature standing on it, and not over one under it: A Riverbank's smial.
 	if catalogue.rooms.has("18121"):
 		check(MapTerrain.inner_floors(catalogue, "18121").is_empty(), "A Riverbank's floor stays whole over the smial under it")
 	for id: String in catalogue.rooms:
@@ -226,24 +187,23 @@ func check_wet_ground() -> void:
 			inside = inside and Rect2(-8.1, -8.1, 16.2, 16.2).encloses(hole)
 		check(inside, "The floor of %s opens only within itself, under the miniature on it: %s" % [id, str(holes)])
 		break
-	# The land lit as the rooms are, in their colours.
 	for frame: int in range(3):
 		await process_frame
 	var light: Dictionary = app.lighting.flat_light()
 	var environment: Environment = app.lighting.environment
 	var ambient: Color = environment.ambient_light_color.srgb_to_linear() * environment.ambient_light_energy
 	check((light["ambient"] as Vector3).is_equal_approx(Vector3(ambient.r, ambient.g, ambient.b)), "The land's light is the rooms' ambient light")
-	# Forward+ and Mobile light a room in one pass: the land never adds the sun's apart (world_surface.gdshaderinc).
 	check(RenderPath.srgb_output() or is_zero_approx(float(light["split"])),
 		"On %s the sun is not drawn in a pass of its own: split %s" % [RenderPath.method(), str(light["split"])])
 	if not app.world_terrain.materials.is_empty() and app.world_terrain.visible:
 		var land: ShaderMaterial = app.world_terrain.materials[0]
 		check(is_equal_approx(float(land.get_shader_parameter("lit_share")), 1.0) and (land.get_shader_parameter("lit_ambient") as Vector3).is_equal_approx(light["ambient"]),
 			"and the land is drawn in it")
-	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/runtime/world/shaders/world_terrain_body.gdshaderinc"]:
+	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/runtime/world/shaders/world_terrain_body.gdshaderinc",
+			"res://src/runtime/world/shaders/land_finish.gdshaderinc"]:
 		var code: String = (load(path) as ShaderInclude).code if path.ends_with("inc") else (load(path) as Shader).code
 		check(not code.contains("vec3(-0.55") and not code.contains("shade_from"), "%s keeps no slope light of its own" % path.get_file())
-	var land_code: String = (load("res://src/runtime/world/shaders/world_terrain_body.gdshaderinc") as ShaderInclude).code
+	var land_code: String = (load("res://src/runtime/world/shaders/land_finish.gdshaderinc") as ShaderInclude).code
 	check(not land_code.contains("lit_as_rooms(color, vec3(0.0, 1.0, 0.0))"), "The land takes the sun on its slope's own normal, as a room's slope does")
 	var field_patch: Dictionary = app.overlay.data.get("terrain", {}).get("FIELD", {})
 	if field_patch.has("ground_color"):
@@ -251,35 +211,23 @@ func check_wet_ground() -> void:
 			"The land's grass is a field's own colour")
 	print("wet ground: bog %s, river %s, bank slopes %s" % [str(bog[4]), str(kinds), str(MapTerrain.bank_slopes(catalogue, app.window.views.get("2398")))])
 
-## A room's nine controls (MapElevation.controls()), zeros where its ground is level.
 func nine(id: String) -> PackedFloat32Array:
 	var lift: PackedFloat32Array = MapElevation.controls(app.catalogue, id)
 	if lift.size() < 9:
 		lift = PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 	return lift
 
-## How far apart two rooms' grounds stand where they meet, at the middle of the side they share and at its two
-## ends, in world units: the most of the three. `side` is `id`'s, with `other` across it.
 func side_gap(id: String, side: int, other: String) -> float:
 	var layout: MapLayout = app.layout
 	var ours: PackedFloat32Array = nine(id)
 	var theirs: PackedFloat32Array = nine(other)
 	var facing: int = (side + 2) % 4
-	# The corners at the ends of each side, west to east along north and south, north to south along west and
-	# east, in the nine's order after the sides: NW 5, NE 6, SE 7, SW 8.
 	var ends: Array = [[5, 8], [5, 6], [6, 7], [8, 7]]
 	var gap: float = absf(layout.ground.room_floor(id) + ours[1 + side] - layout.ground.room_floor(other) - theirs[1 + facing])
 	for k: int in range(2):
 		gap = maxf(gap, absf(layout.ground.room_floor(id) + ours[int(ends[side][k])] - layout.ground.room_floor(other) - theirs[int(ends[facing][k])]))
 	return gap
 
-## The river run under a bridge (MapLayout.place_under_bridges()) meets the water on its course either side of it
-## without a step, whether that water is open or shallows (MapLayout.facing_in()). At the Nen-i-Sul bridge the
-## ford south of it (5002, shallows) took the deck, the first room of the bridge's cell, for its neighbour and
-## climbed 1.97 to meet it where the river's side stayed at the water, 2.0 under the deck ("water flowing up is
-## still present"); the bend north of it (4989) drew the deck's ground, a road's taken for grass, as a bank across
-## its water under the deck, and lit it as a slope; and with no FLOW exit on the river the land ran the water under
-## the deck north, back towards the river's source (4979, north-west of the bridge), and the bend into its bank.
 func check_under_bridge() -> void:
 	var layout: MapLayout = app.layout
 	var catalogue: MapCatalogue = app.catalogue
@@ -287,11 +235,19 @@ func check_under_bridge() -> void:
 	var met: int = 0
 	var worst: float = 0.0
 	var worst_at: String = ""
+	var off_deck: PackedStringArray = []
 	for id: String in catalogue.rooms:
-		if LayoutLand.under_bridge(layout, id).is_empty():
+		if LandRead.under_bridge(layout, id).is_empty():
 			continue
 		rivers += 1
 		var bank: int = LayoutLand.bank_side(layout, id)
+		var bridge: String = LandRead.under_bridge(layout, id)
+		var ends: Array[int] = []
+		for side: int in range(4):
+			if not ExitRule.of_room(layout.rooms, bridge, MapLayout.HORIZONTAL[side]).is_empty():
+				ends.append(side)
+		if not ends.is_empty() and not bank in ends:
+			off_deck.append("%s under %s: side %d, its ways in %s" % [id, bridge, bank, ends])
 		for side: int in [(bank + 1) % 4, (bank + 3) % 4]:
 			for other: String in layout.beside(id, side):
 				if not layout.water(other):
@@ -303,25 +259,17 @@ func check_under_bridge() -> void:
 					worst_at = "%s-%s" % [id, other]
 				break
 	check(rivers > 0 and met > 0, "The map has rivers run under bridges, with water on their courses: %d, %d" % [rivers, met])
-	# Cut (step 2b): "Every river under a bridge meets the water either side of it on its course without a step" read the
-	# second solver's easing (MapElevation.controls() of the rooms either side, side_gap()) and the place_under_bridges()
-	# settle. Both are gone: nothing in the world is eased and the river under a bridge is settled by the bake
-	# (tools/world_bake.py settle_surface(), step 3), which has its own check there. On today's coarse data the river
-	# stands on its land. `worst` is not asserted.
+	check(off_deck.is_empty(), "A river's bank side is a way in of the bridge over it, the end its deck runs to (MAPEDIT.1376): %s" % [off_deck])
 	for id: String in ["5375", "5012", "5002", "4989"]:
 		if not catalogue.rooms.has(id):
 			print("under a bridge: the Nen-i-Sul bridge is not on this map; not checked")
 			return
-	check(LayoutLand.under_bridge(layout, "5375") == "5012", "Under the Nen-i-Sul Bridge runs under the bridge")
-	# Cut (step 2b): "The ford's water meets the river under the deck at the river's level" and "No step along the river's
-	# sides with the water north and south of it" were the same easing (side_gap() over MapElevation.controls()), and the
-	# deck level (floor_of("5012")): the settle is the bake's now (step 3), not the client's.
-	var water_kind: int = GroundEdges.TYPES["WATER"]
-	var bend: PackedColorArray = GroundEdges.cell_grounds(catalogue, app.overlay, "4989")
-	var shallows: PackedColorArray = GroundEdges.cell_grounds(catalogue, app.overlay, "5002")
+	check(LandRead.under_bridge(layout, "5375") == "5012", "Under the Nen-i-Sul Bridge runs under the bridge")
+	var water_kind: int = GroundKinds.TYPES["WATER"]
+	var bend: PackedColorArray = catalogue.layout.ground.cell_grounds("4989")
+	var shallows: PackedColorArray = catalogue.layout.ground.cell_grounds("5002")
 	check(bend.size() == 9 and int(bend[7].a + 0.5) - 1 == water_kind, "The bend north of the bridge is told the river's water under the deck, not the deck's ground")
 	check(shallows.size() == 9 and int(shallows[1].a + 0.5) - 1 == water_kind, "and so is the ford south of it")
-	# The way the water runs: south, down the river from its source.
 	for id: String in ["4989", "5375", "5002"]:
 		var flow: Vector2 = WaterFlow.flow(catalogue, id)
 		check(flow.y > 0.1, "%s runs down the river, south through the bridge, not back up it: %s" % [id, str(flow)])
@@ -333,10 +281,6 @@ func check_under_bridge() -> void:
 	print("under a bridge: %d rivers, worst step %.3f at %s; flows 4989 %s, 5375 %s, 5002 %s" % [rivers, worst, worst_at,
 		str(WaterFlow.flow(catalogue, "4989")), str(WaterFlow.flow(catalogue, "5375")), str(WaterFlow.flow(catalogue, "5002"))])
 
-## The Lórien Surroundings are ordinary country (data/overlays/regions.json, the vales of the Anduin): only Lórien
-## itself, the Golden Wood, has a ground of its own. Given Lórien's region, all 1,644 of their rooms -- fields, woods,
-## mountains and rivers from the foot of the Misty Mountains to the Anduin -- took its gold ground, the rectangle east
-## of the Redhorn Pass in the pass captures (TODO 1.19).
 func check_lorien() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
@@ -348,7 +292,6 @@ func check_lorien() -> void:
 		if not counts.has(area):
 			continue
 		counts[area] += 1
-		# A natural place resolves as its land's terrain (PlaceFloor, 6e2dd559d), so its usual ground is that terrain's.
 		var terrain: String = PlaceFloor.terrain_of(catalogue, id)
 		var usual: String = str((terrains.get(terrain, {}) as Dictionary).get("ground_color", ""))
 		if str(overlay.resolve(catalogue, id).get("ground_color", usual)) != usual:
@@ -360,24 +303,11 @@ func check_lorien() -> void:
 		% [own_ground["the Lorien Surroundings"], counts["the Lorien Surroundings"]])
 	check(own_ground["Lorien"] > counts["Lorien"] / 2, "and Lórien keeps its gold: %d of %d rooms" % [own_ground["Lorien"], counts["Lorien"]])
 
-## Where a river's room meets a room of land or shallows, the bank it draws of that room is drawn as that room draws
-## itself (TODO 1.19: the straight line along the south side of the Ford over the Nen-i-Sul, 5002, and the shade step
-## where the wood north of 270 meets the bank the river draws of it). Across every such side on the map the inputs of
-## terrain.gdshader agree: the ground the river's nine grounds give the side is the one that room lays, of the kind it
-## is drawn as (GroundEdges.cell_grounds(), blend_ground(), ground_type()); a room of shallows there draws its stream's
-## channel up to the side, with open water across it, which the river runs on (stream_channel()); and the slope and
-## the shade the bank takes on at the middle and at the ends of the side are that room's shaped floor's there, its
-## normals and its UV2 (MapTerrain.bank_profile(), relief_mesh()). The banks two rooms of a river draw of two rooms of
-## land beside each other meet at one slope where those meet, where the ground runs on between them. Beneath the
-## Wooden Bridge (765), under the Old Sturdy Bridge, is drawn as shallows, which the Nan Duin either side runs on
-## through; bridges over water lay it at the water beside them (MapTerrain.build()).
-## Whether a room is a bridge's deck over water of its own: a span among its props, over water, and no river room
-## placed under it (the bridges of the check at this function's end).
 func deck_over_water(id: String) -> bool:
-	if not LayoutLand.river_under(app.layout, id).is_empty() or not MapPresentation.over_water(app.catalogue, id) or MapPresentation.over_lava(app.catalogue, id):
+	if not MapLayout.river_under(app.layout, id).is_empty() or not MapPresentation.over_water(app.catalogue, id) or MapPresentation.over_lava(app.catalogue, id):
 		return false
 	for prop: String in app.overlay.room_props(app.catalogue, id):
-		if MapOverlay.is_span(RoomProps.kind_of(prop)):
+		if MapOverlay.is_span(PropNames.kind_of(prop)):
 			return true
 	return false
 
@@ -398,9 +328,9 @@ func check_river_banks() -> void:
 	var meshes: Dictionary[String, Array] = {}
 	for id: String in catalogue.rooms:
 		if not catalogue.field(id, "terrain", "") in ["WATER", "RAPIDS"] or layout.frame_of(id) != MapLayout.WORLD \
-				or layout.dims_of(id) != Vector2.ONE or not MapElevation.whole_cells(layout, id):
+				or layout.dims_of(id) != Vector2.ONE or not ElevationRead.whole_cells(layout, id):
 			continue
-		var cells: PackedColorArray = GroundEdges.cell_grounds(catalogue, overlay, id)
+		var cells: PackedColorArray = catalogue.layout.ground.cell_grounds(id)
 		if cells.size() != 9:
 			continue
 		rivers += 1
@@ -410,28 +340,25 @@ func check_river_banks() -> void:
 		for side: int in range(4):
 			var across: Color = cells[[3, 1, 5, 7][side]]
 			var kind: int = int(across.a + 0.5) - 1
-			if across.a < 0.5 or kind in GroundEdges.WATER_TYPES:
+			if across.a < 0.5 or kind in GroundKinds.WATER_TYPES:
 				continue
-			var other: String = LayoutLand.facing_in(layout, id, layout.beside(id, side))
-			if other.is_empty() or layout.dims_of(other) != Vector2.ONE or not MapElevation.whole_cells(layout, other):
+			var other: String = LandRead.facing_in(layout, id, layout.beside(id, side))
+			if other.is_empty() or layout.dims_of(other) != Vector2.ONE or not ElevationRead.whole_cells(layout, other):
 				continue
 			sides += 1
 			var facing: int = (side + 2) % 4
-			# The ground: the one that room lays, of the kind its floor is drawn as.
-			var own: Array = GroundEdges.blend_ground(catalogue, overlay, other)
+			var own: Array = catalogue.layout.ground.blend_ground(other)
 			var expected := Color(0.0, 0.0, 0.0, 0.0)
 			if not own.is_empty():
 				var colour: Color = own[1]
 				expected = Color(colour.r, colour.g, colour.b, float(int(own[0]) + 1) + float(own[2]) * 0.4)
-			if not across.is_equal_approx(expected) or kind != GroundEdges.ground_type(catalogue, other):
+			if not across.is_equal_approx(expected) or kind != catalogue.layout.ground.ground_type(other):
 				ground_wrong.append("%s/%s %s: %s against %s" % [id, Grid.SIDES[side], other, str(across), str(expected)])
-			# A stream's channel reaches the side from that room, with open water across it.
-			if kind == GroundEdges.TYPES["SHALLOW"]:
+			if kind == GroundKinds.TYPES["SHALLOW"]:
 				var edges: Vector4 = MapPresentation.water_edges(catalogue, other)
 				var kinds: Vector4 = MapPresentation.water_kinds(catalogue, other)
 				if edges[facing] < 0.5 or kinds[facing] < 1.5:
 					channel_wrong.append("%s/%s %s" % [id, Grid.SIDES[side], other])
-			# The slope and the shade, against that room's own floor: its normals and its UV2 at the side.
 			if not meshes.has(other):
 				var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, other)
 				meshes[other] = [relief, MapTerrain.relief_mesh(relief, [], 0.0, MapTerrain.raise_controls(catalogue, other)) if not relief.is_empty() else null]
@@ -444,8 +371,6 @@ func check_river_banks() -> void:
 				var slope: float = 0.0
 				var shade: float = 0.0
 				if mesh == null and relief.is_empty() and TerrainFacts.grid_floor(layout, other):
-					# A floor of the grid (height-field step 2b) has no relief: its slope at the side is the ground's, read a step either
-					# way of the side as the bank reads it, and its shade the ground's height over its floor there.
 					var origin := Vector2(layout.cell_of(other).x * Grid.SIZE, -layout.cell_of(other).y * Grid.SIZE)
 					var here: Vector2 = origin + outward * 8.0 + along * [0.0, -8.0, 8.0][k]
 					slope = (layout.ground.at(here.x - outward.x, here.y - outward.y) - layout.ground.at(here.x + outward.x, here.y + outward.y)) / 2.0
@@ -456,7 +381,7 @@ func check_river_banks() -> void:
 					var normal: Vector3 = (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)[index]
 					var gradient := Vector2(-normal.x / normal.y, -normal.z / normal.y)
 					slope = -gradient.dot(outward)
-					shade = (arrays[Mesh.ARRAY_TEX_UV2] as PackedVector2Array)[index].x if relief.size() >= TerrainFacts.LIFT_AT + 9 \
+					shade = (arrays[Mesh.ARRAY_TEX_UV2] as PackedVector2Array)[index].x if relief.size() >= ReliefMaths.LIFT_AT + 9 \
 						else (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)[index].y
 				var given_slope: float = (profile["slopes"] as Array)[k][side]
 				var given_shade: float = (profile["shades"] as Array)[k][side]
@@ -471,8 +396,6 @@ func check_river_banks() -> void:
 	check(channel_wrong.is_empty(), "Shallows across a river's side run their stream's channel up to it: %d wrong, %s" % [channel_wrong.size(), str(channel_wrong.slice(0, 5))])
 	check(slope_worst < 0.02, "A river's bank takes on the slope of the floor across its side: worst %.3f at %s" % [slope_worst, slope_at])
 	check(shade_worst < 0.02, "and its shade: worst %.3f at %s" % [shade_worst, shade_at])
-	# Where two rooms of a river side by side have land across the same side, the banks meet at one slope at their
-	# shared corner, where the ground runs on between the two rooms of land.
 	var pairs: int = 0
 	var corner_worst: float = 0.0
 	var corner_at: String = ""
@@ -488,13 +411,12 @@ func check_river_banks() -> void:
 			if next.is_empty():
 				continue
 			for side: int in ([1, 3] if step == 2 else [0, 2]):
-				var mine: String = LayoutLand.facing_in(layout, id, layout.beside(id, side))
-				var theirs: String = LayoutLand.facing_in(layout, next, layout.beside(next, side))
-				# Where the ground runs on between them, and each comes down to its river rather than standing over it at a face.
+				var mine: String = LandRead.facing_in(layout, id, layout.beside(id, side))
+				var theirs: String = LandRead.facing_in(layout, next, layout.beside(next, side))
 				var land_here: Color = nines[id][[3, 1, 5, 7][side]]
 				var land_there: Color = nines[next][[3, 1, 5, 7][side]]
-				if land_here.a < 0.5 or land_there.a < 0.5 or int(land_here.a + 0.5) - 1 in GroundEdges.WATER_TYPES \
-						or int(land_there.a + 0.5) - 1 in GroundEdges.WATER_TYPES:
+				if land_here.a < 0.5 or land_there.a < 0.5 or int(land_here.a + 0.5) - 1 in GroundKinds.WATER_TYPES \
+						or int(land_there.a + 0.5) - 1 in GroundKinds.WATER_TYPES:
 					continue
 				if mine.is_empty() or theirs.is_empty() or not theirs in layout.beside(mine, step) \
 						or not MapElevation.continuous(catalogue, mine, step, theirs) \
@@ -504,25 +426,12 @@ func check_river_banks() -> void:
 				var there: float = ((profiles[next]["slopes"] as Array)[1] as Vector4)[side]
 				if is_zero_approx(here) and is_zero_approx(there):
 					continue
-				# Not where the river itself steps down between the two (a fall), nor where a room of land shares its cell with
-				# a bridge's deck (MapLayout.facing_in()): the four floors round the corner are not one ground there.
-				if absf(layout.ground.room_floor(id) - layout.ground.room_floor(next)) > 1.0 or not LayoutLand.under_bridge(layout, mine).is_empty() \
-						or not LayoutLand.under_bridge(layout, theirs).is_empty():
+				if absf(layout.ground.room_floor(id) - layout.ground.room_floor(next)) > 1.0 or not LandRead.under_bridge(layout, mine).is_empty() \
+						or not LandRead.under_bridge(layout, theirs).is_empty():
 					continue
-				# Nor where one of the two rooms across is itself a bridge's deck over water (a span, over water: its floor is
-				# the deck and its ground the water sunk under it, MapTerrain.build()): a deck's hollow beside a bank is not
-				# one ground either. Found on the Misty block's relief land (2026-10-02): Hastily Built Bridge over a River
-				# (7619, SHALLOW, between the Bruinen's two branches) beside Steppes (7620), under the river rooms north and
-				# south of them, by 1.05 and 1.16. On main's land those two corners were never counted: the river rooms
-				# stood 1.04 and 3.8 apart there, which the fall's exclusion above takes out; the reading stands them 0.3
-				# apart, as a river runs.
 				if deck_over_water(mine) or deck_over_water(theirs):
 					channel_corners += 1
 					continue
-				# Nor where one of the two rooms across is a room of a space laid on the world's cells: a perch's foot since the
-				# perches stand over their foot (cb1cf1b9d, 2026-10-09; Landing in the Forest, 119475, under Small Flet, by the
-				# Celebrant 21449) lies at its miniature's level floor, with no controls of the land (MapElevation.controls() []),
-				# and its bank takes that floor's slope (held above); the room of the world beside it has its own.
 				if layout.space_of(mine) != MapLayout.WORLD or layout.space_of(theirs) != MapLayout.WORLD:
 					spaced_corners += 1
 					continue
@@ -533,38 +442,28 @@ func check_river_banks() -> void:
 					corner_worst = absf(here - there)
 					corner_at = "%s-%s %s (%s and %s, their grounds %s and %s): %.3f against %.3f" % [id, next, Grid.SIDES[side], mine, theirs,
 						str(MapElevation.controls(catalogue, mine)), str(MapElevation.controls(catalogue, theirs)), here, there]
-	# Cut (step 2b): "The banks of two rooms of a river meet at one slope" counted corners where both rooms across the river
-	# had a bank slope read off their relief (bank_profile()); a whole-cell room on the world's storey 0 has no relief, so
-	# no corner has a slope and none is counted (0 pairs). The grid is one surface, so the banks meet by construction.
 	print("river banks: %d corners held, %d left out at a bridge's deck over water, %d at a room of a space, worst %.3f" % [pairs, channel_corners, spaced_corners, corner_worst])
-	# The ford south of the Nen-i-Sul bridge, and the wood north of 270.
 	if catalogue.rooms.has("5003") and catalogue.rooms.has("5002"):
-		var bend: PackedColorArray = GroundEdges.cell_grounds(catalogue, overlay, "5003")
-		check(bend.size() == 9 and int(bend[1].a + 0.5) - 1 == GroundEdges.TYPES["SHALLOW"] and MapPresentation.water_edges(catalogue, "5002").w > 0.5,
+		var bend: PackedColorArray = catalogue.layout.ground.cell_grounds("5003")
+		check(bend.size() == 9 and int(bend[1].a + 0.5) - 1 == GroundKinds.TYPES["SHALLOW"] and MapPresentation.water_edges(catalogue, "5002").w > 0.5,
 			"The bend south of the ford draws the ford's shallows as its bank, whose channel reaches it")
 	if catalogue.rooms.has("270") and catalogue.rooms.has("710"):
 		var profile: Dictionary = profiles.get("270", {})
-		# Over 0.5 while the wood rose to its side as a terrace (MapElevation.lift_at(), until the rivers package of 2026-09-30).
-		# Cut (step 2b): "The Nan Duin at 270 draws the wood north of it as a bank as steep as the wood's floor" read the wood
-		# 710's relief for the bank slope (bank_profile()); the wood's floor is the grid's now and has no relief, so the slope is 0.
 		pass
-	# Beneath the Wooden Bridge, under the Old Sturdy Bridge, is shallows the river runs on through.
-	if catalogue.rooms.has("765") and LayoutLand.under_bridge(layout, "765") == "184":
-		check(GroundEdges.ground_type(catalogue, "765") == GroundEdges.TYPES["SHALLOW"], "Beneath the Wooden Bridge is drawn as shallows")
+	if catalogue.rooms.has("765") and LandRead.under_bridge(layout, "765") == "184":
+		check(catalogue.layout.ground.ground_type("765") == GroundKinds.TYPES["SHALLOW"], "Beneath the Wooden Bridge is drawn as shallows")
 		for river: String in ["284", "285"]:
-			var nine: PackedColorArray = GroundEdges.cell_grounds(catalogue, overlay, river)
+			var nine: PackedColorArray = catalogue.layout.ground.cell_grounds(river)
 			var towards: int = 5 if river == "284" else 3
-			check(nine.size() == 9 and int(nine[towards].a + 0.5) - 1 == GroundEdges.TYPES["SHALLOW"],
+			check(nine.size() == 9 and int(nine[towards].a + 0.5) - 1 == GroundKinds.TYPES["SHALLOW"],
 				"and the Nan Duin at %s draws it so, running on into its channel" % river)
-	# A bridge over water lays it at the level of the water beside it, under its deck: built, the four standing
-	# highest over their water (8088 by 10.4 at a fixed 0.6 under the deck).
 	var standing: Array = []
 	for id: String in catalogue.rooms:
-		if layout.frame_of(id) != MapLayout.WORLD or not LayoutLand.river_under(layout, id).is_empty() or not is_nan(layout.deck_water(id)):
+		if layout.frame_of(id) != MapLayout.WORLD or not MapLayout.river_under(layout, id).is_empty() or not is_nan(layout.deck_water(id)):
 			continue
 		var spans: bool = false
 		for prop: String in overlay.room_props(catalogue, id):
-			spans = spans or MapOverlay.is_span(RoomProps.kind_of(prop))
+			spans = spans or MapOverlay.is_span(PropNames.kind_of(prop))
 		if not spans or MapPresentation.over_lava(catalogue, id) or not MapPresentation.over_water(catalogue, id):
 			continue
 		var beside: float = MapTerrain.water_beside(catalogue, id)
@@ -579,8 +478,6 @@ func check_river_banks() -> void:
 		await settle_scene()
 		var view: MapRoomView = app.window.views.get(id, null)
 		var sheet: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") if view != null else null
-		# Where the surface owns the deck's cell the land runs on under the bridge and the reaches draw its water: no floor
-		# is laid under the deck (GroundHeight.land_under_deck(), root B of d77c00449, 2026-10-18).
 		if layout.ground.land_under_deck(id):
 			under_deck.append(id)
 			if sheet != null:
@@ -591,9 +488,6 @@ func check_river_banks() -> void:
 	print("river banks: %d rooms, %d sides, slope worst %.3f, shade worst %.3f, %d corners worst %.3f; %d bridges (built over the land, no floor under the deck: %s)" % [
 		rivers, sides, slope_worst, shade_worst, pairs, corner_worst, bridges, under_deck])
 
-## A river's course (MapTerrain.course_sides()), on a map of its own: a river round a field, running into a ford and out
-## of it, turning at the corners, ending in a pool at either end, and a pond two rooms by two, which is no course. Rows
-## north first; each room's `course` as west, north, east, south: 1 the course's next room across, 2 other water.
 func check_course_fixture() -> void:
 	var rows: Array[String] = [
 		".........",
@@ -621,19 +515,13 @@ func check_course_fixture() -> void:
 	}
 	var wrong: Array[String] = []
 	for id: String in expected:
-		var found: Vector4 = MapTerrain.course_sides(map, overlay, id)
+		var found: Vector4 = MapTerrain.course_sides(map, id)
 		if not found.is_equal_approx(expected[id]):
 			wrong.append("%s %s, not %s" % [id, str(found), str(expected[id])])
 	check(wrong.is_empty(), "A river's course is told from a pond on a map of its own: %s" % str(wrong))
 	var broken: Array[String] = course_mirror(map, overlay, map.rooms.keys())
 	check(broken.is_empty(), "and two rooms of a course say so of each other: %s" % str(broken))
 
-## The rooms among `ids` whose course says the room across a side is the course's next room while that room does not
-## say so back, or the other way round: the two draw the river across their side in one width only if both do.
-## The rivers package (2026-09-30): a room of water alone is a pool, or a creek's run where its words say so, and a pond
-## of shallows alone the land round its pool (WaterRooms.pool_shape(), marshiness()); a room's ground on land sloping evenly
-## is one even slope, with no level middle and no step to the next room (MapElevation.lift_at()); a room's shade for its
-## raising runs on across its sides (MapTerrain.raise_controls()).
 func check_rivers_package() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var shapes: Dictionary = {"5939": 2.0, "105527": 1.0, "2187": 1.0, "5375": 0.0, "5524": 0.0}
@@ -642,7 +530,7 @@ func check_rivers_package() -> void:
 			var shape: Vector4 = WaterRooms.pool_shape(catalogue, app.overlay, id)
 			check(is_equal_approx(shape.x, shapes[id]), "%s is drawn as %s, not %.0f (0 none, 1 a pool, 2 a creek's run)" % [id, str(shape), shapes[id]])
 	if catalogue.rooms.has("2187"):
-		check(is_equal_approx(GroundEdges.marshiness(catalogue, "2187"), 0.2), "A Pond (2187) is the land round its pool, not a marsh")
+		check(is_equal_approx(catalogue.layout.ground.marshiness("2187"), 0.2), "A Pond (2187) is the land round its pool, not a marsh")
 	var pools: int = 0
 	var runs: int = 0
 	for id: String in catalogue.rooms:
@@ -653,32 +541,29 @@ func check_rivers_package() -> void:
 		runs += 1 if shape.x == 2.0 else 0
 	check(pools + runs > 5 and pools + runs < 400, "Rooms of water alone are few: %d pools, %d creeks' runs" % [pools, runs])
 	print("Rooms of water alone: %d pools, %d creeks' runs" % [pools, runs])
-	# Land rising 0.25 a unit eastwards through three rooms, and 0.1 southwards: the ground is that plane, every point.
 	var plane := PackedFloat32Array()
 	for at: Vector2 in [Vector2.ZERO, Vector2(-8, 0), Vector2(0, -8), Vector2(8, 0), Vector2(0, 8), Vector2(-8, -8), Vector2(8, -8), Vector2(8, 8), Vector2(-8, 8)]:
 		plane.append(at.x * 0.25 + at.y * 0.1)
 	var off_plane: float = 0.0
 	for step: int in range(81):
 		var at := Vector2(-9.0 + (step % 9) * 2.25, -9.0 + (step / 9) * 2.25)
-		off_plane = maxf(off_plane, absf(MapElevation.lift_at(plane, 0, at) - (at.x * 0.25 + at.y * 0.1)))
+		off_plane = maxf(off_plane, absf(ReliefMaths.lift_at(plane, 0, at) - (at.x * 0.25 + at.y * 0.1)))
 	check(off_plane < 0.0001, "Land sloping evenly is one even slope across a room: %.5f off it" % off_plane)
-	# A room between a river's bank 3 lower to the west and level land to the east neither dips nor humps.
 	var bank := PackedFloat32Array([0.0, -1.5, 0.0, 0.0, 0.0, -1.5, 0.0, 0.0, -1.5])
 	var lowest: float = 0.0
 	var highest: float = -1.0
 	for step: int in range(17):
-		var ground: float = MapElevation.lift_at(bank, 0, Vector2(-8.0 + step, 0.0))
+		var ground: float = ReliefMaths.lift_at(bank, 0, Vector2(-8.0 + step, 0.0))
 		lowest = minf(lowest, ground)
 		highest = maxf(highest, ground)
 	check(lowest >= -1.5001 and highest <= 0.0001, "Beside a bank the ground neither dips below it nor humps: %.3f to %.3f" % [lowest, highest])
-	# The shade of two rooms raised alike meets across their side, whatever the land under them.
 	var raised: int = 0
 	var worst_shade: float = 0.0
 	for id: String in catalogue.rooms:
-		if raised >= 200 or catalogue.layout.frame_of(id) != MapLayout.WORLD or not MapElevation.by_cell(catalogue.layout, id):
+		if raised >= 200 or catalogue.layout.frame_of(id) != MapLayout.WORLD or not ElevationRead.by_cell(catalogue.layout, id):
 			continue
 		var east: Array = catalogue.layout.beside(id, 2)
-		if east.is_empty() or not MapElevation.by_cell(catalogue.layout, str(east[0])):
+		if east.is_empty() or not ElevationRead.by_cell(catalogue.layout, str(east[0])):
 			continue
 		var mine: PackedFloat32Array = MapTerrain.raise_controls(catalogue, id)
 		var theirs: PackedFloat32Array = MapTerrain.raise_controls(catalogue, str(east[0]))
@@ -689,13 +574,9 @@ func check_rivers_package() -> void:
 		raised += 1
 	check(raised > 100 and worst_shade < 0.001, "The shade for how high rooms are raised meets across %d sides: worst %.4f" % [raised, worst_shade])
 
-## The review of 2026-09-30's terrain fault T9, and surface_at()'s dead entries, as counts over the map. T9: the sheets
-## over two rooms under water run on across their side (build_water_over(), the flows at their corners). (T3, hill country
-## coming down to the land, walked the plate floors the land retired: 5 sides of 3,500 rooms, none standing over; gone.)
 func check_review_terrain() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
-	# T9: the flows at the corners of two rooms under water sharing a side, as the sheet over each reads them.
 	var pairs: int = 0
 	var broken: int = 0
 	var ends: Array = [[0, 2], [0, 1], [1, 3], [2, 3]]
@@ -710,8 +591,6 @@ func check_review_terrain() -> void:
 				pairs += 1
 				var mine: Array[Vector2] = WaterFlow.corners(catalogue, id) if WaterFlow.field(catalogue).has(id) else MapTerrain.water_corners(catalogue, id)
 				var theirs: Array[Vector2] = WaterFlow.corners(catalogue, other) if WaterFlow.field(catalogue).has(other) else MapTerrain.water_corners(catalogue, other)
-				# Over 0.2 at UNDERWATER's own pace (WaterFlow.PACE, 0.45), and as much in proportion where the readings'
-				# current runs it faster (TODO Y.9): 0.2 apart in a torrent under the Anduin is no break.
 				for k: int in range(2):
 					var a: Vector2 = mine[ends[side][k]]
 					var b: Vector2 = theirs[facing[side][k]]
@@ -719,12 +598,7 @@ func check_review_terrain() -> void:
 						broken += 1
 						break
 	print("T9: %d sides between two rooms under water, %d whose sheets' flows differ by over 0.2 (in proportion to the pace) at an end" % [pairs, broken])
-	# One flow a room: 10 of 98 differed by more than 0.2 (29 at all, 2026-09-30). With the readings' paces (TODO Y.9) the
-	# torrents under the Anduin's whirlpool (41077-41082) and the Rushing Torrent (119476) run four times UNDERWATER's pace,
-	# and where two rooms' corners are read from different cells (rooms beside each other across a rectangle, not a cell)
-	# their mismatch grows with it: 2 to 4 break in proportion, against 2 to 3 without the paces (a probe, 2026-10-03).
 	check(pairs > 50 and broken <= 5, "The water over rooms under water runs on across their sides: %d of %d break" % [broken, pairs])
-	# A room under water builds its sheet with the flows at its corners.
 	for id: String in catalogue.rooms:
 		if catalogue.field(id, "terrain", "") != "UNDERWATER" or layout.frame_of(id) != MapLayout.WORLD:
 			continue
@@ -738,7 +612,6 @@ func check_review_terrain() -> void:
 			"The sheet over %s runs with the flows at its corners" % id)
 		view.free()
 		break
-	# surface_at() lets go of the rooms freed since they were built.
 	var dead: Array[Node3D] = []
 	for k: int in range(50):
 		var node := Node3D.new()
@@ -755,26 +628,18 @@ func check_review_terrain() -> void:
 func course_mirror(map: MapCatalogue, overlay: MapOverlay, ids: Array) -> Array[String]:
 	var found: Dictionary[String, Vector4] = {}
 	for id: Variant in ids:
-		# A room not of one whole cell (or beside one) blends by rectangles and has no course (course_kinds() is empty off
-		# MapElevation.by_cell()): nothing to agree with. 1384 Beneath a Large Bridge, a half cell on storey 0 since the
-		# step-4 story (docs/tasks/archive/height-field/night-2026-10-17.md item 19), across the river path's cell from 1375.
-		if GroundEdges.ground_type(map, str(id)) in GroundEdges.WATER_TYPES and MapElevation.by_cell(map.layout, str(id)):
-			found[str(id)] = MapTerrain.course_sides(map, overlay, str(id))
+		if map.layout.ground.ground_type(str(id)) in GroundKinds.WATER_TYPES and ElevationRead.by_cell(map.layout, str(id)):
+			found[str(id)] = MapTerrain.course_sides(map, str(id))
 	var broken: Array[String] = []
 	for id: String in found:
 		for side: int in range(4):
-			var other: String = GroundEdges.cell_room(map.layout, id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side])
-			# A river path's cell between two rooms is its own room's channel (LayoutLand.river_cell(): 8195's to 8196 since
-			# MAPEDIT.45 round 4), the room on both sides of it: nothing to agree with.
+			var other: String = map.layout.ground.cell_room(id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side])
 			if not found.has(other) or other == id:
 				continue
 			if (absf(found[id][side] - 1.0) < 0.01) != (absf(found[other][(side + 2) % 4] - 1.0) < 0.01):
 				broken.append("%s/%s %s" % [id, Grid.SIDES[side], other])
 	return broken
 
-## On the map: how many rooms of open water are on a river's course, each pair of rooms either side of a side agreeing, the
-## Nen-i-Sul under its bridge running on north and into the ford south, the Bruinen above the ford at 6283 the same, a lake
-## and the Gulf of Lhun no course; and a room's floor is given its course, and a ford's is lit as the land comes down to it.
 func check_courses() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = app.layout
@@ -782,9 +647,9 @@ func check_courses() -> void:
 	var courses: int = 0
 	var started: int = Time.get_ticks_usec()
 	for id: String in catalogue.rooms:
-		if layout.frame_of(id) == MapLayout.WORLD and GroundEdges.ground_type(catalogue, id) in GroundEdges.WATER_TYPES:
+		if layout.frame_of(id) == MapLayout.WORLD and catalogue.layout.ground.ground_type(id) in GroundKinds.WATER_TYPES:
 			ids.append(id)
-			if MapTerrain.course_sides(catalogue, app.overlay, id) != Vector4.ZERO:
+			if MapTerrain.course_sides(catalogue, id) != Vector4.ZERO:
 				courses += 1
 	var took: float = (Time.get_ticks_usec() - started) / 1000.0
 	check(courses > 800 and courses < ids.size() - 200, "Most of the map's open water is on a river's course, not all: %d of %d" % [courses, ids.size()])
@@ -793,7 +658,7 @@ func check_courses() -> void:
 	var spots: Dictionary = {"5375": Vector4(0, 1, 0, 2), "6283": Vector4(0, 1, 0, 2), "12153": Vector4.ZERO, "104376": Vector4.ZERO}
 	for id: String in spots:
 		if catalogue.rooms.has(id):
-			var found: Vector4 = MapTerrain.course_sides(catalogue, app.overlay, id)
+			var found: Vector4 = MapTerrain.course_sides(catalogue, id)
 			check(found.is_equal_approx(spots[id]), "%s's course is %s, not %s" % [id, str(found), str(spots[id])])
 	if catalogue.rooms.has("5375") and catalogue.rooms.has("5002"):
 		app.navigator.confirm_room("5375", true)
@@ -810,22 +675,9 @@ func check_courses() -> void:
 			"The ford south of it is lit as the land across comes down to it, where its floor is level")
 	print("courses: %d of %d rooms of open water, %.0f ms to tell them all" % [courses, ids.size(), took])
 
-## Closed sides of open country are bands across the edge (MapRoomView.build_band()): the Shire's grassy field under a
-## raised neighbour (2548, rock west, east and north since Y.2's readings), the Ettenmoors' wild forest (7385, hedges on
-## hillsides), the bottom of the Tower Hills' ravine (113164, rock), the foot of the Redhorn Pass (119546), the Hedge-trail
-## (5055, a hedge on level ground), the Hills of Scary (2549, rock), Hollin Road's bank on the river (12641) and the Track
-## Bordering a Forest (592, its east hedge on the slope up into the forest, 602), with the rooms across. Every closed rock or hedge side of them is a band: each of its pieces lies on the ground under it, its own
-## room's or the room's across (its lowest point within 0.1 of it, the base of a leaning piece nowhere off it by more than
-## 0.1, a tree upright), shows over it, and reaches no further from the edge than BAND_LINE_MOST (its line wanders, Y.2b);
-## no flat stone lies on a slope (FIX.20's shelves); nothing stands on a way up or down. Where land is across, the band
-## runs into both rooms, and the room across builds the same pieces at the same places. Along the edge its standing
-## pieces leave no gap of more than 0.3; a hedge side on a hillside at three places or more (steep, or the ground falling
-## across the band by BAND_HILL_DROP, MapRoomView.band_hill_at()) is a wooded slope of trees, and the
-## hedge on level ground has none; the rock sides have boulders over 2.2 high here and there.
 const BAND_ROOMS: Array[String] = ["2548", "7385", "113164", "119546", "5055", "2549", "12641", "104185", "103124", "592"]
 const GENTLE_HEDGE: String = "5055"
 
-## The pieces of one side's band in the room's frame: {"mesh", "at", "role", "piece"}.
 static func band_pieces(view: MapRoomView, side: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for child: Node in view.wall_groups[side].get_children():
@@ -849,7 +701,6 @@ func check_bands() -> void:
 					ids.append(other)
 	for id: String in ids:
 		var view := MapRoomView.new()
-		# As the window builds it (MapWindow.create_room()): a miniature's room drawn in the world (103124) level.
 		view.miniature = app.layout.realised(id)
 		root.add_child(view)
 		view.build_map_room(app.catalogue, app.overlay, id)
@@ -865,8 +716,6 @@ func check_bands() -> void:
 	var worst_off: float = 0.0
 	var widest: float = 0.0
 	var band_gaps: Array[String] = []
-	# A room the surface owns bands no side (R2, FEAT.62 C 483c77d23, 2026-10-18): the land's relief is its border and the
-	# accents along it are RoomBorders.build_land_border()'s, held by borders_smoke. Its sides are only checked to build no band.
 	var surfaced: Array[String] = []
 	var surfaced_banded: Array[String] = []
 	for id: String in BAND_ROOMS:
@@ -881,7 +730,6 @@ func check_bands() -> void:
 			var kind: String = view.boundary_styles[side]
 			var mine: Array[Dictionary] = band_pieces(view, side)
 			if view.open_sides[side]:
-				# A side with a way out or a door: its band keeps the way through clear (MapRoomView.build_band()).
 				if not mine.is_empty():
 					var door: bool = Grid.SIDES[side] in view.doors
 					var half: float = RoomBands.BAND_DOOR_GAP if door else RoomBands.BAND_WIDE_GAP if view.wide_sides[side] \
@@ -907,7 +755,6 @@ func check_bands() -> void:
 			var other: MapRoomView = built.get(str(beside[0]), null) if beside.size() == 1 else null
 			var rise: float = app.layout.ground.room_floor(other.id) - app.layout.ground.room_floor(id) if other != null else 0.0
 			var steep: int = 0
-			# Where the ground falls across the band by BAND_HILL_DROP or more, a hillside (MapRoomView.band_hill_at()).
 			var hills: int = 0
 			for step: int in range(15):
 				var edge_at: Vector3 = normal * 8.0 + axis * (-7.0 + step)
@@ -945,8 +792,6 @@ func check_bands() -> void:
 					check(up.dot(Vector3.UP) > 0.999, "Room %s side %d: %s stands upright: %s" % [id, side, name, up])
 					trees += 1 if role == "tree" else 0
 				else:
-					# The base, as the room set it (MapRoomView.base_ground()): the plane through the bottom of the piece's bounds
-					# across its up, round it out to a quarter of its extent, nowhere over the ground by more than 0.1.
 					var reach: float = maxf(box.size.dot(axis), box.size.dot(across_axis)) * 0.25
 					var foot: Vector3 = at * Vector3(0.0, mesh.get_aabb().position.y, 0.0)
 					var off: float = -INF
@@ -957,36 +802,28 @@ func check_bands() -> void:
 				if str(piece["piece"]) in RoomBands.BAND_FLAT:
 					var slope: float = RoomGroundFrame.ground_slope(view, at.origin, axis, across_axis).length()
 					check(slope <= RoomBands.SLOPED_BANK + 0.05, "Room %s side %d: flat %s lies on gentle ground: %.2f" % [id, side, name, slope])
-				# How far it reaches from the edge, either way.
 				var edge: float = (normal * 8.0).dot(across_axis)
 				var far: float = maxf(box.end.dot(across_axis) - edge, edge - box.position.dot(across_axis))
-				# Its line wanders off the edge (RoomBands.band_line(), TODO Y.2b): BAND_REACH either way of it, held within
-				# BAND_LINE_MOST of the edge (RoomWays.WALL_NATURAL into a room with a way up or down, which it keeps off).
 				var limit: float = maxf(BandGrowth.STEEP_REACH if role in ["tree", "scrub", "undergrowth", "boulder"] else RoomBands.BAND_REACH,
 					RoomBands.BAND_LINE_MOST)
-				# Round a corner into the next side, the band's line leaves the edge (MapRoomView.band_curve()).
 				var cut: Vector2 = view.band_ends[side]
 				var along_at: float = at.origin.dot(axis)
 				if (cut.y < 8.0 and along_at > 8.0 - RoomBands.BAND_FILLET.y) or (cut.x > -8.0 and along_at < RoomBands.BAND_FILLET.y - 8.0):
 					limit += RoomBands.BAND_FILLET.y * (1.0 - sqrt(0.5)) + 0.5
 				check(far <= limit + 0.05, "Room %s side %d: %s reaches %.2f from the edge, at most %.2f" % [id, side, name, far, limit])
-				# How far its extent reaches into this room (x) and the room across (y).
 				var inward: float = -normal.dot(across_axis)
 				var ends: Array[float] = [(box.position.dot(across_axis) - edge) * inward, (box.end.dot(across_axis) - edge) * inward]
 				deepest.x = maxf(deepest.x, ends.max())
 				deepest.y = maxf(deepest.y, -ends.min())
-				# Clear of this room's ways up and down.
 				var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 				for direction: String in view.vertical_exits:
 					var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 					if not anchor.is_empty():
-						check(not RoomLayout.stairwell_rect(direction, anchor).intersects(flat),
+						check(not WayShape.stairwell_rect(direction, anchor).intersects(flat),
 							"Room %s side %d: %s keeps off the way %s" % [id, side, name, direction])
 				if top >= 0.5 and not role in ["tuft", "undergrowth"]:
 					covered.append(Vector2(box.position.dot(axis), box.end.dot(axis)))
-			# No way through along the edge.
 			covered.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
-			# Up to where the band turns a corner into the next side, whose band goes on from there (band_ends).
 			var stretch := Vector2(-7.6 if view.band_ends[side].x <= -8.0 else view.band_ends[side].x + 1.5,
 				7.6 if view.band_ends[side].y >= 8.0 else view.band_ends[side].y - 1.5)
 			var reached: float = stretch.x
@@ -997,19 +834,16 @@ func check_bands() -> void:
 				hole = maxf(hole, span.x - reached)
 				reached = maxf(reached, span.y)
 			hole = maxf(hole, stretch.y - reached)
-			# Where the edge is steep the slope is the boundary, and what stands on it stands where it can: at its rim and foot.
 			if RoomTrees.way_spans(view, side).is_empty() and steep == 0:
 				if hole > 0.3:
 					band_gaps.append("%s:%d %.2f" % [id, side, hole])
 				widest = maxf(widest, hole)
-			# Into both rooms, where land is across.
 			var land: bool = other != null and not other.indoor and not other.terrain in RoomHedges.HEDGE_WET \
 				and not view.terrain in RoomHedges.HEDGE_WET
 			if land:
 				check(deepest.x > 1.2 and deepest.y > 1.2, "Room %s's %s side %d reaches into both rooms: %.2f into it, %.2f across" % [
 					id, kind, side, deepest.x, deepest.y])
 				both += 1
-			# The room across builds the same band.
 			if other != null:
 				var theirs: Array[Dictionary] = band_pieces(other, (side + 2) % 4)
 				var here: Array[String] = []
@@ -1022,7 +856,6 @@ func check_bands() -> void:
 					there.append("%s %.2f %.2f" % [piece["piece"], snappedf(p.x, 0.01), snappedf(p.z, 0.01)])
 				here.sort()
 				there.sort()
-				# Where they differ, what each builds that the other does not, to tell a piece moved from one left out.
 				if here != there:
 					print("  room %s side %d, ends %s and %s: only its own %s; only across %s" % [id, side, view.band_ends[side],
 						other.band_ends[(side + 2) % 4], here.filter(func(h: String) -> bool: return not there.has(h)),
@@ -1043,19 +876,11 @@ func check_bands() -> void:
 					big = big or box.size.y > 2.2
 				big_rock += 1 if big else 0
 	check(surfaced_banded.is_empty(), "The sampled rooms the surface owns (%s) build no band along a side: %s" % [surfaced, surfaced_banded])
-	# The counts below are of the rooms that still band their sides; with every sampled room the land's there is none to count.
 	var banding: bool = surfaced.size() < BAND_ROOMS.size()
 	if not banding:
 		print("bands: all %d sampled rooms are the surface's (R2): no side bands to measure" % BAND_ROOMS.size())
 	check(not banding or sides >= 10, "The sampled rooms have closed sides built as bands: %d" % sides)
 	check(not banding or both >= 5, "and bands running into both rooms: %d" % both)
-	# One since the Misty block's land (docs/tasks/archive/misty-block-ship/SHIP.md): Deep within the Wild Forest (7385, at
-	# 400, -68) is a room of Eoghha's hills, read with the block, which stood on the heightmap's misplaced crest (60 to
-	# 70) and stands at 27 to 41 now: its hedge side is on no hillside any more. Two before.
-	# 592's east hedge since Y.2 (data/overlays/readings_sides.json): its reading of 2548's words ("rising hills of Scary
-	# fence you") made the grassy field's east and west sides rock, which had been the one wooded hillside left.
-	# Step 4 (the baked grid): no sampled hedge stands on a hillside of the baked slopes any more (it was the one of 592 east before, then none
-	# on the coarse data); the count is printed, no longer held.
 	print("T: wooded hillsides among the sampled hedges: %d" % wooded)
 	check(not banding or big_rock >= 3, "and rock sides with big boulders: %d" % big_rock)
 	check(not banding or opened >= 2, "and sides with a way out or a door banded with the way kept clear: %d" % opened)
@@ -1065,16 +890,11 @@ func check_bands() -> void:
 	print("bands: %d sides with a way through banded; %d sides of %d pieces, %d into both rooms, %d built alike from across, %d wooded hillsides, %d rock sides with big boulders; lowest points at most %.2f over the ground, the widest gap along an edge %.2f" % [
 		opened, sides, pieces, both, paired, wooded, big_rock, worst_off, widest])
 
-## The ground under `point` of `view`'s side facing `normal`: the room's own, or past the edge that of the room across
-## (`other`, its floor `rise` over this one's), as that room lays it.
 static func band_ground(view: MapRoomView, other: MapRoomView, rise: float, normal: Vector3, point: Vector3) -> float:
 	if other != null and point.dot(normal) > Grid.SIZE * 0.5:
 		return rise + RoomGroundFrame.ground_here(other, point - normal * Grid.SIZE)
 	return RoomGroundFrame.ground_here(view, point)
 
-## The hedge with a door in it on the real map (103124's north side, a miniature's room drawn in the world, as the window
-## builds it): banded, the way through the door clear to its posts (BAND_DOOR_GAP), the band coming up to them from
-## either side, lower there than away from it (band_open()), and the room across builds the same band.
 const DOOR_HEDGE: String = "103124"
 const DOOR_HEDGE_SIDE: int = 1
 
@@ -1095,15 +915,12 @@ func check_door_hedge() -> void:
 	var along_axis: Vector3 = Vector3.RIGHT if side % 2 == 1 else Vector3.BACK
 	var half: float = RoomBands.BAND_DOOR_GAP
 	var pieces: Array[Dictionary] = band_pieces(view, side)
-	# A room the surface owns bands no side (R2, FEAT.62 C 483c77d23): its hedge is the land border's accents, its door's gap kept
-	# by build_land_border() (borders_smoke). Nothing of a band to measure here.
 	if view.surfaced:
 		check(pieces.is_empty(), "Room %s, the surface's, bands no side: its door's hedge is the land border's (%d band pieces)" % [DOOR_HEDGE, pieces.size()])
 		for built: MapRoomView in views:
 			built.free()
 		return
 	var in_way: int = 0
-	# The nearest the band comes to the door either side, and its tallest near the door and away from it.
 	var nearest := Vector2(INF, INF)
 	var tops := Vector2.ZERO
 	for piece: Dictionary in pieces:
@@ -1116,8 +933,6 @@ func check_door_hedge() -> void:
 			nearest.x = minf(nearest.x, -half - to)
 		if from >= 0.0:
 			nearest.y = minf(nearest.y, from - half)
-		# The body's masses by their middles, which are long along the edge. Its side's band runs round a corner at each
-		# end (band_ends), short of a cell's half: away is past BAND_THIN.
 		var off: float = absf(from + to) * 0.5
 		if piece["role"] == "body" and off < half + 1.8:
 			tops.x = maxf(tops.x, box.end.y)
@@ -1135,10 +950,6 @@ func check_door_hedge() -> void:
 	for built: MapRoomView in views:
 		built.free()
 
-## Mirkwood's woods (a region's `canopy`, TerrainDressing.dress_deep_forest()): taller trees than an
-## ordinary wood's, whose crowns and the leaves hung between them over the ways are drawn with the
-## crowns' material (palette_canopy.gdshader), which opens from above and closes in first person;
-## their trunks keep the walkable cross clear.
 func check_dark_wood() -> void:
 	var wood: String = ""
 	var ids: Array = app.catalogue.rooms.keys()
@@ -1163,21 +974,19 @@ func check_dark_wood() -> void:
 	for child: Node in view.get_children():
 		var batch := child as MultiMeshInstance3D
 		if batch == null or not (String(batch.name).begins_with("Terrain_tree_") or NatureKit.is_kit_tree(String(batch.name).trim_prefix("Terrain_"))):
-			continue   # the classic trees or the trial's (own materials: no canopy check)
+			continue
 		var mesh: Mesh = batch.multimesh.mesh
 		for surface: int in range(mesh.get_surface_count() if String(batch.name).begins_with("Terrain_tree_") else 0):
 			var material := mesh.surface_get_material(surface) as ShaderMaterial
 			crowned = crowned and material != null and material.shader == Palette.CANOPY_SHADER
 		if batch.name == "Terrain_tree_crown":
 			continue
-		# The placements the batch was made from: the headless renderer keeps no instance transforms.
 		for pose: Transform3D in BatchPoses.of(batch):
 			trees += 1
 			tallest = maxf(tallest, pose.basis.get_scale().y * mesh.get_aabb().size.y)
 	check(trees >= 12, "Mirkwood's trees stand close: %d in the room" % trees)
 	check(tallest > TerrainDressing.MAX_TREE_HEIGHT, "and taller than an ordinary wood's: %.1f" % tallest)
 	check(crowned, "Their crowns are drawn with the crowns' material, which opens from above")
-	# What the playground last told the shaders (the headless renderer keeps no shader globals).
 	app.camera_controller.set_first_person(false)
 	for frame: int in range(3): await process_frame
 	check(float(app.get("_canopy_open")) > 0.3, "Looked down on, the crowns open: %.2f" % float(app.get("_canopy_open")))
@@ -1188,8 +997,6 @@ func check_dark_wood() -> void:
 	print("dark wood: room %s, %d trees up to %.1f tall" % [wood, trees, tallest])
 	await check_up_a_tree()
 
-## A room up a tree (RoomFacts.up_a_tree(): the readings' layer) keeps its square, with planks for its floor: Lethorien's Tree House and its limb and alcove, but not a
-## forest whose words speak of its branches, nor the ground beneath Lorien's flets.
 func check_up_a_tree() -> void:
 	if not app.catalogue.rooms.has("17221"):
 		print("up a tree: Lethorien's Tree House is not on this map; not checked")
@@ -1215,25 +1022,17 @@ func check_up_a_tree() -> void:
 	check(view != null and view.aloft and view.has_node("Deck"), "Up a tree the room stands on planks")
 	if view == null:
 		return
-	# One drawer per side: leaves and limb are the bake's where SidePieces.drawer_of() says `bake`, the view's own only where it says `aloft`.
 	var own: int = 0
 	for piece: Node in view.wall_groups[2].get_children():
 		own += 1 if piece is MeshInstance3D and TreeLeaves.is_crown((piece as MeshInstance3D).mesh) else 0
-	var drawer: String = SidePieces.drawer_of(app.catalogue, app.overlay, "17221", 2)
+	var drawer: String = SidePieces.drawer_of(app.catalogue, "17221", 2)
 	check((own == 0) == (drawer == "bake") and drawer in ["bake", "aloft"], "and its east side builds leaves only where no one else draws them: %d clumps, %s" % [own, drawer])
-	# Drawn on its level, it stands in the tree all the same (TODO 2.15): trunks up through the deck into the crown.
 	check_tree_drawn(view, 0.0, "Lethorien's Tree House")
 	await check_raised_tree()
 
-## TODO 2.15: a room raised up a tree is drawn as the tree (MapRoomView.build_tree()), not as a block of earth
-## raised a storey: Up in a Tree (1119), a storey over the ground beside At a Large Tree (884), stands on a trunk
-## from the forest floor under it, with no face under it from either room; MapElevation's `tree` kind puts only a
-## tree's top up a tree (the readings' layer, RoomFacts.up_a_tree()), not a wood on a rise nor the Crown of Weathertop.
 func check_raised_tree() -> void:
 	var tops: Array = []
 	var ground: Array = []
-	# Step 2b: only the tops that are up a tree without being raised (the world raises nothing now); 78823 was a tree's top
-	# up a tree because the solver raised it a storey (kind `tree`), which it no longer does.
 	for id: String in ["762", "114154", "10351"]:
 		if app.catalogue.rooms.has(id):
 			tops.append(RoomFacts.stands_aloft(app.catalogue, app.overlay, id))
@@ -1253,8 +1052,6 @@ func check_raised_tree() -> void:
 	if up == null:
 		return
 	var drop: float = app.layout.ground.raise_of("1119")
-	# Cut (step 2b): "and raised a storey over the ground" (drop > 3): the world raises no room, Up in a Tree stands on its
-	# land (elevation 0); the tree house is drawn as the tree on its land, which check_tree_drawn() still checks.
 	check_tree_drawn(up, drop, "Up in a Tree")
 	var faces: int = 0
 	for view: MapRoomView in [up, app.window.views.get("884", null)]:
@@ -1266,16 +1063,9 @@ func check_raised_tree() -> void:
 	check(faces == 0, "and no face of earth or leaves stands under it, from it or from the room beside: %d" % faces)
 	var floor_under := up.get_node_or_null("Ground/TreeGround") as MeshInstance3D
 	var tree := up.get_node_or_null("Tree") as MeshInstance3D
-	# Cut (step 2b): "its trunk stands on the forest floor under it, where the land is" measured the floor under the room against
-	# the storey it was raised by (-drop * 0.5); with drop 0 there is no storey between room and forest floor.
 	if tree != null:
 		print("up a tree: 1119 raised %.2f, its tree from %.2f to %.2f, %d faces" % [drop, tree.mesh.get_aabb().position.y, tree.mesh.get_aabb().end.y, faces])
 
-## A forest room reached by a way up from a forest room is up a tree whatever its name says (the user, 2026-09-30;
-## MapRoomView.climbed_into_tree()): A Sinister Junction (106307), webs over branches, the Webbed Platform (108066)
-## and the Top of a Massive Oak Tree (113498); not where the name says the land rising (Atop a Large Crest, 6459; On
-## Top of a Cliff, 108016) or the forest's own ground (Tangled Brambles, 112451), nor At the Base of a Large Tree
-## (2202). A Sinister Junction is drawn as the tree.
 func check_climbed_tree() -> void:
 	if not app.catalogue.rooms.has("106307"):
 		print("up a tree: A Sinister Junction (106307) is not on this map; not checked")
@@ -1292,9 +1082,6 @@ func check_climbed_tree() -> void:
 	check(not climbed.has(false) and not ground.has(true),
 		"A forest room reached by a way up from the forest is up a tree, a crest, a cliff or brambles are not: %s %s"
 			% [climbed, ground])
-	# The shipped hand entries (data/overlays/readings.json, `up_a_tree`) win over the rules: the Camouflaged
-	# Hideout (112362), the rule's but an orcs' lookout on a hill, stays on the ground; Heavy Vegetation (106098),
-	# a tangled platform over the floor that the name filter turns away, is up a tree.
 	if app.catalogue.rooms.has("112362") and app.catalogue.rooms.has("106098"):
 		check(RoomFacts.climbed_into_tree(app.catalogue, "112362")
 			and RoomFacts.said_up_a_tree(app.overlay, "112362") == false
@@ -1328,9 +1115,6 @@ func check_climbed_tree() -> void:
 			"aloft" if platform != null and platform.aloft else "on the ground",
 			"aloft" if RoomFacts.stands_aloft(app.catalogue, app.overlay, "112362") else "on the ground"])
 
-## A room up a tree drawn as the tree: its wood reaching from `drop` under the deck (the ground under it) up into
-## the crown, the crown there in the crowns' material that opens when the camera looks down (nobody on the deck is
-## hidden), and no bough or trunk in a way up or down.
 func check_tree_drawn(view: MapRoomView, drop: float, label: String) -> void:
 	var tree := view.get_node_or_null("Tree") as MeshInstance3D
 	var crown := view.get_node_or_null("TreeCrown") as MultiMeshInstance3D
@@ -1349,24 +1133,15 @@ func check_tree_drawn(view: MapRoomView, drop: float, label: String) -> void:
 	check(not view.vertical_exits.is_empty() and in_way == 0,
 		"%s: no bough or trunk stands in its ways up or down (%s): %d points" % [label, view.vertical_exits, in_way])
 
-# The dark wood's edge going on past its last room (the skirt's test, check_wood_edge()) moved to
-# tests/forest_filler_smoke.gd with the forest band that retired the skirt (TODO 2.13, 2026-10-11).
 
-## Snow on the land (the user's "bring snow back", 2026-10-21): a room the land holds (GroundHeight.land_holds()) lays
-## no floor of its own since Ground part D, so the snow, frost, ice and wet GroundCover believes of it lie on the land:
-## GroundCover lays them on the land's map (cover_land, one texel a room), and the land's shader reads that map through
-## the one lookup the props' dusting uses (ground_cover.gdshaderinc). A room with a floor of its own keeps its floor's
-## `cover` and nothing on the land's map; and the land's map holds nothing once the cover is gone.
 func check_land_cover() -> void:
 	var cover: GroundCover = app.ground_cover
-	# The maps are laid round the body when GroundCover next eases the floors.
 	cover.advance(GroundCover.TICK)
 	var held: String = ""
 	var plated: String = ""
 	var ids: Array = app.window.views.keys()
 	ids.sort()
 	var counts: Array[int] = [0, 0, 0]
-	# The land's map is a texel a column: a room with a floor of its own over or under one the land holds shares its texel.
 	var land_columns: Dictionary = {}
 	for id: String in ids:
 		if cover.land_holds(id):
@@ -1374,7 +1149,7 @@ func check_land_cover() -> void:
 			land_columns[Vector2i(at.x, at.y)] = true
 	for id: String in ids:
 		var view: MapRoomView = app.window.views[id]
-		if view == null or view.sky != RoomSky.OPEN:
+		if view == null or view.sky != SkyRule.OPEN:
 			continue
 		counts[0] += 1
 		counts[1] += 1 if cover.land_holds(id) else 0
@@ -1411,8 +1186,6 @@ func check_land_cover() -> void:
 		cover.advance(0.25)
 	check(cover.land_cover(held) == Vector4.ZERO, "Once it is gone the land's map is bare: %s" % cover.land_cover(held))
 
-## Hill country is shaped ground: a hill room rises, its edges meet its neighbours' without a
-## step, the middle where people stand stays level, and what stands in the room stands on it.
 func check_relief() -> void:
 	var hill: String = hill_room()
 	check(not hill.is_empty(), "The map has hill country to shape")
@@ -1425,18 +1198,11 @@ func check_relief() -> void:
 	var surface: MeshInstance3D = room.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
 	var highest: float = 0.0
 	if room.surfaced:
-		# A room the surface owns lays no plate: the land draws its ground (GroundHeight.land_holds(), R2 a7b6aba2c/1cad09b44,
-		# and d77c00449's "the surface owns all ground"). Its rise is the land's, read below through in_room().
 		check(surface == null, "A hill room the surface owns lays no floor of its own: the land draws it")
 	else:
 		for vertex: Vector3 in surface.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 			highest = maxf(highest, vertex.y)
-		# 0.8 while each room rose to its sides as a terrace (MapElevation.lift_at(), until the rivers package of 2026-09-30).
 		check(highest > 0.5, "and it is not flat (rises %.2f)" % highest)
-	# Step 2b: the hill room stands on the grid (GroundHeight), with no hills of its own and no lift, so the old
-	# "level middle, gentle rings" premise (hill_height() zero near the middle, a terrace under it) is gone; what is
-	# checked now is that the floor people stand on follows the ground function at the places they stand (the 19x19
-	# lattice of at(), so within a few cm between its points).
 	check(TerrainFacts.relief_of(app.catalogue, hill).is_empty(), "A hill room of the world's storey 0 has no relief of its own: its floor is the grid's")
 	var origin: Vector3i = app.layout.cell_of(hill)
 	var floor_y: float = app.layout.ground.room_floor(hill)
@@ -1444,19 +1210,15 @@ func check_relief() -> void:
 		for step: int in range(12):
 			var angle: float = TAU * step / 12.0
 			var spot := Vector3(sin(angle) * ring, 0.0, cos(angle) * ring)
-			var ground: float = GroundHeight.in_room(room, spot)
+			var ground: float = DrawnGround.in_room(room, spot)
 			var land: float = app.layout.ground.at(origin.x * Grid.SIZE + spot.x, -origin.y * Grid.SIZE + spot.z) - floor_y
 			check(absf(ground - land) < 0.1,
 				"People stand on the ground function in a hill room (%s at %.2f, the land %.2f)" % [str(spot), ground, land])
-	# The world-space lookup (GroundField.surface(), R.3 P1; MapTerrain.ground_at() until it went) finds the room's ground.
 	var probe: Vector3 = room.global_position + Vector3(6.5, 0.0, 6.5)
 	var looked: Dictionary = GroundField.new(app.catalogue, null, app.window.views, Callable(), app.window.shaped).surface(probe.x, probe.z, probe.y)
 	check(str(looked.get("room", "")) == room.id and absf(float(looked.get("ground_y", NAN))
-		- (room.global_position.y + GroundHeight.in_room(room, Vector3(6.5, 0.0, 6.5)))) < 0.001,
+		- (room.global_position.y + DrawnGround.in_room(room, Vector3(6.5, 0.0, 6.5)))) < 0.001,
 		"The world-space lookup finds the room's ground: %s" % [looked])
-	# The ground meets every shaped neighbour's along the edge they share, and a level neighbour's
-	# at its level: in the world's heights, each room's ground over its own floor, which stands on the
-	# land (the world surface).
 	var met: int = 0
 	var cell: Vector3i = app.catalogue.coordinate(hill)
 	for side: int in range(4):
@@ -1469,35 +1231,29 @@ func check_relief() -> void:
 			var worst: float = 0.0
 			for step: int in range(33):
 				var t: float = -8.0 + step * 0.5
-				var mine: float = room.global_position.y + GroundHeight.in_room(room, normal * 8.0 + along * t)
-				var theirs: float = beside.global_position.y + GroundHeight.in_room(beside, -normal * 8.0 + along * t)
+				var mine: float = room.global_position.y + DrawnGround.in_room(room, normal * 8.0 + along * t)
+				var theirs: float = beside.global_position.y + DrawnGround.in_room(beside, -normal * 8.0 + along * t)
 				worst = maxf(worst, absf(mine - theirs))
 			check(worst < 0.001, "Ground meets room %s's along the %s edge (worst step %.3f)" % [other, Grid.SIDES[side], worst])
 			if beside.ground_facts.has_relief():
 				met += 1
 	check(met > 0, "At least one neighbouring hill room is shaped too, and they meet")
-	# Scattered pieces stand on the ground: none floats above it, none is buried under it.
 	var stood: int = 0
 	for child: Node in room.get_children():
 		var batch := child as MultiMeshInstance3D
 		if batch == null or not String(batch.name).begins_with("Terrain_"):
 			continue
 		for pose: Transform3D in BatchPoses.of(batch):
-			# The ground as drawn (the grid's floor for a storey-0 room, step 2b), not the relief function, which is empty there.
-			var ground: float = GroundHeight.in_room(room, Vector3(pose.origin.x, 0.0, pose.origin.z))
+			var ground: float = DrawnGround.in_room(room, Vector3(pose.origin.x, 0.0, pose.origin.z))
 			check(pose.origin.y <= ground + 0.001, "%s does not float above the ground" % batch.name)
 			check(pose.origin.y >= ground - 1.6, "%s is not buried in it" % batch.name)
 			stood += 1
 	check(stood > 0, "The hill room has something standing on it")
-	# And so do its props, wherever a rule or a hand put them.
 	if room.has_node("Props"):
 		for holder: Node in room.get_node("Props").find_children("*", "Node3D", false, false):
 			var prop := holder as Node3D
-			# A tree plants its root flare a little way into the ground (the kit trees); any other prop stands on it. On a
-			# slope a prop is let down to the lowest ground under its footprint (MapProps.seat()), so its foot is held to that
-			# ground, not to the ground under its origin, which a steeper land (a release's landform) leaves above it.
 			var planted: float = 0.25 if prop.name.begins_with("tree") else 0.001
-			var lowest: float = GroundHeight.in_room(room, prop.position)
+			var lowest: float = DrawnGround.in_room(room, prop.position)
 			var extent: AABB = prop.get_meta("extent", AABB())
 			var centre: Vector3 = extent.get_center()
 			var size: float = maxf(prop.scale.x, 0.01)
@@ -1506,12 +1262,9 @@ func check_relief() -> void:
 			for dx: float in [-1.0, 0.0, 1.0]:
 				for dz: float in [-1.0, 0.0, 1.0]:
 					var at: Vector3 = prop.position + prop.basis * Vector3(centre.x + dx * reach_x, 0.0, centre.z + dz * reach_z)
-					lowest = minf(lowest, GroundHeight.in_room(room, Vector3(at.x, 0.0, at.z)))
+					lowest = minf(lowest, DrawnGround.in_room(room, Vector3(at.x, 0.0, at.z)))
 			check(prop.position.y > lowest - planted,
 				"Prop %s is not sunk under the lowest ground of its footprint (y %.3f, lowest ground %.3f)" % [prop.name, prop.position.y, lowest])
-	# Level where it has to be: a street, and a room with a way down. No hills of its own; where a room
-	# is raised off its level or stands beside a raised one (MapElevation) its floor slopes to meet the
-	# floor beside it, and only that.
 	for id: String in app.window.views:
 		var view: MapRoomView = app.window.views[id]
 		if view.terrain in ["CITY", "INDOORS", "WATER", "TUNNEL", "CAVERN"] or not view.vertical_exits.is_empty():
@@ -1519,18 +1272,9 @@ func check_relief() -> void:
 			var hills: bool = false
 			for index: int in range(2, mini(11, shaped.size())):
 				hills = hills or shaped[index] > 0.0
-			# Step 2b: a whole-cell room on the world's storey 0 has no relief of its own (its floor is the grid's), only the
-			# flat_relief() stub for its land cells; it used to be asked for a lift (size >= LIFT_AT + 9), which the world no
-			# longer has (nothing is raised), so only the hills are asserted.
 			check(not hills, "Room %s (%s) stays level: it has no hills of its own" % [id, view.terrain])
 	print("relief: hill room %s rises %.2f, meets %d shaped neighbours, %d pieces on it" % [hill, highest, met, stood])
 
-## The land gives way to rooms' rectangles texel by texel (R2c, docs/current/map-layout.md, "Rooms as rectangles"): on a made-up
-## street with a room a hand sized 2 by 1, a small surface of its own and no map. The sized room's whole
-## rectangle is masked, both its cells, not only its own; a room of one cell has its cell's texels, as the
-## mask's cells always were; a float rectangle (R2a's, which rect_of() will give) the texels whose middles
-## it holds; the land under a rectangle is the mean of its texels; and the bake lays the land under a
-## sized room's rectangle by the same rule (tools/world_bake.py --check).
 func check_rect_mask() -> void:
 	var map := MapCatalogue.new()
 	for x: int in range(4):
@@ -1538,10 +1282,9 @@ func check_rect_mask() -> void:
 		if x > 0: exits["west"] = str(x)
 		if x < 3: exits["east"] = str(x + 2)
 		LayoutOrder.add_room(map, str(x + 1), Vector3i(x, 0, 0), "FIELD", exits)
-	# Room 2 at cell 1 sized 2 by 1 over cells 1 and 2; room 3 moved out of cell 2 to (1, 3).
 	var positions: Dictionary = {"2": {"size": {"cells": [2, 1], "grow": "ne"}}, "3": {"at": [1, 3, 0]}}
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, positions)
+	LayoutSpaces.apply_spaces(layout, {}, null, positions)
 	check(layout.size_of("2") == Vector2i(2, 1) and layout.rect_of("2") == Rect2(0.5, -0.5, 2.0, 1.0),
 		"R2c: room 2 is sized 2 by 1: %s %s" % [layout.size_of("2"), layout.rect_of("2")])
 	var surface := WorldSurface.new()
@@ -1577,49 +1320,29 @@ func check_rect_mask() -> void:
 	check(terrain.mark_rect(bytes, layout.rect_of("1")) == t * t and marked_cell.call(Vector2i(0, 0)) == t * t,
 		"R2c: a room of one cell marks its cell's texels")
 	check(terrain.mark_rect(bytes, layout.rect_of("2")) == 0, "R2c: marking again adds nothing")
-	# A float rectangle, as R2a's rect_of() may give: 1.5 by 0.5 cells from (2.5, 1.5), cells 3 and half
-	# of 4 east, the northern half of row 2 north.
 	var float_rect := Rect2(2.5, 1.5, 1.5, 0.5)
 	var texels: Rect2i = terrain.texels_of(float_rect, t)
 	check(texels.size == Vector2i(3, 1) if t == 2 else texels.has_area(), "R2c: a float rectangle 1.5 by 0.5 holds %s texels' middles" % texels)
 	check(terrain.texels_of(Rect2(40.0, 40.0, 1.0, 1.0), t).size == Vector2i.ZERO, "R2c: a rectangle outside the box holds none")
-	# A portal's footprint that meets the land along its line is marked apart (FOOTPRINT_MARK), for the land's shader to
-	# round its hole's corners as the footprint's ground rounds them (GroundEdges.from_land()).
 	var foot := PackedByteArray()
 	foot.resize(bytes.size())
 	check(terrain.mark_rect(foot, Rect2(0.5, 0.5, 2.0, 2.0), {}, WorldTerrain.FOOTPRINT_MARK) == 4 * t * t
 		and foot.count(WorldTerrain.FOOTPRINT_MARK) == 4 * t * t and foot.count(255) == 0, "A blending footprint's hole is marked apart")
 	var sides := Vector4(1.0, 1.0, 0.0, 0.0)
-	check(is_equal_approx(GroundEdges.from_land(sides, Vector2(-8.0, 0.0)), 0.0) and is_equal_approx(GroundEdges.from_land(sides, Vector2(0.0, 0.0)), 8.0)
-		and is_equal_approx(GroundEdges.from_land(sides, Vector2(4.0, 4.0)), 12.0),
+	check(is_equal_approx(GroundKinds.from_land(sides, Vector2(-8.0, 0.0)), 0.0) and is_equal_approx(GroundKinds.from_land(sides, Vector2(0.0, 0.0)), 8.0)
+		and is_equal_approx(GroundKinds.from_land(sides, Vector2(4.0, 4.0)), 12.0),
 		"A footprint's ground is as far from the land as from its nearest side the land lies across")
-	check(GroundEdges.from_land(sides, Vector2(-6.0, -6.0)) < 0.0 and GroundEdges.from_land(sides, Vector2(-4.0, -7.0)) < 1.0,
+	check(GroundKinds.from_land(sides, Vector2(-6.0, -6.0)) < 0.0 and GroundKinds.from_land(sides, Vector2(-4.0, -7.0)) < 1.0,
 		"and round the corner between two such sides, nearer: the corner is rounded off, no square (%.2f, %.2f)" % [
-			GroundEdges.from_land(sides, Vector2(-6.0, -6.0)), GroundEdges.from_land(sides, Vector2(-4.0, -7.0))])
-	check(is_equal_approx(GroundEdges.LAND_ROUND, 16.0 / t), "rounded by a texel of the mask, as the land rounds its hole")
-	# The land under a rectangle: the mean of the heights' texels in it (each texel's height is its column).
+			GroundKinds.from_land(sides, Vector2(-6.0, -6.0)), GroundKinds.from_land(sides, Vector2(-4.0, -7.0))])
+	check(is_equal_approx(GroundKinds.LAND_ROUND, 16.0 / t), "rounded by a texel of the mask, as the land rounds its hole")
 	var own: float = terrain.height_under(layout.rect_of("1"))
 	var under: float = terrain.height_under(layout.rect_of("2"))
 	check(is_equal_approx(own, surface.height_at(0, 0)), "R2c: the land under a room of a cell is its cell's: %.2f" % own)
 	check(is_equal_approx(under, (surface.height_at(1, 0) + surface.height_at(2, 0)) / 2.0),
 		"R2c: under the sized room, the mean over both its cells: %.2f" % under)
 	terrain.free()
-	# The bake's rectangles' texels are tests/test_bake_rules.py's (check_rects).
 
-## On the map: the mask is the cells' at MASK_TEXELS a cell -- every block of a cell's texels alike, and
-## the cells marked those a room of the level or a footprint stands in (MapLayout.cells_under()), as they
-## were before the mask went to texels. A cell a room of the world's frame holds only part of (a room sized to less
-## than whole cells) is marked texel by texel (check_rect_mask()), so its block need not be alike: since FIX.70
-## (55dadd41, 2026-10-04) the Gulf of Lhun's room 104383 holds the north half of cell (61, -75) and the watery cave's
-## portal footprint the south half, its texels a room's 255 and a footprint's FOOTPRINT_MARK. Such a cell is counted
-## marked when any of its texels is, and its texels apart.
-## A footprint's hole is its own rectangle (R5b, GroundRaster add_footprint_rect()), marked in a texel only where the
-## rectangle covers the texel whole, while MapLayout claims every cell the rectangle overlaps. A cell a footprint holds
-## so little of that it covers none of the cell's texels whole, with no room in it, is counted as the rooms' partial
-## cells are (any texel) and expected unmarked: since 30446b51e (2026-10-09, Durin's Tower its own place) the tower's
-## turret, tower:hand:durins-tower, is 11 across in the middle of cell (377, -159), which covers no texel whole at 2 a
-## cell.
-## How many of a cell's texels (t a cell each way) a rectangle covers whole, as the mask counts them (GroundRaster.cover_bits()).
 func _whole_texels(rect: Rect2, cell: Vector3i, t: int) -> int:
 	var side: float = 1.0 / t
 	var whole: int = 0
@@ -1644,7 +1367,7 @@ func check_mask_cells() -> void:
 			if surface.contains(cell.x, cell.y):
 				expected[Vector2i(cell.x, cell.y)] = true
 	var on_land: Dictionary = {}
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var by_space: Dictionary = {}
 	for cell: Vector3i in claims:
 		if cell.z == 0:
@@ -1655,7 +1378,7 @@ func check_mask_cells() -> void:
 	var uncut: Dictionary = {}
 	var taken: Dictionary = {}
 	for space: StringName in by_space:
-		if GroundEdges.land_owns_foot(layout, space, by_space[space]) or GroundEdges.under_land(layout, space, by_space[space]):
+		if FootRead.land_owns_foot(layout, space, by_space[space]) or FootRead.under_land(layout, space, by_space[space]):
 			uncut[space] = true
 		for kept: Vector3i in LayoutLand.ground_cells(layout, space, by_space[space]):
 			taken[kept] = true
@@ -1668,14 +1391,12 @@ func check_mask_cells() -> void:
 			expected.erase(Vector2i(cell.x, cell.y))
 		else:
 			expected[Vector2i(cell.x, cell.y)] = true
-	# The cells a room of the level holds only part of: marked texel by texel.
 	var partly: Dictionary = {}
-	# And the cells a footprint holds only part of (R5b): marked texel by texel, a texel where the rectangle covers it whole.
 	for cell: Vector3i in claims:
 		var flat := Vector2i(cell.x, cell.y)
 		if cell.z != terrain.level or not surface.contains(cell.x, cell.y) or on_land.has(flat):
 			continue
-		var rect: Rect2 = GroundEdges.footprint_rect(layout, StringName(str(claims[cell])))
+		var rect: Rect2 = FootRead.footprint_rect(layout, StringName(str(claims[cell])))
 		if not rect.has_area() or rect.encloses(Rect2(cell.x - 0.5, cell.y - 0.5, 1.0, 1.0).grow(-0.001)):
 			continue
 		var side: float = 1.0 / t
@@ -1683,12 +1404,8 @@ func check_mask_cells() -> void:
 		for dj: int in range(t):
 			for di: int in range(t):
 				var texel := Rect2(cell.x - 0.5 + di * side, cell.y + 0.5 - (dj + 1) * side, side, side)
-				# Whole as the raster tells it, by its sixteen points (GroundRaster.cover_bits()): patch:mume:778446's
-				# footprint, 0.875 across in the middle of cell (444, -48), holds all sixteen of the cell's south-west
-				# texel, the points on its west and south edges counted in, without enclosing the texel.
 				whole += 1 if GroundRaster.cover_bits(rect, texel) == GroundRaster.COVER_ALL else 0
 		if whole < t * t and layout.rooms_at(MapLayout.WORLD, cell).is_empty():
-			# Some of its texels whole: marked, texel by texel. None: unmarked, counted as the rooms' partial cells are.
 			partly[flat] = true
 			if whole == 0:
 				expected.erase(flat)
@@ -1696,21 +1413,16 @@ func check_mask_cells() -> void:
 	var holds_whole: Dictionary = {}
 	var small_rooms: Dictionary = {}
 	for id: String in app.window.horizon.rooms_on(app.catalogue, terrain.level):
-		if layout.frame_of(id) == MapLayout.WORLD and not MapElevation.whole_cells(layout, id):
+		if layout.frame_of(id) == MapLayout.WORLD and not ElevationRead.whole_cells(layout, id):
 			var rect: Rect2 = layout.rect_of(id)
 			for cell: Vector3i in layout.cells_under(id):
 				var flat := Vector2i(cell.x, cell.y)
 				partly[flat] = true
-				# R2e (mark_rect()): a texel is marked only where rectangles cover it whole, so a room too small to
-				# cover any texel of its cell whole (Hidden Perch 8193 at 0.375 since MAPEDIT.127, A Copse 6984 at
-				# MAPEDIT.152's quarter cell, 118738) marks none and the land keeps the cell: expected unmarked,
-				# unless a room or footprint of the cell covers a texel whole.
 				if _whole_texels(rect, cell, t) > 0:
 					holds_whole[flat] = true
 				else:
 					small_rooms[flat] = true
 	for flat: Vector2i in small_rooms:
-		# Rooms together may cover a texel whole that none covers alone: only a cell with this one room is judged here.
 		if not holds_whole.has(flat) and not footprint_partly.has(flat) \
 				and layout.rooms_at(MapLayout.WORLD, Vector3i(flat.x, flat.y, terrain.level)).size() == 1:
 			expected.erase(flat)
@@ -1756,20 +1468,8 @@ func run() -> void:
 	fixture.index_room({"room_id": "10", "server_id": "100", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["ROAD"]}, "exits": {"east": {"flags": ["EXIT", "DOOR"], "outgoing": ["11"]}}})
 	fixture.index_room({"room_id": "11", "server_id": "101", "map_position_enu": [1, 0, 0], "fields": {"terrain": ["ROAD"]}, "exits": {"west": {"flags": ["EXIT"], "outgoing": ["10"]}}})
 	var custom := MapOverlay.new()
-	# The made-up map and overlay below are rewritten in place (an exit's flags, `custom.data`), which the room data
-	# cache (RoomDataCache, MapLayout.data_cache) cannot see: its stamp follows the layout's, the overlay's
-	# (forget_resolved()) and Discovery's counts of changes, never a hand writing a catalogue's rooms or an overlay's
-	# data. With "fast rooms" on by default (f0503e3b, 2026-10-10) MapPresentation.boundary() answered "10"'s sides as
-	# first asked, a door's hedge after the door was gone ("Connected outdoor rooms stay open") and the hedge after the
-	# hand's overrides ("Per-side overrides compose with terrain profile"). The rules are asked afresh each time.
-	fixture.layout.data_cache = null
 	check(MapPresentation.road(fixture, custom, "10", "east")["classification"] == "road", "ROAD-to-ROAD link needs no extra ROAD flag")
 	check_rect_mask()
-	# A nameless door between two rooms under the open sky in the country, with no words about the way, is what the
-	# land grows (MapPresentation.door_look(), docs/current/room-rendering.md, "Doors", 2026-10-07): a hedge with the door in it, no longer
-	# "a gate in a wall" of dressed stone standing in the open. What these two guarded stays: the door has something
-	# round it, not open floor, and the room across, whose own exit back has no door, builds the same side with the
-	# same doorway.
 	var door_near: Dictionary = MapPresentation.boundary(fixture, custom, "10", 2)
 	var door_far: Dictionary = MapPresentation.boundary(fixture, custom, "11", 0)
 	check(door_near["kind"] == "hedge" and bool(door_near["door"]) and bool(door_near["opening"]),
@@ -1777,7 +1477,6 @@ func run() -> void:
 	check(door_far["kind"] == door_near["kind"] and bool(door_far["door"]) and bool(door_far["opening"])
 		and MapPresentation.door_look(fixture, custom, "10", 2) == MapPresentation.door_look(fixture, custom, "11", 0),
 		"Shared doorway survives from either side, the same side and the same look: %s, %s" % [door_far, door_near])
-	# In a town the door keeps its wall (TODO FIX.65): the same pair as streets, on a map of its own.
 	var town := MapCatalogue.new()
 	town.index_room({"room_id": "10", "server_id": "100", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {"east": {"flags": ["EXIT", "DOOR"], "outgoing": ["11"]}}})
 	town.index_room({"room_id": "11", "server_id": "101", "map_position_enu": [1, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {"west": {"flags": ["EXIT"], "outgoing": ["10"]}}})
@@ -1786,7 +1485,6 @@ func run() -> void:
 	fixture.rooms["10"]["exits"]["east"]["flags"] = ["EXIT"]
 	check(MapPresentation.boundary(fixture, custom, "10", 2)["kind"] == "none", "Connected outdoor rooms stay open")
 	custom.data["terrain"]["ROAD"] = {"boundaries": {"north": "stone"}, "road_style": "gravel"}
-	# Schema 2 keys overrides by the map file's own room id, not by the server id.
 	custom.data["rooms"]["10"] = {"boundaries": {"south": "rock"}, "road_style": "paved"}
 	check(MapPresentation.boundary(fixture, custom, "10", 1)["kind"] == "stone" and MapPresentation.boundary(fixture, custom, "10", 3)["kind"] == "rock", "Per-side overrides compose with terrain profile")
 	var edge_a: Dictionary = MapPresentation.roads(fixture, custom, "10")["east"]
@@ -1811,8 +1509,6 @@ func run() -> void:
 	lap("the map load")
 	await settle_scene()
 	lap("the first settle")
-	# The map's first rooms are the Blue Mountains city's, a local space of its own now: the distant
-	# map is checked from a room of the world.
 	app.navigator.confirm_room("90", true)
 	await settle_scene()
 	check_mask_cells()
@@ -1821,10 +1517,6 @@ func run() -> void:
 	var remote_on_level: String = ""
 	for id: String in app.catalogue.rooms:
 		var cell: Vector3i = app.layout.cell_of(id)
-		# The world's distant map leaves out the rooms a local space holds (docs/current/map-layout.md, "Drawing a space",
-		# "The distant map and the minimap"): they are drawn with their space. Levels as the layout stands
-		# the rooms: a river under a bridge is on its bridge's storey.
-		# A miniature's loft or cellar stands on its ground floor's storey and has no tile of its own (R3).
 		if cell.z == app.layout.cell_of(app.body_view.current).z and app.layout.frame_of(id) == MapLayout.WORLD \
 				and not app.layout.deathtrap(id) and app.layout.storey_in_space(id) == 0:
 			expected_level += 1
@@ -1834,7 +1526,6 @@ func run() -> void:
 	check(not remote_on_level.is_empty() and app.window.horizon.indices.has(remote_on_level), "Terrain exists beyond the former 500x500 boundary")
 	check(app.window.horizon.multimesh.instance_count == app.window.horizon.indices.size(), "Distant geometry is one instanced batch")
 	check(app.window.views.size() <= app.window.limit, "Detailed scene residency stays bounded")
-	# One check for the level's 21,000 rooms, naming the first off it (a check a room before: 21,200 of the test's 24,128).
 	var off_level: PackedStringArray = []
 	for id: String in app.window.horizon.indices:
 		if app.layout.cell_of(id).z != app.window.horizon.level:
@@ -1847,8 +1538,6 @@ func run() -> void:
 	var wanted: int = 0
 	for id: String in app.catalogue.rooms:
 		var delta: Vector3i = app.catalogue.coordinate(id) - app.catalogue.coordinate(app.body_view.current)
-		# A room a local space holds is built with its space, not in the world's window; a miniature's, a
-		# rectangle of the world, where its miniature is drawn (MapLayout.realise(), R3), not in its MMapper cell.
 		if delta.z == 0 and absi(delta.x) <= app.window.radius and absi(delta.y) <= app.window.radius \
 				and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.realised(id) and not app.layout.deathtrap(id):
 			wanted += 1
@@ -1875,10 +1564,8 @@ func run() -> void:
 	lap("the level's rooms, the detail area, outdoor walls")
 	app.navigator.confirm_room("90", true)
 	await settle_scene()
-	# A forest room batches its trees under the semantic name of whichever tree the room's
-	# variant calls for, rather than a fixed "trunk" group.
 	var wood: String = ""
-	for child: Node in app.window.views["90"].get_children():   # the classic trees or the kit's (the tree trial, always on since PERF.35)
+	for child: Node in app.window.views["90"].get_children():
 		if child is MultiMeshInstance3D and (str(child.name).trim_prefix("Terrain_") in NatureKit.FOREST_TREES or NatureKit.is_kit_tree(str(child.name).trim_prefix("Terrain_"))):
 			wood = str(child.name)
 			break
@@ -1917,9 +1604,7 @@ func run() -> void:
 	check(down.has_node("Ground/Descent") and "down" in down.vertical_exits, "Down uses a separate below-floor stairwell")
 	var floor_mesh: ArrayMesh = down.get_node("Ground/TerrainSurface").mesh
 	var vertices: PackedVector3Array = floor_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	# The middle of the hole where the way down was placed (RoomLayout.resolve()), not a fixed corner: the default
-	# spot moved from the near south-west corner to the far north-west one.
-	var well: Vector2 = RoomLayout.hole_rect(down.anchors["exit:down"]).get_center()
+	var well: Vector2 = RoomSpots.hole_rect(down.anchors["exit:down"]).get_center()
 	var spanning: int = 0
 	for triangle: int in range(0, vertices.size(), 3):
 		var polygon := PackedVector2Array()
@@ -1943,7 +1628,6 @@ func run() -> void:
 	app.search.release_focus()
 	app.results.focus_mode = Control.FOCUS_NONE
 	lap("the keypad and the stairwells")
-	# From the world, where the distant map is the level's (the rooms above are the city's space).
 	app.navigator.confirm_room("90", true)
 	await settle_scene()
 	var old_batch: MultiMesh = app.window.horizon.multimesh
@@ -1977,10 +1661,6 @@ func run() -> void:
 	await check_relief()
 	check_land_cover()
 	lap("check_relief, check_land_cover")
-	# From here on each section reads the room it goes to and the rooms beside it, never the window's reach (the
-	# checks of the window itself, and check_relief()'s pass over every room built, are above): a window of 5 by 5
-	# cells for the game's 17 by 17. The eleven windows built below were 8-10 s each at the game's radius, 100 s of
-	# the test's 185 in one frame (2026-10-08, by the sections' seconds printed here).
 	var game_radius: int = app.window.radius
 	app.window.radius = SECTION_RADIUS
 	await check_ground_edges()
@@ -2006,7 +1686,7 @@ func run() -> void:
 	check_door_hedge()
 	lap("check_door_hedge")
 	app.window.radius = game_radius
-	if "--capture" in OS.get_cmdline_user_args(): # only with --capture (off screen; no tier passes it)
+	if "--capture" in OS.get_cmdline_user_args():
 		app.navigator.confirm_room("90", true)
 		await settle_scene()
 		app.camera_controller.focus_room()

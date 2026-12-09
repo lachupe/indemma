@@ -1,0 +1,132 @@
+---
+id: "FEAT.583"
+kind: "feature"
+status: "open"
+priority: "P1"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.583 — Status board: live ticket state in a state repo, topics as records, tool-written events, lost-items report, comms
+## Goal and scope
+
+The user, 2026-12-09: "I keep bugging coordinator, single sessions, everyone around with one and the same question -
+Where are we at? What is on todo? Have we lost something? What are the unfinished topics? Watch comms, react, respond,
+have you seen? So, we have a split setup - 2-3 machines, 2-3-4 agents, sometimes changing machines. How can we build a
+tool, which will be able to track all of the above mentioned, show me the results and allow me to coordinate with may
+be a few mouse clicks? I imagine a sort of dashboard." Complications, the user's: "sometimes I am on a phone only" and
+"sometimes arch goes so low on memory, that it gets sweeped."
+
+The user's frame, 2026-12-09: "Skill / Scripts capable of reading ticket state and collecting data / Orga to collect
+and store data / Orga to make everyone watch, read, and update tickets state. / Tickets actual state in the ticket."
+and "As next step - actual site accessible. Comms channel shall also move to this platform."
+
+### The design (the user agreed to each point, 2026-12-09)
+
+Not beads: our records, ids, acceptance page, verifier and trailers stay; its idea of state beside the code is taken.
+
+1. **A ticket is two parts, each fact with one owner.** The record (the user's words, rooms, what done looks like)
+   stays on main and lands with the code. The live fields (stage, owner session, machine, branch and SHA, what it
+   waits on, next action) move to the state store and are deleted from the records on main. `task_index.py show`
+   joins the two.
+2. **The state store is a small private repository**, not a branch of the game's. Every session appends events to its
+   own file, so pushes never conflict and need no gate; it survives a sweep of the test machine; a phone can read it.
+3. **The tools write the state, not the agents.** The quick gate, the hand-over check, the landing, the package and
+   the stage command each write their event as a side effect. Session-start and turn-end hooks write a heartbeat and
+   print the session's unread messages.
+4. **"Have we lost something?" is a script**: pushed branches not landed and silent for some hours; tickets in work
+   with no live session; hand-overs without an answer; the user's unanswered questions; worktrees with uncommitted
+   files.
+5. **Comms are events in the same store**: a message has a sender, a receiver and an ack. The channel between the
+   machines and the messages between sessions on one machine both go there; an unacknowledged message shows.
+6. **The site is the second step.** First a report script that prints the board in a terminal; then the same data as
+   a page, with buttons (ack, take this, land this) that write events.
+7. **Phone access is the third step**, after everything else is ready. The user, 2026-12-09: "Lets land phone access
+   as third step. after everything is ready. It might be access over vpn or tailwind" (read as Tailscale: a private
+   network, so the page needs no public login). The page's host must not be the test machine alone, which gets swept.
+
+Build order (the user agreed): the event writer in the tools and the lost-items script first, the skill last; the
+skill then only says how to read the board.
+
+### What is tracked
+
+The user, 2026-12-09: "I think i liked our previous sort of board: mapedits, fixes, requests counts with stats / open,
+in work, handed over, tested, closed, acceptance / Topics are separated into: tracks, topics in tracks, then: slices,
+tickets / then some small stray tickets, like single fixes, small features, etc / Roadmap - big topics aligned, may be
+even on dates / We need prioritiesd assigned to topics / Then we have sessions or agents who handle topics and lead
+them. / Then we have coordinator, usually, who mainly cares for landing and baking and assigning resources - bakes,
+landings, screenshots. We have machines, where this tasks may run / And we have the actual bake, landing, tests
+running etc."
+
+- **Counts** of map edits, fixes, features, perf tickets and players' requests by state. The states are the existing
+  pipeline stages (fixing, gate, package, baking, shots, live, user) with open and closed at the ends; the user's
+  columns are views of them, never a second set.
+- **Track > topic > slice > ticket.** A topic is a record of its own with a priority, a lead session and a state; a
+  ticket names its topic; a ticket without one is a stray. The user, 2026-12-09, on topics as records with the goals
+  and roadmap pages generated from them: "yes! This was an ephimeral comncept we transfered from context to context,
+  from handover to handover."
+- **The stage belongs to the slice** (a branch at a SHA), not to the ticket: one ticket may have a slice landed, one
+  in the gate and one in work; the ticket's state follows from its slices.
+- **Roadmap**: tracks and topics in order, with dates where the user sets them, generated from the topic records.
+- **Sessions**: name, machine, role, the topics each leads, heartbeat, how full its context is.
+- **Hand-overs of a session** (the user: "we forgot handovers, i guess"): the state note a session writes at a clean
+  point or before it ends is an event on its topic, so the next session of the topic starts from the board, not from
+  a file in one machine's storage.
+- **The coordinator's side**: who holds the role, the landing queue, each package and what it holds, branches a
+  package dropped, resource requests (a bake, a capture, a landing slot) asked and not yet granted.
+- **Machines**: online or not, free memory and disk, the last sweep, the jobs running (bake, landing, gates, tests).
+
+Added on the user's "Have i lost something?" (agreed, 2026-12-09: "Agreed on all points of what is missing"):
+
+1. What waits on the user, as the first block: open questions, design decisions, looks, acceptance, spend approvals.
+2. Hand-overs in flight: a PLEASE LAND without an answer, the queue, the packages, the dropped branches.
+3. Three kinds of tested, kept apart: the gate passed, picture-verified after the landing, accepted by the user.
+4. Lost items (design point 4).
+5. Health of main and of the release: red tests on main, the last nightly verifier, what main holds that the
+   published release does not.
+6. Resource requests waiting for the coordinator.
+7. Money and limits: API and model-generation spend per topic, the usage slot.
+8. Machine health.
+9. Model requests: ordered, generated, reviewed, placed.
+10. What changed since the user last looked, from the event log.
+
+Fact and owner: new rows with the build: the live state of a ticket (owner: the state store's event writer), a
+topic's priority and lead (owner: the topic record). The stage fields in the records on main and the hand-written
+goals and roadmap pages lose their writers in the same branches.
+
+## Acceptance
+
+- One command prints the board on any machine without the test machine being up; the same data is a page the user
+  opens on a phone.
+- A stage change made by a tool is on the board without any agent writing it; a session that stops sending its
+  heartbeat shows as gone, and its tickets show as lost.
+- The lost-items report names every pushed branch that is neither landed nor in a hand-over.
+- A message between sessions or machines shows as unread until its receiver acknowledges it.
+- No fact has two writers: the live fields are gone from the records on main; goals and roadmap are generated.
+
+## Validation
+
+Unit tests for the event fold (the state of a ticket, a slice, a session from its events) and for each lost-items
+rule; the quick gate for the tools that gain an event; one day of real use on both machines before the old channel
+and the status script are removed.
+
+## Decisions and evidence
+
+- The decision changes how tickets are kept and judged: its ADR lands with the first building branch (number
+  reserved then).
+- Open, for the third step, not the first slice (the user, 2026-12-09): how the phone reaches the page (the VPN or
+  Tailscale) and how its buttons write to the state repository; whether a scheduled cloud job may read the private
+  repositories.
+- Beads was considered and not taken (the user asked "shall we move to beads after all? Or adapt similar approach,
+  that ticket state is on parallel branch in git?"): judged from memory, not from a trial.
+
+## Handoff / resume
+
+Updated: 2026-12-09 CET
+Commit: none; design only
+Implemented: nothing
+Validation: none
+Next action: slice 1: the state repository, the event writer called by the gate, hand-over check, landing and stage
+command, and the report script with the lost-items rules
+Blockers / unverified: none for slice 1; the open points belong to the third step

@@ -29,10 +29,10 @@ func run() -> void:
 	if not result.error.is_empty():
 		end_test(1)
 		return
-	var dead: Array[Dictionary] = result.overlay.dead_positions(result.layout)
+	var dead: Array[Dictionary] = OverlayPositions.dead_positions(result.overlay, result.layout)
 	var named: PackedStringArray = []
 	for line: Dictionary in dead:
-		named.append("%s %s (%s): %s" % [line["field"], SpaceNesting.key_of(result.layout, str(line["room"])),
+		named.append("%s %s (%s): %s" % [line["field"], SpaceRead.key_of(result.layout, str(line["room"])),
 			str((result.catalogue.rooms.get(str(line["room"]), {}) as Dictionary).get("name", "")), line.get("text", line["reason"])])
 	check(dead.is_empty(), "every shipped hand line stands in the frame it was made in: %d do not\n  %s" % [dead.size(), "\n  ".join(named)])
 	var unbound: Array[String] = SpaceRulesLoad.unbound_entries(result.overlay, SpaceRulesLoad.from_found(result.overlay.found, result.catalogue), result.catalogue)

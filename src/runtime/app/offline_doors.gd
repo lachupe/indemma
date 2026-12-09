@@ -86,7 +86,7 @@ func door_at(id: String, direction: String) -> Dictionary:
 	var entry: Dictionary = map.exits_of(id).get(direction, {})
 	if not "DOOR" in entry.get("flags", []) or map.known_targets(id, direction).is_empty():
 		return {}
-	var name: String = MapPresentation.door_name(map, id, direction).to_lower()
+	var name: String = KnownExits.door_name(map, id, direction).to_lower()
 	return {"name": name, "locked": "NEEDS_KEY" in entry.get("door_flags", [])}
 
 ## The word MUME calls the door by: its name, else "door".

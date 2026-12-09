@@ -77,8 +77,6 @@ func run() -> void:
 	OS.low_processor_usage_mode_sleep_usec = 0
 	var opts := LayoutPipeline.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
-	opts.ground_prep = GroundModel.prepare
-	opts.ground_warm = GroundModel.warm_stage
 	opts.check_edits = false
 	opts.use_rules_cache = false
 	opts.surface = fixture_surface()
@@ -93,6 +91,8 @@ func run() -> void:
 		end_test(1)
 		return
 	var catalogue: MapCatalogue = laid.catalogue
+	check_eq(BakedFixture.layout(catalogue, laid.overlay), "", "the fixture's layout is baked")
+	check_eq(BakedFixture.ways(catalogue, laid.overlay), "", "the fixture's edges and ways are baked")
 	check(laid.overlay.sources.size() == 1, "the fixture's layer is the only one laid over it: %s" % [laid.overlay.sources])
 	check(catalogue.layout.has_land(), "the rooms stand on the made-up land")
 	app = load("res://scenes/world.tscn").instantiate()
@@ -102,8 +102,8 @@ func run() -> void:
 	current_scene = app
 	await process_frame
 	app.initial_reference = "local:101"
-	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": laid.overlay, "map_path": map_path, "overlay_path": "",
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "laid": laid})
+	app.startup_watch.finish_load(StartupWatch.load_result(catalogue, laid.overlay, map_path, "", laid.surface,
+		GroundInput.of(laid.catalogue, laid.layout, laid.overlay)))
 	app.window.radius = WINDOW_RADIUS
 	await settle()
 	var terrain: Node3D = app.world_terrain
@@ -119,7 +119,7 @@ func run() -> void:
 ## raised by hand and one raised by the land; the miniature, the portal and a space the rules found for the cave.
 func kinds_held(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
-	var table: GroundModel.GroundTable = app.window.horizon.ground_table(catalogue)
+	var table: GroundTable = app.window.horizon.ground_table(catalogue)
 	check(table != null, "the level's table is made")
 	if table == null:
 		return
@@ -135,14 +135,14 @@ func kinds_held(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var base: GroundRaster.Base = terrain.takeup.base
 	var spaces: Array = (base.space_cells as Dictionary).keys()
 	var path_cells: int = 0
-	for row: GroundModel.PathRow in base.paths:
+	for row: GroundPath in base.paths:
 		path_cells += row.cells.size()
 	var land_rise: float = layout.ground.room_floor("171") - layout.ground.room_floor("101")
 	print("Ground model fixture: %d rooms on level 0, kinds %s, %d with roads, %d secret, %d paths over %d cells, footprints %s, spaces %s, %d texels marked; floors: road %.2f, hills %.2f, outcrop %.2f (elevation %.2f)" % [
-		table.ids.size(), kinds, roads, secret, base.paths.size(), path_cells, spaces, SpaceNesting.space_ids(layout), terrain.takeup.mask_texels,
+		table.ids.size(), kinds, roads, secret, base.paths.size(), path_cells, spaces, SpaceRead.space_ids(layout), terrain.takeup.mask_texels,
 		layout.ground.room_floor("101"), layout.ground.room_floor("171"), layout.ground.room_floor("174"), layout.ground.raise_of("174")])
 	for kind: int in [0, 1, 2, 3, 4, 5]:
-		check(kinds.has(kind), "level 0 has ground of type %d (GroundEdges.TYPES)" % kind)
+		check(kinds.has(kind), "level 0 has ground of type %d (GroundKinds.TYPES)" % kind)
 	check(roads > 0 and secret > 0, "and roads (%d), one through a secret door (%d)" % [roads, secret])
 	check(base.paths.size() > 0 and path_cells > 0, "the base paints a path over free cells: %d paths, %d cells" % [base.paths.size(), path_cells])
 	check(not spaces.is_empty(), "a footprint stands on level 0: %s" % [spaces])

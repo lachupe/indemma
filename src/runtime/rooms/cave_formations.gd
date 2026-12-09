@@ -160,7 +160,7 @@ static func or_pillar(pillar: Mesh, room: MapRoomView) -> Mesh:
 ## The mesh of a vast place's dressing batch: "grown" the kit's stalagmite (else the old pillar), else the pillar of a built hall.
 static func or_stand_in(batch: String) -> Mesh:
 	var grown: Mesh = kit_mesh("stalagmite_tall") if batch == "grown" else null
-	return grown if grown != null else CaveKit.mesh("pillar", CaveKit.DEFAULT_FAMILY)
+	return grown if grown != null else CaveKit.mesh("pillar", WallKits.DEFAULT_FAMILY)
 
 ## How tall `kind` is planned (bake/cave_shell/formations.py `size`).
 static func planned_height(kind: String) -> float:

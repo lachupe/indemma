@@ -48,7 +48,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
 	match kind:
 		"plank":
-			build_box_doorway(view, holder, turn, secret, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y,
+			build_box_doorway(view, holder, turn, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y,
 				float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0)
 		"kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
@@ -96,7 +96,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 				return false
 			WayBurrowLook.build(view, holder, turn, side, size)
 		"inlay", "rockdoor":
-			WayInlayLook.build(view, holder, turn, side, float(leaf.get("scale", 1.0)), kind == WayInlayLook.LOOK and bool(leaf.get("pictured", false)))
+			WayInlayLook.build(view, catalogue, holder, turn, side, float(leaf.get("scale", 1.0)), kind == WayInlayLook.LOOK and bool(leaf.get("pictured", false)))
 		_:
 			return false
 	return holder.get_child_count() > 0
@@ -120,7 +120,7 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 	# FIX.922: the opening the leaf shuts is the way's (the row's leaf.size and leaf.opening's depth, WayOpening), never a kit's named clear.
 	var clear := Vector3(size.x * 0.5, size.y, depth * 0.5)
 	var stony: bool = material in STONY
-	var own: WallKitRule.Leaf = null
+	var own: WallKits.Leaf = null
 	var mesh: Mesh = null
 	match leaf:
 		"iron_gate", "portcullis":
@@ -128,12 +128,12 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 			if own != null:
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		"timber_gate":
-			own = WallKitRule.leaf_from(WallKitRule.TIMBER_GATE_LEAF)
+			own = WallKits.timber_gate_leaf()
 			if own != null and ResourceLoader.exists(own.path):
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:
 			# A secret's leaf is the kit's own plain one (no name's), else the leaf the row names.
-			own = WallKitRule.leaf_of(kit, "") if secret and not kit.is_empty() else leaf_of_row(model)
+			own = WallKits.leaf_of(kit, "") if secret and not kit.is_empty() else leaf_of_row(model)
 			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
 	if own != null and mesh != null:
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh)
@@ -145,11 +145,11 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 	return false
 
 ## The leaf a row's leaf.model names ({kit, file, size [w, h, d], pair}), null for none.
-static func leaf_of_row(model: Dictionary) -> WallKitRule.Leaf:
+static func leaf_of_row(model: Dictionary) -> WallKits.Leaf:
 	var size: Variant = model.get("size")
 	if str(model.get("file", "")).is_empty() or not size is Array or (size as Array).size() != 3:
 		return null
-	var own := WallKitRule.Leaf.new()
+	var own := WallKits.Leaf.new()
 	own.path = str(model["file"])
 	own.size = Vector3(float((size as Array)[0]), float((size as Array)[1]), float((size as Array)[2]))
 	own.pair = bool(model.get("pair", false))
@@ -507,19 +507,16 @@ static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, tu
 ##
 ## `rustic`: the door stands in a bank of boulders or a thicket, not in a wall (build_side()), and its frame is
 ## dark timber, a shade darker than its leaf, rather than the dressed stone's pale trim.
-static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3D, secret: bool, rustic: bool, gap: float, tall: float,
+static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3D, rustic: bool, gap: float, tall: float,
 		depth: float = 0.0) -> void:
-	# Rustic timber is drawn through the palette like the stones round it, so it darkens with them at night: in
-	# the plain material the door out of Emyn-nu-Fuin stood out bright against the dark rocks.
-	# The clear opening: inside the posts, under the lintel.
 	var half: float = gap * 0.5 - 0.03
 	var height: float = tall
 	var thickness: float = 0.12
-	var material: Material = Palette.shade(null, Color(0.32, 0.23, 0.14), 1.0, 0.0, Palette.DETAIL_NONE) if rustic and not secret \
-		else view.make_material(Color("48545a") if secret else Color(0.32, 0.23, 0.14))
-	# FIX.922 (Fable's call, 2026-12-05): the board fills the opening; one wider than WayOpening.PAIR_WIDTH is shut by a pair of boards, each
+	var material: Material = Palette.shade(null, Color(0.32, 0.23, 0.14), 1.0, 0.0, Palette.DETAIL_NONE) if rustic \
+		else view.make_material(Color(0.32, 0.23, 0.14))
+	# FIX.922 (Fable's call, 2026-12-05): the board fills the opening; one wider than DoorwayOpenings.PAIR_WIDTH is shut by a pair of boards, each
 	# hinged on its own jamb and meeting in the middle, not one stretched board (until a narrower house-door doorway piece per kit exists).
-	var leaves: int = WayOpening.leaves("plank", 2.0 * half)
+	var leaves: int = DoorwayOpenings.leaves("plank", 2.0 * half)
 	var width: float = 2.0 * half / float(leaves)
 	# Hinged at the room face of the opening (its depth, the row's leaf.opening; a gap with no piece: the old 0.12 in from the side).
 	var face: float = depth * 0.5 if depth > 0.0 else 0.12

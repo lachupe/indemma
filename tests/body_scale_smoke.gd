@@ -3,43 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The size the character stands at, room by room, and the map camera's way to a room jumped to (the user,
-# 2026-09-30: "The scale of the character is not correct when entering miniatures or scaled rooms";
-# "Following an arrow-connected exit is instant, no camera delay").
-#
-# A rider and its mount of the crowd at 0.4: the rider sits as far under the saddle as at full size, times 0.4
-# (EntityView.seat_height() in the world's units; it was the figure's own, and the rider sat in its mount).
-#
-# Then, in the explorer, on a made-up map with no session: a lane of four rooms; a nook of two rooms drawn at
-# half size as a miniature in the cell north of it, entered by its door from the lane's second room, walked into
-# from the third through the lane's door and the nook's, and jumped into from the fourth; a shed a hand sized to
-# half a cell at the lane's east end; a hall west of it drawn apart, an instance.
-#
-# - A cut -- a jump by a way drawn as an arrow, a relocation -- gives the body the size of the room it lands in
-#   (MapWindow.drawn_scale()) at once, as the crowd has it (RoomOccupants.set_room_scale()): it was eased over a
-#   third of a second from its old size, among a crowd already small.
-# - A walked step keeps the size of the room it leaves until the body passes the door: into the nook at its door,
-#   the last of the two; out of it at its door, the first; into the shed straight across the side the two share,
-#   where it crosses it. It used to change from the first frame of the step. The player's own mount changes with
-#   the player.
-# - The map camera glides to a room jumped to in the frame drawn: not on the body the first frame after, on it
-#   within 0.05 after a second (OrbitRig.glide()); a jump taken on the move leaves the pace's zoom to come back in
-#   at its own rate (MapExplorer.calm_pace()). A relocation still cuts, and so does a step into another frame.
-# - In the nook a fight is framed within the camera's size there and eased back to it, never out past it
-#   (MapExplorer.player_zoom(), CombatCamera.fit()), and the wheel closes in from under its full-size floor.
-# - The follow-ups: the pile on the floor stands at the room's size (GroundItemsView.set_anchor()); Room view and the
-#   way back from the eyes -- after a walk into the nook with them, or after pacing there -- stand the camera at the
-#   nook's zoom from the first frame (MapExplorer.focus_room(), set_first_person()), where it stood a frame at the
-#   full-size base; a ghost's jump into the nook glides (MapExplorer.ghost_step()); a fight fled out of the nook into
-#   the lane eases out to the lane's zoom with no jump in a frame and the base kept (CombatCamera.resting()), where it
-#   eased back to the nook's and the pace then jumped 10.5 to the lane's.
-#
-# With --map, on the real map: the walk into the Prancing Pony (117078 to 117079) changes the body's size at the
-# Pony's door; a jump into a miniature of the world (jump_into_miniature()) sizes it at once and glides; and in the Pony and
-# at the entrance of every miniature nested in another, the body, the crowd and the room's contents stand at one
-# size, the drawn scale.
-#
-#   ./run.sh --headless --script tests/body_scale_smoke.gd [-- --map=/path/to/arda.xml]
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const MapSource = preload("res://tests/map_source.gd")
@@ -47,7 +10,6 @@ const StepTrace = preload("res://tests/step_trace.gd")
 
 var failed: bool = false
 var app: Node3D
-## Files the test wrote, removed at the end.
 var scratch: Array[String] = []
 
 func _initialize() -> void: call_deferred("run")
@@ -82,7 +44,6 @@ func seconds(time: float) -> void:
 static func flat(point: Vector3) -> Vector2:
 	return Vector2(point.x, point.z)
 
-## How far along the polyline `path` the point of it nearest `at` is, flat on the floor.
 static func along(path: PackedVector3Array, at: Vector3) -> float:
 	var best: float = INF
 	var arc: float = 0.0
@@ -98,15 +59,12 @@ static func along(path: PackedVector3Array, at: Vector3) -> float:
 		walked += stretch.length()
 	return arc
 
-## The length of the polyline `path` up to its point `index`, flat.
 static func arc_to(path: PackedVector3Array, index: int) -> float:
 	var length: float = 0.0
 	for k: int in range(index):
 		length += flat(path[k]).distance_to(flat(path[k + 1]))
 	return length
 
-## Whether a traced step kept the size `before` until the body passed the point `door` along `path`, and had
-## `after` beyond it, each frame allowed the distance the body covered in it.
 func sized_at_door(samples: Array[Dictionary], path: PackedVector3Array, door: float, before: float, after: float, what: String) -> void:
 	var slack: float = 0.3
 	for index: int in range(1, samples.size()):
@@ -131,11 +89,9 @@ func sized_at_door(samples: Array[Dictionary], path: PackedVector3Array, door: f
 			what, before, door, short, after, past, slack, wrong])
 	check(is_equal_approx(float(samples[-1]["scale"]), after), "%s: and ends at the room's size: %.3f" % [what, samples[-1]["scale"]])
 
-## Where the camera looks, less where it would look on the body: 0 when it is on it.
 func camera_off() -> float:
 	return app.rig.focus.distance_to(app.actor.global_position + app.rig.follow_offset())
 
-# --- A rider of the crowd at 0.4 ------------------------------------------------------------------
 
 func rider_checks() -> void:
 	var link := OfflineLink.new()
@@ -171,9 +127,7 @@ func rider_checks() -> void:
 	chars.free()
 	link.free()
 
-# --- The made-up map ---------------------------------------------------------------------------
 
-## One room of a made-up map as MMapper writes it.
 static func room_xml(id: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary) -> String:
 	return SeedMaps.room(id, "", name, cell, terrain, exits, [["sundeath", "NO_SUNDEATH"]] if terrain == "INDOORS" else [])
 
@@ -192,8 +146,6 @@ static func made_up_map() -> String:
 	rooms.append(room_xml("20", "Hall", Vector3i(80, 80, 0), "INDOORS", {"east": "1"}))
 	return SeedMaps.join(rooms)
 
-## The nook a miniature at half size in the cell north of the lane's second room, the shed half a cell wide
-## against the lane's last room, and the hall an instance.
 static func made_up_overlay() -> Dictionary:
 	return SpaceFixture.file({
 		"nook:test": {"rooms": ["10", "11"], "front": "2 north", "origin": "hand", "display": "miniature",
@@ -232,7 +184,6 @@ func made_up_checks() -> void:
 	check(app.navigator.glides("4", "11", false) and not app.navigator.glides("4", "11", true) and not app.navigator.glides("1", "20", false) and not app.navigator.glides("3", "20", false),
 		"A jump by a way of the map glides; a relocation, another frame and a room no way leads to cut")
 
-	# Relocated to the lane: at full size, the camera on the body at once.
 	app.navigator.request_room("3", true)
 	check(camera_off() < 0.001 and is_equal_approx(app.actor.scale.x, 1.0), "A relocation cuts: the camera is on the body at once: %.3f" % camera_off())
 	await settle_scene()
@@ -240,7 +191,6 @@ func made_up_checks() -> void:
 	app.link.feed([["Room.Chars.Set", [{"id": 31, "name": "a scholar", "type": "npc"}, {"id": 32, "name": "a guard", "type": "npc"}]]])
 	await frames(3)
 
-	# Walked into the nook: the size changes at the nook's door, the last on the way.
 	var start: Vector3 = app.actor.global_position
 	var goal: Vector3 = app.walker.player_spot("11", "south")
 	var doors: PackedVector3Array = app.walker.doorways("3", "11", "north", app.actor.position, goal)
@@ -254,7 +204,6 @@ func made_up_checks() -> void:
 	check(is_equal_approx(app.occupants.room_scale, 0.5), "The crowd stands at the nook's size: %.2f" % app.occupants.room_scale)
 	await seconds(0.5)
 
-	# Walked out again: the size changes at the nook's door, now the first on the way.
 	start = app.actor.global_position
 	goal = app.walker.player_spot("3", "north")
 	doors = app.walker.doorways("11", "3", "south", app.actor.position, goal)
@@ -266,8 +215,6 @@ func made_up_checks() -> void:
 		sized_at_door(samples, path, arc_to(path, 1), 0.5, 1.0, "Out of the nook")
 	await seconds(0.5)
 
-	# Along the lane and straight into the shed, a room of half a cell: the size changes where the walk crosses the
-	# side the two rooms share.
 	StepTrace.walk(app, "4")
 	await seconds(0.5)
 	start = app.actor.global_position
@@ -280,8 +227,6 @@ func made_up_checks() -> void:
 	StepTrace.walk(app, "4")
 	await seconds(0.5)
 
-	# Paced along the lane, which takes the camera out, then jumped into the nook from the lane's last room: the body
-	# and the crowd at the nook's size at once, the camera gliding there, the pace's zoom coming in at its own rate.
 	for step: int in range(4):
 		app.navigator.request_room("3" if step % 2 == 0 else "4")
 		await seconds(0.18)
@@ -303,7 +248,6 @@ func made_up_checks() -> void:
 	check(camera_off() < 0.05, "A second after the jump the camera is on the body: %.3f off" % camera_off())
 	check(app.travel_zoom.scale < 1.02, "and the pace's zoom has come back in: %.3f" % app.travel_zoom.scale)
 
-	# A relocation from the lane into the shed: at its size at once, and cut.
 	app.navigator.request_room("1", true)
 	await settle_scene()
 	await seconds(0.8)
@@ -312,7 +256,6 @@ func made_up_checks() -> void:
 	check(is_equal_approx(app.actor.scale.x, 0.5) and camera_off() < 0.001 and is_equal_approx(app.travel_zoom.scale, 1.0),
 		"Relocated into the shed, the body is at its size and the camera on it at once: %.3f, %.3f" % [app.actor.scale.x, camera_off()])
 	await settle_scene()
-	# Into the hall, another frame: cut.
 	app.navigator.request_room("1", true)
 	await settle_scene()
 	await seconds(0.3)
@@ -333,8 +276,6 @@ func made_up_checks() -> void:
 	await process_frame
 	app = null
 
-## The player on their own mount walks into the nook: the pair keeps one size, changing at the door, and the
-## player sits on the saddle there as far under it as in the lane, times the nook's size.
 func own_mount_checks() -> void:
 	app.navigator.request_room("2", true)
 	await settle_scene()
@@ -364,8 +305,6 @@ func own_mount_checks() -> void:
 	app.room_chars.apply_set([])
 	await frames(3)
 
-## In the nook: the camera's size there is what a fight is framed within and eased back to, and the wheel closes in
-## from under its full-size floor.
 func nook_camera_checks() -> void:
 	app.navigator.request_room("10", true)
 	await settle_scene()
@@ -386,7 +325,6 @@ func nook_camera_checks() -> void:
 	app.vitals.receive("Char.Vitals", {"opponent": null})
 	widest = 0.0
 	clock = Time.get_ticks_msec()
-	# The pace leaves the camera to the combat camera until its ease back is over (MapExplorer.FIGHT_EASE_MS).
 	while Time.get_ticks_msec() - clock < int(CombatCamera.EASE_SECONDS * 1000.0) + 650:
 		await process_frame
 		widest = maxf(widest, app.rig.camera.size)
@@ -403,8 +341,6 @@ func nook_camera_checks() -> void:
 		"The wheel closes in from 6 in the nook, under its full-size floor: %.2f" % app.rig.camera.size)
 	app.camera_controller.focus_room()
 
-## The pile of what lies on the floor stands at the room's size (GroundItemsView.set_anchor()): in the nook at half size,
-## half as far from the middle (at whichever of its radii keeps it off the player); in the lane at full size. It was drawn at full size in a miniature.
 func pile_checks() -> void:
 	var wrong: PackedStringArray = []
 	for entry: Array in [["10", 0.5], ["3", 1.0]]:
@@ -419,8 +355,6 @@ func pile_checks() -> void:
 		var off: float = Vector2(pile.position.x - centre.x, pile.position.z - centre.z).length()
 		var extent: AABB = pile.get_meta("extent", AABB())
 		var wide: float = (pile.global_transform.basis * Vector3(extent.size.x, 0.0, 0.0)).length()
-		# Off the middle by one of the markers' radii at the room's size: the first that keeps clear of the player
-		# (GroundItemsView.marker_places(), FIX.347), the usual RADIUS where nobody is in the way.
 		var radius_ok: bool = false
 		for radius: float in GroundItemsView.RADII:
 			radius_ok = radius_ok or absf(off - radius * size) <= 0.01
@@ -430,7 +364,6 @@ func pile_checks() -> void:
 	check(wrong.is_empty(), "The pile on the floor stands at the room's size, in the nook at half and in the lane at full: %s" % [wrong])
 	app.objects_view.show_items(PackedStringArray())
 
-## The camera's size one frame to the next, from now: the first `count` frames.
 func sizes_after(count: int) -> PackedFloat32Array:
 	var sizes := PackedFloat32Array([app.rig.camera.size])
 	for frame: int in range(count):
@@ -444,9 +377,6 @@ static func all_near(sizes: PackedFloat32Array, size: float) -> bool:
 			return false
 	return true
 
-## Room view, and going back to the map from the eyes, give the camera the player's zoom as the room shows it at once
-## (MapExplorer.focus_room(), set_first_person()): in the nook half the base. It stood a frame at the full-size base
-## before the pace took it in, and after a walk into the nook with the eyes at the lane's zoom.
 func view_size_checks() -> void:
 	app.navigator.request_room("10", true)
 	await settle_scene()
@@ -457,7 +387,6 @@ func view_size_checks() -> void:
 	var half: float = 21.0 * 0.5
 	var sizes: PackedFloat32Array = await sizes_after(6)
 	check(all_near(sizes, half), "Room view in the nook puts the camera at half the base at once, and keeps it there: %s" % [sizes])
-	# Into the eyes in the lane, walked into the nook, and back on the map.
 	app.navigator.request_room("3", true)
 	await settle_scene()
 	await seconds(1.0)
@@ -469,8 +398,6 @@ func view_size_checks() -> void:
 	app.camera_controller.set_first_person(false)
 	sizes = await sizes_after(6)
 	check(all_near(sizes, half), "Back on the map in the nook, walked into with the eyes, the camera is at half the base at once: %s" % [sizes])
-	# Paced between the nook's rooms, which takes the map camera out, and into the eyes: the map camera is left at the
-	# base as the nook shows it, and comes back there.
 	await seconds(0.5)
 	for step: int in range(4):
 		app.navigator.request_room("10" if step % 2 == 0 else "11")
@@ -486,7 +413,6 @@ func view_size_checks() -> void:
 	print("body scale smoke: Room view and the way back from the eyes stand the camera at %.2f in the nook from the first frame" % half)
 	await seconds(0.5)
 
-## Alt held, as a keyboard holds it, or let go.
 func hold_alt(held: bool) -> void:
 	var key := InputEventKey.new()
 	key.keycode = KEY_ALT
@@ -496,8 +422,6 @@ func hold_alt(held: bool) -> void:
 	Input.parse_input_event(key)
 	await frames(2)
 
-## A ghost's jump by a way drawn as an arrow glides the camera there, as the body's does (OrbitRig.glide(),
-## MapExplorer.ghost_step()): it followed the ghost at the follow's own ease, fast and far off first and slow at the end.
 func ghost_jump_checks() -> void:
 	app.navigator.request_room("4", true)
 	await settle_scene()
@@ -519,9 +443,6 @@ func ghost_jump_checks() -> void:
 	check(not app.body_view.peeking and app.body_view.current == "4", "Letting go of Alt brings the ghost back to the body: %s" % app.body_view.current)
 	await seconds(0.5)
 
-## A fight fled into a room of another size eases the camera to the player's zoom as that room shows it (CombatCamera.
-## resting()): out of the nook into the lane, from the fight's framing out to the full base with no jump. It eased back
-## to the nook's size, and the pace then took the lane's at once, 10.5 in one frame.
 func fled_fight_checks() -> void:
 	app.navigator.request_room("11", true)
 	await settle_scene()
@@ -532,7 +453,6 @@ func fled_fight_checks() -> void:
 	await seconds(CombatCamera.EASE_SECONDS + 0.3)
 	var framed: float = app.rig.camera.size
 	check(app.combat_camera.framing and framed < 21.0 * 0.5, "A fight in the nook is framed within its size: %.2f" % framed)
-	# Fled south out of the nook into the lane, the fight over as the body goes.
 	app.navigator.request_room("3")
 	app.vitals.receive("Char.Vitals", {"opponent": null})
 	app.room_chars.apply_set([])
@@ -550,7 +470,6 @@ func fled_fight_checks() -> void:
 		framed, app.rig.camera.size, jump, app.zoom_base])
 	await seconds(0.3)
 
-# --- The real map --------------------------------------------------------------------------------
 
 func map_checks() -> void:
 	var map_path: String = MapSource.require()
@@ -571,7 +490,6 @@ func map_checks() -> void:
 	var window: MapWindow = app.window
 	var layout: MapLayout = app.catalogue.layout
 
-	# The walk into the Prancing Pony, at two thirds, through its door.
 	app.navigator.request_room("117078", true)
 	await settle_scene()
 	await seconds(0.8)
@@ -579,9 +497,6 @@ func map_checks() -> void:
 	var start: Vector3 = app.actor.global_position
 	var goal: Vector3 = app.walker.player_spot("117079", "south")
 	var doors: PackedVector3Array = app.walker.doorways("117078", "117079", "north", app.actor.position, goal)
-	# Where the door room stands straight in front of the street's spot (FIX.117 (a): laid under the model's porch),
-	# the straight way goes through the stretch the two sides share and the walker adds no door: the size changes
-	# there all the same, at the crossing (RectIndex.way_crossing()).
 	if doors.is_empty():
 		var crossing: Vector2 = RectIndex.way_crossing(layout, "117078", "117079")
 		if not is_nan(crossing.x):
@@ -599,9 +514,6 @@ func map_checks() -> void:
 	if not doors.is_empty():
 		sized_at_door(samples, path, arc_to(path, doors.size()), 1.0, pony, "Into the Pony")
 
-	# A jump into a miniature, a way drawn as an arrow: the first room of a miniature in the world (the layout's order) a room
-	# of the world outside it reaches by a jump. It was the Abandoned Farmhouse (983 to 929) until FEAT.119 made that house on
-	# its own cells rooms of the world.
 	var jump: Array[String] = jump_into_miniature(layout)
 	check(not jump.is_empty(), "A room of the world jumps into a miniature, a jump that glides: %s" % [jump])
 	if not jump.is_empty():
@@ -620,12 +532,10 @@ func map_checks() -> void:
 		await seconds(1.0)
 		check(camera_off() < 0.05, "but is a second after: %.3f" % camera_off())
 
-	# One size for the body, the crowd and the room's contents: in the Pony, a miniature in the Bree instance, and at
-	# the entrance of every miniature nested in another.
 	var rooms: Array[String] = ["117079"]
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		if layout.miniature_space(space) and layout.miniature_space(layout.parent_of(space)):
-			rooms.append(SpaceEntries.front_into(layout.space(space)))
+			rooms.append(SpaceSchema.front_into(layout.space(space)))
 	var wrong: PackedStringArray = []
 	for room: String in rooms:
 		if not app.catalogue.rooms.has(room) or not app.catalogue.drawn(room):
@@ -635,10 +545,10 @@ func map_checks() -> void:
 		await frames(2)
 		var drawn: float = window.drawn_scale(room)
 		var crowd: EntityView = app.occupants.views.get(41)
-		if not (is_equal_approx(app.actor.scale.x, drawn) and is_equal_approx(RoomFacts.room_scale(layout, room), drawn)
+		if not (is_equal_approx(app.actor.scale.x, drawn) and is_equal_approx(MapLayout.room_scale(layout, room), drawn)
 				and crowd != null and is_equal_approx(crowd.scale.x, drawn)):
 			wrong.append("%s: body %.3f, contents %.3f, crowd %.3f, drawn %.3f" % [room, app.actor.scale.x,
-				RoomFacts.room_scale(layout, room), crowd.scale.x if crowd != null else -1.0, drawn])
+				MapLayout.room_scale(layout, room), crowd.scale.x if crowd != null else -1.0, drawn])
 		app.link.feed([["Room.Chars.Set", []]])
 	check(rooms.size() > 1 and wrong.is_empty(), "In the Pony and %d nested miniatures, one size for all: %s" % [rooms.size() - 1, wrong])
 	root.remove_child(app)
@@ -646,13 +556,11 @@ func map_checks() -> void:
 	await process_frame
 	app = null
 
-## [a room of the world, the room of a miniature in the world it jumps into]: a way of the map between them, in one frame, that
-## the walker does not walk (step_way() empty, a way drawn as an arrow) and the camera glides along; [] where the map has none.
 func jump_into_miniature(layout: MapLayout) -> Array[String]:
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		if not layout.miniature_space(space) or layout.parent_of(space) != MapLayout.WORLD:
 			continue
-		for member: String in SpaceNesting.members_of(layout, space):
+		for member: String in SpaceRead.members_of(layout, space):
 			for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
 				for target: Variant in ExitRule.of_room(app.catalogue.rooms, member, direction):
 					var outside: String = str(target)

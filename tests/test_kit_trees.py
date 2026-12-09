@@ -20,7 +20,7 @@ ALLOWED = {
     "src/runtime/rooms/terrain_dressing.gd": 5,
     "src/runtime/world/filler_pose.gd": 1,
     "src/runtime/world/side_draw.gd": 3,
-    "src/shared/map/forest_band.gd": 3,
+    "src/runtime/world/forest_band.gd": 3,
 }
 
 

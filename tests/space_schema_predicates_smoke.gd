@@ -1,12 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# What a space's entry says (ARCH.7, src/shared/map/space_schema.gd): the one place each question is answered, over a table of entry
-# shapes; the display words a layer writes and the layout reads round-trip; and no other file spells the state word.
-#
-#   ./run.sh --headless --script tests/space_schema_predicates_smoke.gd
 
-## [entry, is_rejected, names_members, hand_picks_rooms, hand_owned (id "a", stored {"x": 1}), why]
 const TABLE: Array = [
 	[{}, false, false, false, false, "an empty line"],
 	[{"state": "rejected"}, true, false, false, false, "turned down"],
@@ -53,15 +48,14 @@ func check_displays() -> void:
 	check_eq(written.size(), 4, "instance, miniature, hidden and group: the displays a layer may write")
 	check_eq(SpaceSchema.said_display({"display": "instance"}), "portal", "an instance is the layout's portal")
 	check_eq(SpaceSchema.said_display({"display": "miniature"}), "miniature", "a miniature is itself")
-	check_eq(SpaceSchema.said_display({"portals": {"front": {"look": "door"}}, "display": "instance"}), LayoutPlacement.LEGEND_HOME,
+	check_eq(SpaceSchema.said_display({"portals": {"front": {"look": "door"}}, "display": "instance"}), SpaceSchema.LEGEND_HOME,
 		"a door look is a legend's home")
 	check_eq(SpaceSchema.said_display({}), "", "no display says none")
 	check_eq(SpaceSchema.DISPLAYS.find_key("instance"), "portal", "the first layout word of instance is portal")
-	check("legendhome" == LayoutPlacement.LEGEND_HOME, "the legend home's word")
+	check("legendhome" == SpaceSchema.LEGEND_HOME, "the legend home's word")
 
-## `"rejected"` is spelled in SpaceSchema alone (the state's word; the other uses are other meanings, each named here).
 func check_literals() -> void:
-	var others: Dictionary = {"res://src/shared/map/overlay_schema.gd": true, "res://src/shared/map/space_rules_finds.gd": true}
+	var others: Dictionary = {"res://src/shared/map/overlay_schema.gd": true, "res://bake/layout/space_rules_finds.gd": true}
 	var found: Array[String] = []
 	for folder: String in ["res://src", "res://bake", "res://tools"]:
 		scan(folder, others, found)

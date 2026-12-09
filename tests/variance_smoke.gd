@@ -47,7 +47,7 @@ func run() -> void:
 	catalogue = MapCatalogue.new()
 	check(catalogue.load_map(path), "The map loads")
 	overlay = MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapSource.layers(), catalogue, false), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapSource.layers(), catalogue, false), "The shipped layers load: " + overlay.error)
 	check_same_twice()
 	check_bank()
 	check_hedge()
@@ -146,7 +146,7 @@ func check_bank() -> void:
 	check(here.boundary_styles[side] == "rock", "Room %s has a rocky bank on its south side" % BANK_ROOM)
 	# Where the bake draws the side (SideDraw: its course of rocks, FEAT.67 P2.2; since S2 also a side carrying a gate's join, as this
 	# one), the room builds no band there: the variety of the bake's course is the bake's (tests/test_side_pieces.py).
-	if SidePieces.drawn_in(catalogue, overlay, BANK_ROOM, side):
+	if SidePieces.drawn_in(catalogue, BANK_ROOM, side):
 		check(band(here, side).is_empty(), "Room %s builds no band where the bake draws its bank" % BANK_ROOM)
 		notes.append("bank: %s south is drawn by the bake; the room's band variety is not asked there" % BANK_ROOM)
 		return
@@ -199,7 +199,7 @@ func check_hedge() -> void:
 	check(here.boundary_styles[side] == "hedge" and not here.open_sides[side], "Room %s has a closed hedge on its north side" % HEDGE_ROOM)
 	# Where the bake draws the side (SideDraw, FEAT.67 P2.2, as check_bank()), the room builds no band there: the thicket's
 	# variety is the bake's (tests/test_side_pieces.py).
-	if SidePieces.drawn_in(catalogue, overlay, HEDGE_ROOM, side):
+	if SidePieces.drawn_in(catalogue, HEDGE_ROOM, side):
 		check(band(here, side).is_empty(), "Room %s builds no band where the bake draws its hedge" % HEDGE_ROOM)
 		notes.append("thicket: %s north is drawn by the bake; the room's band variety is not asked there" % HEDGE_ROOM)
 		here.free()

@@ -50,3 +50,7 @@ Implemented: nothing
 Validation: none
 Next action: Write the import/export round-trip test first, red, then fix command_runner.gd:1024-1033.
 Blockers / unverified: FEAT.457 slice 3 (step 1), and FEAT.545 for the send cap (step 2); in Fable's order it goes with step 2.
+
+### 2026-12-09 (ADR 0302: powwow form stays)
+
+ADR 0302: unblocked (no tt++ slice before it); the echo guard and `_partial` fixes as written.

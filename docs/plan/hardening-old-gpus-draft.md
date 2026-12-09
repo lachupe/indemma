@@ -1,5 +1,5 @@
 ---
-status: draft
+status: history
 checked: 2026-12-09
 ---
 # Hardening for old and weak graphics hardware before the release (draft)
@@ -30,15 +30,17 @@ every piece is landed or is a ticket. Where a section below says "proposed" or "
 | S10 warm-up compiles only what the start needs (T8) | landed | FIX.996 |
 | Proof on the tester's Mac | waits for the release of 2026-12-09 evening | FIX.996 |
 | S1 start ladder (T1) | open | FEAT.565 |
-| S4 plain land for Minimum and Compatibility (T3) | open; decisions 6 and 10 | FEAT.566 |
-| R1-R4 start record, launcher Copy and Send, intake (T4) | open; decision 3 | FEAT.567 |
+| S4 plain land for Minimum and Compatibility (T3) | open; the land shader's session | FEAT.566 |
+| R1-R4 start record, launcher Copy and Send, intake (T4) | open | FEAT.567 |
+| First start's preset from a launcher table | open; ADR 0298 | FEAT.573 |
+| Input and output delay under one frame of 30 fps | open; ADR 0298 | PERF.64 |
 | Start smokes on software drivers and the CI Mac (T5) | open | FEAT.568 |
 | Minimum-spec text and first ring (T6) | open | FEAT.569 |
 | S9 symbols per release build (T7) | open; the engine part needs our own templates | FEAT.570 |
 | Land bake off after two trips across starts | open | FIX.1002 |
 
 Section 6 (the input problem) is settled: it was a symptom of the failing renderer (the user, 2026-12-09); no ticket.
-Section 9: decisions 1, 5 and 7 are answered; 9 is void (the track has its own session); 2, 3, 4, 6, 8, 10, 11 and 13 are open.
+Section 9: every decision is answered: 1, 5 and 7 on 2026-12-08 (ADR 0292, ADR 0293, the land study), the rest on 2026-12-09 (ADR 0298); 9 is void (the track has its own session).
 Section 10's texts are the filed tickets above; T2 became PERF.60 and T8 landed as S10.
 
 ## 1. What is known about the crash (from FIX.996; nothing guessed)

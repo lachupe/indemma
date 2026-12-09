@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from bake import vocab
 
+EXIT = "EXIT"
 NO_EXIT = "NO_EXIT"
 NO_MATCH = "NO_MATCH"
 BACK = vocab.opposite(6)
@@ -25,6 +26,11 @@ BACK = vocab.opposite(6)
 def is_exit(flags) -> bool:
     """Whether an exit row with these raw flags (any iterable of MMapper's exit flag words) is an exit."""
     return NO_EXIT not in (flags or ())
+
+
+def finish_flags(flags) -> list:
+    """The flags of an exit row as the map catalogue holds them (ExitRule.finish_flags()): EXIT added to an exit, NO_EXIT dropped."""
+    return list(flags) + [EXIT] if is_exit(flags) else [f for f in flags if f != NO_EXIT]
 
 
 def unlisted(flags) -> bool:

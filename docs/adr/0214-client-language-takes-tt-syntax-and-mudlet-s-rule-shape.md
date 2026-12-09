@@ -1,5 +1,5 @@
 # 0214 — Client language takes tt++ syntax and Mudlet's rule shape
-Status: accepted (the direction); the details proposed by the Release build session
+Status: superseded by 0302
 Date: 2026-12-02   Decided by: the user (2026-12-02)
 Tags: input, ui, log   Tickets: FEAT.457, FEAT.456
 

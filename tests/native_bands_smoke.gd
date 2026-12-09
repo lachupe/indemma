@@ -152,10 +152,10 @@ static func random_relief(rng: RandomNumberGenerator, kind: int) -> PackedFloat3
 		relief.append(rng.randf_range(0.0, 4.6) if rng.randf() < 0.7 else 0.0)
 	if kind == 3:
 		relief[2] = -1.0
-	var land: int = rng.randi() & TerrainFacts.LAND_MASK if rng.randf() < 0.5 else 0
-	var banks: int = rng.randi() & TerrainFacts.BANK_MASK if rng.randf() < 0.3 else 0
-	var ways: int = rng.randi() & TerrainFacts.WAY_MASK if rng.randf() < 0.4 else 0
-	relief.append(float(land | (banks << TerrainFacts.BANK_AT) | (ways << TerrainFacts.WAY_AT)))
+	var land: int = rng.randi() & ReliefMaths.LAND_MASK if rng.randf() < 0.5 else 0
+	var banks: int = rng.randi() & ReliefMaths.BANK_MASK if rng.randf() < 0.3 else 0
+	var ways: int = rng.randi() & ReliefMaths.WAY_MASK if rng.randf() < 0.4 else 0
+	relief.append(float(land | (banks << ReliefMaths.BANK_AT) | (ways << ReliefMaths.WAY_AT)))
 	if kind == 0:
 		return relief
 	# A raised room: the height it stands at, its nine, and the stretches of its sides.
@@ -178,7 +178,7 @@ static func random_edge(rng: RandomNumberGenerator) -> PackedFloat32Array:
 		return edge
 	edge.append(float(rng.randi_range(-300, 300)) * Grid.SIZE)
 	edge.append(float(rng.randi_range(-300, 300)) * Grid.SIZE)
-	for k: int in range(TerrainFacts.EDGE_LATTICE * TerrainFacts.EDGE_LATTICE):
+	for k: int in range(ReliefMaths.EDGE_LATTICE * ReliefMaths.EDGE_LATTICE):
 		edge.append(rng.randf_range(-5.0, 3.0))
 	edge.append(float(rng.randi() & 511))
 	edge.append(float(rng.randi() & 511) if rng.randf() < 0.3 else 0.0)
@@ -259,7 +259,7 @@ func bodies(native: Object) -> void:
 		var relief: PackedFloat32Array = random_relief(rng, 1 + b % 2)
 		# Steep now and then: the hillside's planting.
 		if b % 3 == 0:
-			for k: int in range(TerrainFacts.LIFT_AT + 1, TerrainFacts.LIFT_AT + 9):
+			for k: int in range(ReliefMaths.LIFT_AT + 1, ReliefMaths.LIFT_AT + 9):
 				relief[k] = rng.randf_range(-6.0, 6.0)
 		var edge: PackedFloat32Array = random_edge(rng) if b % 4 == 3 else PackedFloat32Array()
 		var ctx: Dictionary = made_ctx(b % 4, "hedge" if b % 2 == 0 else "rock", "%d:%d:edge:band" % [b, b * 7], relief, edge, b)

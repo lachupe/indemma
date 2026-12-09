@@ -263,7 +263,7 @@ shards (0.6 s) on `broken`; fades (0.25 s) on the 8 s timeout (`CAST_TIMEOUT`), 
 ### Spell and fight effects (FEAT.520)
 
 `FxPlayer` (child of `CombatDirector`, facts row `fx.event_look`) is the one player of event effects; it listens to
-nothing. CombatDirector and its helpers call `fx.play(cue, {caster, target, lands_at, point, spell})` with the figures
+nothing. CombatDirector and its helpers call `play_fx(cue, {caster, target, lands_at, point, spell})` with the figures
 they resolved and the impact time they computed: `on_cast()` the gather glow in the hands (neutral for everybody, gone
 with the ring: `end_ring()`), the fizzle and the backfire; `CombatBlows.release()` the finish burst, once per cast
 (`RELEASE_WINDOW`); `CombatBlows.strike()` a spell's carrier, arriving at the answer's impact time; `on_affect()` the
@@ -273,11 +273,60 @@ spell); a spell's school (its colour) and level (which alone gives the scale) co
 
 Each played cue is also a record (`FxCue`), drawn or not: `FxPlayer.sounded(cue, phase, source, at, facts)` gives its
 moments, gather, release, fizzle, backfire, carrier, impact, kill and ended, before the look-up, the Spell effects
-setting and the budget. `facts` holds `yours`, `spell`, `school`, `level`, `lands_at` and `serial` (gather and its
-ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
+setting and the budget. `facts` holds `yours`, `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
+`lands_at` and `serial` (gather and its ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
 `at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with
 the ring's timeout. Blows and the parry's sparks never sound through it: they are CombatBlows' own. The sound engine
-listens through `ctx.ui.combat.fx.sounded` (FEAT.532). Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
+listens through `ctx.ui.combat.fx.sounded` (FEAT.532).
+
+The facts for the sound (FEAT.542; indemma-knowledge `readings/spell-sides-2026-12-06/design-fable.md`, approved by the
+user 2026-12-06: "I love fables list!"). The sound engine never looks at figures, races or game text: it reads only these.
+
+- `group`: what the spell is, one of `Spells.GROUPS` (light, shadow, fire, lightning, frost, earth, force, bane, mind,
+  ward, mend, sight, travel, make), from the spell table (`Spells.group_of()`); `other` for a cue that names no spell.
+  Only light and shadow are sided; a spell has no side.
+- `class`: the spell's guild from the help page (cleric, mage, shaman, all), `""` where no spell is named. The table
+  also has `shaman`, the level an orc shaman learns the spell at (`Spells.shaman_level_of()`, -1 where shamans are not
+  taught it); it is not a sounded fact.
+- `voice`: whose voice the cast is in, one of elven, west, orc, black, fell, plain; never empty. Its one owner is
+  `CasterVoice` (`src/runtime/world/caster_voice.gd`, facts row `cast.voice`), its table `data/spells/voices.json`;
+  `CombatDirector.play_fx()` asks it for every cue and FxPlayer only carries the answer. The first that answers wins:
+  1. The player (the caster is the player's figure or "you"): Char.StatusVars `race`, then `subrace`, through the race
+     table (`ProfileRaces.standing()`, the reading NotableMobs shares), else the profile's race and side.
+  2. Another player: a race word in the name the fight line gives ("*Kråka the Orc*", "*an Elf*", "*a Black
+     Númenórean*"), else Room.Chars `type`: `ally` the player's own side's default, `enemy` the other side's
+     (free → west, shadow → black), `neutral` or none plain. The Room.Chars `name` is not read for the race word: no
+     capture has shown an enemy's GMCP name, only the text lines.
+  3. A mob: MobDatabase `race` and `side`: orc → orc; elf, half-elf → elven; undead, spirit → fell; man, dwarf,
+     hobbit → their side's default (no side: plain); anything else plain.
+  4. A caster with no figure: the name rule of 2, else plain.
+- `strained`: true on the player's own cast begun by "Struggling against the Yellow Face, you try to concentrate..."
+  (gather and release) and on its break by "The cruel light of the sun made you lose your concentration!" (the
+  fizzle). It is read from the `cast` event's `quality` `sun` (`CombatFeed.strained()`), which MMapper does not send
+  yet: FEAT.543 marks those two lines, and until then `strained` is always false. No line text is read in fx or
+  combat code.
+
+A blow's own sounds hang off two signals of the director,
+emitted at the blow's times and never for a spell: `blow_swung(event, attacker, defender, lands, catching_up)` as the
+swing starts (`lands` seconds before the impact) and `blow_contact(event, attacker, defender, catching_up)` at the
+impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
+`CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
+`sound.world_source`) listens; each sound's event is its `on` list in `data/audio/sound_catalogue.json`
+(`blow.swing`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `tell`, `tell.group`), found by
+`SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
+`./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`.
+
+A spell's sounds hang off `FxPlayer.sounded` alone: only `SpellSounds` (`src/runtime/audio/spell_sounds.gd`, fact
+`sound.world_source`) listens. Its events, found by `SoundCatalogue.heard_on()`: `cast.gather.<voice>.<class>` (a
+murmur, ended at the cast's next moment), `cast.fizzle.<voice>`, `cast.backfire.<voice>`, `spell.group.<group>.<voice>`
+at the carrier (or at the impact of a spell with none), `spell.named.<spell>` first where a spell has its own row,
+`spell.land.<group>` at a carried spell's impact and `spell.received` for one that lands on the player. Files come from
+the `SPELLS` and `CASTS` tables of `tools/sound_loops.py`, none longer than 1.5 s.
+
+The echo of the world sounds is `RoomAcoustics` (`src/runtime/audio/room_acoustics.gd`, fact `sound.acoustics`): the
+class of the listener's room picks a row of `data/audio/acoustics.json`, and one reverb on the World bus glides to it.
+
+Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
 puffs) in three shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`), the fires' flame and their particle
 materials; a show's dots live no longer than the show and stop with it; at most 12 live on
 Forward+, 6 on Mobile or an Intel adapter, 3 on Compatibility, the player's own kept longest. Settings › Comfort ›

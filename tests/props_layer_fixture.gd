@@ -15,7 +15,7 @@ static func lay(overlay: MapOverlay, catalogue: MapCatalogue, ids: Array = []) -
 	for id: String in which:
 		var baked: Array = []
 		for record: Dictionary in RoomProps.derive(catalogue, id):
-			baked.append({"prop": RoomProps.name_of(record), "origin": "words", "builder": "props",
+			baked.append({"prop": PropNames.name_of(record), "origin": "words", "builder": "props",
 				"evidence": "%s: %s" % [record["source"], record["evidence"]]})
 		var variant: int = RoomProps.derive_variant(catalogue, id) if catalogue.field(id, "terrain", "") == "FOREST" else -1
 		# A layer under the edited file (`base`) as well as the merged `data`: Reset room goes back to what the layers say.

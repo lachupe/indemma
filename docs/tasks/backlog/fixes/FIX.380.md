@@ -12,9 +12,9 @@ owner: "unassigned"
 ## Goal and scope
 
 The user found many down (and up) exits still lead to miniatures; the project prefers instances. Cause: the auto
-default. `Storeys.place_vertical` (src/shared/map/storeys.gd:537-540) and `LayoutPlacement.place`
-(src/shared/map/layout_placement.gd, the display choice after `SpaceSchema.says_display`) draw a space as a
-miniature whenever its fit `best >= settings.miniature_floor` (0.25, src/shared/map/rule_settings.gd:162, L-13
+default. `Storeys.place_vertical` (bake/layout/storeys.gd:537-540) and `LayoutPlacement.place`
+(bake/layout/layout_placement.gd, the display choice after `SpaceSchema.says_display`) draw a space as a
+miniature whenever its fit `best >= settings.miniature_floor` (0.25, bake/layout/rule_settings.gd:162, L-13
 "a guess to tune"), else a portal; only a hand `display` wins.
 
 Steps:
@@ -28,7 +28,7 @@ Steps:
 3. List what found refresh the change needs (which found.json spaces change display, whether their fronts/portals
    need rewriting), for the coordinator's single found writer; no found.json write from the worker.
 
-Owned paths: src/shared/map/storeys.gd, src/shared/map/layout_placement.gd, src/shared/map/rule_settings.gd,
+Owned paths: bake/layout/storeys.gd, bake/layout/layout_placement.gd, bake/layout/rule_settings.gd,
 a new contract test. Not: found.json, layout_hand.json.
 
 ## Acceptance

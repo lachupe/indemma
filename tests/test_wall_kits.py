@@ -1,0 +1,80 @@
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake import manifest, transform_rooms, wall_kits  # noqa: E402
+
+RULE_DATA = re.compile(r'"(data/(?:props|vocab)/[A-Za-z0-9_./]+\.json)"')
+
+
+class TheKitTable(unittest.TestCase):
+    def test_every_kit_says_what_its_walls_are_made_of_and_has_a_wall(self):
+        for kit in wall_kits.kits():
+            self.assertIn(wall_kits.base(kit), ("natural", "worked"), kit)
+            self.assertTrue(wall_kits.has_piece(kit, "wall"), kit)
+
+    def test_a_leaf_a_kit_names_hangs_a_file_of_a_size_or_names_a_shared_leaf(self):
+        for kit, row in wall_kits.kits().items():
+            for entry in [row.get("own_leaf")] + [e for e in row.get("named_leaves", []) if "file" in e or "leaf" in e]:
+                if entry is not None:
+                    self.assertIsNotNone(wall_kits.leaf_from(entry), "%s: %s" % (kit, entry))
+
+    def test_a_shared_leaf_and_the_leaf_a_wall_look_hangs_is_a_file_of_a_size(self):
+        for name, entry in wall_kits.table()["leaves"].items():
+            self.assertIsNotNone(wall_kits.leaf_from(entry), name)
+        for look in wall_kits.table()["look_leaves"]:
+            self.assertIsNotNone(wall_kits.leaf_from(wall_kits.look_row(look)), look)
+
+    def test_a_look_no_row_names_hangs_no_leaf(self):
+        self.assertIsNone(wall_kits.leaf_from(wall_kits.look_row("no_such")))
+
+    def test_a_named_leaf_with_no_file_falls_to_the_kits_own_leaf(self):
+        for kit, row in wall_kits.kits().items():
+            for entry in row.get("named_leaves", []):
+                if "file" not in entry and "leaf" not in entry:
+                    self.assertEqual(wall_kits.leaf_of(kit, entry["has"][0]), wall_kits.leaf_from(row.get("own_leaf")), kit)
+
+    def test_a_door_with_no_name_hangs_the_kits_own_leaf(self):
+        for kit, row in wall_kits.kits().items():
+            self.assertEqual(wall_kits.leaf_of(kit), wall_kits.leaf_from(row.get("own_leaf")), kit)
+
+    def test_a_kit_with_a_leaf_of_its_own_hangs_it(self):
+        for kit in wall_kits.kits():
+            if wall_kits.leaf_of(kit) is not None:
+                self.assertTrue(wall_kits.hangs_leaf(kit), kit)
+
+    def test_the_kit_under_a_roof_and_the_kit_beside_one_are_kits(self):
+        for kit, roofed in wall_kits.table()["roofed"].items():
+            self.assertTrue(wall_kits.has(kit) and wall_kits.has(roofed), kit)
+        for kit, row in wall_kits.kits().items():
+            for field in ("beside_roof", "outside"):
+                if field in row:
+                    self.assertTrue(wall_kits.has(row[field]), "%s.%s" % (kit, field))
+
+    def test_a_side_between_two_kits_takes_one_of_them_whichever_face_asks(self):
+        names = list(wall_kits.kits())
+        for a in names[:4]:
+            for b in names[:4]:
+                self.assertEqual(wall_kits.side_kit(a, False, b, True), wall_kits.side_kit(b, True, a, False))
+        self.assertEqual(wall_kits.side_kit(names[0], False, "", False), names[0])
+
+    def test_an_unknown_kit_has_nothing(self):
+        self.assertEqual((wall_kits.base("no_such"), wall_kits.has_piece("no_such", "wall"), wall_kits.leaf_of("no_such")), ("", False, None))
+
+
+class TheRoomsStepsKey(unittest.TestCase):
+    def test_every_rule_data_file_its_code_names_is_in_its_key(self):
+        named = set()
+        row = manifest.STEP_CODE[transform_rooms.NAME]
+        for path in manifest.code_files(*row.python, stop=row.stop):
+            with open(path, encoding="utf-8") as handle:
+                named.update(RULE_DATA.findall(handle.read()))
+        self.assertIn("data/props/wall_kits.json", named)
+        self.assertFalse(sorted(named - set(row.data)), "a rule data file read outside the step's key")
+
+
+if __name__ == "__main__":
+    unittest.main()

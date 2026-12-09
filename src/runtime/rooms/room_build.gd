@@ -15,14 +15,13 @@ func _init(from_catalogue: MapCatalogue, from_overlay: MapOverlay) -> void:
 	overlay = from_overlay
 	layout = from_catalogue.layout
 
-## The edge through room `id`'s side `side` with the bake's looks (EdgeWays.record(): `arch`, `portal`, `home`, `door`), null for none.
 func edge_at(id: String, side: int) -> EdgeWay:
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	return ways.record(id, Grid.SIDES[side]) if ways != null else null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	return ways.record_at(id, side) if ways != null else null
 
 ## Whether SideDraw draws room `id`'s side `side` (SidePieces.drawn_in()): a closed course, or an opening's enclosure and frame.
 func drawn_by_bake(id: String, side: int) -> bool:
-	return in_shell(id) or SidePieces.shell_drawn(catalogue, overlay, id, side) or SidePieces.drawn_in(catalogue, overlay, id, side)
+	return in_shell(id) or SidePieces.shell_drawn(catalogue, id, side) or SidePieces.drawn_in(catalogue, id, side)
 
 ## Whether a cave shell (FEAT.212 POC) walls and roofs room `id`: its own builders stand down.
 func in_shell(id: String) -> bool:
@@ -42,47 +41,41 @@ func shell_door_clear(id: String, side: int) -> Vector3:
 
 ## Where the bake framed the entrance on room `id`'s side `side` (SidePieces.entrance_of()): Vector2(along, width), NAN where it framed none.
 func entrance_of(id: String, side: int) -> Vector2:
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces.entrance_of(ways, id, side) if pieces != null else Vector2(NAN, NAN)
 
 ## Whether a ring's gate tower stands over room `id`'s way through side `side` (SidePieces.under_tower()): its arch is the gate, no leaf.
 func under_tower(id: String, side: int) -> bool:
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.under_tower(ways, id, side)
-
-## The bake's fitted look of the entrance on room `id`'s side `side` (SidePieces.look_of(): frame, leaf, material, leaf_size), {} for none.
-func entrance_look(id: String, side: int) -> Dictionary:
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
-	return pieces.look_of(ways, id, side) if pieces != null else {}
 
 ## The piece in the way through room `id`'s side `side` where the bake walls the side with a kit (SidePieces.kit_way()), "" where it does not.
 func kit_way(id: String, side: int) -> String:
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces.kit_way(ways, id, side) if pieces != null else ""
 
 ## The building's rooms where room `id`'s side `side` is a building model's kit wall seen from inside only (SidePieces.inside_only, MAPEDIT.971),
 ## [] for any other side.
 func inside_only(id: String, side: int) -> PackedStringArray:
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var key: String = pieces.key_of(ways, id, side) if pieces != null else ""
 	return PackedStringArray(pieces.inside_only.get(key, []) as Array) if not key.is_empty() else PackedStringArray()
 
 ## Whether the bake's pieces on room `id`'s side `side` are a wall standing corner to corner (SidePieces.wall_drawn(): a kit's walls, a plank door's
 ## plain wall), what is mounted on a wall may hang on (RoomSides.walled(), PropWallArt.wall_stretches(): FEAT.67 S3.4 D1).
 func walled_by_bake(id: String, side: int) -> bool:
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.wall_drawn(ways, id, side)
 
 ## How high the bake's wall on room `id`'s side `side` stands over the floor (SidePieces.wall_top()), 0.0 where it draws none.
 func wall_top_by_bake(id: String, side: int) -> float:
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces.wall_top(ways, id, side) if pieces != null else 0.0
 
 ## Begins room `view`'s build of `catalogue` and `overlay` (its `room_build`, null without a map), and keeps the bake's facts of its four sides in
@@ -90,7 +83,7 @@ func wall_top_by_bake(id: String, side: int) -> float:
 static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> RoomBuild:
 	var made: RoomBuild = RoomBuild.new(catalogue, overlay) if catalogue != null else null
 	if made != null and made.in_shell(view.id):   # FEAT.212 POC: what stands here reads the shell's real walls and floor
-		CaveRoomField.attach(view, CaveShellFile.of(catalogue).field_of(view.id))
+		CaveRoomField.attach(view, CaveRoomField.in_shell(CaveShellFile.of(catalogue), view.id))
 	view.bake_sides = made.bake_sides(view.id) if made != null and overlay != null and catalogue.rooms.has(view.id) else ([] as Array[Dictionary])
 	return made
 

@@ -53,7 +53,7 @@ func run() -> void:
 	add_room(map, "60", Vector3i(140, 0, 0))
 	add_room(map, "61", Vector3i(141, 0, 0))
 	add_room(map, "62", Vector3i(142, 0, 0))
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"tunnels": {"name": "Tunnel", "rooms": ["10", "11"], "front": "1 east"},
 		"bree": {"name": "Bree", "rooms": ["20"], "front": "2 east"},
 		"hut": {"name": "A Hut", "rooms": ["30", "31"], "front": "3 east", "origin": "hand"},
@@ -160,7 +160,7 @@ func hidden_checks() -> void:
 	add_room(map, "10", Vector3i(50, 0, 0), "Black Square")
 	add_room(map, "11", Vector3i(51, 0, 0), "Black Square")
 	add_flagged(map, "12", Vector3i(52, 0, 0), "Forge of Angmar", ["WEAPON_SHOP"])
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"angmar": {"name": "Angmar", "rooms": ["10", "11", "12"], "front": ""},
 		"keep": {"name": "Keep", "rooms": ["2"], "front": "1 east"},
 	}))
@@ -233,7 +233,7 @@ func entrance_checks() -> void:
 	way(map, "20", "south", "2")
 	way(map, "3", "south", "30")
 	way(map, "30", "north", "3")
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"cave": {"name": "A Cave", "rooms": ["10"], "front": "1 east"},
 		"house": {"name": "A House", "rooms": ["20"], "front": "2 north"},
 		"lost": {"name": "Lost", "rooms": ["30"], "front": "3 south"},

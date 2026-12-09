@@ -97,6 +97,6 @@ there: it defines `vertex()` at file scope (the clutter shader has its own), plu
 snow, grain and sight code. Missing: a small shared include (e.g. `distance_dial.gdshaderinc`) holding the five global
 uniforms (`focus_point`, `dial_zoom`, `dial_reach`, `dial_grow`, `dial_window`) and `dial_scale()`, included by
 `palette.gdshaderinc`; the scale session owns that split. After it: ranks in INSTANCE_CUSTOM in CoverPlan/CoverClutter, the
-classes of ground-cover-pieces.md, ActiveArea (`src/shared/map/active_area.gd`) in place of CLEAR_MIDDLE, new TOTALS.
+classes of ground-cover-pieces.md, ActiveArea (`bake/rooms/active_area.gd`) in place of CLEAR_MIDDLE, new TOTALS.
 Next action: step 2 once the dial include is on main.
 Blockers / unverified: the look of step 1 by eye (no capture: a package was running); the frame time on the ThinkPad.

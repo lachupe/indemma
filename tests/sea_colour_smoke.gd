@@ -7,14 +7,14 @@ extends "res://tests/test_support.gd"
 # rendered: how the seas look and move is the user's to see.
 #
 # Without a map:
-# - A room of the sea, which can be entered, is SeaLevel.SEA_COLOUR, a muted slate blue (blue over green over red, HSV
+# - A room of the sea, which can be entered, is GroundKinds.SEA_COLOUR, a muted slate blue (blue over green over red, HSV
 #   saturation 0.25 to 0.5, no darker than the grey 3e4f57 it was) with a calm swell: MapTerrain.SEA_COLOUR, the
 #   defaults of terrain_body.gdshaderinc's sea_color and water_surface.gdshader's sea_color (the see-through floor of a
 #   room of the sea, the Shallow Gulf over the Sunken Wreck), both reading sea_waves(..., SEA_CALM).
-# - The water where no room stands, which cannot be entered, is SeaLevel.DEEP_SEA_COLOUR, a deeper and bluer blue (more
+# - The water where no room stands, which cannot be entered, is GroundKinds.DEEP_SEA_COLOUR, a deeper and bluer blue (more
 #   saturated, of about the same hue, and no darker to the eye than the old grey) with strong waves: the world's sea
 #   (WorldTerrain.PALETTE deep_sea_color, world_terrain.gdshader's deep_sea_color) and an instance's surround
-#   (SeaLevel.DEEP_SEA_COLOUR, sea_surround.gdshader), both reading sea_waves(..., SEA_STRONG).
+#   (GroundKinds.DEEP_SEA_COLOUR, sea_surround.gdshader), both reading sea_waves(..., SEA_STRONG).
 # - The waves: sea_waves() takes a strength; the caps (SEA_CAP) are paler than both seas and of their blue; every sea
 #   reads them at the world position with TIME; the surround has a room's mottle, grain and matt light.
 # - The world's lakes are not the sea: the bake's mask (data/world/sea_mask.bin, made from this classes.bin) is
@@ -67,10 +67,10 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func colour_checks() -> void:
-	var sea: Color = SeaLevel.SEA_COLOUR
-	var deep: Color = SeaLevel.DEEP_SEA_COLOUR
+	var sea: Color = GroundKinds.SEA_COLOUR
+	var deep: Color = GroundKinds.DEEP_SEA_COLOUR
 	check(MapTerrain.SEA_COLOUR == sea, "a room of the sea takes the sea's colour: %s" % MapTerrain.SEA_COLOUR.to_html(false))
-	check(SeaLevel.DEEP_SEA_COLOUR == deep, "an instance's surround lays the deep sea's colour: %s" % SeaLevel.DEEP_SEA_COLOUR.to_html(false))
+	check(GroundKinds.DEEP_SEA_COLOUR == deep, "an instance's surround lays the deep sea's colour: %s" % GroundKinds.DEEP_SEA_COLOUR.to_html(false))
 	var surround := SurroundSea.sea_material() as ShaderMaterial
 	check(surround != null and surround.shader == SurroundSea.SEA_SHADER, "the surround's sea is drawn by sea_surround.gdshader")
 	var world := Color(str(WorldTerrain.PALETTE["deep_sea_color"]))
@@ -93,25 +93,26 @@ func shader_checks() -> void:
 	var water: String = source("res://src/runtime/world/shaders/water.gdshaderinc")
 	var body: String = source("res://src/runtime/world/shaders/terrain_body.gdshaderinc")
 	var world: String = source("res://src/runtime/world/shaders/world_terrain_body.gdshaderinc")
+	var land: String = source("res://src/runtime/world/shaders/land_vertex.gdshaderinc")
 	var sheet: String = source("res://src/runtime/world/shaders/water_surface.gdshader")
 	var surround: String = source("res://src/runtime/world/shaders/sea_surround.gdshader")
 	var cap: Color = vec3_of(water, "const vec3 SEA_CAP = vec3(")
-	check(cap.get_luminance() > SeaLevel.SEA_COLOUR.get_luminance() and cap.b >= cap.g and cap.g >= cap.r,
+	check(cap.get_luminance() > GroundKinds.SEA_COLOUR.get_luminance() and cap.b >= cap.g and cap.g >= cap.r,
 			"the caps are paler than the sea and of its blue: %s" % cap)
-	var defaults: Array = [[body, "uniform vec3 sea_color : source_color = vec3(", SeaLevel.SEA_COLOUR, "terrain_body's sea_color"],
-		[sheet, "uniform vec3 sea_color : source_color = vec3(", SeaLevel.SEA_COLOUR, "water_surface's sea_color"],
-		[world, "uniform vec3 deep_sea_color : source_color = vec3(", SeaLevel.DEEP_SEA_COLOUR, "world_terrain's deep_sea_color"],
-		[surround, "uniform vec3 sea_color : source_color = vec3(", SeaLevel.DEEP_SEA_COLOUR, "sea_surround's sea_color"],
-		[world, "uniform vec3 water_color : source_color = vec3(", OLD_SEA, "world_terrain's water_color (the marsh's)"]]
+	var defaults: Array = [[body, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.SEA_COLOUR, "terrain_body's sea_color"],
+		[sheet, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.SEA_COLOUR, "water_surface's sea_color"],
+		[world, "uniform vec3 deep_sea_color : source_color = vec3(", GroundKinds.DEEP_SEA_COLOUR, "world_terrain's deep_sea_color"],
+		[surround, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.DEEP_SEA_COLOUR, "sea_surround's sea_color"],
+		[land, "uniform vec3 water_color : source_color = vec3(", OLD_SEA, "world_terrain's water_color (the marsh's)"]]
 	for each: Array in defaults:
 		var written: Color = vec3_of(each[0], each[1])
 		check(near(written, each[2]), "%s default is %s: %s" % [each[3], (each[2] as Color).to_html(false), written])
 	var reach: String = source("res://src/runtime/world/shaders/water_reach.gdshader")
 	var reach_sea: Color = vec3_of(reach, "uniform vec3 sea_color : source_color = vec3(")
-	check(near(reach_sea, SeaLevel.SEA_COLOUR), "water_reach's sea_color default is a room of the sea's: %s" % reach_sea)
+	check(near(reach_sea, GroundKinds.SEA_COLOUR), "water_reach's sea_color default is a room of the sea's: %s" % reach_sea)
 	var reaches: Node3D = WaterReachesScript.new()
 	var set_colour: Variant = (reaches.get("material") as ShaderMaterial).get_shader_parameter("sea_color")
-	check(set_colour is Color and near(set_colour as Color, SeaLevel.SEA_COLOUR), "WaterReaches sets the sea's colour: %s" % [set_colour])
+	check(set_colour is Color and near(set_colour as Color, GroundKinds.SEA_COLOUR), "WaterReaches sets the sea's colour: %s" % [set_colour])
 	reaches.free()
 
 ## The sea apart from the lakes (bake/sea.py): the mask is made from the shipped classes, set on the gulf's water
@@ -199,7 +200,7 @@ func gulf_checks(map_path: String) -> void:
 		var room := MapRoomView.new()
 		room.id = id
 		room.terrain = str(catalogue.field(id, "terrain", ""))
-		room.sky = RoomSky.sky_of(catalogue, overlay, id)
+		room.sky = SkyRule.on(catalogue, overlay).sky(id)
 		room._overlay = overlay
 		var material := ShaderMaterial.new()
 		material.shader = MapTerrain.GROUND_SHADER
@@ -208,13 +209,13 @@ func gulf_checks(map_path: String) -> void:
 				% [id, 1 if sea else 0])
 		if sea:
 			var colour: Variant = material.get_shader_parameter("sea_color")
-			check(colour is Color and (colour as Color) == SeaLevel.SEA_COLOUR, "%s's ground takes the sea's colour: %s" % [id, colour])
+			check(colour is Color and (colour as Color) == GroundKinds.SEA_COLOUR, "%s's ground takes the sea's colour: %s" % [id, colour])
 		room.free()
 	# MAPEDIT.2, the river mouth (the user, 2026-10-16: "room 104364, 104363, 104361 - the need the same gulf treatement,
 	# to get rid of the rocky edge to the west"; 104362 between them): their west sides open on the sea, 104364's south
 	# as before, and so they are rooms of the sea.
 	for id: String in MOUTH_ROOMS:
-		var sides: Array[String] = SeaLevel.sea_sides(overlay.resolve(catalogue, id))
+		var sides: Array[String] = GroundKinds.sea_sides(overlay.resolve(catalogue, id))
 		check("west" in sides and (id != "104364" or "south" in sides) and MapTerrain.sea_look(catalogue, id, overlay),
 				"%s opens west on the sea and is a room of the sea: %s" % [id, sides])
 

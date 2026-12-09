@@ -59,10 +59,10 @@ func _initialize() -> void:
 			why = "its group is sunk or under rock, or a stretch of street between two ways"
 		var cell: Vector3i = layout.cell_of(id)
 		rows[id] = {"name": str(catalogue.rooms[id].get("name", "")), "area": catalogue.field(id, "area", ""),
-			"key": SpaceNesting.key_of(layout, id), "terrain": catalogue.field(id, "terrain", ""), "mm": mm,
+			"key": SpaceRead.key_of(layout, id), "terrain": catalogue.field(id, "terrain", ""), "mm": mm,
 			"cell": [cell.x, cell.y, cell.z], "frame": str(layout.frame_of(id)), "space": str(layout.space_of(id)),
 			"group": str(layout.group_of(id)), "scale": layout.scale_of(id),
-			"sky": RoomSky.sky_of(catalogue, overlay, id), "look": RoomSky.look_sky_of(catalogue, overlay, id),
+			"sky": SkyRule.on(catalogue, overlay).sky(id), "look": SkyRule.on(catalogue, overlay).look_sky(id),
 			"encloses": encloses, "stated_building": overlay.resolve(catalogue, id).get("building", null),
 			"lid": lid, "why": why, "stable": OverlayKeys.stable_key(catalogue, id), "open_way": MapBuildings.open_way(catalogue, id),
 			"lid_rooms": (buildings.building(lid).get("rooms", []) as Array).size() if not lid.is_empty() else 0}

@@ -561,6 +561,13 @@ var _gait: String = ""
 ## The gait the figure walks in now (walk, jog, run), or "" while it does not walk: see move_path().
 func gait() -> String:
 	return _gait
+
+func stride() -> float:
+	if _gait.is_empty() or not moving() or animator == null or not animator.is_playing() or target() == "ride":
+		return -1.0
+	var length: float = animator.current_animation_length
+	return fposmod(animator.current_animation_position, length) / length if length > 0.0 else -1.0
+
 var gait_scale: float = 1.0
 ## How tall this figure was drawn, in room units, which scales its gaits and its props.
 var _height: float = HEIGHT
