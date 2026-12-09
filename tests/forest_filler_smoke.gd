@@ -4,7 +4,6 @@ extends "res://tests/test_support.gd"
 
 const MapFillerScript = preload("res://src/runtime/world/map_filler.gd")
 const MapSource = preload("res://tests/map_source.gd")
-const LandSignatures = preload("res://tools/land_signatures.gd")
 
 const DESIGN: Dictionary = {"mirkwood": 1610, "fangorn": 327, "lorien": 294, "trollshaws": 170, "old_forest": 86}
 const WOODS: Array[String] = ["mirkwood", "fangorn", "lorien", "trollshaws", "old_forest"]
@@ -93,6 +92,7 @@ func synthetic() -> void:
 	overlay.set_room_entry("102", {"region": "fangorn"})
 	add_room(map, "103", Vector3i(-15, 2, 0), "ROAD")
 	rooms[Vector2i(-15, 2)] = "103"
+	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "6")
@@ -291,12 +291,11 @@ func not_pickable(filler: Node) -> void:
 	check(bodies == 0 and undecorated == 0, "Not pickable: %d bodies, %d layers not decorative" % [bodies, undecorated])
 
 func real_map(map_path: String) -> void:
-	var world: Dictionary = LandSignatures.load_world(map_path, MapSource.layers())
-	check(not world.has("error"), "The real map loads: %s" % world.get("error", ""))
-	if world.has("error"):
+	var world: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not world.error.is_empty():
 		return
-	var catalogue: MapCatalogue = world["catalogue"]
-	var overlay: MapOverlay = world["overlay"]
+	var catalogue: MapCatalogue = world.catalogue
+	var overlay: MapOverlay = world.overlay
 	var snap_at: int = Time.get_ticks_usec()
 	var snap: MapOverlay = OverlayCopies.reading_copy(overlay)
 	print("Overlay reading copy (real map, main thread): %.2f ms" % ((Time.get_ticks_usec() - snap_at) / 1000.0))
