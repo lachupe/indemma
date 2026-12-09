@@ -29,6 +29,7 @@ func run() -> void:
 
 	var overlay := MapOverlay.new()
 	check(OverlayMerge.load_file(overlay, MapOverlay.REGIONS, catalogue), overlay.error)
+	overlay.looks = BakedRooms.looks(catalogue)
 
 	# Every area the map actually uses must name a region, or rooms there quietly fall back
 	# to the unregioned default and the world looks uniform again.
