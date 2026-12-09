@@ -99,7 +99,7 @@ func learn(id: String, direction: String) -> bool:
 		return false
 	found[direction] = true
 	secrets[id] = found
-	_exits.erase(id)
+	_exits.clear()
 	secrets_changed.emit(id, direction)
 	if enabled:
 		map_revision += 1
