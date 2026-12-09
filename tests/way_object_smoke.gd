@@ -68,8 +68,8 @@ func run() -> void:
 						check(box.position.z >= -0.01, "%s: the cover stands in the wall, not in the room (%s)" % [said, box])
 					elif str(row["leaf"]["kind"]) == "none":
 						check(have == Vector2i.ZERO, "%s: no leaf, nothing" % said)
-					elif f != WayObject.hinge_of(row):
-						check(have == Vector2i.ZERO, "%s: only the hinge face draws the leaf, this one nothing" % said)
+					elif not WayObject.seats(row).has(f):
+						check(have == Vector2i.ZERO, "%s: only a seat face draws the leaf, this one nothing" % said)
 					else:
 						check(way.shown == WayObject.LEAF and have.x > 0, "%s: the leaf (%s)" % [said, have])
 						check((have.y > 0) != (str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES), "%s: a solid leaf has a collider, a hanging none" % said)

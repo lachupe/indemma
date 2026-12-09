@@ -65,6 +65,18 @@ static func sides(catalogue: Object) -> Dictionary:
 static func sides_of(catalogue: Object, id: String) -> Array:
 	return of(catalogue).faces_of(id)
 
+static func side_row(catalogue: Object, id: String, direction: String) -> Dictionary:
+	var rows: Dictionary = sides(catalogue)
+	for pair: Variant in sides_of(catalogue, id):
+		var row: Dictionary = TypedRead.dict_of(rows.get(str((pair as Array)[0]), {}))
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+		if str(face.get("dir", "")) == direction:
+			return row
+	return {}
+
+static func shuts(row: Dictionary) -> bool:
+	return "closed" in TypedRead.arr(row, "states")
+
 static func forget(catalogue: Object) -> void:
 	if catalogue != null and catalogue.has_meta(&"way_records"):
 		catalogue.remove_meta(&"way_records")

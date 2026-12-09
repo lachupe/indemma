@@ -1,10 +1,5 @@
 class_name HouseDoor
 extends RefCounted
-## The working door of a house drawn as a model (SpaceRead.house_model(), FEAT.271; the user, 2026-11-23: "working doors"). The model's door is
-## cut into leaf nodes (tools/house_models.py, tools/blender/door_leaves.py, each on its hinge). They stay pieces of the drawn model, so the door
-## stands shut wherever the model is drawn, near or far; adopt() hangs them as Doors and keeps them by the way, and WayLid.door_leaves() hands
-## them to the door state, the one door path: it opens, shuts and swings them. A way hidden from the room outside (DiscoveryPolicy.secret_unknown())
-## hands none, so the door stays shut and plain until it is found.
 
 ## The meta PortalIcon.place_model() marks a leaf piece with, the leaf node's name.
 const LEAF: StringName = &"house_leaf"
@@ -22,12 +17,16 @@ static func of_house(icon: PortalIcon) -> bool:
 	var catalogue: MapCatalogue = icon.catalogue_of()
 	return catalogue != null and SpaceRead.house_model(catalogue.layout, icon.space)
 
-## Hangs the leaf pieces of `icon`, stood at the way `direction` from `room`, as Doors of that way. Returns how many.
 static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction: String) -> int:
 	var count: int = 0
 	var back: String = BakedRooms.SIDES[(BakedRooms.SIDES.find(direction) + 2) % 4]
+	var way: Dictionary = WayRecords.side_row(catalogue, room, direction)
 	for child: Node in icon.get_children():
 		if not child is MeshInstance3D or str(child.get_meta(LEAF, "")).is_empty():
+			continue
+		if not way.is_empty() and not WayRecords.shuts(way):
+			icon.remove_child(child)
+			child.queue_free()
 			continue
 		hang(child as MeshInstance3D)
 		child.set_meta(WAY, {"room": room, "direction": direction, "map": weakref(catalogue)})

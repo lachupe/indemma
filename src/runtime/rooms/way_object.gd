@@ -195,8 +195,6 @@ func stand_on(ground: Callable) -> void:
 	var height: float = float(ground.call(position)) if ground.is_valid() else NAN
 	position = Vector3(position.x, height if is_finite(height) else 0.0, position.z)
 
-## What fills face `f`'s window of `row`, given the way's state from either room: `open` (MUME says the door is open, or the way has no
-## door) and `found` (either face's room has found it).
 static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> String:
 	if open:
 		return NOTHING
@@ -204,24 +202,31 @@ static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> S
 	if bool(face_row.get("secret", false)) and not found and face_row.get("cover") is Dictionary:
 		return COVER
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
-	if str(leaf.get("kind", "none")) in ["none", ""] or not "closed" in (row_in.get("states", []) as Array):
-		return NOTHING
-	# One leaf per way: only the seat face (leaf.hinge, the side stage's) draws it; the other face's window stays empty behind it.
-	if f != hinge_of(row_in):
+	if str(leaf.get("kind", "none")) in ["none", ""] or not WayRecords.shuts(row_in) or not seats(row_in).has(f):
 		return NOTHING
 	return LEAF
+
+static func seats(row_in: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var hinge: String = hinge_of(row_in)
+	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
+	if not faces.has(hinge):
+		return out
+	var drawn_in: String = str((faces[hinge] as Dictionary).get("frame", ""))
+	for f: String in faces:
+		if f == hinge or str((faces[f] as Dictionary).get("frame", "")) != drawn_in:
+			out.append(f)
+	return out
 
 ## The face that draws the way's leaf: leaf.hinge, the seat the side stage chose (fact face.wall); "" where the row names none (refusal()).
 static func hinge_of(row_in: Dictionary) -> String:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	return str(leaf.get("hinge", ""))
 
-## The leaf as its seat face hangs it: the row's leaf with the details bound to the seat (leaf.per_face[hinge], WaySides.leaf_details():
-## a kit leaf's model, a slab's wall, an inlay's picture) in place.
-static func seated_leaf(row_in: Dictionary) -> Dictionary:
+static func seated_leaf(row_in: Dictionary, f: String = "") -> Dictionary:
 	var leaf: Dictionary = (row_in.get("leaf", {}) as Dictionary).duplicate() if row_in.get("leaf") is Dictionary else {}
 	var per_face: Dictionary = leaf.get("per_face", {}) if leaf.get("per_face") is Dictionary else {}
-	var seat: Variant = per_face.get(hinge_of(row_in))
+	var seat: Variant = per_face.get(f if per_face.has(f) else hinge_of(row_in))
 	if seat is Dictionary:
 		leaf.merge(seat as Dictionary, true)
 	leaf.erase("per_face")
@@ -229,7 +234,7 @@ static func seated_leaf(row_in: Dictionary) -> Dictionary:
 
 ## The leaf's own thickness: its model's (leaf.model.size, the seat's) where it names one, else a board's (LEAF_DEPTH).
 func leaf_thickness() -> float:
-	var model: Variant = seated_leaf(row).get("model")
+	var model: Variant = seated_leaf(row, face).get("model")
 	var size: Array = (model as Dictionary).get("size", []) if model is Dictionary and (model as Dictionary).get("size") is Array else []
 	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
@@ -278,7 +283,7 @@ const GATE_TOWER_OUT: float = 2.6
 ## it twice), whatever the leaf shows. FIX.861.
 func frame_node(ground: Callable) -> void:
 	var frame: Dictionary = row.get("frame", {}) if row.get("frame") is Dictionary else {}
-	if str(frame.get("kind", "")) != "gate_towers" or face != hinge_of(row):
+	if str(frame.get("kind", "")) != "gate_towers" or not seats(row).has(face):
 		return
 	var piece: String = str(frame.get("piece", ""))
 	var mesh: Mesh = NatureKit.mesh(piece) if NatureKit.has(piece) else null
@@ -345,14 +350,14 @@ static func hold_open(view: Node3D, open: bool) -> void:
 ## Whether a way of `view` in `direction` is drawn open now (its window empty for an open door), for the window's digest.
 static func open_at(view: Node3D, direction: String) -> bool:
 	for way: WayObject in of_view(view):
-		if way.direction() == direction and "closed" in (way.row.get("states", []) as Array) and (way.held_open or way.is_open()):
+		if way.direction() == direction and WayRecords.shuts(way.row) and (way.held_open or way.is_open()):
 			return true
 	return false
 
 ## Whether MUME says the door is open from either face's room (DoorState keys rooms by DoorState.key_of(), door.state_key), or the way
 ## has no door to shut. `doors` is DoorState (a Node here, as rooms/ may not reach up into features/): its key_of() and is_open().
 func is_open() -> bool:
-	if not "closed" in (row.get("states", []) as Array):
+	if not WayRecords.shuts(row):
 		return true
 	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):
 		return false
@@ -463,7 +468,7 @@ func cover_node() -> Node3D:
 	var view: MapRoomView = room_view()
 	if str(cover["of"]) == "leaf" and view != null:
 		var side: int = Grid.SIDES.find(direction())
-		var leaf: Dictionary = seated_leaf(row)
+		var leaf: Dictionary = seated_leaf(row, face)
 		if WayLooks.cover(view, node, side, str(leaf.get("cover", ""))) or WayLooks.build(view, node, side, leaf, str(leaf.get("kind", "")),
 				str(leaf.get("material", "")), leaf_size(), wall_family(view), true, _catalogue):
 			node.add_child(collider(size, Vector3(0.0, size.y * 0.5, size.z * 0.5)))
@@ -505,7 +510,7 @@ func cover_node() -> Node3D:
 ## pivot post (seen from face a; mirrored from face b), in the middle of the window's depth. Solid unless it is a hanging or growth.
 func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()
-	var leaf: Dictionary = seated_leaf(row)
+	var leaf: Dictionary = seated_leaf(row, face)
 	var kind: String = leaf_kind()
 	var node := Node3D.new()
 	node.name = LEAF_NODE
