@@ -14,6 +14,10 @@
                                       a message to a session (its name), a role, a machine or `all`
     tools/status.py inbox             the messages this session has not acknowledged
     tools/status.py ack ID... | --all this session has read them
+    tools/status.py note --topic=TOPIC [--about=ID] TEXT
+                                      this session's state note on a topic: what is done, what is next, what blocks
+                                      (written at a clean point and before the session ends)
+    tools/status.py notes [TOPIC]     the last note of each topic, or a topic's last five
     tools/status.py beat [--force]    this machine's snapshot: sessions, memory, disk, jobs, the package, the queue and
                                       the worktrees (the session hooks call it; at most once in two minutes); it
                                       prints this session's unread messages
@@ -201,6 +205,29 @@ def say(named: dict, rest: list[str]) -> int:
     return 0
 
 
+def note(named: dict, rest: list[str]) -> int:
+    text = " ".join(rest).strip()
+    if not text or not isinstance(named.get("topic"), str):
+        print(__doc__, file=sys.stderr)
+        return 2
+    fields = {"topic": named["topic"], "text": text, "about": named.get("about", "") if isinstance(named.get("about"), str) else ""}
+    return 0 if store.append("note", fields, root=ROOT) else 1
+
+
+def notes(rest: list[str]) -> int:
+    import status_board
+    events = store.read_events(store.store_root())
+    found = status_board.notes_of(events)
+    chosen = {rest[0]: found.get(rest[0], [])} if rest else found
+    for topic, said in sorted(chosen.items()):
+        print(topic)
+        for one in said[-5:] if rest else said[-1:]:
+            print(f"  {status_board.clock(one['at'])} {one.get('name') or one.get('session', '')[:8] or one['machine']}: {one.get('text', '')}")
+    if not any(chosen.values()):
+        print("status: no note yet")
+    return 0
+
+
 def ack(named: dict, rest: list[str]) -> int:
     target = store.store_root()
     ids = [m["id"] for m in unread_here(target)] if named.get("all") else rest
@@ -286,6 +313,11 @@ def main(argv: list[str]) -> int:
         return 0
     if command == "say":
         return say(named, rest)
+    if command == "note":
+        return note(named, rest)
+    if command == "notes":
+        store.sync()
+        return notes(rest)
     if command == "inbox":
         store.sync()
         return inbox(store.store_root())

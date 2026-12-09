@@ -112,6 +112,22 @@ class Lost(unittest.TestCase):
             self.assertIn(expected, text)
 
 
+class Topics(unittest.TestCase):
+    def test_a_topic_shows_who_leads_it_and_its_last_note(self):
+        events = [event("hello", 9, session="s-one", name="Sounds", topics=["sounds", "spells"]),
+                  event("note", 5, session="s-one", name="Sounds", topic="sounds", text="the first"),
+                  event("note", 2, session="s-two", name="Later", topic="sounds", text="mix landed; next the beds"),
+                  event("note", 1, session="s-two", name="Later", topic="release", text="waits for the key")]
+        self.assertEqual([n["text"] for n in status_board.notes_of(events)["sounds"]], ["the first", "mix landed; next the beds"])
+        self.assertEqual(status_board.leads(events), {"sounds": ["Sounds"], "spells": ["Sounds"]})
+        board = {"main": "abc", "notes": [], "records": [], "branches": [], "machines": [], "events": events}
+        text = status_board.render(board, NOW)
+        self.assertIn("sounds: led by Sounds; note", text)
+        self.assertIn("by Later: mix landed; next the beds", text)
+        self.assertIn("release: led by nobody; note", text)
+        self.assertIn("spells: led by Sounds; no note", text)
+
+
 class Records(unittest.TestCase):
     def test_records_are_read_from_the_named_commit_not_from_the_folder(self):
         with tempfile.TemporaryDirectory() as tmp:

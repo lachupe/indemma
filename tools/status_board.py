@@ -194,6 +194,22 @@ def topics_of(events: list[dict]) -> dict[str, dict]:
     return {e["session"]: e for e in events if e["kind"] == "hello" and e.get("session")}
 
 
+def notes_of(events: list[dict]) -> dict[str, list[dict]]:
+    found: dict[str, list[dict]] = {}
+    for event in events:
+        if event["kind"] == "note" and event.get("topic"):
+            found.setdefault(event["topic"], []).append(event)
+    return found
+
+
+def leads(events: list[dict]) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+    for said in topics_of(events).values():
+        for topic in said.get("topics") or []:
+            found.setdefault(topic, []).append(said.get("name") or said["session"][:8])
+    return found
+
+
 def clock(text: str) -> str:
     return status_store.moment(text).astimezone().strftime("%m-%d %H:%M")
 
@@ -259,6 +275,15 @@ def render(board: dict, now: datetime.datetime, since: datetime.datetime | None 
             out.append(f"    session {one.get('name') or one.get('id', '')[:8]} ({one.get('status', '?')}){': ' + role if role else ''}")
     if not board["machines"]:
         out.append("  no machine has written a snapshot yet (tools/status.py beat)")
+    said, led = notes_of(board["events"]), leads(board["events"])
+    out.append("\n== topics (led by a session, or with a state note)")
+    for topic in sorted(set(said) | set(led)):
+        last = said[topic][-1] if topic in said else None
+        out.append(f"  {topic}: led by {', '.join(led.get(topic, [])) or 'nobody'}"
+                   + (f"; note {clock(last['at'])} by {last.get('name') or last.get('session', '')[:8] or last['machine']}: "
+                      f"{brief(last.get('text', ''), 90)}" if last else "; no note"))
+    if not said and not led:
+        out.append("  none yet (tools/status.py hello --topics=..., tools/status.py note --topic=...)")
     landings = [e for e in board["events"] if landed_step(e)][-rows:]
     out.append("\n== last landings")
     out += [f"  {event_line(e)}" for e in landings] or ["  none recorded yet"]

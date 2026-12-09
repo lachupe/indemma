@@ -52,6 +52,15 @@ nobody acknowledged for half an hour.
 The channel between the machines (`tools/channel.sh`) and SendMessage stay in use until these have run for a day on
 both machines.
 
+## State notes of a session
+
+    tools/status.py note --topic=TOPIC [--about=ID] TEXT
+    tools/status.py notes [TOPIC]
+
+A session writes its state note (what is done, what is next, what blocks) at a clean point and before it ends; the
+next session of the topic reads `tools/status.py notes TOPIC` instead of a file in one machine's storage. The board's
+"topics" block shows who leads each topic and its last note.
+
 ## Where the state lives
 
 The state store is a clone of the private repository indemma-status beside the game's checkout
@@ -75,6 +84,7 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 | `landed` | `tools/land.sh` | the commit on main and the branch |
 | `message` | `tools/status.py say --to=WHO TEXT` | the receiver, the words, an id |
 | `ack` | `tools/status.py ack ID...` | the messages its session has read |
+| `note` | `tools/status.py note --topic=TOPIC TEXT` | a session's state note on a topic |
 | `hello` | a session, once: `tools/status.py hello --role=ROLE --topics=A,B` | its role and the topics it leads |
 
 Every event carries the time, the machine, the session that ran the tool, and the branch and commit of the folder it

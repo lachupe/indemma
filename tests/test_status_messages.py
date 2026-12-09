@@ -99,6 +99,11 @@ class Commands(unittest.TestCase):
         self.assertEqual(self.run_as("s-other", "ack", ident).returncode, 0)
         self.assertIn("no unread", self.run_as("s-other", "inbox").stdout)
 
+    def test_a_state_note_is_read_back_by_its_topic(self):
+        self.assertEqual(self.run_as("s-tools", "note", "--topic=board", "slice 2 handed over;", "next the page").returncode, 0)
+        told = self.run_as("s-other", "notes", "board").stdout
+        self.assertIn("Tools: slice 2 handed over; next the page", told)
+
     def test_the_hook_prints_the_unread_messages_and_nothing_when_there_are_none(self):
         self.assertEqual(self.run_as("s-other", "beat").stdout, "")
         self.run_as("s-tools", "say", "--to=all", "main is red")

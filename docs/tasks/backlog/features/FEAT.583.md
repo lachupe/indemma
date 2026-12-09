@@ -172,3 +172,9 @@ Done (design point 5):
 
 Not done: the channel between the machines and SendMessage are not removed; that waits for a day of use on both
 machines (Validation above).
+
+## Slice 3 (2026-12-09, branch feat/status-notes-583, on top of slice 2)
+
+Done (the user: "we forgot handovers, i guess"): `tools/status.py note --topic=TOPIC TEXT` writes a session's state
+note as an event and `notes [TOPIC]` reads it back; the board has a "topics" block with each topic's lead sessions
+(from `hello`) and last note. Topics are still names in events, not records; that is the topics slice.
