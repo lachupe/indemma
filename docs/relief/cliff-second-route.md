@@ -150,7 +150,7 @@ nature.
 
 - **`src/map/terrain_facts.gd`** (R.2's; this branch already added `land_side()`): `CLIFFED` beside
   NONE/MERGED/FACED, the `cliff_reach()` twin, and S4's lattice in `land_edge()`.
-- **`src/shared/ground/ground_edges.gd`**: `land_spans()` and `land_sides()` return 2.0 on cliff sides, add the ledge
+- **`bake/ground/ground_edges.gd`**: `land_spans()` and `land_sides()` return 2.0 on cliff sides, add the ledge
   stretches, undo the FACED exclusion.
 - **`edge_wander.gdshaderinc`, `terrain.gdshader`** (R.2/ground): per-side reach; the rock band; audit every
   `land_sides[side] > 0.5` (banks, margin, easing near line 1268) so that 2.0 is not treated as land.

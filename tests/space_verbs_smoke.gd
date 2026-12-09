@@ -78,10 +78,10 @@ func fresh(rooms: Dictionary = ROOMS, under: Dictionary = {}) -> Dictionary:
 	var edited: String = scratch_file({"schema": 3, "world": "mume", "rooms": {}, "spaces": {}})
 	files.append(edited)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, files, map), overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	check(OverlayMerge.load_files(overlay, files, map), overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
-	var sel := GeometryOps.Selection.new()
+	var sel := EditSelection.new()
 	sel.body = "2"
 	sel.looked_at = "2"
 	return {"map": map, "overlay": overlay, "ops": ops, "sel": sel, "file": edited}
@@ -106,7 +106,7 @@ func step(world: Dictionary, line: String, what: String, writes: bool = true) ->
 func relayout(world: Dictionary) -> void:
 	var map: MapCatalogue = world["map"]
 	var overlay: MapOverlay = world["overlay"]
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	(world["ops"] as GeometryOps).laid_out_again(map.layout)
 
 func select(world: Dictionary, rooms: Array) -> void:
@@ -190,7 +190,7 @@ func seed_deleted() -> void:
 			if exits[direction] == "10":
 				exits.erase(direction)
 	var map: MapCatalogue = made_up_catalogue(rooms)
-	map.layout.apply_spaces({str(id): entry}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {str(id): entry}, null, {})
 	check(not map.layout.space(id).is_empty(), "10 deleted from the map right after snew: the space stays: %s" % [map.layout.warnings])
 	kept(map.layout, id, before, ["11", "12", "20"], "10 deleted from the map")
 
@@ -227,7 +227,7 @@ func portal_verbs() -> void:
 	var id: StringName = made[1]
 	var map: MapCatalogue = world["map"]
 	var overlay: MapOverlay = world["overlay"]
-	(world["sel"] as GeometryOps.Selection).space = id
+	(world["sel"] as EditSelection).space = id
 	step(world, "sset 1 3", "sset puts the front Portal's middle on 1, 3")
 	check(OverlayIO.same(SpaceSchema.front_said(overlay.space_entry(str(id))).get("at"), [1.0, 3.0]),
 		"written absolute: %s" % [overlay.space_entry(str(id)).get("portals")])
@@ -252,12 +252,12 @@ func names_and_nicknames() -> void:
 	var id: StringName = made[1]
 	var map: MapCatalogue = world["map"]
 	var overlay: MapOverlay = world["overlay"]
-	(world["sel"] as GeometryOps.Selection).space = id
+	(world["sel"] as EditSelection).space = id
 	step(world, "sname The Troll Den", "sname renames it")
 	check(not map.layout.space(id).is_empty() and map.layout.space(id).get("name") == "The Troll Den", "the id stays, the name changes")
 	step(world, "salias add vellum", "salias add keeps a nickname")
 	check(overlay.space_entry(str(id)).get("aliases") == ["vellum"], "in the hand's entry: %s" % [overlay.space_entry(str(id))])
-	(world["sel"] as GeometryOps.Selection).space = &""
+	(world["sel"] as EditSelection).space = &""
 	var found: GeometryOps.OpResult = (world["ops"] as GeometryOps).run("sselect Vellum", world["sel"])
 	check(found.ok and found.selection.space == id, "sselect finds it by its nickname, any case: %s" % found.message)
 	check(SpaceNames.find(map.layout, "the troll den") == [id] and SpaceNames.find(map.layout, "vell", true) == [id] and SpaceNames.label(map.layout, id) == "The Troll Den (vellum)",
@@ -267,7 +267,7 @@ func names_and_nicknames() -> void:
 	var other: StringName = step(world, "snew Vellum", "snew a second space called Vellum").selection.space
 	(map.layout.frames.spaces[other]["hand"] as Dictionary).erase("name")
 	check(SpaceNames.find(map.layout, "vellum") == [id, other], "the hand's nickname comes before the rules' name: %s" % [SpaceNames.find(map.layout, "vellum")])
-	(world["sel"] as GeometryOps.Selection).space = id
+	(world["sel"] as EditSelection).space = id
 	step(world, "salias remove vellum", "salias remove takes it out")
 	check(not overlay.space_entry(str(id)).has("aliases"), "and the entry has none")
 
@@ -281,7 +281,7 @@ func squashed() -> void:
 	var cellar: StringName = step(world, "ssquash", "ssquash makes a miniature of the cellars in 30's cell").selection.space
 	var entry: Dictionary = overlay.space_entry(str(cellar))
 	check(cellar == &"space:cellar" and entry.get("display") == "miniature" and OverlayIO.same(SpaceSchema.front_said(entry).get("at"), [0, -1])
-		and map.layout.front_way(cellar).get("room") == "1" and SpaceNesting.footprints(map.layout, MapLayout.WORLD).get(Vector3i(0, -1, 0), &"") == cellar,
+		and map.layout.front_way(cellar).get("room") == "1" and SpaceRead.footprints(map.layout, MapLayout.WORLD).get(Vector3i(0, -1, 0), &"") == cellar,
 		"its window is 30's cell, entered from 1 south: %s %s" % [entry, map.layout.front_way(cellar)])
 	var before: Dictionary = cells_of(map.layout, ["31"])
 	select(world, ["30"])
@@ -312,7 +312,7 @@ func drawn_and_turned_down() -> void:
 	var map: MapCatalogue = world["map"]
 	var overlay: MapOverlay = world["overlay"]
 	check(not map.layout.space(id).is_empty() and map.layout.front_way(id).get("room") == "2", "the tunnel read from schema 4 under the file: %s" % [map.layout.warnings])
-	(world["sel"] as GeometryOps.Selection).space = id
+	(world["sel"] as EditSelection).space = id
 	for pair: Array in [["sdraw miniature", "miniature"], ["sdraw hidden", "hidden"], ["sdraw legendhome", "legendhome"], ["sdraw instance", "portal"]]:
 		step(world, str(pair[0]), str(pair[0]))
 		check(map.layout.space(id).get("display") == pair[1], "%s draws it so: %s" % [pair[0], map.layout.space(id).get("display")])
@@ -354,7 +354,7 @@ func merged() -> void:
 	# smerge B with A selected, by name.
 	select(world, ["40", "41"])
 	var shed: StringName = step(world, "snew Shed", "snew makes the shed a space").selection.space
-	(world["sel"] as GeometryOps.Selection).space = id
+	(world["sel"] as EditSelection).space = id
 	step(world, "smerge Shed", "smerge Shed takes the shed into the tunnel selected")
 	check(map.layout.space(shed).is_empty() and map.layout.space_of("40") == id and map.layout.space_of("41") == id, "the shed's rooms are the tunnel's")
 
@@ -404,7 +404,7 @@ func split_seed_deleted() -> void:
 			if exits[direction] == "11":
 				exits.erase(direction)
 	var map: MapCatalogue = made_up_catalogue(rooms)
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	check(not map.layout.space(deep).is_empty(), "11 deleted from the map right after ssplit: the space stays: %s" % [map.layout.warnings])
 	kept(map.layout, deep, before, ["12"], "11 deleted from the map after ssplit")
 
@@ -417,7 +417,7 @@ func fronts_and_portals() -> void:
 	var map: MapCatalogue = world["map"]
 	var overlay: MapOverlay = world["overlay"]
 	var ops: GeometryOps = world["ops"]
-	(world["sel"] as GeometryOps.Selection).space = id
+	(world["sel"] as EditSelection).space = id
 	var listed: GeometryOps.OpResult = ops.run("sportal", world["sel"])
 	check(listed.ok and listed.message.count("\n") == 2 and "front: " in listed.message, "sportal lists both Portals, the front first: %s" % listed.message)
 	step(world, "sset 1 3", "sset places the front Portal by hand")
@@ -500,7 +500,7 @@ func saved_in_schema_4() -> void:
 	var world: Dictionary = made[0]
 	var id: StringName = made[1]
 	var map: MapCatalogue = world["map"]
-	(world["sel"] as GeometryOps.Selection).space = id
+	(world["sel"] as EditSelection).space = id
 	step(world, "sset 1 3", "sset places the front Portal")
 	step(world, "salias add the hole", "salias")
 	select(world, ["10"])
@@ -520,8 +520,8 @@ func saved_in_schema_4() -> void:
 	check((pinned.get("local", {}) as Dictionary).get("space") == str(id) and not pinned.has("position"), "a pinned room's place in its space is its `local`: %s" % [pinned])
 	var reread := MapOverlay.new()
 	var again: MapCatalogue = made_up_catalogue(ROOMS)
-	check(OverlayIO.load_files(reread, [world["file"]], again), reread.error)
-	again.layout.apply_spaces(reread.spaces(), null, reread.room_positions())
+	check(OverlayMerge.load_files(reread, [world["file"]], again), reread.error)
+	LayoutSpaces.apply_spaces(again.layout, reread.spaces(), null, OverlayPositions.room_positions(reread))
 	check(cells_of(again.layout, TUNNEL + ["30", "31"]) == before and (again.layout.front_portal(id).get("at", Vector2.ZERO) as Vector2).is_equal_approx(front["at"]),
 		"read back, the map is laid out as before: %s against %s" % [cells_of(again.layout, TUNNEL + ["30", "31"]), before])
 	# Saved again it says the same (a number read back is a float, written 1.0 where it was 1).
@@ -529,7 +529,7 @@ func saved_in_schema_4() -> void:
 	check(OverlayIO.same(JSON.parse_string(resaved), file), "and saved again, the file says the same:\n%s" % resaved)
 	var twice: MapOverlay = MapOverlay.new()
 	AtomicFile.write_text(world["file"], resaved)
-	check(OverlayIO.load_files(twice, [world["file"]], again), twice.error)
+	check(OverlayMerge.load_files(twice, [world["file"]], again), twice.error)
 	check(OverlayIO.layout(OverlayIO.saved(twice)["file"]) == resaved, "and from then on byte for byte")
 
 # --- The shipped hand layer, read and saved (with --map= only) ----------------------------------------------------------
@@ -565,7 +565,7 @@ func shipped_round_trip() -> void:
 	var again := MapOverlay.new()
 	var layers_again: Array[String] = layers.duplicate()
 	layers_again[layers_again.size() - 1] = copy
-	check(OverlayIO.load_files(again, layers_again, result.catalogue), again.error)
+	check(OverlayMerge.load_files(again, layers_again, result.catalogue), again.error)
 	var differing: PackedStringArray = []
 	var shown: PackedStringArray = []
 	var ids: Dictionary = {}

@@ -1,5 +1,5 @@
 {
-  "_comment": "One kind for a place (FIX.797 step 4; owner src/shared/map/space_kind.gd SpaceKind.of(), facts.json space.kind). settlement_families: the hand families that name what a space's way in is drawn as, and its icon (the hand's other families say how its rooms are laid out and do not draw). agrees: the icons a hand line of that family may say; any other is drawn as the hand's icon, which wins (the user, 2026-12-05), and tools/place_by_hand.py check_kinds() lists it. Read by SpaceKind and tools/place_by_hand.py alike.",
+  "_comment": "One kind for a place (FIX.797 step 4; owner bake/rooms/space_kind.gd SpaceKind.of(), facts.json space.kind). settlement_families: the hand families that name what a space's way in is drawn as, and its icon (the hand's other families say how its rooms are laid out and do not draw). agrees: the icons a hand line of that family may say; any other is drawn as the hand's icon, which wins (the user, 2026-12-05), and tools/place_by_hand.py check_kinds() lists it. Read by SpaceKind and tools/place_by_hand.py alike.",
   "settlement_families": {"village": "village", "town": "town"},
   "agrees": {"village": ["village", "town"], "town": ["town", "village"]}
 }

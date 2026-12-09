@@ -125,7 +125,7 @@ Request: the user, verbatim, with a screenshot of a walled yard whose homes were
 I wanted to say about legendhomes - just doors looks dull, when there IS place for the houses. Like on the screenshot. Just one
 "house" icon would be fully enough. It may still be an instance. Also the same applies to rivendell."
 
-Edit: a display rule for every legend home, not data (src/shared/map/layout_placement.gd: legend_house(), LEGEND_HOUSE = 0.6 cell):
+Edit: a display rule for every legend home, not data (bake/layout/layout_placement.gd: legend_house(), LEGEND_HOUSE = 0.6 cell):
 where the cell across the side of the room it is entered from is free (no room, no footprint, not a face it climbs to, not
 inside a miniature's frame, no hand fit), one small house (PortalIcon "house", the instances' house models, palette of the
 room outside, its door to the room) stands in that cell against the side and claims it; the side keeps the home's door

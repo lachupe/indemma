@@ -118,7 +118,7 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var stages: Array = way.get("stages", [])
 			if not stages.is_empty():
 				points.append_array([stages[0][0] as Vector3, stages[stages.size() - 1][1] as Vector3])
-			var locals: PackedVector3Array = GroundWays.local_points(layout, builder, PackedVector3Array(points))
+			var locals: PackedVector3Array = WayShape.local_points(layout, builder, PackedVector3Array(points))
 			for k: int in range(points.size()):
 				var drawn: Vector3 = holder * locals[k]
 				ends += 1
@@ -155,7 +155,7 @@ func built_holder(catalogue: MapCatalogue, overlay: MapOverlay, builder: String)
 	return result
 
 ## C: FIGURES (BUGHUNT-2026-10-19 1.1): a built surfaced view has let go of its catalogue, and what stands in it after (the
-## walker, the room's mobs, containers) reads GroundHeight.in_room(): on the land it kept (Placement.LAND), within LAND_TOLERANCE of
+## walker, the room's mobs, containers) reads DrawnGround.in_room(): on the land it kept (Placement.LAND), within LAND_TOLERANCE of
 ## at() at the point. Before, in_room() fell back to the old relief and figures left the land (101929 / 101918 / 7860 / 101474).
 const FIGURE_ROOMS: Array[String] = ["101929", "101918", "101908", "7860", "7854", "101474"]
 
@@ -174,7 +174,7 @@ func figures(catalogue: MapCatalogue, overlay: MapOverlay, ground: GroundHeight)
 			# Spread over the room's cell (local units are world units, a cell Grid.SIZE wide), where the land slopes.
 			for spot: Vector2 in [Vector2.ZERO, Vector2(0.3, 0.2), Vector2(-0.35, 0.25), Vector2(0.25, -0.4), Vector2(-0.2, -0.3)]:
 				var local := Vector3(spot.x * Grid.SIZE, 0.0, spot.y * Grid.SIZE)
-				var stood: Vector3 = placed * Vector3(local.x, GroundHeight.in_room(view, local), local.z)
+				var stood: Vector3 = placed * Vector3(local.x, DrawnGround.in_room(view, local), local.z)
 				var dy: float = stood.y - ground.at(stood.x, stood.z)
 				points += 1
 				if absf(dy) > LAND_TOLERANCE:
@@ -194,7 +194,7 @@ static func cut_quad(ground: GroundHeight, cuts: Image, i: int, j: int) -> bool:
 ## B: ring 0's mesh against at() in cut quads a cut line with a step crosses (`most`: about that many, spread evenly over the whole
 ## map from a start the --seed (default 19) picks, so a red is reproducible and the sample is not one corner; 0: every one).
 func faces(ground: GroundHeight, most: int) -> void:
-	var cuts: Image = ground._cuts
+	var cuts: Image = ground.land.cuts
 	check(cuts != null, "the cuts are loaded (data/world/cuts.bin)")
 	if cuts == null:
 		return
@@ -232,7 +232,7 @@ func faces(ground: GroundHeight, most: int) -> void:
 			var lines: Array = ground.quad_cut_lines(i, j)
 			quads += 1
 			var corner: Vector2 = ground.texel_xz(i, j)
-			var size: float = Grid.SIZE / float(ground._per)
+			var size: float = Grid.SIZE / float(ground.land.per)
 			for k: int in range(SAMPLES):
 				var p: Vector2 = corner + Vector2(randf(), randf()) * size
 				var face: bool = false
@@ -280,7 +280,7 @@ func faces(ground: GroundHeight, most: int) -> void:
 ## lines do not go on from: a cut's loose end.
 static func dangling(ground: GroundHeight, i: int, j: int, lines: Array, p: Vector2) -> bool:
 	var corner: Vector2 = ground.texel_xz(i, j)
-	var size: float = Grid.SIZE / float(ground._per)
+	var size: float = Grid.SIZE / float(ground.land.per)
 	for line: Array in lines:
 		for e: Vector2 in [line[0], line[1]]:
 			if p.distance_to(e) > 1.0:

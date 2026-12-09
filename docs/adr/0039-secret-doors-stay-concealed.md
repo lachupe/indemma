@@ -1,5 +1,5 @@
 # 0039 — A secret door stays concealed-looking; secret and hidden are one thing
-Status: accepted, amended by 0145 (an openly described secret gate is drawn before it is found)
+Status: accepted, amended by 0145 (an openly described secret gate is drawn before it is found), narrowed by 0297 (invisible until found only with Discovery on)
 Date: 2026-11-08, 2026-11-10   Decided by: the user
 Tags: doors, secrets, discovery   Tickets: FEAT.144, FEAT.224
 

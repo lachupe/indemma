@@ -35,7 +35,7 @@ func made_up_map() -> MapCatalogue:
 		if i > 0: exits["west"] = str(100 + i - 1)
 		if i < terrains.size() - 1: exits["east"] = str(100 + i + 1)
 		LayoutOrder.add_room(map, str(100 + i), Vector3i(i, 0, 0), terrains[i], exits)
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	LayoutLand.set_land(map.layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
 	return map
 
@@ -69,6 +69,7 @@ func run() -> void:
 	off["on"] = false
 	var map: MapCatalogue = made_up_map()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var ts: Array[float] = []
 	for k: int in range(101):
 		ts.append(k / 100.0)
@@ -89,7 +90,6 @@ func run() -> void:
 		var after: MapRoomView = build(map, overlay, id, shipped)
 		var was: Dictionary = batches(before)
 		var now: Dictionary = batches(after)
-		# Off means off: nothing of the room built with the dial off carries a class.
 		for name: String in was:
 			if (was[name] as MultiMeshInstance3D).multimesh.use_custom_data or (was[name] as Node).has_meta(DialRanks.CUSTOM):
 				same.append("%s %s carries a class with the dial off" % [id, name])
@@ -103,7 +103,6 @@ func run() -> void:
 			var base: int = int(batch.get_meta(DialRanks.BASE))
 			own += base
 			extras += batch.multimesh.instance_count - base
-			# Near is today: the room's own pieces as with the dial off, at full size; the extras at nothing.
 			var old: MultiMeshInstance3D = was.get(name)
 			if old == null and base > 0 or old != null and old.multimesh.instance_count != base:
 				same.append("%s %s: %d own pieces, %d with the dial off" % [id, name, base, old.multimesh.instance_count if old != null else 0])
@@ -111,15 +110,12 @@ func run() -> void:
 			for i: int in range(batch.multimesh.instance_count):
 				var data: Color = custom(batch, i)
 				classes[int(data.g)] = int(classes.get(int(data.g), 0)) + 1
-				# (Headless the colours cannot be read back: they are drawn for the room's own pieces from the room's
-				# draw, the extras' from one of their own, lay_groups().)
 				if i < base:
 					if not (BatchPoses.of(batch)[i] as Transform3D).is_equal_approx(BatchPoses.of(old)[i]) \
 							or not is_equal_approx(DistanceDial.size_at(shipped, 0.0, data), 1.0):
 						same.append("%s %s #%d" % [id, name, i])
 				elif DistanceDial.size_at(shipped, 0.0, data) > 0.0:
 					same.append("%s %s extra #%d shows near" % [id, name, i])
-				# Monotone: never bigger farther off, an extra once grown in.
 				var last: float = INF
 				for t: float in ts:
 					var size: float = DistanceDial.size_at(shipped, t, data)
@@ -130,7 +126,6 @@ func run() -> void:
 						break
 					if i < base or t >= data.r + DistanceDial.grow(shipped):
 						last = size
-				# Keep-outs at every t: an extra at the largest size it ever has.
 				if i >= base:
 					var most: float = 0.0
 					for t: float in ts:
@@ -139,7 +134,6 @@ func run() -> void:
 					var kind: String = str(name).trim_prefix("Terrain_")
 					var foot: float = PiecePlacer.footprint(kind, pose.basis.get_scale().x) * most
 					var tree: bool = NatureKit.is_tree(kind)
-					# A far rank (start past area_start) may stand on the active area and its ways but their core (FEAT.303).
 					var area: ActiveArea = RoomArea.of(after).core() if DialRanks.custom_at(batch, i).r >= DistanceDial.area_start(shipped) else RoomArea.of(after)
 					var tall: float = NatureKit.height_of(kind) * pose.basis.get_scale().y * most if NatureKit.has(kind) else INF
 					if not TerrainDressing.fits(area, pose.origin, foot, foot * TerrainDressing.TRUNK_SHARE if tree else -1.0, after.ground_facts.road_lines, tall) \
@@ -151,7 +145,6 @@ func run() -> void:
 				break
 		if counts[-1] > counts[0]:
 			more_far += 1
-		# The saving: what a count leaves undrawn is at nothing for the figure anywhere within SLACK and any zoom under it.
 		for trial: int in range(12):
 			var focus := after.global_position + Vector3(rng.randf_range(-80.0, 80.0), 0.0, rng.randf_range(-80.0, 80.0))
 			var zoom: float = [0.0, 0.0, 0.3, 0.75][trial % 4]

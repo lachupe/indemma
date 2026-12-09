@@ -1,26 +1,9 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The light a room's words name (TODO Y.5, second step): tools/readings_light.py's `lamp` and `palette` in
-# data/overlays/readings_light.json, hung by MapRoomView.build_lamp() through RoomLamps. Over every room of the map
-# with the shipped layers, and against the same layers without the readings' light layer:
-#   - a room has a lamp from the readings exactly where the layer gives it one, and each is a valid lamp;
-#   - the DARK flag stands: a lamp is written `dark` exactly in the rooms MMapper flags DARK; since Y.5's third step
-#     such a room hangs its named lamp as any room does (the user: "if the description says lamp or lantern or
-#     fireplace - add them, with light source"), and still has no daylight: the light layer leaves its sky and gloom
-#     as they are without it. Built, a DARK room under rock with a lamp hangs it, one with no named source none;
-#   - a tinted room's palette moves toward its tint's colour (the note's "a <family> tint") and is never darker;
-#   - the light is never lower than without the readings: no lamp weaker, a roofed room's lamp still at the middle
-#     with its full reach, no palette darker, no saturation raised or out of 0.12 to 0.22;
-#   - the lamp budget: no lamp reaches a diagonal neighbour's floor, a room has one lamp at most, and no room has more
-#     lamps within MapLighting.LAMP_FAR of it than the 24 lighting_smoke allows a town of shops;
-#   - built rooms (a few of each sky, with and without a lamp) hang exactly the RoomLamp the settings say.
-#
-#   ./run.sh --headless --script tests/room_lamps_smoke.gd -- --map=/path/to/arda.xml
 
 const MapSource = preload("res://tests/map_source.gd")
 const LAMPS_LIT_MOST: int = 24
-## The muted colours tools/readings_light.py's TINTS nudges a palette toward (keep the two in step).
 const TINTS: Dictionary = {"golden": "c8a868", "green": "93aa80", "red": "bd7c62", "silver": "b9bdc0", "white": "d9d7cf",
 	"blue": "8f9db0", "grey": "a9a9a5", "pale": "d2cec0"}
 
@@ -31,7 +14,6 @@ func _initialize() -> void: call_deferred("run")
 static func luminance(colour: Color) -> float:
 	return colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722
 
-## A colour's hue and saturation apart from its brightness: its channels over its luminance.
 static func chroma(colour: Color) -> Vector3:
 	var l: float = maxf(luminance(colour), 0.001)
 	return Vector3(colour.r / l, colour.g / l, colour.b / l)
@@ -53,16 +35,15 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
-	map.layout.apply_spaces(overlay.spaces())
+	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	var plain_layers: Array[String] = []
 	for path: String in MapOverlay.DEFAULTS:
 		if path != OverlaySchema.READINGS_LIGHT_LAYER:
 			plain_layers.append(path)
 	var plain := MapOverlay.new()
-	check(OverlayIO.load_files(plain, plain_layers, map), "The overlay without the readings' light loads: " + plain.error)
+	check(OverlayMerge.load_files(plain, plain_layers, map), "The overlay without the readings' light loads: " + plain.error)
 
-	# What the layer itself says, by room.
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_LIGHT_LAYER))
 	check(layer is Dictionary and (layer as Dictionary).get("rooms") is Dictionary, "The readings' light layer reads")
 	var said: Dictionary = {}
@@ -71,7 +52,7 @@ func run() -> void:
 		if entry.has("lamp"):
 			var id: String = SpaceIds.bound_key(key, map)
 			if key.begins_with(OverlayKeys.SERVER_PREFIX):
-				id = SpaceNesting.resolve_key(map.layout, key)
+				id = MapLayout.resolve_key(map.layout, key)
 			if not map.rooms.has(id):
 				id = ""
 			check(not id.is_empty(), "The layer's lamp room %s is in the map" % key)
@@ -92,28 +73,24 @@ func run() -> void:
 	for id: String in map.rooms:
 		var patch: Dictionary = overlay.resolve(map, id)
 		var before: Dictionary = plain.resolve(map, id)
-		var sky: String = RoomSky.sky_of(map, overlay, id)
+		var sky: String = SkyRule.on(map, overlay).sky(id)
 		var dark: bool = map.field(id, "light") == "DARK"
 		var lamp: Variant = patch.get("lamp")
-		# A hand layer's lamp wins over the readings' (MapOverlay's order): a room lit by a hand (the Chasm of Unqalome's glow,
-		# 60220) is no problem; any other lamp is the layer's own.
 		if not before.has("lamp") and (lamp != null) != said.has(id):
 			problems.append("%s: lamp %s, the layer %s" % [id, lamp, said.get(id)])
 		var key: String = sky + ("+lamp" if lamp != null else "") + ("+dark" if dark else "")
 		if dark:
-			# No daylight comes with the readings' light: the room's sky and gloom are what they are without the layer.
-			if RoomSky.sky_of(map, plain, id) != sky or float(patch.get("gloom", 0.0)) < float(before.get("gloom", 0.0)) - 0.0001:
+			if SkyRule.on(map, plain).sky(id) != sky or float(patch.get("gloom", 0.0)) < float(before.get("gloom", 0.0)) - 0.0001:
 				problems.append("%s: a DARK room's sky or gloom moved by the light layer" % id)
 			else:
 				dark_sky_kept += 1
-			if sky == RoomSky.UNDERGROUND:
+			if sky == SkyRule.UNDERGROUND:
 				if lamp != null and dark_lit.size() < 3:
 					dark_lit.append(id)
 				elif lamp == null and dark_unlit.size() < 3:
 					dark_unlit.append(id)
 		if (samples.get(key, []) as Array).size() < 3:
 			samples[key] = (samples.get(key, []) as Array) + [id]
-		# Tints and lifts: never darker, the saturation not raised and within the regions' range.
 		var colour: Color = Palette.for_room(patch)[0]
 		var colour_before: Color = Palette.for_room(before)[0]
 		var saturation: float = float(Palette.for_room(patch)[1])
@@ -128,7 +105,6 @@ func run() -> void:
 				var family: String = found.get_string(1)
 				by_tint[family] = int(by_tint.get(family, 0)) + 1
 				var target: Vector3 = chroma(Color(str(TINTS[family])))
-				# Toward it, or already as near as 8-bit colour can say (a region's palette near the tint's own hue).
 				if chroma(colour).distance_to(target) > chroma(colour_before).distance_to(target) + 0.01:
 					problems.append("%s: a %s tint that does not move the palette toward it (%s from %s)" % [id, family,
 							colour.to_html(false), colour_before.to_html(false)])
@@ -167,10 +143,9 @@ func run() -> void:
 	check(dark_sky_kept > 1000, "DARK rooms keep their sky and gloom under the light layer: %d" % dark_sky_kept)
 	check(problems.is_empty(), "%d problems: %s" % [problems.size(), "; ".join(problems.slice(0, 12))])
 
-	# The budget across rooms: lamps (the readings' and the roofed rooms' own) within LAMP_FAR of a lamp room.
 	var lit: Dictionary = {}
 	for id: String in map.rooms:
-		if not lamp_settings(RoomSky.sky_of(map, overlay, id), RoomLamps.source(overlay.resolve(map, id))).is_empty():
+		if not lamp_settings(SkyRule.on(map, overlay).sky(id), RoomLamps.source(overlay.resolve(map, id))).is_empty():
 			lit[map.coordinate(id)] = int(lit.get(map.coordinate(id), 0)) + 1
 	var cells: float = MapLighting.LAMP_FAR / Grid.SIZE
 	var reach: int = ceili(cells)
@@ -188,7 +163,6 @@ func run() -> void:
 			crowded = id
 	check(most <= LAMPS_LIT_MOST, "At most %d lamps within LAMP_FAR of a lamp room: %d (room %s)" % [LAMPS_LIT_MOST, most, crowded])
 
-	# Built rooms hang what the settings say.
 	var built: int = 0
 	for key: String in samples:
 		for id: String in samples[key]:
@@ -212,8 +186,6 @@ func run() -> void:
 			view.queue_free()
 	check(built >= 6, "Rooms of each sky built: %d (%s)" % [built, samples.keys()])
 
-	# A DARK room under rock: with a named lamp it hangs that lamp and light, without one nothing; under rock either
-	# way (no daylight: MapLighting lets none in there, and the lamp moves no room's sky).
 	check(dark_lit.size() == 3 and dark_unlit.size() == 3, "DARK rooms under rock with and without a lamp: %s, %s" % [dark_lit, dark_unlit])
 	for id: String in dark_lit + dark_unlit:
 		var view := MapRoomView.new()
@@ -222,7 +194,7 @@ func run() -> void:
 		await process_frame
 		var lamps: Array[Node] = view.find_children("RoomLamp", "OmniLight3D", true, false)
 		var named: bool = id in dark_lit
-		check(view.sky == RoomSky.UNDERGROUND, "DARK room %s stays under rock, no daylight (%s)" % [id, view.sky])
+		check(view.sky == SkyRule.UNDERGROUND, "DARK room %s stays under rock, no daylight (%s)" % [id, view.sky])
 		check(lamps.size() == (1 if named else 0), "DARK room %s (%s) hangs %d lamps" % [id,
 				"its words name a lamp" if named else "no named source", lamps.size()])
 		if named and lamps.size() == 1:

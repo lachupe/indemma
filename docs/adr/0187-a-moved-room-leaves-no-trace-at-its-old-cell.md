@@ -39,5 +39,5 @@ yard). The user wants the old place to look as if the room never stood there.
 - Refines [0110](0110-a-village-is-one-space.md)'s and FEAT.271's hole rules for the world frame; no ADR is superseded.
 
 ## Sources
-FIX.732; src/shared/map/space_nesting.gd (holes()); src/runtime/world/map_window.gd (build_mass()); bake/spaces.py
+FIX.732; bake/layout/space_nesting.gd (holes()); src/runtime/world/map_window.gd (build_mass()); bake/spaces.py
 (vacated_cells()); tools/side_closers_census.py.

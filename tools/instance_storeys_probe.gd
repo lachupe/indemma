@@ -2,7 +2,7 @@ extends SceneTree
 
 # Lists every instance (a frame of its own) storey by storey: how many rooms each storey's cells hold, whether the
 # window builds the storey whole (MapWindow.storey_reach(): no more rooms than the window's `limit`), and of its rooms
-# how many stand under the open sky, roofed or underground (RoomSky.sky_of()), how many have a RANDOM exit (the maze
+# how many stand under the open sky, roofed or underground (SkyRule.on().sky()), how many have a RANDOM exit (the maze
 # fact, MazeMist.has_random()), and what the space's floor is laid with (SpaceFloor). Headless, read only, the shipped
 # layers alone:
 #
@@ -23,7 +23,7 @@ func run() -> void:
 	as_json = as_json or HeadlessWorld.flag("json")
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, OverlayIO.stack(MapOverlay.SPACES), options)
+	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, OverlayMerge.stack(MapOverlay.SPACES), options)
 	if not result.error.is_empty():
 		printerr(result.error)
 		quit(2)
@@ -50,9 +50,9 @@ func run() -> void:
 			var open_rooms: Array[String] = []
 			var maze_rooms: Array[String] = []
 			for room: String in rooms:
-				var sky: String = RoomSky.sky_of(catalogue, overlay, room, layout)
+				var sky: String = SkyRule.on(catalogue, overlay, layout).sky(room)
 				skies[sky] = int(skies.get(sky, 0)) + 1
-				if sky == RoomSky.OPEN:
+				if sky == SkyRule.OPEN:
 					open_rooms.append(room)
 				if MazeMist.has_random(catalogue, room):
 					maze += 1

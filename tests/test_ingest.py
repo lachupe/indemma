@@ -1,7 +1,7 @@
 """The ingest (bake/ingest.py, option A, ADR 0256): a made-up map's `room` and `exit` pieces are the map as written (the source the XML is
 written from is the independent dump: flags in order, `unknown` and NO_EXIT exits, several targets, a door name, a target off the map);
-cells, the two loaders' records and the layers' entries; a second ingest of the same inputs changes nothing; the people step's
-declared inputs are what it reads.
+cells, the two loaders' records and the layers' entries; a second ingest of the same inputs changes nothing; the layers it holds are
+the rooms step's overlay layers and the people step's inputs, each an input of the bake's key.
 
     python3 -m unittest tests.test_ingest
 """
@@ -147,9 +147,22 @@ class Ingest(unittest.TestCase):
         self.assertEqual(sorted(got.changed), [("cell", "1,0,0"), ("cell", "2,0,0"), ("room", "mm:3"), ("room.pm", "mm:3"),
                                                ("room.rr", "mm:3")])
 
-    def test_the_declared_layers_are_what_the_people_step_reads(self):
-        self.assertEqual([rel for rel in ingest.LAYERS if rel != ingest.FOUND], list(folk.INPUTS))
-        self.assertEqual(ingest.LAYERS[ingest.FOUND], ("spaces",), "hand_space_rooms() reads found.json's spaces")
+    def test_the_declared_layers_are_what_the_rooms_and_people_steps_read(self):
+        from bake.room_facts import overlay
+        rooms_layers = set(overlay.DEFAULTS) - {ingest.FOUND}
+        self.assertEqual(set(ingest.LAYERS) - {ingest.FOUND}, rooms_layers | set(folk.INPUTS),
+                         "the ingest holds the rooms step's overlay layers and the people step's inputs, nothing else")
+        for rel in rooms_layers - set(folk.INPUTS):
+            self.assertEqual(ingest.LAYERS[rel], ingest.OVERLAY_SECTIONS, "the rooms step merges %s's overlay sections" % rel)
+        for rel in folk.INPUTS:
+            self.assertIsNone(ingest.LAYERS[rel], "the people step reads every section of %s" % rel)
+        self.assertEqual(set(ingest.LAYERS[ingest.FOUND]), {"spaces", "facts"},
+                         "found.json: hand_space_rooms() reads its spaces, the rooms step its facts (World.up_a_tree)")
+
+    def test_every_layer_the_ingest_holds_is_in_the_bakes_key(self):
+        from bake import manifest
+        unkeyed = [rel for rel in ingest.LAYERS if rel not in manifest.INPUTS]
+        self.assertEqual(unkeyed, [], "a layer a step reads is an input of the bake's key (bake/manifest.py INPUTS)")
 
 
 if __name__ == "__main__":

@@ -55,14 +55,14 @@ func surface_room(point: Vector3) -> Dictionary:
 		# The deck over a river's room arches where its banks cannot rise (BridgeArch): whoever stands anywhere from
 		# its level to the arch over it there is on it, so a figure put in the bridge's room at its floor, and one
 		# walking over the crown, both find the deck, at the arch's height.
-		var lift: float = GroundHeight.deck_lift(room, point) if room.has_meta(GroundHeight.DECK_ARCH) and room.has_meta("deck") else 0.0
+		var lift: float = DrawnGround.deck_lift(room, point) if room.has_meta(DrawnGround.DECK_ARCH) and room.has_meta("deck") else 0.0
 		var level: float = float(room.get_meta("deck", 0.0))
 		var beside: float = absf(local.y)
 		if lift > 0.0:
 			beside = minf(beside, maxf(0.0, maxf(level - local.y, local.y - level - lift)))
 		if beside >= Grid.LEVEL_HEIGHT * 0.5 + 0.5:
 			continue
-		var heights: Array[float] = [room.global_position.y + GroundHeight.in_room(room, local)]
+		var heights: Array[float] = [room.global_position.y + DrawnGround.in_room(room, local)]
 		if room.has_meta("deck"):
 			heights.append(room.global_position.y + level + lift)
 		for h: int in range(heights.size()):
@@ -93,7 +93,7 @@ func shaped_top(point: Vector3) -> float:
 		var local: Vector3 = room.global_transform.affine_inverse() * point
 		if maxf(absf(local.x), absf(local.z)) * RoomGroundFacts.of(room).relief_scale > 8.0:
 			continue
-		var y: float = room.global_position.y + GroundHeight.in_room(room, local)
+		var y: float = room.global_position.y + DrawnGround.in_room(room, local)
 		top = y if is_nan(top) else maxf(top, y)
 	return top
 
@@ -115,13 +115,13 @@ func shaped_top_on(point: Vector3) -> Vector2:
 		var local: Vector3 = room.global_transform.affine_inverse() * point
 		if maxf(absf(local.x), absf(local.z)) * RoomGroundFacts.of(room).relief_scale > 8.0:
 			continue
-		var y: float = room.global_position.y + GroundHeight.in_room(room, local)
+		var y: float = room.global_position.y + DrawnGround.in_room(room, local)
 		top = y if is_nan(top) else maxf(top, y)
 		if on == 0.0:
 			# surface_room()'s measure of a room the point's height is on.
 			var beside: float = absf(local.y)
-			if room.has_meta(GroundHeight.DECK_ARCH) and room.has_meta("deck"):
-				var lift: float = GroundHeight.deck_lift(room, point)
+			if room.has_meta(DrawnGround.DECK_ARCH) and room.has_meta("deck"):
+				var lift: float = DrawnGround.deck_lift(room, point)
 				var level: float = float(room.get_meta("deck", 0.0))
 				if lift > 0.0:
 					beside = minf(beside, maxf(0.0, maxf(level - local.y, local.y - level - lift)))

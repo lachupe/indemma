@@ -26,7 +26,7 @@ plain material. After the user's second message the goal is two seas that read a
   the same hue, strong waves (longer, faster swells, light moved about three times as much, more and fuller caps).
 
 This supersedes FIX.112's "one sea, no line" at a room's open side: the room's edge on the deep sea is now meant to
-show. Owned paths: src/shared/map/sea_level.gd, src/world/{map_terrain,instance_surround,world_terrain}.gd (their sea colours),
+show. Owned paths: bake/ground/sea_level.gd, src/world/{map_terrain,instance_surround,world_terrain}.gd (their sea colours),
 src/world/shaders/{water.gdshaderinc (sea_waves() strength, SEA_CAP, SEA_CALM/SEA_STRONG), terrain_body.gdshaderinc,
 world_terrain.gdshader (new deep_sea_color), water_surface.gdshader (open_sea sheet), sea_surround.gdshader (new)},
 data/render/warm_kinds.json, tests/sea_colour_smoke.gd (new), tests/instance_sea_smoke.gd. Not the land bake, heights or

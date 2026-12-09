@@ -25,8 +25,6 @@ func room(id: String, name: String, position: Array, exits: Dictionary, doors: A
 
 func run() -> void:
 	var map := MapCatalogue.new()
-	# 1 2 are the hall; 3 open east of 2; 4 a shop north of 1; 5 behind a door south of 1; 6 of other walls north of 2; 7 its own height
-	# south of 2; 8 open east of 3 only.
 	map.index_room(room("1", "Great Cavern", [0, 0, 0], {"east": "2", "north": "4", "south": "5"}, ["south"]))
 	map.index_room(room("2", "Great Cavern", [1, 0, 0], {"west": "1", "east": "3", "north": "6", "south": "7"}))
 	map.index_room(room("3", "The Pool", [2, 0, 0], {"west": "2", "east": "8"}))
@@ -42,6 +40,8 @@ func run() -> void:
 		overlay.set_room_entry(id, {"masonry": "natural"})
 	overlay.set_room_entry("6", {"masonry": "dressed_stone"})
 	overlay.set_room_entry("7", {"masonry": "natural", "ceiling_rise": 2.0})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked under overlay")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 	check(RoomCeiling.hall_of(map, overlay, "1").get("id", "") == RoomCeiling.hall_of(map, overlay, "2").get("id", "x"), "rooms 1 and 2 are one read hall")
 	var hall: String = str(RoomCeiling.hall_of(map, overlay, "1").get("id", ""))
 	check(str(RoomCeiling.hall_of(map, overlay, "3").get("id", "")) == hall and bool(RoomCeiling.hall_of(map, overlay, "3").get("unseen", false)),
@@ -49,15 +49,17 @@ func run() -> void:
 	check(bool(RoomCeiling.outline_of(map, overlay, "3").get("unseen", false)), "the pool's ceiling is out of sight, as the hall's")
 	for id: String in ["4", "5", "6", "7", "8"]:
 		check(RoomCeiling.hall_of(map, overlay, id).is_empty(), "room %s %s keeps its own ceiling" % [id, map.rooms[id].get("name", "")])
-	# A hall with a rise: the room open onto it takes the rise.
 	var risen := MapOverlay.new()
 	for id: String in ["1", "2"]:
 		risen.set_room_entry(id, {"ceiling_hall": "h2", "ceiling_rise": 6.0, "masonry": "natural"})
 	risen.set_room_entry("3", {"masonry": "natural"})
 	var plain := MapOverlay.new()
 	plain.set_room_entry("3", {"masonry": "natural"})
+	check_eq(BakedFixture.layout(map, plain), "", "the made-up map's layout is baked under plain")
+	check_eq(BakedFixture.ways(map, plain), "", "the made-up map's edges are baked")
+	check_eq(BakedFixture.layout(map, risen), "", "the made-up map's layout is baked under risen")
+	check_eq(BakedFixture.ways(map, risen), "", "the made-up map's edges are baked")
 	check(float(RoomCeiling.hall_of(map, risen, "3").get("rise", 0.0)) == 6.0, "the room open onto a risen hall is in it")
-	# Its height, not its span (FIX.764): the hall's vault or dome is as wide as its read rooms, and the joined room runs on from its edge.
 	var read_box: Rect2 = map.layout.rect_of("1").merge(map.layout.rect_of("2"))
 	check((RoomCeiling.hall_of(map, risen, "3")["box"] as Rect2).is_equal_approx(read_box),
 		"a room joined to a hall does not widen it: %s against its read rooms' %s" % [RoomCeiling.hall_of(map, risen, "3")["box"], read_box])
@@ -65,10 +67,10 @@ func run() -> void:
 	var alone: Dictionary = RoomCeiling.outline_of(map, plain, "3")
 	check(float(joined_room["lift"]) + float(joined_room["rise"]) > float(alone["lift"]) + float(alone["rise"]),
 		"it rises with its hall: %.2f over %.2f alone" % [float(joined_room["lift"]) + float(joined_room["rise"]), float(alone["lift"]) + float(alone["rise"])])
-	# Out of sight with a rise said (FEAT.285): still the dark; on the world's land the walls go no higher than under the rock (no
-	# hill for them to come out through is checked here; an instance's dark stands as high as said).
 	var dark_high := MapOverlay.new()
 	dark_high.set_room_entry("8", {"masonry": "natural", "ceiling_unseen": true, "ceiling_rise": 20.0})
+	check_eq(BakedFixture.layout(map, dark_high), "", "the made-up map's layout is baked under dark_high")
+	check_eq(BakedFixture.ways(map, dark_high), "", "the made-up map's edges are baked")
 	var high: Dictionary = RoomCeiling.outline_of(map, dark_high, "8")
 	check(bool(high.get("unseen", false)), "a dark said with a rise is still the dark: %s" % [high])
 	check(float(high["lift"]) <= RoomCeiling.LIFT_MOST_UNDER + 0.01, "on the world's land it is capped as under rock: lift %.2f" % float(high["lift"]))

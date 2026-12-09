@@ -19,7 +19,7 @@ The Chasm Trail above Unqalome in Dunland (rooms 60190-60221, 60814-60844; Unqal
 ## Acceptance
 
 - Pictures from 60190 (rim, play and eyes views), 60819 and 60837 show the trail's lower turns and the lit floor down the open shaft.
-- tests/chasm_smoke.gd passes (23 of 23).
+- tests/chasm_smoke.gd passes. Its sight-share checks (60842 seen >= 60% from 60816 at pitch 0.8; 60220/60221 >= 10% at 1.35 and >= 20% along the void at 1.1) were one camera view of one place, map state by AGENTS.md principle 2, and left the gate on 2026-12-09 (hunt lane ground): they are this ticket's acceptance pictures now, judged by the verifier, not a test.
 - The void rooms (60814, 60835, 60836, 60831, 60840, 60845) stay undrawn.
 
 ## Validation

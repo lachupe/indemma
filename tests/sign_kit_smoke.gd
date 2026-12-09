@@ -128,14 +128,16 @@ func check_warning_rules() -> void:
 	room.call("2", 1, {"west": ["1", []], "east": ["3", []], "south": ["4", []]}, open_land)
 	room.call("3", 2, {"west": ["2", []]}, {"ridable": "NOT_RIDABLE", "sundeath": "SUNDEATH", "portable": "NOT_PORTABLE"})
 	room.call("4", 1, {}, open_land)
-	check(not map.discovery.troll and not map.discovery.portal_signs and not bool(DiscoveryOptions.DEFAULTS[DiscoveryOptions.PORTAL_SIGNS]),
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map), "", "the made-up map's layout is baked")
+	check(not DiscoveryPolicy.of(map).troll and not DiscoveryPolicy.of(map).portal_signs and not bool(DiscoveryOptions.DEFAULTS[DiscoveryOptions.PORTAL_SIGNS]),
 		"As shipped: not a troll, the portal's signs off")
 	check(Array(RoomExits.sign_kinds(map, "1", "east")) == [SignKit.CLIMB, SignKit.FALL, SignKit.DAMAGE, SignKit.NO_FLEE],
 		"A way's own flags: climb, fall, damage, no flee: %s" % [RoomExits.sign_kinds(map, "1", "east")])
 	check(Array(RoomExits.sign_kinds(map, "2", "east")) == [SignKit.NO_RIDE], "Into a room no horse is ridden in: no riding alone: %s" % [
 		RoomExits.sign_kinds(map, "2", "east")])
-	map.discovery.troll = true
-	map.discovery.portal_signs = true
+	DiscoveryPolicy.of(map).troll = true
+	DiscoveryPolicy.of(map).portal_signs = true
 	check(Array(RoomExits.sign_kinds(map, "2", "east")) == [SignKit.NO_RIDE, SignKit.SUNDEATH, SignKit.NO_PORTAL],
 		"and for a troll the sun's, with the option the portal's: %s" % [RoomExits.sign_kinds(map, "2", "east")])
 	check(RoomExits.sign_kinds(map, "3", "west").is_empty(), "None on the way out of those rooms: %s" % [RoomExits.sign_kinds(map, "3", "west")])
@@ -161,7 +163,7 @@ func check_outlines() -> void:
 	check(absf(top_x) < 0.05, "A gabled board comes to a point at its top's middle: %.2f" % top_x)
 
 func check_signposts() -> void:
-	var kinds: Dictionary = RoomProps.kinds()
+	var kinds: Dictionary = PropNames.kinds()
 	var post: Dictionary = kinds.get("signpost", {})
 	check(str(JSON.stringify(post.get("pieces", []))).contains("\"procedural\":\"fingerpost\""), "The signpost kind is SignKit's fingerpost: %s" % [post.get("pieces")])
 	var old: Array[String] = []
@@ -201,7 +203,7 @@ func check_signposts() -> void:
 ## Every emblem a rule names is one SignKit paints; each trade sign hangs its board from an iron bracket on its post
 ## and paints the emblem on both faces in brush strokes; a name it does not know paints none.
 func check_trade_signs() -> void:
-	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RoomProps.RULES_PATH))
+	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PropNames.RULES_PATH))
 	for rule: Dictionary in rules["rules"]:
 		for prop: Variant in rule.get("props", []):
 			var name: String = str(prop).get_slice("@", 0)

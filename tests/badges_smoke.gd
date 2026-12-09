@@ -201,7 +201,7 @@ func the_mood() -> void:
 	say("Char.StatusVars", {"name": "Tester", "level": 10})
 	say("Char.Vitals", {"hp": 90, "maxhp": 100, "mood": "normal", "alertness": "normal"})
 	check(badges.visible and badges.mood.visible and badges.mood.text == "Mood: Normal"
-		and badges.mood.get_theme_color("font_color") == HudStyle.TEXT, "the mood shows while it is normal too, plain: %s" % badges.mood.text)
+		and badges.mood.get_theme_color("font_color") == HudStyle.ink(null, &"text"), "the mood shows while it is normal too, plain: %s" % badges.mood.text)
 	# ADR 0226 (amended by the user 2026-12-03): a plain control's tooltip only names it, never explains.
 	check(badges.mood.tooltip_text == "Mood" and badges.alertness.tooltip_text == "Alertness" and badges.wimpy.tooltip_text == "Wimpy",
 		"each pill's tooltip names what its word is, and says nothing more: %s / %s / %s"
@@ -209,7 +209,7 @@ func the_mood() -> void:
 	check(badges.mood.focus_mode == Control.FOCUS_NONE and badges.mood.mouse_filter == Control.MOUSE_FILTER_STOP,
 		"a pill takes the mouse, never the keyboard")
 	var colours: Dictionary = {"wimpy": HudStyle.ink(null, &"mood_cool"), "prudent": HudStyle.ink(null, &"mood_cool"), "normal": HudStyle.ink(null, &"text"),
-		"brave": HudStyle.WARNING, "aggressive": HudStyle.WARNING, "berserk": HudStyle.DANGER}
+		"brave": HudStyle.ink(null, &"warning"), "aggressive": HudStyle.ink(null, &"warning"), "berserk": HudStyle.ink(null, &"danger")}
 	# Up from every mood, and down from every mood: the exact command, and nothing past either end.
 	for index: int in range(CharModes.MOODS.size()):
 		var word: String = CharModes.MOODS[index]
@@ -320,17 +320,17 @@ func the_wimpy() -> void:
 	check(since(mark).is_empty(), "and nothing to send")
 	say("Char.Vitals", {"hp": 90, "maxhp": 100})
 	say("MMapper.Char.Stat", {"ob": 60, "db": 42, "pb": 55, "wimpy": 30})
-	check(badges.wimpy.visible and badges.wimpy.text == "Flee <30 · 33%" and badges.wimpy.get_theme_color("font_color") == HudStyle.TEXT,
+	check(badges.wimpy.visible and badges.wimpy.text == "Flee <30 · 33%" and badges.wimpy.get_theme_color("font_color") == HudStyle.ink(null, &"text"),
 		"the wimpy and its share of the hit points now: %s" % badges.wimpy.text)
 	check(is_equal_approx(badges.wimpy_share, 0.3), "the share of the full hit points is taken: %s" % badges.wimpy_share)
 	say("Char.Vitals", {"hp": 40})
-	check(badges.wimpy.text == "Flee <30 · 75%" and badges.wimpy.get_theme_color("font_color") == HudStyle.TEXT,
+	check(badges.wimpy.text == "Flee <30 · 75%" and badges.wimpy.get_theme_color("font_color") == HudStyle.ink(null, &"text"),
 		"of the hit points NOW, not of the full ones: %s" % badges.wimpy.text)
 	say("Char.Vitals", {"hp": 30})
-	check(badges.wimpy.text == "Flee <30 · 100%" and badges.wimpy.get_theme_color("font_color") == HudStyle.WARNING,
+	check(badges.wimpy.text == "Flee <30 · 100%" and badges.wimpy.get_theme_color("font_color") == HudStyle.ink(null, &"warning"),
 		"warm once the hit points are at the wimpy: it flees at the next blow")
 	say("Char.Vitals", {"hp": 12})
-	check(badges.wimpy.text == "Flee <30 · 250%" and badges.wimpy.get_theme_color("font_color") == HudStyle.WARNING, "and under it: %s" % badges.wimpy.text)
+	check(badges.wimpy.text == "Flee <30 · 250%" and badges.wimpy.get_theme_color("font_color") == HudStyle.ink(null, &"warning"), "and under it: %s" % badges.wimpy.text)
 	say("Char.Vitals", {"hp": 90})
 	mark = sent.size()
 	var before: int = vitals.wimpy_serial()

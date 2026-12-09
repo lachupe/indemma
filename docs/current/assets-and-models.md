@@ -18,7 +18,7 @@ make new models (Meshy, Tripo, the picture library, Meshy kits) with the things 
 | `tools/worktree_setup.sh` | Readies a worktree: import cache, `store.sh pull --local` (the town pack included), native libraries |
 | `tools/install-town-pack.sh` | The town pack's new downloads into the store's emaceart pack |
 | `src/runtime/rooms/cave_kit.gd`, `src/runtime/rooms/nature_kit.gd`, `src/runtime/rooms/town_kit.gd` | Semantic pieces: room code asks for a wall or a conifer, never a file |
-| `src/shared/map/wall_kit_rule.gd` | Wall kits: who built a room's walls and which kit's pieces stand in |
+| `bake/rooms/wall_kit_rule.gd` | Wall kits: who built a room's walls and which kit's pieces stand in |
 | `data/props/imported_pieces.json` | Pieces installed from Meshy kits, read beside `NatureKit.PIECES` |
 | `src/runtime/data/creature_catalogue.gd`, `data/creature_catalogue.json` | Name words → archetype → models found under `assets/creatures` |
 | `src/runtime/bodies/body_model.gd`, `src/runtime/render/model_textures.gd` | A body loaded, sized and dressed; the low-texture variant |
@@ -113,7 +113,7 @@ replacing a pack is a change in one place:
   Meshy rustic bushes with their reduced copies (`lod`, `_Far`, `tools/blender/bush_reduce.py`, `assets/props/meshy-rustic-lod/`)
   appended as levels of detail (`with_lod()`); `reduced` entries and Barrier detail Light draw the copies alone (FEAT.113).
 - `TownKit` (`src/runtime/rooms/town_kit.gd`): the town pack's pieces where it is installed, dressed stone where not.
-- `WallKitRule` (`src/shared/map/wall_kit_rule.gd`): `KITS` under `assets/wallkits/<dir>/` (dwarven, dwarven_defiled,
+- `WallKitRule` (`bake/rooms/wall_kit_rule.gd`): `KITS` under `assets/wallkits/<dir>/` (dwarven, dwarven_defiled,
   elven, elven_house, hewn, low_walls, mannish, numenorean, orcish, timber), each standing in for one `CaveRule` family and
   falling back to it piece by piece; `kit_for()` picks from the room's culture and state. Kit pieces are Meshy or
   Tripo models fitted onto the dungeon kit's boxes (`tools/blender/fit_box.py`, per axis); a kit may hang its own
@@ -233,7 +233,7 @@ A kit is many props generated as one GLB (often a CC0 community download). The s
 4. `tools/meshy_kit/install.py CATALOGUE [--only 17,21] [--no-blender] [--no-import]`: first checks that every item
    names where it is used, else it stops and lists those that do not. `target` is a rules.json kind (`kind` or
    `kind:appearance`, or {"kind", "appearance", "culture": [...], "state": [...]} to tag the model's entry in the piece's
-   `any` list), `{"front": note}` (bake/building_fronts.py), `{"kit": note}` (src/shared/map/wall_kit_rule.gd), `{"hand":
+   `any` list), `{"front": note}` (bake/building_fronts.py), `{"kit": note}` (bake/rooms/wall_kit_rule.gd), `{"hand":
    note, "rooms": [...]}` (data/overlays/layout_hand.json) or `{"none": reason}` (kept for a named later use); an item in
    `assign` is a kind target already. Front, kit and hand print a checklist for the integrating session; the tool edits none
    of those files. Then it splits again, finishes each item in Blender with its triangles kept (a model over 1.25 x the cap of

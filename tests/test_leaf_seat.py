@@ -57,7 +57,7 @@ class Piece:
 
 def passes(pieces=None, held=None, sides=None, land=(), over_wall=None):
     return {"over_wall": dict(over_wall or {}), "pieces": {k: [Piece(r) for r in rs] for k, rs in (pieces or {}).items()}, "held": dict(held or {}), "sides": dict(sides or {}),
-            "land": list(land), "city": [], "interface": []}
+            "land": list(land), "interface": []}
 
 
 def walls(result, rows=None, edges=None, through=None, framed=(), miniature_rooms=None):
@@ -106,6 +106,8 @@ class OpenLand(unittest.TestCase):
         course = [p.u for p in ps if p.role not in sp.CLOSING_OFF]
         self.assertTrue(any(u < uc - w / 2.0 for u in course) and any(u > uc + w / 2.0 for u in course), "a course either side of the window")
         self.assertTrue(any(p.role in fr.FRAME_ROLES for p in ps), "the seat stands its frame")
+        self.assertTrue(all(min(face["flanks"]) > 0.0 for face in answers[KEY]["faces"].values()), answers[KEY])
+        self.assertTrue(answers[KEY]["framed"])
         self.assertEqual(result["failures"]["T8"], [])
 
 
@@ -176,6 +178,53 @@ class Owner(unittest.TestCase):
         doc = {"sides": {"schema": 1, "rows": {KEY: leaf_row()}}}
         self.assertEqual(way_records.set_walls(doc, answers), 1)
         self.assertEqual(doc["sides"]["rows"][KEY]["faces"]["a"]["wall"], "course:fence")
+
+    def test_a_built_board_in_a_yard_course_is_its_field_gate_no_taller_than_its_posts(self):
+        for board in way_records.YARD_BOARDS:
+            row = dict(leaf_row(), leaf={"kind": board, "material": "stone", "size": [2.95, 3.5], "opening": {"width": 2.95, "height": 3.5}})
+            doc = {"sides": {"schema": 1, "rows": {KEY: row}}}
+            answers = {KEY: {"faces": {f: {"wall": "course:drystone_wall", "depth": 0.6} for f in row["faces"]}, "hinge": "a"}}
+            way_records.set_walls(doc, answers)
+            leaf = doc["sides"]["rows"][KEY]["leaf"]
+            self.assertEqual((leaf["kind"], leaf["material"]), ("timber_gate" if board == "timber_gate" else "field_gate", "timber"), board)
+            self.assertLessEqual(leaf["size"][1], fr.FIELD_GATE_H)
+            self.assertTrue(all(face["window"]["height"] <= fr.FIELD_GATE_H for face in doc["sides"]["rows"][KEY]["faces"].values()))
+
+    def test_a_timber_gate_is_the_field_gate_in_a_hedge_and_keeps_its_leaves_in_stone(self):
+        for course, want in (("course:hedgerow", "field_gate"), ("course:fence", "field_gate"), ("course:drystone_wall", "timber_gate")):
+            row = dict(leaf_row(), leaf={"kind": "timber_gate", "size": [2.95, 3.5]})
+            doc = {"sides": {"schema": 1, "rows": {KEY: row}}}
+            way_records.set_walls(doc, {KEY: {"faces": {f: {"wall": course, "depth": 0.6} for f in row["faces"]}, "hinge": "a"}})
+            leaf = doc["sides"]["rows"][KEY]["leaf"]
+            self.assertEqual(leaf["kind"], want, course)
+            self.assertLessEqual(leaf["size"][1], fr.FIELD_GATE_H)
+
+    def test_a_leaf_no_course_flanks_gets_a_free_frame_of_its_own_size(self):
+        for flanks, own, kind, want in (([0.0, 0.0], False, "plank", "posts"), ([1.6, 0.0], False, "kit", "posts"), ([1.6, 1.5], False, "plank", "none"),
+                                        ([0.0, 0.0], True, "plank", "none"), ([0.0, 0.0], False, "thicket", "none"), ([0.0, 0.0], False, "boulder", "none"),
+                                        (None, False, "plank", "none")):
+            row = dict(leaf_row(), leaf={"kind": kind, "size": [2.0, 3.0]}, frame={"kind": "none", "file": "", "piece": ""})
+            doc = {"sides": {"schema": 1, "rows": {KEY: row}}}
+            faces = {f: dict({"wall": "course:building_back", "depth": 0.6}, **({} if flanks is None else {"flanks": flanks})) for f in row["faces"]}
+            way_records.set_walls(doc, {KEY: {"faces": faces, "hinge": "a", "framed": own}})
+            frame = doc["sides"]["rows"][KEY]["frame"]
+            self.assertEqual(frame["kind"], want, (flanks, own, kind))
+            if want == "posts":
+                self.assertEqual(frame["size"], [2.0, 3.0])
+
+    def test_one_face_in_its_course_is_enough_to_hang_in(self):
+        row = dict(leaf_row(), leaf={"kind": "plank", "size": [2.0, 3.0]}, frame={"kind": "none", "file": "", "piece": ""})
+        doc = {"sides": {"schema": 1, "rows": {KEY: row}}}
+        faces = {"a": {"wall": "none", "depth": 0.0, "flanks": [0.0, 0.0]}, "b": {"wall": "course:fence", "depth": 0.6, "flanks": [1.2, 1.2]}}
+        way_records.set_walls(doc, {KEY: {"faces": faces, "hinge": "b"}})
+        self.assertEqual(doc["sides"]["rows"][KEY]["frame"]["kind"], "none")
+
+    def test_a_natural_leaf_or_a_built_wall_keeps_its_own_leaf(self):
+        for kind, wall in (("thicket", "course:hedgerow"), ("plank", "kit"), ("plank", "course:town_wall")):
+            row = dict(leaf_row(), leaf={"kind": kind, "size": [2.0, 3.0]})
+            doc = {"sides": {"schema": 1, "rows": {KEY: row}}}
+            way_records.set_walls(doc, {KEY: {"faces": {f: {"wall": wall, "depth": 0.6} for f in row["faces"]}, "hinge": "a"}})
+            self.assertEqual(doc["sides"]["rows"][KEY]["leaf"]["kind"], kind, wall)
 
     def test_a_kit_leaf_way_falls_back_to_its_course_with_the_gap(self):
         rec = {"blocker": "kit_wall", "family": "worked", "seed": 3,
@@ -281,6 +330,35 @@ class Ratchet(unittest.TestCase):
         rows = way_records.sides(doc)
         unseated = sorted(k for k, r in rows.items() if sp.leaf_row(r) and ((r.get("faces") or {}).get((r.get("leaf") or {}).get("hinge")) or {}).get("wall", "none") == "none")
         self.assertLessEqual(len(unseated), sp.seat_ceiling(), unseated[:10])
+
+
+class Hung(unittest.TestCase):
+
+    def rows(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        path = os.path.join(root, "data", "world", way_records.NAME)
+        if not os.path.exists(path):
+            self.skipTest("no ways file")
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            rows = way_records.sides(json.load(handle))
+        rows = {k: r for k, r in rows.items() if sp.leaf_row(r)}
+        if not any(face.get("flanks") is not None for r in rows.values() for face in (r.get("faces") or {}).values()):
+            self.skipTest("a world baked before the side stage measured a leaf's flanks")
+        return rows
+
+    def test_no_leaf_without_a_frame(self):
+        bare = sorted(k for k, r in self.rows().items() if not way_records.hangs(r) and not (r.get("frame") or {}).get("laid")
+                      and (r.get("frame") or {}).get("kind") != way_records.FREE_FRAME and r["leaf"]["kind"] not in way_records.OWN_STANDING)
+        self.assertEqual(bare, [], "a built leaf with no course either side, no frame of its side and no frame of its own: %d, %s" % (len(bare), bare[:10]))
+
+    def test_no_frame_or_leaf_taller_or_wider_than_its_course_allows(self):
+        rows = self.rows()
+        off = sorted(k for k, r in rows.items() if (r.get("frame") or {}).get("kind") == way_records.FREE_FRAME
+                     and [float(v) for v in r["frame"]["size"]] != [float(v) for v in r["leaf"]["size"][:2]])
+        self.assertEqual(off, [], "a free frame is its leaf's size")
+        tall = sorted(k for k, r in rows.items() if way_records.yard_of(r.get("faces") or {}) and r["leaf"]["kind"] in way_records.YARD_BOARDS + ("field_gate",)
+                      and float(r["leaf"]["size"][1]) > fr.FIELD_GATE_H)
+        self.assertEqual(tall, [], "a built leaf in a yard's low course is no taller than the gate's posts: %d, %s" % (len(tall), tall[:10]))
 
 
 if __name__ == "__main__":

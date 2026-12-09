@@ -1,19 +1,8 @@
 extends SceneTree
 
-# Counts for the review of 2026-09-30's terrain faults T3 and T9 (archive: review-2026-09-30/report-part1.md (git tag docs-archive-2026-10-21)), and the
-# cost of surface_at() over dead entries.
-#
-#   ./run.sh --headless --script tools/terrain_faults_probe.gd -- --map=$(tools/store_paths.py map)
-#
-# T3: every room of the world's frame whose ground has hills and whose side gives way to the land between the rooms
-# (MapRoomView.land_spans_of()): along each such stretch, a point a unit apart at the line the floor gives way along
-# (edge_reach(), the same line as edge_wander.gdshaderinc), the room's ground there (floor_of + relief_height) against
-# the land drawn there (WorldSurface's heights, bilinear, as world_terrain.gdshader reads them near rooms). A side is
-# open where the room's ground stands more than 1 over the land anywhere along it.
-# T9: every two rooms under water sharing a side, the flow the sheet over each draws along that side.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 
 var app: Node3D
@@ -34,7 +23,6 @@ func run() -> void:
 		await process_frame
 	for i: int in range(3):
 		await process_frame
-	# Without the fade first (the land's cells left out of the relief, as before 2026-09-30), then with it.
 	probe_t3(false)
 	probe_t3(true)
 	probe_hill_volume()
@@ -43,10 +31,9 @@ func run() -> void:
 	quit(0)
 
 static func edge_reach(p: Vector2) -> float:
-	var n: float = TerrainFacts.edge_noise(p * 0.19) * 0.7 + TerrainFacts.edge_noise(p * 0.71 + Vector2(17.0, 5.0)) * 0.3
+	var n: float = ReliefMaths.edge_noise(p * 0.19) * 0.7 + ReliefMaths.edge_noise(p * 0.71 + Vector2(17.0, 5.0)) * 0.3
 	return 3.6 * smoothstep(0.18, 0.82, n)
 
-## The land's height at a point of the world in cells (x east, y north), bilinear over the surface's texels.
 static func land_height(surface: Object, cell: Vector2) -> float:
 	var texels: int = surface.texels
 	var heights: Image = surface.heights
@@ -65,8 +52,6 @@ static func land_height(surface: Object, cell: Vector2) -> float:
 func probe_t3(fade: bool) -> void:
 	t3(app, fade)
 
-## T3 over the map (the header), printed; its numbers, for the ground audit (tests/ground_audit_smoke.gd): "rooms",
-## "sides", "samples", "open" (sides open > 1), "median", "p90", "max", "worst" ([gap, room, side], the worst first).
 static func t3(app: Node, fade: bool) -> Dictionary:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -87,7 +72,7 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 		var view := MapRoomView.new()
 		view.id = id
 		view.indoor = MapPresentation.is_indoor(catalogue, app.overlay, id)
-		view.sky = RoomSky.sky_of(catalogue, app.overlay, id)
+		view.sky = SkyRule.on(catalogue, app.overlay).sky(id)
 		var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id, not view.indoor)
 		var rises: float = 0.0
 		for k: int in range(2, mini(relief.size(), 11)):
@@ -95,9 +80,9 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 		if relief.size() < 11 or relief[2] < 0.0 or rises <= 0.0:
 			view.free()
 			continue
-		if not fade and relief.size() > TerrainFacts.LAND_AT:
-			relief[TerrainFacts.LAND_AT] = 0.0
-		var spans: Array = view.land_spans_of(catalogue, GroundEdges.ground_type(catalogue, id))
+		if not fade and relief.size() > ReliefMaths.LAND_AT:
+			relief[ReliefMaths.LAND_AT] = 0.0
+		var spans: Array = view.land_spans_of(catalogue)
 		view.free()
 		var cell: Vector3i = layout.cell_of(id)
 		var floor_height: float = layout.ground.room_floor(id)
@@ -113,12 +98,10 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 					var along: float = -8.0 + step
 					if along < span.x - 0.001 or along > span.y + 0.001:
 						continue
-					# The point on the side, and the line in from it at that point.
 					var on_side: Vector2 = [Vector2(-8.0, along), Vector2(along, -8.0), Vector2(8.0, along), Vector2(along, 8.0)][side]
 					var inward: Vector2 = [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)][side]
-					# The first point in from the side past the line, which terrain.gdshader reads at the point itself.
 					var local: Vector2 = on_side
-					while (local - on_side).length() < TerrainFacts.edge_reach(Vector2(cell.x, -cell.y) * Grid.SIZE + local):
+					while (local - on_side).length() < ReliefMaths.edge_reach(Vector2(cell.x, -cell.y) * Grid.SIZE + local):
 						local += inward * 0.05
 					var ground: float = floor_height + GroundHeight.room_relief_at(relief, local)
 					var land: float = land_height(surface, Vector2(cell.x + local.x / 16.0, cell.y - local.y / 16.0))
@@ -162,8 +145,6 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 	return {"rooms": rooms, "sides": sides, "samples": n, "open": open_sides, "median": gaps[n / 2], "p90": gaps[int(n * 0.9)],
 		"max": gaps[n - 1], "worst": worst.slice(0, 8), "hill_open": hill_open, "hill_sides": hill_sides}
 
-## How much hill the rooms keep, with the fade for the open land round them (TerrainFacts.land_fade()) and without:
-## the mean hill height over each hill room's floor, on a grid a unit apart.
 func probe_hill_volume() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -175,10 +156,10 @@ func probe_hill_volume() -> void:
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.field(id, "terrain", "") in ["HILLS", "MOUNTAINS"]:
 			continue
 		var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id, true)
-		if relief.size() <= TerrainFacts.LAND_AT:
+		if relief.size() <= ReliefMaths.LAND_AT:
 			continue
 		var bare: PackedFloat32Array = relief.duplicate()
-		bare[TerrainFacts.LAND_AT] = 0.0
+		bare[ReliefMaths.LAND_AT] = 0.0
 		var a: float = 0.0
 		var b: float = 0.0
 		for step: int in range(289):
@@ -201,7 +182,6 @@ func probe_t9() -> void:
 	var corner_differ: int = 0
 	var corner_far: int = 0
 	var sized: int = 0
-	# The corners at each end of a side, as corners() orders them: north-west 0, north-east 1, south-west 2, south-east 3.
 	var ends: Array = [[0, 2], [0, 1], [1, 3], [2, 3]]
 	var facing: Array = [[1, 3], [2, 3], [0, 2], [0, 1]]
 	for id: String in catalogue.rooms:
@@ -230,7 +210,6 @@ func probe_t9() -> void:
 	print("T9: %d shared sides under water; one flow a room: %d differ, %d by > 0.2; corner flows: %d differ, %d by > 0.2; %d rooms not of one whole cell" % [
 		pairs, own_differ, own_far, corner_differ, corner_far, sized])
 
-## The flows at a room's corners, as MapTerrain.set_corner_flows() gives them to the ground's shader.
 static func corner_flows(catalogue: MapCatalogue, id: String) -> Array[Vector2]:
 	return WaterFlow.corners(catalogue, id) if WaterFlow.field(catalogue).has(id) else MapTerrain.water_corners(catalogue, id)
 
@@ -249,41 +228,18 @@ func probe_weakrefs() -> void:
 	var cost: float = (Time.get_ticks_usec() - start) / 100.0
 	print("surface_at: %d entries before, %d after 100 calls; %.1f us a call" % [before, app.window.shaped.rooms.size(), cost])
 
-# -- The ground audit (R.3 P0, docs/current/ground-and-ways.md, "How to verify") ---------------------------------------------------------------
-# What tests/ground_audit_smoke.gd measures, room by room as the explorer's window builds them round a room (a "round"):
-#   a  the foot of every vertical boundary piece (piece_class()) against the drawn ground at its foot, on both sides of
-#      the side it stands on (the room's own floor mesh and the room's or the land's across);
-#   b  every floor edge against the floor or the land across it, and what closes the step between them (audit_edges());
-#   c  GroundHeight.in_room() (drawn_height()) against the floor mesh's own triangles, on floors cut by holes;
-#   d  the land as the rooms read it (TerrainFacts.land_drawn(), land_between(), less LAND_UNDER) against the CPU copy of
-#      the land's shader (LandHeight, the walker's, with the window's room mask), on the finest ring and coarser ones;
-#   e  in a room drawn at a relief scale under 1, its Ground and every node of its ground in it at the land's scale;
-#   g  inside an instance, nothing of another frame visible (instance_frames());
-#   h  floor_of() against the drawn floor at the room's middle, and relief_height() (what plinths, ledges, abutments and
-#      the Solver read) against ground_height() and the drawn floor at the side bands of an eased room.
-# The drawn ground is always the floor mesh as built (its triangles, read back), never a function of it; the land is the
-# CPU copy of the shader (no GPU readback in a headless run). f (figures) is figures_ground_probe.gd's audit_figures().
 
-## The audit's tallies: per check and class, how many were measured, how many are faults, the worst, and size buckets.
 class Audit extends RefCounted:
 	const KEEP: int = 10
-	## check -> class -> {"seen", "faults", "max", "worst": [[value, text]], "buckets": {label: n}}
 	var data: Dictionary = {}
-	## check -> lines said once (where a number comes from, what is left out).
 	var notes: Dictionary = {}
-	## room id -> lines: what the audit found in the rooms it watches (the FIX rooms).
 	var watched: Dictionary = {}
-	## room id -> check -> class -> worst value: everything measured in a watched room.
 	var watched_values: Dictionary = {}
 	var rounds: int = 0
 	var rooms: int = 0
-	## Milliseconds spent building and settling the rounds, and measuring them.
 	var build_msec: int = 0
 	var measure_msec: int = 0
-	## The spaces whose footprint ground was measured (k).
 	var footprints_done: Dictionary = {}
-	## What the soil skirts cost (R.3 P3), summed over the rounds' windows as built: triangles of the skirts and of the
-	## floors (TerrainSurface), the views drawn and those with a skirt.
 	var skirt_triangles: int = 0
 	var floor_triangles: int = 0
 	var views_drawn: int = 0
@@ -301,7 +257,6 @@ class Audit extends RefCounted:
 		var e: Dictionary = entry(check, cls)
 		e["seen"] = int(e["seen"]) + n
 
-	## A fault of `value` (its size; the larger the worse), described by `text`.
 	func fault(check: String, cls: String, value: float, text: String) -> void:
 		var e: Dictionary = entry(check, cls)
 		e["faults"] = int(e["faults"]) + 1
@@ -354,7 +309,6 @@ class Audit extends RefCounted:
 		if a < 10.0: return "3-10"
 		return ">10"
 
-	## The tallies as markdown: one table per check, the classes with the most faults first.
 	func markdown(titles: Dictionary) -> String:
 		var out := PackedStringArray()
 		var keys: Array = data.keys()
@@ -383,19 +337,12 @@ class Audit extends RefCounted:
 			out.append("")
 		return "\n".join(out)
 
-## How far over the drawn ground a piece's foot, or a floor over what is across, may stand before it counts.
 const AUDIT_TOLERANCE: float = 0.1
-## The piece classes that close a step between two floors where they cover it (audit_edges()).
 const CLOSERS: Array[String] = ["face", "face lip", "corner lip", "corner mass", "plinth", "abutment", "cave wall", "cave seam",
 	"cave mouth", "frontage", "soil skirt"]
-## The named nodes whose subtree holds nothing of the boundary (piece_class()).
 const NOT_PIECES: Array[String] = ["Ascent", "Descent", "TownProps", "Tree", "TreeCrown", "TreeLeaves", "TreeGround", "Deck",
 	"Marks", "Arrow", "Head", "RoomLamp", "CavePillars", "Props"]
 
-## The class of a vertical boundary piece, and the side (0 west, 1 north, 2 east, 3 south of its view) whose wall group
-## holds it (-1 for none); "" for anything else. By the names the builders give (MapRoomView, RoomSides, RoomBands,
-## RoomPlinths, BridgeAbutment, RoomWays, GroundWayBuilder; SteepWays is gone since 2026-10-17, its names kept for old trees): the innermost named node decides, and an unnamed piece of a side's
-## wall group is a cave wall where the side is a cave's, else a wall of the side's boundary style.
 static func piece_class(view: MapRoomView, shape: Node, groups: Dictionary) -> Array:
 	var side: int = -1
 	var cls: String = ""
@@ -418,7 +365,6 @@ static func piece_class(view: MapRoomView, shape: Node, groups: Dictionary) -> A
 			else "%s wall" % (view.boundary_styles[side] if side < view.boundary_styles.size() else "?")
 	return [cls, side, holder]
 
-## piece_class()'s reading of one node's name: a class, "" for a generic name (go on up), "-" for no piece.
 static func named_class(node: Node) -> String:
 	var name: String = str(node.name)
 	if name.begins_with("@"):
@@ -451,12 +397,8 @@ static func named_class(node: Node) -> String:
 		return "-"
 	return ""
 
-## The world boxes of a piece: a mesh's, or each placement of a batch (the "placements" meta its builder keeps; a
-## MultiMesh cannot be read back headless).
 static func piece_boxes(shape: GeometryInstance3D) -> Array[AABB]:
 	var boxes: Array[AABB] = []
-	# A piece that runs round the room (the soil skirt, SoilSkirt) keeps a box for each stretch of it: its whole box
-	# would cover every point of every side.
 	if shape is MeshInstance3D and (shape as MeshInstance3D).mesh is SkirtMesh:
 		for box: AABB in ((shape as MeshInstance3D).mesh as SkirtMesh).boxes:
 			boxes.append(shape.global_transform * box)
@@ -472,15 +414,11 @@ static func piece_boxes(shape: GeometryInstance3D) -> Array[AABB]:
 				boxes.append((shape.global_transform * placement) * multi.mesh.get_aabb())
 	return boxes
 
-## Every vertical boundary piece of `view`, visible: [{"class", "side", "box", "name"}]. A named piece (a face, a
-## plinth, a lip, a door's arch, a prop) is the box round all of its meshes, as a face is built of rows of rocks and its
-## crest; a band's batch is each of its placements; an unnamed piece of a wall group each mesh.
 static func boundary_pieces(view: MapRoomView) -> Array:
 	var groups: Dictionary = {}
 	for side: int in range(mini(4, view.wall_groups.size())):
 		if view.wall_groups[side] != null:
 			groups[view.wall_groups[side]] = side
-		# What the side puts on the ground (faces, lips) stands in the room's Ground (MapRoomView.ground_side(), R.3 P2).
 		for holder: Node3D in RoomGroundFrame.ground_holders(view, side):
 			groups[holder] = side
 	var out: Array = []
@@ -511,11 +449,7 @@ static func boundary_pieces(view: MapRoomView) -> Array:
 			out.append(by_holder[holder])
 	return out
 
-# -- The drawn ground of a round ------------------------------------------------------------------------------------------
 
-## The drawn ground of every visible view of the window: its floor meshes (TerrainSurface*, direct children) as world
-## triangles by unit square ("squares": view -> {Vector2i: PackedVector3Array}), the views with triangles in each square
-## ("cover"), and each view's floor frame and rectangle ("floors": view -> [MeshInstance3D, Rect2 in its own XZ]).
 static func ground_index(views: Array) -> Dictionary:
 	var squares: Dictionary = {}
 	var cover: Dictionary = {}
@@ -545,8 +479,6 @@ static func ground_index(views: Array) -> Dictionary:
 				floors[view] = [shown, Rect2(box.position.x, box.position.z, box.size.x, box.size.z)]
 	return {"squares": squares, "cover": cover, "floors": floors}
 
-## The height of `view`'s drawn floor over the world point `p` (x, z): the highest of its triangles there; NAN where it
-## has none (a hole, past its edge).
 static func floor_height(index: Dictionary, view: MapRoomView, p: Vector2) -> float:
 	var own: Dictionary = (index["squares"] as Dictionary).get(view, {})
 	var tris: PackedVector3Array = own.get(Vector2i(floori(p.x), floori(p.y)), PackedVector3Array())
@@ -557,9 +489,6 @@ static func floor_height(index: Dictionary, view: MapRoomView, p: Vector2) -> fl
 			top = h
 	return top
 
-## The floors of the other views drawn over `p` that may meet `view`'s: [[view, height]], leaving out a bridge's (whose
-## sheet lies over or under a river room in the same cell), a world room on another storey, and anything more than
-## `reach` off `near` (NAN: no limit).
 static func other_floors(index: Dictionary, layout: MapLayout, view: MapRoomView, p: Vector2, near: float, reach: float = 60.0) -> Array:
 	var out: Array = []
 	for other: MapRoomView in (index["cover"] as Dictionary).get(Vector2i(floori(p.x), floori(p.y)), []):
@@ -574,9 +503,6 @@ static func other_floors(index: Dictionary, layout: MapLayout, view: MapRoomView
 		out.append([other, h])
 	return out
 
-## The land drawn at the world point `p` as the land's ring of `spacing` draws it: its vertices `spacing` apart on the
-## world's lattice, each quad two triangles cut from its north-east corner to its south-west (a PlaneMesh's cut, as
-## TerrainFacts.land_drawn() has it), from the CPU copy of the shader (LandHeight.at()).
 static func land_mesh(land: LandHeight, p: Vector2, spacing: float = LandHeight.FINEST) -> float:
 	var x: float = p.x / spacing
 	var z: float = p.y / spacing
@@ -592,12 +518,9 @@ static func land_mesh(land: LandHeight, p: Vector2, spacing: float = LandHeight.
 		return h00 + u * (h10 - h00) + v * (h01 - h00)
 	return h11 + (1.0 - u) * (h01 - h11) + (1.0 - v) * (h10 - h11)
 
-## Whether the land is drawn round `view` (the world's frame on the ground storey, or a miniature drawn in it).
 static func land_round(layout: MapLayout, view: MapRoomView) -> bool:
 	return view.miniature or (layout.frame_of(view.id) == MapLayout.WORLD and layout.storey_of(view.id) == 0)
 
-## The lowest drawn ground at the world point `p` for a piece of `view`: its own floor, the others' (other_floors()),
-## and where no room's floor is drawn there the land; NAN where nothing is drawn.
 static func lowest_at(index: Dictionary, layout: MapLayout, land: LandHeight, view: MapRoomView, p: Vector2, near: float) -> float:
 	var low: float = floor_height(index, view, p)
 	var others: Array = other_floors(index, layout, view, p, near)
@@ -607,36 +530,23 @@ static func lowest_at(index: Dictionary, layout: MapLayout, land: LandHeight, vi
 		low = land_mesh(land, p)
 	return low
 
-## The rooms raised off the ground by MapElevation for another reason than the lie of the land -- up a tree
-## (RoomFacts.stands_aloft(), or a tree pair), a tower's top, a climb --, whose sides stand over the ground below by
-## design: their classes are kept apart (" [up a tree]", " [raised: kind]"); "" for any other room.
 static func room_tag(layout: MapLayout, view: MapRoomView) -> String:
 	var kind: String = str(layout.elevation_record(view.id).get("kind", ""))
 	if view.aloft or view.has_meta("aloft") or kind == "tree":
 		return " [up a tree]"
-	if layout.ground.raise_of(view.id) > MapElevation.SAME and not kind in ["terrain", "water"]:
+	if layout.ground.raise_of(view.id) > ElevationRead.SAME and not kind in ["terrain", "water"]:
 		return " [raised: %s]" % ("climb" if kind.is_empty() else kind)
 	return ""
 
-## A short name for a room in the report.
 static func room_text(catalogue: MapCatalogue, id: String) -> String:
 	return "%s %s" % [id, str(catalogue.rooms.get(id, {}).get("name", "")).left(26)]
 
-# -- The checks of one view -----------------------------------------------------------------------------------------------
 
-## a: every boundary piece of `view` against the drawn ground at its foot (the cave smoke's measure, for every class):
-## over its footprint (its box's middle and four points round it), and where the piece stands across a side of the floor
-## also on both sides of that side's line (0.3 each way, at three points along the piece). At each point the drawn
-## ground is the room's own floor where it covers the point, the floors of the rooms across (other_floors()), and the
-## land where no floor does. A piece over its own floor is a fault of its class; one only over the ground across is a
-## fault of "<class> (over the room/land across)", with ", a face there" where the side is a step with a face, a lip or a
-## plinth (side_steps), on top of which a stone or a hedge is no surprise.
 static func audit_pieces(audit: Audit, catalogue: MapCatalogue, index: Dictionary, land: LandHeight, view: MapRoomView, pieces: Array) -> void:
 	var layout: MapLayout = catalogue.layout
 	var floor: Array = (index["floors"] as Dictionary).get(view, [])
 	var tag: String = room_tag(layout, view)
 	for piece: Dictionary in pieces:
-		# A soil skirt hangs from the floor's edge to under the ground across by its own reading (check b measures it).
 		if str(piece["class"]) == "soil skirt":
 			continue
 		var box: AABB = piece["box"]
@@ -660,7 +570,6 @@ static func audit_pieces(audit: Audit, catalogue: MapCatalogue, index: Dictionar
 			var outward: Vector3 = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][nearest]
 			var line_world: Vector3 = frame.to_global(local + outward * lines[nearest])
 			var across: Vector3 = (frame.global_transform.basis * outward).normalized()
-			# Across the line: the box reaches over it.
 			var low_end: float = (box.position - line_world).dot(across)
 			var high_end: float = (box.end - line_world).dot(across)
 			if minf(low_end, high_end) < 0.0 and maxf(low_end, high_end) > 0.0:
@@ -711,12 +620,11 @@ static func audit_pieces(audit: Audit, catalogue: MapCatalogue, index: Dictionar
 		if over_across > AUDIT_TOLERANCE:
 			audit.fault("a", where, over_across, "%s %+.2f" % [text, over_across])
 
-## The kind of the pair a floor edge lies between (b); `other` null for the land.
 static func pair_kind(catalogue: MapCatalogue, own: MapRoomView, other: MapRoomView) -> String:
 	var layout: MapLayout = catalogue.layout
 	var ids: Array = [own.id] if other == null else [own.id, other.id]
 	for id: String in ids:
-		if not LayoutLand.under_bridge(layout, id).is_empty() or not LayoutLand.river_under(layout, id).is_empty():
+		if not LandRead.under_bridge(layout, id).is_empty() or not MapLayout.river_under(layout, id).is_empty():
 			return "bridge/bank"
 	if own.bridge or (other != null and other.bridge):
 		return "bridge/bank"
@@ -732,15 +640,6 @@ static func pair_kind(catalogue: MapCatalogue, own: MapRoomView, other: MapRoomV
 		return "miniature/miniature"
 	return "world/world"
 
-## b: `view`'s floor edge against the floor or the land across, at nine points a side. Each step is the upper floor's
-## (a gap counts where this floor stands over what is across), and is closed where it is within AUDIT_TOLERANCE, or where
-## a closing piece (CLOSERS) of either room covers the point from the lower ground to the upper -- a soil skirt by the box
-## of its stretch there, along a side giving way to the land at the give-way line (R.3 P3; the floor's copy laid LAND_DROP
-## under it, 0.32, closed such a side up to that before) --; "short" where such a piece is there but does not reach (its
-## size is what it leaves open), "open" where nothing is (its size the whole step). Along a side giving way to the land
-## (MapRoomView.land_spans_of()) the floor's edge is the give-way line (T3's point), not the side; along a cliff's top the
-## cut line. A side counts once, by its worst point, ", at a corner" where that is one of the two end points.
-## How far either side of a side's line its floor and the ground across are read (audit_edges()).
 const EDGE_READ: float = 0.01
 
 static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary, land: LandHeight, view: MapRoomView,
@@ -752,8 +651,8 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 	var frame: Node3D = floor[0]
 	var rect: Rect2 = floor[1]
 	var spans: Array = [[], [], [], []]
-	if layout.frame_of(view.id) == MapLayout.WORLD and RoomFacts.unit_room(layout, view.id):
-		spans = view.ground_facts.land_spans if view.ground_facts.has_land_spans() else view.land_spans_of(catalogue, GroundEdges.ground_type(catalogue, view.id))
+	if layout.frame_of(view.id) == MapLayout.WORLD and MapLayout.unit_room(layout, view.id):
+		spans = view.ground_facts.land_spans if view.ground_facts.has_land_spans() else view.land_spans_of(catalogue)
 	var land_any: bool = false
 	for stretches: Array in spans:
 		land_any = land_any or not stretches.is_empty()
@@ -761,10 +660,7 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 	var map_origin := Vector2(cell.x, -cell.y) * Grid.SIZE
 	var outwards: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 	var mine: Array = pieces_of.call(view)
-	# A cliff's upper room has its floor cut back along the cliff's line (terrain.gdshader's cut, TerrainFacts.cut_reach()):
-	# its edge there is that line, and the cliff's crest is broken (tests/road_up_mountain_cliff_smoke.gd's RIM_SHORT).
 	var cliff: Array = RoomFaces.cliff_facts(view, catalogue) if not view.miniature else [Vector4.ZERO, [[], [], [], []], Vector4.ZERO]
-	# What SoilSkirt.cut_by() reads of the floor (the land's stretches, the cliff's cut, the roads on it).
 	var none_closed: Array[bool] = [false, false, false, false]
 	var edge_ctx: Dictionary = {"map": map_origin, "spans": spans, "land_any": land_any, "cliff": cliff,
 		"roads": view.ground_facts.road_lines, "closed": none_closed}
@@ -783,15 +679,9 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 			var along: float = lerpf(lo, hi, k / 8.0)
 			var on_line: Vector3 = Vector3(line, 0.0, along) if side % 2 == 0 else Vector3(along, 0.0, line)
 			var given: bool = false
-			# A hundredth either side of the line (R.3 P3): five hundredths either side read a step of a quarter between two
-			# floors that meet on the line where the ground runs on at 5 in 1 (a river's bluff, 6986 over 6987).
 			var inner: Vector3 = on_line - outward * EDGE_READ
 			var outer: Vector3 = on_line + outward * EDGE_READ
 			if land_any:
-				# Where the floor is drawn (R.3 P3): the shader gives it way to the land along the stretches and ROUND their
-				# ends and the room's corners (terrain.gdshader's to_land, SoilSkirt.cut_by()); the mesh under the part
-				# given way is not drawn. Its edge is found as the skirt finds it, in from the line square to the sides that
-				# cut it there; "given" where the land cut it, the land across.
 				var found: Dictionary = SoilSkirt.edge_sample(edge_ctx, Vector2(on_line.x, on_line.z), [side] as Array[int])
 				if int(found["cut"]) == SoilSkirt.BY_LAND:
 					if bool(found["skip"]):
@@ -805,7 +695,7 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 				for span: Vector2 in (cliff[1] as Array)[side]:
 					if along >= span.x - 0.001 and along <= span.y + 0.001:
 						var inside: float = minf(along - span.x, span.y - along)
-						inner = on_line - outward * (TerrainFacts.cut_reach(map_origin + Vector2(on_line.x, on_line.z), inside) + 0.05)
+						inner = on_line - outward * (ReliefMaths.cut_reach(map_origin + Vector2(on_line.x, on_line.z), inside) + 0.05)
 			var p_in: Vector3 = frame.to_global(inner)
 			var p_out: Vector3 = frame.to_global(outer)
 			var own_h: float = floor_height(index, view, Vector2(p_in.x, p_in.z))
@@ -837,7 +727,6 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 				continue
 			var state: String = "open"
 			var size: float = gap
-			# Where the floor's edge is: the give-way line along the land's stretches, the side's line elsewhere.
 			var line_world: Vector3 = frame.to_global(outer if given else on_line)
 			var pieces: Array = mine.duplicate()
 			if across_view != null:
@@ -852,7 +741,6 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 				if piece_box.position.y <= across_h + AUDIT_TOLERANCE and piece_box.end.y >= own_h - (0.5 if cut else AUDIT_TOLERANCE):
 					state = "closed by " + str(piece["class"])
 					break
-				# Short: what it leaves open, under its foot or over its top, the least of the pieces there.
 				var left: float = maxf(own_h - piece_box.end.y, piece_box.position.y - across_h)
 				if not state.begins_with("short") or left < size:
 					size = left
@@ -872,8 +760,6 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 		else:
 			audit.watch(view.id, "b", "closed or met", 0.0, "side %d" % side)
 
-## c: ground_height() (GroundHeight.room_drawn_at()) against the floor mesh, on a grid half a unit apart over the floor: on
-## every floor cut by holes (stairs, inner floors), and on every fourth shaped floor without as the control.
 static func audit_holes(audit: Audit, catalogue: MapCatalogue, index: Dictionary, view: MapRoomView, control: bool) -> void:
 	if not view.ground_facts.has_relief():
 		return
@@ -897,7 +783,7 @@ static func audit_holes(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 			if is_nan(mesh):
 				continue
 			var at: Vector3 = view.to_local(p)
-			var query: float = view.to_global(Vector3(at.x, GroundHeight.in_room(view, at), at.z)).y
+			var query: float = view.to_global(Vector3(at.x, DrawnGround.in_room(view, at), at.z)).y
 			points += 1
 			var diff: float = query - mesh
 			if absf(diff) > 0.05:
@@ -913,10 +799,6 @@ static func audit_holes(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 		audit.fault("c", cls, absf(worst), "%s %+.2f at %s (%d of %d points off > 0.05)" % [room_text(catalogue, view.id), worst,
 			worst_at, off, points])
 
-## d: the land along `view`'s sides that face the land (no floor drawn across), as the rooms read it against the CPU
-## copy of the shader: TerrainFacts.land_drawn() (the finest ring's triangles of land_between()) and land_between(), less
-## LAND_UNDER, against land_mesh() at the finest ring and at coarser rings, LandHeight.drawn_at() (bilinear, what the
-## walker reads), and the land's own detail there (what the shader adds where the room mask does not calm it).
 static func audit_land(audit: Audit, catalogue: MapCatalogue, index: Dictionary, land: LandHeight, view: MapRoomView) -> void:
 	var layout: MapLayout = catalogue.layout
 	if land == null or layout.frame_of(view.id) != MapLayout.WORLD or layout.storey_of(view.id) != 0:
@@ -940,8 +822,8 @@ static func audit_land(audit: Audit, catalogue: MapCatalogue, index: Dictionary,
 				continue
 			var p := Vector2(p3.x, p3.z)
 			var cells := Vector2(p.x / Grid.SIZE + land.origin.x, -p.y / Grid.SIZE + land.origin.y)
-			var rooms_drawn: float = TerrainFacts.land_drawn(layout, cells) - TerrainFacts.LAND_UNDER
-			var rooms_between: float = TerrainFacts.land_between(layout, cells) - TerrainFacts.LAND_UNDER
+			var rooms_drawn: float = GroundHeight.land_drawn(layout, cells) - ReliefMaths.LAND_UNDER
+			var rooms_between: float = GroundHeight.land_between(layout, cells) - ReliefMaths.LAND_UNDER
 			var finest: float = land_mesh(land, p, LandHeight.FINEST)
 			var pairs: Array = [["land_drawn vs the finest ring (4)", rooms_drawn - finest],
 				["land_between vs the finest ring (4)", rooms_between - finest],
@@ -955,18 +837,11 @@ static func audit_land(audit: Audit, catalogue: MapCatalogue, index: Dictionary,
 				if absf(diff) > AUDIT_TOLERANCE:
 					audit.fault("d", pair[0], absf(diff), "%s s%d %+.2f" % [room_text(catalogue, view.id), side, diff])
 
-## The ground's nodes of a room (e): what stands in its Ground at the land's scale (MapRoomView.ground, R.3 P2) -- the
-## floor, the faces and lips, the plinths, the ways up and down and the walk's route, abutments, a tree's ground, the
-## climbs, the steep marks, the corners.
 static func ground_holder(name: String) -> bool:
 	return name.begins_with("TerrainSurface") or name in ["Plinth", "Face", "FaceLip", "Way", "Abutments", "TreeGround",
 		"Ascent", "Descent"] or name.begins_with("PathClimb") or name.begins_with("SteepMark") \
 		or name.begins_with("CornerLip") or name.begins_with("CornerMass")
 
-## e: in a room drawn at a relief scale under 1, the room's Ground at the land's scale (world scale 1 east, north and up:
-## the window itself is unscaled), and every holder of its ground in it, drawn at the land's scale up (world scale 1)
-## and east and north (no scale but its own shape's over Ground's: the chain from Ground to it carries no room's scale).
-## A holder outside Ground is a fault of its own class ("..., outside Ground"), by the room's scale.
 static func audit_scale(audit: Audit, catalogue: MapCatalogue, view: MapRoomView) -> void:
 	var relief: float = view.ground_facts.relief_scale
 	if relief >= 1.0:
@@ -989,7 +864,6 @@ static func audit_scale(audit: Audit, catalogue: MapCatalogue, view: MapRoomView
 				cls = cls.trim_suffix(word)
 		var scale: Vector3 = (found as Node3D).global_transform.basis.get_scale()
 		var under: bool = ground != null and ground.is_ancestor_of(found)
-		# Its own shape's scale: the chain from Ground down to it (a piece of a side shorter than the side, a way's turn).
 		var own := Vector3.ONE
 		if under:
 			own = (ground.global_transform.affine_inverse() * (found as Node3D).global_transform).basis.get_scale()
@@ -1006,17 +880,6 @@ static func audit_scale(audit: Audit, catalogue: MapCatalogue, view: MapRoomView
 			if float(pair[1]) > 0.01:
 				audit.fault("e", pair[0], pair[1], text)
 
-## h: the sources of a ground's height that should agree. The drawn floor at the room's middle against the view's height
-## plus ground_height() there, and in the world's frame against floor_of(); and in an eased room (land_edge)
-## relief_height() -- what the plinths' ground_beyond(), the ledges (RoomWays), the abutments, a space's stand
-## (LocalSpaceRoot) and the Solver's ground_at() read until R.3 P1 -- against ground_height() and against the drawn
-## floor, at bands 0.25 and 2 in from each side; and what those builders read since (GroundHeight.room_drawn_at(), the
-## Solver's ground_at() left on relief_height()) against the drawn floor. floor_of() is the floor's height off its storey
-## (GroundHeight.room_floor()): the room stands at its storey's height over the window's origin's storey plus that
-## (RectIndex.room_transform()), so the storey is added before the two are compared. Without it, every world room drawn
-## on another storey than the window's origin's measured exactly a LEVEL_HEIGHT off (77 on 2026-10-03, 80 on 2026-10-05:
-## 37 on storey 1, trees, flets, Above a Mine Entrance; 43 on storey -1, ravines, lake bottoms, culverts): the audit's
-## fault, not the map's.
 static func audit_sources(audit: Audit, catalogue: MapCatalogue, index: Dictionary, view: MapRoomView, origin: Vector3i = Vector3i.ZERO) -> void:
 	var layout: MapLayout = catalogue.layout
 	var floor: Array = (index["floors"] as Dictionary).get(view, [])
@@ -1025,11 +888,10 @@ static func audit_sources(audit: Audit, catalogue: MapCatalogue, index: Dictiona
 	var frame: Node3D = floor[0]
 	var middle: Vector3 = frame.to_global(Vector3.ZERO)
 	var drawn: float = floor_height(index, view, Vector2(middle.x, middle.z))
-	# A bridge's floor mesh is the water laid under its deck (MapTerrain.build()), not where it is walked.
 	if view.bridge:
 		audit.seen("h", "(bridges left out of the middle's checks)")
 	elif not is_nan(drawn):
-		var relief: float = GroundHeight.in_room(view, view.to_local(middle))
+		var relief: float = DrawnGround.in_room(view, view.to_local(middle))
 		var drawn_off: float = drawn - view.global_position.y - relief
 		var what: String = "drawn floor at the middle vs view height + ground_height"
 		audit.seen("h", what)
@@ -1072,8 +934,6 @@ static func audit_sources(audit: Audit, catalogue: MapCatalogue, index: Dictiona
 					if absf(builders - mesh) > absf(worst_rm):
 						worst_rm = builders - mesh
 						at_rm = local
-					# R.3 P1: what the builders read now (GroundHeight.room_drawn_at(), the plinths, ledges, abutments and a
-					# space's side door) against the drawn floor.
 					var now: float = frame.to_global(Vector3(local.x, GroundHeight.room_drawn_at(relief_field, edge, local), local.y)).y
 					if absf(now - mesh) > absf(worst_bm):
 						worst_bm = now - mesh
@@ -1084,10 +944,7 @@ static func audit_sources(audit: Audit, catalogue: MapCatalogue, index: Dictiona
 		if absf(float(pair[1])) > AUDIT_TOLERANCE:
 			audit.fault("h", pair[0], absf(float(pair[1])), "%s %+.2f at %s" % [room_text(catalogue, view.id), pair[1], pair[2]])
 
-# -- Rounds ---------------------------------------------------------------------------------------------------------------
 
-## The world's rooms in the order the rounds walk them: bands of `band` rows from the north, each band the other way from
-## the last (a serpentine, so the window keeps much of what it built); rooms that can be stood in only.
 static func round_order(catalogue: MapCatalogue, band: int = 5) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var ids: Array[String] = []
@@ -1110,9 +967,6 @@ static func round_order(catalogue: MapCatalogue, band: int = 5) -> Array[String]
 		return int(a) < int(b))
 	return ids
 
-## One round: the body put in `centre` and the window settled round it, then every view not measured yet whose sides'
-## rooms are all built and which lies within `radius` - 1 cells of the centre measured by the checks named in `checks`
-## (letters a, b, c, d, e, h). Returns the rooms measured.
 static func audit_round(tree: SceneTree, app: Node3D, audit: Audit, centre: String, radius: int, measured: Dictionary, checks: String) -> int:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -1179,7 +1033,6 @@ static func audit_round(tree: SceneTree, app: Node3D, audit: Audit, centre: Stri
 	audit.measure_msec += Time.get_ticks_msec() - measure_from
 	return count
 
-## Adds what the window's drawn views cost in floor and skirt triangles to the audit's sums (R.3 P3).
 static func count_triangles(audit: Audit, views: Array) -> void:
 	for view: MapRoomView in views:
 		audit.views_drawn += 1
@@ -1201,15 +1054,11 @@ static func count_triangles(audit: Audit, views: Array) -> void:
 			else:
 				audit.floor_triangles += tris
 
-## g: inside each instance asked (a space drawn as a portal or hidden: its own frame), the body put in its first room:
-## every room view and space root of another frame (neither the instance's nor one nested in it, nor one it is nested in)
-## visible in the tree, and whether the land and the distant map are. `limit` instances at most, spread over the map's
-## (0 for all).
 static func instance_frames(tree: SceneTree, app: Node3D, audit: Audit, limit: int) -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
 	var spaces: Array[StringName] = []
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space)
 		if str(record.get("display", "")) in ["portal", "hidden"]:
 			spaces.append(space)
@@ -1224,7 +1073,7 @@ static func instance_frames(tree: SceneTree, app: Node3D, audit: Audit, limit: i
 		if limit > 0 and asked >= limit:
 			break
 		var space: StringName = spaces[k]
-		var members: Array[String] = SpaceNesting.members_of(layout, space)
+		var members: Array[String] = SpaceRead.members_of(layout, space)
 		members.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 		var room: String = ""
 		for id: String in members:
@@ -1242,7 +1091,6 @@ static func instance_frames(tree: SceneTree, app: Node3D, audit: Audit, limit: i
 			audit.fault("g", "the window's frame is the instance's", 1.0, "%s: in %s, frame '%s'" % [room_text(catalogue, room), space, active])
 			continue
 		var shown: Dictionary = foreign_frames(app, layout, active, whats)
-		# A neighbour's view or root is hidden a few frames after the window changes frame, not within `settle`: wait for it (10 s at most) before it counts as drawn.
 		var waited: float = 0.0
 		while waited < 10.0 and (shown.has(whats[0]) or shown.has(whats[1]) or shown.has(whats[2])):
 			await tree.create_timer(0.1).timeout
@@ -1252,7 +1100,6 @@ static func instance_frames(tree: SceneTree, app: Node3D, audit: Audit, limit: i
 			print("class g: " + "%s: another frame's views were still drawn %.1f s after the settle%s" % [room_text(catalogue, room), waited, "" if not shown.has(whats[2]) else ", and are still"])
 		if app.world_terrain != null and app.world_terrain.is_visible_in_tree():
 			shown[whats[3]] = ["visible"]
-		# The distant map draws the level of the frame the body is in (MapHorizon.build_level()): another frame's is the fault.
 		var horizon: MapHorizon = app.window.horizon
 		if horizon != null and horizon.is_visible_in_tree() and horizon.frame != active:
 			shown[whats[4]] = ["visible, of '%s'" % horizon.frame]
@@ -1262,7 +1109,6 @@ static func instance_frames(tree: SceneTree, app: Node3D, audit: Audit, limit: i
 			var ids: Array = shown[what]
 			audit.fault("g", what, float(ids.size()), "%s (%s): %d, %s" % [room_text(catalogue, room), space, ids.size(), str(ids.slice(0, 4))])
 
-## The room views and space roots of another frame than `active` that are visible in the tree, by `whats` (class g).
 static func foreign_frames(app: Node3D, layout: MapLayout, active: StringName, whats: Array[String]) -> Dictionary:
 	var shown: Dictionary = {}
 	for found: Node in app.find_children("*", "Node3D", true, false):
@@ -1271,23 +1117,16 @@ static func foreign_frames(app: Node3D, layout: MapLayout, active: StringName, w
 			continue
 		if node is MapRoomView:
 			var frame: StringName = layout.frame_of((node as MapRoomView).id)
-			if frame != active and not SpaceNesting.within(layout, frame, active):
+			if frame != active and not SpaceRead.within(layout, frame, active):
 				var what: String = whats[0] if frame == MapLayout.WORLD else whats[1]
 				shown[what] = (shown.get(what, []) as Array) + [(node as MapRoomView).id]
 		elif node is LocalSpaceRoot:
 			var own: StringName = (node as LocalSpaceRoot).space
-			if own != &"" and own != active and not SpaceNesting.within(layout, own, active) and not SpaceNesting.within(layout, active, own):
+			if own != &"" and own != active and not SpaceRead.within(layout, own, active) and not SpaceRead.within(layout, active, own):
 				shown[whats[2]] = (shown.get(whats[2], []) as Array) + [str(own)]
 	return shown
 
-# -- FIX.36's classes (the coordinator, 2026-10-03; TODO FIX.36, commit e913c65d) ----------------------------------------
 
-## i: FIX.36 (1), rooms drawn at a relief scale under 1 (ReliefScale), as the user chose (2026-10-03): a group of them (two
-## or more beside each other on a storey) takes the cliff look -- a fault where GroundEdges.cliff_room() still refuses one
-## that is of the world's ground storey, alone in its cell, no deathtrap and lying open --; a lone one (ReliefScale.lone())
-## is squeezed onto the ground round it and stands on no face of its own -- a fault for each side with a face step of
-## CLIFF_LEAST or more (MapElevation.across()) that no ledge or way up or down climbs (MapElevation.squeezed() keeps
-## those). "beside a face step" as before: a group room's side with such a face, where the cliff look stands.
 static func scaled_cliff_rooms(app: Node3D, audit: Audit) -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
@@ -1302,7 +1141,7 @@ static func scaled_cliff_rooms(app: Node3D, audit: Audit) -> void:
 		for side: int in range(4):
 			var step: Dictionary = MapElevation.across(catalogue, id, side)
 			var rise: float = absf(float(step.get("ground", step.get("rise", 0.0))))
-			if bool(step.get("face", false)) and rise >= TerrainFacts.CLIFF_LEAST:
+			if bool(step.get("face", false)) and rise >= ReliefMaths.CLIFF_LEAST:
 				var text: String = "s%d %.1f to %s" % [side, rise, step.get("room", "")]
 				if bool(step.get("ledge", false)) or bool(step.get("climb", false)) or not str(step.get("held", "")).is_empty():
 					kept.append(text)
@@ -1320,20 +1159,14 @@ static func scaled_cliff_rooms(app: Node3D, audit: Audit) -> void:
 			continue
 		audit.seen("i", "in a group")
 		if layout.frame_of(id) != MapLayout.WORLD or layout.cell_of(id).z != 0 or layout.rooms_at(MapLayout.WORLD, layout.cell_of(id)).size() != 1 \
-				or layout.deathtrap(id) or not GroundEdges.lies_open(catalogue, app.overlay, id):
+				or layout.deathtrap(id) or not catalogue.layout.ground.lies_open(id):
 			audit.seen("i", "in a group, not qualifying otherwise")
 			continue
 		audit.seen("i", "in a group, kept from the cliff look")
-		# (GroundEdges.cliff_room() was the test; it is gone with the cliff between two rooms, 2298274c1: a room that
-		# qualified above is a cliff room, so no fault is found here.)
 		if not steps.is_empty():
 			audit.seen("i", "in a group, beside a face step >= CLIFF_LEAST (the cliff look, no fault)")
 
-## j: the "land curtain": the world's height texels (WorldSurface.heights) just outside a room of the world's ground
-## storey with no room across, where the land jumps by more than CURTAIN_JUMP between the room's own texel row and the
-## first or second texel out, or between those two; with the land there against the room's floor_of().
 const CURTAIN_JUMP: float = 10.0
-## world_terrain.gdshader's rock face on steep land (rock_face()), for j.
 const FACE_DROP_LOW: float = 8.0
 const FACE_DROP_HIGH: float = 12.0
 const FACE_REACH_LEAST: float = 0.45
@@ -1354,7 +1187,7 @@ static func land_curtain(app: Node3D, audit: Audit) -> void:
 	var at := func(x: int, y: int) -> float:
 		return heights.get_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1)).r
 	for id: String in catalogue.rooms:
-		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or not RoomFacts.unit_room(layout, id):
+		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or not MapLayout.unit_room(layout, id):
 			continue
 		var cell: Vector3i = layout.cell_of(id)
 		var i0: int = (cell.x - west) * texels
@@ -1368,7 +1201,6 @@ static func land_curtain(app: Node3D, audit: Audit) -> void:
 			var worst: float = 0.0
 			var land: float = 0.0
 			for k: int in range(texels):
-				# The room's own last texel, then the first and second out, along each row (west, north, east, south).
 				var cols: Array = []
 				match side:
 					0: cols = [[i0, j0 + k], [i0 - 1, j0 + k], [i0 - 2, j0 + k]]
@@ -1385,16 +1217,11 @@ static func land_curtain(app: Node3D, audit: Audit) -> void:
 			if worst > CURTAIN_JUMP:
 				audit.fault("j", "a jump of more than %d within a texel beside a room" % int(CURTAIN_JUMP), worst,
 					"%s s%d jump %.1f, land %+.1f off floor_of %.1f" % [room_text(catalogue, id), side, worst, land, floor])
-				# FIX.36 (2): the drop stays and is drawn as a rock face (world_terrain.gdshader's rock_face()); a jump the
-				# face covers under half at the middle of its wander is drawn as a sheet of the land's own ground.
 				audit.seen("j", "... of them without the rock face")
 				if smoothstep(FACE_DROP_LOW, FACE_DROP_HIGH, worst * lerpf(FACE_REACH_LEAST, FACE_REACH_MOST, 0.5)) < 0.5:
 					audit.fault("j", "... of them without the rock face", worst,
 						"%s s%d jump %.1f" % [room_text(catalogue, id), side, worst])
 
-## k: a portal's (or a miniature with a cellar's) footprint ground (LocalSpaceRoot.build_ground(), its "Ground" node)
-## against the land under it, in a round: per space once, the most the ground stands over the land and under it, read
-## off the ground's triangles on a grid two units apart against land_mesh(). Called by audit_round().
 static func footprint_grounds(audit: Audit, catalogue: MapCatalogue, window: MapWindow, land: LandHeight, done: Dictionary) -> void:
 	if land == null:
 		return
@@ -1432,4 +1259,4 @@ static func footprint_grounds(audit: Audit, catalogue: MapCatalogue, window: Map
 			audit.seen("k", "footprint ground partly under the land (%s)" % root.display)
 		if over > AUDIT_TOLERANCE:
 			audit.fault("k", "footprint ground over the land under it (%s)" % root.display, over, "%s anchor %s: %+.2f" % [space,
-				room_text(catalogue, SpaceEntries.front_room(root.record)), over])
+				room_text(catalogue, SpaceSchema.front_room(root.record)), over])

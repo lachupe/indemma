@@ -22,18 +22,22 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	LayoutOrder.add_room(map, "2", Vector3i(50, 50, 0), "INDOORS", {"south": "1"})
-	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"north": "2", "east": "2"})
+	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"north": "2", "east": "2", "west": "3"})
+	LayoutOrder.add_room(map, "3", Vector3i(-1, 0, 0), "INDOORS", {"east": "1"})
 	for pair: Array in [["1", "north"], ["2", "south"]]:
 		var entry: Dictionary = map.rooms[pair[0]]["exits"][pair[1]]
 		entry["flags"] = ["EXIT", "DOOR"]
 		entry["door_flags"] = ["HIDDEN"]
-	map.layout.ground = GroundHeight.new()
-	map.discovery = DiscoveryPolicy.new()
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and way rows are baked")
+	check(WayRecords.shuts(WayRecords.side_row(map, "1", "north")) and not WayRecords.side_row(map, "1", "west").is_empty() \
+		and not WayRecords.shuts(WayRecords.side_row(map, "1", "west")), "the door way shuts and the plain way has a row that does not")
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "1")
 	for name: String in MODELS:
 		check_model(map, view, name, int(MODELS[name]))
+		check_doorless(map, view, name)
 	view.queue_free()
 	await process_frame
 	end_test(1 if failed else 0)
@@ -43,12 +47,12 @@ func check_model(map: MapCatalogue, view: MapRoomView, name: String, count: int)
 	root.add_child(icon)
 	var path: String = "res://assets/props/meshy-houses/%s.glb" % name
 	check(icon.place_model(path, 12.0, 12.0, INF, 0.0, true, "House"), "%s draws" % name)
-	check(HouseDoor.adopt(map, icon, "1", "north") == count, "%s has its %d leaf piece(s)" % [name, count])
-	map.discovery.enabled = true
-	map.discovery.secrets.clear()
+	check(HouseDoor.adopt(map, icon, "1", "north", icon.drop_piece) == count, "%s has its %d leaf piece(s)" % [name, count])
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).secrets.clear()
 	check(HouseDoor.leaves_of(view, "north").is_empty(), "%s: hidden and not found, the door state moves nothing" % name)
 	check(WayLid.door_leaves(view, "north").filter(func(n: Node) -> bool: return n.get_parent() == icon).is_empty(), "%s: nor does the one door path find it" % name)
-	map.discovery.learn("1", "north")
+	DiscoveryPolicy.of(map).learn("1", "north")
 	var leaves: Array[Node] = HouseDoor.leaves_of(view, "north")
 	check(leaves.size() == count, "%s: found, its %d leaf piece(s) are the door's" % [name, count])
 	var shut: Array[Transform3D] = []
@@ -66,8 +70,21 @@ func check_model(map: MapCatalogue, view: MapRoomView, name: String, count: int)
 	for i: int in range(leaves.size()):
 		check((leaves[i] as MeshInstance3D).transform.is_equal_approx(shut[i]), "%s: shut again, it is where it was" % name)
 	check(HouseDoor.leaves_of(view, "east").is_empty(), "%s: another way of the room has none of its leaves" % name)
-	map.discovery.secrets.clear()
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).secrets.clear()
+	DiscoveryPolicy.of(map).enabled = false
 	check(HouseDoor.leaves_of(view, "north").size() == count, "%s: with Discovery mode off the door state moves it" % name)
+	root.remove_child(icon)
+	icon.free()
+
+func check_doorless(map: MapCatalogue, view: MapRoomView, name: String) -> void:
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	check(icon.place_model("res://assets/props/meshy-houses/%s.glb" % name, 12.0, 12.0, INF, 0.0, true, "House"), "%s draws" % name)
+	check(HouseDoor.adopt(map, icon, "1", "west", icon.drop_piece) == 0, "%s at a way with no door hangs no leaf" % name)
+	var left: Array = icon.get_children().filter(func(n: Node) -> bool: return not str(n.get_meta(HouseDoor.LEAF, "")).is_empty())
+	check(left.is_empty(), "%s at a way with no door keeps no leaf piece shut in its doorway: %d left" % [name, left.size()])
+	check(HouseDoor.leaves_of(view, "west").is_empty(), "%s: the door state finds nothing to move there" % name)
+	check(icon.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.get_parent() == icon),
+		"%s lists no piece it no longer holds" % name)
 	root.remove_child(icon)
 	icon.free()

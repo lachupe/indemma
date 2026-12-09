@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dry run, a proposal of docs/current/map-knowledge.md, "The generated layers": the readings' water current and water features, as
-src/shared/map/water_flow.gd's pace and the effects the client lacks, in one area. Nothing is written but the table.
+bake/ground/water_flow.gd's pace and the effects the client lacks, in one area. Nothing is written but the table.
 
 Today WaterFlow.solve() gives each water room a pace of PACE[terrain] (RAPIDS 1.8, WATER 1.0, SHALLOW 0.55,
 UNDERWATER 0.45) times its spread and agreement; the direction comes from FLOW exits. The proposal: a quoted
