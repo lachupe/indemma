@@ -184,9 +184,18 @@ class Owner(unittest.TestCase):
             answers = {KEY: {"faces": {f: {"wall": "course:drystone_wall", "depth": 0.6} for f in row["faces"]}, "hinge": "a"}}
             way_records.set_walls(doc, answers)
             leaf = doc["sides"]["rows"][KEY]["leaf"]
-            self.assertEqual((leaf["kind"], leaf["material"]), ("field_gate", "timber"), board)
+            self.assertEqual((leaf["kind"], leaf["material"]), ("timber_gate" if board == "timber_gate" else "field_gate", "timber"), board)
             self.assertLessEqual(leaf["size"][1], fr.FIELD_GATE_H)
             self.assertTrue(all(face["window"]["height"] <= fr.FIELD_GATE_H for face in doc["sides"]["rows"][KEY]["faces"].values()))
+
+    def test_a_timber_gate_is_the_field_gate_in_a_hedge_and_keeps_its_leaves_in_stone(self):
+        for course, want in (("course:hedgerow", "field_gate"), ("course:fence", "field_gate"), ("course:drystone_wall", "timber_gate")):
+            row = dict(leaf_row(), leaf={"kind": "timber_gate", "size": [2.95, 3.5]})
+            doc = {"sides": {"schema": 1, "rows": {KEY: row}}}
+            way_records.set_walls(doc, {KEY: {"faces": {f: {"wall": course, "depth": 0.6} for f in row["faces"]}, "hinge": "a"}})
+            leaf = doc["sides"]["rows"][KEY]["leaf"]
+            self.assertEqual(leaf["kind"], want, course)
+            self.assertLessEqual(leaf["size"][1], fr.FIELD_GATE_H)
 
     def test_a_natural_leaf_or_a_built_wall_keeps_its_own_leaf(self):
         for kind, wall in (("thicket", "course:hedgerow"), ("plank", "kit"), ("plank", "course:town_wall")):

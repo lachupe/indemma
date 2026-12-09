@@ -98,16 +98,19 @@ func _init() -> void:
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts
 
+func _enter_tree() -> void:
+	WayObject.use_doors(self)
+
+func _exit_tree() -> void:
+	WayObject.drop_doors(self)
+
 func _ready() -> void:
 	if ctx == null:
 		return
 	var router: PackageRouter = ctx.session.router()
 	router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS, Protocol.MMAPPER_ROOM_DOOR], on_package)
 	router.on_session_state(on_session_state)
-	# A room built after its doors became known is given them once it is standing.
 	ctx.map.window().child_entered_tree.connect(func(node: Node) -> void:
-		if node is MapRoomView:
-			WayObject.follow_doors.call_deferred(node, self)   # its ways' windows follow this state (FIX.794)
 		if node is MapRoomView and not room.is_empty():
 			dress_view.call_deferred(node))
 
