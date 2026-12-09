@@ -24,6 +24,11 @@ through it (bake/cave_shell/ways.py seat()).
 The file is made of named sections; bake/steps/bake_ways.gd is its ONE writer ("ends": the ways up and down; FIX.794's side ways come as a
 section of their own through it). This module reads and adjusts the "ends" section and keeps any other. Nothing in Python decides where a way stands: the rules are
 GDScript, once (tests/test_way_records_contract.py).
+
+Its commands run from the project, as bake/release.sh runs them:
+
+    python3 -m bake.way_records shell-rooms --edges=FILE [--map=FILE] --out=FILE
+    python3 -m bake.way_records seat-ground --world=DIR --seated=FILE
 """
 from __future__ import annotations
 
@@ -32,11 +37,6 @@ import gzip
 import json
 import math
 import os
-import sys
-
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT not in sys.path:
-    sys.path.insert(0, PROJECT)
 
 from bake import side_frame, side_takers
 
