@@ -4316,11 +4316,12 @@
   },
   {
    "id": "start.play_ready",
-   "sees": "whether online Play may put a character in the game: off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
+   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase typed on the command line is not held): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
    "stage": "game runtime",
    "owner": "src/runtime/features/contexts.gd:world_ready",
    "record": "",
    "readers": [
+    "src/runtime/session/command_sink.gd",
     "src/runtime/hud/account_screen.gd",
     "src/runtime/hud/login_dialog.gd",
     "src/runtime/app/session_controller.gd"
@@ -4330,6 +4331,8 @@
    "guards": [
     "tests/account_screen_smoke.gd",
     "tests/login_dialog_smoke.gd",
+    "tests/command_sink_smoke.gd",
+    "tests/test_entry_gate_contract.py",
     "tests/shader_warmup_smoke.gd"
    ],
    "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",

@@ -393,8 +393,8 @@ func setup_link() -> void:
 	ports.ui.set_login_dialog(LoginDialog.new())
 	ports.ui.login_dialog().send = sink.send_login
 	ports.ui.login_dialog().may_send = func() -> bool: return sink.driving()
-	ports.ui.login_dialog().world_ready = ports.map.world_ready
-	ports.ui.login_dialog().world_progress = ports.map.start_progress
+	sink.world_wait = func() -> String: return Contexts.MapContext.wait_words(ports.map.world_ready, ports.map.start_progress)
+	ports.ui.login_dialog().entry_refusal = sink.entry_refusal
 	# "Remember me" (TODO 11.10): the flag only; MMapper keeps what it relays, in memory while it runs (ADR 0170).
 	ports.ui.login_dialog().remember = func(on: bool) -> void:
 		sink.send_package(Protocol.MMAPPER_SESSION_REMEMBER_LOGIN, {"remember": on})
@@ -415,8 +415,8 @@ func setup_link() -> void:
 	ports.ui.account_screen().last_played = profiles_controller.last_played_character
 	ports.ui.account_screen().before_play = profiles_controller.before_account_play
 	# Online Play waits until the world can run (ADR 0209 item 3); the offline list never waits.
-	ports.ui.account_screen().world_ready = ports.map.world_ready
-	ports.ui.account_screen().world_progress = ports.map.start_progress
+	ports.ui.account_screen().entry_refusal = sink.entry_refusal
+	ports.ui.account_screen().enter = sink.send_entry
 	hud.add_popup(ports.ui.account_screen())
 	lifecycle.on_link_state(SessionLifecycle.Stage.CONTROL, on_link_state)
 	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, on_session_state)
@@ -902,7 +902,7 @@ func collecting_changed(mode: String) -> void:
 ## of or learnt a door from. A button that runs a command goes through run_line().
 func submit_typed(text: String) -> void:
 	if not ports.session.remote_echo():
-		sink.send_login(text, true)
+		sink.send_typed_login(text)
 		return
 	# Client commands (#alias, #var ...), Aliases and `;` (TODO 9.7): each resulting line comes back to run_line().
 	commands.run_typed(text)

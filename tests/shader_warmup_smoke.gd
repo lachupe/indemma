@@ -274,6 +274,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		return made
 	await stamp_across_scales(make)
 	# No stamp: the load is held, and the pass gone through writes one.
+	var chunk_before: float = float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING))
 	var first: ShaderWarmup = make.call()
 	first.begin(true)
 	check(first.holding_load() and not first.warm_start and first.holds_play(), "no stamp: the load is held, and online Play")
@@ -293,7 +294,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var written: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
 	check(saves[0] == 1 and int(written.get("pipeline_cache_bytes", -1)) == 65,
 		"its stamp is written once the cache was saved after the pass, with the saved size: %s" % [written])
-	check(is_equal_approx(float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)), float(first._chunk_before_seal)),
+	check(is_equal_approx(float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)), chunk_before),
 		"and the pipeline cache's chunk is put back")
 	first.queue_free()
 	# The stamp matches: nothing held from the first frame, every kind in the tail.

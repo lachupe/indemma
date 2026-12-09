@@ -44,8 +44,7 @@ var may_send: Callable = func() -> bool: return true
 var remember: Callable
 ## Whether the MMapper in use is the core built into the game, () -> bool (the session controller's; unset: separate).
 var built_in: Callable
-var world_ready: Callable
-var world_progress: Callable
+var entry_refusal: Callable
 var _wait_shown: String = ""
 
 ## What MMapper said of remembering: the account it logs in to by itself ("" for none), and why it cannot ("" when it can).
@@ -312,7 +311,7 @@ func process_frame_work(_delta: float) -> void:
 		refresh()
 
 func world_wait_words() -> String:
-	return Contexts.MapContext.wait_words(world_ready, world_progress)
+	return str(entry_refusal.call()) if entry_refusal.is_valid() else ""
 
 ## Gives the button back, with NO_ANSWER_WORDS, once MUME has not answered for WAIT_GIVE_UP_MS.
 func check_wait() -> void:
