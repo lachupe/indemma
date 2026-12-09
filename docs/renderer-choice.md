@@ -192,8 +192,9 @@ the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neithe
   the OS name. Not asked: graphics memory (the engine does not report an adapter's total) and anything about shaders
   (FEAT.573, "Question for the user").
 - **A row** has an `id`, a `tier`, a `preset`, a `renderer`, its reason in words (`why`) and one or more conditions, all
-  of which must hold: `adapter` (patterns, any one found in the name, case ignored), `os`, `kind`, `ram_below_mb` (memory
-  known and below), `ram_from_mb` (memory known and at least). "GPU generation" is the adapter patterns: a few per vendor.
+  of which must hold: `adapter` (pieces of the name, any one found in it, case ignored), `adapter_not` (none found), `os`,
+  `kind`, `ram_below_mb` (memory known and below), `ram_from_mb` (memory known and at least). "GPU generation" is the
+  adapter names: a few per vendor, plain text, no patterns.
 - **Tiers, most cautious first**: `fragile` (a card known to fail: the bar Mac's Radeon Pro 5300M on macOS, Minimum on
   Mobile, ADR 0292), then `careful` (a software renderer, little memory, an integrated chip by kind or by name, an older
   card), then `strong` (a recent upper-range card with 16 GB of memory or more: the top preset on Forward+). A row of an

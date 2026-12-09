@@ -70,8 +70,10 @@ func check_table() -> void:
 	check(not StartPick.valid({"id": "x", "tier": "strong", "preset": "ultra", "renderer": "forward_plus", "kind": "discrete"})
 		and not StartPick.valid({"id": "x", "tier": "strong", "preset": "full", "renderer": "vulkan", "kind": "discrete"})
 		and not StartPick.valid({"id": "x", "tier": "best", "preset": "full", "renderer": "forward_plus", "kind": "discrete"})
-		and not StartPick.valid({"id": "x", "tier": "strong", "preset": "full", "renderer": "forward_plus", "adapter": ["rtx ("]}),
-		"nor one naming a preset, a renderer or a tier that is none, or a pattern that cannot be read")
+		and not StartPick.valid({"id": "x", "tier": "strong", "preset": "full", "renderer": "forward_plus", "adapter": []})
+		and not StartPick.valid({"id": "x", "tier": "strong", "preset": "full", "renderer": "forward_plus", "adapter": "rtx"})
+		and not StartPick.valid({"id": "x", "tier": "strong", "preset": "full", "renderer": "forward_plus", "adapter": ["rtx", ""]}),
+		"nor one naming a preset, a renderer or a tier that is none, or adapter names that cannot be read")
 	check(str(StartPick.pick(mac, {})["row"]).is_empty() and str(StartPick.pick(mac, {"rules": [{"id": "x"}]})["row"]).is_empty(),
 		"a table that cannot be read picks nothing")
 
@@ -113,6 +115,7 @@ func check_machines() -> void:
 	for seen: Dictionary in [StartPick.machine("Intel(R) UHD Graphics 630", "integrated", 16 * GB, "Windows"),
 			StartPick.machine("Intel(R) UHD Graphics 630", "", 16 * GB, "Windows"),
 			StartPick.machine("Mesa Intel(R) Xe Graphics (TGL GT2)", "", 16 * GB, "Linux"),
+			StartPick.machine("AMD Radeon(TM) Vega 8 Graphics", "", 16 * GB, "Windows"),
 			StartPick.machine("A Chip Nobody Listed", "integrated", 32 * GB, "Linux")]:
 		var found: Dictionary = StartPick.pick(seen, rules)
 		check(sane(found) and found["renderer"] == "mobile" and cost(str(found["preset"])) < top,
@@ -136,6 +139,8 @@ func check_machines() -> void:
 		var found: Dictionary = StartPick.pick(seen, rules)
 		check(found["row"] == otherwise["id"] and found["renderer"] == otherwise["renderer"] and found["preset"] == otherwise["preset"],
 			"a machine no row matches gets the row for the unknown: %s -> %s" % [seen, found])
+	var arc: Dictionary = StartPick.pick(StartPick.machine("Intel(R) Arc(TM) A770 Graphics", "", 32 * GB, "Windows"), rules)
+	check(arc["row"] == otherwise["id"], "a card a row names as not its own (an Intel Arc is no built-in chip) is left to the other rows")
 	check(str(StartPick.automatic(StartPick.machine("Some Card Of 2031", "", 16 * GB, "Linux"), rules)["renderer"]).is_empty(),
 		"the game's own Auto decides nothing where it cannot see the adapter's kind")
 	check(not StartPick.words(StartPick.pick(mac, rules)).is_empty() and StartPick.words(StartPick.NONE).is_empty(),

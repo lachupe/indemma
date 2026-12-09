@@ -6,6 +6,8 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "feat/573-launcher-hardware-table"
 ---
 
 # FEAT.573 — The launcher picks the first start's preset from a rough hardware table (GPU generation, RAM), Forward+ and a middle preset otherwise
@@ -50,6 +52,8 @@ Rule tests on the table and the pick (stubbed adapters: the bar Mac, an Intel in
      Graphics memory is not asked: the engine reports what is used, not what the adapter has.
   3. **Tiers.** `fragile`, then `careful`, then `strong`; an earlier tier wins wherever its row stands in the file, and
      inside a tier the first row. No cautious row may name the top preset; every strong row names it (rule test).
+     A row's `adapter` is a list of plain pieces of the name (any one found, case ignored), `adapter_not` a list none
+     of which may be found; no regular expressions (the architecture rule on patterns in `src/`, kept at its count).
   4. **The rows** (rough, erring to the middle): fragile: the Radeon Pro 5300M on macOS, Minimum on Mobile (FEAT.556's
      row, its id kept). Careful: a software renderer or a processor device, Minimum on Mobile; less than 6 GB of
      memory, Laptop on Mobile; an Apple M chip, Balanced on Mobile; an integrated chip by kind, an Intel chip that is
@@ -96,4 +100,11 @@ Validation: see "Run" below
 Next action: the coordinator's gate (tools/quick_gate.sh, not run by the worker: the test machine was busy), then a look at the launcher's panel line on the test machine
 Blockers / unverified: no run on a Mac, an Intel or an AMD integrated chip or Windows: the name patterns are read from known adapter strings, not seen on those machines
 
-Run (worker, 2026-12-09): PENDING
+Run (worker, 2026-12-09, on the test machine, each through `tests/run_all.sh --jobs=1 NAME` and its slot; no map loaded):
+- passed: start_pick_smoke, launcher_graphics_smoke, launcher_run_smoke, architecture_smoke (no allowance raised), system_report_smoke, renderer_choice_smoke, safe_start_smoke, graphics_settings_smoke
+- passed (Python): `python3 -m unittest tests.test_project_audit tests.test_fact_owners tests.test_launcher_export tests.test_task_index tests.test_tiers_declared tests.test_uid_check`; `python3 tools/facts.py check`; `python3 tools/gdlint_check.py check` on the changed scripts (nothing new)
+
+NOT run (the test machine was busy; the coordinator's):
+- `tools/quick_gate.sh` (the one gate), then `tools/handover_check.sh`
+- the whole fast tier: `tests/run_all.sh --tier=fast`
+- any start of the launcher or the game on a screen: the panel's line is checked by its rule test only, not seen

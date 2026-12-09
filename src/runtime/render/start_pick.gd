@@ -9,6 +9,7 @@ const KINDS: Dictionary[int, String] = {RenderingDevice.DEVICE_TYPE_INTEGRATED_G
 	RenderingDevice.DEVICE_TYPE_DISCRETE_GPU: "discrete", RenderingDevice.DEVICE_TYPE_VIRTUAL_GPU: "virtual",
 	RenderingDevice.DEVICE_TYPE_CPU: "cpu"}
 const CONDITIONS: Array[String] = ["adapter", "os", "kind", "ram_below_mb", "ram_from_mb"]
+const NAME_LISTS: Array[String] = ["adapter", "adapter_not"]
 const NONE: Dictionary = {"renderer": "", "preset": "", "row": "", "why": ""}
 
 
@@ -39,32 +40,39 @@ static func names_settings(row: Dictionary) -> bool:
 		and str(row.get("renderer", "")) in RendererChoice.METHODS
 
 
-static func patterns(row: Dictionary) -> Array[RegEx]:
-	var out: Array[RegEx] = []
-	var listed: Variant = row.get("adapter", [])
-	if not listed is Array:
-		return out
-	for each: Variant in (listed as Array):
-		var pattern: RegEx = RegEx.create_from_string("(?i)" + str(each), false)
-		if pattern != null and pattern.is_valid():
-			out.append(pattern)
+static func names(row: Dictionary, key: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var listed: Variant = row.get(key, [])
+	if listed is Array:
+		for each: Variant in (listed as Array):
+			if each is String and not (each as String).is_empty():
+				out.append((each as String).to_lower())
 	return out
 
 
 static func valid(row: Dictionary) -> bool:
 	if not names_settings(row) or not str(row.get("tier", "")) in TIERS:
 		return false
-	if row.has("adapter") and (not row["adapter"] is Array or (row["adapter"] as Array).is_empty()
-			or patterns(row).size() != (row["adapter"] as Array).size()):
-		return false
+	for key: String in NAME_LISTS:
+		if row.has(key) and (not row[key] is Array or (row[key] as Array).is_empty()
+				or names(row, key).size() != (row[key] as Array).size()):
+			return false
 	return CONDITIONS.any(func(condition: String) -> bool: return row.has(condition))
 
 
+static func names_any(listed: PackedStringArray, adapter: String) -> bool:
+	for each: String in listed:
+		if adapter.contains(each):
+			return true
+	return false
+
+
 static func fits(row: Dictionary, seen: Dictionary) -> bool:
-	if row.has("adapter"):
-		var adapter: String = str(seen.get("adapter", ""))
-		if not patterns(row).any(func(pattern: RegEx) -> bool: return pattern.search(adapter) != null):
-			return false
+	var adapter: String = str(seen.get("adapter", "")).to_lower()
+	if row.has("adapter") and not names_any(names(row, "adapter"), adapter):
+		return false
+	if row.has("adapter_not") and names_any(names(row, "adapter_not"), adapter):
+		return false
 	if row.has("os") and str(row["os"]) != str(seen.get("os", "")):
 		return false
 	if row.has("kind") and str(row["kind"]) != str(seen.get("kind", "")):
