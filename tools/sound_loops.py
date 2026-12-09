@@ -16,11 +16,20 @@ QUALITY = '3'
 RATE = '44100'
 LOUDNESS = {'beds': -32.0, 'points': -24.0}
 PEAK = -1.0
-PEAKS = {'fight': -6.0, 'notify': -12.0}
+PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
 RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
 LEAD = 'silenceremove=start_periods=1:start_threshold=-45dB'
+TAIL = 'areverse,afade=t=in:d=0.08,areverse'
+CRY_MOST = 0.6
+SCREAM_MOST = 1.0
+LONGEST = {'voice': SCREAM_MOST}
+ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
+WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
+ORC = OGA + 'orc-voice/unpacked/'
+SCREAMS = OGA + 'female-high-pitched-scream-sfx/screams_0.ogg'
+SCREAM_CUTS = [(0.0, 1.25), (1.77, 2.88), (3.39, 4.47), (5.19, 6.03)]
 
 
 def point(**recipe):
@@ -35,6 +44,19 @@ def shots(folder, stem, files, length=None, filter=None):
         if length:
             recipe['length'] = length
         made['%s/%s_%d.ogg' % (folder, stem, i + 1)] = point(**recipe)
+    return made
+
+
+def voices(stem, takes, pitch=1.0, most=CRY_MOST):
+    made = {}
+    tone = 'asetrate=%d,aresample=%s,' % (round(int(RATE) * pitch), RATE) if pitch != 1.0 else ''
+    for i, take in enumerate(takes):
+        name, start, end = take if isinstance(take, tuple) else (take, None, None)
+        recipe = {'from': name, 'whole': True, 'filter': tone + LEAD + ',atrim=0:%s,' % most + TAIL}
+        if start is not None:
+            recipe['start'] = start
+            recipe['length'] = round(end - start, 3)
+        made['voice/%s_%d.ogg' % (stem, i + 1)] = point(**recipe)
     return made
 
 
@@ -113,6 +135,13 @@ RECIPES = {
     **shots('fight', 'block', [OGA + '10-impactshield-blocks/unpacked/impact.%d.ogg' % i for i in (10, 2, 6, 7)]),
     **shots('fight', 'dodge', [KENNEY + 'rpg-audio/Audio/cloth2.ogg', KENNEY + 'rpg-audio/Audio/cloth4.ogg']),
     **shots('fight', 'hurt', [OGA + '5-hit-sounds-dying/unpacked/ogg/hit%d.ogg' % i for i in (1, 2, 3)]),
+    **voices('man_cry', [ADVENTURER + 'hurt%d.wav' % i for i in (0, 1, 2, 4, 7)], 0.88),
+    **voices('man_scream', [OGA + '15-vocal-male-strainhurtpainjump-sounds/unpacked/slightscream-%02d.flac' % i
+                            for i in (1, 2, 3)], most=SCREAM_MOST),
+    **voices('woman_cry', [WOMEN + 'Type %d/damaged%d.wav' % (t, k) for t in (2, 1) for k in (1, 2, 3)]),
+    **voices('woman_scream', [(SCREAMS, a, b) for a, b in SCREAM_CUTS[:3]], most=SCREAM_MOST),
+    **voices('woman_dark_cry', [ORC + 'ORC %s.wav' % n for n in ('GRUNT 1', 'GRUNT 2', 'FIGHT', 'FIGHT 2', 'FIGHT 3')], 1.18),
+    **voices('woman_dark_scream', [ORC + 'ORC %s.wav' % n for n in ('GROWL', 'GROWL 2', 'GRUNT 4')], 1.18, SCREAM_MOST),
     'notify/tell.ogg': point(**{'from': OGA + 'ui-sound-effects-button-clicks-user-feedback-notifications/unpacked/'
                                 'ui_ogg/Ding.ogg', 'whole': True, 'filter': LEAD}),
     'notify/group_tell.ogg': point(**{'from': OGA + 'kalimba-two-notes/kalimba.wav', 'whole': True, 'filter': LEAD}),
@@ -145,6 +174,8 @@ def command(library, recipe, target):
         graph = (split + placed + mixed + f'amix=inputs={len(hits)}:normalize=0:duration=longest,apad=whole_dur={recipe["length"]},atrim=0:{recipe["length"]},'
                  + shape + '[loop]')
         return head + ['-filter_complex', graph, '-map', '[loop]'] + tail
+    if recipe.get('whole') and 'start' in recipe:
+        head += ['-ss', str(recipe['start'])]
     head += ['-i', os.path.join(library, recipe['from'])]
     if recipe.get('whole'):
         return head + ['-af', shape] + (['-t', str(recipe['length'])] if 'length' in recipe else []) + tail
@@ -165,6 +196,11 @@ def loudness(path):
                              '-'], capture_output=True, text=True, check=True).stderr
     summary = report[report.rindex('Summary:'):]
     return float(re.search(r'I:\s+(-?[\d.]+) LUFS', summary).group(1)), float(re.search(r'Peak:\s+(-?[\d.]+) dBFS', summary).group(1))
+
+
+def length(path):
+    return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
+                                capture_output=True, text=True, check=True).stdout)
 
 
 def level(raw, name, target):

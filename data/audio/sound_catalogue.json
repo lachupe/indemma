@@ -740,6 +740,151 @@
     "you.hurt"
    ]
   },
+  "voice.man.cry": {
+   "what": "your character, a man of any race, cries out at a hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/man_cry_1.ogg",
+    "voice/man_cry_2.ogg",
+    "voice/man_cry_3.ogg",
+    "voice/man_cry_4.ogg",
+    "voice/man_cry_5.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 5,
+   "random_pitch": 1.04,
+   "gain_db": -4.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.cry"
+   ]
+  },
+  "voice.man.scream": {
+   "what": "your character, a man of any race, screams at a very hard hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/man_scream_1.ogg",
+    "voice/man_scream_2.ogg",
+    "voice/man_scream_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 6,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.scream"
+   ]
+  },
+  "voice.woman.cry": {
+   "what": "your character, a woman of the west side, cries out at a hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/woman_cry_1.ogg",
+    "voice/woman_cry_2.ogg",
+    "voice/woman_cry_3.ogg",
+    "voice/woman_cry_4.ogg",
+    "voice/woman_cry_5.ogg",
+    "voice/woman_cry_6.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 6,
+   "random_pitch": 1.04,
+   "gain_db": -4.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.cry.woman"
+   ]
+  },
+  "voice.woman.scream": {
+   "what": "your character, a woman of the west side, screams at a very hard hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/woman_scream_1.ogg",
+    "voice/woman_scream_2.ogg",
+    "voice/woman_scream_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 6,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.scream.woman"
+   ]
+  },
+  "voice.woman_dark.cry": {
+   "what": "your character, an orc or troll woman of the dark side, cries out at a hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/woman_dark_cry_1.ogg",
+    "voice/woman_dark_cry_2.ogg",
+    "voice/woman_dark_cry_3.ogg",
+    "voice/woman_dark_cry_4.ogg",
+    "voice/woman_dark_cry_5.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 5,
+   "random_pitch": 1.04,
+   "gain_db": -4.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.cry.woman.shadow"
+   ]
+  },
+  "voice.woman_dark.scream": {
+   "what": "your character, an orc or troll woman of the dark side, screams at a very hard hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/woman_dark_scream_1.ogg",
+    "voice/woman_dark_scream_2.ogg",
+    "voice/woman_dark_scream_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 6,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.scream.woman.shadow"
+   ]
+  },
   "fight.miss": {
    "what": "nothing of its own: a miss is the swing with nothing after it (FEAT.532)",
    "loop": false,

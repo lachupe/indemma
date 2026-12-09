@@ -7,7 +7,13 @@ const HARD: String = "blow.hard"
 const PARRY: String = "blow.parry"
 const DODGE: String = "blow.dodge"
 const HURT: String = "you.hurt"
-const EVENTS: Array[String] = [SWING, HIT, HARD, PARRY, DODGE, HURT]
+const CRY: String = "you.cry"
+const SCREAM: String = "you.scream"
+const EVENTS: Array[String] = [SWING, HIT, HARD, PARRY, DODGE, HURT, CRY, SCREAM]
+const WOMAN: String = "woman"
+const MAN: String = "man"
+const CRY_REST: float = 2.5
+const SCREAM_REST: float = 1.0
 const SWING_EARLY: float = 0.04
 const OTHERS_DB: float = -6.0
 const LIGHT_DB: float = -6.0
@@ -35,6 +41,8 @@ var held_hp: float = -1.0
 var held_max: float = -1.0
 var hurt_due: float = INF
 var hurt_kind: Hurt = Hurt.NONE
+var profile: Callable = func() -> Dictionary: return {}
+var cried: float = -INF
 
 func now() -> float:
 	return TypedRead.num_of(clock.call())
@@ -118,6 +126,27 @@ func on_contact(event: Dictionary, attacker: EntityView, defender: EntityView, c
 		return
 	for shot: ShotVoices.Shot in made:
 		shots.play(shot)
+	if on_you(event, defender) and TypedRead.text(event, "outcome") == "hit":
+		cry(CombatBlows.hard_blow(event))
+
+static func voice_of(played: Dictionary) -> String:
+	var sex: String = WOMAN if TypedRead.text(played, "sex") == "female" else MAN
+	var side: String = TypedRead.text(played, "side")
+	return sex if side.is_empty() else sex + SoundCatalogue.PART + side
+
+static func cry_due(hard: bool, since_cry: float) -> bool:
+	return since_cry >= (SCREAM_REST if hard else CRY_REST)
+
+func cry_shot(hard: bool) -> ShotVoices.Shot:
+	var played: Dictionary = profile.call()
+	return shot_on((SCREAM if hard else CRY) + SoundCatalogue.PART + voice_of(played), YOURS)
+
+func cry(hard: bool) -> void:
+	if not cry_due(hard, now() - cried):
+		return
+	var shot: ShotVoices.Shot = cry_shot(hard)
+	if shot != null and shots.play(shot):
+		cried = now()
 
 func contact_shots(event: Dictionary, attacker: EntityView, defender: EntityView) -> Array[ShotVoices.Shot]:
 	var out: Array[ShotVoices.Shot] = []
@@ -215,6 +244,7 @@ func play_hurt(kind: Hurt) -> void:
 		var hard: ShotVoices.Shot = shot_on(HARD, YOURS)
 		if hard != null:
 			shots.play(hard)
+	cry(kind == Hurt.HEAVY)
 
 func forget() -> void:
 	burst.clear()
@@ -222,3 +252,4 @@ func forget() -> void:
 	held_max = -1.0
 	hurt_due = INF
 	blow_on_you = -INF
+	cried = -INF

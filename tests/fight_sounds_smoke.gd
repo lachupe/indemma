@@ -11,6 +11,7 @@ func run() -> void:
 	await tell_checks()
 	await blow_checks()
 	await burst_checks()
+	await voice_checks()
 	await cap_checks()
 	print("fight sounds smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
@@ -205,6 +206,50 @@ func burst_checks() -> void:
 	engine.fights.tick()
 	check(ids_of(sounding(engine)) == PackedStringArray(["fight.hit.slash", "fight.hurt"]),
 		"and plays only its most important contact: %s" % [ids_of(sounding(engine))])
+	engine.queue_free()
+	await end_fight(room)
+
+func voice_checks() -> void:
+	check(FightSounds.voice_of({}) == "man", "with no profile the voice is the man's")
+	check(FightSounds.voice_of({"sex": "female", "side": "free"}) == "woman.free", "a woman of the west side")
+	check(FightSounds.voice_of({"sex": "female", "side": "shadow"}) == "woman.shadow", "a woman of the dark side")
+	check(FightSounds.cry_due(false, 3.0) and not FightSounds.cry_due(false, 1.5), "a cry rests %.1f s" % FightSounds.CRY_REST)
+	check(FightSounds.cry_due(true, 1.5) and not FightSounds.cry_due(true, 0.5), "a scream rests %.1f s" % FightSounds.SCREAM_REST)
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var orc: EntityView = room["occupants"].views[10]
+	var engine: SoundEngine = bound(room)
+	var fights: FightSounds = engine.fights
+	var time: Array[float] = [100.0]
+	fights.set_process(false)
+	fights.clock = func() -> float: return time[0]
+	var heard: Dictionary[String, String] = {}
+	for played: Dictionary in [{"sex": "male", "side": "free"}, {"sex": "male", "side": "shadow"}, {"sex": "female", "side": "free"},
+			{"sex": "female", "side": "shadow"}]:
+		fights.profile = func() -> Dictionary: return played
+		heard[FightSounds.voice_of(played)] = fights.cry_shot(false).id + " " + fights.cry_shot(true).id
+	check(heard["man.free"] == heard["man.shadow"] and heard["man.free"] == "voice.man.cry voice.man.scream",
+		"one man's voice for every race: %s" % [heard])
+	check(heard["woman.free"] == "voice.woman.cry voice.woman.scream", "the west side's women have theirs: %s" % heard["woman.free"])
+	check(heard["woman.shadow"] == "voice.woman_dark.cry voice.woman_dark.scream",
+		"the dark side's women have theirs: %s" % heard["woman.shadow"])
+	fights.profile = func() -> Dictionary: return {"sex": "female", "side": "free"}
+	var blow: Dictionary = {"outcome": "hit", "actor": "a burly orc", "target": "you", "verb": "slash"}
+	engine.shots.stop_all()
+	fights.on_contact(blow, orc, room["actor"], false)
+	check(ids_of(sounding(engine)).has("voice.woman.cry"), "a blow on you makes your character cry out: %s" % [ids_of(sounding(engine))])
+	engine.shots.stop_all()
+	time[0] += 1.0
+	fights.on_contact(blow, orc, room["actor"], false)
+	check(not ids_of(sounding(engine)).has("voice.woman.cry"), "not again within the rest")
+	engine.shots.stop_all()
+	fights.on_contact({"outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "slash"}, room["actor"], orc, false)
+	time[0] += 5.0
+	fights.on_contact({"outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "slash"}, room["actor"], orc, false)
+	check(not Array(ids_of(sounding(engine))).any(func(id: String) -> bool: return id.begins_with("voice.")), "your own blows make no cry")
+	engine.shots.stop_all()
+	fights.cried = -INF
+	fights.play_hurt(FightSounds.Hurt.HEAVY)
+	check(ids_of(sounding(engine)).has("voice.woman.scream"), "a heavy fall with no blow is a scream: %s" % [ids_of(sounding(engine))])
 	engine.queue_free()
 	await end_fight(room)
 

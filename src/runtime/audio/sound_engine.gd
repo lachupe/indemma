@@ -51,6 +51,7 @@ func bind_contexts(contexts: Contexts) -> void:
 		add_child(shots)
 		fights = FightSounds.new(shots)
 		add_child(fights)
+		fights.profile = func() -> Dictionary: return contexts.session.profiles().opened if contexts.session.profiles() != null else {}
 		notes = NotifySounds.new(shots)
 		add_child(notes)
 	fights.bind(contexts.ui.combat, contexts.session.vitals)
