@@ -4,8 +4,9 @@ import zlib
 import numpy as np
 
 from bake import cover_codecs as cc
+from bake import grid
 
-CELL = 16
+CELL = int(grid.CELL_UNITS)
 TILE_CELLS = 16
 TILE = CELL * TILE_CELLS
 REACH = 2
