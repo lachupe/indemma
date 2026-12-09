@@ -73,20 +73,76 @@ def sides(doc):
     return section.get("rows", {}) if isinstance(section, dict) else {}
 
 
+def is_framed(row):
+    """Whether side row `row` stands an object in its opening: a frame or a leaf."""
+    return str((row.get("frame") or {}).get("kind") or "none") != "none" or str((row.get("leaf") or {}).get("kind") or "none") != "none"
+
+
+def side_rows(doc):
+    """[(row key, [face], is_framed())] of the side rows (sides()), in the keys' order: each way through a side once, with the faces of the
+    rooms it joins."""
+    return [(key, [face for _name, face in sorted((row.get("faces") or {}).items())], is_framed(row)) for key, row in sorted(sides(doc).items())]
+
+
 def framed_windows(doc, rooms):
     """[(room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand an object in their opening: a frame
     or a leaf (the side stage's window: {"at", "width", "height", "depth"} in the room's own frame). What the cave shell closes its rock
     round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side."""
     members, out = {str(k) for k in rooms}, []
     for _key, row in sorted(sides(doc).items()):
-        framed = str((row.get("frame") or {}).get("kind") or "none") != "none" or str((row.get("leaf") or {}).get("kind") or "none") != "none"
-        if not framed:
+        if not is_framed(row):
             continue
         for face in (row.get("faces") or {}).values():
             window = face.get("window")
             if str(face.get("room")) in members and isinstance(window, dict) and window.get("width"):
                 out.append((str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
     return out
+
+
+def plain_windows(doc, rooms):
+    """[(row key, face, room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand nothing in their
+    opening (no frame, no leaf): where the cave shell's own hollow is the opening, its width the shell's (set_shell_windows())."""
+    members, out = {str(k) for k in rooms}, []
+    for key, row in sorted(sides(doc).items()):
+        if is_framed(row):
+            continue
+        for name, face in sorted((row.get("faces") or {}).items()):
+            window = face.get("window")
+            if str(face.get("room")) in members and isinstance(window, dict):
+                out.append((key, name, str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
+    return out
+
+
+def set_shell_windows(doc, widths):
+    """The cave shell's openings written into the side rows: {(row key, face): width} (plain_windows(): a face with nothing in its opening on
+    a shell room), each face's window that wide; the shell is the one writer of a plain window's width on its rooms. The number written."""
+    rows = sides(doc)
+    written = 0
+    for (key, name), width in sorted(widths.items()):
+        face = ((rows.get(key) or {}).get("faces") or {}).get(name)
+        if face is None:
+            continue
+        face.setdefault("window", {})["width"] = round(float(width), 2)
+        written += 1
+    return written
+
+
+def set_shell_crossings(doc, crossings):
+    """Where the cave shell's ways cross their sides written into the side rows: {(room, dir): (east, north)} in the room's own frame
+    (bake/cave_shell/rooms.py set_crossings(): one crossing a way), each face's window moved along its side onto it, so that what stands
+    in the window stands in the shell's opening. The number of windows moved."""
+    moved = 0
+    for _key, faces, _framed in side_rows(doc):
+        for face in faces:
+            at = crossings.get((str(face.get("room")), str(face.get("dir", ""))))
+            window = face.get("window")
+            if at is None or not isinstance(window, dict) or not window.get("at"):
+                continue
+            along = 1 if face["dir"] in ("east", "west") else 0
+            if abs(float(window["at"][along]) - float(at[along])) > 0.005:
+                window["at"] = [round(float(at[i]), 3) if i == along else window["at"][i] for i in (0, 1)]
+                moved += 1
+    return moved
 
 
 def window_of(row, room):
