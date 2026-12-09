@@ -231,6 +231,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	_side_records.clear()
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.rooms.has(id) and Storeys.open_above(catalogue.layout, id)
+	wall_scale = RoomFacts.room_scale(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else 1.0
 	_overlay = overlay
 	# The room's ground, at the land's scale (`ground`), before anything is laid in it.
 	RoomGroundFrame.make_ground(self, ReliefScale.of(catalogue.layout, id))
