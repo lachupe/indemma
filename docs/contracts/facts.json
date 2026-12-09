@@ -4332,7 +4332,7 @@
   },
   {
    "id": "ui.look",
-   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) and the Godot Theme built from them, for the palette the user chose: \"Claude\" (today's look) or another theme file",
+   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) and the Godot Theme built from them, for the palette the user chose: Westmarch (the default), Imladris, Gondor or a theme file of the user's own",
    "stage": "6 game",
    "owner": "src/runtime/hud/ui_theme.gd:write",
    "record": "data/ui/themes/<name>.json tokens (schema data/ui/tokens.json; measures data/ui/metrics.json)",

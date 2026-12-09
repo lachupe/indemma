@@ -273,6 +273,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Look, view and interface
 
+- [0301 — The interface offers three palettes, Westmarch the default; no ornaments and no frame levels](0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md) · accepted · hud, palette, theme, settings, guide
 - [0250 — Bug tickets carry engine errors and system information; change requests do not](0250-bug-tickets-carry-engine-errors-and-system-information-change-requests.md) · accepted · privacy, ui
 - [0224 — Windows' type is one step over the HUD's, and list rows are at the controls' size](0224-windows-type-one-step-over-the-hud.md) · accepted · ui, hud
 - [0225 — One UI scale setting; Auto grows half as fast as the window](0225-one-ui-scale-setting-auto-grows-half-as-fast.md) · accepted · ui, hud
@@ -372,11 +373,12 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **folk**: 0215
 - **ground**: 0066, 0067
 - **growth**: 0211
+- **guide**: 0301
 - **hand**: 0210, 0232
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
-- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276
+- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
@@ -403,6 +405,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **network**: 0223
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
+- **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
 - **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298
 - **performance**: 0031, 0078
@@ -426,6 +429,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297
 - **security**: 0207
+- **settings**: 0301
 - **shaders**: 0293
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234
 - **skills**: 0160, 0161, 0253
@@ -440,6 +444,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290
+- **theme**: 0301
 - **tickets**: 0222, 0294, 0296
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284
 - **tools**: 0220

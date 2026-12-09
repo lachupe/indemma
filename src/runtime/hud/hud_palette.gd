@@ -84,8 +84,6 @@ func to_settings() -> Dictionary:
 		kept[String(token)] = overrides[token].to_html(true)
 	return {"preset": String(preset), "overrides": kept}
 
-## Takes back what to_settings() wrote; anything unknown or unreadable is left out. A former name ("charcoal") finds
-## its palette's file ("claude").
 func from_settings(settings: Variant) -> void:
 	overrides.clear()
 	preset = UiTheme.DEFAULT

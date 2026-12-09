@@ -617,7 +617,7 @@ func the_inn() -> void:
 	for child: Node in card.column.get_children():
 		if child is Label and (child as Label).text == ThingCard.ASKING:
 			asking = child
-	check(asking != null and asking.get_theme_color("font_color") == HudStyle.DIM, "in the dim colour")
+	check(asking != null and asking.get_theme_color("font_color") == HudStyle.ink(null, &"text_dim"), "in the dim colour")
 	check(KeyHints.hint_of(card.button_of(&"rent")) == SubjectVerbs.RENT_HINT and card.button_of(&"rent").tooltip_text.is_empty(), "Rent's hint says that it asks the price first")
 	check(menu_on(51) == read(card.verbs), "the menu on him follows: %s" % [menu_words("innkeeper")])
 	await hide_menu()
@@ -639,7 +639,7 @@ func the_inn() -> void:
 	for child: Node in card.column.get_children():
 		if child is Label and (child as Label).text == PRICE_LINE:
 			price = child
-	check(price != null and price.get_theme_color("font_color") == HudStyle.TEXT and price.get_theme_font_size("font_size") == HudStyle.BODY_SIZE,
+	check(price != null and price.get_theme_color("font_color") == HudStyle.ink(null, &"text") and price.get_theme_font_size("font_size") == HudStyle.BODY_SIZE,
 		"the price in the text's own colour and the body's size")
 	check(menu_on(51) == read(card.verbs), "the menu on him has Rent too: %s" % [menu_words("innkeeper")])
 	await hide_menu()
@@ -666,7 +666,7 @@ func the_inn() -> void:
 	check(card.up() and read(card.verbs) == PackedStringArray(["Rent now"]) + CREATURE + marks_of(51) and card.button_of(&"rent_now") == null,
 		"the price come, the same button reads \"Rent now\"; no second one beside it: %s" % [read(card.verbs)])
 	rent = card.button_of(&"rent")
-	check(rent.get_theme_color("font_color") == HudStyle.TEXT and KeyHints.hint_of(rent) == SubjectVerbs.RENT_NOW_HINT and rent.tooltip_text.is_empty(),
+	check(rent.get_theme_color("font_color") == HudStyle.ink(null, &"text") and KeyHints.hint_of(rent) == SubjectVerbs.RENT_NOW_HINT and rent.tooltip_text.is_empty(),
 		"in the text's own colour, no orange, its hint saying that it rents")
 	check(rent.get_global_rect().position.distance_to(rent_at.position) < 1.0,
 		"it stays where it was pressed: %s was %s" % [rent.get_global_rect(), rent_at])
@@ -677,7 +677,7 @@ func the_inn() -> void:
 			price_label = child
 		if child is Label and (child as Label).text == TradeWindows.InnDialogScript.RENT_WARNING:
 			warning = child
-	check(warning != null and price_label != null and warning.get_theme_color("font_color") == HudStyle.DIM
+	check(warning != null and price_label != null and warning.get_theme_color("font_color") == HudStyle.ink(null, &"text_dim")
 		and warning.get_index() > price_label.get_index() and warning.get_global_rect().end.y <= rent.get_global_rect().position.y + 0.5,
 		"the inn's warning, one muted line under the price, over the button: %s" % [warning.get_global_rect() if warning != null else Rect2()])
 	check(card.world_rect().encloses(card.card.get_global_rect()) and not card.card.get_global_rect().intersects(card.subject_rect()),
@@ -862,7 +862,7 @@ func refusals() -> void:
 	for child: Node in card.column.get_children():
 		if child is Label and (child as Label).text == why:
 			reason = child
-	check(reason != null and reason.get_theme_color("font_color") == HudStyle.DIM, "in the dim colour")
+	check(reason != null and reason.get_theme_color("font_color") == HudStyle.ink(null, &"text_dim"), "in the dim colour")
 	check(menu_on(51) == read(card.verbs), "the menu on him the same: %s" % [menu_words("innkeeper")])
 	await hide_menu()
 	card.press(0)

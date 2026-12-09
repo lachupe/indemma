@@ -130,26 +130,6 @@ const GUILD_FLAGS: PackedStringArray = ["GUILD", "MAGE_GUILD", "CLERIC_GUILD", "
 ## MMapper's main level, drawn dimmed behind any other, and how dimmed: its colours darkened and
 ## let through a little to the dark ground under them, so the level in sight reads first.
 const MAIN_LEVEL: int = 0
-# The colours below are the palette's default palette ("claude", data/ui/themes/claude.json): what is drawn reads the live
-# palette through ink() (bind_palette()), and a palette change drops every cached tile of both sizes. The constants
-# stay as the default's names for the tests and for code outside a running Hud.
-const BEHIND := Color(0.62, 0.62, 0.62, 0.8)
-const ROAD := Color(0.722, 0.616, 0.424)
-## The letters for shops and guilds, over a dark rim, as the dots they replaced were coloured.
-const SHOP := Color(0.839, 0.682, 0.361)
-const GUILD := Color(0.561, 0.651, 0.769)
-## The spaces' names: a pale ink over a dark rim, so that they read on any square and on none.
-const NAME := Color(0.937, 0.898, 0.800, 0.95)
-const RIM := Color(0.0, 0.0, 0.0, 0.85)
-const BODY := Color(0.965, 0.937, 0.863)
-const GHOST := Color(0.659, 0.784, 0.816)
-## Walls and doors are dark ink on the lightened squares, as on a paper map. The squares touch,
-## so a wall is the only strong line between two rooms; where a way is open there is just a
-## faint seam, enough to count the rooms by.
-const WALL := Color(0.11, 0.09, 0.07, 0.92)
-const SEAM := Color(0.0, 0.0, 0.0, 0.22)
-## A muted rust for one-way exits: set apart from roads and walls, never a warning red.
-const ONE_WAY := Color(0.753, 0.478, 0.353)
 ## The mapper's text classes written in the corner; opened up, every class is.
 const CORNER_MARK_CLASSES: PackedStringArray = ["PLACE", "LOCALITY", "RIVER", "ROAD"]
 ## The least square side, in pixels, a class of text is written from (thinned by zoom as PlaceLabels' tiers are).
@@ -163,16 +143,6 @@ const MARK_TOKENS: Dictionary[String, StringName] = {"HERB": &"map_mark_herb", "
 	"OBJECT": &"map_mark_object", "COMMENT": &"map_mark_comment", "RIVER": &"map_water", "ROAD": &"map_road"}
 ## How opaque a mark's ground and a mapper's line are (MMapper: 0.55).
 const MARK_ALPHA: float = 0.55
-## Water in blues of its own, by its terrain, rather than its ground's colour lightened as the land's
-## is: the 3D ground lays water in the land's muted grey-green, and a region lays its own ground over
-## it, so that a river read as a field a shade darker, and in Mirkwood as the wood. Deep water is a
-## steel blue darker than the land, the way under it darker still, the shallows paler and greener,
-## and rapids paler and bluer.
-const WATERS: Dictionary = {
-	"WATER": Color(0.290, 0.416, 0.522), "SHALLOW": Color(0.435, 0.561, 0.592),
-	"RAPIDS": Color(0.416, 0.518, 0.627), "UNDERWATER": Color(0.204, 0.286, 0.373),
-}
-
 ## The water terrains' palette tokens.
 const WATER_TOKENS: Dictionary[String, StringName] = {
 	"WATER": &"map_water", "SHALLOW": &"map_shallow", "RAPIDS": &"map_rapids", "UNDERWATER": &"map_underwater",
@@ -1279,7 +1249,6 @@ const GROUP_RIM := Color(0.0, 0.0, 0.0, 0.9)
 ## ring in the title colour this far outside it.
 const GROUP_LEADER: float = 1.25
 const GROUP_LEADER_RING: float = 2.5
-const GROUP_LEADER_COLOUR := Color(0.878, 0.788, 0.541, 0.95)
 
 ## Marks the group: `members` as GroupState.map_marks() gives them, `own` MUME's id of the player's room. Whether
 ## anything changed; the same list again draws nothing.
