@@ -81,3 +81,4 @@ The user, 2026-12-09 (verbatim): "Undead sounds". Built as the first slice of th
   https://claude.ai/artifact/VyGLHuhUg5A9SpWTRD6krd
 - The user's listen, 2026-12-09 (verbatim): "person attack two sounds like "feuer", not the best". Swapped for a
   short grunt (attack4, 0.3 s: too short to be a word).
+- The user, 2026-12-09 (verbatim): "person death "game over" also". Swapped for the pack's wordless death cry (death0).

@@ -268,7 +268,7 @@ MOBS = {
     'troll_death': [CREATURE % 'troll_03', NPC % 'ogre/ogre5'],
     'person_attack': [ADVENTURER + 'attack0.wav', ADVENTURER + 'attack4.wav'],
     'person_hurt': [ADVENTURER + 'hurt3.wav', ADVENTURER + 'hurt5.wav'],
-    'person_death': [ADVENTURER + 'gameover0.wav'],
+    'person_death': [ADVENTURER + 'death0.wav'],
 }
 for _stem, _takes in MOBS.items():
     RECIPES.update(cuts('mob', _stem, _takes, most=MOB_MOST))
