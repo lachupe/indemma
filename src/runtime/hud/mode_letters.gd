@@ -92,6 +92,7 @@ var _looks: Dictionary = {}
 
 func _init() -> void:
 	name = "ModeLetters"
+	HudStyle.on_theme(self, repaint)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 0)
 	for letter: String in LETTERS:
@@ -115,12 +116,9 @@ func fit() -> void:
 	for letter: String in LETTERS:
 		HudStyle.status_width(buttons[letter], PackedStringArray([str(LETTERS[letter][2])]))
 
-## The letters stand on the command row's corner ground (HudCorners; FIX.453), which reads over a daylight scene.
-func _notification(what: int) -> void:
-	# The font is the theme's: measured again where that changes.
-	if what == NOTIFICATION_THEME_CHANGED and not buttons.is_empty():
+func repaint() -> void:
+	if not buttons.is_empty():
 		fit()
-		# The colours are the palette's: painted again.
 		_looks.clear()
 		refresh()
 

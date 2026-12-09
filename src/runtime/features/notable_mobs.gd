@@ -595,24 +595,9 @@ func mob_key(mob: Dictionary) -> String:
 	var key: String = MobDatabase.key_of(RoomChars.bare_name(mob))
 	return ctx.session.mob_db.filed_under(key) if ctx != null and ctx.session.mob_db != null else key
 
-## The character's race and side, as the race table has them: MUME's word for the race first
-## (Char.StatusVars), then the profile's.
 func character_standing() -> Dictionary:
-	var race: String = ""
-	var side: String = ""
-	var table: Object = ctx.session.race_table()
 	var status: Dictionary = ctx.session.vitals.status if ctx.session.vitals != null else {}
-	for word: String in [str(status.get("race", "")), str(status.get("subrace", ""))]:
-		if race.is_empty() and not word.is_empty():
-			race = table.race_for_mume(word) if table != null else word.strip_edges().to_lower()
-	var profile: Dictionary = ctx.session.profile()
-	if race.is_empty():
-		race = str(profile.get("race", ""))
-	if table != null and not race.is_empty():
-		side = str(table.race(race).get("side", ""))
-	if side.is_empty():
-		side = str(profile.get("side", ""))
-	return {"race": race, "side": side}
+	return ProfileRaces.standing(ctx.session.race_table(), status, ctx.session.profile())
 
 ## Stub: whether the character is welcome in the town of `room_id`, by `info`'s "You are welcome in
 ## <towns>" line. MMapper reads that line (CharLines' g_sheetInfoOnly) but does not publish it yet,

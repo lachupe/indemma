@@ -376,8 +376,8 @@ func the_mood() -> void:
 	answered()
 	hud.stats.pending.clear()
 	hud.stats.refresh()
-	# FEAT.409: the shipped Ctrl+P sends `stat`, as a click on the figures does.
-	check(InputBindings.normal(keys.command_for(InputBindings.PLAY, InputBindings.parse_chord("Ctrl+P").event())) == "#stat", "Ctrl+P is bound to #stat")
+	check(InputBindings.normal(keys.command_for(InputBindings.PLAY, InputBindings.parse_chord("Ctrl+P").event())) == "#peek stat",
+		"Ctrl+P is bound to #peek stat (FEAT.479)")
 	say("Char.Vitals", {"mood": "normal", "opponent": "", "opponent-hits": "", "position": "standing"})
 
 # -- The slots -----------------------------------------------------------------------------------

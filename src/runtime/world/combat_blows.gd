@@ -153,7 +153,7 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		dir._answered[key] = answer_at
 	var carried: FxCue = null
 	if is_spell(event) and outcome == "hit":
-		carried = dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
+		carried = dir.play_fx(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
 			"who": attacker_name, "lands_at": answer_at, "yours": yours or CombatFeed.is_you(attacker_name) or CombatFeed.is_you(target_name)})
 	later(dir, answer_at, [attacker, defender], func() -> void:
 		dir.fx.land(carried, now_seconds(dir))
@@ -185,7 +185,7 @@ static func clang(dir: CombatDirector, event: Dictionary, attacker: EntityView, 
 	var at: Vector3 = defender.hand_point(EntityView.RIGHT)
 	if attacker != null:
 		at = at.lerp(attacker.hand_point(EntityView.RIGHT), 0.5)
-	dir.fx.play("blow/clang", {"point": at})
+	dir.play_fx("blow/clang", {"point": at})
 
 ## The defender's answer to a blow at its impact, and the words: see on_blow().
 static func answer(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView, jolting: bool) -> void:
@@ -398,7 +398,7 @@ static func on_earthquake(dir: CombatDirector, event: Dictionary) -> void:
 	var quake: Dictionary = {"caster": caster, "who": caster_name, "yours": CombatFeed.is_you(caster_name)}
 	if caster != null:
 		quake["point"] = caster.global_position
-	dir.fx.play("area/earthquake", quake)
+	dir.play_fx("area/earthquake", quake)
 	for view: EntityView in room_figures(dir):
 		if view != caster:
 			view.actions.act("totter")
@@ -526,7 +526,7 @@ static func release(dir: CombatDirector, view: EntityView, spell: String = "", w
 	dir._released[key] = now
 	if view != null:
 		view.actions.act("cast_break" if Spells.aim_of(spell) == Spells.SELF else "cast_release")
-	dir.fx.play("cast/release", {"caster": view, "who": who, "spell": spell, "yours": CombatFeed.is_you(who)})
+	dir.play_fx("cast/release", {"caster": view, "who": who, "spell": spell, "yours": CombatFeed.is_you(who)})
 
 ## What floats beside the blow: MUME's own words for how hard it landed, "Extremely hard and
 ## shatters it!", or just "Parry", "Block", "Intercept", "Dodge", "Miss"; for a spell with nothing

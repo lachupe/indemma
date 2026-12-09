@@ -1,11 +1,11 @@
 ---
 id: "PERF.37"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Bake reshaping"
+owner: "unassigned"
 stage: "gate"
 branch: "perf/38-far-rings-merged"
 ---
@@ -54,6 +54,8 @@ quad, so every left-out triangle lies strictly inside the `inner` discard at eve
 construction. The `inner` discard, band, skirts, Ring0Tiles and LandBake are untouched; no shader change.
 
 ## Handoff / resume
+
+State 2026-12-09: landed with PERF.38 (9d0410985, in c8bc04b50). Unverified: the gain of the holes alone (no A-B apart from the far levels); acceptance says "kept only if it gains".
 
 Updated: 2026-12-08
 Commit: branch perf/38-far-rings-merged (carries PERF.37's hollow rings with PERF.38, origin/main b7ac87b6e merged in)

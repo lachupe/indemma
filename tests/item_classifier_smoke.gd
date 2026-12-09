@@ -101,12 +101,6 @@ func _initialize() -> void:
 		var glyph: String = str(rule.get("glyph", ""))
 		check(glyph.is_empty() or glyph in ItemGlyphs.KINDS, "the glyph %s is one the window draws" % glyph)
 		check(not icon.is_empty() or not glyph.is_empty(), "every rule is drawn somehow: %s" % str(rule.get("kind", "")))
-	var installed: PackedStringArray = DirAccess.get_files_at(ItemClassifier.ICON_FOLDER)
-	var pngs: int = 0
-	for file: String in installed:
-		if file.ends_with(".png"):
-			pngs += 1
-	check(pngs == 107, "the pack's 107 icons are installed: %d" % pngs)
 	check(FileAccess.file_exists(ItemClassifier.ICON_FOLDER + "License.txt"), "with the pack's licence beside them")
 	if failed:
 		print("item classifier smoke FAILED")

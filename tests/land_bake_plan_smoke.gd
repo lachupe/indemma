@@ -9,17 +9,19 @@ const TARGET: float = 4.0
 const CEILING: float = 250.0
 const HARD: float = 1000.0
 const FIRST := Vector2i(-5, 3)
+const STAMP_PASSES: int = 3
 
-func levels_at(detail_texels: int) -> Array[LandBakePlan.LevelState]:
+func levels_at(detail_texels: int, only: int = -1) -> Array[LandBakePlan.LevelState]:
 	var made: Array[LandBakePlan.LevelState] = []
 	for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
 		var chunks: int = LandBakeScript.level_chunks(index, detail_texels)
 		var queue: Dictionary[Vector2i, bool] = {}
-		for j: int in range(chunks):
+		for j: int in range(chunks if only < 0 or only == index else 0):
 			for i: int in range(chunks):
 				queue[FIRST + Vector2i(i, j)] = true
 		made.append(LandBakePlan.LevelState.new(queue, Vector2(FIRST) + Vector2(chunks, chunks) * 0.37, chunks,
-			LandBakeScript.CHUNK, LandBakeScript.chunk_subdivisions(index, detail_texels) + 1, LandBakePlan.Cost.new()))
+			LandBakeScript.CHUNK, LandBakeScript.chunk_subdivisions(index, detail_texels) + 1, LandBakeScript.level_passes(index),
+			LandBakePlan.Cost.new()))
 	return made
 
 func order() -> Array[int]:
@@ -43,12 +45,12 @@ func cover_all(detail: String, levels: Array[LandBakePlan.LevelState]) -> void:
 		if not next.stop.is_empty():
 			check(false, "%s: cheap passes never stop the bake: %s" % [detail, next.stop])
 			break
-		check(next.level >= 0 and next.size > 0 and next.pass_index >= 0 and next.last_pass() < LandBakePlan.PASSES,
+		check(next.level >= 0 and next.size > 0 and next.pass_index >= 0 and next.last_pass() < levels[next.level].passes,
 			"%s: a plan names passes of one tile" % detail)
 		var sum: float = LandBakePlan.predicted(levels, next.level, next.size) * float(next.passes)
 		check(next.passes == 1 or (levels[next.level].cost.measured() and sum <= TARGET),
 			"%s: the passes planned for one frame are one, unless the level is measured and their predicted sum is within the target (%d passes, %.2f ms)" % [detail, next.passes, sum])
-		if flight != null and flight.last_pass() < LandBakePlan.PASSES - 1:
+		if flight != null and flight.last_pass() < levels[flight.level].passes - 1:
 			check(next.pass_index == flight.last_pass() + 1 and next.origin == flight.origin and next.size == flight.size
 				and next.level == flight.level, "%s: a tile's passes follow on, the next tile only after the last" % detail)
 		else:
@@ -68,6 +70,70 @@ func cover_all(detail: String, levels: Array[LandBakePlan.LevelState]) -> void:
 		flight = next
 	for index: int in range(levels.size()):
 		check(levels[index].queue.is_empty(), "%s: every chunk of level %d's square is covered by the tiles planned" % [detail, index])
+
+func held_bits_are_one_a_chunk() -> void:
+	for detail: String in LandBakeScript.DETAIL_TEXELS:
+		var texels: int = LandBakeScript.DETAIL_TEXELS[detail]
+		var seen: Dictionary[Vector2i, Vector2i] = {}
+		var own: bool = true
+		var wraps: bool = true
+		var fits: bool = true
+		for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
+			var chunks: int = LandBakeScript.level_chunks(index, texels)
+			fits = fits and chunks <= LandBakeScript.HELD_ROWS and chunks <= 32
+			for j: int in range(chunks):
+				for i: int in range(chunks):
+					var chunk := FIRST + Vector2i(i, j)
+					var at: Vector2i = LandBakeScript.held_bit(index, chunks, chunk)
+					own = own and not seen.has(at)
+					seen[at] = chunk
+					fits = fits and at.y >= 0 and at.y < 32 and at.x >= index * LandBakeScript.HELD_ROWS \
+						and at.x < (index + 1) * LandBakeScript.HELD_ROWS
+					wraps = wraps and LandBakeScript.held_bit(index, chunks, chunk + Vector2i(chunks, -chunks)) == at
+		check(own, "%s: every chunk of a level's window has its own bit, apart from every other level's" % detail)
+		check(fits, "%s: a level's bits lie in its own rows of the held array, 32 to a row" % detail)
+		check(wraps, "%s: a chunk a window away takes the same bit (the level wraps)" % detail)
+
+func frame_holds_the_passes_that_fit(case: String, levels: Array[LandBakePlan.LevelState], made: LandBakePlan.Plan) -> void:
+	var one: float = LandBakePlan.predicted(levels, made.level, made.size)
+	var left: int = levels[made.level].passes - made.pass_index
+	check(made.passes >= 1 and made.passes <= left, "%s: a frame plans between one pass and the passes left (%d of %d)" % [case, made.passes, left])
+	check(made.passes == 1 or one * float(made.passes) <= TARGET,
+		"%s: a frame's passes fit the target unless it is the single pass of the floor (%d at %.2f ms)" % [case, made.passes, one])
+	check(made.passes == left or one * float(made.passes + 1) > TARGET,
+		"%s: a frame takes as many of the tile's passes as fit the target (%d of %d at %.2f ms)" % [case, made.passes, left, one])
+
+func chosen_tile_finishes_the_most_chunks_a_millisecond() -> void:
+	for detail: String in LandBakeScript.DETAIL_TEXELS:
+		var texels: int = LandBakeScript.DETAIL_TEXELS[detail]
+		for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
+			for passes: int in range(1, 7):
+				for size: int in LandBakePlan.sizes_for(LandBakeScript.level_chunks(index, texels)):
+					for ms: float in [0.05, 0.3, 0.8, 1.5, 3.0]:
+						var levels: Array[LandBakePlan.LevelState] = levels_at(texels, index)
+						levels[index].passes = passes
+						LandBakePlan.measured(levels[index], size, ms)
+						var made: LandBakePlan.Plan = plan(null, levels)
+						if made == null or made.stop != "":
+							continue
+						var options: Array[int] = [LandBakePlan.tile_size(levels, index, TARGET)]
+						var whole: int = LandBakePlan.tile_size(levels, index, TARGET, passes)
+						if LandBakePlan.passes_for(levels, index, whole, TARGET, passes) == passes:
+							options.append(whole)
+						var case: String = "%s: level %d at %d passes, a %d-chunk pass of %.2f ms" % [detail, index, passes, size, ms]
+						frame_holds_the_passes_that_fit(case, levels, made)
+						if made.last_pass() < passes - 1:
+							var started := LandBakePlan.Plan.new()
+							started.level = made.level
+							started.origin = made.origin
+							started.size = made.size
+							frame_holds_the_passes_that_fit(case + ", the next frame of a tile begun with one pass", levels,
+								plan(started, levels))
+						var finished: float = LandBakePlan.throughput(levels, index, made.size)
+						for option: int in options:
+							check(finished >= LandBakePlan.throughput(levels, index, option),
+								"%s: level %d at %d passes, a %d-chunk pass of %.2f ms: the tile chosen (%d) finishes no fewer chunks a predicted millisecond than %d"
+								% [detail, index, passes, size, ms, made.size, option])
 
 func reached(chunk: Vector2i, unit: float, region: Array[Rect2], margin: float) -> bool:
 	for rect: Rect2 in region:
@@ -213,7 +279,7 @@ func measured_levels(queues: Array[Dictionary]) -> Array[LandBakePlan.LevelState
 	for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
 		var queue: Dictionary = queues[index] if index < queues.size() else {}
 		var level := LandBakePlan.LevelState.new(queue, Vector2(8.0, 8.0), 16, LandBakeScript.CHUNK,
-			LandBakeScript.chunk_subdivisions(index, 1024) + 1, LandBakePlan.Cost.new())
+			LandBakeScript.chunk_subdivisions(index, 1024) + 1, LandBakeScript.level_passes(index), LandBakePlan.Cost.new())
 		LandBakePlan.measured(level, 1, 0.5)
 		LandBakePlan.measured(level, 1, 0.5)
 		made.append(level)
@@ -290,6 +356,8 @@ func near_rules() -> void:
 		check(nothing_else, "no cell deep inside both windows %s and %s is in the changed region" % [before, after])
 
 func run() -> void:
+	held_bits_are_one_a_chunk()
+	chosen_tile_finishes_the_most_chunks_a_millisecond()
 	region_rules()
 	var count: int = LandBakeScript.LEVEL_UNITS.size()
 	var smallest: int = LandBakePlan.TILE_CHUNKS[0]
@@ -364,8 +432,8 @@ func run() -> void:
 	for index: int in range(1, count):
 		cheap[index].queue.clear()
 	var whole: LandBakePlan.Plan = plan(null, cheap)
-	check(whole != null and whole.passes == LandBakePlan.PASSES,
-		"a measured level whose three passes fit the target draws a tile's three passes in one frame, as before")
+	check(whole != null and whole.passes == cheap[whole.level].passes,
+		"a measured level whose passes fit the target draws all of a tile's passes in one frame, as before")
 	for detail: String in LandBakeScript.DETAIL_TEXELS:
 		var silent: Array[LandBakePlan.LevelState] = levels_at(LandBakeScript.DETAIL_TEXELS[detail])
 		var flight: LandBakePlan.Plan = null
@@ -397,13 +465,13 @@ func run() -> void:
 			var losses: Array[int] = []
 			for frame: int in range(10, 40):
 				if frame < 34:
-					passes.append(frame % LandBakePlan.PASSES)
+					passes.append(frame % STAMP_PASSES)
 					drawn.append(frame)
 				var captured: int = frame
 				var source: int = captured - offset
 				var times: Dictionary[int, float] = {}
 				if source >= 10 and source < 34 and source != lost_frame:
-					times[source % LandBakePlan.PASSES] = float(source)
+					times[source % STAMP_PASSES] = float(source)
 				var found: Dictionary = LandBakePlan.match_stamps(passes, drawn, learned, captured, times)
 				learned = int(found["offset"])
 				var done: Array[int] = []

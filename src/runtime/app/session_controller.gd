@@ -26,7 +26,7 @@ var group: GroupState
 var vitals: CharVitals
 var room_chars: RoomChars
 ## The avatars' states (FEAT.477): the first item of the player's status row and of each member's.
-var avatar_state := AvatarState.new()
+var avatar_state: AvatarState
 var occupants: RoomOccupants
 var collector: Collector
 var combat_feed: CombatFeed
@@ -72,6 +72,7 @@ func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
 	stat_request = readers.stat_request
 	actions = readers.actions
 	map_match = readers.map_match
+	avatar_state = readers.avatar_state
 
 ## Lets go of the peers on the explorer's predelete, so that nothing here holds what the explorer frees.
 func release() -> void:
@@ -233,10 +234,7 @@ func setup_link() -> void:
 	var show_vitals := func() -> void: hud.frame.show_vitals(vitals)
 	vitals.vitals_changed.connect(show_vitals)
 	vitals.status_changed.connect(show_vitals)
-	# The avatar's state (FEAT.477): one owner, AvatarState, from Char.Vitals, the group, Room.Chars and the death line;
-	# the player's frame leads its status row with it, the group's frames put it after each name.
 	ports.ui.add_node(avatar_state)
-	avatar_state.watch(vitals, group, room_chars)
 	avatar_state.listen(ports.session.link_now())
 	hud.bind_avatar(avatar_state)
 	# The client's own reads go through one helper (QuietRead): only while this client drives and no trade runs, as
@@ -356,6 +354,7 @@ func setup_link() -> void:
 		room_event_feed.listen(ports.session.link_now())
 	ports.ui.add_node(combat)
 	combat.bind(combat_feed, vitals, room_chars, occupants, actor)
+	combat.voices.profile = ports.session.profile
 	combat.notice.connect(func(text: String) -> void: console.write_notice(text, "#e0876a"))
 	# The group in the fight (TODO 12.3): the tints of its blows, the mark on one close to death, where one went.
 	CombatGroup.bind_group(combat, group)
@@ -394,6 +393,8 @@ func setup_link() -> void:
 	ports.ui.set_login_dialog(LoginDialog.new())
 	ports.ui.login_dialog().send = sink.send_login
 	ports.ui.login_dialog().may_send = func() -> bool: return sink.driving()
+	sink.world_wait = func() -> String: return Contexts.MapContext.wait_words(ports.map.world_ready, ports.map.start_progress)
+	ports.ui.login_dialog().entry_refusal = sink.entry_refusal
 	# "Remember me" (TODO 11.10): the flag only; MMapper keeps what it relays, in memory while it runs (ADR 0170).
 	ports.ui.login_dialog().remember = func(on: bool) -> void:
 		sink.send_package(Protocol.MMAPPER_SESSION_REMEMBER_LOGIN, {"remember": on})
@@ -414,8 +415,8 @@ func setup_link() -> void:
 	ports.ui.account_screen().last_played = profiles_controller.last_played_character
 	ports.ui.account_screen().before_play = profiles_controller.before_account_play
 	# Online Play waits until the world can run (ADR 0209 item 3); the offline list never waits.
-	ports.ui.account_screen().world_ready = ports.map.world_ready
-	ports.ui.account_screen().world_progress = ports.map.start_progress
+	ports.ui.account_screen().entry_refusal = sink.entry_refusal
+	ports.ui.account_screen().enter = sink.send_entry
 	hud.add_popup(ports.ui.account_screen())
 	lifecycle.on_link_state(SessionLifecycle.Stage.CONTROL, on_link_state)
 	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, on_session_state)
@@ -907,7 +908,7 @@ func collecting_changed(mode: String) -> void:
 ## of or learnt a door from. A button that runs a command goes through run_line().
 func submit_typed(text: String) -> void:
 	if not ports.session.remote_echo():
-		sink.send_login(text, true)
+		sink.send_typed_login(text)
 		return
 	# Client commands (#alias, #var ...), Aliases and `;` (TODO 9.7): each resulting line comes back to run_line().
 	commands.run_typed(text)
@@ -1103,7 +1104,6 @@ func on_link_state(state: String) -> void:
 ## observed, too, as the readers have been asked.
 func forget_features() -> void:
 	hud.group_calls().forget()
-	avatar_state.forget()
 	ground_cover.forget()
 	for feature: Node in ports.ui.features:
 		if feature.has_method("forget") and not readers.owns(feature):

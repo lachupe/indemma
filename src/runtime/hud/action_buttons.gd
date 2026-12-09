@@ -393,14 +393,15 @@ func order_cells() -> void:
 		move_child(pair[1] as Node, at)
 		at += 1
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED and cells:
+func repaint() -> void:
+	if cells:
 		for button: Button in buttons.values():
 			cell_style(button, false)
 		for empty: Button in empties:
 			cell_style(empty, true)
 
 func _init(which: String = "skills") -> void:
+	HudStyle.on_theme(self, repaint)
 	kind = which
 	name = "Skills" if which == "skills" else "Commands" if which == EXTRAS else "Spells"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

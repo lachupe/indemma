@@ -93,10 +93,6 @@ class Portrait extends "res://src/runtime/hud/avatar_portrait.gd":
 	func ground_style() -> StyleBox:
 		return HudStyle.soft_panel(HudStyle.ink(self, &"portrait"), 6, 0.0, 0.0)
 
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_THEME_CHANGED:
-			queue_redraw()
-
 ## The hero frame's "flee at once" button (FEAT.512, the user's request of 2026-12-03: "there also needs to be a button and bind to set
 ## wimpy to 999"): a small wimpy glyph after the hit-point track, running FLEE_AT_ONCE through the client's commands
 ## (`run`, CommandRunner.setup() binds it), the same Command a key is bound to in the Keys window (shipped unbound).
@@ -145,6 +141,7 @@ var effects: CharacterEffects
 var state: String = ""
 
 func _init() -> void:
+	HudStyle.on_theme(self, queue_redraw)
 	name = "UnitFrame"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = "Experience not reported yet"
@@ -406,10 +403,6 @@ func level_fits() -> bool:
 	var needed: float = font.get_string_size(shown_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x \
 		+ 4.0 + font.get_string_size(level_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x
 	return needed <= portrait.size.x
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED:
-		queue_redraw()
 
 func _draw() -> void:
 	if hero:
