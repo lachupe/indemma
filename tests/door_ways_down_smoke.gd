@@ -148,12 +148,16 @@ func run() -> void:
 		"The way down from the Ice Mound and back up is climbed: %s, %s" % [app.walker.step_way("60221", "60222"),
 			app.walker.step_way("60222", "60221")])
 
+	var fog: bool = DiscoveryPolicy.of(catalogue).enabled
+	DiscoveryPolicy.of(catalogue).enabled = true
+	DiscoveryPolicy.of(catalogue).visit("12926")
 	await go("12926")
 	var field: MapRoomView = app.window.views["12926"]
 	var darkness: Dictionary = MapPresentation.named_door(catalogue, "12926", "down", catalogue.exits_of("12926").get("down", {}))
 	var described: BakedEdges = BakedEdges.of(catalogue)
-	if MapPresentation.secret_door(darkness) and not DiscoveryPolicy.of(catalogue).way_found(catalogue, "12926", "down") \
-			and (described == null or not described.described("12926", "down")):
+	check_eq(DiscoveryPolicy.of(catalogue).way_unknown(catalogue, "12926", "down"), MapPresentation.secret_door(darkness),
+		"with discovery on, a secret way not found yet is unknown to the game")
+	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, "12926", "down") and (described == null or not described.described("12926", "down")):
 		check(lid_node(field, RoomExits.COVER_NODE) != null and lid_node(field, "DoorLeaf") == null,
 			"12926's hidden way down shows its cover and no leaf until found")
 		covers_opening(field, RoomExits.COVER_NODE)
@@ -165,6 +169,7 @@ func run() -> void:
 			"found, its cover goes at once and its lid lies there")
 		check(field.stair_frames.has("down") and field.stair_frames["down"].is_visible_in_tree() and field.stair_frames["down"].get_child_count() > 0,
 			"found, the way shows whole: its piece and its arrow")
+	DiscoveryPolicy.of(catalogue).enabled = fog
 	covers_opening(field, "DoorLeaf")
 	check(WayLid.set_door_open(field, "down", true, false) or WayLid.door_open(field, "down"), "12926's trapdoor opens")
 	check(str(field.anchors.get("exit:down", {}).get("way", "")) == "stairs", "12926's way down is the edge's stairs")

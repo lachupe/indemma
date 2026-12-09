@@ -37,11 +37,13 @@ tests.test_house_walls_baked on the next bake; a look at the camp (311,-244 to 3
 - 2026-12-09 Diagnosis (after-bake worker): class B (bake side, needs a bake) or a house answer (data); not a stale test. The test and the census did not change; the pieces are new in side_pieces.bin since 06760f44c0. Evidence: data/world/edges.json.gz rows `14415:west|`, `14415:north|`, `14417:west|` (kind closed, coarse town_wall:311.-244.0 / 311.-248.0); docs/tasks/houses/census.py:270-277 (a kit piece of frame 0 on an edge the room owns makes the row "kit walls"); log `<storage>/tmp/hunt/afterbake/py/test_house_walls_baked.py.log`.
 - Not decided here: what a camp's town wall is drawn with. Whether the other town-wall sides the bake now lays stand beside rooms the census does not look at was not checked.
 
+- 2026-12-09 Decision (the Bug Fixes session): a regression of 06760f44c0 to be settled by what those sides showed before, not a design question. Found: the pieces the bake lays on the three sides are the town ring's own models (side_pieces.bin meshes Town_Wall_Stone_Module and Town_Wall_Corner_Tower), the same wall the game drew for the header's `city` sides in the earlier world (no pieces in its side file, the keys in `city`). Nothing new stands there. The fault is the census: docs/tasks/houses/census.py piece_table() called every mesh named "kit:" a building's kit wall; a ring's model (place_walls_census.RING_MESHES, the one list) is the town's wall. Class C. Done on fix/after-bake-faults: piece_table() leaves the ring's models out; tests.test_house_walls_baked is green on today's world.
+
 ## Handoff / resume
 
 Updated: 2026-12-09 Europe/Riga
 Commit: none
-Implemented: nothing (diagnosis only)
+Implemented: the census reads a ring model as the town wall
 Validation: none
-Next action: decide what draws a camp's town wall (sides lane), or answer the two tents in docs/tasks/houses
-Blockers / unverified: whether the game drew the same kit wall there before the landing was not looked at
+Next action: none
+Blockers / unverified: that the game drew the same ring models there before is read from the side files (keys in the old header `city`, ring models now), not from a picture
