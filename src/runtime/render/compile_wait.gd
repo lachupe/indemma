@@ -11,6 +11,7 @@ var quiet_ms: int = -1
 var _clock: WorkerClock = WorkerClock.new()
 var _marker: int = -1
 var _marker_low: int = -1
+var _let_go: PackedInt64Array = []
 var _begun: bool = false
 var _since_ms: int = 0
 var _asked_since: int = 0
@@ -33,7 +34,7 @@ func begun() -> bool:
 
 
 func begin(since_ms: int, asked_since: int, waited_since_ms: int, settle: bool, settle_unasked: bool, quick: bool) -> void:
-	finish()
+	_let_go_markers()
 	_since_ms = since_ms
 	_asked_since = asked_since
 	_waited_since_ms = waited_since_ms
@@ -44,18 +45,19 @@ func begin(since_ms: int, asked_since: int, waited_since_ms: int, settle: bool, 
 	_marker_done_ms = -1
 	marker_ms = -1
 	quiet_ms = -1
-	_marker = Workers.start(_noop, null, true, "CompileWait marker")
-	_marker_low = Workers.start(_noop, null, false, "CompileWait marker (low priority)")
+	_marker = Workers.start(CompileWait._noop, null, true, "CompileWait marker")
+	_marker_low = Workers.start(CompileWait._noop, null, false, "CompileWait marker (low priority)")
 	_begun = true
 
 
 func through(now: int = Time.get_ticks_msec()) -> bool:
+	_collect()
 	if not _begun:
 		return true
 	if _marker >= 0:
 		if not (WorkerThreadPool.is_task_completed(_marker) and WorkerThreadPool.is_task_completed(_marker_low)):
 			return false
-		_finish_markers()
+		_let_go_markers()
 		_marker_done_ms = now
 		marker_ms = now - _waited_since_ms
 		_settle_until_ms = now + (settle_ms(now) if _settle and not _clock.readable() else 0)
@@ -80,21 +82,36 @@ func settle_ms(now: int) -> int:
 
 
 func finish() -> void:
-	_finish_markers()
+	_let_go_markers()
 	_begun = false
+
+
+func markers_out() -> int:
+	return _let_go.size() + (2 if _marker >= 0 else 0)
 
 
 func _compiled() -> bool:
 	return _clock.through() if _quick else _clock.compiled()
 
 
-func _finish_markers() -> void:
+func _let_go_markers() -> void:
 	if _marker >= 0:
-		WorkerThreadPool.wait_for_task_completion(_marker)
-		WorkerThreadPool.wait_for_task_completion(_marker_low)
+		_let_go.append(_marker)
+		_let_go.append(_marker_low)
 		_marker = -1
 		_marker_low = -1
+	_collect()
 
 
-func _noop() -> void:
+func _collect() -> void:
+	var out: PackedInt64Array = []
+	for task: int in _let_go:
+		if WorkerThreadPool.is_task_completed(task):
+			WorkerThreadPool.wait_for_task_completion(task)
+		else:
+			out.append(task)
+	_let_go = out
+
+
+static func _noop() -> void:
 	pass

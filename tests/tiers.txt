@@ -845,5 +845,6 @@ spell_shots_smoke map
 step_sounds_smoke map
 room_acoustics_smoke map
 wall_fade_cone_smoke fast
+main_thread_writes_smoke fast
 ui_sounds_smoke map
 way_kit_places_smoke map
