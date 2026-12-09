@@ -167,5 +167,20 @@ class SoftEdges(unittest.TestCase):
         self.assertGreater(float(soft["open"].max()), 0.5)
 
 
+class TheFile(unittest.TestCase):
+    def test_what_is_written_is_what_is_read_and_bare_tiles_take_no_room(self):
+        window = made_up(9, 40, 40, -4, -4)
+        tiles = {(0, 0): cf.tile(window, 0, 0, noise()), (1, 0): cf.tile(window, 1, 0, noise()), (-3, 7): np.zeros((cf.TILE, cf.TILE, cf.BYTES), np.uint8)}
+        read = cf.unpack_file(cf.pack_file(tiles))
+        self.assertEqual(sorted(read), [(0, 0), (1, 0)])
+        for at in read:
+            self.assertTrue(np.array_equal(read[at], tiles[at]))
+
+    def test_the_bytes_do_not_follow_the_order_tiles_were_made_in(self):
+        window = made_up(9, 40, 40, -4, -4)
+        a, b = cf.tile(window, 0, 0, noise()), cf.tile(window, 1, 0, noise())
+        self.assertEqual(cf.pack_file({(0, 0): a, (1, 0): b}), cf.pack_file({(1, 0): b, (0, 0): a}))
+
+
 if __name__ == "__main__":
     unittest.main()

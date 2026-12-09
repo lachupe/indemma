@@ -1,3 +1,6 @@
+import struct
+import zlib
+
 import numpy as np
 
 from bake import cover_codecs as cc
@@ -409,3 +412,31 @@ def split(points):
         "few": (accents & FEW_BIT) != 0,
         "accent_shares": p[..., ACCENT_SHARES:ACCENT_SHARES + cc.ACCENT_SLOTS] / 255.0,
     }
+
+
+MAGIC = b"GFLD"
+VERSION = 1
+HEAD = "<4sIIII"
+ENTRY = "<iiQI"
+
+
+def pack_file(tiles):
+    held = {at: np.ascontiguousarray(points, np.uint8) for at, points in tiles.items() if np.any(points)}
+    blobs = {at: zlib.compress(points.tobytes(), 9) for at, points in held.items()}
+    at_byte = struct.calcsize(HEAD) + len(blobs) * struct.calcsize(ENTRY)
+    out = [struct.pack(HEAD, MAGIC, VERSION, TILE, BYTES, len(blobs))]
+    for at in sorted(blobs):
+        out.append(struct.pack(ENTRY, at[0], at[1], at_byte, len(blobs[at])))
+        at_byte += len(blobs[at])
+    return b"".join(out + [blobs[at] for at in sorted(blobs)])
+
+
+def unpack_file(data):
+    magic, version, side, width, count = struct.unpack_from(HEAD, data, 0)
+    if magic != MAGIC or version != VERSION:
+        raise ValueError("not a ground field of version %d" % VERSION)
+    tiles = {}
+    for n in range(count):
+        x, s, at_byte, length = struct.unpack_from(ENTRY, data, struct.calcsize(HEAD) + n * struct.calcsize(ENTRY))
+        tiles[(x, s)] = np.frombuffer(zlib.decompress(data[at_byte:at_byte + length]), np.uint8).reshape(side, side, width)
+    return tiles
