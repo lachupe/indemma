@@ -5937,14 +5937,15 @@
   },
   {
    "id": "sound.action",
-   "sees": "which action sound plays and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps",
+   "sees": "which action sound plays and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps. And the interface's own sounds, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds",
    "stage": "game runtime",
    "owner": "src/runtime/audio/step_sounds.gd:step_shot",
-   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds)",
+   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds); ui.* (on); assets/sounds/ui",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd",
-    "src/runtime/bodies/entity_view.gd"
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/audio/ui_sounds.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -5959,10 +5960,11 @@
    ],
    "guards": [
     "tests/step_sounds_smoke.gd",
+    "tests/ui_sounds_smoke.gd",
     "tests/test_sound_catalogue.py",
     "tests/test_sound_levels.py"
    ],
-   "drawn_check": "tests/step_sounds_smoke.gd (cadence from made phases, every listed terrain has its own step and a hoof's, swimmers and waders, sneaking silent, others quieter and dropped when busy; a standing figure has no stride)",
+   "drawn_check": "tests/step_sounds_smoke.gd (cadence from made phases, every listed terrain has its own step and a hoof's, swimmers and waders, sneaking silent, others quieter and dropped when busy; a standing figure has no stride); tests/ui_sounds_smoke.gd (made buttons, a tick box, a tab and a grouped window under a made HUD: each sounds its own, a button outside the HUD none, the switch silences all)",
    "ticket": "FEAT.532",
    "state": "open"
   },

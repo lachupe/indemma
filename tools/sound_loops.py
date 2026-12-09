@@ -16,7 +16,7 @@ QUALITY = '3'
 RATE = '44100'
 LOUDNESS = {'beds': -32.0, 'points': -24.0}
 PEAK = -1.0
-PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0}
+PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0, 'ui': -18.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
 RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
@@ -27,7 +27,8 @@ SCREAM_MOST = 1.0
 SPELL_MOST = 1.5
 STEP_MOST = 0.5
 STROKE_MOST = 0.8
-LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST}
+UI_MOST = 0.6
+LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST}
 ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
 WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
 ORC = OGA + 'orc-voice/unpacked/'
@@ -218,6 +219,17 @@ for _stem, _takes in STEPS.items():
     RECIPES.update(cuts('step', _stem, _takes, most=STEP_MOST))
 for _stem, _takes in STROKES.items():
     RECIPES.update(cuts('step', _stem, _takes, most=STROKE_MOST))
+IFACE = KENNEY + 'interface-sounds/Audio/'
+UI = {
+    'click': [IFACE + 'click_001.ogg', IFACE + 'click_002.ogg'],
+    'toggle': [IFACE + 'switch_002.ogg'],
+    'page': [IFACE + 'scroll_001.ogg', IFACE + 'scroll_003.ogg'],
+    'open': [IFACE + 'open_001.ogg'],
+    'close': [IFACE + 'close_001.ogg'],
+    'alert': [IFACE + 'error_004.ogg'],
+}
+for _stem, _takes in UI.items():
+    RECIPES.update(cuts('ui', _stem, _takes, most=UI_MOST))
 for _stem, _takes in SPELLS.items():
     RECIPES.update(cuts('spell', _stem, _takes))
 for _stem, (_takes, _pitch) in CASTS.items():
