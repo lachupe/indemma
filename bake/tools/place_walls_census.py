@@ -1351,21 +1351,17 @@ def held_shared(path, world, examples=12):
     stones = collections.defaultdict(list)
     for i in np.nonzero((((rec["role"] & 0x80) != 0) | kit) & ~way & (frame == 0))[0]:
         stones[keys[rec["edge"][i]]].append(_Stone(float(x[i]), float(y[i]), rec["w"][i] / 200.0))
-    from bake import side_pieces as sp  # noqa: PLC0415
-    edges = world.get("census_edges") or {}
-    held = dict({k: sp.CITY_DRAWN for k in head.get("city") or () if (edges.get(k) or {}).get("kind") in sp.CITY_LINES}, **(head.get("held") or {}))      # the city's own lines: the city draws them
-    return shared_holds(world["rooms"], world.get("census_edges") or {}, held, stones, ss.drawn_together(world), examples)
+    return shared_holds(world["rooms"], world.get("census_edges") or {}, dict(head.get("held") or {}), stones, ss.drawn_together(world), examples)
 
 
 def shared_holds(rooms, edges, held, stones, together, examples=12):
-    """The keys held for a drawer outside the side pass (side_pieces.OUTSIDE_HELD: a way-in or building model, an instance's icon, a gem; the
-    city's own sides, side_pieces.CITY_DRAWN) whose
+    """The keys held for a drawer outside the side pass (side_pieces.OUTSIDE_HELD: a way-in or building model, an instance's icon, a gem) whose
     stretch another key's closing pieces `stones` {key: [piece]} stand on, drawn together with it (`together`), over more than
     side_stretches.LEAST: the outside drawer and that course both close one stretch, a double the two-key census (one frame at a time) cannot
     see. {"counts": {reason: keys}, "examples": [(held key, reason, laying key, lattice length)]}. The owner rule's number is 0
     (side_stretches.plan()'s `outside`)."""
     from bake import side_pieces as sp, side_stretches as ss  # noqa: PLC0415
-    held = {k: r for k, r in held.items() if r in sp.OUTSIDE_HELD or r == sp.CITY_DRAWN}
+    held = {k: r for k, r in held.items() if r in sp.OUTSIDE_HELD}
     eo = ss.edges_of(edges, dict(stones, **{k: () for k in held}))
     lines = collections.defaultdict(list)
     for k in stones:

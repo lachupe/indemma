@@ -437,73 +437,15 @@ class GemRing(unittest.TestCase):
         self.assertFalse([p for p in hedge if p.y - 16.0 > 5.0 and abs(p.x - 16.0) < 2.0], "the east gate turned to the north")
 
 
-class CityOwnLeafWay(unittest.TestCase):
-    """FIX.933 (Fable, 2026-12-05: "no leaf in nothing; the line's owner lays the seat course"; "the city's own wall lays the course and carries the
-    opening"): a way the city keeps (side_city.own_keys(): a gate in a town's outer edge) whose row hangs a leaf, with no ring and no doorway piece
-    on it, has the course its closure names laid by the city's pass (city_ring.own_ways()) with the way's gap, and that gap is the way's opening;
-    face.wall reads `course:city` there, and only where the city laid something."""
-
-    def setUp(self):
-        from bake import side_kits as sk
-        from tests import test_side_kits as tk
-        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
-
-    def tearDown(self):
-        from bake import side_kits as sk
-        sk.use({"edges": []})
-
-    def stage(self, row=True, **edge):
-        import numpy as np
-        from bake import coarse_bodies as cb
-        from bake import side_compose as sc
-        from bake import side_pieces as sp
-        from tests import test_leaf_seat as ls
-        from tests import test_side_kits as tk
-        rooms = {"a": dict(ls.room(0, 0), terrain="CITY"), "b": ls.room(1, 0)}
-        world = cb.make_world(rooms)
-        world["plates"] = {}
-        way = dict(ls.door_way(), closure_a={"kind": "fence", "door": True}, closure_b={"kind": "fence", "door": True}, **edge)
-        world["way_sides"] = {ls.KEY: ls.leaf_row() if row else dict(ls.leaf_row(), leaf={"kind": "none"})}
-        composed = sc.compose(world, [way])
-        doc = {"sides": composed["sides"], "runs": composed["runs"]}
-        ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
-        result = sp.verify(sp.run(world, [way], doc, ground), world, [way], doc, ground)
-        return result, way, world["way_sides"]
-
-    def test_the_city_lays_its_gates_course_with_the_gap_and_cuts_the_opening(self):
-        from bake import side_pieces as sp
-        from tests import test_leaf_seat as ls
-        result, way, rows = self.stage()
-        self.assertIn(ls.KEY, result["city"], "the gate stays the city's")
-        fk = result["ring"]["apart"][ls.KEY]
-        self.assertTrue(fk.startswith("ring:town/a#"), fk)
-        ps, g = result["pieces"][fk], result["geos"][fk]
-        self.assertTrue(ps, "the city laid the fence its closure names")
-        self.assertTrue(all(p.kind in ("fence", "tuft", "post") for p in ps), {p.kind for p in ps})
-        cut = result["gate_cuts"][ls.KEY]
-        self.assertEqual(cut["shape"], "open")
-        self.assertGreater(cut["height"], 0.0)
-        mid = g.L / 2.0
-        self.assertFalse([p for p in ps if abs(p.u - mid) < 0.5 and p.h > 0.4], "the way's gap stays clear")
-        self.assertTrue(any(p.u < mid for p in ps) and any(p.u > mid for p in ps), "the course either side of the gap")
-        answers, unseated, unlaid = sp.face_walls(result, [], rows, {ls.KEY: way})
-        self.assertEqual(answers[ls.KEY]["faces"]["a"]["wall"], "course:city")
-        self.assertEqual(answers[ls.KEY]["opening"]["width"], cut["width"])
-        self.assertEqual((unseated, unlaid), ([], []))
-        self.assertEqual({t: v for t, v in result["failures"].items() if v}, {})
-
-    def test_a_doorway_piece_or_no_leaf_is_not_laid_by_the_city(self):
-        from tests import test_leaf_seat as ls
-        for kw in ({"row": False}, {"doorway": {"opening": {"width": 2.0, "height": 3.0, "shape": "arch", "depth": 1.4}}}):
-            result, _, _ = self.stage(**kw)
-            self.assertNotIn(ls.KEY, result["gate_cuts"], kw)
-            self.assertFalse([k for k in result["pieces"] if k.startswith("ring:town/a#way")], kw)
+class InterfaceLeafWay(unittest.TestCase):
+    """face_walls() on a city's interface (side_city.interface_keys()): a leaf way there is seated only where the town's ring laid something
+    (`course:city`), never on nothing (T8)."""
 
     def test_a_city_leaf_way_with_nothing_laid_has_no_seat(self):
         # face_walls(): `course:city` for a leaf only where the city laid something; nothing laid is no seat (T8), never a seat in nothing
         from bake import side_pieces as sp
         from tests import test_leaf_seat as ls
-        res = dict(ls.passes(sides={ls.KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}}), city=[ls.KEY])
+        res = dict(ls.passes(sides={ls.KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}}), interface=[ls.KEY])
         answers, unseated, unlaid = sp.face_walls(res, [], {ls.KEY: ls.leaf_row()}, {ls.KEY: ls.door_way()})
         self.assertEqual(answers[ls.KEY]["faces"]["a"]["wall"], "none")
         self.assertEqual(unseated, [(ls.KEY, "a")])

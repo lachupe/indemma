@@ -175,7 +175,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, slot_seed(key, item))
 		if not slot.is_empty() and ((room.bridge and room.deck_front.is_empty() and place_kind != "span" and not bool(item.get("by_hand", false)) \
 				and not PropSlots.on_deck(room, PropSlots.span_slot(room), slot, float(spec.get("footprint", 0.5)))) or (bool(spec.get("closed_only", false)) \
-				and (SidePieces.by_city(catalogue, room.id, int(slot.get("side", -1))) or SidePieces.drawn_in(catalogue, room.id, int(slot.get("side", -1)))))):
+				and (SidePieces.in_interface(catalogue, room.id, int(slot.get("side", -1))) or SidePieces.drawn_in(catalogue, room.id, int(slot.get("side", -1)))))):
 			slot = {}
 			fates[str(item["id"])] = "left out on a bridge's air or a closed side a city or the bake draws"
 		if slot.is_empty():

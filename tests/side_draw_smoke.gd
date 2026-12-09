@@ -318,7 +318,7 @@ func check_lips() -> void:
 		"the pseudo sides are kept out of the edge table's exclusion")
 	check(SidePieces.rooms_of("9:north|7:south") == PackedStringArray(["9", "7"]) and SidePieces.rooms_of("9:north") == PackedStringArray(["9", ""]), "a plain key and one without a bar read")
 	var header := {"schema": 1, "meshes": ["tree", "rock"], "roles": ["core", "hero"], "edges": ["lip:ridge:1.2/4411#0", "lonely", "5:north|6:south", "7:north|8:south", "9:north|10:south"],
-		"inside_only": {}, "city": ["7:north|8:south"], "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
+		"inside_only": {}, "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
 	raw.append_array("SIDP".to_ascii_buffer())
@@ -342,11 +342,10 @@ func check_lips() -> void:
 	check(made.from_raw(raw), "synthetic file reads: " + made.reason)
 	check(made.room_a[0] == "4411" and made.room_b[0] == "" and made.room_a[1] == "lonely" and made.room_b[2] == "6", "the rooms of lip, lonely and plain edges")
 	check(made.draws("lip:ridge:1.2/4411#0") and made.draws("lonely"), "lip and bar-less pieces are closed courses")
-	check(made.city == PackedStringArray(["7:north|8:south"]) and made.interface == PackedStringArray(["9:north|10:south"]), "the header's city and interface lists read")
-	check(not made.draws("7:north|8:south"), "a city's own side keeps its old builders (not counted drawn)")
+	check(made.interface == PackedStringArray(["9:north|10:south"]), "the header's interface list reads")
 	check(made.draws("9:north|10:south"), "the interface beside a city counts drawn with no piece: the old builders stand down")
-	check(made.city_edges.has("7:north|8:south") and made.city_edges.has("9:north|10:south") and not made.city_edges.has("5:north|6:south"),
-		"a city's sides and its interface are the city's to close (SidePieces.by_city(): no hedge prop of the room's words there)")
+	check(made.interface_edges.has("9:north|10:south") and not made.interface_edges.has("7:north|8:south") and not made.interface_edges.has("5:north|6:south"),
+		"a city's interface is nobody's to close (SidePieces.in_interface(): no hedge prop of the room's words there); a city's own side is the bake's")
 	var map := MapCatalogue.new()
 	map.rooms["4411"] = {}
 	DiscoveryPolicy.of(map).enabled = true

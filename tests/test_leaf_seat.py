@@ -57,7 +57,7 @@ class Piece:
 
 def passes(pieces=None, held=None, sides=None, land=(), over_wall=None):
     return {"over_wall": dict(over_wall or {}), "pieces": {k: [Piece(r) for r in rs] for k, rs in (pieces or {}).items()}, "held": dict(held or {}), "sides": dict(sides or {}),
-            "land": list(land), "city": [], "interface": []}
+            "land": list(land), "interface": []}
 
 
 def walls(result, rows=None, edges=None, through=None, framed=(), miniature_rooms=None):

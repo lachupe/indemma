@@ -82,8 +82,6 @@ const STOREY_SLACK: float = 0.3
 ## How deep a piece is drawn at most: as deep as one face of the kit's wall beside it reaches from the side's line
 ## (measured at up to 1.19, CaveKit.WALL_DEPTH * FACE_DEPTH), so that the gate box's 1.4 does not stand proud of it.
 const DEEPEST: float = CaveKit.WALL_DEPTH * CaveKit.FACE_DEPTH
-## How wide the gap is where no piece stands in it: CaveKit.segments()'s.
-const BARE_GAP: float = CaveKit.SEGMENT
 ## The node a piece is built as, in its side's wall group.
 const NODE: String = "WayOpening"
 
@@ -146,19 +144,6 @@ static func mined_by(catalogue: MapCatalogue, id: String, direction: String) -> 
 	var edge: EdgeWay = owner.record(id, direction) if owner != null else null
 	return edge != null and bool(edge.way.get("mine", false))
 
-## The doorway a way through a side that wears a wall kit of its own takes, in the same rock: KitFace.climb_doorway() on the side's edge record
-## (the one chooser, doorway(): the kit's own doorway where it has one, else the family's rock with a hole in it, or the arch in worked stone),
-## as CaveKit.way_source() makes it: {} where the side's answer is none, or for a side with no kit of its own, where the way kit's own piece
-## (choose()) stands in the gap instead.
-static func doorway_piece(view: MapRoomView, side: int) -> Dictionary:
-	if side >= view.side_kits.size() or str(view.side_kits[side]).is_empty():
-		return {}
-	var doorway: Dictionary = view.side_record(side).get("climb_doorway", {})
-	var source: Dictionary = CaveKit.way_source(doorway)
-	if not source.is_empty():
-		source["file"] = str(doorway.get("file", ""))      # whose opening the door hung in it shuts (DoorArch, WayOpening)
-	return source
-
 ## The piece for a way through a wall, or "" for the bare gap. Pure:
 ## - `family`: what the wall is built of (WallKits.packs()): dressed stone takes the arch; natural rock the rest;
 ## - `mined`: the bake called the higher room a mine's (way `mine`): the timbered opening;
@@ -191,111 +176,6 @@ static func along_side(view: MapRoomView, side: int, along: float) -> float:
 	var normal: Vector3 = view.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	return (Vector3(along, 0.0, 0.0) if side % 2 == 1 else Vector3(0.0, 0.0, -along)).dot(tangent)
-
-## What stands where `way` (through()) climbs through `side`, a wall of `family`: {"piece", "gap", "at"}: the piece
-## ("" for the bare gap); the gap in the wall, its middle along the side's tangent and its width
-## (CaveKit.segments_about()); and where the middle of the opening stands along the tangent. The opening stands where
-## the way crosses the side, moved only as far as keeps the piece within the side.
-static func plan(view: MapRoomView, side: int, family: String, way: Dictionary) -> Dictionary:
-	var normal: Vector3 = view.normals[side]
-	var tangent := Vector3(-normal.z, 0.0, normal.x)
-	var half: float = Grid.SIZE * 0.5
-	# A side dressed in a wall kit of its own takes a doorway in the same rock in the gap rather than the way kit's
-	# plain rock, timber or stone (which would clash with the kit): the kit's own archway where it has one, else the
-	# family's rock with a hole in it. The rock wall and the way's stairs are untouched; only the gap is finished
-	# (the user, 2026-10-12: "the same rock wall, the same stairs, but just a door or a doorway").
-	var doorway: Dictionary = doorway_piece(view, side)
-	if not doorway.is_empty():
-		var doorway_mesh: Mesh = CaveKit.doorway_mesh(doorway)
-		var doorway_width: float = doorway_mesh.get_aabb().size.x if doorway_mesh != null else BARE_GAP
-		var doorway_box: float = clampf(along_side(view, side, float(way.get("along", 0.0))),
-			-half + doorway_width * 0.5, half - doorway_width * 0.5)
-		return {"piece": str(doorway["piece"]), "gap": Vector2(doorway_box, doorway_width), "at": doorway_box,
-			"doorway": true, "kit": str(doorway["kit"]), "family": str(doorway["family"]), "file": str(doorway["file"]), "door": str(way.get("door", "")),
-			"secret": bool(way.get("secret", false))}
-	var piece: String = choose(family, bool(way.get("mine", false)),
-		float(way.get("rise", 0.0)), bool(way.get("on_face", false)), float(way.get("width", 0.0)))
-	if not piece.is_empty() and CaveKit.way_mesh(piece) == null:
-		piece = ""
-	var facts: Dictionary = FACTS.get(piece, {})
-	var width: float = float(facts.get("width", BARE_GAP))
-	# The box's middle lies `shift` back along the piece's own +X from the opening's.
-	var off: float = -float(facts.get("shift", 0.0)) * (Basis(Vector3.UP, yaw_of(view, side)) * Vector3.RIGHT).dot(tangent)
-	var box: float = clampf(along_side(view, side, float(way.get("along", 0.0))) + off, -half + width * 0.5, half - width * 0.5)
-	return {"piece": piece, "gap": Vector2(box, width), "at": box - off}
-
-## Stands the planned piece (plan()) in `surface`, the side's wall group, after the walls of a face were stretched
-## (RoomSides.build_side()): on the higher of the two floors and wholly behind the side's line, on the higher room's
-## ground, so that nothing of it hangs over the lower room and its lower-room face is flush with the face the way
-## climbs; the cleft from the lower floor, astride the line. `step` is ElevationRead.across() of the side. Null where
-## there is no piece.
-static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, planned: Dictionary, step: Dictionary) -> MeshInstance3D:
-	var piece: String = str(planned.get("piece", ""))
-	var doorway: bool = bool(planned.get("doorway", false))
-	var family: String = str(planned.get("family", ""))
-	var kit: String = str(planned.get("kit", ""))
-	var mesh: Mesh = CaveKit.doorway_mesh(planned) if doorway else (CaveKit.way_mesh(piece) if not piece.is_empty() else null)
-	if mesh == null:
-		return null
-	var facts: Dictionary = FACTS.get(piece, {})
-	var rise: float = float(step.get("rise", 0.0))
-	var normal: Vector3 = view.normals[side]
-	var tangent := Vector3(-normal.z, 0.0, normal.x)
-	var lower: bool = bool(facts.get("lower", false))
-	var box: AABB = mesh.get_aabb()
-	var turn := Basis(Vector3.UP, yaw_of(view, side))
-	var opening: Vector3 = plane + tangent * float(planned["at"])
-	var middle: Vector3 = opening
-	if lower:
-		middle.y += minf(0.0, rise)
-	else:
-		middle.y += maxf(0.0, rise) + float(facts.get("raised", 0.0))
-		middle += (normal if rise > 0.0 else -normal) * box.size.z * 0.5
-	# Where the opening's foot stands, for anything hung in it (a door leaf): its middle along the side, on the floor.
-	var standing: Vector3 = opening
-	standing.y += minf(0.0, rise) if lower else maxf(0.0, rise) + float(facts.get("raised", 0.0))
-	# The doorway of a kit side is drawn in the room's own rock as its walls are; the way kit's piece in the walls'
-	# rock (or its own colours, the timber).
-	var material: ShaderMaterial
-	if doorway:
-		material = view.kit_material(mesh)
-	else:
-		var source := mesh.surface_get_material(0) as StandardMaterial3D
-		material = Palette.shade(source, WallKits.OWN_COLOUR, 1.0) if bool(facts.get("own", false)) \
-			else view.wall_rock_material(mesh, 0, family_of(piece))
-	var deep: float = minf(1.0, DEEPEST / maxf(box.size.z, 0.01))
-	var node := MeshInstance3D.new()
-	node.name = NODE
-	node.mesh = mesh
-	node.basis = turn * Basis.from_scale(Vector3(1.0, 1.0, deep))
-	if not lower:
-		middle -= (normal if rise > 0.0 else -normal) * box.size.z * (1.0 - deep) * 0.5
-	node.position = middle - node.basis * Vector3(float(facts.get("shift", 0.0)), box.position.y, box.get_center().z)
-	node.material_override = material
-	node.set_meta("opaque_material", material)
-	node.set_meta("way_piece", piece)
-	surface.add_child(node)
-	# A door the way's own exit names (the rocks over the Collapsed Mineshaft) hangs in the doorway, as a side's door
-	# hangs its own.
-	if doorway and not str(planned.get("door", "")).is_empty():
-		hang_way_door(view, surface, node, side, rise, standing, turn, str(planned.get("file", "")), kit,
-			str(planned.get("door", "")), bool(planned.get("secret", false)), str(planned.get("door_room", "")), str(planned.get("door_dir", "")))
-	# The backing: one mesh in the wall group itself, since only the group's own pieces fade with it (Chamber.wall_meshes()).
-	var blocks: Array = facts.get("backing", [])
-	if not blocks.is_empty():
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for entry: Array in blocks:
-			var shape := ShapeLibrary.make_box(entry[1])
-			GpuReadback.append(tool, shape, 0, Transform3D(Basis.IDENTITY, entry[0]))
-		var backing := MeshInstance3D.new()
-		backing.name = "WayBacking"
-		backing.mesh = tool.commit()
-		backing.transform = node.transform
-		backing.material_override = material
-		backing.set_meta("opaque_material", material)
-		surface.add_child(backing)
-	return node
 
 ## The lid of the door room `room` leaves by `direction` (up or down), as its edge holds it with its baked leaf (BakedEdges.lid_on()); {} once the room is built.
 static func lid_on(view: MapRoomView, room: String, direction: String) -> Dictionary:

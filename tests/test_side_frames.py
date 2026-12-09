@@ -134,7 +134,7 @@ class Frames(unittest.TestCase):
         self.assertEqual(sf.failures(framed), [])
         for f in framed:
             r = f["result"]
-            listed = set(r["city"]) | set(r["interface"]) | set(r["held"]) | set(r.get("open_ways") or ())
+            listed = set(r["interface"]) | set(r["held"]) | set(r.get("open_ways") or ())
             for key in r["course"]:
                 self.assertTrue(r["pieces"].get(key) or key in listed or (r["composed"].get(key) or {}).get("reason"), key)     # FIX.799 E4: pieces, a hold, or its own reason; never "left to the room"
         self.assertEqual(sum(len(f["result"]["course"]) for f in framed), len(table["edges"]))
@@ -548,8 +548,7 @@ class KitWalls(unittest.TestCase):
 
     def test_a_buildings_wall_and_way_beside_a_city_room_are_laid(self):
         # S4b B11: the city's margin (nothing drawn beside its walls) never takes a building's kit wall (Angmar's Ceremonial Hall stood with no
-        # south wall). S4b B6: a way through a CITY room's kit wall is laid as any other (the city keeps only its outer walls, gates and
-        # entrances, side_city.own_keys()); listed the city's only where the land's pass says so (`city`)
+        # south wall). S4b B6: a way through a CITY room's kit wall is laid as any other (every side of a city is the bake's)
         table, facts = house_frame()
         facts["h0r1"] = fact("CITY")
         key = "h0r0:east|h0r1:west"
@@ -557,7 +556,7 @@ class KitWalls(unittest.TestCase):
         framed = laid(table, facts)
         r = framed[0]["result"]
         self.assertEqual(sf.failures(framed), [])
-        self.assertNotIn(key, r["city"])
+        self.assertNotIn(key, r["interface"])
         self.assertEqual(len([p for p in kit_pieces(framed)[key] if p.role == "kit_door"]), 1)
         for near in ("h0r0:north|", "h0r2:east|"):
             self.assertIn(near, kit_pieces(framed))

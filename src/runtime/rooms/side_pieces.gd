@@ -11,13 +11,11 @@ var loaded: bool = false
 var meshes: PackedStringArray = []
 var roles: PackedStringArray = []
 var edges: PackedStringArray = []
-var city: PackedStringArray = []
 var interface: PackedStringArray = []
 var land_edges: PackedStringArray = []
 var held: Dictionary = {}
 var over_wall: Dictionary = {}
-var city_edges: Dictionary[String, bool] = {}
-var city_own: Dictionary[String, bool] = {}
+var interface_edges: Dictionary[String, bool] = {}
 var edge_index: Dictionary[String, int] = {}
 var closed: PackedByteArray = PackedByteArray()
 var joined: PackedByteArray = PackedByteArray()
@@ -59,7 +57,7 @@ static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 		var edge: EdgeWay = ways.record(first.get_slice(":", 0), first.get_slice(":", 1))
 		if edge == null or not (edge.kind in DRAWN_KINDS or made.kit_edges[made.edge_index[key]] == 1 or made.entrances.has(key)):
 			made.exclude(key)
-		elif catalogue != null and not edge.kind in [EdgeWay.OPENING, EdgeWay.DRAWN] and not made.city_edges.has(key) \
+		elif catalogue != null and not edge.kind in [EdgeWay.OPENING, EdgeWay.DRAWN] and not made.interface_edges.has(key) \
 				and made.closed[made.edge_index[key]] != 1 \
 				and (off_land(catalogue, made.room_a[made.edge_index[key]], laid) or off_land(catalogue, made.room_b[made.edge_index[key]], laid)):
 			made.exclude(key)
@@ -117,17 +115,17 @@ static func drawn_in(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.drawn_side(ways, id, side)
 
-static func by_city(catalogue: MapCatalogue, id: String, side: int) -> bool:
+static func in_interface(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	if pieces == null or side < 0 or side >= Grid.SIDES.size():
 		return false
 	var edge: EdgeWay = ways.record(id, Grid.SIDES[side])
-	return edge != null and pieces.city_edges.has(edge.key)
+	return edge != null and pieces.interface_edges.has(edge.key)
 
 var room_drawn := PackedStringArray()
 
-const DRAWERS: PackedStringArray = ["shell", "bake", "city", "open", "way_in", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
+const DRAWERS: PackedStringArray = ["shell", "bake", "interface", "open", "way_in", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
 
 static func drawer_of(catalogue: MapCatalogue, id: String, side: int) -> String:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
@@ -138,8 +136,8 @@ static func drawer_of(catalogue: MapCatalogue, id: String, side: int) -> String:
 	var listed: bool = pieces.edge_index.has(key)
 	if listed and pieces.shell_edge(CaveShellFile.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id))):
 		return "shell"
-	if listed and pieces.city_edges.has(key):
-		return "city"
+	if listed and pieces.interface_edges.has(key):
+		return "interface"
 	if listed and str(pieces.held.get(key, "")) in pieces.room_drawn:
 		return str(pieces.held[key])
 	if listed and pieces.draws(key):
@@ -186,14 +184,6 @@ static func taken_off_with(catalogue: MapCatalogue, rooms: Array[String]) -> Pac
 			if not other in rooms and not other in found:
 				found.append(other)
 	return found
-
-static func city_draws(catalogue: MapCatalogue, id: String, side: int) -> bool:
-	var ways: BakedEdges = BakedEdges.of(catalogue)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	if pieces == null or side < 0 or side >= Grid.SIDES.size():
-		return false
-	var key: String = pieces.key_of(ways, id, side)
-	return not key.is_empty() and pieces.city_own.has(key) and not pieces.tower_ways.has(key)
 
 static func place_of(catalogue: MapCatalogue, id: String, on_layout: MapLayout = null) -> String:
 	var layout: MapLayout = on_layout if on_layout != null else catalogue.layout
@@ -341,14 +331,10 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	tower_ways.clear()
 	for key: Variant in header.get("tower_ways", []):
 		tower_ways[str(key)] = true
-	city = PackedStringArray(header.get("city", []))
 	interface = PackedStringArray(header.get("interface", []))
-	city_edges.clear()
-	city_own.clear()
-	for key: String in city + interface:
-		city_edges[key] = true
-	for key: String in city:
-		city_own[key] = true
+	interface_edges.clear()
+	for key: String in interface:
+		interface_edges[key] = true
 	tiles.clear()
 	frame_tiles.clear()
 	frames = PackedStringArray(header.get("frames", [""]))
@@ -388,8 +374,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 		if not str(held[key]) in room_drawn:
 			shown_elsewhere.append(str(key))
 	_mark_closed(land_edges + interface + shown_elsewhere)
-	for key: String in city:
-		exclude(key)
 	loaded = true
 	reason = ""
 	load_ms = Time.get_ticks_msec() - began

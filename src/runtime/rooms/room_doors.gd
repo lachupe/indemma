@@ -60,18 +60,6 @@ static func open_to_footprint(view: MapRoomView, catalogue: MapCatalogue, overla
 		return
 	boundary["kind"] = "none"
 
-## Where along a side a door on open ground stands (build_boundary()): the middle, or four and a half
-## units to either side where a way up or down stands in the middle there -- two slots besides the
-## middle, so a door and a stair are not built into each other.
-static func door_slot(view: MapRoomView, side: int) -> float:
-	var normal: Vector3 = view.normals[side]
-	var along: Vector3 = Vector3(0, 0, 1) if side % 2 == 0 else Vector3(1, 0, 0)
-	for slot: float in [0.0, 4.5, -4.5]:
-		var point: Vector3 = normal * (Grid.SIZE * 0.5 - 1.0) + along * slot
-		if not RoomExits.in_stairwell(view, point, 1.4):
-			return slot
-	return 0.0
-
 ## The edge's door on a side of the room being built (BakedEdges.door_on(), through the build's RoomBuild): what the room's own build
 ## (RoomSides) decides by, a side's family and whether its leaf is a piece of the wall. {} where the view has no build. Not a drawer's
 ## read: a WayObject's looks read only the way's row (FIX.794 slice 2f).
