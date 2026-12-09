@@ -31,6 +31,19 @@ class ReadingsSound(unittest.TestCase):
         self.assertEqual(rs.bed_of(reading('g', landform='summit')), 'bed.mountain')
         self.assertEqual(rs.bed_of(reading('h')), 'bed.field')
 
+    def test_one_sound_is_heard_once(self):
+        smithy = [('place', 'kind', 'smithy', 'stated')]
+        with tempfile.TemporaryDirectory() as root:
+            folder = os.path.join(root, rs.READINGS)
+            os.makedirs(folder)
+            with gzip.open(os.path.join(folder, 'a.jsonl.gz'), 'wt') as fh:
+                for made in (reading('mume:1', features=smithy + [('ambience', 'sound', {'source': 'forge', 'side': 'south', 'loudness': 'loud'}, 'stated')]),
+                             reading('mume:2', features=smithy)):
+                    fh.write(json.dumps(made) + '\n')
+            made = rs.table(rs.reading_files(root))
+        self.assertEqual([row[0] for row in made['points']['mume:1']], ['pt.forge'])
+        self.assertEqual(made['places'], {'mume:2': 'place.smithy'})
+
     def test_table(self):
         with tempfile.TemporaryDirectory() as root:
             folder = os.path.join(root, rs.READINGS)

@@ -154,7 +154,7 @@ func speak(moment: String, mob: String, figure: EntityView, involved: int) -> vo
 	if shot != null and shots.play(shot):
 		mobs.spoken(mob, now())
 
-static func voice_of(played: Dictionary) -> String:
+static func own_voice(played: Dictionary) -> String:
 	var sex: String = WOMAN if TypedRead.text(played, "sex") == "female" else MAN
 	var side: String = TypedRead.text(played, "side")
 	return sex if side.is_empty() else sex + SoundCatalogue.PART + side
@@ -164,7 +164,7 @@ static func cry_due(hard: bool, since_cry: float) -> bool:
 
 func cry_shot(hard: bool) -> ShotVoices.Shot:
 	var played: Dictionary = profile.call()
-	return shot_on((SCREAM if hard else CRY) + SoundCatalogue.PART + voice_of(played), YOURS)
+	return shot_on((SCREAM if hard else CRY) + SoundCatalogue.PART + own_voice(played), YOURS)
 
 func cry(hard: bool) -> void:
 	if not cry_due(hard, now() - cried):

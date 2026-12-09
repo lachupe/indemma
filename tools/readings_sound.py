@@ -63,6 +63,7 @@ SOURCES = {
 }
 HOWLERS = ('wolf', 'wolves', 'warg', 'baying', 'growl')
 PLACES = {'mill': 'pt.creaking', 'windmill': 'pt.creaking'}
+SAME_SOUND = {'place.smithy': 'pt.forge', 'place.inn': 'pt.tavern'}
 FIRES = ('fire', 'hearth', 'brazier')
 COLD = ('cold', 'dead', 'ash', 'ashes', 'old', 'burnt', 'charred', 'remains', 'extinguished')
 LEFT = {'abandoned', 'ruined', 'ruin', 'ruins', 'deserted', 'forsaken', 'burnt', 'collapsed', 'empty', 'old',
@@ -330,6 +331,8 @@ def table(paths, groups=None):
             for row in heard:
                 if all(old[0] != row[0] for old in have):
                     have.append(row)
+    places = {key: place for key, place in places.items()
+              if all(row[0] != SAME_SOUND.get(place) for row in points.get(key, []))}
     return {'inputs': inputs, 'default': DEFAULT, 'terrain': dict(TERRAIN), 'rooms': dict(sorted(rooms.items())),
             'points': dict(sorted(points.items())), 'places': dict(sorted(places.items()))}
 
