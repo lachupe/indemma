@@ -104,7 +104,10 @@ func run() -> void:
 
 	view = built(map, overlay, silent)
 	way = hung(view, doors)
-	check(way.shown == WayObject.COVER, "A hidden door stands covered until found (%s)" % way.shown)
+	check(way.shown == WayObject.LEAF, "Discovery off: a hidden door is known, its leaf stands, no cover (%s)" % way.shown)
+	DiscoveryPolicy.of(map).enabled = true
+	way.refresh()
+	check(way.shown == WayObject.COVER, "Discovery on: a hidden door stands covered until found (%s)" % way.shown)
 	DiscoveryPolicy.of(map).learn(silent, "east")
 	check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null, "and found, shows a leaf and no cover (%s)" % way.shown)
 	check(not WayFixture.pieces(way).is_empty() and made_meta(way) != "wall" and str(EdgeWays.door_on(map, BakedFixture.baking(overlay), silent, EAST).get("leaf", "")) != "slab",

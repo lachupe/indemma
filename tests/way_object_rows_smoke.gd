@@ -56,6 +56,7 @@ func run() -> void:
 		var key: String = secrets[i]
 		var row: Dictionary = records.side_rows[key]
 		var catalogue := MapCatalogue.new()
+		DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
 		var ways: Array[WayObject] = []
 		for f: String in (row["faces"] as Dictionary):
 			var way: WayObject = WayObject.make(row, f)
