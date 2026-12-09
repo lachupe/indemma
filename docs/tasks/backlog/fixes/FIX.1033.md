@@ -33,12 +33,14 @@ tests.test_leaf_seat (the made rows), tests.test_door_fit, tests.test_way_sides_
 - 1 and 2 fixed on fix/after-bake-bake (NEEDS BAKE): YARD_BOARDS holds field_gate; yard_gate() gives the opening of a gate that is not kept the side stage's open-to-the-top form (CUT_SHAPES, "a cut the side stage makes is never an arch"). Replayed over today's rows (yard_gate() over every row in a yard course): misfits 81 -> 7, tall leaves 17 -> 0.
 - 3 is a design conflict inside 7896a22ce6: tests/test_leaf_seat.py asks the kept timber gate to be no taller than the posts, the door-fit rule (the user, 2026-12-05: "the door form has to pass") forbids a model out of its aspect. Either the kept gate keeps its own height (and the yard test excludes it), or a timber gate in a stone yard is the field gate too. Until decided the misfits are 7 against the ceiling 6, which does not rise.
 - Not looked at: a kit's arched gate frame (frame kind kit_gate) left standing on a row whose leaf became a low field gate (108329 west, wallkits/elven/gate-open).
+- 2026-12-10 Fault 3 decided and built (Fable's, the user away): before 2026-12-09 a timber gate in a dry-stone wall was its own model at its own size (2.95 x 3.5; the earlier world kept at <storage>/store-kept/20261209-221233-before-pull), which is decision 8's "keeps its own leaves in a wall of stone"; yard_gate() squashed the model to the posts' 1.4. way_records.keeps_leaves() now keeps such a gate out of yard_gate() altogether: kind, size and opening stay. tests/test_leaf_seat.py says so (the made rows; the world line leaves kept gates out).
+
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: faults 1 and 2 on fix/after-bake-bake, unbaked
-Validation: none on a bake
-Next action: decide fault 3; bake
-Blockers / unverified: fault 3 keeps tests.test_door_fit one over its ceiling after the bake; the replay is not a bake
+Updated: 2026-12-10 Europe/Riga
+Commit: fix/after-bake-bake
+Implemented: all three faults, unbaked
+Validation: tests.test_leaf_seat made rows green; its world line and tests.test_door_fit red until the bake
+Next action: the bake; then tests.test_door_fit (at or under 6), tests.test_leaf_seat, tests.test_way_sides_carried
+Blockers / unverified: no bake; that an opening "open" to the top draws well under a field gate was not looked at; two of the seven kept gates were the kit's arched leaf before 12-09 (112791 east, 17709 south) and are timber gates by another change of that day, not followed
