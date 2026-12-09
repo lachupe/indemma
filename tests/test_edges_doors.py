@@ -311,12 +311,12 @@ class TheArchOfARecord(unittest.TestCase):
         for housed in ("1", "2"):
             step = world(OPEN_PAIR, PAIR, said={"1": "A stone archway leads east."})
             piece(step, housed).update(stands=True, house=[housed])
-            with mock.patch.object(doors.house_models, "building_model", lambda w, rid: "a model"):
+            with mock.patch.object(doors.house_models, "standing_model", lambda w, rid: "a model"):
                 self.assertNotIn("arch", emitted(step)["1:east|2:west"], housed)
 
     def test_a_room_the_layout_stands_no_house_on_keeps_its_arch(self):
         step = world(OPEN_PAIR, PAIR, said={"1": "A stone archway leads east."})
-        with mock.patch.object(doors.house_models, "building_model", lambda w, rid: "a model"):
+        with mock.patch.object(doors.house_models, "standing_model", lambda w, rid: "a model"):
             self.assertIn("arch", emitted(step)["1:east|2:west"])
 
     def test_a_hobbits_hill_is_a_house_with_no_model_of_its_own(self):
@@ -431,7 +431,7 @@ class TheWayOfALegendHome(unittest.TestCase):
         self.assertFalse(emitted(self.home(said={"2": "An open doorway leads north."}))["1:east|2:west"]["home"]["doorway"])
 
     def test_the_homes_house_is_a_model_only_where_the_layout_stands_a_legend_house_with_one(self):
-        with mock.patch.object(doors.house_models, "building_model", lambda w, rid: "a model"):
+        with mock.patch.object(doors.house_models, "standing_model", lambda w, rid: "a model"):
             stood = self.home(stands=True, house=["2"], own_space={"space": "space:home", "legend_house": True})
             self.assertEqual(emitted(stood)["1:east|2:west"]["home"]["house"], "model")
             for lacking in ({"stands": False, "house": []}, {"own_space": {"space": "space:home", "legend_house": False}}):

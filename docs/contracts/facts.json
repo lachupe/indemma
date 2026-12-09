@@ -5392,7 +5392,7 @@
   },
   {
    "id": "house.front",
-   "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\") The record's rooms are the one building under one model instance (folded from building.rooms, FIX.934 slice 3): every room of it stands under the model (edges.json.gz#models, EdgeTable.building_models()), a kit wall under it shows from its own building's rooms with the model taken off (side_small.building_of(), the header's `inside_only`: a party wall from both houses, never a neighbour's walls round its standing model, FIX.768), and the land is levelled under it as one pad turned to its front (bake/house_pads.py)",
+   "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\") The record's rooms are the one building under one model instance (folded from building.rooms, FIX.934 slice 3): every room of it stands under the model (edges.json.gz#models, EdgeTable.building_models()), a kit wall under it shows from its own building's rooms with the model taken off (side_small.building_of(), the header's `inside_only`: a party wall from both houses, never a neighbour's walls round its standing model, FIX.768), and the land is levelled under it as one pad turned to its front (bake/house_pads.py). The model that stands is the one chooser's (bake/sides/door_models.py standing(), MAPEDIT.1408 \"the hut to the north has no exit south. We need another model\", 1402, 1382): the asked model (building_model(): the census's, the in-place look's, a Dunland hut) stands only where it offers a doorway (data/model_doors.json `doorways`, tools/model_doors.py) on every side its house has an exit out, as it faces or turned to another of its exits, else a model of its family that does, else none and the house is built of its kit walls; a hand's own model (data/overlays/layout_hand.json) stands as named (ADR 0216)",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "bake/edges/houses.py:record_of",
    "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/model_doors.py Faces (the model face a way meets, and so its drawer, bake/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front; every room of every record is in edges.json.gz#models (EdgeTable.building_models()); bake/side_small.py building_of() keys each room by its record's first room (data/world/side_pieces.bin header inside_only); bake/surface_io.py edge_houses() hands the records to bake/house_pads.py lay() (surface.json house_pads)",
@@ -5419,6 +5419,19 @@
     }
    ],
    "forbid": [
+    {
+     "pattern": "\\bbuilding_model\\(",
+     "paths": [
+      "bake/*.py",
+      "bake/edges/*.py",
+      "bake/room_facts/*.py"
+     ],
+     "allow": [
+      "bake/sides/door_models.py"
+     ],
+     "known": [],
+     "removed_by": "hunt/ways 2026-12-09: the asked model is door_models' own; every reader takes the model that stands (door_models.standing(), standing_model())"
+    },
     {
      "pattern": "\\bdef house_front\\(|\\bUNSURE\\b|\"unsure\"",
      "paths": [

@@ -247,11 +247,7 @@ def way_reading(step, rid, side):
 
 
 def standing_model(step, rid):
-    for room in step.layout.house(rid):
-        model = house_models.building_model(step, room)
-        if model:
-            return model
-    return ""
+    return house_models.standing_model(step, rid) if step.layout.house(rid) else ""
 
 
 def house_stands(step, rooms):

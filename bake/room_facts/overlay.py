@@ -12,6 +12,8 @@ from bake.spaces import found_read
 
 FOUND = "data/overlays/found.json"
 PROPS = "data/overlays/props.json.gz"
+HAND = "data/overlays/layout_hand.json"
+HOUSE_MODEL_BY_HAND = "house_model_by_hand"
 DEFAULTS = (FOUND, "data/overlays/regions.json", "data/overlays/pandora_seed.json", "data/overlays/relief_climbs.json",
             "data/overlays/relief_scale.json", "data/overlays/readings_sides.json", PROPS, "data/overlays/readings_water.json",
             "data/overlays/readings_skies.json", "data/overlays/readings_places.json", "data/overlays/readings_light.json",
@@ -221,6 +223,9 @@ class Overlay:
                 continue
             bind_rooms(candidate, catalogue)
             layer(data, candidate)
+            for rid, line in candidate["rooms"].items():
+                if isinstance(line, dict) and "house_model" in line:
+                    data["rooms"][rid][HOUSE_MODEL_BY_HAND] = rel == HAND
         return cls(data, found)
 
     def rooms(self):

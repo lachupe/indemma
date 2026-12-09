@@ -37,6 +37,11 @@ def key_of(file):
     return name[:-4] if name.endswith(".glb") else name
 
 
+def doorways(file):
+    """The faces of model `file` that offer a way through (the table's `doorways`, tools/model_doors.py)."""
+    return (table().get(key_of(file)) or {}).get("doorways") or []
+
+
 def model_face(front_side, side):
     """The model's face (tools/model_doors.FACES) a way out of its room on `side` meets, the model's front toward `front_side`."""
     if side == front_side:
