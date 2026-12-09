@@ -234,6 +234,8 @@ static func encode(direction: String, place: Dictionary, kept: Array[Rect2] = []
 		row["support"] = place["support"]
 	if place.has("climbed"):
 		row["climbed"] = str(place["climbed"])
+	if place.has("column"):
+		row["column"] = str(place["column"])
 	row["ground"] = place.has("ground_way")
 	row["arrow"] = WayShape.arrow_only(place)
 	row["hand"] = bool(place.get("by_hand", false))
