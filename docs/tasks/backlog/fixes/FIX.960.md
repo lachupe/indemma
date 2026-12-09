@@ -1,11 +1,15 @@
 ---
 id: "FIX.960"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "38313d4a5dc6 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.960 (no pictures)"
+prove_by: "door_ways_down_smoke,front_stairs_smoke,test_front_stairs.py"
 ---
 
 # FIX.960 — 13065 Below a Crumbling Tower: its way down to 13066 is planned off the land (door_ways_down red on main)
