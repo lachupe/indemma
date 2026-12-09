@@ -207,6 +207,7 @@ STEP_CODE = {
         "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint_stage",)),
+    "cover_field": StepCode(("bake.cover_field",)),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
     "surface": StepCode(CODE["world"], CODE_STOP["world"]),
     "mountain": StepCode(("bake.mountain",)),
@@ -328,6 +329,7 @@ OUTPUTS = {
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
     "cover.bin": ("world", True),               # the land cover map (bake/cover_stage.py, FEAT.290): the land shader's ground kinds a cell
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
+    "ground_field.bin": ("world", True),
     "found_land.json": ("world", True),         # the placement answers on this bake's land (BAKE.16 step 1): written after the bake by the
                                                 # found tool's `land` verb (release.sh), then the manifest again; read by MapOverlay.found_land
     "layout.json": ("bake", False),

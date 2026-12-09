@@ -1,3 +1,4 @@
+import multiprocessing
 import struct
 import zlib
 
@@ -5,6 +6,8 @@ import numpy as np
 
 from bake import cover_codecs as cc
 from bake import grid
+from bake import tile_pieces
+from bake.tile_pieces import digest_of
 
 CELL = int(grid.CELL_UNITS)
 TILE_CELLS = 16
@@ -411,15 +414,29 @@ HEAD = "<4sIIII"
 ENTRY = "<iiQI"
 
 
+LAYERS = BYTES // 4
+
+
+def blob_of(points):
+    points = np.asarray(points, np.uint8)
+    if not np.any(points):
+        return b""
+    side = points.shape[0]
+    return zlib.compress(np.ascontiguousarray(points.reshape(side, side, LAYERS, 4).transpose(2, 0, 1, 3)).tobytes(), 9)
+
+
+def pack_blobs(blobs):
+    held = {at: blob for at, blob in blobs.items() if blob}
+    at_byte = struct.calcsize(HEAD) + len(held) * struct.calcsize(ENTRY)
+    out = [struct.pack(HEAD, MAGIC, VERSION, TILE, BYTES, len(held))]
+    for at in sorted(held):
+        out.append(struct.pack(ENTRY, at[0], at[1], at_byte, len(held[at])))
+        at_byte += len(held[at])
+    return b"".join(out + [held[at] for at in sorted(held)])
+
+
 def pack_file(tiles):
-    held = {at: np.ascontiguousarray(points, np.uint8) for at, points in tiles.items() if np.any(points)}
-    blobs = {at: zlib.compress(points.tobytes(), 9) for at, points in held.items()}
-    at_byte = struct.calcsize(HEAD) + len(blobs) * struct.calcsize(ENTRY)
-    out = [struct.pack(HEAD, MAGIC, VERSION, TILE, BYTES, len(blobs))]
-    for at in sorted(blobs):
-        out.append(struct.pack(ENTRY, at[0], at[1], at_byte, len(blobs[at])))
-        at_byte += len(blobs[at])
-    return b"".join(out + [blobs[at] for at in sorted(blobs)])
+    return pack_blobs({at: blob_of(points) for at, points in tiles.items()})
 
 
 def unpack_file(data):
@@ -429,5 +446,67 @@ def unpack_file(data):
     tiles = {}
     for n in range(count):
         x, s, at_byte, length = struct.unpack_from(ENTRY, data, struct.calcsize(HEAD) + n * struct.calcsize(ENTRY))
-        tiles[(x, s)] = np.frombuffer(zlib.decompress(data[at_byte:at_byte + length]), np.uint8).reshape(side, side, width)
+        layers = np.frombuffer(zlib.decompress(data[at_byte:at_byte + length]), np.uint8).reshape(width // 4, side, side, 4)
+        tiles[(x, s)] = np.ascontiguousarray(layers.transpose(1, 2, 0, 3)).reshape(side, side, width)
     return tiles
+
+
+def tiles_of(window):
+    rows, cols = np.nonzero(window.base[..., 0])
+    found = set()
+    for dx in (-REACH, 0, REACH):
+        for ds in (-REACH, 0, REACH):
+            found.update(zip(((cols + window.left + dx) // TILE_CELLS).tolist(), ((rows + window.top + ds) // TILE_CELLS).tolist()))
+    return sorted(found)
+
+
+def tile_name(at):
+    return "%d_%d" % at
+
+
+def tile_reads(window, at):
+    cut = tile_window(window, at[0], at[1])
+    return {"base": digest_of(cut.base), "accent": digest_of(cut.accent), "region": digest_of(cut.region)}
+
+
+SOLVING = {}
+
+
+def solve_one(at):
+    return at, blob_of(tile(SOLVING["window"], at[0], at[1]))
+
+
+def solve(window, todo, workers):
+    if not todo:
+        return {}
+    SOLVING["window"] = window
+    try:
+        if workers <= 1 or len(todo) == 1:
+            return dict(map(solve_one, todo))
+        with multiprocessing.get_context("fork").Pool(min(workers, len(todo))) as pool:
+            return dict(pool.imap_unordered(solve_one, todo, 4))
+    finally:
+        SOLVING.clear()
+
+
+def build(window, step=None, workers=1, say=print, store=None):
+    tiles = tiles_of(window)
+    if step is None:
+        return pack_blobs(solve(window, tiles, workers))
+    names = {at: tile_name(at) for at in tiles}
+    record = tile_pieces.TileRecords(step, store=store)
+    try:
+        dirty = record.plan([names[at] for at in tiles], ctx={"format": digest_of((VERSION, TILE, BYTES, REACH))},
+                            tile_in={names[at]: tile_reads(window, at) for at in tiles})
+        kept = record.kept_bytes([names[at] for at in tiles if names[at] not in dirty])
+        todo = [at for at in tiles if names[at] not in kept]
+        blobs = solve(window, todo, workers)
+        replayed = [at for at in tiles if at not in blobs]
+        say("  ground field (pieces, %s): %s" % (step, tile_pieces.summary(record, {names[at] for at in todo}, replayed)))
+        outcomes = {names[at]: blobs[at] for at in todo}
+        outcomes.update({names[at]: None if record.source == step else kept[names[at]] for at in replayed})
+        record.finish(outcomes)
+        blobs.update({at: kept[names[at]] for at in replayed})
+        return pack_blobs(blobs)
+    finally:
+        record.close()

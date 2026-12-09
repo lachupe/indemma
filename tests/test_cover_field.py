@@ -180,3 +180,82 @@ class TheFile(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TilesInTheStore(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from bake import store as store_mod
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
+        self.window = made_up(31, 70, 54, -23, -9)
+        self.lines = []
+        self.real_tile = cf.tile
+        cf.tile = self.cheap_tile
+
+    def cheap_tile(self, window, tile_x, tile_s, fade=0.0):
+        cut = cf.tile_window(window, tile_x, tile_s)
+        points = np.zeros((cf.TILE, cf.TILE, cf.BYTES), np.uint8)
+        points[...] = (int(cut.base.sum()) + 3 * int(cut.accent.sum()) + 7 * int(cut.region.sum())) % 251
+        return points
+
+    def tearDown(self):
+        cf.tile = self.real_tile
+        self.store.close()
+        self.tmp.cleanup()
+
+    def build(self, window, code="k"):
+        from tests.step_codes import codes
+        with codes({"cover_field": code}):
+            return cf.build(window, "cover_field.t", 1, self.lines.append, self.store)
+
+    def solved(self, window, code="k"):
+        made = []
+        real = cf.solve
+        cf.solve = lambda w, todo, workers: made.extend(todo) or real(w, todo, workers)
+        try:
+            return self.build(window, code), made
+        finally:
+            cf.solve = real
+
+    def test_the_stored_build_is_the_plain_build(self):
+        self.assertEqual(self.build(self.window), cf.build(self.window))
+        self.assertEqual(self.solved(self.window), (cf.build(self.window), []))
+
+    def test_the_file_holds_every_point_of_the_tiles_made_whole(self):
+        cf.tile = self.real_tile
+        window = made_up(32, 6, 5, 13, -19)
+        tiles = cf.unpack_file(cf.build(window))
+        self.assertGreater(len(cf.tiles_of(window)), 1)
+        for at in cf.tiles_of(window):
+            whole = cf.tile(window, at[0], at[1])
+            self.assertTrue(np.array_equal(tiles[at], whole) if np.any(whole) else at not in tiles)
+
+    def test_one_cell_changed_solves_only_the_tiles_that_read_it(self):
+        self.build(self.window)
+        for cell in ((5, 5), (0, 16), (30, 31)):
+            changed = cf.Window(self.window.base.copy(), self.window.accent.copy(), self.window.region.copy(), self.window.left, self.window.top)
+            row, col = cell[1] - self.window.top, cell[0] - self.window.left
+            changed.base[row, col, 0] = cc.B["sand"] if changed.base[row, col, 0] & cc.KIND_MASK != cc.B["sand"] else cc.B["grass"]
+            data, made = self.solved(changed)
+            reach = {((cell[0] + dx) // cf.TILE_CELLS, (cell[1] + ds) // cf.TILE_CELLS) for dx in (-cf.REACH, cf.REACH) for ds in (-cf.REACH, cf.REACH)}
+            self.assertEqual(set(made), reach)
+            self.assertEqual(data, cf.build(changed))
+            self.build(self.window)
+
+    def test_the_map_moved_whole_solves_nothing_where_tiles_keep_their_cells(self):
+        first = self.build(self.window)
+        wider = self.window.cut(self.window.left - 40, self.window.top - 40, 150, 134)
+        self.assertEqual(self.solved(wider), (first, []))
+
+    def test_other_code_solves_every_tile(self):
+        self.build(self.window)
+        data, made = self.solved(self.window, "other")
+        self.assertEqual(set(made), set(cf.tiles_of(self.window)))
+        self.assertEqual(data, cf.build(self.window))
+
+    def test_a_tile_no_cell_reaches_any_more_leaves_the_file(self):
+        self.build(self.window)
+        less = self.window.cut(self.window.left, self.window.top, 20, 20)
+        self.assertEqual(self.build(less), cf.build(less))
+        self.assertEqual(set(cf.unpack_file(self.build(less))), set(cf.unpack_file(cf.build(less))))
