@@ -46,3 +46,18 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+### The Elbereth cry (2026-12-09)
+
+The user, on the candidates of the listening page: "Look for a voice, it should not be long, should not be full phrase,
+may be something that reminds of? It is too long, dispel is fast." "I don't like any of them elbereth list. Let it be
+something like organ alike sound, many voices and 2-3 sylables singing Something like Taddadaaa" "Incadence, not exact
+letters" "First one, first half of it (raising voice, keep upper note lasting for a little bit). Add some variations.
+organ, but not sync organ. Make it sound like multi voice organ and multi voie singing, all recorded in a chappel, with
+a lot of reverberation, echo and ... epic!" "Take 6th, make it about 2/3 of the current length"
+
+Built: tools/sound_choir.py makes the cry (eight women, eight men and a few organ pipes rising to a held chord, a
+chapel's echo, 2.1 s); it ships as call/elbereth_1.ogg, the named row spell.dispel_evil, heard where dispel evil
+sounds, in place of its group's sound, at most one every 8 s. Fable's decisions: a folder `call` with its own length
+limit (2.2 s), because the spell folder's 1.5 s would cut the echo; one cry every 8 s over all casters, not per caster
+(the catalogue's cooldown; two casters crying at once would be one sound anyway).

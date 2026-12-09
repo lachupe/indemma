@@ -16,7 +16,7 @@ QUALITY = '3'
 RATE = '44100'
 LOUDNESS = {'beds': -32.0, 'points': -24.0, 'places': -32.0}
 PEAK = -1.0
-PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0, 'ui': -18.0, 'mob': -8.0, 'skill': -9.0}
+PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0, 'ui': -18.0, 'mob': -8.0, 'skill': -9.0, 'call': -6.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
 RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
@@ -29,7 +29,8 @@ STEP_MOST = 0.5
 STROKE_MOST = 0.8
 UI_MOST = 0.6
 MOB_MOST = 1.0
-LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST, 'mob': MOB_MOST, 'skill': MOB_MOST}
+CALL_MOST = 2.2
+LONGEST = {'voice': SCREAM_MOST, 'spell': SPELL_MOST, 'cast': SPELL_MOST, 'step': STROKE_MOST, 'ui': UI_MOST, 'mob': MOB_MOST, 'skill': MOB_MOST, 'call': CALL_MOST}
 ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
 WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
 ORC = OGA + 'orc-voice/unpacked/'
@@ -300,6 +301,7 @@ for _stem, _takes in SKILLS.items():
     RECIPES.update(cuts('skill', _stem, _takes, most=MOB_MOST))
 for _stem, _takes in SPELLS.items():
     RECIPES.update(cuts('spell', _stem, _takes))
+RECIPES.update(cuts('call', 'elbereth', ['made/elbereth_cry.wav'], most=CALL_MOST))
 for _stem, (_takes, _pitch) in CASTS.items():
     RECIPES.update(cuts('cast', _stem, _takes, _pitch))
 

@@ -1,15 +1,12 @@
 ---
 id: "FEAT.552"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "2b637edee775 2026-12-09"
-stage: "shots"
-branch: "feat/echo-552"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.552 — Room acoustics: the listener's room gives every world sound its echo (halls, caves, stairwells, small rooms, open land, forest)
@@ -75,3 +72,7 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.532's base; with FEAT.550 step 1
 Blockers / unverified: none
+
+### Closed on the user's word (2026-12-09)
+
+The user: "You can close sound tickets, i will be testing in the game later" and, to the Coordinator: "sounds tickets: close them, i will raise fix if needed".

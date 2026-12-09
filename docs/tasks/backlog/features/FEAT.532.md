@@ -1,15 +1,12 @@
 ---
 id: "FEAT.532"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "3bdc54d1b38a 2026-12-09"
-stage: "shots"
-branch: "feat/fight-sounds-532"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.532 — Fight and world sounds from their sources: tells while idle, damage and heavy damage, swings, hits, casting, spells landing, blows on others
@@ -224,3 +221,7 @@ Blockers / unverified: the mix is heard clip by clip on the audition page, not y
   call lightning's own (spell.named.call_lightning), the lightning group is three snaps of 0.4 s; the unknown-group
   spell is a bell; force 3 and travel 2 and 3 were old files the catalogue no longer used: 24 such files are removed
   from the pack.
+
+### Closed on the user's word (2026-12-09)
+
+The user: "You can close sound tickets, i will be testing in the game later" and, to the Coordinator: "sounds tickets: close them, i will raise fix if needed".
