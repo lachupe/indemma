@@ -1,11 +1,15 @@
 ---
 id: "FEAT.522"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "159a7eb9311a 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.522 (no pictures)"
+prove_by: "effect_events_smoke"
 ---
 
 # FEAT.522 — The MMapper batch for effect events (MMapper and client decoding)
