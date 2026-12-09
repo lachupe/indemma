@@ -1,5 +1,8 @@
 # Client language: everything is a binding to a command (the user, 2026-11-27)
 
+Extended on 2026-12-09 by [design-1209.md](design-1209.md) (ADR 0302): the language's additions, the line engine, the config
+layers on disk, setup, slots, the manual. Where the two differ on layers and files, that page holds.
+
 The user, 2026-11-27: "I was quite unhappy with our built-in client diverging from what I thought we originally
 planned. ... I would like simple client, but with basic features covered well: aliases, actions / gags, bindings.
 This has to be linked to internal engines available state and features." And: "route all UI communication over the

@@ -167,7 +167,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 ## Ground, cover and roads
 
 - [0213 — One line engine: every MUME line is recognised, ruled and routed once, in indemma-libs](0213-one-line-engine-recognise-the-player-s-rules-destinations.md) · accepted · log, ui, input, architecture, audio
-- [0214 — Client language takes tt++ syntax and Mudlet's rule shape](0214-client-language-takes-tt-syntax-and-mudlet-s-rule-shape.md) · accepted · input, ui, log
+- [0214 — Client language takes tt++ syntax and Mudlet's rule shape](0214-client-language-takes-tt-syntax-and-mudlet-s-rule-shape.md) · superseded by 0302 · input, ui, log
 - [0065 — Land cover comes from the readings; no seasons but snow; plants as patches](0065-land-cover-from-readings.md) · accepted · land-cover, readings, art
 - [0066 — Grounds blend in bands at the room edges](0066-ground-blend-edge-bands.md) · superseded by 0067 · land-cover, ground
 - [0067 — Grounds blend radially from room centres over a regional ground; fields keep strict borders](0067-ground-blends-radially.md) · accepted · land-cover, ground, art
@@ -317,13 +317,14 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0275 — A spell's sound is its group and its caster's voice, each with one owner](0275-a-spell-s-sound-is-its-group-and-its-caster-s-voice-each-with-one-owne.md) · accepted · combat, effects, sound
 - [0276 — The sound strip is mute plus one panel with a tick and a slider per channel](0276-the-sound-strip-is-mute-plus-one-panel-with-a-tick-and-a-slider-per-ch.md) · accepted · ui, hud, audio
 - [0277 — One store and one pass for the player's line rules now; the matcher stays in the client until FEAT.456](0277-one-store-and-one-pass-for-the-player-s-line-rules-now-the-matcher-sta.md) · accepted · log, ui, input, architecture
+- [0302 — The client language stays powwow form; one line engine in the libraries; config in four layers on disk](0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md) · accepted · input, ui, log, architecture, client
 
 ## By tag
 
 - **acceptance**: 0029, 0063, 0064, 0294
 - **agents**: 0160, 0206, 0253
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0272, 0277
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0272, 0277, 0302
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
@@ -338,7 +339,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
-- **client**: 0223, 0272
+- **client**: 0223, 0272, 0302
 - **combat**: 0264, 0268, 0275
 - **communication**: 0030
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
@@ -370,7 +371,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
 - **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277
+- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **keys**: 0255
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
@@ -379,7 +380,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290
 - **launcher**: 0209, 0221, 0278, 0296, 0298
 - **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228
-- **log**: 0001, 0125, 0156, 0213, 0214, 0277
+- **log**: 0001, 0125, 0156, 0213, 0214, 0277, 0302
 - **lore**: 0124
 - **map**: 0265
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187
@@ -436,7 +437,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284
 - **tools**: 0220
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234

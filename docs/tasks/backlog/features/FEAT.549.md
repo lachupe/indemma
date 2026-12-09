@@ -1,7 +1,7 @@
 ---
 id: "FEAT.549"
 kind: "feature"
-status: "open"
+status: "parked"
 priority: "P3"
 area: "feature"
 renamed_from: []
@@ -46,3 +46,7 @@ Implemented: nothing
 Validation: none
 Next action: Read MoveQueue and write the `#path` subset's verbs against it.
 Blockers / unverified: FEAT.457 slice 3 (step 1).
+
+### 2026-12-09 (ADR 0302: powwow form stays)
+
+Parked by ADR 0302 item 4: not part of the minimal client.

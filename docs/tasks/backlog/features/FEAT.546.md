@@ -1,11 +1,12 @@
 ---
 id: "FEAT.546"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Spells and skills"
+owner: "unassigned"
+superseded_by: "FEAT.456"
 ---
 
 # FEAT.546 — One store and one pass for the player's line rules
@@ -50,3 +51,7 @@ Implemented: nothing
 Validation: none
 Next action: Write the LineRules record and answer(line) interface against the lib's compiled pattern once steps 2 and 3 are in.
 Blockers / unverified: FEAT.457 slice 3, then FEAT.545 (step 2); step 3 (FEAT.541) comes first in Fable's order.
+
+### 2026-12-09 (ADR 0302: powwow form stays)
+
+Superseded by FEAT.456 (ADR 0302 item 5): the one store and one pass are built in the library at once, not first in the client. The editors' part (the Gag and Highlight editors write `#gag` and `#mark` lines) goes with FEAT.456.

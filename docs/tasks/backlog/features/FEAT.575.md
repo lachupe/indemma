@@ -1,0 +1,52 @@
+---
+id: "FEAT.575"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.575 — Config on disk: system, templates, core and characters as one folder tree, in the release and in the player's folder
+## Goal and scope
+
+The user, 2026-12-09: "we need configs for all of this - gags, log levels, highlights, editable, i think. a folder on the
+disk, where we put some basic and main configurations - possibly default built in system stuff (default key binds, may be
+some UI settings and placements), where we put the core profile and default aliases and bindings." and "we need place where
+users profiles and char configs land".
+
+Design section "Config: layers and where they lie". Four layers, later wins: system < template < core < character. Shipped
+layers in the pack (`res://data/config/system/`, `res://data/config/templates/<name>/`), read from there; under the user
+folder `config/system/` and `config/templates/` as a read-only mirror rewritten at each update, `config/core/`,
+`config/characters/<name>/`, `config/include/`. A character's `#template NAME` line names its template, layered and never
+copied. The Highlights and the Log rules become lines of these layers when FEAT.456 lands; this ticket moves the files that
+exist. One move at first start from the flat files of today, each with a `.bak`.
+
+Deletes: `data/profiles/` (default, presets, classes, include) as places, `InputProfile.seed_class` and CLASS_STARTERS, the
+preset layer of InputBindings (a preset becomes an include file a template names), every reader of the flat user files.
+
+Fact and owner: the player's bindings and the player's line rules (the client language's layer files, ADR 0159); new: client.config_layers (which layers a character reads and in what order), one owner; the building branch adds the row
+
+## Acceptance
+
+- A new install shows the tree under the user folder; system and templates are there to read and say an edit is lost.
+- A rule in core beats the template's, a character's beats core's; an update changes system and templates and no player file.
+- A player with flat files of today starts with them moved, nothing lost, and no flat file is read again.
+
+## Validation
+
+Rule tests on made layer folders (order, override, the mirror never read back, the move); config_include_smoke; quick_gate.
+
+## Decisions and evidence
+
+ADR 0302 (the user, 2026-12-09; the design by Fable on the user's "There i leave the design to you"). Design: docs/tasks/client-language/design-1209.md.
+
+## Handoff / resume
+
+Updated: 2026-12-09 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: read InputProfile, InputBindings' shipped layers and ConfigIncludes; write the one layer resolver
+Blockers / unverified: none

@@ -1,0 +1,46 @@
+---
+id: "FEAT.578"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.578 — Slots hold a command, an alias, a skill or an action switch; a key bound to a slot runs what stands there
+## Goal and scope
+
+The user, 2026-12-09: "user can put anything on the slots - command, action, binding. THe slots themself have no bindings,
+bindings come with the element assigned. You can add a binding to the slot, though. Btw this provides mechanic - usually
+bindings have exact command. We can bind a slot and the exchange what the slot has and executes."
+
+Design section "Slots and the quick panel". Runs today: `#bind F5=#slot 3`, a bare `#slot N` presses the cell, a cell holds
+a skill or a command. To build: a cell may hold an alias by name and an action's switch (a press turns the label on or off,
+the cell shows which); the system layer binds no slot key (the templates do); a cell shows the key of what it holds when
+that has its own binding, else the slot's; a rule may exchange a cell's content and the bound key follows. FEAT.370's quick
+panel cells are the same cells filled by `#quick` rules.
+
+Fact and owner: find the owner of 'what a cell holds' with tools/facts.py who action_buttons.gd; no second store of cells
+
+## Acceptance
+
+- F1 bound to slot 1 runs the new content after `#slot 1 =...` from an action, with no rebinding.
+- A cell holding an alias that has its own key shows that key; a cell holding an action's switch shows on or off.
+
+## Validation
+
+Rule tests on made cells and bindings; quick_gate.
+
+## Decisions and evidence
+
+ADR 0302 (the user, 2026-12-09; the design by Fable on the user's "There i leave the design to you"). Design: docs/tasks/client-language/design-1209.md.
+
+## Handoff / resume
+
+Updated: 2026-12-09 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: after FEAT.575 and FEAT.577 (the slot keys move into the templates)
+Blockers / unverified: FEAT.575
