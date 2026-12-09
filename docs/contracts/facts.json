@@ -1278,7 +1278,7 @@
   },
   {
    "id": "way.vertical",
-   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or a kind that stands free, branch \"no support\", in its own material), a bridge's ladder beside its deck",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or a kind that stands free, branch \"no support\", in its own material), a bridge's ladder beside its deck; a way down linked to the way up of the room under it stands at that way's point of the plan, whatever the two rooms' rectangles (WayRules.column_under(); the end names the room in `column`; MAPEDIT.1379's class: 20 pairs of the trial bake had one local spot in two different room frames)",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/bake_ways.gd",
    "record": "data/world/ways.json.gz",
@@ -1326,6 +1326,25 @@
      ],
      "known": [],
      "removed_by": "FIX.905 (a record's spot is in its room's own frame, its shape at the room's scale: Python lays a way's shape in plan only through bake/way_records.py RoomFrame; the shell's unstretched cx + x0 deleted)"
+    },
+    {
+     "pattern": "^(?!.*column_under\\().*RoomWays\\.linked\\(",
+     "paths": [
+      "bake/**/*.gd",
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "hunt/ways 2026-12-09: a linked end took its partner's spot as its own room's; every link goes through WayRules.column_under()"
+    },
+    {
+     "pattern": "\\[\"ends\"\\]\\[[^\\]]+\\]\\[[^\\]]+\\]\\s*=",
+     "paths": [
+      "bake/steps/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "hunt/ways 2026-12-09: the ends are assembled once (bake_ways.gd records()) and refused there (refused_ends(): no exit, no spot, no kind, a column not its far room's)"
     }
    ],
    "guards": [
@@ -1334,7 +1353,8 @@
     "tests/opening_record_smoke.gd",
     "tests/test_cave_shell_ways.py",
     "tests/test_way_supports.py",
-    "tests/way_openings_smoke.gd"
+    "tests/way_openings_smoke.gd",
+    "tests/test_way_columns.py"
    ],
    "drawn_check": "bake/tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
    "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open",
@@ -1691,7 +1711,7 @@
   },
   {
    "id": "way.side",
-   "sees": "a way through a side: its window, leaf and state",
+   "sees": "a way through a side: its window, leaf and state; the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:row",
    "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/transform_edges.py export from the piece store, ADR 0257; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
