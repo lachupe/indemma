@@ -24,6 +24,7 @@ Read in this order, and nothing else until the task needs it (no backlog, change
    (packages, queue, jobs); `tools/channel.sh --as=SIDE new` for the laptop; your task: `tools/task_index.py show ID`.
    The board of all machines and sessions: `tools/status.py board` (what waits on the user, slices in flight, lost
    items; docs/manual/status-board.md). Say once what you are: `tools/status.py hello --role=ROLE --topics=A,B`.
+   Messages for you: `tools/status.py inbox`; read ones are acknowledged with `tools/status.py ack ID`.
 4. **The rules that bite most** (AGENTS.md has all): workers do not bake; work in your own worktree and never switch the
    shared checkout; hand over as "PLEASE LAND branch @ SHA" after quick_gate and handover_check, pushed; read a "waiting for
    the bake" red before trusting it; new findings become tickets; the user decides taste and spend.

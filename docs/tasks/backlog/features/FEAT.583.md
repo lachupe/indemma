@@ -157,3 +157,18 @@ First findings of the lost-items report on the day it was built: 84 unlanded bra
 tickets at `fixing` or `gate` whose branch is landed, gone or named nowhere, 3 worktrees with old uncommitted files.
 They are the first job for the board's readers, not for this slice.
 
+## Slice 2 (2026-12-09, branch feat/status-comms-583, on top of slice 1)
+
+The user, 2026-12-09, asked whether the work can go on before slice 1 lands: "Can you continue without this landing?"
+
+Done (design point 5):
+- `tools/status.py say --to=WHO [--about=ID] TEXT`, `inbox`, `ack ID...|--all`: a `message` event with an id and an
+  `ack` event naming the ids read. A receiver is a session's name, a role, a machine or `all`.
+- `tools/status_messages.py`: who a message reaches, when it is read (the first ack; per session for `all`), the
+  unanswered rule (addressed, no ack, half an hour).
+- The hooks print the session's unread messages (SessionStart and the new UserPromptSubmit hook), so no watcher is
+  needed; the hook takes its session from the hook's input when the environment does not name it.
+- The board's "lost?" block lists the unanswered messages.
+
+Not done: the channel between the machines and SendMessage are not removed; that waits for a day of use on both
+machines (Validation above).

@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import accept  # noqa: E402
+import status_messages  # noqa: E402
 import status_store  # noqa: E402
 import task_index  # noqa: E402
 
@@ -185,7 +186,8 @@ def lost(board: dict, now: datetime.datetime) -> dict:
     silent, forgotten = silent_branches(board["branches"], found, now)
     return {"ready, not taken": ready_not_taken(board["branches"], found, now), "silent branches": silent,
             "forgotten branches": forgotten, "tickets adrift": tickets_adrift(board["records"], board["branches"], found, now),
-            "dirty worktrees": dirty_worktrees(board["machines"], now), "silent machines": silent_machines(board["machines"], now)}
+            "dirty worktrees": dirty_worktrees(board["machines"], now),
+            "unanswered messages": status_messages.unanswered(board["events"], now), "silent machines": silent_machines(board["machines"], now)}
 
 
 def topics_of(events: list[dict]) -> dict[str, dict]:
@@ -271,6 +273,8 @@ def render(board: dict, now: datetime.datetime, since: datetime.datetime | None 
     out += [f"    {r['id']} {r['priority']} {r['stage']}: {r['why']}" for r in missing["tickets adrift"][:rows]]
     out.append(f"  worktrees with uncommitted files and no commit for {SILENT_HOURS} h: {len(missing['dirty worktrees'])}")
     out += [f"    {w['machine']}: {w['name']} ({w.get('branch', '?')}), {w['dirty']} file(s)" for w in missing["dirty worktrees"][:rows]]
+    out.append(f"  messages nobody acknowledged for {status_messages.UNANSWERED_MINUTES} min: {len(missing['unanswered messages'])}")
+    out += [f"    {brief(status_messages.line(m), 120)}" for m in missing["unanswered messages"][:rows]]
     out += [f"  machine {m['machine']} silent for {span(m['minutes'] / 60)}" for m in missing["silent machines"]]
     if since:
         fresh = [e for e in board["events"] if status_store.moment(e["at"]) >= since]

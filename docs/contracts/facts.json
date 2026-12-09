@@ -6447,21 +6447,24 @@
   },
   {
    "id": "status.event",
-   "sees": "what a tool did to a branch, a ticket, a landing or the queue, with the time, the machine and the session: the gate's verdict, the hand-over check, a stage or status change, a queue line, a package step, a landing",
+   "sees": "what a tool did to a branch, a ticket, a landing or the queue, with the time, the machine and the session: the gate's verdict, the hand-over check, a stage or status change, a queue line, a package step, a landing; a message from a session to a session, a role, a machine or all, and who acknowledged it",
    "stage": "status board",
    "owner": "tools/status_store.py:append",
    "record": "<state store>/events/<machine>/<day>.jsonl",
    "readers": [
     "tools/status_board.py:slices",
-    "tools/status_board.py:lost"
+    "tools/status_board.py:lost",
+    "tools/status_messages.py:unread",
+    "tools/status_messages.py:unanswered"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_status_store.py",
-    "tests/test_status_board.py"
+    "tests/test_status_board.py",
+    "tests/test_status_messages.py"
    ],
-   "drawn_check": "tests/test_status_board.py (the slices and each lost-items rule are computed from the events alone; the board's text names what they found)",
+   "drawn_check": "tests/test_status_board.py (the slices and each lost-items rule are computed from the events alone; the board's text names what they found); tests/test_status_messages.py (a message said by one session is in the receiver's inbox and in the hook's output until it is acknowledged)",
    "ticket": "FEAT.583",
    "state": "settled"
   },

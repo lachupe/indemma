@@ -90,11 +90,13 @@ def sessions_dir() -> Path:
 def session() -> dict:
     ident = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
     record = sessions_dir() / f"{os.environ.get('CLAUDE_PID', '')}.json"
-    name = ""
-    if ident and record.is_file():
+    records = [record] if record.is_file() else sorted(sessions_dir().glob("*.json")) if ident else []
+    for file in records:
         with contextlib.suppress(ValueError, OSError):
-            name = json.loads(record.read_text()).get("name") or ""
-    return {"session": ident, "name": name}
+            data = json.loads(file.read_text())
+            if data.get("sessionId", ident) == ident:
+                return {"session": ident, "name": data.get("name") or ""}
+    return {"session": ident, "name": ""}
 
 
 def place(cwd=None) -> dict:

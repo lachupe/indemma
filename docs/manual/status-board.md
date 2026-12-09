@@ -37,6 +37,21 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
 | dirty worktrees | a worktree with uncommitted tracked files whose last commit is over 24 hours old |
 | silent machine | a machine whose last snapshot is over 30 minutes old |
 
+## Messages
+
+    tools/status.py say --to=WHO [--about=ID] TEXT    WHO: a session's name, a role, a machine or `all`
+    tools/status.py inbox                             what this session has not acknowledged
+    tools/status.py ack ID... | --all                 read; answer with `say` where an answer is due
+
+A session answers to its name, the role of its last `hello`, its machine and `all`. A message to one receiver is read
+by the first acknowledgement of a session it addresses; a message to `all` is read by each session for itself. The
+hooks print a session's unread messages at its start and with every prompt until it acknowledges them, so a message
+needs no watcher. A message leaves the inbox after seven days. The board lists under "lost?" every addressed message
+nobody acknowledged for half an hour.
+
+The channel between the machines (`tools/channel.sh`) and SendMessage stay in use until these have run for a day on
+both machines.
+
 ## Where the state lives
 
 The state store is a clone of the private repository indemma-status beside the game's checkout
@@ -58,13 +73,15 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 | `queue` | `tools/landing_queue.py add`, and when it starts a package | the package and its branches |
 | `package` | `tools/land_package.sh`, each step | the package, the step, its branches |
 | `landed` | `tools/land.sh` | the commit on main and the branch |
+| `message` | `tools/status.py say --to=WHO TEXT` | the receiver, the words, an id |
+| `ack` | `tools/status.py ack ID...` | the messages its session has read |
 | `hello` | a session, once: `tools/status.py hello --role=ROLE --topics=A,B` | its role and the topics it leads |
 
 Every event carries the time, the machine, the session that ran the tool, and the branch and commit of the folder it
 ran in. A tool run in a repository whose origin is not the project's writes nothing.
 
-The snapshot is written by `tools/status.py beat`, which the session hooks call when a session starts and when a turn
-ends (`tools/status.py setup --hooks` adds them to the settings of the folder the sessions start in); it writes at
+The snapshot is written by `tools/status.py beat`, which the session hooks call when a session starts, when the user
+sends a prompt and when a turn ends (`tools/status.py setup --hooks` adds them to the settings of the folder the sessions start in); it writes at
 most once in two minutes and lists the worktrees at most once in half an hour.
 
 ## A new machine

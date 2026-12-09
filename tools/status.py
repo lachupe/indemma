@@ -10,8 +10,13 @@
                                       it runs in are added)
     tools/status.py hello [--role=ROLE] [--topics=A,B]
                                       what this session is: its role and the topics it leads
+    tools/status.py say --to=WHO [--about=ID] TEXT
+                                      a message to a session (its name), a role, a machine or `all`
+    tools/status.py inbox             the messages this session has not acknowledged
+    tools/status.py ack ID... | --all this session has read them
     tools/status.py beat [--force]    this machine's snapshot: sessions, memory, disk, jobs, the package, the queue and
-                                      the worktrees (the session hooks call it; at most once in two minutes)
+                                      the worktrees (the session hooks call it; at most once in two minutes); it
+                                      prints this session's unread messages
     tools/status.py sync [--quiet]    bring the state store in step with origin
     tools/status.py setup [--hooks]   clone the state store beside this checkout; --hooks adds the session hooks to the
                                       settings of the folder the sessions start in
@@ -22,6 +27,7 @@ runs in a repository whose origin is not the project's writes nothing.
 import datetime
 import json
 import os
+import select
 import shutil
 import subprocess
 import sys
@@ -33,8 +39,8 @@ import status_store as store  # noqa: E402
 
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
-HOOKS = ("SessionStart", "Stop")
-LISTS = ("branches", "topics")
+HOOKS = ("SessionStart", "UserPromptSubmit", "Stop")
+LISTS = ("branches", "topics", "of")
 README = "# Indemma status\n\nEvents and machine snapshots written by the tools of the game's repository (tools/status.py there).\n"
 
 
@@ -159,10 +165,68 @@ def worktrees_here() -> list[dict]:
     return found
 
 
+def unread_here(target: Path) -> list[dict]:
+    import status_messages
+    now = store.now()
+    events = store.read_events(target, now - datetime.timedelta(days=status_messages.WINDOW_DAYS))
+    return status_messages.unread(events, status_messages.me(events), now)
+
+
+def inbox(target: Path, hook: bool = False) -> int:
+    import status_messages
+    found = unread_here(target)
+    if found:
+        print(f"status: {len(found)} unread message(s); answer where needed, then `tools/status.py ack ID...`")
+        for message in found:
+            print(f"  {status_messages.line(message)}")
+    elif not hook:
+        print("status: no unread message")
+    return 0
+
+
+def say(named: dict, rest: list[str]) -> int:
+    import status_messages
+    text = " ".join(rest).strip()
+    if not text or not isinstance(named.get("to"), str):
+        print(__doc__, file=sys.stderr)
+        return 2
+    at = store.now()
+    sender = store.session()
+    fields = {"id": status_messages.ident(store.stamp(at), sender["session"] or store.machine(), text), "to": named["to"],
+              "text": text, "about": named.get("about", "") if isinstance(named.get("about"), str) else ""}
+    written = store.append("message", fields, root=ROOT, at=at)
+    if not written:
+        return 1
+    print(f"status: message {fields['id']} to {named['to']}")
+    return 0
+
+
+def ack(named: dict, rest: list[str]) -> int:
+    target = store.store_root()
+    ids = [m["id"] for m in unread_here(target)] if named.get("all") else rest
+    if not ids:
+        print("status: nothing to acknowledge")
+        return 0
+    return 0 if store.append("ack", {"of": ids}, root=ROOT) else 1
+
+
+def session_of_the_hook() -> None:
+    if os.environ.get("CLAUDE_CODE_SESSION_ID") or sys.stdin.isatty() or not select.select([sys.stdin], [], [], 0)[0]:
+        return
+    try:
+        said = json.loads(sys.stdin.read() or "{}")
+    except ValueError:
+        return
+    if isinstance(said, dict) and said.get("session_id"):
+        os.environ["CLAUDE_CODE_SESSION_ID"] = str(said["session_id"])
+
+
 def beat(named: dict) -> int:
+    session_of_the_hook()
     target = store.store_root()
     if not store.live(ROOT) or not store.ready(target):
         return 0
+    inbox(target, hook=True)
     mine = target / "machines" / f"{store.machine()}.json"
     last = json.loads(mine.read_text()) if mine.is_file() else {}
     since = (store.now() - store.moment(last["at"])).total_seconds() if last.get("at") else None
@@ -220,6 +284,13 @@ def main(argv: list[str]) -> int:
         fields = {"role": named.get("role", ""), "topics": [t for t in str(named.get("topics", "")).split(",") if t and t != "True"]}
         store.append("hello", fields, root=ROOT)
         return 0
+    if command == "say":
+        return say(named, rest)
+    if command == "inbox":
+        store.sync()
+        return inbox(store.store_root())
+    if command == "ack":
+        return ack(named, rest)
     if command == "beat":
         return beat(named)
     if command == "sync":
