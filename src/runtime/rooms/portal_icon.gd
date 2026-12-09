@@ -1142,6 +1142,9 @@ func kit_material(mesh: Mesh, look: Dictionary) -> ShaderMaterial:
 static func plain_material(tint: Color) -> StandardMaterial3D:
 	return MaterialLibrary.standard(tint, 0.95)
 
+func drop_piece(piece: MeshInstance3D) -> void:
+	pieces.erase(piece)
+
 func add_piece(mesh: Mesh, placement: Transform3D, material: Material, label: String) -> MeshInstance3D:
 	var view := MeshInstance3D.new()
 	view.name = label

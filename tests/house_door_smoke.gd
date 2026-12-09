@@ -47,7 +47,7 @@ func check_model(map: MapCatalogue, view: MapRoomView, name: String, count: int)
 	root.add_child(icon)
 	var path: String = "res://assets/props/meshy-houses/%s.glb" % name
 	check(icon.place_model(path, 12.0, 12.0, INF, 0.0, true, "House"), "%s draws" % name)
-	check(HouseDoor.adopt(map, icon, "1", "north") == count, "%s has its %d leaf piece(s)" % [name, count])
+	check(HouseDoor.adopt(map, icon, "1", "north", icon.drop_piece) == count, "%s has its %d leaf piece(s)" % [name, count])
 	DiscoveryPolicy.of(map).enabled = true
 	DiscoveryPolicy.of(map).secrets.clear()
 	check(HouseDoor.leaves_of(view, "north").is_empty(), "%s: hidden and not found, the door state moves nothing" % name)
@@ -80,9 +80,11 @@ func check_doorless(map: MapCatalogue, view: MapRoomView, name: String) -> void:
 	var icon := PortalIcon.new()
 	root.add_child(icon)
 	check(icon.place_model("res://assets/props/meshy-houses/%s.glb" % name, 12.0, 12.0, INF, 0.0, true, "House"), "%s draws" % name)
-	check(HouseDoor.adopt(map, icon, "1", "west") == 0, "%s at a way with no door hangs no leaf" % name)
+	check(HouseDoor.adopt(map, icon, "1", "west", icon.drop_piece) == 0, "%s at a way with no door hangs no leaf" % name)
 	var left: Array = icon.get_children().filter(func(n: Node) -> bool: return not str(n.get_meta(HouseDoor.LEAF, "")).is_empty())
 	check(left.is_empty(), "%s at a way with no door keeps no leaf piece shut in its doorway: %d left" % [name, left.size()])
 	check(HouseDoor.leaves_of(view, "west").is_empty(), "%s: the door state finds nothing to move there" % name)
+	check(icon.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.get_parent() == icon),
+		"%s lists no piece it no longer holds" % name)
 	root.remove_child(icon)
 	icon.free()

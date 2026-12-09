@@ -181,7 +181,7 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
 		if SpaceRead.house_model(root.catalogue.layout, StringName(str(root.space))):
-			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")))
+			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")), root.icon.drop_piece)
 		return true
 	root.remove_child(root.icon)
 	root.icon.free()

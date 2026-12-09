@@ -17,7 +17,7 @@ static func of_house(icon: PortalIcon) -> bool:
 	var catalogue: MapCatalogue = icon.catalogue_of()
 	return catalogue != null and SpaceRead.house_model(catalogue.layout, icon.space)
 
-static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction: String) -> int:
+static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction: String, drop: Callable) -> int:
 	var count: int = 0
 	var back: String = BakedRooms.SIDES[(BakedRooms.SIDES.find(direction) + 2) % 4]
 	var way: Dictionary = WayRecords.side_row(catalogue, room, direction)
@@ -25,6 +25,7 @@ static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction
 		if not child is MeshInstance3D or str(child.get_meta(LEAF, "")).is_empty():
 			continue
 		if not way.is_empty() and not WayRecords.shuts(way):
+			drop.call(child)
 			icon.remove_child(child)
 			child.queue_free()
 			continue
