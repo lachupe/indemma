@@ -112,7 +112,7 @@ var _slugs: Array[String] = []
 var creation := VBoxContainer.new()
 var name_field := LineEdit.new()
 ## The MUME character the profile plays, where it is not called by the profile's name. Left empty,
-## the profile's name is taken to be the character's (see map_explorer.check_observed()).
+## the profile's name is taken to be the character's (ProfilesController.check_observed()).
 var sex := OptionButton.new()
 var side := OptionButton.new()
 var race := OptionButton.new()
