@@ -3428,6 +3428,29 @@
     "spell.named.bless"
    ]
   },
+  "spell.dispel_evil": {
+   "what": "the Elbereth cry of dispel evil: a choir rising to a held chord in a chapel",
+   "loop": false,
+   "source_first": "made by tools/sound_choir.py",
+   "status": "have",
+   "files": [
+    "call/elbereth_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.0,
+   "gain_db": -3.0,
+   "cooldown_s": 8.0,
+   "max_instances": 1,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.named.dispel_evil"
+   ]
+  },
   "spell.black_breath": {
    "what": "the spell black breath",
    "loop": false,
