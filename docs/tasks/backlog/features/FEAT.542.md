@@ -1,12 +1,14 @@
 ---
 id: "FEAT.542"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "4f38e1f9de79 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.542 — Spell groups and caster voices for sound: spells.json group, CasterVoice, sounded facts
