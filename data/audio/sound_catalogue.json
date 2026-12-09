@@ -674,7 +674,7 @@
    ]
   },
   "skill.bash": {
-   "what": "a bash landing: a heavy body blow",
+   "what": "a bash landing: a heavy blow, then the one bashed tumbling over",
    "loop": false,
    "status": "chosen",
    "files": [
@@ -682,18 +682,18 @@
     "skill/bash_2.ogg"
    ],
    "bus": "world",
-   "priority": 4,
+   "priority": 5,
    "spatial": "3d",
    "band": "wide",
    "variants": 2,
    "random_pitch": 1.04,
-   "gain_db": 0.0,
+   "gain_db": 3.0,
    "cooldown_s": 0.2,
    "max_instances": 2,
    "on": [
     "skill.bash"
    ],
-   "source": "https://kenney.nl/assets/impact-sounds, https://opengameart.org/content/rpg-sound-pack",
+   "source": "https://kenney.nl/assets/impact-sounds",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
@@ -728,14 +728,13 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "skill/backstab_1.ogg",
-    "skill/backstab_2.ogg"
+    "skill/backstab_1.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "wide",
-   "variants": 2,
+   "variants": 1,
    "random_pitch": 1.04,
    "gain_db": 0.0,
    "cooldown_s": 0.2,
@@ -798,7 +797,7 @@
    "max_distance": 40.0
   },
   "skill.shoot_draw": {
-   "what": "a bow nocked or aimed: leather and string",
+   "what": "an arrow nocked on a bow",
    "loop": false,
    "status": "chosen",
    "files": [
@@ -819,13 +818,13 @@
     "skill.shoot.aim",
     "skill.shoot.nock"
    ],
-   "source": "https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio",
+   "source": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
   "skill.shoot_load": {
-   "what": "a crossbow loaded: the latch",
+   "what": "a bolt laid in a crossbow",
    "loop": false,
    "status": "chosen",
    "files": [
@@ -843,7 +842,7 @@
    "on": [
     "skill.shoot.load"
    ],
-   "source": "https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio",
+   "source": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
    "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
@@ -1071,15 +1070,31 @@
    "max_distance": 40.0
   },
   "fight.shoot": {
-   "what": "a bow or sling shot",
+   "what": "a bow loosed: the string and the arrow leaving",
    "loop": false,
-   "source_first": "Kenney / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "fight/shoot_1.ogg",
+    "fight/shoot_2.ogg",
+    "fight/shoot_3.ogg"
+   ],
    "bus": "world",
-   "priority": 3,
+   "priority": 1,
    "spatial": "3d",
-   "gain_db": 0.0
+   "band": "air",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -12.0,
+   "cooldown_s": 0.05,
+   "max_instances": 3,
+   "on": [
+    "blow.swing.missile"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "source": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
+   "licence": "CC0"
   },
   "fight.swing": {
    "what": "the opening swing (phase attempt)",
@@ -1211,14 +1226,13 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "mob/beast_hurt_1.ogg",
-    "mob/beast_hurt_2.ogg"
+    "mob/beast_hurt_1.ogg"
    ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
    "band": "wide",
-   "variants": 2,
+   "variants": 1,
    "random_pitch": 1.04,
    "gain_db": -3.0,
    "cooldown_s": 0.3,
@@ -1311,14 +1325,13 @@
    "loop": false,
    "status": "chosen",
    "files": [
-    "mob/wolf_death_1.ogg",
-    "mob/wolf_death_2.ogg"
+    "mob/wolf_death_1.ogg"
    ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
    "band": "wide",
-   "variants": 2,
+   "variants": 1,
    "random_pitch": 1.04,
    "gain_db": 0.0,
    "cooldown_s": 0.3,

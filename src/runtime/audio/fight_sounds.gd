@@ -102,7 +102,7 @@ func swing_shot(event: Dictionary, attacker: EntityView, defender: EntityView, l
 	var involved: int = involvement(event, attacker, defender)
 	if involved == OTHERS and sounding > BUSY:
 		return null
-	var shot: ShotVoices.Shot = shot_on(SWING, involved)
+	var shot: ShotVoices.Shot = shot_on(SWING + SoundCatalogue.PART + EntityView.WeaponKinds.class_of_verb(TypedRead.text(event, "verb")), involved)
 	if shot == null:
 		return null
 	shot.span = maxf(0.0, lands - SWING_EARLY)

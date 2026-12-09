@@ -57,3 +57,14 @@ Blockers / unverified: <explicit, or none>
 
 - The user's listen, 2026-12-09 (verbatim): "bash - does not fit at all / bash dodged too / backstab - ok / rescue - too long and who is it? The one rescued or the rescuing? / page - too long, unclear why this sound / open close - what? doors - does not fit / swim - strange / west casting sounds more like black speech or something / lightning - first two only fit call lightning or so. For grasp and lightning both the sound shoul be faster, snappier / force 3 - remove / travel, remove 2 and 3 / other - also very electronic" and "The rest, where i did not comment - fits". Done: bash is a heavy body blow (punch), a dodged bash the rush
   through air (a swing), the rescue is the rescuer's short shout (0.5 s) at the rescuer.
+
+### The user's listening, third round (2026-12-09)
+
+The user: "bash has to be a bit more prominent. It is a guy hitting another guy and that second one is send flying and
+toppling all over." "backstab 2 is bad, remove, keep 1" "Actual shooting bow and crossbow sounds are missing"
+
+Done: bash is built from beats (the punch, plate on impact, then three tumbling thuds over a second), 3 dB louder and a
+rank higher; backstab keeps take 1; a bow shot is a new sound `fight.shoot` (three takes of a longbow and a recurve
+bow) heard on the swing of a missile verb (`blow.swing.missile`), where the blade's whoosh played before; drawing and
+loading use the nock and the bolt of the same recordings. Fable's decision: a crossbow's release is not told apart
+from a bow's at the blow (the verb is "shoot" for both), so both sound as the bow for now.

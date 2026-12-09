@@ -183,6 +183,8 @@ func blow_checks() -> void:
 		"a stranger's swing is dropped while the fight is loud")
 	check(engine.fights.swing_shot({"actor": "you"}, actor, orc, 0.3, false, FightSounds.BUSY + 1) != null, "the player's never")
 	check(engine.fights.swing_shot({"actor": "you"}, actor, orc, 0.3, true, 0) == null, "no swing while catching up")
+	var loosed: ShotVoices.Shot = engine.fights.swing_shot({"actor": "you", "verb": "shoot"}, actor, orc, 0.3, false, 0)
+	check(loosed != null and loosed.id == "fight.shoot", "a shot is the bow, not a blade through the air")
 	contacts.clear()
 	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": "you", "target": "a burly orc",
 		"detail": "fireball"})

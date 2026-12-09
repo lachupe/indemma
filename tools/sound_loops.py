@@ -245,14 +245,14 @@ DOGS = OGA + 'dog-sounds/unpacked/Dog/%s.wav'
 RAT = OGA + 'squeaky-rat/unpacked/qubodupSqueakyRat/qubodupSqueakyRat%s.flac'
 MOBS = {
     'undead_attack': [NPC % 'shade/shade1', NPC % 'shade/shade5'],
-    'undead_hurt': [OGA + 'undead-moans/unpacked/undead-1.ogg', OGA + 'undead-moans/unpacked/undead-3.ogg'],
-    'undead_death': [NPC % 'shade/shade10', MOANS % 3],
+    'undead_hurt': [NPC % 'shade/shade10', MOANS % 3],
+    'undead_death': [OGA + 'undead-moans/unpacked/undead-1.ogg', OGA + 'undead-moans/unpacked/undead-3.ogg'],
     'beast_attack': [CREATURE % 'roar_01', CREATURE % 'monster_01'],
-    'beast_hurt': [CREATURE % 'hurt_01', CREATURE % 'hurt_02'],
+    'beast_hurt': [CREATURE % 'hurt_01'],
     'beast_death': [NPC % 'gutteral beast/mnstr5', CREATURE % 'hurt_05'],
     'wolf_attack': [OGA + 'dog-snarl-grunt-grumble/unpacked/dog/dog-snarl.flac', CREATURE % 'barking_01'],
     'wolf_hurt': [DOGS % 'Sad Dog', OGA + 'dog-growl/dog-growl.ogg'],
-    'wolf_death': [DOGS % 'Sad Dog 1', CREATURE % 'howl'],
+    'wolf_death': [CREATURE % 'howl'],
     'bear_attack': [OGA + 'bear-growls/unpacked/ogg/bear_01.ogg', OGA + 'bear-growls/unpacked/ogg/bear_02.ogg'],
     'boar_attack': [OGA + 'boar-0/boar_0.ogg'],
     'rat_attack': [RAT % 'Attack'],
@@ -277,17 +277,25 @@ for _stem, _takes in MOBS.items():
     RECIPES.update(cuts('mob', _stem, _takes, most=MOB_MOST))
 RPG_AUDIO = KENNEY + 'rpg-audio/Audio/%s.ogg'
 IMPACT = KENNEY + 'impact-sounds/Audio/impact%s.ogg'
+MEDIEVAL = OGA + 'medieval-sound-effects-weapon-textures/unpacked/%s.wav'
+RECIPES.update(cuts('fight', 'shoot', [(MEDIEVAL % 'English Longbow Shoot', 1.15, 1.95),
+                                       (MEDIEVAL % 'Scythian Recurve Shoot', 3.35, 3.78),
+                                       (MEDIEVAL % 'Scythian Recurve Shoot', 1.85, 2.35)], most=0.9))
 SKILLS = {
-    'bash': [IMPACT % 'Punch_heavy_000', IMPACT % 'Punch_heavy_003'],
     'bash_dodged': [RPG + 'battle/swing2.wav', RPG + 'battle/swing3.wav'],
-    'backstab': [RPG_AUDIO % 'drawKnife2', RPG_AUDIO % 'drawKnife3'],
+    'backstab': [RPG_AUDIO % 'drawKnife2'],
     'rescue': [ADVENTURER + 'attackbig3.wav'],
     'flee': [RPG_AUDIO % 'cloth1', RPG_AUDIO % 'dropLeather'],
-    'shoot_draw': [RPG_AUDIO % 'beltHandle1', RPG_AUDIO % 'beltHandle2'],
-    'shoot_load': [RPG_AUDIO % 'metalLatch'],
+    'shoot_draw': [MEDIEVAL % 'English Longbow Nock Arrow', MEDIEVAL % 'Scythian Recurve Nock Arrow'],
+    'shoot_load': [MEDIEVAL % 'Crossbow Place Bolt'],
     'use': [RPG_AUDIO % 'cloth3', RPG_AUDIO % 'handleSmallLeather'],
     'pick': [RPG_AUDIO % 'metalClick'],
 }
+BASH_TUMBLE = (('Punch_heavy_000', 0.0), ('Plate_heavy_000', 0.02), ('Soft_heavy_001', 0.3), ('Wood_heavy_002', 0.52),
+               ('Soft_heavy_004', 0.7))
+for _take, _first in enumerate(('Punch_heavy_000', 'Punch_heavy_003')):
+    RECIPES['skill/bash_%d.ogg' % (_take + 1)] = point(beats=[[IMPACT % (_first if _at == 0.0 else _name), _at]
+                                                             for _name, _at in BASH_TUMBLE], length=MOB_MOST)
 for _stem, _takes in SKILLS.items():
     RECIPES.update(cuts('skill', _stem, _takes, most=MOB_MOST))
 for _stem, _takes in SPELLS.items():
