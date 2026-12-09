@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1393"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "c6d8bd27b1f8935897f91e5064b32bf6"
 requested_at: "2026-12-08T21:31:24Z"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1393 — The kits are mixed here as well. one wall is white, the other gray
