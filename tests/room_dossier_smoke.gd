@@ -50,6 +50,7 @@ func run() -> void:
 	overlay.data["rooms"]["1"] = {"elevation": 2.0, "hand": ["anvil"]}
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
+	bake_made_up(map, overlay)
 
 	var sources := RoomDossier.Sources.new()
 	sources.catalogue = map
