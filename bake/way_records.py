@@ -87,6 +87,35 @@ def framed_windows(doc, rooms):
     return out
 
 
+def plain_windows(doc, rooms):
+    """[(row key, face, room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand nothing in their
+    opening (no frame, no leaf): where the cave shell's own hollow is the opening, its width the shell's (set_shell_windows())."""
+    members, out = {str(k) for k in rooms}, []
+    for key, row in sorted(sides(doc).items()):
+        framed = str((row.get("frame") or {}).get("kind") or "none") != "none" or str((row.get("leaf") or {}).get("kind") or "none") != "none"
+        if framed:
+            continue
+        for name, face in sorted((row.get("faces") or {}).items()):
+            window = face.get("window")
+            if str(face.get("room")) in members and isinstance(window, dict):
+                out.append((key, name, str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
+    return out
+
+
+def set_shell_windows(doc, widths):
+    """The cave shell's openings written into the side rows: {(row key, face): width} (plain_windows(): a face with nothing in its opening on
+    a shell room), each face's window that wide; the shell is the one writer of a plain window's width on its rooms. The number written."""
+    rows = sides(doc)
+    written = 0
+    for (key, name), width in sorted(widths.items()):
+        face = ((rows.get(key) or {}).get("faces") or {}).get(name)
+        if face is None:
+            continue
+        face.setdefault("window", {})["width"] = round(float(width), 2)
+        written += 1
+    return written
+
+
 def window_of(row, room):
     """The window of side row `row` on the face of `room` ({"at": [east, north], "width", "height", "depth"} in that room's own frame), None
     where `room` has no face of it."""

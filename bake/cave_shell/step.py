@@ -206,6 +206,7 @@ def tiles_task(place_bytes, spots, storey, plans, aprons):
             other = place.rooms.get(door["other"])
             out["clears"][key] = mesh.door_clear(f, room, other) if other is not None and other.storey == storey and room_data.shared_side(room, other) \
                 else mesh.side_clear(f, room, room_data.STEP[key.split(":")[1]])
+    out["windows"] = mesh.plain_widths(f, place, storey)
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
         raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), packing.compress(raw), len(raw)))
@@ -389,6 +390,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}
     seated = {}
+    widths = {}
     loose = {}
     folds = 0
 
@@ -413,6 +415,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
                     doors[key].setdefault("clear", clear)
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
+            widths.update(part.get("windows", {}))
             triangles += part["triangles"]
             folds += part.get("folds", 0)
             if part.get("loose"):
@@ -445,6 +448,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     if records is not None:      # the ways the shell cut and seated, back into the bake's way records (FIX.795)
         from bake import way_records
         way_records.set_shell(records, seated)
+        way_records.set_shell_windows(records, widths)
         way_records.write(way_records.path_in(out), records)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     if store is not None:

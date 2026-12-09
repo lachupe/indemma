@@ -296,3 +296,46 @@ class FramedWindows(unittest.TestCase):
         f = StoreyField(p, 0)
         f.necks = []
         self.assertEqual(sorted(C.classify(p, 0, C.from_parts(mesh.build(f)))["frame_gap"]), ["1", "2"])
+
+
+class PlainWindows(unittest.TestCase):
+    """A level way with nothing in its opening on a shell room: the shell's hollow is the opening, and the one width of its window
+    (mesh.plain_widths(), way_records.set_shell_windows()): the side stage's guess is written over."""
+
+    def test_a_plain_windows_width_is_the_shells_hollow(self):
+        from bake import way_records
+        p = cave(way_out=False)
+        window = {"at": [8.0, 0.0], "width": 2.7, "height": 3.4, "depth": 0.0}
+        p.plain = [("1:east|2:west", "a", "1", "east", window, "2"), ("1:east|2:west", "b", "2", "west", dict(window, at=[-8.0, 0.0]), "1")]
+        f = StoreyField(p, 0)
+        widths = mesh.plain_widths(f, p, 0)
+        self.assertEqual(sorted(widths), [("1:east|2:west", "a"), ("1:east|2:west", "b")])
+        x = p.rooms["1"].centre[0] + p.rooms["1"].half[0]
+        ys = np.linspace(p.rooms["1"].centre[1] - 8.0, p.rooms["1"].centre[1] + 8.0, 1601)
+        hollow = f(np.full(len(ys), x), ys) < 0
+        middle = len(ys) // 2
+        lo, hi = middle, middle
+        while lo > 0 and hollow[lo - 1]:
+            lo -= 1
+        while hi < len(ys) - 1 and hollow[hi + 1]:
+            hi += 1
+        self.assertLess(abs(widths[("1:east|2:west", "a")] - 2.0 * min(ys[hi] - ys[middle], ys[middle] - ys[lo])), 0.25)
+        doc = {"sides": {"rows": {"1:east|2:west": {"faces": {"a": {"room": "1", "dir": "east", "window": dict(window)},
+                                                              "b": {"room": "2", "dir": "west", "window": dict(window)}}}}}}
+        self.assertEqual(way_records.set_shell_windows(doc, widths), 2)
+        for name in ("a", "b"):
+            self.assertEqual(doc["sides"]["rows"]["1:east|2:west"]["faces"][name]["window"]["width"], widths[("1:east|2:west", name)])
+
+    def test_a_way_into_a_built_room_keeps_the_built_sides_width(self):
+        p = R.Place("test", {r.id: r for r in (room(1, 10, 10), room(2, 11, 10, owner="built"))})
+        p.stubs.append(("1", R.STEP["east"], "open", "2"))
+        p.plain = [("1:east|2:west", "a", "1", "east", {"at": [8.0, 0.0], "width": 2.7}, "2")]
+        self.assertEqual(mesh.plain_widths(StoreyField(p, 0), p, 0), {})
+
+    def test_only_faces_with_nothing_in_them_are_plain(self):
+        from bake import way_records
+        faces = {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, 0.0], "width": 2.7}}}
+        doc = {"sides": {"rows": {"k1": {"frame": {"kind": "kit_gate"}, "faces": faces}, "k2": {"leaf": {"kind": "boulder"}, "faces": faces},
+                                  "k3": {"frame": {"kind": "none"}, "leaf": {"kind": "none"}, "faces": faces}}}}
+        self.assertEqual([row[0] for row in way_records.plain_windows(doc, ["1"])], ["k3"])
+        self.assertEqual(len(way_records.framed_windows(doc, ["1"])), 2)

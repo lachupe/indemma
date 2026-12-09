@@ -459,6 +459,26 @@ def side_clear(f, r, step):
     return opening_clear(f, cx + step[0] * hx, cy + step[1] * hy, (abs(step[1]), abs(step[0])))
 
 
+def plain_widths(f, place, storey):
+    """{(row key, face): width} of the windows with nothing in them (rooms.Place.plain, way_records.plain_windows()) on the shell rooms of
+    `storey`: the hollow's width along the side at the window's middle (opening_clear()), the opening the shell cut there, in the way's own
+    shape (way_records.RoomFrame.shape() back); a window whose middle is rock is none of the shell's. A way into a
+    built room is not one: the built room's own side decides it (field.into_built())."""
+    out = {}
+    for key, face, k, side, window, far in getattr(place, "plain", []):
+        r = place.rooms.get(k)
+        if r is None or r.storey != storey or not r.shell or side not in rooms.STEP or fields.into_built(place, k, far) is not None:
+            continue
+        (cx, cy), (hx, hy) = r.centre, r.half
+        dx, dy = rooms.STEP[side]
+        wx, wy = r.way_frame.in_plan(window.get("at") or (0.0, 0.0))
+        mx, my = (cx + dx * hx, wy) if dx else (wx, cy + dy * hy)
+        if float(f(np.array([mx]), np.array([my]))[0]) >= 0.0:
+            continue
+        out[(key, face)] = round(2.0 * opening_clear(f, mx, my, (abs(dy), abs(dx)))[0] / r.way_frame.scale, 2)
+    return out
+
+
 def opening_clear(f, mx, my, along):
     """[half the width of the hollow along a side at (mx, my), its top, half a door's depth]."""
     t = np.arange(0.0, DOOR_SCAN, 0.1)
