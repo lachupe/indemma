@@ -329,9 +329,10 @@ HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
 MODEL_LEAF_BY = "bake/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = side_takers.YARD_KINDS
-YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab")
+YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
 STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
+YARD_GATE_SHAPE = CUT_SHAPES[1]
 YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
 FREE_FRAME = "posts"
 FREE_FRAME_BY = "no course stands either side of the leaf's window on any face: a free-standing frame of posts and a lintel (way_records.free_frame(), ADR 0297)"
@@ -363,20 +364,19 @@ def yard_of(faces):
     return kinds[0] if kinds and all(kind in YARD_COURSES for kind in kinds) else ""
 
 
-def yard_gate(row, leaf, course):
-    """MAPEDIT.1385: a built door's board in a yard's low course (a dry-stone wall, a fence, a hedgerow) is the course's field gate, as tall as
-    the gate's posts (side_frame.FIELD_GATE_H), never a door taller than the wall it stands in. A timber gate keeps its own leaves in a wall of
-    stone and is the plain field gate in a hedge or a fence (decision 8, MAPEDIT.1128, Fable 2026-11-26)."""
+def keeps_leaves(leaf, course):
+    return leaf.get("kind") == "timber_gate" and course in STONE_YARDS
+
+
+def yard_gate(row, leaf):
     width = float((leaf.get("size") or [YARD_GATE_W])[0])
     tall = min(float((leaf.get("size") or [0.0, side_frame.FIELD_GATE_H])[1]), side_frame.FIELD_GATE_H)
-    kept = leaf.get("kind") == "timber_gate" and course in STONE_YARDS
-    leaf.update(kind=leaf["kind"] if kept else "field_gate", material="timber", size=[width, tall])
+    leaf.update(kind="field_gate", material="timber", size=[width, tall])
     leaf.pop("per_face", None)
     leaf.pop("plain", None)
-    if isinstance(leaf.get("opening"), dict):
-        leaf["opening"]["height"] = tall
-    if isinstance(row.get("opening"), dict) and row["opening"]:
-        row["opening"]["height"] = tall
+    for cut in (leaf.get("opening"), row.get("opening")):
+        if isinstance(cut, dict) and cut:
+            cut.update(height=tall, shape=YARD_GATE_SHAPE)
     for face in (row.get("faces") or {}).values():
         face.setdefault("window", {})["height"] = tall
     row.setdefault("by", {})["leaf"] = str(row.get("by", {}).get("leaf", "")) + "; " + YARD_GATE_BY
@@ -449,8 +449,8 @@ def set_walls(doc, answers):
             if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
                 leaf["size"] = [float(cut["width"]), float(cut["height"])]
                 leaf["opening"] = dict(cut)
-        if isinstance(leaf, dict) and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS:
-            yard_gate(row, leaf, yard_of(faces))
+        if isinstance(leaf, dict) and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS and not keeps_leaves(leaf, yard_of(faces)):
+            yard_gate(row, leaf)
         if isinstance(leaf, dict) and leaf.get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object":
             free_frame(row, leaf, bool(ans.get("framed")))
         if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":

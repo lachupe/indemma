@@ -168,7 +168,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		var room_depths: Array[float] = depths
 		if direction == "up" and over:
 			room_depths = depths.duplicate()
-			var above: Array[float] = RoomWays.wall_depths(catalogue, overlay, far, layout)
+			var above: Array[float] = under(layout, id, far, RoomWays.wall_depths(catalogue, overlay, far, layout))
 			for side: int in range(4):
 				room_depths[side] = maxf(room_depths[side], above[side])
 		depths_of[direction] = room_depths
@@ -180,7 +180,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			if not placed.is_empty():
 				by = "shell"
 		if placed.is_empty() and direction == "down" and over:
-			var partner: Dictionary = placed_own(catalogue, overlay, far, ["up"], cache, layout).get("up", {})
+			var partner: Dictionary = way_up_of(catalogue, overlay, layout, id, far, cache)
 			if not partner.is_empty() and not partner.has("ground_way"):
 				placed = column_under(layout, id, far, RoomWays.linked(partner, kind))
 				by = "linked"
@@ -261,7 +261,7 @@ static func shell_placed(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 	if direction == "down" and over:
 		if not shell_owns(catalogue, far):
 			return {}
-		var partner: Dictionary = placed_own(catalogue, overlay, far, ["up"], cache, layout).get("up", {})
+		var partner: Dictionary = way_up_of(catalogue, overlay, layout, id, far, cache)
 		if not partner.is_empty() and shelled(partner):
 			var joined: Dictionary = column_under(layout, id, far, RoomWays.linked(partner, kind))
 			joined["shell_linked"] = true
@@ -269,7 +269,7 @@ static func shell_placed(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 			return joined
 	var depths: Array[float] = shell_depths(doorways)
 	if direction == "up" and over:
-		var above: Array[float] = shell_depths(shell_doorways(catalogue, far))
+		var above: Array[float] = under(layout, id, far, shell_depths(shell_doorways(catalogue, far)))
 		for side: int in range(4):
 			depths[side] = maxf(depths[side], above[side])
 	var toward := Vector2i.ZERO
@@ -594,7 +594,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 		var far: String = RoomWays.far_end(catalogue, id, direction)
 		var column: Dictionary = {}
 		if direction == "down" and (str(anchor.get("placed_by", "")) == "linked" or bool(anchor.get("shell_linked", false))):
-			column = placed_own(catalogue, overlay, far, ["up"], cache, layout).get("up", {})
+			column = way_up_of(catalogue, overlay, layout, id, far, cache)
 		elif str(anchor.get("placed_by", "")) == "well" and str(anchor.get("joined", "")) == "post":
 			column = result.get("down" if direction == "up" else "up", {})
 		if not column.is_empty() and column.has("support"):
@@ -819,6 +819,10 @@ static func arrange(ways: Dictionary, depths_of: Dictionary, doorways: Array[boo
 			placed.merge(candidate, true)
 			if str(candidate["joined"]) != "post" and not well_clear(joining, placed, staying, anchor, depths_of[joining], doorways):
 				continue
+			var spot: Vector3 = WayShape.point(placed)
+			var room: Rect2 = RoomWays.inner(depths_of[joining])
+			if spot.x < room.position.x or spot.x > room.end.x or spot.z < room.position.y or spot.z > room.end.y:
+				continue
 			moving.merge(placed, true)
 			moving["placed_by"] = "well"
 			moving["well"] = true
@@ -992,6 +996,24 @@ static func column_under(layout: MapLayout, id: String, far: String, joined: Dic
 	joined["at"] = [snappedf(here.x, 0.01), snappedf(-here.z, 0.01)]
 	joined["column"] = far
 	return joined
+
+static func way_up_of(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, far: String, cache: Dictionary) -> Dictionary:
+	if not catalogue.rooms.has(far) or not MapPresentation.visible_exit(catalogue.exits_of(far).get("up", {})) \
+			or not id in ExitRule.of_room(catalogue.rooms, far, "up"):
+		return {}
+	return placed_own(catalogue, overlay, far, [], cache, layout).get("up", {})
+
+static func under(layout: MapLayout, id: String, far: String, above: Array[float]) -> Array[float]:
+	if layout == null or not layout.rooms.has(id) or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
+		return above
+	var frame: StringName = layout.frame_of(id)
+	var origin: Vector3i = layout.cell_of(id)
+	var between: Transform3D = RectIndex.room_transform(layout, id, frame, origin).affine_inverse() \
+		* RectIndex.room_transform(layout, far, frame, origin)
+	var half: float = Grid.SIZE / 2.0
+	var a: Vector3 = between * Vector3(-half + above[0], 0.0, half - above[3])
+	var b: Vector3 = between * Vector3(half - above[2], 0.0, above[1] - half)
+	return [minf(a.x, b.x) + half, half - maxf(-a.z, -b.z), half - maxf(a.x, b.x), minf(-a.z, -b.z) + half]
 
 static func stacked(layout: MapLayout, id: String, far: String, direction: String) -> bool:
 	if layout == null or far.is_empty() or far == id or layout.frame_of(far) != layout.frame_of(id):
