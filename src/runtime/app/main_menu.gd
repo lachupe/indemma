@@ -583,10 +583,8 @@ func key_profile() -> Dictionary:
 		return found[0]
 	return {} if found.is_empty() else played
 
-## The MUME character a profile plays, in small letters: its "character", else its name.
 static func plays_of(profile: Dictionary) -> String:
-	var character: String = str(profile.get("character", ""))
-	return (character if not character.is_empty() else str(profile.get("name", ""))).to_lower()
+	return ProfileStore.plays_of(profile).to_lower()
 
 ## What Tab completes from in the command line, before the history: a word of each name in the room
 ## (MUME takes any word of a name as its keyword), then the room's door names and its ways out.

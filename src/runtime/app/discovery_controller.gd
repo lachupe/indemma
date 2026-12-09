@@ -253,14 +253,10 @@ func follow_race() -> void:
 	if ports.map.window().catalogue != null and not ports.map.window().views.is_empty():
 		ports.map.window().reload_visuals(true)
 
-## Whether the character MUME says is playing is the profile's own: the one it names, or where it names
-## none the one called by its own name, as check_observed() reads it.
 func discovery_character_matches() -> bool:
 	if ports.session.profile().is_empty():
 		return false
-	var expected: String = str(ports.session.profile().get("character", ""))
-	if expected.is_empty():
-		expected = str(ports.session.profile().get("name", ""))
+	var expected: String = ProfileStore.plays_of(ports.session.profile())
 	var seen: String = ports.session.vitals.character if not ports.session.vitals.character.is_empty() else str(ports.session.vitals.status.get("name", ""))
 	return not seen.is_empty() and seen.to_lower() == expected.to_lower()
 

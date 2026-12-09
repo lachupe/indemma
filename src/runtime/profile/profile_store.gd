@@ -73,39 +73,40 @@ static func tidy_name(name: String) -> String:
 static func slug_of(name: String) -> String:
 	return tidy_name(name).validate_filename().to_lower()
 
-## Why the name cannot be used, or "" when it can. `keeping` is the slug of a profile that may
-## keep its own name.
 func name_problem(name: String, keeping: String = "") -> String:
+	var tidy: String = tidy_name(name)
+	var spelling: String = spelling_problem(tidy)
+	if not spelling.is_empty():
+		return spelling
+	if slug_of(tidy) != keeping and not row(slug_of(tidy)).is_empty():
+		return "There is already a profile called %s." % tidy
+	for entry: Dictionary in list():
+		if str(entry.get("slug", "")) != keeping and tidy_name(str(entry.get("name", ""))) == tidy:
+			return "There is already a profile called %s." % tidy
+	return ""
+
+static func spelling_problem(name: String) -> String:
 	var tidy: String = tidy_name(name)
 	if tidy.is_empty():
 		return "A name is needed."
-	for character: String in tidy:
-		var code: int = character.unicode_at(0)
+	for letter: String in tidy:
+		var code: int = letter.unicode_at(0)
 		if not ((code >= 65 and code <= 90) or (code >= 97 and code <= 122)):
 			return "Letters only, as in MUME."
 	if tidy.length() < NAME_MIN:
 		return "At least %d letters." % NAME_MIN
 	if tidy.length() > NAME_MAX:
 		return "At most %d letters." % NAME_MAX
-	var slug: String = slug_of(tidy)
-	if slug != keeping and not row(slug).is_empty():
-		return "There is already a profile called %s." % tidy
 	return ""
 
-## Why `name` cannot be the MUME character a profile plays, or "" when it can. The field is
-## optional: a blank one means the character has the profile's own name. The spelling rules are
-## MUME's, as for a profile's name; two profiles may play the same character.
-static func character_problem(name: String) -> String:
-	var tidy: String = tidy_name(name)
-	if tidy.is_empty():
-		return ""
-	for character: String in tidy:
-		var code: int = character.unicode_at(0)
-		if not ((code >= 65 and code <= 90) or (code >= 97 and code <= 122)):
-			return "The character's name: letters only, as in MUME."
-	if tidy.length() < NAME_MIN or tidy.length() > NAME_MAX:
-		return "The character's name: %d to %d letters." % [NAME_MIN, NAME_MAX]
-	return ""
+static func one_name(profile: Dictionary) -> bool:
+	if not profile.has(FORMER_CHARACTER):
+		return false
+	var played: String = tidy_name(str(profile[FORMER_CHARACTER]))
+	if not played.is_empty():
+		profile["name"] = played
+	profile.erase(FORMER_CHARACTER)
+	return true
 
 # -- The index --------------------------------------------------------------------------
 
@@ -145,8 +146,6 @@ func list() -> Array[Dictionary]:
 		return str(a.get("slug", "")) < str(b.get("slug", "")))
 	return rows
 
-## The profile that plays MUME character `character` (its `character` field, or its own name where that
-## is blank), the one played last where several do; {} for none. Reads each profile's file.
 func find_character(character: String) -> Dictionary:
 	var wanted: String = character.strip_edges().to_lower()
 	if wanted.is_empty():
@@ -155,10 +154,7 @@ func find_character(character: String) -> Dictionary:
 		var found: Dictionary = load_profile(str(entry.get("slug", "")))
 		if found.is_empty():
 			continue
-		var plays: String = str(found.get("character", ""))
-		if plays.is_empty():
-			plays = str(found.get("name", ""))
-		if plays.to_lower() == wanted:
+		if plays_of(found).to_lower() == wanted:
 			return found
 	return {}
 
@@ -203,13 +199,8 @@ func save_index() -> Error:
 
 # -- Profiles ---------------------------------------------------------------------------
 
-## A new profile from what the creation screen chose: `name`, `sex`, `side`, `race`, `subrace`,
-## `class`, `model` and `mode`, and `character` where the MUME character has another name than the
-## profile. Returns it, with its `slug`, or an empty dictionary with `error` saying why not.
 func create(fields: Dictionary) -> Dictionary:
 	error = name_problem(str(fields.get("name", "")))
-	if error.is_empty():
-		error = character_problem(str(fields.get("character", "")))
 	if not error.is_empty():
 		return {}
 	var now: int = int(Time.get_unix_time_from_system())
@@ -225,7 +216,6 @@ func create(fields: Dictionary) -> Dictionary:
 		"model": str(fields.get("model", "")),
 		"avatar_id": str(fields.get("avatar_id", "")),
 		"mode": str(fields.get("mode", "cartographer")),
-		"character": tidy_name(str(fields.get("character", ""))),
 		"observed": {"name": "", "race": "", "subrace": "", "level": 0},
 		"created": now,
 		"last_used": now,
@@ -271,10 +261,8 @@ const SETTINGS_FIELDS: PackedStringArray = ["friends", "group_frames", "wimpy_sh
 const SLOTS_FIELD: String = "slots"
 const KNOWLEDGE_FILE: String = "knowledge.json"
 
-## The MUME character `profile` plays: its `character`, or its own name where that is blank.
 static func plays_of(profile: Dictionary) -> String:
-	var plays: String = str(profile.get("character", ""))
-	return tidy_name(plays if not plays.is_empty() else str(profile.get("name", "")))
+	return tidy_name(str(profile.get("name", "")))
 
 ## Copies into `profile` (made already) the groups `groups` of the profile kept under `source_slug`, and its knowledge
 ## of the map where `knowledge`. Saves `profile`. OK, or why not in `error`.
@@ -328,6 +316,8 @@ func load_profile(slug: String) -> Dictionary:
 		error = "No profile called " + slug
 		return {}
 	profile["slug"] = slug
+	if one_name(profile):
+		put_row(slug, profile)
 	return profile
 
 # -- The fields: the one way a profile is read and changed in play (ARCH.10) ----------------------------------
@@ -370,6 +360,11 @@ func set_field_now(profile: Dictionary, field: String, value: Variant) -> Error:
 
 ## Puts Discovery's `values` (every option, DiscoveryOptions.of()) in `profile`'s preferences and writes the profile now (what
 ## else was put in it with put_field() rides along): the Settings window's choices, the edit view's section.
+func set_fields_now(profile: Dictionary, values: Dictionary) -> Error:
+	for field: String in values:
+		put_field(profile, field, values[field])
+	return save_profile(profile)
+
 func set_discovery(profile: Dictionary, values: Dictionary) -> Error:
 	DiscoveryOptions.store_in(profile, values)
 	return save_profile(profile)
@@ -435,29 +430,18 @@ func _settled(slug: String, profile: Dictionary) -> void:
 	if _pending.has(slug) and is_same(_pending[slug], profile):
 		_pending.erase(slug)
 
-## Edit only identity/presentation fields and Discovery's options; keep knowledge, other preferences, friends and XP data.
-## The folder/name remains stable. Changing the MUME character is supported separately. Race, subrace, sex and side
-## are not among them: they stay as the profile was made (the user, 2026-12-01: "There should be not much selection for
-## an existing char btw - race, sex, side are chosen"; ProfileScreen.FIXED_WORDS).
-const EDITABLE_FIELDS: PackedStringArray = ["character", "class", "model", "mode", "avatar_id"]
+const EDITABLE_FIELDS: PackedStringArray = ["class", "model", "mode", "avatar_id"]
+const FORMER_CHARACTER: String = "character"
 
 func update_identity(slug: String, fields: Dictionary) -> Dictionary:
 	var profile: Dictionary = load_profile(slug)
 	if profile.is_empty():
 		return {}
-	error = character_problem(str(fields.get("character", profile.get("character", ""))))
-	if not error.is_empty():
-		return {}
-	var previous_character: String = str(profile.get("character", ""))
 	for key: String in EDITABLE_FIELDS:
 		if fields.has(key):
 			profile[key] = str(fields[key])
-	profile["character"] = tidy_name(str(profile.get("character", "")))
-	# The edit view's Discovery section (FEAT.9) beside the mode.
 	if fields.get("discovery") is Dictionary:
 		DiscoveryOptions.store_in(profile, TypedRead.dict(fields, "discovery"))
-	if profile.get("character", "") != previous_character:
-		profile["observed"] = {"name": "", "race": "", "subrace": "", "level": 0}
 	if save_profile(profile) != OK:
 		return {}
 	return profile

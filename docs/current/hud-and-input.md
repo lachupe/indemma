@@ -396,7 +396,7 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 3. `AccountScreen` is MUME's account menu while `game` is `menu`, `rented` or `quit`: rows from `MMapper.Account.Chars`,
    Play (`play <name>`), Info, sorts, Create character; it answers MUME's pager itself. Each row names the stored
    profile for that character; one with none gets a profile made first.
-4. **Play offline** lists stored profiles (`OfflineScreen`): name, role (the character it plays) and Discovery, the
+4. **Play offline** lists stored profiles (`OfflineScreen`): the character's name and Discovery, the
    selection's race, class, level and last play on a line under them, Create profile… at the list's head and [Back]
    [Play name] in the foot (FEAT.436); one is played in free travel, nothing sent anywhere.
 5. A disconnect after logging in brings the start window back with the reason. Until a character is in the game
@@ -437,7 +437,7 @@ a page with its own lines too shows the picture left and the lines right in the 
   the view a profile with no view of its own starts in (`ProfilesController.restore_view_prefs()`, fact
   `view.new_character`); a new profile is made without one, so a new character starts there; the views page writes it.
 
-`ProfileScreen` makes or edits a profile: name, MUME character name, sex, side, race and subrace
+`ProfileScreen` makes or edits a profile: its name, which is the character's name in MUME and the only one it has (fixed once made), sex, side, race and subrace
 (`data/races.json`), class, body, and the Discovery section. The body stands on a 320x440 stage left of the fields
 (160x220 where the room is narrow): a drag turns it, a row of buttons shows it standing, walking, sitting, resting, on
 guard, striking and casting, and left alone for 20 s it steps through those poses by itself every 6 s; a new profile may copy groups
