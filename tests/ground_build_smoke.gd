@@ -236,8 +236,8 @@ func check_map(map_path: String) -> void:
 	current_scene = app
 	await process_frame
 	app.initial_reference = "local:" + argument("room", "4657")
-	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": MapSource.OVERLAY,
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundInput.of(laid.catalogue, laid.layout, laid.overlay), "landmarks": LandmarkRegistry.read()})
+	app.startup_watch.finish_load(StartupWatch.load_result(catalogue, overlay, map_path, MapSource.OVERLAY, laid.surface,
+		GroundInput.of(laid.catalogue, laid.layout, laid.overlay)))
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	var layout: MapLayout = catalogue.layout

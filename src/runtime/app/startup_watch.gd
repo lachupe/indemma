@@ -68,9 +68,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		if not laid.error.is_empty():
 			return {"error": laid.error}
 		FeatureLayer.of(laid.catalogue)
-		return {"catalogue": laid.catalogue, "overlay": laid.overlay, "map_path": path, "overlay_path": visual_path,
-			"surface": laid.surface, "ground": laid.ground, "land_pictures": laid.land_pictures,
-			"landmarks": LandmarkRegistry.read()}
+		return load_result(laid.catalogue, laid.overlay, path, visual_path, laid.surface, laid.ground, laid.land_pictures)
 	))
 	if not ports.start.worker().is_started():
 		ports.map.set_loading(false)
@@ -78,6 +76,11 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		ports.ui.tell("Could not start map loader")
 		startup.fail("map", ports.ui.notice())
 		warmup.view_opening(null)
+
+static func load_result(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String, overlay_path: String,
+		surface: WorldSurfaceScript = null, ground: RefCounted = null, land_pictures: Dictionary = {}) -> Dictionary:
+	return {"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": overlay_path,
+		"surface": surface, "ground": ground, "land_pictures": land_pictures, "landmarks": LandmarkRegistry.read()}
 
 func begin_warmup() -> void:
 	if warmup.get_parent() == null:

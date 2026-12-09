@@ -23,8 +23,7 @@ static func load_result(path: String = OVERLAY) -> Dictionary:
 	overlay.seeding = RoomSeeding.seeded_items
 	if not OverlayEdits.read_layer(overlay, path, map):
 		return {"error": "The studio's overlay could not be read: " + overlay.error}
-	return {"catalogue": map, "overlay": overlay, "map_path": "", "overlay_path": path, "stale": {},
-		"landmarks": LandmarkRegistry.read()}
+	return StartupWatch.load_result(map, overlay, "", path)
 
 const PROPOSALS: String = "res://data/demo/smob_proposals.json"
 const SPECIALS: String = "res://data/demo/specials.json"
