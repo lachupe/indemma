@@ -1996,7 +1996,7 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
+   "gain_db": -3.0,
    "source": "https://opengameart.org/content/fireplace-sound-loop",
    "licence": "CC0"
   },
@@ -2012,7 +2012,7 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
+   "gain_db": -3.0,
    "source": "https://opengameart.org/content/background-voices and https://opengameart.org/content/dog-snarl-grunt-grumble",
    "licence": "CC0"
   },
@@ -2028,7 +2028,7 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
+   "gain_db": -3.0,
    "source": "https://opengameart.org/content/crowd-shoutingspeaking-ambience and https://opengameart.org/content/fireplace-sound-loop and https://kenney.nl/assets/rpg-audio",
    "licence": "CC0",
    "night_db": -6.0
@@ -2045,13 +2045,13 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
+   "gain_db": -4.0,
    "source": "https://opengameart.org/content/fireplace-sound-loop and https://opengameart.org/content/boiling-water-loops and https://kenney.nl/assets/rpg-audio",
    "licence": "CC0",
    "night_db": -6.0
   },
   "place.nest": {
-   "what": "a swarm buzzing",
+   "what": "a low buzzing of the swarm",
    "loop": true,
    "source_first": "OpenGameArt CC0",
    "status": "chosen",
@@ -2062,12 +2062,12 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
+   "gain_db": -10.0,
    "source": "https://opengameart.org/content/swamp-environment-audio",
    "licence": "CC0"
   },
   "place.pen": {
-   "what": "chains, tired breath, a groan",
+   "what": "tired breath, a chain now and then",
    "loop": true,
    "source_first": "OpenGameArt CC0",
    "status": "chosen",
@@ -2078,8 +2078,8 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
-   "source": "https://opengameart.org/content/80-cc0-rpg-sfx and https://opengameart.org/content/breathing-tired and https://opengameart.org/content/grunts-male-death-and-pain",
+   "gain_db": -7.0,
+   "source": "https://opengameart.org/content/80-cc0-rpg-sfx and https://opengameart.org/content/breathing-tired",
    "licence": "CC0"
   },
   "place.shop": {
@@ -2094,7 +2094,7 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
+   "gain_db": -4.0,
    "source": "https://opengameart.org/content/fireplace-sound-loop and https://kenney.nl/assets/rpg-audio",
    "licence": "CC0",
    "night_db": -3.0
@@ -2111,13 +2111,13 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
+   "gain_db": -3.0,
    "source": "https://opengameart.org/content/fireplace-sound-loop and https://opengameart.org/content/hammer-on-anvil and https://opengameart.org/content/68-workshop-sounds",
    "licence": "CC0",
    "night_db": -6.0
   },
   "place.street": {
-   "what": "far street murmur, a door, a creak",
+   "what": "a far, thin murmur, steps, a door, a creak",
    "loop": true,
    "source_first": "OpenGameArt CC0",
    "status": "chosen",
@@ -2128,13 +2128,13 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
+   "gain_db": -6.0,
    "source": "https://opengameart.org/content/crowd-shoutingspeaking-ambience and https://kenney.nl/assets/rpg-audio",
    "licence": "CC0",
    "night_db": -9.0
   },
   "place.temple": {
-   "what": "low voices under a vault",
+   "what": "a hollow draught under old stone, no voices",
    "loop": true,
    "source_first": "OpenGameArt CC0",
    "status": "chosen",
@@ -2145,8 +2145,8 @@
    "priority": 1,
    "spatial": "2d",
    "fade_s": 3.0,
-   "gain_db": 0.0,
-   "source": "https://opengameart.org/content/background-voices",
+   "gain_db": -8.0,
+   "source": "https://opengameart.org/content/windy-ambient-noise",
    "licence": "CC0"
   },
   "pt.animals": {

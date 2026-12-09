@@ -74,3 +74,10 @@ Blockers / unverified: FEAT.530 beds must be in place first
 - Left: stables (no CC0 horse snorts found), an organ or sung chant for temples (now low voices), a true bee swarm
   (now flies), guild halls, barracks, docks, graveyards; MUME shop and guild flags as a second source of the kind;
   a place bed heard through a closed door as loudly as through an open one.
+
+- The user's listen, 2026-12-09 (verbatim): "street is probably too crowded / inn may be ok / temples is too much singing.
+  most temples we are ever in are broken, ruined etc. No singing. Ambient sounds should be a bit more subtle / pen too /
+  den is okay i guess / nest - too much noise, too loud". Done: the street's murmur is far and thin under steps, a door
+  and a creak; the temple is a hollow draught with no voices; the pen is tired breath and two chains, no groan; the nest
+  is two low fly loops; every place bed plays 3 to 10 dB lower (gain_db in the catalogue: nest -10, temple -8, pen -7,
+  street -6, the rest -3 or -4).

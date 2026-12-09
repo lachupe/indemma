@@ -304,9 +304,12 @@ DOG = OGA + 'dog-snarl-grunt-grumble/unpacked/dog/dog-%s.flac'
 CHAIN = OGA + '80-cc0-rpg-sfx/unpacked/chain_0%d.ogg'
 SWAMP = OGA + 'swamp-environment-audio/unpacked/%s.ogg'
 PLACES = {
-    'street': layered(24.0, [(CROWD, None, -22.0, 'asetrate=39690,lowpass=f=650,highpass=f=120'),
-                             (RPG_AUDIO % 'doorClose_2', 6.0, -30.0, 'lowpass=f=900'),
-                             (RPG_AUDIO % 'creak2', 15.5, -30.0, 'lowpass=f=900')]),
+    'street': layered(24.0, [(CROWD, None, -34.0, 'asetrate=37485,lowpass=f=450,highpass=f=120'),
+                             (RPG_AUDIO % 'footstep03', 3.0, -30.0, 'lowpass=f=1200'),
+                             (RPG_AUDIO % 'footstep05', 3.6, -31.0, 'lowpass=f=1200'),
+                             (RPG_AUDIO % 'doorClose_2', 9.0, -28.0, 'lowpass=f=900'),
+                             (RPG_AUDIO % 'creak2', 16.5, -28.0, 'lowpass=f=900'),
+                             (RPG_AUDIO % 'footstep07', 20.5, -31.0, 'lowpass=f=1200')]),
     'inn': layered(24.0, [(CROWD, None, -18.0, 'lowpass=f=1500,highpass=f=150'), (HEARTH, None, 12.0, ''),
                           (RPG_AUDIO % 'metalPot1', 4.5, -24.0, ''), (RPG_AUDIO % 'metalPot3', 13.0, -26.0, ''),
                           (RPG_AUDIO % 'handleCoins', 19.0, -26.0, '')]),
@@ -322,16 +325,14 @@ PLACES = {
                               (OGA + 'boiling-water-loops/cooking_without_cover_01_0.ogg', None, 2.0, ''),
                               (RPG_AUDIO % 'metalPot2', 5.0, -22.0, ''), (RPG_AUDIO % 'knifeSlice', 12.0, -24.0, '')]),
     'camp': layered(24.0, [(HEARTH, None, 14.0, '')]),
-    'temple': {'from': VOICES % 'Temple Background', 'start': 0.0, 'length': 40.0, 'blend': 4.0},
-    'pen': layered(28.0, [(OGA + 'breathing-tired/breathing tired.wav', None, 10.0, 'lowpass=f=1800'),
-                          (CHAIN % 1, 3.0, -14.0, ''), (CHAIN % 3, 11.0, -16.0, ''), (CHAIN % 2, 19.5, -14.0, ''),
-                          (OGA + 'grunts-male-death-and-pain/death%20pain%20grunts.wav', 24.0, -22.0,
-                           'atrim=0:1.6,lowpass=f=1500')]),
+    'temple': {'from': OGA + 'windy-ambient-noise/windy_ambiance.ogg', 'start': 30.0, 'length': 40.0, 'blend': 4.0,
+               'filter': 'lowpass=f=260'},
+    'pen': layered(28.0, [(OGA + 'breathing-tired/breathing tired.wav', None, 6.0, 'lowpass=f=1500'),
+                          (CHAIN % 1, 5.0, -20.0, ''), (CHAIN % 2, 19.0, -22.0, '')]),
     'den': layered(26.0, [(VOICES % 'Background Growl', None, -16.0, 'lowpass=f=1800'),
                           (DOG % 'grumble', 5.0, -18.0, ''), (DOG % 'growl', 13.5, -18.0, ''),
                           (DOG % 'snarl', 21.0, -22.0, '')]),
-    'nest': layered(20.0, [(SWAMP % 'fly_2', None, 12.0, ''), (SWAMP % 'fly_3', None, 16.0, 'asetrate=48510'),
-                           (SWAMP % 'bug_1', None, -8.0, 'highpass=f=600')]),
+    'nest': layered(20.0, [(SWAMP % 'fly_2', None, 12.0, 'lowpass=f=3000'), (SWAMP % 'fly_3', None, 10.0, 'lowpass=f=3000')]),
 }
 RECIPES.update({'places/%s.ogg' % kind: made for kind, made in PLACES.items()})
 
