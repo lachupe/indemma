@@ -1,8 +1,6 @@
 extends Node3D
 
 
-const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
-
 const MODELS: String = "res://assets/props/quaternius-items/%s.fbx"
 const ID_LOOK: int = 201
 const ID_OPEN: int = 202
@@ -82,7 +80,7 @@ func bind_contexts(contexts: Contexts) -> void:
 
 func _ready() -> void:
 	if contents == null:
-		contents = RoomContentsScript.new()
+		return
 	contents.contents_changed.connect(_on_contents)
 	contents.container_event.connect(_on_event)
 	if contents.get_parent() == null:
