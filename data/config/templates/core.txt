@@ -55,13 +55,21 @@
 # word, Ctrl+Shift closes it, Ctrl+Alt makes it the current door, a click on a door does too, the door row shows
 # the doors of the room, and `oe n`, `ce n`, `le n`, `ue n`, `pe n` open, close, lock, unlock and pick by direction.
 # This section adds words for the current door, $door: `do gate n` sets it, `dir n` adds a direction, `pd` picks it,
-# `bb` bashes it; Keypad Subtract opens and Keypad Add closes it (with Ctrl: unlock or lock too). A door you
+# `bb` bashes it; F5 to F8 open, close, unlock and lock it (they take cells 5 to 8 of the action bar from the F keys;
+# the cells still answer a click; delete the four lines to give the keys back), Ctrl+F5 unlocks and opens, Ctrl+F6
+# closes and locks; Keypad Subtract opens and Keypad Add closes it (with Ctrl: unlock or lock too). A door you
 # discover becomes the current door. `lr` looks every way.
 #alias do={#var door=$0;#print <<< Door: $door >>>}
 #alias dir={#var door=$door $1;#print <<< Door: $door >>>}
 #alias pd={pick $door;#print pick $door}
 #alias bb={bash $door;#print bash $door}
 #alias lr={look n;look s;look e;look w;look u;look d}
+#bind F5=open $door
+#bind F6=close $door
+#bind F7=unlock $door
+#bind F8=lock $door
+#bind Ctrl+F5={unlock $door;open $door}
+#bind Ctrl+F6={close $door;lock $door}
 #bind Keypad Add=close $door
 #bind Keypad Subtract=open $door
 #bind Ctrl+Keypad Add={close $door;lock $door}
@@ -113,9 +121,13 @@
 #alias travel={gp ginseng;gp clover;gp tarragon;put ginseng kit;put clover kit;put tarragon kit;look in kit}
 
 # --- Group and talk
-# `rep` reads your score once and tells the room your hits, mana and moves; `rdy` says you are ready. `agroup_on`
+# $tell is who told you something last: the action keeps it, and `te hello` answers them from the command line
+# (Alt+R is the game's own way to the same). `rep` reads your score once and tells the room your hits, mana and moves; `rdy` says you are ready. `agroup_on`
 # takes into your group whoever raises a hand, `agroup_off` stops that. The game's own: `gt hello` and the G key talk
 # to the group, Alt+R answers who told you last, Alt+T tells, Alt+N narrates.
+#var tell=nobody
+#action >tell ^$1 tells you=#var tell=$1
+#alias te=tell $tell $0
 #alias rdy=emote is ready!
 #alias rep={#action +report;#action +report2;score}
 #action >-report $1/$2 hits, $3/$4 mana, and $5/$6 moves.={emote reports: $1/$2 hits, $3/$4 mana and $5/$6 moves.;#action -report;#action -report2}
@@ -163,9 +175,11 @@
 #action >tracksleading You see some tracks of &1 leading $2,&3=#print TRACKS OF $1 ${track_capdir_$2},$3
 
 # --- Keys every character shares
-# Keypad Divide and Keypad Multiply aim at the two spare targets (they need Targeting). Alt+1 searches and Ctrl+1
+# F1 kills the target (it takes cell 1 of the action bar from the F key; the 1 key still fires the cell). Keypad
+# Divide and Keypad Multiply aim at the two spare targets (they need Targeting). Alt+1 searches and Ctrl+1
 # flushes, both quick. Alt+Keypad Add stands up and mounts, Alt+Keypad Subtract leads and dismounts. The walking
 # keys, flee, look, score and the action bar's keys are the game's own.
+#bind F1=kill $target
 #bind Keypad Divide=tt $target1
 #bind Keypad Multiply=tt $target2
 #bind Alt+1=search quick
