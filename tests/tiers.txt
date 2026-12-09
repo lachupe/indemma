@@ -817,3 +817,5 @@ safe_start_smoke fast
 land_bake_plan_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
+shipped_fonts_smoke fast
+main_thread_waits_smoke fast

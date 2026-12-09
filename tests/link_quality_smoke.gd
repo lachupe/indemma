@@ -1,15 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.465: the link to MUME's quality (LinkQuality, the fact link.quality) and the link mark that shows it (LinkStatus),
-# synthetic, no map and no real ping: canned ping outputs go to the parser and the reader, and `launch` is a counter.
-#
-#   - parse(): Linux, macOS and Windows replies, localised ("Zeit=", "temps=", "<1ms"), a lost reply, blocked or missing;
-#   - the reader pings only while the link to MUME is connected, every INTERVAL, and keeps WINDOW samples;
-#   - the built-in core: "MUME connecting", "MUME disconnected", "Connected 28ms and 3%", "Connected · ping blocked", the
-#     colour band and the tooltip; a separate MMapper keeps its words, the quality in the tooltip only.
-#
-#   ./run.sh --headless --script tests/link_quality_smoke.gd
 
 const LINUX_OK: String = """PING mume.org (193.134.218.98) 56(84) bytes of data.
 64 bytes from 193.134.218.98: icmp_seq=1 ttl=47 time=24.5 ms
@@ -52,7 +43,6 @@ const WINDOWS_UNREACHABLE: String = "Reply from 192.168.1.1: Destination host un
 var failed: bool = false
 
 func run() -> void:
-	# The parser.
 	for case: Array in [[LINUX_OK, 24.5], [WINDOWS_OK, 31.0], [WINDOWS_GERMAN, 28.0], [WINDOWS_FRENCH, 27.0], [WINDOWS_FAST, 1.0],
 			["64 bytes from x: icmp_seq=0 ttl=47 time=25.012 ms\n", 25.012]]:
 		check(is_equal_approx(LinkQuality.parse(str(case[0])), float(case[1])), "a reply reads %s ms: %s" % [case[1], LinkQuality.parse(str(case[0]))])
@@ -60,10 +50,11 @@ func run() -> void:
 		check(LinkQuality.parse(output) == LinkQuality.LOST, "no reply, 100%% loss is lost: %s" % output.left(30))
 	for output: String in [LINUX_NOT_PERMITTED, LINUX_UNREACHABLE, WINDOWS_NO_HOST, WINDOWS_UNREACHABLE, "", "bash: ping: command not found"]:
 		check(LinkQuality.parse(output) == LinkQuality.BLOCKED, "blocked or missing, not lost: '%s'" % output.left(30))
-	check(LinkQuality.command_for("Windows", "mume.org")[1] == PackedStringArray(["-n", "1", "-w", "2000", "mume.org"])
-		and LinkQuality.command_for("Linux", "mume.org")[1] == PackedStringArray(["-c", "1", "-W", "2", "mume.org"]), "one ping each, 2 s at most")
+	check(LinkQuality.command_for("Windows", "mume.org")[1] == PackedStringArray(["-t", "-w", "2000", "mume.org"])
+		and LinkQuality.command_for("Linux", "mume.org")[1] == PackedStringArray(["-n", "-i", "5", "mume.org"])
+		and LinkQuality.command_for("macOS", "mume.org")[1] == PackedStringArray(["-n", "-i", "5", "mume.org"]),
+		"one ping that keeps pinging, every INTERVAL where the system lets it choose")
 
-	# The reader: pings only while live, every INTERVAL.
 	var link := LinkStatus.new()
 	root.add_child(link)
 	var quality: LinkQuality = link.quality
@@ -82,13 +73,34 @@ func run() -> void:
 	link.show_state("connected", "connected", "driving")
 	check(link.words.text == "Connected" and link.tooltip_text.begins_with("ping: measuring"), "before the first sample: '%s' / '%s'" % [link.words.text, link.tooltip_text])
 	quality.tick(0.1)
-	check(pings[0] == 1, "the first ping at once")
-	quality.tick(2.0)
-	check(pings[0] == 1, "none before INTERVAL")
+	check(pings[0] == 1, "the ping starts at once")
+	for i: int in range(5):
+		quality.tick(LinkQuality.INTERVAL)
+	check(pings[0] == 1, "and is never started again while the link stays up: no process per sample")
+	quality.period = LinkQuality.INTERVAL
+	quality.hear("PING mume.org (193.134.218.98) 56(84) bytes of data.\n64 bytes from 193.134.218.98: icmp_seq=1 ttl=47 time=24.5 ms\n64 bytes from 193.134.218.98: icmp_seq=2 ttl=47 ti")
+	check(str(quality.samples) == str([24.5]), "each reply line is a sample as it comes: %s" % str(quality.samples))
+	quality.hear("me=26.5 ms\n")
+	check(str(quality.samples) == str([24.5, 26.5]), "a line cut between two reads is read whole: %s" % str(quality.samples))
+	quality.pass_time(LinkQuality.INTERVAL)
+	check(quality.samples.size() == 2, "a reply not yet due is not lost")
+	quality.pass_time(LinkQuality.GRACE + 0.1)
+	check(str(quality.samples) == str([24.5, 26.5, LinkQuality.LOST]), "a reply that does not come in its time is lost, in any language: %s" % str(quality.samples))
+	quality.hear("Zeit=28ms\n")
+	quality.pass_time(LinkQuality.INTERVAL + LinkQuality.GRACE - 0.1)
+	check(str(quality.samples) == str([24.5, 26.5, LinkQuality.LOST, 28.0]), "a reply restarts the clock: %s" % str(quality.samples))
+	link.show_state("connected", "connecting", "driving")
+	link.show_state("connected", "connected", "driving")
+	quality.tick(0.1)
+	check(pings[0] == 2 and quality.samples.is_empty(), "a new connection starts one new ping and forgets the samples")
+	quality.hear(LINUX_NOT_PERMITTED)
+	quality.ended()
+	check(str(quality.samples) == str([LinkQuality.BLOCKED]), "a ping that ends without a reply says why: %s" % str(quality.samples))
 	quality.tick(LinkQuality.INTERVAL)
-	check(pings[0] == 2, "the next after INTERVAL")
+	check(pings[0] == 2, "and is not started again until the link comes up again")
+	link.show_state("connected", "connecting", "driving")
+	link.show_state("connected", "connected", "driving")
 
-	# Samples: 25, 28, 31 ms; then one lost in twelve.
 	for ms: float in [25.0, 28.0, 31.0]:
 		quality.take(ms)
 	check(link.words.text == "Connected 28ms and 0%", "both always: '%s'" % link.words.text)
@@ -124,7 +136,6 @@ func run() -> void:
 	check(pings[0] == before and link.words.text == "MUME disconnected" and link.tooltip_text.is_empty()
 		and link.dot.get_theme_color("font_color") == HudStyle.ink(link, &"danger"), "disconnected: no ping, '%s'" % link.words.text)
 
-	# A separate MMapper: its words; the quality in the tooltip only.
 	link.use(WebSocketTransport.new())
 	check(not link.embedded() and quality.host == "mume.org" and quality.secure.is_empty(), "an external MMapper: mume.org")
 	link.show_state("connecting")
