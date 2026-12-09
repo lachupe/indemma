@@ -283,7 +283,7 @@ swing starts (`lands` seconds before the impact) and `blow_contact(event, attack
 impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
 `CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
 `sound.world_source`) listens; each sound's event is its `on` list in `data/audio/sound_catalogue.json`
-(`blow.swing`, `blow.hit.<class>`, `blow.hard`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `tell`), found by
+(`blow.swing`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `tell`, `tell.group`), found by
 `SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
 `./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`. Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
 puffs) in three shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`), the fires' flame and their particle

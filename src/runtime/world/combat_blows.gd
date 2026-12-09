@@ -133,7 +133,7 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 	var lands: float = attacker.actions.impact_in() if swung and attacker.actions.impact_in() > 0.0 else EntityView.IMPACT_FALLBACK
 	reserve(dir, attacker, defender, now_seconds(dir) + lands)
 	if not is_spell(event):
-		dir.blow_swung.emit(event, attacker, defender, lands, dir._catching_up)
+		dir.swung(event, attacker, defender, lands)
 	if swung and defender != null and not is_spell(event):
 		var apart: float = RoomOccupants.flat_distance(attacker.global_position, defender.global_position)
 		if defender.saddle.mount != null and attacker.saddle.mount == null:
@@ -179,7 +179,7 @@ static func react(dir: CombatDirector, event: Dictionary, defender: EntityView, 
 static func clang(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView) -> void:
 	if defender == null:
 		return
-	dir.blow_contact.emit(event, attacker, defender, dir._catching_up)
+	dir.contacted(event, attacker, defender)
 	if not defender.actions.swinging():
 		defender.actions.hit_stop(EntityView.PARRY_STOP)
 	var at: Vector3 = defender.hand_point(EntityView.RIGHT)
@@ -205,7 +205,7 @@ static func answer(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		say(dir, attacker if attacker != null else defender, blow_words(event), colour, size)
 		return
 	if not is_spell(event) and outcome != "parry":
-		dir.blow_contact.emit(event, attacker, defender, dir._catching_up)
+		dir.contacted(event, attacker, defender)
 	if defender == null:
 		say(dir, attacker, blow_words(event), colour, size)
 		return
@@ -310,8 +310,8 @@ static func pending(dir: CombatDirector) -> bool:
 	return not dir._pending.is_empty()
 
 static func flush(dir: CombatDirector, views: Array = []) -> void:
-	var was: bool = dir._catching_up
-	dir._catching_up = true
+	var was: bool = dir.catching_up
+	dir.catching_up = true
 	var index: int = 0
 	while index < dir._pending.size():
 		var entry: Dictionary = dir._pending[index]
@@ -325,7 +325,7 @@ static func flush(dir: CombatDirector, views: Array = []) -> void:
 			index = 0
 		else:
 			index += 1
-	dir._catching_up = was
+	dir.catching_up = was
 
 ## The blows' waiting parts whose time has come, oldest first; and the reservations long past, let go.
 static func run_due(dir: CombatDirector) -> void:

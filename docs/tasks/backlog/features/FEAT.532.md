@@ -116,11 +116,51 @@ Decided here (Fable, the user away):
   buses and a World limiter (review 2 S6): the Master limiter of FEAT.528 stands. The last line the player sent is not
   tracked apart from the keys that typed it.
 
+## The user's first listen (2026-12-09, verbatim)
+
+"Block sound does not sound mm real. its like someone hits a plastic can with a wooden stick. Not metal vs metal or may
+be metal vs some leather armor etc
+
+Parry also
+
+pierce has longer sound then slash. I assume pierce should be faster.
+
+Crush sounds - plastic and the wooden stick too. They should be more impressive, more brutal.
+
+Beasts sounds - not sure i like them much. THey sounds more like feasting after the fight, not a combat bite.
+
+The hurt damage is the one i do not quite like.
+
+What about screams? Some special effects to very hard hits, a bit different sounds for shatter. For VERY HARD or
+whatever the messages were?
+
+tell sound is also a beat bleak. We should have a sound for group tell too."
+
+What follows from it:
+- Block, parry, pierce, crush, beast, hurt and the tell get new files; slash and swing were not faulted and stay unless
+  the new parry asks for a matching blade. 16 more CC0 packs were fetched (recorded sword clashes, shield blocks, weapon
+  impacts, punches, bone cracks, male pain voices, creature snarls, notification tones; the kept libraries' SOURCES.md,
+  third batch). The user picks by ear on the second audition page (124 clips in 10 groups, each with a code; the
+  code-to-file table is `auditions/532-2.json` in the kept libraries).
+- New events: `blow.hard.<effect>` (a shatter's own layer, bone breaking, instead of the hard blow's wet one) and
+  `tell.group` (MMapper.Comm.Group from another speaker, under the Tell sound setting's rule).
+
+The user's second listen (2026-12-09, verbatim): "X15 for sure out - has some extra sounds in it. Just realised, if we
+voice our characters, we need lots of sounds for all races and all sexes. Lets not do that right now. The rest seems to
+be good. We can mix them and use a few, store the rest for alternatives"
+
+- No voice of any character: no cry, no scream, and the hurt is a plain body hit (audition H10-H12), never a voice.
+  Voices by race and sex are FEAT.551's (mob voices) and FEAT.544's (player sounds) question, later.
+- The mix (Fable's, from the clips the user passed; codes of the second audition): parry P2 P3 P6 P4, block B2 B3 B7
+  B8, pierce I1 I2 I3 (I3 cut to 0.3 s: the user wants pierce faster than slash), crush C1-C4, beast A1-A4, the heavy
+  layer X11-X13, shatter X1 X3 X4, hurt H10-H12, tell T1, group tell T5; slash, swing and dodge as they were. The
+  rest stay in the kept libraries with the audition's table (`auditions/532-2.json` there).
+
 ## Handoff / resume
 
 Updated: 2026-12-09
 Commit: feat/fight-sounds-532
 Implemented: the fights and the tell (see "Built").
 Validation: tests/fight_sounds_smoke.gd (57 checks), tests/test_sound_catalogue.py, tests/test_sound_levels.py; tools/sound_replay.gd plays every fight id in the running game.
-Next action: the user's listen; then the second branch, spells and casting on FxPlayer.sounded, after FEAT.542 lands.
-Blockers / unverified: the files were chosen by name and length, never heard.
+Next action: gate and hand over; the user listens in game; then the second branch, spells and casting on FxPlayer.sounded, after FEAT.542 lands.
+Blockers / unverified: the mix is heard clip by clip on the audition page, not yet in a fight in game.

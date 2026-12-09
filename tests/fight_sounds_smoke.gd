@@ -5,6 +5,7 @@ var PATH: String = test_path("fight-sounds-smoke.cfg")
 
 func run() -> void:
 	place_checks()
+	event_checks()
 	stagger_checks()
 	hurt_checks()
 	await tell_checks()
@@ -40,6 +41,17 @@ func place_checks() -> void:
 	check(SoundPlace.of_contact(ear, false, other, none) == other, "with nobody struck, at the attacker")
 	check(not SoundPlace.of_contact(ear, false, none, none).placed, "with neither, at the listener")
 
+func event_checks() -> void:
+	var made := SoundCatalogue.new({
+		"hit": {"on": ["blow.hit", "blow.hit.whip"], "files": ["a.ogg"]},
+		"hard": {"on": ["blow.hard"], "files": ["b.ogg"]},
+		"shatter": {"on": ["blow.hard.shatter"], "files": ["c.ogg"]},
+	})
+	check(made.heard_on("blow.hit.slash") == "hit" and made.heard_on("blow.hit.") == "hit", "an event with no sound of its own takes its kind's")
+	check(made.heard_on("blow.hard.shatter") == "shatter" and made.heard_on("blow.hard.crush") == "hard",
+		"a shatter has its own sound where one is named, else the hard blow's")
+	check(made.heard_on("tell.group").is_empty(), "an event nothing names is silent")
+
 func stagger_checks() -> void:
 	check(ShotVoices.staggered(1.0, 0.05) == 0.0, "a sound after its gap starts at once")
 	check(is_equal_approx(ShotVoices.staggered(0.02, 0.05), 0.03), "one inside the gap waits for it")
@@ -74,6 +86,8 @@ func tell_checks() -> void:
 	check(not notes.tell() and engine.shots.sounding() == 1, "its second copy, markup then GMCP, is the same sound")
 	check(engine.shots.flats.any(func(voice: ShotVoices.Voice) -> bool: return voice.shot != null and voice.flat.bus == SoundMix.NOTIFY),
 		"on the notifications' bus, with no place")
+	engine.shots.clock += 0.01
+	check(notes.group_tell() and engine.shots.sounding() == 2, "a group tell has its own sound beside the tell's")
 	engine.settings.set_value(SoundSettings.TELL, "sometimes", false)
 	check(engine.settings.choice(SoundSettings.TELL) == SoundSettings.TELL_IDLE, "a tell setting that is no choice is the default")
 	engine.queue_free()
@@ -133,6 +147,10 @@ func blow_checks() -> void:
 	check(hit[0].place.placed and hit[0].place.at.is_equal_approx(ear + towards.normalized() * SoundPlace.TOWARDS),
 		"placed towards the orc from the ear")
 	check(not hit[2].place.placed, "the hurt is the player's own body: no place")
+	var shattering: Dictionary = {"kind": "blow", "outcome": "hit", "actor": "you", "target": "a burly orc", "verb": "pound",
+		"effect": "shatter"}
+	check(ids_of(engine.fights.contact_shots(shattering, actor, orc)) == PackedStringArray(["fight.hit.crush", "fight.hit.shatter"]),
+		"a blow that shatters has the breaking layer, not the heavy one")
 	swings.clear()
 	contacts.clear()
 	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "miss", "actor": "you", "target": "a burly orc",

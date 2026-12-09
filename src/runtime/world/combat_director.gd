@@ -215,7 +215,7 @@ var _hurry_until: float = 0.0
 var _hurry_stepped: bool = false
 ## What of the blows waits for its moment (later()): {"at", "views", "run"}, soonest first.
 var _pending: Array[Dictionary] = []
-var _catching_up: bool = false
+var catching_up: bool = false
 ## Until when each figure (by instance id) is held by a blow it is in, either side of it; by one it swings;
 ## and when its last answer to a blow plays (blow_start(), strike()).
 var _busy: Dictionary = {}
@@ -449,6 +449,12 @@ func engage_hint(attacker: EntityView, defender: EntityView, attacker_id: int) -
 ## figure whose stance nothing has said (the player before a Char.Equipment, a figure outside the
 ## room's list) swings as before.
 ## Returns whether anything plays (EntityView.act()).
+func swung(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float) -> void:
+	blow_swung.emit(event, attacker, defender, lands, catching_up)
+
+func contacted(event: Dictionary, attacker: EntityView, defender: EntityView) -> void:
+	blow_contact.emit(event, attacker, defender, catching_up)
+
 func swing(view: EntityView, id: int, verb: String = "") -> bool:
 	if view == null:
 		return false

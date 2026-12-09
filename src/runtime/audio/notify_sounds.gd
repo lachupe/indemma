@@ -2,6 +2,7 @@ class_name NotifySounds
 extends Node
 
 const TELL: String = "tell"
+const GROUP_TELL: String = "tell.group"
 const IDLE_AFTER: float = 60.0
 
 var shots: ShotVoices
@@ -18,7 +19,7 @@ func _init(voices: ShotVoices) -> void:
 	shots = voices
 	settings = voices.engine.settings
 	stirred = now()
-	shots.warm([shots.sounds.heard_on(TELL)])
+	shots.warm([shots.sounds.heard_on(TELL), shots.sounds.heard_on(GROUP_TELL)])
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey or event is InputEventMouseButton:
@@ -33,9 +34,15 @@ static func tell_heard(mode: String, has_focus: bool, idle_for: float) -> bool:
 	return not has_focus or idle_for >= IDLE_AFTER
 
 func tell() -> bool:
+	return told(TELL)
+
+func group_tell() -> bool:
+	return told(GROUP_TELL)
+
+func told(event: String) -> bool:
 	if not tell_heard(settings.choice(SoundSettings.TELL), TypedRead.flag_of(focused.call()), now() - stirred):
 		return false
 	var shot := ShotVoices.Shot.new()
-	shot.id = shots.sounds.heard_on(TELL)
+	shot.id = shots.sounds.heard_on(event)
 	shot.rank = int(shots.sounds.number(shot.id, "priority", 1.0))
 	return shots.play(shot)

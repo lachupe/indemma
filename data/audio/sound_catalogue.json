@@ -500,13 +500,14 @@
    "files": [
     "fight/block_1.ogg",
     "fight/block_2.ogg",
-    "fight/block_3.ogg"
+    "fight/block_3.ogg",
+    "fight/block_4.ogg"
    ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 3,
+   "variants": 4,
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
@@ -592,13 +593,14 @@
    "files": [
     "fight/beast_1.ogg",
     "fight/beast_2.ogg",
-    "fight/beast_3.ogg"
+    "fight/beast_3.ogg",
+    "fight/beast_4.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 3,
+   "variants": 4,
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
@@ -617,13 +619,14 @@
    "files": [
     "fight/crush_1.ogg",
     "fight/crush_2.ogg",
-    "fight/crush_3.ogg"
+    "fight/crush_3.ogg",
+    "fight/crush_4.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 3,
+   "variants": 4,
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
@@ -637,19 +640,20 @@
    "max_distance": 40.0
   },
   "fight.hit.heavy": {
-   "what": "layered on a severe hit: 'extremely hard', 'shatter'",
+   "what": "a wet, heavy layer under a hit that jolts the view (extremely or incredibly hard, savagely)",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
    "status": "have",
    "files": [
     "fight/heavy_1.ogg",
-    "fight/heavy_2.ogg"
+    "fight/heavy_2.ogg",
+    "fight/heavy_3.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 2,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
@@ -667,13 +671,14 @@
    "status": "have",
    "files": [
     "fight/pierce_1.ogg",
-    "fight/pierce_2.ogg"
+    "fight/pierce_2.ogg",
+    "fight/pierce_3.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 2,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
@@ -719,13 +724,14 @@
    "status": "have",
    "files": [
     "fight/hurt_1.ogg",
-    "fight/hurt_2.ogg"
+    "fight/hurt_2.ogg",
+    "fight/hurt_3.ogg"
    ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
    "band": "wide",
-   "variants": 2,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.05,
@@ -758,13 +764,14 @@
    "files": [
     "fight/parry_1.ogg",
     "fight/parry_2.ogg",
-    "fight/parry_3.ogg"
+    "fight/parry_3.ogg",
+    "fight/parry_4.ogg"
    ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
    "band": "high",
-   "variants": 3,
+   "variants": 4,
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
@@ -940,12 +947,19 @@
    "what": "a softer ping for a group tell",
    "loop": false,
    "source_first": "Kenney / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "notify/group_tell.ogg"
+   ],
    "bus": "notify",
    "priority": 3,
    "spatial": "2d",
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "on": [
+    "tell.group"
+   ],
+   "variants": 1,
+   "cooldown_s": 1.0
   },
   "note.hungry": {
    "what": "(none by default: MUME says it each tick)",
@@ -2034,6 +2048,31 @@
    "spatial": "2d",
    "fade_s": 0.0,
    "gain_db": 0.0
+  },
+  "fight.hit.shatter": {
+   "what": "bone breaking: the layer under a hit that shatters, instead of the heavy one",
+   "loop": false,
+   "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "fight/shatter_1.ogg",
+    "fight/shatter_2.ogg",
+    "fight/shatter_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "low-mid",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": 0.0,
+   "cooldown_s": 0.05,
+   "max_instances": 3,
+   "on": [
+    "blow.hard.shatter"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers.",

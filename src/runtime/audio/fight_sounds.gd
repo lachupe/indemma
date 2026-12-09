@@ -142,8 +142,10 @@ func contact_shots(event: Dictionary, attacker: EntityView, defender: EntityView
 		return out
 	first.place = place
 	out.append(first)
-	if outcome == "hit" and CombatBlows.hard_blow(event):
-		var hard: ShotVoices.Shot = shot_on(HARD, involved)
+	var hard_hit: bool = outcome == "hit" and CombatBlows.hard_blow(event)
+	if hard_hit:
+		var effect: String = TypedRead.text(event, "effect")
+		var hard: ShotVoices.Shot = shot_on(HARD if effect.is_empty() else HARD + SoundCatalogue.PART + effect, involved)
 		if hard != null:
 			hard.place = place
 			out.append(hard)

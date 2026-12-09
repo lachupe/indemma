@@ -20,7 +20,7 @@ PEAKS = {'fight': -6.0, 'notify': -12.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
 RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
-IMPACT = KENNEY + 'impact-sounds/Audio/'
+LEAD = 'silenceremove=start_periods=1:start_threshold=-45dB'
 
 
 def point(**recipe):
@@ -28,9 +28,14 @@ def point(**recipe):
     return recipe
 
 
-def shots(folder, stem, files):
-    return {'%s/%s_%d.ogg' % (folder, stem, i + 1): point(**{'from': name, 'whole': True})
-            for i, name in enumerate(files)}
+def shots(folder, stem, files, length=None, filter=None):
+    made = {}
+    for i, name in enumerate(files):
+        recipe = {'from': name, 'whole': True, 'filter': LEAD + (',' + filter if filter else '')}
+        if length:
+            recipe['length'] = length
+        made['%s/%s_%d.ogg' % (folder, stem, i + 1)] = point(**recipe)
+    return made
 
 
 def beats(folder, names, every, length, filter=None):
@@ -91,16 +96,26 @@ RECIPES = {
                                          'whole': True}),
     **shots('fight', 'swing', [RPG + 'battle/swing.wav', RPG + 'battle/swing2.wav', RPG + 'battle/swing3.wav']),
     **shots('fight', 'slash', [OGA + '80-cc0-rpg-sfx/unpacked/blade_0%d.ogg' % i for i in (1, 2, 3)]),
-    **shots('fight', 'pierce', [KENNEY + 'rpg-audio/Audio/knifeSlice.ogg', KENNEY + 'rpg-audio/Audio/knifeSlice2.ogg']),
-    **shots('fight', 'crush', [IMPACT + 'impactPunch_heavy_00%d.ogg' % i for i in (0, 1, 2)]),
-    **shots('fight', 'beast', [RPG + 'NPC/beetle/bite-small.wav', RPG + 'NPC/beetle/bite-small2.wav',
-                               RPG + 'NPC/beetle/bite-small3.wav']),
-    **shots('fight', 'heavy', [IMPACT + 'impactSoft_heavy_00%d.ogg' % i for i in (0, 1)]),
-    **shots('fight', 'parry', [IMPACT + 'impactMetal_medium_00%d.ogg' % i for i in (0, 1, 2)]),
-    **shots('fight', 'block', [IMPACT + 'impactPlate_medium_00%d.ogg' % i for i in (0, 1, 2)]),
+    **shots('fight', 'pierce', [KENNEY + 'rpg-audio/Audio/knifeSlice.ogg', KENNEY + 'rpg-audio/Audio/knifeSlice2.ogg'],
+            length=0.25, filter='afade=t=out:st=0.18:d=0.07'),
+    'fight/pierce_3.ogg': point(**{'from': OGA + '3-melee-sounds/unpacked/melee sounds/sword sound.wav', 'whole': True,
+                                   'length': 0.3, 'filter': LEAD + ',afade=t=out:st=0.22:d=0.08'}),
+    **shots('fight', 'crush', [OGA + '37-hitspunches/unpacked/hits/hit%d.mp3.flac' % i for i in (35, 37, 21, 19)]),
+    **shots('fight', 'beast', [OGA + '3-melee-sounds/unpacked/melee sounds/animal melee sound.wav',
+                               OGA + 'dog-snarl-grunt-grumble/unpacked/dog/dog-snarl.flac',
+                               OGA + 'dog-snarl-grunt-grumble/unpacked/dog/dog-growl.flac',
+                               OGA + 'monster-sound-pack-volume-1/unpacked/Monster-Sounds-Volume-2/Monster-4.wav']),
+    **shots('fight', 'heavy', [OGA + '8-wet-squish-slurp-impacts/unpacked/impsplat/impactsplat0%d.mp3.flac' % i
+                               for i in (1, 3, 4)]),
+    **shots('fight', 'shatter', [OGA + 'deep-bone-crackbreak-sfx/unpacked/Deep Break %d.wav' % i for i in (1, 2, 3)]),
+    **shots('fight', 'parry', [OGA + '20-sword-sound-effects-attacks-and-clashes/unpacked/sword_clash.%d.ogg' % i
+                               for i in (10, 2, 5, 3)]),
+    **shots('fight', 'block', [OGA + '10-impactshield-blocks/unpacked/impact.%d.ogg' % i for i in (10, 2, 6, 7)]),
     **shots('fight', 'dodge', [KENNEY + 'rpg-audio/Audio/cloth2.ogg', KENNEY + 'rpg-audio/Audio/cloth4.ogg']),
-    **shots('fight', 'hurt', [IMPACT + 'impactPunch_medium_00%d.ogg' % i for i in (0, 1)]),
-    'notify/tell.ogg': point(**{'from': KENNEY + 'interface-sounds/Audio/pluck_002.ogg', 'whole': True}),
+    **shots('fight', 'hurt', [OGA + '5-hit-sounds-dying/unpacked/ogg/hit%d.ogg' % i for i in (1, 2, 3)]),
+    'notify/tell.ogg': point(**{'from': OGA + 'ui-sound-effects-button-clicks-user-feedback-notifications/unpacked/'
+                                'ui_ogg/Ding.ogg', 'whole': True, 'filter': LEAD}),
+    'notify/group_tell.ogg': point(**{'from': OGA + 'kalimba-two-notes/kalimba.wav', 'whole': True, 'filter': LEAD}),
 }
 
 
@@ -132,7 +147,7 @@ def command(library, recipe, target):
         return head + ['-filter_complex', graph, '-map', '[loop]'] + tail
     head += ['-i', os.path.join(library, recipe['from'])]
     if recipe.get('whole'):
-        return head + ['-af', shape] + tail
+        return head + ['-af', shape] + (['-t', str(recipe['length'])] if 'length' in recipe else []) + tail
     start, length, blend = recipe['start'], recipe['length'], recipe['blend']
     graph = (
         f'[0:a]{shape},asplit=3[a][b][c];'
