@@ -15,7 +15,7 @@ extends RefCounted
 ##
 ##   - and each face is built of the wall kit of the room it looks into (WallKitRule, TODO FEAT.3: the elven and the
 ##     dwarven pieces), where that room wears one: the kit's piece for the family's, in the kit's own colours. A face of
-##     a kit that yields beside a roof (the carved elven wall, WallKitRule.face_kit()) is the plain house wall where the
+##     a kit that yields beside a roof (the carved elven wall, WallKits.face_kit()) is the plain house wall where the
 ##     room behind the wall is roofed. The doorway, which belongs to both rooms, is built in the side's kit from the
 ##     start (side_kit(), MapRoomView.build_cave_boundary()) and left as built here.
 ##
@@ -37,7 +37,7 @@ static func dress(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		own = own.duplicate()
 		own[WEARS] = view.wall_kit
 		own[ROOFED] = view.walls_roofed
-	if not dress_floor(view):
+	if not dress_floor(view, catalogue):
 		dress_street(view, str(overlay.resolve(catalogue, view.id).get("street_floor", "")))
 	dress_culture_floor(view, catalogue, str(own.get("floor_look", "")))
 	dress_walls(view, catalogue, overlay, own)
@@ -47,12 +47,22 @@ static func materials_of(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	if id.is_empty() or not catalogue.rooms.has(id):
 		return {}
 	var found: Variant = overlay.resolve(catalogue, id).get("materials")
-	return found if found is Dictionary else {}
+	return with_look(catalogue, id, (found as Dictionary).duplicate()) if found is Dictionary else {}
+
+static func with_look(catalogue: MapCatalogue, id: String, materials: Dictionary) -> Dictionary:
+	materials[LOOK] = BakedRooms.word(catalogue, id, "wall_look")
+	materials[TINT] = BakedRooms.tint(catalogue, id, "wall_tint")
+	materials[BY_CULTURE] = BakedRooms.flag(catalogue, id, "tint_by_culture")
+	return materials
 
 ## The keys a room's wall kit and its being roofed are carried under beside its `materials` while its walls are
 ## dressed (dress(), across_materials()).
 const WEARS: String = "_wall_kit"
 const ROOFED: String = "_roofed"
+const LOOK: String = "_look"
+const FLOOR_KINDS_PATH: String = "res://data/floor_kinds.json"
+const TINT: String = "_tint"
+const BY_CULTURE: String = "_by_culture"
 
 ## What the rooms across a side are made of and wear: the `materials` of the first of `rooms` that has any, with the
 ## wall kit of the first that wears one (WEARS) and whether any is roofed (ROOFED), where one does or is; {} where
@@ -67,10 +77,9 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 			continue
 		var patch: Dictionary = overlay.resolve(catalogue, id)
 		if found.is_empty() and patch.get("materials") is Dictionary:
-			found = (patch["materials"] as Dictionary).duplicate()
+			found = with_look(catalogue, id, (patch["materials"] as Dictionary).duplicate())
 		# What it wears and whether it is roofed, as the room's own view reads it (KitFace.room_kit(), the one owner).
-		var wears: Dictionary = KitFace.room_kit(catalogue, overlay, id, patch,
-			str(patch.get("masonry", CaveRule.default_family(str(catalogue.field(id, "terrain", "FIELD"))))))
+		var wears: Dictionary = BakedRooms.kit(catalogue, id)
 		var covered: bool = bool(wears["roofed"])
 		if kit.is_empty():
 			kit = str(wears["kit"])
@@ -81,25 +90,25 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 	return found
 
 ## The wall kit of what stands in a side of `view` and belongs to both rooms, its doorway and its end posts
-## (WallKitRule.side_kit()): from the room's own kit and that of the rooms `beside` it there. The same from either room.
+## (WallKits.side_kit()): from the room's own kit and that of the rooms `beside` it there. The same from either room.
 static func side_kit(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, beside: Array) -> String:
 	var across: Dictionary = wearing_of(catalogue, overlay, beside)
-	return WallKitRule.side_kit(view.wall_kit, view.walls_roofed, str(across.get(WEARS, "")), bool(across.get(ROOFED, false)))
+	return WallKits.side_kit(view.wall_kit, view.walls_roofed, str(across.get(WEARS, "")), bool(across.get(ROOFED, false)))
 
 ## The floor the bake decided from the room's words (RoomFloors, bake/room_floors.py), laid on the terrain shader: as paving
 ## (terrain_type 3) with the floor's kind, on any terrain the bake recorded it for; a room's bottom under water (terrain_type 7)
 ## keeps its water and takes the kind. The game decides nothing here: no record, no floor. Whether one was laid.
-static func dress_floor(view: MapRoomView) -> bool:
-	var floor: String = RoomFloors.of(view.id)
+static func dress_floor(view: MapRoomView, catalogue: MapCatalogue) -> bool:
+	var floor: String = RoomFloors.of(catalogue, view.id)
 	if floor.is_empty():
 		return false
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
 	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
 	if material == null:
 		return false
-	var kind: int = RoomFloors.kind_of(floor)
-	if int(material.get_shader_parameter("terrain_type")) != GroundEdges.TYPES["UNDERWATER"]:
-		material.set_shader_parameter("terrain_type", GroundEdges.TYPES["CITY"])
+	var kind: int = kind_of_floor(floor)
+	if int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["UNDERWATER"]:
+		material.set_shader_parameter("terrain_type", GroundKinds.TYPES["CITY"])
 	material.set_shader_parameter("floor_kind", kind)
 	view.set_meta("floor_kind", kind)
 	return true
@@ -113,7 +122,7 @@ static func dress_culture_floor(view: MapRoomView, catalogue: MapCatalogue, vari
 		return false
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
 	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundEdges.TYPES["CITY"]:
+	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
 		return false
 	# A floor the readings say is other than flags (planks, tiles, cobbles: dress_floor(), dress_street()) keeps its own.
 	var kind: Variant = material.get_shader_parameter("floor_kind")
@@ -143,12 +152,12 @@ static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 ## its words name them in a town whose streets are not paved): its floor's kind on the terrain shader, as a roofed
 ## floor's is set (dress_floor()). Returns the kind set, 0 where none was.
 static func dress_street(view: MapRoomView, floor: String) -> int:
-	var kind: int = MaterialRule.texture_kind(floor)
-	if kind == 0 or view.sky != RoomSky.OPEN or view.terrain != "CITY":
+	var kind: int = kind_of_floor(floor)
+	if kind == 0 or view.sky != BakedRooms.OPEN or view.terrain != "CITY":
 		return 0
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
 	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundEdges.TYPES["CITY"]:
+	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
 		return 0
 	material.set_shader_parameter("floor_kind", kind)
 	view.set_meta("floor_kind", kind)
@@ -191,7 +200,7 @@ static func dress_walls(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 				# One built in a wall kit (the side's, MapRoomView.build_cave_boundary()) stays as built, with its own doors.
 				if not CaveKit.kit_of(wall.mesh).is_empty():
 					continue
-				materials = own if not MaterialRule.wall_look(own).is_empty() or MaterialRule.wall_look(across).is_empty() else across
+				materials = own if not str(own.get(LOOK, "")).is_empty() or str(across.get(LOOK, "")).is_empty() else across
 			else:
 				# Its carved face looks along its local -z, into the room it was built for: this room's where its +z (the
 				# back) points out along the side's normal.
@@ -202,12 +211,12 @@ static func dress_walls(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 				var behind: Dictionary = across if inward else own
 				# With no room across, the wall is this room's alone: its outer face is its kit's too (a town's wall seen
 				# from the land outside the map's rooms).
-				# But not what the room's people daubed or hung on their own side (WallKitRule.outside_kit(), bare_outside()).
+				# But not what the room's people daubed or hung on their own side (WallKits.outside_kit(), bare_outside()).
 				var bare: bool = false
 				if not inward and nobody and own.has(WEARS):
-					materials = {WEARS: WallKitRule.outside_kit(str(own[WEARS])), ROOFED: own.get(ROOFED, false)}
-					bare = WallKitRule.bare_outside(str(own[WEARS]))
-				dress_in_kit(wall, piece, WallKitRule.face_kit(str(materials.get(WEARS, "")), bool(behind.get(ROOFED, false))), bare)
+					materials = {WEARS: WallKits.outside_kit(str(own[WEARS])), ROOFED: own.get(ROOFED, false)}
+					bare = WallKits.bare_outside(str(own[WEARS]))
+				dress_in_kit(wall, piece, WallKits.face_kit(str(materials.get(WEARS, "")), bool(behind.get(ROOFED, false))), bare)
 			dress_piece(view, wall, piece, materials)
 
 ## The rooms of the frame in the cell across a long side's piece, among those beside the side (MapLayout.beside()).
@@ -230,11 +239,11 @@ static func dress_in_kit(wall: MeshInstance3D, piece: String, kit: String, bare:
 	if kit.is_empty() or (CaveKit.kit_of(wall.mesh) == kit and not bare):
 		return
 	var family: String = CaveKit.family_of(wall.mesh)
-	if family != WallKitRule.base(kit):
+	if family != WallKits.base(kit):
 		return
 	# One of the kit's several files for the piece where it has them, by the wall's own seed (MapRoomView.vary_wall(),
-	# WallKitRule.variant()): the same from both rooms that build the side.
-	var built: Mesh = CaveKit.mesh(WallKitRule.PLAIN if bare and piece == "wall_detail" else piece, family, kit,
+	# WallKits.variant()): the same from both rooms that build the side.
+	var built: Mesh = CaveKit.mesh(WallKits.PLAIN if bare and piece == "wall_detail" else piece, family, kit,
 		"" if bare else WallPieceFacts.vary_key_of(wall))
 	if built == null or CaveKit.kit_of(built).is_empty():
 		return
@@ -248,8 +257,9 @@ static func dress_in_kit(wall: MeshInstance3D, piece: String, kit: String, bare:
 static func dress_piece(view: MapRoomView, wall: MeshInstance3D, piece: String, materials: Dictionary) -> void:
 	if materials.is_empty():
 		return
-	var look: String = MaterialRule.wall_look(materials)
-	var tint: Color = MaterialRule.wall_tint(materials, view.read_culture)
+	var look: String = str(materials.get(LOOK, ""))
+	var tint: Color = BakedRooms.tint(view.catalogue_of(), view.id, "culture_tint") if bool(materials.get(BY_CULTURE, true)) \
+		else materials[TINT] as Color
 	var in_kit: bool = wall.has_meta("wall_kit")
 	# One of three shades, by where the piece stands, as MapRoomView.vary_wall() shades worked stone.
 	var shade: int = 1 + absi(hash(wall.position.snapped(Vector3.ONE * 0.01))) % 3
@@ -273,3 +283,6 @@ static func dress_piece(view: MapRoomView, wall: MeshInstance3D, piece: String, 
 	wall.material_override = material
 	wall.set_meta("opaque_material", material)
 	WallPieceFacts.set_look(wall, look if not look.is_empty() else "kit" if in_kit and tint == Color.WHITE else "tint")
+
+static func kind_of_floor(floor: String) -> int:
+	return TypedRead.int_of(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(FLOOR_KINDS_PATH)), "kinds"), floor)

@@ -1,22 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A stair or a doorway, no line (FarWays, src/runtime/features/far_ways.gd): inside a place (an instance) a way to another storey
-# is drawn as the room's own stair, shaft or doorway, a level way to a room that does not touch as its doorway; each
-# says in words where it leads and has no line, and taking it is walked. Map > Exit lines inside places draws the
-# lines again. On a made-up instance in the game itself; needs no map.
-#
-#   ./run.sh --headless --script tests/far_ways_smoke.gd
-#
-#   - the rule: which ways are stubs (another storey of the instance, and not the room over or under), and that the
-#     world keeps its lines;
-#   - no line is drawn inside the place, for a stub or for a level way between rooms apart; with the setting on all
-#     of them are, the words stay, and off again they go: read live; the setting's file is read and written;
-#   - the stub's mesh: the room's own way up, a storey tall (RoomWays), and the doorway of a climbing passage;
-#   - the words, under the mouse (the window's tooltip targets) and as a label in the body's room; what Discovery
-#     mode keeps back; a deathtrap is not named;
-#   - the walk: up the stair the figure comes out of the far room's way down; by the passage it comes in by the far
-#     room's door, and the window draws the far storey.
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const ExitLines = preload("res://src/runtime/world/exit_lines.gd")
@@ -36,9 +20,6 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary, 
 	map.index_room({"room_id": id, "server_id": "", "name": name, "attributes": {},
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": all, "exits": built})
 
-## A road outside, and a cave of three floors entered from it: the gate's floor, a hall five storeys up reached by one
-## stair, a gallery two storeys up reached by a passage north, a loft straight over the side room, a pit, and a
-## cellar on the gate's floor three cells east and two south of the gate, reached by a level door south.
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), {"east": "10", "up": "2"}, "The Road", {"terrain": ["ROAD"]})
@@ -50,13 +31,11 @@ func made_up_map() -> MapCatalogue:
 	add_room(map, "30", Vector3i(10, 3, 2), {"south": "10"}, "A High Gallery")
 	add_room(map, "40", Vector3i(10, 0, -3), {}, "A Pit", {"loadflag": ["DEATHTRAP"]})
 	add_room(map, "50", Vector3i(13, -2, 0), {"north": "10"}, "A Cellar")
-	# Every room of the cave says where it stands, as a layer placed by the Pandora map does: left to itself the
-	# client's layout stacks a way up a storey over its foot, whatever the map's levels.
 	var positions: Dictionary = {}
 	var at: Dictionary = {"10": [0, 0, 0], "11": [1, 0, 0], "20": [0, 0, 5], "21": [1, 0, 1], "30": [0, 3, 2], "40": [0, 0, -3], "50": [3, -2, 0]}
 	for id: String in at:
 		positions[id] = {"local": {"space": "cave", "at": at[id], "origin": "hand"}}
-	map.layout.apply_spaces(SpaceFixture.section({"cave": {"rooms": at.keys(), "front": "1 east",
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave": {"rooms": at.keys(), "front": "1 east",
 		"origin": "hand", "display": "instance", "name": "The Cave"}}), null, positions)
 	return map
 
@@ -87,8 +66,6 @@ func way_of(feature: FarWays, room: String, direction: String) -> Dictionary:
 			return way
 	return {}
 
-## Whether the figure stands on its walk from a door to its spot: at the door, or as far along the straight way in as
-## the frames since took it (under load two frames are a good part of the walk, so "near the door" is no test).
 func on_way_in(door: Vector3, spot: Vector3) -> bool:
 	var at: Vector3 = app.actor.position
 	return at.distance_to(door) + at.distance_to(spot) < door.distance_to(spot) + 0.6 and door.distance_to(spot) > 1.0
@@ -96,12 +73,14 @@ func on_way_in(door: Vector3, spot: Vector3) -> bool:
 func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var layout: MapLayout = map.layout
+	var overlay := MapOverlay.new()
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	check(layout.frame_of("10") == &"cave" and layout.frame_of("20") == &"cave" and layout.frame_of("1") == MapLayout.WORLD,
 		"The cave is an instance, the road is the world's")
 	check(layout.storey_of("20") - layout.storey_of("10") == 5 and layout.storey_of("30") - layout.storey_of("10") == 2
 		and layout.storey_of("21") - layout.storey_of("11") == 1, "Its rooms stand on the storeys the map gives them: %d %d %d %d" % [
 			layout.storey_of("10"), layout.storey_of("20"), layout.storey_of("30"), layout.storey_of("21")])
-	# The rule.
 	check(FarWays.stub(layout, "10", "up", "20") and FarWays.stub(layout, "20", "down", "10"), "A stair five storeys up is a stub, both ways")
 	check(FarWays.stub(layout, "10", "north", "30") and FarWays.stub(layout, "30", "south", "10"), "A passage north to a floor two storeys up is one")
 	check(not FarWays.stub(layout, "11", "up", "21") and not ExitLines.jump(layout, "11", "up", "21"), "The room straight over is no stub: it was never a line")
@@ -110,7 +89,6 @@ func run() -> void:
 	check(ExitLines.jump(layout, "10", "up", "20") and not FarWays.line(layout, "10", "up", "20"), "jump() keeps its meaning; the line is gone")
 	var stubs: Array[Dictionary] = FarWays.stubs_of(map, "10")
 	check(stubs.size() == 3, "Inside the Gate has three stubs (up, north, down): %s" % [stubs])
-	# The level way to a room of the place that does not touch.
 	check(FarWays.apart(layout, "10", "south", "50") and FarWays.apart(layout, "50", "north", "10") and not FarWays.stub(layout, "10", "south", "50"),
 		"A level door to a room three cells off is a way between rooms apart, and no stub")
 	check(not FarWays.apart(layout, "10", "east", "11") and not FarWays.apart(layout, "10", "up", "20") and not FarWays.apart(layout, "1", "up", "2"),
@@ -119,10 +97,8 @@ func run() -> void:
 		"Inside the Gate has four ways that are no line, the cellar one, a level one")
 	check(FarWays.words(map, "10", "south", "50") == "south: A Cellar", "A level way says the name alone: %s" % FarWays.words(map, "10", "south", "50"))
 	check(FarWays.arrival(map, "10", "south", "50") == "north", "and is walked in by the side of the way back")
-	# The setting's file.
 	check(not FarWays.read_setting("user://no-such-file.cfg"), "With no settings file the lines inside places are off")
 	check(FarWays.stubs_of(map, "1").is_empty(), "A room of the world has none")
-	# The words.
 	check(FarWays.words(map, "10", "up", "20") == "up: The Seventh Level, 5 storeys up", "The words: %s" % FarWays.words(map, "10", "up", "20"))
 	check(FarWays.words(map, "20", "down", "10") == "down: Inside the Gate, 5 storeys down", "and back: %s" % FarWays.words(map, "20", "down", "10"))
 	check(FarWays.words(map, "10", "north", "30") == "north: A High Gallery, 2 storeys up", "A passage's: %s" % FarWays.words(map, "10", "north", "30"))
@@ -134,7 +110,6 @@ func run() -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
-	var overlay := MapOverlay.new()
 	app.catalogue = map
 	app.overlay = overlay
 	app.window.configure(map, overlay, "10")
@@ -147,13 +122,11 @@ func run() -> void:
 		return
 	var window: MapWindow = app.window
 	check(window.active_frame == &"cave" and window.views.has("10") and not window.views.has("20"), "The window draws the gate's floor alone")
-	# No line.
 	check(window.exit_lines.build_count > 0, "The lines were built")
 	check(not feature.lines_inside and not window.exit_lines.inside_places, "The setting is off unless ticked")
 	check(lines_between("10", "20") == 0 and lines_between("10", "30") == 0 and lines_between("10", "40") == 0 and lines_between("10", "50") == 0,
 		"No line for the stair, the passage, the pit or the level door: %s" % [window.exit_lines.lines.map(func(row: Dictionary) -> String: return "%s %s %s" % [row["from"], row["direction"], row["to"]])])
 	check(window.exit_lines.jumps_of("10").is_empty() and window.exit_lines.lines.is_empty(), "ExitLines lists no way of the gate as a line, and draws none")
-	# The setting, read live: ticked, every line inside the place is drawn as before; the words stay.
 	var view_menu: PopupMenu = app.hud.menu.popup_of("Minimap/Map")
 	var row: int = -1
 	for index: int in range(view_menu.item_count):
@@ -168,7 +141,6 @@ func run() -> void:
 		feature.toggle()
 	await frames(3)
 	check(feature.lines_inside and window.exit_lines.inside_places, "Ticked, the setting is on")
-	# The pit is a deathtrap: since MAPEDIT.110 no way into one is a line (ExitLines.jumps_of()), its death post says it.
 	check(lines_between("10", "20") == 1 and lines_between("10", "30") == 1 and lines_between("10", "50") == 1 and lines_between("10", "40") == 0,
 		"and the stair, the passage and the level door have their lines again, the deathtrap pit none: %d" % window.exit_lines.lines.size())
 	check(way_of(feature, "10", "up").get("text", "") == "up: The Seventh Level, 5 storeys up" and not way_of(feature, "10", "south").is_empty(),
@@ -182,7 +154,6 @@ func run() -> void:
 	file.save(settings)
 	check(FarWays.read_setting(settings), "The settings file is read: on where it says so")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(settings))
-	# The stub's mesh: the room's own way up, a storey tall.
 	var view: MapRoomView = window.views["10"]
 	check(view.stair_frames.has("up") and view.stair_frames.has("down"), "The room builds its way up and its way down")
 	var anchor: Dictionary = window.places("10").get("exit:up", {})
@@ -197,7 +168,6 @@ func run() -> void:
 		var floor_y: float = window.center("10").y
 		check(top > floor_y + Grid.LEVEL_HEIGHT * 0.7 and top < floor_y + Grid.LEVEL_HEIGHT * 1.6,
 			"The way up stands a storey tall and stops there: %.2f over the floor (a storey is %.2f)" % [top - floor_y, Grid.LEVEL_HEIGHT])
-	# The words: under the mouse, and as a label in the body's room.
 	var up: Dictionary = way_of(feature, "10", "up")
 	var north: Dictionary = way_of(feature, "10", "north")
 	check(not up.is_empty() and up.get("text", "") == "up: The Seventh Level, 5 storeys up", "The way up has its words: %s" % [up.get("text", "")])
@@ -217,11 +187,10 @@ func run() -> void:
 		check(window.extra_tooltip_targets.has(node), "The way up is one of the window's tooltip targets")
 		check(PropTooltip.describe(node, "", map, overlay) == "up: The Seventh Level, 5 storeys up", "which the tooltip reads as its words")
 		var extent: AABB = node.global_transform * (node.get_meta("extent") as AABB)
-		check(extent.size.y > Grid.LEVEL_HEIGHT * 0.9 and extent.grow(0.1).has_point(window.in_room("10", RoomLayout.point(anchor)) + Vector3.UP),
+		check(extent.size.y > Grid.LEVEL_HEIGHT * 0.9 and extent.grow(0.1).has_point(window.in_room("10", WayShape.point(anchor)) + Vector3.UP),
 			"Its extent is the stairwell, a storey tall: %s" % [extent])
 		var label: SteadyLabel = node.get_node_or_null("Words") as SteadyLabel
 		check(label != null and label.text == "The Seventh Level, 5 storeys up", "In the body's room the words stand over the way")
-		# The mouse over the stairwell picks it.
 		var camera: Camera3D = app.get_viewport().get_camera_3d()
 		if camera != null:
 			var picked: Dictionary = PropTooltip.pick(camera, {}, camera.unproject_position(extent.get_center()), window.extra_tooltip_targets)
@@ -238,13 +207,11 @@ func run() -> void:
 			var first: MeshInstance3D = flight.get_child(0)
 			check(last.global_position.distance_to(side) < first.global_position.distance_to(side) and last.get_aabb().size.y > first.get_aabb().size.y,
 				"its highest step at the doorway")
-	# The targets are put back when another owner assigns the list whole.
 	var empty: Array[Node3D] = []
 	window.extra_tooltip_targets = empty
 	await frames(2)
 	check(not up.is_empty() and window.extra_tooltip_targets.has(up["node"]), "The targets come back after the list was assigned whole")
 
-	# The walk: up the stair.
 	check(app.walker.step_way("10", "20") == "up", "The stair is walked: %s" % app.walker.step_way("10", "20"))
 	check(app.walker.step_way("10", "30") == "north" and app.walker.step_way("30", "10") == "south", "The passage is walked, both ways: %s" % app.walker.step_way("10", "30"))
 	check(app.walker.step_way("10", "40") == "down", "The pit is a way down as before")
@@ -261,7 +228,6 @@ func run() -> void:
 	check(lines_between("20", "10") == 0, "No line back down")
 	var down: Dictionary = way_of(far_ways(), "20", "down")
 	check(down.get("text", "") == "down: Inside the Gate, 5 storeys down", "The way down says where it leads: %s" % [down.get("text", "")])
-	# Back, and by the passage.
 	app.navigator.confirm_room("10")
 	await settle_scene()
 	app.navigator.confirm_room("30")
@@ -279,7 +245,6 @@ func run() -> void:
 		check(mark != null and not bool(mark.get_meta("rising")) and (mark.get_child(0) as MeshInstance3D).get_aabb().size.y < 0.1,
 			"The way down by the passage is marked flat on the floor")
 
-	# By the level door: in by the cellar's north door, the same storey drawn.
 	app.navigator.confirm_room("10")
 	await settle_scene()
 	app.navigator.confirm_room("50")
@@ -290,15 +255,14 @@ func run() -> void:
 	check(app.actor.target_position.distance_to(app.walker.player_spot("50", "north")) < 0.5, "and walks on to its spot")
 	await settle_scene()
 	check(way_of(far_ways(), "50", "north").get("text", "") == "north: Inside the Gate" and lines_between("50", "10") == 0, "The way back says where it leads, and has no line")
-	# Discovery mode: nothing not entered is named.
 	app.navigator.confirm_room("10")
 	await settle_scene()
-	map.discovery.enabled = true
-	map.discovery.visit("10")
-	map.discovery.visit("30")
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).visit("10")
+	DiscoveryPolicy.of(map).visit("30")
 	check(FarWays.words(map, "10", "up", "20").is_empty(), "With Discovery mode on, a floor not entered is not named")
 	check(FarWays.words(map, "10", "north", "30") == "north: A High Gallery, 2 storeys up", "and one entered is")
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 
 	print("Far ways smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

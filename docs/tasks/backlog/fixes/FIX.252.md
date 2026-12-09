@@ -17,7 +17,7 @@ Closed 2026-10-29 as done: 139d65409 is on main. Not done: a visual check of pat
 ## Goal and scope
 
 `tests/run_all.sh --no-cache roads_smoke segments_smoke` failed both on main (8e5c50bb2), before and after FIX.249.
-Owned: `src/runtime/map/side_gaps.gd`, `src/shared/map/room_facts.gd` (`cut_points()`), `src/runtime/rooms/map_room_view.gd` (`plan_side()`),
+Owned: `src/runtime/map/side_gaps.gd`, `bake/rooms/room_facts.gd` (`cut_points()`), `src/runtime/rooms/map_room_view.gd` (`plan_side()`),
 `tests/roads_smoke.gd`, `tests/segments_smoke.gd`.
 
 ## Acceptance

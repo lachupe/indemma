@@ -17,7 +17,7 @@ source of truth; this page says where to look. Tests and tools are in [testing-a
 | `src/runtime/app/*.gd` | The explorer's controllers: `SessionController`, `OverlayDocument`, `StartupWatch`, `Walker`, `Navigator`, `CameraController`, `InputController`, `MainMenu`, `RoomMenu`, `DiscoveryController`, `ProfilesController`, `StartController`, `LogOffController`, `ZoneController`, `CommandRunner` |
 | `src/runtime/features/contexts.gd` | `Contexts`: the typed contexts handed to features |
 | `src/shared/core/*.gd`, `src/runtime/core/*.gd` | Leaves with no project imports: `Grid`, `AtomicFile`, `JsonFile`, `SavedStore`, `IoQueue`/`IoJob`, `Workers`, `JobQueue`, `FanOut`, `FrameBudget`/`FrameMarks`/`MainThreadWaits`, `FastRooms`, `BuildClock`, `QuitClock`/`QuitExit`, `script_keeper.gd` |
-| `src/shared/map/layout_pipeline.gd` | `LayoutPipeline`: the one load order of a map |
+| `bake/layout/layout_pipeline.gd` | `LayoutPipeline`: the one load order of a map |
 | `src/runtime/session/protocol.gd` | `Protocol`: every MMapper frontend-protocol package name, and the one Room.Info id parse |
 | `src/runtime/render/material_library.gd`, `src/runtime/render/layers.gd` | `MaterialLibrary` (shared materials), `RenderLayers` (visual layers and node groups) |
 | `native/` | C++ GDExtensions with GDScript twins: `band_body/`, `gags/`; [native/README.md](../../native/README.md) |
@@ -75,12 +75,12 @@ skipped), and compares each count with `tests/architecture_allowlist.json`.
 | `material_new` | `StandardMaterial3D`/`ShaderMaterial`/`ORMMaterial3D.new(` | `src/runtime/render/material_library.gd` |
 | `protocol` | a written-out package name (`"MMapper.X"`, `"Room.X"`, `"Char.X"` ...) | `src/runtime/session/protocol.gd` |
 | `grid_const` | `MapRoomView.SIZE` and its other grid constants | |
-| `load_order` | `set_decks(`, `SpaceRules.derive(`, `seat_vertical(`, `apply_spaces(` | `src/shared/map/layout_pipeline.gd` |
+| `load_order` | `set_decks(`, `SpaceRules.derive(`, `seat_vertical(`, `apply_spaces(` | `bake/layout/layout_pipeline.gd` |
 | `group_task` | `WorkerThreadPool.add_group_task(` / `wait_for_group_task_completion(` | `src/shared/core/fan_out.gd` |
 | `add_task` | `WorkerThreadPool.add_task(` | `src/shared/core/workers.gd` |
 | `thread_new` | `Thread.new(` | `src/shared/core/workers.gd` |
 | `placement_y` | `position.y` / `origin.y` written | `src/runtime/ground/placement.gd` |
-| `height_source` | a height worked out by a ground module's function, or the old floor names | the `HEIGHT_IMPL` files (ARCH.13; in `src/shared/map/height/`, `src/runtime/ground/land_height.gd`, `src/runtime/rooms/ground_field.gd`; LandHeight and GroundField are in the kind); a sibling in `src/shared/ground/` and `src/runtime/ground/` is counted |
+| `height_source` | a height worked out by a ground module's function, or the old floor names | the `HEIGHT_IMPL` files (ARCH.13; in `src/shared/map/height/`, `src/runtime/ground/land_height.gd`, `src/runtime/rooms/ground_field.gd`; LandHeight and GroundField are in the kind); a sibling in `bake/ground/` and `src/runtime/ground/` is counted |
 | `json_read` | a JSON file read and parsed in place (`JSON.parse_string(FileAccess.get_file_as_string(`...), `src/` only | `src/shared/core/json_file.gd` (`JsonFile`) |
 | `json_write` | a JSON text written to a file in place (`IoQueue.replace`/`AtomicFile.write_text`/`store_string` of a `JSON.stringify`; ARCH.10), `src/` only | `src/shared/core/json_file.gd` (`JsonFile.write()`, `text()`) |
 | `file_write` | a file opened for writing in place (`FileAccess.open(.., WRITE/READ_WRITE)`; ARCH.10), `src/` only; saved state goes through `AtomicFile.write_text()`/`JsonFile.write()`, what stays (logs, appends, caches) is allowlisted with its reason | `src/shared/core/atomic_file.gd` |
@@ -186,29 +186,25 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
    `OverlayDocument`, `StartupWatch` and `ProfilesController` (the map, overlay, window, world surface and path writes are `MapContext` setters, `MapContext.replace_window()` puts a loaded map's window in the tree; the loader thread, `start_first_person` and `initial_reference` are `Contexts.start`; the profile, store, knowledge and race-table writes are `SessionContext` setters; `ProfilesController` owns `xp_floors`). `release()` on predelete lets go of peers and ports.
    The status notice is `StatusNotice` (`src/runtime/hud/status_notice.gd`), held by `Contexts.UiContext` (`ports.ui.tell()`, `notice()`); the explorer keeps none. Left of ARCH.17: the geo_tool undo journal; the composition root is not counted.
 
-The relayout's take-up is one function for the document and the editor (`OverlayRelayout.take_up(ctx, laid,
-spread_distant, minimap, after_commit, mark)`, through `Contexts.EditorContext`); what differs is an argument
-(`tests/overlay_relayout_smoke.gd`).
-
 ## Core services
 
 | Service | File | Contract |
 |---|---|---|
 | `Grid` | `src/shared/core/grid.gd`, `grid.gdshaderinc` | Cell width, level height, the four sides in per-side-array order. `MapRoomView.SIZE` and the like are aliases of it |
 | `AtomicFile` | `src/shared/core/atomic_file.gd` | Write beside, then rename: a failed write never truncates. No state; any thread |
-| `IoQueue`, `IoJob` | `src/shared/core/io_queue.gd`, `io_job.gd` | The game's one writer thread for files during play: `append()`, `replace()`, `run()`, `log_line()`; saves batched to quiet moments. Without it installed (tests, tools) a store saves on its own Thread |
+| `IoQueue`, `IoJob` | `src/runtime/core/io_queue.gd`, `io_job.gd` | The game's one writer thread for files during play: `append()`, `replace()`, `run()`, `log_line()`; saves batched to quiet moments. Without it installed (tests, tools) a store saves on its own Thread |
 | `JobQueue` | `src/runtime/core/job_queue.gd` | Work on `WorkerThreadPool`, taken up on the main thread a few results a frame (`poll()`). Each job carries its owner's stamp; `bump(owner)` drops results made for a state that no longer holds |
 | `Workers` | `src/shared/core/workers.gd` | The one way GDScript reaches a thread: `Workers.start(work, key, high, description)` on the pool, `Workers.thread(work)` for a thread of its own. A key's first start runs alone (godot#124010; `start` answers -1 until it has finished); JobQueue keys its jobs by script and method (`Workers.key_of`). The ground's and the room plans' lanes stay: they serialise whole bodies. |
 | `FanOut` | `src/shared/core/fan_out.gd` | The one place that hands a numbered group of items to the pool. Item 0 runs on the caller first (the godot#124010 first-run race); never called from a pool task |
 | `FrameBudget` | `src/runtime/core/frame_budget.gd` | One streaming budget a frame: 6 ms at rest, 12 ms while filling, 3 ms in a step's frame (`CAP_USEC`). Work asks `take()` and reports `spent()`. Frames over 25 ms of work are logged to `user://logs/frames.jsonl` with their owners. `FrameMarks` brackets the frame's `_process`; `MainThreadWaits` names what a long frame waited on (Linux) |
-| `LayoutPipeline` | `src/shared/map/layout_pipeline.gd` | `load()` and `relayout()` from any thread, in the game's order: map, overlay stack, land, decks, spaces (`found.json` or the rules), elevation, paths, water, the hand's checks, optional ground input. `commit()` on the main thread seats the vertical spaces. `fingerprint()` names a layout in one string. `Options.parallel` fans the independent stages out |
+| `LayoutPipeline` | `bake/layout/layout_pipeline.gd` | `load()` and `relayout()` from any thread, in the game's order: map, overlay stack, land, decks, spaces (`found.json` or the rules), elevation, paths, water, the hand's checks, optional ground input. `commit()` on the main thread seats the vertical spaces. `fingerprint()` names a layout in one string. `Options.parallel` fans the independent stages out |
 | `CommandSink` | `src/runtime/session/command_sink.gd` | The one way a line or package goes to MMapper: the open/driving guard and its notices (`driving()`, `refusal()`), the echo, the taps, `send_auto()`/`note_auto()` (the one Log line per automatic send), `send_package()`. Session layer; made by `SessionController`. Ratchet kinds `command_sink`, `link_driving`, `auto_note` |
 | `ClientVerbs` | `src/runtime/session/client_verbs.gd` | The client's only bare words, the offline door and the offline step (`ClientVerbs.ALLOWED`, FEAT.364), asked once by `SessionController.run_line()`; `client_verbs_smoke` holds the list. Every other client command (`#goto`, `#createticket`, `#socials`, `#collect`, `#scouting` ...) is a `#` command in `CommandRunner` |
 | `Protocol` | `src/runtime/session/protocol.gd` | Package names as String constants, `MumeLink`'s subscriptions, `room_id_of()` |
 | `MaterialLibrary` | `src/runtime/render/material_library.gd` | `standard()`, `shaded()`, `shaded_with()`, `see_through()`: one shared material per look; `keep()`/`pin()` for those warmed |
 | `RenderLayers` | `src/runtime/render/layers.gd` | The visual layer bits and node groups light and rock read |
-| `FastRooms` | `src/shared/core/fast_rooms.gd` | One switch for the native band body, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
-| `QuitClock`, `QuitExit` | `src/shared/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
+| `FastRooms` | `src/runtime/core/fast_rooms.gd` | One switch for the native band body, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
+| `QuitClock`, `QuitExit` | `src/runtime/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
 | `script_keeper.gd` | `src/shared/core/` and `src/runtime/core/` | Holds every loaded script to engine exit, so the exit clears them all; preloaded first by `tests/test_support.gd` |
 
 ## Native extensions and their twins
@@ -266,7 +262,7 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
    Enforced by `app_lookup`, `app_in`, `app_untyped`.
 4. **One owner per concern.** Protocol names live in `Protocol`, the load order in `LayoutPipeline`, materials in
    `MaterialLibrary`, pool group tasks in `FanOut`, a y on the land in `Placement.place()`, heights in
-   `src/shared/ground/` and `src/runtime/ground/` (`GroundHeight`). Enforced by the kinds in the table above.
+   `bake/ground/` and `src/runtime/ground/` (`GroundHeight`). Enforced by the kinds in the table above.
 5. **Every `static var` has a reset and a thread contract.** It is written on the main thread only, or kept behind
    its own lock, and the reason is in the allowlist's `reasons`: a file with a `static var` and no entry there fails
    (`static_var`). What is worked out from one map is that map's (`MapCatalogue.derived_get/keep/set`, one lock, freed
@@ -316,10 +312,10 @@ own their state and are called by name, with no forwarders. The ratchet counts i
 object's `receiver._name`, property proxies `get: return takeup._x` included) and kind `forwarder` (functions and
 one-line property proxies) per file in `tests/architecture_allowlist.json`, which may only fall. The explorer's work lives in the `src/runtime/app/` controllers.
 `MapLayout`'s groups live in `src/shared/map/` and `src/runtime/map/` (`rect_index`, `room_positions`, `space_nesting`, `space_entries`,
-`layout_placement`, `storeys`) and `src/shared/map/height/layout_land.gd`. `MapOverlay`'s live in `src/map/overlay_{io,keys,schema}.gd`
+`layout_placement`, `storeys`) and `bake/ground/layout_land.gd`. `MapOverlay`'s live in `src/map/overlay_{io,keys,schema}.gd`
 and `src/runtime/rooms/room_seeding.gd`. `SpaceRules`' live in `src/map/space_rules_{map,frames,finds}.gd`, and
-`GeometryOps`' in `src/features/edit/ops_*.gd`. The room view's builders live in `src/shared/rooms/` and `src/runtime/rooms/` and the terrain's
-helpers in `src/shared/ground/` and `src/runtime/ground/`, `src/shared/map/height/` and `src/world/ground_*.gd`. File sizes are reported by `tools/project_audit.py`; they are
+`GeometryOps`' in `src/features/edit/ops_*.gd`. The room view's builders live in `bake/rooms/` and `src/runtime/rooms/` and the terrain's
+helpers in `bake/ground/` and `src/runtime/ground/`, `src/shared/map/height/` and `src/world/ground_*.gd`. File sizes are reported by `tools/project_audit.py`; they are
 not a gate.
 
 ## How to verify

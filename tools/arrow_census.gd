@@ -1,18 +1,5 @@
-# ticket: S-2 / R.4
 extends SceneTree
 
-# The arrow census's reader (TODO S-2 / R.4, the user, 2026-10-10: "If there is an arrow - there is most likely
-# something to fix"): dumps, for every room of the map as the layout lays it out with the shipped layers, its MMapper
-# cell, its laid-out cell, frame, space and key, and every way of it with what the window does with it: an ARROW (a
-# line with a head: ExitLines.jumps_of() with the client's defaults, the ways of one frame whose rooms do not touch),
-# a CROSSING into another frame (walked when its doors meet, RectIndex.adjacent(), else a cut the window jumps), a
-# far way inside a place (a stair or doorway with words, inside_places off), or nothing. tools/arrow_census.py reads
-# the dump, sorts the arrows by cause and proposes the fixes. Headless; writes only --out.
-#
-#   ./run.sh --headless --script tools/arrow_census.gd -- --map=MAP.xml --out=FILE [--story=off]
-#
-# The map is laid out by BakeLoad.load() over the shipped layers alone, the bake's story on as the game draws it, or off
-# (--story=off: the layers' storeys, the bake's own input census_storyoff.json).
 
 const ExitLines = preload("res://src/runtime/world/exit_lines.gd")
 
@@ -39,13 +26,11 @@ func _initialize() -> void:
 	print("arrow_census: %d rooms, %d arrows, %d spaces -> %s" % [census["rooms"].size(), census["arrows"], census["spaces"].size(), out])
 	quit(0)
 
-## The census of a loaded map (what --out= gets; also tests/height_invariants_smoke.gd's, in its own process):
-## {"map", "rooms", "spaces", "claims", "arrows"}.
 static func make(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var lines: Node = ExitLines.new()
 	lines.use_map(catalogue, overlay)
-	catalogue.maze.adopt(overlay)
+	MazeRule.of(catalogue).adopt(overlay)
 	var rooms: Dictionary = {}
 	var arrows: int = 0
 	for key: Variant in catalogue.rooms:
@@ -74,7 +59,7 @@ static func make(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String)
 				elif "RANDOM" in flags or "SPECIAL" in flags:
 					how = "odd"
 				elif ExitLines.jump(layout, id, direction, to):
-					if catalogue.maze.is_maze(id) or catalogue.maze.is_maze(to):
+					if MazeRule.of(catalogue).is_maze(id) or MazeRule.of(catalogue).is_maze(to):
 						how = "maze"
 					elif ExitLines.inside_place(layout, id, to):
 						how = "inside"
@@ -82,20 +67,20 @@ static func make(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String)
 						how = "path"
 				ways.append([direction, to, how, flags])
 		var cell: Vector3i = layout.cell_of(id)
-		rooms[id] = {"name": str(catalogue.rooms[id].get("name", "")), "key": SpaceNesting.key_of(layout, id),
+		rooms[id] = {"name": str(catalogue.rooms[id].get("name", "")), "key": SpaceRead.key_of(layout, id),
 			"area": catalogue.field(id, "area", ""), "terrain": catalogue.field(id, "terrain", ""),
 			"mm": catalogue.rooms[id].get("map_position_enu", []), "cell": [cell.x, cell.y, cell.z],
-			"frame": str(frame), "space": str(layout.space_of(id)), "maze": catalogue.maze.is_maze(id), "ways": ways,
+			"frame": str(frame), "space": str(layout.space_of(id)), "maze": MazeRule.of(catalogue).is_maze(id), "ways": ways,
 			"at": _v(RectIndex.room_transform(layout, id, frame).origin), "rect": [layout.rect_of(id).position.x, layout.rect_of(id).position.y, layout.rect_of(id).size.x, layout.rect_of(id).size.y],
 			"scale": layout.scale_of(id), "realised": layout.realised(id), "sis": layout.storey_in_space(id), "lift": layout.ground.band_lift(id),
 			"elev": layout.ground.raise_of(id), "erec": str(layout.elevation_record(id).get("evidence", ""))}
 	var spaces: Dictionary = {}
-	for space_id: StringName in SpaceNesting.space_ids(layout):
+	for space_id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space_id)
 		spaces[str(space_id)] = {"display": str(record.get("display", "")), "family": str(record.get("family", "")), "parent": str(record.get("parent", "")),
-			"rule": str(record.get("rule", "")), "origin": str(record.get("origin", "")), "name": str(record.get("name", "")), "drawn_frame": str(layout.drawn_frame(space_id)), "miniature": layout.miniature_space(space_id), "placed": record.get("placed", {}), "anchor": SpaceEntries.front_room(record), "at": _v(RectIndex.frame_in(layout, space_id, MapLayout.WORLD).origin)}
+			"rule": str(record.get("rule", "")), "origin": str(record.get("origin", "")), "name": str(record.get("name", "")), "drawn_frame": str(layout.drawn_frame(space_id)), "miniature": layout.miniature_space(space_id), "placed": record.get("placed", {}), "anchor": SpaceSchema.front_room(record), "at": _v(RectIndex.frame_in(layout, space_id, MapLayout.WORLD).origin)}
 	var claims: Array = []
-	var claimed: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	for cell: Variant in claimed:
 		var at: Vector3i = cell
 		claims.append([at.x, at.y, at.z, str(claimed[cell])])

@@ -10,17 +10,17 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func class_checks() -> void:
-	check(RoomAcoustics.class_of("FIELD", RoomSky.OPEN, "", 1) == RoomAcoustics.OPEN, "open land is dry")
-	check(RoomAcoustics.class_of("FOREST", RoomSky.OPEN, "", 1) == RoomAcoustics.FOREST, "a forest is soft")
-	check(RoomAcoustics.class_of("MOUNTAINS", RoomSky.OPEN, "", 1) == RoomAcoustics.GORGE, "mountains answer from afar")
-	check(RoomAcoustics.class_of("CITY", RoomSky.OPEN, "", 1) == RoomAcoustics.STREET, "a street slaps back")
-	check(RoomAcoustics.class_of("INDOORS", RoomSky.ROOFED, "house", 2) == RoomAcoustics.ROOM, "a small house is close")
-	check(RoomAcoustics.class_of("INDOORS", RoomSky.ROOFED, "house", RoomAcoustics.HALL_ROOMS) == RoomAcoustics.HALL,
+	check(RoomAcoustics.class_of("FIELD", BakedRooms.OPEN, "", 1) == RoomAcoustics.OPEN, "open land is dry")
+	check(RoomAcoustics.class_of("FOREST", BakedRooms.OPEN, "", 1) == RoomAcoustics.FOREST, "a forest is soft")
+	check(RoomAcoustics.class_of("MOUNTAINS", BakedRooms.OPEN, "", 1) == RoomAcoustics.GORGE, "mountains answer from afar")
+	check(RoomAcoustics.class_of("CITY", BakedRooms.OPEN, "", 1) == RoomAcoustics.STREET, "a street slaps back")
+	check(RoomAcoustics.class_of("INDOORS", BakedRooms.ROOFED, "house", 2) == RoomAcoustics.ROOM, "a small house is close")
+	check(RoomAcoustics.class_of("INDOORS", BakedRooms.ROOFED, "house", RoomAcoustics.HALL_ROOMS) == RoomAcoustics.HALL,
 		"a roofed space of many rooms is a hall")
-	check(RoomAcoustics.class_of("CITY", RoomSky.ROOFED, "", 1) == RoomAcoustics.ROOM, "a roof makes a room of any terrain")
-	check(RoomAcoustics.class_of("TUNNEL", RoomSky.OPEN, "", 1) == RoomAcoustics.CAVE, "a tunnel is a cave")
-	check(RoomAcoustics.class_of("FIELD", RoomSky.UNDERGROUND, "", 1) == RoomAcoustics.CAVE, "so is anything under rock")
-	check(RoomAcoustics.class_of("INDOORS", RoomSky.ROOFED, "cave", 9) == RoomAcoustics.CAVE, "and a cave space, however large")
+	check(RoomAcoustics.class_of("CITY", BakedRooms.ROOFED, "", 1) == RoomAcoustics.ROOM, "a roof makes a room of any terrain")
+	check(RoomAcoustics.class_of("TUNNEL", BakedRooms.OPEN, "", 1) == RoomAcoustics.CAVE, "a tunnel is a cave")
+	check(RoomAcoustics.class_of("FIELD", BakedRooms.UNDERGROUND, "", 1) == RoomAcoustics.CAVE, "so is anything under rock")
+	check(RoomAcoustics.class_of("INDOORS", BakedRooms.ROOFED, "cave", 9) == RoomAcoustics.CAVE, "and a cave space, however large")
 
 func table_checks() -> void:
 	var acoustics := RoomAcoustics.new(null)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the client's copies of the cover codecs from bake/cover_codecs.py (FEAT.288): src/shared/map/cover_codecs.gd (class CoverCodecs) and
+"""Writes the client's copies of the cover codecs from bake/cover_codecs.py (FEAT.288): src/runtime/map/cover_codecs.gd (class CoverCodecs) and
 src/runtime/world/shaders/cover_codecs.gdshaderinc. The names and tables live in the Python module only; tests/test_cover_codecs.py
 regenerates both and compares them with the files in the tree.
 
@@ -15,7 +15,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from bake import cover_codecs as cc  # noqa: E402
 
-GD_PATH = os.path.join(ROOT, "src", "shared", "map", "cover_codecs.gd")
+GD_PATH = os.path.join(ROOT, "src", "runtime", "map", "cover_codecs.gd")
 INC_PATH = os.path.join(ROOT, "src", "runtime", "world", "shaders", "cover_codecs.gdshaderinc")
 BANNER = "tools/gen_cover_codecs.py from bake/cover_codecs.py (FEAT.288); do not edit"
 

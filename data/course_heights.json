@@ -1,5 +1,5 @@
 {
-  "about": "How tall a built course stands along a side and beside its gate, in units (a man is about 1.8). The one home of the fact (docs/contracts/facts.json `course.height`, FIX.794 sweep S5): the bake's courses (bake/course_heights.py: bake/side_pieces.py KINDS, bake/side_bodies.py) and the game's gate and town fences (src/shared/map/course_heights.gd: FenceDoors, RoomBorders) read this file; neither holds a number of its own.",
+  "about": "How tall a built course stands along a side and beside its gate, in units (a man is about 1.8). The one home of the fact (docs/contracts/facts.json `course.height`, FIX.794 sweep S5): the bake's courses (bake/course_heights.py: bake/side_pieces.py KINDS, bake/side_bodies.py) and the game's gate and town fences (src/runtime/rooms/course_heights.gd: FenceDoors, RoomBorders) read this file; neither holds a number of its own.",
   "evidence": "fence 2.0: MAPEDIT.901, the user 2026-11-16 \"make the fence higher. like 1m at least. and thicker\" (the bake's fence went 1.1 -> 2.0; the game's gate fence stayed at 1.3 until this file). palisade 2.6: the bake's stakes (bake/side_pieces.py, bake/side_bodies.py); the game's gate stakes stood 2.3.",
   "heights": {
     "fence": 2.0,

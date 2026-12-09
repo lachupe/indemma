@@ -350,7 +350,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     C.sockets = socket_bed.lay(rooms, plate_by_id, inputs.get("sockets") or [], [rv["points"] for rv in inputs.get("rivers") or []], socket_undo,
                                C.beds, pt_of)
     C.house_pads = house_pads.lay(rooms, plate_by_id, inputs.get("houses") or (),
-                                  {i for i, m in inputs["map"].items() if m.get("house_model")})
+                                  {i for i, m in inputs["map"].items() if m.get("house_floor")})
     timing["plates"] = round(time.time() - t, 1)
     laps.lap("plates")
     t = time.time()

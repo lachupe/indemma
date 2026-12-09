@@ -1,0 +1,288 @@
+class_name DiscoveryPolicy
+extends RefCounted
+
+static func of(catalogue: MapCatalogue) -> DiscoveryPolicy:
+	if catalogue == null:
+		return null
+	if catalogue.discovery == null:
+		catalogue.discovery_lock.lock()
+		if catalogue.discovery == null:
+			catalogue.discovery = DiscoveryPolicy.new()
+		catalogue.discovery_lock.unlock()
+	return catalogue.discovery as DiscoveryPolicy
+
+
+var enabled: bool = false
+signal secrets_changed(id: String, direction: String)
+
+var found_doors_only: bool = false
+var map_revision: int = 0
+var sight_revision: int = 0
+var visited: Dictionary[String, bool] = {}
+var seen: Dictionary[String, bool] = {}
+var secrets: Dictionary = {}
+var used_exits: Dictionary = {}
+var deathtraps_anyway: bool = true
+var signs_early: bool = false
+var troll: bool = false
+var portal_signs: bool = false
+var changes: Array[Array] = []
+var configured_at: int = 0
+var _exits: Dictionary = {}
+
+var revision: int:
+	get:
+		return map_revision + sight_revision
+
+func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
+	enabled = on
+	visited.clear()
+	seen.clear()
+	secrets.clear()
+	used_exits.clear()
+	_exits.clear()
+	var records: Dictionary = knowledge.get("rooms", {})
+	for key: String in records:
+		var record: Dictionary = records[key]
+		var id: String = resolve_key(map, key, record)
+		if id.is_empty():
+			continue
+		if str(record.get("src", "")) == "live":
+			if not key.begins_with("local:") or str(record.get("fp", "")) == DiscoveryPolicy.fingerprint(map, id):
+				visited[id] = true
+	var exits_known: Dictionary = knowledge.get("exits", {})
+	for key: String in exits_known:
+		var exits: Dictionary = exits_known[key]
+		var id: String = resolve_key(map, key, TypedRead.dict(records, key))
+		if id.is_empty():
+			continue
+		var found: Dictionary = {}
+		var walked: Dictionary = {}
+		for direction: String in exits:
+			var record: Dictionary = exits[direction]
+			if key.begins_with("local:") and str(record.get("fp", "")) != DiscoveryPolicy.fingerprint(map, id):
+				continue
+			if record.has("found"):
+				found[direction] = true
+			if record.has("used"):
+				walked[direction] = true
+		if not found.is_empty():
+			secrets[id] = found
+		if not walked.is_empty():
+			used_exits[id] = walked
+	changes.clear()
+	map_revision += 1
+	configured_at = map_revision
+	secrets_changed.emit("", "")
+
+static func resolve_key(map: MapCatalogue, key: String, record: Dictionary) -> String:
+	if RoomKey.kind_of(key) == RoomKey.Kind.SERVER:
+		return RoomKey.resolve(map, key)
+	var alias: String = str(record.get("mume", ""))
+	if not alias.is_empty() and map.server_ids.has(alias):
+		return map.server_ids[alias]
+	var local: String = RoomKey.profile_id(key)
+	return local if map.rooms.has(local) else ""
+
+func visit(id: String) -> bool:
+	if visited.has(id):
+		return false
+	visited[id] = true
+	if enabled:
+		map_revision += 1
+		changes.append([map_revision, "visit", id])
+	return enabled
+
+func learn(id: String, direction: String) -> bool:
+	var found: Dictionary = secrets.get(id, {})
+	if found.has(direction):
+		return false
+	found[direction] = true
+	secrets[id] = found
+	_exits.clear()
+	secrets_changed.emit(id, direction)
+	if enabled:
+		map_revision += 1
+		changes.append([map_revision, "learn", id])
+	return enabled
+
+func use(id: String, direction: String) -> bool:
+	var walked: Dictionary = used_exits.get(id, {})
+	if walked.has(direction):
+		return false
+	walked[direction] = true
+	used_exits[id] = walked
+	return enabled and not signs_early
+
+func deathtrap_warned(id: String) -> bool:
+	return not enabled or (deathtraps_anyway and visited.has(id))
+
+func signs_shown(id: String, direction: String) -> bool:
+	return not enabled or signs_early or TypedRead.dict(used_exits, id).has(direction)
+
+func changes_since(revision: int) -> Array[Array]:
+	var first: int = changes.size()
+	while first > 0 and TypedRead.int_val(changes[first - 1][0]) > revision:
+		first -= 1
+	return changes.slice(first)
+
+func mapped(id: String) -> bool:
+	return not enabled or visited.has(id)
+
+func drawn(id: String) -> bool:
+	return mapped(id) or seen.has(id)
+
+func _found(id: String, direction: String) -> bool:
+	return TypedRead.dict(secrets, id).has(direction)
+
+func exit_said(map: MapCatalogue, id: String, direction: String) -> bool:
+	if not enabled or not found_doors_only or not map.rooms.has(id):
+		return true
+	return not secret_of(map, id, direction) or way_found(map, id, direction)
+
+func secret_known(map: MapCatalogue, id: String, direction: String) -> bool:
+	return not enabled or way_found(map, id, direction)
+
+func row_known(row: Dictionary) -> bool:
+	return not enabled or row_found(row)
+
+func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
+	if map == null or not map.rooms.has(id):
+		return false
+	return secret_of(map, id, direction) and not secret_known(map, id, direction)
+
+static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
+	var row: Dictionary = WayRecords.side_row(map, id, direction)
+	if row.is_empty():
+		return BakedEdges.secret_exit(map, id, direction)
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face: Dictionary = TypedRead.dict_of(faces[f])
+		if str(face.get("room", "")) == id and str(face.get("dir", "")) == direction:
+			return TypedRead.flag(face, "secret")
+	return false
+
+func row_found(row: Dictionary) -> bool:
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face: Dictionary = TypedRead.dict_of(faces[f])
+		if _found(str(face.get("room", "")), str(face.get("dir", ""))):
+			return true
+	return false
+
+func way_found(map: MapCatalogue, id: String, direction: String) -> bool:
+	var row: Dictionary = WayRecords.side_row(map, id, direction)
+	return _found(id, direction) if row.is_empty() else row_found(row)
+
+func way_shown(map: MapCatalogue, from: String, to: String, direction: String) -> bool:
+	return not enabled or (visited.has(from) and visited.has(to) and not way_unknown(map, from, direction))
+
+func exits(map: MapCatalogue, id: String) -> Dictionary:
+	if not enabled:
+		return map.rooms[id]["exits"]
+	if _exits.has(id):
+		return _exits[id]
+	var filtered: Dictionary = {}
+	for direction: String in map.rooms[id]["exits"]:
+		if not way_unknown(map, id, direction):
+			filtered[direction] = map.rooms[id]["exits"][direction]
+	_exits[id] = filtered
+	return filtered
+
+func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[String]:
+	if way_unknown(map, id, direction):
+		return []
+	return ExitRule.of_room(map.rooms, id, direction)
+
+func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bool:
+	var next: Dictionary[String, bool] = {}
+	if enabled and fps and visited.has(body):
+		for side: int in range(4):
+			var direction: String = Grid.SIDES[side]
+			var at: String = body
+			for depth: int in range(3):
+				var entry: Dictionary = exits(map, at).get(direction, {})
+				if entry.is_empty():
+					break
+				if "DOOR" in entry.get("flags", []) and not TypedRead.flag_of(open_door.call(at, direction)):
+					break
+				var targets: Array[String] = ExitRule.of_room(map.rooms, at, direction)
+				if targets.size() != 1:
+					break
+				var target: String = targets[0]
+				if not RectIndex.adjacent(map.layout, at, target, side) or map.layout.frame_of(at) != map.layout.frame_of(target):
+					break
+				if not visited.has(target):
+					next[target] = true
+				at = target
+	if next == seen:
+		return false
+	seen = next
+	sight_revision += 1
+	return true
+
+func way_in_known(map: MapCatalogue, space: StringName) -> bool:
+	var front: Dictionary = map.layout.front_way(space)
+	var from: String = str(front.get("room", ""))
+	if from.is_empty() or not map.rooms.has(from):
+		return TypedRead.arr(map.layout.space(space), "members").any(func(id: String) -> bool: return visited.has(id))
+	if not visited.has(from):
+		return false
+	if SpaceRead.house_model(map.layout, space):
+		return true
+	var direction: String = str(front["dir"])
+	if direction.is_empty():
+		return false
+	var to: String = str(front["to"])
+	if to in ExitRule.of_room(map.rooms, from, direction):
+		return not way_unknown(map, from, direction)
+	return visited.has(to)
+
+func space_drawn(map: MapCatalogue, space: StringName) -> bool:
+	return not enabled or way_in_known(map, space)
+
+func space_streamed(map: MapCatalogue, space: StringName) -> bool:
+	if space_drawn(map, space):
+		return true
+	var record: Dictionary = map.layout.space(space)
+	if str(record.get("display", "")) != "miniature" or not SpaceSchema.front_stair(record).is_empty():
+		return false
+	for id: String in record.get("members", []):
+		if drawn(id):
+			return true
+	return false
+
+func building_drawn(map: MapCatalogue, frame: StringName, cell: Vector3i) -> bool:
+	if not enabled:
+		return true
+	var layout: MapLayout = map.layout
+	if layout.covered(frame, cell):
+		for space: StringName in MapLayout.spaces_over(layout, frame, cell):
+			if space_drawn(map, space):
+				return true
+	if SpaceRead.holes(layout, frame).has(cell):
+		return hole_drawn(map, frame, cell)
+	return false
+
+func hole_drawn(map: MapCatalogue, frame: StringName, cell: Vector3i) -> bool:
+	if not enabled:
+		return true
+	var layout: MapLayout = map.layout
+	var flanks: int = 0
+	for side: int in range(4):
+		var beyond: Vector3i = cell + Grid.OFFSETS[side]
+		var claimed: Variant = SpaceRead.footprints(layout, frame).get(beyond)
+		if claimed != null and space_drawn(map, StringName(str(claimed))):
+			flanks += 1
+			continue
+		for room: String in layout.rooms_at(frame, beyond):
+			if drawn(room):
+				flanks += 1
+				break
+	return flanks >= 2
+
+static func fingerprint(catalogue: MapCatalogue, id: String) -> String:
+	if not catalogue.rooms.has(id):
+		return ""
+	var told: String = catalogue.told_fingerprint(id)
+	return told if not told.is_empty() else catalogue.room_fingerprint(id)

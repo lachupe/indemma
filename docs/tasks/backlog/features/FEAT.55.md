@@ -132,7 +132,7 @@ world.
 - The only join pass, `place_detached` (:217-316), skips kept rooms and never joins large components (FEAT.51 is filed).
 
 **C7. Answers frozen out of order (R2).** found.json step 6 searches both fits and seats on the shipped land, then
-freezes them (bake/steps/found_tool.gd:322-340; stamp src/shared/map/found_layer.gd:871).
+freezes them (bake/steps/found_tool.gd:322-340; stamp bake/layout/found_layer.gd:871).
 - The layout reads the bake, and the bake reads the layout, so the result depends on the order the steps are run in.
 - Each bake therefore needs a re-seat by hand.
 - The brief said "fits are still land-blind". The code searches both fits and seats on the land; the fault is that the
@@ -142,7 +142,7 @@ freezes them (bake/steps/found_tool.gd:322-340; stamp src/shared/map/found_layer
 vertically have no opening.
 - A `PortalIcon` is drawn only for the record's own way (local_space_root.gd:119-155), and `space_head` suppresses only
   that way (room_ways_builder.gd:348).
-- Cap openings come only from the boundary's `mouth` or from doors (src/shared/map/map_presentation.gd:316, 381, 446).
+- Cap openings come only from the boundary's `mouth` or from doors (bake/rooms/map_presentation.gd:316, 381, 446).
 
 **C9. Nothing checks the eye (R3).** Symptoms: A Small Crossing 8483 and A Narrow Trail 8484 (slabs, an arch over the
 eye); floating rocks.

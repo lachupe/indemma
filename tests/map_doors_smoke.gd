@@ -24,10 +24,12 @@ func _initialize() -> void:
 
 func room() -> MapCatalogue:
 	var map := MapCatalogue.new()
-	map.rooms["1"] = {"exits": {
+	map.index_room({"room_id": "1", "server_id": "", "name": "Room 1", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {
 		"west": {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "thornyshrubs", "outgoing": []},
 		"north": {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "panel", "outgoing": []},
-		"east": {"flags": ["EXIT"], "door_flags": [], "outgoing": []}}}
+		"east": {"flags": ["EXIT"], "door_flags": [], "outgoing": []}}})
+	BakedFixture.rooms(map)
+	check_eq(BakedFixture.ways(map), "", "the made-up room's edges are baked")
 	return map
 
 ## The word for each way, west north east, under one setting.
@@ -81,13 +83,13 @@ func run() -> void:
 	check(break_west(map, found) == "cast quick 'break door' thornyshrubs w", "${map.door.$1}, off: %s" % break_west(map, found))
 	# Discovery on, with hints: the secret only once found.
 	map = room()
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	check(words(map, found) == ["thornyshrubs", "exit", "exit"] and MapDoorWord.offered_ways(map, "1", found) == ["west"],
 		"on with hints, nothing found: the named door's name, the secret `exit` and not offered: %s" % [words(map, found)])
 	check(break_west(map, found) == "cast quick 'break door' thornyshrubs w", "${map.door.$1}, on with hints: %s" % break_west(map, found))
 	map = room()
-	map.discovery.enabled = true
-	map.discovery.secrets["1"] = {"north": true}
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).secrets["1"] = {"north": true}
 	check(words(map, found) == ["thornyshrubs", "panel", "exit"] and MapDoorWord.offered_ways(map, "1", found) == ["west", "north"],
 		"on with hints, the secret found: named and offered: %s" % [words(map, found)])
 	# Discovery on, without hints: `exit` always, the secret never offered even once found.
@@ -108,7 +110,7 @@ func run() -> void:
 	made.vars.erase("door")
 	check(bound(made, "Ctrl+Keypad 5") == ["open panel"], "keypad 5 before a pick: the secret door's word alone: %s" % [sent])
 	made = engine(map, never)
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	check(typed(made, "open $map.door") == ["open exit"] and bound(made, "Keypad Subtract") == ["open exit"],
 		"no secret door offered: `exit`, and the line still goes: %s" % [sent])
 	# No shipped line runs the retired #door.

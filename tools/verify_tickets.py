@@ -417,7 +417,6 @@ def views_for(ident: str, room: str, sides: list[str], camera: dict | None = Non
 # theory" lines of the record (each one pass over the ticket's views), else from the user's words. Each becomes an `@` line before the ticket's views
 # (tools/verify_capture.sh), and RESETS undo them after.
 SETUP_LINE = re.compile(r"^Capture set-up:\s*(.+)$", re.M)
-ROOM_LINE = re.compile(r"^Capture rooms?:\s*(.+)$", re.M)
 VIEWS_LINE = re.compile(r"^Capture views:\s*(.+)$", re.M)  # extra views a record asks for: "far" (the dial's far end)
 SETUP_WORDS = [
     (re.compile(r"\b(hud|corner|banner|panel|menu|button|tooltip|clock|status bar|stats bar|vitals)\b", re.I), "#hud show"),
@@ -475,9 +474,9 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
     for row in chosen:
         text = (root / row["path"]).read_text()
         brief = ticket_brief(row, text)
-        named = ROOM_LINE.findall(text)  # the newest line wins: a re-shot appends its own under the older ones
+        named = accept.named_rooms(text)
         if named:
-            brief["rooms"] = [r for r in re.findall(r"\d{1,6}", named[-1])][:MAX_ROOMS]
+            brief["rooms"] = named[:MAX_ROOMS]
         setups = setups_of(text, brief["words"])
         brief["setup"] = [line for setup in setups for line in setup]
         views = [v for n, room in enumerate(brief["rooms"])

@@ -36,7 +36,7 @@ const WAYMARK_BANK_STEP: float = 0.7
 ## the land at its spot and a step either side of it along its facing, not sunk into the bank that rises steeply beside the river
 ## (Tharbad's west gate, 11262 east: the bank 1.5 over its foot). Any other model keeps `height`.
 static func on_bank(layout: MapLayout, room: String, way: Dictionary, at: Vector2, facing: float, height: float, outer: StringName) -> float:
-	if str(way["icon"]) != PortalIcon.WAYMARK or not layout.terrain_of(room) in SpaceEntries.WATER_GROUNDS or outer != MapLayout.WORLD \
+	if str(way["icon"]) != PortalIcon.WAYMARK or not layout.terrain_of(room) in SpaceSchema.WATER_GROUNDS or outer != MapLayout.WORLD \
 			or not layout.has_land():
 		return height
 	var middle: Vector2 = layout.centre_of(room) * Grid.SIZE
@@ -232,7 +232,7 @@ static func may_drop(root: LocalSpaceRoot) -> bool:
 ## How many of the 5 x 5 points under `box` (the icon's frame, as it stands under `to_window`) lie on water: the classes' water
 ## share (b) over half. The baked classes carry the rivers and lakes, the hand's river courses included.
 static func wet_points(layout: MapLayout, box: AABB, to_window: Transform3D, origin: Vector3i) -> int:
-	var surface: WorldSurfaceScript = layout.ground.surface
+	var surface: WorldSurfaceScript = layout.ground.land.surface
 	if surface == null or surface.classes == null or surface.width <= 0 or surface.height <= 0:
 		return 0
 	var wet: int = 0
@@ -245,7 +245,7 @@ static func wet_points(layout: MapLayout, box: AABB, to_window: Transform3D, ori
 
 ## Whether the point `at` (the window's frame) lies on water in the baked classes; false off the surface or without it.
 static func wet_at(layout: MapLayout, at: Vector3, origin: Vector3i) -> bool:
-	var surface: WorldSurfaceScript = layout.ground.surface
+	var surface: WorldSurfaceScript = layout.ground.land.surface
 	if surface == null or surface.classes == null or surface.width <= 0 or surface.height <= 0:
 		return false
 	var image: Image = surface.classes
@@ -522,12 +522,12 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 		return false
 	# E21 rule 4: a mouth the bake laid a pocket for is the inset in that pocket whatever the icon (2212 S's hobbit-hole hill and its turf
 	# slab over the cut: the land is the hill); any other model only where it is a cave's or a door's and not an earthen mound.
-	var pocketed: bool = CaveMouth.mouth_of(root.catalogue, record, EntranceModels.way_of(root.catalogue, record, icon.way_in()), root.overlay) \
+	var pocketed: bool = CaveMouth.mouth_of(root.catalogue, record, EntranceModels.way_of(root.catalogue, record, icon.way_in())) \
 		in CaveMouth.SEATED and not is_nan(CaveMouth.seat_of(root.catalogue, record, icon.way_in(), root.overlay).x)
 	# A hand's model of the place keeps its own seat, but where the bake sets this way into the land (CaveMouth.SET_IN_PIECES) and laid its pocket:
 	# the record still names the model the way does not show (the Dwarven Halls' hold; their gate stood on a tower of foot rock, MAPEDIT.330).
 	var this_way: Dictionary = EntranceModels.way_of(root.catalogue, record, icon.way_in())
-	var way_set_in: bool = str(EdgeWays.portal_on(root.catalogue, root.overlay, str(this_way.get("room", "")), str(this_way.get("dir", "")), null, str(record.get("id", ""))).get("piece", "")) in CaveMouth.SET_IN_PIECES
+	var way_set_in: bool = str(BakedEdges.portal_on(root.catalogue, str(this_way.get("room", "")), str(this_way.get("dir", "")), str(record.get("id", ""))).get("piece", "")) in CaveMouth.SET_IN_PIECES
 	if not str(record.get("model", "")).is_empty() and str(record.get("model", "")) != EntranceModels.BUILT and not (pocketed and way_set_in):
 		return false
 	if not pocketed and (not icon.kind in INSET_ICONS or icon.earthen or str(record.get("kind", "")) == "barrow"):
@@ -557,7 +557,7 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 	var start: float = minf(front, (placed.affine_inverse() * Vector3(edge.x - origin.x * Grid.SIZE, 0.0, edge.z + origin.y * Grid.SIZE)).z)
 	var dressed: bool = icon.has_meta("mouth_front")
 	var side: int = CaveMouth.SIDES.find(str(way.get("dir", "")))
-	var mouth: String = CaveMouth.mouth_of(root.catalogue, record, way, root.overlay)
+	var mouth: String = CaveMouth.mouth_of(root.catalogue, record, way)
 	# A mouth the bake raised rock or a knoll for, or cut into a water room's bank, stands where the bake says (its seat, the land stage's
 	# mouth_seats.json, CaveMouth.seat_of(): the opening's front at the foot of the face, across the side's middle; a bank's at the shore, its floor the
 	# water's level); nothing is searched for in the land (FEAT.224 D1, 1c). One notion of the room's edge: the side line.
@@ -640,13 +640,13 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	where.no_foot = entrance and not stood
 	var was: float = icon.position.y
 	var on_floor: float = NAN
-	# A model that is its own ground where the land is cut away under it (GroundEdges.cuts_land(), FIX.308: Rivendell's valley,
+	# A model that is its own ground where the land is cut away under it (FootRead.cuts_land(), FIX.308: Rivendell's valley,
 	# its river in a gorge of its own) sinks till the top of its banks (`model_rim`, a share of its height) meets the land along
 	# its footprint's edge (rim_ground()): no foot, nothing of its sides over the land round it. At its lowest land it sank
 	# under the land's own river, whose water covered it.
 	# A hand's footing "draped" (Fornost's tile under the Downs) lays its ground on the land's slope over the hole, as a town's is.
 	var said: String = str(root.record.get("footing", ""))
-	var cut: bool = not stood and said == "cut" and GroundEdges.cuts_land(root.catalogue.layout, root.space) and may_drop(root) and where.ground.is_valid()
+	var cut: bool = not stood and said == "cut" and FootRead.cuts_land(root.catalogue.layout, root.space) and may_drop(root) and where.ground.is_valid()
 	# A model with a ground layer (its piece's `ground_line`, WayModel.ground_line(): the ruined catacomb's paving over its narrow
 	# base) sinks alike till that layer meets the land along its footprint's edge, a little under it: the base in the ground, never on
 	# a plinth and a foot of rock (the user, 2026-11-05).
@@ -729,7 +729,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	return done
 
 ## The mean height of the land along the edge of `box` (the model's bounds in its own frame) as `icon` stands, RIM_POINTS a side:
-## what the banks of a model set into a hole cut in the land meet (seat(), GroundEdges.cuts_land()).
+## what the banks of a model set into a hole cut in the land meet (seat(), FootRead.cuts_land()).
 const RIM_POINTS: int = 6
 static func rim_ground(icon: Node3D, box: AABB, ground: Callable) -> float:
 	var total: float = 0.0

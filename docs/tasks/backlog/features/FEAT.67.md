@@ -113,7 +113,7 @@ Review: /home/aza/mume/storage/height-field/knots/review-2026-10-18.md (points 1
     where one side is a building or a cave (B2); Q3 bake-drawn cave and house walls between the camera and the player fade as room walls do;
     Q4 kit facts through the edge bake, no found.json (a landing needs a bake, no found refresh); Q5 bake-seeded variants and shades are fine.
     - B1 (feat/67-p22-s33b1, NOT landed; needs the landing's bake): the cave kit's rock walls on the land are the bake's.
-      src/shared/rooms/kit_face.gd (KitFace.of(): a face's cave kit facts, as build_side reads them: family, hewn, plain, built, palette) is
+      bake/edges/kit_face.gd (KitFace.of(): a face's cave kit facts, as build_side reads them: family, hewn, plain, built, palette) is
       written by bake/steps/bake_edges.gd as `kit_a`/`kit_b` on closed and void edges; bake/side_kits.py: rock_wall() lays where every face is
       on the land and plain (else `kit_client`: no piece, the room's kit draws it alone, B2), in side_compose's chain loop (neighbours' courses
       unchanged) and under coarse bodies; four back-to-back wall segments, broken wall 35 %, mirror 50 % as a ":m" mesh, natural lean and
@@ -431,7 +431,7 @@ Review: /home/aza/mume/storage/height-field/knots/review-2026-10-18.md (points 1
 Updated: 2026-11-04 (Europe)
 Wander (2026-11-04): land bodies (ridge, escarpment, ravine) get `wander` per room in bake/coarse_bodies.py (WANDER_ACROSS 1.5 units, WANDER_WAVE 4 rooms, 0 at run ends over WANDER_ENDS 1.5 rooms; limits ROOM_HALF/REACH_IN 6/CLEAR_HALF 4); ridge_areas() moves the strip end by it. Needs a bake to show.
 Branch: feat/borders-p1 (off origin/main; pushed, not landed). Design: storage/borders-design-2026-11-03/DESIGN.md (D1-D16 yes; D15's gap test is 3D).
-State: the stand-ins (src/runtime/rooms/stand_ins.gd, slice P1.3) are on main. Slice P1.1 is on the branch: `EdgeWay.kind_from` (src/shared/rooms/edge_way.gd,
+State: the stand-ins (src/runtime/rooms/stand_ins.gd, slice P1.3) are on main. Slice P1.1 is on the branch: `EdgeWay.kind_from` (src/shared/map/edge_way.gd,
 the one kind function: hand, vertical, drawn, void, through, opening, exit, no exit), `EdgeWay.kind/kind_by/through`, `EdgeWays.sides()` (every
 side of every room once, the sides with no way as CLOSED), `EdgeTable` (build, write, the T10 checker, the closed-looks-open report), the bake
 step `bake/steps/bake_edges.gd` (`tools/edges_bake.sh`, about 50 s, no land bytes) and `data/world/edges.json.gz`; the client's EdgeWays reads

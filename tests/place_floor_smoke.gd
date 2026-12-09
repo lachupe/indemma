@@ -39,7 +39,7 @@ func run() -> void:
 	for k: int in names.size():
 		overlay.set_room_entry(str(10 + k), {"sky": "open"})
 	overlay.set_room_entry("20", {"sky": "roofed"})
-	var open: Dictionary = overlay.open_skies()
+	var open: Dictionary = RoomLook.open_skies(overlay)
 	check(open.has("10") and open.has("14") and open.has("15") and not open.has("20"), "MapOverlay.open_skies(): the rooms stated under the open sky: %s" % [open.keys()])
 	for k: int in names.size():
 		check(PlaceFloor.natural_terrain(catalogue, str(10 + k)).is_empty(), "with no sky stated, %s is a built floor" % names[k])
@@ -48,19 +48,16 @@ func run() -> void:
 	check(PlaceFloor.natural_terrain(catalogue, "11") == "HILLS", "a Ruined Farmhouse under the open sky is its land's: '%s'" % PlaceFloor.natural_terrain(catalogue, "11"))
 	for k: int in [2, 3, 4]:
 		check(PlaceFloor.natural_terrain(catalogue, str(10 + k)).is_empty(), "%s keeps its built floor under the open sky" % names[k])
-	# 5049: the room before a gate is the ground in front of it, not the gate (a name that puts it beside a raised thing, BESIDE_NAME)
 	check(PlaceFloor.natural_terrain(catalogue, "15") == "HILLS", "Before the Castle Gate under the open sky is its land's: '%s'" % PlaceFloor.natural_terrain(catalogue, "15"))
 	check(PlaceFloor.terrain_of(catalogue, "10") == "HILLS" and PlaceFloor.terrain_of(catalogue, "12") == "INDOORS",
 		"terrain_of() follows: the pen HILLS, the tower's top INDOORS")
 	catalogue.open_skies = {}
 	check(PlaceFloor.natural_terrain(catalogue, "10").is_empty(), "the sky no longer stated, the pen is a built floor again (asked each time)")
-	# FIX.480: a frame is only a coordinate system, not evidence that every room in it is a building. The old early return in
-	# natural_terrain() made an Underground Cavern and every other natural INDOORS place in an instance paving.
 	var framed := MapCatalogue.new()
 	framed.index_room(room("50", "INDOORS", "Underground Cavern", [0, 0, 0]))
 	framed.index_room(room("51", "INDOORS", "The Armoury", [1, 0, 0]))
 	framed.index_room(room("60", "FIELD", "Outside", [0, -1, 0], {"north": "50"}))
-	framed.layout.apply_spaces(SpaceFixture.section({"cave": {"rooms": ["50", "51"], "front": "60 north", "origin": "hand",
+	LayoutSpaces.apply_spaces(framed.layout, SpaceFixture.section({"cave": {"rooms": ["50", "51"], "front": "60 north", "origin": "hand",
 		"display": "instance"}}))
 	check(framed.layout.frame_of("50") != MapLayout.WORLD, "the made-up cavern is inside an instance")
 	check(PlaceFloor.natural_terrain(framed, "50") == "MOUNTAINS" and PlaceFloor.terrain_of(framed, "50") == "MOUNTAINS",
@@ -68,7 +65,8 @@ func run() -> void:
 	check(PlaceFloor.natural_terrain(framed, "51").is_empty() and PlaceFloor.terrain_of(framed, "51") == "INDOORS",
 		"a named building room in the same instance keeps its built floor")
 	var floor_overlay := MapOverlay.new()
-	for spec: Array in [["50", GroundEdges.TYPES["MOUNTAINS"]], ["51", GroundEdges.TYPES["INDOORS"]]]:
+	check_eq(BakedFixture.layout(framed, floor_overlay), "", "the made-up cavern's layout is baked")
+	for spec: Array in [["50", GroundKinds.TYPES["MOUNTAINS"]], ["51", GroundKinds.TYPES["INDOORS"]]]:
 		var room_id: String = str(spec[0])
 		var view := MapRoomView.new()
 		root.add_child(view)
@@ -78,9 +76,6 @@ func run() -> void:
 		check(surface != null and surface.mesh != null and material != null and int(material.get_shader_parameter("terrain_type")) == int(spec[1]),
 			"the instance room %s builds its %s floor mesh" % [room_id, PlaceFloor.terrain_of(framed, room_id)])
 		view.free()
-	# FIX.653 (decided by Fable, 2026-11-26; ADR 0104, one complex one dressing): a building's space takes one floor. A room of a house
-	# space whose name is no built word (A Dusty Hallway, beside a field) is built where another room of the space is built by its name;
-	# a house space none of whose rooms is (a den, a mound) keeps every room natural; a cave's space keeps the room by room rule.
 	var houses := MapCatalogue.new()
 	houses.index_room(room("70", "INDOORS", "A Musty Old Room", [0, 0, 0], {"east": "71", "north": "79"}))
 	houses.index_room(room("71", "INDOORS", "A Dusty Hallway", [1, 0, 0], {"west": "70", "north": "78"}))
@@ -93,7 +88,7 @@ func run() -> void:
 	houses.index_room(room("90", "INDOORS", "A Damp Passage", [10, 0, 0], {"east": "91", "north": "99"}))
 	houses.index_room(room("91", "INDOORS", "A Small Chamber", [11, 0, 0], {"west": "90"}))
 	houses.index_room(room("99", "FIELD", "A Hillside", [10, 1, 0], {"south": "90"}))
-	houses.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(houses.layout, SpaceFixture.section({
 		"space:house": {"rooms": ["70", "71", "72"], "front": "79 south", "origin": "hand", "display": "instance", "family": "house"},
 		"space:den": {"rooms": ["80", "81"], "front": "89 south", "origin": "hand", "display": "instance", "family": "house"},
 		"space:cave": {"rooms": ["90", "91"], "front": "99 south", "origin": "hand", "display": "instance", "family": "cave"}}))
@@ -107,27 +102,24 @@ func run() -> void:
 		check(not PlaceFloor.natural_terrain(houses, id).is_empty(), "a house space with no built room keeps %s natural" % id)
 	check(not PlaceFloor.natural_terrain(houses, "90").is_empty() and PlaceFloor.natural_terrain(houses, "91").is_empty(),
 		"a cave's space keeps the room by room rule: the passage natural, the chamber built")
-	# FIX.537 (ADR 0166, the Blue Mountains' great cavern Gabil Felak: walls of natural rock over paved flags and the dwarves' tiles): a
-	# room whose own entry states its walls natural rock has the rock's floor, a cavern's, whatever the map calls it; a look only, never
-	# a natural place laid on the land; a street beside it keeps its paving.
 	var hall := MapCatalogue.new()
 	hall.index_room(room("40", "CITY", "Great Cavern", [0, 0, 0], {"east": "41"}))
 	hall.index_room(room("41", "CITY", "A Paved Street", [1, 0, 0], {"west": "40"}))
 	var rock_overlay := MapOverlay.new()
 	rock_overlay.set_room_entry("40", {"masonry": "natural"})
 	rock_overlay.set_room_entry("41", {"masonry": "dressed_stone"})
-	var rock: Dictionary = rock_overlay.rock_floors()
+	var rock: Dictionary = RoomLook.rock_floors(rock_overlay)
 	check(rock.has("40") and not rock.has("41"), "MapOverlay.rock_floors(): the rooms stated natural rock: %s" % [rock.keys()])
 	check(PlaceFloor.terrain_of(hall, "40") == "CITY", "with no overlay read, the cavern is the map's CITY")
 	hall.rock_floors = rock
 	check(PlaceFloor.terrain_of(hall, "40") == PlaceFloor.ROCK_FLOOR and PlaceFloor.terrain_of(hall, "41") == "CITY",
 		"the natural cavern has a cavern's floor, the street keeps its own: %s, %s" % [PlaceFloor.terrain_of(hall, "40"), PlaceFloor.terrain_of(hall, "41")])
 	check(PlaceFloor.natural_terrain(hall, "40").is_empty(), "a rock floor is not a natural place: the room keeps its storey")
-	# Its words say "the floor is perfectly smooth": no stalagmite stands on it (TerrainDressing.smooth_floor()).
 	hall.rooms["40"]["fields"]["description"] = ["Though the floor is perfectly smooth, the walls are rough."]
 	check(TerrainDressing.smooth_floor(hall, "40") and not TerrainDressing.smooth_floor(hall, "41"),
 		"a floor its words call smooth stands bare of stalagmites, a plain one does not")
-	for spec: Array in [["40", GroundEdges.TYPES[PlaceFloor.ROCK_FLOOR]], ["41", GroundEdges.TYPES["CITY"]]]:
+	check_eq(BakedFixture.layout(hall, rock_overlay), "", "the made-up hall's layout is baked")
+	for spec: Array in [["40", GroundKinds.TYPES[PlaceFloor.ROCK_FLOOR]], ["41", GroundKinds.TYPES["CITY"]]]:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(hall, rock_overlay, str(spec[0]))
@@ -136,8 +128,6 @@ func run() -> void:
 		check(material != null and int(material.get_shader_parameter("terrain_type")) == int(spec[1]),
 			"room %s draws its floor as terrain type %d" % [spec[0], int(spec[1])])
 		view.free()
-	# FIX.297, the user at 7658 A Washed-out Trail: "The trail is affected by some water but goes squarish. Why?": a way over the water the
-	# map calls SHALLOW (its name a way, a road out of it, its words the water below) is the land's; a marsh's wet path stays wet.
 	var ways := MapCatalogue.new()
 	for spec: Array in [["30", "A Washed-out Trail", "The trail has been partly washed away. The northwest edge has been completely washed down into the river far below."],
 			["31", "Wet Path", "The ground here is wet and spongy, covered with thick, green grass."]]:

@@ -172,7 +172,7 @@ func synthetic() -> void:
 	knowledge.persist = false
 	for id: String in ["1", "2", "4"]:
 		knowledge.record_visit(map, id, "live")
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	await frames(3)
 	check(mist.build_count > builds, "The mist follows what was discovered")
 	check(mist.sides_of("3").is_empty(), "A maze room not entered has no mist")
@@ -184,10 +184,10 @@ func synthetic() -> void:
 		if Vector2(middle.x, middle.z).distance_to(Vector2(side_east.x, side_east.z)) < 0.01:
 			towards_three = bool(entry["boundary"]) and (entry["rooms"] as Array).size() == 1
 	check(towards_three, "The side towards a maze room not entered is a boundary, and says nothing of it")
-	map.discovery.configure(map, {}, true)
+	DiscoveryPolicy.of(map).configure(map, {}, true)
 	await frames(3)
 	check(mist.sides.is_empty() and not mist.mesh_instance.visible, "Nothing entered, no mist")
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
 	check(mist.sides.size() == 13, "The mode off shows the whole maze's mist again")
 	# Hidden with the rooms in the whole-map view.

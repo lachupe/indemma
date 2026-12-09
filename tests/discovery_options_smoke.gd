@@ -52,7 +52,7 @@ func two_rooms() -> MapCatalogue:
 			"map_position_enu": [int(id), 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {}})
 	map.rooms["1"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
 	map.rooms["2"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
-	map.discovery.configure(map, {"rooms": {"mume:101": {"src": "live", "last": 1}}}, true)
+	DiscoveryPolicy.of(map).configure(map, {"rooms": {"mume:101": {"src": "live", "last": 1}}}, true)
 	return map
 
 func minimap_checks() -> void:
@@ -100,7 +100,7 @@ func explorer_checks() -> void:
 	for entry: MenuRegistry.Entry in registry.entries(tab + "/Minimap"):
 		minimap_choices.append(entry.label)
 	check(minimap_choices == ["Off", "Discovered rooms", "Everything"], "the minimap's three choices: %s" % [minimap_choices])
-	check(registry_entry(&"map.discovery") != null and registry_entry(&"map.found_doors") == null,
+	check(registry_entry(&"DiscoveryPolicy.of(map)") != null and registry_entry(&"map.found_doors") == null,
 		"the minimap's Map menu keeps Discovery mode, and the hidden doors' switch has moved here")
 	# The mode off: the options greyed, and the whole map shown.
 	check(not discovery.discovery_enabled() and not registry_entry(&"discovery.deathtraps").is_enabled()
@@ -164,7 +164,7 @@ func explorer_checks() -> void:
 	check(DiscoveryOptions.enabled_in(kept) and DiscoveryOptions.of(kept) == {"deathtraps": true, "minimap": "everything", "secrets_early": true, "signs_early": true,
 			"portal_signs": false, "door_names": "never"}, "each choice is kept in the profile: %s" % [kept.get("prefs", {})])
 	# Off again: the minimap back as the whole map's, the choices kept.
-	check(registry.run(&"map.discovery") and not discovery.discovery_enabled(), "Map > Discovery mode switches the same mode")
+	check(registry.run(&"DiscoveryPolicy.of(map)") and not discovery.discovery_enabled(), "Map > Discovery mode switches the same mode")
 	# The window reads its values twice a second; at once here.
 	window.refresh()
 	await settle(1)

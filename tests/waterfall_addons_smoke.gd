@@ -1,18 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The waterfall add-ons of wire what's read, package 5 (TODO Y.15; the user, 2026-10-04): "yes to falls in the stream's
-# channel beside the 27 land rooms". On a made-up map: two fields a step apart, the upper one read as a waterfall's
-# top, with a stream (shallows, a step too) beside them to the north: no channel is painted in the fields' own ground,
-# so the fall is drawn between the stream's two rooms across the same side (Waterfalls.stream_beside()); the same
-# fields with no stream draw none (waterfalls_smoke holds that case and the falls between storeys). And the channel's
-# middle (Waterfalls.channel_middle()): the run of wet points nearest the side's middle. A channel painted in a land
-# room's own ground (channel_of()) is not made up here: unverified.
-#
-#   ./run.sh --headless --script tests/waterfall_addons_smoke.gd
 
 const Waterfalls = preload("res://src/runtime/world/waterfalls.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const DROP: float = 4.0
 
@@ -40,11 +31,6 @@ func run() -> void:
 	print("Waterfall add-ons smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## The waterfall rework (MAPEDIT.108's proposal, accepted by the user: "spray scaled by height and width, a mist cloud over the pool of
-## a big fall", "a foam ring"; "I am more interested in getting rid of squares look and special effects for falling, moving and
-## crashing water"): the crash grows with the drop and the width (more puffs, stronger, a wider ring), a big fall alone has its cloud,
-## a cascade foams without mist; and its mesh is a foam quad on the water and puffs faced by the shader, all of the crash shader's.
-## The bake decides which steps are curtains (water.json `fall`, bake/water_model.py is_fall(), held by tests/test_water_model.py).
 func check_rework() -> void:
 	var small: float = WaterCrash.strength(3.0, 4.0)
 	var big: float = WaterCrash.strength(8.0, 10.0)
@@ -72,10 +58,6 @@ func check_rework() -> void:
 		"a foam quad, its puffs and the cloud: %d pieces" % pieces)
 	check(absf(foam_y - 2.0 - WaterCrash.RING_LIFT) < 0.001 and foam_out > 2.0, "the foam lies on the pool, out from the curtain: %.2f out" % foam_out)
 
-## A massive fall and the climb beside it (MAPEDIT.108, the user at 16477 The Dimrill Stair: "way up is some crazy climb up right next to
-## the waterwall on the eastern side of it"): a hand's `along` is the same place from both rooms of the side; a fall between two rooms
-## of water is the reaches' only where the bake has a step between them; the way up stands at the side's far end from the fall; a
-## hand's climb is drawn as handholds in the rock, not a timber ladder; the schema takes `width` and `along`.
 func check_massive_fall() -> void:
 	var entry: Dictionary = {"along": -0.12}
 	check(is_equal_approx(Waterfalls.hand_shift(entry, 1), -0.12 * Grid.SIZE) and is_equal_approx(Waterfalls.hand_shift(entry, 3), 0.12 * Grid.SIZE),
@@ -112,8 +94,6 @@ func check_middle() -> void:
 	var across: Array[int] = [-1, 0, 1, 2]
 	check(is_equal_approx(Waterfalls.channel_middle(across, 1.0), 0.5), "A run across the middle: %.2f" % Waterfalls.channel_middle(across, 1.0))
 
-## 1 a field DROP over 2 east of it, 1 read as the top; 3 and 4 shallows north of them, a stream running along their
-## north edges and into the fields' ground there.
 func check_channel() -> void:
 	var map := MapCatalogue.new()
 	add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"east": "2", "north": "3"})
@@ -123,12 +103,10 @@ func check_channel() -> void:
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("1", {"waterfall": {"side": "east", "partner": "across", "role": "top",
 		"basis": "test", "origin": "reading", "evidence": "test"}})
-	# Since step 2b the land is the height (a hand `elevation` raises no world room): a made-up land 2 DROP higher at the
-	# fields' west cell and the stream's west cell (1 and 3) than at 2 and 4: twice DROP, for the land is read bilinear between
-	# the cells' middles and the fall's line, a little either side of the side, sees about half the step.
 	LayoutLand.set_land(map.layout, func(x: int, _y: int) -> float: return 3.0 + (2.0 * DROP if x == 0 else 0.0))
 	var window := MapWindow.new()
 	root.add_child(window)
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	window.configure(map, overlay, "1")
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	await frames(3)
@@ -140,19 +118,14 @@ func check_channel() -> void:
 		var fall: Dictionary = found[0]
 		var lip: Vector3 = fall["lip"]
 		print("  lip %s, centre %s, width %.2f" % [lip, window.center("1"), float(fall["width"])])
-		# No channel is painted in the fields' own ground here: the stream's own rooms beside them carry it.
 		check(fall["top"] == "3" and fall["foot"] == "4" and fall.get("stream", []) == ["3", "4"],
 			"3 over 4, the stream beside the fields, across the same side: %s -> %s" % [fall["top"], fall["foot"]])
 		check(int(fall["side"]) == 2 and float(fall["drop"]) >= Waterfalls.MIN_DROP, "at the east side, a real drop: %.2f" % float(fall["drop"]))
-		# North is -z in the window: the stream is north of the fields.
 		check(lip.z < window.center("1").z - Grid.SIZE * 0.5, "in the stream, north of the fields: %.2f against %.2f" % [lip.z, window.center("1").z])
 		check(falls.falls_of("3").is_empty() and falls.falls.size() == 1, "one fall, named by the fields' entry")
 	window.queue_free()
 	await frames(2)
 
-## The opening behind a curtain of the reaches (the Glanduin's, MAPEDIT.25; the user 2026-10-25: a low wide arch read as a
-## dark hump through the curtain): a cave mouth standing upright, taller than wide, under the lip, in a rock face behind
-## it no wider than the curtain.
 func check_opening() -> void:
 	var falls := Waterfalls.new()
 	var fall: Dictionary = {"out": Vector3.LEFT, "scale": 1.0, "width": 6.4, "drop": 1.6, "reaches": true,

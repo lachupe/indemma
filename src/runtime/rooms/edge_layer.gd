@@ -56,9 +56,9 @@ static func prefers(a: MapRoomView, b: MapRoomView, a_side: int = -1) -> bool:
 	var map: MapCatalogue = a._catalogue if a._catalogue != null else (a.room_build.catalogue if a.room_build != null else null)
 	var b_side: int = (a_side + 2) % 4
 	if map != null and a_side >= 0 and a_side < a.open_sides.size() and b_side < b.open_sides.size():
-		if MapPresentation.water_bank_shown(map, a.id, a.open_sides[a_side], b.id, b.open_sides[b_side]):
+		if BakedRooms.water_bank_shown(map, a.id, a.open_sides[a_side], b.id, b.open_sides[b_side]):
 			return true
-		if MapPresentation.water_bank_shown(map, b.id, b.open_sides[b_side], a.id, a.open_sides[a_side]):
+		if BakedRooms.water_bank_shown(map, b.id, b.open_sides[b_side], a.id, a.open_sides[a_side]):
 			return false
 	if a.id.is_valid_int() and b.id.is_valid_int():
 		return int(a.id) < int(b.id)
@@ -92,9 +92,9 @@ static func owns_side(w: EdgeContext, view: MapRoomView, side: int) -> bool:
 	if neighbor != null and view.bridge != neighbor.bridge and walled_against_deck(w, neighbor if view.bridge else view, back if view.bridge else side):
 		owner = not view.bridge
 	if neighbor != null:
-		if MapPresentation.inlaid_door(w.overlay.resolve(w.catalogue, view.id), side):
+		if BakedRooms.on_side(w.catalogue, view.id, "inlaid", side):
 			owner = true
-		elif MapPresentation.inlaid_door(w.overlay.resolve(w.catalogue, neighbor.id), back):
+		elif BakedRooms.on_side(w.catalogue, neighbor.id, "inlaid", back):
 			owner = false
 		if water_bank_over(w, view, side, neighbor):
 			owner = true
@@ -120,7 +120,7 @@ static func under_model(w: EdgeContext, view: MapRoomView, side: int) -> bool:
 static func water_bank_over(w: EdgeContext, water: MapRoomView, side: int, land: MapRoomView) -> bool:
 	var back: int = (side + 2) % 4
 	return side < water.open_sides.size() and back < land.open_sides.size() \
-		and MapPresentation.water_bank_shown(w.catalogue, water.id, water.open_sides[side], land.id, land.open_sides[back])
+		and BakedRooms.water_bank_shown(w.catalogue, water.id, water.open_sides[side], land.id, land.open_sides[back])
 
 ## Whether a room's side against a bridge or a deck beside it is a wall of its own (owns_side()): a town's or a building's room
 ## (MapPresentation.built_room()) with no way out there and a wall built on that side.
@@ -128,7 +128,7 @@ static func walled_against_deck(w: EdgeContext, land: MapRoomView, side: int) ->
 	if side >= land.open_sides.size() or side >= land.boundary_styles.size():
 		return false
 	return not bool(land.open_sides[side]) and str(land.boundary_styles[side]) != "none" \
-		and MapPresentation.built_room(w.catalogue, w.overlay, land.id)
+		and BakedRooms.built(w.catalogue, land.id)
 
 ## `key`'s builder gives it up to the room now building it (taken() said so): its node goes, the claims stay for the new one.
 func hand_over(key: String) -> Array:

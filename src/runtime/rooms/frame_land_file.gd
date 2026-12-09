@@ -37,21 +37,20 @@ const CAPS_MOST: int = 8
 ## (InstanceSurround.FINE), so that no triangle of it reaches from rock standing high over a room.
 const CAP_REACH: int = 2
 static var _caps: Dictionary = {}
-static var _shared: FrameLandFile = null
-static var _shared_path: String = ""
+const FILE: String = BakeFolder.FRAME_LAND
+const HELD: StringName = &"frame_land"
 
-## The bake folder's file's land, read once per path.
-static func shared() -> FrameLandFile:
-	var path: String = BakeFolder.named("frame_land.bin")
-	if _shared == null or _shared_path != path:
-		_shared = FrameLandFile.new()
-		_shared_path = path
-		_shared.read(path)
-	return _shared
+static func of(catalogue: Object) -> FrameLandFile:
+	if catalogue == null:
+		return FrameLandFile.new()
+	if not catalogue.has_meta(HELD):
+		var made := FrameLandFile.new()
+		made.read(BakeFolder.in_map(catalogue, FILE))
+		catalogue.set_meta(HELD, made)
+	return catalogue.get_meta(HELD) as FrameLandFile
 
-## Whether the bake gave `frame` a land.
-static func has(frame: StringName) -> bool:
-	return shared().has_frame(frame)
+static func has(catalogue: Object, frame: StringName) -> bool:
+	return of(catalogue).has_frame(frame)
 
 func has_frame(frame: StringName) -> bool:
 	return loaded and (header.get("frames", {}) as Dictionary).has(str(frame))
@@ -238,7 +237,8 @@ func body_at(frame: StringName, middle: Vector2) -> Dictionary:
 ## under a pool (Ost-in-Edhil's 13377, Dunland's 60183) or a river over a lower one (Lorien's 21972) had neither a floor nor its water.
 static func sheet_room(layout: MapLayout, id: String) -> bool:
 	var frame: StringName = layout.frame_of(id)
-	return has(frame) and shared().sheet_of(frame, id, layout.rect_of(id))
+	var file: FrameLandFile = of(layout.catalogue())
+	return file.has_frame(frame) and file.sheet_of(frame, id, layout.rect_of(id))
 
 ## Whether room `id` of `frame` with layout rectangle `rect` stands in its own body (sheet_room()).
 func sheet_of(frame: StringName, id: String, rect: Rect2) -> bool:
@@ -247,4 +247,4 @@ func sheet_of(frame: StringName, id: String, rect: Rect2) -> bool:
 ## Whether room `id` of a frame with a land lies in a body of the sea: the bake's body decides, never the words (MapTerrain.sea_look()).
 static func sea_room(layout: MapLayout, id: String) -> bool:
 	var rect: Rect2 = layout.rect_of(id)
-	return str(shared().body_at(layout.frame_of(id), rect.position + rect.size * 0.5).get("kind", "")) == "sea"
+	return str(of(layout.catalogue()).body_at(layout.frame_of(id), rect.position + rect.size * 0.5).get("kind", "")) == "sea"

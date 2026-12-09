@@ -8,7 +8,7 @@ reads one function, and the bake carries the `settle_surface` rules.
 
 **Done, client half** (the fine path is tried on step 1's trial bakes in storage and on made-up grids; today's data is unchanged: a census of this
 branch on today's data equals main's census, 0 geometry differences and no `at`[1] moved):
-- `src/shared/map/height/ground_height.gd` (+ .uid), `class_name GroundHeight`: `at(x, z, frame, storey)`, `at_local()`, `at_cell()`,
+- `bake/ground/ground_height.gd` (+ .uid), `class_name GroundHeight`: `at(x, z, frame, storey)`, `at_local()`, `at_cell()`,
   `floor_of(id)`, `water_of(id)`, `is_fixed(id)`, `lattice()`, the near texture (`follow_near()`, `near_rect()`, `bind_near()`,
   `near_weight()`, `near_height()`). Sources: FINE (`height_fine.bin`), COARSE (today's `height.bin`, the fallback when the fine
   file is absent or does not fit), SAMPLER (a test's made-up land), NONE. One instance per layout (`MapLayout.ground`), pointed at

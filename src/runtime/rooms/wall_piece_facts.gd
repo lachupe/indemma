@@ -41,11 +41,6 @@ static func set_look(node: Node, look: String) -> void:
 	facts.look = look
 	node.set_meta(META, facts)
 
-static func set_vary_key(node: Node, key: String) -> void:
-	var facts: WallPieceFacts = _copy(node)
-	facts.vary_key = key
-	node.set_meta(META, facts)
-
 static func _copy(node: Node) -> WallPieceFacts:
 	var facts := WallPieceFacts.new()
 	var was: WallPieceFacts = of(node)

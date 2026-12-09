@@ -665,7 +665,7 @@ class EntranceRules(unittest.TestCase):
         self.assertFalse([p for p in ps if p.role in ("frame", "lintel")])
 
     def test_r2_a_named_arch_has_a_wall_run_on_both_sides(self):
-        rec, ps, g = self.lay(terrain="FOREST", way="arch")
+        rec, ps, g = self.lay(terrain="FOREST", way="arch", text="An old arch leads east.")
         flank = rec["enclosure"].get("flank")
         self.assertTrue(flank)
         self.assertAlmostEqual(rec["entrance"]["along"], 0.0)          # at the side's middle, where the arch piece stands
@@ -691,9 +691,11 @@ class EntranceRules(unittest.TestCase):
         rec, ps, g = self.lay(way="arch", text="A thick hedge runs along the east.")
         self.assertEqual(rec["enclosure"]["family"], "hedge")
         self.assertNotIn("flank", rec["enclosure"])
-        rec, ps, g = self.lay(way="arch", neighbours=False)
+        rec, ps, g = self.lay(way="arch", neighbours=False, text="An old arch leads east.")
         self.assertEqual((rec["enclosure"]["family"], rec["enclosure"]["by"]), ("fence", "terrain"))
         self.assertIn("flank", rec["enclosure"])
+        rec, ps, g = self.lay(way="arch", neighbours=False)
+        self.assertNotIn("flank", rec["enclosure"], "an arch no words name gets no wall stubs (MAPEDIT.1384)")
 
     def test_r7_a_lone_gate_gets_the_course_running_to_it(self):
         for text, kind in (("A wooden gate stands to the east.", "hedgerow"), ("A gate in a fence stands to the east.", "fence")):
@@ -912,6 +914,31 @@ def wet_rows(wet_from_y, sheet_height=10.6):
     return ground
 
 
+class HandPalisade(unittest.TestCase):
+    def test_a_hand_palisade_is_a_row_of_logs_on_its_sides_and_round_its_gate(self):
+        """MAPEDIT.1399 (Bree's west gate: "make this wall one wooden palisade and gate ... override the bushes here"): a hand line of kind
+        palisade lays its closed sides as upright logs and is the course either side of a way's gate on its line, over every word."""
+        rooms = {"o": room(0, 0, "ROAD", "A tall hedge runs north and south."), "i": room(1, 0, "CITY")}
+        gate = dict(opening("o", "east", "i", "west", "gate"), closure_a={"kind": "hedge", "door": True}, closure_b={"kind": "hedge", "door": True})
+        edges = [closed("o", "north"), closed("o", "south"), gate]
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        world["hand_sides"] = {("o", d): ("palisade", "test-palisade") for d in ("north", "south", "east")}
+        composed = sc.compose(world, edges)
+        self.assertEqual(composed["sides"]["o:north|"]["blocker"], "palisade")
+        self.assertEqual((composed["sides"][gate["key"]]["enclosure"]["kind"], composed["sides"][gate["key"]]["enclosure"]["by"]), ("palisade", "hand"))
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+        for key in ("o:north|", "o:south|"):
+            core = [p for p in result["pieces"][key] if p.role == "core"]
+            self.assertTrue(core and all(p.kind == "palisade" for p in core), key)
+        uc, w = sp.entrance_gap(result["geos"][gate["key"]], composed["sides"][gate["key"]])
+        logs = [p for p in result["pieces"][gate["key"]] if p.kind == "palisade"]
+        self.assertTrue([p for p in logs if p.u < uc] and [p for p in logs if p.u > uc], "the palisade runs either side of the gate")
+
+
 class HandRapids(unittest.TestCase):
     def test_only_a_hand_lines_rapids_stand_in_water(self):
         """MAPEDIT.745, 750, 1104: a barrier between two water rooms where the user asked for one: a hand line's river rocks stand in the
@@ -991,7 +1018,6 @@ class SecondLook(unittest.TestCase):
         # the interface: nothing at all, the client's old builders stand down; since LAND_HELD went False (2026-11-15) a side with no exit is no
         # part of it on the land either (every edge here is closed), so these sides get their own pieces
         self.assertEqual(set(result["interface"]), near - touching - {e["key"] for e in edges if e["kind"] in side_city.NO_EXIT})
-        self.assertFalse(set(result["interface"]) & set(result["city"]))
         for key in result["interface"]:
             self.assertFalse(result["pieces"].get(key), key)
         # FIX.532: inside a place (a frame's storey) the interface is only a WAY's side: a side with no exit there is closed as anywhere else.
@@ -1006,34 +1032,27 @@ class SecondLook(unittest.TestCase):
         for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 
-    def test_a_city_keeps_only_its_walls_gates_and_entrances(self):
-        # S4c C5 (the user, 2026-11-09: "in general all sides are decided and drawn in bake"): the city keeps a town wall chain,
-        # a gate or door in its edge, a way between frames and a way out to a room the table lacks; every other side, an open street's side
-        # facing nothing or the open land and a stated hedge, fence or low garden wall among them, is the bake's
-        from bake import side_city
-        roof = {"roofed": True, "cause": "building"}
-        rooms = {"s": room(0, 0, "CITY"), "t": room(1, 0, "CITY"), "h": room(0, 1, "INDOORS"), "f": room(-1, 0), "g": room(0, -1), "k": room(5, 5, "CITY")}
+    def test_a_citys_walls_gates_and_entrances_are_the_bakes_as_any_side(self):
+        # the hunt of 2026-12-09: the game drew a city's own walls, gates and entrances itself from a port of boundary() (two deciders of one
+        # side); every side of a city is composed and laid here, a town wall chain, a gate or door in its edge and a way out to a room the
+        # table lacks among them, and the file names no side as the city's
+        rooms = {"s": room(0, 0, "CITY"), "t": room(1, 0, "CITY"), "h": room(0, 1, "INDOORS"), "f": room(-1, 0), "g": room(0, -1)}
         gate, door = opening("s", "south", "g", "north", "gate"), dict(opening("t", "south", "g", "east", "gap"), closure_a={"kind": "fence", "door": True})
         void = dict(closed("t", "north"), kind="void", exit_a=True)
+        wall = dict(closed("f", "north"), coarse="town_wall:1.0.0")
         edges = [closed("s", "east", "t", "west"), closed("s", "north", "h", "south"), closed("s", "west", "f", "east"), closed("t", "east"),
-                 dict(closed("k", "north"), kit_a=roof), dict(closed("k", "west"), kit_a=roof), opening("k", "east", "t", "west"), gate, door, void,
-                 opening("t", "south", "f", "north", "arch"), dict(closed("f", "north"), coarse="town_wall:1.0.0")]
+                 gate, door, void, wall]
         world = cb.make_world(rooms)
         world["plates"] = {}
-        own = side_city.own_keys(world, edges)
-        self.assertEqual(own, {gate["key"], door["key"], void["key"]})        # the gates in its edge, a way to a room the table lacks
-        world["frame_of"] = {"k": "space:hall"}
-        self.assertEqual(side_city.own_keys(world, edges) - own, {"k:east|t:west"})       # the hall's way out: its entrance
-        edges.append(dict(closed("s", "south"), key="w", coarse="town_wall:1.0.0"))
-        self.assertIn("f:north|", side_city.own_keys(world, edges))                      # the chain is one wall, its land edge too
-        self.assertTrue(own <= side_city.city_keys(world, edges))
-        # a town whose area states its edge: a hedge, fence or low wall is the bake's course, a town wall the bake's ring (FIX.535)
-        world.update(town_edge=({"k": "Town", "s": "Town", "t": "Town"}, {"Town": "low_wall"}))
-        self.assertFalse({"k:north|", "k:west|", "t:east|"} & side_city.own_keys(world, edges))
-        world.update(town_edge=({"k": "Town", "s": "Town", "t": "Town"}, {"Town": "town_wall"}))
-        own = side_city.own_keys(world, edges)
-        self.assertFalse({"k:north|", "k:west|", "t:east|"} & own)                       # FIX.535: a stated town wall is the ring's (bake/city_ring.py), never the city's own
-        self.assertFalse({"s:east|t:west", "s:north|h:south"} & own)                     # nor a side towards a built room or another of its rooms
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
+        self.assertNotIn("city", result)
+        for e in (gate, door, void, wall):
+            self.assertTrue(result["pieces"].get(e["key"]) or result["held"].get(e["key"]), e["key"])
+        self.assertTrue(result["pieces"].get(wall["key"]), "a town wall chain is laid as a course")
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
 
     def test_a_towns_stated_hedge_and_low_wall_are_the_bakes_course(self):
         # S4c C5: an open CITY room's side on its town's stated edge (regions.json town_edge) is laid as that course (no plate kit wall); a
@@ -1052,7 +1071,7 @@ class SecondLook(unittest.TestCase):
                 key = "c%d:north|" % x
                 self.assertEqual(composed["sides"][key]["blocker"], kind, (stated, key))
                 self.assertFalse(composed["sides"][key]["plate"])
-                self.assertNotIn(key, result["city"])
+                self.assertNotIn(key, result["interface"])
                 self.assertTrue(result["pieces"].get(key), (stated, key))
             for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
                 self.assertEqual(result["failures"][rule], [], (stated, rule))
@@ -1077,7 +1096,7 @@ class SecondLook(unittest.TestCase):
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
         result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
         for e in edges:
-            self.assertNotIn(e["key"], result["city"])
+            self.assertNotIn(e["key"], result["interface"])
             self.assertTrue(result["pieces"].get(e["key"]), e["key"])
         for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)

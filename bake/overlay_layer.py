@@ -102,7 +102,8 @@ def layout(file):
 
 
 def inputs_digest(input_files, map_path=None, readings_dir=None, root=None):
-    """{'digest', 'files': {name: sha256}} of a generated layer's inputs: every reading under `readings_dir`, each of `input_files`
+    """{'digest', 'files': {name: sha256}} of a generated layer's inputs: the reading files the layers read (room_reading.reading_files: the stored room readings, not the other readings beside
+    them), each of `input_files`
     (paths under `root`) and, where given, the map. Kept in the layer's header (`inputs`) and compared with the tree by its freshness test
     (FIX.738: the materials; FIX.755: the light), so an input changed without the tool run again is caught."""
     root = root or ROOT
@@ -115,10 +116,9 @@ def inputs_digest(input_files, map_path=None, readings_dir=None, root=None):
                 h.update(chunk)
         files[name] = h.hexdigest()
     if readings_dir:
-        for base, _, names in sorted(os.walk(readings_dir)):
-            for n in sorted(names):
-                if n.endswith(('.jsonl.gz', '.json', '.jsonl')):
-                    add(os.path.relpath(os.path.join(base, n), root), os.path.join(base, n))
+        from bake import room_reading
+        for path in room_reading.reading_files([readings_dir]):
+            add(os.path.relpath(path, root), path)
     for rel in input_files:
         if os.path.exists(os.path.join(root, rel)):
             add(rel, os.path.join(root, rel))

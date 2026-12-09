@@ -59,7 +59,7 @@ by RoomBands/side_kind_bands.gd):
 - src/shared/map/overlay_schema.gd: `town_edge` takes "fence" besides BOUNDARY_KINDS (a type of its own; today it is
   `boundary_kind`, stone/rock/hedge/none, so a "fence" is refused). **Claimed tonight by package "waters"
   (mume-da/night-waters)**, which is why this waits.
-- src/shared/map/map_presentation.gd local_boundary(): an edge of "fence" is the coarse kind "hedge" with `town_edge`;
+- bake/rooms/map_presentation.gd local_boundary(): an edge of "fence" is the coarse kind "hedge" with `town_edge`;
   _side_style_body(): where no side kind is stated, such a side's style is {"kind": "fence"} (so RoomBands draws the
   fence band instead of the hedgerow, and room_sides' TOWERING hedge never applies).
 - tests/town_sides_smoke.gd town_edge_checks(): Hobbiton's outer street sides are fence, not stone; a side towards a
@@ -76,7 +76,7 @@ nothing and keep their stone; Bree keeps its towering hedge.
 
 - data/overlays/regions.json: the areas "the Shire" and "the Old East Road" state `town_edge: "fence"`.
 - src/shared/map/overlay_schema.gd: `town_edge` is a type of its own (TOWN_EDGE_KINDS: the coarse kinds and "fence").
-- src/shared/map/map_presentation.gd: local_boundary() makes such an outer street side the coarse kind hedge with
+- bake/rooms/map_presentation.gd: local_boundary() makes such an outer street side the coarse kind hedge with
   `town_edge`. side_style() gives it the fence side kind where no reading names the side, from either room
   (town_fence(), TOWN_FENCE_EVIDENCE).
 - src/runtime/rooms/room_sides.gd: a fenced town edge never gets the towering hedge's meta.
@@ -117,7 +117,7 @@ left as it is.
   --texture 1024, fit_box.py, bisect_mirror.py. Provenance: pack meshy-low-walls-2026-10-15.
 - data/overlays/regions.json: the areas Rivendell and Valinor state `town_edge: "low_wall"`.
 - src/shared/map/overlay_schema.gd: TOWN_EDGE_KINDS takes "low_wall"; SIDE_KINDS "low_wall" (and FIX.71's "parapet").
-- src/shared/map/map_presentation.gd: local_boundary() makes such an outer street side the town's stone with `town_edge`
+- bake/rooms/map_presentation.gd: local_boundary() makes such an outer street side the town's stone with `town_edge`
   (TOWN_LOW_WALL_KIND); side_style() gives it {"kind": "low_wall"} where no reading names the side, from either room
   (town_low_wall(), TOWN_LOW_WALL_EVIDENCE).
 - Built outside the band body (the side stays coarse stone, no band draws it): RoomSides.build_side() builds a

@@ -1,26 +1,10 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# Durin's Chimney as one open shaft with its tower drawn once (MAPEDIT.22, src/runtime/world/chimney_shaft.gd; the user's
-# answers of 2026-10-15), and the Endless Stair's rooms beside it (MAPEDIT.17). On the real map, the shipped layers:
-#
-#   ./run.sh --headless --script tests/chimney_shaft_smoke.gd -- --map=/path/to/adra.xml
-#
-#   - the Chimney's rooms stand on the storeys of their levels (read from the layout as built), the Endless Stair's foot west of the east road and its landing north of the east ledge, its column
-#     straight up from storey -5 to 13;
-#   - every compass exit between two rooms of the Chimney, and from them to the stair's doors, meets: the rooms touch;
-#   - the tower stands at ONE point on every level (one column, not one a storey);
-#   - each level has its tower's point clear of every room of its storey that is not of the Chimney, a pocket of free
-#     cells round it, and its holes in the instance's rock exactly those cells;
-#   - no room carries the old hand chimney_tower any more;
-#   - drawn, with the body on the arch (37771), on Azaghal's Way (37216) and on the east road (37958): the shaft is
-#     shown, ONE tower, from far under the floor to far over it, slender, and no room's props hold a tower; the
-#     instance's rock draws nothing over the pocket; away from the Chimney (Beneath the Tower, 38942) it is hidden.
 
 const MapSource = preload("res://tests/map_source.gd")
 const ExitLines = preload("res://src/runtime/world/exit_lines.gd")
 
-## The rooms of the Chimney by level (rooms of one level stand on one storey, read from the layout as built).
 const LEVEL_ROOMS: Array = [
 	["37958", "37959", "37960"],
 	["37894", "37895", "37896", "94997"],
@@ -32,9 +16,7 @@ const LEVEL_ROOMS: Array = [
 	["37770", "37771"],
 	["37216", "37217"],
 ]
-## The Endless Stair's two doors and its top.
 const STAIR_ENDS: Array[String] = ["38236", "38003", "38942"]
-## The rooms whose words put the tower in or at them: the planks, the remnant of its stair and the arch.
 const AT_THE_TOWER: Array[String] = ["37520", "37521", "37813", "37770", "37771"]
 
 var failed: bool = false
@@ -91,7 +73,6 @@ func check_layout() -> void:
 		if layout.frame_of(id) != frame:
 			wrong.append("%s in %s" % [id, layout.frame_of(id)])
 	check(wrong.is_empty(), "The Chimney's rooms stand each level on one storey of Moria's frame, the stair's doors in it too: %s" % [wrong])
-	# The shaft's own shape: every level stands between the stair's foot and its top.
 	var low: int = layout.storey_of(STAIR_ENDS[0])
 	var high: int = layout.storey_of(STAIR_ENDS[2])
 	var outside: Array[String] = []
@@ -165,8 +146,6 @@ func check_levels() -> void:
 		and ChimneyLevels.holes_for(app.catalogue, MapLayout.WORLD, 8, Vector3i.ZERO).is_empty(),
 		"No holes on a storey of no level, nor in the world")
 
-## The Endless Stair (MAPEDIT.17, SpiralStair): each flight is a quarter turn round a newel in a corner of its cell, the four
-## rotations in turn, counterclockwise going up; drawn as its steps, no floor, no walls, no way pieces, the body on the steps.
 func check_stair() -> void:
 	var shares: Array[String] = []
 	for id: int in [38235] + range(38922, 38942):
@@ -191,21 +170,21 @@ func check_stair() -> void:
 	if view == null:
 		return
 	var stair: Array[Node] = view.find_children("SpiralStair", "Node3D", true, false)
-	check(stair.size() == 1 and int(stair[0].get_meta("steps", 0)) == SpiralStair.STEPS, "38930: its steps are built once: %d" % stair.size())
+	check(stair.size() == 1 and int(stair[0].get_meta("steps", 0)) == SpiralShape.STEPS, "38930: its steps are built once: %d" % stair.size())
 	check(view.find_children("Ascent", "Node3D", true, false).is_empty() and view.find_children("Descent", "Node3D", true, false).is_empty(),
 		"38930: no piece stands for its ways up and down: the steps are the way")
 	check(view.boundary_styles.all(func(style: String) -> bool: return style == "none"), "38930: no walls of its own: %s" % [view.boundary_styles])
-	var spot: Vector3 = RoomLayout.point(view.anchors.get("spot:player", {}))
-	check(absf(spot.x) < SpiralStair.HALF and absf(spot.z) < SpiralStair.HALF and absf(spot.y) <= SpiralStair.RISE * 0.5,
+	var spot: Vector3 = WayShape.point(view.anchors.get("spot:player", {}))
+	check(absf(spot.x) < SpiralShape.HALF and absf(spot.z) < SpiralShape.HALF and absf(spot.y) <= SpiralShape.RISE * 0.5,
 		"38930: the body stands on the steps in its cell, half way up its quarter: %s" % spot)
 	check(stair.size() == 1 and (stair[0] as Node).has_node("Corner") and (stair[0] as Node).has_node("Newel"),
 		"38930: the corner past the steps' arc is rock and the newel stands in its corner: no dead space")
 	var arrows: Array[Node] = view.find_children(RoomExits.WAY_ARROW + "*", "Label3D", true, false)
 	check(arrows.size() == 2, "38930: the usual way arrows, one for the way up and one for the way down: %d" % arrows.size())
-	var down: Vector3 = RoomLayout.point(view.anchors.get("exit:down", {}))
-	var up: Vector3 = RoomLayout.point(view.anchors.get("exit:up", {}))
-	check(up.y > down.y and up.y - down.y <= SpiralStair.RISE and absf(down.x) < SpiralStair.HALF - 0.5 and absf(down.z) < SpiralStair.HALF - 0.5
-		and absf(up.x) < SpiralStair.HALF - 0.5 and absf(up.z) < SpiralStair.HALF - 0.5, "38930: its way down at its foot, its way up at its head, a small rise: %s %s" % [down, up])
+	var down: Vector3 = WayShape.point(view.anchors.get("exit:down", {}))
+	var up: Vector3 = WayShape.point(view.anchors.get("exit:up", {}))
+	check(up.y > down.y and up.y - down.y <= SpiralShape.RISE and absf(down.x) < SpiralShape.HALF - 0.5 and absf(down.z) < SpiralShape.HALF - 0.5
+		and absf(up.x) < SpiralShape.HALF - 0.5 and absf(up.z) < SpiralShape.HALF - 0.5, "38930: its way down at its foot, its way up at its head, a small rise: %s %s" % [down, up])
 	check(not app.window.chimney_shaft.visible, "38930: inside the stair's shaft the Chimney is not drawn")
 
 func check_readings() -> void:
@@ -251,7 +230,6 @@ func check_drawn(id: String) -> void:
 		var floor_y: float = (app.window.views[id] as Node3D).global_position.y
 		check(low < floor_y - ChimneyShaft.WALL_DEPTH and high > floor_y + 50.0 and wide < 4.6,
 			"%s: the tower runs from under the shaft's dark bottom to far over the floor, slender: %.1f to %.1f about %.1f, %.1f across" % [id, low, high, floor_y, wide])
-	# The instance's rock draws nothing over the pocket (once it is made: on a worker, taken up frames later).
 	var pocket: Array[Vector2i] = ChimneyLevels.pocket(app.catalogue, level)
 	var over: int = 0
 	var surround: InstanceSurround = app.window.surround
@@ -268,7 +246,6 @@ func check_drawn(id: String) -> void:
 			var local: Vector3 = centre - app.window.global_position + RectIndex.units(app.window.origin)
 			var cell := Vector2i(roundi(local.x / Grid.SIZE), roundi(-local.z / Grid.SIZE))
 			if cell in pocket:
-				# Inside the cell, not on its rim where the rock's own edge stands.
 				var inner := Vector2(local.x / Grid.SIZE - cell.x, -local.z / Grid.SIZE - cell.y)
 				if absf(inner.x) < 0.4 and absf(inner.y) < 0.4:
 					over += 1
