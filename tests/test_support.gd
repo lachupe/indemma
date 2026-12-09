@@ -313,6 +313,12 @@ func skip(reason: String) -> void:
 	print("skipped: " + reason)
 	end_test(0)
 
+static func shipped_include(name: String) -> InputProfile:
+	var layer := InputProfile.new()
+	layer.name = "include:" + name
+	layer.read_text(FileAccess.get_file_as_string(ConfigTree.new().include_path(name)), name + ".txt")
+	return layer
+
 func test_path(name: String) -> String:
 	var extension: String = name.get_extension()
 	var path: String = "user://%s-%d%s" % [name.get_basename() if not extension.is_empty() else name, OS.get_process_id(),

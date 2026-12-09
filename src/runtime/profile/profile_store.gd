@@ -249,13 +249,10 @@ func create(fields: Dictionary) -> Dictionary:
 const START_DEFAULTS: String = "defaults"
 const START_MINE: String = "mine"
 const START_OTHER: String = "other"
-## What is copied, in groups the dialog shows ticked, each uncheckable. The rules' groups are files of the user folder
-## (InputProfile: aliases, bindings, vars, buttons), copied by the dialog (ProfileScreen.copy_rules()); the rest are
-## the profile's own, copied by copy_groups(). Discovery options travel in the dialog's Discovery section, which the
-## group fills from the source. Never copied, never offered (decision 3): the Log and Highlight rules, which are the
-## user's, client-wide -- highlights.txt and its state in the user folder, the Log's rules in MMapper -- and nothing of
-## them is kept in a profile. The actions and Gags (actions.txt, FEAT.368) are the Core's for all, a Character's own
-## where it has them, and not copied.
+## What is copied, in groups the dialog shows ticked, each uncheckable. The rules' groups are the kinds of line of the
+## new character's config file (ConfigTree.start_character()); the rest are the profile's own, copied by copy_groups().
+## Discovery options travel in the dialog's Discovery section, which the group fills from the source. Never copied,
+## never offered (decision 3): the Log and Highlight rules, which are the user's, client-wide, and the actions and Gags.
 const GROUP_ALIASES: String = "aliases"
 const GROUP_BINDINGS: String = "bindings"
 const GROUP_VARIABLES: String = "variables"

@@ -206,14 +206,14 @@ func rules() -> void:
 	typed(made, "#action")
 	check(notes.size() == 1 and notes[0].contains("hungry") and notes[0].contains("thirsty") and not notes[0].contains("noise"),
 		"#action lists the actions, not the Gags: %s" % [notes])
-	var errors: PackedStringArray = made.core.save_to(ROOT)
-	errors.append_array(made.character.save_to(ROOT))
-	var core := InputProfile.new()
-	var mine := InputProfile.new("Bn")
-	errors.append_array(core.load_from(ROOT))
-	errors.append_array(mine.load_from(ROOT))
+	var tree := ConfigTree.new(ROOT)
+	var errors: PackedStringArray = tree.save(made.core)
+	errors.append_array(tree.save(made.character))
+	var core: InputProfile = tree.read_core()
+	var mine: InputProfile = tree.read_character("Bn")
+	errors.append_array(tree.notices)
 	check(errors.is_empty() and core.actions == made.core.actions and mine.actions == made.character.actions,
-		"the actions are written to actions.txt and read back as they were: %s" % [errors])
+		"the actions are written to the config files and read back as they were: %s" % [errors])
 	typed(made, "#unaction ^You are thirsty.")
 	typed(made, "#ungag noise")
 	check(not made.core.actions.has("^You are thirsty.") and not made.core.actions.has(">noise"), "#unaction and #ungag take them away")
@@ -266,7 +266,7 @@ func migration() -> void:
 	state.close()
 	var said: PackedStringArray = RulesMigration.migrate_gags(folder)
 	var core := InputProfile.new()
-	var errors: PackedStringArray = core.load_from(folder)
+	var errors: PackedStringArray = core.read_text(FileAccess.get_file_as_string(folder.path_join("actions.txt")), "actions.txt")
 	var patterns: PackedStringArray = []
 	for key: String in core.actions:
 		patterns.append(str(core.actions[key]["pattern"]))

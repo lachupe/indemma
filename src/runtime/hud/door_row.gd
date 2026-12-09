@@ -11,7 +11,7 @@ extends PanelContainer
 #   - the current door: its direction and its name, "exit" where no name is known. A click, or the `door.next` key,
 #     goes to the room's next door (the "▸" stands only where there are several);
 #   - Open, Close, Unlock, Lock: `open gate east`, the door's word by the Discovery setting (MapDoorWord, as the
-#     Ctrl+keypad keys' `open $map.door.north north` reads it; data/profiles/default/bindings.txt), as his powwow sent
+#     Ctrl+keypad keys' `open $map.door.north north` reads it; data/config/system/keys.txt), as his powwow sent
 #     `open ${door}` with the door kept as a name and a direction;
 #   - the door skills: Bash (`bash exit south`), Break (`cast 'break door' ..`), Pick, Block (`cast 'block door' ..`)
 #     stand only where the character knows the skill (the quiet `prac`, MMapper.Char.Skills), dim with "?" while

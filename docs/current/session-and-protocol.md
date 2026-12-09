@@ -164,7 +164,7 @@ The Log is MMapper's ranked feed (`ImportantLog`, `MMapper.Log.Line`, [spec §37
 without `log` >= 1 the Log shows the full stream. Client Line rules apply on top of it, never to the Transcript.
 
 - **Gags** (FEAT.368, [ADR 0156](../adr/0156-an-action-may-send-to-mume.md)): `#gag [>label] PATTERN`, an action of
-  the player's rules (`actions.txt` of the Core or Character profile; docs/current/hud-and-input.md, "Commands, Aliases
+  the player's rules (the Core's or the character's config file; docs/current/hud-and-input.md, "Commands, Aliases
   and Bindings") in powwow's pattern syntax (`ActionPattern`). `ImportantLog.gag` is `CommandEngine.gags_entry()`: a
   Log line a Gag that is on matches is not kept; the player's own echoed commands and the client's own lines never
   are. The Gag list of before (`gags.txt`, `gags-state.json`) was migrated once into `#gag` lines (`RulesMigration`).

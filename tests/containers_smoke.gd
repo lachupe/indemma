@@ -263,7 +263,7 @@ func spawned_checks() -> void:
 	# Unbound as #unbind leaves it (an empty entry over the shipped one), and the Bindings laid again as the game lays them
 	# after a change (CommandRunner.lay_bindings()): the resolver reads its laid table, not the profile.
 	(app.commands.engine.core as InputProfile).bindings[InputBindings.PLAY + "|Right on item"] = ""
-	app.commands.lay_bindings(app.commands.bindings().preset)
+	app.commands.lay_bindings()
 	check(app.commands.mouse_binding("Right on item") == [true, ""], "Right on item is unbound")
 	app.room_menu.show_room_context(point)
 	check(app.room_context.visible, "the room menu opens on the chest")

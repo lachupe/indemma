@@ -4059,11 +4059,53 @@
    "state": "settled"
   },
   {
+   "id": "client.config_layers",
+   "sees": "which config files a character reads and in what order: the shipped system files always, then the character's file (config/characters/NAME.txt) with each #include laid where its line stands (core.txt by `#include core`, config/include/NAME.txt, a shipped include file), a later line winning; with no character, core.txt alone over system. Also where a changed line is written back (in place, comments and order kept) and what a new character starts with",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/config_tree.gd:laid",
+   "record": "data/config/system/",
+   "readers": [
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/hud/input_bindings.gd",
+    "src/runtime/hud/input_profile.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/hud/keys_dialog.gd",
+    "src/runtime/hud/alias_buttons.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "data/profiles|CLASS_STARTERS|seed_class\\(|ConfigIncludes|PRESETS_DIR|key_preset\\s*=",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.575: the shipped profile folders, the class starters' copy, the preset layer and the old include resolver deleted; ConfigTree reads data/config/"
+    },
+    {
+     "pattern": "\"(aliases|bindings|vars|buttons|actions)(-%s)?\\.txt\"|path_of\\(\"(aliases|bindings|vars|buttons|actions)\"",
+     "allow": [
+      "src/runtime/hud/config_move.gd",
+      "src/runtime/hud/rules_migration.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.575: the flat per-kind files are read only by the one-time move and the passes that run before it"
+    }
+   ],
+   "guards": [
+    "tests/config_include_smoke.gd",
+    "tests/profile_creation_smoke.gd",
+    "tests/command_engine_smoke.gd"
+   ],
+   "drawn_check": "tests/alias_buttons_smoke.gd (in the running game a typed #button is drawn in the row and stands in config/core.txt in its order, a character's in config/characters/NAME.txt); tests/config_include_smoke.gd (order, an include where it stands, a line written back, the mirror, the move, a new character)",
+   "ticket": "FEAT.575",
+   "state": "settled"
+  },
+  {
    "id": "input.binding",
    "sees": "which command a key, a click or a menu entry runs, and when: on press, on release when a bound combo names the key, a combo once all its keys are up, or as its event word says (press:, release:, hold:)",
    "stage": "6 game",
    "owner": "src/runtime/hud/key_presses.gd:press",
-   "record": "data/profiles/default/bindings.txt",
+   "record": "data/config/system/keys.txt",
    "readers": [
     "src/runtime/hud/input_bindings.gd",
     "src/runtime/app/input_controller.gd",
@@ -4144,7 +4186,7 @@
    "sees": "which option a key bound to #cycle NAME chooses: a tap toggles the current option and the last other one chosen, the modifier held steps through the #list (a strip shows it, the candidate marked), its release commits, Escape cancels; the view, mood, spellcasting effort and alertness lists",
    "stage": "6 game",
    "owner": "src/runtime/hud/key_cycles.gd",
-   "record": "data/profiles/default/bindings.txt",
+   "record": "data/config/system/keys.txt",
    "readers": [
     "src/runtime/hud/key_presses.gd",
     "src/runtime/hud/input_bindings.gd",
@@ -4176,7 +4218,7 @@
    "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
    "stage": "6 game",
    "owner": "src/runtime/hud/peeks.gd",
-   "record": "data/profiles/default/bindings.txt",
+   "record": "data/config/system/keys.txt",
    "readers": [
     "src/runtime/hud/key_hints.gd",
     "src/runtime/hud/stat_peek.gd",

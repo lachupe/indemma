@@ -659,8 +659,8 @@ func update_start(refill: bool = false) -> void:
 			start_note.text = "As shipped: nothing is copied."
 		ProfileStoreScript.START_MINE:
 			var mine: Dictionary = store.row(record_source()) if store != null else {}
-			start_note.text = "Your Core aliases, bindings, variables and buttons; other settings from %s." % str(mine.get("name", "")) \
-				if not mine.is_empty() else "Your Core aliases, bindings, variables and buttons."
+			start_note.text = "Your core.txt is shared by every character; other settings from %s." % str(mine.get("name", "")) \
+				if not mine.is_empty() else "Your core.txt is shared by every character."
 		_:
 			start_note.text = ""
 	start_note.visible = not start_note.text.is_empty() and _start_controls[0].visible
@@ -673,29 +673,6 @@ func fill_discovery() -> void:
 	var copied: Dictionary = store.load_profile(source) if store != null and not source.is_empty() \
 		and start_choice() != ProfileStoreScript.START_DEFAULTS and copies[ProfileStoreScript.GROUP_DISCOVERY].button_pressed else {}
 	discovery.show_profile(copied)
-
-## Copies the user folder's rules files of the ticked groups (ProfileStore.GROUPS: aliases, bindings, variables, the
-## action bar's buttons) from the Character profile of `from_character` ("" for the Core profile) to `to_character`'s,
-## under `root`. A file the new character has already is kept, never overwritten, and the Core is never written. The
-## files copied.
-static func copy_rules(root: String, from_character: String, to_character: String, groups: PackedStringArray) -> PackedStringArray:
-	var kinds: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
-		ProfileStoreScript.GROUP_VARIABLES: "vars", ProfileStoreScript.GROUP_ACTION_BAR: "buttons"}
-	var copied: PackedStringArray = []
-	if to_character.is_empty():
-		return copied
-	var source := InputProfile.new(from_character)
-	var target := InputProfile.new(to_character)
-	for group: String in groups:
-		if not kinds.has(group):
-			continue
-		var from: String = source.path_of(kinds[group], root)
-		var into: String = target.path_of(kinds[group], root)
-		if from == into or not FileAccess.file_exists(from) or FileAccess.file_exists(into):
-			continue
-		if DirAccess.copy_absolute(from, into) == OK:
-			copied.append(into)
-	return copied
 
 ## A row of the picker: the name, the race and class, and when it was last played.
 func describe(entry: Dictionary) -> String:
@@ -988,15 +965,8 @@ func create_profile() -> void:
 		return
 	var groups: PackedStringArray = groups_ticked()
 	var source: String = record_source()
-	match start_choice():
-		ProfileStoreScript.START_MINE:
-			if store.persist:
-				copy_rules(rules_root, "", ProfileStoreScript.plays_of(profile), groups)
-		ProfileStoreScript.START_OTHER:
-			if store.persist and not source.is_empty():
-				copy_rules(rules_root, ProfileStoreScript.plays_of(store.load_profile(source)), ProfileStoreScript.plays_of(profile), groups)
 	if store.persist:
-		seed_class_files(profile, groups)
+		start_config(profile, groups, source)
 	if not source.is_empty() and (not groups.is_empty() or copy_knowledge.button_pressed):
 		store.copy_groups(profile, source, groups, copy_knowledge.button_pressed and start_choice() == ProfileStoreScript.START_OTHER)
 	for_character = ""
@@ -1004,16 +974,15 @@ func create_profile() -> void:
 	close()
 	chosen.emit(profile)
 
-## The class's starter files (InputProfile.seed_class) for the rules the new character has none of yet: all kinds when
-## it starts from Defaults, else only those whose group is ticked (an unticked group stays empty, as the player chose).
-func seed_class_files(profile: Dictionary, groups: PackedStringArray) -> void:
+func start_config(profile: Dictionary, groups: PackedStringArray, source: String) -> PackedStringArray:
 	var kinds: Array[String] = []
 	var by_group: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
 		ProfileStoreScript.GROUP_VARIABLES: "vars", ProfileStoreScript.GROUP_ACTION_BAR: "buttons"}
 	for group: String in by_group:
 		if start_choice() == ProfileStoreScript.START_DEFAULTS or group in groups:
 			kinds.append(by_group[group])
-	InputProfile.seed_class(str(profile.get("class", "")), ProfileStoreScript.plays_of(profile), rules_root, kinds)
+	var from: String = ProfileStoreScript.plays_of(store.load_profile(source)) if start_choice() == ProfileStoreScript.START_OTHER and not source.is_empty() else ""
+	return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), str(profile.get("class", "")), kinds, from)
 
 # -- The preview ----------------------------------------------------------------------------
 
