@@ -99,6 +99,7 @@ def wall_art(path="data/props/murals.json"):
 
 
 _RECORDS = {}
+_ROOM_ROWS = {}
 
 
 def way_records(edges_path):
@@ -110,7 +111,17 @@ def way_records(edges_path):
     return _RECORDS[path]
 
 
-def spot_ways(place, doc, hidden):
+def side_index(edges_path):
+    """The side rows of way_records(edges_path) by room (bake/way_records.py room_rows()), made once a run; None where there are no records."""
+    from bake import way_records as records
+    doc = way_records(edges_path)
+    path = os.path.abspath(edges_path)
+    if doc is not None and path not in _ROOM_ROWS:
+        _ROOM_ROWS[path] = records.room_rows(doc)
+    return _ROOM_ROWS.get(path)
+
+
+def spot_ways(place, doc, hidden, index=None):
     """place.way_spots: the ways of the frame's shell rooms as the way records stand them (bake/way_records.py shell_spots(): the bake's rules,
     bake/steps/bake_ways.gd, decided them; the shell cuts and seats them, never places one). No records: none."""
     if doc is None:
@@ -119,8 +130,8 @@ def spot_ways(place, doc, hidden):
     from bake import way_records as records
     shell = [k for k, r in place.rooms.items() if r.shell]
     place.way_spots = records.shell_spots(doc, shell, hidden)
-    place.windows = records.framed_windows(doc, shell)
-    place.plain = records.plain_windows(doc, shell)
+    place.windows = records.framed_windows(doc, shell, index)
+    place.plain = records.plain_windows(doc, shell, index)
     place.passages = []
     for k, far, foot, head in records.shell_passages(doc, shell, hidden):     # FIX.795 step 3: in plan units and heights
         (cx, cy), floor = place.rooms[k].centre, place.rooms[k].floor
@@ -387,7 +398,7 @@ def held_in(value, lo, hi):
     return min(max(value, lo + keep), hi - keep)
 
 
-def set_crossings(rooms, doc):
+def set_crossings(rooms, doc, index=None):
     """Every room's `crossings` ({step: plan point}) from the way records' side rows (bake/way_records.py side_rows()): ONE point a way,
     on the side it crosses, the same for the rooms either side of it, for every way that touches a shell room. A way out of the frame or to a room not beside it crosses at its own
     face's window. A way between two rooms that share a side crosses on the shared stretch: at the built room's window where one of them is
@@ -395,7 +406,7 @@ def set_crossings(rooms, doc):
     is set at a cell of its own room). Always CROSS_IN off the ends of the stretch. `framed`: the steps of each room whose way stands a
     frame or a leaf in its window."""
     from bake import way_records as records
-    for _key, faces, framed in records.side_rows(doc):
+    for _key, faces, framed in records.side_rows(doc, rooms, index):
         mine = []
         for face in faces:
             r = rooms.get(str(face.get("room")))
@@ -680,8 +691,9 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)
     space.fill(place, names, pilot)
     records = way_records(edges_path)
+    index = side_index(edges_path)
     if records is not None:
-        set_crossings(rooms, records)
+        set_crossings(rooms, records, index)
     joined = set()
     hidden = set()
     for e in mine:
@@ -716,7 +728,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
             if k in rooms and rooms[k].shell and d in STEP:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
-    spot_ways(place, records, hidden)
+    spot_ways(place, records, hidden, index)
     shell = [r for r in rooms.values() if r.shell]
     for i, a in enumerate(shell):
         for b in shell[i + 1:]:

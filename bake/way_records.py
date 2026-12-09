@@ -83,18 +83,38 @@ def is_framed(row):
     return str((row.get("frame") or {}).get("kind") or "none") != "none" or str((row.get("leaf") or {}).get("kind") or "none") != "none"
 
 
-def side_rows(doc):
-    """[(row key, [face], is_framed())] of the side rows (sides()), in the keys' order: each way through a side once, with the faces of the
+def room_rows(doc):
+    """{room: [row key]} of the side rows (sides()): every row under each room a face of it names, in the keys' order. Made once a table for
+    the readers that ask a frame's rooms at a time (rows_of()): a scan of the whole table a frame was 600 scans of 41 000 rows."""
+    out = collections.defaultdict(list)
+    for key, row in sorted(sides(doc).items()):
+        for room in sorted({str(face.get("room")) for face in (row.get("faces") or {}).values()}):
+            out[room].append(key)
+    return dict(out)
+
+
+def rows_of(doc, rooms=None, index=None):
+    """[(row key, row)] of the side rows (sides()) in the keys' order: all of them, or with `rooms` the ones with a face in a room of `rooms`
+    (through `index`, room_rows(), where the caller holds it)."""
+    rows = sides(doc)
+    if rooms is None:
+        return sorted(rows.items())
+    index = room_rows(doc) if index is None else index
+    return [(key, rows[key]) for key in sorted({key for room in rooms for key in index.get(str(room), ())})]
+
+
+def side_rows(doc, rooms=None, index=None):
+    """[(row key, [face], is_framed())] of the side rows (rows_of()), in the keys' order: each way through a side once, with the faces of the
     rooms it joins."""
-    return [(key, [face for _name, face in sorted((row.get("faces") or {}).items())], is_framed(row)) for key, row in sorted(sides(doc).items())]
+    return [(key, [face for _name, face in sorted((row.get("faces") or {}).items())], is_framed(row)) for key, row in rows_of(doc, rooms, index)]
 
 
-def framed_windows(doc, rooms):
+def framed_windows(doc, rooms, index=None):
     """[(room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand an object in their opening: a frame
     or a leaf (the side stage's window: {"at", "width", "height", "depth"} in the room's own frame). What the cave shell closes its rock
     round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side."""
     members, out = {str(k) for k in rooms}, []
-    for _key, row in sorted(sides(doc).items()):
+    for _key, row in rows_of(doc, members, index):
         if not is_framed(row):
             continue
         for face in (row.get("faces") or {}).values():
@@ -104,11 +124,11 @@ def framed_windows(doc, rooms):
     return out
 
 
-def plain_windows(doc, rooms):
+def plain_windows(doc, rooms, index=None):
     """[(row key, face, room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand nothing in their
     opening (no frame, no leaf): where the cave shell's own hollow is the opening, its width the shell's (set_shell_windows())."""
     members, out = {str(k) for k in rooms}, []
-    for key, row in sorted(sides(doc).items()):
+    for key, row in rows_of(doc, members, index):
         if is_framed(row):
             continue
         for name, face in sorted((row.get("faces") or {}).items()):
