@@ -390,6 +390,7 @@ smial_roofs_smoke map
 readings_places_smoke map
 console_lines_smoke map
 sloping_runs_smoke map
+drawn_ground_smoke map
 lava_smoke map
 console_lines_smoke@drawn capture xvfb -- 
 orcish_set_smoke map

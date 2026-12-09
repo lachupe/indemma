@@ -301,8 +301,9 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		stats = {"rooms_ms": job["gathered"], "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%s|%d|%d" % [space, storey, catalogue.layout.version, window.origin,
-		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id()]
+	return "%s|%d|%d|%s|%d|%d|%s" % [space, storey, catalogue.layout.version, window.origin,
+		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
+		body_place(catalogue.layout, space, window.current)]
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -364,7 +365,8 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 	var wedges: Array[Dictionary] = []
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "window": window, "space": space, "storey": storey,
 		"origin": window.origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes,
-		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space)}
+		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space),
+		"inside": body_place(catalogue.layout, space, window.current)}
 
 static func gather_some(state: Dictionary, until: int) -> bool:
 	var catalogue: MapCatalogue = state["catalogue"]
@@ -453,6 +455,25 @@ static func standing_plates(layout: MapLayout, frame: StringName, cell: Vector3i
 				found.append(plate)
 	return found
 
+static func claimed_cut(layout: MapLayout, frame: StringName, cell: Vector3i, claimed: StringName, inside: StringName) -> Array[Rect2]:
+	var record: Dictionary = layout.space(claimed)
+	if LocalSpaceRoot.shelled(record, str(record.get("display", ""))) and not SpaceRead.within(layout, inside, claimed):
+		return [] as Array[Rect2]
+	return footprint_cut(cell, standing_plates(layout, frame, cell, claimed))
+
+static func body_place(layout: MapLayout, frame: StringName, current: String) -> StringName:
+	if not layout.rooms.has(current):
+		return &""
+	var place: StringName = layout.space_of(current)
+	var steps: int = 0
+	while place != MapLayout.WORLD and steps < 64:
+		var parent: StringName = layout.parent_of(place)
+		if parent == frame:
+			return place
+		place = parent
+		steps += 1
+	return &""
+
 static func footprint_cut(cell: Vector3i, plates: Array[Rect2]) -> Array[Rect2]:
 	var square: Rect2 = RectIndex.cell_rect(cell)
 	if plates.is_empty():
@@ -483,10 +504,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					"sea": true, "virtual": true})
 				state["has_sea"] = true
 				continue
-			var standing: Array[Rect2] = []
-			if bool(state["land"]):
-				standing = standing_plates(layout, space, cell, StringName(str(claims[cell])))
-			for cut: Rect2 in footprint_cut(cell, standing):
+			var cuts: Array[Rect2] = claimed_cut(layout, space, cell, StringName(str(claims[cell])), state["inside"]) if bool(state["land"]) \
+				else footprint_cut(cell, [] as Array[Rect2])
+			for cut: Rect2 in cuts:
 				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": RectIndex.units(cell - origin).y, "sky": ""})
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
