@@ -14,7 +14,7 @@ sys.path.insert(0, str(REAL / "tools"))
 import pick_tests  # noqa: E402
 import test_cache  # noqa: E402
 
-COPIED = ["tests/run_all.sh", "tests/shared_split.py", "run.sh", "map.conf", "tools/godot_slot.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/gate_phase.sh", "tools/gate_json.py", "tools/test_cache.py",
+COPIED = ["tests/run_all.sh", "tests/shared_split.py", "run.sh", "map.conf", "tools/godot_slot.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/gate_phase.sh", "tools/lib/log_guard.py", "tools/gate_json.py", "tools/test_cache.py",
           "tools/pick_tests.py", "tools/pick_walks.py", "tools/gate_auto.py", "bake/__init__.py", "bake/manifest.py", "bake/godot_variant.py", "bake/hand_layers.py", "bake/common.py", "bake/vocab.py", "data/vocab/terrain_kinds.json", "data/vocab/step_words.json", "data/vocab/directions.json", "tools/gate_results.py", "tools/quick_gate.sh", "tools/verifier.sh", "tools/worktree_setup.sh", "tools/py_tests.sh", "tools/uid_check.py"]
 ENGINE = r'''#!/bin/bash
 # Stands in for Godot: a test passes unless its file holds the word FAIL.
@@ -24,6 +24,7 @@ for a in "$@"; do
   [[ "$a" == --tests=* ]] && list="${a#--tests=}"
   previous="$a"
 done
+echo "Godot Engine v4.7.2.stable.official - https://godotengine.org"
 if [[ "$script" == tests/shared_runner.gd ]]; then
   while read -r name; do
     [[ -z "$name" ]] && continue

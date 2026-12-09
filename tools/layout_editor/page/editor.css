@@ -31,6 +31,8 @@ body {
 
 form { display: flex; align-items: center; gap: 10px; }
 label { font-weight: 650; }
+.check-line { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+.check-line input { width: auto; }
 
 input, button, select, textarea {
   font: inherit;

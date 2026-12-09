@@ -330,6 +330,7 @@ class CardFrame extends Control:
 
 	func _init() -> void:
 		name = "CardFrame"
+		HudStyle.on_theme(self, queue_redraw)
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		add_child(portrait)
 		for pair: Array in [[hp, &"hp", "HitPoints"], [mana, &"mana", "Mana"], [moves, &"moves", "Moves"]]:
@@ -366,10 +367,6 @@ class CardFrame extends Control:
 			portrait.set_race(race)
 		portrait.find_avatar(str(member.get("sex", "")), str(member.get("class", "")), who)
 		queue_redraw()
-
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_THEME_CHANGED:
-			queue_redraw()
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))

@@ -34,7 +34,7 @@
     "now": {
      "archetype": "demon",
      "how": "name",
-     "model": "silhouettes/demon.tscn"
+     "model": "silhouette:demon"
     },
     "room": [
      "The huge ice-demon looks at you once, growls, and lunges to attack."

@@ -50,6 +50,7 @@ var _epoch: int = -1
 var _clock: float = 0.0
 
 func _init() -> void:
+	HudStyle.on_theme(self, queue_redraw)
 	name = "EffectNotices"
 	# Round 4 (the user, 2026-10-11: "There should be tooltip on effect notifications"): a notice under the pointer
 	# says what its effect is (_get_tooltip()); the pointer still passes through to the world.
@@ -177,10 +178,6 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	advance(delta)
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED:
-		queue_redraw()
 
 func _draw() -> void:
 	var font: Font = get_theme_default_font()

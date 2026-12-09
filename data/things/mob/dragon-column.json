@@ -33,7 +33,7 @@
     "now": {
      "archetype": "dragon",
      "how": "name",
-     "model": "silhouettes/dragon.tscn"
+     "model": "silhouette:dragon"
     },
     "race": "dragon",
     "room": [],

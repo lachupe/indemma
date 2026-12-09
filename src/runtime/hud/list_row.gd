@@ -45,7 +45,7 @@ func _init(cells: Array = [], columns: Array[Dictionary] = []) -> void:
 	mouse_exited.connect(func() -> void:
 		hovered = false
 		paint())
-	theme_changed.connect(paint)
+	HudStyle.on_theme(self, paint)
 	paint()
 
 ## A cell for `value` laid out as `column` says.
