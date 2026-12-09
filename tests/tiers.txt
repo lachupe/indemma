@@ -825,14 +825,14 @@ land_rings_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map own
+start_pick_smoke fast
 edge_faces_discovery_smoke fast
 side_run_facts_smoke fast
 side_run_facts_smoke fast
 cast_stance_smoke map own
 baked_fixture_smoke fast
-adapter_rule_smoke fast
 system_report_smoke fast
-safe_start_smoke fast
+start_ladder_smoke fast
 land_bake_plan_smoke fast
 detail_changed_smoke fast
 bed_stingers_smoke fast
