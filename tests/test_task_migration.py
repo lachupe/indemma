@@ -82,7 +82,8 @@ class Migration(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "tools").mkdir()
-            shutil.copy2(ROOT / "tools/task_index.py", root / "tools/task_index.py")
+            for name in ("task_index.py", "status_store.py"):
+                shutil.copy2(ROOT / "tools" / name, root / "tools" / name)
             directory = root / "docs/tasks/backlog/mapedits"
             directory.mkdir(parents=True)
             (root / "docs/tasks/MAPEDIT-TEMPLATE.md").write_text((ROOT / "docs/tasks/MAPEDIT-TEMPLATE.md").read_text())

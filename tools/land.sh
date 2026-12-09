@@ -709,6 +709,7 @@ for round in 1 2 3; do
   else verifier_line="; verifier: no last-seen head"; fi
   echo "$(date '+%Y-%m-%d %H:%M:%S') $landed $branch \"$session\" $result$verifier_line" >> "$log"
   note "landed $landed ($result)${verifier_line}"
+  python3 -B tools/status.py event landed "landed=$landed" "branch=$branch" "result=$result" > /dev/null || true
   # FEAT.398 (ADR 0161): after a release bake, the asset list of this release (every installed piece, what places it, the rooms
   # that draw it) from the bake's outputs here, and its change since the last release. A report: it never fails the landing (ADR 0152).
   if [[ -n "${made_by:-}" ]]; then
