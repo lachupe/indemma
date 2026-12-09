@@ -161,11 +161,12 @@ CODE = {
     "planes": ("planes_faces_stage",),
     "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
     "edges": ("bake.transform_edges",),
+    "ground_owners": ("bake.ground_owners",),
 }
 NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
              "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES,
-             "rooms": ("bake.needs",) + NO_BYTES}
+             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
@@ -212,7 +213,7 @@ STEP_CODE = {
     "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
     "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
     "side_census": _SIDES, "side_census_view": _SIDES,
-    "ground_owners": StepCode(("bake.ground_owners",)),
+    "ground_owners": StepCode(CODE["ground_owners"], CODE_STOP["ground_owners"]),
 }
 
 
