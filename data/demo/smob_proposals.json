@@ -105,9 +105,6 @@
 			"role": "notable",
 			"title": "Spirit",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
-			],
 			"height": 1.9,
 			"body_tint": "#9aa4b0",
 			"emission": "#2e3644",
@@ -173,9 +170,6 @@
 			"role": "notable",
 			"title": "Ebon wraith",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
-			],
 			"height": 2.0,
 			"body_tint": "#1e1e24",
 			"accessories": [
@@ -193,9 +187,6 @@
 			"role": "notable",
 			"title": "Black alder",
 			"archetype": "plant",
-			"models": [
-				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
-			],
 			"height": 3.5,
 			"body_tint": "#2e3228",
 			"evidence": "a zone page (fangorn trees): a dozen named trees; all resolve to plant by name; size 3.0-4.0, per-tree tints (alder dark, birch pale). docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
@@ -207,9 +198,6 @@
 			"role": "notable",
 			"title": "Ghostly captain",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Spectre_Knight_Male_Meshy.glb"
-			],
 			"height": 1.9,
 			"body_tint": "#aab4c0",
 			"emission": "#2e3a4a",
@@ -227,10 +215,6 @@
 			"role": "notable",
 			"title": "Kraken",
 			"archetype": "beast",
-			"models": [
-				"res://assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
-				"res://assets/creatures/meshy/Fornost_Cephalopod_Meshy.glb"
-			],
 			"height": 1.2,
 			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb, 2026-10-06), rigged, with a walk and a slam; the static Meshy model stays as the fallback.",
 			"evidence": "a mound silhouette today. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. The model: Meshy image-to-3D of a generated picture, 2026-10-04.",
@@ -268,9 +252,6 @@
 			"role": "notable",
 			"title": "Assassin master",
 			"archetype": "brigand",
-			"models": [
-				"res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
-			],
 			"height": 1.75,
 			"body_tint": "#2e2a28",
 			"accessories": [
@@ -303,10 +284,6 @@
 			"role": "notable",
 			"title": "Mithnaur",
 			"archetype": "dragon",
-			"models": [
-				"res://assets/creatures/tripo/Mithnaur_Tripo.glb",
-				"silhouette:dragon"
-			],
 			"height": 5.0,
 			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Mithnaur_Tripo.glb, 2026-10-06), with its own clips (sleep, rising, fire breath, tail sweep, wing buffet); the dragon silhouette stays as the fallback.",
 			"evidence": "a notable (mithnaur) on the dragon silhouette. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
@@ -326,10 +303,6 @@
 			"role": "notable",
 			"title": "Mormaeg",
 			"archetype": "spider",
-			"models": [
-				"res://assets/creatures/tripo/Mormaeg_Tripo.glb",
-				"res://assets/creatures/quaternius/enemies/Spider.glb"
-			],
 			"height": 1.2,
 			"evidence": "'Moving silently and adeptly along his webs, Mormaeg senses you.'; the name alone matches nothing. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30.",
 			"clips": {
@@ -389,9 +362,6 @@
 			"role": "notable",
 			"title": "Nagrorh",
 			"archetype": "undead",
-			"models": [
-				"res://assets/creatures/tripo/Nagrorh_Abomination_Tripo.glb"
-			],
 			"height": 1.9,
 			"note": "Unsure.",
 			"evidence": "'looking at you with flaming red eyes', 'prays to whatever dark forces control him'; robed, summons spectres; the wiki calls it humanoid. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
@@ -403,9 +373,6 @@
 			"role": "notable",
 			"title": "The Necromancer",
 			"archetype": "wizard",
-			"models": [
-				"res://assets/creatures/tripo/Nenisul_Sorcerer_Tripo.glb"
-			],
 			"height": 1.85,
 			"accessories": [
 				{
@@ -421,9 +388,6 @@
 			"role": "notable",
 			"title": "Mountain troll",
 			"archetype": "troll",
-			"models": [
-				"res://assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb"
-			],
 			"height": 2.6,
 			"evidence": "a zone page (noc area vellum place): a mountain troll and ologs guard a noble prisoner. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
 		},
@@ -438,9 +402,6 @@
 			"role": "notable",
 			"title": "Old-Man Willow",
 			"archetype": "plant",
-			"models": [
-				"res://assets/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb"
-			],
 			"height": 10.0,
 			"verified": true,
 			"evidence": "Map contents: 'A huge, old and hoary willow tree looms above you.' in 3214 Small Dark River in the Forest (SUPER_MOB); wiki: old-man willow (plant, level 28). Look: a notable: change its models in notables.json rather than add a hand entry. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Body: Hoary_Withywindle_Willow_Tripo.glb (Tripo-rigged tree, 68 bones; no clips yet: stands still), the supermobs batch of 2026-11-19."
@@ -471,11 +432,6 @@
 			"role": "notable",
 			"title": "The scaly beast",
 			"archetype": "beast",
-			"models": [
-				"res://assets/creatures/tripo/Scaly_Tripo.glb",
-				"silhouette:dragon",
-				"silhouette:mound"
-			],
 			"height": 2.5,
 			"note": "Unsure.",
 			"stand_in": "Its body is Tripo's (assets/creatures/tripo/Scaly_Tripo.glb, 2026-10-06), with its own clips (tail slap, claw rake, hiss); the silhouettes stay as the fallback.",
@@ -494,9 +450,6 @@
 			"role": "notable",
 			"title": "Spirit Knight",
 			"archetype": "wraith",
-			"models": [
-				"res://assets/creatures/meshy/Spectre_Knight_Male_Meshy.glb"
-			],
 			"height": 1.95,
 			"body_tint": "#b0c4d8",
 			"emission": "#3a4a66",
@@ -509,9 +462,6 @@
 			"role": "notable",
 			"title": "Tall orc",
 			"archetype": "uruk",
-			"models": [
-				"res://assets/creatures/meshy/Uruk_Captain_Meshy.glb"
-			],
 			"height": 1.9,
 			"evidence": "'A tall orc of the White Hand glares through squinted eyes.': an uruk of Isengard. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30."
 		},
@@ -592,9 +542,6 @@
 			"role": "notable",
 			"title": "Wight-lord",
 			"archetype": "undead",
-			"models": [
-				"res://assets/creatures/tripo/Barrow_King_Tripo.glb"
-			],
 			"height": 2.1,
 			"evidence": "the barrow-wights' lord. docs/model-coverage.md §3 proposal, accepted by the user 2026-09-30. Its body Barrow_Wight_Wraith_Male_Meshy.glb since 2026-10-09 (TODO A.18). Body: Barrow_King_Tripo.glb, the supermobs batch of 2026-11-19 (docs/image-batches/2026-11-19-supermobs.md).",
 			"accessories": [
@@ -677,9 +624,6 @@
 			"role": "notable",
 			"title": "Balrog",
 			"archetype": "uruk",
-			"models": [
-				"res://assets/creatures/tripo/Flame_Of_Udun_Tripo.glb"
-			],
 			"height": 3.5,
 			"accessories": [
 				{

@@ -30,13 +30,13 @@
 #define COVER_GROUND_INCLUDED
 
 #include "res://src/runtime/world/shaders/cover_codecs.gdshaderinc"
+#include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
 
 uniform sampler2D world_cover : filter_nearest, repeat_disable;
 uniform bool cover_on = false;
 
 // The accent mask's noise spread, soft edge and a `few` accent's sure blob are the codecs' (COVER_NOISE_SD, COVER_MASK_EDGE, COVER_FEW_*):
 // the client's near pieces (CoverPlan) draw the same mask.
-const vec3 COVER_LUMA = vec3(0.2126, 0.7152, 0.0722);
 // How far in from the cells' line (cells) a way still takes some of the next cell's road surface (CoverMix.road_b): about three units.
 const float COVER_ROAD_BLEND = 0.2;
 
@@ -647,12 +647,6 @@ CoverMix cover_read(vec2 xz, float cam) {
 		m.layers.xz = m.layers.zx; m.weights.xz = m.weights.zx; vec3 t = m.tint0; m.tint0 = m.tint2; m.tint2 = t;
 	}
 	return m;
-}
-
-// A layer's picture's mean colour (sRGB as stored, the table's; ground_surface divides the picture by it).
-vec3 cover_mean(int layer) {
-	int at = clamp(layer, 0, COVER_LAYER_COUNT - 1) * COVER_LAYER_WIDTH;
-	return vec3(cover_table(COVER_LAYER_ROW, at), cover_table(COVER_LAYER_ROW, at + 1), cover_table(COVER_LAYER_ROW, at + 2));
 }
 
 // A layer's cover colour (linear): the grass layers the land palette's grass (so the cover's grass meets the land's own), every other

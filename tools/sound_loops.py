@@ -16,13 +16,48 @@ QUALITY = '3'
 RATE = '44100'
 LOUDNESS = {'beds': -32.0, 'points': -24.0}
 PEAK = -1.0
+PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
+RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
+LEAD = 'silenceremove=start_periods=1:start_threshold=-45dB'
+TAIL = 'areverse,afade=t=in:d=0.08,areverse'
+CRY_MOST = 0.6
+SCREAM_MOST = 1.0
+LONGEST = {'voice': SCREAM_MOST}
+ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Adventurer/'
+WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
+ORC = OGA + 'orc-voice/unpacked/'
+SCREAMS = OGA + 'female-high-pitched-scream-sfx/screams_0.ogg'
+SCREAM_CUTS = [(0.0, 1.25), (1.77, 2.88), (3.39, 4.47), (5.19, 6.03)]
 
 
 def point(**recipe):
     recipe['mono'] = True
     return recipe
+
+
+def shots(folder, stem, files, length=None, filter=None):
+    made = {}
+    for i, name in enumerate(files):
+        recipe = {'from': name, 'whole': True, 'filter': LEAD + (',' + filter if filter else '')}
+        if length:
+            recipe['length'] = length
+        made['%s/%s_%d.ogg' % (folder, stem, i + 1)] = point(**recipe)
+    return made
+
+
+def voices(stem, takes, pitch=1.0, most=CRY_MOST):
+    made = {}
+    tone = 'asetrate=%d,aresample=%s,' % (round(int(RATE) * pitch), RATE) if pitch != 1.0 else ''
+    for i, take in enumerate(takes):
+        name, start, end = take if isinstance(take, tuple) else (take, None, None)
+        recipe = {'from': name, 'whole': True, 'filter': tone + LEAD + ',atrim=0:%s,' % most + TAIL}
+        if start is not None:
+            recipe['start'] = start
+            recipe['length'] = round(end - start, 3)
+        made['voice/%s_%d.ogg' % (stem, i + 1)] = point(**recipe)
+    return made
 
 
 def beats(folder, names, every, length, filter=None):
@@ -81,6 +116,35 @@ RECIPES = {
     'points/woodcutting_1.ogg': point(**{'from': KENNEY + 'rpg-audio/Audio/chop.ogg', 'whole': True}),
     'points/woodcutting_2.ogg': point(**{'from': KENNEY + 'impact-sounds/Audio/impactPlank_medium_001.ogg',
                                          'whole': True}),
+    **shots('fight', 'swing', [RPG + 'battle/swing.wav', RPG + 'battle/swing2.wav', RPG + 'battle/swing3.wav']),
+    **shots('fight', 'slash', [OGA + '80-cc0-rpg-sfx/unpacked/blade_0%d.ogg' % i for i in (1, 2, 3)]),
+    **shots('fight', 'pierce', [KENNEY + 'rpg-audio/Audio/knifeSlice.ogg', KENNEY + 'rpg-audio/Audio/knifeSlice2.ogg'],
+            length=0.25, filter='afade=t=out:st=0.18:d=0.07'),
+    'fight/pierce_3.ogg': point(**{'from': OGA + '3-melee-sounds/unpacked/melee sounds/sword sound.wav', 'whole': True,
+                                   'length': 0.3, 'filter': LEAD + ',afade=t=out:st=0.22:d=0.08'}),
+    **shots('fight', 'crush', [OGA + '37-hitspunches/unpacked/hits/hit%d.mp3.flac' % i for i in (35, 37, 21, 19)]),
+    **shots('fight', 'beast', [OGA + '3-melee-sounds/unpacked/melee sounds/animal melee sound.wav',
+                               OGA + 'dog-snarl-grunt-grumble/unpacked/dog/dog-snarl.flac',
+                               OGA + 'dog-snarl-grunt-grumble/unpacked/dog/dog-growl.flac',
+                               OGA + 'monster-sound-pack-volume-1/unpacked/Monster-Sounds-Volume-2/Monster-4.wav']),
+    **shots('fight', 'heavy', [OGA + '8-wet-squish-slurp-impacts/unpacked/impsplat/impactsplat0%d.mp3.flac' % i
+                               for i in (1, 3, 4)]),
+    **shots('fight', 'shatter', [OGA + 'deep-bone-crackbreak-sfx/unpacked/Deep Break %d.wav' % i for i in (1, 2, 3)]),
+    **shots('fight', 'parry', [OGA + '20-sword-sound-effects-attacks-and-clashes/unpacked/sword_clash.%d.ogg' % i
+                               for i in (10, 2, 5, 3)]),
+    **shots('fight', 'block', [OGA + '10-impactshield-blocks/unpacked/impact.%d.ogg' % i for i in (10, 2, 6, 7)]),
+    **shots('fight', 'dodge', [KENNEY + 'rpg-audio/Audio/cloth2.ogg', KENNEY + 'rpg-audio/Audio/cloth4.ogg']),
+    **shots('fight', 'hurt', [OGA + '5-hit-sounds-dying/unpacked/ogg/hit%d.ogg' % i for i in (1, 2, 3)]),
+    **voices('man_cry', [ADVENTURER + 'hurt%d.wav' % i for i in (0, 1, 2, 4, 7)], 0.88),
+    **voices('man_scream', [OGA + '15-vocal-male-strainhurtpainjump-sounds/unpacked/slightscream-%02d.flac' % i
+                            for i in (1, 2, 3)], most=SCREAM_MOST),
+    **voices('woman_cry', [WOMEN + 'Type %d/damaged%d.wav' % (t, k) for t in (2, 1) for k in (1, 2, 3)]),
+    **voices('woman_scream', [(SCREAMS, a, b) for a, b in SCREAM_CUTS[:3]], most=SCREAM_MOST),
+    **voices('woman_dark_cry', [ORC + 'ORC %s.wav' % n for n in ('GRUNT 1', 'GRUNT 2', 'FIGHT', 'FIGHT 2', 'FIGHT 3')], 1.18),
+    **voices('woman_dark_scream', [ORC + 'ORC %s.wav' % n for n in ('GROWL', 'GROWL 2', 'GRUNT 4')], 1.18, SCREAM_MOST),
+    'notify/tell.ogg': point(**{'from': OGA + 'ui-sound-effects-button-clicks-user-feedback-notifications/unpacked/'
+                                'ui_ogg/Ding.ogg', 'whole': True, 'filter': LEAD}),
+    'notify/group_tell.ogg': point(**{'from': OGA + 'kalimba-two-notes/kalimba.wav', 'whole': True, 'filter': LEAD}),
 }
 
 
@@ -110,9 +174,11 @@ def command(library, recipe, target):
         graph = (split + placed + mixed + f'amix=inputs={len(hits)}:normalize=0:duration=longest,apad=whole_dur={recipe["length"]},atrim=0:{recipe["length"]},'
                  + shape + '[loop]')
         return head + ['-filter_complex', graph, '-map', '[loop]'] + tail
+    if recipe.get('whole') and 'start' in recipe:
+        head += ['-ss', str(recipe['start'])]
     head += ['-i', os.path.join(library, recipe['from'])]
     if recipe.get('whole'):
-        return head + ['-af', shape] + tail
+        return head + ['-af', shape] + (['-t', str(recipe['length'])] if 'length' in recipe else []) + tail
     start, length, blend = recipe['start'], recipe['length'], recipe['blend']
     graph = (
         f'[0:a]{shape},asplit=3[a][b][c];'
@@ -132,9 +198,15 @@ def loudness(path):
     return float(re.search(r'I:\s+(-?[\d.]+) LUFS', summary).group(1)), float(re.search(r'Peak:\s+(-?[\d.]+) dBFS', summary).group(1))
 
 
+def length(path):
+    return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
+                                capture_output=True, text=True, check=True).stdout)
+
+
 def level(raw, name, target):
     measured, peak = loudness(raw)
-    gain = min(LOUDNESS[name.split('/')[0]] - measured, PEAK - peak)
+    folder = name.split('/')[0]
+    gain = PEAKS[folder] - peak if folder in PEAKS else min(LOUDNESS[folder] - measured, PEAK - peak)
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-af', 'volume=%.2fdB' % gain,
                     '-c:a', 'libvorbis', '-q:a', QUALITY, '-map_metadata', '-1', '-f', 'ogg', target], check=True)
     return measured, gain
@@ -145,7 +217,8 @@ def main(argv=None):
                                      'and the room-word sounds of FEAT.531 from the CC0 downloads in keep/' + LIBRARY
                                      + ': a long field recording becomes a seamless loop by blending its tail into its '
                                      'head, a made loop is re-encoded, a beat loop is one-shots laid out in time; '
-                                     'every file is brought to its folder\'s loudness (LOUDNESS) by one plain gain.')
+                                     'every file is brought to its folder\'s loudness (LOUDNESS), a short one-shot to its folder\'s peak '
+                                     '(PEAKS: the fight sounds and the notify sounds of FEAT.532), by one plain gain.')
     parser.add_argument('--only', default='')
     args = parser.parse_args(argv)
     library = os.path.join(store_paths.keep(), LIBRARY)

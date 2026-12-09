@@ -1,7 +1,7 @@
 ---
 id: "FEAT.556"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -45,3 +45,12 @@ Rule tests on the table and the adapter rule; the launcher's tests (stubbed star
 - Piece 2 (2026-12-08, branch claude/feat-556-safe-start, stacked on piece 1): the safe start, `SafeStart` (src/runtime/render/safe_start.gd), called from `RendererChoice.check_at_start()` after the adapter rule. A start that died before it settled comes up one step safer: the Minimum preset on the same renderer, then Mobile, then Compatibility (final); one step per death, never a loop, never back up by itself. Death record: the warm-up sentinel's `user://warm_up.pending`, now standing over the whole start (written as the load begins, cleared only once the start is stable: at least 30 s after loading finished and the land bake idle or absent, at the latest 180 s after loading (the coordinator, 2026-12-08: the Mac died after loading, in the land bake and room building), `pass: false` outside the pass so the warm-up does not count it); `renderer.cfg.failed` is not read (only run.sh writes it). The step is kept as `[indemma] safe_start_step`; rows are written only after a recorded death; `safe_start = "off"` under `[indemma]` turns it off. One line in the log and a flash says why. Table and rules: docs/renderer-choice.md, "The safe start". Test: tests/safe_start_smoke.gd. Not testable on Linux beyond the rules.
 - Piece 3 (2026-12-08, branch claude/youthful-napier-987721): the launcher's Graphics panel, `LauncherGraphics`, pre-selecting through `AdapterRule.settle` and `SafeStart.settle` on a scratch copy of the file and writing through `RendererChoice` and `GraphicsSettings` only. The sentinel's readers moved from `ShaderWarmup` to `SafeStart` (`record`, `verdicts`) so the launcher's export stays small. The architecture allowlist entry that lets the launcher name the render owners (`upward_edge` for `src/runtime/launcher/launcher_graphics.gd`) is the user's call, recorded below. Not run on a Mac; the panel's look is to be pictured on arch.
 - The user, 2026-12-09, asked "Allow the launcher's 4 upward calls in the architecture allowlist?": "Yes, allow them". This covers `tests/architecture_allowlist.json`: `upward_edge` 4 for `src/runtime/launcher/launcher_graphics.gd` and its frame-read exception. On branch claude/youthful-napier-987721 the file holds one count, `counts.upward_edge` for `launcher_graphics.gd` (4), and its one-line why under `reasons.upward_edge`; `reasons` is not a list of exceptions (the smoke does not read it), it only says why a count stays; no frame-read count was added.
+
+## Handoff / resume
+
+Updated: 2026-12-09 CET
+Commit: on main: piece 1 the Minimum preset and the adapter rule (nb1207p), piece 2 the safe start after a death (nb1207q), piece 3 the launcher's Graphics panel (nb1207x)
+Implemented: all three pieces
+Validation: the rule tests on the preset table and the adapter rule, the launcher's tests
+Next action: the tester's Mac on the release of 2026-12-09 evening (the list is in FIX.996, "Proof on the Mac"): acceptance line 1
+Blockers / unverified: the Mac. Open with the user (hardening plan, decision 2): the preset on an adapter we do not know

@@ -224,7 +224,7 @@ func stamp_across_scales(make: Callable) -> void:
 
 func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var now: Dictionary = {"engine": "e1", "build": "b1", "device": "d1", "view": "msaa=0", "shader_cache_files": 50,
-		"pipeline_cache": "present"}
+		"pipeline_cache": "present", "pipeline_cache_bytes": 4096}
 	check(ShaderWarmup.warm_by(now.duplicate(), now), "a stamp equal to now proves the start warm")
 	for key: String in ["engine", "build", "device", "view"]:
 		var changed: Dictionary = now.duplicate()
@@ -236,12 +236,23 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var gone: Dictionary = now.duplicate()
 	gone["pipeline_cache"] = "missing"
 	check(not ShaderWarmup.warm_by(now.duplicate(), gone), "nor one whose pipeline cache is gone")
+	var shorter: Dictionary = now.duplicate()
+	shorter["pipeline_cache_bytes"] = 2048
+	check(not ShaderWarmup.warm_by(now.duplicate(), shorter), "nor one whose pipeline cache is shorter than when it was stamped (FIX.1009)")
+	var unbound: Dictionary = now.duplicate()
+	unbound.erase("pipeline_cache_bytes")
+	check(not ShaderWarmup.warm_by(unbound, now), "nor a stamp that says nothing of the saved cache's size")
 	check(not ShaderWarmup.warm_by({}, now), "nor no stamp at all")
 	var stamp: String = folder + "/stamp.json"
 	var pipes: String = folder + "/vulkan"
 	DirAccess.make_dir_recursive_absolute(pipes)
-	FileAccess.open(pipes + "/pipelines.test.cache", FileAccess.WRITE).store_string("x")
+	var cache: String = pipes + "/pipelines.test.cache"
+	FileAccess.open(cache, FileAccess.WRITE).store_string("x")
 	var files: Array[int] = [50]
+	var saves: Array[int] = [0]
+	var save := func() -> void:
+		saves[0] += 1
+		FileAccess.open(cache, FileAccess.WRITE).store_string("x".repeat(64 + saves[0]))
 	var make := func() -> ShaderWarmup:
 		var made := ShaderWarmup.new()
 		made.shipped_path = list
@@ -252,12 +263,18 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.verdicts_path = folder + "/verdicts.json"
 		made.hold = ShaderWarmup.Hold.NONE
 		made.pipeline_cache_folder = pipes
+		made.pipeline_cache_file = cache
+		made.seal.trigger = save
+		made.seal.in_flight_ms = 50
+		made.seal.quiet_ms = 200
+		made.seal.settle_ms = 0
 		made.cache_files = func() -> int: return files[0]
 		made.materials_provider = WarmMaterials.of
 		root.add_child(made)
 		return made
 	await stamp_across_scales(make)
 	# No stamp: the load is held, and the pass gone through writes one.
+	var chunk_before: float = float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING))
 	var first: ShaderWarmup = make.call()
 	first.begin(true)
 	check(first.holding_load() and not first.warm_start and first.holds_play(), "no stamp: the load is held, and online Play")
@@ -269,7 +286,16 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	while first.progress()["active"] and frames < 4000:
 		await process_frame
 		frames += 1
-	check(first.cold and ShaderWarmup.read_stamps(stamp).has("test|device"), "a cold pass gone through writes its stamp")
+	check(first.cold and not ShaderWarmup.read_stamps(stamp).has("test|device") and first.seal.running(),
+		"a cold pass gone through writes no stamp before its pipeline cache is saved (FIX.1009)")
+	while first.seal.running() and frames < 8000:
+		await process_frame
+		frames += 1
+	var written: Dictionary = ShaderWarmup.read_stamps(stamp).get("test|device", {})
+	check(saves[0] == 1 and int(written.get("pipeline_cache_bytes", -1)) == 65,
+		"its stamp is written once the cache was saved after the pass, with the saved size: %s" % [written])
+	check(is_equal_approx(float(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING)), chunk_before),
+		"and the pipeline cache's chunk is put back")
 	first.queue_free()
 	# The stamp matches: nothing held from the first frame, every kind in the tail.
 	var warm: ShaderWarmup = make.call()
@@ -313,8 +339,13 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		await process_frame
 		frames += 1
 	check(changed_build.done(), "a load that failed (no view) still lets the pass end: done()")
+	var other := func() -> bool: return str((ShaderWarmup.read_stamps(stamp).get("test|device", {}) as Dictionary).get("engine", "")) == "other"
+	check(changed_build.seal.running() and other.call(), "its stamp waits for the pipeline cache's save")
 	changed_build.queue_free()
-	DirAccess.remove_absolute(pipes + "/pipelines.test.cache")
+	await process_frame
+	check(other.call(),
+		"a start that ends before its pipeline cache is saved leaves no stamp: the next start holds again (FIX.1009)")
+	DirAccess.remove_absolute(cache)
 	DirAccess.remove_absolute(pipes)
 	DirAccess.remove_absolute(stamp)
 	DirAccess.remove_absolute(folder + "/verdicts.json")

@@ -266,7 +266,10 @@ func show_selected() -> void:
 	facts.scroll_to_line(0)
 	var choice: Dictionary = database.assignment(selected)
 	var matched: String = creatures.match_archetype(selected)
-	if not choice.is_empty():
+	if choice.has("made_for"):
+		provenance.text = "Body made for it: %s%s" % [str(choice["made_for"]).get_file(),
+			(", the hand's archetype: %s" % choice["archetype"]) if choice.has("archetype") else ""]
+	elif not choice.is_empty():
 		provenance.text = "Body chosen by hand: %s" % describe_choice(choice)
 	elif not matched.is_empty():
 		provenance.text = "Body from the name: \"%s\" matched the %s archetype." % [selected, matched]

@@ -41,6 +41,7 @@ var word: String = ""
 var states: PackedStringArray = []
 
 func _init() -> void:
+	HudStyle.on_theme(self, queue_redraw)
 	name = "TargetMarker"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
@@ -133,10 +134,6 @@ func step() -> bool:
 	position = Vector2(clampf(at.x - size.x * 0.5, EDGE, maxf(screen.x - size.x - EDGE, EDGE)),
 		clampf(at.y - size.y, EDGE, maxf(screen.y - size.y - EDGE, EDGE)))
 	return true
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED:
-		queue_redraw()
 
 ## The name, wrapped to the marker's width onto NAME_LINES lines at most, and the marker's height for it.
 func set_title(text: String) -> void:

@@ -14,11 +14,17 @@ const AMBIENCE_ON: StringName = &"sound_ambience_on"
 const EFFECTS_ON: StringName = &"sound_effects_on"
 const NOTIFY_ON: StringName = &"sound_notify_on"
 const MUSIC_FADE: StringName = &"sound_music_fade"
+const TELL: StringName = &"sound_tell"
+const TELL_IDLE: String = "idle"
+const TELL_ALWAYS: String = "always"
+const TELL_NEVER: String = "never"
 const LEVELS: Array[StringName] = [MASTER, MUSIC, AMBIENCE, EFFECTS, NOTIFY]
 const DEFAULTS: Dictionary[StringName, Variant] = {
 	MASTER: 0.7, MUSIC: 0.5, AMBIENCE: 0.6, EFFECTS: 0.8, NOTIFY: 0.7,
 	MUTE: false, MUSIC_ON: true, AMBIENCE_ON: true, EFFECTS_ON: true, NOTIFY_ON: true, MUSIC_FADE: 25.0,
+	TELL: TELL_IDLE,
 }
+const TELLS: PackedStringArray = [TELL_IDLE, TELL_ALWAYS, TELL_NEVER]
 const RANGES: Dictionary[StringName, Vector2] = {MUSIC_FADE: Vector2(10.0, 60.0)}
 const LEVEL_RANGE: Vector2 = Vector2(0.0, 1.0)
 
@@ -42,6 +48,9 @@ func level(key: StringName) -> float:
 func on(key: StringName) -> bool:
 	return TypedRead.flag_of(value(key))
 
+func choice(key: StringName) -> String:
+	return str(value(key))
+
 func set_value(key: StringName, wanted: Variant, keep: bool = true) -> void:
 	if not DEFAULTS.has(key):
 		return
@@ -60,8 +69,13 @@ func store(key: StringName) -> void:
 func _typed(key: StringName, raw: Variant) -> Variant:
 	if DEFAULTS[key] is bool:
 		return TypedRead.flag_of(raw)
+	if DEFAULTS[key] is String:
+		return str(raw) if choices_of(key).has(str(raw)) else DEFAULTS[key]
 	var span: Vector2 = range_of(key)
 	return clampf(TypedRead.num_of(raw), span.x, span.y)
+
+static func choices_of(key: StringName) -> PackedStringArray:
+	return TELLS if key == TELL else PackedStringArray()
 
 static func range_of(key: StringName) -> Vector2:
 	return RANGES[key] if RANGES.has(key) else LEVEL_RANGE

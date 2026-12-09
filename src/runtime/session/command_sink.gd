@@ -31,6 +31,7 @@ var auto_wait: Callable
 ## (text: String) -> void: the player sent a line (send(), send_login()), not the client by itself: the quiet clock
 ## starts again (SessionGate.player_sent()).
 var player_sent: Callable
+var world_wait: Callable
 ## True while send_auto_by() sends: a line its sender sends through send() is the client's, not the player's.
 var _sending_auto: bool = false
 
@@ -80,10 +81,26 @@ func _send(text: String, echo_line: bool) -> bool:
 		on_unechoed.call("")
 	return link().send_command(text)
 
-## An answer to MUME's login, from the login window or typed while MUME has echo off: straight to the link, so a pass
-## phrase (`secret`) reaches none of what a sent line reaches (echo, capture, action model, navigator). A refusal here
-## names no text.
+func entry_refusal() -> String:
+	return str(world_wait.call()) if world_wait.is_valid() else ""
+
+func send_entry(text: String) -> bool:
+	if not entry_refusal().is_empty():
+		return false
+	return send(text)
+
+## An answer to MUME's login from a window: straight to the link, so a pass phrase (`secret`) reaches none of what a
+## sent line reaches (echo, capture, action model, navigator). A pass phrase can put a character in the game at once,
+## so it is refused while entry_refusal() says why. A refusal here names no text.
 func send_login(text: String, secret: bool) -> bool:
+	if secret and not entry_refusal().is_empty():
+		return false
+	return _send_login(text, secret)
+
+func send_typed_login(text: String) -> bool:
+	return _send_login(text, true)
+
+func _send_login(text: String, secret: bool) -> bool:
 	if not guard():
 		return false
 	if not secret and echo.is_valid():

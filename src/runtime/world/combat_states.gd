@@ -380,7 +380,7 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 	if effect.is_empty():
 		return
 	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
-		dir.fx.play(FxPlayer.affect_cue(effect), {"target": view, "yours": CombatFeed.is_you(who)})
+		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "yours": CombatFeed.is_you(who)})
 	if view == null:
 		return
 	if phase != "down" and dir._casts.has(view.get_instance_id()) and Spells.aim_of(effect) == Spells.SELF:
@@ -413,7 +413,7 @@ static func on_self(dir: CombatDirector, event: Dictionary) -> void:
 		"fell":
 			dir.fall_actor()
 			if str(event.get("detail", "")) == "earthquake":
-				dir.fx.play("self/fell", {"target": dir.actor})
+				dir.play_fx("self/fell", {"target": dir.actor})
 			CombatBlows.say(dir, dir.actor, "Fell", CombatDirector.INCOMING)
 		"sleepy":
 			CombatBlows.say(dir, dir.actor, "Sleepy…", CombatDirector.BYSTANDER)

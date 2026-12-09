@@ -33,7 +33,7 @@
     "now": {
      "archetype": "vapour",
      "how": "name",
-     "model": "silhouettes/cloud.tscn"
+     "model": "silhouette:cloud"
     },
     "room": [
      "A cold shroud of dark grey mist covers the ground."

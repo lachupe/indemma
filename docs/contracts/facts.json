@@ -71,7 +71,7 @@
   },
   {
    "id": "layout_editor.saved_draft",
-   "sees": "the saved place, frame, placements, note and user's words that a draft reopens",
+   "sees": "the saved place, frame, placements, note, user's words, MAPEDIT tickets and hand-over mark that a draft reopens",
    "stage": "layout editor draft",
    "owner": "tools/layout_editor/server.py:save_draft",
    "record": "<storage>/layout-drafts/<name>.json",
@@ -4731,10 +4731,11 @@
    "sees": "whether a start holds the world back for the shader warm-up (a start proven warm by its stamp does not; ADR 0242)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:warm_by",
-   "record": "user://warm_up_stamp.json (stamp_now(), by device key)",
+   "record": "user://warm_up_stamp.json (stamp_now(), by device key; written only after PipelineCacheSeal saw the pipeline cache saved after the pass, with its size, FIX.1009)",
    "readers": [
     "src/runtime/app/startup_watch.gd",
-    "src/runtime/core/startup_monitor.gd"
+    "src/runtime/core/startup_monitor.gd",
+    "src/runtime/render/pipeline_cache_seal.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -4753,27 +4754,32 @@
    "guards": [
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/shader_warmup_smoke.gd (a pass begun on a matching stamp: holding_load() false in its first frame, all kinds in the tail; a stamp with one field changed, fewer cache files, a missing pipeline cache or no stamp: the load is held; a stale stamp deleted)",
+   "drawn_check": "tests/shader_warmup_smoke.gd (a pass begun on a matching stamp: holding_load() false in its first frame, all kinds in the tail; a stamp with one field changed, fewer cache files, a missing or shorter pipeline cache, a stamp without the saved size or no stamp: the load is held; no stamp before the cache is saved after the pass, none from a start that ends first; a stale stamp deleted)",
    "ticket": "FEAT.422",
    "state": "settled"
   },
   {
    "id": "start.play_ready",
-   "sees": "whether online Play may put a character in the game: off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
+   "sees": "whether online Play or a login window may put a character in the game (one gate, CommandSink.entry_refusal(), every window only shows it; a pass phrase typed on the command line is not held): off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
    "stage": "game runtime",
    "owner": "src/runtime/features/contexts.gd:world_ready",
    "record": "",
    "readers": [
+    "src/runtime/session/command_sink.gd",
     "src/runtime/hud/account_screen.gd",
+    "src/runtime/hud/login_dialog.gd",
     "src/runtime/app/session_controller.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/account_screen_smoke.gd",
+    "tests/login_dialog_smoke.gd",
+    "tests/command_sink_smoke.gd",
+    "tests/test_entry_gate_contract.py",
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(); off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
+   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
    "state": "settled"
   },
@@ -6517,6 +6523,39 @@
    "state": "settled"
   },
   {
+   "id": "sound.world_source",
+   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice; silent in an agent's or a test's game run",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
+   "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (on, files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.* (on); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice (store pack sounds)",
+   "readers": [
+    "src/runtime/audio/shot_voices.gd",
+    "src/runtime/audio/sound_place.gd",
+    "src/runtime/audio/notify_sounds.gd",
+    "src/runtime/audio/sound_catalogue.gd",
+    "src/runtime/world/combat_blows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "blow_(swung|contact)\\.connect",
+     "allow": [
+      "src/runtime/audio/fight_sounds.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/fight_sounds_smoke.gd",
+    "tests/test_sound_catalogue.py",
+    "tests/test_sound_levels.py"
+   ],
+   "drawn_check": "tests/fight_sounds_smoke.gd (a fight room under the dummy driver, the real catalogue and files: an orc's hard slash on the player is one swing from the orc that ends before the blow lands and, at the landing, the blade, the heavy layer and the hurt, the blade 1.2 from the ear towards the orc and the hurt with no place; attackers left, right, behind and ahead of the ear each give that side; a miss is the swing alone; parry, block, dodge and shimmer each their sound; a stranger's blow sounds at the one struck, lower and quieter; a burst catching up plays one contact; the caps, the stagger and the tell rule) and tools/sound_replay.gd (a scripted fight in the running game, heard: every fight id plays)",
+   "ticket": "FEAT.532",
+   "state": "open"
+  },
+  {
    "id": "fx.event_look",
    "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. A cast's gather and release start at the caster's hand anchor, which the fx layer reads from the body (EntityView.hand_anchor(), fact figure.cast) and never decides; the fx layer turns no figure. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",
@@ -6581,7 +6620,7 @@
   },
   {
    "id": "spell.identity",
-   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the family of its look and its sound) and its aim (self, target or area: whether the caster throws it, FEAT.527): the colour and size of its effects and the school and level its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school or spell-to-level map",
+   "sees": "what a spell is: its name and the other names MUME or MMapper give it, its guild, its level, its school (the family of its look and its sound) its aim (self, target or area: whether the caster throws it, FEAT.527), its group (one of 14, what it is for its sound, FEAT.542) and the level an orc shaman learns it at: the colour and size of its effects and the school, level, group and class its sound moments carry (FxPlayer.sounded facts). data/spells/spells.json from MUME's help pages, read only through Spells; no other table or code holds a spell-to-school, spell-to-level or spell-to-group map",
    "stage": "game runtime",
    "owner": "src/runtime/data/spells.gd",
    "record": "data/spells/spells.json",
@@ -6628,6 +6667,16 @@
      "allow": [],
      "known": [],
      "removed_by": "FEAT.536"
+    },
+    {
+     "pattern": "[\"']group[\"']\\s*:",
+     "paths": [
+      "src/runtime/world/fx_*.gd",
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.542"
     }
    ],
    "guards": [
@@ -6637,6 +6686,64 @@
    ],
    "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell)",
    "ticket": "FEAT.536",
+   "state": "settled"
+  },
+  {
+   "id": "cast.voice",
+   "sees": "whose voice a cast sounds in (elven, west, orc, black, fell, plain; FEAT.542): the player's by their race (Char.StatusVars race/subrace through the race table, else the profile), another player's by a race word in the name the fight lines give, else Room.Chars type (ally: the player's side's default, enemy: the other side's), a mob's by MobDatabase race and side, a caster with no figure by the name rule, else plain. Carried to FxPlayer.sounded as the voice fact; the sound engine reads only that",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/caster_voice.gd",
+   "record": "data/spells/voices.json",
+   "readers": [
+    "src/runtime/world/combat_director.gd:play_fx",
+    "src/runtime/world/fx_player.gd:play"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "voices\\.json",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "tools/**/*.py"
+     ],
+     "allow": [
+      "src/runtime/world/caster_voice.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.542"
+    },
+    {
+     "pattern": "[\"']voice[\"']\\s*[:\\]]",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/combat_director.gd",
+      "src/runtime/world/fx_player.gd",
+      "src/runtime/world/caster_voice.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.542"
+    },
+    {
+     "pattern": "[\"']elven[\"']",
+     "paths": [
+      "src/runtime/world/fx_*.gd",
+      "src/runtime/world/combat_*.gd",
+      "src/runtime/audio/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.542"
+    }
+   ],
+   "guards": [
+    "tests/caster_voice_smoke.gd",
+    "tests/test_spell_table.py"
+   ],
+   "drawn_check": "tests/spell_sounds_smoke.gd (every FxPlayer.sounded facts dictionary of the fight carries group, class, voice and strained, the voice one of the table's; the player's cast begun or broken under the sun is strained) and tests/caster_voice_smoke.gd (in a fight room with the mob database: an orc mob's gather sounds orc, an elf elven, an unknown plain, an enemy player by type, the player's own race over any name)",
+   "ticket": "FEAT.542",
    "state": "settled"
   },
   {

@@ -496,8 +496,13 @@
    "what": "shield thud (parry detail block)",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/block_1.ogg",
+    "fight/block_2.ogg",
+    "fight/block_3.ogg",
+    "fight/block_4.ogg"
+   ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
@@ -506,7 +511,12 @@
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "blow.parry.block"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "fight.death_you": {
    "what": "your own death: a heavy fall and silence",
@@ -523,17 +533,25 @@
    "what": "swing whoosh past",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/dodge_1.ogg",
+    "fight/dodge_2.ogg"
+   ],
    "bus": "world",
    "priority": 2,
    "spatial": "3d",
    "band": "air",
-   "variants": 4,
+   "variants": 2,
    "random_pitch": 1.05,
-   "gain_db": 0.0,
+   "gain_db": -6.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "blow.dodge"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "fight.fall": {
    "what": "heavy fall (death, bashed down)",
@@ -571,8 +589,13 @@
    "what": "bite, claw, sting",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/beast_1.ogg",
+    "fight/beast_2.ogg",
+    "fight/beast_3.ogg",
+    "fight/beast_4.ogg"
+   ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
@@ -581,14 +604,24 @@
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "blow.hit.natural"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "fight.hit.crush": {
    "what": "blunt: pound, crush, smite, bash",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/crush_1.ogg",
+    "fight/crush_2.ogg",
+    "fight/crush_3.ogg",
+    "fight/crush_4.ogg"
+   ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
@@ -597,77 +630,266 @@
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "blow.hit",
+    "blow.hit.crush",
+    "blow.hit.whip"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "fight.hit.heavy": {
-   "what": "layered on a severe hit: 'extremely hard', 'shatter'",
+   "what": "a wet, heavy layer under a hit that jolts the view (extremely or incredibly hard, savagely)",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/heavy_1.ogg",
+    "fight/heavy_2.ogg",
+    "fight/heavy_3.ogg"
+   ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 4,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "blow.hard"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "fight.hit.pierce": {
    "what": "stab: pierce, stab, thrust",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/pierce_1.ogg",
+    "fight/pierce_2.ogg",
+    "fight/pierce_3.ogg"
+   ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 4,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "blow.hit.pierce",
+    "blow.hit.stab",
+    "blow.hit.missile"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "fight.hit.slash": {
    "what": "blade cutting: slash, cleave, hack",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/slash_1.ogg",
+    "fight/slash_2.ogg",
+    "fight/slash_3.ogg"
+   ],
    "bus": "world",
    "priority": 4,
    "spatial": "3d",
    "band": "low-mid",
-   "variants": 4,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "blow.hit.slash",
+    "blow.hit.cleave"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "fight.hurt": {
    "what": "you take damage: a short grunt or thump",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/hurt_1.ogg",
+    "fight/hurt_2.ogg",
+    "fight/hurt_3.ogg"
+   ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
    "band": "wide",
-   "variants": 4,
+   "variants": 3,
    "random_pitch": 1.05,
-   "gain_db": 0.0,
+   "gain_db": -3.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "you.hurt"
+   ]
+  },
+  "voice.man.cry": {
+   "what": "your character, a man of any race, cries out at a hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/man_cry_1.ogg",
+    "voice/man_cry_2.ogg",
+    "voice/man_cry_3.ogg",
+    "voice/man_cry_4.ogg",
+    "voice/man_cry_5.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 5,
+   "random_pitch": 1.04,
+   "gain_db": -4.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.cry"
+   ]
+  },
+  "voice.man.scream": {
+   "what": "your character, a man of any race, screams at a very hard hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/man_scream_1.ogg",
+    "voice/man_scream_2.ogg",
+    "voice/man_scream_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 6,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.scream"
+   ]
+  },
+  "voice.woman.cry": {
+   "what": "your character, a woman of the west side, cries out at a hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/woman_cry_1.ogg",
+    "voice/woman_cry_2.ogg",
+    "voice/woman_cry_3.ogg",
+    "voice/woman_cry_4.ogg",
+    "voice/woman_cry_5.ogg",
+    "voice/woman_cry_6.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 6,
+   "random_pitch": 1.04,
+   "gain_db": -4.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.cry.woman"
+   ]
+  },
+  "voice.woman.scream": {
+   "what": "your character, a woman of the west side, screams at a very hard hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/woman_scream_1.ogg",
+    "voice/woman_scream_2.ogg",
+    "voice/woman_scream_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 6,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.scream.woman"
+   ]
+  },
+  "voice.woman_dark.cry": {
+   "what": "your character, an orc or troll woman of the dark side, cries out at a hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/woman_dark_cry_1.ogg",
+    "voice/woman_dark_cry_2.ogg",
+    "voice/woman_dark_cry_3.ogg",
+    "voice/woman_dark_cry_4.ogg",
+    "voice/woman_dark_cry_5.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 5,
+   "random_pitch": 1.04,
+   "gain_db": -4.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.cry.woman.shadow"
+   ]
+  },
+  "voice.woman_dark.scream": {
+   "what": "your character, an orc or troll woman of the dark side, screams at a very hard hit",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 voice packs",
+   "status": "have",
+   "files": [
+    "voice/woman_dark_scream_1.ogg",
+    "voice/woman_dark_scream_2.ogg",
+    "voice/woman_dark_scream_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 6,
+   "spatial": "self",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.05,
+   "max_instances": 1,
+   "on": [
+    "you.scream.woman.shadow"
+   ]
   },
   "fight.miss": {
-   "what": "lighter whoosh",
+   "what": "nothing of its own: a miss is the swing with nothing after it (FEAT.532)",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
+   "status": "dropped",
    "files": [],
    "bus": "world",
    "priority": 2,
@@ -683,8 +905,13 @@
    "what": "metal on metal",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/parry_1.ogg",
+    "fight/parry_2.ogg",
+    "fight/parry_3.ogg",
+    "fight/parry_4.ogg"
+   ],
    "bus": "world",
    "priority": 3,
    "spatial": "3d",
@@ -693,7 +920,12 @@
    "random_pitch": 1.05,
    "gain_db": 0.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "blow.parry"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "fight.shoot": {
    "what": "a bow or sling shot",
@@ -710,17 +942,26 @@
    "what": "the opening swing (phase attempt)",
    "loop": false,
    "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "fight/swing_1.ogg",
+    "fight/swing_2.ogg",
+    "fight/swing_3.ogg"
+   ],
    "bus": "world",
    "priority": 1,
    "spatial": "3d",
    "band": "air",
-   "variants": 4,
+   "variants": 3,
    "random_pitch": 1.05,
-   "gain_db": 0.0,
+   "gain_db": -12.0,
    "cooldown_s": 0.05,
-   "max_instances": 3
+   "max_instances": 3,
+   "on": [
+    "blow.swing"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   },
   "music.zone": {
    "what": "the zone's track: zones pack assets/zones/areas/<slug>.mp3 (43 tracks, Lewis Buckingham, CC BY-SA 4.0)",
@@ -851,12 +1092,19 @@
    "what": "a softer ping for a group tell",
    "loop": false,
    "source_first": "Kenney / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "notify/group_tell.ogg"
+   ],
    "bus": "notify",
    "priority": 3,
    "spatial": "2d",
-   "gain_db": 0.0
+   "gain_db": 0.0,
+   "on": [
+    "tell.group"
+   ],
+   "variants": 1,
+   "cooldown_s": 1.0
   },
   "note.hungry": {
    "what": "(none by default: MUME says it each tick)",
@@ -886,13 +1134,20 @@
    "what": "a quiet ping for a tell to you",
    "loop": false,
    "source_first": "Kenney Interface",
-   "status": "wanted",
-   "files": [],
+   "status": "have",
+   "files": [
+    "notify/tell.ogg"
+   ],
    "bus": "notify",
    "priority": 4,
    "spatial": "2d",
    "gain_db": 0.0,
-   "visual": "the HUD line or effect icon that shows the same event"
+   "visual": "the HUD line or effect icon that shows the same event",
+   "on": [
+    "tell"
+   ],
+   "variants": 1,
+   "cooldown_s": 1.0
   },
   "pt.animals": {
    "what": "animal calls",
@@ -1938,6 +2193,31 @@
    "spatial": "2d",
    "fade_s": 0.0,
    "gain_db": 0.0
+  },
+  "fight.hit.shatter": {
+   "what": "bone breaking: the layer under a hit that shatters, instead of the heavy one",
+   "loop": false,
+   "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "fight/shatter_1.ogg",
+    "fight/shatter_2.ogg",
+    "fight/shatter_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "low-mid",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": 0.0,
+   "cooldown_s": 0.05,
+   "max_instances": 3,
+   "on": [
+    "blow.hard.shatter"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers.",

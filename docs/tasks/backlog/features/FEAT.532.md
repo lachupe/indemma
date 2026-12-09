@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Sound"
+stage: "gate"
+branch: "feat/fight-sounds-532"
 ---
 
 # FEAT.532 — Fight and world sounds from their sources: tells while idle, damage and heavy damage, swings, hits, casting, spells landing, blows on others
@@ -86,11 +88,96 @@ These override "Spell and cast sounds" above where they differ:
   src/shared/data/), not from effects.json.
 - Each built-in sound names its one source event in sound_catalogue.json (`on`), read by one mapper (ADR 0272).
 
+## Built: fights and the tell (branch feat/fight-sounds-532, 2026-12-09)
+
+The first of the two branches of review 2 (S6): swings, hits, parries, blocks, dodges, damage and heavy damage, blows
+on others and the direct tell. Spells and casting (the second branch) wait for FEAT.542 to land.
+
+- Signals `CombatDirector.blow_swung` and `blow_contact` (emitted by CombatBlows.strike(), answer() and clang(), never
+  for a spell), with `catching_up` set for the time of `CombatBlows.flush()`.
+- `FightSounds` (the rules), `ShotVoices` (eight placed and four unplaced one-shot voices, caps, stagger, the least
+  important giving way), `SoundPlace.of_contact()` (a blow on the player 1.2 towards the attacker), `NotifySounds`
+  (the tell; idle is the window in the background or 60 s with no key or click). `docs/current/session-and-protocol.md`
+  has the signals and the `on` events.
+- Settings > Sound > Tell sound: when idle (default), always, never.
+- 26 fight files and the tell from the CC0 libraries (Kenney impact, RPG audio and interface sounds; OpenGameArt RPG
+  sound pack and 80 CC0 RPG SFX), made by `tools/sound_loops.py` and levelled by peak (fight -6 dBFS, notify -12 dBFS);
+  the sources are in the pack's LICENSE.md. Chosen by name and length, not by ear: the user's listen decides them.
+- `tools/sound_replay.gd`: a scripted fight (the player, an orc, a man) in the running game, with `--sound`.
+
+Decided here (Fable, the user away):
+- A sound's event is a list (`on`), since slash and cleave share one sound; `fight.miss` is dropped (a miss is the
+  swing alone, review 2 S5.2).
+- A fall of the hit points is checked 0.15 s after it arrives and is silent when a blow on the player was reported or
+  landed within a second either side: the vitals and the blow's line come in either order, and the blow plays later
+  than its line.
+- The stagger is each sound's own `cooldown_s`: a second start inside it waits for it, at most 80 ms, else it is merged.
+- Not built: "mute when the window is not focused" (review 2 S5.6 mentions it; the user's list does not), the reverb
+  buses and a World limiter (review 2 S6): the Master limiter of FEAT.528 stands. The last line the player sent is not
+  tracked apart from the keys that typed it.
+
+## The user's first listen (2026-12-09, verbatim)
+
+"Block sound does not sound mm real. its like someone hits a plastic can with a wooden stick. Not metal vs metal or may
+be metal vs some leather armor etc
+
+Parry also
+
+pierce has longer sound then slash. I assume pierce should be faster.
+
+Crush sounds - plastic and the wooden stick too. They should be more impressive, more brutal.
+
+Beasts sounds - not sure i like them much. THey sounds more like feasting after the fight, not a combat bite.
+
+The hurt damage is the one i do not quite like.
+
+What about screams? Some special effects to very hard hits, a bit different sounds for shatter. For VERY HARD or
+whatever the messages were?
+
+tell sound is also a beat bleak. We should have a sound for group tell too."
+
+What follows from it:
+- Block, parry, pierce, crush, beast, hurt and the tell get new files; slash and swing were not faulted and stay unless
+  the new parry asks for a matching blade. 16 more CC0 packs were fetched (recorded sword clashes, shield blocks, weapon
+  impacts, punches, bone cracks, male pain voices, creature snarls, notification tones; the kept libraries' SOURCES.md,
+  third batch). The user picks by ear on the second audition page (124 clips in 10 groups, each with a code; the
+  code-to-file table is `auditions/532-2.json` in the kept libraries).
+- New events: `blow.hard.<effect>` (a shatter's own layer, bone breaking, instead of the hard blow's wet one) and
+  `tell.group` (MMapper.Comm.Group from another speaker, under the Tell sound setting's rule).
+
+The user's second listen (2026-12-09, verbatim): "X15 for sure out - has some extra sounds in it. Just realised, if we
+voice our characters, we need lots of sounds for all races and all sexes. Lets not do that right now. The rest seems to
+be good. We can mix them and use a few, store the rest for alternatives"
+
+- No voice of any character: no cry, no scream, and the hurt is a plain body hit (audition H10-H12), never a voice.
+  Voices by race and sex are FEAT.551's (mob voices) and FEAT.544's (player sounds) question, later.
+- The mix (Fable's, from the clips the user passed; codes of the second audition): parry P2 P3 P6 P4, block B2 B3 B7
+  B8, pierce I1 I2 I3 (I3 cut to 0.3 s: the user wants pierce faster than slash), crush C1-C4, beast A1-A4, the heavy
+  layer X11-X13, shatter X1 X3 X4, hurt H10-H12, tell T1, group tell T5; slash, swing and dodge as they were. The
+  rest stay in the kept libraries with the audition's table (`auditions/532-2.json` there).
+
+The user, later the same day (2026-12-09, verbatim), reversing the no-voice line above: "Actually, we do need char
+sounds. May be add some 2 - male and female for now. For all races right now. Man more manly, i guess. female - may be
+two variants: one elf like for all west side women and one for the dark side."
+
+- Built on feat/char-voices-532: events `you.cry.<man|woman>.<side>` and `you.scream.<...>`, heard by the nearest
+  named row: `you.cry` the man's (every race), `you.cry.woman` the west side's women, `you.cry.woman.shadow` the dark
+  side's. The voice is read from the played profile's sex and side at the moment of the cry (ProfileStore.opened).
+- When (Fable's): a hit on the player cries, a hard one screams; a heavy fall of hit points with no blow screams, a
+  plain one cries; a cry at most every 2.5 s, a scream every second; none in a burst catching up; none for the
+  player's own blows or for anyone else.
+- The user on the voice audition (2026-12-09, verbatim): "Dark side woman should be orc or troll." and "Otherwise
+  sounds ok to me - you pick".
+- Files (Fable's pick, by the user's word): 25 CC0 takes in `assets/sounds/voice`: the man is the adventurer's hurt
+  takes lowered (cry) and a second man's short screams; the west side's women two recorded women (cry) and high
+  screams; the dark side's women the orc voice raised a little (grunts for the cry, growls for the scream). Sources in
+  the kept libraries' SOURCES.md, fourth batch; audition table `auditions/532-voices.json` there.
+
 ## Handoff / resume
 
-Updated: 2026-12-06 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: after FEAT.531
-Blockers / unverified: none
+Updated: 2026-12-09
+Commit: feat/fight-sounds-532
+Implemented: the fights and the tell (see "Built").
+Validation: tests/fight_sounds_smoke.gd (57 checks), tests/test_sound_catalogue.py, tests/test_sound_levels.py; tools/sound_replay.gd plays every fight id in the running game.
+Next action: gate and hand over; the user listens in game; then the second branch, spells and casting on FxPlayer.sounded, after FEAT.542 lands.
+Blockers / unverified: the mix is heard clip by clip on the audition page, not yet in a fight in game.

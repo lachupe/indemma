@@ -46,6 +46,7 @@ func run() -> void:
 	chars.listen(link)
 	var db := MobDatabase.new()
 	db.persist = false
+	db.made_for = MadeFor.new()
 	root.add_child(db)
 	check(db.load_file(path), "the database is read")
 	db.listen(chars)

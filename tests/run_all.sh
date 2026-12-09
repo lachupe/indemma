@@ -80,7 +80,7 @@
 # its passes, and leaves test-durations alone (a traced test is slower).
 #
 # The wait for a slot is kept apart from the run (the dev-speed report, measure 1, 2026-10-07). A results line is
-# `name code SECONDSs [TIMEOUT | LEAK n>limit | NOSLOT] [errors=N] [late=N] [wait=SECONDSs]` (errors and late for a
+# `name code SECONDSs [TIMEOUT | RUNAWAY | LEAK n>limit | NOSLOT [STARVED]] [errors=N] [late=N] [wait=SECONDSs]` (errors and late for a
 # test in a shared Godot: the engine's plain ERROR lines while it ran, which fail nothing, and the SCRIPT ERRORs
 # logged after its verdict, which fail it; tests/shared_runner.gd): the seconds are the test's own, counted from
 # when its slot came, and the wait follows at the end for a test in a Godot of its own. OUT/waits.txt has every wait,
@@ -276,8 +276,8 @@ one() {
     # sessions' runs together stay within the limit whatever their --jobs; the time counts from when the slot came,
     # and the wait for it is kept apart.
     asked=$at
-    GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$out/$1.started" \
-      "${launch[@]}" env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$limit" "${data[@]}" "${trace[@]}" "${budget[@]}" ./run.sh "${engine[@]}" --script "tests/${1%%@*}.gd" -- "--map=$map" "${extra[@]}" > "$log" 2>&1
+    python3 tools/lib/log_guard.py "$log" -- env GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$out/$1.started" \
+      "${launch[@]}" env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$limit" "${data[@]}" "${trace[@]}" "${budget[@]}" ./run.sh "${engine[@]}" --script "tests/${1%%@*}.gd" -- "--map=$map" "${extra[@]}"
     code=$?
     if [[ -f "$out/$1.started" ]]; then
       at=$(cat "$out/$1.started")
@@ -305,8 +305,14 @@ one() {
     echo "$1 75 0s NOSLOT wait=${waited}s" >> "$out/results.txt"
     return
   fi
+  if (( code == 124 || code == 137 )) && ! grep -q '^Godot Engine v' "$log"; then
+    echo "run_all.sh: STARVED: cut off before the engine started (the machine, not the test)" >> "$log"
+    echo "$1 75 0s NOSLOT STARVED wait=${waited}s" >> "$out/results.txt"
+    return
+  fi
   local mark="" counts objects limit unpaired
   (( code == 124 || code == 137 )) && mark=" TIMEOUT"
+  (( code == 141 )) && mark=" RUNAWAY"
   # The engine's exit report, from every pass's log: the largest of each count.
   counts="$(cat "$out/$1.log" "$out/$1.warm.log" 2> /dev/null | awk '
     /ObjectDB instances? (were|was) leaked/ { for (i = 1; i < NF; i++) if ($(i + 1) == "ObjectDB") o = ($i > o ? $i : o) }
@@ -376,17 +382,10 @@ group() {
   while [[ -s "$list" ]]; do
     log="$list.$(date +%s%N).log"
     asked=$(date +%s.%N)
-    env "${pool[@]}" GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$list.started" \
+    python3 tools/lib/log_guard.py "$log" -- env "${pool[@]}" GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$list.started" \
       env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$(( TEST_TIMEOUT * 4 ))" SHARED_RSS_CAP_MB="$cap" SHARED_TIME_CAP_S="$cap_s" \
-      TEST_DEADLINE="$TEST_TIMEOUT" ./run.sh --headless --script tests/shared_runner.gd -- "--tests=$list" "--map=$map" \
-      2>&1 | head -c "$(( ${TEST_LOG_CAP_MB:-512} * 1024 * 1024 ))" > "$log"
-    code=${PIPESTATUS[0]}
-    if (( $(stat -c %s "$log") >= ${TEST_LOG_CAP_MB:-512} * 1024 * 1024 )); then
-      # FIX.894: a spewing test (an endless recursion's backtraces wrote 24.8 GB) is stopped at the cap: head closed the
-      # pipe, the runner died on it; the test it was in fails as RUNAWAY (shared_split.py).
-      echo "run_all.sh: the run's output passed ${TEST_LOG_CAP_MB:-512} MB; stopped as runaway" >> "$log"
-      code=141
-    fi
+      TEST_DEADLINE="$TEST_TIMEOUT" ./run.sh --headless --script tests/shared_runner.gd -- "--tests=$list" "--map=$map"
+    code=$?
     at=$(date +%s.%N)
     if [[ -f "$list.started" ]]; then
       at=$(cat "$list.started")
@@ -563,7 +562,7 @@ if (( cold )); then
   python3 tools/cold_report.py "$out" || not_cold=1
 fi
 if [[ -n "$noslot" ]]; then
-  echo "No slot within ${GODOT_SLOT_WAIT:-7200} s (not run; not failures):"
+  echo "No slot within ${GODOT_SLOT_WAIT:-7200} s, or STARVED before the engine started (not run; not failures):"
   echo "$noslot"
 fi
 (( incomplete == 0 )) || exit 1

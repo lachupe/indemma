@@ -109,7 +109,7 @@ static func window_ground(window: Control, margin: float) -> StyleBoxFlat:
 	box.border_color = ink(window, &"outline")
 	window.add_theme_stylebox_override("panel", box)
 	window.add_to_group(WINDOW_GROUP)
-	window.theme_changed.connect(func() -> void:
+	on_theme(window, func() -> void:
 		var ground: Color = ink(window, &"surface_window")
 		var edge: Color = ink(window, &"outline")
 		if box.bg_color != ground:
@@ -404,44 +404,44 @@ static func text(words: String = "", size: int = BODY_SIZE, token: StringName = 
 	tint(control, token)
 	return control
 
-## Gives a Label or a Button the palette's `token` as its text colour, through a theme variation: any colour
-## override it had is taken away, so the variation shows. A Button tinted other than `text` takes the token's live
-## colour (ink()) at rest, and again whenever its theme changes (a palette switch), so it follows the palette too.
 static func tint(control: Control, token: StringName) -> void:
 	if control is Button:
 		control.theme_type_variation = UiTheme.BUTTON_VARIATION
+		unfollow(control)
 		for name_of: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_disabled_color"]:
 			control.remove_theme_color_override(name_of)
-		if token == &"text":
-			control.remove_meta(TINT)
-			return
-		control.set_meta(TINT, token)
-		if not control.has_meta(TINT_FOLLOWS):
-			control.set_meta(TINT_FOLLOWS, true)
-			control.theme_changed.connect(HudStyle._follow_tint.bind(control))
-		_follow_tint(control)
+		if token != &"text":
+			follow(control, [&"font_color"], func(c: Control) -> Color: return HudStyle.ink(c, token))
 		return
 	for variation: StringName in UiTheme.LABEL_VARIATIONS:
 		if UiTheme.LABEL_VARIATIONS[variation] == token:
+			unfollow(control)
 			control.theme_type_variation = variation
 			control.remove_theme_color_override("font_color")
 			return
 	push_warning("HudStyle.tint: no variation for %s" % token)
 
-## Gives `control` the colour `pick` returns for each of the theme colours `names` (font_color, default_color, ...), at
-## once and again whenever its theme changes (a palette switch), so a colour that depends on state still follows the
-## palette. `pick` takes the control and reads its colours with ink(); a second call replaces the first.
 static func follow(control: Control, names: Array, pick: Callable) -> void:
+	if control.has_meta(FOLLOW):
+		for name_of: StringName in (control.get_meta(FOLLOW) as Array)[0]:
+			if not names.has(name_of):
+				control.remove_theme_color_override(name_of)
 	control.set_meta(FOLLOW, [names, pick])
 	if not control.has_meta(FOLLOW_CONNECTED):
 		control.set_meta(FOLLOW_CONNECTED, true)
-		control.theme_changed.connect(HudStyle._refollow.bind(control))
-	_refollow(control)
+		on_theme(control, HudStyle._refollow.bind(control))
+	write_theme(control, HudStyle._refollow.bind(control))
+
+static func unfollow(control: Control) -> void:
+	if not control.has_meta(FOLLOW):
+		return
+	for name_of: StringName in (control.get_meta(FOLLOW) as Array)[0]:
+		control.remove_theme_color_override(name_of)
+	control.remove_meta(FOLLOW)
 
 const FOLLOW: StringName = &"hud_follow"
 const FOLLOW_CONNECTED: StringName = &"hud_follow_connected"
 
-## follow()'s colours now; written only where they differ, since an override changes the theme once more.
 static func _refollow(control: Control) -> void:
 	if not is_instance_valid(control) or not control.has_meta(FOLLOW):
 		return
@@ -451,18 +451,31 @@ static func _refollow(control: Control) -> void:
 		if not control.has_theme_color_override(name_of) or control.get_theme_color(name_of) != now:
 			control.add_theme_color_override(name_of, now)
 
-## A Button's metas: the token tint() keeps its words in, and that it follows its theme's changes.
-const TINT: StringName = &"hud_tint"
-const TINT_FOLLOWS: StringName = &"hud_tint_follows"
+static func on_theme(control: Control, write: Callable) -> void:
+	if not control.has_meta(THEME_WRITERS):
+		control.set_meta(THEME_WRITERS, [])
+		control.theme_changed.connect(HudStyle._theme_changed.bind(control))
+	(control.get_meta(THEME_WRITERS) as Array).append(write)
 
-## A tinted Button's words in its token's colour now (tint()); written only where it differs, since an override
-## changes the theme once more.
-static func _follow_tint(control: Control) -> void:
-	if not is_instance_valid(control) or not control.has_meta(TINT):
+static func write_theme(control: Control, write: Callable) -> void:
+	if control.has_meta(THEME_WRITING):
+		write.call()
 		return
-	var now: Color = ink(control, StringName(control.get_meta(TINT)))
-	if not control.has_theme_color_override(&"font_color") or control.get_theme_color(&"font_color") != now:
-		control.add_theme_color_override(&"font_color", now)
+	control.set_meta(THEME_WRITING, true)
+	write.call()
+	if is_instance_valid(control):
+		control.remove_meta(THEME_WRITING)
+
+const THEME_WRITERS: StringName = &"hud_theme_writers"
+const THEME_WRITING: StringName = &"hud_theme_writing"
+
+static func _theme_changed(control: Control) -> void:
+	if not is_instance_valid(control) or control.has_meta(THEME_WRITING):
+		return
+	write_theme(control, func() -> void:
+		for write: Callable in control.get_meta(THEME_WRITERS):
+			if write.is_valid():
+				write.call())
 
 ## The palette's `token` colour as `control` sees it now (UiTheme.TOKEN_TYPE in its theme), else the live palette's
 ## (UiTheme.live(): the project theme's, which HudPalette.apply() rewrites in place; also for a static builder, with no
@@ -515,7 +528,7 @@ static func rule(vertical: bool = false) -> Control:
 	else:
 		line.custom_minimum_size = Vector2(0.0, 1.0)
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.theme_changed.connect(func() -> void: line.color = ink(line, &"rule"))
+	on_theme(line, func() -> void: line.color = ink(line, &"rule"))
 	return line
 
 ## A list's head (guide 9.2): one TINY `text_dim` cell per column, {title, width (0 = expands), align, sort_key}; a
@@ -721,7 +734,7 @@ static func soft_button(button: Button, text: String, size: int = SMALL_SIZE, ra
 			button.add_theme_stylebox_override(which, box)
 		if not button.has_meta(FROM_VARIATION):
 			button.set_meta(FROM_VARIATION, true)
-			button.theme_changed.connect(HudStyle._follow_variation.bind(button))
+			on_theme(button, HudStyle._follow_variation.bind(button))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	keep_keys_away(button)

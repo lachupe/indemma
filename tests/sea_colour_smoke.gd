@@ -93,6 +93,7 @@ func shader_checks() -> void:
 	var water: String = source("res://src/runtime/world/shaders/water.gdshaderinc")
 	var body: String = source("res://src/runtime/world/shaders/terrain_body.gdshaderinc")
 	var world: String = source("res://src/runtime/world/shaders/world_terrain_body.gdshaderinc")
+	var land: String = source("res://src/runtime/world/shaders/land_vertex.gdshaderinc")
 	var sheet: String = source("res://src/runtime/world/shaders/water_surface.gdshader")
 	var surround: String = source("res://src/runtime/world/shaders/sea_surround.gdshader")
 	var cap: Color = vec3_of(water, "const vec3 SEA_CAP = vec3(")
@@ -102,7 +103,7 @@ func shader_checks() -> void:
 		[sheet, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.SEA_COLOUR, "water_surface's sea_color"],
 		[world, "uniform vec3 deep_sea_color : source_color = vec3(", GroundKinds.DEEP_SEA_COLOUR, "world_terrain's deep_sea_color"],
 		[surround, "uniform vec3 sea_color : source_color = vec3(", GroundKinds.DEEP_SEA_COLOUR, "sea_surround's sea_color"],
-		[world, "uniform vec3 water_color : source_color = vec3(", OLD_SEA, "world_terrain's water_color (the marsh's)"]]
+		[land, "uniform vec3 water_color : source_color = vec3(", OLD_SEA, "world_terrain's water_color (the marsh's)"]]
 	for each: Array in defaults:
 		var written: Color = vec3_of(each[0], each[1])
 		check(near(written, each[2]), "%s default is %s: %s" % [each[3], (each[2] as Color).to_html(false), written])
