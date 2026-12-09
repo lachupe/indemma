@@ -132,6 +132,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0291 — A height window's key holds per room exactly the values its solve takes](0291-a-height-window-s-key-holds-per-room-exactly-the-values-its-solve-take.md) · accepted · bake, store, caches
 - [0292 — The lowest hardware the release stands behind is the Intel MacBook Pro with a Radeon Pro 5300M](0292-the-lowest-hardware-the-release-stands-behind-is-the-intel-macbook-pro.md) · accepted · release, render, perf, start-up
 - [0293 — No shader over 16 texture inputs on any renderer](0293-no-shader-over-16-texture-inputs-on-any-renderer.md) · accepted · shaders, perf, release
+- [0298 — Old GPUs and the release: first preset by a launcher table, crash reports asked each time, 20 fps floor and one frame of input delay, dates](0298-old-gpus-and-the-release-first-preset-by-a-launcher-table-crash-report.md) · accepted · release, render, perf, start-up, launcher
 
 ## Land, layout and sides
 
@@ -375,7 +376,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0286, 0288
 - **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290
-- **launcher**: 0209, 0221, 0278, 0296
+- **launcher**: 0209, 0221, 0278, 0296, 0298
 - **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228
 - **log**: 0001, 0125, 0156, 0213, 0214, 0277
 - **lore**: 0124
@@ -394,7 +395,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -406,8 +407,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
-- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296
-- **render**: 0242, 0243, 0269, 0292
+- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298
+- **render**: 0242, 0243, 0269, 0292, 0298
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
@@ -423,7 +424,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spaces**: 0002, 0110, 0138, 0144, 0147, 0286, 0288
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
-- **start-up**: 0209, 0242, 0243, 0269, 0292
+- **start-up**: 0209, 0242, 0243, 0269, 0292, 0298
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291
 - **streaming**: 0244
 - **studies**: 0204
