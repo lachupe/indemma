@@ -6425,7 +6425,7 @@
    "sees": "what a room's words say sounds there and where it is heard from: a drawn fire, torch, lava, waterfall, drips, spray or falling leaves sounds from its drawn node (SoundMarks group, no call from the drawer), while the node is shown; a sound the words name but nothing draws (water by its current, forge, picks, bells, birds, voices, creaking...) is an area: it sounds from the point of its room's drawn rectangle (or the half or quarter the words' side gives, lifted above or below at the room's scale) nearest the listener, at the listener inside it, or round the listener as a call between its own unit_size and half its max_distance (twice for a loud reading); only rooms heard sound: the body's storey of its frame, or reached by exits within two rooms, never through a floor; six looped ids at most, each from its nearest source, the quietest at the listener dropped, and two calls; an id with no file plays its fallback's file at its own reach and gain, only a fallback of its own kind (looped or not, the same emitter), else nothing; on the Ambience bus; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/point_sounds.gd:chosen",
-   "record": "data/audio/room_sounds.json.gz points (tools/readings_sound.py points_of from data/world/readings); data/audio/sound_catalogue.json pt.* (emitter, unit_size, max_distance, interval_s, files, fallback); assets/sounds/points (store pack sounds)",
+   "record": "data/audio/room_sounds.json.gz points (tools/readings_sound.py points_of from data/world/readings, and group_points from data/world/readings/groups: what a group of rooms hears, kept on top of a place bed); data/audio/sound_catalogue.json pt.* (emitter, unit_size, max_distance, interval_s, files, fallback); assets/sounds/points (store pack sounds)",
    "readers": [
     "src/runtime/audio/sound_catalogue.gd",
     "src/runtime/audio/sound_engine.gd",
@@ -6568,15 +6568,16 @@
   },
   {
    "id": "sound.action",
-   "sees": "which action sound plays and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps. And the interface's own sounds, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds",
+   "sees": "which action sound plays and where: a figure's steps on its walk clip's own cadence (two contacts a cycle, four for a ridden mount's hooves, read from the playing gait clip and never from a timer), by the ground the terrain of its room gives (data/audio/step_grounds.json; an unlisted terrain the plain step), wading in shallow water, strokes while it swims; a rider makes no step, its mount does; the player's own with no place, another's at its feet, 8 dB quieter and dropped while more than four shot voices sound; a jog or run 3 dB harder; the player's own silent while sneaking; all off by Settings > Sound > Footsteps. And the interface's own sounds, with no place, on the Notifications bus: a click for any button of the HUD, a switch for a toggle or tick box, a page for a tab turned, a window of the HUD's window group opening and closing as it is shown and hidden, an alert for a critical effect notice; found by one watch of the HUD's tree (UiSounds.watch), never wired per window; all off by Settings > Sound > Interface sounds. And the skills used in sight (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
    "owner": "src/runtime/audio/step_sounds.gd:step_shot",
-   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds); ui.* (on); assets/sounds/ui",
+   "record": "data/audio/step_grounds.json; data/audio/sound_catalogue.json step.* (on); assets/sounds/step (store pack sounds); ui.* (on); assets/sounds/ui; skill.* (on); assets/sounds/skill",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_catalogue.gd",
     "src/runtime/bodies/entity_view.gd",
-    "src/runtime/audio/ui_sounds.gd"
+    "src/runtime/audio/ui_sounds.gd",
+    "src/runtime/audio/skill_sounds.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -6593,9 +6594,10 @@
     "tests/step_sounds_smoke.gd",
     "tests/ui_sounds_smoke.gd",
     "tests/test_sound_catalogue.py",
-    "tests/test_sound_levels.py"
+    "tests/test_sound_levels.py",
+    "tests/skill_sounds_smoke.gd"
    ],
-   "drawn_check": "tests/step_sounds_smoke.gd (cadence from made phases, every listed terrain has its own step and a hoof's, swimmers and waders, sneaking silent, others quieter and dropped when busy; a standing figure has no stride); tests/ui_sounds_smoke.gd (made buttons, a tick box, a tab and a grouped window under a made HUD: each sounds its own, a button outside the HUD none, the switch silences all)",
+   "drawn_check": "tests/step_sounds_smoke.gd (cadence from made phases, every listed terrain has its own step and a hoof's, swimmers and waders, sneaking silent, others quieter and dropped when busy; a standing figure has no stride); tests/ui_sounds_smoke.gd (made buttons, a tick box, a tab and a grouped window under a made HUD: each sounds its own, a button outside the HUD none, the switch silences all); tests/skill_sounds_smoke.gd (each typed skill event has its sound, a skill with none of its own the rustle, phases that are not a use none; the player's own unplaced, others quieter and dropped when busy)",
    "ticket": "FEAT.532",
    "state": "open"
   },
@@ -6625,6 +6627,89 @@
    ],
    "drawn_check": "tests/room_acoustics_smoke.gd (the class of made terrains, skies and spaces; every class has its echo, none drowns the sound; the glide never jumps; one reverb on the World bus, none on music, ambience or notices)",
    "ticket": "FEAT.532",
+   "state": "open"
+  },
+  {
+   "id": "sound.place_bed",
+   "sees": "which place bed a room plays over its land bed: the sound of what the place is (street, inn, shop, smithy, kitchen, camp fire, temple, prison or slave pen, den, hive), read from the room readings into data/audio/room_sounds.json.gz `places` (tools/readings_sound.py place_of: the place kind and the words of the room's name; a place the words call abandoned or ruined has none); the room's own place whole, a place one known exit away at three tenths, none further; on the Ambience bus, faded like the beds, quieter by night by the sound's night_db",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/place_bed.gd:heard",
+   "record": "data/audio/room_sounds.json.gz",
+   "readers": [
+    "src/runtime/audio/bed_player.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "TypedRead\\.dict\\([a-z_]+, \"places\"\\)",
+     "allow": [
+      "src/runtime/audio/place_bed.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/place_bed_smoke.gd",
+    "tests/test_readings_sound.py"
+   ],
+   "drawn_check": "tests/place_bed_smoke.gd (a made room's own place plays whole on the Ambience bus, the room beside it hears it at the next-door share, two rooms away nothing; the night share follows night_db) and tests/test_readings_sound.py (the place of made kinds and names; abandoned places and spider lairs have none)",
+   "ticket": "FEAT.564",
+   "state": "open"
+  },
+  {
+   "id": "sound.mob_voice",
+   "sees": "which voice a mob cries with on its swing, when a blow lands on it and when it dies: its race in the mob database (data/mobs/mobs.json) looked up in data/audio/mob_cries.json, a kind or a kind and a voice; the event mob.<moment>.<voice> finds its catalogue row by the longest prefix, so a voice without a cry takes its kind's; a race the table lacks, a name the database lacks and the player's own character are silent; a mob rests between cries (attack 4 s, hurt 1.5 s, death never); played at the mob by FightSounds (sound.world_source)",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/mob_voices.gd:voice_of",
+   "record": "data/audio/mob_cries.json",
+   "readers": [
+    "src/runtime/audio/fight_sounds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "mob_cries\\.json",
+     "allow": [
+      "src/runtime/audio/mob_voices.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/mob_voices_smoke.gd"
+   ],
+   "drawn_check": "tests/mob_voices_smoke.gd (a made race table and made catalogue: the voice of a race, the silent ones, the rests per mob, a voice taking its kind's cry; every race of the shipped table has an attack cry with a file; FightSounds makes the shot and drops others' cries in a busy fight)",
+   "ticket": "FEAT.551",
+   "state": "open"
+  },
+  {
+   "id": "sound.spell_touch",
+   "sees": "what a spell's landing does to the mix for a moment: by the spell's name in data/audio/spell_touches.json, a few dB off named buses (black breath: music and ambience 3 dB for 2 s; hold: a half second of near silence after its clicks) or the master low-pass closed (darkness dulls the highs for 2 s); eased in and out over a fifth of a second, two alike never adding up, the notifications never touched; set by SpellSounds at the impact, applied by the SoundEngine with the sliders' levels",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/spell_touches.gd:touch",
+   "record": "data/audio/spell_touches.json",
+   "readers": [
+    "src/runtime/audio/sound_engine.gd",
+    "src/runtime/audio/spell_sounds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "AudioEffectLowPassFilter",
+     "allow": [
+      "src/runtime/audio/sound_engine.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/spell_touches_smoke.gd"
+   ],
+   "drawn_check": "tests/spell_touches_smoke.gd (made touches: ease in, hold, ease out, a wait, the low-pass glide, two alike not adding; every shipped touch short, never louder, never on notifications; the engine lowers the named bus, closes the master low-pass and restores both)",
+   "ticket": "FEAT.581",
    "state": "open"
   },
   {

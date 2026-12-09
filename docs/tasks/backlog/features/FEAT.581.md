@@ -17,22 +17,24 @@ the Elbereth cry on a dispel evil's impact (at most one per 8 s per caster), bla
 3 dB for 2 s, darkness dulling the highs for 2 s, hold's clicks then half a second of near silence. Owner: the
 `sound.world_source` row's `SpellSounds`; the ducking through `SoundMix`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: sound.spell_touch, owner src/runtime/audio/spell_touches.gd:touch.
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- Black breath landing lowers music and ambience 3 dB for 2 s; darkness dulls the highs for 2 s; hold brings half a
+  second of near silence after its clicks; the mix is as before afterwards; notifications are never touched.
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+tests/spell_touches_smoke.gd; quick_gate; the user listens in game.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+Built 2026-12-09 (branch feat/spell-touches-581): data/audio/spell_touches.json, SpellTouches, one low-pass on the
+Master bus (off while open), SoundEngine.touch called by SpellSounds at a spell's impact. Fable's decisions (the user
+away): the dulling sits on the Master bus (one filter; the notifications dull with it for those 2 s, their level
+never changes); a touch plays for any such spell landing in sight, not only on the player. Left: the Elbereth cry on
+dispel evil needs a voiced file that no CC0 pack has (a recorded or generated cry: the user's call).
 
 ## Handoff / resume
 

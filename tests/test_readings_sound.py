@@ -82,10 +82,41 @@ class ReadingsSound(unittest.TestCase):
                          [['pt.wolves', 'west', 'faint']])
         self.assertEqual(rs.points_of(reading('g', summary='The wind moans.', features=[sound('howling', 'west')])),
                          [['pt.wind_howl', 'west', 'faint']])
-        self.assertEqual(rs.points_of(reading('h', features=[('place', 'kind', 'smithy', 'stated')])), [['pt.forge', 'around', 'faint']])
+        self.assertEqual(rs.points_of(reading('h', features=[('place', 'kind', 'mill', 'stated')])), [['pt.creaking', 'around', 'faint']])
+        self.assertEqual(rs.points_of(reading('h2', features=[('place', 'kind', 'smithy', 'stated')])), [])
         self.assertEqual(rs.points_of(reading('i', features=[sound('forge', 'east'), ('place', 'kind', 'smithy', 'stated')])),
                          [['pt.forge', 'east', 'faint']])
         self.assertEqual(rs.points_of(reading('j', features=[sound('chanting', 'north')])), [])
+
+    def test_the_place_a_room_is(self):
+        kind = lambda k: [('place', 'kind', k, 'stated')]  # noqa: E731
+        self.assertEqual(rs.place_of(reading('a', features=kind('smithy'))), 'place.smithy')
+        self.assertEqual(rs.place_of(reading('b', name="Burk's Forge")), 'place.smithy')
+        self.assertEqual(rs.place_of(reading('c', name='The Prancing Pony Inn')), 'place.inn')
+        self.assertEqual(rs.place_of(reading('d', name="Tavern's Kitchen")), 'place.kitchen')
+        self.assertEqual(rs.place_of(reading('e', name='Slave Pen')), 'place.pen')
+        self.assertEqual(rs.place_of(reading('f', name='Pig Pen')), '')
+        self.assertEqual(rs.place_of(reading('g', name='Troll Lair')), 'place.den')
+        self.assertEqual(rs.place_of(reading('h', name="Spider's Lair")), '')
+        self.assertEqual(rs.place_of(reading('i', name='Within a Massive Hornet Nest')), 'place.nest')
+        self.assertEqual(rs.place_of(reading('j', name='An Eagle Nest')), '')
+        self.assertEqual(rs.place_of(reading('k', name='A Dark Temple')), 'place.temple')
+        self.assertEqual(rs.place_of(reading('l', features=kind('shop'))), 'place.shop')
+        self.assertEqual(rs.place_of(reading('m', features=kind('street'))), 'place.street')
+        self.assertEqual(rs.place_of(reading('n', name='A Quiet Meadow', features=kind('wilderness'))), '')
+
+    def test_a_place_left_behind_is_silent(self):
+        self.assertEqual(rs.place_of(reading('a', name='Ruined Smithy')), '')
+        self.assertEqual(rs.place_of(reading('b', name='The Forsaken Inn')), '')
+        self.assertEqual(rs.place_of(reading('c', name='The Forge', features=[('provenance', 'state', 'abandoned', 'stated')])), '')
+
+    def test_a_camp_sounds_of_its_fire(self):
+        camp = [('place', 'kind', 'camp', 'stated')]
+        lit = dict(reading('a', features=camp), props=[{'kind': 'fire', 'what': 'a small camp fire'}])
+        cold = dict(reading('b', features=camp), props=[{'kind': 'fire pit', 'what': 'cold ashes of a fire'}])
+        self.assertEqual(rs.place_of(lit), 'place.camp')
+        self.assertEqual(rs.place_of(cold), '')
+        self.assertEqual(rs.place_of(reading('c', features=camp)), '')
 
     def test_group_effects_and_bed(self):
         group = {'id': 'g', 'members': ['mm:1', 'mm:2'], 'rims': [],
