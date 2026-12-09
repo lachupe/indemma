@@ -53,7 +53,7 @@ func run() -> void:
 	await settle(4)
 	# Discovery mode, hidden doors named only once found: the profile's default.
 	app.profile = {"name": "Seeker", "slug": "found-doors-test-%d" % OS.get_process_id(), "mode": "explorer"}
-	app.startup_watch.finish_load({"catalogue": map, "overlay": MapOverlay.new(), "map_path": "synthetic.xml", "overlay_path": "", "stale": {}})
+	app.startup_watch.finish_load({"catalogue": map, "overlay": MapOverlay.new(), "map_path": "synthetic.xml", "overlay_path": "", "stale": {}, "landmarks": LandmarkRegistry.new()})
 	await settle(4)
 	app.vitals.character = "Seeker"
 	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true})
