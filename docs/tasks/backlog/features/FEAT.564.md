@@ -96,3 +96,12 @@ What is gone is the per-room point a room got for being an inn or a smithy by it
 The user gave the group points to this track, 2026-12-09 (to the Tools session): "Hand this dats and wish to sound
 session". Owned here from now on: GROUPS, group_points(), the group loop of table() in tools/readings_sound.py and the
 rows they write; the Tools session keeps the input (the group readings) and says first if its shape changes.
+
+### After the wide package's architecture review (2026-12-10)
+
+Six rooms carried both the point pt.forge (their words state a forge heard) and the place bed place.smithy: the forge
+twice. One decider now, in the table's writer: a room whose words state the same sound as a point keeps the point and
+gets no place bed (SAME_SOUND in tools/readings_sound.py; smithy and forge, inn and tavern). Fable's decision, after
+the user's word on the stated sounds ("Yours sound more unportant, they probably have to come in top"). The registry's
+sound.action row is split into sound.step, sound.ui and sound.skill, each with its own owner; FightSounds' voice of
+the player's character is own_voice(), so voice_of() names the mob voice's owner alone.
