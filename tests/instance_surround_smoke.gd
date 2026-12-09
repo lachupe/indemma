@@ -252,7 +252,9 @@ func check_explorer() -> void:
 	var overlay_path: String = "user://instance-surround-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
 	SeedMaps.write(xml_path, made_up_map())
-	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up_spaces())) == OK, "The made-up overlay is written")
+	var file: Dictionary = made_up_spaces()
+	file["rooms"] = {"61": {"looks_out": {"side": "east", "note": "made up"}}}
+	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(file)) == OK, "The made-up overlay is written")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -286,7 +288,6 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	app.rig.camera.size = 3000.0
 	check(SkyRule.on(app.catalogue, app.overlay).sky("60") == SkyRule.UNDERGROUND
 		and SkyRule.on(app.catalogue, app.overlay).sky("61") == SkyRule.OPEN, "The hall is under rock and the court open")
-	app.overlay.data["rooms"]["61"] = {"looks_out": {"side": "east", "note": "made up"}}
 	window.surround.key = ""
 	app.navigator.request_room("60", true)
 	await settle_scene()

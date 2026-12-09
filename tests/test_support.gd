@@ -104,8 +104,27 @@ func _process(_delta: float) -> bool:
 		printerr("test_support: FAILED: the test was still running after %d s (deadline_seconds); it is stopped"
 			% int(deadline_seconds))
 		end_test(1)
+	_end_stopped_run()
 	_refuse_live_overlay()
 	return false
+
+const STOPPED_SECONDS: float = 30.0
+var _stopped_seen: Vector2i = Vector2i(-1, -1)
+var _stopped_since: int = 0
+
+func _end_stopped_run() -> void:
+	if _script_errors.count == 0 or _deadline_passed:
+		return
+	var now: Vector2i = Vector2i(_script_errors.count, checks_run)
+	if now != _stopped_seen:
+		_stopped_seen = now
+		_stopped_since = Time.get_ticks_msec()
+		return
+	if Time.get_ticks_msec() - _stopped_since > STOPPED_SECONDS * 1000.0:
+		_deadline_passed = true
+		_support_failures.append("a script error stopped the test")
+		printerr("test_support: FAILED: no check ran for %d s after a script error; the test is stopped" % int(STOPPED_SECONDS))
+		end_test(1)
 
 func _live_overlay_held() -> String:
 	if root == null:

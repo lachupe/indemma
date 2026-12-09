@@ -38,7 +38,7 @@ func run() -> void:
 	studio.app = app
 	app.add_feature(studio)
 	await process_frame
-	app.startup_watch.finish_load(DemoStudioScript.load_result(TEST_OVERLAY))
+	app.startup_watch.finish_load(BakedFixture.loaded(DemoStudioScript.load_result(TEST_OVERLAY)))
 	check(app.catalogue != null and app.catalogue.rooms.size() == DemoStage.KINDS.size() * 5,
 		"the studio's map is loaded: %d rooms" % (app.catalogue.rooms.size() if app.catalogue != null else -1))
 	check(FileAccess.file_exists(TEST_OVERLAY), "an empty overlay was made for the studio")

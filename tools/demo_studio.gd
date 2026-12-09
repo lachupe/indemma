@@ -35,7 +35,7 @@ func start() -> void:
 	studio.app = app
 	app.add_feature(studio)
 	await process_frame
-	app.startup_watch.finish_load(DemoStudioScript.load_result())
+	app.startup_watch.finish_load(BakedFixture.loaded(DemoStudioScript.load_result()))
 	if app.catalogue == null:
 		push_error("The studio's map did not load: " + str(app.contexts.ui.notice()))
 		quit(1)

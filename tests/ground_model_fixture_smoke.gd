@@ -91,6 +91,8 @@ func run() -> void:
 		end_test(1)
 		return
 	var catalogue: MapCatalogue = laid.catalogue
+	check_eq(BakedFixture.layout(catalogue, laid.overlay), "", "the fixture's layout is baked")
+	check_eq(BakedFixture.ways(catalogue, laid.overlay), "", "the fixture's edges and ways are baked")
 	check(laid.overlay.sources.size() == 1, "the fixture's layer is the only one laid over it: %s" % [laid.overlay.sources])
 	check(catalogue.layout.has_land(), "the rooms stand on the made-up land")
 	app = load("res://scenes/world.tscn").instantiate()
@@ -100,8 +102,8 @@ func run() -> void:
 	current_scene = app
 	await process_frame
 	app.initial_reference = "local:101"
-	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": laid.overlay, "map_path": map_path, "overlay_path": "",
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundInput.of(laid.catalogue, laid.layout, laid.overlay)})
+	app.startup_watch.finish_load(StartupWatch.load_result(catalogue, laid.overlay, map_path, "", laid.surface,
+		GroundInput.of(laid.catalogue, laid.layout, laid.overlay)))
 	app.window.radius = WINDOW_RADIUS
 	await settle()
 	var terrain: Node3D = app.world_terrain

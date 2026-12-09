@@ -57,6 +57,8 @@ func run() -> void:
 			["4", "north", "1"], ["4", "south", "6"], ["6", "north", "4"], ["4", "east", "5"], ["6", "east", "7"], ["7", "east", "8"],
 			["8", "west", "7"]]:
 		link(map, pair[0], pair[1], pair[2])
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map), "", "the made-up map's layout is baked")
 	var minimap := Minimap.new()
 	minimap.size = Vector2(170.0, 170.0)
 	root.add_child(minimap)

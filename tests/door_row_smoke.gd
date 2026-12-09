@@ -69,7 +69,7 @@ func map_doors() -> Array:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "1", "server_id": "", "name": "Here", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": exits})
 	BakedFixture.rooms(map)
-	check_eq(BakedFixture.edges(map), "", "the made-up room's edges are baked")
+	check_eq(BakedFixture.ways(map), "", "the made-up room's edges are baked")
 	DiscoveryPolicy.of(map).enabled = true
 	var found: Array = []
 	for direction: String in MapDoorWord.offered_ways(map, "1", DiscoveryOptions.DOOR_NAMES_FOUND):

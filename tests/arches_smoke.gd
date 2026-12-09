@@ -78,7 +78,7 @@ func run() -> void:
 	with_prop(overlay, str(int(bars_across) + 1), "portcullis@west")
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 
 	check(kind(map, overlay, plain) == "arch", "an open way whose own side words say an archway is an arch, got '%s'" % kind(map, overlay, plain))
 	check(kind(map, overlay, gateway) == "gateway", "a gateway is a gateway, got '%s'" % kind(map, overlay, gateway))
