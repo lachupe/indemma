@@ -157,8 +157,12 @@ class WorldPackTwins(unittest.TestCase):
         import array
         starts = array.array("q", [0, len(encoded[0]), len(encoded[0]) + len(encoded[1])])
         self.assertEqual(payload, godot_variant.encode({"format": "rows", "version": 1, "head": {"n": 2}, "defaults": defaults, "tables": {
-            "rooms": {"index": {"1": 0, "2": 1}, "starts": starts, "bytes": b"".join(encoded), "defaults": "room", "nested": {"exits": "exit"}}}},
+            "rooms": {"index": {"1": 0, "2": 1}, "starts": starts, "bytes": b"".join(encoded), "defaults": "room", "nested": {"exits": "exit"}, "packed": ""}}},
             native=True))
+        packed = _decompress_gcpf(godot_variant.rows_file({"n": 2}, defaults, {"rooms": dict(table, packed="deflate")}))[4:]
+        at = packed.index(struct.pack("<II", 29, 0)[:4], packed.index(b"bytes")) + 8
+        (size,) = struct.unpack("<I", packed[at:at + 4])
+        self.assertEqual(zlib.decompressobj().decompress(packed[at + 4:])[:size], encoded[0])
         with self.assertRaises(ValueError):
             godot_variant.rows_file({}, defaults, {"rooms": dict(table, keys={"9": 2})})
 

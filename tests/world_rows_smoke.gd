@@ -28,6 +28,10 @@ func run() -> void:
 			"a key the table does not hold answers its defaults")
 		print("  (two errors follow: a field in neither the row nor the defaults, a head value the file lacks)")
 		check(rows.value("rooms", "1", "nowhere") == null and rows.head("nothing") == null, "a field in neither is null, said once")
+	var packed: WorldRows = WorldRows.open(FOLDER + "rows_packed.var")
+	check(packed != null, "the fixture with rows deflated one by one opens")
+	if packed != null:
+		holds(packed, doc, "rows deflated one by one")
 	print("  (three errors follow: no file, a file that is no row file, another version)")
 	check(WorldRows.open(FOLDER + "nothing.var") == null, "no file: null, said")
 	check(WorldRows.open(FOLDER + "variant_fixture.var") == null, "a file that is no row file: null, said")

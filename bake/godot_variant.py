@@ -38,6 +38,7 @@ PACKED_BYTES = 29
 PACKED = {"i": (30, "<i"), "q": (31, "<q"), "f": (32, "<f"), "d": (33, "<d")}
 ROWS_FORMAT = "rows"
 ROWS_VERSION = 1
+DEFLATE = "deflate"
 ENCODE_FLAG_64 = 1 << 16
 MAGIC = b"GCPF"
 MODE_DEFLATE = 1
@@ -156,8 +157,13 @@ def rows_payload(head: dict, defaults: dict, tables: dict) -> bytes:
         starts = array.array("q", [0])
         parts = []
         at = 0
+        packed = table.get("packed") or ""
+        if packed not in ("", DEFLATE):
+            raise ValueError("rows table %s: no packing %s" % (name, packed))
         for row in table["rows"]:
             data = encode(_sparse_row(row, base, nested, defaults), native=True)
+            if packed:
+                data = struct.pack("<I", len(data)) + zlib.compress(data, LEVEL)
             parts.append(data)
             at += len(data)
             starts.append(at)
@@ -165,7 +171,7 @@ def rows_payload(head: dict, defaults: dict, tables: dict) -> bytes:
             if not 0 <= number < len(table["rows"]):
                 raise ValueError("rows table %s: key %s names row %d of %d" % (name, key, number, len(table["rows"])))
         held[name] = {"index": dict(table["keys"]), "starts": starts, "bytes": b"".join(parts),
-                      "defaults": table.get("defaults") or "", "nested": nested}
+                      "defaults": table.get("defaults") or "", "nested": nested, "packed": packed}
     return encode({"format": ROWS_FORMAT, "version": ROWS_VERSION, "head": head, "defaults": defaults, "tables": held}, native=True)
 
 
@@ -188,8 +194,16 @@ def file_bytes(value) -> bytes:
     return compressed_file(struct.pack("<I", len(encoded)) + encoded)
 
 
-def rows_document_file(doc: dict) -> bytes:
-    tables = {name: dict(table, rows=json_parsed(table["rows"])) for name, table in doc["tables"].items()}
+def game_file(path: str, value) -> bytes:
+    """The bytes of the file the game reads for the JSON file `path` holding `value`: a row file for a table of records (bake/game_rows.py
+    FILES), else the value's twin."""
+    from bake import game_rows
+    name = os.path.basename(path)
+    return game_rows.file_of(name, value) if name in game_rows.FILES else file_bytes(value)
+
+
+def rows_document_file(doc: dict, packed: str = "") -> bytes:
+    tables = {name: dict(table, rows=json_parsed(table["rows"]), packed=packed) for name, table in doc["tables"].items()}
     return rows_file(json_parsed(doc["head"]), json_parsed(doc["defaults"]), tables)
 
 
@@ -208,7 +222,7 @@ def write_twin(path: str, value=None) -> str:
     if value is None:
         value = json_value(path)
     target = twin_path(path)
-    data = file_bytes(value)
+    data = game_file(path, value)
     temp = target + ".tmp"
     with open(temp, "wb") as handle:
         handle.write(data)
@@ -226,7 +240,7 @@ def twin_holds(path: str) -> bool:
     if not os.path.exists(target):
         return False
     with open(target, "rb") as handle:
-        return handle.read() == file_bytes(json_value(path))
+        return handle.read() == game_file(path, json_value(path))
 
 
 def main(argv=None) -> int:
@@ -238,12 +252,13 @@ def main(argv=None) -> int:
     check = sub.add_parser("check")
     check.add_argument("paths", nargs="+")
     rows = sub.add_parser("rows")
+    rows.add_argument("--packed", action="store_true", help="every table's rows deflated one by one")
     rows.add_argument("source")
     rows.add_argument("target")
     args = parser.parse_args(argv)
     if args.verb == "rows":
         with open(args.target, "wb") as handle:
-            handle.write(rows_document_file(json_value(args.source)))
+            handle.write(rows_document_file(json_value(args.source), DEFLATE if args.packed else ""))
         print(args.target)
         return 0
     if args.verb == "twin":

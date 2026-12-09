@@ -4,6 +4,7 @@ extends RefCounted
 const FORMAT: String = "rows"
 const VERSION: int = 1
 const KEPT: int = 1024
+const DEFLATE: String = "deflate"
 const EMPTY: Dictionary = {}
 
 
@@ -14,6 +15,7 @@ class Table:
 	var bytes: PackedByteArray = []
 	var defaults: Dictionary = {}
 	var nested: Dictionary = {}
+	var deflated: bool = false
 	var kept: Dictionary = {}
 	var bound: int = KEPT
 
@@ -64,6 +66,10 @@ static func _of_value(value: Variant, file_path: String) -> WorldRows:
 		table.bytes = from.get("bytes", PackedByteArray())
 		table.defaults = made._defaults.get(str(from.get("defaults", "")), EMPTY)
 		table.nested = from.get("nested", {})
+		var packed: String = str(from.get("packed", ""))
+		if packed != "" and packed != DEFLATE:
+			return null
+		table.deflated = packed == DEFLATE
 		made._tables[name] = table
 	return made
 
@@ -183,7 +189,12 @@ func _row(held: Table, at: int) -> Dictionary:
 	_lock.unlock()
 	if kept != null:
 		return kept
-	var decoded: Variant = held.bytes.decode_var(held.starts[at])
+	var start: int = held.starts[at]
+	var decoded: Variant
+	if held.deflated:
+		decoded = bytes_to_var(held.bytes.slice(start + 4, held.starts[at + 1]).decompress(held.bytes.decode_u32(start), FileAccess.COMPRESSION_DEFLATE))
+	else:
+		decoded = held.bytes.decode_var(start)
 	var found: Dictionary = decoded if decoded is Dictionary else {}
 	found.make_read_only()
 	_lock.lock()
