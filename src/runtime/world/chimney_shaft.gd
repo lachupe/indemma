@@ -8,7 +8,7 @@ extends WindowHook
 # The Chimney's eighteen rooms stand where Pandora's map stands them in Moria's frame (data/overlays/pandora.json; the
 # user's rule: Pandora's layout and heights), seven groups on nine storeys in a band a few cells wide, with Moria's
 # other rooms crowded round them on every storey. No one straight column of that frame is free on all of them, and
-# the window draws an instance's storeys one at a time (Moria shows nothing below: Storeys.below_shown()). So the shaft
+# the window draws an instance's storeys one at a time (Moria shows nothing below: StoreyRead.below_shown()). So the shaft
 # is drawn for the storey the body is on, each storey with its own point for the tower (ChimneyLevels, a point chosen from
 # that level's words among its free cells; the planks, the stair's remnant and the arch, joined by walking, share
 # one): from any level one shaft is seen, its tower once in its middle, rising out of the depth and up into the dark.
@@ -93,7 +93,7 @@ func follow(window: MapWindow) -> void:
 	var storey: int = layout.storey_of(window.current)
 	var found: Array[Dictionary] = ChimneyLevels.on_storey(catalogue, window.active_frame, storey)
 	# From inside the Endless Stair's shaft (a share of a spiral stair, SpiralStair) the Chimney is behind the rock.
-	if found.is_empty() or layout.frame_of(window.current) != window.active_frame or SpiralStair.applies(catalogue, window.current):
+	if found.is_empty() or layout.frame_of(window.current) != window.active_frame or BakedRooms.flag(catalogue, window.current, "spiral"):
 		visible = false
 		return
 	var key: String = "%s|%d|%s|%d" % [window.active_frame, storey, window.origin, layout.version]

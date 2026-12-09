@@ -30,7 +30,7 @@ Read by the user; the ring's records at intake.
 
 ## Decisions and evidence
 
-- Open with the user (plan section 9): decision 4 (dates), decision 11 (the frame rate that counts as playable on the bar machine, proposed 20 fps), decision 13 (a Mac of our own).
+- Decided (the user, 2026-12-09, ADR 0298): no hard dates, aim feature freeze 2026-12-17, stabilisation to 2026-12-22, release 2026-12-22; 20 frames a second is the bare minimum, 30 the aim; no Mac of our own for now.
 - Needs FIX.996's proof on the tester's Mac and FEAT.567.
 
 ## Handoff / resume
@@ -40,4 +40,4 @@ Commit: none
 Implemented: nothing; filed from the plan's draft text
 Validation: none
 Next action: after FIX.996 is proven on the Mac
-Blockers / unverified: FIX.996's proof; FEAT.567; decisions 4, 11, 13
+Blockers / unverified: FIX.996's proof; FEAT.567

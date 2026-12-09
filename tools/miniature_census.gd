@@ -19,13 +19,13 @@ const LAND_OVER: float = 0.3
 static func measure(layout: MapLayout) -> Array[Dictionary]:
 	var ground: GroundHeight = layout.ground
 	var found: Array[Dictionary] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if not layout.miniature_space(id):
 			continue
 		var record: Dictionary = layout.space(id)
 		var fit: Dictionary = record.get("front_fit", {})
 		var size: Vector2 = fit.get("size", Vector2.ZERO)
-		var foot: Rect2 = LayoutLand.footprint_of(layout, id)
+		var foot: Rect2 = FootRead.footprint_rect(layout, id)
 		var frame: StringName = layout.drawn_frame(id)
 		var on_land: bool = LayoutLand.miniature_on_land(layout, id)
 		var members: Array = record.get("members", [])

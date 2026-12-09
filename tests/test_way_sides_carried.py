@@ -41,6 +41,24 @@ def gem_drawn(decided, carried):
     return strip(decided) == strip(carried)
 
 
+def yard_gated(decided, carried):
+    """Whether `carried` differs from `decided` only by the side stage's field gate in a yard's low course (way_records.yard_gate(),
+    MAPEDIT.1385): the leaf's kind, material, size and opening, the windows' and opening's height, and its by.leaf note."""
+    if not str((carried.get("by") or {}).get("leaf", "")).endswith(way_records.YARD_GATE_BY):
+        return False
+
+    def strip(row):
+        out = json.loads(json.dumps(row))
+        out.get("by", {}).pop("leaf", None)
+        for field in ("kind", "material", "size", "opening", "per_face", "plain"):
+            (out.get("leaf") or {}).pop(field, None)
+        (out.get("opening") or {}).pop("height", None)
+        for face in (out.get("faces") or {}).values():
+            (face.get("window") or {}).pop("height", None)
+        return out
+    return strip(decided) == strip(carried)
+
+
 def unstaged(row):
     """`row` less the fields the side stage writes (bake/way_records.py set_walls()): each face's `wall` and `window.depth`, and `leaf.hinge`
     (FIX.907, fact face.wall); for a way with no doorway piece the cut it made (FIX.922 slice 2, fact way.side_opening: the row's `opening`,
@@ -48,8 +66,14 @@ def unstaged(row):
     out = json.loads(json.dumps(row))
     cut = not ((out.get("opening") or {}).get("width") and out.get("by", {}).get("window", "").startswith("the doorway piece"))
     out.pop("opening", None)
+    if isinstance(out.get("frame"), dict):
+        out["frame"].pop("laid", None)
+        if out.get("by", {}).get("frame") == way_records.FREE_FRAME_BY:
+            out["frame"] = {"kind": "none", "file": "", "piece": ""}
+    out.get("by", {}).pop("frame", None)
     for face in (out.get("faces") or {}).values():
         face.pop("wall", None)
+        face.pop("flanks", None)
         face.pop("model", None)         # FIX.934: the model a "model:" face stands in (set_walls())
         for field in ("depth",) + (("width", "height") if cut else ()):
             (face.get("window") or {}).pop(field, None)
@@ -69,7 +93,8 @@ class Carried(unittest.TestCase):
         self.assertEqual(decided.get("schema"), carried.get("schema"))
         a, b = way_records.sides({"sides": decided}), way_records.sides({"sides": carried})
         self.assertEqual(sorted(a), sorted(b), "the same edges have a row in both files")
-        drifted = [key for key in a if unstaged(a[key]) != unstaged(b[key]) and not gem_drawn(unstaged(a[key]), unstaged(b[key]))]
+        drifted = [key for key in a if unstaged(a[key]) != unstaged(b[key]) and not gem_drawn(unstaged(a[key]), unstaged(b[key]))
+                   and not yard_gated(unstaged(a[key]), unstaged(b[key]))]
         self.assertEqual(drifted, [], "rows changed between the edge step and the ways file: %s" % drifted[:5])
 
     def test_take_in_writes_only_a_ring_gates_drawer(self):

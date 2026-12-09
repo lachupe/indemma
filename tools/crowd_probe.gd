@@ -293,7 +293,7 @@ func rendered() -> void:
 	studio.app = app
 	app.add_feature(studio)
 	await process_frame
-	app.startup_watch.finish_load(DemoStudioScript.load_result())
+	app.startup_watch.finish_load(BakedFixture.loaded(DemoStudioScript.load_result()))
 	app.world_clock.set_preview(12.5, 0)
 	app.weather.set_preview("clear", "none", "none")
 	if studio.panel != null:
@@ -827,7 +827,7 @@ func stage() -> Array:
 	studio.app = app
 	app.add_feature(studio)
 	await process_frame
-	app.startup_watch.finish_load(DemoStudioScript.load_result())
+	app.startup_watch.finish_load(BakedFixture.loaded(DemoStudioScript.load_result()))
 	app.world_clock.set_preview(12.5, 0)
 	app.weather.set_preview("clear", "none", "none")
 	if studio.panel != null:

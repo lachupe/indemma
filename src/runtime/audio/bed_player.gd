@@ -70,7 +70,7 @@ func tick(delta: float) -> void:
 	if here != room or catalogue != map:
 		room = here
 		map = catalogue
-		chosen = choice.bed_of(catalogue, ports.map.overlay(), here)
+		chosen = choice.bed_of(catalogue, here)
 	var readers: SessionReaders = ports.session.readers
 	var clock: WorldClock = readers.world_clock
 	var sky: WeatherState = readers.weather

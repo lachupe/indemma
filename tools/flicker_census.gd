@@ -135,7 +135,7 @@ func census(room: String) -> Dictionary:
 		if on_land:
 			var cell := Vector2i(roundi(mid.x / Grid.SIZE) + window.origin.x, roundi(-mid.z / Grid.SIZE) + window.origin.y)
 			if layout.ground.owns(cell):
-				var drawn: float = layout.ground.at_local(Vector2(mid.x, mid.z), window.origin) - TerrainFacts.LAND_UNDER
+				var drawn: float = layout.ground.at_local(Vector2(mid.x, mid.z), window.origin) - ReliefMaths.LAND_UNDER
 				if absf(drawn - mid.y) < CLEAR:
 					add(pairs, t[4], LAND, area, absf(drawn - mid.y), false)
 	var kept: Dictionary = {}

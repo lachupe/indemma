@@ -156,7 +156,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 			pressed.append_array(recess as PackedVector2Array)
 		recesses.append(pressed)
 		var relief: Variant = hole.get("relief")
-		if relief is PackedFloat32Array and (relief as PackedFloat32Array).size() >= TerrainFacts.LIFT_AT + 9:
+		if relief is PackedFloat32Array and (relief as PackedFloat32Array).size() >= ReliefMaths.LIFT_AT + 9:
 			reliefs.append(relief as PackedFloat32Array)
 			has_tilt = true
 		else:
@@ -175,7 +175,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 	level_floor = total / maxi(cut_count, 1)
 	var land: Dictionary = look.get("land_cap", {})
 	if not land.is_empty():
-		var said: Dictionary = FrameLandFile.shared().cap_of(StringName(str(land["frame"])))
+		var said: Dictionary = (land["file"] as FrameLandFile).cap_of(StringName(str(land["frame"])))
 		var box: Rect2i = said.get("box", Rect2i())
 		if box.has_area():
 			var origin: Vector3i = land["origin"]
@@ -190,8 +190,7 @@ func _init(holes: Array[Dictionary], look: Dictionary, noise_seed: int) -> void:
 			has_cap = true
 	var shell: Dictionary = look.get("shell_plane", {})
 	if not shell.is_empty():
-		# (the bake folder's file, or the one the look names: a test's own)
-		var file: FrameLandFile = shell["file"] if shell.get("file") is FrameLandFile else FrameLandFile.shared()
+		var file: FrameLandFile = shell["file"]
 		var plane: Dictionary = file.shell_plane(StringName(str(shell["frame"])))
 		if not plane.is_empty():
 			var origin: Vector3i = shell["origin"]
@@ -735,7 +734,7 @@ func sample(at: Vector2) -> void:
 		s_colour = Color(s_colour.r * shade, s_colour.g * shade, s_colour.b * shade)
 	if sea_share > 0.0:
 		# Under the sea its bed, sunk SEA_FLOOR under the water's sheet.
-		s_height = lerpf(s_height, minf(s_height, sea_y - SeaLevel.SEA_FLOOR), sea_share)
+		s_height = lerpf(s_height, minf(s_height, sea_y - GroundKinds.SEA_FLOOR), sea_share)
 		s_colour = s_colour.lerp(SurroundSea.SEA_BED, sea_share)
 	s_colour.a = 1.0
 	# Past a room's opening that looks out, rock and ground fall away over a wedge: a ledge a lip wide,

@@ -39,6 +39,7 @@ def base_table():
              edge(5, "west", 1, "east", kind="closed"), edge(4, "up", 1, "down", kind="vertical"), edge(5, "north", one_way=True, far="4")]
     table = {"schema": 1, "rooms": 5, "edges": edges,
              "doors": {"1:east": {"leaf": "plank", "size": 1.0, "flags": ["DOOR"]}, "2:west": {"leaf": "plank", "size": 1.0}},
+             "exit_doors": {"1:east": {"secret": True, "seamless": False, "delayed": False, "label": "◇ slab"}},
              "unplaced": [{"room": "3", "dir": "unknown", "to": ["1"]}], "kit_table": {"cut_rock": {"wall": "res://x.glb"}},
              "frames": {"space:hall": {"kind": "space", "rooms": {"1": [0.5, 1.5], "2": [1.5, 1.5]}, "models": {}}},
              "world": {"4": [62.5, -67.5, 1.0, 1.0, 0, 1.0]}, "models": {"3": "res://hut.glb"}, "models_inside": ["3"],

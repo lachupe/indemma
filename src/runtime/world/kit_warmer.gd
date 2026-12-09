@@ -96,10 +96,10 @@ func room_files(id: String) -> PackedStringArray:
 	items_usec += Time.get_ticks_usec() - started
 	for item: Dictionary in items:
 		var name: String = str(item.get("prop", ""))
-		var kind: String = RoomProps.kind_of(name)
+		var kind: String = PropNames.kind_of(name)
 		if not _kind_pieces.has(kind):
 			var of_kind: Dictionary[String, bool] = {}
-			var spec: Variant = RoomProps.kinds().get(kind, {})
+			var spec: Variant = PropNames.kinds().get(kind, {})
 			if spec is Dictionary:
 				gather(spec, of_kind, 0)
 			_kind_pieces[kind] = of_kind.keys()

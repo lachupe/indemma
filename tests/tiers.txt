@@ -154,7 +154,6 @@ xml_stream_smoke fast
 xp_floor_smoke fast
 session_live_smoke live
 layout_pipeline_smoke map own
-room_data_cache_smoke map
 material_library_smoke fast
 elven_roof_smoke fast
 watch_platform_smoke fast
@@ -391,6 +390,7 @@ smial_roofs_smoke map
 readings_places_smoke map
 console_lines_smoke map
 sloping_runs_smoke map
+drawn_ground_smoke map
 lava_smoke map
 console_lines_smoke@drawn capture xvfb -- 
 orcish_set_smoke map
@@ -467,6 +467,7 @@ selection_target_smoke fast
 found_land_smoke fast
 group_asks_smoke fast
 height_story_smoke fast
+storey_rule_smoke fast
 vocab_parity_smoke fast
 # own: it sets MUME_WORLD_FINE and INDEMMA_HEIGHTS for the process (BAKE.1's contract), which the shared runner's others would read.
 bake_folder_smoke fast own
@@ -510,7 +511,6 @@ place_floor_smoke fast
 # shared Godot. offline_avatar_smoke passes alone but aborts the shared runner's Godot at exit (134), so it is map.
 # The rest take the real map (MapSource or --map): map, which is what unlisted meant, now said.
 offline_avatar_smoke map
-adopt_overlay_smoke map own
 arrangement_size_smoke map
 big_places_smoke map
 building_fronts_smoke map
@@ -533,7 +533,6 @@ geo_tool_smoke map
 great_gates_smoke map
 goto_smoke map
 ground_build_smoke map
-ground_diff_smoke map
 ground_edges_smoke map
 ground_field_smoke map
 ground_height_smoke map
@@ -618,7 +617,6 @@ offline_link_smoke fast
 space_schema_predicates_smoke fast
 land_codecs_smoke fast
 body_view_smoke fast
-overlay_relayout_smoke fast
 full_textures_smoke fast
 group_rules_smoke fast
 protocol_frames_contract_smoke fast
@@ -668,7 +666,6 @@ camera_keep_out_lines_smoke fast
 hud_corners_smoke fast
 instance_floors_smoke map
 deck_length_smoke fast
-ground_canopy_smoke map timeout=2400
 stairwell_icons_smoke map
 gate_not_towers_smoke fast
 deck_one_owner_smoke fast
@@ -748,10 +745,8 @@ way_object_smoke fast
 sky_parity_smoke fast
 map_seed_smoke fast
 folk_sizes_smoke fast
-way_sides_smoke fast
 building_front_row_smoke fast
 way_object_rows_smoke map
-tt_language_smoke fast
 launcher_chunks_smoke fast
 course_heights_smoke fast
 link_quality_smoke fast
@@ -792,9 +787,12 @@ space_kind_smoke fast
 subviewport_jobs_smoke map
 wimpy_bar_smoke fast
 way_piece_rooms_smoke fast
+front_stairs_smoke map
 world_pack_twins_smoke fast
 fx_player_smoke map
 effect_events_smoke fast
+baked_layout_smoke fast
+room_facts_drawn_smoke fast
 exit_rule_smoke fast
 head_ties_smoke map
 figure_stage_smoke fast
@@ -802,15 +800,24 @@ front_stairs_smoke map
 sound_mix_smoke fast
 material_kinds_smoke fast
 spell_sounds_smoke map
+cast_stance_smoke map own
+caster_voice_smoke map
 guide_smoke fast
 music_fade_smoke fast
 music_player_smoke fast
 bed_player_smoke fast
+wall_kits_parity_smoke fast
+door_local_parity_smoke fast
 land_bake_levels_smoke fast
 land_rings_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map own
+edge_faces_discovery_smoke fast
+side_run_facts_smoke fast
+side_run_facts_smoke fast
+cast_stance_smoke map own
+baked_fixture_smoke fast
 adapter_rule_smoke fast
 system_report_smoke fast
 safe_start_smoke fast
@@ -819,3 +826,13 @@ bed_stingers_smoke fast
 warm_pick_smoke fast
 model_levels_smoke fast
 room_build_readback_smoke fast
+secret_owner_smoke fast
+way_kind_rules_smoke fast
+shipped_fonts_smoke fast
+main_thread_waits_smoke fast
+fight_sounds_smoke map
+spell_shots_smoke map
+step_sounds_smoke map
+room_acoustics_smoke map
+ui_sounds_smoke map
+way_kit_places_smoke map

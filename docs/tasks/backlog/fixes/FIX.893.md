@@ -22,7 +22,7 @@ mume:11103264 `local` at 243.1, FIX.117 (a): "in the inn's own frame from the ea
 the porch and round door of the inn's model"). Likely the cell the frame moved off is left with no ground drawn over it, and the backdrop
 (or the land cut for the frame) shows its colour. To be found from the drawn nodes, not guessed.
 
-Fact and owner: `land.plate_cut` (docs/contracts/facts.json): GroundHeight.plate_rect() / plate_rects() (src/shared/map/height/ground_height.gd);
+Fact and owner: `land.plate_cut` (docs/contracts/facts.json): GroundHeight.plate_rect() / plate_rects() (bake/ground/ground_height.gd);
 the land's cut reads it (Caves' land-cut owner, wiring pending).
 
 ## Acceptance

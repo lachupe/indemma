@@ -44,13 +44,13 @@ static func fixture(t, view: MapRoomView) -> void:
 ## thing of a kind with an `on_top` form whose host stood stands ON it, read from the drawn nodes: its holder marked `on`, its middle
 ## within the host's top, its foot at the top's height, no piece of it hung. The registry row prop.on's drawn check.
 static func on_map(t, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var kinds: Dictionary = RoomProps.kinds()
+	var kinds: Dictionary = PropNames.kinds()
 	var rooms: int = 0
 	var stood: int = 0
 	for id: String in catalogue.rooms:
 		var asked: Array[Dictionary] = []
 		for item: Dictionary in overlay.room_items(catalogue, id, false):
-			if item.has("on") and not item.has("at") and (kinds.get(RoomProps.kind_of(str(item["prop"])), {}) as Dictionary).get("on_top") is Dictionary:
+			if item.has("on") and not item.has("at") and (kinds.get(PropNames.kind_of(str(item["prop"])), {}) as Dictionary).get("on_top") is Dictionary:
 				asked.append(item)
 		if asked.is_empty():
 			continue
@@ -74,8 +74,8 @@ static func on_map(t, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var top: AABB = host.transform * MapProps.extent_of(host)
 			var box: AABB = guest.transform * MapProps.extent_of(guest)
 			var middle: Vector3 = box.get_center()
-			var fits: bool = top.size.x >= 2.0 * float((kinds[RoomProps.kind_of(str(item["prop"]))]["on_top"] as Dictionary).get("footprint", 0.2)) \
-				and top.size.z >= 2.0 * float((kinds[RoomProps.kind_of(str(item["prop"]))]["on_top"] as Dictionary).get("footprint", 0.2))
+			var fits: bool = top.size.x >= 2.0 * float((kinds[PropNames.kind_of(str(item["prop"]))]["on_top"] as Dictionary).get("footprint", 0.2)) \
+				and top.size.z >= 2.0 * float((kinds[PropNames.kind_of(str(item["prop"]))]["on_top"] as Dictionary).get("footprint", 0.2))
 			if not fits:
 				continue      # a top too small: placed as its kind is (MapProps.top_slot())
 			stood += 1

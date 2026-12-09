@@ -1,0 +1,362 @@
+"""Room facts in Python (bake/room_facts/, bake/transform_rooms.py) on a made-up map: the rules (one sky, one maze, the water bodies, a
+room's reads), and the step on the piece store: an edit run on the base store == the cold run of the edited map, byte for byte, and one
+worker == twelve.
+
+    python3 -m unittest tests.test_room_facts
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest import mock
+from xml.sax.saxutils import escape, quoteattr
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+from bake import transform, transform_rooms  # noqa: E402
+from bake.room_facts import overlay as overlay_mod, reads  # noqa: E402
+from bake.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_facts.layout import Layout  # noqa: E402
+from bake.room_facts.overlay import Overlay  # noqa: E402
+from bake.room_facts.people import People  # noqa: E402
+from bake.room_facts.world import World  # noqa: E402
+from bake.store import Store  # noqa: E402
+from tests import way_kinds  # noqa: E402
+
+QUIET = lambda *a, **k: None    # noqa: E731
+OFFSETS = ((-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0))
+AROUND = [(x, y) for y in (-1, 0, 1) for x in (-1, 0, 1) if (x, y) != (0, 0)]
+
+# id: [server, name, area, terrain, (x, y, z), {dir: [targets]}, {dir: [flags]}, description]
+BASE = {
+    1: ["101", "A Dark Tunnel", "Moria", "TUNNEL", (0, 0, 0), {"east": [2]}, {}, "Rough rock walls close in."],
+    2: ["102", "A Cold Pool", "Moria", "WATER", (1, 0, 0), {"west": [1], "east": [3]}, {}, "Black water fills the cave."],
+    3: ["103", "Another Tunnel", "Moria", "TUNNEL", (2, 0, 0), {"west": [2]}, {}, "The tunnel goes on."],
+    4: ["104", "Twisty Passages", "Moria", "CITY", (0, 5, 0), {"north": [5], "up": [6]}, {"up": ["RANDOM"]}, "All alike."],
+    5: ["105", "Twisty Passages", "Moria", "CITY", (0, 6, 0), {"south": [4]}, {}, "All alike."],
+    6: ["106", "A Ledge", "Moria", "MOUNTAINS", (0, 5, 1), {"down": [4]}, {}, "A narrow ledge."],
+    7: ["107", "Under the Old Oak", "Bree", "FOREST", (40, 0, 0), {"up": [8]}, {}, "A huge oak stands here."],
+    8: ["108", "In the Branches", "Bree", "FOREST", (40, 0, 1), {"down": [7]}, {}, "High in the branches of the oak."],
+    9: ["109", "A Small Shop", "Bree", "INDOORS", (41, 0, 0), {"west": [7]}, {}, "A cosy shop."],
+}
+
+
+WRITTEN_WORLD = ""
+
+
+def edited():
+    rooms = {k: list(v) for k, v in BASE.items()}
+    rooms[9][5] = {"west": [7], "north": [10]}
+    rooms[10] = ["110", "A Back Room", "Bree", "INDOORS", (41, 1, 0), {"south": [9]}, {}, "Dusty shelves."]
+    return rooms
+
+
+def write_map(folder, rooms):
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', '<map type="mmapper2xml" version="1.0.0">']
+    for rid, (server, name, area, terrain, (x, y, z), exits, flags, said) in sorted(rooms.items()):
+        out.append('    <room id="%d" server_id="%s" name=%s>' % (rid, server, quoteattr(name)))
+        out.append("        <area>%s</area>\n        <terrain>%s</terrain>" % (escape(area), terrain))
+        out.append("        <description>%s</description>" % escape(said))
+        out.append('        <coord x="%d" y="%d" z="%d"/>' % (x, y, z))
+        for d, targets in exits.items():
+            flagged = "".join("<exitflag>%s</exitflag>" % f for f in flags.get(d, ()))
+            out.append('        <exit dir="%s">%s%s</exit>' % (d, flagged, "".join("<to>%d</to>" % t for t in targets)))
+        out.append("    </room>")
+    out.append("</map>")
+    with open(folder + ".xml", "w", encoding="utf-8") as handle:
+        handle.write("\n".join(out) + "\n")
+    import map_import
+    map_import.fresh_seed(folder + ".xml", folder)
+
+
+def write_project(folder, trees=()):
+    for rel in overlay_mod.DEFAULTS:
+        path = os.path.join(folder, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        doc = {"schema": 4, "world": "mume"}
+        if rel == overlay_mod.FOUND:
+            doc.update(found={}, spaces={}, rooms={}, facts={"aloft": list(trees)})
+        if rel.endswith(".gz"):
+            import gzip
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                json.dump(doc, handle)
+        else:
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(doc, handle)
+    readings = os.path.join(folder, "data/world/readings")
+    os.makedirs(readings, exist_ok=True)
+    open(os.path.join(readings, "r.jsonl"), "w").close()
+    regions = os.path.join(folder, "data/overlays/regions.json")
+    with open(regions, "w", encoding="utf-8") as handle:
+        json.dump({"schema": 4, "world": "mume", "areas": {"Bree": {"region": "bree"}, "Moria": {"region": "moria"}}}, handle)
+
+
+def layout_views(catalogue):
+    views = {}
+    for rid, room in catalogue.rooms.items():
+        x, y, z = room["coord"]
+        beside = [list(catalogue.cells.get((x + dx, y + dy, z), ())) for dx, dy, _ in OFFSETS]
+        steps = {}
+        for direction in room["exits"]:
+            for target in catalogue.targets(rid, direction):
+                tx, ty, tz = catalogue.rooms[target]["coord"]
+                side = ("west", "north", "east", "south").index(direction) if direction in ("west", "north", "east", "south") else -1
+                adjacent = target in beside[side] if side >= 0 else (tx, ty) == (x, y) and tz - z == (1 if direction == "up" else -1)
+                steps.setdefault(direction, {})[target] = {"adjacent": adjacent, "rise": 3.0 * (tz - z)}
+        views[catalogue.keys[rid]] = {"frame": WRITTEN_WORLD, "space": WRITTEN_WORLD, "family": "", "walls": "", "parents": [], "group": WRITTEN_WORLD,
+                                      "cell": [x, y, z], "centre": [x, y], "size": [1, 1], "scale": 1.0, "realised": False, "floor": 0.0,
+                                      "beside": beside, "around": [list(catalogue.cells.get((x + a, y + b, z), ())) for a, b in AROUND],
+                                      "side_door": [False] * 4, "door_only": [""] * 4, "outer_portal": [""] * 4,
+                                      "inner_footprint": [False] * 4, "side_models": [], "incoming": [], "steps": steps, "paths": [],
+                                      "under": [], "level": [], "deck_over": "", "under_bridge": "", "river_under": "", "deck_banks": [],
+                                      "flow": [0.0, 0.0], "by_cell": True, "edge_rooms": [[list(b)] for b in beside],
+                                      "cell_rooms": [rid if (a, b) == (0, 0) else next(iter(catalogue.cells.get((x + a, y - b, z), [""])))
+                                                     for b in (-1, 0, 1) for a in (-1, 0, 1)], "ways": way_kinds.of_exits(room["exits"])}
+    views["meta"] = {"paths_drawn": True}
+    return views
+
+
+def world(folder):
+    catalogue = Catalogue.read(os.path.join(folder, "map"))
+    views = layout_views(catalogue)
+    views.pop("meta")
+    layout = Layout({catalogue.ids[k]: v for k, v in views.items()})
+    w = World(catalogue, Overlay.load(catalogue, os.path.join(folder, "project")), People({}), layout)
+    w.prepare()
+    return w
+
+
+def put_layout(store, map_path):
+    catalogue = Catalogue.read(map_path)
+    with store.tx() as tx:
+        views = layout_views(catalogue)
+        for key in list(tx.keys("layout_room")):
+            if key not in views:
+                tx.remove("layout_room", key, "layout_rooms")
+        for key, view in views.items():
+            tx.put("layout_room", key, view, "layout_rooms")
+
+
+def run_rooms(store_path, map_path, project, out):
+    transform_rooms.RUN.update(map=map_path)
+    store = Store(store_path)
+    try:
+        put_layout(store, map_path)
+        return transform.run(transform_rooms, store, map_path, out, os.path.join(project, "data/world/readings"), project, say=QUIET)
+    finally:
+        store.close()
+
+
+class Rules(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="room_facts_")
+        write_map(os.path.join(cls.tmp, "map"), BASE)
+        mapped = Catalogue.read(os.path.join(cls.tmp, "map"))
+        write_project(os.path.join(cls.tmp, "project"), [mapped.keys["8"]])
+        cls.w = world(cls.tmp)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_a_room_of_the_world_is_at_no_edge_of_a_space(self):
+        from bake.sides import boundary
+        for rid in self.w.catalogue.rooms:
+            for side in range(4):
+                self.assertFalse(boundary.edge_of_space(self.w, rid, side), "%s side %d" % (rid, side))
+
+    def test_caves_are_underground(self):
+        self.assertEqual(self.w.sky.sky("1"), "underground")
+        self.assertTrue(self.w.sky.indoor("1"))
+
+    def test_water_walled_by_rock_is_sunless(self):
+        self.assertEqual(self.w.sky.sky("2"), "underground")
+
+    def test_a_water_room_whose_sky_is_stated_or_sunlit_starts_no_water_body(self):
+        rooms = {
+            21: ["121", "A Fast River", "Moria", "WATER", (0, 0, 0), {"east": [22], "north": [23]}, {}, "The river runs fast."],
+            22: ["122", "A Wild River", "Moria", "WATER", (1, 0, 0), {"west": [21]}, {}, "The river runs wild."],
+            23: ["123", "A Rocky Passage", "Moria", "WATER", (0, 1, 0), {"south": [21], "west": [24]}, {}, "Water fills the passage."],
+            24: ["124", "A Ford", "Moria", "WATER", (-1, 1, 0), {"west": [25]}, {}, "A ford."],
+            25: ["125", "A Meadow", "Moria", "FIELD", (-2, 1, 0), {"east": [24]}, {}, "Grass."],
+        }
+        for stated, sundeath in (({"sky": "underground"}, ""), ({}, "SUNDEATH")):
+            tmp = tempfile.mkdtemp(prefix="room_facts_water_")
+            try:
+                write_map(os.path.join(tmp, "map"), rooms)
+                write_project(os.path.join(tmp, "project"))
+                catalogue = Catalogue.read(os.path.join(tmp, "map"))
+                views = layout_views(catalogue)
+                views.pop("meta")
+                overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+                if stated:
+                    overlay.data["rooms"]["23"] = dict(stated)
+                if sundeath:
+                    catalogue.rooms["23"]["fields"]["sundeath"] = [sundeath]
+                w = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+                w.prepare()
+                lone = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+                lone.sky._water = {}
+                lone.sky._fill_water("21")
+                for rid in ("21", "22"):
+                    self.assertEqual(w.sky.sunless_water(rid), lone.sky._water[rid], (rid, stated, sundeath))
+                self.assertFalse(w.sky.sunless_water("23"))
+                self.assertFalse(w.sky.sunless_water("24"))
+                self.assertTrue(w.sky.asks_water("21"))
+                self.assertFalse(w.sky.asks_water("23"))
+                self.assertFalse(w.sky.asks_water("25"))
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_a_random_exit_up_seeds_a_maze_and_spreads_to_namesakes(self):
+        self.assertTrue(self.w.maze.is_maze("4"))
+        self.assertFalse(self.w.maze.is_maze("7"))
+
+    def test_a_room_the_found_layer_puts_up_a_tree_stands_aloft(self):
+        from bake.room_facts import presentation
+        self.assertTrue(presentation.stands_aloft(self.w, "8"))
+        self.assertFalse(presentation.stands_aloft(self.w, "7"))
+
+    def test_a_rooms_reads_hold_what_its_rules_looked_at(self):
+        from bake.room_facts import facts
+        reads.begin()
+        facts.room_of(self.w, "2")
+        found = reads.end()
+        self.assertTrue({"1", "2", "3"} <= found)
+
+    def test_a_secret_door_is_hidden_until_found_and_its_way_crosses_inside_the_side(self):
+        from bake.sides import side_records
+        w = world(self.tmp)
+        west = w.catalogue.rooms["9"]["exits"]["west"]
+        west["flags"] = list(west["flags"]) + ["DOOR"]
+        west["door_flags"] = ["HIDDEN"]
+        held = side_records.side_records(w, "9")
+        self.assertEqual(held["found"][0]["targets"], ["7"])
+        self.assertEqual(held["found"][0]["partner"], "7")
+        self.assertEqual(held["hidden"][0]["targets"], [])
+        self.assertEqual(held["secrets"][0], [["9", "west"]])
+        for side, record in list(enumerate(held["found"])) + list(enumerate(held["hidden"])):
+            middle = 0.0 if side % 2 == 0 else 41.0
+            self.assertTrue(middle - 0.5 <= record["along"] <= middle + 0.5)
+
+    def test_every_room_knows_the_water_under_its_cell_and_a_bridge_is_baked_once(self):
+        from bake.room_facts import facts
+        rooms = {
+            31: ["131", "On the Bridge", "Tharbad", "CITY", (0, 0, 0), {"down": [32]}, {}, "A stone bridge."],
+            32: ["132", "Under the Bridge", "Tharbad", "WATER", (0, 0, -1), {"up": [31]}, {}, "The river runs under the bridge."],
+            33: ["133", "The Stable", "Tharbad", "CITY", (1, 0, 0), {}, {}, "A big stable."],
+            34: ["134", "The Greyflood", "Tharbad", "WATER", (1, 0, -1), {}, {}, "The river."],
+            35: ["135", "Main Street", "Tharbad", "CITY", (2, 0, 0), {}, {}, "A street."],
+        }
+        tmp = tempfile.mkdtemp(prefix="room_facts_bridge_")
+        try:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            for over, under in (("31", "32"), ("33", "34")):
+                views[catalogue.keys[over]]["under"] = [under]
+            overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+            overlay.data["rooms"]["31"] = {"add": ["bridge:stone@north"]}
+            w = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            held = {rid: facts.room_of(w, rid) for rid in ("31", "33", "35")}
+            self.assertTrue(held["31"]["bridge"])
+            self.assertEqual(held["31"]["water_under"], "32")
+            self.assertFalse(held["33"]["bridge"])
+            self.assertEqual(held["33"]["water_under"], "34")
+            self.assertEqual(held["35"]["water_under"], "")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_memo_gives_its_reads_again(self):
+        from bake.room_facts import facts
+        reads.begin()
+        facts.room_of(self.w, "1")
+        first = reads.end()
+        reads.begin()
+        facts.room_of(self.w, "1")
+        again = reads.end()
+        self.assertEqual(first, again)
+
+
+class SpaceRooms(unittest.TestCase):
+    def test_a_space_lists_every_room_in_godots_string_order_whatever_its_ids(self):
+        rooms = {rid: {"space": "hall", "family": "house"} for rid in ("10", "C", "9", "B2", "100")}
+        rooms["7"] = {"space": Layout.WORLD}
+        layout = Layout(rooms)
+        self.assertEqual(layout.space_rooms("hall"), sorted(r for r in rooms if r != "7"))
+        self.assertEqual(layout.space_rooms(Layout.WORLD), ["7"])
+        self.assertEqual(layout.family_of("hall"), "house")
+
+
+class Step(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="room_facts_step_")
+        write_project(os.path.join(self.tmp, "project"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def bytes_of(self, path):
+        with open(path, "rb") as handle:
+            return handle.read()
+
+    def test_an_edit_on_the_base_store_is_the_cold_run(self):
+        base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")
+        write_map(base, BASE)
+        write_map(edit, edited())
+        project = os.path.join(self.tmp, "project")
+        store = os.path.join(self.tmp, "store.sqlite")
+        run_rooms(store, base, project, os.path.join(self.tmp, "a", "rooms.json.gz"))
+        counts = run_rooms(store, edit, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
+        cold = os.path.join(self.tmp, "cold.sqlite")
+        run_rooms(cold, edit, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
+        self.assertLessEqual(counts["woken"], 4)
+        self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", "rooms.json.gz")), self.bytes_of(os.path.join(self.tmp, "c", "rooms.json.gz")))
+
+    def test_an_edit_of_one_room_of_the_world_does_not_wake_the_world(self):
+        rooms = {k: list(v) for k, v in BASE.items()}
+        rooms[9][7] = "A cosy shop with a new sign."
+        base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")
+        write_map(base, BASE)
+        write_map(edit, rooms)
+        project = os.path.join(self.tmp, "project")
+        store = os.path.join(self.tmp, "store.sqlite")
+        run_rooms(store, base, project, os.path.join(self.tmp, "a", "rooms.json.gz"))
+        counts = run_rooms(store, edit, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
+        self.assertLess(counts["woken"], len(BASE) // 2)
+
+    def test_an_edit_reaching_far_is_the_cold_run(self):
+        rooms = edited()
+        rooms[3][3] = "CITY"
+        rooms[6][1] = "Twisty Passages"
+        base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")
+        write_map(base, BASE)
+        write_map(edit, rooms)
+        project = os.path.join(self.tmp, "project")
+        store = os.path.join(self.tmp, "store.sqlite")
+        run_rooms(store, base, project, os.path.join(self.tmp, "a", "rooms.json.gz"))
+        run_rooms(store, edit, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
+        run_rooms(os.path.join(self.tmp, "cold.sqlite"), edit, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
+        self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", "rooms.json.gz")), self.bytes_of(os.path.join(self.tmp, "c", "rooms.json.gz")))
+
+    def test_one_worker_and_twelve_make_the_same_bytes(self):
+        base = os.path.join(self.tmp, "base")
+        write_map(base, BASE)
+        project = os.path.join(self.tmp, "project")
+        made = []
+        for n in ("1", "12"):
+            with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": n}), mock.patch("bake.piece_runner.MIN_KEYS", 1):
+                out = os.path.join(self.tmp, n, "rooms.json.gz")
+                run_rooms(os.path.join(self.tmp, n + ".sqlite"), base, project, out)
+                made.append(self.bytes_of(out))
+        self.assertEqual(made[0], made[1])
+
+
+if __name__ == "__main__":
+    unittest.main()

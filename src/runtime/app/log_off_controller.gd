@@ -64,7 +64,7 @@ func at_inn() -> bool:
 	var here: String = ports.body_view.body_room
 	var catalogue: MapCatalogue = ports.map.catalogue()
 	if catalogue != null and not ports.map.loading() and catalogue.rooms.has(here) \
-			and "innkeeper" in MapPresentation.keeper_roles(catalogue, here):
+			and "innkeeper" in BakedRooms.ids(catalogue, here, "keepers"):
 		return true
 	var keepers: Contexts.NotableMobsScript = ports.ui.keepers()
 	return keepers != null and not keepers.keeper_of("innkeeper").is_empty()

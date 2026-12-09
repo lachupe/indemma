@@ -160,7 +160,7 @@ static func build(sources: Sources, id: String) -> Dictionary:
 		sections.append(nature(sources, id))
 		sections.append(features(sources, id))
 		sections.append(exits(sources, id))
-		sections.append(RoomNotesLines.section(RoomNotes.of(str(result["key"]))))
+		sections.append(RoomNotesLines.section(RoomNotes.of(catalogue, str(result["key"]))))
 		sections.append(text_section("Note", "Note", catalogue.field(id, "note"), "MMapper"))
 		sections.append(text_section("Description", "Text", catalogue.field(id, "description"), "MMapper"))
 		sections.append(text_section("Contents", "Saved", catalogue.field(id, "contents"), "MMapper"))
@@ -296,9 +296,9 @@ static func layout_of(sources: Sources) -> MapLayout:
 
 static func sky_word(sky: String) -> String:
 	match sky:
-		RoomSky.OPEN: return "open sky"
-		RoomSky.ROOFED: return "roofed"
-		RoomSky.UNDERGROUND: return "underground (rock)"
+		BakedRooms.OPEN: return "open sky"
+		BakedRooms.ROOFED: return "roofed"
+		BakedRooms.UNDERGROUND: return "underground (rock)"
 	return sky
 
 # --- General ----------------------------------------------------------------------------------------------------------
@@ -322,7 +322,7 @@ static func nature(sources: Sources, id: String) -> Dictionary:
 	var terrain: String = catalogue.field(id, "terrain")
 	add(found, "Terrain", terrain.capitalize(), "MMapper", "terrain " + terrain if not terrain.is_empty() else "")
 	if sources.overlay != null:
-		var sky: String = RoomSky.look_sky_of(catalogue, sources.overlay, id)
+		var sky: String = BakedRooms.look_sky(catalogue, id)
 		add(found, "Sky", sky_word(sky), "SkyRule")
 	for field: String in NATURE_WORDS:
 		var flag: String = catalogue.field(id, field)
@@ -343,10 +343,10 @@ static func features(sources: Sources, id: String) -> Dictionary:
 	for flag: Variant in fields.get("mobflag", []):
 		mobs.append(flag_word(str(flag), MOB_WORDS))
 	add(found, "Who and what", ", ".join(mobs), "MMapper mob flags", JSON.stringify(fields.get("mobflag", [])))
-	add(found, "Services", MapPresentation.services(catalogue, id), "MapPresentation.services")
-	var guild: String = MapPresentation.guild_kind(catalogue, id)
+	add(found, "Services", PackedStringArray(BakedRooms.ids(catalogue, id, "services")), "MapPresentation.services")
+	var guild: String = BakedRooms.word(catalogue, id, "guild")
 	add(found, "Guild", guild, "MapPresentation.guild_kind", "from the guild flags, else the name and saved contents" if not guild.is_empty() else "")
-	add(found, "Keepers", ", ".join(MapPresentation.keeper_roles(catalogue, id)), "MapPresentation.keeper_roles")
+	add(found, "Keepers", ", ".join(BakedRooms.ids(catalogue, id, "keepers")), "MapPresentation.keeper_roles")
 	return found
 
 static func exits(sources: Sources, id: String) -> Dictionary:
@@ -360,7 +360,7 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 		return (ORDER.find(a) if a in ORDER else 99) < (ORDER.find(b) if b in ORDER else 99))
 	for direction: String in directions:
 		var entry: Dictionary = shown[direction]
-		if not MapPresentation.visible_exit(entry) and ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+		if not BakedRooms.visible(catalogue, id, direction) and ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
 			continue
 		var parts: PackedStringArray = []
 		var whys: PackedStringArray = []
@@ -371,18 +371,18 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 		parts.append("→ " + (", ".join(names) if not names.is_empty() else "unknown"))
 		var flags: Array = entry.get("flags", [])
 		if "DOOR" in flags:
-			var door: String = MapPresentation.door_name(catalogue, id, direction)
+			var door: String = KnownExits.door_name(catalogue, id, direction)
 			var state: String = ""
 			if sources.door_state != null and id == sources.body_room:
 				state = ", open" if sources.door_state.is_open(DoorStateScript.key_of(catalogue, id), direction) else ", shut"
 			parts.append("door%s%s" % [" \"" + door + "\"" if not door.is_empty() else "", state])
 			if not (entry.get("door_flags", []) as Array).is_empty():
 				whys.append("door flags " + JSON.stringify(entry["door_flags"]))
-		var words: PackedStringArray = MapPresentation.exit_flag_words(catalogue, id, direction)
+		var words: PackedStringArray = ExitSigns.flag_words(catalogue, id, direction)
 		if not words.is_empty():
 			parts.append(", ".join(words))
 		if sources.overlay != null:
-			var road: Dictionary = MapPresentation.road(catalogue, sources.overlay, id, direction)
+			var road: Dictionary = KnownExits.road(catalogue, id, direction)
 			if not road.is_empty():
 				parts.append(str(road.get("classification", "road")))
 		whys.append("exit flags " + JSON.stringify(flags))
@@ -410,7 +410,7 @@ static func where(sources: Sources, id: String) -> Dictionary:
 static func who(sources: Sources, id: String) -> Dictionary:
 	var catalogue: MapCatalogue = sources.catalogue
 	var found: Dictionary = section("Who is here", false)
-	add(found, "Keepers", ", ".join(MapPresentation.keeper_roles(catalogue, id)), "MMapper mob flags")
+	add(found, "Keepers", ", ".join(BakedRooms.ids(catalogue, id, "keepers")), "MMapper mob flags")
 	add(found, "Map marks", ", ".join(catalogue.marks_of(id)), "MMapper MOB infomarks")
 	var key: String = OverlayKeys.stable_key(catalogue, id)
 	var notable: PackedStringArray = []
@@ -438,9 +438,9 @@ static func who(sources: Sources, id: String) -> Dictionary:
 	return found
 
 static func discovery(sources: Sources, id: String) -> Dictionary:
-	var policy: DiscoveryPolicy = sources.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(sources.catalogue)
 	var found: Dictionary = section("Discovery", false)
-	if policy == null or not policy.enabled:
+	if not policy.enabled:
 		return found
 	add(found, "Visited", policy.visited.has(id), "profile")
 	add(found, "Seen", policy.seen.has(id), "profile")
@@ -514,9 +514,9 @@ static func height(sources: Sources, id: String) -> Dictionary:
 			add(found, label, float(steps[label]), "MapLayout")
 	if layout.is_bridge(id):
 		add(found, "Bridge", "deck over water at %.2f" % layout.deck_water(id), "MapLayout")
-	for climb: Dictionary in RoomFacts.climbs_of(layout, id):
+	for climb: Dictionary in LandRead.climbs_of(layout, id):
 		add(found, "Climb", "%s to %s, rise %.2f, side %s (%s)" % [str(climb["kind"]), str(climb["to"]), float(climb["rise"]),
-			MapPresentation.SIDES[clampi(int(climb["side"]), 0, 3)], str(climb["lay"])], "RoomFacts.climb_of",
+			BakedRooms.SIDES[clampi(int(climb["side"]), 0, 3)], str(climb["lay"])], "RoomFacts.climb_of",
 			("%s: %s" % [str(climb["by"]), str(climb["why"])]).strip_edges())
 	if sources.overlay != null and sources.overlay.room_entry(id).has("elevation"):
 		add(found, "Hand override", str(sources.overlay.room_entry(id)["elevation"]), "hand",
@@ -601,7 +601,7 @@ static func look(sources: Sources, id: String) -> Dictionary:
 	var overlay: MapOverlay = sources.overlay
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	add(found, "Region", overlay.region_of(catalogue, id), "overlay regions")
-	add(found, "Culture", "%s (%s)" % [PlacePeople.of(catalogue, id), PlacePeople.by(catalogue, id)] if not PlacePeople.of(catalogue, id).is_empty() else "",
+	add(found, "Culture", "%s (%s)" % [BakedRooms.word(catalogue, id, "people"), BakedRooms.word(catalogue, id, "people_by")] if not BakedRooms.word(catalogue, id, "people").is_empty() else "",
 		"people.json (bake/folk.py)", "who built the room, and the level of the people step's chain that named them")
 	add(found, "Masonry", str(patch.get("masonry", "")) + (" (hewn)" if bool(patch.get("hewn", false)) else ""), "MaterialRule / overlay")
 	add(found, "Wall kit", patch.get("wall_kit", ""), "WallKitRule")
@@ -620,8 +620,8 @@ static func look(sources: Sources, id: String) -> Dictionary:
 		if value is Dictionary:
 			why = str((value as Dictionary).get("evidence", ""))
 		add(found, field.capitalize(), value, "overlay " + field, why)
-	var sky: String = RoomSky.sky_of(catalogue, overlay, id)
-	var look_sky: String = RoomSky.look_sky_of(catalogue, overlay, id)
+	var sky: String = BakedRooms.sky(catalogue, id)
+	var look_sky: String = BakedRooms.look_sky(catalogue, id)
 	var rule: String = "overlay look_sky" if patch.has("look_sky") else "overlay sky" if patch.has("sky") else "SkyRule"
 	add(found, "Sky", sky_word(sky) + (" (drawn %s)" % sky_word(look_sky) if look_sky != sky else ""), rule)
 	var gloom: float = MapLighting.gloom_of(catalogue, overlay, id)
@@ -629,18 +629,18 @@ static func look(sources: Sources, id: String) -> Dictionary:
 		add(found, "Gloom", gloom, "overlay gloom")
 	var edges: PackedStringArray = []
 	for side: int in range(4):
-		if MapPresentation.sea_cliff(catalogue, overlay, id, side):
-			edges.append(MapPresentation.SIDES[side] + " cliff")
-		elif MapPresentation.sea_edge(catalogue, overlay, id, side):
-			edges.append(MapPresentation.SIDES[side] + " sea")
+		if BakedRooms.on_side(catalogue, id, "sea_cliff", side):
+			edges.append(BakedRooms.SIDES[side] + " cliff")
+		elif BakedRooms.on_side(catalogue, id, "sea_edge", side):
+			edges.append(BakedRooms.SIDES[side] + " sea")
 	add(found, "Sea sides", ", ".join(edges), "hand sea list")
-	add(found, "Indoor", MapPresentation.is_indoor(catalogue, overlay, id), "MapPresentation.is_indoor")
+	add(found, "Indoor", BakedRooms.indoor(catalogue, id), "MapPresentation.is_indoor")
 	var view: MapRoomView = sources.window.view_of(id) if sources.window != null else null
 	if view != null and is_instance_valid(view):
 		var caves: PackedStringArray = []
 		for side: int in range(mini(4, view.cave_sides.size())):
 			if not view.cave_sides[side].is_empty():
-				caves.append("%s %s" % [MapPresentation.SIDES[side], view.cave_sides[side]])
+				caves.append("%s %s" % [BakedRooms.SIDES[side], view.cave_sides[side]])
 		add(found, "Cave sides", ", ".join(caves), "built view")
 		if view.bridge:
 			add(found, "Bridge", "deck" if layout_of(sources).is_deck(id) else "bridge", "built view")
@@ -680,9 +680,9 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 	var room_exits: Dictionary = catalogue.rooms[id].get("exits", {})
 	if sources.overlay != null:
 		for direction: String in ["up", "down"]:
-			if not room_exits.has(direction) or not MapPresentation.visible_exit(room_exits[direction]):
+			if not room_exits.has(direction) or not BakedRooms.visible(catalogue, id, direction):
 				continue
-			var way: Dictionary = RoomWays.way_of(catalogue, sources.overlay, id, direction)
+			var way: Dictionary = BakedRooms.exit_value(catalogue, id, direction, "way") as Dictionary
 			add(found, "Way " + direction, "%s (%s)" % [str(way.get("kind", "")), str(way.get("material", ""))],
 				str(way.get("origin", "")), str(way.get("evidence", "")))
 	if sources.window != null and sources.window.exit_lines != null:
@@ -691,22 +691,21 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 				add(found, "Arrow " + str(jump["direction"]), "to %s%s" % [str(jump["to"]), " (fall)" if bool(jump.get("fall", false)) else ""],
 					"ExitLines", "the rooms do not touch where the layout stands them, so the exit is drawn as an arrow")
 	if sources.overlay != null:
-		var roads: Dictionary = MapPresentation.roads(catalogue, sources.overlay, id)
+		var roads: Dictionary = KnownExits.roads(catalogue, id)
 		for direction: Variant in roads:
 			add(found, "Road " + str(direction), roads[direction], "MapPresentation.roads")
 		for side: int in range(4):
-			var entry: Dictionary = MapPresentation.door_entry(catalogue, id, side, sources.overlay)
+			var entry: Dictionary = KnownExits.entry_on(catalogue, id, side)
 			if not entry.is_empty():
-				# The edge's door, as both rooms' builders read it (EdgeWays.door_on(), FEAT.141 package 2).
-				var door: Dictionary = EdgeWays.door_on(catalogue, sources.overlay, id, side, layout_of(sources))
+				var door: Dictionary = BakedEdges.door_on(catalogue, id, side)
 				var look: String = "%s %s" % [str(door.get("leaf", "unbaked")), str(door.get("material", ""))] if door.has("leaf") else "unbaked (no record: a plain plank)"
 				var by: Variant = door.get("by", {})
-				add(found, "Door " + MapPresentation.SIDES[side], look.strip_edges(), "EdgeWays.door_on",
-					"the bake's record (DoorLook) of the name \"%s\": %s" % [str(door.get("named", "")), str(by)] if not door.is_empty() else "")
+				add(found, "Door " + BakedRooms.SIDES[side], look.strip_edges(), "BakedEdges.door_on",
+					"the bake's record of the name \"%s\": %s" % [str(door.get("named", "")), str(by)] if not door.is_empty() else "")
 				# A door of growth: how it is drawn (GrowthDoorway, FIX.247), as the bake wrote it.
 				if door.has("growth") and not (door["growth"] as Dictionary).is_empty():
 					var growth: Dictionary = door["growth"]
-					add(found, "Door %s growth" % MapPresentation.SIDES[side], "%s%s%s" % [growth.get("style", ""),
+					add(found, "Door %s growth" % BakedRooms.SIDES[side], "%s%s%s" % [growth.get("style", ""),
 						"" if float(growth.get("tall", 1.0)) == 1.0 else ", %s" % ("tall" if float(growth.get("tall", 1.0)) > 1.0 else "thin"),
 						", thorny" if bool(growth.get("thorny", false)) else ""], "from the bake", str(growth.get("evidence", "")))
 	return found
@@ -718,7 +717,9 @@ static func edges(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Edges", true)
 	if sources.overlay == null or sources.catalogue.layout == null:
 		return found
-	var owner: EdgeWays = EdgeWays.of(sources.catalogue, sources.overlay)
+	var owner: BakedEdges = BakedEdges.of(sources.catalogue)
+	if owner == null:
+		return found
 	var records: Dictionary[String, EdgeWay] = owner.of_room(id)
 	for direction: String in ORDER:
 		if not records.has(direction):
@@ -745,7 +746,7 @@ static func edges(sources: Sources, id: String) -> Dictionary:
 		if edge.one_way:
 			parts.append("one way (%s, from %s)%s" % [edge.one_way_kind, edge.a if edge.high_face == "a" else edge.b,
 				": \"%s\"" % edge.cue.left(80) if not edge.cue.is_empty() else ""])
-		add(found, "Edge " + direction, ", ".join(parts), "EdgeWays", "%s %s: %s" % [edge.key, edge.class_pair, JSON.stringify(edge.evidence)])
+		add(found, "Edge " + direction, ", ".join(parts), "BakedEdges", "%s %s" % [edge.key, edge.class_pair])
 	return found
 
 static func edge_closure_word(closure: Dictionary, path: String) -> String:

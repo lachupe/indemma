@@ -11,7 +11,7 @@ static func deck_look(front: Dictionary) -> String:
 	# A vessel's deck (TODO FIX.77): planks from side to side of the cell on a hull, no pilings. A ferry's (`hull`
 	# "ferry", TODO FIX.113, the user's answer of 2026-10-15): a small hull in the river's channel with gangplanks to
 	# its banks, the water showing round it.
-	if str(front.get("kind", "")) == MapPresentation.VESSEL:
+	if str(front.get("kind", "")) == BakedRooms.VESSEL:
 		return "ferry_hull" if str(front.get("hull", "")) == "ferry" else "ship_deck"
 	match str(front.get("deck", "planks")):
 		"stone":
@@ -109,14 +109,14 @@ const BRIDGE_KINDS: Array[String] = ["bridge", "bridge_cross"]
 ## its exits along the ground, in the order of the sides; the first that names a material decides. Not where its own
 ## words speak of wood (OWN_WOOD).
 static func banks_look(catalogue: MapCatalogue, id: String) -> String:
-	if WordLists.rx("prop_looks.OWN_WOOD").search(MapPresentation.room_text(catalogue, id)) != null:
+	if WordLists.rx("prop_looks.OWN_WOOD").search(BakedRooms.word(catalogue, id, "text")) != null:
 		return ""
 	var pattern := WordLists.rx("prop_looks.BANKS_LOOK")
 	for direction: String in MapLayout.HORIZONTAL:
 		for bank: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if bank == id or not catalogue.rooms.has(bank):
 				continue
-			var found: RegExMatch = pattern.search(MapPresentation.room_text(catalogue, bank))
+			var found: RegExMatch = pattern.search(BakedRooms.word(catalogue, bank, "text"))
 			if found != null:
 				var said: String = found.get_string(1)
 				return said if said in ["stone", "marble", "rope", "log", "iron"] else ""
@@ -191,11 +191,11 @@ static func bridge_room(key: String) -> Dictionary:
 static func natural_bridge(catalogue: MapCatalogue, id: String) -> bool:
 	var pattern: RegEx = WordLists.rx("prop_looks.NATURAL_BRIDGE")
 	var not_rock: RegEx = WordLists.rx("prop_looks.NOT_ROCK_BRIDGE")
-	var texts: Array[String] = [MapPresentation.room_text(catalogue, id)]
+	var texts: Array[String] = [BakedRooms.word(catalogue, id, "text")]
 	for direction: String in ["west", "north", "east", "south", "up", "down"]:
 		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if other != id and catalogue.rooms.has(other):
-				texts.append(MapPresentation.room_text(catalogue, other))
+				texts.append(BakedRooms.word(catalogue, other, "text"))
 	for text: String in texts:
 		if pattern.search(text) != null and not_rock.search(text) == null:
 			return true

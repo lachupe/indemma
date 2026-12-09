@@ -21,7 +21,7 @@
      }
     }
    },
-   "evidence": "MAPEDIT.199 (the user, 2026-10-31, at On a Bridge 667: \"now that the bridge is narrower some UP and DOWN exits do not match anymore. This plank exit needs to be on the bridge body.\"): the way down (the hidden door \"plank\" to Under a Bridge 764) stood beside the deck, on the bank at its west edge, since the deck was narrowed to 7 of the room's 16 (FEAT.124, RoomWays.DECK_WIDTH); a hand's place for it puts its ladder on the deck body, 1.5 east of the room's middle and 4 south of it (the deck runs north-south, \"bridge@north\" in readings.json; the middle is the player's spot). Undo: drop this line"
+   "evidence": "MAPEDIT.199 (the user, 2026-10-31, at On a Bridge 667: \"now that the bridge is narrower some UP and DOWN exits do not match anymore. This plank exit needs to be on the bridge body.\"): the way down (the hidden door \"plank\" to Under a Bridge 764) stood beside the deck, on the bank at its west edge, since the deck was narrowed to 7 of the room's 16 (FEAT.124, WayShape.DECK_WIDTH); a hand's place for it puts its ladder on the deck body, 1.5 east of the room's middle and 4 south of it (the deck runs north-south, \"bridge@north\" in readings.json; the middle is the player's spot). Undo: drop this line"
   },
   {
    "room": "map:764",

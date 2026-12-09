@@ -14,7 +14,7 @@ owner: "unassigned"
 FIX.210's finding: since FIX.111 (082648103, night/places) the Treetop Enclave (110653) stands by hand a storey over the
 Dense Grove (110643) in the world frame. Standing on the enclave the window drew only that room (`views` 1,
 `lowest_storey` 1); the grove and the forest round it were put away into the cache's storey-0 entry, undrawn. Before
-FIX.111 both were drawn. Owned paths: `src/runtime/world/map_window.gd` (key_storey()), `src/shared/map/storeys.gd` (comment),
+FIX.111 both were drawn. Owned paths: `src/runtime/world/map_window.gd` (key_storey()), `bake/layout/storeys.gd` (comment),
 `tests/plans_late_smoke.gd`, the stair-pair finders of `tests/instance_cache_smoke.gd` and `tests/reach_preload_smoke.gd`.
 
 ## Acceptance

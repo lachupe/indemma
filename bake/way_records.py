@@ -24,6 +24,11 @@ through it (bake/cave_shell/ways.py seat()).
 The file is made of named sections; bake/steps/bake_ways.gd is its ONE writer ("ends": the ways up and down; FIX.794's side ways come as a
 section of their own through it). This module reads and adjusts the "ends" section and keeps any other. Nothing in Python decides where a way stands: the rules are
 GDScript, once (tests/test_way_records_contract.py).
+
+Its commands run from the project, as bake/release.sh runs them:
+
+    python3 -m bake.way_records shell-rooms --edges=FILE [--map=FILE] --out=FILE
+    python3 -m bake.way_records seat-ground --world=DIR --seated=FILE
 """
 from __future__ import annotations
 
@@ -32,6 +37,8 @@ import gzip
 import json
 import math
 import os
+
+from bake import side_frame, side_takers
 
 NAME = "ways.json.gz"
 SCHEMA = 1
@@ -69,6 +76,98 @@ def sides(doc):
     into ways.json.gz by bake/steps/bake_ways.gd); {} where it has none. The rows are read here, never decided: the windows the side stage keeps open (FIX.793 S3)."""
     section = doc.get("sides") if isinstance(doc, dict) else None
     return section.get("rows", {}) if isinstance(section, dict) else {}
+
+
+def is_framed(row):
+    """Whether side row `row` stands an object in its opening: a frame or a leaf."""
+    return str((row.get("frame") or {}).get("kind") or "none") != "none" or str((row.get("leaf") or {}).get("kind") or "none") != "none"
+
+
+def room_rows(doc):
+    """{room: [row key]} of the side rows (sides()): every row under each room a face of it names, in the keys' order. Made once a table for
+    the readers that ask a frame's rooms at a time (rows_of()): a scan of the whole table a frame was 600 scans of 41 000 rows."""
+    out = collections.defaultdict(list)
+    for key, row in sorted(sides(doc).items()):
+        for room in sorted({str(face.get("room")) for face in (row.get("faces") or {}).values()}):
+            out[room].append(key)
+    return dict(out)
+
+
+def rows_of(doc, rooms=None, index=None):
+    """[(row key, row)] of the side rows (sides()) in the keys' order: all of them, or with `rooms` the ones with a face in a room of `rooms`
+    (through `index`, room_rows(), where the caller holds it)."""
+    rows = sides(doc)
+    if rooms is None:
+        return sorted(rows.items())
+    index = room_rows(doc) if index is None else index
+    return [(key, rows[key]) for key in sorted({key for room in rooms for key in index.get(str(room), ())})]
+
+
+def side_rows(doc, rooms=None, index=None):
+    """[(row key, [face], is_framed())] of the side rows (rows_of()), in the keys' order: each way through a side once, with the faces of the
+    rooms it joins."""
+    return [(key, [face for _name, face in sorted((row.get("faces") or {}).items())], is_framed(row)) for key, row in rows_of(doc, rooms, index)]
+
+
+def framed_windows(doc, rooms, index=None):
+    """[(room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand an object in their opening: a frame
+    or a leaf (the side stage's window: {"at", "width", "height", "depth"} in the room's own frame). What the cave shell closes its rock
+    round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side."""
+    members, out = {str(k) for k in rooms}, []
+    for _key, row in rows_of(doc, members, index):
+        if not is_framed(row):
+            continue
+        for face in (row.get("faces") or {}).values():
+            window = face.get("window")
+            if str(face.get("room")) in members and isinstance(window, dict) and window.get("width"):
+                out.append((str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
+    return out
+
+
+def plain_windows(doc, rooms, index=None):
+    """[(row key, face, room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand nothing in their
+    opening (no frame, no leaf): where the cave shell's own hollow is the opening, its width the shell's (set_shell_windows())."""
+    members, out = {str(k) for k in rooms}, []
+    for key, row in rows_of(doc, members, index):
+        if is_framed(row):
+            continue
+        for name, face in sorted((row.get("faces") or {}).items()):
+            window = face.get("window")
+            if str(face.get("room")) in members and isinstance(window, dict):
+                out.append((key, name, str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
+    return out
+
+
+def set_shell_windows(doc, widths):
+    """The cave shell's openings written into the side rows: {(row key, face): width} (plain_windows(): a face with nothing in its opening on
+    a shell room), each face's window that wide; the shell is the one writer of a plain window's width on its rooms. The number written."""
+    rows = sides(doc)
+    written = 0
+    for (key, name), width in sorted(widths.items()):
+        face = ((rows.get(key) or {}).get("faces") or {}).get(name)
+        if face is None:
+            continue
+        face.setdefault("window", {})["width"] = round(float(width), 2)
+        written += 1
+    return written
+
+
+def set_shell_crossings(doc, crossings):
+    """Where the cave shell's ways cross their sides written into the side rows: {(room, dir): (east, north)} in the room's own frame
+    (bake/cave_shell/rooms.py set_crossings(): one crossing a way), each face's window moved along its side onto it, so that what stands
+    in the window stands in the shell's opening. The number of windows moved."""
+    moved = 0
+    for _key, faces, _framed in side_rows(doc):
+        for face in faces:
+            at = crossings.get((str(face.get("room")), str(face.get("dir", ""))))
+            window = face.get("window")
+            if at is None or not isinstance(window, dict) or not window.get("at"):
+                continue
+            along = 1 if face["dir"] in ("east", "west") else 0
+            if abs(float(window["at"][along]) - float(at[along])) > 0.005:
+                window["at"] = [round(float(at[i]), 3) if i == along else window["at"][i] for i in (0, 1)]
+                moved += 1
+    return moved
 
 
 def window_of(row, room):
@@ -229,6 +328,14 @@ HINGES = ("a", "b")
 # (WayOpening.fitted_leaf(), FIX.922 form: "the door form has to pass"); an arched cut would leave a square leaf in an arch.
 CUT_SHAPES = ("square", "open")
 MODEL_LEAF_BY = "bake/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
+YARD_COURSES = side_takers.YARD_KINDS
+YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab")
+STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
+YARD_GATE_W = 1.2
+YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
+FREE_FRAME = "posts"
+FREE_FRAME_BY = "no course stands either side of the leaf's window on any face: a free-standing frame of posts and a lintel (way_records.free_frame(), ADR 0297)"
+OWN_STANDING = side_frame.UNFRAMED_LEAVES + ("thicket", "branches", "burrow")
 WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
 
 
@@ -246,6 +353,47 @@ def depth_of(wall, family=""):
     if wall == "land":
         return DEPTHS["natural"]
     return DEPTHS.get(family, DEPTHS["worked"])
+
+
+def yard_of(faces):
+    """The yard course a way stands in where every face stands in one (side_takers.YARD_KINDS), a wall of stone first; "" where a face stands in
+    anything else."""
+    kinds = sorted({str(face.get("wall", "")).split(":", 1)[1] if str(face.get("wall", "")).startswith("course:") else "" for face in faces.values()},
+                   key=lambda kind: kind not in STONE_YARDS)
+    return kinds[0] if kinds and all(kind in YARD_COURSES for kind in kinds) else ""
+
+
+def yard_gate(row, leaf, course):
+    """MAPEDIT.1385: a built door's board in a yard's low course (a dry-stone wall, a fence, a hedgerow) is the course's field gate, as tall as
+    the gate's posts (side_frame.FIELD_GATE_H), never a door taller than the wall it stands in. A timber gate keeps its own leaves in a wall of
+    stone and is the plain field gate in a hedge or a fence (decision 8, MAPEDIT.1128, Fable 2026-11-26)."""
+    width = float((leaf.get("size") or [YARD_GATE_W])[0])
+    tall = min(float((leaf.get("size") or [0.0, side_frame.FIELD_GATE_H])[1]), side_frame.FIELD_GATE_H)
+    kept = leaf.get("kind") == "timber_gate" and course in STONE_YARDS
+    leaf.update(kind=leaf["kind"] if kept else "field_gate", material="timber", size=[width, tall])
+    leaf.pop("per_face", None)
+    leaf.pop("plain", None)
+    if isinstance(leaf.get("opening"), dict):
+        leaf["opening"]["height"] = tall
+    if isinstance(row.get("opening"), dict) and row["opening"]:
+        row["opening"]["height"] = tall
+    for face in (row.get("faces") or {}).values():
+        face.setdefault("window", {})["height"] = tall
+    row.setdefault("by", {})["leaf"] = str(row.get("by", {}).get("leaf", "")) + "; " + YARD_GATE_BY
+
+
+def hangs(row):
+    measured = [face["flanks"] for face in (row.get("faces") or {}).values() if face.get("flanks") is not None]
+    return not measured or any(min(pair) > 0.0 for pair in measured)
+
+
+def free_frame(row, leaf, own_frame):
+    if own_frame and isinstance(row.get("frame"), dict):
+        row["frame"]["laid"] = True
+    if own_frame or hangs(row) or leaf.get("kind") in OWN_STANDING or str((row.get("frame") or {}).get("kind", "none")) == "gate_towers":
+        return
+    row["frame"] = {"kind": FREE_FRAME, "file": "", "piece": "", "size": [float(v) for v in (leaf.get("size") or [YARD_GATE_W, side_frame.FRAME_POST_H])[:2]]}
+    row.setdefault("by", {})["frame"] = FREE_FRAME_BY
 
 
 def set_walls(doc, answers):
@@ -273,6 +421,8 @@ def set_walls(doc, answers):
                 raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
             face["wall"] = wall
             face.setdefault("window", {})["depth"] = round(depth, 3)
+            if got.get("flanks") is not None:
+                face["flanks"] = [round(float(v), 2) for v in got["flanks"]]
             model = got.get("model")
             if model:
                 if not wall.startswith("model:") or not model.get("file"):
@@ -299,6 +449,10 @@ def set_walls(doc, answers):
             if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
                 leaf["size"] = [float(cut["width"]), float(cut["height"])]
                 leaf["opening"] = dict(cut)
+        if isinstance(leaf, dict) and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS:
+            yard_gate(row, leaf, yard_of(faces))
+        if isinstance(leaf, dict) and leaf.get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object":
+            free_frame(row, leaf, bool(ans.get("framed")))
         if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
             if hinge not in HINGES or hinge not in faces:
                 raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))
@@ -439,17 +593,18 @@ def follows_up(end):
 
 
 def shell_spots(doc, rooms, hidden):
-    """{(room, direction): anchor} of every way up or down of `rooms` (its frame's shell rooms) the shell draws round, three cases:
-    the ways its rock's rule placed (`shell_rule`: cut, and seated: spot, support and arrow moved onto the open floor, ways.seat());
-    the ways whose spot is kept (`keep_spot`: a front stair, FrontStairs, whose plate is made where it stands, and a way into a
-    hand's space, bake/steps/bake_ways.gd: the spot and its support never move, the opening is cut where it stands, the hollow opens
-    round its footprint, field.kept_seats(), and its arrow alone is seated, ways.place_arrow()); and every other (`seat_only`:
-    seated in the hollow, nothing cut). Two flags, two meanings: the record's `keep_spot` says the spot is the rules'; the anchor's
+    """{(room, direction): anchor} of every way up or down of `rooms` (its frame's shell rooms) the shell draws round; every one that
+    shows is cut by the shell (MAPEDIT.1400: the game's floor holes were a second cutter): the ways whose spot may move (seated: spot,
+    support and arrow moved onto the open floor, ways.seat()), and the ways whose spot is kept (`keep_spot`: a front stair, FrontStairs,
+    whose plate is made where it stands, and a way into a hand's space, bake/steps/bake_ways.gd: the spot and its support never move, the
+    opening is cut where it stands, the hollow opens round its footprint, field.kept_seats(), and its arrow alone is seated,
+    ways.place_arrow()). Two flags, two meanings: the record's `keep_spot` says the spot is the rules'; the anchor's
     `stays` says the shell neither moves its spot nor writes it back (a kept spot, or a way down over a way up it does not seat).
     Whether seat() has passed an end is seat()'s own mark (`seated`), never set here. Each keeps rock off its footprint and its arrow; a way over the ground, an arrow
     alone and a spiral's steps are not ways here. `hidden` the (room, direction) of hidden ways: their opening is not cut. A way down
     `linked` follows the way up it is seen from (follows_up()): where that way up is no shell room's, the shell does not seat it, so the
-    way down stays over it (`stays`, its arrow alone seated) and its cut stays as the record says (`seat_only`)."""
+    way down stays over it (`stays`, its arrow alone seated) and is cut where it stands, as a kept spot is: every way of a shell room
+    that shows is cut by the shell, none by the game's floor holes (MAPEDIT.1400)."""
     out = {}
     members = set(rooms)
     for k in rooms:
@@ -459,7 +614,6 @@ def shell_spots(doc, rooms, hidden):
             a = anchor_of(end)
             a["hidden"] = (k, d) in hidden
             a["linked"] = follows_up(end)
-            a["seat_only"] = not (end.get("shell_rule") or end.get("keep_spot"))
             a["stays"] = bool(end.get("keep_spot")) or (d == "down" and a["linked"] and end.get("far", "") not in members)
             a["far"] = end.get("far", "")
             if (end.get("support") or {}).get("normal"):
@@ -488,13 +642,18 @@ def shell_passages(doc, rooms, hidden):
 
 
 SEATED_BY = "seated_by"
+FLOOR_RISE = "floor_rise"
+
+
+ARRIVE_OFF = "arrive_off"
 
 
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
     them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats, and a linked way down
     that follows its way up (follows_up()), carries SEATED_BY "shell": its arrow is the shell's, and its spot and support too unless the
-    anchor `stays` (shell_spots(): its spot is the record's, never written here)."""
+    anchor `stays` (shell_spots(): its spot is the record's, never written here). A way up carries FLOOR_RISE, the cave's ground over its
+    room's floor at its spot (ways.floor_rises()): the game stands it there and measures nothing."""
     moved = {}
     for (k, d), a in seated.items():
         end = doc["ends"].get(k, {}).get(d)
@@ -508,8 +667,13 @@ def set_shell(doc, seated):
             if a.get("support") and end.get("support"):
                 end["support"] = a["support"]
         if a.get("arrow_off") is not None:
-            end["arrow_off"] = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
-        if not a.get("seat_only") and not a.get("hidden"):
+            arrow = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
+            if end.get(ARRIVE_OFF) is not None and end.get("arrow_off") is not None:
+                end[ARRIVE_OFF] = [round(float(end[ARRIVE_OFF][i]) + arrow[i] - float(end["arrow_off"][i]), 2) for i in (0, 1)]
+            end["arrow_off"] = arrow
+        if d == "up":
+            end[FLOOR_RISE] = round(float(a.get(FLOOR_RISE) or 0.0), 2)
+        if not a.get("hidden"):
             end["shell_cut"] = True
         else:
             end.pop("shell_cut", None)

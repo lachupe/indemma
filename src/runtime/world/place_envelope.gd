@@ -192,7 +192,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 func stale(window: MapWindow) -> bool:
 	if not is_same(window.catalogue, _catalogue) or not is_same(window.overlay, _overlay):
 		return true
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	return window.catalogue.layout.version != _version or window.active_frame != _frame or window.origin != _origin \
 		or Vector2i(window.lowest_storey, window.drawn_storey) != _storeys or policy.map_revision != _discovered \
 		or policy.enabled != _discovery_on
@@ -204,7 +204,7 @@ func rebuild() -> void:
 		return
 	if not is_same(window.catalogue, _catalogue) or not is_same(window.overlay, _overlay):
 		_entries = entries_of(window.catalogue, window.overlay)
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	_catalogue = window.catalogue
 	_overlay = window.overlay
 	_version = window.catalogue.layout.version
@@ -412,9 +412,8 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 				edges[side] = str((entry as Dictionary).get("edge", "")) if entry is Dictionary else ""
 			# The ways out by a side (to any room), for the trodden track.
 			var ways := PackedInt32Array()
-			var exits: Dictionary = catalogue.exits_of(id)
 			for side: int in range(4):
-				if MapPresentation.visible_exit(exits.get(Grid.SIDES[side], {})):
+				if KnownExits.shown(catalogue, id, Grid.SIDES[side]):
 					ways.append(side)
 			# The sides the room keeps its wall on (kept_side()), for the rock over them.
 			var kept := PackedInt32Array()
@@ -425,7 +424,7 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 				"colour": InstanceSurround.room_ground(catalogue, overlay, id), "dressing": (envelope.get("dressing", []) as Array).duplicate(),
 				"pitch": float(envelope.get("pitch", 8.0)), "reaches": side_reaches(envelope, float(envelope["reach"])),
 				"edges": edges, "recesses": recesses_of(window_rect, envelope), "ways": ways, "kept": kept})
-			under = under and RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND
+			under = under and BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND
 			unseen = unseen and overlay.resolve(catalogue, id).get("ceiling_unseen") == true
 			mist = mist or bool(envelope.get("mist", false))
 			# At most one light a place: the first room's glow (the rooms by id).
@@ -468,7 +467,7 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 ## open floor. The rock over it
 ## (brows_of()) hides the wall's top in the dark. Main thread.
 static func kept_side(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, place: String) -> bool:
-	var boundary: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side)
+	var boundary: Dictionary = KnownExits.closure_on(catalogue, id, side)
 	if str(boundary.get("kind", "none")) == "none":
 		return false
 	if bool(boundary.get("door", false)):
@@ -1134,7 +1133,7 @@ static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInst
 		"rock":
 			mesh = NatureKit.mesh(ROCK_PIECE)
 		"rubble":
-			mesh = CaveKit.mesh("rubble", CaveKit.DEFAULT_FAMILY)
+			mesh = CaveKit.mesh("rubble", WallKits.DEFAULT_FAMILY)
 		_:
 			mesh = CaveFormations.or_stand_in(batch)
 	if mesh == null:

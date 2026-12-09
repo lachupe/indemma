@@ -18,9 +18,9 @@ const TERRACE_TOP: float = -0.02
 ## floor is no higher than those walls). `under` receives the room below, or for a wall top over open ground the wall
 ## top itself, whose stone the slab is (MapPresentation.wall_top()), or for the top of a green earth wall with nothing
 ## under it the room itself (MapPresentation.earth_wall_top()).
-static func terrace_gap(catalogue: MapCatalogue, overlay: MapOverlay, id: String, under: Array[String] = []) -> float:
+static func terrace_gap(catalogue: MapCatalogue, id: String, under: Array[String] = []) -> float:
 	var layout: MapLayout = catalogue.layout
-	if layout == null or MapBuildings.encloses(catalogue, overlay, id, layout):
+	if layout == null or BakedRooms.flag(catalogue, id, "encloses"):
 		return 0.0
 	var frame: StringName = layout.space_of(id)
 	var cell: Vector3i = layout.cell_of(id)
@@ -33,7 +33,7 @@ static func terrace_gap(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	# A wall room of Caras Galadhon on its own cell of the city's ring reaches a sliver over the side of the room its way
 	# down leads to (tools/place_by_hand/caras_galadhon_wall.json, FIX.212), so that the two meet over and under: that
 	# room stands beside it, not under it, and its earth stops at that room's side (earth_slab_rect()).
-	var earth: bool = MapPresentation.earth_wall_top(catalogue, overlay, id, layout)
+	var earth: bool = BakedRooms.flag(catalogue, id, "earth_wall_top")
 	if earth:
 		candidates = candidates.filter(func(other: String) -> bool: return not reaches_over(layout, id, other, frame))
 		# A wall room of a miniature drawn in its place's frame (the Southern Wall, 22041 and 22042, a storey of the gate's
@@ -47,7 +47,7 @@ static func terrace_gap(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		var below: float = layout.cell_of(other).z * Grid.LEVEL_HEIGHT + layout.ground.room_floor(other)
 		if below >= height - 0.01:
 			continue
-		if not MapBuildings.encloses(catalogue, overlay, other, layout):
+		if not BakedRooms.flag(catalogue, other, "encloses"):
 			if catalogue.drawn(other):
 				ground = maxf(ground, below)
 			continue
@@ -59,7 +59,7 @@ static func terrace_gap(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	# A wall top over a street or a yard (FIX.71: Atop the City Wall 1710 over Rampart Road, the Watchtower 1703 over
 	# Valinor Street) stands on the wall's own masonry, from the floor of the room under it up to its floor, not floating
 	# a storey over the street: the slab is the wall's mass, in the wall top's own stone (build_terrace()).
-	if ground > -INF and height - ground + TERRACE_TOP > 0.01 and MapPresentation.wall_top(catalogue, overlay, id, layout):
+	if ground > -INF and height - ground + TERRACE_TOP > 0.01 and BakedRooms.flag(catalogue, id, "wall_top"):
 		under.append(id)
 		return minf(height - ground, Grid.LEVEL_HEIGHT)
 	# The top of Caras Galadhon's green earth wall (MapPresentation.earth_wall_top()) with nothing drawn under it stands
@@ -77,11 +77,11 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	if view.surfaced:
 		return
 	var under: Array[String] = []
-	var gap: float = terrace_gap(catalogue, overlay, view.id, under)
+	var gap: float = terrace_gap(catalogue, view.id, under)
 	if gap <= 0.0:
 		return
 	var slab: MeshInstance3D
-	if under[0] == view.id and MapPresentation.earth_wall_top(catalogue, overlay, view.id):
+	if under[0] == view.id and BakedRooms.flag(catalogue, view.id, "earth_wall_top"):
 		slab = terrace_slab(gap, EARTH_WALL_TINT, Palette.DETAIL_NONE)
 		fit_slab(slab, catalogue.layout, view.id, earth_slab_rect(catalogue.layout, view.id))
 	else:

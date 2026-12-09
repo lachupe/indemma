@@ -36,7 +36,7 @@ A rule test on the bound material per preset and renderer; test_shader_inputs wi
 
 ## Decisions and evidence
 
-- Open with the user (plan section 9): decision 6, the plain land's look (proposed: flat class colours with relief light); decision 10, must Compatibility work on the bar Mac (proposed yes, through this shader).
+- Decided (the user, 2026-12-09, ADR 0298): the look, flat class colours with relief light: "Sounds ok", judged on pictures. Compatibility on the bar Mac: "Land shader goes to separate session, i hope we will resolve the 16 limitation there": this ticket belongs to the land shader's session, with PERF.15 and PERF.62.
 - Lands after PERF.15's placer or with it: both replace the land's on-screen body.
 
 ## Handoff / resume
@@ -45,5 +45,5 @@ Updated: 2026-12-09 CET
 Commit: none
 Implemented: nothing; filed from the plan's draft text
 Validation: none
-Next action: the user's answer on the look, then a prototype picture set
-Blockers / unverified: the user's look (decisions 6 and 10); PERF.15 not landed
+Next action: the land shader's session takes it; a prototype picture set of three places
+Blockers / unverified: PERF.15 not landed

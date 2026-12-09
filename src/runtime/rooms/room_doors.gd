@@ -26,12 +26,12 @@ static func close_to_frame(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 	for other: Variant in neighbours:
 		if layout.space_of(str(other)) == own:
 			return
-	if MapPresentation.stated_boundary(catalogue, overlay, view.id, side):
+	if BakedRooms.on_side(catalogue, view.id, "stated", side):
 		return
-	boundary["kind"] = MapPresentation.closed_kind(catalogue, overlay, view.id)
+	boundary["kind"] = BakedRooms.word(catalogue, view.id, "closed")
 
 ## A stretch of a side with nobody across it that faces the part of a miniature's footprint no room of it covers
-## (`cell`, the cell across, is one a miniature's footprint takes: SpaceNesting.footprints()) is open: the land runs on
+## (`cell`, the cell across, is one a miniature's footprint takes: SpaceRead.footprints()) is open: the land runs on
 ## over that part (WorldTerrain) and a hedge or a bank stood along nothing there, the edge of a map that goes on
 ## ("the anchor's side facing it is open, not a hedge along nothing", docs/current/testing-and-tools.md, "Visual checks", I1). A side with a way
 ## out or a door keeps it, and so does a building's room; a side a hand set keeps what it was given (`boundary` is
@@ -44,42 +44,30 @@ static func close_to_frame(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 static func open_to_footprint(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, side: int, cell: Vector3i, boundary: Dictionary) -> void:
 	if view.indoor or str(boundary["kind"]) == "none" or bool(boundary["opening"]) or bool(boundary["door"]):
 		return
-	if MapPresentation.built_room(catalogue, overlay, view.id, catalogue.layout):
+	if BakedRooms.built(catalogue, view.id):
 		return
 	var layout: MapLayout = catalogue.layout
-	var claim: Variant = SpaceNesting.footprints(layout, layout.frame_of(view.id)).get(cell)
+	var claim: Variant = SpaceRead.footprints(layout, layout.frame_of(view.id)).get(cell)
 	# Not a room of the miniature itself, whose own sides close it (close_to_frame()).
 	if claim == null or not layout.miniature_space(StringName(str(claim))) or layout.space_of(view.id) == StringName(str(claim)):
 		return
-	if MapPresentation.stated_boundary(catalogue, overlay, view.id, side):
+	if BakedRooms.on_side(catalogue, view.id, "stated", side):
 		return
 	# With Discovery mode on, a miniature not drawn yet has no walls of its own there to close the side: it keeps its
 	# own closed side, a city street's wall, not a gap onto the land past the rooms (FIX.38, Guild Street in Fornost
 	# against the footprint of a house not found yet).
-	if not catalogue.discovery.building_drawn(catalogue, layout.frame_of(view.id), cell):
+	if not DiscoveryPolicy.of(catalogue).building_drawn(catalogue, layout.frame_of(view.id), cell):
 		return
 	boundary["kind"] = "none"
 
-## Where along a side a door on open ground stands (build_boundary()): the middle, or four and a half
-## units to either side where a way up or down stands in the middle there -- two slots besides the
-## middle, so a door and a stair are not built into each other.
-static func door_slot(view: MapRoomView, side: int) -> float:
-	var normal: Vector3 = view.normals[side]
-	var along: Vector3 = Vector3(0, 0, 1) if side % 2 == 0 else Vector3(1, 0, 0)
-	for slot: float in [0.0, 4.5, -4.5]:
-		var point: Vector3 = normal * (Grid.SIZE * 0.5 - 1.0) + along * slot
-		if not RoomExits.in_stairwell(view, point, 1.4):
-			return slot
-	return 0.0
-
-## The edge's door on a side of the room being built (EdgeWays.door_on(), through the build's RoomBuild): what the room's own build
+## The edge's door on a side of the room being built (BakedEdges.door_on(), through the build's RoomBuild): what the room's own build
 ## (RoomSides) decides by, a side's family and whether its leaf is a piece of the wall. {} where the view has no build. Not a drawer's
 ## read: a WayObject's looks read only the way's row (FIX.794 slice 2f).
 static func door_of(view: MapRoomView, side: int) -> Dictionary:
 	var build: RoomBuild = view.room_build
 	if build == null or build.catalogue == null or build.overlay == null:
 		return {}
-	return EdgeWays.door_on(build.catalogue, build.overlay, view.id, side)
+	return BakedEdges.door_on(build.catalogue, view.id, side)
 
 ## The height of the ground under `at`, a point in the side's frame `turn` inside `holder`, given in the side's frame:
 ## what a boulder, a mound, a log, a clump or a fence post stands on, so that none floats over the land's relief or sinks under it.

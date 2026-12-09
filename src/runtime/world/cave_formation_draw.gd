@@ -1,13 +1,10 @@
 class_name CaveFormationDraw
 extends Node3D
-## Draws the formations of the frame the window shows (bake/cave_shell/formations.py), one tile at a time round the player: everything in a tile
-## is one mesh on the floor and one of what hangs, seen only from inside. The tile's section is read and its meshes put together on a worker.
 
 const REACH: float = 160.0
 const ASKED_MOST: int = 2
 const TAKEN_A_FRAME: int = 2
 const ROOM_HEAD: int = 18
-## How far past a way's own floor nothing stands.
 const WAY_MARGIN: float = 0.4
 
 var file: CaveShellFile = null
@@ -19,7 +16,6 @@ var _shown: Array = []
 var _inside: bool = false
 var _material: ShaderMaterial = null
 
-## Shows `frame`'s formations on `storeys`, placed for the window's `origin`, and has the tiles round `at` (shell space) loaded.
 func follow(shells: CaveShellFile, frame: String, storeys: Array[int], origin: Vector3i, inside: bool, at: Vector3, window: MapWindow) -> void:
 	_jobs.poll(TAKEN_A_FRAME)
 	if shells != file:
@@ -66,7 +62,6 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3, window: MapWindow
 		_asked[row[1]] = true
 		_jobs.run(&"cave_formations", _jobs.stamp(&"cave_formations"), CaveFormationDraw.read_tile.bind(file, row[2]), read.bind(str(row[1]), window))
 
-## On a worker: a tile's section as [[id, x, z, floor, pieces]...].
 static func read_tile(from: CaveShellFile, row: Array) -> Array:
 	var raw: PackedByteArray = from.section(row)
 	var out: Array = []
@@ -83,7 +78,6 @@ static func read_tile(from: CaveShellFile, row: Array) -> Array:
 		at += ROOM_HEAD + count * CaveRoomField.PIECE
 	return out
 
-## On the main thread: the floor the tile's rooms' ways take (only the layout knows it); the meshes are then put together on a worker.
 func read(rooms: Variant, key: String, window: MapWindow) -> void:
 	if not _asked.has(key) or not rooms is Array or not is_instance_valid(window):
 		_asked.erase(key)
@@ -93,23 +87,20 @@ func read(rooms: Variant, key: String, window: MapWindow) -> void:
 		kept[row[0]] = ways_of(str(row[0]), window)
 	_jobs.run(&"cave_formations", _jobs.stamp(&"cave_formations"), CaveFormationDraw.assemble.bind(rooms, kept, _shapes, Color.html(str(file.frames[key.get_slice("|", 0)]["rock"]))), take_up.bind(key))
 
-## The floor a room's ways up and down take, in its own frame.
 static func ways_of(id: String, window: MapWindow) -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	var exits: Dictionary = window.catalogue.exits_of(id)
 	var vertical: Array[String] = []
 	for direction: String in ["up", "down"]:
-		if MapPresentation.visible_exit(exits.get(direction, {})):
+		if KnownExits.shown(window.catalogue, id, direction):
 			vertical.append(direction)
 	if vertical.is_empty():
 		return out
-	var anchors: Dictionary = RoomLayout.resolve(window.catalogue, window.overlay, id, vertical)
+	var anchors: Dictionary = RoomAnchors.resolve(window.catalogue, window.overlay, id, vertical)
 	for direction: String in vertical:
-		if anchors.has("exit:" + direction) and not RoomWays.arrow_only(anchors["exit:" + direction]):
-			out.append(RoomLayout.stairwell_rect(direction, anchors["exit:" + direction]).grow(WAY_MARGIN))
+		if anchors.has("exit:" + direction) and not WayShape.arrow_only(anchors["exit:" + direction]):
+			out.append(WayShape.stairwell_rect(direction, anchors["exit:" + direction]).grow(WAY_MARGIN))
 	return out
 
-## On a worker: every piece of the tile in two sets of mesh arrays, [on the floor, hanging], each [points, normals, indices, uvs, colours].
 static func assemble(rooms: Array, ways: Dictionary, shapes: Array, rock: Color) -> Array:
 	var low: Array = [PackedVector3Array(), PackedVector3Array(), PackedInt32Array(), PackedVector2Array(), PackedColorArray()]
 	var high: Array = [PackedVector3Array(), PackedVector3Array(), PackedInt32Array(), PackedVector2Array(), PackedColorArray()]
@@ -118,7 +109,7 @@ static func assemble(rooms: Array, ways: Dictionary, shapes: Array, rock: Color)
 		var rects: Array = ways.get(row[0], [])
 		for at: int in range(0, pieces.size() - CaveRoomField.PIECE + 1, CaveRoomField.PIECE):
 			if pieces[at] >= shapes.size():
-				continue   # a kind this game does not know (a newer bake's)
+				continue
 			var shape: Array = shapes[pieces[at]]
 			var spot := Vector3(pieces.decode_s16(at + 2), pieces.decode_s16(at + 6), pieces.decode_s16(at + 4)) / CaveRoomField.FLOOR_STEPS
 			var size: float = pieces[at + 8] / CaveFormations.SCALE_STEPS
@@ -126,11 +117,10 @@ static func assemble(rooms: Array, ways: Dictionary, shapes: Array, rock: Color)
 				continue
 			var basis := Basis(Vector3.UP, pieces[at + 1] / CaveFormations.YAW_STEPS * TAU).scaled(Vector3(size, size * pieces[at + 9] / CaveFormations.SCALE_STEPS, size))
 			var pose := Transform3D(basis, Vector3(float(row[1]) + spot.x, float(row[3]) + spot.y, float(row[2]) + spot.z))
-			var shade: float = 1.0 + CaveFormations.VARY * (pieces[at + 1] / 127.5 - 1.0)   # its turn is as good as a random number of its own
+			var shade: float = 1.0 + CaveFormations.VARY * (pieces[at + 1] / 127.5 - 1.0)
 			add_piece(high if bool(shape[4]) else low, shape, pose, rock.lerp(Color.WHITE, CaveFormations.FOOT_LIFT) * shade, rock.lerp(CaveFormations.TIP, CaveFormations.TIP_SHARE).lerp(Color.WHITE, CaveFormations.FOOT_LIFT) * shade)
 	return [low, high]
 
-## `shape` at `pose`, onto the end of the arrays its colour from `foot` to `tip`.
 static func add_piece(into: Array, shape: Array, pose: Transform3D, foot: Color, tip: Color) -> void:
 	var first: int = into[0].size()
 	into[0].append_array(pose * (shape[0] as PackedVector3Array))
@@ -140,8 +130,8 @@ static func add_piece(into: Array, shape: Array, pose: Transform3D, foot: Color,
 	into[1].append_array(turned)
 	into[3].append_array(shape[5])
 	var ramp: PackedFloat32Array = shape[6]
-	var reach: float = float(shape[7]) * pose.basis.get_scale().y / CaveFormations.ROOT   # of its height, what is its root
-	var low: float = CaveFormations.LOW_SHADE if reach < CaveFormations.LOW_REACH else 1.0   # what lies low is of the floor, and takes its light
+	var reach: float = float(shape[7]) * pose.basis.get_scale().y / CaveFormations.ROOT
+	var low: float = CaveFormations.LOW_SHADE if reach < CaveFormations.LOW_REACH else 1.0
 	var colours := PackedColorArray()
 	colours.resize(ramp.size())
 	for k: int in range(ramp.size()):
@@ -191,7 +181,6 @@ func take_up(sets: Variant, key: String) -> void:
 	add_child(node)
 	place(key)
 
-## The kit's material for this drawer's own pieces: Discovery mode's cells (CaveShellCells) are set on it, not on the pieces rooms place.
 func material() -> ShaderMaterial:
 	if _material == null:
 		_material = CaveFormations.material().duplicate() as ShaderMaterial
@@ -202,7 +191,6 @@ func show_inside(node: Node3D) -> void:
 	if layer != null:
 		layer.visible = _inside
 
-## The frame cache let `frame` go.
 func forget(frame: String) -> void:
 	for key: String in _asked.keys():
 		if key.get_slice("|", 0) == frame:

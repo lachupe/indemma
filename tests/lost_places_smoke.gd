@@ -44,10 +44,10 @@ func fresh(rooms: Dictionary) -> Dictionary:
 	AtomicFile.write_text(path, JSON.stringify({"schema": 3, "world": "mume", "rooms": rooms, "spaces": {}}))
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [path]
-	check(OverlayIO.load_files(overlay, files, map), overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	check(OverlayMerge.load_files(overlay, files, map), overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
-	var sel := GeometryOps.Selection.new()
+	var sel := EditSelection.new()
 	sel.body = "1"
 	sel.looked_at = "1"
 	return {"map": map, "overlay": overlay, "ops": ops, "sel": sel, "edited": path}
@@ -90,7 +90,7 @@ func listed_and_answered() -> void:
 	ops.write(dropped.diff)
 	var map: MapCatalogue = world["map"]
 	var overlay: MapOverlay = world["overlay"]
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	ops.laid_out_again(map.layout)
 	check(OpsWhere.lost(ops).is_empty(), "none is lost once they are answered: %d" % OpsWhere.lost(ops).size())
 	var closed: Dictionary = geo_lost(world)

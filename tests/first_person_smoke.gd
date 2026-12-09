@@ -162,7 +162,7 @@ func run() -> void:
 	for id: int in app.occupants.views:
 		var towards: Vector3 = app.occupants.stand_point(id, app.occupants.mob_of(id)) - app.occupants.viewer
 		towards.y = 0.0
-		check(towards.angle_to(ahead) <= RoomOccupants.EYES_LIMIT and towards.length() >= RoomLayout.KEEPER_NEAREST - 0.01,
+		check(towards.angle_to(ahead) <= RoomOccupants.EYES_LIMIT and towards.length() >= RoomSpots.KEEPER_NEAREST - 0.01,
 			"from the eyes %d stands in view: %.2f rad off where they look, %.1f away" % [id, towards.angle_to(ahead), towards.length()])
 	check(walking > 0 or app.occupants.views.size() == 0, "and walks there rather than jumping: %d walking" % walking)
 	app.link.feed([["Room.Chars.Set", []]])
@@ -179,9 +179,9 @@ func run() -> void:
 	var roofed: MapRoomView = null
 	var open: MapRoomView = null
 	for view: MapRoomView in app.window.views.values():
-		if view.sky != RoomSky.OPEN and roofed == null:
+		if view.sky != SkyRule.OPEN and roofed == null:
 			roofed = view
-		if view.sky == RoomSky.OPEN and open == null:
+		if view.sky == SkyRule.OPEN and open == null:
 			open = view
 	check(roofed != null and roofed.ceiling != null and roofed.ceiling.visible, "a roofed or underground room has a ceiling")
 	check(open == null or open.ceiling == null, "a room under the open sky has none")

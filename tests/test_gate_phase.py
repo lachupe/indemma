@@ -44,9 +44,6 @@ class GatePhase(unittest.TestCase):
         self.assertTrue(phase_of(self.dir, "b_smoke", "after"))
         self.assertTrue(phase_of(self.dir, "scripts_compile_smoke", "before"))
 
-    def test_the_edge_producer_contract_runs_before_the_bake(self):
-        self.assertTrue(phase_of(os.path.join(ROOT, "tests"), "tests.test_edges_no_land", "before"))
-
 
 if __name__ == "__main__":
     unittest.main()

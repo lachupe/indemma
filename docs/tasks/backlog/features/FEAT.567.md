@@ -34,7 +34,7 @@ The launcher's tests (stubbed start); the scrub test; a Worker test for `/v1/cra
 
 ## Decisions and evidence
 
-- Open with the user (plan section 9, decision 3): what a crash report may send, and when (proposed: the start record only, each time asked).
+- Decided (the user, 2026-12-09, ADR 0298): "Agreed, ask the user always though. If he is ok with a crash report sending. This may go around the consent for the program. Consent for the program may be used to send the report. But no private stuff! No names, any private numbers, files. What else?" The player is asked every time; nothing private is sent. The list of what a report must not hold is in ADR 0298, Consequences.
 - After FEAT.565 (the ladder gives the stages).
 
 ## Handoff / resume
@@ -43,5 +43,5 @@ Updated: 2026-12-09 CET
 Commit: none
 Implemented: nothing; filed from the plan's draft text
 Validation: none
-Next action: the user's decision 3, then FEAT.565
-Blockers / unverified: decision 3; FEAT.565
+Next action: FEAT.565
+Blockers / unverified: FEAT.565

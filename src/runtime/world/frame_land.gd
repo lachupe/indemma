@@ -199,10 +199,10 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 			continue
 		var floor: float = float(hole["floor"])
 		var relief: PackedFloat32Array = hole.get("relief", PackedFloat32Array())
-		if relief.size() >= TerrainFacts.LIFT_AT + 9:
+		if relief.size() >= ReliefMaths.LIFT_AT + 9:
 			var least: float = 0.0
 			for k: int in range(9):
-				least = minf(least, relief[TerrainFacts.LIFT_AT + k])
+				least = minf(least, relief[ReliefMaths.LIFT_AT + k])
 			floor += least
 		out.append({"rect": hole["rect"], "floor": floor})
 	return out

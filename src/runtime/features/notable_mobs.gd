@@ -62,7 +62,7 @@ const KEEPER_LINES: Dictionary = {
 ## how often the header's verbs are worked out again, in seconds.
 const PLACE_ROLES: Array[String] = ["shopkeeper", "guildmaster"]
 const PLACE_EVERY: float = 0.25
-## The words TradeState may give a role in keeper_answered, as RoomLayout.ROLES.
+## The words TradeState may give a role in keeper_answered, as RoomSpots.ROLES.
 const ANSWER_ROLES: Dictionary = {"shop": "shopkeeper", "shopkeeper": "shopkeeper", "trade": "shopkeeper",
 	"guild": "guildmaster", "guildmaster": "guildmaster", "teacher": "guildmaster", "practise": "guildmaster",
 	"practice": "guildmaster", "inn": "innkeeper", "innkeeper": "innkeeper", "rent": "innkeeper"}
@@ -185,7 +185,7 @@ func load_table(path: String = TABLE_PATH) -> bool:
 	return true
 
 static func add_phrase(into: Array[Dictionary], phrase: String, key: String, local: bool) -> void:
-	var words: PackedStringArray = RoomLayout.name_words(phrase)
+	var words: PackedStringArray = RoomSpots.name_words(phrase)
 	if not words.is_empty():
 		into.append({"words": words, "key": key, "local": local})
 
@@ -194,7 +194,7 @@ static func add_phrase(into: Array[Dictionary], phrase: String, key: String, loc
 func remember_keepers(database: MobDatabase) -> void:
 	for key: String in notables:
 		var role: String = str(notables[key].get("role", ""))
-		if role in RoomLayout.ROLES:
+		if role in RoomSpots.ROLES:
 			for phrase: Variant in notables[key].get("names", []):
 				KeeperRoles.remember(str(phrase), role)
 	if database == null:
@@ -208,7 +208,7 @@ func remember_keepers(database: MobDatabase) -> void:
 			KeeperRoles.remember(str(key), role)
 
 ## The roles the mob database's imported mobs.yml flags give the creature filed under `key`:
-## shop, guild and rent as RoomLayout.ROLES.
+## shop, guild and rent as RoomSpots.ROLES.
 static func flagged_roles(database: MobDatabase, key: String) -> Array[String]:
 	var roles: Array[String] = []
 	if database == null or not database.imported.has(key):
@@ -239,7 +239,7 @@ func match_key(mob: Dictionary, room: String = "") -> String:
 	var cache: String = "%s|%s|%s" % [name, desc, room]
 	if _matched.has(cache):
 		return _matched[cache]
-	var words: PackedStringArray = RoomLayout.name_words(name)
+	var words: PackedStringArray = RoomSpots.name_words(name)
 	var best: String = ""
 	var best_start: int = 1 << 30
 	var best_length: int = 0
@@ -247,7 +247,7 @@ func match_key(mob: Dictionary, room: String = "") -> String:
 		if phrase["local"] and not in_rooms(phrase["key"], room):
 			continue
 		var wanted: PackedStringArray = phrase["words"]
-		var start: int = RoomLayout.phrase_at(words, wanted)
+		var start: int = RoomSpots.phrase_at(words, wanted)
 		if start < 0:
 			continue
 		if start < best_start or (start == best_start and wanted.size() > best_length):
@@ -255,12 +255,12 @@ func match_key(mob: Dictionary, room: String = "") -> String:
 			best_start = start
 			best_length = wanted.size()
 	if best.is_empty() and not desc.is_empty():
-		var line: PackedStringArray = RoomLayout.name_words(desc)
+		var line: PackedStringArray = RoomSpots.name_words(desc)
 		for phrase: Dictionary in _lines:
 			if phrase["local"] and not in_rooms(phrase["key"], room):
 				continue
 			var wanted: PackedStringArray = phrase["words"]
-			if wanted.size() > best_length and RoomLayout.phrase_at(line, wanted) >= 0:
+			if wanted.size() > best_length and RoomSpots.phrase_at(line, wanted) >= 0:
 				best = phrase["key"]
 				best_length = wanted.size()
 	_matched[cache] = best
@@ -360,7 +360,7 @@ func retitle_all() -> void:
 func flag_words(room_id: String) -> PackedStringArray:
 	if ctx == null or ctx.map.catalogue() == null or not ctx.map.catalogue().rooms.has(room_id):
 		return PackedStringArray()
-	var words: PackedStringArray = MapPresentation.services(ctx.map.catalogue(), room_id)
+	var words: PackedStringArray = PackedStringArray(BakedRooms.ids(ctx.map.catalogue(), room_id, "services"))
 	for role: String in learnt_roles(ctx.map.room_key(room_id)):
 		var word: String = str(SERVICE_WORDS[role])
 		var named: bool = false
@@ -421,10 +421,10 @@ func keep_spots() -> void:
 		occupants.set_spots(spots, occupants.group_anchor)
 
 ## The room's role spots: `hand`, what its overlay sets, and for each role its flags give that the
-## overlay does not, RoomLayout.keeper_spot in front of the room's own pieces for that role.
+## overlay does not, RoomSpots.keeper_spot in front of the room's own pieces for that role.
 func default_spots(room: String, hand: Dictionary) -> Dictionary:
 	var spots: Dictionary = hand.duplicate()
-	var roles: Array[String] = MapPresentation.keeper_roles(ctx.map.catalogue(), room)
+	var roles: Array[String] = BakedRooms.ids(ctx.map.catalogue(), room, "keepers")
 	# A room MUME has answered as a shop, a guild or an inn though the map flags none.
 	for role: String in learnt_roles(ctx.map.room_key(room)):
 		if not role in roles:
@@ -435,7 +435,7 @@ func default_spots(room: String, hand: Dictionary) -> Dictionary:
 		if spots.has(role):
 			continue
 		var lateral: float = KEEPER_LATERAL[index % KEEPER_LATERAL.size()] if roles.size() > 1 else 0.0
-		spots[role] = RoomLayout.keeper_spot(occupants.viewer, occupants.look, occupants.room_rect, anchors_for(room, role),
+		spots[role] = RoomSpots.keeper_spot(occupants.viewer, occupants.look, occupants.room_rect, anchors_for(room, role),
 			lateral, taken_in(room) + ctx.ui.objects_view.taken(), RoomOccupantsFloor.keeper_seer(occupants), keeper_stands(room))
 	for role: String in roles:
 		var shared: String = str(SHARED_ROLES.get(role, ""))
@@ -443,12 +443,12 @@ func default_spots(room: String, hand: Dictionary) -> Dictionary:
 			spots[shared] = spots[role]
 	return spots
 
-## The room's built pieces a role belongs at, best first, in the world, as RoomLayout.keeper_spot takes them
+## The room's built pieces a role belongs at, best first, in the world, as RoomSpots.keeper_spot takes them
 ## (FigureFloor.anchors(), the one reading of them: figure.spot).
 func anchors_for(room: String, role: String) -> Array:
 	return FigureFloor.anchors(ctx.map.window().views.get(room) as MapRoomView, role)
 
-## What stands on the room's floor, in the world, as RoomLayout.keeper_spot and the crowd take it (FigureFloor.taken(),
+## What stands on the room's floor, in the world, as RoomSpots.keeper_spot and the crowd take it (FigureFloor.taken(),
 ## the one reading of it: figure.spot).
 func taken_in(room: String) -> Array[Vector3]:
 	return FigureFloor.taken(ctx.map.window().views.get(room) as MapRoomView)
@@ -464,7 +464,7 @@ func keeper_stands(room: String) -> Callable:
 		doors.append(view.to_global(door))
 	var to_view: Transform3D = view.global_transform.affine_inverse()
 	return func(point: Vector3) -> bool:
-		return FigureFloor.allows(view, point, RoomLayout.KEEPER_RADIUS, [], doors, to_view, false)
+		return FigureFloor.allows(view, point, RoomSpots.KEEPER_RADIUS, [], doors, to_view, false)
 
 # -- Keepers: who keeps what ----------------------------------------------------------------------
 #
@@ -553,12 +553,12 @@ func keeper_sources(id: int, mob: Dictionary, room_id: String) -> Dictionary:
 	for role: String in (_learnt.get(room, {}) as Dictionary).get(key, []):
 		sources[role] = "answered"
 	var notable: String = str((notables.get(match_key(mob, room), {}) as Dictionary).get("role", ""))
-	if notable in RoomLayout.ROLES and not sources.has(notable):
+	if notable in RoomSpots.ROLES and not sources.has(notable):
 		sources[notable] = "notable"
 	for role: String in flagged_roles(ctx.session.mob_db, key):
 		if not sources.has(role):
 			sources[role] = "mob database"
-	for role: String in MapPresentation.keeper_roles(ctx.map.catalogue(), room_id):
+	for role: String in BakedRooms.ids(ctx.map.catalogue(), room_id, "keepers"):
 		if not sources.has(role) and keeps_flagged(id, mob, role):
 			sources[role] = "room flags"
 	var line: String = str(mob.get("desc", "")).to_lower() if mob.get("desc") is String else ""
@@ -595,24 +595,9 @@ func mob_key(mob: Dictionary) -> String:
 	var key: String = MobDatabase.key_of(RoomChars.bare_name(mob))
 	return ctx.session.mob_db.filed_under(key) if ctx != null and ctx.session.mob_db != null else key
 
-## The character's race and side, as the race table has them: MUME's word for the race first
-## (Char.StatusVars), then the profile's.
 func character_standing() -> Dictionary:
-	var race: String = ""
-	var side: String = ""
-	var table: Object = ctx.session.race_table()
 	var status: Dictionary = ctx.session.vitals.status if ctx.session.vitals != null else {}
-	for word: String in [str(status.get("race", "")), str(status.get("subrace", ""))]:
-		if race.is_empty() and not word.is_empty():
-			race = table.race_for_mume(word) if table != null else word.strip_edges().to_lower()
-	var profile: Dictionary = ctx.session.profile()
-	if race.is_empty():
-		race = str(profile.get("race", ""))
-	if table != null and not race.is_empty():
-		side = str(table.race(race).get("side", ""))
-	if side.is_empty():
-		side = str(profile.get("side", ""))
-	return {"race": race, "side": side}
+	return ProfileRaces.standing(ctx.session.race_table(), status, ctx.session.profile())
 
 ## Stub: whether the character is welcome in the town of `room_id`, by `info`'s "You are welcome in
 ## <towns>" line. MMapper reads that line (CharLines' g_sheetInfoOnly) but does not publish it yet,
@@ -683,7 +668,7 @@ func learn_keepers(database: MobDatabase) -> void:
 			_refusals[key] = refused
 
 func learn_role(key: String, room: String, role: String) -> bool:
-	if not role in RoomLayout.ROLES:
+	if not role in RoomSpots.ROLES:
 		return false
 	var keepers: Dictionary = _learnt.get(room, {})
 	var roles: Array = keepers.get(key, [])
@@ -774,13 +759,13 @@ func keeper_answered(keeper: String, role: String, refused: bool, words: String)
 ## The mob database's key for the keeper MUME named: the character of the player's room its words
 ## name ("Angdil" for Angdil the elven smith), or the name itself.
 func answering(keeper: String) -> String:
-	var wanted: PackedStringArray = RoomLayout.name_words(keeper)
+	var wanted: PackedStringArray = RoomSpots.name_words(keeper)
 	if wanted.is_empty():
 		return ""
 	var chars: RoomChars = ctx.session.room_chars
 	for id: int in chars.order:
 		var mob: Dictionary = chars.occupants.get(id, {})
-		if not mob.is_empty() and not RoomChars.is_player(mob) and RoomLayout.phrase_at(RoomLayout.name_words(RoomChars.bare_name(mob)), wanted) >= 0:
+		if not mob.is_empty() and not RoomChars.is_player(mob) and RoomSpots.phrase_at(RoomSpots.name_words(RoomChars.bare_name(mob)), wanted) >= 0:
 			return mob_key(mob)
 	return ctx.session.mob_db.filed_under(MobDatabase.key_of(keeper))
 
@@ -876,7 +861,7 @@ func place_roles() -> Array[String]:
 	var roles: Array[String] = []
 	if ctx == null or ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().rooms.has(ctx.body.room()):
 		return roles
-	var found: Array[String] = MapPresentation.keeper_roles(ctx.map.catalogue(), ctx.body.room())
+	var found: Array[String] = BakedRooms.ids(ctx.map.catalogue(), ctx.body.room(), "keepers")
 	var loadflags: Array = ctx.map.catalogue().rooms[ctx.body.room()]["fields"].get("loadflag", [])
 	if loadflags.has("STABLE"):
 		found.append("shopkeeper")

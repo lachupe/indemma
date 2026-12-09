@@ -15,8 +15,8 @@ extends RefCounted
 ## logs lashed side by side. The rail is left open where a way down beside the deck is reached from it (`openings`).
 ## build_bridge() leaves the width it built on the view (WIDTH_META).
 const DECK_LENGTH: float = 16.0
-## The rule's deck width (RoomWays.DECK_WIDTH), which places the ways beside the deck.
-const DECK_WIDTH: float = RoomWays.DECK_WIDTH
+## The rule's deck width (WayShape.DECK_WIDTH), which places the ways beside the deck.
+const DECK_WIDTH: float = WayShape.DECK_WIDTH
 ## A waterfront's deck, a pier, a dock, a landing or a jetty into the water (FIX.73): as wide as a bridge's was until
 ## FEAT.124, 12 of the room's 16, since its people stand on it as on a quay and nothing asked it narrower.
 const WATERFRONT_WIDTH: float = 12.0
@@ -1006,7 +1006,7 @@ static func elven_shade(node: Node) -> void:
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for surface: int in range(mesh.mesh.get_surface_count()):
 			mesh.set_surface_override_material(surface, Palette.shade(mesh.mesh.surface_get_material(surface) as StandardMaterial3D,
-				WallKitRule.tint_of("elven"), 1.0))
+				WallKits.tint_of("elven"), 1.0))
 
 ## Sections of the elven piece `piece` along X over `length`, whole sections stretched to fit, centred at z `across`.
 static func elven_sections(view: RoomObjectView, piece: String, length: float, across: float, turn: float = 0.0) -> bool:

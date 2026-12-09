@@ -170,14 +170,15 @@ func follow_reach() -> void:
 			resting_pool.trim_resting()
 			window.reserve_rooms()
 		return
-	# The eyes away from the body: what stands is kept, and nothing more is built until they are back.
 	if not reach_on():
 		return
 	if not reach.searching and (reach.from != window.current or _reach_stale):
 		_reach_stale = false
 		_steps_since_search = 0
 		var steps_most: int = int(reach_seconds_most * Reach.STEPS_PER_SECOND)
-		reach.begin(window.catalogue, window.current, steps_most, int(reach_seconds_least * Reach.STEPS_PER_SECOND), reach_allowance(), wanted)
+		var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
+		var shown: int = policy.map_revision if policy.enabled else -1
+		reach.begin(window.catalogue, window.current, steps_most, int(reach_seconds_least * Reach.STEPS_PER_SECOND), reach_allowance(), wanted, shown)
 	if reach.searching:
 		if reach.advance(Time.get_ticks_usec() + REACH_SLICE_USEC):
 			plan_ahead()
@@ -366,7 +367,7 @@ func plan_ahead() -> void:
 				_entry_views.clear()
 			_entry_views[view_key] = window.window_rooms(id, cells * Grid.SIZE)
 		for room: String in _entry_views[view_key]:
-			if window.catalogue.drawn(room) and Storeys.drawn_with(layout, room, id):
+			if window.catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id):
 				_entry_rooms[room] = id
 	var seen: Dictionary[String, bool] = {}
 	for id: String in _line:
@@ -430,18 +431,18 @@ func wants_ahead(id: String) -> bool:
 	return int(reach.depth.get(id, CROSS_STEPS + 1)) <= CROSS_STEPS or _entry_rooms.has(id) or id in _line
 
 ## Builds the next room of `ahead` that still wants building. Whether one was built.
-func build_next_ahead(ways_cache: Dictionary) -> bool:
+func build_next_ahead() -> bool:
 	while _ahead_at < ahead.size():
 		var id: String = ahead[_ahead_at]
 		_ahead_at += 1
-		if build_ahead(id, ways_cache):
+		if build_ahead(id):
 			return true
 	return false
 
 ## Builds a room out of sight: of the frame and storey drawn, into the rooms at rest; of another, into the cache's
 ## entry for its frame and storey, which is made for it where none is kept and there is room for one. Whether it was
 ## built.
-func build_ahead(id: String, ways_cache: Dictionary = {}) -> bool:
+func build_ahead(id: String) -> bool:
 	if not wants_ahead(id):
 		return false
 	var layout: MapLayout = window.catalogue.layout
@@ -454,7 +455,7 @@ func build_ahead(id: String, ways_cache: Dictionary = {}) -> bool:
 		if resting_pool.resting.size() >= resting_pool.resting_most() and not resting_pool.retire_lingering():
 			_ahead_passed = true
 			return false
-		resting_pool.resting[id] = window.make_room(id, ways_cache, frame, false, false, window.plans_enabled)
+		resting_pool.resting[id] = window.make_room(id, frame, false, false, window.plans_enabled)
 		ahead_count += 1
 		window.cache.reserved_rooms += 1
 		local_spaces.note_spaces_ahead(id, frame, storey)
@@ -487,7 +488,7 @@ func build_ahead(id: String, ways_cache: Dictionary = {}) -> bool:
 		entry.speculative = true
 		if window.cache.peek(frame, storey) != entry:
 			return false
-	var view: MapRoomView = window.make_room(id, ways_cache, frame, false, false, window.plans_enabled)
+	var view: MapRoomView = window.make_room(id, frame, false, false, window.plans_enabled)
 	if not window.cache.add_room(entry, id, view):
 		window.retire(view)
 		return false
@@ -517,8 +518,7 @@ func settle_reach_now() -> void:
 	follow_reach()
 	reach.advance()
 	plan_ahead()
-	var ways_cache: Dictionary = {}
-	while build_next_ahead(ways_cache):
+	while build_next_ahead():
 		pass
 	window.plans.finish_all()
 	while local_spaces.build_space_ahead():

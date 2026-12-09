@@ -1,20 +1,5 @@
 extends SceneTree
 
-# What the path rules (src/shared/map/path_rules.gd, docs/current/ground-and-ways.md, "Trodden paths") make of a map's exit lines: of the exit ends the
-# client draws as lines today (ExitLines.jumps_of(), the world's frame and every other, inside places off, Discovery
-# off), how many are paths of each kind (X, W, K, UNDER), how many are steep (a course that fails only the height limits,
-# PathRecord.steep: drawn as a path that climbs since package P8), how many lead into a deathtrap (the death mark only), and how
-# many lines are left besides, with why each stays one. For the whole world, and for a box of rooms round a room. Headless; it
-# loads the map and the layers as the map report does (MapReportTool.load_map(), which keeps the land) and writes
-# nothing.
-#
-#   ./run.sh --headless --script tools/path_rules_report.gd -- --map=$(tools/store_paths.py map) [--overlay=PATH ...] \
-#       [--around=7519 --radius=6] [--list]
-#
-# --around=ROOM keeps the ends either of whose rooms stands within --radius cells (default 6) of ROOM's cell, east and
-# north, on any storey and in the world's frame. --mask=AREA keeps those of an area's rooms in
-# data/world/pandora_match.json (`areas.<AREA>.mask`, overlay keys): --mask=misty-block is the block the design's counts
-# were made on. --list prints every path and every line left in the box (or in the world without either).
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
@@ -49,9 +34,8 @@ func _initialize() -> void:
 	var lines: Node = ExitLines.new()
 	lines._catalogue = catalogue
 	lines._overlay = overlay
-	# The lines the client drew before the path rules' switch (on since 2026-10-03): the paths are counted against them.
 	lines.set_use_paths(false)
-	catalogue.maze.adopt(overlay)
+	MazeRule.of(catalogue).adopt(overlay)
 	var ctx: PathRules.Context = PathRules.context(layout, catalogue, overlay, result.surface)
 	var box: Dictionary[String, bool] = {}
 	if not around.is_empty():
@@ -72,7 +56,7 @@ func _initialize() -> void:
 			quit(1)
 			return
 		for key: Variant in (area as Dictionary).get("mask", []):
-			var id: String = SpaceNesting.resolve_key(layout, str(key))
+			var id: String = MapLayout.resolve_key(layout, str(key))
 			if not id.is_empty():
 				box[id] = true
 	var world: Dictionary = tally(catalogue, layout, lines, ctx, {}, listed and box.is_empty())
@@ -85,9 +69,6 @@ func _initialize() -> void:
 	lines.free()
 	quit(0)
 
-## The ends the client draws as lines today, either of whose rooms is in `box` (every end for an empty box), counted:
-## "today", each path kind, "death", "left", and the lines left by why (PathRules.classify()'s reasons, "up/down" and
-## "frame" for the ends it does not classify).
 static func tally(catalogue: MapCatalogue, layout: MapLayout, lines: Node, ctx: PathRules.Context, box: Dictionary[String, bool],
 		listed: bool) -> Dictionary:
 	var counts: Dictionary = {"today": 0, "X": 0, "W": 0, "W-river": 0, "K": 0, "UNDER": 0, "steep": 0, "death": 0, "left": 0}
@@ -127,8 +108,6 @@ static func tally(catalogue: MapCatalogue, layout: MapLayout, lines: Node, ctx: 
 				print("  line %s %s (%s) %s to %s (%s) %s -> %s" % [reason, id, catalogue.rooms[id].get("name", ""), direction, to,
 					catalogue.rooms[to].get("name", ""), layout.cell_of(id), layout.cell_of(to)])
 	counts["why"] = why
-	# Sideways climbs (package P8): up or down exit ends drawn as a steep W; no line today (ExitLines.jump()), so their own
-	# column, apart from the lines.
 	counts["sideways"] = 0
 	for key: String in layout.paths:
 		var parts: PackedStringArray = key.split("|")

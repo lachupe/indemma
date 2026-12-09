@@ -23,8 +23,8 @@ tower below it, in the stone (or timber) of the people who built it and in its s
 box, never a bare ledge, never a floor floating over a street.
 
 Owned paths (the implementing worker confirms them): a new bake rule `bake/battlements.py` (the room kind and the side pieces it asks
-for), `bake/side_kits.py` (`parapet()` lays the module row instead of the plain course), `src/shared/rooms/kit_face.gd` and
-`src/shared/map/map_presentation.gd` (`wall_top()`, `parapet_make()`: retired into the bake rule), `src/runtime/rooms/low_wall_run.gd`
+for), `bake/side_kits.py` (`parapet()` lays the module row instead of the plain course), `bake/edges/kit_face.gd` and
+`bake/rooms/map_presentation.gd` (`wall_top()`, `parapet_make()`: retired into the bake rule), `src/runtime/rooms/low_wall_run.gd`
 (the game's parapet fallback, deleted once the bake lays it), `src/runtime/rooms/room_plinths.gd` (the wall's mass under a walk).
 Models: [model requests](../../../model-requests.md) rows `module:battlement-crown-numenorean`, `module:battlement-corner-numenorean`,
 `module:battlement-mannish-ruined`, `module:breastwork-timber-stakes`; prompts in
@@ -64,7 +64,7 @@ fieldstone (11, nearly all ruined), elven (10), timber (17, Men's and orcs').
 
 ## Today (main, 2026-11-19)
 
-- `MapPresentation.wall_top()` (src/shared/map/map_presentation.gd, FIX.71) takes only an open CITY room over a room of its frame whose
+- `MapPresentation.wall_top()` (bake/rooms/map_presentation.gd, FIX.71) takes only an open CITY room over a room of its frame whose
   words name the wall: 1703, 1710, 1750, 3779, 17856, 17860 (and perhaps 11466). Their closed sides are `low` (KitFace PARAPET_LOW 1.6),
   and the bake lays ONE PLAIN COURSE of the kit's wall stone there (bake/side_kits.py `parapet()`, FIX.441): a straight waist-to-chest
   box, no merlons, no embrasures. This is the "plain stone parapet" MAPEDIT.714 saw.

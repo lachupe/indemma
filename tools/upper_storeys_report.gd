@@ -36,7 +36,7 @@ func run() -> void:
 		return
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, OverlayIO.stack(MapOverlay.SPACES), options)
+	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, OverlayMerge.stack(MapOverlay.SPACES), options)
 	if not result.error.is_empty():
 		printerr(result.error)
 		quit(2)
@@ -57,7 +57,7 @@ func run() -> void:
 		var id: String = str(key)
 		if layout.realised(id) or layout.deathtrap(id) or not catalogue.drawn(id):
 			continue
-		if RoomSky.sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND:
+		if SkyRule.on(catalogue, overlay).sky(id) == SkyRule.UNDERGROUND:
 			continue
 		var under: Array[String] = streets_under(catalogue, overlay, layout, id)
 		if under.is_empty():
@@ -66,7 +66,7 @@ func run() -> void:
 		var town: String = "the world" if frame == MapLayout.WORLD else "%s (%s)" % [str(layout.space(frame).get("name", "")), frame]
 		var held: Dictionary[String, bool] = {}
 		for room: String in window.window_rooms(id, window.reach_for(id) * Grid.SIZE):
-			if catalogue.drawn(room) and Storeys.drawn_with(layout, room, id):
+			if catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id):
 				held[room] = true
 		var with_town: bool = false
 		for street: String in under:
@@ -106,6 +106,6 @@ static func streets_under(catalogue: MapCatalogue, overlay: MapOverlay, layout: 
 	var found: Array[String] = []
 	for other: String in RectIndex.near_point(layout, layout.centre_of(id), OVER_CELLS, layout.frame_of(id), layout.storey_of(id) - 1):
 		if not layout.realised(other) and Storeys.street(catalogue, layout, other) \
-				and RoomSky.sky_of(catalogue, overlay, other) == RoomSky.OPEN:
+				and SkyRule.on(catalogue, overlay).sky(other) == SkyRule.OPEN:
 			found.append(other)
 	return found

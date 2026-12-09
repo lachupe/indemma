@@ -12,7 +12,7 @@ extends RefCounted
 ## Corners: a row along a north or south side runs the whole side; one along a west or east side stops a wall's
 ## thickness short of each corner, so two rows meeting at a corner neither overlap nor leave a gap.
 
-## Side kind, or side kind and make ("parapet_elven"), -> {file under assets/wallkits (WallKitRule.ROOT), thick: its depth
+## Side kind, or side kind and make ("parapet_elven"), -> {file under assets/wallkits (WallKits.ROOT), thick: its depth
 ## across the side in units}. The parapet of Men (Fornost) and of the Elves (the Grey Havens, MapPresentation.
 ## parapet_make(), the user 2026-10-15), the elven low garden wall, and the turf crest of Caras Galadhon's green earth
 ## wall (earth_wall, MapPresentation.earth_wall_top(), 2026-10-15).
@@ -55,57 +55,7 @@ static func mesh(style: String) -> Mesh:
 	var spec: Dictionary = PIECES[style]
 	if spec.has("path"):
 		return CaveKit.loaded("low_wall_run/" + style, str(spec["path"]))
-	return CaveKit.loaded("low_wall_run/" + style, WallKitRule.ROOT % str(spec["file"]))
-
-## The row of pieces of side kind `style` along side `side` (`plane` its middle) into `surface`, `lift` the shell's;
-## `height` the hand's (side_kinds' numeric `height`: the Roof of Elostirion's, low enough to be seen over), the
-## piece's own where not finite. False where the piece is missing (the caller builds the wall as before).
-static func build(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, style: String, lift: float = 0.0,
-		height: float = NAN) -> bool:
-	var piece: Mesh = mesh(style)
-	if piece == null:
-		return false
-	var spec: Dictionary = PIECES[style]
-	var thick: float = float(spec["thick"])
-	var normal: Vector3 = view.normals[side]
-	var tangent := Vector3(-normal.z, 0.0, normal.x)
-	var box: AABB = piece.get_aabb()
-	var native: Vector3 = box.size.max(Vector3.ONE * 0.01)
-	if not is_finite(height) and spec.has("height"):
-		height = float(spec["height"])
-	var half: float = Grid.SIZE * 0.5 - (thick if side % 2 == 0 else 0.0)
-	# A piece's own length along the side: its `length` where its mesh is not drawn at its size (a Meshy piece).
-	var unit: float = float(spec.get("length", native.x))
-	var spans: Array[Vector2] = [Vector2(-half, half)]
-	var material: ShaderMaterial = WallPieces.material(MaterialRule.TIMBER, view.kit_tint, view.kit_saturation) \
-		if bool(spec.get("built", false)) else Palette.shade(piece.surface_get_material(0) as StandardMaterial3D, WallKitRule.OWN_COLOUR, 1.0)
-	for span: Vector2 in spans:
-		if span.y - span.x < 0.5:
-			continue
-		var count: int = maxi(1, roundi((span.y - span.x) / unit))
-		var length: float = (span.y - span.x) / count
-		for i: int in range(count):
-			place_piece(view, surface, piece, spec, plane, normal, tangent, span.x + length * (i + 0.5), length, thick, height, native, box, lift, material)
-	return true
-
-## One piece of a row (build()) at `along` the side, `length` long.
-static func place_piece(view: MapRoomView, surface: Node3D, piece: Mesh, spec: Dictionary, plane: Vector3, normal: Vector3,
-		tangent: Vector3, along: float, length: float, thick: float, height: float, native: Vector3, box: AABB, lift: float,
-		material: Material) -> void:
-	var at: Vector3 = plane - normal * (thick * 0.5) + tangent * along
-	at.y += RoomGroundFrame.lowest_ground(view, at, length * 0.5, tangent, normal) - lift
-	var node := MeshInstance3D.new()
-	node.name = str(spec["name"])
-	node.mesh = piece
-	node.position = at
-	node.rotation = Vector3(0.0, CaveKit.facing(normal), 0.0)
-	node.scale = Vector3(length / native.x, height / native.y if is_finite(height) and height > 0.0 else 1.0, thick / native.z)
-	# A piece centred on its origin (a `path` piece) is set on its foot and centred on its line.
-	if spec.has("path"):
-		node.position += Basis.from_euler(node.rotation) * (-Vector3(box.get_center().x, box.position.y, box.get_center().z) * node.scale)
-	node.material_override = material
-	node.set_meta("opaque_material", material)
-	surface.add_child(node, true)
+	return CaveKit.loaded("low_wall_run/" + style, WallKits.kit_path(str(spec["file"])))
 
 ## A section of an open watch platform's timber rail (parapet_timber), CaveKit.SEGMENT long along x, centred on the origin
 ## across z, standing from y 0: the upright boards of a half wall up to RAIL_BOARDS, a post at each end, a rail behind the

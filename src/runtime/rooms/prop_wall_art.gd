@@ -10,13 +10,13 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 ## its words gave none: a room whose props a reading lists does not read the rules' words (MapOverlay.collect_items()),
 ## and Osse's Temple's frescoes, Celepharn's carvings or the Graven Throne's arches are what the room is about.
 static func mural_item(key: String, items: Array[Dictionary]) -> Dictionary:
-	if not RoomProps.load_rules() or not RoomProps.kinds().has(MURAL):
+	if not PropNames.kinds().has(MURAL):
 		return {}
-	var look: String = str((((RoomProps.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).get(key, ""))
+	var look: String = str((((PropNames.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).get(key, ""))
 	if look.is_empty():
 		return {}
 	for item: Dictionary in items:
-		if RoomProps.kind_of(str(item["prop"])) == MURAL:
+		if PropNames.kind_of(str(item["prop"])) == MURAL:
 			return {}
 	return {"prop": MURAL + ":" + look, "id": "reading:mural#hand", "origin": "reading",
 		"evidence": "FEAT.17, the prominent rooms' wall art by hand (data/props/rules.json, mural facets.rooms)", "authored": false}
@@ -45,7 +45,7 @@ const PLAIN_WALL: Array[String] = ["wall"]
 
 ## The room's things with the wall art settled (build()): where the room draws a mural, the small framed painting the
 ## same words or a reading gave (`wall_painting`) is not drawn beside it; where the words put the art only on the ceiling
-## (ceiling_only()) and no hand put it on a wall, the mural is not drawn on a wall and the room keeps its picture for the
+## (RoomProps.ceiling_only()) and no hand put it on a wall, the mural is not drawn on a wall and the room keeps its picture for the
 ## ceiling (the `ceiling_mural` meta). A hand's own items stay.
 static func settle_wall_art(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String,
 		items: Array[Dictionary]) -> Array[Dictionary]:
@@ -60,17 +60,17 @@ static func settle_wall_art(room: MapRoomView, catalogue: MapCatalogue, overlay:
 		return read_wall_art(reading, items)
 	var mural: Dictionary = {}
 	for item: Dictionary in items:
-		if RoomProps.kind_of(str(item["prop"])) == MURAL:
+		if PropNames.kind_of(str(item["prop"])) == MURAL:
 			mural = item
 			break
 	if mural.is_empty():
 		return items
 	var kept: Array[Dictionary] = []
-	var by_hand: bool = (((RoomProps.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).has(key)
+	var by_hand: bool = (((PropNames.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).has(key)
 	var overhead: bool = not by_hand and not bool(mural.get("authored", false)) and catalogue != null \
-		and ceiling_only(catalogue.field(room.id, "description", ""))
+		and BakedRooms.flag(catalogue, room.id, "ceiling_art")
 	for item: Dictionary in items:
-		var kind: String = RoomProps.kind_of(str(item["prop"]))
+		var kind: String = PropNames.kind_of(str(item["prop"]))
 		var hands: bool = bool(item.get("authored", false)) or bool(item.get("by_hand", false))
 		if kind == "wall_painting" and not hands:
 			continue
@@ -83,22 +83,11 @@ static func settle_wall_art(room: MapRoomView, catalogue: MapCatalogue, overlay:
 			room.set_meta("ceiling_mural", picture)
 	return kept
 
-## Whether the words put the room's art only overhead: a ceiling or dome painted (CEILING_ART), and the wall art's own
-## rule (mural-desc) finding nothing once those words are taken out ("large carved columns" are the hall's, not its
-## art; 795's "The northern wall pictures dwarves ... and the vaulted ceiling is painted black" is art on a wall).
-static func ceiling_only(description: String) -> bool:
-	var text: String = RoomWords.normalize(description)
-	var overhead := WordLists.rx("prop_wall_art.CEILING_ART")
-	if overhead.search(text) == null:
-		return false
-	var walls: RegEx = RoomProps.rule_pattern("mural-desc", "description")
-	return walls == null or walls.search(overhead.sub(text, " ", true)) == null
-
 ## The picture a mural item of the room shows (its look's first flat picture, assets/murals/<name>.jpg), "" for a relief
 ## model or none.
 static func mural_picture(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String, item: Dictionary) -> String:
-	var spec: Dictionary = RoomProps.kinds()[MURAL]
-	var look: String = RoomProps.appearance_of(str(item["prop"]))
+	var spec: Dictionary = PropNames.kinds()[MURAL]
+	var look: String = PropNames.appearance_of(str(item["prop"]))
 	if look.is_empty():
 		look = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)
 	var piece: Dictionary = (spec.get("appearances", {}) as Dictionary).get(look, (spec["pieces"] as Array)[0])
@@ -202,7 +191,7 @@ const WINDOWED_KITS: Array[String] = ["elven_house"]
 ## (across from a side with a way through), a closed side, the middle of a side, fewest things against the wall in front
 ## of it. The slot stands on the wall's face (`fresco` its width). Empty where no side has a kit wall to take it.
 static func fresco_slot(room: MapRoomView, sides: Array[Dictionary], taken: Array[Vector3], toward: String) -> Dictionary:
-	var named: int = MapPresentation.SIDES.find(toward) if not toward.is_empty() else -1
+	var named: int = BakedRooms.SIDES.find(toward) if not toward.is_empty() else -1
 	var tries: Array[Array] = [[FRESCO_SIZE.x, false, true], [FRESCO_NARROW, false, true], [FRESCO_SIZE.x, false, false],
 		[FRESCO_NARROW, false, false], [FRESCO_SIZE.x, true, true], [FRESCO_NARROW, true, false]]
 	for attempt: Array in tries:
@@ -390,7 +379,7 @@ static func read_wall_art(entry: Dictionary, items: Array[Dictionary]) -> Array[
 	var kept: Array[Dictionary] = []
 	for item: Dictionary in items:
 		var hands: bool = bool(item.get("authored", false)) or bool(item.get("by_hand", false))
-		var kind: String = RoomProps.kind_of(str(item["prop"]))
+		var kind: String = PropNames.kind_of(str(item["prop"]))
 		if not hands and (kind in WALL_ART_KINDS or str(item["id"]) in off):
 			continue
 		if not hands and moved.has(str(item["id"])):
@@ -551,7 +540,7 @@ static func art_sides(room: MapRoomView, sides: Array[Dictionary], taken: Array[
 	for side: int in range(4):
 		if side >= sides.size() or sides[side]["kind"] == "none" or PropSlots.way_through(room, side) or art_runs(room, side).is_empty():
 			continue
-		if "all" in named or MapPresentation.SIDES[side] in named:
+		if "all" in named or BakedRooms.SIDES[side] in named:
 			result.append(side)
 	# Where no side the words name has a wall to carry it (a side the map draws open), the art takes the best wall there
 	# is rather than none.
@@ -569,7 +558,7 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 		taken: Array[Vector3], records: Array[Dictionary], unplaced: Array[String] = [], catalogue: MapCatalogue = null,
 		overlay: MapOverlay = null) -> Array[Dictionary]:
 	var covered: Array[Dictionary] = []
-	var spec: Dictionary = RoomProps.kinds().get(MURAL, {})
+	var spec: Dictionary = PropNames.kinds().get(MURAL, {})
 	for index: int in range(items.size()):
 		var item: Dictionary = items[index]
 		if not item.has("art"):
@@ -636,7 +625,7 @@ const ART_OVERLAP: float = 0.1
 
 ## How high the ceiling meets a side's wall (RoomCeiling.height_over() just inside it), 0 where it is not known.
 static func art_wall_height(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, normal: Vector3) -> float:
-	if catalogue == null or room == null or room.sky == RoomSky.OPEN:
+	if catalogue == null or room == null or room.sky == BakedRooms.OPEN:
 		return 0.0
 	return RoomCeiling.height_over(room, catalogue, overlay, normal * (Grid.SIZE / 2.0 - 1.0))
 

@@ -65,7 +65,7 @@ boulders at 8244 (storage/tmp/ribbons/base vs close3).
 Earlier candidate (ruled out): the land's own cut faces (cuts.bin: side 2013, join 426, lip 163, portal 34 in the m1115az bake),
 which the client draws as near-vertical faces; a cut line wandering over already-steep ground would stand up as a twisted
 sheet. Next: read cuts.bin round 2736/2783 (bake/surface_cuts.py make_cut(), the client's reader in
-src/shared/map/height/near_window.gd) and see whether the ribbons sit on cut lines; a preview with the cuts off there
+bake/ground/near_window.gd) and see whether the ribbons sit on cut lines; a preview with the cuts off there
 decides it. The pale torn slabs beside the cave mouth at 2616 (2783-close) look like the mouth pocket's cut faces
 (bake/mouth_land.py): the entrances work's (FIX.538), unless the cut faces turn out to be the common cause.
 

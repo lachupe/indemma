@@ -135,7 +135,7 @@ func part_a() -> void:
 		"a missing height_fine.bin leaves no grid")
 	var ground := GroundHeight.new()
 	ground.attach(surface)
-	check(ground.source == GroundHeight.Source.FINE and ground.has_fine(), "a surface with a fine grid is read FINE")
+	check(ground.land.source == GroundHeight.Source.FINE and ground.has_fine(), "a surface with a fine grid is read FINE")
 	# A point's own place: texel (i, j) stands at east = west - 0.5 + (i + 0.5) / 8, north = north + 0.5 - (j + 0.5) / 8.
 	var worst: float = 0.0
 	for pair: Array in [[0, 0], [3, 5], [159, 119], [80, 60], [17, 101], [159, 0], [0, 119]]:
@@ -190,17 +190,17 @@ func part_b() -> void:
 	var surface: WorldSurfaceScript = made_surface(0, 119, 130, 120)
 	var ground := GroundHeight.new()
 	ground.attach(surface)
-	check(ground.has_fine() and ground.near.texture == null, "no near texture before the camera is followed")
-	check(ground.near.follow(Vector2(60.0, 60.0)) and ground.near.texture != null and ground.near.image.get_width() == 768,
+	check(ground.has_fine() and NearWindow.of(ground).texture == null, "no near texture before the camera is followed")
+	check(NearWindow.of(ground).follow(Vector2(60.0, 60.0)) and NearWindow.of(ground).texture != null and NearWindow.of(ground).image.get_width() == 768,
 		"the near texture is made 768 points square round the camera")
-	var middle: Vector2 = ground.near.middle
-	check(not ground.near.follow(middle + Vector2(23.0, -23.0)), "the camera 23 cells off the middle leaves the window where it is")
-	var rect: Vector4 = ground.near.rect()
+	var middle: Vector2 = NearWindow.of(ground).middle
+	check(not NearWindow.of(ground).follow(middle + Vector2(23.0, -23.0)), "the camera 23 cells off the middle leaves the window where it is")
+	var rect: Vector4 = NearWindow.of(ground).rect()
 	var land := LandHeight.new()
 	land.heights = surface.baked
 	land.box = Vector4(0.0, 119.0, 130.0, 120.0)
 	land.origin = Vector2.ZERO
-	land.near = ground.near.image
+	land.near = NearWindow.of(ground).image
 	land.near_rect = rect
 	land.on = false
 	var worst: float = 0.0
@@ -222,7 +222,7 @@ func part_b() -> void:
 	check(between < 0.01, "and LandHeight.drawn_at() (the mesh's triangles) equals at() between the points at the same %d places (worst %.4f)" % [points, between])
 	# The shader's base as it is drawn (BUGHUNT 1.3 / 8.2): `base` under a plate, none on a cell the land owns (base * (1 - owned)), and
 	# ring 0's land read off the fine ground. With base 0 above, a walker 0.30 under every owned cell went unseen.
-	land.base = -TerrainFacts.LAND_UNDER
+	land.base = -ReliefMaths.LAND_UNDER
 	land.ground = ground
 	var owned_bytes := PackedByteArray()
 	owned_bytes.resize(130 * 120)
@@ -237,7 +237,7 @@ func part_b() -> void:
 			var cell := Vector2(middle.x + dx, middle.y + dz)
 			var xz := Vector2(cell.x * 16.0, -cell.y * 16.0)
 			var is_owned: bool = floori(cell.x - land.box.x + 0.5) % 2 == 0
-			var expected: float = ground.at(xz.x, xz.y) + (0.0 if is_owned else -TerrainFacts.LAND_UNDER)
+			var expected: float = ground.at(xz.x, xz.y) + (0.0 if is_owned else -ReliefMaths.LAND_UNDER)
 			if is_owned:
 				owned_seen += 1
 			else:
@@ -245,7 +245,7 @@ func part_b() -> void:
 			base_worst = maxf(base_worst, absf(land.drawn_at(xz) - expected))
 	check(owned_seen > 0 and plated_seen > 0 and base_worst < 0.01,
 		"LandHeight.drawn_at() lays the land %.2f under a plate and not on an owned cell (%d owned, %d plated, worst %.4f)" % [
-			TerrainFacts.LAND_UNDER, owned_seen, plated_seen, base_worst])
+			ReliefMaths.LAND_UNDER, owned_seen, plated_seen, base_worst])
 	land.ground = null
 	land.owned = null
 	land.base = 0.0
@@ -257,12 +257,12 @@ func part_b() -> void:
 	var one_in := Vector2(rect.x + 1.0, middle.y)
 	var one_xz := Vector2(one_in.x * 16.0, -one_in.y * 16.0)
 	var weight: float = LandHeight.near_weight(rect, one_in)
-	var expect: float = lerpf(land.land_height_far(one_xz), LandHeight.near_height(ground.near.image, rect, one_in), weight)
+	var expect: float = lerpf(land.land_height_far(one_xz), LandHeight.near_height(NearWindow.of(ground).image, rect, one_in), weight)
 	check(weight > 0.4 and weight < 0.6 and absf(land.land_height(one_xz) - expect) < 1e-4, "one cell in it is halfway (%.2f) between the two" % weight)
 	# Re-centred past 24 cells, the new window answers the same heights.
-	check(ground.near.follow(middle + Vector2(40.0, 0.0)) and ground.near.middle.x > middle.x, "past 24 cells the window is put in the middle again")
-	land.near_rect = ground.near.rect()
-	var cell2 := ground.near.middle + Vector2(3.3, -5.1)
+	check(NearWindow.of(ground).follow(middle + Vector2(40.0, 0.0)) and NearWindow.of(ground).middle.x > middle.x, "past 24 cells the window is put in the middle again")
+	land.near_rect = NearWindow.of(ground).rect()
+	var cell2 := NearWindow.of(ground).middle + Vector2(3.3, -5.1)
 	var xz2 := Vector2(cell2.x * 16.0, -cell2.y * 16.0)
 	var point2 := Vector2(roundf((xz2.x - 1.0) / 2.0) * 2.0 + 1.0, roundf((xz2.y - 1.0) / 2.0) * 2.0 + 1.0)
 	check(absf(land.land_height(point2) - ground.at(point2.x, point2.y)) < 0.01, "and its heights are still at()'s")
@@ -274,9 +274,9 @@ func part_b_coarse() -> void:
 	surface.fine = null
 	var ground := GroundHeight.new()
 	ground.attach(surface)
-	check(ground.source == GroundHeight.Source.NONE and not ground.has_grid() and not ground.has_land(),
+	check(ground.land.source == GroundHeight.Source.NONE and not ground.has_grid() and not ground.has_land(),
 		"a surface with no fine grid is no land to the ground (no coarse reading)")
-	check(not ground.near.follow(Vector2(60.0, 60.0)) and ground.near.texture == null and ground.at_cell(Vector3i(60, 60, 0)) == 0.0,
+	check(not NearWindow.of(ground).follow(Vector2(60.0, 60.0)) and NearWindow.of(ground).texture == null and ground.at_cell(Vector3i(60, 60, 0)) == 0.0,
 		"no near texture is cut and the ground is the sea's level")
 
 # --- c: the lattice ---------------------------------------------------------------------------------------------------------
@@ -472,7 +472,7 @@ func part_d() -> void:
 		"ground": {"file": "ground.bin", "width": 4, "height": 3}}
 	for case: Array in [["no height_fine", world, "no fine grid"], ["detail_baked unset", undetailed(world), "detail_baked"]]:
 		AtomicFile.write_text(folder.path_join("world.json"), JSON.stringify(case[1]))
-		write_twin(folder.path_join("world.json"))
+		BakedFixture.twin(folder.path_join("world.json"))
 		var surface := WorldSurfaceScript.new()
 		var read: bool = surface.load_file(folder.path_join("world.json"))
 		var ground := GroundHeight.new()
@@ -484,7 +484,7 @@ func part_d() -> void:
 	check(not surface.load_fine(temp), "a world.json without height_fine reads no fine grid")
 	var sampled := GroundHeight.new()
 	sampled.attach_sampler(func(x: int, y: int) -> float: return x * 10.0 + y)
-	check(sampled.source == GroundHeight.Source.SAMPLER and sampled.at_cell(Vector3i(3, 4, 0)) == 34.0 and sampled.at(3 * 16.0, -4 * 16.0) == 34.0
+	check(sampled.land.source == GroundHeight.Source.SAMPLER and sampled.at_cell(Vector3i(3, 4, 0)) == 34.0 and sampled.at(3 * 16.0, -4 * 16.0) == 34.0
 		and absf(sampled.at(3 * 16.0 + 2.0, -4 * 16.0 - 3.0) - (10.0 * 3.125 + 4.1875)) < 0.0001,
 		"a made-up land is exact at a cell's middle and bilinear between the middles (x * 10 + y is linear: 35.4375 at 2 and 3 off)")
 	check(GroundHeight.new().at(5.0, 5.0) == 0.0, "no land is the sea's level")
@@ -681,7 +681,7 @@ func part_e(map_path: String) -> void:
 	for id: String in sample:
 		var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
 		var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
-		if edge.size() != TerrainFacts.GRID_SIZE:
+		if edge.size() != ReliefMaths.GRID_SIZE:
 			check(false, "room %s has a grid edge (size %d)" % [id, edge.size()])
 			continue
 		if relief.is_empty():
@@ -718,7 +718,7 @@ func part_e(map_path: String) -> void:
 		var placed: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [], cache)
 		for direction: String in ["up", "down"]:
 			var way: Dictionary = placed.get(direction, {})
-			if way.is_empty() or RoomWays.arrow_only(way) or way.has("border") \
+			if way.is_empty() or WayShape.arrow_only(way) or way.has("border") \
 					or str(way.get("way", "")) == "water" or (way.get("at", []) as Array).size() >= 3:
 				continue
 			var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
@@ -728,12 +728,12 @@ func part_e(map_path: String) -> void:
 			if not RoomWaysBuilder.sunk(direction, way, true):
 				other += 1
 				continue
-			var rect: Rect2 = RoomWays.hole(way) if direction == "down" else RoomWays.footprint(way)
+			var rect: Rect2 = WayShape.hole(way) if direction == "down" else WayShape.footprint(way)
 			var low: float = INF
 			for i: int in range(5):
 				for j: int in range(5):
 					var local := Vector3(rect.position.x + rect.size.x * i / 4.0, 0.0, rect.position.y + rect.size.y * j / 4.0)
-					var at: Vector3 = RoomWays.in_room(direction, way, local)
+					var at: Vector3 = WayShape.in_room(direction, way, local)
 					low = minf(low, GroundHeight.room_drawn_at(relief, edge, Vector2(at.x, at.z)))
 			ways += 1
 			if absf(floor_y - low) > 0.3:

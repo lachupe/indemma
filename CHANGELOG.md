@@ -6,6 +6,38 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-09 — Rivers and streams sound like running water now, not like the sea.
+
+## 2026-12-09 — The game no longer stalls every five seconds while connected (the ping was a whole process start); no font asks the system for a glyph any more.
+
+## 2026-12-09 — Text never waits for the system's fonts any more (part of the Fornost gate freeze).
+
+## 2026-12-09 — The game no longer starts a ping process while connected: no more stutter or music dropouts every five seconds.
+
+## 2026-12-09 — The game no longer stutters every five seconds while connected (the link-quality ping).
+
+## 2026-12-09 — Halls, caves, streets and forests give fights, spells and footsteps their own echo.
+
+## 2026-12-09 — The unused TinTin++ reader is removed from the client.
+
+## 2026-12-09 — Footsteps by the ground, hooves when riding, wading and swimming sounds.
+
+## 2026-12-09 — Fights, spells and casting have sounds; your character cries out when hit.
+
+## 2026-12-09 — The client's config levels are system, core and character (ADR 0305).
+
+## 2026-12-09 — The client design now has gags as Log level 0 and configs as system, core, player and character files (ADR 0304).
+
+## 2026-12-09 — Fight sounds remade after the first listen: real sword clashes and shield blocks, heavier blows, a breaking sound for a hit that shatters, and a sound for a group tell
+
+## 2026-12-09 — Fights now sound: swings, hits, parries, blocks and dodges from where they happen, damage on you, and a ping for a tell while you are idle
+
+## 2026-12-09 — The built-in client keeps powwow syntax; its design for configs, templates, slots and one line engine is written (ADR 0302).
+
+## 2026-12-09 — The land drawn from the pre-drawn textures uses a smaller shader of its own, which no longer contains the ground cover and road decisions the pre-drawing already made.
+
+## 2026-12-09 — Spell sound moments now say the spell's group and the caster's voice (elven, west, orc, black, fell, plain)
+
 ## 2026-12-09 — Bug hunt, client fixes (FIX.1011, FIX.1009, FIX.1007)
 
 - The freeze on entering Fornost's gate room is fixed: a door button whose colour two rules kept rewriting looped forever.
@@ -264,35 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — Combe's stepped houses stand on the land under them.
 
 ## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
-
-## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
-
-## 2026-12-07 — The stored land stage's tests also cover a bake with no surface areas and one with raised summits.
-
-## 2026-12-07 — A test proves that reading the land back leaves the piece store exactly as computing it again would.
-
-## 2026-12-07 — The stored land stage is guarded by a test that its computing changes nothing outside its result.
-
-## 2026-12-07 — The land stage keeps its result in the piece store and reads it back when nothing it reads has changed.
-
-## 2026-12-07 — The land stage logs a digest of everything it reads (one named part each); nothing is skipped on it yet.
-
-## 2026-12-07 — The land stage lays the rooms' heights with plain functions of one record (bake/land_lay.py) instead of closures kept in the bake's context; the land's bytes are unchanged.
-
-## 2026-12-07 — The story cache keeps no shifts of a pass that read height windows back from the store, as it keeps none of a pass that forked.
-
-## 2026-12-07 — A warm bake reads the solve's height windows back from the store: each of the three passes keeps its own.
-
-## 2026-12-07 — Picture check of the first 14 tickets: all retaken, the missing views named in their records.
-
-## 2026-12-07 — Test-only tickets proven and closed by their tests (23).
-
-## 2026-12-07 — Houses and caves keep their front stairs on a plate the land around them can carry
-
-## 2026-12-07 — The great eagle size test measures its drawn wingspan against the room
-
-## 2026-12-07 — The creature animation test draws each mob with the model made for it
-
-## 2026-12-07 — The sea colour test checks colours, not shader wording
-
-## 2026-12-07 — The map tool's room query is tested against today's room ids

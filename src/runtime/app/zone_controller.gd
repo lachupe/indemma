@@ -60,14 +60,14 @@ func setup(hud: Hud) -> void:
 
 ## What the map is worked out for: the map, its layout as laid out, the mode, and in Discovery mode the knowledge read.
 static func map_key(catalogue: MapCatalogue) -> String:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	return "%d|%d|%d|%s|%d" % [catalogue.get_instance_id(), catalogue.layout.get_instance_id(), catalogue.layout.version,
 		policy.enabled, policy.configured_at if policy.enabled else 0]
 
 ## The rooms of `ids` as ZoneMap.add() takes them: their rectangles and their Zones' numbers, a room not discovered
 ## left out (number 0) in Discovery mode.
 static func rows(catalogue: MapCatalogue, ids: PackedStringArray, zones: ZoneBook) -> Array:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var rects := PackedVector2Array()
 	var numbers := PackedByteArray()
 	rects.resize(ids.size() * 2)
@@ -101,7 +101,7 @@ func keep_map(catalogue: MapCatalogue, rooms: PackedStringArray, surface: WorldS
 	if catalogue == null or surface == null or not surface.loaded:
 		return
 	var key: String = map_key(catalogue)
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	if key == _built_key and map != null:
 		if policy.enabled and policy.map_revision > _built_revision:
 			add_discovered(catalogue, rooms, policy.changes_since(_built_revision))
@@ -224,7 +224,7 @@ func count_found(catalogue: MapCatalogue, knowledge: ProfileKnowledge) -> int:
 		return 0
 	var added: int = 0
 	var keys: Dictionary[String, bool] = {}
-	for id: String in catalogue.discovery.visited:
+	for id: String in DiscoveryPolicy.of(catalogue).visited:
 		keys[ZoneBook.key_of(catalogue.field(id, "area", ""))] = true
 	for key: String in keys:
 		if knowledge.record_zone(key, false):
@@ -274,7 +274,7 @@ func land_cell(point: Vector2) -> Vector2:
 		return Vector2.INF
 	var flat: bool = terrain.overview or terrain.absolute
 	var focus: float = 0.0 if terrain.absolute else terrain.focus_height
-	var level: float = terrain.global_position.y - TerrainFacts.LAND_UNDER
+	var level: float = terrain.global_position.y - ReliefMaths.LAND_UNDER
 	var cell := Vector2.INF
 	for attempt: int in range(6):
 		var at: Vector3 = origin + direction * ((level - origin.y) / direction.y)
@@ -283,5 +283,5 @@ func land_cell(point: Vector2) -> Vector2:
 		var height: float = ground.cell_middle(Vector2i(roundi(cell.x), roundi(cell.y)), surface)
 		var lift: float = WorldTerrainScript.lift(height, focus, Vector2(at.x, at.z).distance_to(terrain.focus_xz),
 			0.0 if flat else WorldTerrainScript.RAMP_NEAR, 0.0 if flat else WorldTerrainScript.RAMP_FAR)
-		level = terrain.global_position.y + lift - TerrainFacts.LAND_UNDER
+		level = terrain.global_position.y + lift - ReliefMaths.LAND_UNDER
 	return cell

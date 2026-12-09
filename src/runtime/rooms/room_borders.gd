@@ -40,82 +40,6 @@ static func faces_clean_top(view: MapRoomView, side: int) -> bool:
 ## tools/long_frames_probe.gd find the barrier sides by it. Nothing reads it in the game.
 const BARRIER: StringName = &"barrier_side"
 
-## `stretches` (SidePlan.stretch()): what of the side is laid: the whole side's, a free door's, or several.
-static func build_natural_boundary(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, kind: String, side_lift: float,
-		stretches: Array) -> void:
-	lay_plan(view, surface, side, plane, SidePlan.decide(side_facts(view, side, kind, stretches)), side_lift)
-
-## What SidePlan.decide() reads of side `side` (its facts, as SidePlan lists them). A fact that cannot change the plan once an earlier
-## one has settled it is not read (the band's reach on a side the land holds or nothing lays): the rule is decide()'s alone.
-static func side_facts(view: MapRoomView, side: int, kind: String, stretches: Array) -> Dictionary:
-	var facts: Dictionary = {"kind": kind, "stretches": stretches, "surfaced": view.surfaced, "band": {}, "town_fence": false}
-	var opening: bool = stretches.any(func(one: Variant) -> bool: return bool((one as Dictionary).get("opening", false)))
-	var whole: bool = stretches.size() == 1 and float((stretches[0] as Dictionary).get("half_span", INF)) == INF
-	facts["clean_top"] = view.room_build != null and TerrainDressing.clean_top(str(view.room_build.catalogue.rooms.get(view.id, {}).get("name", "")))
-	facts["faces_clean_top"] = kind == "rock" and faces_clean_top(view, side)
-	if SidePlan.decide(facts).kind in [SidePlan.NONE, SidePlan.LAND]:
-		return facts
-	FrameBudget.begin(&"room.side.band")
-	facts["band"] = RoomBands.band_reach(view, side, kind, opening)
-	FrameBudget.end(&"room.side.band")
-	if kind == "hedge" and not opening and whole and view.room_build != null and (facts["band"] as Dictionary).is_empty():
-		facts["town_fence"] = str(RoomBands.side_style(view, side, kind).get("evidence", "")) == MapPresentation.TOWN_FENCE_EVIDENCE
-	return facts
-
-## Draws side `side`'s plan (SidePlan): the land's border, the band, or one BarrierBatch of the fence, the hedgerow or the inline run,
-## laid as the edge's into the window's layer where the side's edge is shared (shared_edges(), EdgeLayer.adopt(), FEAT.132): one copy
-## of the edge, shown while a room that laid it shows, whichever copy of the side the window shows. A room outside a window, or whose
-## cell's lines are not its edges, keeps them under `surface`. Where the side is too steep for its run, a low mark (lay_steep_mark()).
-static func lay_plan(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, plan: SidePlan, side_lift: float) -> void:
-	if plan.kind == SidePlan.NONE:
-		return
-	# LAND, BAND, FENCE and HEDGE lay one stretch (SidePlan.decide()); INLINE each of its stretches into one batch.
-	var stretch: Dictionary = plan.stretches[0]
-	# Where the surface owns the ground the side's band is gone (R2): the land's own relief is the border (FEAT.67), and its accents
-	# stand on it (build_land_border()), a gap left where a way leaves. The short banks round a free door's frame stay.
-	if plan.kind == SidePlan.LAND:
-		FrameBudget.begin(&"room.side.land")
-		build_land_border(view, surface, side, plane, plan.material, plan.opening())
-		FrameBudget.end(&"room.side.land")
-		return
-	# A side of open country is a band of growth or rock across the edge (build_band()): closed, or its closed stretches
-	# either side of an opening or a door, or the short stretch round a free door's frame. Its batches go to the edge itself
-	# (band_done()).
-	if plan.kind == SidePlan.BAND:
-		FrameBudget.begin(&"room.side.band")
-		RoomBands.build_band(view, surface, side, plan.material, side_lift, stretch["opening"], stretch["door"], stretch["centre"],
-			stretch["half_span"], plan.band)
-		FrameBudget.end(&"room.side.band")
-		return
-	var clock: int = BuildClock.now()
-	var batch := BarrierBatch.new(surface, side)
-	var edges: EdgeLayer = shared_edges(view, side)
-	if edges != null:
-		batch.to_edge(edges, view.edge_key(side), view)
-	match plan.kind:
-		SidePlan.FENCE:
-			FrameBudget.begin(&"room.side.hedge")
-			fence_run(view, batch, side, plane)
-			batch.commit()
-			FrameBudget.end(&"room.side.hedge")
-			BuildClock.lap(&"natural.fence_run", clock)
-		SidePlan.HEDGE:
-			FrameBudget.begin(&"room.side.hedge")
-			RoomHedges.hedge_run(view, batch, side, plane, side_lift)
-			batch.commit()
-			FrameBudget.end(&"room.side.hedge")
-			BuildClock.lap(&"natural.hedge_run", clock)
-			# Where the side is too steep for a hedge, low scrub instead.
-			RoomMarks.lay_steep_mark(view, side, plane, "hedge")
-		SidePlan.INLINE:
-			for each: Dictionary in plan.stretches:
-				inline_run(view, batch, side, plane, plan.material, each, side_lift)
-			batch.commit()
-			# Where the side is too steep for the run, a low mark of its own (FIX.20, the user: "mark the boundary on steep
-			# sides with something low").
-			for each: Dictionary in plan.stretches:
-				RoomMarks.lay_steep_mark(view, side, plane, plan.material, each["opening"], each["door"], each["centre"], each["half_span"])
-
 ## The accents an inline run's pieces are batched under (BarrierBatch's "border_accent"): a bank of stones, a row of shrubs.
 const INLINE_ROCK: String = "bank"
 const INLINE_HEDGE: String = "shrubs"
@@ -277,68 +201,8 @@ const ACCENTS: Dictionary = {
 # which writes such a side rock, not stone.
 # (the list: data/vocab/room_words.json, "room_borders.NATURAL_WALLS")
 
-# Ruins by the words (the Fornost ruins, the user 2026-10-25: "Is it all fences and brush really? Can you double check the
-# descriptions? I thought this was already ruins of the old fornost"): a room of open country whose words, or the words of at
-# least RUIN_NEIGHBOURS of the rooms beside it, say ruins, crumbled or fallen walls, rubble, piles of stones or a roofless house
-# is bordered by broken masonry and scattered stones, not hedges and fences (border_place() "ruins"); where its words name a
-# grove or trees growing in the ruins its sides are those trees.
-# (the list: data/vocab/room_words.json, "room_borders.RUIN_WORDS")
-const RUIN_NEIGHBOURS: int = 2
-# A side the words put a city's wall on, or a sheer rock face (EdgeRules.side_words_accent()): a city's or a town's wall, its outer walls,
-# "the wall of Fornost", a high wall; sheer rock faces, cliffs, a precipice. A corner of the city the words name ("the
-# northwestern corner of the once mighty city") puts the wall on its two sides.
-# (the list: data/vocab/room_words.json, "room_borders.CITY_WALL_WORDS")
-## In Grid.SIDES' order: west, north, east, south.
-
-
-## Whether a room's own words say ruins (RUIN_WORDS).
-static func ruin_words(catalogue: MapCatalogue, id: String) -> bool:
-	if not catalogue.rooms.has(id):
-		return false
-	return WordLists.rx("room_borders.RUIN_WORDS").search(RoomWords.joined(catalogue, id)) != null
-
-## Whether a room of open country stands in ruins: its own words, or RUIN_NEIGHBOURS of the rooms beside it on its storey.
-static func in_ruins(catalogue: MapCatalogue, id: String) -> bool:
-	if ruin_words(catalogue, id):
-		return true
-	var near: int = 0
-	for side: int in range(4):
-		for other: Variant in catalogue.layout.beside(id, side):
-			if ruin_words(catalogue, str(other)):
-				near += 1
-				break
-	return near >= RUIN_NEIGHBOURS
-
-
-
-
-
-## The kind of place a room is for its borders' accents, or "" (water, under rock: their own edges). A town ("town") has no growth of its own along a side: only what its edge states or its words name stands (a fence, a low wall, a hedge: accent_of()).
-static func border_place(view: MapRoomView) -> String:
-	# A town's room of natural ground (MAPEDIT.37, Rocky Crag 1619) is bordered as rock country: its lip, its rocks.
-	if view.terrain == "CITY" and view._catalogue != null and MapPresentation.natural_city(view._catalogue, view.id):
-		return "mountains"
-	var place: String = EdgeRules.border_place_of(view.terrain)
-	if place == "field" and view.room_build != null and in_ruins(view.room_build.catalogue, view.id):
-		return "ruins"
-	return place
-
-
-## The accent of one side: the words' first (side_style(), then the description's wall, hedge or fence), else the place's, varied by the edge.
-static func accent_of(view: MapRoomView, side: int, kind: String, place: String, drop: bool) -> String:
-	if view.room_build == null:
-		return EdgeRules.accent_at(null, null, view.id, side, kind, place, drop, view.edge_key(side), [])
-	var beside: Array = view._piece["rooms"] if not view._piece.is_empty() else view.room_build.layout.beside(view.id, side)
-	return EdgeRules.accent_at(view.room_build.catalogue, view.room_build.overlay, view.id, side, kind, place, drop, view.edge_key(side), beside)
-
-
-# Words of a hill room's name or area that put it in the mountains (mountain_hills()).
-# (the list: data/vocab/room_words.json, "room_borders.MOUNTAIN_WORDS")
-
-## Whether a room of the hills stands in the mountains: its name or its area says so (MOUNTAIN_WORDS: 8739 Broad Ridge, of the Misty Mountains), or a room of the mountains stands beside it.
-static func mountain_hills(view: MapRoomView) -> bool:
-	return view.room_build != null and EdgeRules.mountain_hills_of(view.room_build.catalogue, view.id)
-
+static func border_place(view: MapRoomView, side: int) -> String:
+	return str(RoomBands.side_facts(view, side).get("place", ""))
 
 ## The accents along one side of a room the land holds (see ACCENTS); on a side a way leaves by (`opening`) only the pieces either side
 ## of its gap. Every piece is laid in the room's own frame (border_holder(): a side cut into pieces, build_segments(), draws each piece
@@ -347,7 +211,7 @@ static func mountain_hills(view: MapRoomView) -> bool:
 ## stretch it covers, so the pieces of a side cut in two make one run.
 static func build_land_border(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, kind: String, opening: bool = false,
 		forced: String = "") -> void:
-	var place: String = border_place(view)
+	var place: String = border_place(view, side)
 	if place.is_empty():
 		return
 	# A water room borders only its sides toward land (land_across()): between two waters the water is the side.
@@ -372,7 +236,7 @@ static func build_land_border(view: MapRoomView, surface: Node3D, side: int, pla
 	var inside: float = float(ground.call(line - normal * 1.5))
 	var across: float = float(ground.call(line + normal * 2.5))
 	var drop: bool = inside - across > CliffSide.LAND_STEP and place in ["mountains", "hills"]
-	var accent: String = forced if not forced.is_empty() else accent_of(view, side, kind, place, drop)
+	var accent: String = forced if not forced.is_empty() else BakedEdges.accent_of(RoomBands.side_facts(view, side), kind, drop)
 	var key: String = view.edge_key(side) + ":border:" + accent
 	# The land closes the side itself (rim_rule()): its rim carries no line of rock, cairns or wall, at most a few stones off the line;
 	# where it closes part of the side, the run stands only on the stretches it leaves open.
@@ -442,9 +306,8 @@ static func build_land_border(view: MapRoomView, surface: Node3D, side: int, pla
 	if site.kind == "built" and site.stood == 0 and forced.is_empty() and not opening:
 		build_land_border(view, surface, side, plane, kind, opening, "cairns" if accent == "wall" else "hedge")
 
-## The opening a way through side `side` makes in its barrier `accent` (BarrierOpening.opening_at(), FEAT.91 package 18).
 static func opening_of(view: MapRoomView, side: int, accent: String) -> String:
-	return BarrierOpening.opening_at(view._catalogue, view._overlay, view.id, side, accent, view.terrain)
+	return str((RoomBands.side_facts(view, side).get("openings", {}) as Dictionary).get(accent, ""))
 
 ## What a side's run reads of the room, taken here on the main thread (BorderSite): the side, its line, accent, key, gap and stretch, the
 ## ground (Placement.frozen_ground(), else `ground` and the site planned on the main thread), the ways' spans, what the room keeps clear
@@ -616,7 +479,7 @@ static func land_across(view: MapRoomView, side: int) -> bool:
 		return false
 	var water: Array[String] = Vocab.terrain("water_and_under")
 	for other: Variant in rooms_across(view, side, catalogue):
-		if not PlaceFloor.terrain_of(catalogue, str(other)) in water:
+		if not BakedRooms.word(catalogue, str(other), "floor_terrain") in water:
 			return true
 	return false
 
@@ -676,21 +539,15 @@ static func rim_rule(ground: Callable, line: Vector3, normal: Vector3, least: fl
 				open.append(Vector2(from, to))
 	return {"closed": closed >= CliffSide.CLIFF_POINTS, "open": open, "steps": steps}
 
-## Whether the words name a wall on a side (MapPresentation.side_style()'s ruin or low wall, the description's wall): the rim rule
-## leaves a built thing as the words say. Words of rock (a crag, a cliff, a sheer face) name the land itself: the rule takes those.
 static func named_wall(view: MapRoomView, side: int, kind: String) -> bool:
-	if view.room_build == null:
-		return false
-	var beside: Array = view._piece["rooms"] if not view._piece.is_empty() else view.room_build.layout.beside(view.id, side)
-	return EdgeRules.accent_at(view.room_build.catalogue, view.room_build.overlay, view.id, side, kind, "", false, view.edge_key(side),
-		beside) == "wall"
+	return BakedEdges.class_in(RoomBands.side_facts(view, side), "named_wall", kind)
 
 ## Whether a side of `view` is a cliff whose face is its border (the user, 2026-10-20: "when a cliff already clarifies this - cliff means no exit in this direction"): the edge's one classification (CliffSide.of(), the same for both rooms of it, upper or lower),
 ## for a room the land holds. `catalogue` and `overlay` the view's own where not given (a test reading a view after its build).
 static func cliff_side(view: MapRoomView, side: int, catalogue: MapCatalogue = null, overlay: MapOverlay = null) -> bool:
 	catalogue = catalogue if catalogue != null else view.room_build.catalogue if view.room_build != null else null
 	overlay = overlay if overlay != null else view.room_build.overlay if view.room_build != null else null
-	return catalogue != null and view.surfaced and CliffSide.of(catalogue, overlay, view.id, side).cliff()
+	return catalogue != null and view.surfaced and CliffSide.of(catalogue, view.id, side).cliff()
 
 ## The node a side's accents stand under: `surface` where it is the room's own frame, else a child of it holding the room's frame
 ## (BorderAccents), so a piece stands, turns and keeps its proportions in the room's frame whatever the side's piece is drawn in.
@@ -947,7 +804,7 @@ static func build_rock_run(view: MapRoomView, batch: BarrierBatch, site: BorderS
 	var ground: Callable = site.ground
 	var cover: Vector2 = site.cover
 	# A hidden door (MapPresentation.secret_door()) is part of the rock barrier: the rocks run up to it on both sides (HIDDEN_HALF).
-	var hidden: bool = site.opening and batch.side < view.door_entries.size() and MapPresentation.secret_door(view.door_entries[batch.side])
+	var hidden: bool = site.opening and batch.side < view.door_entries.size() and bool(view.door_entries[batch.side].get("secret", false))
 	var plan: Array[Dictionary] = given if not given.is_empty() else BarrierRocks.plan(key.hash(), site.opening,
 		accent == "lip" and not hidden, scree, light, BarrierRocks.HIDDEN_HALF if hidden else BarrierRocks.EXIT_HALF)
 	var side: int = batch.side
@@ -1009,7 +866,7 @@ static func growth_side(view: MapRoomView, side: int, kind: String, accent: Stri
 		return true
 	if accent != "hedge":
 		return false
-	return view.terrain == "BRUSH" or str(RoomBands.side_style(view, side, kind).get("kind", "")) in EdgeRules.GROWTH_STYLES
+	return BakedEdges.class_in(RoomBands.side_facts(view, side), "growth", kind)
 
 ## A barrier of growth's site (build_land_border(), `site.accent` "trees" a wood's edge, its own trees, else brush): the room's words
 ## (GrowthBarrier.words_of(): the look, dense), an exit's gap, the barrier detail, the core's and the scrub's mass, at most two trees,

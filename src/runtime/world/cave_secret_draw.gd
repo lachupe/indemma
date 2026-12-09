@@ -20,8 +20,8 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 	_jobs.poll(TAKEN_A_FRAME)
 	if draw.file == null or window == null or window.catalogue == null:
 		return
-	var policy: DiscoveryPolicy = window.catalogue.discovery
-	var state: Array = [frame, storeys, origin, inside, Vector2i(at.x / 16.0, at.z / 16.0), policy.map_revision if policy != null else -1, policy != null and policy.enabled, _built.size()]
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
+	var state: Array = [frame, storeys, origin, inside, Vector2i(at.x / 16.0, at.z / 16.0), policy.map_revision, policy.enabled, _built.size()]
 	if state == _state:
 		return
 	_state = state.duplicate(true)

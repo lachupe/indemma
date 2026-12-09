@@ -1,0 +1,12 @@
+{
+ "_about": "The echo of each acoustic class (FEAT.552): the reverb the world sounds get in the listener's room. size, damping and spread are the reverb's own 0..1; wet is how much echo is mixed in; predelay_ms and feedback give the early slap; hipass 0..1 thins the tail's lows.",
+ "classes": {
+  "open": {"size": 0.2, "damping": 0.9, "spread": 1.0, "wet": 0.0, "predelay_ms": 20.0, "feedback": 0.0, "hipass": 0.2},
+  "forest": {"size": 0.35, "damping": 0.85, "spread": 1.0, "wet": 0.07, "predelay_ms": 30.0, "feedback": 0.0, "hipass": 0.3},
+  "gorge": {"size": 0.9, "damping": 0.6, "spread": 0.8, "wet": 0.12, "predelay_ms": 260.0, "feedback": 0.25, "hipass": 0.35},
+  "street": {"size": 0.3, "damping": 0.5, "spread": 0.6, "wet": 0.1, "predelay_ms": 60.0, "feedback": 0.1, "hipass": 0.2},
+  "room": {"size": 0.25, "damping": 0.75, "spread": 0.8, "wet": 0.12, "predelay_ms": 12.0, "feedback": 0.0, "hipass": 0.1},
+  "hall": {"size": 0.85, "damping": 0.3, "spread": 1.0, "wet": 0.3, "predelay_ms": 45.0, "feedback": 0.15, "hipass": 0.1},
+  "cave": {"size": 0.8, "damping": 0.65, "spread": 1.0, "wet": 0.33, "predelay_ms": 90.0, "feedback": 0.3, "hipass": 0.0}
+ }
+}

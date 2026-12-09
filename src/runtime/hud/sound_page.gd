@@ -6,6 +6,7 @@ const SLIDER_WIDTH: float = 200.0
 var settings: SoundSettings = null
 var ticks: Dictionary[StringName, CheckBox] = {}
 var sliders: Dictionary[StringName, HSlider] = {}
+var choices: Dictionary[StringName, OptionButton] = {}
 
 func _init() -> void:
 	name = "SoundPage"
@@ -27,8 +28,12 @@ func bind(source: SoundSettings) -> void:
 	HudStyle.group_heading(self, "Effects")
 	tick(SoundSettings.EFFECTS_ON, "Effects", "Fights, spells and doors")
 	slider(SoundSettings.EFFECTS, "Effects volume", "Fights, spells and doors, from where they happen")
+	tick(SoundSettings.STEPS_ON, "Footsteps", "Steps by the ground, hooves, wading and swimming")
 	tick(SoundSettings.NOTIFY_ON, "Notifications", "Tells, levels and effects on you")
 	slider(SoundSettings.NOTIFY, "Notifications volume")
+	tick(SoundSettings.UI_ON, "Interface sounds", "Clicks, windows opening and closing, pages and alerts")
+	choice(SoundSettings.TELL, "Tell sound", ["When idle", "Always", "Never"],
+		"A ping when a player tells you something; idle is a minute with no key or click, or the window in the background")
 	settings.changed.connect(func(_key: StringName) -> void: refresh())
 	refresh()
 
@@ -55,6 +60,17 @@ func slider(key: StringName, words: String, note: String = "", step: float = 0.0
 	add_child(SettingsWindow.row(words, bar, note))
 	sliders[key] = bar
 
+func choice(key: StringName, words: String, labels: PackedStringArray, note: String = "") -> void:
+	var pick := OptionButton.new()
+	pick.name = String(key)
+	pick.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(pick)
+	for label: String in labels:
+		pick.add_item(label)
+	pick.item_selected.connect(func(at: int) -> void: settings.set_value(key, SoundSettings.choices_of(key)[at]))
+	add_child(SettingsWindow.row(words, pick, note))
+	choices[key] = pick
+
 func refresh() -> void:
 	if settings == null:
 		return
@@ -62,3 +78,5 @@ func refresh() -> void:
 		ticks[key].set_pressed_no_signal(settings.on(key))
 	for key: StringName in sliders:
 		sliders[key].set_value_no_signal(settings.level(key))
+	for key: StringName in choices:
+		choices[key].select(SoundSettings.choices_of(key).find(settings.choice(key)))

@@ -23,7 +23,7 @@ func run() -> void:
 	for id: String in ids:
 		checks_run += 1
 		var middle: Vector2 = layout.rect_of(id).get_center()
-		var fixed: Variant = ground.surface.room_fixed.get(id) if ground.surface != null else null
+		var fixed: Variant = ground.land.surface.room_fixed.get(id) if ground.land.surface != null else null
 		print("%s %s frame=%s cell=%s storey=%d floor=%.2f stand=%.2f land=%.2f built=%s holds=%s raise=%.2f fixed=%s moved=%s" % [id,
 			str((world.catalogue as MapCatalogue).rooms[id].get("name", "")), layout.frame_of(id), layout.cell_of(id), layout.storey_of(id), ground.room_floor(id),
 			ground.stand_height(id), ground.at(middle.x * Grid.SIZE, -middle.y * Grid.SIZE), GroundHeight.built_floor(layout, id),
