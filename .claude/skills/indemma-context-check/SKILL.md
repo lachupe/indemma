@@ -26,7 +26,8 @@ drifts from the rules it read at its start.
    - the decisions waiting for the user, each standing on its own;
    - the one next step after the reset.
    Put the same into the place the session keeps its state (its handover note, ticket or BLOCKS.md row), so the
-   compaction loses nothing.
+   compaction loses nothing. Where the state store is set up, the note also goes to the board:
+   `tools/status.py note --topic=TOPIC TEXT` (docs/manual/status-board.md).
 4. **Keep working; never wait for a compaction.** The user (2026-12-02): "It's effectively stops session from executing
    further, beause it waits for the user to enter /compact". So after the note, carry on with the next step at once.
    Claude Code compacts by itself when the context fills, and the user may run `/compact` whenever it suits them: at
