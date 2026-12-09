@@ -41,3 +41,24 @@ Implemented: nothing
 Validation: none
 Next action: S0: brief a Sonnet worker for tools/land_compile.py; the readings_land.py tool per TOOL-SPEC, then the ThinkPad dry run
 Blockers / unverified: none
+
+## Decisions 2026-12-08 (the user, in the arch Release train session)
+
+- "We can actually run the batch API rooms reading session." and "Yes, use batch API for all of this."
+- Scope widened from the land reading to a full place reading of EVERY room (outdoors, indoors, underground): "Try then
+  to collect additional or as much as possible data, which will as Blue mountain studies, assist in looksmaxing the
+  places. We need places natur, we need to know what we can place in the rooms, what is happening in the rooms, or may
+  be happening because of the surroundings."
+- Blocks per room (proposed in the session, the user went ahead): 1 the place (what it is, builders/users, state,
+  wealth); 2 nature (ground cover, plants by layer with species/size/density, rocks, water, season and weather cues);
+  3 what the words name (kind, count, size, material, colour, condition, where in the room, quote; fills the census's
+  empty look column, FEAT.126); 4 what fits but is not named (from the place's purpose and the neighbours, each with its
+  reason; marked inferred, a suggestion for the user, never applied as stated); 5 what is happening (life, motion,
+  work, animals, smoke, water, fire; and what the surroundings make likely); 6 sounds and smells with here/next/far
+  (FEAT.531 step 4); 7 ways up and down by kind (FEAT.272); 8 the look palette (wall/floor/ceiling material and
+  colour, stone and wood). The lc-2 land fields stay. Each request carries the neighbours' names and summaries (S0).
+- Outputs: stored readings as today (data/world/readings, text-hash staleness), generated layers per block, per-area
+  curator cards in the Blue Mountains form, and a shopping list of kinds named or fitting that nothing draws.
+- Budget: the $100 of 2026-11-11 was for the narrower reading; the full run waits for the measured estimate from a
+  50-room trial (claude_batch.py estimate on the real prompt), told to the user before submit.
+- The API key: the user's "dec 2026" key (linked as the batch tool's user config; never in a repository or log).
