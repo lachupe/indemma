@@ -14,7 +14,6 @@
 #ifndef GROUND_COVER_INCLUDED
 #define GROUND_COVER_INCLUDED
 
-global uniform sampler2D cover_map;
 global uniform sampler2D cover_land;
 global uniform vec2 cover_origin;
 global uniform float cover_cell;
@@ -23,21 +22,6 @@ global uniform float cover_strength;
 
 // GroundCover.COVER_REACH: the most a floor may stand above or below the body's on the map.
 const float COVER_REACH = 64.0;
-
-// The texel of the cover maps a point of the world falls in; false where the maps do not reach or say nothing.
-bool cover_texel(vec2 xz, out ivec2 texel) {
-	texel = ivec2(0);
-	if (cover_strength <= 0.0 || cover_cell <= 0.0) {
-		return false;
-	}
-	vec2 size = vec2(textureSize(cover_map, 0));
-	vec2 uv = (xz - cover_origin) / (cover_cell * size);
-	if (uv.x < 0.0 || uv.y < 0.0 || uv.x >= 1.0 || uv.y >= 1.0) {
-		return false;
-	}
-	texel = ivec2(uv * size);
-	return true;
-}
 
 vec4 cover_land_at(ivec2 t, ivec2 size) {
 	if (t.x < 0 || t.y < 0 || t.x >= size.x || t.y >= size.y) {
