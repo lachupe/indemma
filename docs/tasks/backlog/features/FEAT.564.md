@@ -81,3 +81,10 @@ Blockers / unverified: FEAT.530 beds must be in place first
   and a creak; the temple is a hollow draught with no voices; the pen is tired breath and two chains, no groan; the nest
   is two low fly loops; every place bed plays 3 to 10 dB lower (gain_db in the catalogue: nest -10, temple -8, pen -7,
   street -6, the rest -3 or -4).
+
+### Merge with the group points (2026-12-09)
+
+After the merge with the bake package the room sounds table holds group points and places side by side. 89 group rows
+are gone (pt.tavern 76, pt.forge 13, all "around"): the inn and smithy sound has one owner, the place bed. 72 of those
+rooms carry the bed themselves; 17 hear it only through the next-door share. Decided by Fable with the Tools session,
+2026-12-09: not kept as points; if one of the 17 is found silent, the fix belongs in the share, not in the group points.
