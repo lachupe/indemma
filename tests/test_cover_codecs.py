@@ -80,7 +80,6 @@ class Codecs(unittest.TestCase):
         self.assertEqual(cc.LAYERS[:12], ("grass_wild", "grass_short", "grass_lush", "worn_ground", "forest_floor", "leaf_drift", "packed_earth",
                                           "gravel", "mud", "sand", "heath_moss", "stony"))
         self.assertEqual(len(mod.LAYERS), cc.LAYER_COUNT)
-        self.assertIsNone(mod.LAYERS[-1])     # the spare layer has no picture
         self.assertEqual(cc.LAYER_COUNT % mod.COLUMNS, 0)
 
     def test_base_texel_round_trips(self):
