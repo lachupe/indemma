@@ -176,13 +176,19 @@ class WhereTheWindowStands(MadeUpSides):
 class TheFaces(MadeUpSides):
     def test_one_face_per_room_that_has_the_side(self):
         self.assertEqual(sorted(self.row()["faces"]), ["a", "b"])
-        self.assertEqual(sorted(self.row(b="", dir_b="", exit_b=False, far="7")["faces"]), ["a"])
+        self.assertEqual(sorted(self.row(key="1:east|", b="", dir_b="", exit_b=False, far="7")["faces"]), ["a"])
 
     def test_a_faces_far_room_is_the_other_face_or_the_one_face_records_far_and_none_without_an_exit(self):
         faces = self.row(exit_b=False)["faces"]
         self.assertEqual((faces["a"]["far"], faces["b"]["far"]), ("2", ""))
-        self.assertEqual(self.row(b="", dir_b="", exit_b=False, far="7")["faces"]["a"]["far"], "7")
-        self.assertEqual(self.row(b="", dir_b="", exit_b=False)["faces"]["a"]["far"], "")
+        self.assertEqual(self.row(key="1:east|", b="", dir_b="", exit_b=False, far="7")["faces"]["a"]["far"], "7")
+        self.assertEqual(self.row(key="1:east|", b="", dir_b="", exit_b=False)["faces"]["a"]["far"], "")
+
+    def test_a_row_keyed_by_other_faces_than_its_own_is_refused_with_its_room_named(self):
+        with self.assertRaisesRegex(way_sides.BadRow, "room 1: the way 1:east\\|2:west is keyed by other faces"):
+            self.row(b="", dir_b="", exit_b=False)
+        with self.assertRaisesRegex(way_sides.BadRow, "room 2: .* no side of its own room"):
+            self.row(key="|2:west", a="", dir_a="east", exit_a=False)
 
     def test_a_face_names_its_frame_and_the_worlds_is_world(self):
         self.piece("2")["frame"] = "space:inn"

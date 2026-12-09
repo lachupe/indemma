@@ -263,7 +263,29 @@ def row(step, e):
             "states": ["open", "closed"] if door and mume_door(step, faces) else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
     if disagree:
         made["disagree"] = disagree
+    refuse(made)
     return made
+
+
+class BadRow(ValueError):
+    pass
+
+
+def refuse(made):
+    key, faces = made["key"], made["faces"]
+    room = next((str(faces[f].get("room", "")) for f in FACES if f in faces), key)
+    if "a" not in faces:
+        raise BadRow("room %s: the way %s has no side of its own room (no face a)" % (room, key))
+    for f, face in faces.items():
+        if not face.get("room") or face.get("dir") not in SIDES:
+            raise BadRow("room %s: face %s of the way %s names no room or no side" % (room, f, key))
+        if not face.get("window"):
+            raise BadRow("room %s: face %s of the way %s has no window" % (face["room"], f, key))
+    named = "|".join("%s:%s" % (faces[f]["room"], faces[f]["dir"]) if f in faces else "" for f in FACES)
+    if named != key:
+        raise BadRow("room %s: the way %s is keyed by other faces than its own (%s)" % (room, key, named))
+    if not made["kind"] or not made["drawer"]:
+        raise BadRow("room %s: the way %s has no kind or no drawer" % (room, key))
 
 
 def section(step, edges):

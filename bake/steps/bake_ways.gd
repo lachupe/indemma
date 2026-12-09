@@ -66,6 +66,12 @@ func run() -> void:
 	var doc: Dictionary = file_of(laid.catalogue, laid.overlay, table, counts)
 	var ends: Dictionary = doc["ends"]
 	var sides: Dictionary = doc["sides"]
+	var refused: PackedStringArray = refused_ends(laid.catalogue, ends)
+	for line: String in refused:
+		push_error("bake_ways: %s" % line)
+	if not refused.is_empty():
+		done(4)
+		return
 	if not write_gzip(out, doc):
 		done(1)
 		return
@@ -90,6 +96,23 @@ func run() -> void:
 	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
 		(Time.get_ticks_msec() - started) / 1000.0])
 	done(0)
+
+static func refused_ends(catalogue: MapCatalogue, ends: Dictionary) -> PackedStringArray:
+	var refused: PackedStringArray = []
+	for id: String in ends:
+		var exits: Dictionary = catalogue.exits_of(id) if catalogue.rooms.has(id) else {}
+		var own: Dictionary = ends[id]
+		for direction: String in own:
+			var end: Dictionary = own[direction]
+			if not exits.has(direction):
+				refused.append("room %s: an end %s where the room has no exit %s" % [id, direction, direction])
+			elif not end.has("at") or (end["at"] as Array).size() < 2:
+				refused.append("room %s: its way %s has no spot" % [id, direction])
+			elif str(end.get("way", "")).is_empty() and not bool(end.get("arrow", false)):
+				refused.append("room %s: its way %s has no kind" % [id, direction])
+			elif end.has("column") and str(end["column"]) != str(end.get("far", "")):
+				refused.append("room %s: its way %s stands in the column of %s, not of its far room %s" % [id, direction, end["column"], end.get("far", "")])
+	return refused
 
 static func file_of(catalogue: MapCatalogue, overlay: MapOverlay, table: Dictionary, counts: Dictionary) -> Dictionary:
 	return {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": records(catalogue, overlay, counts), "sides": _sides(table, counts)}
