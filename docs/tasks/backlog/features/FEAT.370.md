@@ -59,4 +59,4 @@ action's body: `#quick [-for SECONDS] LABEL=COMMAND` puts a button on the quick 
 `#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1`. The saved forms of this ticket (`#quick -room ID ...`,
 `-mob`, `-item`) are the same cells, shown while they apply. `#button` stays the saved alias row.
 
-With it, the guide's page `the_action_panel` (data/guide/pages.json, FEAT.585) gets the `#quick` example line; `#button` stays named if it still holds. Open with the user (UX/UI asks): whether "quick actions panel" is the bottom-middle button row (read so here) or the three cells under the minimap (QuickStrip).
+With it, the guide's page `the_action_panel` (data/guide/pages.json, FEAT.585) gets the `#quick` example line; `#button` stays named if it still holds. Settled by the user, 2026-12-09 (relayed by the UX/UI session, verbatim): "I mean the quick action bar. which appears above the slots". `#quick` puts its button on that bar, the one above the slots; the guide calls it "the quick action bar".
