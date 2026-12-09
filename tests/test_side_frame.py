@@ -130,7 +130,7 @@ class Look(unittest.TestCase):
             for etype in ("gap", "gate", "doorway"):
                 for leaf in ("plank", "slab", "pair", "kit"):
                     got = look(family, etype, leaf=leaf)
-                    self.assertEqual((got["frame"], got["leaf"]), ("posts", "field_gate"), (family, etype, leaf))
+                    self.assertEqual((got["frame"], got["leaf"]), ("posts", leaf), (family, etype, leaf))
                     tops = post_tops(family, etype, "closed", self.KINDS[family])
                     self.assertEqual(len(tops), 2, (family, etype))
                     # FIX.922: the cut between the posts is the way's opening, the leaf fills it (no margin of the bake's own)
@@ -139,9 +139,9 @@ class Look(unittest.TestCase):
                     self.assertAlmostEqual(got["opening"][0], 2.0)
                     self.assertNotIn("leaf_size", got)
 
-    def test_a_palisades_gate_is_its_own_and_under_its_posts(self):
-        got = look("", "gap", kind=fr.PALISADE)
-        self.assertEqual(got["leaf"], "palisade_gate")
+    def test_a_palisades_gate_is_under_its_posts(self):
+        got = look("", "gap", kind=fr.PALISADE, leaf="palisade_gate")
+        self.assertEqual(got["frame"], "posts")
         self.assertLessEqual(got["opening"][1], min(post_tops("", "gap", "closed", fr.PALISADE)) + 1e-9)
 
     def test_a_gate_keeps_its_look_on_field_gate_posts(self):
@@ -157,7 +157,7 @@ class Look(unittest.TestCase):
                 ps = [p for p in laid(family, "gap", "closed", self.KINDS[family], hung=leaf) if p.role == "frame"]
                 self.assertEqual(ps, [], (family, leaf))
             got = look(family, "gap", leaf="plank")
-            self.assertEqual((got["frame"], got["leaf"]), ("posts", "field_gate"), family)
+            self.assertEqual((got["frame"], got["leaf"]), ("posts", "plank"), family)
             self.assertEqual(len([p for p in laid(family, "gap", "closed", self.KINDS[family], hung="plank") if p.role == "frame"]), 2, family)
 
     def test_a_secret_lays_no_frame_of_its_own(self):
@@ -191,17 +191,21 @@ class Look(unittest.TestCase):
                             for width in (0.8, 1.4, 3.2):
                                 got = look(family, etype, state, kind=kind, flank=f, width=width)
                                 self.assertIn(got["frame"], fr.FRAMES)
-                                if state == "none":
-                                    self.assertEqual(got["leaf"], "none")
                                 if got.get("opening"):
                                     w, h = got["opening"]
                                     self.assertLessEqual(w, width, (etype, family, state))
                                     if got["frame"] == "posts_lintel":
                                         self.assertLessEqual(h, fr.LINTEL_LIFT + 1e-9)
 
-    def test_the_header_carries_the_look(self):
+    def test_the_header_carries_the_frame_and_names_no_leaf(self):
         got = look("hedge", "gap")
-        self.assertEqual(fr.header_look(got), {"frame": "posts", "leaf": "field_gate", "material": "timber", "opening": got["opening"]})
+        self.assertEqual(fr.header_look(got), {"frame": "posts", "opening": got["opening"]})
+
+    def test_the_entrance_frames_the_edge_steps_leaf_and_chooses_none(self):
+        for leaf in ("plank", "kit", "timber_gate", "thicket", "none"):
+            for family in ("hedge", "fence", "wall", "front", "rock"):
+                for state in ("closed", "none", "secret"):
+                    self.assertEqual(look(family, "gate", state, leaf=leaf, secret=state == "secret")["leaf"], leaf, (leaf, family, state))
 
 
 class FrameColour(unittest.TestCase):
@@ -232,23 +236,6 @@ class WallStone(unittest.TestCase):
             for c in cols:
                 self.assertLessEqual(max((c >> 16) & 255, (c >> 8) & 255, c & 255), land + 3, (kind, hex(c)))
 
-
-
-class HedgeGate(unittest.TestCase):
-    """Decision 8 (batch D4b, MAPEDIT.1128, decided by Fable 2026-11-26): a gate standing with no frame in a hedge's line (a hidden way, a place's
-    front) hangs the plain wooden field gate in the hedge, no posts; a palisade's and a built wall's keep their own."""
-
-    def test_a_hidden_gate_in_a_hedge_is_the_plain_wooden_gate(self):
-        door = {"leaf": "timber_gate", "material": "timber"}
-        for state in ("secret", "closed"):
-            self.assertEqual(fr.leaf_of(door, "none", "portal", "hedge", state), ("field_gate", "timber"), state)
-        self.assertEqual(fr.frame_of("portal", "hedge", "secret"), "none")
-
-    def test_a_palisade_or_a_built_wall_keeps_its_gate(self):
-        door = {"leaf": "timber_gate", "material": "timber"}
-        self.assertEqual(fr.leaf_of(door, "none", "portal", "hedge", "secret", kind=fr.PALISADE), ("timber_gate", "timber"))
-        self.assertEqual(fr.leaf_of(door, "none", "portal", "wall", "secret"), ("timber_gate", "timber"))
-        self.assertEqual(fr.leaf_of({"leaf": "plank", "material": "timber"}, "none", "portal", "hedge", "secret"), ("plank", "timber"))
 
 
 class StandsOnlyWhereItsSideCloses(unittest.TestCase):

@@ -249,6 +249,7 @@ CUT_SHAPES = ("square", "open")
 MODEL_LEAF_BY = "bake/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = side_takers.YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab")
+STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
 YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
 WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
@@ -270,17 +271,22 @@ def depth_of(wall, family=""):
     return DEPTHS.get(family, DEPTHS["worked"])
 
 
-def in_yard(faces):
-    walls = [str(face.get("wall", "")) for face in faces.values()]
-    return bool(walls) and all(wall.startswith("course:") and wall.split(":", 1)[1] in YARD_COURSES for wall in walls)
+def yard_of(faces):
+    """The yard course a way stands in where every face stands in one (side_takers.YARD_KINDS), a wall of stone first; "" where a face stands in
+    anything else."""
+    kinds = sorted({str(face.get("wall", "")).split(":", 1)[1] if str(face.get("wall", "")).startswith("course:") else "" for face in faces.values()},
+                   key=lambda kind: kind not in STONE_YARDS)
+    return kinds[0] if kinds and all(kind in YARD_COURSES for kind in kinds) else ""
 
 
-def yard_gate(row, leaf):
+def yard_gate(row, leaf, course):
     """MAPEDIT.1385: a built door's board in a yard's low course (a dry-stone wall, a fence, a hedgerow) is the course's field gate, as tall as
-    the gate's posts (side_frame.FIELD_GATE_H), never a door taller than the wall it stands in."""
+    the gate's posts (side_frame.FIELD_GATE_H), never a door taller than the wall it stands in. A timber gate keeps its own leaves in a wall of
+    stone and is the plain field gate in a hedge or a fence (decision 8, MAPEDIT.1128, Fable 2026-11-26)."""
     width = float((leaf.get("size") or [YARD_GATE_W])[0])
     tall = min(float((leaf.get("size") or [0.0, side_frame.FIELD_GATE_H])[1]), side_frame.FIELD_GATE_H)
-    leaf.update(kind="field_gate", material="timber", size=[width, tall])
+    kept = leaf.get("kind") == "timber_gate" and course in STONE_YARDS
+    leaf.update(kind=leaf["kind"] if kept else "field_gate", material="timber", size=[width, tall])
     leaf.pop("per_face", None)
     leaf.pop("plain", None)
     if isinstance(leaf.get("opening"), dict):
@@ -343,8 +349,8 @@ def set_walls(doc, answers):
             if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
                 leaf["size"] = [float(cut["width"]), float(cut["height"])]
                 leaf["opening"] = dict(cut)
-        if isinstance(leaf, dict) and in_yard(faces) and leaf.get("kind", "none") in YARD_BOARDS:
-            yard_gate(row, leaf)
+        if isinstance(leaf, dict) and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS:
+            yard_gate(row, leaf, yard_of(faces))
         if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
             if hinge not in HINGES or hinge not in faces:
                 raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))

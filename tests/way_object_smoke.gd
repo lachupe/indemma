@@ -135,7 +135,43 @@ func run() -> void:
 	holder.free()
 	check_unstamped(rows)
 	check_looks()
+	check_creation_orders(rows["3:north|4:south"])
 	end_test(0)
+
+## MAPEDIT.1389/1406 ("does not move on open exit"): a way follows MUME's word on its door whatever was made first, the room's ways or
+## DoorState, and whether a way joined the tree before or after it: opened, the window empties; shut, the leaf is back.
+func check_creation_orders(row: Dictionary) -> void:
+	const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
+	for order: String in ["ways first", "door state first", "way made first, joined after"]:
+		var catalogue := MapCatalogue.new()
+		catalogue.rooms["3"] = {"server_id": "S3"}
+		catalogue.rooms["4"] = {"server_id": "S4"}
+		DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
+		var holder := Node3D.new()
+		root.add_child(holder)
+		var way: WayObject = WayObject.make(row, "b")
+		var doors: Node = DoorStateScript.new()
+		match order:
+			"ways first":
+				holder.add_child(way)
+				way.follow(catalogue, WayObject.doors_now, DiscoveryPolicy.of(catalogue))
+				root.add_child(doors)
+			"door state first":
+				root.add_child(doors)
+				holder.add_child(way)
+				way.follow(catalogue, WayObject.doors_now, DiscoveryPolicy.of(catalogue))
+			_:
+				way.follow(catalogue, WayObject.doors_now, DiscoveryPolicy.of(catalogue))
+				root.add_child(doors)
+				holder.add_child(way)
+		check(way.shown == WayObject.LEAF, "%s: shut, the leaf (%s)" % [order, way.shown])
+		doors.call(&"read_room_info", {"id": "S4", "exits": {"s": {"flags": ["door"]}}})
+		check(way.shown == WayObject.NOTHING, "%s: MUME says open, the window empties (%s)" % [order, way.shown])
+		doors.call(&"read_room_info", {"id": "S4", "exits": {"s": {"flags": ["door", "closed"]}}})
+		check(way.shown == WayObject.LEAF, "%s: shut again, the leaf is back (%s)" % [order, way.shown])
+		holder.free()
+		doors.free()
+	check(WayObject.doors_now == null, "a door state gone is followed by no way")
 
 ## FIX.907 (Fable, 2026-12-04; fact face.wall): a face's wall, its window's depth and the leaf's seat are the side stage's, stamped by
 ## bake/way_records.py set_walls(). A row without them is an unfinished bake: WayObject refuses it (no object, said loudly), never a

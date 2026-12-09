@@ -208,6 +208,7 @@ class TheDoorWordNamesItsLeaf(unittest.TestCase):
         self.assertEqual(self.named("stickywebs", **dressed)["cloth"], "web")
         self.assertEqual(self.named("boulder", **dressed)["leaf"], "boulder")
         self.assertEqual(self.named("rubble", **dressed)["leaf"], "heap")
+        self.assertEqual(self.named("mossyrocks", **dressed)["leaf"], "heap", "the growth over a thing: the thing")
 
     def test_a_wall_word_or_a_growth_over_a_built_thing_keeps_the_wall_s_door(self):
         dressed = {"side_kind": "stone", "kit": KIT}
