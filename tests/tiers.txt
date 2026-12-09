@@ -518,7 +518,8 @@ body_scale_smoke map
 buildings_smoke map own
 ceilings_smoke map own
 character_sheet_smoke map
-containers_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): its matched check plants a hand prop in the live overlay's data; the game resolves baked looks only, so the prop is never built; run by name once a run-time edit reaches the drawn room
+containers_smoke parked
 context_menu_smoke map
 discovery_city_edges_smoke map
 discovery_smoke map
