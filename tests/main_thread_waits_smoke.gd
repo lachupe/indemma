@@ -51,12 +51,12 @@ func run() -> void:
 	check(Time.get_ticks_usec() - started < 10_000_000, "all of it without waiting")
 
 	var before: int = Time.get_ticks_usec()
-	check(not Threads.pause_usec(200_000) and Time.get_ticks_usec() - before < 100_000,
+	check(not WorkerPause.usec(200_000) and Time.get_ticks_usec() - before < 100_000,
 		"the main thread is refused a pause: it comes back at once")
 	var slept: Array[int] = [0]
 	var worker: Thread = Workers.thread(func() -> void:
 		var at: int = Time.get_ticks_usec()
-		if Threads.pause_usec(20_000):
+		if WorkerPause.usec(20_000):
 			slept[0] = Time.get_ticks_usec() - at)
 	worker.wait_to_finish()
 	check(slept[0] >= 20_000, "a worker thread pauses: %d usec" % slept[0])

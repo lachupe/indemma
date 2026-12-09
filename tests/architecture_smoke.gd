@@ -241,7 +241,7 @@ const OWNERS: Dictionary[String, String] = {
 	"kit_read": "res://src/runtime/render/kit_load.gd",
 	"model_read": "res://src/runtime/render/kit_load.gd",
 	"blocking_load": "res://src/runtime/render/kit_load.gd",
-	"thread_pause": "res://src/shared/core/threads.gd",
+	"thread_pause": "res://src/runtime/core/worker_pause.gd",
 	"window_internal": "res://src/runtime/world/map_window.gd",
 	"session_parse": "res://src/runtime/session/session_state.gd", "package_gate": "res://src/runtime/session/session_state.gd",
 	"fake_link": "res://src/runtime/session/offline_link.gd",

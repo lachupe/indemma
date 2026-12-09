@@ -91,7 +91,7 @@ static func handshake_ms(to_host: String, port: int = PORT, clock: SessionClock 
 		if status == StreamPeerTCP.STATUS_ERROR or status == StreamPeerTCP.STATUS_NONE:
 			sample = BLOCKED
 			break
-		if not Threads.pause_usec(POLL_USEC):
+		if not WorkerPause.usec(POLL_USEC):
 			sample = BLOCKED
 			break
 	tcp.disconnect_from_host()

@@ -26,10 +26,3 @@ static func is_main_id(thread_id: int) -> bool:
 ## Fails loudly (a debug build) when the caller is not the main thread: `what` says whose rule it is.
 static func assert_main(what: String) -> void:
 	assert(Threads.main(), what)
-
-static func pause_usec(usec: int) -> bool:
-	if Threads.main():
-		push_error("Threads.pause_usec: the main thread never pauses")
-		return false
-	OS.delay_usec(usec)
-	return true
