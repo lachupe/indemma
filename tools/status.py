@@ -210,7 +210,10 @@ def waiting_for_a_slot(queue: Path) -> int:
 
 def slots_here() -> dict:
     folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
-    said = (folder / "limit").read_text().split() if (folder / "limit").is_file() else []
+    try:
+        said = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--limit"], capture_output=True, text=True, timeout=10).stdout.split()
+    except subprocess.TimeoutExpired:
+        said = []
     return {"limit": int(said[0]) if said and said[0].isdigit() else None, "waiting": waiting_for_a_slot(folder / "queue")}
 
 
