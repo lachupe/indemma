@@ -33,6 +33,7 @@ import math
 
 from bake import coarse_bodies as cb
 from bake import side_city
+from bake import side_wall_openings
 
 WAY_KINDS = ("opening", "drawn", "open")      # side_kits.WAY_KINDS: the ways through a side
 PAIRED = ("dir", "closure", "exit", "kit", "outdoors")     # the edge's fields kept per face ("<field>_a", "<field>_b")
@@ -271,7 +272,7 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
                 continue        # FEAT.210: the room across is drawn inside this face's cell; its own side has the doorway, the ground between is open
             laid.add(f)
             out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off)))
-    return out
+    return side_wall_openings.mark(world, out)
 
 
 def land_off(rows):

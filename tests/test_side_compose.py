@@ -9,6 +9,7 @@ from collections import Counter
 from bake import coarse_bodies as cb
 from bake import fall_cliff as fc
 from bake import side_compose as sc
+from bake import side_wall_openings
 from bake import spaces
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
@@ -719,6 +720,43 @@ class EntranceLook(unittest.TestCase):
         rec = run(rooms, [opening("a", "east", "b", "west", way="arch")])[1]["sides"][self.KEY]
         self.assertTrue(rec["enclosure"].get("flank"))
         self.assertEqual((rec["entrance"]["frame"], rec["entrance"]["leaf"]), ("arch", "none"))
+
+
+class WallOpenings(unittest.TestCase):
+    """MAPEDIT.1398 (Stone Passage 117618, the user: "it says opening in a stone wall. I see the opening, but not the wall"): a room on the open
+    land whose words put its way through an opening in a built wall gets that wall on the way's side, the way an arch or a gap through it."""
+
+    def through(self, terrain, text, sides=("north", "south")):
+        rooms = {"a": room(0, 0, terrain, text=text)}
+        edges = []
+        for side in sides:
+            dx, dy = sc.cb.SIDES[side]
+            rid = "n_" + side
+            rooms[rid] = room(dx, dy, terrain)
+            edges.append(dict(opening("a", side, rid, sc.opposite(side), way="open"), kind="open"))
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        return {k: v for k, v in sc.compose(world, side_wall_openings.mark(world, edges))["sides"].items() if "entrance" in v}
+
+    def test_an_opening_in_a_stone_wall_is_an_arch_in_a_wall_across_one_way(self):
+        got = self.through("CITY", "The road passes through an opening in a stone wall.")
+        self.assertEqual(len(got), 1)
+        rec = next(iter(got.values()))
+        self.assertEqual((rec["entrance"]["type"], rec["enclosure"]["kind"], rec["enclosure"]["by"]), ("archway", "town_wall", "words"))
+        self.assertTrue(rec["enclosure"]["run"]["to_corner"])
+
+    def test_a_named_side_takes_the_wall_and_a_breach_is_a_gap(self):
+        got = self.through("FIELD", "A path leads through a breach in the western wall.", ("west", "east"))
+        self.assertEqual(list(got), ["a:west|n_west:east"])
+        self.assertEqual(got["a:west|n_west:east"]["entrance"]["type"], "gap")
+
+    def test_no_wall_for_a_rock_wall_a_room_indoors_or_no_such_words(self):
+        for terrain, text in (("FIELD", "A path leads through an opening in the rock wall."), ("INDOORS", "An opening in the north wall leads on."),
+                              ("FIELD", "A path leads north and south.")):
+            self.assertEqual(self.through(terrain, text), {}, text)
+
+    def test_a_room_with_ways_on_two_lines_names_no_side(self):
+        self.assertEqual(self.through("FIELD", "A gap in the wall.", ("north", "south", "east")), {})
 
 
 class FieldRules(unittest.TestCase):

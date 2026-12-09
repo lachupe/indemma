@@ -1110,10 +1110,11 @@ def open_framed(e, walled=None):
     """Whether open way `e` (the edge bake's kind "open": nothing of its own on the line) is framed all the same, so a side the rooms drew is
     the bake's (S4c C2): through a kit wall (`walled` 'lay', side_kits.decide(): its doorway, gap or mouth, S3.3 C), through a stone side
     between open rooms ('field': the low field wall with the way's gap, as an opening through it), or a through-way (EdgeWays R2: a road, a
-    trail, water) across a face whose closure is a course (rock, hedge, stone or fence): that course with the way's gap, the gap kept open."""
+    trail, water) across a face whose closure is a course (rock, hedge, stone or fence): that course with the way's gap, the gap kept open; or a
+    way the words put through a built wall (`through_wall`, side_wall_openings.mark(): MAPEDIT.1398)."""
     if e.get("kind") != "open":
         return False
-    if walled in ("lay", "field"):
+    if walled in ("lay", "field") or e.get("through_wall"):
         return True
     return bool(e.get("through")) and coursed(e)
 
@@ -1134,7 +1135,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         lone = sk.lone_face(world, e, way=True) if walled == "client" and e["key"] not in sides else None
         if lone:
             e, walled = lone, "lay"         # S4b B11: a way onto an open room through the faced room's wall alone, planned on that room's side
-        if e["key"] in sides or e.get("kind") not in ("opening", "drawn") and not open_framed(e, walled) and not canopy_way(world, e):
+        said_wall = e.get("through_wall") if walled is None else None
+        if e["key"] in sides or e.get("kind") not in ("opening", "drawn") and not open_framed(e, walled) and not canopy_way(world, e) and not said_wall:
             continue
         if walled == "client" or walled == "lay" and e["doorway"].get("piece") == "client":
             sides[e["key"]] = {"reason": "kit_client"}
@@ -1190,6 +1192,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if walled != "lay" and (bf.beyond(e, rid) or fc.between_drops(rid, side, drops)):      # or a platform's way between two drops (38005): nothing to run on to
             flank, free = None, True        # a building drawn as a model stands beyond the side (bake/building_fronts.py): the side is its front, no wall
                                             # runs either side of its way (the Dunland camp's hide hut 12858, the user 2026-11-16: "cut off the village like twice")
+        if said_wall:
+            etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None
         width = small.front_width(world, e, width, length)     # FIX.663: a miniature's front at the full room's width
         # FIX.793 S3: the opening stands at the window, the side's middle where the game's ways leave the room (RectIndex.door_local(), which
         # the walker walks through too); no shift of its own along the side (the old `jitter`), or the leaf would hang beside the gap.
@@ -1223,7 +1227,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), BUILT + ("field_fence", "broken_wall", "building_back")), "units": JOIN_UNITS})
                 else:
                     joins.append({"edge": k, "end": name, "kind": n["blocker"], "units": 0.0})
-        rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": hand[0] if hand else sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "by": by, "gaps": 1,
+        rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "by": by, "gaps": 1,
                                               "run": {"left": left, "right": right, "to_corner": not free}, "joins": joins},
                "frame": frame, "entrance": {"type": etype, "width": width, "at": at, "along": round(jitter, 3), "profile": profile, "state": state,
                             "ornament": orn[0] if orn else "", "faces": face},
