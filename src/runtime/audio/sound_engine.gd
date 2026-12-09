@@ -16,6 +16,9 @@ var commands: CommandVoices = null
 var shots: ShotVoices = null
 var fights: FightSounds = null
 var skills: SkillSounds = null
+var touches: SpellTouches = SpellTouches.shipped()
+var touched: bool = false
+var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var notes: NotifySounds = null
 var spells: SpellSounds = null
 var steps: StepSounds = null
@@ -114,6 +117,7 @@ static func make_buses() -> void:
 		AudioServer.set_bus_send(index, SoundMix.MASTER)
 	make_muffled()
 	make_echo()
+	make_dull()
 	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
 	for at: int in AudioServer.get_bus_effect_count(master):
 		if AudioServer.get_bus_effect(master, at) is AudioEffectHardLimiter:
@@ -127,6 +131,22 @@ static func make_echo() -> void:
 	echo.dry = 1.0
 	echo.wet = 0.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index(SoundMix.WORLD), echo)
+
+static func dull() -> AudioEffectLowPassFilter:
+	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
+	for at: int in AudioServer.get_bus_effect_count(master):
+		if AudioServer.get_bus_effect(master, at) is AudioEffectLowPassFilter:
+			return AudioServer.get_bus_effect(master, at)
+	return null
+
+static func make_dull() -> void:
+	if dull() != null:
+		return
+	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
+	var low := AudioEffectLowPassFilter.new()
+	low.cutoff_hz = SpellTouches.OPEN_HZ
+	AudioServer.add_bus_effect(master, low, 0)
+	AudioServer.set_bus_effect_enabled(master, 0, false)
 
 static func make_muffled() -> void:
 	if AudioServer.get_bus_index(SoundMix.MUFFLED) >= 0:
@@ -146,12 +166,33 @@ func apply() -> void:
 		var index: int = AudioServer.get_bus_index(bus)
 		if index < 0:
 			continue
-		AudioServer.set_bus_volume_db(index, TypedRead.num(levels[bus], "db"))
+		AudioServer.set_bus_volume_db(index, TypedRead.num(levels[bus], "db") + touches.db_of(String(bus).to_lower(), now()))
 		AudioServer.set_bus_mute(index, TypedRead.flag(levels[bus], "mute"))
+	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
+	var low: AudioEffectLowPassFilter = dull()
+	if low != null:
+		low.cutoff_hz = touches.cutoff(now())
+		for at: int in AudioServer.get_bus_effect_count(master):
+			if AudioServer.get_bus_effect(master, at) == low:
+				AudioServer.set_bus_effect_enabled(master, at, low.cutoff_hz < SpellTouches.OPEN_HZ)
+
+func now() -> float:
+	return TypedRead.num_of(clock.call())
+
+func touch(spell: String) -> void:
+	if touches.touch(spell, now()):
+		touched = true
+
+func tick_touches() -> void:
+	if not touched:
+		return
+	touched = not touches.idle(now())
+	apply()
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"audio.sound_engine")
 	place_listener()
+	tick_touches()
 	FrameBudget.end(&"audio.sound_engine")
 
 func place_listener() -> void:
