@@ -66,8 +66,14 @@ def unstaged(row):
     out = json.loads(json.dumps(row))
     cut = not ((out.get("opening") or {}).get("width") and out.get("by", {}).get("window", "").startswith("the doorway piece"))
     out.pop("opening", None)
+    if isinstance(out.get("frame"), dict):
+        out["frame"].pop("laid", None)
+        if out.get("by", {}).get("frame") == way_records.FREE_FRAME_BY:
+            out["frame"] = {"kind": "none", "file": "", "piece": ""}
+    out.get("by", {}).pop("frame", None)
     for face in (out.get("faces") or {}).values():
         face.pop("wall", None)
+        face.pop("flanks", None)
         face.pop("model", None)         # FIX.934: the model a "model:" face stands in (set_walls())
         for field in ("depth",) + (("width", "height") if cut else ()):
             (face.get("window") or {}).pop(field, None)

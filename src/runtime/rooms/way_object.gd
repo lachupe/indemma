@@ -93,8 +93,7 @@ func _enter_tree() -> void:
 	if _catalogue != null and doors_now != null and _doors != doors_now and is_instance_valid(doors_now):
 		follow(_catalogue, doors_now, _discovery)
 
-## The WayObject of face `f` of `row`, placed at its window; null where the row is drawn by a model, or has no such face.
-static func make(row_in: Dictionary, f: String) -> WayObject:
+static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	if str(row_in.get("drawer", "")) != DRAWER:
 		return null
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
@@ -109,7 +108,7 @@ static func make(row_in: Dictionary, f: String) -> WayObject:
 	way.row = row_in
 	way.face = f
 	way.name = "Way_%s_%s" % [str((faces[f] as Dictionary).get("room", "")), str((faces[f] as Dictionary).get("dir", ""))]
-	way.transform = window_transform(faces[f])
+	way.transform = window_transform(faces[f], tall)
 	return way
 
 ## Why `row_in` cannot be drawn, "" where it can: every face carries the side stage's `wall` and `window.depth`, and a leaf its `hinge`, one
@@ -128,15 +127,13 @@ static func refusal(row_in: Dictionary) -> String:
 		return "its leaf has no seat (leaf.hinge %s)" % [leaf.get("hinge")]
 	return ""
 
-## Hangs one WayObject per face `view`'s room has in the "sides" rows (WayRecords.sides_of()), under one holder (HOLDER), each at its
-## window in the room's frame, following the finds at once (DiscoveryPolicy) and the door state (doors_now) in whatever order the two were made. Built once with the room; the state changes only what fills each window, never the room.
 static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:
 	if catalogue == null:
 		return
 	var holder: Node3D = null
 	var walls: Dictionary = over_walls(catalogue, overlay)
 	for pair: Array in WayRecords.sides_of(catalogue, room_id):
-		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]))
+		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]), MapLayout.room_scale(catalogue.layout, room_id) if catalogue.layout != null else 1.0)
 		if way == null:
 			continue
 		way.over_wall = str(walls.get(str(pair[0]), ""))
@@ -194,13 +191,13 @@ static func of_view(view: Node3D) -> Array[WayObject]:
 
 ## The window's frame in its room's frame: origin at the window's middle on the wall's face line on the floor, +Z out of the room through
 ## the wall, +X across.
-static func window_transform(face_row: Dictionary) -> Transform3D:
+static func window_transform(face_row: Dictionary, tall: float = 1.0) -> Transform3D:
 	var window: Dictionary = face_row.get("window", {})
 	var at: Array = window.get("at", [0.0, 0.0])
 	var side: int = Grid.SIDES.find(str(face_row.get("dir", "")))
 	var out: Vector3 = RectIndex.side_normal(side) if side >= 0 else Vector3.BACK
 	var across: Vector3 = Vector3.UP.cross(out)
-	return Transform3D(Basis(across, Vector3.UP, out), Vector3(float(at[0]), 0.0, -float(at[1])))
+	return Transform3D(Basis(across, Vector3.UP * tall, out), Vector3(float(at[0]), 0.0, -float(at[1])))
 
 ## Stands the window on its room's floor at window.at, read from the game's one ground (`ground`: Placement.view_ground() of the face's
 ## room view, a Callable of a point in the view's frame; in a shell room the field's height, CaveRoomField). The row carries no floor. As
@@ -291,6 +288,37 @@ func fade_with_side(node: Node) -> void:
 
 ## The frame WayObject draws (the row's `frame`, FRAME_NODE), kept through every draw_state(): today a palisade gate's towers ("gate_towers", WaySides.frame_of()).
 ## The gate towers: as tall as this, their middles this far past the gate's posts on the side's line (the old FenceDoors.build_gate_towers()).
+const FREE_FRAME: String = "posts"
+const FREE_POST: float = 0.24
+
+func free_frame(frame: Dictionary) -> void:
+	var said: Array = frame.get("size", []) if frame.get("size") is Array else []
+	var width: float = float(said[0]) if said.size() > 1 else window_size().x
+	var height: float = float(said[1]) if said.size() > 1 else window_size().y
+	var node := Node3D.new()
+	node.name = FRAME_NODE
+	add_child(node)
+	var parts: Array[Transform3D] = []
+	for x: float in [-(width + FREE_POST) * 0.5, (width + FREE_POST) * 0.5]:
+		parts.append(Transform3D(Basis.from_scale(Vector3(FREE_POST, height + FREE_POST, FREE_POST)), Vector3(x, (height + FREE_POST) * 0.5, 0.0)))
+	parts.append(Transform3D(Basis.from_scale(Vector3(width + FREE_POST * 3.0, FREE_POST, FREE_POST * 1.2)), Vector3(0.0, height + FREE_POST * 0.5, 0.0)))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bar := BoxMesh.new()
+	for part: Transform3D in parts:
+		GpuReadback.append(tool, bar, 0, part)
+	tool.generate_normals()
+	var posts := MeshInstance3D.new()
+	posts.name = "FreeFrame"
+	posts.mesh = tool.commit()
+	var material := StandardMaterial3D.new()
+	material.albedo_color = MATERIAL_COLOURS["timber"].darkened(0.25)
+	material.roughness = 0.9
+	posts.material_override = material
+	posts.set_meta("opaque_material", material)
+	node.add_child(posts)
+	fade_with_side(node)
+
 const GATE_TOWER: float = 6.5
 const GATE_TOWER_OUT: float = 2.6
 
@@ -299,7 +327,12 @@ const GATE_TOWER_OUT: float = 2.6
 ## it twice), whatever the leaf shows. FIX.861.
 func frame_node(ground: Callable) -> void:
 	var frame: Dictionary = row.get("frame", {}) if row.get("frame") is Dictionary else {}
-	if str(frame.get("kind", "")) != "gate_towers" or not seats(row).has(face):
+	if not seats(row).has(face):
+		return
+	if str(frame.get("kind", "")) == FREE_FRAME:
+		free_frame(frame)
+		return
+	if str(frame.get("kind", "")) != "gate_towers":
 		return
 	var piece: String = str(frame.get("piece", ""))
 	var mesh: Mesh = NatureKit.mesh(piece) if NatureKit.has(piece) else null
@@ -317,7 +350,7 @@ func frame_node(ground: Callable) -> void:
 		var x: float = sign_value * (half + GATE_TOWER_OUT)
 		var at: Vector3 = transform * Vector3(x, 0.0, 0.0)
 		var height: float = float(ground.call(at)) if ground.is_valid() else NAN
-		tower.transform = Transform3D(Basis.from_scale(Vector3.ONE * scale_by), Vector3(x, (height - position.y) if is_finite(height) else 0.0, 0.0))
+		tower.transform = Transform3D(Basis.from_scale(Vector3.ONE * scale_by), Vector3(x, (height - position.y) / transform.basis.y.length() if is_finite(height) else 0.0, 0.0))
 		var view: MapRoomView = room_view()
 		if view != null:
 			tower.material_override = view.kit_material(mesh)

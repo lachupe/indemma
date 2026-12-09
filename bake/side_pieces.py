@@ -1719,10 +1719,39 @@ def miniature_face(faces, miniature_rooms):
     return owned[0] if len(owned) == 1 else None
 
 
+FLANK_REACH = 2.5
+
+
+def flanks_of(keys, owners, recs, home):
+    for k in keys:
+        rec, laid = recs.get(k) or {}, home.get(k) or {}
+        g = (laid.get("geos") or {}).get(k)
+        if g is None or not rec.get("entrance"):
+            continue
+        stood = laid.get("pieces") or {}
+        if any(j not in stood for j in owners):
+            return None, False
+        uc, w = entrance_gap(g, rec)
+        lo, hi, reach = uc - w / 2.0, uc + w / 2.0, max(w, FLANK_REACH * min(1.0, g.L / CELL))
+        tops, own_frame = [0.0, 0.0], False
+        for p in [p for j in list(owners) + list(keys) for p in stood.get(j, ())]:
+            u = g.uv(p.x, p.y)[0]
+            if p.role in CLOSING_OFF:
+                own_frame = own_frame or lo - reach <= u <= hi + reach
+                continue
+            top = p.h + p.cap + p.lift
+            if u <= lo and u + p.ar >= lo - reach:
+                tops[0] = max(tops[0], top)
+            if u >= hi and u - p.ar <= hi + reach:
+                tops[1] = max(tops[1], top)
+        return [round(float(t), 2) for t in tops], own_frame
+    return None, False
+
+
 def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
-    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city = {}, {}, {}, set(), set(), {}, {}, {}, {}
+    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}
     for r in passes:
         over.update(r.get("over_wall") or {})
         over.update(r.get("ceded_to") or {})
@@ -1731,6 +1760,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         for k, rec in list((r.get("composed") or {}).items()) + list((r.get("sides") or {}).items()):
             if k not in recs or (r.get("pieces") or {}).get(k):
                 recs[k] = rec
+                home[k] = r
         for k, v in (r.get("held") or {}).items():
             held.setdefault(k, v)
         for k, v in (r.get("entrances") or {}).items():
@@ -1786,6 +1816,14 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f])} for f in faces}, "hinge": hinge}
+        if leaf_row(row):
+            for f, face in faces.items():
+                fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
+                keys = [key, fk] if not key.endswith("|") else [key]
+                flanks, own_frame = flanks_of(keys, [over[k] for k in keys if over.get(k) and over[k] != k], recs, home)
+                if flanks is not None and walls[f] not in ("land",) and not walls[f].startswith("model:"):
+                    answers[key]["faces"][f]["flanks"] = flanks
+                    answers[key]["framed"] = bool(answers[key].get("framed")) or own_frame
         for f in faces:
             got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
             if got:

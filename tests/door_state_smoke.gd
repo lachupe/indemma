@@ -58,6 +58,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	check_readers()
 	await check_state()
+	check_sources()
 	await check_panel()
 	print("Door state smoke: %s, %d checks" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
@@ -86,6 +87,60 @@ func check_readers() -> void:
 		and DoorState.exit_states({}).is_empty(), "and nothing of what is not a dictionary of ways")
 	check(DoorState.SWING_GAP_MS == 1000 and DoorState.OPPOSITE["up"] == "down" and DoorState.OPPOSITE.size() == 6 and DoorState.DIRECTIONS.size() == 6,
 		"A door swings at most once a second; six directions, each with its opposite")
+
+# --- 1b. Every source of a door's open state reaches the one state a drawer asks (is_open(), `changed`) -------
+
+func check_sources() -> void:
+	var stub := StubApp.new()
+	stub.add_child(stub.window)
+	stub.add_child(stub.link)
+	stub.catalogue = MapCatalogue.new()
+	stub.catalogue.rooms["1"] = {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}
+	stub.current = "1"
+	var doors: DoorState = DoorState.new()
+	var contexts := Contexts.new()
+	contexts.session.link = stub.link
+	contexts.map.bind_ports(func() -> MapCatalogue: return stub.catalogue, func() -> MapOverlay: return stub.overlay,
+		func() -> MapWindow: return stub.window)
+	contexts.map.host_current = func() -> String: return stub.current
+	contexts.ui.host_update_room_details = stub.update_room_details
+	doors.bind_contexts(contexts)
+	doors.clock = func() -> int: return fake_ms
+	root.add_child(stub)
+	stub.add_child(doors)
+	var link: OfflineLink = stub.link
+	var told: Array[int] = [0]
+	doors.changed.connect(func() -> void: told[0] += 1)
+	var shut: Dictionary = {"id": 103, "name": "gate", "flags": ["door", "closed"]}
+	var ajar: Dictionary = {"id": 103, "name": "gate", "flags": ["door"]}
+	var sources: Dictionary = {
+		"Room.Info": [["Room.Info", {"id": 100, "exits": {"e": ajar}}], ["Room.Info", {"id": 100, "exits": {"e": shut}}]],
+		"Room.UpdateExits": [["Room.UpdateExits", {"e": ajar}], ["Room.UpdateExits", {"e": shut}]],
+		"MMapper.Room.Door": [["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "open", "since": 5, "by": "other side"}]}],
+			["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "closed", "since": 6}]}]]}
+	link.feed([["Room.Info", {"id": 100, "exits": {"e": shut}}]])
+	check(not doors.is_open("100", "east"), "the sources: the door starts shut")
+	for source: String in sources:
+		var before: int = told[0]
+		link.feed([sources[source][0]])
+		check(doors.is_open("100", "east") and told[0] > before, "%s says the door is open: the one state is open and its followers are told" % source)
+		before = told[0]
+		link.feed([sources[source][1]])
+		check(not doors.is_open("100", "east") and told[0] > before, "%s says it is shut: the one state is shut and its followers are told" % source)
+	for state: String in ["locked", "iced", "blocked", "molten"]:
+		link.feed([["Room.UpdateExits", {"e": ajar}], ["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": state}]}]])
+		check(not doors.is_open("100", "east"), "MUME printed the door %s: shut" % state)
+	link.feed([["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "broken"}]}]])
+	check(doors.is_open("100", "east"), "a door broken in is a way with nothing to shut")
+	link.feed([["MMapper.Room.Door", {"room": 100, "doors": [{"dir": "e", "state": "unknown"}]}]])
+	check(doors.is_open("100", "east"), "a state the lines do not say leaves the door as it stood")
+	link.feed([["Room.UpdateExits", {"e": shut}], ["MMapper.Room.Door", {"room": 200, "doors": [{"dir": "e", "state": "open"}]}]])
+	check(not doors.is_open("100", "east") and not doors.is_open("200", "east"), "what MUME printed of another room opens no door of this one")
+	link.feed([["Room.Info", {"id": 200, "exits": {"e": shut}}]])
+	check(doors.is_open("200", "east"), "the package that came ahead of its room's Room.Info stands on arrival: seen open in the exits line")
+	link.feed([["MMapper.Room.Door", {"room": 200, "doors": [{"state": "open", "name": "hatch"}]}]])
+	check(doors.is_open("200", "east") and not doors.is_open("200", "up"), "a door the package gives no side opens no way")
+	stub.free()
 
 # --- 2. The state, on a made-up explorer ---------------------------------------------------------------------
 

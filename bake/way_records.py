@@ -252,6 +252,9 @@ YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab")
 STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
 YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
+FREE_FRAME = "posts"
+FREE_FRAME_BY = "no course stands either side of the leaf's window on any face: a free-standing frame of posts and a lintel (way_records.free_frame(), ADR 0297)"
+OWN_STANDING = side_frame.UNFRAMED_LEAVES + ("thicket", "branches", "burrow")
 WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
 
 
@@ -298,6 +301,20 @@ def yard_gate(row, leaf, course):
     row.setdefault("by", {})["leaf"] = str(row.get("by", {}).get("leaf", "")) + "; " + YARD_GATE_BY
 
 
+def hangs(row):
+    measured = [face["flanks"] for face in (row.get("faces") or {}).values() if face.get("flanks") is not None]
+    return not measured or any(min(pair) > 0.0 for pair in measured)
+
+
+def free_frame(row, leaf, own_frame):
+    if own_frame and isinstance(row.get("frame"), dict):
+        row["frame"]["laid"] = True
+    if own_frame or hangs(row) or leaf.get("kind") in OWN_STANDING or str((row.get("frame") or {}).get("kind", "none")) == "gate_towers":
+        return
+    row["frame"] = {"kind": FREE_FRAME, "file": "", "piece": "", "size": [float(v) for v in (leaf.get("size") or [YARD_GATE_W, side_frame.FRAME_POST_H])[:2]]}
+    row.setdefault("by", {})["frame"] = FREE_FRAME_BY
+
+
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
@@ -323,6 +340,8 @@ def set_walls(doc, answers):
                 raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
             face["wall"] = wall
             face.setdefault("window", {})["depth"] = round(depth, 3)
+            if got.get("flanks") is not None:
+                face["flanks"] = [round(float(v), 2) for v in got["flanks"]]
             model = got.get("model")
             if model:
                 if not wall.startswith("model:") or not model.get("file"):
@@ -351,6 +370,8 @@ def set_walls(doc, answers):
                 leaf["opening"] = dict(cut)
         if isinstance(leaf, dict) and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS:
             yard_gate(row, leaf, yard_of(faces))
+        if isinstance(leaf, dict) and leaf.get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object":
+            free_frame(row, leaf, bool(ans.get("framed")))
         if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
             if hinge not in HINGES or hinge not in faces:
                 raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))
