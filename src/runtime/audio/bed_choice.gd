@@ -22,13 +22,13 @@ func _init(table: Dictionary, sounds: SoundCatalogue) -> void:
 static func shipped(sounds: SoundCatalogue) -> BedChoice:
 	return BedChoice.new(TypedRead.dict_of(JsonFile.fixed(TABLE)), sounds)
 
-func bed_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+func bed_of(map: MapCatalogue, id: String) -> String:
 	if map == null or not map.rooms.has(id):
 		return ""
 	var bed: String = said_bed(map, id)
-	if not catalogue.open_air(bed) or not MapPresentation.is_indoor(map, overlay, id):
+	if not catalogue.open_air(bed) or not BakedRooms.indoor(map, id):
 		return bed
-	return UNDER_ROCK if RoomSky.under_rock(map, id) or CaveRule.applies_to(map.field(id, "terrain", "")) else INDOORS
+	return UNDER_ROCK if BakedRooms.flag(map, id, "under_rock") or BakedRooms.flag(map, id, "cave") else INDOORS
 
 func said_bed(map: MapCatalogue, id: String) -> String:
 	var key: String = RoomKey.of(map, id, RoomKey.Purpose.PORTABLE)

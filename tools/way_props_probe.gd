@@ -31,7 +31,7 @@ func _initialize() -> void:
 		if not map.drawn(room):
 			continue
 		for side: int in range(4):
-			var record: EdgeWay = EdgeWays.of(map, overlay).record(room, Grid.SIDES[side])
+			var record: EdgeWay = EdgeWays.owner_for(map, overlay).record(room, Grid.SIDES[side])
 			if record == null or record.doorway_prop.is_empty() or bool(record.doorway_prop.get("dropped", false)):
 				continue
 			var key: String = "%s|%s" % [record.a, record.b]

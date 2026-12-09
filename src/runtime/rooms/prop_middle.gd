@@ -62,9 +62,9 @@ static func middle(room: MapRoomView, sides: Array[Dictionary], radius: float) -
 static func out_of(sides: Array[Dictionary], room: MapRoomView, side: int) -> bool:
 	return (side < sides.size() and bool(sides[side].get("opening", false))) or PropSlots.way_through(room, side)
 
-## The outward normal of `side` on the floor: the room's own, else MapPresentation.OFFSETS'.
+## The outward normal of `side` on the floor: the room's own, else BakedRooms.OFFSETS'.
 static func side_normal(room: MapRoomView, side: int) -> Vector3:
 	if room != null and side < room.normals.size():
 		return room.normals[side]
-	var offset: Vector3 = MapPresentation.OFFSETS[side]
+	var offset: Vector3 = BakedRooms.OFFSETS[side]
 	return Vector3(offset.x, 0.0, -offset.y)

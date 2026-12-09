@@ -1,11 +1,14 @@
 ---
 id: "FIX.1011"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "0aa777e74a0a 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1011 — Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, between the Gates) with four guards: main thread loops in font fallback

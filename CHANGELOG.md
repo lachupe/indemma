@@ -6,6 +6,60 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-09 — The acceptance page shows a room for every ticket whose record names its picture rooms (30 tickets had none).
+
+## 2026-12-09 — Interface sounds: clicks, windows opening and closing, pages and alerts, with their own switch.
+
+## 2026-12-09 — Places stacked three storeys in one cell (the fortress and four houses) are entered as instances.
+
+## 2026-12-09 — A door in a timber wall stands in the timber gate, not in a stone arch.
+
+## 2026-12-09 — Under a bridge you swim in the river, not in the road above.
+
+## 2026-12-09 — The ground under a place's model is the land around it, not a flat dark square.
+
+## 2026-12-09 — No wall is drawn across an open way out of a town or a small place.
+
+## 2026-12-09 — A way up or down has one arrow; a way out of a river carries its arrow on the bank; a pier's way down into the water is a ladder.
+
+## 2026-12-09 — Cave openings no longer tear at their lip, and a cave's doors and frames stand in an opening of their own width.
+
+## 2026-12-09 — Secret and odd doors (rootdoor, stickywebs, boulders, field gates) look as they are named, fit their opening and open when the exit opens; a door is seen from both of its rooms.
+
+## 2026-12-09 — A neighbour house is no longer drawn as its model and as kit walls at once.
+
+## 2026-12-09 — A building's walls are one kit and one colour, and a side between two rooms is one wall, not two back to back.
+
+## 2026-12-09 — Three palettes for the windows and the HUD: Westmarch (the new default), Imladris and Gondor, chosen from preview cards in Settings › Interface and in the guide. Claude and Classic are gone; a saved choice of either becomes Westmarch.
+
+## 2026-12-09 — The big cave systems and ruined cities now sound alike all through: what is heard throughout the Troll Caves, Fornost or the Dwarven Halls reaches every room of them.
+
+## 2026-12-09 — Many more rooms now sound of what their words and their neighbours describe: streams and rapids, wind on exposed hills, birds and insects in the woods, echoes through whole cave systems, wolves where they howl, voices and forges in towns.
+
+## 2026-12-09 — Bake: the edge step runs in Python room by room, and the game reads only baked records
+
+## 2026-12-09 — Rivers and streams sound like running water now, not like the sea.
+
+## 2026-12-09 — The game no longer stalls every five seconds while connected (the ping was a whole process start); no font asks the system for a glyph any more.
+
+## 2026-12-09 — Text never waits for the system's fonts any more (part of the Fornost gate freeze).
+
+## 2026-12-09 — The game no longer starts a ping process while connected: no more stutter or music dropouts every five seconds.
+
+## 2026-12-09 — The game no longer stutters every five seconds while connected (the link-quality ping).
+
+## 2026-12-09 — Halls, caves, streets and forests give fights, spells and footsteps their own echo.
+
+## 2026-12-09 — The unused TinTin++ reader is removed from the client.
+
+## 2026-12-09 — Footsteps by the ground, hooves when riding, wading and swimming sounds.
+
+## 2026-12-09 — Fights, spells and casting have sounds; your character cries out when hit.
+
+## 2026-12-09 — The client's config levels are system, core and character (ADR 0305).
+
+## 2026-12-09 — The client design now has gags as Log level 0 and configs as system, core, player and character files (ADR 0304).
+
 ## 2026-12-09 — Fight sounds remade after the first listen: real sword clashes and shield blocks, heavier blows, a breaking sound for a hit that shatters, and a sound for a group tell
 
 ## 2026-12-09 — Fights now sound: swings, hits, parries, blocks and dodges from where they happen, damage on you, and a ping for a tell while you are idle
@@ -242,57 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — A building's ground no longer joins the field beside it as flat ground across a step; the bake decides which rooms meet it.
 
 ## 2026-12-07 — A place's ground beside a cliff now stands where the rooms really meet it, so cliffs the room text describes are drawn.
-
-## 2026-12-07 — An edit to the found layer's skies, masonry, chambers or spaces now rebakes what reads them.
-
-## 2026-12-07 — An edit to a waterfall in the overlays, or to the bake's word tables for falls, marshes, desolation, cover, rock ranges, smials, model doors or course heights, now rebakes what reads it.
-
-## 2026-12-07 — Cave floors between two linked rooms on different heights climb as a ramp a figure can walk, not a step at their side.
-
-## 2026-12-07 — Where a cave's rock room meets another room on a slope, the two floors now meet at their side instead of leaving a step.
-
-## 2026-12-07 — A raised room in a stepped village keeps its own height; the land no longer rises under it.
-
-## 2026-12-07 — The stepped houses of Combe stand on the ground drawn under them.
-
-## 2026-12-07 — Tickets filed: pictures drawn at the game clock (FIX.978), the cabin secret exit (FIX.979), the found/unfound capture set-up (FIX.980); three retakes asked for daylight.
-
-## 2026-12-07 — FIX.973 re-marked: the secret-door closure fault belongs to the split only.
-
-## 2026-12-07 — Picture check of 15 more tickets: 5 passed to you, 5 sent back to fixing, 5 retaken.
-
-## 2026-12-07 — A landing no longer stops on tests that are already red on main; it names each one in its log.
-
-## 2026-12-07 — FIX.975 filed: the land key changes on every bake because run timings sit in its files.
-
-## 2026-12-07 — A test of the land's cuts follows the rule that a miniature cuts only the cells its rooms take.
-
-## 2026-12-07 — A census names why 326 front stairs stand off their plate.
-
-## 2026-12-07 — The stored land and the stored height windows are made again after an upgrade of numpy, Pillow or Python (minor), not read back.
-
-## 2026-12-07 — Combe's stepped houses stand on the land under them.
-
-## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
-
-## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
-
-## 2026-12-07 — The stored land stage's tests also cover a bake with no surface areas and one with raised summits.
-
-## 2026-12-07 — A test proves that reading the land back leaves the piece store exactly as computing it again would.
-
-## 2026-12-07 — The stored land stage is guarded by a test that its computing changes nothing outside its result.
-
-## 2026-12-07 — The land stage keeps its result in the piece store and reads it back when nothing it reads has changed.
-
-## 2026-12-07 — The land stage logs a digest of everything it reads (one named part each); nothing is skipped on it yet.
-
-## 2026-12-07 — The land stage lays the rooms' heights with plain functions of one record (bake/land_lay.py) instead of closures kept in the bake's context; the land's bytes are unchanged.
-
-## 2026-12-07 — The story cache keeps no shifts of a pass that read height windows back from the store, as it keeps none of a pass that forked.
-
-## 2026-12-07 — A warm bake reads the solve's height windows back from the store: each of the three passes keeps its own.
-
-## 2026-12-07 — Picture check of the first 14 tickets: all retaken, the missing views named in their records.
-
-## 2026-12-07 — Test-only tickets proven and closed by their tests (23).

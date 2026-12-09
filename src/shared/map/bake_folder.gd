@@ -32,6 +32,25 @@ const SEA_MASK: String = "sea_mask.json"
 ## The bake's files the loader names itself, not through world.json's `file`s (the lint's names besides world.json's own).
 const NAMED: Array[String] = [WORLD, HEIGHTS, LEDGES, MASSIFS, SEA_MASK]
 
+const CAVE_SHELL: String = "cave_shell.bin"
+const WAYS: String = "ways.json.gz"
+const FRONT_STAIRS: String = "front_stairs.json"
+const MOUTH_SEATS: String = "mouth_seats.json"
+const ROOM_FLOORS: String = "room_floors.json"
+const FRAME_LAND: String = "frame_land.bin"
+const PEOPLE: String = "people.json"
+const EDGES: String = "edges.json.gz"
+const SIDE_PIECES: String = "side_pieces.bin"
+const SIDE_WAYS: String = "side_ways.json.gz"
+const ROOMS: String = "rooms.json.gz"
+const PLAY_ZONES: String = "play_zones.json"
+const FEATURES: String = "features.json.gz"
+const ROOM_NOTES: String = "room_notes.json.gz"
+const LAYOUT: String = "layout.json"
+const OVERLAY: String = "overlay.var"
+const MAP_FILES: Array[String] = [CAVE_SHELL, WAYS, FRONT_STAIRS, MOUTH_SEATS, ROOM_FLOORS, FRAME_LAND, PEOPLE, EDGES, SIDE_PIECES, SIDE_WAYS,
+	ROOMS, PLAY_ZONES, FEATURES, ROOM_NOTES, LAYOUT, OVERLAY]
+
 const WORLD_FINE_ENV: String = "MUME_WORLD_FINE"
 const HEIGHTS_ENV: String = "INDEMMA_HEIGHTS"
 const CUTS_ENV: String = "MUME_CUTS"
@@ -55,11 +74,16 @@ static func folder() -> String:
 	var named: String = trial()
 	return named if not named.is_empty() else DATA
 
-## A file of the bake in folder() (FEAT.222): `res://data/world/NAME`, or the trial's NAME. A file the trial folder lacks is not read from
-## data/world: the caller finds none (tools/preview_bake.sh fills a scratch folder with links to data/world for the kinds it did not
-## bake, so a preview is one complete folder). The one way to read edges.json.gz and side_pieces.bin from a scratch bake.
-static func named(file: String) -> String:
+static func of_map(catalogue: Object) -> String:
+	var map: MapCatalogue = catalogue as MapCatalogue
+	return map.bake_folder if map != null else ""
+
+static func baking(file: String) -> String:
 	return folder().path_join(file)
+
+static func in_map(catalogue: Object, file: String) -> String:
+	var bake: String = of_map(catalogue)
+	return "" if bake.is_empty() else bake.path_join(file)
 
 ## world.json in `in_folder` (folder() when "").
 static func world_path(in_folder: String = "") -> String:

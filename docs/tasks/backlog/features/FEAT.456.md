@@ -67,3 +67,7 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
 ### 2026-12-09 (ADR 0302: powwow form stays)
 
 Off hold for its line-engine steps (ADR 0302 item 5; the user, 2026-12-09: "move mume log, gag and highlight all into one and the same component - possibly in mumetext? There i leave the design to you."). The hold of 2026-12-04 stands for native input, native binds and aliases and a link thread (the user: "adjusting how mumecore is integrated also does not make much sense right now"). Changed from ADR 0213: powwow patterns (`$1`, `&1`, `^`), no Mudlet record, the client parses the layer files and hands the engine each rule's kind, pattern and fields; `#mark` is the highlight; no `#substitute`. Kept: the engine and matcher, the catalogue with a kind id per message, fan-out, one answer for the line's fate, the bounds. It takes FEAT.546's deletions. Design: docs/tasks/client-language/design-1209.md, section "One component for the Log, the gags and the highlights". Next action: a build ticket per step of ADR 0213 as amended, the kind ids first.
+
+### 2026-12-09 (ADR 0304)
+
+A gag is Log level 0 (the user): no gag flag or store; `#gag PATTERN` writes `#level PATTERN=0`; `#level PATTERN=N` and `#level ID=N` are the player's own levels. Design section 3.

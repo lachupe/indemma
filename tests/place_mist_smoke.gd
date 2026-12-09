@@ -182,12 +182,12 @@ func synthetic() -> void:
 	knowledge.persist = false
 	for id: String in ["1", "3", "4", "5"]:
 		knowledge.record_visit(map, id, "live")
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	await frames(3)
 	check(mist.place_sides_of("2").is_empty(), "A misty room not entered has no mist")
 	var towards_two: Dictionary = side_at(mist, "1", window.center("1") + Vector3.RIGHT * Grid.SIZE * 0.5)
 	check(not towards_two.is_empty() and bool(towards_two["boundary"]), "Its neighbour's side towards it is a boundary")
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
 	check(mist.place_sides.size() == 9, "The mode off shows it all again")
 	window.details_shown = false

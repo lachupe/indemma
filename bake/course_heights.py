@@ -1,5 +1,5 @@
 """How tall a built course (a fence, a palisade) stands along a side and beside its gate: the bake's reader of data/course_heights.json, the
-one home of the fact (facts.json `course.height`). The game's reader is src/shared/map/course_heights.gd; both read the file, so no number
+one home of the fact (facts.json `course.height`). The game's reader is src/runtime/rooms/course_heights.gd; both read the file, so no number
 is copied.
 
     height_of(kind)   the course's height in units; a KeyError for a kind the file does not name

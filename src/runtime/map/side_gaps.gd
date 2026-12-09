@@ -16,7 +16,7 @@ static func runs(layout: MapLayout, id: String, side: int, visible: Callable = C
 	cuts.sort()
 	var frame: StringName = layout.frame_of(id)
 	var level: int = layout.storey_of(id)
-	var footprints: Dictionary = SpaceNesting.footprints(layout, frame)
+	var footprints: Dictionary = SpaceRead.footprints(layout, frame)
 	var candidates: Array[String] = []
 	for k: int in range(cuts.size() - 1):
 		var mid: float = (cuts[k] + cuts[k + 1]) * 0.5
@@ -75,7 +75,7 @@ static func mark(pieces: Array[Dictionary], gaps: Array[Vector2]) -> Array[Dicti
 		for gap: Vector2 in gaps:
 			at_gaps.append(gap.x)
 			at_gaps.append(gap.y)
-		var cuts: Array[float] = RoomFacts.cut_points(at_gaps, TypedRead.num(piece, "from"), TypedRead.num(piece, "to"), MapLayout.RECT_EPSILON)
+		var cuts: Array[float] = RoomSpots.cut_points(at_gaps, TypedRead.num(piece, "from"), TypedRead.num(piece, "to"), MapLayout.RECT_EPSILON)
 		for k: int in range(cuts.size() - 1):
 			var split: Dictionary = piece.duplicate()
 			split["from"] = cuts[k]

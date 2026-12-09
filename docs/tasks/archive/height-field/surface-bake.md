@@ -191,7 +191,7 @@ remade with `inputs.sh`, `inputs_release.pkl` the release's dump, `logs/`, `bin/
 **B. The surface owns the ground.**
 - Bridges: `GroundHeight.land_under_deck()` (a deck of storey 0 in an owned cell): the land is not cut under the deck (detail mask, `world_owned`),
   and the bridge lays no floor, sheet or drop of its own (MapTerrain.build()); the deck is the bridge's own model over the land. `land_draws()`.
-- Built floors by the place kind, as a class (PlaceFloor, both sides: `src/shared/map/place_floor.gd`, `world_bake.natural_places()`): an INDOORS room of the
+- Built floors by the place kind, as a class (PlaceFloor, both sides: `bake/rooms/place_floor.gd`, `world_bake.natural_places()`): an INDOORS room of the
   world's grid is a built floor only when its name names a built thing (BUILT_NAME, widened: cabin, shed, shop, ferry, hovel, smial, ...) or more of
   its compass ways lead to CITY rooms than to the land; else it is under rock or sheltered, its floor the land's (the neighbours' land, the name's,
   else MOUNTAINS), on the surface, no plate (`GroundHeight.built_floor()`, MapRoomView `surfaced`). A sunlit CAVERN/TUNNEL room is natural too.

@@ -255,7 +255,7 @@ func grid_matches(field: GroundField) -> void:
 		var view: MapRoomView = app.window.views[id]
 		if view == null or not view.is_visible_in_tree() or view.bridge:
 			continue
-		if not view.surfaced or owned >= 50 or layout.frame_of(id) != MapLayout.WORLD or not is_nan(GroundHeight.swum_level(view)):
+		if not view.surfaced or owned >= 50 or layout.frame_of(id) != MapLayout.WORLD or not is_nan(DrawnGround.swum_level(view)):
 			continue
 		owned += 1
 		for i: int in range(-6, 7, 3):
@@ -282,7 +282,7 @@ func sample_kinds(field: GroundField, view: MapRoomView) -> Dictionary:
 	for i: int in range(-7, 8):
 		for j: int in range(-7, 8):
 			var world: Vector3 = view.global_transform * Vector3(i, 0.0, j)
-			var got: Dictionary = field.surface(world.x, world.z, y + GroundHeight.in_room(view, Vector3(i, 0.0, j)))
+			var got: Dictionary = field.surface(world.x, world.z, y + DrawnGround.in_room(view, Vector3(i, 0.0, j)))
 			if str(got["room"]) != view.id:
 				continue
 			if not found.has(got["kind"]):

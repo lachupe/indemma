@@ -1,0 +1,170 @@
+"""The layout step's pieces (bake/transform_layout_rooms.py) on a made-up layout: a room's facts are its own piece, a frame's space
+record is its own piece, and what holds for the whole map is the one `meta` piece, so a change of one frame moves one piece. A room's
+front stair (fact way.front_stair) is its own piece too, and the step's export is front_stairs.json with its binary twin.
+
+    python3 -m unittest tests.test_layout_pieces
+"""
+import copy
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
+from bake import godot_variant, transform, transform_layout_rooms as T  # noqa: E402
+from bake.store import Store  # noqa: E402
+from tests import step_codes  # noqa: E402
+from tests.test_room_facts import BASE, QUIET, write_map, write_project  # noqa: E402
+
+
+def stair(at, name, far):
+    return {"at": at, "facing": 0.0, "size": [4.3, 6.0], "way": "stairs", "placed_by": "default", "room_name": name, "far": far,
+            "keep_spot": True, "place": {"at": at, "facing": 0.0}}
+
+
+def made_for(catalogue_ids, stairs=None):
+    return {"schema": T.SCHEMA, "paths_drawn": True, "has_elevation": False, "front_stairs": {"schema": T.STAIRS_SCHEMA, "rooms": stairs or {}},
+            "rooms": {str(i): {"frame": "space:inn" if i == 9 else "", "floor": 0.0} for i in catalogue_ids},
+            "spaces": {"space:inn": {"display": "miniature", "members": ["9"]}, "space:mine": {"display": "portal", "members": []}}}
+
+
+class Pieces(unittest.TestCase):
+    def test_a_space_is_its_own_piece_and_the_meta_piece_holds_none(self):
+        made = made_for([1, 9])
+        out = T.pieces(made, {"1": "k1", "9": "k9"})
+        self.assertEqual(out[(T.SPACE, "space:inn")], made["spaces"]["space:inn"])
+        self.assertEqual(out[(T.SPACE, "space:mine")], made["spaces"]["space:mine"])
+        self.assertEqual(set(out[(T.OUTPUT, T.META)]), {"paths_drawn", "has_elevation"})
+        self.assertEqual(sorted(k for k in out if k[0] == T.OUTPUT), [(T.OUTPUT, "k1"), (T.OUTPUT, "k9"), (T.OUTPUT, T.META)])
+
+    def test_a_rooms_front_stair_is_its_own_piece_under_the_rooms_key(self):
+        ends = {"up": stair([5.6, 4.5], "Room 9", "1")}
+        out = T.pieces(made_for([1, 9], {"9": ends}), {"1": "k1", "9": "k9"})
+        self.assertEqual({k: v for k, v in out.items() if k[0] == T.STAIR}, {(T.STAIR, "k9"): ends})
+
+    def test_front_stairs_of_another_schema_stop_the_step(self):
+        made = made_for([1])
+        made["front_stairs"]["schema"] = T.STAIRS_SCHEMA + 1
+        with self.assertRaises(T.NotTheEmit):
+            T.pieces(made, {"1": "k1"})
+
+    def test_a_front_stair_of_a_room_with_no_key_stops_the_step(self):
+        with self.assertRaises(KeyError):
+            T.pieces(made_for([1], {"7": {"up": stair([0.0, 0.0], "Room 7", "1")}}), {"1": "k1"})
+
+    def test_every_piece_has_a_call_that_makes_it(self):
+        out = T.pieces(made_for([1, 9], {"9": {"up": stair([5.6, 4.5], "Room 9", "1")}}), {"1": "k1", "9": "k9"})
+        for (kind, key), value in out.items():
+            calls = T.makers(kind, key, value)
+            self.assertEqual(len(calls), 1)
+            self.assertIn(calls[0], {"k1", "k9", T.META})
+
+    def test_a_room_key_spelled_as_a_space_is_no_call_of_that_space(self):
+        made = made_for([1])
+        made["spaces"] = {"k1": {"display": "portal"}}
+        with mock.patch.object(T, "produce", return_value=made):
+            T.RUN.update(map="unused")
+            got = mock.Mock(keys={1: "k1"})
+            self.assertEqual(set(T.compute({"k1"}, None, got)), {(T.OUTPUT, "k1")})
+            self.assertEqual(set(T.compute({T.META}, None, got)), {(T.OUTPUT, T.META), (T.SPACE, "k1")})
+
+
+class Runs(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="layout_pieces_")
+        write_map(os.path.join(self.tmp, "map"), BASE)
+        write_project(os.path.join(self.tmp, "project"))
+        self.store = Store(os.path.join(self.tmp, "store.db"))
+        T.RUN.update(map=os.path.join(self.tmp, "map"))
+        self.code = step_codes.codes({T.NAME: "code"})
+        self.code.start()
+
+    def tearDown(self):
+        self.code.stop()
+        self.store.close()
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def run_with(self, made, out="", store=None, skippable=False):
+        with mock.patch.object(T, "produce", return_value=copy.deepcopy(made)) as produce, mock.patch.object(T, "SKIPPABLE", skippable):
+            counts = transform.run(T, store or self.store, T.RUN["map"], out, os.path.join(self.tmp, "project/data/world/readings"),
+                                   os.path.join(self.tmp, "project"), say=QUIET)
+        return dict(counts, produced=produce.call_count)
+
+    def stairs_file(self, name):
+        return os.path.join(self.tmp, name, "no_land", "front_stairs.json")
+
+    def read(self, path):
+        with open(path, "rb") as handle:
+            return handle.read()
+
+    def spaces(self):
+        with self.store.tx() as tx:
+            return T.spaces_of(tx)
+
+    def test_the_pieces_read_back_are_the_spaces_the_producer_wrote(self):
+        made = made_for(BASE)
+        self.run_with(made)
+        self.assertEqual(self.spaces(), made["spaces"])
+
+    def test_one_frames_record_moving_changes_one_piece(self):
+        made = made_for(BASE)
+        self.run_with(made)
+        made["spaces"]["space:inn"]["display"] = "legendhome"
+        self.assertEqual(self.run_with(made)["changed"], 1)
+        self.assertEqual(self.spaces()["space:inn"]["display"], "legendhome")
+
+    def test_a_frame_that_is_gone_leaves_no_piece(self):
+        made = made_for(BASE)
+        self.run_with(made)
+        del made["spaces"]["space:mine"]
+        self.assertEqual(self.run_with(made)["changed"], 1)
+        self.assertEqual(set(self.spaces()), {"space:inn"})
+
+    def test_the_export_is_the_front_stairs_by_map_id_with_its_twin(self):
+        first, second = sorted(BASE)[:2]
+        stairs = {str(first): {"up": stair([5.6, 4.5], "A", str(second))}, str(second): {"down": stair([-5.6, 4.5], "B", str(first))}}
+        out = self.stairs_file("a")
+        self.run_with(made_for(BASE, stairs), out)
+        self.assertEqual(json.loads(self.read(out)), {"schema": T.STAIRS_SCHEMA, "rooms": stairs})
+        self.assertEqual(self.read(out), T.stairs_text({key: stairs[str(mm_id)] for mm_id, key in self.keys().items() if str(mm_id) in stairs}, self.keys()))
+        self.assertTrue(godot_variant.twin_holds(out))
+
+    def keys(self):
+        from bake import keys as keys_mod, room_reading
+        return keys_mod.overlay_keys(room_reading.load(T.RUN["map"]))
+
+    def test_a_run_with_no_file_named_writes_none(self):
+        first = sorted(BASE)[0]
+        self.run_with(made_for(BASE, {str(first): {"up": stair([5.6, 4.5], "A", "2")}}))
+        self.assertEqual([name for _, _, names in os.walk(self.tmp) for name in names if name.startswith("front_stairs")], [])
+
+    def test_a_moved_stair_changes_its_piece_and_the_file_equals_a_cold_stores(self):
+        first, second = sorted(BASE)[:2]
+        stairs = {str(first): {"up": stair([5.6, 4.5], "A", str(second))}, str(second): {"down": stair([-5.6, 4.5], "B", str(first))}}
+        self.run_with(made_for(BASE, stairs), self.stairs_file("a"))
+        moved = {str(first): {"up": stair([1.0, 2.0], "A", str(second))}}
+        counts = self.run_with(made_for(BASE, moved), self.stairs_file("b"))
+        self.assertEqual(counts["changed"], 2)
+        cold = Store(os.path.join(self.tmp, "cold.db"))
+        try:
+            self.run_with(made_for(BASE, moved), self.stairs_file("c"), store=cold)
+        finally:
+            cold.close()
+        self.assertEqual(self.read(self.stairs_file("b")), self.read(self.stairs_file("c")))
+        self.assertEqual(json.loads(self.read(self.stairs_file("b")))["rooms"], moved)
+
+    def test_a_skipped_run_exports_the_stairs_from_the_pieces(self):
+        first = sorted(BASE)[0]
+        stairs = {str(first): {"up": stair([5.6, 4.5], "A", "2")}}
+        self.run_with(made_for(BASE, stairs), self.stairs_file("a"), skippable=True)
+        again = self.run_with(made_for(BASE, {}), self.stairs_file("b"), skippable=True)
+        self.assertEqual(again["produced"], 0)
+        self.assertEqual(self.read(self.stairs_file("a")), self.read(self.stairs_file("b")))
+
+
+if __name__ == "__main__":
+    unittest.main()

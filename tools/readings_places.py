@@ -65,7 +65,7 @@ LINES = ('sky', 'masonry', 'look_sky')
 # It takes no `with` `building` (a stated building is read by the space rules too).
 LOOK_NOTE = ('; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: "Look-only sky"): its `sky` took rooms out of '
              'a hand or Pandora frame or its reading\'s space, so the reading sets the look alone; drop this row to undo')
-# src/shared/map/material_rule.gd's FAMILY_OF_WALLS and CULTURE_MASONRY (tests/test_readings_places.py holds them to it).
+# bake/rooms/material_rule.gd's FAMILY_OF_WALLS and CULTURE_MASONRY (tests/test_readings_places.py holds them to it).
 FAMILY_OF_WALLS = {'dressed_stone': 'worked', 'rough_stone': 'worked', 'hewn_rock': 'worked', 'living_rock': 'natural',
                    'marble': 'worked', 'brick': 'worked'}
 CULTURE_MASONRY = {'dwarven': 'worked', 'numenorean': 'worked', 'elven': 'worked', 'orcish': 'natural', 'trollish': 'natural'}

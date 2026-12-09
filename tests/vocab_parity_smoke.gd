@@ -1,11 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The shared vocabularies (ARCH.6, data/vocab/*.json): that Vocab reads each file as written, and that the client's sources hold no
-# copy of their own (the files' terrain sets and step patterns written out). tests/test_vocab_parity.py is the Python twin
-# (bake/vocab.py and the bake's names against the same files).
-#
-#   ./run.sh --headless --script tests/vocab_parity_smoke.gd
 
 var failed: bool = false
 
@@ -32,16 +27,15 @@ func sorted_names(names: Variant) -> Array:
 	out.sort()
 	return out
 
-## The client's consts that hold a set of the terrain file (a const cannot call Vocab): each the file's set, as a set.
 func run_water_consts() -> void:
 	var held: Dictionary = {
-		"RoomWays.WATER_TERRAINS": [RoomWays.WATER_TERRAINS, "water_and_under"],
+		"WayShape.WATER_TERRAINS": [WayShape.WATER_TERRAINS, "water_and_under"],
 		"SkyRule.WATER_TERRAIN": [SkyRule.WATER_TERRAIN, "water_and_under"],
 		"RoomHedges.HEDGE_WET": [RoomHedges.HEDGE_WET, "water_and_under"],
 		"EdgeRules.WATER": [EdgeRules.WATER, "water_and_under"],
 		"OneWayKind.WATERY": [OneWayKind.WATERY, "water_and_under"],
 		"WaterReaches.REACH_TERRAINS": [load("res://src/runtime/world/water_reaches.gd").REACH_TERRAINS, "water"],
-		"GroundHeight.SWUM_TERRAINS": [GroundHeight.SWUM_TERRAINS, "open_water"],
+		"DrawnGround.SWUM_TERRAINS": [DrawnGround.SWUM_TERRAINS, "open_water"],
 		"FleeRisk.WATER": [FleeRisk.WATER, "water_deep_and_under"],
 	}
 	for label: String in held:
@@ -68,7 +62,6 @@ func run_directions() -> void:
 	for name: String in PathRules.OPPOSITE:
 		same("PathRules.OPPOSITE %s" % name, [PathRules.OPPOSITE[name]], [compass[name]])
 
-## data/vocab/hash_noise.json: ValueHash gives the spec's vectors (tests/test_vocab_parity.py recomputes them from the spec's constants).
 func run_hashes() -> void:
 	var spec: Dictionary = JsonFile.read(Vocab.DIR + "hash_noise.json") as Dictionary
 	for row: Array in spec["cell_hash"]["vectors"]:
@@ -78,8 +71,6 @@ func run_hashes() -> void:
 	for row: Array in spec["lattice24"]["vectors"]:
 		same("ValueHash.lattice24%s" % [row.slice(0, 2)], [roundi(ValueHash.lattice24(int(row[0]), int(row[1])) * 16777215.0)], [int(row[2])])
 
-# The hashes as the copies they replaced worked them (git c6918be87), over negative, large and 64-bit values: the replacement is the
-# same function (ARCH.6). Written here once so that a later edit to ValueHash cannot change a noise's output without this going red.
 static func old_mul32(a: int, b: int) -> int:
 	return (a * (b & 0xFFFF) + (((a * (b >> 16)) & 0xFFFF) << 16)) & 0xFFFFFFFF
 
@@ -180,7 +171,7 @@ func run() -> void:
 	if not is_equal_approx(Vocab.step_default("elevation"), float(steps["default"])):
 		failed = true
 		printerr("FAIL Vocab.step_default %s != file %s" % [Vocab.step_default("elevation"), steps["default"]])
-	var sources: Array[String] = ["res://src/shared/map/height/map_elevation.gd", "res://src/runtime/rooms/room_borders.gd", "res://src/runtime/rooms/face_dressing.gd", "res://src/runtime/rooms/soil_skirt.gd"]
+	var sources: Array[String] = ["res://bake/ground/map_elevation.gd", "res://src/runtime/rooms/room_borders.gd", "res://src/runtime/rooms/face_dressing.gd", "res://src/runtime/rooms/soil_skirt.gd"]
 	for path: String in sources:
 		var text: String = FileAccess.get_file_as_string(path)
 		for kind: String in ["water_and_under", "open_water", "natural"]:

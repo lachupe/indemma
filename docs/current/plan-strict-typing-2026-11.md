@@ -234,9 +234,9 @@ changes) fails on any new warning there from then on. No new test is needed for 
 | Step | Scope | Warnings | Packages | Worker time (est.) |
 |---|---|---:|---:|---|
 | 0 | `project.godot`: the five warnings at Error, `directory_rules` listing every folder (all of `src/` subfolders, `bake`, `tools`, `tests`, `data`) with 0; verify nested and file rules; commit the LSP counter as a tool in tools/ (per folder counts); a check in `architecture_smoke` that the exclusion list and the `@warning_ignore` count of unsafe warnings only shrink (ceilings in `tests/architecture_allowlist.json`, lowered by each package); fix the 65 untyped declarations; delete or exclude the retired `dump_layers.gd` | 65 | 1 | 2-3 h |
-| 1 | `src/shared/core`: a small typed reader (`TypedRead.num(d, key, default) -> float`, `int_of`, `flag`, `text`, `dict`, `arr`; null, missing and numeric strings handled as `float()` does today) used instead of `float(d.get(...))` in data loading, and an architecture rule that new code reads JSON through it or a typed local; plus `src/shared/profile`, `src/runtime/data`, `src/runtime/profile` | ~220 | 1 | 3 h |
-| 2 | Small quiet folders: `src/runtime/core`, `ground`, `demo`, `map`, `render`, `app`, `bodies`, `src/shared/ground` | ~1,300 | 3 | 2-3 h each |
-| 3 | `src/shared/rooms`, `src/runtime/editor`, `src/runtime/features`, `bake` | ~1,500 | 3 | 3 h each |
+| 1 | `src/shared/core`: a small typed reader (`TypedRead.num(d, key, default) -> float`, `int_of`, `flag`, `text`, `dict`, `arr`; null, missing and numeric strings handled as `float()` does today) used instead of `float(d.get(...))` in data loading, and an architecture rule that new code reads JSON through it or a typed local; plus `src/runtime/data`, `src/runtime/profile` | ~220 | 1 | 3 h |
+| 2 | Small quiet folders: `src/runtime/core`, `ground`, `demo`, `map`, `render`, `app`, `bodies`, `bake/ground` | ~1,300 | 3 | 2-3 h each |
+| 3 | `bake/rooms`, `src/runtime/editor`, `src/runtime/features`, `bake` | ~1,500 | 3 | 3 h each |
 | 4 | `src/runtime/session`, `src/runtime/hud` | ~2,150 | 4 | 3 h each |
 | 5 | `src/runtime/world`, `src/shared/map`, `src/runtime/rooms` (map-heavy, most open branches touch them; schedule each when no branch on that folder is in flight, 500-600 warnings a package) | ~6,500 | 12 | 3 h each |
 | 6 | `tools/` (by subfolder or file list) | 3,920 | 7 | 2-3 h each |

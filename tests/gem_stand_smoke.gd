@@ -266,7 +266,7 @@ func _leaves_in_their_gates() -> void:
 	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
 	surface.read_sockets({"list": [row]})
 	map.layout.ground = GroundHeight.new()
-	map.layout.ground.surface = surface
+	map.layout.ground.land.surface = surface
 	check(PalisadeRing.holds_door(map, "32", "west") and not PalisadeRing.holds_door(map, "32", "east") and not PalisadeRing.holds_door(map, "41", "west"),
 		"the gate holds the door of the way in only: the room's other door and any other room's are their sides'")
 	# a gem drawn by its own model (no ring) draws its ways' doors itself: the side of a room whose door leads into its space hangs no
@@ -276,10 +276,10 @@ func _leaves_in_their_gates() -> void:
 	model_row["piece"] = "p"
 	var model_surface: WorldSurfaceScript = WorldSurfaceScript.new()
 	model_surface.read_sockets({"list": [model_row]})
-	map.layout.ground.surface = model_surface
+	map.layout.ground.land.surface = model_surface
 	check(PalisadeRing.holds_door(map, "32", "west") and PalisadeRing.holds_door(map, "34", "north") and not PalisadeRing.holds_door(map, "32", "east"),
 		"a model gem holds the door of each way into its space, and no other door of its rooms")
-	map.layout.ground.surface = surface
+	map.layout.ground.land.surface = surface
 	var views: Dictionary = {}
 	for id: String in ["31", "32", "34"]:
 		var view := MapRoomView.new()
@@ -296,7 +296,7 @@ func _leaves_in_their_gates() -> void:
 		for view: Node in views.values():
 			view.queue_free()
 		return
-	var width: float = float(Settlements.ring_gate_model("dunlending")["width"])
+	var width: float = float(SettleRead.ring_gate_model("dunlending")["width"])
 	var gates: Array[Vector3] = []
 	for node: Node in ring.get_children():
 		if str(node.name).begins_with("PalisadeGate"):
@@ -329,7 +329,7 @@ func _front_builds_nothing() -> void:
 	surface.read_sockets({"list": [drawn, failed]})
 	var layout: MapLayout = MapLayout.new(MapCatalogue.new())
 	layout.ground = GroundHeight.new()
-	layout.ground.surface = surface
+	layout.ground.land.surface = surface
 	check(GemStand.fronts(layout, "space:drawn"), "a space with a drawn gem is fronted: LocalSpaceRoot stands no icon model and no footing")
 	check(not GemStand.fronts(layout, "space:failed") and not GemStand.fronts(layout, "space:other"), "a failed gem or another space is not fronted")
 	check(not GemStand.fronts(null, "space:drawn"), "no layout, no gem")
@@ -344,7 +344,7 @@ func _ways_into_fronted_space() -> void:
 	surface.read_sockets({"list": [drawn, failed]})
 	var layout: MapLayout = MapLayout.new(MapCatalogue.new())
 	layout.ground = GroundHeight.new()
-	layout.ground.surface = surface
+	layout.ground.land.surface = surface
 	var marked: Dictionary = {"space": "space:camp", "piece": "", "gem": "gem.d", "gem_old_piece": "waymark"}
 	var unmarked: Dictionary = {"space": "space:camp", "piece": ""}
 	check(GemStand.way_piece(layout, marked, "space:camp", "3") == GemStand.FRONTED, "a marked way into the drawn gem's space stands nothing")

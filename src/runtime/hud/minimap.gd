@@ -464,7 +464,7 @@ func reveal(ids: Array[String]) -> void:
 			continue
 		var cell: Vector3i = source.cell(id)
 		var near: Array[Vector3i] = [cell]
-		for offset: Vector3i in MapPresentation.OFFSETS:
+		for offset: Vector3i in BakedRooms.OFFSETS:
 			near.append(cell + offset)
 		for place: Vector3i in near:
 			for other: String in source.rooms_at(place):
@@ -910,7 +910,7 @@ func look(id: String) -> Dictionary:
 	var terrain: String = source.field(id, "terrain", "FIELD")
 	var colour: Color = source.ground_colour(id, str(MapRoomView.COLORS.get(terrain, "73796c")))
 	var roads: Array[bool] = []
-	for side: String in MapPresentation.SIDES:
+	for side: String in BakedRooms.SIDES:
 		roads.append(source.road(id, side))
 	var flags: Array = source.flags(id, "mobflag")
 	var record: Dictionary = {
@@ -923,8 +923,8 @@ func look(id: String) -> Dictionary:
 		"edges": edges(id),
 		"one_way": one_ways(id),
 		"links": source.links(id),
-		"up": MapPresentation.visible_exit(source.exits_of(id).get("up", {})),
-		"down": MapPresentation.visible_exit(source.exits_of(id).get("down", {})),
+		"up": source.exit_shown(id, "up"),
+		"down": source.exit_shown(id, "down"),
 	}
 	for link: Dictionary in record["links"]:
 		if not _lines_into.has(link["to"]):
@@ -944,29 +944,25 @@ func edges(id: String) -> Array[int]:
 	var exits: Dictionary = source.exits_of(id)
 	var cell: Vector3i = source.cell(id)
 	for side: int in range(4):
-		var entry: Dictionary = exits.get(MapPresentation.SIDES[side], {})
-		if source.secret_unknown(id, MapPresentation.SIDES[side]):
+		var entry: Dictionary = exits.get(BakedRooms.SIDES[side], {})
+		if source.way_unknown(id, BakedRooms.SIDES[side]):
 			result.append(EDGE_WALL)
 			continue
-		var open: bool = MapPresentation.visible_exit(entry)
+		var open: bool = source.exit_shown(id, BakedRooms.SIDES[side])
 		var door: bool = open and "DOOR" in entry.get("flags", [])
-		var back: String = MapPresentation.SIDES[(side + 2) % 4]
-		for neighbour: String in source.rooms_at(cell + MapPresentation.OFFSETS[side]):
+		var back: String = BakedRooms.SIDES[(side + 2) % 4]
+		for neighbour: String in source.rooms_at(cell + BakedRooms.OFFSETS[side]):
 			if not shows(neighbour): continue
 			var other: Dictionary = source.exits_of(neighbour).get(back, {})
-			if MapPresentation.visible_exit(other) and id in other.get("outgoing", []):
+			if source.exit_shown(neighbour, back) and id in other.get("outgoing", []):
 				open = true
 				door = door or "DOOR" in other.get("flags", [])
 		result.append(EDGE_DOOR if door else (EDGE_OPEN if open else EDGE_WALL))
 	return result
 
-## Which of a room's four sides are one-way exits: an exit whose destination has no exit back. Where
-## the map gives an exit several rooms, the one a step takes (MapPresentation.step_target()): a stray
-## destination beside the true one does not make the exit one way. None on a way that leads at random or by MUME's
-## own rule, and none in a maze's room (MapPresentation.says_one_way(), as the warnings on the floor).
 func one_ways(id: String) -> Array[bool]:
 	var result: Array[bool] = []
-	for side: String in MapPresentation.SIDES:
+	for side: String in BakedRooms.SIDES:
 		var taken: String = source.step_target(id, side)
 		result.append(not taken.is_empty() and source.one_way(id, side, taken))
 	return result
@@ -980,7 +976,7 @@ func room_strokes(record: Dictionary, cell: Vector3i, half: Vector2, step: float
 	var sides: Array = record["edges"]
 	var one_way: Array = record["one_way"]
 	for side: int in range(4):
-		var towards: Vector3i = MapPresentation.OFFSETS[side]
+		var towards: Vector3i = BakedRooms.OFFSETS[side]
 		var out := Vector2(towards.x, -towards.y)
 		var across := Vector2(-out.y, out.x)
 		var edge: Vector2 = half + out * step * 0.5
@@ -1010,7 +1006,7 @@ static func link_end(side: String, half: Vector2, step: float) -> Array:
 	if side == "up" or side == "down":
 		var at: Vector2 = sign_centre(side, half, step)
 		return [at, (at - half).normalized()]
-	var towards: Vector3i = MapPresentation.OFFSETS[MapPresentation.SIDES.find(side)]
+	var towards: Vector3i = BakedRooms.OFFSETS[BakedRooms.SIDES.find(side)]
 	var out := Vector2(towards.x, -towards.y)
 	return [half + out * step * 0.5, out]
 
@@ -1132,7 +1128,7 @@ func draw_tile(canvas: CanvasItem, place: Vector3i, lines: bool, step: float) ->
 			for side: int in range(4):
 				if not roads[side]:
 					continue
-				var towards: Vector3i = MapPresentation.OFFSETS[side]
+				var towards: Vector3i = BakedRooms.OFFSETS[side]
 				canvas.draw_line(half, half + Vector2(towards.x, -towards.y) * step * 0.5, ink(&"map_road"), maxf(1.0, step * 0.22))
 	if not lines:
 		return

@@ -175,7 +175,7 @@ static func build_prop_thicket(view: MapRoomView, holder: Node3D, length: float,
 		node.scale = size / mesh.get_aabb().size.max(Vector3.ONE * 0.01)
 		node.rotation.y = (PI if rng.randf() < 0.5 else 0.0) + rng.randf_range(-0.2, 0.2)
 		var at: Vector3 = holder.position + turn * Vector3(x, 0.0, z)
-		node.position = Vector3(x, GroundHeight.in_room(view, Vector3(at.x, 0.0, at.z)) - holder.position.y - size.y * 0.12, z)
+		node.position = Vector3(x, DrawnGround.in_room(view, Vector3(at.x, 0.0, at.z)) - holder.position.y - size.y * 0.12, z)
 		node.material_override = RoomHedges.hedge_material(view, mesh, shades[tone])
 		holder.add_child(node)
 	var along: float = -length * 0.5 + rng.randf_range(0.0, 0.4)
@@ -601,7 +601,7 @@ static func band_steep(ctx: Dictionary, wooded: bool) -> void:
 
 ## How far over a hillside a band's trees and what grows under them are strewn (band_steep()): into a room the band may
 ## reach into, down or up the slope as far as STEEP_REACH, short of the level cross where its people stand; only as far
-## as BAND_REACH into a room with a way up or down, which stands RoomWays.WALL_NATURAL off the side. The band's own
+## as BAND_REACH into a room with a way up or down, which stands WayShape.WALL_NATURAL off the side. The band's own
 ## frame (ctx) with those bounds.
 static func band_hillside(ctx: Dictionary) -> Dictionary:
 	var hill: Dictionary = ctx.duplicate()

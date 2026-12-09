@@ -78,7 +78,7 @@ func run() -> void:
 	map.rooms["2"]["fields"]["mobflag"] = ["SHOP"]
 	# Three named spaces: a hall of two rooms, a place with a long name north of it, and a hut whose
 	# name would lie across both.
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"hall": {"name": "The Hall", "rooms": ["3", "4"], "front": "1 south", "origin": "hand"},
 		"a_long": {"name": "The Long Gallery of the Very Far North", "rooms": ["5"], "front": "1 north", "origin": "hand"},
 		"b_hut": {"name": "A Hut", "rooms": ["0"], "front": "1 west", "origin": "hand"},
@@ -598,7 +598,7 @@ func mine_checks(path: String) -> void:
 	var world := MapCatalogue.new()
 	check(world.load_map(path), world.error)
 	var visuals := MapOverlay.new()
-	check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
+	check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 	if not world.rooms.has("744"):
 		check(false, "the map has no room 744")
 		return

@@ -45,7 +45,7 @@ func _initialize() -> void:
 static func make(catalogue: MapCatalogue, _overlay: MapOverlay, map_path: String) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var portals: Array = []
-	var ids: Array[StringName] = SpaceNesting.space_ids(layout)
+	var ids: Array[StringName] = SpaceRead.space_ids(layout)
 	for id: StringName in ids:
 		var record: Dictionary = layout.space(id)
 		var space: Dictionary = {"id": str(id), "members": (record.get("members", []) as Array).size(),
@@ -78,7 +78,7 @@ static func make(catalogue: MapCatalogue, _overlay: MapOverlay, map_path: String
 					drawn.erase("model")
 					if not str(portal.get("model", "")).is_empty():
 						drawn["model"] = portal["model"]
-				entry["piece"] = BuildingFront.entrance_of({"room": outside, "dir": direction})   # the bake's pick (mouth_seats.json)
+				entry["piece"] = BuildingFront.entrance_of(catalogue, {"room": outside, "dir": direction})   # the bake's pick (mouth_seats.json)
 			portals.append(entry)
 	return {"map": map_path.get_file(), "spaces": ids.size(), "portals": portals}
 
@@ -86,7 +86,7 @@ static func make(catalogue: MapCatalogue, _overlay: MapOverlay, map_path: String
 static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> Dictionary:
 	if not catalogue.rooms.has(id):
 		return {"id": id}
-	return {"id": id, "key": SpaceNesting.key_of(layout, id), "name": str(catalogue.rooms[id].get("name", "")),
+	return {"id": id, "key": SpaceRead.key_of(layout, id), "name": str(catalogue.rooms[id].get("name", "")),
 		"terrain": catalogue.field(id, "terrain", ""), "area": catalogue.field(id, "area", ""),
 		"mm": _plain(catalogue.rooms[id].get("map_position_enu", [])), "description": catalogue.field(id, "description", "")}
 

@@ -24,7 +24,7 @@ extends SceneTree
 #
 # It exits 0 whatever it counts: the counts are the result. It exits 1 only when it cannot read the
 # map or a layer, or is given an argument it does not know. The measures are MapReport's
-# (src/runtime/map/map_measures.gd), each defined in docs/current/testing-and-tools.md, "The map report".
+# (tools/edit/map_measures.gd), each defined in docs/current/testing-and-tools.md, "The map report".
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
@@ -76,7 +76,7 @@ static func make(arguments: PackedStringArray) -> Dictionary:
 	var report: Dictionary = MapMeasures.measure(catalogue, catalogue.layout, loaded["overlay"], areas)
 	report.merge({"tool": "tools/map_report.gd", "map": map_path.get_file(), "map_sha256": catalogue.source_hash,
 		"map_rooms": catalogue.rooms.size(), "layers": layers, "rules": str((loaded["rules"] as SpaceRules).source),
-		"spaces_laid_out": SpaceNesting.space_ids(catalogue.layout).size()})
+		"spaces_laid_out": SpaceRead.space_ids(catalogue.layout).size()})
 	var text: String = JSON.stringify(report, "\t", true) + "\n" if as_json else as_text(report, summary)
 	if not out.is_empty():
 		var file := FileAccess.open(out, FileAccess.WRITE)
@@ -115,7 +115,7 @@ static func prepare_again(loaded: Dictionary, layers: Array[String]) -> Dictiona
 	var base: MapCatalogue = loaded["catalogue"]
 	var catalogue: MapCatalogue = base.sibling()
 	var overlay := MapOverlay.new()
-	if not OverlayIO.load_files(overlay, layers, catalogue, false):
+	if not OverlayMerge.load_files(overlay, layers, catalogue, false):
 		return {"error": overlay.error}
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false

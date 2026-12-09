@@ -402,10 +402,6 @@ def read_cached(folder):
     return _CACHE[folder][1]
 
 
-def _exit_flags(flags):
-    return [f for f in flags if f != exit_rule.NO_EXIT] if not exit_rule.is_exit(flags) else list(flags) + ["EXIT"]
-
-
 def _marker(items):
     out = {"type": "", "class": "", "text": "", "angle": 0.0}
     for tag, value in items:
@@ -433,7 +429,7 @@ def neutral(seed):
         x, y, z = r.coord()
         rooms.append({"id": str(r.id), "key": r.key, "server": r.server, "name": r.first("name", ""), "x": x, "y": y, "z": z,
                       "fields": fields,
-                      "exits": [{"dir": e.dir, "to": [t.strip() for t in e.to], "flags": _exit_flags([f.strip() for f in e.flags]),
+                      "exits": [{"dir": e.dir, "to": [t.strip() for t in e.to], "flags": exit_rule.finish_flags([f.strip() for f in e.flags]),
                                  "door_flags": [f.strip() for f in e.door_flags], "door_name": e.door_name or "",
                                  "fields": e.fields()} for e in r.exits]})
     markers = [_marker(m) for m in seed.markers]

@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Sound"
+stage: "gate"
+branch: "feat/step-sounds-550"
 ---
 
 # FEAT.550 — Action sounds: footsteps by ground, water and riding, items and shop, doors, character moments and UI, each group with its own switch
@@ -60,6 +62,33 @@ Rule tests under the dummy audio driver; quick_gate; the user listens. Files by 
 
 After FEAT.532 (fight and spell sounds: its one-shot voice pool, ShotVoices, Fable review 4 section F, is what these play
 on). Order above proposed by the Sound session 2026-12-06 in answer to the user.
+
+## Built, slice 1: moving (feat/step-sounds-550, 2026-12-09)
+
+The user, 2026-12-09 (verbatim): "We need sounds for skills, for riding, for walking (on different terrain), echo for
+that etc."
+
+- `StepSounds` (fact `sound.action`): steps on the gait clip's own cycle (`EntityView.stride()`), by the room's
+  terrain through `data/audio/step_grounds.json` (grass, leaves, gravel, stone, wood, wade; anything else the plain
+  step), swimming strokes, four hoof beats a cycle for a ridden mount, others' steps quieter from where they walk,
+  sneaking silent, a jog harder. Settings > Sound > Footsteps switches them off.
+- Files: 28 CC0 takes in `assets/sounds/step`, at most 0.5 s (strokes 0.8 s), chosen by Fable by description.
+- Not built in this slice: snow, sand and mud grounds (no terrain names them yet), a splash entering deep water,
+  mount and dismount, climbing, a fall and the deathtrap scream, a step or two on arrival and departure; and groups
+  2-5 (items and the shop, doors, moments, UI), which need typed events from mumetext first. Echo is FEAT.552.
+- Not checked in a live game: that the cadence sits on the feet in third person and that it sounds in first person.
+
+## Built, slice 2: the interface (feat/ui-sounds-550, 2026-12-09)
+
+The user, 2026-12-09 (verbatim): "Also, what about the UI sounds? Clicks, pages opening, notifications, alerts". This
+turns group 5 on by default (the ticket had it off "unless the user says otherwise").
+
+- `UiSounds` watches the HUD's tree once: every button clicks, a toggle or tick box switches, a tab turned is a page,
+  a window of the HUD's window group opens and closes, a critical effect notice is an alert
+  (`EffectNotices.alerted`). Quiet (peak -18 dB), on the Notifications bus, Settings > Sound > Interface sounds.
+- Files: 8 Kenney Interface Sounds takes (CC0), chosen by Fable by description.
+- Not built: hover, a refused command, the shop window's own sound; notifications are the tell and group tell
+  sounds of FEAT.532.
 
 ## Handoff / resume
 

@@ -1,13 +1,15 @@
 ---
 id: "FEAT.532"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
-stage: "gate"
+owner: "unassigned"
+landed: "3bdc54d1b38a 2026-12-09"
+stage: "shots"
 branch: "feat/fight-sounds-532"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.532 — Fight and world sounds from their sources: tells while idle, damage and heavy damage, swings, hits, casting, spells landing, blows on others
@@ -172,6 +174,40 @@ two variants: one elf like for all west side women and one for the dark side."
   takes lowered (cry) and a second man's short screams; the west side's women two recorded women (cry) and high
   screams; the dark side's women the orc voice raised a little (grunts for the cry, growls for the scream). Sources in
   the kept libraries' SOURCES.md, fourth batch; audition table `auditions/532-voices.json` there.
+
+## Built, second branch: spells and casting (feat/spell-sounds-532, 2026-12-09)
+
+- `SpellSounds` listens to `FxPlayer.sounded` and reads only its facts. Gather: a murmur in the caster's voice (six
+  voices; plain is the fallback), ended at the release, the break or the end; lower when strained. Break and backfire:
+  their own sounds. Carrier: the spell's group sound at the caster (14 groups and `other`; a named spell's own row
+  first: bless a bell, black breath a breath, raise dead a swell). Impact: the strike for a carried spell, the group
+  sound for a spell with no carrier; on the player with no place plus a dull thump. Others' casts 6 dB quieter; size
+  by level (below 7 smaller and higher, from 14 lower).
+- Files: 63 CC0 takes in `assets/sounds/spell` and `assets/sounds/cast`, none longer than 1.5 s (the user,
+  2026-12-09: "Make them not too long btw. Sound queue is precious"), chosen by Fable by description after the user's
+  "you pick" on the voices; the kept libraries' SOURCES.md, fifth batch. The user's listen in game may swap any.
+- The old wanted rows are gone (spell.arcane, dark, divine, door, create, heal; cast.start, release, broken, refused,
+  enemy_start).
+- Not built, from the approved list's touches (they need bus effects, not one-shots): the Elbereth cry on dispel
+  evil, black breath ducking ambience and music, darkness dulling the highs, hold's near silence. FEAT.581 carries
+  them.
+
+The user's listen of the built spell and voice files (2026-12-09, verbatim): "plain sounds move elvish to me, then
+elven. lightning 2 sounds a lot like fireball. THought i "hear" the point. lightning 1 and 2 sound too cartoonish, not
+lightning. frost 3 is nice. earth 2 is nice. force 2 - too synthy. force 3 - too ... non tolkien. bane 2 - great.
+shadow - both seem not shadow to me. electronic. light - does not fit at all i think. I expect some chantic or organ
+like stuff, i think. Am i right? mind - no fit. ward - loving it. mend - no fit. sight - too long, no fit. travel - 1
+fits perfectly. make - 3 i think is ok. man cry - 1 and 2 are nice. woman - 1 and 2, rest are hentai. woman sceram are
+more like girls imho but ok, pick 1. man screams are not scream, theyu are cry's. woman dark cry - 2 and 3. screat - 3
+and may be 1 (orc and troll)"
+
+- Done from it: the elven murmur takes the old plain takes, plain the old west ones, west three other chants.
+  Kept as picked: frost 3 (with two more of the same ice), earth 2, force 1, bane 2, ward, travel 1, make 3, man cry
+  1-2, woman cry 1-2, woman scream 1, dark cry 2-3, dark scream 3 and 1.
+- Replaced (Fable's, by description, for the next listen): lightning is two cuts of recorded thunder; shadow ghost
+  moans and a breath; light three cuts of an ethereal chant (no CC0 organ or choir was found); mind a ghostly hum;
+  mend a spoken healing and a restore tone; sight two short bell notes (0.6 and 0.7 s); earth gains a rumble, force
+  an air whoosh; the man's scream is his own dying takes, lowered like his cry.
 
 ## Handoff / resume
 

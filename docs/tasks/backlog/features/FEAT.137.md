@@ -249,7 +249,7 @@ At the Basin 100982 stands 4.79 beside the Bruinen top's water at 6.72 (water ab
 
 The 10-28 prototype's "house on the right side is almost below street level" was not Bree data: a building nested in a
 town's instance frame (each Bree house, office and garden is its own space, parent space:bree) ignored where it stands.
-src/shared/map/layout_placement.gd stand() gave it the frame's level 0 instead of its front room's floor; realised rooms
+bake/layout/layout_placement.gd stand() gave it the frame's level 0 instead of its front room's floor; realised rooms
 skipped their own hand `elevation` (storeys.gd group_lifts()); ground_height.gd entrance_lift() subtracted a hand line from
 its building-mates. Seen again in package s1129b (17 indoor rooms at 0 beside streets at +4; An Old Garden 120170 and A
 Cluttered House 120171 sunk to -2.6, a lower deck under Westhill Way 117674, failing the side check). Fixed at the source

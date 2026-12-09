@@ -36,7 +36,7 @@ func run() -> void:
 		return
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var overlay: MapOverlay = loaded["overlay"]
-	var path: String = BakeFolder.named("edges.json.gz")
+	var path: String = BakeFolder.in_map(catalogue, BakeFolder.EDGES)
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
 	var parsed: Variant = JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8()) if not bytes.is_empty() else null
 	if not parsed is Dictionary or int((parsed as Dictionary).get("rooms", -1)) != catalogue.rooms.size():

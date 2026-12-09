@@ -3,7 +3,7 @@ extends SceneTree
 
 # FEAT.144 T10: the ways whose way_kind becomes "arch" or "gateway" from the rooms' words (RoomFacts.arch_word(): an open way with no
 # door, no doorway prop), counted over the map, one count a way, and how many of those the bake draws (SidePieces.drawer_of()
-# "bake" or "city" on either face: they wait for FEAT.67 P2.2's walls). Headless; prints counts and a few examples.
+# "bake" on either face: they wait for FEAT.67 P2.2's walls). Headless; prints counts and a few examples.
 #
 #   ./run.sh --headless --script tools/arches_probe.gd -- --map=$(tools/store_paths.py map)
 
@@ -39,15 +39,15 @@ func _initialize() -> void:
 				seen[key] = true
 				var back: int = (side + 2) % 4
 				if not RoomFacts.arch_word(map, room, side).is_empty():
-					var any: EdgeWay = EdgeWays.of(map, overlay).record(room, Grid.SIDES[side])
+					var any: EdgeWay = EdgeWays.owner_for(map, overlay).record(room, Grid.SIDES[side])
 					var tag: String = "worded %s/%s" % [any.way_kind if any != null else "none", "door" if any != null and not any.door.is_empty() else "-"]
 					counts[tag] = int(counts.get(tag, 0)) + 1
-				var record: EdgeWay = EdgeWays.of(map, overlay).record(room, Grid.SIDES[side])
+				var record: EdgeWay = EdgeWays.owner_for(map, overlay).record(room, Grid.SIDES[side])
 				if record == null or not record.way_kind in ["arch", "gateway"] or not record.doorway_prop.is_empty() \
 						or RoomFacts.arch_word(map, room, side).is_empty():
 					continue
-				var drawers: String = "%s/%s" % [SidePieces.drawer_of(map, overlay, room, side), SidePieces.drawer_of(map, overlay, other, back)]
-				var baked: bool = drawers.contains("bake") or drawers.contains("city")
+				var drawers: String = "%s/%s" % [SidePieces.drawer_of(map, room, side), SidePieces.drawer_of(map, other, back)]
+				var baked: bool = drawers.contains("bake")
 				var label: String = "%s %s" % [record.way_kind, "bake-drawn" if baked else "client-drawn"]
 				counts[label] = int(counts.get(label, 0)) + 1
 				if not examples.has(label):

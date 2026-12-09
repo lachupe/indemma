@@ -1,21 +1,11 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The bake's knowledge layer (docs/current/map-knowledge.md, "Terrain facts"; tools/terrain_facts.py),
-# NOT the TerrainFacts class (src/shared/map/height/terrain_facts.gd, tests/terrain_facts_smoke.gd). Reads the two shipped files, no map:
-# - data/world/terrain_facts.json: schema 1, an `areas` table, every fact with all its fields, a valid kind and source, a
-#   key that looks like an overlay key, evidence, a sigma that is positive, a unique id, an area the table knows;
-#   one room for peak/valley/river, two for rise and storey; the area counts agree with the facts;
-# - data/world/terrain_facts_hand.json: schema 1, `facts` and `veto` lists, a `height` object, an `about` text, and its
-#   facts of the same shape (source "hand" implied, a kind that may also be "height" or "order", the bound the bake
-#   keeps that b stands at least `value` over a: TODO Y.1, B.5's Redhorn Pass); no tool wrote it (it stays as
-#   shipped: no generated_by field, and the generated file's facts never carry source "hand").
-# The facts file is generated and the tool checks the keys against the map; this test cannot (no map).
 
 const FACTS: String = "res://data/world/terrain_facts.json"
 const HAND: String = "res://data/world/terrain_facts_hand.json"
 const KINDS: Array = ["rise", "peak", "valley", "river", "storey"]
-const SOURCES: Array = ["room_desc"]  # no "pandora": Pandora seeds positions only, it gives no fact (2026-11-01)
+const SOURCES: Array = ["room_desc"]
 const FIELDS: Array = ["id", "kind", "a", "b", "value", "sigma", "source", "evidence", "rev", "area"]
 
 var failed: bool = false

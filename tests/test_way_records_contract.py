@@ -25,8 +25,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import way_records  # noqa: E402
 
-RULES = "src/shared/map/way_rules.gd"
-DISPATCH = "src/shared/map/room_layout.gd"
+RULES = "bake/ways/way_rules.gd"
+DISPATCH = "bake/layout/room_layout.gd"
 BAKE_STEP = "bake/steps/bake_ways.gd"
 
 
@@ -65,14 +65,14 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_step_and_the_dispatcher_enter_the_rules(self):
         entry = re.compile(r"\bWayRules\.(placed_ways|placed_own)\(")
-        found = hits("src", ".gd", entry, (RULES, DISPATCH)) + hits("bake", ".gd", entry, (BAKE_STEP,)) + hits("tools", ".gd", entry)
+        found = hits("src", ".gd", entry, (RULES, DISPATCH)) + hits("bake", ".gd", entry, (BAKE_STEP, DISPATCH, RULES)) + hits("tools", ".gd", entry)
         self.assertEqual(found, [])
 
     def test_one_reader_of_the_records_file_a_language(self):
         name = re.compile(r"[\"']ways\.json\.gz[\"']")
-        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd",)) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/godot_variant.py"))
+        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd", "src/shared/map/bake_folder.gd")) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/godot_variant.py"))
                  + hits("tools", ".py", name))
-        self.assertEqual(found, [], "WayRecords and bake/way_records.py read the records (by NAME, path_in())")
+        self.assertEqual(found, [], "BakeFolder names the file once; WayRecords and bake/way_records.py read the records (by NAME, path_in())")
 
     def test_python_places_no_way(self):
         mirror = re.compile(r"(?<!WayRules\.)\b(shell_anchor|rules_spot|rules_anchor|placed_by_rules|place_in_corner|place_against|place_in_slot|inside_stand|"
@@ -80,11 +80,11 @@ class OnePlacer(unittest.TestCase):
         self.assertEqual(hits("bake", ".py", mirror) + hits("tools", ".py", mirror), [])
 
     def test_one_margin_each_and_no_python_copy_of_the_opening(self):
-        """F6 (the one-writer audit, 2026-12-02): a way's opening has one cut margin (RoomWays.OPENING_MARGIN) and its plate one keep-in
-        margin (RoomGround.HOLE_MARGIN), each defined once; Python reads the record's shapes and copies no opening check or margin."""
+        """F6 (the one-writer audit, 2026-12-02): a way's opening has one cut margin (WayShape.OPENING_MARGIN) and its plate one keep-in
+        margin (PlateRim.HOLE_MARGIN), each defined once; Python reads the record's shapes and copies no opening check or margin."""
         cut = re.compile(r"\b(HOLE_MARGIN|OPENING_MARGIN|HOLE_GROW|HOLE_REACH)\s*(:\s*float\s*)?=")
-        self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/ground/room_ground.gd:%d" % n for n in self.lines("src/shared/ground/room_ground.gd", cut)]
-                         + ["src/shared/map/room_ways.gd:%d" % n for n in self.lines("src/shared/map/room_ways.gd", cut)])
+        self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/map/height/plate_rim.gd:%d" % n for n in self.lines("src/shared/map/height/plate_rim.gd", cut)]
+                         + ["src/shared/map/way_shape.gd:%d" % n for n in self.lines("src/shared/map/way_shape.gd", cut)])
         self.assertEqual(len(hits("src", ".gd", cut)), 2)
         python = re.compile(r"\bdef (opening_on|radius_toward|plate_from|nearest_opening|fit_on_plate)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
         self.assertEqual(hits("bake", ".py", python) + hits("tools", ".py", python), [])
@@ -102,7 +102,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_decides_a_course_whole(self):
         whole = re.compile(r"\bGroundLedges\.(seated_whole|ledge_whole)\(")
-        found = hits("src", ".gd", whole, ("src/shared/map/height/ground_ways.gd",)) + hits("bake", ".gd", whole, ("bake/steps/ledge_input.gd",)) \
+        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole, ("bake/steps/ledge_input.gd", "bake/ground/ground_ways.gd")) \
             + hits("tools", ".gd", whole)
         self.assertEqual(found, [])
 

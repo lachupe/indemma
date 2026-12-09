@@ -16,17 +16,52 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_edge_pieces as made  # noqa: E402
-import test_transform_edges as te  # noqa: E402
-from bake import edge_pieces, transform_edge_land as tel  # noqa: E402
+from test_transform_rules import write_inputs  # noqa: E402
+from bake import edge_pieces, keys as keys_mod, room_reading, transform_edge_land as tel  # noqa: E402
 from bake.store import Store  # noqa: E402
 
 SEA = "sea|2|2|3,0"
 BANK = "bank|3|2|4"
+DIRS = ("west", "north", "east", "south", "up", "down")
+QUIET = lambda *a, **k: None    # noqa: E731
+
+
+def rooms_map():
+    """Rooms 1-5 in a row at x = 1..5 (1-4 served: mume:101-104, 5 not: mm:5); 1 and 2 joined by an exit east/west."""
+    exits = {1: {"east": [2]}, 2: {"west": [1]}}
+    return {i: ["10%d" % i if i < 5 else "", "Room %d" % i, "Bree", "FIELD", (i, 0, 0), exits.get(i, {})] for i in range(1, 6)}
+
+
+def full_table():
+    """A whole made-up edge table of rooms_map(): every side of every room in one record."""
+    edges = [made.edge(1, "east", 2, "west", kind="opening")]
+    for i in range(2, 5):
+        edges.append(made.edge(i, "east", i + 1, "west", kind="closed"))
+    edges += [made.edge(1, "west", kind="closed"), made.edge(5, "east", kind="closed")]
+    for i in range(1, 6):
+        edges += [made.edge(i, "north", kind="closed"), made.edge(i, "south", kind="closed")]
+    edges.sort(key=lambda r: (int(r["a"]), DIRS.index(r["dir_a"])))
+    table = {"schema": 1, "rooms": 5, "edges": edges, "doors": {"1:east": {"leaf": "plank"}, "2:west": {"leaf": "plank"}},
+             "exit_doors": {}, "unplaced": [], "kit_table": {}, "frames": {}, "world": {}, "models": {}, "models_inside": [], "houses": [],
+             "sides": {"schema": 2, "rows": {edges[0]["key"]: made.row(edges[0])}}, "land_if": {}}
+    return made.recount(table)
+
+
+def put_table(path, map_path, table):
+    """The edge step's pieces of `table`, put as that step puts them."""
+    keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
+    store = Store(path)
+    try:
+        with store.tx() as tx:
+            for (kind, key), value in edge_pieces.split(table, keys).items():
+                tx.put(kind, key, value, "edges")
+    finally:
+        store.close()
 
 
 def asked_table():
-    """te.full_table() whose 2:east|3:west asked the sea and a bank: an opening under the sea, a closed bank under a cut."""
-    t = te.full_table()
+    """full_table() whose 2:east|3:west asked the sea and a bank: an opening under the sea, a closed bank under a cut."""
+    t = full_table()
     record = next(r for r in t["edges"] if r["key"] == "2:east|3:west")
     t["land_if"] = {record["key"]: {"questions": [BANK, SEA], "if": [
         {"answers": {SEA: True}, "record": dict(record, kind="opening"), "row": made.row(dict(record, kind="opening"))},
@@ -75,19 +110,19 @@ class Answered(unittest.TestCase):
 class Step(unittest.TestCase):
     def test_answers_are_pieces_and_only_moved_ones_change(self):
         with tempfile.TemporaryDirectory() as tmp:
-            inputs = te.write_inputs(os.path.join(tmp, "inputs"), te.rooms_map(), {}, {})
+            inputs = write_inputs(os.path.join(tmp, "inputs"), rooms_map(), {}, {})
             path = os.path.join(tmp, "s.sqlite")
-            te.run(path, inputs, te.Producer(tmp, asked_table()), os.path.join(tmp, "edges.json.gz"))
+            put_table(path, inputs[0], asked_table())
             store = Store(path)
             try:
                 out = os.path.join(tmp, "land.json.gz")
-                first = tel.run_step(store, inputs[0], None, out, say=te.QUIET, answers={SEA: True, BANK: ""})
+                first = tel.run_step(store, inputs[0], None, out, say=QUIET, answers={SEA: True, BANK: ""})
                 self.assertEqual((first["questions"], first["moved"], first["answered"]), (2, 2, 1))
                 with open(out, "rb") as handle:
                     written = json.loads(edge_pieces.ungz(handle.read()))
                 expected, _ = tel.answered(asked_table(), {SEA: True, BANK: ""})
                 self.assertEqual(written, json.loads(edge_pieces.text(expected)))
-                again = tel.run_step(store, inputs[0], None, out, say=te.QUIET, answers={SEA: True, BANK: "cut"})
+                again = tel.run_step(store, inputs[0], None, out, say=QUIET, answers={SEA: True, BANK: "cut"})
                 self.assertEqual(again["moved"], 1)
                 seq = int(store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
                 self.assertEqual(store.db.execute("SELECT kind, key FROM journal WHERE seq=? AND by='edge_land'", (seq,)).fetchall(),

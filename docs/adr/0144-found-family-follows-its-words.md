@@ -14,7 +14,7 @@ Trunk, a Mossy Den, Under the Wagon, barrows and tombs, tree houses. The family 
 (PlaceFloor.BUILT_FAMILIES), dressed steps on its slopes (RoomWays.BUILT_SPACES), the house census and its models.
 
 ## Decision
-- One function, `FoundFamily.read()` (src/shared/map/found_family.gd), reads the place's name, then its own rooms' names, and says
+- One function, `FoundFamily.read()` (bake/rooms/found_family.gd), reads the place's name, then its own rooms' names, and says
   what the words make it: `den` (a stump, a trunk or hollow, a den, lair, nest or burrow, the inside of a tree, under the wagon),
   `cave` (a barrow, tomb, grave, crypt, cairn, burial mound), `perch` (a tree house, a flet, the branches, a tree-top) or `patch`
   (a garden, orchard or yard). A building word in any of the names (a hobbit-hole, a barn, a cabin, a hut, a cottage, a cellar, a
