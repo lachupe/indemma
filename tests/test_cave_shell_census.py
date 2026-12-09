@@ -467,6 +467,24 @@ class NeckOpenings(unittest.TestCase):
         self.assertEqual((found["frame_gap"], found["way_covered"]), ({}, {}))
 
 
+class Hollow(unittest.TestCase):
+    """What a sight line's end must stand in to end in the cave: its floor (or a way down's opening) under it and a roof over it."""
+
+    def test_a_steep_roof_is_a_roof(self):
+        floor = (C.FLOOR, quad((-3, 0.0, -3), (3, 0.0, -3), (3, 0.0, 3), (-3, 0.0, 3)))
+        steep = (C.HIGH, quad((-3, 3.0, 3), (3, 3.0, 3), (3, 9.0, 2), (-3, 9.0, 2)))
+        self.assertTrue(C.hollow_at(0.0, 2.5, 0.0, view(floor, steep)))
+        self.assertFalse(C.hollow_at(0.0, 0.0, 0.0, view(floor, steep)), "no roof over it")
+
+    def test_a_way_downs_opening_is_the_hollows_floor(self):
+        from bake.cave_shell import ways
+        p = way_cave("down")
+        x0, y0, x1, y1 = ways.shaft_boxes(p, 0)[0][1]
+        pit = C.over_pit(p, 0)
+        self.assertTrue(pit((x0 + x1) / 2.0, -(y0 + y1) / 2.0))
+        self.assertFalse(pit(x1 + 3.0, -(y0 + y1) / 2.0))
+
+
 class BentWays(unittest.TestCase):
     """An exit that leaves its room by another side than the one its far room lies beside is its own opening on the side it names."""
 

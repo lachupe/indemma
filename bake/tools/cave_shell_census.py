@@ -92,6 +92,7 @@ HOLLOW_LEAST = 0.5          # share of the walked points with a floor under and 
 CEILING_OVER = 1.8          # units over the floor a ceiling stands, at least
 FLOOR_UNDER = 3.0           # units under the floor the floor (or a water bed) lies, at most
 FLAT = 0.4                  # |normal's up| of a floor or ceiling triangle, at least
+ROOF_FLAT = 0.05
 EYE = 1.2                   # units over the floor a way's walking line is tested at
 BUILT_IN = 0.3              # units in from a built room's sides (a wall's foot splays under its kit wall)
 BUILT_UP = 3.0              # units over a built room's floor the shell may not stand
@@ -107,6 +108,7 @@ GAP_REACH = 4.0             # units past the side they end
 GAP_HIGH = ((3.0, 6.0), (4.0, 3.0))   # (units back into the built room, units up) of the sight lines from above, as the map camera looks
 GAP_INTO = (1.0, 1.6)       # units past the side they look down to, just under the floor there (past where they cross the floor's height)
 GAP_LEAST = 2               # sight lines into the void an opening needs to count (one may graze an edge)
+PIT_EDGE = 0.5
 STEP_OUT = 0.1              # units out past an edge of the rock's top its step is looked for (a hair: where the cap meets the wall's top at a sharp corner a wider look passed both)
 STEP_DROP = 1.5             # units the top may stand over what lies past its edge (the cap over the rim it covers, a ledge)
 STEP_VOID = 0.35            # units an edge with nothing past it may stand over the rock's foot
@@ -528,7 +530,8 @@ def sight(p0, p1, view, batches):
 
 
 def hollow_at(x, z, floor, view):
-    """Whether the plan point (x, z) has the shell's floor under it (near `floor`) and its roof over it: the cave's hollow."""
+    """Whether the plan point (x, z) has the shell's floor under it (near `floor`) and its roof over it: the cave's hollow. A roof closes
+    the hollow at any slope (ROOF_FLAT: where a tunnel's low roof meets a chamber's vault it stands steep, and is the roof still)."""
     px, pz = np.array([x]), np.array([z])
     found = []
     for batches, up in (((FLOOR,), True), ((HIGH, DARK), False)):
@@ -540,7 +543,7 @@ def hollow_at(x, z, floor, view):
             t = near_box(v, t, x, z, x, z, pad=0.5)
             if not len(t):
                 continue
-            t = t[face_up(v, t) >= FLAT]
+            t = t[face_up(v, t) >= (FLAT if up else ROOF_FLAT)]
             if not len(t):
                 continue
             inside, h = covered(px, pz, v, t)
@@ -552,11 +555,21 @@ def hollow_at(x, z, floor, view):
 SEEN = (FLOOR, WALLS, RIM_CAP, HIGH)
 
 
+def over_pit(place, storey):
+    """Whether a plan point (x, z) stands over the opening of a way down of `storey` (ways.shaft_boxes(), its wobble and PIT_EDGE round it):
+    the floor is cut there on purpose, so a sight line ending over it ends in the cave's hollow."""
+    from bake.cave_shell import ways
+    grow = ways.OPENING_WOBBLE + PIT_EDGE
+    boxes = [box for _k, box in ways.shaft_boxes(place, storey)]
+    return lambda x, z: any(x0 - grow <= x <= x1 + grow and y0 - grow <= -z <= y1 + grow for x0, y0, x1, y1 in boxes)
+
+
 def cut_end_gaps(place, storey, view):
     """{shell room id: sight lines into the void} through the sides ways cross from the shell into built rooms (field.opening_rows(), the
     bake's own rule): along each side, every GAP_STEP, level lines out of the built room at GAP_EYES and lines from above at GAP_HIGH; a
     line whose first shell face shows it its back (drawn from the other side only: seen through), or that meets none and (a level one) does
     not end in the cave's hollow, looks into the void."""
+    pit = over_pit(place, storey)
     out = {}
     for k, other, side in opening_rows(place, storey):
         r, o = place.rooms[k], place.rooms[other]
@@ -572,7 +585,7 @@ def cut_end_gaps(place, storey, view):
                 p0 = (sx - dx * GAP_BACK, fl + eye, -(sy - dy * GAP_BACK))
                 p1 = (sx + dx * GAP_REACH, fl + eye, -(sy + dy * GAP_REACH))
                 seen = sight(p0, p1, view, SEEN)
-                if seen is False or (seen is None and not hollow_at(p1[0], p1[2], r.floor, view)):
+                if seen is False or (seen is None and not (hollow_at(p1[0], p1[2], r.floor, view) or pit(p1[0], p1[2]))):
                     bad += 1
             for back, up in GAP_HIGH:
                 for into in GAP_INTO:
@@ -771,6 +784,7 @@ def over_jambs(place, storey, view):
     """{shell room id: lines} (the class over_jamb): along each side a way crosses from the shell into a built room (opening_rows()), every GAP_STEP,
     level lines out of the built room at JAMB_EYES over its floor that meet a back face first, or none and end where no hollow with a roof
     over the line is."""
+    pit = over_pit(place, storey)
     out = {}
     for k, other, side in opening_rows(place, storey):
         r, o = place.rooms[k], place.rooms[other]
@@ -786,7 +800,7 @@ def over_jambs(place, storey, view):
                 p0 = (sx - dx * GAP_BACK, h, -(sy - dy * GAP_BACK))
                 p1 = (sx + dx * GAP_REACH, h, -(sy + dy * GAP_REACH))
                 seen = sight(p0, p1, view, SEEN + (DARK,))
-                if seen is False or (seen is None and not (hollow_at(p1[0], p1[2], r.floor, view) and roof_over(p1[0], p1[2], h, view))):
+                if seen is False or (seen is None and not ((hollow_at(p1[0], p1[2], r.floor, view) or pit(p1[0], p1[2])) and roof_over(p1[0], p1[2], h, view))):
                     bad += 1
         if bad >= GAP_LEAST:
             out[k] = out.get(k, 0) + bad
