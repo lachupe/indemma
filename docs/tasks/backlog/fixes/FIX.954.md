@@ -98,3 +98,8 @@ Whole-map proof after the bake: tools/vertical_ways_census.py arrow_buried 0 (ra
   - cut_shafts() drew the rim's and the cap's corners onto a way down's outline at the floor, dragging the wall-top band across the hollow: only the floor, bed, ceiling and dark are drawn onto it (PULLED_PARTS); a triangle any point of which reaches into an opening goes (reaches_in());
   - the ground rose toward the wall under an arrow pushed to the room's edge: stands_flat() keeps the ground level round every arrow, as under its footprint.
 - Proof on rebuilt meshes, whole map (every shell frame, the census's own test): buried 0, frames with loose edges 0. Python suite of the shell and the ways green; way_records_smoke, front_stairs_smoke, way_mouth_smoke green.
+
+### Landed (2026-12-09, Blue Mountains)
+
+Landed in package nb1206r (release bake 2e670dae9e, 2026-12-06): caves/straight-cuts-1206b @ 62a98e8a9e with slices 1, A and B and the post-bake fixes. Measured on main 0053671c19 over the world of 2026-12-09: `python3 -m bake.tools.vertical_ways_census` arrow_buried 0, opening_off_plate 121. The three rooms' pictures (119854, 113650, 99388) are the shots' to judge. Left as follow-ups, not part of this acceptance: a rock lid over a shell room's vertical door, and removing the stand-in for every room.
+Next action: shots and the picture verifier.
