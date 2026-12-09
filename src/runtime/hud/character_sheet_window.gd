@@ -76,10 +76,7 @@ class Dot extends Control:
 		custom_minimum_size = Vector2(10, 10)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _notification(what: int) -> void:
-		if what == NOTIFICATION_THEME_CHANGED:
-			queue_redraw()
+		HudStyle.on_theme(self, queue_redraw)
 
 	func set_state(to: String) -> void:
 		if to != state:

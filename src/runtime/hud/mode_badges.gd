@@ -125,6 +125,7 @@ var _looks: Dictionary = {}
 
 func _init() -> void:
 	name = "ModeBadges"
+	HudStyle.on_theme(self, repaint)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 3)
 	for pair: Array in [[mood, "Mood"], [alertness, "Alertness"], [wimpy, "Wimpy"]]:
@@ -509,9 +510,8 @@ func settle_pending() -> void:
 
 # -- Showing -----------------------------------------------------------------------------------
 
-func _notification(what: int) -> void:
-	# The colours are the palette's (FIX.453): painted again where it changes.
-	if what == NOTIFICATION_THEME_CHANGED and is_inside_tree():
+func repaint() -> void:
+	if is_inside_tree():
 		_looks.clear()
 		if mood != null and mood.has_meta(&"bold"):
 			mood.remove_meta(&"bold")

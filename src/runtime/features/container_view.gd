@@ -40,7 +40,6 @@ extends Node3D
 # It joins the explorer through add_feature(), and brings RoomContents in with it the same way,
 # so that both forget what they saw when the link drops. No class_name: preload it.
 
-const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 
 const MODELS: String = "res://assets/props/quaternius-items/%s.fbx"
 ## The room menu's ids, inside the containers' range, 200-299; the name heads the group, a labelled separator.
@@ -158,8 +157,7 @@ func bind_contexts(contexts: Contexts) -> void:
 
 func _ready() -> void:
 	if contents == null:
-		# A view standing on its own (a test's) keeps the room's contents itself.
-		contents = RoomContentsScript.new()
+		return
 	contents.contents_changed.connect(_on_contents)
 	contents.container_event.connect(_on_event)
 	if contents.get_parent() == null:

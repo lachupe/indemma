@@ -88,6 +88,7 @@ static func build() -> SessionReaders:
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
 	readers.room_event_feed = RoomEventFeed.new()
+	readers.trade = TradeState.new()
 	readers.room_contents.classifier = readers.classifier()
 	return readers
 
@@ -139,7 +140,7 @@ func use_char_items(items: CharItemsScript) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		var held: Array = [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, char_items, room_contents]
+		var held: Array = [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, char_items, room_contents, trade]
 		for node: Variant in held:
 			if is_instance_valid(node) and node is Node and (node as Node).get_parent() == null:
 				node.free()
