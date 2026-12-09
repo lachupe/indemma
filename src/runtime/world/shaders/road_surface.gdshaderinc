@@ -41,9 +41,7 @@ int road_fallback(bool paving, bool stones) {
 	return paving ? COVER_ROAD_SETTS : (stones ? COVER_ROAD_STONY : COVER_ROAD_DIRT);
 }
 
-float road_row(int surface, int column) {
-	return cover_table(COVER_ROAD_ROW, clamp(surface, 0, COVER_ROAD_SURFACE_COUNT - 1) * COVER_ROAD_WIDTH + column);
-}
+#include "res://src/runtime/world/shaders/land_way.gdshaderinc"
 
 float road_condition_row(int condition, int column) {
 	return cover_table(COVER_ROAD_CONDITION_ROW, clamp(condition, 0, 3) * COVER_ROAD_CONDITION_WIDTH + column);
@@ -66,83 +64,6 @@ float road_dsmooth(float a, float b, float x) {
 	return 6.0 * t * (1.0 - t) / (b - a);
 }
 
-// Paving's stones, drawn rather than read from a picture (2026-11-17, the user's "big, soft, blurry blocks" at 117098 and "almost
-// asphalt" at 1866): the pictures' stones were a unit long on flagstones and a tenth of one on cobbles, and the land bake's texel
-// (0.03-0.06 units) blurred both. The stones are road_stones.gdshaderinc's height field (the rooms' streets draw the same), worked out
-// at the point for the pixel's size (`pixel`, units), so the land bake draws them at its texel's softness and the near detail
-// (gs_near_detail()) takes back exactly what that texel lost (road_stones() at the pixel over road_stones() at the texel), live and
-// baked alike; without Fine ground the bake's are still stones, a little softer. Gravel and stony ways are stones too: gravel bedded in
-// packed earth, rocks embedded in a stony track.
-vec4 stones_noise(vec2 uv) {
-	return textureLod(noise_map, uv, 0.0);
-}
-#include "res://src/runtime/world/shaders/road_stones.gdshaderinc"
-// Drawn stones' grain: granite's picture (the flagstones' and cobbles' own pictures have stones of their own, which drew a second
-// course of joints inside each stone) at this scale (units a picture), this much of it (gs_near_detail() takes back as much).
-const int ROAD_STONES_GRAIN_LAYER = COVER_LAYER_GRANITE;
-const float ROAD_STONES_GRAIN_SCALE = 2.2;
-const float ROAD_STONES_GRAIN = 0.45;
-// How much more of its lost detail other paving (its joints its picture's) takes back near (gs_near_detail()).
-const float GS_PAVING_JOINTS = 1.7;
-
-// The stones a way's surface is drawn in: round fieldstones for a paved or cobbled way (the user, 2026-11-18: "fieldstones on the
-// country roads"), cut flags and setts in courses only where the bake says cut stone (COVER_ROAD_FLAGSTONES, COVER_ROAD_SETTS: a town's
-// street by its floor, a way whose words name flags, setts or its builders' great road; bake/road_surfaces.py), broken paving its flags.
-int road_stones_kind(int surface, int condition) {
-	return surface == COVER_ROAD_PAVED || surface == COVER_ROAD_COBBLES ? ROAD_STONES_FIELD
-		: surface == COVER_ROAD_FLAGSTONES || surface == COVER_ROAD_BROKEN || surface == COVER_ROAD_DWARVEN_TILES ? ROAD_STONES_FLAGS
-		: surface == COVER_ROAD_SETTS ? ROAD_STONES_COBBLES
-		: surface == COVER_ROAD_GRAVEL ? ROAD_STONES_GRAVEL
-		: surface == COVER_ROAD_STONY ? ROAD_STONES_ROCKS : ROAD_STONES_NONE;
-}
-
-// What the condition does to the stones: x moss and grass in the joints, y a share cracked, z a share gone.
-vec3 road_stone_wear(int condition) {
-	return condition == COVER_ROAD_KEPT ? vec3(0.08, 0.03, 0.0)
-		: condition == COVER_ROAD_WORN ? vec3(0.35, 0.12, 0.025)
-		: condition == COVER_ROAD_OVERGROWN ? vec3(0.85, 0.12, 0.05) : vec3(0.55, 0.3, 0.1);
-}
-
-// A town's cut stone (COVER_ROAD_FLAGSTONES, COVER_ROAD_SETTS) where kept wears as the rooms' street floors do (STREET_STONE_WEAR).
-vec3 road_surface_wear(int surface, int condition) {
-	return (surface == COVER_ROAD_FLAGSTONES || surface == COVER_ROAD_SETTS || surface == COVER_ROAD_DWARVEN_TILES) && condition == COVER_ROAD_KEPT ? STREET_STONE_WEAR
-		: road_stone_wear(condition);
-}
-
-vec4 road_stones(vec2 xz, int kind, int surface, int condition, float pixel, out vec2 slope) {
-	return road_stones_look(xz, kind, road_surface_wear(surface, condition), pixel, slope);
-}
-
-// Parallax near the camera (road_stones_march()) by the way's condition.
-vec2 road_stones_parallax(vec2 xz, int kind, int surface, int condition, float pixel, vec3 to_eye, int steps) {
-	return road_stones_march(xz, kind, road_surface_wear(surface, condition), pixel, to_eye, steps);
-}
-
-// How much of a point takes the road of the cell beside (`road_b` of the cover, its surface `surface_b`; `surface` the cell's own) where
-// one of the two is drawn stones and the other not: whole stones, not a ghost of paving over the earth. Each stone is laid or lifted by
-// its own lot against the paving's share there, the same on both sides of the cells' line, so a paved stretch turns to earth over a few
-// units stone by stone; far off (the stones gone, `pixel`) the plain blend. Otherwise `road_b` itself.
-float road_stones_blend(vec2 xz, int surface, int condition, int surface_b, int condition_b, float road_b, float pixel) {
-	int ka = road_stones_kind(surface, condition);
-	int kb = road_stones_kind(surface_b, condition_b);
-	if (road_b <= 0.0 || (ka != ROAD_STONES_NONE) == (kb != ROAD_STONES_NONE)) {
-		return road_b;
-	}
-	int kind = ka != ROAD_STONES_NONE ? ka : kb;
-	float len;
-	vec2 p;
-	ivec2 id = road_stone_cell(xz, kind, len, p);
-	// each stone's lot, in ragged patches (the noise at its middle, about two units across) rather than salt and pepper: the patch
-	// mostly, the stone's own lot a little, so the stones end in clusters with ragged edges, not as lone stones strewn over the earth
-	// and its verge (roads-3, 117098: "dark stone shards beside the track")
-	float patch = textureLod(noise_map, (xz - p) / 2.3 + vec2(0.71, 0.13), 0.0).g;
-	float lot = clamp(mix(cell_hash(id + ivec2(9001, 4513)), smoothstep(0.25, 0.75, patch), 0.88), 0.0, 1.0);
-	float paved = ka != ROAD_STONES_NONE ? 1.0 - road_b : road_b;
-	float laid = 1.0 - smoothstep(paved - 0.03, paved + 0.03, lot);
-	laid = mix(paved, laid, 1.0 - smoothstep(road_stone_scale(kind) * 0.2, road_stone_scale(kind) * 0.6, pixel));
-	return ka != ROAD_STONES_NONE ? 1.0 - laid : laid;
-}
-
 // A road at a point: rgb the colour with the road and its verge laid over `ground` (the land's colour there), a how much of the point that
 // colour takes (1 over the road and its verge, fading to 0 by the verge's end, where it is the ground's again). `d` is how far the point
 // lies from the way's middle (units; the edge at `hw`, its half width), `track_d` how far from the middle of the road it lies on (ruts and
@@ -150,7 +71,7 @@ float road_stones_blend(vec2 xz, int surface, int condition, int surface_b, int 
 // or meets another), `away` the unit way out from its middle line (0: no tilt to the core), `surface` and `condition` the bake's (0: none:
 // `fallback`'s look), `gp` the ground surface's point, `pixel` a pixel's size (units). `bump` what it adds to the land's normal (x east,
 // z south, world).
-vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, float ruts_on, vec2 away, int surface, int condition,
+vec4 road_paint_one(vec3 ground_colour, vec2 xz, float d, float track_d, float hw, float ruts_on, vec2 away, int surface, int condition,
 		int fallback, GroundPoint gp, RoadLand land, float pixel, out vec3 bump) {
 	bump = vec3(0.0);
 	int s = surface > 0 ? surface : fallback;
@@ -158,7 +79,7 @@ vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, floa
 	float half_width = max(hw, 0.3);
 	float u = d / half_width;
 	if (u > COVER_ROAD_BANDS[2] + 0.5) {
-		return vec4(ground, 0.0);
+		return vec4(ground_colour, 0.0);
 	}
 	int layer = int(road_row(s, 0));
 	vec3 tint = vec3(road_row(s, 1), road_row(s, 2), road_row(s, 3));
@@ -267,7 +188,7 @@ vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, floa
 			g = mix(g, g_stone, 1.0 - smoothstep(0.05, 0.15, pixel));
 		}
 		float gap = smoothstep(1.0 - gap_share - 0.06, 1.0 - gap_share + 0.06, g);
-		vec3 weeds = mix(earth * vec3(0.95, 0.92, 0.88) * mix(0.9, 1.1, nC.a), ground, smoothstep(0.4, 0.7, nC.g));
+		vec3 weeds = mix(earth * vec3(0.95, 0.92, 0.88) * mix(0.9, 1.1, nC.a), ground_colour, smoothstep(0.4, 0.7, nC.g));
 		c = mix(c, weeds, gap);
 	}
 	// Grass: up the middle (a grassy way's crown, an overgrown one's), beyond a grassy way's tracks, and in from the edges.
@@ -287,12 +208,12 @@ vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, floa
 	}
 	// Far off (a pixel past about a fifth of a unit) the grass gives way to the earth, so a track still reads as a way from the orbit camera.
 	grass *= 1.0 - 0.6 * smoothstep(0.12, 0.5, pixel);
-	c = mix(c, ground * vec3(0.97, 1.0, 0.95), grass);
+	c = mix(c, ground_colour * vec3(0.97, 1.0, 0.95), grass);
 	// Outside the edge: a soft trodden verge into the grass beside an unpaved way, a worn way's bare shoulder, the stones a gravel or
 	// stony way spills.
 	float out_u = max(ue - 1.0, 0.0);
-	vec3 trodden = mix(ground, earth, 0.5) * mix(0.94, 1.04, nC.a);
-	vec3 outside = mix(ground, trodden, (1.0 - smoothstep(0.0, paved ? 0.15 : 0.35, out_u)) * (paved ? 0.35 : 0.3));
+	vec3 trodden = mix(ground_colour, earth, 0.5) * mix(0.94, 1.04, nC.a);
+	vec3 outside = mix(ground_colour, trodden, (1.0 - smoothstep(0.0, paved ? 0.15 : 0.35, out_u)) * (paved ? 0.35 : 0.3));
 	if (shoulder > 0.0 && crown <= 0.0) {
 		float bare = (1.0 - smoothstep(shoulder * 0.6, shoulder, out_u + (nC.r - 0.5) * 0.2)) * smoothstep(0.25, 0.5, nC.g * 0.5 + nB.g * 0.5);
 		outside = mix(outside, trodden, bare);
@@ -336,16 +257,16 @@ vec4 road_paint_one(vec3 ground, vec2 xz, float d, float track_d, float hw, floa
 
 // A road at a point as road_paint_one() draws it, by the cover's surface and condition there (`cover`); where the cell beside carries
 // another road (cover.road_b) that one's look is blended in, so a paved stretch turns to earth over a few units on a wandering line.
-vec4 road_paint(vec3 ground, vec2 xz, float d, float track_d, float hw, float ruts_on, vec2 away, CoverMix cover, int fallback,
+vec4 road_paint(vec3 ground_colour, vec2 xz, float d, float track_d, float hw, float ruts_on, vec2 away, CoverMix cover, int fallback,
 		GroundPoint gp, RoadLand land, float pixel, out vec3 bump) {
 	// The road here and the one beside in ONE loop the GPU's compiler cannot unroll (its count is not known when it compiles): two calls
 	// were two whole copies of road_paint_one() and its stones in the compiled shader (FIX.572: a smaller shader compiles sooner).
-	vec4 here = vec4(ground, 0.0);
+	vec4 here = vec4(ground_colour, 0.0);
 	bump = vec3(0.0);
 	int sides = (cover.road_b > 0.001 ? 2 : 1) + int(min(pixel, 0.0));
 	for (int i = 0; i < sides; i++) {
 		vec3 bump_one;
-		vec4 one = road_paint_one(ground, xz, d, track_d, hw, ruts_on, away, i == 0 ? cover.road_surface : cover.road_surface_b,
+		vec4 one = road_paint_one(ground_colour, xz, d, track_d, hw, ruts_on, away, i == 0 ? cover.road_surface : cover.road_surface_b,
 			i == 0 ? cover.road_condition : cover.road_condition_b, fallback, gp, land, pixel, bump_one);
 		if (i == 0) {
 			here = one;

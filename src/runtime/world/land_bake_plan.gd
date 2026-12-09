@@ -1,7 +1,6 @@
 extends RefCounted
 
 const TILE_CHUNKS: Array[int] = [1, 2, 4]
-const PASSES: int = 3
 const PIXEL_COST: float = 1.0
 const VERTEX_COST: float = 12.0
 const BLIND_PASSES: int = 6
@@ -39,14 +38,17 @@ class LevelState:
 	var chunks: int = 1
 	var texels: int = 1
 	var segments: int = 1
+	var passes: int = 1
 	var cost: Cost
 
-	func _init(p_queue: Dictionary, p_centre: Vector2, p_chunks: int, p_texels: int, p_segments: int, p_cost: Cost) -> void:
+	func _init(p_queue: Dictionary, p_centre: Vector2, p_chunks: int, p_texels: int, p_segments: int, p_passes: int,
+			p_cost: Cost) -> void:
 		queue = p_queue
 		centre = p_centre
 		chunks = p_chunks
 		texels = p_texels
 		segments = p_segments
+		passes = p_passes
 		cost = p_cost
 
 class Plan:
@@ -106,6 +108,10 @@ static func predicted(levels: Array[LevelState], index: int, size: int, steady: 
 	var rate: float = rate_of(levels, index, steady)
 	return INF if rate < 0.0 else rate * work(levels[index], size)
 
+static func throughput(levels: Array[LevelState], index: int, size: int) -> float:
+	var ms: float = predicted(levels, index, size) * float(levels[index].passes)
+	return INF if ms <= 0.0 else float(size * size) / ms
+
 static func known(level: LevelState) -> bool:
 	return level.cost.measured() or level.cost.blind() or level.queue.is_empty()
 
@@ -143,10 +149,12 @@ static func tile_size(levels: Array[LevelState], index: int, target_ms: float, p
 			chosen = size
 	return chosen
 
-static func passes_for(levels: Array[LevelState], index: int, size: int, target_ms: float) -> int:
-	if levels[index].cost.measured() and predicted(levels, index, size) * float(PASSES) <= target_ms:
-		return PASSES
-	return 1
+static func passes_for(levels: Array[LevelState], index: int, size: int, target_ms: float, left: int) -> int:
+	if not levels[index].cost.measured():
+		return 1
+	var ms: float = predicted(levels, index, size)
+	var fit: int = left if ms <= 0.0 else int(floor(target_ms / ms))
+	return clampi(fit, 1, left)
 
 static func block(chunk: Vector2i, size: int) -> Vector2i:
 	return Vector2i(floori(float(chunk.x) / float(size)) * size, floori(float(chunk.y) / float(size)) * size)
@@ -250,8 +258,10 @@ static func plan(flight: Plan, levels: Array[LevelState], order: Array[int], tar
 	var stop: Plan = stop_reason(levels, ceiling_ms, hard_ms)
 	if stop != null:
 		return stop
-	if flight != null and flight.last_pass() < PASSES - 1:
-		return flight.next_pass()
+	if flight != null and flight.last_pass() < levels[flight.level].passes - 1:
+		var next: Plan = flight.next_pass()
+		next.passes = passes_for(levels, next.level, next.size, target_ms, levels[next.level].passes - next.pass_index)
+		return next
 	var first_unmeasured: int = frontier(levels)
 	var tried: Array[int] = []
 	if first_unmeasured >= 0 and admitted(levels, first_unmeasured, ceiling_ms):
@@ -268,12 +278,13 @@ static func plan(flight: Plan, levels: Array[LevelState], order: Array[int], tar
 			if units.is_empty():
 				continue
 			var single: int = tile_size(levels, index, target_ms)
-			var whole: int = tile_size(levels, index, target_ms, PASSES)
-			var passes: int = passes_for(levels, index, whole, target_ms)
-			var made: Plan = pick_tile(LevelState.new(units, level.centre, level.chunks, level.texels, level.segments, level.cost),
-				whole if passes == PASSES and whole * whole * PASSES >= single * single else single)
+			var whole: int = tile_size(levels, index, target_ms, level.passes)
+			var passes: int = passes_for(levels, index, whole, target_ms, level.passes)
+			var whole_first: bool = passes == level.passes and throughput(levels, index, whole) >= throughput(levels, index, single)
+			var made: Plan = pick_tile(LevelState.new(units, level.centre, level.chunks, level.texels, level.segments, level.passes,
+				level.cost), whole if whole_first else single)
 			made.level = index
-			made.passes = passes_for(levels, index, made.size, target_ms)
+			made.passes = passes_for(levels, index, made.size, target_ms, level.passes)
 			made.bare = bare
 			return made
 	return null
