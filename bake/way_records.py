@@ -379,7 +379,9 @@ def yard_gate(row, leaf):
             cut.update(height=tall, shape=YARD_GATE_SHAPE)
     for face in (row.get("faces") or {}).values():
         face.setdefault("window", {})["height"] = tall
-    row.setdefault("by", {})["leaf"] = str(row.get("by", {}).get("leaf", "")) + "; " + YARD_GATE_BY
+    said = str(row.get("by", {}).get("leaf", ""))
+    if YARD_GATE_BY not in said:
+        row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY
 
 
 def hangs(row):

@@ -197,6 +197,16 @@ class Owner(unittest.TestCase):
             self.assertEqual((leaf["opening"]["shape"], doc["sides"]["rows"][KEY]["opening"]["shape"]), ("open", "open"), board)
             self.assertEqual(door_fit.form(doc["sides"]["rows"][KEY], doc["sides"]["rows"][KEY]["opening"]), "", board)
 
+    def test_the_yard_rule_run_twice_leaves_the_rows_as_run_once(self):
+        for board in way_records.YARD_BOARDS:
+            row = dict(leaf_row(), leaf={"kind": board, "material": "stone", "size": [2.95, 3.5]})
+            doc = {"sides": {"schema": 1, "rows": {KEY: row}}}
+            answers = {KEY: {"faces": {f: {"wall": "course:hedgerow", "depth": 0.6} for f in row["faces"]}, "hinge": "a"}}
+            way_records.set_walls(doc, answers)
+            once = json.dumps(doc, sort_keys=True)
+            self.assertEqual(way_records.set_walls(doc, answers), 0, board)
+            self.assertEqual(json.dumps(doc, sort_keys=True), once, board)
+
     def test_a_timber_gate_is_the_field_gate_in_a_hedge_and_keeps_its_leaves_in_stone(self):
         for course, want in (("course:hedgerow", "field_gate"), ("course:fence", "field_gate"), ("course:drystone_wall", "timber_gate")):
             row = dict(leaf_row(), leaf={"kind": "timber_gate", "size": [2.95, 3.5]})
