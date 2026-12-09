@@ -81,7 +81,8 @@ func take(now: int) -> Dictionary:
 func _watch() -> void:
 	var last: int = Time.get_ticks_usec()
 	while true:
-		OS.delay_usec(PERIOD_USEC)
+		if not WorkerPause.usec(PERIOD_USEC):
+			return
 		var now: int = Time.get_ticks_usec()
 		_mutex.lock()
 		var running: bool = _running
