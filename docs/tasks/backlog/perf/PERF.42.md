@@ -6,7 +6,7 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+stage: "gate"
 branch: "perf/42-levels-at-the-memo"
 ---
 
