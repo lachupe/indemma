@@ -17,16 +17,15 @@ const AUTO_FPS: int = -1
 const SECTION: String = "graphics"
 const SEEN_KEY: String = "seen_adapter"
 const PREVIEW_SUFFIX: String = ".preview"
-const MARK_KEYS: Array[String] = [AdapterRule.KEY, SafeStart.STEP_KEY]
-const NOT_NAMING: PackedStringArray = ["opengl", "engine", "vulkan", "metal", "graphics", "series", "ati", "amd",
-	"technologies", "inc", "corporation", "tm", "r", "gpu"]
-const KNOWN_CARD: String = "This graphics card is known to need light settings."
+const MARK_KEYS: Array[String] = [StartPick.KEY, SafeStart.STEP_KEY]
+const PICKED: String = "Picked for this computer: %s."
 const UNFINISHED: String = "The last start did not finish."
 const LATER: String = "You can change this later under Game > Graphics."
 
 var cfg_path: String = RendererChoice.CFG
 var settings_path: String = ""
 var adapter: String = ""
+var pick: Dictionary = {}
 var selection: Dictionary = {}
 var why: String = ""
 var first_start: bool = false
@@ -34,16 +33,16 @@ var unclean: bool = false
 var open: bool = false
 
 
-static func load_state(settings: String, adapter_name: String, os_name: String = OS.get_name(),
-		cfg: String = RendererChoice.CFG, pending: String = SafeStart.PENDING,
-		verdicts: String = SafeStart.VERDICTS, table: Array = []) -> LauncherGraphics:
+static func load_state(settings: String, seen: Dictionary = StartPick.this_machine(), cfg: String = RendererChoice.CFG,
+		pending: String = SafeStart.PENDING, verdicts: String = SafeStart.VERDICTS,
+		rules: Dictionary = StartPick.table()) -> LauncherGraphics:
 	var state := LauncherGraphics.new()
 	state.settings_path = settings
-	state.adapter = adapter_name
+	state.adapter = str(seen.get("adapter", ""))
 	state.cfg_path = cfg
 	var record: Dictionary = SafeStart.record(pending)
 	state.unclean = not record.is_empty()
-	state.first_start = not has_clean_start(verdicts, adapter_name)
+	state.first_start = not SafeStart.clean_on(state.adapter, verdicts)
 	if not state.unclean and not state.first_start:
 		state.selection = read_current(cfg)
 		return state
@@ -51,7 +50,7 @@ static func load_state(settings: String, adapter_name: String, os_name: String =
 	remove(preview)
 	if FileAccess.file_exists(cfg):
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(cfg), ProjectSettings.globalize_path(preview))
-	AdapterRule.settle("auto", adapter_name, os_name, "", preview, table)
+	StartPick.settle("auto", seen, preview, rules, verdicts)
 	var safe: Dictionary = SafeStart.settle("auto", record, preview)
 	state.selection = read_current(preview)
 	remove(preview)
@@ -61,8 +60,12 @@ static func load_state(settings: String, adapter_name: String, os_name: String =
 		state.open = true
 		return state
 	var marks: Dictionary = state.selection["marks"]
-	state.why = LATER if not marks.has(AdapterRule.KEY) else "%s %s" % [KNOWN_CARD, LATER]
-	state.open = state.seen_adapter() != adapter_name
+	var found: Dictionary = StartPick.pick(seen, rules)
+	if str(marks.get(StartPick.KEY, "")) == str(found["row"]) and state.selection["preset"] == found["preset"] \
+			and state.selection["renderer"] == found["renderer"]:
+		state.pick = found
+	state.why = LATER if state.pick.is_empty() else "%s %s" % [PICKED % StartPick.words(state.pick), LATER]
+	state.open = state.seen_adapter() != state.adapter
 	return state
 
 
@@ -155,42 +158,6 @@ static func with_row(current: Dictionary, key: String, value: Variant) -> Dictio
 	out[key] = value
 	out["preset"] = name_of_rows(out)
 	return out
-
-
-static func tokens(adapter_name: String) -> PackedStringArray:
-	var out := PackedStringArray()
-	var word: String = ""
-	for character: String in adapter_name.to_lower() + " ":
-		if character.unicode_at(0) < 128 and (character >= "a" and character <= "z" or character >= "0" and character <= "9"):
-			word += character
-			continue
-		if not word.is_empty() and not word in NOT_NAMING and not word in out:
-			out.append(word)
-		word = ""
-	return out
-
-
-static func same_adapter(first: String, second: String) -> bool:
-	var one: PackedStringArray = tokens(first)
-	var two: PackedStringArray = tokens(second)
-	if one.is_empty() or two.is_empty():
-		return false
-	var shorter: PackedStringArray = one if one.size() <= two.size() else two
-	var longer: PackedStringArray = two if one.size() <= two.size() else one
-	for word: String in shorter:
-		if not word in longer:
-			return false
-	return true
-
-
-static func has_clean_start(verdicts: String, adapter_name: String) -> bool:
-	if adapter_name.is_empty():
-		return false
-	for key: Variant in SafeStart.verdicts(verdicts)["ok"]:
-		var parts: PackedStringArray = str(key).split("|")
-		if parts.size() >= 3 and same_adapter(parts[2], adapter_name):
-			return true
-	return false
 
 
 func seen_adapter() -> String:

@@ -15,7 +15,44 @@ const PRESET: String = "minimum"
 const STEP_METHODS: Dictionary[int, String] = {MOBILE: "mobile", COMPATIBILITY: "gl_compatibility"}
 const STEP_WORDS: Dictionary[int, String] = {MINIMUM: "the Minimum graphics preset", MOBILE: "the Mobile renderer",
 	COMPATIBILITY: "the Compatibility renderer"}
+const NOT_NAMING: PackedStringArray = ["opengl", "engine", "vulkan", "metal", "graphics", "series", "ati", "amd",
+	"technologies", "inc", "corporation", "tm", "r", "gpu"]
 
+
+static func tokens(adapter_name: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var word: String = ""
+	for character: String in adapter_name.to_lower() + " ":
+		if character.unicode_at(0) < 128 and (character >= "a" and character <= "z" or character >= "0" and character <= "9"):
+			word += character
+			continue
+		if not word.is_empty() and not word in NOT_NAMING and not word in out:
+			out.append(word)
+		word = ""
+	return out
+
+
+static func same_adapter(first: String, second: String) -> bool:
+	var one: PackedStringArray = tokens(first)
+	var two: PackedStringArray = tokens(second)
+	if one.is_empty() or two.is_empty():
+		return false
+	var shorter: PackedStringArray = one if one.size() <= two.size() else two
+	var longer: PackedStringArray = two if one.size() <= two.size() else one
+	for word: String in shorter:
+		if not word in longer:
+			return false
+	return true
+
+
+static func clean_on(adapter_name: String, path: String = VERDICTS) -> bool:
+	if adapter_name.is_empty():
+		return false
+	for key: Variant in verdicts(path)["ok"]:
+		var parts: PackedStringArray = str(key).split("|")
+		if parts.size() >= 3 and same_adapter(parts[2], adapter_name):
+			return true
+	return false
 
 
 static func verdicts(path: String = VERDICTS) -> Dictionary:

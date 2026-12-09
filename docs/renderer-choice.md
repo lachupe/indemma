@@ -1,6 +1,7 @@
 # Automatic renderer choice: Mobile on integrated GPUs (Opus adviser, 2026-09-30)
 
-Decision (the user): Mobile on an integrated GPU, Forward+ on a discrete one, with a user override.
+Decision (the user): Mobile on an integrated GPU, Forward+ on a discrete one, with a user override. Since FEAT.573
+(ADR 0298) the choice by the adapter's type below is one row of a table: see "The first start's pick" on this page.
 
 Mechanism (checked against 4.7.2 source): project.godot `[application] config/project_settings_override="user://renderer.cfg"`.
 ProjectSettings::setup() loads it after project.godot and override.cfg (core/config/project_settings.cpp:870-880);
@@ -179,26 +180,46 @@ The earlier 49 player models were rebuilt from their original rigs with smooth n
 `tools/blender/player_texture_variants.py`; its special fists model retains its hand-bending recipe.
 The general texture pass preserves that work and the individual finishing recipes used by other packs.
 
-## The adapter rule (FEAT.556, FIX.996)
+## The first start's pick: one rough hardware table (FEAT.573, ADR 0298; the adapter rule of FEAT.556 grown)
 
-Before the first start on a listed adapter the game writes the Minimum preset and the rule's renderer into
-`user://renderer.cfg`, through `RendererChoice` and `GraphicsSettings` (`AdapterRule.settle()`, called from
-`RendererChoice.check_at_start()`), then restarts once for the renderer as for any renderer choice. The list is a data
-table, `data/render/adapter_rules.json`: one row per adapter name (a substring, case ignored) and OS name
-(`OS.get_name()`), with the preset and the renderer. First row: AMD Radeon Pro 5300M on macOS, Minimum on Mobile.
+The renderer and the graphics preset a machine's first start comes up on are picked by one function,
+`StartPick.pick()` (src/runtime/render/start_pick.gd), from one table, `data/render/adapter_rules.json`. The sketch at
+the top of this page (Mobile on an integrated GPU, Forward+ on a discrete one, decided in `RendererChoice.wanted()` by
+the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neither decides anything any more.
 
-- Written once, then marked: `[indemma] adapter_rule = "<rule id>"`. A later start holds the rule's renderer while the
-  file still names it, and writes nothing.
-- Never over a player's choice: nothing is written when Game > Renderer holds a fixed renderer, when the file names a
-  renderer other than what Auto would give, or holds a row of the presets or a frame cap or render scale the game did
-  not write itself.
-- To turn it off (a tester): put `adapter_rule = "off"` under `[indemma]` in `user://renderer.cfg`; the rule then does
-  nothing on that machine.
+- **What is asked of the machine**: the adapter's name, its kind (`integrated`, `discrete`, `virtual`, `cpu`; empty where
+  it cannot be seen, which is always so in the launcher: it runs on Compatibility), the memory in MB (0 where unknown) and
+  the OS name. Not asked: graphics memory (the engine does not report an adapter's total) and anything about shaders
+  (FEAT.573, "Question for the user").
+- **A row** has an `id`, a `tier`, a `preset`, a `renderer`, its reason in words (`why`) and one or more conditions, all
+  of which must hold: `adapter` (patterns, any one found in the name, case ignored), `os`, `kind`, `ram_below_mb` (memory
+  known and below), `ram_from_mb` (memory known and at least). "GPU generation" is the adapter patterns: a few per vendor.
+- **Tiers, most cautious first**: `fragile` (a card known to fail: the bar Mac's Radeon Pro 5300M on macOS, Minimum on
+  Mobile, ADR 0292), then `careful` (a software renderer, little memory, an integrated chip by kind or by name, an older
+  card), then `strong` (a recent upper-range card with 16 GB of memory or more: the top preset on Forward+). A row of an
+  earlier tier wins over any row of a later one, wherever the rows stand in the file; inside a tier the first row wins.
+- **A machine no row matches** gets the table's `otherwise` row: Forward+ and Balanced, the middle preset (the main
+  features on, not everything at its maximum).
+- **Who picks.** The launcher, before the first start, on a scratch copy of the file, and writes it at Play
+  (`LauncherGraphics`). The game itself only where it was started without the launcher (`StartPick.settle()`, from
+  `RendererChoice.check_at_start()`), through the same function.
+- **Written once, then marked**: `[indemma] adapter_rule = "<row id>"`. A marked file is never picked for again, on any
+  machine; under Auto a later start holds the renderer the file names, whoever wrote it (the pick, or the player in the
+  launcher's panel).
+- **Never over a player's choice**: nothing is written when Game > Renderer holds a fixed renderer, when the file names a
+  renderer other than the pick's, when it holds a row of the presets or a frame cap or render scale the game did not
+  write itself, or when a clean start is on record for this adapter (`SafeStart.clean_on()`): the pick is the first
+  start's, an installed game that has been running keeps what it has.
+- **Auto without a pick** (a machine that had started before, or a player's own rows): the renderer Auto wants is the
+  table's for this machine (`StartPick.automatic()`), and nothing where the start cannot see the adapter's kind
+  (Compatibility).
+- To turn it off (a tester): put `adapter_rule = "off"` under `[indemma]` in `user://renderer.cfg`.
+- Rule test: tests/start_pick_smoke.gd.
 
 ## The safe start after a start that died (FEAT.556, FIX.996)
 
 A start that dies before it settled comes up one step safer next time (`SafeStart`, called from
-`RendererChoice.check_at_start()` after the adapter rule). The death record is the shader warm-up sentinel's file,
+`RendererChoice.check_at_start()` after the first start's pick). The death record is the shader warm-up sentinel's file,
 `user://warm_up.pending`: since FEAT.556 it stands over the whole start, from the first load until the start is
 stable (`ShaderWarmup.start_settled()`, `start_stable()`): at least 30 s after the start-up monitor finished loading
 and the land bake idle (or none: `land_detail` off), at the latest 180 s after loading, so that a land bake that never
@@ -229,17 +250,20 @@ The launcher (Compatibility, so it starts where the game does not) offers the st
 render scale, frame cap and the three texture rows. `LauncherGraphics` (src/runtime/launcher/launcher_graphics.gd) holds it.
 
 - **Pre-selected.** The same owners the game runs at its start are run on a scratch copy of the file, so the panel shows
-  what the game would write and the game's file is not touched until Play: first start, `AdapterRule.settle` (the
-  launcher cannot see the adapter's type, so a file naming a renderer counts as the player's there); after a start that
-  died (the warm-up sentinel's record, `SafeStart.record`), `SafeStart.settle`, with its one-line reason; after a clean
-  start, the file as the player left it. A clean start is one the sentinel's `ok` list holds for this adapter (the Vulkan
-  and the OpenGL name of one card are one adapter).
+  what the game would write and the game's file is not touched until Play: first start, `StartPick.settle` (the pick of
+  the table, "The first start's pick" above; the launcher cannot see the adapter's kind, so there the rows that read the
+  name decide); after a start that died (the warm-up sentinel's record, `SafeStart.record`), `SafeStart.settle`, with its
+  one-line reason; after a clean start, the file as the player left it. A clean start is one the sentinel's `ok` list
+  holds for this adapter (the Vulkan and the OpenGL name of one card are one adapter; `SafeStart.clean_on`).
+- **One line says what was picked and why**: "Picked for this computer: Balanced on Forward+: a graphics card the table
+  does not know: Forward+ with the main features on (row unknown). You can change this later under Game > Graphics."
+  The line names the pick only while the panel still shows it.
 - **Open once.** The panel opens by itself after a start that died, and once on the first start with an adapter
   (`seen_adapter` in launcher-settings.cfg), saying "You can change this later under Game > Graphics."
 - **Play writes** through `RendererChoice` and `GraphicsSettings` only (`store_preset` for the preset's other rows, then the
-  panel's rows) and carries the adapter rule's mark and the safe step's mark, so the game's start does not take its step
+  panel's rows) and carries the pick's mark and the safe step's mark, so the game's start does not take its step
   again over what the player chose. Auto removes every start row and both marks: the game decides again.
-- **The export.** `RendererChoice` names `AdapterRule`, `SafeStart` and `RenderScale`, so the Launcher preset lists them,
+- **The export.** `RendererChoice` names `StartPick`, `SafeStart` and `RenderScale`, so the Launcher preset lists them,
   `SystemReport`, `ErrorRing` and `data/render/adapter_rules.json` (tests/test_launcher_export.py). The sentinel's readers
   (`SafeStart.record`, `SafeStart.verdicts`) live in `SafeStart` and `RenderScale.gpu_source` is given by the game, so the
   launcher carries no `ShaderWarmup`, `FrameBudget` or material code.

@@ -1,13 +1,103 @@
 {
-  "version": 1,
+  "version": 2,
+  "otherwise": {
+    "id": "unknown",
+    "preset": "balanced",
+    "renderer": "forward_plus",
+    "why": "a graphics card the table does not know: Forward+ with the main features on"
+  },
   "rules": [
     {
       "id": "radeon-pro-5300m-macos",
-      "adapter": "AMD Radeon Pro 5300M",
+      "tier": "fragile",
+      "adapter": ["radeon pro 5300m"],
       "os": "macOS",
       "preset": "minimum",
       "renderer": "mobile",
+      "why": "a graphics card known to need the lightest settings",
       "ticket": "FIX.996"
+    },
+    {
+      "id": "software-renderer",
+      "tier": "careful",
+      "adapter": ["llvmpipe", "lavapipe", "softpipe", "swiftshader", "basic render driver"],
+      "preset": "minimum",
+      "renderer": "mobile",
+      "why": "drawn by the processor, with no graphics card"
+    },
+    {
+      "id": "processor-device",
+      "tier": "careful",
+      "kind": "cpu",
+      "preset": "minimum",
+      "renderer": "mobile",
+      "why": "drawn by the processor, with no graphics card"
+    },
+    {
+      "id": "little-memory",
+      "tier": "careful",
+      "ram_below_mb": 6000,
+      "preset": "laptop",
+      "renderer": "mobile",
+      "why": "less than 6 GB of memory"
+    },
+    {
+      "id": "apple-silicon",
+      "tier": "careful",
+      "adapter": ["apple m\\d"],
+      "preset": "balanced",
+      "renderer": "mobile",
+      "why": "an Apple graphics chip: the main features on the Mobile renderer"
+    },
+    {
+      "id": "integrated",
+      "tier": "careful",
+      "kind": "integrated",
+      "preset": "laptop",
+      "renderer": "mobile",
+      "why": "a graphics chip built into the processor"
+    },
+    {
+      "id": "intel-integrated",
+      "tier": "careful",
+      "adapter": ["intel(?!.*\\barc\\b)"],
+      "preset": "laptop",
+      "renderer": "mobile",
+      "why": "an Intel graphics chip built into the processor"
+    },
+    {
+      "id": "amd-integrated",
+      "tier": "careful",
+      "adapter": ["radeon(\\(tm\\))? (vega|graphics)", "radeon(\\(tm\\))? r[2-7] graphics"],
+      "preset": "laptop",
+      "renderer": "mobile",
+      "why": "an AMD graphics chip built into the processor"
+    },
+    {
+      "id": "old-discrete",
+      "tier": "careful",
+      "adapter": ["geforce (gt|gts|mx)\\b", "geforce (gtx )?[2-9]\\d\\dm?\\b", "radeon (hd|r[579]) "],
+      "preset": "laptop",
+      "renderer": "mobile",
+      "why": "an older graphics card"
+    },
+    {
+      "id": "nvidia-rtx-upper",
+      "tier": "strong",
+      "adapter": ["rtx [2-5]0[6-9]0"],
+      "ram_from_mb": 15000,
+      "preset": "full",
+      "renderer": "forward_plus",
+      "why": "a recent NVIDIA RTX card with 16 GB of memory or more"
+    },
+    {
+      "id": "amd-rx-upper",
+      "tier": "strong",
+      "adapter": ["rx (6[7-9]|7[7-9])\\d0", "rx 90[67]0"],
+      "ram_from_mb": 15000,
+      "preset": "full",
+      "renderer": "forward_plus",
+      "why": "a recent AMD Radeon RX card with 16 GB of memory or more"
     }
   ]
 }

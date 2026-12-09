@@ -4,8 +4,9 @@ extends "res://tests/test_support.gd"
 const RADEON_VULKAN: String = "AMD Radeon Pro 5300M"
 const RADEON_OPENGL: String = "AMD Radeon Pro 5300M OpenGL Engine"
 const OTHER: String = "NVIDIA GeForce RTX 3060"
-const RULES: Array = [{"id": "radeon-test", "adapter": "AMD Radeon Pro 5300M", "os": "macOS", "preset": "minimum",
-	"renderer": "mobile"}]
+const RULES: Dictionary = {"rules": [{"id": "radeon-test", "tier": "fragile", "adapter": ["radeon pro 5300m"], "os": "macOS",
+	"preset": "minimum", "renderer": "mobile", "why": "a test card"}],
+	"otherwise": {"id": "unknown-test", "preset": "balanced", "renderer": "forward_plus", "why": "not in the test table"}}
 
 var cfg: String = test_path("launcher-graphics.cfg")
 var pending: String = test_path("launcher-graphics.pending")
@@ -33,7 +34,7 @@ func reset() -> void:
 
 
 func state(adapter: String, os_name: String = "macOS") -> LauncherGraphics:
-	return LauncherGraphics.load_state(settings, adapter, os_name, cfg, pending, verdicts, RULES)
+	return LauncherGraphics.load_state(settings, StartPick.machine(adapter, "", 16384, os_name), cfg, pending, verdicts, RULES)
 
 
 func write_clean(adapter: String) -> void:
@@ -47,9 +48,9 @@ func write_death(method: String, step: int) -> void:
 
 
 func check_adapters() -> void:
-	check(LauncherGraphics.same_adapter(RADEON_VULKAN, RADEON_OPENGL), "one card under the Vulkan and the OpenGL name is one adapter")
-	check(not LauncherGraphics.same_adapter(RADEON_VULKAN, OTHER), "another card is another adapter")
-	check(not LauncherGraphics.same_adapter("", RADEON_VULKAN), "no name matches nothing")
+	check(SafeStart.same_adapter(RADEON_VULKAN, RADEON_OPENGL), "one card under the Vulkan and the OpenGL name is one adapter")
+	check(not SafeStart.same_adapter(RADEON_VULKAN, OTHER), "another card is another adapter")
+	check(not SafeStart.same_adapter("", RADEON_VULKAN), "no name matches nothing")
 	check(SafeStart.PENDING == ShaderWarmup.PENDING and SafeStart.VERDICTS == ShaderWarmup.VERDICTS,
 		"the launcher reads the warm-up's own sentinel files")
 
@@ -59,20 +60,32 @@ func check_first_start_on_a_known_card() -> void:
 	var panel: LauncherGraphics = state(RADEON_OPENGL)
 	var rows: Dictionary = panel.selection
 	check(rows["preset"] == "minimum" and rows["renderer"] == "mobile" and rows["warm_up"] == "off" and rows["land"] == "off",
-		"first start on a card the adapter rule knows: what the rule writes, Minimum on Mobile: %s" % [rows])
+		"first start on a card a fragile row knows: what the row gives, Minimum on Mobile: %s" % [rows])
 	check(panel.open and panel.first_start and not panel.unclean and panel.why.contains(LauncherGraphics.LATER)
-		and panel.why.contains(LauncherGraphics.KNOWN_CARD), "the panel opens, says why and where to change it later")
+		and panel.why.contains("radeon-test") and panel.why.contains("a test card") and panel.why.contains("Minimum")
+		and panel.why.contains("Mobile") and not panel.why.contains("\n"),
+		"the panel opens and says in one line what was picked, the row that picked it and where to change it later: %s" % panel.why)
+	check(rows["marks"][StartPick.KEY] == "radeon-test", "the row is marked, so the game's start does not pick again")
 	check(not FileAccess.file_exists(cfg) and not FileAccess.file_exists(cfg + LauncherGraphics.PREVIEW_SUFFIX),
 		"looking writes nothing: the game's file is still absent and no preview is left")
-	check(state(RADEON_OPENGL, "Linux").selection["preset"] == "auto", "the rule is for macOS only: the same card elsewhere is Auto")
+	check(state(RADEON_OPENGL, "Linux").selection["preset"] == "balanced", "the row is for macOS only: the same card elsewhere is an unknown one")
 
 
 func check_first_start_on_an_unknown_card() -> void:
 	reset()
 	var panel: LauncherGraphics = state(OTHER)
-	check(panel.selection["preset"] == "auto" and panel.selection["renderer"] == "auto" and panel.open
-		and panel.why == LauncherGraphics.LATER, "first start on an unknown card: Auto, open, and where to change it later")
+	var otherwise: Dictionary = RULES["otherwise"]
+	check(panel.selection["preset"] == otherwise["preset"] and panel.selection["renderer"] == otherwise["renderer"] and panel.open
+		and panel.why.contains(str(otherwise["id"])) and panel.why.contains(str(otherwise["why"])) and panel.why.contains(LauncherGraphics.LATER),
+		"first start on an unknown card: the table's row for the unknown, open, named with its reason: %s" % panel.why)
+	check(not FileAccess.file_exists(cfg), "looking writes nothing")
 	panel.apply()
+	check(RendererChoice.configured_in(cfg) == otherwise["renderer"]
+		and GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == otherwise["preset"]
+		and GraphicsSettings.stored(StartPick.KEY, "", cfg) == otherwise["id"], "Play writes the pick where the game reads it, marked")
+	var written: String = FileAccess.get_file_as_string(cfg)
+	check(StartPick.settle("auto", StartPick.machine(OTHER, "discrete", 16384, "macOS"), cfg, RULES, verdicts) == otherwise["renderer"]
+		and FileAccess.get_file_as_string(cfg) == written, "the game's start holds it and picks nothing again")
 	check(not state(OTHER).open, "once started with it, the panel stays closed for that card")
 	check(state(RADEON_OPENGL).open, "and opens again for another card")
 
@@ -174,6 +187,10 @@ func check_auto_takes_the_rows_away() -> void:
 	RendererChoice.write("mobile", cfg)
 	panel.apply()
 	check(FileAccess.file_exists(cfg), "a preset leaves a file")
+	RendererChoice.write_scale(0.85, cfg)
+	var chosen: LauncherGraphics = state(OTHER)
+	check(is_equal_approx(chosen.selection["scale"], 0.85) and chosen.pick.is_empty() and chosen.why == LauncherGraphics.LATER,
+		"rows a player chose before any clean start are shown as chosen, with no pick over them")
 	var auto: LauncherGraphics = state(OTHER)
 	auto.choose_preset("auto")
 	auto.apply()

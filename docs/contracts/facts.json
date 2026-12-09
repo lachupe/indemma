@@ -6403,13 +6403,13 @@
   },
   {
    "id": "start.graphics",
-   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them), and the adapter rule that writes Minimum before the first start on a listed adapter (data/render/adapter_rules.json); the in-game Game > Graphics dialog and the launcher's Graphics panel read and write them through the same owners, never by a flag",
+   "sees": "the settings that apply at a start and are written to the game's user renderer file before it (the renderer, render scale, frame cap, shader warm-up, land detail, the texture rows, and the Minimum, Laptop, Balanced and Full presets that set them); the in-game Game > Graphics dialog and the launcher's Graphics panel read and write them through the same owners, never by a flag",
    "stage": "game runtime",
    "owner": "src/runtime/render/graphics_settings.gd:store_preset",
-   "record": "data/render/adapter_rules.json",
+   "record": "",
    "readers": [
     "src/runtime/render/renderer_choice.gd",
-    "src/runtime/render/adapter_rule.gd",
+    "src/runtime/render/start_pick.gd",
     "src/runtime/hud/graphics_dialog.gd",
     "src/runtime/launcher/launcher_graphics.gd",
     "tools/perf_tour.gd"
@@ -6429,11 +6429,43 @@
    ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
-    "tests/adapter_rule_smoke.gd",
+    "tests/start_pick_smoke.gd",
     "tests/launcher_graphics_smoke.gd"
    ],
-   "drawn_check": "tests/adapter_rule_smoke.gd check_matching_adapter() (every row of the list at its cheapest, read back through the owners)",
+   "drawn_check": "tests/start_pick_smoke.gd check_first_start() (the bar Mac's file holds the lowest preset's rows, read back through the owners)",
    "ticket": "FEAT.556",
+   "state": "settled"
+  },
+  {
+   "id": "start.pick",
+   "sees": "the renderer and the graphics preset a machine's first start comes up on, and the renderer Auto means afterwards: one rough table (data/render/adapter_rules.json) over what can be asked of the machine (the adapter's name and kind, the memory, the OS), fragile rows first, then careful ones, then strong ones (the top preset), Forward+ with the middle preset where no row matches; picked by the launcher before the first start, or by the game where it starts without the launcher, written once and marked with the row, never over a player's choice; the launcher's Graphics panel names the pick and its row in one line; [indemma] adapter_rule = \"off\" in the renderer file turns it off",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/start_pick.gd:pick",
+   "record": "data/render/adapter_rules.json",
+   "readers": [
+    "src/runtime/render/renderer_choice.gd",
+    "src/runtime/launcher/launcher_graphics.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bAdapterRule\\b",
+     "paths": [
+      "src/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.573"
+    }
+   ],
+   "guards": [
+    "tests/start_pick_smoke.gd",
+    "tests/launcher_graphics_smoke.gd",
+    "tests/renderer_choice_smoke.gd"
+   ],
+   "drawn_check": "tests/start_pick_smoke.gd check_first_start() (the picked renderer and the preset's rows read back from the file through RendererChoice and GraphicsSettings) and tests/launcher_graphics_smoke.gd check_first_start_on_an_unknown_card() (what Play writes, read back the same way)",
+   "ticket": "FEAT.573",
    "state": "settled"
   },
   {

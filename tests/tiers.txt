@@ -813,7 +813,7 @@ land_rings_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map own
-adapter_rule_smoke fast
+start_pick_smoke fast
 system_report_smoke fast
 safe_start_smoke fast
 land_bake_plan_smoke fast
