@@ -22,6 +22,10 @@ branch that removes cases), never rise without the user's word (AGENTS.md, "Veri
   hud_style.gd its bare reads count too: only the constants' own definitions are free. ui_theme.gd and hud_palette.gd
   own the default palette. The constants are the default's values, so a control built from one keeps it under every
   other palette; tests/hud_palette_smoke.gd's swap names those it finds. Ends at 0, then the constants go.
+- theme_connect, over all of src/runtime: a `theme_changed` connected outside hud_style.gd. A handler that writes its
+  control's theme (an override, a box's colour) is a theme change once more and re-enters itself, or ping-pongs with a
+  second handler on the same control (the door row's endless recursion, 2026-12-09; the target bar's, 2026-12-04).
+  HudStyle.on_theme() is the one way: its writers never run again for the changes their own writing gives.
 
     python3 -m unittest tests.test_hud_style_contract
     python3 tests/test_hud_style_contract.py --counts     # today's counts per rule and file
@@ -48,6 +52,7 @@ OWNERS = {
     "own_width": {"window_place.gd"},
     "tooltip_sentence": set(),
     "fixed_colour_constant": {"ui_theme.gd", "hud_palette.gd"},
+    "theme_connect": {"hud_style.gd"},
 }
 
 GAPS = {0, 2, 4, 8, 12, 16, 24}
@@ -71,6 +76,7 @@ FIXED_READ = re.compile(r"\bHudStyle\." + FIXED_NAMES + r"\b")
 ## Inside hud_style.gd a constant is read by its bare name; its definition (`const NAME :=`) is free.
 FIXED_BARE = re.compile(r"(?<![.\w])" + FIXED_NAMES + r"\b")
 FIXED_DEFINED = re.compile(r"^\s*const\s")
+THEME_CONNECT = re.compile(r"\btheme_changed\.connect\(|connect\(\s*&?\"theme_changed\"")
 DEFAULT_PALETTE = re.compile(r"\bpreset_colour\(|\bUiTheme\.(?:colour|palette)\(\s*UiTheme\.DEFAULT\b")
 
 
@@ -116,6 +122,8 @@ def findings():
                 reads += len(FIXED_BARE.findall(line))
             if name not in OWNERS["fixed_colour_constant"]:
                 reads += len(DEFAULT_PALETTE.findall(line))
+            if THEME_CONNECT.search(line) and name not in OWNERS["theme_connect"]:
+                found["theme_connect"].setdefault(os.path.relpath(path, ROOT), []).append("%d: %s" % (number, raw.strip()))
             for _ in range(reads):
                 found["fixed_colour_constant"].setdefault(os.path.relpath(path, ROOT), []).append(
                     "%d: %s" % (number, raw.strip()))

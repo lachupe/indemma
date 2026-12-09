@@ -279,7 +279,7 @@ static func wrapped(text: String, size: int, colour: Variant) -> Label:
 static func rule() -> Control:
 	var line := ColorRect.new()
 	line.color = Color(HudStyle.ink(null, &"outline"), 0.5)
-	line.theme_changed.connect(func() -> void: line.color = Color(HudStyle.ink(line, &"outline"), 0.5))
+	HudStyle.on_theme(line, func() -> void: line.color = Color(HudStyle.ink(line, &"outline"), 0.5))
 	line.custom_minimum_size = Vector2(0.0, 1.0)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return line

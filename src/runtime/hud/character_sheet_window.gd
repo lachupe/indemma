@@ -333,15 +333,8 @@ func build_fight(side: VBoxContainer) -> void:
 	for tile: Array in TILES:
 		var box: Control = HudStyle.tile(str(tile[1]), NONE)
 		box.name = "Tile%s" % str(tile[1])
-		# The status line's own hues for OB, DB and PB have no label variation: inked, and inked again on a palette change.
-		var name_label := box.get_node(^"Name") as Label
 		var token: StringName = tile[2]
-		var hue := func() -> void:
-			var colour: Color = HudStyle.ink(name_label, token)
-			if not name_label.has_theme_color_override("font_color") or name_label.get_theme_color("font_color") != colour:
-				name_label.add_theme_color_override("font_color", colour)
-		hue.call()
-		name_label.theme_changed.connect(hue)
+		HudStyle.follow(box.get_node(^"Name") as Label, [&"font_color"], func(c: Control) -> Color: return HudStyle.ink(c, token))
 		tiles.add_child(box)
 		tile_figures[str(tile[0])] = box.get_node(^"Figure")
 	side.add_child(tiles)

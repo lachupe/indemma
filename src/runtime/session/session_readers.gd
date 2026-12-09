@@ -27,6 +27,7 @@ var char_sheet: CharSheet = null
 var char_modes: CharModes = null
 var skills: KnownSkills = null
 var group: GroupState = null
+var avatar_state: AvatarState = null
 var world_clock: WorldClock = null
 var weather: WeatherState = null
 ## The client's own reads and the Log, and what the character can do now: their timing is the registry's too.
@@ -75,6 +76,8 @@ static func build() -> SessionReaders:
 	readers.char_modes = CharModes.new()
 	readers.skills = KnownSkills.new()
 	readers.group = GroupState.new()
+	readers.avatar_state = AvatarState.new()
+	readers.avatar_state.watch(vitals, readers.group, readers.room_chars)
 	readers.world_clock = WorldClock.new()
 	readers.weather = WeatherState.new()
 	readers.quiet = QuietRead.new()
@@ -90,7 +93,7 @@ static func build() -> SessionReaders:
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
 func members() -> Array[Object]:
-	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, actions, char_items, room_contents]
+	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, actions, char_items, room_contents]
 
 ## Whether `reader` is one of these.
 func owns(reader: Object) -> bool:
@@ -104,6 +107,8 @@ func forget(reason: String) -> void:
 		room_chars.apply_set([])
 	if room_objects != null:
 		room_objects.clear(true)
+	if avatar_state != null:
+		avatar_state.forget()
 	if reason == IN_VOID:
 		room_contents.forget()
 		return
@@ -134,7 +139,7 @@ func use_char_items(items: CharItemsScript) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		var held: Array = [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, char_items, room_contents]
+		var held: Array = [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, char_items, room_contents]
 		for node: Variant in held:
 			if is_instance_valid(node) and node is Node and (node as Node).get_parent() == null:
 				node.free()
@@ -164,6 +169,8 @@ func use_clock(shared: SessionClock = null) -> void:
 		room_chars.clock = clock.seconds
 	if group != null:
 		group.following.clock = clock.seconds
+	if avatar_state != null:
+		avatar_state.clock = clock
 	if char_sheet != null:
 		char_sheet.clock = clock.seconds
 		char_sheet.affects.clock = clock.wall

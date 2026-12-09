@@ -26,7 +26,7 @@ var group: GroupState
 var vitals: CharVitals
 var room_chars: RoomChars
 ## The avatars' states (FEAT.477): the first item of the player's status row and of each member's.
-var avatar_state := AvatarState.new()
+var avatar_state: AvatarState
 var occupants: RoomOccupants
 var collector: Collector
 var combat_feed: CombatFeed
@@ -72,6 +72,7 @@ func _init(session_readers: SessionReaders, session_ports: Contexts) -> void:
 	stat_request = readers.stat_request
 	actions = readers.actions
 	map_match = readers.map_match
+	avatar_state = readers.avatar_state
 
 ## Lets go of the peers on the explorer's predelete, so that nothing here holds what the explorer frees.
 func release() -> void:
@@ -233,10 +234,7 @@ func setup_link() -> void:
 	var show_vitals := func() -> void: hud.frame.show_vitals(vitals)
 	vitals.vitals_changed.connect(show_vitals)
 	vitals.status_changed.connect(show_vitals)
-	# The avatar's state (FEAT.477): one owner, AvatarState, from Char.Vitals, the group, Room.Chars and the death line;
-	# the player's frame leads its status row with it, the group's frames put it after each name.
 	ports.ui.add_node(avatar_state)
-	avatar_state.watch(vitals, group, room_chars)
 	avatar_state.listen(ports.session.link_now())
 	hud.bind_avatar(avatar_state)
 	# The client's own reads go through one helper (QuietRead): only while this client drives and no trade runs, as
@@ -1096,7 +1094,6 @@ func on_link_state(state: String) -> void:
 ## observed, too, as the readers have been asked.
 func forget_features() -> void:
 	hud.group_calls().forget()
-	avatar_state.forget()
 	ground_cover.forget()
 	for feature: Node in ports.ui.features:
 		if feature.has_method("forget") and not readers.owns(feature):
