@@ -21,7 +21,7 @@ var port: int = 4243
 ## player's own; it only says it is looking.
 var enabled: bool = true
 
-var _peer: StreamPeerTCP = null
+var _dialer: TcpDialer = null
 var _started_ms: int = 0
 
 func _init() -> void:
@@ -48,8 +48,8 @@ func probe(url: String) -> void:
 	state = "probing"
 	if not enabled:
 		return
-	_peer = StreamPeerTCP.new()
-	if _peer.connect_to_host(host, port) != OK:
+	_dialer = TcpDialer.new(host, port)
+	if not _dialer.error.is_empty():
 		finish(false)
 		return
 	_started_ms = Time.get_ticks_msec()
@@ -62,11 +62,18 @@ func _process(_delta: float) -> void:
 	FrameBudget.end(&"session.mmapper_probe")
 
 func process_frame_work(_delta: float) -> void:
-	if _peer == null:
+	if _dialer == null:
 		set_process(false)
 		return
-	_peer.poll()
-	match _peer.get_status():
+	_dialer.poll()
+	if not _dialer.error.is_empty():
+		finish(false)
+		return
+	var status: StreamPeerTCP.Status = StreamPeerTCP.STATUS_CONNECTING
+	if _dialer.tcp != null:
+		_dialer.tcp.poll()
+		status = _dialer.tcp.get_status()
+	match status:
 		StreamPeerTCP.STATUS_CONNECTED:
 			finish(true)
 		StreamPeerTCP.STATUS_ERROR, StreamPeerTCP.STATUS_NONE:
@@ -83,6 +90,6 @@ func finish(ready: bool) -> void:
 
 func stop() -> void:
 	set_process(false)
-	if _peer != null:
-		_peer.disconnect_from_host()
-		_peer = null
+	if _dialer != null:
+		_dialer.cancel()
+		_dialer = null
