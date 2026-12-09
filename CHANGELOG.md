@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-09 — Rivers and streams sound like running water now, not like the sea.
+
+## 2026-12-09 — The game no longer stalls every five seconds while connected (the ping was a whole process start); no font asks the system for a glyph any more.
+
+## 2026-12-09 — Text never waits for the system's fonts any more (part of the Fornost gate freeze).
+
+## 2026-12-09 — The game no longer starts a ping process while connected: no more stutter or music dropouts every five seconds.
+
+## 2026-12-09 — The game no longer stutters every five seconds while connected (the link-quality ping).
+
 ## 2026-12-09 — Halls, caves, streets and forests give fights, spells and footsteps their own echo.
 
 ## 2026-12-09 — The unused TinTin++ reader is removed from the client.
@@ -286,13 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — Combe's stepped houses stand on the land under them.
 
 ## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
-
-## 2026-12-07 — The little stepped houses of Combe stand exactly on their ground
-
-## 2026-12-07 — The stored land stage's tests also cover a bake with no surface areas and one with raised summits.
-
-## 2026-12-07 — A test proves that reading the land back leaves the piece store exactly as computing it again would.
-
-## 2026-12-07 — The stored land stage is guarded by a test that its computing changes nothing outside its result.
-
-## 2026-12-07 — The land stage keeps its result in the piece store and reads it back when nothing it reads has changed.
