@@ -1,6 +1,6 @@
 """BAKE.5 P2: the client's rim test and the bake's plate agree on what is on a plate.
 
-The client (src/shared/ground/room_ground.gd holds()) calls a point of radius PROP_RADIUS on the plate where
+The client (src/runtime/ground/room_ground.gd holds()) calls a point of radius PROP_RADIUS on the plate where
 |offset| + PROP_RADIUS <= radius_toward(angle) - RIM_MARGIN, the radius being the bake's published rim (surface.json plates `rim`,
 surface_plates.rim_of(): where plate_sd last crosses 0 at 32 bearings) eased linearly bearing to bearing. Wherever the client says a point is
 on the plate, the bake's plate_sd must be <= -RIM_MARGIN (inside, with the margin to spare). Synthetic plates, no map.

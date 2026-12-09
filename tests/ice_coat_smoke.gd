@@ -1,18 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The ice of the chasm of Unqalome (TODO FEAT.50; src/runtime/rooms/ice_coat.gd, src/runtime/world/shaders/ice_coat.gdshader). On the
-# real map, the shipped layers, in the game itself:
-#
-#   ./run.sh --headless --script tests/ice_coat_smoke.gd -- --map=/path/to/adra.xml
-#
-#   - every room of the chasm's space gets some; the amount rises with depth, from the space's top to the Ice Mound, and
-#     the words win where they say more (the iced and solid rooms) or less
-#     (the Crypt Entrance, "preserved from the flow of ice");
-#   - the warm caverns get a touch at most; no room outside the space gets any;
-#   - drawn, from the rim and from the floor: every drawn piece of a chasm room wears the coat at its room's amount
-#     (rock faces, floor, the curtains between the levels, props, ways), the mobs and labels do not, and no piece of a
-#     room outside the space does.
 
 const MapSource = preload("res://tests/map_source.gd")
 
@@ -36,7 +24,6 @@ func go(id: String) -> void:
 	app.navigator.confirm_room(id, true)
 	await settle_scene()
 
-## The drawn pieces of a view, but its mobs' and its labels'.
 func pieces(view: Node) -> Array[GeometryInstance3D]:
 	var found: Array[GeometryInstance3D] = []
 	_gather(view, found)
@@ -50,7 +37,6 @@ func _gather(node: Node, found: Array[GeometryInstance3D]) -> void:
 			found.append(child as GeometryInstance3D)
 		_gather(child, found)
 
-## The drawn rooms' coats: [the chasm rooms with a piece bare, the rooms outside with a piece coated, chasm rooms seen].
 func drawn_coats(window: MapWindow) -> Array:
 	var bare: Array[String] = []
 	var stray: Array[String] = []
@@ -99,28 +85,26 @@ func run() -> void:
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of("60190")
 
-	# The space.
 	check(IceCoat.space_of(catalogue) == frame, "The iced space is the chasm's: %s" % frame)
 	var missing: Array[String] = []
 	for key: String in IceCoat.WORDS:
-		var id: String = SpaceNesting.resolve_key(layout, key)
+		var id: String = MapLayout.resolve_key(layout, key)
 		if id.is_empty() or layout.frame_of(id) != frame:
 			missing.append(key)
 		check(str(IceCoat.WORDS[key]) in IceCoat.KINDS, "%s's kind is one of the words' (%s)" % [key, IceCoat.WORDS[key]])
 	check(missing.is_empty(), "Every room whose words win is on the map, in the space: %s" % [missing])
 	var bare: Array[String] = []
-	for id: String in SpaceNesting.members_of(layout, frame):
+	for id: String in SpaceRead.members_of(layout, frame):
 		if IceCoat.amount_of(catalogue, id) <= 0.0:
 			bare.append(id)
 	check(bare.is_empty(), "Every room of the space gets some: %s" % [bare])
 
-	# By depth.
 	var top: float = IceCoat.amount_of(catalogue, "60190")
 	var floor_amount: float = IceCoat.amount_of(catalogue, "60221")
 	check(top <= 0.2 and absf(floor_amount - 1.0) < 0.001,
 		"The top of the chasm has a little (%.2f), the Ice Mound all (%.2f)" % [top, floor_amount])
 	var plain: Array[String] = []
-	for id: String in SpaceNesting.members_of(layout, frame):
+	for id: String in SpaceRead.members_of(layout, frame):
 		if IceCoat.kind_of(catalogue, id).is_empty():
 			plain.append(id)
 	plain.sort_custom(func(a: String, b: String) -> bool: return layout.ground.stand_height(a) > layout.ground.stand_height(b))
@@ -147,7 +131,6 @@ func run() -> void:
 			outside.append(str(id))
 	check(outside.is_empty(), "No room outside the space gets ice: %s" % [outside])
 
-	# Drawn.
 	var window: MapWindow = app.window
 	for at: String in ["60816", "60221"]:
 		await go(at)

@@ -64,7 +64,7 @@ ADRs: [0009](../adr/0009-mmapper-owns-the-grid.md), [0010](../adr/0010-edits-are
 Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-every-item-respects),
 [room rectangles](../current/map-layout.md#rooms-as-rectangles), [OverlaySchema](../../src/shared/map/overlay_schema.gd),
 [local-space frame model](../current/map-layout.md#frames-and-local-spaces),
-[GeometryOps](../../src/runtime/features/edit/geometry_ops.gd),
+[GeometryOps](../../tools/edit/geometry_ops.gd),
 [key binding](../../src/shared/map/overlay_keys.gd).
 
 ## Directions, miniatures and instances
@@ -146,7 +146,7 @@ Evidence: [overlay loading](../../src/shared/map/overlay_io.gd),
 [found layer and its refresh](../current/map-knowledge.md#the-found-layer),
 [stored reading decisions](../current/map-knowledge.md#the-found-layer),
 [ground contract](../current/ground-and-ways.md#contracts),
-[sky rules](../../src/shared/map/sky_rule.gd),
+[sky rules](../../bake/rooms/sky_rule.gd),
 Oct 10 look-only sky (archive: history/changelog-through-2026-10-11.md#2026-10-10--wire-whats-read-package-3b-the-look-only-sky-todo-b6-p3b-y8-y22 (git tag docs-archive-2026-10-21)).
 
 ## Readability, discovery and figures
@@ -191,7 +191,7 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
 Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-every-item-respects),
 [visual checks](../current/testing-and-tools.md#visual-checks),
 [miniature discovery regression](../../tests/miniature_ground_smoke.gd),
-[DiscoveryPolicy](../../src/shared/profile/discovery_policy.gd),
+[DiscoveryPolicy](../../src/runtime/profile/discovery_policy.gd),
 [archived asset choices A.12](../history/todo-before-2026-10-12.md#a-assets-and-licences),
 [current key defaults](../../data/profiles/default/bindings.txt),
 [renderer decisions](../renderer-choice.md#render-resolution-2026-10-11).

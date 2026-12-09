@@ -3,45 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# Roads always connect (docs/current/map-layout.md, "Rooms as rectangles"; docs/current/testing-and-tools.md, "Visual checks" F8): a way between two
-# rooms beside each other crosses at one point of the pair, RectIndex.way_crossing(), the middle of the stretch of
-# the side they share, and both rooms' ends of the road, the opening between them and the exit's marker stand there.
-# "make sure the roads always connect. Like there is a full sized room, with the road leaving east and there is a
-# room to the east, small on the northern side, where the road leads to. The roads should connect" (2026-09-29).
-#
-# - made-up maps, each room built as the game builds it and its floor's road read off its material: the user's
-#   case, a room of one cell with a road east into a room 0.5 by 0.5 on the northern half of its east side, both
-#   ends of the road at the same point (within 0.01 of a cell) and no wider there than what the two share; a
-#   one-way exit, the room across drawing its end of the road to the same point; a room whose way back leads
-#   elsewhere, the same; a row of three rooms 0.75 wide, every pair meeting; in the user's case (TODO 1.17) the
-#   road's line turns from the crossing to the room's middle line with no corner (MapTerrain.road_bend(), the curve
-#   terrain.gdshader draws), and no hedge stands on the side the road leaves by;
-# - natural roads (docs/current/map-layout.md, "Rooms as rectangles"): the lines the floor draws a room's
-#   roads round before their meander (MapTerrain.road_parts(), road_line(), road_line.gdshaderinc) -- a road through,
-#   a corner each way round, a road meeting a road through, a road ending -- run from crossing to crossing, leave each
-#   square to its side, turn by at most MAX_TURN degrees a step, and road_distance() agrees with them; two rooms of one
-#   cell in open country cross off the middle of their side by their pair's own shift (MapLayout.crossing_shift()), the
-#   same asked from either and in every build, none through a door, in a town, for a room of another size or one a
-#   space is entered from; and in the explorer a step along such a road walks through the crossing
-#   (MapExplorer.doorways());
-# - the arrival spot (MapExplorer.player_spot(), road_aside(), road_stops()): in the explorer, on a made-up map of an
-#   earth road turning a corner north and another east, a footpath doing the same, and fields beside the road, after
-#   each step along a road the body stands on the road's line before its meander within STANDS_OFF, PLAYER_INSET in
-#   from the middle on the side it came in by, and walks there within WALK_OFF of the lines, through the corners too;
-#   the room's crowd stands ahead of it, CROWD_CLEAR clear of it; a step into a field, with no road, stands where it
-#   always did. Before, the body stood on the room's axis, up to 1.3 units off the road's line, and cut inside a
-#   corner by 1.84;
-# - with --map (and --overlay=FILE ... over the shipped layers, else those alone: MapSource.OVERLAY): every pair of rooms
-#   joined by an exit either way where either draws a road, beside each other: the two ends meet, or the one end
-#   is at the pair's crossing -- with the shifts on --; the pairs not beside each other (a gap, a jump) counted and
-#   left to the exit lines; no pair whose road is of two styles switches style on the side between the two (each
-#   end carries the other's style, and the built floors are handed it: the review's T8); how many pairs are shifted and by how much, none past CROSSING_SHIFT and none through a
-#   door; in a sample of rooms with roads nothing the terrain plants stands on a road (MapTerrain.fits_road()); and in
-#   the explorer the walks along the Old East Road's bend (5166 to 5173), the Hedge-trail (from 5054) and through the
-#   Crossing of the Paths (3448), each arrival on the road's line, the walks within the natural roads' measure of them
-#   (at most REAL_STRAIGHT off the line on straight stretches and REAL_CORNER through corners), the crowd ahead.
-#
-#   ./run.sh --headless --script tests/roads_smoke.gd [-- --map=/path/to/arda.xml [--overlay=FILE]]
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const MapReportTool = preload("res://tools/map_report.gd")
@@ -52,10 +13,7 @@ const WEST: int = 0
 const NORTH: int = 1
 const EAST: int = 2
 const SOUTH: int = 3
-## How near two ends of a road must be, in cells.
 const MEET: float = 0.01
-## How far, in units, a crossing may stand off its side's middle and still count as at it (real_map()): well above
-## what a Vector2's 32-bit floats resolve on the real map, well below anything seen.
 const SHIFT_TOLERANCE: float = 0.01
 
 var failed: bool = false
@@ -79,7 +37,6 @@ func run() -> void:
 	print("Roads smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## Each room built as the game builds it, by id.
 func build(map: MapCatalogue, overlay: MapOverlay, ids: Array) -> Dictionary:
 	var views: Dictionary = {}
 	for id: String in ids:
@@ -93,15 +50,12 @@ func free_all(views: Dictionary) -> void:
 	for view: MapRoomView in views.values():
 		view.free()
 
-## The floor's material of a built room.
 static func floor_of(view: MapRoomView) -> ShaderMaterial:
 	for child: Node in RoomGroundFrame.ground_node(view).get_children():
 		if str(child.name).begins_with("TerrainSurface") and child is MeshInstance3D:
 			return (child as MeshInstance3D).material_override as ShaderMaterial
 	return null
 
-## Where a built room's road leaving `side` ends at its side, in cells, and how wide it is there, in cells, read
-## off the floor's material as the shader draws it; {} where it draws no road that way.
 static func drawn_end(layout: MapLayout, view: MapRoomView, side: int) -> Dictionary:
 	var material: ShaderMaterial = floor_of(view)
 	if material == null:
@@ -114,7 +68,6 @@ static func drawn_end(layout: MapLayout, view: MapRoomView, side: int) -> Dictio
 	var edges: Vector4 = material.get_shader_parameter("edge_widths")
 	return {"point": MapTerrain.road_end(layout, view.id, side, offset), "width": edges[side] / Grid.SIZE}
 
-## Both ends of the road between `a` (leaving `side`) and `b` meet at the pair's crossing, no wider than they share.
 func meets(layout: MapLayout, views: Dictionary, a: String, side: int, b: String, label: String) -> void:
 	var crossing: Vector2 = RectIndex.way_crossing(layout, a, b)
 	check(not is_nan(crossing.x) and RectIndex.side_toward(layout, a, b) == side, "%s: %s stands beside %s's side %d" % [label, b, a, side])
@@ -133,8 +86,6 @@ func meets(layout: MapLayout, views: Dictionary, a: String, side: int, b: String
 	print("Roads smoke: %s: both ends at (%.3f, %.3f), %.3f cells wide there, %.3f shared" % [label, crossing.x, crossing.y,
 		mine["width"], shared])
 
-## The user's case: a room of a whole cell, its road leaving east into a room 0.5 by 0.5 on the northern half of its
-## east side; and the room across that stands on the southern half, with the road into it narrower than a road.
 func users_case() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "ROAD", {"east": "2"})
@@ -143,33 +94,27 @@ func users_case() -> void:
 	LayoutOrder.add_room(map, "4", Vector3i(1, 3, 0), "ROAD", {"west": "3"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"2": {"at": [0.75, 0.25, 0], "size": {"cells": [0.5, 0.5]}},
-		# A room 0.25 across over the south-east corner of 3: what the two share is 0.125 of a cell, 2 units, less
-		# than a road's width.
 		"4": {"at": [0.625, 2.5, 0], "size": {"cells": [0.25, 0.25]}},
 	})
 	check(layout.rect_of("2").is_equal_approx(Rect2(0.5, 0.0, 0.5, 0.5)), "Room 2 stands on the northern half of 1's east side: %s" % layout.rect_of("2"))
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var views: Dictionary = build(map, overlay, ["1", "2", "3", "4"])
 	meets(layout, views, "1", EAST, "2", "The user's case, a whole room's road east into a room 0.5 on the north")
 	meets(layout, views, "3", EAST, "4", "A road into a room sharing less than the road is wide")
 	bends(views["1"], EAST, "The user's case")
-	# The road leaves 1 by its east side into 2 on the northern half; nobody is across the southern half, and no
-	# hedge stands there, in line with the way and against the room it leads to.
 	var kinds: Array[String] = []
 	for entry: Variant in ((views["1"] as MapRoomView).long_sides[EAST] as Array):
 		kinds.append(str(((entry as Array)[3] as Dictionary).get("kind", "")))
 	check(not kinds.is_empty() and kinds.all(func(kind: String) -> bool: return kind == "none"),
 		"No hedge stands on the side of 1 its road leaves by: %s" % [kinds])
-	# The opening in the wall between them and the exit's way stand at the crossing too.
 	var pieces: Array[Dictionary] = MapRoomView.side_pieces(map, "1", EAST, ["2"], true)
 	var opened: Array[Dictionary] = pieces.filter(func(piece: Dictionary) -> bool: return piece["open"])
 	check(opened.size() == 1 and absf((float(opened[0]["from"]) + float(opened[0]["to"])) * 0.5 - 0.25) <= MEET,
 		"The opening in 1's east side is at the crossing, 0.25 north: %s" % [opened])
 	free_all(views)
 
-## A one-way exit, and a room whose way back leads elsewhere: the room across still draws its end of the road to the
-## pair's crossing, and the marker of the one-way exit stands in line with it.
 func one_way() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "10", Vector3i(0, 0, 0), "ROAD", {"east": "11"})
@@ -179,14 +124,14 @@ func one_way() -> void:
 	LayoutOrder.add_room(map, "14", Vector3i(9, 9, 0), "ROAD", {"east": "13"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"11": {"at": [0.75, -0.25, 0], "size": {"cells": [0.5, 0.5]}},
 		"13": {"at": [0.75, 3.25, 0], "size": {"cells": [0.5, 0.5]}},
 	})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var views: Dictionary = build(map, overlay, ["10", "11", "12", "13", "14"])
 	meets(layout, views, "10", EAST, "11", "A one-way exit east into a room 0.5 on the south")
 	meets(layout, views, "12", EAST, "13", "A room whose way back west leads elsewhere")
-	# Where a marker stands for the one-way exit, it is in line with the crossing.
 	var marker: Node3D = (views["10"] as Node).get_node_or_null("ExitWarning_east") as Node3D
 	if marker != null and not marker.find_children("*", "Label3D", true, false).is_empty():
 		marker = marker.find_children("*", "Label3D", true, false).front()
@@ -196,7 +141,6 @@ func one_way() -> void:
 	print("Roads smoke: the one-way exit's marker %s" % ("checked" if marker != null else "not built"))
 	free_all(views)
 
-## A row of three rooms 0.75 wide and a cell deep, a road through them: every pair's ends meet.
 func row_of_three() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "20", Vector3i(0, 0, 0), "ROAD", {"east": "21"})
@@ -204,18 +148,17 @@ func row_of_three() -> void:
 	LayoutOrder.add_room(map, "22", Vector3i(2, 0, 0), "ROAD", {"west": "21"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"20": {"at": [-0.125, 0, 0], "size": {"cells": [0.75, 1]}},
 		"21": {"at": [0.625, 0, 0], "size": {"cells": [0.75, 1]}},
 		"22": {"at": [1.375, 0, 0], "size": {"cells": [0.75, 1]}},
 	})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var views: Dictionary = build(map, overlay, ["20", "21", "22"])
 	meets(layout, views, "20", EAST, "21", "A row of 0.75, the first two")
 	meets(layout, views, "21", EAST, "22", "A row of 0.75, the last two")
 	free_all(views)
 
-## Where a road leaving side `side` of a room of one cell crosses into the next, in the room's own units from its middle
-## (x east, y south), with `offsets` as the floor has them.
 static func crossing_at(side: int, offsets: Vector4, reach: Vector2) -> Vector2:
 	match side:
 		WEST:
@@ -226,7 +169,6 @@ static func crossing_at(side: int, offsets: Vector4, reach: Vector2) -> Vector2:
 			return Vector2(reach.x, offsets[side])
 	return Vector2(offsets[side], reach.y)
 
-## How far a line of points turns at most between two steps, in degrees.
 static func worst_turn(points: PackedVector2Array) -> float:
 	var worst: float = 0.0
 	for n: int in range(1, points.size() - 1):
@@ -237,7 +179,6 @@ static func worst_turn(points: PackedVector2Array) -> float:
 		worst = maxf(worst, rad_to_deg(absf(before.angle_to(after))))
 	return worst
 
-## How far off square to side `side` a line leaves or reaches it, from the step at that end, in degrees.
 static func off_square(first: Vector2, second: Vector2, side: int) -> float:
 	if first.distance_to(second) < 0.0001:
 		return 90.0
@@ -245,10 +186,6 @@ static func off_square(first: Vector2, second: Vector2, side: int) -> float:
 	var normal := Vector2(1.0, 0.0) if side % 2 == 0 else Vector2(0.0, 1.0)
 	return rad_to_deg(acos(clampf(absf(heading.dot(normal)), 0.0, 1.0)))
 
-## The lines the floor draws a room's roads round before their meander (MapTerrain.road_parts(), road_line(),
-## road_distance(); road_line.gdshaderinc), in rooms of one cell whose roads cross off their sides' middles: every part
-## runs from its first side's crossing to the other's (an arm to the room's middle), leaves and reaches each square to
-## its side, turns by at most MAX_TURN degrees a step of 0.05 units, and road_distance() finds every point of it on it.
 func lines() -> void:
 	var reach := Vector2(8.0, 8.0)
 	var dirt := Vector4(1.0, 1.0, 1.0, 1.0)
@@ -292,11 +229,6 @@ func lines() -> void:
 		print("Roads smoke: %s: %s, turning at most %.2f degrees a step" % [label, kinds,
 			parts.map(func(part: Dictionary) -> float: return worst_turn(MapTerrain.road_line(part, widths, styles, offsets, reach))).max()])
 
-## Two rooms of one cell in open country cross off the middle of their side by their pair's own shift
-## (MapLayout.crossing_shift()), up to CROSSING_SHIFT either way: the same point asked from either room, in two builds
-## of the same map, and from the line alone (a pinned value of MapLayout.line_hash()); none through a door, between a
-## town's streets, or where either room is of another size than a cell. None either beside a room a space is entered
-## from, whose model a shifted road could run into (tests/local_spaces_synthetic_smoke.gd's street walks straight past its hut).
 func shifts() -> void:
 	var built: Array[MapLayout] = []
 	for copy: int in range(2):
@@ -316,13 +248,11 @@ func shifts() -> void:
 			if x > 0: exits["west"] = str(300 + x - 1)
 			if x < 3: exits["east"] = str(300 + x + 1)
 			LayoutOrder.add_room(map, str(300 + x), Vector3i(x, 10, 0), "FIELD", exits)
-		# Gates between the fields: every way east is through a door.
 		for x: int in range(3):
 			(map.rooms[str(300 + x)]["exits"]["east"]["flags"] as Array).append("DOOR")
-		# A field two cells wide north of the row of roads, and one of one cell beside it.
 		LayoutOrder.add_room(map, "400", Vector3i(0, 20, 0), "FIELD", {"east": "401"})
 		LayoutOrder.add_room(map, "401", Vector3i(2, 20, 0), "FIELD", {"west": "400"})
-		map.layout.apply_spaces({}, null, {"400": {"size": {"cells": [2, 1], "grow": "ne"}}})
+		LayoutSpaces.apply_spaces(map.layout, {}, null, {"400": {"size": {"cells": [2, 1], "grow": "ne"}}})
 		built.append(map.layout)
 	var layout: MapLayout = built[0]
 	var shifted: int = 0
@@ -353,13 +283,8 @@ func shifts() -> void:
 	print("Roads smoke: along a road of 8 rooms %d of 7 crossings shift, the widest %.2f units; none in a town, at a gate or beside a room of two cells" % [
 		shifted, widest])
 
-## MapLayout.line_hash(0, 5, 3, 0) in 1 / 0xFFFFFF, as the code has it: a change to the hash moves every crossing of the
-## map.
 const LINE_HASH_5_3: int = 11241900
 
-## In the explorer, a step along a road whose crossing is shifted off the straight way by more than
-## MapExplorer.DOORS_IN_LINE goes through the crossing (MapExplorer.doorways()), and the body walks it, keeping
-## to the road's line (MapTerrain.road_distance(), before the meander) within the road's half-width.
 func walks_the_crossing() -> void:
 	var rooms: PackedStringArray = []
 	for x: int in range(8):
@@ -369,6 +294,11 @@ func walks_the_crossing() -> void:
 		rooms.append(LocalSpaces.room_xml(str(x + 1), "", "Old Road", Vector3i(x, 0, 0), "ROAD", exits))
 	var xml_path: String = "user://roads-smoke-%d.xml" % OS.get_process_id()
 	SeedMaps.write(xml_path, SeedMaps.join(rooms))
+	var baked_folder: String = BakedFixture.folder_for("roads-crossing")
+	check_eq(BakedFixture.bake(xml_path, "", baked_folder), "", "the road of eight rooms is baked for the game to load")
+	await BakedFixture.within(baked_folder, walk_crossing.bind(xml_path))
+
+func walk_crossing(xml_path: String) -> void:
 	var app: Node = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.link.free()
@@ -381,7 +311,6 @@ func walks_the_crossing() -> void:
 		return
 	var layout: MapLayout = app.catalogue.layout if app.catalogue != null else null
 	check(layout != null, "The explorer loads the road of eight rooms")
-	# The first pair whose crossing is further off the straight way than a step lets pass.
 	var from: String = ""
 	for x: int in range(1, 7):
 		var at: Vector2 = RectIndex.way_crossing(layout, str(x + 1), str(x + 2))
@@ -401,7 +330,6 @@ func walks_the_crossing() -> void:
 	var doors: PackedVector3Array = app.walker.doorways(from, to, "east", app.actor.position, app.walker.player_spot(to, "west"))
 	check(doors.size() == 1 and RectIndex.flat(doors[0] - point, false).length() < 0.01,
 		"A step east from %s goes through the crossing %s: %s" % [from, point, doors])
-	# The body walks it: along the road, through the crossing.
 	app.navigator.request_room(to)
 	var nearest: float = INF
 	var furthest: float = 0.0
@@ -425,8 +353,6 @@ func walks_the_crossing() -> void:
 	await process_frame
 	SeedMaps.remove(xml_path)
 
-## How far a point of a built room (its own frame, x east and z south) lies from the nearest of its roads' lines, before
-## their meander (MapTerrain.road_record(), road_distance()).
 static func road_off(view: Node, local: Vector3) -> float:
 	var record: Dictionary = view.ground_facts.road_lines
 	if record.is_empty():
@@ -437,16 +363,12 @@ static func road_off(view: Node, local: Vector3) -> float:
 			record["offsets"], record["reach"]))
 	return nearest
 
-## How far off the road's line, before its meander, an arrival may stand, and a walk along a made-up road go; how far
-## anyone of the crowd stands from the body at least; how far off the line a walk on the real map may go on straight
-## stretches and through corners: what the natural roads measured of the walk from 5166 to 5173 (0.96 and 1.68).
 const STANDS_OFF: float = 0.05
 const WALK_OFF: float = 0.3
 const CROWD_CLEAR: float = 1.5
 const REAL_STRAIGHT: float = 0.96
 const REAL_CORNER: float = 1.68
 
-## One room of a made-up map as MMapper writes it, its exits {"east": ["42", "ROAD"]}: the room led to and its flags.
 static func flagged_room(id: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary) -> String:
 	var ways: Dictionary = {}
 	for direction: String in exits:
@@ -454,7 +376,6 @@ static func flagged_room(id: String, name: String, cell: Vector3i, terrain: Stri
 		ways[direction] = {"to": [exit[0]], "flags": exit.slice(1)}
 	return SeedMaps.room(id, "", name, cell, terrain, ways)
 
-## The explorer, loaded with `map_path` and `overlay_path`; null where it did not load.
 func explorer(map_path: String, overlay_path: String) -> Node:
 	var app: Node = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -472,7 +393,6 @@ func explorer(map_path: String, overlay_path: String) -> Node:
 		return null
 	return app
 
-## Whether a built room's roads turn a corner (MapTerrain.road_parts()).
 static func turns(view: Node) -> bool:
 	var record: Dictionary = view.ground_facts.road_lines if view != null else {}
 	for part: Dictionary in record.get("parts", []):
@@ -480,12 +400,6 @@ static func turns(view: Node) -> bool:
 			return true
 	return false
 
-## Walks the body along `ids` from the first, relocated there, a step at a time, with a crowd of twelve in the room:
-## {"straight", "corner": the most off the road's line, before its meander, the walks went in rooms whose road runs on
-## through or ends, and in rooms where it turns a corner; "stands": the most off it an arrival on a road stood; "depth":
-## the most an arrival stood off PLAYER_INSET in from the middle on the side it came in by; "aside": the furthest one
-## stood off the room's axis; "crowd": the nearest anyone of the crowd stood to the body; "behind": who stood behind it;
-## "steps"}. Each room is taken to be of one cell at full size.
 func walk_road(app: Node, ids: Array) -> Dictionary:
 	var result: Dictionary = {"straight": 0.0, "corner": 0.0, "stands": 0.0, "depth": 0.0, "aside": 0.0, "crowd": INF,
 		"behind": [], "steps": 0}
@@ -529,7 +443,6 @@ func walk_road(app: Node, ids: Array) -> Dictionary:
 			var normal: Vector3 = RectIndex.side_normal(came)
 			result["depth"] = maxf(float(result["depth"]), absf(spot.dot(normal) - Walker.PLAYER_INSET))
 			result["aside"] = maxf(float(result["aside"]), (spot - normal * spot.dot(normal)).length())
-		# Everyone in the room ahead of the body and clear of it (RoomOccupants.set_viewer()).
 		var viewer: Vector3 = app.occupants.viewer
 		for id: int in app.occupants.views:
 			var stand: Vector3 = app.occupants.stand_point(id, app.occupants.mob_of(id))
@@ -544,7 +457,6 @@ func walk_road(app: Node, ids: Array) -> Dictionary:
 
 func arrives_on_the_road() -> void:
 	var rooms: PackedStringArray = []
-	# An earth road west to east, turning north at the fourth room and east again at the fifth.
 	rooms.append(flagged_room("41", "Old Road", Vector3i(0, 0, 0), "ROAD", {"east": ["42"]}))
 	rooms.append(flagged_room("42", "Old Road", Vector3i(1, 0, 0), "ROAD", {"west": ["41"], "east": ["43"], "north": ["60"]}))
 	rooms.append(flagged_room("43", "Old Road", Vector3i(2, 0, 0), "ROAD", {"west": ["42"], "east": ["44"]}))
@@ -553,17 +465,13 @@ func arrives_on_the_road() -> void:
 	rooms.append(flagged_room("46", "Old Road", Vector3i(4, 1, 0), "ROAD", {"west": ["45"], "east": ["47"]}))
 	rooms.append(flagged_room("47", "Old Road", Vector3i(5, 1, 0), "ROAD", {"west": ["46"], "east": ["48"]}))
 	rooms.append(flagged_room("48", "Old Road", Vector3i(6, 1, 0), "ROAD", {"west": ["47"]}))
-	# Fields north of the road's second room, with no road.
 	rooms.append(flagged_room("60", "Field", Vector3i(1, 1, 0), "FIELD", {"south": ["42"], "north": ["61"]}))
 	rooms.append(flagged_room("61", "Field", Vector3i(1, 2, 0), "FIELD", {"south": ["60"]}))
-	# A footpath across the fields, its exits flagged as roads, turning the same way.
 	rooms.append(flagged_room("70", "Trail", Vector3i(0, 5, 0), "FIELD", {"east": ["71", "ROAD"]}))
 	rooms.append(flagged_room("71", "Trail", Vector3i(1, 5, 0), "FIELD", {"west": ["70", "ROAD"], "north": ["72", "ROAD"]}))
 	rooms.append(flagged_room("72", "Trail", Vector3i(1, 6, 0), "FIELD", {"south": ["71", "ROAD"], "east": ["73", "ROAD"]}))
 	rooms.append(flagged_room("73", "Trail", Vector3i(2, 6, 0), "FIELD", {"west": ["72", "ROAD"], "east": ["74", "ROAD"]}))
 	rooms.append(flagged_room("74", "Trail", Vector3i(3, 6, 0), "FIELD", {"west": ["73", "ROAD"]}))
-	# An earth road whose second room has its crowd's spot placed by hand and whose third has a keeper's, where the road
-	# crosses into them well off the middle of their west sides (MapLayout.line_hash() of the lines at row 9).
 	rooms.append(flagged_room("80", "Old Road", Vector3i(0, 9, 0), "ROAD", {"east": ["81"]}))
 	rooms.append(flagged_room("81", "Old Road", Vector3i(1, 9, 0), "ROAD", {"west": ["80"], "east": ["82"]}))
 	rooms.append(flagged_room("82", "Old Road", Vector3i(2, 9, 0), "ROAD", {"west": ["81"], "east": ["83"]}))
@@ -575,6 +483,11 @@ func arrives_on_the_road() -> void:
 	hand["rooms"] = {"81": {"place": {"spot:mobs": {"at": [0.0, 0.0], "facing": 0.0}}},
 		"82": {"place": {"spot:shopkeeper": {"at": [3.0, 3.0], "facing": 0.0}}}}
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(hand)) == OK, "The made-up overlay is written")
+	var baked_folder: String = BakedFixture.folder_for("roads")
+	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
+	await BakedFixture.within(baked_folder, arrive.bind(xml_path, overlay_path))
+
+func arrive(xml_path: String, overlay_path: String) -> void:
 	var app: Node = await explorer(xml_path, overlay_path)
 	check(app != null, "The explorer loads the made-up roads")
 	if app == null:
@@ -596,7 +509,6 @@ func arrives_on_the_road() -> void:
 				measure["crowd"], measure["behind"]])
 	check(maxf(float(road["aside"]), float(trail["aside"])) > 0.5,
 		"The roads' crossings off the middle put the spots off the room's axis, as far as %.2f" % maxf(float(road["aside"]), float(trail["aside"])))
-	# Off the road into the fields: where the body always stood, on the room's axis.
 	var fields: Array[String] = []
 	for pair: Array in [["42", "60"], ["60", "61"]]:
 		app.navigator.request_room(str(pair[0]), true)
@@ -607,8 +519,6 @@ func arrives_on_the_road() -> void:
 		if not spot.is_equal_approx(expected) or app.actor.target_position.distance_to(expected) > 0.001:
 			fields.append("%s: %s, not %s" % [pair[1], spot, expected])
 	check(fields.is_empty(), "A step into a field with no road stands where it always did: %s" % [fields])
-	# Where a hand has placed the room's crowd, or a keeper, the body stands where the hand arranged them round, on the
-	# room's axis, though the road there would have moved it.
 	var arranged: Array[String] = []
 	var would: float = 0.0
 	app.navigator.request_room("80", true)
@@ -637,8 +547,6 @@ func arrives_on_the_road() -> void:
 	SeedMaps.remove(xml_path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(overlay_path))
 
-## On the real map, in the explorer: the walk along the Old East Road's bend, the Hedge-trail and a turn at the Crossing
-## of the Paths (arrives_on_the_road()).
 func real_walks(map_path: String) -> void:
 	var app: Node = await explorer(map_path, MapSource.OVERLAY)
 	check(app != null, "The explorer loads the real map")
@@ -669,7 +577,6 @@ func real_walks(map_path: String) -> void:
 	app.queue_free()
 	await process_frame
 
-## On the real map: every pair joined by an exit either way where either draws a road.
 func real_map(map_path: String) -> void:
 	var layers: Array[String] = MapSource.overlays(OS.get_cmdline_user_args(), [MapSource.OVERLAY])
 	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack(layers))
@@ -723,14 +630,9 @@ func real_map(map_path: String) -> void:
 					continue
 				checked += 1
 				var crossing: Vector2 = RectIndex.way_crossing(layout, a, b)
-				# How far the crossing is off the middle of the stretch the two share (MapLayout.crossing_shift()).
 				var shared: Vector2 = RectIndex.overlap(layout, a, b, a_side)
 				var shift: float = absf((crossing.y if a_side % 2 == 0 else crossing.x) - (shared.x + shared.y) * 0.5) * Grid.SIZE
 				widest = maxf(widest, shift)
-				# Shifted by more than SHIFT_TOLERANCE: below it a crossing is at its middle. The crossing and the stretch are
-				# Vector2s, 32-bit floats, so a crossing put exactly at the middle reads a few ten-thousandths of a unit off it
-				# ~180 cells from the origin (2853-3144, 0.00012 units at (180, -85.5)); a tolerance under that resolution
-				# failed a gate that is not shifted (FIX.252).
 				shifted += 1 if shift > SHIFT_TOLERANCE else 0
 				var gated: bool = false
 				for pair: Array in [[a, a_side], [b, (a_side + 2) % 4]]:
@@ -740,7 +642,7 @@ func real_map(map_path: String) -> void:
 					gates += 1
 					if shift > SHIFT_TOLERANCE:
 						gate_failures.append("%s-%s by %.2f" % [a, b, shift])
-				if RoomFacts.unit_room(layout, a) and RoomFacts.unit_room(layout, b) and not layout.built_or_dug(a) \
+				if MapLayout.unit_room(layout, a) and MapLayout.unit_room(layout, b) and not layout.built_or_dug(a) \
 						and not layout.built_or_dug(b) and not gated:
 					open_country += 1
 				var ends: Array[Vector2] = []
@@ -751,10 +653,6 @@ func real_map(map_path: String) -> void:
 					ends.append(MapTerrain.road_end(layout, str(pair[0]), int(pair[1]), float(leaves["offset"])))
 				if ends.size() == 1:
 					one_sided += 1
-				# The two rooms' styles of the road at the side between them (the review of 2026-09-30, T8): where they
-				# differ, each room's end goes over to the other's style at the side (partner_style; terrain.gdshader's
-				# road_partner_styles), so both draw the same road there and the ruts, the stones and the colour do not
-				# switch on the line between the rooms.
 				if a_road and b_road:
 					both_sided += 1
 					var a_end: Dictionary = (roads[a] as Dictionary)[Grid.SIDES[a_side]]
@@ -764,8 +662,6 @@ func real_map(map_path: String) -> void:
 						var kinds: Array = [str(a_end["style"]), str(b_end["style"])]
 						kinds.sort()
 						style_kinds["/".join(kinds)] = int(style_kinds.get("/".join(kinds), 0)) + 1
-						# Only rooms that lay a floor of their own: where the land holds a room (Ground part D, c7467767e, "the surface owns
-						# every outdoor cell") its floor is retired and the land's paint draws its roads (paint.bin), so no floor is handed.
 						if style_pairs.size() < 6 and not layout.ground.land_holds(a) and not layout.ground.land_holds(b):
 							style_pairs.append([a, b, a_side])
 						if str(a_end.get("partner_style", a_end["style"])) != str(b_end["style"]) \
@@ -783,8 +679,6 @@ func real_map(map_path: String) -> void:
 		style_switches.size(), "; ".join(style_switches.slice(0, 20))])
 	print("Roads smoke: %d pairs with a road drawn on both sides, %d of them of two styles %s, %d switching style at the side" % [
 		both_sided, styles_differ, str(style_kinds), style_switches.size()])
-	# And as the floors are built: each room of such a pair hands its floor the other's style for that side, beside its
-	# own, so the shader draws half of each at the side from either room.
 	var handed: int = 0
 	for pair: Array in style_pairs:
 		var views: Dictionary = build(catalogue, overlay, [pair[0], pair[1]])
@@ -809,11 +703,6 @@ func real_map(map_path: String) -> void:
 		shifted, open_country, widest, gates])
 	planted_clear(catalogue, overlay, roads.keys().filter(func(id: Variant) -> bool: return not (roads[id] as Dictionary).is_empty()))
 
-## What the terrain plants in a sample of the real map's rooms with roads (TerrainDressing.build_details()) stands clear of
-## the roads as the floor draws them (MapTerrain.fits_road()): no plant or stone whose middle is nearer a road's line
-## than the road can reach, its half-width as it breathes and the most it meanders, and no tree's trunk on the road's
-## edge. The pieces that are the ground itself (TerrainDressing.GROUND_PIECES) and a dark wood's trees past the room (its
-## skirt) are not planted in it.
 func planted_clear(catalogue: MapCatalogue, overlay: MapOverlay, with_roads: Array) -> void:
 	var ids: Array = with_roads.filter(func(id: Variant) -> bool: return catalogue.layout.frame_of(str(id)) == MapLayout.WORLD \
 		and str(catalogue.field(str(id), "terrain", "")) in ["ROAD", "FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS"])
@@ -835,8 +724,6 @@ func planted_clear(catalogue: MapCatalogue, overlay: MapOverlay, with_roads: Arr
 				if not child is MultiMeshInstance3D or not str(child.name).begins_with("Terrain_") or str(child.name).begins_with("Terrain_skirt_"):
 					continue
 				var kind: String = str(child.name).trim_prefix("Terrain_")
-				# Nor the roof of leaves a dark wood hangs over its ways (TerrainDressing.close_canopy(), "overhead"): over the
-				# walkable cross by design; its placements are kept on it since e1f2ab58d (borders6 6, E18) for the webs.
 				if kind in TerrainDressing.GROUND_PIECES or child.has_meta("overhead"):
 					continue
 				for pose: Variant in BatchPoses.of(child):
@@ -851,9 +738,6 @@ func planted_clear(catalogue: MapCatalogue, overlay: MapOverlay, with_roads: Arr
 	print("Roads smoke: %d things planted in %d rooms with roads, none on a road" % [placed, rooms] if on_road.is_empty() else
 		"Roads smoke: %d of %d things planted in %d rooms with roads stand on a road" % [on_road.size(), placed, rooms])
 
-## TerrainDressing.fits() keeps off the roads it is handed and no others (package 1.13): a point off the active area
-## but on one of a real room's roads fits with no roads, as the loader's thread asks it (accent_draws()), and does not
-## with the room's roads, as build_details() hands them.
 func roads_handed(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array) -> void:
 	for id: Variant in ids:
 		var view := MapRoomView.new()
@@ -872,10 +756,6 @@ func roads_handed(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array) -> v
 					return
 	check(false, "a room with a road off its active area, to try fits() with roads on")
 
-## The road of a built room leaving `side` off its side's middle bends to the room's middle line with no corner: its
-## line (MapTerrain.road_bend(), as terrain.gdshader draws it) leaves the side square to it at the crossing, reaches
-## the middle line by the room's middle, and turns by no more than MAX_TURN degrees over any step of 0.05 units. It
-## turned by a right angle twice, "a sharp square notch".
 const MAX_TURN: float = 3.0
 func bends(view: MapRoomView, side: int, label: String) -> void:
 	var material: ShaderMaterial = floor_of(view)

@@ -1,6 +1,6 @@
 """The sky over a room, in Python: the one accessor (FIX.800 step 5, registry row `room.sky`).
 
-The game's owner is SkyRule (src/shared/map/sky_rule.gd, asked through RoomSky.sky_of()). Python cannot ask it, so it reads
+The game's owner is SkyRule (bake/rooms/sky_rule.gd, asked through SkyRule.on().sky()). Python cannot ask it, so it reads
 what the found run recorded of it: data/overlays/found.json `facts.sky`, the rule's sky by room key wherever it differs from
 what the terrain alone gives (bake/steps/found_tool.gd skies(), SkyRule.terrain_sky()). Every bake stage and tool that asks "is this
 room under a roof, under rock or open" asks sky_of() here, never a tuple of terrains of its own.

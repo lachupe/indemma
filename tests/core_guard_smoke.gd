@@ -116,10 +116,6 @@ func guards() -> void:
 	read_session(transport, link, 12347)
 	check(has(Protocol.MMAPPER_TERMINAL_OUTPUT, "The Prancing Pony"), "and MUME's bytes reach the terminal again")
 
-	# TtLanguage: its calls answer as before (each is guarded the same way; no input makes the reader throw).
-	if ClassDB.class_exists(&"TtLanguage"):
-		var said: Dictionary = ClassDB.class_call_static(&"TtLanguage", &"read", "#action {%1 hits} {flee}")
-		check((said.get("rules", []) as Array).size() == 1, "TtLanguage.read still reads a rule: %s" % [said])
 	link.close()
 	link.queue_free()
 	await process_frame

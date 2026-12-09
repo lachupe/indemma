@@ -14,7 +14,7 @@ Depends on: FEAT.200 (settlements; the palisade ring rule of 2026-11-06)
 
 ## Goal and scope
 
-The user, 2026-11-06, at In Front of a Palisade (12998): one palisade round the whole village, gates at its ways, no mixed edge. A palisaded settlement drawn as a miniature gets ONE ring of `urgent_palisade_run_village` on its footprint in the parent frame, with a gate where each way crosses it; its rooms draw no ring runs of their own. Paths: src/shared/map/map_presentation.gd (palisade_ring()), src/runtime/rooms/low_wall_run.gd, the miniature's shell (FEAT.200 S3).
+The user, 2026-11-06, at In Front of a Palisade (12998): one palisade round the whole village, gates at its ways, no mixed edge. A palisaded settlement drawn as a miniature gets ONE ring of `urgent_palisade_run_village` on its footprint in the parent frame, with a gate where each way crosses it; its rooms draw no ring runs of their own. Paths: bake/rooms/map_presentation.gd (palisade_ring()), src/runtime/rooms/low_wall_run.gd, the miniature's shell (FEAT.200 S3).
 
 ## Acceptance
 

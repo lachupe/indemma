@@ -30,17 +30,22 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [HERE]
+from bake import wall_kits  # noqa: E402
+
 OUT = os.path.join("data", "doorway_openings.json")
 STEP = 0.05                      # CaveKit.OPENING_STEP
 ARCH_SHARE = 0.8                 # the run at ARCH_AT of the height narrower than this share of the width: an arch
 ARCH_AT = 0.9
-# The doorway pieces: the packs' (KitFace.WAY_FILES in CaveRule.FAMILIES' packs) and every wall kit's (WallKitRule.KITS' gate files).
 # The leaf models (WallKitRule's own_leaf / named_leaves / TIMBER_GATE_LEAF / IRON_GATE_LEAF, and CaveKit.door_leaf(): the "door" node of the
 # worked-stone pack's gate-door): file under assets/ (no extension) -> the node measured ("" the whole model).
 LEAF_PATTERNS = ("wallkits/*/*leaf*.glb",)
 LEAF_NODES = {"dungeonkit/gate-door": "door"}
-PATTERNS = ("dungeonkit/gate.glb", "dungeonkit/gate-rock.glb", "cavekit/gate.glb", "cavekit/gate-rock.glb", "wallkits/*/gate*.glb",
-            "props/meshy-desolation-models/Ruin_Doorway_*.glb")      # a ruined kit's doorway from the desolation pack (WallKitRule.DESOLATION)
+KIT_PATTERNS = ("wallkits/*/gate*.glb", "props/meshy-desolation-models/Ruin_Doorway_*.glb")
+
+
+def patterns():
+    return tuple("%s/%s.glb" % (pack, file) for pack in wall_kits.packs().values() for file in wall_kits.way_files().values()) + KIT_PATTERNS
 
 
 def triangles(path, only=""):
@@ -173,7 +178,7 @@ def leaves(root=HERE):
 
 def table(root=HERE):
     out = {}
-    for pattern in PATTERNS:
+    for pattern in patterns():
         for path in sorted(glob.glob(os.path.join(root, "assets", pattern))):
             name = os.path.relpath(path, os.path.join(root, "assets"))[:-4]
             if "leaf" in os.path.basename(name):

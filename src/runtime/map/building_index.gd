@@ -1,0 +1,175 @@
+class_name BuildingIndex
+extends RefCounted
+
+
+var catalogue: MapCatalogue
+
+func configure(map_data: MapCatalogue) -> void:
+	catalogue = map_data
+
+func _held() -> Dictionary:
+	return catalogue.layout.buildings if catalogue != null and catalogue.layout != null else {}
+
+func key_of(id: String) -> String:
+	if catalogue == null or not catalogue.drawn(id):
+		return ""
+	return TypedRead.text(TypedRead.dict(_held(), "keys"), id)
+
+func building(key: String) -> Dictionary:
+	var held: Variant = TypedRead.dict(_held(), "clusters").get(key)
+	return held if held is Dictionary else {}
+
+func keys_among(ids: Array) -> Dictionary[String, bool]:
+	var result: Dictionary[String, bool] = {}
+	for id: Variant in ids:
+		var key: String = key_of(str(id))
+		if not key.is_empty():
+			result[key] = true
+	return result
+
+func occupied(cell: Vector3i, frame: StringName = MapLayout.WORLD) -> bool:
+	return not catalogue.layout.is_free(RectIndex.cell_rect(cell), frame, cell.z)
+
+func eave_reaches(beside: Vector3i, own: Array[Vector3i], frame: StringName = MapLayout.WORLD) -> bool:
+	if beside in own:
+		return true
+	if occupied(beside + Vector3i(0, 0, 1), frame):
+		return false
+	for room: String in catalogue.layout.taken_by(RectIndex.cell_rect(beside), frame, beside.z):
+		if BakedRooms.flag(catalogue, room, "stops_eave"):
+			return false
+	return true
+
+static func keeps_inside(map_data: MapCatalogue, id: String) -> bool:
+	if map_data == null or map_data.layout == null:
+		return false
+	var held: Dictionary = map_data.layout.buildings
+	var key: String = TypedRead.text(TypedRead.dict(held, "keys"), id)
+	var cluster: Dictionary = TypedRead.dict(TypedRead.dict(held, "clusters"), key)
+	return TypedRead.flag(TypedRead.dict(cluster, "roof"), "keeps_inside")
+
+static func ways_out(roof: Dictionary, from: Array) -> Array[Array]:
+	var found: Array[Array] = []
+	for way: Variant in roof.get("ways", []):
+		if from.has(TypedRead.arr_of(way)[0]):
+			found.append(way)
+	return found
+
+static func front_of(roof: Dictionary, from: Array) -> Array:
+	var best: Array = []
+	for way: Array in ways_out(roof, from):
+		if way[3] == true:
+			return way
+		if best.is_empty():
+			best = way
+	return best
+
+static func on_level(cluster: Dictionary, level: int, top: int = level, layout: MapLayout = null) -> Dictionary:
+	var part: Dictionary = level_part(cluster, level, top)
+	return part if layout == null or part.is_empty() else main_footprint(part, layout)
+
+static func footprint_groups(rects: Array[Rect2]) -> Array[Array]:
+	var groups: Array[Array] = []
+	var seen: Dictionary = {}
+	for first: int in range(rects.size()):
+		if seen.has(first):
+			continue
+		seen[first] = true
+		var group: Array = [first]
+		var queue: Array[int] = [first]
+		while not queue.is_empty():
+			var at: Rect2 = rects[queue.pop_back()].grow(MapLayout.RECT_EPSILON)
+			for j: int in range(rects.size()):
+				if not seen.has(j) and at.intersects(rects[j]):
+					seen[j] = true
+					group.append(j)
+					queue.append(j)
+		groups.append(group)
+	return groups
+
+static func main_footprint(cluster: Dictionary, layout: MapLayout) -> Dictionary:
+	var rects: Array[Rect2] = []
+	for room: Variant in cluster["rooms"]:
+		rects.append(layout.rect_of(str(room)))
+	var groups: Array[Array] = footprint_groups(rects)
+	if groups.size() < 2:
+		return cluster
+	var best: Array = groups[0]
+	var best_area: float = -1.0
+	for group: Array in groups:
+		var area: float = 0.0
+		for i: int in group:
+			area += rects[i].get_area()
+		if area > best_area + 0.000001:
+			best = group
+			best_area = area
+	best.sort()
+	var rooms: Array[String] = []
+	var cells: Array[Vector3i] = []
+	var eaves: Array = []
+	var capped: Array[bool] = []
+	var all_eaves: Array = cluster.get("eaves", [])
+	var all_capped: Array = cluster.get("capped", [])
+	for i: int in best:
+		rooms.append(str(cluster["rooms"][i]))
+		cells.append(cluster["cells"][i])
+		eaves.append(all_eaves[i] if i < all_eaves.size() else [true, true, true, true])
+		capped.append(i < all_capped.size() and TypedRead.flag_of(all_capped[i]))
+	var anchor: String = str(cluster["anchor"])
+	if not anchor in rooms:
+		anchor = rooms[0]
+		for room: String in rooms:
+			if int(room) < int(anchor):
+				anchor = room
+	var low := Vector3i.MAX
+	var high := Vector3i.MIN
+	for cell: Vector3i in cells:
+		low = low.min(cell)
+		high = high.max(cell)
+	var span: Vector3i = high - low
+	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
+		"house": cluster.get("house", {}), "roof": cluster.get("roof", {})}
+
+static func level_part(cluster: Dictionary, level: int, top: int) -> Dictionary:
+	if cluster.is_empty():
+		return {}
+	var rooms: Array[String] = []
+	var cells: Array[Vector3i] = []
+	var eaves: Array = []
+	var capped: Array[bool] = []
+	var all_eaves: Array = cluster.get("eaves", [])
+	var all_capped: Array = cluster.get("capped", [])
+	var same_caps: bool = true
+	for i: int in range(TypedRead.arr(cluster, "cells").size()):
+		var cell: Vector3i = cluster["cells"][i]
+		if cell.z != level:
+			continue
+		rooms.append(str(cluster["rooms"][i]))
+		cells.append(cell)
+		eaves.append(all_eaves[i] if i < all_eaves.size() else [true, true, true, true])
+		var was: bool = i < all_capped.size() and TypedRead.flag_of(all_capped[i])
+		var drawn_over: bool = was and level + 1 <= top
+		capped.append(drawn_over)
+		same_caps = same_caps and drawn_over == was
+	if rooms.is_empty():
+		return {}
+	if rooms.size() == TypedRead.arr(cluster, "rooms").size():
+		if same_caps:
+			return cluster
+		var uncovered: Dictionary = cluster.duplicate()
+		uncovered["capped"] = capped
+		return uncovered
+	var anchor: String = str(cluster["anchor"])
+	if not anchor in rooms:
+		anchor = rooms[0]
+		for room: String in rooms:
+			if int(room) < int(anchor):
+				anchor = room
+	var low := Vector3i.MAX
+	var high := Vector3i.MIN
+	for cell: Vector3i in cells:
+		low = low.min(cell)
+		high = high.max(cell)
+	var span: Vector3i = high - low
+	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
+		"house": cluster.get("house", {}), "roof": cluster.get("roof", {})}

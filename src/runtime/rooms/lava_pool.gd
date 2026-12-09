@@ -50,7 +50,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if catalogue == null or view.miniature or not catalogue.rooms.has(view.id) or RoomGroundFrame.ground_node(view).has_node(SHEET):
 		return false
 	var pool: bool = named(catalogue, view.id)
-	var spanned: bool = not pool and view.bridge and MapPresentation.over_lava(catalogue, view.id)
+	var spanned: bool = not pool and view.bridge and BakedRooms.flag(catalogue, view.id, "over_lava")
 	if not pool and not spanned:
 		return false
 	# Molten up to a side another room of lava lies across; crust at the others (the rim), and all of it under a bridge.
@@ -86,7 +86,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				surface.set_color(Color(heat, heat, heat, 1.0))
 				var at := Vector3(-half + Grid.SIZE * corner.x / cells, 0.0, -half + Grid.SIZE * corner.y / cells)
 				# On the floor as it is drawn: a pool between rooms on other heights has a floor that runs to theirs.
-				at.y = level + (0.0 if spanned else GroundHeight.in_room(view, at))
+				at.y = level + (0.0 if spanned else DrawnGround.in_room(view, at))
 				surface.add_vertex(at)
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHEET
@@ -94,13 +94,13 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	sheet.material_override = MaterialLibrary.shaded(LavaShader)
 	DrawReach.none(sheet)
 	# Its layer before it is in the tree (RenderLayers.UNDRAWN_LAYER says why).
-	if view.sky == RoomSky.UNDERGROUND:
+	if view.sky == BakedRooms.UNDERGROUND:
 		sheet.layers = RenderLayers.ROCK_LAYER
 	RoomGroundFrame.ground_node(view).add_child(sheet)
 	if not view.has_node(GLOW):
 		var light := OmniLight3D.new()
 		light.name = GLOW
-		light.position = Vector3(0.0, level + GLOW_HEIGHT + (0.0 if spanned else GroundHeight.in_room(view, Vector3.ZERO)), 0.0)
+		light.position = Vector3(0.0, level + GLOW_HEIGHT + (0.0 if spanned else DrawnGround.in_room(view, Vector3.ZERO)), 0.0)
 		light.light_color = GLOW_COLOR
 		light.omni_range = GLOW_RANGE
 		light.omni_attenuation = 1.1

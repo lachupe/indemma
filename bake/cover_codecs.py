@@ -1,6 +1,6 @@
 """The land cover's byte codecs and kind tables, named once (FEAT.288, design land-cover-render-2026-11-15 sections 4, 5, 6, 8, 9): what
 the bytes of cover.bin mean (the road surface and condition included, FEAT.248), and what each cover kind and road surface draws as. Every Python writer and reader imports these
-names; the client's GDScript (src/shared/map/cover_codecs.gd) and the land shader's include (src/runtime/world/shaders/cover_codecs.gdshaderinc)
+names; the client's GDScript (src/runtime/map/cover_codecs.gd) and the land shader's include (src/runtime/world/shaders/cover_codecs.gdshaderinc)
 are generated from this file by tools/gen_cover_codecs.py, and tests/test_cover_codecs.py regenerates both and compares them (as
 bake/land_codecs.py is held).
 

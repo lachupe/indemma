@@ -246,7 +246,7 @@ verifier judges the pictures at night or when asked. NO SLOT is incomplete, neve
   scratch run over the map's names and descriptions (2026-11-19, upper bound, regexes to be tightened in the vocab file).
 - Existing code read: bake/cover_codecs.py STATE_ROWS, bake/cover_stage.py NEVER_LENT, bake/road_surfaces.py,
   bake/side_bodies.py lay_ruin, bake/coarse_bodies.py WORDS["ruin"], bake/building_fronts.py TOWER_PICKS,
-  bake/instance_rules.py STATES, src/shared/map/wall_kit_rule.gd STATE_KITS, src/runtime/rooms/room_borders.gd in_ruins,
+  bake/instance_rules.py STATES, bake/rooms/wall_kit_rule.gd STATE_KITS, src/runtime/rooms/room_borders.gd in_ruins,
   src/runtime/rooms/piece_placer.gd (place(area, clear, row, amount, seed)).
 - The user's standing rules this follows: one source and the old path deleted (principle 1); tests guard rules, not map
   state (2); pictures before tests (11-16); bake decides the look, the game only states (11-09); never drop a read row

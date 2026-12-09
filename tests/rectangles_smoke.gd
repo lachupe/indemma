@@ -445,8 +445,8 @@ func made_up_spaces() -> void:
 	var overlay := MapOverlay.new()
 	# The made-up map's own file alone: the shipped layers key the world's rooms (`mm:3` is a room of the Blue Mountains), not
 	# these made-up ones (FIX.915; the shipped layers binding on a made-up map is FIX.941).
-	check(OverlayIO.load_files(overlay, [overlay_path], map), "The made-up overlay loads: " + overlay.error)
-	map.layout.apply_spaces(overlay.spaces())
+	check(OverlayMerge.load_files(overlay, [overlay_path], map), "The made-up overlay loads: " + overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	check(map.layout.space_of("30") != MapLayout.WORLD and map.layout.realised("30"), "The house is a space of its own, drawn in the world")
 	all_agree(map.layout, map.rooms.keys(), "made-up, spaces")
 
@@ -482,9 +482,9 @@ func made_up_sizes() -> void:
 	scratch.append(overlay_path)
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(file)) == OK, "The sized overlay is written")
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [overlay_path], map), "The sized overlay loads (its own file alone, as above): " + overlay.error)
+	check(OverlayMerge.load_files(overlay, [overlay_path], map), "The sized overlay loads (its own file alone, as above): " + overlay.error)
 	var layout: MapLayout = map.layout
-	layout.apply_spaces(overlay.spaces(), null, positions)
+	LayoutSpaces.apply_spaces(layout, overlay.spaces(), null, positions)
 	check(layout.size_of("11") == Vector2i(1, 3) and layout.size_of("8") == Vector2i(2, 1), "Rooms 11 and 8 are sized")
 	check(layout.cell_of("50") == Vector3i(6, -1, 0), "Room 50 is moved by hand: %s" % layout.cell_of("50"))
 	check(RectIndex.authored_rect(layout, "60").size == Vector2(2, 2) and layout.space_of("60") == &"cottage:sized",
@@ -541,7 +541,7 @@ func floats() -> void:
 		"41": {"at": [30, 0, 0]},
 	}
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, positions)
+	LayoutSpaces.apply_spaces(layout, {}, null, positions)
 	LayoutLand.apply_elevation(layout, {"heights": {"41": Grid.LEVEL_HEIGHT}})
 	check(layout.rect_of("1") == Rect2(-0.5, -0.5, 1, 2) and layout.cell_of("1") == Vector3i(0, 0, 0) and layout.centre_of("1") == Vector2(0, 0.5),
 		"A room of 1 by 2 centred at (0, 0.5) covers its cell and the one north: %s %s" % [layout.rect_of("1"), layout.cell_of("1")])
@@ -612,13 +612,13 @@ func converted() -> void:
 		"3": {"size": {"cells": [3, 1]}},
 		"4": {"position": {"at": [12, 12, 0], "was": [9, 9, 0]}}}, "spaces": {}}))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [path], map), "The schema-2 file loads: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, [path], map), "The schema-2 file loads: " + overlay.error)
 	var entry: Dictionary = overlay.room_entry("1")
 	check(OverlayIO.same(entry["position"]["at"], [10.5, 1, 0]) and OverlayIO.same(overlay.room_entry("4")["position"]["at"], [12, 12, 0])
 		and str(overlay.room_entry("3")["size"].get("grow", "")) == "ne",
 		"its sized room's at is the centre, the unsized one's as it was, the size alone grows from the cell: %s %s" % [entry, overlay.room_entry("3")])
 	var layout: MapLayout = map.layout
-	layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	check(layout.rect_of("1") == Rect2(9.5, -0.5, 2, 3) and layout.cell_of("1") == Vector3i(10, 1, 0) and layout.rect_of("3") == Rect2(4.5, 4.5, 3, 1)
 		and layout.cell_of("3") == Vector3i(6, 5, 0) and layout.rect_of("4") == Rect2(11.5, 11.5, 1, 1),
 		"the rectangles are where schema 2 drew them: %s %s %s %s" % [layout.rect_of("1"), layout.cell_of("1"), layout.rect_of("3"), layout.rect_of("4")])
@@ -633,11 +633,11 @@ func converted() -> void:
 	check(written is Dictionary and int(written["schema"]) == OverlaySchema.SCHEMA and centres.size() == 1 and OverlayIO.same(centres[0], [10.5, 1, 0]),
 		"as the current schema, the centre written: %s" % [written])
 	var reread := MapOverlay.new()
-	check(OverlayIO.load_files(reread, [again], map), "The schema-3 file loads: " + reread.error)
+	check(OverlayMerge.load_files(reread, [again], map), "The schema-3 file loads: " + reread.error)
 	var second := MapCatalogue.new()
 	for id: String in ["1", "2", "3", "4"]:
 		second.index_room(map.rooms[id].duplicate(true))
-	second.layout.apply_spaces(reread.spaces(), null, reread.room_positions())
+	LayoutSpaces.apply_spaces(second.layout, reread.spaces(), null, OverlayPositions.room_positions(reread))
 	check(second.layout.rect_of("1") == layout.rect_of("1") and second.layout.rect_of("3") == layout.rect_of("3") and second.layout.rect_of("4") == layout.rect_of("4"),
 		"and read again it gives the same rectangles: %s %s" % [second.layout.rect_of("1"), second.layout.rect_of("3")])
 
@@ -656,7 +656,7 @@ func real_map(map_path: String) -> void:
 	# The layout again, three times, with the rules kept: what laying out costs with the index.
 	var totals: Array[float] = []
 	for attempt: int in range(3):
-		layout.apply_spaces(overlay.spaces(), loaded["rules"], overlay.room_positions())
+		LayoutSpaces.apply_spaces(layout, overlay.spaces(), loaded["rules"], OverlayPositions.room_positions(overlay))
 		totals.append(float(layout.apply_ms.get("total", 0.0)))
 	print("Rectangles smoke: laid out again in %s ms (total)" % [totals])
 	var every: Array = catalogue.rooms.keys()

@@ -13,7 +13,7 @@ static func build_town(view: MapRoomView) -> void:
 	if not TownKit.available() or not view.terrain in ["CITY", "INDOORS"] or view.bridge:
 		return
 	# A town's room of natural ground (MapPresentation.natural_city(), MAPEDIT.37: Rocky Crag 1619) has no street's houses or props.
-	if view._catalogue != null and MapPresentation.natural_city(view._catalogue, view.id):
+	if view._catalogue != null and BakedRooms.flag(view._catalogue, view.id, "natural_city"):
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.id + ":town").hash()
@@ -63,7 +63,7 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 		node.scale = Vector3.ONE * scale
 		node.rotation = Vector3(0.0, TownKit.facing(piece) + rng.randf_range(0.0, TAU), 0.0)
 		# On the ground there, which slopes towards a side where a room beside is raised.
-		node.position = grounded(view, mesh, node.basis, point) + Vector3.UP * GroundHeight.in_room(view, point)
+		node.position = grounded(view, mesh, node.basis, point) + Vector3.UP * DrawnGround.in_room(view, point)
 		node.set_meta("decorative", true)
 		things.add_child(node)
 

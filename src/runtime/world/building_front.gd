@@ -8,8 +8,7 @@ extends RefCounted
 ## given: no footprint of the layout's, no centring in a cell, no move off water, no foot raised just for it (the user, 2026-11-12, at End
 ## of the Worn Trail 87: "the tower is exactly this room's east exit, so its entrance must stand at the room's east side line").
 
-## The land stage's file (bake/mouth_land.py SEATS); the fronts are its `buildings`.
-const SEATS: String = "mouth_seats.json"
+const SEATS: String = CaveMouth.SEATS
 ## The icon's meta that says it stands where the bake put it (ModelFooting.seat() reads it).
 const META: StringName = &"front_stand"
 
@@ -21,8 +20,8 @@ const META: StringName = &"front_stand"
 const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "gate", "inside", "laid", "model", "no_ground", "on_water", "piece", "tall",
 	"width", "with"]
 
-static func of(way: Dictionary) -> Dictionary:
-	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
+static func of(catalogue: MapCatalogue, way: Dictionary) -> Dictionary:
+	var seats: Variant = CaveMouth.seats_of(catalogue)
 	if not seats is Dictionary:
 		return {}
 	var found: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))])
@@ -32,7 +31,7 @@ static func of(way: Dictionary) -> Dictionary:
 ## gave the place a model, the bake's model, no taller than its `tall`.
 static func shown_of(shown: Dictionary, front: Dictionary) -> Dictionary:
 	var out: Dictionary = shown.duplicate()
-	out["front_fit"] = LayoutPlacement.spot_fit(Vector2.ZERO, Vector2(float(front["width"]), float(front["depth"])), 0.0)
+	out["front_fit"] = SpaceSchema.spot_fit(Vector2.ZERO, Vector2(float(front["width"]), float(front["depth"])), 0.0)
 	out[PortalIcon.INSIDE_ROW] = bool(front.get("inside", false))   # PortalIcon: inside its room no rough cabin, no heap of rock behind it (FIX.539)
 	var piece: String = str(front.get("model", ""))
 	if piece.is_empty() and front.has("tall"):
@@ -45,17 +44,17 @@ static func shown_of(shown: Dictionary, front: Dictionary) -> Dictionary:
 
 ## The piece the bake picked for the way `way` ({"room", "dir"}) from its look (the seats file's `entrances`, bake/entrance_fronts.py table(): a
 ## row or none, a cave's door, a small room's), "" where it picked none or the file is absent.
-static func entrance_of(way: Dictionary) -> String:
-	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
+static func entrance_of(catalogue: MapCatalogue, way: Dictionary) -> String:
+	var seats: Variant = CaveMouth.seats_of(catalogue)
 	if not seats is Dictionary:
 		return ""
 	return str(((seats as Dictionary).get("entrances", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], ""))
 
 ## `shown` with the way's piece (`entrance`, PortalIcon.build_entrance() draws it) where a hand gave the place no model and it is no stair's head.
-static func with_entrance(shown: Dictionary, way: Dictionary) -> Dictionary:
+static func with_entrance(catalogue: MapCatalogue, shown: Dictionary, way: Dictionary) -> Dictionary:
 	if shown.has("model") or shown.has("stairwell") or shown.has(PortalIcon.ENTRANCE_PIECE):
 		return shown
-	var piece: String = entrance_of(way)
+	var piece: String = entrance_of(catalogue, way)
 	if piece.is_empty() or not ResourceLoader.exists(NatureKit.path_of(piece)):
 		return shown
 	var out: Dictionary = shown.duplicate()
@@ -163,7 +162,7 @@ static func add_gate(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) 
 ## front (`with`, ADR 0163).
 static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3i, ground_too: bool) -> bool:
 	var scaled: bool = root.catalogue.layout.scale_of(root.outside_room()) < 0.999 if not root.outside_room().is_empty() else false
-	var front: Dictionary = {} if shown.has("stairwell") or scaled else of(root.entry)
+	var front: Dictionary = {} if shown.has("stairwell") or scaled else of(root.catalogue, root.entry)
 	if front.is_empty():
 		return false
 	if not CaveMouth.front_no_ground(front).is_empty():
@@ -181,23 +180,23 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	root.add_icon(shown_of(shown, front))
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
-		if SpaceNesting.house_model(root.catalogue.layout, StringName(str(root.space))):
-			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")))
+		if SpaceRead.house_model(root.catalogue.layout, StringName(str(root.space))):
+			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")), root.icon.drop_piece)
 		return true
 	root.remove_child(root.icon)
 	root.icon.free()
 	root.icon = null
 	return false
 
-## Whether the way in `root` draws is a gate of the land's own course (the bake's piece DoorLook.PIECE_COURSE, FIX.569: a place drawn as a
+## Whether the way in `root` draws is a gate of the land's own course (the bake's piece BakedEdges.PIECE_COURSE, FIX.569: a place drawn as a
 ## gate only by the field gate it is entered through): no gate model stands there, the side's fence or hedge hangs the gate (SidePieces), the
 ## place's hut behind it (course_shown()).
 static func in_course(root: LocalSpaceRoot) -> bool:
 	if root.catalogue == null:
 		return false
 	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
-	var portal: Dictionary = EdgeWays.portal_on(root.catalogue, root.overlay, str(way.get("room", "")), str(way.get("dir", "")), null, str(root.record.get("id", "")))
-	return str(portal.get("piece", "")) == DoorLook.PIECE_COURSE
+	var portal: Dictionary = BakedEdges.portal_on(root.catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(root.record.get("id", "")))
+	return str(portal.get("piece", "")) == BakedEdges.PIECE_COURSE
 
 ## The record a course gate's place is drawn from (in_course(), FIX.569; the user, 2026-11-27, at Birch Gate 10332: "no gate at all, no model for
 ## the village"): its own small building, the hut of the bake's row (bake/building_fronts.py COURSE_GAP past the line, behind the course and its
@@ -233,8 +232,8 @@ static func dial_class_of(root: LocalSpaceRoot) -> int:
 		return DistanceDial.OFF
 	var outside: String = root.outside_room()
 	var scaled: bool = not outside.is_empty() and root.catalogue.layout.scale_of(outside) < 0.999
-	var front: Dictionary = of(root.entry)
-	return dial_class(str(front.get("piece", "")), SpaceNesting.house_model(root.catalogue.layout, root.space), root.icon.earthen, scaled)
+	var front: Dictionary = of(root.catalogue, root.entry)
+	return dial_class(str(front.get("piece", "")), SpaceRead.house_model(root.catalogue.layout, root.space), root.icon.earthen, scaled)
 
 ## Puts `root`'s model on the dial where dial_class_of() says it is a STRUCTURE: its transform as stood and its door's foot, the middle
 ## of its front (-Z, PortalIcon.place_model()) at its base, which the land laid to the door's floor meets at every size.

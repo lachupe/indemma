@@ -1,11 +1,14 @@
 ---
 id: "PERF.63"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "0aa777e74a0a 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.63 — Link quality ping stutters the game every 5 s (250-390 ms frames from session.link_quality)

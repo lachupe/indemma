@@ -71,19 +71,17 @@ func run() -> void:
 	print("Relief capture: %d of the layer's %d rooms on the map; pictured %s" % [scales.size(), given.size(), views])
 	for view: Dictionary in views:
 		await take(view, "before")
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(candidate, HeadlessWorld.stack([]), app.catalogue, true):
-		push_error(candidate.error)
+	var folder: String = BakedFixture.folder_for("relief")
+	var why: String = BakedFixture.bake(map_path, HeadlessWorld.argument("relief"), folder)
+	if not why.is_empty():
+		push_error(why)
 		quit(1)
 		return
-	var rooms: Dictionary = candidate.data.get("rooms", {})
-	for id: String in scales:
-		if not rooms.has(id):
-			rooms[id] = {}
-		(rooms[id] as Dictionary)["relief_scale"] = scales[id]
-	candidate.data["rooms"] = rooms
-	app.document.adopt_overlay(candidate, Callable(), true)
+	await BakedFixture.within(folder, take_after.bind(map_path, views))
+
+func take_after(map_path: String, views: Array[Dictionary]) -> void:
+	app.startup_watch.begin_load(map_path, HeadlessWorld.argument("relief"))
+	while app.loading: await process_frame
 	await settle()
 	for view: Dictionary in views:
 		print("  %s drawn at %.2f, its neighbour %s at %.2f" % [view["room"], app.window.drawn_scale(view["room"]), view["next"],

@@ -45,7 +45,7 @@ func run() -> void:
 	var ground := GroundHeight.new()
 	var surface := WorldSurfaceScript.new()
 	surface.banks = {"10": {"e": "cut"}, "20": {"s": "bar"}}
-	ground.surface = surface
+	ground.land.surface = surface
 	layout.ground = ground
 	check(MapPresentation.river_bank(layout, "10", Grid.SIDES.find("east"), []) == "cut", "a land room's own record: its east side a cut bank")
 	check(MapPresentation.river_bank(layout, "11", Grid.SIDES.find("west"), ["10"]) == "cut",

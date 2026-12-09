@@ -13,7 +13,7 @@ owner: "unassigned"
 
 Complete the Numenorean wall kit, which today has only a straight wall and a wall with a doorway, so corners, ends and long lanes repeat one panel (403 walled Numenorean rooms as places spread; examples 3769 Courtyard of Fornost, 104206 Arnor Lane, 11546 NW Corner of the Wall in Tharbad, 5086). Pieces (model list row 7): corner, pillar in three parts (foot, shaft, head), wall with pilaster, wall with blind arch, weathered wall, and a door leaf.
 Models: corner, pillar, pilaster, blind arch and weathered wall are new pieces in the approved first batch (Model generation on the desktop; existing p1 corner and Amon Sul ring wall would need scaling, which the user ruled out). The door leaf is a retexture of openings-door-leaf-planks: NOT approved yet, needs the user's yes (10 credits); until then the plain leaf stays.
-Owned: data/props/meshy_kits/ (the Numenorean kit), src/shared/map/wall_kit_rule.gd only where the kit's module list lives (stay clear of CULTURE_KITS/PLACE_KITS, which feat/builder-kits owns), bake/side_kits.py if corners need a slot.
+Owned: data/props/meshy_kits/ (the Numenorean kit), bake/rooms/wall_kit_rule.gd only where the kit's module list lives (stay clear of CULTURE_KITS/PLACE_KITS, which feat/builder-kits owns), bake/side_kits.py if corners need a slot.
 
 ## Acceptance
 

@@ -6,7 +6,7 @@ The ask: on a closed side it must be clear that there is NO WAY in this directio
 
 ## 1. Cases (besides rock) and where they fail
 
-Closed side = no exit that way. With a room across (counts of sides, map XML): FIELD 4,010, FOREST 3,242, ROAD 791, BRUSH 695 (all "hedge" kind: 8,738), WATER 838, SHALLOW 280, RAPIDS 18 (rock/water kind: 1,136). Another 2,399 FIELD, 1,612 FOREST, 514 ROAD, 194 BRUSH, 599 WATER, 235 SHALLOW sides have nothing across (world edge, drawn as the same band). Kind picked by `MapPresentation.closed_kind` (src/shared/map/map_presentation.gd:933): hedge for everything not rock or stone.
+Closed side = no exit that way. With a room across (counts of sides, map XML): FIELD 4,010, FOREST 3,242, ROAD 791, BRUSH 695 (all "hedge" kind: 8,738), WATER 838, SHALLOW 280, RAPIDS 18 (rock/water kind: 1,136). Another 2,399 FIELD, 1,612 FOREST, 514 ROAD, 194 BRUSH, 599 WATER, 235 SHALLOW sides have nothing across (world edge, drawn as the same band). Kind picked by `MapPresentation.closed_kind` (bake/rooms/map_presentation.gd:933): hedge for everything not rock or stone.
 
 | # | Case | Code (file:line) | Trigger | Models, size, spacing | Count | Fails |
 |---|------|------------------|---------|----------------------|-------|-------|

@@ -5,7 +5,7 @@ extends "res://tools/lib/tool_base.gd"
 # .spaces_index()), with how far the land drawn over its claimed cells (a grid a quarter of a cell apart) stands over its
 # entrance's floor. Cut where it stood far over, the land opened into a hole with the miniature down in it (the Troll Cave
 # 8564 under High Ledge 8604, made an instance by hand). Prints one line a space past --gap= (default 2.0 units), whether the
-# land is now left whole over it (GroundEdges.under_land()), and the totals; --out= writes JSON.
+# land is now left whole over it (FootRead.under_land()), and the totals; --out= writes JSON.
 # Headless.
 #
 #   ./run.sh --headless --script res://tools/miniature_surface_probe.gd -- --map=$(tools/store_paths.py map) [--gap=2.0] [--out=FILE]
@@ -31,7 +31,7 @@ func run() -> void:
 	var found: Array = []
 	var spaces: int = 0
 	var cut: int = 0
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var cells_of: Dictionary[StringName, Array] = {}
 	for cell: Vector3i in claims:
 		if cell.z == 0:
@@ -39,7 +39,7 @@ func run() -> void:
 			if not cells_of.has(owner):
 				cells_of[owner] = []
 			cells_of[owner].append(cell)
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if not layout.miniature_space(id) or StringName(str(record.get("parent", MapLayout.WORLD))) != MapLayout.WORLD:
 			continue
@@ -58,13 +58,13 @@ func run() -> void:
 					var land: float = ground.land_at_point((cell.x - 0.5 + i * 0.25) * Grid.SIZE, -(cell.y - 0.5 + j * 0.25) * Grid.SIZE)
 					highest = maxf(highest, land)
 					lowest = minf(lowest, land)
-		var over: float = highest - TerrainFacts.LAND_UNDER - top
-		var members: Array[String] = SpaceNesting.members_of(layout, id)
-		var entry: Dictionary = {"space": str(id), "anchor": SpaceEntries.front_room(record), "rooms": members.size(),
+		var over: float = highest - ReliefMaths.LAND_UNDER - top
+		var members: Array[String] = SpaceRead.members_of(layout, id)
+		var entry: Dictionary = {"space": str(id), "anchor": SpaceSchema.front_room(record), "rooms": members.size(),
 			"first": members[0] if not members.is_empty() else "", "cells": (cells_of[id] as Array).map(func(c: Vector3i) -> Array: return [c.x, c.y]),
 			"entrance_floor": snappedf(top, 0.1), "land_high": snappedf(highest, 0.1), "land_low": snappedf(lowest, 0.1),
-			"over": snappedf(over, 0.1), "under": snappedf(top - (lowest - TerrainFacts.LAND_UNDER), 0.1),
-			"left_whole": GroundEdges.under_land(layout, id, cells_of[id])}
+			"over": snappedf(over, 0.1), "under": snappedf(top - (lowest - ReliefMaths.LAND_UNDER), 0.1),
+			"left_whole": FootRead.under_land(layout, id, cells_of[id])}
 		if over > gap:
 			found.append(entry)
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["over"]) > float(b["over"]))

@@ -32,7 +32,7 @@ func pieces_of(holder: Node3D, among: Array[String]) -> PackedStringArray:
 func stood(kind: String, appearance: String, at: Vector3 = Vector3.ZERO) -> Node3D:
 	var group := Node3D.new()
 	root.add_child(group)
-	return MapProps.place(group, RoomProps.kinds()[kind], appearance, {"position": at, "yaw": 0.0}, null)
+	return MapProps.place(group, PropNames.kinds()[kind], appearance, {"position": at, "yaw": 0.0}, null)
 
 func run() -> void:
 	if not NatureKit.available() or NatureKit.mesh("single_pickaxe_dwarven") == null:
@@ -56,8 +56,8 @@ func run() -> void:
 				check(not holder.find_children("*", "RoomObjectView", true, false).is_empty(), "and its built rack stays (%s)" % appearance)
 			holder.get_parent().free()
 		check(int(counts[""]) == int(counts["dwarven"]), "%s draws as many pieces in either look: %s" % [kind, str(counts)])
-	check(PropLooks.culture_appearance(RoomProps.kinds()["mineworks"], "", "dwarven") == "dwarven"
-		and PropLooks.culture_appearance(RoomProps.kinds()["mineworks"], "", "") == "", "a dwarven room's mine works are in the dwarven look")
+	check(PropLooks.culture_appearance(PropNames.kinds()["mineworks"], "", "dwarven") == "dwarven"
+		and PropLooks.culture_appearance(PropNames.kinds()["mineworks"], "", "") == "", "a dwarven room's mine works are in the dwarven look")
 
 	# The hearth: the model, and the built fire in its firebox.
 	var hearth: Node3D = stood("hearth", "")
@@ -155,7 +155,7 @@ func check_put_to_use() -> void:
 	var trough_box: AABB = box_of(trough)
 	check(trough_box.size.x > 1.5 and trough_box.size.x < 1.8 and trough_box.size.z < 1.1 and trough_box.size.y > 0.35 and trough_box.size.y < 0.65,
 		"about 1.6 long along the wall, under 1.1 deep, about half a metre high: %s" % str(trough_box.size))
-	check(trough_box.size.x * 0.5 <= float(RoomProps.kinds()["trough"]["footprint"]) + 0.01, "within the kind's footprint")
+	check(trough_box.size.x * 0.5 <= float(PropNames.kinds()["trough"]["footprint"]) + 0.01, "within the kind's footprint")
 	trough.get_parent().free()
 
 	# The lectern: the great book on its stand, under a reader's eyes, squared to the wall.
@@ -202,22 +202,22 @@ func check_put_to_use() -> void:
 	# The any-lists: the kit items added to kinds that had models already.
 	for row: Array in [["crate", 0, "arcane_crates_pair"], ["bones", 0, "dungeon_rib_bones_b"], ["ruins", 2, "decor_pedestal_mossy"],
 			["graves", 1, "temple_headstone_rubble"]]:
-		var piece: Dictionary = RoomProps.kinds()[row[0]]["pieces"][row[1]]
+		var piece: Dictionary = PropNames.kinds()[row[0]]["pieces"][row[1]]
 		check(row[2] in (piece.get("any", []) as Array) and NatureKit.mesh(row[2]) != null,
 			"%s's piece %d may be %s" % [row[0], row[1], row[2]])
 	# A grave's three stones: the first and the last stay headstones, so no grave is three steles.
-	var graves: Array = RoomProps.kinds()["graves"]["pieces"]
+	var graves: Array = PropNames.kinds()["graves"]["pieces"]
 	check(not graves[0].has("any") and not graves[2].has("any"), "only the middle stone of a grave may be the stele")
 	# Crates stay within the kind's widest, the joined pair too.
-	var pair: MeshInstance3D = MapProps.kit_piece(RoomProps.kinds()["crate"]["pieces"][0].merged({"piece": "arcane_crates_pair"}, true), null)
+	var pair: MeshInstance3D = MapProps.kit_piece(PropNames.kinds()["crate"]["pieces"][0].merged({"piece": "arcane_crates_pair"}, true), null)
 	var pair_box: AABB = pair.transform * pair.mesh.get_aabb()
 	check(maxf(pair_box.size.x, pair_box.size.z) <= 0.92, "the pair of crates is held to 0.9 across: %s" % str(pair_box.size))
 	pair.free()
 	# Chests likewise within their kind's footprint (FIX.86): the iron-bound crate among them stood 1.31 across.
-	for model: String in (RoomProps.kinds()["chest"]["pieces"][0]["any"] as Array):
+	for model: String in (PropNames.kinds()["chest"]["pieces"][0]["any"] as Array):
 		if NatureKit.mesh(model) == null:
 			continue
-		var chest: MeshInstance3D = MapProps.kit_piece(RoomProps.kinds()["chest"]["pieces"][0].merged({"piece": model}, true), null)
+		var chest: MeshInstance3D = MapProps.kit_piece(PropNames.kinds()["chest"]["pieces"][0].merged({"piece": model}, true), null)
 		var chest_box: AABB = chest.transform * chest.mesh.get_aabb()
 		check(maxf(chest_box.size.x, chest_box.size.z) <= 1.02, "a chest (%s) is held to 1.0 across: %s" % [model, str(chest_box.size)])
 		chest.free()
@@ -306,7 +306,7 @@ func check_from_images() -> void:
 	pews.get_parent().free()
 	# The smithy's and the landing's barrel: the barrel kind's models, not the built one.
 	var barrels: Array[String] = []
-	barrels.assign(RoomProps.kinds()["barrel"]["pieces"][0]["any"])
+	barrels.assign(PropNames.kinds()["barrel"]["pieces"][0]["any"])
 	for kind: String in ["smithy", "landing"]:
 		var holder: Node3D = stood(kind, "")
 		check(pieces_of(holder, barrels).size() == 1 and holder.find_children("*", "RoomObjectView", true, false).is_empty(), "A %s's barrel is a barrel model" % kind)
@@ -343,7 +343,7 @@ func check_first_props() -> void:
 		models.assign(row[1])
 		check(pieces_of(prop, models).size() == 1 and prop.find_children("*", "RoomObjectView", true, false).is_empty(), "The %s is its model alone" % row[0])
 		check(absf(box_of(prop).size.y - float(row[2])) < 0.03, "%.2f tall: %s" % [row[2], str(box_of(prop).size)])
-		check(maxf(box_of(prop).size.x, box_of(prop).size.z) * 0.5 <= float(RoomProps.kinds()[row[0]]["footprint"]) + 0.15, "within its footprint: %s" % str(box_of(prop).size))
+		check(maxf(box_of(prop).size.x, box_of(prop).size.z) * 0.5 <= float(PropNames.kinds()[row[0]]["footprint"]) + 0.15, "within its footprint: %s" % str(box_of(prop).size))
 		prop.get_parent().free()
 	var bed: Node3D = stood("bed", "")
 	var bed_box: AABB = box_of(bed)
@@ -371,21 +371,21 @@ func check_batch_three() -> void:
 		well.get_parent().free()
 	check(wells.size() == 3, "A well is one of three: %s" % str(wells.keys()))
 	for row: Array in [["cart", 0, "single_cart_weathered"], ["table", 0, "single_table_plank_stools"]]:
-		var piece: Dictionary = RoomProps.kinds()[row[0]]["pieces"][row[1]]
+		var piece: Dictionary = PropNames.kinds()[row[0]]["pieces"][row[1]]
 		check(row[2] in (piece.get("any", []) as Array) and NatureKit.mesh(row[2]) != null, "%s may be %s" % [row[0], row[2]])
 	# The arch of slabs is NOT an archway: at the kind's height its opening is under 0.9 wide below head height (0.67
 	# as measured here), too tight for a figure, so it stays an installed piece without a kind.
-	var arch: MeshInstance3D = MapProps.kit_piece(RoomProps.kinds()["archway"]["pieces"][0].merged({"piece": "single_archway_mossy_slabs"}, true), null)
+	var arch: MeshInstance3D = MapProps.kit_piece(PropNames.kinds()["archway"]["pieces"][0].merged({"piece": "single_archway_mossy_slabs"}, true), null)
 	var narrowest: float = INF
 	for surface: int in range(arch.mesh.get_surface_count()):
 		for vertex: Vector3 in arch.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
 			var at: Vector3 = arch.transform * vertex
 			if at.y > 0.3 and at.y < 1.9 and absf(at.x - (arch.transform * arch.mesh.get_aabb().get_center()).x) < 1.0:
 				narrowest = minf(narrowest, absf(at.x - (arch.transform * arch.mesh.get_aabb().get_center()).x))
-	check(narrowest * 2.0 < 0.9 and not "single_archway_mossy_slabs" in (RoomProps.kinds()["archway"]["pieces"][0].get("any", []) as Array),
+	check(narrowest * 2.0 < 0.9 and not "single_archway_mossy_slabs" in (PropNames.kinds()["archway"]["pieces"][0].get("any", []) as Array),
 		"The arch of mossy slabs is too tight to walk through (%.2f) and is no archway's model" % (narrowest * 2.0))
 	arch.free()
-	check(not (RoomProps.kinds()["archway"]["appearances"]["worked"] as Dictionary).has("any"), "and it is no town's (worked) archway")
+	check(not (PropNames.kinds()["archway"]["appearances"]["worked"] as Dictionary).has("any"), "and it is no town's (worked) archway")
 	for kind: String in ["mineworks", "tool_rack"]:
 		var orcish: Node3D = stood(kind, "orcish")
 		check(pieces_of(orcish, ["single_pickaxe_stone"]).size() == 1 and pieces_of(orcish, ["single_pickaxe_dwarven"]).is_empty(), "An orcs' %s stands the stone pick" % kind)
@@ -482,7 +482,7 @@ func check_memorials(map_path: String) -> void:
 		return
 	var map: MapCatalogue = result.catalogue
 	var overlay: MapOverlay = result.overlay
-	var waiting: Dictionary = RoomProps.kinds()["statue"]["facets"]["rooms"]
+	var waiting: Dictionary = PropNames.kinds()["statue"]["facets"]["rooms"]
 	for id: String in MEMORIALS:
 		var want: Dictionary = MEMORIALS[id]
 		var label: String = "%s (%s)" % [id, map.rooms[id].get("name", "")]
@@ -505,7 +505,7 @@ func check_memorials(map_path: String) -> void:
 		# one of them, picked by its room and place (PropLooks.any_piece()).
 		var models: Array[String] = [str(want["model"])]
 		var prop: PackedStringArray = str(want["prop"]).split(":")
-		var look: Dictionary = (RoomProps.kinds()[prop[0]].get("appearances", {}) as Dictionary).get(prop[1], {})
+		var look: Dictionary = (PropNames.kinds()[prop[0]].get("appearances", {}) as Dictionary).get(prop[1], {})
 		if look.get("any") is Array and str(want["model"]) in look["any"]:
 			models.assign(look["any"])
 		for holder: Node3D in found:
@@ -513,7 +513,7 @@ func check_memorials(map_path: String) -> void:
 			var box: AABB = holder.transform * box_of(holder)
 			tallest = maxf(tallest, box.size.y)
 			# On the floor under it: a room of the cave shell stands its props on the shell's own floor (CaveRoomField), which rolls.
-			var ground: float = GroundHeight.in_room(view, holder.position) if CaveRoomField.of(view) != null else 0.0
+			var ground: float = DrawnGround.in_room(view, holder.position) if CaveRoomField.of(view) != null else 0.0
 			check(absf(box.position.y - ground) < 0.12, "%s stands on the ground: %.2f over its floor at %.2f" % [label, box.position.y - ground, ground])
 			check(box.position.x > -8.0 and box.end.x < 8.0 and box.position.z > -8.0 and box.end.z < 8.0, "%s stands inside its room: %s to %s" % [label, str(box.position), str(box.end)])
 			if want.has("on"):
@@ -549,7 +549,7 @@ func check_memorials(map_path: String) -> void:
 	for id: String in MEMORIAL_VIEWS:
 		var seen: int = 0
 		for name: String in overlay.room_props(map, id):
-			seen += int(RoomProps.kind_of(name) == "statue")
+			seen += int(PropNames.kind_of(name) == "statue")
 		check(seen == 0 and not waiting.has(OverlayKeys.stable_key(map, id)), "%s (%s) only sees the statue beside it and holds none: %d" % [id, map.rooms[id].get("name", ""), seen])
 	# One raised vault over the hall: its nine rooms stand at one height, edge and form (since FEAT.18's step 2 a hall's
 	# rooms stand at the hall's height whatever stands over one of them), and that crown is over the bearer's slab.
@@ -606,7 +606,7 @@ func check_way_through(view: MapRoomView, statue: Node3D, label: String) -> void
 ## the room's words where they say, else by who built the place; whole, broken or fallen by the words, else by the
 ## place's state and the room; a prominent one keeps the built shape; every look is a model that stands.
 func check_statues() -> void:
-	var kind: Dictionary = RoomProps.kinds()["statue"]
+	var kind: Dictionary = PropNames.kinds()["statue"]
 	var facets: Dictionary = kind["facets"]
 	var looks: Dictionary = kind["appearances"]
 	var cases: Array = [
@@ -679,7 +679,7 @@ func check_downloads_1011() -> void:
 		check(NatureKit.mesh(piece) != null, "%s loads" % piece)
 	for row: Array in [["shelf", 0, "single_shelf_weathered_timber"], ["ladder", 0, "single_ladder_leaning"], ["ruins", 1, "single_wall_crenellated_mossy"],
 			["notice", 0, "single_signboard_rustic"]]:
-		var piece: Dictionary = RoomProps.kinds()[row[0]]["pieces"][row[1]]
+		var piece: Dictionary = PropNames.kinds()[row[0]]["pieces"][row[1]]
 		check(row[2] in (piece.get("any", []) as Array), "%s may be %s" % [row[0], row[2]])
 		var one: MeshInstance3D = MapProps.kit_piece(piece.merged({"piece": row[2]}, true), null)
 		var size: Vector3 = one.transform.basis.get_scale() * one.mesh.get_aabb().size
@@ -710,7 +710,7 @@ func check_downloads_1011() -> void:
 	for id: String in ["rug-desc", "rug-seen"]:
 		var looks := RegEx.create_from_string(str(by_id[id].get("appearance", "")))
 		var said: RegExMatch = looks.search("A rich, red carpet covers the floor.")
-		check(said != null and said.get_string(1) == "rich" and RoomProps.kinds()["rug"]["appearances"].has(said.get_string(1)), "%s reads a rich carpet" % id)
+		check(said != null and said.get_string(1) == "rich" and PropNames.kinds()["rug"]["appearances"].has(said.get_string(1)), "%s reads a rich carpet" % id)
 		check(looks.search("A thick carpet of moss covers the stones.") == null and looks.search("An old rug lies here.") == null, "%s leaves a thick or an old rug built" % id)
 	# The quarry: the wagon of stones behind the blocks, its long side across the slot.
 	var quarry: Node3D = stood("stone_blocks", "")
@@ -738,7 +738,7 @@ func check_downloads_1011() -> void:
 	# The rope bridge stretched across a rope bridge's deck (RopeBridgeModel.make(); the user, 2026-10-16, "Stretch it
 	# across"): the model alone, 16 along X and the deck's width across, posts 1.6 tall, its planks just under the walk;
 	# where a way down opens beside the deck (`openings`) the built rope bridge stands, its rails open there.
-	var spec: Dictionary = RoomProps.kinds()["bridge"]
+	var spec: Dictionary = PropNames.kinds()["bridge"]
 	var group := Node3D.new()
 	root.add_child(group)
 	var rope: Node3D = MapProps.place(group, spec, "rope", {"position": Vector3.ZERO, "yaw": 0.0}, null)

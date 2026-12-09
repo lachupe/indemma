@@ -17,7 +17,7 @@ Type: task. Depends on: none.
 152 exits lead to a room B that has an exit back in the opposite direction, but nobody mapped where B's exit goes
 (no known target, often UNMAPPED). In MUME the way back exists. The client still calls the exit one way:
 `MapPresentation.shown_one_way()` asks only whether A is among B's known targets back
-(`src/shared/map/map_presentation.gd` ~1301-1317). So A gets the "ONE WAY" label, the violet arrow sign and the
+(`bake/rooms/map_presentation.gd` ~1301-1317). So A gets the "ONE WAY" label, the violet arrow sign and the
 minimap stroke, and B gets "NOT MAPPED" (95 outside mazes and random ways; one-ways study
 `mume3d-knowledge/proposals/oneways-2026-10-29/README.md` §3.9, rows of kind `reverse-unmapped` in `oneways.tsv`).
 

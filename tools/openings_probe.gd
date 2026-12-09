@@ -38,7 +38,7 @@ func _initialize() -> void:
 					continue
 				seen[key] = true
 				var back: int = (side + 2) % 4
-				var record: EdgeWay = EdgeWays.of(map, overlay).record(room, Grid.SIDES[side])
+				var record: EdgeWay = EdgeWays.owner_for(map, overlay).record(room, Grid.SIDES[side])
 				if record == null or not record.door.is_empty():
 					continue
 				var said: String = MapPresentation.named_opening(map, room, side, true)
@@ -48,7 +48,7 @@ func _initialize() -> void:
 					continue
 				var boundary: Dictionary = MapPresentation.boundary(map, overlay, room, side, [other], true)
 				var indoors: bool = MapPresentation.is_indoor(map, overlay, room) or MapPresentation.is_indoor(map, overlay, other) \
-					or RoomSky.look_sky_of(map, overlay, room) != RoomSky.OPEN or RoomSky.look_sky_of(map, overlay, other) != RoomSky.OPEN
+					or SkyRule.on(map, overlay).look_sky(room) != SkyRule.OPEN or SkyRule.on(map, overlay).look_sky(other) != SkyRule.OPEN
 				var label: String = "%s kind=%s way=%s" % ["inside" if indoors else "outside", boundary["kind"], record.way_kind]
 				counts[label] = int(counts.get(label, 0)) + 1
 				if not examples.has(label):
@@ -57,7 +57,7 @@ func _initialize() -> void:
 					var words: String = ""
 					for who: String in [room, other]:
 						var text: String = MapPresentation.room_text(map, who)
-						var found: RegExMatch = map.rule_settings.regex("opening_words").search(text)
+						var found: RegExMatch = RuleSettings.of_map(map).regex("opening_words").search(text)
 						if found != null:
 							words += " [%s: ...%s...]" % [who, text.substr(maxi(0, found.get_start() - 50), 110).replace("\n", " ")]
 					examples[label].append("%s %s %s -> %s %s%s" % [room, Grid.SIDES[side], map.rooms[room].get("name", ""), other, map.rooms[other].get("name", ""), words])

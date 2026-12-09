@@ -1,0 +1,193 @@
+class_name BakedRooms
+extends RefCounted
+
+const NAME: String = BakeFolder.ROOMS
+const HELD: StringName = &"baked_rooms"
+const SIDES: Array[String] = ["west", "north", "east", "south"]
+const OFFSETS: Array[Vector3i] = [Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0)]
+const OPEN: String = "open"
+const ROOFED: String = "roofed"
+const UNDERGROUND: String = "underground"
+const VESSEL: String = "vessel"
+const TIMBER: String = "timber"
+const ROUGH: String = "rough"
+const EARTH: String = "earth"
+const CANVAS: String = "canvas"
+const LEATHER: String = "leather"
+const PIECE_LOOKS: Array[String] = [TIMBER, ROUGH, EARTH, CANVAS, LEATHER]
+const COURSE_WET: Array[int] = [4, 5, 6]
+const FOUR_FALSE: Array = [false, false, false, false]
+const FOUR_ZERO: Array = [0.0, 0.0, 0.0, 0.0]
+const PLAIN: Dictionary = {"look": {}, "masonry": "natural", "cave": false, "under_rock": false, "floor_terrain": "FIELD", "natural_terrain": "", "indoor": false, "sky": OPEN, "look_sky": OPEN, "deathtrap": false, "built": false,
+	"kit": "", "kit_roofed": false, "exits": {}, "closed": "", "wall_top": false, "earth_wall_top": false, "watch_platform": false,
+	"wharf": false, "waterfront": {}, "waterfront_deck": {}, "inside_landing": {}, "quay_sides": [], "natural_city": false,
+	"roofed_city": false, "street_like": false, "many_buildings": false, "over_lava": false, "over_water": false, "bridge": false, "water_under": "", "water_kind": "",
+	"water_kinds": FOUR_ZERO, "water_edges": FOUR_ZERO, "water_beside": FOUR_ZERO, "keepers": [], "services": [], "guild": "",
+	"text": "", "biome_density": 0.0, "natural_ground": false, "encloses": false, "stops_eave": false, "mark_rooms": [],
+	"path_rooms": [], "course_kinds": [], "waded": false, "pool": FOUR_ZERO, "roads": {}, "path_arms": [], "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
+	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false, "watery": false, "shire": false,
+	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0],
+	"aloft": false, "canopy": "", "gnarled": false, "one_tree": false, "culture": "", "read_culture": "", "people": "", "people_by": "",
+	"house_model": "", "smial": false, "home": false, "open_water": false, "sea_words": 0, "spiral": false, "rock": "", "ceiling_art": false, "edge_styles": [[], [], [], []], "sides": {}}
+const NO_EXIT: Dictionary = {"visible": false, "door_name": "", "name_from": [],
+	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}, "flag_words": [],
+	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}
+
+var rooms: Dictionary = {}
+var _unbaked_told: bool = false
+
+static func of(catalogue: MapCatalogue) -> BakedRooms:
+	if catalogue == null:
+		return null
+	if not catalogue.has_meta(HELD):
+		var made := BakedRooms.new()
+		var parsed: Variant = WorldPack.cached(BakeFolder.in_map(catalogue, NAME))
+		if parsed is Dictionary:
+			made.rooms = TypedRead.dict(TypedRead.dict_of(parsed), "rooms")
+		hold(catalogue, made)
+	var kept: Object = catalogue.get_meta(HELD)
+	return kept as BakedRooms
+
+static func install(catalogue: MapCatalogue, table: Dictionary) -> BakedRooms:
+	var made := BakedRooms.new()
+	made.rooms = TypedRead.dict(table, "rooms")
+	hold(catalogue, made)
+	return made
+
+static func hold(catalogue: MapCatalogue, made: BakedRooms) -> void:
+	catalogue.set_meta(HELD, made)
+
+static func looks(catalogue: MapCatalogue) -> Dictionary:
+	var made: Dictionary = {}
+	for key: Variant in catalogue.rooms:
+		made[str(key)] = record(catalogue, str(key), "look")
+	return made
+
+static func room(catalogue: MapCatalogue, id: String) -> Dictionary:
+	var held: BakedRooms = of(catalogue)
+	return held.row(catalogue, id) if held != null else PLAIN
+
+func row(catalogue: MapCatalogue, id: String) -> Dictionary:
+	if rooms.is_empty() and not _unbaked_told and not catalogue.rooms.is_empty():
+		_unbaked_told = true
+		push_error("BakedRooms: the map holds no baked room rows (rooms.json.gz): run the bake (a made-up map: BakedFixture.layout())")
+	return TypedRead.dict_of(rooms.get(id, PLAIN))
+
+static func exit(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
+	return TypedRead.dict_of(TypedRead.dict(room(catalogue, id), "exits").get(direction, NO_EXIT))
+
+static func indoor(catalogue: MapCatalogue, id: String) -> bool:
+	return TypedRead.flag(room(catalogue, id), "indoor")
+
+static func sky(catalogue: MapCatalogue, id: String) -> String:
+	return TypedRead.text(room(catalogue, id), "sky")
+
+static func look_sky(catalogue: MapCatalogue, id: String) -> String:
+	return TypedRead.text(room(catalogue, id), "look_sky")
+
+static func deathtrap(catalogue: MapCatalogue, id: String) -> bool:
+	return TypedRead.flag(room(catalogue, id), "deathtrap")
+
+static func maze(catalogue: MapCatalogue, id: String) -> bool:
+	return flag(catalogue, id, "maze")
+
+static func built(catalogue: MapCatalogue, id: String) -> bool:
+	return TypedRead.flag(room(catalogue, id), "built")
+
+static func kit(catalogue: MapCatalogue, id: String) -> Dictionary:
+	var held: Dictionary = room(catalogue, id)
+	return {"kit": TypedRead.text(held, "kit"), "roofed": TypedRead.flag(held, "kit_roofed")}
+
+static func visible(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return TypedRead.flag(exit(catalogue, id, direction), "visible")
+
+static func opposite(direction: String) -> String:
+	return {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}.get(direction, "")
+
+static func value(catalogue: MapCatalogue, id: String, key: String) -> Variant:
+	return room(catalogue, id).get(key, PLAIN[key])
+
+static func flag(catalogue: MapCatalogue, id: String, key: String) -> bool:
+	return TypedRead.flag_of(value(catalogue, id, key))
+
+static func word(catalogue: MapCatalogue, id: String, key: String) -> String:
+	return str(value(catalogue, id, key))
+
+static func record(catalogue: MapCatalogue, id: String, key: String) -> Dictionary:
+	return TypedRead.dict_of(value(catalogue, id, key))
+
+static func ids(catalogue: MapCatalogue, id: String, key: String) -> Array[String]:
+	var out: Array[String] = []
+	for item: Variant in TypedRead.arr_of(value(catalogue, id, key)):
+		out.append(str(item))
+	return out
+
+static func vector(catalogue: MapCatalogue, id: String, key: String) -> Vector4:
+	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
+	return Vector4(TypedRead.num_of(held[0]), TypedRead.num_of(held[1]), TypedRead.num_of(held[2]), TypedRead.num_of(held[3]))
+
+static func on_side(catalogue: MapCatalogue, id: String, key: String, side: int) -> bool:
+	return TypedRead.flag_of(TypedRead.arr_of(value(catalogue, id, key))[side])
+
+static func exit_value(catalogue: MapCatalogue, id: String, direction: String, key: String) -> Variant:
+	return exit(catalogue, id, direction).get(key, NO_EXIT[key])
+
+static func sides(catalogue: MapCatalogue, id: String, key: String) -> Array[int]:
+	var out: Array[int] = []
+	for item: Variant in TypedRead.arr_of(value(catalogue, id, key)):
+		out.append(TypedRead.int_val(item))
+	return out
+
+static func kinds(catalogue: MapCatalogue, id: String, key: String) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for item: Variant in TypedRead.arr_of(value(catalogue, id, key)):
+		out.append(TypedRead.int_val(item))
+	return out
+
+static func marks(catalogue: MapCatalogue, id: String) -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	for other: String in ids(catalogue, id, "mark_rooms"):
+		out[other] = true
+	return out
+
+static func water_bank_shown(catalogue: MapCatalogue, water: String, water_open: bool, land: String, land_open: bool) -> bool:
+	return not water_open and land_open and flag(catalogue, water, "watery") and not flag(catalogue, land, "watery")
+
+static func tint(catalogue: MapCatalogue, id: String, key: String) -> Color:
+	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
+	return Color(TypedRead.num_of(held[0]), TypedRead.num_of(held[1]), TypedRead.num_of(held[2]), TypedRead.num_of(held[3]))
+
+static func canopy(catalogue: MapCatalogue, id: String) -> StringName:
+	return StringName(word(catalogue, id, "canopy"))
+
+static func cave_masonry(catalogue: MapCatalogue, id: String, side: int, across: Variant = null) -> String:
+	var own: String = word(catalogue, id, "rock")
+	if not own.is_empty():
+		return own
+	for neighbor: Variant in (across if across is Array else catalogue.layout.beside(id, side)):
+		var theirs: String = word(catalogue, str(neighbor), "rock")
+		if not theirs.is_empty():
+			return theirs
+	return ""
+
+static func side_secrets(catalogue: MapCatalogue, id: String, side: int) -> Array:
+	var held: Dictionary = record(catalogue, id, "sides")
+	return [] if held.is_empty() else TypedRead.arr_of(TypedRead.arr(held, "secrets")[side])
+
+static func side_facts(catalogue: MapCatalogue, id: String, known: Array[bool]) -> Array[Dictionary]:
+	var layout: MapLayout = catalogue.layout
+	var held: Dictionary = record(catalogue, id, "sides")
+	var lists: Array = []
+	for side: int in range(4):
+		lists.append(layout.beside(id, side))
+	var facts: Array[Dictionary] = []
+	for side: int in range(4):
+		var pick: Dictionary = {}
+		if not held.is_empty():
+			pick = TypedRead.dict_of(TypedRead.arr(held, "found" if known[side] else "hidden")[side])
+		var targets: Array = TypedRead.arr(pick, "targets")
+		var span: Vector2 = RoomSpots.side_span(layout.rect_of(id), side)
+		var along: float = TypedRead.num(pick, "along", (span.x + span.y) * 0.5)
+		facts.append({"beside": lists[side], "lists": lists, "targets": targets, "partner": TypedRead.text(pick, "partner"),
+			"along": along, "toward": RoomSpots.toward_at(layout, id, side, along)})
+	return facts

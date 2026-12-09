@@ -25,6 +25,7 @@
 	"unnamed_door": {"built": "trapdoor", "otherwise": "hole"},
 	"climb_flag": {"FOREST": "tree", "otherwise": "climb"},
 	"terrain": [["INDOORS", "stairs"], ["CITY", "stairs"], ["TUNNEL", "slope"], ["CAVERN", "slope"], ["FOREST", "tree"]],
+	"deck_over_water": "ladder",
 	"otherwise": "slope",
 	"materials": {
 		"wood": "\\b(?:wooden|wood|timber|timbered|planks?|oak|oaken|pine|beams?)\\b",

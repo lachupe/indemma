@@ -1,21 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Fast rooms on by default (FastRooms, 2026-10-10) where the native library is not there: the C++ band body falls back
-# to GDScript's quietly -- no warning, no error, one start line that says why -- and the rest of fast rooms (two plan
-# workers, the room data cache) stays on. The library is hidden through BandBodies' test hook (INDEMMA_NATIVE_LIBRARY
-# naming a .gdextension that is not there), which takes the same path as a checkout without the .so. Also the bundle's
-# switch: on with nothing said, off with INDEMMA_FAST_ROOMS=0, and a part's own switch winning over it. And where the
-# library does load, that Engine's meta lets the body go when the root leaves the tree, while the extension is still
-# loaded: kept there until Engine itself was deleted, it was unreferenced through freed code at exit, the release
-# build's "double free or corruption" (FIX.118). No map.
-#
-#   ./run.sh --headless --script tests/native_fallback_smoke.gd
-
 var failed: bool = false
 var _noise := NativeNoise.new()
 
-## Counts the warnings and errors that speak of the native library while it is hidden.
 class NativeNoise extends Logger:
 	var said: int = 0
 	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
@@ -46,15 +34,11 @@ func switches() -> void:
 	check(FastRooms.wanted() or FastRooms.has_flag(FastRooms.OFF_FLAG), "fast rooms is on with nothing said")
 	for word: String in ["0", "off", "false"]:
 		OS.set_environment(FastRooms.ENV, word)
-		check(not FastRooms.wanted() and not BandBodies.native_wanted() and BandBodies.workers_wanted() == 1
-			and not RoomDataCache.wanted(), "INDEMMA_FAST_ROOMS=%s switches every part off" % word)
+		check(not FastRooms.wanted() and not BandBodies.native_wanted() and BandBodies.workers_wanted() == 1,
+			"INDEMMA_FAST_ROOMS=%s switches every part off" % word)
 	OS.set_environment(BandBodies.NATIVE_ENV, "1")
 	check(BandBodies.native_wanted(), "a part's own switch wins over the bundle's off")
 	OS.unset_environment(BandBodies.NATIVE_ENV)
-	OS.set_environment(FastRooms.ENV, "1")
-	OS.set_environment("INDEMMA_ROOM_DATA_CACHE", "0")
-	check(FastRooms.wanted() and not RoomDataCache.wanted(), "and over the bundle's on")
-	OS.unset_environment("INDEMMA_ROOM_DATA_CACHE")
 	OS.unset_environment(FastRooms.ENV)
 
 func hidden() -> void:
@@ -70,13 +54,11 @@ func hidden() -> void:
 	check(plans.native == null, "the hidden library gives GDScript's body")
 	check(BandBodies.native_missing().contains("not_built_here.gdextension is missing"),
 		"and keeps why for the start line: %s" % BandBodies.native_missing())
-	check(plans.workers == BandBodies.FAST_WORKERS and RoomDataCache.wanted(), "the workers and the cache stay on")
+	check(plans.workers == BandBodies.FAST_WORKERS, "the workers stay on")
 	check(_noise.said == 0, "no warning or error about it: %d" % _noise.said)
 	check(Engine.has_meta(FastRooms.SAID_META), "the start line was printed")
 	check(BandBodies.native() == null, "asked again, it does not try again")
 
-## FIX.118: the loaded body is let go when the root leaves the tree (after every node's _exit_tree, before the
-## extension is unloaded), not kept in Engine's meta until Engine is deleted. Skipped where the library is not built.
 func let_go_at_quit() -> void:
 	OS.unset_environment(BandBodies.LIBRARY_ENV)
 	BandBodies.forget_native()

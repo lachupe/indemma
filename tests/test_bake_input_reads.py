@@ -129,10 +129,32 @@ def used(statement, rel_module, local):
     return out
 
 
+def step_entries():
+    """Every entry module a step of the bake runs: world_bake.py's stages and each STEP_CODE row's Python (the piece-store transforms)."""
+    entries = [code_stages.ENTRY]
+    for row in manifest.STEP_CODE.values():
+        entries += [name for name in row.python if name not in entries]
+    return entries
+
+
+def walked():
+    """code_stages' walk from every step entry, merged: ({file: stage}, {file: {symbol: stage}}); a step's own entry runs no other step's
+    subprocess, so only world_bake.py's walk takes RUN_BY_PATH."""
+    stages, symbols = {}, {}
+    for entry in step_entries():
+        found, reached = code_stages._walked(entry) if entry == code_stages.ENTRY else code_stages._walked(entry, run_by_path={})
+        for path, stage in found.items():
+            stages.setdefault(path, stage if entry == code_stages.ENTRY else "%s %s" % (entry, stage))
+        for path, names in reached.items():
+            for name, stage in names.items():
+                symbols.setdefault(path, {}).setdefault(name, stage)
+    return stages, symbols
+
+
 class BakeInputReads(unittest.TestCase):
     def test_a_stage_whose_code_opens_a_data_file_lists_it(self):
         loose = []
-        stages, symbols = code_stages._walked()
+        stages, symbols = walked()
         for path, stage in sorted(stages.items()):
             if not path.endswith(".py"):
                 continue
@@ -148,7 +170,7 @@ class BakeInputReads(unittest.TestCase):
 
     def test_a_stage_reads_a_part_summed_file_through_its_selector(self):
         chosen = {rel: {where(manifest.PART_SUMS[rel], name) for name in names} for rel, names in selectors().items()}
-        stages, symbols = code_stages._walked()
+        stages, symbols = walked()
         defs = []
         for path in sorted(stages):
             if not path.endswith(".py"):
@@ -164,18 +186,22 @@ class BakeInputReads(unittest.TestCase):
                     defs.append(((rel_module, statement.name), statement, used(statement, rel_module, local),
                                  named_paths(reached_statements(own, {statement.name: True})) & set(chosen)))
         through = {rel: set(names) for rel, names in chosen.items()}
+        opening = {name for name, statement, _uses, _files in defs if opens(statement)}
         grown = True
         while grown:
             grown = False
             for name, _statement, uses, _files in defs:
+                if name not in opening and uses & opening:
+                    opening.add(name)
+                    grown = True
                 for rel in chosen:
                     if name not in through[rel] and uses & through[rel]:
                         through[rel].add(name)
                         grown = True
         loose = []
-        for name, statement, _uses, files in defs:
+        for name, _statement, _uses, files in defs:
             for rel in sorted(files):
-                if opens(statement) and name not in through[rel]:
+                if name in opening and name not in through[rel]:
                     loose.append("%s in %s.%s, not through %s" % (rel, name[0], name[1], " or ".join(sorted(n for _m, n in chosen[rel]))))
         self.assertEqual(loose, [], "a part-summed file read past the part its key holds")
 

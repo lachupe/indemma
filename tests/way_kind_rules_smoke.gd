@@ -1,0 +1,113 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const KINDS: Array[String] = ["stairs", "winding", "ladder", "rope", "rope_ladder", "trapdoor", "slope", "climb", "tree", "hole", "water"]
+const MATERIALS: Array[String] = ["wood", "stone", "rock", "earth", "rope", "bark"]
+const SAID: Dictionary = {
+	"rope_ladder": "A rope ladder hangs up to a platform.",
+	"ladder": "A ladder leads up.",
+	"rope": "A knotted rope leads up.",
+	"winding": "A spiral staircase leads up.",
+	"stairs": "A flight of steps leads up.",
+	"trapdoor": "A trapdoor is set in the ceiling above.",
+	"tree": "You could climb up the tree.",
+	"climb": "Handholds lead up the cliff.",
+	"slope": "The passage rises steeply up.",
+	"hole": "A shaft opens above.",
+}
+const ONE_MATERIAL: Dictionary = {"rope_ladder": "wood", "ladder": "wood", "rope": "rope", "trapdoor": "wood", "tree": "bark"}
+const SHORE: String = "The land rises up out of the waters in a very gentle slope."
+
+var failed: bool = false
+var next_id: int = 100
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func exit_to(target: String, flags: Array, door_name: String) -> Dictionary:
+	var all: Array = ["EXIT"]
+	all.append_array(flags)
+	return {"outgoing": [target], "door_name": door_name, "flags": all, "door_flags": [], "fields": {}, "attributes": {}}
+
+func pair(map: MapCatalogue, lower_terrain: String, upper_terrain: String, lower_words: String = "", upper_words: String = "",
+		flags: Array = [], door_name: String = "") -> String:
+	var lower: String = str(next_id)
+	var upper: String = str(next_id + 1)
+	next_id += 2
+	map.index_room({"room_id": lower, "server_id": "", "name": "", "attributes": {}, "map_position_enu": [next_id * 3, 0, 0],
+		"fields": {"terrain": [lower_terrain], "description": [lower_words]}, "exits": {"up": exit_to(upper, flags, door_name)}})
+	map.index_room({"room_id": upper, "server_id": "", "name": "", "attributes": {}, "map_position_enu": [next_id * 3, 0, 1],
+		"fields": {"terrain": [upper_terrain], "description": [upper_words]}, "exits": {"down": exit_to(lower, flags, door_name)}})
+	return lower
+
+func upper_of(lower: String) -> String:
+	return str(int(lower) + 1)
+
+func both(map: MapCatalogue, overlay: MapOverlay, lower: String) -> Array[Dictionary]:
+	return [RoomWays.way_of(map, overlay, lower, "up"), RoomWays.way_of(map, overlay, upper_of(lower), "down")]
+
+func run() -> void:
+	WayRules.use_rules(true)
+	var map := MapCatalogue.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
+	for kind: String in SAID:
+		var id: String = pair(map, "FIELD", "FIELD", SAID[kind])
+		var ends: Array[Dictionary] = both(map, overlay, id)
+		check(ends[0]["kind"] == kind and ends[0]["origin"] == "words", "%s: the words name the way: %s" % [kind, ends[0]])
+		check(ends[1]["kind"] == kind and ends[1]["material"] == ends[0]["material"], "%s: both ends of one way read one kind and material: %s" % [kind, ends])
+	for kind: String in ONE_MATERIAL:
+		for terrain: String in ["FIELD", "CAVERN", "INDOORS"]:
+			var id: String = pair(map, terrain, terrain, str(SAID[kind]) + " It is of stone.")
+			check_eq(str(RoomWays.way_of(map, overlay, id, "up")["material"]), str(ONE_MATERIAL[kind]), "%s in %s has its one material" % [kind, terrain])
+	for terrain: String in ["FIELD", "FOREST", "INDOORS", "CITY", "TUNNEL", "CAVERN", "MOUNTAINS", "WATER"]:
+		for flags: Array in [[], ["CLIMB"], ["DOOR"]]:
+			for end: Dictionary in both(map, overlay, pair(map, terrain, terrain, "", "", flags)):
+				check(str(end["kind"]) in KINDS and str(end["material"]) in MATERIALS and not str(end["origin"]).is_empty()
+					and str(end["said"]) in KINDS, "%s %s: a way is always a kind of the table with a material and its origin: %s" % [terrain, flags, end])
+	var bottom: Dictionary = RoomWays.way_of(map, overlay, pair(map, "UNDERWATER", "WATER", SAID["ladder"]), "up")
+	check(bottom["kind"] == "water" and bottom["origin"] == "terrain", "water over its bottom is a water way whatever the words: %s" % bottom)
+	check(RoomWays.way_of(map, overlay, pair(map, "UNDERWATER", "FIELD"), "up")["kind"] != "water", "water under land is no water way")
+	for row: Array in [["FOREST", "tree"], ["HILLS", "climb"], ["CAVERN", "climb"]]:
+		var flagged: Dictionary = RoomWays.way_of(map, overlay, pair(map, row[0], row[0], "", "", ["CLIMB"]), "up")
+		check(flagged["kind"] == row[1] and flagged["origin"] == "flag", "a CLIMB exit in %s is a %s by its flag: %s" % [row[0], row[1], flagged])
+	var worded: Dictionary = RoomWays.way_of(map, overlay, pair(map, "FOREST", "FOREST", SAID["rope"], "", ["CLIMB"]), "up")
+	check(worded["kind"] == "rope" and worded["origin"] == "words", "the words come before the flag and the ground: %s" % worded)
+	for row: Array in [["ladder", "ladder"], ["stairway", "stairs"], ["hatch", "trapdoor"], ["trunk", "tree"], ["cliff", "climb"], ["xyzzy", "hole"]]:
+		var named: Dictionary = RoomWays.way_of(map, overlay, pair(map, "FIELD", "FIELD", "", "", ["DOOR"], row[0]), "up")
+		check(named["kind"] == row[1] and named["origin"] == "door", "a door named %s with no words is a %s by its name: %s" % [row[0], row[1], named])
+	for row: Array in [["INDOORS", "trapdoor"], ["CITY", "trapdoor"], ["FIELD", "hole"], ["CAVERN", "hole"]]:
+		check_eq(str(RoomWays.way_of(map, overlay, pair(map, row[0], row[0], "", "", ["DOOR"]), "up")["kind"]), str(row[1]),
+			"a door with no name in %s" % row[0])
+	for from_upper: bool in [false, true]:
+		var id: String = pair(map, "FIELD", "FIELD", SAID["stairs"])
+		overlay.set_room_entry(upper_of(id) if from_upper else id, {"ways": {"down" if from_upper else "up": "winding"}})
+		for end: Dictionary in both(map, overlay, id):
+			check(end["kind"] == "winding" and end["origin"] == "hand" and end["said"] == "stairs",
+				"a hand's way stands over the words from either end, the words' kind still known: %s" % end)
+	var ledge: String = pair(map, "FIELD", "FIELD")
+	overlay.set_room_entry(ledge, {"ways": {"up": "ledge"}})
+	var sloped: Dictionary = RoomWays.way_of(map, overlay, ledge, "up")
+	check(sloped["kind"] == "slope" and sloped["origin"] == "hand", "a hand's ledge is a slope: %s" % sloped)
+	var plain: String = pair(map, "FIELD", "FIELD", SAID["ladder"])
+	overlay.set_room_entry(plain, {"ways": {"up": "escalator"}})
+	check(RoomWays.way_of(map, overlay, plain, "up")["kind"] == "ladder" and RoomWays.way_of(map, overlay, plain, "up")["origin"] == "words",
+		"a hand's word that is no kind changes nothing")
+	check_eq(str(RoomWays.way_of(map, overlay, pair(map, "CITY", "CITY", SAID["slope"]), "up")["material"]), "stone", "a slope between built rooms is stone")
+	check(str(RoomWays.way_of(map, overlay, pair(map, "FIELD", "FIELD", SAID["slope"]), "up")["material"]) != "stone", "a slope on open land is not")
+	check_eq(str(RoomWays.way_of(map, overlay, pair(map, "FIELD", "FIELD", SAID["slope"], "", ["ROAD"]), "up")["material"]), "stone", "a slope on a road is stone")
+	var pier: String = pair(map, "WATER", "CITY", SHORE)
+	overlay.set_room_entry(upper_of(pier), {"waterfront": {"kind": "pier"}})
+	for end: Dictionary in both(map, overlay, pier):
+		check(end["kind"] == "ladder" and end["origin"] == "deck" and end["material"] == "wood",
+			"between a deck and the water under it the water's own words are not the way: a ladder from either end: %s" % end)
+	var stepped: String = pair(map, "WATER", "CITY", SHORE, "A flight of steps leads down.")
+	overlay.set_room_entry(upper_of(stepped), {"waterfront": {"kind": "pier"}})
+	for end: Dictionary in both(map, overlay, stepped):
+		check_eq(str(end["kind"]), "stairs", "the deck's own words name its way")
+	check_eq(str(RoomWays.way_of(map, overlay, pair(map, "WATER", "CITY", SHORE), "up")["kind"]), "slope", "a bank over the water keeps what the words say")
+	WayRules.use_rules(false)
+	if failed:
+		end_test(1)
+		return
+	print("PASS: a way up or down has one kind, from the words, a door's name, a flag, the ground or a hand, the same from both ends")
+	end_test(0)

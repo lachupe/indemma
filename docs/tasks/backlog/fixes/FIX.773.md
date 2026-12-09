@@ -27,7 +27,7 @@ Two systems draw one thing:
 Scope: one hedge-and-dike body shared by gem rings and room sides (refactor, not per case). The dike becomes a drawn body
 outside the hedge: a continuous earth ditch with a grass lip, like BankMesh's chains (FIX.415), not a land cut finer than the
 grid. Owned paths: bake/socket_fit.py, bake/socket_bed.py, bake/side_bodies.py, src/runtime/rooms/hedge_ring.gd,
-src/runtime/world/bank_mesh.gd, src/shared/map/gem_schema.gd.
+src/runtime/world/bank_mesh.gd, src/runtime/map/gem_schema.gd.
 
 ## Acceptance
 

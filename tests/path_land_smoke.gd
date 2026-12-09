@@ -1,11 +1,11 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The land paints the trodden paths (docs/current/ground-and-ways.md, "Trodden paths"; package P3): GroundModel.path_rows() reads the layout's
+# The land paints the trodden paths (docs/current/ground-and-ways.md, "Trodden paths"; package P3): GroundPath.rows() reads the layout's
 # PathRecords, and GroundRaster's base paints each free cell at the lowest rank (Base.show_paths(), paint_path_cell()):
 # the cell's ground kind byte PATH_MARK ("no room, a path"), the trail's width on the side the path comes in by and the
 # side it leaves by, and where it crosses each (the record's crossing offsets, as room_offsets' bytes, kept clear of the
-# corners as the floors' arms are: MapPresentation.path_offset()). A made-up map, no
+# corners as the floors' arms are: PathRecord.offset_on()). A made-up map, no
 # map file, the fast tier:
 #   - with the flag off (BaseInput.paths_on) nothing is painted, and the bytes are those of a base with no paths;
 #   - on, the cells of an X (two free cells round the corner) and of a W (three free cells straight on) are marked, with
@@ -70,7 +70,7 @@ func surface() -> WorldSurfaceScript:
 	return made
 
 ## A base of the made-up map's level 0, worked out whole (GroundRaster.build()).
-func build(table: GroundModel.GroundTable, rows: Array[GroundModel.PathRow], on: bool, enabled: bool = false,
+func build(table: GroundTable, rows: Array[GroundPath], on: bool, enabled: bool = false,
 		visited: Dictionary = {}, secrets: Dictionary = {}) -> GroundRaster.Base:
 	var input := GroundRaster.BaseInput.new()
 	input.table = table
@@ -106,7 +106,8 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	var layout: MapLayout = map.layout
 	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0)
-	PathRules.find_all(layout, map, overlay, surface())
+	var baking: MapOverlay = BakedFixture.baking(overlay)
+	PathRules.find_all(layout, map, baking, surface())
 	var x: PathRecord = layout.path_of("100", "east")
 	var w: PathRecord = layout.path_of("140", "east")
 	var secret: PathRecord = layout.path_of("170", "east")
@@ -120,9 +121,11 @@ func run() -> void:
 	if x == null or w == null or secret == null or river == null or steep == null:
 		end_test(1)
 		return
-	var table: GroundModel.GroundTable = GroundModel.table_for(map, layout, overlay)
+	LayoutFacts.fill(map, baking)
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
+	var table: GroundTable = GroundTable.of(map)
 	check(not table.stats.has("error") and table.ids.size() == 10, "the table holds the ten rooms of level 0: %s" % [table.stats])
-	var rows: Array[GroundModel.PathRow] = GroundModel.path_rows(map, layout)
+	var rows: Array[GroundPath] = GroundPath.rows(map, layout)
 	check(rows.size() == 4, "four paths to paint, one a pair (the X, the W, the secret door's W, the steep one), not the river's: %d" % rows.size())
 
 	# The flag off: nothing painted, and the bytes are a base's with no paths.
@@ -142,7 +145,7 @@ func run() -> void:
 	check(cells == expected, "With the flag on the free cells of the X, the W, the secret door's W and the steep one are marked: %s" % [cells])
 	check(not cells.has(Vector2i(101, 0)), "not the river's channel")
 	check(on.mask == off.mask, "The mask is untouched: the land runs on under a path")
-	var width: float = float(RoomWays.TRAIL["width"])
+	var width: float = float(WayShape.TRAIL["width"])
 	var trail: int = roundi(width * GroundRaster.ROAD_STEP)
 	for cell: Vector2i in cells:
 		var index: int = at(on, cell)
@@ -155,21 +158,21 @@ func run() -> void:
 		"X's first cell: the trail on its west and north sides: %s" % [on.roads.slice(first * 4, first * 4 + 4)])
 	check(on.roads.slice(second * 4, second * 4 + 4) == PackedByteArray([trail, 0, 0, trail]),
 		"X's second cell: the trail on its south and west sides: %s" % [on.roads.slice(second * 4, second * 4 + 4)])
-	var wanted: Array[int] = [GroundModel.path_offset_byte(0, x.crossings[0].offset, width), GroundModel.path_offset_byte(1, x.crossings[1].offset, width),
-		GroundModel.path_offset_byte(3, x.crossings[1].offset, width), GroundModel.path_offset_byte(0, x.crossings[2].offset, width)]
+	var wanted: Array[int] = [GroundPath.path_offset_byte(0, x.crossings[0].offset, width), GroundPath.path_offset_byte(1, x.crossings[1].offset, width),
+		GroundPath.path_offset_byte(3, x.crossings[1].offset, width), GroundPath.path_offset_byte(0, x.crossings[2].offset, width)]
 	check(on.offsets[first * 4] == wanted[0] and on.offsets[first * 4 + 1] == wanted[1] and on.offsets[first * 4 + 2] == GroundRaster.OFFSET_ZERO
 		and on.offsets[second * 4 + 3] == wanted[2] and on.offsets[second * 4] == wanted[3] and on.offsets[second * 4 + 1] == GroundRaster.OFFSET_ZERO,
 		"X's offsets are the record's crossings': %s %s, wanted %s" % [on.offsets.slice(first * 4, first * 4 + 4), on.offsets.slice(second * 4, second * 4 + 4), wanted])
 	check(on.offsets[first * 4 + 1] == on.offsets[second * 4 + 3], "the crossing between X's two cells is the same point from either")
 	# The offsets as a floor reads them: a north or south side's to the east, a west or east one's to the south.
-	# kept clear of the corners as the floors' arms are (MapPresentation.path_offset(): half the width and half a unit).
-	var reach: float = Grid.SIZE * 0.5 - width * 0.5 - GroundModel.PATH_CORNER_CLEAR
-	var units: float = (on.offsets[first * 4] - GroundRaster.OFFSET_ZERO) / RoadFacts.OFFSET_STEP
-	check(absf(units - clampf(-x.crossings[0].offset * Grid.SIZE, -reach, reach)) <= 0.5 / RoadFacts.OFFSET_STEP + 0.0001,
+	# kept clear of the corners as the floors' arms are (PathRecord.offset_on(): half the width and half a unit).
+	var reach: float = Grid.SIZE * 0.5 - width * 0.5 - GroundPath.PATH_CORNER_CLEAR
+	var units: float = (on.offsets[first * 4] - GroundRaster.OFFSET_ZERO) / RoadOffsets.OFFSET_STEP
+	check(absf(units - clampf(-x.crossings[0].offset * Grid.SIZE, -reach, reach)) <= 0.5 / RoadOffsets.OFFSET_STEP + 0.0001,
 		"a west side's offset runs south, the record's north: %.3f units, record %.3f" % [units, x.crossings[0].offset])
-	check(GroundModel.path_offset_byte(1, 0.5, width) == GroundRaster.OFFSET_ZERO + roundi(reach * RoadFacts.OFFSET_STEP)
-		and GroundModel.path_offset_byte(0, 0.5, width) == GroundRaster.OFFSET_ZERO - roundi(reach * RoadFacts.OFFSET_STEP)
-		and GroundModel.path_offset_byte(2, 0.1, width) == GroundRaster.OFFSET_ZERO - roundi(1.6 * RoadFacts.OFFSET_STEP),
+	check(GroundPath.path_offset_byte(1, 0.5, width) == GroundRaster.OFFSET_ZERO + roundi(reach * RoadOffsets.OFFSET_STEP)
+		and GroundPath.path_offset_byte(0, 0.5, width) == GroundRaster.OFFSET_ZERO - roundi(reach * RoadOffsets.OFFSET_STEP)
+		and GroundPath.path_offset_byte(2, 0.1, width) == GroundRaster.OFFSET_ZERO - roundi(1.6 * RoadOffsets.OFFSET_STEP),
 		"an offset at a corner is kept %.1f units off the middle; one well inside is taken as it is" % reach)
 	# The W: each crossing between its cells carried across, the same byte either side, the record's own.
 	var carried: bool = true
@@ -177,12 +180,12 @@ func run() -> void:
 		var west_cell: int = at(on, w.cells[k - 1])
 		var east_cell: int = at(on, w.cells[k])
 		carried = carried and on.offsets[west_cell * 4 + 2] == on.offsets[east_cell * 4] \
-			and on.offsets[east_cell * 4] == GroundModel.path_offset_byte(0, w.crossings[k].offset, width)
+			and on.offsets[east_cell * 4] == GroundPath.path_offset_byte(0, w.crossings[k].offset, width)
 		carried = carried and on.roads[west_cell * 4 + 2] == trail and on.roads[east_cell * 4] == trail \
 			and on.roads[east_cell * 4 + 1] == 0 and on.roads[east_cell * 4 + 3] == 0
 	check(carried, "The W's crossings are carried from cell to cell, at the record's offsets")
-	check(on.offsets[at(on, w.cells[0]) * 4] == GroundModel.path_offset_byte(0, w.crossings[0].offset, width)
-		and on.offsets[at(on, w.cells[2]) * 4 + 2] == GroundModel.path_offset_byte(2, w.crossings[3].offset, width),
+	check(on.offsets[at(on, w.cells[0]) * 4] == GroundPath.path_offset_byte(0, w.crossings[0].offset, width)
+		and on.offsets[at(on, w.cells[2]) * 4 + 2] == GroundPath.path_offset_byte(2, w.crossings[3].offset, width),
 		"and its first and last crossings, where the floors' arms of the two rooms meet it")
 
 	# Discovery: none until both rooms are entered; the secret door's once found too.
@@ -201,8 +204,8 @@ func run() -> void:
 	seen["101"] = true
 	some.tracking = true
 	check(some.show_paths(true, seen, found_doors) == 1, "101 entered shows the X")
-	var door_row: GroundModel.PathRow = null
-	for row: GroundModel.PathRow in rows:
+	var door_row: GroundPath = null
+	for row: GroundPath in rows:
 		if not row.doors.is_empty():
 			door_row = row
 	check(door_row != null and door_row.from == secret.from and door_row.doors == [[secret.from, secret.dir]],
@@ -220,6 +223,6 @@ func run() -> void:
 		"taken in a discovery at a time, the paths are those of a base worked out whole with the same knowledge")
 	check(some.dirty[GroundRaster.GROUNDS].has_area() and some.dirty[GroundRaster.ROADS].has_area()
 		and some.dirty[GroundRaster.OFFSETS].has_area(), "and what changed is noted for the textures")
-	check(GroundModel.path_shown(rows[0], false, {}, {}), "with Discovery mode off a path always shows")
+	check(GroundPath.shown(rows[0], false, {}, {}), "with Discovery mode off a path always shows")
 	print("Path land smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

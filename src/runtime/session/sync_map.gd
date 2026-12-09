@@ -96,10 +96,9 @@ class Job:
 		_held = self
 		_task = Workers.start(_run, null, false, "sync map")
 
-	## Its own MazeRule: the catalogue's keeps what it worked out for the main thread's readers.
 	func _run() -> void:
-		var maze := MazeRule.new(_map)
-		error = SyncMap.write(_map, path, maze.is_maze)
+		var map: MapCatalogue = _map
+		error = SyncMap.write(_map, path, func(id: String) -> bool: return BakedRooms.maze(map, id))
 		# The map is let go here, so that a job nobody asks done() of (its transport dropped) does not keep it.
 		_map = null
 
