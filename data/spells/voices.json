@@ -1,0 +1,30 @@
+{
+	"_about": [
+		"The caster's voice (FEAT.542; facts row cast.voice, ADR 0212): who a cast sounds like, read only through CasterVoice (src/runtime/world/caster_voice.gd), which carries it to FxPlayer.sounded as the voice fact. No other table or code maps a race or a side to a voice.",
+		"races: a race (data/races.json ids for players, data/mobs/mobs.json race words for mobs) -> its own voice. sided: races whose voice is their side's (a man of the shadow is black, of the free side west). sides: a side -> its default voice. enemy_of: the side opposed to a side, for an enemy player known only by Room.Chars type. default: everything else.",
+		"Trolls have no voice of their own (plain), as the design has it."
+	],
+	"source": {
+		"design": "indemma-knowledge readings/spell-sides-2026-12-06/design-fable.md 2, approved by the user 2026-12-06 ('I love fables list!')",
+		"made": "2026-12-06"
+	},
+	"voices": ["elven", "west", "orc", "black", "fell", "plain"],
+	"races": {
+		"elf": "elven",
+		"half-elf": "elven",
+		"orc": "orc",
+		"numenorean": "black",
+		"undead": "fell",
+		"spirit": "fell"
+	},
+	"sided": ["man", "dwarf", "hobbit"],
+	"sides": {
+		"free": "west",
+		"shadow": "black"
+	},
+	"enemy_of": {
+		"free": "shadow",
+		"shadow": "free"
+	},
+	"default": "plain"
+}

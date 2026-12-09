@@ -4,7 +4,7 @@ Date: 2026-12-09   Decided by: the user
 Tags: release, render, perf, start-up, launcher   Tickets: FEAT.573, FEAT.567, FEAT.566, FEAT.569, PERF.64, FIX.996
 
 ## The user's words
-On the open decisions of the old-GPU hardening plan (docs/plan/hardening-old-gpus-draft.md, section 9), by number:
+On the open decisions of the old-GPU hardening plan (docs/plan/hardening-old-gpus-draft.md, "Decisions for the user"), by number:
 
 2, the preset on an adapter we do not know:
 > "I'd propose forward+, may be a sort of calibration though? Query gpu generation, shaders amount, ram amount and have a very rough table saying - noice, go ultra?

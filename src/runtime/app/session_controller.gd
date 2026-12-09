@@ -354,6 +354,7 @@ func setup_link() -> void:
 		room_event_feed.listen(ports.session.link_now())
 	ports.ui.add_node(combat)
 	combat.bind(combat_feed, vitals, room_chars, occupants, actor)
+	combat.voices.profile = ports.session.profile
 	combat.notice.connect(func(text: String) -> void: console.write_notice(text, "#e0876a"))
 	# The group in the fight (TODO 12.3): the tints of its blows, the mark on one close to death, where one went.
 	CombatGroup.bind_group(combat, group)
@@ -372,6 +373,7 @@ func setup_link() -> void:
 	# The group's calls (TODO 12.3): said by a key or from the fight line's list, one command a press; heard from
 	# MUME's speech markup, GMCP's Comm.Channel.Text and MMapper.Comm.Group (ARCH.8 slice 6), only shown.
 	hud.group_calls().bind(hud.bindings, group, sink.send, gate, PackageRouter.of(ports.session.link_now()))
+	PackageRouter.of(ports.session.link_now()).on(Protocol.MMAPPER_COMM_GROUP, on_group_tell)
 	setup_actions(gate)
 	ports.ui.add_node(combat_camera)
 	# The zoom a fight is framed within and eased back to is the player's own, not the pace's.
@@ -853,11 +855,17 @@ func on_channel_text(payload: Dictionary) -> void:
 	remember_teller(LastTeller.from_channel(payload))
 	hud.group_calls().channel_text(payload)
 
-## $tell, for the teller named (LastTeller); nothing for nobody.
+func on_group_tell(_package: String, payload: Variant) -> void:
+	var speaker: String = TypedRead.text(TypedRead.dict_of(payload), "speaker")
+	if not CombatFeed.is_you(speaker) and ports.ui.sound != null and ports.ui.sound.notes != null:
+		ports.ui.sound.notes.group_tell()
+
 func remember_teller(named: String) -> void:
 	if not named.is_empty():
 		commands.engine.set_var(LastTeller.VAR_NAME, named)
 		commands.told_by(named)
+		if ports.ui.sound != null and ports.ui.sound.notes != null:
+			ports.ui.sound.notes.tell()
 
 ## Stub. The rooms this character has seen for themselves, from Room.Known.List, .Add and
 ## .Updated. Counted by package in `relayed_unread`, and read no further. Discovery mode does not

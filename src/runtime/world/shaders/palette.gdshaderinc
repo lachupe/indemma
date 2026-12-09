@@ -152,6 +152,22 @@ void vertex() {
 // ground_cover.gdshaderinc's, which the land's snow reads too).
 #include "res://src/runtime/world/shaders/ground_cover.gdshaderinc"
 
+global uniform sampler2D cover_map;
+
+bool cover_texel(vec2 xz, out ivec2 texel) {
+	texel = ivec2(0);
+	if (cover_strength <= 0.0 || cover_cell <= 0.0) {
+		return false;
+	}
+	vec2 size = vec2(textureSize(cover_map, 0));
+	vec2 uv = (xz - cover_origin) / (cover_cell * size);
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x >= 1.0 || uv.y >= 1.0) {
+		return false;
+	}
+	texel = ivec2(uv * size);
+	return true;
+}
+
 // Grid.LEVEL_HEIGHT: how far apart two storeys stand. A roof's lid starts at MapRoof.eave_height(), 4.55
 // with the kits installed (MapRoof.BASE, 4.15, without them), above its room's floor, and nothing indoors stands as
 // high as COVER_ROOF.

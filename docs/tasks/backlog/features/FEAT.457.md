@@ -1,11 +1,11 @@
 ---
 id: "FEAT.457"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "release-build"
+owner: "unassigned"
 ---
 
 # FEAT.457 — Client language in tt++ form with Mudlet's rule shape: aliases, keys, variables, actions
@@ -74,3 +74,7 @@ label becomes a `#class` (closed = off); arrows written `Alt+ArrowLeft`. ADR 021
 ### 2026-12-06 (Fable client review)
 
 - Fable's client review (<storage>/ui/client-review-fable.md, 5.2 items 1 and 8, 5.4 step 1): slice 3 is step 1 of the client-language plan, first; no new verb is built before it (`#audio` was the last in the old engine; its brace splitter `CommandEngine.arguments` goes in this slice). The owner of the track is now Spells and skills (the Coordinator's routing). The clashes `#list` and `#button` are settled here by `TtLanguage.check_verb` run over the whole registry (rename ours, keep tt++'s meaning free). Steps 2-8 follow as FEAT.545, FEAT.546, FEAT.547, FEAT.548, FIX.961, FEAT.549 (FEAT.541 is step 3).
+
+### 2026-12-09 (ADR 0302: powwow form stays)
+
+Superseded by ADR 0302 (the user, 2026-12-09: "Yes, I think we should drop transition to tt++, drop the mudlet rule idea. we have editors for players actions."). Slice 3 is not built. What is left is a deletion, done by the first branch of the design's order: the tt++ reader in indemma-libs (TtScript, TtKeys, TtPattern's tt++ surface, TestTtScript), `native/mumecore_godot/src/tt_language.*` and tests/tt_language_smoke.gd. The manual for AIs moves to FEAT.579.
