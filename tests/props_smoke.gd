@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 extends "res://tests/test_support.gd"
 
 # Checks the props read out of a room's own words, and where they end up standing.

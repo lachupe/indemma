@@ -70,10 +70,12 @@ func run() -> void:
 	if map_path.is_empty():
 		end_test(1 if failed else 0)
 		return
-	var catalogue := MapCatalogue.new()
-	catalogue.load_map(map_path)
-	var overlay := MapOverlay.new()
-	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + overlay.error)
+	var opened: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not opened.error.is_empty():
+		end_test(1)
+		return
+	var catalogue: MapCatalogue = opened.catalogue
+	var overlay: MapOverlay = opened.overlay
 	var by_look: Dictionary = {}
 	var keys: Dictionary = {}
 	for id: String in catalogue.rooms:

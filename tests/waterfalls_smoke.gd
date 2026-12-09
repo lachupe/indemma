@@ -52,6 +52,7 @@ func made_up() -> Array:
 	overlay.set_room_entry("7", fall_entry("west", "across", "foot"))
 	overlay.set_room_entry("9", fall_entry("east", "across", "top"))
 	overlay.set_room_entry("11", fall_entry("south", "down", "top"))
+	bake_made_up(map, overlay)
 	return [map, overlay]
 
 func run() -> void:

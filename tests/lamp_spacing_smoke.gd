@@ -105,11 +105,11 @@ func measure(map: MapCatalogue, groups: Array, spacing: float, overlay: MapOverl
 	return Vector2i(close, bare)
 
 func check_fornost(map_path: String, spacing: float) -> void:
-	var catalogue := MapCatalogue.new()
-	check(catalogue.load_map(map_path), "The map loads: " + catalogue.error)
-	var overlay := MapOverlay.new()
-	overlay.seeding = RoomSeeding.seeded_items
-	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The shipped layers load: " + overlay.error)
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
+		return
+	var catalogue: MapCatalogue = laid.catalogue
+	var overlay: MapOverlay = laid.overlay
 	for id: String in FORNOST:
 		check(catalogue.rooms.has(id), "The map has Market Square's room %s" % id)
 		if not catalogue.rooms.has(id):
@@ -130,6 +130,7 @@ func run() -> void:
 	# The client draws the props layer, not the words (FEAT.126 stage 3): the fixture's rooms get what the bake would hold.
 	var layer := MapOverlay.new()
 	PropsLayerFixture.lay(layer, map)
+	bake_made_up(map, layer)
 	var spaced: Vector2i = measure(map, groups, spacing, layer)
 	check(spaced.y == 0, "Every room keeps its own lamp: %d without" % spaced.y)
 	check(spaced.x == 0, "No two lamps of neighbouring rooms stand closer than %.1f: %d pairs do" % [spacing, spaced.x])
