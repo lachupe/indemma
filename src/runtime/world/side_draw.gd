@@ -236,7 +236,7 @@ func _process(_delta: float) -> void:
 			if key != _fade_key:
 				_fade_key = key
 				if camera != null:
-					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms):
+					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout):
 						fade.kit_walls_changed()   # a room's kit wall faded or came back: its lid is looked at again
 				if window.catalogue.rooms.has(window.current):
 					SideKitDraw.fade_over(built, window.to_global(here))   # a gate tower the body stands in (FIX.540)

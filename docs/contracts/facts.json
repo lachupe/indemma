@@ -3216,7 +3216,8 @@
     }
    ],
    "guards": [
-    "tests/landscape_view_rules_smoke.gd"
+    "tests/landscape_view_rules_smoke.gd",
+    "tests/wall_fade_cone_smoke.gd"
    ],
    "drawn_check": "",
    "ticket": "FIX.808",
