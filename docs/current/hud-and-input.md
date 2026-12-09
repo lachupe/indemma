@@ -156,7 +156,7 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   the root.
 - **An included file is laid where its `#include` stands**: the lines after it win over it, the lines before it lose
   to it. `#include core` is `config/core.txt`; any other NAME is the player's `config/include/NAME.txt`, else the
-  shipped `data/config/system/include/NAME.txt` (`keys-classic`: the user's powwow F keys, `keys-f3-target`). A file is
+  file of that name shipped in `data/config/system/include/` (`keys-classic`: the user's powwow F keys, `keys-f3-target`). A file is
   read once, where first named; a cycle, a missing file or a bad line is a notice (Info tab), never a stop. `#include`
   alone lists the files read, lowest first, and `#help`'s Rules page ends with them.
 - **One file holds every kind of line** (`#alias`, `#bind`, `#list`, `#var`, `#button`, `#action`, `#gag`, `#include`),

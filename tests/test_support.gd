@@ -437,6 +437,12 @@ func skip(reason: String) -> void:
 ## game's readers read in its place. The game's twins are bake/godot_variant.py's; a test's made-up file gets Godot's own encoding of
 ## what the JSON parses to, which tests/world_pack_twins_smoke.gd holds to the same bytes. Returns the twin's path (beside `path`: a
 ## test_path() folder removes it with the rest).
+static func shipped_include(name: String) -> InputProfile:
+	var layer := InputProfile.new()
+	layer.name = "include:" + name
+	layer.read_text(FileAccess.get_file_as_string(ConfigTree.new().include_path(name)), name + ".txt")
+	return layer
+
 static func write_twin(path: String) -> String:
 	var twin: String = WorldPack.twin_of(path)
 	var file := FileAccess.open_compressed(twin, FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
