@@ -254,7 +254,7 @@ def owner_first(record):
 
 
 def way_piece(record, family, piece):
-    faces = owner_first(record)
+    faces = owner_first(record)[:1] if record.get("owned_by") else owner_first(record)
     kits = [str(record.get("side_kit", ""))] + [str(face.get("kit", "")) for face in faces]
     for wanted in ((piece, "gate") if piece == "gate_rock" else (piece,)):
         for kit in kits:
