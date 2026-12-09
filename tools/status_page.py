@@ -229,7 +229,7 @@ def tracks(board: dict, now: datetime.datetime) -> str:
     listed = status_board.tracks(board.get("goals", ""), board["records"])
     goals, topics = [t for t in listed if t["level"] == "goal"], [t for t in listed if t["level"] == "topic"]
     home = next((g for g in goals if "topics" in g["name"].lower()), goals[-1] if goals else None)
-    found = [t for g in goals for t in ([g, *topics] if g is home else [g])] or topics
+    found = listed
     flights: dict[str, list[str]] = {}
     for name, entry in status_board.slices(board["events"]).items():
         for ident in entry.get("tickets", []):
@@ -238,19 +238,23 @@ def tracks(board: dict, now: datetime.datetime) -> str:
            f'<p class="dim">From docs/plan/goals.md; open one to see its tickets on a {LANE_DAYS}-day line (bar: from creation to today).</p>']
     if not found:
         out.append('<p class="dim">The goals page names no track.</p>')
-    for track in found:
+    def line(track: dict, inner: str = "") -> str:
         said = track["tickets"]
         order = ["closed", *reversed(STAGES), "open", "unknown"]
         groups = [(c, sum(1 for t in said if t["column"] == c)) for c in order]
         marks = "".join(f'<i style="flex:{n};background:{fill(c)}" title="{c}: {n}"></i>' for c, n in groups if n)
         closed = sum(1 for t in said if t["column"] == "closed")
         bar = (f'<span class="bar" style="display:inline-flex;width:8rem;vertical-align:middle">{marks}</span> '
-               f'<span class="dim">{closed} of {len(said)} closed</span>') if said else '<span class="dim">no ticket named</span>'
-        head = (f'<b>{e(track["name"])}</b>' if track["level"] == "goal" else e(track["name"]))
+               f'<span class="dim">{closed} of {len(said)} closed</span>') if said else '<span class="dim">no ticket of its own</span>'
+        head = f'<b>{e(track["name"])}</b>' if track["level"] == "goal" else e(track["name"])
         lanes = "".join(ticket_lane(t, board, now, flights) for t in said)
-        indent = "0" if track["level"] == "goal" else "1.2rem"
-        out.append(f'<details style="margin-left:{indent};border-top:1px solid var(--grid);padding:0.3rem 0"><summary>{head} '
-                   f'<span class="dim">· {e(track["who"][:50])}</span> {bar}</summary><div style="margin:0.3rem 0 0.3rem 1rem">{lanes}</div></details>')
+        return (f'<details style="border-top:1px solid var(--grid);padding:0.3rem 0"><summary>{head} '
+                f'<span class="dim">· {e(track["who"][:50])}</span> {bar}</summary><div style="margin:0.3rem 0 0.3rem 1.2rem">{lanes}{inner}</div></details>')
+
+    for goal in goals:
+        out.append(line(goal, "".join(line(topic) for topic in topics) if goal is home else ""))
+    if not goals:
+        out += [line(topic) for topic in topics]
     out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e(c)}</span>' for c in ("open", *PHASES, "closed"))
                + "</div></section>")
     return "".join(out)
@@ -265,7 +269,10 @@ def glass(board: dict) -> str:
     out += [f'<div class="now">landing now: {e(n["line"])}</div>' for n in found["now"]]
     if not (found["waiting"] or found["queued"] or found["now"]):
         out.append('<div class="dim" style="border:none">empty: nothing handed over, queued or landing</div>')
-    out.append("</div></section>")
+    out.append("</div>")
+    out += [f'<div class="dim" style="font-size:0.82rem;margin-top:0.3rem">landed {e(status_board.clock(one["at"]))}: '
+            f'{e(one.get("branch", ""))} {e(str(one.get("sha", ""))[:10])}</div>' for one in reversed(found.get("landed", []))]
+    out.append("</section>")
     return "".join(out)
 
 

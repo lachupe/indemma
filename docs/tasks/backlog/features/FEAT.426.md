@@ -1,11 +1,11 @@
 ---
 id: "FEAT.426"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.426 — Static Qt Core for macOS (one universal build on a Mac CI runner), and the Linux and Windows builder images in the GitHub container registry
@@ -114,3 +114,8 @@ Not proven (needs a real Mac): drawing on Metal, windows, keys, "Open Anyway", f
 content: next, a check that installs the real published release (full packs) with the launcher on the CI Mac, once a
 release carries engine-macos.universal (the user, 2026-12-06: the Mac should download the full packs from the real
 manifest). ProcessMemory reads /proc only: "Start-up memory: ?" on macOS and Windows.
+
+## Closed 2026-12-09
+
+The user, 2026-12-09, looking at the release track on the status page: "It seems lots of release tickets are actually
+done. Launcher, releases on windows, linux and mac etc. Clean up". The macOS native libraries are built on CI and ship in v0.1.0 (the .dylib files of the release; slices below).

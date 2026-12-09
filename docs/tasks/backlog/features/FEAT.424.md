@@ -1,11 +1,11 @@
 ---
 id: "FEAT.424"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FEAT.424 — Release launcher: picks the renderer and graphics preset on first start by test starts, then downloads and installs the packs and updates
@@ -244,3 +244,8 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
   v0.0.1 manifest (refused: no engine for macos.universal, as expected; run 47651663741). The install/update check on
   the runner (tools/release/macapp/release_check.sh) was still running at hand-over (run 47655250712). Not checked: a
   real Mac (window, Metal, keyboard).
+
+## Closed 2026-12-09
+
+The user, 2026-12-09, looking at the release track on the status page: "It seems lots of release tickets are actually
+done. Launcher, releases on windows, linux and mac etc. Clean up". The launcher installs and updates the releases v0.0.1 and v0.1.0 (slice 5 and the macOS block below); later launcher work has its own tickets (the Graphics panel, the What's new text, FEAT.558).
