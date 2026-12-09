@@ -1617,7 +1617,7 @@
    "gain_db": 0.0,
    "unit_size": 5.0,
    "max_distance": 26.0,
-   "source": "https://opengameart.org/content/sea-and-river-wave-sounds",
+   "source": "https://opengameart.org/content/park-ambiences",
    "licence": "CC0"
   },
   "pt.stream_fast": {
@@ -2571,6 +2571,233 @@
    "max_distance": 40.0,
    "on": [
     "cast.backfire"
+   ]
+  },
+  "step.foot": {
+   "what": "a step on plain ground",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/foot_1.ogg",
+    "step/foot_2.ogg",
+    "step/foot_3.ogg",
+    "step/foot_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot"
+   ]
+  },
+  "step.foot.grass": {
+   "what": "a step on grass",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/grass_1.ogg",
+    "step/grass_2.ogg",
+    "step/grass_3.ogg",
+    "step/grass_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.grass"
+   ]
+  },
+  "step.foot.stone": {
+   "what": "a step on stone",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/stone_1.ogg",
+    "step/stone_2.ogg",
+    "step/stone_3.ogg",
+    "step/stone_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.stone"
+   ]
+  },
+  "step.foot.wood": {
+   "what": "a step on wood",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/wood_1.ogg",
+    "step/wood_2.ogg",
+    "step/wood_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.wood"
+   ]
+  },
+  "step.foot.leaves": {
+   "what": "a step on leaves",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/leaves_1.ogg",
+    "step/leaves_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.leaves"
+   ]
+  },
+  "step.foot.gravel": {
+   "what": "a step on gravel",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/gravel_1.ogg",
+    "step/gravel_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.gravel"
+   ]
+  },
+  "step.wade": {
+   "what": "a step through shallow water, on foot or mounted",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/wade_1.ogg",
+    "step/wade_2.ogg",
+    "step/wade_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.wade",
+    "step.hoof.wade"
+   ]
+  },
+  "step.swim": {
+   "what": "a swimming stroke",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/swim_1.ogg",
+    "step/swim_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.swim"
+   ]
+  },
+  "step.hoof": {
+   "what": "a hoof beat of a ridden mount",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/hoof_1.ogg",
+    "step/hoof_2.ogg",
+    "step/hoof_3.ogg",
+    "step/hoof_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -7.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.hoof"
    ]
   }
  },

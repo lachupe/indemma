@@ -17,6 +17,7 @@ var shots: ShotVoices = null
 var fights: FightSounds = null
 var notes: NotifySounds = null
 var spells: SpellSounds = null
+var steps: StepSounds = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -57,6 +58,8 @@ func bind_contexts(contexts: Contexts) -> void:
 		add_child(notes)
 		spells = SpellSounds.new(shots)
 		add_child(spells)
+		steps = StepSounds.new(shots, contexts)
+		add_child(steps)
 		spells.actor = func() -> EntityView: return contexts.ui.combat.actor if contexts.ui.combat != null else null
 	fights.bind(contexts.ui.combat, contexts.session.vitals)
 	spells.bind(contexts.ui.combat.fx if contexts.ui.combat != null else null)
@@ -149,3 +152,4 @@ func forget() -> void:
 		shots.stop_all()
 		fights.forget()
 		spells.forget()
+		steps.forget()

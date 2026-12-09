@@ -8,6 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "df06b349af989a8b1a1183994c19e3d8"
 requested_at: "2026-12-08T22:08:43Z"
+stage: "gate"
+branch: "fix/sea-on-rivers"
 ---
 
 # MAPEDIT.1415 — i guess we need ambient for the normal river, right now a sea ambient is used

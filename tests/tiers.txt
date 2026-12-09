@@ -831,3 +831,4 @@ shipped_fonts_smoke fast
 main_thread_waits_smoke fast
 fight_sounds_smoke map
 spell_shots_smoke map
+step_sounds_smoke map
