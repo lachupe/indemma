@@ -63,6 +63,7 @@ var clock := SessionClock.new()
 ## The MumeCoreGodot node (a Node of the native class; called by name, since the class is not there without the library).
 var core: Node = null
 var _active: bool = false
+var _dialer: TcpDialer = null
 var _tcp: StreamPeerTCP = null
 var _tls: StreamPeerTLS = null
 ## Whether the core was told connected() for the current stream.
@@ -108,10 +109,9 @@ func open(_url: String) -> void:
 	pump()
 	if not connect_to_mume or not _active:
 		return
-	_tcp = StreamPeerTCP.new()
-	var result: Error = _tcp.connect_to_host(host, port)
-	if result != OK:
-		_ended("could not connect to %s:%d (error %d)" % [host, port, result])
+	_dialer = TcpDialer.new(host, port)
+	if not _dialer.error.is_empty():
+		_ended(_dialer.error)
 
 ## Closes MUME's stream; the core stays, and what it says about the close is not delivered (a closed link delivers
 ## nothing more, as a closed WebSocket does).
@@ -315,6 +315,12 @@ func _ended(why: String) -> void:
 
 ## The stream's status into the core (connected / disconnected / failed) and its bytes into feed_from_mud().
 func _poll_stream() -> void:
+	if _tcp == null and _dialer != null:
+		_dialer.poll()
+		if not _dialer.error.is_empty():
+			_ended(_dialer.error)
+			return
+		_tcp = _dialer.tcp
 	if _tcp == null:
 		return
 	_tcp.poll()
@@ -366,8 +372,9 @@ func _peer() -> StreamPeer:
 func _drop_stream() -> void:
 	if _tls != null:
 		_tls.disconnect_from_stream()
-	if _tcp != null:
-		_tcp.disconnect_from_host()
+	if _dialer != null:
+		_dialer.cancel()
+	_dialer = null
 	_tls = null
 	_tcp = null
 	_mud_open = false

@@ -666,23 +666,8 @@ static func embolden(control: Control) -> void:
 	bold.variation_embolden = 0.6
 	control.add_theme_font_override("font", bold)
 
-## The fixed-width face the room flow and the transcript use: DejaVu Sans Mono, shipped with the game (FEAT.238; the
-## user's choice, 2026-11-29; assets/ui/fonts/README.md), so the 80-column room line is as wide on every machine. A
-## character the face lacks falls back to these system faces, first found wins.
-const MONOSPACE_FACES: PackedStringArray = ["DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Menlo", "Consolas",
-	"Courier New", "monospace"]
-const MONOSPACE_FILES: Array[String] = ["res://assets/ui/fonts/DejaVuSansMono.ttf", "res://assets/ui/fonts/DejaVuSansMono-Bold.ttf"]
-
-## The fixed-width face of the room flow and the transcript, Book or Bold (the one owner of that face: every view asks
-## here). The same resource each call, so a caller sets no property on it; a variation of it is the caller's own.
 static func monospace(bold: bool = false) -> Font:
-	var font: FontFile = load(MONOSPACE_FILES[1 if bold else 0])
-	if font.fallbacks.is_empty():
-		var system := SystemFont.new()
-		system.font_names = MONOSPACE_FACES
-		system.font_weight = 700 if bold else 400
-		font.fallbacks = [system]
-	return font
+	return ShippedFonts.BOLD if bold else ShippedFonts.BOOK
 
 ## Nothing drawn over the world takes the keyboard: keys belong to the hotkeys and to the one
 ## command line. A focused button would turn Enter into a click and a focused tab strip would

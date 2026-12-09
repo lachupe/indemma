@@ -1,11 +1,15 @@
 ---
 id: "FEAT.552"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
+owner: "unassigned"
+landed: "2b637edee775 2026-12-09"
+stage: "shots"
+branch: "feat/echo-552"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.552 — Room acoustics: the listener's room gives every world sound its echo (halls, caves, stairwells, small rooms, open land, forest)
@@ -46,6 +50,22 @@ Rule tests under the dummy audio driver; quick_gate; the user listens.
 
 Proposed by the Sound session 2026-12-06 in answer to the user. With or after FEAT.550's footsteps (they show it best);
 the class rule may also serve the beds' indoor choice (BedChoice) — one owner, read by both, if so.
+
+## Built (feat/echo-552, 2026-12-09)
+
+The user, 2026-12-09 (verbatim): "We need sounds for skills, for riding, for walking (on different terrain), echo for
+that etc."
+
+- `RoomAcoustics` (fact `sound.acoustics`): the listener's room has one of seven classes (open, forest, gorge,
+  street, room, hall, cave) from its terrain, its sky and its Space's family and room count; each class is a row of
+  `data/audio/acoustics.json`; one reverb on the World bus glides to it in 0.5 s. Fights, spells, voices and steps
+  echo; music, beds and notices do not.
+- Decided by Fable: the reverb sits on the World bus itself, not on a send bus (Godot sends a bus whole, and a wet
+  mix on the bus does the same with one effect); the room-word point sounds stay dry for now, since they share the
+  Ambience bus with the beds; a hall is a roofed Space of four rooms or more (a room has no size of its own, the
+  grid cell is one size); the stairwell and corridor class is the city street's short slap.
+- Not built: stone against wood (the kit), per-source acoustics, door and wall muffle. The numbers are Fable's by
+  description: the user's listen in game tunes them in the table.
 
 ## Handoff / resume
 
