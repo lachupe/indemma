@@ -211,6 +211,7 @@ STEP_CODE = {
     "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
     "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
     "side_census": _SIDES, "side_census_view": _SIDES,
+    "ground_owners": StepCode(("bake.ground_owners",)),
 }
 
 
@@ -378,6 +379,7 @@ OUTPUTS = {
     "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
     "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_frames.py ways_doc(), FIX.833): the
                                                 # census of the drawn file reads it (bake/tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
+    "ground_owners.json.gz": ("world", False),  # who draws the ground at every point (bake/ground_owners.py, fact ground.owner): by frame, storey and cell, rects with one owner a state
     "frame_land.bin": ("world", True),          # each local frame's own land and water (bake/frame_land.py, FEAT.231): heights, faces, bodies; the client draws it (step C)
     "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
     "steps.json": ("git", True),
