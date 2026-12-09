@@ -100,6 +100,7 @@ func run() -> void:
 	# its walls stand half as tall, and its ceiling has to come down with them (TODO FIX.17).
 	LayoutSpaces.apply_spaces(catalogue.layout, {}, null, {"4": {"scale": 0.5}})
 	check(is_equal_approx(catalogue.layout.scale_of("4"), 0.5), "Room 4 is drawn at half scale: %f" % catalogue.layout.scale_of("4"))
+	bake_made_up(catalogue, overlay)
 
 	var window := MapWindow.new()
 	root.add_child(window)
@@ -215,7 +216,9 @@ func run() -> void:
 	open_map.index_room(joined("34", "CITY", "This hall was hewn from the living rock.", [30, 5, 1], {"down": "32"}))
 	var open_window := MapWindow.new()
 	root.add_child(open_window)
-	open_window.configure(open_map, MapOverlay.new(), "20")
+	var open_overlay := MapOverlay.new()
+	bake_made_up(open_map, open_overlay)
+	open_window.configure(open_map, open_overlay, "20")
 	open_window.build_all_pending()
 	open_window.update_boundaries()
 	open_window.roofing.set_ceilings(true)
@@ -601,6 +604,7 @@ func buildings_and_neighbours() -> void:
 	overlay.set_room_entry("42", {"materials": {"roof": "stone", "how": {"roof": "desc"}}})
 	map.index_room(joined("39", "INDOORS", "A plain room.", [39, 0, 0], {"east": "40"}))
 	overlay.set_room_entry("39", {"materials": {"walls": "timber", "roof": "timber", "how": {"walls": "stated", "roof": "implied"}}})
+	bake_made_up(map, overlay)
 
 	var built_of: Dictionary = {"40": RoomCeiling.VAULT, "41": RoomCeiling.VAULT, "43": RoomCeiling.TIMBER,
 		"44": RoomCeiling.VAULT, "49": RoomCeiling.TIMBER, "39": RoomCeiling.TIMBER}
