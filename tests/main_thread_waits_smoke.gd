@@ -1,16 +1,18 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const LINK_QUALITY: String = "res://src/runtime/session/link_quality.gd"
+const CLICK: String = "forks the whole game (Godot's process start is fork()): only on a player's click, until one spawn helper in the GDExtension replaces it"
 const RULES: Array[Dictionary] = [
-	{"call": "StreamPeerTCP.new(", "only": ["res://src/runtime/session/tcp_dialer.gd"],
-		"why": "StreamPeerTCP.connect_to_host looks a host name up on the main thread: TcpDialer looks it up on the resolver's thread"},
-	{"call": "resolve_hostname(", "only": [], "why": "a lookup that waits on the main thread: IP.resolve_hostname_queue_item (TcpDialer)"},
-	{"call": "execute_with_pipe(", "only": ["res://src/runtime/session/link_quality.gd"],
-		"why": "every process start forks the whole game: LinkQuality starts one ping per connection"},
+	{"call": "StreamPeerTCP.new(", "only": ["res://src/runtime/session/tcp_dialer.gd", LINK_QUALITY],
+		"why": "StreamPeerTCP.connect_to_host looks a host name up on the main thread: TcpDialer looks it up on the resolver's thread (LinkQuality dials on a worker)"},
+	{"call": "resolve_hostname(", "only": [LINK_QUALITY], "why": "a lookup that waits: only on a worker (LinkQuality), else IP.resolve_hostname_queue_item (TcpDialer)"},
+	{"call": "execute_with_pipe(", "only": [], "why": "forks the whole game, every call: the audio underruns and the frame stalls (PERF.63, FIX.1010)"},
 	{"call": "OS.execute(", "only": ["res://src/runtime/launcher/launcher_installer.gd"],
-		"why": "waits for a child process on the main thread; the launcher is a small process of its own"},
-	{"call": "OS.create_process(", "only": ["res://src/runtime/features/demo_entry.gd", "res://src/runtime/launcher/launcher_run.gd"],
-		"why": "forks the whole game; only on a player's click, never in a frame's work"},
+		"why": "forks and waits: only the launcher, a small process of its own, never the game"},
+	{"call": "OS.create_process(", "only": ["res://src/runtime/features/demo_entry.gd", "res://src/runtime/launcher/launcher_run.gd"], "why": CLICK},
+	{"call": "OS.shell_open(", "only": ["res://src/runtime/hud/log_settings_dialog.gd", "res://src/runtime/hud/live_capture.gd",
+		"res://src/runtime/app/command_runner.gd"], "why": CLICK},
 ]
 
 var failed: bool = false
