@@ -1,14 +1,14 @@
 ---
 id: "FIX.645"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "379d3c013d64 2026-12-04"
-stage: "fixing"
-stage_note: "acceptance 2026-12-08: broken, see the record"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.645 — Cave entered up out of a river: cut its mouth seat into the bank's cliff face (12721)
