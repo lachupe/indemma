@@ -1,0 +1,205 @@
+class_name WorldRows
+extends RefCounted
+
+const FORMAT: String = "rows"
+const VERSION: int = 1
+const KEPT: int = 1024
+const EMPTY: Dictionary = {}
+
+
+class Table:
+	extends RefCounted
+	var index: Dictionary = {}
+	var starts: PackedInt64Array = []
+	var bytes: PackedByteArray = []
+	var defaults: Dictionary = {}
+	var nested: Dictionary = {}
+	var kept: Dictionary = {}
+	var bound: int = KEPT
+
+
+var path: String = ""
+var _head: Dictionary = {}
+var _defaults: Dictionary = {}
+var _tables: Dictionary[String, Table] = {}
+var _told: Dictionary = {}
+var _lock: Mutex = Mutex.new()
+
+
+static func open(file_path: String) -> WorldRows:
+	if not FileAccess.file_exists(file_path):
+		push_error("WorldRows: no row file %s: the bake's export writes it (python3 -m bake.godot_variant twin --all %s)"
+			% [file_path, file_path.get_base_dir()])
+		return null
+	var file := FileAccess.open_compressed(file_path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
+	if file == null:
+		push_error("WorldRows: %s does not open (%s)" % [file_path, error_string(FileAccess.get_open_error())])
+		return null
+	var value: Variant = file.get_var()
+	file.close()
+	var made: WorldRows = _of_value(value, file_path)
+	if made == null:
+		push_error(("WorldRows: %s is not a row file of version %d (format %s, version %s): the bake's export writes it again "
+			+ "(python3 -m bake.godot_variant twin --all %s)") % [file_path, VERSION, _word(value, "format"), _word(value, "version"),
+			file_path.get_base_dir()])
+	return made
+
+
+static func _of_value(value: Variant, file_path: String) -> WorldRows:
+	if not value is Dictionary:
+		return null
+	var doc: Dictionary = value
+	if str(doc.get("format", "")) != FORMAT or typeof(doc.get("version")) != TYPE_INT or int(doc["version"]) != VERSION:
+		return null
+	var made := WorldRows.new()
+	made.path = file_path
+	made._head = doc.get("head", {})
+	made._defaults = doc.get("defaults", {})
+	var tables: Dictionary = doc.get("tables", {})
+	for name: String in tables:
+		var from: Dictionary = tables[name]
+		var table := Table.new()
+		table.index = from.get("index", {})
+		table.starts = from.get("starts", PackedInt64Array())
+		table.bytes = from.get("bytes", PackedByteArray())
+		table.defaults = made._defaults.get(str(from.get("defaults", "")), EMPTY)
+		table.nested = from.get("nested", {})
+		made._tables[name] = table
+	return made
+
+
+static func _word(value: Variant, key: String) -> String:
+	return str((value as Dictionary).get(key, "none")) if value is Dictionary else "none"
+
+
+func head(name: String) -> Variant:
+	if not _head.has(name):
+		_tell("head " + name, "the file's head holds no %s" % name)
+		return null
+	return _head[name]
+
+
+func has_head(name: String) -> bool:
+	return _head.has(name)
+
+
+func defaults(name: String) -> Dictionary:
+	if not _defaults.has(name):
+		_tell("defaults " + name, "the file holds no defaults table %s" % name)
+		return EMPTY
+	return _defaults[name]
+
+
+func has_table(table: String) -> bool:
+	return _tables.has(table)
+
+
+func has(table: String, key: String) -> bool:
+	var held: Table = _tables.get(table)
+	return held != null and held.index.has(key)
+
+
+func keys(table: String) -> Array:
+	var held: Table = _tables.get(table)
+	return held.index.keys() if held != null else []
+
+
+func count(table: String) -> int:
+	var held: Table = _tables.get(table)
+	return held.starts.size() - 1 if held != null else 0
+
+
+func keep(table: String, rows: int) -> void:
+	var held: Table = _tables.get(table)
+	if held != null:
+		_lock.lock()
+		held.bound = maxi(rows, 1)
+		_lock.unlock()
+
+
+func number(table: String, key: String) -> int:
+	var held: Table = _tables.get(table)
+	return int(held.index.get(key, -1)) if held != null else -1
+
+
+func row(table: String, key: String) -> Dictionary:
+	var held: Table = _tables.get(table)
+	if held == null:
+		return EMPTY
+	var at: Variant = held.index.get(key)
+	return EMPTY if at == null else _row(held, int(at))
+
+
+func row_at(table: String, at: int) -> Dictionary:
+	var held: Table = _tables.get(table)
+	return EMPTY if held == null or at < 0 or at >= held.starts.size() - 1 else _row(held, at)
+
+
+func value(table: String, key: String, field: String) -> Variant:
+	var held: Table = _tables.get(table)
+	if held == null:
+		_tell("table " + table, "the file holds no table %s" % table)
+		return null
+	var at: Variant = held.index.get(key)
+	if at != null:
+		var found: Dictionary = _row(held, int(at))
+		if found.has(field):
+			return found[field]
+	if not held.defaults.has(field):
+		_tell(table + "." + field, "table %s: a row asked for %s, which neither the row nor its defaults hold" % [table, field])
+		return null
+	return held.defaults[field]
+
+
+func nested(table: String, key: String, field: String, name: String) -> Dictionary:
+	var records: Variant = row(table, key).get(field)
+	if not records is Dictionary:
+		return EMPTY
+	var record: Variant = (records as Dictionary).get(name)
+	return record if record is Dictionary else EMPTY
+
+
+func nested_value(table: String, key: String, field: String, name: String, nested_field: String) -> Variant:
+	var record: Dictionary = nested(table, key, field, name)
+	if record.has(nested_field):
+		return record[nested_field]
+	var held: Table = _tables.get(table)
+	var base: Dictionary = _defaults.get(str(held.nested.get(field, "")), EMPTY) if held != null else EMPTY
+	if not base.has(nested_field):
+		_tell(table + "." + field + "." + nested_field, "table %s: a %s record asked for %s, which neither the record nor its defaults hold"
+			% [table, field, nested_field])
+		return null
+	return base[nested_field]
+
+
+func nested_defaults(table: String, field: String) -> Dictionary:
+	var held: Table = _tables.get(table)
+	return _defaults.get(str(held.nested.get(field, "")), EMPTY) if held != null else EMPTY
+
+
+func _row(held: Table, at: int) -> Dictionary:
+	_lock.lock()
+	var kept: Variant = held.kept.get(at)
+	_lock.unlock()
+	if kept != null:
+		return kept
+	var decoded: Variant = held.bytes.decode_var(held.starts[at])
+	var found: Dictionary = decoded if decoded is Dictionary else {}
+	found.make_read_only()
+	_lock.lock()
+	while held.kept.size() >= held.bound:
+		for oldest: int in held.kept:
+			held.kept.erase(oldest)
+			break
+	held.kept[at] = found
+	_lock.unlock()
+	return found
+
+
+func _tell(what: String, sentence: String) -> void:
+	_lock.lock()
+	var said: bool = _told.has(what)
+	_told[what] = true
+	_lock.unlock()
+	if not said:
+		push_error("WorldRows %s: %s (the writer's error: bake/godot_variant.py rows_file())" % [path, sentence])

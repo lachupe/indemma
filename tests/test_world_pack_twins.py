@@ -137,6 +137,37 @@ class WorldPackTwins(unittest.TestCase):
         self.assertEqual(godot_variant.encode(2 ** 40 + 1), struct.pack("<Id", 3 | 1 << 16, float(2 ** 40 + 1)))
         self.assertEqual(godot_variant.encode(True), struct.pack("<Ii", 1, 1))
 
+    def test_native_values(self):
+        import array
+        self.assertEqual(godot_variant.encode(3, native=True), struct.pack("<Ii", 2, 3))
+        self.assertEqual(godot_variant.encode(2 ** 40, native=True), struct.pack("<Iq", 2 | 1 << 16, 2 ** 40))
+        self.assertEqual(godot_variant.encode(1.5, native=True), struct.pack("<If", 3, 1.5))
+        self.assertEqual(godot_variant.encode(b"abcde", native=True), struct.pack("<II", 29, 5) + b"abcde\0\0\0")
+        self.assertEqual(godot_variant.encode(array.array("q", [1, -2]), native=True), struct.pack("<IIqq", 31, 2, 1, -2))
+        self.assertEqual(godot_variant.encode(array.array("f", [0.5]), native=True), struct.pack("<IIf", 32, 1, 0.5))
+
+    def test_rows_file_drops_what_the_defaults_say(self):
+        defaults = {"room": {"indoor": False, "depth": 0.0, "exits": {}, "tint": [1.0, 1.0]}, "exit": {"visible": False, "target": ""}}
+        rows = [{"indoor": False, "depth": 0.0, "exits": {}, "tint": [1.0, 1.0]},
+                {"indoor": 0.0, "depth": False, "exits": {"north": {"visible": True, "target": ""}}, "tint": [1.0, 2.0], "more": None}]
+        table = {"rows": rows, "keys": {"1": 0, "2": 1}, "defaults": "room", "nested": {"exits": "exit"}}
+        payload = _decompress_gcpf(godot_variant.rows_file({"n": 2}, defaults, {"rooms": table}))[4:]
+        sparse = [{}, {"indoor": 0.0, "depth": False, "exits": {"north": {"visible": True}}, "tint": [1.0, 2.0], "more": None}]
+        encoded = [godot_variant.encode(row, native=True) for row in sparse]
+        import array
+        starts = array.array("q", [0, len(encoded[0]), len(encoded[0]) + len(encoded[1])])
+        self.assertEqual(payload, godot_variant.encode({"format": "rows", "version": 1, "head": {"n": 2}, "defaults": defaults, "tables": {
+            "rooms": {"index": {"1": 0, "2": 1}, "starts": starts, "bytes": b"".join(encoded), "defaults": "room", "nested": {"exits": "exit"}}}},
+            native=True))
+        with self.assertRaises(ValueError):
+            godot_variant.rows_file({}, defaults, {"rooms": dict(table, keys={"9": 2})})
+
+    def test_rows_fixture_is_current(self):
+        with open(os.path.join(FIXTURE, "rows_fixture.var"), "rb") as handle:
+            held = _decompress_gcpf(handle.read())
+        doc = godot_variant.json_value(os.path.join(FIXTURE, "rows_fixture.json"))
+        self.assertEqual(held, _decompress_gcpf(godot_variant.rows_document_file(doc)))
+
     def test_twin_names(self):
         self.assertEqual(godot_variant.twin_name("edges.json.gz"), "edges.var")
         self.assertEqual(godot_variant.twin_name("data/world/world.json"), "world.var")
