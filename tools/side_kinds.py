@@ -62,7 +62,7 @@ HAND_COMMENT = [
     'side facts hold (FIX.798 call C).',
 ]
 WORLD = os.path.join(rr.ROOT, 'data', 'world')
-KINDS = bw.KIND_ORDER + ['reeds', 'shore', 'rapids']
+KINDS = bw.KIND_ORDER + ['reeds', 'shore', 'rapids', 'palisade']
 CLASS = {'MOUNTAINS': 'mountain', 'HILLS': 'hills', 'WATER': 'water', 'RAPIDS': 'water', 'UNDERWATER': 'water',
          'SHALLOW': 'shallow', 'FOREST': 'forest', 'BRUSH': 'brush', 'FIELD': 'open', 'ROAD': 'open', 'CITY': 'town',
          'INDOORS': 'built', 'TUNNEL': 'under', 'CAVERN': 'under'}

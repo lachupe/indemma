@@ -70,7 +70,7 @@ class Split(unittest.TestCase):
         self.assertTrue(all("b" not in e and not any(k.endswith("_b") for k in e) for e in (w, h)))
         self.assertEqual(sf.face_key("w", "west"), portals.face_key("w", "west"))
 
-    def test_a_way_in_one_frame_a_citys_and_a_way_up_are_kept_whole_a_small_rooms_split_as_any(self):
+    def test_a_way_in_one_frame_and_a_way_up_are_kept_whole_a_small_rooms_and_a_citys_split_as_any(self):
         table, _, world = entered()
         table["edges"].append({"a": "w", "b": "v", "dir_a": "up", "dir_b": "down", "kind": "drawn", "key": "w:up|v:down"})
         keys = {e["key"] for e in portals.split(world, table)}
@@ -78,7 +78,7 @@ class Split(unittest.TestCase):
         small, _, sworld = entered(scale=0.5)
         self.assertNotIn(PAIR, {e["key"] for e in portals.split(sworld, small)})     # FEAT.210 step 2: each face in its frame, a small room's at its scale
         city, _, cworld = entered(world_terrain="CITY")
-        self.assertIn(PAIR, {e["key"] for e in portals.split(cworld, city)})         # the city's entrance (side_city.own_keys())
+        self.assertNotIn(PAIR, {e["key"] for e in portals.split(cworld, city)})      # a city's entrance from the land: each face in its frame (the hunt of 2026-12-09)
 
 
     def test_a_way_into_a_small_room_drawn_inside_this_rooms_cell_lays_only_the_small_rooms_face(self):

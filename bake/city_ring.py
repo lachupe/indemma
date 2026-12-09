@@ -659,7 +659,7 @@ def gate_rooms(world, row, across):
 def lay_course(P, e, g, kind, out, off, ground, line=None):
     """A hedge, fence or low-wall ring's pieces of one side: the side pass's own course of that kind (side_pieces.lay_course(), a town's
     hedge as side_bodies.lay_hedge()) on the ring's line, standing on the ground, none in the water. `kind`: a ring's (COURSE) or a course kind of
-    the side pass (side_pieces.SPEC: a city's own way's closure, own_ways())."""
+    the side pass (side_pieces.SPEC)."""
     import random
     p, q = line or (g.xy(0.0, off), g.xy(g.L, off))             # `line`: the two world points of a run off the side (round a building's model)
     if math.hypot(q[0] - p[0], q[1] - p[1]) < 0.05:
@@ -668,61 +668,11 @@ def lay_course(P, e, g, kind, out, off, ground, line=None):
     tag = "" if line is None else "%.0f,%.0f" % p
     line = P.Geo(g.key, p, q, out, -half, half, P.sc.run_course(g.key + "#ring" + tag, 1, P.ENCLOSURE_BAND))
     rng = random.Random(zlib.crc32((g.key + "|ring" + tag).encode()))
-    ps = P.sb.lay_hedge(P, line, rng, e) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)      # a ring's kind, or the side pass's (own_ways())
+    ps = P.sb.lay_hedge(P, line, rng, e) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)      # a ring's kind, or the side pass's
     ps, _ = P.stand(ground, ps)
     ps = P.stack_walls(line, ps)
     ps, _ = P.sw.out_of_water(ps, ground)
     return ps
-
-
-def own_ways(P, world, own, by_key, sides, rows, ground, index, counts):
-    """FIX.933 (Fable, 2026-12-05: "no leaf in nothing; the line's owner lays the seat course"; "the city's own wall lays the course and carries
-    the opening ... the city holds the key, so the city is the owner"): the seat of every way the city keeps (`own`, side_city.own_keys()) whose
-    row hangs a leaf (side_pieces.leaf_way()) where nothing else of the city stands: no ring on its side (`rows`, plan(): a ring row whose ring
-    stands lays its gate, lay_side()) and no doorway piece (the edge's `doorway` names its opening). The city lays there the course its edge's
-    closure names (the side record's course, side_pieces.course_kind(): a fence, a hedge, rock) on the side's line, the way's gap kept (clear()
-    on its corridor, way_apart() where its face laid none), as a course ring's gate (lay_side()); that gap is the way's opening (course_cut()).
-    Before, nothing was laid there (side_pieces.run(): the city's key, CITY_DRAWN) and face.wall read `course:city`: a leaf in nothing (115146 N,
-    115198 S, 13228 E). Returns {"pieces": {pseudo key: ps}, "geos": {pseudo key: g}, "apart": {key: pseudo key}, "cuts": {key: cut}}: the
-    pieces under ring_key() of the way's room in this pass's world (shown with it, whatever frame the other face stands in), no cut where
-    nothing stood (face_walls() then reads no seat: a T8 failure, never a leaf in nothing)."""
-    from bake import side_checks as chk
-    out = {"pieces": {}, "geos": {}, "apart": {}, "cuts": {}}
-    rooms = world["rooms"]
-    for key in sorted(own):
-        e = by_key.get(key)
-        if e is None or e.get("dir_a") not in cb.SIDES or (key in rows and not rows[key]["why"]) or ((e.get("doorway") or {}).get("opening")) \
-                or not P.leaf_way(world, e):
-            continue
-        rec = sides.get(key) or {}
-        kind = P.course_kind(rec) if ("blocker" in rec or "enclosure" in rec or P.sb.body_of(rec)) else ""
-        seg = segment(P, world, e)
-        if not kind or seg is None:
-            counts["city_ways_no_course"] += 1
-            continue
-        room = e["a"] if e.get("a") in rooms else e.get("b")
-        n = cb.SIDES[e["dir_a"]]
-        g = P.Geo(key, seg[0], seg[1], n, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
-        k = P.sm.scale_of(world, e)
-        width = P.window_width(world.get("way_sides") or {}, e)
-        ways = P.corridors_near(index, *P.box_of(g))
-        mine = [w for w in ways if w.get("key") in (key, "%s:%s|" % (e.get("a"), e["dir_a"]))]
-        if not mine:
-            mine = [way_apart(P, g, key, width)]
-            ways = ways + mine
-        ps = clear(lay_course(P, e, g, kind, n, 0.0, ground), ways, ground)
-        cut = course_cut(ps, max(float(mine[0].get("w") or 0.0), chk.CLEAR_WAY * k))
-        counts["city_ways_laid"] += 1 if ps else 0
-        if not ps:
-            continue
-        nth = 0
-        while ring_key(room, nth, "way") in out["pieces"]:
-            nth += 1
-        fk = ring_key(room, nth, "way")
-        out["pieces"][fk], out["geos"][fk], out["apart"][key] = ps, g, fk
-        if cut:
-            out["cuts"][key] = cut
-    return out
 
 
 def way_apart(P, g, key, width=2.4):

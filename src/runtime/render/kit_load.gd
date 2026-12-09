@@ -30,6 +30,8 @@ class State:
 	var held: Dictionary[String, Resource] = {}
 	var wanted_msec: Dictionary[String, int] = {}
 	var failed: Dictionary[String, bool] = {}
+	var retried: Dictionary[String, bool] = {}
+	var rowless: Dictionary[String, bool] = {}
 	var late: Dictionary[String, Array] = {}
 	var late_since: Dictionary[String, int] = {}
 	var arrived: Array[String] = []
@@ -40,7 +42,7 @@ class State:
 	var swept_msec: int = 0
 	var hooked: bool = false
 	var counts: Dictionary[String, float] = {"real": 0.0, "stand_ins": 0.0, "read": 0.0, "asked": 0.0,
-		"loaded": 0.0, "failed": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0}
+		"loaded": 0.0, "failed": 0.0, "retried": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0}
 
 static var _s: State = State.new()
 
@@ -256,8 +258,7 @@ static func stand_in(path: String) -> PackedScene:
 	var resolved: String = ModelTextures.resolve(path)
 	if _s.fitted.has(resolved):
 		return _s.fitted[resolved]
-	var row: Array = _row_of(path)
-	var mesh: Mesh = fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
+	var mesh: Mesh = _row_mesh(path)
 	var root := Node3D.new()
 	root.name = path.get_file().get_basename().validate_node_name()
 	mesh.set_meta(STAND_IN, path)
@@ -281,10 +282,18 @@ static func stood_in(most: int) -> Array:
 	return paths.slice(0, most).map(func(path: String) -> String: return "%s:%d" % [path.trim_prefix("res://"), _s.stood_in[path]])
 
 static func stand_in_mesh(path: String) -> Mesh:
-	var row: Array = _row_of(path)
-	var mesh: Mesh = fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
+	var mesh: Mesh = _row_mesh(path)
 	mesh.set_meta(STAND_IN, path)
 	return mesh
+
+static func _row_mesh(path: String) -> Mesh:
+	var row: Array = _row_of(path)
+	if row.is_empty():
+		if not _s.rowless.has(path):
+			_s.rowless[path] = true
+			push_error("KitLoad: %s has no row in %s (tools/model_stand_ins.gd): nothing stands in while it loads" % [path, RECORD])
+		return ArrayMesh.new()
+	return fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
 
 static func paths_of(resource: Resource) -> PackedStringArray:
 	if resource == null or not resource.has_meta(STAND_IN):
@@ -358,7 +367,7 @@ static func _row_of(path: String) -> Array:
 	var row: Variant = _s.record.get(path, null)
 	if row is Array and (row as Array).size() >= 3:
 		return row
-	return ["block", [-0.5, 0.0, -0.5], [1.0, 1.0, 1.0]]
+	return []
 
 static func _placeholder() -> Texture2D:
 	var image := Image.create(1, 1, false, Image.FORMAT_RGBA8)
@@ -377,15 +386,24 @@ static func _in_memory(resolved: String) -> Resource:
 static func _arrive(resolved: String, got: Resource, now: int) -> void:
 	_s.flight.erase(resolved)
 	if got == null:
-		_s.failed[resolved] = true
-		_s.counts["failed"] += 1
-		if _s.late.has(resolved):
-			push_warning("KitLoad: %s could not be read; its stand-in stays" % resolved)
-			_s.arrived.append(resolved)
+		if not _s.retried.has(resolved):
+			_s.retried[resolved] = true
+			if reader.ask(resolved):
+				_s.flight[resolved] = now
+				_s.counts["retried"] += 1
+				return
+		_give_up(resolved)
 		return
 	_s.held[resolved] = got
 	_s.wanted_msec[resolved] = now
 	_s.counts["loaded"] += 1
+	if _s.late.has(resolved):
+		_s.arrived.append(resolved)
+
+static func _give_up(resolved: String) -> void:
+	_s.failed[resolved] = true
+	_s.counts["failed"] += 1
+	push_error("KitLoad: %s could not be read twice; its record's stand-in shape stays" % resolved)
 	if _s.late.has(resolved):
 		_s.arrived.append(resolved)
 

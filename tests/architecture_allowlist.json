@@ -17,10 +17,7 @@
 			"res://tools/perf_probe.gd": 1,
 			"res://tools/render_probe.gd": 1
 		},
-		"runtime_edge_deciders": {
-			"res://src/runtime/rooms/room_borders.gd": 1,
-			"res://src/runtime/rooms/room_sides.gd": 2
-		},
+		"runtime_edge_deciders": {},
 		"static_var": {
 			"res://bake/edges/land_ask.gd": 3,
 			"res://bake/rooms/place_people.gd": 4,
@@ -622,10 +619,7 @@
 		"private_reach": {
 			"res://tests/side_dial_smoke.gd": "check_tile() marks every side of the file lit (SidePieces._lit): its made-up map holds none of the file's rooms, and the rule asked is the class of every piece of a real tile"
 		},
-		"runtime_edge_deciders": {
-			"res://src/runtime/rooms/room_sides.gd": "RoomBorders.build_natural_boundary() and LowWallRun.build(), only where SidePieces.city_draws() reads a city's own walls, gates and entrances from the baked table (no bake: none); only falls",
-			"res://src/runtime/rooms/room_borders.gd": "RoomBands.build_band() in lay_plan(), reached only through build_natural_boundary() for the same city sides (SidePieces.city_draws()); only falls"
-		},
+		"runtime_edge_deciders": {},
 		"mume_text": {
 			"res://src/runtime/hud/account_screen.gd": "the account menu's prompt is cut from the `info` reply's text; read only for an MMapper that does not list Account.Reply.prompt in Session.State packages (ARCH.8 slice 7); retires with the minimum MMapper",
 			"res://src/runtime/hud/group_calls.gd": "a speech line's `group:` and `?` read from the terminal; group tells are read from MMapper.Comm.Group when Session.State lists it (ARCH.8 slice 6), other channels stay text until Comm.Channel.Text carries the channel for every group call (FEAT.34 follow-up)",

@@ -44,33 +44,94 @@ class MadeUpKits(unittest.TestCase):
 
     def worn(self, record, faces, step=None):
         step = step or world(OPEN_PAIR, PAIR)
-        with mock.patch.object(kit_face, "of", lambda held, rid, at, narrowed=False: dict(faces.get(rid, {}))):
+        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False: dict(faces.get(rid, {}))):
             kit_face.annotate(step, record)
         return record
 
 
-class AFaceWithNoKitOfItsOwn(MadeUpKits):
-    def test_takes_the_kit_across_where_both_are_of_one_family(self):
-        got = self.worn(side(), {"1": face(), "2": face(kit="hall")})
-        self.assertEqual((got["kit_a"]["kit"], got["kit_a"]["kit_by"], got["kit_a"]["plain"]), ("hall", "across", False))
-        self.assertNotIn("kit_by", got["kit_b"])
+def stands(**said):
+    return {kit_face.STANDS: said}
 
-    def test_takes_it_as_the_kit_stands_under_a_roof_where_the_face_is_roofed(self):
-        got = self.worn(side(), {"1": face(roofed=True), "2": face(kit="hall")})
-        self.assertEqual(got["kit_a"]["kit"], "hall_roofed")
 
-    def test_takes_none_from_another_family(self):
-        got = self.worn(side(), {"1": face(family="natural"), "2": face(kit="hall")})
-        self.assertEqual(got["kit_a"]["kit"], "")
-        self.assertNotIn("kit_by", got["kit_a"])
+class OneWallASide(MadeUpKits):
+    def worn_by(self, got):
+        return [(got[face]["kit"], got[face]["look"]) for face in ("kit_a", "kit_b")]
 
-    def test_keeps_its_own_look(self):
-        got = self.worn(side(), {"1": face(look="timber"), "2": face(kit="hall")})
-        self.assertEqual((got["kit_a"]["kit"], got["kit_a"]["look"]), ("", "timber"))
+    def test_a_wall_with_one_walled_face_is_that_rooms(self):
+        got = self.worn(side(), {"2": face(kit="hall")})
+        self.assertEqual(got["owned_by"], {"room": "2", "by": "alone"})
 
-    def test_a_face_with_a_kit_never_changes_it(self):
-        got = self.worn(side(), {"1": face(family="natural", kit="delve"), "2": face(kit="hall")})
-        self.assertEqual((got["kit_a"]["kit"], got["kit_b"]["kit"]), ("delve", "hall"))
+    def test_a_hand_owns_the_wall_before_everything(self):
+        got = self.worn(side(), {"1": face(kit="hall", **stands(hand=True)), "2": face(family="natural", kit="delve")})
+        self.assertEqual((got["owned_by"], self.worn_by(got)), ({"room": "1", "by": "hand"}, [("hall", ""), ("hall", "")]))
+
+    def test_a_cave_owns_the_wall_it_shares_with_a_building(self):
+        got = self.worn(side(), {"1": face(kit="hall"), "2": face(family="natural", cause="cave", **stands(rock=True))})
+        self.assertEqual((got["owned_by"], self.worn_by(got)), ({"room": "2", "by": "cave"}, [("", ""), ("", "")]))
+        self.assertEqual(got["kit_a"]["family"], "natural")
+
+    def test_a_building_owns_the_wall_it_shares_with_a_street(self):
+        got = self.worn(side(), {"1": face(kit="hall"), "2": face(look="timber", **stands(walled=True))})
+        self.assertEqual((got["owned_by"], self.worn_by(got)), ({"room": "2", "by": "building"}, [("", "timber"), ("", "timber")]))
+        self.assertEqual(got["kit_a"]["of"], "2")
+        self.assertNotIn("of", got["kit_b"])
+
+    def test_the_street_sees_the_outside_of_the_buildings_kit_and_never_its_look(self):
+        got = self.worn(side(), {"1": face(), "2": face(family="natural", kit="delve", look="timber", **stands(walled=True))})
+        self.assertEqual(self.worn_by(got), [("delve_out", ""), ("delve", "timber")])
+
+    def test_a_room_that_states_its_wear_owns_the_wall_it_shares_with_one_that_states_none(self):
+        got = self.worn(side(), {"1": face(), "2": face(kit="hall", **stands(says=True))})
+        self.assertEqual((got["owned_by"], self.worn_by(got)), ({"room": "2", "by": "stated"}, [("hall", ""), ("hall", "")]))
+        self.assertFalse(got["kit_a"]["plain"])
+
+    def test_two_buildings_party_wall_is_the_first_buildings(self):
+        faces = {"1": face(look="timber", **stands(walled=True, first=(7, "7"))), "2": face(kit="hall", **stands(walled=True, first=(3, "3")))}
+        got = self.worn(side(), faces)
+        self.assertEqual((got["owned_by"], self.worn_by(got)), ({"room": "2", "by": "first"}, [("hall", ""), ("hall", "")]))
+
+    def test_a_building_that_states_its_wear_keeps_its_inner_surface_on_a_wall_another_owns(self):
+        faces = {"1": face(look="timber", **stands(walled=True, says=True, first=(7, "7"))),
+                 "2": face(kit="hall", **stands(walled=True, says=True, first=(3, "3")))}
+        got = self.worn(side(), faces)
+        self.assertEqual((got["owned_by"], self.worn_by(got)), ({"room": "2", "by": "first"}, [("", "timber"), ("hall", "")]))
+        self.assertTrue(got["kit_a"]["inner"])
+        self.assertNotIn("inner", got["kit_b"])
+
+    def test_a_building_keeps_its_inner_surface_against_a_cave(self):
+        faces = {"1": face(kit="hall", **stands(walled=True, says=True)), "2": face(family="natural", cause="cave", **stands(rock=True, walled=True))}
+        got = self.worn(side(), faces)
+        self.assertEqual((got["owned_by"]["by"], got["kit_a"]["kit"], got["kit_a"]["inner"]), ("cave", "hall", True))
+
+    def test_the_posts_and_the_arch_on_the_line_are_the_owners_not_the_inner_surfaces(self):
+        faces = {"1": face(family="natural", kit="delve", **stands(walled=True, says=True, first=(7, "7"))),
+                 "2": face(kit="hall", **stands(walled=True, says=True, first=(3, "3")))}
+        got = self.worn(side(kind="opening"), faces)
+        self.assertEqual((got["owned_by"]["room"], got["side_kit"]), ("2", "hall"))
+        self.assertEqual((got["doorway"]["family"], got["doorway"]["kit"]), ("worked", "hall"))
+
+    def test_a_room_that_is_no_building_has_no_inner_surface(self):
+        faces = {"1": face(kit="hall", **stands(says=True)), "2": face(look="timber", **stands(walled=True, says=True))}
+        got = self.worn(side(), faces)
+        self.assertNotIn("inner", got["kit_a"])
+        self.assertEqual(self.worn_by(got), [("", "timber"), ("", "timber")])
+
+    def test_two_faces_of_one_wear_have_nothing_to_decide(self):
+        got = self.worn(side(), {"1": face(kit="hall"), "2": face(kit="hall")})
+        self.assertEqual(got["owned_by"]["by"], "group")
+
+    def test_each_face_keeps_its_own_roof_under_the_owners_kit(self):
+        got = self.worn(side(), {"1": face(roofed=True), "2": face(kit="hall", **stands(says=True))})
+        self.assertEqual(self.worn_by(got), [("hall_roofed", ""), ("hall", "")])
+
+    def test_the_owners_tint_and_palette_are_the_walls(self):
+        got = self.worn(side(), {"1": face(), "2": face(kit="hall", tint=[0.5, 0.5, 0.5], palette="grey", **stands(says=True))})
+        self.assertEqual((got["kit_a"]["tint"], got["kit_a"]["palette"]), ([0.5, 0.5, 0.5], "grey"))
+
+    def test_what_a_room_stands_on_is_never_written(self):
+        got = self.worn(side(), {"1": face(**stands(walled=True)), "2": face(kit="hall", **stands(says=True))})
+        self.assertNotIn(kit_face.STANDS, got["kit_a"])
+        self.assertNotIn(kit_face.STANDS, got["kit_b"])
 
 
 class TheKitASideIsDrawnIn(MadeUpKits):
@@ -86,14 +147,14 @@ class TheKitASideIsDrawnIn(MadeUpKits):
         self.assertEqual(got["side_kit"], "hall_roofed")
 
     def test_a_face_beside_an_unroofed_one_is_drawn_in_its_own_kit(self):
-        got = self.worn(side(), {"1": face(kit="hall"), "2": face(family="natural", kit="delve")})
+        got = self.worn(side(), {"1": face(kit="hall"), "2": face(kit="hall")})
         self.assertEqual(got["kit_a"]["face_kit"], "hall")
 
-    def test_two_kits_on_one_side_give_the_same_side_kit_from_either_face(self):
+    def test_a_sides_kit_is_its_one_owners_from_either_face(self):
         one = self.worn(side(), {"1": face(kit="hall"), "2": face(family="natural", kit="delve")})
         other = self.worn(side(), {"2": face(kit="hall"), "1": face(family="natural", kit="delve")})
-        self.assertEqual(one["side_kit"], other["side_kit"])
-        self.assertIn(one["side_kit"], ("hall", "delve"))
+        self.assertEqual((one["side_kit"], one["owned_by"]["room"]), ("hall", "1"))
+        self.assertEqual((other["side_kit"], other["owned_by"]["room"]), ("delve", "1"))
 
     def test_a_side_with_no_walled_face_has_no_kit_facts(self):
         got = self.worn(side(), {})
@@ -187,7 +248,7 @@ class AWayThatNarrows(MadeUpKits):
     def test_a_narrowing_way_asks_each_face_for_its_wall_even_where_the_side_is_open(self):
         asked = []
         step = world(OPEN_PAIR, PAIR, terrain={"1": "TUNNEL", "2": "CAVERN"})
-        with mock.patch.object(kit_face, "of", lambda held, rid, at, narrowed=False: asked.append((rid, narrowed)) or {}):
+        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False: asked.append((rid, narrowed)) or {}):
             kit_face.annotate(step, side(kind="open"))
         self.assertEqual(asked, [("1", True), ("2", True)])
 

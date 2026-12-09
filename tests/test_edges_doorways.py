@@ -222,7 +222,7 @@ class AKitWhoseGateVaries(MadeUpWays):
             self.assertEqual(got["opening"], doorway_openings.of(got["file"]))
             self.assertTrue(got["opening"], got["file"])
             seen.add(got["file"])
-        self.assertEqual(seen, {"wallkits/ruin/gate-a", "wallkits/ruin/gate-b", "wallkits/../whole/Fallen_Gate"})
+        self.assertEqual(seen, {"wallkits/ruin/gate-a", "wallkits/ruin/gate-b", "whole/Fallen_Gate"})
 
     def test_a_piece_the_kit_does_not_own_never_varies(self):
         got = self.stands(face(kit="ruin"), face(family="natural", cause="cave"), narrows=True, key="3:east|4:west")
@@ -241,7 +241,7 @@ class TheFamilyAWayIsBuiltIn(MadeUpWays):
 
 class WhatARecordIsGiven(MadeUpWays):
     def annotated(self, record, faces):
-        with mock.patch.object(kit_face, "of", lambda held, rid, at, narrowed=False: dict(faces.get(rid, {}))):
+        with mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False: dict(faces.get(rid, {}))):
             kit_face.annotate(world(OPEN_PAIR, PAIR), record)
         return record
 

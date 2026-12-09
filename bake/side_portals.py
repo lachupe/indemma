@@ -23,8 +23,9 @@ not laid again (FIX.417: one drawer a stretch).
 A door hidden from one face only (FIX.434, D4: secrecy is per face) is a secret's whole wall on no face that sees it: split, each face is its own
 (one_face()); laid by its pair's key, the side is the seen face's doorway and entrance row, and the row names the hidden face (shared()).
 
-Not split: a way touching a room drawn smaller than its cell (FEAT.210: its own sides), a way touching a city room (the city's entrance,
-side_city.own_keys()), a way up or down (no side), and any other way whose faces stand in one frame (laid by the pair's key).
+Not split: a way touching a room drawn smaller than its cell (FEAT.210: its own sides), a way up or down (no side), and any other way whose
+faces stand in one frame (laid by the pair's key). A city's entrance from the land is split as any way between frames (the hunt of 2026-12-09:
+the game drew it itself before).
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ import math
 
 from bake import coarse_bodies as cb
 from bake import side_city
+from bake import side_wall_openings
 
 WAY_KINDS = ("opening", "drawn", "open")      # side_kits.WAY_KINDS: the ways through a side
 PAIRED = ("dir", "closure", "exit", "kit", "outdoors")     # the edge's fields kept per face ("<field>_a", "<field>_b")
@@ -100,16 +102,13 @@ def far_jump(e, world, rows, off=frozenset()):
     return ga is not None and gb is not None and not side_kits.shared(ga, e["dir_a"], gb, e.get("dir_b") or side_compose.opposite(e["dir_a"]))
 
 
-def apart(e, frame_of, rows, world, city=frozenset(), off=frozenset()):
+def apart(e, frame_of, rows, world, off=frozenset()):
     """Whether way `e`'s two faces are laid apart (split() makes it two ways of one face): between two frames (between()), two storeys of one
-    frame (two_storeys()), or a long way between rooms off each other's line (long_lone()); between two frames or a long way, never one touching a room of
-    `city` that is the city's entrance from the land (side_city.entrance_between()). `off`: long_lone()'s."""
+    frame (two_storeys()), or a long way between rooms off each other's line (long_lone()). `off`: long_lone()'s."""
     if not (e.get("b") and e.get("kind") in WAY_KINDS and e.get("dir_a") in cb.SIDES):
         return False
-    touches_city = e["a"] in city or e["b"] in city
-    if between(e, frame_of):
-        return not (touches_city and side_city.entrance_between(e, frame_of))      # a city's entrance from the land; two local frames are the bake's
-    return two_storeys(e, frame_of, rows) or world_storeys_apart(e, frame_of, off) or (long_lone(e, world, rows, off) or far_jump(e, world, rows, off)) and not touches_city
+    return between(e, frame_of) or two_storeys(e, frame_of, rows) or world_storeys_apart(e, frame_of, off) or long_lone(e, world, rows, off) \
+        or far_jump(e, world, rows, off)
 
 
 def inside(world, table, frame_of, room, across):
@@ -243,7 +242,7 @@ def shared(e, doors=None):
 
 def split(world, table, edges=None, off=frozenset(), dropped=None, through=None):
     """The edges the side passes lay (the table's `edges`, or `edges`), each way whose faces are laid apart (apart(): two frames, two storeys of a
-    frame, a long way through one kit face) as its two faces (one_face()); `world` the land pass's world (its rooms, side_city.city_rooms()).
+    frame, a long way through one kit face) as its two faces (one_face()); `world` the land pass's world (its rooms).
     Both passes must split alike, or a face one keys alone the other plans by the pair (T7 "no record"). side_compose's world holds only the
     land's rooms (land_world()); side_pieces' holds every room, so it names in `off` those drawn a storey over or under the land (spaces.off_land()
     but rooms up a tree, as land_world() leaves them): 95761's ruined hall's way north to the river room 119686 under it, the ways of 115166.
@@ -253,8 +252,8 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
     through the far face's side, the house's, whose corridor is the way's window (FIX.833: side_frames.ways_doc() writes it under both)."""
     edges = table["edges"] if edges is None else edges
     frame_of = side_city.frames_of(table)
-    city, rows, on = side_city.city_rooms(world), rows_of(table), ways_on(edges)
-    split_ = {e["key"] for e in edges if apart(e, frame_of, rows, world, city, off)}
+    rows, on = rows_of(table), ways_on(edges)
+    split_ = {e["key"] for e in edges if apart(e, frame_of, rows, world, off)}
     out, laid = [], set()
     for e in edges:
         if e["key"] not in split_:
@@ -273,7 +272,7 @@ def split(world, table, edges=None, off=frozenset(), dropped=None, through=None)
                 continue        # FEAT.210: the room across is drawn inside this face's cell; its own side has the doorway, the ground between is open
             laid.add(f)
             out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off)))
-    return out
+    return side_wall_openings.mark(world, out)
 
 
 def land_off(rows):

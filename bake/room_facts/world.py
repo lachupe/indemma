@@ -40,6 +40,7 @@ class World:
         self.sky = sky_mod.Sky(catalogue, overlay, layout, self.facts)
         self.maze = maze.Maze(catalogue, self.sky, self.facts)
         self._looks = {}
+        self._wears = {}
         self._trees = None
 
     def up_a_tree(self, rid):

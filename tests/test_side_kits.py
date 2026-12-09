@@ -13,6 +13,7 @@ import zlib
 
 import numpy as np
 
+from bake import wall_kits  # noqa: E402
 from bake import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_kits as sk
@@ -290,7 +291,7 @@ class UnderRock(unittest.TestCase):
         try:
             face = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "elven_house", "under_rock": True}
             files = {sk.file_of("worked", sk.DETAIL, face, "k", "a", i) for i in range(20)}
-            self.assertEqual(files, {sk.WALLKITS + "elven_house/wall-plain"})
+            self.assertEqual(files, {wall_kits.kit_file("elven_house/wall-plain")})
         finally:
             sk.use({"edges": []})
 
@@ -399,8 +400,8 @@ class Buildings(unittest.TestCase):
             by_place.setdefault((round(p.x, 3), round(p.y, 3)), []).append(p)
         self.assertTrue(by_place)
         for stood in by_place.values():
-            self.assertEqual([p.mesh for p in stood], ["kit:wallkits/" + run], "one whole wall, no panel beside it, no mirrored copy")
-        depth = sk.table(sk.names(walls))["meshes"]["kit:wallkits/" + run]["depth"]
+            self.assertEqual([p.mesh for p in stood], ["kit:" + wall_kits.kit_file(run)], "one whole wall, no panel beside it, no mirrored copy")
+        depth = sk.table(sk.names(walls))["meshes"]["kit:" + wall_kits.kit_file(run)]["depth"]
         self.assertEqual(depth, 1.0, "a whole wall stands at its full depth")
 
     def test_every_closed_kit_side_is_closed_on_both_faces(self):

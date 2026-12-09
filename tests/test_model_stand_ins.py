@@ -6,6 +6,8 @@ import json
 import os
 import unittest
 
+from bake import wall_kits
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORD = os.path.join(ROOT, "data", "render", "model_stand_ins.json")
 ASSETS = os.path.join(ROOT, "assets")
@@ -52,6 +54,16 @@ class Coverage(unittest.TestCase):
                 stale.append(res_path(path))
         self.assertEqual([], missing, "model files without a stand-in row: run tools/model_stand_ins.gd")
         self.assertEqual([], stale, "rows written from another version of the file: run tools/model_stand_ins.gd")
+
+    def test_every_wall_kit_file_is_written_as_the_path_its_row_has(self):
+        with open(RECORD, encoding="utf-8") as handle:
+            rows = json.load(handle)["models"]
+        for kit, row in wall_kits.kits().items():
+            owns = list((row.get("files") or {}).values()) + [own for listed in (row.get("variants") or {}).values() for own in listed]
+            for own in owns:
+                path = wall_kits.kit_path(own)
+                if os.path.exists(os.path.join(ROOT, path[len("res://"):])):
+                    self.assertIn(path, rows, "%s: %s" % (kit, own))
 
     def test_rows_are_whole(self):
         with open(RECORD, encoding="utf-8") as handle:

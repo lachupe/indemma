@@ -136,11 +136,11 @@ def only_side(named, side):
     return len(named) == 1 and named[0] == SIDES[side]
 
 
-def named_opening(w, rid, side, built=True, inside=False):
+def named_opening(w, rid, side, built=True, inside=False, gaps=True):
     if rid not in w.catalogue.rooms:
         return ""
     text = p.text(w, rid)
-    for found in words.settings_rx("gap_words").finditer(text):
+    for found in words.settings_rx("gap_words").finditer(text) if gaps else ():
         if only_side(clause_sides(text, found), side):
             through = found.group(1)
             return "hedge" if through.startswith("hedge") else CLOSED if through.startswith("fence") else "stone"
@@ -353,6 +353,16 @@ def merge_side(result, other):
             result["town_side"] = True
     if "open_by" in other and "open_by" not in result:
         result["open_by"] = other["open_by"]
+
+
+def said_open(w, rid, side, own):
+    if own["kind"] != "none" or own["opening"]:
+        return ""
+    if "open_by" in own:
+        return str(own["open_by"])
+    if SIDES[side] in boundaries(w, rid):
+        return "stated"
+    return "water" if p.side_kind(w.resolve(rid), side) == OPEN_WATER else ""
 
 
 def closed_or_why(result):
@@ -601,7 +611,7 @@ def local_boundary(w, rid, side, ignore_exit=False, land=NO_LAND):
         if t in WATER and not rocky_bank(w, rid):
             across = layout.beside(rid, side)
             for n in across:
-                if terrain(w, n) not in p.WATERY and not rocky_bank(w, n):
+                if terrain(w, n) not in p.WATERY and not rocky_bank(w, n) and not town_open(w, n):
                     kind = "hedge"
             if not across and layout.frame_of(rid) == WORLD and land.land_at(w, rid, side, cell_beside(w, rid, side)):
                 kind = "hedge"
@@ -843,11 +853,43 @@ def words_over_bar(w, rid, side, neighbours, land):
     return any(p.side_kind(w.resolve(n), (side + 2) % 4) in WORDS_ROCK for n in neighbours)
 
 
+def open_space_room(w, rid):
+    return rid in w.catalogue.rooms and w.layout.space_of(rid) != WORLD and look_sky(w, rid) == "open" and not p.walled_building(w, rid) \
+        and not p.is_indoor(w, rid)
+
+
+def way_out(w, rid, side, neighbours):
+    targets = set(neighbours) | set(w.catalogue.targets(rid, SIDES[side]))
+    rooms = [t for t in targets if t in w.catalogue.rooms]
+    mine = w.layout.space_of(rid)
+    for other in rooms:
+        theirs = w.layout.space_of(other)
+        if mine == theirs or WORLD not in (mine, theirs):
+            continue
+        inside = rid if theirs == WORLD else other
+        if open_space_room(w, inside):
+            return True
+    return False
+
+
+def gate_named(w, rid, side, neighbours):
+    faces = [(rid, side)] + [(n, (side + 2) % 4) for n in neighbours if n in w.catalogue.rooms]
+    return any(named_opening(w, room, face, True, False, gaps=False) == CLOSED for room, face in faces)
+
+
+def open_way_out(w, rid, side, neighbours, result):
+    if not result["opening"] or result["door"] or result["mouth"] or result["kind"] == "none" or p.stated_boundary(w, rid, side):
+        return False
+    return way_out(w, rid, side, neighbours) and not gate_named(w, rid, side, neighbours)
+
+
 def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
     c, layout = w.catalogue, w.layout
     neighbours = across if across is not None else layout.beside(rid, side)
     back = (side + 2) % 4
     result = local_boundary(w, rid, side, not own_way or stray_way(w, rid, side, neighbours), land)
+    by = rid if result["kind"] != "none" else ""
+    open_said = said_open(w, rid, side, result)
     doorless = ""
     sea_across = False
     for n in neighbours:
@@ -862,6 +904,7 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
         result["door"] = result["door"] or (connects and other["door"])
         if result["opening"] and not result["door"]:
             result["kind"] = str(boundaries(w, rid).get(SIDES[side], "none"))
+            by = rid if result["kind"] != "none" else ""
             other["kind"] = str(boundaries(w, n).get(SIDES[back], "none"))
             if not doorless:
                 doorless = doorless_wall(w, rid, n, side)
@@ -870,7 +913,10 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
                 other["kind"] = "rock"
             if p.waterfront_deck(w, rid) and result["kind"] == "stone":
                 result["kind"] = "rock"
+        held = result["kind"]
         merge_side(result, other)
+        if result["kind"] != held:
+            by = n
         result["unstated"] = bool(result.get("unstated", False)) and (other["kind"] != "none" or bool(other.get("unstated", False)))
         if other.get("town_edge", False):
             result["town_edge"] = True
@@ -883,33 +929,39 @@ def boundary(w, rid, side, land=NO_LAND, across=None, own_way=True):
             and not words_over_bar(w, rid, side, neighbours, land):
         result.update({"kind": "none", "bank": land.bank(w, rid, side, neighbours), "open_by": "bank"})
     if result["door"] and not p.stated_boundary(w, rid, side) and palisade_gate(w, rid, side) > 0:
-        result["kind"] = "fence"
+        result["kind"], by = "fence", rid
     if doorless and result["kind"] == "none" and result["opening"] and not result["door"] and not p.stated_boundary(w, rid, side):
-        result["kind"] = doorless
+        result["kind"], by = doorless, rid
     result["mouth"] = bool(result["opening"]) and cave_mouth(w, rid, side)
     if result["door"] and boulder_door(w, rid, side, neighbours) and not p.stated_boundary(w, rid, side):
         result["mouth"] = True
-        result["kind"] = "rock"
+        result["kind"], by = "rock", rid
     if result["mouth"] and result["kind"] == "none" and not p.stated_boundary(w, rid, side):
-        result["kind"] = "rock"
+        result["kind"], by = "rock", rid
     if result["kind"] == "none" and result["opening"] and not result["door"] and not result["mouth"] and not p.stated_boundary(w, rid, side):
         walled = named_wall(w, rid, side, neighbours)
         if walled:
-            result["kind"] = walled
+            result["kind"], by = walled, rid
             result["named"] = True
     if result["kind"] == "none" and result["opening"] and edge_of_space(w, rid, side) and not p.stated_boundary(w, rid, side) \
             and not open_space_edge(w, rid):
-        result["kind"] = p.stated_kind(w, rid)
+        result["kind"], by = p.stated_kind(w, rid), rid
+    if open_way_out(w, rid, side, neighbours, result):
+        result.update({"kind": "none", "named": False, "open_by": "way out"})
     unstated = result["kind"] == "none" and bool(result.get("unstated", False))
     result.pop("unstated", None)
     if (result["kind"] == "hedge" or unstated) and not result["opening"] and land.has_elevation(w) and not result.get("town_edge", False) \
             and SIDES[side] not in boundaries(w, rid):
         if land.face(w, rid, side):
-            result["kind"] = "rock"
+            result["kind"], by = "rock", rid
     if result.get("sea", False) or sea_across:
         result.pop("sea", None)
         if not result["door"]:
             result.update({"kind": "none", "sea": True, "open_by": "sea"})
+    if result["kind"] != "none" and by:
+        result["by"] = by
+        if by != rid and open_said:
+            result["over"] = open_said
     return closed_or_why(result)
 
 

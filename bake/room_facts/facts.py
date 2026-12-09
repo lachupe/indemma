@@ -1,7 +1,7 @@
 """One room's record, the `room_fact` piece (RoomFactRules.room_of): everything about the room, its four sides and its exits."""
 from __future__ import annotations
 
-from bake.room_facts import look, presentation as p, water, words
+from bake.room_facts import look, presentation as p, water, wear, words
 from bake.sides import boundary, door_models, side_records
 
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
@@ -49,28 +49,7 @@ def exit_of(w, rid, direction, entry):
     }
 
 
-INDOOR_LOOKS = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
 BUILT_SPACES = ("house", "compact", "keep", "village", "quarter", "stack", "tower")
-
-
-def room_kit(w, rid, patch, family):
-    t = w.catalogue.field(rid, "terrain", "FIELD")
-    roofed = look.roofed(t, patch) or w.sky.look_sky(rid) != "open"
-    kit = str(patch.get("wall_kit", ""))
-    if roofed:
-        kit = look.under_roof(kit)
-    wall = look.wall_look(patch.get("materials"))
-    culture = w.people.kit_culture(rid)
-    stated = ""
-    if family == "worked" and not kit and not wall:
-        stated = w.layout.space_walls(rid)
-        if stated == "dungeon":
-            kit, wall = "", ""
-        elif culture in INDOOR_LOOKS:
-            kit, wall = "", INDOOR_LOOKS[culture]
-        else:
-            kit, wall = (look.under_roof("mannish") if roofed else "mannish"), ""
-    return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture}
 
 
 def natural_ground(w, rid, terrain):
@@ -90,9 +69,9 @@ def room_of(w, rid):
     own = c.rooms[rid]["exits"]
     exits = {d: exit_of(w, rid, d, own[d]) for d in DIRECTIONS if d in own}
     floor_terrain = w.floors.terrain_of(rid)
-    materials = patch.get("materials")
     family = str(patch.get("masonry", look.default_family(terrain)))
-    wears = room_kit(w, rid, patch, family)
+    wears = wear.of(w, rid, patch, family)
+    materials = w.resolve(wears["from"]).get("materials")
     facts = {
         "look": patch,
         "kit": wears["kit"],
@@ -166,7 +145,7 @@ def room_of(w, rid):
         "spiral": spiral(w, rid),
         "smial": p.is_smial(w, [rid]),
         "home": p.is_home(w, [rid]),
-        "culture_tint": colour(look.wall_tint({}, w.people.read_culture(rid))),
+        "culture_tint": colour(look.wall_tint({}, w.people.read_culture(wears["from"]))),
         "sea_cliff": [p.sea_cliff(w, rid, s) for s in range(4)],
         "sea_edge": [p.sea_edge(w, rid, s) for s in range(4)],
         "stated": [p.stated_boundary(w, rid, s) for s in range(4)],

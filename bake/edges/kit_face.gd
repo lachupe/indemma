@@ -220,7 +220,7 @@ static func doorway(record: Dictionary) -> Dictionary:
 	if bool(stands["own"]):
 		var varied: String = WallKits.variant(str(stands["kit"]), str(stands["piece"]), str(record.get("key", "")))
 		if not varied.is_empty() and varied != WallKits.PLAIN:
-			file = (WallKits.ROOT % varied).trim_prefix("res://assets/").trim_suffix(".glb")
+			file = WallKits.kit_path(varied).trim_prefix("res://assets/").trim_suffix(".glb")
 	return {"piece": named, "file": file, "family": family, "kit": str(stands["kit"]), "arch": str(arch["file"]),
 		"of": str(stands["piece"]), "opening": DoorwayOpenings.of(file), "drawn": DoorwayOpenings.drawn_file(file)}
 

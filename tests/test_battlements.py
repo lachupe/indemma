@@ -8,6 +8,7 @@ import unittest
 
 import numpy as np
 
+from bake import wall_kits  # noqa: E402
 from bake import battlements as bl
 from bake import coarse_bodies as cb
 from bake import side_compose as sc
@@ -76,9 +77,9 @@ class Laid(unittest.TestCase):
     def test_every_run_model_is_installed(self):
         import os
         for file, high, depth in bl.PIECES.values():
-            self.assertTrue(os.path.exists(os.path.join(sk.HERE, "assets", sk.WALLKITS + file + ".glb")), file)
+            self.assertTrue(os.path.exists(os.path.join(sk.HERE, "assets", wall_kits.kit_file(file) + ".glb")), file)
             self.assertLessEqual(high, bl.MOST)
-            self.assertIn(sk.WALLKITS + file, sk.PROPS)
+            self.assertIn(wall_kits.kit_file(file), sk.PROPS)
 
 
 if __name__ == "__main__":

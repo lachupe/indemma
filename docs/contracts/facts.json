@@ -1074,9 +1074,9 @@
   },
   {
    "id": "wall.wears",
-   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
+   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793), decided once for its building or space (the rooms of one building or space wear one kit, look and tint); the pack a face falls to where its kit has no piece (KitFace.face_pack(), the face's `pack`); and what stands in a way through them, piece and file (KitFace.doorway(), its file way_piece()'s: the edge's `doorway`, which the side stage and the room's own builders read as it is, r8a)",
    "stage": "4 bake Godot steps",
-   "owner": "bake/room_facts/facts.py:room_kit",
+   "owner": "bake/room_facts/wear.py:of",
    "record": "data/world/edges.json.gz",
    "readers": [
     "bake/side_kits.py",
@@ -1181,10 +1181,47 @@
     "tests/edge_kinds_smoke.gd",
     "tests/wall_kits_smoke.gd",
     "tests/test_edges_kits.py",
-    "tests/test_edges_doorways.py"
+    "tests/test_edges_doorways.py",
+    "tests/test_wall_wear.py"
    ],
    "drawn_check": "bake/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
    "ticket": "FIX.793",
+   "state": "settled"
+  },
+  {
+   "id": "side.wall_owner",
+   "sees": "which room's wall a side between two rooms is: one owner a side, whose wear (family, kit, look, tint, palette) both faces read, each under its own roof; a hand's kit first, then the cave's rock, the building against a room that is none, the room that states a wear against one that states none, else the first building; the room that is no building sees the owner's outside (its kit's outside, else its look)",
+   "stage": "3 bake Python",
+   "owner": "bake/edges/kit_face.py:one_wall",
+   "record": "data/world/edges.json.gz (owned_by, kit_a, kit_b)",
+   "readers": [
+    "bake/side_kits.py",
+    "bake/side_one_wall.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_edges_kits.py",
+    "tests/test_one_wall_a_side.py"
+   ],
+   "drawn_check": "bake/side_pieces.py verify(): T11, the side stage stops on any side whose kit pieces are not one wear's (bake/side_one_wall.py failing())",
+   "ticket": "MAPEDIT.1393",
+   "state": "settled"
+  },
+  {
+   "id": "side.closure_by",
+   "sees": "the room whose words put a closure kind on a side (`by`), and, where a wall stands on a face whose own room says the side is open, why that room says so (`over`: bridge, waterfront, stated, water)",
+   "stage": "3 bake Python",
+   "owner": "bake/sides/boundary.py:boundary",
+   "record": "data/world/edges.json.gz (closure_a.by, closure_b.by, .over)",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_provenance.py"
+   ],
+   "drawn_check": "tests/test_side_provenance.py (a kind names the room that said it on both faces; water has no bank against a deck over it)",
+   "ticket": "MAPEDIT.1393",
    "state": "settled"
   },
   {
@@ -5540,6 +5577,29 @@
    ],
    "drawn_check": "tools/model_door_check.gd (one leaf: a leaf way WayObject draws in a model's wall has none of the model's own leaves on it, from either face's room); tests/test_building_rooms.py Shipped (the baked header's inside_only lists read against the edge table's buildings: none reaches into another building)",
    "ticket": "FIX.934",
+   "state": "settled"
+  },
+  {
+   "id": "building.drawn_together",
+   "sees": "which rooms' kit walls show and which building models come off together while the body stands in a house: one model's rooms, and every two models whose rooms share a side drawn together, so a house's shell never stands beside its own or its neighbour's standing model (FIX.768: 110566 and 110630)",
+   "stage": "5 bake Python stages",
+   "owner": "bake/side_small.py:drawn_together",
+   "record": "data/world/side_pieces.bin header inside_only (each list its group's rooms; the game's SidePieces.together, MapRoof.holds())",
+   "readers": [
+    "bake/side_compose.py",
+    "bake/side_frames.py",
+    "bake/side_pieces.py",
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/rooms/inside_only.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_building_rooms.py"
+   ],
+   "drawn_check": "bake/tools/wall_owners_census.py doubles: a kit wall beside a standing model and a model off with its wall not shown, by the lists rule the game takes models off by",
+   "ticket": "FIX.768",
    "state": "settled"
   },
   {

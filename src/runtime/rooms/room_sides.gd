@@ -160,69 +160,23 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	if not baked and view.room_build != null and SidePieces.drawer_of(view.room_build.catalogue, view.id, side) == "way_in": return
 	if not baked and view.room_build != null and SidePieces.missing(view.room_build.catalogue, view.room_build.overlay, view.id, side): push_error("Bake miss: room %s side %s is a way the bake has no record for; nothing is drawn there; a bake error, the ratchet smoke holds 0, nothing guessed." % [view.id, Grid.SIDES[side]]); return
 	var stood_down: bool = baked
-	var framed: Vector2 = Vector2(NAN, 0.0) if door and view.room_build != null and (view.room_build.under_tower(view.id, side) or PalisadeRing.holds_door(view.room_build.catalogue, view.id, Grid.SIDES[side])) else view.room_build.entrance_of(view.id, side) if baked and (opening or door) else Vector2(NAN, NAN)
-	var builds: bool = not baked and view.room_build != null \
-		and SidePieces.city_draws(view.room_build.catalogue, view.id, side)
-	var family: String = view.cave_sides[side]
-	var free_door: bool = builds and lone_door(view, side, opening, door, kind, face)
-	var slot: float = framed.x if not is_nan(framed.x) else RoomDoors.door_slot(view, side) if free_door else 0.0
-	var home: String = home_door(view, side)
-	if free_door and kind == "stone" and str(RoomDoors.door_of(view, side).get("family", "")).is_empty() and NatureKit.available() \
-			and home.is_empty():
-		var open_kind: String = open_door_kind(view.terrain)
-		if not open_kind.is_empty():
-			kind = open_kind
 	var style: Dictionary = RoomBands.side_style(view, side, kind) if kind in ["stone", "hedge"] else {}
 	if str(style.get("kind", "")) == "ruin_wall" and kind == "stone" and not door and not face and RoomBands.open_country(view, side):
 		kind = "rock"
-	if builds and LowWallRun.applies(str(style.get("kind", ""))) and kind == "stone" and not opening and not door and not face \
-			and not view.aloft and LowWallRun.build(view, surface, side, plane, LowWallRun.piece_of(style), lift,
-			float(style["height"]) if OverlaySchema.finite_number(style.get("height")) else NAN):
-		RoomCliffs.build_corner_lips(view, side)
-		return
-	var kit: bool = builds and not family.is_empty() and kind != "none" and WallKits.available(family)
-	if not kit and builds and (kind == "stone" or kind == "rock" and view.indoor and not face and not opening and not door) \
-			and WallKits.available(view.masonry) and not free_door:
-		family = view.masonry
-		kit = true
-	var plain: bool = door and opening and str(RoomDoors.door_of(view, side).get("leaf", "")) in ["slab", "furniture", "cloth"] \
-		and not (side < view.mouth_sides.size() and view.mouth_sides[side])
-	var through: bool = face and bool(step.get("climb", false))
-	var way: Dictionary = WayOpenings.through(view, step) if through else {}
-	if bool(way.get("hidden", false)):
-		through = false
+	if face and bool(step.get("climb", false)) and bool(WayOpenings.through(view, step).get("hidden", false)):
 		step = step.duplicate()
 		step["climb"] = false
 		step["ledge"] = false
-	var placed: bool = through and way.has("along") and not opening and not door and view.segment == Transform3D.IDENTITY \
-		and str(step.get("kind", "")) != "tree"
-	var planned: Dictionary = {}
 	clock = BuildClock.lap(&"side.choose", clock)
-	if kit:
-		if placed:
-			planned = WayOpenings.plan(view, side, family, way)
-		view.build_cave_boundary(surface, side, plane, opening or through, door and not plain, family,
-			side < view.wide_sides.size() and view.wide_sides[side] and not through and not plain,
-			lift, planned.get("gap", Vector2.ZERO))
-	clock = BuildClock.lap(&"side.kit_walls", clock)
-	var natural: bool = builds and not kit and kind in ["rock", "hedge"] and NatureKit.available()
-	if natural:
-		surface.add_to_group(RoomBorders.BARRIER)
-		FrameBudget.begin(&"room.side.border")
-		RoomBorders.build_natural_boundary(view, surface, side, plane, kind, lift,
-			[SidePlan.stretch(slot if free_door else 0.0, DOOR_PIECE + 1.0 if free_door else INF, opening, door)])
-		FrameBudget.end(&"room.side.border")
-	clock = BuildClock.lap(&"side.natural", clock)
-	clock = BuildClock.lap(&"side.plain", clock)
 	if face:
 		var rise: float = float(step["rise"])
 		var tree: bool = str(step.get("kind", "")) == "tree"
-		if (kit or kind == "stone") and tree:
+		if kind == "stone" and tree:
 			for piece: Node in surface.get_children():
 				if piece is Node3D:
 					(piece as Node3D).position.y += maxf(0.0, rise)
 			RoomFaces.build_face(view, surface, side, plane, step)
-		elif kit or kind == "stone" or stood_down and not opening and not door:
+		elif kind == "stone" or stood_down and not opening and not door:
 			var top: float = CeilingScript.tallest_under(surface, view)
 			var tiers: bool = top > 0.1 and (absf(rise) + top) / top > FACE_STRETCH_MOST
 			var in_wall: Dictionary = step.duplicate()
@@ -238,7 +192,6 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 							node.scale.y *= stretch
 				in_wall["walled"] = true
 			RoomFaces.build_face(view, surface, side, plane, in_wall)
-			WayOpenings.stand(view, surface, side, plane, planned, step)
 		elif kind != "none" or not opening or str(step.get("kind", "")) != "tree":
 			RoomFaces.build_face(view, surface, side, plane, step)
 	clock = BuildClock.lap(&"side.face", clock)
@@ -615,13 +568,6 @@ static func lone_door(view: MapRoomView, side: int, opening: bool, door: bool, k
 		and not (side < view.building_sides.size() and view.building_sides[side]) \
 		and side < view.doors_away.size() and view.doors_away[side]
 
-static func home_door(view: MapRoomView, side: int) -> String:
-	var catalogue: MapCatalogue = view._catalogue
-	if catalogue == null or catalogue.layout == null:
-		return ""
-	var home: StringName = catalogue.layout.door_only(view.id, side)
-	return "" if home.is_empty() else str(catalogue.layout.space(home).get("door_look", "house"))
-
 static func walled(view: MapRoomView, side: int, opening: bool, door: bool) -> bool:
 	if side < 0 or side >= view.boundary_styles.size() or view.aloft:
 		return true
@@ -644,9 +590,3 @@ static func walled(view: MapRoomView, side: int, opening: bool, door: bool) -> b
 		return false
 	return not (style == "ruin_wall" and not door and not face and RoomBands.open_country(view, side))
 
-static func open_door_kind(land: String) -> String:
-	if land in Vocab.terrain("closed_to_open_door"):
-		return ""
-	return "rock" if land in ["HILLS", "MOUNTAINS", "TUNNEL", "CAVERN"] else "hedge"
-
-const DOOR_PIECE: float = 3.4
