@@ -92,6 +92,13 @@ class RowsTest(Records):
         row = accept.build_rows(["FIX.5"], None, self.root)[0]
         self.assertEqual((row["room"], row["room_name"]), ("14538", "Rivulet near the Sirannon"))
 
+    def test_a_record_naming_its_capture_rooms_shows_the_first_of_them(self):
+        write_record(self.root, "FIX.6", "fix", stage="user",
+                     body="## Goal\n\nThe crack at Tharbad 11595 N.\n\nCapture rooms: 4321 7349\n\nCapture rooms: 11595 7349\n")
+        row = accept.build_rows(["FIX.6"], None, self.root)[0]
+        self.assertEqual(row["room"], "11595")
+        self.assertEqual(accept.named_rooms("Capture rooms: 1 2\n"), ["1", "2"])
+
     def test_a_number_is_a_room_only_where_the_map_names_it_so(self):
         names = {"330": "Old Forest Road", "3162": "Dark Forest", "14538": "Rivulet near the Sirannon"}
         text = "330 M indices a frame; in the forest view (room 3162); 14538 Rivulet near the Sirannon; 99999 Nowhere"
