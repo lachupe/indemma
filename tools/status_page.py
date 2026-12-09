@@ -26,7 +26,7 @@ STYLE = """
 @media (prefers-color-scheme: dark) { :root { --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
   --grid: #303030; --axis: #474747; --idle: #474747; --bar: #338ced;
   --s0: #cce3fd; --s1: #6aabf1; --s2: #257de0; --s3: #1757ac; } }
-body { font: 15px/1.45 system-ui, sans-serif; margin: 0 auto; max-width: 72rem; padding: 0.75rem; background: var(--plane); color: var(--ink); }
+body { font: 15px/1.45 system-ui, sans-serif; margin: 0; padding: 0.75rem 1rem; background: var(--plane); color: var(--ink); }
 header { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; }
 h1 { font-size: 1.15rem; margin: 0; }
 h2 { font-size: 1rem; margin: 0 0 0.6rem; }
@@ -88,6 +88,18 @@ table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
 td { border-top: 1px solid var(--grid); padding: 0.25rem 0.5rem 0.25rem 0; vertical-align: top; }
 @media (max-width: 56rem) { .split { grid-template-columns: 1fr; } }
 @media (max-width: 40rem) { .track { grid-template-columns: 1fr; } .lane { grid-template-columns: 1fr; } .row { grid-template-columns: 4.5rem 3rem 1fr 3.5rem; } }
+"""
+SCRIPT = """
+const key = "indemma-status-open";
+const open = new Set(JSON.parse(sessionStorage.getItem(key) || "[]"));
+const all = [...document.querySelectorAll("details")];
+all.forEach((d, i) => { if (open.has(i)) d.open = true;
+  d.addEventListener("toggle", () => { d.open ? open.add(i) : open.delete(i); sessionStorage.setItem(key, JSON.stringify([...open])); }); });
+const y = sessionStorage.getItem(key + "-y"); if (y) window.scrollTo(0, +y);
+let left = %d;
+const told = document.getElementById("fresh");
+setInterval(() => { left -= 1; told.textContent = "refreshes in " + Math.max(left, 0) + " s";
+  if (left <= 0) { sessionStorage.setItem(key + "-y", window.scrollY); location.reload(); } }, 1000);
 """
 
 
@@ -311,18 +323,18 @@ def page(board: dict, now: datetime.datetime, since: datetime.datetime | None = 
     rest = [(title, said) for title, said in rest if not title.startswith(("waits on you", "tickets", "machines"))]
     out = ["<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
-           f'<meta http-equiv="refresh" content="{FRESH_SECONDS}">', "<title>Indemma status</title>", f"<style>{STYLE}</style></head><body>",
+           "<title>Indemma status</title>", f"<style>{STYLE}</style></head><body>",
            f"<header><h1>{e(head[0]) if head else 'Indemma status'}</h1><nav>"]
     out += [f'<a href="#{name}">{name}</a>' for name in drawn]
     out += [f'<a href="#{anchor(title)}">{e(title.split("(")[0].split(":")[0].strip())}</a>' for title, _ in rest]
-    out.append("</nav></header>")
+    out.append(f'</nav><span class="dim" id="fresh">refreshes every {FRESH_SECONDS} s</span></header>')
     out += [f'<p class="note">{e(line.strip())}</p>' for line in head[1:]]
     out += [machines(board, now), tiles(board, now), waits(board), tickets(board),
             f'<div class="split">{tracks(board, now)}{glass(board)}</div>', sessions(board, now), landings(board, now, rows)]
     for title, said in rest:
         kind = ' class="lost"' if title.startswith("lost") else ""
         out.append(f'<section id="{anchor(title)}"{kind}><h2>{e(title)}</h2><pre>{e(chr(10).join(said))}</pre></section>')
-    out.append("</body></html>")
+    out.append(f"<script>{SCRIPT % FRESH_SECONDS}</script></body></html>")
     return "\n".join(out) + "\n"
 
 

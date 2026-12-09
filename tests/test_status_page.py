@@ -40,7 +40,7 @@ class Page(unittest.TestCase):
 
     def test_words_from_an_event_are_shown_as_text_never_as_markup(self):
         text = status_page.page(board("<script>alert(1)</script>"), NOW)
-        self.assertNotIn("<script>", text)
+        self.assertNotIn("<script>alert", text)
         self.assertIn("&lt;script&gt;", text)
 
 
