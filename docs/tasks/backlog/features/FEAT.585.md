@@ -54,6 +54,8 @@ Fact and owner: none
 
 Fable's calls: three pages for the opening message (RPG play, the fresh look, leave it behind); walking split into two keyboards, walk where you look, and the compass from above; the old stat page keeps its picture as "The prompt panel", a new page covers the stat corner (Keypad Enter held shows MUME's stat text; already shipped). R=reply, F=flee and a quick action from #action were passed to the Builtin Client session; the pages that name them wait for its word.
 
+The user, 2026-12-09, asked which panel "quick actions" is: "I mean the quick action bar. which appears above the slots". The pages call it the quick action bar.
+
 ## Handoff / resume
 
 Updated: 2026-12-09

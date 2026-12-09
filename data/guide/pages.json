@@ -212,7 +212,7 @@
       "footer": "Every key can be rebound: Game › Keys and mouse…",
       "body": [
         "One key, one action: Space flees, Tab takes the next target, I opens what you carry",
-        "The quick actions panel, bottom middle, shows what the keys and a click can do right now",
+        "The quick action bar appears above your slots with what you can do right now",
         "The hotkeys sleep while you type: on the command line, in the transcript, or in a prompt like a tell"
       ],
       "picture": "res://assets/guide/keys_in_the_world.webp"
@@ -256,10 +256,10 @@
     {
       "id": "the_action_panel",
       "chapter": "good_to_know",
-      "headline": "The quick actions panel",
+      "headline": "The quick action bar",
       "footer": "Ctrl with a keypad direction opens the door that way: keypad 6 is east, so Ctrl+6 opens the door east. Ctrl+Shift closes it.",
       "body": [
-        "Bottom middle: buttons for what you can do right now",
+        "It appears above your slots: buttons for what you can do right now",
         "Near a door, its own: Open, Close, Lock, Unlock, Pick, Knock",
         "#button NAME=COMMAND adds a button of your own"
       ],
