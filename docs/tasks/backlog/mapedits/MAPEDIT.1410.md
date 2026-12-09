@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1410"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "39ce63726f2415b135e3abf8602d7b84"
 requested_at: "2026-12-08T22:03:10Z"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1410 — wtf is this quare block again? The door is stickywebs

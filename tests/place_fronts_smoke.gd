@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 # world: readonly
 extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")

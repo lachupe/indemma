@@ -1,15 +1,15 @@
 ---
 id: "FIX.768"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/houses"
 renamed_from: []
 owner: "unassigned"
-landed: "04214db2f857 2026-12-04"
-stage: "fixing"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
 branch: "fix/building-walls-768"
-stage_note: "acceptance 2026-12-08: broken, see the record"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.768 — A neighbour house room seen from inside draws its house model inside the room's white walls: the house drawn twice (110566, 110630)

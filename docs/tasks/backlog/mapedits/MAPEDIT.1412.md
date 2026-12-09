@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1412"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "f77db5835760e8af6a6eb5dbd762365b"
 requested_at: "2026-12-08T22:05:58Z"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1412 — when i stand in this room the door W N is drawn, see the screenshot and next ticket

@@ -31,6 +31,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import status_store  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 OPTIONS = ("--changelog-file=", "--spec-order=")
 
@@ -161,6 +164,11 @@ def main() -> int:
         handle.seek(0)
         handle.truncate()
         handle.write("".join(text(entry) + "\n" for entry in entries))
+    if command == "add" and queue == default_queue():
+        status_store.append("queue", {"package": new["name"], "line": text(target or new), "branches": new["branches"]}, root=ROOT)
+    if starting is not None and queue == default_queue():
+        status_store.append("queue", {"package": starting["name"], "line": text(starting), "branches": starting["branches"],
+                                      "started": "yes"}, root=ROOT)
     if starting is not None:
         start(starting)
     return 0
