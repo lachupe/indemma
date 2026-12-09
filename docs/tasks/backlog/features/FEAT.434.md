@@ -54,20 +54,25 @@ inventory, sheet and loot smokes; captures (--windows, --sheet); quick_gate.
 
 ## Question for the user
 
-- The inventory turns narrow only when the doll and the list do not fit beside the room panel and the map; should the small window size (ADR 0194) always be narrow?
 - Cancel remaining with no step left to cancel reads "Stop waiting"; keep, or hide it then?
 - The sheet's Pools part is now titled "Vitals"; keep the new word?
 
-## Answer 2026-12-09 (first question; the other three stay open above)
+## Answer 2026-12-09 (the first two questions; the other two stay open above)
 
 Asked: a narrow inventory opens on Carried; open on Equipment instead?
 
 The user, 2026-12-09: "Carried is the inventory, this is how its called in the game. Usually they are always together.
 Even examine shows inventory on someone you examine, if you have steal skill, for example."
 
-So: the list is named "Inventory", the game's own word, not "Carried" (the switch reads Equipment / Inventory); a
-narrow window opens on Inventory. Equipment and inventory belong together and are shown side by side wherever they
-fit (this session's reading of "Usually they are always together").
+Asked next whether the small window size should always be narrow, the user, 2026-12-09: "q2: do not use narrow at all
+then. I recall we had a full examine for players and mobs with equipment look too?" and "Q3 keep as built I think i am
+on about the smallest size screen we want to support".
+
+So: the list is named "Inventory", the game's own word, not "Carried". Equipment and inventory are shown together:
+the one-at-a-time layout behind a switch is not wanted. The smallest screen to support is the user's own; both parts
+must fit side by side there, and if they do at every supported size the narrow layout and its switch are removed
+(this session's reading; the owner checks the fit at the small window size of ADR 0194 before deleting). The examine
+dialog (ExaminePopup, FEAT.58) already shows a figure's equipment and, for a thief's peek, its inventory.
 
 ## Decisions and evidence
 
