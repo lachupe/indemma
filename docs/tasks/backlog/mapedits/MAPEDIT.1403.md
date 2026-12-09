@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1403"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "01e0e776f70495badc3046ad64a9e80b"
 requested_at: "2026-12-08T21:47:02Z"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1403 — this exit north is problematic to recognise from south. 9209 should not draw any walls for open exit

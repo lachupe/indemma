@@ -130,3 +130,72 @@ Validation: none
 Next action: slice 1: the state repository, the event writer called by the gate, hand-over check, landing and stage
 command, and the report script with the lost-items rules
 Blockers / unverified: none for slice 1; the open points belong to the third step
+
+## Slice 1 (2026-12-09, branch feat/status-board-583)
+
+The user, 2026-12-09: "GO on, do all the things you need. Just make sure other sessions here get notified about the
+switch, when needed,".
+
+Done:
+- The state repository indemma-status (private), cloned beside the checkout by `tools/status.py setup`.
+- `tools/status_store.py`: events per machine and day, machine snapshots, sync; a tool in a repository that is not the
+  project's writes nothing.
+- Events written by the quick gate, the hand-over check, `task_index.py stage|set|new`, the landing queue, each
+  package step and the landing.
+- `tools/status.py beat`: the machine snapshot (sessions, memory, disk, jobs, package, queue, worktrees), called by
+  the SessionStart and Stop hooks; `hello` for a session's role and topics.
+- `tools/status.py board` and `lost`: the blocks and the five lost-items rules of docs/manual/status-board.md, the
+  records read from origin/main.
+- ADR 0306, the manual page, two rows in the facts registry, a line in skill indemma-start-session.
+
+Not in this slice (each its own slice, in this order): comms as events with an ack (design point 5); the live fields
+out of the records on main (point 1); topics as records with generated goals and roadmap; session hand-over notes as
+events; health of main and the release, resource requests, money, model requests on the board; the page (step 2);
+phone access (step 3); the skill.
+
+First findings of the lost-items report on the day it was built: 84 unlanded branches silent for over a day, 130
+tickets at `fixing` or `gate` whose branch is landed, gone or named nowhere, 3 worktrees with old uncommitted files.
+They are the first job for the board's readers, not for this slice.
+
+## Slice 2 (2026-12-09, branch feat/status-comms-583, on top of slice 1)
+
+The user, 2026-12-09, asked whether the work can go on before slice 1 lands: "Can you continue without this landing?"
+
+Done (design point 5):
+- `tools/status.py say --to=WHO [--about=ID] TEXT`, `inbox`, `ack ID...|--all`: a `message` event with an id and an
+  `ack` event naming the ids read. A receiver is a session's name, a role, a machine or `all`.
+- `tools/status_messages.py`: who a message reaches, when it is read (the first ack; per session for `all`), the
+  unanswered rule (addressed, no ack, half an hour).
+- The hooks print the session's unread messages (SessionStart and the new UserPromptSubmit hook), so no watcher is
+  needed; the hook takes its session from the hook's input when the environment does not name it.
+- The board's "lost?" block lists the unanswered messages.
+
+Not done: the channel between the machines and SendMessage are not removed; that waits for a day of use on both
+machines (Validation above).
+
+## Slice 3 (2026-12-09, branch feat/status-notes-583, on top of slice 2)
+
+Done (the user: "we forgot handovers, i guess"): `tools/status.py note --topic=TOPIC TEXT` writes a session's state
+note as an event and `notes [TOPIC]` reads it back; the board has a "topics" block with each topic's lead sessions
+(from `hello`) and last note. Topics are still names in events, not records; that is the topics slice.
+
+## Slice 4 (2026-12-09, branch feat/status-page-583, on top of slice 3)
+
+The user, 2026-12-09, on the per-prompt hook of slice 2: "FIne with me. Is that cost per prompt in time only or in
+tokens too?" and, told it costs the unread lines with every prompt until acknowledged, "Sounds ok to me, lets try it
+this way". Asked "Shall I pull the page forward and start it now?": "Yes".
+
+Done (step 2, read-only): `tools/status.py page` serves the board's blocks as a page on the machine itself
+(127.0.0.1:8583) or writes it once (`--out`); `tools/status_page.py`; the board's text and the page come from the same
+blocks. Not done: the buttons (ack, take this, land this); a host that is not the test machine alone; phone access
+(step 3; the user asked about ssh with a key from the phone, a port forward fits the page as built).
+
+## Slice 5 (2026-12-09, branch feat/status-graph-583, on top of slice 4)
+
+The user, 2026-12-09: "Ok, can we make it more ... graphical? Tickets, tracks and landings i think are most important".
+
+Done: the page draws tiles, the tickets in flight by kind and phase (four phases, each a view of the pipeline stages),
+the tracks and topics with every named ticket's stage, and the branches landed per day with the last packages. Tracks
+are read from the tables of docs/plan/goals.md until topics are records; landings from main's first-parent history.
+Not checked: the page was not looked at in a browser by its builder (none on the test machine); the user's look is
+the first.

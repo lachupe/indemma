@@ -2799,6 +2799,134 @@
    "on": [
     "step.hoof"
    ]
+  },
+  "ui.click": {
+   "what": "a button is pressed",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/click_1.ogg",
+    "ui/click_2.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.click"
+   ]
+  },
+  "ui.toggle": {
+   "what": "a switch or tick box changes",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/toggle_1.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.click.toggle"
+   ]
+  },
+  "ui.page": {
+   "what": "a page or tab is turned",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/page_1.ogg",
+    "ui/page_2.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.page"
+   ]
+  },
+  "ui.open": {
+   "what": "a window opens",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/open_1.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.open"
+   ]
+  },
+  "ui.close": {
+   "what": "a window closes",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/close_1.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.close"
+   ]
+  },
+  "ui.alert": {
+   "what": "an alert: a critical effect notice",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/alert_1.ogg"
+   ],
+   "bus": "notify",
+   "priority": 6,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.03,
+   "gain_db": -2.0,
+   "cooldown_s": 1.0,
+   "max_instances": 2,
+   "on": [
+    "ui.alert"
+   ]
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers.",

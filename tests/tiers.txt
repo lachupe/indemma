@@ -583,7 +583,8 @@ riding_smoke map
 road_facts_smoke map
 road_up_mountain_cliff_smoke map
 roads_smoke map
-room_dossier_smoke map
+# parked 2026-12-09 (the user: "Disable, land"): red on the first bake of the edges switch; the Developer section Props is missing from the dossier
+room_dossier_smoke parked
 room_facts_smoke map
 room_lamps_smoke map
 room_mobs_smoke map
@@ -655,7 +656,8 @@ door_words_smoke fast
 doorways_smoke fast
 arches_smoke fast
 cave_mouths_smoke map
-place_fronts_smoke map
+# parked 2026-12-09 (the user: "Disable, land"): red on the first bake of the edges switch; a place's words (a hollow in a tree, a small hut) give no front
+place_fronts_smoke parked
 named_openings_smoke fast
 elven_ways_smoke fast
 earth_bank_smoke fast
@@ -842,4 +844,5 @@ fight_sounds_smoke map
 spell_shots_smoke map
 step_sounds_smoke map
 room_acoustics_smoke map
+ui_sounds_smoke map
 way_kit_places_smoke map

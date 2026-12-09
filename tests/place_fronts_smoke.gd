@@ -1,4 +1,4 @@
-# tier: map
+# tier: parked
 extends "res://tests/test_support.gd"
 
 # A place with no model of its own takes its look from its words, never a bare door frame (FEAT.144 T14; the user, 2026-11-08, D5 answer 6).
