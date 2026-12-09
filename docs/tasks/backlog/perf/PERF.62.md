@@ -68,3 +68,20 @@ Implemented: nothing
 Validation: none
 Next action: after PERF.15 lands, choose among the options above (3 needs the user)
 Blockers / unverified: PERF.15 landed; option 4 needs study slice 6
+
+### Slice 1 (2026-12-09, branch `perf/62-placer-16-inputs`, cut from `perf/15-land-placer`)
+
+Implemented: 6569869cb the props' `cover_map` no longer declared by the land (every land variant one input fewer);
+b5b313fdf the placer holds the road and layer tables as a uniform array instead of reading `cover_tables`
+(`tools/gen_cover_codecs.py` HELD, a rule test in `tests/test_land_placer_reach.py`). Sampled variants: 24 -> 22 on
+Vulkan, 18 -> 16 on Compatibility; full land and producer 30 -> 29 and 23 -> 22.
+Tried and dropped: options 1 and the mask merges (`world_owned` with `zone_map`, `detail_mask` with `sight_mask`,
+`world_near_cuts` with `world_near`): each pair has its own grid, window or update moment, and the regions' rock uses
+all four channels, so a merge costs a per-cell loop at every discovery for one input.
+The rest of the route (22 -> 16 on Vulkan) rides on the bake, not on merges: the far levels shipped from the release
+bake drop `world_classes` and `world_country` (option 4) and carry the regions' rock (a small look change, one picture
+pair for the user); the mountain pictures become layers of the prepared material arrays (option 2). Design, reviewed
+twice by the Bake reshaping session's Fable: `<storage>/bake-model/switch/LAND-16-DESIGN.md`.
+Validation: `tests/test_shader_inputs.py`, `tests/test_land_placer_reach.py`, `tests/test_cover_codecs.py`;
+`shader_compile_smoke` parsed headless and drawn on Forward+ (Compatibility and Mobile drawn runs: see the hand-over).
+Blockers / unverified: lands after PERF.15; the bake pieces wait for `feat/edges-python-main`.
