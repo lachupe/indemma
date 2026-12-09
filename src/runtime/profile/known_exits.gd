@@ -20,10 +20,9 @@ static func door_name(catalogue: MapCatalogue, id: String, direction: String) ->
 	return str(BakedRooms.exit_value(catalogue, id, direction, "door_name"))
 
 static func label(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	var door: Dictionary = BakedEdges.exit_door(catalogue, id, direction)
-	if _unknown(catalogue, id, direction) or not _told(catalogue, door.get("name_from", [])):
+	if _unknown(catalogue, id, direction) or not _told(catalogue, BakedEdges.exit_door_named_from(catalogue, id, direction)):
 		return ""
-	return str(door["label"])
+	return BakedEdges.label(catalogue, id, direction)
 
 static func course_shown(catalogue: MapCatalogue, from: String, to: String, direction: String) -> bool:
 	return DiscoveryPolicy.of(catalogue).way_shown(catalogue, from, to, direction)

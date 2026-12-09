@@ -8,13 +8,17 @@ const VERTICAL: Array[String] = ["up", "down"]
 const PIECE_COURSE: String = "course"
 const WHOLE_SIDE: String = "*"
 
-var records: Dictionary[String, EdgeWay] = {}
-var doors: EdgeDoors = EdgeDoors.new()
-var exit_doors: Dictionary = {}
-var models: Dictionary = {}
+const EDGES: String = "edges"
+const DOORS: String = "doors"
+const EXIT_DOORS: String = "exit_doors"
+const KEPT: int = 4096
+
+var rows: WorldRows = null
 var bake_pieces: Object = null
 var hung: Dictionary = {}
 var _catalogue: WeakRef = null
+var _ways: Dictionary[int, EdgeWay] = {}
+var _lock: Mutex = Mutex.new()
 
 static func of(catalogue: MapCatalogue) -> BakedEdges:
 	if catalogue == null:
@@ -27,7 +31,7 @@ static func of(catalogue: MapCatalogue) -> BakedEdges:
 	var held: Object = catalogue.get_meta(HELD)
 	return held as BakedEdges
 
-static func install(catalogue: MapCatalogue, table: Dictionary) -> BakedEdges:
+static func install(catalogue: MapCatalogue, table: WorldRows) -> BakedEdges:
 	var made := BakedEdges.new()
 	made.attach(catalogue)
 	made.take(table)
@@ -47,55 +51,70 @@ func read(path: String) -> bool:
 	var catalogue: MapCatalogue = catalogue_of()
 	if catalogue == null or not WorldPack.exists(path):
 		return false
-	var parsed: Variant = WorldPack.read(path)
-	var table: Dictionary = TypedRead.dict_of(parsed)
-	if not parsed is Dictionary or TypedRead.int_of(table, "rooms", -1) != catalogue.rooms.size():
+	var table: WorldRows = WorldRows.open(WorldPack.twin_of(path))
+	if table == null or TypedRead.int_val(table.head("rooms")) != catalogue.rooms.size():
 		return false
 	take(table)
 	return true
 
-func take(table: Dictionary) -> void:
-	records.clear()
-	for raw: Variant in table.get("edges", []):
-		var edge: EdgeWay = EdgeWay.from_dict(TypedRead.dict_of(raw))
-		records[edge.a + ":" + edge.dir_a] = edge
-		if not edge.b.is_empty():
-			records[edge.b + ":" + edge.dir_b] = edge
-	doors = EdgeDoors.of_table(table)
-	exit_doors = TypedRead.dict(table, "exit_doors")
-	models = TypedRead.dict(table, "models")
+func take(table: WorldRows) -> void:
+	_lock.lock()
+	rows = table
+	_ways.clear()
+	_lock.unlock()
 	bake_pieces = null
 
-const NO_DOOR: Dictionary = {"secret": false, "seamless": false, "delayed": false, "label": ""}
-
-static func exit_door(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
+static func exit_door_value(catalogue: MapCatalogue, id: String, direction: String, field: String) -> Variant:
 	var ways: BakedEdges = of(catalogue)
-	return TypedRead.dict_of(ways.exit_doors.get(id + ":" + direction, NO_DOOR)) if ways != null else NO_DOOR
+	return ways.rows.value(EXIT_DOORS, id + ":" + direction, field) if ways != null and ways.rows != null else null
+
+static func exit_door_named_from(catalogue: MapCatalogue, id: String, direction: String) -> Array:
+	var ways: BakedEdges = of(catalogue)
+	return TypedRead.arr(ways.rows.row(EXIT_DOORS, id + ":" + direction), "name_from") if ways != null and ways.rows != null else []
 
 static func secret_exit(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return TypedRead.flag(exit_door(catalogue, id, direction), "secret")
+	return TypedRead.flag_of(exit_door_value(catalogue, id, direction, "secret"))
 
 static func seamless(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return TypedRead.flag(exit_door(catalogue, id, direction), "seamless")
+	return TypedRead.flag_of(exit_door_value(catalogue, id, direction, "seamless"))
 
 static func delayed(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return TypedRead.flag(exit_door(catalogue, id, direction), "delayed")
+	return TypedRead.flag_of(exit_door_value(catalogue, id, direction, "delayed"))
 
 static func label(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	return str(exit_door(catalogue, id, direction)["label"])
+	var held: Variant = exit_door_value(catalogue, id, direction, "label")
+	return str(held) if held != null else ""
 
 func loaded() -> bool:
-	return not records.is_empty()
+	return rows != null and rows.count(EDGES) > 0
 
 func record(id: String, direction: String) -> EdgeWay:
-	return records.get(id + ":" + direction, null)
+	if rows == null:
+		return null
+	var at: int = rows.number(EDGES, id + ":" + direction)
+	if at < 0:
+		return null
+	_lock.lock()
+	var kept: EdgeWay = _ways.get(at)
+	_lock.unlock()
+	if kept != null:
+		return kept
+	var made: EdgeWay = EdgeWay.from_dict(rows.row_at(EDGES, at), rows.defaults(EdgeWay.DEFAULTS))
+	_lock.lock()
+	while _ways.size() >= KEPT:
+		for oldest: int in _ways:
+			_ways.erase(oldest)
+			break
+	_ways[at] = made
+	_lock.unlock()
+	return made
 
 func record_at(id: String, side: int) -> EdgeWay:
 	return record(id, SIDE_DIRS[side]) if side >= 0 and side < SIDE_DIRS.size() else null
 
 func door(id: String, direction: String) -> Dictionary:
-	if doors.has(id, direction):
-		return doors.door(id, direction)
+	if rows != null and rows.has(DOORS, id + ":" + direction):
+		return rows.row(DOORS, id + ":" + direction)
 	if direction in VERTICAL:
 		var edge: EdgeWay = record(id, direction)
 		return edge.door if edge != null else {}
@@ -170,7 +189,7 @@ static func entry_on(catalogue: MapCatalogue, id: String, side: int) -> Dictiona
 
 static func model_on(catalogue: MapCatalogue, room: String) -> String:
 	var ways: BakedEdges = of(catalogue)
-	return str(ways.models.get(room, "")) if ways != null else ""
+	return str(TypedRead.dict_of(ways.rows.head("models")).get(room, "")) if ways != null and ways.rows != null else ""
 
 static func door_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var ways: BakedEdges = of(catalogue)

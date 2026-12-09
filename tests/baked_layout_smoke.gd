@@ -40,7 +40,7 @@ func run() -> void:
 	check(fresh.catalogue.load_map(map_path), "the fixture reads again")
 	fresh.layout = fresh.catalogue.layout
 	LayoutLand.set_land(fresh.layout, opts.surface.height_at)
-	var why: String = BakedLayout.fill(fresh.catalogue, state)
+	var why: String = BakedLayout.fill(fresh.catalogue, (state as Dictionary).duplicate(true))
 	check(why.is_empty(), "the baked layout fills the holders: %s" % why)
 	var again: Array[String] = []
 	var round_trip: String = JSON.stringify(BakedLayout.state_of(fresh.catalogue, again), "", true, true)

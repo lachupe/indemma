@@ -5,6 +5,7 @@ Variant encoding, so the game reads it with FileAccess.get_var() instead of pars
     python3 -m bake.godot_variant twin --all DIR     every file of TWINNED that DIR holds (a one-off conversion of a bake folder)
     python3 -m bake.godot_variant missing DIR...     the twins DIR lacks or holds older than their JSON (tools/preview_bake.sh)
     python3 -m bake.godot_variant check FILE...      exit 1 where a FILE's twin is missing or is not FILE's value now
+    python3 -m bake.godot_variant game NAME IN.json OUT   the file the game reads for the JSON document IN as the bake's file NAME (a test's table)
     python3 -m bake.godot_variant rows IN.json OUT   the row file of a JSON document {head, defaults, tables} (rows_file(); a test's fixture)
 
 The encoding is the one marshalls.cpp writes for var_to_bytes() / FileAccess.store_var(): a 4-byte little-endian header
@@ -251,11 +252,21 @@ def main(argv=None) -> int:
     twin.add_argument("paths", nargs="+")
     check = sub.add_parser("check")
     check.add_argument("paths", nargs="+")
+    game = sub.add_parser("game")
+    game.add_argument("name")
+    game.add_argument("source")
+    game.add_argument("target")
     rows = sub.add_parser("rows")
     rows.add_argument("--packed", action="store_true", help="every table's rows deflated one by one")
     rows.add_argument("source")
     rows.add_argument("target")
     args = parser.parse_args(argv)
+    if args.verb == "game":
+        with open(args.target + ".tmp", "wb") as handle:
+            handle.write(game_file(args.name, json_value(args.source)))
+        os.replace(args.target + ".tmp", args.target)
+        print(args.target)
+        return 0
     if args.verb == "rows":
         with open(args.target, "wb") as handle:
             handle.write(rows_document_file(json_value(args.source), DEFLATE if args.packed else ""))

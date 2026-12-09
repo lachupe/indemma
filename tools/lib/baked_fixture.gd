@@ -32,7 +32,7 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	if not refused.is_empty():
 		return refused
 	_write_edges(_edge_map(laid.catalogue, laid.overlay), folder)
-	var edge_table: Variant = WorldPack.read(folder.path_join(BakedEdges.NAME))
+	var edge_table: Variant = _json(folder.path_join(BakedEdges.NAME))
 	if not edge_table is Dictionary:
 		return "the made-up map's edge table cannot be read: " + folder
 	var rules: bool = WayRules.rules_on()
@@ -89,6 +89,40 @@ static func _layout(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	return ""
 
 
+static func _json(path: String) -> Variant:
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	if bytes.is_empty():
+		return null
+	return JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if path.ends_with(".gz") \
+		else bytes.get_string_from_utf8())
+
+
+static func rows_of(name: String, table: Dictionary) -> WorldRows:
+	var text: String = JSON.stringify(table)
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update((code_key() + "\n" + name + "\n" + text).to_utf8_buffer())
+	var folder: String = OS.get_user_data_dir().path_join(CACHE)
+	var made: String = folder.path_join("rows-" + hashing.finish().hex_encode() + ".var")
+	if not FileAccess.file_exists(made):
+		DirAccess.make_dir_recursive_absolute(folder)
+		var input: String = made.get_basename() + "-%d.in.json" % OS.get_process_id()
+		var file := FileAccess.open(input, FileAccess.WRITE)
+		file.store_string(text)
+		file.close()
+		_python(TWIN_STEP, ["game", name, input, made])
+		DirAccess.remove_absolute(input)
+	return WorldRows.open(made)
+
+
+static func room_rows(catalogue: MapCatalogue, rooms_table: Dictionary) -> BakedRooms:
+	return BakedRooms.install(catalogue, rows_of(BakedRooms.NAME, {"rooms": rooms_table}))
+
+
+static func edge_rows(catalogue: MapCatalogue, table: Dictionary) -> BakedEdges:
+	return BakedEdges.install(catalogue, rows_of(BakedEdges.NAME, table))
+
+
 static func loaded(result: Dictionary) -> Dictionary:
 	if result.has("error"):
 		return result
@@ -109,7 +143,7 @@ static func loaded(result: Dictionary) -> Dictionary:
 
 static func rooms(catalogue: MapCatalogue, overlay: MapOverlay = null) -> BakedRooms:
 	var table: String = str(SecretsHidden.known(catalogue, _table.bind(catalogue, overlay)))
-	return BakedRooms.install(catalogue, JSON.parse_string(FileAccess.get_file_as_string(table)) as Dictionary)
+	return BakedRooms.install(catalogue, rows_of(BakedRooms.NAME, JSON.parse_string(FileAccess.get_file_as_string(table)) as Dictionary))
 
 
 static func baking(overlay: MapOverlay) -> MapOverlay:
@@ -175,11 +209,12 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 		return refused
 	var bake_overlay: MapOverlay = baking(overlay if overlay != null else MapOverlay.new())
 	var edge_folder: String = _edge_folder(_edge_map(catalogue, bake_overlay))
-	var table: Variant = WorldPack.read(edge_folder.path_join(BakedEdges.NAME))
-	if not table is Dictionary:
+	var table: Variant = _json(edge_folder.path_join(BakedEdges.NAME))
+	var edge_file: WorldRows = WorldRows.open(WorldPack.twin_of(edge_folder.path_join(BakedEdges.NAME)))
+	if not table is Dictionary or edge_file == null:
 		return "the made-up map's edge table cannot be read: " + edge_folder
 	catalogue.bake_folder = edge_folder
-	BakedEdges.install(catalogue, table as Dictionary)
+	BakedEdges.install(catalogue, edge_file)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + ways_key() + "\n" + edge_folder.get_file()).to_utf8_buffer())
@@ -196,7 +231,7 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 		_settle(making, folder)
 	WorldPack.forget()
 	catalogue.bake_folder = folder
-	BakedEdges.install(catalogue, table as Dictionary)
+	BakedEdges.install(catalogue, edge_file)
 	WayRecords.forget(catalogue)
 	if catalogue.has_meta(WayRecords.OURS):
 		catalogue.remove_meta(WayRecords.OURS)
