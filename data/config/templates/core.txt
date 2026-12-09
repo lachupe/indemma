@@ -658,7 +658,8 @@
 #   #action >+exits Exits: &1={#print ("Exits: "+attr("blue")+"<< $1 >>"+noattr)}
 #   #action >+cast &1 begins some strange incantations...={#print ("$1 "+attr("blue")+"STARTS CASTING"+noattr)}
 #
-# From Duke's packs, named by group (the lines are long; they stay in the powwow files). Waiting for #if, expressions
-# and timers (FEAT.545): the wimpy by percent and the automatic bash of elestir.pow, the list helpers, the time each
-# spell has been on (magic.pow), the health words switched on for three seconds after an examine (condition.pow).
-# Waiting for highlights (FEAT.456): the marks of elestir.pow and the colours of the health words.
+# From Duke's packs, named by group (the lines are long; they stay in the powwow files). The spells that are on you
+# show in the effects row, so the spell clock of magic.pow is not here; the wimpy by percent and the automatic bash
+# of elestir.pow are left out. Waiting for timers (FEAT.545): the health words switched on for three seconds after an
+# examine (condition.pow). Waiting for highlights (FEAT.456): the marks of elestir.pow and the colours of the health
+# words.
