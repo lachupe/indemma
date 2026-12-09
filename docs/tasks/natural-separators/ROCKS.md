@@ -5,7 +5,7 @@
 Read-only study, Indemma main checkout, 2026-10-23. No captures taken (code and data reading was enough). Counts marked (est) are estimates; the rest come from data files.
 
 ## 0. How a side gets rock at all
-- Trigger: any side with no exit between two rooms. `MapPresentation._boundary_body` (src/shared/map/map_presentation.gd:301) gives it a kind: `closed_kind` (:933) is rock for HILLS, MOUNTAINS, TUNNEL, CAVERN and water, stone for CITY/INDOORS, hedge for everything else. A step between raised and lowered floors turns a hedge into rock (:386-395). Hand data (`boundaries`) and reading data (`side_kinds`) override this.
+- Trigger: any side with no exit between two rooms. `MapPresentation._boundary_body` (bake/rooms/map_presentation.gd:301) gives it a kind: `closed_kind` (:933) is rock for HILLS, MOUNTAINS, TUNNEL, CAVERN and water, stone for CITY/INDOORS, hedge for everything else. A step between raised and lowered floors turns a hedge into rock (:386-395). Hand data (`boundaries`) and reading data (`side_kinds`) override this.
 - The map has 29,991 rooms. From map XML, closed sides (no exit that way, my count): about 5,550 on HILLS/MOUNTAINS rooms (3,194 with a room across, 2,360 with nothing across), about 2,900 on water rooms, about 8,700 hedge sides with a room across.
 - Readings (data/overlays/readings_sides.json, from the room descriptions, tools/readings_sides.py): 1,936 rooms have entries. Boundaries: hedge 1,279, rock 1,049, stone 111, none 74. Finer `side_kinds`: cliff 689, wood_edge 450, thorns 396, fence 123, crag 107, brush 78, bank 76, sea_edge 74, scree 67, ruin_wall 8.
 - Two drawing paths exist, switched by `view.surfaced` (src/runtime/rooms/map_room_view.gd:213, true when the baked land holds the room):

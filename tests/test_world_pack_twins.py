@@ -45,8 +45,8 @@ CLASS = re.compile(r"^class_name\s+(\w+)", re.M)
 # src/ files that name a twinned file and keep other JSON reads, each counted (a ratchet: only down, never a new file): the line
 # counts of PARSE in the file and what they read.
 ALLOWED = {
-    "src/shared/rooms/edge_ways.gd": (1, "data/doors.json's door models (_door_model()), shipped data, no bake output"),
-    "src/shared/map/found_layer.gd": (2, "found.json (the found layer, an input in git) and found_land.json (the found tool's, not twinned)"),
+    "bake/edges/edge_ways.gd": (1, "data/doors.json's door models (_door_model()), shipped data, no bake output"),
+    "bake/layout/found_layer.gd": (2, "found.json (the found layer, an input in git) and found_land.json (the found tool's, not twinned)"),
 }
 
 
@@ -67,12 +67,18 @@ def offenders(root: str = ROOT) -> list:
     through WorldPack."""
     sources = _sources(root)
     tokens = []
-    for code in sources.values():
-        whole = "\n".join(code)
-        names = CLASS.findall(whole)
-        for match in map(CONST.match, code):
-            if match and _names_twinned(match.group(2)):
-                tokens += ["%s.%s" % (cls, match.group(1)) for cls in names]
+    grown = True
+    while grown:
+        grown = False
+        for code in sources.values():
+            whole = "\n".join(code)
+            names = CLASS.findall(whole)
+            for match in map(CONST.match, code):
+                if match and _names_twinned(match.group(2), tokens):
+                    for token in ["%s.%s" % (cls, match.group(1)) for cls in names]:
+                        if token not in tokens:
+                            tokens.append(token)
+                            grown = True
     found = []
     for rel, code in sorted(sources.items()):
         whole = "\n".join(code)
@@ -155,6 +161,21 @@ class WorldPackTwins(unittest.TestCase):
             text = handle.read()
         listed = re.search(r"const TWINNED: Array\[String\] = \[(.*?)\]", text, re.S).group(1)
         self.assertEqual(re.findall(r'"([^"]+)"', listed), list(godot_variant.TWINNED))
+
+    def test_no_twin_written_in_gdscript(self):
+        """Ratchet 0: a twin is written by bake/godot_variant.py alone (a test's fixture through BakedFixture.twin()); store_var()
+        stays with the files that are no twin (the compiled overlay, the space rules cache, the GPU readback)."""
+        allowed = {"bake/layout/overlay_bake.gd", "bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd"}
+        found = []
+        for top in ("tests", "tools", "src", "bake"):
+            for folder, _dirs, files in os.walk(os.path.join(ROOT, top)):
+                for name in files:
+                    rel = os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, "/")
+                    if name.endswith(".gd") and rel not in allowed:
+                        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                            if "store_var(" in handle.read():
+                                found.append(rel)
+        self.assertEqual(found, [])
 
     def test_no_json_parse_of_twinned_files_in_src(self):
         """Ratchet 0: src/ reads a twinned file through WorldPack alone."""

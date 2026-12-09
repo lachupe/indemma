@@ -21,7 +21,7 @@ from bake.rect_points import rect_of
 # --- settle_surface() (height-field SPEC section 2, step 2a) --------------------------------------------
 #
 # The client stood every room of the world's land on the land under its cell, then settled it (src/shared/map/map_layout.gd
-# arch_of(), src/shared/map/height/layout_land.gd deck_bank(); this module's settle_surface(), held_bank(), settle_bridges() are the rule now): what is built or dug stands flat as a group,
+# arch_of(), bake/ground/layout_land.gd deck_bank(); this module's settle_surface(), held_bank(), settle_bridges() are the rule now): what is built or dug stands flat as a group,
 # a river under a bridge lies RIVER_DIP under the water either side of it with the water on its course let down
 # less and less out to DIP_REACH rooms, the bridge stands over it by BRIDGE_CLEARANCE and the banks it joins rise by
 # BANK_SHARE of what the deck rose by, a vessel afloat lies AFLOAT_DECK over its river, a bridge in its river's own cell
@@ -528,7 +528,7 @@ def settling_of(path, rooms, coarse, box, texels, width, held=()):
     return Settling(rooms, cell, facts, land_means(coarse, box, texels, width))
 
 
-# The floor by the PLACE kind (src/shared/map/place_floor.gd, PlaceFloor; root B, review 2026-10-18 point 7, the user: "It is indoors, but this
+# The floor by the PLACE kind (bake/rooms/place_floor.gd, PlaceFloor; root B, review 2026-10-18 point 7, the user: "It is indoors, but this
 # means some sort of rock, under rock cave etc."): a room the map calls INDOORS is a built floor only in a settlement or a building --
 # its name names a built thing, or more of its compass ways lead to a town's rooms (CITY) than to the land. Elsewhere on the world's
 # grid it is under rock or sheltered: a natural place, its floor the land's (the terrain most of its ways lead to, else the one its

@@ -16,18 +16,18 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 		if not map.rooms.has(id):
 			continue
 		for side: int in range(4):
-			var way: String = MapPresentation.SIDES[side]
+			var way: String = BakedRooms.SIDES[side]
 			for other: String in layout.beside(id, side):
 				if int(other) < int(id) or (other in map.known_targets(id, way)
-						and not id in map.known_targets(other, MapPresentation.opposite(way))):
+						and not id in map.known_targets(other, BakedRooms.opposite(way))):
 					found[other] = true
 		for direction: String in map.exits_of(id):
 			for other: String in ExitRule.of_room(map.rooms, id, direction):
-				var back: String = MapPresentation.opposite(direction)
-				if id in map.known_targets(other, back) and MapPresentation.shown_one_way(map, other, back, id):
+				var back: String = BakedRooms.opposite(direction)
+				if id in map.known_targets(other, back) and ExitSigns.shown_one_way(map, other, back, id):
 					found[other] = true
 		# A trodden path's far end and its pivot show once both rooms are known (MapPresentation.path_arms()).
-		for other: String in MapPresentation.path_rooms(layout, id):
+		for other: String in BakedRooms.ids(map, id, "path_rooms"):
 			if other != id:
 				found[other] = true
 	for other: String in spaces_beside(map, visited):
@@ -47,7 +47,7 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 	for id: String in found:
 		if not map.rooms.has(id):
 			continue
-		var spaces: Array[StringName] = SpaceNesting.fronts_from(layout, id)
+		var spaces: Array[StringName] = SpaceRead.fronts_from(layout, id)
 		var own: StringName = layout.space_of(id)
 		if own != MapLayout.WORLD and not spaces.has(own):
 			spaces.append(own)
@@ -60,7 +60,7 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 				near[inside_of] = true
 			var frames: Array[StringName] = [StringName(str(record.get("parent", MapLayout.WORLD))), layout.drawn_frame(space)]
 			for frame: StringName in frames:
-				var claims: Dictionary = SpaceNesting.footprints(layout, frame)
+				var claims: Dictionary = SpaceRead.footprints(layout, frame)
 				for cell: Variant in claims:
 					if StringName(str(claims[cell])) != space:
 						continue
@@ -68,7 +68,7 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 						for other: Variant in layout.rooms_at(frame, (cell as Vector3i) + Grid.OFFSETS[side]):
 							near[str(other)] = true
 		var frame: StringName = layout.frame_of(id)
-		var holes: Array[Vector3i] = SpaceNesting.holes(layout, frame)
+		var holes: Array[Vector3i] = SpaceRead.holes(layout, frame)
 		for side: int in range(4):
 			var cell: Vector3i = layout.cell_of(id) + Grid.OFFSETS[side]
 			if not holes.has(cell):
@@ -100,7 +100,7 @@ static func beside(map: MapCatalogue, found: Array[String]) -> Array[String]:
 		for direction: String in map.exits_of(id):
 			for other: String in ExitRule.of_room(map.rooms, id, direction):
 				near[other] = true
-		for other: String in MapPresentation.path_rooms(layout, id):
+		for other: String in BakedRooms.ids(map, id, "path_rooms"):
 			near[other] = true
 		# The rooms whose soil skirt and whose pieces' feet read its floor: on its diagonals too, and in its cell (R.3 P3).
 		for other: String in SoilSkirt.read_by(layout, id):

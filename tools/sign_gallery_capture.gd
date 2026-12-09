@@ -88,14 +88,14 @@ func run() -> void:
 	for choice: Array in PROPS:
 		var name: String = str(choice[0])
 		# The old trade signs (a kit emblem on the survival kit's post) by their old kinds, for a before picture.
-		var old_trade: bool = name.begins_with("sign_trade") and not JSON.stringify(RoomProps.kinds().get("sign_trade", {})).contains("trade_sign")
-		if not RoomProps.kinds().has(name.get_slice(":", 0)) or old_trade:
+		var old_trade: bool = name.begins_with("sign_trade") and not JSON.stringify(PropNames.kinds().get("sign_trade", {})).contains("trade_sign")
+		if not PropNames.kinds().has(name.get_slice(":", 0)) or old_trade:
 			name = str(choice[1]) if choice.size() > 1 else ""
 		names.append(name.replace(":", "-") if not name.is_empty() else "none")
 		if not name.is_empty():
 			var group := Node3D.new()
 			stage.add_child(group)
-			var holder: Node3D = MapProps.place(group, RoomProps.kinds()[name.get_slice(":", 0)], name.get_slice(":", 1) if name.contains(":") else "",
+			var holder: Node3D = MapProps.place(group, PropNames.kinds()[name.get_slice(":", 0)], name.get_slice(":", 1) if name.contains(":") else "",
 				{"position": Vector3(x, 0.0, 0.0), "yaw": 0.0, "index": index}, null)
 			# Its front to the camera, as a sign beside a way faces the room.
 			holder.rotation.y = 0.0
@@ -142,7 +142,7 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/near-%d-%s.png" % [out, i + 1, names[i]])
 	# Every trade sign's emblem (SignKit.EMBLEMS), where this checkout has them: a row at a time, face on, far off the rest.
-	if JSON.stringify(RoomProps.kinds().get("sign_trade", {})).contains("trade_sign"):
+	if JSON.stringify(PropNames.kinds().get("sign_trade", {})).contains("trade_sign"):
 		var emblems: Array = kit.get_script_constant_map().get("EMBLEMS", [])
 		var per_row: int = 7
 		for row: int in range(ceili(emblems.size() / float(per_row))):
@@ -151,7 +151,7 @@ func run() -> void:
 			stage.add_child(group)
 			var shown: int = mini(per_row, emblems.size() - row * per_row)
 			for k: int in range(shown):
-				MapProps.place(group, RoomProps.kinds()["sign_trade"], str(emblems[row * per_row + k]),
+				MapProps.place(group, PropNames.kinds()["sign_trade"], str(emblems[row * per_row + k]),
 					{"position": Vector3((k - (shown - 1) * 0.5) * 1.3 - 0.45, 0.0, 0.0), "yaw": 0.0}, null)
 			camera.position = group.position + Vector3(0.0, 1.7, 4.6)
 			camera.look_at(group.position + Vector3(0.0, 1.65, 0.0))

@@ -17,7 +17,7 @@ var _storeys := Vector2(0.0, 1.0)
 
 ## Whether the picture changed since the last call: made again for `frame` of `file` under `catalogue`'s Discovery rule; none `inside`.
 func follow(file: CaveShellFile, frame: String, catalogue: MapCatalogue, inside: bool) -> bool:
-	var policy: DiscoveryPolicy = catalogue.discovery if catalogue != null else null
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue) if catalogue != null else null
 	var on: bool = policy != null and policy.enabled and not inside and file != null and file.frames.has(frame)
 	var state: Array = [frame, policy, policy.revision if policy != null else -1, file, on]
 	if state == _made_for:

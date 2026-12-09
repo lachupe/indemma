@@ -1,0 +1,189 @@
+{
+	"schema": 1,
+	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
+	"varied_share": 0.35,
+	"whole_files": "../props/meshy-desolation-models/",
+	"leaves": {
+		"iron_gate": {"file": "mannish/gate-leaf-iron", "size": [1.32, 2.8, 0.12], "pair": true},
+		"timber_gate": {"file": "timber/gate-leaf", "size": [1.43, 3.46, 0.2], "pair": true}
+	},
+	"look_leaves": {"timber": {"has": ["gate"], "plain": true, "leaf": "timber_gate"}},
+	"look_gates": {"clear_half": 1.35, "clear_top": 3.41, "depth": 1.12, "models": {"timber": "wallkits/timber/gate", "rough": "wallkits/rough/gate"}},
+	"ring_gates": {"plain": "town", "cultures": {"dunlending": "dunland", "orcish": "dunland"}, "named": {"bronze": "bronze"}, "models": {
+		"town": {"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb", "width": 5.6, "depth": 2.8, "height": 4.2, "name": "PalisadeGate"},
+		"dunland": {"path": "res://assets/props/meshy-next/Dunland_Palisade_Gate.glb", "width": 5.9, "depth": 1.36, "height": 3.2, "name": "PalisadeGateDunland", "opening": 2.8},
+		"bronze": {"path": "res://assets/props/meshy-p1/Dunland_Bronze_Gate.glb", "width": 5.9, "depth": 1.24, "height": 3.2, "name": "PalisadeGateBronze", "opening": 3.8}}},
+	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
+	"way_files": {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock"},
+	"kits": {
+		"dwarven": {
+			"dir": "dwarven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "dwarven/wall", "wall_half": "dwarven/wall-half", "wall_detail": "dwarven/wall", "corner": "dwarven/corner", "gate": "dwarven/gate", "pillar": "dwarven/pillar"},
+			"variants": {"wall_detail": ["dwarven/wall-half-column", "dwarven/wall-niche", "dwarven/wall-band"]},
+			"detail_share": 0.2,
+			"pillar_parts": {"foot": "dwarven/pillar-foot", "shaft": "dwarven/pillar-shaft", "head": "dwarven/pillar-head"},
+			"own_leaf": {"file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
+			"named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"course": {"wall": "dwarven/wall-course", "wall_half": "dwarven/wall-half-course"}
+		},
+		"numenorean": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "numenorean/wall", "wall_half": "numenorean/wall-half", "wall_detail": "numenorean/wall", "gate": "numenorean/gate", "corner": "numenorean/corner"},
+			"kept": ["numenorean/wall-pilaster", "numenorean/wall-arch-blind"],
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"dwarven_ruined": {
+			"dir": "dwarven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "dwarven/wall", "wall_half": "dwarven/wall-half", "wall_detail": "dwarven/wall-ruined", "corner": "dwarven/corner", "gate": "dwarven/gate", "pillar": "dwarven/pillar"},
+			"variants": {"wall_detail": ["dwarven/wall-ruined", "dwarven/wall-ruined-b"], "gate": ["dwarven/gate", "dwarven/gate-ruined"], "corner": ["dwarven/corner", "dwarven/corner", "dwarven/corner-broken"]},
+			"pillar_parts": {"foot": "dwarven/pillar-foot", "shaft": "dwarven/pillar-shaft", "head": "dwarven/pillar-head"},
+			"own_leaf": {"file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
+			"named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"course": {"wall": "dwarven/wall-course", "wall_half": "dwarven/wall-half-course"}
+		},
+		"dwarven_defiled": {
+			"dir": "dwarven_defiled",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "dwarven_defiled/wall", "wall_half": "dwarven_defiled/wall-half", "wall_detail": "dwarven_defiled/wall-frieze", "corner": "dwarven/corner", "gate": "dwarven/gate", "pillar": "dwarven/pillar"},
+			"variants": {"wall_detail": ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"], "gate": ["dwarven/gate", "dwarven_defiled/gate"], "pillar": ["dwarven/pillar", "dwarven_defiled/pillar"]},
+			"own_leaf": {"file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
+			"named_leaves": [{"has": ["iron"], "file": "orcish/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}, {"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "oak", "wood"], "file": "dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"outside": "dwarven",
+			"course": {"wall": "dwarven/wall-course", "wall_half": "dwarven/wall-half-course"},
+			"pillar_parts": {"foot": "dwarven/pillar-foot", "shaft": "dwarven/pillar-shaft", "head": "dwarven/pillar-head"},
+			"pillar_parts_of": {"dwarven_defiled/pillar": {"foot": "dwarven_defiled/pillar-foot", "shaft": "dwarven_defiled/pillar-shaft", "head": "dwarven_defiled/pillar-head"}}
+		},
+		"orcish": {
+			"dir": "orcish",
+			"base": "natural",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "orcish/wall", "wall_half": "orcish/wall-half", "wall_detail": "orcish/wall-shored", "gate": "orcish/gate"},
+			"variants": {"wall_detail": ["orcish/wall-eye", "orcish/wall-shored"]},
+			"pillar_parts": {"foot": "orcish/pillar-foot", "shaft": "orcish/pillar-shaft", "head": "orcish/pillar-head"},
+			"course": {"wall": "orcish/wall-course", "wall_half": "orcish/wall-half-course"},
+			"bare_outside": true,
+			"tint": [0.64, 0.64, 0.66],
+			"detail_share": 0.25,
+			"own_leaf": {"file": "orcish/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
+			"named_leaves": [{"has": ["wood", "board", "plank", "oak"], "file": "dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}, {"has": ["rock", "stone", "slab"], "file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}]
+		},
+		"orcish_hewn": {
+			"dir": "orcish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "orcish/wall", "wall_half": "orcish/wall-half", "wall_detail": "orcish/wall-shored", "gate": "orcish/gate"},
+			"variants": {"wall_detail": ["orcish/wall-eye", "orcish/wall-shored"]},
+			"pillar_parts": {"foot": "orcish/pillar-foot", "shaft": "orcish/pillar-shaft", "head": "orcish/pillar-head"},
+			"course": {"wall": "orcish/wall-course", "wall_half": "orcish/wall-half-course"},
+			"bare_outside": true,
+			"tint": [0.64, 0.64, 0.66],
+			"detail_share": 0.25,
+			"own_leaf": {"file": "orcish/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
+			"named_leaves": [{"has": ["wood", "board", "plank", "oak"], "file": "dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}, {"has": ["rock", "stone", "slab"], "file": "dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}]
+		},
+		"mannish": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "mannish/wall", "wall_half": "mannish/wall-half", "wall_detail": "mannish/wall-buttress", "corner": "mannish/corner", "gate": "mannish/gate"},
+			"course": {"wall": "mannish/wall-course", "wall_half": "mannish/wall-half-course"},
+			"pillar_parts": {"foot": "mannish/pillar-foot", "shaft": "mannish/pillar-shaft", "head": "mannish/pillar-head"},
+			"detail_share": 0.15,
+			"variants": {"wall_detail": ["mannish/wall-buttress"]},
+			"own_leaf": {"file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
+			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
+		},
+		"elven": {
+			"dir": "elven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "none",
+			"beside_roof": "elven_house",
+			"files": {"wall": "elven/wall", "wall_half": "elven/wall-half", "wall_detail": "elven/wall", "corner": "elven/corner", "gate": "elven/gate-open", "gate_open": "elven/gate-open"},
+			"kept": ["elven/gate"],
+			"course": {"wall": "elven/wall-course", "wall_half": "elven/wall-half-course"},
+			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
+			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
+		},
+		"elven_house": {
+			"dir": "elven_house",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "none",
+			"files": {"wall": "elven_house/wall-plain", "wall_half": "elven_house/wall-half", "wall_detail": "elven_house/wall", "gate": "elven/gate-open", "gate_open": "elven/gate-open"},
+			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"}
+		},
+		"elven_ruined": {
+			"dir": "elven_ruined",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "none",
+			"beside_roof": "elven_house_ruined",
+			"files": {"wall": "elven_ruined/wall", "wall_half": "elven/wall-half", "wall_detail": "elven_ruined/wall-b", "corner": "elven_ruined/corner", "gate": "elven_ruined/gate", "gate_open": "elven_ruined/gate"},
+			"variants": {"wall_detail": ["elven_ruined/wall-b", "elven_ruined/wall-half-ruined"]},
+			"kept": ["elven_ruined/pillar-stump"],
+			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
+			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
+		},
+		"elven_house_ruined": {
+			"dir": "elven_house_ruined",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "none",
+			"files": {"wall": "elven_house_ruined/wall-ruined", "wall_half": "elven_house/wall-half", "wall_detail": "elven_house_ruined/wall-window-empty", "gate": "elven/gate-open", "gate_open": "elven/gate-open"},
+			"variants": {"wall_detail": ["elven_house_ruined/wall-window-empty"]},
+			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true},
+			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"}
+		},
+		"numenorean_ruined": {
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../props/meshy-desolation-models/Ruin_Wall_Numenorean_Run", "wall_half": "numenorean/wall-half", "wall_detail": "numenorean/wall-weathered", "gate": "numenorean/gate", "corner": "numenorean/corner"},
+			"variants": {"wall_detail": ["numenorean/wall-weathered"]},
+			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
+			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+		},
+		"mannish_ruined": {
+			"dir": "mannish",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "../props/meshy-desolation-models/Ruin_Wall_Mannish_Run", "wall_half": "mannish/wall-half", "wall_detail": "../props/meshy-desolation-models/Ruin_Wall_Mannish_Run", "corner": "mannish/corner", "gate": "../props/meshy-desolation-models/Ruin_Doorway_Mannish"},
+			"pillar_parts": {"foot": "mannish/pillar-foot", "shaft": "mannish/pillar-shaft", "head": "mannish/pillar-head"},
+			"own_leaf": {"file": "mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false},
+			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
+		},
+		"cut_rock": {
+			"dir": "hewn",
+			"base": "natural",
+			"leaf": "base",
+			"files": {"wall": "hewn/wall", "wall_half": "hewn/wall-half", "wall_detail": "hewn/wall"}
+		},
+		"dwarven_cut": {
+			"dir": "hewn",
+			"base": "natural",
+			"leaf": "base",
+			"files": {"wall": "hewn/wall", "wall_half": "hewn/wall-half", "wall_detail": "hewn/wall-band"},
+			"variants": {"wall_detail": ["hewn/wall-band"]},
+			"detail_share": 0.3
+		}
+	}
+}

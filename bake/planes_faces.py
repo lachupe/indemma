@@ -157,7 +157,7 @@ def load_rock_edges(path):
     return {str(r["room"]): {"sheer": r.get("sheer", ""), "gentle": r.get("gentle", "")} for r in rows
             if isinstance(r, dict) and r.get("room") and hand_layers.provenance_ok(r)}
 ABUT_UNDER = 2.2                # units under the deck's end an abutment reaches (a point: the land read at the deck's edge)
-ABUT_HALF = 3.5                 # units: half an abutment's width (a deck's: BRIDGE_HALF, RoomWays.DECK_WIDTH / 2)
+ABUT_HALF = 3.5                 # units: half an abutment's width (a deck's: BRIDGE_HALF, WayShape.DECK_WIDTH / 2)
 
 
 def decks_continue(rect_a, rect_b, tol=1e-6):

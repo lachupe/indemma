@@ -52,7 +52,7 @@ func run() -> void:
 		if index < 5:
 			inner_exits["east"] = str(81 + index)
 		room(map, str(80 + index), Vector3i(100 + index, 200, 0), "INDOORS" if index == 1 else "FIELD", inner_exits)
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"wet:test": {"rooms": ["80", "81", "82", "83", "84", "85"], "front": "70 north", "origin": "hand", "display": "instance",
 			"portals": {"72 north": {"look": "none"}, "73 north": {"look": "none"}, "74 north": {"icon": "town"}}},
 		"cave:test": {"rooms": ["10", "11"], "front": "2 north", "origin": "hand", "display": "instance"},
@@ -112,7 +112,7 @@ func run() -> void:
 		"and leaves the room's side as it is, no door model's: %s" % [layout.side_models_of("9")])
 	check(layout.portal(&"cave:test", "11 down").is_empty(), "A way out is no Portal")
 	# The window holds a space by every Portal's room outside it, not its front way's alone (FEAT.105, A11).
-	var held_by: Dictionary = SpaceNesting.spaces_held_by(layout, MapLayout.WORLD)["by_room"]
+	var held_by: Dictionary = SpaceRead.spaces_held_by(layout, MapLayout.WORLD)["by_room"]
 	check(["2", "3", "4", "5"].all(func(room: String) -> bool: return &"cave:test" in (held_by.get(room, []) as Array)),
 		"The window holds the cave from the room outside each of its Portals: %s" % [["2", "3", "4", "5"].map(func(room: String) -> Array: return held_by.get(room, []))])
 	check(layout.window_of(&"cave:test").is_empty(), "An instance has no window")
@@ -137,7 +137,7 @@ func run() -> void:
 	# One read path: every crossing into a space from outside it has its one Portal.
 	for space: StringName in [&"cave:test", &"nook:test", &"legend:test", &"wet:test"]:
 		var ways: Dictionary = {}
-		for crossing: Array in SpaceNesting.crossings_of(layout, space):
+		for crossing: Array in SpaceRead.crossings_of(layout, space):
 			if layout.space_of(str(crossing[2])) == space and layout.space_of(str(crossing[0])) != space:
 				ways["%s %s" % [crossing[0], crossing[1]]] = true
 		var keys: Array = layout.portals_of(space).map(func(portal: Dictionary) -> String: return portal["key"])

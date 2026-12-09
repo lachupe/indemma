@@ -1,35 +1,13 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The classes under the miniatures standing on the land (LayoutLand.standing_miniatures(); SettledLand.drawn_classes()).
-# The user, 2026-10-11: "Miniatures often have a slight issue with this back terrain flowing into the rooms" (Inside the
-# Gate, 13789, in the Dunland village slot A015) and "Same issue with the back texture in the room 13696 or west of it"
-# (a pale sheet of land over the water at the Wooden Bridge, 13767, in A018).
-#
-# Since the height field's step 2b (docs/tasks/archive/height-field/SPEC.md section 2) the heights under a miniature are the
-# grid's (the bake levels the footprint, tools/world_bake.py); this test's checks of the stamped heights (no land over a
-# standing miniature's level inside its footprint, the land as drawn nowhere over its rooms, the texels round the
-# footprints capped, LayoutLand.settled_heights() and edge_caps()) went with the stamping. What stays is the classes:
-#
-# - The ring round a footprint wanders: points the same distance off a side do not all ease alike.
-# - With a map, loaded with its land: no forest or water in a standing miniature's drawn classes unless its own ground
-#   is so; A015 (space:mume:10514720, 13789) is laid with FIELD, not its anchor's ford. Prints the census.
-# - One ground: every room of a standing miniature on the world's storey 0 is in a cell the land owns, and none but a building lays a
-#   plate of its own (one_ground()).
-# - Discovery: A015 hidden (none of its rooms entered) shows the baked classes where it alone lays them; shown again, its
-#   own (SettledLand.hide(), shown_classes()).
-#
-#   ./run.sh --headless --script tests/miniature_ground_smoke.gd -- --map=/path/to/arda.xml
 
 const LandSignatures = preload("res://tools/land_signatures.gd")
 const MapSource = preload("res://tests/map_source.gd")
-const SettledLand = preload("res://src/shared/map/settled_land.gd")
 
-## A room of the space (Inside the Gate), which finds it (space_holding()).
 const A015_ROOM: String = "13789"
 
 var failed: bool = false
-## The spaces, found by those rooms once the map is loaded.
 var a015_id: StringName
 
 func run() -> void:
@@ -49,7 +27,7 @@ func run() -> void:
 	var layout: MapLayout = catalogue.layout
 	a015_id = space_holding(layout, A015_ROOM)
 	check(layout.has_land(), "The world has its land")
-	var land: SettledLand = LayoutLand.settled_land(layout)
+	var land: SettledLand = SettledLand.of(layout)
 	check(land != null, "The layout's land is a SettledLand")
 	if land == null:
 		end_test(1)
@@ -60,8 +38,6 @@ func run() -> void:
 	var north: int = int(land.surface.north)
 	var side: float = 1.0 / per
 	var miniatures: Array[Dictionary] = LayoutLand.standing_miniatures(layout)
-	# How many is the map's state (the hand moves places into instances: A018's Wooden Bridge went into the Dunland village, FIX.596):
-	# the rule needs some, the count is printed (AGENTS.md Principle 2).
 	check(not miniatures.is_empty(), "Miniatures stand on the land: %d" % miniatures.size())
 	var wrong: Array[String] = []
 	var by_space: Dictionary = {}
@@ -73,7 +49,7 @@ func run() -> void:
 		for member: Variant in layout.space(space).get("members", []):
 			if layout.rooms.has(str(member)) and layout.frame_of(str(member)) == MapLayout.WORLD:
 				holes.append(layout.rect_of(str(member)))
-		var texels: Rect2i = LayoutLand.texels_in(rect, per, west, north, classes.get_width(), classes.get_height())
+		var texels: Rect2i = SettledLand.texels_in(rect, per, west, north, classes.get_width(), classes.get_height())
 		var terrain: String = str(miniature["terrain"])
 		var forest_ok: bool = terrain in ["FOREST", "BRUSH"]
 		var water_ok: bool = terrain in ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
@@ -87,7 +63,6 @@ func run() -> void:
 			wrong.append("%s (%s)" % [space, terrain])
 	print("miniature_ground_smoke: %d miniatures standing on the land; a class not their own %d %s" % [miniatures.size(), wrong.size(), wrong.slice(0, 8)])
 	check(wrong.is_empty(), "No forest or water under a standing miniature but its own: %s" % [wrong.slice(0, 8)])
-	# A015, Inside the Gate (13789): its own ground, FIELD, not its anchor's ford.
 	check(by_space.has(a015_id), "A015 stands on the land")
 	if by_space.has(a015_id):
 		check(str(by_space[a015_id]["terrain"]) == "FIELD", "A015 is laid with FIELD: %s" % by_space[a015_id]["terrain"])
@@ -97,10 +72,6 @@ func run() -> void:
 	one_ground(layout)
 	end_test(1 if failed else 0)
 
-## One ground (review 2026-10-18 E1, E3, E4, E10): every room of a miniature standing on the land, on the world's storey 0, stands in a
-## cell the land owns (the bake's terrace, tools/surface_bake.py owned_cells()); the land draws its floor (GroundHeight.land_holds()) and
-## it lays no plate of its own, unless it is a building, whose floor the land gives way to. So no miniature floor lies over the land at
-## the land's own height (the flicker at 4337) or as a raised square with straight sides (113003).
 func one_ground(layout: MapLayout) -> void:
 	if layout.ground == null or not layout.ground.owns_any():
 		print("miniature_ground_smoke: no solved surface loaded, one_ground() not checked")
@@ -111,7 +82,7 @@ func one_ground(layout: MapLayout) -> void:
 	var lifted: int = 0
 	var lifted_wrong: Array[String] = []
 	var floating: Array[String] = []
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		if not LayoutLand.miniature_on_land(layout, space):
 			continue
 		for member: Variant in layout.space(space).get("members", []):
@@ -123,14 +94,12 @@ func one_ground(layout: MapLayout) -> void:
 			if not layout.ground.owns(Vector2i(cell.x, cell.y)):
 				unowned.append(id)
 			elif GroundHeight.lifted_off_land(layout, id):
-				# A room lifted off the miniature's ground lays its own floor over the land, which runs on under it (MAPEDIT.121-122).
 				lifted += 1
 				if layout.ground.land_holds(id) or not layout.ground.land_draws(id):
 					lifted_wrong.append(id)
 			elif not GroundHeight.built_floor(layout, id) and not layout.ground.land_holds(id):
 				plated.append(id)
 			else:
-				# On the miniature's ground: on the land drawn under it (the bake's level, FIX.366; MAPEDIT.120, MAPEDIT.124).
 				var middle: Vector2 = layout.rect_of(id).get_center()
 				var off: float = layout.ground.room_floor(id) - layout.ground.at(middle.x * Grid.SIZE, -middle.y * Grid.SIZE)
 				if absf(off) > 0.25 and not GroundHeight.built_floor(layout, id):
@@ -144,13 +113,11 @@ func one_ground(layout: MapLayout) -> void:
 	check(plated.is_empty(), "No open room of a standing miniature on its ground lays a plate over the land: %s" % [plated.slice(0, 8)])
 	check(lifted_wrong.is_empty(), "Every lifted room lays its own floor, the land running on under it: %s" % [lifted_wrong.slice(0, 8)])
 
-## Discovery: A015 hidden (none of its rooms entered) shows the bake's classes over its footprint and ring; shown again,
-## its own (SettledLand.hide(), shown_classes()).
 func discovery(land: SettledLand, a015: Dictionary, classes: Image) -> void:
 	var surface: Object = land.get("surface")
 	var baked: Image = surface.get("classes")
 	var per: int = int(land.surface.texels)
-	var box: Rect2i = LayoutLand.texels_in((a015["rect"] as Rect2).grow(LayoutLand.MINIATURE_CLASS_RING + LayoutLand.MINIATURE_WANDER),
+	var box: Rect2i = SettledLand.texels_in((a015["rect"] as Rect2).grow(SettledLand.MINIATURE_CLASS_RING + SettledLand.MINIATURE_WANDER),
 		per, int(land.surface.west), int(land.surface.north), classes.get_width(), classes.get_height())
 	var hiding: Dictionary[StringName, bool] = {a015_id: true}
 	check(bool(land.call("hide", hiding)), "Hiding A015 changes the land shown")
@@ -173,11 +140,6 @@ func discovery(land: SettledLand, a015: Dictionary, classes: Image) -> void:
 				off_drawn += 1
 	check(off_drawn == 0, "Discovered, A015 shows its own ground: %d texels differ" % off_drawn)
 
-## The ring's outer line wanders: at a fixed distance off a side, the share differs along it.
-## FIX.662 (FEAT.216 point 2): a miniature's own ground is laid per cell, in the cells its rooms take on any storey
-## (LayoutLand.cells_taken(), ground_cells()'s rule), never over its bounding box. An L-shaped house of three rooms in a box of
-## 2 x 2 cells, a cellar under one of them and the fourth cell empty: the ground keeps the three, never the empty corner; a room
-## of half a cell takes the cell it lies in, and one across a cell line both.
 func ground_by_cell() -> void:
 	var box: Array[Vector3i] = [Vector3i(10, 10, 0), Vector3i(11, 10, 0), Vector3i(10, 11, 0), Vector3i(11, 11, 0)]
 	var rooms: Array[Rect2] = [Rect2(9.5, 9.5, 1.0, 1.0), Rect2(10.5, 9.5, 1.0, 1.0), Rect2(9.5, 10.5, 1.0, 1.0)]
@@ -195,10 +157,10 @@ func wanders() -> void:
 	var rect := Rect2(0.0, 0.0, 2.0, 1.0)
 	var shares: Array[float] = []
 	for k: int in range(16):
-		shares.append(LayoutLand.miniature_share(rect, Vector2(k * 0.125, -0.5), LayoutLand.MINIATURE_CLASS_RING))
+		shares.append(SettledLand.miniature_share(rect, Vector2(k * 0.125, -0.5), SettledLand.MINIATURE_CLASS_RING))
 	check(shares.max() - shares.min() > 0.05, "The ring's line wanders along a side: %s" % [shares])
-	check(LayoutLand.miniature_share(rect, Vector2(1.0, 0.5), LayoutLand.MINIATURE_CLASS_RING) == 0.0, "Inside the footprint the share is 0")
-	check(LayoutLand.miniature_share(rect, Vector2(1.0, -1.5 - LayoutLand.MINIATURE_WANDER), LayoutLand.MINIATURE_CLASS_RING) == 1.0,
+	check(SettledLand.miniature_share(rect, Vector2(1.0, 0.5), SettledLand.MINIATURE_CLASS_RING) == 0.0, "Inside the footprint the share is 0")
+	check(SettledLand.miniature_share(rect, Vector2(1.0, -1.5 - SettledLand.MINIATURE_WANDER), SettledLand.MINIATURE_CLASS_RING) == 1.0,
 		"Past the ring the share is 1")
 	check(SettledLand.ground_class("FOREST").r == 1.0 and SettledLand.ground_class("FIELD") == Color(0, 0, 0, 0),
 		"A forest's footprint is wood, a field's nothing")

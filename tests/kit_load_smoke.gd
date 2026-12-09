@@ -20,6 +20,21 @@ class HeldReader:
 			waited += 1
 		return ResourceLoader.load(resolved)
 
+class FailingReader:
+	extends KitLoad.Reader
+
+	var asked: Dictionary[String, int] = {}
+
+	func ask(resolved: String) -> bool:
+		asked[resolved] = int(asked.get(resolved, 0)) + 1
+		return true
+
+	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		return ResourceLoader.THREAD_LOAD_FAILED
+
+	func take(_resolved: String) -> Resource:
+		return null
+
 const MISSING: String = "res://assets/no-such-kit/none.glb"
 const POLLS_MOST: int = 10000
 
@@ -50,6 +65,8 @@ func run() -> void:
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	rooms_late_equal_early(reader)
 	whole_rooms_watched(reader)
+	KitLoad.settle(false)
+	failed_read_retried_once()
 	KitLoad.settle(false)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
@@ -92,7 +109,7 @@ func never_waits(pieces: Array[String], reader: HeldReader) -> void:
 		check(mesh != null, "%s: a mesh while its file is being read" % piece)
 		check(not ResourceLoader.has_cached(ModelTextures.resolve(NatureKit.path_of(piece))) or not ModelMeshes.is_stand_in(mesh),
 			"%s: a stand-in only for a file not in" % piece)
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		for piece: String in CaveKit.PIECES:
 			var path: String = CaveKit.path_of(piece, family)
 			if not path.is_empty() and ResourceLoader.exists(path):
@@ -141,7 +158,7 @@ func late_equals_early(pieces: Array[String], reader: HeldReader, early: Diction
 
 func side_kit_walls() -> Dictionary[String, Dictionary]:
 	var found: Dictionary[String, Dictionary] = {}
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		var path: String = CaveKit.path_of("wall", family)
 		if not path.is_empty() and ResourceLoader.exists(path):
 			found["kit:%s/wall" % family] = {"path": path}
@@ -303,3 +320,31 @@ func whole_rooms_watched(reader: HeldReader) -> void:
 	check(view.id in window.pending, "a room built in steps is built again once the files of its stand-ins are in")
 	window.views.erase(view.id)
 	window.free()
+
+func failed_read_retried_once() -> void:
+	var path: String = unread_model()
+	if path.is_empty():
+		skip("every model with a stand-in is in already")
+		return
+	var reader := FailingReader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var before: Dictionary = KitLoad.counts()
+	var shape: Mesh = KitLoad.stand_in_mesh(path)
+	var standing: PackedScene = KitLoad.scene(path)
+	var called: Array[Resource] = []
+	KitLoad.late(path, func(real: Resource) -> void: called.append(real))
+	var polls: int = 0
+	while KitLoad.in_flight() > 0 and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	var resolved: String = ModelTextures.resolve(path)
+	var after: Dictionary = KitLoad.counts()
+	check_eq(int(reader.asked.get(resolved, 0)), 2, "a file that fails to read is asked again once, then no more (%s)" % path)
+	check_eq(int(after["failed"]) - int(before["failed"]), 1, "a read failed twice is one failure")
+	check_eq(int(after["retried"]) - int(before["retried"]), 1, "it was retried once")
+	check(standing != null and KitLoad.is_stand_in(standing), "its stand-in stands while it is read")
+	check(KitLoad.is_stand_in(KitLoad.scene(path)), "after the failure its stand-in stays")
+	check(shape != null and KitLoad.stand_in_mesh(path) != null and KitLoad.stand_in_mesh(path).get_aabb() == shape.get_aabb(), "the stand-in keeps its record's shape")
+	KitLoad.ask(path)
+	check_eq(int(reader.asked.get(resolved, 0)), 2, "a failed file is not asked again")

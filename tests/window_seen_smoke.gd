@@ -56,7 +56,7 @@ func run() -> void:
 	check(seen.differs(window), "the frame back differs")
 	seen.take(window)
 
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	var on: bool = policy.enabled
 	policy.enabled = not on
 	check(seen.differs(window), "discovery turned %s differs" % ("off" if on else "on"))

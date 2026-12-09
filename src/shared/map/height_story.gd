@@ -1,18 +1,6 @@
 class_name HeightStory
 extends RefCounted
 
-# The bake's story, as the client reads it (docs/tasks/archive/height-field/SPEC.md sections 4 and 5, step 3): data/world/heights.json
-# says which rooms of the world frame stand off storey 0 and why (`rooms[id].storey/reason/origin`), which the layers put
-# off storey 0 without a reason (`storeys_dropped`), what the hand's height statements came to (`statements`), and which
-# up or down the bake could not keep (`unmet`). The layout puts the storeys right after the positions
-# (LayoutLand.apply_storeys()); the room panel's Height section shows the rest.
-#
-# One HeightStory is the file as read; nothing here is static state. The room panel gets one in RoomDossier.Sources.story (the
-# playground keeps it); the layout puts the storeys right with apply_storeys()/settle_storeys() below, which MapLayout.apply_spaces() is
-# to call at its end (docs/tasks/archive/height-field/step3.md, "Left": the hooks wait for step 2b, which owns those files). The file is the bake folder's (BakeFolder.heights_path(): a trial bake's under MUME_WORLD_FINE, the same file
-# WorldSurface.load_fine() reads its floors from); INDEMMA_HEIGHTS=off reads none (the story off). Without the file
-# `loaded` is false, nothing is applied and the panel says so.
-
 ## The file as parsed, {} where there was none or it could not be read.
 var data: Dictionary = {}
 ## Where it was read from.
@@ -31,92 +19,6 @@ static func read(from: String = "") -> HeightStory:
 		story.data = parsed
 		story.loaded = true
 	return story
-
-## The storeys the bake decided, put on the world's rooms after the positions: a room the layers put off storey 0 with no reason for
-## it (`storeys_dropped`) stands on storey 0 and the land carries it, and a room a hand statement gives a storey (`storey: true`) stands
-## on it. Its x and y are untouched. A room off storey 0 for a reason (stacked, its words) stays where the layout has it. Only a room of
-## the world's frame whose storey is the one the bake saw (`was`) is moved, so data made for another layout moves nothing. Returns how
-## many. SPEC section 4 (LayoutLand.apply_storeys() forwards here).
-func apply_storeys(layout: MapLayout) -> int:
-	if not loaded:
-		return 0
-	var moved: int = 0
-	for entry: Variant in data.get("storeys_dropped", []):
-		if entry is Dictionary:
-			if on_rock(layout, str(entry["room"]), int(entry["was"])):
-				continue
-			moved += _set_storey(layout, str(entry["room"]), 0, int(entry["was"]), "no reason for storey %d (heights.json storeys_dropped)" % int(entry["was"]))
-	# A room put on storey 0 onto a cell another room holds is squeezed with it into halves (heights.json `squeezed`, round 3): the rooms
-	# keep their cell, the half is their size and centre. Only where both rooms still hold the whole cell the bake saw.
-	var halves: Array = []
-	for entry: Variant in data.get("squeezed", []):
-		if entry is Dictionary:
-			halves.append(entry)
-	for entry: Dictionary in halves:
-		moved += _squeeze(layout, str(entry["room"]), entry["rect"])
-	var rooms: Variant = data.get("rooms", {})
-	if rooms is Dictionary:
-		for id: Variant in rooms:
-			var baked_room: Variant = rooms[id]
-			if baked_room is Dictionary and str((baked_room as Dictionary).get("origin", "")) == "hand" and (baked_room as Dictionary).has("was"):
-				moved += _set_storey(layout, str(id), int(baked_room["storey"]), int(baked_room["was"]), "%s (heights.json)" % str(baked_room.get("reason", "a hand statement")))
-	return moved
-
-## apply_storeys() at the end of MapLayout.apply_spaces(), after the spaces are placed (a room put on storey 0 takes a cell the spaces'
-## placement searches would otherwise have found taken: the geometry must stay): what is memoised from the land starts over, the
-## spaces stood on it again. Returns how many rooms were moved.
-func settle_storeys(layout: MapLayout) -> int:
-	var moved: int = apply_storeys(layout)
-	if moved > 0:
-		layout.surface_version += 1      # step 2b: the layout settles nothing, what is memoised from the land starts over
-		if not layout.frames.spaces.is_empty():
-			LayoutPlacement.stand_spaces(layout, Callable())
-			layout.realise()
-	return moved
-
-## Whether a room of the world a layer put on storey `was` over storey 0 stands on the rock over a room under rock in its own cell
-## (a cave's or a mine's room, TUNNEL or CAVERN, drawn in place): that is its reason for the storey, so the story's drop
-## (`storeys_dropped`) does not apply. 745 Woody Slope, which the hand put over the Abandoned Dwarven Mine (545), was dropped onto
-## the mine's cell at storey 0, and its open ground opened a crater down through the mine's rock (review 2026-10-18 point 18):
-## the room under rock keeps its cover, the room over it stands on it.
-static func on_rock(layout: MapLayout, id: String, was: int) -> bool:
-	if was <= 0 or not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD:
-		return false
-	var cell: Vector3i = layout.cell_of(id)
-	if cell.z != was:
-		return false
-	for below: int in range(was - 1, -1, -1):
-		for other: Variant in layout.rooms_at(MapLayout.WORLD, Vector3i(cell.x, cell.y, below)):
-			if str(other) != id and layout.terrain_of(str(other)) in ["TUNNEL", "CAVERN"]:
-				return true
-	return false
-
-## Gives a room of the world the half of its cell the bake chose: size and centre, entered again in the cells it covers.
-func _squeeze(layout: MapLayout, id: String, rect: Array) -> int:
-	if not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or rect.size() < 4:
-		return 0
-	var size := Vector2(float(rect[2]), float(rect[3]))
-	var centre := Vector2(float(rect[0]) + size.x * 0.5, float(rect[1]) + size.y * 0.5)
-	if layout.dims_of(id) != Vector2.ONE or not layout.centre_of(id).is_equal_approx(Vector2(layout.cell_of(id).x, layout.cell_of(id).y)):
-		return 0
-	var before: Array[Vector3i] = layout.cells_under(id)
-	layout.rects.sizes[id] = size
-	layout.rects.centres[id] = centre
-	var cells: Dictionary = layout.own_world_cells()
-	var now: Array[Vector3i] = layout.cells_under(id)
-	RectIndex.leave(cells, id, before.filter(func(cell: Vector3i) -> bool: return not cell in now))
-	RectIndex.enter(cells, id, now)
-	return 1
-
-func _set_storey(layout: MapLayout, id: String, storey: int, was: int, evidence: String) -> int:
-	if not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id):
-		return 0
-	var cell: Vector3i = layout.cell_of(id)
-	if cell.z != was or cell.z == storey:
-		return 0
-	RoomPositions.move_world_room(layout, id, Vector3i(cell.x, cell.y, storey),
-		{"by": "rule", "rule": "storeys", "evidence": evidence, "from": cell, "anchor": ""}, layout.rects.centres.get(id, Vector2.INF))
-	return 1
 
 ## The side letters of a view's sides 0..3 (west, north, east, south): the runtime's side index. The only side-index table in src/.
 const VIEW_LETTERS: Array[String] = ["w", "n", "e", "s"]

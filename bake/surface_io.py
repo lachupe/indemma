@@ -118,9 +118,8 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
             continue
         entry = {"name": room["name"], "terrain": natural.get(i, room["terrain"]), "natural": i in natural, "exits": [(d, list(t), list(f)) for d, t, f in room["exits"]],
                  "x": room["x"], "y": room["y"], "z": room["z"], "rect": tuple(rect_of(room))}
-        if room.get("house_model"):
-            # FIX.668: a building model stands over it: its floor is the land's round it, levelled under the model (bake/house_pads.py)
-            entry.update(terrain=house_pads.land_terrain(i, rooms), house_model=room["house_model"])
+        if room.get("house_floor"):
+            entry.update(terrain=house_pads.land_terrain(i, rooms), house_floor=True)
         # a marsh's words give its water (bake/marsh.py); a built room carved from the rock its rock floor (surface_plates.class_of())
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]

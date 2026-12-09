@@ -4,7 +4,7 @@ extends SceneTree
 # a change to found.json or to a layer (docs/current/map-knowledge.md, "The found layer"; tools/found_refresh.sh --compare): the
 # map laid out as the game lays it out with the shipped layers (MapOverlay.DEFAULTS, found.json among them; never the
 # user's overlay), and per room, tab-separated and sorted by key: its key, its name, its frame, its space, the space's
-# display, its cell in the frame, its place in the world to a hundredth, its rectangle, its sky (RoomSky.sky_of()).
+# display, its cell in the frame, its place in the world to a hundredth, its rectangle, its sky (SkyRule.on().sky()).
 # `diff` of two such files names the rooms a change moved or gave another sky, and nothing else differs.
 #
 #   ./run.sh --headless --no-header --script tools/found_stands.gd -- --map=$(tools/store_paths.py map) --out=FILE \
@@ -55,7 +55,7 @@ func _initialize() -> void:
 			str(frame), str(space), str(layout.space(space).get("display", "")) if space != MapLayout.WORLD else "",
 			"%.3f,%.3f,%.3f" % [local.x, local.y, local.z], "%.2f,%.2f,%.2f" % [world.x, world.y, world.z],
 			"%.3f,%.3f,%.3f,%.3f" % [rect.position.x, rect.position.y, rect.size.x, rect.size.y],
-			RoomSky.sky_of(catalogue, overlay, room, layout)])))
+			SkyRule.on(catalogue, overlay, layout).sky(room)])))
 	lines.sort()
 	var file := FileAccess.open(out, FileAccess.WRITE)
 	if file == null:
@@ -64,5 +64,5 @@ func _initialize() -> void:
 		return
 	file.store_string("\n".join(lines) + "\n")
 	file.close()
-	print("found_stands: %d rooms, %d spaces -> %s" % [lines.size(), SpaceNesting.space_ids(layout).size(), out])
+	print("found_stands: %d rooms, %d spaces -> %s" % [lines.size(), SpaceRead.space_ids(layout).size(), out])
 	quit(0)

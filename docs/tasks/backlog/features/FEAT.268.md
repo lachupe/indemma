@@ -79,7 +79,7 @@ A capture walk into and out of the proof room, plus the user's eye.
   hook (below). (3) none.
 - **Checks** (`fault()`; a bad hand row stops the bake, a bad cave row is listed under `refused`): scale 0.3..1; the outline
   simple with an area, inside the room; the stand point inside; room for one figure round it.
-- **Runtime**: `PlayZone` (src/shared/map/play_zone.gd) reads the record (BakeFolder, JsonFile.cached()); `PlayScale`
+- **Runtime**: `PlayZone` (src/runtime/map/play_zone.gd) reads the record (BakeFolder, JsonFile.cached()); `PlayScale`
   (src/runtime/world/play_scale.gd) is the one figure size, MapWindow.drawn_scale() x the play scale: the body and the ghost at
   the door (Walker), the live crowd, other players and corpses (Navigator -> RoomOccupants.set_room_scale(), the crowd's
   anchor at the zone's stand point), theory mobs (RoomMobs: lattice, footprint and body at the scale, for every viewer, so

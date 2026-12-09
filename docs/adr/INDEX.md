@@ -62,6 +62,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Bake, data and map truth
 
+- [0266 — The game loads a baked layout; it lays nothing out](0266-the-game-loads-a-baked-layout-it-lays-nothing-out.md) · accepted · bake, architecture, layout
+- [0295 — The edge step is Python; the Godot edge producer is deleted](0295-the-edge-step-is-python-the-godot-edge-producer-is-deleted.md) · accepted · bake, architecture, edges
+- [0300 — A room's storey is decided once, in the layout](0300-a-room-s-storey-is-decided-once-in-the-layout.md) · accepted · bake, layout, architecture
 - [0001 — Gags run in a small client-side C++ engine; MMapper's Log ranking stays for now](0001-gags-in-a-client-engine.md) · accepted (the user, 2026-10-15); the Gags superseded by 0156 · log, protocol, architecture
 - [0002 — A space is a local frame with members and Portals, not an anchored room](0002-space-is-a-local-frame.md) · proposed (the user, 2026-10-21, FEAT.76 grilling); the design is FEAT.83. · spaces, layout, architecture
 - [0008 — A room reading overrides Pandora and rule layouts; the user's hand corrections stand over both](0008-readings-override-pandora.md) · accepted · readings, layout, pandora
@@ -185,6 +188,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Places: entrances, instances, caves and doors
 
+- [0297 — With Discovery off a door is drawn as it is, a secret one too; the cover is Discovery's](0297-with-discovery-off-a-door-is-drawn-as-it-is-a-secret-one-too-the-cover.md) · accepted · doors, secrets, discovery
+- [0303 — A room's look says its door before a fallback kit does](0303-a-room-s-look-says-its-door-before-a-fallback-kit-does.md) · accepted · doors, bake, edges
 - [0185 — A way up in a cave opens the rock ceiling over its footprint](0185-a-way-up-in-a-cave-opens-the-rock-ceiling-over-its-footprint.md) · accepted · caves, bake, ways
 - [0171 — Rivendell is shaped from the lore: the trial valley model retired, a deep gorge with falls, parts first, the instance kept](0171-rivendell-valley-from-the-lore-parts-first-instance-kept.md) · accepted · cities, icons, water, land, instances, special-places
 - [0167 — Bree sits at the foot of a gentle Bree-hill with a steep back, ringed by its dike and hedge](0167-bree-on-its-hill-gentle-town-side-steep-back-dike-and-hedge.md) · accepted · cities, icons, land, instances
@@ -269,6 +274,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Look, view and interface
 
+- [0301 — The interface offers three palettes, Westmarch the default; no ornaments and no frame levels](0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md) · accepted · hud, palette, theme, settings, guide
 - [0250 — Bug tickets carry engine errors and system information; change requests do not](0250-bug-tickets-carry-engine-errors-and-system-information-change-requests.md) · accepted · privacy, ui
 - [0224 — Windows' type is one step over the HUD's, and list rows are at the controls' size](0224-windows-type-one-step-over-the-hud.md) · accepted · ui, hud
 - [0225 — One UI scale setting; Auto grows half as fast as the window](0225-one-ui-scale-setting-auto-grows-half-as-fast.md) · accepted · ui, hud
@@ -327,11 +333,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **acceptance**: 0029, 0063, 0064, 0294
 - **agents**: 0160, 0206, 0253
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0272, 0277, 0302
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0273, 0286, 0287, 0288, 0289, 0291
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -350,14 +356,14 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **deathtraps**: 0013, 0081, 0142
 - **dial**: 0068, 0069
 - **directions**: 0014, 0098
-- **discovery**: 0011, 0039, 0145, 0162, 0164
+- **discovery**: 0011, 0039, 0145, 0162, 0164, 0297
 - **distance**: 0215
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
-- **edges**: 0257
+- **edges**: 0257, 0295, 0303
 - **effects**: 0264, 0268, 0275
 - **elven**: 0174
 - **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249
@@ -368,11 +374,12 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **folk**: 0215
 - **ground**: 0066, 0067
 - **growth**: 0211
+- **guide**: 0301
 - **hand**: 0210, 0232
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203, 0260
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
-- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276
+- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
@@ -382,7 +389,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306
 - **launcher**: 0209, 0221, 0278, 0296, 0298
-- **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228
+- **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0300
 - **log**: 0001, 0125, 0156, 0213, 0214, 0277, 0302, 0304
 - **lore**: 0124
 - **map**: 0265
@@ -399,6 +406,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **network**: 0223
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
+- **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
 - **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298
 - **performance**: 0031, 0078
@@ -420,9 +428,10 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **roofs**: 0174, 0259
 - **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190
 - **scale**: 0069, 0089, 0091, 0157
-- **secrets**: 0039, 0145
+- **secrets**: 0039, 0145, 0297
 - **security**: 0207
 - **sessions**: 0306
+- **settings**: 0301
 - **shaders**: 0293
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234
 - **skills**: 0160, 0161, 0253
@@ -437,6 +446,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290
+- **theme**: 0301
 - **tickets**: 0222, 0294, 0296, 0306
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284
 - **tools**: 0220

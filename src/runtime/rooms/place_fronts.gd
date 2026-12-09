@@ -31,8 +31,8 @@ static func look_at(catalogue: MapCatalogue, edge: EdgeWay, id: String, side: in
 static func space_across(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	if catalogue == null or catalogue.layout == null:
 		return {}
-	var direction: String = MapPresentation.SIDES[side]
-	var far: String = RoomWays.far_end(catalogue, id, direction)
+	var direction: String = BakedRooms.SIDES[side]
+	var far: String = KnownExits.far_end(catalogue, id, direction)
 	if far.is_empty() or not catalogue.rooms.has(far):
 		return {}
 	var space: StringName = catalogue.layout.space_of(far)

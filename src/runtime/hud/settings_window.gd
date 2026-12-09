@@ -37,6 +37,7 @@ const TABS: PackedStringArray = [GRAPHICS, INTERFACE, SOUND, DISCOVERY, KEYS, LO
 ## The settings rows' column (ST2): at most this wide; the control column's width, and the key column's.
 const ROW_MOST: float = 560.0
 const CONTROL_WIDTH: float = 240.0
+const PREVIEW_WIDTH: float = 176.0
 const KEY_WIDTH: float = 64.0
 ## The category rail's reserved width, and the least region width it stands in (else the selector) (FEAT.432): at
 ## 1280 wide the region beside the room panel is about 750, and the rail stands there (the 2026-12-03 picture verdict:
@@ -480,10 +481,12 @@ func group_row(group: MenuRegistry.Entry) -> void:
 			choices.append(entry)
 		elif entry.kind in [MenuRegistry.Kind.ITEM, MenuRegistry.Kind.CHECK]:
 			others.append(entry)
-	# Under a heading that its name begins with ("Labels in third person: Place names"), the rest of the name alone.
 	var shown: String = group.label
 	if not _group_words.is_empty() and shown.begins_with(_group_words + ": "):
 		shown = shown.trim_prefix(_group_words + ": ")
+	if not choices.is_empty() and choices.all(func(entry: MenuRegistry.Entry) -> bool: return entry.preview.is_valid()):
+		previews_row(group, shown, choices, others)
+		return
 	var picker: OptionButton = null
 	if not choices.is_empty():
 		picker = OptionButton.new()
@@ -519,6 +522,29 @@ func group_row(group: MenuRegistry.Entry) -> void:
 		rows[entry.id] = made
 	add_row(group, made)
 
+func previews_row(group: MenuRegistry.Entry, shown: String, choices: Array[MenuRegistry.Entry],
+		others: Array[MenuRegistry.Entry]) -> void:
+	var made: Row = row(shown, null, "", key_of(group))
+	var previews := HFlowContainer.new()
+	previews.name = "Previews"
+	previews.add_theme_constant_override("h_separation", HudStyle.GAP)
+	previews.add_theme_constant_override("v_separation", HudStyle.GAP)
+	for entry: MenuRegistry.Entry in choices:
+		var preview: BaseButton = entry.preview.call(PREVIEW_WIDTH)
+		var id: StringName = entry.id
+		preview.pressed.connect(func() -> void:
+			if not _filling:
+				run(id))
+		previews.add_child(preview)
+		controls[id] = preview
+		rows[id] = made
+	made.add_child(previews)
+	made.move_child(previews, made.line.get_index() + 1)
+	for entry: MenuRegistry.Entry in others:
+		made.cell.add_child(check_box(entry, true) if entry.kind == MenuRegistry.Kind.CHECK else button_of(entry))
+		rows[entry.id] = made
+	add_row(group, made)
+
 ## Does what choosing the entry does, then shows every value as it now stands.
 func run(id: StringName) -> void:
 	if registry != null:
@@ -547,6 +573,10 @@ func refresh() -> void:
 				for index: int in picker.item_count:
 					if picker.get_item_text(index) == entry.label:
 						picker.select(index)
+		elif control is BaseButton and entry.kind == MenuRegistry.Kind.RADIO:
+			(control as BaseButton).set_pressed_no_signal(entry.is_ticked())
+			(control as BaseButton).disabled = not entry.is_enabled()
+			control.queue_redraw()
 		elif control is Button:
 			(control as Button).disabled = not entry.is_enabled()
 		var shown: Row = rows.get(id)

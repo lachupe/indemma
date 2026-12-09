@@ -111,7 +111,7 @@ static func store_json(path: String, data: Dictionary) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
 	file.close()
-	write_twin(path)
+	BakedFixture.twin(path)
 
 ## A complete bake of a 4 x 3 box in `dir`, every file the loader reads.
 static func write_bake(dir: String) -> void:

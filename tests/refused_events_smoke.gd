@@ -42,6 +42,7 @@ var playing: bool = true
 var clock_now: float = 1000.0
 var room: String = "100"
 var exits: Dictionary = {}
+var door_maps: Dictionary[String, MapCatalogue] = {}
 
 var hud: Hud
 var console: ConsolePanel
@@ -77,11 +78,19 @@ func say(package: String, payload: Variant) -> void:
 		model.refused_event(payload as Dictionary)
 	tell()
 
+func door_map() -> MapCatalogue:
+	var key: String = JSON.stringify(exits)
+	if not door_maps.has(key):
+		var map := MapCatalogue.new()
+		map.index_room({"room_id": "here", "server_id": "", "name": "Here", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]},
+			"exits": exits.duplicate(true)})
+		BakedFixture.rooms(map)
+		DiscoveryPolicy.of(map).enabled = true
+		door_maps[key] = map
+	return door_maps[key]
+
 func map_doors() -> Array:
-	# Discovery on, door names "found", nothing found: a hidden door is no door (MapDoorWord).
-	var map := MapCatalogue.new()
-	map.rooms["here"] = {"exits": exits}
-	map.discovery.enabled = true
+	var map: MapCatalogue = door_map()
 	var found: Array = []
 	for direction: String in MapDoorWord.offered_ways(map, "here", DiscoveryOptions.DOOR_NAMES_FOUND):
 		var word: String = MapDoorWord.word(map, "here", direction, DiscoveryOptions.DOOR_NAMES_FOUND)

@@ -52,10 +52,10 @@ slope 28, climb 14, hole 8, stairs 3, tree 3. Rises 2.0 to 4.6 (one -6.96).
 What the exit along the ground was drawn as there: MapElevation.across() gives `joined`, so no face: the ground runs on
 over the side as one slope (16 middle to middle; under SteepWays.STEEP_STEP, so no painted path or rock steps), and
 indoors the wall keeps the exit's doorway at the middle (RoomSides, `through` is false where there is no face). The
-way itself stood at the side's end (RoomWays.place_on_side(), `joined` branch, src/shared/map/room_ways.gd:701): a second way
+way itself stood at the side's end (RoomWays.place_on_side(), `joined` branch, bake/ways/room_ways.gd:701): a second way
 for the one climb, beside the walked slope or beside the doorway.
 
-Fix (src/shared/map/room_layout.gd, ground_way(), placed_ways()): such a way is the exit's. Under the sky a walked way
+Fix (bake/layout/room_layout.gd, ground_way(), placed_ways()): such a way is the exit's. Under the sky a walked way
 (slope, stairs, climb; GROUND_EASED_KINDS) is placed as an eased climb: nothing stands, its mark at the side's middle
 (44 ways). Any other (hole, tree, the 3 indoor ones) stands at the side's middle, in the exit's own opening. Both
 rooms of a pair agree (the test's side-pair check: 135 pairs, 0 apart). place_on_side() itself is unchanged.

@@ -63,7 +63,7 @@ func run() -> void:
 ## room's rectangle under its floor. The census prints how many rooms the land would cover without them (the cut at the storey shown laid
 ## the land of a higher storey over an underground room under it: 116948 Beneath the Ruins). Over the bake loaded, never a stored list.
 func check_land_under_floors(layout: MapLayout) -> void:
-	var land: FrameLandFile = FrameLandFile.shared()
+	var land: FrameLandFile = FrameLandFile.of(layout.catalogue())
 	if not land.loaded:
 		print("instance_floors_smoke: no frame_land.bin (%s), the land census skipped" % land.reason)
 		return
@@ -79,7 +79,7 @@ func check_land_under_floors(layout: MapLayout) -> void:
 		var storeys: Array = e.get("storeys", [0, 0])
 		for shown: int in range(int(storeys[0]), int(storeys[1]) + 1):
 			var holes: Array[Dictionary] = []
-			for id: String in SpaceNesting.members_at(layout, frame, shown):
+			for id: String in SpaceRead.members_at(layout, frame, shown):
 				if layout.frame_of(id) != frame:
 					continue
 				holes.append({"rect": SurroundMesh.window_rect(layout.rect_of(id), Vector3i.ZERO),
@@ -125,7 +125,7 @@ func highest_in(heights: PackedFloat32Array, kinds: PackedByteArray, e: Dictiona
 ## (any body at the room's middle) left with neither: the land has one body a column, the lowest room's, and a flooded room under a
 ## pool or a river over a lower one lost its floor and water to it (13377 Flooded Channel, 21972 Fountain Stream). Over the bake loaded.
 func check_water_rooms(catalogue: MapCatalogue, layout: MapLayout) -> void:
-	var land: FrameLandFile = FrameLandFile.shared()
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
 	if not land.loaded:
 		return
 	var water_rooms: int = 0
@@ -134,7 +134,7 @@ func check_water_rooms(catalogue: MapCatalogue, layout: MapLayout) -> void:
 	var wrong: Array[String] = []
 	for id: String in catalogue.rooms:
 		var frame: StringName = layout.frame_of(id)
-		if frame == MapLayout.WORLD or not land.has(frame) or GroundEdges.ground_type(catalogue, id) < GroundEdges.TYPES["WATER"]:
+		if frame == MapLayout.WORLD or not land.has_frame(frame) or catalogue.layout.ground.ground_type(id) < GroundKinds.TYPES["WATER"]:
 			continue
 		water_rooms += 1
 		var rect: Rect2 = layout.rect_of(id)

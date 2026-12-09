@@ -89,7 +89,7 @@ func run() -> void:
 		and frame.hp.fill_colour().get_luminance() < 0.2 and frame.hp.figures == "0/44",
 		"dying: the bar is black: %s %s" % [frame.hp.word, frame.hp.figures])
 	check(VitalBar.DYING_FILL.get_luminance() > VitalBar.DYING_TROUGH.get_luminance() + 0.05
-		and HudStyle.TEXT.get_luminance() > 0.6, "its fill still tells from its trough, and its text is light")
+		and HudStyle.ink(null, &"text").get_luminance() > 0.6, "its fill still tells from its trough, and its text is light")
 	vitals.receive("Char.Vitals", {"hp": -3})
 	vitals.vitals.erase("hp-string")
 	frame.show_vitals(vitals)

@@ -16,7 +16,7 @@ Dunland gate model (`Settlements.RING_GATE_DUNLAND`, also BRONZE) has short, low
 (landing s1121c) cuts the ring's run only at the posts (`opening` 3.8), so the run stands full height up to them. But the
 short spans between the corner piece and the gate posts get one run piece squeezed to fit (`PalisadeRing.build()`:
 `piece_length = span / count`), so its stakes read thinner and denser than the rest. The user: "not quite ... not that bad".
-Owned: src/runtime/rooms/palisade_ring.gd, src/shared/map/settlements.gd.
+Owned: src/runtime/rooms/palisade_ring.gd, bake/rooms/settlements.gd.
 
 ## Acceptance
 

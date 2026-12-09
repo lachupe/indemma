@@ -1,8 +1,8 @@
 """A building's rooms (FIX.768; fact house.front, FIX.934 slice 3): side_small.building_of() reads the edge table's house records
 (EdgeTable.house_records(): MapBuildings.key_of()'s building, the rooms one model instance stands over), never a grouping of its own; a kit
 wall under a building model is shown from its own building's rooms
-(the header's `inside_only`). A party wall shows from both houses, every other wall of a house from its own rooms only; a wall with no exit
-never joins two houses. Rule tests on synthetic edges, and a check of the baked header (MUME_WORLD_FINE, else data/world): no `inside_only`
+(the header's `inside_only`). Two models sharing a side are one building (their walls show and their models come off together,
+MapRoof.holds()); a house's walls never show from a room of a building it shares no side with. Rule tests on synthetic edges, and a check of the baked header (MUME_WORLD_FINE, else data/world): no `inside_only`
 list holds a room of a building none of its own side's rooms belongs to (a
 room no building model stands over is nobody's building).
 
@@ -61,6 +61,12 @@ class Rule(unittest.TestCase):
         self.assertEqual(of, {"hut": "hut"})
         self.assertEqual(sm.whole_buildings({"gate:north|": ["gate"], "hut:west|gate:east": ["gate", "hut"]}, of),
                          {"gate:north|": ["gate"], "hut:west|gate:east": ["gate", "hut"]})
+
+    def test_two_models_sharing_a_side_are_drawn_together(self):
+        of = sm.table_buildings({"houses": [house("home"), house("inn", "inn2")], "edges": [wall("inn", "home")]})
+        self.assertEqual(len(set(of.values())), 1)
+        whole = sm.whole_buildings({"inn:north|": ["inn"], "home:north|": ["home"], "inn:east|home:west": ["home", "inn"]}, of)
+        self.assertEqual({tuple(rooms) for rooms in whole.values()}, {("home", "inn", "inn2")})
 
     def test_the_table_reads_its_houses(self):
         self.assertEqual(sm.table_buildings({"houses": [house("7", "9")], "edges": []}), {"7": "7", "9": "7"})

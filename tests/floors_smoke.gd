@@ -146,23 +146,16 @@ func small_rooms_on_land() -> void:
 	LayoutOrder.add_room(map, "9", Vector3i(1, 2, 0), "ROAD", {"north": "2"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"20": {"at": [-0.125, 0, 0], "size": {"cells": [0.75, 1]}},
 		"21": {"at": [0.625, 0, 0], "size": {"cells": [0.75, 1]}},
 		"22": {"at": [1.375, 0, 0], "size": {"cells": [0.75, 1]}},
 		"2": {"at": [0.75, 4.25, 0], "size": {"cells": [0.5, 0.5]}},
 	})
-	# Land that differs from cell to cell, well above the sea.
 	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 3.0 + 0.3 * x + 0.17 * y + (0.2 if (x + y) % 2 == 0 else 0.0))
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check(layout.has_land() and not is_equal_approx(layout.ground.room_floor("20"), layout.ground.room_floor("21")),
 		"The row's first two rooms stand in different cells at different heights: %.3f, %.3f" % [layout.ground.room_floor("20"), layout.ground.room_floor("21")])
-	# CUT (step 2b): "rooms sharing a side stand their ground at one height all along it", sampled with the floor plus the
-	# relief (the solver's controls_by_point() joined the rooms' controls into one height per point of a shared side). The
-	# world is the grid's now: a room not of a whole cell (these are 0.75 wide) has no relief (MapElevation.controls() is
-	# empty on storey 0) and stands flat at the land of its middle (floor_of()), so two such rooms on sloping land differ
-	# along their side by the slope. Whole cells have the grid itself (TerrainFacts.grid_floor()), one function for both.
-	# The land along a side: the room of one cell on the southern half of its east side only, the small room on the
-	# side its road leaves by south with nobody across.
 	var views: Dictionary = {}
 	for id: String in ["1", "2", "21", "22"]:
 		var view := MapRoomView.new()
@@ -183,14 +176,12 @@ func small_rooms_on_land() -> void:
 		check(roads.w > 0.0 and small_sides.w > 0.5,
 			"The small room's road leaves south with nobody across, and that side gives way to the land: roads %s, sides %s" % [roads, small_sides])
 		print("Floors smoke: the room of one cell's land sides %s, east %s; the small room's %s" % [sides, spans[2] if spans.size() == 4 else null, small_sides])
-	# Two rooms of different grounds sharing a cell blend by each other's rectangles.
 	var field: ShaderMaterial = floor_material(views["21"])
 	var wood: ShaderMaterial = floor_material(views["22"])
 	check(field != null and wood != null and int(field.get_shader_parameter("rect_count")) >= 2 and int(wood.get_shader_parameter("rect_count")) >= 2
 		and bool(field.get_shader_parameter("cell_blend")) and bool(wood.get_shader_parameter("cell_blend")),
 		"A field and a wood 0.75 wide sharing a cell blend by rectangles, each with the other among them")
 	if field != null and wood != null and (views["22"] as Node).has_meta("ground_rects"):
-		# The wood's rectangle as the field has it, moved to the wood's middle, is the wood's own.
 		var theirs: Vector4 = rect_holding(field, ((views["22"] as Node).get_meta("ground_rects")["grounds"] as PackedColorArray)[0])
 		var shift: float = (layout.rect_of("22").get_center().x - layout.rect_of("21").get_center().x) * Grid.SIZE
 		var own: Vector4 = (wood.get_shader_parameter("ground_rects") as PackedVector4Array)[0]
@@ -213,8 +204,9 @@ func river_corner() -> void:
 	LayoutOrder.add_room(map, "47", Vector3i(9, 2, 0), "WATER", {"east": "46"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var views: Dictionary = {}
 	for id: String in ["41", "45"]:
 		var view := MapRoomView.new()
@@ -225,8 +217,7 @@ func river_corner() -> void:
 	var closed: ShaderMaterial = floor_material(views["45"])
 	check(turning != null and closed != null, "Both rooms of the made-up river lay a floor")
 	if turning != null and closed != null:
-		var spans: Array = views["41"].land_spans_of(map, GroundEdges.TYPES["WATER"])
-		# The north-west corner is the west side's north end, z = -8.
+		var spans: Array = views["41"].land_spans_of(map)
 		var west: Array = spans[0]
 		check(west.size() == 1 and is_equal_approx((west[0] as Vector2).x, -8.0) and is_equal_approx((west[0] as Vector2).y, -8.0)
 			and (spans[1] as Array).is_empty() and (spans[2] as Array).size() > 0,
@@ -234,7 +225,7 @@ func river_corner() -> void:
 		var sides: Vector4 = turning.get_shader_parameter("land_sides")
 		check(sides.x > 0.5 and bool(turning.get_shader_parameter("land_spanned")),
 			"The river's floor is told of the corner: land sides %s" % sides)
-		var shut: Array = views["45"].land_spans_of(map, GroundEdges.TYPES["WATER"])
+		var shut: Array = views["45"].land_spans_of(map)
 		check((shut[0] as Array).is_empty() and (shut[1] as Array).is_empty(),
 			"A river's corner with a room past it as well keeps it: %s" % [shut])
 		print("Floors smoke: the river's corner, spans %s; with a room past the corner %s" % [spans, shut])

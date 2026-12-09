@@ -24,14 +24,14 @@ func _initialize() -> void:
 		push_error("The shipped map does not hold probe rooms %s and %s" % [ROOM_A, ROOM_B])
 		quit(1)
 		return
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways)
 	if pieces == null:
 		push_error("The shipped side pieces did not load")
 		quit(1)
 		return
 
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	policy.enabled = true
 	policy.visit(ROOM_A)
 	policy.visit(ROOM_B)

@@ -63,7 +63,7 @@ func run() -> void:
 ## plane with points not the shell's), every storey: surround vertices on SHELL points = 0, no skirt; and the bake's plane reaches past the
 ## surround's body (header shell_reach).
 func check_shell_surrounds(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
-	var file: FrameLandFile = FrameLandFile.shared()
+	var file: FrameLandFile = FrameLandFile.of(catalogue)
 	var reach: float = float(file.header.get("shell_reach", 0)) * Grid.SIZE
 	check(reach >= InstanceSurround.MARGIN + InstanceSurround.TILE, "frame_land.bin's shell plane reaches past the surround's body (shell_reach %.0f units, MARGIN + TILE %.0f)" % [reach, InstanceSurround.MARGIN + InstanceSurround.TILE])
 	var window: MapWindow = app.window
@@ -76,7 +76,7 @@ func check_shell_surrounds(catalogue: MapCatalogue, overlay: MapOverlay, layout:
 	var storeys_made: int = 0
 	for space: StringName in frames:
 		var storeys: Dictionary = {}
-		for id: String in SpaceNesting.members_of(layout, space):
+		for id: String in SpaceRead.members_of(layout, space):
 			storeys[layout.storey_of(id)] = true
 		for storey: int in storeys:
 			var state: Dictionary = InstanceSurround.gather_begin(catalogue, overlay, window, space, storey, "shell census")
@@ -113,7 +113,7 @@ func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layo
 	var slope: bool = false
 	var natural_houses: Array[String] = []
 	var roofed: int = 0
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "miniature":
 			continue
@@ -122,7 +122,7 @@ func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layo
 		made.configure(catalogue, overlay, id, window.buildings, Vector3i.ZERO, MapLayout.WORLD)
 		for room: String in made.wanted:
 			made.add_lid_for(room)
-		var anchor: String = SpaceEntries.front_room(record)
+		var anchor: String = SpaceSchema.front_room(record)
 		var settled: bool = catalogue.rooms.has(anchor) and Settlement.settled(layout, layout.cell_of(anchor), layout.frame_of(anchor))
 		if made.natural:
 			natural += 1
@@ -152,7 +152,7 @@ func check_masses(layout: MapLayout) -> void:
 	var outside: Array[String] = []
 	var count: int = 0
 	var frames: Array[StringName] = [MapLayout.WORLD]
-	frames.append_array(SpaceNesting.space_ids(layout))
+	frames.append_array(SpaceRead.space_ids(layout))
 	for frame: StringName in frames:
 		var holes: Array[Vector3i] = SpaceNesting.holes(layout, frame)
 		count += holes.size()
@@ -169,7 +169,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 	window.add_child(holder)
 	holder.global_transform = Transform3D.IDENTITY
 	var keys: Array = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) == "portal" and StringName(str(record.get("parent", MapLayout.WORLD))) == MapLayout.WORLD:
 			keys.append(["space", id, "", -1])
@@ -198,7 +198,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 			root_node.configure_portal(catalogue, overlay, layout.side_portal(entry[2], entry[3]), window.buildings, Vector3i.ZERO, MapLayout.WORLD)
 		var icon: PortalIcon = root_node.icon
 		# The one rule of a front with no ground (bake/building_fronts.py ground_of(), FIX.659): the bake's row says why, no model stands there.
-		var no_ground: String = CaveMouth.front_no_ground(BuildingFront.of(root_node.entry)) if entry[0] == "space" else ""
+		var no_ground: String = CaveMouth.front_no_ground(BuildingFront.of(catalogue, root_node.entry)) if entry[0] == "space" else ""
 		if not no_ground.is_empty():
 			bare += 1
 			if icon != null and not icon.pieces.is_empty():
@@ -218,7 +218,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 					and maxf(box.size.x, box.size.z) <= ModelFooting.OFF_WATER_LARGEST and ModelFooting.wet_points(layout, box, placed, Vector3i.ZERO) > 0 and not icon.has_meta("off_water") \
 					and not icon.has_meta(BuildingFront.ON_WATER) \
 					and not CaveMouth.at_water(icon) \
-					and not (icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, root_node.record, root_node.entry, overlay) in CaveMouth.SEATED):
+					and not (icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, root_node.record, root_node.entry) in CaveMouth.SEATED):
 				wet.append(name)
 			var wild: bool = icon.kind in ["house", "hut"] and icon.wild(root_node.record) and not icon.has_meta("smial_home") \
 				and not icon.has_meta("smial_model")
@@ -312,9 +312,9 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 func check_back_door(catalogue: MapCatalogue, _overlay: MapOverlay, layout: MapLayout) -> void:
 	var cave: Dictionary = layout.space(space_holding(layout, "mume:14491814"))
 	check(not cave.is_empty() and str(cave.get("display", "")) == "portal", "The Inner Caves are an instance (portal): %s" % cave.get("display", ""))
-	check(SpaceEntries.front_room(cave) == "8107" and SpaceEntries.front_side(cave) == MapLayout.HORIZONTAL.find("north") and SpaceEntries.front_into(cave) == "8130",
-		"Its portal stands at 8107's north door into 8130: anchor %s side %s entrance %s" % [SpaceEntries.front_room(cave), SpaceEntries.front_side(cave), SpaceEntries.front_into(cave)])
-	var model: String = BuildingFront.entrance_of(EntranceModels.way_of(catalogue, cave, {}))   # the bake's pick (mouth_seats.json)
+	check(SpaceSchema.front_room(cave) == "8107" and SpaceSchema.front_side(cave) == MapLayout.HORIZONTAL.find("north") and SpaceSchema.front_into(cave) == "8130",
+		"Its portal stands at 8107's north door into 8130: anchor %s side %s entrance %s" % [SpaceSchema.front_room(cave), SpaceSchema.front_side(cave), SpaceSchema.front_into(cave)])
+	var model: String = BuildingFront.entrance_of(catalogue, EntranceModels.way_of(catalogue, cave, {}))   # the bake's pick (mouth_seats.json)
 	check(model == "entrance_cave_door", "It is drawn with the cave-door model: '%s'" % model)
 	check(layout.frame_of("8130") == space_holding(layout, "mume:14491814") and layout.frame_of("8115") == space_holding(layout, "mume:14491814"), "8130 and 8115 are rooms of the instance")
 	check(layout.frame_of("8130") != space_holding(layout, "mume:2425971") and layout.space(space_holding(layout, "mume:2425971")).get("display", "") == "miniature",

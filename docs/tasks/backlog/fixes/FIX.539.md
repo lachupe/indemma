@@ -26,7 +26,7 @@ Wanted (the squeeze-in rule): the place takes ONE THIRD of the parent room along
 thirds; the entrance piece stands in that third with its back literally on the room's edge (and over it where the neighbour's land
 is free), sized to the third, never larger. Either as a layout rule (the parent room drawn at 2/3 of its cell, the place's footprint
 the 1/3 strip: the bake then finds free land beyond the side and stands the front as for any building) or as the bake's own inside
-rule (depth at most a third of the room, back on the line). Owned paths: bake/building_fronts.py, src/shared/map/layout_placement.gd
+rule (depth at most a third of the room, back on the line). Owned paths: bake/building_fronts.py, bake/layout/layout_placement.gd
 (footprints `inside`), src/runtime/world/building_front.gd.
 
 ## Acceptance

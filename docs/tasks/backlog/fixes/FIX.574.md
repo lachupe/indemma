@@ -13,7 +13,7 @@ owner: "unassigned"
 ## Goal and scope
 
 The user, 2026-11-20: "Do this small bake improvement ticket on the side asap. bake is what holds us back".
-After FIX.572 changed a .gd the bake's Godot steps also run (src/shared/map/cover_codecs.gd), bake/stale.py said
+After FIX.572 changed a .gd the bake's Godot steps also run (src/runtime/map/cover_codecs.gd), bake/stale.py said
 "godot code changed: unknown until probed" on every landing, even docs-only ones. land.sh then ran bake/release.sh --probe,
 which with no kept release for the current world falls back to a full trial bake (~15 min). A passed probe was not
 recorded anywhere, so the next landing on the same bake and the same code probed again.

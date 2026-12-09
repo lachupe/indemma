@@ -21,6 +21,12 @@ together as modelled (a leaf is cut from its wall, so its outline is the hole; w
 else "square", `depth` the leaves' thickness), all in the model's file units (the drawn scale is the model's place's). A face with no leaf
 is not listed: the model carries no door of its own there (a painted or open doorway stays WayObject's leaf). `size` the model's bounds.
 
+`doorways` (fact house.model): every face of the model that offers a way through, the faces a house's exits may meet: the faces that carry
+a leaf, the walls its piece rows' measured doors stand in (data/props/imported_pieces.json `gem.doors`, by bearing: tools/house_models.py
+measured them on the front elevation), and "front" for a piece installed as a way in (`entrance`: PortalIcon and MapRoof turn its +Z to the
+way) and for a model a rule stands as a building with its way in on +Z (door_models' Dunland buildings, house_waves.PIECE_TYPES). bake/sides/door_models.py chooses a house's model from them: a model stands only where it offers a doorway on every side its house
+has an exit.
+
 Readers: bake/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer), tools/door_fit.py, tests.
 """
 import argparse
@@ -38,6 +44,8 @@ sys.path[:0] = [HERE]
 from tools import doorway_openings  # noqa: E402  (the glb reader and the leaf outline measure: one measurer of a leaf's form)
 
 OUT = os.path.join("data", "model_doors.json")
+PIECES = os.path.join("data", "props", "imported_pieces.json")
+BEARING = {"front": 90.0, "back": 270.0, "left": 0.0, "right": 180.0}
 LEAF_PREFIX = "leaf_"           # HouseDoor's and GemLeaves.NODE_PREFIX's leaf nodes
 MODEL_PATTERNS = ("props/meshy-*/*.glb", "town/meshy-*/*.glb", "nature/fantasytown/*.glb")
 FACES = ("front", "back", "right", "left")
@@ -107,11 +115,36 @@ def face_of(middle, lo, hi):
     return min(FACES, key=lambda f: (gaps[f], FACES.index(f)))
 
 
-def measure(path):
-    """{size, faces: {face: {leaves, opening}}} of the model at `path` (see the module's words); faces {} where it carries no leaf."""
+def record_faces(root=HERE):
+    """{model key: the faces its piece rows record a way in on}: the wall of each measured door (`gem.doors`, by bearing) and "front" for a
+    piece installed as a way in (`entrance`) or stood as a building by a rule (door_models' Dunland buildings, house_waves.PIECE_TYPES)."""
+    with open(os.path.join(root, PIECES), encoding="utf-8") as handle:
+        pieces = json.load(handle).get("pieces", {})
+    out = {}
+    for row in pieces.values():
+        faces = out.setdefault(key_of(row.get("path", "")), set())
+        doors = (row.get("gem") or {}).get("doors")
+        for door in doors if isinstance(doors, list) else ():
+            if not isinstance(door, dict) or "bearing" not in door:
+                continue
+            faces.add(min(FACES, key=lambda f: abs((BEARING[f] - float(door["bearing"]) + 180.0) % 360.0 - 180.0)))
+        if row.get("entrance"):
+            faces.add("front")
+    from bake.sides import door_models
+    from tools import house_waves
+    stood = [door_models.DUNLAND_HUT, door_models.DUNLAND_LODGE, door_models.DUNLAND_HALL]
+    stood += [pieces[piece]["path"] for piece, _long in house_waves.PIECE_TYPES.values() if piece in pieces]
+    for path in stood:
+        out.setdefault(key_of(path), set()).add("front")
+    return out
+
+
+def measure(path, recorded=()):
+    """{size, faces: {face: {leaves, opening}}, doorways} of the model at `path` (see the module's words); faces {} where it carries no leaf;
+    `recorded` the faces its piece rows record a way in on (record_faces())."""
     leaves, every = nodes_tris(path)
     if not len(every):
-        return {"size": [0.0, 0.0, 0.0], "faces": {}}
+        return {"size": [0.0, 0.0, 0.0], "faces": {}, "doorways": sorted(recorded)}
     lo, hi = every.reshape(-1, 3).min(0), every.reshape(-1, 3).max(0)
     out = {"size": [round(float(v), 2) for v in hi - lo], "faces": {}}
     by_face = {}
@@ -127,6 +160,7 @@ def measure(path):
         out["faces"][face] = {"leaves": names, "opening": {
             "width": round(float(b[across] - a[across]), 2), "height": round(float(b[1] - a[1]), 2), "sill": round(float(a[1] - lo[1]), 2),
             "shape": "arch" if "arch" in shapes else "square", "depth": round(float(b[through] - a[through]), 2)}}
+    out["doorways"] = sorted(set(out["faces"]) | set(recorded))
     return out
 
 
@@ -140,7 +174,8 @@ def names(root=HERE):
 
 
 def table(root=HERE):
-    return {name: measure(os.path.join(root, "assets", name + ".glb")) for name in names(root)}
+    recorded = record_faces(root)
+    return {name: measure(os.path.join(root, "assets", name + ".glb"), recorded.get(name, ())) for name in names(root)}
 
 
 def key_of(file):

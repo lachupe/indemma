@@ -127,7 +127,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	var bare: Array[String] = []
 	var no_exit: Array[String] = []
 	var off_storey: Array[String] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if record.get("parent", MapLayout.WORLD) != MapLayout.WORLD or str(record.get("display", "")) != "portal":
 			continue
@@ -156,7 +156,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 			holder.add_child(made)
 			if bool(way["front"]):
 				counts["main"] += 1
-				if str(record.get("outside", "")) == "none" or not SpaceEntries.front_stair(record).is_empty():
+				if str(record.get("outside", "")) == "none" or not SpaceSchema.front_stair(record).is_empty():
 					made.queue_free()
 					continue
 				made.configure(catalogue, overlay, id, window.buildings, Vector3i.ZERO, MapLayout.WORLD)
@@ -175,17 +175,17 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				counts["course"] += 1
 				made.queue_free()
 				continue
-			if made.icon == null and bool(way["front"]) and not CaveMouth.front_no_ground(BuildingFront.of(made.entry)).is_empty():
+			if made.icon == null and bool(way["front"]) and not CaveMouth.front_no_ground(BuildingFront.of(catalogue, made.entry)).is_empty():
 				# A front row the bake gave no ground (its `no_ground`: water under the model, FIX.659): the one reader that stands no
 				# model there (BuildingFront.stand_front()) says so, and so it is drawn as the rule wants: nothing (house-1152 at 1151 E).
 				counts["no_ground"] += 1
 				made.queue_free()
 				continue
-			var house_door: String = str(BuildingFront.of(way).get("with", ""))
+			var house_door: String = str(BuildingFront.of(catalogue, way).get("with", ""))
 			if made.icon == null and not house_door.is_empty():
 				# A door of one house (ADR 0163, bake/building_fronts.py house_of()): the house's one model stands at the front its row names
 				# (`with`), which must stand one; a way with a model of its own is never such a door (ADR 0216; FIX.707: Jasper's stables at 11964 W).
-				var house: Dictionary = BuildingFront.of({"room": house_door.get_slice(":", 0), "dir": house_door.get_slice(":", 1)})
+				var house: Dictionary = BuildingFront.of(catalogue, {"room": house_door.get_slice(":", 0), "dir": house_door.get_slice(":", 1)})
 				if str(way.get("model", "")).is_empty() and not house.is_empty() and not house.has("with") and CaveMouth.front_no_ground(house).is_empty():
 					counts["one_house"] += 1
 				else:
@@ -200,7 +200,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				made.queue_free()
 				continue
 			if made.icon == null or made.icon.pieces.is_empty():
-				if catalogue.discovery.space_drawn(catalogue, id):
+				if DiscoveryPolicy.of(catalogue).space_drawn(catalogue, id):
 					bare.append(label)
 				else:
 					counts["not_drawn"] += 1
@@ -226,7 +226,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				var under: float = layout.ground.at(front.x, front.z)
 				if over > FLOAT_LIMIT and not ModelFloat.named(str(id), over):
 					floating.append("%s over %.2f" % [label, over])
-				var seated: bool = made.icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, made.record, way, overlay) in CaveMouth.SEATED
+				var seated: bool = made.icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, made.record, way) in CaveMouth.SEATED
 				if seated:
 					# A seated mouth: open before its front, a face behind its pocket (E16); never the old read inside the recess.
 					var door: Vector3 = placed * Vector3(0.0, 0.0, -OPEN_BEFORE)
@@ -236,7 +236,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 						var at: Vector3 = placed * Vector3(x, 0.0, behind)
 						faced = minf(faced, layout.ground.at(at.x, at.z) - base)
 					var open: float = layout.ground.at(door.x, door.z) - base
-					if catalogue.field(room, "terrain", "FIELD") in RoomWays.WATER_TERRAINS:
+					if catalogue.field(room, "terrain", "FIELD") in WayShape.WATER_TERRAINS:
 						open = maxf(open, 0.0)       # a room of water's threshold is its water (bake/mouth_land.py pocket_fault(water), E20)
 					var tall: float = CaveMouth.CRAWL_SIZE.y if CaveMouth.crawl_of(catalogue, made.record, way) else PortalIcon.INSET_HEIGHT
 					if made.icon.has_meta(MouthFrame.BARE_HIGH):

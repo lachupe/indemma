@@ -52,7 +52,7 @@ func schema_checks() -> void:
 	var refused: Dictionary = SpaceFixture.file({"tower:test": {"model": "res://nowhere/Tower.glb"}})
 	AtomicFile.write_text(file, JSON.stringify(refused))
 	var overlay := MapOverlay.new()
-	check(not OverlayIO.load_files(overlay, [file], MapCatalogue.new()) and overlay.error.contains("'model'"),
+	check(not OverlayMerge.load_files(overlay, [file], MapCatalogue.new()) and overlay.error.contains("'model'"),
 		"a layer with a model that is no .glb is refused: %s" % overlay.error)
 
 ## A street room with a tower of two storeys north of it, and a house of one room east of the tower: the tower
@@ -76,8 +76,8 @@ func layout_checks() -> void:
 		"house:test": {"rooms": ["50"], "front": "2 north", "display": "instance", "icon": "house", "origin": "hand",
 			"portals": {"2 north": {"at": [1, 1], "size": [1, 1]}}}})))
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, [file], map), "the layer with the model loads: %s" % overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	check(OverlayMerge.load_files(overlay, [file], map), "the layer with the model loads: %s" % overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	var tower: Dictionary = map.layout.space(&"tower:test")
 	var house: Dictionary = map.layout.space(&"house:test")
 	check(str(tower.get("model", "")) == MODEL and str(tower.get("display", "")) == "portal",
@@ -86,7 +86,7 @@ func layout_checks() -> void:
 
 func icon_checks() -> void:
 	var record: Dictionary = {"id": &"tower:test", "icon": "tower", "icon_by": "hand", "model": MODEL,
-		"front_fit": LayoutPlacement.spot_fit(Vector2(0.0, 16.0), Vector2(16.0, 16.0), 180.0),
+		"front_fit": SpaceSchema.spot_fit(Vector2(0.0, 16.0), Vector2(16.0, 16.0), 180.0),
 		"box": {"low": Vector3i(0, 0, 0), "high": Vector3i(0, 0, 1)}}
 	var icon := PortalIcon.new()
 	root.add_child(icon)

@@ -49,7 +49,7 @@ func run() -> void:
 		if view == null:
 			check(false, "%s is built" % step[1])
 			continue
-		var ground: float = view.global_transform.origin.y + GroundHeight.in_room(view, view.to_local(p))
+		var ground: float = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(p))
 		print("  %s -> %s: feet %.3f, drawn ground %.3f" % [step[0], step[1], p.y, ground])
 		check(absf(p.y - ground) <= NEAR, "Walked from %s to %s, the feet are on the drawn ground (%.3f against %.3f)" % [
 			step[0], step[1], p.y, ground])
@@ -90,7 +90,7 @@ func run_survey(count: int) -> void:
 			var terrain: String = str(app.catalogue.field(id, "terrain", ""))
 			for came: String in ["", "north", "east", "south", "west"]:
 				var raw: Vector3 = app.walker.spot_in_room(id, came)
-				var ground: float = view.global_transform.origin.y + GroundHeight.in_room(view, view.to_local(raw))
+				var ground: float = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(raw))
 				var placed: Vector3 = app.walker.player_spot(id, came)
 				spots += 1
 				var gap: float = ground - raw.y
@@ -102,7 +102,7 @@ func run_survey(count: int) -> void:
 					worst.append([absf(gap), gap, id, came, str(app.catalogue.field(id, "name", "")), terrain])
 				row[2] = maxf(float(row[2]), absf(gap))
 				by_terrain[terrain] = row
-				var placed_ground: float = view.global_transform.origin.y + GroundHeight.in_room(view, view.to_local(placed))
+				var placed_ground: float = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(placed))
 				if absf(placed.y - placed_ground) > NEAR:
 					off_after += 1
 	worst.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))

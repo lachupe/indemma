@@ -11,28 +11,6 @@ extends RefCounted
 # theme variation or a colour that follows a palette change; panel() and soft_panel() given a token make a TokenBox,
 # which paints itself again at every palette switch; ink() is a token's colour now. A control drawing itself reads
 # ink(self, token) in _draw() and redraws on NOTIFICATION_THEME_CHANGED.
-# The constants below are the default palette's values (data/ui/themes/claude.json, the user's "Claude") for callers
-# not yet moved to a token (THEME.md 5.5, slice 3): no helper reads them, and tests/test_hud_style_contract.py
-# (fixed_colour_constant) counts every read outside their definitions; the ceiling only falls, then they go.
-# tests/hud_palette_smoke.gd holds them to the default palette until then.
-
-## The ground the room panel has always had, at the same transparency, so that the world still shows through it.
-const GROUND := Color(0.090, 0.078, 0.066, 0.62)
-## A little denser, for text that is read continuously rather than glanced at.
-const DENSE := Color(0.060, 0.052, 0.045, 0.84)
-## Aged metal.
-const EDGE := Color(0.420, 0.353, 0.251, 0.80)
-## Parchment.
-const TEXT := Color(0.914, 0.875, 0.780)
-## Warm grey.
-const DIM := Color(0.651, 0.616, 0.557)
-const TITLE := Color(0.949, 0.910, 0.812)
-## Burnt orange, apart from the brass of a selection (ACCENT).
-const WARNING := Color(0.800, 0.416, 0.235)
-## Worse than a warning: a deathtrap.
-const DANGER := Color(0.820, 0.270, 0.240)
-## Aged bronze: selection, the picked target, a pressed switch.
-const ACCENT := Color(0.690, 0.553, 0.337)
 
 const TITLE_SIZE: int = 14
 const BODY_SIZE: int = 12
@@ -666,23 +644,8 @@ static func embolden(control: Control) -> void:
 	bold.variation_embolden = 0.6
 	control.add_theme_font_override("font", bold)
 
-## The fixed-width face the room flow and the transcript use: DejaVu Sans Mono, shipped with the game (FEAT.238; the
-## user's choice, 2026-11-29; assets/ui/fonts/README.md), so the 80-column room line is as wide on every machine. A
-## character the face lacks falls back to these system faces, first found wins.
-const MONOSPACE_FACES: PackedStringArray = ["DejaVu Sans Mono", "Liberation Mono", "Noto Sans Mono", "Menlo", "Consolas",
-	"Courier New", "monospace"]
-const MONOSPACE_FILES: Array[String] = ["res://assets/ui/fonts/DejaVuSansMono.ttf", "res://assets/ui/fonts/DejaVuSansMono-Bold.ttf"]
-
-## The fixed-width face of the room flow and the transcript, Book or Bold (the one owner of that face: every view asks
-## here). The same resource each call, so a caller sets no property on it; a variation of it is the caller's own.
 static func monospace(bold: bool = false) -> Font:
-	var font: FontFile = load(MONOSPACE_FILES[1 if bold else 0])
-	if font.fallbacks.is_empty():
-		var system := SystemFont.new()
-		system.font_names = MONOSPACE_FACES
-		system.font_weight = 700 if bold else 400
-		font.fallbacks = [system]
-	return font
+	return ShippedFonts.BOLD if bold else ShippedFonts.BOOK
 
 ## Nothing drawn over the world takes the keyboard: keys belong to the hotkeys and to the one
 ## command line. A focused button would turn Enter into a click and a focused tab strip would
@@ -695,10 +658,6 @@ static func keep_keys_away(control: Control) -> void:
 # The user, 2026-09-30: "The UI is a bit bulky, edgy." Thin, soft, semi-transparent and rounded: no
 # border, no separator line, a ground the world shows through.
 
-## The ground under the fight line and the stats block: lighter than GROUND.
-const SOFT := Color(0.080, 0.070, 0.060, 0.40)
-## Barely there, for a block that is only glanced at.
-const FAINT := Color(0.080, 0.070, 0.060, 0.18)
 const ROUND: int = 9
 
 ## A rounded ground with no edge, `radius` in pixels, and small margins either side. `ground` is a palette token

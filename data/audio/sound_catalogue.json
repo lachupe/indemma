@@ -398,73 +398,6 @@
    "open_air": true,
    "roofed": false
   },
-  "cast.broken": {
-   "what": "a fizzle",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 3,
-   "spatial": "by perspective",
-   "band": "mid",
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "cast.enemy_start": {
-   "what": "a whisper at a hostile figure that starts casting: a warning",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0 / generated (Stable Audio Open)",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "3d",
-   "band": "mid",
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "cast.refused": {
-   "what": "a dull click",
-   "loop": false,
-   "source_first": "Kenney Interface",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 3,
-   "spatial": "by perspective",
-   "band": "mid",
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "cast.release": {
-   "what": "the release at the caster when a cast goes off (cast done); the family sound follows on the hit line or here",
-   "loop": false,
-   "source_first": "Kenney / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 3,
-   "spatial": "3d",
-   "gain_db": 0.0
-  },
-  "cast.start": {
-   "what": "a murmured incantation, soft, looped while you cast (cast step), stopped on done/broken/refused",
-   "loop": true,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 2,
-   "spatial": "by perspective",
-   "band": "mid",
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
   "fight.backstab": {
    "what": "a backstab: a heavy stab layer",
    "loop": false,
@@ -747,16 +680,13 @@
    "status": "have",
    "files": [
     "voice/man_cry_1.ogg",
-    "voice/man_cry_2.ogg",
-    "voice/man_cry_3.ogg",
-    "voice/man_cry_4.ogg",
-    "voice/man_cry_5.ogg"
+    "voice/man_cry_2.ogg"
    ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
    "band": "wide",
-   "variants": 5,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -4.0,
    "cooldown_s": 0.05,
@@ -772,14 +702,13 @@
    "status": "have",
    "files": [
     "voice/man_scream_1.ogg",
-    "voice/man_scream_2.ogg",
-    "voice/man_scream_3.ogg"
+    "voice/man_scream_2.ogg"
    ],
    "bus": "world",
    "priority": 6,
    "spatial": "self",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -2.0,
    "cooldown_s": 0.05,
@@ -795,17 +724,13 @@
    "status": "have",
    "files": [
     "voice/woman_cry_1.ogg",
-    "voice/woman_cry_2.ogg",
-    "voice/woman_cry_3.ogg",
-    "voice/woman_cry_4.ogg",
-    "voice/woman_cry_5.ogg",
-    "voice/woman_cry_6.ogg"
+    "voice/woman_cry_2.ogg"
    ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
    "band": "wide",
-   "variants": 6,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -4.0,
    "cooldown_s": 0.05,
@@ -820,15 +745,13 @@
    "source_first": "OpenGameArt CC0 voice packs",
    "status": "have",
    "files": [
-    "voice/woman_scream_1.ogg",
-    "voice/woman_scream_2.ogg",
-    "voice/woman_scream_3.ogg"
+    "voice/woman_scream_1.ogg"
    ],
    "bus": "world",
    "priority": 6,
    "spatial": "self",
    "band": "wide",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.04,
    "gain_db": -2.0,
    "cooldown_s": 0.05,
@@ -844,16 +767,13 @@
    "status": "have",
    "files": [
     "voice/woman_dark_cry_1.ogg",
-    "voice/woman_dark_cry_2.ogg",
-    "voice/woman_dark_cry_3.ogg",
-    "voice/woman_dark_cry_4.ogg",
-    "voice/woman_dark_cry_5.ogg"
+    "voice/woman_dark_cry_2.ogg"
    ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
    "band": "wide",
-   "variants": 5,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -4.0,
    "cooldown_s": 0.05,
@@ -869,14 +789,13 @@
    "status": "have",
    "files": [
     "voice/woman_dark_scream_1.ogg",
-    "voice/woman_dark_scream_2.ogg",
-    "voice/woman_dark_scream_3.ogg"
+    "voice/woman_dark_scream_2.ogg"
    ],
    "bus": "world",
    "priority": 6,
    "spatial": "self",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -2.0,
    "cooldown_s": 0.05,
@@ -1698,7 +1617,7 @@
    "gain_db": 0.0,
    "unit_size": 5.0,
    "max_distance": 26.0,
-   "source": "https://opengameart.org/content/sea-and-river-wave-sounds",
+   "source": "https://opengameart.org/content/park-ambiences",
    "licence": "CC0"
   },
   "pt.stream_fast": {
@@ -1905,242 +1824,6 @@
    "source": "https://kenney.nl/assets/rpg-audio and https://kenney.nl/assets/impact-sounds",
    "licence": "CC0"
   },
-  "spell.arcane": {
-   "what": "zips and pops: magic missile, magic blast, colour spray",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "mid",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.create": {
-   "what": "a light sparkle: create food, water, light, focus; enchant; store",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "mid",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.dark": {
-   "what": "a low dark thud: harm, chill touch, energy drain, black breath, corrupt, curse, smother, nightmares, poison",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "low-mid",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.divine": {
-   "what": "a faint bell: identify, locate*, scry, divination, find the path, detect*, sense life, watch room, night vision",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "mid",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.door": {
-   "what": "wood and stone: block door, break door",
-   "loop": false,
-   "source_first": "Kenney / Sonniss",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "mid",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.earth": {
-   "what": "rumble and crack: earthquake, quake",
-   "loop": false,
-   "source_first": "Sonniss",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "low-mid",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.fire": {
-   "what": "whoosh and burst: fireball, burning hands",
-   "loop": false,
-   "source_first": "OpenGameArt magic / Sonniss",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "mid",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.heal": {
-   "what": "a warm chime: heal, cure light/serious/critic, cure blindness/disease, remove poison/curse",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "high",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.land.received": {
-   "what": "a short warm layer at you when a beneficial spell lands on you (someone heals you)",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0 / generated (Stable Audio Open)",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "self",
-   "band": "mid",
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.land.struck": {
-   "what": "a short layer at you when a harmful spell lands on you, over the family sound",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0 / generated (Stable Audio Open)",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 5,
-   "spatial": "self",
-   "band": "mid",
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.lightning": {
-   "what": "crack and sizzle: lightning bolt, call lightning, shocking grasp",
-   "loop": false,
-   "source_first": "Sonniss / OpenGameArt",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "high",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.mind": {
-   "what": "a soft swirl: sleep, charm, hold, fear, silence, blindness, darkness, shroud",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "air",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.other": {
-   "what": "a neutral release for anything not in a family",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "mid",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.travel": {
-   "what": "a rush and pop: teleport, portal, recall, word of recall, summon, transfer",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "air",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
-  "spell.ward": {
-   "what": "a bright hum: armour, shield, sanctuary, bless, protection from evil, strength, briskness",
-   "loop": false,
-   "source_first": "OpenGameArt magic CC0",
-   "status": "wanted",
-   "files": [],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "by perspective",
-   "band": "high",
-   "variants": 3,
-   "random_pitch": 1.04,
-   "gain_db": 0.0,
-   "cooldown_s": 0.05,
-   "max_instances": 3
-  },
   "weather.rain": {
    "what": "rain; on leaves in forests, on roofs indoors (muffled)",
    "loop": true,
@@ -2218,6 +1901,1032 @@
    ],
    "unit_size": 4.0,
    "max_distance": 40.0
+  },
+  "spell.light": {
+   "what": "a light spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/light_1.ogg",
+    "spell/light_2.ogg",
+    "spell/light_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.light"
+   ]
+  },
+  "spell.shadow": {
+   "what": "a shadow spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/shadow_1.ogg",
+    "spell/shadow_2.ogg",
+    "spell/shadow_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.shadow"
+   ]
+  },
+  "spell.fire": {
+   "what": "a fire spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/fire_1.ogg",
+    "spell/fire_2.ogg",
+    "spell/fire_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.fire"
+   ]
+  },
+  "spell.lightning": {
+   "what": "a lightning spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/lightning_1.ogg",
+    "spell/lightning_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.lightning"
+   ]
+  },
+  "spell.frost": {
+   "what": "a frost spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/frost_1.ogg",
+    "spell/frost_2.ogg",
+    "spell/frost_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.frost"
+   ]
+  },
+  "spell.earth": {
+   "what": "a earth spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/earth_1.ogg",
+    "spell/earth_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.earth"
+   ]
+  },
+  "spell.force": {
+   "what": "a force spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/force_1.ogg",
+    "spell/force_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.force"
+   ]
+  },
+  "spell.bane": {
+   "what": "a bane spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/bane_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.bane"
+   ]
+  },
+  "spell.mind": {
+   "what": "a mind spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/mind_1.ogg",
+    "spell/mind_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.mind"
+   ]
+  },
+  "spell.ward": {
+   "what": "a ward spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/ward_1.ogg",
+    "spell/ward_2.ogg",
+    "spell/ward_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.ward"
+   ]
+  },
+  "spell.mend": {
+   "what": "a mend spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/mend_1.ogg",
+    "spell/mend_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.mend"
+   ]
+  },
+  "spell.sight": {
+   "what": "a sight spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/sight_1.ogg",
+    "spell/sight_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.sight"
+   ]
+  },
+  "spell.travel": {
+   "what": "a travel spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/travel_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.travel"
+   ]
+  },
+  "spell.make": {
+   "what": "a make spell flies or lands",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/make_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group.make"
+   ]
+  },
+  "spell.other": {
+   "what": "a spell of no known group",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/other_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.group"
+   ]
+  },
+  "spell.land.struck": {
+   "what": "a carried spell strikes its target",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/land_1.ogg",
+    "spell/land_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.land"
+   ]
+  },
+  "spell.land.received": {
+   "what": "a spell lands on you: a dull thump with no place",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/received_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -6.0,
+   "cooldown_s": 0.08,
+   "max_instances": 1,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.received"
+   ]
+  },
+  "spell.bless": {
+   "what": "the spell bless",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/bless_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.named.bless"
+   ]
+  },
+  "spell.black_breath": {
+   "what": "the spell black breath",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/black_breath_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.named.black_breath"
+   ]
+  },
+  "spell.raise_dead": {
+   "what": "the spell raise dead",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/raise_dead_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.named.raise_dead"
+   ]
+  },
+  "cast.plain": {
+   "what": "a caster of the plain voice murmurs while gathering",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "cast/plain_1.ogg",
+    "cast/plain_2.ogg",
+    "cast/plain_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -6.0,
+   "cooldown_s": 0.08,
+   "max_instances": 2,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "cast.gather"
+   ]
+  },
+  "cast.west": {
+   "what": "a caster of the west voice murmurs while gathering",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "cast/west_1.ogg",
+    "cast/west_2.ogg",
+    "cast/west_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -6.0,
+   "cooldown_s": 0.08,
+   "max_instances": 2,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "cast.gather.west"
+   ]
+  },
+  "cast.elven": {
+   "what": "a caster of the elven voice murmurs while gathering",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "cast/elven_1.ogg",
+    "cast/elven_2.ogg",
+    "cast/elven_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -6.0,
+   "cooldown_s": 0.08,
+   "max_instances": 2,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "cast.gather.elven"
+   ]
+  },
+  "cast.orc": {
+   "what": "a caster of the orc voice murmurs while gathering",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "cast/orc_1.ogg",
+    "cast/orc_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -6.0,
+   "cooldown_s": 0.08,
+   "max_instances": 2,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "cast.gather.orc"
+   ]
+  },
+  "cast.black": {
+   "what": "a caster of the black voice murmurs while gathering",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "cast/black_1.ogg",
+    "cast/black_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -6.0,
+   "cooldown_s": 0.08,
+   "max_instances": 2,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "cast.gather.black"
+   ]
+  },
+  "cast.fell": {
+   "what": "a caster of the fell voice murmurs while gathering",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "cast/fell_1.ogg",
+    "cast/fell_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -6.0,
+   "cooldown_s": 0.08,
+   "max_instances": 2,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "cast.gather.fell"
+   ]
+  },
+  "cast.fizzle": {
+   "what": "a cast breaks",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "cast/fizzle_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "cast.fizzle"
+   ]
+  },
+  "cast.backfire": {
+   "what": "a cast backfires",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "cast/backfire_1.ogg",
+    "cast/backfire_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "cast.backfire"
+   ]
+  },
+  "step.foot": {
+   "what": "a step on plain ground",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/foot_1.ogg",
+    "step/foot_2.ogg",
+    "step/foot_3.ogg",
+    "step/foot_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot"
+   ]
+  },
+  "step.foot.grass": {
+   "what": "a step on grass",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/grass_1.ogg",
+    "step/grass_2.ogg",
+    "step/grass_3.ogg",
+    "step/grass_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.grass"
+   ]
+  },
+  "step.foot.stone": {
+   "what": "a step on stone",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/stone_1.ogg",
+    "step/stone_2.ogg",
+    "step/stone_3.ogg",
+    "step/stone_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.stone"
+   ]
+  },
+  "step.foot.wood": {
+   "what": "a step on wood",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/wood_1.ogg",
+    "step/wood_2.ogg",
+    "step/wood_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.wood"
+   ]
+  },
+  "step.foot.leaves": {
+   "what": "a step on leaves",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/leaves_1.ogg",
+    "step/leaves_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.leaves"
+   ]
+  },
+  "step.foot.gravel": {
+   "what": "a step on gravel",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/gravel_1.ogg",
+    "step/gravel_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.gravel"
+   ]
+  },
+  "step.wade": {
+   "what": "a step through shallow water, on foot or mounted",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/wade_1.ogg",
+    "step/wade_2.ogg",
+    "step/wade_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.wade",
+    "step.hoof.wade"
+   ]
+  },
+  "step.swim": {
+   "what": "a swimming stroke",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/swim_1.ogg",
+    "step/swim_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.swim"
+   ]
+  },
+  "step.hoof": {
+   "what": "a hoof beat of a ridden mount",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/hoof_1.ogg",
+    "step/hoof_2.ogg",
+    "step/hoof_3.ogg",
+    "step/hoof_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -7.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.hoof"
+   ]
+  },
+  "ui.click": {
+   "what": "a button is pressed",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/click_1.ogg",
+    "ui/click_2.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.click"
+   ]
+  },
+  "ui.toggle": {
+   "what": "a switch or tick box changes",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/toggle_1.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.click.toggle"
+   ]
+  },
+  "ui.page": {
+   "what": "a page or tab is turned",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/page_1.ogg",
+    "ui/page_2.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.page"
+   ]
+  },
+  "ui.open": {
+   "what": "a window opens",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/open_1.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.open"
+   ]
+  },
+  "ui.close": {
+   "what": "a window closes",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/close_1.ogg"
+   ],
+   "bus": "notify",
+   "priority": 2,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.03,
+   "gain_db": -6.0,
+   "cooldown_s": 0.05,
+   "max_instances": 2,
+   "on": [
+    "ui.close"
+   ]
+  },
+  "ui.alert": {
+   "what": "an alert: a critical effect notice",
+   "loop": false,
+   "source_first": "Kenney Interface Sounds (CC0)",
+   "status": "have",
+   "files": [
+    "ui/alert_1.ogg"
+   ],
+   "bus": "notify",
+   "priority": 6,
+   "spatial": "none",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.03,
+   "gain_db": -2.0,
+   "cooldown_s": 1.0,
+   "max_instances": 2,
+   "on": [
+    "ui.alert"
+   ]
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers.",

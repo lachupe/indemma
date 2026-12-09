@@ -329,7 +329,7 @@ func run() -> void:
 	var rows: Array[Dictionary] = info.people_list.rows
 	check(rows.size() == 3 and int(rows[0].key) == 2 and int(rows[1].key) == 3 and int(rows[2].key) == 1,
 		"the attackers stand at the top, in MUME's order: %s" % str(rows.map(func(row: Dictionary) -> int: return int(row.key))))
-	check(bool(rows[0].attacker) and rows[0].colour == HudStyle.DANGER and RoomList.plain_colour(rows[0]) == HudStyle.DANGER
+	check(bool(rows[0].attacker) and rows[0].colour == HudStyle.ink(null, &"danger") and RoomList.plain_colour(rows[0]) == HudStyle.ink(null, &"danger")
 		and not bool(rows[2].attacker), "an attacker's whole line is red")
 	check(info.note_hit("The cave troll") and info.people_list.pulses.has(3) and not info.people_list.pulses.has(2), "a hit pulses its attacker's row")
 	check(info.note_hit("someone unseen") and info.people_list.pulses.has(2), "a hit by a name the room does not show pulses the first attacker")
