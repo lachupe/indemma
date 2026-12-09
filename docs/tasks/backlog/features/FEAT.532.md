@@ -156,6 +156,23 @@ be good. We can mix them and use a few, store the rest for alternatives"
   layer X11-X13, shatter X1 X3 X4, hurt H10-H12, tell T1, group tell T5; slash, swing and dodge as they were. The
   rest stay in the kept libraries with the audition's table (`auditions/532-2.json` there).
 
+The user, later the same day (2026-12-09, verbatim), reversing the no-voice line above: "Actually, we do need char
+sounds. May be add some 2 - male and female for now. For all races right now. Man more manly, i guess. female - may be
+two variants: one elf like for all west side women and one for the dark side."
+
+- Built on feat/char-voices-532: events `you.cry.<man|woman>.<side>` and `you.scream.<...>`, heard by the nearest
+  named row: `you.cry` the man's (every race), `you.cry.woman` the west side's women, `you.cry.woman.shadow` the dark
+  side's. The voice is read from the played profile's sex and side at the moment of the cry (ProfileStore.opened).
+- When (Fable's): a hit on the player cries, a hard one screams; a heavy fall of hit points with no blow screams, a
+  plain one cries; a cry at most every 2.5 s, a scream every second; none in a burst catching up; none for the
+  player's own blows or for anyone else.
+- The user on the voice audition (2026-12-09, verbatim): "Dark side woman should be orc or troll." and "Otherwise
+  sounds ok to me - you pick".
+- Files (Fable's pick, by the user's word): 25 CC0 takes in `assets/sounds/voice`: the man is the adventurer's hurt
+  takes lowered (cry) and a second man's short screams; the west side's women two recorded women (cry) and high
+  screams; the dark side's women the orc voice raised a little (grunts for the cry, growls for the scream). Sources in
+  the kept libraries' SOURCES.md, fourth batch; audition table `auditions/532-voices.json` there.
+
 ## Handoff / resume
 
 Updated: 2026-12-09

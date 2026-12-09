@@ -23,6 +23,10 @@ class SoundLevels(unittest.TestCase):
             found += 1
             measured, peak = sound_loops.loudness(path)
             folder = name.split('/')[0]
+            if folder in sound_loops.LONGEST:
+                with self.subTest(name=name, what='length'):
+                    self.assertLessEqual(sound_loops.length(path), sound_loops.LONGEST[folder] + 0.05,
+                                         '%s is longer than its folder allows' % name)
             if folder in sound_loops.PEAKS:
                 with self.subTest(name=name):
                     self.assertLessEqual(abs(peak - sound_loops.PEAKS[folder]), 1.5,
