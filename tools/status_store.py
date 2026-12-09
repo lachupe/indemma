@@ -28,6 +28,11 @@ def beside() -> Path:
     return Path(common).parent.parent if common else ROOT.parent
 
 
+def storage() -> Path:
+    done = subprocess.run([sys.executable, str(ROOT / "tools/store_paths.py"), "storage"], capture_output=True, text=True)
+    return Path(done.stdout.strip().splitlines()[0])
+
+
 def store_root() -> Path:
     if os.environ.get("INDEMMA_STATUS_REPO"):
         return Path(os.environ["INDEMMA_STATUS_REPO"])

@@ -28,9 +28,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+sys.path.insert(0, str(ROOT / "tools"))
 import status_store as store  # noqa: E402
-from bake import paths  # noqa: E402
 
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
@@ -66,7 +65,7 @@ def setup(named: dict) -> int:
             return 1
     print(f"status: the state store is at {target}")
     if named.get("hooks"):
-        settings = Path(paths.beside_checkout()) / ".claude" / "settings.json"
+        settings = store.beside() / ".claude" / "settings.json"
         data = json.loads(settings.read_text()) if settings.is_file() else {}
         command = f"python3 {ROOT / 'tools/status.py'} beat"
         for name in HOOKS:
@@ -134,7 +133,7 @@ def started(pid: str) -> str:
 
 def jobs_here() -> list[dict]:
     running = []
-    for record in sorted((Path(paths.storage()) / "jobs").glob("*.job")):
+    for record in sorted((store.storage() / "jobs").glob("*.job")):
         if record.with_suffix(".status").exists():
             continue
         words = record.read_text().split(None, 4)
@@ -169,7 +168,7 @@ def beat(named: dict) -> int:
     since = (store.now() - store.moment(last["at"])).total_seconds() if last.get("at") else None
     if since is not None and since < BEAT_SECONDS and not named.get("force"):
         return 0
-    storage = Path(paths.storage())
+    storage = store.storage()
     package = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--package-status"], capture_output=True, text=True)
     queue = storage / "landing-queue.txt"
     snapshot = {"at": store.stamp(), "machine": store.machine(), "boot": boot(), "memory_free_gb": memory_free_gb(),
@@ -186,7 +185,7 @@ def beat(named: dict) -> int:
 
 
 def seen_file() -> Path:
-    return Path(paths.storage()) / "status-board.seen"
+    return store.storage() / "status-board.seen"
 
 
 def board(named: dict, only_lost: bool = False) -> int:
