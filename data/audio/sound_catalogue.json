@@ -673,6 +673,229 @@
     "you.hurt"
    ]
   },
+  "skill.bash": {
+   "what": "a bash landing: a heavy blow, then the one bashed tumbling over",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "skill/bash_1.ogg",
+    "skill/bash_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": 3.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "on": [
+    "skill.bash"
+   ],
+   "source": "https://kenney.nl/assets/impact-sounds",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "skill.bash_dodged": {
+   "what": "a bash dodged: the rush through empty air",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "skill/bash_dodged_1.ogg",
+    "skill/bash_dodged_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "on": [
+    "skill.bash.dodged"
+   ],
+   "source": "https://kenney.nl/assets/impact-sounds, https://opengameart.org/content/rpg-sound-pack",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "skill.backstab": {
+   "what": "a backstab: a blade drawn fast",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "skill/backstab_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": 0.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "on": [
+    "skill.backstab"
+   ],
+   "source": "https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "skill.rescue": {
+   "what": "a rescue: the rescuer's short shout, at the rescuer",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "skill/rescue_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -4.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "on": [
+    "skill.rescue"
+   ],
+   "source": "https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio and https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "skill.flee": {
+   "what": "a flee attempt: a scramble",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "skill/flee_1.ogg",
+    "skill/flee_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "on": [
+    "skill.flee"
+   ],
+   "source": "https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "skill.shoot_draw": {
+   "what": "an arrow nocked on a bow",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "skill/shoot_draw_1.ogg",
+    "skill/shoot_draw_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "on": [
+    "skill.shoot",
+    "skill.shoot.aim",
+    "skill.shoot.nock"
+   ],
+   "source": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "skill.shoot_load": {
+   "what": "a bolt laid in a crossbow",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "skill/shoot_load_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -2.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "on": [
+    "skill.shoot.load"
+   ],
+   "source": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "skill.use": {
+   "what": "any skill begun: a soft rustle",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "skill/use_1.ogg",
+    "skill/use_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 2,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -8.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "on": [
+    "skill.use"
+   ],
+   "source": "https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "skill.pick": {
+   "what": "a lock being picked: a click",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "skill/pick_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 2,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -4.0,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "on": [
+    "skill.use.pick"
+   ],
+   "source": "https://kenney.nl/assets/impact-sounds, https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
   "voice.man.cry": {
    "what": "your character, a man of any race, cries out at a hit",
    "loop": false,
@@ -847,15 +1070,31 @@
    "max_distance": 40.0
   },
   "fight.shoot": {
-   "what": "a bow or sling shot",
+   "what": "a bow loosed: the string and the arrow leaving",
    "loop": false,
-   "source_first": "Kenney / OpenGameArt CC0",
-   "status": "wanted",
-   "files": [],
+   "source_first": "Kenney Impact Sounds or RPG Audio (CC0) / OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "fight/shoot_1.ogg",
+    "fight/shoot_2.ogg",
+    "fight/shoot_3.ogg"
+   ],
    "bus": "world",
-   "priority": 3,
+   "priority": 1,
    "spatial": "3d",
-   "gain_db": 0.0
+   "band": "air",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -12.0,
+   "cooldown_s": 0.05,
+   "max_instances": 3,
+   "on": [
+    "blow.swing.missile"
+   ],
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "source": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
+   "licence": "CC0"
   },
   "fight.swing": {
    "what": "the opening swing (phase attempt)",
@@ -879,6 +1118,696 @@
    "on": [
     "blow.swing"
    ],
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.undead.attack": {
+   "what": "undead: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/undead_attack_1.ogg",
+    "mob/undead_attack_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.undead"
+   ],
+   "source": "OpenGameArt CC0: rpg-sound-pack, undead-moans, ghost-monster-voice-moaning-growling",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.undead.hurt": {
+   "what": "undead: cry when a blow lands on it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/undead_hurt_1.ogg",
+    "mob/undead_hurt_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.hurt.undead"
+   ],
+   "source": "OpenGameArt CC0: rpg-sound-pack, undead-moans, ghost-monster-voice-moaning-growling",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.undead.death": {
+   "what": "undead: death cry",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/undead_death_1.ogg",
+    "mob/undead_death_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": 0.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.death.undead"
+   ],
+   "source": "OpenGameArt CC0: rpg-sound-pack, undead-moans, ghost-monster-voice-moaning-growling",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.beast.attack": {
+   "what": "beast: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/beast_attack_1.ogg",
+    "mob/beast_attack_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.beast"
+   ],
+   "source": "OpenGameArt CC0: 80-cc0-creature-sfx, rpg-sound-pack",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.beast.hurt": {
+   "what": "beast: cry when a blow lands on it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/beast_hurt_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.hurt.beast"
+   ],
+   "source": "OpenGameArt CC0: 80-cc0-creature-sfx, rpg-sound-pack",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.beast.death": {
+   "what": "beast: death cry",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/beast_death_1.ogg",
+    "mob/beast_death_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": 0.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.death.beast"
+   ],
+   "source": "OpenGameArt CC0: 80-cc0-creature-sfx, rpg-sound-pack",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.wolf.attack": {
+   "what": "wolf: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/wolf_attack_1.ogg",
+    "mob/wolf_attack_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.beast.wolf"
+   ],
+   "source": "OpenGameArt CC0: dog-snarl-grunt-grumble, dog-sounds, dog-growl, 80-cc0-creature-sfx",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.wolf.hurt": {
+   "what": "wolf: cry when a blow lands on it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/wolf_hurt_1.ogg",
+    "mob/wolf_hurt_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.hurt.beast.wolf"
+   ],
+   "source": "OpenGameArt CC0: dog-snarl-grunt-grumble, dog-sounds, dog-growl, 80-cc0-creature-sfx",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.wolf.death": {
+   "what": "wolf: death cry",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/wolf_death_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": 0.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.death.beast.wolf"
+   ],
+   "source": "OpenGameArt CC0: dog-snarl-grunt-grumble, dog-sounds, dog-growl, 80-cc0-creature-sfx",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.bear.attack": {
+   "what": "bear: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/bear_attack_1.ogg",
+    "mob/bear_attack_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.beast.bear"
+   ],
+   "source": "OpenGameArt CC0: bear-growls",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.boar.attack": {
+   "what": "boar: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/boar_attack_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.beast.boar"
+   ],
+   "source": "OpenGameArt CC0: boar-0",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.rat.attack": {
+   "what": "rat: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/rat_attack_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.beast.rat"
+   ],
+   "source": "OpenGameArt CC0: squeaky-rat",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.rat.hurt": {
+   "what": "rat: cry when a blow lands on it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/rat_hurt_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.hurt.beast.rat"
+   ],
+   "source": "OpenGameArt CC0: squeaky-rat",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.rat.death": {
+   "what": "rat: death cry",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/rat_death_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": 0.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.death.beast.rat"
+   ],
+   "source": "OpenGameArt CC0: squeaky-rat",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.bat.attack": {
+   "what": "bat: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/bat_attack_1.ogg",
+    "mob/bat_attack_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.beast.bat"
+   ],
+   "source": "OpenGameArt CC0: bat-screeches",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.bird.attack": {
+   "what": "bird: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/bird_attack_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.beast.bird"
+   ],
+   "source": "OpenGameArt CC0: crow-caw",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.insect.attack": {
+   "what": "insect: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/insect_attack_1.ogg",
+    "mob/insect_attack_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.insect"
+   ],
+   "source": "OpenGameArt CC0: 80-cc0-creature-sfx, insect-sounds",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.insect.hurt": {
+   "what": "insect: cry when a blow lands on it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/insect_hurt_1.ogg",
+    "mob/insect_hurt_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.hurt.insect"
+   ],
+   "source": "OpenGameArt CC0: 80-cc0-creature-sfx, insect-sounds",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.insect.death": {
+   "what": "insect: death cry",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/insect_death_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": 0.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.death.insect"
+   ],
+   "source": "OpenGameArt CC0: 80-cc0-creature-sfx, insect-sounds",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.orc.attack": {
+   "what": "orc: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/orc_attack_1.ogg",
+    "mob/orc_attack_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.orc"
+   ],
+   "source": "OpenGameArt CC0: orc-voice",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.orc.hurt": {
+   "what": "orc: cry when a blow lands on it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/orc_hurt_1.ogg",
+    "mob/orc_hurt_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.hurt.orc"
+   ],
+   "source": "OpenGameArt CC0: orc-voice",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.orc.death": {
+   "what": "orc: death cry",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/orc_death_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": 0.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.death.orc"
+   ],
+   "source": "OpenGameArt CC0: orc-voice",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.troll.attack": {
+   "what": "troll: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/troll_attack_1.ogg",
+    "mob/troll_attack_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.troll"
+   ],
+   "source": "OpenGameArt CC0: 80-cc0-creature-sfx, rpg-sound-pack",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.troll.hurt": {
+   "what": "troll: cry when a blow lands on it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/troll_hurt_1.ogg",
+    "mob/troll_hurt_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.hurt.troll"
+   ],
+   "source": "OpenGameArt CC0: 80-cc0-creature-sfx, rpg-sound-pack",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.troll.death": {
+   "what": "troll: death cry",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/troll_death_1.ogg",
+    "mob/troll_death_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": 0.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.death.troll"
+   ],
+   "source": "OpenGameArt CC0: 80-cc0-creature-sfx, rpg-sound-pack",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.person.attack": {
+   "what": "person: cry on its swing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/person_attack_1.ogg",
+    "mob/person_attack_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.attack.person"
+   ],
+   "source": "OpenGameArt CC0: voice-clip-pack-male-adventurer-rpg",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.person.hurt": {
+   "what": "person: cry when a blow lands on it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/person_hurt_1.ogg",
+    "mob/person_hurt_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -3.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.hurt.person"
+   ],
+   "source": "OpenGameArt CC0: voice-clip-pack-male-adventurer-rpg",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.person.death": {
+   "what": "person: death cry",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/person_death_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": 0.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "on": [
+    "mob.death.person"
+   ],
+   "source": "OpenGameArt CC0: voice-clip-pack-male-adventurer-rpg",
+   "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
@@ -1067,6 +1996,171 @@
    ],
    "variants": 1,
    "cooldown_s": 1.0
+  },
+  "place.camp": {
+   "what": "a camp fire crackling",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/camp.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -3.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop",
+   "licence": "CC0"
+  },
+  "place.den": {
+   "what": "low growls and grumbles",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/den.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -3.0,
+   "source": "https://opengameart.org/content/background-voices and https://opengameart.org/content/dog-snarl-grunt-grumble",
+   "licence": "CC0"
+  },
+  "place.inn": {
+   "what": "talk in the common room, a hearth, mugs and coins",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/inn.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -3.0,
+   "source": "https://opengameart.org/content/crowd-shoutingspeaking-ambience and https://opengameart.org/content/fireplace-sound-loop and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "night_db": -6.0
+  },
+  "place.kitchen": {
+   "what": "hearth, a pot on the boil, pots and a knife",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/kitchen.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -4.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop and https://opengameart.org/content/boiling-water-loops and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "night_db": -6.0
+  },
+  "place.nest": {
+   "what": "a low buzzing of the swarm",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/nest.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -10.0,
+   "source": "https://opengameart.org/content/swamp-environment-audio",
+   "licence": "CC0"
+  },
+  "place.pen": {
+   "what": "tired breath, a chain now and then",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/pen.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -7.0,
+   "source": "https://opengameart.org/content/80-cc0-rpg-sfx and https://opengameart.org/content/breathing-tired",
+   "licence": "CC0"
+  },
+  "place.shop": {
+   "what": "a quiet room: coins, a page, cloth, a latch",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/shop.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -4.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "night_db": -3.0
+  },
+  "place.smithy": {
+   "what": "forge fire, hammer on anvil",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/smithy.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -3.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop and https://opengameart.org/content/hammer-on-anvil and https://opengameart.org/content/68-workshop-sounds",
+   "licence": "CC0",
+   "night_db": -6.0
+  },
+  "place.street": {
+   "what": "a far, thin murmur, steps, a door, a creak",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/street.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -6.0,
+   "source": "https://opengameart.org/content/crowd-shoutingspeaking-ambience and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "night_db": -9.0
+  },
+  "place.temple": {
+   "what": "a hollow draught under old stone, no voices",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/temple.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": -8.0,
+   "source": "https://opengameart.org/content/windy-ambient-noise",
+   "licence": "CC0"
   },
   "pt.animals": {
    "what": "animal calls",
@@ -1978,19 +3072,20 @@
    ]
   },
   "spell.lightning": {
-   "what": "a lightning spell flies or lands",
+   "what": "a quick, snapping bolt: lightning bolt, shocking grasp",
    "loop": false,
    "source_first": "OpenGameArt CC0",
    "status": "have",
    "files": [
     "spell/lightning_1.ogg",
-    "spell/lightning_2.ogg"
+    "spell/lightning_2.ogg",
+    "spell/lightning_3.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 2,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -2354,6 +3449,30 @@
    "max_distance": 40.0,
    "on": [
     "spell.named.black_breath"
+   ]
+  },
+  "spell.call_lightning": {
+   "what": "the spell call lightning: thunder rolling in",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/call_lightning_1.ogg",
+    "spell/call_lightning_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0,
+   "on": [
+    "spell.named.call_lightning"
    ]
   },
   "spell.raise_dead": {
@@ -2930,5 +4049,8 @@
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers.",
- "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4)."
+ "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4).",
+ "_places": "FEAT.564: place.* is the bed of what a place is, played over the land bed (BedPlayer's Place layer, PlaceBed): whole in the place, at three tenths one exit away; `night_db` is added by the dark. Which room plays which: `places` in data/audio/room_sounds.json.gz (tools/readings_sound.py place_of).",
+ "_mobs": "FEAT.551: mob.<voice>.<moment> is a mob's cry on its swing (attack), when a blow lands on it (hurt) and when it dies (death), played at the mob by FightSounds; the voice comes from the mob's race (data/audio/mob_cries.json, MobVoices); a voice without a moment of its own takes its kind's by the event's prefix (mob.death.beast.bear plays mob.beast.death).",
+ "_skills": "FEAT.584: skill.* is a skill used in sight, played by SkillSounds from the typed fight events (bash, a dodged bash, backstab, rescue, flee, a missile weapon made ready, any skill started as skill.use.<name>); the player's own with no place, another's at its figure."
 }

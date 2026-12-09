@@ -64,7 +64,7 @@ extends Node3D
 # HANG, the Vulkan device lost, a crash 50-90 s in; archive: tasks/igpu-rerun/TASK.md (git tag docs-archive-2026-10-21), "First: the shader warm-up hangs
 # the iGPU"), so Intel was off; the round of 2026-10-07 on the same Mesa and kernel hung in none of its six runs, and
 # the hidden hold was the one with no long frame at all (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"). The hang was not
-# reproduced, not explained, on the same driver; the sentinel below is what catches it if it comes back. `--warm-up=on|off` after `--` forces it either way. The Compatibility renderer keeps MapLighting's own pass. Main thread only.
+# reproduced, not explained, on the same driver; the start ladder (StartLadder) is what catches it if it comes back. `--warm-up=on|off` after `--` forces it either way. The Compatibility renderer keeps MapLighting's own pass. Main thread only.
 #
 # The modes (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"). On the ThinkPad a cold start without the pass is one frame of 30 to 47 s; with
 # the pass and warm caches it is clean; with the pass, cold, and the blind hold the GPU hung on 2026-10-02 in the
@@ -87,11 +87,6 @@ extends Node3D
 #       it has grown by rendering_device/pipeline_cache/save_chunk_size_mb (0.25 in this project, read at every
 #       pipeline made: rendering_device.cpp:8643), so on a driver whose pipelines are 0.4 MB each nearly every one
 #       saves 130 MB and more. The flag is the chunk from the load's beginning until the start has settled.
-# The sentinel (always): a start that dies in or right after the pass (a hung GPU takes the program with it, and so
-# does a kill or a crash of anything else meanwhile) leaves PENDING behind; the next start finds it and counts it in
-# VERDICTS for that renderer, adapter and driver. One death is tried again; DEATHS_MOST in a row, with no cold pass
-# gone through between them, and the pass is off there until one of the three changes, RETRY_HOURS go by or
-# `--warm-up=on` forces a try (sentinel_start(), sentinel_passed()).
 
 ## The kinds shipped with the game, and those this machine's play met beyond them.
 const SHIPPED: String = "res://data/render/warm_kinds.json"
@@ -172,22 +167,7 @@ const PALETTE_FADE: String = "res://src/runtime/world/shaders/palette_fade.gdsha
 const SHADER_FOLDER: String = "res://src/runtime/world/shaders"
 const OUTDOORS: String = "outdoors"
 const UNDERGROUND: String = "underground"
-## The sentinel's files: PENDING stands while a pass that may hang the GPU runs and for SENTINEL_FRAMES after its view
-## is shown; VERDICTS has the devices (device_key()) a start died on, and those the pass went through on (OK_MOST).
-const PENDING: String = SafeStart.PENDING
-const VERDICTS: String = SafeStart.VERDICTS
 const SENTINEL_FRAMES: int = 120
-const STABLE_MS: int = 30000
-const STABLE_MOST_MS: int = 180000
-const OK_MOST: int = 8
-## How many starts in a row may die in or right after the pass on one device before it is off there. 2: the hang of
-## 2026-10-02 came 3 times of 3, so a second death straight after the first tells it from one kill or one crash of
-## something else, and every start more that is allowed to die is one more crash for the player.
-const DEATHS_MOST: int = 2
-## A device the pass is off on is tried again once this long after the last death was found (h): the game's shaders
-## change, and a fix to them is no new driver (the land's shader of 2026-11-20, FIX.572: off for good on the laptop
-## after two starts killed in its endless compile, FIX.581). A death of the try counts on and starts the wait again.
-const RETRY_HOURS: int = 24
 ## The pipeline cache's chunk on an Intel adapter while a start lasts (default_chunk()): what the round of 2026-10-07
 ## ran with. ANV's pipelines are about 0.4 MB each and the cache 135 to 168 MB there.
 const INTEL_CHUNK_MB: float = 64.0
@@ -272,13 +252,9 @@ var forced: String = ""
 var hold_default: Hold = Hold.BLIND
 var chunk_default: float = -1.0
 var _adopted: bool = false
-## The sentinel: its files; this device (device_key(); "" where there is none to watch: headless, a test) and what is
-## written of it into PENDING; what the start found (sentinel_start()).
-var pending_path: String = PENDING
-var verdicts_path: String = VERDICTS
+var ladder_path: String = StartLadder.RECORD
 var sentinel_key: String = ""
 var device_facts: Dictionary = {}
-var sentinel: Dictionary = {}
 
 var stage: Stage = Stage.OFF
 ## The kinds of this run, as read (shipped and recorded) and with those made of them (twins()).
@@ -381,11 +357,10 @@ var _plain_piece: Node3D = null
 var _released_frames: int = -1
 var _released_ms: int = 0
 var _counted: Dictionary[String, int] = {}
-var _pending_written: bool = false
+var _pass_entered: bool = false
 var _start_watched: bool = false
 var _start_open: bool = false
 var _settled_ms: int = -1
-var _sentinel_looked: bool = false
 ## The project's own chunk while `--pipeline-cache-chunk` holds another.
 var _chunk_raised: bool = false
 var _chunk_own: Variant = null
@@ -420,8 +395,7 @@ static func wanted() -> bool:
 
 ## Whether the warm-up runs, from the command line's word `forced` ("on", "off", "" for none), the stored setting
 ## `setting` (Game > Graphics…: "auto", "on", "off"; GraphicsSettings) and the renderer's and adapter's default
-## (default_on()): the command line wins, then a setting other than auto, then the default. The sentinel's own
-## "off" after deaths (sentinel_start()) still holds against the setting; only the command line overrides it.
+## (default_on()): the command line wins, then a setting other than auto, then the default.
 static func decided(forced: String, setting: String, default: bool) -> bool:
 	if forced in ["on", "off"]:
 		return forced == "on"
@@ -482,7 +456,7 @@ static func modes_by(arguments: PackedStringArray, hold_by_default: Hold = Hold.
 	modes["said"] = said
 	return modes
 
-## The modes in force as words, for the log and the sentinel's files.
+## The modes in force as words, for the log and the start record.
 func flags() -> String:
 	var words: PackedStringArray = ["warm-up=%s" % (forced if not forced.is_empty() else "default"),
 		"hold=%s" % HOLD_NAMES.find_key(hold), "pass=%s" % PASS_NAMES.find_key(pass_mode)]
@@ -503,120 +477,15 @@ func modes_default() -> bool:
 	return hold == hold_default and pass_mode == Pass.BACKGROUND and not free_early and twins_after \
 		and ((chunk_mb <= 0.0 and chunk_default <= 0.0) or is_equal_approx(chunk_mb, chunk_default))
 
-## What the start-up log's graphics step says of this start beyond its own (StartupMonitor.graphics_extra): the modes
-## where one is not the default's, and what the sentinel found.
 func graphics_extra() -> Dictionary:
 	var extra: Dictionary = {}
 	if not modes_default():
 		extra["warm_flags"] = flags()
-	if not str(sentinel.get("note", "")).is_empty():
-		extra["warm_sentinel"] = str(sentinel["note"])
 	return extra
 
-# --- The sentinel -------------------------------------------------------------------------------------------------
-
-## What tells one device from another for the sentinel: the renderer, the adapter by the vendor's and its own name,
-## and the driver (the API's version and the driver's own id of its pipeline cache, which changes with every build
-## of it).
 static func device_key(method: String, vendor: String, adapter: String, driver: String) -> String:
 	return "%s|%s|%s|%s" % [method, vendor, adapter, driver]
 
-static func write_verdicts(path: String, verdicts: Dictionary) -> void:
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file != null:
-		file.store_string(JSON.stringify({"version": 1, "ok": verdicts["ok"], "failed": verdicts["failed"]}, "\t") + "\n")
-
-## Writes PENDING: the device, the modes in force and when. On the disk before this returns.
-static func write_pending(path: String, key: String, facts: Dictionary, flags_in_force: String, now: String) -> void:
-	var entry: Dictionary = facts.duplicate()
-	entry["key"] = key
-	entry["flags"] = flags_in_force
-	entry["time"] = now
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file != null:
-		file.store_string(JSON.stringify(entry, "\t") + "\n")
-		file.close()
-
-static func remove_file(path: String) -> void:
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-
-## How many starts in a row died on the device `key`, by VERDICTS' `failed` (an entry without a count is one).
-static func deaths_of(failed: Dictionary, key: String) -> int:
-	if not failed.get(key) is Dictionary:
-		return 0
-	return maxi(1, int((failed[key] as Dictionary).get("deaths", 1)))
-
-static func sentinel_start(pending: String, verdicts_file: String, key: String, forced_word: String, now: String) -> Dictionary:
-	var verdicts: Dictionary = SafeStart.verdicts(verdicts_file)
-	var failed: Dictionary = verdicts["failed"]
-	var passed: Array = verdicts["ok"]
-	var found: Dictionary = {"allowed": true, "died": false, "deaths": 0, "recorded": false, "pending_wanted": false, "note": ""}
-	var dead: String = ""
-	if FileAccess.file_exists(pending):
-		var parsed: Variant = JsonFile.read(pending)
-		var left: Dictionary = parsed if parsed is Dictionary else {}
-		if bool(left.get("pass", true)):
-			dead = str(left.get("key", key))
-			failed[dead] = {"flags": str(left.get("flags", "")), "started": str(left.get("time", "")), "found": now,
-				"deaths": deaths_of(failed, dead) + 1}
-			passed.erase(dead)
-			write_verdicts(verdicts_file, verdicts)
-			found["died"] = true
-			found["note"] = "the last start (%s, %s) died in or right after the pass" % [str(left.get("time", "?")), str(left.get("flags", "?"))]
-		else:
-			found["note"] = "the last start (%s, %s) died before it settled, outside the pass" % [str(left.get("time", "?")), str(left.get("flags", "?"))]
-		remove_file(pending)
-	var deaths: int = deaths_of(failed, key)
-	found["deaths"] = deaths
-	found["recorded"] = deaths >= DEATHS_MOST
-	if bool(found["recorded"]):
-		if bool(found["died"]) and dead == key:
-			found["note"] += ", the %s in a row on this adapter and driver" % ordinal(deaths)
-		else:
-			found["note"] += ("; " if not str(found["note"]).is_empty() else "") + "%d starts in a row (the last %s, %s) died in or right after the pass on this adapter and driver" % [
-				deaths, str((failed[key] as Dictionary).get("started", "?")), str((failed[key] as Dictionary).get("flags", "?"))]
-		var last: int = int(Time.get_unix_time_from_datetime_string(str((failed[key] as Dictionary).get("found", ""))))
-		var at: int = int(Time.get_unix_time_from_datetime_string(now))
-		if forced_word == "on":
-			found["note"] += "; --warm-up=on runs it all the same"
-		elif last > 0 and at - last >= RETRY_HOURS * 3600:
-			found["note"] += "; tried again, %d h since the last (off again if this start dies too)" % ((at - last) / 3600)
-		else:
-			found["allowed"] = false
-			found["note"] += "; off until the adapter or its driver changes or %d h go by (--warm-up=on tries it now)" % RETRY_HOURS
-	elif bool(found["died"]):
-		if dead == key:
-			found["note"] += "; tried again (the %s in a row on this adapter and driver: off after %d)" % [ordinal(deaths), DEATHS_MOST]
-		else:
-			found["note"] += ", on another adapter or driver; it runs on this one"
-	found["pending_wanted"] = bool(found["allowed"]) and not key in passed
-	return found
-
-static func ordinal(count: int) -> String:
-	return "first" if count == 1 else "second" if count == 2 else "third" if count == 3 else "%dth" % count
-
-## The pass went through on the device `key` and its view has been shown for a while: PENDING goes, and VERDICTS has
-## the device as gone through. `was_cold`: whether its pipelines were compiled. Where starts had died on the device, a
-## cold pass gone through ends their row (the count is cleared, forced or not: it is the very thing that died); one
-## from the caches leaves the count and the device not yet "gone through", since no start with warm caches ever hung.
-static func sentinel_passed(pending: String, verdicts_file: String, key: String, was_cold: bool = true) -> void:
-	remove_file(pending)
-	var verdicts: Dictionary = SafeStart.verdicts(verdicts_file)
-	var passed: Array = verdicts["ok"]
-	var failed: Dictionary = verdicts["failed"]
-	if failed.has(key):
-		if not was_cold:
-			return
-		failed.erase(key)
-	elif key in passed:
-		return
-	if not key in passed:
-		passed.append(key)
-	verdicts["ok"] = passed.slice(maxi(0, passed.size() - OK_MOST))
-	write_verdicts(verdicts_file, verdicts)
-
-## This device, for the sentinel.
 func _read_device() -> void:
 	var device: RenderingDevice = RenderingServer.get_rendering_device()
 	var driver: String = RenderingServer.get_video_adapter_api_version()
@@ -626,71 +495,29 @@ func _read_device() -> void:
 		"adapter": RenderingServer.get_video_adapter_name(), "driver": driver}
 	sentinel_key = device_key(device_facts["method"], device_facts["vendor"], device_facts["adapter"], driver)
 
-## Looks at what the last starts left, once a run, and says what it found.
-func _look_at_sentinel() -> void:
-	if _sentinel_looked or sentinel_key.is_empty():
+func _enter_pass() -> void:
+	if _pass_entered or sentinel_key.is_empty():
 		return
-	_sentinel_looked = true
-	sentinel = sentinel_start(pending_path, verdicts_path, sentinel_key, forced, Time.get_datetime_string_from_system())
-	if not str(sentinel["note"]).is_empty():
-		print("Shader warm-up: %s." % sentinel["note"])
-
-func _write_pending() -> void:
-	if _pending_written or sentinel_key.is_empty():
-		return
-	_pending_written = true
-	write_pending(pending_path, sentinel_key, _pending_facts(true), flags(), Time.get_datetime_string_from_system())
-
-func _pending_facts(in_pass: bool) -> Dictionary:
-	var facts: Dictionary = device_facts.duplicate()
-	facts["pass"] = in_pass
-	facts["safe_step"] = SafeStart.held_step()
-	return facts
+	_pass_entered = true
+	StartLadder.enter(StartLadder.WARM_PASS, {"warm": StartLadder.WARM_FORCED if forced == "on"
+		else StartLadder.WARM_FULL if proven else StartLadder.WARM_HELD_LIGHT, "device": sentinel_key, "flags": flags()}, ladder_path)
 
 func _watch_start() -> void:
-	if _start_watched or sentinel_key.is_empty():
+	if _start_watched:
 		return
 	_start_watched = true
-	_start_open = true
-	_write_start_pending()
-
-func _write_start_pending() -> void:
-	write_pending(pending_path, sentinel_key, _pending_facts(false), flags(), Time.get_datetime_string_from_system())
-
-static func start_stable(settled_ms: int, now_ms: int, land_idle: bool) -> bool:
-	return settled_ms >= 0 and now_ms - settled_ms >= STABLE_MS and (land_idle or now_ms - settled_ms >= STABLE_MOST_MS)
+	_start_open = StartLadder.watching(ladder_path)
+	StartLadder.enter(StartLadder.WORLD_FRAME, {}, ladder_path)
 
 func start_settled(land_idle: bool, now_ms: int = Time.get_ticks_msec()) -> void:
 	if not _start_open:
 		return
 	if _settled_ms < 0:
 		_settled_ms = now_ms
-	if start_stable(_settled_ms, now_ms, land_idle):
-		start_clean()
-
-func start_clean() -> void:
-	if not _start_open:
-		return
-	_start_open = false
-	if not _pending_written:
-		remove_file(pending_path)
-
-func _fold_record() -> void:
-	if _sentinel_looked:
-		return
-	var key: String = str(SafeStart.record(pending_path).get("key", ""))
-	if key.is_empty():
-		return
-	_sentinel_looked = true
-	sentinel = sentinel_start(pending_path, verdicts_path, key, forced, Time.get_datetime_string_from_system())
-	if not str(sentinel["note"]).is_empty():
-		print("Shader warm-up: %s." % sentinel["note"])
-
-func _remove_pending() -> void:
-	if _pending_written or _start_open:
-		_pending_written = false
+		StartLadder.move(StartLadder.WORLD_FRAME, StartLadder.FIRST_MINUTE, ladder_path)
+	if StartLadder.stable(_settled_ms, now_ms, land_idle):
 		_start_open = false
-		remove_file(pending_path)
+		StartLadder.clean(ladder_path)
 
 # --- The pipeline cache's chunk -----------------------------------------------------------------------------------
 
@@ -796,7 +623,7 @@ func _exit_tree() -> void:
 		seal.step = PipelineCacheSeal.Step.IDLE
 		_end_seal_chunk()
 	restore_chunk()
-	_remove_pending()
+	StartLadder.closed(ladder_path)
 	if _wait != null:
 		_wait.finish()
 
@@ -1128,47 +955,38 @@ func forget(kind: Dictionary) -> void:
 	if recorded.size() != before and _dirty_since_ms < 0:
 		_dirty_since_ms = Time.get_ticks_msec()
 
-## Writes the record, if it has changed.
 func save_record() -> void:
 	if _dirty_since_ms < 0 or record_path.is_empty():
 		return
 	_dirty_since_ms = -1
-	var file := FileAccess.open(record_path, FileAccess.WRITE)
-	if file == null:
-		return
 	var lines: PackedStringArray = []
 	for kind: Dictionary in recorded:
 		lines.append("\t\t" + JSON.stringify({"m": kind["m"], "f": int(kind["f"]), "p": int(kind["p"]), "i": bool(kind["i"])}))
-	file.store_string("{\n\t\"version\": 1,\n\t\"kinds\": [\n%s\n\t]\n}\n" % ",\n".join(lines))
+	IoQueue.replace(record_path, "{\n\t\"version\": 1,\n\t\"kinds\": [\n%s\n\t]\n}\n" % ",\n".join(lines))
 
 # --- The pass -----------------------------------------------------------------------------------------------------
 
 func begin(force: bool = false) -> void:
 	if begun or not is_inside_tree():
 		return
+	_watch_start()
 	if not force:
-		if DisplayServer.get_name() == "headless":
-			return
-		if RenderPath.srgb_output():
-			_fold_record()
+		if DisplayServer.get_name() == "headless" or RenderPath.srgb_output():
 			return
 		if sentinel_key.is_empty():
 			_read_device()
-	_look_at_sentinel()
-	_watch_start()
-	if not force and not (wanted() and bool(sentinel.get("allowed", true))):
+	if not force and not wanted():
 		return
 	begun = true
 	if not modes_default():
 		print("Shader warm-up: %s." % flags())
-	if bool(sentinel.get("pending_wanted", false)):
-		_write_pending()
 	if known.is_empty():
 		read_kinds()
 	needs = read_needs(shipped_path)
 	if settings == null:
 		settings = live_settings(needs)
-	proven = not sentinel_key.is_empty() and sentinel_key in SafeStart.verdicts(verdicts_path)["ok"]
+	proven = StartLadder.proven(sentinel_key, ladder_path)
+	_enter_pass()
 	var taken: Array = take_twins()
 	var drawable: Array[Dictionary] = taken[0]
 	var made: Array[Dictionary] = taken[1]
@@ -1498,11 +1316,9 @@ func _after_release(frame_ms: float) -> void:
 		print("WARM released=%d t=%d frame_ms=%.0f %s" % [_released_frames, Time.get_ticks_msec() - _started_ms, frame_ms, " ".join(rose)])
 	if _released_frames >= maxi(SENTINEL_FRAMES, TRACE_AFTER_FRAMES):
 		_released_frames = -1
-		if _pending_written:
-			_pending_written = false
-			sentinel_passed(pending_path, verdicts_path, sentinel_key, cold)
-			if _start_open:
-				_write_start_pending()
+		if _pass_entered:
+			_pass_entered = false
+			StartLadder.warm_through(sentinel_key, cold, ladder_path)
 
 ## A line that must be in the log before what follows it hangs the GPU and takes the program along: print() where the
 ## project flushes every line (application/run/flush_stdout_on_print: debug builds do), else the error stream, which
@@ -1822,10 +1638,6 @@ func _end_set() -> void:
 	if pass_mode == Pass.PLAIN:
 		# Its pieces go with the set.
 		_free_view()
-	if cold:
-		# The sentinel: the frames that show a view after a cold pass are the ones that hung a GPU.
-		_write_pending()
-	# A view opened before the set was through (a load that did not wait) is not hidden after the fact.
 	if _view_opened:
 		_released()
 		stage = Stage.CLOSE

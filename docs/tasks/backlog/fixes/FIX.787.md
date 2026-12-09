@@ -61,3 +61,8 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: fix/hall-crowns-764
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## 2026-12-09: the new bake's ceilings_smoke reds are FIX.1019
+
+17 checks of ceilings_smoke are red on the first bake after the edges port (a read rise not drawn under a cap; rounds 34285
+and 37246: ceilings over openings onto nothing, 37349 with no ceiling). They are filed as FIX.1019, not here.

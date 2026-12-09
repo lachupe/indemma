@@ -1,6 +1,9 @@
 # Mountain surface textures (poc/mountain-surface, 2026-10-21; integrated on terrain/mountain-surface)
 
-Read by `src/runtime/world/shaders/mountain_surface.gdshaderinc` (the land's rock, scree and snow), Forward+ and Mobile only.
+The land reads only `snow_normal.png` from this pack (`mountain_rock.gdshaderinc`), Forward+ and Mobile only. Its rock and
+scree are the ground arrays' own `rock` and `scree` layers (`assets/ground/`, the same Rock030 and Gravel040 sets), since
+PERF.62: three texture inputs fewer in every land shader. The rock, scree and normal pictures below are still read by
+the ways' pieces, the rock masses and the cave stones' pack tool.
 
 | File | Made from | Channels |
 | --- | --- | --- |

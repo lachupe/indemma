@@ -77,6 +77,7 @@ func made_up() -> void:
 		"plain:test": {"rooms": ["20"], "front": "1 east", "origin": "hand", "display": "miniature"},
 		"hut:test": {"rooms": ["30"], "front": "1 south", "origin": "hand", "display": "miniature"},
 		"hand:test": {"rooms": ["40"], "front": "1 west", "origin": "hand", "display": "miniature", "icon": "tower"}}))
+	bake_made_up(map, overlay)
 	var north: int = MapPresentation.SIDES.find("north")
 	var east: int = MapPresentation.SIDES.find("east")
 	var south: int = MapPresentation.SIDES.find("south")

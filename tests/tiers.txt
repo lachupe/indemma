@@ -153,7 +153,8 @@ call_lightning_smoke fast
 xml_stream_smoke fast
 xp_floor_smoke fast
 session_live_smoke live
-layout_pipeline_smoke map own
+# parked 2026-12-09 (the user: "Disable, land", huntbake): its reference copy of the pipeline no longer matches the loader (the place_people meta, no bridge decks found, fingerprints differ); run by name once the copy follows the loader
+layout_pipeline_smoke parked
 material_library_smoke fast
 elven_roof_smoke fast
 watch_platform_smoke fast
@@ -354,7 +355,8 @@ upper_storey_town_smoke parked
 elostirion_roof_smoke map
 plain_roof_smoke fast
 # terrain_smoke: 388-600+ s under load (24,000 checks), 2026-10-04.
-terrain_smoke map timeout=1200
+# parked 2026-12-09 (the user: "Disable, land", huntbake): on the huntbake bake a river's bank does not take the slope or shade of the floor across its side (8556); its made-up checks are green; run by name when river banks change
+terrain_smoke parked
 room_materials_smoke fast
 masonry_rule_smoke fast
 wall_kits_smoke fast
@@ -389,7 +391,8 @@ catacomb_entrance_smoke map
 smial_roofs_smoke map
 readings_places_smoke map
 console_lines_smoke map
-sloping_runs_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): on the huntbake bake the rock at five rooms' edges stands off the edge's floor (37221, 38115, 41092); 13 of its 18 reds went with opening the map as the game does; run by name when cave floors change
+sloping_runs_smoke parked
 drawn_ground_smoke map
 lava_smoke map
 console_lines_smoke@drawn capture xvfb -- 
@@ -515,10 +518,13 @@ arrangement_size_smoke map
 big_places_smoke map
 building_fronts_smoke map
 body_scale_smoke map
-buildings_smoke map own
-ceilings_smoke map own
+# parked 2026-12-09 (the user: "Disable, land", huntbake): lid_fit_checks lays the map out with the bake's LayoutPipeline and draws it with the game's readers: door 18534's leaf reaches into its building's lid; its made-up checks are green; run by name when lids or door leaves change
+buildings_smoke parked
+# parked 2026-12-09 (the user: "Disable, land", huntbake): 17 real-map checks red on the huntbake bake (ceiling rises under their caps, ceilings over openings onto nothing round 34285 and 37246); its made-up maps are baked and green; run by name when ceilings or cave heights change
+ceilings_smoke parked
 character_sheet_smoke map
-containers_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): its matched check plants a hand prop in the live overlay's data; the game resolves baked looks only, so the prop is never built; run by name once a run-time edit reaches the drawn room
+containers_smoke parked
 context_menu_smoke map
 discovery_city_edges_smoke map
 discovery_smoke map
@@ -546,7 +552,8 @@ input_routing_smoke map
 instance_sea_smoke map
 inventory_smoke map
 lamp_spacing_smoke map
-lighting_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): its made-up maps are never baked and it edits its overlay between checks; the game reads baked skies and looks only (56 checks red on any bake); run by name once the fixtures are baked per step
+lighting_smoke parked
 # parked 2026-11-05 (the user): the map report tool on a made-up map, run by name when the report changes (FEAT.181)
 map_report_smoke parked
 maze_mist_smoke map
@@ -566,7 +573,8 @@ portal_icons_smoke map
 profiles_smoke map
 props_placed_smoke map
 props_seeding_smoke map
-props_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): its five made-up maps are never baked and it edits its overlay between checks; the game reads baked looks only (17 checks red on any bake); run by name once the fixtures are baked per step
+props_smoke parked
 rectangles_smoke map
 redhorn_pass_smoke map
 region_smoke map
@@ -596,7 +604,8 @@ under_bridge_smoke map
 variance_smoke map
 vertical_entrance_smoke map
 waterfalls_smoke map
-way_placement_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): GroundWays.plan() answers nothing for the map's ground ways (14975 up to 116235, 108025 up to 109181) and for the made-up pair 170/171 on the new bake; run by name when ground ways change
+way_placement_smoke parked
 ways_on_ground_smoke map
 ways_toward_smoke map
 way_looks_smoke map
@@ -625,7 +634,8 @@ protocol_frames_smoke fast
 session_gate_smoke fast
 session_readers_smoke fast
 edge_pieces_once_smoke map
-side_one_drawer_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): its check (l) calls EdgeWays.baked_current(), gone with the edges port (FIX.947's stamp); run by name once the check is rewritten
+side_one_drawer_smoke parked
 side_drawer_ratchet_smoke map
 plan_job_smoke fast
 way_builder_smoke fast
@@ -815,15 +825,16 @@ land_rings_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map own
+start_pick_smoke fast
 edge_faces_discovery_smoke fast
 side_run_facts_smoke fast
 side_run_facts_smoke fast
 cast_stance_smoke map own
 baked_fixture_smoke fast
-adapter_rule_smoke fast
 system_report_smoke fast
-safe_start_smoke fast
+start_ladder_smoke fast
 land_bake_plan_smoke fast
+detail_changed_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
 model_levels_smoke fast
@@ -836,5 +847,13 @@ fight_sounds_smoke map
 spell_shots_smoke map
 step_sounds_smoke map
 room_acoustics_smoke map
+wall_fade_cone_smoke fast
+main_thread_writes_smoke fast
+quick_buttons_smoke fast
+input_output_delay_smoke fast
 ui_sounds_smoke map
+place_bed_smoke fast
+mob_voices_smoke fast
+skill_sounds_smoke fast
+spell_touches_smoke fast
 way_kit_places_smoke map

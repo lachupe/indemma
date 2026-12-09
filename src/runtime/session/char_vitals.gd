@@ -120,8 +120,7 @@ func name_heard(name: String) -> void:
 		return
 	if _named and not character.is_empty() and name.to_lower() != character.to_lower():
 		vitals.erase("xp")
-		status.erase("level")
-		status.erase("next-level-xp")
+		status.clear()
 		level_floor_xp = -1.0
 		floor_exact = false
 		floor_from_mume = false

@@ -214,8 +214,10 @@ func build(pieces: SidePieces, tile: Vector2i, span: Vector2i, node: Node3D, dra
 		if one["role"] in ["kit_wall", "kit_plain"]:   # the wall's line at its foot: where the edge's walls fade (a plank door's plain wall too)
 			# At the foot, not the tile's level: a storey's tile stands a storey off its walls' floor (FEAT.67 S4 B2: a cellar's walls stood a storey
 			# under that level and looked too short on the screen to fade, Chamber.fades()).
-			var line: Array = lines.get(edge, [Vector3.ZERO, 0, basis.z.normalized()])
-			lines[edge] = [(line[0] as Vector3) + local, int(line[1]) + 1, line[2]]
+			var line: Array = lines.get(edge, [Vector3.ZERO, 0, basis.z.normalized(), basis.x.normalized(), INF, -INF])
+			var run: float = local.dot(line[3] as Vector3)
+			var half: float = float(one["w"]) * 0.5
+			lines[edge] = [(line[0] as Vector3) + local, int(line[1]) + 1, line[2], line[3], minf(float(line[4]), run - half), maxf(float(line[5]), run + half)]
 	var made := Vector2i.ZERO
 	for edge: String in by_edge:
 		var holder := Node3D.new()
@@ -226,8 +228,12 @@ func build(pieces: SidePieces, tile: Vector2i, span: Vector2i, node: Node3D, dra
 			holder.visible = inside_shows(holder, here)
 		if lines.has(edge):   # no wall's line (a palisade ring's posts and gate, S3.4 D2b): nothing to fade by
 			var line: Array = lines[edge]
-			holder.set_meta("plane_center", (line[0] as Vector3) / maxf(float(line[1]), 1.0))
+			var middle: Vector3 = (line[0] as Vector3) / maxf(float(line[1]), 1.0)
+			var run: Vector3 = line[3]
+			var foot: Vector3 = middle - run * middle.dot(run)
+			holder.set_meta("plane_center", middle)
 			holder.set_meta("plane_normal", line[2])
+			holder.set_meta("plane_span", [foot + run * float(line[4]), foot + run * float(line[5])])
 		for group: String in by_edge[edge]:
 			var row: Array = by_edge[edge][group]
 			var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
@@ -316,22 +322,23 @@ static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 		changed = changed or (n == 1 and faded) or (n <= 0 and not faded)
 	return changed
 
-## Fades the kit walls of the tiles `built` (SideDraw's) that stand between `camera` and `subject` (window space), as Chamber fades a room's
-## walls (Chamber.fades()); `transparent` the window's switch. Only edges within FADE_REACH of the subject are looked at, and those faded.
-static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transparent: bool, rooms: Dictionary = {}) -> bool:
+static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transparent: bool, rooms: Dictionary = {}, layout: MapLayout = null) -> bool:
 	var changed: bool = false
 	for tile: Variant in built:
 		var node: Node3D = built[tile]
 		if not node.visible:
 			continue
-		for holder: Node in node.get_children():
-			if not holder.has_meta("plane_center"):
+		for child: Node in node.get_children():
+			var holder := child as Node3D
+			if holder == null or not holder.has_meta("plane_span"):
 				continue
-			var at: Vector3 = (holder as Node3D).to_global(holder.get_meta("plane_center"))
+			var at: Vector3 = holder.to_global(holder.get_meta("plane_center"))
 			var was: bool = bool(holder.get_meta("faded", false))
 			var faded: bool = false
-			if (holder as Node3D).visible and Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:   # a hidden inside-only wall never fades
-				faded = Chamber.fades(camera, at, holder.get_meta("plane_normal"), subject, transparent)
+			if holder.visible and Vector2(at.x - subject.x, at.z - subject.z).length() <= FADE_REACH:
+				var span: Array = holder.get_meta("plane_span")
+				faded = Chamber.fades(camera, holder.to_global(span[0]), holder.to_global(span[1]), holder.get_meta("plane_normal"), subject,
+					transparent, drawn_scale(holder, layout))
 			if faded == was:
 				continue
 			holder.set_meta("faded", faded)
@@ -339,8 +346,20 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 			for layer: Node in holder.get_children():
 				var mesh := layer as GeometryInstance3D
 				if mesh != null and mesh.has_meta("fades_over"):
-					continue   # a gate tower fades only round the body inside it (fade_over()), never as a wall between camera and body
+					continue
 				var opaque: Material = Chamber.opaque_of(mesh) if mesh != null else null
 				if opaque != null:
 					mesh.material_override = Chamber.translucent_copy(opaque) if faded else opaque
 	return changed
+
+static func drawn_scale(holder: Node3D, layout: MapLayout) -> float:
+	if holder.has_meta("drawn_scale"):
+		return float(holder.get_meta("drawn_scale"))
+	if layout == null:
+		return 1.0
+	var scale: float = 1.0
+	for id: String in holder.get_meta("rooms", PackedStringArray()):
+		if layout.rooms.has(id):
+			scale = minf(scale, MapLayout.room_scale(layout, id))
+	holder.set_meta("drawn_scale", scale)
+	return scale

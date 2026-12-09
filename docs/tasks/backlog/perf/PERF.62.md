@@ -85,3 +85,17 @@ twice by the Bake reshaping session's Fable: `<storage>/bake-model/switch/LAND-1
 Validation: `tests/test_shader_inputs.py`, `tests/test_land_placer_reach.py`, `tests/test_cover_codecs.py`;
 `shader_compile_smoke` parsed headless and drawn on Forward+ (Compatibility and Mobile drawn runs: see the hand-over).
 Blockers / unverified: lands after PERF.15; the bake pieces wait for `feat/edges-python-main`.
+
+### Slice 2 (2026-12-09, branch `perf/62-rock-from-ground-array`, cut from main)
+
+Implemented: the land's rock and scree are read from the ground arrays' own `rock` and `scree` layers (12 and 13: the
+same Rock030 and Gravel040 sets as the mountain pack's pictures), so `ms_rock_map`, `ms_normal_map` and `ms_scree_map`
+are no longer inputs of any land shader. `rock_parallax_layer()` takes the turn the land's rock uses. Sampled variants
+22 -> 20 on Vulkan; full land and producer 29 -> 26. No asset, table or bake input changes.
+Look: the same pictures through the arrays' lossy WebP sources and, for the scree, a 1024 layer in place of the 512
+picture (a notch sharper very close). The mountain's pictures now need the ground pack too (one switch,
+`mountain_surface_on`).
+Next on this route: the snow into the arrays' spare layer (a pack rebuild and a table row, so it rides with a bake),
+then the far levels from the bake.
+Validation: `tests/test_shader_inputs.py` (ceilings lowered), `shader_compile_smoke` drawn on Forward+, Compatibility
+and Mobile: see the hand-over.

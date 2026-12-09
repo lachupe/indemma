@@ -5,10 +5,9 @@
 #define MOUNTAIN_SURFACE
 
 #include "res://src/runtime/world/shaders/rock_parallax.gdshaderinc"
+#include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
 
 uniform bool mountain_surface_on = false;
-uniform sampler2D ms_rock_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
-uniform sampler2D ms_normal_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2D ms_snow_map : filter_linear_mipmap, repeat_enable, hint_default_white;
 
 const float MS_ROCK_TILE = 13.0;
@@ -147,12 +146,12 @@ vec4 ms_rock_triplanar(vec3 p, vec3 n, vec3 proj, vec3 dpdx, vec3 dpdy, float ti
 	float sum = max(w1 + w2, 1e-6);
 	w1 /= sum;
 	w2 /= sum;
-	vec4 c = textureGrad(ms_rock_map, uvs[first], dxs[first], dys[first]) * w1
-		+ textureGrad(ms_rock_map, uvs[second], dxs[second], dys[second]) * w2;
+	vec4 c = textureGrad(gs_albedo_map, vec3(uvs[first], float(GS_ROCK)), dxs[first], dys[first]) * w1
+		+ textureGrad(gs_albedo_map, vec3(uvs[second], float(GS_ROCK)), dxs[second], dys[second]) * w2;
 	vec3 lean = vec3(0.0);
 	if (bump > 0.0) {
-		vec2 s1 = ms_unpack(textureGrad(ms_normal_map, uvs[first], dxs[first], dys[first]).rg, MS_ROCK_BUMP).xy;
-		vec2 s2 = ms_unpack(textureGrad(ms_normal_map, uvs[second], dxs[second], dys[second]).rg, MS_ROCK_BUMP).xy;
+		vec2 s1 = ms_unpack(textureGrad(gs_normal_map, vec3(uvs[first], float(GS_ROCK)), dxs[first], dys[first]).rg, MS_ROCK_BUMP).xy;
+		vec2 s2 = ms_unpack(textureGrad(gs_normal_map, vec3(uvs[second], float(GS_ROCK)), dxs[second], dys[second]).rg, MS_ROCK_BUMP).xy;
 		lean = (ms_bump(s1, along_u[first], up_v[first], turn) * w1 + ms_bump(s2, along_u[second], up_v[second], turn) * w2) * bump;
 	}
 	bumped = normalize(n + lean);
@@ -208,7 +207,7 @@ MountainPoint mountain_rock_point(vec2 xz, float h, vec3 normal, float country, 
 	relief_on = ground_fine_on;
 #endif
 #endif
-	vec3 seen = rock_parallax(p, proj, (eye - world_at) / max(rock_away, 0.001), ms_rock_map, MS_ROCK_TILE, MS_ROCK_RELIEF, vec2(0.906, 0.423), true,
+	vec3 seen = rock_parallax_layer(p, proj, (eye - world_at) / max(rock_away, 0.001), gs_albedo_map, float(GS_ROCK), MS_ROCK_TILE, MS_ROCK_RELIEF, vec2(0.906, 0.423), true,
 		relief_on ? rock_parallax_share(rock_away) : 0.0, relief_on ? rock_parallax_steps(rock_away) : 0);
 	vec4 rock_fine = ms_rock_triplanar(seen, n, proj, dpdx, dpdy, MS_ROCK_TILE, vec2(0.906, 0.423), vec2(0.0), bump_near, fine_normal);
 	vec4 rock_broad = ms_rock_triplanar(seen, n, proj, dpdx, dpdy, MS_ROCK_TILE_BROAD, vec2(0.5, 0.866), vec2(0.31, 0.47), bump_near,

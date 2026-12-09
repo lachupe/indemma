@@ -1,19 +1,7 @@
 class_name RendererChoice
 extends RefCounted
 
-# Which renderer the game starts with (docs/renderer-choice.md): Mobile on an integrated GPU, Forward+ on a discrete
-# one, or what the player fixed under Game > Renderer. Measured on an Intel iGPU (archive: perf/igpu-2026-09-30.md (git tag docs-archive-2026-10-21)),
-# Mobile drew the same scene at about half of Forward+'s GPU time.
-#
-# The engine picks its rendering method before any script runs, so the choice is written for the next start:
-# project.godot names `user://renderer.cfg` as its project_settings_override, which ProjectSettings reads after
-# project.godot, and a start that finds the wrong method running writes the file and starts again (once). A
-# --rendering-method on the command line still wins, and so does the OpenGL 3 fallback where Vulkan is missing.
-# Under Compatibility the adapter's type is unknown (DEVICE_TYPE_OTHER), so nothing is decided there.
-
 const CFG: String = "user://renderer.cfg"
-## Where run.sh moves CFG when the start again with it died within 10 s.
-const FAILED: String = "user://renderer.cfg.failed"
 const METHODS: Array[String] = ["forward_plus", "mobile", "gl_compatibility"]
 ## The saved setting's values (the user settings' "renderer"), as Game > Renderer lists them.
 const CHOICES: Array[String] = ["auto", "forward_plus", "mobile", "gl_compatibility"]
@@ -29,17 +17,10 @@ const RESTARTED_ARG: String = "--renderer-restarted"
 ## What this start decided, in words, for the StartupMonitor's renderer row: "" until decide() ran.
 static var reason: String = ""
 
-## The method `choice` wants on an adapter of type `adapter` (RenderingDevice.DeviceType): a fixed choice as it
-## is; "auto" gives Mobile on an integrated GPU (or a CPU device) and Forward+ on anything else, and nothing ("")
-## where the adapter is unknown (Compatibility reports DEVICE_TYPE_OTHER).
-static func wanted(choice: String, adapter: int) -> String:
+static func wanted(choice: String, seen: Dictionary) -> String:
 	if choice in METHODS:
 		return choice
-	if adapter == RenderingDevice.DEVICE_TYPE_OTHER:
-		return ""
-	if adapter in [RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU, RenderingDevice.DEVICE_TYPE_CPU]:
-		return "mobile"
-	return "forward_plus"
+	return str(StartPick.automatic(seen)["renderer"])
 
 ## Whether to write `want` and start again: something is wanted, it is not what runs, what runs is what the project
 ## settings asked for (otherwise the command line or the OpenGL fallback decided, and a restart would change
@@ -289,29 +270,23 @@ static func _split_nul(bytes: PackedByteArray) -> PackedStringArray:
 			start = index + 1
 	return out
 
-## The start's decision for `choice` (the saved setting): the method to restart with, or "" to go on. Writes the
-## override file (`path`, CFG but in the tests) before it says to restart; a file that cannot be written means no
-## restart. Sets `reason`.
-static func decide(choice: String, path: String = CFG) -> String:
-	var adapter: int = RenderingServer.get_video_adapter_type()
+static func decide(choice: String, path: String = CFG, origin: String = "") -> String:
 	var running: String = RenderingServer.get_current_rendering_method()
 	var configured: String = str(ProjectSettings.get_setting_with_override("rendering/renderer/rendering_method"))
-	var want: String = wanted(choice, adapter)
+	var seen: Dictionary = StartPick.this_machine()
+	var want: String = wanted(choice, seen)
 	var is_pinned: bool = pinned()
 	reason = "%s on %s, %s" % [name_of(running), adapter_words(),
-		"chosen under Game > Renderer" if choice in METHODS else "automatic"]
+		origin if not origin.is_empty() else "chosen under Game > Renderer" if choice in METHODS else "automatic"]
 	if want == "":
 		reason += " (the adapter's type is unknown under Compatibility: nothing decided)"
 	elif want != running:
 		reason += " (%s wanted; %s)" % [name_of(want), "pinned on the command line" if is_pinned
 			else "restarted once already" if restarted() else "the OpenGL fallback decided" if running != configured
 			else "restarting"]
+	elif not choice in METHODS:
+		reason += " (%s)" % StartPick.words(StartPick.automatic(seen))
 	if not needs_restart(want, running, configured, restarted(), is_pinned):
-		return ""
-	# run.sh moves the file aside when the start it asked for died at once: Auto does not ask for that method again.
-	if choice == "auto" and configured_in(path + ".failed") == want:
-		reason = "%s on %s, automatic (%s died at its last start: %s)" % [name_of(running), adapter_words(),
-			name_of(want), path + ".failed"]
 		return ""
 	if not write(want, path):
 		reason += "; %s could not be written" % path
@@ -353,26 +328,20 @@ static func restart_arguments(whole: PackedStringArray, engine: PackedStringArra
 	arguments.append(RESTARTED_ARG)
 	return arguments
 
-## Game > Graphics…, its renderer: remembers `choice` for the next start. A fixed method is written as it is; Auto writes what this
-## adapter wants, or takes the file away where the adapter is unknown, so that the next start decides. Returns the
-## line to show.
 static func choose(choice: String) -> String:
-	var method: String = wanted(choice, RenderingServer.get_video_adapter_type())
-	if choice == "auto" and configured_in(FAILED) == method:
-		method = ""
+	var method: String = wanted(choice, StartPick.this_machine())
 	if method.is_empty():
 		forget()
 	elif not write(method):
 		return "Could not write %s" % CFG
 	var running: String = RenderingServer.get_current_rendering_method()
-	if (method if not method.is_empty() else "forward_plus") == running: # without the file, the project's Forward+
+	if (method if not method.is_empty() else "forward_plus") == running:
 		return "Renderer: %s (%s now)" % [NAMES.get(choice, choice), name_of(running)]
 	return "Renderer: %s. Applies on restart" % NAMES.get(choice, choice)
 
 static func name_of(method: String) -> String:
 	return NAMES.get(method, method)
 
-## The adapter, as the StartupMonitor's row says it.
 static func adapter_words() -> String:
 	var adapter_name: String = RenderingServer.get_video_adapter_name()
 	var kind: String = SystemReport.adapter_kind()
@@ -385,12 +354,17 @@ static func adapter_line(choice: String) -> String:
 	for key: String in SystemReport.SHADER_LIMITS:
 		limits.append("%s=%s" % [key, all.get(key, SystemReport.UNKNOWN)])
 	limits.append("%d limits in all, in the bug report" % all.size())
-	var wanted_method: String = wanted(choice, RenderingServer.get_video_adapter_type())
-	return "Indemma graphics: adapter \"%s\" (vendor \"%s\", %s), driver %s %s, API %s, %s/%s, video memory used %s MB; %s; judged by RendererChoice on: %s, choice %s wants %s." % [
+	var seen: Dictionary = StartPick.this_machine()
+	var wanted_method: String = wanted(choice, seen)
+	var row: String = StartPick.words(StartPick.automatic(seen))
+	var card: String = "Indemma graphics: adapter \"%s\" (vendor \"%s\", %s), driver %s %s, API %s, %s/%s, video memory used %s MB; %s"
+	var judged: String = "; judged by StartPick on: %s, %d MB of memory, %s; the table gives %s; choice %s wants %s."
+	return (card + judged) % [
 		graphics.get("adapter", ""), graphics.get("vendor", ""), graphics.get("adapter_type", ""),
 		graphics.get("driver", ""), graphics.get("driver_version", ""), graphics.get("api_version", ""),
 		graphics.get("rendering_driver", ""), graphics.get("rendering_method", ""),
-		graphics.get("video_mem_used_mb", SystemReport.UNKNOWN), ", ".join(limits), adapter_words(), choice,
+		graphics.get("video_mem_used_mb", SystemReport.UNKNOWN), ", ".join(limits), adapter_words(), int(seen["ram_mb"]),
+		str(seen["os"]), row if not row.is_empty() else "nothing", choice,
 		wanted_method if not wanted_method.is_empty() else "nothing"]
 
 ## The StartupMonitor's renderer row: {label, note}.
@@ -414,9 +388,10 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		RenderScale.choose(host.get_viewport(), flagged)
 	if not bool(host.get("persist_settings")) or DisplayServer.get_name() == "headless" or OS.has_feature("web"):
 		return false
-	choice = AdapterRule.settle(choice, RenderingServer.get_video_adapter_name(), OS.get_name(),
-		wanted("auto", RenderingServer.get_video_adapter_type()))
-	var safe: Dictionary = SafeStart.settle(choice, SafeStart.record())
+	var saved: String = choice
+	choice = StartPick.settle(choice, StartPick.this_machine())
+	var seen: Dictionary = StartLadder.here()
+	var safe: Dictionary = StartLadder.settle(choice, seen)
 	choice = str(safe["choice"])
 	var safe_words: String = str(safe["note"])
 	if not safe_words.is_empty():
@@ -426,13 +401,16 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		Engine.max_fps = settle_fps(RenderingServer.get_video_adapter_type())
 	if flagged <= 0.0:
 		RenderScale.choose(host.get_viewport(), settle_scale(RenderingServer.get_video_adapter_type()))
-	var method: String = decide(choice)
+	var method: String = decide(choice, CFG, HELD if saved == "auto" and choice in METHODS else "")
 	if method.is_empty():
+		StartLadder.watch(seen)
 		if restarted():
 			print(started_again_notice(RenderingServer.get_current_rendering_method()))
 		if not safe_words.is_empty():
+			reason += "; " + safe_words.trim_prefix("Indemma: ")
 			host.call("flash", safe_words)
 		return false
+	StartLadder.begin(StartLadder.RENDERER, StartLadder.BY_RESTART, seen, CFG, StartLadder.RECORD, method)
 	var words: String = restart_notice(method, adapter_words())
 	print(words)
 	host.call("flash", words)
@@ -440,8 +418,8 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 	restart_soon(host.get_tree(), NOTICE_SECONDS)
 	return true
 
-## How long the notice stands before the game quits for the restart.
 const NOTICE_SECONDS: float = 1.5
+const HELD: String = "held from the first start's pick or the start ladder"
 
 ## What the game says before it quits to start again on `method`: what happens, why, and that it happens once.
 static func restart_notice(method: String, adapter: String) -> String:

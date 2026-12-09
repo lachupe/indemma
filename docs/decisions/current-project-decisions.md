@@ -180,7 +180,7 @@ ADRs: [0012](../adr/0012-muted-tolkien-art.md), [0003](../adr/0003-no-straight-l
   shown in the room info panel instead. The one exception: the large map (M) may
   cover it (the user, 2026-11-12, FIX.451).
 - HUD v1 round 3 assigns F1–F12 to the twelve skill/spell cells by default. Older
-  direct-combat bindings belong to the classic key preset, not the current default.
+  direct-combat bindings belong to the shipped include file `keys-classic`, not the current default.
 - Mobile is the automatic renderer on integrated GPUs, Forward+ on discrete GPUs;
   Compatibility remains a fallback and the web renderer, but is not a target (the user, 2026-11-01: "we want the
   best and quickest results on normal systems"): a feature that does not work on it gets a switch to disable it and
@@ -193,7 +193,7 @@ Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-e
 [miniature discovery regression](../../tests/miniature_ground_smoke.gd),
 [DiscoveryPolicy](../../src/runtime/profile/discovery_policy.gd),
 [archived asset choices A.12](../history/todo-before-2026-10-12.md#a-assets-and-licences),
-[current key defaults](../../data/profiles/default/bindings.txt),
+[current key defaults](../../data/config/system/keys.txt),
 [renderer decisions](../renderer-choice.md#render-resolution-2026-10-11).
 
 ## MUME boundary and durable state

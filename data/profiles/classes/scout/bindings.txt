@@ -1,4 +1,0 @@
-# Class starter: scout, copied once into a new scout profile's own bindings file; never overwritten.
-# Source: The powwow files thief and tauriel (F2 shoot target, F3 backstab; the F keys are the action bar's cells now, so they sit on Alt+Y and Alt+X) and the old class seed scout.json.
-#bind Alt+Y=shoot $target
-#bind Alt+X=backstab $target

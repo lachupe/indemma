@@ -54,3 +54,45 @@ Implemented: nothing yet
 Validation: none
 Next action: refine the place list and its reading with the user's sound plan in FEAT.454
 Blockers / unverified: FEAT.530 beds must be in place first
+
+## Built, slice 1 (2026-12-09, branch feat/place-ambience-564)
+
+- Ten place beds, `place.*` in the catalogue, files `assets/sounds/places/` (layered CC0 loops of 20-40 s, -32 LUFS):
+  street, inn, shop, smithy, kitchen, camp (a lit fire), temple, pen (prison, slave pen), den, nest (hive).
+- Which room: `places` in data/audio/room_sounds.json.gz, written by tools/readings_sound.py `place_of` from the
+  reading's place kind and the words of the room's name: 797 rooms (street 290, den 140, inn 84, shop 78, kitchen 56,
+  pen 47, temple 45, smithy 26, camp 23, nest 8).
+- Runtime: PlaceBed.heard (fact sound.place_bed): the room's own place whole, a place one known exit away at three
+  tenths; BedPlayer's Place layer on the Ambience bus, 3 s fade, glides between the two shares; `night_db` makes
+  street, inn, shop, smithy and kitchen quieter in the dark.
+- Fable's decisions (the user away): a place the name or reading calls abandoned, ruined, old or forsaken is silent;
+  a bare "Pen" (pig, warg) is no prison; spider lairs get no growls; a camp sounds only where a prop is a lit fire;
+  the faint forge and tavern points that every smithy and inn got from its kind are gone (the bed is that sound now),
+  the forge point where the room's words name a forge stays.
+- Files were chosen by their authors' descriptions and by measurement, not heard by Fable; the user's listen:
+  https://claude.ai/artifact/VyGLHuhUg5A9SpWTRD6krd
+- Left: stables (no CC0 horse snorts found), an organ or sung chant for temples (now low voices), a true bee swarm
+  (now flies), guild halls, barracks, docks, graveyards; MUME shop and guild flags as a second source of the kind;
+  a place bed heard through a closed door as loudly as through an open one.
+
+- The user's listen, 2026-12-09 (verbatim): "street is probably too crowded / inn may be ok / temples is too much singing.
+  most temples we are ever in are broken, ruined etc. No singing. Ambient sounds should be a bit more subtle / pen too /
+  den is okay i guess / nest - too much noise, too loud". Done: the street's murmur is far and thin under steps, a door
+  and a creak; the temple is a hollow draught with no voices; the pen is tired breath and two chains, no groan; the nest
+  is two low fly loops; every place bed plays 3 to 10 dB lower (gain_db in the catalogue: nest -10, temple -8, pen -7,
+  street -6, the rest -3 or -4).
+
+### Merge with the group points (2026-12-09)
+
+After the merge with the bake package the room sounds table holds group points and places side by side. No group row
+changed: the groups still name a tavern or a forge where their words do (pt.tavern 33, pt.forge 8), and those points
+play on top of a place bed. The user on the group sounds, 2026-12-09 (to the Tools session): "Yours sound more
+unportant, they probably have to come in top".
+
+What is gone is the per-room point a room got for being an inn or a smithy by its kind (89 rows: pt.tavern 76, pt.forge
+13): the place bed is that sound now. 72 of those rooms carry the bed; 17 carry none, nearly all of them left places
+(Ruined Inn, Abandoned Tavern, Forsaken Inn, Ruined Smithy, Abandoned Forge), which are silent on purpose.
+
+The user gave the group points to this track, 2026-12-09 (to the Tools session): "Hand this dats and wish to sound
+session". Owned here from now on: GROUPS, group_points(), the group loop of table() in tools/readings_sound.py and the
+rows they write; the Tools session keeps the input (the group readings) and says first if its shape changes.

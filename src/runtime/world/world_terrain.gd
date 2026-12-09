@@ -9,9 +9,6 @@ const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const Ring0TilesScript = preload("res://src/runtime/world/ring0_tiles.gd")
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 const MOUNTAIN_MAPS: Dictionary[String, String] = {
-	"ms_rock_map": "res://assets/mountain/rock_albedo_height.png",
-	"ms_scree_map": "res://assets/mountain/scree_albedo_height.png",
-	"ms_normal_map": "res://assets/mountain/mountain_normals.png",
 	"ms_snow_map": "res://assets/mountain/snow_normal.png",
 }
 const GROUND_MAPS: Dictionary[String, String] = {
@@ -334,7 +331,7 @@ func build_rings() -> void:
 		material.set_shader_parameter("skirt_depth", SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST))
 		material.set_shader_parameter("split_on", index == 0)
 		material.set_shader_parameter("ring0_step", spacing / float(_ring0_sub))
-		material.set_shader_parameter("mountain_surface_on", not mountain_maps.is_empty())
+		material.set_shader_parameter("mountain_surface_on", not mountain_maps.is_empty() and not ground_maps.is_empty())
 		for parameter: String in mountain_maps:
 			material.set_shader_parameter(parameter, mountain_maps[parameter])
 		material.set_shader_parameter("ground_surface_on", not ground_maps.is_empty())

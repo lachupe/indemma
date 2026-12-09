@@ -42,6 +42,8 @@ const int GS_MUD_LAYER = 8;
 const int GS_SAND = 9;
 const int GS_HEATH = 10;
 const int GS_STONY = 11;
+const int GS_ROCK = 12;
+const int GS_SCREE = 13;
 const float GS_CHROMA[28] = float[](0.2, 0.3, 0.3, 0.3, 0.35, 0.2, 0.35, 0.3, 0.3, 0.4, 0.3, 0.3,
 	0.55, 0.55, 0.65, 0.65, 0.55, 0.6, 0.55, 0.6, 0.6, 0.65, 0.55, 0.7, 0.65, 0.55, 0.7, 0.0);
 const float GS_BUMP[28] = float[](0.55, 0.55, 0.55, 0.6, 0.8, 0.8, 0.7, 0.8, 0.6, 0.5, 0.6, 0.85,

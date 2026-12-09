@@ -116,8 +116,7 @@ static func arrays(mesh: Mesh, surface: int) -> Array:
 	FrameBudget.begin(&"gpu.readback")
 	var read: Array = mesh.surface_get_arrays(surface)
 	FrameBudget.end(&"gpu.readback")
-	keep(mesh, surface, read)
-	_to_disk(mesh, surface, read)
+	_to_disk(mesh, surface, keep(mesh, surface, read))
 	return read
 
 ## Surface `surface` of an imported model's mesh read from its imported file on the CPU (ImportedSource), counted
@@ -137,8 +136,7 @@ static func _from_source(mesh: Mesh, surface: int) -> Array:
 		if not _fits(decoded, mesh, at):
 			continue
 		decoded_count += 1
-		keep(mesh, at, decoded)
-		_to_disk(mesh, at, decoded)
+		_to_disk(mesh, at, keep(mesh, at, decoded))
 		if at == surface:
 			wanted = decoded
 	FrameBudget.end(&"readback.source")
@@ -280,8 +278,8 @@ static func _disk_file(mesh: Mesh, surface: int) -> String:
 		return ""
 	return "%s/%s-%d.bin" % [DISK_DIR, source_path(mesh).md5_text(), surface]
 
-static func _source_time(mesh: Mesh) -> int:
-	return FileAccess.get_modified_time(source_path(mesh).get_slice("::", 0))
+static func _source_time(source: String) -> int:
+	return FileAccess.get_modified_time(source.get_slice("::", 0))
 
 const FROM: StringName = &"gpu_readback_from"
 static func source_path(mesh: Mesh) -> String:
@@ -299,29 +297,29 @@ static func _from_disk(mesh: Mesh, surface: int) -> Array:
 		return []
 	var fields: Array = record
 	if fields.size() != 4 or fields[0] != DISK_VERSION or fields[1] != source_path(mesh) \
-			or TypedRead.int_val(fields[2]) != _source_time(mesh) or not fields[3] is Array:
+			or TypedRead.int_val(fields[2]) != _source_time(source_path(mesh)) or not fields[3] is Array:
 		return []
 	var stored: Array = fields[3]
 	if not _fits(stored, mesh, surface):
 		return []
 	return stored
 
-static func _to_disk(mesh: Mesh, surface: int, read: Array) -> void:
+static func _to_disk(mesh: Mesh, surface: int, kept_arrays: Array) -> void:
 	var path: String = _disk_file(mesh, surface)
-	if path.is_empty() or not _fits(read, mesh, surface):
+	if path.is_empty() or not _fits(kept_arrays, mesh, surface):
 		return
+	IoQueue.in_order(_write_disk.bind(path, source_path(mesh), kept_arrays))
+
+static func _write_disk(path: String, source: String, kept_arrays: Array) -> void:
 	DirAccess.make_dir_recursive_absolute(DISK_DIR)
-	# Written aside and renamed, so that a reader (another thread, the next run) never finds half a file.
 	var aside: String = "%s.%d.part" % [path, Threads.current()]
 	var file := FileAccess.open(aside, FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_var([DISK_VERSION, source_path(mesh), _source_time(mesh), read])
+	file.store_var([DISK_VERSION, source, _source_time(source), kept_arrays])
 	file.close()
 	DirAccess.rename_absolute(aside, path)
 
-## The picture of `texture`: read back from the GPU the first time (counted, named "gpu.readback") and kept on the
-## texture (IMAGE), a copy each call, since callers decompress theirs. A kit's colour sheet is shared by many pieces.
 const IMAGE: StringName = &"gpu_readback_image"
 static func image(texture: Texture2D) -> Image:
 	var held: Variant = texture.get_meta(IMAGE) if texture.has_meta(IMAGE) else null
@@ -376,14 +374,15 @@ static func add_surface(mesh: ArrayMesh, primitive: Mesh.PrimitiveType, arrays: 
 		levels.append(lods.duplicate(true))
 		mesh.set_meta(WHOLE, levels)
 
-## Keeps `arrays` as surface `surface` of `mesh` (made elsewhere from them, or read back).
-static func keep(mesh: Mesh, surface: int, arrays: Array) -> void:
+static func keep(mesh: Mesh, surface: int, arrays: Array) -> Array:
 	var kept: Array = mesh.get_meta(KEPT) if mesh.has_meta(KEPT) else []
 	if kept.size() <= surface:
 		kept.resize(surface + 1)
-	kept[surface] = arrays.duplicate(true)
+	var mine: Array = arrays.duplicate(true)
+	kept[surface] = mine
 	mesh.set_meta(KEPT, kept)
 	_forget(mesh, surface)
+	return mine
 
 ## Whether `mesh`'s surface `surface` reads without the GPU.
 static func kept(mesh: Mesh, surface: int = 0) -> bool:
