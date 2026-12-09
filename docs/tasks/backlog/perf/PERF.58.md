@@ -32,9 +32,22 @@ Arch ledger 2026-12-06 (ground_model_smoke): world 5.3 GB, sweeps +0.9 to 6.2, t
 
 ## Handoff / resume
 
-Updated: 2026-12-06
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: after PERF.57's number and PERF.2's trim call
-Blockers / unverified: the coordinator's go on the price (PERF.57 first)
+Updated: 2026-12-09
+Commit: branch perf/58-59-map-tests
+Implemented: layout_pipeline_smoke and found_equivalence_smoke hold one world at a time where the check allows (each comparison in
+a function of its own, so its worlds are freed when it returns; found_equivalence guards the shipped load before the hand's
+compare and drops the stored load before the guarded one). Every test Godot runs with glibc's MALLOC_MMAP_THRESHOLD_ fixed at
+128 KB (tests/run_all.sh), so a freed world's large tables go back to the system instead of staying in the heap.
+Validation: layout_pipeline_smoke run alone, 2026-12-09: the same 43 checks, the same three red (red on that night's tree before
+this branch: the catalogue metas, the bridges, the reference's fingerprint); its slot-log peak 10363 MB before, 7651 MB after.
+found_equivalence_smoke: no failed check up to its last load, then cut off at the 600 s limit (peak 9837 MB; 12048-12175 MB
+on 2026-12-06): on that night's tree one LayoutPipeline.commit() takes about a minute and the test makes seven.
+Next action: none here. ground_model_smoke, local_spaces_smoke and map_smoke load through the explorer; their memory is PERF.81's.
+Blockers / unverified: found_equivalence_smoke's last check (the guarded placements) did not run to its end.
+
+## Outcome 2026-12-09
+
+Premises that moved: adopt_overlay_smoke is gone; found_equivalence_smoke and ground_model_smoke are nightly;
+ground_model_smoke no longer re-lays (the game lays nothing out, ADR 0266). PERF.2's malloc_trim engine call is not in the tree
+and GDScript cannot reach it, so the heap is given back by the allocator's own rule (the fixed threshold above) and by the
+shared runner's restart past its memory cap. What takes a map test to 9-10 GB now is the game's read of the baked layout: PERF.81.
