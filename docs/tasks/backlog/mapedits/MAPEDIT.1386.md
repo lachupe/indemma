@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1386"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "41b49dd74448d8530cd674a5a80dbf17"
 requested_at: "2026-12-08T21:18:26Z"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1386 — THis room below got to have walls.
