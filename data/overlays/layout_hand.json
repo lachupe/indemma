@@ -18488,7 +18488,7 @@
 			"rooms": ["mm:17720", "mm:18069", "mm:18070"]
 		},
 		"space:the-prancing-pony": {
-			"evidence": "the Prancing Pony's five rooms, the inn's door under its sign; its model stands over its rooms, its front on the Old East Road, and comes off while the body is inside (the user, 2026-10-08: \"Can we get something nice to the prancing pony inn? ... place the render, but hide it when people enter it, as a miniature?\")",
+			"evidence": "the Prancing Pony's five rooms, the inn's door under its sign; its model stands over its rooms, its front on the Old East Road, and comes off while the body is inside (the user, 2026-10-08: \"Can we get something nice to the prancing pony inn? ... place the render, but hide it when people enter it, as a miniature?\"); its footprint stated by hand 2026-12-09 (the front's line: the 2 by 2 cells its rooms were re-laid for, FIX.117 (a)). Undo of the footprint: drop the portal line (spec hand-20261209-place-instances) (the user, 2026-12-08 (MAPEDIT.1353, MAPEDIT.1377, MAPEDIT.1397, MAPEDIT.1414), applied by the bug hunt's place lane 2026-12-09) (tools/place_by_hand.py, hand-20261209-place-instances)",
 			"family": "house",
 			"frame": {"base": [244, -109, 0]},
 			"front": "mume:15496063 north",
@@ -18496,6 +18496,7 @@
 			"name": "The Prancing Pony",
 			"origin": "hand",
 			"parent": "space:bree",
+			"portals": {"mume:15496063 north": {"at": [243.5, -108.5], "evidence": "FIX.117 (a) (the user, 2026-10-15: \"I would like to keep the model and re-lay the rooms if needed and makes sense\"): the inn's footprint as its five rooms were re-laid for it, 2 by 2 cells north of the Sign of the Prancing Pony Inn 117078 with the model's door over the door room 117079. It was the rule's fit only while A Hillside Burrow 117692 held cell 242,-108 of Bree; with the burrow an instance (MAPEDIT.1397, the user, 2026-12-08) the fit grew to 3 by 2 cells and the door room met its front room on a tenth of a cell, so its east wall could not stand beside the way in. Stated 2026-12-09 so the rooms' lines keep the footprint they were written for. Undo: drop this line (spec hand-20261209-place-instances)", "size": [2.0, 2.0]}},
 			"rooms": ["mume:11103264", "mume:2496138", "mume:4423844", "mume:3180016", "mume:15949170"]
 		},
 		"space:the-river-bottom": {
