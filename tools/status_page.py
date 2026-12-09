@@ -70,6 +70,7 @@ details[open] > summary::before { content: "▾ "; }
 .meter.warn .track2 i { background: #f18a59; }
 .meter.crit .track2 i { background: var(--warn); }
 .alert { color: var(--warn); font-weight: 600; }
+.busy-line { font-size: 0.8rem; border-top: 1px solid var(--grid); padding: 0.1rem 0; overflow-wrap: anywhere; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.5rem; }
 .card { border: 1px solid var(--grid); border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.85rem; }
 .dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.35rem; background: var(--idle); }
@@ -183,6 +184,18 @@ def machines(board: dict, now: datetime.datetime) -> str:
                          "no data" if disk is None else f"{disk} GB free" + (f" of {room}" if room else ""),
                          "crit" if disk is not None and disk < DISK_LOW_GB else "warn" if disk is not None and disk < DISK_SHORT_GB else ""))
         out += [f'<div class="alert">⚠ {e(alert)}</div>' for alert in alerts]
+        godots, slots = one.get("godots"), one.get("slots") or {}
+        if godots is not None:
+            limit = slots.get("limit")
+            waiting = f', {slots["waiting"]} waiting for one' if slots.get("waiting") else ""
+            out.append(f'<div class="meter"><span>Godot</span><div class="track2"><i style="width:{min(100, len(godots) / limit * 100) if limit else 0:.0f}%"></i></div>'
+                       f'<span class="dim">{len(godots)}{f" of {limit} slots" if limit else " running"}{e(waiting)}</span></div>')
+            out += [f'<div class="busy-line"><b>{e(g["kind"])}</b> {e(g["folder"])} <span class="dim">{e(g["what"])} · {g["minutes"]} min · {g["gb"]} GB</span></div>'
+                    for g in godots]
+        out += [f'<div class="busy-line"><b>job</b> {e(j["name"])} <span class="dim">{j["minutes"]} min · {e(status_board.brief(j.get("what", ""), 60))}</span></div>'
+                for j in one.get("jobs", [])]
+        if one.get("package"):
+            out.append(f'<div class="busy-line"><b>package</b> {e(status_board.brief(one["package"], 90))}</div>')
         out.append("</div>")
     if not board["machines"]:
         out.append('<div class="machine dim">no machine has written a snapshot yet</div>')
