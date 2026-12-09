@@ -9,16 +9,15 @@ const ADOPTED: String = "azazello"
 static func run(root: String) -> PackedStringArray:
 	var said: PackedStringArray = []
 	var mark: String = root.path_join(MARK)
-	if FileAccess.file_exists(mark) or not DirAccess.dir_exists_absolute(root) or ScriptRun.refuses(root, "ConfigMove"):
+	if ConfigTree.has(mark) or not DirAccess.dir_exists_absolute(root) or ScriptRun.refuses(root, "ConfigMove"):
 		return said
 	var adopted: Array[bool] = [false]
 	var owners: Dictionary[String, PackedStringArray] = flat_files(root)
 	for owner: String in owners:
 		var into: String = ConfigTree.core_path(root) if owner.is_empty() else ConfigTree.folder(root).path_join(ConfigTree.CHARACTERS).path_join(owner + ".txt")
 		var text: String = composed(root, owner, owners[owner], adopted)
-		DirAccess.make_dir_recursive_absolute(into.get_base_dir())
-		if not FileAccess.file_exists(into):
-			AtomicFile.write_text(into, text)
+		if not ConfigTree.has(into):
+			IoQueue.replace(into, text)
 		for name: String in owners[owner]:
 			keep(root.path_join(name))
 		said.append("%s moved into %s (each file before is kept as NAME.bak)" % [", ".join(owners[owner]), into.trim_prefix(root).trim_prefix("/")])
@@ -27,22 +26,20 @@ static func run(root: String) -> PackedStringArray:
 		if not name.ends_with(".txt"):
 			continue
 		var into: String = ConfigTree.own_include_path(root, name.trim_suffix(".txt"))
-		DirAccess.make_dir_recursive_absolute(into.get_base_dir())
-		if not FileAccess.file_exists(into):
+		if not ConfigTree.has(into):
 			var rows: PackedStringArray = []
 			for raw: String in FileAccess.get_file_as_string(old.path_join(name)).split("\n"):
 				var named: String = include_named(raw)
 				rows.append(raw if named.is_empty() else "#include " + mapped(root, named, adopted))
-			AtomicFile.write_text(into, "\n".join(rows))
+			IoQueue.replace(into, "\n".join(rows))
 		keep(old.path_join(name))
 		said.append("include/%s moved into %s" % [name, into.trim_prefix(root).trim_prefix("/")])
 	if adopted[0]:
 		var into: String = ConfigTree.own_include_path(root, ADOPTED)
-		DirAccess.make_dir_recursive_absolute(into.get_base_dir())
-		if not FileAccess.file_exists(into):
-			AtomicFile.write_text(into, FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join(ConfigTree.CORE + ".txt")))
+		if not ConfigTree.has(into):
+			IoQueue.replace(into, FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join(ConfigTree.CORE + ".txt")))
 		said.append("the shipped include files aza, doors and gear are your own %s now" % into.trim_prefix(root).trim_prefix("/"))
-	AtomicFile.write_text(mark, "Rules moved once into the config folder: core.txt, characters/NAME.txt, include/NAME.txt.\n")
+	IoQueue.replace(mark, "Rules moved once into the config folder: core.txt, characters/NAME.txt, include/NAME.txt.\n")
 	return said
 
 static func flat_files(root: String) -> Dictionary[String, PackedStringArray]:
