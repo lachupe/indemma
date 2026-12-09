@@ -406,7 +406,7 @@ if (( status == 0 && godot_code == 75 )); then status=75; fi
 wall=$(( $(date +%s) - began ))
 gate_result=failed; (( status == 0 )) && gate_result=passed; (( status == 75 )) && gate_result=no-slot
 gate_bake=""; [[ -n "$needs_bake" ]] || (( ${#bake_reds[@]} )) && gate_bake=yes
-python3 tools/status.py event gate "result=$gate_result" "seconds=$wall" "needs_bake=$gate_bake" > /dev/null || true
+python3 -B tools/status.py event gate "result=$gate_result" "seconds=$wall" "needs_bake=$gate_bake" > /dev/null || true
 case "$status" in
   0) if (( ${#bake_reds[@]} )); then
        echo "quick_gate: NEEDS BAKE: ${#bake_reds[@]} check(s) of the baked world are red and wait for the package's bake (${bake_reds[*]}); ${needs_bake:-the props layer is stale}"

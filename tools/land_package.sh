@@ -139,7 +139,7 @@ log_dir="$storage/packages/$name"; mkdir -p "$log_dir"
 channel="$storage/laptop-channel/FROM-LAPTOP.md"
 step() {
   echo "== $(date +%H:%M) $*" | tee -a "$log_dir/steps.log"
-  python3 "$here/tools/status.py" event package "package=$name" "step=$*" "branches=$(IFS=,; echo "${branches[*]}")" > /dev/null || true
+  python3 -B "$here/tools/status.py" event package "package=$name" "step=$*" "branches=$(IFS=,; echo "${branches[*]}")" > /dev/null || true
 }
 # A retry would replace land.log, preflight.log and publish.log: the earlier attempt's stays as NAME.attempt-N.log, and each run of them
 # writes a step first (`land.sh --gate`, `preflight: tools/preflight.sh`, `publish: tools/publish_pending.sh`): tools/package_status.py
