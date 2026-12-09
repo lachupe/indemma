@@ -261,11 +261,12 @@ func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
 	if not map_path.is_empty():
-		var world := MapCatalogue.new()
-		check(world.load_map(map_path), world.error)
-		var visuals := MapOverlay.new()
-		visuals.seeding = RoomSeeding.seeded_items
-		check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
+		var opened: BakedMapLoad.Loaded = open_baked_map(map_path)
+		if not opened.error.is_empty():
+			end_test(1)
+			return
+		var world: MapCatalogue = opened.catalogue
+		var visuals: MapOverlay = opened.overlay
 		var counts: Dictionary = {}
 		var silent: Dictionary = {}
 		var strays: Array = []
