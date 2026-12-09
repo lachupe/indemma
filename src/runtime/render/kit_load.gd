@@ -30,6 +30,7 @@ class State:
 	var held: Dictionary[String, Resource] = {}
 	var wanted_msec: Dictionary[String, int] = {}
 	var failed: Dictionary[String, bool] = {}
+	var retried: Dictionary[String, bool] = {}
 	var rowless: Dictionary[String, bool] = {}
 	var late: Dictionary[String, Array] = {}
 	var late_since: Dictionary[String, int] = {}
@@ -41,7 +42,7 @@ class State:
 	var swept_msec: int = 0
 	var hooked: bool = false
 	var counts: Dictionary[String, float] = {"real": 0.0, "stand_ins": 0.0, "read": 0.0, "asked": 0.0,
-		"loaded": 0.0, "failed": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0}
+		"loaded": 0.0, "failed": 0.0, "retried": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0}
 
 static var _s: State = State.new()
 
@@ -385,15 +386,24 @@ static func _in_memory(resolved: String) -> Resource:
 static func _arrive(resolved: String, got: Resource, now: int) -> void:
 	_s.flight.erase(resolved)
 	if got == null:
-		_s.failed[resolved] = true
-		_s.counts["failed"] += 1
-		if _s.late.has(resolved):
-			push_warning("KitLoad: %s could not be read; its stand-in stays" % resolved)
-			_s.arrived.append(resolved)
+		if not _s.retried.has(resolved):
+			_s.retried[resolved] = true
+			if reader.ask(resolved):
+				_s.flight[resolved] = now
+				_s.counts["retried"] += 1
+				return
+		_give_up(resolved)
 		return
 	_s.held[resolved] = got
 	_s.wanted_msec[resolved] = now
 	_s.counts["loaded"] += 1
+	if _s.late.has(resolved):
+		_s.arrived.append(resolved)
+
+static func _give_up(resolved: String) -> void:
+	_s.failed[resolved] = true
+	_s.counts["failed"] += 1
+	push_error("KitLoad: %s could not be read twice; its record's stand-in shape stays" % resolved)
 	if _s.late.has(resolved):
 		_s.arrived.append(resolved)
 
