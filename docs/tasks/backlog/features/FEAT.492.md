@@ -121,6 +121,13 @@ What this changes in the design above (UX/UI's reading):
 - **The window** stays the one place for who is in, who is shown and how (small avatar / three lines / hidden), the
   capacity, and the option above.
 
+The user, a moment later: "Not only on the screen, on minimap, on main view etc as grup members"
+
+- **Hidden or not yet enabled means everywhere**: such a member has no card, no mark on the minimap and no group mark
+  or colour in the main view; there they look like any other player. One answer for all three (GroupView's
+  `shown_as`), read by the cards, the minimap's group marks and the world's group marks. Heard calls, Save's pick and
+  the other rules that read `GroupState` still count them as members.
+
 Open, to ask the user once: "who supports group manager, (how to turn it on)" - read as: the window also says, per
 member, whether MUME sends that member's data to us (a member is in our group data or not) and how the feature is
 turned on; to be confirmed.
