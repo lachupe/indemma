@@ -1,0 +1,52 @@
+---
+id: "FIX.1017"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1017 — Shipped keys: R replies, F flees; the reply field picks the name with Up and Down
+## Goal and scope
+
+The user, 2026-12-09, reviewing the guide slides (relayed by the UX/UI session, verbatim): "ALSO: rebind! r is reply, g is
+group tell, f is flee -> tell it to the buildin client session!" and "when you press G you are prompted to quickly type your
+text. If you press R you can quickly select name with up/down and type text to reply. Anything may be added as prompting
+binding. Setting variables, quickly extending some alias or command before sending it etc."
+
+1. Shipped keys (the system config, after FEAT.575 moves it): `R=#reply`, `F=flee`; `G=#prompt gtell: tell group $0` stays;
+   `Alt+R=#reply` goes (one key a command in the shipped file). Keypad 0 and held Space keep fleeing.
+2. The reply field (`PromptField.ask_whom`): Up and Down in the name box step through who told you something, newest first;
+   today the names are only in a drop-down pressed with the mouse. Tab or typing moves on to the words.
+3. `#prompt LABEL: COMMAND $0` already covers "extending an alias or command before sending": no change, a rule test says so.
+
+Fact and owner: the player's bindings (the shipped system file); the reply field, `src/runtime/hud/prompt_field.gd:ask_whom`.
+
+4. The guide follows in the same branch (asked by the UX/UI session, FEAT.585): in data/guide/pages.json, page
+   `keys_in_the_world` says F flees; page `prompting_keys` says "R: pick a name with Up and Down, type, Enter replies" in
+   place of its Alt+R line. The keys and the guide never disagree.
+
+## Acceptance
+
+- In play R opens the reply field with the last teller, Up and Down change the name, Enter sends; F flees.
+- Neither key fires while the command line, the full transcript or a prompt field has the focus.
+
+## Validation
+
+Rule tests on the bindings and on the field with made tellers; quick_gate. The guide's pages `keys_in_the_world` and
+`prompting_keys` (branch feat/guide-words, UX/UI) wait for this.
+
+## Decisions and evidence
+
+Design: docs/tasks/client-language/design-1209.md. After FEAT.575 (it moves the shipped bindings file).
+
+## Handoff / resume
+
+Updated: 2026-12-09 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: build on main once FEAT.575 has landed
+Blockers / unverified: FEAT.575
