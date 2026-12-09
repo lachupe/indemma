@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 
-from bake import baked_layout, godot_variant
+from bake import baked_layout, godot_variant, layout_rows
 from bake.common import PROJECT
 
 NAME = "layout"
@@ -82,6 +82,17 @@ def export(store, world, say=print):
     return out
 
 
+def rows(store, out, say=print):
+    with store.tx() as tx:
+        data = layout_rows.file_of(baked_layout.read(tx))
+    temporary = out + ".part"
+    with open(temporary, "wb") as handle:
+        handle.write(data)
+    os.replace(temporary, out)
+    say("layout: the pieces as the game's row file -> %s (%d bytes)" % (out, len(data)))
+    return out
+
+
 def exported(tx, world):
     held = tx.get(EXPORT, OUT)
     path = os.path.join(world, OUT)
@@ -112,6 +123,9 @@ def main(argv=None):
     out = sub.add_parser("export", help="layout.var of the pieces, into the bake folder")
     out.add_argument("--world", required=True)
     out.add_argument("--store", default=None)
+    rowed = sub.add_parser("rows", help="the pieces as the game's row file (bake/layout_rows.py), written to a file of its own")
+    rowed.add_argument("--out", required=True)
+    rowed.add_argument("--store", default=None)
     packed = sub.add_parser("pack", help="a fixture: a producer's emitted layout as layout.var, through the pieces' form, no store")
     packed.add_argument("emit")
     packed.add_argument("out")
@@ -125,9 +139,11 @@ def main(argv=None):
     try:
         if a.what == "step":
             run_step(store, a.map or paths.map_path(), a.world, a.verb)
+        elif a.what == "rows":
+            rows(store, a.out)
         else:
             export(store, a.world)
-    except (ProducerFailed, baked_layout.NotALayout, godot_variant.NotDecoded) as error:
+    except (ProducerFailed, baked_layout.NotALayout, godot_variant.NotDecoded, layout_rows.NotNative) as error:
         print("layout: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

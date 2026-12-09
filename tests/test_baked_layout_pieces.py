@@ -1,3 +1,4 @@
+import array
 import json
 import os
 import re
@@ -7,7 +8,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import baked_layout, godot_variant, manifest, transform_layout as T  # noqa: E402
+from bake import baked_layout, godot_variant, layout_rows, manifest, transform_layout as T  # noqa: E402
 from bake.store import Store  # noqa: E402
 
 FORBIDDEN = re.compile(r"(?<![\w.-])layout\.json")
@@ -19,8 +20,11 @@ def tagged(kind, value):
     return {"#": kind, "v": value}
 
 
+OBJECT_IDS = {"LayoutFrames": 0, "SpaceClaims": 1, "RoomPlaces": 2, "SpaceDoors": 3}
+
+
 def obj(name, fields):
-    return {"#": "o", "c": name, "id": 0, "v": fields}
+    return {"#": "o", "c": name, "id": OBJECT_IDS[name], "v": fields}
 
 
 def state(rooms=("1", "2", "9"), moved=None):
@@ -70,7 +74,7 @@ class Variant(unittest.TestCase):
     def test_a_kind_the_hand_over_never_holds_stops_the_read(self):
         import struct
         with self.assertRaises(godot_variant.NotDecoded):
-            godot_variant.decode(struct.pack("<Iff", 5, 1.0, 2.0))
+            godot_variant.decode(struct.pack("<Ii", 24, 0))
         with self.assertRaises(godot_variant.NotDecoded):
             godot_variant.decode(struct.pack("<II", godot_variant.ARRAY | 1 << 16, 0))
 
@@ -187,6 +191,88 @@ class Step(unittest.TestCase):
         words = T.producer("maps/m", self.world, "/scratch/1.emit", "land")
         self.assertIn("MUME_WORLD_FINE=%s" % os.path.abspath(self.world), words)
         self.assertEqual(words[-3:], ["--map=maps/m", "--emit=/scratch/1.emit", "land"])
+
+
+class Rows(unittest.TestCase):
+    def laid(self):
+        made = state()
+        path = {"#": "o", "c": "PathRecord", "id": 5, "v": {"points": {"#": "pv3", "v": [0.0, 1.0, 2.0]}, "crossings": [
+            {"#": "o", "c": "PathRecord.Crossing", "id": 6, "v": {"at": tagged("v3", [1.0, 2.0, 3.0])}}]}}
+        made["layout"]["paths"] = {"1|north": path, "2|south": path}
+        made["layout"]["doors"] = obj("SpaceDoors", {"side_doors": {"#": "d", "k": [tagged("i", 7)], "v": [True]}})
+        made["layout"]["grounds"]["1"].update(ed={"#": "pf", "v": [0.5, 0.25]}, gc=tagged("c", [0.5, 0.5, 0.5, 1.0]), gt=tagged("i", 2),
+                                             cr={"#": "ps", "v": ["", "2"]}, s=1.0)
+        return made
+
+    def opened(self):
+        head, defaults, tables = layout_rows.document(self.laid())
+        doc = godot_variant.decode(godot_variant.rows_payload(head, defaults, tables))
+
+        def row(table, key):
+            held = doc["tables"][table]
+            at = held["index"][key]
+            return godot_variant.decode(bytes(held["bytes"][held["starts"][at]:held["starts"][at + 1]]))
+        return doc, row
+
+    def test_values_are_native_and_none_is_tagged(self):
+        doc, row = self.opened()
+        ground = row("grounds", "1")
+        self.assertEqual(ground["ed"], array.array("f", [0.5, 0.25]))
+        self.assertEqual(type(ground["gc"]), godot_variant.Colour)
+        self.assertIs(type(ground["gt"]), int)
+        self.assertEqual(ground["cr"], godot_variant.Strings(["", "2"]))
+        self.assertEqual(row("fields", "layout/places"), {"value": {"@": 2}})
+        self.assertEqual(row("fields", "layout/version"), {"value": 7})
+
+        def tags(node):
+            if isinstance(node, dict):
+                return ("#" in node) or any(tags(item) for item in node.values())
+            return isinstance(node, list) and any(tags(item) for item in node)
+        for table in ("fields", "grounds", "objects"):
+            for key in doc["tables"][table]["index"]:
+                self.assertFalse(tags(row(table, key)), (table, key))
+
+    def test_a_ground_row_leaves_out_what_the_defaults_say(self):
+        doc, row = self.opened()
+        self.assertNotIn("s", row("grounds", "1"))
+        self.assertEqual(doc["defaults"]["ground"]["s"], 1.0)
+        self.assertEqual(sorted(row("grounds", "2")), ["f"])
+        self.assertEqual(set(layout_rows.GROUND) >= set(row("grounds", "1")), True)
+
+    def test_an_object_is_one_row_however_often_it_is_held(self):
+        doc, row = self.opened()
+        self.assertEqual(row("fields", "layout/paths"), {"value": {"1|north": {"@": 5}, "2|south": {"@": 5}}})
+        self.assertEqual(row("objects", "5")["class"], "PathRecord")
+        self.assertEqual(row("objects", "5")["crossings"], [{"@": 6}])
+        self.assertEqual(row("objects", "6"), {"class": "PathRecord.Crossing", "at": godot_variant.Vec3(1.0, 2.0, 3.0)})
+        self.assertEqual(row("objects", "5")["points"], godot_variant.Vec3s([0.0, 1.0, 2.0]))
+
+    def test_the_worlds_cells_are_columns_of_the_head_and_small_tables_keep_their_keys(self):
+        doc, row = self.opened()
+        cells = doc["head"]["world_cells"]
+        self.assertEqual((list(cells["cells"]), list(cells["starts"]), cells["rooms"]), ([1, 0, 0], [0, 1], godot_variant.Strings(["1"])))
+        self.assertNotIn("layout/_world_cells", doc["tables"]["fields"]["index"])
+        self.assertNotIn("layout/grounds", doc["tables"]["fields"]["index"])
+        self.assertEqual(row("objects", "3"), {"class": "SpaceDoors", "side_doors": {7: True}})
+        self.assertEqual(doc["head"]["room_ids"], godot_variant.Strings(["1", "2", "9"]))
+        self.assertEqual(doc["head"]["rooms"], 3)
+
+    def test_a_value_with_no_native_kind_stops_the_export(self):
+        made = self.laid()
+        made["layout"]["version"] = {"#": "zz", "v": 1}
+        with self.assertRaises(layout_rows.NotNative):
+            layout_rows.document(made)
+
+    def test_the_rows_command_writes_the_stores_pieces(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "p.sqlite"))
+            try:
+                T.run_step(store, "no map", tmp, say=lambda _line: None, state=self.laid())
+                out = T.rows(store, os.path.join(tmp, "layout.rows"), say=lambda _line: None)
+            finally:
+                store.close()
+            doc = godot_variant.read_file(out)
+            self.assertEqual((doc["format"], doc["version"], sorted(doc["tables"])), ("rows", 1, ["fields", "grounds", "objects"]))
 
 
 def naming(root=ROOT):

@@ -122,3 +122,20 @@ Open:
 - The ADR for part 3 (ADR 0262's decision text superseded where it differs) is not written.
 - No bake was run: the first release bake with this branch is its proof (the pieces put together are byte for byte the layout.var of
   today, measured on the shipped file).
+
+### Slice 1b, the bake's half: the layout as the game's row file (branch `feat/layout-pieces`, 2026-12-10)
+
+Implemented:
+- Merged `origin/perf/load-tables-by-row` @ c023945cb8 (WorldRows, rows_file); `bake/godot_variant.py` resolved by hand.
+- `bake/godot_variant.py`: the native kinds the layout needs (Vector2/2i/3/3i/4, Rect2, Transform3D, Color, StringName, packed
+  String/Vector2/Vector3/Color arrays, int keys, Vector keys), encoded and decoded; held to Godot's own bytes
+  (`tests/fixtures/world_pack/native_fixture.bin`, written and checked by `tests/world_pack_twins_smoke.gd`).
+- `bake/layout_rows.py`, the one owner of the layout's row form and of the ground records' defaults: table `grounds` (a row a room,
+  sparse against the defaults), table `fields` (a row a field), table `objects` (a row a script object, referenced as `{"@": id}`),
+  head `rooms`, `room_ids`, `world_cells` (three packed columns). No tagged value is in the file.
+- `python3 -m bake.transform_layout rows --out=FILE` writes it from the store's pieces.
+
+Not done: the game's reader. `bake/transform_layout.py export` still writes the interim layout.var and the game reads that; the row
+file is not the game's file yet. Next: `BakedLayout.fill()` over WorldRows (each of the 10 classes its `from_row`/`to_row`, the tagged
+decode deleted), `GroundHeight._record(id)` on the `grounds` table with the file's defaults, `export` and `pack` switched to
+`layout_rows.file_of()` and the interim deleted, then the `load.layout` measurement. PERF.84 holds what stays eager.

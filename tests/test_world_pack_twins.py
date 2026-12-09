@@ -137,6 +137,32 @@ class WorldPackTwins(unittest.TestCase):
         self.assertEqual(godot_variant.encode(2 ** 40 + 1), struct.pack("<Id", 3 | 1 << 16, float(2 ** 40 + 1)))
         self.assertEqual(godot_variant.encode(True), struct.pack("<Ii", 1, 1))
 
+    def test_native_kinds_are_godots_bytes(self):
+        import array
+        value = {
+            "vec3i": godot_variant.Vec3i(1, -2, 3), "vec3": godot_variant.Vec3(0.5, -1.25, 3.0), "vec2": godot_variant.Vec2(0.5, 2.0),
+            "vec2i": godot_variant.Vec2i(4, -5), "vec4": godot_variant.Vec4(1.0, 2.0, 3.0, 4.0), "rect": godot_variant.Rect(1.0, 2.0, 3.0, 4.0),
+            "colour": godot_variant.Colour(0.5, 0.25, 1.0, 1.0),
+            "transform": godot_variant.Transform(1.0, 4.0, 7.0, 2.0, 5.0, 8.0, 3.0, 6.0, 9.0, 10.0, 11.0, 12.0),
+            "name": godot_variant.Name("space:inn"), "strings": godot_variant.Strings(["", "abc", "\u00e9", "abcd"]),
+            "vec2s": godot_variant.Vec2s([1.0, 2.0, 3.0, 4.0]), "vec3s": godot_variant.Vec3s([1.0, 2.0, 3.0]),
+            "colours": godot_variant.Colours([0.5, 0.25, 1.0, 1.0]),
+            "cells": {godot_variant.Vec3i(1, 2, 3): ["7"], godot_variant.Vec2i(4, 5): 2},
+            "ints": array.array("q", [1, -2]), "doubles": array.array("d", [0.1, 2.0]), "count": 7,
+        }
+        with open(os.path.join(FIXTURE, "native_fixture.bin"), "rb") as handle:
+            godots = handle.read()
+        self.assertEqual(godot_variant.encode(value, native=True), godots)
+        decoded = godot_variant.decode(godots)
+        self.assertEqual(decoded, value)
+        self.assertEqual([type(decoded[name]) for name in value], [type(item) for item in value.values()])
+
+    def test_a_native_value_is_no_list_of_its_numbers(self):
+        self.assertFalse(godot_variant.same(godot_variant.Vec2(0.0, 0.0), [0.0, 0.0]))
+        self.assertFalse(godot_variant.same(godot_variant.Vec3(1.0, 2.0, 3.0), godot_variant.Vec3s([1.0, 2.0, 3.0])))
+        self.assertTrue(godot_variant.same(godot_variant.Colour(0.0, 0.0, 0.0, 1.0), godot_variant.Colour(0.0, 0.0, 0.0, 1.0)))
+        self.assertEqual(godot_variant.encode({godot_variant.Int(7): True}, native=True), struct.pack("<IIIiIi", 27, 1, 2, 7, 1, 1))
+
     def test_native_values(self):
         import array
         self.assertEqual(godot_variant.encode(3, native=True), struct.pack("<Ii", 2, 3))

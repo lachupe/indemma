@@ -40,10 +40,92 @@ import zlib
 NIL, BOOL, INT, FLOAT, STRING, STRING_NAME, DICTIONARY, ARRAY = 0, 1, 2, 3, 4, 21, 27, 28
 PACKED_BYTES = 29
 PACKED = {"i": (30, "<i"), "q": (31, "<q"), "f": (32, "<f"), "d": (33, "<d")}
+PACKED_KINDS = {kind: (code, order) for code, (kind, order) in PACKED.items()}
 ROWS_FORMAT = "rows"
 ROWS_VERSION = 1
 DEFLATE = "deflate"
 ENCODE_FLAG_64 = 1 << 16
+
+
+class Name(str):
+    pass
+
+
+class Int(int):
+    pass
+
+
+class Fixed(tuple):
+    KIND, FORMAT = 0, ""
+
+    def __new__(cls, *values):
+        made = super().__new__(cls, values)
+        if len(made) != struct.calcsize(cls.FORMAT) // 4:
+            raise ValueError("%s takes %d numbers, not %d" % (cls.__name__, struct.calcsize(cls.FORMAT) // 4, len(made)))
+        return made
+
+
+class Vec2(Fixed):
+    KIND, FORMAT = 5, "<2f"
+
+
+class Vec2i(Fixed):
+    KIND, FORMAT = 6, "<2i"
+
+
+class Rect(Fixed):
+    KIND, FORMAT = 7, "<4f"
+
+
+class Vec3(Fixed):
+    KIND, FORMAT = 9, "<3f"
+
+
+class Vec3i(Fixed):
+    KIND, FORMAT = 10, "<3i"
+
+
+class Vec4(Fixed):
+    KIND, FORMAT = 12, "<4f"
+
+
+class Transform(Fixed):
+    KIND, FORMAT = 18, "<12f"
+
+
+class Colour(Fixed):
+    KIND, FORMAT = 20, "<4f"
+
+
+class Flat(tuple):
+    KIND, WIDTH = 0, 1
+
+    def __new__(cls, numbers=()):
+        made = super().__new__(cls, numbers)
+        if len(made) % cls.WIDTH:
+            raise ValueError("%s takes %d numbers an item, not %d in all" % (cls.__name__, cls.WIDTH, len(made)))
+        return made
+
+
+class Vec2s(Flat):
+    KIND, WIDTH = 35, 2
+
+
+class Vec3s(Flat):
+    KIND, WIDTH = 36, 3
+
+
+class Colours(Flat):
+    KIND, WIDTH = 37, 4
+
+
+class Strings(tuple):
+    KIND = 34
+
+
+FIXED = {kind.KIND: kind for kind in (Vec2, Vec2i, Rect, Vec3, Vec3i, Vec4, Transform, Colour)}
+FLAT = {kind.KIND: kind for kind in (Vec2s, Vec3s, Colours)}
+NATIVE = (Name, Int, Fixed, Flat, Strings)
 MAGIC = b"GCPF"
 MODE_DEFLATE = 1
 BLOCK = 1 << 20
@@ -78,6 +160,20 @@ def _encode(value, out: list, native: bool) -> None:
         out.append(struct.pack("<I", NIL))
     elif value is True or value is False:
         out.append(struct.pack("<Ii", BOOL, 1 if value else 0))
+    elif isinstance(value, Fixed):
+        out.append(struct.pack("<I", value.KIND) + struct.pack(value.FORMAT, *value))
+    elif isinstance(value, Flat):
+        out.append(struct.pack("<II%df" % len(value), value.KIND, len(value) // value.WIDTH, *value))
+    elif isinstance(value, Strings):
+        out.append(struct.pack("<II", value.KIND, len(value)))
+        for item in value:
+            data = item.encode("utf-8") + b"\0"
+            out.append(struct.pack("<I", len(data)))
+            out.append(_pad(data))
+    elif isinstance(value, Name):
+        data = value.encode("utf-8")
+        out.append(struct.pack("<II", STRING_NAME, len(data)))
+        out.append(_pad(data))
     elif native and isinstance(value, int):
         if -(1 << 31) <= value < (1 << 31):
             out.append(struct.pack("<Ii", INT, value))
@@ -100,7 +196,7 @@ def _encode(value, out: list, native: bool) -> None:
     elif isinstance(value, dict):
         out.append(struct.pack("<II", DICTIONARY, len(value)))
         for key, item in value.items():
-            _encode(str(key), out, native)
+            _encode(key if isinstance(key, NATIVE) else str(key), out, native)
             _encode(item, out, native)
     elif isinstance(value, (list, tuple)):
         out.append(struct.pack("<II", ARRAY, len(value)))
@@ -134,6 +230,8 @@ def json_parsed(value):
 
 
 def same(a, b) -> bool:
+    if isinstance(a, NATIVE) or isinstance(b, NATIVE):
+        return type(a) is type(b) and a == b
     if isinstance(a, dict) and isinstance(b, dict):
         return len(a) == len(b) and all(key in b and same(item, b[key]) for key, item in a.items())
     if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
@@ -215,8 +313,11 @@ def decode(data: bytes):
         (head,) = unpack("<I", data, at)
         kind, flags = head & 0xFF, head >> 16
         at += 4
-        if kind == STRING or kind == STRING_NAME:
+        if kind == STRING:
             return text(at)
+        if kind == STRING_NAME:
+            made, end = text(at)
+            return Name(made), end
         if kind == DICTIONARY:
             if flags:
                 raise NotDecoded("a typed Dictionary at byte %d" % (at - 4))
@@ -225,7 +326,7 @@ def decode(data: bytes):
             out = {}
             for _ in range(count & 0x7FFFFFFF):
                 key, at = value(at)
-                if not isinstance(key, str):
+                if not isinstance(key, (str, Fixed, int)) or isinstance(key, bool):
                     raise NotDecoded("a Dictionary key of kind %s at byte %d" % (type(key).__name__, at))
                 out[key], at = value(at)
             return out, at
@@ -247,6 +348,30 @@ def decode(data: bytes):
             return unpack("<I", data, at)[0] != 0, at + 4
         if kind == NIL:
             return None, at
+        if kind in FIXED and not flags:
+            made = FIXED[kind](*unpack(FIXED[kind].FORMAT, data, at))
+            return made, at + struct.calcsize(made.FORMAT)
+        if kind in FLAT and not flags:
+            (count,) = unpack("<I", data, at)
+            numbers = count * FLAT[kind].WIDTH
+            return FLAT[kind](unpack("<%df" % numbers, data, at + 4)), at + 4 + 4 * numbers
+        if kind == Strings.KIND:
+            (count,) = unpack("<I", data, at)
+            at += 4
+            items = []
+            for _ in range(count):
+                (length,) = unpack("<I", data, at)
+                items.append(data[at + 4:at + 4 + length].rstrip(b"\0").decode("utf-8"))
+                at += 4 + length + (-length % 4)
+            return Strings(items), at
+        if kind == PACKED_BYTES:
+            (count,) = unpack("<I", data, at)
+            return bytes(data[at + 4:at + 4 + count]), at + 4 + count + (-count % 4)
+        if kind in PACKED_KINDS:
+            code, order = PACKED_KINDS[kind]
+            (count,) = unpack("<I", data, at)
+            width = struct.calcsize(order)
+            return array.array(code, unpack("%s%d%s" % (order[0], count, order[1]), data, at + 4)), at + 4 + count * width
         raise NotDecoded("a Variant of kind %d at byte %d" % (kind, at - 4))
 
     made, end = value(0)
