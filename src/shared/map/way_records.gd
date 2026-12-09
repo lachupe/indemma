@@ -85,6 +85,7 @@ static func read(named: String) -> WayRecords:
 	var file := WayRecords.new()
 	file.path = named
 	if not WorldPack.exists(named):
+		push_error("WayRecords: no way records at %s: run the bake (a made-up map: BakedFixture.ways())" % named)
 		return file
 	var doc: Variant = WorldPack.read(named)
 	if not doc is Dictionary or int((doc as Dictionary).get("schema", 0)) != SCHEMA:

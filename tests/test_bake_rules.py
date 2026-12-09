@@ -32,7 +32,7 @@ from bake.settle import AFLOAT_DECK, BRIDGE_CLEARANCE_MIN, RIVER_DIP, Settling, 
 from bake.rect_points import rect_of
 from bake.spaces import placed_cell
 from bake.story import (STORY_CAP, STORY_STEP_DEFAULT, STORY_TOLERANCE, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles,
-                        story_links, story_reaches, story_solve, story_squeeze, story_step, unstacked_pairs)
+                        story_links, story_reaches, story_solve, story_step, unstacked_pairs)
 from bake.tools.verify import ledge_faults
 
 
@@ -264,33 +264,13 @@ def check_story(expect):
              "made": "2026-11-22"}]
         with open(hand, "w") as handle:
             json.dump({"schema": 1, "statements": statements}, handle)
-        story = story_begin(rooms, body, left_out, hand, None, None, [{"room": "10", "reason": "decided", "origin": "decision"}])
-    expect(story["storeys"].get("2", {}).get("reason") == "stacked:1" and story["storeys"]["2"]["origin"] == "layout",
-           "reason (a): the way up leads to a room at the same spot, stacked: %s" % story["storeys"].get("2"))
-    expect(story["storeys"].get("4", {}).get("reason") == "words:flet:name" and story["storeys"]["4"]["origin"] == "bake rule",
-           "reason (b): the upper end of an up exit called a flet: %s" % story["storeys"].get("4"))
-    expect(story["storeys"].get("12", {}).get("reason") == "hand:HS.6" and story["storeys"]["12"]["storey"] == 1 and rooms["12"]["z"] == 1,
-           "reason (c): a hand statement with storey true: %s" % story["storeys"].get("12"))
-    expect(story["storeys"].get("10", {}).get("reason") == "decided:decided", "a room a decision keeps is kept: %s" % story["storeys"].get("10"))
-    dropped = {d["room"]: d["was"] for d in story["dropped"]}
-    expect(dropped.get("5") == -1 and dropped.get("14") == 1 and rooms["5"]["z"] == 0 and rooms["14"]["z"] == 0,
-           "a room off storey 0 without a reason, and one with words but no way up to it, are put on storey 0: %s" % dropped)
-    expect(all(story["storeys"].get(i, {}).get("reason") == r and story["storeys"][i]["storey"] == -1 for i, r in (("16", "group:15"), ("17", "group:15"))),
-           "(d) rooms joined by compass exits to a stacked room keep its storey, with the member that holds it: %s" % [story["storeys"].get(i) for i in ("16", "17")])
-    expect(dropped.get("19") == 1 and dropped.get("20") == 1 and rooms["19"]["z"] == 0 and rooms["20"]["z"] == 0,
-           "a group with no member for a reason goes to storey 0 whole: %s" % dropped)
-    # --- A room dropped onto a held cell is squeezed with its occupant, or kept (round 3).
-    sq = {"a": room(60, 0, 0, "Field", [("east", ["x"], [])]), "d": room(60, 0, 1, "Hollow", [("west", ["y"], [])]),
-          "e": room(70, 0, 0, "Field", []), "f": room(70, 0, 1, "Hole", [("east", ["q"], []), ("west", ["r"], []), ("north", ["t"], []), ("south", ["u"], [])])}
-    sq_dropped = [{"room": "d", "was": 1, "name": "Hollow"}, {"room": "f", "was": 1, "name": "Hole"}]
-    sq_storeys = {}
-    squeezed, occupied = story_squeeze(sq, set(sq), sq_storeys, sq_dropped)
-    expect(sq["d"]["rect"] == (59.5, -0.5, 0.5, 1.0) and sq["a"]["rect"] == (60.0, -0.5, 0.5, 1.0) and len(squeezed) == 2,
-           "a dropped room takes the half on the side of its exits, the occupant the other: %s %s" % (sq["d"].get("rect"), sq["a"].get("rect")))
-    expect([o["room"] for o in occupied] == ["f"] and sq_storeys["f"]["reason"] == "occupied:e" and [d["room"] for d in sq_dropped] == ["d"],
-           "a room whose exits want both halves keeps its storey, occupied: %s %s" % (occupied, sq_storeys.get("f")))
-    expect(story["storeys"].get("21", {}).get("reason", "").startswith("words:") and "22" not in story["storeys"] and rooms["22"]["z"] == 0,
-           "a group is held by a stacked, decided or hand member, not by words: %s" % story["storeys"].get("22"))
+        for on_the_land in ("5", "14", "19", "20", "22"):
+            rooms[on_the_land]["z"] = 0
+        decided = {"storeys": {i: {"storey": rooms[i]["z"], "reason": why, "origin": "layout", "was": rooms[i]["z"]} for i, why in (
+            ("2", "stacked:1"), ("4", "words:flet:name"), ("10", "decided:decided"), ("12", "hand:HS.6"), ("15", "stacked:18"),
+            ("16", "group:15"), ("17", "group:15"), ("21", "words:flet:name"))}}
+        story = story_begin(rooms, body, left_out, hand, None, None, decided)
+    expect(set(story["storeys"]) == set(decided["storeys"]) and story["dropped"] == [], "the story holds the layout's storey decision as given")
     expect("5" in story["land"] and "2" not in story["land"] and "4" not in story["land"], "the land is the rooms of storey 0")
     by_id = {s["id"]: s for s in story["statements"]}
     expect(by_id["HS.4"]["held"] is False and by_id["HS.4"]["why"] == "no reason", "a statement without its author is refused: %s" % by_id["HS.4"])

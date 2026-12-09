@@ -404,7 +404,7 @@ func baked_kit_facts() -> void:
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
 	var ways: EdgeWays = EdgeWays.owner_for(map, overlay)
-	check_eq(BakedFixture.edges(map, overlay), "", "r8a: the made map's edges are baked by the edge step")
+	check_eq(BakedFixture.ways(map, overlay), "", "r8a: the made map's edges are baked by the edge step")
 	var baked: BakedEdges = BakedEdges.of(map)
 	var asked: int = 0
 	for id: String in map.rooms:
@@ -458,7 +458,7 @@ func run_closures() -> void:
 	PropsLayerFixture.lay(overlay, map)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
-	check_eq(BakedFixture.edges(map, overlay), "", "closures: the made map's edges are baked by the edge step")
+	check_eq(BakedFixture.ways(map, overlay), "", "closures: the made map's edges are baked by the edge step")
 	for id: String in map.rooms:
 		for side: int in range(4):
 			for run: Dictionary in RoomFacts.side_runs_of(map.layout, id, side, map.layout.beside(id, side)):

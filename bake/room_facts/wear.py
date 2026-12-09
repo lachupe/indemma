@@ -28,7 +28,8 @@ def own(w, rid, patch, family):
     wall = look.wall_look(patch.get("materials"))
     culture = w.people.kit_culture(rid)
     stated, default = "", False
-    if family == "worked" and not kit and not wall:
+    fallback = family == "worked" and not kit and not wall
+    if fallback:
         stated = w.layout.space_walls(rid)
         if stated == "dungeon":
             kit, wall = "", ""
@@ -36,7 +37,7 @@ def own(w, rid, patch, family):
             kit, wall = "", INDOOR_LOOKS[culture]
         else:
             kit, wall, default = (look.under_roof(DEFAULT_KIT) if roofed else DEFAULT_KIT), "", True
-    return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "default": default, "from": rid,
+    return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "default": default, "fallback": fallback, "from": rid,
             "hand": bool(look.hand_kit(w.overlay.data["rooms"].get(rid)))}
 
 
@@ -112,4 +113,4 @@ def of(w, rid, patch, family):
     theirs = own(w, source, w.resolve(source), family)
     kit = open_kit(theirs["kit"])
     return dict(mine, kit=look.under_roof(kit) if mine["roofed"] else kit, look=theirs["look"], walls=theirs["walls"],
-                default=False, **{"from": source})
+                default=False, fallback=theirs["fallback"], **{"from": source})

@@ -4,7 +4,7 @@ on a catalogue read as Catalogue.read() reads a seed.
 
     python3 -m bake.room_facts.fixture --in=MAP.json --out=FACTS.json
     python3 -m bake.room_facts.fixture --table=FACTS.json --folder=DIR    the table as the bake writes it in DIR, with DIR's binary twins
-    python3 -m bake.room_facts.fixture --in=MAP.json --edges=DIR          the edge table (BakedFixture.edges) made by the edge step's own
+    python3 -m bake.room_facts.fixture --in=MAP.json --edges=DIR          the edge table (BakedFixture.ways) made by the edge step's own
                                                                           per-room run (bake/edges/per_room.py) on the map and its layout
                                                                           step emit, written as the step writes it: DIR/edges.json.gz + twin
     python3 -m bake.room_facts.fixture --ways=DIR                         the ways step's DIR/ways.json.gz (BakedFixture.ways) finished as the

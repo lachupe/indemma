@@ -136,6 +136,8 @@ def stated(step, rid, side, narrowed=False):
                     "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id))}
     if town_wall and not roofed_here and cause == "building":
         face["town"] = True
+    if wears["fallback"]:
+        face["fallback"] = True
     if wears["walls"]:
         face["walls"] = wears["walls"]
     if wears["culture"]:
@@ -185,6 +187,9 @@ def read_owner(face, owner, outside):
             face[name] = owner[name]
         else:
             face.pop(name, None)
+    face.pop("fallback", None)
+    if owner.get("fallback", False):
+        face["fallback"] = True
     face["kit"], face["look"] = kit, wall
     face["plain"] = not kit and not wall and tuple(face.get("tint", look.WHITE)) == tuple(look.WHITE)
 
@@ -247,6 +252,11 @@ def no_piece(piece):
     return {"file": "", "kit": "", "own": False, "piece": piece}
 
 
+def look_says(faces):
+    return any(str(face.get("look", "")) and not face.get("fallback", False) for face in faces) \
+        and any(str(face.get("kit", "")) and face.get("fallback", False) for face in faces)
+
+
 def owner_first(record):
     faces = [record.get("kit_a", {}), record.get("kit_b", {})]
     owned = record.get("owned_by") or {}
@@ -254,8 +264,12 @@ def owner_first(record):
 
 
 def way_piece(record, family, piece):
-    faces = owner_first(record)[:1] if record.get("owned_by") else owner_first(record)
+    both = owner_first(record)
+    faces = both[:1] if record.get("owned_by") else both
+    looked = piece == "gate" and look_says(both)
     kits = [str(record.get("side_kit", ""))] + [str(face.get("kit", "")) for face in faces]
+    if looked:
+        kits = [str(face.get("kit", "")) for face in faces if not face.get("fallback", False)]
     for wanted in ((piece, "gate") if piece == "gate_rock" else (piece,)):
         for kit in kits:
             if kit and wall_kits.base(kit) == family and wall_kits.has_piece(kit, wanted):
@@ -263,7 +277,7 @@ def way_piece(record, family, piece):
     if piece == "gate_open":
         return no_piece(piece)
     if piece == "gate":
-        for face in by_cause(faces):
+        for face in by_cause(both if looked else faces):
             if str(face.get("look", "")):
                 return {"file": "look/%s/%s" % (face["look"], piece), "kit": "", "own": False, "piece": piece}
     packs = wall_kits.packs()

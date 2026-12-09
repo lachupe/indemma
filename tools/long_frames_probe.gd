@@ -594,7 +594,7 @@ func step(place: String, leg: String, id: String) -> void:
 var _revision: int = -1
 var _near_version: int = -1
 func land_inputs(id: String) -> void:
-	var policy: DiscoveryPolicy = app.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
 	if policy.enabled and policy.map_revision != _revision:
 		_revision = policy.map_revision
 		print("DISCOVERED %s room=%s cells=%s frame=%d" % [label, id, app.catalogue.layout.rect_of(id),

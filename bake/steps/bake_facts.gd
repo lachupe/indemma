@@ -138,9 +138,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 		"decks": decks, "bridges": bridges, "afloat": afloat, "over_by_hand": over, "deathtraps": deathtraps, "fall_cells": falls,
 		"death_kinds": death_kinds(layout, catalogue), "sea_rooms": sea_rooms, "waded": waded, "natural": natural_places(catalogue),
 		"frames": frames, "spaces": spaces, "cells": cells_of, "house_floors": house_floors,
-		"deck_fronts": deck_fronts,
-		# FIX.731: how far a way down's plate must reach to hold the small kind's opening (WayRules.small_plate_reach(), the one owner
-		# of the sizes): the planes stage grows a flat core to it (bake/planes_region.py core_holding_opening())
+		"deck_fronts": deck_fronts, "storeys": layout.storey_rule,
 		"way_down_reach": WayRules.small_plate_reach(), "way_hole_margin": PlateRim.HOLE_MARGIN}
 
 

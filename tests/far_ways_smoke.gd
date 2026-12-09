@@ -73,6 +73,9 @@ func on_way_in(door: Vector3, spot: Vector3) -> bool:
 func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var layout: MapLayout = map.layout
+	var overlay := MapOverlay.new()
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	check(layout.frame_of("10") == &"cave" and layout.frame_of("20") == &"cave" and layout.frame_of("1") == MapLayout.WORLD,
 		"The cave is an instance, the road is the world's")
 	check(layout.storey_of("20") - layout.storey_of("10") == 5 and layout.storey_of("30") - layout.storey_of("10") == 2
@@ -107,7 +110,6 @@ func run() -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
-	var overlay := MapOverlay.new()
 	app.catalogue = map
 	app.overlay = overlay
 	app.window.configure(map, overlay, "10")

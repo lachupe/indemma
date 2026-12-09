@@ -7106,6 +7106,40 @@
    "state": "settled"
   },
   {
+   "id": "room.storey",
+   "sees": "which storey of the world's frame a room stands on and whether it shares its cell: a room the layers put off storey 0 keeps its storey only for a reason (stacked over or under the room its way up or down leads to, the upper end of a way up whose words say flet, tower, platform or tree, over rock of its own cell, a decision's keep, a hand statement, a group held by such a member), else it stands on storey 0; one dropped onto a held cell is halved with its occupant, or keeps its storey where no half fits",
+   "stage": "1 layout (every lay-out of the map: the room steps' producer, the settle's input, found land's layout.json, a fixture)",
+   "owner": "bake/layout/storey_rule.gd:decide",
+   "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; layout.json) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
+   "readers": [
+    "bake/steps/bake_facts.gd",
+    "bake/story.py",
+    "src/shared/map/height_story.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(story_storeys|story_squeeze|apply_story_storeys|apply_storeys|settle_storeys)\\b",
+     "paths": [
+      "bake/**/*.py",
+      "bake/**/*.gd",
+      "src/**/*.gd",
+      "tools/**/*.py",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "ADR 0300"
+    }
+   ],
+   "guards": [
+    "tests/test_layout_as_drawn.py"
+   ],
+   "drawn_check": "tests/storey_rule_smoke.gd (each reason keeps its room, a room without one stands on storey 0, a settled layout has none left to drop) and the bake's verify check layout_pieces (bake/tools/layout_pieces.py: no room of the world's frame whose storey or rectangle in the edge table's world rows is not layout.json's)",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
    "id": "room.facts",
    "sees": "every room's facts the game draws by (indoors, sky, deathtrap, built, kit, waterfront, water, keepers, services, roads, walls' look and tint, its sides' sea, cliff, stated and climb, its exits' visibility, secret door, name, target, one-way and way kind): decided once in the bake, read by the game, never decided there (decision 3 of 2026-12-05); a room the bake never saw is plain, a secret not found is hidden by Discovery",
    "stage": "3 bake Python",

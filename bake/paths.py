@@ -225,6 +225,7 @@ def seed_dir():
 def read_json(path, missing_ok=False, default=None):
     """The JSON file at `path` (gzip when it ends in .gz), strict: a corrupt file raises, a missing one raises unless `missing_ok`, which gives
     `default` (ARCH.21: the one reader; no tool swallows a bad file)."""
+    path = os.fspath(path)
     try:
         with (gzip.open(path, 'rt', encoding='utf-8') if path.endswith('.gz') else open(path, encoding='utf-8')) as handle:
             return json.load(handle)

@@ -48,6 +48,7 @@ var ground: GroundHeight
 var grounds: Dictionary = {}
 var space_grounds: Dictionary = {}
 var storeys: Dictionary = {}
+var storey_rule: Dictionary = {}
 var buildings: Dictionary = {}
 var space_facts: Dictionary = {}
 var forest: Dictionary = {}

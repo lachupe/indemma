@@ -85,6 +85,24 @@ static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> Strin
 	return ""
 
 
+static func loaded(result: Dictionary) -> Dictionary:
+	if result.has("error"):
+		return result
+	var catalogue: MapCatalogue = result["catalogue"]
+	var overlay := MapOverlay.new()
+	overlay.seeding = (result["overlay"] as MapOverlay).seeding
+	if not OverlayMerge.load_files(overlay, OverlayMerge.stack(str(result["overlay_path"])), catalogue):
+		return {"error": "the made-up map's overlay stack cannot be read: " + overlay.error}
+	var why: String = layout(catalogue, overlay)
+	if why.is_empty():
+		why = ways(catalogue, overlay)
+	if not why.is_empty():
+		return {"error": why}
+	var baked: Dictionary = result.duplicate()
+	baked["overlay"] = overlay
+	return baked
+
+
 static func rooms(catalogue: MapCatalogue, overlay: MapOverlay = null) -> BakedRooms:
 	return BakedRooms.install(catalogue, JSON.parse_string(FileAccess.get_file_as_string(_table(catalogue, overlay))) as Dictionary)
 
@@ -140,19 +158,6 @@ static func _map_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 		if not folk.is_empty():
 			people[str(key)] = [folk, PlacePeople.by(catalogue, str(key))]
 	return {"rooms": catalogue.rooms, "overlay": overlay.data, "found": {"facts": {"aloft": trees}}, "people": people}
-
-
-static func edges(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
-	var refused: String = _edges_refused(catalogue)
-	if not refused.is_empty():
-		return refused
-	var folder: String = _edge_folder(_edge_map(catalogue, overlay))
-	var table: Variant = WorldPack.read(folder.path_join(BakedEdges.NAME))
-	if not table is Dictionary:
-		return "the made-up map's edge table cannot be read: " + folder
-	catalogue.bake_folder = folder
-	BakedEdges.install(catalogue, table as Dictionary)
-	return ""
 
 
 static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:

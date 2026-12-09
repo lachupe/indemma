@@ -977,16 +977,16 @@ func build_ground() -> void:
 					continue
 				if int(baked["j"][side]) != GroundKinds.GROUND:
 					if int(across[0]) == GroundKinds.ROOM:
-						for value: float in PackedFloat32Array(baked["r"][side]):
-							lower[side].append(value - level)
+						for value: Variant in TypedRead.arr_of(baked["r"][side]):
+							lower[side].append(float(value) - level)
 						joined = true
 					elif int(across[0]) == GroundKinds.FOOT:
 						for k: int in range(RIM_STEPS + 1):
 							lower[side].append(foot_level(layout, StringName(str(across[1])), cell, side, -8.0 + 16.0 * k / RIM_STEPS, memo) - level)
 						joined = true
 					continue
-				for value: float in PackedFloat32Array(baked["l"][side]):
-					targets[side].append(value - level)
+				for value: Variant in TypedRead.arr_of(baked["l"][side]):
+					targets[side].append(float(value) - level)
 				joined = true
 			grounds = baked.get("g", PackedColorArray())
 			if sides != Vector4.ZERO or joined or seated:

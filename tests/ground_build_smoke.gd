@@ -1,34 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The world's ground floor built off the main thread (docs/current/world-streaming.md, "Level 0 residency"): worker-built ==
-# main-built == incremental.
-#
-# Since step 8 the base's whole pass is one (GroundRaster.build()), run on a worker and on the main thread alike, so
-# "the worker's base is the main thread's" no longer holds two passes to each other. It holds what each is given: the
-# load's table, a copy of what is discovered and the load's offsets on the worker, against the rows made of the layout
-# and the distant map's record just then (WorldTerrain.level_rows()), the policy itself and the offsets asked of
-# WorldTerrain.offsets_of() a road at a time on the main thread. The pass itself is held to the bytes it made before
-# by tests/ground_model_fixture_smoke.gd's frozen md5s, on the fixture map (since 2026-10-04); nothing here is frozen,
-# and the digests it prints of the live map are a report, as ground_model_smoke's are.
-#
-#   ./run.sh --headless --script tests/ground_build_smoke.gd -- --map=/path/to/arda.xml [--room=4657] [--seed=7]
-#
-# Without a map: GroundModel's copies of the room view's constants are the room view's.
-# On the map given:
-# - the baked tile ground, layout.ground.tile_ground() from the overlay's data is, for every room of the map, what MapOverlay.resolve() and
-#   MapPresentation.road() say (the function it took the place of, kept here);
-# - the table's levels and ranks are MapHorizon.rooms_on()'s and room_ranks()';
-# - a load as the game's (MapExplorer.finish_load() with the pipeline's result): the distant map makes its level 0
-#   from the table on a worker and the land takes its base from another, with no base worked out on the main thread;
-#   the level-0 record -- transforms, lookups, colours, kinds, roads, rectangles, corners, fog -- is the record made a
-#   room at a time on the main thread, the worker's buffer is the buffer the main thread's instances make (read back
-#   from the renderer where there is one, else laid out here from the record), and the land's base -- mask, grounds,
-#   roads, offsets, their bookkeeping, the mask's mipmaps -- is the base worked out on the main thread, byte for byte;
-# - the same with Discovery mode on, a random half of the rooms known and half of the secret doors found, with rooms
-#   entered and a door found while the workers are at it (taken in a discovery at a time at the take-up);
-# - a base whose input lacks some rooms' offsets (rooms taken up a room at a time since the load) has them worked out
-#   on the main thread at the take-up, to the same bytes.
 
 const MapSource = preload("res://tests/map_source.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
@@ -53,7 +25,6 @@ static func md5(bytes: PackedByteArray) -> String:
 
 func run() -> void:
 	check(GroundKinds.COLOURS == MapRoomView.COLORS, "GroundModel's colours are the room view's")
-	# The room view's own cell size and level height are gone (they are Grid's now), so only the sides have a twin.
 	check(Grid.SIDES == MapPresentation.SIDES and Grid.OFFSETS.size() == Grid.SIDES.size(), "the grid's sides are the presentation's, an offset a side")
 	check(GroundRaster.MASK_TEXELS == WorldTerrainScript.MASK_TEXELS and GroundRaster.COVER_ALL == WorldTerrainScript.COVER_ALL
 		and GroundRaster.FOOT_BLEND == WorldTerrainScript.FOOT_BLEND and GroundRaster.FOOTPRINT_MARK == WorldTerrainScript.FOOTPRINT_MARK
@@ -68,7 +39,6 @@ func run() -> void:
 	print("Ground build smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## Frames until the window and the distant map have nothing left to make.
 func settle(frames: int = 4) -> void:
 	for i: int in range(frames):
 		await process_frame
@@ -77,7 +47,6 @@ func settle(frames: int = 4) -> void:
 	for i: int in range(2):
 		await process_frame
 
-# --- The table -------------------------------------------------------------------------------------------------------
 
 func same_parts(a: Dictionary, b: Dictionary) -> String:
 	var differing: PackedStringArray = []
@@ -89,28 +58,7 @@ func same_parts(a: Dictionary, b: Dictionary) -> String:
 			differing.append(key)
 	return ", ".join(differing)
 
-## MapHorizon.room_ground() as it was before step 7: by MapOverlay.resolve() and MapPresentation.road().
-static func room_ground_resolved(catalogue: MapCatalogue, overlay: MapOverlay, key: String) -> Array:
-	# A natural place resolves as its land's terrain (PlaceFloor, 6e2dd559d), as resolve() and room_ground() both read it.
-	var terrain: String = PlaceFloor.terrain_of(catalogue, key)
-	var patch: Dictionary = overlay.resolve(catalogue, key)
-	var tint := Color(str(patch.get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
-	var widths := Color(0, 0, 0, 0)
-	var secret_road: bool = false
-	var exits: Dictionary = catalogue.rooms[key]["exits"]
-	for side: int in range(4):
-		var entry: Dictionary = exits.get(MapPresentation.SIDES[side], {})
-		if entry.is_empty() or (terrain != "ROAD" and not (entry.get("flags", []) as Array).has("ROAD")):
-			continue
-		var road: Dictionary = MapPresentation.road(catalogue, overlay, key, MapPresentation.SIDES[side], true)
-		if not road.is_empty():
-			widths[side] = float(road["width"])
-			secret_road = secret_road or MapPresentation.secret_door(entry)
-	return [tint, int(GroundKinds.TYPES.get(terrain, 0)), widths, secret_road]
 
-# --- The records and the bases, for comparing -------------------------------------------------------------------------
-
-## What a level-0 record holds, but its batches.
 func record_parts(record: Dictionary) -> Dictionary:
 	var parts: Dictionary = {}
 	for key: String in ["indices", "transforms", "colours", "roads", "kinds", "rects", "secret_roads", "minimum", "maximum",
@@ -119,8 +67,6 @@ func record_parts(record: Dictionary) -> Dictionary:
 		parts[key] = record.get(key)
 	return parts
 
-## The buffer the instances of a record make, laid out here: each room's transform (hidden where fogged) by rows, its
-## colour, its roads as known.
 func buffer_of(record: Dictionary, catalogue: MapCatalogue) -> PackedFloat32Array:
 	var indices: Dictionary = record["indices"]
 	var poses: Array = record["transforms"]
@@ -142,29 +88,22 @@ func buffer_of(record: Dictionary, catalogue: MapCatalogue) -> PackedFloat32Arra
 			buffer[slot * 20 + k] = floats[k]
 	return buffer
 
-## The land's base as it stands: the bytes' md5s and the bookkeeping itself.
 func base_parts(terrain: Node3D) -> Dictionary:
-	var sensitive: Array = (terrain.ways._sensitive as Dictionary).keys()
-	sensitive.sort()
 	return {"mask": md5(terrain.takeup.base.mask), "grounds": md5(terrain.takeup.base.grounds), "roads": md5(terrain.takeup.base.roads),
 		"offsets": md5(terrain.takeup.base.offsets), "texels": terrain.takeup.base.texels, "partial": terrain.takeup.base.partial.duplicate(),
 		"foot_cover": terrain.takeup.base.foot_cover.duplicate(), "ground_owner": terrain.takeup.base.ground_owner.duplicate(),
 		"road_owner": terrain.takeup.base.road_owner.duplicate(), "offset_owner": terrain.takeup.base.offset_owner.duplicate(),
 		"space_cells": terrain.takeup.base.space_cells.duplicate(true), "drawn_rooms": terrain.takeup.base.drawn_rooms.duplicate(),
 		"drawn_spaces": terrain.takeup.base.drawn_spaces.duplicate(), "secret_painted": terrain.takeup.base.secret_painted.duplicate(),
-		"space_claims": terrain.takeup._space_claims.duplicate(true), "space_watch": terrain.takeup._space_watch.duplicate(true),
-		"sensitive": sensitive}
+		"space_claims": terrain.takeup._space_claims.duplicate(true), "space_watch": terrain.takeup._space_watch.duplicate(true)}
 
-## The base worked out afresh on the main thread, from nothing kept (no offsets either), as parts.
 func main_base(terrain: Node3D) -> Dictionary:
 	terrain.ways._offsets_known.clear()
-	terrain.ways._sensitive.clear()
 	terrain.ways._offsets_key = ""
 	terrain.build_mask_base(app.catalogue, app.window, true)
 	terrain.settle_ground()
 	return base_parts(terrain)
 
-## The mask's chain kept is Image.generate_mipmaps()'s over the base.
 func chain_holds(terrain: Node3D, what: String) -> void:
 	terrain.settle_ground()
 	var surface: Variant = terrain.surface
@@ -175,7 +114,6 @@ func chain_holds(terrain: Node3D, what: String) -> void:
 	check(terrain.takeup._mask_ready and terrain.textures._mask_image != null and md5(terrain.textures._mask_image.get_data()) == md5(fresh.get_data()),
 		"%s: the mask's image holds the base with its mipmaps" % what)
 
-## The distant map's level 0 made again on the main thread, a room at a time, as without a table; its record.
 func main_record() -> Dictionary:
 	var horizon: MapHorizon = app.window.horizon
 	horizon._table = null
@@ -185,20 +123,15 @@ func main_record() -> Dictionary:
 	check(not record.has("table"), "the level made a room at a time on the main thread stands on no table")
 	return record
 
-## The level 0 made again as a load makes it: from the table, on a worker, the land's base beside it. `meanwhile` is
-## called while the workers are at it.
 func worker_level(input: GroundInput, meanwhile: Callable = Callable()) -> void:
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	horizon.take_ground(input)
 	check(horizon._table != null, "the table handed over again holds")
-	# The base kept is forgotten, so that the worker's is wanted; and the rooms noted as following a secret door, so
-	# that those the worker notes can be told from the main thread's.
 	terrain.takeup._mask_base_key = ""
 	terrain._mask_key = ""
 	terrain.takeup._base_table = null
 	terrain.ways._offsets_known.clear()
-	terrain.ways._sensitive.clear()
 	app.window.spread_distant = true
 	app.window.reload_visuals(false)
 	check(horizon.building and horizon.making_table() != null, "the level 0 is being made from the table")
@@ -209,26 +142,24 @@ func worker_level(input: GroundInput, meanwhile: Callable = Callable()) -> void:
 func check_map(map_path: String) -> void:
 	rng.seed = int(argument("seed", "7"))
 	OS.low_processor_usage_mode_sleep_usec = 0
-	var opts := LayoutPipeline.Options.new()
+	var opts := BakedMapLoad.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
-	opts.check_edits = false
+	opts.ground_prep = GroundInput.of
 	var loader := Thread.new()
-	loader.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), opts))
-	var laid: LayoutPipeline.LayoutResult = loader.wait_to_finish()
-	check(laid.error.is_empty(), "the map is laid out %s" % laid.error)
+	loader.start(func() -> BakedMapLoad.Loaded: return BakedMapLoad.open_map(map_path, opts))
+	var laid: BakedMapLoad.Loaded = loader.wait_to_finish()
+	check(laid.error.is_empty(), "the baked map is opened as the game opens it %s" % laid.error)
 	if not laid.error.is_empty():
 		return
 	var catalogue: MapCatalogue = laid.catalogue
 	var overlay: MapOverlay = laid.overlay
-	var input: GroundInput = GroundInput.of(laid.catalogue, laid.layout, laid.overlay)
+	var input: GroundInput = laid.ground as GroundInput
 	var table: GroundTable = input.table if input != null else null
 	check(table != null and is_same(table.layout, laid.layout) and table.ids.size() > 1000,
 		"the ground stage made the level's table on the loader thread: %s" % [input.stats if input != null else {}])
 	if table == null:
 		return
-	var version: int = laid.layout.version
 
-	# The game's own load, with the pipeline's result: commit() in finish_load().
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -236,15 +167,14 @@ func check_map(map_path: String) -> void:
 	current_scene = app
 	await process_frame
 	app.initial_reference = "local:" + argument("room", "4657")
-	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": MapSource.OVERLAY,
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundInput.of(laid.catalogue, laid.layout, laid.overlay), "landmarks": LandmarkRegistry.read()})
+	app.startup_watch.finish_load(StartupWatch.load_result(catalogue, overlay, map_path, MapSource.OVERLAY, laid.surface, input))
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	var layout: MapLayout = catalogue.layout
 	check(app.window.active_frame == MapLayout.WORLD and layout.storey_of(app.body_view.current) == 0,
 		"the game starts in the world on the ground: %s" % app.body_view.current)
 	check(horizon.building and horizon.making_table() == table,
-		"the distant map makes its level 0 from the load's table (commit() counted %d changes)" % (layout.version - version))
+		"the distant map makes its level 0 from the load's table")
 	check(terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE) or not terrain.takeup._built.is_empty(), "the land's base is asked of a worker beside it")
 	check(not terrain.visible, "the land waits for the level")
 	await settle()
@@ -256,15 +186,6 @@ func check_map(map_path: String) -> void:
 		horizon.last_batch_us / 1000.0, horizon.last_take_us / 1000.0, terrain.stats.get("base_worker_ms", 0.0),
 		terrain.stats.get("base_input_ms", 0.0), terrain.stats.get("base_takeup_ms", 0.0), table.stats.get("ms", 0.0)])
 
-	# room_ground() from data, against resolve() and road(), for every room of the map.
-	var wrong: PackedStringArray = []
-	for id: String in catalogue.rooms:
-		if catalogue.layout.ground.tile_ground(id) != room_ground_resolved(catalogue, overlay, id):
-			wrong.append(id)
-	check(wrong.is_empty(), "room_ground() from the overlay's data is resolve()'s and road()'s for all %d rooms: %d differ %s" % [
-		catalogue.rooms.size(), wrong.size(), wrong.slice(0, 6)])
-
-	# The levels and the ranks, against a distant map of its own that sorts the map itself.
 	var sorter := MapHorizon.new()
 	var levels: Dictionary = {}
 	for id: String in catalogue.rooms:
@@ -276,16 +197,13 @@ func check_map(map_path: String) -> void:
 	check(sorter.room_ranks(catalogue) == table.rank_of, "the table's ranks are room_ranks()'")
 	sorter.free()
 
-	# Discovery mode off: the worker's record and base against the main thread's.
 	await compare("Discovery off", worker_level.bind(input))
 
-	# Discovery mode on: a random half of the rooms known, half of the secret doors found.
 	var known: Dictionary = {}
 	var found: Dictionary = {}
 	var hidden_doors: Array = []
 	var unknown: Array[String] = []
 	for id: String in catalogue.rooms:
-		# The room stood in is known, so that the view stays on the ground floor.
 		if rng.randf() < 0.5 or id == app.body_view.current:
 			known[id] = {"src": "live"}
 		elif layout.frame_of(id) == MapLayout.WORLD and layout.storey_of(id) == 0:
@@ -307,7 +225,6 @@ func check_map(map_path: String) -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	check(policy.enabled and policy.visited.size() == known.size(), "Discovery mode is on with %d rooms known, %d doors found" % [
 		known.size(), found.size()])
-	# Rooms entered and a door found while the workers are at it.
 	var meanwhile: Callable = func() -> void:
 		for k: int in range(mini(12, unknown.size())):
 			policy.visit(unknown[rng.randi_range(0, unknown.size() - 1)])
@@ -316,13 +233,10 @@ func check_map(map_path: String) -> void:
 			policy.learn(door[0], door[1])
 	await compare("Discovery on", worker_level.bind(input, meanwhile))
 
-	# The mode switched by hand (MapExplorer.toggle_discovery() says defer_base()): the base for the other mode is
-	# asked of a worker from the record's rows, the base kept stays as it is until it comes, and none is worked out here.
 	var builds: int = int(terrain.stats.get("mask_builds", 0))
 	var takeups: int = int(terrain.stats.get("base_takeups", 0))
 	var mask_before: String = md5(terrain.takeup.base.mask)
 	terrain.ways._offsets_known.clear()
-	terrain.ways._sensitive.clear()
 	terrain.defer_base()
 	app.profile["mode"] = "cartographer"
 	app.discovery.refresh_discovery(true)
@@ -341,33 +255,6 @@ func check_map(map_path: String) -> void:
 	var afresh: Dictionary = main_base(terrain)
 	check(same_parts(deferred, afresh).is_empty(), "the base for the other mode is the one worked out here: %s" % same_parts(deferred, afresh))
 
-	# A base whose input does not know some rooms' offsets: worked out on the main thread at the take-up.
-	await worker_level(input)
-	var record: Dictionary = horizon.kept_level(0)
-	var whole: Dictionary = base_parts(terrain)
-	var roads: PackedStringArray = []
-	for id: String in input.offsets:
-		if roads.size() < 400 and rng.randf() < 0.3:
-			roads.append(id)
-	var lacking: GroundRaster.BaseInput = terrain.takeup.base_input(catalogue, record["table"])
-	lacking.ground = input.carried(layout, roads)
-	var holder: Dictionary = {}
-	var task: int = WorkerThreadPool.add_task(func() -> void: holder["result"] = GroundRaster.build(lacking))
-	WorkerThreadPool.wait_for_task_completion(task)
-	var result: Dictionary = holder["result"]
-	var left: int = (result["base"] as GroundRaster.Base).left.size()
-	check(left > 0, "a base without %d rooms' offsets leaves %d cells to the main thread" % [roads.size(), left])
-	terrain.takeup._built = result
-	terrain.takeup._mask_base_key = ""
-	terrain._mask_key = ""
-	takeups = int(terrain.stats.get("base_takeups", 0))
-	terrain.update_mask(catalogue, app.window)
-	terrain.settle_ground()
-	check(int(terrain.stats.get("base_takeups", 0)) == takeups + 1, "the base lacking offsets is taken up")
-	check(same_parts(whole, base_parts(terrain)).is_empty(), "with the offsets the main thread worked out it is the whole base: %s" %
-		same_parts(whole, base_parts(terrain)))
-
-## The level 0 and the base made by the workers (`make`, awaited), against those made on the main thread.
 func compare(what: String, make: Callable) -> void:
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
@@ -387,7 +274,6 @@ func compare(what: String, make: Callable) -> void:
 	var worker_parts: Dictionary = record_parts(worker_record)
 	var worker_base: Dictionary = base_parts(terrain)
 	var version: int = horizon.ground_version
-	# The worker's buffer, as it is made for the policy as it stands now, against the main thread's instances.
 	var holder: Dictionary = {}
 	var table: GroundTable = worker_record["table"]
 	var work: Callable = GroundTable.batch.bind(table, app.window.origin, policy.enabled,
@@ -395,7 +281,6 @@ func compare(what: String, make: Callable) -> void:
 	var task: int = WorkerThreadPool.add_task(func() -> void: holder["result"] = work.call())
 	WorkerThreadPool.wait_for_task_completion(task)
 	var made: Dictionary = holder["result"]
-	# The same on the main thread, a room at a time.
 	var record: Dictionary = main_record()
 	check(horizon.ground_version == version, "%s: the level made again holds the same rooms (ground_version)" % what)
 	var differing: String = same_parts(worker_parts, record_parts(record))

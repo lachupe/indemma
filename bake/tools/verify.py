@@ -427,6 +427,7 @@ def _verify_fine(folder, ledges_file, pieces):
     run("ground", lambda: verify_ground(folder, expect))
     run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect))
     run("seats", lambda: verify_seats(folder, expect))
+    run("layout_pieces", lambda: verify_layout_pieces(folder, expect))
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
     run("statements", statements)
     run("guarantees", lambda: verify_guarantees(folder, expect))
@@ -858,6 +859,19 @@ def verify_ground(folder, expect):
     expect.count("ground_walk_peaks", len(walks), "ground: exits on the level whose walk holds land over %.0f above both floors: %d" % (gc.RISE, len(walks)))
     expect.count("ground_stand", len(stand), "ground: rooms with land over %.0f above the floor inside their stand area (no canyon): %d" % (gc.RISE, len(stand)))
     expect.count("ground_seams", len(seams), "ground: rooms whose floor holds a cut of the land or a hollow over %.1f: %d" % (gc.UNDER, len(seams)))
+
+
+def verify_layout_pieces(folder, expect):
+    """The room steps' layout is the game's (bake/tools/layout_pieces.py): no room of the world's frame whose `world` row of the edge table and
+    layout.json differ in storey or rectangle."""
+    from bake.tools import layout_pieces
+    if not all(os.path.exists(os.path.join(folder, name)) for name in ("edges.json.gz", "layout.json")):
+        return
+    found = layout_pieces.of_folder(folder)
+    for row in found[:6]:
+        say("      %s %s: the room steps %s, the game %s" % row)
+    expect(not found, "the room steps decided on the layout the game lays: %d rooms differ %s" % (len(found), [r[0] for r in found[:8]]),
+           "layout_pieces", len(found))
 
 
 def verify_seats(folder, expect):

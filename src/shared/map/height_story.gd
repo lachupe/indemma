@@ -1,18 +1,6 @@
 class_name HeightStory
 extends RefCounted
 
-# The bake's story, as the client reads it (docs/tasks/archive/height-field/SPEC.md sections 4 and 5, step 3): data/world/heights.json
-# says which rooms of the world frame stand off storey 0 and why (`rooms[id].storey/reason/origin`), which the layers put
-# off storey 0 without a reason (`storeys_dropped`), what the hand's height statements came to (`statements`), and which
-# up or down the bake could not keep (`unmet`). The layout puts the storeys right after the positions
-# (LayoutLand.apply_storeys()); the room panel's Height section shows the rest.
-#
-# One HeightStory is the file as read; nothing here is static state. The room panel gets one in RoomDossier.Sources.story (the
-# playground keeps it); the layout puts the storeys right with apply_storeys()/settle_storeys() below, which MapLayout.apply_spaces() is
-# to call at its end (docs/tasks/archive/height-field/step3.md, "Left": the hooks wait for step 2b, which owns those files). The file is the bake folder's (BakeFolder.heights_path(): a trial bake's under MUME_WORLD_FINE, the same file
-# WorldSurface.load_fine() reads its floors from); INDEMMA_HEIGHTS=off reads none (the story off). Without the file
-# `loaded` is false, nothing is applied and the panel says so.
-
 ## The file as parsed, {} where there was none or it could not be read.
 var data: Dictionary = {}
 ## Where it was read from.

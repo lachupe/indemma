@@ -155,14 +155,14 @@ def arch_leaf(facts, made, called, secret, by):
     if not wall_kits.hangs_leaf(kit):
         by["leaf"] = "the kit %s carries its own doors in its doorway: no leaf (WallKits.hangs_leaf())" % kit
         return {"leaf": "none"}
+    if not secret and look_leaf(str(facts.get("wall_look", "")), called):
+        by["leaf"] = "the %s walls' own gate (WallKitRule.look_leaf()): the room's look says the door, before its kit's default leaf" % str(facts.get("wall_look", ""))
+        return {"leaf": "timber_gate"}
     own = wall_kits.leaf_of(kit, "" if secret else called)
     if own is not None:
         pair = bool(own.get("pair", False))
         by["leaf"] = "the kit %s's own leaf%s (WallKits.leaf_of())" % (kit, " pair" if pair else "")
         return {"leaf": "pair" if pair else "kit", "kit": kit}
-    if not secret and look_leaf(str(facts.get("wall_look", "")), called):
-        by["leaf"] = "the %s walls' own gate (WallKitRule.look_leaf())" % str(facts.get("wall_look", ""))
-        return {"leaf": "timber_gate"}
     by["leaf"] = "the dungeon kit's plain leaf in the arch (no kit leaf of %s)" % (kit if kit else "the face")
     return {"leaf": "kit", "kit": kit}
 

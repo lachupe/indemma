@@ -467,6 +467,7 @@ selection_target_smoke fast
 found_land_smoke fast
 group_asks_smoke fast
 height_story_smoke fast
+storey_rule_smoke fast
 vocab_parity_smoke fast
 # own: it sets MUME_WORLD_FINE and INDEMMA_HEIGHTS for the process (BAKE.1's contract), which the shared runner's others would read.
 bake_folder_smoke fast own

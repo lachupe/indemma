@@ -96,7 +96,17 @@ func check(condition: bool, message: String) -> void:
 ## that go on laying their pieces in the frames after its settle_now(), hidden or not, so the fresh window's count grew
 ## between two rounds while the game's window came back to the node (FIX.169).
 func node_count() -> int:
-	return int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - reach_nodes() - (nodes_under(fresh) if fresh != null else 0)
+	return int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)) - reach_nodes() - streamed_nodes() - (nodes_under(fresh) if fresh != null else 0)
+
+func streamed_nodes() -> int:
+	var total: int = 0
+	for hook: Node in window.get_children():
+		var chunks: Variant = hook.get("chunks")
+		if hook is WindowHook and chunks is Dictionary:
+			for chunk: Variant in (chunks as Dictionary).values():
+				if chunk is Node:
+					total += nodes_under(chunk as Node)
+	return total
 
 ## The nodes of what the reach keeps built out of sight: the rooms at rest beside the frame drawn and the spaces'
 ## roots at rest with them, the rooms at rest and the roots of every frame kept, and the frames built ahead whole.

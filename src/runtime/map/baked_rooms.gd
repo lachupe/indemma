@@ -34,6 +34,7 @@ const NO_EXIT: Dictionary = {"visible": false, "door_name": "", "name_from": [],
 	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}
 
 var rooms: Dictionary = {}
+var _unbaked_told: bool = false
 
 static func of(catalogue: MapCatalogue) -> BakedRooms:
 	if catalogue == null:
@@ -64,7 +65,13 @@ static func looks(catalogue: MapCatalogue) -> Dictionary:
 
 static func room(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var held: BakedRooms = of(catalogue)
-	return TypedRead.dict_of(held.rooms.get(id, PLAIN)) if held != null else PLAIN
+	return held.row(catalogue, id) if held != null else PLAIN
+
+func row(catalogue: MapCatalogue, id: String) -> Dictionary:
+	if rooms.is_empty() and not _unbaked_told and not catalogue.rooms.is_empty():
+		_unbaked_told = true
+		push_error("BakedRooms: the map holds no baked room rows (rooms.json.gz): run the bake (a made-up map: BakedFixture.layout())")
+	return TypedRead.dict_of(rooms.get(id, PLAIN))
 
 static func exit(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	return TypedRead.dict_of(TypedRead.dict(room(catalogue, id), "exits").get(direction, NO_EXIT))

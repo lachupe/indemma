@@ -118,7 +118,7 @@ func _live_overlay_held() -> String:
 	var live: String = ProjectSettings.globalize_path(LIVE_OVERLAY).simplify_path()
 	for node: Node in root.get_children():
 		var held: Variant = node.get("overlay")
-		if not held is Object or not is_instance_valid(held):
+		if not held is Object or not is_instance_valid(held) or not str((held as Object).get("compiled")).is_empty():
 			continue
 		var sources: Variant = (held as Object).get("sources")
 		if not sources is Array:

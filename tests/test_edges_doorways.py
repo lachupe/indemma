@@ -200,6 +200,22 @@ class ALooksGate(MadeUpWays):
         got = self.stands(face(look="wattle"), face(kit="hall"), door=DOOR)
         self.assertEqual(got["file"], "wallkits/hall/gate")
 
+    def test_a_stated_look_comes_before_a_kit_worn_only_as_the_fallback(self):
+        got = self.stands(face(look="wattle"), face(kit="hall", fallback=True), door=DOOR)
+        self.assertEqual((got["file"], got["kit"]), ("look/wattle/gate", ""))
+
+    def test_a_stated_look_frames_the_door_also_where_the_fallback_kits_room_owns_the_side(self):
+        got = self.stands(face(look="wattle", inner=True), face(kit="hall", fallback=True), door=DOOR, owned_by={"room": "2", "by": "cave"})
+        self.assertEqual((got["file"], got["kit"]), ("look/wattle/gate", ""))
+
+    def test_the_owners_stated_kit_keeps_its_gate_across_a_look(self):
+        got = self.stands(face(look="wattle", inner=True), face(kit="hall"), door=DOOR, owned_by={"room": "2", "by": "cave"})
+        self.assertEqual(got["file"], "wallkits/hall/gate")
+
+    def test_a_look_worn_as_the_fallback_gives_way_to_a_kits_gate(self):
+        got = self.stands(face(look="wattle", fallback=True), face(kit="hall", fallback=True), door=DOOR)
+        self.assertEqual(got["file"], "wallkits/hall/gate")
+
     def test_the_look_of_a_cave_face_comes_before_a_buildings(self):
         got = self.stands(face(look="wattle"), face(look="planked", cause="cave"), door=DOOR)
         self.assertEqual(got["file"], "look/planked/gate")

@@ -56,7 +56,7 @@ func small_map() -> MapCatalogue:
 	add_exit(map, "4", "north", "8")
 	add_exit(map, "8", "south", "4")
 	check_eq(BakedFixture.layout(map, MapOverlay.new()), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.edges(map, MapOverlay.new()), "", "the made-up map's edges are baked")
+	check_eq(BakedFixture.ways(map, MapOverlay.new()), "", "the made-up map's edges are baked")
 	return map
 
 func visit(knowledge: ProfileKnowledge, map: MapCatalogue, ids: Array) -> void:
@@ -221,7 +221,7 @@ func explorer_checks() -> void:
 	app.hud.menu.registry.set_developer(true)
 	await settle(4)
 	app.profile = {"name": "Explorer", "character": "Explorer", "slug": "discovery-test", "mode": "explorer"}
-	app.startup_watch.finish_load({"catalogue": map, "overlay": MapOverlay.new(), "map_path": "synthetic.xml", "overlay_path": "", "stale": {}, "landmarks": LandmarkRegistry.read()})
+	app.startup_watch.finish_load(StartupWatch.load_result(map, MapOverlay.new(), "synthetic.xml", ""))
 	await settle(4)
 	check(app.window.views.is_empty() and app.hud.info.title.text == "Undiscovered",
 		"with nothing discovered the map waits over the land: %s" % app.hud.info.title.text)
@@ -295,7 +295,7 @@ func explorer_checks() -> void:
 	link.session_state_changed.emit({"upstream": "disconnected", "role": "observing", "echo": true})
 	app.knowledge.data["rooms"]["mume:102"]["last"] = 4000000000
 	app.last_remote_position = {}
-	app.startup_watch.finish_load({"catalogue": map, "overlay": MapOverlay.new(), "map_path": "synthetic.xml", "overlay_path": "", "stale": {}, "landmarks": LandmarkRegistry.read()})
+	app.startup_watch.finish_load(StartupWatch.load_result(map, MapOverlay.new(), "synthetic.xml", ""))
 	await settle(4)
 	check(app.body_view.current == "2", "offline the map opens in the room discovered last: %s" % app.body_view.current)
 	await found_doors(map)
