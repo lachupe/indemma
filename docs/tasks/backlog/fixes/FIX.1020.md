@@ -47,6 +47,10 @@ Run buildings_smoke by name on the current bake (map tier); the quick gate of th
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
 
+## Diagnosis (2026-12-09, the after-bake worker)
+
+- Not proven. Reading only: the red door is 18534 south, a hidden door whose inlay slab reaches 4.05; nothing was run for it. Class not decided. Left: all of it.
+
 ## Handoff / resume
 
 Updated: 2026-12-09 Europe/Riga

@@ -47,6 +47,10 @@ Run terrain_smoke by name on the current bake (map tier); the quick gate of the 
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
 
+## Diagnosis (2026-12-09, the after-bake worker)
+
+- Not proven. Reading only: the game's bank profile reads the baked edge grid, the test compares it with the bake rule TerrainFacts.grid_floor (rooms 8556, 8557, 8562); if so it is class C (two sources in one check). Nothing was run. Left: all of it.
+
 ## Handoff / resume
 
 Updated: 2026-12-09 Europe/Riga

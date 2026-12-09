@@ -524,13 +524,11 @@ func matched_checks() -> void:
 	var room: String = ""
 	var prop: Node3D = null
 	var evidence: String = "contents: " + RoomWords.normalize(CHEST_LINE)
-	# The props layer holds the readings' props, not what a contents line names (FEAT.126), so the chest a contents line names is a
-	# hand prop here: what is checked is that an observed container finds the built prop of its line, whoever put it there.
 	var first: String = chest_rooms()[0]
-	var was: Variant = (app.overlay.data["rooms"][first] as Dictionary).duplicate(true) if app.overlay.data["rooms"].has(first) else null
-	var entry: Dictionary = (app.overlay.data["rooms"].get(first, {}) as Dictionary).duplicate(true)
-	entry["hand"] = [{"prop": "chest", "origin": "words", "evidence": evidence}]
-	app.overlay.data["rooms"][first] = entry
+	var was: Variant = app.overlay.looks.get(first)
+	var look: Dictionary = (was as Dictionary).duplicate(true) if was is Dictionary else {}
+	look["hand"] = [{"prop": "chest", "origin": "words", "evidence": evidence}]
+	app.overlay.looks[first] = look
 	app.overlay.forget_resolved()
 	for id: String in chest_rooms().slice(0, 12):
 		await go(id)
@@ -544,12 +542,10 @@ func matched_checks() -> void:
 				break
 		if prop != null:
 			break
-	# The hand prop was the test's, not the overlay's: put the room's entry back as it was.
-	var kept: Variant = was
-	if kept == null:
-		app.overlay.data["rooms"].erase(first)
+	if was == null:
+		app.overlay.looks.erase(first)
 	else:
-		app.overlay.data["rooms"][first] = kept
+		app.overlay.looks[first] = was
 	app.overlay.forget_resolved()
 	check(prop != null, "a room whose words hold the wooden chest, built with it")
 	if prop == null:

@@ -137,7 +137,7 @@ def piece_table(world):
         frame[first:first + count], storey[first:first + count] = f, s
     x += rec["x"] / 65535.0 * head["tile"]
     y += rec["y"] / 65535.0 * head["tile"]
-    kit = np.array([str(m).startswith("kit:") for m in head["meshes"]])[rec["mesh"]]
+    kit = np.array([str(m).startswith("kit:") and not any(r in str(m) for r in walls.RING_MESHES) for m in head["meshes"]])[rec["mesh"]]
     return head, rec, x / CELL, y / CELL, frame, storey, kit
 
 
