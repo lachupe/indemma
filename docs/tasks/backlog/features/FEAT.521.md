@@ -47,6 +47,7 @@ Dependencies: FEAT.520.
 
 ## Handoff / resume
 
+Landed: on main since 7e99b5ab9e (2026-12-05, d1582fbef5 included); feat/fx-521 merged at dfdba419f4.
 Updated: 2026-12-05 CET
 Commit: feat/fx-521 (on feat/fx-520)
 Implemented (both parts, (a) and (b), in one branch):
