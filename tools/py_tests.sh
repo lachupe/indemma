@@ -1,27 +1,8 @@
 #!/usr/bin/env bash
-# The one Python test runner (TEST.1 draft of the 2026-10-28 review, FEAT.134): tests/run_all.sh (python_unittests)
-# and tools/quick_gate.sh (the modules tools/pick_tests.py --python-modules picks) both run their modules here.
-#
-#   tools/py_tests.sh OUT MODULE...      MODULE: test_x.py, tests/test_x.py or tests.test_x
-#
-# One process per module (`python3 -m unittest discover -s tests -p test_x.py`, so each imports as it would alone and
-# no module sees another's patched globals), PYTHON_JOBS at a time (tools/machine.sh: the environment, else
-# machine.conf, else 6), under NICE, the slowest of the last runs first (`<git common dir>/python-durations`, lines
-# `seconds module`; a module never timed counts as slowest). Each module has its own timeout, PY_TEST_TIMEOUT seconds
-# (300); one that runs out fails as "timed out". In parallel the run takes about its slowest module; one process for
-# all took 154-189 s (2026-10-21) and the gate's 300 s for all of them was one timeout for 90 modules.
-#
-# Every module runs under Python's own random hash seed: the land code gives the same bytes under any seed (FIX.365,
-# tools/planes_seed_identity.py), so a test that comes out differently from one run to the next has found an order that leaks.
-#
-# Writes OUT/MODULE.log each, OUT/times.txt (`seconds module`), OUT/failed.txt (the modules that failed, one a line), OUT/killed.txt (`module code` of those stopped from outside: 124, 129, 130, 137, 143)
-# and OUT/python.log (every log under a "=== MODULE" line, then the failed ones). The run's times are merged into
-# python-durations (a module not run keeps its last time; one whose file is gone is dropped). Exit 0 when every module
-# passed, 1 when one failed, 5 on bad arguments; the last line on stdout says how many ran, failed and the seconds.
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root" || exit 5
-source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
+source tools/machine.sh
 (( $# >= 1 )) || { echo "usage: tools/py_tests.sh OUT MODULE..." >&2; exit 5; }
 out="$1"; shift
 mkdir -p "$out" || exit 5
@@ -58,7 +39,12 @@ if (( ${#modules[@]} )); then
   done | sort -k1,1nr | awk '{ print $2 }' \
     | NICE="$NICE" LIMIT="$limit" xargs -P "$PYTHON_JOBS" -I{} sh -c '
         a=$(date +%s)
-        nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m unittest discover -s tests -p "$1" > "$2/$1.log" 2>&1; c=$?
+        if grep -qx "# runs: godot" "tests/$1"; then
+          GODOT_SLOT_TIMEOUT="${GODOT_SLOT_TIMEOUT:-$LIMIT}" nice -n "$NICE" python3 -m tools.python_test_timeout "$1" "$LIMIT"
+        else
+          nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m unittest discover -s tests -p "$1"
+        fi > "$2/$1.log" 2>&1
+        c=$?
         [ "$c" = 124 ] && echo "py_tests.sh: $1 timed out after $LIMIT s" >> "$2/$1.log"
         echo "$(( $(date +%s) - a )) $1" >> "$2/times.txt"
         case "$c" in 124|129|130|137|143) echo "$1 $c" >> "$2/killed.txt" ;; esac

@@ -165,12 +165,12 @@ func two_men() -> void:
 	bar.refresh()
 	check(bar.word.visible and bar.word.text == VERB + " 2.man" and bar.word.get_parent().get_child(bar.hit.get_index() + 1) == bar.word,
 		"beside Hit stand the words it sends: '%s'" % bar.word.text)
-	check(bar.word.get_theme_color("font_color") == HudStyle.WARNING and bar.label_it.visible,
+	check(bar.word.get_theme_color("font_color") == HudStyle.ink(null, &"warning") and bar.label_it.visible,
 		"in the warning colour while a guard answers to the same keyword, with Label it beside")
 	check(hit() == [VERB + " 2.man"], "Hit at the enemy, the second man, sends `2.man`, never `man`: %s" % [sent])
 	director.targets.select(16)
 	bar.refresh()
-	check(bar.word.text == VERB + " warg" and bar.word.get_theme_color("font_color") == HudStyle.DIM and hit() == [VERB + " warg"], "the only warg by its keyword")
+	check(bar.word.text == VERB + " warg" and bar.word.get_theme_color("font_color") == HudStyle.ink(null, &"text_dim") and hit() == [VERB + " warg"], "the only warg by its keyword")
 
 func tab_steps() -> void:
 	director.targets.select(ORC_1)

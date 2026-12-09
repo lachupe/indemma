@@ -72,7 +72,7 @@ static func exit_door(catalogue: MapCatalogue, id: String, direction: String) ->
 	var ways: BakedEdges = of(catalogue)
 	return TypedRead.dict_of(ways.exit_doors.get(id + ":" + direction, NO_DOOR)) if ways != null else NO_DOOR
 
-static func secret(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+static func secret_exit(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return TypedRead.flag(exit_door(catalogue, id, direction), "secret")
 
 static func seamless(catalogue: MapCatalogue, id: String, direction: String) -> bool:

@@ -160,6 +160,11 @@ name or a box `x1,y1,x2,y2`; PageUp/PageDown change the storey; T switches the t
 box and R (the connected run) select; drag or arrows move; 1, 2, 4 set the snap; [ and ] squeeze; Ctrl+PageUp/Down move
 a selection a storey; Ctrl+Z undoes. Drafts are kept in `<storage>/layout-drafts`.
 
+**Handing a draft over.** Save draft takes the MAPEDIT tickets the draft answers (`MAPEDIT.1148, 1150`) and a tick "I
+edited it: hand the draft over" (it needs a move and a ticket). The session that takes over lists them with
+`python3 tools/layout_editor/server.py --handed-over`, exports and checks the draft as below, sets the tickets' stage and
+hands the branch to the coordinator.
+
 **Export for bake** writes `tools/place_by_hand/layout_editor_<draft>.json` (the hand format: `position` on the world
 grid, `local` in a space, `size.cells`; the draft's note and the user's words in each line's evidence) and an
 `.overlay.json` beside it. Check it with the game's own layout before handing it over:

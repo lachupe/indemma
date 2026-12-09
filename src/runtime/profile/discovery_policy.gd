@@ -99,7 +99,7 @@ func learn(id: String, direction: String) -> bool:
 		return false
 	found[direction] = true
 	secrets[id] = found
-	_exits.erase(id)
+	_exits.clear()
 	secrets_changed.emit(id, direction)
 	if enabled:
 		map_revision += 1
@@ -132,21 +132,50 @@ func mapped(id: String) -> bool:
 func drawn(id: String) -> bool:
 	return mapped(id) or seen.has(id)
 
-func secret_found(id: String, direction: String) -> bool:
+func _found(id: String, direction: String) -> bool:
 	return TypedRead.dict(secrets, id).has(direction)
 
 func exit_said(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or not found_doors_only or not map.rooms.has(id):
 		return true
-	return not BakedEdges.secret(map, id, direction) or secret_found(id, direction)
+	return not secret_of(map, id, direction) or way_found(map, id, direction)
 
-func secret_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
-	if not enabled or not map.rooms.has(id):
+func secret_known(map: MapCatalogue, id: String, direction: String) -> bool:
+	return not enabled or way_found(map, id, direction)
+
+func row_known(row: Dictionary) -> bool:
+	return not enabled or row_found(row)
+
+func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
+	if map == null or not map.rooms.has(id):
 		return false
-	return BakedEdges.secret(map, id, direction) and not TypedRead.dict(secrets, id).has(direction)
+	return secret_of(map, id, direction) and not secret_known(map, id, direction)
+
+static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
+	var row: Dictionary = WayRecords.side_row(map, id, direction)
+	if row.is_empty():
+		return BakedEdges.secret_exit(map, id, direction)
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face: Dictionary = TypedRead.dict_of(faces[f])
+		if str(face.get("room", "")) == id and str(face.get("dir", "")) == direction:
+			return TypedRead.flag(face, "secret")
+	return false
+
+func row_found(row: Dictionary) -> bool:
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face: Dictionary = TypedRead.dict_of(faces[f])
+		if _found(str(face.get("room", "")), str(face.get("dir", ""))):
+			return true
+	return false
+
+func way_found(map: MapCatalogue, id: String, direction: String) -> bool:
+	var row: Dictionary = WayRecords.side_row(map, id, direction)
+	return _found(id, direction) if row.is_empty() else row_found(row)
 
 func way_shown(map: MapCatalogue, from: String, to: String, direction: String) -> bool:
-	return not enabled or (visited.has(from) and visited.has(to) and not secret_unknown(map, from, direction))
+	return not enabled or (visited.has(from) and visited.has(to) and not way_unknown(map, from, direction))
 
 func exits(map: MapCatalogue, id: String) -> Dictionary:
 	if not enabled:
@@ -155,13 +184,13 @@ func exits(map: MapCatalogue, id: String) -> Dictionary:
 		return _exits[id]
 	var filtered: Dictionary = {}
 	for direction: String in map.rooms[id]["exits"]:
-		if not secret_unknown(map, id, direction):
+		if not way_unknown(map, id, direction):
 			filtered[direction] = map.rooms[id]["exits"][direction]
 	_exits[id] = filtered
 	return filtered
 
 func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[String]:
-	if secret_unknown(map, id, direction):
+	if way_unknown(map, id, direction):
 		return []
 	return ExitRule.of_room(map.rooms, id, direction)
 
@@ -206,7 +235,7 @@ func way_in_known(map: MapCatalogue, space: StringName) -> bool:
 		return false
 	var to: String = str(front["to"])
 	if to in ExitRule.of_room(map.rooms, from, direction):
-		return not secret_unknown(map, from, direction)
+		return not way_unknown(map, from, direction)
 	return visited.has(to)
 
 func space_drawn(map: MapCatalogue, space: StringName) -> bool:

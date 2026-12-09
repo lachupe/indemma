@@ -74,9 +74,7 @@ def far_of(e, f):
     return str(e.get("b" if f == "a" else "a", "")) or str(e.get("far", ""))
 
 
-def secret_on(e, f, door):
-    if bool(door.get("described", False)):
-        return False
+def secret_on(e, f):
     return bool(part(e, "discovery").get("secret_" + f, False))
 
 
@@ -93,11 +91,17 @@ def face_of(step, e, f, rid, door, size, scale):
     direction = str(e["dir_" + f])
     east, south = geometry.door_local(step, rid, SIDES.index(direction))
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
-    secret = secret_on(e, f, door)
+    secret = secret_on(e, f)
+    covered = secret and not bool(door.get("described", False))
     return {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
-            "cover": cover_of(part(e, "kit_" + f), door) if secret else None}
+            "cover": cover_of(part(e, "kit_" + f), door) if covered else None}
+
+
+def mume_door(step, faces):
+    exits = step.catalogue.exits_of
+    return any("DOOR" in exits(face["room"]).get(face["dir"], {}).get("flags", ()) for face in faces.values() if face["room"] in step.catalogue.rooms)
 
 
 def leaf_of(door, portal, size, scale, by, disagree):
@@ -256,10 +260,32 @@ def row(step, e):
     frame = frame_of(e, portal, by, disagree)
     drawer, by_drawer = drawer_of(step, e, portal)
     made = {"key": str(e.get("key", "")), "faces": faces, "kind": kind, "leaf": leaf, "frame": frame, "opening": dict(opening),
-            "states": ["open", "closed"] if door else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
+            "states": ["open", "closed"] if door and mume_door(step, faces) else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
     if disagree:
         made["disagree"] = disagree
+    refuse(made)
     return made
+
+
+class BadRow(ValueError):
+    pass
+
+
+def refuse(made):
+    key, faces = made["key"], made["faces"]
+    room = next((str(faces[f].get("room", "")) for f in FACES if f in faces), key)
+    if "a" not in faces:
+        raise BadRow("room %s: the way %s has no side of its own room (no face a)" % (room, key))
+    for f, face in faces.items():
+        if not face.get("room") or face.get("dir") not in SIDES:
+            raise BadRow("room %s: face %s of the way %s names no room or no side" % (room, f, key))
+        if not face.get("window"):
+            raise BadRow("room %s: face %s of the way %s has no window" % (face["room"], f, key))
+    named = "|".join("%s:%s" % (faces[f]["room"], faces[f]["dir"]) if f in faces else "" for f in FACES)
+    if named != key:
+        raise BadRow("room %s: the way %s is keyed by other faces than its own (%s)" % (room, key, named))
+    if not made["kind"] or not made["drawer"]:
+        raise BadRow("room %s: the way %s has no kind or no drawer" % (room, key))
 
 
 def section(step, edges):

@@ -7,7 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "feat/theme-493-s2"
+branch: "feat/theme-493-s4"
 ---
 
 # FEAT.493 — Theme: one Look owner; three Tolkien palettes and three frame levels, each user's choice
@@ -144,3 +144,20 @@ repaint in _notification), stats_bar (follow()), effects_strip (queue_redraw at 
 so the first gate's hud_palette_smoke names any part still stale. Ratchets: fixed_colour_constant 180 -> 0
 (tests/hud_style_ratchet.json), architecture allowlist hud_colour_const 418 -> {}. Left: `colour_literal` 95 (Color(...)
 literals; tokens to add); ink(null) at build in one-shot builders only follows a rebuild.
+
+Slice 4 (2026-12-09, branch feat/theme-493-s4): the three palettes and their selection, the user's answer of
+2026-12-04 ([ADR 0301](../../../adr/0301-three-palettes-westmarch-the-default-no-ornaments-and-no-frame-levels.md)).
+`data/ui/themes/westmarch.json` (the default, every token), `imladris.json` and `gondor.json` (each `extends`
+westmarch with its own 46 values), from Fable's `<storage>/fable-1203-review/palettes.json`; the 25 minimap tokens
+added since that file (exit kinds, marks, room tints) keep their values in all three; `ornament` and `rubric` are not
+taken (no ornaments). All three meet every floor; none is exempt. `claude.json` and `classic.json` deleted; kept
+choices "charcoal", "claude" and "classic" read as Westmarch (`UiTheme.FORMER_NAMES`). A theme file has a `note` (the
+line under its name) and an `order`. `PaletteCard` (src/runtime/hud/palette_card.gd) draws a small inventory window
+in a named palette's own colours. A menu entry may carry a preview (`MenuRegistry.Entry.previewed()`): Settings draws
+such choices as cards side by side in their row (`SettingsWindow.previews_row()`), the guide's page "Inks for the
+windows" shows them in place of its picture (`GuidePageView.previews`), in the slide show too, not pressable there.
+The choice is Settings › Interface › Appearance › Palette (was Interface › HUD palette). Deleted: the copies of the
+old default in code (HudStyle's eleven colour constants, Minimap's twelve and WATERS, UnitFrame's three), the tests
+read live tokens; `colour_literal` 95 -> 76 (ceiling 76). `assets/ui/hud_theme.tres` baked from Westmarch;
+`assets/guide/choose_your_look.webp` deleted. Fable's decisions are listed in the ADR. Left: the 76 colour literals,
+now FEAT.574; no ornaments or frame levels by the user's word. Not looked at in pictures by the user yet.

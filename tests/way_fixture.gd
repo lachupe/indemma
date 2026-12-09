@@ -54,7 +54,8 @@ static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: D
 	return way
 
 static func way_on(view: MapRoomView, side: int, doors: Node) -> WayObject:
-	WayObject.follow_doors(view, doors)
+	for way: WayObject in WayObject.of_view(view):
+		way.follow_doors(doors)
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == Grid.SIDES[side]:
 			return way
@@ -77,3 +78,13 @@ static func looked(way: WayObject) -> bool:
 		if Door.of(found) != null or found.has_meta("made") or found.has_meta("piece") or found.has_meta("growth_look"):
 			return true
 	return false
+
+static func leaf_as_baked(leaf: Dictionary, kit: String = "") -> Dictionary:
+	match str(leaf.get("kind", "")):
+		"kit":
+			var own: WallKits.Leaf = WallKits.leaf_of(kit, "")
+			leaf["per_face"] = {"a": {"model": {"kit": kit, "file": own.path, "size": [own.size.x, own.size.y, own.size.z], "pair": own.pair}} if own != null else {}}
+		"slab":
+			leaf["per_face"] = {"a": {"slab": {"kit": "", "family": ""}}}
+	leaf["scale"] = 1.0
+	return leaf

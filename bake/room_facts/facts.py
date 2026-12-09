@@ -1,7 +1,7 @@
 """One room's record, the `room_fact` piece (RoomFactRules.room_of): everything about the room, its four sides and its exits."""
 from __future__ import annotations
 
-from bake.room_facts import look, presentation as p, water, ways, words
+from bake.room_facts import look, presentation as p, water, wear, words
 from bake.sides import boundary, door_models, side_records
 
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
@@ -44,33 +44,12 @@ def exit_of(w, rid, direction, entry):
         "back_unmapped": {t: p.back_unmapped(w, direction, t) for t in targets},
         "said": {t: p.says_one_way(w, rid, direction, t) for t in targets},
         "shifting": p.shifting_exit(entry),
-        "way": ways.way_of(w, rid, direction) if direction in ("up", "down") else {},
-        "derived_kind": str(ways.derived_way(w, rid, direction).get("kind", "stairs")) if direction in ("up", "down") else "",
+        "way": w.layout.way(rid, direction) if direction in ("up", "down") else {},
+        "derived_kind": str(w.layout.way(rid, direction)["said"]) if direction in ("up", "down") else "",
     }
 
 
-INDOOR_LOOKS = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
 BUILT_SPACES = ("house", "compact", "keep", "village", "quarter", "stack", "tower")
-
-
-def room_kit(w, rid, patch, family):
-    t = w.catalogue.field(rid, "terrain", "FIELD")
-    roofed = look.roofed(t, patch) or w.sky.look_sky(rid) != "open"
-    kit = str(patch.get("wall_kit", ""))
-    if roofed:
-        kit = look.under_roof(kit)
-    wall = look.wall_look(patch.get("materials"))
-    culture = w.people.kit_culture(rid)
-    stated = ""
-    if family == "worked" and not kit and not wall:
-        stated = w.layout.space_walls(rid)
-        if stated == "dungeon":
-            kit, wall = "", ""
-        elif culture in INDOOR_LOOKS:
-            kit, wall = "", INDOOR_LOOKS[culture]
-        else:
-            kit, wall = (look.under_roof("mannish") if roofed else "mannish"), ""
-    return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture}
 
 
 def natural_ground(w, rid, terrain):
@@ -90,9 +69,9 @@ def room_of(w, rid):
     own = c.rooms[rid]["exits"]
     exits = {d: exit_of(w, rid, d, own[d]) for d in DIRECTIONS if d in own}
     floor_terrain = w.floors.terrain_of(rid)
-    materials = patch.get("materials")
     family = str(patch.get("masonry", look.default_family(terrain)))
-    wears = room_kit(w, rid, patch, family)
+    wears = wear.of(w, rid, patch, family)
+    materials = w.resolve(wears["from"]).get("materials")
     facts = {
         "look": patch,
         "kit": wears["kit"],
@@ -124,6 +103,8 @@ def room_of(w, rid):
         "many_buildings": p.many_buildings(w, rid),
         "over_lava": p.over_lava(w, rid),
         "over_water": p.over_water(w, rid),
+        "bridge": p.is_bridge(w, rid),
+        "water_under": p.water_under(w, rid),
         "water_kind": p.water_kind(w, rid),
         "water_kinds": p.water_kinds(w, rid),
         "water_edges": p.water_edges(w, rid),
@@ -156,7 +137,7 @@ def room_of(w, rid):
         "read_culture": w.people.read_culture(rid),
         "people": w.people.of(rid),
         "people_by": w.people.by(rid),
-        "house_model": door_models.building_model(w, rid),
+        "house_model": door_models.standing_model(w, rid),
         "open_water": p.open_water(w, rid),
         "sea_words": p.sea_words(c.name(rid), c.field(rid, "description")),
         "ceiling_art": p.ceiling_only(c.field(rid, "description")),
@@ -164,7 +145,7 @@ def room_of(w, rid):
         "spiral": spiral(w, rid),
         "smial": p.is_smial(w, [rid]),
         "home": p.is_home(w, [rid]),
-        "culture_tint": colour(look.wall_tint({}, w.people.read_culture(rid))),
+        "culture_tint": colour(look.wall_tint({}, w.people.read_culture(wears["from"]))),
         "sea_cliff": [p.sea_cliff(w, rid, s) for s in range(4)],
         "sea_edge": [p.sea_edge(w, rid, s) for s in range(4)],
         "stated": [p.stated_boundary(w, rid, s) for s in range(4)],

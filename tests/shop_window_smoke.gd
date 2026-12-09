@@ -189,6 +189,7 @@ func build() -> void:
 	app.catalogue.rooms["market"] = {"fields": {"mobflag": ["SHOP"]}}
 	app.body_room = "market"
 	feature = TradeWindowsScript.new()
+	feature.use_state(TradeState.new())
 	var contexts := Contexts.new()
 	contexts.session.link = link
 	contexts.session.readers.use_char_items(items)
@@ -333,7 +334,7 @@ func check_purse() -> void:
 	check(not dimmed(636), "a cheaper one is not")
 	check(shop.stock_item(513) != null and shop.stock_item(513).get_text(1) == "great helm", "dimmed, not hidden")
 	# The colours of a row that is not dimmed: text, the condition muted.
-	check(shop.stock_item(470).get_custom_color(1) == HudStyle.TEXT and shop.stock_item(470).get_custom_color(3) == HudStyle.DIM,
+	check(shop.stock_item(470).get_custom_color(1) == HudStyle.ink(null, &"text") and shop.stock_item(470).get_custom_color(3) == HudStyle.ink(null, &"text_dim"),
 		"a row's condition is muted beside its name")
 	# A price unknown or nothing is never out of reach.
 	purse(0, 0, 0)
@@ -352,7 +353,7 @@ func check_purse() -> void:
 	check(not shop.buy_button.disabled, "a dimmed row can still be bought: MUME has the last word")
 	# A deal puts the purse in doubt.
 	feed("MMapper.Shop.Deal", {"kind": "buy", "keeper": "Angdil", "amount_copper": 8000, "items": ["a blood-encrusted helm"], "said": "Thanks."})
-	check(shop.purse_words() == "Purse 4g (stale)" and shop.purse.visible and shop.purse.text == "●" and shop.purse_money.tone == HudStyle.DIM,
+	check(shop.purse_words() == "Purse 4g (stale)" and shop.purse.visible and shop.purse.text == "●" and shop.purse_money.tone == HudStyle.ink(null, &"text_dim"),
 		"a deal puts the purse in doubt, a dot beside its coins (SH5): %s" % shop.purse_words())
 	purse(0, 0, 12)
 	check(shop.purse_words() == "Purse 12c" and not shop.purse.visible and shop.purse_money.get_parent() == shop.head_row,
@@ -768,7 +769,7 @@ func check_replies() -> void:
 		"said": "May it serve you well! I'll take 4 silver 41 copper"})
 	finish()
 	check(shop.words.visible and shop.words.text == "Angdil: 'May it serve you well! I'll take 4 silver 41 copper'"
-		and colour_of(shop.words) == HudStyle.TEXT, "bought: the keeper's words, plain: %s" % shop.words.text)
+		and colour_of(shop.words) == HudStyle.ink(null, &"text"), "bought: the keeper's words, plain: %s" % shop.words.text)
 	check(shop.buy_receipt.text == "Bought: a reinforced leather helm" and trade.last_deal["kind"] == "buy" and trade.last_deal["items"] == ["a reinforced leather helm"],
 		"and the deal is kept")
 	check(app.char_sheet.doubtful("gold"), "a purchase puts the purse in doubt")
@@ -779,7 +780,7 @@ func check_replies() -> void:
 	shop.buy_button.pressed.emit()
 	feed("MMapper.Shop.Deal", {"kind": "refused", "keeper": "Angdil", "said": "You can't afford it."})
 	finish("refused", {"reason": "You can't afford it."})
-	check(shop.words.text == "Angdil: 'You can't afford it.'" and colour_of(shop.words) == HudStyle.WARNING, "cannot afford: the words in the warning colour")
+	check(shop.words.text == "Angdil: 'You can't afford it.'" and colour_of(shop.words) == HudStyle.ink(null, &"warning"), "cannot afford: the words in the warning colour")
 	check(shop.buy_receipt.text == "Buy: refused — You can't afford it." and shop.buy_receipt.state == ActionReceipt.REFUSED,
 		"and the status line gives the reason: %s" % shop.buy_receipt.text)
 	check(not trade.busy() and not shop.cancel_button.visible and not shop.buy_button.disabled, "nothing is left on its way")
@@ -788,7 +789,7 @@ func check_replies() -> void:
 	shop.buy_button.pressed.emit()
 	feed("MMapper.Shop.Deal", {"kind": "miss", "said": "I don't have that many."})
 	finish("stopped", {"reason": "no such item"})
-	check(shop.words.text == "Angdil: 'I don't have that many.'" and colour_of(shop.words) == HudStyle.WARNING,
+	check(shop.words.text == "Angdil: 'I don't have that many.'" and colour_of(shop.words) == HudStyle.ink(null, &"warning"),
 		"does not have it: a reply that names no keeper is the window's: %s" % shop.words.text)
 	check(shop.buy_receipt.text == "Buy: stopped — no such item", "the status line: %s" % shop.buy_receipt.text)
 	# Selling something the keeper does not want.
@@ -820,7 +821,7 @@ func check_replies() -> void:
 	# Closed.
 	feed("MMapper.Shop.Deal", {"kind": "closed", "keeper": "A grocer", "said": "Sorry, we are closed. We will open in a couple of hours."})
 	check(trade.closed and shop.buy_button.disabled and not shop.show_button.disabled, "closed: Buy off, Show still on")
-	check(shop.words.text == "A grocer: 'Sorry, we are closed. We will open in a couple of hours.'" and colour_of(shop.words) == HudStyle.WARNING,
+	check(shop.words.text == "A grocer: 'Sorry, we are closed. We will open in a couple of hours.'" and colour_of(shop.words) == HudStyle.ink(null, &"warning"),
 		"the closed line as the keeper said it: %s" % shop.words.text)
 	check(shop.status.text == "The shop is closed: buying and selling wait until it opens.", "and the status line: %s" % shop.status.text)
 	shop.show_tab("yours")

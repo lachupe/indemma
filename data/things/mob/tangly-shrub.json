@@ -33,7 +33,7 @@
     "now": {
      "archetype": "undergrowth",
      "how": "name",
-     "model": "silhouettes/bush.tscn"
+     "model": "silhouette:bush"
     },
     "race": "plant",
     "room": [],

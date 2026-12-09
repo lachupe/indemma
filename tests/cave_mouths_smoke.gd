@@ -368,6 +368,7 @@ func real_map() -> void:
 		check(labelled(stood, "Mouth").is_empty(), "The free-standing rock has no dark panel (its hollow is black)")
 		stood.free()
 	waterline(map, laid.overlay, holder)
+	bank_ways_carry_their_arrow(map, laid.overlay, holder)
 	every_cave_way_draws_a_mouth(map, laid.overlay, holder)
 	secret_cave_ways_hide_until_found(map)
 	print("Cave fronts by baked mouth: %s; knobs standing free: %d" % [counts, knobs])
@@ -455,6 +456,26 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 			stood.free()
 	print("Free rocks at the waterline: %d; ways behind a waterfall: %d" % [seen, falls])
 	check(bad.is_empty(), "A way into a cave from open water is the free rock, its sill at the waterline: %s" % [bad.slice(0, 12)])
+
+func bank_ways_carry_their_arrow(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
+	var layout: MapLayout = map.layout
+	var bad: Array[String] = []
+	var banks: int = 0
+	for space: StringName in layout.frames.spaces.keys():
+		var record: Dictionary = layout.space(space)
+		var front: Dictionary = layout.front_way(space)
+		if BankMouth.way_of(map, space, record, front).is_empty():
+			continue
+		banks += 1
+		var stood := LocalSpaceRoot.new()
+		holder.add_child(stood)
+		stood.configure(map, overlay, space, null, Vector3i.ZERO)
+		var marks: int = 0 if stood.icon == null else stood.icon.find_children(RoomExits.WAY_ARROW + "*", "Label3D", true, false).size()
+		if marks != 1:
+			bad.append("%s up %s: %d arrows on its bank mouth" % [front.get("room"), space, marks])
+		stood.free()
+	print("Ways up out of a river at their bank: %d" % banks)
+	check(bad.is_empty(), "A way up out of a river carries its one arrow on its bank mouth, never in the stream (FIX.645): %s" % [bad])
 
 ## The side the overlay's `waterfall` of `room` comes down on (its `side`), "" where none: a way there passes behind the falling water.
 func falls_side(overlay: MapOverlay, room: String) -> String:

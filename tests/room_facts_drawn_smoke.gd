@@ -22,11 +22,11 @@ func run() -> void:
 	map.rooms["2"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 	var held: BakedRooms = BakedFixture.rooms(map, overlay)
 	var meadow: MapRoomView = built(map, overlay, "1")
 	check(not meadow.indoor and meadow.sky == BakedRooms.OPEN, "A meadow the bake calls open is drawn open")
-	check(BakedEdges.secret(map, "1", "east") and KnownExits.door_name(map, "1", "east") == "slab",
+	check(DiscoveryPolicy.secret_of(map, "1", "east") and KnownExits.door_name(map, "1", "east") == "slab",
 		"The bake writes the secret door and its name")
 	var told: Dictionary = (held.rooms["1"] as Dictionary).duplicate(true)
 	told["indoor"] = true

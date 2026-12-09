@@ -5,6 +5,16 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 TABLE = os.path.join("data", "spells", "spells.json")
 LEVEL_FREE = (os.path.join("data", "fx"), os.path.join("data", "audio"))
+VOICES = os.path.join("data", "spells", "voices.json")
+GROUPS = {"light", "shadow", "fire", "lightning", "frost", "earth", "force", "bane", "mind", "ward", "mend", "sight",
+          "travel", "make"}
+SHAMAN = {"cure light": 1, "create water": 2, "detect invisibility": 2, "detect magic": 2, "detect poison": 2,
+    "armour": 3, "chill touch": 3, "create food": 3, "smother": 3, "cure blindness": 4, "locate magic": 4,
+    "burning hands": 5, "cure serious": 5, "shroud": 5, "blindness": 6, "earthquake": 7, "sense life": 7,
+    "shocking grasp": 7, "strength": 7, "poison": 8, "cure critic": 9, "lightning bolt": 9, "remove poison": 9,
+    "breath of briskness": 10, "control weather": 10, "curse": 10, "remove curse": 11, "word of recall": 11,
+    "black breath": 12, "darkness": 13, "energy drain": 13, "shield": 13, "call familiar": 15, "fear": 15,
+    "harm": 15, "hold": 16, "break door": 17, "raise dead": 18}
 
 
 def data_tables():
@@ -48,6 +58,31 @@ class SpellTable(unittest.TestCase):
             for word in [name] + row["aliases"]:
                 self.assertNotIn(word, names, word)
                 names.add(word)
+
+    def test_every_spell_has_one_of_the_groups(self):
+        for name, row in self.table["spells"].items():
+            self.assertIn(row["group"], GROUPS, name)
+            self.assertNotIn("family", row, name)
+            self.assertNotIn("side", row, name)
+
+    def test_shaman_levels_are_the_shamans_list(self):
+        self.assertEqual(len(SHAMAN), 38)
+        spells = self.table["spells"]
+        self.assertLessEqual(set(SHAMAN), set(spells))
+        for name, row in spells.items():
+            self.assertEqual(row["shaman"], SHAMAN.get(name), name)
+        self.assertIn("shaman", self.table["source"])
+
+    def test_voices_name_only_voices(self):
+        with open(os.path.join(ROOT, VOICES), encoding="utf-8") as handle:
+            voices = json.load(handle)
+        known = set(voices["voices"])
+        self.assertIn(voices["default"], known)
+        for voice in list(voices["races"].values()) + list(voices["sides"].values()):
+            self.assertIn(voice, known)
+        for side, other in voices["enemy_of"].items():
+            self.assertIn(side, voices["sides"])
+            self.assertIn(other, voices["sides"])
 
     def test_source_is_recorded(self):
         source = self.table["source"]

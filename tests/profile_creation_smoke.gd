@@ -137,7 +137,7 @@ func run() -> void:
 	screen.create_profile()
 	var plain: Dictionary = store.load_profile("plain")
 	check(made.size() == 1 and not plain.is_empty() and str(plain["mode"]) == "cartographer" and not plain.has("friends")
-		and DiscoveryOptions.of(plain) == DiscoveryOptions.DEFAULTS and str(plain["prefs"]["view_mode"]) == "high",
+		and DiscoveryOptions.of(plain) == DiscoveryOptions.DEFAULTS and not (plain["prefs"] as Dictionary).has("view_mode"),
 		"Defaults: the shipped profile, nothing copied: %s" % [plain])
 	# The class's starter files (InputProfile.seed_class) are the only rules a Defaults profile begins with.
 	var plain_class: String = str(plain["class"])

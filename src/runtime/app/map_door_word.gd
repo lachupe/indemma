@@ -8,7 +8,7 @@ extends RefCounted
 #
 #   Discovery off                 the map's name, secret doors included; `exit` where the map has none
 #   on, Door names "found"        the map's name of a door that is not hidden, and of a secret door once found
-#                                 (DiscoveryPolicy.secret_found()); a secret not found is no door at all
+#                                 (DiscoveryPolicy.way_unknown()); a secret not found is no door at all
 #   on, Door names "never"        `exit` always: the player types the name (a name he typed or MUME printed is
 #                                 DoorState's, and wins over this: SessionController.door_word())
 #
@@ -28,9 +28,9 @@ static func offered(catalogue: MapCatalogue, id: String, direction: String, door
 	if not "DOOR" in entry.get("flags", []):
 		return false
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
-	if policy == null or not policy.enabled or not BakedEdges.secret(catalogue, id, direction):
+	if policy == null or not policy.enabled or not DiscoveryPolicy.secret_of(catalogue, id, direction):
 		return true
-	return door_names == DiscoveryOptions.DOOR_NAMES_FOUND and policy.secret_found(id, direction)
+	return door_names == DiscoveryOptions.DOOR_NAMES_FOUND and not policy.way_unknown(catalogue, id, direction)
 
 ## The door's word for room `id`'s way `direction`: its name by the rule above, else `exit`.
 static func word(catalogue: MapCatalogue, id: String, direction: String, door_names: String) -> String:

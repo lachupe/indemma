@@ -2,7 +2,7 @@ class_name KnownExits
 extends RefCounted
 
 static func _unknown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction)
+	return DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, direction)
 
 static func shown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return BakedRooms.visible(catalogue, id, direction) and not _unknown(catalogue, id, direction)
@@ -74,11 +74,11 @@ static func side_facts(catalogue: MapCatalogue, id: String) -> Array[Dictionary]
 	for side: int in range(4):
 		known.append(BakedRooms.side_secrets(catalogue, id, side).all(func(pair: Variant) -> bool:
 			var said: Array = TypedRead.arr_of(pair)
-			return policy == null or not policy.secret_unknown(catalogue, str(said[0]), str(said[1]))))
+			return policy == null or not policy.way_unknown(catalogue, str(said[0]), str(said[1]))))
 	return BakedRooms.side_facts(catalogue, id, known)
 
 static func secret_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return BakedEdges.secret(catalogue, id, direction) and not _unknown(catalogue, id, direction)
+	return DiscoveryPolicy.secret_of(catalogue, id, direction) and not _unknown(catalogue, id, direction)
 
 static func entry_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var entry: Dictionary = BakedEdges.entry_on(catalogue, id, side)

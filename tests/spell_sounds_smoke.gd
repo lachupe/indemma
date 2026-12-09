@@ -10,14 +10,22 @@ func run() -> void:
 	await undrawn_spell_checks()
 	await unseen_caster_checks()
 	await no_blow_checks()
+	await strained_checks()
 	print("spell sounds smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
 func listen(fx: FxPlayer, heard: Array[Dictionary]) -> Callable:
 	var hear: Callable = func(cue: StringName, phase: StringName, source: Node3D, at: Vector3, facts: Dictionary) -> void:
+		facts_whole(String(cue), String(phase), facts)
 		heard.append({"cue": String(cue), "phase": String(phase), "source": source, "at": at, "facts": facts})
 	fx.sounded.connect(hear)
 	return hear
+
+func facts_whole(cue: String, phase: String, facts: Dictionary) -> void:
+	check(facts.has("group") and facts.has("class") and facts.has("voice") and facts.has("strained"),
+		"%s:%s carries group, class, voice and strained: %s" % [cue, phase, facts])
+	check(str(facts.get("voice", "")) in CasterVoice.voices(), "%s:%s has a voice: %s" % [cue, phase, facts.get("voice")])
+	check(facts.get("strained") is bool, "%s:%s says whether it is strained" % [cue, phase])
 
 func phases_of(heard: Array[Dictionary]) -> PackedStringArray:
 	var said := PackedStringArray()
@@ -46,6 +54,7 @@ func spell_table_checks() -> void:
 		check(Spells.class_of(spell) in ["cleric", "mage", "shaman", "all"], "%s has its guild" % spell)
 		check(Spells.level_of(spell) == -1 or Spells.level_of(spell) in range(1, 51), "%s has a level or none" % spell)
 		check(Spells.named(spell) == spell, "%s names itself" % spell)
+		check(Spells.group_of(spell) in Spells.GROUPS, "%s has one of the groups: %s" % [spell, Spells.group_of(spell)])
 	check(Spells.named("color spray") == "colour spray" and Spells.named("dark powers") == "harm",
 		"an alias names its spell")
 	check(Spells.named("judicandus dies").is_empty() and Spells.school_of("") == Spells.NEUTRAL,
@@ -243,7 +252,30 @@ func no_blow_checks() -> void:
 		feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": outcome, "actor": "you", "target": "a burly orc",
 			"verb": "pierce", "part": "body"})
 		await impact(director)
-	CombatBlows.clang(director, room["actor"], room["occupants"].views[10])
+	CombatBlows.clang(director, {}, room["actor"], room["occupants"].views[10])
 	check(int(director.fx.played.get("blow/clang", 0)) >= 1, "the parries' sparks played")
 	check(heard.is_empty(), "no blow, swing or clang sounds through the spell moments: %s" % [phases_of(heard)])
+	await end_fight(room)
+
+func strained_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var heard: Array[Dictionary] = []
+	listen(director.fx, heard)
+	feed.receive("MMapper.Combat.Event", cast_event("started", "you", {"quality": CombatFeed.SUN}))
+	feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": "cure light"}))
+	feed.receive("MMapper.Combat.Event", cast_event("started", "a tall man", {"quality": CombatFeed.SUN}))
+	await create_timer(CombatBlows.RELEASE_WINDOW + 0.05).timeout
+	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
+	feed.receive("MMapper.Combat.Event", cast_event("broken", "you", {"quality": CombatFeed.SUN}))
+	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
+	var said := PackedStringArray()
+	for one: Dictionary in heard:
+		if one["phase"] != "ended":
+			said.append("%s:%s" % [one["cue"], one["facts"]["strained"]])
+	check(said == PackedStringArray(["cast/gather:true", "cast/release:true", "cast/gather:false", "cast/gather:false",
+		"cast/fizzle:true", "cast/gather:false"]),
+		"the player's cast begun or broken under the sun is strained, nobody else's and no later one: %s" % [said])
+	director.forget()
 	await end_fight(room)

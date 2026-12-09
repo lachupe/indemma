@@ -139,8 +139,8 @@ func run() -> void:
 	check(way_leaf_pieces(secret[0], Grid.SIDES[secret[1]]) + way_leaf_pieces(app.window.views["11"], "west") > 0 \
 		and way_leaf_pieces(plain[0], Grid.SIDES[plain[1]]) + way_leaf_pieces(app.window.views["21"], "west") > 0,
 		"but it keeps its leaf in its doorway")
-	var marked: Array = secret_box_colours(view)
-	check(marked == [Color("48545a")], "and a secret box doorway its grey leaf (its frame is the bake's): %s" % [marked])
+	var marked: Array = box_colours(view)
+	check(marked == [Color(0.32, 0.23, 0.14)], "and a box doorway, a secret's too, its timber leaf, never a grey slab (FIX.430): %s" % [marked])
 	check(label_text(app.window.views["30"], 2) == "gate", "An ordinary named door is labelled with its name alone")
 	app.navigator.confirm_room("10", true)
 	var panel: String = app.hud.info.exits_text()
@@ -319,7 +319,7 @@ func check_box_doorway(view: MapRoomView) -> String:
 	var frame := Node3D.new()
 	view.add_child(frame)
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[1])), view.normals[1] * Grid.SIZE / 2.0)
-	WayLooks.build_box_doorway(view, frame, turn, false, false, gap, tall)
+	WayLooks.build_box_doorway(view, frame, turn, false, gap, tall)
 	var leaf := frame.get_node_or_null(WayLooks.PIECE) as MeshInstance3D
 	check(leaf != null, "The box doorway has a leaf")
 	if leaf == null:
@@ -345,7 +345,7 @@ func check_box_pair(view: MapRoomView) -> String:
 	var frame := Node3D.new()
 	view.add_child(frame)
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[1])), view.normals[1] * Grid.SIZE / 2.0)
-	WayLooks.build_box_doorway(view, frame, turn, false, false, gap, tall, depth)
+	WayLooks.build_box_doorway(view, frame, turn, false, gap, tall, depth)
 	var right := frame.get_node_or_null(WayLooks.PIECE) as MeshInstance3D
 	var left := frame.get_node_or_null(WayLooks.PIECE_B) as MeshInstance3D
 	check(right != null and left != null, "A board in a %.2f opening is a pair of leaves" % gap)
@@ -373,12 +373,11 @@ func check_box_pair(view: MapRoomView) -> String:
 	frame.free()
 	return "a pair of %.2f boards in a %.2f opening" % [a.size.x, gap]
 
-## The colours a secret box doorway is built in, built apart in `view` and taken down again: its frame's
-## (the posts and the lintel, which share one) and its leaf's.
-func secret_box_colours(view: MapRoomView) -> Array:
+## The colours a box doorway is built in, built apart in `view` and taken down again.
+func box_colours(view: MapRoomView) -> Array:
 	var frame := Node3D.new()
 	view.add_child(frame)
-	WayLooks.build_box_doorway(view, frame, Transform3D.IDENTITY, true, false, 1.4, 2.4)
+	WayLooks.build_box_doorway(view, frame, Transform3D.IDENTITY, false, 1.4, 2.4)
 	var colours: Array = []
 	for piece: Node in frame.get_children():
 		var material: StandardMaterial3D = null

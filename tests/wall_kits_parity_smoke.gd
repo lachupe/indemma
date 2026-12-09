@@ -9,13 +9,17 @@ func _initialize() -> void:
 func leaf(found: WallKits.Leaf) -> Variant:
 	if found == null:
 		return null
-	return [found.path.trim_prefix(WallKits.ROOT.get_base_dir() + "/").trim_suffix("." + WallKits.ROOT.get_extension()),
+	return [found.path.trim_prefix((WallKits.ROOT % WallKits.FOLDER).trim_suffix(".glb")).trim_suffix(".glb"),
 		[found.size.x, found.size.y, found.size.z], found.pair]
 
 func answer(ask: String, of: Array) -> Variant:
 	match ask:
 		"path_of":
 			return WallKits.path_of(of[0], of[1])
+		"kit_file":
+			return WallKits.kit_file(of[0])
+		"kit_path":
+			return WallKits.kit_path(of[0])
 		"mixed":
 			return float(WallKits.mixed(of[0]))
 		"leading_number":

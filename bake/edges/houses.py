@@ -9,17 +9,14 @@ def by_id(rid):
 
 
 def record_of(step, rid):
-    layout = step.layout
-    rooms = layout.house(rid)
-    for room in rooms:
-        model = door_models.building_model(step, room)
-        if model:
-            record = {"rooms": rooms, "model": model}
-            front = layout.house_facing(rid)
-            if front:
-                record["front"] = {"room": front["room"], "dir": front["dir"], "to": front["to"], "door": front["door"]}
-            return record
-    return {}
+    stood = door_models.standing(step, rid) if step.layout.house(rid) else {"model": ""}
+    if not stood["model"]:
+        return {}
+    record = {"rooms": step.layout.house(rid), "model": stood["model"]}
+    front = stood["front"]
+    if front:
+        record["front"] = {"room": front["room"], "dir": front["dir"], "to": front["to"], "door": front["door"]}
+    return record
 
 
 def part(step, rid):

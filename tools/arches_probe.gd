@@ -3,7 +3,7 @@ extends SceneTree
 
 # FEAT.144 T10: the ways whose way_kind becomes "arch" or "gateway" from the rooms' words (RoomFacts.arch_word(): an open way with no
 # door, no doorway prop), counted over the map, one count a way, and how many of those the bake draws (SidePieces.drawer_of()
-# "bake" or "city" on either face: they wait for FEAT.67 P2.2's walls). Headless; prints counts and a few examples.
+# "bake" on either face: they wait for FEAT.67 P2.2's walls). Headless; prints counts and a few examples.
 #
 #   ./run.sh --headless --script tools/arches_probe.gd -- --map=$(tools/store_paths.py map)
 
@@ -47,7 +47,7 @@ func _initialize() -> void:
 						or RoomFacts.arch_word(map, room, side).is_empty():
 					continue
 				var drawers: String = "%s/%s" % [SidePieces.drawer_of(map, room, side), SidePieces.drawer_of(map, other, back)]
-				var baked: bool = drawers.contains("bake") or drawers.contains("city")
+				var baked: bool = drawers.contains("bake")
 				var label: String = "%s %s" % [record.way_kind, "bake-drawn" if baked else "client-drawn"]
 				counts[label] = int(counts.get(label, 0)) + 1
 				if not examples.has(label):

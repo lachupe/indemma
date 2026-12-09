@@ -1,0 +1,87 @@
+---
+id: "PERF.62"
+kind: "perf"
+status: "open"
+priority: "P2"
+area: "perf"
+renamed_from: []
+owner: "Land build"
+---
+
+# PERF.62 — The sampled land's texture inputs down to 16: the merges at their sources
+Depends on: PERF.15 (the placer, branch `perf/15-land-placer`)
+## Goal and scope
+
+The variants that draw the land from LandBake's levels (`world_terrain_sampled*.gdshader`) declare at most 16 texture
+inputs on every renderer (ADR 0293; the user, 2026-12-08: "Ok, lets do for 16 always"). PERF.15 brings them from 42 to
+about 20 on Forward+ and Mobile with the levels as two arrays and validity as uniform bits; the rest stands above 16
+because the inputs are separate textures at their sources, shared with the full land shader and the floors.
+
+What stands above 16 (counted on PERF.15's branch, Forward+): the shared vertex stage alone reads 10 (world_height,
+world_near, world_near_cuts, world_faces, world_owned, room_mask, sight_mask, detail_mask, noise_map,
+water_level_near); the placer's fragment adds the two level arrays, the ground arrays (2, near detail), cover_land,
+zone_map, the stand-in's world_classes and world_country, the steep face's ms_rock_map, ms_normal_map, ms_snow_map and
+world_region_rock, and cover_tables (the road table of the near detail's ways).
+
+Owned paths: `src/runtime/world/world_terrain.gd` (who builds and binds the world textures),
+`src/runtime/world/shaders/` (the land's includes), the ground and mountain picture packs.
+
+Fact and owner: the 16-input rule, `tools/shader_inputs.py` with `tests/shader_inputs_ratchet.json` (ADR 0293).
+
+## Options, with their cost (to weigh; none chosen)
+
+1. **Country and region rock into channels of an existing texture** (WorldTerrain builds them; for example
+   world_country and world_region_rock into free channels of world_classes or of one another). No look change; every
+   land variant and the floors that read them follow. Saves 1-2.
+2. **The mountain pictures as layers of the ground arrays** (ms_rock_map, ms_normal_map, ms_snow_map as layers of
+   gs_albedo_map and gs_normal_map): an asset pack change (sizes and formats must match; `tools/pack_ground.py`). No
+   look change if resampled well. Saves 3.
+3. **The face rock from the ground array's rock layer, with flat snow**: a look change on steep faces, the user's call.
+   Saves 3-4.
+4. **The stand-in's two reads go once the far levels ship from the release bake** (study slice 6; the user said "Yes"
+   to a GPU step in the bake, 2026-12-08): a shipped level always holds the point, so `land_stand_in()` and its
+   world_classes and world_country reads are deleted. Likely the cheapest path for those two; it rides on slice 6.
+
+## Acceptance
+
+- `python3 tools/shader_inputs.py --over=16` lists no sampled land variant on either family; their ceilings are
+  removed from `tests/shader_inputs_ratchet.json`.
+- The full land shader, the producer and the floors draw as before (the pictures the merge touches, before and after).
+
+## Validation
+
+`tests/test_shader_inputs.py`; `tests/shader_compile_smoke.gd` on the three renderers; one picture pair a place where
+the merged inputs show (a mountain face, a far view during a fill) on the test machine; quick gate.
+
+## Decisions and evidence
+
+Filed 2026-12-08 by the PERF.15 placer worker on the coordinator's word (the land study's Fable session): land PERF.15
+with its ceilings at the exact counts the tool gives, and ticket the merges here. The hard 16 is OpenGL's
+(Compatibility), where LandBake does not run; on Vulkan the count is a compile-time and cost question, so the land
+may stand above 16 while this is open. Counts and the arrays' design: `<storage>/bake-model/switch/PLACER-STATE.md`.
+
+## Handoff / resume
+
+Updated: 2026-12-08 (Europe/Berlin)
+Commit: ticket only, on `perf/15-land-placer`
+Implemented: nothing
+Validation: none
+Next action: after PERF.15 lands, choose among the options above (3 needs the user)
+Blockers / unverified: PERF.15 landed; option 4 needs study slice 6
+
+### Slice 1 (2026-12-09, branch `perf/62-placer-16-inputs`, cut from `perf/15-land-placer`)
+
+Implemented: 6569869cb the props' `cover_map` no longer declared by the land (every land variant one input fewer);
+b5b313fdf the placer holds the road and layer tables as a uniform array instead of reading `cover_tables`
+(`tools/gen_cover_codecs.py` HELD, a rule test in `tests/test_land_placer_reach.py`). Sampled variants: 24 -> 22 on
+Vulkan, 18 -> 16 on Compatibility; full land and producer 30 -> 29 and 23 -> 22.
+Tried and dropped: options 1 and the mask merges (`world_owned` with `zone_map`, `detail_mask` with `sight_mask`,
+`world_near_cuts` with `world_near`): each pair has its own grid, window or update moment, and the regions' rock uses
+all four channels, so a merge costs a per-cell loop at every discovery for one input.
+The rest of the route (22 -> 16 on Vulkan) rides on the bake, not on merges: the far levels shipped from the release
+bake drop `world_classes` and `world_country` (option 4) and carry the regions' rock (a small look change, one picture
+pair for the user); the mountain pictures become layers of the prepared material arrays (option 2). Design, reviewed
+twice by the Bake reshaping session's Fable: `<storage>/bake-model/switch/LAND-16-DESIGN.md`.
+Validation: `tests/test_shader_inputs.py`, `tests/test_land_placer_reach.py`, `tests/test_cover_codecs.py`;
+`shader_compile_smoke` parsed headless and drawn on Forward+ (Compatibility and Mobile drawn runs: see the hand-over).
+Blockers / unverified: lands after PERF.15; the bake pieces wait for `feat/edges-python-main`.

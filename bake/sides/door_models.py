@@ -6,10 +6,10 @@ import functools
 import json
 import os
 
-from bake import wall_kits
+from bake import model_doors, wall_kits
 from bake.common import PROJECT
 from bake.model_pool import godot_hash
-from bake.room_facts import presentation as p, words
+from bake.room_facts import overlay, presentation as p, words
 
 PIECES = "data/props/imported_pieces.json"
 DUNLAND_HUT = "res://assets/props/meshy-next/Dunland_Round_House.glb"
@@ -228,3 +228,58 @@ def building_model(w, rid):
         said_words = " ".join(w.catalogue.field(r, "description") for r in rooms)
         return in_place_model(str(in_place.get("icon", "")), p.region_around(w, rooms), names, said_words, str(in_place.get("with", "")))
     return hut_model(w, [rid])
+
+
+def exit_ways(w, rooms):
+    held = set(rooms)
+    out = []
+    for room in rooms:
+        if room not in w.catalogue.rooms:
+            continue
+        for direction in model_doors.SIDES:
+            targets = w.catalogue.targets(room, direction)
+            if targets and not set(targets) <= held:
+                out.append((room, direction, sorted(set(targets) - held, key=lambda t: (len(t), t))[0]))
+    return sorted(out, key=lambda way: (len(way[0]), way[0], model_doors.SIDES.index(way[1])))
+
+
+def offers(model, front_side, sides):
+    doorways = model_doors.doorways(model)
+    return all(model_doors.model_face(front_side, side) in doorways for side in sides)
+
+
+def family(model):
+    table = pieces()
+    looks = {look for row in table.values() if str(row.get("path", "")) == model for look in (row.get("entrance") or {}).get("looks") or ()}
+    return sorted({str(table[name].get("path", "")) for look in looks for name in pieces_of(look)} - {model})
+
+
+def fit(model, front, ways, seed, kin):
+    sides = sorted({direction for _room, direction, _to in ways})
+    if not sides or not front:
+        return {"model": model, "front": front, "by": "asked"}
+    fronts = [front] + [{"room": room, "dir": direction, "to": to, "door": bool(front.get("door", False))}
+                        for room, direction, to in ways if (room, direction) != (front["room"], front["dir"])]
+    for by, pool in (("asked", [model]), ("family", kin)):
+        fitting = [(candidate, faced) for candidate in pool for faced in fronts[:1] if offers(candidate, faced["dir"], sides)] or \
+            [(candidate, faced) for candidate in pool for faced in fronts[1:] if offers(candidate, faced["dir"], sides)]
+        if fitting:
+            candidate, faced = fitting[godot_hash(seed) % len(fitting)] if by == "family" else fitting[0]
+            return {"model": candidate, "front": faced, "by": by if faced is fronts[0] else by + " turned"}
+    return {"model": "", "front": front, "by": "no model offers a doorway on %s" % ", ".join(sides)}
+
+
+def standing(w, rid):
+    rooms = w.layout.house(rid) or [rid]
+    for room in rooms:
+        model = building_model(w, room)
+        if model:
+            front = w.layout.house_facing(rid)
+            if bool(w.resolve(room).get(overlay.HOUSE_MODEL_BY_HAND, False)) and str(w.resolve(room).get("house_model", "")) == model:
+                return {"model": model, "front": front, "by": "hand"}
+            return fit(model, front, exit_ways(w, rooms), room, family(model))
+    return {"model": "", "front": {}, "by": ""}
+
+
+def standing_model(w, rid):
+    return standing(w, rid)["model"]

@@ -62,6 +62,17 @@ func run() -> void:
 	check(not sink.send_login("Gandalf", false) and events == ["notice:" + CommandSink.OBSERVING] and link.sent.is_empty(),
 		"a login answer is refused when observing")
 
+	fresh()
+	sink.world_wait = func() -> String: return "Preparing the world · 40 %"
+	check(sink.entry_refusal() == "Preparing the world · 40 %", "the entry gate says why a character may not go in yet")
+	check(not sink.send_login("hunter2", true) and not sink.send_entry("play Gandalf") and link.sent.is_empty(),
+		"while the world is prepared a window's pass phrase and its Play send nothing (FIX.1009): %s" % [link.sent])
+	check(sink.send_login("Gandalf", false) and link.sent == ["Gandalf"], "the name step still goes: it puts nobody in the game")
+	check(sink.send_typed_login("typed") and link.sent == ["Gandalf", "typed"], "a pass phrase typed on the command line is not held (ADR 0242 item 9)")
+	sink.world_wait = func() -> String: return ""
+	check(sink.send_login("hunter2", true) and sink.send_entry("play Gandalf") and link.sent.back() == "play Gandalf",
+		"once ready both go")
+
 	check_auto_rule()
 
 	link.free()

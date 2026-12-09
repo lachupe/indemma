@@ -230,7 +230,8 @@ static func _parse_file(index: int, files: PackedStringArray, texts: Array[Packe
 
 static func _hash_file(hashing: HashingContext, name: String, bytes: PackedByteArray) -> void:
 	hashing.update((name + "\n" + str(bytes.size()) + "\n").to_utf8_buffer())
-	hashing.update(bytes)
+	if not bytes.is_empty():
+		hashing.update(bytes)
 
 func index_room(room: Dictionary) -> bool:
 	if not room.has("map_position_enu"):

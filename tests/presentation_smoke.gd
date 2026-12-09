@@ -123,7 +123,7 @@ func run() -> void:
 		"From a room a horse is ridden in to one it is not: noride; the other way round, nothing")
 	LayoutLand.apply_elevation(map.layout, {"heights": {"2": 3.0}})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked, room 2 raised")
-	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 	check(MapPresentation.climb_way(map, "1", "east") == "up", "A climb to a room standing higher goes up")
 	check(MapPresentation.climb_way(map, "2", "west") == "down", "and back from it, down")
 	check(MapPresentation.climb_way(map, "3", "east") == "", "and a way between rooms level with each other neither")
@@ -228,7 +228,7 @@ func run() -> void:
 	check(MapPresentation.water_kind(map, "4") == "swim", "A body swims in a river")
 	map.rooms["8"]["fields"]["terrain"] = ["UNDERWATER"]
 	check(MapPresentation.water_kind(map, "8") == "dive", "and dives at the bottom of it")
-	check(str(RoomWays.derive(map, "10", "down")["kind"]) == "water", "The way down from a river to its bottom is open water")
+	check(str(RoomWays.derive(map, "10", "down", null)["kind"]) == "water", "The way down from a river to its bottom is open water")
 	check(not WayShape.hole({"way": "water"}).has_area(), "which cuts no hole in the water")
 	map.rooms["0"]["exits"].erase("north")
 	map.rooms["3"]["exits"].erase("south")

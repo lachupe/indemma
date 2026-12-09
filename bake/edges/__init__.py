@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from bake.edges import accents, checks, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
 from bake import transform_layout_rooms, wall_kits
-from bake.room_facts import presentation as p, reads, ways, words
+from bake.room_facts import presentation as p, reads, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
 from bake.room_facts.layout import Layout
 from bake.room_facts.overlay import Overlay
@@ -72,7 +72,7 @@ class Step(World):
     def vertical_way(self, edge):
         c = self.catalogue
         origin, direction = (edge["a"], edge["dir_a"]) if edge["exit_a"] else (edge["b"], edge["dir_b"])
-        said = ways.way_of(self, origin, direction)
+        said = self.layout.way(origin, direction)
         higher = edge["b"] if edge["dir_a"] == "up" else edge["a"]
         return {"kind": str(said.get("kind", "")), "material": str(said.get("material", "")), "origin": str(said.get("origin", "")),
                 "mine": portal_look.mine_of(words.joined(c, higher) if higher in c.rooms else "")}
@@ -133,10 +133,17 @@ class Step(World):
                                                         through=edge["through"] and not barred,
                                                         opening=bool(edge["way_kind"]) and edge["way_kind"] != "open", exit=leads)
 
-    def decide_void(self, edge):
+    def decide_void(self, edge, doors):
         vertical = edge["dir_a"] not in SIDES
         if not vertical:
             edge["closure_a"] = accents.closure(self, edge["a"], SIDES.index(edge["dir_a"]))
+            edge["door"] = doors.door(edge["a"], edge["dir_a"])
+            if edge["door"]:
+                edge["way_kind"] = "hidden" if str(edge["door"].get("cover", "")) else "door"
+            entry = self.catalogue.exits_of(edge["a"]).get(edge["dir_a"], {})
+            secret = p.secret_door(entry)
+            edge["discovery"] = {"secret": secret, "hidden": "HIDDEN" in entry.get("door_flags", ()), "secret_a": secret and doors.face_secret(edge["a"], edge["dir_a"]),
+                                 "secret_b": False}
         edge["class_pair"] = "%s>/%s" % (kinds.group(self.catalogue.field(edge["a"], "terrain", "")), edge["passage"])
         edge["kind"], edge["kind_by"] = kinds.kind_from(vertical=vertical, void=True)
 

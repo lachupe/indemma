@@ -237,6 +237,9 @@ var warm_start: bool = false
 ## How the shader cache's files are counted, and where the pipeline cache is looked for (the tests give their own).
 var cache_files: Callable = ShaderWarmup.shader_cache_files
 var pipeline_cache_folder: String = PIPELINE_CACHE
+var pipeline_cache_file: String = ""
+var seal: PipelineCacheSeal = PipelineCacheSeal.new()
+var _chunk_before_seal: Variant = null
 ## A stamp exists for this device, matching or not (cold_by()).
 var _stamped: bool = false
 ## The tail was stopped by its time cap; the stamp is then not written.
@@ -707,7 +710,8 @@ func restore_chunk() -> void:
 	if not _chunk_raised:
 		return
 	_chunk_raised = false
-	ProjectSettings.set_setting(CHUNK_SETTING, _chunk_own)
+	if not seal.running():
+		ProjectSettings.set_setting(CHUNK_SETTING, _chunk_own)
 	print("Pipeline cache: the project's chunk again (%s MB)." % str(_chunk_own))
 
 ## Whether the warm-up runs by default on this renderer and this adapter: on Mobile and Forward+, on every adapter,
@@ -788,6 +792,9 @@ func _exit_tree() -> void:
 	if _hidden != null and is_instance_valid(_hidden):
 		_hidden.disable_3d = false
 	_let_go()
+	if seal.running():
+		seal.step = PipelineCacheSeal.Step.IDLE
+		_end_seal_chunk()
 	restore_chunk()
 	_remove_pending()
 	if _wait != null:
@@ -1541,6 +1548,8 @@ func process_frame_work(_delta: float) -> void:
 	_last_usec = began
 	_frame += 1
 	_examine()
+	if seal.running():
+		_tick_seal()
 	if _released_frames >= 0:
 		_after_release(frame_ms)
 	if stage != Stage.OFF:
@@ -1840,8 +1849,32 @@ func _close() -> void:
 		return
 	stage = Stage.OFF
 	if not capped and not tail_capped and not stamp_stale and not sentinel_key.is_empty():
-		write_stamp(stamp_path, sentinel_key, stamp_now())
+		_begin_seal()
 	print(summary())
+
+func cache_file() -> String:
+	return pipeline_cache_file if not pipeline_cache_file.is_empty() else PipelineCacheSeal.file_of(pipeline_cache_folder)
+
+func _begin_seal() -> void:
+	if pipeline_cache_state(cache_file()) == "off":
+		write_stamp(stamp_path, sentinel_key, stamp_now())
+		return
+	_chunk_before_seal = ProjectSettings.get_setting(CHUNK_SETTING)
+	ProjectSettings.set_setting(CHUNK_SETTING, PipelineCacheSeal.CHUNK_MB)
+	seal.begin(cache_file())
+
+func _end_seal_chunk() -> void:
+	ProjectSettings.set_setting(CHUNK_SETTING, chunk_mb if _chunk_raised else (_chunk_own if _chunk_own != null else _chunk_before_seal))
+
+func _tick_seal() -> void:
+	if not seal.tick():
+		return
+	_end_seal_chunk()
+	if seal.bytes < 0:
+		print("Shader warm-up: no pipeline cache was saved after the pass; no stamp, the next start holds the world.")
+		return
+	write_stamp(stamp_path, sentinel_key, stamp_now())
+	print("Shader warm-up: the pipeline cache is saved with the pass's pipelines (%.1f MB); stamp written." % (seal.bytes / 1048576.0))
 
 ## The tail (header step 6): the twins, with a view and a stage made again, after the first view is open.
 func _begin_tail() -> void:
@@ -1914,22 +1947,19 @@ func stamp_now() -> Dictionary:
 		view = "msaa=%d ssaa=%d taa=%s deband=%s atlas=%d/%s" % [root.msaa_3d, root.screen_space_aa, root.use_taa,
 			root.use_debanding, root.positional_shadow_atlas_size, root.positional_shadow_atlas_16_bits]
 	return {"engine": str(Engine.get_version_info().get("hash", "")), "build": build, "device": sentinel_key,
-		"view": view, "shader_cache_files": cache_files.call(), "pipeline_cache": pipeline_cache_state(pipeline_cache_folder),
-		"kinds": total}
+		"view": view, "shader_cache_files": cache_files.call(), "pipeline_cache": pipeline_cache_state(cache_file()),
+		"pipeline_cache_bytes": int(PipelineCacheSeal.state_of(cache_file())[0]), "kinds": total}
 
 ## "present", "missing", or "off" (the engine's pipeline cache switched off: nothing to lose).
-static func pipeline_cache_state(folder: String) -> String:
+static func pipeline_cache_state(file: String) -> String:
 	if not bool(ProjectSettings.get_setting(PIPELINE_CACHE_SETTING, true)):
 		return "off"
-	if DirAccess.dir_exists_absolute(folder):
-		for file: String in DirAccess.get_files_at(folder):
-			if file.begins_with("pipelines.") and file.ends_with(".cache"):
-				return "present"
-	return "missing"
+	return "present" if int(PipelineCacheSeal.state_of(file)[0]) > 0 else "missing"
 
 ## Whether a start is proven warm by the stamp `saved` (the one owner of "does this start hold the world for the
 ## warm-up", docs/contracts/facts.json `start.warm_verdict`): the same Godot, build, device and view settings, the
-## shader cache with at least the files it had, and the pipeline cache still there (or off).
+## shader cache with at least the files it had, and the pipeline cache still there with at least the bytes it had when
+## the stamp was written, which is only once it was saved after the pass (PipelineCacheSeal; FIX.1009), or off.
 static func warm_by(saved: Dictionary, now: Dictionary) -> bool:
 	for key: String in ["engine", "build", "device", "view"]:
 		if not saved.has(key) or str(saved[key]) != str(now.get(key, "")):
@@ -1942,7 +1972,13 @@ static func warm_by(saved: Dictionary, now: Dictionary) -> bool:
 		return false
 	if files_then < 0 and files_now >= 0:
 		return false
-	return str(now.get("pipeline_cache", "")) in ["present", "off"] and str(saved.get("pipeline_cache", "")) == str(now["pipeline_cache"])
+	var cache: String = str(now.get("pipeline_cache", ""))
+	if not cache in ["present", "off"] or str(saved.get("pipeline_cache", "")) != cache:
+		return false
+	if cache == "off":
+		return true
+	var bytes_then: int = TypedRead.int_of(saved, "pipeline_cache_bytes", -1)
+	return bytes_then > 0 and TypedRead.int_of(now, "pipeline_cache_bytes", -1) >= bytes_then
 
 ## The stamps by device key ({} where there is no file, or it is not readable).
 static func read_stamps(path: String) -> Dictionary:

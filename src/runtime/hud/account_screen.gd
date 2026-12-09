@@ -106,11 +106,11 @@ var profile_of: Callable
 ## Asked before a character is played, (character: String, row: Dictionary) -> bool: true lets the play go now;
 ## false holds it, and play_now() sends it later (the character's profile being made first).
 var before_play: Callable
-## Whether a character may be put in the game now (MapContext.world_ready(); ADR 0209 item 3: online Play waits until
-## the world is built and no shader is being compiled, ADR 0242 item 9), and how far the start is (0..1) for Play's words meanwhile. Not given
-## (the tests), Play never waits.
-var world_ready: Callable
-var world_progress: Callable
+## "" when a character may be put in the game now, else the words of the wait (CommandSink.entry_refusal(), the one
+## gate; ADR 0209 item 3, ADR 0242 item 9), and the gated send Play goes through (CommandSink.send_entry()). Not given
+## (the tests), Play never waits and goes through `send`.
+var entry_refusal: Callable
+var enter: Callable
 ## What Play's words last said of the wait ("" when ready), so that _process() repaints only on a change.
 var _wait_shown: String = ""
 
@@ -209,6 +209,7 @@ var _answered_rows: int = -1
 ## A line of the menu's (Play, a sort, Create) pressed while the pager's next page was on its way: it goes
 ## when that page has come (send_waiting()).
 var _waiting_line: String = ""
+var _waiting_through: Callable = Callable()
 
 func _init() -> void:
 	name = "AccountScreen"
@@ -898,16 +899,18 @@ static func level_word(entry: Dictionary) -> String:
 ## answer, the pager is left with `q` first and the menu reads the line after it (FIX.25). While the Return
 ## that continues is on its way the line waits for the next page (send_waiting()): a `q` sent then could
 ## reach the menu after the list's end, where it is `quit`. Whether the line went or waits.
-func send_line(text: String) -> bool:
-	if not send.is_valid():
+func send_line(text: String, through: Callable = Callable()) -> bool:
+	var sender: Callable = through if through.is_valid() else send
+	if not sender.is_valid():
 		return false
 	if paging():
 		if more_button.disabled:
 			_waiting_line = text
+			_waiting_through = sender
 			return true
 		if not answer_pager("q", true):
 			return false
-	return bool(send.call(text))
+	return bool(sender.call(text))
 
 ## The line that waited for MUME's next page, once it has come (Chars): the pager left first if it still
 ## waits.
@@ -915,10 +918,12 @@ func send_waiting() -> void:
 	if _waiting_line.is_empty():
 		return
 	var line: String = _waiting_line
+	var sender: Callable = _waiting_through if _waiting_through.is_valid() else send
 	_waiting_line = ""
+	_waiting_through = Callable()
 	if paging() and not answer_pager("q", true):
 		return
-	send.call(line)
+	sender.call(line)
 
 ## Play, a double click, a row's Play: `before_play` is asked first (TODO 11.10), and may hold the play until the
 ## character's profile is made (play_now() then sends it).
@@ -935,7 +940,7 @@ func play_character(character: String) -> void:
 
 ## `play <name>` to MUME's menu, now.
 func play_now(character: String) -> void:
-	if send_line("play " + character):
+	if send_line("play " + character, enter):
 		play_requested.emit(character)
 
 ## The row MUME listed for `character`, or {}.
@@ -1111,16 +1116,13 @@ func paint_play() -> void:
 		play_selected.disabled = true
 		play_selected.tooltip_text = "Waiting for the world and its shaders"
 
-## Whether a character may be put in the game now (world_ready), true where nothing says.
+## Whether a character may be put in the game now, true where nothing says.
 func ready_to_play() -> bool:
-	return not world_ready.is_valid() or bool(world_ready.call())
+	return play_wait_words().is_empty()
 
 ## Play's words while it waits for the world ("Preparing the world · 62 %"), "" once it may play.
 func play_wait_words() -> String:
-	if ready_to_play():
-		return ""
-	var done: float = clampf(float(world_progress.call()) if world_progress.is_valid() else 0.0, 0.0, 0.99)
-	return "Preparing the world · %d %%" % floori(done * 100.0)
+	return str(entry_refusal.call()) if entry_refusal.is_valid() else ""
 
 static func wait_words(seconds: int) -> String:
 	if seconds <= 0:

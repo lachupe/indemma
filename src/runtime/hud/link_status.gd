@@ -70,6 +70,7 @@ var quality := LinkQuality.new()
 
 func _init() -> void:
 	name = "LinkStatus"
+	HudStyle.on_theme(self, refresh)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add_theme_constant_override("separation", 4)
@@ -152,10 +153,6 @@ func refresh() -> void:
 		+ dot.get_theme_font("font").get_string_size(dot.text, HORIZONTAL_ALIGNMENT_LEFT, -1, dot.get_theme_font_size("font_size")).x + 4.0)
 	dot.add_theme_color_override("font_color", HudStyle.ink(self, now[1]))
 	words.add_theme_color_override("font_color", HudStyle.ink(self, &"text_dim"))
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED:
-		refresh()
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton

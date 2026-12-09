@@ -41,7 +41,7 @@ func doorway_files() -> Dictionary:
 			if WallKits.has_piece(kit, piece):
 				paths.append(WallKits.path_of(kit, piece))
 		for variant: Variant in WallKits.variants_of(kit, "gate"):
-			paths.append(WallKits.ROOT % str(variant))
+			paths.append(WallKits.kit_path(str(variant)))
 		for path: String in paths:
 			files[path.trim_prefix("res://assets/").trim_suffix(".glb").simplify_path()] = path
 	for look: String in MaterialRule.PIECE_LOOKS:

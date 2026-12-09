@@ -47,7 +47,7 @@
     "now": {
      "archetype": "crawler",
      "how": "name",
-     "model": "silhouettes/crawler.tscn"
+     "model": "silhouette:crawler"
     },
     "race": "insect",
     "room": [

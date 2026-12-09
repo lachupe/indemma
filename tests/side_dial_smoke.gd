@@ -14,7 +14,7 @@ extends "res://tests/test_support.gd"
 # - Stacked stays stacked: a wall's course stone resting on its base stone over the same land still rests on it at any t.
 # - Off means off: an opening's own parts (frame, lintel, ford, mouth), a town wall, a palisade, banks, trees, kit modules, a piece
 #   with no land under it and every piece with the dial off carry no class.
-# - SideDraw.poses_of() gives a tile's pieces their class by these rules (a made-up land under the file's densest tile).
+# - SideDraw.posed_here() gives a tile's pieces their class by these rules (a made-up land under the file's densest tile).
 # The shader against the CPU twin (dial_vertex(), lowered_at(), spread_at()): tests/distance_dial_twin_smoke.gd (a renderer).
 #
 #   ./run.sh --headless --script tests/side_dial_smoke.gd
@@ -104,7 +104,7 @@ func run() -> void:
 	print("Side dial: %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
-## SideDraw.poses_of() over a made-up land under the file's densest tile of the world's land: each piece's class by SideDial.
+## SideDraw.posed_here() over a made-up land under the file's densest tile of the world's land: each piece's class by SideDial.
 func check_tile() -> void:
 	var pieces := SidePieces.new()
 	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
@@ -124,26 +124,33 @@ func check_tile() -> void:
 	var draw := SideDraw.new()
 	draw.pieces = pieces
 	draw.catalogue = map
-	pieces._lit.fill(1)   # every side lit: the made-up map holds none of the file's rooms (SidePieces.lit() keeps its answers there)
-	var made: Array[Dictionary] = draw.poses_of(SideDraw.key_of(best))
+	pieces._lit.fill(1)
+	var layers: Dictionary = draw.posed_here(SideDraw.key_of(best))["layers"]
 	var lined: int = 0
 	var far: float = minf(DistanceDial.size_far(DistanceDial.numbers(), DistanceDial.LINE),
 		DistanceDial.size_far(DistanceDial.numbers(), DistanceDial.LINE_THIN))
 	var by_class: Dictionary = {}
-	for key: String in made[0]:
-		# The layer's key names the file's mesh, and its model's number where it has several (SideDraw.variant_of(): "rock#1").
+	for key: String in layers:
+		var layer: Dictionary = layers[key]
 		var drawn: String = key.trim_suffix(SideDraw.CLOSING)
 		var mesh_name: String = SideDraw.base_of(key)
-		for k: int in range((made[0][key] as Array).size()):
-			var custom: Color = made[2][key][k]
-			if DistanceDial.upright(custom):
-				lined += 1
-				by_class["%s %s" % [drawn, DistanceDial.NAMES[int(custom.g)]]] = int(by_class.get("%s %s" % [drawn, DistanceDial.NAMES[int(custom.g)]], 0)) + 1
-				check(SideDial.lines(mesh_name, "core"), "only a line's mesh is on the dial (%s)" % mesh_name)
-				check(custom.b >= far - 0.0001 and custom.b <= 1.0, "a side's piece's far size is between its class's and 1 (%s)" % mesh_name)
-				check(is_finite(custom.a), "a piece on the dial carries its height over the land (%s %.2f)" % [mesh_name, custom.a])
-			else:
-				check(custom.g == DistanceDial.OFF, "a side's piece is LINE or off (%s)" % mesh_name)
+		if not bool(layer["dialled"]):
+			continue
+		var stride: int = 12 + (0 if bool(layer["own"]) else 4) + 4
+		for part: Vector2i in layer["parts"]:
+			var rows: PackedFloat32Array = layer["parts"][part][0]
+			for k: int in range(int(layer["parts"][part][1])):
+				var at: int = k * stride + stride - 4
+				var custom := Color(rows[at], rows[at + 1], rows[at + 2], rows[at + 3])
+				if DistanceDial.upright(custom):
+					lined += 1
+					var named: String = "%s %s" % [drawn, DistanceDial.NAMES[int(custom.g)]]
+					by_class[named] = int(by_class.get(named, 0)) + 1
+					check(SideDial.lines(mesh_name, "core"), "only a line's mesh is on the dial (%s)" % mesh_name)
+					check(custom.b >= far - 0.0001 and custom.b <= 1.0, "a side's piece's far size is between its class's and 1 (%s)" % mesh_name)
+					check(is_finite(custom.a), "a piece on the dial carries its height over the land (%s %.2f)" % [mesh_name, custom.a])
+				else:
+					check(custom.g == DistanceDial.OFF, "a side's piece is LINE or off (%s)" % mesh_name)
 	print("Side dial: the densest tile's pieces on the dial %s" % by_class)
 	for name: String in by_class:
 		var drawn: String = name.get_slice(" ", 0)

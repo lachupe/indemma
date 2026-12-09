@@ -42,3 +42,7 @@ Blockers / unverified: FEAT.456 (the line engine), the language's conditionals
 ### 2026-12-06 (Fable client review)
 
 - Fable's client review (<storage>/ui/client-review-fable.md, 4, 5.2 item 2 and 5, 5.4 step 3): this ticket no longer waits for FEAT.456; the blocker line was a mistake of bundling. Blockers now: FEAT.457 slice 3 and the conditionals of step 2 (FEAT.545). Events come from `PackageRouter.on_every` and the client's own list, not from lines. Event names are the package names as written (`Char.Vitals`, `MMapper.Combat.Event`, the list in `src/runtime/session/protocol.gd`) plus `connected`, `disconnected`, `playing`, `left`, `room`, `target`; payload read as `$event.<field>`, sub-kinds tested with `#if`. Tests guard: a made package runs the rule once; an unknown name is a diagnostic; no shipped file holds `#event`.
+
+### 2026-12-09 (ADR 0302: powwow form stays)
+
+Form by ADR 0302: `#event >label NAME=COMMANDS`, fields as `$event.FIELD`. Names: the package names as written, the client's own list, and every catalogue kind id once FEAT.456 gives them. Blockers now: FEAT.545's `#if` only.

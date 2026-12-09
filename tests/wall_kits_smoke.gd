@@ -46,7 +46,7 @@ func run() -> void:
 	if not WallKits.available("worked") or not WallKits.available("natural"):
 		print("Wall kits smoke: the cave or dungeon kit is not installed; the pieces and rooms were not checked")
 	else:
-		CaveKit.loaded("low_wall_run/first", WallKits.ROOT % str(WallKits.variants_of("dwarven_ruined", "gate")[0])); check_lookup()	# another builder's key first, as in a shared Godot
+		CaveKit.loaded("low_wall_run/first", WallKits.kit_path(str(WallKits.variants_of("dwarven_ruined", "gate")[0]))); check_lookup()	# another builder's key first, as in a shared Godot
 	PlacePeople.reset()
 	print("Wall kits smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -305,7 +305,7 @@ func check_outer_faces() -> void:
 	for file: String in ["orcish/wall", "orcish/wall-half", "orcish/wall-eye", "orcish/wall-shored", "dwarven_defiled/wall", "dwarven_defiled/wall-half",
 			"dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
 		# Read from the file, not through CaveKit: its cache would take this for the piece's owner.
-		var scene: Node = (load(WallKits.ROOT % file) as PackedScene).instantiate()
+		var scene: Node = (load(WallKits.kit_path(file)) as PackedScene).instantiate()
 		var mesh: Mesh = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 		scene.free()
 		var arrays: Array = mesh.surface_get_arrays(0)
@@ -540,7 +540,7 @@ func check_lookup() -> void:
 		for piece: String in WallKits.row(kit).get("variants", {}):
 			var plain: AABB = CaveKit.mesh(piece, family, kit).get_aabb()
 			for file: Variant in WallKits.variants_of(kit, piece):
-				var varied: Mesh = CaveKit.loaded("%s/%s/%s" % [kit, piece, file], WallKits.ROOT % str(file))
+				var varied: Mesh = CaveKit.loaded("%s/%s/%s" % [kit, piece, file], WallKits.kit_path(str(file)))
 				check(varied != null, "%s's %s %s is installed" % [kit, piece, file])
 				if varied == null:
 					continue

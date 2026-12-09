@@ -241,11 +241,11 @@ func run() -> void:
 	check(link.sent.back() == "list level", "a column head sends `list level`: %s" % [link.sent])
 
 	# -- Play waits for the world (ADR 0209 item 3): wired to MapContext.world_ready(), off while the world is prepared --
-	var wired: Callable = screen.get("world_ready")
-	check(wired.is_valid() and bool(wired.call()), "Play is wired to the world's readiness, ready with no start run in progress")
+	var wired: Callable = screen.get("entry_refusal")
+	check(wired.is_valid() and str(wired.call()).is_empty(), "Play is wired to the sink's entry gate, open with no start run in progress")
+	check((screen.get("enter") as Callable).is_valid(), "and Play goes through the gated send (CommandSink.send_entry())")
 	var ready: Array[bool] = [false]
-	screen.set("world_ready", func() -> bool: return ready[0])
-	screen.set("world_progress", func() -> float: return 0.62)
+	screen.set("entry_refusal", func() -> String: return "" if ready[0] else Contexts.MapContext.wait_words(func() -> bool: return false, func() -> float: return 0.62))
 	screen.call("paint_play")
 	var sent_before: int = link.sent.size()
 	check(play.disabled and play.text == "Preparing the world · 62 %", "while the world is prepared Play is off and says how far: %s" % play.text)
@@ -254,8 +254,7 @@ func run() -> void:
 	ready[0] = true
 	await process_frame
 	check(not play.disabled and play.text == "Play Azazello", "once ready, Play names the character again: %s" % play.text)
-	screen.set("world_ready", wired)
-	screen.set("world_progress", Callable())
+	screen.set("entry_refusal", wired)
 
 	# -- Play --
 	play.pressed.emit()

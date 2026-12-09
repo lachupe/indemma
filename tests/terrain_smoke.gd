@@ -199,10 +199,11 @@ func check_wet_ground() -> void:
 		var land: ShaderMaterial = app.world_terrain.materials[0]
 		check(is_equal_approx(float(land.get_shader_parameter("lit_share")), 1.0) and (land.get_shader_parameter("lit_ambient") as Vector3).is_equal_approx(light["ambient"]),
 			"and the land is drawn in it")
-	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/runtime/world/shaders/world_terrain_body.gdshaderinc"]:
+	for path: String in ["res://src/runtime/world/shaders/terrain_body.gdshaderinc", "res://src/runtime/world/shaders/world_terrain_body.gdshaderinc",
+			"res://src/runtime/world/shaders/land_finish.gdshaderinc"]:
 		var code: String = (load(path) as ShaderInclude).code if path.ends_with("inc") else (load(path) as Shader).code
 		check(not code.contains("vec3(-0.55") and not code.contains("shade_from"), "%s keeps no slope light of its own" % path.get_file())
-	var land_code: String = (load("res://src/runtime/world/shaders/world_terrain_body.gdshaderinc") as ShaderInclude).code
+	var land_code: String = (load("res://src/runtime/world/shaders/land_finish.gdshaderinc") as ShaderInclude).code
 	check(not land_code.contains("lit_as_rooms(color, vec3(0.0, 1.0, 0.0))"), "The land takes the sun on its slope's own normal, as a room's slope does")
 	var field_patch: Dictionary = app.overlay.data.get("terrain", {}).get("FIELD", {})
 	if field_patch.has("ground_color"):
@@ -234,11 +235,19 @@ func check_under_bridge() -> void:
 	var met: int = 0
 	var worst: float = 0.0
 	var worst_at: String = ""
+	var off_deck: PackedStringArray = []
 	for id: String in catalogue.rooms:
 		if LandRead.under_bridge(layout, id).is_empty():
 			continue
 		rivers += 1
 		var bank: int = LayoutLand.bank_side(layout, id)
+		var bridge: String = LandRead.under_bridge(layout, id)
+		var ends: Array[int] = []
+		for side: int in range(4):
+			if not ExitRule.of_room(layout.rooms, bridge, MapLayout.HORIZONTAL[side]).is_empty():
+				ends.append(side)
+		if not ends.is_empty() and not bank in ends:
+			off_deck.append("%s under %s: side %d, its ways in %s" % [id, bridge, bank, ends])
 		for side: int in [(bank + 1) % 4, (bank + 3) % 4]:
 			for other: String in layout.beside(id, side):
 				if not layout.water(other):
@@ -250,6 +259,7 @@ func check_under_bridge() -> void:
 					worst_at = "%s-%s" % [id, other]
 				break
 	check(rivers > 0 and met > 0, "The map has rivers run under bridges, with water on their courses: %d, %d" % [rivers, met])
+	check(off_deck.is_empty(), "A river's bank side is a way in of the bridge over it, the end its deck runs to (MAPEDIT.1376): %s" % [off_deck])
 	for id: String in ["5375", "5012", "5002", "4989"]:
 		if not catalogue.rooms.has(id):
 			print("under a bridge: the Nen-i-Sul bridge is not on this map; not checked")

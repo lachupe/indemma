@@ -208,7 +208,7 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 		var view: MapRoomView = views[key] as MapRoomView
 		if view == null or not view.is_inside_tree() or file == null or not file.owns(view.id) or not view.anchors.has("exit:down"):
 			continue
-		if view.room_build != null and DiscoveryPolicy.of(view.room_build.catalogue).secret_unknown(view.room_build.catalogue, view.id, "down"):
+		if view.room_build != null and DiscoveryPolicy.of(view.room_build.catalogue).way_unknown(view.room_build.catalogue, view.id, "down"):
 			continue
 		var anchor: Dictionary = view.anchors["exit:down"]
 		if WayShape.arrow_only(anchor):

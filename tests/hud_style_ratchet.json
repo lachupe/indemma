@@ -1,14 +1,16 @@
 {
  "what": "Ceilings of the UI guide's ratchets (docs/current/ui-style.md 15; tests/test_hud_style_contract.py and tests/tooltips_smoke.gd). Counts may only fall: lower a ceiling in the branch that removes cases; never raise one without the user's word. Started 2026-12-03 at the day's counts (the Fable review, slice A).",
  "ceilings": {
-  "colour_literal": 95,
+  "colour_literal": 76,
   "hover_override": 2,
   "separator_node": 0,
   "odd_gap": 37,
   "odd_font_size": 0,
   "own_width": 5,
   "tooltip_sentence": 2,
-  "fixed_colour_constant": 0
+  "fixed_colour_constant": 0,
+  "theme_connect": 0,
+  "theme_notification": 0
  },
  "defaults": {
   "what": "Window feet that offer a choice besides their dismiss and do not mark their default (ADR 0227, amended by the user 2026-12-03; tests/window_frame_smoke.gd). Only falls.",

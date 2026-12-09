@@ -36,6 +36,7 @@ const ScriptKeeper = preload("res://src/runtime/core/script_keeper.gd")
 const META: StringName = &"indemma_shared_runner"
 const DRAIN_SECONDS: float = 5.0
 const DRAIN_SCALE: float = 50.0
+const WARM_USER: PackedStringArray = ["cache", "shader_cache", "vulkan", "sync", "logs"]
 ## The project's static variables that are the process's memory or a switch a test may turn, put back between tests
 ## as the runner found them (T.15, second step): script -> its static vars. A Godot of its own starts each empty or at
 ## its default. Not the caches of meshes, materials and rules (made the same again, so harmless to keep, and what makes
@@ -163,6 +164,30 @@ class Driver extends RefCounted:
 			if script.get(entry[1]) != value:
 				script.set(entry[1], value.duplicate(true) if value is Dictionary or value is Array else value)
 
+	func reset_user() -> void:
+		if OS.get_environment("INDEMMA_OWN_USER") != "1":
+			return
+		var top: DirAccess = DirAccess.open("user://")
+		if top == null:
+			return
+		for name: String in top.get_files():
+			top.remove(name)
+		for name: String in top.get_directories():
+			if name not in WARM_USER:
+				remove_tree(top, name)
+
+	static func remove_tree(parent: DirAccess, name: String) -> void:
+		if parent.is_link(name):
+			parent.remove(name)
+			return
+		var here: DirAccess = DirAccess.open(parent.get_current_dir().path_join(name))
+		if here != null:
+			for file: String in here.get_files():
+				here.remove(file)
+			for folder: String in here.get_directories():
+				remove_tree(here, folder)
+		parent.remove(name)
+
 	var _ended: bool = false
 	var _code: int = 0
 
@@ -202,6 +227,7 @@ class Driver extends RefCounted:
 		Engine.time_scale = 1.0
 		reset_window()
 		reset_statics()
+		reset_user()
 		for entry: Dictionary in tree.get_signal_list():
 			var signal_name: StringName = entry["name"]
 			for connection: Dictionary in tree.get_signal_connection_list(signal_name):

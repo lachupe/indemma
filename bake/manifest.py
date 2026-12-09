@@ -161,11 +161,12 @@ CODE = {
     "planes": ("planes_faces_stage",),
     "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
     "edges": ("bake.transform_edges",),
+    "ground_owners": ("bake.ground_owners",),
 }
 NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
              "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES,
-             "rooms": ("bake.needs",) + NO_BYTES}
+             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
@@ -197,12 +198,13 @@ STEP_CODE = {
     "people": StepCode(CODE["people"], CODE_STOP["people"]),
     "edges": StepCode(CODE["edges"], CODE_STOP["edges"], data=(
         "data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
-        "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json", "data/folk_sizes.json")),
+        "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json", "data/folk_sizes.json",
+        "data/model_doors.json")),
     "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
     "layout_rooms": StepCode(("bake.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"]),
     "rooms": StepCode(CODE["rooms"], CODE_STOP["rooms"], data=(
         "data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json",
-        "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json")),
+        "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint_stage",)),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
@@ -211,6 +213,7 @@ STEP_CODE = {
     "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
     "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
     "side_census": _SIDES, "side_census_view": _SIDES,
+    "ground_owners": StepCode(CODE["ground_owners"], CODE_STOP["ground_owners"]),
 }
 
 
@@ -327,7 +330,7 @@ OUTPUTS = {
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
     "found_land.json": ("world", True),         # the placement answers on this bake's land (BAKE.16 step 1): written after the bake by the
                                                 # found tool's `land` verb (release.sh), then the manifest again; read by MapOverlay.found_land
-    "layout.json": ("world", True),             # the layout the game draws (BakedLayout): written by the found tool's `land` verb, twinned by the manifest again
+    "layout.json": ("bake", False),
     "overlay.var": ("world", True),
     "ground.bin": ("world", True),
     "height.bin": ("world", True),
@@ -378,6 +381,7 @@ OUTPUTS = {
     "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
     "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_frames.py ways_doc(), FIX.833): the
                                                 # census of the drawn file reads it (bake/tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
+    "ground_owners.json.gz": ("world", False),  # who draws the ground at every point (bake/ground_owners.py, fact ground.owner): by frame, storey and cell, rects with one owner a state
     "frame_land.bin": ("world", True),          # each local frame's own land and water (bake/frame_land.py, FEAT.231): heights, faces, bodies; the client draws it (step C)
     "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
     "steps.json": ("git", True),

@@ -64,7 +64,7 @@ func check_kits() -> void:
 		gates[WallKits.variant("dwarven_defiled", "gate", "edge%d" % n)] = true
 		pillars[CaveKit.mesh("pillar", "worked", "dwarven_defiled", "room%d" % n)] = true
 	for file: String in ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
-		check(walls.has(file) and ResourceLoader.exists(WallKits.ROOT % file), "A defiled hall has the wall %s" % file)
+		check(walls.has(file) and ResourceLoader.exists(WallKits.kit_path(file)), "A defiled hall has the wall %s" % file)
 	check(gates.has("dwarven/gate") and gates.has("dwarven_defiled/gate") and gates.size() == 2, "its doorways are whole or daubed: %s" % [gates.keys()])
 	check(pillars.size() == 2 and pillars.has(CaveKit.mesh("pillar", "worked", "dwarven")), "and its pillars the dwarven one or the one wound with chain, by the room: %d" % pillars.size())
 	var iron: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "irondoor")

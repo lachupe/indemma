@@ -160,6 +160,7 @@ var game_away: String = ""
 var walker: Walker = Walker.new(contexts)
 
 func _enter_tree() -> void:
+	ShippedFonts.seal()
 	if not _error_ring_added and get_tree().current_scene == self:
 		OS.add_logger(error_ring)
 		_error_ring_added = true
@@ -481,7 +482,7 @@ func update_room_details(away_first: bool = false) -> void:
 	if DiscoveryPolicy.of(catalogue).enabled and not DiscoveryPolicy.of(catalogue).found_doors_only:
 		shown_exits = shown_exits.duplicate()
 		for direction: String in room["exits"]:
-			if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, body_view.current, direction):
+			if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, body_view.current, direction):
 				shown_exits[direction] = room["exits"][direction]
 				unfound[direction] = true
 	var exits: Array[Dictionary] = []
@@ -527,7 +528,7 @@ func update_room_details(away_first: bool = false) -> void:
 				suffix = " · one way"
 			var road: Dictionary = KnownExits.road(catalogue, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""
-			if BakedEdges.secret(catalogue, body_view.current, direction):
+			if DiscoveryPolicy.secret_of(catalogue, body_view.current, direction):
 				suffix += " · hidden door"
 			var destination: String = target
 			var way: String = direction

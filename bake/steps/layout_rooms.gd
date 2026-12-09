@@ -1,8 +1,9 @@
 extends SceneTree
 
-const SCHEMA: int = 10
+const SCHEMA: int = 11
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
+const VERTICAL: Array[String] = ["up", "down"]
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -194,6 +195,12 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String, buil
 		"world": [placed.origin.x, placed.origin.z, placed.basis.x.x, placed.basis.x.z, placed.basis.z.x, placed.basis.z.z]}
 	if layout.rects.sizes.has(id):
 		view["own_size"] = true
+	var ways: Dictionary = {}
+	for direction: String in VERTICAL:
+		if catalogue.exits_of(id).has(direction):
+			ways[direction] = RoomWays.way_of(catalogue, buildings.overlay, id, direction)
+	if not ways.is_empty():
+		view["ways"] = ways
 	return view
 
 static func space_record(layout: MapLayout, space: StringName) -> Dictionary:

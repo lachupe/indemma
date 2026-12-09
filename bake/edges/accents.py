@@ -167,6 +167,9 @@ def closure(w, rid, side):
         out["named_opening"] = named
     if "open_by" in said:
         out["open_by"] = str(said["open_by"])
+    for name in ("by", "over"):
+        if name in said:
+            out[name] = str(said[name])
     terrain = w.floors.terrain_of(rid)
     outdoor = not w.sky.indoor(rid) or bool(w.floors.natural_terrain(rid))
     place = border_place_of(terrain)

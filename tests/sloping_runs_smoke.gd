@@ -270,7 +270,7 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 	return found
 
 func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay) -> Dictionary:
-	var found: Dictionary = {"points": 0, "steepest": 0.0, "steepest_at": "", "edges": 0, "over_edges": 0, "over_at": [], "void_edges": 0, "shell_edges": 0}
+	var found: Dictionary = {"points": 0, "steepest": 0.0, "steepest_at": "", "edges": 0, "over_edges": 0, "over_at": [], "void_edges": 0, "shell_edges": 0, "walled_edges": 0}
 	var centre: String = window.current
 	var space: StringName = world.layout.frame_of(centre)
 	var state: Dictionary = InstanceSurround.gather_begin(world, visuals, window, space, world.layout.storey_of(centre), "test")
@@ -321,6 +321,9 @@ func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay
 		for side: int in range(4):
 			if not world.layout.beside(id, side).is_empty():
 				continue
+			if walled(view, side):
+				found["walled_edges"] += 1
+				continue
 			var normal: Vector3 = view.normals[side]
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
 			for along: float in [-6.0, 0.0, 6.0]:
@@ -340,6 +343,14 @@ func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay
 					if (found["over_at"] as Array).size() < 4:
 						found["over_at"].append("%s side %d at %.0f: the rock's ground %.2f, the floor %.2f" % [id, side, along, field.s_base, floor_there])
 	return found
+
+static func walled(view: MapRoomView, side: int) -> bool:
+	if side >= view.wall_groups.size() or view.wall_groups[side] == null:
+		return false
+	for node: Node in view.wall_groups[side].find_children("*", "MeshInstance3D", true, false):
+		if (node as MeshInstance3D).is_visible_in_tree():
+			return true
+	return false
 
 func probe_of(mesh: Mesh) -> Dictionary:
 	var key: int = mesh.get_instance_id()

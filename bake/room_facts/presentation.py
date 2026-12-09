@@ -64,8 +64,8 @@ def visible_exit(entry):
     return "EXIT" in (entry or {}).get("flags", ())
 
 
-def secret_unknown(catalogue, rid, direction):
-    return catalogue.discovery is not None and catalogue.discovery.secret_unknown(catalogue, rid, direction)
+def way_unknown(catalogue, rid, direction):
+    return catalogue.discovery is not None and catalogue.discovery.way_unknown(catalogue, rid, direction)
 
 
 def secret_door(entry):
@@ -465,7 +465,7 @@ def roads(w, rid):
     c = w.catalogue
     for side in range(4):
         direction = SIDES[side]
-        if secret_unknown(c, rid, direction):
+        if way_unknown(c, rid, direction):
             continue
         own = road(w, rid, direction)
         entry = c.exits_of(rid).get(direction, {})
@@ -654,6 +654,13 @@ def is_bridge(w, rid):
     return any(is_span(kind_of(p)) for p in w.room_props(rid)) or bool(waterfront_deck(w, rid))
 
 
+def water_under(w, rid):
+    river = str(w.layout.land(rid)["river_under"])
+    if river:
+        return river
+    return next((other for other in w.layout.under(rid) if terrain(w, other) in WATER_AND_UNDER), "")
+
+
 def canopy(w, rid):
     t = terrain(w, rid)
     if t not in WOOD_TERRAINS and t not in OPEN_TERRAINS:
@@ -772,7 +779,7 @@ def step_tied(w, rid, direction):
 def climb_way(w, rid, direction):
     if direction in ("up", "down"):
         return direction
-    ranked = [] if secret_unknown(w.catalogue, rid, direction) else ranked_targets(w, rid, direction)
+    ranked = [] if way_unknown(w.catalogue, rid, direction) else ranked_targets(w, rid, direction)
     if not ranked:
         return ""
     rise = float(w.layout.step(rid, direction, ranked[0]).get("rise", 0.0))

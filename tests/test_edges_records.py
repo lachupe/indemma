@@ -11,6 +11,7 @@ from bake.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_facts.layout import WORLD, Layout  # noqa: E402
 from bake.room_facts.people import People  # noqa: E402
 from bake.sides import boundary  # noqa: E402
+from tests import way_kinds  # noqa: E402
 
 SIDE = {"west": 0, "north": 1, "east": 2, "south": 3}
 
@@ -25,7 +26,7 @@ def step_of(rooms, beside=(), terrain="FIELD", spaces=None, gap=5):
         made[rid] = {"room_id": rid, "server_id": "", "name": "", "fields": {"terrain": [terrain]}, "exits": ways, "coord": (at * gap, 0, 0),
                      "key": "mm:" + rid}
         space = (spaces or {}).get(rid, WORLD)
-        pieces[rid] = {"frame": space, "space": space, "cell": [at * gap, 0, 0], "beside": [[], [], [], []]}
+        pieces[rid] = {"frame": space, "space": space, "cell": [at * gap, 0, 0], "beside": [[], [], [], []], "ways": way_kinds.of_exits(ways)}
     for rid, direction, other in beside:
         pieces[rid]["beside"][SIDE[direction]].append(other)
         pieces[other]["beside"][(SIDE[direction] + 2) % 4].append(rid)
@@ -82,6 +83,24 @@ class Pairing(unittest.TestCase):
         step = step_of({"1": {"north": way(["99"])}})
         made = {edge["key"]: edge for edge in records.Records(step).sides()}
         self.assertEqual((made["1:north|"]["kind"], made["1:north|"]["exit_a"]), (kinds.VOID, True))
+
+    def test_an_exit_to_no_room_keeps_its_face_though_a_lower_room_stands_across(self):
+        """hunt ways: 21673 east, a closed side, took 21674's unmapped west exit as its closed partner (made before 21674's own face was
+        kept), so the exit had no way row. Every exit's face is its own record, whatever room stands across it."""
+        step = step_of({"1": {}, "2": {"west": way([], ("EXIT", "UNMAPPED"))}}, [("1", "east", "2")])
+        found = keys_of(step)
+        self.assertIn("2:west|", found)
+        self.assertIn("1:east|", found)
+        self.assertNotIn("1:east|2:west", found)
+
+    def test_an_unmapped_door_is_a_door_and_its_secret_is_kept(self):
+        """hunt ways: an exit to no room of the map with a DOOR was decided as a void with no door (its row open, no closed state) and no
+        discovery (its secret lost)."""
+        hidden = {"outgoing": [], "flags": ["EXIT", "DOOR", "UNMAPPED"], "door_flags": ["HIDDEN"], "door_name": ""}
+        step = step_of({"1": {"north": hidden}})
+        made = made_of(step)["1:north|"]
+        self.assertTrue(made["door"])
+        self.assertEqual((made["discovery"]["secret"], made["discovery"]["secret_a"]), (True, True))
 
     def test_the_ways_come_first_then_the_closed_sides_by_room(self):
         step = step_of({"1": {}, "2": {"east": way(["3"])}, "3": {"west": way(["2"])}}, [("2", "east", "3")])

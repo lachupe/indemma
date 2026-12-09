@@ -68,8 +68,8 @@ func run() -> void:
 						check(box.position.z >= -0.01, "%s: the cover stands in the wall, not in the room (%s)" % [said, box])
 					elif str(row["leaf"]["kind"]) == "none":
 						check(have == Vector2i.ZERO, "%s: no leaf, nothing" % said)
-					elif f != WayObject.hinge_of(row):
-						check(have == Vector2i.ZERO, "%s: only the hinge face draws the leaf, this one nothing" % said)
+					elif not WayObject.seats(row).has(f):
+						check(have == Vector2i.ZERO, "%s: only a seat face draws the leaf, this one nothing" % said)
 					else:
 						check(way.shown == WayObject.LEAF and have.x > 0, "%s: the leaf (%s)" % [said, have])
 						check((have.y > 0) != (str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES), "%s: a solid leaf has a collider, a hanging none" % said)
@@ -84,6 +84,7 @@ func run() -> void:
 	catalogue.rooms["4"] = {"server_id": "S4"}
 	var doors := FakeDoors.new()
 	holder.add_child(doors)
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
 	var secret: WayObject = WayObject.make(rows["3:north|4:south"], "a")
 	holder.add_child(secret)
 	secret.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
@@ -105,6 +106,12 @@ func run() -> void:
 	doors.opened.clear()
 	doors.changed.emit()
 	check(secret.shown == WayObject.COVER, "knowledge read again without the find, shut: the cover again")
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
+	secret.refresh()
+	hinge.refresh()
+	check(secret.shown == WayObject.NOTHING and hinge.shown == WayObject.LEAF,
+			"Discovery off, nothing found: the cartographer knows the secret, its leaf and no cover (%s, %s)" % [secret.shown, hinge.shown])
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
 	# FIX.833 (Fable's calls A, D): a bent exit's own one-face row is drawn by its one face; under another room's wall it is its marker
 	# alone, the arrow naming the room it leads to: nothing with a mesh or a collider in the window, whatever the door's state.
 	var bent: Dictionary = (rows["3:north|4:south"] as Dictionary).duplicate(true)
@@ -125,10 +132,103 @@ func run() -> void:
 	doors.opened["S3:north"] = true
 	doors.changed.emit()
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO, "opened: still the marker, the wall stands")
+	check_small_rooms(rows, holder)
+	check_free_frame(rows, holder)
 	holder.free()
 	check_unstamped(rows)
 	check_looks()
+	check_creation_orders(rows["3:north|4:south"])
 	end_test(0)
+
+## MAPEDIT.1389/1406 ("does not move on open exit"): a way follows MUME's word on its door whatever was made first, the room's ways or
+## DoorState, and whether a way joined the tree before or after it: opened, the window empties; shut, the leaf is back.
+func tops(way: WayObject) -> float:
+	var top: float = 0.0
+	for found: Node in way.find_children("*", "MeshInstance3D", true, false):
+		var m := found as MeshInstance3D
+		var box: AABB = (way.get_parent() as Node3D).global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		top = maxf(top, box.end.y)
+	return top
+
+func check_free_frame(rows: Dictionary, holder: Node3D) -> void:
+	for key: String in rows:
+		var row: Dictionary = (rows[key] as Dictionary).duplicate(true)
+		if str(row["drawer"]) != WayObject.DRAWER or str((row.get("leaf", {}) as Dictionary).get("kind", "none")) in ["none", ""]:
+			continue
+		var size: Array = (row["leaf"] as Dictionary).get("size", [1.4, 2.4])
+		row["frame"] = {"kind": WayObject.FREE_FRAME, "file": "", "piece": "", "size": [float(size[0]), float(size[1])]}
+		var drawn: int = 0
+		for f: String in (row["faces"] as Dictionary):
+			var way: WayObject = WayObject.make(row, f)
+			holder.add_child(way)
+			way.frame_node(Callable())
+			way.draw_state(false, true)
+			var frame: Node = way.get_node_or_null(WayObject.FRAME_NODE)
+			if frame != null:
+				drawn += 1
+				var box: AABB = bounds(frame as Node3D)
+				check(box.size.x > float(size[0]) and box.end.y >= float(size[1]) and box.position.y <= 0.01,
+					"%s: the free frame stands on the floor, wider than its leaf and over it (%s for %s)" % [key, box.size, size])
+				way.draw_state(true, true)
+				check(way.get_node_or_null(WayObject.FRAME_NODE) != null and way.shown == WayObject.NOTHING, "%s: opened, the leaf is gone and its frame stands" % key)
+			check((frame != null) == WayObject.seats(row).has(f), "%s %s: the frame is drawn where the leaf is, once a window" % [key, f])
+			way.free()
+		check(drawn >= 1, "%s: a leaf no course flanks stands in its own frame" % key)
+		return
+
+func check_small_rooms(rows: Dictionary, holder: Node3D) -> void:
+	var looked: int = 0
+	for key: String in rows:
+		var row: Dictionary = rows[key]
+		if str(row["drawer"]) != WayObject.DRAWER or str((row.get("leaf", {}) as Dictionary).get("kind", "none")) in ["none", ""]:
+			continue
+		var f: String = WayObject.hinge_of(row)
+		var full: WayObject = WayObject.make(row, f)
+		var small: WayObject = WayObject.make(row, f, 0.25)
+		holder.add_child(full)
+		holder.add_child(small)
+		full.draw_state(false, true)
+		small.draw_state(false, true)
+		if tops(full) > 0.0:
+			looked += 1
+			check(is_equal_approx(tops(small), tops(full) * 0.25),
+				"%s: in a room drawn at a quarter its leaf stands a quarter as tall (%.2f of %.2f)" % [key, tops(small), tops(full)])
+		full.free()
+		small.free()
+	check(looked > 0, "leaves were measured in a room drawn smaller")
+
+func check_creation_orders(row: Dictionary) -> void:
+	const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
+	for order: String in ["ways first", "door state first", "way made first, joined after"]:
+		var catalogue := MapCatalogue.new()
+		catalogue.rooms["3"] = {"server_id": "S3"}
+		catalogue.rooms["4"] = {"server_id": "S4"}
+		DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
+		var holder := Node3D.new()
+		root.add_child(holder)
+		var way: WayObject = WayObject.make(row, "b")
+		var doors: Node = DoorStateScript.new()
+		match order:
+			"ways first":
+				holder.add_child(way)
+				way.follow(catalogue, WayObject.doors_in(self), DiscoveryPolicy.of(catalogue))
+				root.add_child(doors)
+			"door state first":
+				root.add_child(doors)
+				holder.add_child(way)
+				way.follow(catalogue, WayObject.doors_in(self), DiscoveryPolicy.of(catalogue))
+			_:
+				way.follow(catalogue, WayObject.doors_in(self), DiscoveryPolicy.of(catalogue))
+				root.add_child(doors)
+				holder.add_child(way)
+		check(way.shown == WayObject.LEAF, "%s: shut, the leaf (%s)" % [order, way.shown])
+		doors.call(&"read_room_info", {"id": "S4", "exits": {"s": {"flags": ["door"]}}})
+		check(way.shown == WayObject.NOTHING, "%s: MUME says open, the window empties (%s)" % [order, way.shown])
+		doors.call(&"read_room_info", {"id": "S4", "exits": {"s": {"flags": ["door", "closed"]}}})
+		check(way.shown == WayObject.LEAF, "%s: shut again, the leaf is back (%s)" % [order, way.shown])
+		holder.free()
+		doors.free()
+	check(WayObject.doors_in(self) == null, "a door state gone is followed by no way")
 
 ## FIX.907 (Fable, 2026-12-04; fact face.wall): a face's wall, its window's depth and the leaf's seat are the side stage's, stamped by
 ## bake/way_records.py set_walls(). A row without them is an unfinished bake: WayObject refuses it (no object, said loudly), never a
@@ -185,13 +285,12 @@ func check_looks() -> void:
 	var doors := FakeDoors.new()
 	root.add_child(doors)
 	var cases: Dictionary = {
-		"kit": [{"kind": "kit", "material": "stone"}, {"kit": "dwarven"}],
-		"slab": [{"kind": "slab", "material": "stone"}, {}],
-		"thicket": [{"kind": "thicket", "material": "growth"}, {"growth": {"style": "", "tall": 0.0, "thorny": false}}],
-		"plug": [{"kind": "plug", "material": "stone"}, {}]}
+		"kit": [{"kind": "kit", "material": "stone"}, "dwarven"],
+		"slab": [{"kind": "slab", "material": "stone"}, ""],
+		"thicket": [{"kind": "thicket", "material": "growth", "growth": {"style": "", "tall": 0.0, "thorny": false}}, ""],
+		"plug": [{"kind": "plug", "material": "stone"}, ""]}
 	for word: String in cases:
-		var leaf: Dictionary = (cases[word][0] as Dictionary).duplicate()
-		WaySides.leaf_details(leaf, cases[word][1], {"a": "1", "dir_a": "east"}, map, {})
+		var leaf: Dictionary = WayFixture.leaf_as_baked((cases[word][0] as Dictionary).duplicate(), str(cases[word][1]))
 		var way: WayObject = WayFixture.hang(view, map, doors, WayFixture.row_of(view, 2, "2", leaf), overlay)
 		check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "a %s row shows a leaf: %s" % [word, way.shown])
 		check(WayFixture.looked(way), "a %s row draws its look's pieces, not a plain board: %s" % [word,

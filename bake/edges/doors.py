@@ -126,7 +126,7 @@ def side_door_flags(step, rid, side):
 
 def door_entry(step, rid, side):
     c = step.catalogue
-    if rid not in c.rooms or p.secret_unknown(c, rid, SIDES[side]):
+    if rid not in c.rooms or p.way_unknown(c, rid, SIDES[side]):
         return {}
     entry = c.exits_of(rid).get(SIDES[side], {})
     found = {}
@@ -247,11 +247,7 @@ def way_reading(step, rid, side):
 
 
 def standing_model(step, rid):
-    for room in step.layout.house(rid):
-        model = house_models.building_model(step, room)
-        if model:
-            return model
-    return ""
+    return house_models.standing_model(step, rid) if step.layout.house(rid) else ""
 
 
 def house_stands(step, rooms):

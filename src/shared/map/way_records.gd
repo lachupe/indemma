@@ -65,6 +65,18 @@ static func sides(catalogue: Object) -> Dictionary:
 static func sides_of(catalogue: Object, id: String) -> Array:
 	return of(catalogue).faces_of(id)
 
+static func side_row(catalogue: Object, id: String, direction: String) -> Dictionary:
+	var rows: Dictionary = sides(catalogue)
+	for pair: Variant in sides_of(catalogue, id):
+		var row: Dictionary = TypedRead.dict_of(rows.get(str((pair as Array)[0]), {}))
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+		if str(face.get("dir", "")) == direction:
+			return row
+	return {}
+
+static func shuts(row: Dictionary) -> bool:
+	return "closed" in TypedRead.arr(row, "states")
+
 static func forget(catalogue: Object) -> void:
 	if catalogue != null and catalogue.has_meta(&"way_records"):
 		catalogue.remove_meta(&"way_records")
@@ -73,6 +85,7 @@ static func read(named: String) -> WayRecords:
 	var file := WayRecords.new()
 	file.path = named
 	if not WorldPack.exists(named):
+		push_error("WayRecords: no way records at %s: run the bake (a made-up map: BakedFixture.ways())" % named)
 		return file
 	var doc: Variant = WorldPack.read(named)
 	if not doc is Dictionary or int((doc as Dictionary).get("schema", 0)) != SCHEMA:
@@ -145,13 +158,56 @@ static func decode(record: Dictionary, direction: String) -> Dictionary:
 	place["facing"] = float(place.get("facing", 0.0))
 	if bool(record.get("shell_cut", false)):
 		place["shell_cut"] = true
-	var off: Variant = record.get("arrow_off")
-	if off is Array and (off as Array).size() == 2 and place.has("way"):
-		var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * Vector3(float(off[0]), 0.0, -float(off[1]))
-		place[WayShape.MOUTH_AT] = [local.x, local.z]
+	if record.has(WayShape.FLOOR_RISE):
+		place[WayShape.FLOOR_RISE] = float(record[WayShape.FLOOR_RISE])
+	for pair: Array in [["arrow_off", WayShape.MOUTH_AT], [ARRIVE_OFF, WayShape.ARRIVE_AT]]:
+		var off: Variant = record.get(pair[0])
+		if off is Array and (off as Array).size() == 2 and place.has("way"):
+			var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * Vector3(float(off[0]), 0.0, -float(off[1]))
+			place[pair[1]] = [local.x, local.z]
 	return place
 
-static func encode(direction: String, place: Dictionary) -> Dictionary:
+const ARRIVE_OFF: String = "arrive_off"
+const ARRIVE_STEP: float = 3.5
+const ARRIVE_MOST: float = 4.0
+const ARRIVE_CLEAR: float = 0.5
+const ARRIVE_RING: float = 0.5
+
+static func kept_of(ends: Dictionary) -> Array[Rect2]:
+	var kept: Array[Rect2] = []
+	for direction: String in ends:
+		var place: Dictionary = ends[direction]
+		if not place.has("way") or place.has("ground_way") or WayShape.arrow_only(place):
+			continue
+		kept.append(WayShape.stairwell_rect(direction, place).grow(ARRIVE_CLEAR))
+		if direction == "down":
+			kept.append(RoomSpots.hole_rect(place).grow(ARRIVE_CLEAR))
+	return kept
+
+static func arrive_spot(direction: String, place: Dictionary, kept: Array[Rect2]) -> Vector2:
+	var here: Vector3 = WayShape.point(place)
+	var mouth: Vector3 = WayShape.in_room(direction, place, WayShape.mouth(place))
+	var from := Vector2(mouth.x, mouth.z)
+	var inward: Vector2 = -from
+	if inward.length() < 0.01:
+		inward = from - Vector2(here.x, here.z)
+	var wanted: Vector2 = from + inward.normalized() * minf(ARRIVE_STEP, inward.length()) if inward.length() >= 0.01 else from
+	var reach: float = Grid.SIZE * 0.5 - ARRIVE_CLEAR
+	for ring: int in range(0, int(ARRIVE_MOST * 2.0 / ARRIVE_RING) + 1):
+		var best: Vector2 = Vector2.INF
+		for bearing: int in range(16 if ring > 0 else 1):
+			var at: Vector2 = wanted + Vector2.from_angle(TAU * bearing / 16.0) * ring * ARRIVE_RING
+			if maxf(absf(at.x), absf(at.y)) > reach or at.distance_to(from) > ARRIVE_MOST:
+				continue
+			if kept.any(func(box: Rect2) -> bool: return box.has_point(at)):
+				continue
+			if not best.is_finite() or at.distance_to(from) < best.distance_to(from):
+				best = at
+		if best.is_finite():
+			return best
+	return Vector2.INF
+
+static func encode(direction: String, place: Dictionary, kept: Array[Rect2] = []) -> Dictionary:
 	var at: Array = place.get("at", [0.0, 0.0])
 	var row: Dictionary = {"place": JSON.from_native(place)}
 	var plain_at: Array = [snappedf(float(at[0]), 0.01), snappedf(float(at[1]), 0.01)]
@@ -179,6 +235,8 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 		row["support"] = place["support"]
 	if place.has("climbed"):
 		row["climbed"] = str(place["climbed"])
+	if place.has("column"):
+		row["column"] = str(place["column"])
 	row["ground"] = place.has("ground_way")
 	row["arrow"] = WayShape.arrow_only(place)
 	row["hand"] = bool(place.get("by_hand", false))
@@ -189,6 +247,9 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 		row["opening_off"] = offsets((RoomSpots.hole_rect(place) if direction == "down" else footprint).grow(WayShape.OPENING_MARGIN), here)
 		var mouth: Vector3 = WayShape.in_room(direction, place, WayShape.mouth(place))
 		row["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
+		var arrive: Vector2 = arrive_spot(direction, place, kept if not kept.is_empty() else kept_of({direction: place}))
+		if arrive.is_finite():
+			row[ARRIVE_OFF] = [snappedf(arrive.x - here.x, 0.01), snappedf(-arrive.y - here.y, 0.01)]
 	return row
 
 static func stand_box(record: Dictionary, direction: String, dims: Vector2, scale: float) -> Rect2:

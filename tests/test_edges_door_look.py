@@ -186,5 +186,39 @@ class Lids(unittest.TestCase):
         self.assertEqual(door_look.vertical_family("boulder", ["boulder", ""]), "rock")
 
 
+class TheDoorWordNamesItsLeaf(unittest.TestCase):
+    """MAPEDIT.1391/1410: a door whose word names a thing of nature is that thing, never a built board or slab, whatever wall it stands in."""
+
+    def named(self, name, secret=False, **more):
+        from bake.sides import boundary
+        return door_look.of(facts({"named": name, "called": name, "family": boundary.door_family(name), "secret": secret}, **more))
+
+    def test_natural_words_never_end_on_a_built_leaf_in_any_wall(self):
+        for wall in ({"side_kind": "stone", "kit": KIT}, {"side_kind": "rock", "kit": CAVE}, {"side_kind": "rock", "kit": dict(CAVE, kit="cut_rock")},
+                     {"side_kind": "none", "kit": {}}):
+            for name in ("rootdoor", "roots", "bushes", "brush", "stickywebs", "tapestry", "boulder", "crack", "rubble"):
+                for secret in (False, True):
+                    got = self.named(name, secret, **wall)["leaf"]
+                    self.assertNotIn(got, door_look.BUILT_LEAVES, "%s in %s secret=%s: %s" % (name, wall, secret, got))
+
+    def test_each_natural_class_has_its_own_leaf(self):
+        dressed = {"side_kind": "stone", "kit": KIT}
+        self.assertEqual(self.named("rootdoor", **dressed)["leaf"], "thicket")
+        self.assertEqual(self.named("stickywebs", **dressed)["leaf"], "cloth")
+        self.assertEqual(self.named("stickywebs", **dressed)["cloth"], "web")
+        self.assertEqual(self.named("boulder", **dressed)["leaf"], "boulder")
+        self.assertEqual(self.named("rubble", **dressed)["leaf"], "heap")
+        self.assertEqual(self.named("mossyrocks", **dressed)["leaf"], "heap", "the growth over a thing: the thing")
+
+    def test_a_wall_word_or_a_growth_over_a_built_thing_keeps_the_wall_s_door(self):
+        dressed = {"side_kind": "stone", "kit": KIT}
+        for name in ("stonewall", "mossydoor", "panel"):
+            self.assertIn(self.named(name, **dressed)["leaf"], door_look.BUILT_LEAVES, name)
+
+    def test_a_found_web_or_bookcase_stays_itself(self):
+        self.assertEqual(self.named("stickywebs", True, side_kind="rock", kit=CAVE)["found_leaf"], "")
+        self.assertEqual(self.named("bookcase", True, side_kind="stone", kit=KIT)["found_leaf"], "")
+
+
 if __name__ == "__main__":
     unittest.main()

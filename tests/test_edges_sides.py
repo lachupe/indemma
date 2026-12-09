@@ -176,13 +176,19 @@ class WhereTheWindowStands(MadeUpSides):
 class TheFaces(MadeUpSides):
     def test_one_face_per_room_that_has_the_side(self):
         self.assertEqual(sorted(self.row()["faces"]), ["a", "b"])
-        self.assertEqual(sorted(self.row(b="", dir_b="", exit_b=False, far="7")["faces"]), ["a"])
+        self.assertEqual(sorted(self.row(key="1:east|", b="", dir_b="", exit_b=False, far="7")["faces"]), ["a"])
 
     def test_a_faces_far_room_is_the_other_face_or_the_one_face_records_far_and_none_without_an_exit(self):
         faces = self.row(exit_b=False)["faces"]
         self.assertEqual((faces["a"]["far"], faces["b"]["far"]), ("2", ""))
-        self.assertEqual(self.row(b="", dir_b="", exit_b=False, far="7")["faces"]["a"]["far"], "7")
-        self.assertEqual(self.row(b="", dir_b="", exit_b=False)["faces"]["a"]["far"], "")
+        self.assertEqual(self.row(key="1:east|", b="", dir_b="", exit_b=False, far="7")["faces"]["a"]["far"], "7")
+        self.assertEqual(self.row(key="1:east|", b="", dir_b="", exit_b=False)["faces"]["a"]["far"], "")
+
+    def test_a_row_keyed_by_other_faces_than_its_own_is_refused_with_its_room_named(self):
+        with self.assertRaisesRegex(way_sides.BadRow, "room 1: the way 1:east\\|2:west is keyed by other faces"):
+            self.row(b="", dir_b="", exit_b=False)
+        with self.assertRaisesRegex(way_sides.BadRow, "room 2: .* no side of its own room"):
+            self.row(key="|2:west", a="", dir_a="east", exit_a=False)
 
     def test_a_face_names_its_frame_and_the_worlds_is_world(self):
         self.piece("2")["frame"] = "space:inn"
@@ -203,20 +209,30 @@ class TheCoverOfASecretFace(MadeUpSides):
         got = self.row(way_kind="hidden", door=door(leaf="thicket", look="growth", family="wild", cover="brush"), discovery=self.SECRET)
         self.assertEqual(got["faces"]["a"]["cover"], {"of": "leaf", "leaf": "thicket", "look": "growth", "family": "wild", "cover": "brush"})
 
-    def test_a_door_its_words_describe_openly_is_no_secret(self):
+    def test_a_door_its_words_describe_openly_stays_a_secret_drawn_with_no_cover(self):
+        """ADR 0145: described openly changes the drawing only (no cover); the client treats it as unfound in every other respect, so the
+        face stays `secret`, the one bake answer the exit's (exit_doors) also gives (MapPresentation.secret_door())."""
         faces = self.row(way_kind="hidden", door=door(described=True), discovery=self.SECRET, kit_a=WEAR)["faces"]
-        self.assertEqual((faces["a"]["secret"], faces["a"]["cover"]), (False, None))
+        self.assertEqual((faces["a"]["secret"], faces["a"]["cover"]), (True, None))
 
     def test_a_way_with_no_discovery_has_no_secret_face(self):
         self.assertFalse(self.row()["faces"]["a"]["secret"])
 
 
 class TheLeaf(MadeUpSides):
+    def test_a_door_mume_does_not_have_never_shuts(self):
+        """hunt ways: a leaf the words or a hand give a way MUME has no door on stood shut and nothing could open it (11 rows): only a
+        MUME door, on either face, gives the way its closed state."""
+        self.assertEqual(self.row(way_kind="door", door=door())["states"], ["open"])
+        self.step.catalogue.exits_of("2")["west"]["flags"].append("DOOR")
+        self.assertEqual(self.row(way_kind="door", door=door())["states"], ["open", "closed"])
+
     def test_no_door_no_leaf_and_the_way_is_only_ever_open(self):
         made = self.row()
         self.assertEqual((made["leaf"], made["states"]), ({"kind": "none"}, ["open"]))
 
     def test_a_door_opens_and_closes_and_its_leaf_is_the_door_records(self):
+        self.step.catalogue.exits_of("1")["east"]["flags"].append("DOOR")
         made = self.row(way_kind="door", door=door(leaf="boulder", material="rock", look="rock", family="natural", found_leaf="x", found_material="y", cover="z"))
         self.assertEqual(made["states"], ["open", "closed"])
         self.assertEqual({k: made["leaf"][k] for k in ("kind", "material", "look", "family", "found_leaf", "found_material", "cover", "pivot")},

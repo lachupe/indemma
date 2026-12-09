@@ -823,7 +823,8 @@ function renderDrafts() {
     item.className = 'draft-row';
     heading.textContent = draft.name;
     details.className = 'row-details';
-    details.textContent = `${draft.open} · ${countLabel(draft.moves, 'move')}`;
+    details.textContent = [draft.open, countLabel(draft.moves, 'move'), ...draft.tickets,
+      draft.handed_over && 'handed over'].filter(Boolean).join(' · ');
     button.type = 'button';
     button.textContent = 'Open';
     button.setAttribute('aria-label', `Open draft ${draft.name}`);
@@ -888,6 +889,8 @@ function openSaveDraft() {
   $('draft-name').value = savedDraft?.name ?? '';
   $('draft-note').value = savedDraft?.note ?? '';
   $('draft-words').value = savedDraft?.words ?? '';
+  $('draft-tickets').value = (savedDraft?.tickets ?? []).join(', ');
+  $('draft-handover').checked = !!savedDraft?.handed_over;
   $('draft-save-status').hidden = true;
   draftDialog.showModal();
   $('draft-name').focus();
@@ -915,6 +918,8 @@ async function saveDraft(event) {
         frame: view.frame,
         note: $('draft-note').value,
         words: $('draft-words').value,
+        tickets: $('draft-tickets').value,
+        handed_over: $('draft-handover').checked,
         moves: [...snapshot.values()],
       }),
     }, 'Unable to save the draft.');

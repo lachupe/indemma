@@ -237,6 +237,7 @@ var _arranged: String = ""
 
 func _init() -> void:
 	name = "EffectsStrip"
+	HudStyle.on_theme(self, remeasure)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	more = make_cell("More", "+1", false)
 	unknown = make_cell("Unknown", StatsBar.UNKNOWN_WORD, false)
@@ -287,11 +288,11 @@ func now() -> float:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		arrange()
-	elif what == NOTIFICATION_THEME_CHANGED:
-		# The font is the theme's: the cells are measured again where that changes.
-		_arranged = ""
-		arrange()
-		queue_redraw()
+
+func remeasure() -> void:
+	_arranged = ""
+	arrange()
+	queue_redraw()
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:

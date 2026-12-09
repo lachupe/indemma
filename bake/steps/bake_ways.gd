@@ -66,6 +66,12 @@ func run() -> void:
 	var doc: Dictionary = file_of(laid.catalogue, laid.overlay, table, counts)
 	var ends: Dictionary = doc["ends"]
 	var sides: Dictionary = doc["sides"]
+	var refused: PackedStringArray = refused_ends(laid.catalogue, ends)
+	for line: String in refused:
+		push_error("bake_ways: %s" % line)
+	if not refused.is_empty():
+		done(4)
+		return
 	if not write_gzip(out, doc):
 		done(1)
 		return
@@ -90,6 +96,23 @@ func run() -> void:
 	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
 		(Time.get_ticks_msec() - started) / 1000.0])
 	done(0)
+
+static func refused_ends(catalogue: MapCatalogue, ends: Dictionary) -> PackedStringArray:
+	var refused: PackedStringArray = []
+	for id: String in ends:
+		var exits: Dictionary = catalogue.exits_of(id) if catalogue.rooms.has(id) else {}
+		var own: Dictionary = ends[id]
+		for direction: String in own:
+			var end: Dictionary = own[direction]
+			if not exits.has(direction):
+				refused.append("room %s: an end %s where the room has no exit %s" % [id, direction, direction])
+			elif not end.has("at") or (end["at"] as Array).size() < 2:
+				refused.append("room %s: its way %s has no spot" % [id, direction])
+			elif str(end.get("way", "")).is_empty() and not bool(end.get("arrow", false)):
+				refused.append("room %s: its way %s has no kind" % [id, direction])
+			elif end.has("column") and str(end["column"]) != str(end.get("far", "")):
+				refused.append("room %s: its way %s stands in the column of %s, not of its far room %s" % [id, direction, end["column"], end.get("far", "")])
+	return refused
 
 static func file_of(catalogue: MapCatalogue, overlay: MapOverlay, table: Dictionary, counts: Dictionary) -> Dictionary:
 	return {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": records(catalogue, overlay, counts), "sides": _sides(table, counts)}
@@ -193,15 +216,21 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictio
 			counts[named] = int(counts.get(named, 0)) + 1
 		var exits: Dictionary = catalogue.exits_of(id)
 		var shown: Dictionary = WayRules.placed_ways(catalogue, overlay, id, [], cache)
+		var anchors: Dictionary = {}
 		for direction: String in ["up", "down"]:
-			if not exits.has(direction) or front.has(direction):
+			if not exits.has(direction):
 				continue
-			var anchor: Dictionary = shown.get(direction, {})
+			var anchor: Dictionary = WayRecords.decode(front[direction], direction) if front.has(direction) else shown.get(direction, {})
 			if anchor.is_empty():
 				anchor = (WayRules.placed_ways(catalogue, overlay, id, [direction], cache) as Dictionary).get(direction, {})
-			if anchor.is_empty():
+			if not anchor.is_empty():
+				anchors[direction] = anchor
+		var kept: Array[Rect2] = WayRecords.kept_of(anchors)
+		for direction: String in anchors:
+			if front.has(direction):
 				continue
-			own[direction] = WayRecords.encode(direction, anchor)
+			var anchor: Dictionary = anchors[direction]
+			own[direction] = WayRecords.encode(direction, anchor, kept)
 			own[direction]["room_name"] = str(catalogue.rooms[id].get("name", ""))
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			own[direction]["far"] = far

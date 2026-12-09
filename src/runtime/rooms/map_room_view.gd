@@ -96,7 +96,6 @@ func land_spans_of(catalogue: MapCatalogue) -> Array:
 func catalogue_of() -> MapCatalogue:
 	return _catalogue
 
-
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
 		index: BuildingIndex = null) -> void:
 	id = room_id
@@ -149,10 +148,8 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		if not anchors.has("exit:" + direction):
 			vertical_exits.erase(direction)
 	RoomExits.keep_clear_of_spaces(self, catalogue)
-	for prop: String in overlay.room_props(catalogue, id):
-		if str(PropNames.kinds().get(PropNames.kind_of(prop), {}).get("place", "")) == "span": bridge = true
+	bridge = BakedRooms.flag(catalogue, id, "bridge")
 	deck_front = BakedRooms.record(catalogue, id, "waterfront_deck")
-	if not deck_front.is_empty(): bridge = true
 	if terrain == "CITY" and not bridge and not indoor and not BakedRooms.flag(catalogue, id, "roofed_city") \
 			and BakedRooms.flag(catalogue, id, "street_like"):
 		frontage = 2 if BakedRooms.flag(catalogue, id, "many_buildings") else 1
@@ -335,9 +332,6 @@ func side_record(side: int) -> Dictionary:
 		var edge: EdgeWay = ways.record_at(id, side) if ways != null else null
 		_side_records[side] = edge.to_dict().merged(edge.kit_facts, true) if edge != null else {}
 	return _side_records[side]
-
-func side_doorway(side: int) -> Dictionary:
-	return side_record(side).get("doorway", {})
 
 func build_inside_landing(catalogue: MapCatalogue) -> void:
 	var landing: Dictionary = BakedRooms.record(catalogue, id, "inside_landing")
@@ -587,7 +581,6 @@ func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Diction
 	RoomFaces.face_facts(self, catalogue, overlay, result, open)
 	return result
 
-
 func gate_against(layout: MapLayout, side: int) -> Dictionary:
 	var mine: Rect2 = layout.rect_of(id)
 	for gate: Dictionary in layout.sized_portals():
@@ -618,9 +611,8 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	var well := Node3D.new()
 	well.name = "Ascent" if direction == "up" else "Descent"
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
-	var anchor: Dictionary = CaveShellWays.on_floor(self, ground, anchors["exit:" + direction], direction)
-	anchors["exit:" + direction] = anchor
-	well.position = WayShape.point(anchor)
+	var anchor: Dictionary = anchors["exit:" + direction]
+	well.position = WayShape.point(anchor) + Vector3.UP * float(anchor.get(WayShape.FLOOR_RISE, 0.0))
 	well.rotation.y = WayShape.exit_turn(direction, anchor)
 	ground.add_child(well)
 	var stairs := Node3D.new()
@@ -629,14 +621,16 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	well.add_child(stairs)
 	stair_frames[direction] = stairs
 	well.visible = not hidden
+	if direction == "up" and BankMouth.from_room(room_build.catalogue, id):
+		return
 	var arrow: Label3D = way_arrow(direction)
 	arrow.position = WayBuilder.build(self, well, stairs, direction, anchor)
-	stairs.add_child(arrow); CaveShellWays.seat(well, anchor)
+	stairs.add_child(arrow)
 
 func laid_out(other: String) -> bool:
 	return _catalogue != null and _catalogue.layout.rooms.has(other)
 
-func way_arrow(direction: String) -> Label3D:
+static func way_arrow(direction: String) -> Label3D:
 	var arrow := SteadyLabel.make("↑" if direction == "up" else "↓", Vector3.ZERO, Color(0.8, 0.78, 0.62), 18.0, 42, 0.01)
 	arrow.name = RoomExits.WAY_ARROW + direction
 	arrow.set_meta(&"way_arrow", true)
@@ -730,161 +724,6 @@ const OWN_COLOUR := WallKits.OWN_COLOUR
 
 static var _shaded: Dictionary[Mesh, Dictionary] = {}
 
-func build_cave_boundary(surface: Node3D, side: int, plane: Vector3, opening: bool, door: bool, family: String,
-		wide: bool = false, side_lift: float = 0.0, gap: Vector2 = Vector2.ZERO) -> void:
-	var yaw: float = CaveKit.facing(normals[side])
-	var tangent := Vector3(-normals[side].z, 0.0, normals[side].x)
-	var run: float = tangent.x + tangent.z
-	var towards_positive: bool = normals[side].x + normals[side].z < 0.0
-	var key: String = edge_key(side)
-	var doorway: Dictionary = side_doorway(side) if opening and gap.y <= 0.0 else {}
-	var segments: Array[Dictionary] = CaveKit.segments_about(gap.x, gap.y) if gap.y > 0.0 \
-		else CaveKit.segments(opening, str(doorway.get("piece", "")), wide)
-	for segment: Dictionary in segments:
-		var at: Vector3 = plane + tangent * float(segment["offset"])
-		var stretch: float = float(segment.get("scale", 1.0))
-		var reach: float = CaveKit.SEGMENT * 0.5 * stretch
-		if not bool(segment.get("single", false)) or not door:
-			at.y += RoomGroundFrame.lowest_ground(self, at, reach, tangent, normals[side]) - side_lift
-		var step: Dictionary = side_steps[side] if side < side_steps.size() else {}
-		var reaches: bool = not (bool(step.get("face", false)) or bool(step.get("plinth", false)))
-		if bool(segment.get("single", false)):
-			var source: Dictionary = CaveKit.way_source(doorway)
-			if source.is_empty():
-				continue
-			var gate_kit: String = str(source["kit"])
-			var arch: MeshInstance3D = cave_piece(surface, str(source["piece"]), at, yaw, stretch, str(source["family"]), 1.0, gate_kit,
-					CaveKit.doorway_mesh(source))
-			if arch != null:
-				arch.name = "DoorArch" if door else "Mouth"
-				if CaveKit.kit_of(arch.mesh).is_empty():
-					gate_kit = ""
-				DoorArch.attach(arch, gate_kit, str(doorway.get("file", "")))
-				if reaches:
-					RoomGroundFrame.reach_to_ground(self, arch)
-			continue
-		var own: MeshInstance3D = cave_piece(surface, str(segment["piece"]), at, yaw, stretch, family)
-		var other: MeshInstance3D = cave_piece(surface, str(segment["piece"]), at, yaw + PI, stretch, family)
-		if door:
-			if reaches:
-				RoomGroundFrame.reach_to_ground(self, own)
-				RoomGroundFrame.reach_to_ground(self, other)
-			continue
-		var slot: float = float(segment["offset"]) * run
-		vary_wall(own, "%s:%s:%.1f" % [key, "+" if towards_positive else "-", slot], str(segment["piece"]), family)
-		vary_wall(other, "%s:%s:%.1f" % [key, "-" if towards_positive else "+", slot], str(segment["piece"]), family)
-		if reaches:
-			RoomGroundFrame.reach_to_ground(self, own)
-			RoomGroundFrame.reach_to_ground(self, other)
-	if not door and family == "natural":
-		if not hewn:
-			soften_seams(surface, side, plane, key, towards_positive, side_lift, gap)
-	build_end_posts(surface, side, plane, family, side_lift)
-
-const END_POST_TOP: float = 4.4
-
-func build_end_posts(surface: Node3D, side: int, plane: Vector3, family: String, side_lift: float) -> void:
-	var kit: String = side_kits[side] if side < side_kits.size() else ""
-	if kit.is_empty() or not WallKits.has_piece(kit, "corner"):
-		return
-	if CaveKit.mesh("corner", family, kit) == null or CaveKit.kit_of(CaveKit.mesh("corner", family, kit)).is_empty():
-		return
-	var tangent := Vector3(-normals[side].z, 0.0, normals[side].x)
-	var known: bool = _catalogue != null and _catalogue.rooms.has(id)
-	var centre: Vector2 = _catalogue.layout.centre_of(id) if known else Vector2.ZERO
-	for end: float in [-1.0, 1.0]:
-		var at: Vector3 = plane + tangent * end * Grid.SIZE * 0.5
-		var corner: Vector2 = (Vector2(centre.x, -centre.y) * Grid.SIZE + Vector2(at.x, at.z)).snapped(Vector2.ONE * 0.5)
-		var mesh: Mesh = CaveKit.mesh("corner", family, kit, "corner:%s:%s" % [SpaceSchema.seed_of(_catalogue.layout, str(_catalogue.layout.frame_of(id))) if known else "", corner])
-		var box: AABB = mesh.get_aabb()
-		var middle: Vector3 = CaveKit.mesh("corner", family, kit).get_aabb().get_center()
-		var material: ShaderMaterial = shaded_material(mesh, 2)
-		var squat: float = minf(1.0, END_POST_TOP / maxf(box.size.y, 0.01))
-		at.y += RoomGroundFrame.lowest_ground(self, at, maxf(box.size.x, box.size.z) * 0.5, tangent, normals[side]) - side_lift
-		var post := MeshInstance3D.new()
-		post.name = "EndPostA" if end < 0.0 else "EndPostB"
-		post.mesh = mesh
-		post.position = at - Vector3(middle.x, box.position.y * squat, middle.z)
-		post.scale = Vector3(1.0, squat, 1.0)
-		post.material_override = material
-		post.set_meta("opaque_material", material)
-		surface.add_child(post)
-
-func vary_wall(node: MeshInstance3D, seed_key: String, piece: String, family: String) -> void:
-	if node == null:
-		return
-	WallPieceFacts.set_vary_key(node, seed_key)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_key.hash()
-	var natural: bool = family == "natural" and not hewn
-	if hewn and family == "natural":
-		node.scale.z *= 0.8
-	if piece == "wall" and not (hewn and family == "natural") and rng.randf() < 0.35:
-		var broken: Mesh = CaveKit.mesh("wall_detail", family)
-		if broken != null:
-			node.mesh = broken
-			piece = "wall_detail"
-	var scale: Vector3 = node.scale
-	scale.x *= rng.randf_range(1.03, 1.07) if natural else 1.02
-	if rng.randf() < 0.5:
-		scale.x = -scale.x
-	if natural:
-		if piece != "wall_detail":
-			scale.y *= rng.randf_range(1.0, 1.08)
-		scale.z *= rng.randf_range(0.9, 1.14)
-		node.rotation.y += rng.randf_range(-0.025, 0.025)
-	node.scale = scale
-	var shade: int = rng.randi() % SHADES.size() if natural else 1 + rng.randi() % 3
-	var material: ShaderMaterial = shaded_material(node.mesh, shade)
-	node.material_override = material
-	node.set_meta("opaque_material", material)
-
-func soften_seams(surface: Node3D, side: int, plane: Vector3, key: String, towards_positive: bool, side_lift: float = 0.0,
-		gap: Vector2 = Vector2.ZERO) -> void:
-	var mesh: Mesh = CaveKit.mesh("pillar", "natural")
-	if mesh == null:
-		return
-	var tangent := Vector3(-normals[side].z, 0.0, normals[side].x)
-	var run: float = tangent.x + tangent.z
-	for face: int in range(2):
-		var inward: Vector3 = -normals[side] if face == 0 else normals[side]
-		var looking: String = ("+" if towards_positive else "-") if face == 0 else ("-" if towards_positive else "+")
-		for seam: float in [-4.0, 4.0]:
-			var rng := RandomNumberGenerator.new()
-			rng.seed = ("%s:%s:seam:%.1f" % [key, looking, seam * run]).hash()
-			if rng.randf() > 0.55 or (gap.y > 0.0 and absf(seam - gap.x) < gap.y * 0.5 + WayShape.SEAM_HALF):
-				continue
-			var size: float = rng.randf_range(0.28, 0.42)
-			var node := MeshInstance3D.new()
-			node.name = "Seam"
-			node.mesh = mesh
-			node.scale = Vector3(size, rng.randf_range(0.35, 0.8), size)
-			node.rotation = Vector3(0.0, rng.randf_range(0.0, TAU), 0.0)
-			node.position = plane + inward * rng.randf_range(0.9, 1.15) + tangent * seam
-			var foot: float = minf(RoomGroundFrame.lowest_ground(self, node.position, size * 2.0, tangent, normals[side], true),
-				RoomGroundFrame.lowest_ground(self, plane + tangent * seam, size * 2.0, tangent, normals[side], true))
-			Placement.settle(node, node.position.y + foot, -side_lift, self, surface, true)
-			var material: ShaderMaterial = shaded_material(mesh, rng.randi() % SHADES.size())
-			node.material_override = material
-			node.set_meta("opaque_material", material)
-			surface.add_child(node)
-
-func cave_piece(surface: Node3D, piece: String, where: Vector3, yaw: float, stretch: float = 1.0,
-		family: String = "", depth: float = CaveKit.FACE_DEPTH, kit: String = "", given: Mesh = null) -> MeshInstance3D:
-	var mesh: Mesh = given if given != null else CaveKit.mesh(piece, family if not family.is_empty() else masonry, kit)
-	if mesh == null:
-		return null
-	var material: ShaderMaterial = kit_material(mesh)
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.position = where
-	node.rotation = Vector3(0.0, yaw, 0.0)
-	node.scale = Vector3(stretch, 1.0, depth)
-	node.material_override = material
-	node.set_meta("opaque_material", material)
-	surface.add_child(node)
-	return node
-
 func kit_material(mesh: Mesh) -> ShaderMaterial:
 	return kit_surface_material(mesh, 0)
 
@@ -917,7 +756,6 @@ func build_boundary(side: int, opening: bool, door: bool) -> void:
 	RoomSides.build_side(self, side, opening, door, shell, surface)
 
 var soil: Dictionary = {}
-
 
 static func side_pieces(catalogue: MapCatalogue, room_id: String, side: int, targets: Array, present: bool,
 		facts: Dictionary = {}) -> Array[Dictionary]:

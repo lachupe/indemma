@@ -45,6 +45,10 @@ FURNITURE_PIECES = (
 LEAF_MATERIAL = {"thicket": "growth", "branches": "growth", "log": "growth", "growth": "growth", "boulder": "rock", "heap": "rock",
                  "plug": "rock", "inlay": "rock", "rockdoor": "rock", "burrow": "earth", "cloth": "cloth", "carpet": "cloth"}
 WAY_ONLY_NAMES = "^passage(?:way)?s?$"
+WORD_LEAVES = {"growth": "thicket", "cloth": "cloth", "rock": "boulder"}
+BUILT_LEAVES = ("plank", "kit", "pair", "timber_gate", "slab")
+SURFACE_GROWTH = "moss|lichen|algae|fung|mou?ld|slime"
+OWN_CONCEALING = ("cloth", "furniture")
 OPEN_SIDE_WORDS = ("open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled")
 
 
@@ -151,14 +155,14 @@ def arch_leaf(facts, made, called, secret, by):
     if not wall_kits.hangs_leaf(kit):
         by["leaf"] = "the kit %s carries its own doors in its doorway: no leaf (WallKits.hangs_leaf())" % kit
         return {"leaf": "none"}
+    if not secret and look_leaf(str(facts.get("wall_look", "")), called):
+        by["leaf"] = "the %s walls' own gate (WallKitRule.look_leaf()): the room's look says the door, before its kit's default leaf" % str(facts.get("wall_look", ""))
+        return {"leaf": "timber_gate"}
     own = wall_kits.leaf_of(kit, "" if secret else called)
     if own is not None:
         pair = bool(own.get("pair", False))
         by["leaf"] = "the kit %s's own leaf%s (WallKits.leaf_of())" % (kit, " pair" if pair else "")
         return {"leaf": "pair" if pair else "kit", "kit": kit}
-    if not secret and look_leaf(str(facts.get("wall_look", "")), called):
-        by["leaf"] = "the %s walls' own gate (WallKitRule.look_leaf())" % str(facts.get("wall_look", ""))
-        return {"leaf": "timber_gate"}
     by["leaf"] = "the dungeon kit's plain leaf in the arch (no kit leaf of %s)" % (kit if kit else "the face")
     return {"leaf": "kit", "kit": kit}
 
@@ -285,6 +289,35 @@ def leaf_of(facts, by):
     return {"leaf": "plank"}
 
 
+def word_leaf(door, by):
+    name = str(door.get("named", ""))
+    family = str(door.get("family", ""))
+    surface = words.compiled(SURFACE_GROWTH)
+    if surface.search(name.lower()):
+        name = surface.sub("", name.lower()).lstrip("ys ")
+        family = boundary.door_family(name)
+        door = dict(door, named=name, names=[name])
+    if family not in WORD_LEAVES or door_rules.door_wall(name):
+        return ""
+    leaf = WORD_LEAVES[family]
+    if family == "growth" and str(door.get("growth", {}).get("style", "")) == "branches":
+        leaf = "branches"
+    elif family == "rock" and heap_of(door):
+        leaf = "heap"
+    elif family == "rock" and boundary.ground_door(name):
+        leaf = "burrow"
+    by["leaf"] = 'the door\'s word "%s" names %s, its own leaf %s over a built one (WORD_LEAVES): %s' % (name, family, leaf, str(by.get("leaf", "")))
+    return leaf
+
+
+def worded_leaf(facts, by):
+    picked = leaf_of(facts, by)
+    if str(facts.get("vertical", "")) or str(picked["leaf"]) not in BUILT_LEAVES:
+        return picked
+    own = word_leaf(facts.get("door", {}), by)
+    return {"leaf": own} if own else picked
+
+
 def pictured(catalogue, rid, direction):
     if rid not in catalogue.rooms:
         return False
@@ -361,9 +394,12 @@ def described_openly(facts, by):
     return False
 
 
-def found_of(facts, by):
+def found_of(facts, leaf, by):
     door = facts.get("door", {})
     if not door.get("secret", False) or facts.get("city_gate", False):
+        return {}
+    if leaf in OWN_CONCEALING:
+        by["found_leaf"] = "D4: a %s leaf is of the room's own stuff: found, it stays itself (OWN_CONCEALING)" % leaf
         return {}
     if str(read_of(facts).get("family", "")) in SEEN_FAMILIES:
         by["found_leaf"] = "D4: a door the words name as one anyone sees, drawn as itself once found (FIX.475, FIX.512)"
@@ -389,7 +425,7 @@ def found_of(facts, by):
 def of(facts):
     by = {}
     door = facts.get("door", {})
-    picked = leaf_of(facts, by)
+    picked = worded_leaf(facts, by)
     look = {"leaf": str(picked["leaf"])}
     read = str(read_of(facts).get("family", ""))
     if read:
@@ -432,7 +468,7 @@ def of(facts):
     by["hidden"] = "HIDDEN in the door's flags"
     look["hidden"] = "HIDDEN" in door.get("flags", ())
     look["described"] = described_openly(facts, by)
-    found = found_of(facts, by)
+    found = found_of(facts, leaf, by)
     look["found_leaf"] = str(found.get("leaf", ""))
     look["found_material"] = str(found.get("material", ""))
     look["palisade"] = int(facts.get("palisade", 0))

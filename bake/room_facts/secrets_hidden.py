@@ -22,9 +22,9 @@ class SecretsHidden:
         finally:
             catalogue.discovery = hidden
 
-    def secret_unknown(self, catalogue, rid, direction):
+    def way_unknown(self, catalogue, rid, direction):
         return rid in catalogue.rooms and p.secret_door(catalogue.rooms[rid]["exits"].get(direction, {}))
 
     def exits(self, catalogue, rid):
         exits = catalogue.rooms[rid]["exits"]
-        return {direction: entry for direction, entry in exits.items() if not self.secret_unknown(catalogue, rid, direction)}
+        return {direction: entry for direction, entry in exits.items() if not self.way_unknown(catalogue, rid, direction)}

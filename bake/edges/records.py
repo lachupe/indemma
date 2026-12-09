@@ -187,15 +187,15 @@ class Records:
         return self.entry(PAIR, key, a, dir_a, b, dir_b, at=(rid, direction), partner=other, beside=beside)
 
     def make_closed(self):
-        for rid in sorted(self.catalogue.rooms, key=int):
+        rooms = sorted(self.catalogue.rooms, key=int)
+        for rid in rooms:
             exits = self.catalogue.exits_of(rid)
             for direction in DIRECTIONS:
-                if self.has_face(rid, direction):
-                    continue
-                if p.visible_exit(exits.get(direction, {})):
+                if not self.has_face(rid, direction) and p.visible_exit(exits.get(direction, {})):
                     self.keep(self.single_entry(rid, direction), rid, direction)
-                    continue
-                if direction not in SIDES:
+        for rid in rooms:
+            for direction in SIDES:
+                if self.has_face(rid, direction):
                     continue
                 partner = touching = ""
                 for other in self.layout.beside(rid, SIDES.index(direction)):
@@ -206,6 +206,7 @@ class Records:
                         break
                     touching = touching or other
                 self.keep(self.pair_entry(rid, direction, partner, "" if partner else touching), rid, direction)
+        self.closed.sort(key=lambda made: (int(made["rank"][1]), made["rank"][2]))
 
     def paired(self):
         if self.order is None:
@@ -285,7 +286,7 @@ class Records:
         edge["a"], edge["dir_a"], edge["key"] = rid, direction, "%s:%s|" % (rid, direction)
         edge["exit_a"] = edge["unmapped"] = True
         edge["passage"] = "vertical" if direction in VERTICAL else "none"
-        self.step.decide_void(edge)
+        self.step.decide_void(edge, self.doors)
         return edge
 
     def pair(self, rid, direction, other):

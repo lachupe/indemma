@@ -10,7 +10,8 @@ it ran, which fail nothing; LATE: the SCRIPT ERRORs logged after its verdict, wh
 the engine's count at exit that a test of its own reports). A test begun and never ended ended the process: it gets
 the process's exit code (1 where that was 0), TIMEOUT where the process was killed for time. The tests not reached
 are written back to LIST, for run_all.sh to start the runner again; a process that ended before its first test
-began fails that test, so that the loop always moves on.
+began fails that test, so that the loop always moves on. A process cut off for time before the engine printed its
+banner never ran: its tests are "NAME 75 0s NOSLOT STARVED" (not run, not failed, as with no slot).
 """
 import sys
 from pathlib import Path
@@ -35,6 +36,7 @@ def main() -> int:
     results = []
     leaks = []
     resident = []
+    engine = False
 
     def keep(line: str) -> None:
         nonlocal kept, cut
@@ -48,6 +50,7 @@ def main() -> int:
 
     with open(log_path, errors="replace") as source:
         for line in source:
+            engine = engine or line.startswith("Godot Engine v")
             if line.startswith("@@shared begin "):
                 current = line.split()[2]
                 if sink is not None:
@@ -85,7 +88,12 @@ def main() -> int:
     if between is not None:
         between.close()
     stopped = current
-    if stopped is None:
+    if not engine and exit_code in (124, 137):
+        left = [n for n in names if n not in done]
+        results.extend(f"{n} 75 0s NOSLOT STARVED\n" for n in left)
+        done.extend(left)
+        stopped = None
+    elif stopped is None:
         # Ended between tests, or before the first: the first not done is failed, with what came before the first
         # test, if the process did not end cleanly after the last.
         left = [n for n in names if n not in done]

@@ -23,8 +23,13 @@ func run() -> void:
 	var words: Dictionary[String, bool] = {}
 	var word_call := RegEx.create_from_string("WordLists\\.(?:rx|pattern)\\(\"([^\"]+)\"\\)")
 	var identifier := RegEx.create_from_string("\\b[A-Z][A-Za-z0-9_]*\\b")
+	var script_path := RegEx.create_from_string("res://[^\"']+\\.gd")
+	var loaded: PackedStringArray = []
 	for path: String in RulesHash.SOURCES:
 		var code: String = code_of(FileAccess.get_file_as_string(path))
+		for found: RegExMatch in script_path.search_all(uncommented(FileAccess.get_file_as_string(path))):
+			if not found.get_string() in RulesHash.SOURCES:
+				loaded.append(found.get_string())
 		for found: RegExMatch in word_call.search_all(FileAccess.get_file_as_string(path)):
 			words[found.get_string(1)] = true
 		for found: RegExMatch in identifier.search_all(code):
@@ -37,6 +42,7 @@ func run() -> void:
 		if not hashed_classes.has(name) and not RulesHash.RULE_READS.has(name):
 			undeclared.append(name)
 	check(undeclared.is_empty(), "every class the rules name is hashed or declared in RulesHash.RULE_READS: %s" % [undeclared])
+	check(loaded.is_empty(), "every script the rules load by path is hashed: %s" % [loaded])
 	var dead: PackedStringArray = []
 	for name: String in RulesHash.RULE_READS:
 		if not named.has(name):
@@ -122,6 +128,13 @@ func write(root: String, path: String, text: String) -> void:
 	var out := FileAccess.open(target, FileAccess.WRITE)
 	out.store_string(text)
 	out.close()
+
+static func uncommented(text: String) -> String:
+	var kept: PackedStringArray = []
+	for line: String in text.split("\n"):
+		if not line.strip_edges().begins_with("#"):
+			kept.append(line)
+	return "\n".join(kept)
 
 static func code_of(text: String) -> String:
 	var strings := RegEx.create_from_string("\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'")

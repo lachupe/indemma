@@ -48,6 +48,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 		"tint": rgb(tint), "palette": str(patch.get("palette", "")), "saturation": float(patch.get("saturation", -1.0))}
 	if town_wall and not roofed_here and cause == "building":
 		face["town"] = true
+	if bool(wears["fallback"]):
+		face["fallback"] = true
 	if not stated.is_empty():
 		face["walls"] = stated
 	if not str(wears["culture"]).is_empty():
@@ -87,14 +89,15 @@ static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, p
 	var materials: Variant = patch.get("materials")
 	var look: String = MaterialRule.wall_look(materials)
 	var stated: String = ""
-	if family == "worked" and kit.is_empty() and look.is_empty():
+	var fallback: bool = family == "worked" and kit.is_empty() and look.is_empty()
+	if fallback:
 		var layout: MapLayout = catalogue.layout
 		if layout != null and layout.rooms.has(id):
 			stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", ""))
 		var indoor: Array[String] = WallKitRule.built_of(PlacePeople.kit_culture(catalogue, id), roofed, stated)
 		kit = indoor[0]
 		look = indoor[1]
-	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": PlacePeople.kit_culture(catalogue, id)}
+	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": PlacePeople.kit_culture(catalogue, id), "fallback": fallback}
 
 static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> void:
 	if not str(record.get("kind", "")) in WALLED_KINDS:
@@ -220,7 +223,7 @@ static func doorway(record: Dictionary) -> Dictionary:
 	if bool(stands["own"]):
 		var varied: String = WallKits.variant(str(stands["kit"]), str(stands["piece"]), str(record.get("key", "")))
 		if not varied.is_empty() and varied != WallKits.PLAIN:
-			file = (WallKits.ROOT % varied).trim_prefix("res://assets/").trim_suffix(".glb")
+			file = WallKits.kit_path(varied).trim_prefix("res://assets/").trim_suffix(".glb")
 	return {"piece": named, "file": file, "family": family, "kit": str(stands["kit"]), "arch": str(arch["file"]),
 		"of": str(stands["piece"]), "opening": DoorwayOpenings.of(file), "drawn": DoorwayOpenings.drawn_file(file)}
 
@@ -240,11 +243,26 @@ static func doorway_prop_stands(record: Dictionary) -> bool:
 	var prop: Dictionary = record.get("doorway_prop", {}) if record.get("doorway_prop") is Dictionary else {}
 	return not prop.is_empty() and not bool(prop.get("dropped", false))
 
+static func look_says(faces: Array) -> bool:
+	var looked: bool = false
+	var fell: bool = false
+	for face: Variant in faces:
+		var worn: Dictionary = face
+		var fallback: bool = bool(worn.get("fallback", false))
+		looked = looked or (not str(worn.get("look", "")).is_empty() and not fallback)
+		fell = fell or (not str(worn.get("kit", "")).is_empty() and fallback)
+	return looked and fell
+
 static func way_piece(record: Dictionary, family: String, piece: String) -> Dictionary:
 	var faces: Array = [record.get("kit_a", {}), record.get("kit_b", {})]
 	var kits: Array[String] = [str(record.get("side_kit", ""))]
 	for face: Variant in faces:
 		kits.append(str((face as Dictionary).get("kit", "")))
+	if piece == "gate" and look_says(faces):
+		kits.clear()
+		for face: Variant in faces:
+			if not bool((face as Dictionary).get("fallback", false)):
+				kits.append(str((face as Dictionary).get("kit", "")))
 	for wanted: String in ([piece, "gate"] if piece == "gate_rock" else [piece]):
 		for kit: String in kits:
 			if not kit.is_empty() and WallKits.base(kit) == family and WallKits.has_piece(kit, wanted):

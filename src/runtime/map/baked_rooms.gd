@@ -21,7 +21,7 @@ const FOUR_ZERO: Array = [0.0, 0.0, 0.0, 0.0]
 const PLAIN: Dictionary = {"look": {}, "masonry": "natural", "cave": false, "under_rock": false, "floor_terrain": "FIELD", "natural_terrain": "", "indoor": false, "sky": OPEN, "look_sky": OPEN, "deathtrap": false, "built": false,
 	"kit": "", "kit_roofed": false, "exits": {}, "closed": "", "wall_top": false, "earth_wall_top": false, "watch_platform": false,
 	"wharf": false, "waterfront": {}, "waterfront_deck": {}, "inside_landing": {}, "quay_sides": [], "natural_city": false,
-	"roofed_city": false, "street_like": false, "many_buildings": false, "over_lava": false, "over_water": false, "water_kind": "",
+	"roofed_city": false, "street_like": false, "many_buildings": false, "over_lava": false, "over_water": false, "bridge": false, "water_under": "", "water_kind": "",
 	"water_kinds": FOUR_ZERO, "water_edges": FOUR_ZERO, "water_beside": FOUR_ZERO, "keepers": [], "services": [], "guild": "",
 	"text": "", "biome_density": 0.0, "natural_ground": false, "encloses": false, "stops_eave": false, "mark_rooms": [],
 	"path_rooms": [], "course_kinds": [], "waded": false, "pool": FOUR_ZERO, "roads": {}, "path_arms": [], "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
@@ -34,6 +34,7 @@ const NO_EXIT: Dictionary = {"visible": false, "door_name": "", "name_from": [],
 	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}
 
 var rooms: Dictionary = {}
+var _unbaked_told: bool = false
 
 static func of(catalogue: MapCatalogue) -> BakedRooms:
 	if catalogue == null:
@@ -64,7 +65,13 @@ static func looks(catalogue: MapCatalogue) -> Dictionary:
 
 static func room(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var held: BakedRooms = of(catalogue)
-	return TypedRead.dict_of(held.rooms.get(id, PLAIN)) if held != null else PLAIN
+	return held.row(catalogue, id) if held != null else PLAIN
+
+func row(catalogue: MapCatalogue, id: String) -> Dictionary:
+	if rooms.is_empty() and not _unbaked_told and not catalogue.rooms.is_empty():
+		_unbaked_told = true
+		push_error("BakedRooms: the map holds no baked room rows (rooms.json.gz): run the bake (a made-up map: BakedFixture.layout())")
+	return TypedRead.dict_of(rooms.get(id, PLAIN))
 
 static func exit(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	return TypedRead.dict_of(TypedRead.dict(room(catalogue, id), "exits").get(direction, NO_EXIT))

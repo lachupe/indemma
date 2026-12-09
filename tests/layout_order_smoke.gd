@@ -4,6 +4,8 @@ extends "res://tests/test_support.gd"
 
 const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const RAISED: float = 4.0
 
 var failed: bool = false
 
@@ -56,6 +58,31 @@ static func raised_map() -> MapCatalogue:
 	add_room(map, "11", Vector3i(41, 40, 0), "INDOORS", {"west": "10"}, {"sundeath": "NO_SUNDEATH"}, "Hut Loft")
 	return map
 
+static func raised_land() -> WorldSurfaceScript:
+	var surface := WorldSurfaceScript.new()
+	surface.west = -4
+	surface.north = 45
+	surface.width = 50
+	surface.height = 50
+	surface.east = surface.west + surface.width - 1
+	surface.south = surface.north - surface.height + 1
+	surface.texels = 2
+	var per: int = WorldSurfaceScript.FINE_PER_CELL
+	var fine := Image.create(surface.width * per, surface.height * per, false, Image.FORMAT_RH)
+	fine.fill(Color(RAISED, 0.0, 0.0))
+	surface.fine = fine
+	var coarse := Image.create(surface.width * 2, surface.height * 2, false, Image.FORMAT_RH)
+	coarse.fill(Color(RAISED, 0.0, 0.0))
+	surface.baked = coarse
+	surface.heights = coarse
+	surface.owned = PackedByteArray()
+	surface.owned.resize(surface.width * surface.height)
+	surface.owned.fill(1)
+	surface.owned_cells = surface.width * surface.height
+	surface.loaded = true
+	surface.space_heights = {"hut": {"level": RAISED}}
+	return surface
+
 static func raised_hut() -> Dictionary:
 	return SpaceFixture.section({"hut": {"rooms": ["10", "11"], "front": "1 north", "display": "miniature", "origin": "hand",
 		"portals": {"1 north": {"at": [0.375, 0.375], "size": [0.25, 0.125]}}}})
@@ -64,7 +91,8 @@ func check_raised_anchor() -> void:
 	var map: MapCatalogue = raised_map()
 	var overlay: MapOverlay = empty_overlay()
 	var layout: MapLayout = map.layout
-	var land: Callable = func(x: int, _y: int) -> float: return 4.0 if x == 0 else 0.0
+	var surface: WorldSurfaceScript = raised_land()
+	var land: Callable = surface.height_at
 	LayoutLand.set_land(layout, land)
 	LayoutSpaces.apply_spaces(layout, raised_hut())
 	var placed: Dictionary = layout.space(&"hut")
@@ -72,8 +100,8 @@ func check_raised_anchor() -> void:
 		"The hut is a miniature inside the raised field: %s" % [placed.get("display_by")])
 	var record: Dictionary = layout.space(&"hut")
 	var level: Dictionary = record.get("level", {})
-	check(near(layout.ground.room_floor("1"), 4.0), "The field stands four units up, on the land: %s" % layout.ground.room_floor("1"))
-	check(near(float(record["land"]), 4.0), "The hut stands on the field's floor on a fresh layout: %s" % record["land"])
+	check(near(layout.ground.room_floor("1"), RAISED), "The field stands four units up, on the land: %s" % layout.ground.room_floor("1"))
+	check(near(float(record["land"]), RAISED), "The hut stands on the level the bake gave it: %s" % record["land"])
 	var lift: float = float(record["land"]) + float(record["relief"])
 	check(near((record["transform"] as Transform3D).origin.y, (level["transform"] as Transform3D).origin.y + lift)
 		and near((record["footprint_centre"] as Vector3).y, (level["centre"] as Vector3).y + lift)
@@ -337,5 +365,22 @@ func check_level_and_dark_tower() -> void:
 	check(map.layout.cell_of("7") == Vector3i(5, 5, 1) and RectIndex.level_of(map.layout, "7") == 1,
 		"A room of the world a hand put a storey up is on that level for the distant map: %s, %d" % [map.layout.cell_of("7"), RectIndex.level_of(map.layout, "7")])
 	var tower: Dictionary = map.layout.space(&"tower:dark")
-	check(tower.get("display") == "portal" and tower.get("display_by") == "a tower" and tower.get("kind") == "dark_tower",
-		"A hand's dark tower of three storeys stacked in a cell is drawn as the model of a tower: %s by %s" % [tower.get("display"), tower.get("display_by")])
+	check(tower.get("display") == "portal" and tower.get("display_by") == LayoutPlacement.STACKED and tower.get("kind") == "dark_tower",
+		"A hand's dark tower of three storeys stacked in a cell is an instance: %s by %s" % [tower.get("display"), tower.get("display_by")])
+	check_stacked_of_any_kind()
+
+func check_stacked_of_any_kind() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"east": "80"})
+	add_room(map, "80", Vector3i(30, 30, 0), "INDOORS", {"west": "1", "up": "81"}, {"sundeath": "NO_SUNDEATH"}, "A Cellar")
+	add_room(map, "81", Vector3i(31, 30, 0), "INDOORS", {"down": "80", "up": "82"}, {"sundeath": "NO_SUNDEATH"}, "A Hall")
+	add_room(map, "82", Vector3i(32, 30, 0), "INDOORS", {"down": "81"}, {"sundeath": "NO_SUNDEATH"}, "A Loft")
+	add_room(map, "83", Vector3i(30, 31, 0), "INDOORS", {"west": "84"}, {"sundeath": "NO_SUNDEATH"}, "A Shop")
+	add_room(map, "84", Vector3i(29, 31, 0), "FIELD", {"east": "83"})
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"house:stack": {"rooms": ["80", "81", "82"], "front": "1 east", "origin": "hand"},
+		"house:flat": {"rooms": ["83"], "front": "84 east", "origin": "hand"}}), null, {})
+	var stack: Dictionary = map.layout.space(&"house:stack")
+	check(stack.get("display") == "portal" and stack.get("display_by") == LayoutPlacement.STACKED,
+		"Any space of three storeys stacked in one place is an instance, whatever its kind (%s): %s by %s" % [stack.get("kind"), stack.get("display"), stack.get("display_by")])
+	var flat: Dictionary = map.layout.space(&"house:flat")
+	check(flat.get("display_by") != LayoutPlacement.STACKED, "and a space of one storey is not: %s by %s" % [flat.get("display"), flat.get("display_by")])

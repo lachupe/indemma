@@ -73,7 +73,7 @@ func run() -> void:
 	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 102 and y == 0 else 0.0)
 	PathRules.find_all(layout, map, BakedFixture.baking(overlay), null)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.edges(map, overlay), "", "the made-up map's edges are baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 	var x: PathRecord = layout.path_of("100", "east")
 	var through: PathRecord = layout.path_of("110", "east")
 	var k: PathRecord = layout.path_of("120", "north")

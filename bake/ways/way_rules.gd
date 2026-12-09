@@ -108,7 +108,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 						bank = chosen.x
 						aside = float(chosen.y)
 			var planned: Dictionary = GroundWays.plan(layout, id, far, RoomWays.hand_kind(catalogue, overlay, id, direction), laid, bank,
-				pair_words(catalogue, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far), how, aside)
+				pair_words(catalogue, overlay, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far), how, aside)
 			var passing: bool = not planned.is_empty() and side_passage(catalogue, layout, id, far)
 			var landing: float = NAN
 			if passing:
@@ -182,7 +182,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if placed.is_empty() and direction == "down" and over:
 			var partner: Dictionary = placed_own(catalogue, overlay, far, ["up"], cache, layout).get("up", {})
 			if not partner.is_empty() and not partner.has("ground_way"):
-				placed = RoomWays.linked(partner, kind)
+				placed = column_under(layout, id, far, RoomWays.linked(partner, kind))
 				by = "linked"
 		if placed.is_empty():
 			var side: int = Grid.SIDES.find(str(way.get("side", "")))
@@ -263,7 +263,7 @@ static func shell_placed(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 			return {}
 		var partner: Dictionary = placed_own(catalogue, overlay, far, ["up"], cache, layout).get("up", {})
 		if not partner.is_empty() and shelled(partner):
-			var joined: Dictionary = RoomWays.linked(partner, kind)
+			var joined: Dictionary = column_under(layout, id, far, RoomWays.linked(partner, kind))
 			joined["shell_linked"] = true
 			joined["shell_rule"] = true
 			return joined
@@ -453,7 +453,7 @@ static func shorter_walk(slots: Array[Dictionary], ends: Array[Vector2]) -> Dict
 			best_walk = walk
 	return best
 
-static func pair_words(catalogue: MapCatalogue, id: String, direction: String, far: String) -> String:
+static func pair_words(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String, far: String) -> String:
 	var ends: Array = [[id, direction], [far, MapPresentation.opposite(direction)]]
 	if far < id:
 		ends.reverse()
@@ -462,7 +462,7 @@ static func pair_words(catalogue: MapCatalogue, id: String, direction: String, f
 		var room: String = str(end[0])
 		if not catalogue.rooms.has(room):
 			continue
-		var way: Dictionary = RoomWays.derived_way(catalogue, room, str(end[1]))
+		var way: Dictionary = RoomWays.derived_way(catalogue, room, str(end[1]), overlay)
 		if str(way.get("origin", "")) == "words":
 			said.append(str(way.get("sentence", "")))
 	return " ".join(said)
@@ -600,7 +600,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 		if not column.is_empty() and column.has("support"):
 			if column.has("climbed"):
 				var free: Dictionary = anchor.duplicate()
-				free.merge(RoomWays.linked(column, str(column["way"])) if direction == "down" and far != id else {}, true)
+				free.merge(column_under(layout, id, far, RoomWays.linked(column, str(column["way"]))) if direction == "down" and far != id else {}, true)
 				free["climbed"] = str(anchor["way"])
 				free["way"] = str(column["way"])
 				free["way_material"] = str(column.get("way_material", free.get("way_material", "")))
@@ -979,6 +979,19 @@ static func in_approach(direction: String, anchor: Dictionary, rect: Rect2) -> b
 			return true
 	var person := Vector2(RoomWays.PERSON, RoomWays.PERSON)
 	return Rect2(from + towards * reach - person, person * 2.0).grow(0.02).intersects(rect)
+
+static func column_under(layout: MapLayout, id: String, far: String, joined: Dictionary) -> Dictionary:
+	if layout == null or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
+		return joined
+	var frame: StringName = layout.frame_of(id)
+	var origin: Vector3i = layout.cell_of(id)
+	var theirs: Transform3D = RectIndex.room_transform(layout, far, frame, origin)
+	var mine: Transform3D = RectIndex.room_transform(layout, id, frame, origin)
+	var at: Array = joined["at"]
+	var here: Vector3 = mine.affine_inverse() * (theirs * Vector3(float(at[0]), 0.0, -float(at[1])))
+	joined["at"] = [snappedf(here.x, 0.01), snappedf(-here.z, 0.01)]
+	joined["column"] = far
+	return joined
 
 static func stacked(layout: MapLayout, id: String, far: String, direction: String) -> bool:
 	if layout == null or far.is_empty() or far == id or layout.frame_of(far) != layout.frame_of(id):

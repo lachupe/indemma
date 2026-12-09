@@ -201,12 +201,18 @@ static func bank_side(layout: MapLayout, id: String) -> int:
 	var candidates: Array[int] = [1, 3]
 	if run.x == 0:
 		candidates = [0, 2]
-	var sides: Array[int] = []
-	for side: int in candidates:
+	var ends: Array[int] = []
+	for side: int in range(4):
 		if not ExitRule.of_room(layout.rooms, str(entry[0]), MapLayout.HORIZONTAL[side]).is_empty():
+			ends.append(side)
+	if ends.is_empty():
+		return candidates[0]
+	var sides: Array[int] = []
+	for side: int in ends:
+		if side in candidates:
 			sides.append(side)
 	if sides.is_empty():
-		return candidates[0]
+		sides = ends
 	if layout.land.bank_words == null:
 		layout.land.bank_words = RuleSettings.of(layout).regex("bank_words")
 	if layout.land.way_words == null:

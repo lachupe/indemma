@@ -781,11 +781,16 @@ static func quiet_labels(view: MapRoomView, scale: float) -> void:
 			label.visible = false
 
 var shell: PortalIcon = null
+const UNDER_SHELL: String = "UnderShell"
+
+static func shelled(space_record: Dictionary, shown_as: String) -> bool:
+	var path: String = str(space_record.get("model", ""))
+	return shown_as == "miniature" and not path.is_empty() and path != EntranceModels.BUILT
 
 func build_shell() -> void:
-	var path: String = str(record.get("model", ""))
-	if path.is_empty() or path == EntranceModels.BUILT:
+	if not shelled(record, display):
 		return
+	var path: String = str(record.get("model", ""))
 	var layout: MapLayout = catalogue.layout
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
 	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
@@ -806,24 +811,25 @@ func build_shell() -> void:
 	made.position += made.transform.basis * shift
 	var moved: Vector2 = record.get("model_shift", Vector2.ZERO)
 	made.position += Vector3(moved.x, 0.0, moved.y)
-	var plate := MeshInstance3D.new()
-	plate.name = "ShellGround"
-	var plane := ShapeLibrary.make_plane(Vector2(size.y if quarter else size.x, deep))
-	plate.mesh = plane
-	plate.position = Vector3(0.0, 0.03, 0.0) - shift
-	var ground: Color = catalogue.layout.ground.ground_colour(outside_room()) if catalogue.rooms.has(outside_room()) \
-		else Color(str(GroundKinds.COLOURS["CITY"]))
-	plate.material_override = Palette.shade(null, ground, float(look()["saturation"]), 0.0, Palette.DETAIL_NONE)
-	DrawReach.none(plate)
-	made.add_child(plate)
 	made.set_meta("shell", true)
 	shell = made
+
+func under_shell_ground() -> Node3D:
+	var made := ground.get_node_or_null(UNDER_SHELL) as Node3D
+	if made == null:
+		made = Node3D.new()
+		made.name = UNDER_SHELL
+		ground.add_child(made)
+	return made
 
 func apply_shell(current: String) -> void:
 	if shell == null:
 		return
 	var inside: bool = under_shell(current)
 	shell.visible = not inside
+	var fill := ground.get_node_or_null(UNDER_SHELL) as Node3D if ground != null else null
+	if fill != null:
+		fill.visible = not inside
 	if window == null:
 		return
 	for id: String in wanted:
@@ -943,10 +949,14 @@ func build_ground() -> void:
 					styles[side] = float(MapTerrain.STYLE_IDS[road["style"]])
 		var middle: Vector3 = RectIndex.units(cell)
 		var parts: Array[Rect2] = [Rect2(middle.x - Grid.SIZE * 0.5, middle.z - Grid.SIZE * 0.5, Grid.SIZE, Grid.SIZE)]
+		var fills: Array[Rect2] = []
 		for hole: Rect2 in holes:
 			var left: Array[Rect2] = []
 			for part: Rect2 in parts:
 				left.append_array(RectCut.less(part, hole))
+				var under: Rect2 = part.intersection(hole)
+				if shell != null and under.has_area():
+					fills.append(under)
 			parts = left
 		var sides := Vector4.ZERO
 		var rim := PackedFloat32Array()
@@ -967,27 +977,27 @@ func build_ground() -> void:
 					continue
 				if int(baked["j"][side]) != GroundKinds.GROUND:
 					if int(across[0]) == GroundKinds.ROOM:
-						for value: float in PackedFloat32Array(baked["r"][side]):
-							lower[side].append(value - level)
+						for value: Variant in TypedRead.arr_of(baked["r"][side]):
+							lower[side].append(float(value) - level)
 						joined = true
 					elif int(across[0]) == GroundKinds.FOOT:
 						for k: int in range(RIM_STEPS + 1):
 							lower[side].append(foot_level(layout, StringName(str(across[1])), cell, side, -8.0 + 16.0 * k / RIM_STEPS, memo) - level)
 						joined = true
 					continue
-				for value: float in PackedFloat32Array(baked["l"][side]):
-					targets[side].append(value - level)
+				for value: Variant in TypedRead.arr_of(baked["l"][side]):
+					targets[side].append(float(value) - level)
 				joined = true
 			grounds = baked.get("g", PackedColorArray())
 			if sides != Vector4.ZERO or joined or seated:
 				rim = edge_heights(layout, cell, sides, targets, level, lower, seated)
-		for part: Rect2 in parts:
+		for part: Rect2 in parts + fills:
 			if part.size.x < 0.02 or part.size.y < 0.02:
 				continue
 			var piece: MeshInstance3D = ground_piece(cell, tint, GroundKinds.TYPES.get(terrain, 0), widths, styles,
 				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), sides, rim, grounds)
 			piece.position.y += float(record.get("land", 0.0))
-			ground.add_child(piece)
+			(under_shell_ground() if part in fills else ground).add_child(piece)
 	if seated and icon != null and not ModelFooting.applies(self):
 		if str(record.get("stands", "")) == "room":
 			build_foot(layout, placed)

@@ -73,11 +73,12 @@ var rooms: Array[String] = []
 var cells: Array[Vector3i] = []
 var covered_cells: Array[Vector3i] = []
 var capped_by: Array[String] = []
+var drawn_with := PackedStringArray()
 const CAPPED_BY: StringName = &"model_capped_by"
 const FRONT_GUESSED: StringName = &"model_front_guessed"
 
 func holds(room: String) -> bool:
-	return room in rooms or room in capped_by
+	return room in rooms or room in capped_by or room in drawn_with
 var covering: String = "thatch"
 var elven_look: String = ""
 var kit: String = ""
@@ -103,6 +104,7 @@ var roof_facts: Dictionary = {}
 
 func build(cluster: Dictionary, look: Dictionary) -> void:
 	rooms.assign(cluster["rooms"])
+	drawn_with = SidePieces.taken_off_with(map_catalogue, rooms)
 	roof_facts = cluster.get("roof", {})
 	cells.assign(cluster["cells"])
 	name = "Roof_" + str(cluster["anchor"])
@@ -334,7 +336,13 @@ func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
 	if named_model.is_empty() or catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
 		return
 	var into: String = BakedRooms.SIDES[(int(door_side[1]) + 2) % 4]
-	HouseDoor.adopt(catalogue, self, str(door_side[2]), into)
+	HouseDoor.adopt(catalogue, self, str(door_side[2]), into, drop_piece)
+
+func drop_piece(piece: MeshInstance3D) -> void:
+	var at: int = pieces.find(piece)
+	if at >= 0:
+		pieces.remove_at(at)
+		labels.remove_at(at)
 
 const TURF_MODEL: String = "TurfModel"
 

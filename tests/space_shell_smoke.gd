@@ -55,7 +55,16 @@ func run() -> void:
 	for id: String in ROOMS:
 		check(app.window.view_of(id) != null and layout.space_of(id) == pony_id and not app.window.view_of(id).visible,
 			"%s is built at its place under it, and not drawn while the model stands" % id)
-	check(pony.shell.get_node_or_null("ShellGround") != null, "The model stands on a ground of its own")
+	var parent_frame: StringName = layout.parent_of(pony_id)
+	var claims: Dictionary = SpaceRead.footprints(layout, parent_frame)
+	for cell: Vector3i in claims:
+		if StringName(str(claims[cell])) != pony_id:
+			continue
+		check(InstanceSurround.claimed_cut(layout, parent_frame, cell, pony_id, &"").is_empty(),
+			"While the model stands, the ground round it is not cut at %s: no flat plate of the model's own, nothing left to the backdrop" % [cell])
+		check(not InstanceSurround.claimed_cut(layout, parent_frame, cell, pony_id, pony_id).is_empty(),
+			"With the body under the model, the ground gives way at %s to the rooms' floors" % [cell])
+	check(pony.shell.find_children("ShellGround", "", true, false).is_empty(), "The model lays no ground of its own")
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ZERO)
 	var box: AABB = pony.shell.global_transform * pony.shell.extent
 	var rooms_box := AABB()

@@ -17,8 +17,8 @@ extends "res://tests/test_support.gd"
 #   (c) S2's contract: where drawer_of() says `bake` for a side WITH an exit (an opening's or a door's), SideDraw draws its edge and the
 #       room's copy of the side holds no course of the old opening builders (OLD_COURSE: a bank or hedge run, a fence and its gate posts,
 #       a kit's arch): only the door's leaf and label, the faces and the climbs stay the room's.
-#   (d) S3.2's contract: where drawer_of() says `city` (a city's own side, or the interface beside one), SideDraw shows nothing: the city
-#       draws its own walls, gates and entrances, and nothing stands on the interface (the user, 2026-11-05).
+#   (d) S3.2's contract: where drawer_of() says `interface` (a side beside a city, not its own), SideDraw shows nothing (the user,
+#       2026-11-05). A city's own walls, gates and entrances are the bake's as any side (the hunt of 2026-12-09).
 #   (e) S3.4 D1's contract: a door in a way through a kit wall the bake draws with a doorway piece (SidePieces.kit_way()), in a frame or on the
 #       land, has ONE drawer of its leaf, WayObject (one to each face of the way), and no leaf node of the room's own, unless the door is a secret or a hand
 #       states it open.
@@ -36,8 +36,7 @@ extends "res://tests/test_support.gd"
 #       the room hangs) is no secret, and where the bake lays that face alone ("room:dir|") it frames its entrance (a secret's whole wall has
 #       no entrance row), nor where its pair's key lays the side's kit wall (side_portals.shared(): the row names the hidden face). A way into
 #       a place whose entrance model is off (look none) is the room's own way: never kind `drawn`.
-#   (j) FEAT.67 S4c D1: on no side, closed or with a way, does an old builder stand but a city's own (SidePieces.city_draws(), the bake
-#       DECIDES a side once): no node of the room's own walls on a closed side, and no course of the old opening builders (OLD_COURSE, a
+#   (j) FEAT.67 S4c D1: on no side, closed or with a way, does an old builder stand (the bake DECIDES a side once): no node of the room's own walls on a closed side, and no course of the old opening builders (OLD_COURSE, a
 #       bank or hedge run) on a way; the door's leaf and label, the faces and the climbs stay the room's.
 # These are checks on every map, not on today's counts: a red names the sides still drawn twice or by an old builder, which is what the
 # slices of P2.2 remove. The counts by category and by the drawers shown are printed.
@@ -221,7 +220,7 @@ func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: BakedEdges) -> Ar
 			if edge == null or edge.b.is_empty() or not edge.kind in [EdgeWay.OPENING, EdgeWay.DRAWN]:
 				continue        # a way to no room across (void: a jump) is another rule's
 			var key: String = pieces.key_of(ways, id, side)
-			if pieces.draws(key) and not pieces.city_edges.has(key) and not pieces.held.has(key) and not pieces.entrances.has(key):   # held: nothing laid, a reason row
+			if pieces.draws(key) and not pieces.interface_edges.has(key) and not pieces.held.has(key) and not pieces.entrances.has(key):   # held: nothing laid, a reason row
 				found.append("%s:%s %s with no entrance" % [id, direction, "laid alone" if key.ends_with("|") else "laid by its pair"])
 	if not per_face:
 		print("(k) skipped: the edge table predates FIX.434 (no per-face secrecy): the next edge bake and bake write it")
@@ -271,7 +270,6 @@ func run() -> void:
 	var not_small: Array[String] = []
 	var sea_cliff_wrong: Array[String] = []
 	var old_decides: Array[String] = []
-	var by_old: Dictionary[String, int] = {}
 	var old_seen: Dictionary[String, bool] = {}
 	var kit_doors: int = 0
 	var shell_shown: Array[String] = []
@@ -310,9 +308,7 @@ func run() -> void:
 			for side: int in range(Grid.SIDES.size()):
 				if not old_seen.has(id + ":" + str(side)) and not view.freed_sides.has(side):
 					old_seen[id + ":" + str(side)] = true
-					var city_side: bool = SidePieces.city_draws(map, id, side)
-					by_old["city" if city_side else "none"] = by_old.get("city" if city_side else "none", 0) + 1
-					if not city_side and SidePieces.drawer_of(map, id, side) != "bake":
+					if SidePieces.drawer_of(map, id, side) != "bake":
 						var stands: PackedStringArray = old_course(view, side)
 						var own: Array = wall_nodes(view, side).filter(func(n: Node) -> bool: return not under_named(n, view, "SeaCliff"))   # (the sea cliff's face, as (g))
 						if not exits.has(Grid.SIDES[side]) and on_cell_edge(map, id, side) and not own.is_empty():
@@ -366,7 +362,7 @@ func run() -> void:
 					var on_side: PackedStringArray = drawers_of(window, view, id, side, really)
 					if not on_side.is_empty() or not wall_nodes(view, side).is_empty():
 						shell_shown.append(label + " " + "+".join(on_side))
-				if not category in ["shell", "bake", "city", "open", "sea_cliff"]:
+				if not category in ["shell", "bake", "interface", "open", "sea_cliff"]:
 					not_small.append(label)
 				# A sea cliff's edge (FIX.617 item 5): the cliff room's SeaCliffs face is its one drawer; the room of water across shows nothing.
 				if category == "sea_cliff":
@@ -374,7 +370,7 @@ func run() -> void:
 					var face: bool = side < view.wall_groups.size() and view.wall_groups[side].find_child("SeaCliff", true, false) != null
 					if (cliff_top and not face) or (not cliff_top and not shown.is_empty()) or "SideDraw" in shown:
 						sea_cliff_wrong.append(label + (" with no SeaCliff face" if cliff_top and not face else ""))
-				if category == "city" and "SideDraw" in shown:
+				if category == "interface" and "SideDraw" in shown:
 					city_by_bake.append(label)
 				if category == "bake":
 					if SidePieces.place_of(map, id) == "local":
@@ -418,7 +414,7 @@ func run() -> void:
 	check(twice.is_empty(), "No closed side is drawn by more than one drawer (%d are): %s" % [twice.size(), twice.slice(0, SHOWN)])
 	check(not_bake.is_empty(), "Where drawer_of() says `bake`, no drawer but SideDraw shows (%d do): %s" % [not_bake.size(), not_bake.slice(0, SHOWN)])
 	check(lacking.is_empty(), "Where drawer_of() says `bake`, SideDraw shows the side within its reach (%d none does): %s" % [lacking.size(), lacking.slice(0, SHOWN)])
-	check(city_by_bake.is_empty(), "Where a city draws a side itself, or beside it, SideDraw shows nothing (%d it does): %s" % [
+	check(city_by_bake.is_empty(), "Beside a city (its interface), SideDraw shows nothing (%d it does): %s" % [
 		city_by_bake.size(), city_by_bake.slice(0, SHOWN)])
 	check(ways_old.is_empty(), "Where the bake draws an opening's or a door's side, no old opening builder stands there (%d do): %s" % [
 		ways_old.size(), ways_old.slice(0, SHOWN)])
@@ -427,12 +423,11 @@ func run() -> void:
 	print("Sides the cave shell draws: %d, with a side piece or a room's own wall: %d" % [shell_count, shell_shown.size()])
 	check(shell_shown.is_empty(), "Where the cave shell draws a side, no side piece and no wall of the room's own stands (%d do): %s" % [
 		shell_shown.size(), shell_shown.slice(0, SHOWN)])
-	check(not_small.is_empty(), "Every closed side is owned by the cave shell, the bake, a city, an open floor or a sea cliff's face (%d are not): %s" % [
+	check(not_small.is_empty(), "Every closed side is owned by the cave shell, the bake, a city's interface, an open floor or a sea cliff's face (%d are not): %s" % [
 		not_small.size(), not_small.slice(0, SHOWN)])
 	check(sea_cliff_wrong.is_empty(), "A sea cliff's edge is drawn by its cliff room's SeaCliffs face alone (%d are not): %s" % [
 		sea_cliff_wrong.size(), sea_cliff_wrong.slice(0, SHOWN)])
-	print("Old builders (a city's own sides, SidePieces.city_draws()): %s" % [by_old])
-	check(old_decides.is_empty(), "No old builder decides a side but a city's own (%d do): %s" % [old_decides.size(), old_decides.slice(0, SHOWN)])
+	check(old_decides.is_empty(), "No old builder decides a side (%d do): %s" % [old_decides.size(), old_decides.slice(0, SHOWN)])
 	print("One-way floors (`open`): %d sides, %d with something built" % [open_count, open_built.size()])
 	check(open_built.is_empty(), "Nothing is built on a one-way floor, no bake piece and no old builder's node (%d are): %s" % [open_built.size(), open_built.slice(0, SHOWN)])
 	print("Doors in the bake's kit doorways: %d, %d with no leaf in the doorway" % [kit_doors, off_arch.size()])

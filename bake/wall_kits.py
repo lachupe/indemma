@@ -4,6 +4,7 @@ import functools
 import json
 import math
 import os
+import posixpath
 import re
 
 from bake.common import PROJECT
@@ -11,7 +12,8 @@ from bake.model_pool import godot_hash
 from bake.room_facts import reads
 
 TABLE = "data/props/wall_kits.json"
-ROOT = "res://assets/wallkits/%s.glb"
+ROOT = "res://assets/%s.glb"
+FOLDER = "wallkits/"
 PLAIN = "wall"
 LEADING_NUMBER = re.compile(r"\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
 
@@ -73,9 +75,17 @@ def has_piece(kit, piece):
     return piece in row(kit).get("files", {})
 
 
+def kit_file(own):
+    return posixpath.normpath(FOLDER + own)
+
+
+def kit_path(own):
+    return ROOT % kit_file(own)
+
+
 def path_of(kit, piece):
-    file = str(row(kit).get("files", {}).get(piece, ""))
-    return ROOT % file if file else ""
+    own = str(row(kit).get("files", {}).get(piece, ""))
+    return kit_path(own) if own else ""
 
 
 def mixed(text):
@@ -154,7 +164,7 @@ def leaf_from(entry):
 
 
 def leaf_path(leaf):
-    return ROOT % str(leaf["file"])
+    return kit_path(str(leaf["file"]))
 
 
 def look_row(look):

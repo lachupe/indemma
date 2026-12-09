@@ -354,9 +354,7 @@ static func in_piece(catalogue: MapCatalogue, id: String, direction: String) -> 
 
 static func hidden_hatch(view: MapRoomView, direction: String) -> bool:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	if catalogue == null or not BakedEdges.secret(catalogue, view.id, direction):
-		return false
-	if DiscoveryPolicy.of(catalogue).secret_found(view.id, direction):
+	if catalogue == null or not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction):
 		return false
 	var owner: BakedEdges = BakedEdges.of(catalogue)
 	return owner == null or not owner.described(view.id, direction)
@@ -381,7 +379,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		if not text.is_empty():
 			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
-			marker_label(text, top, Color("aad6d5") if BakedEdges.secret(view.room_build.catalogue, view.id, direction) else Color("d0c9ae"), hatch)
+			marker_label(text, top, Color("aad6d5") if DiscoveryPolicy.secret_of(view.room_build.catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
 	if anchor.has("ground_way"):
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, WayShape.exit_turn(direction, anchor)), WayShape.point(anchor))
@@ -392,7 +390,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	if WayModel.is_way(view, direction):
 		var lid: Vector3 = place["center"]
 		Placement.lay_point(hatch, Vector3(lid.x, 0.0, lid.z), func(at: Vector3) -> float: return DrawnGround.in_room(view, at * Vector3(1, 0, 1)))
-	var secret: bool = BakedEdges.secret(view.room_build.catalogue, view.id, direction)
+	var secret: bool = DiscoveryPolicy.secret_of(view.room_build.catalogue, view.id, direction)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
@@ -442,7 +440,7 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 
 static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and DiscoveryPolicy.of(catalogue).secret_found(view.id, direction)))
+	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, view.id, direction)))
 	return view.stone[0] if lid_of_stone(lid, found, seamless) else view.make_material(Color("514334"))
 
 static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:

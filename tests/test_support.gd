@@ -12,6 +12,7 @@ var fail_on_signal_errors: bool = false
 var _support_failures: PackedStringArray = []
 var _skipped: bool = false
 var _deadline_passed: bool = false
+var _ended_by_script_error: bool = false
 var _live_overlay_found: bool = false
 var _started_msec: int = Time.get_ticks_msec()
 const RUNNER_META: StringName = &"indemma_shared_runner"
@@ -104,6 +105,10 @@ func _process(_delta: float) -> bool:
 		printerr("test_support: FAILED: the test was still running after %d s (deadline_seconds); it is stopped"
 			% int(deadline_seconds))
 		end_test(1)
+	if _script_errors.count > 0 and not _ended_by_script_error:
+		_ended_by_script_error = true
+		printerr("test_support: FAILED: a SCRIPT ERROR (above) ended the test")
+		end_test(1)
 	_refuse_live_overlay()
 	return false
 
@@ -113,7 +118,7 @@ func _live_overlay_held() -> String:
 	var live: String = ProjectSettings.globalize_path(LIVE_OVERLAY).simplify_path()
 	for node: Node in root.get_children():
 		var held: Variant = node.get("overlay")
-		if not held is Object or not is_instance_valid(held):
+		if not held is Object or not is_instance_valid(held) or not str((held as Object).get("compiled")).is_empty():
 			continue
 		var sources: Variant = (held as Object).get("sources")
 		if not sources is Array:

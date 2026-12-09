@@ -172,10 +172,10 @@ func run() -> void:
 		if direction.is_empty():
 			continue
 		tried += 1
-		var one: Dictionary = GroundWays.plan(layout, lo, hi, "", "", -1, WayRules.pair_words(catalogue, lo, direction, hi),
+		var one: Dictionary = GroundWays.plan(layout, lo, hi, "", "", -1, WayRules.pair_words(catalogue, app.overlay, lo, direction, hi),
 			WayRules.pair_text(catalogue, lo, hi))
 		var back: String = "down" if direction == "up" else "up"
-		var other: Dictionary = GroundWays.plan(layout, hi, lo, "", "", -1, WayRules.pair_words(catalogue, hi, back, lo),
+		var other: Dictionary = GroundWays.plan(layout, hi, lo, "", "", -1, WayRules.pair_words(catalogue, app.overlay, hi, back, lo),
 			WayRules.pair_text(catalogue, hi, lo))
 		if str(one.get("look", "")) != str(other.get("look", "")):
 			differ.append("%s %s/%s" % [row["pair"], one.get("look", ""), other.get("look", "")])

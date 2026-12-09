@@ -132,6 +132,8 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		swung = dir.swing(attacker, attacker_id, str(event.get("verb", "")))
 	var lands: float = attacker.actions.impact_in() if swung and attacker.actions.impact_in() > 0.0 else EntityView.IMPACT_FALLBACK
 	reserve(dir, attacker, defender, now_seconds(dir) + lands)
+	if not is_spell(event):
+		dir.swung(event, attacker, defender, lands)
 	if swung and defender != null and not is_spell(event):
 		var apart: float = RoomOccupants.flat_distance(attacker.global_position, defender.global_position)
 		if defender.saddle.mount != null and attacker.saddle.mount == null:
@@ -151,7 +153,7 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		dir._answered[key] = answer_at
 	var carried: FxCue = null
 	if is_spell(event) and outcome == "hit":
-		carried = dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
+		carried = dir.play_fx(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
 			"who": attacker_name, "lands_at": answer_at, "yours": yours or CombatFeed.is_you(attacker_name) or CombatFeed.is_you(target_name)})
 	later(dir, answer_at, [attacker, defender], func() -> void:
 		dir.fx.land(carried, now_seconds(dir))
@@ -159,7 +161,7 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 			defender if is_instance_valid(defender) else null, jolting))
 	if outcome == "parry" and defender != null and not is_spell(event):
 		later(dir, answer_at + lead, [attacker, defender], func() -> void:
-			clang(dir, attacker if is_instance_valid(attacker) else null, defender if is_instance_valid(defender) else null))
+			clang(dir, event, attacker if is_instance_valid(attacker) else null, defender if is_instance_valid(defender) else null))
 
 ## The one struck by a hit, after the stop at contact: recoils away from `from` by the blow's `weight`
 ## (EntityView.recoil()) and plays its reaction (hit_reaction()), the next lighter one where its body has not that
@@ -174,17 +176,16 @@ static func react(dir: CombatDirector, event: Dictionary, defender: EntityView, 
 		if defender.actions.act(action):
 			return
 
-## A parried blow's contact: the one who parried held a moment and sparks between the blades. The attacker's
-## stop and its blade springing back are in its swing (EntityView.brace()).
-static func clang(dir: CombatDirector, attacker: EntityView, defender: EntityView) -> void:
+static func clang(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView) -> void:
 	if defender == null:
 		return
+	dir.contacted(event, attacker, defender)
 	if not defender.actions.swinging():
 		defender.actions.hit_stop(EntityView.PARRY_STOP)
 	var at: Vector3 = defender.hand_point(EntityView.RIGHT)
 	if attacker != null:
 		at = at.lerp(attacker.hand_point(EntityView.RIGHT), 0.5)
-	dir.fx.play("blow/clang", {"point": at})
+	dir.play_fx("blow/clang", {"point": at})
 
 ## The defender's answer to a blow at its impact, and the words: see on_blow().
 static func answer(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView, jolting: bool) -> void:
@@ -203,6 +204,8 @@ static func answer(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 			attacker.moves.overreach()
 		say(dir, attacker if attacker != null else defender, blow_words(event), colour, size)
 		return
+	if not is_spell(event) and outcome != "parry":
+		dir.contacted(event, attacker, defender)
 	if defender == null:
 		say(dir, attacker, blow_words(event), colour, size)
 		return
@@ -306,8 +309,9 @@ static func later(dir: CombatDirector, at: float, views: Array, run: Callable) -
 static func pending(dir: CombatDirector) -> bool:
 	return not dir._pending.is_empty()
 
-## Plays at once, in order, whatever is waiting for any of `views` -- or, with none given, everything.
 static func flush(dir: CombatDirector, views: Array = []) -> void:
+	var was: bool = dir.catching_up
+	dir.catching_up = true
 	var index: int = 0
 	while index < dir._pending.size():
 		var entry: Dictionary = dir._pending[index]
@@ -318,10 +322,10 @@ static func flush(dir: CombatDirector, views: Array = []) -> void:
 		if mine:
 			dir._pending.remove_at(index)
 			(entry["run"] as Callable).call()
-			# What it ran may have added or removed entries: start again from the top.
 			index = 0
 		else:
 			index += 1
+	dir.catching_up = was
 
 ## The blows' waiting parts whose time has come, oldest first; and the reservations long past, let go.
 static func run_due(dir: CombatDirector) -> void:
@@ -394,7 +398,7 @@ static func on_earthquake(dir: CombatDirector, event: Dictionary) -> void:
 	var quake: Dictionary = {"caster": caster, "who": caster_name, "yours": CombatFeed.is_you(caster_name)}
 	if caster != null:
 		quake["point"] = caster.global_position
-	dir.fx.play("area/earthquake", quake)
+	dir.play_fx("area/earthquake", quake)
 	for view: EntityView in room_figures(dir):
 		if view != caster:
 			view.actions.act("totter")
@@ -522,7 +526,7 @@ static func release(dir: CombatDirector, view: EntityView, spell: String = "", w
 	dir._released[key] = now
 	if view != null:
 		view.actions.act("cast_break" if Spells.aim_of(spell) == Spells.SELF else "cast_release")
-	dir.fx.play("cast/release", {"caster": view, "who": who, "spell": spell, "yours": CombatFeed.is_you(who)})
+	dir.play_fx("cast/release", {"caster": view, "who": who, "spell": spell, "yours": CombatFeed.is_you(who)})
 
 ## What floats beside the blow: MUME's own words for how hard it landed, "Extremely hard and
 ## shatters it!", or just "Parry", "Block", "Intercept", "Dodge", "Miss"; for a spell with nothing

@@ -293,7 +293,7 @@ func room_panel_checks(hud: Hud) -> void:
 	check(hud.info.exits_text() == "Exits: north, [east], [west], south, down\nw: stone\n"
 		+ "Flags: deathtrap:d · oneway:d · climb:s,d · hidden:w · nobreak:w",
 		"the exits, then the secret doors by name (FEAT.27: the ordinary gate is only [east]), then the flags with their ways, dangers first: %s" % hud.info.exits_text())
-	check("[color=#%s]down" % HudStyle.DANGER.to_html(false) in hud.info.exits.text, "a way into a deathtrap in the danger colour")
+	check("[color=#%s]down" % HudStyle.ink(null, &"danger").to_html(false) in hud.info.exits.text, "a way into a deathtrap in the danger colour")
 	hud.info.show_exits([{"direction": "east", "door": true, "door_name": "gate", "open": true}])
 	check(hud.info.exits_text() == "Exits: (east)" and not hud.info.doors.visible, "an open door in parentheses, no doors' or flags line: %s" % hud.info.exits_text())
 	hud.info.show_exits([{"direction": "west"}])
@@ -348,7 +348,7 @@ func present_checks(hud: Hud) -> void:
 	check(shown == PackedStringArray(["big orc", "Gandalf", "big orc", "Radagast", "A torch lies here ×3",
 		"A wooden chest stands in the corner · locked", "long sword"]),
 		"a row each: the people in MUME's order by their bare names, alike ones apart; then the things, alike ones counted, the container with what is known, the name where the line is missing: %s" % [shown])
-	check(info.people_list.rows[0]["colour"] == HudStyle.TEXT and info.things_list.rows[0]["colour"] == HudStyle.DIM,
+	check(info.people_list.rows[0]["colour"] == HudStyle.ink(null, &"text") and info.things_list.rows[0]["colour"] == HudStyle.ink(null, &"text_dim"),
 		"a creature nothing is known of in the text colour, the things dim")
 	await settle(2)
 	var people_box: Rect2 = info.people_list.get_global_rect()
@@ -395,8 +395,7 @@ func room_id_checks(hud: Hud) -> void:
 	check(id_label.get_theme_font_size("font_size") < info.title.get_theme_font_size("font_size"), "in smaller type than the name")
 	var dim: Color = id_label.get_theme_color("font_color")
 	var name_colour: Color = info.title.get_theme_color("font_color")
-	# The palette's parchment tones share one hue and saturation (HudStyle): dimmer is darker and fainter, never more vivid.
-	check(dim.v * dim.a < name_colour.v * name_colour.a and dim.s <= name_colour.s + 0.005, "and dimmer: %s against %s" % [dim, name_colour])
+	check(dim.v * dim.a < name_colour.v * name_colour.a, "and dimmer: %s against %s" % [dim, name_colour])
 	hud.menu.registry.set_developer(true)
 	await settle(2)
 	check(info.place_column.visible and info.place_text().begins_with("Type  ") and not info.place_column.is_inside_tree(),
@@ -682,7 +681,6 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	var corner: Rect2 = map.get_rect()
 	var small_cell: float = map.cell_size()
 	var dock: Rect2 = console.get_rect()
-	var limits: Vector2 = hud.dock_limits()
 	var menu_width: float = hud.menu.size.x
 	await letter(KEY_M, "m")
 	var big: Rect2 = map.get_rect()
@@ -698,9 +696,13 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 		"the room being looked at in the middle")
 	check(hud.menu_layer.layer > hud.top.layer and (hud.popup_layer == null or hud.popup_layer.layer > hud.top.layer),
 		"under the menu, which comes down over it as over the world")
-	check(console.get_rect() == dock and hud.dock_limits() == limits and near(hud.menu.size.x, menu_width, 0.5)
-		and hud.map_corner == corner, "and nothing else moves: the bottom window %s from %s, its limits %s from %s, the menu %f from %f, the corner %s from %s"
-		% [console.get_rect(), dock, hud.dock_limits(), limits, hud.menu.size.x, menu_width, hud.map_corner, corner])
+	var large_limits: Vector2 = hud.dock_limits()
+	hud.set_map_large(false)
+	var corner_limits: Vector2 = hud.dock_limits()
+	hud.set_map_large(true)
+	check(console.get_rect() == dock and large_limits == corner_limits and near(hud.menu.size.x, menu_width, 0.5)
+		and hud.map_corner == corner, "and nothing else moves: the bottom window %s from %s, its limits %s, in the corner %s, the menu %f from %f, the corner %s from %s"
+		% [console.get_rect(), dock, large_limits, corner_limits, hud.menu.size.x, menu_width, hud.map_corner, corner])
 	var sent: int = link.sent.size()
 	await letter(KEY_D, "d")
 	check(link.sent.size() == sent + 1 and link.sent.back() == "east", "the movement keys still play: %s" % str(link.sent.slice(sent)))

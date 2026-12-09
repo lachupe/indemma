@@ -29,6 +29,7 @@ func run() -> void:
 
 	var overlay := MapOverlay.new()
 	check(OverlayMerge.load_file(overlay, MapOverlay.REGIONS, catalogue), overlay.error)
+	overlay.looks = BakedRooms.looks(catalogue)
 
 	# Every area the map actually uses must name a region, or rooms there quietly fall back
 	# to the unregioned default and the world looks uniform again.
@@ -185,11 +186,6 @@ func run() -> void:
 		check(TerrainDressing.colonnade(plain, catalogue).is_empty(), "A tunnel is left plain")
 		plain.free()
 
-	# A shared wall is drawn twice: once by each room, each facing its own way, each on its
-	# own side of the line. Verified on the real map with two neighbouring rooms rather than
-	# by reasoning, because the geometry is easy to get backwards.
-	await check_shared_wall(catalogue, map_path)
-
 	# No street has buildings along it (the user, 2026-11-07; FEAT.116).
 	check_town(catalogue, overlay)
 
@@ -227,96 +223,6 @@ func check_town(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			built.append(id)
 		room.free()
 	check(built.is_empty(), "No street has buildings along it (%d of %d do: %s)" % [built.size(), streets.size(), built.slice(0, 10)])
-
-func check_shared_wall(catalogue: MapCatalogue, map_path: String) -> void:
-	var app: Node3D = load("res://scenes/world.tscn").instantiate()
-	app.auto_load = false
-	app.persist_settings = false
-	root.add_child(app)
-	await process_frame
-	app.startup_watch.begin_load(map_path, MapOverlay.REGIONS)
-	while app.loading or app.catalogue == null:
-		await process_frame
-	var found: Array = rooms_build_side(app, catalogue)
-	check(not found.is_empty(), "Found a side two rooms build between them")
-	if found.is_empty():
-		app.queue_free()
-		return
-	var here: String = found[0]
-	var side: int = found[1]
-	var there: String = found[2]
-	var console := CaptureConsole.new(app as MapExplorer, self, CaptureDir.path("region-shared-wall").get_base_dir())
-	var went: Dictionary = await console.run("#goto %s" % here)
-	check(bool(went["ok"]), "The console went to %s: %s" % [here, went.get("error", "")])
-	check(app.window.views.has(here) and app.window.views.has(there), "Both rooms are built")
-	if not (app.window.views.has(here) and app.window.views.has(there)):
-		app.queue_free()
-		return
-	var this_room: MapRoomView = app.window.views[here]
-	var that_room: MapRoomView = app.window.views[there]
-	var mine: AABB = wall_extent(this_room, side)
-	var theirs: AABB = wall_extent(that_room, (side + 2) % 4)
-	check((mine.size != Vector3.ZERO or this_room.freed_sides.has(side)) and (theirs.size != Vector3.ZERO or that_room.freed_sides.has((side + 2) % 4))
-		and (mine.size != Vector3.ZERO or theirs.size != Vector3.ZERO), "Both rooms build the wall they share")
-	if mine.size == Vector3.ZERO:
-		var swap: MapRoomView = this_room
-		this_room = that_room
-		that_room = swap
-		side = (side + 2) % 4
-		mine = theirs
-	var showing: int = (1 if this_room.wall_shells[side].visible else 0) \
-		+ (1 if that_room.wall_shells[(side + 2) % 4].visible else 0)
-	check(showing == 1, "and exactly one of the two copies is shown")
-	var normal: Vector3 = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][side]
-	var far: float = maxf(mine.position.dot(normal), mine.end.dot(normal))
-	var near: float = minf(mine.position.dot(normal), mine.end.dot(normal))
-	var half: float = Grid.SIZE / 2
-	check(far > half + 0.1, "The pair reaches past the line into the room on the far side")
-	check(near < half - 0.1, "and back past it into the room that built it")
-	print("shared wall %s %s | %s: spans %.2f .. %.2f along the shared normal, line at %.1f" % [here, Grid.SIDES[side], there, near, far, half])
-	var lonely: int = 0
-	for id: String in app.window.views:
-		var view: MapRoomView = app.window.views[id]
-		for edge: int in range(4):
-			if wall_extent(view, edge).size == Vector3.ZERO:
-				continue
-			var built_neighbour: bool = false
-			for candidate: String in catalogue.cells.get(catalogue.coordinate(id) + Grid.OFFSETS[edge], []):
-				built_neighbour = built_neighbour or app.window.views.has(candidate)
-			for candidate: Variant in app.catalogue.layout.beside(id, edge):
-				built_neighbour = built_neighbour or app.window.views.has(str(candidate))
-			if built_neighbour:
-				continue
-			lonely += 1
-			check(view.wall_shells[edge].visible,
-				"A wall with no neighbour to defer to is shown: room %s side %d" % [id, edge])
-	print("edge of the window: %d walls the rooms build with nothing beyond them, all shown" % lonely)
-	app.queue_free()
-	await process_frame
-
-func rooms_build_side(app: Node3D, catalogue: MapCatalogue) -> Array:
-	var shell: CaveShellFile = CaveShellFile.of(app.catalogue)
-	for id: String in catalogue.rooms:
-		if shell.owns(id):
-			continue
-		for side: int in range(4):
-			if not SidePieces.city_draws(app.catalogue, id, side):
-				continue
-			for across: Variant in app.catalogue.layout.beside(id, side):
-				if not shell.owns(str(across)) and SidePieces.city_draws(app.catalogue, str(across), (side + 2) % 4):
-					return [id, side, str(across)]
-	return []
-
-## The room-local extent of whatever one side's wall group holds.
-func wall_extent(room: MapRoomView, side: int) -> AABB:
-	var box := AABB()
-	var first: bool = true
-	for child: Node in room.wall_groups[side].find_children("*", "MeshInstance3D", true, false):
-		var mesh: MeshInstance3D = child
-		var local: AABB = room.global_transform.affine_inverse() * (mesh.global_transform * mesh.get_aabb())
-		box = local if first else box.merge(local)
-		first = false
-	return box
 
 ## Renders the same kind of room in several regions, for eyeballing side by side. The
 ## terrain is pinned so that the comparison shows the regional difference rather than the

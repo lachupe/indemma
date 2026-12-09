@@ -66,6 +66,15 @@ class SharedSplit(unittest.TestCase):
         self.assertEqual((out / "results.txt").read_text(), "a 1 1s\n")
         self.assertEqual((out / "list.txt").read_text(), "b\nc\n")
 
+    def test_a_runner_cut_off_before_the_engine_started_is_starved_not_timed_out(self):
+        out = run("godot_slot.sh: waiting, 2 ahead\n", ["a", "b"], 124)
+        self.assertEqual((out / "results.txt").read_text(), "a 75 0s NOSLOT STARVED\nb 75 0s NOSLOT STARVED\n")
+        self.assertEqual((out / "list.txt").read_text(), "")
+
+    def test_a_test_cut_off_after_the_engine_started_is_a_timeout(self):
+        out = run("Godot Engine v4.7.2\n@@shared begin a\nwaiting\n", ["a", "b"], 124)
+        self.assertEqual((out / "results.txt").read_text(), "a 124 0s TIMEOUT\n")
+
 
 if __name__ == "__main__":
     unittest.main()

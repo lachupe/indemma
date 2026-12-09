@@ -23,6 +23,7 @@ from bake.room_facts.overlay import Overlay  # noqa: E402
 from bake.room_facts.people import People  # noqa: E402
 from bake.room_facts.world import World  # noqa: E402
 from bake.store import Store  # noqa: E402
+from tests import way_kinds  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
 OFFSETS = ((-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0))
@@ -112,7 +113,7 @@ def layout_views(catalogue):
                                       "under": [], "level": [], "deck_over": "", "under_bridge": "", "river_under": "", "deck_banks": [],
                                       "flow": [0.0, 0.0], "by_cell": True, "edge_rooms": [[list(b)] for b in beside],
                                       "cell_rooms": [rid if (a, b) == (0, 0) else next(iter(catalogue.cells.get((x + a, y - b, z), [""])))
-                                                     for b in (-1, 0, 1) for a in (-1, 0, 1)]}
+                                                     for b in (-1, 0, 1) for a in (-1, 0, 1)], "ways": way_kinds.of_exits(room["exits"])}
     views["meta"] = {"paths_drawn": True}
     return views
 
@@ -240,6 +241,37 @@ class Rules(unittest.TestCase):
         for side, record in list(enumerate(held["found"])) + list(enumerate(held["hidden"])):
             middle = 0.0 if side % 2 == 0 else 41.0
             self.assertTrue(middle - 0.5 <= record["along"] <= middle + 0.5)
+
+    def test_every_room_knows_the_water_under_its_cell_and_a_bridge_is_baked_once(self):
+        from bake.room_facts import facts
+        rooms = {
+            31: ["131", "On the Bridge", "Tharbad", "CITY", (0, 0, 0), {"down": [32]}, {}, "A stone bridge."],
+            32: ["132", "Under the Bridge", "Tharbad", "WATER", (0, 0, -1), {"up": [31]}, {}, "The river runs under the bridge."],
+            33: ["133", "The Stable", "Tharbad", "CITY", (1, 0, 0), {}, {}, "A big stable."],
+            34: ["134", "The Greyflood", "Tharbad", "WATER", (1, 0, -1), {}, {}, "The river."],
+            35: ["135", "Main Street", "Tharbad", "CITY", (2, 0, 0), {}, {}, "A street."],
+        }
+        tmp = tempfile.mkdtemp(prefix="room_facts_bridge_")
+        try:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            for over, under in (("31", "32"), ("33", "34")):
+                views[catalogue.keys[over]]["under"] = [under]
+            overlay = Overlay.load(catalogue, os.path.join(tmp, "project"))
+            overlay.data["rooms"]["31"] = {"add": ["bridge:stone@north"]}
+            w = World(catalogue, overlay, People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            w.prepare()
+            held = {rid: facts.room_of(w, rid) for rid in ("31", "33", "35")}
+            self.assertTrue(held["31"]["bridge"])
+            self.assertEqual(held["31"]["water_under"], "32")
+            self.assertFalse(held["33"]["bridge"])
+            self.assertEqual(held["33"]["water_under"], "34")
+            self.assertEqual(held["35"]["water_under"], "")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_memo_gives_its_reads_again(self):
         from bake.room_facts import facts

@@ -228,7 +228,7 @@ func rebuild() -> void:
 			var to: String = way["to"]
 			var back: String = OPPOSITE[direction]
 			var two_way: bool = not bool(way["fall"]) and plain_way(to, back, id) \
-				and not DiscoveryPolicy.of(_catalogue).secret_unknown(_catalogue, to, back)
+				and not DiscoveryPolicy.of(_catalogue).way_unknown(_catalogue, to, back)
 			if two_way:
 				var first: bool = int(id) < int(to) or (int(id) == int(to) and id < to)
 				var key: String = "%s|%s|%s" % ([id, direction, to] if first else [to, back, id])

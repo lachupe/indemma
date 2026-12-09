@@ -47,6 +47,7 @@ func made_up_checks() -> void:
 		var dims: Vector2 = case[2]
 		var spot: Dictionary = WayRecords.encode(direction, {"at": case[1], "facing": 0.0 if direction == "up" else 180.0, "way": "stairs", "placed_by": "default"})
 		var moved: Dictionary = FrontStairs.inside_block(spot, direction, dims, float(case[3]), PlateRim.HOLE_MARGIN)
+		arrival_check(spot, direction)
 		check(in_block(WayRecords.stand_box(moved, direction, dims, float(case[3])), dims),
 			"A default %s spot plus the footing margin lies inside its room's block: %s -> %s in %s" % [direction, case[1], moved["at"], dims])
 	var tree: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "ladder", "placed_by": "default",
@@ -59,6 +60,21 @@ func made_up_checks() -> void:
 	check(FrontStairs.inside_block(face, "up", Vector2.ONE, 1.0, PlateRim.HOLE_MARGIN)["at"] == face["at"], "A default stair at a face keeps its spot at the face")
 	var hand: Dictionary = WayRecords.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "stairs", "by_hand": true})
 	check(FrontStairs.inside_block(hand, "up", Vector2.ONE, 1.0, PlateRim.HOLE_MARGIN)["at"] == hand["at"], "A hand's spot is the hand's")
+
+func arrival_check(record: Dictionary, direction: String) -> void:
+	var off: Array = record.get(WayRecords.ARRIVE_OFF, [])
+	check(off.size() == 2, "A way %s with a shape carries the spot its traveller arrives on: %s" % [direction, record])
+	if off.size() != 2:
+		return
+	var arrive := Vector2(float(off[0]), float(off[1]))
+	var mouth := Vector2(float(record["arrow_off"][0]), float(record["arrow_off"][1]))
+	check(arrive.distance_to(mouth) <= WayRecords.ARRIVE_MOST + 0.01, "The arriving spot is beside the way's mouth: %s from %s" % [arrive, mouth])
+	for key: String in ["footprint_off", "opening_off"] if direction == "down" else ["footprint_off"]:
+		var box: Array = record[key]
+		check(not Rect2(float(box[0]), float(box[1]), float(box[2]) - float(box[0]), float(box[3]) - float(box[1])).has_point(arrive),
+			"The arriving spot of a way %s is off its %s: %s in %s" % [direction, key, arrive, box])
+	var at := Vector2(float(record["at"][0]), float(record["at"][1])) + arrive
+	check(maxf(absf(at.x), absf(at.y)) <= Grid.SIZE * 0.5, "The arriving spot is on the room's floor: %s" % at)
 
 func layout_step_checks() -> void:
 	var map: MapCatalogue = made_up_catalogue({
@@ -82,6 +98,12 @@ func layout_step_checks() -> void:
 		check(not record.is_empty() and bool(record.get("keep_spot", false)) and str(record.get("room_name", "")) == str(map.rooms[wanted[0]].get("name", "")),
 			"The layout step writes the front stair of room %s, its way %s, kept at its spot under the room's name: %s" % [wanted[0], wanted[1], record])
 	check(not rooms.has("3") and not rooms.has("30"), "A space entered through a side has no front stair: %s" % [rooms.keys()])
+	var exitless: PackedStringArray = []
+	for room: String in rooms:
+		for direction: String in rooms[room]:
+			if not ExitRule.exit_of(TypedRead.dict(map.exits_of(room), direction)):
+				exitless.append("%s %s" % [room, direction])
+	check(exitless.is_empty(), "Every front stair is a way its room has an exit for: %s" % [exitless])
 	check((made.get("rooms", {}) as Dictionary).size() == map.rooms.size(), "and the same emit holds every room's layout: %d of %d" % [
 		(made.get("rooms", {}) as Dictionary).size(), map.rooms.size()])
 

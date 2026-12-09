@@ -67,12 +67,12 @@ data/mapedit_requests/
 /data/world/frame_land.bin
 /data/world/front_stairs.var
 /data/world/ground.bin
+/data/world/ground_owners.json.gz
 /data/world/height.bin
 /data/world/height_fine.bin
 /data/world/heights.json
 /data/world/heights.var
 /data/world/landform_groups.json
-/data/world/layout.json
 /data/world/layout.var
 /data/world/ledges.json
 /data/world/ledges.var

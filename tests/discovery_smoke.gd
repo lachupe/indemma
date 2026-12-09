@@ -35,7 +35,7 @@ func add_exit(map: MapCatalogue, from: String, direction: String, to: String, fl
 ## Rooms 1-2-3-4 along a cave running east, a secret door named "slab" between 2 and 3 with a trail
 ## through it; 5 north of 1 a deathtrap; 6 south of 1, entered one way; 7 west of 1, coming in to it
 ## with no way back; 8 far off to the east, tied to 4 by a long way both ways.
-func small_map() -> MapCatalogue:
+func small_map(overlay: MapOverlay) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	var places: Dictionary = {"1": [0, 0], "2": [1, 0], "3": [2, 0], "4": [3, 0], "5": [0, 1], "6": [0, -1],
 		"7": [-1, 0], "8": [8, 4]}
@@ -55,8 +55,8 @@ func small_map() -> MapCatalogue:
 	add_exit(map, "7", "east", "1")
 	add_exit(map, "4", "north", "8")
 	add_exit(map, "8", "south", "4")
-	check_eq(BakedFixture.layout(map, MapOverlay.new()), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.edges(map, MapOverlay.new()), "", "the made-up map's edges are baked")
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 	return map
 
 func visit(knowledge: ProfileKnowledge, map: MapCatalogue, ids: Array) -> void:
@@ -85,8 +85,8 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func policy_checks() -> void:
-	var map: MapCatalogue = small_map()
 	var overlay := MapOverlay.new()
+	var map: MapCatalogue = small_map(overlay)
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
 	visit(knowledge, map, ["1"])
@@ -128,7 +128,7 @@ func policy_checks() -> void:
 	check(DiscoveryPolicy.of(map).exit_said(map, "2", "east"), "the mode off names every exit, the hidden door too")
 	DiscoveryPolicy.of(map).found_doors_only = true
 	check(DiscoveryPolicy.of(map).exit_said(map, "2", "east") and DiscoveryPolicy.of(map).exit_said(map, "3", "west")
-		and DiscoveryPolicy.of(map).exit_said(map, "2", "west") and not DiscoveryPolicy.of(map).secret_found("2", "east"),
+		and DiscoveryPolicy.of(map).exit_said(map, "2", "west") and not DiscoveryPolicy.of(map).way_found(map, "2", "east"),
 		"with the mode off 'hidden doors only once found' hides nothing: the hidden door is named, found or not")
 	check(not map.exits_of("2").get("east", {}).is_empty(), "as the map itself, drawn whole, has it")
 	var horizon := MapHorizon.new()
@@ -172,8 +172,8 @@ func policy_checks() -> void:
 	# Found, a secret door is a door, and its road runs through it.
 	knowledge.record_secret(map, "2", "east", "observed-open")
 	DiscoveryPolicy.of(map).learn("2", "east")
-	check(DiscoveryPolicy.of(map).secret_found("2", "east") and DiscoveryPolicy.of(map).exit_said(map, "2", "east") and not DiscoveryPolicy.of(map).exit_said(map, "3", "west"),
-		"found, the hidden door is named on the side it was found from")
+	check(DiscoveryPolicy.of(map).way_found(map, "2", "east") and DiscoveryPolicy.of(map).exit_said(map, "2", "east") and DiscoveryPolicy.of(map).exit_said(map, "3", "west"),
+		"found from one room, the hidden door is named from both its rooms")
 	DiscoveryPolicy.of(map).found_doors_only = false
 	horizon.apply_discovery(map)
 	check(MapPresentation.boundary(map, overlay, "2", 2)["door"] and MapPresentation.door_name(map, "2", "east") == "slab",
@@ -205,7 +205,8 @@ func reread_rooms(knowledge: ProfileKnowledge) -> Dictionary:
 	return knowledge.data
 
 func explorer_checks() -> void:
-	var map: MapCatalogue = small_map()
+	var overlay := MapOverlay.new()
+	var map: MapCatalogue = small_map(overlay)
 	# The secret door's way as the bake's "sides" rows give it (FIX.794: WayObject draws every side's leaf, cover and name; this made-up
 	# map has no bake): a slab, both faces secret.
 	var slab_row: Dictionary = WayFixture.row_between("2", 2, "3", {"kind": "slab", "material": "stone"}, true, 1.4, 2.4, 0.6, true)
@@ -221,7 +222,7 @@ func explorer_checks() -> void:
 	app.hud.menu.registry.set_developer(true)
 	await settle(4)
 	app.profile = {"name": "Explorer", "character": "Explorer", "slug": "discovery-test", "mode": "explorer"}
-	app.startup_watch.finish_load({"catalogue": map, "overlay": MapOverlay.new(), "map_path": "synthetic.xml", "overlay_path": "", "stale": {}, "landmarks": LandmarkRegistry.read()})
+	app.startup_watch.finish_load(StartupWatch.load_result(map, overlay, "synthetic.xml", ""))
 	await settle(4)
 	check(app.window.views.is_empty() and app.hud.info.title.text == "Undiscovered",
 		"with nothing discovered the map waits over the land: %s" % app.hud.info.title.text)
@@ -249,7 +250,7 @@ func explorer_checks() -> void:
 	link.package_received.emit("Room.Info", {"id": 102, "exits": {"e": {"id": 103, "name": "slab", "flags": ["hidden", "closed"]}, "w": {"id": 101}}})
 	link.position_changed.emit({"serverId": 102})
 	await settle(4)
-	check(map.mapped("2") and DiscoveryPolicy.of(map).secret_unknown(map, "2", "east"), "a hidden flag alone finds nothing")
+	check(map.mapped("2") and DiscoveryPolicy.of(map).way_unknown(map, "2", "east"), "a hidden flag alone finds nothing")
 	app.navigator.step_target("2", "east")
 	check(app.contexts.ui.notice() == "No mapped exit east.", "a secret door not found says what a wall says: %s" % app.contexts.ui.notice())
 	# Search: the rooms discovered, and what it found stays as more is discovered.
@@ -259,9 +260,9 @@ func explorer_checks() -> void:
 	link.package_received.emit("Room.UpdateExits", {"e": {"id": 103, "name": "slab", "flags": ["hidden"]}})
 	link.package_received.emit("Room.UpdateExits", {"e": false})
 	await settle(4)
-	check(not DiscoveryPolicy.of(map).secret_unknown(map, "2", "east") and not map.mapped("3"),
+	check(not DiscoveryPolicy.of(map).way_unknown(map, "2", "east") and not map.mapped("3"),
 		"a secret door seen open is found, without mapping the room beyond")
-	check(not DiscoveryPolicy.of(map).secret_unknown(map, "3", "west"), "the same door is found from the room beyond")
+	check(not DiscoveryPolicy.of(map).way_unknown(map, "3", "west"), "the same door is found from the room beyond")
 	check(app.results.item_count == 2, "what the search found stays")
 	# A door with its leaf, and its name over it with a ◇ (the user, 2026-09-30).
 	var found_ways: Array[WayObject] = WayObject.of_view(app.window.views["2"]) if app.window.views.has("2") else ([] as Array[WayObject])
@@ -295,7 +296,7 @@ func explorer_checks() -> void:
 	link.session_state_changed.emit({"upstream": "disconnected", "role": "observing", "echo": true})
 	app.knowledge.data["rooms"]["mume:102"]["last"] = 4000000000
 	app.last_remote_position = {}
-	app.startup_watch.finish_load({"catalogue": map, "overlay": MapOverlay.new(), "map_path": "synthetic.xml", "overlay_path": "", "stale": {}, "landmarks": LandmarkRegistry.read()})
+	app.startup_watch.finish_load(StartupWatch.load_result(map, overlay, "synthetic.xml", ""))
 	await settle(4)
 	check(app.body_view.current == "2", "offline the map opens in the room discovered last: %s" % app.body_view.current)
 	await found_doors(map)

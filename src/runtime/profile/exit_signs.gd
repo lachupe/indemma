@@ -27,7 +27,7 @@ static func signs_known(catalogue: MapCatalogue, id: String, direction: String) 
 	return DiscoveryPolicy.of(catalogue).signs_shown(id, direction)
 
 static func warning(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
+	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, direction):
 		return ""
 	for target: String in targets(catalogue, id, direction):
 		if BakedRooms.deathtrap(catalogue, target) and (catalogue.mapped(target) or DiscoveryPolicy.of(catalogue).deathtrap_warned(id)):
@@ -47,7 +47,7 @@ static func warning(catalogue: MapCatalogue, id: String, direction: String) -> S
 	return ""
 
 static func flag_words(catalogue: MapCatalogue, id: String, direction: String) -> PackedStringArray:
-	if DiscoveryPolicy.of(catalogue).secret_unknown(catalogue, id, direction):
+	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, direction):
 		return PackedStringArray()
 	var words := PackedStringArray(TypedRead.arr_of(BakedRooms.exit_value(catalogue, id, direction, "flag_words")))
 	var all: Array[String] = targets(catalogue, id, direction)

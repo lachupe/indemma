@@ -5,7 +5,7 @@ extends SceneTree
 # For every room of the catalogue and every compass side with no exit that way, SidePieces.drawer_of() answers with the drawer the old
 # builders' own conditions give (RoomSides.build_side()'s `baked`, the city list, the side's opening and door, aloft):
 #
-#   bake       SideDraw draws it (the bake's course)            city       the city draws it itself (SidePieces.by_city(), final: S3.2)
+#   bake       SideDraw draws it (the bake's course)            interface  beside a city, nothing drawn (SidePieces.in_interface())
 #   open       a one-way floor: the room across has the exit, nothing is built here and none should be (final, S4 K0)
 #   opening    an opening the bake does not draw                door       a door stands in the side, the bake does not draw it
 #   aloft      the room is up a tree
@@ -17,8 +17,8 @@ extends SceneTree
 #
 #   ./run.sh --headless --script tools/side_drawer_census.gd -- --map=$(tools/store_paths.py map) [--out=FILE.json] [--sides=FILE.tsv] [--old=FILE.tsv] [--overlay=PATH ...]
 #
-# --old writes every side, closed or a way, the room's own builders draw (SidePieces.city_draws(): a city's own walls, gates and entrances,
-# read from the baked table), one a line: room, side, class (city), place, frame, edge key, closed (1) or a way (0).
+# --old writes every side, closed or a way, the room's own builders draw, one a line (none since the hunt of 2026-12-09: a city's own
+# sides are the bake's too).
 #
 # --sides writes every closed side no final drawer owns, one a line: room, side, drawer, place, frame, edge key ("" for none), for a
 # classification by the bake's own reasons in Python (FEAT.67 S4 plan).
@@ -29,7 +29,7 @@ extends SceneTree
 # (`ways`): what slice S2 moved to the bake. --out writes {category: {count, by_place: {place: count}, examples}, "ways": {category: count},
 # "client_drawn_sides": N, "closed_sides": M, "kit_walls": {causes, doubles, plate_bare, ways_kit, after}} (tools/kit_census.gd: the kit walls on the land), "frames": {rooms, closed,
 # exits, stretches, faces, doors, ways_kit, models, storeys, picks} (tools/frame_census.gd: the sides of local and small rooms), "old_builders":
-# {class: count} of every side, closed or a way, the room's own builders draw (SidePieces.city_draws(): class `city`), "all_sides".
+# {class: count} of every side, closed or a way, the room's own builders draw (none), "all_sides".
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
@@ -37,7 +37,7 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const EXAMPLES: int = 5
 ## The drawers that are final (FEAT.67 P2.2): the bake (SideDraw), `open` (a one-way floor: nothing to build, S4 K0), and a city, which draws its own walls, gates and entrances, and nothing
 ## on the interface beside it (S3.2, the user 2026-11-05). Every other category is a client builder the slices still have to retire.
-const OWNED: PackedStringArray = ["bake", "city", "open", "sea_cliff"]   # sea_cliff: the cliff room's SeaCliffs face, its one drawer (FIX.617 item 5)
+const OWNED: PackedStringArray = ["bake", "interface", "open", "sea_cliff"]   # sea_cliff: the cliff room's SeaCliffs face, its one drawer (FIX.617 item 5)
 
 func _initialize() -> void:
 	var loaded: Dictionary = MapReportTool.load_map(HeadlessWorld.require(), HeadlessWorld.stack(HeadlessWorld.overlays(OS.get_cmdline_user_args())))
@@ -115,13 +115,6 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay, listed: bool = 
 		var exits: Dictionary = catalogue.exits_of(id)
 		var place: String = ""
 		for side: int in range(Grid.SIDES.size()):
-			var leftover: String = "city" if SidePieces.city_draws(catalogue, id, side) else ""
-			if not leftover.is_empty():
-				old[leftover] = int(old.get(leftover, 0)) + 1
-				if listed:
-					var at: EdgeWay = edges.baked_record(id, Grid.SIDES[side]) if edges.baked_loaded() else null
-					old_rows.append(PackedStringArray([id, Grid.SIDES[side], leftover, SidePieces.place_of(catalogue, id), str(catalogue.layout.frame_of(id)),
-						at.key if at != null else "", "0" if exits.has(Grid.SIDES[side]) else "1"]))
 			if exits.has(Grid.SIDES[side]):
 				var way: String = SidePieces.drawer_of(catalogue, id, side)
 				ways[way] = int(ways.get(way, 0)) + 1
@@ -153,8 +146,7 @@ static func old_share_count(report: Dictionary) -> int:
 	var total: int = 0
 	var old: Dictionary = report["old_builders"]
 	for leftover: Variant in old:
-		if str(leftover) != "city":
-			total += int(old[leftover])
+		total += int(old[leftover])
 	return total
 
 ## The closed sides of `report` (census()) no final drawer owns: every category but OWNED.

@@ -46,7 +46,7 @@ static func kit_walls(catalogue: MapCatalogue, overlay: MapOverlay, report: Dict
 			var drawer: String = SidePieces.drawer_of(catalogue, id, side)
 			var cause: String = FrameGeometry.cause_of(catalogue, overlay, id, side)
 			if has_exit:
-				if not cause.is_empty() and not drawer in ["bake", "city", "open"]:
+				if not cause.is_empty() and not drawer in ["bake", "interface", "open"]:
 					_add(ways_kit, cause, label)
 				continue
 			if not cause.is_empty():

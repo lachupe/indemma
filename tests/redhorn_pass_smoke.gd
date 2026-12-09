@@ -179,8 +179,8 @@ func falls_and_gates(map: MapCatalogue) -> void:
 		"The looserocks door is hidden from 15257, with a cover the bake names: %s" % [way_row["faces"].get(hidden_face)])
 	if hidden_face.is_empty():
 		return
-	var found_now: bool = DiscoveryPolicy.of(map).secret_found(BOULDERS, str(way_row["faces"][hidden_face]["dir"])) \
-		or DiscoveryPolicy.of(map).secret_found("15279", str(way_row["faces"]["b" if hidden_face == "a" else "a"]["dir"]))
+	var found_now: bool = DiscoveryPolicy.of(map).way_found(map, BOULDERS, str(way_row["faces"][hidden_face]["dir"])) \
+		or DiscoveryPolicy.of(map).way_found(map, "15279", str(way_row["faces"]["b" if hidden_face == "a" else "a"]["dir"]))
 	var covers: Array[Node] = []
 	for holder: String in [BOULDERS, "15279"]:
 		for way: WayObject in WayObject.of_view(app.window.view_of(holder)):

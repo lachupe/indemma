@@ -51,12 +51,6 @@ func under_tower(id: String, side: int) -> bool:
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and pieces.under_tower(ways, id, side)
 
-## The bake's fitted look of the entrance on room `id`'s side `side` (SidePieces.look_of(): frame, leaf, material, leaf_size), {} for none.
-func entrance_look(id: String, side: int) -> Dictionary:
-	var ways: BakedEdges = BakedEdges.of(catalogue)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
-	return pieces.look_of(ways, id, side) if pieces != null else {}
-
 ## The piece in the way through room `id`'s side `side` where the bake walls the side with a kit (SidePieces.kit_way()), "" where it does not.
 func kit_way(id: String, side: int) -> String:
 	var ways: BakedEdges = BakedEdges.of(catalogue)

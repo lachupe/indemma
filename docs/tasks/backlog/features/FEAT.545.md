@@ -49,3 +49,7 @@ Implemented: nothing
 Validation: none
 Next action: Read the review's 5.2 items 3 and 7 and write the evaluator and `RuleTimers` once FEAT.457 slice 3 has landed.
 Blockers / unverified: FEAT.457 slice 3 (step 1 of the plan: one argument reader, clashes settled).
+
+### 2026-12-09 (ADR 0302: powwow form stays)
+
+Reworded by ADR 0302 item 4 to powwow's forms: `#if (EXPR) COMMAND` with `#else`, `(EXPR)` as a value in `#var`, `#in LABEL (MILLISECONDS) COMMAND` and `#at`. Not built: `#math`, `#ticker`, `#delay`, `#class` (labels switch). The bounds of the review's item 7 stand. Blocker FEAT.457 slice 3 is gone; nothing blocks it.

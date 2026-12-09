@@ -4,27 +4,16 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.room_facts import ways  # noqa: E402
+from bake.room_facts import layout  # noqa: E402
 from tests.test_edges_doors import PAIR, door, emitted, table, way, world  # noqa: E402
 
 KEY = "1:up|2:down"
-SAID = {
-    "rope_ladder": "A rope ladder hangs up to a platform.",
-    "ladder": "A ladder leads up.",
-    "rope": "A knotted rope leads up.",
-    "winding": "A spiral staircase leads up.",
-    "stairs": "A flight of steps leads up.",
-    "trapdoor": "A trapdoor is set in the ceiling above.",
-    "tree": "You could climb up the tree.",
-    "climb": "Handholds lead up the cliff.",
-    "slope": "The passage rises steeply up.",
-    "hole": "A shaft opens above.",
-}
-MATERIAL = {"rope_ladder": "wood", "ladder": "wood", "rope": "rope", "trapdoor": "wood", "tree": "bark"}
+ROPE = {"kind": "rope", "material": "rope", "origin": "words", "said": "rope"}
+LADDER = {"kind": "ladder", "material": "wood", "origin": "words", "said": "ladder"}
 
 
-def up_way(said=None, terrain="FIELD", hand=None, lower=None, upper=None):
-    return world({"1": {"up": lower or way(["2"])}, "2": {"down": upper or way(["1"])}}, said=said, hand=hand, terrain=terrain)
+def up_way(said=None, terrain="FIELD", kinds=None, lower=None, upper=None):
+    return world({"1": {"up": lower or way(["2"])}, "2": {"down": upper or way(["1"])}}, said=said, terrain=terrain, kinds=kinds)
 
 
 def record(step, key=KEY):
@@ -37,83 +26,21 @@ class TheWayOfAVerticalRecord(unittest.TestCase):
         level = table(world({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, PAIR))[1]["1:east|2:west"]
         self.assertEqual(level["way"], {})
 
-    def test_the_record_holds_what_the_map_says_of_its_leading_face(self):
-        step = up_way({"1": SAID["ladder"]})
-        said = ways.way_of(step, "1", "up")
-        found = record(step)["way"]
-        self.assertEqual((found["kind"], found["material"], found["origin"]), (said["kind"], said["material"], said["origin"]))
-
-    def test_both_faces_of_a_pair_are_one_record_with_one_way(self):
-        step = up_way({"2": "A ladder leads down."})
-        _, found = table(step)
-        self.assertEqual([key for key in found if found[key]["way"]], [KEY])
-        self.assertEqual(found[KEY]["way"]["kind"], "ladder")
+    def test_the_record_holds_the_layout_s_way_of_its_leading_face(self):
+        found = record(up_way(kinds={"1": {"up": LADDER}, "2": {"down": ROPE}}))["way"]
+        self.assertEqual((found["kind"], found["material"], found["origin"]), ("ladder", "wood", "words"))
 
     def test_a_one_way_record_reads_the_face_that_leads(self):
-        step = world({"1": {}, "2": {"down": way(["1"])}}, said={"2": "A rope ladder hangs down."})
+        step = world({"1": {}, "2": {"down": way(["1"])}}, kinds={"2": {"down": ROPE}})
         found = [edge for edge in table(step)[1].values() if edge["way"]]
-        self.assertEqual([(edge["one_way"], edge["way"]["kind"]) for edge in found], [(True, "rope_ladder")])
+        self.assertEqual([(edge["one_way"], edge["way"]["kind"]) for edge in found], [(True, "rope")])
 
-    def test_every_kind_of_the_rules_reaches_the_record(self):
-        for kind, sentence in SAID.items():
-            with self.subTest(kind=kind):
-                edge = record(up_way({"1": sentence}))
-                self.assertEqual((edge["way"]["kind"], edge["way"]["origin"], edge["way_kind"]), (kind, "words", kind))
-
-    def test_a_kind_of_one_material_has_it_whatever_the_words_or_the_ground(self):
-        for kind, material in MATERIAL.items():
-            for terrain in ("FIELD", "CAVERN", "INDOORS"):
-                with self.subTest(kind=kind, terrain=terrain):
-                    self.assertEqual(record(up_way({"1": SAID[kind] + " It is of stone."}, terrain))["way"]["material"], material)
-
-    def test_a_record_s_way_is_always_a_kind_of_the_table(self):
-        for terrain in ("FIELD", "FOREST", "INDOORS", "CITY", "TUNNEL", "CAVERN", "MOUNTAINS", "WATER"):
-            for flags in (("EXIT",), ("EXIT", "CLIMB"), ("EXIT", "DOOR")):
-                with self.subTest(terrain=terrain, flags=flags):
-                    edge = record(up_way(terrain=terrain, lower=way(["2"], flags), upper=way(["1"], flags)))
-                    self.assertIn(edge["way"]["kind"], ways.KINDS)
-                    self.assertIn(edge["way"]["material"], ("wood", "stone", "rock", "earth", "rope", "bark"))
-
-    def test_water_over_its_bottom_is_a_water_way_whatever_the_words(self):
-        edge = record(up_way({"1": SAID["ladder"]}, {"1": "UNDERWATER", "2": "WATER"}))
-        self.assertEqual((edge["way"]["kind"], edge["way"]["origin"], edge["way_kind"]), ("water", "terrain", "water"))
-
-    def test_water_over_land_is_no_water_way(self):
-        edge = record(up_way(terrain={"1": "UNDERWATER", "2": "FIELD"}))
-        self.assertNotEqual(edge["way"]["kind"], "water")
-
-    def test_a_climb_flag_is_a_tree_in_a_forest_and_a_climb_elsewhere(self):
-        flagged = way(["2"], ("EXIT", "CLIMB"))
-        for terrain, kind in (("FOREST", "tree"), ("HILLS", "climb"), ("CAVERN", "climb")):
-            with self.subTest(terrain=terrain):
-                edge = record(up_way(terrain=terrain, lower=flagged))
-                self.assertEqual((edge["way"]["kind"], edge["way"]["origin"]), (kind, "flag"))
-
-    def test_the_words_come_before_the_flag_and_the_ground(self):
-        edge = record(up_way({"1": SAID["rope"]}, "FOREST", lower=way(["2"], ("EXIT", "CLIMB"))))
-        self.assertEqual((edge["way"]["kind"], edge["way"]["origin"]), ("rope", "words"))
-
-    def test_a_hand_s_way_stands_over_the_words_from_either_end(self):
-        for rid, direction in (("1", "up"), ("2", "down")):
-            with self.subTest(room=rid):
-                edge = record(up_way({"1": SAID["stairs"]}, hand={rid: {"ways": {direction: "winding"}}}))
-                self.assertEqual((edge["way"]["kind"], edge["way"]["origin"], edge["way_kind"]), ("winding", "hand", "winding"))
-
-    def test_a_hand_s_ledge_is_a_slope(self):
-        edge = record(up_way(hand={"1": {"ways": {"up": "ledge"}}}))
-        self.assertEqual((edge["way"]["kind"], edge["way"]["origin"]), ("slope", "hand"))
-
-    def test_a_hand_s_word_that_is_no_kind_changes_nothing(self):
-        plain = record(up_way({"1": SAID["ladder"]}))["way"]
-        self.assertEqual(record(up_way({"1": SAID["ladder"]}, hand={"1": {"ways": {"up": "escalator"}}}))["way"], plain)
-
-    def test_a_slope_between_built_rooms_is_stone(self):
-        self.assertEqual(record(up_way({"1": SAID["slope"]}, "CITY"))["way"]["material"], "stone")
-        self.assertNotEqual(record(up_way({"1": SAID["slope"]}, "FIELD"))["way"]["material"], "stone")
-
-    def test_a_slope_on_a_road_is_stone(self):
-        edge = record(up_way({"1": SAID["slope"]}, lower=way(["2"], ("EXIT", "ROAD"))))
-        self.assertEqual(edge["way"]["material"], "stone")
+    def test_a_vertical_exit_with_no_kind_in_the_layout_fails_with_its_room_named(self):
+        step = up_way()
+        for rid in ("1", "2"):
+            dict.__getitem__(step.layout.rooms, rid).pop("ways")
+        with self.assertRaisesRegex(layout.NoWayKind, "room [12]: its way (up|down)"):
+            table(step)
 
 
 class TheMineOfAWay(unittest.TestCase):
@@ -132,28 +59,16 @@ class TheMineOfAWay(unittest.TestCase):
 
 class TheKindOfAVerticalWay(unittest.TestCase):
     def test_a_lid_makes_the_way_a_door_and_the_way_keeps_its_own_kind(self):
-        edge = record(up_way({"1": SAID["ladder"]}, lower=door(["2"], "trapdoor"), upper=door(["1"], "trapdoor")))
+        edge = record(up_way(kinds={"1": {"up": LADDER}, "2": {"down": LADDER}}, lower=door(["2"], "trapdoor"), upper=door(["1"], "trapdoor")))
         self.assertEqual((edge["way_kind"], edge["way"]["kind"]), ("door", "ladder"))
 
-    def test_a_door_with_no_words_is_named_by_its_name(self):
-        for name, kind in (("ladder", "ladder"), ("stairway", "stairs"), ("hatch", "trapdoor"), ("trunk", "tree"), ("cliff", "climb"), ("xyzzy", "hole")):
-            with self.subTest(name=name):
-                edge = record(up_way(lower=door(["2"], name), upper=door(["1"], name)))
-                self.assertEqual((edge["way"]["kind"], edge["way"]["origin"], edge["way_kind"]), (kind, "door", "door"))
-
-    def test_a_door_with_no_name_is_a_trapdoor_in_a_built_room_and_a_hole_elsewhere(self):
-        for terrain, kind in (("INDOORS", "trapdoor"), ("CITY", "trapdoor"), ("FIELD", "hole"), ("CAVERN", "hole")):
-            with self.subTest(terrain=terrain):
-                edge = record(up_way(terrain=terrain, lower=door(["2"]), upper=door(["1"])))
-                self.assertEqual((edge["way"]["kind"], edge["way_kind"]), (kind, "door"))
-
     def test_a_vertical_record_is_a_vertical_passage_of_kind_vertical(self):
-        for sentence in SAID.values():
-            edge = record(up_way({"1": sentence}))
+        for said in (ROPE, LADDER, {}):
+            edge = record(up_way(kinds={"1": {"up": said}, "2": {"down": said}}))
             self.assertEqual((edge["passage"], edge["kind"]), ("vertical", "vertical"))
 
     def test_the_emitted_record_holds_the_way_with_its_four_parts(self):
-        edge = emitted(up_way({"1": SAID["rope"]}))[KEY]
+        edge = emitted(up_way(kinds={"1": {"up": ROPE}, "2": {"down": ROPE}}))[KEY]
         self.assertEqual(edge["way"], {"kind": "rope", "material": "rope", "origin": "words", "mine": False})
         self.assertEqual(edge["way_kind"], "rope")
 

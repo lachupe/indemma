@@ -1,0 +1,217 @@
+#define COVER_TABLES_HELD
+#include "res://src/runtime/world/shaders/land_vertex.gdshaderinc"
+#include "res://src/runtime/world/shaders/cover_codecs.gdshaderinc"
+#include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
+#include "res://src/runtime/world/shaders/land_way.gdshaderinc"
+#include "res://src/runtime/world/shaders/land_finish.gdshaderinc"
+#include "res://src/runtime/world/shaders/mountain_rock.gdshaderinc"
+
+uniform sampler2DArray bake_near_levels : filter_linear, repeat_enable;
+uniform sampler2DArray bake_far_levels : filter_linear, repeat_enable;
+uniform vec4 bake_rect[3];
+uniform int bake_far[3];
+uniform int bake_layer[3];
+uniform int bake_row[3];
+uniform int bake_chunks[3];
+uniform int bake_held[192];
+
+vec4 bake_read(int slot, int pass_index, vec2 xz) {
+	vec3 at = vec3(xz / bake_rect[slot].z, float(bake_layer[slot] + pass_index));
+	if (bake_far[slot] > 0) {
+		return texture(bake_far_levels, at);
+	}
+	return texture(bake_near_levels, at);
+}
+
+float bake_use(int slot, vec2 xz, float pixel) {
+	vec4 rect = bake_rect[slot];
+	vec2 inside = (xz - rect.xy) / rect.z;
+	vec2 edge = min(inside, 1.0 - inside);
+	int chunks = max(bake_chunks[slot], 1);
+	ivec2 chunk = clamp(ivec2(floor(fract(xz / rect.z) * float(chunks))), ivec2(0), ivec2(chunks - 1));
+	float held = float((bake_held[bake_row[slot] + chunk.y] >> chunk.x) & 1);
+	return smoothstep(0.0, 0.04, min(edge.x, edge.y)) * held * (1.0 - smoothstep(1.5, 3.0, pixel * rect.w / rect.z));
+}
+
+void land_stand_in(vec2 xz, out vec3 colour, out vec3 b, out vec3 cover) {
+	vec2 uv = world_uv(xz);
+	vec4 kind = texture(world_classes, uv);
+	float water = smoothstep(LAND_READ_SEA, LAND_READ_SEA_FULL, kind.b);
+	float mountain = country_on ? smoothstep(0.3, 0.56, texture(world_country, uv).r) : 0.0;
+	colour = srgb_in(grass_color);
+	colour = mix(colour, srgb_in(marsh_color), smoothstep(0.2, 0.6, kind.g));
+	colour = mix(colour, srgb_in(forest_color), smoothstep(0.25, 0.6, kind.r));
+	colour = mix(colour, srgb_in(rock_color), mountain);
+	colour = mix(colour, srgb_in(water_color), water);
+	b = vec3(0.5, 0.5, water);
+	cover = vec3(1.0, 0.0, water);
+}
+
+void land_baked(vec2 xz, out vec3 colour, out vec3 bump, out float water, out vec3 cover) {
+	float pixel = length(fwidth(xz));
+	vec3 b;
+	land_stand_in(xz, colour, b, cover);
+	for (int slot = 2; slot >= 0; slot--) {
+		float use = bake_use(slot, xz, slot == 2 ? 0.0 : pixel);
+		colour = mix(colour, bake_read(slot, 0, xz).rgb, use);
+		b = mix(b, bake_read(slot, 1, xz).rgb, use);
+		cover = mix(cover, bake_read(slot, 2, xz).rgb, use);
+	}
+	vec2 n = b.rg * 2.0 - 1.0;
+	bump = vec3(n.x, sqrt(max(1.0 - dot(n, n), 0.0)), n.y);
+	water = b.b;
+}
+
+#ifdef GROUND_SURFACE
+float bake_texel_at(vec2 xz, float pixel) {
+	float t = bake_rect[2].z / bake_rect[2].w;
+	t = mix(t, bake_rect[1].z / bake_rect[1].w, bake_use(1, xz, pixel));
+	return mix(t, bake_rect[0].z / bake_rect[0].w, bake_use(0, xz, pixel));
+}
+
+bool land_near_at(vec2 xz, float pixel, out LandNear n) {
+	int slot = -1;
+	for (int k = 2; k >= 0; k--) {
+		if (bake_far[k] == 0 && bake_use(k, xz, pixel) >= 0.5) {
+			slot = k;
+		}
+	}
+	if (slot < 0) {
+		n = land_near_read(vec4(1.0), vec4(0.0));
+		return false;
+	}
+	vec4 rect = bake_rect[slot];
+	ivec2 texel = clamp(ivec2(floor(fract(xz / rect.z) * rect.w)), ivec2(0), ivec2(int(rect.w) - 1));
+	n = land_near_read(texelFetch(bake_near_levels, ivec3(texel, bake_layer[slot] + LAND_NEAR_GROUND_PASS), 0),
+		texelFetch(bake_near_levels, ivec3(texel, bake_layer[slot] + LAND_NEAR_ROAD_PASS), 0));
+	return true;
+}
+
+vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float share, out vec3 slope) {
+	vec2 dx = dFdx(xz);
+	vec2 dy = dFdy(xz);
+	float texel = bake_texel_at(xz, length(fwidth(xz)));
+	LandNear cm;
+	if (!land_near_at(xz, length(fwidth(xz)), cm) || cm.layers.x < 0) {
+		slope = vec3(0.0);
+		return vec3(1.0);
+	}
+	float mountain = country_on ? smoothstep(0.3, 0.56, texture(world_country, world_uv(xz)).r) : 0.0;
+	share *= 1.0 - mountain;
+	int way_surface = cm.road_surface > 0 ? cm.road_surface : COVER_ROAD_DIRT;
+	int way_condition = cm.road_surface > 0 ? cm.road_condition : COVER_ROAD_WORN;
+	bool way_stones = road_stones_kind(way_surface, way_condition) != ROAD_STONES_NONE;
+	ivec2 layers = cm.layers;
+	vec2 weights = cm.weights;
+	int stones_kind = road_stones_kind(way_surface, way_condition);
+	float t_b = road_stones_blend(xz, cm.road_surface, cm.road_condition, cm.road_surface_b, cm.road_condition_b, cm.road_b,
+		length(fwidth(xz)));
+	float stones_share = stones_kind != ROAD_STONES_NONE ? 1.0 - t_b : 0.0;
+	int stones_b = road_stones_kind(cm.road_surface_b, cm.road_condition_b);
+	if (cm.road_b > 0.0 && stones_b != ROAD_STONES_NONE) {
+		stones_share += t_b;
+		stones_kind = stones_kind != ROAD_STONES_NONE ? stones_kind : stones_b;
+	}
+	bool paved = road_row(way_surface, 12) > 0.5;
+	float way_lost = way_stones ? ROAD_STONES_GRAIN : (paved ? GS_PAVING_JOINTS : 1.0);
+	vec3 factor = gs_near_detail(xz, dx, dy, texel, share, layers, weights, cm.way,
+		way_stones ? ROAD_STONES_GRAIN_SCALE : road_row(way_surface, 7), paved, way_lost, slope);
+	if (stones_kind != ROAD_STONES_NONE && road * share * stones_share > 0.001) {
+		vec2 s_pixel = vec2(0.0);
+		vec2 s_texel = vec2(0.0);
+		bool own_stones = road_stones_kind(cm.road_surface, cm.road_condition) != ROAD_STONES_NONE;
+		int stones_cond = own_stones ? cm.road_condition : cm.road_condition_b;
+		int stones_surface = own_stones ? cm.road_surface : cm.road_surface_b;
+		float pixel = length(fwidth(xz));
+		int steps = road_stones_parallax_steps(eye_away);
+		vec2 seen = road_stones_parallax(xz, stones_kind, stones_surface, stones_cond, pixel, to_eye, steps);
+		vec3 at_pixel = vec3(1.0);
+		vec3 at_texel = vec3(1.0);
+		int looks = 2 + int(min(pixel, 0.0));
+		for (int i = 0; i < looks; i++) {
+			vec2 s_one;
+			vec3 one = road_stones(i == 0 ? seen : xz, stones_kind, stones_surface, stones_cond, i == 0 ? pixel : texel, s_one).rgb;
+			if (i == 0) {
+				at_pixel = one;
+				s_pixel = s_one;
+			} else {
+				at_texel = one;
+				s_texel = s_one;
+			}
+		}
+		float w = road * share * stones_share;
+		factor *= mix(vec3(1.0), clamp(at_pixel / max(at_texel, vec3(0.05)), vec3(0.25), vec3(3.0)), w);
+		slope += gs_bump3(s_pixel - s_texel) * w;
+	}
+	return factor;
+}
+#endif
+
+void fragment() {
+	vec2 uv = world_uv(world_xz);
+	float cut_rim;
+	if (land_left_out(uv, CAMERA_POSITION_WORLD, CAMERA_DIRECTION_WORLD, FRAGCOORD.xy, cut_rim)) {
+		discard;
+	}
+	vec3 normal = normalize(slope_normal);
+	vec2 class_wander = (vec2(texture(noise_map, world_xz / 47.0 + vec2(0.13, 0.71)).r, texture(noise_map, world_xz / 47.0 + vec2(0.67, 0.29)).r) - 0.5) * 14.0
+		+ (vec2(texture(noise_map, world_xz / 11.0 + vec2(0.41, 0.05)).g, texture(noise_map, world_xz / 11.0 + vec2(0.93, 0.57)).g) - 0.5) * 5.0;
+	vec3 color;
+	vec3 lit_bump;
+	float sea;
+	vec3 baked_cover;
+	land_baked(world_xz, color, lit_bump, sea, baked_cover);
+	float baked_hold = baked_cover.r;
+	vec4 near = texture(noise_map, world_xz / 29.0);
+	vec4 far = texture(noise_map, world_xz / 260.0);
+#ifdef MOUNTAIN_SURFACE
+	float live_face;
+	ms_facing(normal, live_face);
+	vec3 drawn_facing = cross(dFdx(world_at), dFdy(world_at));
+	float drawn_steep = 1.0 - abs(drawn_facing.y) / max(length(drawn_facing), 1e-7);
+	live_face = max(live_face, smoothstep(0.35, 0.6, max(1.0 - normal.y, drawn_steep)));
+	if (mountain_surface_on && (live_face > 0.001 || fwidth(live_face) > 0.0)) {
+		float country = country_on ? texture(world_country, world_uv(world_xz)).r : 0.0;
+		float mountain = smoothstep(0.3, 0.56, country + (near.g - 0.5) * 0.3 + (far.b - 0.5) * 0.24);
+		bool pictured;
+		vec3 rock_normal;
+		MountainPoint fp = mountain_rock_point(world_xz, ground, normal, mountain, 0.0, near, far, CAMERA_POSITION_WORLD, pictured,
+			rock_normal);
+		vec3 face_bump = fp.bumped;
+		vec3 face_colour = mix(color, fp.rock_colour * 0.92, fp.rock);
+		float face_snow = ground > snow_line - MS_SNOW_REACH ? mountain_snow_share(world_xz, ground, normal, fp, near, far, face_bump) : 0.0;
+		face_colour = mix(face_colour, mountain_snow_colour(world_xz, normal, fp), face_snow);
+		color = mix(color, face_colour, live_face);
+		lit_bump = normalize(mix(lit_bump, face_bump, live_face));
+		baked_hold = mix(baked_hold, cover_hold(normal, fp), live_face);
+	}
+#endif
+	float river = baked_cover.b;
+	float road_here = baked_cover.g;
+	float road_pool = sea * smoothstep(0.4, 0.8, road_here);
+	float marsh_here = smoothstep(0.2, 0.6, texture(world_classes, world_uv(world_xz + class_wander)).g);
+#ifdef GROUND_SURFACE
+	LandNear marsh_near;
+	if (land_near_at(world_xz, length(fwidth(world_xz)), marsh_near)) {
+		marsh_here = marsh_near.marsh;
+	}
+#endif
+	LandWeather weather;
+	color = land_marks(color, uv, class_wander, max(sea, river), baked_hold, road_here, weather);
+#ifdef GROUND_SURFACE
+	float near_away = length(CAMERA_POSITION_WORLD - world_at);
+	float near_share = gs_detail_share(near_away) * (1.0 - max(sea, river));
+	if (near_share > 0.001 || fwidth(near_share) > 0.0) {
+		vec3 near_slope;
+		color *= land_near_detail(world_xz, road_here, near_away, normalize(CAMERA_POSITION_WORLD - world_at), near_share, near_slope);
+		lit_bump = normalize(lit_bump + near_slope);
+	}
+#endif
+	LandLook look = land_light(color, lit_bump, max(sea, road_pool), road_pool, marsh_here, weather, cut_rim, CAMERA_POSITION_WORLD);
+	ALBEDO = to_output(look.colour);
+#ifdef LAND_LIT
+	NORMAL = normalize((VIEW_MATRIX * vec4(look.normal, 0.0)).xyz);
+	ROUGHNESS = look.rough;
+	SPECULAR = look.spec;
+#endif
+}

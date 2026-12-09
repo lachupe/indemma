@@ -800,10 +800,9 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 				and not RectIndex.delving(record):
 			record["display"] = "miniature"
 			record["display_by"] = "a small building"
-		if record["display"] == "miniature" and str(record.get("kind", "")) in ["tower", "dark tower", "dark_tower"] \
-				and span.x <= RuleSettings.of(layout).tower_cells and span.y <= RuleSettings.of(layout).tower_cells and span.z >= 3:
+		if record["display"] == "miniature" and stacked(layout, record):
 			record["display"] = "portal"
-			record["display_by"] = "a tower"
+			record["display_by"] = STACKED
 		if record["display"] == "miniature" and RectIndex.delving(record):
 			record["display"] = "portal"
 			record["display_by"] = "a delving"
@@ -928,9 +927,19 @@ static func stored_fit(layout: MapLayout, record: Dictionary, across: int, wides
 		return []
 	return [left, right, deep, free]
 
+const STACKED: String = "stacked storeys"
+
+static func stacked(layout: MapLayout, record: Dictionary) -> bool:
+	var box: Dictionary = record["box"]
+	var span: Vector3i = (box["high"] as Vector3i) - (box["low"] as Vector3i) + Vector3i.ONE
+	var cells: int = RuleSettings.of(layout).tower_cells
+	return span.x <= cells and span.y <= cells and span.z >= RuleSettings.of(layout).stacked_storeys
+
 static func place_in_own_cells(layout: MapLayout, record: Dictionary, front: Dictionary) -> bool:
 	var entry: Dictionary = record["entry"]
 	if (SpaceSchema.said_display(entry) if SpaceSchema.says_display(entry) else "miniature") != "miniature":
+		return false
+	if not SpaceSchema.says_display(entry) and stacked(layout, record):
 		return false
 	var front_room: String = str(front["room"])
 	var entrance: String = str(front["to"])

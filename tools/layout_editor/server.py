@@ -1,6 +1,7 @@
 import argparse
 import json
 import mimetypes
+import re
 import sys
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,6 +20,8 @@ from tools.layout_editor.export import (
 )
 
 EXPORT_LOCK = Lock()
+TICKET = re.compile(r"(?:MAPEDIT\.)?(\d+)")
+TICKET_RECORDS = Path("docs/tasks/backlog/mapedits")
 
 
 def draft_path(directory, name):
@@ -30,11 +33,37 @@ def draft_path(directory, name):
     return path
 
 
-def save_draft(path, document, layout_path, map_path):
+def read_tickets(document, root):
+    text = document.get("tickets", "")
+    if not isinstance(text, str):
+        raise ValueError("tickets must be a string")
+    tickets = []
+    for word in re.split(r"[\s,;]+", text.strip()):
+        if not word:
+            continue
+        match = TICKET.fullmatch(word)
+        if match is None:
+            raise ValueError("tickets must be MAPEDIT ids separated by spaces or commas")
+        ticket = f"MAPEDIT.{int(match.group(1))}"
+        if not (root / TICKET_RECORDS / f"{ticket}.md").is_file():
+            raise ValueError(f"{ticket} has no task record")
+        if ticket not in tickets:
+            tickets.append(ticket)
+    return tickets
+
+
+def save_draft(path, document, layout_path, map_path, root=Path(paths.ROOT)):
     frame = document.get("frame")
     if not isinstance(frame, dict):
         raise ValueError("frame must be an object")
     moves = read_moves(document)
+    tickets = read_tickets(document, Path(root))
+    handed_over = document.get("handed_over", False)
+    if not isinstance(handed_over, bool):
+        raise ValueError("handed_over must be true or false")
+    if handed_over and not (moves and tickets):
+        raise ValueError("a draft handed over needs at least one move and one MAPEDIT ticket")
+    saved = datetime.now(timezone.utc).isoformat(timespec="microseconds")
     baseline = draft_baseline(paths.read_json(layout_path), moves, map_seed.read_cached(map_path)) if moves else {
         "touching_exits": [], "sized_rooms": [],
     }
@@ -44,8 +73,10 @@ def save_draft(path, document, layout_path, map_path):
         "frame": frame,
         "note": text_field(document, "note"),
         "words": text_field(document, "words"),
+        "tickets": tickets,
+        "handed_over": saved if handed_over else None,
         "moves": [{"key": key, **move} for key, move in moves.items()],
-        "saved": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
+        "saved": saved,
         **baseline,
     }
     data = json.dumps(draft, allow_nan=False, indent=2) + "\n"
@@ -68,6 +99,8 @@ def list_drafts(directory):
             "open": draft["open"],
             "saved": draft["saved"],
             "moves": len(draft["moves"]),
+            "tickets": draft.get("tickets", []),
+            "handed_over": draft.get("handed_over"),
         })
     return sorted(drafts, key=lambda draft: (draft["saved"], draft["name"]), reverse=True)
 
@@ -179,7 +212,7 @@ class LayoutEditorHandler(BaseHTTPRequestHandler):
             else:
                 document = self.read_document()
                 with EXPORT_LOCK:
-                    draft = save_draft(path, document, self.server.layout_path, self.server.map_path)
+                    draft = save_draft(path, document, self.server.layout_path, self.server.map_path, self.server.root)
             self.send_json(draft)
         elif method == "POST" and route.startswith("/api/export/"):
             self.send_json(self.server.export_draft(route.removeprefix("/api/export/")))
@@ -208,11 +241,21 @@ class LayoutEditorHandler(BaseHTTPRequestHandler):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Serve the local Indemma layout editor")
-    parser.add_argument("--layout", type=Path, required=True)
+    parser.add_argument("--layout", type=Path)
+    parser.add_argument("--handed-over", action="store_true")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--drafts", type=Path)
     parser.add_argument("--bind", default="127.0.0.1")
     args = parser.parse_args(argv)
+    if args.handed_over:
+        drafts = args.drafts if args.drafts is not None else Path(paths.storage()) / "layout-drafts"
+        for draft in list_drafts(drafts):
+            if draft["handed_over"]:
+                print("%s  %s  %s  %d moves  %s" % (draft["handed_over"][:16], draft["name"], ",".join(draft["tickets"]),
+                                                  draft["moves"], draft["open"]))
+        return
+    if args.layout is None:
+        parser.error("--layout is required")
     with LayoutEditorServer(args.layout, port=args.port, drafts=args.drafts, bind=args.bind) as server:
         print(f"Layout editor at http://{args.bind}:{server.server_port}/", flush=True)
         try:

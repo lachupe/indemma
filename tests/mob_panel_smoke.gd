@@ -108,6 +108,7 @@ func run() -> void:
 	root.add_child(chars)
 	db = MobDatabase.new()
 	db.persist = false
+	db.made_for = MadeFor.new()
 	root.add_child(db)
 	check(db.load_file(path), "the test's own database is read")
 	db.listen(chars)
@@ -209,6 +210,19 @@ func run() -> void:
 	check(db.assignment("renegade uruk").is_empty() and panel.provenance.text.begins_with("Body from the name:")
 		and rows()[0] == "renegade uruk   · here, examined" and assigned == ["renegade uruk", "big orc", "renegade uruk"],
 		"Automatic gives the body back to the name: %s" % rows()[0])
+
+	var made: String = "res://assets/creatures/tripo/Grimed_Renegade_Tripo.glb"
+	db.made_for.by_mob["large, hairy spider"] = made
+	click_row(2)
+	check(panel.provenance.text == "Body made for it: Grimed_Renegade_Tripo.glb", "the panel names the model made for it: %s" % panel.provenance.text)
+	db.assign("large, hairy spider", "wolf")
+	click_row(0)
+	click_row(2)
+	check(panel.provenance.text == "Body made for it: Grimed_Renegade_Tripo.glb, the hand's archetype: wolf",
+		"and the hand's archetype beside it: %s" % panel.provenance.text)
+	db.unassign("large, hairy spider")
+	db.made_for.by_mob.erase("large, hairy spider")
+	click_row(0)
 
 	# -- Leaving, dying, arriving --
 	chars.receive("Room.Chars.Remove", 3)

@@ -28,6 +28,7 @@ const LOOK: StringName = &"mouth_look"
 ## How high a face must rise behind a dressed model (DRESSED) for ModelFooting.inset() to set it in: its own rock (ROCK)
 ## makes up the rest.
 const HOLD: float = 3.0
+const BANK_ARROW: float = 2.4
 ## The sides of a way, in Grid.OFFSETS' order.
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 
@@ -420,6 +421,10 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 			icon.earthen = true
 		_:
 			icon.build_inset(look, str(icon.get_meta(MOUTH)) != "hump", crawl_of(catalogue, record, way), hand_frame(icon, frame_of(catalogue, record, way)))
+	if catalogue != null and EntranceModels.way_of(catalogue, record, way).has(BankMouth.SILL):
+		var arrow: Label3D = MapRoomView.way_arrow("up")
+		arrow.position = Vector3(0.0, float(mouth["sill"]) + BANK_ARROW, 0.0)
+		icon.add_child(arrow)
 	if not str(icon.get_meta(HAND_MOUTH, "")).is_empty() and not icon.has_meta("model"):
 		push_warning("CaveMouth: the mouth model %s a hand gave space %s is not drawn in its look %s" % [icon.get_meta(HAND_MOUTH), icon.space, mouth["look"]])
 
