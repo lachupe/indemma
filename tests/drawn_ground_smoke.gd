@@ -44,11 +44,6 @@ func run() -> void:
 	print("drawn_ground_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-func check(condition: bool, message: String) -> void:
-	if not condition:
-		failed = true
-	super.check(condition, message)
-
 func stand_shells(catalogue: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	for space: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space)
