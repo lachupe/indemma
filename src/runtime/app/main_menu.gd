@@ -52,8 +52,6 @@ func release() -> void:
 ## The room's exits as the minimap's Go through lists them, [label, Callable] pairs: kept here, and asked for
 ## each time the menu opens (MenuRegistry.add_provider()).
 var exit_entries: Array[Array] = []
-## The key preset's name (a shipped bind file, InputBindings.PRESETS), as the user settings gave it (load_keys()).
-var key_preset: String = "indemma"
 ## The character MUME last named (keys_follow()), "" when the played profile's keys stand; and what
 ## was last said of the layers, so that it is said once.
 var _keys_seen: String = ""
@@ -522,27 +520,21 @@ func open_map_requests() -> void:
 func open_settings(tab: String) -> void:
 	settings.open(tab)
 
-## The keys' section of the user settings (Settings, section "keys"): the key preset. The keys themselves are the bind
-## files (InputBindings: the shipped default and preset files, then the Core and Character profiles' bindings.txt).
 func key_settings() -> Dictionary:
-	return {"key_preset": ports.ui.hud.bindings.preset}
+	return {}
 
-## Takes the key preset back (missing: the shipped one) and lays the keys.
 func load_keys(kept: Dictionary) -> void:
-	key_preset = str(kept.get("key_preset", "indemma"))
 	load_key_layers()
+	commands.take_preset(str(kept.get("key_preset", "")))
 
-## Lays every Binding for who is played (InputBindings): the shipped default and preset files, the Core profile's
-## bindings and the Character profile's, read from their files now (CommandRunner.lay_bindings()). Says in the Info
-## tab what was refused and what a later layer took, when that changed; the help window's text follows.
 func load_key_layers() -> void:
 	var chosen: Dictionary = key_profile()
 	commands.load_rules("" if chosen.is_empty() else plays_of(chosen))
-	var refused: PackedStringArray = commands.lay_bindings(key_preset)
+	var refused: PackedStringArray = commands.lay_bindings()
 	var lines: PackedStringArray = []
 	lines.append_array(refused)
 	for entry: Dictionary in ports.ui.hud.bindings.taken():
-		if not str(entry["layer"]).begins_with("preset") and str(entry["layer"]) != "default":
+		if str(entry["layer"]) != "system":
 			lines.append("%s: %s, was %s (%s)" % [entry["input"], entry["by"], entry["from"], entry["layer"]])
 	# The keys of a character whose profile is not the one played: only the keys follow it.
 	var played: String = str(ports.session.profile().get("name", ""))

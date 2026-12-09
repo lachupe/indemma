@@ -395,7 +395,7 @@ func _enter_tree() -> void:
 static func action_of(key: String) -> StringName:
 	return StringName("order." + key)
 
-## The command line a key binds to give an order, as data/profiles/default/bindings.txt writes it.
+## The command line a key binds to give an order, as data/config/system/keys.txt writes it.
 static func command_line(key: String) -> String:
 	for order: Dictionary in ORDERS:
 		if str(order["key"]) == key:

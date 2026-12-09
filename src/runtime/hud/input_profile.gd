@@ -1,104 +1,41 @@
 class_name InputProfile
 extends RefCounted
 
-# One layer of the player's input rules: the Core profile, shared by every character, or a Character profile over it,
-# whose entries win (CONTEXT.md; the user's design of 2026-10-15). Aliases, bindings and the starting values of
-# variables, each kept as plain text in Godot's user folder, one Client command a line, so that a file can be written
-# by hand, imported or exported as it is:
-#
-#     aliases.txt    #alias tt=tell $target $0
-#     bindings.txt   #bind F5=kill $target        #bind text:Escape=#leave        #bind Mouse 4=      (unbound)
-#     vars.txt       #var pack=backpack
-#     buttons.txt    #button Flee=f        #button Wield={we;say ready}
-#     actions.txt    #action >unlocks ^&3 unlocks the $1.={#var tmpdoor=$1}      #action >-fount ^There is a fountain here=drink water
-#                    #gag ^You are hungry.        (a line kept out of the Log: an action of its own, ActionPattern's syntax)
-#
-#                    #button |rings       (a section starts: a thin rule)
-#                    #button -icon flee Flee=f    (with an icon: AliasButtons.ICONS; a line without -icon reads as ever)
-#
-# The buttons (FEAT.46) are the alias row in the stats corner (AliasButtons): a short label and the Command a click
-# runs, in the order they stand, which is the file's order (not sorted); a label "|name" starts a section and has no
-# Command. A Character profile with buttons of its own shows those alone; the Core's are the fallback.
-# A Character profile's files stand beside them: aliases-<name>.txt and so on, the name in small letters. A line that
-# begins with "# " (or is only "#") is a comment; blank lines are skipped.
-#
-# The actions (FEAT.368) are kept in the file's order, which is the order they are tried in; `>-label` is one switched
-# off (`#action -label`), `>label` and `>+label` one that is on. A Character profile's action of the same label (or,
-# unlabelled, the same pattern) stands in place of the Core's. The Gags of before (gags.txt) are `#gag` lines here since
-# FEAT.368 (RulesMigration).
-#
-# Any file, of a profile or an include file, may hold `#include NAME` (FEAT.394, ADR 0159): the include file NAME
-# (ConfigIncludes: the player's include/NAME.txt, else the shipped data/profiles/include/NAME.txt) is laid just under the
-# layer that names it, so the includer's own entries win. A layer keeps its include lines, each in the file it stood in,
-# and writes them back first; an include file is read here as one mixed file (kind "file") and never written.
-
 const KINDS: Array[String] = ["aliases", "bindings", "vars", "buttons", "actions"]
-## The longest label of an alias button.
+const KIND_OF_VERB: Dictionary[String, String] = {"alias": "aliases", "bind": "bindings", "list": "bindings", "var": "vars",
+	"button": "buttons", "action": "actions"}
+const KIND_TITLES: Dictionary[String, String] = {"aliases": "Aliases", "bindings": "Keys and clicks", "vars": "Variables",
+	"buttons": "Buttons", "actions": "Actions and gags"}
 const LABEL_LETTERS: int = 16
 const ROOT: String = "user://"
-## Per-class starter files (the user, 2026-10-30: "gather basic settings into class settings for deployment"): a folder
-## per class id (races.json) holding aliases.txt, bindings.txt, buttons.txt and vars.txt in the files' own format.
-## They are copied once into a new profile's own files (seed_class); nothing reads them while playing.
-const CLASS_STARTERS: String = "res://data/profiles/classes"
+const ADDED_HEADING: String = "# Added in the editor"
 
-## "core", or "character:<Name>".
 var name: String = "core"
-## The character, "" for the Core profile.
 var character: String = ""
 var aliases: Dictionary[String, String] = {}
-## InputBindings.key_of() -> command; "" is an input this layer leaves unbound.
 var bindings: Dictionary[String, String] = {}
 var vars: Dictionary[String, String] = {}
-## `#list NAME=options` (FEAT.478): name -> the options as written; slice 2's `#cycle` reads them. Kept with the bindings.
 var lists: Dictionary[String, String] = {}
-## Label -> Command, in the order the buttons stand.
 var buttons: Dictionary[String, String] = {}
-## Label -> the icon its button shows (an AliasButtons.ICONS name); a button with none is not here.
 var button_icons: Dictionary[String, String] = {}
-## The actions in the order they are tried: action_key() -> {label ("" for none), pattern, commands, on, gag}.
 var actions: Dictionary[String, Dictionary] = {}
-## The include files this layer names, in order: NAME -> the kind of the file the line stands in ("file" for an
-## include file's one file).
-var includes: Dictionary[String, String] = {}
-## An include file's: the layer that named it, through any include files between ("core", "character:Schu",
-## "default"); "" for a profile.
+var includes: Dictionary[String, int] = {}
+var lines: Dictionary[String, int] = {}
 var under: String = ""
-## An include file's path, as read.
 var path: String = ""
+var taken_key: String = ""
 
 func _init(of_character: String = "") -> void:
 	character = of_character
 	name = "core" if character.is_empty() else "character:" + character
+	if not character.is_empty():
+		includes[ConfigTree.CORE] = 0
 
 static func slug(text: String) -> String:
 	var out: String = ""
 	for c: String in text.to_lower():
 		out += c if (c >= "a" and c <= "z") or (c >= "0" and c <= "9") or c == "-" or c == "_" else "_"
 	return out
-
-## The file of one kind of this layer under `root`.
-func path_of(kind: String, root: String = ROOT) -> String:
-	return root.path_join(kind + (".txt" if character.is_empty() else "-%s.txt" % slug(character)))
-
-## Copies the starter files of class `class_id` into the Character profile of `to_character` under `root`: for each of
-## `kinds` the class has a file for, and the character has none yet (an existing file is never overwritten). A class
-## with no starter folder gives nothing. The files written.
-static func seed_class(class_id: String, to_character: String, root: String = ROOT, kinds: Array[String] = KINDS, starters: String = CLASS_STARTERS) -> PackedStringArray:
-	var written: PackedStringArray = []
-	if class_id.is_empty() or to_character.is_empty() or slug(class_id) != class_id or ScriptRun.refuses(root, "InputProfile"):
-		return written
-	var target := InputProfile.new(to_character)
-	for kind: String in kinds:
-		var from: String = starters.path_join(class_id).path_join(kind + ".txt")
-		var into: String = target.path_of(kind, root)
-		if not FileAccess.file_exists(from) or FileAccess.file_exists(into):
-			continue
-		if not DirAccess.dir_exists_absolute(root):
-			DirAccess.make_dir_recursive_absolute(root)
-		if AtomicFile.write_text(into, FileAccess.get_file_as_string(from)) != OK:
-			continue
-		written.append(into)
-	return written
 
 func is_empty() -> bool:
 	return aliases.is_empty() and bindings.is_empty() and vars.is_empty() and buttons.is_empty() and actions.is_empty()
@@ -112,70 +49,55 @@ func clear() -> void:
 	button_icons.clear()
 	actions.clear()
 	includes.clear()
+	lines.clear()
 
-## Reads the three files; what could not be read or understood, one line each with file and line number. A file
-## that is missing is no error. Nothing changes when a file is unreadable (the last good rules stand).
-func load_from(root: String = ROOT) -> PackedStringArray:
-	var errors: PackedStringArray = []
-	var fresh := InputProfile.new(character)
-	for kind: String in KINDS:
-		var path: String = path_of(kind, root)
-		if not FileAccess.file_exists(path):
-			continue
-		var file := FileAccess.open(path, FileAccess.READ)
-		if file == null:
-			errors.append("%s: cannot be read (%s)" % [path, error_string(FileAccess.get_open_error())])
-			return errors
-		errors.append_array(fresh.read_text(file.get_as_text(), path, kind))
-	aliases = fresh.aliases
-	bindings = fresh.bindings
-	vars = fresh.vars
-	buttons = fresh.buttons
-	button_icons = fresh.button_icons
-	actions = fresh.actions
-	includes = fresh.includes
-	return errors
+func take(other: InputProfile) -> void:
+	aliases = other.aliases
+	bindings = other.bindings
+	vars = other.vars
+	lists = other.lists
+	buttons = other.buttons
+	button_icons = other.button_icons
+	actions = other.actions
+	includes = other.includes
+	lines = other.lines
 
-## Writes the three files (a kind with no entries leaves an empty file, so that a deletion holds). Returns the errors.
-func save_to(root: String = ROOT) -> PackedStringArray:
-	var errors: PackedStringArray = []
-	if ScriptRun.refuses(root, "InputProfile"):
-		return PackedStringArray(["%s: a script run may not write the player's rules (FIX.697)" % root])
-	if not DirAccess.dir_exists_absolute(root):
-		DirAccess.make_dir_recursive_absolute(root)
-	for kind: String in KINDS:
-		var path: String = path_of(kind, root)
-		var written: Error = AtomicFile.write_text(path, text_of(kind))
-		if written != OK:
-			errors.append("%s: cannot be written (%s)" % [path, error_string(written)])
-	return errors
+static func is_comment(line: String) -> bool:
+	return line.is_empty() or line == "#" or line.begins_with("# ")
 
-## Takes in the definition lines of a text (#alias, #bind, #var, #button, #action, #gag); others are refused, one line each, "source:N: why".
-## `kind`: the file's, where its `#include` lines are kept.
-func read_text(text: String, source: String = "", kind: String = "file") -> PackedStringArray:
+func read_text(text: String, source: String = "") -> PackedStringArray:
 	var errors: PackedStringArray = []
 	var number: int = 0
 	for raw: String in text.split("\n"):
 		number += 1
 		var line: String = raw.strip_edges()
-		if line.is_empty() or line == "#" or line.begins_with("# "):
+		if is_comment(line):
 			continue
-		var why: String = include(line, kind) if line.begins_with("#include ") or line == "#include" else define(line)
+		var why: String = take_line(line)
 		if not why.is_empty():
 			errors.append("%s:%d: %s" % [source, number, why])
+		elif taken_key.begins_with("include|"):
+			if includes[taken_key.trim_prefix("include|")] <= 0:
+				includes[taken_key.trim_prefix("include|")] = number
+		else:
+			lines[taken_key] = number
 	return errors
 
-## An `#include NAME` line into this layer, kept in `kind`'s file: "" when taken, else why not.
-func include(line: String, kind: String = "file") -> String:
-	var name: String = line.trim_prefix("#include").strip_edges()
-	if not ConfigIncludes.valid(name):
+func take_line(line: String) -> String:
+	taken_key = ""
+	return include(line) if line.begins_with("#include ") or line == "#include" else define(line)
+
+func include(line: String) -> String:
+	var named: String = line.trim_prefix("#include").strip_edges()
+	if not ConfigTree.valid(named):
 		return "#include wants the name of an include file (small letters, digits, - and _): %s" % line
-	if not includes.has(name):
-		includes[name] = kind
+	if not includes.has(named):
+		includes[named] = -1
+	taken_key = "include|" + named
 	return ""
 
-## One definition line into this layer: "" when taken, else why not.
 func define(line: String) -> String:
+	taken_key = ""
 	var parts: Array[String] = CommandEngine.split_client(line)
 	if parts.is_empty():
 		return "not a client command: %s" % line
@@ -184,6 +106,7 @@ func define(line: String) -> String:
 		if action.has("error"):
 			return str(action["error"])
 		actions[action_key(action)] = action
+		taken_key = "action|" + action_key(action)
 		return ""
 	var icon: String = ""
 	if parts[0] == "button":
@@ -196,15 +119,17 @@ func define(line: String) -> String:
 			if assignment.size() < 2 or not CommandEngine.valid_name(assignment[0]):
 				return "#alias wants name=commands"
 			aliases[assignment[0]] = assignment[1]
+			taken_key = "alias|" + assignment[0]
 		"var":
 			if assignment.size() < 2 or not CommandEngine.valid_name(assignment[0]):
 				return "#var wants name=value"
 			vars[assignment[0]] = assignment[1]
+			taken_key = "var|" + assignment[0]
 		"list":
-			# FEAT.478 slice 2 gives a list its use (`#cycle`); kept now so that the line is not refused.
 			if assignment.size() < 2 or not CommandEngine.valid_name(assignment[0].strip_edges()):
 				return "#list wants name=option, option ..."
 			lists[assignment[0].strip_edges()] = assignment[1].strip_edges()
+			taken_key = "list|" + assignment[0].strip_edges()
 		"bind":
 			if assignment.size() < 2:
 				return "#bind wants input=command"
@@ -212,6 +137,7 @@ func define(line: String) -> String:
 			if key.is_empty():
 				return "%s is not a key, a mouse button or a click" % assignment[0]
 			bindings[key] = assignment[1]
+			taken_key = "bind|" + key
 		"button":
 			if is_section(assignment[0]) and valid_label(assignment[0]):
 				buttons[assignment[0]] = ""
@@ -221,62 +147,208 @@ func define(line: String) -> String:
 				buttons[assignment[0]] = assignment[1]
 				if not icon.is_empty() and icon != NO_ICON:
 					button_icons[assignment[0]] = icon
+			taken_key = "button|" + assignment[0]
 		_:
 			return "#%s does not belong in a rules file" % parts[0]
 	return ""
 
-## The lines of one kind, sorted, as the files keep them; its `#include` lines first, in their order.
-func text_of(kind: String) -> String:
-	var head: String = ""
+func keys() -> PackedStringArray:
+	var out: PackedStringArray = []
 	for named: String in includes:
-		if includes[named] == kind or (kind == "aliases" and includes[named] not in KINDS):
-			head += "#include %s\n" % named
-	return head + _entries_text(kind)
+		out.append("include|" + named)
+	for alias: String in aliases:
+		out.append("alias|" + alias)
+	for key: String in bindings:
+		out.append("bind|" + key)
+	for named: String in lists:
+		out.append("list|" + named)
+	for variable: String in vars:
+		out.append("var|" + variable)
+	for label: String in buttons:
+		out.append("button|" + label)
+	for key: String in actions:
+		out.append("action|" + key)
+	return out
 
-func _entries_text(kind: String) -> String:
-	var lines: PackedStringArray = []
-	match kind:
-		"aliases":
-			for alias: String in aliases:
-				lines.append("#alias %s=%s" % [alias, aliases[alias]])
-		"vars":
-			for variable: String in vars:
-				lines.append("#var %s=%s" % [variable, vars[variable]])
-		"bindings":
-			for key: String in bindings:
-				lines.append("#bind %s=%s" % [InputBindings.shown_key(key), bindings[key]])
-			for named: String in lists:
-				lines.append("#list %s=%s" % [named, lists[named]])
-		"actions":
-			for key: String in actions:
-				lines.append(action_line(actions[key]))
-			return "\n".join(lines) + ("\n" if not lines.is_empty() else "")
-		"buttons":
-			# In their order, braced so that a `;` stays the button's.
-			for label: String in buttons:
-				var icon: String = "-icon %s " % button_icons[label] if button_icons.has(label) and not is_section(label) else ""
-				lines.append("#button %s" % label if is_section(label) else "#button %s%s={%s}" % [icon, label, buttons[label]])
-			return "\n".join(lines) + ("\n" if not lines.is_empty() else "")
-	lines.sort()
-	return "\n".join(lines) + ("\n" if not lines.is_empty() else "")
+func _held(key: String) -> Dictionary:
+	match key.get_slice("|", 0):
+		"include": return includes
+		"alias": return aliases
+		"bind": return bindings
+		"list": return lists
+		"var": return vars
+		"button": return buttons
+		"action": return actions
+	return {}
 
-## Everything as one text, for Export: the five kinds under a comment each.
+func has_line(key: String) -> bool:
+	return _held(key).has(key.substr(key.find("|") + 1))
+
+func line_of(key: String) -> String:
+	var id: String = key.substr(key.find("|") + 1)
+	match key.get_slice("|", 0):
+		"include":
+			return "#include %s" % id
+		"alias":
+			return "#alias %s=%s" % [id, aliases[id]]
+		"bind":
+			return "#bind %s=%s" % [InputBindings.shown_key(id), bindings[id]]
+		"list":
+			return "#list %s=%s" % [id, lists[id]]
+		"var":
+			return "#var %s=%s" % [id, vars[id]]
+		"button":
+			if is_section(id):
+				return "#button %s" % id
+			return "#button %s%s={%s}" % ["-icon %s " % button_icons[id] if button_icons.has(id) else "", id, buttons[id]]
+		"action":
+			return action_line(actions[id])
+	return ""
+
+static func kind_of_key(key: String) -> String:
+	return str(KIND_OF_VERB.get(key.get_slice("|", 0), ""))
+
+func keys_before(line: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for key: String in lines:
+		if lines[key] < line and has_line(key):
+			out.append(key)
+	return out
+
+func only(wanted: PackedStringArray) -> InputProfile:
+	var made := InputProfile.new()
+	made.name = name
+	made.under = under
+	made.path = path
+	for key: String in wanted:
+		if not has_line(key):
+			continue
+		var id: String = key.substr(key.find("|") + 1)
+		made._held(key)[id] = _held(key)[id]
+		if key.begins_with("button|") and button_icons.has(id):
+			made.button_icons[id] = button_icons[id]
+	return made if not made.keys().is_empty() else null
+
+func written_over(text: String) -> String:
+	var rows: PackedStringArray = text.split("\n")
+	if rows[rows.size() - 1].is_empty():
+		rows.remove_at(rows.size() - 1)
+	var row_keys: Array[String] = []
+	var same: Array[bool] = []
+	var last: Dictionary[String, int] = {}
+	for n: int in range(rows.size()):
+		var line: String = rows[n].strip_edges()
+		var scratch := InputProfile.new()
+		var key: String = ""
+		if not is_comment(line) and scratch.take_line(line).is_empty():
+			key = scratch.taken_key
+			last[key] = n
+		row_keys.append(key)
+		same.append(not key.is_empty() and has_line(key) and scratch.line_of(key) == line_of(key))
+	var out: PackedStringArray = []
+	var out_keys: Array[String] = []
+	for n: int in range(rows.size()):
+		var key: String = row_keys[n]
+		if not key.is_empty() and not has_line(key):
+			continue
+		var live: bool = not key.is_empty() and last[key] == n
+		out.append(line_of(key) if live and not same[n] else rows[n])
+		out_keys.append(key if live else "")
+	_order_buttons(out, out_keys)
+	var fresh: PackedStringArray = []
+	var named: PackedStringArray = []
+	for key: String in keys():
+		if not last.has(key):
+			(named if key.begins_with("include|") else fresh).append(line_of(key))
+	var at: int = _include_place(out, out_keys)
+	for n: int in range(named.size()):
+		out.insert(at + n, named[n])
+	if not fresh.is_empty():
+		var heading: int = out.find(ADDED_HEADING)
+		if heading < 0:
+			if not out.is_empty() and not out[out.size() - 1].strip_edges().is_empty():
+				out.append("")
+			out.append(ADDED_HEADING)
+			heading = out.size() - 1
+		var end: int = heading + 1
+		while end < out.size() and not is_comment(out[end].strip_edges()):
+			end += 1
+		for n: int in range(fresh.size()):
+			out.insert(end + n, fresh[n])
+	return "\n".join(out) + ("\n" if not out.is_empty() else "")
+
+func _order_buttons(out: PackedStringArray, out_keys: Array[String]) -> void:
+	var slots: Array[int] = []
+	var texts: Dictionary[String, String] = {}
+	for n: int in range(out.size()):
+		if out_keys[n].begins_with("button|"):
+			slots.append(n)
+			texts[out_keys[n]] = out[n]
+	var wanted: Array[String] = []
+	for label: String in buttons:
+		if texts.has("button|" + label):
+			wanted.append("button|" + label)
+	for n: int in range(slots.size()):
+		out[slots[n]] = texts[wanted[n]]
+		out_keys[slots[n]] = wanted[n]
+
+static func _include_place(out: PackedStringArray, out_keys: Array[String]) -> int:
+	var at: int = 0
+	var found: bool = false
+	for n: int in range(out.size()):
+		if out_keys[n].begins_with("include|"):
+			at = n + 1
+			found = true
+	if found:
+		return at
+	while at < out.size() and out[at].strip_edges() != "" and is_comment(out[at].strip_edges()):
+		at += 1
+	return at
+
+func note_lines(text: String) -> void:
+	var read := InputProfile.new()
+	read.clear()
+	read.read_text(text)
+	lines = read.lines
+	for named: String in includes:
+		includes[named] = int(read.includes.get(named, -1))
+
+static func only_kinds(text: String, kinds: Array[String]) -> String:
+	var out: PackedStringArray = []
+	for raw: String in text.split("\n"):
+		var line: String = raw.strip_edges()
+		var scratch := InputProfile.new()
+		if is_comment(line) or not scratch.take_line(line).is_empty():
+			out.append(raw)
+		elif scratch.taken_key == "include|" + ConfigTree.CORE:
+			continue
+		elif scratch.taken_key.begins_with("include|") or kind_of_key(scratch.taken_key) in kinds:
+			out.append(raw)
+	return "\n".join(out)
+
+func text_of(kind: String) -> String:
+	var out: PackedStringArray = []
+	for key: String in keys():
+		if kind_of_key(key) == kind:
+			out.append(line_of(key))
+	if kind not in ["buttons", "actions"]:
+		out.sort()
+	return "\n".join(out) + ("\n" if not out.is_empty() else "")
+
 func all_text() -> String:
-	return "# Indemma rules: %s\n# aliases\n%s# bindings\n%s# variables\n%s# buttons\n%s# actions\n%s" % [name, text_of("aliases"), text_of("bindings"),
-		text_of("vars"), text_of("buttons"), text_of("actions")]
+	var out: String = "# Indemma rules: %s\n" % name
+	for named: String in includes:
+		out += "#include %s\n" % named
+	for kind: String in KINDS:
+		out += "# %s\n%s" % [KIND_TITLES[kind], text_of(kind)]
+	return out
 
-# -- Actions (FEAT.368) ----------------------------------------------------------------------------------------------
-
-## An action's key in `actions`: ">label" for a labelled one, "gag PATTERN" for an unlabelled Gag, the pattern itself
-## otherwise (powwow names an unlabelled action by its pattern).
 static func action_key(action: Dictionary) -> String:
 	var label: String = str(action.get("label", ""))
 	if not label.is_empty():
 		return ">" + label
 	return ("gag " if bool(action.get("gag", false)) else "") + str(action.get("pattern", ""))
 
-## `#action`'s arguments, `[>[+|-]label] PATTERN={COMMANDS}`, as an action; {error} where they are none. The pattern
-## ends at the first `=` not escaped (`\=`); the commands lose their enclosing braces.
 static func parse_action(args: String) -> Dictionary:
 	var text: String = args.strip_edges()
 	var head: Array = label_of(text)
@@ -294,7 +366,6 @@ static func parse_action(args: String) -> Dictionary:
 	return {"label": label["label"], "pattern": pattern, "commands": CommandEngine.unbrace(text.substr(equals + 1).strip_edges()),
 		"on": label["on"], "gag": false}
 
-## `#gag`'s arguments, `[>[+|-]label] PATTERN`, as an action that keeps a matching line out of the Log.
 static func parse_gag(args: String) -> Dictionary:
 	var head: Array = label_of(args.strip_edges())
 	if head.size() > 2:
@@ -306,8 +377,6 @@ static func parse_gag(args: String) -> Dictionary:
 	var label: Dictionary = head[0]
 	return {"label": label["label"], "pattern": pattern, "commands": "", "on": label["on"], "gag": true}
 
-## A leading `>label`, `>+label` or `>-label` taken off: [{label, on}, the rest], a third entry the error where the
-## label is no name.
 static func label_of(text: String) -> Array:
 	if not text.begins_with(">"):
 		return [{"label": "", "on": true}, text]
@@ -320,7 +389,6 @@ static func label_of(text: String) -> Array:
 		return [{"label": word, "on": on}, rest, "%s is no label (letters, digits, _ . -)" % word]
 	return [{"label": word, "on": on}, rest]
 
-## The first `=` of `text` that no `\` escapes, -1 for none.
 static func unescaped_equals(text: String) -> int:
 	var at: int = 0
 	while at < text.length():
@@ -332,7 +400,6 @@ static func unescaped_equals(text: String) -> int:
 		at += 1
 	return -1
 
-## The line a file keeps for an action.
 static func action_line(action: Dictionary) -> String:
 	var label: String = str(action.get("label", ""))
 	var head: String = "" if label.is_empty() else ">%s%s " % ["" if bool(action.get("on", true)) else "-", label]
@@ -340,18 +407,13 @@ static func action_line(action: Dictionary) -> String:
 		return "#gag %s%s" % [head, action["pattern"]]
 	return "#action %s%s={%s}" % [head, str(action["pattern"]).replace("=", "\\="), action["commands"]]
 
-## A button's label: some text, no "=", braces or ";", at most LABEL_LETTERS long.
 static func valid_label(text: String) -> bool:
 	var label: String = text.strip_edges()
 	return not label.is_empty() and label.length() <= LABEL_LETTERS and label == text \
 		and not ("=" in label or "{" in label or "}" in label or ";" in label)
 
-## The word that takes a button's icon away (`#button -icon none label=command`).
 const NO_ICON: String = "none"
 
-## A button's text with its icon option taken off the front: [icon, the rest]; ["", text] where there is none. The
-## option is `-icon NAME`, before the label (`#button -char -icon flee Flee=f`), so that a line without it reads as
-## it always did.
 static func split_icon(text: String) -> Array[String]:
 	var rest: String = text.strip_edges()
 	if not rest.begins_with("-icon "):
@@ -362,11 +424,9 @@ static func split_icon(text: String) -> Array[String]:
 		return [rest, ""]
 	return [rest.substr(0, space), rest.substr(space + 1).strip_edges()]
 
-## Whether a button's label starts a section: "|rings".
 static func is_section(label: String) -> bool:
 	return label.begins_with("|")
 
-## Moves a button one place (-1 left, 1 right) within this layer; false where it cannot go.
 func move_button(label: String, by: int) -> bool:
 	var order: Array = buttons.keys()
 	var at: int = order.find(label)

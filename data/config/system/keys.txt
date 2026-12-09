@@ -1,7 +1,6 @@
-# The shipped bindings (FEAT.365; docs/tasks/client-language/spec.md). Every key, click and menu entry runs a
-# command line; a word without # goes to MUME, a #command is the client's. The chosen preset
-# (data/profiles/presets/) is laid over this file, then the Core and the Character profile. Every key the game
-# reacts to is here, and each can be rebound (FEAT.478).
+# The shipped keys (docs/tasks/client-language/spec.md). Every key, click and menu entry runs a command line; a word
+# without # goes to MUME, a #command is the client's. This file is the system level: always read, under the player's
+# core.txt and the character's file, which win. Every key the game reacts to is here, and each can be rebound.
 #
 # When a key runs (FEAT.478): on press, unless a bound combo (W+E) names the key; then on release, and the combo once
 # all its keys are up. An event word overrides it: press:KEY, release:KEY, hold:KEY (on press, and the command is told

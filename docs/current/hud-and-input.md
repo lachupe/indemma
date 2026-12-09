@@ -29,7 +29,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/target_bar.gd`, `action_buttons.gd`, `action_bar.gd`, `variables_line.gd`, `door_row.gd`, `order_bar.gd` | The action block bottom middle: fight line, twelve cells and commands row, selected variables, doors, followers' orders |
 | `src/runtime/hud/smart_panel.gd`, `quick_strip.gd`, `action_notice.gd` | Quick actions (ranking, press, arming) and the strip under the minimap; why a press sent nothing |
 | `src/runtime/hud/status_corner.gd`, `effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `system_buttons.gd`, `mode_letters.gd` | Lower right: the one container (`StatusCorner`), the troubles' column, change notices, OB/DB/PB, mood/effort/alertness, the system buttons; the mode flags shown in the command row |
-| `src/runtime/hud/input_bindings.gd`, `config_includes.gd`, `rules_migration.gd`, `fight_keys.gd`, `group_calls.gd`, `key_hints.gd`, `key_presses.gd`, `held_keys.gd`; `data/profiles/default/`, `data/profiles/presets/`, `data/profiles/include/` | The one resolver of keys and clicks, the shipped bind files, the one-time rewrite of old `#do` lines, the cells, the calls, the Alt-held hints, when a key runs and what is held (FEAT.478) |
+| `src/runtime/hud/input_bindings.gd`, `config_tree.gd`, `config_move.gd`, `rules_migration.gd`, `fight_keys.gd`, `group_calls.gd`, `key_hints.gd`, `key_presses.gd`, `held_keys.gd`; `data/config/system/`, `data/config/templates/` | The one resolver of keys and clicks, the one resolver of which config files a character reads (`ConfigTree`), the shipped config files, the one-time move of the flat files and rewrite of old `#do` lines, the cells, the calls, the Alt-held hints, when a key runs and what is held (FEAT.478) |
 | `src/runtime/hud/input_bindings.gd`, `input_profile.gd`, `command_engine.gd`, `prompt_field.gd`, `keys_dialog.gd` | Inputs and contexts, Core/Character profile files, the Command language, the Prompted field, Keys and aliases window |
 | `src/runtime/hud/dialog_stack.gd`, `sheet_host.gd` | The open dialogs, top-most last (Close dialog); the one sheet holding the character's windows as tabs |
 | `src/runtime/hud/start_screen.gd`, `offline_screen.gd`, `login_dialog.gd`, `account_screen.gd`, `profile_screen.gd`, `discovery_section.gd`, `avatar_picker.gd`, `log_off_dialog.gd` | Start window, offline profile list, MUME login window, character select, profile create/edit, Log off |
@@ -46,7 +46,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/profile/profile_store.gd`, `profile_knowledge.gd`, `profile_group_frames.gd`, `profile_xp_floors.gd` | Profile folders, map progress, group-frame choices, experience floors |
 | `data/keys/classes/*.json`, `data/keys/characters/*.json` | Shipped class and character key layers (seeds) |
 | `data/ui/smart_panel.json`, `data/ui/skills.json` | Quick-action ranking; skill preference order |
-| `user://map-loader.json` | Client settings (below); `user://profiles/`, `user://aliases.txt`, `user://bindings.txt` etc. are the player's |
+| `user://map-loader.json` | Client settings (below); `user://profiles/`, `user://config/core.txt`, `user://config/characters/NAME.txt` etc. are the player's |
 
 ## HUD regions
 
@@ -144,32 +144,50 @@ answers `command_for(context, event)`, `pad_command()` (the play keypad keys, re
 before alias expansion: a key bound to an alias shows on no menu entry) and `entries()` (the keys window's list). It
 knows no command; it asks the registry which group a command's first word is in.
 
-Layers, lowest first, each `#bind [context:]INPUT=COMMAND` lines (InputProfile's format); since FEAT.394 (ADR 0159) the
-same stack answers aliases, variables, actions and buttons too (`CommandEngine.layers()`):
+The config files (FEAT.575, ADR 0302, 0304, 0305; `ConfigTree`, the one owner of which files a character reads and in
+what order, fact `client.config_layers`). Three levels, later wins: **system < core < character**. The same order
+answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers()`).
 
-    default (data/profiles/default/: the shipped core)  <  preset  <  Core's includes  <  Core  <  Character's includes  <  Character
+- **System** is shipped in the pack, `data/config/system/*.txt` (`keys.txt`, `aliases.txt`: door aliases by direction,
+  `gt`, `x`), always read, named by no line.
+- **A character's file is the root** of what is read for that character: `config/characters/NAME.txt` under the user
+  folder (NAME is `ProfileStore.plays_of()`, in small letters). It holds `#include core` and the character's own lines.
+  A character with no file yet reads as a file holding `#include core` alone; with no character, `config/core.txt` is
+  the root.
+- **An included file is laid where its `#include` stands**: the lines after it win over it, the lines before it lose
+  to it. `#include core` is `config/core.txt`; any other NAME is the player's `config/include/NAME.txt`, else the
+  shipped `data/config/system/include/NAME.txt` (`keys-classic`: the user's powwow F keys, `keys-f3-target`). A file is
+  read once, where first named; a cycle, a missing file or a bad line is a notice (Info tab), never a stop. `#include`
+  alone lists the files read, lowest first, and `#help`'s Rules page ends with them.
+- **One file holds every kind of line** (`#alias`, `#bind`, `#list`, `#var`, `#button`, `#action`, `#gag`, `#include`),
+  in sections under comment headings. When the client writes a line back (a console verb, the Keys and aliases window,
+  `#import`), `InputProfile.written_over()` keeps the file's comments, blank lines and order: a changed line is changed
+  where it stands, a removed one goes, a new one is appended to a last section `# Added in the editor` (a new
+  `#include` with the file's other includes). Only `core.txt` and a character's file are written; an include file and
+  the shipped files are read only, and a change to one of their lines goes into the file above.
+- **Templates** are shipped, `data/config/templates/core.txt` and `templates/characters/<class>.txt` (mage, healer,
+  warrior, scout, ranger), and are copied, never read while playing: a new character (`ConfigTree.start_character()`,
+  from the profile screen) copies `templates/core.txt` to `config/core.txt` where the player has none and writes
+  `config/characters/NAME.txt` as `#include core` plus the class's template (or, started from another profile, that
+  character's lines of the ticked groups). A file that is there is never written over.
+- **The mirror**: `config/system/` and `config/templates/` under the user folder are copies of the shipped files, each
+  under a header saying an edit there is lost. `ConfigTree.mirror()` writes them when they differ from the release;
+  the game never reads them.
+- **The one move** (`ConfigMove`, marker `rules-migrated-feat575`): the flat files of before (`aliases.txt`,
+  `bindings.txt`, `vars.txt`, `buttons.txt`, `actions.txt`, their `-<name>` twins, `include/`) are moved once into the
+  tree, each original kept as `NAME.bak` (`NAME.moved.bak` where an older `.bak` stands); the shipped include files of
+  before (`aza`, `doors`, `gear`) become the player's own `config/include/azazello.txt`; a `key_preset` setting becomes
+  an `#include keys-NAME` line in core. Nothing reads the old places afterwards. `highlights.txt` and `log-rules.json`
+  stay where they are until the line engine (FEAT.456).
 
-- Include files (`ConfigIncludes`): any rules file may hold `#include NAME`; the include file (the player's
-  `user://include/NAME.txt`, else the shipped one of that name in `data/profiles/include/`: `aza` the user's own, `gear` and `doors`
-  the packs) is one mixed file laid as `include:NAME` just under the layer that names it, its own includes under it. Laid
-  once where first named; a cycle, a missing file or a bad line is a notice (Info tab), never a stop. Read only: typed
-  rules go to Core or Character. `#include` alone lists the files laid, and `#help`'s Rules page ends with them; the keys
-  window's origin column names the file of each entry. A profile keeps its `#include` lines first in the file they stood
-  in when it is saved.
-- The shipped core is the default folder: `bindings.txt` and `aliases.txt` (door aliases by direction, `gt`, `x`); every
-  player has it. The user's own habits from powwow are the include file `aza`, not the core (the review: FEAT.394).
-
-- The default file ships every key: the keypad by compass (`Keypad 8=north`), the letters by the camera
+- `system/keys.txt` ships every key: the keypad by compass (`Keypad 8=north`), the letters by the camera
   (`W=#walk forward`), Alt the ghost (`#ghost`), Shift+keypad `escape <dir>`, keypad 0 `flee`, keypad 5 `escape`,
   `Space=flee` (run on release; held with a left click it escapes towards the room instead and does not run), Tab
   `#target next`, keypad 9 `look`, Ctrl+keypad `open exit <dir>`, F1–F12 and 1–4 `#slot N` (a key follows what stands on
   the cell), the followers' orders on Ctrl+F keys (`order $follower assist`), the windows (`M=#window map`,
   `I=#window inventory`), the clicks (`Left on mob=#var target=$mob`), the Prompted bindings (`Alt+T=#prompt tell: tell $0`).
-- A preset is a bind file: "indemma" (nothing over the default), "f3-target", "classic" (the user's powwow F keys);
-  `user://map-loader.json`'s `key_preset` picks it.
-- Core is `user://bindings.txt`, Character `user://bindings-<name>.txt`. The keys window, `#bind` and a hand edit write
-  them; a later layer takes an input from whoever held it (`taken()`, said in the Info tab and under the keys window's
-  list); `#bind X=` unbinds.
+- The keys window, `#bind` and a hand edit write `config/core.txt` or the character's file; a later file takes an input
+  from whoever held it (`taken()`, said in the Info tab and under the keys window's list); `#bind X=` unbinds.
 - Refused (at lay-out and by `#bind`): a Camera or Windows command on a function key, a key a text field keeps
   (`TAKEN_WHILE_TYPING`), a printing key in the `text` or `global` context. Developer commands answer only while the
   developer switch is on.
@@ -178,17 +196,10 @@ Continuous and text-editing input stays native (`InputBindings.NATIVE`, listed r
 drag, orbit, pan, wheel zoom, Space held with a click, Tab completing in the command line, Alt released ending a ghost
 step, the command line's own editing keys.
 
-The player's older files are rewritten once (`RulesMigration`, at `CommandRunner.load_rules()`): `#do ID` by the table
-in docs/tasks/client-language/feat-365-plan.md, `#close` to `#dismiss`, `#keys` to `#window keys`; a second pass with its own
-marker (FEAT.366) rewrites `#examine_dialog` to `#examine`; FEAT.394's pass adds `#include aza` to the Core's
-`aliases.txt` of a folder in use before (its old shipped defaults now live in `aza`). A `.bak` keeps the file before the first pass and a marker
-file says each pass ran. The JSON key files of before ARCH.20 are no longer read.
-
-Class starters (the user, 2026-10-30: "gather basic settings into class settings for deployment"): `data/profiles/classes/<class>/`
-(class ids of `data/races.json`: mage, healer, warrior, scout, ranger) holds `aliases.txt`, `bindings.txt` and `buttons.txt` in the
-files' own `#alias`/`#bind`/`#button` format, only the class's own mechanics since FEAT.394 (its spells, skills and buttons). When a profile is created, `InputProfile.seed_class()` copies the class's files into the
-new character's own `aliases-<name>.txt` and so on, once and only where that file does not exist. At play time only the shipped
-files, the Core and the profile are read: there is no class layer. The folders are exported (`export_presets.cfg`).
+Before the move, the player's older flat files are rewritten once (`RulesMigration`, at `CommandRunner.load_rules()`):
+`#do ID` by the table in docs/tasks/client-language/feat-365-plan.md, `#close` to `#dismiss`, `#keys` to `#window keys`,
+`#examine_dialog` to `#examine`, and FEAT.394's `#include aza` for a folder in use before; a marker file says each pass
+ran. After the move none of these passes runs.
 
 `MainMenu.load_key_layers()` lays the bindings for who is played (`CommandRunner.lay_bindings()`); while MMapper names
 another character, the keys follow that character's profile.
@@ -230,7 +241,7 @@ commands are never gagged. `#gag` lists them with this session's hits, `#ungag L
 Gag editor (the Log's menu, "Gag this line…") writes a `#gag` action: a word cycles literal, `$N`, `&N`, a drag makes
 `&N`, an optional label; it edits Gags only (other actions are typed or written). The Log & Transcript settings list the
 Gags and switch the labelled ones. The client-wide `gags.txt` of FEAT.34 was migrated once (`RulesMigration`, marker
-`rules-migrated-feat368`) into `#gag` lines of the Core's `actions.txt`, a `[group]` becoming the label and a group
+`rules-migrated-feat368`) into `#gag` lines of the Core's file, a `[group]` becoming the label and a group
 switched off a Gag written off; a rule powwow's syntax cannot say (`re:`, a colour condition) is kept there as a comment.
 
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
@@ -262,10 +273,8 @@ A line naming `$target` sends nothing without a target or while `TargetState.aim
 game lines wait while a window shades the world, and a printing key waits while the command line holds text
 (`InputController.may_press()`); moving, the camera and the windows always answer.
 
-`InputProfile` keeps one layer as text files in `user://`, one Client command per line: `aliases.txt`,
-`bindings.txt`, `vars.txt`, `buttons.txt`, `actions.txt` (`#action` and `#gag` lines, in the order they are tried) for
-the Core profile, `aliases-<name>.txt` etc. for a Character profile, whose entries win (an action of the same label, or
-unlabelled the same pattern, stands in the Core's place). Cells are kept in `profile.json` `"slots"`.
+`InputProfile` is one config file read: one Client command per line, `#action` and `#gag` lines in the order they are
+tried; a later file's entries win (an action of the same label, or unlabelled the same pattern, stands in the Core's place). Cells are kept in `profile.json` `"slots"`.
 A Prompted binding opens `PromptField` over the command line, labelled with its label; Enter runs with the text as
 `$0`. When a key runs is `KeyPresses`' (FEAT.478): on press, unless a bound combo (`W+E`, any modifiers) names the
 key; then on release, and the combo once all its keys are up (an unbound set runs each key's own binding, in the order
@@ -308,7 +317,7 @@ character). The Locked fallback is Ctrl+Shift+Esc and Game › Keys and mouse…
 open `KeysDialog`, which cannot rebind Ctrl+Shift+Esc and offers "Reset all keys to shipped". `KeysDialog` is the
 Settings window's Keys and aliases tab (FIX.458): Ctrl+Shift+Esc, `#window keys` and the menu open Settings on that tab.
 FEAT.367 laid it out on the one bindings list: tabs Bindings, Aliases, Variables, Actions, Gags and Buttons, each a table
-of what is in effect (`CommandEngine.effective_*()`) with its source (shipped, preset NAME, include:NAME, Core,
+of what is in effect (`CommandEngine.effective_*()`) with its source (shipped, include:NAME, Core,
 Character). Bindings are grouped by context (Play, While typing in a field, In a window, Everywhere); the fields under
 the table edit the picked row, and its actions are New, Save, Unbind (an empty binding over what is under it), Press…
 (the next key or click is the input) and Reset to shipped (`CommandEngine.reset_binding()`: the Core's and the

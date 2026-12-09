@@ -1,11 +1,78 @@
-# The user's own rules (FEAT.394, ADR 0157): what their powwow files (keep/powwow) and the old shipped files held that is
-# one player's habit rather than everyone's. A rules file takes it with `#include aza`; the player's own
-# include/aza.txt in the rules folder, where there is one, stands in for this shipped copy. The review, one row per
-# entry, is in docs/tasks/backlog/features/FEAT.394.md.
+# Core: what all your characters share. This file is a template: the game copies it to config/core.txt for a new
+# player, and from then on the copy is yours to change. A line further down wins over one further up; a character's
+# own file (config/characters/NAME.txt) names this one with `#include core` and wins over it.
 #
-# The doors and gear packs, which the user played with.
-#include doors
-#include gear
+# --- Doors: a current door ($door, set by Alt+O, do, dir, or what MUME says of a door), a spare ($tmpdoor) and a
+# second one to swap with ($door1); keys and aliases act on it. Until one is picked $door reads as the room's door.
+#var tmpdoor=door
+#var door1=door
+#alias do={#var door=$0;#print <<< Door: $door >>>}
+#alias dtmp={#var tmpdoor=$0;#print <<< TmpDoor: $tmpdoor >>>}
+#alias do1={#var door1=$0;#print <<< Door1: $door1 >>>}
+#alias td=do $tmpdoor
+#alias dir={#var door=$door $1;#print <<< Door: $door >>>}
+#alias swapdoors={#var swaptmp=$door;#var door=$door1;#var door1=$swaptmp;#print <<< Door: $door >>>}
+#alias pd={pick $door;#print pick $door}
+#alias bb={bash $door;#print bash $door}
+# Keypad Add / Keypad Subtract are Godot "Kp Add" / "Kp Subtract" (parse_chord reads "Keypad " + the name); core does not use them.
+#bind Keypad Add=close $door
+#bind Keypad Subtract=open $door
+#bind Ctrl+Keypad Add={close $door;lock $door}
+#bind Ctrl+Keypad Subtract={unlock $door;open $door}
+# Swap: powwow used plain Tab, which is core #target next, so Alt+B here.
+#bind Alt+B=swapdoors
+# Doors on the Alt+F keys (core keeps F1-F12 for the action bar) and Ctrl+F5/F6.
+#bind Alt+F5=open $door
+#bind Alt+F6=close $door
+#bind Alt+F7=unlock $door
+#bind Alt+F8=lock $door
+#bind Alt+F11=pick $door
+#bind Ctrl+F5={unlock $door;open $door}
+#bind Ctrl+F6={close $door;lock $door}
+# Door-catching actions: they fill $tmpdoor (td makes it the door) or set $door. Colour reprints dropped.
+#action >unlocks ^&3 unlocks the $1.={#var tmpdoor=$1}
+#action >locks ^&3 locks the $1.={#var tmpdoor=$1}
+#action >picks ^&3 skillfully picks the lock of the $1.={#var tmpdoor=$1}
+#action >trybash ^&3 tries to bash the $1.={#var tmpdoor=$1}
+#action >trypick1 ^&3 tries to pick the $1's lock...={#var tmpdoor=$1}
+#action >trypick2 ^&3 tries to enable the $1's lock...={#var tmpdoor=$1}
+#action >ynoticebeg ^You notice that the $1 is beginning to $2.={#var tmpdoor=$1}
+#action >door1 ^The $1 closes quietly.={#var tmpdoor=$1}
+#action >door2 ^The $1 is open.=do $1
+#action >door3 ^The $1 seems to be closed={#var tmpdoor=$1}
+#action >door4 ^The $1 is closed=do $1
+#action >door7 ^You skillfully discover a hidden $1.=do $1
+#action >door8 ^The $1 is opened from the other side={#var tmpdoor=$1}
+#action >door9 ^&1 opens the $2.={#var tmpdoor=$2}
+#action >door10 ^&1 closes the $2.={#var tmpdoor=$2}
+#
+# --- Gear: swaps take one thing off into the pack and put the other on; what each thing is called is a variable,
+# set once for a character in its own file (`#var cloak=grey cloak`).
+#var pack=backpack
+#var cloak=cloak
+#var fur=fur
+#var ring=ring
+#var ring2=copper ring
+#var hat=helmet
+#var circlet=circlet
+#
+# The cloak against the cold: the fur on, the cloak into the pack, and back.
+#alias fur={remove $cloak;put $cloak $pack;get $fur $pack;wear $fur}
+#alias cloak={remove $fur;put $fur $pack;get $cloak $pack;wear $cloak}
+#
+# Rings: `rings` puts the second ring on in place of the first and back again; `ringon NAME` wears a ring from the pack.
+#alias rings={remove $ring;put $ring $pack;get $ring2 $pack;wear $ring2;#var swap=$ring;#var ring=$ring2;#var ring2=$swap;#print Ring now: $ring}
+#alias ringon={remove $ring;put $ring $pack;get $0 $pack;wear $0;#var ring=$0;#print Ring now: $ring}
+#
+# The head: the circlet for casting, the helmet for fighting (powwow's crown and coif).
+#alias crown={remove $hat;put $hat $pack;get $circlet $pack;wear $circlet}
+#alias coif={remove $circlet;put $circlet $pack;get $hat $pack;wear $hat}
+#
+#button |gear
+#button -icon none Fur=fur
+#button -icon none Cloak=cloak
+#button -icon none Rings=rings
+#
 # --- the old mage class starter: the followers' orders on single letters
 #alias v=order followers hit $target
 #alias y=order followers assist
@@ -329,4 +396,3 @@
 #action >scrollO A large glowing rune "O"=#print   scroll: BOB
 #action >scrollM A large glowing rune "M"=#print   scroll: BLIND
 #action >scrollE A large glowing rune "E"=#print   scroll: HEAL
-

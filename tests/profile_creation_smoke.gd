@@ -2,10 +2,10 @@
 extends "res://tests/test_support.gd"
 
 # Creating a profile (FEAT.9; ProfileScreen, ProfileStore.copy_groups()): the creation view's Discovery section, greyed
-# under its master switch, and its start -- Defaults (nothing copied), My profile (the Core's rules files, and the
-# settings of the profile played now) or Another profile (picked from a list) -- with the groups copied shown ticked,
-# each uncheckable: aliases, bindings, variables, action bar cells, Discovery options, other settings. A group left
-# unticked is not copied; a rules file the new character has already is kept; the Core is never written; nothing
+# under its master switch, and its start -- Defaults (the class's template), My profile (the settings of the profile
+# played now) or Another profile (picked from a list) -- with the groups copied shown ticked, each uncheckable: aliases,
+# bindings, variables, action bar cells, Discovery options, other settings. A new character's file names core; a group
+# left unticked is not copied; the Core is never written; nothing
 # observed of a character (experience floors) and no Log, Gag or Highlight rule goes with a copy; the edit view shows
 # and saves Discovery's options. Everything is written under a throwaway folder in user://, removed again at the end.
 #
@@ -47,12 +47,9 @@ func run() -> void:
 	var rules: String = base.path_join("rules")
 	var store := Store.new(base.path_join("profiles"), true)
 	var races := Races.new()
-	# The Core's rules and a character's: Idwar's profile has aliases, bars, a key layer and settings of its own.
-	write(rules.path_join("aliases.txt"), "#alias core=say core\n")
-	write(rules.path_join("vars.txt"), "#var pack=backpack\n")
-	write(rules.path_join("aliases-idwar.txt"), "#alias tt=tell $target $0\n")
-	write(rules.path_join("bindings-idwar.txt"), "#bind F5=kill $target\n")
-	write(rules.path_join("buttons-idwar.txt"), "#button Flee=f\n")
+	var core_text: String = "#alias core=say core\n#var pack=backpack\n"
+	write(ConfigTree.core_path(rules), core_text)
+	write(ConfigTree.character_path(rules, "Idwar"), "#include core\n#alias tt=tell $target $0\n#bind F5=kill $target\n#button Flee=f\n#var own=mine\n")
 	write(rules.path_join("highlights.txt"), "You are thirsty. => red\n")
 	var idwar: Dictionary = store.create({"name": "Idwar", "race": "elf", "side": "free", "class": "ranger", "mode": "explorer",
 		"discovery": {"minimap": "everything", "signs_early": true}})
@@ -139,12 +136,9 @@ func run() -> void:
 	check(made.size() == 1 and not plain.is_empty() and str(plain["mode"]) == "cartographer" and not plain.has("friends")
 		and DiscoveryOptions.of(plain) == DiscoveryOptions.DEFAULTS and not (plain["prefs"] as Dictionary).has("view_mode"),
 		"Defaults: the shipped profile, nothing copied: %s" % [plain])
-	# The class's starter files (InputProfile.seed_class) are the only rules a Defaults profile begins with.
 	var plain_class: String = str(plain["class"])
-	var starter: String = InputProfile.CLASS_STARTERS.path_join(plain_class)
-	check(read(rules.path_join("aliases-plain.txt")) == read(starter.path_join("aliases.txt"))
-		and read(rules.path_join("bindings-plain.txt")) == read(starter.path_join("bindings.txt")),
-		"and no rules file for the character but its class's starter ('%s')" % plain_class)
+	check(read(ConfigTree.character_path(rules, "Plain")) == "#include core\n" + read(ConfigTree.template_path(plain_class)),
+		"and the character's file is #include core and its class's template ('%s')" % plain_class)
 
 	# -- Another profile, one group unticked --
 	screen.visible = true
@@ -161,7 +155,6 @@ func run() -> void:
 	check(screen.copies.values().all(func(box: CheckBox) -> bool: return box.button_pressed and not box.disabled)
 		and screen.copy_knowledge.visible and not screen.copy_knowledge.button_pressed, "every group ticked and live; map knowledge offered, off")
 	screen.copies[Store.GROUP_VARIABLES].button_pressed = false
-	write(rules.path_join("bindings-gorbag.txt"), "#bind F6=flee\n")
 	screen.name_field.text = "Gorbag"
 	screen.validate()
 	screen.create_profile()
@@ -171,12 +164,11 @@ func run() -> void:
 	check(str(gorbag["prefs"]["view_mode"]) == "first" and gorbag.get("friends", []) == ["Lindir"], "other settings copied")
 	check(gorbag.get("slots", {}) == {"Gorbag": {"skills": ["track"], "migrated": ["Flee"]}}, "the action bar's cells, for the new character: %s" % [gorbag.get("slots")])
 	check(not gorbag.has("xp_floors"), "nothing observed of Idwar goes with it")
-	check(read(rules.path_join("aliases-gorbag.txt")).contains("tt=") and read(rules.path_join("buttons-gorbag.txt")).contains("Flee"),
-		"Idwar's aliases and buttons are Gorbag's to begin with")
-	check(read(rules.path_join("bindings-gorbag.txt")).contains("F6") and not read(rules.path_join("bindings-gorbag.txt")).contains("F5"),
-		"a rules file Gorbag had already is kept")
-	check(not FileAccess.file_exists(rules.path_join("vars-gorbag.txt")), "an unticked group is not copied")
-	check(read(rules.path_join("highlights.txt")) == "You are thirsty. => red\n" and not FileAccess.file_exists(rules.path_join("highlights-gorbag.txt")),
+	var gorbag_file: String = read(ConfigTree.character_path(rules, "Gorbag"))
+	check(gorbag_file.begins_with("#include core\n") and gorbag_file.contains("tt=") and gorbag_file.contains("Flee") and gorbag_file.contains("F5"),
+		"Idwar's aliases, keys and buttons are Gorbag's to begin with: %s" % gorbag_file)
+	check(not gorbag_file.contains("#var "), "an unticked group is not copied")
+	check(read(rules.path_join("highlights.txt")) == "You are thirsty. => red\n" and not gorbag_file.contains("thirsty"),
 		"the Highlight list stays the user's, one for all")
 
 	# -- My profile --
@@ -193,32 +185,16 @@ func run() -> void:
 	screen.validate()
 	screen.create_profile()
 	var mine: Dictionary = store.load_profile("mine")
-	check(read(rules.path_join("aliases-mine.txt")).contains("core=") and read(rules.path_join("vars-mine.txt")).contains("pack="),
-		"the Core's aliases and variables are the new character's")
-	check(read(rules.path_join("aliases.txt")) == "#alias core=say core\n", "the Core itself is left as it was")
+	var tree := ConfigTree.new(rules)
+	var played := CommandEngine.new()
+	played.tree = tree
+	played.core = tree.read_core()
+	played.character = tree.read_character("Mine")
+	check(read(ConfigTree.character_path(rules, "Mine")).begins_with("#include core\n") and played.has_alias("core"),
+		"the Core's aliases and variables are the new character's, by its #include core")
+	check(read(ConfigTree.core_path(rules)) == core_text, "the Core itself is left as it was")
 	check(not DiscoveryOptions.enabled_in(mine) and str(mine["prefs"]["view_mode"]) == "first", "settings from Idwar, Discovery as shipped")
 
-	# -- Class starters (the user, 2026-10-30): copied once, never over a file, nothing for a class with none --
-	var starters: String = base.path_join("starters")
-	write(starters.path_join("mage/bindings.txt"), "# a mage's\n#bind Alt+Y=cast 'magic missile' $target\n")
-	write(starters.path_join("mage/aliases.txt"), "#alias bl=cast 'blind' $1\n")
-	write(rules.path_join("aliases-merlin.txt"), "#alias own=say own\n")
-	var seeded: PackedStringArray = InputProfile.seed_class("mage", "Merlin", rules, InputProfile.KINDS, starters)
-	check(seeded.size() == 1 and read(rules.path_join("bindings-merlin.txt")).contains("magic missile"),
-		"a new mage profile gets the mage starter bindings: %s" % [seeded])
-	check(read(rules.path_join("aliases-merlin.txt")) == "#alias own=say own\n", "a file the profile has is not overwritten")
-	check(InputProfile.seed_class("mage", "Merlin", rules, InputProfile.KINDS, starters).is_empty(), "and a second copy writes nothing")
-	var loaded := InputProfile.new("Merlin")
-	check(loaded.load_from(rules).is_empty() and loaded.bindings.size() == 1, "the starter reads back as rules")
-	check(InputProfile.seed_class("thief", "Hob", rules, InputProfile.KINDS, starters).is_empty()
-		and not FileAccess.file_exists(rules.path_join("bindings-hob.txt")), "a class with no starter gets nothing")
-	# The shipped starters all load without a complaint.
-	for klass_id: String in ["mage", "healer", "warrior", "scout", "ranger"]:
-		var shipped := InputProfile.new("Starter_" + klass_id)
-		InputProfile.seed_class(klass_id, "Starter_" + klass_id, rules)
-		var errors: PackedStringArray = shipped.load_from(rules)
-		check(errors.is_empty() and not shipped.bindings.is_empty() and not shipped.buttons.is_empty(),
-			"the shipped %s starter loads: %s" % [klass_id, errors])
 	# Made through the dialog from an unticked group, the class's file for it is left out.
 	screen.visible = true
 	screen.show_creation()
@@ -235,9 +211,9 @@ func run() -> void:
 	screen.name_field.text = "Gandalf"
 	screen.validate()
 	screen.create_profile()
-	check(not FileAccess.file_exists(rules.path_join("buttons-gandalf.txt")) and read(rules.path_join("bindings-gandalf.txt")).contains("F5")
-		and not read(rules.path_join("bindings-gandalf.txt")).contains("magic missile"),
-		"copying from another profile: its own files first, the class starter fills no unticked group and no file there")
+	var gandalf_file: String = read(ConfigTree.character_path(rules, "Gandalf"))
+	check(not gandalf_file.contains("#button ") and gandalf_file.contains("F5") and not gandalf_file.contains("magic missile"),
+		"copying from another profile: its own lines, without the unticked group and without the class template: %s" % gandalf_file)
 
 	# -- The edit view --
 	screen.show_picker()

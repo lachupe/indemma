@@ -1,3 +1,0 @@
-# Class starter: ranger, copied once into a new ranger profile's own bindings file; never overwritten.
-# Source: No powwow file is a ranger's, and the old class seed ranger.json was empty; the one entry is the bow, shoot, from tauriel's file (F2), the archer.
-#bind Alt+Y=shoot $target

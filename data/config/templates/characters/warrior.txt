@@ -1,0 +1,15 @@
+# A warrior's own lines. This file is a template: the game copies it to config/characters/NAME.txt for a new warrior,
+# with `#include core` first, and from then on the copy is yours to change.
+#
+# --- Aliases
+#alias bb=bash $door
+#
+# --- Keys
+#bind Alt+Y=bash dis $target
+#bind Alt+X=kill $target
+#
+# --- Buttons on the action bar
+#button Bash=bash $target
+#button Bash dis=bash dis $target
+#button Kill=kill $target
+#button Flee=flee

@@ -1,6 +1,5 @@
-# The shipped core's aliases (FEAT.394, ADR 0157): always laid, under every player's files; a few opinionated helpers
-# every MUME player gains from. The rest of the user's powwow habits are in the include file aza
-# (data/profiles/include/aza.txt); the gear and doors mechanics are packs (#include gear, #include doors).
+# The shipped aliases: the system level, always read, under every player's files; a few helpers every MUME player
+# gains from.
 #
 # Doors by direction: `oe n` opens the door north by its word (`${map.door.$1}`: the map's name by the Discovery
 # setting, else `exit`), as the Ctrl+keypad keys do: `open gate n`.

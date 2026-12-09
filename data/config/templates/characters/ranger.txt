@@ -1,0 +1,9 @@
+# A ranger's own lines. This file is a template: the game copies it to config/characters/NAME.txt for a new ranger,
+# with `#include core` first, and from then on the copy is yours to change.
+#
+# --- Keys
+#bind Alt+Y=shoot $target
+#
+# --- Buttons on the action bar
+#button Shoot=shoot $target
+#button Flee=flee

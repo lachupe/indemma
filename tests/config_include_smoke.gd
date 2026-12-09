@@ -1,166 +1,294 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.394's acceptance (ADR 0159): any rules file may `#include NAME`, and the include file is laid just under the layer
-# that names it, so a later file wins. No golden of today's files: made-up include files in a scratch rules folder.
-#   - order: default < Core's includes (nested ones under them) < Core < Character's includes < Character, for aliases,
-#     bindings, variables, actions and buttons; each entry's origin is the file it came from (the keys window's column);
-#   - a cycle and a missing file are notices, the rest still laid; a file named twice is laid once;
-#   - a saved profile keeps its #include line; #include / #uninclude typed, and #include alone lists the files;
-#   - the player's include/NAME.txt stands in for a shipped one; every shipped include file reads without an error;
-#   - the one-time pass adds `#include aza` to a folder in use before, once, with a .bak, and not to a new folder.
-#
-#   ./run.sh --headless --script tests/config_include_smoke.gd
-
 var ROOT: String = "user://config_include_smoke-%d" % OS.get_process_id()
 
 func _initialize() -> void:
 	call_deferred("run")
 
-func write(name: String, text: String) -> void:
-	DirAccess.make_dir_recursive_absolute(ROOT.path_join(ConfigIncludes.FOLDER))
-	AtomicFile.write_text(ROOT.path_join(ConfigIncludes.FOLDER).path_join(name + ".txt"), text)
+func put(root: String, inside: String, text: String) -> void:
+	var path: String = root.path_join(inside)
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	AtomicFile.write_text(path, text)
 
-func engine_of(core_text: String, character_text: String = "") -> CommandEngine:
+func write(name: String, text: String) -> void:
+	put(ROOT, "config/include/%s.txt" % name, text)
+
+func read(root: String, inside: String) -> String:
+	return FileAccess.get_file_as_string(root.path_join(inside))
+
+func profile_of(text: String, character: String = "") -> InputProfile:
+	var made := InputProfile.new(character)
+	made.clear()
+	made.read_text(text, "test.txt")
+	return made
+
+func engine_of(core_text: String, character_text: String = "", root: String = ROOT) -> CommandEngine:
 	var engine := CommandEngine.new()
-	engine.shipped = InputBindings.new().shipped()
-	engine.includes.root = ROOT
-	engine.core.read_text(core_text, "aliases.txt", "aliases")
-	engine.character = InputProfile.new("Bob")
-	engine.character.read_text(character_text, "aliases-bob.txt", "aliases")
+	engine.tree.root = root
+	engine.core = profile_of(core_text)
+	if not character_text.is_empty():
+		engine.character = profile_of(character_text, "Bob")
 	return engine
 
-func order() -> void:
-	write("outer", "#include inner\n#alias aa=outer\n#alias bb=outer\n#bind F5=say outer\n#var v=outer\n#action >hi Hello=say outer\n#gag >noise You hear a noise\n")
-	write("inner", "#alias aa=inner\n#alias cc=inner\n#button Inner=say inner\n")
-	write("late", "#alias bb=late\n#alias dd=late\n")
-	var engine: CommandEngine = engine_of("#include outer\n#alias cc=core\n", "#include late\n#alias dd=bob\n")
-	var notices: PackedStringArray = engine.restack()
-	check(notices.is_empty(), "nothing to say about a clean stack: %s" % [notices])
-	var own: Array = engine.own_layers().map(func(layer: InputProfile) -> String: return layer.name)
-	check_eq(own, ["include:inner", "include:outer", "core", "include:late", "character:Bob"],
-		"the Core's includes (nested under them) under the Core, the Character's under the Character")
+func engine_at(root: String, character: String = "") -> CommandEngine:
+	var engine := CommandEngine.new()
+	engine.tree.root = root
+	engine.core = engine.tree.read_core()
+	engine.character = engine.tree.read_character(character)
+	engine.restack()
+	return engine
+
+func levels() -> void:
+	var system: CommandEngine = engine_of("")
+	check(system.effective_aliases().has("oe") and system.effective_aliases()["oe"][1] == "system",
+		"system is read with no line naming it")
+	var core: CommandEngine = engine_of("#alias oe=core way\n#alias only=core\n")
+	check_eq(core.effective_aliases()["oe"], ["core way", "core"], "core wins over system")
+	var both: CommandEngine = engine_of("#alias oe=core way\n#alias only=core\n#bind F5=say core\n#var v=core\n",
+		"#include core\n#alias oe=bob way\n#bind F5=say bob\n#var v=bob\n")
+	check_eq(both.effective_aliases()["oe"], ["bob way", "character:Bob"], "the character wins over core")
+	check_eq(both.effective_aliases()["only"], ["core", "core"], "what the character does not say is core's")
+	check_eq(both.effective_bindings()["play|F5"], ["say bob", "character:Bob"], "a binding by the same order")
+	both.start_vars(true)
+	check(both.vars.get("v", "") == "bob", "a variable by the same order")
+	var names: Array = both.layers().map(func(layer: InputProfile) -> String: return layer.name)
+	check(names.find("system") < names.find("core") and names.find("core") < names.find("character:Bob"),
+		"the files are read system, core, character: %s" % [names])
+	var alone: CommandEngine = engine_of("#alias only=core\n", "#alias mine=bob\n")
+	check(not alone.has_alias("only") and alone.has_alias("mine") and alone.has_alias("oe"),
+		"the character's file is the root: without #include core, core is not read")
+	var fresh := InputProfile.new("Newcomer")
+	check(fresh.includes.has(ConfigTree.CORE), "a character's file that is not there yet names core")
+	var resolver := InputBindings.new()
+	resolver.lay(both.own_layers())
+	check(resolver.source_of("play|F5") == "character:Bob", "the key resolver lays the same order")
+
+func where_it_stands() -> void:
+	write("piece", "#alias aa=piece\n#alias bb=piece\n#alias cc=piece\n#bind F6=say piece\n#action >hi Hello=say piece\n#gag >noise You hear a noise\n#button Piece=say piece\n")
+	var engine: CommandEngine = engine_of("#alias aa=before\n#alias bb=before\n#bind F6=say before\n#include piece\n#alias bb=after\n")
+	check(engine.restack().is_empty(), "a clean stack has nothing to say")
 	var aliases: Dictionary = engine.effective_aliases()
-	check_eq(aliases["aa"], ["outer", "include:outer"], "the includer wins over what it includes")
-	check_eq(aliases["cc"], ["core", "core"], "the Core's own line wins over its include")
-	check_eq(aliases["bb"], ["late", "include:late"], "the Character's include wins over the Core")
-	check_eq(aliases["dd"], ["bob", "character:Bob"], "the Character wins over all")
-	check(engine.alias_of("aa") == "outer" and engine.has_alias("cc"), "alias_of reads the same stack")
-	check(engine.effective_aliases().has("oe"), "the shipped core's aliases are laid under everything")
-	check_eq(engine.effective_bindings()["play|F5"], ["say outer", "include:outer"], "a binding's origin is its file")
-	engine.start_vars(true)
-	check(engine.vars.get("v", "") == "outer", "a variable's starting value from an include file")
-	check(engine.effective_actions().any(func(a: Dictionary) -> bool: return a["layer"] == "include:outer" and a["label"] == "hi"),
+	check_eq(aliases["aa"], ["piece", "include:piece"], "an include wins over the lines before it")
+	check_eq(aliases["bb"], ["after", "core"], "the lines after an include win over it")
+	check_eq(aliases["cc"], ["piece", "include:piece"], "what only the include says is its own")
+	check(engine.alias_of("aa") == "piece" and engine.alias_of("bb") == "after", "alias_of reads the same order")
+	check_eq(engine.effective_bindings()["play|F6"], ["say piece", "include:piece"], "a binding before the include loses to it")
+	var early: CommandEngine = engine_of("#alias dd=core\n", "#alias dd=early\n#include core\n#alias ee=late\n")
+	check_eq(early.effective_aliases()["dd"], ["core", "core"], "core named after a character's line wins over that line")
+	write("outer", "#alias nn=outer-before\n#include inner\n#alias mm=outer\n")
+	write("inner", "#alias nn=inner\n#alias mm=inner\n")
+	var nested: CommandEngine = engine_of("#include outer\n")
+	check(nested.alias_of("nn") == "inner" and nested.alias_of("mm") == "outer", "an include's own includes by the same rule")
+	check(engine.effective_actions().any(func(a: Dictionary) -> bool: return a["layer"] == "include:piece" and a["label"] == "hi"),
 		"an included action is in effect")
 	check(engine.set_action_on("hi", false) and engine.core.actions.has(">hi") and not bool(engine.core.actions[">hi"]["on"]),
-		"switching an included action off copies it into the profile that includes it")
+		"switching an included action off copies it into the file that includes it")
 	read_only_gags(engine)
-	var buttons: Array = engine.effective_buttons().map(func(b: Array) -> String: return str(b[2]))
-	check_eq(buttons, ["include:inner"], "a profile's buttons are its includes' and its own")
-	var resolver := InputBindings.new()
-	resolver.lay(engine.own_layers())
-	check(resolver.source_of("play|F5") == "include:outer", "the resolver names the include file as the source")
+	check_eq(engine.effective_buttons().map(func(b: Array) -> String: return str(b[2])), ["include:piece"],
+		"a file's buttons are its includes' and its own")
 	var files: PackedStringArray = engine.files_text()
-	check(files.size() >= 6 and files[0].begins_with("default") and " < ".join(files).contains("include:inner (")
-		and " < ".join(files).contains("named by core"), "the files laid, lowest first, with who named each: %s" % [files])
+	check(files[0].begins_with("system") and " < ".join(files).contains("include:piece (") and " < ".join(files).contains("named by core"),
+		"the files read, lowest first, with who named each: %s" % [files])
 
-## FIX.801: the Gags #gag lists (an include file's, a shipped one) are the ones #ungag and the switches reach, through
-## one lookup: read only where they stand, they are switched off in the profile above them, and removing that copy
-## lets the read-only one apply again.
 func read_only_gags(engine: CommandEngine) -> void:
 	var listed: Callable = func(layer: String, on: bool) -> bool:
 		return engine.gags().any(func(a: Dictionary) -> bool: return a["label"] == "noise" and a["layer"] == layer and bool(a["on"]) == on)
-	check(listed.call("include:outer", true), "#gag lists the include file's Gag")
+	check(listed.call("include:piece", true), "#gag lists the include file's Gag")
 	engine.run_typed("#ungag noise")
 	check(engine.core.actions.has(">noise") and not bool(engine.core.actions[">noise"]["on"]) and listed.call("core", false),
-		"#ungag of an include file's Gag switches it off in the profile above it, not 'no Gag'")
+		"#ungag of an include file's Gag switches it off in the file above it")
 	engine.run_typed("#ungag noise")
-	check(not engine.core.actions.has(">noise") and listed.call("include:outer", true),
+	check(not engine.core.actions.has(">noise") and listed.call("include:piece", true),
 		"#ungag of that copy removes it: the include file's Gag applies again")
-	check(engine.set_action_on("noise", false) and not bool(engine.core.actions[">noise"]["on"]), "the switch reaches it by the same lookup")
-	engine.run_typed("#ungag noise")
-	var rain: Dictionary = InputProfile.parse_gag(">rain It starts to rain")
-	engine.shipped[0].actions[InputProfile.action_key(rain)] = rain
-	engine.rules_edited()
-	check(engine.set_action_on("rain", false) and engine.core.actions.has(">rain") and not bool(engine.core.actions[">rain"]["on"]),
-		"a shipped Gag is switched off in the Core profile")
-	check(str(engine.gags()[0]["label"]) == "rain", "the shipped Gag lists first")
-	engine.run_typed("#ungag 1")
-	check(not engine.core.actions.has(">rain") and engine.gags().any(func(a: Dictionary) -> bool: return a["label"] == "rain" and bool(a["on"])),
-		"#ungag N reaches the N-th Gag #gag lists: the Core's copy goes, the shipped Gag applies again")
 
 func faults() -> void:
 	write("ring1", "#include ring2\n#alias r1=one\n")
 	write("ring2", "#include ring1\n#alias r2=two\n")
 	write("twice", "#alias tw=once\n")
-	var engine: CommandEngine = engine_of("#include ring1\n#include nothing-here\n#include twice\n#include Bad.Name\n", "#include twice\n")
+	var engine: CommandEngine = engine_of("#include ring1\n#include nothing-here\n#include twice\n#include core\n", "#include core\n#include twice\n")
 	var notices: PackedStringArray = engine.restack()
 	check(Array(notices).any(func(n: String) -> bool: return n.contains("cycle") and n.contains("ring1 > ring2 > ring1")),
 		"a cycle is a notice naming the chain: %s" % [notices])
+	check(Array(notices).any(func(n: String) -> bool: return n.contains("core") and n.contains("cycle")), "core naming itself is a cycle")
 	check(Array(notices).any(func(n: String) -> bool: return n.contains("nothing-here") and n.contains("no include file")),
 		"a missing file is a notice: %s" % [notices])
-	check(engine.has_alias("r1") and engine.has_alias("r2") and engine.has_alias("tw"), "the rest is still laid")
+	check(engine.has_alias("r1") and engine.has_alias("r2") and engine.has_alias("tw"), "the rest is still read")
 	check(engine.own_layers().filter(func(l: InputProfile) -> bool: return l.name == "include:twice").size() == 1,
-		"a file named twice is laid once")
-	var bad := InputProfile.new()
-	check(bad.read_text("#include Bad.Name\n#include\n", "x.txt").size() == 2, "an include line with no good name is refused")
+		"a file named twice is read once")
+	check(profile_of("").read_text("#include Bad.Name\n#include\n", "x.txt").size() == 2, "an include line with no good name is refused")
 
-func saving() -> void:
-	var folder: String = ROOT.path_join("save")
-	var profile := InputProfile.new()
-	profile.read_text("#include gear\n#alias zz=look\n", "aliases.txt", "aliases")
-	profile.read_text("#include doors\n#bind F5=look\n", "bindings.txt", "bindings")
-	profile.save_to(folder)
-	var again := InputProfile.new()
-	again.load_from(folder)
-	check(again.includes.keys() == ["gear", "doors"] and again.includes["doors"] == "bindings", "a saved profile keeps its include lines")
-	check(FileAccess.get_file_as_string(folder.path_join("bindings.txt")).begins_with("#include doors\n"), "first, in the file they stood in")
-	var engine: CommandEngine = engine_of("")
-	var said: Array[String] = []
-	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
-	engine.run_typed("#include gear")
-	check(engine.core.includes.has("gear") and said.back().contains("added"), "#include NAME adds the line: %s" % [said.back()])
-	engine.restack()
-	engine.run_typed("#include")
-	check(said.back().contains("include:gear") and said.back().contains("lowest first"), "#include alone lists the files: %s" % [said.back()])
-	engine.run_typed("#uninclude gear")
-	check(not engine.core.includes.has("gear"), "#uninclude takes it away")
-	for connection: Dictionary in engine.said.get_connections():
-		engine.said.disconnect(connection["callable"])
+func writing_back() -> void:
+	var root: String = ROOT.path_join("write")
+	var before: String = "# My core\n#include piece\n\n# --- talk\n#alias gt=tell group $0\n#bind f5=look\n\n# --- fight\n#alias kk=kill $target\n#alias gone=flee\n#button One=one\n#button Two=two\n# the end\n"
+	put(root, "config/core.txt", before)
+	put(root, "config/include/piece.txt", "#alias pp=piece\n")
+	var engine: CommandEngine = engine_at(root)
+	engine.changed.connect(func(_kind: String, layer: InputProfile) -> void: engine.tree.save(layer))
+	engine.run_typed("#alias gt=tell group loud $0")
+	engine.run_typed("#unalias gone")
+	engine.run_typed("#alias fresh=look")
+	var text: String = read(root, "config/core.txt")
+	var rows: PackedStringArray = text.split("\n")
+	check(rows[4] == "#alias gt=tell group loud $0", "a changed line is changed where it stands: %s" % [rows])
+	check(not text.contains("#alias gone=") and rows.find("#alias kk=kill $target") == 8, "a removed line goes, the rest keeps its place")
+	for kept: String in ["# My core", "# --- talk", "# --- fight", "# the end", "#bind f5=look", "#include piece"]:
+		check(rows.has(kept), "the file keeps '%s' as it was written" % kept)
+	check(rows.find("# --- talk") < rows.find("# --- fight") and rows.find("# --- fight") < rows.find("# the end"), "the order of the file is kept")
+	check(rows.find("#alias fresh=look") == rows.find(InputProfile.ADDED_HEADING) + 1 and rows.find(InputProfile.ADDED_HEADING) > rows.find("# the end"),
+		"a new line goes to a last section, Added in the editor: %s" % [rows])
+	engine.run_typed("#alias second=score")
+	text = read(root, "config/core.txt")
+	check(text.count(InputProfile.ADDED_HEADING) == 1 and text.find("#alias second=score") > text.find("#alias fresh=look"),
+		"the next new line joins that section")
+	engine.core.move_button("Two", -1)
+	engine.tree.save(engine.core)
+	text = read(root, "config/core.txt")
+	check(text.find("#button Two") < text.find("#button One") and text.find("#button Two") > text.find("# --- fight")
+		and text.find("#button One") < text.find("# the end"), "buttons moved keep their section and stand in the new order")
+	engine.run_typed("#include twice")
+	rows = read(root, "config/core.txt").split("\n")
+	check(rows.find("#include twice") == rows.find("#include piece") + 1, "a new #include line stands with the includes, under the file's own lines")
+	var again: CommandEngine = engine_at(root)
+	check(again.alias_of("gt") == "tell group loud $0" and again.has_alias("fresh") and not again.has_alias("gone")
+		and again.has_alias("pp") and again.core.buttons.keys() == ["Two", "One"], "the file reads back as it was left")
+	var untouched: String = read(root, "config/core.txt")
+	again.tree.save(again.core)
+	check(read(root, "config/core.txt") == untouched, "writing with nothing changed leaves the file as it is")
+	var bob := InputProfile.new("Bob")
+	bob.aliases["mine"] = "look"
+	engine.tree.save(bob)
+	check(read(root, "config/characters/bob.txt").begins_with("#include core\n"), "a character's first file starts with #include core")
+	var piece: InputProfile = engine.own_layers().filter(func(l: InputProfile) -> bool: return l.name == "include:piece")[0]
+	check(not engine.tree.save(piece).is_empty() and read(root, "config/include/piece.txt") == "#alias pp=piece\n",
+		"an include file is never written by an edit")
+
+func mirror() -> void:
+	var root: String = ROOT.path_join("mirror")
+	DirAccess.make_dir_recursive_absolute(root)
+	put(root, "config/core.txt", "#alias mine=look\n")
+	put(root, "config/system/stale.txt", "#alias stale=look\n")
+	var written: PackedStringArray = ConfigTree.mirror(root)
+	var shipped: PackedStringArray = ConfigTree.files_under(ConfigTree.SYSTEM)
+	check(not shipped.is_empty() and Array(shipped).all(func(name: String) -> bool:
+		return read(root, "config/system/" + name) == ConfigTree.MIRROR_HEADER + FileAccess.get_file_as_string(ConfigTree.SYSTEM.path_join(name))),
+		"every shipped system file is there to read, under a line saying an edit is lost")
+	check(Array(ConfigTree.files_under(ConfigTree.TEMPLATES)).all(func(name: String) -> bool:
+		return read(root, "config/templates/" + name).begins_with(ConfigTree.MIRROR_HEADER)) and FileAccess.file_exists(root.path_join("config/templates/core.txt")),
+		"and every template")
+	check(ConfigTree.MIRROR_HEADER.contains("lost"), "the header says an edit is lost")
+	check(not FileAccess.file_exists(root.path_join("config/system/stale.txt")), "a file the release no longer ships leaves the mirror")
+	check(not written.is_empty() and ConfigTree.mirror(root).is_empty(), "the mirror is written when the release changed, not at every start")
+	var system_file: String = "config/system/" + shipped[0]
+	put(root, system_file, read(root, system_file) + "#alias mirrored=never\n")
+	put(root, "config/templates/core.txt", read(root, "config/templates/core.txt") + "#alias mirrored2=never\n")
+	var engine: CommandEngine = engine_at(root, "Bob")
+	check(not engine.has_alias("mirrored") and not engine.has_alias("mirrored2") and engine.has_alias("mine"),
+		"the mirror is never read back: an edit there changes nothing")
+	check(ConfigTree.mirror(root).size() == 2 and not read(root, system_file).contains("mirrored"), "and is lost at the next write")
+	check(read(root, "config/core.txt") == "#alias mine=look\n", "the player's own file is never written by it")
+
+func move() -> void:
+	var root: String = ROOT.path_join("move")
+	var flat: Dictionary[String, String] = {
+		"aliases.txt": "#include aza\n#include mine\n# my talk\n#alias mgoto=#goto $1\n",
+		"bindings.txt": "#bind F5=look\n",
+		"actions.txt": "#gag ^You are hungry.\n",
+		"vars-bob.txt": "#var pack=sack\n",
+		"buttons-bob.txt": "#button Flee=flee\n",
+		"include/mine.txt": "#alias own=look\n",
+		"highlights.txt": "* tells you * => green bold pulse\n",
+	}
+	for name: String in flat:
+		put(root, name, flat[name])
+	var said: PackedStringArray = RulesMigration.run(root)
+	check(not said.is_empty(), "the move says what it did: %s" % [said])
+	for name: String in flat:
+		if name == "highlights.txt":
+			check(read(root, name) == flat[name], "the Highlights stay where they are")
+			continue
+		check(not FileAccess.file_exists(root.path_join(name)) and read(root, name + ".bak") == flat[name],
+			"%s is kept as %s.bak, as it was" % [name, name])
+	var core: String = read(root, "config/core.txt")
+	check(core.contains("# my talk") and core.contains("#alias mgoto=#goto $1") and core.contains("#bind F5=look") and core.contains("#gag ^You are hungry."),
+		"core.txt holds every line of the Core's files, comments too: %s" % core)
+	var bob: String = read(root, "config/characters/bob.txt")
+	check(bob.contains("#include core") and bob.contains("#var pack=sack") and bob.contains("#button Flee=flee"),
+		"a character's files are its one file, naming core: %s" % bob)
+	check(read(root, "config/include/mine.txt") == flat["include/mine.txt"], "the player's include files move with them")
+	var engine: CommandEngine = engine_at(root, "Bob")
+	check(engine.tree.notices.is_empty() and engine.restack().is_empty(), "the moved tree reads clean: %s" % [engine.tree.notices])
+	check(engine.alias_of("mgoto") == "#goto $1" and engine.has_alias("own") and engine.effective_bindings()["play|F5"][0] == "look"
+		and engine.character.vars.get("pack", "") == "sack" and not engine.gags().is_empty(), "nothing is lost")
+	var template := profile_of(FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join("core.txt")))
+	check(not template.aliases.is_empty() and template.aliases.keys().all(func(alias: String) -> bool: return engine.has_alias(alias)),
+		"what a shipped include file gave such a player is still theirs, as a file of their own")
+	put(root, "aliases.txt", "#alias ghost=boo\n")
+	put(root, "include/ghost.txt", "#alias ghost2=boo\n")
+	check(RulesMigration.run(root).is_empty() and read(root, "aliases.txt") == "#alias ghost=boo\n", "the move runs once")
+	var after: CommandEngine = engine_at(root, "Bob")
+	after.core.includes["ghost"] = -1
+	after.restack()
+	check(not after.has_alias("ghost") and not after.has_alias("ghost2"), "no file of the old places is read afterwards")
+	var fresh: String = ROOT.path_join("fresh")
+	DirAccess.make_dir_recursive_absolute(fresh)
+	RulesMigration.run(fresh)
+	check(not FileAccess.file_exists(fresh.path_join("config/core.txt")) and not DirAccess.dir_exists_absolute(fresh.path_join("config/include")),
+		"a new player's folder gets no file from the move")
+
+func new_character() -> void:
+	var root: String = ROOT.path_join("new")
+	DirAccess.make_dir_recursive_absolute(root)
+	var template: String = FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join("core.txt"))
+	for class_id: String in ConfigTree.files_under(ConfigTree.TEMPLATES.path_join(ConfigTree.CHARACTERS)):
+		class_id = class_id.trim_suffix(".txt")
+		var written: PackedStringArray = ConfigTree.start_character(root, "New " + class_id, class_id)
+		var own: String = read(root, "config/characters/new_%s.txt" % class_id)
+		check(own.begins_with("#include core\n") and own == "#include core\n" + FileAccess.get_file_as_string(ConfigTree.template_path(class_id)),
+			"a new %s's file is #include core and the %s template" % [class_id, class_id])
+		check(read(root, "config/core.txt") == template, "and the player without a core gets the core template")
+		var engine: CommandEngine = engine_at(root, "New " + class_id)
+		check(engine.tree.notices.is_empty() and engine.restack().is_empty() and not engine.character.is_empty(),
+			"the %s's files read clean: %s" % [class_id, engine.tree.notices])
+		check(InputBindings.new().lay(engine.own_layers()).is_empty(), "and their keys lay with none refused")
+		check(not written.is_empty() and ConfigTree.start_character(root, "New " + class_id, class_id).is_empty(), "a file that is there is never written over")
+	put(root, "config/core.txt", "#alias kept=mine\n")
+	ConfigTree.start_character(root, "Later", "warrior", ["aliases"])
+	var later: String = read(root, "config/characters/later.txt")
+	check(read(root, "config/core.txt") == "#alias kept=mine\n", "a player's own core is never written over")
+	check(later.contains("#alias ") and not later.contains("#bind ") and not later.contains("#button "), "only the kinds chosen are taken: %s" % later)
+	put(root, "config/characters/elder.txt", "#include core\n#alias elder=yes\n#bind F7=say elder\n")
+	ConfigTree.start_character(root, "Heir", "warrior", ["bindings"], "Elder")
+	var heir: String = read(root, "config/characters/heir.txt")
+	check(heir.count("#include core") == 1 and heir.contains("#bind F7=say elder") and not heir.contains("elder=yes"),
+		"another character's file is the start where one is named: %s" % heir)
+	check(ConfigTree.start_character(root, "Odd", "no-such-class").size() == 1 and read(root, "config/characters/odd.txt") == "#include core\n",
+		"a class with no template starts with core alone")
 
 func shipped_files() -> void:
-	var looked := ConfigIncludes.new(ROOT)
-	for name: String in DirAccess.get_files_at(ConfigIncludes.SHIPPED):
+	for layer: InputProfile in ConfigTree.system():
+		check(not layer.is_empty(), "the shipped %s holds lines" % layer.name)
+	var folder: String = ConfigTree.SYSTEM.path_join(ConfigTree.INCLUDES)
+	for name: String in DirAccess.get_files_at(folder):
 		if not name.ends_with(".txt"):
 			continue
 		var layer := InputProfile.new()
-		var errors: PackedStringArray = layer.read_text(FileAccess.get_file_as_string(ConfigIncludes.SHIPPED.path_join(name)), name)
+		var errors: PackedStringArray = layer.read_text(FileAccess.get_file_as_string(folder.path_join(name)), name)
 		check(errors.is_empty() and not layer.is_empty(), "the shipped include file %s reads clean: %s" % [name, errors])
-		var refused: PackedStringArray = InputBindings.new().lay([layer])
-		check(refused.is_empty(), "and its bindings lay with none refused: %s" % [refused])
-	check(looked.path_of("aza").begins_with("res://"), "aza is shipped")
-	write("aza", "#alias mine=look\n")
-	check(looked.path_of("aza").begins_with(ROOT), "the player's include/aza.txt stands in for the shipped one")
-	DirAccess.remove_absolute(ROOT.path_join(ConfigIncludes.FOLDER).path_join("aza.txt"))
-
-func migration() -> void:
-	var used: String = ROOT.path_join("used")
-	DirAccess.make_dir_recursive_absolute(used)
-	AtomicFile.write_text(used.path_join("aliases.txt"), "#alias mgoto=#goto $1\n")
-	var said: PackedStringArray = RulesMigration.migrate_includes(used)
-	var text: String = FileAccess.get_file_as_string(used.path_join("aliases.txt"))
-	check(said.size() == 1 and text.begins_with("#include aza\n") and text.contains("mgoto"), "a folder in use gets #include aza: %s" % text)
-	check(FileAccess.get_file_as_string(used.path_join("aliases.txt.bak")) == "#alias mgoto=#goto $1\n", "the file before is kept")
-	check(RulesMigration.migrate_includes(used).is_empty(), "it runs once")
-	var fresh: String = ROOT.path_join("fresh")
-	DirAccess.make_dir_recursive_absolute(fresh)
-	check(RulesMigration.migrate_includes(fresh).is_empty() and not FileAccess.file_exists(fresh.path_join("aliases.txt")),
-		"a new player's folder starts with the shipped core alone")
+		check(InputBindings.new().lay([layer]).is_empty(), "and its bindings lay with none refused")
+		var looked := ConfigTree.new(ROOT)
+		check(looked.include_path(name.trim_suffix(".txt")).begins_with("res://"), "%s is found by its name" % name)
+		write(name.trim_suffix(".txt"), "#alias mine=look\n")
+		check(looked.include_path(name.trim_suffix(".txt")).begins_with(ROOT), "the player's own file of that name stands in for it")
+		DirAccess.remove_absolute(ConfigTree.own_include_path(ROOT, name.trim_suffix(".txt")))
 
 func run() -> void:
-	order()
+	levels()
+	where_it_stands()
 	faults()
-	saving()
+	writing_back()
+	mirror()
+	move()
+	new_character()
 	shipped_files()
-	migration()
 	end_test()

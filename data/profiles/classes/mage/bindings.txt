@@ -1,4 +1,0 @@
-# Class starter: mage, copied once into a new mage profile's own bindings file; never overwritten.
-# Source: Spells from the powwow files of bn, lost, vasilisa and broga (F2-F4, Alt+Y/Alt+X, the spell aliases) and the old class seed mage.json.
-#bind Alt+Y=cast 'magic missile' $target
-#bind Alt+X=cast 'blind' $target

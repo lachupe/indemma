@@ -1,2 +1,0 @@
-# The layout before 2026-10-01's answers: the next target on F3 as well as Tab.
-#bind F3=#target next
