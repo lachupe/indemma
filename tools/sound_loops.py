@@ -93,7 +93,7 @@ RECIPES = {
     'beds/cave.ogg': {'from': OGA + 'loopable-dungeon-ambience/dungeon_ambient_1.ogg', 'whole': True},
     'beds/tomb.ogg': {'from': OGA + '4-atmospheric-ghostly-loops/at.mp3', 'whole': True},
     'beds/rain.ogg': {'from': OGA + '30-cc0-sfx-loops/unpacked/rain.ogg', 'whole': True},
-    'points/stream.ogg': point(**{'from': OGA + 'sea-and-river-wave-sounds/VistulaShort.mp3', 'start': 30.0,
+    'points/stream.ogg': point(**{'from': OGA + 'park-ambiences/park_ambience_river.wav', 'start': 5.0,
                                   'length': 40.0, 'blend': 3.0}),
     'points/lapping.ogg': point(**{'from': OGA + 'sea-and-river-wave-sounds/VistulaShort.mp3', 'start': 150.0,
                                    'length': 40.0, 'blend': 3.0, 'filter': 'lowpass=f=900'}),
