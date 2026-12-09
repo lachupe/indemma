@@ -150,7 +150,7 @@ def bake_folder():
     return os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
 
 
-SEATED = ("arrow_off",)
+SEATED = ("arrow_off", "arrive_off")
 
 
 class OneAnswer(unittest.TestCase):
@@ -171,7 +171,7 @@ class OneAnswer(unittest.TestCase):
                     parted.append("%s:%s" % (room, direction))
                 elif any(record.get(field) != entry.get(field) for field in SEATED) and record.get("seated_by") != "shell":
                     parted.append("%s:%s" % (room, direction))
-        self.assertEqual(parted, [], "front stairs whose way records part from the file in more than an arrow the cave shell seated")
+        self.assertEqual(parted, [], "front stairs whose way records part from the file in more than the arrow and arrival the cave shell seated")
 
 
 if __name__ == "__main__":

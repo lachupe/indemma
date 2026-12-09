@@ -1,0 +1,57 @@
+---
+id: "FIX.1020"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1020 — Door 18534 south: its leaf reaches 4.05 into the lid of its building
+## Goal and scope
+
+The door leaf of room 18534's south way stands taller than the lid of the building it belongs to: the leaf pokes through the roof.
+
+Found by buildings_smoke on the first bake after the edges port (the new bake). State of the test: parked on hunt/integ for the huntbake landing (the user, 2026-12-09: "Disable, land"); `# tier: parked`, run by name.
+
+Failing checks (verbatim from the sources):
+
+- `MapRoom_18534/Ways/Way_18534_south/WayLeaf/InlaySlab reaches 4.05 into the lid of building 18534`
+- (also InlayRecess, LeafPiece, LeafPieceB 1.65)
+
+lid_fit_checks, new bake, solo run.
+
+Real fault or stale test: Not settled: either a real fault on the new bake (the leaf is taller than the lid) or a stale test (lid_fit_checks lays the map out with the bake's LayoutPipeline and measures with the game's baked readers, which may give the leaf another floor). One look at 18534 south in the game decides; the made-up part of the test is already fixed on hunt/integ.
+
+Suspected cause (from the sources, not proven): door 18534's leaf stands taller than its building's lid on the new bake (doors lane), or the mix of a bake-laid catalogue with the game's baked readers moves the leaf's floor (edges port).
+
+Related: FIX.922 (a door leaf and its opening come from two deciders), FIX.934 (18534 among the 'unsure' houses), FIX.907 (18534's guardpost seat).
+
+Capture rooms: 18534
+
+Fact and owner: not looked up (filed from the test triage); the fixing branch names it with `tools/facts.py who`.
+
+## Acceptance
+
+- buildings_smoke is green on the current bake and back in its tier in tests/tiers.txt (un-parked; no check removed to get there without a reason in this record).
+- The record says which it was: a fault of the game (fixed in the bake or the game) or a stale check (rewritten for the baked readers).
+- The rooms of the `Capture rooms:` line look right in the game.
+
+## Validation
+
+Run buildings_smoke by name on the current bake (map tier); the quick gate of the fixing branch.
+
+## Decisions and evidence
+
+- Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
+- Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
+
+## Handoff / resume
+
+Updated: 2026-12-09 Europe/Riga
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: one look at the named rooms, then fix the cause or the check
+Blockers / unverified: the suspected cause is the triage's reading, not proven
