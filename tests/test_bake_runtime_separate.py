@@ -24,6 +24,7 @@ FACT_FORMATS = {
     "room.key": "format: a room's stable key",
     "exit.is_exit": "reader: MMapper's exit flags as the map file writes them",
     "exit.far": "reader: MMapper's exit targets as the map file writes them",
+    "map.bake_folder": "location: the folder of the loaded map's own baked files",
 }
 
 DECIDING_LEFT = {
