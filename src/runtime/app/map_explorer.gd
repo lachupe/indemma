@@ -160,6 +160,7 @@ var game_away: String = ""
 var walker: Walker = Walker.new(contexts)
 
 func _enter_tree() -> void:
+	ShippedFonts.seal()
 	if not _error_ring_added and get_tree().current_scene == self:
 		OS.add_logger(error_ring)
 		_error_ring_added = true

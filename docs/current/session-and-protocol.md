@@ -316,6 +316,13 @@ impact for a hit or a dodge and at the clang for a parry; a miss has no contact.
 `SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
 `./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`.
 
+A spell's sounds hang off `FxPlayer.sounded` alone: only `SpellSounds` (`src/runtime/audio/spell_sounds.gd`, fact
+`sound.world_source`) listens. Its events, found by `SoundCatalogue.heard_on()`: `cast.gather.<voice>.<class>` (a
+murmur, ended at the cast's next moment), `cast.fizzle.<voice>`, `cast.backfire.<voice>`, `spell.group.<group>.<voice>`
+at the carrier (or at the impact of a spell with none), `spell.named.<spell>` first where a spell has its own row,
+`spell.land.<group>` at a carried spell's impact and `spell.received` for one that lands on the player. Files come from
+the `SPELLS` and `CASTS` tables of `tools/sound_loops.py`, none longer than 1.5 s.
+
 Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
 puffs) in three shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`), the fires' flame and their particle
 materials; a show's dots live no longer than the show and stop with it; at most 12 live on

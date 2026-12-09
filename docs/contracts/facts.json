@@ -6524,14 +6524,15 @@
   },
   {
    "id": "sound.world_source",
-   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice; silent in an agent's or a test's game run",
+   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a miss; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
-   "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (on, files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.* (on); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice (store pack sounds)",
+   "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (on, files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.* (on); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
    "readers": [
     "src/runtime/audio/shot_voices.gd",
     "src/runtime/audio/sound_place.gd",
     "src/runtime/audio/notify_sounds.gd",
+    "src/runtime/audio/spell_sounds.gd",
     "src/runtime/audio/sound_catalogue.gd",
     "src/runtime/world/combat_blows.gd"
    ],
@@ -6544,14 +6545,23 @@
      ],
      "known": [],
      "removed_by": ""
+    },
+    {
+     "pattern": "\\bsounded\\.connect",
+     "allow": [
+      "src/runtime/audio/spell_sounds.gd"
+     ],
+     "known": [],
+     "removed_by": ""
     }
    ],
    "guards": [
     "tests/fight_sounds_smoke.gd",
+    "tests/spell_shots_smoke.gd",
     "tests/test_sound_catalogue.py",
     "tests/test_sound_levels.py"
    ],
-   "drawn_check": "tests/fight_sounds_smoke.gd (a fight room under the dummy driver, the real catalogue and files: an orc's hard slash on the player is one swing from the orc that ends before the blow lands and, at the landing, the blade, the heavy layer and the hurt, the blade 1.2 from the ear towards the orc and the hurt with no place; attackers left, right, behind and ahead of the ear each give that side; a miss is the swing alone; parry, block, dodge and shimmer each their sound; a stranger's blow sounds at the one struck, lower and quieter; a burst catching up plays one contact; the caps, the stagger and the tell rule) and tools/sound_replay.gd (a scripted fight in the running game, heard: every fight id plays)",
+   "drawn_check": "tests/fight_sounds_smoke.gd (a fight room under the dummy driver, the real catalogue and files: an orc's hard slash on the player is one swing from the orc that ends before the blow lands and, at the landing, the blade, the heavy layer and the hurt, the blade 1.2 from the ear towards the orc and the hurt with no place; attackers left, right, behind and ahead of the ear each give that side; a miss is the swing alone; parry, block, dodge and shimmer each their sound; a stranger's blow sounds at the one struck, lower and quieter; a burst catching up plays one contact; the caps, the stagger and the tell rule) and tools/sound_replay.gd (a scripted fight in the running game, heard: every fight id plays); tests/spell_shots_smoke.gd (each group and voice has its sound, the murmur ends at the release, a carried spell's strike and the thump on the player, sizes by level)",
    "ticket": "FEAT.532",
    "state": "open"
   },

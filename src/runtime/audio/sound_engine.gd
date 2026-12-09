@@ -16,6 +16,7 @@ var commands: CommandVoices = null
 var shots: ShotVoices = null
 var fights: FightSounds = null
 var notes: NotifySounds = null
+var spells: SpellSounds = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -54,7 +55,11 @@ func bind_contexts(contexts: Contexts) -> void:
 		fights.profile = func() -> Dictionary: return contexts.session.profiles().opened if contexts.session.profiles() != null else {}
 		notes = NotifySounds.new(shots)
 		add_child(notes)
+		spells = SpellSounds.new(shots)
+		add_child(spells)
+		spells.actor = func() -> EntityView: return contexts.ui.combat.actor if contexts.ui.combat != null else null
 	fights.bind(contexts.ui.combat, contexts.session.vitals)
+	spells.bind(contexts.ui.combat.fx if contexts.ui.combat != null else null)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
 
@@ -143,3 +148,4 @@ func forget() -> void:
 	if shots != null:
 		shots.stop_all()
 		fights.forget()
+		spells.forget()

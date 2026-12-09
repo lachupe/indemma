@@ -827,4 +827,7 @@ bed_stingers_smoke fast
 warm_pick_smoke fast
 secret_owner_smoke fast
 way_kind_rules_smoke fast
+shipped_fonts_smoke fast
+main_thread_waits_smoke fast
 fight_sounds_smoke map
+spell_shots_smoke map

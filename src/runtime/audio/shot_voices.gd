@@ -201,6 +201,11 @@ func tick(delta: float) -> void:
 		elif voice.left < FADE:
 			voice.loud(voice.level * voice.left / FADE)
 
+func end(shot: Shot) -> void:
+	for voice: Voice in voices():
+		if voice.shot == shot:
+			voice.left = minf(voice.left, FADE) if voice.started else 0.0
+
 func stop_all() -> void:
 	for voice: Voice in voices():
 		if voice.shot != null:
