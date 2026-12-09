@@ -6,7 +6,7 @@ import numpy as np
 
 from bake import wall_kits
 from bake.edges import doors, doorway_openings
-from bake.room_facts import look, wear
+from bake.room_facts import look, wear as room_wear
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import SIDES
 from bake.room_facts.layout import WORLD
@@ -120,7 +120,7 @@ def of(step, rid, side, narrowed=False):
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid))) or not available(family):
             return {}
         cause = "building" if built else "stone"
-    wears = wear.of(step, rid, patch, family)
+    wears = room_wear.of(step, rid, patch, family)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return {}
     tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))

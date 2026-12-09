@@ -29,6 +29,7 @@ func run() -> void:
 	check(not KitLoad.threaded(), "no reads on the loader's threads under the headless display (INDEMMA_KIT_WARM unset)")
 	check(KitLoad.mode == KitLoad.Mode.OFFLINE, "headless tools and tests read at once")
 	check(KitLoad.scene(MISSING) == null, "a missing file gives null")
+	one_spelling()
 	var pieces: Array[String] = nature_pieces()
 	if pieces.is_empty():
 		skip("no NatureKit piece installed")
@@ -54,6 +55,16 @@ func run() -> void:
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
 	end_test(1 if failed else 0)
+
+func one_spelling() -> void:
+	var record: Variant = JsonFile.read(KitLoad.RECORD)
+	var models: Dictionary = (record as Dictionary).get("models", {}) if record is Dictionary else {}
+	for path: String in models:
+		var folder: String = path.get_base_dir()
+		var spelt: String = "%s/../%s/%s" % [folder, folder.get_file(), path.get_file()]
+		check(KitLoad.stand_in_mesh(spelt).get_aabb().is_equal_approx(KitLoad.stand_in_mesh(path).get_aabb()),
+			"a model's path spelt through '..' (%s) stands in as its file's row, not the unit block" % spelt)
+		return
 
 func nature_pieces() -> Array[String]:
 	var found: Array[String] = []

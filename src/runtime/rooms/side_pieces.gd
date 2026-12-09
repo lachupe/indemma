@@ -35,6 +35,7 @@ var _lit: PackedByteArray = PackedByteArray()
 var entrances: Dictionary = {}
 var tower_ways: Dictionary = {}
 var inside_only: Dictionary = {}
+var drawn_with: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
 var frames: PackedStringArray = [""]
@@ -168,6 +169,18 @@ static func missing(catalogue: MapCatalogue, overlay: MapOverlay, id: String, si
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces != null and not pieces.edge_index.has(pieces.key_of(ways, id, side)) and drawer_of(catalogue, id, side) == "no_record"
+
+static func taken_off_with(catalogue: MapCatalogue, rooms: Array[String]) -> PackedStringArray:
+	var ways: BakedEdges = BakedEdges.of(catalogue) if catalogue != null else null
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	var found := PackedStringArray()
+	if pieces == null:
+		return found
+	for room: String in rooms:
+		for other: String in pieces.drawn_with.get(room, PackedStringArray()):
+			if not other in rooms and not other in found:
+				found.append(other)
+	return found
 
 static func city_draws(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var ways: BakedEdges = BakedEdges.of(catalogue)
@@ -352,6 +365,15 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	kit_looks = kits.get("looks", []) as Array if kits.get("looks", []) is Array else []
 	held = header.get("held", {}) as Dictionary if header.get("held", {}) is Dictionary else {}
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
+	drawn_with.clear()
+	for key: Variant in inside_only:
+		var listed: Array = inside_only[key] as Array if inside_only[key] is Array else []
+		for room: Variant in listed:
+			var with: PackedStringArray = drawn_with.get(str(room), PackedStringArray())
+			for other: Variant in listed:
+				if not str(other) in with:
+					with.append(str(other))
+			drawn_with[str(room)] = with
 	over_wall = header.get("over_wall", {}) as Dictionary if header.get("over_wall", {}) is Dictionary else {}
 	room_drawn = PackedStringArray()
 	for reason: Variant in (header.get("room_drawn", []) as Array if header.get("room_drawn", []) is Array else []):

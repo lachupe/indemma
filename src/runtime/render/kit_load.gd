@@ -355,7 +355,7 @@ static func _row_of(path: String) -> Array:
 	if _s.record.is_empty():
 		var read: Variant = JsonFile.read(RECORD)
 		_s.record = (read as Dictionary).get("models", {}) if read is Dictionary else {}
-	var row: Variant = _s.record.get(path, null)
+	var row: Variant = _s.record.get(path.simplify_path(), null)
 	if row is Array and (row as Array).size() >= 3:
 		return row
 	return ["block", [-0.5, 0.0, -0.5], [1.0, 1.0, 1.0]]
