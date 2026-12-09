@@ -53,7 +53,10 @@ static func text(data: Variant, style: Style = Style.SORTED, newline: bool = tru
 ## leaves what was there; the folder must exist. Any thread. Returns the Error. A caller that keeps the bytes it wrote
 ## (the mob database) takes text() and hands it to AtomicFile.write_text() itself.
 static func write(path: String, data: Variant, style: Style = Style.SORTED, newline: bool = true) -> Error:
-	return AtomicFile.write_text(path, text(data, style, newline))
+	var written: String = text(data, style, newline)
+	if path.ends_with(".gz"):
+		return AtomicFile.write_bytes(path, written.to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))
+	return AtomicFile.write_text(path, written)
 
 ## A copy of `value` with every whole float an int. JSON has one kind of number and Godot reads every one as a float;
 ## the times and counts the files keep are whole and are given back as such, so a file read and written again is the same

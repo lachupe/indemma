@@ -96,8 +96,8 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
     [--layers=A,B] [--dir=PATH] [--people=FILE] [--json] COMMAND
   (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
-  land                                    (needs --map; the answers on the bake folder's land, into its found_land.json, then layout.json)
-  layout                                  (needs --map; the layout the game draws, laid out on the bake folder, into its layout.json)
+  land                                    (needs --map; the answers on the bake folder's land, into its found_land.json, then layout.json.gz)
+  layout                                  (needs --map; the layout the game draws, laid out on the bake folder, into its layout.json.gz)
   review [--type=T] [--rule=S-8] [--flag=F] [--json]
   accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
   reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]

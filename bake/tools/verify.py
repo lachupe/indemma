@@ -863,9 +863,9 @@ def verify_ground(folder, expect):
 
 def verify_layout_pieces(folder, expect):
     """The room steps' layout is the game's (bake/tools/layout_pieces.py): no room of the world's frame whose `world` row of the edge table and
-    layout.json differ in storey or rectangle."""
+    layout.json.gz differ in storey or rectangle."""
     from bake.tools import layout_pieces
-    if not all(os.path.exists(os.path.join(folder, name)) for name in ("edges.json.gz", "layout.json")):
+    if not all(os.path.exists(os.path.join(folder, name)) for name in ("edges.json.gz", layout_pieces.LAYOUT)):
         return
     found = layout_pieces.of_folder(folder)
     for row in found[:6]:

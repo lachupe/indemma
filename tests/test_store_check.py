@@ -403,6 +403,15 @@ class StoreRepo(unittest.TestCase):
         self.assertIn('not verified', line)
         self.assertIn('land.sh --bake', line)
 
+    def test_a_world_file_over_the_limit_is_not_stamped(self):
+        self.manifested(self.a, self.grid)
+        folder = os.path.join(self.a.root, 'data/world')
+        with mock.patch.object(store_check, 'MAX_BYTES', len(self.grid) - 1):
+            with self.assertRaises(store_check.Stop) as stopped:
+                store_check.mark_verified(folder, self.a.root)
+        self.assertIn('height_fine.bin', str(stopped.exception))
+        self.assertFalse(os.path.exists(os.path.join(folder, store_check.VERIFIED)))
+
     def test_a_stamp_of_this_manifest_is_accepted(self):
         """FIX.686: verify passed on this manifest (its stamp): the world is pending publication."""
         self.pushed_then(b'GRID-TWO')

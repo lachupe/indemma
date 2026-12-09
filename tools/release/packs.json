@@ -9,7 +9,7 @@
 		"data/store.json", "data/schemas/**", "data/model_writeups/**", "data/gem_studies/**", "data/imports/**",
 		"data/captures/**", "data/special_places.json", "data/cave_shell_pilot.json", "data/cave_shell_waves.json",
 		"data/count_bands.json", "data/animation_packs.json", "data/world/readings/retired/**",
-		"data/world/world.json", "data/world/heights.json", "data/world/ledges.json", "data/world/massifs.json", "data/world/sea_mask.json", "data/world/surface.json", "data/world/water.json", "data/world/edges.json.gz", "data/world/ways.json.gz", "data/world/people.json", "data/world/play_zones.json", "data/world/room_floors.json", "data/world/mouth_seats.json", "data/world/front_stairs.json", "data/world/rooms.json.gz", "data/world/layout.json"
+		"data/world/world.json", "data/world/heights.json", "data/world/ledges.json", "data/world/massifs.json", "data/world/sea_mask.json", "data/world/surface.json", "data/world/water.json", "data/world/edges.json.gz", "data/world/ways.json.gz", "data/world/people.json", "data/world/play_zones.json", "data/world/room_floors.json", "data/world/mouth_seats.json", "data/world/front_stairs.json", "data/world/rooms.json.gz", "data/world/layout.json.gz"
 	],
 	"code_keeps": [
 		"native/*.gdextension", "native/*.gdextension.uid"

@@ -32,7 +32,8 @@ every file of the store by its path there, sha256 and size, and the store commit
                                              nothing may be published
     tools/store.sh verified [FOLDER]         FIX.686 (bake/release.sh after step 10 passes): stamp the folder's world
                                              (default data/world) as verified: verified.json names its manifest.json,
-                                             its world.json and the verifier's code key
+                                             its world.json and the verifier's code key; no stamp (exit 1) when
+                                             a file of the world pack is over the store's limit (MAX_BYTES)
     tools/store.sh record                    only rewrite data/store.json from the store checkout's HEAD (and each pack
                                              where the store holds this checkout's version as its current one)
     tools/store.sh restore [NAME]            the sets a pull kept (none named), or put set NAME's files back
@@ -1738,10 +1739,22 @@ def verified_stamp(folder, root):
             'verifier_key': verifier_key(root)}
 
 
+def world_over_limit(folder):
+    """{name: bytes} of the world pack's files in FOLDER that are over MAX_BYTES: a world the store cannot take."""
+    sizes = {n: os.path.getsize(os.path.join(folder, n)) for n in manifest.pack_files('world') if os.path.isfile(os.path.join(folder, n))}
+    return {n: b for n, b in sizes.items() if b > MAX_BYTES}
+
+
 def mark_verified(folder, root=ROOT):
-    """Stamp FOLDER's world as verified (bake/release.sh, after step 10 passed): VERIFIED (verified_stamp())."""
+    """Stamp FOLDER's world as verified (bake/release.sh, after step 10 passed): VERIFIED (verified_stamp()). A world holding a
+    file of the world pack over MAX_BYTES gets no stamp: the store push would refuse it after the release is placed."""
     if not os.path.isfile(os.path.join(folder, 'manifest.json')):
         raise Stop(f'{folder} has no manifest.json to stamp as verified')
+    big = world_over_limit(folder)
+    if big:
+        raise Stop(f'{folder} is not stamped as verified: files of the world pack over the store\'s limit '
+                   f'({MAX_BYTES / 1e6:.0f} MB; GitHub refuses a file over 100 MB):\n'
+                   + '\n'.join(f'  {n}  {b / 1e6:.1f} MB' for n, b in sorted(big.items())))
     with open(os.path.join(folder, VERIFIED), 'w') as out:
         json.dump(dict(verified_stamp(folder, root), verified=datetime.datetime.now().isoformat(timespec='seconds')), out)
         out.write('\n')

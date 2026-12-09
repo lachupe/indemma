@@ -3,7 +3,7 @@
 
     python3 -m bake.ground_owners --world=DIR [--out=DIR] [--check]
 
-The record (schema 1), composed from the bake's own records in DIR (layout.json, edges.json.gz, world.json with its surface mask,
+The record (schema 1), composed from the bake's own records in DIR (layout.json.gz, edges.json.gz, world.json with its surface mask,
 heights.json, frame_land.bin), never from the map:
 
     {"schema": 1, "frames": {FRAME: {"base": DRAWER, "storeys": {STOREY: {"x,y": [[x0, y0, x1, y1, CHAIN], ...]}}}}, "counts": {...}}
@@ -33,6 +33,7 @@ from bake import paths
 WORLD = ""
 SCHEMA = 1
 FILE = "ground_owners.json.gz"
+LAYOUT = "layout.json.gz"
 LAND = "land"
 SURROUND = "surround"
 ROOM = "room:"
@@ -170,7 +171,7 @@ def rect_of_row(row):
 
 def read(world):
     """The Inputs of bake folder `world`."""
-    layout = paths.read_json(os.path.join(world, "layout.json"))["layout"]
+    layout = paths.read_json(os.path.join(world, LAYOUT))["layout"]
     table = paths.read_json(os.path.join(world, "edges.json.gz"))
     frames = plain(layout["frames"])
     rects = plain(layout["rects"])
@@ -198,7 +199,7 @@ def read(world):
             raise ValueError("ground_owners: room %s is drawn in %r by the layout and in %r by the edge table" % (rid, frame, rooms[rid][0]))
     grounds = layout.get("grounds", {})
     if not grounds:
-        raise ValueError("ground_owners: %s/layout.json holds no ground records (`grounds`): the found tool's land verb writes them" % world)
+        raise ValueError("ground_owners: %s/%s holds no ground records (`grounds`): the found tool's land verb writes them" % (world, LAYOUT))
     holds = [rid for rid, record in grounds.items() if record.get("h")]
     lifted = [rid for rid, record in grounds.items() if record.get("x")]
     fixed = list((paths.read_json(os.path.join(world, "heights.json")).get("fixed") or {}).keys())

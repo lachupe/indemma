@@ -42,6 +42,19 @@ class Place(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(target, "stray.txt")))
             self.assertFalse(os.path.exists(os.path.join(target, place.NEXT)))
 
+    def test_an_output_named_no_more_goes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            release, target = os.path.join(tmp, "release"), os.path.join(tmp, "world")
+            for name in ("height.bin", "manifest.json"):
+                write(os.path.join(release, name), "{}")
+            write(os.path.join(target, "manifest.json"), '{"outputs": {"old_name.json": {}, "height.bin": {}, "gone.json": {}}}')
+            for name in ("old_name.json", "height.bin", "exits.json"):
+                write(os.path.join(target, name), "old " + name)
+            place.place(release, target)
+            self.assertFalse(os.path.exists(os.path.join(target, "old_name.json")))
+            self.assertEqual(read(os.path.join(target, "exits.json")), "old exits.json")
+            self.assertEqual(read(os.path.join(target, "height.bin")), "{}")
+
     def test_a_crash_leaves_no_stamp(self):
         with tempfile.TemporaryDirectory() as tmp:
             release, target = os.path.join(tmp, "release"), os.path.join(tmp, "world")

@@ -35,6 +35,12 @@ func run() -> void:
 			missing.append(name)
 	check(missing.is_empty(), "every class of the table is baked at least once: missing %s" % [missing])
 	check(state is Dictionary, "the baked layout is JSON")
+	var written_to: String = test_path("baked-layout-written")
+	DirAccess.make_dir_recursive_absolute(written_to)
+	var wrote: String = BakedLayout.write(laid.catalogue, written_to)
+	var on_disk: Variant = JsonFile.read(BakedLayout.path_in(written_to))
+	check(wrote.is_empty() and on_disk is Dictionary and _first_difference(state, on_disk).is_empty(),
+		"the layout the bake writes reads back as the state it held: %s" % wrote)
 	var fresh := LayoutPipeline.LayoutResult.new()
 	fresh.catalogue = MapCatalogue.new()
 	check(fresh.catalogue.load_map(map_path), "the fixture reads again")

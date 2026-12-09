@@ -1,16 +1,17 @@
 """Whether the layout the room steps decided on is the layout the game lays: the edge table's `world` rows (bake/edges/frames.py
 world_moved(), made of the `layout_room` pieces: every room of the world's frame drawn off its MMapper cell, with its rectangle and storey)
-against layout.json (bake/steps/found_tool.gd write_layout(), what the game fills its layout from). A room whose two answers differ had its
+against layout.json.gz (bake/steps/found_tool.gd write_layout(), what the game fills its layout from). A room whose two answers differ had its
 edges, sides and room facts decided on a layout the game never draws.
 
     python3 -m bake.tools.layout_pieces FOLDER [--map=SEED]
 """
 from __future__ import annotations
 
-import gzip
-import json
 import os
 import sys
+
+from bake import paths
+from bake.ground_owners import LAYOUT
 
 WORLD = ""
 NEAR = 1e-3
@@ -70,13 +71,10 @@ def differences(rows, laid, coords):
 
 
 def of_folder(folder, map_path=None):
-    from bake import paths
     from bake.room_facts.catalogue import Catalogue
     catalogue = Catalogue.read(map_path or paths.map_path())
-    with gzip.open(os.path.join(folder, "edges.json.gz"), "rt", encoding="utf-8") as handle:
-        rows = json.load(handle)["world"]
-    with open(os.path.join(folder, "layout.json"), encoding="utf-8") as handle:
-        laid = Laid(json.load(handle))
+    rows = paths.read_json(os.path.join(folder, "edges.json.gz"))["world"]
+    laid = Laid(paths.read_json(os.path.join(folder, LAYOUT)))
     return differences(rows, laid, {room: record["coord"] for room, record in catalogue.rooms.items()})
 
 
