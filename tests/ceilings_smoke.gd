@@ -1,4 +1,4 @@
-# tier: map own
+# tier: parked
 extends "res://tests/test_support.gd"
 
 # What hangs over a room seen from inside it: rock over a cave, a vault over a hall cut into stone or a building of stone, boards on beams under any

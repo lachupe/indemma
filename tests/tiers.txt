@@ -516,7 +516,8 @@ big_places_smoke map
 building_fronts_smoke map
 body_scale_smoke map
 buildings_smoke map own
-ceilings_smoke map own
+# parked 2026-12-09 (the user: "Disable, land", huntbake): 17 real-map checks red on the huntbake bake (ceiling rises under their caps, ceilings over openings onto nothing round 34285 and 37246); its made-up maps are baked and green; run by name when ceilings or cave heights change
+ceilings_smoke parked
 character_sheet_smoke map
 # parked 2026-12-09 (the user: "Disable, land", huntbake): its matched check plants a hand prop in the live overlay's data; the game resolves baked looks only, so the prop is never built; run by name once a run-time edit reaches the drawn room
 containers_smoke parked
