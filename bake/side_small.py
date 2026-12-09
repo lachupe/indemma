@@ -18,6 +18,7 @@ from collections import defaultdict
 
 import numpy as np
 
+from bake import common
 from bake import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn, side_stand as sstand
 
 FULL = 0.999                # a scale this near 1 is a full room's (coarse_bodies.FULL)
@@ -277,9 +278,9 @@ def whole_buildings(inside, building_of):
     """`inside` ({key: the side's own building rooms}, under_model()) with each list grown to its whole building: every room building_of()
     gives the id of one of the list's own rooms (union_rooms() on building_of). The client shows such a wall while the body stands in one of the listed rooms
     (InsideOnly.shows()), and the model is off from any room of it: listed with the side's own room alone, a house's walls stood only round the
-    room the body was in (FIX.653, the user 2026-11-25 at 6165: "Miniature draws rooms only for the room the char is standing in"). A party wall
-    between two houses shows from both, but no other wall of the neighbour is pulled in (FIX.768: The Wavecrest Tavern 110566 showed every kit
-    wall of the Well-kept House 110630 round its standing model)."""
+    room the body was in (FIX.653, the user 2026-11-25 at 6165: "Miniature draws rooms only for the room the char is standing in"). Two
+    models sharing a side are drawn together (drawn_together()): both come off and both shells show, never a shell beside a standing model
+    (FIX.768: The Wavecrest Tavern 110566 and the Well-kept House 110630)."""
     return union_rooms(inside, building_of)
 
 
@@ -296,14 +297,29 @@ def building_of(houses):
     return {str(r): str(h["rooms"][0]) for h in houses or () for r in h["rooms"]}
 
 
+def drawn_together(houses, edges):
+    """{room: its group's id}: the rooms one model stands over (building_of()), and every two models whose rooms share a side (a party
+    wall) one group, so that the walls shown inside (`inside_only`) and the models taken off (MapRoof.holds() on SidePieces.together)
+    are the same rooms (FIX.768)."""
+    owner = building_of(houses)
+    groups = common.UnionFind(key=lambda room: (len(room), room))
+    for room, first in owner.items():
+        groups.join(room, first)
+    for e in edges or ():
+        a, b = str(e.get("a", "")), str(e.get("b", ""))
+        if a in owner and b in owner:
+            groups.join(a, b)
+    return {room: groups.find(room) for room in owner}
+
+
 def table_buildings(table):
-    return building_of(table.get("houses"))
+    return drawn_together(table.get("houses"), table.get("edges"))
 
 
 def union_rooms(inside, building_of):
     """`inside` ({key: rooms}) with every list the union of the whole buildings of its own rooms (`building_of` {room: id}, building_of()): a
     party wall's list holds both houses, each house's other walls its own rooms only. A room with no building stays as itself. The one join
-    rule of a building's rooms (whole_buildings()); rooms are never joined by a list naming them together, nor by an edge."""
+    rule of a building's rooms (whole_buildings()); rooms are never joined by a list naming them together, only by drawn_together()."""
     rooms_of = defaultdict(set)
     for room, owner in building_of.items():
         rooms_of[owner].add(room)

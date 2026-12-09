@@ -9,7 +9,7 @@ owner: "unassigned"
 ---
 
 # FIX.928 — A door needs both faces (or a one-way's one face): a door flagged on one face of a two-way passage is no door (6919 west; 56 sides)
-Area: edges (`src/shared/rooms/edge_ways.gd` door ~:974, `src/shared/map/map_presentation.gd` ~:1536: a door where either face flags one)
+Area: edges (`src/shared/rooms/edge_ways.gd` door ~:974, `bake/rooms/map_presentation.gd` ~:1536: a door where either face flags one)
 Depends on: none
 Owner: unassigned
 Branch / worktree: records/exits-1205 (this record only)

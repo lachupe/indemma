@@ -95,7 +95,7 @@ func run() -> void:
 		check(app.body_view.current == keyed and ("#goto %s: " % key) in said, "#goto %s goes to room %s: %s" % [key, keyed, said])
 
 	# A room Discovery mode hides is not named, and not gone to.
-	app.catalogue.discovery.enabled = true
+	DiscoveryPolicy.of(app.catalogue).enabled = true
 	var hidden: String = ""
 	for id: String in ["117621", other]:
 		if not app.catalogue.mapped(id):
@@ -108,7 +108,7 @@ func run() -> void:
 		said = await typed("#goto " + hidden)
 		check("has not been discovered" in said and not str(app.catalogue.rooms[hidden]["name"]) in said and app.body_view.current == at,
 			"a room not discovered is not named nor gone to: %s" % said)
-	app.catalogue.discovery.enabled = false
+	DiscoveryPolicy.of(app.catalogue).enabled = false
 
 	# -- In the game: the view only --
 	state("playing")

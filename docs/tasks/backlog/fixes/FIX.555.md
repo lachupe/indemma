@@ -14,7 +14,7 @@ owner: "unassigned"
 A cave mouth whose model the game stands at a hand's room place (data/overlays/layout_hand.json `place` "exit:<side>" with `at`;
 src/runtime/world/local_space_root.gd side_door_stand(), which also turns it to face the room's middle) has its pocket laid by the bake
 (bake/mouth_land.py) at its side's middle, the seat mouth_seats.json gives: the plate the player sees stands away from the land cut for
-it. Owned: bake/mouth_land.py (mouths_of(), lay_once()), and the edge bake's portal `hand_front` (src/shared/map/space_entries.gd) if
+it. Owned: bake/mouth_land.py (mouths_of(), lay_once()), and the edge bake's portal `hand_front` (bake/layout/space_entries.gd) if
 option 2 is taken.
 
 The hand's words (layout_hand.json, mume:9260672, Forest under the Ridge 5706): "add cave like or pathway to the N W corner of the room

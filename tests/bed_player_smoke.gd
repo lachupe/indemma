@@ -37,6 +37,7 @@ func made_map() -> MapCatalogue:
 	map.layout.frames.spaces[&"village"] = {"members": ["2", "3", "4"]}
 	for id: String in ["2", "3", "4"]:
 		map.layout.frames.frame_of[id] = &"village"
+	BakedRooms.install(map, {"rooms": {"7": {"indoor": true}, "8": {"indoor": true, "cave": true}}})
 	return map
 
 func made_choice(map: MapCatalogue, sounds: SoundCatalogue) -> BedChoice:
@@ -58,17 +59,16 @@ func check_order() -> void:
 	var sounds: SoundCatalogue = made_sounds()
 	var map: MapCatalogue = made_map()
 	var choice: BedChoice = made_choice(map, sounds)
-	var overlay := MapOverlay.new()
-	check(choice.bed_of(map, overlay, "1") == "bed.field", "a room's own reading gives its bed")
-	check(choice.bed_of(map, overlay, "2") == "bed.marsh", "a room with no reading takes the bed most of its Space shares")
-	check(choice.bed_of(map, overlay, "5") == "bed.hills", "a room with no reading and no Space takes its terrain's bed")
-	check(choice.bed_of(map, overlay, "6") == "bed.town", "a terrain the table lacks takes the default")
-	check(choice.bed_of(map, overlay, "7") == BedChoice.INDOORS, "an indoor room never plays an open-air bed")
-	check(choice.bed_of(map, overlay, "8") == BedChoice.UNDER_ROCK, "a room under rock plays the cave bed, not an open-air one")
-	check(choice.bed_of(map, overlay, "9") == "", "a room not on the map has no bed")
+	check(choice.bed_of(map, "1") == "bed.field", "a room's own reading gives its bed")
+	check(choice.bed_of(map, "2") == "bed.marsh", "a room with no reading takes the bed most of its Space shares")
+	check(choice.bed_of(map, "5") == "bed.hills", "a room with no reading and no Space takes its terrain's bed")
+	check(choice.bed_of(map, "6") == "bed.town", "a terrain the table lacks takes the default")
+	check(choice.bed_of(map, "7") == BedChoice.INDOORS, "an indoor room never plays an open-air bed")
+	check(choice.bed_of(map, "8") == BedChoice.UNDER_ROCK, "a room under rock plays the cave bed, not an open-air one")
+	check(choice.bed_of(map, "9") == "", "a room not on the map has no bed")
 	map.layout.frames.spaces[&"village"] = {"members": ["2", "3", "1"]}
 	var split: BedChoice = made_choice(map, sounds)
-	check(split.bed_of(map, overlay, "2") == "bed.field", "a Space whose rooms do not share a bed by two thirds gives none")
+	check(split.bed_of(map, "2") == "bed.field", "a Space whose rooms do not share a bed by two thirds gives none")
 
 func check_mix() -> void:
 	var sounds: SoundCatalogue = made_sounds()

@@ -32,7 +32,7 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 | `tools/worktree_setup.sh` | Readies a worktree: import cache, town pack link, store files, native libraries |
 | `tools/project_audit.py` | Read-only inventory: line counts, duplicates, tiers, broken Markdown links |
 | `tools/task_index.py` | The task records' list, show, new, rebuild and check |
-| `tools/map_report.gd`, `src/runtime/map/map_measures.gd` | The map report |
+| `tools/map_report.gd`, `tools/edit/map_measures.gd` | The map report |
 | `tools/capture_console.gd`, `tools/verify_capture.sh`, `tools/batch_captures.sh`, `tools/capture_diff.py` | Off-screen pictures and their comparison |
 | `tools/land_signatures.gd`, `tools/room_signatures.gd` | Before/after equivalence checks of a layout or a build |
 | `tools/layout_reference_dump.gd`, `tools/layout_compare.py` | A layout rework's check: dump the drawn layout (`tools/godot_slot.sh ./run.sh --headless --script tools/layout_reference_dump.gd -- --map=$(tools/store_paths.py map) --out=PATH`), then `tools/layout_compare.py REFERENCE PATH --csv=OUT.csv` lists every room and space moved, restoreyed, rescaled or redisplayed, by place, largest first; the reference of 2026-12-06 (tag `layout-before-split-20261206`) is in `keep/layout-snapshot-20261206/` |
@@ -240,7 +240,7 @@ A landing that claims "no change of behaviour" cites a before/after check.
 [--summary] [--out=PATH]` measures what the laid-out geometry still gets wrong, per area and in total, without
 drawing. It loads through `LayoutPipeline.load()` and `commit()`, land included. With no `--overlay` it uses the
 shipped layers alone; `--area` matches area tags ignoring case and a leading "the". It exits 0 whatever it counts, and
-1 only when it cannot read its input. `src/runtime/map/map_measures.gd` (`MapMeasures.measure(catalogue, layout, overlay,
+1 only when it cannot read its input. `tools/edit/map_measures.gd` (`MapMeasures.measure(catalogue, layout, overlay,
 areas)`) changes nothing; `tools/geo.gd verify` runs the same measures.
 
 The counts (`MapReport.COUNTS`, in `totals` and `by_area`):

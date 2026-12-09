@@ -1,6 +1,6 @@
 """Kit modules on the sides of the world's land (FEAT.67 P2.2 S3.3: B1 the cave kit's rock, B2 buildings and dressed stone).
 
-A closed side whose faces the room's own builders wall with a kit (src/shared/rooms/kit_face.gd, written by the edge bake as `kit_a` and `kit_b` on
+A closed side whose faces the room's own builders wall with a kit (bake/edges/kit_face.gd, written by the edge bake as `kit_a` and `kit_b` on
 data/world/edges.json.gz, the wall kits' files as its `kit_table`) gets the kit's modules from the bake, laid as MapRoomView.build_cave_boundary()
 lays them and RoomMaterials.dress_walls() dresses them: four wall segments a side, back to back on the side's line (one carved towards each room),
 now and then the broken wall in place of one, mirrored end to end half the time, a spur of rock against a natural wall's joins (soften_seams()),
@@ -52,7 +52,9 @@ from bake import coarse_bodies as cb
 from bake import desolation as dz
 from bake import side_compose as sc
 from bake import side_frame as fr
+from bake import side_one_wall as one_wall
 from bake import side_stand as sstand
+from bake import wall_kits
 
 KIT = "kit_wall"
 WAY_KINDS = ("opening", "drawn", "open")      # a way through a kit wall (side_frames.KIT_WAY_KINDS): its doorway, gap or mouth
@@ -60,8 +62,6 @@ PLAIN = "kit_plain"             # a plain box of a kit's stone ("kit:<file>:box"
 ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN)
 BOX = "box"                     # the mesh name's suffix of a kit file drawn as a plain box in its stone (SideKitDraw: a unit box, foot at 0)
 WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}       # the piece in a way through (KitFace.doorway())
-PACKS = {"natural": "cavekit", "worked": "dungeonkit"}       # CaveRule.FAMILIES: the packs' module sizes; no face's file by default (own_module())
-CAVE_PACK, DUNGEON_PACK = PACKS["natural"], PACKS["worked"]
 ROOT = "res://assets/%s.glb"                                 # a module's file under assets/ (CaveRule.ROOT, WallKitRule.ROOT)
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The modules a cave wall is laid of, by file: (width along the side, height), in the module's own units. tests/side_draw_smoke.gd holds these to
@@ -77,7 +77,6 @@ TILE_LEAST = 0.05               # a stretch of a side shorter than this between 
 GAP_TRIES = 4                   # how often lay() widens the gaps before it leaves the wall to the room
 WAY_ACROSS = 0.9                # a way whose axis is this near the side's normal runs across the side (side_small.crosses())
 GAP_MOST = 0.5                  # the most of a side the gaps may take: past it the way runs along the side and the wall is the room's
-WALLKITS = "wallkits/"          # WallKitRule.ROOT: a wall kit's files
 LOOK = "look/"                  # a wall look's piece, built by WallPieces (no file of the bake's)
 LOOK_SIZE = (4.0, 4.15)         # WallPieces: HALF * 2 wide, HEIGHT high (its timber models are fitted to the same module)
 LOOK_GATE = (4.4, 4.15)         # WallPieces.build_gate(): a look's BUILT doorway, GATE_HALF * 2 wide, its walls' HEIGHT high; a modelled look's doorway is its model's (the edge's doorway.drawn, WayOpening.drawn_file(): FIX.922 F1b, no table of the looks here)
@@ -103,7 +102,7 @@ _BOUNDS: dict = {}
 _BOXES: dict = {}
 READ = None
 PROPS: dict = {}                # model file -> its depth across as a share of its own (city_ring.plan_ring()): drawn in its own colours (WallKitRule.OWN_COLOUR)
-PROPS.update({WALLKITS + file: depth for file, _, depth in bl.PIECES.values()})     # FEAT.322's merlon runs (run()): set at import, so a pool worker's storey and the encoder agree
+PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in bl.PIECES.values()})     # FEAT.322's merlon runs (run()): set at import, so a pool worker's storey and the encoder agree
 
 
 def use(doc):
@@ -195,7 +194,7 @@ def decide(world, e):
         return None
     if not on_land:
         return "client"
-    if not all(faces) or family_of(faces) not in PACKS:
+    if not all(faces) or family_of(faces) not in wall_kits.packs():
         from bake import side_pieces as sp
         return None if e.get("kind") in WAY_KINDS and sp.leaf_way(world, e) and not lone_face(world, e, way=True) else "client"
     return "lay"
@@ -271,7 +270,7 @@ def lone_face(world, e, way=False):
     k = faced[0]
     o = "b" if k == "a" else "a"
     f = e["kit_" + k]
-    if f.get("cause", "cave") == "stone" and grounded(world, e) or family_of([f]) not in PACKS or full[o] and e.get("kit_" + o):
+    if f.get("cause", "cave") == "stone" and grounded(world, e) or family_of([f]) not in wall_kits.packs() or full[o] and e.get("kit_" + o):
         return None
     if crossing_way and (not full[o] or not shared(rooms[e["a"]], e["dir_a"], rooms[e["b"]], e.get("dir_b") or sc.opposite(e["dir_a"]))):
         return None         # a way to a room of another storey or frame, or one whose side is not on this one's line (a long way): the rooms'
@@ -298,8 +297,7 @@ def shared(room, side, other, other_side):
 
 # The kit a ruined or razed room (the desolation record, FEAT.318 step 2) wears instead of the whole one: the installed ruined variants, one rule with
 # WallKitRule.STATE_KITS (which says it for a room the readings' own `materials.state` calls ruined). Variant choice, no mesh cutting.
-RUINED_KITS = {"dwarven": "dwarven_ruined", "elven": "elven_ruined", "elven_house": "elven_house_ruined", "numenorean": "numenorean_ruined",
-               "mannish": "mannish_ruined"}
+RUINED_KITS = one_wall.RUINS
 
 
 def ruined_of(world, room, kit):
@@ -319,11 +317,13 @@ def record(world, e):
     family = family_of(list(given.values()))
     faces = {}
     for k, f in given.items():
-        kit = ruined_of(world, e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""))
+        kit = ruined_of(world, (e.get("owned_by") or {}).get("room") or e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""))
         faces[k] = {"look": [str(f.get("palette") or ""), f.get("saturation", -1.0), str(f.get("look") or ""), list(f.get("tint") or [1.0, 1.0, 1.0])],
                     "built": bool(f.get("built")), "kit": kit, "bare": False, "cause": str(f.get("cause", "cave")),
                     "under_rock": e.get(k) in (world.get("underground") or ()), "walls": str(f.get("walls") or ""),
                     "family": str(f.get("family") or ""), "pack": str(f.get("pack") or "")}
+        if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
+            faces[k]["inner"] = True
         if f.get("battlement"):
             faces[k]["battlement"] = f["battlement"]
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
@@ -350,6 +350,7 @@ def record(world, e):
 
 # B5 (decided by Fable, 2026-11-28): the kit facts a building's room states when the edge bake gave its side none: the room's own kind, a
 # building's timber wall (a tree's inside is wood: the same timber look; no bark look exists). The edge's own facts always come first.
+OWNED = ("family", "hewn", "kit", "face_kit", "look", "tint", "palette", "saturation", "pack", "walls")
 DERIVED_FACTS = {"built": True, "cause": "building", "face_kit": "", "family": "worked", "hewn": False, "kit": "", "look": "timber", "palette": "",
                  "plain": False, "roofed": True, "saturation": -1.0, "tint": [1.0, 1.0, 1.0]}
 
@@ -360,10 +361,12 @@ def inside_record(world, e):
     whose room is under a model (side_small.model_rooms(): `over`), the face across (a yard, a street) plain and unbuilt."""
     over = world.get("over") or {}
     given = dict(e)
+    stated = e.get("kit_a") or e.get("kit_b") or {}
     for k in ("a", "b"):
         room = e.get(k)
         if room and not e.get("kit_" + k):
-            given["kit_" + k] = dict(DERIVED_FACTS, derived=True) if room in over else dict(DERIVED_FACTS, built=False, cause="stone")
+            worn = dict(DERIVED_FACTS, **{n: v for n, v in stated.items() if n in OWNED})
+            given["kit_" + k] = dict(worn, derived=True) if room in over else dict(worn, built=False, cause="stone")
     return dict(record(world, given), by="kit", derived=not (e.get("kit_a") and (e.get("kit_b") or not e.get("b"))))
 
 
@@ -612,7 +615,7 @@ def ways_hit(P, g, ps, ground, index, apart=None):
     return out
 
 
-# The kits' wall panels with a window (src/shared/map/wall_kit_rule.gd: the house wall's window variant, the ruined house's empty window). A face
+# The kits' wall panels with a window (bake/rooms/wall_kit_rule.gd: the house wall's window variant, the ruined house's empty window). A face
 # looking into a room under the rock never takes one (block B2 rule c, decided by Fable 2026-11-28; MAPEDIT.1289, 13399 Hall of Celebration): it
 # takes its kit's solid wall panel instead (solid_under_rock()), the kit and the room's owner unchanged.
 WINDOW_PANELS = frozenset(("elven_house/wall", "elven_house_ruined/wall-window-empty"))
@@ -631,10 +634,7 @@ def whole_file(file):
     """FIX.793 S1: whether `file` (under assets/, no extension) is a wall kit's WHOLE wall (the kit table's `whole` pieces, KitFace.table() from
     WallKitRule.whole_file(): a model carved all round, the desolation models' ruined runs), laid once a slot at its full depth, never a face's
     panel laid back to back with the other face's (An Old Barn 15929 west stood two ruin runs at each slot, each mirrored at random)."""
-    if not file.startswith(WALLKITS):
-        return False
-    own = file[len(WALLKITS):]
-    return any(own == (row.get("files") or {}).get(piece) for row in TABLE.values() for piece in row.get("whole") or ())
+    return any(file == wall_kits.kit_file((row.get("files") or {}).get(piece, "")) for row in TABLE.values() for piece in row.get("whole") or ())
 
 
 def file_of(family, module, face, key, side, i):
@@ -648,13 +648,13 @@ def file_of(family, module, face, key, side, i):
     if row.get("base") == family:
         files, variants = row.get("files") or {}, (row.get("variants") or {}).get("wall_detail") or []
         if face.get("bare") and "wall" in files:
-            return WALLKITS + files["wall"]
+            return wall_kits.kit_file(files["wall"])
         under = bool(face.get("under_rock"))
         if piece == "wall_detail" and variants:
             keep = random.Random(sc.seed_of(key, side, "variant", i)).random() < float(row.get("share", 1.0))
-            return WALLKITS + solid_under_rock(row, variants[(sc.seed_of(key, side, "variants") + i) % len(variants)] if keep else files.get("wall", variants[0]), under)
+            return wall_kits.kit_file(solid_under_rock(row, variants[(sc.seed_of(key, side, "variants") + i) % len(variants)] if keep else files.get("wall", variants[0]), under))
         if piece in files:
-            return WALLKITS + solid_under_rock(row, files[piece], under)
+            return wall_kits.kit_file(solid_under_rock(row, files[piece], under))
     return own_module(family, module, face, key, side)
 
 
@@ -671,11 +671,11 @@ def own_module(family, module, face, key, side):
     piece": its base family's pack). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]` default for
     it is gone."""
     if family == "natural":
-        return "%s/%s" % (CAVE_PACK, module)
+        return "%s/%s" % (wall_kits.packs()["natural"], module)
     if face.get("pack"):
         return "%s/%s" % (face["pack"], module)
     if face.get("kit"):
-        return "%s/%s" % (PACKS.get((TABLE.get(face["kit"]) or {}).get("base"), DUNGEON_PACK), module)
+        return "%s/%s" % (wall_kits.packs().get((TABLE.get(face["kit"]) or {}).get("base"), wall_kits.packs()["worked"]), module)
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
@@ -700,7 +700,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
         slots = [x for u, mod, w in slots for x in ([(u - w / 4.0, HALF, w / 2.0), (u + w / 4.0, HALF, w / 2.0)] if round(u, 3) in split else [(u, mod, w)])]
     for i, (u, slot, along) in enumerate(slots):
         lows = ground_sides(g, ground, u, SEGMENT / 2.0)
-        tiered = tiered or len(tiers(lows, MODULES["%s/%s" % (PACKS[fam], WALL)][1], built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
+        tiered = tiered or len(tiers(lows, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1], built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
         chosen = []
         for k, face in enumerate(("a", "b")):
             if faces[face].get("rock_behind"):
@@ -720,7 +720,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
             lean = rng.uniform(-0.025, 0.025) if natural else 0.0
             shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
             for foot, tall, lifted in tiers(lows, height * rise, built, two_rooms):
-                tall = max(tall, MODULES["%s/%s" % (PACKS[fam], WALL)][1] * rise + TIER_SINK) if lifted else tall     # MAPEDIT.985: the upper floor's wall full height, a half module's too
+                tall = max(tall, MODULES["%s/%s" % (wall_kits.packs()[fam], WALL)][1] * rise + TIER_SINK) if lifted else tall
                 out.append(piece(P, g, mesh_name(file, mirror), "kit_wall", u, lifted_in(lows) if lifted else 0.0, width * stretch * fit, tall,
                                  face_yaw + k * math.pi + lean, looks[k], shade, foot, lifted))
     if door_mesh(rec, g.key):
@@ -762,7 +762,7 @@ def run(P, g, face, look, yaw, ground, gaps=()):
     colours at its own size, PROPS) laid corner to corner in modules of about the model's length, each stretch the ways leave filled whole,
     standing on the walk's floor (the higher floor over a drop), never over battlements.MOST."""
     file, high, _ = bl.piece_of(face.get("kit"), False)
-    file = WALLKITS + file
+    file = wall_kits.kit_file(file)
     length = bounds(file)[0]
     out = []
     for lo, hi in spans_of(g, gaps):
@@ -840,7 +840,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw):
 def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
     """A natural wall's spurs: at each join but the middle one's neighbours' (MapRoomView.soften_seams(): 4 units either side of the middle), now
     and then, on each face, a unit in, small and turned any way, on the ground at its foot."""
-    width, height = MODULES[PACKS["natural"] + "/" + SPUR]
+    width, height = MODULES[wall_kits.packs()["natural"] + "/" + SPUR]
     out = []
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
         if face not in laid:        # FIX.816: no spur on a face that lays no wall (rock_behind)
@@ -854,7 +854,7 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
             x, y = g.xy(u, v)
             lx, ly = g.xy(u, 0.0)
             foot = float(min(ground.at([x, lx], [y, ly]))) - SEAM_SINK      # its foot a little under the ground, as Placement.settle() sinks it
-            out.append(piece(P, g, mesh_name(PACKS["natural"] + "/" + SPUR), "kit_seam", u, v, width * size, height * tall,
+            out.append(piece(P, g, mesh_name(wall_kits.packs()["natural"] + "/" + SPUR), "kit_seam", u, v, width * size, height * tall,
                              rng.uniform(0.0, 2.0 * math.pi), looks[k], rng.randrange(SHADES), foot, False))
     return out
 
@@ -886,7 +886,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         kit, key, u = min(corners[corner])
         g, rec, row = geos[key], sides[key], TABLE[kit]
         varied = (row.get("variants") or {}).get("corner") or []
-        file = WALLKITS + (varied[sc.seed_of("corner", *corner) % len(varied)] if varied else row["files"]["corner"])
+        file = wall_kits.kit_file(varied[sc.seed_of("corner", *corner) % len(varied)] if varied else row["files"]["corner"])
         s = min(min(float(scales.get(k, 1.0)) for _, k, _ in corners[corner]), 1.0)
         width, height, mx, mz = (s * v for v in bounds(file))
         x, y = corner[0] - mx, corner[1] + mz          # its origin, so that its middle stands on the corner (the model's z is the world's -y)
@@ -923,11 +923,9 @@ def names(pieces):
 
 def own_of(file):
     """The tint a wall kit's file keeps its own colours in (TABLE `own`: the kits that share a file share it), or None: the room's palette."""
-    if not file.startswith(WALLKITS):
-        return None
     for row in TABLE.values():
         files = list((row.get("files") or {}).values()) + [f for v in (row.get("variants") or {}).values() for f in v]
-        if file[len(WALLKITS):] in files and row.get("own"):
+        if file in {wall_kits.kit_file(own) for own in files} and row.get("own"):
             return row["own"]
     return None
 

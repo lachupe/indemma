@@ -101,7 +101,7 @@ func visit(room: String) -> void:
 		var view: MapRoomView = window.views[id]
 		if view == null or not is_instance_valid(view) or not view.surfaced or not view.is_visible_in_tree() or seen.has(id):
 			continue
-		if view.segment != Transform3D.IDENTITY or view.miniature or RoomBorders.border_place(view).is_empty():
+		if view.segment != Transform3D.IDENTITY or view.miniature or RoomBorders.border_place(view, 0).is_empty():
 			continue
 		seen[id] = true
 		judge_view(view)
@@ -178,7 +178,7 @@ func judge_view(view: MapRoomView) -> void:
 				examples.append("%s %s side %d" % [view.id, view.terrain, side])
 		elif BORDERED.contains(letter):
 			counts["by_land"] = int(counts["by_land"]) + 1
-		elif SidePieces.drawn_in(app.catalogue, app.overlay, view.id, side):
+		elif SidePieces.drawn_in(app.catalogue, view.id, side):
 			# the bake placed a closed course on it and SideDraw draws it (FEAT.67 P1.6): the old builders stand down, no accent piece here
 			counts["by_land"] = int(counts["by_land"]) + 1
 		elif not pieces[side].is_empty() or not shared[side].is_empty():

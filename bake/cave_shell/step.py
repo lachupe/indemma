@@ -88,21 +88,24 @@ def verify(out):
 
 
 def storey_parts(f, place, storey):
-    """The mesh parts of one storey as the file carries them (built_parts()), its ways seated first (ways.seat())."""
+    """The mesh parts of one storey as the file carries them (built_parts()), its ways seated first (ways.seat()) on `f`, then built on the
+    field of the seated ways (their collars, field.collars()), as the step's tasks build it."""
     ways.seat({storey: f}, place)
-    return built_parts(f, place, storey)
+    seated = StoreyField(place, storey)
+    if hasattr(f, "aprons"):
+        seated.aprons = f.aprons
+    return built_parts(seated, place, storey)
 
 
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, a way down's shaft cut through ground
     and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot the way records give), and a way up's
     opening through the ceiling (B10c, ADR 0185)."""
-    parts = mesh.open_voids(mesh.build(f), place.open_over(storey))
+    whole = mesh.open_voids(mesh.build(f), place.open_over(storey))
     downs = [box for _k, box in ways.shaft_boxes(place, storey)]
     ups = [box for _k, box in ways.up_boxes(place, storey)]
-    parts = ways.cut_shafts(parts, downs)
-    parts = ways.cut_shafts(parts, ups, ways.CEILING_PARTS)
-    return ways.lined(f, ways.lined(f, parts, downs, "down"), ups, "up")
+    parts = ways.cut_shafts(ways.cut_shafts(whole, downs), ups, ways.CEILING_PARTS)
+    return ways.lined(ways.lined(parts, whole, downs, "down"), whole, ups, "up")
 
 
 # The pool (PERF.48 A1+A2). A frame is baked as tasks: frame_prep() loads it and seats all its ways against every storey's field at once
@@ -158,9 +161,13 @@ def frame_prep(frame, edges, map_path):
             "forms": {r.id: r.owner for r in place.rooms.values() if r.shell}}
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
+    ways.floor_rises(place)
     spots = [(storey, copy.deepcopy(place.way_spots)) for storey in place.storeys()]
     hidden = {storey: [i for i, row in enumerate(place.secrets) if place.rooms[row[0]].storey == storey] for storey, _ in spots}
+    words = {step: word for word, step in room_data.STEP.items()}
+    crossings = {(r.id, words[step]): r.way_frame.from_plan(point) for r in place.rooms.values() for step, point in r.crossings.items()}
     return {"frame": frame, "place": loaded, "info": info, "doors": doors, "spots": spots, "ways": ways.seated(place), "secrets": hidden,
+            "crossings": crossings,
             "members": {storey: len(place.on(storey)) for storey, _ in spots}}
 
 
@@ -195,15 +202,15 @@ def tiles_task(place_bytes, spots, storey, plans, aprons):
     f.aprons = aprons
     parts = built_parts(f, place, storey)
     out = {"halls": mesh.hearts(f), "clears": {}, "triangles": sum(len(tri) for _, _, tri in parts.values()), "tiles": []}
-    cut = [box for _k, box in ways.shaft_boxes(place, storey)] + [box for _k, box in ways.up_boxes(place, storey)]
-    out["loose"] = [[round(float(c), 1) for c in m] for m in mesh.loose_edges(f, parts, cut, folds=False)]
-    out["folds"] = len(mesh.loose_edges(f, parts, cut)) - len(out["loose"])
+    out["loose"] = [[round(float(c), 1) for c in m] for m in mesh.loose_edges(f, parts, folds=False)]
+    out["folds"] = len(mesh.loose_edges(f, parts)) - len(out["loose"])
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
             other = place.rooms.get(door["other"])
             out["clears"][key] = mesh.door_clear(f, room, other) if other is not None and other.storey == storey and room_data.shared_side(room, other) \
                 else mesh.side_clear(f, room, room_data.STEP[key.split(":")[1]])
+    out["windows"] = mesh.plain_widths(f, place, storey)
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
         raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), packing.compress(raw), len(raw)))
@@ -387,6 +394,8 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}
     seated = {}
+    widths = {}
+    crossings = {}
     loose = {}
     folds = 0
 
@@ -411,6 +420,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
                     doors[key].setdefault("clear", clear)
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
+            widths.update(part.get("windows", {}))
             triangles += part["triangles"]
             folds += part.get("folds", 0)
             if part.get("loose"):
@@ -425,6 +435,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
             standing.update(part["standing"])
             maps += part["maps"]
             row["formations"][str(storey)] = {cell: put(packed, raw_size) for cell, packed, raw_size in part["grown"]}
+        crossings.update(prep["crossings"])
         seated.update(prep["ways"])     # after the storeys: the ways up are seated by then (into the way records below)
         raw = packing.pack_fields(maps, formations.INDEX)
         row["fields"] = put(packing.compress(raw), len(raw))
@@ -443,6 +454,8 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     if records is not None:      # the ways the shell cut and seated, back into the bake's way records (FIX.795)
         from bake import way_records
         way_records.set_shell(records, seated)
+        way_records.set_shell_windows(records, widths)
+        way_records.set_shell_crossings(records, crossings)
         way_records.write(way_records.path_in(out), records)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     if store is not None:

@@ -19,7 +19,7 @@ without walls to the west", Gabil Felak 68, the Fish Farm 17240 "why is ther ean
 street has the sky over it, so its sides with no exit were held `unstated` and nothing was laid. And an archway the props layer stands
 on a way (not the words) left the way open floor, so no wall run was laid for it.
 
-Owned paths: src/shared/map/settlements.gd (own_side(), town_open(), open_place(), merge_side()), src/shared/map/map_presentation.gd (local_boundary(), boundary()), src/shared/rooms/kit_face.gd, src/shared/rooms/edge_rules.gd (arch_named()),
+Owned paths: bake/rooms/settlements.gd (own_side(), town_open(), open_place(), merge_side()), bake/rooms/map_presentation.gd (local_boundary(), boundary()), bake/edges/kit_face.gd, src/shared/rooms/edge_rules.gd (arch_named()),
 src/shared/rooms/edge_ways.gd, src/shared/rooms/edge_table.gd, bake/side_open.py. Design: docs/current/room-rendering.md, "A town closes
 its own sides".
 

@@ -13,6 +13,7 @@ import zlib
 
 import numpy as np
 
+from bake import wall_kits  # noqa: E402
 from bake import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_kits as sk
@@ -38,7 +39,7 @@ def room(x, y, terrain="FIELD", floor=10.0):
 def face(family="natural", plain=True, built=True, palette="afab98", hewn=False):
     """A face as the edge bake writes it; its `pack` KitFace.face_pack()'s (natural rock: the cave kit)."""
     return {"family": family, "plain": plain, "built": built, "palette": palette, "saturation": 0.2, "hewn": hewn,
-            "pack": sk.CAVE_PACK if family == "natural" else ""}
+            "pack": sk.wall_kits.packs()["natural"] if family == "natural" else ""}
 
 
 def closed(a, side, b="", dir_b="", **more):
@@ -65,7 +66,7 @@ def stone(cause="stone", kit="", look="", built=None, roofed=False):
             "face_kit": kit, "roofed": roofed, "look": look, "tint": [1.0, 1.0, 1.0], "palette": "", "saturation": -1.0, "hewn": False}
     if not kit and not look:
         face["walls"] = "dungeon"
-        face["pack"] = sk.DUNGEON_PACK      # KitFace.face_pack(): a stated dungeon's
+        face["pack"] = sk.wall_kits.packs()["worked"]      # KitFace.face_pack(): a stated dungeon's
     return face
 
 
@@ -250,7 +251,7 @@ class Laid(unittest.TestCase):
     def test_every_kit_row_names_a_look_or_a_file(self):
         """FIX.554: a parapet on a wall look (side_kits.parapet(), "kit:look/<look>/wall:box") is a box of the look's piece: its row carries the
         look and piece, never a .glb of the look (none exists: SideKitDraw drew nothing there); a kit file's box keeps its file."""
-        rows = sk.table(["kit:look/timber/wall:box", "kit:look/timber/wall", "kit:%s/%s:box" % (sk.PACKS["worked"], sk.WALL)])["meshes"]
+        rows = sk.table(["kit:look/timber/wall:box", "kit:look/timber/wall", "kit:%s/%s:box" % (sk.wall_kits.packs()["worked"], sk.WALL)])["meshes"]
         box = rows["kit:look/timber/wall:box"]
         self.assertEqual((box["path"], box.get("look"), box.get("piece"), box[sk.BOX]), ("", "timber", "wall", True))
         self.assertEqual(rows["kit:look/timber/wall"]["path"], "")
@@ -290,7 +291,7 @@ class UnderRock(unittest.TestCase):
         try:
             face = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "elven_house", "under_rock": True}
             files = {sk.file_of("worked", sk.DETAIL, face, "k", "a", i) for i in range(20)}
-            self.assertEqual(files, {sk.WALLKITS + "elven_house/wall-plain"})
+            self.assertEqual(files, {wall_kits.kit_file("elven_house/wall-plain")})
         finally:
             sk.use({"edges": []})
 
@@ -339,10 +340,10 @@ class NoFallbackKit(unittest.TestCase):
 
     def test_a_stated_dungeon_is_the_dungeon_kit_and_rock_the_cave_kit(self):
         # the face's pack as the edge bake writes it (KitFace.face_pack(), r8a)
-        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.DUNGEON_PACK}, "k", "a", 0).startswith(sk.DUNGEON_PACK + "/"))
-        self.assertTrue(sk.file_of("natural", sk.WALL, {"look": self.PLAIN, "kit": ""}, "k", "a", 0).startswith(sk.CAVE_PACK + "/"))
+        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.wall_kits.packs()["worked"]}, "k", "a", 0).startswith(sk.wall_kits.packs()["worked"] + "/"))
+        self.assertTrue(sk.file_of("natural", sk.WALL, {"look": self.PLAIN, "kit": ""}, "k", "a", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
         # a rock face on a side laid worked (a house cut into a cave) is its own rock, not the dungeon kit
-        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.CAVE_PACK}, "k", "b", 0).startswith(sk.CAVE_PACK + "/"))
+        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.wall_kits.packs()["natural"]}, "k", "b", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
 
     def test_a_look_only_walls_outer_face_wears_the_look_outside_too(self):
         world, edges = house_map(kit="", look="timber")
@@ -399,8 +400,8 @@ class Buildings(unittest.TestCase):
             by_place.setdefault((round(p.x, 3), round(p.y, 3)), []).append(p)
         self.assertTrue(by_place)
         for stood in by_place.values():
-            self.assertEqual([p.mesh for p in stood], ["kit:wallkits/" + run], "one whole wall, no panel beside it, no mirrored copy")
-        depth = sk.table(sk.names(walls))["meshes"]["kit:wallkits/" + run]["depth"]
+            self.assertEqual([p.mesh for p in stood], ["kit:" + wall_kits.kit_file(run)], "one whole wall, no panel beside it, no mirrored copy")
+        depth = sk.table(sk.names(walls))["meshes"]["kit:" + wall_kits.kit_file(run)]["depth"]
         self.assertEqual(depth, 1.0, "a whole wall stands at its full depth")
 
     def test_every_closed_kit_side_is_closed_on_both_faces(self):
@@ -769,7 +770,7 @@ class Ways(unittest.TestCase):
         self.assertEqual((ent["frame"], ent["leaf"], ent["material"]), ("kit_doorway", "kit", "stone"))
         self.assertEqual(ent["opening"], [OPENING["width"], OPENING["height"]])
         self.assertLessEqual(ent["opening"][0], ent["width"])
-        self.assertEqual(result["entrances"][self.KEY][4], {"frame": "kit_doorway", "leaf": "kit", "material": "stone", "opening": ent["opening"]})
+        self.assertEqual(result["entrances"][self.KEY][4], {"frame": "kit_doorway", "opening": ent["opening"]})
         # FIX.922: the opening is the edge's (KitFace.doorway() writes WayOpening's), read as it is; none written, none made up
         own = {"doorway": {"piece": "gate", "file": "wallkits/dwarven/gate", "kit": "dwarven", "opening": {"width": 1.5, "height": 3.05, "shape": "arch"}}}
         self.assertEqual(sk.clear_of(own), [1.5, 3.05])
@@ -850,7 +851,7 @@ class WayIn(unittest.TestCase):
 
 
 class DrawnLookGate(unittest.TestCase):
-    """FIX.922 (the wide12bake side_draw_smoke red, 2026-12-05): a look whose gate is a model (KitFace.doorway()'s `drawn`, WayOpening.LOOK_MODELS)
+    """FIX.922 (the wide12bake side_draw_smoke red, 2026-12-05): a look whose gate is a model (KitFace.doorway()'s `drawn`, DoorwayOpenings.look_models())
     names its piece by that model, so the header's kits table measures what SideKitDraw draws; a built look's gate keeps the look's name."""
 
     def test_a_modelled_look_gate_is_its_model(self):

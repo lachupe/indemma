@@ -229,7 +229,7 @@ func under_the_minimap() -> void:
 		check(equal and wide * 3.0 + QuickStrip.GAP * 2.0 > strip.size.x - 3.0, "three equal cells %.0f wide, side by side, inside the strip" % wide)
 	await laid_out(Vector2(1422.0, 800.0))
 	check(words() == ["Bash", "Flee", "Rescue"], "a fight beside Gandalf: the fight action, Flee, and Rescue: %s" % [words()])
-	check(strip.cells[0].get_theme_color("font_color") == HudStyle.TITLE and strip.cells[1].get_theme_color("font_color") == HudStyle.DIM,
+	check(strip.cells[0].get_theme_color("font_color") == HudStyle.ink(null, &"title") and strip.cells[1].get_theme_color("font_color") == HudStyle.ink(null, &"text_dim"),
 		"the main action in the title colour, the alternatives dim")
 	check(is_equal_approx(strip.cells[2].modulate.a, SmartPanel.NOT_YET_ALPHA) and is_equal_approx(strip.cells[1].modulate.a, 1.0),
 		"Rescue, not possible now, is dimmer still")
@@ -313,7 +313,7 @@ func the_fight() -> void:
 	say("Char.Vitals", {"bashed": true})
 	model.heard(BASH_LINE)
 	pass_time(0.2)
-	check(words()[0].begins_with("Bashed ") and strip.cells[0].get_theme_color("font_color") == HudStyle.WARNING and strip.fits(words()[0]),
+	check(words()[0].begins_with("Bashed ") and strip.cells[0].get_theme_color("font_color") == HudStyle.ink(null, &"warning") and strip.fits(words()[0]),
 		"bashed: the state and its seconds in the warning colour, whole: %s" % [words()])
 	check(click(strip.cells[0]).is_empty(), "and not at the wimpy its click sends nothing")
 	say("Char.Vitals", {"bashed": false})

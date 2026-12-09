@@ -5,7 +5,7 @@ extends RefCounted
 # source of the final data and why this source was picked"). MapOverlay.field_sources() and resolved_sources() answer
 # through here, for the room details window.
 #
-# What is recorded, and when. While the layers are merged (OverlayIO.load_files()), MapOverlay.note_layer() keeps for
+# What is recorded, and when. While the layers are merged (OverlayMerge.load_files()), MapOverlay.note_layer() keeps for
 # each entry only the load-order indices of the layers that name it: `MapOverlay.provenance_index[group][key]` is a
 # PackedInt32Array of indices into `MapOverlay.sources`. No value is kept. The values are read back on demand, when a
 # developer opens one room's details, from those layers' files alone (read_file() and the same key binding as a load),
@@ -89,7 +89,7 @@ static func index(overlay: MapOverlay) -> void:
 static func read_layer(overlay: MapOverlay, path: String) -> Dictionary:
 	var sink := MapOverlay.new()
 	var candidate: Dictionary = OverlayIO.read_file(sink, path)
-	if candidate.is_empty() or FoundLayer.is_found(candidate):
+	if candidate.is_empty() or OverlaySchema.is_found(candidate):
 		return {}
 	OverlayKeys.bind_rooms(candidate, overlay.bound_to, null, OverlayIO.key_source(path))
 	OverlayKeys.bind_spaces(candidate, overlay.bound_to, null, OverlayIO.key_source(path))

@@ -71,7 +71,7 @@ class Rule(unittest.TestCase):
 
 
 class BakeRules(unittest.TestCase):
-    """The bake's rules behind the rows (bake/side_frames.py held_rows(), bake/side_city.py entrance_between() and city_twins())."""
+    """The bake's rules behind the rows (bake/side_frames.py held_rows())."""
 
     def test_a_decision_with_nothing_laid_is_a_named_held_reason(self):
         import sys
@@ -86,23 +86,6 @@ class BakeRules(unittest.TestCase):
         result = {"pieces": {"p:north|": [object()]}, "sides": {"k:east|": {"blocker": "hedgerow"}}, "land": [], "held": {}}
         rows = sf.held_rows(result, [], edges, {"y:south|": "open"})
         self.assertEqual(rows, {"y:south|": "open", "s:north|t:south": "eased", "w:east|v:west": "open", "x:west|": "no_destination"})
-
-    def test_two_local_frames_are_no_city_entrance(self):
-        import sys
-        sys.path.insert(0, ROOT)
-        from bake import side_city
-        frame_of = {"street": "", "cellar": "space:town", "cave": "space:dungeon"}
-        self.assertTrue(side_city.entrance_between({"a": "street", "b": "cellar"}, frame_of))
-        self.assertFalse(side_city.entrance_between({"a": "cellar", "b": "cave"}, frame_of))
-        self.assertFalse(side_city.entrance_between({"a": "cellar", "b": ""}, frame_of))
-
-    def test_a_twin_of_a_city_side_is_the_citys(self):
-        import sys
-        sys.path.insert(0, ROOT)
-        from bake import side_city
-        sides = {"g:east|": {"entrance": {}}, "w:east|": {"same_as": "g:east|"}, "h:east|": {"same_as": "q:east|"}}
-        by_key = {k: {} for k in sides}
-        self.assertEqual(side_city.city_twins(sides, by_key, {"g:east|"}), {"w:east|"})
 
 
 class Shipped(unittest.TestCase):

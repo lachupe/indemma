@@ -90,7 +90,7 @@ func static_checks() -> void:
 	check(not "chest" in TownKit.INDOOR_PROPS, "random town dressing sets down no chest")
 	check("quaternius-items" in NatureKit.path_of("chest") and NatureKit.mesh("chest") != null,
 		"a chest from the room's words is the iron-banded chest")
-	check("loot" in RoomLayout.SPOTS, "the loot spot is one of the room's places, for the editor to set")
+	check("loot" in RoomSpots.SPOTS, "the loot spot is one of the room's places, for the editor to set")
 	for model: String in ["Chest_Closed", "Chest_Open", "Padlock", "Bag", "Backpack"]:
 		check(ContainerView.model_mesh(model) != null, "the %s model is installed" % model)
 

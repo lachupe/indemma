@@ -257,8 +257,8 @@ func dump_sides(ids: PackedStringArray) -> PackedStringArray:
 			for child: VisualInstance3D in SideNodes.edge_nodes(app.window, view, side):
 				edge.append(str(child.name))
 			lines.append("  %s kind %s baked %s drawer %s open %s aloft %s owner %s beside %s edge %s copy %s edge layer %s" % [Grid.SIDES[side],
-				view.boundary_styles[side], SidePieces.drawn_in(app.window.catalogue, app.window.overlay, id, side),
-				SidePieces.drawer_of(app.window.catalogue, app.window.overlay, id, side), view.open_sides[side], view.aloft,
+				view.boundary_styles[side], SidePieces.drawn_in(app.window.catalogue, id, side),
+				SidePieces.drawer_of(app.window.catalogue, id, side), view.open_sides[side], view.aloft,
 				EdgeLayer.owns_side(app.window.edge_context(), view, side),
 				app.window.catalogue.layout.beside(id, side), view.edge_key(side), copy, edge])
 	return lines

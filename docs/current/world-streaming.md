@@ -13,24 +13,22 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | Path | Role |
 |---|---|
 | `src/runtime/app/startup_watch.gd` | `StartupWatch`: `begin_load()` starts the loader thread, `finish_load()` takes the result up on the main thread, `watch_startup()` follows the settling steps |
-| `src/shared/map/layout_pipeline.gd` | `LayoutPipeline`: `load()` and `relayout()` on any thread, `commit()` on the main thread, `Options`, `LayoutResult` |
-| `src/shared/core/startup_monitor.gd`, `src/runtime/hud/loading_panel.gd` | the load's stages, their typical times and the `user://logs/startup.jsonl` log; the panel that shows them |
+| `bake/layout/layout_pipeline.gd` | `LayoutPipeline`: `load()` and `relayout()` on any thread, `commit()` on the main thread, `Options`, `LayoutResult` |
+| `src/runtime/core/startup_monitor.gd`, `src/runtime/hud/loading_panel.gd` | the load's stages, their typical times and the `user://logs/startup.jsonl` log; the panel that shows them |
 | `src/runtime/world/map_window.gd` | `MapWindow`: the rooms built in detail, the stream per frame, the frame cache, the rooms at rest, the reach preload |
 | `src/runtime/core/frame_budget.gd` | `FrameBudget`: one budget a frame for streaming work; the long-frame log `user://logs/frames.jsonl` |
 | `src/runtime/core/job_queue.gd` | `JobQueue`: worker jobs with owner stamps, taken up on the main thread; the first-run guard for godot#124010 |
 | `src/runtime/world/frame_cache.gd` | `FrameCache`: frames and storeys put away, built and hidden; eviction, pins, freeing a few nodes a frame |
-| `src/runtime/world/frame_diff.gd` | `FrameDiff.changed_frames()`: which kept frames a relayout or an overlay change invalidates |
 | `src/runtime/world/memory_budget.gd` | `MemoryBudget`: how many rooms may stay built beyond need, from RAM, settings and environment |
 | `src/runtime/map/reach.gd` | `Reach`: the rooms the body can be in within X seconds of spammed moves, searched in slices |
 | `src/runtime/session/move_queue.gd` | `MoveQueue`: moves sent to MUME and not yet answered, the line the reach raises |
 | `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its band bodies and floor arrays made on a worker |
 | `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
-| `src/shared/map/room_data_cache.gd` | `RoomDataCache`: a memo of the map accessors a room build reads most, one per layout |
 | `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
 | `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map, one MultiMesh of every room of the level; level 0 made from a table on a worker |
-| `src/shared/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd`, `ground_diff.gd`, `road_facts.gd`, `secret_ways.gd`, `ground_jobs.gd` | level 0's ground as data: the table, the base raster, the jobs and their take-up, the diff of a relayout |
+| `bake/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd`, `ground_diff.gd`, `road_facts.gd`, `secret_ways.gd`, `ground_jobs.gd` | level 0's ground as data: the table, the base raster, the jobs and their take-up, the diff of a relayout |
 | `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental paths for discoveries and relayouts |
 | `src/shared/map/world_surface.gd`, `src/runtime/map/land_paint.gd` | the bake's outputs read on the loader thread (see "The bake's outputs at runtime") |
 | `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, its record of kinds and its stage of the start record |
@@ -230,7 +228,7 @@ The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the l
 ## The instance surround
 
 `InstanceSurround` stands round an instance's storey in place of the hidden world. It is built from each room's sky
-(`RoomSky`): open ground from the anchor's land, rock round underground rooms, and the sea beside open water
+(`SkyRule`): open ground from the anchor's land, rock round underground rooms, and the sea beside open water
 (`SeaLevel`). The sky and sea rules are in `water-sky-weather.md`. The mesh is tiles a room across, fine near rooms
 and coarse far out, with a skirt to `SKIRT` = 3,000 units.
 
@@ -365,7 +363,7 @@ ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
    (`tests/ground_model_smoke.gd`, `tests/ground_build_smoke.gd`). The fixture map's digests are frozen in
    `tests/ground_model_fixture_smoke.gd`.
 9. A relayout invalidates only the frames `FrameDiff` names, and leaves level 0 kept unless `GroundDiff` says
-   `WHOLE` (`tests/instance_cache_smoke.gd`, `tests/ground_diff_smoke.gd`).
+   `WHOLE` (`tests/instance_cache_smoke.gd`).
 10. Every piece that should show is drawn once, never twice (`tests/block_batch_smoke.gd`).
 
 ## Budgets the tests enforce

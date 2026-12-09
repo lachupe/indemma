@@ -811,7 +811,7 @@ func visit(space: StringName, approach: int, inside: int) -> void:
 			for direction: String in DIRECTIONS:
 				for target: String in ExitRule.of_room(catalogue.rooms, app.body_view.body_room, direction):
 					var at: StringName = layout.space_of(target)
-					if MapPresentation.is_deathtrap(catalogue, target) or (at != space and not SpaceNesting.within(layout, at, space)):
+					if MapPresentation.is_deathtrap(catalogue, target) or (at != space and not SpaceRead.within(layout, at, space)):
 						continue
 					if int(visits.get(target, 0)) < least:
 						least = int(visits.get(target, 0))

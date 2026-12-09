@@ -108,12 +108,12 @@ func lay_lid(roof: MapRoof, cluster: Dictionary) -> void:
 	roof.scale = placed.basis.get_scale()
 
 ## Builds the lid of one building, unless the building is unknown: over its rooms on the level the
-## window draws (MapBuildings.on_level), so that a building whose storeys stand one over another
+## window draws (BuildingIndex.on_level), so that a building whose storeys stand one over another
 ## is roofed on the storey drawn.
 func add_roof(key: String) -> void:
 	var level: int = roof_level(key)
 	var top: int = top_storey()
-	var cluster: Dictionary = MapBuildings.on_level(window.buildings.building(key), level, top, window.catalogue.layout)
+	var cluster: Dictionary = BuildingIndex.on_level(window.buildings.building(key), level, top, window.catalogue.layout)
 	if cluster.is_empty() or walked_over(key, cluster, level):
 		return
 	var roof := MapRoof.new()
@@ -147,11 +147,11 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 
 ## The highest storey the window draws (window_rooms()): the body's, or the top of its frame through the eyes in a
 ## space that shows what lies below. A room over a building covers it in place of a lid only on a storey up to this
-## (MapBuildings.on_level(), MAPEDIT.33).
+## (BuildingIndex.on_level(), MAPEDIT.33).
 func top_storey() -> int:
 	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.rooms.has(window.current) \
-			and Storeys.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
-		return maxi(window.horizon.level, Storeys.highest_storey(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)))
+			and StoreyRead.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
+		return maxi(window.horizon.level, StoreyRead.highest_storey(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)))
 	return window.horizon.level
 
 ## The level a building's lid stands on: the body's (the distant map's level), as a building is cut open at the storey
@@ -171,7 +171,7 @@ func roof_level(key: String) -> int:
 
 ## Whether a lid was built for another level than the one drawn now, or kept by a reload from disk (stale_roofs), or
 ## while the storey over it was drawn and now is not (or the other way round) where a room of that storey stands over
-## one of its cells (MapBuildings.on_level()'s `top`), and has to be built again.
+## one of its cells (BuildingIndex.on_level()'s `top`), and has to be built again.
 func roof_stale(key: String) -> bool:
 	if not roofs.has(key):
 		return false
@@ -251,7 +251,7 @@ func set_ceilings(on: bool, lazily: bool = false) -> void:
 		var view: MapRoomView = window.views[id]
 		view.overhead = window.over_head(id)
 		if on and lazily and view.ceiling == null and not near.has(id):
-			if view.sky != RoomSky.OPEN:
+			if view.sky != BakedRooms.OPEN:
 				ceilings_pending.append(id)
 			continue
 		view.set_ceiling(on and not window.turf_walled(id))   # none under a house model while the body is outside (show_ceilings())

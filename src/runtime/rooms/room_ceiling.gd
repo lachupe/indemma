@@ -1,143 +1,47 @@
 extends RefCounted
 
-# What is overhead, seen from inside a room.
-#
-# The map's camera looks down into open-topped rooms, and there a ceiling would be all it
-# saw, so none is ever shown to it. From the character's own eyes the top of a room is the
-# other half of what the room is, and it was a flat plane in one colour: a cellar and a
-# goblin warren had the same lid, a painted board at the height of the walls. What is over a
-# room depends on what the room is.
-#
-# Five kinds:
-#
-# - Rock, over a cave: uneven, faceted, humped towards the middle, with rock hanging from it,
-#   in the rock colour its walls are drawn in -- and higher in a cavern.
-# - Hewn stone, over a hall cut into the rock by someone who meant it -- Moria, a dwarves'
-#   delving: a barrel vault of dressed blocks with ribs across it, high in a great hall.
-# - Cut rock (CUT), over a hand-cut passage -- a mine, a tunnel, a barrow: the place's own rock in a low
-#   even arch, no ribs, nothing hanging.
-# - Vaulted stone, over a building of stone: the same vault, lower.
-# - Timber, over any other house: boards laid on beams.
-#
-# What decides it is what the room is made of and what it says about itself: the sky (under
-# rock or under a roof), the family of stone its walls are cut from, and what the readings' tool
-# made of its words (`materials.roof`, ARCH.26), since "smoke-blackened beams run along the low
-# ceiling" and "a vaulted ceiling arches over the hall" are the map saying which.
-#
-# A ceiling is one room's share of a roof that runs on over its open sides, so it is shaped by
-# what is round it as well. Every ceiling meets its sides at the same height, whatever walls
-# the room itself happens to have, so two rooms joined by an opening meet along the edge they
-# share. Rock comes down into the walls but not over an opening onto a room with a ceiling of
-# its own. A vault runs along the way the room is open, so a passage of vaulted rooms is one
-# vault, and its end is closed only where the room beyond is roofed some other way. Where
-# nothing with a ceiling lies beyond an opening -- the open sky, or no room at all -- the roof
-# comes down to the opening and is faced there, instead of hanging on into the air.
-#
-# A way up is a shaft: the opening in the ceiling over the stairs is lined in the same stone
-# and capped, so looking up the stairs shows where they go and not the void where the rooms
-# above are not drawn. An opening near a side is carried out to that side, so a way up at the
-# edge of a room is a passage rising out of it rather than a hole with a sliver of ceiling
-# beside it.
-#
-# One mesh a room, generated the first time it is wanted and kept: rooms asking for the same
-# kind, height, variant and sides share it, so a tunnel of forty rooms is a handful of meshes.
-# Each is turned a quarter at a time by its room, so the variants do not line up along a
-# corridor; a vault is turned to run along its room.
 
 const ROCK: String = "rock"
 const HEWN: String = "hewn"
-## Rock cut by hand: a mine, a tunnel, a barrow's passage (a room's `masonry: hewn`). The place's own rock in a low
-## even arch with the pick's marks in it: no ribs, no coffers, nothing hanging, no droop at the walls. HEWN above is
-## the older name of the ribbed vault of a hall of worked stone.
 const CUT: String = "cut"
 const VAULT: String = "vault"
 const TIMBER: String = "timber"
 
-## What lies along each side of a room, for its ceiling: a wall it rests on, an opening onto
-## a room with a ceiling of its own that it runs on into, or an opening onto nothing that has
-## one -- the open sky, or no room -- where it comes down and is faced.
 const WALL: String = "wall"
 const OPEN: String = "open"
 const MOUTH: String = "mouth"
 
-## How many shapes each kind comes in. Rock is where the shapes show -- where the rock hangs,
-## how it humps -- and dressed stone and boards differ only in the shading of a block or a
-## board, so those come in fewer and more rooms share each.
 const VARIANTS: int = 5
 const BUILT_VARIANTS: int = 2
 
-# What a roofed room's ceiling is built of is the tool's (ARCH.26): tools/readings_materials.py writes `materials.roof`
-# (timber or stone) and `how.roof` for every room something speaks for -- its own words about its roof, its reading's,
-# its words about the building or walls of wood, its building's rooms, its area's lean -- with the word lists this file
-# read at run time until then (data/vocab/roof_words.json now). ceiling_kind() reads it (roof_of()) and no word.
-## The bases of `how.roof` that speak of the roof itself (its own words, its reading's quote): they win over a stone
-## masonry, as the roof words did; the others (the building, the walls, the area) speak only where nothing else does.
 const ROOF_SAID: Array[String] = ["desc", "stated"]
-# Words for a room bigger than the cell it is drawn in, whose top should stand higher.
-# (the list: data/vocab/room_words.json, "room_ceiling.LARGE_WORDS")
 
-## How far under the tops of the walls a ceiling's edge sits, so that from inside there is
-## no slit of sky between the two.
 const TUCK: float = 0.12
-## How far a rock ceiling comes down again at its edges, into the walls. The walls' rock is
-## uneven along its top, and a ceiling that only met the highest points of it left the low
-## ones open.
 const DROOP: float = 0.45
-## How far rock comes down over an opening with nothing roofed beyond it, the way a cave's
-## mouth is lower than the cave.
 const MOUTH_DROOP: float = 0.8
-## How far into the room the rock takes to come down at a side, as a share of half the room.
 const DROOP_REACH: float = 0.3
-## How far under the floor of a room one storey up any ceiling must stay.
 const STOREY_GAP: float = 0.12
-## How far a ceiling rises over the middle of the room, by kind, before a large room adds to
-## it and a room overhead takes it away.
 const RISE: Dictionary = {ROCK: 1.1, CUT: 0.45, HEWN: 1.3, VAULT: 1.0, TIMBER: 0.0}
-## A cavern, or a hall that calls itself great.
 const LARGE_RISE: Dictionary = {ROCK: 2.9, CUT: 1.0, HEWN: 3.0, VAULT: 1.6, TIMBER: 0.0}
-## The deepest a ceiling is carried down to meet a low wall; past this it is not a ceiling.
 const MAX_SKIRT: float = 1.3
-## The lowest a hanging rock may reach, above the floor: well over the head of anyone
-## standing, whose eyes are at FirstPersonView.EYE.
 const LOWEST_TIP: float = 2.75
-## How far the face over an opening with nothing roofed beyond it stands above the highest
-## point of the ceiling behind it.
 const FACE_OVER: float = 0.35
-## An opening for a way up that comes this close to a side of the room is carried out to it.
 const SIDE_SNAP: float = 2.0
-## How far a shaft over a way up rises above the ceiling it opens in, to its cap.
 const SHAFT_RISE: float = 1.3
 
-## Timber, muted: boards a little lighter than the beams they rest on, and the dark between.
 const BOARD := Color(0.37, 0.30, 0.23)
 const BEAM := Color(0.25, 0.19, 0.14)
 const GAP := Color(0.10, 0.08, 0.06)
-## Without the cave kit's colour map, rock and dressed stone in plain colours.
 const PLAIN_ROCK := Color(0.30, 0.30, 0.31)
 const PLAIN_STONE := Color(0.44, 0.43, 0.40)
 
-## The sides in the order MapRoomView keeps them, as directions in a room's (or a mesh's) own
-## frame: west, north, east, south.
 const NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 
 static var _meshes: Dictionary[String, ArrayMesh] = {}
 static var _swatches: Dictionary[String, Vector2] = {}
-## Outlines worked out from the map during one frame, which is when a window asks for its
-## rooms' ceilings; kept no longer, so an edit to the map is seen on the next build.
 static var _outlines: Dictionary[String, Dictionary] = {}
 static var _outline_frame: int = -1
 static var _outline_source: String = ""
-## The ceiling a room gets, built or taken from those already built. `catalogue` and
-## `overlay` are the map the room was built from; without them only the sky and the stone
-## of the walls decide, the room's words are not read, and every opening is taken to run on
-## under the same roof.
-##
-## A room drawn smaller than a cell of its frame -- a miniature's room, or one a hand scaled
-## (MapLayout.scale_of()) -- has its walls at its scale, and its ceiling is the same ceiling at
-## that scale: the mesh is worked out for a room of one cell and drawn at the room's scale in
-## height, the room's own stretch over its rectangle (MapLayout.size_basis()) giving it the
-## rectangle's width and depth. "The walls reach the ceiling, the ceiling is at the room's height
-## and no larger than the room" (docs/current/testing-and-tools.md, "Visual checks", I5).
 static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: MapOverlay = null) -> MeshInstance3D:
 	var plan: Dictionary = plan_for(view, catalogue, overlay)
 	var scale: float = float(plan["scale"])
@@ -145,10 +49,8 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 	node.name = "Ceiling"
 	node.mesh = lifted(mesh_for(plan), view.ground_facts.relief, int(plan["turn"]), scale)
 	node.material_override = material_for(view, plan)
-	# A ceiling the words paint or inlay (TODO FEAT.17, data/props/murals.json): its picture over it from below.
 	var art: Material = ceiling_art(view, catalogue, plan)
 	if art != null and bool(plan.get("painted", false)) and node.mesh != null and node.mesh.get_surface_count() > 1:
-		# The picture on the vault's panels, the stone of its ribs, ends and skirts as any vault's.
 		node.set_surface_override_material(0, art)
 		node.set_surface_override_material(1, node.material_override)
 		node.material_override = null
@@ -159,9 +61,6 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 	node.scale = Vector3(1.0, scale, 1.0)
 	node.set_meta("ceiling_kind", plan["kind"])
 	node.set_meta("ceiling_plan", plan)
-	# A room of a vast place whose ceiling is out of sight (its `envelope`, TODO FEAT.29): the place's one dark stands over
-	# it (PlaceEnvelope's canopy), so neither its own flat sheet and ribs nor its veil, whose straight edges between the
-	# rooms and at the open sides showed as bands overhead.
 	if bool(plan.get("unseen", false)) and overlay != null and catalogue != null \
 			and overlay.resolve(catalogue, view.id).get("envelope") is Dictionary:
 		node.mesh = null
@@ -175,19 +74,12 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		hung.material_override = MaterialLibrary.standard(UNSEEN_DARK, 1.0,
 			MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.ALPHA | MaterialLibrary.VERTEX_COLOURS)
 		DrawReach.none(hung)
-		# Drawn after every other see-through thing in view (a prop or a wall faded for the camera is see-through too,
-		# and drawn after the layers it stood lit against the dark).
 		hung.sorting_offset = VEIL_AFTER
 		node.add_child(hung)
 	return node
 
-## How high the ceiling stands over a point of the room's floor, in the room's own frame, off the room's level: what
-## build() draws there (the rock's dome, a vault's course, the beams' underside), read off the plan and not off a mesh,
-## so that what stands to the ceiling can be built before the ceiling is (a column: MapProps, TerrainDressing; TODO
-## FIX.119, "pillars keep their height" under a risen hall).
 static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, point: Vector3) -> float:
 	var plan: Dictionary = plan_for(view, catalogue, overlay)
-	# The mesh's own frame, which the room turns by `turn` quarters (build()).
 	var own: Vector3 = Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * point
 	var height: float = float(plan["edge"])
 	if not bool(plan.get("unseen", false)):
@@ -198,13 +90,6 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 				height = course_height(plan, own.z)
 	return height * float(plan["scale"])
 
-## What goes over this room: its kind, the height of its edge, how far it rises in the middle,
-## which variant, which quarter turn, which family of stone, what lies along each side, and
-## the shaft a way up opens in it.
-##
-## `sides`, `through` and `hole` are in the mesh's own frame, which the room turns by `turn`
-## quarters; `room_sides` and `room_hole` are the same in the room's frame. `skirts` stay in
-## the room's frame and are turned back when they are built.
 static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var mapped: bool = catalogue != null and overlay != null and catalogue.rooms.has(view.id)
 	var scale: float = scale_of_view(view, catalogue)
@@ -216,14 +101,9 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var room_sides: Array = outline["sides"]
 	var seed: int = absi(view.id.hash())
 	var vaulted: bool = kind == HEWN or kind == VAULT
-	# Per side, whether a vault runs on through an open end into the same vault next door, so
-	# that neither closes it there.
-	# So do the beams of a timber ceiling, run on across an opening into the timber ceiling next door.
 	var room_through: Array[bool] = [false, false, false, false]
 	var beams: int = int(outline.get("beams", -1))
 	var hall_id: String = str(outline.get("hall_id", ""))
-	# Per side, the edge of the ceiling next door where it hangs lower than this one meets the side (-1 else): this one
-	# is carried down to it (the skirts).
 	var lower: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	if mapped:
 		for side: int in range(4):
@@ -233,12 +113,11 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if beyond.is_empty():
 				continue
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond)
-			# One hall's rooms are one ceiling whichever way the side lies: nothing closes it there, nothing springs from it.
 			if not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
 					and (str(theirs["kind"]) in [ROCK, CUT]) == (kind in [ROCK, CUT]):
 				room_through[side] = true
-			elif float(theirs["tops"][(side + 2) % 4]) * RoomFacts.room_scale(catalogue.layout, beyond) < float(outline["tops"][side]) * scale - 0.06:
-				lower[side] = float(theirs["tops"][(side + 2) % 4]) * RoomFacts.room_scale(catalogue.layout, beyond) / scale
+			elif float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) < float(outline["tops"][side]) * scale - 0.06:
+				lower[side] = float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) / scale
 	if (vaulted or beams >= 0) and mapped:
 		for side: int in range(4):
 			if room_through[side] or room_sides[side] != OPEN or side % 2 != (int(outline["axis"]) if vaulted else beams):
@@ -246,8 +125,6 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			var beyond: String = str(outline["across"][side])
 			if beyond.is_empty():
 				continue
-			# From the room next door as it was built, when it has been: that is what its own
-			# ceiling was worked out from, and reading it back is cheaper than the map.
 			var built: MapRoomView = view.drawn_view_of.call(beyond) if view.drawn_view_of.is_valid() else null
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond,
 				built.boundary_styles if built != null else [])
@@ -256,39 +133,27 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 					and is_equal_approx(float(theirs["rise"]), rise) and is_equal_approx(float(theirs["edge"]), edge) \
 					and str(theirs.get("hall_id", "")) == hall_id
 			else:
-				# The beams stand at the same places in both only where the two rooms are drawn alike along
-				# the side they share: of one size and one scale, side by side end to end.
 				room_through[side] = str(theirs["kind"]) == TIMBER and int(theirs.get("beams", -1)) == beams \
 					and is_equal_approx(float(theirs["edge"]), edge) and is_equal_approx(scale_of_view(view, catalogue),
-						RoomFacts.room_scale(catalogue.layout, beyond)) \
+						MapLayout.room_scale(catalogue.layout, beyond)) \
 					and catalogue.layout.rect_of(view.id).size.is_equal_approx(catalogue.layout.rect_of(beyond).size) \
 					and aligned(catalogue.layout.rect_of(view.id), catalogue.layout.rect_of(beyond), side)
-	# A cave's rock is the natural family and anything cut or built is the worked one,
-	# whatever else the walls around it are, so the ceiling matches its kind.
 	var family: String = "natural" if kind == ROCK or kind == CUT else "worked"
 	var room_hole := Rect2()
-	# A way up on a side, to a raised room beside this one (MapElevation), opens the ceiling only where
-	# it climbs past it: a ramp half a storey up a cave stays under the rock.
 	if "up" in view.vertical_exits and view.anchors.has("exit:up") \
-			and RoomWays.top_of(view.anchors["exit:up"], "up") > edge - 0.4:
-		room_hole = opening_for(RoomLayout.stairwell_rect("up", view.anchors["exit:up"]))
-	# Per side, how far down the ceiling has to be carried to meet a wall lower than its edge,
-	# or -1 where it meets the wall already or there is no wall to meet. See add_skirts().
+			and WayShape.top_of(view.anchors["exit:up"], "up") > edge - 0.4:
+		room_hole = opening_for(WayShape.stairwell_rect("up", view.anchors["exit:up"]))
 	var skirts: Array[float] = []
 	var relief: PackedFloat32Array = view.ground_facts.relief
 	for side: int in range(4):
 		var top: float = RoomSides.side_top(view, side, false)
-		# Measured from the floor where the side stands: a raised room's ceiling follows its floor
-		# (lifted()), and so does the wall of a side lifted to meet the floor beside it.
 		if top > 0.0:
 			top -= GroundHeight.room_lift_at(relief, Vector2(NORMALS[side].x, NORMALS[side].z) * Grid.SIZE * 0.5)
-			# In the terms of a room of one cell, which the mesh is worked out in (build()).
 			top /= scale
 		var meets: float = float(outline["tops"][side])
 		if lower[side] >= 0.0:
 			skirts.append(snappedf(lower[side] - 0.05, 0.05))
 		else:
-			# A risen ceiling comes down to whatever its wall is, however far (a side whose wall could not be carried up).
 			var most: float = INF if float(outline.get("lift", 0.0)) > 0.0 else MAX_SKIRT
 			skirts.append(snappedf(maxf(top - 0.05, meets - most), 0.05) if top > 0.0 and top < meets - 0.1 else -1.0)
 	var dark_aprons: Array[float] = [-1.0, -1.0, -1.0, -1.0]
@@ -296,15 +161,10 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		for side: int in range(4):
 			if room_sides[side] == OPEN and lower[side] >= 0.0:
 				dark_aprons[side] = snappedf(lower[side] - 0.3, 0.05)
-	# The quarter turn: a vault's is set by the way it runs, anything else's is free. Of the
-	# turns allowed, the ones that bring the room's sides round to the same arrangement as
-	# every other room laid out like it are kept, so rooms open the same way share one mesh
-	# whichever way they face; the room's own number picks among what is left.
 	var turns: Array[int] = [0, 1, 2, 3]
 	if vaulted:
 		turns.assign([int(outline["axis"]), int(outline["axis"]) + 2])
 	elif beams >= 0:
-		# The beams run along the mesh's own z, which a turn of one or three brings round to x.
 		turns.assign([beams + 1, posmod(beams + 3, 4)])
 	var best: String = ""
 	var even: Array[int] = []
@@ -331,42 +191,26 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"sides": sides, "through": through, "room_sides": room_sides.duplicate(),
 		"axis": outline["axis"], "lift": outline.get("lift", 0.0), "tops": outline["tops"],
 		"unseen": outline.get("unseen", false),
-		# Per side of the room, how high the dark's apron hangs in under the lit ceiling of the room across an open side
-		# (dark_veil()), in the room's own heights; -1 for none.
 		"dark_aprons": dark_aprons,
 		"hall": turn_rect(outline["hall"], -turn), "hall_id": hall_id,
-		# A vault that carries a picture: smooth, the picture on its panels alone (ceiling_art()).
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
 
-## Whether `other`, beside `rect` across `side`, shares the whole of that side with it (MapLayout.overlap_along()).
 static func aligned(rect: Rect2, other: Rect2, side: int) -> bool:
 	var along: Vector2 = RectIndex.overlap_along(rect, other, side)
 	return along.y - along.x >= (rect.size.y if side % 2 == 0 else rect.size.x) - 0.01
 
-## A ceiling carried up or down with the floor under it, where the room is raised or stands beside a
-## raised room (MapElevation): every point is moved as far as the floor under it rises off the room's
-## own floor, so that it stands as high over the floor as anywhere else and meets the ceiling of the
-## room beside it where the two floors meet. `turn` is the quarter turns the room gives the mesh. The
-## mesh itself where the floor is level; a copy of it for this room otherwise.
-##
-## `scale` is the height the ceiling is drawn at (build()), which the lift is not: a floor rises
-## as far whatever the scale of the room on it.
 static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale: float = 1.0) -> ArrayMesh:
-	if relief.size() < TerrainFacts.LIFT_AT + 9 or mesh == null:
+	if relief.size() < ReliefMaths.LIFT_AT + 9 or mesh == null:
 		return mesh
-	# Only where the floor does rise somewhere: a room beside a raised one may have a relief of noughts.
 	var rises: bool = false
 	for k: int in range(9):
-		rises = rises or absf(relief[TerrainFacts.LIFT_AT + k]) > 0.005
+		rises = rises or absf(relief[ReliefMaths.LIFT_AT + k]) > 0.005
 	if not rises:
 		return mesh
 	var basis := Basis(Vector3.UP, float(turn) * PI / 2.0)
 	var result := ArrayMesh.new()
 	for surface: int in range(mesh.get_surface_count()):
-		# Cut fine enough to follow the floor (finer()): a vault is laid in courses a room long, and lifted at their
-		# ends alone it ran straight between them where the floor under it bends -- 0.6 to 0.85 off the rock ceiling
-		# of the room beside it along the side they share (Hwain's Way, 37877 and 37878; 2026-10-09).
 		var arrays: Array = finer(GpuReadback.arrays(mesh, surface), LIFT_SPAN)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for i: int in range(points.size()):
@@ -376,22 +220,15 @@ static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale
 		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return result
 
-## The longest a ceiling's triangle may be on the floor's plan where the ceiling is lifted with a sloping floor (lifted()).
 const LIFT_SPAN: float = 4.0
 
-## A surface's arrays (triangles) with every edge longer than `span` on the plan (x, z) halved, again and again until
-## none is: an edge is halved by its own length alone, so the two triangles that share it agree and no crack opens.
-## Points, normals, tangents, colours and the first texture coordinates are carried to the new points; indices are
-## written out.
 static func finer(arrays: Array, span: float) -> Array:
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
 	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] is PackedColorArray else PackedColorArray()
 	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] is PackedVector2Array else PackedVector2Array()
 	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array(range(points.size()))
-	# Four numbers a point (SurfaceTool writes them where a surface has texture coordinates).
 	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT] if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array else PackedFloat32Array()
-	# Anything else a surface might carry (bones, a second set of coordinates) is not a ceiling's: left as it is.
 	for kind: int in [Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS, Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1]:
 		if arrays[kind] != null:
 			return arrays
@@ -401,7 +238,6 @@ static func finer(arrays: Array, span: float) -> Array:
 		var cut: bool = false
 		for t: int in range(0, order.size() - 2, 3):
 			var corner: Array[int] = [order[t], order[t + 1], order[t + 2]]
-			# The middle of each edge that is too long, as a new point (-1 for an edge left whole).
 			var middle: Array[int] = [-1, -1, -1]
 			var cuts: int = 0
 			for e: int in range(3):
@@ -432,7 +268,6 @@ static func finer(arrays: Array, span: float) -> Array:
 				var e: int = middle.find(middle.max())
 				next.append_array(PackedInt32Array([corner[e], middle[e], corner[(e + 2) % 3], middle[e], corner[(e + 1) % 3], corner[(e + 2) % 3]]))
 			else:
-				# Two edges cut: the corner between them, and the strip left, in two.
 				var whole: int = middle.find(-1)
 				var a: int = corner[whole]
 				var b: int = corner[(whole + 1) % 3]
@@ -456,12 +291,6 @@ static func finer(arrays: Array, span: float) -> Array:
 	made[Mesh.ARRAY_INDEX] = order
 	return made
 
-## What a room's ceiling is, from the map alone: its kind, the height of its edge, how far it
-## rises, which way a vault runs along it, and what lies along each side (WALL, OPEN, MOUTH).
-##
-## A room and each of its neighbours work this out the same way, which is how the two agree
-## about the edge they share. `styles` are the room's own boundaries as it was built, when it
-## has been; a neighbour's are read from the map, which is where the room got them.
 static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, styles: Array = []) -> Dictionary:
 	freshen(catalogue, overlay)
 	if styles.is_empty() and _outlines.has(id):
@@ -469,50 +298,29 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	var words: String = RoomWords.joined(catalogue, id)
 	var kind: String = ceiling_kind(catalogue, overlay, id)
 	var terrain: String = catalogue.field(id, "terrain", "")
-	# Over and beside it in its own frame: a tower storey's ceiling looks for the storey above it
-	# in its space, not for whatever MMapper drew in the next cell (MapLayout).
 	var above: bool = not RectIndex.above(catalogue.layout, id).is_empty()
-	# One of a hall's rooms (hall_of()) is under what its whole hall is under (hall_over()), not under the room that
-	# happens to stand over itself: the hall is one ceiling, and a storey laid over two of its nine rooms kept those two at the
-	# walls' height under a vault twice as high (the Blackened Hall's 42130 and 42129, under the Ceremonial Hall and the
-	# Dark Road a storey up; the user, 2026-10-09). The storey above is not drawn with this one, so nothing is cut.
 	var hall: Dictionary = hall_of(catalogue, overlay, id) if overlay != null else {}
 	var large: bool = terrain == "CAVERN" or matches(WordLists.rx("room_ceiling.LARGE_WORDS"), words)
 	if not hall.is_empty():
 		above = int(hall["over"]) == 1
-		# One hall, one ceiling (FEAT.285; the user, 2026-11-30, of the great cavern: "it has to be one and the same floor and
-		# one and the same ceiling"): its rooms take the hall's kind and size (hall_kind()), not each its own -- Trader's Way
-		# drew a hewn vault in three rooms and a building's lower vault in two, at two heights, a step between them.
 		kind = hall_kind(hall, kind)
 		large = large or bool(hall.get("large", false))
 	var sides: Array[String] = []
-	# Per side, the room across it that the ceiling runs on into, and whose timber ceiling it is.
 	var across: Array[String] = []
 	var timber: Array[bool] = []
-	# A room of a vast place (its `envelope`, TODO FEAT.29): an open side with nothing beyond it opens onto the place's
-	# apron and the dark (MapRoomView.open_to_envelope()), not a cave's mouth: no droop, no face of rock over it.
 	var vast: bool = overlay != null and overlay.resolve(catalogue, id).get("envelope") is Dictionary
 	for side: int in range(4):
 		var style: String = str(styles[side]) if side < styles.size() \
-			else str(MapPresentation.boundary(catalogue, overlay, id, side)["kind"])
+			else str(KnownExits.closure_on(catalogue, id, side)["kind"])
 		var beyond: String = "" if style != "none" else beside_one(catalogue, id, side)
 		var theirs: String = "" if beyond.is_empty() else ceiling_kind(catalogue, overlay, beyond)
 		sides.append(WALL if style != "none" else OPEN if vast or not theirs.is_empty() else MOUTH)
 		across.append(beyond if not theirs.is_empty() else "")
 		timber.append(theirs == TIMBER)
 	var outline: Dictionary = shape(kind, large, above, sides)
-	# A hand's rise for the room (OverlaySchema `ceiling_rise`: the hall of a colossal statue), under a room overhead
-	# still (the cap).
-	# Since FEAT.18's step 2 the walls rise with it: of what is said the ceiling's own form takes a share (VAULT_SHARE,
-	# never less than its kind's own rise nor more than VAULT_MOST; none of it under boards) and the edge the rest, the
-	# walls going up to meet it (MapRoomView.raise_walls()).
 	var said: Variant = overlay.resolve(catalogue, id).get("ceiling_rise") if overlay != null else null
 	outline["lift"] = 0.0
-	# A ceiling out of sight (OverlaySchema `ceiling_unseen`): the walls go up as far as they may and over them is the
-	# dark (material_for()), with no form of its own. Said with a rise, the dark hangs that high (FEAT.285: Gabil Felak,
-	# "the ceiling is lost in darkness" over carved mountains some thirty metres tall).
 	var unseen: bool = overlay != null and overlay.resolve(catalogue, id).get("ceiling_unseen") == true
-	# A room joined to a hall (join_open_rooms(), FIX.691) says nothing of its own: it is under its hall's dark or its hall's rise.
 	if not (said is float or said is int) and not unseen and not hall.is_empty():
 		unseen = bool(hall.get("unseen", false))
 	if not (said is float or said is int) and not hall.is_empty() and float(hall.get("rise", 0.0)) > 0.0:
@@ -521,12 +329,9 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	if unseen and not (said is float or said is int):
 		said = LIFT_MOST_UNDER
 	if said is float or said is int:
-		# One rise a hall, the highest its rooms say: they are one ceiling.
 		var total: float = float(said) if unseen else maxf(float(said), float(hall.get("rise", 0.0)))
-		# A room some storeys over it caps it as the one right over it does (shape()): a rise of fourteen passes three storeys.
 		if outline["cap"] == INF and catalogue.layout != null:
 			if not hall.is_empty():
-				# A hall's rooms under what the whole hall is under (above).
 				if int(hall["over"]) > 1:
 					outline["cap"] = Grid.LEVEL_HEIGHT * int(hall["over"]) - STOREY_GAP
 			else:
@@ -536,15 +341,10 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 						break
 		if outline["cap"] != INF:
 			total = clampf(total, 0.0, float(outline["cap"]) - float(outline["edge"]))
-		# A cut roof takes its share of a risen room as the rock beside it does, so the two meet at one height across an open side.
 		var rocky: bool = kind == ROCK or kind == CUT
 		var share: float = ROCK_SHARE if rocky else VAULT_SHARE
 		var form: float = 0.0 if kind == TIMBER else minf(total, clampf(total * share, float(RISE.get(ROCK if rocky else kind, 0.0)), ROCK_MOST if rocky else VAULT_MOST))
-		# The walls go up no further than what stands over the room lets them (LIFT_MOST); a vault or the rock takes the
-		# rest, boards have none to take.
 		var most: float = LIFT_MOST_UNDER if kind == ROCK or kind == HEWN or kind == CUT else LIFT_MOST_ROOFED
-		# A dark said high, in a place drawn apart from the world (an instance: no hill over it for a wall to come out
-		# through), stands as high as it is said; a room over it still caps it (above).
 		var apart: bool = unseen and catalogue.layout != null and catalogue.layout.frame_of(id) != MapLayout.WORLD
 		if unseen:
 			form = 0.0
@@ -556,7 +356,6 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		outline["lift"] = snappedf(total - form, 0.05)
 		outline["edge"] = snappedf(float(outline["edge"]) + float(outline["lift"]), 0.01)
 		outline["rise"] = snappedf(form, 0.05)
-	# The hall it is one ceiling with (hall_of()): the hall's rectangle in the room's own frame, and the way its vault runs.
 	outline["hall"] = Rect2()
 	outline["hall_id"] = ""
 	if not hall.is_empty() and not kind.is_empty() and kind != TIMBER:
@@ -567,16 +366,12 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		var to := Vector2((box.end.x - middle.x) / own.size.x, -(box.position.y - middle.y) / own.size.y) * Grid.SIZE
 		outline["hall"] = Rect2(from, to - from)
 		outline["hall_id"] = str(hall["id"])
-		# The vault runs the hall's long way, unless the room is open more ways along its own: a hall that bends (Trader's Way,
-		# an avenue running north and turning east, FEAT.285) runs its vault along each of its arms, not across one of them.
 		var along_x: int = int(sides[0] == OPEN) + int(sides[2] == OPEN)
 		var along_z: int = int(sides[1] == OPEN) + int(sides[3] == OPEN)
 		var mine: int = int(hall["axis"])
 		if (along_z if mine == 0 else along_x) > (along_x if mine == 0 else along_z):
 			mine = 1 - mine
 		outline["axis"] = mine
-	# Per side, how high the ceiling stands where it meets the side: its edge, but a hall's vault over a side that lies
-	# inside the hall's rectangle (a hall that is no rectangle) stands higher there, and the wall goes up to it.
 	var tops: Array[float] = []
 	for side: int in range(4):
 		var top: float = float(outline["edge"])
@@ -586,9 +381,6 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		tops.append(snappedf(top, 0.01))
 	outline["tops"] = tops
 	outline["across"] = across
-	# Which way a timber ceiling's beams run: across its openings onto other timber ceilings, so that
-	# the beams of a hall of timber rooms run on from room to room (plan_for()); -1 where it has none.
-	# Along x where it opens so west or east more than north or south, as a vault runs.
 	var beams: int = -1
 	if kind == TIMBER:
 		var along_x: int = int(timber[0]) + int(timber[2])
@@ -600,40 +392,25 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		_outlines[id] = outline
 	return outline
 
-## The share of a said rise (`ceiling_rise`) the ceiling's own form takes, and the most it takes: the rest lifts the
-## ceiling's edge, and the walls with it (FEAT.18, step 2: with all of it in the form a hall a hundred feet high was an
-## ordinary room with a steep tent on it).
 const VAULT_SHARE: float = 0.3
 const VAULT_MOST: float = 4.0
-## The same over a cave: more of it is the rock's own dome, since a high sheer wall of rock reads as built.
 const ROCK_SHARE: float = 0.45
 const ROCK_MOST: float = 6.0
-## The most the walls go up by: under a roof's lid, which stands no higher than MapRoof.MAX_BASE over the floor, and
-## under the rock, whose crown stands eight to ten over it (RockMass): a wall taller than that came out through its hill.
 const LIFT_MOST_ROOFED: float = 2.4
 const LIFT_MOST_UNDER: float = 4.4
 
-## What stands over the walls of a room whose ceiling is out of sight (`ceiling_unseen`): the dark, drawn unlit in one
-## tone over the room and down to the lower ceilings beside it, so that nothing of a ceiling is seen and nothing behind it.
 const UNSEEN_DARK := Color(0.03, 0.028, 0.026)
-## The lightest anything of the dark is drawn (the ribs of rock under it, which are seen through the dark's layers and
-## come out a shade off the black); the sheet itself is UNSEEN_SHEET of it in its vertices' colour: UNSEEN_DARK.
 const UNSEEN_FAINT := Color(0.5, 0.46, 0.42)
 const UNSEEN_SHEET := Color(0.06, 0.061, 0.062)
-## The dark's layers (dark_veil()): from how far under the usual ceiling's edge things begin to go dark, how far under
-## the sheet the last layer hangs (the ribs stand between), how many layers, and how much of what is behind it the
-## lowest and the highest take away.
 const VEIL_UNDER: float = 1.5
 const VEIL_SHORT: float = 1.1
 const VEIL_LAYERS: int = 12
 const VEIL_TAKES := Vector2(0.07, 0.3)
-## How far the dark's shadow reaches in under a lit ceiling beside it (the apron), and how much it takes at the side.
 const APRON_REACH: float = 3.2
 const APRON_TAKES: float = 0.9
 const VEIL: String = "DarkVeil"
 const VEIL_AFTER: float = 4000.0
 
-## A quad whose first two points are of one colour and whose last two of another (a rib's flank, a skirt going dark).
 static func toned_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, low: Color, high: Color, uv: Vector2) -> void:
 	var normal: Vector3 = (b - a).cross(d - a).normalized()
 	for corner: Array in [[a, low], [b, low], [c, high], [a, low], [c, high], [d, high]]:
@@ -642,15 +419,6 @@ static func toned_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
 		surface.set_uv(uv)
 		surface.add_vertex(corner[0])
 
-## The dark of a room whose ceiling is out of sight, as something everything in the room rises into: VEIL_LAYERS
-## level see-through sheets of black across the whole room, from VEIL_UNDER under the usual ceiling's edge up to
-## VEIL_SHORT under the sheet overhead, each taking a little more than the one under it. Whatever stands in the room is
-## seen through as many of them as lie between the eye and it: the walls, a column, a statue, a tower built later all
-## go dark with height by the one law and are gone before the top, and nothing of theirs needs a material of its own
-## (the user and the coordinator, 2026-10-09: the Chimney's tower "would stand lit against the new black unless the
-## veil also fades props"). And, per open side onto a lit room with a lower ceiling, an apron: a strip just under that
-## ceiling's edge reaching APRON_REACH in under it, black at the side and clear at its ragged inner edge, so the lit
-## ceiling ends in shadow, not at a straight line. In the ceiling's own frame (its child); null for any other ceiling.
 static func dark_veil(plan: Dictionary) -> ArrayMesh:
 	if not bool(plan.get("unseen", false)):
 		return null
@@ -680,7 +448,6 @@ static func dark_veil(plan: Dictionary) -> ArrayMesh:
 		var steps: int = 8
 		var inner: Array[Vector3] = []
 		for k: int in range(steps + 1):
-			# Its inner edge ragged, never a second straight line.
 			inner.append(normal * (half + APRON_REACH * rng.randf_range(0.55, 1.0)) + tangent * (-half + Grid.SIZE * k / steps) + Vector3.UP * level)
 		for k: int in range(steps):
 			var a: Vector3 = normal * half + tangent * (-half + Grid.SIZE * k / steps) + Vector3.UP * level
@@ -688,7 +455,6 @@ static func dark_veil(plan: Dictionary) -> ArrayMesh:
 			toned_quad(surface, a, b, inner[k + 1], inner[k], Color(1.0, 1.0, 1.0, APRON_TAKES), Color(1.0, 1.0, 1.0, 0.0), Vector2.ZERO)
 	return surface.commit()
 
-## Whether a room of its frame stands `up` storeys over a room (RectIndex.above() for the storey next to it).
 static func room_over(layout: MapLayout, id: String, up: int) -> bool:
 	if layout.frames.frame_of.is_empty() and layout.places.local.is_empty():
 		var p: Array = layout.rooms[id]["map_position_enu"]
@@ -697,15 +463,9 @@ static func room_over(layout: MapLayout, id: String, up: int) -> bool:
 		return not RectIndex.stacked_on(layout, id, up).is_empty()
 	return not layout.rooms_at(layout.frame_of(id), layout.cell_of(id) + Vector3i(0, 0, up)).is_empty()
 
-## The hall a room's ceiling is one with: {"id", "box": the rectangle round the hall's read rooms (not those joined to it) in the room's frame, in
-## cells, "axis": the way its vault runs, along its longer side} -- the rooms of its frame and storey that name the same
-## `ceiling_hall` (OverlaySchema), two at least, "rise": the highest `ceiling_rise` among them, and "over": how many
-## storeys up the rooms stand that cap the hall (hall_over()); {} for a room of no hall. One ceiling over them all: a vault's ridge
-## runs through down the hall's middle and a cave's roof is one dome, where each room had a ridge or a dome of its own.
 static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	if catalogue == null or overlay == null or catalogue.layout == null:
 		return {}
-	# Kept on the overlay, for the map it was read against and as many room entries as it had then.
 	var source: String = "%d:%d" % [catalogue.get_instance_id(), (overlay.rooms() as Dictionary).size()]
 	var kept: Dictionary = overlay.get_meta(&"ceiling_halls", {})
 	if str(kept.get("source", "")) != source:
@@ -716,11 +476,8 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 			var entry: Variant = rooms[key]
 			if not entry is Dictionary or not (entry as Dictionary).get("ceiling_hall") is String or not catalogue.rooms.has(str(key)):
 				continue
-			# The frame by its stored number (SpaceSchema.seed_of(), FEAT.106).
 			var name: String = "%s|%s|%d" % [(entry as Dictionary)["ceiling_hall"], SpaceSchema.seed_of(catalogue.layout, str(catalogue.layout.frame_of(str(key)))), catalogue.layout.storey_of(str(key))]
 			var rise: Variant = (entry as Dictionary).get("ceiling_rise")
-			# The rooms of a hall whose ceiling is out of sight are a hall apart from those that have one: the dark has
-			# no form to share with a vault.
 			if (entry as Dictionary).get("ceiling_unseen") == true and not (rise is float or rise is int):
 				name += "|unseen"
 			var rect: Rect2 = catalogue.layout.rect_of(str(key))
@@ -732,7 +489,6 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 				one["rise"] = maxf(float(one["rise"]), float(rise))
 			one["box"] = (one["box"] as Rect2).merge(rect)
 			one["rooms"] = int(one["rooms"]) + 1
-			# How many storeys up the nearest room over it stands (0 for none within HALL_OVER_MOST).
 			var nearest: int = 0
 			for up: int in range(1, HALL_OVER_MOST + 1):
 				if room_over(catalogue.layout, str(key), up):
@@ -741,7 +497,6 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 			(one["under"] as Array).append(nearest)
 			of_room[str(key)] = name
 		join_open_rooms(catalogue, overlay, halls, of_room)
-		# What the hall's rooms are roofed with, by kind, and whether any is a great one (hall_kind()).
 		for key: String in of_room:
 			var one: Dictionary = halls[of_room[key]]
 			var kinds: Dictionary = one.get_or_add("kinds", {})
@@ -759,9 +514,6 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 	var hall: Dictionary = (kept["halls"] as Dictionary).get((kept["of_room"] as Dictionary).get(id, ""), {})
 	return hall if int(hall.get("rooms", 0)) > 1 else {}
 
-## The kind of ceiling one of `hall`'s rooms is drawn with, its own being `own`: the kind most of the hall's rooms have
-## among those of the same make (the vaults, hewn or built, or the rock, natural or cut; a tie goes to the first by name),
-## so the hall is one ceiling at one height. Boards and the open sky keep their own: they are never one roof with stone.
 static func hall_kind(hall: Dictionary, own: String) -> String:
 	var make: Array = []
 	for family: Array in [[HEWN, VAULT], [ROCK, CUT]]:
@@ -776,16 +528,6 @@ static func hall_kind(hall: Dictionary, own: String) -> String:
 			best = kind
 	return best
 
-## FIX.691 (the user, 2026-11-28, in Gabil Felak:"Some rooms had higher, some rooms had lower ceiling. In the same cavern"): a room
-## that a room of a hall (two rooms at least) opens onto with no wall between (the side drawn open, MapPresentation.boundary() "none"),
-## in the same frame and storey, whose own entry says
-## no height (no `ceiling_rise`, no `ceiling_unseen`) and whose walls are of the same masonry as that room's (MapOverlay.resolve()),
-## and whose floor is the same terrain, and which is no place of its own (a shop, an inn, a guild by the map's flags, or a room under the
-## open sky: the same ceiling kind, ceiling_kind()), is one ceiling with the hall: the pool of the great cavern under its dark, a passage under its grand hall's vault. A room of other
-## walls (a shop, a guild inside its carved mountain, a worked doorway into a natural cavern) keeps its own ceiling. Each room joins
-## once, the first hall by room id that reaches it; a joined room does not reach further. A joined room takes the hall's height and kind
-## but not its span: the hall's "box" (its vault's or dome's width) stays the read rooms', and the joined room's ceiling runs on from the
-## hall's edge (FIX.764). Writes into `halls` and `of_room`.
 static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls: Dictionary, of_room: Dictionary) -> void:
 	var rooms: Dictionary = overlay.rooms()
 	var members: Array = of_room.keys().filter(func(key: Variant) -> bool: return int((halls[of_room[key]] as Dictionary)["rooms"]) > 1)
@@ -797,11 +539,10 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 		var frame: String = str(catalogue.layout.frame_of(id))
 		var storey: int = catalogue.layout.storey_of(id)
 		var masonry: String = str(overlay.resolve(catalogue, id).get("masonry", ""))
-		var terrain: String = PlaceFloor.terrain_of(catalogue, id)
+		var terrain: String = BakedRooms.word(catalogue, id, "floor_terrain")
 		var kind: String = ceiling_kind(catalogue, overlay, id)
 		for side: int in range(4):
-			# No wall between: the side drawn open (its boundary "none"), as the ceiling's own sides are (outline_of()).
-			if str(MapPresentation.boundary(catalogue, overlay, id, side)["kind"]) != "none":
+			if str(KnownExits.closure_on(catalogue, id, side)["kind"]) != "none":
 				continue
 			var other: String = beside_one(catalogue, id, side)
 			if other.is_empty() or not catalogue.rooms.has(other) or joined.has(other) or (of_room.has(other) and int((halls[of_room[other]] as Dictionary)["rooms"]) > 1):
@@ -811,16 +552,12 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 				continue
 			if str(catalogue.layout.frame_of(other)) != frame or catalogue.layout.storey_of(other) != storey:
 				continue
-			if str(overlay.resolve(catalogue, other).get("masonry", "")) != masonry or PlaceFloor.terrain_of(catalogue, other) != terrain:
+			if str(overlay.resolve(catalogue, other).get("masonry", "")) != masonry or BakedRooms.word(catalogue, other, "floor_terrain") != terrain:
 				continue
-			# The same kind of ceiling (rock, a vault, boards; none under the open sky), and no place of its own: a shop, an inn, a guild
-			# (the map's mob flags).
 			if ceiling_kind(catalogue, overlay, other) != kind or own_place(catalogue, other):
 				continue
 			joined[other] = name
 			var hall: Dictionary = halls[name]
-			# Its height and kind, not its span: the hall's box stays its read rooms' (FIX.764). A road or a stair joined at a hall's side
-			# had widened the vault over the whole cross (the Hall of Lore's 3 by 3 under a vault 5 by 5), its crown flat over every room.
 			hall["rooms"] = int(hall["rooms"]) + 1
 			var nearest: int = 0
 			for up: int in range(1, HALL_OVER_MOST + 1):
@@ -831,24 +568,17 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 	for other: String in joined:
 		of_room[other] = joined[other]
 
-## The map's mob flags of a place with a ceiling of its own beside a hall: a shop, an inn, a guild (join_open_rooms()).
 const OWN_PLACE_FLAGS: Array[String] = ["SHOP", "FOOD_SHOP", "PET_SHOP", "WEAPON_SHOP", "ARMOUR_SHOP", "RENT", "GUILD",
 	"SCOUT_GUILD", "MAGE_GUILD", "CLERIC_GUILD", "WARRIOR_GUILD", "RANGER_GUILD", "POSTMAN", "MAIL", "BANK"]
 
-## Whether room `id` is a place of its own by the map's mob flags (OWN_PLACE_FLAGS).
 static func own_place(catalogue: MapCatalogue, id: String) -> bool:
 	for flag: Variant in (catalogue.rooms[id].get("fields", {}) as Dictionary).get("mobflag", []):
 		if str(flag) in OWN_PLACE_FLAGS:
 			return true
 	return false
 
-## How many storeys up a hall's rooms are looked over for a room (hall_of()): as far as the highest rise reaches.
 const HALL_OVER_MOST: int = 5
 
-## How many storeys over a hall the rooms stand that cap it (0 for none): the furthest any of its rooms has a room over
-## it, and none where one of its rooms has none. `under` is, a room, how many storeys up the nearest room over it stands
-## (0 for none within HALL_OVER_MOST). The hall is one ceiling at the height of its freest room: a room or two under a
-## storey the rest of the hall is clear of are not held down by it, and no room is lowered for its hall's sake.
 static func hall_over(under: Array) -> int:
 	var furthest: int = 0
 	for nearest: Variant in under:
@@ -857,9 +587,6 @@ static func hall_over(under: Array) -> int:
 		furthest = maxi(furthest, int(nearest))
 	return furthest
 
-## How high a vault stands over (x, z) of a room, in the room's own frame or in its mesh's (`hall` and `axis` in the
-## same): `edge` at its springing and `rise` more at its crown, across the room, or across the whole hall where it is
-## one of a hall's (hall_of()).
 static func profile(edge: float, rise: float, hall: Rect2, axis: int, x: float, z: float) -> float:
 	var half: float = Grid.SIZE / 2.0
 	var t: float = absf(x if axis == 1 else z) / half
@@ -868,8 +595,6 @@ static func profile(edge: float, rise: float, hall: Rect2, axis: int, x: float, 
 		t = absf(x - middle.x) / (hall.size.x / 2.0) if axis == 1 else absf(z - middle.y) / (hall.size.y / 2.0)
 	return edge + rise * pow(cos(clampf(t, 0.0, 1.0) * PI / 2.0), 0.55)
 
-## The same for a room built without its map, from what the room knows of itself: no words,
-## nothing above, and every opening taken to run on under the same roof.
 static func outline_of_view(view: MapRoomView) -> Dictionary:
 	var sides: Array[String] = []
 	for side: int in range(4):
@@ -884,10 +609,6 @@ static func outline_of_view(view: MapRoomView) -> Dictionary:
 	outline["tops"] = [outline["edge"], outline["edge"], outline["edge"], outline["edge"]]
 	return outline
 
-## The room across a side of a room that the ceiling meets there, "" for none: the room the way out on
-## that side leads to where it stands there (MapLayout.across()), else of the rooms beside it that one
-## sharing most of the side (MapLayout.overlap()). With several rooms in one cell beside it, the first
-## of them was taken, which could be a room under the open sky while the way led into a roofed one.
 static func beside_one(catalogue: MapCatalogue, id: String, side: int) -> String:
 	var beyond: Array = catalogue.layout.beside(id, side)
 	if beyond.size() <= 1:
@@ -895,9 +616,8 @@ static func beside_one(catalogue: MapCatalogue, id: String, side: int) -> String
 	var led: String = RectIndex.across(catalogue.layout, id, side)
 	if not led.is_empty():
 		return led
-	# A way one way only, from the room beside into this one.
 	for other: Variant in beyond:
-		if id in ExitRule.of_room(catalogue.rooms, str(other), MapPresentation.SIDES[(side + 2) % 4]):
+		if id in ExitRule.of_room(catalogue.rooms, str(other), BakedRooms.SIDES[(side + 2) % 4]):
 			return str(other)
 	var best: String = str(beyond[0])
 	var most: float = -INF
@@ -908,23 +628,11 @@ static func beside_one(catalogue: MapCatalogue, id: String, side: int) -> String
 			best = str(other)
 	return best
 
-## Kind, edge, rise, cap and the way a vault runs, from what outline_of() found.
-##
-## The edge is the same for every room: just under the tops of the kit's walls, the lower of
-## its two families. It used to be measured from the walls each room was built with, and a
-## room open on every side has none, so its ceiling hung at the old default -- 0.7 under the
-## ceilings of the rooms beside it, with the dark showing through the step between them.
-##
-## A vault runs along the way the room is open, from one opening to the other: a passage of
-## vaulted rooms is then one vault, its sides resting on the passage walls. Where it is open as
-## much one way as the other it runs east and west, so a hall of rooms open on every side is
-## vaulted all one way.
 static func shape(kind: String, large: bool, above: bool, sides: Array[String]) -> Dictionary:
 	var edge: float = standard_edge()
 	var rise: float = float((LARGE_RISE if large else RISE).get(kind, 0.0))
 	var cap: float = INF
 	if above:
-		# Under another room there is only the gap between the walls' tops and its floor.
 		cap = Grid.LEVEL_HEIGHT - STOREY_GAP
 		edge = minf(edge, cap)
 		rise = clampf(cap - edge, 0.0, rise)
@@ -933,7 +641,6 @@ static func shape(kind: String, large: bool, above: bool, sides: Array[String]) 
 	return {"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05), "cap": cap,
 		"large": large, "sides": sides, "axis": 1 if along_z > along_x else 0}
 
-## Which kind of ceiling a room of the map has, or "" when it is under the open sky.
 static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	var key: String = "kind:" + id
 	freshen(catalogue, overlay)
@@ -941,22 +648,17 @@ static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 		return str(_outlines[key]["kind"])
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var terrain: String = catalogue.field(id, "terrain", "")
-	var sky: String = RoomSky.look_sky_of(catalogue, overlay, id)
+	var sky: String = BakedRooms.look_sky(catalogue, id)
 	var stated: String = str(patch.get("masonry", ""))
 	var roof: Array = roof_of(patch.get("materials"))
-	var kind: String = kind_of(sky, str(patch.get("masonry", CaveRule.default_family(terrain))), stated, str(roof[0]), bool(roof[1]))
+	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]))
 	if bool(patch.get("hewn", false)) and kind in [ROCK, HEWN]:
-		# Rock cut by hand, in the cave's pieces or in a kit made for it: the cut roof; one of a hall's rooms keeps the
-		# hall's one roof of rock (the Great Hall of Goblin-town).
 		kind = ROCK if patch.get("ceiling_hall") is String else CUT
-	# Under the open shaft of a space that shows what lies below (Storeys.open_above()): nothing overhead but the void.
-	if Storeys.open_above(catalogue.layout, id):
+	if StoreyRead.open_above(catalogue.layout, id):
 		kind = ""
 	_outlines[key] = {"kind": kind}
 	return kind
 
-## What `materials` (tools/readings_materials.py, ARCH.26) says a room's roof is built of: [TIMBER, VAULT or "", whether
-## it speaks of the roof itself (ROOF_SAID)].
 static func roof_of(materials: Variant) -> Array:
 	if not materials is Dictionary:
 		return ["", false]
@@ -964,7 +666,6 @@ static func roof_of(materials: Variant) -> Array:
 	var how: Variant = materials.get("how", {})
 	return [roof, how is Dictionary and str((how as Dictionary).get("roof", "")) in ROOF_SAID]
 
-## Forgets what was worked out from the map in an earlier frame, or from another map.
 static func freshen(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var source: String = "%d:%d" % [catalogue.get_instance_id(), overlay.get_instance_id()]
 	var frame: int = Engine.get_process_frames()
@@ -973,39 +674,27 @@ static func freshen(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		_outline_frame = frame
 		_outline_source = source
 
-## Which kind of ceiling a room has; "" under the open sky. `roof` is what the tool says the roof is built of (TIMBER,
-## VAULT or "", roof_of()), `said` whether it says so of the roof itself: then it wins over a stone masonry; else a
-## stated stone masonry vaults the room, then `roof`, then timber, the house of boards on beams; a stated natural one, rock.
 static func kind_of(sky: String, masonry: String, stated_masonry: String, roof: String = "", said: bool = false) -> String:
-	if sky == RoomSky.UNDERGROUND:
-		return HEWN if masonry == "worked" else ROCK   # cut stone underground is a hall somebody made; natural rock is a cave
-	if sky != RoomSky.ROOFED:
+	if sky == BakedRooms.UNDERGROUND:
+		return HEWN if masonry == "worked" else ROCK
+	if sky != BakedRooms.ROOFED:
 		return ""
-	if stated_masonry == "natural": return ROCK   # a natural cave the map calls INDOORS (FIX.482, readings_materials.natural_cave())
+	if stated_masonry == "natural": return ROCK
 	if said and roof == TIMBER:
 		return TIMBER
-	# Every building's walls default to worked stone, so only a region or a room that says it is stone, or a roof said to be
-	# stone, makes a vault of it.
 	if stated_masonry == "worked" or roof == VAULT:
 		return VAULT
 	return TIMBER
 
-## A room of rock cut by hand (`hewn`, MapOverlay.resolve()) has the cut ceiling where a cave would have its rock.
 static func cut_of(kind: String, hewn: bool) -> String:
 	return CUT if hewn and kind in [ROCK, HEWN] else kind
 
 static func matches(pattern: RegEx, text: String) -> bool:
 	return not text.is_empty() and pattern.search(text) != null
 
-## The height every ceiling's edge hangs at: just under the tops of the kit's walls, the lower
-## of its two families, or where the old flat ceiling hung without the kit.
-##
-## The kit's wall pieces rather than everything on a boundary: the arch over a doorway stands
-## taller than the walls, and an edge tucked under the arch left a slit of sky over every
-## other stretch of wall.
 static func standard_edge() -> float:
 	var top: float = INF
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		var mesh: Mesh = CaveKit.mesh("wall", family)
 		if mesh != null:
 			top = minf(top, mesh.get_aabb().end.y)
@@ -1013,23 +702,14 @@ static func standard_edge() -> float:
 		return MapRoomView.CEILING_HEIGHT
 	return maxf(top - TUCK, 2.9)
 
-## The height of a room's ceiling edge over its floor: the same for every room at its scale, so
-## rooms of one scale joined by an opening meet (standard_edge()), and at the room's scale for a
-## room drawn smaller than a cell, under its walls' tops (build()). `catalogue` is the map the room
-## was built from; without it the room is taken at full size.
 static func edge_of(view: MapRoomView, catalogue: MapCatalogue = null) -> float:
 	return standard_edge() * scale_of_view(view, catalogue)
 
-## The scale a room is drawn at (RoomFacts.room_scale()), from the map it was built from; 1
-## without it.
 static func scale_of_view(view: MapRoomView, catalogue: MapCatalogue) -> float:
 	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(view.id):
 		return 1.0
-	return RoomFacts.room_scale(catalogue.layout, view.id)
+	return MapLayout.room_scale(catalogue.layout, view.id)
 
-## The highest point of any mesh under `node`, in `room`'s own space, or of only the meshes
-## in `only` when that is given. Walked by hand rather than read from global transforms, so a
-## room not yet in the tree can be asked.
 static func tallest_under(node: Node3D, room: Node3D, only: Dictionary[Mesh, bool] = {}) -> float:
 	var top: float = 0.0
 	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
@@ -1039,7 +719,6 @@ static func tallest_under(node: Node3D, room: Node3D, only: Dictionary[Mesh, boo
 		top = maxf(top, box_in(mesh_view, room).end.y)
 	return top
 
-## A mesh's bounds in `room`'s own space.
 static func box_in(mesh_view: MeshInstance3D, room: Node3D) -> AABB:
 	var into := Transform3D.IDENTITY
 	var walk: Node = mesh_view
@@ -1049,12 +728,9 @@ static func box_in(mesh_view: MeshInstance3D, room: Node3D) -> AABB:
 		walk = walk.get_parent()
 	return into * mesh_view.mesh.get_aabb()
 
-## The opening a way up makes in the ceiling, from the floor its stairs take: a margin round
-## them, kept inside the room, and carried out to any side it comes close to. A narrow strip
-## of ceiling left between the opening and a wall read as a slab hanging on its own.
 static func opening_for(stairs: Rect2) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
-	var grown: Rect2 = stairs.grow(RoomWays.OPENING_MARGIN)
+	var grown: Rect2 = stairs.grow(WayShape.OPENING_MARGIN)
 	var x0: float = clampf(grown.position.x, -half, half)
 	var z0: float = clampf(grown.position.y, -half, half)
 	var x1: float = clampf(grown.end.x, -half, half)
@@ -1067,8 +743,6 @@ static func opening_for(stairs: Rect2) -> Rect2:
 		return Rect2()
 	return Rect2(x0, z0, x1 - x0, z1 - z0)
 
-## A rectangle of the room's floor (x, z) turned by `quarters` quarter turns about the middle,
-## the way a mesh turned by the room carries it: a turn of one takes east to north.
 static func turn_rect(rect: Rect2, quarters: int) -> Rect2:
 	if not rect.has_area():
 		return rect
@@ -1082,12 +756,8 @@ static func turn_rect(rect: Rect2, quarters: int) -> Rect2:
 		result = Rect2(flat, Vector2.ZERO) if i == 0 else result.expand(flat)
 	return result
 
-## The mesh for a plan, shared between rooms asking for the same one. A room with a way up
-## has a shaft of its own where its stairs are, so its mesh is its own.
 static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	var hole: Rect2 = plan["hole"]
-	# Everything but the skirts is laid out in the mesh's own frame, so the turn is part of the
-	# shape only where there are skirts, which are turned back into it.
 	var skirted: bool = false
 	for skirt: float in plan.get("skirts", []):
 		skirted = skirted or skirt >= 0.0
@@ -1104,10 +774,6 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	var flat: bool = bool(plan.get("unseen", false)) and not hole.has_area()
 	match "" if flat else str(plan["kind"]):
 		"":
-			# Out of sight (`unseen`): the dark has no form, one flat sheet at the walls' tops (material_for()), and just
-			# under it the faint shapes of two or three ribs of rock, a shade off the black, so that the eye finds
-			# something up there and reads depth, not a lid (the user, 2026-10-09: "render some shadows up there, to
-			# make it certain - this is planned this way").
 			var half: float = Grid.SIZE / 2.0
 			var level: float = float(plan["edge"])
 			quad(surface, Vector3(-half, level, -half), Vector3(half, level, -half), Vector3(half, level, half),
@@ -1115,9 +781,6 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = int(plan["variant"]) * 7919 + 101
 			for rib: int in range(2 + int(plan["variant"]) % 2):
-				# A rib of rock: a broken line of stretches across the room, each of its own width, depth and tone, bent
-				# at every joint, deepest towards the middle and gone into the sheet a unit and more short of either side
-				# (two rooms of the dark side by side meet at the sheet alone). Rough, not a beam.
 				var at: float = lerpf(-half + 2.5, half - 2.5, (rib + rng.randf_range(0.2, 0.8)) / 3.0)
 				var reach: float = half - rng.randf_range(1.0, 3.5)
 				var joints: int = 5 + rng.randi() % 3
@@ -1141,7 +804,6 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		ROCK, CUT:
 			build_rock(surface, plan, uv)
 		HEWN, VAULT:
-			# A painted vault's stone (ribs, ends, skirts) is a surface of its own after the painted panels (build()).
 			if bool(plan.get("painted", false)):
 				var stone := SurfaceTool.new()
 				stone.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1161,25 +823,10 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		_meshes[key] = mesh
 	return mesh
 
-## What the ceiling is drawn with. Rock and stone take the material the room's own walls are
-## drawn with, so a ceiling is the same rock in the same light as the walls it rests on, and
-## batches with them; timber takes its colour from the vertices, washed by the region.
-## The painted and inlaid ceilings (TODO FEAT.17): room key -> {picture, room, evidence}.
 const MURALS: JSON = preload("res://data/props/murals.json")
 
-## A ceiling picture's shader (ceiling_art()): laid straight up from below in the world's frame, one picture a grid cell, so it
-## runs on across a hall's rooms, a vault's slopes and its beams; triplanar in each room's turned frame smeared it on the slopes
-## and turned it room by room (FEAT.285, the user 2026-11-30 of Kizdin Crafts' tracery: "does not tile").
 const ART_SHADER: Shader = preload("res://src/runtime/world/shaders/ceiling_art.gdshader")
 
-## The picture a hand gives the room's ceiling (data/props/murals.json), laid over the vault from below, one picture a
-## grid cell (ART_SHADER: a projection from above in the world's frame, so it follows any vault, dome or rock without UVs
-## of its own and runs on from room to room); null for every other ceiling, and where nothing of it is seen.
-## A vault that carries a picture (plan_for() `painted`) is built smooth, the picture on its panels alone (build_vault()), its
-## ribs, ends and skirts of the walls' stone in a second surface: so the look studies of Trader's Way had it (FEAT.285, L2: a
-## sky painted on one smooth vault between stone ribs, springing from the walls), where the picture lay over every block,
-## joint, rib and skirt alike and the sky came down the walls (the user, 2026-11-30: the tiles "do not stack with the current
-## ceiling geometry").
 static func ceiling_art(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary) -> Material:
 	var picture: String = ceiling_picture(view, catalogue, bool(plan.get("unseen", false)))
 	if picture.is_empty():
@@ -1190,25 +837,18 @@ static func ceiling_art(view: MapRoomView, catalogue: MapCatalogue, plan: Dictio
 	material.set_shader_parameter("tile", Grid.SIZE)
 	return material
 
-## The picture a room's ceiling carries (ceiling_art()), "" for none, and where nothing of it is seen (`unseen`).
 static func ceiling_picture(view: MapRoomView, catalogue: MapCatalogue, unseen: bool) -> String:
 	if catalogue == null or not catalogue.rooms.has(view.id) or unseen:
 		return ""
 	var entry: Variant = ((MURALS.data as Dictionary).get("ceilings", {}) as Dictionary).get(OverlayKeys.stable_key(catalogue, view.id))
-	# Else the picture of the wall art the words put overhead only (PropWallArt.settle_wall_art(): 13354's domed ceiling).
 	var picture: String = str((entry as Dictionary).get("picture", "")) if entry is Dictionary else str(view.get_meta("ceiling_mural", ""))
 	return picture if not picture.is_empty() and ResourceLoader.exists(picture) else ""
 
 static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 	var kind: String = str(plan["kind"])
-	# Out of sight: the dark itself, which no light finds.
 	if bool(plan.get("unseen", false)):
 		return MaterialLibrary.standard(UNSEEN_FAINT, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.VERTEX_COLOURS)
-	# Under a wall kit with colours of its own (elven, dwarven, orcish) the ceiling is the stone its walls come out in,
-	# with the rock's detail, as a flight cut from those walls is (RoomWaysBuilder): the kit's texture is its model's
-	# atlas and has no tiling to lay over a ceiling, and the base family's dressed blocks stood over elven and dwarven
-	# halls (TODO FEAT.3 (6), FEAT.5).
-	if kind != TIMBER and WallKitRule.own_colour(view.wall_kit) and WallKitRule.base(view.wall_kit) == str(plan["family"]):
+	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):
 		return Palette.shade(null, view.wall_rock(str(plan["family"])), 0.0, 0.0, Palette.DETAIL_ROCK)
 	if kind != TIMBER:
 		var wall: Mesh = CaveKit.mesh("wall", str(plan["family"]))
@@ -1226,9 +866,6 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 	material.roughness = 1.0
 	return material
 
-## The texel of a kit's colour map its walls are mostly drawn in, found by weighing every
-## triangle of the wall piece by its area. A ceiling is given that one texel everywhere and
-## so comes out exactly the colour of the walls under it, through the same material.
 static func swatch(family: String) -> Vector2:
 	if _swatches.has(family):
 		return _swatches[family]
@@ -1255,9 +892,6 @@ static func swatch(family: String) -> Vector2:
 	_swatches[family] = found
 	return found
 
-## One triangle, seen from the side `toward` points to. Godot draws the face whose corners go
-## round clockwise as the viewer sees them, so the corners are put in that order whichever
-## way they were handed in, and the normal is the one facing the viewer.
 static func triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, toward: Vector3,
 		colour: Color, uv: Vector2) -> void:
 	var normal: Vector3 = (b - a).cross(c - a)
@@ -1277,15 +911,6 @@ static func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Ve
 	triangle(surface, a, b, c, toward, colour, uv)
 	triangle(surface, a, c, d, toward, colour, uv)
 
-## Carries the ceiling down the inside of any side whose wall stands lower than its edge.
-##
-## A room's sides are not all built alike: a building's walls are the kit's, four units tall,
-## but a side onto a terrace or a yard can be a low wall of boxes or a run of boulders, and
-## a ceiling hung under the tall walls left the sky showing over the low one. The skirt is
-## the same stuff as the ceiling, so it reads as the ceiling coming down to meet the wall.
-##
-## The skirts are worked out in the room's own frame and the mesh is turned by the room, so
-## each is turned back here into the mesh's frame.
 static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 	var skirts: Array = plan.get("skirts", [])
 	if skirts.is_empty():
@@ -1309,7 +934,6 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 		var a: Vector3 = plane - tangent * half
 		var b: Vector3 = plane + tangent * half
 		if bool(plan.get("unseen", false)):
-			# The dark over a way into a lit room: faint at its foot, black by half its height.
 			var mid: float = minf(bottom + 2.0, lerpf(bottom, top, 0.5))
 			toned_quad(surface, b + Vector3.UP * bottom, a + Vector3.UP * bottom, a + Vector3.UP * mid, b + Vector3.UP * mid,
 				UNSEEN_SHEET.lerp(Color.WHITE, 0.12), UNSEEN_SHEET, tex)
@@ -1317,17 +941,12 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			continue
 		quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * top,
 			a + Vector3.UP * top, -normal, colour, tex)
-		# Under a painted vault a tall skirt read as a plain grey band between the walls and the picture (FEAT.285,
-		# 2026-12-01): a cornice at the wall's top and one under the springing make it a frieze of the walls' stone.
 		if bool(plan.get("painted", false)) and top - bottom > CORNICE_FROM:
 			add_ledge(surface, a, b, normal, bottom, 0.22, 0.3, colour.darkened(0.28), tex)
 			add_ledge(surface, a, b, normal, top - 0.32, 0.32, 0.26, colour.darkened(0.28), tex)
 
-## How tall a painted vault's skirt must be before it gets its cornices (add_skirts()).
 const CORNICE_FROM: float = 1.2
 
-## A moulded ledge along a skirt's foot: `depth` out from the wall into the room, `height` tall from `y`, its front
-## and its top and underside (the ends are hidden in the corners where two ledges meet).
 static func add_ledge(surface: SurfaceTool, a: Vector3, b: Vector3, normal: Vector3, y: float, depth: float,
 		height: float, colour: Color, tex: Vector2) -> void:
 	var inward: Vector3 = -normal * depth
@@ -1337,11 +956,9 @@ static func add_ledge(surface: SurfaceTool, a: Vector3, b: Vector3, normal: Vect
 	quad(surface, a + high, b + high, b + inward + high, a + inward + high, Vector3.UP, colour.lightened(0.08), tex)
 	quad(surface, a + low, b + low, b + inward + low, a + inward + low, Vector3.DOWN, colour.darkened(0.2), tex)
 
-## A number between -1 and 1 that is the same every time for the same arguments.
 static func lattice(seed: int, x: int, z: int) -> float:
 	return float(posmod(hash(Vector3i(seed, x, z)), 20001)) / 10000.0 - 1.0
 
-## Smooth noise over the room, one value every `cell` units.
 static func noise(seed: int, x: float, z: float, cell: float) -> float:
 	var fx: float = x / cell
 	var fz: float = z / cell
@@ -1352,18 +969,14 @@ static func noise(seed: int, x: float, z: float, cell: float) -> float:
 	return lerpf(lerpf(lattice(seed, ix, iz), lattice(seed, ix + 1, iz), tx),
 		lerpf(lattice(seed, ix, iz + 1), lattice(seed, ix + 1, iz + 1), tx), tz)
 
-## What lies along a side of the mesh, WALL where the plan does not say.
 static func side_of(plan: Dictionary, side: int) -> String:
 	var sides: Array = plan.get("sides", [])
 	return str(sides[side]) if side < sides.size() else WALL
 
-## Whether the ceiling runs on across a side of the mesh into the same ceiling next door (plan_for()).
 static func side_runs_on(plan: Dictionary, side: int) -> bool:
 	var through: Array = plan.get("through", [])
 	return side_of(plan, side) == OPEN and side < through.size() and bool(through[side])
 
-## Whether the opening for a way up reaches a side of the mesh, and so replaces that stretch of
-## whatever closes the side with the shaft's own wall.
 static func hole_touches(hole: Rect2, side: int) -> bool:
 	if not hole.has_area():
 		return false
@@ -1374,8 +987,6 @@ static func hole_touches(hole: Rect2, side: int) -> bool:
 		2: return hole.end.x >= half - 0.01
 		_: return hole.end.y >= half - 0.01
 
-## The stretches along a side (as the coordinate running along it) that are not taken by the
-## opening for a way up.
 static func side_spans(hole: Rect2, side: int) -> Array[Vector2]:
 	var half: float = Grid.SIZE / 2.0
 	if not hole_touches(hole, side):
@@ -1389,7 +1000,6 @@ static func side_spans(hole: Rect2, side: int) -> Array[Vector2]:
 		spans.append(Vector2(to, half))
 	return spans
 
-## A point on a side of the mesh, `along` the side, at `height`.
 static func on_side(side: int, along: float, height: float) -> Vector3:
 	var half: float = Grid.SIZE / 2.0
 	match side:
@@ -1398,8 +1008,6 @@ static func on_side(side: int, along: float, height: float) -> Vector3:
 		2: return Vector3(half, height, along)
 		_: return Vector3(along, height, half)
 
-## The parts of the rectangle [x0, x1] by [z0, z1] outside `hole`: itself when they do not
-## meet, nothing when the hole covers it, and up to four pieces otherwise.
 static func outside_of(x0: float, x1: float, z0: float, z1: float, hole: Rect2) -> Array[Rect2]:
 	var whole := Rect2(x0, z0, x1 - x0, z1 - z0)
 	if not hole.has_area() or not whole.intersects(hole):
@@ -1419,12 +1027,6 @@ static func outside_of(x0: float, x1: float, z0: float, z1: float, hole: Rect2) 
 		pieces.append(Rect2(hx0, hz1, hx1 - hx0, z1 - hz1))
 	return pieces
 
-## The underside of a rock ceiling at a point of the room, in the mesh's frame.
-##
-## Humped and broken up in the middle and at the room's height along every side. At a wall it
-## comes down into the wall, and over an opening with nothing roofed beyond it lower still, as
-## a cave's mouth is; over an opening onto a room with a ceiling it stays at the room's height
-## the whole way along, which is where the next room's ceiling meets it.
 static func rock_height(plan: Dictionary, x: float, z: float) -> float:
 	var half: float = Grid.SIZE / 2.0
 	var u: float = clampf(x / half, -1.0, 1.0)
@@ -1432,8 +1034,6 @@ static func rock_height(plan: Dictionary, x: float, z: float) -> float:
 	var own_band: float = smoothstep(0.0, 1.0, clampf((1.0 - maxf(absf(u), absf(v))) / DROOP_REACH, 0.0, 1.0))
 	var band: float = own_band
 	var dome: float = pow((1.0 - u * u) * (1.0 - v * v), 0.7)
-	# One of a hall's rooms (hall_of()): the dome is the hall's, and it comes down to the edge only at the sides that are
-	# not onto the hall's other rooms; the roughness stays each room's own and dies at every side, so the rooms meet.
 	var hall: Rect2 = plan.get("hall", Rect2())
 	if hall.has_area():
 		var hu: float = clampf((x - hall.get_center().x) / (hall.size.x / 2.0), -1.0, 1.0)
@@ -1447,9 +1047,7 @@ static func rock_height(plan: Dictionary, x: float, z: float) -> float:
 		band = smoothstep(0.0, 1.0, clampf(nearest / DROOP_REACH, 0.0, 1.0))
 	var seed: int = int(plan["variant"]) * 7919 + 17
 	var rise: float = float(plan["rise"])
-	# As rough as the highest cave the rules give and no rougher: a hand's rise (a colossus' hall) is high, not wild.
 	var rough: float = noise(seed, x, z, 4.5) * (0.35 + 0.12 * minf(rise, float(LARGE_RISE[ROCK]))) + noise(seed + 1, x, z, 1.7) * 0.22
-	# How far from each side, as a share of half the room: west, north, east, south.
 	var reach: Array[float] = [1.0 + u, 1.0 + v, 1.0 - u, 1.0 - v]
 	var droop: float = 0.0
 	var keep: float = 1.0
@@ -1460,15 +1058,10 @@ static func rock_height(plan: Dictionary, x: float, z: float) -> float:
 			MOUTH: droop = maxf(droop, near * MOUTH_DROOP)
 			_: keep = minf(keep, 1.0 - near)
 	if str(plan["kind"]) == CUT:
-		# Cut by hand: an even low arch from wall to wall, the pick's marks a hand deep. It comes down to its walls as the
-		# rock does (droop), or it would stand a step over a cave's roof where the two meet across an open side.
 		rough = noise(seed, x, z, 0.9) * 0.07 + noise(seed + 1, x, z, 2.6) * 0.05
 	var height: float = float(plan["edge"]) - droop * keep + band * rise * dome + (own_band if hall.has_area() else band) * rough
-	# Never up into a room overhead, however the rock would have gone.
 	return minf(height, float(plan.get("cap", INF)))
 
-## Where the grid of a rock ceiling runs across the room: evenly, with lines added along the
-## edges of the opening for a way up so that no facet lies across it.
 static func grid_lines(steps: int, from: float, to: float, cut: bool) -> PackedFloat32Array:
 	var half: float = Grid.SIZE / 2.0
 	var lines := PackedFloat32Array()
@@ -1484,8 +1077,6 @@ static func grid_lines(steps: int, from: float, to: float, cut: bool) -> PackedF
 		lines.sort()
 	return lines
 
-## Faceted rock: a coarse grid with its corners pushed about, each face flat and shaded a
-## little differently, and a few forms hanging from it.
 static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 	var hole: Rect2 = plan["hole"]
 	var cut: bool = hole.has_area()
@@ -1500,8 +1091,6 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 		for j: int in range(zs.size()):
 			var x: float = xs[i]
 			var z: float = zs[j]
-			# Inner corners wander so the facets are not a grid; the edge stays straight to
-			# meet the walls and the next room, and so do the edges of an opening.
 			var on_cut: bool = cut and (is_equal_approx(x, hole.position.x) or is_equal_approx(x, hole.end.x)
 				or is_equal_approx(z, hole.position.y) or is_equal_approx(z, hole.end.y))
 			if i > 0 and i < xs.size() - 1 and j > 0 and j < zs.size() - 1 and not on_cut:
@@ -1521,7 +1110,6 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 				continue
 			var shade: float = 0.86 + 0.14 * (lattice(seed + 4, i, j) * 0.5 + 0.5)
 			var other: float = 0.86 + 0.14 * (lattice(seed + 5, i, j) * 0.5 + 0.5)
-			# Split along alternating diagonals, so the facets do not all lean one way.
 			if (i + j) % 2 == 0:
 				triangle(surface, a, b, c, Vector3.DOWN, Color(shade, shade, shade), uv)
 				triangle(surface, a, c, d, Vector3.DOWN, Color(other, other, other), uv)
@@ -1529,8 +1117,6 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 				triangle(surface, a, b, d, Vector3.DOWN, Color(shade, shade, shade), uv)
 				triangle(surface, b, c, d, Vector3.DOWN, Color(other, other, other), uv)
 	var cap: float = float(plan.get("cap", INF))
-	# Over an opening with nothing roofed beyond it, the rock is faced: from outside, a face of
-	# rock over a cave's mouth, not the edge of a sheet hanging in the air.
 	var face_top: float = maxf(highest, minf(highest + FACE_OVER, cap))
 	for side: int in range(4):
 		if side_of(plan, side) != MOUTH:
@@ -1547,7 +1133,7 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 	rng.seed = hash("ceiling:%s:%d" % [plan["kind"], plan["variant"]])
 	var count: int = 3 + int(plan["variant"]) % 3 + (3 if bool(plan["large"]) else 0)
 	if str(plan["kind"]) == CUT:
-		count = 0		# nothing hangs from a roof somebody cut
+		count = 0
 	for form: int in range(count):
 		var at := Vector2(rng.randf_range(-5.5, 5.5), rng.randf_range(-5.5, 5.5))
 		if cut and hole.grow(1.0).has_point(at):
@@ -1557,7 +1143,6 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 		if reach < 0.3:
 			continue
 		hanging_rock(surface, Vector3(at.x, top, at.y), rng.randf_range(0.5, 1.0), reach, rng, uv, cap)
-		# Often a smaller one beside it: rock hangs in clusters.
 		if rng.randf() < 0.6:
 			var near: Vector2 = at + Vector2(rng.randf_range(-1.2, 1.2), rng.randf_range(-1.2, 1.2))
 			if cut and hole.grow(0.6).has_point(near):
@@ -1568,8 +1153,6 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 				hanging_rock(surface, Vector3(near.x, near_top, near.y), rng.randf_range(0.2, 0.45), near_reach, rng, uv, cap)
 	if cut:
 		var walls: Array[Array] = []
-		# The shaft's foot follows the grid lines along the opening's edges, which is where the
-		# facets beside it end.
 		for side: int in range(4):
 			var foot: Array[Vector3] = []
 			var fixed: float = [hole.position.x, hole.position.y, hole.end.x, hole.end.y][side]
@@ -1585,8 +1168,6 @@ static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			walls.append(foot)
 		add_shaft(surface, plan, walls, Color(0.8, 0.8, 0.8), uv)
 
-## A face closing a side of the ceiling from outside, from the line along which the ceiling
-## meets that side up to `top`, except where the opening for a way up takes the side.
 static func face_side(surface: SurfaceTool, plan: Dictionary, side: int, line: Array[Vector3], top: float,
 		colour: Color, uv: Vector2) -> void:
 	var outward: Vector3 = NORMALS[side]
@@ -1603,11 +1184,6 @@ static func face_side(surface: SurfaceTool, plan: Dictionary, side: int, line: A
 		quad(surface, a + Vector3.DOWN * 0.02, b + Vector3.DOWN * 0.02, Vector3(b.x, top, b.z), Vector3(a.x, top, a.z),
 			outward, colour, uv)
 
-## Lines the opening for a way up with walls in the ceiling's own stuff, rising from where the
-## ceiling ends round the opening to a cap, so the stairs lead up into stone and not into the
-## dark where no room is drawn. `feet` are the points along each edge of the opening (west,
-## north, east, south) where the ceiling meets it. An edge lying on a side of the room is also
-## faced outward, since the rooms beside it can see it.
 static func add_shaft(surface: SurfaceTool, plan: Dictionary, feet: Array[Array], colour: Color, uv: Vector2) -> void:
 	var hole: Rect2 = plan["hole"]
 	var half: float = Grid.SIZE / 2.0
@@ -1629,8 +1205,6 @@ static func add_shaft(surface: SurfaceTool, plan: Dictionary, feet: Array[Array]
 			var b0 := Vector3(b.x, b.y - 0.06, b.z)
 			var a1 := Vector3(a.x, top, a.z)
 			var b1 := Vector3(b.x, top, b.z)
-			# A shade under the ceiling, and the cap a shade under that, the way light from the
-			# room below falls off in a shaft; never so dark that it reads as a hole.
 			quad(surface, a0, b0, b1, a1, inward[side], colour * 0.95, uv)
 			if outer:
 				quad(surface, a0, b0, b1, a1, -inward[side], colour * 0.95, uv)
@@ -1641,8 +1215,6 @@ static func add_shaft(surface: SurfaceTool, plan: Dictionary, feet: Array[Array]
 	quad(surface, Vector3(x0, top, z0), Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x0, top, z1),
 		Vector3.DOWN, colour * 0.85, uv)
 
-## A rough cone of rock hanging from the ceiling at `root`, its base sunk into the rock, but
-## never above `cap`.
 static func hanging_rock(surface: SurfaceTool, root: Vector3, radius: float, reach: float,
 		rng: RandomNumberGenerator, uv: Vector2, cap: float = INF) -> void:
 	var sunk: float = clampf(cap - root.y, 0.0, 0.35)
@@ -1653,8 +1225,6 @@ static func hanging_rock(surface: SurfaceTool, root: Vector3, radius: float, rea
 		var angle: float = turn + TAU * k / sides
 		var r: float = radius * rng.randf_range(0.75, 1.15)
 		ring.append(root + Vector3(cos(angle) * r, sunk, sin(angle) * r))
-	# A second ring part-way down, narrower and pushed off true, so the form bends like
-	# something that dripped rather than a traffic cone.
 	var waist: Array[Vector3] = []
 	var lean := Vector3(rng.randf_range(-0.15, 0.15), 0.0, rng.randf_range(-0.15, 0.15))
 	for k: int in range(sides):
@@ -1671,17 +1241,11 @@ static func hanging_rock(surface: SurfaceTool, root: Vector3, radius: float, rea
 		var out_lower: Vector3 = ((waist[k] + waist[n]) / 2.0 - root) * Vector3(1, 0, 1) + Vector3.DOWN * 0.3
 		triangle(surface, waist[k], waist[n], tip, out_lower, colour * 0.95, uv)
 
-## The underside of a vault across the room: at the edge at the walls, at the crown over the
-## middle, and steep near the walls the way a vault springs from them.
 static func vault_height(plan: Dictionary, across: float) -> float:
-	# The vault runs along the mesh's own x: across it is z, in the room's width or its hall's (profile()).
 	return profile(float(plan["edge"]), float(plan["rise"]), plan.get("hall", Rect2()), 0, 0.0, across)
 
-## How many courses of blocks a vault is laid in, across the room.
 const COURSES: int = 12
 
-## The underside of a vault as it is built: straight across each course between the heights at
-## its two edges, which is where a shaft's foot has to meet it.
 static func course_height(plan: Dictionary, across: float) -> float:
 	var half: float = Grid.SIZE / 2.0
 	var width: float = Grid.SIZE / COURSES
@@ -1689,13 +1253,6 @@ static func course_height(plan: Dictionary, across: float) -> float:
 	var z0: float = -half + width * course
 	return lerpf(vault_height(plan, z0), vault_height(plan, z0 + width), (across - z0) / width)
 
-## A barrel vault of dressed blocks laid in courses, with ribs across it.
-##
-## The vault runs along the mesh's own X, which its room turns to run along the way the room is
-## open. Each course is a strip across it, broken into blocks with the joints staggered course
-## to course; the blocks stand a hair proud of a darker bed, which is what draws the mortar
-## between them. An opening for a way up is cut out of the courses exactly, block by block, so
-## the vault runs whole up to the shaft round it.
 static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, stone: SurfaceTool = null) -> void:
 	var hole: Rect2 = plan["hole"]
 	var half: float = Grid.SIZE / 2.0
@@ -1705,8 +1262,6 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 	var bed := Color(0.55, 0.55, 0.55)
 	var edge: float = float(plan["edge"])
 	var crown: float = maxf(vault_height(plan, 0.0), maxf(vault_height(plan, -half), vault_height(plan, half)))
-	# A painted vault (`stone` given: build()): its panels one smooth plaster course after another, the picture over them
-	# (ceiling_art()); its ends, faces and ribs go to `stone`.
 	if stone != null:
 		for course: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * course / COURSES
@@ -1729,7 +1284,6 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 			index += 1
 			if x1 - x0 < 0.05:
 				continue
-			# The bed behind the block, filling the joints.
 			for piece: Rect2 in outside_of(x0, x1, z0, z1, hole):
 				strip(surface, piece, z0, h0 + 0.05, z1, h1 + 0.05, bed, uv)
 			var shade: float = 0.84 + 0.18 * (lattice(seed, course, index) * 0.5 + 0.5)
@@ -1740,12 +1294,6 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 			var bh1: float = vault_height(plan, bz1) - sink
 			for piece: Rect2 in outside_of(x0 + joint, x1 - joint, bz0, bz1, hole):
 				strip(surface, piece, bz0, bh0, bz1, bh1, Color(shade, shade, shade), uv)
-	# The ends of the vault. Against a wall, a wall of its own above the room's walls, or a look
-	# along the hall saw out over the top of the far wall into nothing. Over an opening onto
-	# the same vault next door, nothing: the vault runs on. Over an opening onto a room roofed
-	# some other way, the same end wall standing on the edge the two ceilings share, where the
-	# other ceiling meets it. Over an opening onto nothing roofed, the end wall and a face on its
-	# outside, so from outside it is a wall over the opening and not a vault seen through.
 	var end_colour := Color(0.78, 0.78, 0.78)
 	var through: Array = plan.get("through", [])
 	for side: int in [0, 2]:
@@ -1769,16 +1317,12 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		for k: int in range(COURSES + 1):
 			line.append(on_side(side, -half + Grid.SIZE * k / COURSES, edge))
 		face_side(surface, plan, side, line, crown + FACE_OVER, end_colour, uv)
-	# Ribs across the vault, heavier in a great hall, and one at each end where the vault
-	# meets its end walls or the next bay.
 	var large: bool = bool(plan["large"])
 	var width: float = 0.8 if large else 0.55
 	var depth: float = 0.4 if large else 0.26
 	var rib_colour := Color(0.97, 0.97, 0.97)
 	var ribs: Array[float] = [-half + width / 2.0, -4.0, 0.0, 4.0, half - width / 2.0]
 	if stone != null:
-		# A painted vault's bays are wide, as the look study drew them: broad stone arches at the room's ends and middle,
-		# the picture between them.
 		width = 0.9
 		depth = 0.35
 		ribs = [-half + width / 2.0, 0.0, half - width / 2.0]
@@ -1808,7 +1352,6 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 					Vector3(l, h1 - depth, run.y), Vector3(l, h1, run.y), Vector3.LEFT, rib_colour * 0.9, uv)
 				quad(surface, Vector3(r, h0, run.x), Vector3(r, h0 - depth, run.x),
 					Vector3(r, h1 - depth, run.y), Vector3(r, h1, run.y), Vector3.RIGHT, rib_colour * 0.9, uv)
-				# A rib cut by the shaft is closed where it is cut.
 				for cut: float in [run.x, run.y]:
 					if crossed and (is_equal_approx(cut, hole.position.y) or is_equal_approx(cut, hole.end.y)):
 						var h: float = vault_height(plan, cut) - 0.02
@@ -1819,14 +1362,6 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 	if hole.has_area():
 		add_shaft(surface, plan, vault_feet(plan, hole), end_colour, uv)
 
-## A rib along each side a vault springs from where that side is open onto a room with a ceiling of its
-## own. Two vaults side by side met there in a steep, dark valley down to the springing line, with nothing
-## under it; the rib fills the foot of the valley and marks the line the two rest on, as an arcade's beam
-## does. From the rib's inner edge a haunch slopes on up into the vault and takes the rest of the valley
-## away. It was dropped for a while as a flat slab hiding the vault; the user compared the rib alone with
-## the rib and haunch in Moria's Central Gathering Hall and chose the rib and haunch (2026-09-30). Each
-## room lays its half, which meet on the edge they share; the outer face and the ends close it where the
-## room beside has no rib of its own, a timber ceiling or rock.
 static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vector2, width: float, depth: float,
 		colour: Color) -> void:
 	var half: float = Grid.SIZE / 2.0
@@ -1834,8 +1369,6 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 	var edge: float = float(plan["edge"])
 	var low: float = edge - depth
 	var reach: float = width * 0.8
-	# From the rib's inner edge a haunch slopes up into the vault, so what is left of the valley over the
-	# rib is a slope lit as the vault is, not a steep face in shadow.
 	var haunch: float = reach + width
 	for side: int in [1, 3]:
 		if side_of(plan, side) != OPEN or side_runs_on(plan, side):
@@ -1859,15 +1392,12 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 				quad(surface, Vector3(end, low, outer), Vector3(end, low, inner), Vector3(end, top, far),
 					Vector3(end, edge, outer), toward, colour * 0.85, uv)
 
-## Whether `at` lies in one of `spans`.
 static func spans_hold(spans: Array[Vector2], at: float) -> bool:
 	for span: Vector2 in spans:
 		if at > span.x and at < span.y:
 			return true
 	return false
 
-## Where a vault meets the edges of an opening cut in it: along the vault at one height, and
-## across it at every joint between courses, which is where the built vault bends.
 static func vault_feet(plan: Dictionary, hole: Rect2) -> Array[Array]:
 	var half: float = Grid.SIZE / 2.0
 	var width: float = Grid.SIZE / COURSES
@@ -1892,8 +1422,6 @@ static func vault_feet(plan: Dictionary, hole: Rect2) -> Array[Array]:
 		feet.append(foot)
 	return feet
 
-## A flat piece of a strip laid across the room from height `h0` at `z0` to `h1` at `z1`,
-## covering `piece` of it, seen from below.
 static func strip(surface: SurfaceTool, piece: Rect2, z0: float, h0: float, z1: float, h1: float,
 		colour: Color, uv: Vector2) -> void:
 	var a: float = lerpf(h0, h1, (piece.position.y - z0) / (z1 - z0))
@@ -1901,11 +1429,6 @@ static func strip(surface: SurfaceTool, piece: Rect2, z0: float, h0: float, z1: 
 	quad(surface, Vector3(piece.position.x, a, piece.position.y), Vector3(piece.end.x, a, piece.position.y),
 		Vector3(piece.end.x, b, piece.end.y), Vector3(piece.position.x, b, piece.end.y), Vector3.DOWN, colour, uv)
 
-## Boards on beams.
-##
-## The boards run along the mesh's own X, two units long with their ends staggered, over a
-## dark bed that shows between them; the beams run across them underneath, every four units.
-## Over an opening with nothing roofed beyond it, a board faces the edge.
 static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 	var hole: Rect2 = plan["hole"]
 	var half: float = Grid.SIZE / 2.0
@@ -1962,9 +1485,6 @@ static func build_timber(surface: SurfaceTool, plan: Dictionary) -> void:
 					Vector3(l, bottom, run.y), Vector3(l, edge, run.y), Vector3.LEFT, colour * 0.85, Vector2.ZERO)
 				quad(surface, Vector3(r, edge, run.x), Vector3(r, bottom, run.x),
 					Vector3(r, bottom, run.y), Vector3(r, edge, run.y), Vector3.RIGHT, colour * 0.85, Vector2.ZERO)
-				# A beam cut by the shaft, or ending at a side, is closed at its end: over an
-				# opening its end is seen from the next room. Over an opening onto a timber ceiling
-				# whose beams run on from these it is not ended at all (plan_for()).
 				for cut: float in [run.x, run.y]:
 					var at_hole: bool = crossed and (is_equal_approx(cut, hole.position.y) or is_equal_approx(cut, hole.end.y))
 					var at_side: bool = absf(cut) >= half - 0.01

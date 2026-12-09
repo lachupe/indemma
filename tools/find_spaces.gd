@@ -47,7 +47,7 @@ func _initialize() -> void:
 	opts.use_rules_cache = not fresh
 	opts.hand_spaces = not rules_only
 	# The layers the explorer loads, the edited file the last only once it exists.
-	var stack: Array[String] = OverlayIO.stack(edited)
+	var stack: Array[String] = OverlayMerge.stack(edited)
 	if not FileAccess.file_exists(edited):
 		stack.erase(edited)
 	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, stack, opts)
@@ -57,24 +57,22 @@ func _initialize() -> void:
 		return
 	LayoutPipeline.commit(result)
 	var map: MapCatalogue = result.catalogue
-	var overlay: MapOverlay = result.overlay
 	var rules: SpaceRules = result.rules
 	var loaded_ms: int = int(result.timings.get("parse_ms", 0)) + int(result.timings.get("overlay_ms", 0))
-	for line: String in lines(map, rules, rules_only, with_census, loaded_ms, overlay):
+	for line: String in lines(map, rules, rules_only, with_census, loaded_ms):
 		print(line)
 	quit(0)
 
 ## Everything find_spaces prints, in order.
-static func lines(map: MapCatalogue, rules: SpaceRules, rules_only: bool, with_census: bool, loaded_ms: int = 0,
-		overlay: MapOverlay = null) -> PackedStringArray:
+static func lines(map: MapCatalogue, rules: SpaceRules, rules_only: bool, with_census: bool, loaded_ms: int = 0) -> PackedStringArray:
 	var layout: MapLayout = map.layout
 	var out: PackedStringArray = []
 	out.append("# %d spaces on %s (%s); the map read in %d ms, the rules %s in %.0f ms (a run takes %.0f ms), laid out in %.0f ms" % [
-		SpaceNesting.space_ids(layout).size(), map.source_path.get_file(), "the rules alone" if rules_only else "the rules under the overlay",
+		SpaceRead.space_ids(layout).size(), map.source_path.get_file(), "the rules alone" if rules_only else "the rules under the overlay",
 		loaded_ms, rules.source, rules.elapsed_ms, float((rules.census.get("ms", {}) as Dictionary).get("total", rules.elapsed_ms)),
 		float(layout.apply_ms.get("total", 0.0))])
 	var counts: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var key: String = "%s %s" % [SpaceNesting.record_rule(record), drawn_as(record)]
 		counts[key] = int(counts.get(key, 0)) + 1
@@ -100,22 +98,22 @@ static func lines(map: MapCatalogue, rules: SpaceRules, rules_only: bool, with_c
 		out.append("# %s turned down by hand" % id)
 	for warning: String in layout.warnings:
 		out.append("# warning: %s" % warning)
-	for id: StringName in SpaceNesting.space_ids(layout):
-		out.append(line_of(layout, id, map, overlay))
+	for id: StringName in SpaceRead.space_ids(layout):
+		out.append(line_of(layout, id, map))
 	return out
 
 ## One space as a line. With the map and the overlay, the model of a space entered by a way up or
 ## down is the one drawn at its anchor's stairwell, which follows that room's way
 ## (LocalSpaceRoot.stairwell_model()).
-static func line_of(layout: MapLayout, id: StringName, map: MapCatalogue = null, overlay: MapOverlay = null) -> String:
+static func line_of(layout: MapLayout, id: StringName, map: MapCatalogue = null) -> String:
 	var record: Dictionary = layout.space(id)
-	var anchor: String = SpaceEntries.front_room(record)
+	var anchor: String = SpaceSchema.front_room(record)
 	var found: Dictionary = record.get("found", {})
-	var model: String = LocalSpaceRoot.stairwell_model_of(map, overlay, record) if map != null else str(record["icon"])
+	var model: String = LocalSpaceRoot.stairwell_model_of(map, record) if map != null else str(record["icon"])
 	var fields: PackedStringArray = [str(id), SpaceNesting.record_rule(record), str(record["origin"]), drawn_as(record),
 		"%s (%s)" % [model, record.get("kind", record["icon"])],
 		"rooms %d/%d" % [(record["members"] as Array).size(), (record["claimed"] as Array).size()],
-		"%s %s" % [SpaceNesting.key_of(layout, anchor) if not anchor.is_empty() else "-", RectIndex.entry_side(layout, id) if not anchor.is_empty() else "-"],
+		"%s %s" % [SpaceRead.key_of(layout, anchor) if not anchor.is_empty() else "-", RectIndex.entry_side(layout, id) if not anchor.is_empty() else "-"],
 		"in " + ("the world" if record["parent"] == MapLayout.WORLD else str(record["parent"])),
 		str(record["name"]), str(record["evidence"])]
 	var flags: PackedStringArray = []

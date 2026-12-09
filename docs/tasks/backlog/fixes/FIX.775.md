@@ -33,7 +33,7 @@ and the whole wall on the hidden face. Or it lays the whole wall with the doorwa
 seamless toward the hidden room and a framed door toward the other. One rule in bake (side_kits.way_through()/side_frame.whole_of())
 reading the same one-sided rule as the client: a shared reader of the map's NO_MATCH case and the hand's `one_sided_doors`,
 not two copies. Owned paths: bake/side_kits.py, bake/side_frame.py, src/runtime/rooms/room_doors.gd (dress_one_sided()),
-src/shared/map/map_presentation.gd (one_sided_face()).
+bake/rooms/map_presentation.gd (one_sided_face()).
 
 ## Acceptance
 

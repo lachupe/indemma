@@ -57,6 +57,8 @@ func run() -> void:
 			["4", "north", "1"], ["4", "south", "6"], ["6", "north", "4"], ["4", "east", "5"], ["6", "east", "7"], ["7", "east", "8"],
 			["8", "west", "7"]]:
 		link(map, pair[0], pair[1], pair[2])
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map), "", "the made-up map's layout is baked")
 	var minimap := Minimap.new()
 	minimap.size = Vector2(170.0, 170.0)
 	root.add_child(minimap)
@@ -90,14 +92,14 @@ func run() -> void:
 	check(minimap.get_tooltip(tip).begins_with("Room 8"), "the pointer over the stub's end names the room: %s" % minimap.get_tooltip(tip))
 
 	# Discovery mode: 3 not entered, so the line from 2 waits for it; a stub only for its own room.
-	map.discovery.enabled = true
+	DiscoveryPolicy.of(map).enabled = true
 	for id: String in ["1", "2", "4", "5", "6", "7"]:
-		map.discovery.visit(id)
+		DiscoveryPolicy.of(map).visit(id)
 	minimap.invalidate()
 	lines = minimap.strokes()
 	check(count(lines["links"], leave, leave + Vector2(step * 0.25, 0.0)) == 0, "under Discovery mode the line to 3 waits for it")
 	check(lines["link_arrows"].size() == 1 and lines["stub_dots"].size() == 1, "the line to 5, entered, and the stub stay")
-	map.discovery.visit("3")
+	DiscoveryPolicy.of(map).visit("3")
 	minimap.reveal(["3"])
 	lines = minimap.strokes()
 	check(count(lines["links"], leave, leave + Vector2(step * 0.25, 0.0)) >= 1, "once 3 is entered, the line is drawn")
@@ -139,7 +141,7 @@ func marker_reading() -> void:
 ## The mapper's texts: the corner writes its classes only, opened up every class; none over another; under Discovery
 ## mode none before a room near it is shown.
 func marks_checks(map: MapCatalogue, minimap: Minimap) -> void:
-	map.discovery.enabled = false
+	DiscoveryPolicy.of(map).enabled = false
 	map.markers.clear()
 	map.markers.append({"type": "TEXT", "class": "RIVER", "text": "Greyflood", "angle": 0.0, "at": Vector3(2.5, 0.8, 0.0)})
 	map.markers.append({"type": "TEXT", "class": "MOB", "text": "Troll", "angle": 0.0, "at": Vector3(1.5, -1.2, 0.0)})
@@ -154,8 +156,8 @@ func marks_checks(map: MapCatalogue, minimap: Minimap) -> void:
 	minimap.place(Rect2(Vector2.ZERO, Vector2(400.0, 300.0)), true, 20.0)
 	kinds = minimap.marks_in_sight().map(func(mark: Dictionary) -> String: return "%s %s" % [mark["type"], mark["text"]])
 	check("TEXT Troll" in kinds and "TEXT Greyflood" in kinds, "opened up, the mob is written too: %s" % [kinds])
-	map.discovery.enabled = true
-	map.discovery.visited.clear()
-	map.discovery.visit("8")
+	DiscoveryPolicy.of(map).enabled = true
+	DiscoveryPolicy.of(map).visited.clear()
+	DiscoveryPolicy.of(map).visit("8")
 	minimap.invalidate()
 	check(minimap.marks_in_sight().is_empty(), "under Discovery mode nothing is written before a room near it is shown")

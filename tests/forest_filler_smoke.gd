@@ -1,39 +1,12 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The forest band past the forest rooms (TODO 2.13, the filler's first slice): ForestBand (src/shared/map/forest_band.gd) is the
-# rule, MapFiller (src/runtime/world/map_filler.gd) draws it, SettledLand.set_forest() lays its ground.
-#
-#   ./run.sh --headless --script tests/forest_filler_smoke.gd [-- --map=$(tools/store_paths.py map)]
-#
-# Without a map, a made-up one: a 6 x 6 wood of Fangorn (the shipped `filler` block of data/overlays/regions.json), a
-# field room to its east (a voter), a road room and a claimed footprint beside it:
-# - the rule: cells of the band within the block's band, none on a room, a footprint or past a voter nearer than the
-#   seed; lit in two halves it is the band lit at once (the order does not matter); the pieces of a cell are the same
-#   twice over, none on a texel of water or road (a made-up class sampler);
-# - the window: pieces in chunks, none on a room's or the footprint's cell; the caps per tier hold (a cap lowered to
-#   bind); near draws fewer than normal; no shadows but the far tier's shadow layer; nothing pickable (no body, every
-#   layer `decorative`); Discovery mode draws nothing with nothing entered, then the band round the one seed entered.
-# With --map: the band follows its rule on the real map, whatever the land (no count is pinned; the land moves, FIX.303):
-# every band cell stands within its block's band of its seed (the nearest, Chebyshev), on no room, seed or voter, open,
-# with no voter nearer than the seed and no seed nearer; every open cell beside a seed, and every open cell two from one
-# with no voter between, is in the band; each of the big five (Mirkwood with the Old Forest Road, Emyn-nu-Fuin and Dol
-# Guldur, Fangorn, Lorien, the Trollshaws, the Old Forest) has a band, no wider within 3 than within 5, and printed beside
-# the design note's census;
-# the dark wood's edge at Deep in the Tangle of Mirkwood (106088) goes on past its last room (the old skirt's test,
-# moved here from terrain_smoke); the ground under the band is laid with forest; and the rooms to look at are printed.
 
 const MapFillerScript = preload("res://src/runtime/world/map_filler.gd")
 const MapSource = preload("res://tests/map_source.gd")
 const LandSignatures = preload("res://tools/land_signatures.gd")
-const SettledLandScript = preload("res://src/shared/map/settled_land.gd")
 
-## The design note's census, cells within 3 of a seed (storage/designs/forest-band-2026-10-11.md), printed beside the
-## band's; and the band's. They differ: the note's census sat every room on MMapper's
-## grid, the band sits a world room where the layout draws it and only a local space's rooms on MMapper's grid
-## (ForestBand.seat_of()), so that the Old Forest, all behind its portal, has a band and its vacated cells are wood.
 const DESIGN: Dictionary = {"mirkwood": 1610, "fangorn": 327, "lorien": 294, "trollshaws": 170, "old_forest": 86}
-## The woods of the big five, each of which has a band (the group dol_guldur counts as mirkwood).
 const WOODS: Array[String] = ["mirkwood", "fangorn", "lorien", "trollshaws", "old_forest"]
 const GROUPS: Dictionary = {"dol_guldur": "mirkwood"}
 
@@ -116,10 +89,9 @@ func synthetic() -> void:
 	rooms[Vector2i(9, 2)] = "100"
 	add_room(map, "101", Vector3i(2, -3, 0), "ROAD")
 	rooms[Vector2i(2, -3)] = "101"
-	# FIX.582: a tree-top room of the wood on storey 1, well apart from the wood: its band stands on the land, not a storey up.
 	add_room(map, "102", Vector3i(-16, 2, 1), "FOREST")
 	overlay.set_room_entry("102", {"region": "fangorn"})
-	add_room(map, "103", Vector3i(-15, 2, 0), "ROAD")         # a room of the ground beside it: no band tree on it
+	add_room(map, "103", Vector3i(-15, 2, 0), "ROAD")
 	rooms[Vector2i(-15, 2)] = "103"
 	var window := MapWindow.new()
 	root.add_child(window)
@@ -134,14 +106,12 @@ func synthetic() -> void:
 	filler.set("_version", -1)
 	filler.build_all(window)
 	var band: ForestBand = filler.band
-	# The rule.
 	var near_field: int = 0
 	for cell: Vector2i in band.cells:
 		var entry: Array = band.cells[cell]
 		check(not rooms.has(cell) and cell != Vector2i(footprint.x, footprint.y), "No band cell on a room or footprint: %s" % cell)
 		check(int(entry[0]) >= 1 and int(entry[0]) <= 5, "A band cell within the band: %s %s" % [cell, entry])
 		check(str(entry[1]) == "fangorn", "A band cell is Fangorn's")
-		# The vote: the field room (9, 2) is nearer than the wood to every cell east of x = 7 on its rows.
 		if cell == Vector2i(8, 2) or cell == Vector2i(9, 3):
 			near_field += 1
 	check(near_field == 0, "The field room outvotes the wood beside it")
@@ -159,7 +129,6 @@ func synthetic() -> void:
 	halves.light(all.slice(all.size() / 2))
 	halves.light(all.slice(0, all.size() / 2))
 	check(halves.cells == band.cells, "Lit in two halves the band is the band lit at once")
-	# The pieces: deterministic, none on a texel of water or road.
 	var spec: Dictionary = band.specs["fangorn"]
 	var tier: Dictionary = MapFillerScript.DETAIL["normal"]
 	var road: Callable = func(p: Vector2) -> Color:
@@ -178,7 +147,6 @@ func synthetic() -> void:
 			check(absf(at.x - cell.x) <= 0.5 and absf(at.z - cell.y) <= 0.5 and is_equal_approx(at.y, 10.0 - ForestBand.SINK),
 				"A piece stands in its cell on the land, sunk: %s in %s" % [at, cell])
 	check(pieces_seen > 300 and on_road == 0, "Pieces, none on water or road texels: %d, %d on them" % [pieces_seen, on_road])
-	# FIX.582: every piece the window draws stands on the land (none here: 0, sunk), the tree-top seed's on storey 1 too.
 	var lifted: int = 0
 	var treetop: int = 0
 	for chunk: Variant in filler.get("_by_chunk"):
@@ -190,12 +158,10 @@ func synthetic() -> void:
 				lifted += 1
 	check(treetop > 0, "The tree-top room's band is drawn (%d pieces)" % treetop)
 	check_eq(lifted, 0, "No filler tree stands off the land, whatever its seed's storey")
-	# The window.
 	var normal: int = filler.piece_count()
 	check(normal > 300, "The window draws the band: %d pieces in %d chunks" % [normal, filler.chunks.size()])
 	var stray: int = 0
 	for drawn: Array in filler.drawn_pieces():
-		# (A room's wood beyond the detail window stands on its cell, at nothing inside the window: tests/filler_dial_smoke.gd.)
 		if (drawn[3] as Color).a < 0.0:
 			continue
 		var at: Vector3 = (drawn[1] as Transform3D).origin
@@ -205,8 +171,6 @@ func synthetic() -> void:
 	check(stray == 0, "No piece on a room or the footprint: %d" % stray)
 	not_pickable(filler)
 	worker_as_at_once(window, filler)
-	# FIX.578: no chunk layer spreads wider than one LAYER_CELL square (Godot culls a MultiMesh and takes its far level by its
-	# whole box).
 	var wide: int = 0
 	for chunk: Vector2i in filler.chunks:
 		for child: Node in filler.chunks[chunk].get_children():
@@ -215,7 +179,7 @@ func synthetic() -> void:
 				continue
 			var low := Vector2(INF, INF)
 			var high := Vector2(-INF, -INF)
-			var poses: Array = BatchPoses.of(layer)   # (kept on the layer: a headless renderer gives no transforms back)
+			var poses: Array = BatchPoses.of(layer)
 			for pose: Transform3D in poses:
 				low = low.min(Vector2(pose.origin.x, pose.origin.z))
 				high = high.max(Vector2(pose.origin.x, pose.origin.z))
@@ -223,7 +187,6 @@ func synthetic() -> void:
 			if high.x - low.x > FillerPose.LAYER_CELL or high.y - low.y > FillerPose.LAYER_CELL:
 				wide += 1
 	check(wide == 0, "No filler layer wider than a cell of %.0f units: %d" % [FillerPose.LAYER_CELL, wide])
-	# Every tier with Tree shadows off: no chunk and no shadow layer casts.
 	filler.tree_shadows = "off"
 	for word: String in ["near", "normal", "far"]:
 		filler.detail = word
@@ -242,8 +205,6 @@ func synthetic() -> void:
 		for chunk: Vector2i in filler.chunks:
 			for child: Node in filler.chunks[chunk].get_children():
 				check((child as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "A chunk casts no shadow")
-	# Tree shadows (the Graphics dialog, 2026-10-21): near, a shadow-only layer of the pieces round the player and no chunk
-	# casting; all, every chunk and no such layer.
 	for shadows: String in ["near", "all"]:
 		filler.tree_shadows = shadows
 		filler.detail = "normal"
@@ -261,7 +222,6 @@ func synthetic() -> void:
 			"casting" if shadows == "all" else "not casting", layers])
 	filler.tree_shadows = "off"
 	filler.build_all(window)
-	# A cap that binds: what is over it is left out.
 	var key: String = filler.totals().keys()[0]
 	var wanted: Dictionary = MapFillerScript.DETAIL["normal"].duplicate()
 	wanted["cap"] = 50
@@ -273,14 +233,13 @@ func synthetic() -> void:
 	check(int(filler.totals().get(key, 0)) <= 50 and not filler.capped.is_empty(), "A cap of 50 holds: %d" % int(filler.totals().get(key, 0)))
 	filler.clear_chunks()
 	filler.build_all(window)
-	# Discovery: nothing with nothing entered, then the band round the seed entered.
 	var knowledge := ProfileKnowledge.new()
 	knowledge.persist = false
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	filler.build_all(window)
 	check(filler.piece_count() == 0 and filler.band.cells.is_empty(), "Discovery: nothing drawn with nothing entered: %d" % filler.piece_count())
 	knowledge.record_visit(map, "36", "live")
-	map.discovery.configure(map, knowledge.data, true)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
 	await frames(2)
 	filler.build_all(window)
 	var seed := Vector2i(5, 5)
@@ -290,7 +249,7 @@ func synthetic() -> void:
 			round_seed = false
 	check(round_seed and filler.piece_count() > 0 and not filler.band.cells.has(Vector2i(-2, -2)),
 		"Discovery: the band only round the room entered: %d cells, %d pieces" % [filler.band.cells.size(), filler.piece_count()])
-	map.discovery.configure(map, knowledge.data, false)
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	filler.build_all(window)
 	check(filler.piece_count() >= normal * 0.9, "The mode off draws it all again: %d" % filler.piece_count())
 	race_with_editor(filler, map, overlay)
@@ -301,16 +260,13 @@ func synthetic() -> void:
 	window.queue_free()
 	await frames(2)
 
-## ARCH.27 S1: prepare() hands the worker a snapshot taken on the main thread, so a region the geometry editor changes
-## while the band builds does not reach it: the band holds the state at the call. Each round writes in place into the live
-## overlay right after prepare() (the editor's way) and the band must still have the region's filler block.
 func race_with_editor(filler: Node, map: MapCatalogue, overlay: MapOverlay) -> void:
 	var regions: Dictionary = overlay.regions()
 	var block: Variant = (regions["fangorn"] as Dictionary)["filler"]
 	var stale: int = 0
 	filler.threaded = true
 	for round: int in range(40):
-		filler.call("prepare", map.discovery)
+		filler.call("prepare", DiscoveryPolicy.of(map))
 		(regions["fangorn"] as Dictionary).erase("filler")
 		WorkerThreadPool.wait_for_task_completion(int(filler.get("_task")))
 		filler.set("_task", -1)
@@ -358,7 +314,6 @@ func real_map(map_path: String) -> void:
 		check(count > 0 and int(all.get(name, 0)) >= count, "%s has a band, wider within 5 than within 3: %d, %d" % [name, count,
 				int(all.get(name, 0))])
 	rule_checks(band)
-	# The dark wood's edge goes on past its last room (the skirt's place, retired).
 	var edge: String = "106088"
 	if catalogue.rooms.has(edge):
 		var at: Vector3i = catalogue.layout.cell_of(edge)
@@ -374,8 +329,7 @@ func real_map(map_path: String) -> void:
 				pieces += ForestBand.cell_pieces(cell, band.cells[cell], band.specs[band.cells[cell][1]], MapFillerScript.DETAIL["normal"],
 					Callable(), Callable()).size()
 		check(beside > 0 and pieces >= 12, "At the dark wood's edge (%s) its trees go on past the last room: %d cells, %d trees" % [edge, beside, pieces])
-	# The ground under the band.
-	var settled: SettledLandScript = LayoutLand.settled_land(catalogue.layout)
+	var settled: SettledLand = SettledLand.of(catalogue.layout)
 	check(settled != null, "The layout's land is a SettledLand")
 	if settled != null:
 		var baked: Image = settled.surface.classes
@@ -401,7 +355,6 @@ func real_map(map_path: String) -> void:
 		check(raised > 50 and lowered == 0, "The ground under the band is forest: %d raised, %d lowered" % [raised, lowered])
 	look_at(catalogue, band)
 
-## The rule on the real map, whatever the land: what makes a cell of the band right or wrong (ForestBand's header).
 func rule_checks(band: ForestBand) -> void:
 	var wrong: Array[String] = []
 	for cell: Vector2i in band.cells:
@@ -427,7 +380,6 @@ func rule_checks(band: ForestBand) -> void:
 		elif not problem.is_empty():
 			wrong.append("")
 	check(wrong.is_empty(), "Every band cell follows the rule; %d do not, for example %s" % [wrong.size(), wrong.slice(0, 8)])
-	# What must be in: beside a seed (distance 1, nothing can be nearer) and two from one with no voter between, when open.
 	var missing: Array[String] = []
 	for seed: Vector2i in band.seeds:
 		var region: String = str(band.seeds[seed][0])
@@ -439,15 +391,12 @@ func rule_checks(band: ForestBand) -> void:
 					continue
 				if d == 2 and (not nearer_than(band, cell, 2).is_empty() or voter_ring(band, cell, 1)):
 					continue
-				# Open on the storey of the seed that settles the cell (ForestBand.settle(): its nearest, ties by region and
-				# place) and on the land's (ForestBand.open_for()): a seed a storey up beside a taken ground cell does not open it.
 				var z: int = int((band.nearest[cell] as Array)[2]) if band.nearest.has(cell) else int(band.seeds[seed][1])
 				if band.open_for(cell, z):
 					missing.append("%s (%d from %s)" % [cell, d, seed])
 	check(missing.is_empty(), "Every open cell one or two from a lit seed with no voter nearer is in the band; %d are not, for example %s"
 			% [missing.size(), missing.slice(0, 8)])
 
-## Whether a voter stands on ring `r` round `cell`.
 func voter_ring(band: ForestBand, cell: Vector2i, r: int) -> bool:
 	for dy: int in range(-r, r + 1):
 		for dx: int in range(-r, r + 1):
@@ -455,7 +404,6 @@ func voter_ring(band: ForestBand, cell: Vector2i, r: int) -> bool:
 				return true
 	return false
 
-## Why `cell`, at distance `d` from its seed, should not be in the band: a voter or another seed nearer. Empty when none.
 func nearer_than(band: ForestBand, cell: Vector2i, d: int) -> String:
 	for r: int in range(1, d):
 		if voter_ring(band, cell, r):
@@ -467,8 +415,6 @@ func nearer_than(band: ForestBand, cell: Vector2i, d: int) -> String:
 					return "another seed stands nearer (%d) than its seed (%d)" % [r, d]
 	return ""
 
-## Rooms to look at, rooms of the world only: per forest a seed at the band's edge towards open country (a voter within
-## 3), one beside hills; for a wood with no world room (the Old Forest, behind its portal) a world room beside its band.
 func look_at(catalogue: MapCatalogue, band: ForestBand) -> void:
 	var found: Dictionary = {}
 	var cells: Array = band.seeds.keys()

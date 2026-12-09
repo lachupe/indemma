@@ -134,8 +134,8 @@ func natural_checks() -> void:
 
 ## The arched deck (BridgeArch): the profile, the bent prop and the walked record.
 func arch_checks() -> void:
-	check(is_zero_approx(GroundHeight.deck_profile(0.0)) and is_zero_approx(GroundHeight.deck_profile(1.0)) and is_equal_approx(GroundHeight.deck_profile(0.5), 1.0)
-		and is_zero_approx(GroundHeight.deck_profile(-0.2)) and is_zero_approx(GroundHeight.deck_profile(1.3)),
+	check(is_zero_approx(DrawnGround.deck_profile(0.0)) and is_zero_approx(DrawnGround.deck_profile(1.0)) and is_equal_approx(DrawnGround.deck_profile(0.5), 1.0)
+		and is_zero_approx(DrawnGround.deck_profile(-0.2)) and is_zero_approx(DrawnGround.deck_profile(1.3)),
 		"The arch is 0 at its ends and past them and 1 at its middle")
 	check(absf(BridgeArch.slope(0.0)) < 0.001 and absf(BridgeArch.slope(1.0)) < 0.001 and absf(BridgeArch.slope(0.5)) < 0.001,
 		"level at both ends (no kink where the road meets it) and at the crown")
@@ -144,7 +144,7 @@ func arch_checks() -> void:
 	var rising: bool = true
 	for n: int in range(1, 201):
 		var t: float = float(n) / 200.0
-		var here: float = GroundHeight.deck_profile(t)
+		var here: float = DrawnGround.deck_profile(t)
 		steepest = maxf(steepest, absf(here - previous) * 200.0)
 		rising = rising and ((here >= previous - 0.000001) if t <= 0.5 else (here <= previous + 0.000001))
 		check(absf((here - previous) * 200.0 - BridgeArch.slope(t - 0.0025)) < 0.01 or n % 20 != 0, "slope() is the profile's slope at %.2f" % t)
@@ -196,7 +196,7 @@ func arch_checks() -> void:
 				var box: AABB = (BridgeArch.within(was, level) * was.mesh.get_aabb())
 				for vertex: Vector3 in vertices:
 					var at: Vector3 = frame * vertex
-					var lifted: float = at.y - RISE * GroundHeight.deck_profile(at.x / length + 0.5)
+					var lifted: float = at.y - RISE * DrawnGround.deck_profile(at.x / length + 0.5)
 					worst = maxf(worst, maxf(box.position.y - lifted, lifted - box.end.y))
 				# A long piece curves: no stretch of it along the deck longer than a segment stays straight.
 				if high_x - low_x > 1.0:
@@ -220,21 +220,21 @@ func arch_checks() -> void:
 	var record: Dictionary = {"rise": RISE, "origin": Vector3.ZERO, "along": Vector3.RIGHT, "length": length}
 	var deck := Node3D.new()
 	root.add_child(deck)
-	deck.set_meta(GroundHeight.DECK_ARCH, record)
-	check(is_equal_approx(GroundHeight.deck_lift(deck, Vector3.ZERO), RISE) and is_zero_approx(GroundHeight.deck_lift(deck, Vector3(8.0, 0.0, 0.0)))
-		and is_zero_approx(GroundHeight.deck_lift(deck, Vector3(-9.0, 0.0, 3.0))) and is_equal_approx(GroundHeight.deck_lift(deck, Vector3(0.0, 2.0, 5.0)), RISE)
-		and is_equal_approx(GroundHeight.deck_lift(deck, Vector3(4.0, 0.0, 0.0)), RISE * 0.5),
-		"The walked height is the arch's: %.2f at the middle, %.2f a quarter along" % [GroundHeight.deck_lift(deck, Vector3.ZERO), GroundHeight.deck_lift(deck, Vector3(4.0, 0.0, 0.0))])
+	deck.set_meta(DrawnGround.DECK_ARCH, record)
+	check(is_equal_approx(DrawnGround.deck_lift(deck, Vector3.ZERO), RISE) and is_zero_approx(DrawnGround.deck_lift(deck, Vector3(8.0, 0.0, 0.0)))
+		and is_zero_approx(DrawnGround.deck_lift(deck, Vector3(-9.0, 0.0, 3.0))) and is_equal_approx(DrawnGround.deck_lift(deck, Vector3(0.0, 2.0, 5.0)), RISE)
+		and is_equal_approx(DrawnGround.deck_lift(deck, Vector3(4.0, 0.0, 0.0)), RISE * 0.5),
+		"The walked height is the arch's: %.2f at the middle, %.2f a quarter along" % [DrawnGround.deck_lift(deck, Vector3.ZERO), DrawnGround.deck_lift(deck, Vector3(4.0, 0.0, 0.0))])
 	record["along"] = Vector3.BACK
-	check(is_equal_approx(GroundHeight.deck_lift(deck, Vector3(4.0, 0.0, 0.0)), RISE) and is_equal_approx(GroundHeight.deck_lift(deck, Vector3(0.0, 0.0, -4.0)), RISE * 0.5),
+	check(is_equal_approx(DrawnGround.deck_lift(deck, Vector3(4.0, 0.0, 0.0)), RISE) and is_equal_approx(DrawnGround.deck_lift(deck, Vector3(0.0, 0.0, -4.0)), RISE * 0.5),
 		"and along a deck that runs the other way")
 	deck.free()
 	# On a view: found by deck_lift() at the world's point.
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.position = Vector3(100.0, 7.0, -40.0)
-	view.set_meta(GroundHeight.DECK_ARCH, {"rise": RISE, "origin": Vector3.ZERO, "along": Vector3.RIGHT, "length": length})
-	check(is_equal_approx(GroundHeight.deck_lift(view, Vector3(100.0, 9.0, -38.0)), RISE) and is_zero_approx(GroundHeight.deck_lift(view, Vector3(108.5, 7.0, -40.0)))
-		and is_zero_approx(GroundHeight.deck_lift(root.get_child(0) as Node3D, Vector3.ZERO) if root.get_child(0) is Node3D else 0.0),
+	view.set_meta(DrawnGround.DECK_ARCH, {"rise": RISE, "origin": Vector3.ZERO, "along": Vector3.RIGHT, "length": length})
+	check(is_equal_approx(DrawnGround.deck_lift(view, Vector3(100.0, 9.0, -38.0)), RISE) and is_zero_approx(DrawnGround.deck_lift(view, Vector3(108.5, 7.0, -40.0)))
+		and is_zero_approx(DrawnGround.deck_lift(root.get_child(0) as Node3D, Vector3.ZERO) if root.get_child(0) is Node3D else 0.0),
 		"A view with the record lifts the deck over it; one without lifts nothing")
 	view.free()

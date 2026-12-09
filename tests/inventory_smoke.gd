@@ -190,7 +190,7 @@ func run() -> void:
 		steward_row.mouse_exited.emit()
 		check(not card.visible, "the card goes when the pointer leaves the row")
 		app.mob_panel.discovery_mode = true
-		check(not inventory.person_lines("12").has({"text": "Alignment: Believer", "size": HudStyle.SMALL_SIZE, "colour": HudStyle.TEXT}),
+		check(not inventory.person_lines("12").has({"text": "Alignment: Believer", "size": HudStyle.SMALL_SIZE, "colour": HudStyle.ink(null, &"text")}),
 			"in Discovery mode what players wrote is left out")
 		app.mob_panel.discovery_mode = false
 		var linn_lines: Array[Dictionary] = inventory.person_lines("11")

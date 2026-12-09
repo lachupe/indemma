@@ -22,7 +22,7 @@ storey (4.6) up in Lorien's patch (patch:mume:10036531, the stack stack:mume:100
 the room-high stone wall (the elven kit for 22036-22039, plain stone for the rest, which have no area), floating with
 nothing under them. FIX.71's wall_top() left them out on purpose.
 
-Owned paths: src/shared/map/map_presentation.gd (earth_wall_top(), place_room()), src/runtime/rooms/room_plinths.gd (the slab),
+Owned paths: bake/rooms/map_presentation.gd (earth_wall_top(), place_room()), src/runtime/rooms/room_plinths.gd (the slab),
 src/runtime/rooms/low_wall_run.gd (the piece), src/shared/map/overlay_schema.gd (SIDE_KINDS), assets/wallkits/low_walls/earth-wall-crest.glb,
 tests/upper_storey_town_smoke.gd earth_wall_checks().
 

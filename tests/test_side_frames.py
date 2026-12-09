@@ -10,6 +10,7 @@ import zlib
 
 import numpy as np
 
+from bake import wall_kits  # noqa: E402
 from bake import side_census as census
 from bake import coarse_bodies as cb
 from bake import side_compose as sc
@@ -133,7 +134,7 @@ class Frames(unittest.TestCase):
         self.assertEqual(sf.failures(framed), [])
         for f in framed:
             r = f["result"]
-            listed = set(r["city"]) | set(r["interface"]) | set(r["held"]) | set(r.get("open_ways") or ())
+            listed = set(r["interface"]) | set(r["held"]) | set(r.get("open_ways") or ())
             for key in r["course"]:
                 self.assertTrue(r["pieces"].get(key) or key in listed or (r["composed"].get(key) or {}).get("reason"), key)     # FIX.799 E4: pieces, a hold, or its own reason; never "left to the room"
         self.assertEqual(sum(len(f["result"]["course"]) for f in framed), len(table["edges"]))
@@ -180,7 +181,7 @@ class Frames(unittest.TestCase):
         table, facts = frame_table(walls={"s0r1": "-k--"}, scale={"s0r4": 0.5})
         for e in table["edges"]:
             if e["key"] == "s0r1:north|":
-                e["kit_a"] = {"cause": "building", "family": "worked", "built": True, "walls": "dungeon", "pack": sk.DUNGEON_PACK}      # the kit's facts (FIX.793 S2b: a stated dungeon's): a letter k with none is the course (sf.kit_less())
+                e["kit_a"] = {"cause": "building", "family": "worked", "built": True, "walls": "dungeon", "pack": sk.wall_kits.packs()["worked"]}      # the kit's facts (FIX.793 S2b: a stated dungeon's): a letter k with none is the course (sf.kit_less())
         keys = {k for f in laid(table, facts) for k in f["result"]["course"]}
         self.assertNotIn("s0r1:north|", keys)          # north is the second letter (Grid.SIDES: west, north, east, south)
         self.assertIn("s0r1:south|", keys)
@@ -547,8 +548,7 @@ class KitWalls(unittest.TestCase):
 
     def test_a_buildings_wall_and_way_beside_a_city_room_are_laid(self):
         # S4b B11: the city's margin (nothing drawn beside its walls) never takes a building's kit wall (Angmar's Ceremonial Hall stood with no
-        # south wall). S4b B6: a way through a CITY room's kit wall is laid as any other (the city keeps only its outer walls, gates and
-        # entrances, side_city.own_keys()); listed the city's only where the land's pass says so (`city`)
+        # south wall). S4b B6: a way through a CITY room's kit wall is laid as any other (every side of a city is the bake's)
         table, facts = house_frame()
         facts["h0r1"] = fact("CITY")
         key = "h0r0:east|h0r1:west"
@@ -556,7 +556,7 @@ class KitWalls(unittest.TestCase):
         framed = laid(table, facts)
         r = framed[0]["result"]
         self.assertEqual(sf.failures(framed), [])
-        self.assertNotIn(key, r["city"])
+        self.assertNotIn(key, r["interface"])
         self.assertEqual(len([p for p in kit_pieces(framed)[key] if p.role == "kit_door"]), 1)
         for near in ("h0r0:north|", "h0r2:east|"):
             self.assertIn(near, kit_pieces(framed))
@@ -837,7 +837,7 @@ class Ways(unittest.TestCase):
         kit = next(k for k, row in tk.KIT_TABLE.items() if row.get("base") == "worked" and (row.get("files") or {}).get("wall"))
         table["edges"][-1]["kit_b"] = tk.stone("building", kit=kit, roofed=True)
         ps = laid(table, facts)[0]["result"]["pieces"][sf.face_key("h0r0", "east")]
-        self.assertEqual({p.mesh for p in ps}, {sk.mesh_name(sk.WALLKITS + tk.KIT_TABLE[kit]["files"]["wall"]) + ":" + sk.BOX})
+        self.assertEqual({p.mesh for p in ps}, {sk.mesh_name(wall_kits.kit_file(tk.KIT_TABLE[kit]["files"]["wall"])) + ":" + sk.BOX})
         table, facts = plank_frame()
         bare = tk.stone("building", roofed=True)
         bare.pop("walls")

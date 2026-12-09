@@ -1,18 +1,5 @@
 extends SceneTree
 
-# A census of the ways up and down (worker ways5, 2026-10-18, review points 21, E3, E13, E15, E17): over every room of the map,
-#   twice   pairs of exits (A up B, B down A) drawn by both ends (each end builds a piece);
-#   gaps    ladders over the ground whose climb leaves face bare, ladders not meeting or short of the face (ladder_fault());
-#   edge    ways up or down of a room the land holds whose place stands within EDGE of its room's rectangle;
-# and, for the rooms named by --room=ID (repeatable), what each of its ways is and where it stands. Headless, writes nothing.
-#
-#   ./run.sh --headless --script tools/ways_census.gd -- --map=/path/to/adra.xml [--room=113182 ...] [--list] [--doors] [--looks]
-#
-# --looks: the looks of the ways over the ground (FEAT.103, GroundWayBuilder.looks()): over all and in the mountains, how each is
-# chosen (words, seed, hand, the piece's one look), and per area with 20 ways or more its looks and the largest share.
-#
-# --doors: every way up or down with a door, its room built: how far the door's object (Hatch_<way>) stands from the way's
-# piece -- the ring of stones round its mouth in the land, or a way over the ground's end in the room -- over 0.5 counted.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
@@ -21,7 +8,6 @@ const EDGE: float = 1.5
 func _initialize() -> void:
 	call_deferred("run")
 
-## The --looks table (FEAT.103).
 static func look_census(rows: Array[Dictionary]) -> void:
 	for scope: String in ["all", "mountain"]:
 		var looks: Dictionary = {}
@@ -34,7 +20,6 @@ static func look_census(rows: Array[Dictionary]) -> void:
 			looks[row["look"]] = int(looks.get(row["look"], 0)) + 1
 			by[row["look_by"]] = int(by.get(row["look_by"], 0)) + 1
 		print("LOOKS %s: %d ways over the ground; looks %s; chosen by %s" % [scope, total, shares(looks, total), shares(by, total)])
-	# A few mountain pairs of each look, to look at.
 	var samples: Dictionary = {}
 	for row: Dictionary in rows:
 		if bool(row["mountain"]) and (samples.get(row["look"], []) as Array).size() < 6:
@@ -67,19 +52,15 @@ static func shares(counts: Dictionary, total: int) -> String:
 		out.append("%s %d (%d%%)" % [key, counts[key], roundi(100.0 * int(counts[key]) / maxi(total, 1))])
 	return ", ".join(out)
 
-## Whether the end `direction` of room `id`, as placed, builds a piece.
 static func drawn(anchor: Dictionary) -> bool:
 	if anchor.is_empty():
 		return false
 	if anchor.has("ground_way"):
 		return bool(anchor.get("drawn_here", false)) and str((anchor["ground_way"] as Dictionary).get("piece", "arrow")) != "arrow"
-	if RoomWays.arrow_only(anchor):
+	if WayShape.arrow_only(anchor):
 		return false
 	return anchor.has("way")
 
-## What is wrong with a ladder way's climb, "" for nothing: a steep stretch (over GroundWays.FACE_GRADE) drawn as stones (bare face), a
-## ladder taller than GroundWayBuilder.LADDER_MOST, two ladders not meeting, a climb not reaching its face's foot or top, a ladder's
-## foot standing further than GroundWayBuilder.LEAN_MOST off the face (GroundWayBuilder.parts(), climb_stages(): what build() builds).
 static func ladder_fault(way: Dictionary) -> String:
 	var profile: PackedVector3Array = way["profile"]
 	var faces: Array = way.get("faces", [])
@@ -109,7 +90,6 @@ static func ladder_fault(way: Dictionary) -> String:
 				return "a ladder of %.1f" % (top.y - foot.y)
 			if k > 0 and absf(foot.y - (stages[k - 1][1] as Vector3).y) > 0.01:
 				return "a gap between ladders"
-			# Its foot off the face: further from every point of the profile than its lean allows (the sheer cuts between are points too).
 			var near: float = INF
 			for p: Vector3 in profile:
 				near = minf(near, Vector2(foot.x - p.x, foot.z - p.z).length())
@@ -142,7 +122,7 @@ func run() -> void:
 	var layout: MapLayout = catalogue.layout
 	var cache: Dictionary = {}
 	if looking:
-		look_census(GroundWayBuilder.looks(catalogue, overlay, cache))
+		look_census(GroundWayBuilder.looks(catalogue))
 	var twice: Array[String] = []
 	var none: Array[String] = []
 	var pairs: int = 0
@@ -169,13 +149,10 @@ func run() -> void:
 				continue
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			var back_dir: String = "down" if direction == "up" else "up"
-			# A pair, counted once from its way up.
 			if direction == "up" and not far.is_empty() and id in ExitRule.of_room(catalogue.rooms, far, back_dir):
 				var back: Dictionary = RoomLayout.placed_ways(catalogue, overlay, far, [], cache).get(back_dir, {})
 				pairs += 1
 				var count: int = int(drawn(anchor)) + int(drawn(back))
-				# Rooms of two frames (a way into a space) or two storeys (a column through a floor, a trapdoor to a room below) are never seen
-				# together, the window drawing one storey: each end draws its part, not a pair drawn twice.
 				var apart_frames: bool = layout.frame_of(far) != layout.frame_of(id) or layout.storey_of(far) != layout.storey_of(id)
 				if count == 2 and apart_frames:
 					kept_apart += 1
@@ -184,7 +161,6 @@ func run() -> void:
 						back.get("placed_by", ""), back.get("way", "")])
 				elif count == 0 and not (layout.paths_drawn and layout.path_of(id, direction) != null):
 					none.append("%s up/%s down" % [id, far])
-			# A sideways climb's piece (PathClimbs) beside the pair's own way.
 			if drawn(anchor) and layout.paths_drawn:
 				var record: PathRecord = layout.path_of(id, direction)
 				if record != null and record.steep and record.dir in ["up", "down"] and not record.climb.is_empty():
@@ -194,7 +170,6 @@ func run() -> void:
 				ledges.append("%s %s->%s rise %.1f" % [id, direction, anchor.get("to", ""), absf(float(ledge_way["rise"]))])
 				if str(ledge_way.get("chosen_by", "")) == "words":
 					ledges_by_words += 1
-				# The shelf's inner edge against the land (GroundWayBuilder.ledge_sections()): how far it stands off it, at the most.
 				if bool(ledge_way.get("land", false)):
 					for section: Array in GroundWayBuilder.ledge_sections(ledge_way.get("course", PackedVector3Array())):
 						var inner: Vector3 = section[0]
@@ -205,22 +180,19 @@ func run() -> void:
 			if anchor.has("ground_way") and drawn(anchor) and str((anchor["ground_way"] as Dictionary)["piece"]) == "ladder" \
 					and str((anchor["ground_way"] as Dictionary).get("chosen_by", "")) == "words":
 				ladders_by_words += 1
-			if RoomWays.arrow_only(anchor) and not anchor.has("ground_way"):
+			if WayShape.arrow_only(anchor) and not anchor.has("ground_way"):
 				arrow_ends += 1
 			if anchor.has("ground_way") and drawn(anchor) and str((anchor["ground_way"] as Dictionary)["piece"]) == "ladder":
 				ladders += 1
 				var fault: String = ladder_fault(anchor["ground_way"])
 				if not fault.is_empty():
 					gaps.append("%s %s %s" % [id, direction, fault])
-			# Edge: rooms the land holds, world frame.
 			if layout.frame_of(id) == MapLayout.WORLD and layout.ground.land_holds(id) and anchor.has("at") and drawn(anchor):
 				ways_counted += 1
 				var at: Array = anchor["at"]
-				# A way over the ground stands in world units of its room's rectangle; a room's own in its own frame, Grid.SIZE across.
 				var half: Vector2 = layout.rect_of(id).size * Grid.SIZE * 0.5 if anchor.has("ground_way") else Vector2.ONE * Grid.SIZE * 0.5
 				var off: float = minf(half.x - absf(float(at[0])), half.y - absf(float(at[1])))
 				if anchor.has("ground_way"):
-					# A way over the ground: both of its ends are its rooms'; the one in this room.
 					if off < EDGE:
 						edge_ground.append("%s %s %.2f" % [id, direction, off])
 				elif off < EDGE:
@@ -271,7 +243,6 @@ func run() -> void:
 					heights.append(snappedf(p.y, 0.1))
 				row["profile"] = heights
 			print("  %s: %s" % [direction, row])
-		# Built as the game builds it: each GroundWay piece and the triangles of its mesh.
 		var view := MapRoomView.new()
 		view.build_map_room(catalogue, overlay, id)
 		root.add_child(view)
@@ -290,7 +261,6 @@ func run() -> void:
 				float(way["rise"]), float(way["run"]), way["face"], record.climb])
 	quit(0)
 
-## The middle of everything a node draws, in the view's frame (x, z), or NAN where it draws nothing.
 static func drawn_middle(view: Node3D, node: Node) -> Vector2:
 	var box := AABB()
 	var any: bool = false
@@ -335,7 +305,7 @@ func door_census(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 			var piece := Vector2(NAN, NAN)
 			if anchor.has("ground_way"):
-				var end: Vector3 = RoomGroundFrame.from_ground(view, RoomLayout.point(anchor))
+				var end: Vector3 = RoomGroundFrame.from_ground(view, WayShape.point(anchor))
 				piece = Vector2(end.x, end.z)
 			else:
 				var ring: Node = null

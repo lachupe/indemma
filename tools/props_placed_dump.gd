@@ -60,8 +60,8 @@ func run() -> void:
 	var shard: PackedStringArray = HeadlessWorld.argument("shard", "0/1").split("/")
 	var part: int = int(shard[0])
 	var parts: int = maxi(int(shard[1]) if shard.size() > 1 else 1, 1)
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var rooms: Dictionary = {}
 	var room_ids: Dictionary = {}   # key -> the MMapper id it was built from (the first of its look-alikes)
 	var began: int = Time.get_ticks_msec()
@@ -154,7 +154,7 @@ static func rows_of(view: MapRoomView, items: Array[Dictionary]) -> Array[Dictio
 				why = "not laid, and build() gave no reason"
 			elif why.is_empty():
 				why = "fewer than asked: no free place for the others"
-		rows.append({"id": id, "kind": RoomProps.kind_of(str(item["prop"])), "row": str(item.get("evidence", "")), "asked": asked,
+		rows.append({"id": id, "kind": PropNames.kind_of(str(item["prop"])), "row": str(item.get("evidence", "")), "asked": asked,
 			"placed": holders.size(), "top_m": snappedf(top, 0.01), "foot_m": [snappedf(foot.x, 0.01), snappedf(foot.y, 0.01)],
 			"scale": snappedf(scale, 0.001), "slot": slot_of(holders, view), "why_not": why,
 			"prop": str(item.get("prop", "")), "authored": bool(item.get("authored", false)), "drawn": drawn_of(holders)})

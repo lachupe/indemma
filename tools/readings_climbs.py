@@ -19,7 +19,7 @@ A pair is written where:
   - both readings are current (the room's words unchanged since) and put the room under the open sky (`open`, or a
     forest's `canopy`), not indoors, not up a tree, not on a storey of a building (`storey` other than 0 or `landform`
     "built", stated or implied); a sky, environment or up_a_tree a shipped layer states wins over the reading's;
-  - neither end is a way of its own kind (a ladder, a rope, a hole, a trapdoor, a tree...; RoomWays.CLIMBED, the
+  - neither end is a way of its own kind (a ladder, a rope, a hole, a trapdoor, a tree...; WayShape.CLIMBED, the
     readings' words for them): those are RoomWays' climbed ways, drawn in the room, not ledges;
   - no hand or reading layer over it gives the lower room a `climb` (layout_hand.json, readings.json: theirs stand) or
     sets the kind of either end's way (`ways`). The seeds under it (pandora_seed.json, relief_climbs.json) do not count.
@@ -70,7 +70,7 @@ SPECIAL = {'RANDOM', 'SPECIAL'}   # and no exit at all (exit_rule.is_exit())
 # The readings' kinds of way and what a ledge is drawn as (OverlaySchema.CLIMB_KINDS).
 KINDS = {'stairs': 'stairs', 'steps': 'stairs', 'path': 'path', 'trail': 'path', 'climb': 'path', 'scramble': 'path',
          'slope': 'bank', 'ramp': 'bank'}
-# The readings' kinds of way that are not a ledge: RoomWays.CLIMBED (a ladder, a rope, a hole, a trapdoor, a tree) and
+# The readings' kinds of way that are not a ledge: WayShape.CLIMBED (a ladder, a rope, a hole, a trapdoor, a tree) and
 # the ways through something (a door, a shaft, water).
 NOT_A_LEDGE = {'ladder', 'rope', 'rope_ladder', 'trapdoor', 'hatch', 'hole', 'shaft', 'chimney', 'tree_climb',
                'branch', 'root', 'swim', 'dive', 'wade', 'door', 'hidden_door', 'secret_door', 'doorway', 'grate',

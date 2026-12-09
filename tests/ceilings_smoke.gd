@@ -31,8 +31,8 @@ func room(id: String, terrain: String, description: String, sundeath: String, po
 
 func run() -> void:
 	# The rules on their own.
-	check(RoomCeiling.kind_of(RoomSky.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
-	check(RoomCeiling.kind_of(RoomSky.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
+	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
+	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
 	# Under a wall kit with colours of its own the vault is the stone its walls come out in, not the base family's
 	# dressed blocks (TODO FEAT.3 (6), FEAT.5); without a kit it keeps the family's texture.
 	var kit_view := MapRoomView.new()
@@ -69,15 +69,15 @@ func run() -> void:
 	check(is_equal_approx(RoomCeiling.rock_height(rock_plan, 8.0, 3.0), RoomCeiling.rock_height(cut_plan, 8.0, 3.0)),
 		"and stands where a cave's rock does at the room's edge: %.2f, %.2f" % [RoomCeiling.rock_height(cut_plan, 8.0, 3.0), RoomCeiling.rock_height(rock_plan, 8.0, 3.0)])
 	# What the roof is built of is the readings' tool's (`materials.roof`, ARCH.26): kind_of() reads no words.
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "") == RoomCeiling.TIMBER, "A house nothing speaks for has timber over it")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "", RoomCeiling.TIMBER, true) == RoomCeiling.TIMBER, "A roof said to be beams is timber")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "", RoomCeiling.VAULT, true) == RoomCeiling.VAULT, "A roof said to be vaulted is stone")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "worked") == RoomCeiling.VAULT, "A region of stone builds its roofs in stone")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "worked", RoomCeiling.TIMBER, true) == RoomCeiling.TIMBER, "but a roof said to be timber stays timber in it")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "worked", RoomCeiling.TIMBER, false) == RoomCeiling.VAULT,
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "") == RoomCeiling.TIMBER, "A house nothing speaks for has timber over it")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "", RoomCeiling.TIMBER, true) == RoomCeiling.TIMBER, "A roof said to be beams is timber")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "", RoomCeiling.VAULT, true) == RoomCeiling.VAULT, "A roof said to be vaulted is stone")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "worked") == RoomCeiling.VAULT, "A region of stone builds its roofs in stone")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "worked", RoomCeiling.TIMBER, true) == RoomCeiling.TIMBER, "but a roof said to be timber stays timber in it")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "worked", RoomCeiling.TIMBER, false) == RoomCeiling.VAULT,
 		"while a building merely of wood there does not (its roof is not said)")
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "natural", "natural", RoomCeiling.TIMBER, true) == RoomCeiling.ROCK, "A natural cave under a roof has rock over it (FIX.482)")
-	check(RoomCeiling.kind_of(RoomSky.OPEN, "worked", "") == "", "The open sky has no ceiling")
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "natural", "natural", RoomCeiling.TIMBER, true) == RoomCeiling.ROCK, "A natural cave under a roof has rock over it (FIX.482)")
+	check(RoomCeiling.kind_of(SkyRule.OPEN, "worked", "") == "", "The open sky has no ceiling")
 	check(RoomCeiling.roof_of({"roof": "stone", "how": {"roof": "desc"}}) == [RoomCeiling.VAULT, true]
 		and RoomCeiling.roof_of({"roof": "timber", "how": {"roof": "building"}}) == [RoomCeiling.TIMBER, false]
 		and RoomCeiling.roof_of(null) == ["", false], "roof_of() reads `materials.roof` and whether it is said of the roof")
@@ -98,7 +98,7 @@ func run() -> void:
 	overlay.set_room_entry("5", {"materials": {"roof": "stone", "how": {"roof": "desc"}}})
 	# The kitchen drawn at half scale, as a hand scales a room or a miniature draws its rooms (MapLayout.scale_of()):
 	# its walls stand half as tall, and its ceiling has to come down with them (TODO FIX.17).
-	catalogue.layout.apply_spaces({}, null, {"4": {"scale": 0.5}})
+	LayoutSpaces.apply_spaces(catalogue.layout, {}, null, {"4": {"scale": 0.5}})
 	check(is_equal_approx(catalogue.layout.scale_of("4"), 0.5), "Room 4 is drawn at half scale: %f" % catalogue.layout.scale_of("4"))
 
 	var window := MapWindow.new()
@@ -139,7 +139,7 @@ func run() -> void:
 	check(hanging < float(plan["edge"]) - 0.4, "Rock hangs from it: %f under an edge of %f" % [hanging, plan["edge"]])
 	check(box.position.y >= RoomCeiling.LOWEST_TIP - 0.01, "but well over anyone's head: %f" % box.position.y)
 	# In the rock colour of the walls: the material the room draws its walls with.
-	if CaveRule.available("natural"):
+	if WallKits.available("natural"):
 		check(tunnel.material_override == views["2"].kit_material(CaveKit.mesh("wall", "natural")),
 			"A cave's ceiling is drawn in the material of its walls")
 	# Higher in a cavern than a tunnel, and lower again under another room.
@@ -161,7 +161,7 @@ func run() -> void:
 	# Tucked just under the tops of the walls the room was built with, so no sky shows between: the kit's wall pieces, not the taller arch over a
 	# doorway.
 	var kit: Dictionary[Mesh, bool] = {}
-	for family: String in CaveKit.FAMILIES:
+	for family: String in WallKits.packs():
 		for piece: String in ["wall", "wall_half"]:
 			if CaveKit.mesh(piece, family) != null:
 				kit[CaveKit.mesh(piece, family)] = true
@@ -262,22 +262,22 @@ func run() -> void:
 		check(world.load_map(map_path), world.error)
 		var visuals := MapOverlay.new()
 		visuals.seeding = RoomSeeding.seeded_items
-		check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
+		check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
 		var counts: Dictionary = {}
 		var silent: Dictionary = {}
 		var strays: Array = []
 		for id: String in world.rooms:
-			var sky: String = RoomSky.sky_of(world, visuals, id)
-			if sky == RoomSky.OPEN:
+			var sky: String = SkyRule.on(world, visuals).sky(id)
+			if sky == SkyRule.OPEN:
 				continue
 			var terrain: String = world.field(id, "terrain", "")
 			var kind: String = RoomCeiling.ceiling_kind(world, visuals, id)
 			counts[kind] = int(counts.get(kind, 0)) + 1
 			var patch: Dictionary = visuals.resolve(world, id)
 			var roof: Array = RoomCeiling.roof_of(patch.get("materials"))
-			if sky == RoomSky.ROOFED and not bool(roof[1]):
+			if sky == SkyRule.ROOFED and not bool(roof[1]):
 				silent[kind] = int(silent.get(kind, 0)) + 1
-				if RoomSky.look_sky_of(world, visuals, id) == RoomSky.ROOFED and not Storeys.open_above(world.layout, id):
+				if SkyRule.on(world, visuals).look_sky(id) == SkyRule.ROOFED and not StoreyRead.open_above(world.layout, id):
 					var masonry: String = str(patch.get("masonry", ""))
 					var wanted: Array = [RoomCeiling.TIMBER]
 					if masonry == "natural":
@@ -286,9 +286,9 @@ func run() -> void:
 						wanted = [RoomCeiling.VAULT]
 					if not kind in wanted:
 						strays.append("%s %s masonry '%s' roof '%s'" % [id, kind, masonry, roof[0]])
-			if CaveRule.applies_to(terrain) and sky == RoomSky.UNDERGROUND:
-				var drawn_under: String = RoomSky.look_sky_of(world, visuals, id)
-				check(kind != RoomCeiling.TIMBER and kind != RoomCeiling.VAULT or drawn_under != RoomSky.UNDERGROUND,
+			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
+				var drawn_under: String = SkyRule.on(world, visuals).look_sky(id)
+				check(kind != RoomCeiling.TIMBER and kind != RoomCeiling.VAULT or drawn_under != SkyRule.UNDERGROUND,
 					"Cave %s has a built ceiling" % id)
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
@@ -338,9 +338,9 @@ func run() -> void:
 				invalid.append("%s: %s" % [key, error])
 		check(raw_rooms.size() > 400 and invalid.is_empty(), "Every room of the readings' ceilings is valid (%d rooms): %s" % [raw_rooms.size(), invalid])
 		var read := MapOverlay.new()
-		check(OverlayIO.load_files(read, [OverlaySchema.READINGS_CEILINGS_LAYER], world), read.error)
+		check(OverlayMerge.load_files(read, [OverlaySchema.READINGS_CEILINGS_LAYER], world), read.error)
 		var by_hand := MapOverlay.new()
-		check(OverlayIO.load_files(by_hand, [MapOverlay.READINGS], world), by_hand.error)
+		check(OverlayMerge.load_files(by_hand, [MapOverlay.READINGS], world), by_hand.error)
 		var given: int = 0
 		var hand_wins: int = 0
 		var capped: Array[String] = []
@@ -550,7 +550,7 @@ func run() -> void:
 func buildings_and_neighbours() -> void:
 	# What its building says: the tool's `materials.roof` with how it was said (tests/test_readings_materials.py's Roofs
 	# pins how it is worked out); the client takes it as it stands.
-	check(RoomCeiling.kind_of(RoomSky.ROOFED, "worked", "", RoomCeiling.VAULT, false) == RoomCeiling.VAULT,
+	check(RoomCeiling.kind_of(SkyRule.ROOFED, "worked", "", RoomCeiling.VAULT, false) == RoomCeiling.VAULT,
 		"A silent room takes what its building says")
 	var map := MapCatalogue.new()
 	# What a building is built of, where its words say nothing of the roof.
@@ -905,13 +905,13 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 				# A course carrying a wall up to a risen ceiling stands on the wall (RoomSides.raise_walls()).
 				if piece.has_meta(RoomSides.RISEN):
 					continue
-				if box.position.y > GroundHeight.in_room(view, box.get_center()) + 0.05:
+				if box.position.y > DrawnGround.in_room(view, box.get_center()) + 0.05:
 					found["floating"] += 1
 					if (found["floating_at"] as Array).size() < 4:
 						found["floating_at"].append("%s %s at %.2f" % [id, group.get_path_to(piece), box.position.y])
 			for thing: Node in things:
 				var whole: AABB = things[thing]
-				if whole.position.y > GroundHeight.in_room(view, whole.get_center()) + 0.05:
+				if whole.position.y > DrawnGround.in_room(view, whole.get_center()) + 0.05:
 					found["floating"] += 1
 					if (found["floating_at"] as Array).size() < 4:
 						found["floating_at"].append("%s %s at %.2f" % [id, group.get_path_to(thing), whole.position.y])

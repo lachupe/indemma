@@ -6,7 +6,7 @@ extends RefCounted
 # Cave probably needs just a dark opening, with some ornament, stones, rope hanging or ladder visibly going down and arrow down pointing
 # towards it."
 #
-# The ONE drawer of a way's end, from its record (RoomWays.hole(), RoomWays.mouth(), the material, the kind) and the room's finish:
+# The ONE drawer of a way's end, from its record (WayShape.hole(), WayShape.mouth(), the material, the kind) and the room's finish:
 #   - natural (a cave, natural ground): an irregular dark opening round the floor's cut (ring(): the land's value noise (ValueHash.noise(),
 #     bake/noise.py's in the bake), wandering its edge as the shell's openings wander), darker toward the middle (OpeningDark.shaft()), with no
 #     straight edge; a broken ring of 5-9 stones of mixed size on its rim, open toward the side one walks in from;
@@ -14,22 +14,21 @@ extends RefCounted
 #     with its kerb (Mesher.lining(), stair_edge(), frame());
 #   - the thing one goes down by stands over the rim: a ladder's top, a rope from a spike (a natural hole or climb: a knotted rope,
 #     the kind stays "climb"); a way up the same piece coming down out of the roof, never a block;
-#   - an arrow on the floor at the record's arrow point (RoomWays.mouth()), pointing at the opening.
+#   - an arrow on the floor at the record's arrow point (WayShape.mouth()), pointing at the opening.
 # A way down's mouth on the land (GroundWayBuilder.mouth()) and a covered way's opening drawn on the land (WayBuilder.throat()) take
 # their outline and stones here too.
 
 ## The room's finish, as its walls have it (MasonryRule's masonry and `hewn`, MapOverlay.resolve()): natural rock or ground, rock cut
 ## by hand, built stone.
-const NATURAL: String = RoomWays.FINISH_NATURAL
-const ROUGH: String = RoomWays.FINISH_ROUGH
-const FINISHED: String = RoomWays.FINISHED
+const NATURAL: String = WayShape.FINISH_NATURAL
+const ROUGH: String = WayShape.FINISH_ROUGH
+const FINISHED: String = WayShape.FINISHED
 
 ## The anchor keys RoomWaysBuilder.build() sets for the Mesher (shape()): the finish, the ring's variant, the lip's height over the
 ## way's floor at each ring point and the arrow's (a way set into the drawn ground, RoomWaysBuilder.sunk()).
 const FINISH: String = "way_finish"
 const SEED: String = "mouth_seed"
 const TOPS: String = "mouth_tops"
-const ARROW_Y: String = "mouth_arrow_y"
 ## How many ring variants there are (a way's is a hash of its room and direction): meshes are shared among the ways that match.
 const SEEDS: int = 8
 
@@ -51,24 +50,17 @@ const LIP_OUT: float = 0.02
 const LIP_IN: float = 0.01
 ## The shaft's shade at the cut (OpeningDark.shaft()'s UV.y): the lip darkens from the floor's stone to this, the walls on to the dark.
 const LIP_DEPTH: float = 0.4
-## How far past the record's opening (the cut and RoomWays.OPENING_MARGIN) a way's end reaches at most: the ring's wobble and the
+## How far past the record's opening (the cut and WayShape.OPENING_MARGIN) a way's end reaches at most: the ring's wobble and the
 ## stones on it (tests/stairs_smoke.gd holds the drawn way to it).
-const REACH: float = CLEAR + BAND - RoomWays.OPENING_MARGIN + 0.35
+const REACH: float = CLEAR + BAND - WayShape.OPENING_MARGIN + 0.35
 ## Stones on the rim: how many, and the gap toward the side one walks in from (radians either side of it).
 const STONES_LEAST: int = 5
 const STONES_MOST: int = 9
 const GAP: float = 0.62
-## The arrow on the floor: its length, the width of its head and its shaft, how far over the floor.
-const ARROW_LENGTH: float = 0.7
-const ARROW_HEAD: float = 0.42
-const ARROW_SHAFT: float = 0.13
-const ARROW_LIFT: float = 0.025
-## What the arrow is drawn in: the pale of the glyph over it (MapRoomView.way_arrow()).
-const ARROW_STUFF: String = "arrow"
 
 ## What a way's well is lined with (the Mesher's stuff): the room's rock in a cave, earth under open ground, dressed stone where built.
 static func lining(view: MapRoomView) -> String:
-	match RoomWays.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock()):
+	match WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock()):
 		NATURAL:
 			return "rock" if view.in_rock() else "earth"
 		ROUGH:
@@ -83,14 +75,11 @@ static func finish_of(anchor: Dictionary) -> String:
 static func round_opening(anchor: Dictionary) -> bool:
 	return finish_of(anchor) == NATURAL
 
-## Whether a way of `kind` lays its own piece at the opening: never a natural slope's ramp in a hole the shell cut, where the way is
-## the dark opening and its arrow.
 static func lays_piece(kind: String, anchor: Dictionary, hewn: bool) -> bool:
-	return not (RoomWays.shell_cut(anchor) and kind == "slope" and not hewn)
+	return not (WayShape.shell_cut(anchor) and kind == "slope" and not hewn)
 
-## Whether a way door with no lid of the bake's own gets the game's stand-in hatch: never over a hole the shell cut.
 static func stand_in_lid(anchor: Dictionary) -> bool:
-	return not RoomWays.shell_cut(anchor)
+	return not WayShape.shell_cut(anchor)
 
 ## The ring variant of room `id`'s way `direction`.
 static func seed_of(id: String, direction: String) -> int:
@@ -136,29 +125,27 @@ static func to_edge(cut: Rect2, dir: Vector2) -> float:
 	var ty: float = hy / absf(dir.y) if absf(dir.y) > 0.0001 else INF
 	return minf(tx, ty)
 
-## The lip's height over the way's floor at each ring point (TOPS) and the arrow's (ARROW_Y), where the way is set into the drawn
+## The lip's height over the way's floor at each ring point (TOPS), where the way is set into the drawn
 ## ground (RoomWaysBuilder.sunk()): `ground` reads the land at (x, z) of the room's frame, `floor_y` the way's floor.
 static func on_ground(anchor: Dictionary, direction: String, ground: Callable, floor_y: float) -> void:
 	var over: Callable = func(local: Vector2) -> float:
-		var at: Vector3 = RoomWays.in_room(direction, anchor, Vector3(local.x, 0.0, local.y))
+		var at: Vector3 = WayShape.in_room(direction, anchor, Vector3(local.x, 0.0, local.y))
 		var y: float = float(ground.call(Vector2(at.x, at.z)))
 		return 0.0 if is_nan(y) else maxf(snappedf(y - floor_y, 0.05), 0.0)
 	if direction == "down" and round_opening(anchor):
 		var tops := PackedFloat32Array()
-		for p: Vector2 in ring(RoomWays.hole(anchor), int(anchor.get(SEED, 0))):
+		for p: Vector2 in ring(WayShape.hole(anchor), int(anchor.get(SEED, 0))):
 			tops.append(over.call(p))
 		anchor[TOPS] = tops
-	var mouth: Vector3 = RoomWays.mouth(anchor)
-	anchor[ARROW_Y] = over.call(Vector2(mouth.x, mouth.z))
 
 # --- Drawn into the way's Mesher (RoomWaysBuilder.shape()) -----------------------------------------------------------------------
 
 ## The opening of a way down and its rim, into `m`: the ring's well and stones (round_opening()), else the straight well and its kerb.
 ## `floored`: the well has a dark floor of its own (no stair model standing on its bottom).
 static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, lining_stuff: String, anchor: Dictionary, floored: bool) -> void:
-	if RoomWays.shell_cut(anchor):
+	if WayShape.shell_cut(anchor):
 		return
-	var cut: Rect2 = RoomWays.hole(anchor)
+	var cut: Rect2 = WayShape.hole(anchor)
 	if not round_opening(anchor):
 		m.lining(cut, lining_stuff, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), floored)
 		kerb(m, kind, material, cut)
@@ -213,7 +200,7 @@ static func well(m: RoomWaysBuilder.Mesher, cut: Rect2, outline: PackedVector2Ar
 		Vector3(cut.position.x, y, cut.end.y))
 
 ## The stones on a ring's rim, each eight corners (Mesher.hexa()): STONES_LEAST to STONES_MOST of mixed size, on the ring (REACH),
-## none in the gap toward the side one walks in from (-z, the way's mouth, RoomWays.mouth()).
+## none in the gap toward the side one walks in from (-z, the way's mouth, WayShape.mouth()).
 static func stones(outline: PackedVector2Array, tops: PackedFloat32Array, centre: Vector2, variant: int) -> Array[Array]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7919 + variant
@@ -251,14 +238,14 @@ static func stone(centre: Vector3, size: Vector3, turn: float, rng: RandomNumber
 ## The piece of a natural hole or climb (a knotted rope; the user's "rope hanging ... visibly going down"), into `m`: down, from a
 ## spike behind the opening's back edge over the rim into the dark; up, hanging out of the roof to a coil on the floor. `h` its reach.
 static func climbing_rope(m: RoomWaysBuilder.Mesher, anchor: Dictionary, up: bool, h: float) -> void:
-	var back: float = RoomWays.size_of(anchor).y / 2.0
+	var back: float = WayShape.size_of(anchor).y / 2.0
 	if up:
 		var z: float = back - 0.6
 		m.rope(Vector3(0.0, h - 0.05, z), Vector3(0.0, 0.2, z))
 		for i: int in range(3):
 			m.slab(Vector3(0.06 * (i - 1), 0.04 + i * 0.05, z - 0.12 + 0.06 * i), Vector3(0.34, 0.05, 0.3), "rope", 0.6 * i)
 		return
-	var cut: Rect2 = RoomWays.hole(anchor)
+	var cut: Rect2 = WayShape.hole(anchor)
 	var rim: float = cut.end.y
 	if round_opening(anchor):
 		for p: Vector2 in ring(cut, int(anchor.get(SEED, 0))):
@@ -273,36 +260,6 @@ static func climbing_rope(m: RoomWaysBuilder.Mesher, anchor: Dictionary, up: boo
 	var over := Vector3(0.0, lip + 0.06, rim - 0.04)
 	m.rope(tie, over)
 	m.rope(over, Vector3(0.0, -h + 0.4, rim - 0.3))
-
-## The arrow on the floor at the record's arrow point (RoomWays.mouth()), pointing at `target` (x, z of the way's frame: the opening,
-## or a way up's piece), into `m`.
-static func arrow(m: RoomWaysBuilder.Mesher, anchor: Dictionary, target: Vector2) -> void:
-	var mouth: Vector3 = RoomWays.mouth(anchor)
-	var from := Vector2(mouth.x, mouth.z)
-	var dir: Vector2 = (target - from).normalized() if (target - from).length() > 0.01 else Vector2(0.0, 1.0)
-	var side := Vector2(-dir.y, dir.x)
-	var y: float = float(anchor.get(ARROW_Y, 0.0)) + ARROW_LIFT
-	var tail: Vector2 = from - dir * ARROW_LENGTH * 0.5
-	var neck: Vector2 = from + dir * (ARROW_LENGTH * 0.5 - ARROW_HEAD * 0.75)
-	var tip: Vector2 = from + dir * ARROW_LENGTH * 0.5
-	var flat: Callable = func(p: Vector2, lift: float) -> Vector3:
-		return Vector3(p.x, y + lift, p.y)
-	var shaft: Array[Vector3] = []
-	var head: Array[Vector3] = []
-	for lift: float in [-0.015, 0.015]:
-		for p: Vector2 in [tail - side * ARROW_SHAFT / 2.0, neck - side * ARROW_SHAFT / 2.0, neck + side * ARROW_SHAFT / 2.0, tail + side * ARROW_SHAFT / 2.0]:
-			shaft.append(flat.call(p, lift))
-		for p: Vector2 in [neck - side * ARROW_HEAD / 2.0, tip - side * 0.01, tip + side * 0.01, neck + side * ARROW_HEAD / 2.0]:
-			head.append(flat.call(p, lift))
-	m.hexa(shaft, ARROW_STUFF)
-	m.hexa(head, ARROW_STUFF)
-
-## Where the arrow of way `direction` points (x, z of the way's frame): a way down's opening, a way up's piece.
-static func arrow_target(anchor: Dictionary, direction: String) -> Vector2:
-	if direction == "down":
-		return RoomWays.hole(anchor).get_center()
-	var stand: Vector2 = RoomWays.stand(anchor, direction)
-	return stand if stand != Vector2.ZERO else RoomWays.footprint(anchor).get_center()
 
 # --- On the land (GroundWayBuilder.mouth(), WayBuilder.throat()) ---------------------------------------------------------------
 

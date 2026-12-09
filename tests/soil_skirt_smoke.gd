@@ -3,40 +3,20 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The soil skirt under a floor's edge and the lower-ground rule of the pieces standing on its sides (R.3 P3,
-# docs/current/ground-and-ways.md, "Plates, edges and skirts"; SoilSkirt, MapRoomView.foot_ground()). FIX.79: the Small Hut (7730) stood over Base of a
-# Cliff's hillside with nothing under its floor's edge, the land's slit open to the sky.
-#
-# REWRITTEN 2026-10-18 (tests2): since ground part D (c7467767e, 2026-10-17) the surface owns every outdoor cell and a built floor's
-# plate meets the land at its sides by the bake's construction; soil skirts are hung only by a miniature drawn in the world
-# (SoilSkirt.wanted()). The skirts of world rooms, their colours and their closing of every step are gone, and with them those checks;
-# what is left is that none is hung, and the lower-ground rule of the walls.
-#
-#   ./run.sh --headless --script tests/soil_skirt_smoke.gd
-#
-# On a made-up map: a hut (7, INDOORS) at 20 whose one way out is south to a hillside (3); west of it, with no way between
-# them, a field (2) at 8, twelve under it; east of it a field (4) at 17, three under it; north of it nobody, the land at 6:
-#
-# - none of the four rooms, all of the world, hangs a soil skirt in its Ground (a miniature's rooms do).
-# The lower-ground rule of the hut's walls went with the game's own wall builders: its walls are the bake's (FEAT.67).
 
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 var failed: bool = false
 var scratch: Array[String] = []
 
 func _initialize() -> void: call_deferred("run")
 
-## The skirt's vertices of `view` in its Ground's frame, and its colours.
 static func skirt_arrays(view: MapRoomView) -> Array:
 	var skirt: MeshInstance3D = view.get_node_or_null("Ground/" + SoilSkirt.NAME) as MeshInstance3D
 	if skirt == null or skirt.mesh == null or skirt.mesh.get_surface_count() == 0:
 		return []
 	return skirt.mesh.surface_get_arrays(0)
 
-# The made-up map and its land, as tests/built_plinth_smoke.gd had them (a hut on a hillside, a field twelve under it west and
-# one three under it east; that test went with the plinths, height-field step 2b).
-## The land's height at a cell of the made-up world.
 static func land(x: int, y: int) -> float:
 	match Vector2i(x, y):
 		Vector2i(4, 5):
@@ -68,8 +48,8 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The overlay loads: " + overlay.error)
-	map.layout.apply_spaces(overlay.spaces())
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The overlay loads: " + overlay.error)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.set_land(map.layout, func(x: int, y: int) -> float: return land(x, y))
 
 	var window := MapWindow.new()
@@ -87,8 +67,6 @@ func run() -> void:
 	for room: String in ["7", "2", "3", "4"]:
 		check(window.views[room].get_node_or_null("Ground/" + SoilSkirt.NAME) == null,
 			"Room %s, a room of the world, hangs no soil skirt (only a miniature does; the surface is the ground)" % room)
-	# The lower-ground rule of the hut's walls went with the game's own wall builders (2026-11-11): its walls are the bake's (SideDraw,
-	# FEAT.67) and this made-up map has no bake.
 	window.queue_free()
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

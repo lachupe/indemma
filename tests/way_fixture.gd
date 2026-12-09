@@ -39,48 +39,6 @@ static func row_between(room_id: String, side: int, other: String, leaf: Diction
 			"b": {"room": other, "frame": "world", "dir": Grid.SIDES[back], "exit": true, "secret": secret and both, "cover": cover if both else null, "wall": "kit",
 				"window": {"at": [-out.x * 2.0, out.z * 2.0], "width": width, "height": height, "depth": depth}}}}
 
-## The row of the door record `door` (EdgeWays.door_on(), the record the bake's rows come from) on `side` of `view`: its leaf word and
-## material (and a secret's found leaf and cover), sized by `width` x `height`.
-static func row_of_door(view: MapRoomView, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4,
-		catalogue: MapCatalogue = null) -> Dictionary:
-	return row_door(view.id, side, other, door, width, height, catalogue)
-
-## The same for room `room_id`, no view needed; both faces secret where the record's way is.
-static func row_door(room_id: String, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4,
-		catalogue: MapCatalogue = null) -> Dictionary:
-	var leaf: Dictionary = {"kind": str(door.get("leaf", "plank")), "material": str(door.get("material", "timber")),
-			"found_leaf": str(door.get("found_leaf", "")), "found_material": str(door.get("found_material", "")), "cover": str(door.get("cover", "")),
-			"hinge": "a", "size": [width, height]}
-	# The leaf's look details from the one owner the bake's rows use (WaySides.leaf_details()): the edge here is made up, its wall wear the door's own.
-	var edge: Dictionary = {"a": room_id, "dir_a": Grid.SIDES[side], "kit_a": {"kit": str(door.get("kit", "")), "family": str(door.get("family", ""))}}
-	WaySides.leaf_details(leaf, door, edge, catalogue, {})
-	var secret: bool = bool(door.get("secret", false))
-	var row: Dictionary = row_between(room_id, side, other, leaf, secret, width, height, 0.6, true)
-	if secret:
-		var cover: Dictionary = {"of": "leaf" if str(door.get("leaf", "")) in ["growth", "thicket", "boulder", "rock", "branches", "burrow", "heap"] else "wall",
-				"kit": "", "look": "", "family": "", "walls": ""}
-		row["faces"]["a"]["cover"] = cover
-		row["faces"]["b"]["cover"] = cover
-	return row
-
-## Puts a row into `catalogue`'s "sides" for every door of its horizontal exits, made from the door records the rooms' words give (what the
-## bake does for the real map; a made-up map has none), so a built room draws its doors as WayObject does. Call before the rooms are built.
-static func inject(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	for id: String in catalogue.rooms:
-		var exits: Dictionary = catalogue.rooms[id].get("exits", {})
-		for side: int in range(4):
-			var direction: String = Grid.SIDES[side]
-			if not exits.has(direction) or not "DOOR" in (exits[direction] as Dictionary).get("flags", []):
-				continue
-			var outgoing: Array = (exits[direction] as Dictionary).get("outgoing", [])
-			var door: Dictionary = EdgeWays.door_on(catalogue, overlay, id, side)
-			if outgoing.is_empty() or door.is_empty() or not catalogue.rooms.has(str(outgoing[0])):
-				continue
-			var row: Dictionary = row_door(id, side, str(outgoing[0]), door, 1.4, 2.4, catalogue)
-			var back: String = "%s:%s|%s:%s" % [outgoing[0], Grid.SIDES[(side + 2) % 4], id, direction]
-			if not WayRecords.sides(catalogue).has(back):
-				WayRecords.sides(catalogue)[str(row["key"])] = row
-
 ## Hangs face a of `row` under `view` as hang_all() does (holder, ground, label, follow) and returns it. The look reads the row alone.
 static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: Dictionary, _overlay: MapOverlay = null) -> WayObject:
 	var way: WayObject = WayObject.make(row, "a")
@@ -92,8 +50,16 @@ static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: D
 	holder.add_child(way)
 	way.stand_on(Placement.view_ground(view))
 	way.labelled(view)
-	way.follow(catalogue, doors, catalogue.discovery)
+	way.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
 	return way
+
+static func way_on(view: MapRoomView, side: int, doors: Node) -> WayObject:
+	for way: WayObject in WayObject.of_view(view):
+		way.follow_doors(doors)
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == Grid.SIDES[side]:
+			return way
+	return null
 
 ## The pieces a way's leaf (or cover) draws: the meshes under WayLeaf (WayCover), the look's own children, not the plain board.
 static func pieces(way: WayObject, node_name: String = WayObject.LEAF_NODE) -> Array[MeshInstance3D]:
@@ -112,3 +78,13 @@ static func looked(way: WayObject) -> bool:
 		if Door.of(found) != null or found.has_meta("made") or found.has_meta("piece") or found.has_meta("growth_look"):
 			return true
 	return false
+
+static func leaf_as_baked(leaf: Dictionary, kit: String = "") -> Dictionary:
+	match str(leaf.get("kind", "")):
+		"kit":
+			var own: WallKits.Leaf = WallKits.leaf_of(kit, "")
+			leaf["per_face"] = {"a": {"model": {"kit": kit, "file": own.path, "size": [own.size.x, own.size.y, own.size.z], "pair": own.pair}} if own != null else {}}
+		"slab":
+			leaf["per_face"] = {"a": {"slab": {"kit": "", "family": ""}}}
+	leaf["scale"] = 1.0
+	return leaf

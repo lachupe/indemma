@@ -107,7 +107,7 @@ func _initialize() -> void:
 				if target == id or layout.space_of(target) != space:
 					continue
 				var jump: bool = plain and ExitLines.jump(layout, id, direction, target)
-				var way: Dictionary = {"to": SpaceNesting.key_of(layout, target), "jump": jump, "stub": jump and FarWays.leaves_storey(layout, id, target),
+				var way: Dictionary = {"to": SpaceRead.key_of(layout, target), "jump": jump, "stub": jump and FarWays.leaves_storey(layout, id, target),
 					"line": jump and not FarWays.leaves_storey(layout, id, target)}
 				if direction in MapLayout.VERTICAL:
 					way["stacked"] = WayRules.stacked(layout, id, target, direction)
@@ -116,7 +116,7 @@ func _initialize() -> void:
 				targets.append(way)
 			if not targets.is_empty():
 				exits[direction] = targets
-		rooms[SpaceNesting.key_of(layout, id)] = {
+		rooms[SpaceRead.key_of(layout, id)] = {
 			"id": id, "name": str(catalogue.rooms[id].get("name", "")), "terrain": catalogue.field(id, "terrain", ""),
 			"mm": catalogue.rooms[id]["map_position_enu"], "at": [centre.x, centre.y], "storey": layout.storey_of(id),
 			"size": [dims.x, dims.y], "elevation": layout.ground.raise_of(id),
@@ -131,8 +131,8 @@ func _initialize() -> void:
 		if warning.contains(str(space)):
 			warnings.append(warning)
 	var file := FileAccess.open(out, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"space": str(space), "front_room": SpaceNesting.key_of(layout, SpaceEntries.front_room(record)),
-		"front_to": SpaceNesting.key_of(layout, SpaceEntries.front_into(record)), "display": str(record.get("display", "")), "rooms": rooms,
+	file.store_string(JSON.stringify({"space": str(space), "front_room": SpaceRead.key_of(layout, SpaceSchema.front_room(record)),
+		"front_to": SpaceRead.key_of(layout, SpaceSchema.front_into(record)), "display": str(record.get("display", "")), "rooms": rooms,
 		"stale": stale, "warnings": warnings}, " "))
 	file.close()
 	print("space_dump: %s, %d rooms, %d stale, %d warnings -> %s" % [space, rooms.size(), stale.size(), warnings.size(), out])
@@ -143,12 +143,12 @@ func _initialize() -> void:
 func dump_all(catalogue: MapCatalogue, out: String, against: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	var spaces: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var said: Dictionary = {}
 		# The main way (`front`, FEAT.83 step 5): the room outside, its side or its stair, the room inside.
-		var front: Dictionary = {"front_room": SpaceEntries.front_room(record), "front_side": SpaceEntries.front_side(record),
-			"front_stair": SpaceEntries.front_stair(record), "front_into": SpaceEntries.front_into(record)}
+		var front: Dictionary = {"front_room": SpaceSchema.front_room(record), "front_side": SpaceSchema.front_side(record),
+			"front_stair": SpaceSchema.front_stair(record), "front_into": SpaceSchema.front_into(record)}
 		for field: String in ["parent", "display", "display_by", "icon", "icon_by", "kind", "front_room", "front_side", "front_stair",
 				"front_into", "door", "front_fit", "footprint_by", "scale", "fit", "front_level", "box", "fallbacks", "transform", "placement"]:
 			if front.has(field):
@@ -163,7 +163,7 @@ func dump_all(catalogue: MapCatalogue, out: String, against: String) -> int:
 			layout.dims_of(id), layout.realised(id)])
 	# Each space's Portals (MapLayout.portals_of()), the front first: key, look, at, size, facing and storey.
 	var portals: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		portals[str(id)] = told(layout.portals_of(id).map(func(portal: Dictionary) -> Array:
 			return [portal["key"], portal["look"], portal["at"], portal["size"], portal["facing"], portal["storey"]]))
 	var dump: Dictionary = {"spaces": spaces, "portals": portals, "rooms": rooms, "stale": told(layout.places.stale),
@@ -228,9 +228,9 @@ const WALK_SEED: int = 83
 func discovery_fixture(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var walked: int = fixture_walk(catalogue)
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var spaces: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		spaces[str(id)] = [policy.way_in_known(catalogue, id), policy.space_drawn(catalogue, id), policy.space_streamed(catalogue, id)]
 	var doors: Dictionary = {}
 	for room: String in layout.doors.side_door_rooms():
@@ -244,7 +244,7 @@ func discovery_fixture(catalogue: MapCatalogue) -> Dictionary:
 			var space := StringName(str((way_table[room][direction] as Dictionary)["space"]))
 			doors["%s|%s" % [room, direction]] = [str(space), policy.mapped(room), policy.space_drawn(catalogue, space)]
 	var cells: Dictionary = {}
-	for cell: Vector3i in SpaceNesting.footprints(layout, MapLayout.WORLD):
+	for cell: Vector3i in SpaceRead.footprints(layout, MapLayout.WORLD):
 		cells[str(cell)] = policy.building_drawn(catalogue, MapLayout.WORLD, cell)
 	for cell: Vector3i in layout.doors.side_cells_of(MapLayout.WORLD):
 		cells[str(cell)] = policy.building_drawn(catalogue, MapLayout.WORLD, cell)
@@ -257,17 +257,17 @@ func discovery_fixture(catalogue: MapCatalogue) -> Dictionary:
 func nodes_fixture(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	fixture_walk(catalogue)
-	var visited: Array = catalogue.discovery.visited.keys()
+	var visited: Array = DiscoveryPolicy.of(catalogue).visited.keys()
 	visited.sort()
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var wanted: Dictionary[StringName, bool] = {}
 	for room: Variant in visited:
 		for portal: Dictionary in layout.portals_from(str(room)):
 			wanted[StringName(portal["space"])] = true
 	# And a space entered by a way out only (no Portal; MapLayout.front_way()) from such a room.
-	for id: StringName in SpaceNesting.space_ids(layout):
-		if catalogue.discovery.visited.has(str(layout.front_way(id).get("room", ""))):
+	for id: StringName in SpaceRead.space_ids(layout):
+		if DiscoveryPolicy.of(catalogue).visited.has(str(layout.front_way(id).get("room", ""))):
 			wanted[id] = true
 	var ids: Array = wanted.keys()
 	ids.sort()
@@ -316,7 +316,7 @@ static func node_lines(made: LocalSpaceRoot) -> Array[String]:
 ## The discovery fixture's walk with Discovery mode on: from every WALK_EVERY-th room (by id), WALK_STEPS seeded steps, a
 ## secret door found where one is walked through. How many steps were taken.
 func fixture_walk(catalogue: MapCatalogue) -> int:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	policy.configure(catalogue, {}, true)
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort()
@@ -337,7 +337,7 @@ func fixture_walk(catalogue: MapCatalogue) -> int:
 			if ways.is_empty():
 				break
 			var way: Array = ways[random.randi_range(0, ways.size() - 1)]
-			if policy.secret_unknown(catalogue, at, str(way[0])):
+			if policy.way_unknown(catalogue, at, str(way[0])):
 				policy.learn(at, str(way[0]))
 			at = str(way[1])
 			policy.visit(at)
@@ -348,8 +348,8 @@ func fixture_walk(catalogue: MapCatalogue) -> int:
 func walker_fixture(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var crossings: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
-		for crossing: Array in SpaceNesting.crossings_of(layout, id):
+	for id: StringName in SpaceRead.space_ids(layout):
+		for crossing: Array in SpaceRead.crossings_of(layout, id):
 			for step: Array in [[str(crossing[0]), str(crossing[2])], [str(crossing[2]), str(crossing[0])]]:
 				var key: String = "%s>%s" % [step[0], step[1]]
 				if crossings.has(key):

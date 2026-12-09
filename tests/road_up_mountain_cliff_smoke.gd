@@ -108,7 +108,7 @@ func land_step(layout: MapLayout, upper: String, lower: String, what: String) ->
 	print("  %s: the land along the line %s" % [what, " ".join(line)])
 	# A room of water's floor is its water's level, and the land at its middle the bed the bake carved under it (the planes-and-faces
 	# stage since the release bake c0fc14bf, e9f1b888b: bake/planes_faces.py CHANNEL, WATER 1.6 deep): under the floor by up to BED.
-	var bed: float = BED if layout.terrain_of(lower) in GroundHeight.SWUM_TERRAINS else 0.0
+	var bed: float = BED if layout.terrain_of(lower) in DrawnGround.SWUM_TERRAINS else 0.0
 	var under: float = layout.ground.room_floor(lower) - samples[count]
 	check(absf(samples[0] - layout.ground.room_floor(upper)) <= ENDS and under >= -ENDS and under <= bed + ENDS,
 		"%s: the land is each room's floor at its middle, a river's bed up to %.1f under its water (%.2f against %.2f, %.2f against %.2f)" % [

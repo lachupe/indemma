@@ -58,7 +58,7 @@ func _init() -> void:
 				",".join(PackedStringArray(across.map(func(t: Variant) -> String: return str(t)))), str(target_across), str(back),
 				str(b.get("kind", "")), str(bool(b.get("opening", false))), str(bool(b.get("door", false))), str(bool(b.get("mouth", false))),
 				str(bool(b.get("named", false))), str(MapPresentation.edge_of_space(catalogue, id, side, layout)),
-				str(not SpaceNesting.inner_footprint(layout, id, side).is_empty() or not SpaceNesting.outer_portal(layout, id, side).is_empty()
+				str(not SpaceRead.inner_footprint(layout, id, side).is_empty() or not SpaceNesting.outer_portal(layout, id, side).is_empty()
 					or not layout.side_door(id, side).is_empty() or not str(layout.door_only(id, side)).is_empty()),
 				str(layout.realised(id)), str(MapPresentation.stray_way(catalogue, overlay, id, side, across, layout))])))
 	var file := FileAccess.open(out, FileAccess.WRITE)

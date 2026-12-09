@@ -66,13 +66,14 @@ func say(package: String, payload: Variant) -> void:
 
 ## The map's doors of the room the client may name, as SessionController.room_doors() collects them.
 func map_doors() -> Array:
-	# Discovery on, door names "found", nothing found: a hidden door is no door (MapDoorWord).
 	var map := MapCatalogue.new()
-	map.rooms["here"] = {"exits": exits}
-	map.discovery.enabled = true
+	map.index_room({"room_id": "1", "server_id": "", "name": "Here", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": exits})
+	BakedFixture.rooms(map)
+	check_eq(BakedFixture.ways(map), "", "the made-up room's edges are baked")
+	DiscoveryPolicy.of(map).enabled = true
 	var found: Array = []
-	for direction: String in MapDoorWord.offered_ways(map, "here", DiscoveryOptions.DOOR_NAMES_FOUND):
-		var word: String = MapDoorWord.word(map, "here", direction, DiscoveryOptions.DOOR_NAMES_FOUND)
+	for direction: String in MapDoorWord.offered_ways(map, "1", DiscoveryOptions.DOOR_NAMES_FOUND):
+		var word: String = MapDoorWord.word(map, "1", direction, DiscoveryOptions.DOOR_NAMES_FOUND)
 		found.append({"dir": direction, "name": "" if word == MapDoorWord.ANY_DOOR else word, "flags": []})
 	return found
 

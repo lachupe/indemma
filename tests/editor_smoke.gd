@@ -1,26 +1,6 @@
 # tier: parked
 extends "res://tests/test_support.gd"
 
-# Checks the overlay editor and the model under it:
-#
-# - every prop says why it is in the room -- seeded at random, from the room's words with the
-#   evidence, from a reading, by hand, or listed without a record -- and keeps saying so when a
-#   hand moves it, removes it or bakes the room;
-# - a hand's changes are written as changes -- `place`, `remove`, `hand` -- rather than as a new
-#   list that would claim every prop in the room for the hand;
-# - the room's places move: its ways up and down with the floor and the stairwell exclusion,
-#   the spots the player and a guildmaster stand on, the slots the rules place props into;
-# - undo and redo, and a save that writes only the edited file's own layer;
-# - a click and a drag on the 3D view select and move a prop;
-# - the overlay file watched on disk: a change made elsewhere taken up with nothing unsaved, told of
-#   once and answered by Keep mine or Reload from disk with changes unsaved, and the game's own save
-#   never taken for one;
-# - the Way dropdown (TODO 1.11): a kind picked for a way up is written by hand and shown, the words' own takes it off.
-#
-#   ./run.sh --headless --script tests/editor_smoke.gd
-#
-# Headless and self-contained: a small synthetic map, the shipped regions under a made-up
-# reading, and the explorer scene built around them. Nothing is drawn to a window.
 
 const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")
 
@@ -62,7 +42,7 @@ func item_in(items: Array[Dictionary], id: String) -> Dictionary:
 
 func first_of(items: Array[Dictionary], kind: String) -> String:
 	for item: Dictionary in items:
-		if RoomProps.kind_of(str(item["prop"])) == kind:
+		if PropNames.kind_of(str(item["prop"])) == kind:
 			return str(item["id"])
 	return ""
 
@@ -70,9 +50,6 @@ func near(a: Vector3, b: Vector3) -> bool:
 	return a.distance_to(b) < 0.02
 
 func run() -> void:
-	# Disabled 2026-11-17 (the user: "Retire the editor, retire its tests. For now just disable the tests. We will clean
-	# up and decide later"). The checks below stay until that clean-up; none of them runs.
-	# test_support fails a test in which no check ran, so the one check says what this is.
 	check(true, "editor_smoke is disabled: the room editor is being retired (the user, 2026-11-17)")
 	end_test(0)
 	return
@@ -80,8 +57,6 @@ func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
 	check_schema()
 	var map := MapCatalogue.new()
-	# A square in the Shire with a fountain, a street-lamp, a chest and herbs in its words, a way
-	# up, and neighbours on two sides.
 	add_room(map, "4", Vector3i(1, 1, 0), "FIELD", {"name": "Fountain Square", "loadflag": ["HERB"], "area": "the Shire",
 		"contents": "There is an old street-lamp on the border of the street.\nA wooden chest stands in the corner."})
 	add_room(map, "5", Vector3i(2, 1, 0), "FIELD", {"area": "the Shire"})
@@ -92,19 +67,12 @@ func run() -> void:
 	link(map, "4", "south", "7")
 	link(map, "7", "north", "4")
 	link(map, "4", "up", "9")
-	# The way up comes out on a storey of more than the one room: a lone room reached only from the
-	# square would be a perch (SpaceRules), squeezed into the square's cell with it and drawn there as
-	# a miniature, the square too.
 	add_room(map, "20", Vector3i(2, 1, 1), "FIELD")
 	link(map, "9", "east", "20")
 	link(map, "20", "west", "9")
-	# A hall with a way down.
 	add_room(map, "12", Vector3i(-2, 1, 0), "FIELD", {"name": "Guild Hall"})
 	add_room(map, "13", Vector3i(-2, 1, -1), "FIELD")
 	link(map, "12", "down", "13")
-	# A block of Shire fields close enough to room 4 to be built in detail whatever the window's
-	# radius happens to be tuned to. The region's accents fall in about one room in nine, so some
-	# of these have one.
 	for i: int in range(42):
 		add_room(map, str(200 + i), Vector3i(-5 + i % 14, 3 + i / 14, 0), "FIELD", {"area": "the Shire"})
 
@@ -114,10 +82,9 @@ func run() -> void:
 	write_json(user_file, {"schema": 2, "world": "mume", "rooms": {}})
 	var overlay := MapOverlay.new()
 	overlay.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(overlay, [MapOverlay.REGIONS, reading_file, user_file], map), overlay.error)
+	check(OverlayMerge.load_files(overlay, [MapOverlay.REGIONS, reading_file, user_file], map), overlay.error)
 	PropsLayerFixture.lay(overlay, map)
 
-	# Why each thing is in the room.
 	var items: Array[Dictionary] = overlay.room_items(map, "4")
 	var chest: String = first_of(items, "chest")
 	var well: String = first_of(items, "well")
@@ -148,7 +115,6 @@ func run() -> void:
 		baked_origin = baked_origin and entry is Dictionary and entry["origin"] == "words"
 	check(baked_origin, "A bake says each prop came from the words")
 
-	# A save writes only the edited file's own layer.
 	var probe_file: String = "user://editor-test-probe-%d.json" % OS.get_process_id()
 	scratch.append(probe_file)
 	overlay.set_room_entry("5", {"environment": "outdoor", "server_id": "1005"})
@@ -166,14 +132,6 @@ func run() -> void:
 	print("PASS: overlay editor, provenance, the room's places, undo, saving the edited layer" if not failed else "FAIL: overlay editor")
 	end_test(1 if failed else 0)
 
-## What `sdraw group` refuses (R4), on the real map given with --map and the shipped layers, writing nothing: a
-## miniature drawn turned, whose rooms would not stand where they are drawn; a miniature nested in another (Hobbiton's
-## Small Street, in the user's square space:mume:13574054 since 2026-10-02), whose outer one is grouped first; an
-## instance. Skipped without a map. The fit turns no miniature of the real map since TODO 1.18 (The Tube, keep:mume:6049569, the last it turned, stands unturned in the room its
-## anchor's storey has on level -1), so the turned one is a miniature turned by a hand's facing, in memory only: The Entrance
-## Hall (keep:mume:2508372), a keep of the world entered across a side. It was The Tube until FIX.60 (2026-10-05) made that
-## keep the dungeons of Tharbad, entered by its way down under The Cellar and drawn apart, which `sdraw group` rightly
-## refuses for that reason before any turn.
 func check_group_refusals() -> void:
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
@@ -192,15 +150,14 @@ func check_group_refusals() -> void:
 	var before: String = JSON.stringify(ops.overlay.data)
 	for case: Array in [[str(space_holding(ops.layout, "mume:8135276")), "is nested in the miniature hobbitonsquare"],
 			[str(space_holding(ops.layout, "mume:1424457")), "only a miniature's rooms stand in the frame round it"]]:
-		var chosen: GeometryOps.Selection = ops.run("sselect " + str(case[0]), GeometryOps.Selection.new()).selection
+		var chosen: EditSelection = ops.run("sselect " + str(case[0]), EditSelection.new()).selection
 		var result: GeometryOps.OpResult = ops.run("sdraw group", chosen)
 		check(not result.ok and str(case[1]) in result.message and GeometryOps.diff_empty(result.diff),
 			"sdraw group on %s is refused, saying it %s: %s" % [case[0], case[1], result.message])
 	check(JSON.stringify(ops.overlay.data) == before, "and nothing is written")
 
-## The real map laid out again from the overlay as it now stands (the rules' spaces from their cache), taken up.
 static func relayout_real(catalogue: MapCatalogue, ops: GeometryOps) -> void:
-	catalogue.layout.apply_spaces(ops.overlay.spaces(), SpaceRulesLoad.derive(catalogue, ops.overlay), ops.overlay.room_positions())
+	LayoutSpaces.apply_spaces(catalogue.layout, ops.overlay.spaces(), SpaceRulesLoad.derive(catalogue, ops.overlay), OverlayPositions.room_positions(ops.overlay))
 	ops.laid_out_again(catalogue.layout)
 
 func check_schema() -> void:
@@ -219,10 +176,8 @@ func check_schema() -> void:
 		"A listed prop may say where it came from")
 	check(OverlaySchema.item_name("list:archway:worked@south#2") == "archway:worked@south" and OverlaySchema.item_ordinal("list:archway:worked@south#2") == 2,
 		"An id's name keeps its look and side")
-	# The floor around a way down, at the default place (the north-west corner, since the ways stand in
-	# the far corners), is cut round the hole and nowhere else.
 	var legacy: Array[Rect2] = [Rect2(-8, -8, 1.1, 16), Rect2(-4.3, -8, 12.3, 16), Rect2(-6.9, -8, 2.6, 1.8), Rect2(-6.9, -2.8, 2.6, 10.8)]
-	var around: Array[Rect2] = MapTerrain.floor_around(RoomLayout.hole_rect(RoomLayout.EXITS["down"]))
+	var around: Array[Rect2] = MapTerrain.floor_around(RoomSpots.hole_rect(WayShape.EXITS["down"]))
 	var same_floor: bool = around.size() == legacy.size()
 	for i: int in range(mini(around.size(), legacy.size())):
 		same_floor = same_floor and around[i].position.is_equal_approx(legacy[i].position) and around[i].size.is_equal_approx(legacy[i].size)
@@ -240,9 +195,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	app.overlay_path = user_file
 	app.window.configure(map, overlay, "4")
 	app.navigator.confirm_room("4", true)
-	# The window's rooms are built over the next frames, by the clock: forty frames were enough until the map tier of
-	# 2026-10-04, where only the current room stood after them (the rest took 5.3 s headless), so the Shire room with an
-	# accent and the hall were not built. Wait for them, up to 30 s.
 	await frames(40)
 	var waited: int = Time.get_ticks_msec()
 	while (not app.window.pending.is_empty() or app.window.views.size() < app.window.desired.size()) and Time.get_ticks_msec() - waited < 30000:
@@ -252,8 +204,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	var editor: OverlayEditor = app.editor
 	editor.set_enabled(true)
 	check(editor.panel.visible and editor.selected_room() == "4", "Editing starts on the current room")
-	# The panel stands down the left-hand side, from the top (no menu bar since FEAT.59: the game menu is in the
-	# corner, clear of the panel) to over the log, and the world is framed in what it leaves free.
 	await frames(2)
 	var hud: Hud = app.hud
 	var panel_rect: Rect2 = editor.panel.get_rect()
@@ -267,7 +217,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	check(editor.panel.things.visible, "The editor column shows Things")
 	var room: MapRoomView = app.window.views["4"]
 	check(room.has_node("Props") and editor.holder_for("4", chest) != null, "The chest is built in the room")
-	# An accent is built as a prop of its own, which can be taken hold of like any other.
 	check(app.window.views.has(seeded_room), "The Shire room with an accent is built in detail: %s, the window holds %s" % [seeded_room, app.window.views.keys()])
 	if app.window.views.has(seeded_room):
 		var accent: Node3D = editor.holder_for(seeded_room, seeded)
@@ -276,8 +225,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 		if accent != null:
 			var tall: float = MapProps.extent_of(accent).size.y
 			check(tall <= PropLooks.ACCENT_HEIGHT.y + 0.05, "and stands no taller than %.2f: %.2f" % [PropLooks.ACCENT_HEIGHT.y, tall])
-			# It is scenery (2026-09-29): out of the way against a side, named as scenery, passed over by
-			# the mouse in play and taken hold of only in the editor.
 			var at: Vector3 = accent.position
 			check(maxf(absf(at.x), absf(at.z)) >= Grid.SIZE / 2 - 2.3 and RoomArea.plain().keeps_clear(Vector3(at.x, 0.0, at.z), 0.0),
 				"and stands against a side, out of the middle and the ways: %s" % str(at))
@@ -289,7 +236,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 			var editing: Dictionary = PropTooltip.pick(app.rig.camera, only, over, [], true)
 			check(in_play.is_empty() or in_play["holder"] != accent, "Play's pointer passes over it")
 			check(not editing.is_empty() and editing["holder"] == accent and PropTooltip.show_scenery, "The editor's takes hold of it")
-			# Where a hand puts one, it stays: nothing tucks it away again.
 			editor.place_item(seeded_room, seeded, {"at": [1.5, -1.0]}, "Place the accent")
 			var moved: Node3D = editor.holder_for(seeded_room, seeded)
 			check(moved != null and moved.position.distance_to(Vector3(1.5, moved.position.y, 1.0)) < 0.01,
@@ -300,7 +246,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 			"and a hand can take it out")
 		editor.undo()
 
-	# Moving a prop the words earned keeps it the words'.
 	var original: Vector3 = editor.holder_for("4", chest).position
 	editor.select("4", chest)
 	editor.place_item("4", chest, {"at": [2.5, 3.0], "facing": 90.0}, "Move the chest")
@@ -312,19 +257,16 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	var holder: Node3D = editor.holder_for("4", chest)
 	check(holder != null and near(holder.position, Vector3(2.5, 0.0, -3.0)) and is_equal_approx(Compass.bearing_of(holder.rotation.y), 90.0),
 		"The chest stands where it was put, facing east: " + (str(holder.position) if holder != null else "missing"))
-	# No hover says where a prop came from: that is the room's details' (ADR 0226 as the user amended it, 2026-12-03).
 	check(holder != null and not "by hand" in PropTooltip.describe(holder, "4", map, overlay)
 		and not "words" in PropTooltip.describe(holder, "4", map, overlay), "The hover names the chest, never why or who placed it: "
 		+ (PropTooltip.describe(holder, "4", map, overlay) if holder != null else "missing"))
 	check(editor.dirty, "An edit leaves unsaved changes")
 
-	# Undo and redo.
 	editor.undo()
 	check(not overlay.edits_room("4") and near(editor.holder_for("4", chest).position, original), "Undo puts the chest back where the rules had it")
 	editor.redo()
 	check(near(editor.holder_for("4", chest).position, Vector3(2.5, 0.0, -3.0)), "Redo moves it again")
 
-	# With everything pinned, moving one thing moves nothing else.
 	editor.pin_all("4")
 	var before: Dictionary = {}
 	for item: Dictionary in editor.items("4"):
@@ -342,7 +284,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 		still_words = still_words and (item["origin"] != "hand")
 	check(still_words, "Pinning everything claims nothing for the hand")
 
-	# Taking one out, and adding one by hand.
 	var herbs: String = first_of(editor.items("4"), "herbs")
 	check(not herbs.is_empty(), "The square grows herbs")
 	editor.select("4", herbs)
@@ -366,8 +307,7 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 		"Replacing a derived prop takes it out and puts the hand's in its place")
 	check(near(editor.holder_for("4", "hand:barrel#0").position, Vector3(2.5, 0.0, -2.0)), "The replacement stands where the chest stood")
 
-	# The room's places.
-	var unmoved: Vector3 = RoomLayout.point(app.window.views["4"].anchors["exit:up"])
+	var unmoved: Vector3 = WayShape.point(app.window.views["4"].anchors["exit:up"])
 	editor.place_item("4", "exit:up", {"at": [-4.0, 4.0], "facing": 90.0}, "Move the way up")
 	room = app.window.views["4"]
 	check(OverlayIO.same(room.anchors["exit:up"]["at"], [-4.0, 4.0]) and near(room.get_node("Ground/Ascent").position, Vector3(-4.0, 0.0, -4.0))
@@ -380,20 +320,18 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 		return
 	var hall: MapRoomView = app.window.views["12"]
 	var hole: Rect2 = RoomExits.stair_hole(hall)
-	# The opening is the one its kind of way cuts (RoomWays.hole), carried and turned with it.
-	var cut: Rect2 = RoomWays.hole(hall.anchors["exit:down"])
-	var cut_middle: Vector3 = RoomWays.in_room("down", hall.anchors["exit:down"], Vector3(cut.get_center().x, 0.0, cut.get_center().y))
+	var cut: Rect2 = WayShape.hole(hall.anchors["exit:down"])
+	var cut_middle: Vector3 = WayShape.in_room("down", hall.anchors["exit:down"], Vector3(cut.get_center().x, 0.0, cut.get_center().y))
 	check(is_equal_approx(float(hall.anchors["exit:down"]["facing"]), 90.0) and hole.get_center().is_equal_approx(Vector2(cut_middle.x, cut_middle.z))
 		and hole.size.is_equal_approx(Vector2(cut.size.y, cut.size.x)), "A way down turns in quarters, and its opening goes with it: " + str(hole))
 	var covered: bool = false
 	for piece: Rect2 in MapTerrain.floor_around(hole):
 		covered = covered or piece.has_point(hole.get_center())
 	check(not covered, "The floor is open where the way down now is")
-	# The Way dropdown (TODO 1.11): a kind picked writes the room's `ways` by hand, the words' own takes it off.
 	editor.select("4", "exit:up")
 	await frames(2)
 	var choice: OptionButton = editor.panel.way_choice
-	check(editor.panel.way_row.visible and choice.item_count == RoomWays.KINDS.size() + 1 and choice.selected == 0,
+	check(editor.panel.way_row.visible and choice.item_count == WayShape.KINDS.size() + 1 and choice.selected == 0,
 		"The way up offers the words' own kind and every kind, the words' chosen: %d items, %d" % [choice.item_count, choice.selected])
 	var ladder: int = -1
 	for index: int in range(choice.item_count):
@@ -411,7 +349,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	editor.place_item("4", "spot:player", {"at": [3.0, 0.0]}, "Move the player's spot")
 	check(near(app.actor.position, app.window.center("4") + Vector3(3.0, 0.0, 0.0)), "The player stands on the player's spot: " + str(app.actor.position))
 	editor.place_item("4", "spot:guildmaster", {"at": [-5.0, 5.0], "facing": 180.0}, "Set the guildmaster's spot")
-	# FEAT.125: examined, so that no dot follows a name in the room panel (examine_marks_smoke has the dot).
 	for who: String in ["guildmaster", "hobbit"]:
 		app.mob_db.record_examined(who, "examine " + who, who, "Nothing special.")
 	app.room_chars.apply_set([{"id": 77, "name": "the guildmaster", "type": "npc", "desc": "The guildmaster is standing here, watching you."}, {"id": 78, "name": "a hobbit", "type": "npc"}])
@@ -430,7 +367,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 		found_slot = found_slot or near(candidate["position"], Vector3(-1.0, 0.0, -3.0))
 	check(found_slot, "The rules offer the moved slot to a landmark")
 
-	# Saving, and reading it back.
 	check(app.document.save_overlay(user_file) and not editor.dirty, "Saving clears the unsaved mark")
 	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(user_file))
 	var square: Dictionary = written["rooms"].get("mume:1004", {})
@@ -439,7 +375,7 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 		"The file holds the hand's changes and none of the reading's: " + str(square.keys()))
 	var again := MapOverlay.new()
 	again.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(again, [MapOverlay.REGIONS, reading_file, user_file], map), again.error)
+	check(OverlayMerge.load_files(again, [MapOverlay.REGIONS, reading_file, user_file], map), again.error)
 	PropsLayerFixture.lay(again, map)
 	var live: Array[Dictionary] = overlay.room_items(map, "4")
 	var reread: Array[Dictionary] = again.room_items(map, "4")
@@ -449,7 +385,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 			and OverlayIO.same(live[i].get("at", []), reread[i].get("at", []))
 	check(alike, "The saved file reads back to the same room")
 
-	# Unsaved changes are asked about before they are lost.
 	editor.place_item("4", "hand:bench#0", {"at": [-1.5, -5.0], "facing": 0.0}, "Move the bench")
 	var ran: Array[bool] = [false]
 	editor.confirm_discard(func() -> void: ran[0] = true, "test")
@@ -460,13 +395,10 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	editor.discard_dialog.hide()
 	check(ran[0] and not editor.dirty, "and discarded only when that is confirmed")
 
-	# Resetting the room.
 	editor.reset_room("4")
 	check(not overlay.edits_room("4") and item_in(editor.items("4"), "hand:bench#0").is_empty()
 		and not item_in(editor.items("4"), chest).is_empty(), "Reset returns the room to what the layers under the file say")
 
-	# Keeping the room's props writes them as the room's own list, and what a hand did to them
-	# goes along: a move beside its prop, a removal as a prop left out, and the words as evidence.
 	var lamp: String = first_of(editor.items("4"), "lamp")
 	var weeds: String = first_of(editor.items("4"), "herbs")
 	editor.place_item("4", lamp, {"at": [1.0, -6.0], "facing": 0.0}, "Move the lamp")
@@ -496,8 +428,6 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	await process_frame
 	app = null
 
-## A saved overlay has a line for each thing in it, so that moving one prop changes one line,
-## and it reads back to exactly what was saved.
 func check_file_layout(editor: OverlayEditor, map: MapCatalogue, overlay: MapOverlay, user_file: String) -> void:
 	var chest: String = first_of(editor.items("4"), "chest")
 	editor.place_item("4", chest, {"at": [2.5, 3.0], "facing": 90.0}, "Move the chest")
@@ -520,20 +450,16 @@ func check_file_layout(editor: OverlayEditor, map: MapCatalogue, overlay: MapOve
 			differing += 1
 	check(first.size() == second.size() and differing == 1, "Moving one prop changes one line of the file, not %d" % differing)
 	var reread: Variant = JSON.parse_string(FileAccess.get_file_as_string(user_file))
-	# Written in overlay schema 4 (FEAT.83 step 6, OverlayIO.saved()).
 	check(reread is Dictionary and OverlayIO.same(reread, OverlayIO.saved(overlay)["file"]) and int(reread.get("schema", 0)) == OverlaySchema.SCHEMA,
 		"The file reads back to exactly what was saved, in schema 4")
 	check(FileAccess.get_file_as_string(user_file) == OverlayIO.layout(OverlayIO.saved(overlay)["file"]), "Saving twice writes the same file")
 	editor.reset_room("4")
 
-## A change made to one of the words' props that the words now give to something else is caught,
-## not applied to it, and can be dropped or kept on what the id names now.
 func check_fingerprints(editor: OverlayEditor, map: MapCatalogue, overlay: MapOverlay, chest: String) -> void:
 	editor.place_item("4", chest, {"at": [2.5, 3.0], "facing": 90.0}, "Move the chest")
 	var entry: Dictionary = overlay.room_entry("4")
 	check((entry.get("fingerprints", {}) as Dictionary).has(chest), "A change to one of the words' props records what it was made to")
 	check(overlay.stale_edits(map, "4").is_empty(), "and still matches it")
-	# The layer is baked again and holds another chest first: the chest the first chest now is was read from other words.
 	var layer: Array = (overlay.data["rooms"]["4"]["baked_props"] as Array).duplicate(true)
 	var changed: Array = layer.duplicate(true)
 	changed.push_front({"prop": "chest", "origin": "words", "builder": "props", "evidence": "contents: an iron-bound chest sits by the wall"})
@@ -548,8 +474,7 @@ func check_fingerprints(editor: OverlayEditor, map: MapCatalogue, overlay: MapOv
 	editor.adopt_stale("4")
 	check(overlay.stale_edits(map, "4").is_empty() and bool(item_in(overlay.room_items(map, "4"), chest)["by_hand"]),
 		"Keeping it applies it to the chest the id names now")
-	# Now the layer stops holding a chest at all.
-	overlay.data["rooms"]["4"]["baked_props"] = layer.filter(func(item: Dictionary) -> bool: return RoomProps.kind_of(str(item["prop"])) != "chest")
+	overlay.data["rooms"]["4"]["baked_props"] = layer.filter(func(item: Dictionary) -> bool: return PropNames.kind_of(str(item["prop"])) != "chest")
 	overlay.forget_resolved()
 	stale = overlay.stale_edits(map, "4")
 	check(stale.size() == 1 and stale[0]["state"] == "missing", "A change whose id names nothing is caught too: " + str(stale))
@@ -562,8 +487,6 @@ func check_fingerprints(editor: OverlayEditor, map: MapCatalogue, overlay: MapOv
 	var square: Array[String] = ["4"]
 	app.window.rebuild_rooms(square)
 
-## Unsaved changes are written to a recovery file shortly after they are made, offered back when
-## the same overlay is opened again, and gone once they are saved.
 func check_recovery(editor: OverlayEditor, overlay: MapOverlay, user_file: String, chest: String) -> void:
 	var recovery: String = "user://editor-test-recovery-%d.json" % OS.get_process_id()
 	scratch.append(recovery)
@@ -575,7 +498,6 @@ func check_recovery(editor: OverlayEditor, overlay: MapOverlay, user_file: Strin
 	var info: Dictionary = editor.recovery_info()
 	check(FileAccess.file_exists(recovery) and str(info.get("overlay", "")) == user_file,
 		"An unsaved change is written to the recovery file, with the overlay it was made to")
-	# The explorer goes away with the change unsaved, and the same overlay is opened again.
 	app.document.load_overlay(user_file)
 	check(not (app.overlay.room_entry("4").get("place", {}) as Dictionary).has(chest), "Opening the file again has only what was saved")
 	check(editor.recovery_dialog.visible, "and offers the unsaved changes back")
@@ -586,7 +508,6 @@ func check_recovery(editor: OverlayEditor, overlay: MapOverlay, user_file: Strin
 		and OverlayIO.same((app.overlay.room_entry("4").get("place", {}) as Dictionary).get(chest, {}).get("at", []), [-3.0, 2.0]),
 		"Restoring them brings the change back, still unsaved")
 	check(app.document.save_overlay(user_file) and not FileAccess.file_exists(recovery), "Saving them clears the recovery file")
-	# Later puts them aside, so that the next change made in this session is not written over them.
 	editor.place_item("4", chest, {"at": [-3.5, 2.0], "facing": 45.0}, "Move the chest")
 	await frames(3)
 	app.document.load_overlay(user_file)
@@ -611,10 +532,7 @@ func check_recovery(editor: OverlayEditor, overlay: MapOverlay, user_file: Strin
 	app.document.save_overlay(user_file)
 	editor.recovery_path = ""
 
-## A click on a prop selects it, and a drag moves it and writes the move.
 func check_pointer(editor: OverlayEditor) -> void:
-	# The overlay was loaded again from its file by now, over the real shipped layers, which know nothing of this synthetic map:
-	# its props layer is laid again (the word rules' answer for these rooms, as a bake would hold it).
 	PropsLayerFixture.lay(app.overlay, app.catalogue)
 	var everywhere: Array[String] = []
 	everywhere.assign(app.catalogue.rooms.keys())
@@ -661,8 +579,6 @@ func check_pointer(editor: OverlayEditor) -> void:
 		"A drag moves the prop and writes where it now stands")
 	check(placed.has("spot:player"), "The room's places are still there")
 
-	# Several places share the middle of the room; clicking there again takes the next of them,
-	# and comes back round.
 	editor.select("4")
 	var middle: Vector2 = app.rig.camera.unproject_position(app.window.center("4"))
 	var taken: Array[String] = []
@@ -671,10 +587,9 @@ func check_pointer(editor: OverlayEditor) -> void:
 		push_button(middle, false)
 		await frames(1)
 		taken.append(editor.selected_item())
-	check(RoomLayout.is_place(taken[0]) and taken[1] != taken[0] and taken[2] != taken[1] and taken[4] == taken[0],
+	check(RoomSpots.is_place(taken[0]) and taken[1] != taken[0] and taken[2] != taken[1] and taken[4] == taken[0],
 		"Clicking one point again takes the next thing there, round and back: " + str(taken))
 
-	# The room menu gains the editor's items while editing, and loses them again after.
 	var floor_point: Vector2 = app.rig.camera.unproject_position(app.window.center("4") + Vector3(-3.0, 0.0, 3.0))
 	app.room_menu.show_room_context(floor_point)
 	var labels: Array[String] = []
@@ -685,7 +600,6 @@ func check_pointer(editor: OverlayEditor) -> void:
 	app.room_menu.on_context_item(OverlayEditor.ITEM_ADD_HERE)
 	check(str(editor.add_target.get("room", "")) == "4" and absf(float(editor.add_target["at"][0]) + 3.0) < 0.05
 		and absf(float(editor.add_target["at"][1]) + 3.0) < 0.05, "Add a prop here marks the point under the pointer: " + str(editor.add_target))
-	# Typing a number into one of the panel's fields keeps the keypad for digits.
 	var line: LineEdit = editor.panel.east.get_line_edit()
 	line.grab_focus()
 	line.edit()
@@ -695,7 +609,6 @@ func check_pointer(editor: OverlayEditor) -> void:
 	push_key(KEY_ESCAPE)
 	await frames(1)
 	check(not editor.editing_text(), "Escape leaves the field")
-	# The editor's key is a developer's: dead until the Developer menu is on the bar.
 	push_key(KEY_E, true, true)
 	await frames(1)
 	check(editor.enabled, "Ctrl+Shift+E does nothing while the Developer menu is off")
@@ -710,7 +623,6 @@ func check_pointer(editor: OverlayEditor) -> void:
 	check(app.room_context.item_count == 2, "Outside editing the room menu is the explorer's own again")
 	app.room_context.hide()
 
-## Whether the overlay differs from `before` (JSON) in no room's entry but `room`'s.
 func only_room_changed(before: String, room: String) -> bool:
 	var was: Dictionary = JSON.parse_string(before)
 	var now: Dictionary = JSON.parse_string(JSON.stringify(app.overlay.data))
@@ -722,11 +634,7 @@ static func overlay_position(overlay: MapOverlay, room: String) -> Dictionary:
 	var position: Variant = overlay.room_entry(room).get("position")
 	return position if position is Dictionary else {}
 
-## The open overlay file, looked at while the explorer runs: changed on disk with nothing unsaved it is
-## taken up at once; with changes unsaved it is told of once, and Keep mine or Reload from disk answers it;
-## the explorer's own save is never taken for a change.
 func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
-	# Looked at every frame here, rather than once a second.
 	app.document.overlay_watch_seconds = 0.0
 	app.document.overlay_watch_due = 0.0
 	check(app.document.save_overlay(user_file) and not editor.dirty, "Saved, nothing is unsaved")
@@ -740,7 +648,6 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 	await frames(4)
 	check(app.overlay.room_entry("7").get("environment") == "interior" and "Overlay reloaded from disk." in "\n".join(app.console.all_lines().slice(before))
 		and not editor.dirty, "Changed on disk with nothing unsaved, the file is taken up: %s" % app.overlay.room_entry("7"))
-	# With changes unsaved it is told of once, and not taken up.
 	editor.place_item("4", "spot:player", {"at": [2.0, 0.0]}, "Move the player's spot")
 	check(editor.dirty, "A change leaves the overlay unsaved")
 	before = app.console.all_lines().size()
@@ -756,7 +663,6 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 		"Keep mine keeps the changes here and hides the answers")
 	await frames(3)
 	check("\n".join(app.console.all_lines().slice(before)).count("changed on disk") == 1, "and the change it kept is not told of again")
-	# Reload from disk asks first, and then takes the file up in place of the changes here.
 	rooms["mume:1007"] = {"environment": "interior", "note": "written elsewhere", "server_id": "1007"}
 	AtomicFile.write_text(user_file, OverlayIO.layout(data))
 	await frames(4)
@@ -767,7 +673,6 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 	editor.discard_dialog.hide()
 	check(app.overlay.room_entry("7").get("note") == "written elsewhere" and not editor.dirty and app.document.disk_changed.is_empty() and not editor.panel.disk_row.visible,
 		"and then takes the file up as it is on disk: %s" % app.overlay.room_entry("7"))
-	# The explorer's own save is not taken for a change.
 	editor.place_item("4", "spot:player", {"at": [1.5, 0.0]}, "Move the player's spot")
 	before = app.console.all_lines().size()
 	check(app.document.save_overlay(user_file), "The explorer saves")
@@ -775,8 +680,6 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 	var after_save: String = "\n".join(app.console.all_lines().slice(before))
 	check(not "reloaded from disk" in after_save and not "changed on disk" in after_save and app.document.disk_changed.is_empty(),
 		"and its own save is not taken for a change made elsewhere: " + after_save)
-	# A save never writes over a file changed on disk that the watch has not looked at yet (the user, 2026-09-30:
-	# "do not overwrite newer file"): the file stays, the game's version goes beside it, and it is told of once.
 	app.document.overlay_watch_seconds = 3600.0
 	app.document.overlay_watch_due = 3600.0
 	data = JSON.parse_string(FileAccess.get_file_as_string(user_file))
@@ -798,7 +701,6 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 	check(refused and FileAccess.get_md5(user_file) == newer and beside_holds and editor.dirty and not app.document.disk_changed.is_empty()
 		and told.count("changed on disk") == 1,
 		"A save over a file changed on disk keeps the file, writes the game's version beside it and says so: %s %s" % [beside_files, told])
-	# Keep mine is the user's word to write over it.
 	app.document.keep_unsaved_overlay()
 	check(app.document.save_overlay(user_file) and FileAccess.get_md5(user_file) != newer and not editor.dirty,
 		"After Keep mine the save writes over the file")

@@ -17,6 +17,9 @@ var shots: ShotVoices = null
 var fights: FightSounds = null
 var notes: NotifySounds = null
 var spells: SpellSounds = null
+var steps: StepSounds = null
+var acoustics: RoomAcoustics = null
+var ui: UiSounds = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -57,11 +60,20 @@ func bind_contexts(contexts: Contexts) -> void:
 		add_child(notes)
 		spells = SpellSounds.new(shots)
 		add_child(spells)
+		steps = StepSounds.new(shots, contexts)
+		add_child(steps)
+		acoustics = RoomAcoustics.new(contexts)
+		add_child(acoustics)
+		ui = UiSounds.new(shots)
+		add_child(ui)
 		spells.actor = func() -> EntityView: return contexts.ui.combat.actor if contexts.ui.combat != null else null
 	fights.bind(contexts.ui.combat, contexts.session.vitals)
 	spells.bind(contexts.ui.combat.fx if contexts.ui.combat != null else null)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
+		ui.watch(contexts.ui.hud, HudStyle.WINDOW_GROUP)
+		if not contexts.ui.hud.notices.alerted.is_connected(ui.alerted):
+			contexts.ui.hud.notices.alerted.connect(ui.alerted)
 
 func _enter_tree() -> void:
 	make_buses()
@@ -95,11 +107,20 @@ static func make_buses() -> void:
 		AudioServer.set_bus_name(index, bus)
 		AudioServer.set_bus_send(index, SoundMix.MASTER)
 	make_muffled()
+	make_echo()
 	var master: int = AudioServer.get_bus_index(SoundMix.MASTER)
 	for at: int in AudioServer.get_bus_effect_count(master):
 		if AudioServer.get_bus_effect(master, at) is AudioEffectHardLimiter:
 			return
 	AudioServer.add_bus_effect(master, AudioEffectHardLimiter.new())
+
+static func make_echo() -> void:
+	if RoomAcoustics.effect() != null:
+		return
+	var echo := AudioEffectReverb.new()
+	echo.dry = 1.0
+	echo.wet = 0.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index(SoundMix.WORLD), echo)
 
 static func make_muffled() -> void:
 	if AudioServer.get_bus_index(SoundMix.MUFFLED) >= 0:
@@ -149,3 +170,5 @@ func forget() -> void:
 		shots.stop_all()
 		fights.forget()
 		spells.forget()
+		steps.forget()
+		acoustics.forget()
