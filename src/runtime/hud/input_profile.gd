@@ -73,7 +73,7 @@ func read_text(text: String, source: String = "") -> PackedStringArray:
 		var line: String = raw.strip_edges()
 		if is_comment(line):
 			continue
-		var why: String = take_line(line)
+		var why: String = read_line(line)
 		if not why.is_empty():
 			errors.append("%s:%d: %s" % [source, number, why])
 		elif taken_key.begins_with("include|"):
@@ -83,7 +83,7 @@ func read_text(text: String, source: String = "") -> PackedStringArray:
 			lines[taken_key] = number
 	return errors
 
-func take_line(line: String) -> String:
+func read_line(line: String) -> String:
 	taken_key = ""
 	return include(line) if line.begins_with("#include ") or line == "#include" else define(line)
 
@@ -170,7 +170,7 @@ func keys() -> PackedStringArray:
 		out.append("action|" + key)
 	return out
 
-func _held(key: String) -> Dictionary:
+func held(key: String) -> Dictionary:
 	match key.get_slice("|", 0):
 		"include": return includes
 		"alias": return aliases
@@ -182,7 +182,7 @@ func _held(key: String) -> Dictionary:
 	return {}
 
 func has_line(key: String) -> bool:
-	return _held(key).has(key.substr(key.find("|") + 1))
+	return held(key).has(key.substr(key.find("|") + 1))
 
 func line_of(key: String) -> String:
 	var id: String = key.substr(key.find("|") + 1)
@@ -224,7 +224,7 @@ func only(wanted: PackedStringArray) -> InputProfile:
 		if not has_line(key):
 			continue
 		var id: String = key.substr(key.find("|") + 1)
-		made._held(key)[id] = _held(key)[id]
+		made.held(key)[id] = held(key)[id]
 		if key.begins_with("button|") and button_icons.has(id):
 			made.button_icons[id] = button_icons[id]
 	return made if not made.keys().is_empty() else null
@@ -240,7 +240,7 @@ func written_over(text: String) -> String:
 		var line: String = rows[n].strip_edges()
 		var scratch := InputProfile.new()
 		var key: String = ""
-		if not is_comment(line) and scratch.take_line(line).is_empty():
+		if not is_comment(line) and scratch.read_line(line).is_empty():
 			key = scratch.taken_key
 			last[key] = n
 		row_keys.append(key)
@@ -318,7 +318,7 @@ static func only_kinds(text: String, kinds: Array[String]) -> String:
 	for raw: String in text.split("\n"):
 		var line: String = raw.strip_edges()
 		var scratch := InputProfile.new()
-		if is_comment(line) or not scratch.take_line(line).is_empty():
+		if is_comment(line) or not scratch.read_line(line).is_empty():
 			out.append(raw)
 		elif scratch.taken_key == "include|" + ConfigTree.CORE:
 			continue

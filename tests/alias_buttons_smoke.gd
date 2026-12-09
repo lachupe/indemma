@@ -109,7 +109,7 @@ func run() -> void:
 	row.choose(AliasButtons.MOVE_LEFT)
 	await settle()
 	var engine: CommandEngine = app.commands.engine
-	check(labels(row) == ["Peek", "Flee"] and engine.core.buttons.keys() == ["Flee", "Peek"] and FileAccess.file_exists(ROOT.path_join("buttons-bn.txt")),
+	check(labels(row) == ["Peek", "Flee"] and engine.core.buttons.keys() == ["Flee", "Peek"] and FileAccess.file_exists(ConfigTree.character_path(ROOT, "Bn")),
 		"a change on the row while Bn plays goes to Bn's own set, a copy of the Core's: %s, core %s" % [labels(row), engine.core.buttons.keys()])
 	typed("#button -char Kick=kick")
 	row.open_menu("Kick")

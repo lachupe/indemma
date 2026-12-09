@@ -264,7 +264,7 @@ func in_game() -> void:
 	check(not walked.is_empty(), "W walks on its press, before any release: %s" % [walked])
 	app.console.submit("#bind W+E=say combo")
 	await settle()
-	check(FileAccess.get_file_as_string(ROOT.path_join("bindings.txt")).contains("#bind W+E=say combo"), "the combo is kept in the Core profile's bindings.txt")
+	check(FileAccess.get_file_as_string(ConfigTree.core_path(ROOT)).contains("#bind W+E=say combo"), "the combo is kept in the core file")
 	link.sent.clear()
 	await send(down("W"))
 	check(link.sent.is_empty(), "with W+E bound, W waits: %s" % [link.sent])

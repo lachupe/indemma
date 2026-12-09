@@ -14,8 +14,6 @@ const MIRROR_HEADER: String = "# A copy of what this release ships, here to read
 var root: String = ""
 var notices: PackedStringArray = []
 
-static var _system: Array[InputProfile] = []
-
 func _init(user_root: String = "") -> void:
 	root = user_root
 
@@ -60,21 +58,20 @@ static func files_under(base: String, inside: String = "") -> PackedStringArray:
 	return out
 
 static func system() -> Array[InputProfile]:
-	if _system.is_empty():
-		var layer := InputProfile.new()
-		layer.name = "system"
-		layer.path = SYSTEM
-		var names: PackedStringArray = DirAccess.get_files_at(SYSTEM)
-		names.sort()
-		for name: String in names:
-			if name.ends_with(".txt"):
-				for line: String in layer.read_text(FileAccess.get_file_as_string(SYSTEM.path_join(name)), name):
-					push_warning("%s: %s" % [SYSTEM, line])
-		var shipped := ConfigTree.new()
-		_system = shipped._lay(layer, null, [], {})
-		for line: String in shipped.notices:
-			push_warning("shipped config: " + line)
-	return _system
+	var layer := InputProfile.new()
+	layer.name = "system"
+	layer.path = SYSTEM
+	var names: PackedStringArray = DirAccess.get_files_at(SYSTEM)
+	names.sort()
+	for name: String in names:
+		if name.ends_with(".txt"):
+			for line: String in layer.read_text(FileAccess.get_file_as_string(SYSTEM.path_join(name)), name):
+				push_warning("%s: %s" % [SYSTEM, line])
+	var shipped := ConfigTree.new()
+	var out: Array[InputProfile] = shipped.nested(layer, null, [], {})
+	for line: String in shipped.notices:
+		push_warning("shipped config: " + line)
+	return out
 
 func read_core() -> InputProfile:
 	var layer := InputProfile.new()
@@ -104,9 +101,9 @@ func laid(core: InputProfile, character: InputProfile) -> Array[InputProfile]:
 		if layer.name.begins_with("include:"):
 			seen[layer.name.trim_prefix("include:")] = true
 	var top: InputProfile = core if character == null or character.character.is_empty() else character
-	return _lay(top, core, [], seen)
+	return nested(top, core, [], seen)
 
-func _lay(file: InputProfile, core: InputProfile, chain: Array[String], seen: Dictionary[String, bool]) -> Array[InputProfile]:
+func nested(file: InputProfile, core: InputProfile, chain: Array[String], seen: Dictionary[String, bool]) -> Array[InputProfile]:
 	var out: Array[InputProfile] = []
 	var over: Array[InputProfile] = []
 	var names: Array = file.includes.keys()
@@ -122,7 +119,7 @@ func _lay(file: InputProfile, core: InputProfile, chain: Array[String], seen: Di
 		var deeper: Array[String] = chain.duplicate()
 		deeper.append(name)
 		var before: PackedStringArray = file.keys_before(file.includes[name])
-		for layer: InputProfile in _lay(made, core, deeper, seen):
+		for layer: InputProfile in nested(made, core, deeper, seen):
 			out.append(layer)
 			var wins: InputProfile = layer.only(before)
 			if wins != null:
