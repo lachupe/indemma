@@ -260,8 +260,7 @@ def kept_seats(place, storey):
     return out
 
 
-COLLAR = 2.0      # units of floor (or ceiling) round a way's opening up or down: the hollow holds the opening and this much more, so no
-                  # wall stands at its edge and the cut edge is a ring of its own, never a seam with the wall's foot (MAPEDIT.1404)
+COLLAR = 2.0
 
 
 def collars(place, storey):
@@ -274,6 +273,33 @@ def collars(place, storey):
     return [(x0 - grow, y0 - grow, x1 + grow, y1 + grow)
             for direction, boxes in (("down", ways.shaft_boxes(place, storey)), ("up", ways.up_boxes(place, storey)))
             for k, (x0, y0, x1, y1) in boxes if (k, direction) in seated]
+
+
+NECK_PAST = 0.5
+
+
+def necks(place, storey):
+    """[(side (x0, y0, x1, y1), window (x0, y0, x1, y1), half)] in plan units: the rock the shell closes along the side of a shell room on
+    `storey` that a level way leaves through a framed window (way_records.framed_windows(): a door, a gate, an arch), `half` its band's
+    half thickness (the window's depth, at least RIB_HALF), open only over the window (MAPEDIT.1405: an arch 2.7 wide stood loose in a
+    hollow 7.6 wide). A way into a built room is not one: the room's own kit and the shell's jambs close that side (closing_rows())."""
+    out = []
+    for k, side, window, far in getattr(place, "windows", []):
+        r = place.rooms.get(k)
+        if r is None or r.storey != storey or side not in R.STEP or into_built(place, k, far) is not None:
+            continue
+        (cx, cy), (hx, hy) = r.centre, r.half
+        dx, dy = R.STEP[side]
+        wx, wy = r.way_frame.in_plan(window.get("at") or (0.0, 0.0))
+        w = r.way_frame.shape(float(window["width"])) / 2.0
+        half = max(float(window.get("depth") or 0.0) / 2.0, RIB_HALF)
+        if dx:
+            x = cx + dx * hx
+            out.append(((x, cy - hy, x, cy + hy), (x - half - NECK_PAST, wy - w, x + half + NECK_PAST, wy + w), half))
+        else:
+            y = cy + dy * hy
+            out.append(((cx - hx, y, cx + hx, y), (wx - w, y - half - NECK_PAST, wx + w, y + half + NECK_PAST), half))
+    return out
 
 
 def collar_field(px, py, box):
@@ -343,7 +369,9 @@ class StoreyField:
         self.lines += [mouth_line(r, d) for r, d, _o in self.mouths]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
+        self.necks = necks(place, storey)
         self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
+        self.prepared += [side for side, _window, _half in self.necks]
         self.secret_lines = [stub_line(place.rooms[k], d) for k, d, _, _ in place.secrets if k in ids]
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], cut[2]) if cut is not None else (None, None)
@@ -541,6 +569,8 @@ class StoreyField:
             d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
         for x0, y0, x1, y1 in self.guarded():
             d = np.minimum(d, segment(px, py, x0, y0, x1, y1) - WALK_CLEAR)
+        for side, window, half in self.necks:
+            d = np.maximum(d, np.minimum(half - segment(px, py, *side), outline_rect(px, py, *window)))
         for box in self.collars:
             d = np.minimum(d, collar_field(px, py, box))
         for r in self.built:

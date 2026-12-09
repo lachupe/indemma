@@ -579,9 +579,13 @@ def in_open(f, px, py):
 
 
 def upright_at(f, px, py):
-    """1 on a way out's flat end (fields.way_end()), falling to 0 at END_NEAR from it: the wall there stands upright, never leaning into the way."""
+    """1 on a way out's flat end (fields.way_end()) and on a neck's band (fields.necks()), falling to 0 at END_NEAR from them: the wall there
+    stands upright, never leaning into the way or over the window its frame fills."""
     lines = getattr(f, "way_ends", [])
-    return np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+    out = np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+    for side, _window, half in getattr(f, "necks", []):
+        out = np.maximum(out, np.clip(1.0 - (f.near_lines(px, py, [side]) - half) / END_NEAR, 0.0, 1.0))
+    return out
 
 
 def lean_off_arrows(f, px, py):
@@ -595,7 +599,7 @@ def lean_off_arrows(f, px, py):
     return np.maximum(d - ways.ARROW_HALF, 0.0)
 
 
-COLLAR_KEEP = 1.5    # units of floor a wall's lean keeps off a way's opening up or down, at least
+COLLAR_KEEP = 1.5
 
 
 def lean_off_collars(f, px, py):

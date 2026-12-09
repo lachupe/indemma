@@ -71,6 +71,22 @@ def sides(doc):
     return section.get("rows", {}) if isinstance(section, dict) else {}
 
 
+def framed_windows(doc, rooms):
+    """[(room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand an object in their opening: a frame
+    or a leaf (the side stage's window: {"at", "width", "height", "depth"} in the room's own frame). What the cave shell closes its rock
+    round (bake/cave_shell/field.py necks()): the object fills the window, the rock the rest of the side."""
+    members, out = {str(k) for k in rooms}, []
+    for _key, row in sorted(sides(doc).items()):
+        framed = str((row.get("frame") or {}).get("kind") or "none") != "none" or str((row.get("leaf") or {}).get("kind") or "none") != "none"
+        if not framed:
+            continue
+        for face in (row.get("faces") or {}).values():
+            window = face.get("window")
+            if str(face.get("room")) in members and isinstance(window, dict) and window.get("width"):
+                out.append((str(face["room"]), str(face.get("dir", "")), window, str(face.get("far", ""))))
+    return out
+
+
 def window_of(row, room):
     """The window of side row `row` on the face of `room` ({"at": [east, north], "width", "height", "depth"} in that room's own frame), None
     where `room` has no face of it."""

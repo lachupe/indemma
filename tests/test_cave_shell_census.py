@@ -231,3 +231,68 @@ class Census(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def way_cave(direction="down"):
+    """Shell room 1 with one way `direction` to room 2, seated as the step seats it (test_cave_shell_ways.cave())."""
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    from test_cave_shell_ways import cave as one_way
+    from bake.cave_shell import ways
+    p = one_way(direction, "hole" if direction == "down" else "ladder")
+    ways.seat({0: StoreyField(p, 0)}, p)
+    return p
+
+
+class Openings(unittest.TestCase):
+    """MAPEDIT.1404, MAPEDIT.1400: a way's opening up or down stands closed round its cut and uncovered."""
+
+    def test_a_cut_and_lined_opening_lands_in_no_opening_class(self):
+        from bake.cave_shell import step
+        for direction in ("down", "up"):
+            p = way_cave(direction)
+            found = C.classify(p, 0, C.from_parts(step.built_parts(StoreyField(p, 0), p, 0)))
+            self.assertEqual((found["way_seam"], found["way_covered"]), ({}, {}), direction)
+
+    def test_an_opening_cut_with_no_lining_on_its_edge_is_a_way_seam(self):
+        from bake.cave_shell import ways
+        for direction in ("down", "up"):
+            p = way_cave(direction)
+            box = (ways.shaft_boxes if direction == "down" else ways.up_boxes)(p, 0)[0][1]
+            cut = ways.cut_shafts(mesh.build(StoreyField(p, 0)), [box], ways.CUT_PARTS if direction == "down" else ways.CEILING_PARTS)
+            self.assertEqual(sorted(C.classify(p, 0, C.from_parts(cut))["way_seam"]), ["1"], direction)
+
+    def test_an_opening_left_uncut_is_covered(self):
+        for direction in ("down", "up"):
+            p = way_cave(direction)
+            self.assertEqual(sorted(C.classify(p, 0, C.from_parts(mesh.build(StoreyField(p, 0))))["way_covered"]), ["1"], direction)
+
+
+class FramedWindows(unittest.TestCase):
+    """MAPEDIT.1405: a framed window between two cave rooms fills the shell's opening; the rock closes the rest of the side."""
+
+    def framed(self):
+        p = cave(way_out=False)
+        window = {"at": [8.0, 0.0], "width": 2.7, "height": 3.4, "depth": 1.2}
+        p.windows = [("1", "east", window, "2"), ("2", "west", dict(window, at=[-8.0, 0.0]), "1")]
+        return p
+
+    def test_the_rock_closes_the_side_round_a_framed_window(self):
+        p = self.framed()
+        f = StoreyField(p, 0)
+        x = p.rooms["1"].centre[0] + p.rooms["1"].half[0]
+        ys = np.linspace(p.rooms["1"].centre[1] - 8.0, p.rooms["1"].centre[1] + 8.0, 321)
+        hollow = f(np.full(len(ys), x), ys) < 0
+        middle = len(ys) // 2
+        lo, hi = middle, middle
+        while lo > 0 and hollow[lo - 1]:
+            lo -= 1
+        while hi < len(ys) - 1 and hollow[hi + 1]:
+            hi += 1
+        self.assertLess(abs(float(ys[hi] - ys[lo]) - 2.7), 0.3, "the opening round the window's middle is the window")
+        self.assertEqual(C.classify(p, 0, C.from_parts(mesh.build(f)))["frame_gap"], {})
+
+    def test_a_framed_window_in_a_wider_hollow_is_a_frame_gap(self):
+        p = self.framed()
+        f = StoreyField(p, 0)
+        f.necks = []
+        self.assertEqual(sorted(C.classify(p, 0, C.from_parts(mesh.build(f)))["frame_gap"]), ["1", "2"])

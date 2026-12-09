@@ -36,6 +36,16 @@
               opening to the east": way_uncut tests only the planned ways, and into a built room only up to its side);
   water_tunnel a way between a shell room and a room of water beside it drawn as a tunnel: the cave's hollow spans less than WATER_OPEN of
               their shared side (MAPEDIT.1206, 110036 Landing: "there is no tunnel to the south, south is the lake");
+  way_seam    the hollow standing open round a way's opening up or down (MAPEDIT.1404: "the cave still has some tearing" at 119854's
+              pit): an edge of the welded floor, walls, ceiling, dark sheet and lid used by one triangle within SEAM_ROUND of the opening
+              the way record gives (ways.hole_box()): its lining does not stand on the cut edge;
+  way_covered a way up or down whose opening is not cut, or is covered (MAPEDIT.1400: "caves cover exits almost completelly"): more than
+              COVER_MOST of the points inside its opening (ways.opening_field()) under a floor (a way down) or a ceiling or dark sheet (a
+              way up) of its room's storey, or under a wall leaning over it, within COVER_UP over the floor;
+  frame_gap   a level way's framed window (a door, a gate, an arch: way_records.framed_windows()) that does not fill the shell's opening
+              (MAPEDIT.1405: "both do not cover the opening in the cave. They should be wider"): along the side from the window's middle
+              at EYE over the floor, the hollow runs on more than FRAME_GAP past the window's edge on either side before a wall meets it
+              (not a way into a built room);
   over_jamb   the void over the jambs of a side a way crosses from the shell into a built room (MAPEDIT.1294, 119144 Shattered Forge:
               "tearing, broken connection" under its vault): level lines out of the built room at JAMB_EYES over its floor, above
               cut_end_gap's GAP_EYES and under the built room's ceiling, that meet no face and end out of the hollow or over its roof, or
@@ -64,7 +74,11 @@ from bake.cave_shell import checks, mesh, packing, rooms as R
 from bake.cave_shell.field import STUB_PAST, inward, opening_rows, openings, way_end
 
 CLASSES = ("no_hollow", "open_edge", "in_built", "way_uncut", "cut_end_gap", "rim_step", "stray_shard", "lid_hole", "exit_uncut",
-           "water_tunnel", "over_jamb")
+           "water_tunnel", "over_jamb", "way_seam", "way_covered", "frame_gap")
+SEAM_ROUND = 1.0
+COVER_MOST = 0.1
+COVER_UP = 3.0
+FRAME_GAP = 0.6
 FLOOR, WALLS, RIM_CAP, HIGH, DARK, BED = 0, 1, 2, 3, 4, 5
 CELL = R.CELL
 WELD = packing.QUANTUM      # points a unit: the file's own grid, so two tiles' copies of a point weld
@@ -745,6 +759,125 @@ def over_jambs(place, storey, view):
     return out
 
 
+def way_boxes(place, storey):
+    """[(room, direction, (x0, y0, x1, y1) plan)] of the openings of the ways up and down of `storey`'s shell rooms that show."""
+    from bake.cave_shell import ways
+    out = []
+    for (k, direction), anchor in sorted(place.way_spots.items()):
+        r = place.rooms.get(k)
+        if r is None or r.storey != storey or not r.shell or anchor.get("hidden"):
+            continue
+        box = ways.hole_box(anchor, r)
+        if box is not None:
+            out.append((r, direction, box))
+    return out
+
+
+def way_seams(place, storey, view):
+    """{room: [direction]} of way_seam."""
+    v, t = welded(view, (FLOOR, WALLS, HIGH, DARK))
+    if not len(t):
+        return {}
+    e = np.sort(np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]), axis=1)
+    uniq, count = np.unique(e, axis=0, return_counts=True)
+    lone = uniq[count == 1]
+    mid = (v[lone[:, 0]] + v[lone[:, 1]]) / 2.0
+    out = {}
+    for r, direction, (x0, y0, x1, y1) in way_boxes(place, storey):
+        near = (mid[:, 0] > x0 - SEAM_ROUND) & (mid[:, 0] < x1 + SEAM_ROUND) & (-mid[:, 2] > y0 - SEAM_ROUND) & (-mid[:, 2] < y1 + SEAM_ROUND)
+        if near.any():
+            out.setdefault(r.id, []).append({"way": direction, "edges": int(near.sum())})
+    return out
+
+
+def ways_covered(place, storey, view):
+    """{room: [what]} of way_covered."""
+    from bake.cave_shell import ways
+    out = {}
+    for r, direction, box in way_boxes(place, storey):
+        x0, y0, x1, y1 = box
+        X, Y = np.meshgrid(np.linspace(x0, x1, 9), np.linspace(y0, y1, 9))
+        inside = ways.opening_field(X.ravel(), Y.ravel(), box) < -0.2
+        px, pz = X.ravel()[inside], -Y.ravel()[inside]
+        if not len(px):
+            continue
+        hit = np.zeros(len(px), bool)
+        RX, RY = np.meshgrid(np.linspace(x0 - 1.5, x1 + 1.5, 13), np.linspace(y0 - 1.5, y1 + 1.5, 13))
+        RX, RY = RX.ravel(), RY.ravel()
+        ring = ways.opening_field(RX, RY, box) > 0.4
+        roof = r.floor + COVER_UP
+        for b in (HIGH, DARK) if direction == "up" else ():
+            if b in view:
+                v, t = view[b]
+                t = near_box(v, t, x0, -y1, x1, -y0, pad=1.5)
+                if len(t):
+                    ins, h = covered(RX[ring], -RY[ring], v, t[face_up(v, t) >= FLAT])
+                    if ins.any():
+                        roof = max(roof, float(np.where(ins, h, -np.inf).max()))
+        for b in (FLOOR, WALLS, HIGH, DARK):
+            if b not in view:
+                continue
+            v, t = view[b]
+            t = near_box(v, t, x0, -y1, x1, -y0, pad=0.5)
+            if not len(t):
+                continue
+            if b in (HIGH, DARK) and direction == "up":
+                flat = face_up(v, t) >= FLAT
+                ins, h = covered(px, pz, v, t[flat])
+                hit |= (ins & (h < roof + 0.5)).any(axis=1)
+                t = t[~flat]
+            if b == FLOOR and direction == "down":
+                ins, _h = covered(px, pz, v, t)
+                hit |= ins.any(axis=1)
+                continue
+            if b in (WALLS, HIGH) and len(t):
+                ins, h = covered(px, pz, v, t)
+                hit |= (ins & (h > r.floor + 0.3) & (h < r.floor + COVER_UP)).any(axis=1)
+        share = float(hit.mean())
+        if share > COVER_MOST:
+            out.setdefault(r.id, []).append({"way": direction, "covered": round(share, 2)})
+    return out
+
+
+def frame_gaps(place, storey, view):
+    """{room: [what]} of frame_gap."""
+    from bake.cave_shell.field import into_built
+    out = {}
+    for k, side, window, far in getattr(place, "windows", []):
+        r = place.rooms.get(k)
+        if r is None or r.storey != storey or side not in R.STEP or into_built(place, k, far) is not None:
+            continue
+        (cx, cy), (hx, hy) = r.centre, r.half
+        dx, dy = R.STEP[side]
+        wx, wy = r.way_frame.in_plan(window.get("at") or (0.0, 0.0))
+        w = r.way_frame.shape(float(window["width"])) / 2.0
+        ux, uy = (0.0, 1.0) if dx else (1.0, 0.0)
+        sx, sy = (cx + dx * hx, wy) if dx else (wx, cy + dy * hy)
+        reach = hy if dx else hx
+        h = r.floor + EYE
+        if not hollow_at(sx, -sy, r.floor, view):
+            continue
+        worst = 0.0
+        for sign in (-1.0, 1.0):
+            p0 = (sx, h, -sy)
+            p1 = (sx + sign * ux * (w + reach), h, -(sy + sign * uy * (w + reach)))
+            first = w + reach
+            for b in (WALLS, HIGH):
+                if b not in view:
+                    continue
+                v, t = view[b]
+                t = near_box(v, t, min(p0[0], p1[0]), min(p0[2], p1[2]), max(p0[0], p1[0]), max(p0[2], p1[2]), pad=0.5)
+                if not len(t):
+                    continue
+                along, _front = first_hit(p0, p1, v, t)
+                if along is not None:
+                    first = min(first, float(along) * (w + reach))
+            worst = max(worst, first - w)
+        if worst > FRAME_GAP:
+            out.setdefault(k, []).append({"side": side, "window": round(2 * w, 2), "gap": round(worst, 2)})
+    return out
+
+
 def clip_plane(poly, axis, value, keep_below):
     """The part of a convex polygon (points (x, height, z)) on one side of the plane `axis` = `value`."""
     out = []
@@ -969,6 +1102,9 @@ def classify(place, storey, view, patches=(), lid=False, exits=None):
     for k, n in over_jambs(place, storey, shown).items():
         found["over_jamb"][k] = {"lines": n}
     found["water_tunnel"].update(water_tunnels(place, storey, shown))
+    found["way_seam"].update(way_seams(place, storey, view))
+    found["way_covered"].update(ways_covered(place, storey, view))
+    found["frame_gap"].update(frame_gaps(place, storey, shown))
     if exits is not None:
         found["exit_uncut"].update(exits_uncut(place, storey, shown, exits))
     if lid:
@@ -1077,7 +1213,8 @@ def bands(counts):
            if counts["lid_hole"] is not None else "cave shell lid_hole: not run (--lid)",
            count_bands.check("cave_shell_exit_uncut", counts["exit_uncut"], say % ("exit_uncut", counts["exit_uncut"]))[1],
            count_bands.check("cave_shell_water_tunnel", counts["water_tunnel"], say % ("water_tunnel", counts["water_tunnel"]))[1],
-           count_bands.check("cave_shell_over_jamb", counts["over_jamb"], say % ("over_jamb", counts["over_jamb"]))[1]]
+           count_bands.check("cave_shell_over_jamb", counts["over_jamb"], say % ("over_jamb", counts["over_jamb"]))[1]] \
+        + [say % (c, counts[c]) for c in ("way_seam", "way_covered", "frame_gap")]
 
 
 def main(argv=None):
