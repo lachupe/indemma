@@ -717,9 +717,8 @@ func show_present_entries(people: Array[Dictionary], objects: Array[Dictionary],
 		said = NOT_OBSERVED
 	else:
 		for mob: Dictionary in people:
-			if not person_name(mob).is_empty():
+			if not person_name(mob).is_empty() and not ridden_by_another(mob):
 				folk.append(person_row(mob))
-		# Whoever fights the player stands at the top, in MUME's order among themselves (FEAT.25 decision 13).
 		var first: Array[Dictionary] = []
 		var rest: Array[Dictionary] = []
 		for row: Dictionary in folk:
@@ -867,9 +866,6 @@ static func person_side(mob: Dictionary) -> String:
 		return KEEPER
 	return FRIEND if own else NEUTRAL
 
-## The one state a figure's row gives, as [words, colour]; ["", ...] for none. The first that holds: fighting
-## you, in the danger colour; fighting someone; its position where it is not standing; riding, or ridden by
-## someone; its role; your mount.
 static func person_state(mob: Dictionary) -> Array:
 	if RoomChars.fights_you(mob):
 		return ["fighting you", HudStyle.ink(null, &"danger")]
@@ -883,14 +879,17 @@ static func person_state(mob: Dictionary) -> Array:
 	var mount: String = str(mob.get("mount_name", ""))
 	if not mount.is_empty() or position == "riding":
 		return ["riding" if mount.is_empty() else "riding " + mount, state_colour_of()]
-	var rider: String = str(mob.get("rider_name", ""))
-	if not rider.is_empty() and not GroupState.names_you(rider):
-		return ["ridden by " + rider, state_colour_of()]
 	if not str(mob.get("role", "")).is_empty():
 		return [str(mob["role"]), state_colour_of()]
-	if GroupState.names_you(rider):
+	if GroupState.names_you(str(mob.get("rider_name", ""))):
 		return ["your mount", state_colour_of()]
 	return ["", state_colour_of()]
+
+static func ridden_by_another(mob: Dictionary) -> bool:
+	var rider: String = str(mob.get("rider_name", ""))
+	if rider.is_empty() or GroupState.names_you(rider):
+		return false
+	return not RoomChars.fights_you(mob) and not RoomChars.in_combat(mob)
 
 ## The things' rows (RoomList), in MUME's order, dim: alike ones as one row with how many it stands for
 ## ("torch ×3", its key the first one's index: any one will do); a container never merged, with what is known
