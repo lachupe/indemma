@@ -1,13 +1,15 @@
 ---
 id: "FEAT.532"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Sound"
-stage: "gate"
+owner: "unassigned"
+landed: "3bdc54d1b38a 2026-12-09"
+stage: "shots"
 branch: "feat/fight-sounds-532"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.532 — Fight and world sounds from their sources: tells while idle, damage and heavy damage, swings, hits, casting, spells landing, blows on others

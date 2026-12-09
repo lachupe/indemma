@@ -42,3 +42,11 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.575
 Blockers / unverified: FEAT.575
+
+### 2026-12-09 (ADR 0304)
+
+Changed by ADR 0304 items 6-7 (the user's words there). First setup: the proposed setup explained once by the template's sections; then "Use Azazello's" (copies core and one player file), "Bring my own" (the prompt and manual, then Import, which makes the files the player's core and player), or "Start empty". Editors: a tab a kind, the whole effective list sortable by name, key or file, a "From" column, a file filter, in-place edit of the player's own line, an override in "Save to" for a system line, "Open file". Design section 6 as rewritten.
+
+### 2026-12-09 (ADR 0305)
+
+Setup copies core and one character template into the new character's file; Import takes a core and character files.
