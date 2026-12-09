@@ -6,7 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Land build"
-stage: "fixing"
+stage: "gate"
 branch: "feat/565-start-ladder"
 ---
 

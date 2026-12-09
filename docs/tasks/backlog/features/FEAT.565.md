@@ -6,7 +6,7 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+stage: "gate"
 branch: "feat/565-start-ladder"
 ---
 
