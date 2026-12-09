@@ -105,6 +105,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	_side_records.clear()
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.rooms.has(id) and StoreyRead.open_above(catalogue.layout, id)
+	wall_scale = MapLayout.room_scale(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else 1.0
 	_overlay = overlay
 	RoomGroundFrame.make_ground(self, catalogue.layout.ground.relief_scale(id))
 	shape_back = RectIndex.shape_back_of(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else Basis.IDENTITY

@@ -65,3 +65,21 @@ Implemented: nothing
 Validation: none
 Next action: size the per-storey plane (bytes, frames, storeys)
 Blockers / unverified: none
+
+## 2026-12-09: still red on the first bake after the edges port, and 38115 is new
+
+sloping_runs_smoke is parked on hunt/integ for the huntbake landing (the user: "Disable, land"; `# tier: parked`, run by name).
+Solo run on the new bake, the map opened as the game opens it; failing checks verbatim:
+
+- `Round 41110/37211/37206 the rock at a room's edge stands at that edge's floor: 1 of 475 do not, 37221 side 0 at 0: the rock's ground 66.70, the floor 67.62`
+- `Round 34356 ...: 5 of 712 (38115 sides 1 and 2: rock 0.00, floor 0.46-0.52)`
+- `Round 37880 ...: 41092 side 3: rock -25.30, floor -24.53`
+
+Real fault or stale test: a real fault on the new bake. 37221 and 41092 are this record's points with the same numbers; 38115
+(sides 1 and 2, 5 points) is new and 34322 is not in the list any more. The stale part is done: 13 of the 18 reds were the test
+laying the map out with the bake's LayoutPipeline and drawing with the game's baked readers, fixed in the test (BakedMapLoad).
+Suspected cause (the triage's reading, not proven): cave floors or the cave shell's edge heights, 0.5-0.9 under or over the floor.
+Acceptance added: sloping_runs_smoke green on the current bake and back in the map tier.
+Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md`.
+
+Capture rooms: 37221, 38115, 41092
