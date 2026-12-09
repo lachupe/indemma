@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1377"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e1b5202e8632727ed738243af133de08"
 requested_at: "2026-12-08T20:49:52Z"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1377 — i think this will be a duplicate. This room is also south. Move likely better make it an instance

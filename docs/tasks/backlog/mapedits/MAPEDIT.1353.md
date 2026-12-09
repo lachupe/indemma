@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1353"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9d9aaf483195548a7fb97d1d36aeb517"
 requested_at: "2026-12-02T22:01:36Z"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1353 — make this room an instance, i guess
