@@ -463,7 +463,7 @@
 #action >spell38 ^&1 utters the &2 'gruugz oculoae'=#print   (spell: raise dead)
 
 # --- On a kill
-# Two actions on the death line, off until you switch them on: `loot` takes the coins, `killxp` asks MUME for
+# Two actions on the death line, off until you switch them on: the one labelled loot takes the coins, the one labelled killxp asks MUME for
 # your experience (`gi` of Looting). `aloot` and `axp` switch them on, `noloot` and `noxp` off.
 #action >-loot is dead! R.I.P.=get all.coins all.corpse
 #action >-killxp R.I.P.=gi
