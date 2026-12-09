@@ -30,7 +30,7 @@ ADVENTURER = OGA + 'voice-clip-pack-male-adventurer-rpg/unpacked/RPG Male Advent
 WOMEN = OGA + 'female-rpg-voice-starter-pack/unpacked/RPG Voice Starter Pack/'
 ORC = OGA + 'orc-voice/unpacked/'
 SCREAMS = OGA + 'female-high-pitched-scream-sfx/screams_0.ogg'
-SCREAM_CUTS = [(0.0, 1.25), (1.77, 2.88), (3.39, 4.47), (5.19, 6.03)]
+SCREAM_CUTS = [(0.0, 1.25)]
 
 
 def point(**recipe):
@@ -140,13 +140,12 @@ RECIPES = {
     **shots('fight', 'block', [OGA + '10-impactshield-blocks/unpacked/impact.%d.ogg' % i for i in (10, 2, 6, 7)]),
     **shots('fight', 'dodge', [KENNEY + 'rpg-audio/Audio/cloth2.ogg', KENNEY + 'rpg-audio/Audio/cloth4.ogg']),
     **shots('fight', 'hurt', [OGA + '5-hit-sounds-dying/unpacked/ogg/hit%d.ogg' % i for i in (1, 2, 3)]),
-    **voices('man_cry', [ADVENTURER + 'hurt%d.wav' % i for i in (0, 1, 2, 4, 7)], 0.88),
-    **voices('man_scream', [OGA + '15-vocal-male-strainhurtpainjump-sounds/unpacked/slightscream-%02d.flac' % i
-                            for i in (1, 2, 3)], most=SCREAM_MOST),
-    **voices('woman_cry', [WOMEN + 'Type %d/damaged%d.wav' % (t, k) for t in (2, 1) for k in (1, 2, 3)]),
-    **voices('woman_scream', [(SCREAMS, a, b) for a, b in SCREAM_CUTS[:3]], most=SCREAM_MOST),
-    **voices('woman_dark_cry', [ORC + 'ORC %s.wav' % n for n in ('GRUNT 1', 'GRUNT 2', 'FIGHT', 'FIGHT 2', 'FIGHT 3')], 1.18),
-    **voices('woman_dark_scream', [ORC + 'ORC %s.wav' % n for n in ('GROWL', 'GROWL 2', 'GRUNT 4')], 1.18, SCREAM_MOST),
+    **voices('man_cry', [ADVENTURER + 'hurt%d.wav' % i for i in (0, 1)], 0.88),
+    **voices('man_scream', [ADVENTURER + 'death%d.wav' % i for i in (1, 0)], 0.88, SCREAM_MOST),
+    **voices('woman_cry', [WOMEN + 'Type 2/damaged%d.wav' % k for k in (1, 2)]),
+    **voices('woman_scream', [(SCREAMS, *SCREAM_CUTS[0])], most=SCREAM_MOST),
+    **voices('woman_dark_cry', [ORC + 'ORC %s.wav' % n for n in ('GRUNT 2', 'FIGHT')], 1.18),
+    **voices('woman_dark_scream', [ORC + 'ORC %s.wav' % n for n in ('GRUNT 4', 'GROWL')], 1.18, SCREAM_MOST),
     'notify/tell.ogg': point(**{'from': OGA + 'ui-sound-effects-button-clicks-user-feedback-notifications/unpacked/'
                                 'ui_ogg/Ding.ogg', 'whole': True, 'filter': LEAD}),
     'notify/group_tell.ogg': point(**{'from': OGA + 'kalimba-two-notes/kalimba.wav', 'whole': True, 'filter': LEAD}),
@@ -156,31 +155,31 @@ ELEC = OGA + 'electricity-game-sound-pack/'
 MAGICAL = OGA + 'magic-spell-sfx/magical_'
 SFX80 = OGA + '80-cc0-rpg-sfx/unpacked/'
 BOOMS = OGA + 'explosions-4/'
-SPARKLE = OGA + 'theremin-sci-fi-sparkles/unpacked/Big Sparkles/Big Sparkle %d.wav'
 SHIELD = OGA + 'space-ship-shield-sounds/unpacked/space shield sounds - %d.wav'
-CURE = OGA + 'cure-magic/unpacked/Cure%d.wav'
 CHANT = OGA + 'creepy-incoherent-chanting/unpacked/chant%d.wav'
 GHOST = OGA + 'ghost-voice-pack/unpacked/Ghost and Lich Voice Pack/output (%d).wav'
-DARK = OGA + '3-dark-magic-spells/unpacked/dark_magic/fout-0%d.flac'
 BELL = OGA + 'bell-dingschimes/bell_ding%d.wav'
+THUNDER = OGA + 'rain-long-thunder/rain-thunder.ogg'
+MOANS = OGA + 'ghost-monster-voice-moaning-growling/unpacked/qubodup-GhostMoans/wav/qubodup-GhostMoan0%d.wav'
+ETHEREAL = OGA + 'creepy-incoherent-chanting/unpacked/ethereal_chant_Subclip 01_01.wav'
+HUMMING = OGA + 'ghostly-humming/ghostly_humming.ogg'
+ICE = OGA + 'ice-breakingshattering/unpacked/IceShatters/LedasLuzta%s.ogg'
 SPELLS = {
     'fire': [OGA + 'fireball-1/105016__julien-matthey__jm-fx-fireball-01.wav', SFX80 + 'spell_fire_01.ogg',
              SFX80 + 'spell_fire_03.ogg'],
-    'lightning': [ELEC + 'hit.wav', OGA + 'electric-buzz/buzz_0.ogg', ELEC + 'shieldhit.wav'],
-    'frost': [OGA + 'ice-spells/unpacked/ice.wav', OGA + 'freeze-spell-0/freeze.wav',
-              OGA + 'ice-breakingshattering/unpacked/IceShatters/LedasLuzta4.ogg'],
-    'earth': [OGA + 'earth-element-magic-spell/Earth%20Element%20Magic%20Spell_0.flac', OGA + 'sand-spell/sand-spell.flac'],
-    'force': [RPG + 'battle/magic1.wav', RPG + 'battle/spell.wav', MAGICAL + '6_0.ogg'],
-    'bane': [DARK % 2, OGA + 'energy-drain/unpacked/qubodup-PowerDrain/flac/qubodup-PowerDrain.flac'],
-    'shadow': [DARK % 1, DARK % 3],
-    'light': [BELL % 2, MAGICAL + '1_0.ogg', OGA + 'pleasing-bell-sound-effect/pleasing-bell.wav'],
-    'mind': [MAGICAL + '3.ogg', MAGICAL + '5.ogg', SPARKLE % 17],
+    'lightning': [(THUNDER, 22.2, 23.7), (THUNDER, 25.4, 26.9)],
+    'frost': [ICE % '4', ICE % '5', ICE % '33'],
+    'earth': [OGA + 'sand-spell/sand-spell.flac', (OGA + 'rumble-fx/rumble.wav', 2.0, 3.2)],
+    'force': [RPG + 'battle/magic1.wav', (OGA + 'air-whoosh/whoosh2_0.wav', 0.0, 1.0)],
+    'bane': [OGA + 'energy-drain/unpacked/qubodup-PowerDrain/flac/qubodup-PowerDrain.flac'],
+    'shadow': [MOANS % 5, (MOANS % 1, 0.0, 1.5), OGA + 'ghost-breath/ghostbreath.flac'],
+    'light': [(ETHEREAL, 0.0, 1.5), (ETHEREAL, 2.2, 3.7), (ETHEREAL, 4.4, 5.9)],
+    'mind': [(HUMMING, 5.0, 6.5), (HUMMING, 20.0, 21.5)],
     'ward': [SHIELD % 1, SHIELD % 4, SHIELD % 7],
-    'mend': [CURE % 2, CURE % 4, CURE % 1],
-    'sight': [SPARKLE % 20, SPARKLE % 21, MAGICAL + '2.ogg'],
-    'travel': [OGA + 'teleport-spell/teleport.wav', OGA + 'teleport/172206__fins__teleport.wav',
-               OGA + 'portal-sound/unpacked/PortalSFX/porta.ogg'],
-    'make': [MAGICAL + '7_0.ogg', SFX80 + 'spell_01.ogg', SFX80 + 'spell_02.ogg'],
+    'mend': [OGA + 'magic-words-healing-sound-effect/health_restore.wav', OGA + 'magic-words-healing-sound-effect/magic_words.wav'],
+    'sight': [OGA + 'pleasing-bell-sound-effect/pleasing-bell.wav', (BELL % 2, 0.0, 0.7)],
+    'travel': [OGA + 'teleport-spell/teleport.wav'],
+    'make': [SFX80 + 'spell_02.ogg'],
     'other': [MAGICAL + '4.ogg'],
     'land': [BOOMS + 'explosion2.ogg', BOOMS + 'explosions4.ogg'],
     'received': [ELEC + 'groundhit.wav'],
@@ -189,10 +188,9 @@ SPELLS = {
     'raise_dead': [(OGA + 'monster-spawn-rune-summon-sound-obscure/incarnatewav.wav', 2.0, 3.5)],
 }
 CASTS = {
-    'plain': ([CHANT % 11, (CHANT % 22, 0.0, 1.5), (CHANT % 23, 0.0, 1.5)], 1.0),
-    'west': ([(CHANT % 2, 0.0, 1.5), (CHANT % 9, 0.0, 1.5), (CHANT % 14, 0.0, 1.5)], 1.0),
-    'elven': ([(OGA + 'creepy-incoherent-chanting/unpacked/ethereal_chant_Subclip 01_01.wav', 0.0, 1.4),
-               (CHANT % 4, 0.0, 1.4)], 1.1),
+    'plain': ([(CHANT % 2, 0.0, 1.5), (CHANT % 9, 0.0, 1.5), (CHANT % 14, 0.0, 1.5)], 1.0),
+    'west': ([(CHANT % 3, 0.0, 1.5), (CHANT % 7, 0.0, 1.5), (CHANT % 10, 0.0, 1.5)], 1.0),
+    'elven': ([CHANT % 11, (CHANT % 22, 0.0, 1.5), (CHANT % 23, 0.0, 1.5)], 1.0),
     'orc': ([(CHANT % 5, 0.0, 1.8), (CHANT % 8, 0.0, 1.8)], 0.8),
     'black': ([(CHANT % 6, 0.0, 1.7), (CHANT % 16, 0.0, 1.7)], 0.87),
     'fell': ([(GHOST % 1, 0.0, 1.5), (GHOST % 11, 0.0, 1.5)], 1.0),

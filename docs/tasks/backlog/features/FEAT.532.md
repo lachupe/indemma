@@ -190,6 +190,23 @@ two variants: one elf like for all west side women and one for the dark side."
   evil, black breath ducking ambience and music, darkness dulling the highs, hold's near silence. FEAT.581 carries
   them.
 
+The user's listen of the built spell and voice files (2026-12-09, verbatim): "plain sounds move elvish to me, then
+elven. lightning 2 sounds a lot like fireball. THought i "hear" the point. lightning 1 and 2 sound too cartoonish, not
+lightning. frost 3 is nice. earth 2 is nice. force 2 - too synthy. force 3 - too ... non tolkien. bane 2 - great.
+shadow - both seem not shadow to me. electronic. light - does not fit at all i think. I expect some chantic or organ
+like stuff, i think. Am i right? mind - no fit. ward - loving it. mend - no fit. sight - too long, no fit. travel - 1
+fits perfectly. make - 3 i think is ok. man cry - 1 and 2 are nice. woman - 1 and 2, rest are hentai. woman sceram are
+more like girls imho but ok, pick 1. man screams are not scream, theyu are cry's. woman dark cry - 2 and 3. screat - 3
+and may be 1 (orc and troll)"
+
+- Done from it: the elven murmur takes the old plain takes, plain the old west ones, west three other chants.
+  Kept as picked: frost 3 (with two more of the same ice), earth 2, force 1, bane 2, ward, travel 1, make 3, man cry
+  1-2, woman cry 1-2, woman scream 1, dark cry 2-3, dark scream 3 and 1.
+- Replaced (Fable's, by description, for the next listen): lightning is two cuts of recorded thunder; shadow ghost
+  moans and a breath; light three cuts of an ethereal chant (no CC0 organ or choir was found); mind a ghostly hum;
+  mend a spoken healing and a restore tone; sight two short bell notes (0.6 and 0.7 s); earth gains a rumble, force
+  an air whoosh; the man's scream is his own dying takes, lowered like his cry.
+
 ## Handoff / resume
 
 Updated: 2026-12-09

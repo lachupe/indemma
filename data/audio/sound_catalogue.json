@@ -680,16 +680,13 @@
    "status": "have",
    "files": [
     "voice/man_cry_1.ogg",
-    "voice/man_cry_2.ogg",
-    "voice/man_cry_3.ogg",
-    "voice/man_cry_4.ogg",
-    "voice/man_cry_5.ogg"
+    "voice/man_cry_2.ogg"
    ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
    "band": "wide",
-   "variants": 5,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -4.0,
    "cooldown_s": 0.05,
@@ -705,14 +702,13 @@
    "status": "have",
    "files": [
     "voice/man_scream_1.ogg",
-    "voice/man_scream_2.ogg",
-    "voice/man_scream_3.ogg"
+    "voice/man_scream_2.ogg"
    ],
    "bus": "world",
    "priority": 6,
    "spatial": "self",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -2.0,
    "cooldown_s": 0.05,
@@ -728,17 +724,13 @@
    "status": "have",
    "files": [
     "voice/woman_cry_1.ogg",
-    "voice/woman_cry_2.ogg",
-    "voice/woman_cry_3.ogg",
-    "voice/woman_cry_4.ogg",
-    "voice/woman_cry_5.ogg",
-    "voice/woman_cry_6.ogg"
+    "voice/woman_cry_2.ogg"
    ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
    "band": "wide",
-   "variants": 6,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -4.0,
    "cooldown_s": 0.05,
@@ -753,15 +745,13 @@
    "source_first": "OpenGameArt CC0 voice packs",
    "status": "have",
    "files": [
-    "voice/woman_scream_1.ogg",
-    "voice/woman_scream_2.ogg",
-    "voice/woman_scream_3.ogg"
+    "voice/woman_scream_1.ogg"
    ],
    "bus": "world",
    "priority": 6,
    "spatial": "self",
    "band": "wide",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.04,
    "gain_db": -2.0,
    "cooldown_s": 0.05,
@@ -777,16 +767,13 @@
    "status": "have",
    "files": [
     "voice/woman_dark_cry_1.ogg",
-    "voice/woman_dark_cry_2.ogg",
-    "voice/woman_dark_cry_3.ogg",
-    "voice/woman_dark_cry_4.ogg",
-    "voice/woman_dark_cry_5.ogg"
+    "voice/woman_dark_cry_2.ogg"
    ],
    "bus": "world",
    "priority": 5,
    "spatial": "self",
    "band": "wide",
-   "variants": 5,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -4.0,
    "cooldown_s": 0.05,
@@ -802,14 +789,13 @@
    "status": "have",
    "files": [
     "voice/woman_dark_scream_1.ogg",
-    "voice/woman_dark_scream_2.ogg",
-    "voice/woman_dark_scream_3.ogg"
+    "voice/woman_dark_scream_2.ogg"
    ],
    "bus": "world",
    "priority": 6,
    "spatial": "self",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.04,
    "gain_db": -2.0,
    "cooldown_s": 0.05,
@@ -1948,13 +1934,14 @@
    "status": "have",
    "files": [
     "spell/shadow_1.ogg",
-    "spell/shadow_2.ogg"
+    "spell/shadow_2.ogg",
+    "spell/shadow_3.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 2,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -1997,14 +1984,13 @@
    "status": "have",
    "files": [
     "spell/lightning_1.ogg",
-    "spell/lightning_2.ogg",
-    "spell/lightning_3.ogg"
+    "spell/lightning_2.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -2071,14 +2057,13 @@
    "status": "have",
    "files": [
     "spell/force_1.ogg",
-    "spell/force_2.ogg",
-    "spell/force_3.ogg"
+    "spell/force_2.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -2095,14 +2080,13 @@
    "source_first": "OpenGameArt CC0",
    "status": "have",
    "files": [
-    "spell/bane_1.ogg",
-    "spell/bane_2.ogg"
+    "spell/bane_1.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 2,
+   "variants": 1,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -2120,14 +2104,13 @@
    "status": "have",
    "files": [
     "spell/mind_1.ogg",
-    "spell/mind_2.ogg",
-    "spell/mind_3.ogg"
+    "spell/mind_2.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -2170,14 +2153,13 @@
    "status": "have",
    "files": [
     "spell/mend_1.ogg",
-    "spell/mend_2.ogg",
-    "spell/mend_3.ogg"
+    "spell/mend_2.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -2195,14 +2177,13 @@
    "status": "have",
    "files": [
     "spell/sight_1.ogg",
-    "spell/sight_2.ogg",
-    "spell/sight_3.ogg"
+    "spell/sight_2.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 2,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -2219,15 +2200,13 @@
    "source_first": "OpenGameArt CC0",
    "status": "have",
    "files": [
-    "spell/travel_1.ogg",
-    "spell/travel_2.ogg",
-    "spell/travel_3.ogg"
+    "spell/travel_1.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -2244,15 +2223,13 @@
    "source_first": "OpenGameArt CC0",
    "status": "have",
    "files": [
-    "spell/make_1.ogg",
-    "spell/make_2.ogg",
-    "spell/make_3.ogg"
+    "spell/make_1.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -2459,13 +2436,14 @@
    "status": "have",
    "files": [
     "cast/elven_1.ogg",
-    "cast/elven_2.ogg"
+    "cast/elven_2.ogg",
+    "cast/elven_3.ogg"
    ],
    "bus": "world",
    "priority": 3,
    "spatial": "source",
    "band": "wide",
-   "variants": 2,
+   "variants": 3,
    "random_pitch": 1.05,
    "gain_db": -6.0,
    "cooldown_s": 0.08,
