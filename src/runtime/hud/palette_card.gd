@@ -12,7 +12,6 @@ const BARS: Dictionary[StringName, float] = {&"hp": 0.72, &"mana": 0.45, &"moves
 const WORDS: Dictionary[String, StringName] = {"standing": &"text", "fighting": &"danger", "hasted": &"good", "hungry": &"warning"}
 
 var palette: StringName = &""
-var _inks: Dictionary[StringName, Color] = {}
 
 
 static func of(which: StringName, width: float = DESIGN.x) -> PaletteCard:
@@ -35,7 +34,6 @@ func _init() -> void:
 func show_palette(which: StringName) -> void:
 	palette = which
 	name = "PaletteCard_" + String(which)
-	_inks = UiTheme.palette(which)
 	tooltip_text = UiTheme.label(which)
 	queue_redraw()
 
@@ -45,7 +43,7 @@ func set_width(width: float) -> void:
 
 
 func ink(token: StringName) -> Color:
-	return _inks.get(token, Color.MAGENTA)
+	return UiTheme.colour(palette, token)
 
 
 func unit() -> float:

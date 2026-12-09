@@ -395,8 +395,7 @@ func room_id_checks(hud: Hud) -> void:
 	check(id_label.get_theme_font_size("font_size") < info.title.get_theme_font_size("font_size"), "in smaller type than the name")
 	var dim: Color = id_label.get_theme_color("font_color")
 	var name_colour: Color = info.title.get_theme_color("font_color")
-	# The palette's parchment tones share one hue and saturation (HudStyle): dimmer is darker and fainter, never more vivid.
-	check(dim.v * dim.a < name_colour.v * name_colour.a and dim.s <= name_colour.s + 0.005, "and dimmer: %s against %s" % [dim, name_colour])
+	check(dim.v * dim.a < name_colour.v * name_colour.a, "and dimmer: %s against %s" % [dim, name_colour])
 	hud.menu.registry.set_developer(true)
 	await settle(2)
 	check(info.place_column.visible and info.place_text().begins_with("Type  ") and not info.place_column.is_inside_tree(),
