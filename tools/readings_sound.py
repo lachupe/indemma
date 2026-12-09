@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -14,6 +15,11 @@ ROOT = store_paths.ROOT
 READINGS = 'data/world/readings'
 OUT = 'data/audio/room_sounds.json.gz'
 CATALOGUE = 'data/audio/sound_catalogue.json'
+GROUPS = 'data/world/readings/groups/groups.jsonl.gz'
+SOUNDING = ('sound', 'water_motion', 'wind', 'creatures', 'fire')
+WATER_WORDS = (('rapid', 'pt.rapids'), ('torrent', 'pt.rapids'), ('trickl', 'pt.trickle'), ('spring', 'pt.trickle'),
+               ('fountain', 'pt.trickle'), ('stream', 'pt.stream'), ('river', 'pt.stream'), ('brook', 'pt.stream'),
+               ('creek', 'pt.stream'), ('lapping', 'pt.lapping'), ('waves', 'pt.lapping'), ('surf', 'pt.lapping'))
 
 TERRAIN = {
     'FIELD': 'bed.field',
@@ -204,11 +210,56 @@ def points_of(reading):
     return list(found.values())
 
 
+def heard_in(text, kind):
+    text = text.lower()
+    found = []
+    for word_of, sid in SOURCES.items():
+        m = re.search(r'\b' + re.escape(word_of), text)
+        if m and not (sid == 'pt.wind_gust' and 'howl' in text):
+            found.append((m.start(), -len(word_of), sid))
+    if found:
+        return min(found)[2]
+    if 'howl' in text:
+        return 'pt.wolves' if any(w in text for w in HOWLERS) else 'pt.wind_howl'
+    for word_of, sid in WATER_WORDS:
+        if word_of in text:
+            return sid
+    if kind == 'wind':
+        return 'pt.wind_gust'
+    return ''
+
+
+def group_points(path):
+    points = {}
+
+    def add(key, sid, loud):
+        if sid and sid not in DRAWN:
+            rows_of = points.setdefault(key, [])
+            if all(row[0] != sid for row in rows_of):
+                rows_of.append([sid, AROUND, loud])
+    with gzip.open(path, 'rt', encoding='utf-8') as lines:
+        for line in lines:
+            group = json.loads(line)
+            for row in group.get('effects') or []:
+                if row.get('kind') in SOUNDING:
+                    loud = LOUD if row.get('where') == 'here' and row.get('source') == 'stated' else FAINT
+                    add(row.get('room'), heard_in(row.get('what') or '', row.get('kind')), loud)
+            for row in (group.get('profile') or {}).get('bed') or []:
+                if not isinstance(row, dict) or row.get('kind') not in SOUNDING:
+                    continue
+                sid = heard_in(row.get('what') or '', row.get('kind'))
+                rooms = group['members'] if row.get('where') == 'throughout' else row.get('rooms') or []
+                for key in rooms:
+                    if key in group['members']:
+                        add(key, sid, FAINT)
+    return points
+
+
 def reading_files(root):
     return sorted(glob.glob(os.path.join(root, READINGS, '*.jsonl.gz')))
 
 
-def table(paths):
+def table(paths, groups=None):
     rooms = {}
     points = {}
     twice = []
@@ -229,6 +280,14 @@ def table(paths):
                     points[key] = heard
     inputs = {'readings': READINGS, 'files': len(paths), 'sha256': digest.hexdigest(), 'rooms': len(rooms),
               'read_twice': len(twice)}
+    if groups and os.path.exists(groups):
+        with open(groups, 'rb') as raw:
+            inputs['groups_sha256'] = hashlib.sha256(raw.read()).hexdigest()
+        for key, heard in group_points(groups).items():
+            have = points.setdefault(key, [])
+            for row in heard:
+                if all(old[0] != row[0] for old in have):
+                    have.append(row)
     return {'inputs': inputs, 'default': DEFAULT, 'terrain': dict(TERRAIN), 'rooms': dict(sorted(rooms.items())),
             'points': dict(sorted(points.items()))}
 
@@ -258,7 +317,7 @@ def main(argv=None):
     if not paths:
         print('no readings under ' + os.path.join(args.root, READINGS), file=sys.stderr)
         return 2
-    made = table(paths)
+    made = table(paths, os.path.join(args.root, GROUPS))
     with open(os.path.join(args.root, CATALOGUE), encoding='utf-8') as fh:
         missing = unknown_beds(made, json.load(fh))
     if missing:
