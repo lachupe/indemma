@@ -5997,6 +5997,34 @@
    "state": "open"
   },
   {
+   "id": "sound.place_bed",
+   "sees": "which place bed a room plays over its land bed: the sound of what the place is (street, inn, shop, smithy, kitchen, camp fire, temple, prison or slave pen, den, hive), read from the room readings into data/audio/room_sounds.json.gz `places` (tools/readings_sound.py place_of: the place kind and the words of the room's name; a place the words call abandoned or ruined has none); the room's own place whole, a place one known exit away at three tenths, none further; on the Ambience bus, faded like the beds, quieter by night by the sound's night_db",
+   "stage": "game runtime",
+   "owner": "src/runtime/audio/place_bed.gd:heard",
+   "record": "data/audio/room_sounds.json.gz",
+   "readers": [
+    "src/runtime/audio/bed_player.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "TypedRead\\.dict\\([a-z_]+, \"places\"\\)",
+     "allow": [
+      "src/runtime/audio/place_bed.gd"
+     ],
+     "known": [],
+     "removed_by": ""
+    }
+   ],
+   "guards": [
+    "tests/place_bed_smoke.gd",
+    "tests/test_readings_sound.py"
+   ],
+   "drawn_check": "tests/place_bed_smoke.gd (a made room's own place plays whole on the Ambience bus, the room beside it hears it at the next-door share, two rooms away nothing; the night share follows night_db) and tests/test_readings_sound.py (the place of made kinds and names; abandoned places and spider lairs have none)",
+   "ticket": "FEAT.564",
+   "state": "open"
+  },
+  {
    "id": "fx.event_look",
    "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks, an earthquake's wave, debris and dust, the moment sanctuary, armour or shield takes hold, and an attack spell's kill variant (FEAT.521: a death line lands the spell at once as a kill, FxPlayer.slain()) (data/fx/effects.json: cue -> look, and a tint for a cue that names no spell; a spell's school, which gives the colour, and its level, which alone gives the scale, come from the spell table, fact spell.identity). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer. A cast's gather and release start at the caster's hand anchor, which the fx layer reads from the body (EntityView.hand_anchor(), fact figure.cast) and never decides; the fx layer turns no figure. Every cue's moments are a record whether or not anything is drawn (FxCue): FxPlayer.sounded(cue, phase, source, at, facts) gives gather, release, fizzle, backfire, carrier, impact, kill and ended before the look-up, the Spell effects setting and the budget, for casters with no figure too (FEAT.536); blows and the parry's sparks never sound through it",
    "stage": "game runtime",

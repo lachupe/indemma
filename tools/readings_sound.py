@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -56,8 +57,25 @@ SOURCES = {
     'unsettling sounds': 'pt.whispers', 'wind': 'pt.wind_gust',
 }
 HOWLERS = ('wolf', 'wolves', 'warg', 'baying', 'growl')
-PLACES = {'smithy': 'pt.forge', 'forge': 'pt.forge', 'mill': 'pt.creaking', 'windmill': 'pt.creaking',
-          'inn': 'pt.tavern', 'tavern': 'pt.tavern'}
+PLACES = {'mill': 'pt.creaking', 'windmill': 'pt.creaking'}
+FIRES = ('fire', 'hearth', 'brazier')
+COLD = ('cold', 'dead', 'ash', 'ashes', 'old', 'burnt', 'charred', 'remains', 'extinguished')
+LEFT = {'abandoned', 'ruined', 'ruin', 'ruins', 'deserted', 'forsaken', 'burnt', 'collapsed', 'empty', 'old',
+        'ancient', 'former', 'forgotten', 'derelict', 'destroyed'}
+WEBBED = {'spider', 'spiders', 'web', 'webs', 'webbed'}
+LEFT_STATES = {'ruined', 'abandoned', 'derelict', 'destroyed', 'decayed', 'overgrown'}
+PLACE_KINDS = (
+    ('place.smithy', {'smithy', 'forge'}, ('smithy', 'smith', 'blacksmith', 'forge', 'weaponsmith', 'armourer')),
+    ('place.kitchen', {'kitchen', 'bakery'}, ('kitchen', 'kitchens', 'bakery', 'cookhouse')),
+    ('place.inn', {'inn', 'tavern'}, INN + ('taproom',)),
+    ('place.pen', {'prison', 'jail', 'cell', 'dungeon'},
+     ('prison', 'jail', 'gaol', 'cell', 'cells', 'dungeon', 'dungeons', 'slave', 'slaves')),
+    ('place.nest', {'hive'}, ('hive', 'hornet', 'hornets', 'wasp', 'wasps', 'bees')),
+    ('place.den', {'den', 'lair', 'kennel'}, ('den', 'lair', 'kennel', 'kennels')),
+    ('place.temple', {'temple', 'chapel'}, ('temple', 'chapel', 'shrine', 'sanctuary', 'church', 'altar')),
+    ('place.shop', {'shop'}, ('shop',)),
+    ('place.street', {'street', 'square', 'market'}, ('market', 'marketplace')),
+)
 DRAWN = {'pt.waterfall', 'pt.drips', 'pt.spray', 'pt.fire', 'pt.torch', 'pt.lava', 'pt.leaves'}
 COMPASS = ('north', 'south', 'east', 'west', 'northeast', 'northwest', 'southeast', 'southwest')
 ABOVE = ('above', 'up', 'overhead')
@@ -143,6 +161,27 @@ def bed_of(reading):
     return 'bed.field'
 
 
+def place_of(reading):
+    kinds = {word(v) for k, v in rows(reading) if k == 'place.kind'}
+    named = set(re.findall(r"[a-z]+", reading.get('name', '').lower()))
+    state = {word(v) for k, v in rows(reading) if k == 'provenance.state'}
+    if named & LEFT or state & LEFT_STATES:
+        return ''
+    for sound, by_kind, by_name in PLACE_KINDS:
+        if (kinds & by_kind or named & set(by_name)) and not (sound == 'place.den' and named & WEBBED):
+            return sound
+    if 'camp' in kinds and any(burning(prop) for prop in reading.get('props') or []):
+        return 'place.camp'
+    return ''
+
+
+def burning(prop):
+    if not isinstance(prop, dict):
+        return False
+    said = set(re.findall(r"[a-z]+", (str(prop.get('kind', '')) + ' ' + str(prop.get('what', ''))).lower()))
+    return bool(said & set(FIRES)) and not said & set(COLD)
+
+
 def side_of(said):
     said = said.replace('beside_', '').replace('north_', 'north').replace('south_', 'south')
     if said in COMPASS:
@@ -211,6 +250,7 @@ def reading_files(root):
 def table(paths):
     rooms = {}
     points = {}
+    places = {}
     twice = []
     digest = hashlib.sha256()
     for path in paths:
@@ -227,15 +267,19 @@ def table(paths):
                 heard = points_of(reading)
                 if heard:
                     points[key] = heard
+                place = place_of(reading)
+                if place:
+                    places[key] = place
     inputs = {'readings': READINGS, 'files': len(paths), 'sha256': digest.hexdigest(), 'rooms': len(rooms),
               'read_twice': len(twice)}
     return {'inputs': inputs, 'default': DEFAULT, 'terrain': dict(TERRAIN), 'rooms': dict(sorted(rooms.items())),
-            'points': dict(sorted(points.items()))}
+            'points': dict(sorted(points.items())), 'places': dict(sorted(places.items()))}
 
 
 def unknown_beds(made, catalogue):
     named = set(made['rooms'].values()) | set(made['terrain'].values()) | {made['default']}
     named |= {row[0] for heard in made.get('points', {}).values() for row in heard}
+    named |= set(made.get('places', {}).values())
     return sorted(b for b in named if b and b not in catalogue['sounds'])
 
 

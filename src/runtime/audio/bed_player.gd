@@ -22,22 +22,29 @@ var bed: LoopVoices
 var night: LoopVoices
 var weather: LoopVoices
 var muffled: LoopVoices
+var places: PlaceBed
+var place: LoopVoices
+var heard: PlaceBed.Heard = PlaceBed.Heard.new()
+var place_share: float = 0.0
 var room: String = ""
 var map: MapCatalogue = null
 var chosen: String = ""
 var now: Mix = Mix.new()
 
-func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalogue = null, table: BedChoice = null) -> void:
+func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalogue = null, table: BedChoice = null,
+		place_table: PlaceBed = null) -> void:
 	name = "Beds"
 	engine = owner_engine
 	ports = contexts
 	sounds = catalogue if catalogue != null else SoundCatalogue.shipped()
 	choice = table if table != null else BedChoice.shipped(sounds)
+	places = place_table if place_table != null else PlaceBed.shipped(sounds)
 	stinging = BedStingers.new(sounds)
 	bed = layer(SoundMix.AMBIENCE, "Bed", day_part)
 	night = layer(SoundMix.AMBIENCE, "Night")
 	weather = layer(SoundMix.AMBIENCE, "Weather")
 	muffled = layer(SoundMix.MUFFLED, "WeatherMuffled")
+	place = layer(SoundMix.AMBIENCE, "Place")
 
 func layer(bus: StringName, label: String, gains: Callable = Callable()) -> LoopVoices:
 	var voices := LoopVoices.new(engine, bus, label, sounds.path_of, gains if gains.is_valid() else sounds.gain_of)
@@ -71,6 +78,10 @@ func tick(delta: float) -> void:
 		room = here
 		map = catalogue
 		chosen = choice.bed_of(catalogue, ports.map.overlay(), here)
+		var before: String = heard.sound
+		heard = places.heard(catalogue, here)
+		if heard.sound != before:
+			place_share = heard.share
 	var readers: SessionReaders = ports.session.readers
 	var clock: WorldClock = readers.world_clock
 	var sky: WeatherState = readers.weather
@@ -81,11 +92,14 @@ func tick(delta: float) -> void:
 	night.fade.want(now.night)
 	weather.fade.want(now.weather)
 	muffled.fade.want(now.muffled)
+	place.fade.want(heard.sound)
+	place_share = move_toward(place_share, heard.share, delta / PlaceBed.GLIDE)
 	var off: bool = SoundMix.ambience_off(engine.settings)
 	bed.tick(delta, fade_of(now.bed), 1.0, off)
 	night.tick(delta, fade_of(now.night), now.night_gain, off)
 	weather.tick(delta, fade_of(now.weather), 1.0, off)
 	muffled.tick(delta, fade_of(now.muffled), 1.0, off)
+	place.tick(delta, fade_of(heard.sound), place_share * places.by_night(heard.sound, daylight), off)
 
 func day_part(id: String) -> float:
 	var night_falls: bool = not sounds.playable(sounds.night_of(id)).is_empty()

@@ -54,3 +54,23 @@ Implemented: nothing yet
 Validation: none
 Next action: refine the place list and its reading with the user's sound plan in FEAT.454
 Blockers / unverified: FEAT.530 beds must be in place first
+
+## Built, slice 1 (2026-12-09, branch feat/place-ambience-564)
+
+- Ten place beds, `place.*` in the catalogue, files `assets/sounds/places/` (layered CC0 loops of 20-40 s, -32 LUFS):
+  street, inn, shop, smithy, kitchen, camp (a lit fire), temple, pen (prison, slave pen), den, nest (hive).
+- Which room: `places` in data/audio/room_sounds.json.gz, written by tools/readings_sound.py `place_of` from the
+  reading's place kind and the words of the room's name: 797 rooms (street 290, den 140, inn 84, shop 78, kitchen 56,
+  pen 47, temple 45, smithy 26, camp 23, nest 8).
+- Runtime: PlaceBed.heard (fact sound.place_bed): the room's own place whole, a place one known exit away at three
+  tenths; BedPlayer's Place layer on the Ambience bus, 3 s fade, glides between the two shares; `night_db` makes
+  street, inn, shop, smithy and kitchen quieter in the dark.
+- Fable's decisions (the user away): a place the name or reading calls abandoned, ruined, old or forsaken is silent;
+  a bare "Pen" (pig, warg) is no prison; spider lairs get no growls; a camp sounds only where a prop is a lit fire;
+  the faint forge and tavern points that every smithy and inn got from its kind are gone (the bed is that sound now),
+  the forge point where the room's words name a forge stays.
+- Files were chosen by their authors' descriptions and by measurement, not heard by Fable; the user's listen:
+  https://claude.ai/artifact/VyGLHuhUg5A9SpWTRD6krd
+- Left: stables (no CC0 horse snorts found), an organ or sung chant for temples (now low voices), a true bee swarm
+  (now flies), guild halls, barracks, docks, graveyards; MUME shop and guild flags as a second source of the kind;
+  a place bed heard through a closed door as loudly as through an open one.

@@ -1068,6 +1068,171 @@
    "variants": 1,
    "cooldown_s": 1.0
   },
+  "place.camp": {
+   "what": "a camp fire crackling",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/camp.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop",
+   "licence": "CC0"
+  },
+  "place.den": {
+   "what": "low growls and grumbles",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/den.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/background-voices and https://opengameart.org/content/dog-snarl-grunt-grumble",
+   "licence": "CC0"
+  },
+  "place.inn": {
+   "what": "talk in the common room, a hearth, mugs and coins",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/inn.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/crowd-shoutingspeaking-ambience and https://opengameart.org/content/fireplace-sound-loop and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "night_db": -6.0
+  },
+  "place.kitchen": {
+   "what": "hearth, a pot on the boil, pots and a knife",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/kitchen.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop and https://opengameart.org/content/boiling-water-loops and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "night_db": -6.0
+  },
+  "place.nest": {
+   "what": "a swarm buzzing",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/nest.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/swamp-environment-audio",
+   "licence": "CC0"
+  },
+  "place.pen": {
+   "what": "chains, tired breath, a groan",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/pen.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/80-cc0-rpg-sfx and https://opengameart.org/content/breathing-tired and https://opengameart.org/content/grunts-male-death-and-pain",
+   "licence": "CC0"
+  },
+  "place.shop": {
+   "what": "a quiet room: coins, a page, cloth, a latch",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/shop.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "night_db": -3.0
+  },
+  "place.smithy": {
+   "what": "forge fire, hammer on anvil",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/smithy.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/fireplace-sound-loop and https://opengameart.org/content/hammer-on-anvil and https://opengameart.org/content/68-workshop-sounds",
+   "licence": "CC0",
+   "night_db": -6.0
+  },
+  "place.street": {
+   "what": "far street murmur, a door, a creak",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/street.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/crowd-shoutingspeaking-ambience and https://kenney.nl/assets/rpg-audio",
+   "licence": "CC0",
+   "night_db": -9.0
+  },
+  "place.temple": {
+   "what": "low voices under a vault",
+   "loop": true,
+   "source_first": "OpenGameArt CC0",
+   "status": "chosen",
+   "files": [
+    "places/temple.ogg"
+   ],
+   "bus": "ambience",
+   "priority": 1,
+   "spatial": "2d",
+   "fade_s": 3.0,
+   "gain_db": 0.0,
+   "source": "https://opengameart.org/content/background-voices",
+   "licence": "CC0"
+  },
   "pt.animals": {
    "what": "animal calls",
    "loop": false,
@@ -2930,5 +3095,6 @@
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers.",
- "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4)."
+ "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4).",
+ "_places": "FEAT.564: place.* is the bed of what a place is, played over the land bed (BedPlayer's Place layer, PlaceBed): whole in the place, at three tenths one exit away; `night_db` is added by the dark. Which room plays which: `places` in data/audio/room_sounds.json.gz (tools/readings_sound.py place_of)."
 }

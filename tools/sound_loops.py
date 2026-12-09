@@ -14,7 +14,7 @@ OUT = 'assets/sounds'
 LIBRARY = 'audio-libraries'
 QUALITY = '3'
 RATE = '44100'
-LOUDNESS = {'beds': -32.0, 'points': -24.0}
+LOUDNESS = {'beds': -32.0, 'points': -24.0, 'places': -32.0}
 PEAK = -1.0
 PEAKS = {'fight': -6.0, 'notify': -12.0, 'voice': -6.0, 'spell': -6.0, 'cast': -9.0, 'step': -12.0, 'ui': -18.0}
 OGA = 'opengameart/'
@@ -72,6 +72,11 @@ def beats(folder, names, every, length, filter=None):
     times = [round(i * every + (0.17 * i * i) % (every * 0.4), 3) for i in range(int(length // every))]
     return point(beats=[[folder + names[i % len(names)], at] for i, at in enumerate(times)], length=length,
                  filter=filter)
+
+
+def layered(length, layers, blend=3.0):
+    return {'layers': [{'from': name, 'at': at, 'gain': gain, 'loop': at is None, 'filter': shape}
+                       for name, at, gain, shape in layers], 'length': length, 'blend': blend}
 
 
 RECIPES = {
@@ -236,14 +241,84 @@ for _stem, (_takes, _pitch) in CASTS.items():
     RECIPES.update(cuts('cast', _stem, _takes, _pitch))
 
 
+CROWD = OGA + 'crowd-shoutingspeaking-ambience/crowd_shouting_0.ogg'
+HEARTH = OGA + 'fireplace-sound-loop/fire.wav'
+SHOP = OGA + '68-workshop-sounds/unpacked/workshop/workshop - %s.wav'
+RPG_AUDIO = KENNEY + 'rpg-audio/Audio/%s.ogg'
+VOICES = OGA + 'background-voices/unpacked/%s.mp3'
+DOG = OGA + 'dog-snarl-grunt-grumble/unpacked/dog/dog-%s.flac'
+CHAIN = OGA + '80-cc0-rpg-sfx/unpacked/chain_0%d.ogg'
+SWAMP = OGA + 'swamp-environment-audio/unpacked/%s.ogg'
+PLACES = {
+    'street': layered(24.0, [(CROWD, None, -22.0, 'asetrate=39690,lowpass=f=650,highpass=f=120'),
+                             (RPG_AUDIO % 'doorClose_2', 6.0, -30.0, 'lowpass=f=900'),
+                             (RPG_AUDIO % 'creak2', 15.5, -30.0, 'lowpass=f=900')]),
+    'inn': layered(24.0, [(CROWD, None, -18.0, 'lowpass=f=1500,highpass=f=150'), (HEARTH, None, 12.0, ''),
+                          (RPG_AUDIO % 'metalPot1', 4.5, -24.0, ''), (RPG_AUDIO % 'metalPot3', 13.0, -26.0, ''),
+                          (RPG_AUDIO % 'handleCoins', 19.0, -26.0, '')]),
+    'shop': layered(24.0, [(HEARTH, None, 4.0, 'lowpass=f=2500'), (RPG_AUDIO % 'handleCoins2', 3.5, -16.0, ''),
+                           (RPG_AUDIO % 'bookFlip2', 9.0, -16.0, ''), (RPG_AUDIO % 'cloth3', 14.0, -16.0, ''),
+                           (RPG_AUDIO % 'metalLatch', 19.5, -18.0, '')]),
+    'smithy': layered(26.0, [(HEARTH, None, 14.0, ''), (OGA + 'hammer-on-anvil/forger_0.ogg', 1.5, -10.0, ''),
+                             (SHOP % 'metal hammering 3', 6.0, -10.0, ''),
+                             (OGA + 'hammer-on-anvil/forger_0.ogg', 11.5, -12.0, ''),
+                             (SHOP % 'metal hammering 7', 16.0, -10.0, ''),
+                             (OGA + 'hammer-on-anvil/forger_0.ogg', 21.0, -10.0, '')]),
+    'kitchen': layered(20.0, [(HEARTH, None, 12.0, ''),
+                              (OGA + 'boiling-water-loops/cooking_without_cover_01_0.ogg', None, 2.0, ''),
+                              (RPG_AUDIO % 'metalPot2', 5.0, -22.0, ''), (RPG_AUDIO % 'knifeSlice', 12.0, -24.0, '')]),
+    'camp': layered(24.0, [(HEARTH, None, 14.0, '')]),
+    'temple': {'from': VOICES % 'Temple Background', 'start': 0.0, 'length': 40.0, 'blend': 4.0},
+    'pen': layered(28.0, [(OGA + 'breathing-tired/breathing tired.wav', None, 10.0, 'lowpass=f=1800'),
+                          (CHAIN % 1, 3.0, -14.0, ''), (CHAIN % 3, 11.0, -16.0, ''), (CHAIN % 2, 19.5, -14.0, ''),
+                          (OGA + 'grunts-male-death-and-pain/death%20pain%20grunts.wav', 24.0, -22.0,
+                           'atrim=0:1.6,lowpass=f=1500')]),
+    'den': layered(26.0, [(VOICES % 'Background Growl', None, -16.0, 'lowpass=f=1800'),
+                          (DOG % 'grumble', 5.0, -18.0, ''), (DOG % 'growl', 13.5, -18.0, ''),
+                          (DOG % 'snarl', 21.0, -22.0, '')]),
+    'nest': layered(20.0, [(SWAMP % 'fly_2', None, 12.0, ''), (SWAMP % 'fly_3', None, 16.0, 'asetrate=48510'),
+                           (SWAMP % 'bug_1', None, -8.0, 'highpass=f=600')]),
+}
+RECIPES.update({'places/%s.ogg' % kind: made for kind, made in PLACES.items()})
+
+
 def sources(recipe):
+    if 'layers' in recipe:
+        return [layer['from'] for layer in recipe['layers']]
     return [b[0] for b in recipe['beats']] if 'beats' in recipe else [recipe['from']]
+
+
+def seamed(start, length, blend):
+    return (
+        f'asplit=3[a][b][c];'
+        f'[a]atrim={start + blend}:{start + length},asetpts=PTS-STARTPTS[body];'
+        f'[b]atrim={start + length}:{start + length + blend},asetpts=PTS-STARTPTS,afade=t=out:d={blend}:curve=qsin[out];'
+        f'[c]atrim={start}:{start + blend},asetpts=PTS-STARTPTS,afade=t=in:d={blend}:curve=qsin[in];'
+        f'[out][in]amix=inputs=2:normalize=0[seam];'
+        f'[body][seam]concat=n=2:v=0:a=1[loop]'
+    )
+
+
+def layered_command(library, recipe, head, shape, tail):
+    whole = recipe['length'] + recipe['blend']
+    graph = ''
+    for i, layer in enumerate(recipe['layers']):
+        head += (['-stream_loop', '-1'] if layer['loop'] else []) + ['-i', os.path.join(library, layer['from'])]
+        graph += (f'[{i}:a]aformat=channel_layouts=stereo,aresample={RATE},{layer["filter"] or "anull"},'
+                  f'volume={layer["gain"]}dB,' + (f'atrim=0:{whole}' if layer['loop'] else
+                                                  f'adelay={int(layer["at"] * 1000)}:all=1') + f'[l{i}];')
+    mixed = ''.join(f'[l{i}]' for i in range(len(recipe['layers'])))
+    graph += (f'{mixed}amix=inputs={len(recipe["layers"])}:normalize=0:duration=longest,apad=whole_dur={whole},'
+              f'atrim=0:{whole},{shape},' + seamed(0.0, recipe['length'], recipe['blend']))
+    return head + ['-filter_complex', graph, '-map', '[loop]'] + tail
 
 
 def command(library, recipe, target):
     tail = ['-ac', '1' if recipe.get('mono') else '2', '-ar', RATE, '-c:a', 'pcm_f32le', '-map_metadata', '-1', target]
     shape = 'aresample=' + RATE + ',asetpts=N/SR/TB,' + (recipe.get('filter') or 'anull')
     head = ['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y']
+    if 'layers' in recipe:
+        return layered_command(library, recipe, head, shape, tail)
     if 'beats' in recipe:
         files = sorted(set(sources(recipe)))
         for name in files:
@@ -268,14 +343,7 @@ def command(library, recipe, target):
     if recipe.get('whole'):
         return head + ['-af', shape] + (['-t', str(recipe['length'])] if 'length' in recipe else []) + tail
     start, length, blend = recipe['start'], recipe['length'], recipe['blend']
-    graph = (
-        f'[0:a]{shape},asplit=3[a][b][c];'
-        f'[a]atrim={start + blend}:{start + length},asetpts=PTS-STARTPTS[body];'
-        f'[b]atrim={start + length}:{start + length + blend},asetpts=PTS-STARTPTS,afade=t=out:d={blend}:curve=qsin[out];'
-        f'[c]atrim={start}:{start + blend},asetpts=PTS-STARTPTS,afade=t=in:d={blend}:curve=qsin[in];'
-        f'[out][in]amix=inputs=2:normalize=0[seam];'
-        f'[body][seam]concat=n=2:v=0:a=1[loop]'
-    )
+    graph = f'[0:a]{shape},' + seamed(start, length, blend)
     return head + ['-filter_complex', graph, '-map', '[loop]'] + tail
 
 
