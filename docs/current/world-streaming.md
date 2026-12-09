@@ -33,7 +33,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/shared/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd`, `ground_diff.gd`, `road_facts.gd`, `secret_ways.gd`, `ground_jobs.gd` | level 0's ground as data: the table, the base raster, the jobs and their take-up, the diff of a relayout |
 | `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental paths for discoveries and relayouts |
 | `src/shared/map/world_surface.gd`, `src/runtime/map/land_paint.gd` | the bake's outputs read on the loader thread (see "The bake's outputs at runtime") |
-| `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, its record of kinds and its sentinel |
+| `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, its record of kinds and its stage of the start record |
 | `src/runtime/render/shape_library.gd`, `src/runtime/rooms/prop_detail.gd` | shared prop meshes; which prop pieces cast shadows and how far they are drawn |
 | `src/runtime/render/renderer_choice.gd`, `src/runtime/render/render_path.gd` | the renderer chosen per adapter, the frame cap and render scale; which renderer runs and the sun's gain |
 | `data/render/warm_kinds.json`, `user://warm_kinds.json` | the warm-up's shipped kinds and those this machine met |
@@ -311,9 +311,8 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
   guessed formats) do not hold the load: they are compiled after the first view opens, by a tail with its own view
   (`--warm-twins=after`, the default since 2026-10-29; `held` puts them back in the held set). No first view draws
   them; on a start with no record they are 54 of 122 kinds (FEAT.154).
-- The sentinel: `user://warm_up.pending` is left during the pass, and a start that died leaves it behind.
-  `DEATHS_MOST` = 2 deaths in a row for one renderer, adapter and driver (`user://warm_up.json`) switch the pass off
-  there.
+- The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
+  died in it comes up without the heavy kinds in the hold, and after a second death with the warm-up off.
 - Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
   stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 

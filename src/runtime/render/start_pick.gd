@@ -127,7 +127,7 @@ static func player_made(method_picked: String, path: String = RendererChoice.CFG
 
 
 static func settle(choice: String, seen: Dictionary, path: String = RendererChoice.CFG, rules: Dictionary = {},
-		verdicts: String = SafeStart.VERDICTS) -> String:
+		record: String = StartLadder.RECORD) -> String:
 	var mark: String = str(GraphicsSettings.stored(KEY, "", path))
 	if choice != "auto" or mark == OFF:
 		return choice
@@ -136,7 +136,7 @@ static func settle(choice: String, seen: Dictionary, path: String = RendererChoi
 		return held if held in RendererChoice.METHODS else choice
 	var found: Dictionary = pick(seen, rules if not rules.is_empty() else table())
 	var method: String = str(found["renderer"])
-	if method.is_empty() or player_made(method, path) or SafeStart.clean_on(str(seen.get("adapter", "")), verdicts):
+	if method.is_empty() or player_made(method, path) or StartLadder.clean_on(str(seen.get("adapter", "")), record):
 		return choice
 	if not GraphicsSettings.store_preset(str(found["preset"]), path) or not RendererChoice.write(method, path) \
 			or not GraphicsSettings.store(KEY, str(found["row"]), path):

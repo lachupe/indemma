@@ -232,8 +232,10 @@ func check_later_starts() -> void:
 
 func check_clean_start() -> void:
 	fresh()
-	ShaderWarmup.write_verdicts(verdicts, {"ok": ["forward_plus|AMD|%s|Vulkan 1.2 abc" % MAC], "failed": {}})
-	check(SafeStart.clean_on(MAC_OPENGL, verdicts) and not SafeStart.clean_on("Some Card Of 2031", verdicts)
-		and not SafeStart.clean_on("", verdicts), "a clean start is on record for that card under either of its names, for no other")
+	var found: Dictionary = StartLadder.read(verdicts)
+	found["clean"] = [MAC]
+	StartLadder.write(verdicts, found)
+	check(StartLadder.clean_on(MAC_OPENGL, verdicts) and not StartLadder.clean_on("Some Card Of 2031", verdicts)
+		and not StartLadder.clean_on("", verdicts), "a clean start is on record for that card under either of its names, for no other")
 	check(StartPick.settle("auto", mac, path, rules, verdicts) == "auto" and text().is_empty(),
 		"a machine that already started cleanly gets no pick: the pick is the first start's")

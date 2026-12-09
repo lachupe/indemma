@@ -9,8 +9,7 @@ const RULES: Dictionary = {"rules": [{"id": "radeon-test", "tier": "fragile", "a
 	"otherwise": {"id": "unknown-test", "preset": "balanced", "renderer": "forward_plus", "why": "not in the test table"}}
 
 var cfg: String = test_path("launcher-graphics.cfg")
-var pending: String = test_path("launcher-graphics.pending")
-var verdicts: String = test_path("launcher-graphics.json")
+var record: String = test_path("launcher-graphics.json")
 var settings: String = test_path("launcher-graphics-settings.cfg")
 
 
@@ -24,35 +23,45 @@ func run() -> void:
 	check_writes_through_the_owners()
 	check_a_preset_keeps_its_other_rows()
 	check_auto_takes_the_rows_away()
+	OS.unset_environment(StartLadder.LAUNCH_ENV)
 	print("launcher_graphics_smoke: %d checks, %s" % [checks_run, "done"])
 	end_test(0)
 
 
 func reset() -> void:
-	for path: String in [cfg, cfg + LauncherGraphics.PREVIEW_SUFFIX, pending, verdicts, settings]:
+	for path: String in [cfg, cfg + LauncherGraphics.PREVIEW_SUFFIX, record, settings]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func state(adapter: String, os_name: String = "macOS") -> LauncherGraphics:
-	return LauncherGraphics.load_state(settings, StartPick.machine(adapter, "", 16384, os_name), cfg, pending, verdicts, RULES)
+	return LauncherGraphics.load_state(settings, StartPick.machine(adapter, "", 16384, os_name), cfg, record, RULES)
 
 
 func write_clean(adapter: String) -> void:
-	ShaderWarmup.write_verdicts(verdicts, {"ok": ["forward_plus|AMD|%s|Vulkan 1.2 abc" % adapter], "failed": {}})
+	var found: Dictionary = StartLadder.read(record)
+	found["clean"] = [adapter]
+	StartLadder.write(record, found)
 
 
-func write_death(method: String, step: int) -> void:
-	var facts: Dictionary = {"method": method, "vendor": "AMD", "adapter": RADEON_VULKAN, "driver": "1.2 abc", "pass": false,
-		"safe_step": step}
-	ShaderWarmup.write_pending(pending, ShaderWarmup.device_key(method, "AMD", RADEON_VULKAN, "1.2 abc"), facts, "", "t0")
+func ran_clean() -> void:
+	var found: Dictionary = StartLadder.read(record)
+	found["open"] = {}
+	StartLadder.write(record, found)
+
+
+func write_death(method: String, minimum: bool) -> void:
+	var found: Dictionary = StartLadder.read(record)
+	found["open"] = StartLadder.entry(StartLadder.WORLD_FRAME, StartLadder.BY_GAME, {"adapter": OTHER, "time": "t0"},
+		{"method": method, "minimum": minimum, "warm": StartLadder.WARM_NONE if minimum else StartLadder.WARM_FULL,
+		"land": "off" if minimum else "medium"})
+	StartLadder.write(record, found)
 
 
 func check_adapters() -> void:
-	check(SafeStart.same_adapter(RADEON_VULKAN, RADEON_OPENGL), "one card under the Vulkan and the OpenGL name is one adapter")
-	check(not SafeStart.same_adapter(RADEON_VULKAN, OTHER), "another card is another adapter")
-	check(not SafeStart.same_adapter("", RADEON_VULKAN), "no name matches nothing")
-	check(SafeStart.PENDING == ShaderWarmup.PENDING and SafeStart.VERDICTS == ShaderWarmup.VERDICTS,
-		"the launcher reads the warm-up's own sentinel files")
+	check(StartLadder.same_adapter(RADEON_VULKAN, RADEON_OPENGL), "one card under the Vulkan and the OpenGL name is one adapter")
+	check(not StartLadder.same_adapter(RADEON_VULKAN, OTHER), "another card is another adapter")
+	check(not StartLadder.same_adapter("", RADEON_VULKAN), "no name matches nothing")
+	check(LauncherGraphics.new().record_path == StartLadder.RECORD, "the launcher reads the game's own start record")
 
 
 func check_first_start_on_a_known_card() -> void:
@@ -83,8 +92,9 @@ func check_first_start_on_an_unknown_card() -> void:
 	check(RendererChoice.configured_in(cfg) == otherwise["renderer"]
 		and GraphicsSettings.preset_of(GraphicsSettings.preset_rows(cfg)) == otherwise["preset"]
 		and GraphicsSettings.stored(StartPick.KEY, "", cfg) == otherwise["id"], "Play writes the pick where the game reads it, marked")
+	ran_clean()
 	var written: String = FileAccess.get_file_as_string(cfg)
-	check(StartPick.settle("auto", StartPick.machine(OTHER, "discrete", 16384, "macOS"), cfg, RULES, verdicts) == otherwise["renderer"]
+	check(StartPick.settle("auto", StartPick.machine(OTHER, "discrete", 16384, "macOS"), cfg, RULES, record) == otherwise["renderer"]
 		and FileAccess.get_file_as_string(cfg) == written, "the game's start holds it and picks nothing again")
 	check(not state(OTHER).open, "once started with it, the panel stays closed for that card")
 	check(state(RADEON_OPENGL).open, "and opens again for another card")
@@ -109,21 +119,27 @@ func check_clean_start_is_the_last_choice() -> void:
 func check_unclean_start_is_the_safe_start() -> void:
 	reset()
 	write_clean(OTHER)
-	write_death("forward_plus", SafeStart.NONE)
+	write_death("forward_plus", false)
 	var panel: LauncherGraphics = state(OTHER)
 	check(panel.unclean and panel.open and panel.selection["preset"] == "minimum" and panel.selection["renderer"] == "auto"
-		and int(panel.selection["marks"][SafeStart.STEP_KEY]) == SafeStart.MINIMUM,
-		"after a start that died at full settings: Minimum on the same renderer (Auto stays Auto), the step marked: %s" % [panel.selection])
-	check(panel.why.contains("did not finish") and panel.why.contains("Minimum") and not panel.why.begins_with("Indemma:"),
-		"with the one-line reason: %s" % panel.why)
+		and not (panel.selection["marks"] as Dictionary).has(StartLadder.HELD_KEY),
+		"after a start that died at full settings: Minimum on the same renderer (Auto stays Auto): %s" % [panel.selection])
+	check(panel.why.contains(StartLadder.STAGE_WORDS[StartLadder.WORLD_FRAME]) and panel.why.contains("Minimum")
+		and not panel.why.begins_with("Indemma:"), "with the one sentence naming the stage: %s" % panel.why)
+	check(StartLadder.unfinished(record), "pre-selecting leaves the record as it found it")
 	panel.apply()
-	write_death("forward_plus", SafeStart.MINIMUM)
+	var launched: Dictionary = StartLadder.read(record)
+	check(StartLadder.stage_stopped(launched["open"]) == StartLadder.RENDERER and launched["open"]["by"] == StartLadder.BY_LAUNCHER
+		and launched["last"]["stage"] == StartLadder.WORLD_FRAME,
+		"Play closes the death it showed and writes the renderer stage of the start it makes")
+	write_death("forward_plus", true)
 	var next: LauncherGraphics = state(OTHER)
-	check(next.selection["renderer"] == "mobile" and next.selection["preset"] == "minimum",
-		"a death at Minimum on Forward+: the next step, Mobile: %s" % [next.selection])
+	check(next.selection["renderer"] == "mobile" and next.selection["preset"] == "minimum"
+		and next.selection["marks"][StartLadder.HELD_KEY] == "mobile",
+		"a death at Minimum on Forward+: the next rung, Mobile, marked as the ladder's: %s" % [next.selection])
 	var before: String = FileAccess.get_file_as_string(cfg)
 	check(FileAccess.get_file_as_string(cfg) == before, "pre-selecting does not write the game's file")
-	write_death("gl_compatibility", SafeStart.COMPATIBILITY)
+	write_death("gl_compatibility", true)
 	RendererChoice.write("gl_compatibility", cfg)
 	check(state(OTHER).selection["renderer"] == "gl_compatibility", "the last step stays where it is")
 
@@ -131,14 +147,16 @@ func check_unclean_start_is_the_safe_start() -> void:
 func check_the_game_does_not_redo_what_the_launcher_wrote() -> void:
 	reset()
 	write_clean(OTHER)
-	write_death("forward_plus", SafeStart.NONE)
+	write_death("forward_plus", false)
 	var panel: LauncherGraphics = state(OTHER)
 	panel.choose("scale", 1.0)
 	check(panel.selection["preset"] == "custom" and panel.selection["base"] == "minimum", "a row changed on Minimum reads Custom")
 	check(panel.apply().is_empty(), "the panel writes")
-	var settled: Dictionary = SafeStart.settle("auto", SafeStart.record(pending), cfg)
-	check(settled["step"] == SafeStart.MINIMUM and is_equal_approx(RendererChoice.scale_in(cfg), 1.0)
-		and GraphicsSettings.warm_up_in(cfg) == "off", "the game at its start takes no step again and keeps the player's row")
+	var before: String = FileAccess.get_file_as_string(cfg)
+	var settled: Dictionary = StartLadder.settle("auto", {"adapter": OTHER, "launch": OS.get_environment(StartLadder.LAUNCH_ENV)},
+		cfg, record)
+	check(not settled["died"] and FileAccess.get_file_as_string(cfg) == before and is_equal_approx(RendererChoice.scale_in(cfg), 1.0)
+		and GraphicsSettings.warm_up_in(cfg) == "off", "the game at its start takes no rung again and keeps the player's row")
 
 
 func check_writes_through_the_owners() -> void:
@@ -186,6 +204,7 @@ func check_auto_takes_the_rows_away() -> void:
 	panel.choose_preset("minimum")
 	RendererChoice.write("mobile", cfg)
 	panel.apply()
+	ran_clean()
 	check(FileAccess.file_exists(cfg), "a preset leaves a file")
 	RendererChoice.write_scale(0.85, cfg)
 	var chosen: LauncherGraphics = state(OTHER)

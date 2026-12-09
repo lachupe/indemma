@@ -815,7 +815,7 @@ audio_command_smoke fast
 cast_stance_smoke map own
 start_pick_smoke fast
 system_report_smoke fast
-safe_start_smoke fast
+start_ladder_smoke fast
 land_bake_plan_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast

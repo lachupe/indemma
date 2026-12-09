@@ -10,8 +10,7 @@ extends "res://tests/test_support.gd"
 # Synthetic: what Auto and a fixed choice want on each adapter type; when a start restarts (never twice, never
 # against the command line or the OpenGL fallback, never with nothing wanted); the override file written and read
 # back, a method that is none and a path that cannot be written refused; a choice from a hand-edited file taken as
-# Auto; decide() writing the file only when it restarts, and Auto not asking again for a method that died at its
-# last start (renderer.cfg.failed); the StartupMonitor's renderer row, done from the start and logged before the
+# Auto; decide() writing the file only when it restarts; the StartupMonitor's renderer row, done from the start and logged before the
 # settled line; check_at_start() taking the saved choice and never restarting headless. All in files of its own under user://, never user://renderer.cfg.
 #
 # The frame cap (Game > Frame rate cap): 30 by default on an integrated GPU, none on a discrete one; [application]
@@ -113,7 +112,6 @@ func check_decide() -> void:
 	var running: String = RenderingServer.get_current_rendering_method()
 	var other: String = "mobile" if running != "mobile" else "forward_plus"
 	RendererChoice.forget(PATH)
-	RendererChoice.forget(PATH + ".failed")
 	# Headless the adapter is unknown: Auto decides nothing and writes nothing.
 	var adapter: int = RenderingServer.get_video_adapter_type()
 	if adapter == RenderingDevice.DEVICE_TYPE_OTHER:

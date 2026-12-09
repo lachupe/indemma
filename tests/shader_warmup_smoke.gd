@@ -259,8 +259,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		made.record_path = ""
 		made.stamp_path = stamp
 		made.sentinel_key = "test|device"
-		made.pending_path = folder + "/pending.json"
-		made.verdicts_path = folder + "/verdicts.json"
+		made.ladder_path = folder + "/ladder.json"
 		made.hold = ShaderWarmup.Hold.NONE
 		made.pipeline_cache_folder = pipes
 		made.pipeline_cache_file = cache
@@ -348,7 +347,6 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	DirAccess.remove_absolute(cache)
 	DirAccess.remove_absolute(pipes)
 	DirAccess.remove_absolute(stamp)
-	DirAccess.remove_absolute(folder + "/verdicts.json")
 
 func pass_spreads() -> void:
 	var folder: String = "user://shader_warmup_smoke-%d" % OS.get_process_id()

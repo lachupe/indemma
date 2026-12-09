@@ -260,16 +260,14 @@
 			"res://src/shared/map/way_records.gd": 1,
 			"res://src/shared/rooms/edge_ways.gd": 1
 		},
-		"json_write": {
-			"res://src/runtime/render/shader_warmup.gd": 2
-		},
+		"json_write": {},
 		"file_write": {
 			"res://src/runtime/core/frame_budget.gd": 2,
 			"res://src/runtime/core/gpu_readback.gd": 1,
 			"res://src/shared/core/io_queue.gd": 1,
 			"res://src/runtime/core/quit_exit.gd": 1,
 			"res://src/runtime/hud/live_capture.gd": 1,
-			"res://src/runtime/render/shader_warmup.gd": 3,
+			"res://src/runtime/render/shader_warmup.gd": 1,
 			"res://src/runtime/rooms/room_bake.gd": 1,
 			"res://src/runtime/session/unread_lines.gd": 1,
 			"res://src/shared/map/space_rules_load.gd": 2
@@ -753,16 +751,14 @@
 		"app_lookup": {
 			"res://tools/frame_cost_probe.gd": "A measuring probe like perf_probe.gd: it turns the app's own settings off by name (auto_load, persist_settings) and prints first_person; it ships nothing (2026-10-09)."
 		},
-		"json_write": {
-			"res://src/runtime/render/shader_warmup.gd": "Writes the warm-up's verdict and its cache entries through a FileAccess it keeps open, not as a whole file replaced; kept as it is (ARCH.10)."
-		},
+		"json_write": {},
 		"file_write": {
 			"res://src/runtime/core/frame_budget.gd": "The frame-cost log: lines appended to a rotating file (the older one renamed aside); a log, not saved state.",
 			"res://src/runtime/core/gpu_readback.gd": "Writes its capture to a name beside the target and renames it into place itself (a temporary file and a rename, as AtomicFile does, for binary image data).",
 			"res://src/shared/core/io_queue.gd": "The writer's append(): adds to a file on the writer's thread (replace() writes a temporary file and renames it through AtomicFile).",
 			"res://src/runtime/core/quit_exit.gd": "mend_pipeline_caches() cuts the engine's pipeline cache files back to their header's size in place (a resize, not a rewrite): the engine's cache, not saved state.",
 			"res://src/runtime/hud/live_capture.gd": "The capture's lines appended to a file the player asked for (Capture mode); an append log, not a state file.",
-			"res://src/runtime/render/shader_warmup.gd": "The warm-up's verdict, its cache entries and its record: regenerated caches in the user folder that the next start rebuilds if they are missing or short; kept open as the warm-up goes (ARCH.10).",
+			"res://src/runtime/render/shader_warmup.gd": "The warm-up's record of the kinds this machine's play met: a regenerated cache in the user folder that the next start rebuilds if it is missing or short (ARCH.10).",
 			"res://src/runtime/rooms/room_bake.gd": "A room's built geometry, zstd-compressed binary in the cache; rebuilt when missing.",
 			"res://src/runtime/session/unread_lines.gd": "An append log of lines MUME sent while the window was away; not state to be replaced.",
 			"res://src/shared/map/space_rules_load.gd": "The rules' cache: a result left as a file per key (write_cache()), and a file read marked as used by writing its first byte again (touch()); regenerated when missing."
@@ -784,7 +780,7 @@
 			"res://src/shared/rooms/edge_ways.gd": "The bake's edges.json.gz."
 		},
 		"upward_edge": {
-			"res://src/runtime/launcher/launcher_graphics.gd": "FEAT.556: the launcher's Graphics panel writes the start settings through the game's own owners (RendererChoice, GraphicsSettings, AdapterRule, SafeStart), never a second writer; the Launcher export lists their small closure.",
+			"res://src/runtime/launcher/launcher_graphics.gd": "FEAT.556: the launcher's Graphics panel writes the start settings through the game's own owners (RendererChoice, GraphicsSettings, StartPick, StartLadder), never a second writer; the Launcher export lists their small closure.",
 			"res://src/runtime/rooms/side_dressing.gd": "SideFalloff (world): the one falloff of a soft side, ported from the land shader, read here for a wood's trees and the open room's spill (FEAT.306); it reads the cover map the world holds.",
 			"res://src/runtime/render/warm_materials.gd": "InstanceSurround (world): the start-up warm-up warms the surround's three shaders. Bake-side code must not name it, so it stays here, in a file the bake does not reach (ARCH.22).",
 			"res://src/runtime/profile/profile_races.gd": "EntityView.HEIGHT (bodies), the default height of a race. Cut by moving the figure height down (core or data) with EntityView aliasing it; src/runtime/bodies/entity_view.gd is claimed by RC: Combat looks (2026-10-02).",

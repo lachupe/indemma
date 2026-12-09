@@ -2,8 +2,6 @@ class_name RendererChoice
 extends RefCounted
 
 const CFG: String = "user://renderer.cfg"
-## Where run.sh moves CFG when the start again with it died within 10 s.
-const FAILED: String = "user://renderer.cfg.failed"
 const METHODS: Array[String] = ["forward_plus", "mobile", "gl_compatibility"]
 ## The saved setting's values (the user settings' "renderer"), as Game > Renderer lists them.
 const CHOICES: Array[String] = ["auto", "forward_plus", "mobile", "gl_compatibility"]
@@ -290,10 +288,6 @@ static func decide(choice: String, path: String = CFG, origin: String = "") -> S
 		reason += " (%s)" % StartPick.words(StartPick.automatic(seen))
 	if not needs_restart(want, running, configured, restarted(), is_pinned):
 		return ""
-	if choice == "auto" and configured_in(path + ".failed") == want:
-		reason = "%s on %s, automatic (%s died at its last start: %s)" % [name_of(running), adapter_words(),
-			name_of(want), path + ".failed"]
-		return ""
 	if not write(want, path):
 		reason += "; %s could not be written" % path
 		return ""
@@ -336,8 +330,6 @@ static func restart_arguments(whole: PackedStringArray, engine: PackedStringArra
 
 static func choose(choice: String) -> String:
 	var method: String = wanted(choice, StartPick.this_machine())
-	if choice == "auto" and configured_in(FAILED) == method:
-		method = ""
 	if method.is_empty():
 		forget()
 	elif not write(method):
@@ -398,7 +390,8 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		return false
 	var saved: String = choice
 	choice = StartPick.settle(choice, StartPick.this_machine())
-	var safe: Dictionary = SafeStart.settle(choice, SafeStart.record())
+	var seen: Dictionary = StartLadder.here()
+	var safe: Dictionary = StartLadder.settle(choice, seen)
 	choice = str(safe["choice"])
 	var safe_words: String = str(safe["note"])
 	if not safe_words.is_empty():
@@ -410,11 +403,14 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 		RenderScale.choose(host.get_viewport(), settle_scale(RenderingServer.get_video_adapter_type()))
 	var method: String = decide(choice, CFG, HELD if saved == "auto" and choice in METHODS else "")
 	if method.is_empty():
+		StartLadder.watch(seen)
 		if restarted():
 			print(started_again_notice(RenderingServer.get_current_rendering_method()))
 		if not safe_words.is_empty():
+			reason += "; " + safe_words.trim_prefix("Indemma: ")
 			host.call("flash", safe_words)
 		return false
+	StartLadder.begin(StartLadder.RENDERER, StartLadder.BY_RESTART, seen, CFG, StartLadder.RECORD, method)
 	var words: String = restart_notice(method, adapter_words())
 	print(words)
 	host.call("flash", words)
@@ -423,7 +419,7 @@ static func check_at_start(host: Node, settings: Variant) -> bool:
 	return true
 
 const NOTICE_SECONDS: float = 1.5
-const HELD: String = "held from the first start's pick or a safe start"
+const HELD: String = "held from the first start's pick or the start ladder"
 
 ## What the game says before it quits to start again on `method`: what happens, why, and that it happens once.
 static func restart_notice(method: String, adapter: String) -> String:

@@ -6469,22 +6469,56 @@
    "state": "settled"
   },
   {
-   "id": "start.safe_step",
-   "sees": "the safer settings a start comes up on after a start that died before it settled: one step down per death, the Minimum preset on the same renderer, then Mobile, then Compatibility (the last), with one line saying why; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "id": "start.stage_record",
+   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: without its heavy kinds, then off; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings; a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
    "stage": "game runtime",
-   "owner": "src/runtime/render/safe_start.gd:next_step",
+   "owner": "src/runtime/render/start_ladder.gd:decide",
    "record": "",
    "readers": [
     "src/runtime/render/renderer_choice.gd",
-    "src/runtime/render/shader_warmup.gd"
+    "src/runtime/render/shader_warmup.gd",
+    "src/runtime/render/start_pick.gd",
+    "src/runtime/world/land_bake.gd",
+    "src/runtime/launcher/launcher_graphics.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "warm_up\\.pending|warm_up\\.json|renderer\\.cfg\\.failed|\\bSafeStart\\b|safe_start_step",
+     "paths": [
+      "src/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.565"
+    }
+   ],
+   "guards": [
+    "tests/start_ladder_smoke.gd",
+    "tests/launcher_graphics_smoke.gd",
+    "tests/warmup_default_smoke.gd"
+   ],
+   "drawn_check": "tests/start_ladder_smoke.gd check_rows_written() and check_killed_at_each_stage() (each rung's rows read back through RendererChoice and GraphicsSettings, the stage read back from the record a start left)",
+   "ticket": "FEAT.565",
+   "state": "settled"
+  },
+  {
+   "id": "start.land_bake_allowed",
+   "sees": "whether the land bake may run in this start: not after its passes went over the ceiling (LandBake's BUDGET_CEILING_MS and BUDGET_HARD_MS) on two starts with no clean fill between them, until Graphics > Land detail, the adapter or the renderer changes; a clean fill resets the count, a start's trips count once; the land then draws live as with Land detail off and one log line says how to turn the bake on again; the count is a field of the start record",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/start_ladder.gd:land_verdict",
+   "record": "",
+   "readers": [
+    "src/runtime/world/land_bake.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/safe_start_smoke.gd"
+    "tests/start_ladder_smoke.gd"
    ],
-   "drawn_check": "tests/safe_start_smoke.gd check_rows_written() (every step's rows read back through RendererChoice and GraphicsSettings)",
-   "ticket": "FEAT.556",
+   "drawn_check": "tests/start_ladder_smoke.gd check_land_record() (the verdict the land bake asks for, read back from the record over consecutive starts)",
+   "ticket": "FIX.1002",
    "state": "settled"
   }
  ],

@@ -17,12 +17,14 @@ const AUTO_FPS: int = -1
 const SECTION: String = "graphics"
 const SEEN_KEY: String = "seen_adapter"
 const PREVIEW_SUFFIX: String = ".preview"
-const MARK_KEYS: Array[String] = [StartPick.KEY, SafeStart.STEP_KEY]
+const MARK_KEYS: Array[String] = [StartPick.KEY, StartLadder.HELD_KEY]
 const PICKED: String = "Picked for this computer: %s."
 const UNFINISHED: String = "The last start did not finish."
 const LATER: String = "You can change this later under Game > Graphics."
 
 var cfg_path: String = RendererChoice.CFG
+var record_path: String = StartLadder.RECORD
+var machine: Dictionary = {}
 var settings_path: String = ""
 var adapter: String = ""
 var pick: Dictionary = {}
@@ -34,15 +36,15 @@ var open: bool = false
 
 
 static func load_state(settings: String, seen: Dictionary = StartPick.this_machine(), cfg: String = RendererChoice.CFG,
-		pending: String = SafeStart.PENDING, verdicts: String = SafeStart.VERDICTS,
-		rules: Dictionary = StartPick.table()) -> LauncherGraphics:
+		record: String = StartLadder.RECORD, rules: Dictionary = StartPick.table()) -> LauncherGraphics:
 	var state := LauncherGraphics.new()
 	state.settings_path = settings
 	state.adapter = str(seen.get("adapter", ""))
 	state.cfg_path = cfg
-	var record: Dictionary = SafeStart.record(pending)
-	state.unclean = not record.is_empty()
-	state.first_start = not SafeStart.clean_on(state.adapter, verdicts)
+	state.record_path = record
+	state.machine = seen
+	state.unclean = StartLadder.unfinished(record)
+	state.first_start = not StartLadder.clean_on(state.adapter, record)
 	if not state.unclean and not state.first_start:
 		state.selection = read_current(cfg)
 		return state
@@ -50,8 +52,8 @@ static func load_state(settings: String, seen: Dictionary = StartPick.this_machi
 	remove(preview)
 	if FileAccess.file_exists(cfg):
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(cfg), ProjectSettings.globalize_path(preview))
-	StartPick.settle("auto", seen, preview, rules, verdicts)
-	var safe: Dictionary = SafeStart.settle("auto", record, preview)
+	StartPick.settle("auto", seen, preview, rules, record)
+	var safe: Dictionary = StartLadder.settle("auto", seen, preview, record, true)
 	state.selection = read_current(preview)
 	remove(preview)
 	if state.unclean:
@@ -179,6 +181,7 @@ func choose(key: String, value: Variant) -> void:
 
 func apply() -> PackedStringArray:
 	var problems: PackedStringArray = write(selection, cfg_path)
+	StartLadder.launch(machine, cfg_path, record_path)
 	note_started()
 	return problems
 
