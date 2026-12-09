@@ -543,6 +543,9 @@ SEATED_BY = "seated_by"
 FLOOR_RISE = "floor_rise"
 
 
+ARRIVE_OFF = "arrive_off"
+
+
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
     them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats, and a linked way down
@@ -562,7 +565,10 @@ def set_shell(doc, seated):
             if a.get("support") and end.get("support"):
                 end["support"] = a["support"]
         if a.get("arrow_off") is not None:
-            end["arrow_off"] = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
+            arrow = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
+            if end.get(ARRIVE_OFF) is not None and end.get("arrow_off") is not None:
+                end[ARRIVE_OFF] = [round(float(end[ARRIVE_OFF][i]) + arrow[i] - float(end["arrow_off"][i]), 2) for i in (0, 1)]
+            end["arrow_off"] = arrow
         if d == "up":
             end[FLOOR_RISE] = round(float(a.get(FLOOR_RISE) or 0.0), 2)
         if not a.get("hidden"):

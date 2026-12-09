@@ -193,15 +193,21 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictio
 			counts[named] = int(counts.get(named, 0)) + 1
 		var exits: Dictionary = catalogue.exits_of(id)
 		var shown: Dictionary = WayRules.placed_ways(catalogue, overlay, id, [], cache)
+		var anchors: Dictionary = {}
 		for direction: String in ["up", "down"]:
-			if not exits.has(direction) or front.has(direction):
+			if not exits.has(direction):
 				continue
-			var anchor: Dictionary = shown.get(direction, {})
+			var anchor: Dictionary = WayRecords.decode(front[direction], direction) if front.has(direction) else shown.get(direction, {})
 			if anchor.is_empty():
 				anchor = (WayRules.placed_ways(catalogue, overlay, id, [direction], cache) as Dictionary).get(direction, {})
-			if anchor.is_empty():
+			if not anchor.is_empty():
+				anchors[direction] = anchor
+		var kept: Array[Rect2] = WayRecords.kept_of(anchors)
+		for direction: String in anchors:
+			if front.has(direction):
 				continue
-			own[direction] = WayRecords.encode(direction, anchor)
+			var anchor: Dictionary = anchors[direction]
+			own[direction] = WayRecords.encode(direction, anchor, kept)
 			own[direction]["room_name"] = str(catalogue.rooms[id].get("name", ""))
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			own[direction]["far"] = far

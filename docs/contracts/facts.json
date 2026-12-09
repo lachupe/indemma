@@ -1292,6 +1292,12 @@
    "mirrors": [],
    "forbid": [
     {
+     "pattern": "\\bSTAIR_STEP\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.795 step 6 (hunt/ways 2026-12-09): the arriving spot is the end record's arrive_off (WayRecords.arrive_spot(), written with the end by bake/steps/bake_ways.gd); Walker.spot_in_room()'s own step off the stair deleted"
+    },
+    {
      "pattern": "HOLE_(MARGIN|GROW)\\s*(:\\s*\\w+\\s*)?[:=]",
      "allow": [
       "src/runtime/ground/room_ground.gd"

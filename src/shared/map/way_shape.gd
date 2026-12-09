@@ -139,6 +139,14 @@ static func mouth(anchor: Dictionary) -> Vector3:
 		return Vector3(float(at[0]), 0.0, float(at[1]))
 	return Vector3(0.0, 0.0, -size_of(anchor).y / 2.0 - MOUTH)
 
+const ARRIVE_AT: String = "arrive_at"
+
+static func arrive(anchor: Dictionary) -> Vector3:
+	var at: Variant = anchor.get(ARRIVE_AT)
+	if at is Array and (at as Array).size() == 2:
+		return Vector3(float(at[0]), 0.0, float(at[1]))
+	return mouth(anchor)
+
 static func in_room(direction: String, anchor: Dictionary, local: Vector3) -> Vector3:
 	return point(anchor) + Basis(Vector3.UP, exit_turn(direction, anchor)) * local
 

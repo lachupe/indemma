@@ -10,7 +10,6 @@ func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
 
 const PLAYER_INSET: float = 3.0
-const STAIR_STEP: float = 3.5
 const DOORS_IN_LINE: float = 1.0
 
 func room_water(id: String) -> String:
@@ -560,11 +559,10 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 				or ports.map.catalogue().layout.side_portal(id, from_side).has("sized"):
 			return ports.map.window().in_room(id, LocalSpaceRoot.side_door_front(ports.map.catalogue(), ports.map.overlay(), id, from_side, PLAYER_INSET * 0.6))
 	if came_from == "up" or came_from == "down":
-		var stair: Vector3 = stair_point(id, came_from)
-		var inward: Vector3 = (ports.map.window().spot(id, "player") - stair) * Vector3(1.0, 0.0, 1.0)
-		if inward.length() < 0.01: return stair
-		var off: Vector3 = ports.map.window().placement(id).affine_inverse() * (stair + inward.normalized() * minf(STAIR_STEP * ports.map.window().drawn_scale(id), inward.length()))
-		return ports.map.window().in_room(id, RoomArea.walked_in(ports.map.catalogue().layout, ports.map.window().places(id), id, Vector3(off.x, 0.0, off.z)))
+		var end: Dictionary = ports.map.window().places(id).get("exit:" + came_from, {})
+		if not end.has("way"):
+			return stair_point(id, came_from)
+		return ports.map.window().in_ground(id, WayShape.in_room(came_from, end, WayShape.arrive(end)))
 	var side: int = Grid.SIDES.find(came_from)
 	if side < 0:
 		return ports.map.window().spot(id, "player")
