@@ -41,8 +41,8 @@ tools/tiers.py --check refuses any other `# world:` line) and one loader for suc
 and gives the same LayoutResult to the next such test of the same Godot. Guards: a write to the held overlay's tables
 (set_room_entry(), set_space_entry()) or to the held catalogue's is a SCRIPT ERROR at once (read-only tables); the base compares
 the held world's fingerprint at the end of every such test (a moved room, space or height, a relayout), fails that test and
-drops the world where it changed. A test without the header lets the held world go; tests/run_all.sh puts the read-only tests
-first in each shared map list. Twelve tests carry the header: cave_mouths, entrance_models, lid_height_map, place_fronts
+drops the world where it changed. A test without the header lets the held world go; tests/run_all.sh runs the read-only map tests
+of a run in one list (shared-map-world.txt): one Godot and one world for all of them. Twelve tests carry the header: cave_mouths, entrance_models, lid_height_map, place_fronts
 (parked on main), elven_lids_map, front_stairs, feature_dressing, readings_places, ways_climb, instance_floors,
 instance_hand_floors, way_kit_places. No file of the game or the bake is changed: the branch needs no bake.
 Validation: world_readonly_smoke (the contract: the second load is the first's object, the three SCRIPT ERRORs, the fingerprint

@@ -466,18 +466,22 @@ if (( ${#pooled[@]} > 1 )); then
 else
   together+=("${pooled[@]}")
 fi
-if (( ${#pooled_map[@]} > 1 )); then
-  count="${MAP_GROUPS:-$(( slots > 2 ? slots - 1 : 1 ))}"
-  (( count > ${#pooled_map[@]} )) && count=${#pooled_map[@]}
-  pack shared-map- "$count" "${pooled_map[@]}"
-  for list in "$out"/shared-map-*.txt; do
-    [[ -s "$list" ]] || continue
-    { while read -r name; do world_readonly_of "$name" && echo "$name"; done < "$list"
-      while read -r name; do world_readonly_of "$name" || echo "$name"; done < "$list"; } > "$list.ordered"
-    mv "$list.ordered" "$list"
-  done
+pooled_world=() pooled_rest=()
+for name in "${pooled_map[@]}"; do
+  if world_readonly_of "$name"; then pooled_world+=("$name"); else pooled_rest+=("$name"); fi
+done
+if (( ${#pooled_world[@]} > 1 )); then
+  in_order "${pooled_world[@]}" > "$out/shared-map-world.txt"
+  lists+=("@$out/shared-map-world.txt")
 else
-  together+=("${pooled_map[@]}")
+  pooled_rest+=("${pooled_world[@]}")
+fi
+if (( ${#pooled_rest[@]} > 1 )); then
+  count="${MAP_GROUPS:-$(( slots > 2 ? slots - 1 : 1 ))}"
+  (( count > ${#pooled_rest[@]} )) && count=${#pooled_rest[@]}
+  pack shared-map- "$count" "${pooled_rest[@]}"
+else
+  together+=("${pooled_rest[@]}")
 fi
 python_pid=""
 if (( python )); then

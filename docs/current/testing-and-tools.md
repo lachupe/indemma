@@ -65,8 +65,8 @@ pipeline and committed), which holds that world for the process: the next such t
 (`set_room_entry()`, `set_space_entry()`) or to its catalogue's is a SCRIPT ERROR at once, and the base compares its
 fingerprint at the end of every such test (a room, a space or a height moved, the map laid out again), fails that
 test where it changed and drops the world. A test that moves, edits or lays out again carries no such line and loads
-its own; the first test without the line lets the held world go. `tests/run_all.sh` puts the read-only tests first in
-each shared map list; `tools/tiers.py --check` refuses any other `# world:` line. `tests/world_readonly_smoke.gd` is
+its own; the first test without the line lets the held world go. `tests/run_all.sh` runs the read-only map tests of a run in one list
+(`shared-map-world.txt`), one Godot and one world for all of them; `tools/tiers.py --check` refuses any other `# world:` line. `tests/world_readonly_smoke.gd` is
 the contract. The tests that load through the explorer (`begin_load`) share nothing yet.
 
 ## Tiers
