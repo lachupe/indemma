@@ -256,7 +256,7 @@ const OWNERS: Dictionary[String, String] = {
 ## The directories a kind is counted in, where it is not counted everywhere under ROOTS.
 const COUNTED_DIRS: Dictionary[String, Array] = {
 	"json_read": ["res://src/"], "json_parse_string": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
-	"profile_write": ["res://src/"], "window_internal": ["res://src/"], "space_anchor": ["res://src/"],
+	"profile_write": ["res://src/"], "write_in_frame": ["res://src/runtime/"], "window_internal": ["res://src/"], "space_anchor": ["res://src/"],
 	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "model_read": ["res://src/"], "blocking_load": ["res://src/"], "thread_pause": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
 	"room_id": ["res://src/"],
 	"audio_player": ["res://src/", "res://tools/"], "audio_server": ["res://src/", "res://tools/"],
@@ -298,6 +298,7 @@ const OWNER_DIRS: Dictionary[String, Array] = {
 	"explorer_reach": ["res://src/runtime/app/map_explorer.gd", "res://src/runtime/app/explorer_root.gd"],
 	"height_source": HEIGHT_IMPL,
 	"gpu_readback": ["res://src/runtime/core/gpu_readback.gd"],
+	"write_in_frame": ["res://src/runtime/launcher/"],
 	"link_driving": ["res://src/runtime/session/mume_link.gd"],
 	"word_const": ["res://src/shared/map/rule_settings.gd", "res://src/shared/map/room_words.gd"],
 	"regex_inline": ["res://src/shared/map/rule_settings.gd", "res://src/shared/map/room_words.gd", "res://src/shared/map/word_lists.gd"],
@@ -380,6 +381,7 @@ const KINDS: Dictionary[String, String] = {
 	"file_write": "\\bFileAccess\\.open(?:_compressed)?\\(.*\\bFileAccess\\.(?:WRITE|READ_WRITE)\\b",
 	# ARCH.10 (2026-10-31): a profile changes through ProfileStore's fields (set_field, set_field_now, set_discovery).
 	"profile_write": "\\.save_profile\\(",
+	"write_in_frame": "\\b(?:JsonFile\\.write|AtomicFile\\.write_(?:text|bytes))\\(",
 	# R7 (2026-10-22): the link has one subscriber, PackageRouter; every reader registers with it.
 	"link_subscribe": "\\b(?:package_received|terminal_output|position_changed|session_state_changed|protocol_error|channel_text|rooms_known|link_state_changed)\\.(?:connect|disconnect|is_connected)\\(|\\bconnect\\(\\s*\"(?:package_received|terminal_output|position_changed|session_state_changed|protocol_error|channel_text|rooms_known|link_state_changed)\"",
 	# FEAT.83 step P (2026-10-22): a space's family is stored (`family`), never read from its id. The families are today's

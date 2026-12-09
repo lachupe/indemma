@@ -269,9 +269,8 @@
 			"res://src/shared/core/io_queue.gd": 1,
 			"res://src/runtime/core/quit_exit.gd": 1,
 			"res://src/runtime/hud/live_capture.gd": 1,
-			"res://src/runtime/render/shader_warmup.gd": 3,
+			"res://src/runtime/render/shader_warmup.gd": 2,
 			"res://src/runtime/rooms/room_bake.gd": 1,
-			"res://src/runtime/session/unread_lines.gd": 1,
 			"res://src/shared/map/space_rules_load.gd": 2
 		},
 		"profile_write": {},
@@ -629,6 +628,21 @@
 			"res://src/runtime/world/barrier_preload.gd": 1,
 			"res://src/shared/core/io_job.gd": 1,
 			"res://src/shared/core/io_queue.gd": 2
+		},
+		"write_in_frame": {
+			"res://src/runtime/app/command_runner.gd": 1,
+			"res://src/runtime/core/pack_loader.gd": 2,
+			"res://src/runtime/demo/demo_studio.gd": 1,
+			"res://src/runtime/editor/props/overlay_editor.gd": 1,
+			"res://src/runtime/features/edit/ops_heights.gd": 1,
+			"res://src/runtime/hud/input_profile.gd": 2,
+			"res://src/runtime/hud/rules_migration.gd": 10,
+			"res://src/runtime/profile/profile_knowledge.gd": 1,
+			"res://src/runtime/profile/profile_store.gd": 1,
+			"res://src/runtime/render/shader_warmup.gd": 2,
+			"res://src/runtime/session/gags/line_rule_list.gd": 1,
+			"res://src/runtime/session/json_store.gd": 1,
+			"res://src/runtime/session/sync_map.gd": 1
 		}
 	},
 	"reasons": {
@@ -760,13 +774,12 @@
 		},
 		"file_write": {
 			"res://src/runtime/core/frame_budget.gd": "The frame-cost log: lines appended to a rotating file (the older one renamed aside); a log, not saved state.",
-			"res://src/runtime/core/gpu_readback.gd": "Writes its capture to a name beside the target and renames it into place itself (a temporary file and a rename, as AtomicFile does, for binary image data).",
+			"res://src/runtime/core/gpu_readback.gd": "_write_disk(): the arrays' disk copy, to a name beside the target and renamed into place (binary data), on IoQueue's writer through IoQueue.in_order.",
 			"res://src/shared/core/io_queue.gd": "The writer's append(): adds to a file on the writer's thread (replace() writes a temporary file and renames it through AtomicFile).",
 			"res://src/runtime/core/quit_exit.gd": "mend_pipeline_caches() cuts the engine's pipeline cache files back to their header's size in place (a resize, not a rewrite): the engine's cache, not saved state.",
 			"res://src/runtime/hud/live_capture.gd": "The capture's lines appended to a file the player asked for (Capture mode); an append log, not a state file.",
-			"res://src/runtime/render/shader_warmup.gd": "The warm-up's verdict, its cache entries and its record: regenerated caches in the user folder that the next start rebuilds if they are missing or short; kept open as the warm-up goes (ARCH.10).",
+			"res://src/runtime/render/shader_warmup.gd": "The warm-up's verdict and its pending mark, written at the start and the warm-up's end (the record goes through IoQueue.replace); PERF.66 moves them.",
 			"res://src/runtime/rooms/room_bake.gd": "A room's built geometry, zstd-compressed binary in the cache; rebuilt when missing.",
-			"res://src/runtime/session/unread_lines.gd": "An append log of lines MUME sent while the window was away; not state to be replaced.",
 			"res://src/shared/map/space_rules_load.gd": "The rules' cache: a result left as a file per key (write_cache()), and a file read marked as used by writing its first byte again (touch()); regenerated when missing."
 		},
 		"json_read": {},
@@ -985,6 +998,21 @@
 			"res://src/runtime/world/barrier_preload.gd": "drain(): the exit path, waiting for its worker to stop while the server is synced.",
 			"res://src/shared/core/io_job.gd": "IoQueue's own writer thread.",
 			"res://src/shared/core/io_queue.gd": "IoQueue's own writer thread and its flush at exit."
+		},
+		"write_in_frame": {
+			"res://src/runtime/app/command_runner.gd": "export_file(): a typed export command (a click); PERF.66.",
+			"res://src/runtime/core/pack_loader.gd": "The install's marks at start, before any world is drawn.",
+			"res://src/runtime/demo/demo_studio.gd": "The Demo studio's empty overlay, made once on a click in the launcher's menu, before any world.",
+			"res://src/runtime/editor/props/overlay_editor.gd": "write_recovery(): the editor's recovery file after an edit; PERF.66.",
+			"res://src/runtime/features/edit/ops_heights.gd": "The editor's heights file on an edit command (a click); PERF.66.",
+			"res://src/runtime/hud/input_profile.gd": "save_to() on a typed #save and the first copy of the starter files at start; PERF.66.",
+			"res://src/runtime/hud/rules_migration.gd": "One-time rewrites of the player's rule files at start, before play.",
+			"res://src/runtime/profile/profile_knowledge.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
+			"res://src/runtime/profile/profile_store.gd": "write_json(): only where no IoQueue is installed (tests, tools); the game's go through IoQueue.replace.",
+			"res://src/runtime/render/shader_warmup.gd": "write_stamp(): the warm-up's stamps at its end and at the seal, on the loading screen; PERF.66 moves them.",
+			"res://src/runtime/session/gags/line_rule_list.gd": "write_file(): the rules file on a typed #action/#gag or the dialog (a click); PERF.66 moves it to IoQueue.replace.",
+			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
+			"res://src/runtime/session/sync_map.gd": "On a worker (SyncMap.Job runs through Workers.start), never the main thread."
 		}
 	},
 	"typing": {

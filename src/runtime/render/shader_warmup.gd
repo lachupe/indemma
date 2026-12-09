@@ -1128,18 +1128,14 @@ func forget(kind: Dictionary) -> void:
 	if recorded.size() != before and _dirty_since_ms < 0:
 		_dirty_since_ms = Time.get_ticks_msec()
 
-## Writes the record, if it has changed.
 func save_record() -> void:
 	if _dirty_since_ms < 0 or record_path.is_empty():
 		return
 	_dirty_since_ms = -1
-	var file := FileAccess.open(record_path, FileAccess.WRITE)
-	if file == null:
-		return
 	var lines: PackedStringArray = []
 	for kind: Dictionary in recorded:
 		lines.append("\t\t" + JSON.stringify({"m": kind["m"], "f": int(kind["f"]), "p": int(kind["p"]), "i": bool(kind["i"])}))
-	file.store_string("{\n\t\"version\": 1,\n\t\"kinds\": [\n%s\n\t]\n}\n" % ",\n".join(lines))
+	IoQueue.replace(record_path, "{\n\t\"version\": 1,\n\t\"kinds\": [\n%s\n\t]\n}\n" % ",\n".join(lines))
 
 # --- The pass -----------------------------------------------------------------------------------------------------
 
