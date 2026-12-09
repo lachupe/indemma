@@ -11,6 +11,10 @@ a place_by_hand file's spaces (a zone's heart and its instances, with the open r
       writes OUT/groups.jsonl.gz (one checked group a line, effects folded per room and kind, with the reader and the
       members' text hash) and OUT/index.json (room key -> [[group id, role], ...])
       writes RUN/report.json, RUN/checked/<id>.json (the rows that passed) and RUN/missing.txt (requests to send again)
+  python3 tools/readings_group.py rollup RUN [--groups=OUT/groups.jsonl.gz]
+      one request per place read in parts (`space:id#N`): the parts' profiles in, one profile for the whole out (prompt
+      group-rollup-gr1-2026-12-09.md); checked and merged like a group, stored under the bare space id with its `parts`,
+      so merge takes the reading's run and the roll-up's run together
 
 The run itself: python3 tools/claude_batch.py estimate|submit|wait RUN.
 """

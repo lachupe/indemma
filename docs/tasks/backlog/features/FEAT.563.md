@@ -73,3 +73,23 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Slice 1 (2026-12-09, branch feat/gr1-apply-563)
+
+The user, 2026-12-09: "About gr-1, if you are happy with the reading, continue".
+
+1. Done. `tools/readings_group.py rollup`: 8 places read in parts (the Troll Caves 9 parts, Fornost Erain 9, the
+   Dwarven Halls of the Blue Mountains 5, A Space in Fornost 3, and four of 2) each have one profile under the bare space
+   id, with its `parts`, in data/world/readings/groups (1,541 groups); the index gives every room of the place that id.
+   Batch run keep/readings/gr-1/rollup-1209, $0.13. The room sounds were remade from it (10,302 -> 10,445 rooms with
+   point sounds: a place's bed heard `throughout` now reaches all its rooms).
+2. Done as a report; the cases wait for judging. `tools/readings_contradictions.py`; report in indemma-knowledge
+   readings/gr-1-2026-12-08/contradictions.md: 1,322 height relations judged, 975 agree, 33 reversed, 36 level, 10 wall
+   pairs joined by an open exit, 62 named by the reader. The 33 reversed pairs are MAPEDIT.1416's cases. Not compared:
+   `opens_to` and `overlooks` (the layout dump holds no sight lines) and pairs drawn in two frames (221).
+3. Done. MAPEDIT.1148 carries the evidence.
+4. Done. FEAT.571 (the room effects table and player, about two worker-days) and FEAT.572 (ambient critters, about one
+   and a half on top), each with the gr-1 counts.
+5. Partly. The suggestions list by theme is in indemma-knowledge readings/gr-1-2026-12-08/suggestions.md (1,858 `fits`
+   rows, 20 themes, 622 rows not matched by the word list). Left: the shopping list (the themes against the prop
+   catalogue: which have no model) and the per-area curator cards in the Blue Mountains form.
