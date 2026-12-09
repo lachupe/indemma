@@ -131,6 +131,13 @@ def memory_free_gb() -> float | None:
     return None
 
 
+def memory_total_gb() -> float | None:
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemTotal:"):
+            return round(int(line.split()[1]) / 1048576, 1)
+    return None
+
+
 def boot() -> str:
     seconds = float(Path("/proc/uptime").read_text().split()[0])
     return store.stamp(store.now() - datetime.timedelta(seconds=seconds))
@@ -265,7 +272,9 @@ def beat(named: dict) -> int:
     package = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--package-status"], capture_output=True, text=True)
     queue = storage / "landing-queue.txt"
     snapshot = {"at": store.stamp(), "machine": store.machine(), "boot": boot(), "memory_free_gb": memory_free_gb(),
-                "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30), "sessions": sessions_here(), "jobs": jobs_here(),
+                "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
+                "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
+                "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1, "sessions": sessions_here(), "jobs": jobs_here(),
                 "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
                 "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
     stale = not last.get("worktrees_at") or (store.now() - store.moment(last["worktrees_at"])).total_seconds() > WORKTREES_SECONDS

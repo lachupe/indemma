@@ -27,8 +27,10 @@ class Page(unittest.TestCase):
         titles = [title for title, _ in status_board.blocks(board(), NOW, None, 12)[1:]]
         self.assertGreater(len(titles), 4)
         self.assertEqual(text.count("<section"), len(titles) + 3)
+        self.assertIn('id="machines"', text)
         for title in titles:
-            self.assertIn(f'id="{status_page.anchor(title)}"', text)
+            if not title.startswith(("waits on you", "tickets", "machines")):
+                self.assertIn(f'id="{status_page.anchor(title)}"', text)
         self.assertIn("origin could not be fetched", text)
 
     def test_the_blocks_are_the_boards_own_lines(self):
@@ -53,7 +55,7 @@ class Drawn(unittest.TestCase):
         self.assertEqual([(t["level"], t["name"], t["who"]) for t in found], [("goal", "Stabilize", "Cities"), ("topic", "Caves", "Caves")])
         self.assertEqual([(t["id"], t["column"]) for t in found[0]["tickets"]], [("FIX.1", "closed"), ("FIX.2", "gate"), ("FIX.9", "unknown")])
         text = status_page.page({**board(), "records": records, "goals": goals}, NOW)
-        for expected in ("Stabilize", "1 of 3 closed", "FIX.2 gate", "FEAT.3 open"):
+        for expected in ("Stabilize", "1 of 3 closed", "FIX.2</span> two", "stage <b>gate</b>", "FEAT.3</span> three"):
             self.assertIn(expected, text)
 
     def test_landings_fold_by_package_with_the_tickets_the_landing_named(self):
@@ -67,6 +69,28 @@ class Drawn(unittest.TestCase):
         text = status_page.page({**board(), "landings": [{**found[1], "at": int(NOW.timestamp()) - 3600}]}, NOW)
         self.assertIn("fix/a, fix/b", text)
         self.assertIn("2 branch(es) landed", text)
+
+
+    def test_a_range_of_tickets_on_the_goals_page_names_each_of_them(self):
+        goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** | FIX.7-9 | all |\n"
+        self.assertEqual([t["id"] for t in status_board.tracks(goals, [])[0]["tickets"]], ["FIX.7", "FIX.8", "FIX.9"])
+
+    def test_the_glass_holds_what_lands_now_the_queue_and_the_checked_branches_nobody_took(self):
+        sha = "a" * 40
+        events = [{"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "handover", "branch": "fix/a", "sha": sha, "result": "ok", "name": "Caves", "session": "s1"},
+                  {"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "handover", "branch": "fix/b", "sha": sha, "result": "ok"},
+                  {"at": "2026-12-09T10:30:00Z", "machine": "one", "kind": "queue", "branch": "fix/b", "package": "p"}]
+        branches = [{"name": "fix/a", "sha": sha, "committed": 0}, {"name": "fix/b", "sha": sha, "committed": 0}]
+        machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "package": "p: baking", "queue": ["q fix/c"], "memory_free_gb": 2,
+                     "memory_total_gb": 30, "disk_free_gb": 90, "disk_total_gb": 900, "load": 3.0, "cores": 12,
+                     "sessions": [{"id": "s1", "name": "Caves", "status": "busy"}]}]
+        full = {**board(), "events": events, "branches": branches, "machines": machines}
+        found = status_board.glass(full)
+        self.assertEqual(([n["line"] for n in found["now"]], [q["line"] for q in found["queued"]], [b["name"] for b in found["waiting"]]),
+                         (["p: baking"], ["q fix/c"], ["fix/a"]))
+        text = status_page.page(full, NOW)
+        for expected in ("landing now: p: baking", "queued: q fix/c", "memory low", "Sessions: 1 open, 1 working", "last: handover  fix/a"):
+            self.assertIn(expected, text)
 
 
 class Served(unittest.TestCase):

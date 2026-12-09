@@ -26,8 +26,15 @@ MACHINE_MINUTES = 30
 RECORDS = "docs/tasks/backlog"
 GOALS = "docs/plan/goals.md"
 LANDING_DAYS = 14
+LANDING_TOGETHER = 5400
+LANDING_CLOSE = 900
 TICKET = re.compile(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b")
-MERGED = re.compile(r"^Merge (?:remote-tracking )?branch '(?:origin/)?([^']+)' into land/(\S+)")
+MERGED = re.compile(r"^Merge (?:remote-tracking branch|branch|commit) '(?:origin/)?([^']+)' into land\d*/(\S+)")
+HEX = re.compile(r"[0-9a-f]{40}")
+CHANGE = re.compile(r"^CHANGELOG: (.+)")
+RANGE = re.compile(r"\b(FIX|FEAT|MAPEDIT|PERF)\.(\d+)-(\d+)\b")
+GOAL = re.compile(r"^## [^\n]*\n(.*?)(?=^## |\Z)", re.S | re.M)
+GOAL_CHARS = 420
 SHOTS = re.compile(r"^Pipeline: landed tickets to shots \(([^)]*)\)")
 
 
@@ -47,9 +54,32 @@ def records_at(root, ref: str = "origin/main") -> list[dict]:
         row = task_index.front_of(text)
         row["path"] = name
         row["title"] = task_index.read_title(text)
-        row["questions"] = len(accept.questions_of(text).get("items") or []) if row["status"] not in task_index.FINAL else 0
+        asked = accept.questions_of(text) if row["status"] not in task_index.FINAL else {}
+        row["questions"] = len(asked.get("items") or [])
+        row["asked"] = [" ".join(item) if isinstance(item, list) else str(item) for item in asked.get("items") or []]
+        row["goal"], row["mentions"] = goal_of(text, row["id"])
         rows.append(row)
     return rows
+
+
+def goal_of(text: str, ident: str) -> tuple[str, list[str]]:
+    found = GOAL.search(text)
+    body = found.group(1).strip() if found else ""
+    first = " ".join(body.split("\n\n")[0].split())
+    mentions = [i for i in dict.fromkeys(TICKET.findall(body)) if i != ident][:8]
+    return (first if len(first) <= GOAL_CHARS else first[: GOAL_CHARS - 1] + "…"), mentions
+
+
+def created_at(root, ref: str = "origin/main") -> dict[str, int]:
+    log = status_store.git(root, "log", ref, "--diff-filter=A", "--format=@%ct", "--name-only", "--", RECORDS, timeout=120).stdout
+    found: dict[str, int] = {}
+    unix = 0
+    for line in log.splitlines():
+        if line.startswith("@"):
+            unix = int(line[1:])
+        elif line.endswith(".md"):
+            found[line.rsplit("/", 1)[-1][:-3]] = unix
+    return found
 
 
 def branches_at(root, main: str = "origin/main") -> list[dict]:
@@ -71,30 +101,49 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
     return {"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
             "records": records_at(root), "branches": branches_at(root),
             "goals": status_store.git(root, "show", f"origin/main:{GOALS}").stdout, "landings": landings_at(root),
+            "created": created_at(root),
             "events": status_store.read_events(store) if status_store.ready(store) else [],
             "machines": status_store.read_machines(store) if status_store.ready(store) else []}
 
 
-def landings_of(log: str) -> list[dict]:
-    found: list[dict] = []
-    for line in reversed(log.splitlines()):
+def landings_of(log: str, together: int = LANDING_TOGETHER) -> list[dict]:
+    rows = []
+    for line in log.splitlines():
         sha, _, rest = line.partition("\t")
         unix, _, subject = rest.partition("\t")
-        merged, shots = MERGED.match(subject), SHOTS.match(subject)
+        if unix.isdigit():
+            rows.append((int(unix), sha, subject))
+    found: list[dict] = []
+    for unix, sha, subject in sorted(rows):
+        merged, shots, change = MERGED.match(subject), SHOTS.match(subject), CHANGE.match(subject)
+        if not (merged or shots or change):
+            continue
+        last = found[-1] if found and not found[-1]["shots"] and unix - found[-1]["at"] <= together else None
+        if change and found and not found[-1]["changes"] and unix - found[-1]["at"] <= LANDING_CLOSE:
+            last = found[-1]
+        if merged and last and last["package"] not in ("", merged.group(2)):
+            last = None
+        if last is None:
+            if shots and found and unix - found[-1]["at"] <= together and not found[-1]["shots"]:
+                last = found[-1]
+            else:
+                last = {"package": "", "branches": [], "tickets": [], "changes": [], "at": 0, "sha": "", "shots": False}
+                found.append(last)
         if merged:
-            if not found or found[-1]["package"] != merged.group(2) or found[-1]["tickets"]:
-                found.append({"package": merged.group(2), "branches": [], "tickets": [], "at": 0, "sha": ""})
-            found[-1]["branches"].append(merged.group(1))
-            found[-1]["at"], found[-1]["sha"] = int(unix), sha
-        elif shots and found:
-            found[-1]["tickets"] = TICKET.findall(shots.group(1))
-            found[-1]["at"], found[-1]["sha"] = int(unix), sha
+            last["package"] = merged.group(2)
+            if not HEX.fullmatch(merged.group(1)) and merged.group(1) not in last["branches"]:
+                last["branches"].append(merged.group(1))
+        elif change:
+            last["changes"].append(change.group(1))
+        else:
+            last["tickets"], last["shots"] = TICKET.findall(shots.group(1)), True
+        last["at"], last["sha"] = unix, sha
     return found
 
 
 def landings_at(root, main: str = "origin/main", days: int = LANDING_DAYS) -> list[dict]:
-    return landings_of(status_store.git(root, "log", main, "--first-parent", f"--since={days} days ago",
-                                        "--format=%H%x09%ct%x09%s").stdout)
+    return landings_of(status_store.git(root, "log", main, f"--since={days} days ago", "--format=%H%x09%ct%x09%s",
+                                        "--grep=^Merge .* into land", "--grep=^CHANGELOG: ", "--grep=^Pipeline: landed").stdout)
 
 
 def cells(line: str) -> list[str]:
@@ -121,9 +170,11 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
             continue
         bold = re.search(r"\*\*(.+?)\*\*", said[level])
         name = (bold.group(1) if bold else said[level]).split("(")[0].strip(" :*")
-        ids = list(dict.fromkeys(TICKET.findall(said.get("tickets", ""))))
+        named = RANGE.sub(lambda m: " ".join(f"{m.group(1)}.{n}" for n in range(int(m.group(2)), int(m.group(3)) + 1))
+                          if 0 < int(m.group(3)) - int(m.group(2)) <= 60 else m.group(0), said.get("tickets", ""))
+        ids = list(dict.fromkeys(TICKET.findall(named)))
         found.append({"level": level, "name": name, "who": said.get("owner") or said.get("who") or "",
-                      "tickets": [{"id": i, "column": column(state[i]) if i in state else "unknown",
+                      "tickets": [{**state.get(i, {}), "id": i, "column": column(state[i]) if i in state else "unknown",
                                    "title": state[i]["title"] if i in state else ""} for i in ids]})
     return found
 
@@ -208,6 +259,41 @@ def ready_not_taken(branches: list[dict], found: dict[str, dict], now: datetime.
         if age > hours:
             waiting.append({**branch, "hours": age, "by": ready.get("name") or ready.get("session", "")[:8]})
     return sorted(waiting, key=lambda b: -b["hours"])
+
+
+def sessions_of(board: dict) -> list[dict]:
+    hello, last, noted = topics_of(board["events"]), {}, {}
+    for event in board["events"]:
+        if not event.get("session"):
+            continue
+        if event["kind"] == "note":
+            noted[event["session"]] = event
+        elif event["kind"] not in ("hello", "ack") and (event.get("branch") or event.get("ticket")):
+            last[event["session"]] = event
+    found = []
+    for machine in board["machines"]:
+        for one in machine.get("sessions", []):
+            said = hello.get(one.get("id", ""), {})
+            found.append({**one, "machine": machine["machine"], "role": said.get("role", ""), "topics": said.get("topics") or [],
+                          "last": last.get(one.get("id", "")), "note": noted.get(one.get("id", ""))})
+    return found
+
+
+def glass(board: dict) -> dict:
+    found = slices(board["events"])
+    now, queued = [], []
+    for machine in board["machines"]:
+        if machine.get("package"):
+            now.append({"machine": machine["machine"], "line": machine["package"]})
+        queued += [{"machine": machine["machine"], "line": line} for line in machine.get("queue", [])]
+    waiting = []
+    for branch in board["branches"]:
+        entry = found.get(branch["name"], {})
+        ready = entry.get("handover")
+        if ready and ready.get("result") == "ok" and ready.get("sha") == branch["sha"] and not taken(entry):
+            waiting.append({**branch, "at": ready["at"], "by": ready.get("name") or ready.get("session", "")[:8],
+                            "tickets": entry.get("tickets", [])})
+    return {"now": now, "queued": queued, "waiting": sorted(waiting, key=lambda b: b["at"])}
 
 
 def tickets_adrift(records: list[dict], branches: list[dict], found: dict[str, dict], now: datetime.datetime,

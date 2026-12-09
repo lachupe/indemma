@@ -199,3 +199,25 @@ the tracks and topics with every named ticket's stage, and the branches landed p
 are read from the tables of docs/plan/goals.md until topics are records; landings from main's first-parent history.
 Not checked: the page was not looked at in a browser by its builder (none on the test machine); the user's look is
 the first.
+
+## Slice 6 (2026-12-09, branch feat/status-page2-583)
+
+The user's look at the page, 2026-12-09: "it loads, i like tickets in flight"; tracks and topics "somehow very packed";
+"I'd like to be able to open some topic up, see the fickets in the actual slices&tickets waterfall or gant diagram
+like representation, with may be more data (title) on tickets and tool tips or click opening up additional info on the
+ticket - prio, when was it created, dependencies, short description of the goal"; "some graphical representation of
+what coordinator has on his hand ... Sort of glass with packet stuff ... Put it on the right side of the tracks and
+topics"; "Branches landed needs a bit more info ... small condensed changelog with ticket ID's"; "Can we sort out all
+the \"waits on you\" tickets?"; the tickets text block "i think its a dup"; "Machines needs a bit more graphics love,
+may be on the very top ... CPU, RAM, DISK, with alerts and clean uo button for disk and coordinator order"; and "What i
+lack is probably sessions - how many open, where, idle or working, current and following tickets".
+
+Done: the machine strip, the waits-on-you list with the questions, topics that open into ticket lanes and ticket
+details, a range on the goals page read as each ticket, the landing glass beside the tracks, the sessions block, the
+landings with changelog lines and tickets, the duplicate text blocks removed.
+
+Not done, each needs the page to write (the buttons step): answering a question from the page, a clean-up button and
+an order to the coordinator. A session's following tickets are not known to any tool yet; the card shows its role, its
+last event and its last state note. Landings read from history are matched to their changelog line by time and can be
+off by one landing. The topic list itself waits for the user's answer (the proposal of 2026-12-09) and for tickets
+that name their topic.
