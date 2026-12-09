@@ -23,7 +23,7 @@ func _keep_ping_off() -> bool:
 	return true
 
 const WORLD_HEADER: String = "# world: readonly"
-const WORLD_PIPELINE: String = "res://bake/layout/layout_pipeline.gd"
+const WORLD_HOLDER: String = "res://tests/readonly_world.gd"
 var world_readonly: bool = _declare_world()
 
 func _declare_world() -> bool:
@@ -32,13 +32,13 @@ func _declare_world() -> bool:
 	var readonly: bool = head.size() > 1 and head[1].strip_edges() == WORLD_HEADER
 	OS.set_environment("INDEMMA_SHARE_WORLD", "1" if readonly else "0")
 	if not readonly:
-		_world_call(&"release_held")
+		_world_call(&"release")
 	return readonly
 
 static func _world_call(method: StringName) -> Variant:
-	if not ResourceLoader.has_cached(WORLD_PIPELINE):
+	if not ResourceLoader.has_cached(WORLD_HOLDER):
 		return null
-	return (load(WORLD_PIPELINE) as Script).call(method)
+	return (load(WORLD_HOLDER) as Script).call(method)
 
 class ScriptErrors extends Logger:
 	var count: int = 0
@@ -365,7 +365,7 @@ func _finalize() -> void:
 		if answer is String and not str(answer).is_empty():
 			reasons.append(str(answer))
 	if not Engine.has_meta(RUNNER_META):
-		_world_call(&"release_held")
+		_world_call(&"release")
 	if checks_run == 0 and not _skipped:
 		reasons.append("no check ran")
 	if not reasons.is_empty():

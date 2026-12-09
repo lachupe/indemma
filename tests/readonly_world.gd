@@ -1,14 +1,81 @@
 extends RefCounted
 
 const MapSource = preload("res://tests/map_source.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const SHARE_ENV: String = "INDEMMA_SHARE_WORLD"
+
+static var _held: LayoutPipeline.LayoutResult = null
+static var _held_key: Array = []
+static var _held_seal: String = ""
 
 
-static func laid(map_path: String) -> LayoutPipeline.LayoutResult:
+static func shared() -> bool:
+	return OS.get_environment(SHARE_ENV) == "1"
+
+static func laid(map_path: String, layers: Array[String] = [], surface: WorldSurfaceScript = null) -> LayoutPipeline.LayoutResult:
+	var read: Array[String] = layers if not layers.is_empty() else MapSource.stack([MapSource.OVERLAY])
+	var key: Array = _key(map_path, read, surface)
+	if shared() and _held != null and _held_key == key:
+		return _held
 	var options := LayoutPipeline.Options.new()
 	options.seeding = RoomSeeding.seeded_items
 	options.check_edits = false
+	options.surface = surface
 	LayoutPipeline.warm()
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), options)
-	if result.error.is_empty():
-		LayoutPipeline.commit(result)
+	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, read, options)
+	if not result.error.is_empty():
+		return result
+	LayoutPipeline.commit(result)
+	if shared():
+		_hold(result, key)
 	return result
+
+static func held() -> LayoutPipeline.LayoutResult:
+	return _held
+
+static func release() -> void:
+	_held = null
+	_held_key = []
+	_held_seal = ""
+
+static func held_change() -> String:
+	if _held == null or _seal(_held) == _held_seal:
+		return ""
+	release()
+	return "the world held read-only was changed (# world: readonly): a test that moves a room, a space or a height, or lays out again, loads a world of its own"
+
+static func _key(map_path: String, layers: Array[String], surface: WorldSurfaceScript) -> Array:
+	var key: Array = [map_path, _stamp(map_path), BakeFolder.folder(), surface]
+	for layer: String in layers:
+		key.append([layer, _stamp(layer)])
+	return key
+
+static func _stamp(path: String) -> String:
+	var file := FileAccess.open(path, FileAccess.READ)
+	return "" if file == null else "%d|%d" % [FileAccess.get_modified_time(path), file.get_length()]
+
+static func _seal(result: LayoutPipeline.LayoutResult) -> String:
+	return LayoutPipeline.fingerprint(result) if result.catalogue.layout == result.layout else ""
+
+static func _hold(result: LayoutPipeline.LayoutResult, key: Array) -> void:
+	if not result.catalogue.rooms.is_read_only():
+		_read_only(result.catalogue.rooms)
+	for table: Dictionary in [result.catalogue.cells, result.catalogue.server_ids, result.catalogue.open_skies,
+			result.catalogue.house_floors, result.catalogue.rock_floors, result.overlay.data]:
+		table.make_read_only()
+	for group: Variant in result.overlay.data.values():
+		if group is Dictionary or group is Array:
+			group.make_read_only()
+	_held = result
+	_held_key = key
+	_held_seal = _seal(result)
+
+static func _read_only(value: Variant) -> void:
+	if value is Dictionary:
+		for inner: Variant in (value as Dictionary).values():
+			_read_only(inner)
+		(value as Dictionary).make_read_only()
+	elif value is Array:
+		for inner: Variant in value as Array:
+			_read_only(inner)
+		(value as Array).make_read_only()
