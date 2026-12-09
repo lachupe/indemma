@@ -293,7 +293,7 @@ func room_panel_checks(hud: Hud) -> void:
 	check(hud.info.exits_text() == "Exits: north, [east], [west], south, down\nw: stone\n"
 		+ "Flags: deathtrap:d · oneway:d · climb:s,d · hidden:w · nobreak:w",
 		"the exits, then the secret doors by name (FEAT.27: the ordinary gate is only [east]), then the flags with their ways, dangers first: %s" % hud.info.exits_text())
-	check("[color=#%s]down" % HudStyle.DANGER.to_html(false) in hud.info.exits.text, "a way into a deathtrap in the danger colour")
+	check("[color=#%s]down" % HudStyle.ink(null, &"danger").to_html(false) in hud.info.exits.text, "a way into a deathtrap in the danger colour")
 	hud.info.show_exits([{"direction": "east", "door": true, "door_name": "gate", "open": true}])
 	check(hud.info.exits_text() == "Exits: (east)" and not hud.info.doors.visible, "an open door in parentheses, no doors' or flags line: %s" % hud.info.exits_text())
 	hud.info.show_exits([{"direction": "west"}])
@@ -348,7 +348,7 @@ func present_checks(hud: Hud) -> void:
 	check(shown == PackedStringArray(["big orc", "Gandalf", "big orc", "Radagast", "A torch lies here ×3",
 		"A wooden chest stands in the corner · locked", "long sword"]),
 		"a row each: the people in MUME's order by their bare names, alike ones apart; then the things, alike ones counted, the container with what is known, the name where the line is missing: %s" % [shown])
-	check(info.people_list.rows[0]["colour"] == HudStyle.TEXT and info.things_list.rows[0]["colour"] == HudStyle.DIM,
+	check(info.people_list.rows[0]["colour"] == HudStyle.ink(null, &"text") and info.things_list.rows[0]["colour"] == HudStyle.ink(null, &"text_dim"),
 		"a creature nothing is known of in the text colour, the things dim")
 	await settle(2)
 	var people_box: Rect2 = info.people_list.get_global_rect()

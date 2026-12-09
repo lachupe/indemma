@@ -191,11 +191,10 @@
       "id": "choose_your_look",
       "chapter": "yours",
       "headline": "Inks for the windows",
-      "footer": "A palette for every window and the HUD. It changes this very page as you pick. Two today; the three in the picture come in a later update.",
-      "picture": "res://assets/guide/choose_your_look.webp",
+      "footer": "A palette for every window and the HUD. Pick one; you can change it any time in Settings › Interface.",
       "settings": [
         {
-          "choices": "Settings/Interface/HUD palette"
+          "choices": "Settings/Interface/Palette"
         }
       ]
     },

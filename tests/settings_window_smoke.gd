@@ -37,6 +37,17 @@ func run() -> void:
 		registry.add_radio(StringName("game.palette." + preset.to_lower()), interface + "/HUD palette", preset,
 			func() -> void: state["palette"] = preset, func() -> bool: return state.get("palette", "Claude") == preset)
 	registry.add(&"game.palette.reset", interface + "/HUD palette", "Reset palette", func() -> void: state["palette"] = "Claude", 50)
+	registry.add_submenu(interface, "Look", 35)
+	for look: String in ["Plain", "Fine"]:
+		registry.add_radio(StringName("game.look." + look.to_lower()), interface + "/Look", look,
+			func() -> void: state["look"] = look, func() -> bool: return state.get("look", "Plain") == look) \
+			.previewed(func(width: float) -> BaseButton:
+				var shown := Button.new()
+				shown.toggle_mode = true
+				shown.text = look
+				shown.custom_minimum_size.x = width
+				return shown)
+	registry.add(&"game.look.reset", interface + "/Look", "Reset look", func() -> void: state["look"] = "Plain", 50)
 	registry.add_separator(interface, 40, "View")
 	registry.add_check(&"view.large_map", interface, "Large map", func() -> void: pass, func() -> bool: return false, 50, "#window map")
 	registry.add_check(&"view.walls", interface, "See-through walls", func() -> void: state["walls"] = not state["walls"],
@@ -160,6 +171,19 @@ func run() -> void:
 	var large_row: SettingsWindow.Row = SettingsWindow.row_of(large)
 	check(not map_key.is_empty() and large_row != null and large_row.key.text == map_key and large_row.words.text == "Large map",
 		"a row shows its words and, at its right, the key bound to its command: %s" % (large_row.key.text if large_row != null else "none"))
+	var plain := window.controls.get(&"game.look.plain") as BaseButton
+	var fine := window.controls.get(&"game.look.fine") as BaseButton
+	var look_reset := window.controls.get(&"game.look.reset") as Button
+	check(plain != null and fine != null and not plain is OptionButton and plain.get_parent() == fine.get_parent()
+		and SettingsWindow.row_of(plain) == SettingsWindow.row_of(fine) and plain.button_pressed and not fine.button_pressed,
+		"choices that carry a preview stand side by side in their row, the one chosen pressed")
+	if fine != null and plain != null:
+		fine.pressed.emit()
+		check(state.get("look") == "Fine" and fine.button_pressed and not plain.button_pressed, "pressing a preview chooses it")
+		check(look_reset != null and SettingsWindow.row_of(look_reset) == SettingsWindow.row_of(plain)
+			and SettingsWindow.row_of(plain).cell.is_ancestor_of(look_reset), "the row's other entry stands in the control column")
+		look_reset.pressed.emit()
+		check(plain.button_pressed and not fine.button_pressed, "and the previews follow a change made elsewhere")
 	var box: Container = window._boxes[SettingsWindow.INTERFACE]
 	var headings: Array[String] = []
 	for column: Node in box.get_children():

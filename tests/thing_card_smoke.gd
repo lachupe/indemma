@@ -490,7 +490,7 @@ func in_the_game() -> void:
 	# FIX.776 T1: plain Examine leads unlit; a primary only for a keeper's role or a container's verb.
 	check(card.lead_verb() == -1 and card.button_of(&"examine").get_meta(HudStyle.ROLE, &"") != &"primary",
 		"a card whose first verb is Examine lights none")
-	check(card.buttons[3].get_theme_color("font_color") == HudStyle.ink(null, ThingCard.MARK_TOKEN) and card.buttons[0].get_theme_color("font_color") == HudStyle.TEXT,
+	check(card.buttons[3].get_theme_color("font_color") == HudStyle.ink(null, ThingCard.MARK_TOKEN) and card.buttons[0].get_theme_color("font_color") == HudStyle.ink(null, &"text"),
 		"and the marks' row is the dimmer")
 	var taken: Rect2 = card.card.get_global_rect()
 	var subject: Rect2 = card.subject_rect()

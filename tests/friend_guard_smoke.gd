@@ -250,7 +250,7 @@ func tab_gate() -> void:
 	sent.clear()
 	director.targets.cycle()
 	tell()
-	check(director.targets.selected == BOROMIR and sent.is_empty() and bar.hit.text == "Friend: Boromir" and bar.hit.get_theme_color("font_color") == HudStyle.WARNING,
+	check(director.targets.selected == BOROMIR and sent.is_empty() and bar.hit.text == "Friend: Boromir" and bar.hit.get_theme_color("font_color") == HudStyle.ink(null, &"warning"),
 		"Tab lands on an allied player: picked, nothing sent, and Hit reads '%s' in the warning colour" % bar.hit.text)
 	check(click(bar.hit).is_empty() and notice.shown_text() == "Friend: Boromir" + ActionModel.PAUSE_WORDS and mash(bar.hit).is_empty(),
 		"Hit at him sends nothing, however often, and the line says why: '%s'" % notice.shown_text())
@@ -279,7 +279,7 @@ func tab_gate() -> void:
 func the_friend() -> void:
 	director.targets.select(WIZARD)
 	bar.refresh()
-	check(bar.hit.text == "Friend: Gandalf" and not bar.hit.disabled and bar.hit.get_theme_color("font_color") == HudStyle.WARNING,
+	check(bar.hit.text == "Friend: Gandalf" and not bar.hit.disabled and bar.hit.get_theme_color("font_color") == HudStyle.ink(null, &"warning"),
 		"a friend picked by a click: Hit reads '%s', in the warning colour" % bar.hit.text)
 	check(click(bar.hit).is_empty() and notice.shown_text() == "Friend: Gandalf" + ActionModel.PAUSE_WORDS,
 		"a press sends nothing and the line says why: '%s'" % notice.shown_text())
@@ -303,7 +303,7 @@ func the_guard() -> void:
 	director.targets.select(GUARD)
 	bar.refresh()
 	var title: String = RoomChars.title(chars.occupants[GUARD])
-	check(bar.hit.text == "Do not anger: " + title and bar.hit.get_theme_color("font_color") == HudStyle.WARNING, "the guard picked: '%s'" % bar.hit.text)
+	check(bar.hit.text == "Do not anger: " + title and bar.hit.get_theme_color("font_color") == HudStyle.ink(null, &"warning"), "the guard picked: '%s'" % bar.hit.text)
 	check(mash(bar.hit).is_empty() and notice.shown_text() == "Do not anger: %s%s" % [title, ActionModel.PAUSE_WORDS],
 		"ten presses in a second send nothing: '%s'" % notice.shown_text())
 	clock_now += 0.6

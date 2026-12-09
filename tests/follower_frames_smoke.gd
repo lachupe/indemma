@@ -348,7 +348,7 @@ func with_the_package() -> void:
 	# A refusal: the word in the warning colour, a flash, then the count.
 	package([follower("a mother eagle", "one", "refusing", {"lastRefused": "ride donk"}), follower("a black wolf", "two"), follower("a hairy spider")],
 		{"failed": ["a mother eagle"], "order": "ride donk", "result": "failed", "who": "followers"})
-	check(eagle.status == "refused" and eagle.state == "refusing" and eagle.state_colour() == HudStyle.WARNING and eagle.flashing and not wolf.flashing
+	check(eagle.status == "refused" and eagle.state == "refusing" and eagle.state_colour() == HudStyle.ink(null, &"warning") and eagle.flashing and not wolf.flashing
 		and wolf.status.is_empty() and column.is_processing(), "the eagle refused: it says so in the warning colour, and its line flashes")
 	time += 0.5
 	package([follower("a mother eagle", "one", "refusing", {"lastRefused": "sleep"}), follower("a black wolf", "two"), follower("a hairy spider")],
@@ -359,10 +359,10 @@ func with_the_package() -> void:
 	check(not eagle.flashing and eagle.status == "refused ×2", "the flash is short")
 	time += FollowersState.REFUSED_SECONDS
 	column._process(0.0)
-	check(eagle.status == "×2" and eagle.state == "refusing" and eagle.state_colour() == HudStyle.WARNING, "after a few seconds the count alone stays: %s" % eagle.status)
+	check(eagle.status == "×2" and eagle.state == "refusing" and eagle.state_colour() == HudStyle.ink(null, &"warning"), "after a few seconds the count alone stays: %s" % eagle.status)
 	package([follower("a mother eagle", "one", "following", {"lastOrder": "assist"}), follower("a black wolf", "two"), follower("a hairy spider")],
 		{"failed": [], "order": "assist", "result": "ok", "who": "followers"})
-	check(eagle.status == "×2" and eagle.state == "following" and eagle.state_colour() == HudStyle.WARNING and not eagle.flashing,
+	check(eagle.status == "×2" and eagle.state == "following" and eagle.state_colour() == HudStyle.ink(null, &"warning") and not eagle.flashing,
 		"it takes an order again: following, the count of its refusals kept as the charm's age")
 
 	# Lost, by the package (the group tells no room for the wolf).

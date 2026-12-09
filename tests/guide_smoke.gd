@@ -225,5 +225,23 @@ func opens_from_menu(registry: MenuRegistry) -> void:
 	check(guide.mode == Guide.MENU and guide.view.is_visible_in_tree(), "Game › Guide… opens the walk's form")
 	check(guide.order == guide.book.slides(), "with every page but the question")
 	check(guide.view.dots.clickable, "any page reachable from the dots")
+	guide.go_to(guide.order.find("choose_your_look"))
+	await settle()
+	var cards: Array[Node] = guide.view.previews.get_children()
+	var palettes: Array[StringName] = []
+	for card: Node in cards:
+		palettes.append((card as PaletteCard).palette)
+	check(palettes == UiTheme.names().slice(0, 3) and guide.view.previews.is_visible_in_tree() and not guide.view.picture.visible,
+		"the palette page shows a card for each palette offered: %s" % [palettes])
+	check(cards.all(func(card: Node) -> bool: return (card as Control).size.x > 100.0 and guide.view.get_rect().encloses((card as Control).get_global_rect())),
+		"each card stands on the page, large enough to read")
+	var was: StringName = app.hud.palette.preset
+	(cards[2] as BaseButton).pressed.emit()
+	await settle()
+	check(app.hud.palette.preset == palettes[2] and (cards[2] as BaseButton).button_pressed and not (cards[0] as BaseButton).button_pressed,
+		"pressing a card chooses its palette and marks it: %s" % app.hud.palette.preset)
+	check(HudStyle.ink(null, &"text").is_equal_approx(UiTheme.colour(palettes[2], &"text")), "and the interface takes it at once")
+	app.hud.palette.set_preset(was)
+	app.hud.palette.apply(root)
 	guide.press_key(key(KEY_ESCAPE))
 	check(guide.mode == &"", "Escape closes it")

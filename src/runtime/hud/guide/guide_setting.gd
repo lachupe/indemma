@@ -11,6 +11,7 @@ class Choice extends RefCounted:
 	var enabled: bool = true
 	var id: StringName = &""
 	var on: bool = true
+	var preview: Callable
 
 var form: StringName = &""
 var where: String = ""
@@ -45,6 +46,10 @@ static func all_of(page: Dictionary, menu: MenuRegistry) -> Array[GuideSetting]:
 		if made != null:
 			out.append(made)
 	return out
+
+
+func previewed() -> bool:
+	return not choices.is_empty() and choices.all(func(choice: Choice) -> bool: return choice.preview.is_valid())
 
 
 func name_words() -> String:
@@ -98,6 +103,7 @@ func choose(index: int) -> bool:
 func _choice(words: String, entry: MenuRegistry.Entry, on: bool, chosen: bool) -> Choice:
 	var made := Choice.new()
 	made.words = words
+	made.preview = entry.preview
 	made.id = entry.id
 	made.on = on
 	made.chosen = chosen

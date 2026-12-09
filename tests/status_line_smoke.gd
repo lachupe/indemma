@@ -321,13 +321,13 @@ func run() -> void:
 	# A number that rose is tinted muted green, one that fell muted red, fading back to the text colour.
 	var ob_tint: Color = (stats.figure_values["ob"] as Label).get_theme_color("font_color")
 	var db_tint: Color = (stats.figure_values["db"] as Label).get_theme_color("font_color")
-	check(ob_tint != HudStyle.TEXT and ob_tint.g > ob_tint.r and db_tint != HudStyle.TEXT and db_tint.r > db_tint.g
+	check(ob_tint != HudStyle.ink(null, &"text") and ob_tint.g > ob_tint.r and db_tint != HudStyle.ink(null, &"text") and db_tint.r > db_tint.g
 		and HudStyle.ink(null, StatsBar.RISE_TINT).s < 0.5 and HudStyle.ink(null, StatsBar.FALL_TINT).s < 0.55,
 		"OB rose (60 to 215) tinted green, DB fell (42 to -24) tinted red: %s, %s" % [ob_tint, db_tint])
 	await create_timer(StatsBar.TINT_SECONDS + 0.2).timeout
 	await settle(2)
-	check((stats.figure_values["ob"] as Label).get_theme_color("font_color") == HudStyle.TEXT
-		and (stats.figure_values["db"] as Label).get_theme_color("font_color") == HudStyle.TEXT, "and the tints fade back to the text colour")
+	check((stats.figure_values["ob"] as Label).get_theme_color("font_color") == HudStyle.ink(null, &"text")
+		and (stats.figure_values["db"] as Label).get_theme_color("font_color") == HudStyle.ink(null, &"text"), "and the tints fade back to the text colour")
 	check(KeyHints.hint_of(modes.buttons["R"]) == "ride · mount tired" and KeyHints.hint_of(modes.buttons["S"]) == "sneak",
 		"the mount's moves are in Ride's hint: %s" % KeyHints.hint_of(modes.buttons["R"]))
 	await settle(3)

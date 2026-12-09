@@ -27,6 +27,8 @@ const FADE_SECONDS: float = 0.6
 const DOT: float = 5.0
 const DOT_STEP: float = 18.0
 const CHAPTER_GAP: float = 14.0
+const PREVIEW_GAP: float = 40.0
+const PREVIEW_WIDTH: float = 260.0
 const FRAME_EDGE := Color(LogoScreen.ACCENT, 0.35)
 const WORDS_FONT: FontFile = preload("res://assets/fonts/CormorantGaramond-Italic.ttf")
 
@@ -98,6 +100,8 @@ var not_now_button := Button.new()
 var join_button := Button.new()
 var dots := Dots.new()
 var settings: Array[GuideSetting] = []
+var previews := HBoxContainer.new()
+var preview_setting: GuideSetting = null
 var _title_font := FontVariation.new()
 var _commands: bool = false
 var _question: bool = false
@@ -129,6 +133,9 @@ func _init() -> void:
 	content.add_child(frame)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(body)
+	previews.name = "Previews"
+	previews.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_child(previews)
 	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(words)
 	footer = _label("", WORDS_FONT, LogoScreen.TEXT_COLOUR)
@@ -169,13 +176,15 @@ func show_page(model: Dictionary, fade: bool = false) -> void:
 	headline.text = str(model.get("headline", ""))
 	footer.text = str(model.get("footer", ""))
 	var texture: Texture2D = model.get("picture") as Texture2D
+	preview_setting = model.get("previews") as GuideSetting
 	picture.texture = texture
-	picture.visible = texture != null
+	picture.visible = texture != null and preview_setting == null
 	_fill_body(PackedStringArray() if compact and texture != null else model.get("body", PackedStringArray()))
-	frame.visible = texture == null or body.get_child_count() > 0
+	frame.visible = (texture == null and preview_setting == null) or body.get_child_count() > 0
 	footer.add_theme_color_override("font_color", LogoScreen.TITLE_COLOUR if compact else LogoScreen.TEXT_COLOUR)
 	_fill_words(model.get("words", []))
 	settings.assign(model.get("settings", []))
+	_fill_previews(bool(model.get("previews_live", false)))
 	_fill_setting(str(model.get("where", "")))
 	close_button.visible = bool(model.get("close", false))
 	back_button.visible = bool(model.get("back", false)) and not _question
@@ -202,15 +211,16 @@ func show_page(model: Dictionary, fade: bool = false) -> void:
 func refresh_setting() -> void:
 	for setting: GuideSetting in settings:
 		setting.refresh()
-	for control: Node in setting_box.get_children():
+	for control: Node in setting_box.get_children() + previews.get_children():
 		if not control is BaseButton or not control.has_meta(&"choice"):
 			continue
 		var group: int = int(control.get_meta(&"group"))
 		var at: int = int(control.get_meta(&"choice"))
-		if group < settings.size() and at < settings[group].choices.size():
+		if group >= 0 and group < settings.size() and at < settings[group].choices.size():
 			var button: BaseButton = control
 			button.set_pressed_no_signal(settings[group].choices[at].chosen)
 			button.disabled = not settings[group].choices[at].enabled
+			button.queue_redraw()
 
 
 func design() -> Vector2:
@@ -261,6 +271,39 @@ func _fill_words(parts: Variant) -> void:
 	words.visible = words.get_child_count() > 0
 
 
+func _fill_previews(live: bool) -> void:
+	for old: Node in previews.get_children():
+		previews.remove_child(old)
+		old.queue_free()
+	previews.visible = preview_setting != null
+	if preview_setting == null:
+		return
+	var group: int = settings.find(preview_setting)
+	for at: int in range(preview_setting.choices.size()):
+		var choice: GuideSetting.Choice = preview_setting.choices[at]
+		var card: BaseButton = choice.preview.call(PREVIEW_WIDTH)
+		card.set_meta(&"group", group)
+		card.set_meta(&"choice", at)
+		card.set_meta(&"shape", card.custom_minimum_size)
+		card.set_pressed_no_signal(choice.chosen)
+		card.disabled = not live or not choice.enabled
+		card.pressed.connect(func() -> void: choice_pressed.emit(group, at))
+		previews.add_child(card)
+
+
+func _layout_previews(area: Rect2, place: Callable, k: float) -> void:
+	var count: int = previews.get_child_count()
+	if count == 0:
+		return
+	previews.add_theme_constant_override("separation", roundi(PREVIEW_GAP * k))
+	for card: Node in previews.get_children():
+		var shape: Vector2 = card.get_meta(&"shape")
+		var wide: float = minf((area.size.x - PREVIEW_GAP * (count - 1)) / count, area.size.y * shape.x / shape.y)
+		(card as Control).custom_minimum_size = (Vector2(wide, wide * shape.y / shape.x) * k).round()
+		(card as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	place.call(previews, area)
+
+
 func _fill_setting(where: String) -> void:
 	for old: Node in setting_box.get_children():
 		setting_box.remove_child(old)
@@ -272,6 +315,8 @@ func _fill_setting(where: String) -> void:
 		return
 	for group: int in range(settings.size()):
 		var setting: GuideSetting = settings[group]
+		if setting == preview_setting:
+			continue
 		if group > 0:
 			var gap := Control.new()
 			gap.custom_minimum_size.x = 24.0
@@ -348,6 +393,9 @@ func _layout() -> void:
 	var area := Rect2(SIDE * (0.3 if compact else 1.0), top, room.x - SIDE * (0.6 if compact else 2.0), foot_rect.position.y - 18.0 - top)
 	if _question:
 		_layout_question(area, place, k)
+	elif preview_setting != null:
+		words.visible = false
+		_layout_previews(area, place, k)
 	elif picture.visible and body.get_child_count() > 0:
 		words.visible = false
 		_layout_picture_and_body(area, place)

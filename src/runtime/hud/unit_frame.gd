@@ -68,13 +68,6 @@ const HERO_EFFECTS: float = 22.0
 ## The pools' segments: a mark every fifth of the pool.
 const SEGMENTS: int = 5
 const NAME_GAP: float = 2.0
-## The pools' colours, muted and earthy rather than the orbs' saturated ones: dried blood, slate
-## and olive.
-## The default palette's (data/ui/themes/claude.json: brick, slate, moss); the bars themselves draw the palette's
-## &"hp", &"mana" and &"moves" tokens (VitalBar.configure_token()).
-const HP_COLOUR := Color(0.659, 0.275, 0.231)
-const MANA_COLOUR := Color(0.337, 0.439, 0.549)
-const MOVES_COLOUR := Color(0.424, 0.490, 0.294)
 ## MUME's hit-point words that turn the fill to the danger colour. Below them is "dying", MUME's
 ## lowest (help hit_points: Fine > Hurt > Wounded > Bad > Awful > Dying), which turns the bar black.
 const DANGER_WORDS: PackedStringArray = ["bad", "awful"]

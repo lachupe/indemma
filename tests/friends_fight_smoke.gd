@@ -534,7 +534,7 @@ func hearing() -> void:
 	heard_say("Gandalf says 'flee east'")
 	await settle(2)
 	check(calls.banner_text() == "Gandalf: FLEE east" and calls.banner.visible and calls.line_text().is_empty(), "the leader's call is on the banner: \"%s\"" % calls.banner_text())
-	check(calls.banner.get_theme_color("font_color") == HudStyle.WARNING and calls.banner.get_theme_font_size("font_size") > calls.line.get_theme_font_size("font_size"),
+	check(calls.banner.get_theme_color("font_color") == HudStyle.ink(null, &"warning") and calls.banner.get_theme_font_size("font_size") > calls.line.get_theme_font_size("font_size"),
 		"in the warning colour, larger than a member's line")
 	check(calls.shown.get_global_rect().end.y <= calls.band_top(), "above the fight band: %s over %.0f" % [calls.shown.get_global_rect(), calls.band_top()])
 	clock_now += 3.8

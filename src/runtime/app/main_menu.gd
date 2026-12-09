@@ -242,6 +242,8 @@ func build_discovery_entries(entries: MenuRegistry) -> void:
 ## The Interface tab's column of the words over the world in third person (FEAT.316).
 const LABELS_HEAD: String = "Labels in third person"
 const NEW_CHARACTERS_START_IN: String = "New characters start in"
+const APPEARANCE: String = "Appearance"
+const PALETTE: String = "Palette"
 
 ## The collector's mode and switches (FEAT.462; the user, 2026-12-02: "the mode should be selectable: Disabled,
 ## Developer, Careful" and "Players should be able to turn it on and off each"): a submenu of the game menu, for every
@@ -291,20 +293,20 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	var interface: String = SettingsWindow.PATH + "/" + SettingsWindow.INTERFACE
 	# By the player's task (FEAT.432, the dialogs review page 6): Layout (what stands where), Readability (how it reads),
 	# View (the camera), then the labels over the world.
+	entries.add_separator(interface, -20, APPEARANCE)
+	entries.add_submenu(interface, PALETTE, -10)
 	entries.add_separator(interface, 0, "Layout")
-	# The HUD's palette (docs/specs/hud-v1.md §3): the presets, the default first, and the reset of the user's own
-	# token overrides. The choice is kept in the HUD's section of the user settings (Hud.settings()).
-	entries.add_submenu(interface, "HUD palette", 32)
 	var order: int = 0
 	for preset: StringName in UiTheme.names():
 		var which: StringName = preset
-		entries.add_radio(StringName("game.palette." + String(which)), interface + "/HUD palette", UiTheme.label(which),
+		entries.add_radio(StringName("game.palette." + String(which)), interface + "/" + PALETTE, UiTheme.label(which),
 			func() -> void:
 				ports.ui.hud.palette.set_preset(which)
 				ports.ui.remember_settings(),
-			func() -> bool: return ports.ui.hud.palette.preset == which, order)
+			func() -> bool: return ports.ui.hud.palette.preset == which, order) \
+			.previewed(func(width: float) -> BaseButton: return PaletteCard.of(which, width))
 		order += 1
-	entries.add(&"game.palette.reset", interface + "/HUD palette", "Reset palette", func() -> void:
+	entries.add(&"game.palette.reset", interface + "/" + PALETTE, "Reset palette", func() -> void:
 		ports.ui.hud.palette.reset()
 		ports.ui.remember_settings(), 50)
 	# The HUD's panels (Hud.set_panels_shown()): the log, the twelve cells, the figures, the system strip; ticked as
