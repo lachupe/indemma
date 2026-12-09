@@ -42,7 +42,7 @@ static func mesh(piece: String, family: String = WallKits.DEFAULT_FAMILY, kit: S
 		if file == WallKits.PLAIN:
 			return mesh(WallKits.PLAIN, family, kit)
 		if not file.is_empty():
-			var varied: Mesh = loaded("%s/%s/%s" % [kit, piece, file], WallKits.ROOT % file)
+			var varied: Mesh = loaded("%s/%s/%s" % [kit, piece, file], WallKits.kit_path(file))
 			if varied != null:
 				return varied
 	if not kit.is_empty() and WallKits.base(kit) == family and WallKits.has_piece(kit, piece):

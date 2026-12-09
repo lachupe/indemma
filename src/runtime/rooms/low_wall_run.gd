@@ -55,7 +55,7 @@ static func mesh(style: String) -> Mesh:
 	var spec: Dictionary = PIECES[style]
 	if spec.has("path"):
 		return CaveKit.loaded("low_wall_run/" + style, str(spec["path"]))
-	return CaveKit.loaded("low_wall_run/" + style, WallKits.ROOT % str(spec["file"]))
+	return CaveKit.loaded("low_wall_run/" + style, WallKits.kit_path(str(spec["file"])))
 
 ## The row of pieces of side kind `style` along side `side` (`plane` its middle) into `surface`, `lift` the shell's;
 ## `height` the hand's (side_kinds' numeric `height`: the Roof of Elostirion's, low enough to be seen over), the

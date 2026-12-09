@@ -10,6 +10,7 @@ import zlib
 
 import numpy as np
 
+from bake import wall_kits  # noqa: E402
 from bake import side_census as census
 from bake import coarse_bodies as cb
 from bake import side_compose as sc
@@ -837,7 +838,7 @@ class Ways(unittest.TestCase):
         kit = next(k for k, row in tk.KIT_TABLE.items() if row.get("base") == "worked" and (row.get("files") or {}).get("wall"))
         table["edges"][-1]["kit_b"] = tk.stone("building", kit=kit, roofed=True)
         ps = laid(table, facts)[0]["result"]["pieces"][sf.face_key("h0r0", "east")]
-        self.assertEqual({p.mesh for p in ps}, {sk.mesh_name(sk.WALLKITS + tk.KIT_TABLE[kit]["files"]["wall"]) + ":" + sk.BOX})
+        self.assertEqual({p.mesh for p in ps}, {sk.mesh_name(wall_kits.kit_file(tk.KIT_TABLE[kit]["files"]["wall"])) + ":" + sk.BOX})
         table, facts = plank_frame()
         bare = tk.stone("building", roofed=True)
         bare.pop("walls")

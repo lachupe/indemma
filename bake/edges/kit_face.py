@@ -264,7 +264,7 @@ def doorway(record):
     if stands["own"]:
         varied = wall_kits.variant(stands["kit"], stands["piece"], str(record.get("key", "")))
         if varied and varied != wall_kits.PLAIN:
-            file = model_file(wall_kits.ROOT % varied)
+            file = model_file(wall_kits.kit_path(varied))
     return {"piece": named, "file": file, "family": family, "kit": stands["kit"], "arch": arch["file"], "of": stands["piece"],
             "opening": doorway_openings.of(file), "drawn": doorway_openings.drawn_file(file)}
 

@@ -1,7 +1,8 @@
 class_name WallKits
 extends RefCounted
 
-const ROOT: String = "res://assets/wallkits/%s.glb"
+const ROOT: String = "res://assets/%s.glb"
+const FOLDER: String = "wallkits/"
 
 const OWN_COLOUR := Color.WHITE
 
@@ -50,9 +51,15 @@ static func base(kit: String) -> String:
 static func has_piece(kit: String, piece: String) -> bool:
 	return (row(kit).get("files", {}) as Dictionary).has(piece)
 
+static func kit_file(own: String) -> String:
+	return (FOLDER + own).simplify_path()
+
+static func kit_path(own: String) -> String:
+	return ROOT % kit_file(own)
+
 static func path_of(kit: String, piece: String) -> String:
 	var file: String = str((row(kit).get("files", {}) as Dictionary).get(piece, ""))
-	return "" if file.is_empty() else ROOT % file
+	return "" if file.is_empty() else kit_path(file)
 
 static func tint_of(kit: String) -> Color:
 	var given: Variant = row(kit).get("tint")
@@ -78,7 +85,7 @@ static func look_pillar_parts(look: String) -> PackedStringArray:
 
 static func course_of(kit: String, piece: String) -> String:
 	var file: String = str((row(kit).get("course", {}) as Dictionary).get(piece, ""))
-	return "" if file.is_empty() else ROOT % file
+	return "" if file.is_empty() else kit_path(file)
 
 static func own_colour(kit: String) -> bool:
 	return bool(row(kit).get("own_colour", false))
@@ -106,7 +113,7 @@ static func leaf_from(entry: Variant) -> Leaf:
 	if size.x <= 0.0 or size.y <= 0.0 or size.z <= 0.0:
 		return null
 	var leaf := Leaf.new()
-	leaf.path = ROOT % file
+	leaf.path = kit_path(file)
 	leaf.size = size
 	leaf.pair = bool(given.get("pair", false))
 	return leaf
@@ -152,7 +159,7 @@ static func parts_from(entry: Variant) -> PackedStringArray:
 		for part: String in WallKits.PILLAR_PARTS:
 			if str((entry as Dictionary).get(part, "")).is_empty():
 				return PackedStringArray()
-			found.append(WallKits.ROOT % str(entry[part]))
+			found.append(WallKits.kit_path(str(entry[part])))
 	return found
 
 static func variants_of(kit: String, piece: String) -> Array:

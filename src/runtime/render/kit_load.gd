@@ -30,6 +30,7 @@ class State:
 	var held: Dictionary[String, Resource] = {}
 	var wanted_msec: Dictionary[String, int] = {}
 	var failed: Dictionary[String, bool] = {}
+	var rowless: Dictionary[String, bool] = {}
 	var late: Dictionary[String, Array] = {}
 	var late_since: Dictionary[String, int] = {}
 	var arrived: Array[String] = []
@@ -256,8 +257,7 @@ static func stand_in(path: String) -> PackedScene:
 	var resolved: String = ModelTextures.resolve(path)
 	if _s.fitted.has(resolved):
 		return _s.fitted[resolved]
-	var row: Array = _row_of(path)
-	var mesh: Mesh = fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
+	var mesh: Mesh = _row_mesh(path)
 	var root := Node3D.new()
 	root.name = path.get_file().get_basename().validate_node_name()
 	mesh.set_meta(STAND_IN, path)
@@ -281,10 +281,18 @@ static func stood_in(most: int) -> Array:
 	return paths.slice(0, most).map(func(path: String) -> String: return "%s:%d" % [path.trim_prefix("res://"), _s.stood_in[path]])
 
 static func stand_in_mesh(path: String) -> Mesh:
-	var row: Array = _row_of(path)
-	var mesh: Mesh = fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
+	var mesh: Mesh = _row_mesh(path)
 	mesh.set_meta(STAND_IN, path)
 	return mesh
+
+static func _row_mesh(path: String) -> Mesh:
+	var row: Array = _row_of(path)
+	if row.is_empty():
+		if not _s.rowless.has(path):
+			_s.rowless[path] = true
+			push_error("KitLoad: %s has no row in %s (tools/model_stand_ins.gd): nothing stands in while it loads" % [path, RECORD])
+		return ArrayMesh.new()
+	return fitted_mesh(str(row[0]), _vector(row[1]), _vector(row[2]))
 
 static func paths_of(resource: Resource) -> PackedStringArray:
 	if resource == null or not resource.has_meta(STAND_IN):
@@ -355,10 +363,10 @@ static func _row_of(path: String) -> Array:
 	if _s.record.is_empty():
 		var read: Variant = JsonFile.read(RECORD)
 		_s.record = (read as Dictionary).get("models", {}) if read is Dictionary else {}
-	var row: Variant = _s.record.get(path.simplify_path(), null)
+	var row: Variant = _s.record.get(path, null)
 	if row is Array and (row as Array).size() >= 3:
 		return row
-	return ["block", [-0.5, 0.0, -0.5], [1.0, 1.0, 1.0]]
+	return []
 
 static func _placeholder() -> Texture2D:
 	var image := Image.create(1, 1, false, Image.FORMAT_RGBA8)

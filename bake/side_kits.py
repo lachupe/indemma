@@ -76,7 +76,6 @@ TILE_LEAST = 0.05               # a stretch of a side shorter than this between 
 GAP_TRIES = 4                   # how often lay() widens the gaps before it leaves the wall to the room
 WAY_ACROSS = 0.9                # a way whose axis is this near the side's normal runs across the side (side_small.crosses())
 GAP_MOST = 0.5                  # the most of a side the gaps may take: past it the way runs along the side and the wall is the room's
-WALLKITS = "wallkits/"          # WallKitRule.ROOT: a wall kit's files
 LOOK = "look/"                  # a wall look's piece, built by WallPieces (no file of the bake's)
 LOOK_SIZE = (4.0, 4.15)         # WallPieces: HALF * 2 wide, HEIGHT high (its timber models are fitted to the same module)
 LOOK_GATE = (4.4, 4.15)         # WallPieces.build_gate(): a look's BUILT doorway, GATE_HALF * 2 wide, its walls' HEIGHT high; a modelled look's doorway is its model's (the edge's doorway.drawn, WayOpening.drawn_file(): FIX.922 F1b, no table of the looks here)
@@ -102,7 +101,7 @@ _BOUNDS: dict = {}
 _BOXES: dict = {}
 READ = None
 PROPS: dict = {}                # model file -> its depth across as a share of its own (city_ring.plan_ring()): drawn in its own colours (WallKitRule.OWN_COLOUR)
-PROPS.update({WALLKITS + file: depth for file, _, depth in bl.PIECES.values()})     # FEAT.322's merlon runs (run()): set at import, so a pool worker's storey and the encoder agree
+PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in bl.PIECES.values()})     # FEAT.322's merlon runs (run()): set at import, so a pool worker's storey and the encoder agree
 
 
 def use(doc):
@@ -630,10 +629,7 @@ def whole_file(file):
     """FIX.793 S1: whether `file` (under assets/, no extension) is a wall kit's WHOLE wall (the kit table's `whole` pieces, KitFace.table() from
     WallKitRule.whole_file(): a model carved all round, the desolation models' ruined runs), laid once a slot at its full depth, never a face's
     panel laid back to back with the other face's (An Old Barn 15929 west stood two ruin runs at each slot, each mirrored at random)."""
-    if not file.startswith(WALLKITS):
-        return False
-    own = file[len(WALLKITS):]
-    return any(own == (row.get("files") or {}).get(piece) for row in TABLE.values() for piece in row.get("whole") or ())
+    return any(file == wall_kits.kit_file((row.get("files") or {}).get(piece, "")) for row in TABLE.values() for piece in row.get("whole") or ())
 
 
 def file_of(family, module, face, key, side, i):
@@ -647,13 +643,13 @@ def file_of(family, module, face, key, side, i):
     if row.get("base") == family:
         files, variants = row.get("files") or {}, (row.get("variants") or {}).get("wall_detail") or []
         if face.get("bare") and "wall" in files:
-            return WALLKITS + files["wall"]
+            return wall_kits.kit_file(files["wall"])
         under = bool(face.get("under_rock"))
         if piece == "wall_detail" and variants:
             keep = random.Random(sc.seed_of(key, side, "variant", i)).random() < float(row.get("share", 1.0))
-            return WALLKITS + solid_under_rock(row, variants[(sc.seed_of(key, side, "variants") + i) % len(variants)] if keep else files.get("wall", variants[0]), under)
+            return wall_kits.kit_file(solid_under_rock(row, variants[(sc.seed_of(key, side, "variants") + i) % len(variants)] if keep else files.get("wall", variants[0]), under))
         if piece in files:
-            return WALLKITS + solid_under_rock(row, files[piece], under)
+            return wall_kits.kit_file(solid_under_rock(row, files[piece], under))
     return own_module(family, module, face, key, side)
 
 
@@ -761,7 +757,7 @@ def run(P, g, face, look, yaw, ground, gaps=()):
     colours at its own size, PROPS) laid corner to corner in modules of about the model's length, each stretch the ways leave filled whole,
     standing on the walk's floor (the higher floor over a drop), never over battlements.MOST."""
     file, high, _ = bl.piece_of(face.get("kit"), False)
-    file = WALLKITS + file
+    file = wall_kits.kit_file(file)
     length = bounds(file)[0]
     out = []
     for lo, hi in spans_of(g, gaps):
@@ -885,7 +881,7 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         kit, key, u = min(corners[corner])
         g, rec, row = geos[key], sides[key], TABLE[kit]
         varied = (row.get("variants") or {}).get("corner") or []
-        file = WALLKITS + (varied[sc.seed_of("corner", *corner) % len(varied)] if varied else row["files"]["corner"])
+        file = wall_kits.kit_file(varied[sc.seed_of("corner", *corner) % len(varied)] if varied else row["files"]["corner"])
         s = min(min(float(scales.get(k, 1.0)) for _, k, _ in corners[corner]), 1.0)
         width, height, mx, mz = (s * v for v in bounds(file))
         x, y = corner[0] - mx, corner[1] + mz          # its origin, so that its middle stands on the corner (the model's z is the world's -y)
@@ -922,11 +918,9 @@ def names(pieces):
 
 def own_of(file):
     """The tint a wall kit's file keeps its own colours in (TABLE `own`: the kits that share a file share it), or None: the room's palette."""
-    if not file.startswith(WALLKITS):
-        return None
     for row in TABLE.values():
         files = list((row.get("files") or {}).values()) + [f for v in (row.get("variants") or {}).values() for f in v]
-        if file[len(WALLKITS):] in files and row.get("own"):
+        if file in {wall_kits.kit_file(own) for own in files} and row.get("own"):
             return row["own"]
     return None
 
