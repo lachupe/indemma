@@ -675,6 +675,8 @@ class EntranceRules(unittest.TestCase):
         self.assertIsNone(flank("an archway", "wall", "neighbours"))
         self.assertIsNone(flank("an archway", "hedge", "words"))
         self.assertIsNotNone(flank("an archway", "fence", "terrain"))
+        self.assertIsNone(flank("", "fence", "terrain"), "an arch no words name (a prop's, a kit's) stands in its course: no town wall stubs")
+        self.assertIsNone(flank("a cute little fence blocks your way north", "fence", "terrain"))
 
 
 def door_look(leaf="plank", material="timber", **more):
@@ -713,7 +715,7 @@ class EntranceLook(unittest.TestCase):
         self.assertEqual((ent["type"], ent["frame"], ent["leaf"]), ("portal", "none", "none"))
 
     def test_an_arch_with_a_flank_is_framed_arch(self):
-        rooms = {"a": room(0, 0, "FOREST"), "b": room(1, 0, "FOREST")}
+        rooms = {"a": room(0, 0, "FOREST", text="An old stone arch leads east."), "b": room(1, 0, "FOREST")}
         rec = run(rooms, [opening("a", "east", "b", "west", way="arch")])[1]["sides"][self.KEY]
         self.assertTrue(rec["enclosure"].get("flank"))
         self.assertEqual((rec["entrance"]["frame"], rec["entrance"]["leaf"]), ("arch", "none"))
