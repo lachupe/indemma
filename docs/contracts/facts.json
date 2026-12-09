@@ -62,7 +62,7 @@
   },
   {
    "id": "layout_editor.saved_draft",
-   "sees": "the saved place, frame, placements, note and user's words that a draft reopens",
+   "sees": "the saved place, frame, placements, note, user's words, MAPEDIT tickets and hand-over mark that a draft reopens",
    "stage": "layout editor draft",
    "owner": "tools/layout_editor/server.py:save_draft",
    "record": "<storage>/layout-drafts/<name>.json",
