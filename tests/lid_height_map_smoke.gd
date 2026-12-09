@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 # FIX.710 (the user, 2026-11-29: "there is often a gap between the roof and the walls, when a smaller or squeezed house stands in
 # a row with normal sized houses. The roof then takes the same height as other homes and down scaled house walls are lowered").
@@ -20,16 +22,11 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var options := LayoutPipeline.Options.new()
-	options.seeding = RoomSeeding.seeded_items
-	options.check_edits = false
-	LayoutPipeline.warm()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), options)
+	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path)
 	check(laid.error.is_empty(), "the map is laid out: " + laid.error)
 	if not laid.error.is_empty():
 		end_test(1)
 		return
-	LayoutPipeline.commit(laid)
 	var layout: MapLayout = laid.catalogue.layout
 	var index := MapBuildings.new()
 	index.configure(laid.catalogue, laid.overlay)

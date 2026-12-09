@@ -33,9 +33,35 @@ Depends on PERF.57 (its number first). The app tests' loader thread and the comm
 
 ## Handoff / resume
 
-Updated: 2026-12-06
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: price after PERF.57 lands
-Blockers / unverified: the coordinator's go on the price (PERF.57 first)
+Updated: 2026-12-09
+Commit: branch perf/58-59-map-tests
+Implemented: the header `# world: readonly` on a test's second line (tests/test_support.gd sets INDEMMA_SHARE_WORLD from it;
+tools/tiers.py --check refuses any other `# world:` line) and one loader for such tests, tests/readonly_world.gd
+(ReadonlyWorld.laid(): the shipped layers laid out by the bake's pipeline and committed), which holds the world for the process
+and gives the same LayoutResult to the next such test of the same Godot. Guards: a write to the held overlay's tables
+(set_room_entry(), set_space_entry()) or to the held catalogue's is a SCRIPT ERROR at once (read-only tables); the base compares
+the held world's fingerprint at the end of every such test (a moved room, space or height, a relayout), fails that test and
+drops the world where it changed. A test without the header lets the held world go; tests/run_all.sh runs the read-only map tests
+of a run in one list (shared-map-world.txt): one Godot and one world for all of them. Twelve tests carry the header: cave_mouths, entrance_models, lid_height_map, place_fronts
+(parked on main), elven_lids_map, front_stairs, feature_dressing, readings_places, ways_climb, instance_floors,
+instance_hand_floors, way_kit_places. No file of the game or the bake is changed: the branch needs no bake.
+Validation: world_readonly_smoke (the contract: the second load is the first's object, the three SCRIPT ERRORs, the fingerprint
+check after a change and after a relayout, a test without the header) passes, 15 checks. The twelve in one shared Godot,
+2026-12-09: the first lays out in about 73 s, each one after it takes 1-3 s on the held world; a runner restarted past the
+memory cap lays out once more. place_fronts and readings_places fail checks that were red on that night's tree before this
+branch, and elven_lids_map fails the same check ("4 are not") alone in a Godot of its own. No map tier run before and after
+(the user, 2026-12-09: "Just implement che mechanics, we will noticed the different. No map tier tests before and after, no
+measureing.").
+Next action: none for the layout class. The app class (101 tests through the explorer's begin_load and BakedMapLoad) shares
+nothing yet: the explorer writes to the catalogue and overlay it is given, so it needs a held product of its own, and PERF.81's
+read is most of what such a test costs.
+Blockers / unverified: the saving on a whole map tier is not measured.
+
+## Outcome 2026-12-09
+
+The record's premise moved under it: since ADR 0266 the game loads a baked layout and lays nothing out, so the "place..edges"
+stages of the acceptance are the bake pipeline's, run only by the tests that call LayoutPipeline.load() themselves (32, of them
+18 pooled map tests). The held product is theirs and lives with the tests (tests/readonly_world.gd), not in the pipeline: a
+change to bake/layout or src/shared/map makes every bake stage stale, and this is a rule of the tests. A relayout of the held
+world is found at the end of the test that did it, not as an error at its line. The layout and the catalogue fill tables of
+their own as they are read (67 `of(catalogue)` holders), so they cannot be read-only all through.

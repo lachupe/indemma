@@ -57,20 +57,22 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var shipped: LayoutPipeline.LayoutResult = compare(map_path, "the shipped layers", MapSource.layers(), "stored")
-	mem("compared shipped")
+	check_shipped(map_path)
+	mem("guard")
 	compare(map_path, "a hand's moved room over them", MapSource.layers(HAND), "live", true)
 	mem("compared hand")
-	if shipped != null:
-		guard(shipped)
-	mem("guard")
 	placements(map_path)
 	mem("placements")
 	print("Found equivalence smoke: %s (%d checks)" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
 
+func check_shipped(map_path: String) -> void:
+	var shipped: LayoutPipeline.LayoutResult = compare(map_path, "the shipped layers", MapSource.layers(), "stored")
+	mem("compared shipped")
+	if shipped != null:
+		guard(shipped)
+
 func compare(map_path: String, label: String, layers: Array[String], moves: String, live: bool = false) -> LayoutPipeline.LayoutResult:
-	# The two loads side by side on worker threads (2026-10-13: the test took ~6 minutes), committed here in turn.
 	var both: Array = lay_beside([[layers, false, false, live], [layers, true, false, live]], map_path)
 	var computed: LayoutPipeline.LayoutResult = both[0]
 	var stored: LayoutPipeline.LayoutResult = both[1]
@@ -232,6 +234,7 @@ func placements(map_path: String) -> void:
 			placed["was"]["front"][0] = int(placed["was"]["front"][0]) + 1
 			done["fit"] = id
 	check(done.size() == 1, "the guard breaks a fit: %s" % done)
+	stored = null
 	var guarded: LayoutPipeline.LayoutResult = lay_from(map_path, broken)
 	if guarded != null:
 		check(str(guarded.placed.get("state", "")) == "stored", "the broken file is read too (%s)" % guarded.placed)
