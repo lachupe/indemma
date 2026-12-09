@@ -3371,9 +3371,6 @@
 			"position": {"at": [237.0, -65.5, 0.0], "evidence": "MAPEDIT.666 (the user, 2026-11-13, at A Trail along the Hills 4920: \"move this room 0.5 rooms south and draw this \\\"fake trail\\\" to its western connection\"): A Trail along the Hills 4920 half a cell south, its middle at 237,-65.5; drawn two cells deep (237,-66.5..-64.5) so its north way still meets In among the Hills 4918 (237,-64) and its south way the path 3475 in the north half of 237,-67 (MAPEDIT.665), with no gap left where 3475 stood. The trail drawn west to A Lost Trail 4921 is put back (code: a way between rooms that do not meet). Undo: drop this line (spec hand-20261114-midgewater-bridge) (the user, 2026-11-13 (mapedit requests 664-666 at the rope bridge east of the Midgewaters; batch 3 of 2026-11-14)) (tools/place_by_hand.py, hand-20261114-midgewater-bridge)", "origin": "hand", "was": [237.0, -65.0, 0.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.666 (the user, 2026-11-13, at A Trail along the Hills 4920; the size its position's evidence gives (tools/place_by_hand.py, hand-20261114-midgewater-bridge)", "origin": "hand"}
 		},
-		"mume:1444696": {
-			"position": {"at": [458.0, -52.0, 0.0], "evidence": "MAPEDIT.74 (the user, 2026-10-25: \"8463 probably too. May be squeezed in, may full size. May be keep it as an instance.\"): A Deep Valley in the world at full size, directly north of Perilous Path 8466 as in MMapper; the cell was empty (between 8466 and Shady Place at 458,-51), so no squeeze. Undo: drop this line (the user, 2026-10-25 (MAPEDIT.74: \"It's okay, but it seems there is more space to the north now\")) (tools/place_by_hand.py, mapedit74-waterfall)", "origin": "hand", "was": [458.0, -53.0, 0.0]}
-		},
 		"mume:14449646": {
 			"house_in_place": {"icon": "house", "with": "mume:13532070"}
 		},
@@ -9840,6 +9837,16 @@
 			"origin": "hand",
 			"rooms": ["mume:541274"]
 		},
+		"space:a-deep-valley": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1353 and MAPEDIT.1377 (the user, 2026-12-08, at A Deep Valley 8463: \"make this room an instance, i guess\"; \"i think this will be a duplicate. This room is also south. Move likely better make it an instance\"): the valley is reached north from Perilous Path 8466 and from On the Side of a Mountain 8464 and is left only up to 8466, a pocket below the path, not a room of the mountain's surface beside it; one instance entered north from Perilous Path. Undo: drop this line (spec hand-20261209-place-instances) (the user, 2026-12-08 (MAPEDIT.1353, MAPEDIT.1377, MAPEDIT.1397), applied by the bug hunt's place lane 2026-12-09) (tools/place_by_hand.py, hand-20261209-place-instances)",
+			"front": "mume:11439557 north",
+			"icon": "cave",
+			"name": "A Deep Valley",
+			"number": 1788,
+			"origin": "hand",
+			"rooms": ["mume:1444696"]
+		},
 		"space:a-dim-hallway": {
 			"display": "instance",
 			"evidence": "MAPEDIT.275 (the user, 2026-10-31, at A Dim Hallway 19814: \"legendhome\"): A Dim Hallway 19814 a legend home, 3 rooms (A Dim Hallway 19814, The Sleeping Quarters 19815, The Entertainment Gallery 19816), entered from A Small Lonely Hill 2109 (hills) by its down way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
@@ -9960,6 +9967,16 @@
 			"members": ["mume:12682641", "mume:16295239", "mume:3180603", "mume:9291717"],
 			"number": 1282,
 			"state": "rejected"
+		},
+		"space:a-hillside-burrow": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1397 (the user, 2026-12-08, at A Hillside Burrow 117692: \"wtf is tha, really? Make it an instance may be then? south of it should be a house\"): the burrow (\"halfway formed as a hobbit hole ... one and a half wall built from leftover planks\"), Hill Road's \"door set between two windows in a hillside\" east of 117664, stood in Bree's frame as a rock shell mound; one instance entered east from Hill Road. Undo: drop this line (spec hand-20261209-place-instances) (the user, 2026-12-08 (MAPEDIT.1353, MAPEDIT.1377, MAPEDIT.1397), applied by the bug hunt's place lane 2026-12-09) (tools/place_by_hand.py, hand-20261209-place-instances)",
+			"front": "mume:4035729 east",
+			"name": "A Hillside Burrow",
+			"number": 1789,
+			"origin": "hand",
+			"parent": "space:bree",
+			"rooms": ["mume:9051789"]
 		},
 		"space:a-hobbit-hole": {
 			"display": "instance",

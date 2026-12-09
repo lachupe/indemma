@@ -337,6 +337,9 @@ static func place_vertical(layout: MapLayout, record: Dictionary, ways: Dictiona
 	else:
 		record["display"] = "miniature" if best >= RuleSettings.of(layout).miniature_floor else "portal"
 		record["display_by"] = "fit over its front room" if way == "up" else "fit under its front room"
+		if record["display"] == "miniature" and LayoutPlacement.stacked(layout, record):
+			record["display"] = "portal"
+			record["display_by"] = LayoutPlacement.STACKED
 	var over: Vector2 = stairwell - reach * scale / Grid.SIZE
 	if record["display"] == "miniature":
 		if not layout.claimed.vertical.has(parent):
