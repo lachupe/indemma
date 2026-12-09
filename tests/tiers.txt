@@ -624,7 +624,8 @@ protocol_frames_smoke fast
 session_gate_smoke fast
 session_readers_smoke fast
 edge_pieces_once_smoke map
-side_one_drawer_smoke map
+# parked 2026-12-09 (the user: "Disable, land", huntbake): its check (l) calls EdgeWays.baked_current(), gone with the edges port (FIX.947's stamp); run by name once the check is rewritten
+side_one_drawer_smoke parked
 side_drawer_ratchet_smoke map
 plan_job_smoke fast
 way_builder_smoke fast
