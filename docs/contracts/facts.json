@@ -6851,18 +6851,42 @@
    "state": "settled"
   },
   {
+   "id": "side.inside_wall",
+   "sees": "inside a building whose model the client takes off with the body inside (side_checks.TAKEN_OFF), what stands on every side and every way of its rooms that the model held: the room's own kit wall of the edge's kit facts (every face of such a room is a built kit face, bake/edges/kit_face.py), a way's with its doorway, shown from inside only; the face outside keeps the model (face.wall \"model:\"). A side whose faces the edge bake gave no kit facts stays the model's and T0 names it. FIX.951: 118096's north, a door under the Village_Timber model, stood with nothing round it inside",
+   "stage": "bake: side pieces",
+   "owner": "bake/side_kits.py:inside_record",
+   "record": "data/world/side_pieces.bin (the side's kit pieces, header inside_only)",
+   "readers": [
+    "bake/side_small.py",
+    "bake/side_pieces.py",
+    "bake/side_frames.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_holds.py",
+    "tests/test_leaf_seat.py"
+   ],
+   "drawn_check": "bake/side_pieces.py unproven_holds() (T0, the bake stops on it once the edge table is schema 2: a side of a taken-off building room held \"model\" with no pieces)",
+   "ticket": "FIX.951",
+   "state": "open"
+  },
+  {
    "id": "house.inside",
-   "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227)",
+   "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227); the edge bake reads the same answer from the layout (each room's keeps_inside, bake/steps/layout_rooms.gd): `models_inside` lists the rooms whose model stays, and every face of a room whose model the client takes off is a built kit face (bake/edges/kit_face.py stated()), so the side stage lays inside walls exactly where the client takes the model off (FIX.951 slice B)",
    "stage": "bake (layout: the buildings' roof facts)",
    "owner": "bake/rooms/map_buildings.gd:keeps_inside",
-   "record": "data/world/layout.json buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts)",
+   "record": "data/world/layout.json buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts); data/world layout rooms[id].keeps_inside (bake/steps/layout_rooms.gd), read by the edge step",
    "readers": [
     "src/runtime/map/building_index.gd",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/world/map_window.gd",
     "src/runtime/world/window_roofs.gd",
     "src/runtime/world/side_draw.gd",
-    "src/runtime/render/map_lighting.gd"
+    "src/runtime/render/map_lighting.gd",
+    "bake/edges/houses.py",
+    "bake/edges/kit_face.py",
+    "bake/room_facts/layout.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -6876,7 +6900,8 @@
    ],
    "guards": [
     "tests/buildings_smoke.gd",
-    "tests/smial_roofs_smoke.gd"
+    "tests/smial_roofs_smoke.gd",
+    "tests/test_edges_houses.py"
    ],
    "drawn_check": "tests/smial_roofs_smoke.gd (a lid that keeps its inside stays up with the body inside; one that does not is put away) and tests/buildings_smoke.gd (a ruin with a chosen model and a house_inside model keep their inside, a closed house does not)",
    "ticket": "FIX.951",

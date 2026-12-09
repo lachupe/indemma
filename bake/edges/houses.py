@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from bake.room_facts import presentation as p
 from bake.sides import door_models
 
 
@@ -24,7 +23,7 @@ def part(step, rid):
     record = record_of(step, rid)
     if not key and not record:
         return {}
-    return {"key": key, "record": record, "inside": [room for room in record.get("rooms", ()) if p.house_inside(step, [room])]}
+    return {"key": key, "record": record, "inside": [room for room in record.get("rooms", ()) if step.layout.keeps_inside(room)]}
 
 
 def parts(step):

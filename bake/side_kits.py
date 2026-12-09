@@ -308,12 +308,13 @@ def ruined_of(world, room, kit):
 
 def record(world, e):
     """The plan's record of a kit edge (side_compose.compose()): the family, whether its rock is hewn, each face's look, kit and whether its room is
-    built, the kit of its corner posts and the storey (a corner's post is laid once a storey). A battlement face (bake/battlements.py) keeps its
-    `battlement` (run or kerb) and its `low`: parapet() lays it, never a room-high wall (FEAT.322)."""
+    built, the kit of its corner posts and the storey (a corner's post is laid once a storey). A face with no kit facts of its own (nobody across,
+    or a room across whose side no kit walls: the yard before a building model's room) is the outer face of the other: plain, its kit's outside.
+    A battlement face (bake/battlements.py) keeps its `battlement` (run or kerb) and its `low`: parapet() lays it, never a room-high wall (FEAT.322)."""
     e = bl.with_facts(world, e)
-    given = {"a": e["kit_a"]}
-    if e.get("b"):
-        given["b"] = e["kit_b"]
+    given = {k: e["kit_" + k] for k in ("a", "b") if e.get("kit_" + k) and (k == "a" or e.get("b"))}
+    if not given:
+        raise ValueError("kit edge %s has no kit facts on either face (KitFace.of()): the edge bake owns them" % e.get("key"))
     family = family_of(list(given.values()))
     faces = {}
     for k, f in given.items():
@@ -327,19 +328,9 @@ def record(world, e):
         if f.get("battlement"):
             faces[k]["battlement"] = f["battlement"]
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
-    if "b" not in faces:        # the outer face of a wall with nobody across: the kit its outside wears, plain (RoomMaterials.dress_walls())
-        a = faces["a"]
-        # Its outside as the edge bake states it (KitFace.annotate(): WallKitRule.outside_kit()), else the room's own kit: a way laid by one face
-        # alone (side_portals.one_face(): a way across a frame's line) states none (MAPEDIT.774/779's shots: dark slabs beside Rivendell's elven
-        # arches, 2026-11-16). FIX.793 S2b: no `across` special case, no fallback kit.
-        outside = e.get("outside_kit") if "outside_kit" in e else a["kit"]
-        # FIX.793 S2b: a wall with no kit outside is its room's look outside too (a timber wall is timber from the land), never the dungeon kit.
-        faces["b"] = {"look": [a["look"][0], a["look"][1], "" if outside else a["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
-                      "bare": bool(e.get("outside_bare")), "outer": True, "under_rock": a["under_rock"], "walls": a["walls"],
-                      "family": a["family"], "pack": a["pack"],
-                      # FIX.816 (the user, 2026-12-03, of 35 In a Mine Shaft: "hewn-35 seems to have double walls"): under the rock nothing
-                      # looks at the outer face, only rock does; it lays no module, and the room's own wall is the side's one block.
-                      "rock_behind": bool(a["under_rock"])}
+    for k, o in (("b", "a"), ("a", "b")):
+        if k not in faces and o in faces:
+            faces[k] = outer_face(faces[o], e.get("outside_kit") if o == "a" and "outside_kit" in e else faces[o]["kit"], bool(e.get("outside_bare")) if o == "a" else False)
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     return {"blocker": KIT, "family": family, "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
@@ -348,26 +339,24 @@ def record(world, e):
             "depth": {"total": deep, "a": deep / 2.0, "b": deep / 2.0, "beyond": 0.0}, "seed": sc.seed_of(e["key"], KIT)}
 
 
-# B5 (decided by Fable, 2026-11-28): the kit facts a building's room states when the edge bake gave its side none: the room's own kind, a
-# building's timber wall (a tree's inside is wood: the same timber look; no bark look exists). The edge's own facts always come first.
-OWNED = ("family", "hewn", "kit", "face_kit", "look", "tint", "palette", "saturation", "pack", "walls")
-DERIVED_FACTS = {"built": True, "cause": "building", "face_kit": "", "family": "worked", "hewn": False, "kit": "", "look": "timber", "palette": "",
-                 "plain": False, "roofed": True, "saturation": -1.0, "tint": [1.0, 1.0, 1.0]}
+def outer_face(face, outside, bare):
+    return {"look": [face["look"][0], face["look"][1], "" if outside else face["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
+            "bare": bare, "outer": True, "under_rock": face["under_rock"], "walls": face["walls"], "family": face["family"], "pack": face["pack"],
+            "rock_behind": bool(face["under_rock"])}
 
 
-def inside_record(world, e):
-    """The kit wall record of side `e` seen from inside a building model whose model the client takes off with the body inside (B5,
-    side_pieces.run(): a "model" hold no body in the room sees): record() of the edge's own kit facts, else of DERIVED_FACTS for each face
-    whose room is under a model (side_small.model_rooms(): `over`), the face across (a yard, a street) plain and unbuilt."""
-    over = world.get("over") or {}
-    given = dict(e)
-    stated = e.get("kit_a") or e.get("kit_b") or {}
-    for k in ("a", "b"):
-        room = e.get(k)
-        if room and not e.get("kit_" + k):
-            worn = dict(DERIVED_FACTS, **{n: v for n, v in stated.items() if n in OWNED})
-            given["kit_" + k] = dict(worn, derived=True) if room in over else dict(worn, built=False, cause="stone")
-    return dict(record(world, given), by="kit", derived=not (e.get("kit_a") and (e.get("kit_b") or not e.get("b"))))
+def kitted(e, rooms):
+    return bool(rooms) and all(e.get("kit_" + k) for k in ("a", "b") if e.get(k) in rooms)
+
+
+def inside_record(world, e, rec=None):
+    if "entrance" not in (rec or {}):
+        return dict(record(world, e), by="kit")
+    plan = dict(rec, entrance={k: v for k, v in rec["entrance"].items() if k not in ENTRANCE_LOOK})
+    return sc.with_look(e, dict(way_through(world, e, plan), by="kit"))
+
+
+ENTRANCE_LOOK = ("frame", "leaf", "material", "opening", "found_leaf", "found_material")
 
 
 def way_through(world, e, opening):

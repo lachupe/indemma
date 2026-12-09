@@ -15,6 +15,7 @@ from bake.sides import boundary, door_models
 PARAPET_LOW = 1.6
 CREST_LOW = 1.2
 NATURAL_FAMILIES = ("den", "perch")
+MODEL_FAMILY = "worked"
 PACK_FILE = "res://assets/%s/%s.glb"
 WALL_FILE = "template-wall"
 DEFAULT_FAMILY = "natural"
@@ -102,6 +103,45 @@ def stated(step, rid, side, narrowed=False):
         return {}
     if p.stands_aloft(step, rid) or layout.fall_cell(rid):
         return {}
+    face = room_face(step, rid, side, narrowed)
+    if not taken_off(step, rid):
+        return face
+    if not face:
+        return model_face(step, rid)
+    if face["cause"] == "stone":
+        face["cause"] = "building"
+    face["built"] = True
+    face.pop("town", None)
+    return face
+
+
+def taken_off(step, rid):
+    if not step.layout.house_key(rid) or step.layout.keeps_inside(rid):
+        return False
+    return step.facts.of("taken_off", rid, lambda: bool(door_models.standing_model(step, rid)))
+
+
+def model_face(step, rid):
+    patch = step.resolve(rid)
+    wears = room_wear.of(step, rid, patch, MODEL_FAMILY)
+    tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
+    face = {"cause": "building", "family": MODEL_FAMILY, "hewn": bool(patch.get("hewn", False)),
+            "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": True, "kit": wears["kit"],
+            "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
+            "saturation": float(patch.get("saturation", -1.0))}
+    face[STANDS] = {"hand": wears["hand"], "rock": False, "walled": p.walled_building(step, rid), "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
+                    "first": room_wear.by_id(min(step.layout.house(rid) or [rid], key=room_wear.by_id))}
+    if wears["fallback"]:
+        face["fallback"] = True
+    if wears["walls"]:
+        face["walls"] = wears["walls"]
+    if wears["culture"]:
+        face["culture"] = wears["culture"]
+    return face
+
+
+def room_face(step, rid, side, narrowed):
+    c, layout = step.catalogue, step.layout
     if layout.family_of(layout.space_of(rid)) in NATURAL_FAMILIES:
         return {}
     beside = layout.beside(rid, side)
