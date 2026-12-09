@@ -87,6 +87,7 @@ friends_fight_smoke fast
 friend_guard_smoke fast
 exact_target_smoke fast
 group_frames_smoke fast
+group_view_smoke fast
 group_minimap_smoke fast
 group_sync_smoke fast
 instance_surround_smoke fast
