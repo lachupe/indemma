@@ -77,7 +77,7 @@ func _initialize() -> void:
 		return
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var overlay: MapOverlay = loaded["overlay"]
-	var owner: EdgeWays = EdgeWays.of(catalogue, overlay)
+	var owner: EdgeWays = EdgeWays.owner_for(catalogue, overlay)
 	var edges: Array[EdgeWay] = owner.all()
 	# T5 on the whole map: what the owner asked making every record, before this tool asks the old rule of each face.
 	var looks_asked: int = owner.door_looks
@@ -193,7 +193,7 @@ func compare(catalogue: MapCatalogue, overlay: MapOverlay, edge: EdgeWay) -> voi
 			var door: Dictionary = EdgeWays.door_on(catalogue, overlay, id, side, catalogue.layout)
 			var leaf: String = DoorLook.made_of({"door": door, "side_kind": kind})
 			leaves.append(leaf)
-			var cover_now: String = EdgeRules.hidden_cover(catalogue, overlay, id, side, entry) if not entry.is_empty() else ""
+			var cover_now: String = EdgeWays.hidden_cover(catalogue, overlay, id, side, entry) if not entry.is_empty() else ""
 			covers.append(cover_now)
 			if not entry.is_empty():
 				old_rule(catalogue, overlay, edge, id, side, entry, kind, look, leaf, cover_now)
@@ -237,8 +237,8 @@ func compare(catalogue: MapCatalogue, overlay: MapOverlay, edge: EdgeWay) -> voi
 		if not closure.has("accent"):
 			continue
 		var id: String = str(face[0])
-		var opening: String = BarrierOpening.opening_at(catalogue, overlay, id, int(face[1]), str(closure["accent"]),
-			PlaceFloor.terrain_of(catalogue, id))
+		var opening: String = BorderFacts.opening(catalogue, overlay, id, int(face[1]), str(closure["accent"]),
+			EdgeWays.owner_for(catalogue, overlay).door_class_of(id, int(face[1])))
 		openings[id] = opening if not opening.is_empty() else "open"
 		if RoomDossier.land_path(catalogue.layout, id) == "bands" and edge.way_kind in OPENINGS:
 			note(edge, "bands_gap", {"face": id, "accent": str(closure["accent"]), "record": edge.way_kind})
@@ -261,7 +261,7 @@ func old_rule(catalogue: MapCatalogue, overlay: MapOverlay, edge: EdgeWay, id: S
 	var old_look: String = MapPresentation.door_look(catalogue, overlay, id, side, catalogue.layout)
 	var family: String = MapPresentation.door_family(MapPresentation.leaf_name(catalogue, overlay, id, side, entry))
 	var old_leaf: String = family if kind == "stone" else (old_look if old_look in LOOK_LEAVES else family)
-	var old_cover: String = EdgeRules.cover_of(old_look, EdgeRules.door_called(catalogue, overlay, id, side, entry)) \
+	var old_cover: String = EdgeRules.cover_of(old_look, DoorLook.door_called(catalogue, overlay, id, side, entry)) \
 		if "HIDDEN" in entry.get("flags_both", entry.get("door_flags", [])) else ""
 	var what: PackedStringArray = []
 	if old_look != look:

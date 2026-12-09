@@ -144,7 +144,7 @@ class StepWords(unittest.TestCase):
         # a pattern of the file written out in a source: as a Python raw string, or as a GDScript string (backslashes doubled)
         spec = raw("step_words")
         patterns = [row["pattern"] for row in spec["elevation"]["rows"]] + [row["pattern"] for row in spec["planes_faces"]["rows"]]
-        for path in ("bake/story.py", "bake/planes_faces.py", "tools/updown_steps.py", "src/shared/map/height/map_elevation.gd"):
+        for path in ("bake/story.py", "bake/planes_faces.py", "tools/updown_steps.py", "bake/ground/map_elevation.gd"):
             text = source(path)
             for pattern in patterns:
                 self.assertNotIn(pattern, text, path + " copies a step pattern")

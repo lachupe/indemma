@@ -202,7 +202,7 @@ func choose_inside(here: String, visits: Dictionary[String, int], space: StringN
 		if MapPresentation.is_deathtrap(app.catalogue, target) or not here in way_targets(target):
 			continue
 		var at: StringName = layout.space_of(target)
-		if at != space and not SpaceNesting.within(layout, at, space):
+		if at != space and not SpaceRead.within(layout, at, space):
 			continue
 		if int(visits.get(target, 0)) < least:
 			least = int(visits.get(target, 0))

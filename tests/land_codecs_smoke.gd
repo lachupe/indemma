@@ -1,15 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The land codecs named once (BAKE.20, bake/land_codecs.py -> LandCodecs, land_codecs.gdshaderinc): GroundHeight.split_height() gives
-# the heights of tests/fixtures/land_codecs_split.json (the table tests/test_land_codecs.py makes from see_through.split_heights()), the
-# water cuts of LandClasses sit between the bake's levels, BakedFile reads a spec's file and says why it cannot, and a truncated faces.bin
-# or cuts.bin is reported by WorldSurface (`notes`) instead of dropped without a word.
-#
-#   ./run.sh --headless --script tests/land_codecs_smoke.gd
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const SettledLandScript = preload("res://src/shared/map/settled_land.gd")
 
 var failed: bool = false
 
@@ -59,9 +52,8 @@ func run() -> void:
 	expect("a river is water, not the sea", LandClasses.is_water(river) and not LandClasses.is_sea(river) and LandClasses.is_boat_water(river))
 	expect("the sea is water and the sea", LandClasses.is_water(sea) and LandClasses.is_sea(sea))
 	expect("land is land", LandClasses.is_land(land) and not LandClasses.is_water(land) and not LandClasses.is_boat_water(land))
-	expect("a settled footprint's water is the bake's river", LandClasses.river_value() == river and SettledLandScript.ground_class("WATER") == river)
+	expect("a settled footprint's water is the bake's river", LandClasses.river_value() == river and SettledLand.ground_class("WATER") == river)
 	expect("forest band's water cut is the named one", is_equal_approx(ForestBand.WATER_CLASS, LandCodecs.READ_BAND))
-	# BakedFile and a truncated file
 	var folder: String = test_path("land_codecs_smoke")
 	DirAccess.make_dir_recursive_absolute(folder)
 	var raw := PackedByteArray()

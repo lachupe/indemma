@@ -46,7 +46,7 @@ for every prop but a span or a doorway, and in arrange_along()) still draws a pr
 to stay under the eaves; the one case is the tree the game lists in Ranger's Quarters (8040).
 
 The alternative, judging `indoor: false` rules by the room's roof (RoomSky.look_sky_of() not open) instead of its
-terrain (`RoomProps.applies()`, src/shared/map/room_props.gd:418, UNDER_ROOF at :28), counted headless on adra.xml with the
+terrain (`RoomProps.applies()`, bake/rooms/room_props.gd:418, UNDER_ROOF at :28), counted headless on adra.xml with the
 shipped layers (scratch census; props the room holds today from an `indoor: false` rule, in rooms whose terrain is not
 under a roof but whose sky is): **35 rooms, 45 props would go**: flowers 18, herbs 10, signpost 3, bench 2, fence_run
 2, stumps 2, tree 2, flag, landing, palisade, ruins, spring, tent. Terrain CITY 24, FOREST 4, WATER 2, FIELD 2, ROAD,

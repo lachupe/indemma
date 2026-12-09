@@ -23,9 +23,8 @@ const CLUMP_FILL := Vector2(1.35, 1.15)
 ## What the leaves of a door on a side are called: one, or two for a door of growth that parts.
 const LEAF_NAMES: Array[String] = ["DoorLeaf", "DoorLeafB"]
 
-## The barred leaf (WallKitRule.IRON_GATE_LEAF) a door of bars hangs in any doorway, or null where the model is not installed.
-static func bars_leaf() -> WallKitRule.Leaf:
-	var bars: WallKitRule.Leaf = WallKitRule.leaf_from(WallKitRule.IRON_GATE_LEAF)
+static func bars_leaf() -> WallKits.Leaf:
+	var bars: WallKits.Leaf = WallKits.iron_gate_leaf()
 	return bars if bars != null and ResourceLoader.exists(bars.path) else null
 
 ## The lid of the way `direction` (up or down) of the room being built: the edge's door with its baked lid leaf, {} for none.
@@ -33,9 +32,9 @@ static func lid_of(view: MapRoomView, direction: String) -> Dictionary:
 	var build: RoomBuild = view.room_build
 	if build == null or build.catalogue == null or build.overlay == null:
 		return {}
-	return EdgeWays.lid_on(build.catalogue, build.overlay, view.id, direction)
+	return BakedEdges.lid_on(build.catalogue, view.id, direction)
 
-## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening `clear` the arch's piece cuts (WayOpening.clear() of
+## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening `clear` the arch's piece cuts (DoorwayOpenings.clear() of
 ## its file: half its width, its height, half its depth; FIX.922), carried through the arch's own place and stretch. WayOpening is the ONE
 ## measurer (FIX.922 F5, slice 5): nothing is measured here at run time (CaveKit.opening() stays the tests' check of the table, and the larger
 ## of two measures sized a climbing way's door by another route than WayObject's). Vector3.ZERO for no opening (nothing to fill).
@@ -233,7 +232,7 @@ static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 	var source := mesh.surface_get_material(0) as StandardMaterial3D
 	var material: ShaderMaterial = Palette.shade(source, view.kit_tint * Color(1.0, 0.88, 0.74), view.kit_saturation)
 	if secret:
-		material = Palette.shade(source, (WallKitRule.OWN_COLOUR if own_colour else view.kit_tint) * Color(0.74, 0.80, 0.80), 0.0)
+		material = Palette.shade(source, (WallKits.OWN_COLOUR if own_colour else view.kit_tint) * Color(0.74, 0.80, 0.80), 0.0)
 	var leaf := MeshInstance3D.new()
 	leaf.name = "DoorLeaf"
 	leaf.mesh = mesh
@@ -244,7 +243,7 @@ static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 	hang_leaf(view, leaf, turn, Vector3.DOWN, hinge, stretch,
 		Transform3D(Basis(), Vector3(0.0, 0.0, CaveKit.LEAF_THICKNESS / 2.0)), DOOR_SWING)
 
-## A wall kit's own leaf (WallKitRule.leaf_of(): `own`, its mesh `mesh`, CaveKit.kit_leaf()), filling the opening `clear`
+## A wall kit's own leaf (WallKits.leaf_of(): `own`, its mesh `mesh`, CaveKit.kit_leaf()), filling the opening `clear`
 ## (shut_clear()), its foot on the floor and its room face at the room's face of the opening, hinged at its outer edge
 ## there as the shared leaf is (hang_kit_leaf()), so that it swings the same.
 ## A pair is two: the model as the right leaf ("DoorLeaf"), hinged on the +X jamb, and mirrored as the left
@@ -255,7 +254,7 @@ static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 ## as a pair). A model whose bounds are not the `size` its entry says is warned of. Its own colours, as the kit's pieces keep theirs (MapRoomView.kit_material()); a secret door is
 ## the same leaf greyed, as hang_kit_leaf()'s is.
 static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D, secret: bool, clear: Vector3,
-		own: WallKitRule.Leaf, mesh: Mesh) -> void:
+		own: WallKits.Leaf, mesh: Mesh) -> void:
 	var bounds: AABB = mesh.get_aabb()
 	# Shut, the leaves fill the opening (shut_clear()), jamb to jamb and up to its crown, each axis to its own measure: at
 	# its true size a dwarven leaf left a sixth of its doorway open and an orc's nearly half (FIX.261). A single leaf that
@@ -272,7 +271,7 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		push_warning("WayLid: the door leaf %s is %s as modelled, its entry says %s" % [own.path, bounds.size, own.size])
 	var material: ShaderMaterial = view.kit_material(mesh)
 	if secret:
-		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, WallKitRule.OWN_COLOUR * Color(0.74, 0.80, 0.80), 0.0)
+		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, WallKits.OWN_COLOUR * Color(0.74, 0.80, 0.80), 0.0)
 	# The hinge corner of the model's bounds: its +X edge, at its foot, on its room (-Z) face.
 	var corner := Transform3D(Basis(), -Vector3(bounds.end.x, bounds.position.y, bounds.position.z))
 	var reach: float = bounds.size.x * across
@@ -349,10 +348,10 @@ const STONY: Array[String] = ["stone", "marble", "granite"]
 ## UNBAKED -> faces).
 const UNBAKED: String = "unbaked"
 ## Every face the map's rooms have hung, by the leaf it hung as, and UNBAKED for each placeholder (the census and the smokes read it): held on the
-## map's edge owner (EdgeWays.hung), so it is the map's own and ends with it. An empty one for a view built outside a map.
+## map's baked edges (BakedEdges.hung), so it is the map's own and ends with it. An empty one for a view built outside a map.
 static func counts(view: MapRoomView) -> Dictionary:
 	var build: RoomBuild = view.room_build
-	var ways: EdgeWays = EdgeWays.of(build.catalogue, build.overlay) if build != null else null
+	var ways: BakedEdges = BakedEdges.of(build.catalogue) if build != null else null
 	return ways.hung if ways != null else {}
 
 ## Counts one face hung as `leaf` (UNBAKED for a placeholder) on the map of `view`.
@@ -404,7 +403,7 @@ static func hang_way_leaf(view: MapRoomView, lid: Dictionary, surface: Node3D, t
 			var kit: String = str(shown.get("kit", ""))
 			var named: String = "" if secret else str(shown.get("named", ""))
 			var stony: bool = str(shown.get("material", "")) in STONY
-			var own: WallKitRule.Leaf = WallKitRule.leaf_of(kit, named)
+			var own: WallKits.Leaf = WallKits.leaf_of(kit, named)
 			var mesh: Mesh = CaveKit.kit_leaf(kit, named)
 			if own != null and mesh != null:
 				hang_own_leaf(view, surface, turn, secret, clear, own, mesh)

@@ -1,11 +1,10 @@
-"""Which sides a city draws itself (borders design, the user 2026-11-05): the walls, gates and entrances of a city are on its icon or miniature,
-so the side pieces leave them alone and list them in the file's header as drawn by someone else (`city`).
+"""The sides beside a city (borders design, the user 2026-11-05; "in general all sides are decided and drawn in bake", the user 2026-11-09).
 
 An edge touches a city when a room it borders is a CITY room (a map room of the CITY sector, on the land or a plate), or is a room of a settlement
-or fortress landmark; and so does every edge of a town_wall chain that has such an edge (the chain is one wall): city_keys(). Of those, the city
-keeps only its walls, gates and entrances (own_keys(), FEAT.67 S4b B6 and S4c C5, the user 2026-11-09: "in general all sides are decided and drawn
-in bake"); every other side of a city (a hedge or a row of rocks between two of its rooms, a hall's, a kitchen's, a house's wall and the doorways
-through them, an open street's side facing nothing or the open land, a stated hedge, fence or low garden wall) is the bake's.
+or fortress landmark; and so does every edge of a town_wall chain that has such an edge (the chain is one wall): city_keys(). Every side of a city
+is the bake's, composed and laid as anywhere else: its walls, gates and entrances too (the hunt of 2026-12-09: the game drew 115 of them itself
+from a port of boundary(), a second decider of what stands on a side). The interface (interface_keys(): sides within MARGIN of a town's
+footprint that are not the city's) is left bare.
 """
 from __future__ import annotations
 
@@ -50,54 +49,6 @@ def roofed_rooms(edges):
 
 
 SIDE_STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
-GATE_WAYS = ("door", "gate", "gateway")   # a way through the town's edge the city keeps as its gate (a door's closure too); an arch, gap or ford is the bake's
-
-
-def own_keys(world, edges):
-    """The keys of the edges the city itself draws: ONLY its walls, gates and entrances (FEAT.67 S4c C5; the user 2026-11-09: "in general all
-    sides are decided and drawn in bake"). Of city_keys():
-      - a wall: every edge of a town_wall chain (the town's wall on the land, its gates in it), and a CITY room's side on its town's edge where its
-        area states the edge is a town wall (world["town_edge"], town_edges(): Tharbad's);
-      - an entrance: a way between the world's land and a frame (entrance_between(); world["frame_of"] {room: frame}, the edge table's
-        frames_of()), or a way out to a room the table does not hold (an exit with no room across); a way between two local frames (a cellar
-        and the dungeon behind it, Tharbad 11492:east|11696:west; the White Ship's gangway 1708 to the quays) is no city entrance: the bake's;
-      - a gate: a door, gate or gateway in the town's outer edge (outer_faces(): Bree's wooden gate 117094 west); a way through a stated town wall.
-    Every other side touching a city is the bake's, laid as anywhere else: a side between two city rooms, a hall's walls, a side towards a built
-    room, an open street's side facing nothing or the open land (the land's course or the kit's wall), and a town edge regions.json states a
-    hedge, fence or low garden wall (Bree's hedge, the Shire's fences, Rivendell's and Valinor's low walls: the bake's hedgerow, fence or low
-    wall, with field-gate posts where a way crosses it).
-    A frame's storey (bake/side_frames.py) holds only its own rooms: its answer is kept only where the land pass's agrees (world["city_own"])."""
-    rooms = city_rooms(world)
-    frame_of = world.get("frame_of")
-    area_of, stated = world.get("town_edge") or ({}, {})
-    touched = city_keys(world, edges)
-    chains = {str(e.get("coarse")) for e in edges if e["key"] in touched and str(e.get("coarse") or "").startswith("town_wall")}
-    outer = outer_faces(world, edges, touched)
-    out = set()
-    for e in edges:
-        if e["key"] not in touched:
-            continue
-        a, b = e.get("a"), e.get("b")
-        exits = e.get("exit_a") or e.get("exit_b")
-        door = any((e.get(c) or {}).get("door") for c in ("closure_a", "closure_b"))
-        if e.get("across") and str(e.get("coarse") or "") not in chains:
-            continue                         # a way's face laid alone (side_portals.one_face()): the pair is no city entrance, else it stays whole
-        if str(e.get("coarse") or "") in chains or entrance_between(e, frame_of):
-            out.add(e["key"])                # a town wall; an entrance between the land and a frame
-        elif exits and not b and a in rooms:
-            out.add(e["key"])                # an entrance to a room the table does not hold
-        elif e["key"] in outer and exits and (door or e.get("way_kind") in GATE_WAYS):
-            out.add(e["key"])                # a gate in the town's edge (its stated wall is the ring's, bake/city_ring.py, FIX.535)
-    return out
-
-
-def entrance_between(e, frame_of):
-    """Whether edge `e` is a city's entrance between frames (own_keys(), side_portals.apart()): a way between the world's land ("") and a local
-    frame (`frame_of`: frames_of(), None for no frames). A way between two local frames is not (a cellar and a dungeon, a ship and its quays)."""
-    if not e.get("b") or frame_of is None:
-        return False
-    fa, fb = frame_of.get(e.get("a"), ""), frame_of.get(e["b"], "")
-    return fa != fb and "" in (fa, fb)
 
 
 def outer_faces(world, edges, touched=None):
@@ -179,7 +130,7 @@ def stacked_town(here, side, columns):
 
 def town_edges(map_path, overlays_dir):
     """({room: area} of the map's rooms with an area, {area: edge} of the areas regions.json states a town edge for, MapOverlay.town_edge()):
-    own_keys()'s stated town edges."""
+    the stated town edges of outer_faces() and the town's ring (city_ring.towns())."""
     import os
     from bake import mapxml
     with open(os.path.join(overlays_dir, "regions.json"), encoding="utf-8") as handle:
@@ -189,7 +140,7 @@ def town_edges(map_path, overlays_dir):
 
 
 def frames_of(table):
-    """{room: frame id} of the edge table (the world's rooms "", each local frame's rooms its id): own_keys()'s ways between frames."""
+    """{room: frame id} of the edge table (the world's rooms "", each local frame's rooms its id)."""
     out = {rid: "" for rid in table.get("world") or ()}
     for fid, frame in (table.get("frames") or {}).items():
         out.update({rid: fid for rid in frame["rooms"]})
@@ -355,10 +306,3 @@ def near_keys(world, edges, margin=MARGIN):
         if along_dist(cells, p[0] * CELL - CELL / 2, p[1] * CELL - CELL / 2, q[0] * CELL - CELL / 2, q[1] * CELL - CELL / 2, margin) <= margin:
             out.add(e["key"])
     return out
-
-
-
-def city_twins(sides, by_key, own):
-    """The keys of the sides on a city's own side's line (side_compose's `same_as`: a room stacked on a city room's rectangle, 18548 the Isengard
-    watchtower on the guardpost 18534): the city draws them as it draws their twin, never nobody (the study of 2026-11-11, cause C)."""
-    return {k for k, rec in sides.items() if rec.get("same_as") in own and k in by_key}

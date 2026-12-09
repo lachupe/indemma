@@ -43,9 +43,6 @@ func arrived(catalogue: MapCatalogue, from: String, to: String, now_msec: int) -
 	else:
 		directions.clear()
 
-## The rooms the moves waiting lead through from room `from`, in their order: each the room the map's exit that way
-## leads to (MapPresentation.step_target(): the one the game's own step takes where there are several), as far as the
-## map has such an exit. Empty where nothing waits.
 func line(catalogue: MapCatalogue, from: String, now_msec: int) -> Array[String]:
 	var rooms: Array[String] = []
 	forget_old(now_msec)
@@ -56,7 +53,7 @@ func line(catalogue: MapCatalogue, from: String, now_msec: int) -> Array[String]
 		var targets: Array[String] = catalogue.known_targets(at, direction)
 		if targets.is_empty():
 			break
-		at = targets[0] if targets.size() == 1 else MapPresentation.step_target(catalogue, at, direction)
+		at = targets[0] if targets.size() == 1 else KnownExits.target(catalogue, at, direction)
 		if not catalogue.rooms.has(at):
 			break
 		rooms.append(at)

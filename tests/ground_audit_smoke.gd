@@ -9,8 +9,8 @@ extends "res://tests/test_support.gd"
 # are built measured once), with the shipped overlay layers:
 #   a  the foot of every vertical boundary piece against the drawn ground at its foot, on both sides of its side;
 #   b  every floor edge against the floor or the land across (retired plate floors; reported, not asserted);
-#   c  GroundHeight.in_room() against the floor mesh on floors cut by holes (the same);
-#   d  the land as the rooms read it (TerrainFacts.land_drawn()/land_between()) against LandHeight, the CPU copy of the
+#   c  DrawnGround.in_room() against the floor mesh on floors cut by holes (the same);
+#   d  the land as the rooms read it (GroundHeight.land_drawn()/land_between()) against LandHeight, the CPU copy of the
 #      land's shader, on the finest ring and coarser ones;
 #   e  the ground's nodes of relief-scaled rooms at the land's scale;
 #   f  figures (the player's) by kind of room: feet against the drawn ground, head and shoulders against the water;
@@ -63,7 +63,7 @@ const FIX_ROUNDS: Array[String] = [ORKISH_CAMP, ROAD_UP, CREEK]
 const TITLES: Dictionary = {
 	"a": "Vertical boundary pieces: the foot against the drawn ground on both sides",
 	"b": "Floor edges against the floor or the land across",
-	"c": "GroundHeight.in_room() against the floor mesh",
+	"c": "DrawnGround.in_room() against the floor mesh",
 	"d": "The land as the rooms read it against the CPU copy of the land's shader",
 	"e": "The ground's nodes of relief-scaled rooms at the land's scale",
 	"f": "Figures against the drawn ground and the water",
@@ -204,7 +204,7 @@ func run() -> void:
 		var anchors: Array[String] = []
 		var named: Array[StringName] = [space_holding(catalogue.layout, "mume:6226422"), space_holding(catalogue.layout, "mume:7647268")]
 		var others: Array[StringName] = []
-		for space: StringName in SpaceNesting.space_ids(catalogue.layout):
+		for space: StringName in SpaceRead.space_ids(catalogue.layout):
 			var record: Dictionary = catalogue.layout.space(space)
 			if str(record.get("display", "")) in ["portal", "hidden"] and not bool(record.get("inside", true)) \
 					and not str(catalogue.layout.front_way(space).get("room", "")).is_empty() and not named.has(space):
@@ -231,7 +231,7 @@ func run() -> void:
 		Audit.land_curtain(app, audit)
 	if "d" in checks: # only with --all, --strict or --checks
 		audit.note("d", "The land's `base` and `detail` uniforms are never set from code: world_terrain.gdshader's defaults " +
-			"(-0.3, 1.0) stand, and LandHeight's own defaults (-TerrainFacts.LAND_UNDER, 1.0) agree by number only; " +
+			"(-0.3, 1.0) stand, and LandHeight's own defaults (-ReliefMaths.LAND_UNDER, 1.0) agree by number only; " +
 			"Walker.land_height() reads the material's value and falls back to LandHeight's when the material has none.")
 	if "g" in checks:
 		var g_started: int = Time.get_ticks_msec()

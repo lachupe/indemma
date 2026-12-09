@@ -13,7 +13,7 @@ owner: "unassigned"
 
 Today a bridge deck (`src/runtime/bodies/object_bridges.gd`, `ObjectBridges.build_bridge`) fills its own room:
 16 units long from one way in to the opposite one, 12 of the room's 16 across (`RoomWays.DECK_WIDTH`,
-`src/shared/map/room_ways.gd`), flat, and straight. A bridge that turns a corner across two cells (MAPEDIT.146, Redhorn)
+`bake/ways/room_ways.gd`), flat, and straight. A bridge that turns a corner across two cells (MAPEDIT.146, Redhorn)
 is drawn as two straight pieces. The user (2026-10-27) wants bridges to:
 
 1. **Turn**: an L-shaped deck drawn as one continuous piece across two cells, rails round the turn.
@@ -28,7 +28,7 @@ is drawn as two straight pieces. The user (2026-10-27) wants bridges to:
    walk follow the curve.
 5. **Look like their words**: more models and builds, chosen from each bridge room's description.
 
-Owned paths: `src/runtime/bodies/object_bridges.gd`, `src/shared/map/room_ways.gd` (deck width, standing places), the
+Owned paths: `src/runtime/bodies/object_bridges.gd`, `bake/ways/room_ways.gd` (deck width, standing places), the
 placement of people/items in a bridge room, the banks' raise under the deck (`MapElevation.controls()`), bridge
 props in `data/things/prop/`.
 

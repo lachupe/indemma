@@ -97,7 +97,7 @@ const GROUND_SETTLED: float = 0.02
 ## ground under it, that ground's height being the next one looked for (the y hint), until it settles -- over a slope,
 ## a raised room's ramp, a room a storey off the eye's. {point, room} of the room whose drawn ground it is ("" on the
 ## land), {} where the ray never comes down to it. The click's floor was the current room's floor plane, then the land's
-## cell heights plus the rooms' raises (LayoutLand.ray_floor()), which over a hill room or a raised room's ramp stood up
+## cell heights plus the rooms' raises (GroundHeight.floor_ray()), which over a hill room or a raised room's ramp stood up
 ## to a few units off the ground drawn, and picked the room beside or behind.
 func ground_hit(origin: Vector3, direction: Vector3) -> Dictionary:
 	var current: String = ports.body_view.current
@@ -214,8 +214,8 @@ func start_room_menu(id: String) -> void:
 	popup.clear()
 	var catalogue: MapCatalogue = ports.map.catalogue()
 	popup.add_separator(str(catalogue.rooms[id]["name"]).left(70))
-	popup.add_item("DEATHTRAP — entry blocked" if MapPresentation.is_deathtrap(catalogue, id) else "Go to this room", 0)
-	popup.set_item_disabled(1, MapPresentation.is_deathtrap(catalogue, id))
+	popup.add_item("DEATHTRAP — entry blocked" if BakedRooms.deathtrap(catalogue, id) else "Go to this room", 0)
+	popup.set_item_disabled(1, BakedRooms.deathtrap(catalogue, id))
 
 ## Shows the room menu at a point of the window.
 func pop_room_menu(point: Vector2) -> void:

@@ -51,72 +51,72 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle(4)
-	# Discovery mode, hidden doors named only once found: the profile's default.
 	app.profile = {"name": "Seeker", "character": "Seeker", "slug": "found-doors-test-%d" % OS.get_process_id(), "mode": "explorer"}
-	app.startup_watch.finish_load({"catalogue": map, "overlay": MapOverlay.new(), "map_path": "synthetic.xml", "overlay_path": "", "stale": {}})
+	var overlay := MapOverlay.new()
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
+	app.startup_watch.finish_load(StartupWatch.load_result(map, overlay, "synthetic.xml", ""))
 	await settle(4)
 	app.vitals.character = "Seeker"
 	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true})
 	link.position_changed.emit({"serverId": 102})
 	link.package_received.emit("Room.Info", {"id": 102, "exits": {"w": {"id": 101}}})
 	await settle(4)
-	var policy: DiscoveryPolicy = map.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	app.update_room_details()
 	check(app.body_view.body_room == "2" and app.body_view.body_confirmed and policy.found_doors_only and policy.enabled,
 		"the character stands in room 2 in Discovery mode, hidden doors named only once found")
-	check(not policy.secret_found("2", "east") and not panel().contains("east") and not panel().contains("slab") and panel().contains("west"),
+	check(not policy.way_found(map, "2", "east") and not panel().contains("east") and not panel().contains("slab") and panel().contains("west"),
 		"a hidden door MUME does not list is not found, and the room panel leaves it out: '%s'" % panel())
-	# Nothing is learnt for a plain way, another character, or without MUME.
 	check(not app.discovery.learn_discovery_search("west"), "a search towards a plain way finds no hidden door")
 	app.vitals.character = "Someoneelse"
-	check(not app.discovery.learn_discovery_search("east") and not policy.secret_found("2", "east"), "another character's search is not this profile's find")
+	check(not app.discovery.learn_discovery_search("east") and not policy.way_found(map, "2", "east"), "another character's search is not this profile's find")
 	app.vitals.character = "Seeker"
 	link.attached = false
 	check(not app.discovery.learn_discovery_search("east"), "nor is anything found without MUME")
 	link.attached = true
-	# The search that finds it.
 	check(app.discovery.learn_discovery_search("east"), "a search that finds the hidden exit to the east is new")
 	var record: Dictionary = (app.knowledge.data["exits"].get("mume:102", {}) as Dictionary).get("east", {})
 	check(str(record.get("evidence", "")) == "searched" and str(record.get("door", "")) == "slab" and record.has("found")
 		and record.get("targets") == ["3"], "the profile's knowledge keeps it with its direction, its name and how it was found: %s" % record)
-	check(policy.secret_found("2", "east") and panel().contains("east") and panel().contains("slab"),
+	check(policy.way_found(map, "2", "east") and panel().contains("east") and panel().contains("slab"),
 		"and the room panel names the door, still shut: '%s'" % panel())
 	var listed: PackedStringArray = []
 	for pair: Array in app.main_menu.exit_entries:
 		listed.append(str(pair[0]))
 	check(", ".join(listed).contains("East"), "Map > Go through lists it too: %s" % [listed])
 	var beyond: Dictionary = (app.knowledge.data["exits"].get("mume:103", {}) as Dictionary).get("west", {})
-	check(str(beyond.get("evidence", "")) == "same-door" and policy.secret_found("3", "west"), "the same door is found from the room beyond: %s" % beyond)
+	check(str(beyond.get("evidence", "")) == "same-door" and policy.way_found(map, "3", "west"), "the same door is found from the room beyond: %s" % beyond)
 	check(not app.discovery.learn_discovery_search("east"), "found once, a second search is nothing new")
-	# The room's door word for the keys is the found secret (FEAT.400, the user 2026-11-28: "$map.door picks the first
-	# secret in the room, or exit"), and Tab offers it as well: the door names follow the Discovery setting (FEAT.369).
 	check_eq(app.input_controller.door_word(), "slab", "the keys' door word is the found hidden door")
 	check("slab" in app.main_menu.completion_words(), "Tab offers the found hidden door too")
-	# With a plain door in the room, $door is the door row's current door: one current door for the keys,
-	# the order row and the door row alike. The hidden one is still not it.
 	add_exit(map, "2", "north", "1", ["EXIT", "DOOR"], [], "gate")
-	policy._exits.clear() # the map changed under the policy: what it kept of the room's exits is stale
+	BakedFixture.rooms(map, overlay)
+	check_eq(BakedFixture.ways(map, overlay), "", "the changed map's rooms, edges and ways are baked again")
+	policy._exits.clear()
 	app.session_controller.update_facts()
 	app.hud.doors.refresh()
 	check(str(app.hud.doors.door().get("dir", "")) == "north" and app.input_controller.door_word() == "gate"
 		and app.hud.orders.door_word() == "gate", "$door is the door row's current door, by its name: '%s'" % app.input_controller.door_word())
 	(map.rooms["2"]["exits"] as Dictionary).erase("north")
+	BakedFixture.rooms(map, overlay)
+	check_eq(BakedFixture.ways(map, overlay), "", "the changed map's rooms, edges and ways are baked again")
 	policy._exits.clear()
 	app.session_controller.update_facts()
 	app.hud.doors.refresh()
-	# FIX.39: a hidden door MUME lists, shut, is one the character has found.
 	add_exit(map, "2", "down", "1", ["EXIT", "DOOR"], ["HIDDEN"], "trapdoor")
+	BakedFixture.rooms(map, overlay)
+	check_eq(BakedFixture.ways(map, overlay), "", "the changed map's rooms, edges and ways are baked again")
 	policy._exits.clear()
 	link.package_received.emit("Room.Info", {"id": 102, "exits": {"w": {"id": 101}, "d": {"id": 101, "name": "trapdoor", "flags": ["closed"]}}})
 	await settle(4)
 	app.update_room_details()
 	var listed_down: Dictionary = (app.knowledge.data["exits"].get("mume:102", {}) as Dictionary).get("down", {})
-	check(policy.secret_found("2", "down") and str(listed_down.get("evidence", "")) == "listed" and panel().contains("down"),
+	check(policy.way_found(map, "2", "down") and str(listed_down.get("evidence", "")) == "listed" and panel().contains("down"),
 		"a hidden door MUME lists shut is found, evidence 'listed', and named in the room panel: %s, '%s'" % [listed_down, panel()])
-	# It is kept: read again from the knowledge, the door is still found.
 	policy.configure(map, app.knowledge.data, true)
 	policy.found_doors_only = true
-	check(policy.secret_found("2", "east") and policy.exit_said(map, "2", "east"), "the find is the profile's, read back from its knowledge")
+	check(policy.way_found(map, "2", "east") and policy.exit_said(map, "2", "east"), "the find is the profile's, read back from its knowledge")
 	app.queue_free()
 	await settle(4)
 	if not failed:

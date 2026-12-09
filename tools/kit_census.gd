@@ -30,8 +30,8 @@ static func kit_walls(catalogue: MapCatalogue, overlay: MapOverlay, report: Dict
 	var bare: Dictionary = {"count": 0, "edges": 0, "by_terrain": {}, "examples": []}
 	var ways_kit: Dictionary = {"count": 0, "by_cause": {}, "examples": []}
 	var move: Dictionary = {"B1": 0, "B2": 0, "C": 0}
-	var ways_table: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways_table) if ways_table != null and ways_table.baked_loaded() else null
+	var ways_table: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways_table) if ways_table != null and ways_table.loaded() else null
 	var by_bake_kit: Dictionary = {"count": 0, "by_cause": {}, "examples": []}
 	var seen_edges: Dictionary = {}
 	var seen_doubles: Dictionary = {}
@@ -43,10 +43,10 @@ static func kit_walls(catalogue: MapCatalogue, overlay: MapOverlay, report: Dict
 		for side: int in range(Grid.SIDES.size()):
 			var label: String = "%s:%s" % [id, Grid.SIDES[side]]
 			var has_exit: bool = exits.has(Grid.SIDES[side])
-			var drawer: String = SidePieces.drawer_of(catalogue, overlay, id, side)
+			var drawer: String = SidePieces.drawer_of(catalogue, id, side)
 			var cause: String = FrameGeometry.cause_of(catalogue, overlay, id, side)
 			if has_exit:
-				if not cause.is_empty() and not drawer in ["bake", "city", "open"]:
+				if not cause.is_empty() and not drawer in ["bake", "interface", "open"]:
 					_add(ways_kit, cause, label)
 				continue
 			if not cause.is_empty():

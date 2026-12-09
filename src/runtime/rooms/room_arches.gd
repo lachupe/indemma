@@ -79,8 +79,8 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 	if mesh == null:
 		mesh = CaveKit.mesh(str(picked["piece"]), "worked", str(picked["kit"]))
 		var kit: String = str(picked["kit"])
-		file = WallKitRule.path_of(kit, str(picked["piece"])) if not kit.is_empty() and WallKitRule.base(kit) == "worked" \
-				and WallKitRule.has_piece(kit, str(picked["piece"])) else CaveKit.path_of(str(picked["piece"]), "worked")
+		file = WallKits.path_of(kit, str(picked["piece"])) if not kit.is_empty() and WallKits.base(kit) == "worked" \
+				and WallKits.has_piece(kit, str(picked["piece"])) else CaveKit.path_of(str(picked["piece"]), "worked")
 	if mesh == null:
 		return null
 	var arch := MeshInstance3D.new()
@@ -103,11 +103,11 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 
 ## A portcullis: the barred leaf (WayLid.bars_leaf()) raised in the top of the arch's opening, never shut across the way.
 static func hang_bars(view: MapRoomView, surface: Node3D, arch: MeshInstance3D, side: int, file: String) -> void:
-	var bars: WallKitRule.Leaf = WayLid.bars_leaf()
+	var bars: WallKits.Leaf = WayLid.bars_leaf()
 	if bars == null:
 		return
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[side])), arch.position)
-	var clear: Vector3 = WayLid.shut_clear(arch, turn, WayOpening.clear(file))       # the arch's opening (WayOpening, measured once on its model)
+	var clear: Vector3 = WayLid.shut_clear(arch, turn, DoorwayOpenings.clear(file))       # the arch's opening (WayOpening, measured once on its model)
 	var before: Array[Node] = surface.get_children()
 	WayLid.hang_own_leaf(view, surface, turn, false, clear, bars, CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path))
 	for child: Node in surface.get_children():

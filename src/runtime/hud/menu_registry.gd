@@ -49,6 +49,8 @@ class Entry extends RefCounted:
 	## The Settings window's line under the row (FEAT.432): what the setting does, and why it is greyed while it is.
 	var note: String = ""
 	var off_reason: String = ""
+	## For a radio entry: (width: float) -> BaseButton, a toggle that shows what choosing the entry gives.
+	var preview: Callable
 
 	## Greys the entry while `condition` is false; `reason`, said under its row in Settings while it is greyed.
 	func when(condition: Callable, reason: String = "") -> Entry:
@@ -59,6 +61,10 @@ class Entry extends RefCounted:
 	## The line under the entry's row in Settings (FEAT.432).
 	func noted(words: String) -> Entry:
 		note = words
+		return self
+
+	func previewed(make: Callable) -> Entry:
+		preview = make
 		return self
 
 	## For a submenu or a provider, the path of the menu it opens.

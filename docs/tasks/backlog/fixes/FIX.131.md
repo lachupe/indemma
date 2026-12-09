@@ -113,7 +113,7 @@ change to the check:
   the word rule, of the same kind the pattern already excludes by negative look-around (Michel
   Delving, "carved out of wood", "hewn oak"). The fix is `caves?(?![- ]?bears?\b)` in
   `under_rock_words`, in both `data/world/rule_settings.json` (what the runtime reads) and the
-  matching built-in default in `src/shared/map/rule_settings.gd`.
+  matching built-in default in `bake/layout/rule_settings.gd`.
   **Measured, not assumed** (`tools/fix131_word_impact.gd`, which runs two independent `SkyRule`
   readers, each with its own rules-of-rock caches, over every room of adra.xml): 22 rooms name the
   animal in their words (with their sides), and **exactly one** room's sky moves — 119464, from
@@ -172,16 +172,16 @@ Blockers / unverified: nothing looked at in the game.
 Updated: 2026-10-13 (UTC)
 Commit: on `opencode/fix-131`, worktree `/home/db/mume/mume3d-fix131`; the baseline re-ran at 0fecb077
 in a sibling worktree `/home/db/mume/mume3d-fix131-base`.
-Owned paths: `tests/buildings_smoke.gd`, `src/shared/map/map_buildings.gd`, `src/shared/map/rule_settings.gd`,
+Owned paths: `tests/buildings_smoke.gd`, `bake/rooms/map_buildings.gd`, `bake/layout/rule_settings.gd`,
 `data/world/rule_settings.json`, `data/overlays/readings.json`,
 `data/world/readings/places_accept.json`, `data/overlays/readings_places.json`,
 `docs/tasks/backlog/fixes/FIX.131.md`.
 Implemented:
 - `tests/buildings_smoke.gd`: the `sealed_in` check reads `RoomSky.look_sky_of()` with a comment
   citing the look-only-sky decision and commit 8788bee0.
-- `src/shared/map/map_buildings.gd`: `key_of()` takes no building for a room up a tree
+- `bake/rooms/map_buildings.gd`: `key_of()` takes no building for a room up a tree
   (`RoomFacts.stands_aloft()`), because its canopy is its roof. Buildings 898 → 895, lids 550 → 547.
-- `src/shared/map/rule_settings.gd` + `data/world/rule_settings.json`: `under_rock_words` excludes the
+- `bake/layout/rule_settings.gd` + `data/world/rule_settings.json`: `under_rock_words` excludes the
   cave bear, `caves?(?![- ]?bears?\b)`, in both the shipped file the runtime reads and the matching
   built-in default.
 - `data/overlays/readings.json` (the hand layer, whose `_comment` names `sky` as a hand-entry field):
@@ -199,7 +199,7 @@ The check itself on the tree: *Buildings smoke: ok*, 24134 checks, `--map=/home/
 Next action: the designated writer refreshes the found layer, then the integrator lands.
 **Required, pending: `tools/found.gd run`** — `./run.sh --headless --no-header --script
 tools/found.gd -- --map=/home/db/mume/adra.xml run`. Both fixes change what the found layer stores:
-`SpaceRules.SOURCES` hashes `src/shared/map/map_buildings.gd` and the `RuleSettings` digest, and the two
+`SpaceRules.SOURCES` hashes `bake/rooms/map_buildings.gd` and the `RuleSettings` digest, and the two
 hand entries state `sky`/`building` in the shipped layers. Until it is run, the load reports
 `{"state": "layers changed", "warn": true, "why": "... run tools/found.gd run (made by rules
 b815b66ee562, the code's are <new>)"}` and **`tests/found_equivalence_smoke.gd` (map tier) is red** —

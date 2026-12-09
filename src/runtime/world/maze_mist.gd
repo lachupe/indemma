@@ -195,7 +195,7 @@ static func random_all_round(map: MapCatalogue, id: String) -> bool:
 	return not random_sides(map, id).has(false)
 
 func is_maze(id: String) -> bool:
-	return sides_random(id).has(true)
+	return BakedRooms.maze(_seen.catalogue, id)
 
 ## How strong the place mist shows, 0 to 1: by the daylight (gone at night), the weather's fog (gone in it) and the
 ## player's setting.
@@ -220,7 +220,7 @@ static func mist_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> Dicti
 	var mist: Variant = overlay.resolve(map, id).get("mist")
 	if not mist is Dictionary or float((mist as Dictionary).get("density", 0.0)) <= 0.0:
 		return {}
-	if RoomSky.look_sky_of(map, overlay, id) != RoomSky.OPEN:
+	if BakedRooms.look_sky(map, id) != BakedRooms.OPEN:
 		return {}
 	return mist
 
@@ -240,7 +240,7 @@ static func mist_sides(map: MapCatalogue, id: String, wanted: Variant) -> Array[
 	return found
 
 static func is_water(map: MapCatalogue, id: String) -> bool:
-	return map.rooms.has(id) and map.field(id, "terrain", "FIELD") in RoomWays.WATER_TERRAINS
+	return map.rooms.has(id) and map.field(id, "terrain", "FIELD") in WayShape.WATER_TERRAINS
 
 ## The room's place mist, worked out once for the map and overlay.
 func place_mist(id: String) -> Dictionary:
@@ -289,7 +289,7 @@ func rebuild() -> void:
 	_seen.take(window)
 	_desired_seen = window.desired
 	_desired = window.desired.duplicate()
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	_rooms.clear()
 	_place_rooms.clear()
 	_place_on = place_allowed()
@@ -401,7 +401,7 @@ func draw_sides(window: MapWindow, entries: Array[Dictionary], mesh: ArrayMesh) 
 			var share: float = lerpf(-past, 1.0 + past, float(step) / PIECES)
 			var local: Vector3 = normal * half + along * lerpf(-half, half, share)
 			var on_side: Vector3 = normal * half + along * lerpf(-half, half, clampf(share, 0.0, 1.0))
-			var ground: float = GroundHeight.in_room(view, on_side) * scale if view != null else 0.0
+			var ground: float = DrawnGround.in_room(view, on_side) * scale if view != null else 0.0
 			var edge: Vector3 = place * local + Vector3.UP * ground
 			# Wandering by where the point stands, so a side is drawn the same from either room.
 			var wobble: Vector3 = wobble_at(edge)

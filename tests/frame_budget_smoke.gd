@@ -518,7 +518,9 @@ func check_gradual_reload() -> void:
 	var window := MapWindow.new()
 	window.radius = 3
 	root.add_child(window)
-	window.configure(map, MapOverlay.new(), "3_3")
+	var baked_overlay := MapOverlay.new()
+	check_eq(BakedFixture.layout(map, baked_overlay), "", "the made-up map's layout is baked")
+	window.configure(map, baked_overlay, "3_3")
 	window.build_all_pending()
 	window.update_boundaries()
 	var count: int = window.views.size()
@@ -564,11 +566,9 @@ func check_gradual_reload() -> void:
 	check(window.pending.is_empty() and window._stale.is_empty() and window.roofing.stale_roofs.is_empty() and renewed == count
 		and lids_renewed == window.roofing.roofs.size() and lids_renewed > 0,
 		"in the end every room and lid is built again (%d of %d rooms, %d lids)" % [renewed, count, lids_renewed])
-	# A room drawn elsewhere now goes at once rather than standing where it no longer is.
 	window.views["0_0"].position += Vector3(3.0, 0.0, 0.0)
 	window.reload_visuals(false, true)
 	check(not window.views.has("0_0") and window.pending.has("0_0"), "a room drawn elsewhere now is built again, not kept")
-	# Built down whole, as the editors build it: the body's room alone at once, as before.
 	window.reload_visuals()
 	check(window.views.size() == 1 and window._stale.is_empty(), "the whole reload takes the rooms down at once (%d)" % window.views.size())
 	window.queue_free()

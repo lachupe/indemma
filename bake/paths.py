@@ -44,7 +44,7 @@ absolute path. tests/test_store_paths.py fails on either committed under data/.
 reads (arda(), the one resolver, BAKE.7); `pandora` the Pandora
 map (PANDORA_MAP, else maps/pandora-mume-8d2c37dc-2026-10-21-c992f9f4.xml in the store checkout).
 """
-import json, os, subprocess, sys
+import gzip, json, os, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # this file is bake/paths.py
 HERE = os.path.join(ROOT, 'tools')  # tools/ (machine.sh)
@@ -223,10 +223,11 @@ def seed_dir():
 
 
 def read_json(path, missing_ok=False, default=None):
-    """The JSON file at `path`, strict: a corrupt file raises, a missing one raises unless `missing_ok`, which gives
+    """The JSON file at `path` (gzip when it ends in .gz), strict: a corrupt file raises, a missing one raises unless `missing_ok`, which gives
     `default` (ARCH.21: the one reader; no tool swallows a bad file)."""
+    path = os.fspath(path)
     try:
-        with open(path, encoding='utf-8') as handle:
+        with (gzip.open(path, 'rt', encoding='utf-8') if path.endswith('.gz') else open(path, encoding='utf-8')) as handle:
             return json.load(handle)
     except FileNotFoundError:
         if missing_ok: return default

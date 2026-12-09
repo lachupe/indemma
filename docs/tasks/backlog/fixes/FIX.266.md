@@ -16,7 +16,7 @@ squeezed in room". Cause (MAPEDIT.91, "Cause of the terrain break"): `bake/fine.
 whose name hits `PLACE_BUILT` (`pens?`, `yards?`, `farms?`, `huts?` ...), so `bake/surface_plates.py` (`kind "floor"`, INDOORS in
 `PLATE_TERRAINS`) made it a flat floor plate and `plate_sd()` held the land at it over its whole rect: 8343, read under the open sky
 (readings.json `sky: open`, MAPEDIT.45), stood 18.3 over the valley east of it, a table top on a column. The client's mirror
-(`src/shared/map/place_floor.gd` `PlaceFloor`) made the same choice.
+(`bake/rooms/place_floor.gd` `PlaceFloor`) made the same choice.
 
 One rule, bake and client: a room whose sky a layer states open is a natural place (its floor the land's) unless its name names a
 thing off the ground, afloat or the top of a structure (`PLACE_RAISED` / `PlaceFloor.RAISED_NAME`: towers, walls, roofs, battlements,
@@ -25,7 +25,7 @@ a hut, a farm, a pen, a yard, a fold, a garden under the open sky is a roofless 
 (more compass ways to CITY than to the land) still makes a built floor.
 
 Owned paths: `bake/fine.py` (`PLACE_RAISED`, `SKY_LAYERS`, `stated_skies()`, `natural_places()`), `tools/world_bake.py`
-(read stage: `stated_skies()`), `src/shared/map/place_floor.gd`, `src/shared/map/map_overlay.gd` (`open_skies()`), `src/shared/map/map_catalogue.gd`
+(read stage: `stated_skies()`), `bake/rooms/place_floor.gd`, `src/shared/map/map_overlay.gd` (`open_skies()`), `src/shared/map/map_catalogue.gd`
 (`open_skies`), `src/shared/map/layout_pipeline.gd`, `bake/held_over_drops.py` (plates), `bake/verify.py` (`verify_held()`),
 `tests/place_floor_smoke.gd`, `tests/ground_edges_smoke.gd` (a natural INDOORS place gives way to the land), `tests/test_held_over_drops.py`.
 

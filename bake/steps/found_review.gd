@@ -33,7 +33,7 @@ const FLAGS: Array[String] = ["split place", "single room", "small patch", "open
 ## entry has `n`, `id`, `type`, `before`, `after` (for `rooms` the member counts and the keys `added` and `removed`),
 ## `value` (what accepting writes), `rule_id`, `flags`, `evidence`, `hand` (what the shipped `layers` say of it, by
 ## layer name) and `hash` (of `value`). Left out: a proposal whose hash `held` has for that id and type (a reviewed
-## rejection), and an added space a layer has rejected (`state: "rejected"`). `matched` (FoundLayer.match_ids()) adds where a
+## rejection), and an added space a layer has rejected (`state: "rejected"`). `matched` (FoundMatch.match_ids()) adds where a
 ## gone space's rooms went and where a new one split from.
 static func diff(stored: Dictionary, next: Dictionary, matched: Dictionary = {}, layers: Dictionary = {}) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []

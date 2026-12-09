@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/world_pack_twins_smoke.gd [-- --fixture]
 
 const TWINNED: Array[String] = ["world.json", "heights.json", "ledges.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
-	"edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json"]
+	"edges.json.gz", "ways.json.gz", "people.json", "play_zones.json", "room_floors.json", "mouth_seats.json", "front_stairs.json", "rooms.json.gz", "layout.json"]
 const FIXTURE: String = "res://tests/fixtures/world_pack/variant_fixture"
 
 func _initialize() -> void: call_deferred("run")

@@ -12,7 +12,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 
 | Path | Role |
 |---|---|
-| `src/shared/map/room_props.gd` | `RoomProps`: the engine that turns a room's name, contents, flags and prose into props by the rules |
+| `bake/rooms/room_props.gd` | `RoomProps`: the engine that turns a room's name, contents, flags and prose into props by the rules |
 | `data/props/rules.json` | The rules (`rules`), the kinds (`kinds`: pieces, `place`, `footprint`, `max`), `limits`, `loadflags_off` |
 | `src/shared/map/map_overlay.gd` | `room_props()`, `room_items()`, `collect_items()`, `stale_edits()`: the layers merged into items |
 | `src/runtime/rooms/room_seeding.gd` | `RoomSeeding.seeded_items()`: the region's accents, drawn from the terrain's generator |

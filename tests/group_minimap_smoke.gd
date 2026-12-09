@@ -85,7 +85,7 @@ func run() -> void:
 	for i: int in range(palette.size()):
 		for j: int in range(i + 1, palette.size()):
 			least = minf(least, apart(palette[i], palette[j]))
-		least = minf(least, minf(apart(palette[i], HudStyle.DANGER), apart(palette[i], Color.WHITE)))
+		least = minf(least, minf(apart(palette[i], HudStyle.ink(null, &"danger")), apart(palette[i], Color.WHITE)))
 	check(palette.size() >= 6 and least > 0.25, "the palette: %d colours, apart from one another, the danger red and white by %.2f at least" % [palette.size(), least])
 
 	var group := GroupState.new()

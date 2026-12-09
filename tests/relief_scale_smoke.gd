@@ -12,7 +12,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 # fixture tests/fixtures/relief_scale.json (a layer's rooms); a nook drawn as a miniature at half size south of the first room,
 # which anchors it; a room a hand scaled to 0.5 in the north-east corner. The fixture gives the nook's rooms, its
 # anchor and the hand-scaled room 0.8 as well, which they must ignore. Loaded first without the fixture, then with it
-# adopted in place (OverlayDocument.adopt_overlay()), so each check compares the same rooms before and after:
+# baked with the fixture and loaded again, so each check compares the same rooms before and after:
 #
 # - the scaled rooms: scale_of() and MapWindow.drawn_scale() 0.8, every neighbour of the block the same; their views
 #   drawn 0.8 east and north and 1 up (RectIndex.size_basis()), what stands in them drawn in toward the middle;
@@ -64,7 +64,7 @@ func seconds(time: float) -> void:
 func settle_scene() -> void:
 	for i: int in range(4):
 		await process_frame
-	await await_until(func() -> bool: return not (app.document.busy() or not app.window.pending.is_empty()
+	await await_until(func() -> bool: return not (not app.window.pending.is_empty()
 		or not app.window.retiring.is_empty()), 300.0, "the window settled")
 	for i: int in range(3):
 		await process_frame
@@ -207,16 +207,39 @@ func checks() -> void:
 	root.add_child(app)
 	current_scene = app
 	await frames(2)
+	var baked_folder: String = BakedFixture.folder_for("relief_scale")
+	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
+	var before: Dictionary = await BakedFixture.within(baked_folder, look_before.bind(xml_path, overlay_path))
+	if before.is_empty():
+		return
+	check(OverlaySchema.FIELDS.has("relief_scale"), "The schema declares relief_scale")
+	for good: float in [0.7, 0.85, 1.0]:
+		check(OverlaySchema.valid_value("relief_scale", good), "relief_scale %.2f is accepted" % good)
+	for bad: Variant in [0.5, 1.2, "0.8", NAN]:
+		check(not OverlaySchema.valid_value("relief_scale", bad), "relief_scale %s is refused" % str(bad))
+	var after_file: Dictionary = OverlaySchema.empty()
+	after_file["rooms"] = fixture_rooms()
+	MapOverlay.layer(after_file, made_up_overlay())
+	for key: Variant in made_up_overlay():
+		if not str(key) in OverlaySchema.GROUPS:
+			after_file[key] = made_up_overlay()[key]
+	var after_path: String = "user://relief-scale-after-%d.json" % OS.get_process_id()
+	scratch.append(after_path)
+	check(AtomicFile.write_text(after_path, OverlayIO.layout(after_file)) == OK, "The fixture's rooms under the made-up overlay are written")
+	var after_folder: String = BakedFixture.folder_for("relief_scale_after")
+	check_eq(BakedFixture.bake(xml_path, after_path, after_folder), "", "the made-up map with the fixture is baked")
+	await BakedFixture.within(after_folder, look_after.bind(xml_path, after_path, before))
+
+func look_before(xml_path: String, overlay_path: String) -> Dictionary:
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
+		return {}
 	if app.catalogue == null:
 		check(false, "The explorer loads the made-up map")
-		return
+		return {}
 	app.navigator.request_room("112", true)
 	await settle_scene()
 	await seconds(0.5)
-	# Under load the window settles before every room's ground and contents are built: wait for the scaled ones.
 	await await_until(func() -> bool: return SCALED.all(func(id: String) -> bool:
 		return ground_box(id).size != Vector3.ZERO and not contents(id).is_empty()), 60.0, "the scaled rooms built")
 	var window: MapWindow = app.window
@@ -235,26 +258,19 @@ func checks() -> void:
 	for id: String in KEPT:
 		kept_before[id] = window.placement(id) if window.view_of(id) != null else null
 	await pictures("before")
+	return {"positions": positions_before, "ground": ground_before, "boxes": boxes_before, "contents": contents_before, "kept": kept_before}
 
-	# The fixture adopted: its rooms over the overlay in use. Read as a layer.
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
-	check(OverlaySchema.FIELDS.has("relief_scale"), "The schema declares relief_scale")
-	for good: float in [0.7, 0.85, 1.0]:
-		check(OverlaySchema.valid_value("relief_scale", good), "relief_scale %.2f is accepted" % good)
-	for bad: Variant in [0.5, 1.2, "0.8", NAN]:
-		check(not OverlaySchema.valid_value("relief_scale", bad), "relief_scale %s is refused" % str(bad))
-	var paths: Array[String] = OverlayIO.stack(overlay_path)
-	if true:
-		var layer: Dictionary = OverlaySchema.empty()
-		layer["rooms"] = fixture_rooms()
-		var layer_path: String = "user://relief-scale-layer-%d.json" % OS.get_process_id()
-		scratch.append(layer_path)
-		check(AtomicFile.write_text(layer_path, OverlayIO.layout(layer)) == OK, "The fixture's layer is written")
-		paths.insert(paths.size() - 1, layer_path)
-	check(OverlayIO.load_files(candidate, paths, app.catalogue), "The overlay reads: %s" % candidate.error)
-	check(is_equal_approx(ReliefScale.asked(candidate.data["rooms"].get("112")), SCALE), "The fixture's 112 asks for 0.8")
-	app.document.adopt_overlay(candidate, Callable(), true)
+func look_after(xml_path: String, after_path: String, seen: Dictionary) -> void:
+	var positions_before: Dictionary = seen["positions"]
+	var ground_before: PackedFloat32Array = seen["ground"]
+	var boxes_before: Dictionary = seen["boxes"]
+	var contents_before: Dictionary = seen["contents"]
+	var kept_before: Dictionary = seen["kept"]
+	app.startup_watch.begin_load(xml_path, after_path)
+	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load with the fixture"):
+		return
+	check(is_equal_approx(ReliefScale.asked(app.overlay.data["rooms"].get("112")), SCALE), "The fixture's 112 asks for 0.8")
+	var window: MapWindow = app.window
 	await settle_scene()
 	app.navigator.request_room("112", true)
 	await settle_scene()
@@ -263,8 +279,6 @@ func checks() -> void:
 	await pictures("after")
 	app.navigator.request_room("112", true)
 	await settle_scene()
-
-	# The scaled rooms and their neighbours.
 	for id: String in SCALED:
 		check(is_equal_approx(layout.scale_of(id), SCALE) and is_equal_approx(window.drawn_scale(id), SCALE)
 			and is_equal_approx(ReliefScale.of(layout, id), SCALE),
@@ -289,12 +303,10 @@ func checks() -> void:
 					or what.begins_with("PathClimb")) and not view.ground.is_ancestor_of(found):
 				astray.append(str(view.get_path_to(found)))
 		check(astray.is_empty(), "%s's ground stands in its Ground: %s" % [id, astray])
-		# Its ground where it was, over the whole cell.
 		var box: AABB = ground_box(id)
 		var was: AABB = boxes_before[id]
 		check(box.size.x > 15.0 and box.position.is_equal_approx(was.position) and box.size.is_equal_approx(was.size),
 			"%s's ground keeps the land's scale, over its whole cell: %s, was %s" % [id, box, was])
-		# What stands in it drawn in toward its middle, at 0.8.
 		var now: Dictionary = contents(id)
 		var before: Dictionary = contents_before[id]
 		var matched: int = 0
@@ -317,8 +329,6 @@ func checks() -> void:
 			check(is_equal_approx(window.drawn_scale(id), 1.0) and outside != null
 				and outside.global_basis.get_scale().is_equal_approx(Vector3.ONE), "%s outside the block stays at full size: drawn %.3f, view %s" % [id,
 				window.drawn_scale(id), outside.global_basis.get_scale() if outside != null else "none"])
-
-	# The ground under every point of the block as it was: the margin round each smaller room is the land's ground.
 	var ground_after: PackedFloat32Array = ground_samples()
 	var moved: PackedStringArray = []
 	var answered: int = 0
@@ -329,16 +339,12 @@ func checks() -> void:
 			moved.append("%d: %.3f was %.3f" % [k, ground_after[k], ground_before[k]])
 	check(answered > ground_after.size() / 2 and moved.is_empty(),
 		"The ground under the block is where it was, margins included (%d of %d answered): %s" % [answered, ground_after.size(), moved])
-
-	# The rooms the fixture names that keep their scale.
 	for id: String in KEPT:
 		check(is_equal_approx(window.drawn_scale(id), KEPT[id]) and is_equal_approx(ReliefScale.of(layout, id), 1.0),
 			"%s keeps its scale: drawn %.2f, of %.2f" % [id, window.drawn_scale(id), ReliefScale.of(layout, id)])
 		if kept_before[id] != null and window.view_of(id) != null:
 			check((window.placement(id) as Transform3D).is_equal_approx(kept_before[id]), "%s is drawn where and as it was" % id)
 	check(layout.realised("60") and layout.realised("61"), "The nook is a miniature")
-
-	# The 2D maps keep MMapper's grid.
 	var minimap_text: String = source_of("res://src/runtime/hud/minimap.gd")
 	check(not "relief_scale" in minimap_text and not "scale_of(" in minimap_text and not "drawn_scale(" in minimap_text
 		and not "size_basis(" in minimap_text, "The minimap reads no room's drawn scale")
@@ -346,8 +352,6 @@ func checks() -> void:
 	for id: Variant in app.catalogue.rooms:
 		positions_same = positions_same and str((app.catalogue.rooms[id] as Dictionary).get("map_position_enu")) == str(positions_before.get(str(id)))
 	check(positions_same, "The map's positions, which the minimap and the large map draw, are unchanged")
-
-	# A step out of the block into a room at full size: walked, the size taken where the body crosses the side.
 	app.navigator.request_room("113", true)
 	await settle_scene()
 	await seconds(0.5)

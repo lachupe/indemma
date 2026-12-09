@@ -19,6 +19,7 @@ var notes: NotifySounds = null
 var spells: SpellSounds = null
 var steps: StepSounds = null
 var acoustics: RoomAcoustics = null
+var ui: UiSounds = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -63,11 +64,16 @@ func bind_contexts(contexts: Contexts) -> void:
 		add_child(steps)
 		acoustics = RoomAcoustics.new(contexts)
 		add_child(acoustics)
+		ui = UiSounds.new(shots)
+		add_child(ui)
 		spells.actor = func() -> EntityView: return contexts.ui.combat.actor if contexts.ui.combat != null else null
 	fights.bind(contexts.ui.combat, contexts.session.vitals)
 	spells.bind(contexts.ui.combat.fx if contexts.ui.combat != null else null)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
+		ui.watch(contexts.ui.hud, HudStyle.WINDOW_GROUP)
+		if not contexts.ui.hud.notices.alerted.is_connected(ui.alerted):
+			contexts.ui.hud.notices.alerted.connect(ui.alerted)
 
 func _enter_tree() -> void:
 	make_buses()

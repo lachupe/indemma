@@ -31,6 +31,7 @@ func bind(source: SoundSettings) -> void:
 	tick(SoundSettings.STEPS_ON, "Footsteps", "Steps by the ground, hooves, wading and swimming")
 	tick(SoundSettings.NOTIFY_ON, "Notifications", "Tells, levels and effects on you")
 	slider(SoundSettings.NOTIFY, "Notifications volume")
+	tick(SoundSettings.UI_ON, "Interface sounds", "Clicks, windows opening and closing, pages and alerts")
 	choice(SoundSettings.TELL, "Tell sound", ["When idle", "Always", "Never"],
 		"A ping when a player tells you something; idle is a minute with no key or click, or the window in the background")
 	settings.changed.connect(func(_key: StringName) -> void: refresh())

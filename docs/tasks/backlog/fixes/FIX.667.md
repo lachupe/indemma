@@ -20,7 +20,7 @@ props_smoke is red on main 47c6e380a and on fix/batch-h before batch H: several 
 (check_hung() in tests/props_smoke.gd: out = field.depth_at(middle) less half the model's depth along field.into(); expected in (-0.3, 0.35)).
 The lamps sit 2.3 to 3.8 m on the room side of the rock. Until fixed, those lamps are report-only (`KNOWN FIX.667`) in tests/props_smoke.gd; any other lamp still fails.
 
-Likely cause (read only, not fixed): CaveRoomField.on_wall() (src/shared/map/cave_room_field.gd) seats the slot from field.against_wall() and records slot["off_wall"] = depth_at(seat); the
+Likely cause (read only, not fixed): CaveRoomField.on_wall() (src/runtime/ground/cave_room_field.gd) seats the slot from field.against_wall() and records slot["off_wall"] = depth_at(seat); the
 lamp seat reads the room's (cell) wall rather than the shell rock, so in this tunnel the lamp is placed (or its off_wall back-off applied) against the wrong depth. Look at how MapProps.place()
 consumes "off_wall" for kind lamp, and whether against_wall() finds the rock in a narrow, bent tunnel.
 

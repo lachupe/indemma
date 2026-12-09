@@ -197,7 +197,7 @@ func hobbiton() -> void:
 	for id: String in hobbiton:
 		if str(layout.space(StringName(id)).get("display", "")) == "miniature":
 			shipped.append(id)
-		members.append_array(SpaceNesting.members_of(layout, StringName(id)))
+		members.append_array(SpaceRead.members_of(layout, StringName(id)))
 		lines.append_array(["sselect " + id, "sdraw group"])
 	check(shipped.size() == hobbiton.size() and members.size() >= 20,
 		"Hobbiton ships as the user's %d hand miniatures (%d of them laid out so), %d rooms" % [
@@ -217,7 +217,7 @@ func hobbiton() -> void:
 	# On a copy: plan() lays its own copy over this one, and nothing here saves a file.
 	var trial: GeometryOps = ops.copy_on(ops.overlay.snapshot())
 	var started: int = Time.get_ticks_msec()
-	var planned: Dictionary = trial.plan(lines, GeometryOps.Selection.new())
+	var planned: Dictionary = trial.plan(lines, EditSelection.new())
 	var took: int = Time.get_ticks_msec() - started
 	for step: Dictionary in planned["steps"]:
 		var result: GeometryOps.OpResult = step["result"]
@@ -270,7 +270,7 @@ func footprint_by_rectangle(trial: GeometryOps, fresh: MapLayout, bounds: Rect2)
 	var laid := GeometryOps.new(trial.catalogue, trial.overlay, fresh, trial.land)
 	var chosen: Dictionary = {}
 	var beside := Rect2()
-	for entry: Dictionary in SpaceNesting.claim_rects(fresh, MapLayout.WORLD):
+	for entry: Dictionary in SpaceRead.claim_rects(fresh, MapLayout.WORLD):
 		var rect: Rect2 = entry["rect"]
 		if not bounds.grow(0.001).encloses(rect):
 			continue
@@ -284,13 +284,13 @@ func footprint_by_rectangle(trial: GeometryOps, fresh: MapLayout, bounds: Rect2)
 				beside = Rect2(square.position, Vector2(1.0, rect.position.y - square.position.y))
 			elif rect.end.y < square.end.y - 0.01:
 				beside = Rect2(Vector2(square.position.x, rect.end.y), Vector2(1.0, square.end.y - rect.end.y))
-			if beside.has_area() and SpaceNesting.footprints(fresh, MapLayout.WORLD).has(cell):
+			if beside.has_area() and SpaceRead.footprints(fresh, MapLayout.WORLD).has(cell):
 				chosen = entry
 				break
 			beside = Rect2()
 		if not chosen.is_empty():
 			break
-	check(not chosen.is_empty(), "Hobbiton's box holds a nested footprint smaller than the cells it claims: %s" % [SpaceNesting.claim_rects(fresh, MapLayout.WORLD).size()])
+	check(not chosen.is_empty(), "Hobbiton's box holds a nested footprint smaller than the cells it claims: %s" % [SpaceRead.claim_rects(fresh, MapLayout.WORLD).size()])
 	if chosen.is_empty():
 		return
 	var storey: int = int(chosen["level"])

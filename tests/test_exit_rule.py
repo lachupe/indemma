@@ -44,6 +44,8 @@ class ExitRuleParity(unittest.TestCase):
             self.assertEqual(flags, row["flags"], key)
             self.assertEqual(exit_rule.is_exit(flags), row["exit"], key)
             self.assertEqual(exit_rule.unlisted(flags), row["unlisted"], key)
+            finished = [flag for flag in row["flags"] if flag != exit_rule.NO_EXIT] + ([exit_rule.EXIT] if row["exit"] else [])
+            self.assertEqual(exit_rule.finish_flags(flags), finished, key)
             self.assertEqual(exit_rule.targets(flags, to, self.rooms), row["targets"], key)
             self.assertEqual(exit_rule.far(self.exits_of(), key.split(":")[0], key.split(":")[1]), row["far"], key)
 
