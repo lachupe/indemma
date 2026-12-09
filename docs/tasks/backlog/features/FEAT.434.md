@@ -54,10 +54,9 @@ inventory, sheet and loot smokes; captures (--windows, --sheet); quick_gate.
 
 ## Question for the user
 
-- Cancel remaining with no step left to cancel reads "Stop waiting"; keep, or hide it then?
 - The sheet's Pools part is now titled "Vitals"; keep the new word?
 
-## Answer 2026-12-09 (the first two questions; the other two stay open above)
+## Answer 2026-12-09 (three of the four questions; the last stays open above)
 
 Asked: a narrow inventory opens on Carried; open on Equipment instead?
 
@@ -73,6 +72,18 @@ the one-at-a-time layout behind a switch is not wanted. The smallest screen to s
 must fit side by side there, and if they do at every supported size the narrow layout and its switch are removed
 (this session's reading; the owner checks the fit at the small window size of ADR 0194 before deleting). The examine
 dialog (ExaminePopup, FEAT.58) already shows a figure's equipment and, for a thief's peek, its inventory.
+
+Asked whether "Stop waiting" (Cancel remaining with no step left to cancel) is kept or hidden, the user, 2026-12-09:
+"Why would get all send several commands? it must be literal \"get all containername\"" (it is: one `get all
+<container>`; the several-step runs are others, such as giving several copies) and "And waiting should never block
+the actual game. I must be able to hit escape and get into the fight happening in the game etc".
+
+So, a rule for every several-step inventory action: its waiting never holds back the game; Escape leaves it at once
+and the player's own commands and keys go out while it waits. In the code today Escape closes the inventory and
+closing cancels the unsent steps (Inventory, "Inventory closed; remaining commands cancelled."); NOT verified here:
+that typed commands and keys pass while a step waits for its reply. The owner checks that with a smoke and fixes it
+if they do not. With Escape as the way out, "Stop waiting" is hidden when no step is left (decided by Fable,
+2026-12-09, from the user's rule; the user did not pick between the two).
 
 ## Decisions and evidence
 
