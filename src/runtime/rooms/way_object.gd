@@ -93,8 +93,7 @@ func _enter_tree() -> void:
 	if _catalogue != null and doors_now != null and _doors != doors_now and is_instance_valid(doors_now):
 		follow(_catalogue, doors_now, _discovery)
 
-## The WayObject of face `f` of `row`, placed at its window; null where the row is drawn by a model, or has no such face.
-static func make(row_in: Dictionary, f: String) -> WayObject:
+static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	if str(row_in.get("drawer", "")) != DRAWER:
 		return null
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
@@ -109,7 +108,7 @@ static func make(row_in: Dictionary, f: String) -> WayObject:
 	way.row = row_in
 	way.face = f
 	way.name = "Way_%s_%s" % [str((faces[f] as Dictionary).get("room", "")), str((faces[f] as Dictionary).get("dir", ""))]
-	way.transform = window_transform(faces[f])
+	way.transform = window_transform(faces[f], tall)
 	return way
 
 ## Why `row_in` cannot be drawn, "" where it can: every face carries the side stage's `wall` and `window.depth`, and a leaf its `hinge`, one
@@ -128,15 +127,13 @@ static func refusal(row_in: Dictionary) -> String:
 		return "its leaf has no seat (leaf.hinge %s)" % [leaf.get("hinge")]
 	return ""
 
-## Hangs one WayObject per face `view`'s room has in the "sides" rows (WayRecords.sides_of()), under one holder (HOLDER), each at its
-## window in the room's frame, following the finds at once (DiscoveryPolicy) and the door state (doors_now) in whatever order the two were made. Built once with the room; the state changes only what fills each window, never the room.
 static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:
 	if catalogue == null:
 		return
 	var holder: Node3D = null
 	var walls: Dictionary = over_walls(catalogue, overlay)
 	for pair: Array in WayRecords.sides_of(catalogue, room_id):
-		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]))
+		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]), MapLayout.room_scale(catalogue.layout, room_id) if catalogue.layout != null else 1.0)
 		if way == null:
 			continue
 		way.over_wall = str(walls.get(str(pair[0]), ""))
@@ -194,13 +191,13 @@ static func of_view(view: Node3D) -> Array[WayObject]:
 
 ## The window's frame in its room's frame: origin at the window's middle on the wall's face line on the floor, +Z out of the room through
 ## the wall, +X across.
-static func window_transform(face_row: Dictionary) -> Transform3D:
+static func window_transform(face_row: Dictionary, tall: float = 1.0) -> Transform3D:
 	var window: Dictionary = face_row.get("window", {})
 	var at: Array = window.get("at", [0.0, 0.0])
 	var side: int = Grid.SIDES.find(str(face_row.get("dir", "")))
 	var out: Vector3 = RectIndex.side_normal(side) if side >= 0 else Vector3.BACK
 	var across: Vector3 = Vector3.UP.cross(out)
-	return Transform3D(Basis(across, Vector3.UP, out), Vector3(float(at[0]), 0.0, -float(at[1])))
+	return Transform3D(Basis(across, Vector3.UP * tall, out), Vector3(float(at[0]), 0.0, -float(at[1])))
 
 ## Stands the window on its room's floor at window.at, read from the game's one ground (`ground`: Placement.view_ground() of the face's
 ## room view, a Callable of a point in the view's frame; in a shell room the field's height, CaveRoomField). The row carries no floor. As
@@ -317,7 +314,7 @@ func frame_node(ground: Callable) -> void:
 		var x: float = sign_value * (half + GATE_TOWER_OUT)
 		var at: Vector3 = transform * Vector3(x, 0.0, 0.0)
 		var height: float = float(ground.call(at)) if ground.is_valid() else NAN
-		tower.transform = Transform3D(Basis.from_scale(Vector3.ONE * scale_by), Vector3(x, (height - position.y) if is_finite(height) else 0.0, 0.0))
+		tower.transform = Transform3D(Basis.from_scale(Vector3.ONE * scale_by), Vector3(x, (height - position.y) / transform.basis.y.length() if is_finite(height) else 0.0, 0.0))
 		var view: MapRoomView = room_view()
 		if view != null:
 			tower.material_override = view.kit_material(mesh)

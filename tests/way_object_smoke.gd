@@ -132,6 +132,7 @@ func run() -> void:
 	doors.opened["S3:north"] = true
 	doors.changed.emit()
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO, "opened: still the marker, the wall stands")
+	check_small_rooms(rows, holder)
 	holder.free()
 	check_unstamped(rows)
 	check_looks()
@@ -140,6 +141,35 @@ func run() -> void:
 
 ## MAPEDIT.1389/1406 ("does not move on open exit"): a way follows MUME's word on its door whatever was made first, the room's ways or
 ## DoorState, and whether a way joined the tree before or after it: opened, the window empties; shut, the leaf is back.
+func tops(way: WayObject) -> float:
+	var top: float = 0.0
+	for found: Node in way.find_children("*", "MeshInstance3D", true, false):
+		var m := found as MeshInstance3D
+		var box: AABB = (way.get_parent() as Node3D).global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		top = maxf(top, box.end.y)
+	return top
+
+func check_small_rooms(rows: Dictionary, holder: Node3D) -> void:
+	var looked: int = 0
+	for key: String in rows:
+		var row: Dictionary = rows[key]
+		if str(row["drawer"]) != WayObject.DRAWER or str((row.get("leaf", {}) as Dictionary).get("kind", "none")) in ["none", ""]:
+			continue
+		var f: String = WayObject.hinge_of(row)
+		var full: WayObject = WayObject.make(row, f)
+		var small: WayObject = WayObject.make(row, f, 0.25)
+		holder.add_child(full)
+		holder.add_child(small)
+		full.draw_state(false, true)
+		small.draw_state(false, true)
+		if tops(full) > 0.0:
+			looked += 1
+			check(is_equal_approx(tops(small), tops(full) * 0.25),
+				"%s: in a room drawn at a quarter its leaf stands a quarter as tall (%.2f of %.2f)" % [key, tops(small), tops(full)])
+		full.free()
+		small.free()
+	check(looked > 0, "leaves were measured in a room drawn smaller")
+
 func check_creation_orders(row: Dictionary) -> void:
 	const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 	for order: String in ["ways first", "door state first", "way made first, joined after"]:
