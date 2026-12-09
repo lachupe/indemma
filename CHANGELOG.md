@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-09 — Spell sound moments now say the spell's group and the caster's voice (elven, west, orc, black, fell, plain)
+
 ## 2026-12-09 — Bug hunt, client fixes (FIX.1011, FIX.1009, FIX.1007)
 
 - The freeze on entering Fornost's gate room is fixed: a door button whose colour two rules kept rewriting looped forever.
@@ -294,5 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — The creature animation test draws each mob with the model made for it
 
 ## 2026-12-07 — The sea colour test checks colours, not shader wording
-
-## 2026-12-07 — The map tool's room query is tested against today's room ids
