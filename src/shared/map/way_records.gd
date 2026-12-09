@@ -157,6 +157,8 @@ static func decode(record: Dictionary, direction: String) -> Dictionary:
 	place["facing"] = float(place.get("facing", 0.0))
 	if bool(record.get("shell_cut", false)):
 		place["shell_cut"] = true
+	if record.has(WayShape.FLOOR_RISE):
+		place[WayShape.FLOOR_RISE] = float(record[WayShape.FLOOR_RISE])
 	var off: Variant = record.get("arrow_off")
 	if off is Array and (off as Array).size() == 2 and place.has("way"):
 		var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * Vector3(float(off[0]), 0.0, -float(off[1]))

@@ -618,9 +618,8 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	var well := Node3D.new()
 	well.name = "Ascent" if direction == "up" else "Descent"
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
-	var anchor: Dictionary = CaveShellWays.on_floor(self, ground, anchors["exit:" + direction], direction)
-	anchors["exit:" + direction] = anchor
-	well.position = WayShape.point(anchor)
+	var anchor: Dictionary = anchors["exit:" + direction]
+	well.position = WayShape.point(anchor) + Vector3.UP * float(anchor.get(WayShape.FLOOR_RISE, 0.0))
 	well.rotation.y = WayShape.exit_turn(direction, anchor)
 	ground.add_child(well)
 	var stairs := Node3D.new()
@@ -631,7 +630,7 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	well.visible = not hidden
 	var arrow: Label3D = way_arrow(direction)
 	arrow.position = WayBuilder.build(self, well, stairs, direction, anchor)
-	stairs.add_child(arrow); CaveShellWays.seat(well, anchor)
+	stairs.add_child(arrow)
 
 func laid_out(other: String) -> bool:
 	return _catalogue != null and _catalogue.layout.rooms.has(other)

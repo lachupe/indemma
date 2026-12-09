@@ -152,6 +152,26 @@ def seat(fields, place):
                 under["support"] = dict(anchor["support"], column=True)
 
 
+def floor_rises(place):
+    """Every seated way up of the frame given `floor_rise`: how far the cave's ground (mesh.floor_field(), on the storey's field of the
+    seated ways, as the storey is built) stands over its room's floor at the way's spot, in units, never under it. The way record
+    carries it (way_records.set_shell()) and the game stands the way's well that high (WayRecords.decode()); nothing else measures it."""
+    from bake.cave_shell import mesh
+    from bake.cave_shell.field import StoreyField
+    fields = {}
+    for (k, direction), anchor in place.way_spots.items():
+        if direction != "up":
+            continue
+        room = place.rooms[k]
+        if room.storey not in fields:
+            fields[room.storey] = StoreyField(place, room.storey)
+        f = fields[room.storey]
+        x, y = room.way_frame.in_plan(anchor["at"])
+        X, Y = np.array([[float(x)]]), np.array([[float(y)]])
+        ground = float(mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED)[0][0])
+        anchor["floor_rise"] = round(max(ground - room.floor, 0.0), 2)
+
+
 def place_arrow(f, room, anchor, clear):
     """The arrow of a way whose anchor `stays` (way_records.shell_spots(): a front stair, a way into a hand's space, a way down over a way
     up the shell does not seat; the spot never moves) set on the nearest point inside its own room (in_own()) `clear` deep in the field (nearest_clear()), as seat() asks of
@@ -428,5 +448,6 @@ def seated(place):
     """{(room, direction): anchor} of the frame's ways as seated: what the parent writes back into the way records (way_records.set_shell())."""
     from bake import way_records
     return {key: dict({"at": a["at"], "hidden": bool(a.get("hidden")), "support": a.get("support"),
-                       "stays": bool(a.get("stays"))}, **(way_records.arrow_of(a) if a.get("stays") else {}))
+                       "stays": bool(a.get("stays")), "floor_rise": a.get("floor_rise", 0.0)},
+                      **(way_records.arrow_of(a) if a.get("stays") else {}))
             for key, a in place.way_spots.items()}

@@ -161,6 +161,7 @@ def frame_prep(frame, edges, map_path):
             "forms": {r.id: r.owner for r in place.rooms.values() if r.shell}}
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
+    ways.floor_rises(place)
     spots = [(storey, copy.deepcopy(place.way_spots)) for storey in place.storeys()]
     hidden = {storey: [i for i, row in enumerate(place.secrets) if place.rooms[row[0]].storey == storey] for storey, _ in spots}
     return {"frame": frame, "place": loaded, "info": info, "doors": doors, "spots": spots, "ways": ways.seated(place), "secrets": hidden,

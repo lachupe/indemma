@@ -346,7 +346,7 @@ class Cut(unittest.TestCase):
             way_records.set_shell(doc, ways.seated(p))
             after = doc["ends"]["1"][direction]
             self.assertNotEqual(after["arrow_off"], before["arrow_off"], direction)
-            self.assertEqual({k: v for k, v in after.items() if k not in ("arrow_off", "shell_cut", "seated_by")},
+            self.assertEqual({k: v for k, v in after.items() if k not in ("arrow_off", "shell_cut", "seated_by", "floor_rise")},
                              {k: v for k, v in before.items() if k != "arrow_off"}, "its spot, its support and all else are the record's own")
             self.assertEqual((after["shell_cut"], after["seated_by"]), (True, "shell"))
 
@@ -608,6 +608,29 @@ class WaysStandLevel(unittest.TestCase):
             self.assertTrue(inside.any(), direction)
             ground = (mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor)[inside]
             self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER).max()), 0.02, (direction, kind, float(ground.max())))
+
+    def test_a_way_ups_floor_is_the_records_and_the_cave_ground_under_it(self):
+        """hunt ways (FIX.795 step 2): the game stood a way up on the cave's ground by reading its own floor field after the record
+        (CaveShellWays, deleted). The shell writes the ground over the room's floor at the way's spot into the record (floor_rise) for every
+        way up it seats, hidden too; a way down carries none."""
+        from bake import way_records
+        for direction, kind, hidden in (("up", "climb", False), ("up", "tree", True), ("down", "hole", False)):
+            p = cave(direction, kind, hidden)
+            ways.seat({0: StoreyField(p, 0)}, p)
+            ways.floor_rises(p)
+            r, a = p.rooms["1"], p.way_spots[("1", direction)]
+            doc = {"schema": 1, "ends": {"1": {direction: record(direction, kind)}}}
+            way_records.set_shell(doc, ways.seated(p))
+            end = doc["ends"]["1"][direction]
+            if direction == "down":
+                self.assertNotIn(way_records.FLOOR_RISE, end)
+                continue
+            f = StoreyField(p, 0)
+            x, y = r.way_frame.in_plan(a["at"])
+            X, Y = np.array([[x]]), np.array([[y]])
+            ground = float(mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED)[0][0]) - r.floor
+            self.assertAlmostEqual(end[way_records.FLOOR_RISE], round(max(ground, 0.0), 2), places=2)
+            self.assertGreaterEqual(end[way_records.FLOOR_RISE], 0.0)
 
     def test_the_ground_lies_level_at_every_door_threshold_hidden_too(self):
         """FIX.764 (ceilings_smoke): a door's leaf stands at its threshold; at a hidden door, no walking line, the ground rose to the
