@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1394"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 request_id: "04fd9592e25613fef2874f7693bf38cb"
 requested_at: "2026-12-08T21:32:29Z"
 follows: "MAPEDIT.1313"
+landed: "62ba87491e16 2026-12-09"
+stage: "shots"
+stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1394 — i am swimming in concrete or rather road! But i am on a river!
