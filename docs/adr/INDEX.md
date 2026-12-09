@@ -215,6 +215,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0105 — A room with a special model or icon handles all its sides; no seating slab, no kit walls in front](0105-special-room-owns-all-its-sides.md) · accepted · sides, special-places, models, cities
 - [0127 — Every building has its own walls; every town, village and camp has one outer ring](0127-every-building-walled-every-town-ringed.md) · accepted · walls, cities, sides, miniatures
 - [0129 — Special places get models by combined prominence; HIDDEN outside doors stay hidden in the model](0129-special-places-ranked-by-combined-prominence.md) · accepted · special-places, models, doors
+- [0303 — A room's look says its door before a fallback kit does](0303-a-room-s-look-says-its-door-before-a-fallback-kit-does.md) · accepted · doors, bake, edges
 - [0131 — Read both rooms' words and the door name before drawing a way in](0131-read-both-rooms-and-the-door-before-a-way-in.md) · accepted · entrances, instances, readings, doors
 - [0132 — The cave-mouth seat limits stay hard; the seat choice inside them is graded; water mouths are always drawn](0132-mouth-seat-limits-hard-choice-graded.md) · accepted · entrances, caves, bake, tests
 - [0136 — A room named as a cave is cave rock, whatever built kit it wears](0136-cave-named-rooms-are-rock.md) · accepted · caves, walls, bake
@@ -328,7 +329,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -351,10 +352,10 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **distance**: 0215
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0303
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
-- **edges**: 0257, 0295
+- **edges**: 0257, 0295, 0303
 - **effects**: 0264, 0268
 - **elven**: 0174
 - **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249

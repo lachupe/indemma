@@ -62,7 +62,8 @@ def room_kit(w, rid, patch, family):
     wall = look.wall_look(patch.get("materials"))
     culture = w.people.kit_culture(rid)
     stated = ""
-    if family == "worked" and not kit and not wall:
+    fallback = family == "worked" and not kit and not wall
+    if fallback:
         stated = w.layout.space_walls(rid)
         if stated == "dungeon":
             kit, wall = "", ""
@@ -70,7 +71,7 @@ def room_kit(w, rid, patch, family):
             kit, wall = "", INDOOR_LOOKS[culture]
         else:
             kit, wall = (look.under_roof("mannish") if roofed else "mannish"), ""
-    return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture}
+    return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "fallback": fallback}
 
 
 def natural_ground(w, rid, terrain):

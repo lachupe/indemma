@@ -130,6 +130,8 @@ def of(step, rid, side, narrowed=False):
             "saturation": float(patch.get("saturation", -1.0))}
     if town_wall and not roofed_here and cause == "building":
         face["town"] = True
+    if wears["fallback"]:
+        face["fallback"] = True
     if wears["walls"]:
         face["walls"] = wears["walls"]
     if wears["culture"]:
@@ -191,9 +193,16 @@ def no_piece(piece):
     return {"file": "", "kit": "", "own": False, "piece": piece}
 
 
+def look_says(faces):
+    return any(str(face.get("look", "")) and not face.get("fallback", False) for face in faces) \
+        and any(str(face.get("kit", "")) and face.get("fallback", False) for face in faces)
+
+
 def way_piece(record, family, piece):
     faces = [record.get("kit_a", {}), record.get("kit_b", {})]
     kits = [str(record.get("side_kit", ""))] + [str(face.get("kit", "")) for face in faces]
+    if piece == "gate" and look_says(faces):
+        kits = [str(face.get("kit", "")) for face in faces if not face.get("fallback", False)]
     for wanted in ((piece, "gate") if piece == "gate_rock" else (piece,)):
         for kit in kits:
             if kit and wall_kits.base(kit) == family and wall_kits.has_piece(kit, wanted):

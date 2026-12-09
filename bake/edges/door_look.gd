@@ -213,13 +213,13 @@ static func arch_leaf(facts: Dictionary, made: String, called: String, secret: b
 	if not WallKits.hangs_leaf(kit):
 		by["leaf"] = "the kit %s carries its own doors in its doorway: no leaf (WallKits.hangs_leaf())" % kit
 		return {"leaf": "none"}
+	if not secret and WallKitRule.look_leaf(str(facts.get("wall_look", "")), called) != null:
+		by["leaf"] = "the %s walls' own gate (WallKitRule.look_leaf()): the room's look says the door, before its kit's default leaf" % str(facts.get("wall_look", ""))
+		return {"leaf": "timber_gate"}
 	var own: WallKits.Leaf = WallKits.leaf_of(kit, "" if secret else called)
 	if own != null:
 		by["leaf"] = "the kit %s's own leaf%s (WallKits.leaf_of())" % [kit, " pair" if own.pair else ""]
 		return {"leaf": "pair" if own.pair else "kit", "kit": kit}
-	if not secret and WallKitRule.look_leaf(str(facts.get("wall_look", "")), called) != null:
-		by["leaf"] = "the %s walls' own gate (WallKitRule.look_leaf())" % str(facts.get("wall_look", ""))
-		return {"leaf": "timber_gate"}
 	by["leaf"] = "the dungeon kit's plain leaf in the arch (no kit leaf of %s)" % (kit if not kit.is_empty() else "the face")
 	return {"leaf": "kit", "kit": kit}
 
