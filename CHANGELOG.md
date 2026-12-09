@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-09 — Halls, caves, streets and forests give fights, spells and footsteps their own echo.
+
 ## 2026-12-09 — The unused TinTin++ reader is removed from the client.
 
 ## 2026-12-09 — Footsteps by the ground, hooves when riding, wading and swimming sounds.
@@ -294,5 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — The stored land stage is guarded by a test that its computing changes nothing outside its result.
 
 ## 2026-12-07 — The land stage keeps its result in the piece store and reads it back when nothing it reads has changed.
-
-## 2026-12-07 — The land stage logs a digest of everything it reads (one named part each); nothing is skipped on it yet.
