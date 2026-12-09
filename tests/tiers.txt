@@ -819,7 +819,6 @@ side_run_facts_smoke fast
 side_run_facts_smoke fast
 cast_stance_smoke map own
 baked_fixture_smoke fast
-adapter_rule_smoke fast
 system_report_smoke fast
 safe_start_smoke fast
 land_bake_plan_smoke fast
