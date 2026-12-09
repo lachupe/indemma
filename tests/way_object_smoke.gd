@@ -84,6 +84,7 @@ func run() -> void:
 	catalogue.rooms["4"] = {"server_id": "S4"}
 	var doors := FakeDoors.new()
 	holder.add_child(doors)
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
 	var secret: WayObject = WayObject.make(rows["3:north|4:south"], "a")
 	holder.add_child(secret)
 	secret.follow(catalogue, doors, DiscoveryPolicy.of(catalogue))
@@ -105,6 +106,12 @@ func run() -> void:
 	doors.opened.clear()
 	doors.changed.emit()
 	check(secret.shown == WayObject.COVER, "knowledge read again without the find, shut: the cover again")
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
+	secret.refresh()
+	hinge.refresh()
+	check(secret.shown == WayObject.NOTHING and hinge.shown == WayObject.LEAF,
+			"Discovery off, nothing found: the cartographer knows the secret, its leaf and no cover (%s, %s)" % [secret.shown, hinge.shown])
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
 	# FIX.833 (Fable's calls A, D): a bent exit's own one-face row is drawn by its one face; under another room's wall it is its marker
 	# alone, the arrow naming the room it leads to: nothing with a mesh or a collider in the window, whatever the door's state.
 	var bent: Dictionary = (rows["3:north|4:south"] as Dictionary).duplicate(true)

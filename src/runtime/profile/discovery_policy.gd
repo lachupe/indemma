@@ -135,15 +135,20 @@ func drawn(id: String) -> bool:
 func secret_found(id: String, direction: String) -> bool:
 	return TypedRead.dict(secrets, id).has(direction)
 
+## Whether a secret of room `id`'s way `direction` is known to the player now: always with Discovery off (the cartographer knows the
+## whole map), else once found. The one answer every drawer of a secret reads (WayObject, the lids, the exits).
+func secret_known(id: String, direction: String) -> bool:
+	return not enabled or secret_found(id, direction)
+
 func exit_said(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or not found_doors_only or not map.rooms.has(id):
 		return true
 	return not BakedEdges.secret(map, id, direction) or secret_found(id, direction)
 
 func secret_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
-	if not enabled or not map.rooms.has(id):
+	if not map.rooms.has(id):
 		return false
-	return BakedEdges.secret(map, id, direction) and not TypedRead.dict(secrets, id).has(direction)
+	return BakedEdges.secret(map, id, direction) and not secret_known(id, direction)
 
 func way_shown(map: MapCatalogue, from: String, to: String, direction: String) -> bool:
 	return not enabled or (visited.has(from) and visited.has(to) and not secret_unknown(map, from, direction))

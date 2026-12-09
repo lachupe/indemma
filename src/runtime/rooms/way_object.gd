@@ -363,13 +363,13 @@ func is_open() -> bool:
 			return true
 	return false
 
-## Whether either face's room has found the way (DiscoveryPolicy.secret_found(), the profile's knowledge).
+## Whether the way's secret is known from either face's room (DiscoveryPolicy.secret_known(): Discovery off, or the profile found it).
 func is_found() -> bool:
 	if _discovery == null:
 		return false
 	for f: String in faces():
 		var face_row: Dictionary = row["faces"][f]
-		if _discovery.secret_found(str(face_row.get("room", "")), str(face_row.get("dir", ""))):
+		if _discovery.secret_known(str(face_row.get("room", "")), str(face_row.get("dir", ""))):
 			return true
 	return false
 
