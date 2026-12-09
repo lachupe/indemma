@@ -13,6 +13,7 @@ from collections import defaultdict
 
 from bake import coarse_bodies as cb
 from bake import drawn_sides
+from bake import vocab
 
 SAID = re.compile(r"\b(openings?|gaps?|breach(?:es)?|arch(?:es|way)?|holes?)\s+(?:in|through)\s+(?:a|an|the|its|this)\s+((?:[\w-]+\s+){0,3})walls?\b")
 NATURAL = re.compile(r"\b(?:rock|rocky|cave|cavern|limestone|granite|slate[\w-]*|cliff|earth|curved|shed|straight|brick)\b")
@@ -20,10 +21,9 @@ RUINED = re.compile(r"\b(?:ruin\w*|broken|crumbl\w*|collapsed|fallen|tumbled)\b"
 ARCHES = ("opening", "openings", "arch", "arches", "archway")
 LAND = ("CITY", "FIELD", "FOREST", "HILLS", "BRUSH", "ROAD")
 WAYS = ("open", "opening", "drawn")
-NAMED = {"north": "north", "northern": "north", "south": "south", "southern": "south", "east": "east", "eastern": "east",
-         "west": "west", "western": "west"}
-OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
-ORDER = ("north", "east", "south", "west")
+NAMED = {word: side for side, words in cb.DIRECTION_WORDS.items() for word in words}
+OPPOSITE = vocab.opposite(4)
+ORDER = vocab.directions(4)
 
 
 def faces(world, e):
