@@ -24,6 +24,10 @@ binding. Setting variables, quickly extending some alias or command before sendi
 
 Fact and owner: the player's bindings (the shipped system file); the reply field, `src/runtime/hud/prompt_field.gd:ask_whom`.
 
+4. The guide follows in the same branch (asked by the UX/UI session, FEAT.585): in data/guide/pages.json, page
+   `keys_in_the_world` says F flees; page `prompting_keys` says "R: pick a name with Up and Down, type, Enter replies" in
+   place of its Alt+R line. The keys and the guide never disagree.
+
 ## Acceptance
 
 - In play R opens the reply field with the last teller, Up and Down change the name, Enter sends; F flees.
