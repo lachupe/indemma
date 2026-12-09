@@ -449,6 +449,23 @@ class NeckOpenings(unittest.TestCase):
         p.windows = [("1", "east", window, "2"), ("2", "west", dict(window, at=[-8.0, 0.0]), "1")]
         self.assertEqual(C.classify(p, 0, view_of(p))["rim_step"], {})
 
+    def test_a_way_down_beside_a_framed_side_leaves_its_wall_standing(self):
+        from bake.cave_shell import step, ways
+        sys.path.insert(0, os.path.join(ROOT, "tests"))
+        from test_cave_shell_ways import cave as one_way
+        p = one_way("down", "hole", at=(6.0, 3.0))
+        p.rooms["5"] = room(5, 11, 10)
+        p.links.append(("1", "5", "open", R.walking_path(p.rooms["1"], p.rooms["5"])))
+        window = {"at": [8.0, 0.0], "width": 2.7, "height": 3.4, "depth": 1.2}
+        p.windows = [("1", "east", window, "5"), ("5", "west", dict(window, at=[-8.0, 0.0]), "1")]
+        ways.seat({0: StoreyField(p, 0)}, p)
+        f = StoreyField(p, 0)
+        x0, y0, x1, y1 = ways.shaft_boxes(p, 0)[0][1]
+        px, py = np.meshgrid(np.linspace(x0, x1, 9), np.linspace(y0, y1, 9))
+        self.assertLessEqual(float(np.max(f.neck_rock(px.ravel(), py.ravel()))), 0.0, "the opening stands clear of the neck's rock")
+        found = C.classify(p, 0, C.from_parts(step.built_parts(f, p, 0)))
+        self.assertEqual((found["frame_gap"], found["way_covered"]), ({}, {}))
+
 
 class BentWays(unittest.TestCase):
     """An exit that leaves its room by another side than the one its far room lies beside is its own opening on the side it names."""

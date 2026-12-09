@@ -102,6 +102,18 @@ def in_own(room, x, y):
     return min(hx - abs(x - cx), hy - abs(y - cy))
 
 
+def off_necks(f, room, anchor):
+    """How far the opening of a way that shows (hole_box() at its spot, with its wobble) keeps off the rock of its storey's necks
+    (StoreyField.neck_rock()), read round the opening's outline: negative where a framed side's wall would stand within HOLE_CLEAR of it
+    (the edge its cut needs, field.holes())."""
+    if anchor.get("hidden") or not getattr(f, "necks", None):
+        return 1e9
+    x0, y0, x1, y1 = hole_box(anchor, room)
+    xs = np.array([x0, (x0 + x1) / 2.0, x1])
+    px, py = np.meshgrid(xs, np.array([y0, (y0 + y1) / 2.0, y1]))
+    return float(-np.max(f.neck_rock(px.ravel(), py.ravel()))) - OPENING_WOBBLE - HOLE_CLEAR
+
+
 def seat(fields, place):
     """Every way of a shell room whose storey has a field in `fields` ({storey: StoreyField}), up and down, hidden too, seated
     once (`seated`: this function's own mark, set nowhere else): clear where its spot stands SEAT_CLEAR deep in the hollow and its mouth
@@ -135,7 +147,7 @@ def seat(fields, place):
 
         def clearance(x, y):
             local = frame.from_plan((x, y))
-            out = depth(x, y) - SEAT_CLEAR
+            out = min(depth(x, y) - SEAT_CLEAR, off_necks(f, room, dict(anchor, at=local)))
             for field, r, end in ends:
                 mx, my = way_records.arrow_spot(dict(end, at=local), r.way_frame)
                 out = min(out, depth(mx, my, field) - clear, in_own(r, mx, my))
@@ -236,6 +248,7 @@ def lean_back(depth, anchor, at, frame, inside=None):
 
 OPENING_ROUND = 0.9
 OPENING_WOBBLE = 0.22
+HOLE_CLEAR = 0.6
 EDGE_PASSES = 3
 REACH_SAMPLES = 6
 LINING_DOWN = 4.6

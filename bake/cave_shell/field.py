@@ -27,7 +27,7 @@ from bake import face_line
 from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
-from bake.cave_shell.ways import SEAT_CLEAR
+from bake.cave_shell.ways import HOLE_CLEAR, SEAT_CLEAR
 from bake.noise import value_noise
 
 STEP = 0.5
@@ -284,9 +284,21 @@ def collars(place, storey):
     """[(x0, y0, x1, y1)] in plan units: the openings of the ways up and down of `storey` the shell cuts (ways.shaft_boxes(), ways.up_boxes()),
     once seated (ways.seat(): its own mark), each grown by its wobble and COLLAR: where the hollow is always open. Before the ways are
     seated (the field seat() reads) there are none, so the seat never reads its own opening."""
+    return grown_openings(place, storey, COLLAR)
+
+
+
+def holes(place, storey):
+    """collars() grown by HOLE_CLEAR only: the openings themselves, with the edge their cut needs. A neck's rock yields to these alone
+    (StoreyField.cut_into()): a way seated by the shell keeps off the necks (ways.seat()), one whose spot is kept (kept_seats()) may stand in
+    a framed side, and its opening is cut whole there."""
+    return grown_openings(place, storey, HOLE_CLEAR)
+
+
+def grown_openings(place, storey, by):
     from bake.cave_shell import ways
     seated = {k for k, a in getattr(place, "way_spots", {}).items() if a.get("seated")}
-    grow = ways.OPENING_WOBBLE + COLLAR
+    grow = ways.OPENING_WOBBLE + by
     return [(x0 - grow, y0 - grow, x1 + grow, y1 + grow)
             for direction, boxes in (("down", ways.shaft_boxes(place, storey)), ("up", ways.up_boxes(place, storey)))
             for k, (x0, y0, x1, y1) in boxes if (k, direction) in seated]
@@ -452,6 +464,7 @@ class StoreyField:
         self.way_rooms = {row[0] for row in place.vertical}
         self.kept_seats = kept_seats(place, storey)
         self.collars = collars(place, storey)
+        self.holes = holes(place, storey)
         self.lines += [line for r, d, _, _ in self.stubs for line in stub_lines(r, d)]
         self.lines += [mouth_line(r, d) for r, d, _o in self.mouths]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
@@ -628,6 +641,15 @@ class StoreyField:
             d = smin(d, passage_hollow(qx, qy, r, foot, head, span), FINISHES[r.form].melt)
         return qx, qy, d
 
+    def neck_rock(self, px, py):
+        """How deep each point stands in the rock of the storey's necks (necks()): positive inside a band and outside its openings. The
+        field's last word on a framed side: a way up or down's collar never opens it (cut_into()) and none is seated in it (ways.seat())."""
+        d = np.full(np.shape(px), -1e9)
+        for side, windows, half in self.necks:
+            band = half - segment(px, py, *side)
+            d = np.maximum(d, np.minimum(band, np.min([outline_rect(px, py, *w) for w in windows], axis=0)) if windows else band)
+        return d
+
     def cut_into(self, px, py, base, cuts):
         """The field with hidden ways `cuts` cut, from common()'s `base`; `base` is read, never changed."""
         qx, qy, d = base
@@ -652,10 +674,11 @@ class StoreyField:
             d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
         for x0, y0, x1, y1 in self.guarded():
             d = np.minimum(d, segment(px, py, x0, y0, x1, y1) - WALK_CLEAR)
-        for side, windows, half in self.necks:
-            d = np.maximum(d, np.minimum(half - segment(px, py, *side), np.min([outline_rect(px, py, *w) for w in windows], axis=0)))
         for box in self.collars:
             d = np.minimum(d, collar_field(px, py, box))
+        d = np.maximum(d, self.neck_rock(px, py))
+        for x0, y0, x1, y1 in self.holes:
+            d = np.minimum(d, rounded_rect(px, py, (x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0, (y1 - y0) / 2.0, HOLE_CLEAR))
         for r in self.built:
             cx, cy = r.centre
             hx, hy = r.half
