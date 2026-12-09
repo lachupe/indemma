@@ -2572,6 +2572,233 @@
    "on": [
     "cast.backfire"
    ]
+  },
+  "step.foot": {
+   "what": "a step on plain ground",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/foot_1.ogg",
+    "step/foot_2.ogg",
+    "step/foot_3.ogg",
+    "step/foot_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot"
+   ]
+  },
+  "step.foot.grass": {
+   "what": "a step on grass",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/grass_1.ogg",
+    "step/grass_2.ogg",
+    "step/grass_3.ogg",
+    "step/grass_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.grass"
+   ]
+  },
+  "step.foot.stone": {
+   "what": "a step on stone",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/stone_1.ogg",
+    "step/stone_2.ogg",
+    "step/stone_3.ogg",
+    "step/stone_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.stone"
+   ]
+  },
+  "step.foot.wood": {
+   "what": "a step on wood",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/wood_1.ogg",
+    "step/wood_2.ogg",
+    "step/wood_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.wood"
+   ]
+  },
+  "step.foot.leaves": {
+   "what": "a step on leaves",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/leaves_1.ogg",
+    "step/leaves_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.leaves"
+   ]
+  },
+  "step.foot.gravel": {
+   "what": "a step on gravel",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/gravel_1.ogg",
+    "step/gravel_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.gravel"
+   ]
+  },
+  "step.wade": {
+   "what": "a step through shallow water, on foot or mounted",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/wade_1.ogg",
+    "step/wade_2.ogg",
+    "step/wade_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.foot.wade",
+    "step.hoof.wade"
+   ]
+  },
+  "step.swim": {
+   "what": "a swimming stroke",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/swim_1.ogg",
+    "step/swim_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.08,
+   "gain_db": -9.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.swim"
+   ]
+  },
+  "step.hoof": {
+   "what": "a hoof beat of a ridden mount",
+   "loop": false,
+   "source_first": "OpenGameArt CC0 / Kenney CC0",
+   "status": "have",
+   "files": [
+    "step/hoof_1.ogg",
+    "step/hoof_2.ogg",
+    "step/hoof_3.ogg",
+    "step/hoof_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 4,
+   "random_pitch": 1.08,
+   "gain_db": -7.0,
+   "cooldown_s": 0.0,
+   "max_instances": 3,
+   "unit_size": 3.0,
+   "max_distance": 24.0,
+   "on": [
+    "step.hoof"
+   ]
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers.",

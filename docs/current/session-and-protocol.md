@@ -323,6 +323,9 @@ at the carrier (or at the impact of a spell with none), `spell.named.<spell>` fi
 `spell.land.<group>` at a carried spell's impact and `spell.received` for one that lands on the player. Files come from
 the `SPELLS` and `CASTS` tables of `tools/sound_loops.py`, none longer than 1.5 s.
 
+The echo of the world sounds is `RoomAcoustics` (`src/runtime/audio/room_acoustics.gd`, fact `sound.acoustics`): the
+class of the listener's room picks a row of `data/audio/acoustics.json`, and one reverb on the World bus glides to it.
+
 Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
 puffs) in three shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`), the fires' flame and their particle
 materials; a show's dots live no longer than the show and stop with it; at most 12 live on

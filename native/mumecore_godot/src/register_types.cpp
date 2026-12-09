@@ -1,5 +1,4 @@
 #include "mumecore_godot_node.h"
-#include "tt_language.h"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/defs.hpp>
@@ -11,10 +10,7 @@ static void initialize_mumecore_godot(ModuleInitializationLevel level) {
 	if (level != MODULE_INITIALIZATION_LEVEL_SCENE) {
 		return;
 	}
-	// godot::MumeCoreGodot, the Node; mmapper::MumeCore is the core it owns.
 	ClassDB::register_class<MumeCoreGodot>();
-	// The client language's reader (ADR 0214, FEAT.457): static calls, no state.
-	ClassDB::register_class<TtLanguage>();
 }
 
 static void uninitialize_mumecore_godot(ModuleInitializationLevel level) {
