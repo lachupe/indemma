@@ -55,8 +55,7 @@ func small_map(overlay: MapOverlay) -> MapCatalogue:
 	add_exit(map, "7", "east", "1")
 	add_exit(map, "4", "north", "8")
 	add_exit(map, "8", "south", "4")
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
+	bake_made_up(map, overlay)
 	return map
 
 func visit(knowledge: ProfileKnowledge, map: MapCatalogue, ids: Array) -> void:

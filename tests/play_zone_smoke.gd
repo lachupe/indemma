@@ -44,7 +44,7 @@ func zoned(map: MapCatalogue) -> void:
 		"the zoned room's scale is its record's, another's 1")
 	check(is_equal_approx(PlayZone.scale_of(map, "202"), PlayZone.SMALLEST), "no figure is drawn under %.1f" % PlayZone.SMALLEST)
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
-	BakedFixture.rooms(map, overlay)
+	bake_made_up(map, overlay)
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "200")

@@ -25,10 +25,8 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	opts.rules = SpaceRules.new(map, overlay)
 	var result: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(map, overlay, opts)
-	LayoutPipeline.commit(result)
-	# Since the height field (2b, 2298274c1) the world's rooms stand on GroundHeight, read when asked: the relayout itself
-	# need not sample the land at all, and must not sample it more than once a room.
 	check(sampled[0] <= 3, "a three-room relayout samples the land at most once per room, not twice: %d" % sampled[0])
+	LayoutPipeline.commit(result)
 	for i: int in range(3):
 		check(is_equal_approx(result.layout.ground.room_floor(str(i)), 5.0 + i), "a map without spaces retains its land heights")
 	var copy: MapOverlay = overlay.snapshot()

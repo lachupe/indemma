@@ -43,7 +43,7 @@ func run() -> void:
 	var ground := GroundHeight.new(layout)
 	ground.attach(surface)
 	layout.ground = ground
-	check_eq(BakedFixture.layout(map), "", "the made-up map's layout is baked")
+	bake_made_up(map)
 	ground = layout.ground
 	check(ground.owns_any() and ground.owns(Vector2i(244, -109)), "the made-up land owns the cells")
 

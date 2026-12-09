@@ -91,8 +91,7 @@ func run() -> void:
 		end_test(1)
 		return
 	var catalogue: MapCatalogue = laid.catalogue
-	check_eq(BakedFixture.layout(catalogue, laid.overlay), "", "the fixture's layout is baked")
-	check_eq(BakedFixture.ways(catalogue, laid.overlay), "", "the fixture's edges and ways are baked")
+	bake_made_up(catalogue, laid.overlay)
 	check(laid.overlay.sources.size() == 1, "the fixture's layer is the only one laid over it: %s" % [laid.overlay.sources])
 	check(catalogue.layout.has_land(), "the rooms stand on the made-up land")
 	app = load("res://scenes/world.tscn").instantiate()

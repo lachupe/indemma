@@ -65,7 +65,7 @@ func run() -> void:
 	check(PlaceFloor.natural_terrain(framed, "51").is_empty() and PlaceFloor.terrain_of(framed, "51") == "INDOORS",
 		"a named building room in the same instance keeps its built floor")
 	var floor_overlay := MapOverlay.new()
-	check_eq(BakedFixture.layout(framed, floor_overlay), "", "the made-up cavern's layout is baked")
+	bake_made_up(framed, floor_overlay)
 	for spec: Array in [["50", GroundKinds.TYPES["MOUNTAINS"]], ["51", GroundKinds.TYPES["INDOORS"]]]:
 		var room_id: String = str(spec[0])
 		var view := MapRoomView.new()
@@ -118,7 +118,7 @@ func run() -> void:
 	hall.rooms["40"]["fields"]["description"] = ["Though the floor is perfectly smooth, the walls are rough."]
 	check(TerrainDressing.smooth_floor(hall, "40") and not TerrainDressing.smooth_floor(hall, "41"),
 		"a floor its words call smooth stands bare of stalagmites, a plain one does not")
-	check_eq(BakedFixture.layout(hall, rock_overlay), "", "the made-up hall's layout is baked")
+	bake_made_up(hall, rock_overlay)
 	for spec: Array in [["40", GroundKinds.TYPES[PlaceFloor.ROCK_FLOOR]], ["41", GroundKinds.TYPES["CITY"]]]:
 		var view := MapRoomView.new()
 		root.add_child(view)

@@ -42,8 +42,7 @@ func run() -> void:
 	await settle(3)
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
-	check_eq(BakedFixture.layout(map, app.overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, app.overlay), "", "the made-up map's edges are baked")
+	bake_made_up(map, app.overlay)
 	app.window.configure(map, app.overlay, "5")
 	link.feed([ProtocolFrames.char_name("Tester")])
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "trade": 1, "echo": true}]])

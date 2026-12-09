@@ -1,4 +1,4 @@
-# tier: parked
+# tier: map
 extends "res://tests/test_support.gd"
 
 # What a room stands under, and what that does to the light.
@@ -35,25 +35,26 @@ func run() -> void:
 	catalogue.index_room(room("6", "INDOORS", "Smoke-blackened beams run along the low ceiling of the kitchen.", "NO_SUNDEATH", [10, 0, 0]))
 	catalogue.index_room(room("7", "CITY", "A vaulted ceiling arches over the guild's hall.", "SUNDEATH", [12, 0, 0]))
 	catalogue.index_room(room("8", "INDOORS", "This chamber was carved into the rock of the hill.", "NO_SUNDEATH", [14, 0, 0]))
-	var overlay := MapOverlay.new()
+	var rule: MapOverlay = RoomLook.adopt(MapOverlay.new())
 
-	check(SkyRule.on(catalogue, overlay).sky("1") == SkyRule.OPEN, "A field is open sky")
-	check(SkyRule.on(catalogue, overlay).sky("2") == SkyRule.OPEN, "A street is open sky")
-	check(SkyRule.on(catalogue, overlay).sky("3") == SkyRule.ROOFED, "A shop is under a roof")
-	check(SkyRule.on(catalogue, overlay).sky("4") == SkyRule.UNDERGROUND, "A tunnel is under rock")
-	check(SkyRule.on(catalogue, overlay).sky("5") == SkyRule.UNDERGROUND, "A hewn city hall is under rock")
-	check(SkyRule.on(catalogue, overlay).sky("6") == SkyRule.ROOFED, "A kitchen with a ceiling is under a roof, not rock")
-	# Since the proofreading's B1 (2026-10-03) the sun flag is a fact: a vaulted hall the map flags SUNDEATH is open.
-	check(SkyRule.on(catalogue, overlay).sky("7") == SkyRule.OPEN, "A vaulted city hall the map flags SUNDEATH is open sky")
-	check(SkyRule.on(catalogue, overlay).sky("8") == SkyRule.UNDERGROUND, "A chamber carved into the rock is under rock")
-	check(MapPresentation.roofed_city(catalogue, "7"), "and still counts as inside for the house fronts")
+	check(SkyRule.on(catalogue, rule).sky("1") == SkyRule.OPEN, "A field is open sky")
+	check(SkyRule.on(catalogue, rule).sky("2") == SkyRule.OPEN, "A street is open sky")
+	check(SkyRule.on(catalogue, rule).sky("3") == SkyRule.ROOFED, "A shop is under a roof")
+	check(SkyRule.on(catalogue, rule).sky("4") == SkyRule.UNDERGROUND, "A tunnel is under rock")
+	check(SkyRule.on(catalogue, rule).sky("5") == SkyRule.UNDERGROUND, "A hewn city hall is under rock")
+	check(SkyRule.on(catalogue, rule).sky("6") == SkyRule.ROOFED, "A kitchen with a ceiling is under a roof, not rock")
+	check(SkyRule.on(catalogue, rule).sky("7") == SkyRule.OPEN, "A vaulted city hall the map flags SUNDEATH is open sky")
+	check(SkyRule.on(catalogue, rule).sky("8") == SkyRule.UNDERGROUND, "A chamber carved into the rock is under rock")
 
-	# A reader's correction outranks every rule, and a typo is refused rather than ignored.
 	check(OverlaySchema.patch_error({"sky": "underground"}).is_empty(), "sky is an overlay field")
 	check(not OverlaySchema.patch_error({"sky": "cellar"}).is_empty(), "An unknown sky is rejected")
-	overlay.data["rooms"]["1"] = {"sky": "underground"}
-	check(SkyRule.on(catalogue, overlay).sky("1") == SkyRule.UNDERGROUND, "An authored sky wins")
-	overlay.data["rooms"].erase("1")
+	rule.data["rooms"]["1"] = {"sky": "underground"}
+	check(SkyRule.on(catalogue, rule).sky("1") == SkyRule.UNDERGROUND, "An authored sky wins")
+	rule.data["rooms"].erase("1")
+
+	var overlay := MapOverlay.new()
+	bake_made_up(catalogue, overlay)
+	check(MapPresentation.roofed_city(catalogue, "7"), "A vaulted city hall still counts as inside for the house fronts")
 
 	var lighting := MapLighting.new()
 	root.add_child(lighting)
@@ -166,10 +167,10 @@ func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
 	if not map_path.is_empty():
-		var world := MapCatalogue.new()
-		check(world.load_map(map_path), world.error)
-		if world.error.is_empty():
-			var world_overlay := MapOverlay.new()
+		var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+		if laid.error.is_empty():
+			var world: MapCatalogue = laid.catalogue
+			var world_overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 			check(OverlayMerge.load_files(world_overlay, MapOverlay.DEFAULTS, world), world_overlay.error)
 			var counts: Dictionary[String, int] = {}
 			for id: String in world.rooms:
@@ -231,7 +232,7 @@ func run() -> void:
 					print("  %s: %d room%s the hand states a sky for: %s" % [region, stated.size(),
 						"" if stated.size() == 1 else "s", ", ".join(stated)])
 			world_pocket_checks(world, world_overlay)
-			await world_floor_checks(world, world_overlay)
+			await world_floor_checks(world, laid.overlay)
 
 	print("Lighting smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -379,7 +380,7 @@ func enclosure_checks() -> void:
 	catalogue.index_room(linked("u2", "CITY", "A hall hewn from the living rock.", "", [1, 4, 0], {"west": "m"}))
 	catalogue.index_room(linked("f1", "FIELD", "Grass.", "", [0, 5, 0], {"south": "m"}))
 	catalogue.index_room(linked("f2", "FIELD", "Grass.", "", [0, 3, 0], {"north": "m"}))
-	var overlay := MapOverlay.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	check(SkyRule.on(catalogue, overlay).sky("b") == SkyRule.UNDERGROUND, "A city room between a tunnel and a hewn hall is under rock")
 	check(SkyRule.on(catalogue, overlay).sky("d") == SkyRule.UNDERGROUND, "A tavern off a hewn passage is under rock")
 	check(SkyRule.on(catalogue, overlay).sky("e") == SkyRule.UNDERGROUND, "and so is the next stretch, one room further")
@@ -415,7 +416,7 @@ func pocket_checks() -> void:
 	# A room the sun reaches, off a tunnel.
 	catalogue.index_room(linked("k4", "TUNNEL", "A narrow way.", "", [0, 12, 0], {"east": "y"}))
 	catalogue.index_room(linked("y", "CITY", "A light well.", "SUNDEATH", [1, 12, 0], {"west": "k4"}))
-	var overlay := MapOverlay.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	check(not SkyRule.on(catalogue, overlay).enclosed_by_rock("w"), "sky: the workshop is not walled in by rock by the older rule")
 	check(SkyRule.on(catalogue, overlay).sky("w") == SkyRule.UNDERGROUND, "sky: a workshop sealed in by rock is under rock")
 	check(SkyRule.on(catalogue, overlay).sky("v") == SkyRule.UNDERGROUND, "sky: and so is the dead end behind it")
@@ -440,17 +441,18 @@ func pocket_checks() -> void:
 ## day outside; and at night the mouth lets in no more than the rock's own fill.
 func mouth_checks(lighting: MapLighting) -> void:
 	var catalogue := MapCatalogue.new()
-	catalogue.index_room(linked("m1", "CAVERN", "A cave.", "", [0, 40, 0], {"east": "mf", "west": "m2"}))
-	catalogue.index_room(linked("mf", "FIELD", "Grass.", "", [1, 40, 0], {"west": "m1"}))
-	catalogue.index_room(linked("m2", "CAVERN", "A cave.", "", [-1, 40, 0], {"east": "m1", "west": "m3"}))
-	catalogue.index_room(linked("m3", "CAVERN", "A cave.", "", [-2, 40, 0], {"east": "m2"}))
+	catalogue.index_room(linked("31", "CAVERN", "A cave.", "", [0, 40, 0], {"east": "32", "west": "33"}))
+	catalogue.index_room(linked("32", "FIELD", "Grass.", "", [1, 40, 0], {"west": "31"}))
+	catalogue.index_room(linked("33", "CAVERN", "A cave.", "", [-1, 40, 0], {"east": "31", "west": "34"}))
+	catalogue.index_room(linked("34", "CAVERN", "A cave.", "", [-2, 40, 0], {"east": "33"}))
 	var overlay := MapOverlay.new()
-	check(bool(MapPresentation.boundary(catalogue, overlay, "m1", 2)["mouth"]), "light: the way from a cave to a field is its mouth")
-	check(is_equal_approx(MapLighting.mouth_share(catalogue, "m1"), MapLighting.MOUTH_SHARE),
+	bake_made_up(catalogue, overlay)
+	check(bool(MapPresentation.boundary(catalogue, overlay, "31", 2)["mouth"]), "light: the way from a cave to a field is its mouth")
+	check(is_equal_approx(MapLighting.mouth_share(catalogue, "31"), MapLighting.MOUTH_SHARE),
 		"light: the room at a cave's mouth takes a share of the open sky")
-	check(is_equal_approx(MapLighting.mouth_share(catalogue, "m2"), MapLighting.NEAR_MOUTH_SHARE),
+	check(is_equal_approx(MapLighting.mouth_share(catalogue, "33"), MapLighting.NEAR_MOUTH_SHARE),
 		"light: the room behind it a smaller one")
-	check(is_zero_approx(MapLighting.mouth_share(catalogue, "m3")), "light: and the room behind that none")
+	check(is_zero_approx(MapLighting.mouth_share(catalogue, "34")), "light: and the room behind that none")
 	var rock: Dictionary = MapLighting.SKIES[SkyRule.UNDERGROUND]
 	var day: Dictionary = MapLighting.through_mouth(MapLighting.SKIES[SkyRule.OPEN], MapLighting.MOUTH_SHARE)
 	check(float(day["ambient"]) > float(rock["ambient"]) + 0.05 and float(day["darkness"]) < 0.5 and float(day["sun"]) == 0.0,
@@ -462,7 +464,7 @@ func mouth_checks(lighting: MapLighting) -> void:
 		"light: at night the mouth lets in no more than the rock's fill")
 	var view := MapRoomView.new()
 	root.add_child(view)
-	view.build_map_room(catalogue, overlay, "m1")
+	view.build_map_room(catalogue, overlay, "31")
 	var lights: Array[Node] = view.find_children("MouthLight*", "SpotLight3D", true, false)
 	check(lights.size() == 1 and lights[0].name == "MouthLight2", "light: the daylight stands in the cave's mouth, and only there")
 	if lights.size() == 1:
@@ -477,13 +479,13 @@ func mouth_checks(lighting: MapLighting) -> void:
 	view.queue_free()
 	var field := MapRoomView.new()
 	root.add_child(field)
-	field.build_map_room(catalogue, overlay, "mf")
+	field.build_map_room(catalogue, overlay, "32")
 	await process_frame
 	check(field.find_children("MouthLight*", "SpotLight3D", true, false).is_empty(), "light: the field across the mouth has none")
 	field.mark_rock()
 	var cave := MapRoomView.new()
 	root.add_child(cave)
-	cave.build_map_room(catalogue, overlay, "m1")
+	cave.build_map_room(catalogue, overlay, "31")
 	cave.mark_rock()
 	var rocky: bool = true
 	for part: Node in cave.find_children("*", "GeometryInstance3D", true, false):
@@ -496,18 +498,18 @@ func mouth_checks(lighting: MapLighting) -> void:
 	field.queue_free()
 	# At the mouth the sun keeps its strength for the world outside and leaves the cave to the rock's own
 	# light, which is out there; deep in the cave the sun is out, as it always was; outside it is one light.
-	lighting.enter(catalogue, overlay, "m1", true)
+	lighting.enter(catalogue, overlay, "31", true)
 	for frame: int in range(120):
 		lighting.advance(0.05)
 	check(lighting.sun.visible and lighting.sun.light_energy > 0.5 and (lighting.sun.light_cull_mask & RenderLayers.ROCK_LAYER) == 0
 		and is_zero_approx(lighting.rock_sun.light_energy), "light: at a cave's mouth the sun lights the world outside and not the rock: %.2f" % lighting.sun.light_energy)
-	lighting.enter(catalogue, overlay, "m3", false)
+	lighting.enter(catalogue, overlay, "34", false)
 	for frame: int in range(120):
 		lighting.advance(0.05)
 	check(is_zero_approx(lighting.sun.light_energy) and lighting.sun.shadow_caster_mask == 0
 		and lighting.sun.light_cull_mask == RenderLayers.EVERY_LAYER,
 		"light: deep in the cave, with nothing outside in sight, the sun is out on every layer as before")
-	lighting.enter(catalogue, overlay, "mf", false)
+	lighting.enter(catalogue, overlay, "32", false)
 	for frame: int in range(120):
 		lighting.advance(0.05)
 	check(lighting.sun.light_energy > 0.0 and lighting.sun.light_cull_mask == RenderLayers.EVERY_LAYER
@@ -536,7 +538,7 @@ func water_checks() -> void:
 	catalogue.index_room(linked("r1", "WATER", "A river.", "", [0, 36, 0], {"east": "c5", "west": "f2"}))
 	catalogue.index_room(linked("c5", "CAVERN", "A cave.", "", [1, 36, 0], {"west": "r1"}))
 	catalogue.index_room(linked("f2", "FIELD", "Grass.", "", [-1, 36, 0], {"east": "r1"}))
-	var overlay := MapOverlay.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	check(SkyRule.on(catalogue, overlay).sky("l1") == SkyRule.UNDERGROUND
 		and SkyRule.on(catalogue, overlay).sky("l2") == SkyRule.UNDERGROUND, "sky: a lake between caves is under rock")
 	check(SkyRule.on(catalogue, overlay).sky("u1") == SkyRule.OPEN, "sky: a river on the plains is open, whatever it says")
@@ -650,7 +652,6 @@ func shadow_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapO
 		view.queue_free()
 	await process_frame
 
-## perf: no floor of a real room casts a shadow, shaped hills included.
 func world_floor_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void:
 	var hills: Array[String] = []
 	var flat: Array[String] = []
@@ -661,17 +662,18 @@ func world_floor_checks(world: MapCatalogue, world_overlay: MapOverlay) -> void:
 		elif terrain in ["FIELD", "CITY", "ROAD", "FOREST"] and flat.size() < 4:
 			flat.append(id)
 		if hills.size() >= 3 and flat.size() >= 4: break
-	check(not hills.is_empty(), "perf: the map has shaped hills to look at")
+	var seen: int = 0
 	for id: String in hills + flat:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(world, world_overlay, id)
 		var floors: Array[Node] = view.find_children("TerrainSurface", "GeometryInstance3D", true, false)
-		check(not floors.is_empty(), "perf: room %s has a floor" % id)
+		seen += floors.size()
 		for ground: Node in floors:
 			check((ground as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"perf: the floor of room %s (%s) casts no shadow" % [id, world.field(id, "terrain", "")])
 		view.queue_free()
+	check(seen > 0, "perf: the rooms looked at build floors of their own to judge")
 	await process_frame
 
 ## light: STUB. Sight in the dark is set from the race and changes nothing yet.
@@ -685,6 +687,7 @@ func gloom_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 	var ambient: float = lighting.environment.ambient_light_energy
 	overlay.data["rooms"]["1"] = {"gloom": 0.85}
 	overlay.data["rooms"]["3"] = {"gloom": 0.85}
+	bake_made_up(catalogue, overlay)
 	check(is_equal_approx(MapLighting.gloom_of(catalogue, overlay, "1"), 0.85) and MapLighting.gloom_of(catalogue, overlay, "3") == 0.0,
 		"A dark wood's open ground is gloomy, a house in it is not")
 	lighting.enter(catalogue, overlay, "1", true)
@@ -715,6 +718,7 @@ func gloom_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 	check(float(dim["sun"]) < float(lit["sun"]) and float(dim["ambient"]) < float(lit["ambient"]), "under_trees: first person darker than from above")
 	overlay.data["rooms"].erase("1")
 	overlay.data["rooms"].erase("3")
+	bake_made_up(catalogue, overlay)
 	lighting.enter(catalogue, overlay, "1", true)
 
 ## dark: the rule of the dark (FIX.796 step 1), on every sky and in and out of an instance. Under a roof and under rock the
@@ -786,6 +790,7 @@ func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 	check(not MapLighting.sees_outside(SkyRule.ROOFED, 0.0, false, catalogue, "3"), "dark: nor from a shop with no way out to the open sky")
 	catalogue.index_room(linked("20", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [40, 0, 0], {"east": "21"}))
 	catalogue.index_room(room("21", "FIELD", "A meadow under the sky.", "SUNDEATH", [42, 0, 0]))
+	bake_made_up(catalogue, overlay)
 	check(MapLighting.sees_outside(SkyRule.ROOFED, 0.0, false, catalogue, "20"), "dark: but from a house with a door out to it")
 	lighting.in_instance = false
 

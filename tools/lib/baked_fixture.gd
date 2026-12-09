@@ -55,16 +55,21 @@ static func _python(step: String, arguments: Array[String]) -> void:
 	assert(code == 0, "%s failed: %s" % [" ".join(arguments), "".join(printed)])
 
 
-static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
+static func made_up(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
 	if overlay == null:
 		overlay = MapOverlay.new()
-	return str(SecretsHidden.known(catalogue, _layout.bind(catalogue, overlay)))
+	return str(SecretsHidden.known(catalogue, _made_up.bind(catalogue, overlay)))
+
+
+static func _made_up(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
+	var why: String = _layout(catalogue, overlay)
+	return why if not why.is_empty() else _ways(catalogue, overlay)
 
 
 static func _layout(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	var bake_overlay: MapOverlay = baking(overlay)
 	LayoutFacts.fill(catalogue, bake_overlay)
-	rooms(catalogue, bake_overlay)
+	BakedRooms.install(catalogue, JSON.parse_string(FileAccess.get_file_as_string(_table(catalogue, bake_overlay))) as Dictionary)
 	var refused: Array[String] = []
 	var state: Dictionary = BakedLayout.state_of(catalogue, refused)
 	if not refused.is_empty():
@@ -97,19 +102,12 @@ static func loaded(result: Dictionary) -> Dictionary:
 	overlay.seeding = (result["overlay"] as MapOverlay).seeding
 	if not OverlayMerge.load_files(overlay, OverlayMerge.stack(str(result["overlay_path"])), catalogue):
 		return {"error": "the made-up map's overlay stack cannot be read: " + overlay.error}
-	var why: String = layout(catalogue, overlay)
-	if why.is_empty():
-		why = ways(catalogue, overlay)
+	var why: String = made_up(catalogue, overlay)
 	if not why.is_empty():
 		return {"error": why}
 	var baked: Dictionary = result.duplicate()
 	baked["overlay"] = overlay
 	return baked
-
-
-static func rooms(catalogue: MapCatalogue, overlay: MapOverlay = null) -> BakedRooms:
-	var table: String = str(SecretsHidden.known(catalogue, _table.bind(catalogue, overlay)))
-	return BakedRooms.install(catalogue, JSON.parse_string(FileAccess.get_file_as_string(table)) as Dictionary)
 
 
 static func baking(overlay: MapOverlay) -> MapOverlay:
@@ -163,10 +161,6 @@ static func _map_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 		if not folk.is_empty():
 			people[str(key)] = [folk, PlacePeople.by(catalogue, str(key))]
 	return {"rooms": catalogue.rooms, "overlay": overlay.data, "found": {"facts": {"aloft": trees}}, "people": people}
-
-
-static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
-	return str(SecretsHidden.known(catalogue, _ways.bind(catalogue, overlay)))
 
 
 static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:

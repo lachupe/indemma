@@ -519,7 +519,7 @@ func check_gradual_reload() -> void:
 	window.radius = 3
 	root.add_child(window)
 	var baked_overlay := MapOverlay.new()
-	check_eq(BakedFixture.layout(map, baked_overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, baked_overlay)
 	window.configure(map, baked_overlay, "3_3")
 	window.build_all_pending()
 	window.update_boundaries()

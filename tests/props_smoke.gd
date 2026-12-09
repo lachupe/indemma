@@ -1,4 +1,4 @@
-# tier: parked
+# tier: map
 extends "res://tests/test_support.gd"
 
 # Checks the props read out of a room's own words, and where they end up standing.
@@ -273,10 +273,9 @@ func run() -> void:
 	check(RoomProps.derive_variant(map, "14") == -1, "Only a forest has tree looks to choose")
 
 	# The overlay: the props layer (the word rules' answer, as the bake would hold it) beneath authored.
-	var overlay := MapOverlay.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	PropsLayerFixture.lay(overlay, map)
-	# A doorway gets one answer (FEAT.126, 3.4): opening_on() gives the antechamber's south archway, BarrierOpening reads it for the room
-	# that stands it and for the room across, and a side that names none has none.
+	bake_made_up(map, overlay)
 	var south_door: Dictionary = overlay.opening_on(map, "15", "south")
 	check(not south_door.is_empty() and PropNames.kind_of(str(south_door["prop"])) == "archway" and not bool(south_door["dropped"]),
 		"opening_on() answers the antechamber's south archway: %s" % [south_door])
@@ -325,7 +324,7 @@ func run() -> void:
 	check(int(overlay.resolve(map, "12").get("variant", -1)) == 0, "Where the text is undecided the region decides")
 	overlay.data["rooms"]["11"] = {"variant": 3}
 	check(int(overlay.resolve(map, "11").get("variant", -1)) == 3, "An author's variant overrides the text's")
-	var empty_layer := MapOverlay.new()
+	var empty_layer: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	check(empty_layer.room_props(map, "3").is_empty() and empty_layer.room_props(map, "1").is_empty(),
 		"A room the props layer does not hold has no props, whatever its words say (FEAT.126 Q3)")
 	check(int(empty_layer.resolve(map, "11").get("variant", -1)) == -1, "and its forest look is the default")
@@ -333,7 +332,7 @@ func run() -> void:
 	# Baking: what a room's text earned it, written as the room's own entry.
 	check(OverlaySchema.patch_error({"curated": true}).is_empty(), "The curated flag validates")
 	check(not OverlaySchema.patch_error({"curated": "yes"}).is_empty(), "The curated flag must be a boolean")
-	var baked := MapOverlay.new()
+	var baked: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	PropsLayerFixture.lay(baked, map)
 	var entry: Dictionary = baked.bake_entry(map, "1")
 	var baked_names: Array[String] = MapOverlay.names_in(entry.get("props", []))
@@ -377,7 +376,7 @@ func run() -> void:
 	var keyed_out := FileAccess.open(keyed_file, FileAccess.WRITE)
 	keyed_out.store_string(keyed_text)
 	keyed_out.close()
-	var keyed := MapOverlay.new()
+	var keyed: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	check(OverlayMerge.load_file(keyed, keyed_file, map), keyed.error)
 	check(str(keyed.room_props(map, "3")) == str(["well"]), "A mume: key resolves to the room with that server id")
 	check(str(keyed.data["rooms"].get("3", {}).get("server_id", "")) == "1003", "and records the server id it came from")
@@ -394,7 +393,7 @@ func run() -> void:
 	check(rooms_written.has("mume:1001") and not rooms_written["mume:1001"].has("server_id"), "An entry that knows its server id is written under mume:")
 	check(rooms_written.has("mume:1003") and rooms_written.has("mume:1007") and not rooms_written.has("3"), "A room read under mume: is written under mume:")
 	check(rooms_written.has("2") and rooms_written.has("5") and rooms_written.has("mume:424242"), "A bare id without a server id stays bare, and an unknown room is passed through")
-	var again := MapOverlay.new()
+	var again: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	check(OverlayMerge.load_file(again, keyed_file, map) and str(again.room_props(map, "1")) == str(["table"]), "and it all reads back")
 	DirAccess.remove_absolute(keyed_file)
 
@@ -913,7 +912,8 @@ func check_placement() -> void:
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
 	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})   # the den's builders, as the people step would record them (O1)
 	PropsLayerFixture.lay(overlay, map)
-	PropsOnChecks.seed_kitchen(self, map, overlay)   # FIX.786: a kitchen (96), a lantern its layer puts `on` its table
+	PropsOnChecks.seed_kitchen(self, map, overlay)
+	bake_made_up(map, overlay)
 	var expected: Array[String] = overlay.room_props(map, "4")
 	check("fountain" in expected and "chest" in expected and "lamp" in expected and "herbs" in expected,
 		"The fixture earns every placement class: " + str(expected))
@@ -2226,15 +2226,10 @@ func check_boat_placement() -> void:
 
 ## The whole map: coverage, restraint, and the rooms the rules were written against.
 func check_real_map(map_path: String) -> void:
-	var catalogue := MapCatalogue.new()
-	if not catalogue.load_map(map_path):
-		check(false, catalogue.error)
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
 		return
-	# The land, as the game stands the map on it, where it was made for this map: a boat afloat may lie on the world's
-	# own water beside a quay (PropSlots.moorings()).
-	var surface: Object = (load("res://src/shared/map/world_surface.gd") as GDScript).new()
-	if surface.call("load_file") and surface.call("fits", catalogue):
-		LayoutLand.set_land(catalogue.layout, Callable(surface, "height_at"))
+	var catalogue: MapCatalogue = laid.catalogue
 	var started: int = Time.get_ticks_msec()
 	var with_props: int = 0
 	var most: int = 0
@@ -2376,9 +2371,7 @@ func check_real_map(map_path: String) -> void:
 		for kind: String in wanted[name]:
 			check(kind in kinds, "%s has a %s: %s" % [name, kind, str(kinds)])
 
-	# The readings that ship with the project: rooms a reader judged, keyed by the game's ids.
-	var readings := MapOverlay.new()
-	check(OverlayMerge.load_files(readings, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + readings.error)
+	var readings: MapOverlay = laid.overlay
 	var spans: int = 0
 	var crossings: int = 0
 	var sided_arches: int = 0

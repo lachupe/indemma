@@ -28,8 +28,7 @@ func room() -> MapCatalogue:
 		"west": {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "thornyshrubs", "outgoing": []},
 		"north": {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "panel", "outgoing": []},
 		"east": {"flags": ["EXIT"], "door_flags": [], "outgoing": []}}})
-	BakedFixture.rooms(map)
-	check_eq(BakedFixture.ways(map), "", "the made-up room's edges are baked")
+	bake_made_up(map)
 	return map
 
 ## The word for each way, west north east, under one setting.

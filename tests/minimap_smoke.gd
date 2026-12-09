@@ -174,7 +174,7 @@ func water_checks() -> void:
 	overlay.data["regions"]["mirkwood"] = {"ground_color": "3a4234"}
 	overlay.data["rooms"]["wood"] = {"region": "mirkwood"}
 	overlay.data["rooms"]["w1"] = {"ground_color": "666b5a"}
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up waters' layout is baked")
+	bake_made_up(map, overlay)
 	var minimap := Minimap.new()
 	minimap.size = Vector2(170.0, 170.0)
 	root.add_child(minimap)

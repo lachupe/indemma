@@ -82,7 +82,7 @@ func word_checks() -> void:
 		catalogue.index_room(room(lower, pair[1], pair[2], pair[3], [3 * i, 0, 0], {"up": [upper, pair[6], pair[7]]}))
 		catalogue.index_room(room(upper, pair[1], pair[4], pair[5], [3 * i, 0, 1], {"down": [lower, pair[6], pair[7]]}))
 	var overlay := MapOverlay.new()
-	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up pairs are baked")
+	bake_made_up(catalogue, overlay)
 	for i: int in range(pairs.size()):
 		var lower: String = str(100 + 2 * i)
 		var upper: String = str(101 + 2 * i)
@@ -102,7 +102,7 @@ func word_checks() -> void:
 	check(not OverlaySchema.patch_error({"ways": {"up": "escalator"}}).is_empty(), "but only as one of the kinds")
 	check(not OverlaySchema.patch_error({"ways": {"north": "rope"}}).is_empty(), "and only for up and down")
 	overlay.set_room_entry("130", {"ways": {"up": "rope"}})
-	check_eq(BakedFixture.layout(catalogue, overlay), "", "the hand's edit is baked")
+	bake_made_up(catalogue, overlay)
 	var hand: Dictionary = RoomWays.way_of(catalogue, overlay, "130", "up")
 	check(hand["kind"] == "rope" and hand["origin"] == "hand" and hand["said"] == "stairs",
 		"A hand makes the parlour's stairs a rope, and the words' stairs are still known: %s" % hand)
@@ -131,8 +131,7 @@ func geometry_checks() -> void:
 			index += 1
 	var alone := "1999"
 	catalogue.index_room(room(alone, "TUNNEL", "Alone", "A plain chamber.", [-6, 0, 0]))
-	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up rooms' layout is baked")
-	check_eq(BakedFixture.ways(catalogue, overlay), "", "the made-up rooms' edges and ways are baked")
+	bake_made_up(catalogue, overlay)
 	var window := MapWindow.new()
 	window.radius = 1
 	root.add_child(window)

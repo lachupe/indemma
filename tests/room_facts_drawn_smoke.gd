@@ -21,9 +21,8 @@ func run() -> void:
 	map.rooms["1"]["exits"]["east"] = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["2"]}
 	map.rooms["2"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
-	var held: BakedRooms = BakedFixture.rooms(map, overlay)
+	bake_made_up(map, overlay)
+	var held: BakedRooms = BakedRooms.of(map)
 	var meadow: MapRoomView = built(map, overlay, "1")
 	check(not meadow.indoor and meadow.sky == BakedRooms.OPEN, "A meadow the bake calls open is drawn open")
 	check(DiscoveryPolicy.secret_of(map, "1", "east") and KnownExits.door_name(map, "1", "east") == "slab",

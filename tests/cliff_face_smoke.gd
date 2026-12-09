@@ -208,7 +208,7 @@ func check_built(xml_path: String, overlay_path: String) -> void:
 		window.radius = 2
 		window.free_unowned = false
 		root.add_child(window)
-		check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+		bake_made_up(map, overlay)
 		window.configure(map, overlay, first)
 		window.build_all_pending()
 		window.update_boundaries()

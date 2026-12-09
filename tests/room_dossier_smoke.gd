@@ -1,4 +1,4 @@
-# tier: parked
+# tier: map
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")

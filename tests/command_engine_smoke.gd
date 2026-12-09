@@ -50,7 +50,7 @@ func read_only_data() -> void:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "1", "server_id": "", "name": "Room 1", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]},
 		"exits": {"west": {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "panel", "outgoing": []}}})
-	BakedFixture.rooms(map)
+	bake_made_up(map)
 	var made: CommandEngine = engine()
 	made.game_var = func(name: String) -> Variant:
 		if GmcpValues.is_ours(name):

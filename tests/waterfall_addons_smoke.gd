@@ -106,7 +106,7 @@ func check_channel() -> void:
 	LayoutLand.set_land(map.layout, func(x: int, _y: int) -> float: return 3.0 + (2.0 * DROP if x == 0 else 0.0))
 	var window := MapWindow.new()
 	root.add_child(window)
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	window.configure(map, overlay, "1")
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	await frames(3)

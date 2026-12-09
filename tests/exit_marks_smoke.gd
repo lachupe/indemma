@@ -59,7 +59,7 @@ func made_up_map() -> MapCatalogue:
 		add_room(map, p + "P", Vector3i(1, y - 1, 0), {}, {}, "", [], place[3])
 		add_room(map, p + "Q", Vector3i(2, y - 1, 0), {"north": p + "2"}, {}, "", [], place[3])
 		add_room(map, p + "D", Vector3i(2, y + 1, 0), {}, {}, "", ["DEATHTRAP"], place[3])
-	BakedFixture.rooms(map, MapOverlay.new())
+	bake_made_up(map, MapOverlay.new())
 	return map
 
 func warnings_of(map: MapCatalogue, p: String) -> String:
@@ -198,7 +198,7 @@ func run() -> void:
 	var rocky_bake: MapOverlay = BakedFixture.baking(rocky)
 	rule.adopt(rocky_bake)
 	check(rule.kept() == 0, "Another overlay forgets it all: %d" % rule.kept())
-	BakedFixture.rooms(map, rocky)
+	bake_made_up(map, rocky)
 	check(mazes_of(map, "W").is_empty() and ExitSigns.warning(map, "W0", "north") == "ONE WAY",
 		"and the rule reads the new one: the heart under rock, the wilderness is no maze: %s" % mazes_of(map, "W"))
 	rule.adopt(null)
@@ -217,7 +217,7 @@ func run() -> void:
 	check(names == ["1", "2", "3", "5", "6", "B", "s2"], "The rooms round room 2: itself, where its ways lead, beside it, with a way into it: %s" % [names])
 
 	var drawn := MapOverlay.new()
-	check_eq(BakedFixture.layout(map, drawn), "", "the made-up map's layout is baked")
+	bake_made_up(map, drawn)
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, drawn, "2")

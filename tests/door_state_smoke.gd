@@ -382,7 +382,7 @@ func check_panel() -> void:
 	current_scene = app
 	app.catalogue = map
 	app.overlay = overlay
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	app.window.configure(map, overlay, "1")
 	app.navigator.confirm_room("1", true)
 	for frame_index: int in range(30): await process_frame

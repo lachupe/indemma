@@ -129,7 +129,7 @@ func check_warning_rules() -> void:
 	room.call("3", 2, {"west": ["2", []]}, {"ridable": "NOT_RIDABLE", "sundeath": "SUNDEATH", "portable": "NOT_PORTABLE"})
 	room.call("4", 1, {}, open_land)
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	check_eq(BakedFixture.layout(map), "", "the made-up map's layout is baked")
+	bake_made_up(map)
 	check(not DiscoveryPolicy.of(map).troll and not DiscoveryPolicy.of(map).portal_signs and not bool(DiscoveryOptions.DEFAULTS[DiscoveryOptions.PORTAL_SIGNS]),
 		"As shipped: not a troll, the portal's signs off")
 	check(Array(RoomExits.sign_kinds(map, "1", "east")) == [SignKit.CLIMB, SignKit.FALL, SignKit.DAMAGE, SignKit.NO_FLEE],

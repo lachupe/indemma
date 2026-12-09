@@ -70,6 +70,7 @@ func run() -> void:
 	for id: String in ["1", "2", "5", "6", "7", "8", "9"]:
 		rooms[id] = ["elven", "region"]
 	PlacePeople.use_record({"rooms": rooms})
+	bake_made_up(catalogue, overlay)
 	# A parent that knows the map and the overlay, as the window does.
 	var holder_script := GDScript.new()
 	holder_script.source_code = "extends Node3D\nvar catalogue: MapCatalogue\nvar overlay: MapOverlay\n"
@@ -200,6 +201,7 @@ func run() -> void:
 	catalogue.index_room(pavilion_room)
 	overlay.data["areas"]["Tiled Vale"] = {"region": "tiled_vale"}
 	overlay.data["regions"]["tiled_vale"] = {"culture": "elven", "elven_roof": "white_tile"}
+	bake_made_up(catalogue, overlay)
 	check(OverlaySchema.valid_value("elven_roof", "white_tile") and not OverlaySchema.valid_value("elven_roof", "gold"),
 		"A place may state white tile for its elven roofs, and nothing the roofs cannot draw")
 	var tiled := MapRoof.new()
@@ -246,6 +248,7 @@ func run() -> void:
 			check(tiled.fascia_extra == 0.0, "the board under its eaves up to the eave line, the model's eave having no upturn")
 		# A building of three rooms in a row: its middle from the span; one room: the single piece.
 		catalogue.index_room(room("10", "Tiled Vale", [32, 0, 0]))
+		bake_made_up(catalogue, overlay)
 		var long := MapRoof.new()
 		long.map_catalogue = holder.get("catalogue")
 		long.map_overlay = holder.get("overlay")
@@ -282,6 +285,7 @@ func run() -> void:
 		var pavilion_two: Dictionary = room("14", "Tiled Vale", [41, 0, 0])
 		pavilion_two["name"] = "A Pavilion by the River"
 		catalogue.index_room(pavilion_two)
+		bake_made_up(catalogue, overlay)
 		var hall := MapRoof.new()
 		hall.map_catalogue = holder.get("catalogue")
 		hall.map_overlay = holder.get("overlay")
@@ -320,6 +324,7 @@ func run() -> void:
 		(bare["fields"] as Dictionary).erase("area")
 		bare["exits"] = {"east": {"flags": ["EXIT"], "outgoing": [str(pair[1])], "incoming": []}}
 		catalogue.index_room(bare)
+		bake_made_up(catalogue, overlay)
 		var inner := MapRoof.new()
 		inner.map_catalogue = holder.get("catalogue")
 		inner.map_overlay = holder.get("overlay")

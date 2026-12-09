@@ -126,6 +126,17 @@ size); "used" is those named in code reachable from `vertex`, `fragment`, `light
 on top. **Traps**: a new variant made in code is named in the data file's `variants`, or its count is never taken (the test
 checks the land's `variant("...")` calls); a ceiling rises only by the user's word.
 
+## Made-up maps are baked
+
+The game reads baked records only (room rows, looks, the layout's grounds, edges, way rows). A test that builds a
+`MapCatalogue` in code bakes it before the game's readers are asked: `bake_made_up(map, overlay)` in
+`tests/test_support.gd`, which runs `BakedFixture.made_up()` (`tools/lib/baked_fixture.gd`), the bake's own steps for
+rooms, layout, looks, edges and ways. Bake again after an edit of the overlay or the map. Room ids are integers, as
+MMapper's are. A check of a bake rule (`SkyRule`, the prop rules, `MapBuildings`) reads the bake's overlay,
+`RoomLook.adopt(MapOverlay.new())`, and needs no bake. The real map is opened as the game opens it:
+`open_baked_map(map_path)`. A reader asked about a map never baked says "run the bake", and `test_support.gd` fails the
+test on that line. A tool that loads a made-up map from files bakes a folder with `BakedFixture.bake()`.
+
 ## Timing checks warn
 
 A check by the clock uses `timing_check()` (`tests/test_support.gd`) in a `nightly` test whose line says `idle`. On a

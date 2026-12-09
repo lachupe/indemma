@@ -70,8 +70,7 @@ func run() -> void:
 	for id: String in [curtain, slab, bars, silent, hedge, cave, timber]:
 		map.rooms[id]["server_id"] = id
 		map.rooms[str(int(id) + 1)]["server_id"] = str(int(id) + 1)
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
+	bake_made_up(map, overlay)
 	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), curtain, EAST) == "cloth", "A curtain in the words: cloth look, got '%s'" % EdgeWays.look_on(map, BakedFixture.baking(overlay), curtain, EAST))
 	var view: MapRoomView = built(map, overlay, curtain)
 	var way: WayObject = hung(view, doors)

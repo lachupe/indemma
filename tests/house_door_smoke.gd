@@ -28,8 +28,7 @@ func run() -> void:
 		var entry: Dictionary = map.rooms[pair[0]]["exits"][pair[1]]
 		entry["flags"] = ["EXIT", "DOOR"]
 		entry["door_flags"] = ["HIDDEN"]
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and way rows are baked")
+	bake_made_up(map, overlay)
 	check(WayRecords.shuts(WayRecords.side_row(map, "1", "north")) and not WayRecords.side_row(map, "1", "west").is_empty() \
 		and not WayRecords.shuts(WayRecords.side_row(map, "1", "west")), "the door way shuts and the plain way has a row that does not")
 	var view := MapRoomView.new()

@@ -306,8 +306,7 @@ func laid_out() -> Array:
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"caves": {"rooms": ids, "front": "1 east",
 		"origin": "hand", "display": "instance", "name": "The Caves"}}), null, positions)
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, BakedFixture.baking(overlay)))
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
+	bake_made_up(map, overlay)
 	return [map, overlay]
 
 func build_window(map: MapCatalogue, overlay: MapOverlay, first: String) -> MapWindow:

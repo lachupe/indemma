@@ -54,7 +54,7 @@ func build(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
 func run() -> void:
 	map = made_up_map()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var views: Dictionary[String, MapRoomView] = {}
 	for id: String in map.rooms:
 		views[id] = build(map, overlay, id)

@@ -148,8 +148,7 @@ func run() -> void:
 		and not MapPresentation.stone_door("stone") and MapPresentation.built_look("marblegate", "", ["FIELD", "FIELD"]) == ""
 		and MapPresentation.built_look("gate", "", ["FIELD", "FIELD"]) == "fence", "A gate of stone is never a timber gate in a fence")
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
+	bake_made_up(map, overlay)
 	doors = WayFixture.FakeDoors.new()
 	root.add_child(doors)
 	var said: PackedStringArray = []

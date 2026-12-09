@@ -65,7 +65,7 @@ func made_up_map() -> MapCatalogue:
 	add_room(map, "32", Vector3i(-7, 8, 0), {"north": "34", "east": "33"})
 	add_room(map, "33", Vector3i(-6, 8, 0), {"north": "34", "west": "32"})
 	add_room(map, "34", Vector3i(-4, 8, 0), {}, {}, "Canyon", ["DEATHTRAP"])
-	BakedFixture.rooms(map, MapOverlay.new())
+	bake_made_up(map, MapOverlay.new())
 	return map
 
 func run() -> void:

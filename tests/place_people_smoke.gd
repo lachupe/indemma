@@ -50,7 +50,7 @@ func run() -> void:
 	check(str(one.get("masonry", "")) == "worked" and str(overlay.resolve(map, "3").get("masonry", "")) != "natural",
 		"Its builders' masonry follows the record's read people, not the reading's own culture word (orcs' natural rock for 3)")
 	check(PlacePeople.by(map, "2") == "region" and PlacePeople.of(map, "4").is_empty(), "by() is the chain's level, of() the people")
-	BakedFixture.rooms(map, overlay)
+	bake_made_up(map, overlay)
 	check(MapRoof.is_elven(map, overlay, "2") and not MapRoof.is_elven(map, overlay, "1") and not MapRoof.is_elven(map, overlay, "4"),
 		"The elven roofs follow the record, not the region")
 

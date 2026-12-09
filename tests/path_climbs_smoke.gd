@@ -82,7 +82,7 @@ func run() -> void:
 	var layout: MapLayout = map.layout
 	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 2 and (y == 0 or y == 4) else 10.0 if (x == 40 or x == 60 or x == 70) and y == 0 else 0.0)
 	PathRules.find_all(layout, map, BakedFixture.baking(overlay), null)
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var steep: PathRecord = layout.path_of("500", "east")
 	var stairs: PathRecord = layout.path_of("510", "east")
 	var sideways: PathRecord = layout.path_of("520", "down")
@@ -124,7 +124,7 @@ func run() -> void:
 	check(lines.jumps_of("520").is_empty(), "a sideways climb draws no line either way")
 	lines.free()
 
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths off")
+	bake_made_up(map, overlay)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -140,7 +140,7 @@ func run() -> void:
 		"off: no path walked, the climb is a way down as before, no piece built")
 
 	layout.paths_drawn = true
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked with the paths on")
+	bake_made_up(map, overlay)
 	steep = layout.path_of("500", "east")
 	sideways = layout.path_of("520", "down")
 	check(MapPresentation.roads(map, overlay, "500").has("east") and MapPresentation.roads(map, overlay, "501").has("west"),

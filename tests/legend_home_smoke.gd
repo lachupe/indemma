@@ -65,7 +65,7 @@ func run() -> void:
 	check(OverlayMerge.load_files(overlay, [file], map), "the layer with the legends' homes loads: %s" % overlay.error)
 	PlacePeople.use_record({"rooms": {"1": ["elven", "spread"]}})
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, BakedFixture.baking(overlay), false), OverlayPositions.room_positions(overlay))
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var layout: MapLayout = map.layout
 	var west: int = MapLayout.HORIZONTAL.find("west")
 	var north: int = MapLayout.HORIZONTAL.find("north")

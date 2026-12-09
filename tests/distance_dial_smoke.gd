@@ -69,7 +69,7 @@ func run() -> void:
 	off["on"] = false
 	var map: MapCatalogue = made_up_map()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var ts: Array[float] = []
 	for k: int in range(101):
 		ts.append(k / 100.0)

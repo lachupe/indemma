@@ -73,7 +73,7 @@ func run() -> void:
 	hand.set_room_entry("2", {})
 	check(MapPresentation.boundary(fields, BakedFixture.baking(hand), "1", 2)["kind"] != "hedge", "Taking the entry out undoes it")
 	map.rooms["5"]["exits"].erase("west")
-	BakedFixture.rooms(map, overlay)
+	bake_made_up(map, overlay)
 	check(ExitSigns.warning(map, "4", "east") == "ONE WAY", "Directed connection warns at departure")
 	check(ExitSigns.warning(map, "5", "west") == "NO RETURN", "Incoming-only opening warns against reverse movement")
 	check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "5", 0)["kind"] == "none", "One-way opening is physically shared")
@@ -88,14 +88,14 @@ func run() -> void:
 	add_room(map, "11", Vector3i(3, 1, 0))
 	map.rooms["11"]["fields"]["loadflag"] = ["TREASURE", "DEATHTRAP"]
 	link(map, "5", "east", "11")
-	BakedFixture.rooms(map, overlay)
+	bake_made_up(map, overlay)
 	check(ExitSigns.warning(map, "5", "east") == "DEATH", "Death warning takes priority over one way")
 	add_room(map, "12", Vector3i(9, 9, 0))
 	map.rooms["7"]["exits"]["west"]["outgoing"].push_front("12")
 	check(MapPresentation.ranked_targets(map, "7", "west") == ["6", "12"], "The room with a way back comes first")
 	check(MapPresentation.step_target(map, "7", "west") == "6" and not MapPresentation.step_tied(map, "7", "west"),
 		"and a step takes it without asking")
-	BakedFixture.rooms(map, overlay)
+	bake_made_up(map, overlay)
 	check(ExitSigns.warning(map, "7", "west") == "", "A stray destination does not make the exit one way")
 	check(MapPresentation.exit_manner({"flags": ["EXIT", "CLIMB"]}) == "climb", "A climb is named")
 	check(MapPresentation.exit_manner({"flags": ["EXIT", "FALL"]}) == "fall", "and a fall")
@@ -106,7 +106,7 @@ func run() -> void:
 	map.rooms["1"]["exits"]["east"]["flags"].append("CLIMB")
 	map.rooms["3"]["exits"]["east"]["flags"].append("FALL")
 	map.rooms["2"]["exits"]["down"] = {"flags": ["EXIT", "NO_MATCH", "UNMAPPED"], "door_flags": [], "door_name": "", "outgoing": []}
-	BakedFixture.rooms(map, overlay)
+	bake_made_up(map, overlay)
 	check(ExitSigns.warning(map, "2", "down") == "NOT MAPPED", "A way nobody has mapped is named as such")
 	check(ExitSigns.flag_words(map, "2", "down") == PackedStringArray(["unmapped"]),
 		"and the room panel's flags line calls it unmapped")
@@ -118,19 +118,17 @@ func run() -> void:
 	check(ExitSigns.flag_words(map, "7", "west").has("2 rooms"), "and an exit the map gives two rooms says so")
 	map.rooms["0"]["fields"]["ridable"] = ["RIDABLE"]
 	map.rooms["1"]["fields"]["ridable"] = ["NOT_RIDABLE"]
-	BakedFixture.rooms(map, overlay)
+	bake_made_up(map, overlay)
 	check(ExitSigns.flag_words(map, "0", "east").has("noride") and not ExitSigns.flag_words(map, "1", "west").has("noride"),
 		"From a room a horse is ridden in to one it is not: noride; the other way round, nothing")
 	LayoutLand.apply_elevation(map.layout, {"heights": {"2": 3.0}})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked, room 2 raised")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
+	bake_made_up(map, overlay)
 	check(MapPresentation.climb_way(map, "1", "east") == "up", "A climb to a room standing higher goes up")
 	check(MapPresentation.climb_way(map, "2", "west") == "down", "and back from it, down")
 	check(MapPresentation.climb_way(map, "3", "east") == "", "and a way between rooms level with each other neither")
 	check(MapPresentation.climb_way(map, "10", "down") == "down", "A way down goes down")
 	LayoutLand.apply_elevation(map.layout, {})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
+	bake_made_up(map, overlay)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false

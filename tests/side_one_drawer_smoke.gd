@@ -1,4 +1,4 @@
-# tier: parked
+# tier: map
 extends "res://tests/test_support.gd"
 
 # Every closed side of a room is drawn by exactly ONE drawer (FEAT.67 P2.2, step S1; the architecture count `runtime_edge_deciders` is to
@@ -215,7 +215,7 @@ func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: BakedEdges) -> Ar
 			if not MapPresentation.visible_exit(own) or not "DOOR" in own.get("flags", []) or MapPresentation.secret_door(own):
 				continue
 			faces += 1
-			if bool(ways.looked(id, direction).get("secret", false)):
+			if bool(ways.door(id, direction).get("secret", false)):
 				found.append("%s:%s door look secret" % [id, direction])
 			if edge == null or edge.b.is_empty() or not edge.kind in [EdgeWay.OPENING, EdgeWay.DRAWN]:
 				continue        # a way to no room across (void: a jump) is another rule's
@@ -241,8 +241,7 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	var map: MapCatalogue = app.catalogue
-	check(EdgeWays.of(map, app.window.overlay).baked_current(),
-		"(l) the bake's edge table read on the loader's thread answers under the committed map's stamp, not the loader's")
+	check(BakedEdges.of(map).loaded(), "(l) the committed map's reader holds the bake's edge table")
 	var terrain: WorldTerrainScript = app.world_terrain
 	if map.layout.has_land() and terrain.surface != null and terrain.surface.loaded:
 		var drawn_now: Image = WorldTerrainScript.country_image(map, terrain.surface, map.layout)
@@ -397,10 +396,10 @@ func run() -> void:
 	print("Local rooms: %d `bake` sides, %d shown by SideDraw alone" % [local_bake, local_drawn])
 	var drawn_sides: int = 0
 	var drawn_wrong: Array[String] = []
-	var map_ways: EdgeWays = EdgeWays.of(map, window.overlay)
+	var map_ways: BakedEdges = BakedEdges.of(map)
 	for room: String in map.rooms:
 		for side: int in range(Grid.SIDES.size()):
-			var drawn_record: EdgeWay = map_ways.baked_record(room, Grid.SIDES[side])
+			var drawn_record: EdgeWay = map_ways.record(room, Grid.SIDES[side])
 			if drawn_record == null or drawn_record.kind != EdgeWay.DRAWN:
 				continue
 			drawn_sides += 1

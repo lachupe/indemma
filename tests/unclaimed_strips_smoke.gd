@@ -30,8 +30,7 @@ func fixture(side: int, indoors: bool = false) -> MapCatalogue:
 	return map
 
 func build(map: MapCatalogue, overlay: MapOverlay, side: int) -> MapRoomView:
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
+	bake_made_up(map, overlay)
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "1")

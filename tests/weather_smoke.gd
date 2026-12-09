@@ -651,7 +651,7 @@ func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "Th
 	roof_surface.material_override = ShaderMaterial.new()
 	RoomGroundFrame.ground_node(roofed).add_child(roof_surface)
 	window.views["200"] = roofed
-	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up ground's layout is baked")
+	bake_made_up(catalogue, overlay)
 	return [catalogue, window]
 
 func cover_of(window: MapWindow, id: String) -> Vector4:

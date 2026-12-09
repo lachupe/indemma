@@ -84,7 +84,7 @@ func door_map() -> MapCatalogue:
 		var map := MapCatalogue.new()
 		map.index_room({"room_id": "here", "server_id": "", "name": "Here", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]},
 			"exits": exits.duplicate(true)})
-		BakedFixture.rooms(map)
+		bake_made_up(map)
 		DiscoveryPolicy.of(map).enabled = true
 		door_maps[key] = map
 	return door_maps[key]

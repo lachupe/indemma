@@ -99,7 +99,7 @@ func users_case() -> void:
 		"4": {"at": [0.625, 2.5, 0], "size": {"cells": [0.25, 0.25]}},
 	})
 	check(layout.rect_of("2").is_equal_approx(Rect2(0.5, 0.0, 0.5, 0.5)), "Room 2 stands on the northern half of 1's east side: %s" % layout.rect_of("2"))
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var views: Dictionary = build(map, overlay, ["1", "2", "3", "4"])
 	meets(layout, views, "1", EAST, "2", "The user's case, a whole room's road east into a room 0.5 on the north")
 	meets(layout, views, "3", EAST, "4", "A road into a room sharing less than the road is wide")
@@ -128,7 +128,7 @@ func one_way() -> void:
 		"11": {"at": [0.75, -0.25, 0], "size": {"cells": [0.5, 0.5]}},
 		"13": {"at": [0.75, 3.25, 0], "size": {"cells": [0.5, 0.5]}},
 	})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var views: Dictionary = build(map, overlay, ["10", "11", "12", "13", "14"])
 	meets(layout, views, "10", EAST, "11", "A one-way exit east into a room 0.5 on the south")
 	meets(layout, views, "12", EAST, "13", "A room whose way back west leads elsewhere")
@@ -153,7 +153,7 @@ func row_of_three() -> void:
 		"21": {"at": [0.625, 0, 0], "size": {"cells": [0.75, 1]}},
 		"22": {"at": [1.375, 0, 0], "size": {"cells": [0.75, 1]}},
 	})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var views: Dictionary = build(map, overlay, ["20", "21", "22"])
 	meets(layout, views, "20", EAST, "21", "A row of 0.75, the first two")
 	meets(layout, views, "21", EAST, "22", "A row of 0.75, the last two")

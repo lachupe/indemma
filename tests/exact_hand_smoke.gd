@@ -118,7 +118,7 @@ func check_drawn(lines: Array[Dictionary], terrain: String, bridge: bool) -> voi
 	overlay.set_room_entry("1", {"suppress": ["throne", "torch", "chest", "barrel"], "remove": ids, "hand": hand,
 		"add": ["chest", "bookshelf", "throne"]})
 	PropsLayerFixture.lay(overlay, map)
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "1")

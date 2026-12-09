@@ -79,7 +79,7 @@ func run() -> void:
 	var window := MapWindow.new()
 	root.add_child(window)
 	var baked_overlay := MapOverlay.new()
-	check_eq(BakedFixture.layout(catalogue, baked_overlay), "", "the made-up map's layout is baked")
+	bake_made_up(catalogue, baked_overlay)
 	window.configure(catalogue, baked_overlay, "205")
 	window.build_all_pending()
 	window.update_boundaries()

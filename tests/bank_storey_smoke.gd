@@ -152,7 +152,7 @@ func run() -> void:
 	current_scene = app
 	app.catalogue = map
 	app.overlay = overlay
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	app.window.configure(map, overlay, "t-N1")
 	await go("t-N1")
 	var window: MapWindow = app.window

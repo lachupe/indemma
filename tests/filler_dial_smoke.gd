@@ -52,7 +52,7 @@ func run() -> void:
 			rooms[Vector2i(x, y - 5)] = id
 	var window := MapWindow.new()
 	root.add_child(window)
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	window.configure(map, overlay, "13")
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	var filler: Node = window.map_filler

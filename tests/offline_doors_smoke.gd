@@ -70,7 +70,7 @@ func run() -> void:
 	await settle()
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
-	check_eq(BakedFixture.layout(map, app.overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, app.overlay)
 	app.window.configure(map, app.overlay, "1")
 	await settle(5)
 	check(app.navigator.free_travel(), "no link: free travel")

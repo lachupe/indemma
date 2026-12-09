@@ -17,7 +17,7 @@ func scripts_under(dir: String, out: PackedStringArray) -> void:
 	for sub: String in DirAccess.get_directories_at(dir):
 		scripts_under(dir.path_join(sub), out)
 	for file: String in DirAccess.get_files_at(dir):
-		if file.ends_with(".gd"):
+		if file.ends_with(".gd") or file.ends_with(".py"):
 			out.append(dir.path_join(file))
 
 func run() -> void:
@@ -30,19 +30,25 @@ func run() -> void:
 			bad.append(key)
 	check(bad.is_empty(), "every list compiles, is not empty and is one object: %s" % [bad])
 	var named: Dictionary[String, bool] = {}
-	var found := RegEx.create_from_string("WordLists\\.(?:rx|pattern)\\(\"([^\"]+)\"\\)")
-	# A script may also hold a key as a quoted name in a table it reads with WordLists.rx(variable) (room_facts' WORD_FAMILIES).
-	var quoted := RegEx.create_from_string("\"([a-z_]+\\.[A-Z][A-Z_]*)\"")
+	var found := RegEx.create_from_string("(?:WordLists|words)\\.(?:rx|pattern)\\(\"([^\"]+)\"\\)")
+	var quoted := RegEx.create_from_string("[\"']([a-z_]+\\.[A-Z][A-Z_]*)[\"']")
+	var built := RegEx.create_from_string("\"([a-z_]+\\.(?:[A-Z]+_)?)\" \\+")
 	var paths := PackedStringArray()
-	scripts_under("res://src", paths)
+	for root_dir: String in ["res://src", "res://bake", "res://tools"]:
+		scripts_under(root_dir, paths)
 	for path: String in paths:
 		if path == "res://src/shared/map/word_lists.gd":
 			continue
-		for one: RegExMatch in found.search_all(FileAccess.get_file_as_string(path)):
+		var text: String = FileAccess.get_file_as_string(path)
+		for one: RegExMatch in found.search_all(text):
 			named[one.get_string(1)] = true
-		for one: RegExMatch in quoted.search_all(FileAccess.get_file_as_string(path)):
+		for one: RegExMatch in quoted.search_all(text):
 			if one.get_string(1) in keys:
 				named[one.get_string(1)] = true
+		for one: RegExMatch in built.search_all(text):
+			for key: String in keys:
+				if key.begins_with(one.get_string(1)):
+					named[key] = true
 	var missing: PackedStringArray = []
 	for key: String in named:
 		if not key in keys:
@@ -53,7 +59,6 @@ func run() -> void:
 			unused.append(key)
 	check(missing.is_empty(), "every key a script names is in the file: %s" % [missing])
 	check(unused.is_empty(), "every list in the file is named by a script: %s" % [unused])
-	# A key the file lacks is an error and a pattern no text matches (push_error is expected here).
 	var never: RegEx = WordLists.rx("no_such_file.NO_SUCH_LIST")
 	check(never.search("the quick brown fox") == null and never.search("") == null, "a missing list matches nothing")
 	print("Word lists smoke: %s" % ("FAIL" if failed else "ok"))

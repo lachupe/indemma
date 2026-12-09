@@ -19,8 +19,7 @@ func run() -> void:
 		map.rooms[str(int(id) + 10)]["exits"]["west"] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": names[id], "outgoing": [id]}
 		overlay.set_room_entry(id, {"materials": {"walls": "rough_stone" if id == "15" else "timber"}})
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
+	bake_made_up(map, overlay)
 	var timber_mesh: Mesh = CaveKit.loaded("look/leaf/gate-leaf.glb", WallKitRule.look_leaf("timber", "gate").path)
 	for id: String in names:
 		var view := MapRoomView.new()

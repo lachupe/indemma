@@ -217,7 +217,7 @@ func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var overlay := MapOverlay.new()
 	PathRules.find_all(map.layout, map, BakedFixture.baking(overlay), null)
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var x: PathRecord = map.layout.path_of("100", "east")
 	var w: PathRecord = map.layout.path_of("140", "east")
 	var k: PathRecord = map.layout.path_of("120", "north")

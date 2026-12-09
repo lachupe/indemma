@@ -487,7 +487,7 @@ func check_resolve() -> void:
 		and not overlay.resolve(map, "20").has("culture"), "resolve()'s culture is the record's people, as the kits know them")
 	check(str(overlay.resolve(map, "40").get("wall_kit", "")) == "elven" and str(overlay.resolve(map, "41").get("wall_kit", "")).is_empty(),
 		"The town of an area that says elven wears the kit; the country of its region does not")
-	BakedFixture.rooms(map, overlay)
+	bake_made_up(map, overlay)
 	check(MapRoof.is_elven(map, overlay, "40") and not MapRoof.is_elven(map, overlay, "41"), "and the elven lids follow the area")
 	check(MapRoof.is_elven(map, overlay, "11") and not MapRoof.is_elven(map, overlay, "21") and not MapRoof.is_elven(map, overlay, "1"),
 		"MapRoof's elven lids follow the people who built the room")

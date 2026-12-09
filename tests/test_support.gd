@@ -23,8 +23,10 @@ func _keep_ping_off() -> bool:
 	return true
 
 class ScriptErrors extends Logger:
+	const UNBAKED: String = ": run the bake"
 	var count: int = 0
 	var signal_errors: int = 0
+	var unbaked: int = 0
 
 	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
 			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
@@ -33,6 +35,8 @@ class ScriptErrors extends Logger:
 		elif code.begins_with("Error calling from signal") or rationale.begins_with("Error calling from signal"):
 			signal_errors += 1
 		for text: String in [rationale, code]:
+			if UNBAKED in text:
+				unbaked += 1
 			if text.begins_with("FAIL: "):
 				print("FAILED CHECK: " + text.substr(6))
 				break
@@ -211,8 +215,7 @@ func load_real_map() -> MapCatalogue:
 	return map
 
 func bake_made_up(map: MapCatalogue, overlay: MapOverlay = null) -> void:
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
+	check_eq(BakedFixture.made_up(map, overlay), "", "the made-up map is baked")
 
 func open_baked_map(map_path: String) -> BakedMapLoad.Loaded:
 	var opts := BakedMapLoad.Options.new()
@@ -354,6 +357,8 @@ func _finalize() -> void:
 		reasons.append("%d SCRIPT ERROR(s)" % _script_errors.count)
 	if fail_on_signal_errors and _script_errors.signal_errors > 0:
 		reasons.append("%d error(s) calling from a signal" % _script_errors.signal_errors)
+	if _script_errors.unbaked > 0:
+		reasons.append("%d baked reader(s) asked about a map never baked: bake_made_up()" % _script_errors.unbaked)
 	reasons.append_array(_support_failures)
 	if checks_run == 0 and not _skipped:
 		reasons.append("no check ran")

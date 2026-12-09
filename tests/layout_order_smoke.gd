@@ -109,7 +109,7 @@ func check_raised_anchor() -> void:
 		"Its transform, its placement and its footprint's centre all stand on that ground")
 	check(same_transform(layout.chain_of(&"hut"), record["transform"]), "and so does its frame in the world")
 	var fresh_transform: Transform3D = record["transform"]
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var root := LocalSpaceRoot.new()
 	root.configure(map, overlay, &"hut", null, Vector3i.ZERO, MapLayout.WORLD)
 	check(same_transform(root.transform, layout.frame_transform(&"hut")),

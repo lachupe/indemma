@@ -216,7 +216,7 @@ func check_streets() -> void:
 	overlay.set_room_entry("46", entry({"floor": "broken", "how": {"floor": "desc"}}))
 	overlay.set_room_entry("47", entry({"floor": "earth", "how": {"floor": "stated"}}))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 	var paving: String = str(GroundKinds.COLOURS["CITY"])
 	var floors: String = seed_floors("streets", {"41": "cobbles", "46": "broken", "47": "earth"})
 	var wanted: Dictionary = {"40": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2], "41": ["cobbles", "", "", 4], "42": ["", "", "", 0],
@@ -310,7 +310,7 @@ func check_rooms() -> void:
 	for id: String in ["21", "22", "23", "24", "25"]:
 		rooms[id] = ["dwarven", "room reading"]
 	PlacePeople.use_record({"rooms": rooms})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, overlay)
 
 	check(str(BakedFixture.baking(overlay).resolve(map, "20").get("masonry", "")) == "natural", "A room of the warrens with nothing said is the region's natural rock")
 	check(str(BakedFixture.baking(overlay).resolve(map, "21").get("masonry", "")) == "worked", "A dwarven room there is worked: the culture beats the region")

@@ -84,7 +84,7 @@ func run() -> void:
 	await settle(3)
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
-	check_eq(BakedFixture.layout(map, app.overlay), "", "the made-up map's layout is baked")
+	bake_made_up(map, app.overlay)
 	app.window.configure(map, app.overlay, "1")
 	keepers = app.keepers
 	windows = app.trade_windows

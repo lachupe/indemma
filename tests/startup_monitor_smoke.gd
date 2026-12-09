@@ -62,6 +62,13 @@ func log_lines(path: String) -> Array[Dictionary]:
 			lines.append(parsed)
 	return lines
 
+func steps_of(part: String, but: Array) -> Array[String]:
+	var found: Array[String] = []
+	for stage: Dictionary in StartupMonitor.STAGES:
+		if stage["part"] == part and not stage["id"] in but:
+			found.append(str(stage["id"]))
+	return found
+
 func check_synthetic() -> void:
 	var path: String = "user://startup-test-%d.jsonl" % OS.get_process_id()
 	DirAccess.remove_absolute(path)
@@ -71,6 +78,7 @@ func check_synthetic() -> void:
 	monitor.changed.connect(func() -> void: emitted.append(OS.get_thread_caller_id() == OS.get_main_thread_id()))
 	monitor.start_run("/tmp/example.xml")
 	check(monitor.is_active() and not monitor.settling() and not monitor.is_settled(), "a started run is active, not settling")
+	var loader_steps: Array[String] = steps_of(StartupMonitor.LOADING, ["boot", "map", "overlay", "land", "view"])
 	var loader := Thread.new()
 	loader.start(func() -> void:
 		monitor.begin("map")
@@ -80,9 +88,9 @@ func check_synthetic() -> void:
 		monitor.begin("overlay")
 		monitor.end("overlay")
 		monitor.skip("land", "kept from the map loaded before in this run")
-		for id: String in ["place", "spaces", "elevation", "water", "edits", "ground", "seat"]:
+		for id: String in loader_steps:
 			monitor.begin(id)
-			monitor.end(id, {"source": "cache"} if id == "spaces" else {}))
+			monitor.end(id, {"source": "cache"} if id == loader_steps[0] else {}))
 	loader.wait_to_finish()
 	check(emitted.is_empty(), "the loader thread's steps emit nothing by themselves")
 	monitor.poll()
@@ -100,8 +108,8 @@ func check_synthetic() -> void:
 	check(rows["land"]["state"] == "skipped" and StartupMonitor.describe(rows["land"]) == "skipped", "a skipped step says so")
 	check(StartupMonitor.explanation(rows["land"]).ends_with("Skipped: kept from the map loaded before in this run."),
 		"and its line says why: " + StartupMonitor.explanation(rows["land"]))
-	check(StartupMonitor.explanation(rows["spaces"]).ends_with("This time: from the cache."),
-		"the local spaces say where they came from: " + StartupMonitor.explanation(rows["spaces"]))
+	check(StartupMonitor.explanation(rows[loader_steps[0]]).ends_with("This time: from the cache."),
+		"a step says where its answer came from: " + StartupMonitor.explanation(rows[loader_steps[0]]))
 	check("worked out from the rules" in StartupMonitor.SOURCES["run"], "and say when they were worked out from the rules")
 	check(StartupMonitor.describe({"state": "running", "done": 12, "total": 40, "elapsed_ms": 900}) == "12 / 40",
 		"a running step with a total says done / total")
@@ -125,7 +133,7 @@ func check_synthetic() -> void:
 	check(monitor.settling(), "settling once the view is open and drawn")
 	monitor.note_frame(250.0)
 	monitor.note_frame(120.0)
-	for id: String in ["rooms", "distant", "mask", "graphics"]:
+	for id: String in steps_of(StartupMonitor.SETTLING, ["horizon", StartupMonitor.RENDERER]):
 		monitor.begin(id)
 		monitor.end(id)
 	check(not monitor.settle_if_done(), "not settled while a step is waiting")
@@ -239,8 +247,12 @@ func check_sums() -> void:
 	check(slow["id"] == "graphics" and "3 / 65 shaders · last: terrain" in str(slow["text"])
 		and str(slow["why"]).begins_with("Compiling shaders for your graphics card"),
 		"a slow warm-up running longer leads, with the shader in hand and why: %s" % str(slow))
-	var spaces: Dictionary = StartupMonitor.headline(shot_of({"spaces": {"state": "running", "elapsed_ms": 4000}}))
-	check("cache" in str(spaces["why"]), "a slow step says why: %s" % str(spaces))
+	var explained: Array[Dictionary] = StartupMonitor.STAGES.filter(func(stage: Dictionary) -> bool:
+		return stage["part"] == StartupMonitor.LOADING and stage.has("why") and not stage.has("why_at_once"))
+	check(not explained.is_empty(), "a Loading step has a why to say when it is slow")
+	for stage: Dictionary in explained:
+		var slow_step: Dictionary = StartupMonitor.headline(shot_of({stage["id"]: {"state": "running", "elapsed_ms": 4000}}))
+		check(str(slow_step["why"]) == str(stage["why"]), "a slow step says why: %s" % str(slow_step))
 	var view: Dictionary = StartupMonitor.headline(shot_of({"view": {"state": "running", "elapsed_ms": 10}}))
 	check("stand still" in str(view["why"]), "the view says at once that the screen will stand still: %s" % str(view))
 	var settling: Dictionary = StartupMonitor.headline(shot_of({"view": {"state": "done"}, "rooms": {"state": "running",
@@ -254,10 +266,10 @@ func check_view_wait() -> void:
 	check(monitor.may_open_view(), "no run, the view opens at once")
 	monitor.start_run("x.xml")
 	check(not monitor.may_open_view() and monitor.state_of("view") == "running", "the first ask begins the view and waits")
-	var seat: Dictionary = row_of(monitor.snapshot(), "seat")
-	check(seat["state"] == "skipped" and str(seat["note"]) == StartupMonitor.STAGES.filter(func(stage: Dictionary) -> bool:
-		return stage["id"] == "seat")[0]["unrun"], "a Loading step the loader did not run is skipped as the view begins, saying why: %s"
-		% str(seat))
+	for id: String in steps_of(StartupMonitor.LOADING, ["boot", "view"]):
+		var unrun: Dictionary = row_of(monitor.snapshot(), id)
+		check(unrun["state"] == "skipped" and not str(unrun["note"]).is_empty(),
+			"a Loading step the loader did not run is skipped as the view begins, saying why: %s" % str(unrun))
 	check(monitor.may_open_view(), "the next opens it")
 	monitor.tell("view", "compiling")
 	var row: Dictionary = row_of(monitor.snapshot(), "view")
@@ -631,8 +643,9 @@ func check_real_load(map_path: String) -> void:
 	for row: Dictionary in shot["stages"]:
 		by_id[row["id"]] = row
 	check(int(by_id["map"]["done"]) == app.catalogue.rooms.size(), "the map's step counted the rooms")
-	var spaces: Dictionary = by_id["spaces"]
-	check(str(spaces["source"]) in ["cache", "memory", "run", "found"], "the local spaces say where they came from: %s" % spaces["source"])
+	for row: Dictionary in shot["stages"]:
+		check(str(row["source"]).is_empty() or StartupMonitor.SOURCES.has(str(row["source"])),
+			"%s says where its answer came from in words the monitor knows: %s" % [row["id"], row["source"]])
 	var graphics: Dictionary = by_id["graphics"]
 	check(graphics["id"] == "graphics" and graphics["state"] == "skipped" and "headless" in str(graphics["note"]),
 		"graphics are skipped headless, saying so")

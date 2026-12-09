@@ -43,7 +43,7 @@ func run() -> void:
 	overlay.data["rooms"]["5"] = {"look_sky": "open", "note": "test: against the sun flag"}
 	overlay.data["rooms"]["6"] = {"look_sky": "roofed", "note": "test: a reading's roof"}
 	SkyRule.forget(catalogue)
-	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up map's layout is baked")
+	bake_made_up(catalogue, overlay)
 
 	check(SpaceRulesLoad.fingerprint(overlay) == before, "A look_sky leaves what the space rules read unchanged")
 	if catalogue.layout != null:
