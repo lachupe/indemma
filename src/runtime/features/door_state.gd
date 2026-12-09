@@ -103,9 +103,6 @@ func bind_contexts(contexts: Contexts) -> void:
 func _enter_tree() -> void:
 	WayObject.use_doors(self)
 
-func _exit_tree() -> void:
-	WayObject.drop_doors(self)
-
 func _ready() -> void:
 	if ctx == null:
 		return

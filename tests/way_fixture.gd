@@ -55,7 +55,7 @@ static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: D
 
 static func way_on(view: MapRoomView, side: int, doors: Node) -> WayObject:
 	for way: WayObject in WayObject.of_view(view):
-		way.follow(way._catalogue, doors, way._discovery)
+		way.follow_doors(doors)
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == Grid.SIDES[side]:
 			return way

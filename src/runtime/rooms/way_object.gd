@@ -67,31 +67,36 @@ var _catalogue: MapCatalogue = null
 var _doors: Node = null
 var _discovery: DiscoveryPolicy = null
 
-## The game's door state (DoorState) while it stands in the tree: every WayObject follows it from the moment either joins, in any order
-## (use_doors(), _enter_tree()).
-static var doors_now: Node = null
 ## The group every WayObject in the tree is in, for use_doors().
 const GROUP: StringName = &"way_objects"
+## The group the game's door state (DoorState) is in while it stands in the tree (use_doors(), doors_in()): every WayObject follows it
+## from the moment either joins, in any order; a state that left the tree is in no tree's group.
+const DOORS_GROUP: StringName = &"way_doors"
 
-## DoorState has joined the tree: every WayObject standing follows it now; those built later take it when they join (_enter_tree()).
+## DoorState joins the tree: every WayObject standing follows it now; those built later take it when they join (_enter_tree()).
 static func use_doors(doors: Node) -> void:
-	doors_now = doors
-	if doors == null or not doors.is_inside_tree():
+	doors.add_to_group(DOORS_GROUP)
+	if not doors.is_inside_tree():
 		return
 	for node: Node in doors.get_tree().get_nodes_in_group(GROUP):
 		var way: WayObject = node as WayObject
-		if way != null and way._doors != doors:
-			way.follow(way._catalogue, doors, way._discovery)
+		if way != null:
+			way.follow_doors(doors)
 
-## DoorState has left the tree: no WayObject follows a state that is gone.
-static func drop_doors(doors: Node) -> void:
-	if doors_now == doors:
-		doors_now = null
+## The door state standing in `tree`, null for none.
+static func doors_in(tree: SceneTree) -> Node:
+	return tree.get_first_node_in_group(DOORS_GROUP)
+
+## Follows `doors` with what it already follows (its catalogue and discovery), where it follows another state or none.
+func follow_doors(doors: Node) -> void:
+	if _doors != doors:
+		follow(_catalogue, doors, _discovery)
 
 func _enter_tree() -> void:
 	add_to_group(GROUP)
-	if _catalogue != null and doors_now != null and _doors != doors_now and is_instance_valid(doors_now):
-		follow(_catalogue, doors_now, _discovery)
+	var doors: Node = doors_in(get_tree())
+	if _catalogue != null and doors != null:
+		follow_doors(doors)
 
 static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	if str(row_in.get("drawer", "")) != DRAWER:
@@ -146,7 +151,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 		way.frame_node(Placement.view_ground(view))
 		if view is MapRoomView:
 			way.labelled(view as MapRoomView)
-		way.follow(catalogue, doors_now, DiscoveryPolicy.of(catalogue))
+		way.follow(catalogue, doors_in(way.get_tree()) if way.is_inside_tree() else null, DiscoveryPolicy.of(catalogue))
 	if holder != null and view is MapRoomView:
 		for side: int in range(Grid.SIDES.size()):
 			InsideOnly.tag_leaves(view as MapRoomView, side)
@@ -311,9 +316,7 @@ func free_frame(frame: Dictionary) -> void:
 	var posts := MeshInstance3D.new()
 	posts.name = "FreeFrame"
 	posts.mesh = tool.commit()
-	var material := StandardMaterial3D.new()
-	material.albedo_color = MATERIAL_COLOURS["timber"].darkened(0.25)
-	material.roughness = 0.9
+	var material: Material = Palette.shade(null, MATERIAL_COLOURS["timber"].darkened(0.25), 1.0, 0.0, Palette.DETAIL_NONE)
 	posts.material_override = material
 	posts.set_meta("opaque_material", material)
 	node.add_child(posts)

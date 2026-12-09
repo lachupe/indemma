@@ -211,14 +211,14 @@ func check_creation_orders(row: Dictionary) -> void:
 		match order:
 			"ways first":
 				holder.add_child(way)
-				way.follow(catalogue, WayObject.doors_now, DiscoveryPolicy.of(catalogue))
+				way.follow(catalogue, WayObject.doors_in(self), DiscoveryPolicy.of(catalogue))
 				root.add_child(doors)
 			"door state first":
 				root.add_child(doors)
 				holder.add_child(way)
-				way.follow(catalogue, WayObject.doors_now, DiscoveryPolicy.of(catalogue))
+				way.follow(catalogue, WayObject.doors_in(self), DiscoveryPolicy.of(catalogue))
 			_:
-				way.follow(catalogue, WayObject.doors_now, DiscoveryPolicy.of(catalogue))
+				way.follow(catalogue, WayObject.doors_in(self), DiscoveryPolicy.of(catalogue))
 				root.add_child(doors)
 				holder.add_child(way)
 		check(way.shown == WayObject.LEAF, "%s: shut, the leaf (%s)" % [order, way.shown])
@@ -228,7 +228,7 @@ func check_creation_orders(row: Dictionary) -> void:
 		check(way.shown == WayObject.LEAF, "%s: shut again, the leaf is back (%s)" % [order, way.shown])
 		holder.free()
 		doors.free()
-	check(WayObject.doors_now == null, "a door state gone is followed by no way")
+	check(WayObject.doors_in(self) == null, "a door state gone is followed by no way")
 
 ## FIX.907 (Fable, 2026-12-04; fact face.wall): a face's wall, its window's depth and the leaf's seat are the side stage's, stamped by
 ## bake/way_records.py set_walls(). A row without them is an unfinished bake: WayObject refuses it (no object, said loudly), never a
