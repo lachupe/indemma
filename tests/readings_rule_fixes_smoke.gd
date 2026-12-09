@@ -1,19 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The two rule fixes the room-reading proofreading found (archive: proofreading/review.md (git tag docs-archive-2026-10-21), group B, 2026-10-03), pinned on
-# real rooms of the map by key, with the shipped layers:
-#
-# - B1: a room MMapper flags SUNDEATH is under the open sky and not indoors, whatever its terrain (INDOORS, TUNNEL), its
-#   rock or roof words or its region's stated sky (Moria's) say: tower tops, Zirakzigil's peak, Michel Delving. A hand
-#   entry of the room's own still wins over the flag; a deathtrap the map flags SUNDEATH is open too. The rules that
-#   find the spaces (SpaceRules.GridSky) do not take the flag yet (reads_sun off; space_rules_map.gd says why).
-# - B2: a pair of rooms joined by a way up is a tree (MapElevation's kind "tree", lifted a storey) only where its upper
-#   room is up the tree (docs/current/map-knowledge.md, "The dynamic rules"), not for a tree word in either name: The Crown of
-#   Weathertop, Beech Forest and A Circle of Trees are not trees; Lorien's flets and talans and Up in the Oak still are,
-#   and stand up their trees.
-#
-#   ./run.sh --headless --script tests/readings_rule_fixes_smoke.gd -- --map=$(tools/store_paths.py map)
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const MapSource = preload("res://tests/map_source.gd")
@@ -46,12 +33,10 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func room(key: String) -> String:
-	return SpaceNesting.resolve_key(layout, key) if key.begins_with("mume:") else catalogue.room_of_key(key)
+	return MapLayout.resolve_key(layout, key) if key.begins_with("mume:") else catalogue.room_of_key(key)
 
-# --- B1 ---
 
 func sun_flag() -> void:
-	# key: [name, terrain, what roofed it before]
 	var rooms: Dictionary = {
 		"mume:7991517": ["The Top of the Tower", "INDOORS", "the INDOORS terrain"],
 		"mume:5672285": ["Top of the Tower", "INDOORS", "its roof words"],
@@ -68,10 +53,9 @@ func sun_flag() -> void:
 			continue
 		check(str(catalogue.rooms[id].get("name", "")) == want[0] and catalogue.field(id, "terrain", "") == want[1]
 			and catalogue.field(id, "sundeath", "") == "SUNDEATH", "%s (%s) is %s and SUNDEATH on the map" % [want[0], key, want[1]])
-		check(RoomSky.sky_of(catalogue, overlay, id) == RoomSky.OPEN,
-			"%s is under the open sky, %s notwithstanding: %s" % [want[0], want[2], RoomSky.sky_of(catalogue, overlay, id)])
+		check(SkyRule.on(catalogue, overlay).sky(id) == SkyRule.OPEN,
+			"%s is under the open sky, %s notwithstanding: %s" % [want[0], want[2], SkyRule.on(catalogue, overlay).sky(id)])
 		check(not MapPresentation.is_indoor(catalogue, overlay, id), "%s is not indoors" % want[0])
-	# The region still says underground for Moria's rooms the sun does not reach, a cave's terrain or not.
 	var moria: Array[String] = []
 	var said := SkyRule.OnLayout.new(catalogue, overlay, layout)
 	for id: String in catalogue.rooms:
@@ -80,11 +64,9 @@ func sun_flag() -> void:
 			moria.append(id)
 			if moria.size() >= 20:
 				break
-	var under: int = moria.filter(func(id: String) -> bool: return RoomSky.sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND).size()
+	var under: int = moria.filter(func(id: String) -> bool: return SkyRule.on(catalogue, overlay).sky(id) == SkyRule.UNDERGROUND).size()
 	check(not moria.is_empty() and under == moria.size(), "Moria's tunnels the sun does not reach stay under rock: %d of %d" % [under, moria.size()])
 
-## A hand entry of the room's own (its `sky`, its `environment`) still says what is over a SUNDEATH room; its region's
-## and its terrain's do not.
 func hand_over_flag() -> void:
 	var id: String = room("mume:7991517")
 	if not catalogue.rooms.has(id):
@@ -118,7 +100,6 @@ func sunlit_deathtraps() -> void:
 				open += 1
 	check(found > 0 and open == found, "Every deathtrap the map flags SUNDEATH is in the open: %d of %d" % [open, found])
 
-# --- B2 ---
 
 func trees() -> void:
 	for key: String in ["mume:10158749", "mume:10600568", "mume:7418198", "mume:11828517", "mume:8460574"]:
@@ -128,19 +109,10 @@ func trees() -> void:
 				and not RoomFacts.stands_aloft(catalogue, overlay, id),
 			"%s (%s) is not a tree climb: %s, raised %.2f" % [catalogue.rooms.get(id, {}).get("name", "?"), key, record.get("kind"),
 				layout.ground.raise_of(id)])
-	# Real climbs: Lorien's flets and talans, an oak's branches.
-	# A room a space carries takes its raise from the space, not from the survey's pair: a perch stands over its
-	# foot a storey up (cb1cf1b9d, 2026-10-09, the user's answer "Over the foot": OverlaySchema.LAYOUT_OVER), so
-	# its two rooms stand in two frames and the survey's find_pairs() counts the pair a crossing and leaves it;
-	# the aloft reading is unchanged (FIX.156).
 	for key: String in ["mume:2401953", "mume:14241063", "mume:4804875", "mume:11083176"]:
 		var id: String = room(key)
 		var record: Dictionary = layout.elevation_record(id)
 		var carried: bool = layout.space_of(id) != MapLayout.WORLD
-		# Adapted (step 2b): it also held "raised over 2.0 and kind tree (or carried by a space)". The raise was the old
-		# second solver's; no room of the world frame is raised any more (elevation_of() is 0, the tree climb is the
-		# bake's / the space's, step 3/4), so only the aloft reading (RoomFacts.stands_aloft(), unchanged) is held for
-		# the rooms the survey no longer pairs. A room a space carries still has its raise from the space.
 		check(catalogue.rooms.has(id) and RoomFacts.stands_aloft(catalogue, overlay, id)
 				and (not carried or layout.ground.raise_of(id) > 2.0),
 			"%s (%s) is still a tree climb, aloft (and a storey up where a space carries it): %s, raised %.2f" % [catalogue.rooms.get(id, {}).get("name", "?"), key,

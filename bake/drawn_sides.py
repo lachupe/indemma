@@ -2,7 +2,7 @@
 trial: rooms with "lots of cracks and crevices so there was almost no place to stand").
 
 The land readings that shape a room's sides (tools/land_compile.py: the crest bodies, the per-room edges and their neighbour `nb`)
-and the edge table's pairing (src/shared/rooms/edge_ways.gd) once read the rooms at their MMapper cells: a room the hand layout moved
+and the edge table's pairing (bake/edges/edge_ways.gd) once read the rooms at their MMapper cells: a room the hand layout moved
 kept its faces at its old place and toward its old neighbours, and a narrow room squeezed beside a wide one found "nothing across".
 The drawn layout is the one the bake stamps (found.json's `bake`: positions and rects, bake/spaces.py client_spaces(), the cores of
 heights.json; bake/tools/ground_census.py walks the same): a room stands over its rectangle (west, south, width, height in cells, a cell c

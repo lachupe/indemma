@@ -27,12 +27,12 @@ static func apply(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary
 					if rect.grow(reach).has_point(Vector2(at.origin.x, at.origin.z)):
 						return false
 				return true)
-	# Nor over a place whose model is its ground where the land is cut away under it (GroundEdges.cuts_land(), FIX.308): the pines of
+	# Nor over a place whose model is its ground where the land is cut away under it (FootRead.cuts_land(), FIX.308): the pines of
 	# Stony Hill and the Forested Valley stood on the edge of Fornost's tile, their crowns over its walls. Each piece by its reach.
 	if catalogue.layout.frame_of(room.id) == MapLayout.WORLD:
 		var home: Vector3i = catalogue.layout.cell_of(room.id)
 		var middle: Vector2 = catalogue.layout.centre_of(room.id)    # (a room set off the grid: its middle, not its cell's)
-		var cut: Array[Rect2] = GroundEdges.cut_feet_near(catalogue.layout, home)
+		var cut: Array[Rect2] = FootRead.cut_feet_near(catalogue.layout, home)
 		if not cut.is_empty():
 			for group: String in groups:
 				groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
@@ -44,7 +44,7 @@ static func apply(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary
 							return false
 					return true)
 	# Nor does anything stand where a cliff has cut the room's floor away, or under a cliff's foot on its floor (round
-	# 9; GroundEdges.cliff_clear()): a tree by its trunk, a mound whole. Taken off after the draws, as off the roads,
+	# 9; GroundKinds.cliff_clear()): a tree by its trunk, a mound whole. Taken off after the draws, as off the roads,
 	# so that everything else stands where it stood.
 	var cliffs: Array = RoomFaces.cliff_facts(room, catalogue)
 	if cliffs[0] != Vector4.ZERO or cliffs[2] != Vector4.ZERO:
@@ -53,4 +53,4 @@ static func apply(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary
 			var reach: float = 1.0 if group in TerrainDressing.GROUND_PIECES else 0.3
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
 				var at: Vector3 = (pose as Transform3D).origin
-				return GroundEdges.cliff_clear(cliffs[0], cliffs[1], Vector2(at.x, at.z), Vector2(middle.x * Grid.SIZE + at.x, -middle.y * Grid.SIZE + at.z), reach, cliffs[2]))
+				return GroundKinds.cliff_clear(cliffs[0], cliffs[1], Vector2(at.x, at.z), Vector2(middle.x * Grid.SIZE + at.x, -middle.y * Grid.SIZE + at.z), reach, cliffs[2]))

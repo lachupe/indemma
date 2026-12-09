@@ -49,7 +49,7 @@ The following is dated source material; the triage above and current decisions/c
 
 ### 2026-10-15, night-ways (branch night/ways): already fixed, no change
 
-The rule landed on 2026-10-04 (20a69da8, landed 836b1356; CHANGELOG of that day): src/shared/map/room_props.gd
+The rule landed on 2026-10-04 (20a69da8, landed 836b1356; CHANGELOG of that day): bake/rooms/room_props.gd
 (DOORWAY_KINDS, LEADS_PATTERN / THROUGH_PATTERN, doorway_side(), ~339) makes an archway or portcullis whose words say it
 leads somewhere the doorway of one way out: on its side, drawn by the exit's door, or left out where the side is
 unclear; never loose. tools/readings_props.py does the same for the readings, and data/overlays/readings_props.json

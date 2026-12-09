@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The map report (tools/map_report.gd, src/runtime/map/map_measures.gd, docs/current/testing-and-tools.md, "The map report").
+# The map report (tools/map_report.gd, tools/edit/map_measures.gd, docs/current/testing-and-tools.md, "The map report").
 #
 # A made-up map of two areas, loaded the way the tool loads a map, the rules' spaces and all, with
 # a user's overlay over the shipped layers: a street of Testland joined across a gap of two cells to
@@ -131,7 +131,7 @@ func made_up() -> void:
 	var overlay: MapOverlay = loaded["overlay"]
 	check(catalogue.rooms.size() == 32, "32 rooms: %d" % catalogue.rooms.size())
 	check((loaded["rules"] as SpaceRules).entries.is_empty(), "The rules find no space of their own on it: %s" % [(loaded["rules"] as SpaceRules).entries.keys()])
-	check(SpaceNesting.space_ids(layout) == [&"hut:a", &"hut:b", &"loop:d", &"shed:c"], "The four spaces of the overlay are laid out: %s" % [SpaceNesting.space_ids(layout)])
+	check(SpaceRead.space_ids(layout) == [&"hut:a", &"hut:b", &"loop:d", &"shed:c"], "The four spaces of the overlay are laid out: %s" % [SpaceRead.space_ids(layout)])
 	check(layout.cell_of("19") == Vector3i(16, 0, 0) and layout.cell_of("18") == Vector3i(16, 0, 0), "The lean-to stands in the last room's cell")
 	check(layout.cell_of("7") == Vector3i(6, 0, 0) and layout.cell_of("11") == Vector3i(9, 0, 0), "The two streets stay where they were drawn")
 	check(layout.cell_of("30") == Vector3i(3, 6, 0), "The knoll is kept where it was drawn")

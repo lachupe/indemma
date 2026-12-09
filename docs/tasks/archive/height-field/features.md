@@ -97,7 +97,7 @@ MOUNTAINS 0.52, HILLS 0.34, BRUSH 0.33, FIELD and ROAD 0.16, FOREST 0.12.
 - `sure` entries are drawn; `candidate` dressing may be drawn too (a wrong boulder costs little); `doubted` never.
 
 Built 2026-10-20 (branch terrain/dressing-drawer): `src/runtime/rooms/feature_dressing.gd` (FeatureDressing) through
-`MapOverlay.features()` (`src/shared/map/feature_layer.gd`), called from `TerrainDressing.build_details()` and laid through the terrain's own
+`MapOverlay.features()` (`src/runtime/rooms/feature_layer.gd`), called from `TerrainDressing.build_details()` and laid through the terrain's own
 keep-outs (`lay_groups()`) as `Feature_*` batches; the room keeps what each entry drew under meta `feature_dressing` (kind, side,
 seed, trust, source, quote, pieces). On as shipped since 2026-10-21 (the user); off with Game > Settings > Graphics > Land features, or `MUME3D_FEATURE_DRESSING=0` for a run.
 Models are the existing ones (NatureKit rock pools, the Meshy stone-towers spires, the mossy wall fragments, `menhir`, the cave kit's

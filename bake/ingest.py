@@ -21,23 +21,39 @@ from __future__ import annotations
 import collections
 import os
 
-from bake import folk
+from bake import folk, paths
+from bake.room_facts import overlay
 from bake.common import PROJECT
 
 BY = "ingest"
 FOUND = "data/overlays/found.json"
 
 
-## {file under the project: sections read (None: every section)}: the people step's inputs (folk.INPUTS) and found.json's `spaces`
-## (hand_space_rooms()). D6: the steps read their documents through today's readers; these pieces are their change queue.
-LAYERS = dict({rel: None for rel in folk.INPUTS}, **{FOUND: ("spaces",)})
+OVERLAY_SECTIONS = overlay.GROUPS
+
+
+def _layers():
+    out = {rel: OVERLAY_SECTIONS for rel in overlay.DEFAULTS if rel != FOUND}
+    out.update({rel: None for rel in folk.INPUTS})
+    out[FOUND] = ("spaces", "facts")
+    return out
+
+
+LAYERS = _layers()
+
+
+def _read(rel, project):
+    if rel.endswith(".gz"):
+        path = os.path.join(project, rel)
+        return paths.read_json(path) if os.path.exists(path) else {}
+    return folk._read(rel, project)
 
 
 def entries(project=PROJECT):
     """{entry key: value} of every layer of LAYERS, read through folk._read() (the people step's reader)."""
     out = {}
     for rel, sections in LAYERS.items():
-        doc = folk._read(rel, project)
+        doc = _read(rel, project)
         for section, v in sorted((doc or {}).items()):
             if section.startswith("_") or (sections is not None and section not in sections):
                 continue

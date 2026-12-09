@@ -47,7 +47,7 @@ const WARM_USER: PackedStringArray = ["cache", "shader_cache", "vulkan", "sync",
 const STATICS: Dictionary = {
 	"res://src/runtime/world/keeper_roles.gd": ["known_roles"],
 	"res://src/runtime/rooms/map_room_view.gd": ["listed_openings"],
-	"res://src/shared/map/space_rules_load.gd": ["cache_dir"],
+	"res://bake/layout/space_rules_load.gd": ["cache_dir"],
 	"res://src/runtime/session/spider_comfort.gd": ["ladybirds"],
 	"res://src/runtime/world/instance_surround.gd": ["threaded"],
 	"res://src/runtime/rooms/prop_tooltip.gd": ["show_scenery"],

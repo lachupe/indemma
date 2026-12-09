@@ -23,11 +23,11 @@ how large is in [map-layout.md](map-layout.md); its floor and the ground under i
 | `src/runtime/rooms/door.gd` | `Door`: one leaf's hinge and swing state, kept on the leaf under the meta `door` |
 | `src/runtime/rooms/way_looks/growth_look.gd` | `WayGrowthLook`: the tall flanks either side of a door through growth (WayObject's look) |
 | `src/runtime/features/door_state.gd` | `DoorState`: opens and shuts the leaves of the body's room from MUME's Room.Info |
-| `src/shared/map/map_presentation.gd` | `MapPresentation`: what bounds a side (`boundary()`), door families, `door_look()` for outdoor doors |
-| `src/runtime/rooms/cave_kit.gd`, `src/shared/map/cave_rule.gd` | `CaveKit`: the modular wall pieces in two families, natural rock and worked stone; `CaveRule` chooses |
-| `src/runtime/rooms/wall_pieces.gd`, `src/runtime/rooms/room_materials.gd`, `src/shared/map/wall_kit_rule.gd` | Wall looks built in code (timber, rough stone, earth); the swap into a side; wall kits |
+| `bake/rooms/map_presentation.gd` | `MapPresentation`: what bounds a side (`boundary()`), door families, `door_look()` for outdoor doors |
+| `src/runtime/rooms/cave_kit.gd`, `bake/rooms/cave_rule.gd` | `CaveKit`: the modular wall pieces in two families, natural rock and worked stone; `CaveRule` chooses |
+| `src/runtime/rooms/wall_pieces.gd`, `src/runtime/rooms/room_materials.gd`, `bake/rooms/wall_kit_rule.gd` | Wall looks built in code (timber, rough stone, earth); the swap into a side; wall kits |
 | `src/runtime/rooms/town_kit.gd` | `TownKit`: houses, fences and street things from the town pack (gitignored, installed) |
-| `src/shared/map/map_buildings.gd` | `MapBuildings`: which roofed rooms are one building, grouped by exits |
+| `bake/rooms/map_buildings.gd` | `MapBuildings`: which roofed rooms are one building, grouped by exits |
 | `src/runtime/rooms/map_roof.gd` | `MapRoof`: the lid over a building, its covering, its fade |
 | `src/runtime/rooms/room_ceiling.gd` | `RoomCeiling`: what is overhead seen from inside: rock, a vault, hewn rock, timber |
 | `src/runtime/rooms/room_phases.gd` | `RoomPhases`: what a room's build costs the main thread, by phase |

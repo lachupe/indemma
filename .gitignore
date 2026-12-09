@@ -67,15 +67,18 @@ data/mapedit_requests/
 /data/world/frame_land.bin
 /data/world/front_stairs.var
 /data/world/ground.bin
+/data/world/ground_owners.json.gz
 /data/world/height.bin
 /data/world/height_fine.bin
 /data/world/heights.json
 /data/world/heights.var
 /data/world/landform_groups.json
+/data/world/layout.var
 /data/world/ledges.json
 /data/world/ledges.var
 /data/world/massifs.var
 /data/world/mouth_seats.var
+/data/world/overlay.var
 /data/world/paint.bin
 /data/world/paint_classes.bin
 /data/world/paint_ways.bin
@@ -85,6 +88,8 @@ data/mapedit_requests/
 /data/world/reading_targets.json
 /data/world/room_floors.var
 /data/world/room_land.json.gz
+/data/world/rooms.json.gz
+/data/world/rooms.var
 /data/world/sea_mask.bin
 /data/world/sea_mask.json
 /data/world/sea_mask.var

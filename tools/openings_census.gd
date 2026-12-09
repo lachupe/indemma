@@ -48,7 +48,7 @@ func _initialize() -> void:
 				var across: String = MapPresentation.outdoor_edge(catalogue, overlay, id, side)
 				var look: String = EdgeWays.look_on(catalogue, overlay, id, side)
 				if not across.is_empty() and look in ["growth", "rock", "log", "ground"] and id.naturalnocasecmp_to(across) < 0:
-					var name: String = EdgeRules.door_called(catalogue, overlay, id, side, entry)
+					var name: String = DoorLook.door_called(catalogue, overlay, id, side, entry)
 					var cover: String = EdgeRules.cover_of(look, name)
 					var bucket: String = "%s/%s" % [look, cover if not cover.is_empty() else "leaf"]
 					hidden[bucket] = int(hidden.get(bucket, 0)) + 1
@@ -68,7 +68,7 @@ func _initialize() -> void:
 			var accent: String = EdgeRules.accent_at(catalogue, overlay, id, side, kind, place, false, edge_key(layout, id, side), beside)
 			if accent == "hedge" and (terrain == "BRUSH" or str(MapPresentation.side_style(catalogue, overlay, id, side, beside, kind).get("kind", "")) in EdgeRules.GROWTH_STYLES):
 				accent = "growth"
-			var opening: String = BarrierOpening.opening_at(catalogue, overlay, id, side, accent, terrain)
+			var opening: String = BorderFacts.opening(catalogue, overlay, id, side, accent, EdgeWays.owner_for(catalogue, overlay).door_class_of(id, side))
 			sides += 1
 			var row: String = accent if not accent.is_empty() else "(none)"
 			if not table.has(row):

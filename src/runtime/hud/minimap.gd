@@ -130,26 +130,6 @@ const GUILD_FLAGS: PackedStringArray = ["GUILD", "MAGE_GUILD", "CLERIC_GUILD", "
 ## MMapper's main level, drawn dimmed behind any other, and how dimmed: its colours darkened and
 ## let through a little to the dark ground under them, so the level in sight reads first.
 const MAIN_LEVEL: int = 0
-# The colours below are the palette's default palette ("claude", data/ui/themes/claude.json): what is drawn reads the live
-# palette through ink() (bind_palette()), and a palette change drops every cached tile of both sizes. The constants
-# stay as the default's names for the tests and for code outside a running Hud.
-const BEHIND := Color(0.62, 0.62, 0.62, 0.8)
-const ROAD := Color(0.722, 0.616, 0.424)
-## The letters for shops and guilds, over a dark rim, as the dots they replaced were coloured.
-const SHOP := Color(0.839, 0.682, 0.361)
-const GUILD := Color(0.561, 0.651, 0.769)
-## The spaces' names: a pale ink over a dark rim, so that they read on any square and on none.
-const NAME := Color(0.937, 0.898, 0.800, 0.95)
-const RIM := Color(0.0, 0.0, 0.0, 0.85)
-const BODY := Color(0.965, 0.937, 0.863)
-const GHOST := Color(0.659, 0.784, 0.816)
-## Walls and doors are dark ink on the lightened squares, as on a paper map. The squares touch,
-## so a wall is the only strong line between two rooms; where a way is open there is just a
-## faint seam, enough to count the rooms by.
-const WALL := Color(0.11, 0.09, 0.07, 0.92)
-const SEAM := Color(0.0, 0.0, 0.0, 0.22)
-## A muted rust for one-way exits: set apart from roads and walls, never a warning red.
-const ONE_WAY := Color(0.753, 0.478, 0.353)
 ## The mapper's text classes written in the corner; opened up, every class is.
 const CORNER_MARK_CLASSES: PackedStringArray = ["PLACE", "LOCALITY", "RIVER", "ROAD"]
 ## The least square side, in pixels, a class of text is written from (thinned by zoom as PlaceLabels' tiers are).
@@ -163,16 +143,6 @@ const MARK_TOKENS: Dictionary[String, StringName] = {"HERB": &"map_mark_herb", "
 	"OBJECT": &"map_mark_object", "COMMENT": &"map_mark_comment", "RIVER": &"map_water", "ROAD": &"map_road"}
 ## How opaque a mark's ground and a mapper's line are (MMapper: 0.55).
 const MARK_ALPHA: float = 0.55
-## Water in blues of its own, by its terrain, rather than its ground's colour lightened as the land's
-## is: the 3D ground lays water in the land's muted grey-green, and a region lays its own ground over
-## it, so that a river read as a field a shade darker, and in Mirkwood as the wood. Deep water is a
-## steel blue darker than the land, the way under it darker still, the shallows paler and greener,
-## and rapids paler and bluer.
-const WATERS: Dictionary = {
-	"WATER": Color(0.290, 0.416, 0.522), "SHALLOW": Color(0.435, 0.561, 0.592),
-	"RAPIDS": Color(0.416, 0.518, 0.627), "UNDERWATER": Color(0.204, 0.286, 0.373),
-}
-
 ## The water terrains' palette tokens.
 const WATER_TOKENS: Dictionary[String, StringName] = {
 	"WATER": &"map_water", "SHALLOW": &"map_shallow", "RAPIDS": &"map_rapids", "UNDERWATER": &"map_underwater",
@@ -494,7 +464,7 @@ func reveal(ids: Array[String]) -> void:
 			continue
 		var cell: Vector3i = source.cell(id)
 		var near: Array[Vector3i] = [cell]
-		for offset: Vector3i in MapPresentation.OFFSETS:
+		for offset: Vector3i in BakedRooms.OFFSETS:
 			near.append(cell + offset)
 		for place: Vector3i in near:
 			for other: String in source.rooms_at(place):
@@ -940,7 +910,7 @@ func look(id: String) -> Dictionary:
 	var terrain: String = source.field(id, "terrain", "FIELD")
 	var colour: Color = source.ground_colour(id, str(MapRoomView.COLORS.get(terrain, "73796c")))
 	var roads: Array[bool] = []
-	for side: String in MapPresentation.SIDES:
+	for side: String in BakedRooms.SIDES:
 		roads.append(source.road(id, side))
 	var flags: Array = source.flags(id, "mobflag")
 	var record: Dictionary = {
@@ -953,8 +923,8 @@ func look(id: String) -> Dictionary:
 		"edges": edges(id),
 		"one_way": one_ways(id),
 		"links": source.links(id),
-		"up": MapPresentation.visible_exit(source.exits_of(id).get("up", {})),
-		"down": MapPresentation.visible_exit(source.exits_of(id).get("down", {})),
+		"up": source.exit_shown(id, "up"),
+		"down": source.exit_shown(id, "down"),
 	}
 	for link: Dictionary in record["links"]:
 		if not _lines_into.has(link["to"]):
@@ -974,29 +944,25 @@ func edges(id: String) -> Array[int]:
 	var exits: Dictionary = source.exits_of(id)
 	var cell: Vector3i = source.cell(id)
 	for side: int in range(4):
-		var entry: Dictionary = exits.get(MapPresentation.SIDES[side], {})
-		if source.secret_unknown(id, MapPresentation.SIDES[side]):
+		var entry: Dictionary = exits.get(BakedRooms.SIDES[side], {})
+		if source.way_unknown(id, BakedRooms.SIDES[side]):
 			result.append(EDGE_WALL)
 			continue
-		var open: bool = MapPresentation.visible_exit(entry)
+		var open: bool = source.exit_shown(id, BakedRooms.SIDES[side])
 		var door: bool = open and "DOOR" in entry.get("flags", [])
-		var back: String = MapPresentation.SIDES[(side + 2) % 4]
-		for neighbour: String in source.rooms_at(cell + MapPresentation.OFFSETS[side]):
+		var back: String = BakedRooms.SIDES[(side + 2) % 4]
+		for neighbour: String in source.rooms_at(cell + BakedRooms.OFFSETS[side]):
 			if not shows(neighbour): continue
 			var other: Dictionary = source.exits_of(neighbour).get(back, {})
-			if MapPresentation.visible_exit(other) and id in other.get("outgoing", []):
+			if source.exit_shown(neighbour, back) and id in other.get("outgoing", []):
 				open = true
 				door = door or "DOOR" in other.get("flags", [])
 		result.append(EDGE_DOOR if door else (EDGE_OPEN if open else EDGE_WALL))
 	return result
 
-## Which of a room's four sides are one-way exits: an exit whose destination has no exit back. Where
-## the map gives an exit several rooms, the one a step takes (MapPresentation.step_target()): a stray
-## destination beside the true one does not make the exit one way. None on a way that leads at random or by MUME's
-## own rule, and none in a maze's room (MapPresentation.says_one_way(), as the warnings on the floor).
 func one_ways(id: String) -> Array[bool]:
 	var result: Array[bool] = []
-	for side: String in MapPresentation.SIDES:
+	for side: String in BakedRooms.SIDES:
 		var taken: String = source.step_target(id, side)
 		result.append(not taken.is_empty() and source.one_way(id, side, taken))
 	return result
@@ -1010,7 +976,7 @@ func room_strokes(record: Dictionary, cell: Vector3i, half: Vector2, step: float
 	var sides: Array = record["edges"]
 	var one_way: Array = record["one_way"]
 	for side: int in range(4):
-		var towards: Vector3i = MapPresentation.OFFSETS[side]
+		var towards: Vector3i = BakedRooms.OFFSETS[side]
 		var out := Vector2(towards.x, -towards.y)
 		var across := Vector2(-out.y, out.x)
 		var edge: Vector2 = half + out * step * 0.5
@@ -1040,7 +1006,7 @@ static func link_end(side: String, half: Vector2, step: float) -> Array:
 	if side == "up" or side == "down":
 		var at: Vector2 = sign_centre(side, half, step)
 		return [at, (at - half).normalized()]
-	var towards: Vector3i = MapPresentation.OFFSETS[MapPresentation.SIDES.find(side)]
+	var towards: Vector3i = BakedRooms.OFFSETS[BakedRooms.SIDES.find(side)]
 	var out := Vector2(towards.x, -towards.y)
 	return [half + out * step * 0.5, out]
 
@@ -1162,7 +1128,7 @@ func draw_tile(canvas: CanvasItem, place: Vector3i, lines: bool, step: float) ->
 			for side: int in range(4):
 				if not roads[side]:
 					continue
-				var towards: Vector3i = MapPresentation.OFFSETS[side]
+				var towards: Vector3i = BakedRooms.OFFSETS[side]
 				canvas.draw_line(half, half + Vector2(towards.x, -towards.y) * step * 0.5, ink(&"map_road"), maxf(1.0, step * 0.22))
 	if not lines:
 		return
@@ -1283,7 +1249,6 @@ const GROUP_RIM := Color(0.0, 0.0, 0.0, 0.9)
 ## ring in the title colour this far outside it.
 const GROUP_LEADER: float = 1.25
 const GROUP_LEADER_RING: float = 2.5
-const GROUP_LEADER_COLOUR := Color(0.878, 0.788, 0.541, 0.95)
 
 ## Marks the group: `members` as GroupState.map_marks() gives them, `own` MUME's id of the player's room. Whether
 ## anything changed; the same list again draws nothing.

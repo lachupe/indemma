@@ -1,97 +1,14 @@
-# ticket: FIX.2
 extends SceneTree
 
-# A headless timing probe of the game's own load and walk (TODO FIX.2, docs/current/world-streaming.md, "How to verify").
-# It prints one `PERF key=value` line per measure, so runs on different commits can be put side by side:
-#
-#   ./run.sh --headless --script tools/perf_probe.gd -- --map=$(tools/store_paths.py map) \
-#       [--room=117089] [--steps=40] [--layout-only] [--overlay=PATH] [--limit=600] \
-#       [--enter=117184,116702,117184] [--storey] [--reveal=<id>,...] [--look=<id>] [--reload-overlay] [--adopt-overlay] [--fps=60] [--load]
-#
-# --room is a local room id (the XML's id=), or mume:<server id>; the default is 117089, the Old East Road
-# in Bree. --layout-only reads and lays out the map (the loader thread's work) and stops there. Otherwise
-# the probe opens the game's scene (scenes/world.tscn, nothing saved), hands the laid-out map to
-# MapExplorer.finish_load() as the loader thread would, and then:
-#   - streams the first window in, frame by frame, as the game does (MapWindow._process, timed here), and
-#     goes on until nothing is being built at all, the surround and the distant map included
-#     (loaded_to_settled_ms, from the start of finish_load());
-#   - counts what the window holds: rooms, nodes, MeshInstances, visible surfaces (a surface is one draw in
-#     each pass it is drawn in) and distinct materials, and the instance surround's faces (TODO 1.16);
-#   - takes the steps --enter names, one leg each (leg1_*, leg2_*, ...), with the game's own frames running:
-#     the step itself (MapExplorer.request_room()) and every frame after it until the window has settled
-#     -- the step's own frame, the worst, the frames over 50 and 100 ms, the wall time to settled, and off
-#     screen the renderer's time and the shaders and pipelines cached in user:// meanwhile. A room of
-#     an instance from its door room is an entry, the door room again the way out, the room again a
-#     re-entry: Dim Cave is --room=116702 --enter=117184,116702,117184, Bag End --room=2450
-#     --enter=2447,2450,2447, the Troll Hole --room=7562 --enter=7593,7562,7593;
-#   - with --load, the map is laid out by the game's own load instead (MapExplorer.begin_load(), its loader
-#     thread, its frames going on meanwhile): the load's frames (load_frame_ms_*) and the whole frame finish_load()
-#     runs in (finish_frame_ms: off screen its drawing too, the first view's shader programs built) are timed;
-#   - with --storey, a step up or down between storeys of the world near the start room and back, twice
-#     (storey1_* to storey4_*, found by the exits; the review's pair was 1378 and 1379: --room=1378 --storey);
-#   - with --reveal=<id>[,<id>...], Discovery mode switched on with every room known but those, each of them then
-#     discovered, and the mode switched off (discovery_legs(): toggle_on_*, reveal1_*, ..., toggle_off_*);
-#   - with --look=<id> as well, before the reveals: the body put in that room, MUME's word taken for it, and the view
-#     turned into the character's eyes, round in them and back, twice (look_legs(): look_at_*, look_on1_*, look_turn1_*,
-#     look_off1_*, ...), so that the rooms the eyes see not discovered (DiscoveryPolicy.seen) come and go; a room of
-#     --reveal beside it is one;
-#   - with --reload-overlay, the overlay file read and the map laid out again as the watch does for a change on disk
-#     (MapExplorer.take_overlay_laid_out(), reload_*; nothing is written);
-#   - with --adopt-overlay, the overlay file read and taken up in place of the one in use as loading an overlay from
-#     the menu does (OverlayDocument.adopt_overlay(), adopt_*; nothing is written);
-#   - every leg counts what the land's ground was made again by: <tag>mask_builds, level0_builds,
-#     paint_offsets_calls, mask_updates, base_ms, mask_ms, and the rooms seen from the eyes taken into the land's
-#     detail, sight_updates and sight_ms (ground_counters()); and what the textures kept take (step 4): upload_ms,
-#     mip_jobs, mip_whole_jobs, mip_ms (on the workers), mask_uploads, takeup_ms, grounds_uploads, grounds_whole,
-#     images_made, textures_made, and mask_frame_most_ms, the most main-thread time one frame of the leg gave the mask
-#     (but for a base worked out whole, which base_ms and mask_builds count);
-#   - walks --steps real exits from the start room (MapExplorer.request_room(), the explorer's step),
-#     preferring rooms not yet walked and going on straight where it can, and after each step streams
-#     until the window has caught up;
-#   - times idle frames and reports memory.
-#
-# Everything the loader thread does is done here on the main thread, stage by stage and in the same order
-# as MapExplorer.begin_load() (keep the two in step), so each stage has its own time. space_rules_ms is
-# a cache read (tens of ms) or a run (4-5 s) depending on user://cache/spaces. Headless Godot sleeps 6.9 ms
-# every frame; the probe switches that off, so frame times are work. They are lower bounds: there is no
-# renderer. The machine is usually shared, so compare counts first and times as medians of several runs.
-#
-# Off screen, the same probe also counts what is drawn (render_*: frame time, the renderer's CPU and GPU
-# time, draw calls, primitives), in a virtual display and never on the user's screen:
-#
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
-#       --script tools/perf_probe.gd -- --map=$(tools/store_paths.py map) --steps=0
-#
-# That is the project's renderer, Forward+ on Vulkan (rendering_method and rendering_driver are printed first);
-# `--rendering-method gl_compatibility --rendering-driver opengl3` before --script measures Compatibility, which
-# the OpenGL fallback and the web export run. Draws and primitives are exact. Which GPU draws depends on the
-# machine: on the user's, xvfb-run renders on the NVIDIA card (the log's first lines name the adapter), so the
-# times are the GPU's. Under Compatibility, Mesa's llvmpipe, a software renderer whose times are only a ratio
-# between runs, is had with __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_ALWAYS_SOFTWARE=1
-# __EGL_VENDOR_LIBRARY_FILENAMES naming Mesa's EGL vendor file (its Vulkan counterpart, lavapipe,
-# is not installed on the user's machine). What the renderer compiles is cached in user://: shader_cache (a
-# folder per shader, the compiled variants in it, both renderers) and, on Vulkan, vulkan/pipelines.* (the
-# pipeline cache, one file per GPU that grows); shader_cache() counts both, at the start and end of the run
-# (cache_start_*, cache_end_*) and per leg. For a cold start point XDG_DATA_HOME at a throwaway folder (and
-# copy cache/spaces into it, or the space rules run again), never empty the user's own.
-#
-# A throwaway copy of the game with Time.get_ticks_usec() accumulators round chosen calls, kept in Engine
-# meta as "pf_<name>" (microseconds) and "pn_<name>" (calls), has them printed as `PERF prof_*` after the
-# load, the first window and the walk (profile()). Nothing in src/ keeps such timers.
-#
-# The probe runs on older commits too (FIX.2's bisect copies it into worktrees of them): what a commit has
-# not got is read with get() and has_method(), and a measure it cannot take prints `PERF key=n/a`.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
+const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 
 var app: Node
-## When the distant map's level the load starts on was there, from the start of finish_load() (see distant_check()).
 var distant_ready_ms: float = -1.0
-## How long the frame the view opened in took (finish_load()'s own time where the probe calls it itself).
 var _view_opened_ms: float = -1.0
 var _finish_started: int = 0
 var _probe_started: int = 0
@@ -108,7 +25,6 @@ func perf(key: String, value: Variant) -> void:
 func ms_since(started_usec: int) -> float:
 	return (Time.get_ticks_usec() - started_usec) / 1000.0
 
-## The median, 90th percentile and largest of `values`, as three PERF lines under `key`.
 func spread(key: String, values: Array[float]) -> void:
 	if values.is_empty():
 		for part: String in ["median", "p90", "max"]:
@@ -131,16 +47,11 @@ func run() -> void:
 	create_timer(limit).timeout.connect(func() -> void:
 		push_error("perf_probe: out of time after %.0f s" % limit)
 		quit(2))
-	# No 6.9 ms sleep per frame (headless can draw no window, so Godot sleeps as in low-processor mode).
 	OS.low_processor_usage_mode_sleep_usec = 0
-	# --fps paces the frames as a display would (Engine.max_fps): frames of less work then take that long all the
-	# same, so the times from loaded to settled and to the distant map are the ones seen; without it frames follow
-	# one another at once and those times are the work alone.
 	Engine.max_fps = int(HeadlessWorld.argument("fps", "0"))
 	perf("fps_cap", Engine.max_fps)
 	perf("load_average", HeadlessWorld.load_average())
 	perf("processors", OS.get_processor_count())
-	# Headless reports the project's method and driver though the dummy renderer draws nothing.
 	perf("rendering_method", RenderingServer.get_current_rendering_method())
 	perf("rendering_driver", RenderingServer.get_current_rendering_driver_name())
 	perf("adapter", RenderingServer.get_video_adapter_name().replace(" ", "_"))
@@ -150,7 +61,6 @@ func run() -> void:
 		quit(1)
 		return
 	var overlay_path: String = HeadlessWorld.project_path(HeadlessWorld.argument("overlay", OverlaySchema.GAME_OVERLAY))
-	# --load: the game's own load, on its loader thread (MapExplorer.begin_load()), with its frames running.
 	if HeadlessWorld.flag("load"):
 		quit(0 if await play({"map_path": map_path, "overlay_path": overlay_path}) else 1)
 		return
@@ -165,7 +75,6 @@ func run() -> void:
 		return
 	quit(0 if await play(result) else 1)
 
-## The loader thread's work (MapExplorer.begin_load()), stage by stage, each timed.
 func lay_out(path: String, visual_path: String) -> Dictionary:
 	var total: int = Time.get_ticks_usec()
 	var started: int = Time.get_ticks_usec()
@@ -177,14 +86,13 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	started = Time.get_ticks_usec()
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items
-	if not OverlayIO.load_files(visuals, OverlayIO.stack(visual_path), map_data, not visual_path.is_empty()):
+	if not OverlayMerge.load_files(visuals, OverlayMerge.stack(visual_path), map_data, not visual_path.is_empty()):
 		return {"error": visuals.error}
 	perf("overlay_ms", ms_since(started))
 	started = Time.get_ticks_usec()
 	var surface := WorldSurfaceScript.new()
 	if not surface.load_file():
 		push_warning(surface.error)
-	# The bridges drawn in their river's own cell, as begin_load() finds them before the land is read.
 	map_data.layout.set_bridges(LayoutLand.bridges_among(map_data, visuals))
 	map_data.layout.set_decks(LayoutLand.find_decks(map_data.layout, map_data, visuals))
 	if surface.loaded and surface.fits(map_data):
@@ -194,26 +102,23 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	var rules: SpaceRules = SpaceRulesLoad.derive(map_data, visuals)
 	perf("space_rules_ms", ms_since(started))
 	started = Time.get_ticks_usec()
-	map_data.layout.apply_spaces(visuals.spaces(), rules, visuals.room_positions())
+	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, OverlayPositions.room_positions(visuals))
 	perf("apply_spaces_ms", ms_since(started))
 	started = Time.get_ticks_usec()
-	GroundHeight.write_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
+	GroundChoice.write_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
 	perf("elevation_ms", ms_since(started))
 	started = Time.get_ticks_usec()
 	WaterFlow.field(map_data)
 	perf("water_ms", ms_since(started))
 	started = Time.get_ticks_usec()
 	var stale: Dictionary = visuals.check_edits(map_data)
-	var dead: Array[Dictionary] = visuals.dead_positions(map_data.layout)
+	var dead: Array[Dictionary] = OverlayPositions.dead_positions(visuals, map_data.layout)
 	perf("checks_ms", ms_since(started))
 	perf("layout_total_ms", ms_since(total))
 	return {"catalogue": map_data, "overlay": visuals, "map_path": path, "overlay_path": visual_path, "stale": stale,
 		"dead_positions": dead, "surface": surface}
 
-## The game's scene given the laid-out map, its first window streamed in, a walk and idle frames.
-## false where the map never loaded (an error said why).
 func play(result: Dictionary) -> bool:
-	# --size=window keeps the window's own size (tools/headless_gpu_run.sh's headless output), else 1280x800.
 	if HeadlessWorld.argument("size", "1280x800") != "window":
 		root.size = Vector2i(1280, 800)
 	perf("window_size", "%dx%d" % [DisplayServer.window_get_size().x, DisplayServer.window_get_size().y])
@@ -236,13 +141,9 @@ func play(result: Dictionary) -> bool:
 		app.startup_watch.finish_load(result)
 		perf("finish_load_ms", ms_since(started))
 	else:
-		# The loader thread lays the map out while the frames go on; finish_load() runs in the frame that sees it
-		# done, which is timed whole (its script and, off screen, its drawing: the first view's programs built).
 		app.startup_watch.begin_load(result["map_path"], result["overlay_path"])
 		var loading: Array[float] = []
 		var finish_frame: float = 0.0
-		# Until it is loaded: the watchdog (--limit) ends a load that never does. A cap of 20000 frames ended one of
-		# 19 s off screen (frames of 0.7 ms) and the probe read the map it had not got ("rooms" on Nil, 2026-11-27).
 		while app.get("loading") == true:
 			var at: int = Time.get_ticks_usec()
 			await process_frame
@@ -269,7 +170,6 @@ func play(result: Dictionary) -> bool:
 	if _view_opened_ms < 0.0:
 		_view_opened_ms = ms_since(started)
 	distant_check(app.get("window"))
-	# The ground's work on the main thread in the frame the view opened in, and counted afresh from here.
 	ground_meter(app.get("window"), "finish_")
 	profile("finish_")
 	var start: String = str(app.get("body_view").current)
@@ -278,9 +178,8 @@ func play(result: Dictionary) -> bool:
 	var window: Node = app.get("window")
 	var frame: String = str(window.get("active_frame"))
 	perf("start_frame", "world" if frame.is_empty() else frame)
-	window.set_process(false) # Its streaming is driven and timed below.
+	window.set_process(false)
 	var built_before: int = int(window.get("created_count"))
-	# Each frame's whole time too: off screen the renderer's, shader programs built included.
 	var first_work: Array[float] = []
 	var first_frames: Array[float] = []
 	var first: Dictionary = await stream(window, 2000, first_work, first_frames)
@@ -292,8 +191,6 @@ func play(result: Dictionary) -> bool:
 	perf("first_window_built", built)
 	perf("room_build_avg_ms", first["work"] / maxf(1.0, built))
 	perf("first_window_total_ms", ms_since(started))
-	# And until nothing is being made at all: the surround's mesh and the distant map, where they are made on a
-	# worker or over frames.
 	var waited: int = 0
 	while busy(window) and waited < 2000:
 		window.call("_process", 0.016)
@@ -302,7 +199,6 @@ func play(result: Dictionary) -> bool:
 		distant_check(window)
 	perf("loaded_to_settled_ms", ms_since(started))
 	perf("distant_ready_ms", distant_ready_ms if distant_ready_ms >= 0.0 else "n/a")
-	# From the end of the frame the view opened in (finish_load()'s), which distant_ready_ms holds whole.
 	perf("distant_after_view_ms", maxf(distant_ready_ms - _view_opened_ms, 0.0) if distant_ready_ms >= 0.0 else "n/a")
 	ground_meter(window, "open_")
 	ground_made(window)
@@ -310,13 +206,11 @@ func play(result: Dictionary) -> bool:
 	count(window, app)
 	memory("window")
 	await rendered("start_")
-	# The same view without the instance surround, where one is shown: what it adds to draws and primitives.
 	var around: Variant = window.get("surround")
 	if around is Node3D and (around as Node3D).visible:
 		(around as Node3D).visible = false
 		await rendered("nosurround_")
 		(around as Node3D).visible = true
-	# The legs run as the game runs: the window streams in its own frames.
 	window.set_process(true)
 	var legs: PackedStringArray = HeadlessWorld.argument("enter", "").split(",", false)
 	for index: int in range(legs.size()):
@@ -332,28 +226,6 @@ func play(result: Dictionary) -> bool:
 	var reveals: PackedStringArray = HeadlessWorld.argument("reveal", "").split(",", false)
 	if not reveals.is_empty():
 		await discovery_legs(reveals, window, catalogue)
-	if HeadlessWorld.flag("reload-overlay"):
-		var reload: Callable = func() -> bool:
-			if app.get("document") == null:
-				return false
-			app.document.take_overlay_laid_out()
-			return true
-		# The map is laid out again on a thread meanwhile, for seconds: up to 20,000 frames.
-		await leg("reload_", "", window, catalogue, reload, 20000)
-	if HeadlessWorld.flag("adopt-overlay"):
-		# The overlay file read here and taken up in place of the one in use, as loading an overlay from the menu does
-		# (OverlayDocument.adopt_overlay(), adopt_*): the call itself is adopt_request_ms, its frames after it the leg's.
-		# The file is read before the leg's clock starts, as the menu's load reads it before it adopts.
-		var explorer: MapExplorer = app as MapExplorer
-		var candidate := MapOverlay.new()
-		candidate.seeding = RoomSeeding.seeded_items
-		var read: bool = explorer != null and OverlayIO.load_files(candidate, OverlayIO.stack(explorer.overlay_path), catalogue)
-		var adopt: Callable = func() -> bool:
-			if not read:
-				return false
-			explorer.document.adopt_overlay(candidate)
-			return true
-		await leg("adopt_", "", window, catalogue, adopt, 20000)
 	window.set_process(false)
 	await walk(catalogue, window, int(HeadlessWorld.argument("steps", "40")))
 	profile("walk_")
@@ -369,9 +241,6 @@ func play(result: Dictionary) -> bool:
 	cache_report("cache_end_")
 	return true
 
-## The main thread's time for the ground's work (GroundModel.FrameMeter, docs/current/world-streaming.md, "Level 0 residency") since the
-## meter was last started over, as <tag>level0_main_ms (the sum), <tag>level0_frame_most_ms (the most in one frame) and
-## <tag>level0_frames_over_25 (how many frames gave it more than 25 ms); then started over. n/a on a commit without it.
 func ground_meter(window: Node, tag: String) -> void:
 	var horizon: Variant = window.get("horizon") if window != null else null
 	var meter: Variant = (horizon as Node).get("meter") if horizon is Node else null
@@ -384,10 +253,6 @@ func ground_meter(window: Node, tag: String) -> void:
 	perf(tag + "level0_frames_over_25", int((meter as RefCounted).get("over")))
 	(meter as RefCounted).call("reset")
 
-## How the ground floor was made (step 7): level0_batches (made from the load's table on a worker), batch_worker_ms and
-## batch_take_ms (the worker's time and the take-up's), tables_refused, and of the land's base mask_builds (worked out
-## on the main thread), base_jobs, base_takeups, base_jobs_stale, base_waits (a job waited for on the main thread),
-## base_worker_ms, base_takeup_ms and base_input_ms.
 func ground_made(window: Node) -> void:
 	var horizon: Variant = window.get("horizon")
 	if not horizon is Node or (horizon as Node).get("level0_batches") == null:
@@ -395,7 +260,6 @@ func ground_made(window: Node) -> void:
 		return
 	perf("level0_batches", (horizon as Node).get("level0_batches"))
 	perf("level0_builds", (horizon as Node).get("level0_builds"))
-	perf("tables_refused", (horizon as Node).get("tables_refused"))
 	perf("batch_worker_ms", int((horizon as Node).get("last_batch_us")) / 1000.0)
 	perf("batch_take_ms", int((horizon as Node).get("last_take_us")) / 1000.0)
 	var terrain: Variant = app.get("world_terrain")
@@ -405,8 +269,6 @@ func ground_made(window: Node) -> void:
 	for key: String in ["base_worker_ms", "base_takeup_ms", "base_input_ms"]:
 		perf(key, float(stats.get(key, 0.0)))
 
-## Notes when the distant map's level drawn is there: at once where it is built in finish_load(), a few frames on
-## where it is made over frames (MapHorizon.building).
 func distant_check(window: Node) -> void:
 	if distant_ready_ms >= 0.0 or _finish_started == 0:
 		return
@@ -414,12 +276,7 @@ func distant_check(window: Node) -> void:
 	if horizon is Node and (horizon as Node).get("building") != true:
 		distant_ready_ms = ms_since(_finish_started)
 
-## Whether the window is still at work: rooms waiting to be built or freed, the surround's mesh or the distant
-## map being made (on a commit that has them).
 func busy(window: Node) -> bool:
-	# The overlay laid out again on its thread (--reload-overlay), taken up in the frame it is done.
-	if app != null and app.document.overlay_worker != null:
-		return true
 	if not (window.get("pending") as Array).is_empty() or not (window.get("retiring") as Array).is_empty():
 		return true
 	for part: String in ["surround", "horizon"]:
@@ -428,27 +285,13 @@ func busy(window: Node) -> bool:
 			return true
 	return false
 
-## One leg of --enter or --storey: a step to `target` (MapExplorer.request_room(), a walk where the rooms
-## join and a relocation where they do not) and the game's frames after it until the window has settled
-## (busy()) and 30 more, or `most` (1500). The step's own frame is the step and the frame after it, as in the game,
-## where the step is taken inside a frame. Off screen each frame's time is the renderer's too, and the
-## shaders and pipelines the leg cached are counted (shader_cache(), <tag><key>_added).
-##
-## `action`, where given, is what the leg does instead of the step (--reveal's discovery, the mode switched,
-## --reload-overlay), and says whether it did anything. Every leg also counts what the land's ground was made again
-## by (ground_counters()): <tag>mask_builds (the land's mask worked out over the whole level), <tag>level0_builds (the
-## distant map's level 0 made again), <tag>paint_offsets_calls, <tag>mask_updates, and <tag>base_ms and <tag>mask_ms,
-## the time the mask's base took to keep up and the whole of the mask's updates, summed over the leg.
 func leg(tag: String, target: String, window: Node, catalogue: MapCatalogue, action: Callable = Callable(),
 		most: int = 1500) -> void:
-	# As a player standing a moment: what the window makes ahead in its idle frames (MapHorizon.making_any(), the
-	# world's ground floor made while the body is elsewhere) is let finish first, up to 1,200 frames.
 	var ahead: int = 0
 	var horizon: Variant = window.get("horizon")
 	while ahead < 1200 and horizon is Node and (horizon as Node).has_method("making_any") and bool((horizon as Node).call("making_any")):
 		await process_frame
 		ahead += 1
-	# And the ground floor's mask worked out ahead once that is made (WorldTerrain.prepare_base(), the frame after).
 	var ahead_terrain: Variant = app.get("world_terrain")
 	while ahead < 1200 and ahead_terrain is Node and (ahead_terrain as Node).has_method("progress") \
 			and ((ahead_terrain as Node).call("progress") as Vector2i).y > 0:
@@ -466,12 +309,10 @@ func leg(tag: String, target: String, window: Node, catalogue: MapCatalogue, act
 	if drawn:
 		RenderingServer.viewport_set_measure_render_time(viewport, true)
 	var counted: Dictionary = ground_counters(window)
-	# The most main-thread time a frame of the leg gave the mask (WorldTerrain's mask_frame_most_us, step 4), from here.
 	var terrain_node: Variant = app.get("world_terrain")
 	var framed: bool = terrain_node is Node and (terrain_node as Node).has_method("request_mipmaps")
 	if framed:
 		((terrain_node as Node).get("stats") as Dictionary)["mask_frame_most_us"] = 0
-	# The ground's main-thread work counted over the leg (ground_meter()), from here.
 	var meter_horizon: Variant = window.get("horizon")
 	var leg_meter: Variant = (meter_horizon as Node).get("meter") if meter_horizon is Node else null
 	if leg_meter is RefCounted:
@@ -481,7 +322,6 @@ func leg(tag: String, target: String, window: Node, catalogue: MapCatalogue, act
 	var step_ms: float = ms_since(at)
 	var frame_after: String = str(window.get("active_frame"))
 	var storey_after: int = layout.storey_of(target) if layout.has_method("storey_of") and catalogue.rooms.has(target) else 0
-	# Into an instance, out of one to the world, from one to another, up or down a storey of one frame, or a step.
 	var kind: String = "step"
 	if frame_after != frame_before:
 		if frame_after.is_empty():
@@ -501,8 +341,6 @@ func leg(tag: String, target: String, window: Node, catalogue: MapCatalogue, act
 	var render_cpu: Array[float] = []
 	var render_gpu: Array[float] = []
 	var settled_ms: float = -1.0
-	# The first view: every room the window held within its old reach (`radius` cells, before the whole storey of an
-	# instance was built, MapWindow.storey_reach()) round the room arrived in is built and shown (near_ms, near_frames).
 	var near: Array = []
 	if window.has_method("window_rooms") and catalogue.rooms.has(target):
 		for room: String in window.call("window_rooms", target, float(int(window.get("radius"))) * Grid.SIZE):
@@ -572,7 +410,6 @@ func leg(tag: String, target: String, window: Node, catalogue: MapCatalogue, act
 			perf(tag + name, (int(counted_after[key]) - int(counted[key])) / 1000.0)
 		else:
 			perf(tag + name, int(counted_after[key]) - int(counted[key]))
-	# Where the mask was worked out whole in the leg, how long its rooms and its footprints took, the last time.
 	var builds_before: Variant = counted["mask_builds"]
 	var builds_after: Variant = counted_after["mask_builds"]
 	if builds_before != null and builds_after != null and int(builds_after) > int(builds_before):
@@ -586,9 +423,6 @@ func leg(tag: String, target: String, window: Node, catalogue: MapCatalogue, act
 		for key: String in cache_after:
 			perf(tag + key + "_added", cache_after[key] - cache_before[key])
 
-## The counters of what the land's ground was made again by, as they stand: WorldTerrain.stats (mask_builds,
-## paint_offsets_calls, offsets_worked_out, mask_updates, base_us, mask_us) and MapHorizon.level0_builds; null for one a
-## commit has not got.
 func ground_counters(window: Node) -> Dictionary:
 	var result: Dictionary = {}
 	var terrain: Variant = app.get("world_terrain")
@@ -596,18 +430,12 @@ func ground_counters(window: Node) -> Dictionary:
 	var stats: Dictionary = (terrain as Node).get("stats") if counting else {}
 	for key: String in ["mask_builds", "paint_offsets_calls", "offsets_worked_out", "mask_updates", "base_us", "mask_us"]:
 		result[key] = int(stats.get(key, 0)) if counting else null
-	# The base worked out on a worker and taken up (step 7): asked for, taken up, let wait while the one kept is drawn.
 	var worked: bool = counting and (terrain as Node).has_method("request_base")
 	for key: String in ["base_jobs", "base_takeups", "base_deferred", "base_waits"]:
 		result[key] = int(stats.get(key, 0)) if worked else null
-	# The rooms seen from the eyes kept apart from the world mask (WorldTerrain.update_sight();
-	# docs/current/world-streaming.md, "Level 0 residency"); before it they were laid into the world mask, and counted in mask_updates.
 	var sight: bool = counting and (terrain as Node).has_method("update_sight")
 	for key: String in ["sight_updates", "sight_us"]:
 		result[key] = int(stats.get(key, 0)) if sight else null
-	# The textures kept and the mask's mipmaps worked out on a worker (WorldTerrain.request_mipmaps();
-	# docs/current/world-streaming.md, "Level 0 residency"): what an update hands over and makes, and the time it takes on the main thread and on
-	# the workers.
 	var resident: bool = counting and (terrain as Node).has_method("request_mipmaps")
 	for key: String in ["upload_us", "mip_jobs", "mip_whole_jobs", "mip_us", "mask_uploads", "takeup_us", "grounds_uploads",
 			"grounds_whole", "images_made", "textures_made"]:
@@ -616,10 +444,6 @@ func ground_counters(window: Node) -> Dictionary:
 	result["level0_builds"] = (horizon as Node).get("level0_builds") if horizon is Node else null
 	return result
 
-## --reveal=<id>[,<id>...]: Discovery mode on with every room of the map known but those (a profile's knowledge made
-## here, nothing saved), the mode switched on as a leg (toggle_on_), each of those rooms then entered for the first
-## time -- discovered as a live visit discovers it (DiscoveryPolicy.visit(), MapExplorer.queue_discovery_refresh()),
-## the body left where it stands -- one leg each (reveal1_, ...), and the mode switched off again (toggle_off_).
 func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCatalogue) -> void:
 	var knowledge: Variant = app.get("knowledge")
 	if not knowledge is Node or app.get("discovery") == null:
@@ -635,7 +459,6 @@ func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCata
 	var data: Dictionary = (knowledge as Node).get("data")
 	data["rooms"] = rooms
 	perf("discovery_known", rooms.size())
-	# What reading that knowledge costs the switch, on a policy of its own (DiscoveryPolicy.configure()).
 	var reading: int = Time.get_ticks_usec()
 	DiscoveryPolicy.new().configure(catalogue, data, true)
 	perf("discovery_configure_ms", ms_since(reading))
@@ -650,7 +473,7 @@ func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCata
 	for index: int in range(reveals.size()):
 		var id: String = reveals[index].trim_prefix("local:")
 		await leg("reveal%d_" % (index + 1), id, window, catalogue, func() -> bool:
-			if not catalogue.rooms.has(id) or not catalogue.discovery.visit(id):
+			if not catalogue.rooms.has(id) or not DiscoveryPolicy.of(catalogue).visit(id):
 				return false
 			var ids: Array[String] = [id]
 			app.discovery.queue_discovery_refresh(ids)
@@ -661,18 +484,11 @@ func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCata
 		app.discovery.refresh_discovery(true)
 		return true)
 
-## As MapExplorer.toggle_discovery() says before it switches the mode (docs/current/world-streaming.md, "Level 0 residency"): the
-## land's base for the other mode may come from a worker while the one kept stays drawn.
 func defer_base() -> void:
 	var terrain: Variant = app.get("world_terrain")
 	if terrain is Node and (terrain as Node).has_method("defer_base"):
 		(terrain as Node).call("defer_base")
 
-## --look=<id>, with Discovery mode on (discovery_legs()): the body put in room <id> (look_at_) and taken for MUME's
-## (MapExplorer.body_confirmed, as a position from MMapper sets it), then twice the view turned into the character's
-## eyes (look_on1_), turned a quarter round in them (look_turn1_) and back to the map (look_off1_). The rooms the eyes
-## see that were not entered (DiscoveryPolicy.look(), <tag>seen) come with the eyes and go with them; the land gives
-## way to them. Each leg counts what the land's ground was made again by, as every leg does.
 func look_legs(look: String, window: Node, catalogue: MapCatalogue) -> void:
 	if not catalogue.rooms.has(look) or app.camera_controller == null:
 		perf("look_at_target", "n/a")
@@ -684,7 +500,7 @@ func look_legs(look: String, window: Node, catalogue: MapCatalogue) -> void:
 		await leg(tag % ["on", index + 1], "", window, catalogue, func() -> bool:
 			app.camera_controller.set_first_person(true)
 			return bool(app.get("first_person")))
-		perf(tag % ["on", index + 1] + "seen", catalogue.discovery.seen.size())
+		perf(tag % ["on", index + 1] + "seen", DiscoveryPolicy.of(catalogue).seen.size())
 		await leg(tag % ["turn", index + 1], "", window, catalogue, func() -> bool:
 			var eyes: Variant = app.get("fps")
 			if not eyes is Object:
@@ -695,13 +511,8 @@ func look_legs(look: String, window: Node, catalogue: MapCatalogue) -> void:
 		await leg(tag % ["off", index + 1], "", window, catalogue, func() -> bool:
 			app.camera_controller.set_first_person(false)
 			return not bool(app.get("first_person")))
-		perf(tag % ["off", index + 1] + "seen", catalogue.discovery.seen.size())
+		perf(tag % ["off", index + 1] + "seen", DiscoveryPolicy.of(catalogue).seen.size())
 
-## What the renderer has compiled and kept in user://: the files and folders under shader_cache (a folder per
-## shader, its variants' folders and files under it, on either renderer) and Vulkan's pipeline cache files
-## (vulkan/pipelines.*, one per GPU) with their size. The pipeline cache is written in chunks
-## (rendering/rendering_device/pipeline_cache/save_chunk_size_mb) and at exit, so a run's pipelines may show only
-## in the next run's cache_start_*.
 func shader_cache() -> Dictionary[String, int]:
 	var counts: Dictionary[String, int] = {"shader_files": 0, "shader_folders": 0, "pipeline_files": 0, "pipeline_kb": 0}
 	var folders: Array[String] = [OS.get_user_data_dir() + "/shader_cache"]
@@ -724,14 +535,11 @@ func shader_cache() -> Dictionary[String, int]:
 				counts["pipeline_kb"] += roundi(opened.get_length() / 1024.0)
 	return counts
 
-## The renderer's caches as they stand (shader_cache()), one `PERF <tag><key>` line each.
 func cache_report(tag: String) -> void:
 	var counts: Dictionary[String, int] = shader_cache()
 	for key: String in counts:
 		perf(tag + key, counts[key])
 
-## A room of the world on the start's storey with a way up or down to a room of the world on another, and that
-## room, found by the exits from `start` nearest first: [foot, head], or [] where none is within 4,000 rooms.
 func storey_pair(catalogue: MapCatalogue, start: String) -> Array:
 	var layout: MapLayout = catalogue.layout
 	if not layout.has_method("storey_of") or not catalogue.rooms.has(start):
@@ -755,8 +563,6 @@ func storey_pair(catalogue: MapCatalogue, start: String) -> Array:
 					queue.append(there)
 	return []
 
-## Runs the window's streaming (MapWindow._process()) once a frame until nothing waits to be built or
-## freed, or `most` frames: the work of the streaming alone, the frames it took and the wall time.
 func stream(window: Node, most: int, per_frame: Array[float] = [], frame_times: Array[float] = []) -> Dictionary:
 	var work: float = 0.0
 	var frames: int = 0
@@ -774,7 +580,6 @@ func stream(window: Node, most: int, per_frame: Array[float] = [], frame_times: 
 		distant_check(window)
 	return {"work": work, "frames": frames, "wall": ms_since(wall)}
 
-## Walks `steps` real exits from the room the game stands in, and times each step and its streaming.
 func walk(catalogue: MapCatalogue, window: Node, steps: int) -> void:
 	var visits: Dictionary[String, int] = {}
 	var here: String = str(app.get("body_view").current)
@@ -828,7 +633,6 @@ func walk(catalogue: MapCatalogue, window: Node, steps: int) -> void:
 	perf("walk_built", built)
 	perf("walk_build_avg_ms", stream_work / maxf(1.0, built))
 
-## The next exit to take from `here`: to a room walked least, and of those straight on where it can.
 func choose(catalogue: MapCatalogue, here: String, heading: String, visits: Dictionary[String, int]) -> Array:
 	var best: Array = []
 	var best_score: int = 1 << 30
@@ -842,7 +646,6 @@ func choose(catalogue: MapCatalogue, here: String, heading: String, visits: Dict
 				best = [direction, target]
 	return best
 
-## What the window holds and what the whole scene draws: rooms, nodes, MeshInstances and visible surfaces.
 func count(window: Node, scene: Node, tag: String = "") -> void:
 	var views: Variant = window.get("views")
 	perf("window_rooms" + tag, (views as Dictionary).size() if views is Dictionary else "n/a")
@@ -856,8 +659,6 @@ func count(window: Node, scene: Node, tag: String = "") -> void:
 		var around: Dictionary = census(surround)
 		perf("surround_nodes" + tag, around["nodes"])
 		perf("surround_surfaces" + tag, around["surfaces"])
-		# Faces of every mesh under it (the rock, the ground; since 1.16's second pass the body is a Node3D
-		# holding them, before that one MeshInstance3D), and how many of its geometry nodes cast a shadow.
 		var faces: int = 0
 		var casters: int = 0
 		var cover_faces: int = 0
@@ -899,7 +700,6 @@ func count(window: Node, scene: Node, tag: String = "") -> void:
 	perf("scene_meshes" + tag, everything["meshes"])
 	perf("scene_surfaces" + tag, everything["surfaces"])
 
-## Nodes under `node`, its MeshInstance3Ds and MultiMeshInstance3Ds, and the surfaces of those visible.
 func census(node: Node) -> Dictionary:
 	var nodes: int = 0
 	var meshes: int = 0
@@ -930,9 +730,6 @@ func census(node: Node) -> Dictionary:
 			stack.append(child)
 	return {"nodes": nodes, "meshes": meshes, "surfaces": surfaces, "materials": materials.size()}
 
-## What an instrumented build (a throwaway copy with Time.get_ticks_usec() round chosen calls, FIX.2) left
-## in Engine meta since the last call: "pf_<key>" in microseconds and "pn_<key>" calls, printed as
-## `PERF prof_<phase><key>_ms` and `_n`, then cleared. Prints nothing on a build that is not instrumented.
 func profile(phase: String) -> void:
 	for key: StringName in Engine.get_meta_list():
 		var name: String = str(key)
@@ -945,9 +742,6 @@ func profile(phase: String) -> void:
 				perf("prof_%s%s_n" % [phase, name.trim_prefix("pn_")], int(Engine.get_meta(key)))
 			Engine.remove_meta(key)
 
-## With a renderer (an off-screen run under xvfb-run, never on the user's screen), 90 frames of the view as
-## it stands: the frame's wall time, the renderer's measured CPU and GPU time, and the draw calls and primitives.
-## `PERF render_*=n/a` headless, where nothing is drawn.
 func rendered(tag: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		perf("render_%sframe_ms_median" % tag, "n/a")

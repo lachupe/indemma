@@ -1,7 +1,7 @@
 extends SceneTree
 
 # The rules' answers for a list of rooms, to set beside their readings (docs/current/map-knowledge.md, "Room readings"): per room
-# the sky (K-1..K-4, RoomSky), whether it is drawn up a tree (E-15, RoomFacts.stands_aloft) and by which branch
+# the sky (K-1..K-4, SkyRule), whether it is drawn up a tree (E-15, RoomFacts.stands_aloft) and by which branch
 # (name/words, E-2's raised tree, a climb into a tree), whether it is indoor, its raised height and the elevation
 # record's kind and origin (E-1..E-4), and the props the words earn (P-1). Read only: the shipped layers, nothing
 # written. One JSON object a line on stdout.
@@ -38,8 +38,8 @@ func _initialize() -> void:
 			print(JSON.stringify({"key": key, "error": "no such room"}))
 			continue
 		var record: Dictionary = layout.elevation_record(id)
-		print(JSON.stringify({"key": key, "map_key": SpaceNesting.key_of(layout, id), "name": str(catalogue.rooms[id]["name"]),
-			"sky": RoomSky.sky_of(catalogue, overlay, id, layout),
+		print(JSON.stringify({"key": key, "map_key": SpaceRead.key_of(layout, id), "name": str(catalogue.rooms[id]["name"]),
+			"sky": SkyRule.on(catalogue, overlay, layout).sky(id),
 			"indoor": MapPresentation.is_indoor(catalogue, overlay, id, layout),
 			"aloft": RoomFacts.stands_aloft(catalogue, overlay, id, layout),
 			"aloft_by": {"said": RoomFacts.said_up_a_tree(overlay, id), "climbed": RoomFacts.climbed_into_tree(catalogue, id)},

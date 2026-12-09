@@ -1,6 +1,5 @@
 extends WindowHook
 
-const SettledLandScript = preload("res://src/shared/map/settled_land.gd")
 
 const DETAIL: Dictionary = {
 	"near": {"band": 3, "share": 0.6, "reach": 150.0, "cap": 1500},
@@ -92,7 +91,7 @@ func shadows_now() -> String:
 	return tree_shadows if tree_shadows in GraphicsSettings.TREE_SHADOW_CHOICES else GraphicsSettings.live_tree_shadows()
 
 func refresh(window: MapWindow) -> void:
-	var policy: DiscoveryPolicy = window.catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	var layout: MapLayout = window.catalogue.layout
 	if _task >= 0 and (not threaded or WorkerThreadPool.is_task_completed(_task)):
 		WorkerThreadPool.wait_for_task_completion(_task)
@@ -237,7 +236,7 @@ func grown(touched: Dictionary[Vector2i, bool], ground: bool = true) -> void:
 static func ground_of(catalogue: MapCatalogue, made: ForestBand) -> void:
 	if catalogue == null or made == null or not catalogue.layout.has_land():
 		return
-	var settled := LayoutLand.settled_land(catalogue.layout)
+	var settled := SettledLand.of(catalogue.layout)
 	if settled != null:
 		settled.set_forest(made.cells, made.specs)
 
@@ -364,7 +363,7 @@ func pose_now(chunk: Vector2i, wanted: Dictionary, cached: bool = true) -> Dicti
 
 func chunk_job(chunk: Vector2i, wanted: Dictionary, cached: bool) -> Dictionary:
 	var layout: MapLayout = _catalogue.layout
-	var settled := LayoutLand.settled_land(layout) if layout.has_land() else null
+	var settled := SettledLand.of(layout) if layout.has_land() else null
 	var ground: GroundHeight = null
 	var classes: Image = null
 	var box: Array = [0, 0, 1]

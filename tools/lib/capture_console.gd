@@ -273,7 +273,7 @@ func _cam(args: PackedStringArray) -> String:
 			app.fps.pitch = -0.03
 			app.fps.orient()
 		"way":
-			# FEAT.499: the eyes on the room's own way up or down, aimed at its opening (RoomWays.hatch()'s centre in the way's frame, the
+			# FEAT.499: the eyes on the room's own way up or down, aimed at its opening (WayShape.hatch()'s centre in the way's frame, the
 			# outline the throat is built on; facts.json way.lid): the piece in the room, where `look` finds only FarWays' way out.
 			if args.size() < 2 or not args[1] in MapLayout.VERTICAL:
 				return "#cam way needs up or down"
@@ -647,7 +647,7 @@ func prop_of(room: String, kind: String) -> Node3D:
 				return node as Node3D
 	return null
 
-## Where the opening of the room's own way `direction` lies, in the world (FEAT.499): RoomWays.hatch()'s centre in the way's frame (the
+## Where the opening of the room's own way `direction` lies, in the world (FEAT.499): WayShape.hatch()'s centre in the way's frame (the
 ## well the way's frame stands in, as RoomExits.build_vertical_door() lays the lid); null where the room's view built no way there.
 func way_spot(room: String, direction: String) -> Variant:
 	var view: MapRoomView = app.window.view_of(room) as MapRoomView
@@ -655,7 +655,7 @@ func way_spot(room: String, direction: String) -> Variant:
 		return null
 	var frame: Node3D = view.stair_frames[direction]
 	var well: Node3D = frame.get_parent() as Node3D
-	var place: Dictionary = RoomWays.hatch(view.anchors.get("exit:" + direction, {}), direction)
+	var place: Dictionary = WayShape.hatch(view.anchors.get("exit:" + direction, {}), direction)
 	return (well if well != null else frame).global_transform * (place["center"] as Vector3)
 
 ## The node FarWays keeps for the room's way to another storey, or null.

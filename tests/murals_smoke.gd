@@ -45,7 +45,7 @@ func run() -> void:
 	check(PropWallArt.art_over_art(laid, Vector3.LEFT, {"centre": 0.0, "width": 2.0, "face": 7.48})
 		and not PropWallArt.art_over_art(laid, Vector3.LEFT, {"centre": 5.0, "width": 2.0, "face": 7.48})
 		and not PropWallArt.art_over_art(laid, Vector3.RIGHT, {"centre": 0.0, "width": 2.0, "face": 7.48}), "Art over art on one wall is left out")
-	var spec: Dictionary = RoomProps.kinds()["mural"]
+	var spec: Dictionary = PropNames.kinds()["mural"]
 	var looks: Dictionary = spec["appearances"]
 	for look: String in looks:
 		var entry: Dictionary = looks[look]
@@ -73,7 +73,7 @@ func run() -> void:
 	var catalogue := MapCatalogue.new()
 	catalogue.load_map(map_path)
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, catalogue), "The default layers load: " + overlay.error)
 	var by_look: Dictionary = {}
 	var keys: Dictionary = {}
 	for id: String in catalogue.rooms:
@@ -83,14 +83,14 @@ func run() -> void:
 		var said: String = ""
 		var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
 		for item: Dictionary in items:
-			if RoomProps.kind_of(str(item["prop"])) == "mural":
+			if PropNames.kind_of(str(item["prop"])) == "mural":
 				named = true
-				said = RoomProps.appearance_of(str(item["prop"]))
+				said = PropNames.appearance_of(str(item["prop"]))
 		# A prominent room whose words gave none takes the hand's (PropWallArt.mural_item()).
 		var hand: Dictionary = PropWallArt.mural_item(key, items)
 		if not hand.is_empty():
 			named = true
-			said = RoomProps.appearance_of(str(hand["prop"]))
+			said = PropNames.appearance_of(str(hand["prop"]))
 		if not named:
 			continue
 		var patch: Dictionary = overlay.resolve(catalogue, id)

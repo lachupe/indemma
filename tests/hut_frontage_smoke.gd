@@ -28,7 +28,7 @@ func link(map: MapCatalogue, a: String, direction: String, b: String, back: Stri
 
 func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
-	var spec: Dictionary = RoomProps.kinds().get("hut", {})
+	var spec: Dictionary = PropNames.kinds().get("hut", {})
 	check(str(spec.get("place", "")) == "wall" and float(spec.get("depth", 0.0)) > 2.0, "The hut is a wall kind that reaches into the room: %s" % str(spec))
 	check_looks(spec)
 	await check_placement(spec)
@@ -144,19 +144,19 @@ func check_real_map(map_path: String) -> void:
 		check(false, catalogue.error)
 		return
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(""), catalogue), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(""), catalogue), "The shipped layers load: " + overlay.error)
 	var hut_room := RegEx.create_from_string("(?i)^inside |\\b(huts?|hovels?|shacks?|sheds?|cabins?|cottages?|shelter|lodge)$")
 	var huts: int = 0
 	for id: String in catalogue.rooms:
 		for item: Dictionary in overlay.room_items(catalogue, id, false):
 			var name: String = str(item["prop"])
-			if RoomProps.kind_of(name) != "hut":
+			if PropNames.kind_of(name) != "hut":
 				continue
 			huts += 1
 			var region: String = overlay.region_of(catalogue, id)
 			check(not region in ["grey_havens", "rivendell", "lorien", "valinor"], "No hut in an elven region: room %s (%s)" % [id, region])
 			check(str(item.get("evidence", "")).contains("a hut beside the room"), "The hut of room %s keeps its evidence" % id)
-			for direction: String in RoomProps.side_of(name).replace("north", "north,").replace("south", "south,").split(",", false):
+			for direction: String in PropNames.side_of(name).replace("north", "north,").replace("south", "south,").split(",", false):
 				for target: Variant in catalogue.exits_of(id).get(direction, {}).get("outgoing", []):
 					check(hut_room.search(str(catalogue.field(str(target), "name", ""))) == null,
 						"The hut of room %s is not the room its %s way leads into" % [id, direction])

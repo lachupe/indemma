@@ -1,26 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# Every hand entry of the shipped overlay layers holds in the built world. One data-driven test in place of the seven
-# that pinned batches of hand edits room by room (havens_block, gulf_tharbad_mapedits, farm_house, mapedit_block,
-# buckland_gate, gulf_wreck_seen, falls_hand). The rooms and spaces come from the layers' own entries
-# (MapOverlay.data, the shipped layers merged: never the user's live overlay, tests/overlay_source_smoke.gd); nothing
-# here names a room, a height or a count. What any correct map satisfies, whatever the geometry becomes:
-#
-# - a hand `position` puts the room where it says (centre, storey, frame), a hand `size` gives it that size, unless
-#   the layout reports the line dead (MapLayout.places.stale: its frame was rejected or the map moved the room);
-# - every room key the layers name resolves: the map is of their lineage and no `mm:` key names nothing (FIX.915);
-# - a hand space (origin hand) is laid out as it says: a `rejected` one is no space, a `display` one is drawn so, a room it `add`s is a member, a portal's `anchor` is its anchor;
-# - no hand position or size leaves two rooms standing in the same place (a Clash, FEAT.78: rough moves leave them
-#   only while an Edit pack is open, and it closes with none; OpsClashes.find());
-# - no hand position is newly lost: every one the layout does not apply, or applies over a base that moved, is answered
-#   before a pack closes (FEAT.79, OpsWhere.lost()); those lost when that was built are in data/lost_places_known.json;
-# - a side a hand kinded or opened (`side_kinds`, `boundaries`) resolves to that kind/boundary; a hand `suppress`ed
-#   prop is not among the room's props, and a prop a hand placed is in the room's props.
-#
-#   ./run.sh --headless --script tests/hand_edits_hold_smoke.gd -- --map=$(tools/store_paths.py map)
-#
-# Without --map it fails: there is nothing to check. Nothing is rendered.
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const MapSource = preload("res://tests/map_source.gd")
@@ -32,7 +12,6 @@ var catalogue: MapCatalogue
 var overlay: MapOverlay
 var layout: MapLayout
 var stale: Dictionary = {}
-## Rooms of a massif (data/overlays/massifs.json): the height field lifts and shifts them, the hand's line is the massif's to carry.
 var massif: Dictionary = {}
 
 func run() -> void:
@@ -62,11 +41,6 @@ func run() -> void:
 	print("hand_edits_hold_smoke: %s, %d checks" % ["FAILED" if failed else "passed", checks_run])
 	end_test(1 if failed else 0)
 
-## Every room key the shipped layers name resolves to a room of the map (FIX.915, fact `room.key`'s drawn check), read here
-## from the files themselves, not from what the load happened to look up: the map is of the keys' lineage
-## (MapCatalogue.check_lineage()); every `mm:<MMapper id>` names a room, and one MUME gave no id; no old key form (by a
-## room's content or by the map file's hash) stands. A `mume:` key of a room this map lacks is said, not failed (a room the
-## game knows that this map has not). The user's own overlay is never read here.
 const KEY_DIRS: Array[String] = ["res://data/overlays", "res://data/overlays/drafts/place-readings", "res://data/world/readings/retired"]
 const KEY_FILES: Array[String] = ["res://data/props/murals.json", "res://data/special_places.json", "res://data/door_reads.json"]
 func keys_resolve() -> void:
@@ -104,7 +78,6 @@ func keys_resolve() -> void:
 	if not missing.is_empty():
 		print("  WARNING: %d mume: keys name a room this map lacks: %s" % [missing.size(), ", ".join(missing.slice(0, 10))])
 
-## No clash on the shipped layers: every one is resolved before a pack closes (OpsClashes, tools/geo.gd clashes).
 func no_clashes() -> void:
 	var found: Array[Dictionary] = OpsClashes.find(GeometryOps.new(catalogue, overlay, layout))
 	var shown: PackedStringArray = []
@@ -112,10 +85,6 @@ func no_clashes() -> void:
 		shown.append(OpsClashes.clash_line(GeometryOps.new(catalogue, overlay, layout), clash))
 	check(found.is_empty(), "no two rooms stand in the same place by a hand's line (a Clash): %d, %s" % [found.size(), "; ".join(shown)])
 
-## No new lost hand place on the shipped layers (FEAT.79): a hand position the layout does not apply, or applies over a
-## base that moved, is answered (mstale) before a pack closes, never left behind silently (OpsWhere.lost(), tools/geo.gd
-## lost). Those the layers held when this was built are named in data/lost_places_known.json, which only shrinks: one
-## answered since is said, to be taken out of it.
 func none_lost() -> void:
 	check(not OpsWhere.known_lost().is_empty(), "the known lost places are read from %s" % OpsWhere.KNOWN_LOST_PATH)
 	var ops := GeometryOps.new(catalogue, overlay, layout)
@@ -127,7 +96,7 @@ func none_lost() -> void:
 		var room: String = str(item["room"])
 		still[room] = true
 		if not known.has(room):
-			fresh.append("%s [%s]" % [OpsWhere.lost_line(ops, item), SpaceNesting.key_of(layout, room)])
+			fresh.append("%s [%s]" % [OpsWhere.lost_line(ops, item), SpaceRead.key_of(layout, room)])
 	check(fresh.is_empty(), "no hand position of the shipped layers is newly lost: %d, %s" % [fresh.size(), "; ".join(fresh.slice(0, 10))])
 	var answered: PackedStringArray = []
 	for room: String in known:
@@ -137,18 +106,13 @@ func none_lost() -> void:
 		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it: %s"
 			% [answered.size(), ", ".join(answered)])
 
-## The map id a stored key names, "" where this map lacks the room (a line kept for a map that has it). A `mume:` key is a
-## server id, read as the layout reads it (SpaceNesting.resolve_key()), never the map id of the same digits (FIX.593: the
-## castle's mume:104542, The Castle Stables 11449, was read as Abandoned Cottage 104542).
 func room_id(key: String) -> String:
 	if catalogue.rooms.has(key):
 		return key
 	if key.begins_with(OverlayKeys.SERVER_PREFIX):
-		return SpaceNesting.resolve_key(layout, key)
+		return MapLayout.resolve_key(layout, key)
 	return catalogue.room_of_key(key)
 
-## Whether the space `id` holds `room`: its member, or a member of a space nested in it (a legend's home at one of its
-## doors), since the smallest space naming a room holds it (MapLayout, R4).
 func holds(id: StringName, room: String) -> bool:
 	var at: StringName = layout.space_of(room)
 	var seen: Dictionary[StringName, bool] = {}
@@ -187,7 +151,6 @@ func placements() -> void:
 		var id: String = room_id(str(key))
 		if id.is_empty() or stale.has(id) or massif.has(id):
 			continue
-		# Its place, in the world or its space (SpaceSchema.place_of()), and its size.
 		var place: Array = SpaceSchema.place_of(entry)
 		var position: Variant = place[1]
 		var size: Variant = (entry as Dictionary).get("size")
@@ -195,8 +158,6 @@ func placements() -> void:
 		if is_hand(position):
 			placed += 1
 			var at: Array = (position as Dictionary).get("at", [])
-			# A line holds in the frame it was made in; a room the layout has since nested in another space (a miniature
-			# at a scale, a stack) is that space's to place, and its line is no longer a position of this frame.
 			var want_frame: String = str(place[0])
 			frame_ok = at.size() >= 3 and (str(layout.frame_of(id)) == want_frame or (want_frame.is_empty() and layout.frame_of(id) == MapLayout.WORLD))
 			if frame_ok:
@@ -226,9 +187,7 @@ func spaces() -> void:
 			check(record.is_empty(), "%s: a hand rejected it, the layout has no such space: %s" % [id, str(record.get("display", "")) ])
 			continue
 		if record.is_empty():
-			# A space whose rooms this map lacks, or that another space took over, is the layout's to report (superseded).
 			continue
-		# As the layout says it (overlay schema 4: an instance is a portal, or a legend's home where its front Portal looks door).
 		var display: String = SpaceSchema.said_display(entry) if str((entry as Dictionary).get("display", "")) != "auto" else ""
 		if not display.is_empty() and (entry as Dictionary).get("display_by") == null:
 			check(str(record.get("display", "")) == display, "%s: the hand drew it as %s, the layout has %s" % [id, display, record.get("display", "")])
@@ -245,11 +204,8 @@ func spaces() -> void:
 		var front: Variant = (entry as Dictionary).get("front")
 		var anchor_key: String = SpaceIds.way_of(str(front))[0] if front is String else ""
 		if not anchor_key.is_empty() and not room_id(anchor_key).is_empty() and display == "portal":
-			check(SpaceEntries.front_room(record) == room_id(anchor_key), "%s: the hand anchored it at %s, the layout has %s" % [
-					id, label(room_id(anchor_key)), SpaceEntries.front_room(record)])
-		# A footprint the hand gave its front Portal stands where and as big as it says (MAPEDIT.123, MAPEDIT.125: a cave
-		# mouth on 2 by 2 cells, and one across half a room's cell, made small inside their rooms), unless the layout
-		# stood it otherwise for a reason of its own (a face, a legend's door: its footprint_by says so).
+			check(SpaceSchema.front_room(record) == room_id(anchor_key), "%s: the hand anchored it at %s, the layout has %s" % [
+					id, label(room_id(anchor_key)), SpaceSchema.front_room(record)])
 		var said: Dictionary = SpaceSchema.said_fit(entry)
 		var fit: Variant = record.get("front_fit")
 		if said.has("cell_at") and said.has("size") and str(record.get("footprint_by", "")) == "hand" and fit is Dictionary:
@@ -286,7 +242,6 @@ func sides_and_props() -> void:
 				check(want_kind == got_kind, "%s: the hand's %s side is %s, resolved %s" % [label(id), side, want_kind, got_kind])
 		var suppress: Variant = (entry as Dictionary).get("suppress")
 		if suppress is Array:
-			# `suppress` takes the words' items of a kind out; the hand's own of that kind stay (ADR 0210).
 			var words: Array[String] = []
 			for item: Dictionary in overlay.room_items(catalogue, id):
 				if item.get("origin") != "hand":

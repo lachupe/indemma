@@ -32,9 +32,9 @@ func run() -> void:
 	var catalogue := MapCatalogue.new()
 	check(catalogue.load_map(map_path), "the map reads")
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, MapSource.layers(), catalogue, false), "the shipped layers read: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, MapSource.layers(), catalogue, false), "the shipped layers read: " + overlay.error)
 	check(not overlay.found.is_empty(), "found.json is read with them, kept apart")
-	var state: Dictionary = FoundLayer.check(overlay.found, RulesHash.stamp(catalogue.rule_settings))
+	var state: Dictionary = FoundLayer.check(overlay.found, RulesHash.stamp(RuleSettings.of_map(catalogue)))
 	check(state["state"] == "fresh", "found.json is fresh for the code's rules: %s %s (if the rules' output changed with RULES_VERSION as stored: raise it)" % [state["state"], state["why"]])
 	var top: Dictionary = overlay.found.get("found", {})
 	var made_with: String = str((top.get("layers", {}) as Dictionary).get("rule_inputs", "")) if top.get("layers") is Dictionary else ""
@@ -70,7 +70,7 @@ func run() -> void:
 		if section[id] is Dictionary and str((section[id] as Dictionary).get("state", "")) == "rejected":
 			turned_down[str(id)] = true
 	# The rules' ids are today's (the rule's prefix and the anchor's key); found.json keeps the id it first gave a space
-	# (FoundLayer.match_ids()), so a space the found tool renamed is matched to its stored one by its rooms: in a fresh
+	# (FoundMatch.match_ids()), so a space the found tool renamed is matched to its stored one by its rooms: in a fresh
 	# file each stored space holds exactly the rooms of the rules' space it was matched to.
 	var by_rooms: Dictionary[String, StringName] = {}
 	for id: StringName in stored.entries:
@@ -121,13 +121,8 @@ func run() -> void:
 			check(OverlayIO.same(bake.get(part), made[part]), "the bake's %s are the layers' now (run found bake-input if not): %d stored, %d now" % [
 				part, (bake.get(part) as Dictionary).size() if bake.get(part) is Dictionary else int(bake.get(part, -1)),
 				(made[part] as Dictionary).size() if made[part] is Dictionary else int(made[part])])
-		var world: String = OS.get_environment(BakeFolder.WORLD_FINE_ENV)
-		OS.set_environment(BakeFolder.WORLD_FINE_ENV, ProjectSettings.globalize_path(BakeFolder.DATA))
-		var over_world: Dictionary = FoundTool.new().bake_answer(map_path)
-		if world.is_empty():
-			OS.unset_environment(BakeFolder.WORLD_FINE_ENV)
-		else:
-			OS.set_environment(BakeFolder.WORLD_FINE_ENV, world)
+		var over_world: Dictionary = await BakedFixture.within(ProjectSettings.globalize_path(BakeFolder.DATA),
+			func() -> Dictionary: return FoundTool.new().bake_answer(map_path))
 		check(OverlayIO.same(over_world, made), "found's bake input is the same whichever bake folder is set: no bake output is one of its inputs")
 	print("Found fresh smoke: %s (%d checks)" % ["FAILED" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)

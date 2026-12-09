@@ -1,0 +1,16 @@
+{
+ "MapBuildings.new": 1,
+ "MapBuildings.on_level": 3,
+ "MapPresentation.cave_masonry": 2,
+ "Settlements.culture_around": 1,
+ "Settlements.is_home": 1,
+ "Settlements.is_smial": 2,
+ "Settlements.nearest_named": 1,
+ "Settlements.palisade_footprint": 1,
+ "Settlements.palisaded_space": 2,
+ "Settlements.ring_gate": 1,
+ "Settlements.ring_gate_model": 2,
+ "Settlements.ring_on_footprint": 2,
+ "Settlements.ring_prop": 1,
+ "Settlements.settlement_culture": 1
+}

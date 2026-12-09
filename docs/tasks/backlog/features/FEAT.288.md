@@ -14,7 +14,7 @@ owner: "unassigned"
 Linked: FEAT.196. Phases 0 and 2 of the land-cover drawing design (knowledge repo: proposals/land-cover-render-2026-11-15/DESIGN.md, linked FEAT.196).
 Phase 0: `bake/cover_codecs.py` (cover.bin and paint.bin B route byte layouts; tables of 30 base kinds, 19 accents, states, road
 surface and condition, floor material x people, 12 rock families) and `tools/gen_cover_codecs.py` writing
-`src/shared/map/cover_codecs.gd` and `src/runtime/world/shaders/cover_codecs.gdshaderinc`. Phase 2: the ground Texture2DArray grown from
+`src/runtime/map/cover_codecs.gd` and `src/runtime/world/shaders/cover_codecs.gdshaderinc`. Phase 2: the ground Texture2DArray grown from
 12 to 28 layers (`assets/ground/pack_ground.py`, README, provenance `ambientcg-cover-2026-11-15`). Not here: the bake stage (phase 1)
 and the shader reader (phase 3).
 
