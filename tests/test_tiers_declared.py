@@ -64,6 +64,16 @@ class Checker(unittest.TestCase):
         (self.tests / "tiers.txt").write_text(text)
         self.assertEqual(tiers.check(self.tests), [])
 
+    def test_write_drops_the_line_of_a_smoke_that_is_gone(self):
+        (self.tests / "a_smoke.gd").unlink()
+        self.assertTrue(any("differs from its generation" in p for p in tiers.check(self.tests)))
+        declared, _ = tiers.declarations(self.tests)
+        text = tiers.generate((self.tests / "tiers.txt").read_text(), declared)
+        self.assertNotIn("a_smoke", text.replace("# why a is own", ""))
+        self.assertIn("b_smoke map serial timeout=900\nb_smoke@v capture xvfb -- --x\npython_unittests fast\n", text)
+        (self.tests / "tiers.txt").write_text(text)
+        self.assertEqual(tiers.check(self.tests), [])
+
 
 if __name__ == "__main__":
     unittest.main()

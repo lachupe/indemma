@@ -34,6 +34,10 @@ func seconds() -> float:
 func msec() -> int:
 	return int(round(_fixed * 1000.0)) if _frozen else Time.get_ticks_msec()
 
+## Monotonic microseconds, for a stopwatch finer than a millisecond.
+func usec() -> int:
+	return int(round(_fixed * 1000000.0)) if _frozen else Time.get_ticks_usec()
+
 ## Unix seconds, for a time that is stored or shown.
 func wall() -> float:
 	return _fixed + _wall_offset if _frozen else Time.get_unix_time_from_system()

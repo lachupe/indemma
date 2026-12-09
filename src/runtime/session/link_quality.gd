@@ -52,10 +52,9 @@ func process_frame_work(delta: float) -> void:
 
 func tick(delta: float) -> void:
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not Workers.is_done(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
-		_task = -1
+		_settle()
 		if live and _result[1] == float(_generation):
 			take(_result[0])
 	if not live:
@@ -72,22 +71,22 @@ func start_ping() -> void:
 	var probe: Callable = measure
 	var result: Array[float] = [LOST, float(_generation)]
 	_result = result
-	_task = WorkerThreadPool.add_task(func() -> void: result[0] = probe.call(to_host), false, "link quality")
+	_task = Workers.start(func() -> void: result[0] = probe.call(to_host), null, false, "link quality")
 
-static func handshake_ms(to_host: String, port: int = PORT) -> float:
+static func handshake_ms(to_host: String, port: int = PORT, clock: SessionClock = SessionClock.new()) -> float:
 	var address: String = to_host if to_host.is_valid_ip_address() else IP.resolve_hostname(to_host)
 	if address.is_empty():
 		return BLOCKED
 	var tcp := StreamPeerTCP.new()
-	var started: int = Time.get_ticks_usec()
+	var started: int = clock.usec()
 	if tcp.connect_to_host(address, port) != OK:
 		return BLOCKED
 	var sample: float = LOST
-	while Time.get_ticks_usec() - started < TIMEOUT_MSEC * 1000:
+	while clock.usec() - started < TIMEOUT_MSEC * 1000:
 		tcp.poll()
 		var status: StreamPeerTCP.Status = tcp.get_status()
 		if status == StreamPeerTCP.STATUS_CONNECTED:
-			sample = float(Time.get_ticks_usec() - started) / 1000.0
+			sample = float(clock.usec() - started) / 1000.0
 			break
 		if status == StreamPeerTCP.STATUS_ERROR or status == StreamPeerTCP.STATUS_NONE:
 			sample = BLOCKED
@@ -104,7 +103,12 @@ func _restart() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE and _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		_settle()
+
+func _settle() -> void:
+	Workers.wait(_task)
+	Workers.forget(_task)
+	_task = -1
 
 func take(sample: float) -> void:
 	samples.append(sample)

@@ -30,6 +30,8 @@ func run() -> void:
 	ShippedFonts.seal()
 	for font: Font in ShippedFonts.fonts():
 		check(not ShippedFonts.asks_the_system(font), "a font the game draws with never asks the system for a glyph: %s" % font.resource_path)
+		check(font == ShippedFonts.BOOK or ShippedFonts.BOOK in font.fallbacks,
+			"and falls back on the shipped symbols face: %s" % font.resource_path)
 	check(not ShippedFonts.asks_the_system(ThemeDB.fallback_font), "nor the engine's own face, which every Label without a font of its own uses")
 	check(not ShippedFonts.asks_the_system(HudStyle.monospace()) and not ShippedFonts.asks_the_system(HudStyle.monospace(true)),
 		"nor the room flow's monospace, book and bold")
@@ -37,8 +39,11 @@ func run() -> void:
 	var font_files: Array[String] = []
 	files_under("res://assets", FONT_EXTENSIONS, font_files)
 	files_under("res://src", FONT_EXTENSIONS, font_files)
+	var sealed: Array[String] = []
+	for face: FontFile in ShippedFonts.FACES:
+		sealed.append(face.resource_path)
 	for path: String in font_files:
-		check(path in ShippedFonts.FILES, "every shipped font is sealed by ShippedFonts: %s" % path)
+		check(path in sealed, "every shipped font is sealed by ShippedFonts: %s" % path)
 
 	var sources: Array[String] = []
 	for folder: String in SCANNED:

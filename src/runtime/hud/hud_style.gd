@@ -654,8 +654,7 @@ static func embolden(control: Control) -> void:
 	control.add_theme_font_override("font", bold)
 
 static func monospace(bold: bool = false) -> Font:
-	ShippedFonts.seal()
-	return load(ShippedFonts.SYMBOLS_BOLD if bold else ShippedFonts.SYMBOLS_BOOK)
+	return ShippedFonts.BOLD if bold else ShippedFonts.BOOK
 
 ## Nothing drawn over the world takes the keyboard: keys belong to the hotkeys and to the one
 ## command line. A focused button would turn Enter into a click and a focused tab strip would

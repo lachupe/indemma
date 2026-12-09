@@ -819,4 +819,3 @@ bed_stingers_smoke fast
 warm_pick_smoke fast
 shipped_fonts_smoke fast
 main_thread_waits_smoke fast
-theme_follow_smoke fast
