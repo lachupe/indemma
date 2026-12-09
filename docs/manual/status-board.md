@@ -32,7 +32,9 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
     tools/status.py page [--port=N] [--bind=ADDRESS]    serve it; default 127.0.0.1:8583
     tools/status.py page --out=FILE                     write it once
 
-The same blocks as the terminal board, one section each, read-only; it reloads every minute and collects at most once
+On top, drawn: tiles with the main counts; the tickets in flight by kind and phase; the tracks and topics of
+docs/plan/goals.md with each named ticket's stage; the branches landed per day and the last packages, read from
+main's history. Below, the same blocks as the terminal board, one section each. Read-only; it reloads every minute and collects at most once
 a minute. It listens on this machine alone by default. From another device, forward the port over ssh
 (`ssh -L 8583:127.0.0.1:8583 HOST`, then open http://127.0.0.1:8583/ there); `--bind` opens it to a network and is
 for a private one only, since the page has no login. Long runs go through `tools/job.sh start status-page -- ...`.

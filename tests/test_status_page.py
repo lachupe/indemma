@@ -26,7 +26,7 @@ class Page(unittest.TestCase):
         text = status_page.page(board(), NOW)
         titles = [title for title, _ in status_board.blocks(board(), NOW, None, 12)[1:]]
         self.assertGreater(len(titles), 4)
-        self.assertEqual(text.count("<section"), len(titles))
+        self.assertEqual(text.count("<section"), len(titles) + 3)
         for title in titles:
             self.assertIn(f'id="{status_page.anchor(title)}"', text)
         self.assertIn("origin could not be fetched", text)
@@ -40,6 +40,33 @@ class Page(unittest.TestCase):
         text = status_page.page(board("<script>alert(1)</script>"), NOW)
         self.assertNotIn("<script>", text)
         self.assertIn("&lt;script&gt;", text)
+
+
+class Drawn(unittest.TestCase):
+    def test_a_track_shows_its_tickets_by_their_stage(self):
+        goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** (first) | FIX.1, FIX.2 and FIX.9 | Cities |\n\n" \
+                "| Topic | What is still open | Tickets | Who |\n|---|---|---|---|\n| Caves | ways | FEAT.3 | Caves |\n"
+        records = [{"id": "FIX.1", "kind": "fix", "status": "done", "priority": "P2", "title": "FIX.1 — one"},
+                   {"id": "FIX.2", "kind": "fix", "status": "open", "stage": "gate", "priority": "P2", "title": "FIX.2 — two"},
+                   {"id": "FEAT.3", "kind": "feature", "status": "open", "priority": "P2", "title": "FEAT.3 — three"}]
+        found = status_board.tracks(goals, records)
+        self.assertEqual([(t["level"], t["name"], t["who"]) for t in found], [("goal", "Stabilize", "Cities"), ("topic", "Caves", "Caves")])
+        self.assertEqual([(t["id"], t["column"]) for t in found[0]["tickets"]], [("FIX.1", "closed"), ("FIX.2", "gate"), ("FIX.9", "unknown")])
+        text = status_page.page({**board(), "records": records, "goals": goals}, NOW)
+        for expected in ("Stabilize", "1 of 3 closed", "FIX.2 gate", "FEAT.3 open"):
+            self.assertIn(expected, text)
+
+    def test_landings_fold_by_package_with_the_tickets_the_landing_named(self):
+        log = "\n".join(["c3\t300\tPipeline: landed tickets to shots (FIX.1 PERF.2)",
+                         "c2\t200\tMerge remote-tracking branch 'origin/fix/b' into land/one",
+                         "c1\t100\tMerge remote-tracking branch 'origin/fix/a' into land/one",
+                         "c0\t50\tMerge remote-tracking branch 'origin/fix/z' into land/zero"])
+        found = status_board.landings_of(log)
+        self.assertEqual([(p["package"], p["branches"], p["tickets"]) for p in found],
+                         [("zero", ["fix/z"], []), ("one", ["fix/a", "fix/b"], ["FIX.1", "PERF.2"])])
+        text = status_page.page({**board(), "landings": [{**found[1], "at": int(NOW.timestamp()) - 3600}]}, NOW)
+        self.assertIn("fix/a, fix/b", text)
+        self.assertIn("2 branch(es) landed", text)
 
 
 class Served(unittest.TestCase):

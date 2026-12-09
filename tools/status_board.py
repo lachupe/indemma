@@ -3,6 +3,7 @@
 `collect` reads; everything else is a function of what it read, so each rule of the lost-items report is tested alone.
 """
 import datetime
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -23,6 +24,11 @@ ADRIFT_DAYS = 3
 FORGOTTEN_DAYS = 30
 MACHINE_MINUTES = 30
 RECORDS = "docs/tasks/backlog"
+GOALS = "docs/plan/goals.md"
+LANDING_DAYS = 14
+TICKET = re.compile(r"\b(?:FIX|FEAT|MAPEDIT|PERF)\.\d+\b")
+MERGED = re.compile(r"^Merge (?:remote-tracking )?branch '(?:origin/)?([^']+)' into land/(\S+)")
+SHOTS = re.compile(r"^Pipeline: landed tickets to shots \(([^)]*)\)")
 
 
 def records_at(root, ref: str = "origin/main") -> list[dict]:
@@ -64,8 +70,62 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
             notes.append(f"the state store is not in step with origin: {said}")
     return {"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
             "records": records_at(root), "branches": branches_at(root),
+            "goals": status_store.git(root, "show", f"origin/main:{GOALS}").stdout, "landings": landings_at(root),
             "events": status_store.read_events(store) if status_store.ready(store) else [],
             "machines": status_store.read_machines(store) if status_store.ready(store) else []}
+
+
+def landings_of(log: str) -> list[dict]:
+    found: list[dict] = []
+    for line in reversed(log.splitlines()):
+        sha, _, rest = line.partition("\t")
+        unix, _, subject = rest.partition("\t")
+        merged, shots = MERGED.match(subject), SHOTS.match(subject)
+        if merged:
+            if not found or found[-1]["package"] != merged.group(2) or found[-1]["tickets"]:
+                found.append({"package": merged.group(2), "branches": [], "tickets": [], "at": 0, "sha": ""})
+            found[-1]["branches"].append(merged.group(1))
+            found[-1]["at"], found[-1]["sha"] = int(unix), sha
+        elif shots and found:
+            found[-1]["tickets"] = TICKET.findall(shots.group(1))
+            found[-1]["at"], found[-1]["sha"] = int(unix), sha
+    return found
+
+
+def landings_at(root, main: str = "origin/main", days: int = LANDING_DAYS) -> list[dict]:
+    return landings_of(status_store.git(root, "log", main, "--first-parent", f"--since={days} days ago",
+                                        "--format=%H%x09%ct%x09%s").stdout)
+
+
+def cells(line: str) -> list[str]:
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
+def tracks(goals: str, records: list[dict]) -> list[dict]:
+    state = {row["id"]: row for row in records}
+    found: list[dict] = []
+    head: list[str] = []
+    for line in goals.splitlines():
+        if not line.startswith("|"):
+            head = []
+            continue
+        row = cells(line)
+        if not head:
+            head = [name.split("(")[0].strip().lower() for name in row]
+            continue
+        if set("".join(row)) <= set("-: ") or len(row) != len(head):
+            continue
+        said = dict(zip(head, row))
+        level = "goal" if "goal" in said else "topic" if "topic" in said else ""
+        if not level:
+            continue
+        bold = re.search(r"\*\*(.+?)\*\*", said[level])
+        name = (bold.group(1) if bold else said[level]).split("(")[0].strip(" :*")
+        ids = list(dict.fromkeys(TICKET.findall(said.get("tickets", ""))))
+        found.append({"level": level, "name": name, "who": said.get("owner") or said.get("who") or "",
+                      "tickets": [{"id": i, "column": column(state[i]) if i in state else "unknown",
+                                   "title": state[i]["title"] if i in state else ""} for i in ids]})
+    return found
 
 
 def column(row: dict) -> str:

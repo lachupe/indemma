@@ -189,3 +189,13 @@ Done (step 2, read-only): `tools/status.py page` serves the board's blocks as a 
 (127.0.0.1:8583) or writes it once (`--out`); `tools/status_page.py`; the board's text and the page come from the same
 blocks. Not done: the buttons (ack, take this, land this); a host that is not the test machine alone; phone access
 (step 3; the user asked about ssh with a key from the phone, a port forward fits the page as built).
+
+## Slice 5 (2026-12-09, branch feat/status-graph-583, on top of slice 4)
+
+The user, 2026-12-09: "Ok, can we make it more ... graphical? Tickets, tracks and landings i think are most important".
+
+Done: the page draws tiles, the tickets in flight by kind and phase (four phases, each a view of the pipeline stages),
+the tracks and topics with every named ticket's stage, and the branches landed per day with the last packages. Tracks
+are read from the tables of docs/plan/goals.md until topics are records; landings from main's first-parent history.
+Not checked: the page was not looked at in a browser by its builder (none on the test machine); the user's look is
+the first.
