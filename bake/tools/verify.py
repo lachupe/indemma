@@ -793,7 +793,7 @@ def verify_ground_ways(folder, fine, world, expect):
     path = way_records.path_in(folder)
     if not os.path.exists(path):
         return
-    with open(os.path.join(PROJECT, "src", "shared", "map", "height", "ground_ledges.gd"), encoding="utf-8") as handle:
+    with open(os.path.join(PROJECT, "bake", "ground", "ground_ledges.gd"), encoding="utf-8") as handle:
         over = float(re.search(r"const LEDGE_OVER: float = ([0-9.]+)", handle.read()).group(1))
     courses = set()
     if os.path.exists(os.path.join(folder, "ledges.json")):
