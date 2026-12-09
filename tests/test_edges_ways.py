@@ -158,5 +158,26 @@ class TheKindOfAVerticalWay(unittest.TestCase):
         self.assertEqual(edge["way_kind"], "rope")
 
 
+class AWayBetweenADeckAndTheWaterUnderIt(unittest.TestCase):
+    SHORE = "The land rises up out of the waters in a very gentle slope."
+    PIER = {"2": {"waterfront": {"kind": "pier"}}}
+
+    def pier(self, said=None, hand=None):
+        return world({"1": {"up": way(["2"])}, "2": {"down": way(["1"])}}, said=said, hand=hand, terrain={"1": "WATER", "2": "CITY"})
+
+    def test_the_waters_own_words_are_not_the_decks_way(self):
+        step = self.pier(said={"1": self.SHORE}, hand=self.PIER)
+        for room, direction in (("2", "down"), ("1", "up")):
+            found = ways.way_of(step, room, direction)
+            self.assertEqual((found["kind"], found["origin"], found["material"]), ("ladder", "deck", "wood"), (room, direction))
+
+    def test_the_decks_own_words_name_its_way(self):
+        step = self.pier(said={"1": self.SHORE, "2": "A flight of steps leads down."}, hand=self.PIER)
+        self.assertEqual([ways.way_of(step, room, direction)["kind"] for room, direction in (("2", "down"), ("1", "up"))], ["stairs", "stairs"])
+
+    def test_a_bank_over_the_water_keeps_what_the_words_say(self):
+        self.assertEqual(ways.way_of(self.pier(said={"1": self.SHORE}), "2", "down")["kind"], "slope")
+
+
 if __name__ == "__main__":
     unittest.main()

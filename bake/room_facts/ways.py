@@ -151,6 +151,16 @@ def better(a, b):
     return a["sentence"] < b["sentence"]
 
 
+def deck_over_water(w, rid, direction):
+    other = p.far_end(w, rid, direction)
+    if not other:
+        return ""
+    deck, water = (rid, other) if direction == "down" else (other, rid)
+    if w.catalogue.field(water, "terrain") not in WATER_TERRAINS or w.catalogue.field(deck, "terrain") in WATER_TERRAINS:
+        return ""
+    return deck if p.waterfront_deck(w, deck) or p.wharf(w, deck) else ""
+
+
 def derive(w, rid, direction):
     table = rules()
     doc = table["doc"]
@@ -162,10 +172,13 @@ def derive(w, rid, direction):
                 "door": "DOOR" in flags}
     name = str(entry.get("door_name", ""))
     candidates = []
-    gather(w, rid, direction, candidates)
+    deck = deck_over_water(w, rid, direction)
+    if deck in ("", rid):
+        gather(w, rid, direction, candidates)
     other = p.far_end(w, rid, direction)
     if other:
-        gather(w, other, p.OPPOSITE[direction], candidates)
+        if deck in ("", other):
+            gather(w, other, p.OPPOSITE[direction], candidates)
         back = w.catalogue.exits_of(other).get(p.OPPOSITE[direction], {})
         if rid in back.get("outgoing", ()):
             flags.extend(back.get("flags", []))
@@ -213,6 +226,10 @@ def derive(w, rid, direction):
         kind = str(rule.get("FOREST", "tree")) if "FOREST" in terrains and not built else str(rule.get("otherwise", "climb"))
         result["origin"] = "flag"
         result["evidence"] = "the exit is flagged CLIMB"
+    elif deck:
+        kind = str(doc.get("deck_over_water", "ladder"))
+        result["origin"] = "deck"
+        result["evidence"] = "a way between a deck and the water under it"
     else:
         kind = str(doc.get("otherwise", "slope"))
         for row in doc.get("terrain", []):

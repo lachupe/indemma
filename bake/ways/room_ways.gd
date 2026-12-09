@@ -53,7 +53,7 @@ static func warm() -> void:
 	load_rules()
 
 static func way_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> Dictionary:
-	var derived: Dictionary = derived_way(catalogue, id, direction)
+	var derived: Dictionary = derived_way(catalogue, id, direction, overlay)
 	var result: Dictionary = derived.duplicate()
 	result["said"] = str(derived["kind"])
 	var hand: String = hand_kind(catalogue, overlay, id, direction)
@@ -106,14 +106,24 @@ static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
 	return ExitRule.far(catalogue.exits_of(id).get(direction, {}), id, direction, catalogue.rooms)
 
-static func derived_way(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
+static func derived_way(catalogue: MapCatalogue, id: String, direction: String, overlay: MapOverlay) -> Dictionary:
 	var key: String = id + ":" + direction
 	var kept: Variant = catalogue.derived_get(DERIVED, key)
 	if kept != null:
 		return kept
-	return catalogue.derived_keep(DERIVED, key, derive(catalogue, id, direction))
+	return catalogue.derived_keep(DERIVED, key, derive(catalogue, id, direction, overlay))
 
-static func derive(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
+static func deck_over_water(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> String:
+	var other: String = far_end(catalogue, id, direction)
+	if other.is_empty() or overlay == null:
+		return ""
+	var deck: String = id if direction == "down" else other
+	var water: String = other if direction == "down" else id
+	if not catalogue.field(water, "terrain", "FIELD") in WayShape.WATER_TERRAINS or catalogue.field(deck, "terrain", "FIELD") in WayShape.WATER_TERRAINS:
+		return ""
+	return deck if not MapPresentation.deck_over_water(catalogue, overlay, deck, catalogue.layout).is_empty() else ""
+
+static func derive(catalogue: MapCatalogue, id: String, direction: String, overlay: MapOverlay) -> Dictionary:
 	if not load_rules():
 		return {"kind": "stairs", "origin": "terrain", "evidence": "the rules for ways did not load", "material": "stone",
 			"door": false}
@@ -126,10 +136,13 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String) -> Di
 			"material": "earth", "door": "DOOR" in flags}
 	var door_name: String = str(entry.get("door_name", ""))
 	var candidates: Array[Dictionary] = []
-	gather(catalogue, id, direction, candidates)
+	var deck: String = deck_over_water(catalogue, overlay, id, direction)
+	if deck in ["", id]:
+		gather(catalogue, id, direction, candidates)
 	var other: String = far_end(catalogue, id, direction)
 	if not other.is_empty():
-		gather(catalogue, other, opposite, candidates)
+		if deck in ["", other]:
+			gather(catalogue, other, opposite, candidates)
 		var back: Dictionary = catalogue.exits_of(other).get(opposite, {})
 		if id in back.get("outgoing", []):
 			flags.append_array(back.get("flags", []))
@@ -178,6 +191,10 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String) -> Di
 		kind = str(rule.get("FOREST", "tree")) if terrains.has("FOREST") and not built else str(rule.get("otherwise", "climb"))
 		result["origin"] = "flag"
 		result["evidence"] = "the exit is flagged CLIMB"
+	elif not deck.is_empty():
+		kind = str(_rules.get("deck_over_water", "ladder"))
+		result["origin"] = "deck"
+		result["evidence"] = "a way between a deck and the water under it"
 	else:
 		kind = str(_rules.get("otherwise", "slope"))
 		for row: Variant in _rules.get("terrain", []):
@@ -453,7 +470,7 @@ static func deck_mode(catalogue: MapCatalogue, overlay: MapOverlay, river: Strin
 		if not catalogue.rooms.has(id):
 			continue
 		var way: Dictionary = way_of(catalogue, overlay, id, str(end[1]))
-		var said: String = (str(derived_way(catalogue, id, str(end[1])).get("sentence", "")) + " " + str(way.get("evidence", ""))).to_lower()
+		var said: String = (str(derived_way(catalogue, id, str(end[1]), overlay).get("sentence", "")) + " " + str(way.get("evidence", ""))).to_lower()
 		if WordLists.rx("room_ways.HATCH_WORDS").search(said) != null:
 			return "through"
 		if str(way.get("origin", "")) in ["words", "hand"]:

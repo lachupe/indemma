@@ -634,7 +634,7 @@ func way_kinds() -> Dictionary:
 		var kinds: Dictionary = {}
 		for direction: String in ["up", "down"]:
 			if exits.has(direction) and not RoomWays.far_end(catalogue, id, direction).is_empty():
-				kinds[direction] = str(RoomWays.derive(catalogue, id, direction).get("kind", ""))
+				kinds[direction] = str(RoomWays.derive(catalogue, id, direction, overlay).get("kind", ""))
 		if not kinds.is_empty():
 			result[key(id)] = kinds
 	return result

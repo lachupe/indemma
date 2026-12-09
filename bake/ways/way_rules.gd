@@ -108,7 +108,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 						bank = chosen.x
 						aside = float(chosen.y)
 			var planned: Dictionary = GroundWays.plan(layout, id, far, RoomWays.hand_kind(catalogue, overlay, id, direction), laid, bank,
-				pair_words(catalogue, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far), how, aside)
+				pair_words(catalogue, overlay, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far), how, aside)
 			var passing: bool = not planned.is_empty() and side_passage(catalogue, layout, id, far)
 			var landing: float = NAN
 			if passing:
@@ -453,7 +453,7 @@ static func shorter_walk(slots: Array[Dictionary], ends: Array[Vector2]) -> Dict
 			best_walk = walk
 	return best
 
-static func pair_words(catalogue: MapCatalogue, id: String, direction: String, far: String) -> String:
+static func pair_words(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String, far: String) -> String:
 	var ends: Array = [[id, direction], [far, MapPresentation.opposite(direction)]]
 	if far < id:
 		ends.reverse()
@@ -462,7 +462,7 @@ static func pair_words(catalogue: MapCatalogue, id: String, direction: String, f
 		var room: String = str(end[0])
 		if not catalogue.rooms.has(room):
 			continue
-		var way: Dictionary = RoomWays.derived_way(catalogue, room, str(end[1]))
+		var way: Dictionary = RoomWays.derived_way(catalogue, room, str(end[1]), overlay)
 		if str(way.get("origin", "")) == "words":
 			said.append(str(way.get("sentence", "")))
 	return " ".join(said)
