@@ -38,7 +38,7 @@ flight by kind and phase; the tracks and topics of docs/plan/goals.md, each open
 each ticket opening into its priority, stage, creation date, owner, slices and goal; the landing glass (landing now at
 the bottom, the queue above it, checked branches nobody took on top); the sessions with their role and last event; the
 branches landed per day and the last landings with their changelog lines and tickets, read from main's history.
-Below, the board's remaining text blocks. Read-only; it reloads every minute and collects at most once
+Below, the board's remaining text blocks. Read-only; it fills the window, reloads every minute (a countdown shows when, and what was opened stays open) and collects at most once
 a minute. It listens on this machine alone by default. From another device, forward the port over ssh
 (`ssh -L 8583:127.0.0.1:8583 HOST`, then open http://127.0.0.1:8583/ there); `--bind` opens it to a network and is
 for a private one only, since the page has no login. Long runs go through `tools/job.sh start status-page -- ...`.

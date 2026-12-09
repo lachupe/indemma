@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-11-29
+checked: 2026-12-09
 ---
 # Roadmap
 
@@ -14,7 +14,10 @@ In order ([goals.md](goals.md) holds the list of unfinished topics):
    the acceptance page empty. The blocks B1-B11 (docs/tasks/blocks/BLOCKS.md) are folded into these tickets.
 2. Finish the unfinished topics: caves, walls and miniatures, doors, houses, models, terrain, storey height by culture,
    cities as icons, the old kits.
-3. Prepare the release: the release builds and launcher per platform, the line engine and client language, the Windows check.
+3. Prepare the release: the release builds and launcher per platform (two public releases out, 2026-12-09), the client's
+   config tree, setup and line engine, the Windows check.
+4. Fast loop (goal 4): the bake in Python with steps that talk through the store and resume alone (FEAT.586, PERF.79,
+   PERF.80), then the land stages (PERF.76-78).
 
 ## Next
 
