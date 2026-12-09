@@ -168,12 +168,3 @@ GDScript stays the fallback; it is on by default with fast rooms (above).
 `tools/build_tracy.sh` (into native/tracy/bin/, beside its own .gdignore so the editor never lists it) and loaded only
 with `INDEMMA_TRACY=1`; `tools/build_native.sh`, `tools/native_libs.py` and the export know nothing of it. How to capture
 and view: docs/manual/profiling.md.
-
-# The client language's reader (FEAT.457, ADR 0214)
-
-`TtLanguage` (`native/mumecore_godot/src/tt_language.cpp`, in `libmumecore_godot.so`) binds indemma-libs mumeproto's tt++
-reader (`TtScript.h`, `TtKeys.h`) for GDScript: static `read(text)` -> `{rules, classes, diagnostics}` (Dictionaries; a
-text pattern carries its PCRE2 `regex` for Godot's RegEx and the `group_args` each group fills), `normalize_key(name)`
-(webcockpit's key name, "" for a click or an unknown key) and `check_verb(name)` ("" where an Indemma verb may take the
-name, else why not). Stateless; any thread. It needs an indemma-libs checkout with the reader (mumeproto `Tt*`).
-`tests/tt_language_smoke.gd` (fast) calls it through `ClassDB.class_call_static` and skips where the class is missing.
