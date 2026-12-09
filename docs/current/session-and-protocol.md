@@ -71,6 +71,18 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
 | `WebSocketTransport` (`websocket`) | a WebSocket to a separate MMapper (or the standalone `mmapper-core`); the web export's only one | `./run.sh` (the default) | `--mmapper=ws://host:port`, `ws://127.0.0.1:4243` by default; the start window probes that port first |
 | `CoreTransport` (`embedded`) | MMapper's core library in process (the `MumeCoreGodot` GDExtension, native/README.md "The MMapper core") with its own StreamPeerTCP/StreamPeerTLS to MUME, pumped each frame (bytes in, `tick` on a `SessionClock`, bytes out, the close request, the packages) | `./run_core.sh`, or `./run.sh -- --link=embedded` | MUME at `--mume-host=` (`mume.org`), `--mume-port=` (4242), TLS unless `--mume-insecure` (MMapper's defaults: TLS required) |
 
+- **Delay** (PERF.64, ADR 0298 decision 7: the client adds at most 33 ms to either path, the aim none). A command is
+  handed to MMapper in the call that sends it: `CoreTransport.send()` writes the core's bytes to MUME's socket at once
+  (the frame's pump only reports a failed write), the WebSocket sends its frame at once, and both sockets run without
+  Nagle's delay, as MMapper's own socket to MUME does. Output is read once a frame in `MumeLink._process` and its readers
+  set the Log, the room and the bars in that call, so it is drawn with that frame. `DelayMeter`
+  (`src/runtime/core/delay_meter.gd`, held by the shared `FrameBudget`) times both: from the window's input event to
+  `CommandSink`'s send returning, and from the read to `RenderingServer.frame_post_draw`. The last 512 samples' median,
+  95th and worst go into the minute line of `user://logs/frames.jsonl` (`send_*`, `show_*`, `send_late`) and the perf
+  tour's columns of the same names; a 95th over 33 ms, or a send that left a frame after its input, prints a `WARNING`
+  line and fails nothing. Not in the figures: the wait before the game looks (a key or bytes that arrive while a frame
+  runs or sleeps at its cap wait for the next frame's input pump and link poll: at most one frame, the tour's frame
+  times), and what MMapper holds inside itself.
 - **Choosing** (`LinkChoice`, once at start): the user argument `--link=embedded|websocket` (after `--`), else the
   setting `"link"` in `user://map-loader.json` (kept as written, never set by the flag), else `websocket`. The web
   export always takes the WebSocket. One start-log line says which and why, e.g.

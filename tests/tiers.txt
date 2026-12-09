@@ -847,6 +847,7 @@ room_acoustics_smoke map
 wall_fade_cone_smoke fast
 main_thread_writes_smoke fast
 quick_buttons_smoke fast
+input_output_delay_smoke fast
 ui_sounds_smoke map
 place_bed_smoke fast
 mob_voices_smoke fast

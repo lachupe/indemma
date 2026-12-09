@@ -208,12 +208,11 @@ func receive(frame: String) -> void:
 	else:
 		receive_package(frame, "")
 
-## One package, its JSON still text (the core's packages come this way, the WebSocket's frames through receive()). The
-## link's one decoder (ProtocolDecoder, ADR 0223) checks its name, size and shape first: only a valid package is
-## dispatched; any other is counted and dropped there.
 func receive_package(package: String, body: String) -> void:
+	DelayMeter.note_package_begins()
 	if decoder.decode(package, body):
 		dispatch(package, decoder.payload)
+	DelayMeter.note_package_ends()
 
 func dispatch(package: String, payload: Variant) -> void:
 	package_received.emit(package, payload)
