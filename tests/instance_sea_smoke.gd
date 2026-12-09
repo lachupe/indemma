@@ -194,6 +194,7 @@ func check_pond_frame() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
+	bake_made_up(map, overlay)
 	check(not SeaLevel.open_water(map, "60", "", overlay), "A pond with waves and a sandy bank seeds no sea")
 	var pond: float = SeaLevel.sea_level(map, &"inst:pond", 0, overlay)
 	check(is_nan(pond), "and a frame holding only a pond has no sea level: %s" % pond)
@@ -203,6 +204,7 @@ func check_pond_frame() -> void:
 		"and its frame's sea level is that room's floor: %s" % harbour)
 	# A waterfront beside the harbour's water: the sea stands SEA_DROP under the quay, not flush with it.
 	overlay.data["rooms"]["71"] = {"waterfront": {"kind": "quay", "deck": "stone", "water_sides": ["west"], "evidence": "made up"}}
+	bake_made_up(map, overlay)
 	var quayed: float = SeaLevel.sea_level(map, &"inst:harbour", 0, overlay)
 	var quay_floor: float = RectIndex.room_transform(map.layout, "71", &"inst:harbour", Vector3i.ZERO).origin.y
 	check(is_equal_approx(quayed, minf(harbour, quay_floor - GroundKinds.SEA_DROP)),
