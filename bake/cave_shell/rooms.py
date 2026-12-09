@@ -159,6 +159,8 @@ class Room:
     art_sides: tuple = ()        # the sides its wall art is on (data/props/murals.json): the shell prepares a flat face there (field.py)
     sky: str = ""
     scale: float = 1.0           # its frame row's scale (MapLayout.scale_of()): what its contents, its ways' shapes, are drawn at
+    crossings: dict = field(default_factory=dict)
+    framed: set = field(default_factory=set)
 
     @property
     def centre(self):
@@ -256,9 +258,15 @@ class Place:
 ROOM_END, OPEN_END, OUT_END = "room", "open", "out"
 
 
-def end_of(place, k, other):
+def end_of(place, k, other, step):
+    """What the way out of shell room `k` across its side `step` (dx, dy) to room `other` ends in: ROOM_END a built room across that side,
+    OPEN_END a room under the open sky across it, OUT_END anything else (another frame, a void, a room not across that side: the way
+    ends blind past the side)."""
     r, o = place.rooms[k], place.rooms.get(str(other))
-    if o is None or o.shell or o.storey != r.storey or o in place.voids or shared_side(r, o) is None:
+    if o is None or o.shell or o.storey != r.storey or o in place.voids:
+        return OUT_END
+    side = shared_side(r, o)
+    if side is None or step_to(r, side) != (int(step[0]), int(step[1])):
         return OUT_END
     return ROOM_END if o.covered else OPEN_END
 
@@ -310,19 +318,125 @@ def hold_with_the_hall(rooms: dict, by_orcs: set) -> None:
 
 
 def walking_path(a: Room, b: Room):
-    """The walking line between two rooms as points. Rooms that share a side (adjacent): straight from each room's middle to the middle of the
-    shared side, the mouth where the line crosses it (FIX.729: an L with a leg along a room's middle line put the mouth off the middle's view,
+    """The walking line between two rooms as points. Rooms that share a side (adjacent): from each room's middle (way_leg()) to where
+    the way crosses the shared side (crossing_of(): the way record's window, the side's middle where there is none), the mouth where the line crosses it (FIX.729: an L with a leg along a room's middle line put the mouth off the middle's view,
     behind the room's own hollow edge, when the rooms lie offset). Rooms that share no side: the straight line."""
     side = shared_side(a, b)
     if not side:
         return [a.centre, b.centre]
-    x0, y0, x1, y1 = side
-    pts = [a.centre, ((x0 + x1) / 2, (y0 + y1) / 2), b.centre]
+    at = crossing_of(a, side)
+    pts = way_leg(a, step_to(a, side), at) + way_leg(b, step_to(b, side), at)[-2::-1]
     out = [pts[0]]
     for q in pts[1:]:
         if abs(q[0] - out[-1][0]) + abs(q[1] - out[-1][1]) > 1e-6:
             out.append(q)
     return out
+
+
+CROSS_IN = 1.5
+
+
+def step_to(room, side):
+    """The unit step (dx, dy) out of `room` across `side` (x0, y0, x1, y1), a stretch of one of its sides."""
+    x0, y0, x1, y1 = side
+    if x0 == x1:
+        return (1 if x0 > room.centre[0] else -1, 0)
+    return (0, 1 if y0 > room.centre[1] else -1)
+
+
+def side_point(room, step):
+    """Where the way out of `room` across its side `step` (dx, dy) crosses that side, in plan units: the way record's window there
+    (set_crossings()), the side's middle where the records hold none."""
+    step = (int(step[0]), int(step[1]))
+    at = room.crossings.get(step)
+    if at is not None:
+        return at
+    (cx, cy), (hx, hy) = room.centre, room.half
+    return (cx + step[0] * hx, cy + step[1] * hy)
+
+
+def crossing_of(room, side):
+    """Where the way out of `room` crosses `side` (x0, y0, x1, y1), a side it shares with another room: its crossing (set_crossings()) where
+    it has one on the shared stretch, else the stretch's middle."""
+    x0, y0, x1, y1 = side
+    at = room.crossings.get(step_to(room, side))
+    if at is not None and min(x0, x1) - TOUCH <= at[0] <= max(x0, x1) + TOUCH and min(y0, y1) - TOUCH <= at[1] <= max(y0, y1) + TOUCH:
+        return at
+    return ((x0 + x1) / 2, (y0 + y1) / 2)
+
+
+APPROACH = 3.0
+
+
+def way_leg(room, step, at=None):
+    """The walking line from `room`'s middle to where its way across side `step` crosses it (`at`, side_point()): straight to it (FIX.729);
+    where a frame or a leaf stands in the way's window (set_crossings(): `framed`) and the crossing lies off the room's middle line, it
+    meets the side square on, from APPROACH inside the room (half the way to the middle at most), through the rock the shell closes round
+    the window (field.necks())."""
+    at = side_point(room, step) if at is None else at
+    (cx, cy), (hx, hy) = room.centre, room.half
+    step = (int(step[0]), int(step[1]))
+    if step not in room.framed or abs((at[0] - cx) * step[1] - (at[1] - cy) * step[0]) < 1e-6:
+        return [(cx, cy), at]
+    back = min(APPROACH, (hx if step[0] else hy) / 2)
+    return [(cx, cy), (at[0] - step[0] * back, at[1] - step[1] * back), at]
+
+
+def held_in(value, lo, hi):
+    keep = min(CROSS_IN, (hi - lo) / 2)
+    return min(max(value, lo + keep), hi - keep)
+
+
+def set_crossings(rooms, doc):
+    """Every room's `crossings` ({step: plan point}) from the way records' side rows (bake/way_records.py side_rows()): ONE point a way,
+    on the side it crosses, the same for the rooms either side of it, for every way that touches a shell room. A way out of the frame or to a room not beside it crosses at its own
+    face's window. A way between two rooms that share a side crosses on the shared stretch: at the built room's window where one of them is
+    built (its kit wall is cut there), else at the face's window nearer the stretch's middle (two faces of one row may stand apart: each
+    is set at a cell of its own room). Always CROSS_IN off the ends of the stretch. `framed`: the steps of each room whose way stands a
+    frame or a leaf in its window."""
+    from bake import way_records as records
+    for _key, faces, framed in records.side_rows(doc):
+        mine = []
+        for face in faces:
+            r = rooms.get(str(face.get("room")))
+            window = face.get("window")
+            if r is None or face.get("dir") not in STEP or not isinstance(window, dict) or not window.get("at"):
+                continue
+            step = STEP[face["dir"]]
+            x, y = r.way_frame.in_plan(window["at"])
+            mine.append((r, step, y if step[0] else x))
+        if not any(r.shell for r, _step, _along in mine):
+            continue
+        if framed:
+            for r, step, _along in mine:
+                r.framed.add(step)
+        side = shared_side(mine[0][0], mine[1][0]) if len(mine) == 2 and mine[0][0].storey == mine[1][0].storey else None
+        if side is not None and all(step_to(r, side) == step for r, step, _along in mine):
+            x0, y0, x1, y1 = side
+            upright = x0 == x1
+            lo, hi = (min(y0, y1), max(y0, y1)) if upright else (min(x0, x1), max(x0, x1))
+            built = [along for r, _step, along in mine if not r.shell]
+            along = built[0] if len(built) == 1 else min((a for _r, _s, a in mine), key=lambda a: abs(a - (lo + hi) / 2))
+            along = held_in(along, lo, hi)
+            for r, step, _along in mine:
+                r.crossings.setdefault(step, (x0, along) if upright else (along, y0))
+            continue
+        for r, step, along in mine:
+            (cx, cy), (hx, hy) = r.centre, r.half
+            if step[0]:
+                r.crossings.setdefault(step, (cx + step[0] * hx, held_in(along, cy - hy, cy + hy)))
+            else:
+                r.crossings.setdefault(step, (held_in(along, cx - hx, cx + hx), cy + step[1] * hy))
+
+
+def leaves_by_their_side(a, b, edge):
+    """Whether the exits of `edge` between rooms `a` and `b` leave each by the side the two share (or the rooms share none: a far way).
+    An exit that leaves its room by another side than the one its far room lies beside (the map's bent way) is no tunnel between the
+    two: each end is its own opening on the side its exit names, where the game shows it."""
+    side = shared_side(a, b)
+    if side is None:
+        return True
+    return all(not edge.get("exit_" + s) or STEP.get(edge.get("dir_" + s)) == step_to(r, side) for s, r in (("a", a), ("b", b)))
 
 
 def runs_through(a, b, others):
@@ -565,6 +679,9 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
     place.voids = place_voids(frame, rooms, names)
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)
     space.fill(place, names, pilot)
+    records = way_records(edges_path)
+    if records is not None:
+        set_crossings(rooms, records)
     joined = set()
     hidden = set()
     for e in mine:
@@ -591,7 +708,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
         if a in rooms and b in rooms:
             joined.add(frozenset((a, b)))
         if a in rooms and b in rooms and rooms[a].shell and rooms[b].shell and rooms[a].storey == rooms[b].storey \
-                and not runs_through(rooms[a], rooms[b], rooms.values()):
+                and not runs_through(rooms[a], rooms[b], rooms.values()) and leaves_by_their_side(rooms[a], rooms[b], e):
             place.links.append((a, b, way, walking_path(rooms[a], rooms[b])))
             continue
         for s, d in (("a", e.get("dir_a")), ("b", e.get("dir_b"))):
@@ -599,7 +716,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
             if k in rooms and rooms[k].shell and d in STEP:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
-    spot_ways(place, way_records(edges_path), hidden)
+    spot_ways(place, records, hidden)
     shell = [r for r in rooms.values() if r.shell]
     for i, a in enumerate(shell):
         for b in shell[i + 1:]:

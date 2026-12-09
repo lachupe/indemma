@@ -591,7 +591,9 @@ class Rules(unittest.TestCase):
         p = place([cave, hall, lake])
         self.assertEqual(p.built_on(0), [hall])
         self.assertEqual(p.open_on(0), [lake])
-        self.assertEqual([R.end_of(p, "1", o) for o in ("2", "3", "99")], [R.ROOM_END, R.OPEN_END, R.OUT_END])
+        self.assertEqual([R.end_of(p, "1", o, step) for o, step in (("2", (1, 0)), ("3", (0, -1)), ("99", (0, 1)))],
+                         [R.ROOM_END, R.OPEN_END, R.OUT_END])
+        self.assertEqual(R.end_of(p, "1", "2", (0, 1)), R.OUT_END, "a way that leaves by another side than the one the room lies across")
 
     def test_the_rock_ends_on_its_own_edge_toward_a_room_under_the_sky_with_the_way_a_mouth(self):
         from bake.tools import cave_shell_census as C

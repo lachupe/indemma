@@ -339,3 +339,124 @@ class PlainWindows(unittest.TestCase):
                                   "k3": {"frame": {"kind": "none"}, "leaf": {"kind": "none"}, "faces": faces}}}}
         self.assertEqual([row[0] for row in way_records.plain_windows(doc, ["1"])], ["k3"])
         self.assertEqual(len(way_records.framed_windows(doc, ["1"])), 2)
+
+
+def side_doc(rows):
+    return {"sides": {"rows": rows}}
+
+
+class Crossings(unittest.TestCase):
+    """A way crosses its side at ONE place, the way record's window, and the shell's hollow, its rock round a frame and the census's
+    walking line all go through it ("cave system not realising where the exit is")."""
+
+    def test_two_faces_that_stand_apart_give_one_crossing_on_the_shared_side(self):
+        tall = R.Room("1", "Tunnel", "TUNNEL", 9.5, 9.5, 1.0, 2.0, 0, 0.0, "", "natural", True)
+        rooms = {"1": tall, "2": room(2, 11, 10.5)}
+        doc = side_doc({"1:east|2:west": {"faces": {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, -4.0], "width": 2.0}},
+                                                    "b": {"room": "2", "dir": "west", "window": {"at": [-8.0, 0.0], "width": 2.0}}}}})
+        R.set_crossings(rooms, doc)
+        side = R.shared_side(rooms["1"], rooms["2"])
+        self.assertEqual(rooms["1"].crossings[(1, 0)], rooms["2"].crossings[(-1, 0)])
+        self.assertEqual(rooms["1"].crossings[(1, 0)], ((side[0] + side[2]) / 2, (side[1] + side[3]) / 2))
+        self.assertIn(rooms["1"].crossings[(1, 0)], R.walking_path(rooms["1"], rooms["2"]))
+
+    def test_a_built_rooms_window_is_where_the_way_crosses(self):
+        rooms = {"1": room(1, 10, 10), "2": R.Room("2", "Hall", "INDOORS", 10.5, 9.5, 1.0, 2.0, 0, 0.0, "", "built", True)}
+        doc = side_doc({"1:east|2:west": {"faces": {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, 0.0], "width": 2.0}},
+                                                    "b": {"room": "2", "dir": "west", "window": {"at": [-8.0, -2.0], "width": 2.0}}}}})
+        R.set_crossings(rooms, doc)
+        self.assertEqual(rooms["1"].crossings[(1, 0)], rooms["2"].way_frame.in_plan([-8.0, -2.0]))
+
+    def test_ways_of_built_rooms_alone_are_left_alone(self):
+        rooms = {"1": room(1, 10, 10, owner="built"), "2": room(2, 11, 10, owner="built")}
+        doc = side_doc({"1:east|2:west": {"faces": {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, 7.5], "width": 2.0}}}}})
+        R.set_crossings(rooms, doc)
+        self.assertEqual(rooms["1"].crossings, {})
+
+    def off_middle(self, framed):
+        p = R.Place("test", {"1": R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 3.0, 1.0, 0, 0.0, "", "natural", True)})
+        window = {"at": [-5.0, 8.0], "width": 1.6, "height": 3.4, "depth": 1.2}
+        R.set_crossings(p.rooms, side_doc({"1:north|": {"frame": {"kind": "kit_gate" if framed else "none"},
+                                                        "faces": {"a": {"room": "1", "dir": "north", "window": window}}}}))
+        p.stubs.append(("1", R.STEP["north"], "open", "99"))
+        if framed:
+            p.windows = [("1", "north", window, "99")]
+        return p
+
+    def test_a_way_out_leaves_where_its_window_stands_not_at_the_sides_middle(self):
+        for framed in (False, True):
+            p = self.off_middle(framed)
+            r = p.rooms["1"]
+            at = r.crossings[(0, 1)]
+            self.assertEqual(at, r.way_frame.in_plan([-5.0, 8.0]))
+            self.assertNotAlmostEqual(at[0], r.centre[0])
+            f = StoreyField(p, 0)
+            for (x0, y0), (x1, y1) in zip(R.way_leg(r, (0, 1))[:-1], R.way_leg(r, (0, 1))[1:]):
+                t = np.linspace(0.0, 1.0, 50)
+                self.assertTrue((f(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) < 0).all(), "the walking line to the window is hollow")
+            found = C.classify(p, 0, C.from_parts(mesh.build(f)), exits={"1": [("north", "99")]})
+            self.assertEqual(found["way_uncut"], {})
+            self.assertEqual(found["exit_uncut"], {})
+            self.assertEqual(found["frame_gap"], {})
+            if framed:
+                self.assertGreater(float(f(np.array([r.centre[0]]), np.array([at[1] - 0.8]))[0]), 0.0,
+                                   "the rock closes the side's middle, where no window stands")
+
+    def test_the_census_walks_a_way_at_eye_height_over_its_own_ground(self):
+        p = cave(way_out=False)
+        p.rooms["2"].floor = -6.0
+        found = C.classify(p, 0, view_of(p), exits={"1": [("east", "2")], "2": [("west", "1")]})
+        self.assertEqual(found["way_uncut"], {})
+        self.assertEqual(found["exit_uncut"], {})
+
+    def test_a_wall_across_the_walking_line_is_still_a_way_uncut(self):
+        p = cave(way_out=False)
+        v = view_of(p)
+        x = p.rooms["1"].centre[0] + 8.0
+        y = p.rooms["1"].centre[1]
+        wall = quad((x, -2.0, -(y - 4.0)), (x, 6.0, -(y - 4.0)), (x, 6.0, -(y + 4.0)), (x, -2.0, -(y + 4.0)))
+        ov, ot = v[C.WALLS]
+        v[C.WALLS] = (np.vstack([ov, wall[0]]), np.vstack([ot, wall[1] + len(ov)]))
+        self.assertEqual(sorted(C.classify(p, 0, v)["way_uncut"]), ["1"])
+
+    def test_the_shell_moves_a_window_onto_its_crossing(self):
+        from bake import way_records
+        doc = side_doc({"1:east|2:west": {"faces": {"a": {"room": "1", "dir": "east", "window": {"at": [8.0, -4.0], "width": 2.0}},
+                                                    "b": {"room": "2", "dir": "west", "window": {"at": [-8.0, 0.0], "width": 2.0}}}}})
+        self.assertEqual(way_records.set_shell_crossings(doc, {("1", "east"): (8.0, 0.0), ("2", "west"): (-8.0, 0.0)}), 1)
+        self.assertEqual(doc["sides"]["rows"]["1:east|2:west"]["faces"]["a"]["window"]["at"], [8.0, 0.0])
+
+
+class NeckOpenings(unittest.TestCase):
+    """A neck opens for every way on its line, each as wide as what stands in it: a frame's window, or the shell's own tunnel."""
+
+    def test_a_way_with_nothing_in_it_opens_a_neck_as_wide_as_its_tunnel(self):
+        from bake.cave_shell import field
+        tall = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 2.0, 0, 0.0, "", "natural", True)
+        p = R.Place("test", {"1": tall, "2": room(2, 11, 10), "3": room(3, 11, 11)})
+        p.links.append(("1", "2", "open", R.walking_path(p.rooms["1"], p.rooms["2"])))
+        p.links.append(("3", "1", "open", R.walking_path(p.rooms["3"], p.rooms["1"])))
+        p.windows = [("1", "east", {"at": [8.0, -4.0], "width": 2.0, "depth": 1.2}, "2")]
+        rows = field.necks(p, 0)
+        self.assertEqual(len(rows), 1)
+        _side, opens, _half = rows[0]
+        widths = sorted(round(y1 - y0, 2) for _x0, y0, _x1, y1 in opens)
+        self.assertEqual(widths, sorted([2.0, round(2.0 * field.link_radius(p.rooms["3"], p.rooms["1"])[0], 2)]))
+
+    def test_a_necks_top_is_closed(self):
+        p = cave(way_out=False)
+        window = {"at": [8.0, 0.0], "width": 2.7, "height": 3.4, "depth": 1.2}
+        p.windows = [("1", "east", window, "2"), ("2", "west", dict(window, at=[-8.0, 0.0]), "1")]
+        self.assertEqual(C.classify(p, 0, view_of(p))["rim_step"], {})
+
+
+class BentWays(unittest.TestCase):
+    """An exit that leaves its room by another side than the one its far room lies beside is its own opening on the side it names."""
+
+    def test_an_exit_tunnels_to_its_far_room_only_through_the_side_they_share(self):
+        a, b = room(1, 10, 10), room(2, 10, 9)
+        straight = {"exit_a": True, "dir_a": "south", "exit_b": True, "dir_b": "north"}
+        bent = {"exit_a": True, "dir_a": "east", "dir_b": "west"}
+        self.assertTrue(R.leaves_by_their_side(a, b, straight))
+        self.assertFalse(R.leaves_by_their_side(a, b, bent))
+        self.assertTrue(R.leaves_by_their_side(a, room(3, 14, 14), bent), "a far way: the rooms share no side")

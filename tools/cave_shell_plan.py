@@ -13,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import checks, outline, rooms as room_data  # noqa: E402
-from bake.cave_shell.field import StoreyField, stub_line  # noqa: E402
+from bake.cave_shell.field import StoreyField  # noqa: E402
 
 COLOURS = {"natural": "#e9d8b0", "rough": "#d39a55", "finished": "#fbf6ea", "built": "#9db7c9"}
 

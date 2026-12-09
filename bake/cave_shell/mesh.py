@@ -384,8 +384,8 @@ DOOR_HALF, DOOR_IN, DOOR_OUT = 1.6, 1.5, 0.6
 
 def thresholds(f):
     """[(x0, y0, x1, y1)] in plan units: the thresholds of the doors of the storey's shell rooms, of the cave's own rock (Place.doors) and
-    hidden (Place.secrets), at the middle of their sides."""
-    from bake.cave_shell.rooms import STEP
+    hidden (Place.secrets), where each crosses its side (rooms.side_point())."""
+    from bake.cave_shell.rooms import STEP, side_point
     sides = {tuple(k.split(":", 1)) for k in getattr(f.place, "doors", {})}
     sides |= {(room, word) for room, _step, word, _other in getattr(f.place, "secrets", [])}
     out = []
@@ -393,9 +393,9 @@ def thresholds(f):
         room = f.place.rooms.get(room_id)
         if room is None or room.storey != f.storey or word not in STEP:
             continue
-        (cx, cy), (hx, hy) = room.centre, room.half
+        hx, hy = room.half
         dx, dy = STEP[word]
-        sx, sy = cx + dx * hx, cy + dy * hy       # the side's middle
+        sx, sy = side_point(room, (dx, dy))
         reach = hx if dx else hy
         t = np.linspace(0.0, reach, int(reach / 0.25) + 1)
         inside = f(sx - dx * t, sy - dy * t) < 0.0
@@ -449,30 +449,32 @@ def room_field(f, r):
 
 def door_clear(f, a, b):
     """The opening between rooms `a` and `b` a rock door fills: [half its width, its top over the floor, half its depth]."""
-    x0, y0, x1, y1 = rooms.shared_side(a, b)
-    return opening_clear(f, (x0 + x1) / 2, (y0 + y1) / 2, (0.0, 1.0) if x0 == x1 else (1.0, 0.0))
+    side = rooms.shared_side(a, b)
+    mx, my = rooms.crossing_of(a, side)
+    return opening_clear(f, mx, my, (0.0, 1.0) if side[0] == side[2] else (1.0, 0.0))
 
 
 def side_clear(f, r, step):
     """The same for a door on room `r`'s side `step` (dx, dy) with no room of the shell across it."""
-    (cx, cy), (hx, hy) = r.centre, r.half
-    return opening_clear(f, cx + step[0] * hx, cy + step[1] * hy, (abs(step[1]), abs(step[0])))
+    mx, my = rooms.side_point(r, step)
+    return opening_clear(f, mx, my, (abs(step[1]), abs(step[0])))
 
 
 def plain_widths(f, place, storey):
     """{(row key, face): width} of the windows with nothing in them (rooms.Place.plain, way_records.plain_windows()) on the shell rooms of
-    `storey`: the hollow's width along the side at the window's middle (opening_clear()), the opening the shell cut there, in the way's own
-    shape (way_records.RoomFrame.shape() back); a window whose middle is rock is none of the shell's. A way into a
-    built room is not one: the built room's own side decides it (field.into_built())."""
+    `storey`: the hollow's width along the side where the way crosses it (rooms.side_point(), opening_clear()), the opening the shell
+    cut there, in the way's own shape (way_records.RoomFrame.shape() back); a crossing that is rock is none of the shell's. A way into a
+    built room is not one: the built room's own side decides it."""
+    planned = {(k, step): (other, at) for k, step, other, _radius, at in fields.level_ways(place, storey)}
     out = {}
-    for key, face, k, side, window, far in getattr(place, "plain", []):
+    for key, face, k, side, _window, _far in getattr(place, "plain", []):
         r = place.rooms.get(k)
-        if r is None or r.storey != storey or not r.shell or side not in rooms.STEP or fields.into_built(place, k, far) is not None:
+        if r is None or r.storey != storey or not r.shell or side not in rooms.STEP or (k, rooms.STEP[side]) not in planned:
             continue
-        (cx, cy), (hx, hy) = r.centre, r.half
+        o, (mx, my) = planned[(k, rooms.STEP[side])]
+        if o is not None and rooms.end_of(place, k, o.id, rooms.STEP[side]) == rooms.ROOM_END:
+            continue
         dx, dy = rooms.STEP[side]
-        wx, wy = r.way_frame.in_plan(window.get("at") or (0.0, 0.0))
-        mx, my = (cx + dx * hx, wy) if dx else (wx, cy + dy * hy)
         if float(f(np.array([mx]), np.array([my]))[0]) >= 0.0:
             continue
         out[(key, face)] = round(2.0 * opening_clear(f, mx, my, (abs(dy), abs(dx)))[0] / r.way_frame.scale, 2)
@@ -598,11 +600,17 @@ def in_open(f, px, py):
     return out
 
 
-def upright_at(f, px, py):
-    """1 on a way out's flat end (fields.way_end()) and on a neck's band (fields.necks()), falling to 0 at END_NEAR from them: the wall there
-    stands upright, never leaning into the way or over the window its frame fills."""
+def at_way_ends(f, px, py):
+    """1 on a way out's flat end (fields.way_end()), falling to 0 at END_NEAR from it: the wall there stands upright and bears no rim,
+    the way walks on out under it."""
     lines = getattr(f, "way_ends", [])
-    out = np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+    return np.clip(1.0 - f.near_lines(px, py, lines) / END_NEAR, 0.0, 1.0) if lines else np.zeros(np.shape(px))
+
+
+def at_necks(f, px, py):
+    """1 on a neck's band (fields.necks()), falling to 0 at END_NEAR from it: the wall there stands upright, never leaning over the
+    window its frame fills; its rim stays, the band's top."""
+    out = np.zeros(np.shape(px))
     for side, _window, half in getattr(f, "necks", []):
         out = np.maximum(out, np.clip(1.0 - (f.near_lines(px, py, [side]) - half) / END_NEAR, 0.0, 1.0))
     return out
@@ -668,6 +676,25 @@ def rim_unfolded(px, py, nx, ny, width):
             break
         both = ahead | np.roll(ahead, 1)
         out = np.where(both, np.minimum(out, width * share), out)
+    return out
+
+
+RIDGE_STEP = 0.2
+
+
+def rim_to_ridge(f, px, py, nx, ny, width):
+    """`width` of the rim out from the wall's top, narrowed so that it ends on the ridge of the rock it covers (where the field stops
+    rising along its normal): over rock thinner than twice the rim (a rib, a neck's band) the rims of its two faces meet on its middle
+    line and close its top, neither standing out over the hollow past it."""
+    out = width.copy()
+    before = f(px, py)
+    live = np.ones(np.shape(px), bool)
+    for t in np.arange(RIDGE_STEP, RIM + 1e-9, RIDGE_STEP):
+        here = f(px + nx * t, py + ny * t)
+        falls = live & (here < before - 0.02)
+        out = np.where(falls, np.minimum(out, t - RIDGE_STEP / 2.0), out)
+        live &= ~falls
+        before = here
     return out
 
 
@@ -913,7 +940,7 @@ def walls(f, loops, seed):
     """(the wall up to the rock's top), (the wall above it, seen only from inside), (the rim from the top out to the cap), [each loop's foot],
     [each loop's head]. No wall stands
     across a way leaving the shell: along a built room's side it crosses the band is left out (open_at()) and its cut ends stand upright
-    on the side (upright_by_opening(), the jamb going on from there), at a way out's flat end it stands upright (upright_at()); and no
+    on the side (upright_by_opening(), the jamb going on from there), at a way out's flat end it stands upright (at_way_ends()); and no
     wall point stands inside a built room (off_built_push()), nor its rim (rim_off_built()).
     FIX.796 step 3: a loop's foot (its first row) stands on the cave's ground and its head (its last row) is the ceiling's edge: each a point
     of the loop's, in the loop's own order, that the floor and the ceiling take as their outer edge (hollow()). Lean and bump move them for
@@ -941,10 +968,8 @@ def walls(f, loops, seed):
         rough = f.blended(px, py, "fine") / fields.FINISHES["natural"].fine
         n = len(px)
         tall = ce - fl
-        kept = 1.0 - by_void(f, px, py)      # on the side of an open shaft the rock stops upright at the ledge's edge: no lean, no rim over it
-        kept = kept * (1.0 - upright_at(f, px, py))
-        rim_kept = kept.copy()               # at a side into a built room the cut wall stands upright, its rim still covering the rock's top
-        kept = kept * (1.0 - upright_by_opening(f, px, py))
+        rim_kept = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py))
+        kept = rim_kept * (1.0 - at_necks(f, px, py)) * (1.0 - upright_by_opening(f, px, py))
         gap = open_at(f, px, py)
         clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
 
@@ -987,7 +1012,7 @@ def walls(f, loops, seed):
         # (outline.cells()), close together round a corner, where the normals of points side by side turned so far that the rim folded
         # and was narrowed to nothing
         def rim_width(nx, ny):
-            return rim_unfolded(px, py, nx, ny, rim_in_rock(f, px, py, nx, ny, rim_off_built(f, px, py, nx, ny, RIM * rim_kept)))
+            return rim_unfolded(px, py, nx, ny, rim_in_rock(f, px, py, nx, ny, rim_off_built(f, px, py, nx, ny, rim_to_ridge(f, px, py, nx, ny, RIM * rim_kept))))
 
         sx, sy = outline.smooth(np.stack([nx, ny], axis=1), RIM_EVEN).T
         size = np.maximum(np.hypot(sx, sy), 1e-6)

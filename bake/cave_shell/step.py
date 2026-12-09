@@ -163,7 +163,10 @@ def frame_prep(frame, edges, map_path):
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     spots = [(storey, copy.deepcopy(place.way_spots)) for storey in place.storeys()]
     hidden = {storey: [i for i, row in enumerate(place.secrets) if place.rooms[row[0]].storey == storey] for storey, _ in spots}
+    words = {step: word for word, step in room_data.STEP.items()}
+    crossings = {(r.id, words[step]): r.way_frame.from_plan(point) for r in place.rooms.values() for step, point in r.crossings.items()}
     return {"frame": frame, "place": loaded, "info": info, "doors": doors, "spots": spots, "ways": ways.seated(place), "secrets": hidden,
+            "crossings": crossings,
             "members": {storey: len(place.on(storey)) for storey, _ in spots}}
 
 
@@ -391,6 +394,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     standing = {}
     seated = {}
     widths = {}
+    crossings = {}
     loose = {}
     folds = 0
 
@@ -430,6 +434,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
             standing.update(part["standing"])
             maps += part["maps"]
             row["formations"][str(storey)] = {cell: put(packed, raw_size) for cell, packed, raw_size in part["grown"]}
+        crossings.update(prep["crossings"])
         seated.update(prep["ways"])     # after the storeys: the ways up are seated by then (into the way records below)
         raw = packing.pack_fields(maps, formations.INDEX)
         row["fields"] = put(packing.compress(raw), len(raw))
@@ -449,6 +454,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
         from bake import way_records
         way_records.set_shell(records, seated)
         way_records.set_shell_windows(records, widths)
+        way_records.set_shell_crossings(records, crossings)
         way_records.write(way_records.path_in(out), records)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     if store is not None:

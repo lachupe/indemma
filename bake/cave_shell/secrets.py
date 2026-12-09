@@ -26,11 +26,12 @@ def reach(main, r, direction):
     turns hollow along the way's line, whichever is more, but not past the room's far side."""
     if main is None:
         return INWARD
-    (cx, cy), (hx, hy) = r.centre, r.half
+    hx, hy = r.half
     dx, dy = direction
     side = hx if dx else hy
+    sx, sy = R.side_point(r, direction)
     t = np.arange(0.0, 2 * side, 0.25)
-    hollow = main(cx + dx * (side - t), cy + dy * (side - t)) < -0.5
+    hollow = main(sx - dx * t, sy - dy * t) < -0.5
     if not hollow.any():
         return INWARD
     return float(min(max(INWARD, t[int(np.argmax(hollow))] + LEAN_CLEAR), 2 * side))
@@ -41,10 +42,11 @@ def bounds(r, direction, past, inward=INWARD):
     (cx, cy), (hx, hy) = r.centre, r.half
     dx, dy = direction
     side = hx if dx else hy
+    sx, sy = R.side_point(r, direction)
     ends = sorted((side - inward, side + past)) if dx + dy > 0 else sorted((-side - past, -side + inward))
     if dx:
-        return (cx + ends[0], cy - ACROSS, cx + ends[1], cy + ACROSS), (0 if dx < 0 else 2)
-    return (cx - ACROSS, cy + ends[0], cx + ACROSS, cy + ends[1]), (1 if dy < 0 else 3)
+        return (cx + ends[0], sy - ACROSS, cx + ends[1], sy + ACROSS), (0 if dx < 0 else 2)
+    return (sx - ACROSS, cy + ends[0], sx + ACROSS, cy + ends[1]), (1 if dy < 0 else 3)
 
 
 def clip_side(poly, axis, value, below):
@@ -127,7 +129,8 @@ def field_of(place, room, direction, other, main=None):
     `main`: the tiles' field, which sets how far in the box reaches (reach())."""
     r = place.rooms[room]
     o = place.rooms.get(other)
-    meets = o is not None and o.shell and o.storey == r.storey and R.shared_side(r, o) is not None
+    side = R.shared_side(r, o) if o is not None and o.shell and o.storey == r.storey else None
+    meets = side is not None and R.step_to(r, side) == (int(direction[0]), int(direction[1]))
     box, far = bounds(r, direction, 0.0 if meets else END_PAST, reach(main, r, direction))
     ways = [(room, direction, other)] + ([(other, (-direction[0], -direction[1]), room)] if meets else [])
     f = StoreyField(place, r.storey, cut=(ways, box, far), window=(box[0] - WINDOW, box[1] - WINDOW, box[2] + WINDOW, box[3] + WINDOW))
@@ -158,7 +161,7 @@ def patches(place, storey, grown=(), main=None, which=None):
             clear = mesh.door_clear(f, r, o)
             row["back"] = next((d for k, _, d, b in place.secrets if k == other and b == room), "")
             x0, y0, x1, y1 = R.shared_side(r, o)
-            mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+            mx, my = R.crossing_of(r, (x0, y0, x1, y1))
             wide = clear[0] + 0.6
             a = (mx, my - wide) if x0 == x1 else (mx - wide, my)
             b = (mx, my + wide) if x0 == x1 else (mx + wide, my)
