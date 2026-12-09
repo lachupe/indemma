@@ -2378,7 +2378,7 @@
    "record": "data/folk_sizes.json",
    "readers": [
     "bake/folk.py",
-    "src/shared/core/folk_size.gd",
+    "src/runtime/rooms/folk_size.gd",
     "bake/cave_shell/rooms.py",
     "bake/side_small.py",
     "src/runtime/rooms/smial_model.gd"
@@ -2403,7 +2403,7 @@
      ],
      "allow": [
       "bake/folk.py",
-      "src/shared/core/folk_size.gd",
+      "src/runtime/rooms/folk_size.gd",
       "src/shared/core/grid.gd",
       "bake/grid.py",
       "src/runtime/rooms/wall_pieces.gd"
@@ -2929,7 +2929,7 @@
    "readers": [
     "bake/edges/way_sides.py:door_window",
     "bake/folk.py",
-    "src/shared/core/folk_size.gd",
+    "src/runtime/rooms/folk_size.gd",
     "src/runtime/rooms/room_doors.gd",
     "src/runtime/rooms/portal_icon.gd"
    ],
