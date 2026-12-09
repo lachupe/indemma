@@ -30,7 +30,27 @@ static func applies(layout: MapLayout, id: String, far: String, laid: bool = fal
 			or a.end.y <= b.position.y + 0.001 or b.end.y <= a.position.y + 0.001):
 		return layout.ground.is_fixed(id) or layout.ground.is_fixed(far)
 	var apart: Vector2 = b.get_center() - a.get_center()
-	return maxf(absf(apart.x), absf(apart.y)) <= REACH_CELLS
+	return maxf(absf(apart.x), absf(apart.y)) <= REACH_CELLS and not crosses_room(layout, id, far)
+
+static func crosses_room(layout: MapLayout, id: String, far: String) -> bool:
+	var frame: StringName = layout.frame_of(id)
+	var a: Rect2 = layout.rect_of(id)
+	var b: Rect2 = layout.rect_of(far)
+	var lo: int = mini(layout.storey_of(id), layout.storey_of(far))
+	var hi: int = maxi(layout.storey_of(id), layout.storey_of(far))
+	var steps: int = maxi(ceili(a.get_center().distance_to(b.get_center()) / CROSS_STEP), 1)
+	for i: int in range(1, steps):
+		var point: Vector2 = a.get_center().lerp(b.get_center(), float(i) / float(steps))
+		if a.grow(-CROSS_PROBE).has_point(point) or b.grow(-CROSS_PROBE).has_point(point):
+			continue
+		var probe := Rect2(point - Vector2.ONE * CROSS_PROBE, Vector2.ONE * CROSS_PROBE * 2.0)
+		for storey: int in range(lo, hi + 1):
+			if not layout.taken_by(probe, frame, storey, [id, far]).is_empty():
+				return true
+	return false
+
+const CROSS_STEP: float = 0.1
+const CROSS_PROBE: float = 0.05
 
 static func side_toward(layout: MapLayout, id: String, far: String) -> int:
 	var apart: Vector2 = layout.rect_of(far).get_center() - layout.rect_of(id).get_center()

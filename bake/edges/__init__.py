@@ -133,10 +133,17 @@ class Step(World):
                                                         through=edge["through"] and not barred,
                                                         opening=bool(edge["way_kind"]) and edge["way_kind"] != "open", exit=leads)
 
-    def decide_void(self, edge):
+    def decide_void(self, edge, doors):
         vertical = edge["dir_a"] not in SIDES
         if not vertical:
             edge["closure_a"] = accents.closure(self, edge["a"], SIDES.index(edge["dir_a"]))
+            edge["door"] = doors.door(edge["a"], edge["dir_a"])
+            if edge["door"]:
+                edge["way_kind"] = "hidden" if str(edge["door"].get("cover", "")) else "door"
+            entry = self.catalogue.exits_of(edge["a"]).get(edge["dir_a"], {})
+            secret = p.secret_door(entry)
+            edge["discovery"] = {"secret": secret, "hidden": "HIDDEN" in entry.get("door_flags", ()), "secret_a": secret and doors.face_secret(edge["a"], edge["dir_a"]),
+                                 "secret_b": False}
         edge["class_pair"] = "%s>/%s" % (kinds.group(self.catalogue.field(edge["a"], "terrain", "")), edge["passage"])
         edge["kind"], edge["kind_by"] = kinds.kind_from(vertical=vertical, void=True)
 

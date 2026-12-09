@@ -7,6 +7,8 @@ static func asked_of(layout: MapLayout) -> Dictionary:
 		var front: Dictionary = layout.front_way(space)
 		var room: String = str(front.get("room", ""))
 		var way: String = str(front.get("dir", ""))
+		if not layout.rooms.has(room) or not ExitRule.exit_of(TypedRead.dict(TypedRead.dict(layout.rooms[room], "exits"), way)):
+			continue
 		_ask(asked, room, way)
 		var entrance: String = str(front.get("to", ""))
 		var back: String = "down" if way == "up" else "up"

@@ -15,6 +15,7 @@ extends "res://tests/test_support.gd"
 #     (the made-up land is no bake's, so off the land a rise over a stair's is the arrow; the piece is only checked to be one and built);
 #   - a sideways down-climb is a steep W keyed "down", both ends, with its climb in the upper room; within GroundWays' reach (two
 #     cells, diagonal neighbours) the pair is a way over the ground instead, one way (review 2026-10-18 E15);
+#   - a pair with a third room on the run between them is no way over the ground (MAPEDIT.1381);
 #   - off (MapLayout.paths_drawn): no arm, no piece, no path walked, and ExitLines keeps the steep record's line;
 #   - on: the arms, the land's cells, the pieces built in the rooms' views, the walk's step over the course, and
 #     ExitLines with use_paths draws no line for the steep record.
@@ -53,6 +54,10 @@ func made_up_map() -> MapCatalogue:
 	add(map, "531", Vector3i(62, 0, 0), {"up": "530"})
 	add(map, "540", Vector3i(70, 0, 0), {"down": "541"})
 	add(map, "541", Vector3i(71, -1, 0), {"up": "540"})
+	# Two cells apart with a third room between them on their storey (MAPEDIT.1381): no way over the ground runs through that room.
+	add(map, "550", Vector3i(80, 0, 0), {"down": "551"})
+	add(map, "551", Vector3i(82, 0, 0), {"up": "550"})
+	add(map, "552", Vector3i(81, 0, 0))
 	return map
 
 func settle_scene() -> void:
@@ -94,6 +99,8 @@ func run() -> void:
 		"its climb stands in the upper room, down: %s" % [sideways.climb if sideways != null else {}])
 	check(layout.path_of("530", "down") == null and layout.path_of("540", "down") == null and GroundWays.applies(layout, "530", "531")
 		and GroundWays.applies(layout, "540", "541"), "within GroundWays' reach a pair is a way over the ground, no sideways climb (E15)")
+	check(not GroundWays.applies(layout, "550", "551") and not GroundWays.applies(layout, "551", "550"),
+		"a pair whose run passes through a third room of their frame is no way over the ground (MAPEDIT.1381)")
 	if failed:
 		end_test(1)
 		return

@@ -234,11 +234,19 @@ func check_under_bridge() -> void:
 	var met: int = 0
 	var worst: float = 0.0
 	var worst_at: String = ""
+	var off_deck: PackedStringArray = []
 	for id: String in catalogue.rooms:
 		if LandRead.under_bridge(layout, id).is_empty():
 			continue
 		rivers += 1
 		var bank: int = LayoutLand.bank_side(layout, id)
+		var bridge: String = LandRead.under_bridge(layout, id)
+		var ends: Array[int] = []
+		for side: int in range(4):
+			if not ExitRule.of_room(layout.rooms, bridge, MapLayout.HORIZONTAL[side]).is_empty():
+				ends.append(side)
+		if not ends.is_empty() and not bank in ends:
+			off_deck.append("%s under %s: side %d, its ways in %s" % [id, bridge, bank, ends])
 		for side: int in [(bank + 1) % 4, (bank + 3) % 4]:
 			for other: String in layout.beside(id, side):
 				if not layout.water(other):
@@ -250,6 +258,7 @@ func check_under_bridge() -> void:
 					worst_at = "%s-%s" % [id, other]
 				break
 	check(rivers > 0 and met > 0, "The map has rivers run under bridges, with water on their courses: %d, %d" % [rivers, met])
+	check(off_deck.is_empty(), "A river's bank side is a way in of the bridge over it, the end its deck runs to (MAPEDIT.1376): %s" % [off_deck])
 	for id: String in ["5375", "5012", "5002", "4989"]:
 		if not catalogue.rooms.has(id):
 			print("under a bridge: the Nen-i-Sul bridge is not on this map; not checked")

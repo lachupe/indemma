@@ -82,6 +82,12 @@ func layout_step_checks() -> void:
 		check(not record.is_empty() and bool(record.get("keep_spot", false)) and str(record.get("room_name", "")) == str(map.rooms[wanted[0]].get("name", "")),
 			"The layout step writes the front stair of room %s, its way %s, kept at its spot under the room's name: %s" % [wanted[0], wanted[1], record])
 	check(not rooms.has("3") and not rooms.has("30"), "A space entered through a side has no front stair: %s" % [rooms.keys()])
+	var exitless: PackedStringArray = []
+	for room: String in rooms:
+		for direction: String in rooms[room]:
+			if not ExitRule.exit_of(TypedRead.dict(map.exits_of(room), direction)):
+				exitless.append("%s %s" % [room, direction])
+	check(exitless.is_empty(), "Every front stair is a way its room has an exit for: %s" % [exitless])
 	check((made.get("rooms", {}) as Dictionary).size() == map.rooms.size(), "and the same emit holds every room's layout: %d of %d" % [
 		(made.get("rooms", {}) as Dictionary).size(), map.rooms.size()])
 
