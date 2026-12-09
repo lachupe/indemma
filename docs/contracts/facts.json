@@ -1746,7 +1746,7 @@
    "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: a model's face, the face of an in-place miniature's room, the one face that closes, the door's word, face a)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces.py:face_walls",
-   "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, leaf.hinge; written by bake/way_records.py:set_walls, after the side stage)",
+   "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, faces.*.flanks (the course's top either side of a leaf's window), leaf.hinge, and frame kind posts where no course flanks a built leaf, ADR 0297; written by bake/way_records.py:set_walls, after the side stage)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
     "src/runtime/rooms/way_object.gd",

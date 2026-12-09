@@ -288,6 +288,37 @@ func fade_with_side(node: Node) -> void:
 
 ## The frame WayObject draws (the row's `frame`, FRAME_NODE), kept through every draw_state(): today a palisade gate's towers ("gate_towers", WaySides.frame_of()).
 ## The gate towers: as tall as this, their middles this far past the gate's posts on the side's line (the old FenceDoors.build_gate_towers()).
+const FREE_FRAME: String = "posts"
+const FREE_POST: float = 0.24
+
+func free_frame(frame: Dictionary) -> void:
+	var said: Array = frame.get("size", []) if frame.get("size") is Array else []
+	var width: float = float(said[0]) if said.size() > 1 else window_size().x
+	var height: float = float(said[1]) if said.size() > 1 else window_size().y
+	var node := Node3D.new()
+	node.name = FRAME_NODE
+	add_child(node)
+	var parts: Array[Transform3D] = []
+	for x: float in [-(width + FREE_POST) * 0.5, (width + FREE_POST) * 0.5]:
+		parts.append(Transform3D(Basis.from_scale(Vector3(FREE_POST, height + FREE_POST, FREE_POST)), Vector3(x, (height + FREE_POST) * 0.5, 0.0)))
+	parts.append(Transform3D(Basis.from_scale(Vector3(width + FREE_POST * 3.0, FREE_POST, FREE_POST * 1.2)), Vector3(0.0, height + FREE_POST * 0.5, 0.0)))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bar := BoxMesh.new()
+	for part: Transform3D in parts:
+		GpuReadback.append(tool, bar, 0, part)
+	tool.generate_normals()
+	var posts := MeshInstance3D.new()
+	posts.name = "FreeFrame"
+	posts.mesh = tool.commit()
+	var material := StandardMaterial3D.new()
+	material.albedo_color = MATERIAL_COLOURS["timber"].darkened(0.25)
+	material.roughness = 0.9
+	posts.material_override = material
+	posts.set_meta("opaque_material", material)
+	node.add_child(posts)
+	fade_with_side(node)
+
 const GATE_TOWER: float = 6.5
 const GATE_TOWER_OUT: float = 2.6
 
@@ -296,7 +327,12 @@ const GATE_TOWER_OUT: float = 2.6
 ## it twice), whatever the leaf shows. FIX.861.
 func frame_node(ground: Callable) -> void:
 	var frame: Dictionary = row.get("frame", {}) if row.get("frame") is Dictionary else {}
-	if str(frame.get("kind", "")) != "gate_towers" or not seats(row).has(face):
+	if not seats(row).has(face):
+		return
+	if str(frame.get("kind", "")) == FREE_FRAME:
+		free_frame(frame)
+		return
+	if str(frame.get("kind", "")) != "gate_towers":
 		return
 	var piece: String = str(frame.get("piece", ""))
 	var mesh: Mesh = NatureKit.mesh(piece) if NatureKit.has(piece) else null

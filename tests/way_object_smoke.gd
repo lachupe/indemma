@@ -133,6 +133,7 @@ func run() -> void:
 	doors.changed.emit()
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO, "opened: still the marker, the wall stands")
 	check_small_rooms(rows, holder)
+	check_free_frame(rows, holder)
 	holder.free()
 	check_unstamped(rows)
 	check_looks()
@@ -148,6 +149,32 @@ func tops(way: WayObject) -> float:
 		var box: AABB = (way.get_parent() as Node3D).global_transform.affine_inverse() * m.global_transform * m.get_aabb()
 		top = maxf(top, box.end.y)
 	return top
+
+func check_free_frame(rows: Dictionary, holder: Node3D) -> void:
+	for key: String in rows:
+		var row: Dictionary = (rows[key] as Dictionary).duplicate(true)
+		if str(row["drawer"]) != WayObject.DRAWER or str((row.get("leaf", {}) as Dictionary).get("kind", "none")) in ["none", ""]:
+			continue
+		var size: Array = (row["leaf"] as Dictionary).get("size", [1.4, 2.4])
+		row["frame"] = {"kind": WayObject.FREE_FRAME, "file": "", "piece": "", "size": [float(size[0]), float(size[1])]}
+		var drawn: int = 0
+		for f: String in (row["faces"] as Dictionary):
+			var way: WayObject = WayObject.make(row, f)
+			holder.add_child(way)
+			way.frame_node(Callable())
+			way.draw_state(false, true)
+			var frame: Node = way.get_node_or_null(WayObject.FRAME_NODE)
+			if frame != null:
+				drawn += 1
+				var box: AABB = bounds(frame as Node3D)
+				check(box.size.x > float(size[0]) and box.end.y >= float(size[1]) and box.position.y <= 0.01,
+					"%s: the free frame stands on the floor, wider than its leaf and over it (%s for %s)" % [key, box.size, size])
+				way.draw_state(true, true)
+				check(way.get_node_or_null(WayObject.FRAME_NODE) != null and way.shown == WayObject.NOTHING, "%s: opened, the leaf is gone and its frame stands" % key)
+			check((frame != null) == WayObject.seats(row).has(f), "%s %s: the frame is drawn where the leaf is, once a window" % [key, f])
+			way.free()
+		check(drawn >= 1, "%s: a leaf no course flanks stands in its own frame" % key)
+		return
 
 func check_small_rooms(rows: Dictionary, holder: Node3D) -> void:
 	var looked: int = 0
