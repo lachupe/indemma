@@ -7152,7 +7152,7 @@
    "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
    "stage": "bake (found land, release step 8)",
    "owner": "bake/steps/found_tool.gd:hand_layout",
-   "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (BakedLayout.state_of() handed over by BakedLayout.emit(), put by bake/transform_layout.py step, the pieces' form bake/baked_layout.py); the game reads data/world/layout.var, the export of those pieces (bake/transform_layout.py export), binary only",
+   "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (BakedLayout.state_of() handed over by LayoutEmit.write(), put by bake/transform_layout.py step, the pieces' form bake/baked_layout.py); the game reads data/world/layout.var, the export of those pieces (bake/transform_layout.py export), binary only",
    "readers": [
     "src/shared/map/baked_layout.gd",
     "src/runtime/app/baked_map_load.gd"

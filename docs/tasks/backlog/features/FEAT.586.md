@@ -103,7 +103,7 @@ Blockers / unverified: why the edges on the land took 211 s with unchanged input
 ### Slice 1a: the baked layout through the store, no layout JSON (branch `feat/layout-pieces`, 2026-12-09)
 
 Implemented:
-- The found land producer hands its layout over as Godot binary (`BakedLayout.emit()`, `found.gd land|layout --emit=FILE`); the JSON
+- The found land producer hands its layout over as Godot binary (`LayoutEmit.write()`, `found.gd land|layout --emit=FILE`); the JSON
   writer (`BakedLayout.write()`, `found_tool.gd write_layout()`) is deleted.
 - `bake/transform_layout.py step` (STEP_CODE row `layout`) runs the producer and puts the layout into the piece store, read-on-write:
   kinds `baked_layout` (a field of the layout), `baked_room`, `baked_space`, `baked_ground` (the form: `bake/baked_layout.py`).

@@ -162,11 +162,12 @@ CODE = {
     "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
     "edges": ("bake.transform_edges",),
     "ground_owners": ("bake.ground_owners",),
+    "layout": ("bake.transform_layout",),
 }
 NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
              "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES,
-             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES}
+             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
@@ -202,7 +203,7 @@ STEP_CODE = {
         "data/model_doors.json")),
     "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
     "layout_rooms": StepCode(("bake.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"]),
-    "layout": StepCode(("bake.transform_layout",), godot=("tools/found.gd", "bake/steps/found_tool.gd")),
+    "layout": StepCode(CODE["layout"], CODE_STOP["layout"], godot=("tools/found.gd", "bake/steps/found_tool.gd")),
     "rooms": StepCode(CODE["rooms"], CODE_STOP["rooms"], data=(
         "data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json",
         "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),

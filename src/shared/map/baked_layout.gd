@@ -55,19 +55,8 @@ static func state_of(catalogue: MapCatalogue, refused: Array[String]) -> Diction
 	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held}
 
 
-static func emit(catalogue: MapCatalogue, path: String) -> String:
-	var refused: Array[String] = []
-	var state: Dictionary = state_of(catalogue, refused)
-	if not refused.is_empty():
-		return _refuse("the layout cannot be baked", refused)
-	var file := FileAccess.open_compressed(path + ".part", FileAccess.WRITE, FileAccess.COMPRESSION_DEFLATE)
-	if file == null:
-		return "Could not write %s (%s)" % [path, error_string(FileAccess.get_open_error())]
-	file.store_var(state, false)
-	file.close()
-	if DirAccess.rename_absolute(path + ".part", path) != OK:
-		return "Could not move %s.part to %s" % [path, path]
-	return ""
+static func refused_state(refused: Array[String]) -> String:
+	return _refuse("the layout cannot be baked", refused)
 
 
 static func _encode_field(value: Variant, name: StringName, refused: Array[String], seen: Dictionary) -> Variant:

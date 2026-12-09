@@ -1199,7 +1199,7 @@ func hand_layout(map_path: String, emit: String) -> String:
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, OverlaySchema.GAME_OVERLAY)
 	if not laid.error.is_empty():
 		return "found land could not lay the map out as the game draws it: " + laid.error
-	var why: String = BakedLayout.emit(laid.catalogue, emit)
+	var why: String = LayoutEmit.write(laid.catalogue, emit)
 	if not why.is_empty():
 		return why
 	return OverlayBake.write(laid.overlay, laid.catalogue, land_dir)

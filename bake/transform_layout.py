@@ -100,7 +100,8 @@ def pack(emit, out):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="The baked layout: the found land producer's layout into the piece store, and the game's "
+    parser = argparse.ArgumentParser(prog="python3 -m bake.transform_layout",
+                                     description="The baked layout: the found land producer's layout into the piece store, and the game's "
                                      "layout.var from the pieces (FEAT.586).")
     sub = parser.add_subparsers(dest="what", required=True)
     step = sub.add_parser("step", help="the producer on the bake folder's land, its layout put as pieces")

@@ -46,7 +46,7 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 
 static func layout_file(catalogue: MapCatalogue, folder: String) -> String:
 	var emitted: String = folder.path_join("layout-%d.emit" % OS.get_process_id())
-	var why: String = BakedLayout.emit(catalogue, emitted)
+	var why: String = LayoutEmit.write(catalogue, emitted)
 	if not why.is_empty():
 		return why
 	_python(LAYOUT_STEP, ["pack", ProjectSettings.globalize_path(emitted), ProjectSettings.globalize_path(BakedLayout.path_in(folder))])
