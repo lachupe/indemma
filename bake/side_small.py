@@ -18,6 +18,7 @@ from collections import defaultdict
 
 import numpy as np
 
+from bake import common
 from bake import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn, side_stand as sstand
 
 FULL = 0.999                # a scale this near 1 is a full room's (coarse_bodies.FULL)
@@ -301,18 +302,14 @@ def drawn_together(houses, edges):
     wall) one group, so that the walls shown inside (`inside_only`) and the models taken off (MapRoof.holds() on SidePieces.together)
     are the same rooms (FIX.768)."""
     owner = building_of(houses)
-
-    def root(room):
-        while owner[room] != room:
-            owner[room] = owner[owner[room]]
-            room = owner[room]
-        return room
+    groups = common.UnionFind(key=lambda room: (len(room), room))
+    for room, first in owner.items():
+        groups.join(room, first)
     for e in edges or ():
         a, b = str(e.get("a", "")), str(e.get("b", ""))
-        if a in owner and b in owner and root(a) != root(b):
-            first, second = sorted((root(a), root(b)), key=lambda r: (len(r), r))
-            owner[second] = first
-    return {room: root(room) for room in owner}
+        if a in owner and b in owner:
+            groups.join(a, b)
+    return {room: groups.find(room) for room in owner}
 
 
 def table_buildings(table):
