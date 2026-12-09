@@ -1,0 +1,103 @@
+"""The state store (tools/status_store.py, FEAT.583): events per machine and day, written only for the project's own
+repository, and two machines that push without a conflict."""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import status_store  # noqa: E402
+
+
+def git(folder, *args):
+    return subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+class Store(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.origin = self.base / "origin.git"
+        git(self.base, "init", "-q", "--bare", "-b", "main", str(self.origin))
+        self.one = self.clone("one")
+        (self.one / "README.md").write_text("state\n")
+        git(self.one, "checkout", "-q", "-B", "main")
+        git(self.one, "add", "README.md")
+        git(self.one, "commit", "-qm", "first")
+        git(self.one, "push", "-q", "-u", "origin", "main")
+        self.sessions = self.base / "sessions"
+        self.sessions.mkdir()
+
+    def clone(self, name):
+        git(self.base, "clone", "-q", str(self.origin), name)
+        for key, value in (("user.email", "test@example.invalid"), ("user.name", "test")):
+            git(self.base / name, "config", key, value)
+        return self.base / name
+
+    def env(self, store, machine, **more):
+        return mock.patch.dict(os.environ, {"INDEMMA_STATUS_REPO": str(store), "INDEMMA_MACHINE": machine,
+                                            "INDEMMA_SESSIONS_DIR": str(self.sessions), **more})
+
+    def test_an_event_goes_to_its_machines_file_of_the_day_and_is_committed(self):
+        with self.env(self.one, "one"):
+            at = status_store.moment("2026-12-09T10:00:00Z")
+            event = status_store.append("gate", {"result": "passed", "branch": "fix/a", "empty": ""}, push=False, at=at)
+        lines = (self.one / "events/one/2026-12-09.jsonl").read_text().splitlines()
+        self.assertEqual([json.loads(line) for line in lines], [event])
+        self.assertEqual(event["machine"], "one")
+        self.assertNotIn("empty", event)
+        self.assertEqual(git(self.one, "status", "--porcelain"), "")
+        self.assertEqual(git(self.one, "log", "-1", "--format=%s"), "one: gate")
+
+    def test_a_repository_that_is_not_the_projects_writes_nothing(self):
+        scratch = self.clone("scratch")
+        before = git(self.one, "rev-parse", "HEAD")
+        environment = {k: v for k, v in os.environ.items() if k != "INDEMMA_STATUS_REPO"}
+        with mock.patch.dict(os.environ, environment, clear=True):
+            self.assertFalse(status_store.live(scratch))
+            self.assertIsNone(status_store.append("gate", {"result": "passed"}, root=scratch, store=self.one, push=False))
+        self.assertEqual(git(self.one, "rev-parse", "HEAD"), before)
+
+    def test_two_machines_push_and_each_ends_with_both_events(self):
+        two = self.clone("two")
+        with self.env(self.one, "one"):
+            status_store.append("gate", {"result": "passed"}, push=False)
+        with self.env(two, "two"):
+            status_store.append("landed", {"landed": "abc"}, push=False)
+            self.assertEqual(status_store.sync(two), (True, "in step with origin"))
+        with self.env(self.one, "one"):
+            self.assertEqual(status_store.sync(self.one), (True, "in step with origin"))
+            both = status_store.read_events(self.one)
+        self.assertEqual(sorted(e["machine"] for e in both), ["one", "two"])
+        git(two, "pull", "-q", "--rebase", "origin", "main")
+        self.assertEqual(len(status_store.read_events(two)), 2)
+
+    def test_an_event_names_the_session_that_ran_the_tool(self):
+        (self.sessions / "4242.json").write_text(json.dumps({"sessionId": "abc-1", "name": "Bake reshaping"}))
+        with self.env(self.one, "one", CLAUDE_PID="4242", CLAUDE_CODE_SESSION_ID="abc-1"):
+            event = status_store.append("stage", {"ticket": "FIX.1", "stage": "gate"}, push=False)
+        self.assertEqual((event["session"], event["name"]), ("abc-1", "Bake reshaping"))
+
+    def test_events_are_read_in_order_and_from_a_moment_on(self):
+        with self.env(self.one, "one"):
+            for day, kind in (("2026-12-08T23:00:00Z", "gate"), ("2026-12-09T09:00:00Z", "handover"), ("2026-12-09T08:00:00Z", "stage")):
+                status_store.append(kind, {}, push=False, at=status_store.moment(day))
+            self.assertEqual([e["kind"] for e in status_store.read_events(self.one)], ["gate", "stage", "handover"])
+            since = status_store.moment("2026-12-09T08:30:00Z")
+            self.assertEqual([e["kind"] for e in status_store.read_events(self.one, since)], ["handover"])
+
+    def test_a_machines_snapshot_replaces_its_last_one(self):
+        with self.env(self.one, "one"):
+            status_store.put_machine({"machine": "one", "at": "2026-12-09T08:00:00Z"}, self.one, push=False)
+            status_store.put_machine({"machine": "one", "at": "2026-12-09T09:00:00Z"}, self.one, push=False)
+            self.assertEqual([m["at"] for m in status_store.read_machines(self.one)], ["2026-12-09T09:00:00Z"])
+
+
+if __name__ == "__main__":
+    unittest.main()
