@@ -96,13 +96,16 @@ class Drawn(unittest.TestCase):
         branches = [{"name": "fix/a", "sha": sha, "committed": 0}, {"name": "fix/b", "sha": sha, "committed": 0}]
         machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "package": "p: baking", "queue": ["q fix/c"], "memory_free_gb": 2,
                      "memory_total_gb": 30, "disk_free_gb": 90, "disk_total_gb": 900, "load": 3.0, "cores": 12,
-                     "sessions": [{"id": "s1", "name": "Caves", "status": "busy"}]}]
+                     "sessions": [{"id": "s1", "name": "Caves", "status": "busy"}],
+                     "godots": [{"kind": "screenshots", "folder": "mume3d-caves", "what": "capture.gd", "minutes": 4, "gb": 6.8}],
+                     "slots": {"limit": 2, "waiting": 3}, "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate"}]}]
         full = {**board(), "events": events, "branches": branches, "machines": machines}
         found = status_board.glass(full)
         self.assertEqual(([n["line"] for n in found["now"]], [q["line"] for q in found["queued"]], [b["name"] for b in found["waiting"]]),
                          (["p: baking"], ["q fix/c"], ["fix/a"]))
         text = status_page.page(full, NOW)
-        for expected in ("landing now: p: baking", "queued: q fix/c", "memory low", "Sessions: 1 open, 1 working", "last: handover  fix/a"):
+        for expected in ("landing now: p: baking", "queued: q fix/c", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
+                         "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a", "last: handover  fix/a"):
             self.assertIn(expected, text)
 
 
