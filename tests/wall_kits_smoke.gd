@@ -43,10 +43,10 @@ func run() -> void:
 	check_pillar_parts()
 	check_cut_rock()
 	check_courses()
-	if not CaveRule.available("worked") or not CaveRule.available("natural"):
+	if not WallKits.available("worked") or not WallKits.available("natural"):
 		print("Wall kits smoke: the cave or dungeon kit is not installed; the pieces and rooms were not checked")
 	else:
-		CaveKit.loaded("low_wall_run/first", WallKitRule.ROOT % str(WallKitRule.variants_of("dwarven_ruined", "gate")[0])); check_lookup()	# another builder's key first, as in a shared Godot
+		CaveKit.loaded("low_wall_run/first", WallKits.kit_path(str(WallKits.variants_of("dwarven_ruined", "gate")[0]))); check_lookup()	# another builder's key first, as in a shared Godot
 	PlacePeople.reset()
 	print("Wall kits smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -101,7 +101,7 @@ func check_rule() -> void:
 				for masonry: String in ["natural", "worked"]:
 					for walls: String in ["", "hewn_rock", "living_rock", "dressed_stone"]:
 						var kit: String = WallKitRule.kit_for(culture, state, masonry, roofed, "", walls)
-						check(kit.is_empty() or (WallKitRule.has(kit) and WallKitRule.base(kit) == masonry),
+						check(kit.is_empty() or (WallKits.has(kit) and WallKits.base(kit) == masonry),
 							"kit_for() gives none or a registered kit of the room's masonry: %s (%s, %s, %s, %s)" % [kit, culture, state, masonry, walls])
 						check(masonry != "natural" or kit.is_empty() or (culture == "orcish" and walls != "living_rock"),
 							"Natural rock takes only the orcs' kit, and not where it is living rock: %s (%s, %s)" % [kit, culture, walls])
@@ -115,18 +115,18 @@ func check_rule() -> void:
 		and not WallKitRule.roofed("INDOORS", {"sky": "open"}) and WallKitRule.roofed("CITY", {"building": true}),
 		"A stated sky or building says whether a room is roofed")
 	# A face, and what belongs to both rooms of a side.
-	check(WallKitRule.face_kit("elven", false) == "elven" and WallKitRule.face_kit("elven", true) == "elven_house",
+	check(WallKits.face_kit("elven", false) == "elven" and WallKits.face_kit("elven", true) == "elven_house",
 		"The carved elven face yields to the house wall where the room behind the wall is roofed")
-	check(WallKitRule.face_kit("dwarven", true) == "dwarven" and WallKitRule.face_kit("", true).is_empty(), "Other faces keep their kit")
+	check(WallKits.face_kit("dwarven", true) == "dwarven" and WallKits.face_kit("", true).is_empty(), "Other faces keep their kit")
 	for pair: Array in [["elven", false, "", false, "elven"], ["elven", false, "", true, "elven_house"],
 			["elven", false, "elven_house", true, "elven_house"], ["dwarven", true, "dwarven_defiled", true, "dwarven"],
 			["", false, "", true, ""], ["dwarven", true, "", false, "dwarven"]]:
-		var one: String = WallKitRule.side_kit(pair[0], pair[1], pair[2], pair[3])
-		var other: String = WallKitRule.side_kit(pair[2], pair[3], pair[0], pair[1])
+		var one: String = WallKits.side_kit(pair[0], pair[1], pair[2], pair[3])
+		var other: String = WallKits.side_kit(pair[2], pair[3], pair[0], pair[1])
 		check(one == pair[4] and other == one, "side_kit(%s) is \"%s\" from one room and \"%s\" from the other, wanted \"%s\"" % [
 			pair.slice(0, 4), one, other, pair[4]])
 	# FIX.793 S2a: a roofed room with no walls of its own wears its builders' indoor wall; the dungeon kit ("") only where its place states it.
-	check(WallKitRule.built_of("hobbit", true) == (["", "timber"] as Array[String]) and WallKitRule.built_of("", true) == ([WallKitRule.under_roof(
+	check(WallKitRule.built_of("hobbit", true) == (["", "timber"] as Array[String]) and WallKitRule.built_of("", true) == ([WallKits.under_roof(
 		WallKitRule.INDOOR_KIT), ""] as Array[String]) and not WallKitRule.built_of("numenorean", true)[0].is_empty(),
 		"An unsaid indoor wall is its builders' (timber for hobbits), else the mannish kit; never the dungeon kit")
 	# FIX.793 S2b: the same under the open sky, the kit unroofed.
@@ -139,63 +139,63 @@ func check_rule() -> void:
 ## Every kit: its folder, its files, its base; told from the families.
 func check_registry() -> void:
 	for wanted: String in ["dwarven", "dwarven_ruined", "dwarven_defiled", "elven", "elven_house"]:
-		check(WallKitRule.has(wanted), "The kit %s is registered" % wanted)
-	for kit: String in WallKitRule.KITS:
-		var entry: Dictionary = WallKitRule.KITS[kit]
-		check(not CaveRule.FAMILIES.has(kit) and not kit in OverlaySchema.MASONRY, "%s is a kit, not a masonry" % kit)
-		check(CaveRule.FAMILIES.has(WallKitRule.base(kit)), "%s stands in for a family: %s" % [kit, WallKitRule.base(kit)])
+		check(WallKits.has(wanted), "The kit %s is registered" % wanted)
+	for kit: String in WallKits.kits():
+		var entry: Dictionary = WallKits.row(kit)
+		check(not WallKits.packs().has(kit) and not kit in OverlaySchema.MASONRY, "%s is a kit, not a masonry" % kit)
+		check(WallKits.packs().has(WallKits.base(kit)), "%s stands in for a family: %s" % [kit, WallKits.base(kit)])
 		check(DirAccess.dir_exists_absolute("res://assets/wallkits/" + str(entry.get("dir", ""))), "%s has its folder" % kit)
 		check(str(entry.get("leaf", "")) in ["base", "stone", "none"], "%s says what leaf hangs in its doorway" % kit)
 		# A set always has a way to show a door open: a leaf that swings, or the doorway standing open beside the shut one.
-		check(WallKitRule.hangs_leaf(kit) or WallKitRule.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
+		check(WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
 		var own: int = 0
 		for piece: String in entry["files"]:
 			check(CaveKit.PIECES.has(piece), "%s names a piece the room code asks for: %s" % [kit, piece])
-			var path: String = WallKitRule.path_of(kit, piece)
+			var path: String = WallKits.path_of(kit, piece)
 			check(ResourceLoader.exists(path), "%s's %s is there: %s" % [kit, piece, path])
 			if str(entry["files"][piece]).begins_with(str(entry["dir"]) + "/"):
 				own += 1
 		check(own > 0, "%s has pieces of its own in its folder" % kit)
-		check(WallKitRule.has_piece(kit, "wall") and WallKitRule.has_piece(kit, "wall_half") and WallKitRule.has_piece(kit, "wall_detail"),
+		check(WallKits.has_piece(kit, "wall") and WallKits.has_piece(kit, "wall_half") and WallKits.has_piece(kit, "wall_detail"),
 			"%s has the three wall pieces, so no face of a run is the base's" % kit)
-		check(WallKitRule.path_of(kit, "rubble").is_empty() and not WallKitRule.has_piece(kit, "gate_rock"), "and names no piece it has not")
+		check(WallKits.path_of(kit, "rubble").is_empty() and not WallKits.has_piece(kit, "gate_rock"), "and names no piece it has not")
 		var instead: String = str(entry.get("beside_roof", ""))
-		check(instead.is_empty() or (WallKitRule.has(instead) and WallKitRule.base(instead) == WallKitRule.base(kit)),
+		check(instead.is_empty() or (WallKits.has(instead) and WallKits.base(instead) == WallKits.base(kit)),
 			"%s yields beside a roof to a kit of its base" % kit)
 	for culture: String in WallKitRule.CULTURE_KITS:
-		check(culture in OverlaySchema.MATERIAL_CULTURES and WallKitRule.has(WallKitRule.CULTURE_KITS[culture]), "A culture's kit is a kit: %s" % culture)
+		check(culture in OverlaySchema.MATERIAL_CULTURES and WallKits.has(WallKitRule.CULTURE_KITS[culture]), "A culture's kit is a kit: %s" % culture)
 	for state: String in WallKitRule.STATE_KITS:
 		check(state in OverlaySchema.MATERIAL_STATES, "A state that turns a kit is a state of the readings: %s" % state)
-	check(not WallKitRule.has("") and not WallKitRule.has("worked") and WallKitRule.base("").is_empty() and not WallKitRule.own_colour("")
-		and WallKitRule.hangs_leaf(""), "No kit is no kit: the family's own pieces, colours and leaf")
+	check(not WallKits.has("") and not WallKits.has("worked") and WallKits.base("").is_empty() and not WallKits.own_colour("")
+		and WallKits.hangs_leaf(""), "No kit is no kit: the family's own pieces, colours and leaf")
 	check_variants()
 	check_mannish_kit()
 	# No folder holds a copy of the dungeon kit: only the kits' own files.
-	for kit: String in WallKitRule.KITS:
+	for kit: String in WallKits.kits():
 		var named: Dictionary = {}
-		for other: String in WallKitRule.KITS:
-			for piece: String in WallKitRule.KITS[other]["files"]:
-				named[str(WallKitRule.KITS[other]["files"][piece]) + ".glb"] = true
-			# A kit's own door leaf (WallKitRule.leaf_of()) is one of its models too.
-			var own_leaf: WallKitRule.Leaf = WallKitRule.leaf_of(other)
+		for other: String in WallKits.kits():
+			for piece: String in WallKits.row(other)["files"]:
+				named[str(WallKits.row(other)["files"][piece]) + ".glb"] = true
+			# A kit's own door leaf (WallKits.leaf_of()) is one of its models too.
+			var own_leaf: WallKits.Leaf = WallKits.leaf_of(other)
 			if own_leaf != null:
 				named[own_leaf.path.trim_prefix("res://assets/wallkits/")] = true
-			# So are its leaves by a door's name, the files of its pieces' variants, and what it keeps and does not draw.
-			for entry_leaf: Variant in (WallKitRule.KITS[other] as Dictionary).get("named_leaves", []):
-				if (entry_leaf as Dictionary).has("file"):
-					named[str(entry_leaf["file"]) + ".glb"] = true
-			for varied_piece: String in (WallKitRule.KITS[other] as Dictionary).get("variants", {}):
-				for varied_file: Variant in WallKitRule.variants_of(other, varied_piece):
+			for entry_leaf: Variant in WallKits.row(other).get("named_leaves", []):
+				var named_leaf: WallKits.Leaf = WallKits.leaf_from(entry_leaf)
+				if named_leaf != null:
+					named[named_leaf.path.trim_prefix("res://assets/wallkits/")] = true
+			for varied_piece: String in WallKits.row(other).get("variants", {}):
+				for varied_file: Variant in WallKits.variants_of(other, varied_piece):
 					named[str(varied_file) + ".glb"] = true
 			# And its pillar in three parts, of each of its pillars where it has several.
-			for parts: Variant in [(WallKitRule.KITS[other] as Dictionary).get("pillar_parts", {})] + ((WallKitRule.KITS[other] as Dictionary).get("pillar_parts_of", {}) as Dictionary).values():
+			for parts: Variant in [WallKits.row(other).get("pillar_parts", {})] + (WallKits.row(other).get("pillar_parts_of", {}) as Dictionary).values():
 				for part: Variant in (parts as Dictionary).values():
 					named[str(part) + ".glb"] = true
-			for course: Variant in ((WallKitRule.KITS[other] as Dictionary).get("course", {}) as Dictionary).values():
+			for course: Variant in (WallKits.row(other).get("course", {}) as Dictionary).values():
 				named[str(course) + ".glb"] = true
-			for kept: Variant in (WallKitRule.KITS[other] as Dictionary).get("kept", []):
+			for kept: Variant in WallKits.row(other).get("kept", []):
 				named[str(kept) + ".glb"] = true
-		var folder: String = str(WallKitRule.KITS[kit]["dir"])
+		var folder: String = str(WallKits.row(kit)["dir"])
 		for file: String in DirAccess.get_files_at("res://assets/wallkits/" + folder):
 			if file.ends_with(".glb"):
 				check(named.has(folder + "/" + file), "Every model in a kit's folder is a piece a kit names: %s/%s" % [folder, file])
@@ -208,8 +208,8 @@ func check_schema() -> void:
 	check("defiled" in OverlaySchema.MATERIAL_STATES, "Defiled is a state of the readings")
 	# `hewn` is a layer's word for rock cut by hand; MapOverlay.resolve() gives the walls natural or worked, the two
 	# families the kits are built on (tests/readings_places_smoke.gd, check_hewn()).
-	check(OverlaySchema.MASONRY == (["natural", "worked", "hewn"] as Array[String]) and CaveKit.FAMILIES.keys() == ["natural", "worked"],
-		"Masonry is natural, worked or hewn, on two families of pieces: %s, %s" % [OverlaySchema.MASONRY, CaveKit.FAMILIES.keys()])
+	check(OverlaySchema.MASONRY == (["natural", "worked", "hewn"] as Array[String]) and WallKits.packs().keys() == ["natural", "worked"],
+		"Masonry is natural, worked or hewn, on two families of pieces: %s, %s" % [OverlaySchema.MASONRY, WallKits.packs().keys()])
 	var regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays/regions.json"))
 	for region: String in regions["regions"]:
 		var said: String = str((regions["regions"][region] as Dictionary).get("culture", ""))
@@ -268,7 +268,7 @@ func door(map: MapCatalogue, id: String, direction: String, target: String) -> v
 	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]}
 
 func build_overlay() -> MapOverlay:
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["delving"] = {"culture": "dwarven", "masonry": "worked", "sky": "underground"}
 	overlay.data["regions"]["havens"] = {"culture": "elven"}
 	overlay.data["regions"]["eriador"] = {}
@@ -286,8 +286,6 @@ func build_overlay() -> MapOverlay:
 	overlay.set_room_entry("14", {"materials": {"walls": "timber"}})
 	overlay.set_room_entry("15", {"props": ["lamp"]})
 	overlay.set_room_entry("22", {"props": ["lamp"]})
-	# Who built each room (the people step's record, made up as bake/folk.py would decide it from these layers): the region's people, a
-	# reading's, the elven area's; the town of Men and the valley name nobody.
 	var rooms: Dictionary = {"2": ["dwarven", "room reading"], "13": ["mannish", "room reading"], "40": ["elven", "area"]}
 	for id: String in ["1", "3", "4", "5"]:
 		rooms[id] = ["dwarven", "region"]
@@ -301,13 +299,13 @@ func build_overlay() -> MapOverlay:
 ## from one texel; a town's wall is the town's from outside. Which face of a side wears which kit is the bake's since the
 ## sides block (2026-11-11: the game draws no side), checked by the side bake's own tests, not here.
 func check_outer_faces() -> void:
-	check(WallKitRule.outside_kit("elven") == "elven" and WallKitRule.outside_kit("mannish") == "mannish" and not WallKitRule.bare_outside("dwarven"),
+	check(WallKits.outside_kit("elven") == "elven" and WallKits.outside_kit("mannish") == "mannish" and not WallKits.bare_outside("dwarven"),
 		"A town's wall is the town's from outside too")
 	# The backs: one texel.
 	for file: String in ["orcish/wall", "orcish/wall-half", "orcish/wall-eye", "orcish/wall-shored", "dwarven_defiled/wall", "dwarven_defiled/wall-half",
 			"dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
 		# Read from the file, not through CaveKit: its cache would take this for the piece's owner.
-		var scene: Node = (load(WallKitRule.ROOT % file) as PackedScene).instantiate()
+		var scene: Node = (load(WallKits.kit_path(file)) as PackedScene).instantiate()
 		var mesh: Mesh = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 		scene.free()
 		var arrays: Array = mesh.surface_get_arrays(0)
@@ -331,8 +329,8 @@ func check_outer_faces() -> void:
 ## fills the height exactly; under a ceiling lower than foot and head, the two squeezed and no shaft.
 func check_pillar_parts() -> void:
 	var with_parts: int = 0
-	for kit: String in WallKitRule.KITS:
-		var paths: PackedStringArray = WallKitRule.pillar_parts(kit)
+	for kit: String in WallKits.kits():
+		var paths: PackedStringArray = WallKits.pillar_parts(kit)
 		if paths.is_empty():
 			continue
 		with_parts += 1
@@ -340,7 +338,7 @@ func check_pillar_parts() -> void:
 		check(parts.size() == 3, "%s's pillar has its foot, shaft and head installed: %s" % [kit, paths])
 		if parts.size() != 3:
 			continue
-		check(CaveKit.kit_of(parts[0]) in WallKitRule.KITS and CaveKit.piece_of(parts[1]) == "pillar_shaft", "and they are told as the kit's")
+		check(CaveKit.kit_of(parts[0]) in WallKits.kits() and CaveKit.piece_of(parts[1]) == "pillar_shaft", "and they are told as the kit's")
 		var foot: float = parts[0].get_aabb().end.y
 		var head: float = parts[2].get_aabb().end.y
 		var shaft: float = parts[1].get_aabb().end.y
@@ -358,11 +356,11 @@ func check_pillar_parts() -> void:
 			check(sound and absf(at - height) < 0.001, "%s's pillar stood %.1f tall: foot and head as cut, %d shafts, no piece stretched by half: %.3f" % [kit, height, stack.size() - 2, at])
 		var low: Array = CaveKit.pillar_stack(parts, (foot + head) * 0.8)
 		check(low.size() == 2 and is_equal_approx(float(low[0][2]), 0.8), "%s's pillar under a low ceiling is its foot and head squeezed" % kit)
-	check(with_parts >= 3 and not WallKitRule.pillar_parts("dwarven").is_empty(), "The dwarven kits have their pillar in parts: %d kits" % with_parts)
+	check(with_parts >= 3 and not WallKits.pillar_parts("dwarven").is_empty(), "The dwarven kits have their pillar in parts: %d kits" % with_parts)
 	check_shaft_joins()
 	var chained: int = 0
 	for n: int in range(40):
-		if WallKitRule.pillar_parts("dwarven_defiled", "room%d" % n)[0].contains("dwarven_defiled/"):
+		if WallKits.pillar_parts("dwarven_defiled", "room%d" % n)[0].contains("dwarven_defiled/"):
 			chained += 1
 	check(chained > 5 and chained < 35, "A defiled hall's pillar in parts is the dwarven one or the chained one, as its one-piece pillar is: %d of 40" % chained)
 
@@ -373,13 +371,13 @@ func check_pillar_parts() -> void:
 ## one's (`pillar_parts_of`), each look's.
 func check_shaft_joins() -> void:
 	var sets: Dictionary = {}
-	for kit: String in WallKitRule.KITS:
-		sets[kit] = WallKitRule.pillar_parts(kit)
-		var varied: Dictionary = (WallKitRule.KITS[kit] as Dictionary).get("pillar_parts_of", {})
+	for kit: String in WallKits.kits():
+		sets[kit] = WallKits.pillar_parts(kit)
+		var varied: Dictionary = WallKits.row(kit).get("pillar_parts_of", {})
 		for name: String in varied:
-			sets[name] = WallKitRule.parts_from(varied[name])
-	for look: String in WallKitRule.LOOK_PILLARS:
-		sets[look] = WallKitRule.look_pillar_parts(look)
+			sets[name] = WallKits.parts_from(varied[name])
+	for look: String in WallKits.LOOK_PILLARS:
+		sets[look] = WallKits.look_pillar_parts(look)
 	var measured: int = 0
 	for name: String in sets:
 		var paths: PackedStringArray = sets[name]
@@ -417,13 +415,13 @@ func check_cut_rock() -> void:
 	check(WallKitRule.hewn_kit("") == "cut_rock" and WallKitRule.hewn_kit("mannish") == "cut_rock" and WallKitRule.hewn_kit("dwarven") == "dwarven_cut",
 		"Cut rock by its builders: the plain one, or the dwarves'")
 	for kit: String in ["cut_rock", "dwarven_cut"]:
-		check(WallKitRule.base(kit) == "natural" and not WallKitRule.own_colour(kit) and WallKitRule.pillar_parts(kit).is_empty(), "%s is natural rock in the place's colour" % kit)
+		check(WallKits.base(kit) == "natural" and not WallKits.own_colour(kit) and WallKits.pillar_parts(kit).is_empty(), "%s is natural rock in the place's colour" % kit)
 		var flat: AABB = CaveKit.mesh("wall", "natural", kit).get_aabb()
 		check(flat.position.z < -2.0 and flat.position.z > -2.2, "%s's wall is as deep as the cave kit's, so corners close: %s" % [kit, flat])
 	var map := MapCatalogue.new()
 	for at: int in range(4):
 		LayoutOrder.add_room(map, str(80 + at), Vector3i(at * 2, 30, 0), "CAVERN", {}, {"area": "Old Mine"})
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["regions"]["hills"] = {"masonry": "natural"}
 	overlay.data["areas"]["Old Mine"] = {"region": "hills"}
 	overlay.set_room_entry("80", {"masonry": "hewn"})
@@ -435,26 +433,26 @@ func check_cut_rock() -> void:
 		check(str(patch.get("wall_kit", "")) == row[1] and str(patch.get("masonry", "natural")) == row[2],
 			"Room %s wears \"%s\" on %s masonry: \"%s\", %s" % [row[0], row[1], row[2], patch.get("wall_kit", ""), patch.get("masonry", "")])
 
-## A wall's plain upper course (2026-10-09; WallKitRule.course_of(), WallPieces.COURSES): the wall's module, and what
+## A wall's plain upper course (2026-10-09; WallKits.course_of(), WallPieces.COURSES): the wall's module, and what
 ## a wall raised with its ceiling is carried up in (RoomSides.plain_of()), whatever the piece under it.
 func check_courses() -> void:
 	var with_course: int = 0
-	for kit: String in WallKitRule.KITS:
+	for kit: String in WallKits.kits():
 		for piece: String in ["wall", "wall_half"]:
-			if WallKitRule.course_of(kit, piece).is_empty():
+			if WallKits.course_of(kit, piece).is_empty():
 				continue
 			with_course += 1
 			var course: Mesh = CaveKit.course(kit, piece)
 			check(course != null, "%s's %s course is installed" % [kit, piece])
 			if course == null:
 				continue
-			var own: AABB = CaveKit.mesh(piece, WallKitRule.base(kit), kit).get_aabb()
+			var own: AABB = CaveKit.mesh(piece, WallKits.base(kit), kit).get_aabb()
 			var box: AABB = course.get_aabb()
 			check(absf(box.size.x - own.size.x) < 0.12 and absf(box.size.y - own.size.y) < 0.05 and absf(box.position.y) < 0.02 and box.end.z < 0.05,
 				"%s's %s course is its wall's module: %s against %s" % [kit, piece, box, own])
 			for under: String in [piece, "wall_detail"] if piece == "wall" else [piece]:
 				var node := MeshInstance3D.new()
-				node.mesh = CaveKit.mesh(under, WallKitRule.base(kit), kit)
+				node.mesh = CaveKit.mesh(under, WallKits.base(kit), kit)
 				check(RoomSides.plain_of(node) == course, "and is what stands over %s's %s" % [kit, under])
 				node.free()
 	check(with_course >= 12, "The dwarven, elven, mannish and orcish kits have their courses: %d" % with_course)
@@ -489,6 +487,7 @@ func check_resolve() -> void:
 		and not overlay.resolve(map, "20").has("culture"), "resolve()'s culture is the record's people, as the kits know them")
 	check(str(overlay.resolve(map, "40").get("wall_kit", "")) == "elven" and str(overlay.resolve(map, "41").get("wall_kit", "")).is_empty(),
 		"The town of an area that says elven wears the kit; the country of its region does not")
+	BakedFixture.rooms(map, overlay)
 	check(MapRoof.is_elven(map, overlay, "40") and not MapRoof.is_elven(map, overlay, "41"), "and the elven lids follow the area")
 	check(MapRoof.is_elven(map, overlay, "11") and not MapRoof.is_elven(map, overlay, "21") and not MapRoof.is_elven(map, overlay, "1"),
 		"MapRoof's elven lids follow the people who built the room")
@@ -521,9 +520,9 @@ func check_lookup() -> void:
 		"The defiled kit has its own wall and the dwarven doorway")
 	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 by 4.4.
 	var kit_box: AABB = wall.get_aabb()
-	for kit: String in WallKitRule.KITS:
+	for kit: String in WallKits.kits():
 		# Each kit in the family it stands in for (the orcs' hacked tunnel: natural rock); the module is the same.
-		var family: String = WallKitRule.base(kit)
+		var family: String = WallKits.base(kit)
 		for piece: String in ["wall", "wall_detail"]:
 			var box: AABB = CaveKit.mesh(piece, family, kit).get_aabb()
 			check(absf(box.size.x - kit_box.size.x) < 0.05 and absf(box.size.y - kit_box.size.y) < 0.05 and absf(box.end.z) < 0.02 and box.position.z < -0.4,
@@ -533,15 +532,15 @@ func check_lookup() -> void:
 		var gate: AABB = CaveKit.mesh("gate", family, kit).get_aabb()
 		check(absf(gate.size.x - 4.4) < 0.06 and absf(gate.size.y - 4.4) < 0.05 and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
 		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
-		if WallKitRule.has_piece(kit, "gate"):
-			var clear: Vector3 = WayOpening.clear(WallKitRule.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
+		if WallKits.has_piece(kit, "gate"):
+			var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
 			check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 2.0 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
-		# Every file a kit may draw a piece with (WallKitRule.variants_of()) is that piece's module too, and is told as
+		# Every file a kit may draw a piece with (WallKits.variants_of()) is that piece's module too, and is told as
 		# that piece of that kit.
-		for piece: String in (WallKitRule.KITS[kit] as Dictionary).get("variants", {}):
+		for piece: String in WallKits.row(kit).get("variants", {}):
 			var plain: AABB = CaveKit.mesh(piece, family, kit).get_aabb()
-			for file: Variant in WallKitRule.variants_of(kit, piece):
-				var varied: Mesh = CaveKit.loaded("%s/%s/%s" % [kit, piece, file], WallKitRule.ROOT % str(file))
+			for file: Variant in WallKits.variants_of(kit, piece):
+				var varied: Mesh = CaveKit.loaded("%s/%s/%s" % [kit, piece, file], WallKits.kit_path(str(file)))
 				check(varied != null, "%s's %s %s is installed" % [kit, piece, file])
 				if varied == null:
 					continue
@@ -560,20 +559,20 @@ func check_lookup() -> void:
 					"corner":
 						check(varied_box.size.y <= plain.size.y + 0.05 and varied_box.has_point(plain.get_center()),
 							"%s stands round the kit's own post's place: %s" % [file, varied_box])
-				check(CaveKit.piece_of(varied) == piece and (CaveKit.kit_of(varied) == kit or CaveKit.kit_of(varied) in WallKitRule.KITS), "and is told as a %s of a kit" % piece)
+				check(CaveKit.piece_of(varied) == piece and (CaveKit.kit_of(varied) == kit or CaveKit.kit_of(varied) in WallKits.kits()), "and is told as a %s of a kit" % piece)
 	for file: String in ["dungeonkit/gate", "cavekit/gate", "cavekit/gate-rock"]:
-		check(str(WayOpening.of(file).get("shape", "")) == WayOpening.ARCH, "The pack's %s is measured, arched: %s" % [file, WayOpening.of(file)])
+		check(str(DoorwayOpenings.of(file).get("shape", "")) == DoorwayOpenings.ARCH, "The pack's %s is measured, arched: %s" % [file, DoorwayOpenings.of(file)])
 
-## A kit's several files for one piece (WallKitRule.variant(), 2026-10-08): the same file for the same key in every
+## A kit's several files for one piece (WallKits.variant(), 2026-10-08): the same file for the same key in every
 ## run; a wall's variants follow one another along a side, so no two walls side by side show the same one; only the
 ## kit's share of all walls keeps a variant, the rest stand plain; a kit with one file answers "" and no key no choice;
 ## the plain wall is never listed as a variant (a file under two names is told as whichever was asked first).
 func check_variants() -> void:
-	check(WallKitRule.variant("elven", "wall_detail", "edge:+:2.0").is_empty() and WallKitRule.variant("dwarven", "wall_detail", "").is_empty()
-		and WallKitRule.variant("no_such_kit", "wall", "k").is_empty(), "A kit with one file for a piece, and no key, give no choice")
-	for kit: String in WallKitRule.KITS:
-		var files: Array = WallKitRule.variants_of(kit, "wall_detail")
-		check(not str((WallKitRule.KITS[kit] as Dictionary)["files"]["wall"]) in files, "%s does not list its plain wall as a variant" % kit)
+	check(WallKits.variant("elven", "wall_detail", "edge:+:2.0").is_empty() and WallKits.variant("dwarven", "wall_detail", "").is_empty()
+		and WallKits.variant("no_such_kit", "wall", "k").is_empty(), "A kit with one file for a piece, and no key, give no choice")
+	for kit: String in WallKits.kits():
+		var files: Array = WallKits.variants_of(kit, "wall_detail")
+		check(not str(WallKits.row(kit)["files"]["wall"]) in files, "%s does not list its plain wall as a variant" % kit)
 		if files.is_empty():
 			continue
 		var kept: int = 0
@@ -584,24 +583,24 @@ func check_variants() -> void:
 			var before: String = ""
 			for slot: float in [-6.0, -2.0, 2.0, 6.0]:
 				var key: String = "edge%d:%s:%.1f" % [edge, "+" if edge % 2 == 0 else "-", slot]
-				var file: String = WallKitRule.variant(kit, "wall_detail", key)
-				check(file == WallKitRule.variant(kit, "wall_detail", key), "the same file for the same key") if edge < 3 else null
+				var file: String = WallKits.variant(kit, "wall_detail", key)
+				check(file == WallKits.variant(kit, "wall_detail", key), "the same file for the same key") if edge < 3 else null
 				walls += 1
-				if file != WallKitRule.PLAIN:
+				if file != WallKits.PLAIN:
 					kept += 1
 					seen[file] = true
 					check(file in files, "a variant is one of the kit's: %s" % file) if edge < 3 else null
 					if file == before and files.size() > 1:
 						beside += 1
 				before = file
-		var share: float = float((WallKitRule.KITS[kit] as Dictionary).get("detail_share", WallKitRule.VARIED_SHARE)) / WallKitRule.VARIED_SHARE
+		var share: float = float(WallKits.row(kit).get("detail_share", WallKits.varied_share())) / WallKits.varied_share()
 		check(absf(float(kept) / walls - share) < 0.06, "%s keeps %.2f of its varied walls as variants: %.2f" % [kit, share, float(kept) / walls])
 		check(seen.size() == files.size() and beside == 0, "every variant stands somewhere, and no two alike side by side: %s, %d" % [seen.keys(), beside])
 	# Other pieces: one of the list by the key, the same every time, each somewhere.
 	var gates: Dictionary = {}
 	for n: int in range(60):
-		gates[WallKitRule.variant("dwarven_ruined", "gate", "edge%d" % n)] = true
-	check(gates.size() == 2 and gates.has("dwarven/gate") and gates.has("dwarven/gate-ruined") and WallKitRule.variant("dwarven", "gate", "edge1").is_empty(),
+		gates[WallKits.variant("dwarven_ruined", "gate", "edge%d" % n)] = true
+	check(gates.size() == 2 and gates.has("dwarven/gate") and gates.has("dwarven/gate-ruined") and WallKits.variant("dwarven", "gate", "edge1").is_empty(),
 		"A ruined hall's doorways are some whole, some cracked; a kept hall's are whole: %s" % [gates.keys()])
 	# The mesh a room is given: the variant's own, told as that piece of the kit; plain where the share says so.
 	var plain: Mesh = CaveKit.mesh("wall", "worked", "dwarven")
@@ -615,7 +614,7 @@ func check_variants() -> void:
 ## Men's kit is a culture's (2026-11-12): wherever the readings or the place say Men built a room, not in one region. The
 ## Dunlendings take it, the other peoples without a kit none; Bree-land says its culture in data, as any region does.
 func check_mannish_kit() -> void:
-	check(WallKitRule.has("mannish") and WallKitRule.CULTURE_KITS.get("mannish", "") == "mannish" and WallKitRule.CULTURE_KITS.get("dunlending", "") == "mannish",
+	check(WallKits.has("mannish") and WallKitRule.CULTURE_KITS.get("mannish", "") == "mannish" and WallKitRule.CULTURE_KITS.get("dunlending", "") == "mannish",
 		"The stone walls of Men are the kit of Men and the Dunlendings")
 	check(WallKitRule.kit_for("hobbit", "", "worked", false).is_empty() and WallKitRule.kit_for("silvan", "", "worked", false).is_empty()
 		and WallKitRule.kit_for("trollish", "", "worked", false).is_empty() and WallKitRule.kit_for("mannish", "", "natural", false).is_empty(),
@@ -623,7 +622,7 @@ func check_mannish_kit() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "CITY", {}, {"area": "Bree"})
 	LayoutOrder.add_room(map, "2", Vector3i(4, 0, 0), "CITY", {}, {"area": "Nowhere"})
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var overlay: MapOverlay = RoomLook.adopt(LayoutOrder.empty_overlay())
 	overlay.data["areas"]["Bree"] = {"region": "bree"}
 	overlay.data["regions"]["bree"] = {"masonry": "worked", "culture": "mannish"}
 	PlacePeople.use_record({"rooms": {"1": ["mannish", "region"]}})

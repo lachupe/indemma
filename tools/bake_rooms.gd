@@ -57,11 +57,10 @@ func run() -> void:
 	ids = ids.slice(start, start + limit)
 	out("%d rooms to bake into %s" % [ids.size(), dir])
 	var began: int = Time.get_ticks_msec()
-	var ways_cache: Dictionary = {}
 	var failed: int = 0
 	for index: int in range(ids.size()):
 		var id: String = ids[index]
-		var view: MapRoomView = window.make_room(id, ways_cache, layout.frame_of(id), false, false, true)
+		var view: MapRoomView = window.make_room(id, layout.frame_of(id), false, false, true)
 		if view == null:
 			failed += 1
 			continue
@@ -69,7 +68,6 @@ func run() -> void:
 		window.remove_child(view)
 		view.free()
 		if index % 200 == 199:
-			ways_cache.clear()
 			await process_frame
 			var elapsed: float = (Time.get_ticks_msec() - began) / 1000.0
 			out("%d of %d, %.0f s, %.0f s left; written %d, band pieces %d, unbakeable %d" % [index + 1,

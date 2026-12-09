@@ -1,39 +1,10 @@
 class_name GroundTextures
 extends RefCounted
 
-# The textures the land draws the rooms of level 0 by, and their uploads: the mask with its chain of mipmaps, the
-# grounds, roads and offsets, the rooms seen from the character's eyes (sight) and the rooms built in detail (detail),
-# each an Image kept and a texture handed to the land's materials. Moved out of WorldTerrain as they were
-# (docs/current/architecture.md, "Split files"), which makes one of these (WorldTerrain.textures) and keeps forwarders for what
-# the tests read. World layer: it reads the land's node (its materials, its surface, the level drawn, the distant map)
-# and the take-up's base (GroundTakeup), and names LocalSpaceRoot and MapHorizon.
-#
-# The textures the land draws level 0 by, kept (docs/current/world-streaming.md, "Level 0 residency"). Every update of the mask made
-# a new Image of its 3.3 MB, worked its mipmaps out on the main thread and handed the whole to the land, and made and
-# handed over three more of the grounds, roads and offsets, changed or not. Now each is an Image made once and kept, and
-# only what changed goes into it:
-#   - the mask's image holds its whole chain of mipmaps (_mask_chain, as Image.generate_mipmaps() lays them out). Its
-#     level 0 is the base's bytes (base.mask); the texels changed are kept in tiles (base.tiles, GroundRaster.MIP_TILE
-#     square), and a job on a worker (the JobQueue `jobs`, owner GROUND_JOBS; GroundRaster.mipmap_work()) works the chain
-#     out again over them from a copy of the
-#     base and the chain as it was, or whole where the base was worked out afresh (_mask_whole) or too much changed. Its
-#     result is taken up on the main thread (poll(), take_mipmaps()) and handed to the land; one job at a time, and what
-#     changes meanwhile waits for the next. The job is stamped: a base worked out afresh bumps it, and a job made for the
-#     base before is dropped.
-#   - grounds, roads and offsets: an image each, the cells changed since it was handed over kept as a Rect2i (base.dirty,
-#     GROUNDS, ROADS, OFFSETS) and written into it texel by texel, or the bytes handed over whole where the base was
-#     worked out afresh or the rectangle is large; a texture untouched is not handed over again.
-# Godot has no partial update of a texture (RenderingServer.texture_2d_update() takes the whole image), so what changed
-# is handed over whole, but only it, and no Image is made for it.
-#
-# Main thread only.
 
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
-const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
 const MASK_TEXELS: int = GroundRaster.MASK_TEXELS
 
-## The land this works for, whose members it reads and whose counters it adds to; and the land's take-up, whose base
-## and chain it hands over.
 var terrain: WorldTerrainScript
 var takeup: GroundTakeup
 
@@ -41,62 +12,37 @@ func _init(land: WorldTerrainScript) -> void:
 	terrain = land
 	takeup = land.takeup
 
-## The mask's texture, its whole chain of mipmaps in it (adopt_chain()).
 var mask_texture: ImageTexture
-## A rectangle of more cells than this is handed over whole: set_pixel() by the texel costs more past it.
 const SYNC_CELLS_MOST: int = 256
 const GROUNDS: int = GroundRaster.GROUNDS
 const ROADS: int = GroundRaster.ROADS
 const OFFSETS: int = GroundRaster.OFFSETS
 var _mask_image: Image
-## The mask of a storey with no ground floor under it, nothing marked, made once for the surface's size; and which of the
-## two the land has.
 var _empty_texture: ImageTexture
 var _mask_bound: ImageTexture
-## The grounds', roads' and offsets' images (whether they are to go whole is the take-up's, _whole; the cells changed
-## are the base's to note: base.dirty).
 var _images: Array[Image] = [null, null, null]
 var _sight_image: Image
 var _detail_image: Image
 
-## Cells each way of the box round the character that the detail mask covers: the window (17 cells) with room for
-## rooms drawn over several cells and the footprints of the spaces standing round it. A room built in detail
-## outside it is drawn over by the land, 0.3 under its floor.
 const DETAIL_CELLS: int = 96
 var grounds_texture: ImageTexture
 var roads_texture: ImageTexture
 var offsets_texture: ImageTexture
 var detail_texture: ImageTexture
-## The detail mask's texels as last handed to the land, DETAIL_CELLS * MASK_TEXELS square (update_detail()).
 var detail_bytes := PackedByteArray()
 var _detail_corner := Vector2i.ZERO
 var _detail_key: String = ""
 
-## The rooms seen from the character's eyes that were not entered (DiscoveryPolicy.seen, look();
-## docs/current/world-streaming.md, "Level 0 residency"): near the body, built in detail, and changing with every look out of the eyes. They
-## were laid into a copy of the whole mask (3.3 MB), which was handed to the land again with its mipmaps at each look;
-## now the mask stays as it is and they come in a small texture of their own over a box of the mask's texels round them
-## (update_sight()): in r the mark the mask takes with them where they change it (by the mask's rule over the base as it
-## stands, seen_marks()), 0 elsewhere; in g by how much, whose mipmaps the land adds to the mask's for its calm
-## (world_terrain.gdshader's mark_at(), sight_near()). sight_marks keeps those marks by texel of the mask, sight_bytes
-## the texture's texels (RG8, sight_box.z by sight_box.w), and sight_box where it lies in the mask's texels.
 var sight_texture: ImageTexture
 var sight_bytes := PackedByteArray()
 var sight_box := Vector4i.ZERO
 var sight_marks: Dictionary[int, int] = {}
 var sight_on: bool = false
 var _sight_key: String = ""
-## The sight box's side at the least, in texels, and what its edges fall on: the calm reads the mask's mipmaps two and a
-## half levels down from a texel a cell (the shader's near_rooms()), levels 3 and 4, whose texels are blocks of 8 and 16
-## of the mask's from its corner (Image.generate_mipmaps() halves, rounding down); the box's edges lie on those blocks,
-## so its own levels' texels are blocks of the mask's, and a block of nothing all round keeps its edges, which a read
-## outside it repeats, at nothing.
 const SIGHT_TEXELS: int = 128
 const SIGHT_BLOCK: int = 16
 
 
-## The mask the land reads: the base's (its chain as last taken up) where the land draws the ground floor's rooms and one
-## has come, else the empty one.
 func bind_mask() -> void:
 	var texture: ImageTexture = mask_texture if terrain.rooms_drawn and takeup._mask_ready and mask_texture != null else empty_texture()
 	if texture == _mask_bound:
@@ -105,7 +51,6 @@ func bind_mask() -> void:
 	for each: ShaderMaterial in terrain.materials:
 		each.set_shader_parameter("room_mask", texture)
 
-## The mask with nothing marked, its mipmaps too, made once for the surface's size.
 func empty_texture() -> ImageTexture:
 	var width: int = terrain.surface.width * MASK_TEXELS
 	var height: int = terrain.surface.height * MASK_TEXELS
@@ -115,7 +60,6 @@ func empty_texture() -> ImageTexture:
 		_empty_texture = ImageTexture.create_from_image(Image.create_empty(width, height, true, Image.FORMAT_R8))
 	return _empty_texture
 
-## The mask's chain of mipmaps `chain` into the mask's image, kept, and its texture (take_mipmaps(), take_base()).
 func adopt_chain(chain: PackedByteArray, width: int, height: int) -> void:
 	takeup._mask_chain = chain
 	if _mask_image == null:
@@ -131,8 +75,6 @@ func adopt_chain(chain: PackedByteArray, width: int, height: int) -> void:
 	takeup._mask_ready = true
 	terrain.count("mask_uploads")
 
-## Hands the land the rooms' grounds, roads and offsets that changed (base.dirty, _whole), each into its image kept
-## (hand_over()); a texture nothing changed in is not handed over.
 func upload_grounds() -> void:
 	for each: ShaderMaterial in terrain.materials:
 		each.set_shader_parameter("rooms_drawn", terrain.rooms_drawn)
@@ -144,9 +86,6 @@ func upload_grounds() -> void:
 		if takeup._whole[which] or dirty[which].has_area():
 			hand_over(which)
 
-## One of the grounds (GROUNDS), roads and offsets into its image and to the land: the rectangle changed texel by texel
-## (set_pixel(), exact for every byte: v / 255.0 comes back as v), or the bytes whole where the base was worked out afresh or
-## the rectangle is large (set_data()). The image and the texture are made the first time only.
 func hand_over(which: int) -> void:
 	var bytes: PackedByteArray = takeup.base.grounds if which == GROUNDS else takeup.base.roads if which == ROADS else takeup.base.offsets
 	var width: int = terrain.surface.width
@@ -159,8 +98,6 @@ func hand_over(which: int) -> void:
 	var rect: Rect2i = takeup.base.dirty[which]
 	if takeup._whole[which] or image.get_width() != width or image.get_height() != height or rect.get_area() > SYNC_CELLS_MOST:
 		image.set_data(width, height, false, Image.FORMAT_RGBA8, bytes)
-		# The two share the bytes until one is written, which copies them (0.3 ms): the array now, in this frame that
-		# worked the base out, rather than in the next discovery's.
 		bytes[0] = bytes[0]
 		terrain.count("grounds_whole")
 	else:
@@ -189,13 +126,8 @@ func hand_over(which: int) -> void:
 				offsets_texture = texture
 	terrain.count("grounds_uploads")
 
-## The rooms seen from the character's eyes handed to the land (sight_texture), again only when they changed
-## (DiscoveryPolicy.sight_revision) or the mask did: the rooms of the world on the level drawn, marked as the mask would
-## take them (seen_marks()), in a box of the mask's texels round them with its mipmaps (SIGHT_TEXELS square at the
-## least, its edges on SIGHT_BLOCK, a block of nothing round the marks). With none seen the land is told so (sight_on),
-## and nothing is made.
 func update_sight(catalogue: MapCatalogue) -> void:
-	var policy: DiscoveryPolicy = catalogue.discovery
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var key: String = "%d|%s" % [policy.sight_revision, terrain._mask_key]
 	if key == _sight_key:
 		return
@@ -216,7 +148,6 @@ func update_sight(catalogue: MapCatalogue) -> void:
 			var texel := Vector2i(at % stride, at / stride)
 			low = low.min(texel)
 			high = high.max(texel)
-		# The blocks the marks lie in and a block more each way, in a square of SIGHT_TEXELS or more round them.
 		var first: Vector2i = (low / SIGHT_BLOCK - Vector2i.ONE) * SIGHT_BLOCK
 		var end: Vector2i = (high / SIGHT_BLOCK + Vector2i(2, 2)) * SIGHT_BLOCK
 		var side: int = maxi(SIGHT_TEXELS, maxi(end.x - first.x, end.y - first.y))
@@ -230,7 +161,6 @@ func update_sight(catalogue: MapCatalogue) -> void:
 			var mark: int = sight_marks[at]
 			sight_bytes[index] = mark
 			sight_bytes[index + 1] = mark - (takeup.base.mask[at] if terrain.rooms_drawn else 0)
-		# Into the image kept for it (its mipmaps made in the image's own copy: sight_bytes stays level 0).
 		if _sight_image == null:
 			terrain.count("images_made")
 			_sight_image = Image.new()
@@ -249,20 +179,10 @@ func update_sight(catalogue: MapCatalogue) -> void:
 	terrain.count("sight_us", Time.get_ticks_usec() - started)
 	terrain.count("sight_updates")
 
-## What the rooms seen (`rects`, in cells of the world) change of the mask the land sees, by texel of the mask: the mark
-## each such texel takes with them, as a room is marked (GroundRaster.seen_marks()) -- over the base as it stands, or
-## over nothing where the land draws no rooms -- but into a few texels of their own: the base is neither copied nor
-## touched. The mask with these laid over it is the bytes update_mask() handed the land before, the rooms seen marked
-## into a copy of it (tests/ground_model_smoke.gd).
 func seen_marks(rects: Array[Rect2]) -> Dictionary[int, int]:
 	var drawn: bool = terrain.rooms_drawn and takeup.base.mask.size() == terrain.surface.width * terrain.surface.height * MASK_TEXELS * MASK_TEXELS
 	return GroundRaster.seen_marks(takeup.base if drawn else null, terrain.surface.west, terrain.surface.north, terrain.surface.width, terrain.surface.height, rects)
 
-## The detail mask (FIX.22): which texels of the box round the character (DETAIL_CELLS) the rooms built in detail cover,
-## by the rule of the mask (GroundRaster.mark_in()), and the footprints of the spaces built there. The land gives way to a room of
-## the mask there only; elsewhere it draws the room as ground (room_grounds). What is built in detail is what the
-## distant map hides the tiles of (MapHorizon.hidden_ids, hidden_tiles), which the window hands it as rooms stream in
-## and leave, so this follows the window without a pass over the level.
 static func detail_changed(before: PackedByteArray, before_corner: Vector2i, after: PackedByteArray, after_corner: Vector2i,
 		side: int) -> Rect2i:
 	var held_before: bool = before.size() == side * side
@@ -328,14 +248,9 @@ func update_detail() -> void:
 	bytes.resize(side * side)
 	var partial: Dictionary = {}
 	var box := Rect2(west - 0.5, north - DETAIL_CELLS + 0.5, DETAIL_CELLS, DETAIL_CELLS)
-	# The rooms of level 0 built in detail: on the ground only, for on a storey the window builds the storey's. The batch
-	# drawn is then the world's level 0, which holds no other rooms. A room of one whole cell marks its texels here, the
-	# rest by the mask's rule (GroundRaster.mark_in()): it is done again at every room the window streams in or lets go.
 	if terrain._horizon.level == 0 and terrain._horizon.frame == MapLayout.WORLD:
 		var surfaced: bool = layout.ground != null and layout.ground.owns_any()
 		for id: String in terrain._horizon.hidden_ids:
-			# A room the surface owns gives the land no hole: the land draws its ground (GroundHeight.land_holds(), R2).
-			# A deck over owned ground gives none either: the land runs on under the bridge (land_under_deck(), root B).
 			if surfaced and layout.ground.land_draws(id):
 				continue
 			var rect: Rect2 = layout.rect_of(id)
@@ -353,11 +268,8 @@ func update_detail() -> void:
 			if box.intersects(rect):
 				GroundRaster.mark_in(bytes, rect, partial, west, north, DETAIL_CELLS, DETAIL_CELLS)
 		for space: StringName in terrain._horizon.hidden_tiles:
-			# A footprint the land owns cuts no hole (GroundDiscovery.foot_rule(), GroundEdges.land_owns_foot()): the land draws its
-			# cells, the rooms of the world standing in them too. Marked here, the land gave way where nothing else draws a floor: a
-			# portal set between two rooms (space:ruins-under-the-bluff over 12216) showed the sky as a flat dark square (MAPEDIT.1117).
 			var cells: Array = takeup.base.space_cells.get(space, [])
-			if surfaced and GroundEdges.land_owns_foot(layout, space, cells):
+			if surfaced and FootRead.land_owns_foot(layout, space, cells):
 				continue
 			for cell: Vector3i in cells:
 				GroundRaster.mark_in(bytes, RectIndex.cell_rect(cell), partial, west, north, DETAIL_CELLS, DETAIL_CELLS)

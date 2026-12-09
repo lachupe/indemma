@@ -51,7 +51,7 @@ The following is dated source material; the triage above and current decisions/c
 
 Status then: needs-verification. Branch `worktree-agent-a0cd8211bbff406ad` (worktree .claude/worktrees/agent-a0cd8211bbff406ad).
 - (2) Built as the user chose (option b): a face whose lower side is a fall is steeper. Rule, not an overlay entry:
-  `Storeys.fall_across()` (src/shared/map/storeys.gd: the room across is a deathtrap, in a space that shows what lies below)
+  `Storeys.fall_across()` (bake/layout/storeys.gd: the room across is a deathtrap, in a space that shows what lies below)
   and `MapRoomView.build_cliff()` (src/runtime/rooms/map_room_view.gd, FALL_REACH 1.0, FALL_FORWARD 0.3, FALL_TREAD 0.35): no
   scree at the foot, the foot out 1.0 from the cell's line at the most (it was up to 4.0 plus up to 3.5 of scree), the
   rim's forward lean 0.3 of what it was and the benches' treads 0.35 as deep, over the face's column wherever this

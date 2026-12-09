@@ -23,7 +23,7 @@ STRETCH of a line. So one stretch gets two courses, four, or none.
 
 1. **Two faces always** (`bake/side_kits.py modules()`, the loop `for k, face in enumerate(("a", "b"))`, with `table()` giving every file depth
    `FACE_DEPTH` 0.5). Right for a panel carved on one face. A kit whose wall is a whole model is laid twice back to back, each mirrored at random:
-   `mannish_ruined.files.wall = Ruin_Wall_Mannish_Run` (`src/shared/map/wall_kit_rule.gd:254`). An Old Barn 15929 west: 4 positions, two ruin
+   `mannish_ruined.files.wall = Ruin_Wall_Mannish_Run` (`bake/rooms/wall_kit_rule.gd:254`). An Old Barn 15929 west: 4 positions, two ruin
    runs at each. Map-wide 728 positions, 215 edges, 80 rooms (also `Ruin_Wall_Numenorean_Run`).
 2. **Two keys on one line** (twins, a house's rooms under one model, abutting miniatures, a room drawn inside another's rectangle). Each key gets
    its own pair. 1,234 positions carry kit walls of two or three keys (773 edges): `18761:north|` + `18762:north|`, `18106:east|` + `18107:east|`
@@ -247,7 +247,7 @@ Slice S3-rest (worker, 2026-12-04, fix/stretch-table-793): T3 measured by rule, 
   and held_twins() are its two halves until side_pieces.run() and side_frames.lay_storey() call it once (side_pieces/side_frames: other worker).
 - T2 does not hold yet: dungeonkit pieces 177 -> 161, 116 of them in places stating dungeon (troll caves, Dol Guldur). Removed: 16 kit walls of
   rock-cut kits (cut_rock, dwarven_cut, orcish: base natural) on sides laid worked (own_module() now takes the kit's base piece, the cave kit's).
-  Left: 42 kit doors `dungeonkit/gate` from the EDGE table's doorway (KitFace.doorway(), src/shared/rooms/kit_face.gd) on kits that have a gate
+  Left: 42 kit doors `dungeonkit/gate` from the EDGE table's doorway (KitFace.doorway(), bake/edges/kit_face.gd) on kits that have a gate
   (1020|1021 dwarven_ruined); 3 kit_plain boxes from side_frames.plank_pieces() (`sk.PACKS.get(family, sk.PACKS["worked"])`).
 - Not done (S3's header lists as views of plan()): every decider left is called from side_pieces.prepare()/run() or side_frames.lay_storey():
   `miniature` (prepare(): seated = side_miniature.held_keys(), held whole before candidates), `interface`/`city` (prepare(): side_city

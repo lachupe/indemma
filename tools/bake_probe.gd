@@ -16,8 +16,7 @@ extends SceneTree
 # gain, not a working cache.
 #
 # --views also takes a reference (local:5170). --clock --build-only (2026-10-09): only the builds, with the sides' laps and
-# the data accessors' time (BuildClock). --cache-compare: RoomDataCache off, cold and warm over the same rooms, three
-# rounds, with their fingerprints compared (cache_compare()).
+# the data accessors' time (BuildClock).
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const RoomFingerprint = preload("res://tools/room_fingerprint.gd")
@@ -87,10 +86,6 @@ func view(name: String, dir: String) -> void:
 	var ids: Array = window.views.keys()
 	ids.sort()
 	ids = ids.slice(0, int(HeadlessWorld.argument("rooms", "30")))
-	if HeadlessWorld.flag("cache-compare"):
-		await cache_compare(name, window, ids)
-		window.set_process(true)
-		return
 	var timer := RoomPhases.new()
 	window.room_phases = timer
 	var build: Array[float] = []
@@ -189,57 +184,3 @@ static func maxv(values: Array) -> float:
 	for value: float in values:
 		best = maxf(best, value)
 	return best
-
-## --cache-compare (TODO P.9/P.16, the user's "test if it provides the said 10% improvement"): the same rooms rebuilt with
-## RoomDataCache off, on and empty at the start of the pass (cold), and on after a pass filled it (warm), three rounds,
-## the order turned each round; each pass's mean ms a room, the medians, and whether every room's fingerprint
-## (tools/room_fingerprint.gd) is the same in all three.
-func cache_compare(name: String, window: MapWindow, ids: Array) -> void:
-	var modes: Array[String] = ["off", "cold", "warm"]
-	var times: Dictionary = {"off": [], "cold": [], "warm": []}
-	var prints: Dictionary = {}
-	var differ: int = 0
-	var fill_line: String = ""
-	var layout: MapLayout = app.catalogue.layout
-	var memo := RoomDataCache.new()
-	for round_index: int in range(3):
-		for k: int in range(3):
-			var mode: String = modes[(k + round_index) % 3]
-			layout.data_cache = memo if mode != "off" else null
-			if mode != "off":
-				memo.clear()
-				memo.misses = 0
-				memo.miss_usec = 0
-			if mode == "warm":
-				var before: int = OS.get_static_memory_usage()
-				for room: String in ids:
-					window.rebuild_rooms([room])
-				fill_line = "fill over %d rooms: %d entries, %.0f KB as bytes, static memory +%.0f KB, misses %d took %.2f ms a room" % [
-					ids.size(), memo.entries(), memo.bytes() / 1024.0,
-					(OS.get_static_memory_usage() - before) / 1024.0, memo.misses,
-					memo.miss_usec / 1000.0 / maxi(1, ids.size())]
-				await process_frame
-			var total: int = 0
-			for room: String in ids:
-				var t0: int = Time.get_ticks_usec()
-				window.rebuild_rooms([room])
-				total += Time.get_ticks_usec() - t0
-				if round_index == 0:
-					var built: MapRoomView = window.views.get(room)
-					var text: String = "\n".join(RoomFingerprint.fingerprint(built)) if built != null else "none"
-					if prints.has(room) and prints[room] != text:
-						differ += 1
-						out("%s  fingerprint differs: %s (%s)" % [name, room, mode])
-					prints[room] = text
-			(times[mode] as Array).append(total / 1000.0 / maxi(1, ids.size()))
-			await process_frame
-	layout.data_cache = null
-	out("%s  cache %s" % [name, fill_line])
-	out("%s  cache fingerprints: %d rooms, %d differ" % [name, prints.size(), differ])
-	for mode: String in modes:
-		var row: Array = times[mode]
-		out("%s  cache %-4s ms a room, rounds %s  median %.2f" % [name, mode,
-			", ".join(row.map(func(v: float) -> String: return "%.2f" % v)), median(row)])
-	var off: float = median(times["off"])
-	out("%s  cache gain: cold %.1f%%, warm %.1f%%" % [name, 100.0 * (off - median(times["cold"])) / maxf(0.001, off),
-		100.0 * (off - median(times["warm"])) / maxf(0.001, off)])

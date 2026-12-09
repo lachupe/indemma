@@ -6,7 +6,8 @@
 The words are exactly what tests/tiers.txt says after the name. tests/tiers.txt stays the file the runners, the
 verifier, the cache and pick_tests.py read; this tool keeps it equal to the declarations. Its comments, its order, its
 `name@variant` lines (run variants: engine arguments, hand-written) and `python_unittests` are kept; the entry line of a
-smoke takes its words from the smoke's header, and a smoke with a header and no line is appended.
+smoke takes its words from the smoke's header, a smoke with a header and no line is appended, and the entry line of a
+smoke whose file is gone is dropped.
 
     tools/tiers.py --check     exit 1 when a smoke has no header, a header and a line disagree, or tiers.txt is not
                                what --write would produce
@@ -41,7 +42,8 @@ def smokes(tests: Path = TESTS) -> list[str]:
 
 
 def generate(tiers_text: str, declared: dict[str, list[str]]) -> str:
-    """tiers_text with each smoke's entry line rewritten from its declaration; unseen declared smokes are appended."""
+    """tiers_text with each smoke's entry line rewritten from its declaration; unseen declared smokes are appended and
+    the entry line of a smoke that is gone is dropped."""
     out: list[str] = []
     seen: set[str] = set()
     for line in tiers_text.split("\n"):
@@ -52,7 +54,7 @@ def generate(tiers_text: str, declared: dict[str, list[str]]) -> str:
             seen.add(name)
             text = " ".join([name, *declared[name]])
             out.append(text + ("  #" + comment if hash_ else ""))
-        else:
+        elif not name or "@" in name or name == "python_unittests" or line.lstrip().startswith("#"):
             out.append(line)
     tail = [n for n in declared if n not in seen]
     if tail:

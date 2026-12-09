@@ -596,7 +596,7 @@ static func build(catalogue: MapCatalogue, mobs: Dictionary, looks: CreatureCata
 					unanswered[flag] = int(unanswered.get(flag, 0)) + 1
 			continue
 		# A water room keeps its water creatures.
-		if catalogue.field(id, "terrain", "") in RoomWays.WATER_TERRAINS:
+		if catalogue.field(id, "terrain", "") in WayShape.WATER_TERRAINS:
 			var kept: Array[Dictionary] = []
 			for entry: Dictionary in entries:
 				if str(entry["kind"]) in WATER_KINDS:

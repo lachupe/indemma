@@ -1,0 +1,292 @@
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [ROOT]
+from bake import edges  # noqa: E402
+from bake.edges import accents, kinds, one_way, records  # noqa: E402
+from bake.room_facts import overlay as overlay_mod  # noqa: E402
+from bake.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_facts.layout import WORLD, Layout  # noqa: E402
+from bake.room_facts.people import People  # noqa: E402
+from bake.sides import boundary  # noqa: E402
+from tests import way_kinds  # noqa: E402
+
+SIDE = {"west": 0, "north": 1, "east": 2, "south": 3}
+
+
+def way(to, flags=("EXIT",)):
+    return {"outgoing": list(to), "flags": list(flags), "door_flags": [], "door_name": ""}
+
+
+def step_of(rooms, beside=(), terrain="FIELD", spaces=None, gap=5):
+    made, pieces = {}, {}
+    for at, (rid, ways) in enumerate(sorted(rooms.items(), key=lambda kv: int(kv[0]))):
+        made[rid] = {"room_id": rid, "server_id": "", "name": "", "fields": {"terrain": [terrain]}, "exits": ways, "coord": (at * gap, 0, 0),
+                     "key": "mm:" + rid}
+        space = (spaces or {}).get(rid, WORLD)
+        pieces[rid] = {"frame": space, "space": space, "cell": [at * gap, 0, 0], "beside": [[], [], [], []], "ways": way_kinds.of_exits(ways)}
+    for rid, direction, other in beside:
+        pieces[rid]["beside"][SIDE[direction]].append(other)
+        pieces[other]["beside"][(SIDE[direction] + 2) % 4].append(rid)
+    step = edges.Step(Catalogue(made), overlay_mod.Overlay(overlay_mod.empty(), {}), People({}), Layout(pieces))
+    step.prepare()
+    return step
+
+
+def keys_of(step):
+    return [edge["key"] for edge in records.Records(step).sides()]
+
+
+class Pairing(unittest.TestCase):
+    def test_a_way_and_its_way_back_are_one_record_under_the_lower_room(self):
+        step = step_of({"2": {"west": way(["1"])}, "1": {"east": way(["2"])}}, [("1", "east", "2")])
+        self.assertEqual(keys_of(step).count("1:east|2:west"), 1)
+        self.assertNotIn("2:west|1:east", keys_of(step))
+
+    def test_a_one_way_takes_the_face_across_nobody_else_leads_from(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {}}, [("1", "east", "2")])
+        made = {edge["key"]: edge for edge in records.Records(step).sides()}
+        self.assertIn("1:east|2:west", made)
+        self.assertTrue(made["1:east|2:west"]["one_way"])
+
+    def test_a_way_whose_far_face_leads_elsewhere_is_its_own_bent_record(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["3"])}, "3": {"east": way(["2"])}}, [("1", "east", "2")])
+        made = {edge["key"]: edge for edge in records.Records(step).sides()}
+        self.assertEqual((made["1:east|"]["far"], made["1:east|"]["bent"], made["1:east|"]["b"]), ("2", True, ""))
+        self.assertIn("2:west|3:east", made)
+
+    def test_a_way_back_into_its_own_room_is_one_face(self):
+        step = step_of({"1": {"east": way(["1"])}})
+        made = {edge["key"]: edge for edge in records.Records(step).sides()}
+        self.assertEqual((made["1:east|"]["far"], made["1:east|"]["bent"]), ("1", False))
+
+    def test_every_face_of_every_room_is_in_one_record(self):
+        step = step_of({"1": {"east": way(["2"]), "up": way(["3"])}, "2": {"west": way(["1"])}, "3": {}}, [("1", "east", "2")])
+        faces = []
+        for edge in records.Records(step).sides():
+            faces.append((edge["a"], edge["dir_a"]))
+            if edge["b"]:
+                faces.append((edge["b"], edge["dir_b"]))
+        self.assertEqual(len(faces), len(set(faces)))
+        for rid in ("1", "2", "3"):
+            for direction in SIDE:
+                self.assertIn((rid, direction), faces)
+
+    def test_two_rooms_side_by_side_with_no_way_share_one_closed_record(self):
+        step = step_of({"1": {}, "2": {}}, [("1", "east", "2")])
+        made = {edge["key"]: edge for edge in records.Records(step).sides()}
+        self.assertEqual(made["1:east|2:west"]["kind"], kinds.CLOSED)
+
+    def test_an_exit_that_leads_to_no_room_of_the_map_is_void(self):
+        step = step_of({"1": {"north": way(["99"])}})
+        made = {edge["key"]: edge for edge in records.Records(step).sides()}
+        self.assertEqual((made["1:north|"]["kind"], made["1:north|"]["exit_a"]), (kinds.VOID, True))
+
+    def test_an_exit_to_no_room_keeps_its_face_though_a_lower_room_stands_across(self):
+        """hunt ways: 21673 east, a closed side, took 21674's unmapped west exit as its closed partner (made before 21674's own face was
+        kept), so the exit had no way row. Every exit's face is its own record, whatever room stands across it."""
+        step = step_of({"1": {}, "2": {"west": way([], ("EXIT", "UNMAPPED"))}}, [("1", "east", "2")])
+        found = keys_of(step)
+        self.assertIn("2:west|", found)
+        self.assertIn("1:east|", found)
+        self.assertNotIn("1:east|2:west", found)
+
+    def test_an_unmapped_door_is_a_door_and_its_secret_is_kept(self):
+        """hunt ways: an exit to no room of the map with a DOOR was decided as a void with no door (its row open, no closed state) and no
+        discovery (its secret lost)."""
+        hidden = {"outgoing": [], "flags": ["EXIT", "DOOR", "UNMAPPED"], "door_flags": ["HIDDEN"], "door_name": ""}
+        step = step_of({"1": {"north": hidden}})
+        made = made_of(step)["1:north|"]
+        self.assertTrue(made["door"])
+        self.assertEqual((made["discovery"]["secret"], made["discovery"]["secret_a"]), (True, True))
+
+    def test_the_ways_come_first_then_the_closed_sides_by_room(self):
+        step = step_of({"1": {}, "2": {"east": way(["3"])}, "3": {"west": way(["2"])}}, [("2", "east", "3")])
+        found = keys_of(step)
+        self.assertEqual(found[0], "2:east|3:west")
+        self.assertEqual([key.split(":")[0] for key in found[1:5]], ["1"] * 4)
+
+    def test_the_file_leaves_out_what_is_empty(self):
+        step = step_of({"1": {}})
+        kept = records.compact(records.Records(step).sides()[0])
+        self.assertNotIn("b", kept)
+        self.assertNotIn("passage", kept)
+        self.assertNotIn("bent", kept)
+
+    def test_a_loop_keeps_its_far_room_and_says_nothing_of_bent_and_a_bent_way_says_bent(self):
+        step = step_of({"1": {"east": way(["1"]), "north": way(["2"])}, "2": {"south": way(["3"])}, "3": {"north": way(["2"])}})
+        kept = {edge["key"]: records.compact(edge) for edge in records.Records(step).sides()}
+        self.assertEqual(kept["1:east|"]["far"], "1")
+        self.assertNotIn("bent", kept["1:east|"])
+        self.assertIs(kept["1:north|"]["bent"], True)
+
+    def test_no_kept_record_holds_a_false_flag(self):
+        step = step_of({"1": {"east": way(["1"]), "north": way(["2"])}, "2": {"south": way(["3"])}, "3": {"north": way(["2"])}})
+        for edge in records.Records(step).sides():
+            self.assertNotIn(False, [value for value in records.compact(edge).values() if isinstance(value, bool)], edge["key"])
+
+
+class WorldFrame(unittest.TestCase):
+    def test_a_room_of_the_world_has_no_edge_of_a_space(self):
+        step = step_of({"1": {"north": way(["2"])}, "2": {"south": way(["1"])}})
+        self.assertFalse(boundary.edge_of_space(step, "1", 1))
+
+    def test_a_room_of_a_space_with_nothing_beside_is_at_its_edge(self):
+        step = step_of({"1": {}}, spaces={"1": "space:hall"})
+        self.assertTrue(boundary.edge_of_space(step, "1", 1))
+
+
+class AcrossAFrame(unittest.TestCase):
+    def step(self):
+        step = step_of({"1": {"north": way(["2"]), "east": way(["3"])}, "2": {"south": way(["1"])}, "3": {"west": way(["1"])}})
+        chains = {"1": ("space:cave", "space:swamp", ["space:swamp", "space:region", WORLD]), "2": ("space:swamp", "space:swamp", ["space:region", WORLD]),
+                  "3": ("space:region", "space:region", [WORLD])}
+        for rid, (space, frame, parents) in chains.items():
+            step.layout.rooms[rid].update({"space": space, "frame": frame, "parents": parents})
+        return step
+
+    def test_a_room_of_my_own_frame_is_not_across_my_side(self):
+        self.assertNotIn("2", boundary.across_side(self.step(), "1", SIDE["north"]))
+
+    def test_a_room_of_a_frame_enclosing_mine_is_across_my_side(self):
+        self.assertIn("3", boundary.across_side(self.step(), "1", SIDE["east"]))
+
+
+class RaisedFace(unittest.TestCase):
+    def side(self, raised, has_elevation):
+        step = step_of({"1": {}})
+        step.layout.rooms["1"]["raised_face"] = [raised, False, False, False]
+        step.layout.has_elevation = has_elevation
+        return boundary.boundary(step, "1", 0)["kind"]
+
+    def test_a_side_nobody_stated_under_a_raised_face_is_rock(self):
+        self.assertEqual(self.side(True, True), "rock")
+
+    def test_a_side_with_no_raised_face_stays_as_it_was(self):
+        self.assertEqual(self.side(False, True), self.side(False, False))
+
+    def test_a_map_with_no_elevation_raises_no_face(self):
+        self.assertEqual(self.side(True, False), self.side(False, False))
+
+    def test_the_way_through_a_portals_side_leads_into_a_space(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
+        step.layout.rooms["1"]["portals"] = [{"dir": "east"}]
+        edge = made_of(step)["1:east|2:west"]
+        self.assertEqual((edge["passage"], edge["kind"]), ("into-space", kinds.DRAWN))
+
+
+class Accents(unittest.TestCase):
+    def test_a_field_side_is_a_hedge_or_a_fence_by_its_edge(self):
+        step = step_of({"1": {}})
+        self.assertIn(accents.accent_at(step, "1", 0, "hedge", "field", False, accents.edge_key(step, "1", 0), []), ("hedge", "fence"))
+
+    def test_the_two_rooms_of_one_edge_name_it_alike(self):
+        step = step_of({"1": {}, "2": {}})
+        step.layout.rooms["2"]["cell"] = [1, 0, 0]
+        step.layout.rooms["1"]["cell"] = [0, 0, 0]
+        self.assertEqual(accents.edge_key(step, "1", 2), accents.edge_key(step, "2", 0))
+
+    def test_a_town_side_takes_no_accent_nobody_named(self):
+        self.assertEqual(accents.border_place_of("CITY"), "town")
+        step = step_of({"1": {}}, terrain="CITY")
+        self.assertEqual(accents.accent_at(step, "1", 0, "stone", "town", False, "v:0:0:0", []), "")
+
+    def test_words_put_a_wall_on_the_side_they_name(self):
+        self.assertEqual(accents.sides_in("to the north"), [1])
+
+
+def made_of(step):
+    return {edge["key"]: edge for edge in records.Records(step).sides()}
+
+
+class Ways(unittest.TestCase):
+    def test_a_way_on_level_land_is_open_and_level(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
+        edge = made_of(step)["1:east|2:west"]
+        self.assertEqual((edge["kind"], edge["passage"], edge["class_pair"]), (kinds.OPEN, "level", "land>land/level"))
+
+    def test_a_way_up_is_vertical(self):
+        step = step_of({"1": {"up": way(["2"])}, "2": {"down": way(["1"])}})
+        edge = made_of(step)["1:up|2:down"]
+        self.assertEqual((edge["kind"], edge["passage"]), (kinds.VERTICAL, "vertical"))
+
+    def test_a_climb_on_either_face_makes_the_passage_a_climb(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"], ("EXIT", "CLIMB"))}}, [("1", "east", "2")])
+        self.assertEqual(made_of(step)["1:east|2:west"]["passage"], "climb")
+
+    def test_a_road_is_a_through_way(self):
+        step = step_of({"1": {"east": way(["2"], ("EXIT", "ROAD"))}, "2": {"west": way(["1"], ("EXIT", "ROAD"))}}, [("1", "east", "2")])
+        self.assertTrue(made_of(step)["1:east|2:west"]["through"])
+
+    def test_a_plain_way_is_no_through_way(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
+        self.assertFalse(made_of(step)["1:east|2:west"]["through"])
+
+    def test_a_way_between_water_and_land_is_a_ford(self):
+        self.assertTrue(kinds.crosses_water("WATER", "FIELD"))
+        self.assertFalse(kinds.crosses_water("WATER", "WATER"))
+        self.assertTrue(kinds.crosses_water("SHALLOW", "SHALLOW"))
+        self.assertEqual(kinds.way_kind_of("", True, ""), "ford")
+
+    def test_a_door_outranks_the_side_it_stands_in(self):
+        self.assertEqual(kinds.way_kind_of("hedge", False, "door"), "door")
+        self.assertEqual(kinds.way_kind_of("hedge", False, ""), "gate")
+        self.assertEqual(kinds.way_kind_of("hedge", False, "door", True), "portal")
+
+    def test_a_hidden_door_is_secret_on_the_face_that_has_it(self):
+        hidden = {"outgoing": ["2"], "flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": ""}
+        step = step_of({"1": {"east": hidden}, "2": {"west": way(["1"], ("EXIT", "DOOR"))}}, [("1", "east", "2")])
+        found = made_of(step)["1:east|2:west"]["discovery"]
+        self.assertEqual((found["secret"], found["secret_a"], found["secret_b"]), (True, True, False))
+
+
+class OneWay(unittest.TestCase):
+    def kind(self, flags=("EXIT",), terrain="FIELD", far=None):
+        rooms = {"1": {"east": way(["2"], flags)}, "2": far or {}}
+        step = step_of(rooms, [("1", "east", "2")], terrain=terrain, gap=1)
+        return made_of(step)["1:east|2:west"]["one_way_kind"]
+
+    def test_a_way_to_a_room_far_off_on_the_grid_is_a_jump(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {}}, [("1", "east", "2")], gap=5)
+        self.assertEqual(made_of(step)["1:east|2:west"]["one_way_kind"], "far-jump")
+
+    def test_a_way_with_a_way_back_has_no_one_way_kind(self):
+        step = step_of({"1": {"east": way(["2"])}, "2": {"west": way(["1"])}}, [("1", "east", "2")])
+        self.assertEqual(made_of(step)["1:east|2:west"]["one_way_kind"], "")
+
+    def test_nothing_said_is_silent(self):
+        self.assertEqual(self.kind(), "silent")
+
+    def test_the_flags_name_the_kind(self):
+        self.assertEqual(self.kind(("EXIT", "FALL")), "drop-or-ledge")
+        self.assertEqual(self.kind(("EXIT", "CLIMB")), "climb-one-side")
+        self.assertEqual(self.kind(("EXIT", "RANDOM")), "random-or-special")
+        self.assertEqual(self.kind(("EXIT", "DOOR")), "guarded-or-door")
+
+    def test_rapids_carry_one_way(self):
+        self.assertEqual(self.kind(terrain="RAPIDS"), "water-current")
+
+    def test_a_strong_slide_word_outranks_a_fall(self):
+        self.assertTrue(one_way.strong_slide(["scree"]))
+        self.assertFalse(one_way.strong_slide(["slope"]))
+
+    def test_the_sentence_that_names_the_direction_is_the_cue(self):
+        self.assertEqual(one_way.direction_sentences("A dark hall. A chute drops away to the east. Dust.", "east"),
+                         ["A chute drops away to the east."])
+
+
+class TheCounts(unittest.TestCase):
+    def test_every_record_is_counted_once_under_its_kind(self):
+        made = [{"kind": "open"}, {"kind": "closed"}, {"kind": "open"}, {"kind": "void"}]
+        found = edges.counts(made)
+        self.assertEqual(found, {"open": 2, "closed": 1, "void": 1})
+        self.assertEqual(sum(found.values()), len(made))
+
+    def test_no_record_no_count(self):
+        self.assertEqual(edges.counts([]), {})
+
+
+if __name__ == "__main__":
+    unittest.main()

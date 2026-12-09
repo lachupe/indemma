@@ -29,7 +29,7 @@ func link(map: MapCatalogue, a: String, direction: String, b: String, back: Stri
 func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
 	for kind: String in KINDS:
-		var spec: Dictionary = RoomProps.kinds().get(kind, {})
+		var spec: Dictionary = PropNames.kinds().get(kind, {})
 		check(str(spec.get("place", "")) == "wall" and bool(spec.get("clears", false)) and float(spec.get("depth", 0.0)) > 2.0,
 			"The %s is a wall kind that reaches into the room and clears the scatter: %s" % [kind, str(spec)])
 		check_looks(kind, spec)
@@ -146,18 +146,18 @@ func check_real_map(map_path: String) -> void:
 		check(false, catalogue.error)
 		return
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(""), catalogue), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(""), catalogue), "The shipped layers load: " + overlay.error)
 	var count: Dictionary[String, int] = {}
 	for id: String in catalogue.rooms:
 		for item: Dictionary in overlay.room_items(catalogue, id, false):
 			var name: String = str(item["prop"])
-			var kind: String = RoomProps.kind_of(name)
+			var kind: String = PropNames.kind_of(name)
 			if not kind in KINDS:
 				continue
 			count[kind] = count.get(kind, 0) + 1
 			var region: String = overlay.region_of(catalogue, id)
 			check(not region in ["grey_havens", "rivendell", "lorien", "valinor"], "No %s in an elven region: room %s (%s)" % [kind, id, region])
-			check(not RoomProps.appearance_of(name).begins_with("shire") or region == "shire", "The Shire's look only in the Shire: room %s" % id)
+			check(not PropNames.appearance_of(name).begins_with("shire") or region == "shire", "The Shire's look only in the Shire: room %s" % id)
 			check(str(item.get("evidence", "")).contains("beside the room"), "The %s of room %s keeps its evidence" % [kind, id])
 	check(count.get("house", 0) >= 3, "The shipped layer draws houses beside rooms: %s" % str(count))
 	print("frontage: %s in the shipped layers" % str(count))

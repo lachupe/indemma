@@ -134,13 +134,13 @@ func describe(view: MapRoomView, node: Node3D, ground: Callable) -> String:
 		parent_turn]
 
 ## The instances of the view's multimeshes whose foot stands off the land (--floating), and the room's own relief
-## (GroundHeight.in_room()) against the land at nine points. (Headless, a multimesh's poses read back as IDENTITY.)
+## (DrawnGround.in_room()) against the land at nine points. (Headless, a multimesh's poses read back as IDENTITY.)
 func list_floating(view: MapRoomView, ground: Callable) -> void:
 	var gaps: Array[String] = []
 	for x: float in [-5.0, 0.0, 5.0]:
 		for z: float in [-5.0, 0.0, 5.0]:
 			var at := Vector3(x, 0.0, z)
-			gaps.append("%+.2f" % (GroundHeight.in_room(view, at) - float(ground.call(at))))
+			gaps.append("%+.2f" % (DrawnGround.in_room(view, at) - float(ground.call(at))))
 	print("  relief - land at 9 points: %s" % " ".join(gaps))
 	for node: Node in view.find_children("*", "MultiMeshInstance3D", true, false):
 		var batch := node as MultiMeshInstance3D

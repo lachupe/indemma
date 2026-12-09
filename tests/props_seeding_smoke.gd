@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # The props MapOverlay works out for every room of a real map, under the layers that ship with the project
-# (OverlayIO.stack("")): room_props(), room_items() and seeded_items() are asked of every room, and the rules that any
+# (OverlayMerge.stack("")): room_props(), room_items() and seeded_items() are asked of every room, and the rules that any
 # correct map keeps are checked: the map has its rooms, some rooms hold seeded accents (the random draws run), and
 # room_items() holds them too (the overlay has its seeding).
 #
@@ -35,7 +35,7 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	# Given its seeding as the game's overlays are (MapOverlay.seeding); room_items() holding none fails below by name.
 	overlay.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(""), catalogue), "The shipped layers load: " + overlay.error)
+	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(""), catalogue), "The shipped layers load: " + overlay.error)
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a).naturalnocasecmp_to(str(b)) < 0)
 	var started: int = Time.get_ticks_msec()

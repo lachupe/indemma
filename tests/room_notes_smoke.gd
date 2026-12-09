@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The room card's Drawn / Missing lines (src/shared/map/room_notes.gd, tools/room_record.py notes), no map:
+# The room card's Drawn / Missing lines (src/runtime/features/room_notes.gd, tools/room_record.py notes), no map:
 #   - RoomNotes.of() gives a shipped room its two lists and an unknown key nothing;
 #   - the card shows the lines with the Developer menu on or in free travel, and neither in normal play;
 #   - a line with nothing in it is hidden; the next room clears them.
@@ -11,10 +11,12 @@ extends "res://tests/test_support.gd"
 var failed: bool = false
 
 func run() -> void:
-	var shipped: Variant = JsonFile.read(RoomNotes.PATH)
+	var map := MapCatalogue.new()
+	map.bake_folder = BakeFolder.folder()
+	var shipped: Variant = JsonFile.read(BakeFolder.in_map(map, RoomNotes.FILE))
 	check(shipped is Dictionary and not ((shipped as Dictionary).get("rooms", {}) as Dictionary).is_empty(), "the shipped notes file loads")
 	var key: String = str(((shipped as Dictionary)["rooms"] as Dictionary).keys()[0])
-	check(not RoomNotes.of(key).is_empty() and RoomNotes.of("mume:none").is_empty(), "a shipped room has notes, an unknown key none")
+	check(not RoomNotes.of(map, key).is_empty() and RoomNotes.of(map, "mume:none").is_empty(), "a shipped room has notes, an unknown key none")
 
 	var info := InfoBar.new()
 	root.add_child(info)

@@ -198,7 +198,7 @@ static func spots(plan: Dictionary, normals: Array[Vector3], walled: Array[bool]
 				for sign: float in [-1.0, 1.0]:
 					points.append(along * step + across * ROW_ACROSS * broad * sign)
 		"flank":
-			var side: int = MapPresentation.SIDES.find(str(plan.get("toward", "")))
+			var side: int = BakedRooms.SIDES.find(str(plan.get("toward", "")))
 			if side < 0:
 				side = open.find(true)
 			if side < 0:

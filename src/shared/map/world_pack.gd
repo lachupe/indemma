@@ -8,7 +8,7 @@ extends RefCounted
 # two deep-equal on the shipped files), so the readers' code is unchanged. bake/godot_variant.py is the twins' one writer (the
 # world bake's manifest step, bake/transform_edges.py).
 #
-# Callers keep naming the JSON file (its name is the fact; BakeFolder.named("world.json")): twin_of() is the file read.
+# Callers keep naming the JSON file (its name is the fact; BakeFolder.world_path()): twin_of() is the file read.
 #   read(path)     the twin's value, or null where neither the JSON nor its twin is there (a bake folder without that file, as
 #                  before). A JSON without its twin is a loud error that names the step that writes it, and null.
 #   cached(path)   as read(), kept by the twin's path while its modified time and length stay; SHARED between callers and
@@ -30,9 +30,13 @@ static func twin_of(path: String) -> String:
 	return stem.trim_suffix(".json") + SUFFIX
 
 static func exists(path: String) -> bool:
+	if path.is_empty():
+		return false
 	return FileAccess.file_exists(twin_of(path)) or FileAccess.file_exists(path)
 
 static func read(path: String) -> Variant:
+	if path.is_empty():
+		return null
 	var twin: String = twin_of(path)
 	if not FileAccess.file_exists(twin):
 		if FileAccess.file_exists(path):

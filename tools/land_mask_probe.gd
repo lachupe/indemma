@@ -33,7 +33,7 @@ func run() -> void:
 	var textures: Variant = terrain.textures
 	var detail: PackedByteArray = textures.detail_bytes
 	var cell: Vector3i = layout.cell_of(room)
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	print("LM room=%s cell=%s detail_bytes=%d" % [room, str(cell), detail.size()])
 	var per: int = GroundRaster.MASK_TEXELS
 	var stride: int = base.width * per

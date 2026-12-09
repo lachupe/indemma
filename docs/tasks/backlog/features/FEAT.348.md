@@ -16,7 +16,7 @@ proven: "2ee3a12a30ec 2026-12-02 gem_stand_smoke,gems_schema_smoke,test_gem_draf
 
 Step S1a of the socket design: the **exit table** of a gem row, read and checked, with **no change to the baked land**.
 - `data/overlays/gems_hand.json` rows gain `exits` [{key "<room> <dir>", side N/E/S/W/top, way, size, leaf, main}]
-  (design section 3.1). GemSchema (`src/shared/map/gem_schema.gd`) and `bake/hand_layers.py` validate it; `resolve()`
+  (design section 3.1). GemSchema (`src/runtime/map/gem_schema.gd`) and `bake/hand_layers.py` validate it; `resolve()`
   (`bake/socket_bed.py`) checks every key is a real exit and every exit crossing into the socket is in the table.
 - `turn: "auto"` accepted in the schema, `hand_layers.py` and `socket_bed.resolve()`; read as 0 until S3.
 - `tools/gem_draft.py`: from a gem's rooms and cells, prints a draft row with the exit table filled from the map

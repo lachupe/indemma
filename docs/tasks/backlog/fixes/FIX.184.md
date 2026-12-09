@@ -40,7 +40,7 @@ Provenance of each lamp: neither description, reading, seeded scatter nor hand o
 in `data/overlays/*.json` or the user's data has a lamp; `readings_props.json` only adds a hearth (3926) and the red
 signpost (3890). Each lamp is a **words prop from the room's saved contents**:
 
-1. `RoomProps` (`src/shared/map/room_props.gd`, SOURCES includes "contents") matches the rule `lamp-seen`
+1. `RoomProps` (`bake/rooms/room_props.gd`, SOURCES includes "contents") matches the rule `lamp-seen`
    (`data/props/rules.json` ~3750, `contents`: `\b(?:street-?lamps?|lamp-?posts?|lamps?|lanterns?)\b(?! lies)`) on the
    object line, giving kind `lamp`. ("A large torch lies here among the dust." is kept out by `(?! lies)`.)
 2. The `lamp` kind (`data/props/rules.json:1172`) has `"place": "approach"`, drawn as the rustic lamp post.

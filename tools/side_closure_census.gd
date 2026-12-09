@@ -26,7 +26,6 @@ func run() -> void:
 	while app.loading:
 		await process_frame
 	var catalogue: MapCatalogue = app.catalogue
-	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
 	var rows_path: String = HeadlessWorld.argument("rows")
 	var rows: PackedStringArray = []
@@ -40,7 +39,7 @@ func run() -> void:
 		if layout.frame_of(id) != MapLayout.WORLD or not layout.ground.land_holds(id):
 			continue
 		for side: int in range(4):
-			var owner: Array = CliffSide.owner_of(catalogue, overlay, id, side)
+			var owner: Array = CliffSide.owner_of(catalogue, id, side)
 			if owner.is_empty():
 				continue
 			var tag: String = "%s %d" % [owner[0], owner[1]]
@@ -50,7 +49,7 @@ func run() -> void:
 			edges += 1
 			var oid: String = str(owner[0])
 			var oside: int = int(owner[1])
-			var read: CliffSide = CliffSide.of(catalogue, overlay, oid, oside)
+			var read: CliffSide = CliffSide.of(catalogue, oid, oside)
 			var steps: int = land_steps(catalogue, oid, oside)
 			var bake: bool = read.cliff()
 			if bake == (steps >= CliffSide.CLIFF_POINTS):

@@ -1,4 +1,4 @@
-# guards: src/shared/map/height/ground_height.gd, src/shared/map/cave_room_field.gd
+# guards: src/shared/map/height/ground_height.gd, src/runtime/ground/cave_room_field.gd
 """One ground under a point of a room (FIX.792): GroundHeight.in_room() reads a cave shell's own floor itself. A second query beside it
 (CaveRoomField.height_in(), removed 2026-12-02) let placement stand things on the shell floor while tests read the flat grid: three
 reds in one night (a lamp, a stair's foot, 30 mobs). Nothing in the tree may call it again."""

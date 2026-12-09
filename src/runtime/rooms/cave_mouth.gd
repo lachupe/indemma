@@ -28,6 +28,7 @@ const LOOK: StringName = &"mouth_look"
 ## How high a face must rise behind a dressed model (DRESSED) for ModelFooting.inset() to set it in: its own rock (ROCK)
 ## makes up the rest.
 const HOLD: float = 3.0
+const BANK_ARROW: float = 2.4
 ## The sides of a way, in Grid.OFFSETS' order.
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 
@@ -35,7 +36,7 @@ const SIDES: Array[String] = ["west", "north", "east", "south"]
 ## a raising mouth the land stage laid as a small hill is a hump (laid_value()); a way up out of a river at its bank side (BankMouth.way_of():
 ## the bake's `banks` row, no edge on that side) a bank where the land stage seated its pocket in the bank (bake/mouth_land.py
 ## up_bank_mouths(), FIX.645), else none (the rock at the water, BankMouth.build()).
-static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, overlay: MapOverlay = null) -> String:
+static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> String:
 	if catalogue == null:
 		return ""
 	way = EntranceModels.way_of(catalogue, record, way)
@@ -44,8 +45,8 @@ static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	var outside: String = str(way.get("room", ""))
 	if not catalogue.rooms.has(outside):
 		return ""
-	var mouth: String = str(EdgeWays.portal_on(catalogue, overlay, outside, str(way.get("dir", "")), null, str(record.get("id", ""))).get("mouth", ""))
-	return laid_value(mouth, WorldPack.cached(BakeFolder.named(SEATS)), "%s:%s" % [outside, str(way.get("dir", ""))])
+	var mouth: String = str(BakedEdges.portal_on(catalogue, outside, str(way.get("dir", "")), str(record.get("id", ""))).get("mouth", ""))
+	return laid_value(mouth, seats_of(catalogue), "%s:%s" % [outside, str(way.get("dir", ""))])
 
 ## The mouth `mouth` of the way "room:side" `key` as the land stage laid it (the SEATS file `seats`): a raising one in its `hill` list
 ## (bake/mouth_land.py lay_all(), MAPEDIT.574: a hillside cave on flat land laid into a small knoll) is a hump, its inset the knoll's
@@ -62,12 +63,12 @@ const SET_IN_PIECES: Array[String] = ["cut", "inset"]
 ## What the front way of the place `record` shows: the record, or where the bake's piece there is set into the land (SET_IN_PIECES) the
 ## inset in the face it raised, in the icon's own shape, never the place's model or town standing before the face (MAPEDIT.162/330:
 ## the Dwarven Halls' hold model stood as a slab over the gate at Marble Staircase 86 W).
-static func front_shown(map: MapCatalogue, visuals: MapOverlay, record: Dictionary) -> Dictionary:
+static func front_shown(map: MapCatalogue, record: Dictionary) -> Dictionary:
 	var front: Dictionary = map.layout.front_way(StringName(str(record.get("id", ""))))
 	# a model the place's line names stands as itself, set in or not (never dropped: FIX.851, the Blue Mountains hold at 86 W)
 	if front.is_empty() or str(record.get("icon", "")) == "cave" or not PortalIcon.named_model(record).is_empty():
 		return record
-	var piece: String = str(EdgeWays.portal_on(map, visuals, str(front.get("room", "")), str(front.get("dir", "")), null, str(record.get("id", ""))).get("piece", ""))
+	var piece: String = str(BakedEdges.portal_on(map, str(front.get("room", "")), str(front.get("dir", "")), str(record.get("id", ""))).get("piece", ""))
 	if not piece in SET_IN_PIECES:
 		return record
 	var shown: Dictionary = record.duplicate()
@@ -78,8 +79,10 @@ static func front_shown(map: MapCatalogue, visuals: MapOverlay, record: Dictiona
 ## How far the face's foot may stand from the seat's out along the model's back, and the sink of the model's base under the floor.
 const SEAT_FRONT: float = -0.2
 
-## The land stage's file of the mouths' seats (bake/mouth_land.py SEATS): its own output, never the edge table (one writer a file).
-const SEATS: String = "mouth_seats.json"
+const SEATS: String = BakeFolder.MOUTH_SEATS
+
+static func seats_of(catalogue: Object) -> Variant:
+	return WorldPack.cached(BakeFolder.in_map(catalogue, SEATS))
 
 ## Why the bake's building front `front` (a SEATS `buildings` row) has no ground for its model, "" where it has (bake/building_fronts.py
 ## ground_of(), the row's `no_ground`: its box on water, or nothing levelled under it and it would hang in the air; FIX.659: Shelter 1152 off
@@ -94,7 +97,7 @@ static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	if catalogue == null:
 		return Vector2(NAN, NAN)
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
+	var seats: Variant = seats_of(catalogue)
 	if not seats is Dictionary:
 		return Vector2(NAN, NAN)
 	var seat: Variant = ((seats as Dictionary).get("seats", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], [])
@@ -134,7 +137,7 @@ const SETTLEMENTS: Array[String] = ["town", "village"]
 ## the reason of a `none`}; {} where the bake wrote none (a world baked before E3: rebake it).
 static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
 	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
-	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
+	var seats: Variant = seats_of(catalogue)
 	var rows: Variant = (seats as Dictionary).get(DRAWN) if seats is Dictionary else null
 	var row: Variant = (rows as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))]) if rows is Dictionary else null
 	return row if row is Dictionary else {}
@@ -146,7 +149,7 @@ static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 ## (104383 S into the Grey Havens: town_across(), a placement input)}. A way the bake wrote no word for (a made-up map's; a world without
 ## the table is rebaked, tests/test_wayin_drawn.py holds every way of the world to its word) is said and drawn as the plain inset.
 ## The leaf or the cover of the way is never the mouth's: WayObject draws it (way.side_drawn).
-static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, overlay: MapOverlay = null) -> Dictionary:
+static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
 	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
 	var row: Dictionary = drawn_of(catalogue, record, way)
 	var word: String = str(row.get("drawn", ""))
@@ -157,7 +160,7 @@ static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	elif not LOOK_OF_WORD.has(word):
 		push_error("CaveMouth: %s:%s has the word %s, no cave mouth's (bake/mouth_choice.py MOUTHS): drawn as the inset"
 			% [way.get("room"), way.get("dir"), word])
-	if look == INSET and mouth_of(catalogue, record, way, overlay) == "hole":
+	if look == INSET and mouth_of(catalogue, record, way) == "hole":
 		look = HOLE
 	var found: Dictionary = {"look": look, "why": str(row.get("why", "")), "sill": float(way.get(BankMouth.SILL, 0.0)),
 		"whole": word == "free_rock", "clear": false}
@@ -175,7 +178,7 @@ static func town_across(catalogue: MapCatalogue, way: Dictionary) -> bool:
 	var layout: MapLayout = catalogue.layout
 	var rect: Rect2 = layout.rect_of(room)
 	var past: Vector2 = (rect.get_center() + Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y) * (rect.size * 0.5 + Vector2(0.5, 0.5))).round()
-	var across: Variant = SpaceNesting.footprints(layout, layout.frame_of(room)).get(Vector3i(int(past.x), int(past.y), layout.cell_of(room).z))
+	var across: Variant = SpaceRead.footprints(layout, layout.frame_of(room)).get(Vector3i(int(past.x), int(past.y), layout.cell_of(room).z))
 	return across != null and str(layout.space(StringName(str(across))).get("icon", "")) in SETTLEMENTS
 
 ## How wide and tall the rock behind a knob's opening stands, and how far behind the opening its middle lies.
@@ -296,7 +299,7 @@ static func crawl_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return false
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
+	var seats: Variant = seats_of(catalogue)
 	if not seats is Dictionary:
 		return false
 	return "%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))] in ((seats as Dictionary).get("crawl", []) as Array)
@@ -309,7 +312,7 @@ static func frame_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if catalogue == null:
 		return {}
 	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = WorldPack.cached(BakeFolder.named(SEATS))
+	var seats: Variant = seats_of(catalogue)
 	if not seats is Dictionary:
 		return {}
 	var room: String = str(way.get("room", ""))
@@ -398,8 +401,8 @@ static func build_hole(icon: PortalIcon, across: float, deep: float, look: Dicti
 static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep: float, look: Dictionary, aside: float) -> void:
 	var catalogue: MapCatalogue = icon.catalogue_of()
 	var way: Dictionary = icon.way_in()
-	var mouth: Dictionary = look_of(catalogue, record, way, icon.overlay_of())
-	icon.set_meta(MOUTH, mouth_of(catalogue, record, way, icon.overlay_of()))
+	var mouth: Dictionary = look_of(catalogue, record, way)
+	icon.set_meta(MOUTH, mouth_of(catalogue, record, way))
 	icon.set_meta(LOOK, str(mouth["look"]))
 	if bool(mouth["clear"]):
 		icon.set_meta(CLEAR, true)
@@ -413,11 +416,15 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 		FALLS, NONE:
 			pass    # the waterfall draws the way in (the falling water and its dark opening, Waterfalls); `none`: the bake's reason
 		HOLE:
-			var portal: Dictionary = EdgeWays.portal_on(catalogue, icon.overlay_of(), str(way.get("room", "")), str(way.get("dir", "")), null, str(record.get("id", ""))) if catalogue != null else {}
+			var portal: Dictionary = BakedEdges.portal_on(catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(record.get("id", ""))) if catalogue != null else {}
 			build_hole(icon, across, deep, look, aside, bool(portal.get("ramp", false)))
 			icon.earthen = true
 		_:
 			icon.build_inset(look, str(icon.get_meta(MOUTH)) != "hump", crawl_of(catalogue, record, way), hand_frame(icon, frame_of(catalogue, record, way)))
+	if catalogue != null and EntranceModels.way_of(catalogue, record, way).has(BankMouth.SILL):
+		var arrow: Label3D = MapRoomView.way_arrow("up")
+		arrow.position = Vector3(0.0, float(mouth["sill"]) + BANK_ARROW, 0.0)
+		icon.add_child(arrow)
 	if not str(icon.get_meta(HAND_MOUTH, "")).is_empty() and not icon.has_meta("model"):
 		push_warning("CaveMouth: the mouth model %s a hand gave space %s is not drawn in its look %s" % [icon.get_meta(HAND_MOUTH), icon.space, mouth["look"]])
 

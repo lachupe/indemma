@@ -51,7 +51,7 @@ remains of the kind: each side of these mild miniatures is built in two pieces (
 over 7647's floor, and the dressing stones of the two pieces step by about 3 there. A crest that jumps 2.2 at a
 piece seam is a vertical edge seen edge on, the record's "dark vertical line", but that this is what the 2026-10-08
 pictures showed is not established. Code: the pieces are `MapRoomView.ground_side()` holders (Piece%d) filled by
-`build_face()`; the cliff look is `GroundEdges.cliff_side()` (src/shared/ground/ground_edges.gd, mume-da's area tonight).
+`build_face()`; the cliff look is `GroundEdges.cliff_side()` (bake/ground/ground_edges.gd, mume-da's area tonight).
 Next: a capture of 7647 looking east (the user's to ask for), then make the two pieces read one crest along the side
 (as the window's own long sides do). Kept open.
 
