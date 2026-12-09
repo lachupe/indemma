@@ -174,9 +174,9 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   fight keys on F2 to F4 over the system's action bar keys and says so. `tests/config_include_smoke.gd` holds the
   shape: no diagnostic, a chord once a file, every section opened by a comment, every alias a comment names in
   backticks defined. What the user's setup loaded from Duke's packs (the reading aids for herbs, keys, lockpicks and
-  spell words, the affect-down notices, the poison and bash reactions) is not in the templates (the user: "exactly my
-  configs, not "dukes""): it is the shipped include file `data/config/system/include/duke.txt`, optional, switched on
-  with `#include duke`; whether it ships at all is an open question to the user. They are copied, never read while
+  spell words, the affect-down notices, the poison and bash reactions) is one shipped include file,
+  `data/config/system/include/duke.txt`, which the core template takes in with `#include duke` (the user, 2026-12-09:
+  "That is ok, this were imported and adapted by me back in the day."). They are copied, never read while
   playing: a new character (`ConfigTree.start_character()`,
   from the profile screen) copies `templates/core.txt` to `config/core.txt` where the player has none and writes
   `config/characters/NAME.txt` as `#include core` plus the class's template (or, started from another profile, that

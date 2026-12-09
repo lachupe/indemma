@@ -5,6 +5,13 @@
 # is for; `#alias NAME=COMMANDS` is a word you type, `#bind KEY=COMMAND` a key, `#var NAME=VALUE` a word the others
 # read as $NAME, `#action >label PATTERN=COMMANDS` what happens when MUME says a line.
 
+# --- Duke's packs: the reading aids and notices
+# Duke's powwow packs, imported and adapted by Mr. Azazello long ago and part of his setup: the names of herbs, keys,
+# lockpicks and spell words under MUME's lines, the notices when a spell leaves you, the poison, bash and portal
+# reactions. They are one shipped file; this line takes it in. Everything below wins over it. Remove the line to play
+# without them.
+#include duke
+
 # --- Targeting: whom your fight keys hit
 # $target is the word the fight keys and aliases use: F1 sends kill $target. `tt orc` sets it; so do Tab, a double
 # click on a figure and Alt+G. `tman` ... `torc` aim at a kind of enemy, the names ending in 2 at the second one in

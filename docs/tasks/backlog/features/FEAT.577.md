@@ -164,3 +164,10 @@ Slice 1's rows for those packs and its judgement call (1).
 - The shape test covers the shipped include files too (no diagnostic, a chord once a file, a section opened by a
   comment where the file has sections, every alias a comment names defined).
 
+### Slice 3 (2026-12-09): Duke's packs are part of the user's setup
+
+Asked about the seven packs that carry "by Duke" in their headers, the user (verbatim): "That is ok, this were imported and
+adapted by me back in the day." So they belong to the proposed setup. Decided by Fable: they stay one shipped file
+(data/config/system/include/duke.txt, so an update can mend a reading aid) and templates/core.txt takes it in with
+`#include duke` in its first section; a player removes that line to play without them. The question "does duke.txt ship at
+all" is closed: it ships. Not gated alone: gated with the merge of main (see the hand-over).

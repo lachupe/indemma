@@ -1,6 +1,6 @@
-# Duke's powwow packs, as Mr. Azazello played with them, converted. They are not part of his own setup, so no
-# template takes this file in: it is optional. Switch it on with `#include duke` in core.txt or in a character's
-# file; the lines after that `#include` win over these. A section starts at a `# ---` line and says what it is for.
+# Duke's powwow packs, imported and adapted by Mr. Azazello back in the day and played with ever since, converted. The
+# core template takes this file in with `#include duke`; the lines after that `#include` win over these. A section
+# starts at a `# ---` line and says what it is for.
 
 # --- Getting away
 # `f` sets your wimpy to 999 and flees: you run at the next blow too. The action puts you back on your feet after a
