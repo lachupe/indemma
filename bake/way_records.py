@@ -32,6 +32,11 @@ import gzip
 import json
 import math
 import os
+import sys
+
+PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT not in sys.path:
+    sys.path.insert(0, PROJECT)
 
 from bake import side_frame, side_takers
 
