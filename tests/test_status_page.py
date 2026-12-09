@@ -75,6 +75,19 @@ class Drawn(unittest.TestCase):
         goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** | FIX.7-9 | all |\n"
         self.assertEqual([t["id"] for t in status_board.tracks(goals, [])[0]["tickets"]], ["FIX.7", "FIX.8", "FIX.9"])
 
+    def test_bare_numbers_after_a_ticket_take_its_kind(self):
+        goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Release** | FEAT.418, 424, 425, FIX.760, PERF.50 (PERF.14, 3), FEAT.456/457 | all |\n"
+        self.assertEqual([t["id"] for t in status_board.tracks(goals, [])[0]["tickets"]],
+                         ["FEAT.418", "FEAT.424", "FEAT.425", "FIX.760", "PERF.50", "PERF.14", "PERF.3", "FEAT.456", "FEAT.457"])
+
+    def test_the_topics_sit_inside_the_goal_that_holds_them(self):
+        goals = "| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** | FIX.1 | a |\n| 2 | **Finish the unfinished topics** | | b |\n\n" \
+                "| Topic | What is still open | Tickets | Who |\n|---|---|---|---|\n| Caves | ways | FEAT.3 | Caves |\n"
+        text = status_page.tracks({**board(), "goals": goals}, NOW)
+        inside = text[text.index("Finish the unfinished topics"):]
+        self.assertIn("Caves", inside[: inside.index("</details></div></details>") + 1])
+        self.assertNotIn("Caves", text[: text.index("Finish the unfinished topics")])
+
     def test_the_glass_holds_what_lands_now_the_queue_and_the_checked_branches_nobody_took(self):
         sha = "a" * 40
         events = [{"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "handover", "branch": "fix/a", "sha": sha, "result": "ok", "name": "Caves", "session": "s1"},
