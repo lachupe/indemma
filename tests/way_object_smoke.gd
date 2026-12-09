@@ -228,13 +228,12 @@ func check_looks() -> void:
 	var doors := FakeDoors.new()
 	root.add_child(doors)
 	var cases: Dictionary = {
-		"kit": [{"kind": "kit", "material": "stone"}, {"kit": "dwarven"}],
-		"slab": [{"kind": "slab", "material": "stone"}, {}],
-		"thicket": [{"kind": "thicket", "material": "growth"}, {"growth": {"style": "", "tall": 0.0, "thorny": false}}],
-		"plug": [{"kind": "plug", "material": "stone"}, {}]}
+		"kit": [{"kind": "kit", "material": "stone"}, "dwarven"],
+		"slab": [{"kind": "slab", "material": "stone"}, ""],
+		"thicket": [{"kind": "thicket", "material": "growth", "growth": {"style": "", "tall": 0.0, "thorny": false}}, ""],
+		"plug": [{"kind": "plug", "material": "stone"}, ""]}
 	for word: String in cases:
-		var leaf: Dictionary = (cases[word][0] as Dictionary).duplicate()
-		WaySides.leaf_details(leaf, cases[word][1], {"a": "1", "dir_a": "east"}, map, {})
+		var leaf: Dictionary = WayFixture.leaf_as_baked((cases[word][0] as Dictionary).duplicate(), str(cases[word][1]))
 		var way: WayObject = WayFixture.hang(view, map, doors, WayFixture.row_of(view, 2, "2", leaf), overlay)
 		check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "a %s row shows a leaf: %s" % [word, way.shown])
 		check(WayFixture.looked(way), "a %s row draws its look's pieces, not a plain board: %s" % [word,

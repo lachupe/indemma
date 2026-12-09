@@ -191,8 +191,7 @@ func check_leaves() -> void:
 	check(near(clear, Vector3(0.75, 3.05, 0.7), 0.06), "The dwarven opening, measured on its doorway, is 1.5 x 3.05: %s" % clear)
 	var doors := WayFixture.FakeDoors.new()
 	root.add_child(doors)
-	var leaf_row: Dictionary = {"kind": "kit", "material": "stone"}
-	WaySides.leaf_details(leaf_row, {"kit": "dwarven"}, {"a": hall.id, "dir_a": "east"}, map, {})
+	var leaf_row: Dictionary = WayFixture.leaf_as_baked({"kind": "kit", "material": "stone"}, "dwarven")
 	var row: Dictionary = WayFixture.row_of(hall, EAST, "2", leaf_row, false, 2.0 * clear.x, clear.y)
 	var way: WayObject = WayFixture.hang(hall, map, doors, row, overlay)
 	check(way.shown == WayObject.LEAF, "A shut dwarven door shows its leaf: %s" % way.shown)

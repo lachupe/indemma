@@ -23,6 +23,7 @@ from bake.room_facts.overlay import Overlay  # noqa: E402
 from bake.room_facts.people import People  # noqa: E402
 from bake.room_facts.world import World  # noqa: E402
 from bake.store import Store  # noqa: E402
+from tests import way_kinds  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
 OFFSETS = ((-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0))
@@ -112,7 +113,7 @@ def layout_views(catalogue):
                                       "under": [], "level": [], "deck_over": "", "under_bridge": "", "river_under": "", "deck_banks": [],
                                       "flow": [0.0, 0.0], "by_cell": True, "edge_rooms": [[list(b)] for b in beside],
                                       "cell_rooms": [rid if (a, b) == (0, 0) else next(iter(catalogue.cells.get((x + a, y - b, z), [""])))
-                                                     for b in (-1, 0, 1) for a in (-1, 0, 1)]}
+                                                     for b in (-1, 0, 1) for a in (-1, 0, 1)], "ways": way_kinds.of_exits(room["exits"])}
     views["meta"] = {"paths_drawn": True}
     return views
 

@@ -1,7 +1,7 @@
 """One room's record, the `room_fact` piece (RoomFactRules.room_of): everything about the room, its four sides and its exits."""
 from __future__ import annotations
 
-from bake.room_facts import look, presentation as p, water, ways, words
+from bake.room_facts import look, presentation as p, water, words
 from bake.sides import boundary, door_models, side_records
 
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
@@ -44,8 +44,8 @@ def exit_of(w, rid, direction, entry):
         "back_unmapped": {t: p.back_unmapped(w, direction, t) for t in targets},
         "said": {t: p.says_one_way(w, rid, direction, t) for t in targets},
         "shifting": p.shifting_exit(entry),
-        "way": ways.way_of(w, rid, direction) if direction in ("up", "down") else {},
-        "derived_kind": str(ways.derived_way(w, rid, direction).get("kind", "stairs")) if direction in ("up", "down") else "",
+        "way": w.layout.way(rid, direction) if direction in ("up", "down") else {},
+        "derived_kind": str(w.layout.way(rid, direction)["said"]) if direction in ("up", "down") else "",
     }
 
 

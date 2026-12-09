@@ -14,6 +14,7 @@ from bake.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_facts.layout import WORLD, Layout  # noqa: E402
 from bake.room_facts.people import People  # noqa: E402
 from bake.sides import boundary, geometry  # noqa: E402
+from tests import way_kinds  # noqa: E402
 
 OFFSETS = ((-1, 0), (0, 1), (1, 0), (0, -1))
 
@@ -30,7 +31,8 @@ def made_up(rooms, elevation=False, answers=None):
         made[rid] = {"room_id": rid, "server_id": "", "name": "", "fields": {"terrain": [given.get("terrain", "FIELD")]}, "exits": exits,
                      "coord": (x, y, z), "key": "mm:" + rid}
         pieces[rid] = {"frame": WORLD, "space": WORLD, "cell": [x, y, z], "centre": [x, y], "size": [1.0, 1.0],
-                       "beside": [[at[(x + dx, y + dy, z)]] if (x + dx, y + dy, z) in at else [] for dx, dy in OFFSETS]}
+                       "beside": [[at[(x + dx, y + dy, z)]] if (x + dx, y + dy, z) in at else [] for dx, dy in OFFSETS],
+                       "ways": way_kinds.of_exits(exits)}
         pieces[rid].update(given.get("piece", {}))
     layout = Layout(pieces, True, elevation)
     for rid in rooms:

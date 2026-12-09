@@ -145,7 +145,6 @@ class RealGraph(unittest.TestCase):
         "bake/room_facts/reads.py": "the rooms step's rules (the piece store), run before the bake",
         "bake/room_facts/sky.py": "the rooms step's rules (the piece store), run before the bake",
         "bake/room_facts/water.py": "the rooms step's rules (the piece store), run before the bake",
-        "bake/room_facts/ways.py": "the rooms step's rules (the piece store), run before the bake",
         "bake/room_facts/words.py": "the rooms step's rules (the piece store), run before the bake",
         "bake/room_facts/world.py": "the rooms step's rules (the piece store), run before the bake",
         "bake/sides/__init__.py": "the rooms step's package (the piece store), run before the bake",

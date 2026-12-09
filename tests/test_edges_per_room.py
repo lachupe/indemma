@@ -17,6 +17,7 @@ from bake.room_facts.world import World  # noqa: E402
 from bake.room_facts.catalogue import OFFSETS, OPPOSITE, SIDES  # noqa: E402
 from bake.room_facts.layout import WORLD  # noqa: E402
 from bake.sides import boundary  # noqa: E402
+from tests import way_kinds  # noqa: E402
 
 CAVE = "cave"
 LONG = 30
@@ -76,7 +77,7 @@ def inputs_of(spec, frames=None):
         frame = (frames or {}).get(rid, WORLD)
         beside = [[at[(x + dx, y + dy, z)]] if (x + dx, y + dy, z) in at else [] for dx, dy, _dz in OFFSETS]
         pieces[rid] = {"frame": frame, "space": frame, "cell": [x, y, z], "centre": [x, y], "size": [1.0, 1.0], "beside": beside,
-                       "edge_rooms": [[list(rooms)] for rooms in beside]}
+                       "edge_rooms": [[list(rooms)] for rooms in beside], "ways": way_kinds.of_exits(exits)}
         if room["people"]:
             people[rid] = [room["people"], "room"]
         if room["hand"]:

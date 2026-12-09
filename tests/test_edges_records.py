@@ -11,6 +11,7 @@ from bake.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_facts.layout import WORLD, Layout  # noqa: E402
 from bake.room_facts.people import People  # noqa: E402
 from bake.sides import boundary  # noqa: E402
+from tests import way_kinds  # noqa: E402
 
 SIDE = {"west": 0, "north": 1, "east": 2, "south": 3}
 
@@ -25,7 +26,7 @@ def step_of(rooms, beside=(), terrain="FIELD", spaces=None, gap=5):
         made[rid] = {"room_id": rid, "server_id": "", "name": "", "fields": {"terrain": [terrain]}, "exits": ways, "coord": (at * gap, 0, 0),
                      "key": "mm:" + rid}
         space = (spaces or {}).get(rid, WORLD)
-        pieces[rid] = {"frame": space, "space": space, "cell": [at * gap, 0, 0], "beside": [[], [], [], []]}
+        pieces[rid] = {"frame": space, "space": space, "cell": [at * gap, 0, 0], "beside": [[], [], [], []], "ways": way_kinds.of_exits(ways)}
     for rid, direction, other in beside:
         pieces[rid]["beside"][SIDE[direction]].append(other)
         pieces[other]["beside"][(SIDE[direction] + 2) % 4].append(rid)

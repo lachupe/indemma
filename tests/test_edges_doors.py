@@ -11,6 +11,7 @@ from bake.room_facts import overlay as overlay_mod  # noqa: E402
 from bake.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_facts.layout import WORLD, Layout  # noqa: E402
 from bake.room_facts.people import People  # noqa: E402
+from tests import way_kinds  # noqa: E402
 
 SIDE = {"west": 0, "north": 1, "east": 2, "south": 3}
 
@@ -23,14 +24,15 @@ def door(to, name="", door_flags=(), flags=("EXIT", "DOOR")):
     return way(to, flags, door_flags, name)
 
 
-def world(rooms, beside=(), said=None, hand=None, terrain="FIELD"):
+def world(rooms, beside=(), said=None, hand=None, terrain="FIELD", kinds=None):
     made, pieces = {}, {}
     for at, (rid, ways) in enumerate(sorted(rooms.items(), key=lambda kv: int(kv[0]))):
         fields = {"terrain": [terrain.get(rid, "FIELD") if isinstance(terrain, dict) else terrain]}
         if said and rid in said:
             fields["description"] = [said[rid]]
         made[rid] = {"room_id": rid, "server_id": "", "name": "", "fields": fields, "exits": ways, "coord": (at * 5, 0, 0), "key": "mm:" + rid}
-        pieces[rid] = {"frame": WORLD, "space": WORLD, "cell": [at * 5, 0, 0], "beside": [[], [], [], []]}
+        pieces[rid] = {"frame": WORLD, "space": WORLD, "cell": [at * 5, 0, 0], "beside": [[], [], [], []],
+                       "ways": way_kinds.of_exits(ways, (kinds or {}).get(rid))}
     for rid, direction, other in beside:
         pieces[rid]["beside"][SIDE[direction]].append(other)
         pieces[other]["beside"][(SIDE[direction] + 2) % 4].append(rid)

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from bake.edges import accents, checks, doors as door_rules, exits, frames, houses, kinds, kit_face, land_ask, land_if, one_way, portal_look, portals as portal_rules, records, runs, way_sides
 from bake import transform_layout_rooms, wall_kits
-from bake.room_facts import presentation as p, reads, ways, words
+from bake.room_facts import presentation as p, reads, words
 from bake.room_facts.catalogue import OPPOSITE, SIDES, Catalogue
 from bake.room_facts.layout import Layout
 from bake.room_facts.overlay import Overlay
@@ -72,7 +72,7 @@ class Step(World):
     def vertical_way(self, edge):
         c = self.catalogue
         origin, direction = (edge["a"], edge["dir_a"]) if edge["exit_a"] else (edge["b"], edge["dir_b"])
-        said = ways.way_of(self, origin, direction)
+        said = self.layout.way(origin, direction)
         higher = edge["b"] if edge["dir_a"] == "up" else edge["a"]
         return {"kind": str(said.get("kind", "")), "material": str(said.get("material", "")), "origin": str(said.get("origin", "")),
                 "mine": portal_look.mine_of(words.joined(c, higher) if higher in c.rooms else "")}

@@ -743,7 +743,6 @@ way_object_smoke fast
 sky_parity_smoke fast
 map_seed_smoke fast
 folk_sizes_smoke fast
-way_sides_smoke fast
 building_front_row_smoke fast
 way_object_rows_smoke map
 tt_language_smoke fast
@@ -822,3 +821,5 @@ safe_start_smoke fast
 land_bake_plan_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
+secret_owner_smoke fast
+way_kind_rules_smoke fast
