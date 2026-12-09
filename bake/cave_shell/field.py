@@ -260,6 +260,28 @@ def kept_seats(place, storey):
     return out
 
 
+COLLAR = 2.0      # units of floor (or ceiling) round a way's opening up or down: the hollow holds the opening and this much more, so no
+                  # wall stands at its edge and the cut edge is a ring of its own, never a seam with the wall's foot (MAPEDIT.1404)
+
+
+def collars(place, storey):
+    """[(x0, y0, x1, y1)] in plan units: the openings of the ways up and down of `storey` the shell cuts (ways.shaft_boxes(), ways.up_boxes()),
+    once seated (ways.seat(): its own mark), each grown by its wobble and COLLAR: where the hollow is always open. Before the ways are
+    seated (the field seat() reads) there are none, so the seat never reads its own opening."""
+    from bake.cave_shell import ways
+    seated = {k for k, a in getattr(place, "way_spots", {}).items() if a.get("seated")}
+    grow = ways.OPENING_WOBBLE + COLLAR
+    return [(x0 - grow, y0 - grow, x1 + grow, y1 + grow)
+            for direction, boxes in (("down", ways.shaft_boxes(place, storey)), ("up", ways.up_boxes(place, storey)))
+            for k, (x0, y0, x1, y1) in boxes if (k, direction) in seated]
+
+
+def collar_field(px, py, box):
+    x0, y0, x1, y1 = box
+    hx, hy = (x1 - x0) / 2.0, (y1 - y0) / 2.0
+    return rounded_rect(px, py, (x0 + x1) / 2.0, (y0 + y1) / 2.0, hx, hy, min(hx, hy) * 0.9)
+
+
 def blocks(place, members):
     """The middles of four rooms joined all round: [(x, y)]."""
     ids = {r.id for r in members}
@@ -316,6 +338,7 @@ class StoreyField:
         self._guarded = None
         self.way_rooms = {row[0] for row in place.vertical}
         self.kept_seats = kept_seats(place, storey)
+        self.collars = collars(place, storey)
         self.lines += [stub_line(r, d) for r, d, _, _ in self.stubs]
         self.lines += [mouth_line(r, d) for r, d, _o in self.mouths]
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
@@ -481,6 +504,8 @@ class StoreyField:
             d = smin(d, np.hypot(qx - x, qy - y) - BLOCK_RADIUS, MELT_WIDE)
         for cx, cy, hx, hy in self.kept_seats:
             d = smin(d, rounded_rect(px, py, cx, cy, hx, hy, SEAT_CLEAR), MELT_WIDE)
+        for box in self.collars:
+            d = smin(d, collar_field(px, py, box), MELT_WIDE)
         for x0, y0, x1, y1 in self.place.open_over(self.storey):     # a shaft under a void: hollow, its rock only past it (mesh.open_voids())
             d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
         far = self.vast(px, py, fade)
@@ -516,6 +541,8 @@ class StoreyField:
             d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
         for x0, y0, x1, y1 in self.guarded():
             d = np.minimum(d, segment(px, py, x0, y0, x1, y1) - WALK_CLEAR)
+        for box in self.collars:
+            d = np.minimum(d, collar_field(px, py, box))
         for r in self.built:
             cx, cy = r.centre
             hx, hy = r.half

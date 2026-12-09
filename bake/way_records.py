@@ -439,17 +439,18 @@ def follows_up(end):
 
 
 def shell_spots(doc, rooms, hidden):
-    """{(room, direction): anchor} of every way up or down of `rooms` (its frame's shell rooms) the shell draws round, three cases:
-    the ways its rock's rule placed (`shell_rule`: cut, and seated: spot, support and arrow moved onto the open floor, ways.seat());
-    the ways whose spot is kept (`keep_spot`: a front stair, FrontStairs, whose plate is made where it stands, and a way into a
-    hand's space, bake/steps/bake_ways.gd: the spot and its support never move, the opening is cut where it stands, the hollow opens
-    round its footprint, field.kept_seats(), and its arrow alone is seated, ways.place_arrow()); and every other (`seat_only`:
-    seated in the hollow, nothing cut). Two flags, two meanings: the record's `keep_spot` says the spot is the rules'; the anchor's
+    """{(room, direction): anchor} of every way up or down of `rooms` (its frame's shell rooms) the shell draws round; every one that
+    shows is cut by the shell (MAPEDIT.1400: the game's floor holes were a second cutter): the ways whose spot may move (seated: spot,
+    support and arrow moved onto the open floor, ways.seat()), and the ways whose spot is kept (`keep_spot`: a front stair, FrontStairs,
+    whose plate is made where it stands, and a way into a hand's space, bake/steps/bake_ways.gd: the spot and its support never move, the
+    opening is cut where it stands, the hollow opens round its footprint, field.kept_seats(), and its arrow alone is seated,
+    ways.place_arrow()). Two flags, two meanings: the record's `keep_spot` says the spot is the rules'; the anchor's
     `stays` says the shell neither moves its spot nor writes it back (a kept spot, or a way down over a way up it does not seat).
     Whether seat() has passed an end is seat()'s own mark (`seated`), never set here. Each keeps rock off its footprint and its arrow; a way over the ground, an arrow
     alone and a spiral's steps are not ways here. `hidden` the (room, direction) of hidden ways: their opening is not cut. A way down
     `linked` follows the way up it is seen from (follows_up()): where that way up is no shell room's, the shell does not seat it, so the
-    way down stays over it (`stays`, its arrow alone seated) and its cut stays as the record says (`seat_only`)."""
+    way down stays over it (`stays`, its arrow alone seated) and is cut where it stands, as a kept spot is: every way of a shell room
+    that shows is cut by the shell, none by the game's floor holes (MAPEDIT.1400)."""
     out = {}
     members = set(rooms)
     for k in rooms:
@@ -459,7 +460,6 @@ def shell_spots(doc, rooms, hidden):
             a = anchor_of(end)
             a["hidden"] = (k, d) in hidden
             a["linked"] = follows_up(end)
-            a["seat_only"] = not (end.get("shell_rule") or end.get("keep_spot"))
             a["stays"] = bool(end.get("keep_spot")) or (d == "down" and a["linked"] and end.get("far", "") not in members)
             a["far"] = end.get("far", "")
             if (end.get("support") or {}).get("normal"):
@@ -509,7 +509,7 @@ def set_shell(doc, seated):
                 end["support"] = a["support"]
         if a.get("arrow_off") is not None:
             end["arrow_off"] = [round(float(a["arrow_off"][0]), 2), round(float(a["arrow_off"][1]), 2)]
-        if not a.get("seat_only") and not a.get("hidden"):
+        if not a.get("hidden"):
             end["shell_cut"] = True
         else:
             end.pop("shell_cut", None)
