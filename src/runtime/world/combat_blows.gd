@@ -132,6 +132,8 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		swung = dir.swing(attacker, attacker_id, str(event.get("verb", "")))
 	var lands: float = attacker.actions.impact_in() if swung and attacker.actions.impact_in() > 0.0 else EntityView.IMPACT_FALLBACK
 	reserve(dir, attacker, defender, now_seconds(dir) + lands)
+	if not is_spell(event):
+		dir.blow_swung.emit(event, attacker, defender, lands, dir._catching_up)
 	if swung and defender != null and not is_spell(event):
 		var apart: float = RoomOccupants.flat_distance(attacker.global_position, defender.global_position)
 		if defender.saddle.mount != null and attacker.saddle.mount == null:
@@ -159,7 +161,7 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 			defender if is_instance_valid(defender) else null, jolting))
 	if outcome == "parry" and defender != null and not is_spell(event):
 		later(dir, answer_at + lead, [attacker, defender], func() -> void:
-			clang(dir, attacker if is_instance_valid(attacker) else null, defender if is_instance_valid(defender) else null))
+			clang(dir, event, attacker if is_instance_valid(attacker) else null, defender if is_instance_valid(defender) else null))
 
 ## The one struck by a hit, after the stop at contact: recoils away from `from` by the blow's `weight`
 ## (EntityView.recoil()) and plays its reaction (hit_reaction()), the next lighter one where its body has not that
@@ -174,11 +176,10 @@ static func react(dir: CombatDirector, event: Dictionary, defender: EntityView, 
 		if defender.actions.act(action):
 			return
 
-## A parried blow's contact: the one who parried held a moment and sparks between the blades. The attacker's
-## stop and its blade springing back are in its swing (EntityView.brace()).
-static func clang(dir: CombatDirector, attacker: EntityView, defender: EntityView) -> void:
+static func clang(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView) -> void:
 	if defender == null:
 		return
+	dir.blow_contact.emit(event, attacker, defender, dir._catching_up)
 	if not defender.actions.swinging():
 		defender.actions.hit_stop(EntityView.PARRY_STOP)
 	var at: Vector3 = defender.hand_point(EntityView.RIGHT)
@@ -203,6 +204,8 @@ static func answer(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 			attacker.moves.overreach()
 		say(dir, attacker if attacker != null else defender, blow_words(event), colour, size)
 		return
+	if not is_spell(event) and outcome != "parry":
+		dir.blow_contact.emit(event, attacker, defender, dir._catching_up)
 	if defender == null:
 		say(dir, attacker, blow_words(event), colour, size)
 		return
@@ -306,8 +309,9 @@ static func later(dir: CombatDirector, at: float, views: Array, run: Callable) -
 static func pending(dir: CombatDirector) -> bool:
 	return not dir._pending.is_empty()
 
-## Plays at once, in order, whatever is waiting for any of `views` -- or, with none given, everything.
 static func flush(dir: CombatDirector, views: Array = []) -> void:
+	var was: bool = dir._catching_up
+	dir._catching_up = true
 	var index: int = 0
 	while index < dir._pending.size():
 		var entry: Dictionary = dir._pending[index]
@@ -318,10 +322,10 @@ static func flush(dir: CombatDirector, views: Array = []) -> void:
 		if mine:
 			dir._pending.remove_at(index)
 			(entry["run"] as Callable).call()
-			# What it ran may have added or removed entries: start again from the top.
 			index = 0
 		else:
 			index += 1
+	dir._catching_up = was
 
 ## The blows' waiting parts whose time has come, oldest first; and the reservations long past, let go.
 static func run_due(dir: CombatDirector) -> void:

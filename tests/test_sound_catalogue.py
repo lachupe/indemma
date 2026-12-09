@@ -37,11 +37,32 @@ def disagreements(sounds):
     return found
 
 
+def unheard(sounds):
+    found = []
+    named = collections.defaultdict(list)
+    for sid, entry in sounds.items():
+        for event in entry.get('on', []):
+            named[event].append(sid)
+        if entry.get('on') and not playable(sounds, sid):
+            found.append('%s plays on %s and has no file' % (sid, entry['on']))
+    for event, ids in sorted(named.items()):
+        if len(ids) > 1:
+            found.append('the event %s is named by %s: one sound each' % (event, ids))
+    return found
+
+
 class SoundCatalogue(unittest.TestCase):
     def test_shipped_ids_agree_with_their_files(self):
         with open(CATALOGUE, encoding='utf-8') as fh:
             sounds = json.load(fh)['sounds']
         self.assertEqual(disagreements(sounds), [])
+
+    def test_an_event_has_one_sound_with_a_file(self):
+        with open(CATALOGUE, encoding='utf-8') as fh:
+            sounds = json.load(fh)['sounds']
+        self.assertEqual(unheard(sounds), [])
+        made = {'a': {'on': ['blow.hit'], 'files': ['a.ogg']}, 'b': {'on': ['blow.hit'], 'files': []}}
+        self.assertEqual(len(unheard(made)), 2, unheard(made))
 
     def test_the_rule_finds_a_disagreement(self):
         made = {

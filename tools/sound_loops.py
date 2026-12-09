@@ -16,13 +16,21 @@ QUALITY = '3'
 RATE = '44100'
 LOUDNESS = {'beds': -32.0, 'points': -24.0}
 PEAK = -1.0
+PEAKS = {'fight': -6.0, 'notify': -12.0}
 OGA = 'opengameart/'
 KENNEY = 'kenney/'
+RPG = OGA + 'rpg-sound-pack/unpacked/RPG Sound Pack/'
+IMPACT = KENNEY + 'impact-sounds/Audio/'
 
 
 def point(**recipe):
     recipe['mono'] = True
     return recipe
+
+
+def shots(folder, stem, files):
+    return {'%s/%s_%d.ogg' % (folder, stem, i + 1): point(**{'from': name, 'whole': True})
+            for i, name in enumerate(files)}
 
 
 def beats(folder, names, every, length, filter=None):
@@ -81,6 +89,18 @@ RECIPES = {
     'points/woodcutting_1.ogg': point(**{'from': KENNEY + 'rpg-audio/Audio/chop.ogg', 'whole': True}),
     'points/woodcutting_2.ogg': point(**{'from': KENNEY + 'impact-sounds/Audio/impactPlank_medium_001.ogg',
                                          'whole': True}),
+    **shots('fight', 'swing', [RPG + 'battle/swing.wav', RPG + 'battle/swing2.wav', RPG + 'battle/swing3.wav']),
+    **shots('fight', 'slash', [OGA + '80-cc0-rpg-sfx/unpacked/blade_0%d.ogg' % i for i in (1, 2, 3)]),
+    **shots('fight', 'pierce', [KENNEY + 'rpg-audio/Audio/knifeSlice.ogg', KENNEY + 'rpg-audio/Audio/knifeSlice2.ogg']),
+    **shots('fight', 'crush', [IMPACT + 'impactPunch_heavy_00%d.ogg' % i for i in (0, 1, 2)]),
+    **shots('fight', 'beast', [RPG + 'NPC/beetle/bite-small.wav', RPG + 'NPC/beetle/bite-small2.wav',
+                               RPG + 'NPC/beetle/bite-small3.wav']),
+    **shots('fight', 'heavy', [IMPACT + 'impactSoft_heavy_00%d.ogg' % i for i in (0, 1)]),
+    **shots('fight', 'parry', [IMPACT + 'impactMetal_medium_00%d.ogg' % i for i in (0, 1, 2)]),
+    **shots('fight', 'block', [IMPACT + 'impactPlate_medium_00%d.ogg' % i for i in (0, 1, 2)]),
+    **shots('fight', 'dodge', [KENNEY + 'rpg-audio/Audio/cloth2.ogg', KENNEY + 'rpg-audio/Audio/cloth4.ogg']),
+    **shots('fight', 'hurt', [IMPACT + 'impactPunch_medium_00%d.ogg' % i for i in (0, 1)]),
+    'notify/tell.ogg': point(**{'from': KENNEY + 'interface-sounds/Audio/pluck_002.ogg', 'whole': True}),
 }
 
 
@@ -134,7 +154,8 @@ def loudness(path):
 
 def level(raw, name, target):
     measured, peak = loudness(raw)
-    gain = min(LOUDNESS[name.split('/')[0]] - measured, PEAK - peak)
+    folder = name.split('/')[0]
+    gain = PEAKS[folder] - peak if folder in PEAKS else min(LOUDNESS[folder] - measured, PEAK - peak)
     subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', raw, '-af', 'volume=%.2fdB' % gain,
                     '-c:a', 'libvorbis', '-q:a', QUALITY, '-map_metadata', '-1', '-f', 'ogg', target], check=True)
     return measured, gain
@@ -145,7 +166,8 @@ def main(argv=None):
                                      'and the room-word sounds of FEAT.531 from the CC0 downloads in keep/' + LIBRARY
                                      + ': a long field recording becomes a seamless loop by blending its tail into its '
                                      'head, a made loop is re-encoded, a beat loop is one-shots laid out in time; '
-                                     'every file is brought to its folder\'s loudness (LOUDNESS) by one plain gain.')
+                                     'every file is brought to its folder\'s loudness (LOUDNESS), a short one-shot to its folder\'s peak '
+                                     '(PEAKS: the fight sounds and the notify sounds of FEAT.532), by one plain gain.')
     parser.add_argument('--only', default='')
     args = parser.parse_args(argv)
     library = os.path.join(store_paths.keep(), LIBRARY)

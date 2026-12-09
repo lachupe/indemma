@@ -858,6 +858,8 @@ func remember_teller(named: String) -> void:
 	if not named.is_empty():
 		commands.engine.set_var(LastTeller.VAR_NAME, named)
 		commands.told_by(named)
+		if ports.ui.sound != null and ports.ui.sound.notes != null:
+			ports.ui.sound.notes.tell()
 
 ## Stub. The rooms this character has seen for themselves, from Room.Known.List, .Add and
 ## .Updated. Counted by package in `relayed_unread`, and read no further. Discovery mode does not

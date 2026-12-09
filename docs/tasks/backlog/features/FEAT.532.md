@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Sound"
+stage: "gate"
+branch: "feat/fight-sounds-532"
 ---
 
 # FEAT.532 — Fight and world sounds from their sources: tells while idle, damage and heavy damage, swings, hits, casting, spells landing, blows on others
@@ -86,11 +88,39 @@ These override "Spell and cast sounds" above where they differ:
   src/shared/data/), not from effects.json.
 - Each built-in sound names its one source event in sound_catalogue.json (`on`), read by one mapper (ADR 0272).
 
+## Built: fights and the tell (branch feat/fight-sounds-532, 2026-12-09)
+
+The first of the two branches of review 2 (S6): swings, hits, parries, blocks, dodges, damage and heavy damage, blows
+on others and the direct tell. Spells and casting (the second branch) wait for FEAT.542 to land.
+
+- Signals `CombatDirector.blow_swung` and `blow_contact` (emitted by CombatBlows.strike(), answer() and clang(), never
+  for a spell), with `catching_up` set for the time of `CombatBlows.flush()`.
+- `FightSounds` (the rules), `ShotVoices` (eight placed and four unplaced one-shot voices, caps, stagger, the least
+  important giving way), `SoundPlace.of_contact()` (a blow on the player 1.2 towards the attacker), `NotifySounds`
+  (the tell; idle is the window in the background or 60 s with no key or click). `docs/current/session-and-protocol.md`
+  has the signals and the `on` events.
+- Settings > Sound > Tell sound: when idle (default), always, never.
+- 26 fight files and the tell from the CC0 libraries (Kenney impact, RPG audio and interface sounds; OpenGameArt RPG
+  sound pack and 80 CC0 RPG SFX), made by `tools/sound_loops.py` and levelled by peak (fight -6 dBFS, notify -12 dBFS);
+  the sources are in the pack's LICENSE.md. Chosen by name and length, not by ear: the user's listen decides them.
+- `tools/sound_replay.gd`: a scripted fight (the player, an orc, a man) in the running game, with `--sound`.
+
+Decided here (Fable, the user away):
+- A sound's event is a list (`on`), since slash and cleave share one sound; `fight.miss` is dropped (a miss is the
+  swing alone, review 2 S5.2).
+- A fall of the hit points is checked 0.15 s after it arrives and is silent when a blow on the player was reported or
+  landed within a second either side: the vitals and the blow's line come in either order, and the blow plays later
+  than its line.
+- The stagger is each sound's own `cooldown_s`: a second start inside it waits for it, at most 80 ms, else it is merged.
+- Not built: "mute when the window is not focused" (review 2 S5.6 mentions it; the user's list does not), the reverb
+  buses and a World limiter (review 2 S6): the Master limiter of FEAT.528 stands. The last line the player sent is not
+  tracked apart from the keys that typed it.
+
 ## Handoff / resume
 
-Updated: 2026-12-06 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: after FEAT.531
-Blockers / unverified: none
+Updated: 2026-12-09
+Commit: feat/fight-sounds-532
+Implemented: the fights and the tell (see "Built").
+Validation: tests/fight_sounds_smoke.gd (57 checks), tests/test_sound_catalogue.py, tests/test_sound_levels.py; tools/sound_replay.gd plays every fight id in the running game.
+Next action: the user's listen; then the second branch, spells and casting on FxPlayer.sounded, after FEAT.542 lands.
+Blockers / unverified: the files were chosen by name and length, never heard.

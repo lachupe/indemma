@@ -277,7 +277,15 @@ setting and the budget. `facts` holds `yours`, `spell`, `school`, `level`, `land
 ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
 `at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with
 the ring's timeout. Blows and the parry's sparks never sound through it: they are CombatBlows' own. The sound engine
-listens through `ctx.ui.combat.fx.sounded` (FEAT.532). Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
+listens through `ctx.ui.combat.fx.sounded` (FEAT.532). A blow's own sounds hang off two signals of the director,
+emitted at the blow's times and never for a spell: `blow_swung(event, attacker, defender, lands, catching_up)` as the
+swing starts (`lands` seconds before the impact) and `blow_contact(event, attacker, defender, catching_up)` at the
+impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
+`CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
+`sound.world_source`) listens; each sound's event is its `on` list in `data/audio/sound_catalogue.json`
+(`blow.swing`, `blow.hit.<class>`, `blow.hard`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `tell`), found by
+`SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
+`./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`. Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
 puffs) in three shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`), the fires' flame and their particle
 materials; a show's dots live no longer than the show and stop with it; at most 12 live on
 Forward+, 6 on Mobile or an Intel adapter, 3 on Compatibility, the player's own kept longest. Settings › Comfort ›

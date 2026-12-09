@@ -37,6 +37,8 @@ signal quake(strength: float)
 ## player down (on_bash()), or the player died (on_death()): the combat camera gives the view a slight,
 ## short jolt (CombatCamera.jolt()), well under an earthquake's shake.
 signal jolt(strength: float)
+signal blow_swung(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool)
+signal blow_contact(event: Dictionary, attacker: EntityView, defender: EntityView, catching_up: bool)
 
 const INCOMING := Color(0.97, 0.47, 0.41)
 const OUTGOING := Color(0.98, 0.86, 0.55)
@@ -213,6 +215,7 @@ var _hurry_until: float = 0.0
 var _hurry_stepped: bool = false
 ## What of the blows waits for its moment (later()): {"at", "views", "run"}, soonest first.
 var _pending: Array[Dictionary] = []
+var _catching_up: bool = false
 ## Until when each figure (by instance id) is held by a blow it is in, either side of it; by one it swings;
 ## and when its last answer to a blow plays (blow_start(), strike()).
 var _busy: Dictionary = {}
