@@ -1431,40 +1431,6 @@
    "state": "settled"
   },
   {
-   "id": "way.front_stair",
-   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
-   "stage": "4 bake Godot steps",
-   "owner": "bake/steps/layout_rooms.gd:front_stairs_of",
-   "record": "front_stairs.json (the layout step's export, bake/transform_layout_rooms.py, from its `layout_stair` pieces; shipped as data/world/front_stairs.json)",
-   "readers": [
-    "bake/ways/front_stairs.gd",
-    "bake/transform_layout_rooms.py",
-    "bake/layout/room_layout.gd",
-    "bake/steps/bake_ways.gd",
-    "bake/way_records.py",
-    "tools/world_bake.py"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "FrontStairs\\.made\\(",
-     "allow": [
-      "bake/steps/layout_rooms.gd"
-     ],
-     "known": [],
-     "removed_by": "FEAT.517 the switch, slice 1"
-    }
-   ],
-   "guards": [
-    "tests/test_front_stairs.py",
-    "tests/test_layout_pieces.py",
-    "tests/front_stairs_smoke.gd"
-   ],
-   "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry; tests/front_stairs_smoke.gd: every seat of a held front room stands at the file's spot",
-   "ticket": "FEAT.517 S4b (feat/edges-no-land): the seat of a space entered up or down reads no land; the switch, slice 1: the layout step decides it (the edge step's Python port decides no way), the edge step writes none",
-   "state": "settled"
-  },
-  {
    "id": "way.lid",
    "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening; over the shell's hole where the shell cut it), shut or hidden (a hidden one's cover until found)",
    "stage": "6 game",
@@ -6225,6 +6191,40 @@
    "state": "settled"
   },
   {
+   "id": "way.front_stair",
+   "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/layout_rooms.gd:front_stairs_of",
+   "record": "front_stairs.json (the layout step's export, bake/transform_layout_rooms.py, from its `layout_stair` pieces; shipped as data/world/front_stairs.json)",
+   "readers": [
+    "bake/ways/front_stairs.gd",
+    "bake/transform_layout_rooms.py",
+    "bake/layout/room_layout.gd",
+    "bake/steps/bake_ways.gd",
+    "bake/way_records.py",
+    "tools/world_bake.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "FrontStairs\\.made\\(",
+     "allow": [
+      "bake/steps/layout_rooms.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.517 the switch, slice 1"
+    }
+   ],
+   "guards": [
+    "tests/test_front_stairs.py",
+    "tests/test_layout_pieces.py",
+    "tests/front_stairs_smoke.gd"
+   ],
+   "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry; tests/front_stairs_smoke.gd: every seat of a held front room stands at the file's spot",
+   "ticket": "FEAT.517 S4b (feat/edges-no-land): the seat of a space entered up or down reads no land; the switch, slice 1: the layout step decides it (the edge step's Python port decides no way), the edge step writes none",
+   "state": "settled"
+  },
+  {
    "id": "land.tile_blend",
    "sees": "the land between the rooms where two solved surface tiles meet: one smooth surface with no line along the tile grid (the tiles' weights are smooth ramps read at wandered coordinates and sum to 1 everywhere), and that land as it leaves the tiles: blocks of 8 x 8 cells on the 1/1024 grid, a block put only when its bytes change",
    "stage": "3 bake Python",
@@ -7449,6 +7449,51 @@
    ],
    "drawn_check": "tests/way_object_smoke.gd (a secret way's cover stands while it is unknown and is gone once found, the leaf in its place)",
    "ticket": "hunt/leaves, hunt/ways 2026-12-09 (the user's class \"secrets system misbehaving?\"; ADR 0297 on hunt/frames)",
+   "state": "settled"
+  },
+  {
+   "id": "status.event",
+   "sees": "what a tool did to a branch, a ticket, a landing or the queue, with the time, the machine and the session: the gate's verdict, the hand-over check, a stage or status change, a queue line, a package step, a landing; a message from a session to a session, a role, a machine or all, and who acknowledged it",
+   "stage": "status board",
+   "owner": "tools/status_store.py:append",
+   "record": "<state store>/events/<machine>/<day>.jsonl",
+   "readers": [
+    "tools/status_board.py:slices",
+    "tools/status_board.py:lost",
+    "tools/status_messages.py:unread",
+    "tools/status_messages.py:unanswered",
+    "tools/status_page.py:page"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_store.py",
+    "tests/test_status_board.py",
+    "tests/test_status_messages.py"
+   ],
+   "drawn_check": "tests/test_status_board.py (the slices and each lost-items rule are computed from the events alone; the board's text names what they found); tests/test_status_messages.py (a message said by one session is in the receiver's inbox and in the hook's output until it is acknowledged)",
+   "ticket": "FEAT.583",
+   "state": "settled"
+  },
+  {
+   "id": "status.machine_snapshot",
+   "sees": "a machine's last state: free memory and disk, the running package, the landing queue, the recorded jobs, the live sessions and the worktrees with their uncommitted files",
+   "stage": "status board",
+   "owner": "tools/status.py:beat",
+   "record": "<state store>/machines/<machine>.json",
+   "readers": [
+    "tools/status_board.py:render",
+    "tools/status_board.py:dirty_worktrees",
+    "tools/status_board.py:silent_machines"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_store.py",
+    "tests/test_status_board.py"
+   ],
+   "drawn_check": "tests/test_status_board.py test_worktrees_and_machines (a dirty worktree and a silent machine are found from the snapshots)",
+   "ticket": "FEAT.583",
    "state": "settled"
   }
  ],

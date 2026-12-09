@@ -178,7 +178,8 @@ class Scratch:
         git(self.tmp, "clone", "-q", str(self.origin), str(seed))
         git(seed, "checkout", "-q", "-b", "main")
         (seed / "tools").mkdir()
-        shutil.copy(ROOT / "tools/task_index.py", seed / "tools/task_index.py")
+        for name in ("task_index.py", "status_store.py"):
+            shutil.copy(ROOT / "tools" / name, seed / "tools" / name)
         (seed / "docs/tasks").mkdir(parents=True)
         for name in ("TEMPLATE.md", "MAPEDIT-TEMPLATE.md"):
             shutil.copy(ROOT / "docs/tasks" / name, seed / "docs/tasks" / name)
@@ -388,7 +389,8 @@ class PipelineStageTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / "tools").mkdir()
-        shutil.copy(ROOT / "tools/task_index.py", self.root / "tools/task_index.py")
+        for name in ("task_index.py", "status_store.py"):
+            shutil.copy(ROOT / "tools" / name, self.root / "tools" / name)
         for n, status in enumerate(("open", "open", "open", "done"), 1):
             write_record(self.root, f"FIX.{n}", f"Title {n}", status=status)
 
