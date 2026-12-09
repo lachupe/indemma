@@ -266,7 +266,7 @@ MOBS = {
     'troll_attack': [CREATURE % 'troll_01', NPC % 'ogre/ogre1'],
     'troll_hurt': [CREATURE % 'troll_02', NPC % 'ogre/ogre3'],
     'troll_death': [CREATURE % 'troll_03', NPC % 'ogre/ogre5'],
-    'person_attack': [ADVENTURER + 'attack0.wav', ADVENTURER + 'attack3.wav'],
+    'person_attack': [ADVENTURER + 'attack0.wav', ADVENTURER + 'attack4.wav'],
     'person_hurt': [ADVENTURER + 'hurt3.wav', ADVENTURER + 'hurt5.wav'],
     'person_death': [ADVENTURER + 'gameover0.wav'],
 }

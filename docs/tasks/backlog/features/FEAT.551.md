@@ -79,3 +79,5 @@ The user, 2026-12-09 (verbatim): "Undead sounds". Built as the first slice of th
   voice until MUME's gender is read.
 - Files chosen by their authors' names and by measurement, not heard by Fable. Listen:
   https://claude.ai/artifact/VyGLHuhUg5A9SpWTRD6krd
+- The user's listen, 2026-12-09 (verbatim): "person attack two sounds like "feuer", not the best". Swapped for a
+  short grunt (attack4, 0.3 s: too short to be a word).
