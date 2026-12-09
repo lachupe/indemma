@@ -110,3 +110,25 @@ Branch `claude/fix-996-patch-draw-bounded-09038f` (piece 1 of `<storage>/bake-mo
 - **By setting.** No kind of the shipped list is switched by a Graphics row: water reflections are a uniform of the same water shaders, the volumetric sky is a sky shader the warm-up never compiles, Natural land light is a define of the land bake's sampled variant, and Land detail switches the land bake's two variants. Those two variants were compiled twice: by the warm-up's provider (`LandBake.warm_materials()`, only with Land detail on) and by `LandBake.warm_step()`. The warm-up's copy is deleted; LandBake, created only where Land detail is on, is their one owner. The `setting` need ({key, off}) stays for a kind that comes to need it.
 - **Every shader made only when picked.** The warm-up's provider made a material of every spatial shader of the shader folder at once in the held set, whatever the kinds (`WarmMaterials.all()`). Now the provider makes only the materials the set or the tail asks for (`WarmMaterials.of()`), and the folder's other shaders' sources are compiled in the tail (`ShaderWarmup.unlisted()`), never in the hold: no kind PERF.18 counted is dropped.
 - Not checked: the Mac. The land bake still compiles its own variants from the terrain's first frame (`LandBake.frame()` → `setup()`), inside the view's hold where that is still running: the land study's sessions own when that starts.
+
+## Proof on the Mac: the list for the release of 2026-12-09 evening
+
+The tester has had no build with the fixes: the last release is v0.1.0 (2026-12-06) and every piece landed on 12-07 and
+12-08. The user, 2026-12-09: "We will build a release after main phase of todays bughunting, sometimes this evening".
+That release is the proof run. In this order, one change at a time, the game's `godot.log` sent after each:
+
+1. Update through the launcher and press Play, touching nothing. Expected: the game reaches the map and takes input. The log's
+   start line names the Radeon Pro 5300M as the adapter the engine opened, renderer Mobile, preset Minimum, written by the
+   adapter rule (`data/render/adapter_rules.json`).
+2. From the same log: the land bake's lines (GPU ms a pass per level, "LandBake: all baked ... s" or a stop line, or "no GPU
+   time" where MoltenVK gives no timestamps), and the frame rate in a town.
+3. In the launcher's Graphics panel choose Mobile with the preset one step up (Laptop): starts?
+4. Forward+ by hand: starts? If it dies, start again touching nothing: the safe start must come up one step safer and say so.
+5. Compatibility is NOT expected to work on this Mac (the land needs 21 textures, macOS OpenGL gives 16; FEAT.566): one try,
+   the log, no more.
+
+Acceptance against the lines above: 1 proves "starts with Auto" and the adapter line; 3 and 4 prove "Forward+ and Mobile chosen
+by hand" or show the safe start doing its work. The ticket closes on 1 to 4; a red step becomes its own ticket under the goal
+row "Old GPUs". Left open elsewhere: the start ladder FEAT.565, the plain land FEAT.566, the start record FEAT.567, start
+smokes FEAT.568, the minimum-spec text FEAT.569, symbols FEAT.570, the readbacks FIX.1001, the land bake off after two trips
+FIX.1002.

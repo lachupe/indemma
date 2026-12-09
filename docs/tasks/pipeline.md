@@ -113,7 +113,7 @@ Counts: fixing 101, gate 29, package 0, baking 0, shots 3, live 0, user 25 (158 
 ## gate (29) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
-- [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (open, P1) — claude/youthful-napier-987721 — no note
+- [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/way-openings-795-ab — no note
 - [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (open, P1) — fix/chooser-types — no note
@@ -137,8 +137,8 @@ Counts: fixing 101, gate 29, package 0, baking 0, shots 3, live 0, user 25 (158 
 - [FIX.571](../../docs/tasks/backlog/fixes/FIX.571.md) Props flush with the floor fight it: flower beds, fountain and pool,… (open, P2) — fix/lane7-props-drawing — no note
 - [FIX.731](../../docs/tasks/backlog/fixes/FIX.731.md) B10a follow-up: a plate grows to hold its way-down opening only where… (open, P2) — fix/plate-holds-opening-731 — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
-- [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (open, P2) — perf/38-far-rings-merged — no note
-- [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (open, P2) — perf/38-far-rings-merged — no note
+- [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (needs-verification, P2) — perf/38-far-rings-merged — no note
+- [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.40](../../docs/tasks/backlog/perf/PERF.40.md) far shadows cut and the LOD threshold per preset (HLOD study, package… (open, P2) — perf/41-visibility — no note
 - [PERF.24](../../docs/tasks/backlog/perf/PERF.24.md) dynamic resolution: the render scale follows the frame time (a switch) (open, P3) — perf/24-render-scale — no note
 

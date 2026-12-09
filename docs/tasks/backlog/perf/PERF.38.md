@@ -1,11 +1,11 @@
 ---
 id: "PERF.38"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Bake reshaping"
+owner: "unassigned"
 stage: "gate"
 branch: "perf/38-far-rings-merged"
 ---
@@ -69,6 +69,8 @@ materials (`src/runtime/world/land_materials/`), so the export's shader baker co
 the shared CompileWait) waits on PERF.18's CompileWait API.
 
 ## Handoff / resume
+
+State 2026-12-09: landed (9d0410985, in c8bc04b50): rings 1-7 read three far levels. Measured on the edit machine (Mobile, 7014): live_far 47.90 ms, baked_far 45.13 ms. Unverified: the far look at 500 and 1500 (the user's eye), Forward+ and the test machine's GPU.
 
 Updated: 2026-12-08
 Commit: branch perf/38-far-rings-merged (perf/38-far-rings-main with origin/main b7ac87b6e merged by hand: FIX.996's planner)
