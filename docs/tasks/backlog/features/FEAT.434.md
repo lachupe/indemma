@@ -52,11 +52,7 @@ inventory, sheet and loot smokes; captures (--windows, --sheet); quick_gate.
 7. Smokes: inventory_layout_smoke (wide/narrow switch, ground drawer, chooser words, Get all words) and
    character_sheet_smoke grows the lead band and the freshness line; loot_dialog_smoke the counted Grab all.
 
-## Question for the user
-
-- The sheet's Pools part is now titled "Vitals"; keep the new word?
-
-## Answer 2026-12-09 (three of the four questions; the last stays open above)
+## Answer 2026-12-09
 
 Asked: a narrow inventory opens on Carried; open on Equipment instead?
 
@@ -84,6 +80,16 @@ closing cancels the unsent steps (Inventory, "Inventory closed; remaining comman
 that typed commands and keys pass while a step waits for its reply. The owner checks that with a smoke and fixes it
 if they do not. With Escape as the way out, "Stop waiting" is hidden when no step is left (decided by Fable,
 2026-12-09, from the user's rule; the user did not pick between the two).
+
+The user, 2026-12-09, on the same: "q4 Escape button should be the one able to cancel sending". So Escape is the
+control that cancels a several-step run's sending; the Fable decision above (hide "Stop waiting") stands with it.
+
+Asked whether the sheet's "Vitals" title is kept, the user, 2026-12-09: "q5 I'd put this part below, it is the least
+interesting on the character sheet probably. Users see their HP mana moves on score all the time."
+
+So: the hit points, mana and moves part moves from the top of the character sheet to its bottom; the sheet leads with
+what the player does not already see all the time. The title was not picked; "Vitals" stays (decided by Fable,
+2026-12-09: the part is no longer prominent, and the word is plain).
 
 ## Decisions and evidence
 
