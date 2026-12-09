@@ -41,12 +41,20 @@ class LayoutResult:
 	var timings: Dictionary[String, int] = {}
 	var vertical: Dictionary = {}
 	var error: String = ""
+	var world_key: Array = []
+	var held: bool = false
 
 static func load(map_path: String, overlay_paths: Array[String], opts: Options = null) -> LayoutResult:
 	if opts == null:
 		opts = Options.new()
 	var started: int = Time.get_ticks_usec()
+	var layers: Array[String] = overlay_paths if not overlay_paths.is_empty() else OverlayMerge.stack(opts.edited_path)
+	var world_key: Array = _world_key(map_path, layers, opts) if shared_world() else []
+	var kept: LayoutResult = _held_for(world_key)
+	if kept != null:
+		return kept
 	var result := LayoutResult.new()
+	result.world_key = world_key
 	var parsed: MapCatalogue = _parsed_once(map_path) if shared_parse() else null
 	result.catalogue = parsed.sibling() if parsed != null else MapCatalogue.new()
 	result.overlay = RoomLook.adopt(MapOverlay.new())
@@ -77,7 +85,6 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	GroundChoice.of(result.layout)
 	result.layout.plan_ledges = opts.plan_ledges
 	_end(result, "map", "parse_ms", at)
-	var layers: Array[String] = overlay_paths if not overlay_paths.is_empty() else OverlayMerge.stack(opts.edited_path)
 	at = _begin("overlay")
 	if not OverlayMerge.load_files(overlay, layers, catalogue, not opts.edited_path.is_empty()):
 		return _failed(result, "overlay", overlay.error)
@@ -156,7 +163,65 @@ static func _read_only(value: Variant) -> void:
 			_read_only(inner)
 		(value as Array).make_read_only()
 
+static func shared_world() -> bool:
+	return OS.get_environment("INDEMMA_SHARE_WORLD") == "1"
+
+static var _held: LayoutResult = null
+static var _held_seal: String = ""
+static var _held_lock := Mutex.new()
+
+static func held_world() -> LayoutResult:
+	_held_lock.lock()
+	var kept: LayoutResult = _held
+	_held_lock.unlock()
+	return kept
+
+static func release_held() -> void:
+	_held_lock.lock()
+	_held = null
+	_held_seal = ""
+	_held_lock.unlock()
+
+static func held_change() -> String:
+	var kept: LayoutResult = held_world()
+	if kept == null or fingerprint(kept) == _held_seal:
+		return ""
+	release_held()
+	return "the world held read-only was changed (# world: readonly): a test that moves a room, a space or a height loads a world of its own"
+
+static func _world_key(map_path: String, layers: Array[String], opts: Options) -> Array:
+	var key: Array = [map_path, _stamp(map_path), BakeFolder.folder()]
+	for layer: String in layers:
+		key.append([layer, _stamp(layer)])
+	for property: Dictionary in opts.get_property_list():
+		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			key.append(opts.get(str(property["name"])))
+	return key
+
+static func _held_for(world_key: Array) -> LayoutResult:
+	if world_key.is_empty():
+		return null
+	var kept: LayoutResult = held_world()
+	return kept if kept != null and kept.world_key == world_key else null
+
+static func _hold(result: LayoutResult) -> void:
+	result.held = true
+	result.overlay.sealed = true
+	result.catalogue.open_skies.make_read_only()
+	result.catalogue.house_floors.make_read_only()
+	result.catalogue.rock_floors.make_read_only()
+	var seal: String = fingerprint(result)
+	_held_lock.lock()
+	_held = result
+	_held_seal = seal
+	_held_lock.unlock()
+
+static func _holds(catalogue: MapCatalogue) -> bool:
+	var kept: LayoutResult = held_world()
+	return kept != null and kept.catalogue == catalogue
+
 static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options = null) -> LayoutResult:
+	assert(not _holds(catalogue), "relayout() of the world held read-only (# world: readonly): a test that lays out again loads a world of its own")
 	if opts == null:
 		opts = Options.new()
 	var started: int = Time.get_ticks_usec()
@@ -191,7 +256,7 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 
 static func commit(result: LayoutResult) -> void:
 	assert(Threads.main(), "LayoutPipeline.commit() runs on the main thread")
-	if result == null or not result.error.is_empty() or result.layout == null:
+	if result == null or not result.error.is_empty() or result.layout == null or result.held:
 		return
 	if result.catalogue.layout != result.layout:
 		result.catalogue.layout = result.layout
@@ -200,6 +265,8 @@ static func commit(result: LayoutResult) -> void:
 	LayoutSeat.seat_vertical(result.layout, result.catalogue, result.overlay, result.vertical)
 	MazeRule.of(result.catalogue).adopt(result.overlay)
 	LayoutFacts.fill(result.catalogue, result.overlay)
+	if not result.world_key.is_empty() and shared_world():
+		_hold(result)
 
 static func warm() -> void:
 	RoomWays.warm()

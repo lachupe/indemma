@@ -834,3 +834,4 @@ step_sounds_smoke map
 room_acoustics_smoke map
 ui_sounds_smoke map
 way_kit_places_smoke map
+world_readonly_smoke fast

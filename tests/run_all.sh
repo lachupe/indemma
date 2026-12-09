@@ -70,6 +70,8 @@
 # 900 s), the rest of the list started again. OUT/rss.txt holds each pooled test's resident MB after it. Pooled tests
 # fail on no leak allowance (leaks.txt counts them only). tools/map_own.py marks the tests that need a Godot of their
 # own from a machine's slot log: over 8500 MB or 200 s.
+# A test whose second line is `# world: readonly` (PERF.59) shares the world LayoutPipeline holds for the process with the
+# other such tests of its Godot; they stand first in each map list, and the first test without the header lets the world go.
 #
 # --record-deps (TODO T.12) runs every test in a Godot of its own with the ENGINE under strace (run.sh's
 # INDEMMA_ENGINE_WRAP; not run.sh itself, which reads every script) and keeps what it touched inside the repository in
@@ -348,6 +350,7 @@ by_length() {
   done | sort -k1,1nr | awk '{ print $2 }'
 }
 word_of() { awk -v n="$1" -v w="$2" '$1 == n { for (i = 3; i <= NF; i++) { if ($i == "--") break; if ($i == w) found = 1 } } END { exit !found }' tests/tiers.txt; }
+world_readonly_of() { [[ "$(sed -n '2p' "tests/$1.gd" 2>/dev/null)" == "# world: readonly" ]]; }
 serial_of() { word_of "$1" serial; }
 idle_of() { word_of "$1" idle; }
 shared_of() { awk -v n="$1" 'BEGIN { ok = 0 } $1 == n { t = $2; ok = (t == "map" && NF >= 3) ? 0 : 1; for (i = 3; i <= NF; i++) { if ($i == "--") break; if ($i == "serial" || $i == "own" || $i == "idle") ok = 0 } } END { exit !(ok && (t == "fast" || t == "map")) }' tests/tiers.txt; }
@@ -468,6 +471,12 @@ if (( ${#pooled_map[@]} > 1 )); then
   count="${MAP_GROUPS:-$(( slots > 2 ? slots - 1 : 1 ))}"
   (( count > ${#pooled_map[@]} )) && count=${#pooled_map[@]}
   pack shared-map- "$count" "${pooled_map[@]}"
+  for list in "$out"/shared-map-*.txt; do
+    [[ -s "$list" ]] || continue
+    { while read -r name; do world_readonly_of "$name" && echo "$name"; done < "$list"
+      while read -r name; do world_readonly_of "$name" || echo "$name"; done < "$list"; } > "$list.ordered"
+    mv "$list.ordered" "$list"
+  done
 else
   together+=("${pooled_map[@]}")
 fi

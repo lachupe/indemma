@@ -563,7 +563,10 @@ func field_sources(id: String) -> Dictionary:
 func note_layer(path: String, index: int, candidate: Dictionary) -> void:
 	OverlayProvenance.note(self, path, index, candidate)
 
+var sealed: bool = false
+
 func set_room_entry(id: String, entry: Dictionary) -> void:
+	assert(not sealed, "this overlay belongs to a world held read-only (# world: readonly): a test that edits loads a world of its own")
 	forget_resolved()
 	if not entry.is_empty():
 		data["rooms"][id] = entry.duplicate(true)
@@ -578,6 +581,7 @@ func space_entry(id: String) -> Dictionary:
 	return (data["spaces"].get(id, {}) as Dictionary).duplicate(true)
 
 func set_space_entry(id: String, entry: Dictionary) -> void:
+	assert(not sealed, "this overlay belongs to a world held read-only (# world: readonly): a test that edits loads a world of its own")
 	forget_resolved()
 	if not entry.is_empty():
 		data["spaces"][id] = entry.duplicate(true)

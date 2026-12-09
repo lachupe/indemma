@@ -58,6 +58,16 @@ go on to the next. Other helpers: `await_frames_until()`, `timing_check()` (skip
 under load), `fast_rooms_off()`, `test_path()`. `tests/overlay_source_smoke.gd` (fast) fails any test that names the
 live overlay.
 
+A test whose second line is `# world: readonly` (PERF.59) declares that it only reads the world it loads. It loads
+through `tests/readonly_world.gd` (`ReadonlyWorld.laid(map_path)`: the shipped layers, laid out and committed), and
+`LayoutPipeline` holds that world for the process: the next such test in the same Godot gets the same `LayoutResult`
+and lays nothing out. The held world is guarded: `LayoutPipeline.relayout()` of it, `set_room_entry()` /
+`set_space_entry()` on its overlay and a write to its catalogue's tables are SCRIPT ERRORs at once, and the base
+compares its fingerprint at the end of every such test, fails that test where it changed and drops the world. A test
+that moves, edits or lays out again carries no such line and loads its own; the first test without the line lets the
+held world go. `tests/run_all.sh` puts the read-only tests first in each shared map list; `tools/tiers.py --check`
+refuses any other `# world:` line. `tests/world_readonly_smoke.gd` is the contract.
+
 ## Tiers
 
 `tests/tiers.txt`: one line per test, `name tier [words]`. An unlisted test is `map`.

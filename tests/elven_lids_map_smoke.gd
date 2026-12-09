@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 # Every lid over rooms of an elven place is the elven lid (FEAT.407, the user 2026-11-29: "Some buildings in rivendell on the
 # screenshots rendered the usual default roofs"). A rule over the whole map, not a room list: of every building of the map (the
@@ -22,16 +24,11 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var options := LayoutPipeline.Options.new()
-	options.seeding = RoomSeeding.seeded_items
-	options.check_edits = false
-	LayoutPipeline.warm()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), options)
+	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path)
 	check(laid.error.is_empty(), "the map is laid out: " + laid.error)
 	if not laid.error.is_empty():
 		end_test(1)
 		return
-	LayoutPipeline.commit(laid)
 	var index := MapBuildings.new()
 	index.configure(laid.catalogue, laid.overlay)
 	var holder := MapHolder.new()

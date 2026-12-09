@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -100,11 +102,10 @@ func check_hewn(map: MapCatalogue, overlay: MapOverlay) -> void:
 		check(MapPresentation.in_rock(map, overlay, id), "and its sides are rock from both rooms")
 
 func check_over(_light: MapCatalogue, layer: Dictionary) -> void:
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(MapSource.require(), MapSource.layers())
+	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "The map lays out: %s" % result.error)
 	if not result.error.is_empty():
 		return
-	LayoutPipeline.commit(result)
 	var map: MapCatalogue = result.catalogue
 	var spaces: Dictionary = layer.get("spaces", {})
 	var wrong: Array[String] = []

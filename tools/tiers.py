@@ -3,7 +3,8 @@
 
     # tier: fast            (or: # tier: map serial timeout=900,  # tier: nightly idle,  # tier: fast own)
 
-The words are exactly what tests/tiers.txt says after the name. tests/tiers.txt stays the file the runners, the
+The words are exactly what tests/tiers.txt says after the name. A second line `# world: readonly` (PERF.59) declares
+that the test only reads the world it loads: tests/test_support.gd then shares the world LayoutPipeline holds. tests/tiers.txt stays the file the runners, the
 verifier, the cache and pick_tests.py read; this tool keeps it equal to the declarations. Its comments, its order, its
 `name@variant` lines (run variants: engine arguments, hand-written) and `python_unittests` are kept; the entry line of a
 smoke takes its words from the smoke's header, a smoke with a header and no line is appended, and the entry line of a
@@ -35,6 +36,24 @@ def header_words(path: Path) -> list[str] | None:
         return None
     match = HEADER.match(first)
     return match.group(1).split() if match else None
+
+
+WORLD = re.compile(r"^# world:[ \t]*(.*?)\s*$")
+
+
+def world_problems(tests: Path = TESTS) -> list[str]:
+    problems: list[str] = []
+    for name in smokes(tests):
+        lines = (tests / f"{name}.gd").read_text(encoding="utf-8").split("\n")
+        for number, line in enumerate(lines[:10], 1):
+            match = WORLD.match(line)
+            if not match:
+                continue
+            if number != 2:
+                problems.append(f"tests/{name}.gd: `# world:` stands on line {number}, not the second line")
+            elif match.group(1) != "readonly":
+                problems.append(f"tests/{name}.gd: `# world: {match.group(1)}` is not `# world: readonly`")
+    return problems
 
 
 def smokes(tests: Path = TESTS) -> list[str]:
@@ -96,6 +115,7 @@ def check(tests: Path = TESTS) -> list[str]:
     for name in listed:
         if name not in declared and name != "python_unittests" and (tests / f"{name}.gd").is_file():
             problems.append(f"{name}: tests/tiers.txt lists it, its file has no header")
+    problems.extend(world_problems(tests))
     if not problems and generate(current, declared) != current:
         problems.append("tests/tiers.txt differs from its generation (run tools/tiers.py --write)")
     return problems

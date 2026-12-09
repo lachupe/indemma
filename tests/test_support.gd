@@ -22,6 +22,24 @@ func _keep_ping_off() -> bool:
 	OS.set_environment("INDEMMA_NO_PING", "1")
 	return true
 
+const WORLD_HEADER: String = "# world: readonly"
+const WORLD_PIPELINE: String = "res://bake/layout/layout_pipeline.gd"
+var world_readonly: bool = _declare_world()
+
+func _declare_world() -> bool:
+	var own: Script = get_script()
+	var head: PackedStringArray = FileAccess.get_file_as_string(own.resource_path).split("\n", true, 2) if own != null else PackedStringArray()
+	var readonly: bool = head.size() > 1 and head[1].strip_edges() == WORLD_HEADER
+	OS.set_environment("INDEMMA_SHARE_WORLD", "1" if readonly else "0")
+	if not readonly:
+		_world_call(&"release_held")
+	return readonly
+
+static func _world_call(method: StringName) -> Variant:
+	if not ResourceLoader.has_cached(WORLD_PIPELINE):
+		return null
+	return (load(WORLD_PIPELINE) as Script).call(method)
+
 class ScriptErrors extends Logger:
 	var count: int = 0
 	var signal_errors: int = 0
@@ -342,6 +360,12 @@ func _finalize() -> void:
 	if fail_on_signal_errors and _script_errors.signal_errors > 0:
 		reasons.append("%d error(s) calling from a signal" % _script_errors.signal_errors)
 	reasons.append_array(_support_failures)
+	if world_readonly:
+		var answer: Variant = _world_call(&"held_change")
+		if answer is String and not str(answer).is_empty():
+			reasons.append(str(answer))
+	if not Engine.has_meta(RUNNER_META):
+		_world_call(&"release_held")
 	if checks_run == 0 and not _skipped:
 		reasons.append("no check ran")
 	if not reasons.is_empty():
