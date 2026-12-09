@@ -824,3 +824,4 @@ fight_sounds_smoke map
 spell_shots_smoke map
 step_sounds_smoke map
 room_acoustics_smoke map
+wall_fade_cone_smoke fast
