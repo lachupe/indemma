@@ -63,9 +63,7 @@ static func state_of(catalogue: MapCatalogue, refused: Array[String]) -> Diction
 	var ids: Array = []
 	ids.append_array(catalogue.rooms.keys())
 	ids.sort()
-	var rows: Dictionary = {}
-	if layout.room_rows != null:
-		rows = _encode_field(layout.room_rows.state(), &"room_rows", refused, seen)
+	var rows: Dictionary = _encode_field(layout.room_rows.state(), &"room_rows", refused, seen)
 	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held, ROOM_ROWS: rows}
 
 
@@ -131,9 +129,10 @@ static func fill(catalogue: MapCatalogue, rows: WorldRows) -> String:
 	rows.forget(FIELD_TABLE)
 	rows.forget(OBJECT_TABLE)
 	layout.read_grounds_from(rows)
-	layout.room_rows = RoomRowsFile.open(rows.path.get_base_dir())
-	if layout.room_rows == null:
+	var room_rows: RoomRowsFile = RoomRowsFile.open(rows.path.get_base_dir())
+	if room_rows == null:
 		return "the baked layout has no %s beside it: %s" % [RoomRowsFile.FILE, RoomRowsFile.WRITER]
+	layout.room_rows = room_rows
 	return _refuse("the baked layout cannot be read", refused) if not refused.is_empty() else ""
 
 
