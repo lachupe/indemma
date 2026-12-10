@@ -95,12 +95,16 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
   rows over a model table), P (placement groups and rows); byte planes + delta, zstd 19 per tile. Format in
   docs/current/bake-steps.md ("The tile store format"); facts row `tiles.store`.
 - The cave shell is its first user: its batches are G batches whose material index names `cave|floor` .. `cave|bed`
-  (header `materials`); `CaveShellDraw.meshes_of()` reads, decodes and makes the meshes on the worker; the main thread
-  sets materials and nodes. Its formations and fields stay blocks of their own in the same file.
+  (header `materials`); `CaveShellDraw.batches_of()` reads and decodes a tile on a worker, `meshes_of()` makes its
+  meshes on the main thread, as before. Its formations and fields stay blocks of their own in the same file.
 - File decision: `cave_shell.bin` stays its own file with the same magic and reader; room tiles (session 5) get their own
   file (two bake steps, each replayed alone; one format either way).
 - Proof without a bake: today's CSH7 file converted to TIL1 (storage perf/tiles-1210/s1): every tile and secret patch
-  decodes bit-equal, 49.0 MB against 50.1 MB; ground_items_ground_smoke ok on it; worker mesh creation 0 errors on
-  Forward+, Mobile and Compatibility (test machine's GPU; the laptop's not run). Needs the package's bake (NEEDS BAKE:
+  decodes bit-equal, 49.0 MB against 50.1 MB; ground_items_ground_smoke ok on it. Needs the package's bake (NEEDS BAKE:
   until then the shipped CSH7 file is no store and the caves draw no shell).
+- Meshes on workers (the design's smoke): 24 tiles' ArrayMeshes made in a WorkerThreadPool group and drawn, 0 errors on
+  Forward+, Mobile and Compatibility (the test machine's GPU through headless_gpu_run; the laptop's Mesa not run). On the
+  headless dummy renderer the same races on its RID owner ("Initializing already initialized RID", a crash at exit), and
+  every headless test draws caves: so mesh creation stays the one main-thread piece (as the design allows), until a
+  session decides it per renderer. The probe: storage perf/tiles-1210/s1/tile_mesh_worker_smoke.gd.
 - Notes: storage perf/tiles-1210/SESSION1.md.

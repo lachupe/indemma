@@ -8599,10 +8599,9 @@
    ],
    "guards": [
     "tests/test_tile_pack.py",
-    "tests/tile_store_smoke.gd",
-    "tests/tile_mesh_worker_smoke.gd"
+    "tests/tile_store_smoke.gd"
    ],
-   "drawn_check": "tests/ground_items_ground_smoke.gd (a cave room's markers stand on the shell floor CaveShellDraw draws from the store's G batches, meshes made on a worker)",
+   "drawn_check": "tests/ground_items_ground_smoke.gd (a cave room's markers stand on the shell floor CaveShellDraw draws from the store's G batches)",
    "ticket": "PERF.36 session 1",
    "state": "open"
   }

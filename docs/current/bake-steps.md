@@ -181,8 +181,8 @@ stage again (264 s). Then the steps only stage 2 runs:
   colour 3 bytes, flags (1 tilted, 2 behaves, 4 pick target, 8 shadow)); **P** placement rows (u32 groups of u16 room,
   kind, own, extra; u32 rows, 3 x i32 base; planes of position u16 x3, yaw u8, scale u8 (log2 x 32 + 128), colour 3 bytes,
   class u8, rank u16, start u8 (255 a 1.0)). The cave shell's tiles hold G only; its formations and fields stay blocks of
-  their own in the same file. Meshes are made on the worker that unpacks the tile (`CaveShellDraw.meshes_of()`; proven on
-  Forward+, Mobile and Compatibility by `tests/tile_mesh_worker_smoke.gd` through `tools/headless_gpu_run.sh`).
+  their own in the same file. A worker reads and unpacks a tile (`CaveShellDraw.batches_of()`); its meshes are made on
+  the main thread (`meshes_of()`): the headless dummy renderer is not safe for meshes made on workers (PERF.36 slice 1).
 - **Why two stages:** the ledges are planned on the finished land of stage 1, and their notches change that land.
 
 ## Found land
