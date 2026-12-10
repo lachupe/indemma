@@ -98,14 +98,15 @@ class Drawn(unittest.TestCase):
                      "memory_total_gb": 30, "disk_free_gb": 90, "disk_total_gb": 900, "load": 3.0, "cores": 12,
                      "sessions": [{"id": "s1", "name": "Caves", "status": "busy"}],
                      "godots": [{"kind": "screenshots", "folder": "mume3d-caves", "what": "capture.gd", "minutes": 4, "gb": 6.8}],
-                     "slots": {"limit": 2, "waiting": 3}, "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate"}]}]
+                     "slots": {"limit": 2, "waiting": 3, "longest_wait": 11, "holders": [{"minutes": 12, "gb": 12.0, "what": "godot_slot.sh run_all.sh"}]}, "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate"}]}]
         full = {**board(), "events": events, "branches": branches, "machines": machines}
         found = status_board.glass(full)
         self.assertEqual(([n["line"] for n in found["now"]], [q["line"] for q in found["queued"]], [b["name"] for b in found["waiting"]]),
                          (["p: baking"], ["q fix/c"], ["fix/a"]))
         text = status_page.page(full, NOW)
         for expected in ("landing now: p: baking", "queued: q fix/c", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
-                         "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a", "last: handover  fix/a"):
+                         "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a",
+                         "3 wait for a slot, the longest 11 min, while 1 of 2 are free", "<b>holds a slot</b> 12 min, 12.0 GB", "last: handover  fix/a"):
             self.assertIn(expected, text)
 
 
@@ -128,6 +129,12 @@ class Served(unittest.TestCase):
             with urllib.request.urlopen(self.url + "/", timeout=10) as answer:
                 self.assertIn("Indemma status", answer.read().decode())
         self.assertEqual(self.calls, 1)
+
+    def test_the_refresh_button_collects_again_at_once(self):
+        for path in ("/", "/?now"):
+            with urllib.request.urlopen(self.url + path, timeout=10) as answer:
+                self.assertIn('id="refresh"', answer.read().decode())
+        self.assertEqual(self.calls, 2)
 
     def test_any_other_path_is_not_found(self):
         with self.assertRaises(urllib.error.HTTPError) as refused:
