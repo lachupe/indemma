@@ -36,12 +36,12 @@ Fact and owner: the binary twin's shape, owner `bake/godot_variant.py` with `Wor
 
 ## Validation
 
-`<storage>/tmp/perf5859/var_cost.gd` (static memory per file read) before and after; one ledger run of an app map test;
+`<scratch>/perf5859/var_cost.gd` (static memory per file read) before and after; one ledger run of an app map test;
 `tests/world_pack_twins_smoke.gd`, `tests/test_world_pack_twins.py`, the baked rooms and edges smokes; quick gate.
 
 ## Decisions and evidence
 
-One ledger run (horizon_smoke alone, land/huntbake 31576c6f13), `<storage>/tmp/perf5859/NOTES.md`:
+One ledger run (horizon_smoke alone, land/huntbake 31576c6f13), `<scratch>/perf5859/NOTES.md`:
 
 | stage | rss MB | static MB | at ms |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Static memory of `FileAccess.get_var` per file, nothing else loaded (main 005367
 
 The file reads take about 5 s of the 39 s; the rest is inside the stage and is timed first.
 
-The stage's steps, one headless Godot, nothing else in it (`<storage>/tmp/perf83/stage_time.gd`, main 0cd402ba17, 2026-12-10, a quiet
+The stage's steps, one headless Godot, nothing else in it (`<scratch>/perf83/stage_time.gd`, main 0cd402ba17, 2026-12-10, a quiet
 machine; the ledger's 39 s is the same work on a loaded one):
 
 | step | before ms | static MB |
