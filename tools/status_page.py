@@ -95,15 +95,25 @@ td { border-top: 1px solid var(--grid); padding: 0.25rem 0.5rem 0.25rem 0; verti
 SCRIPT = """
 const key = "indemma-status-open";
 const open = new Set(JSON.parse(sessionStorage.getItem(key) || "[]"));
-const all = [...document.querySelectorAll("details")];
-all.forEach((d, i) => { if (open.has(i)) d.open = true;
-  d.addEventListener("toggle", () => { d.open ? open.add(i) : open.delete(i); sessionStorage.setItem(key, JSON.stringify([...open])); }); });
-const y = sessionStorage.getItem(key + "-y"); if (y) window.scrollTo(0, +y);
-const again = (full) => { sessionStorage.setItem(key + "-y", window.scrollY); location.replace(full ? "/?now" : "/"); };
-document.getElementById("refresh").addEventListener("click", () => again(true));
+const bind = () => {
+  [...document.querySelectorAll("details")].forEach((d, i) => { d.open = open.has(i);
+    d.addEventListener("toggle", () => { d.open ? open.add(i) : open.delete(i); sessionStorage.setItem(key, JSON.stringify([...open])); }); });
+  document.getElementById("refresh").addEventListener("click", () => again(true));
+};
 let left = %d;
-const told = document.getElementById("fresh");
-setInterval(() => { left -= 1; told.textContent = "refreshes in " + Math.max(left, 0) + " s";
+const again = async (full) => {
+  left = %d;
+  const reply = await fetch(full ? "/?now" : "/", { cache: "no-store" });
+  if (!reply.ok) return;
+  const fresh = new DOMParser().parseFromString(await reply.text(), "text/html");
+  const x = window.scrollX, y = window.scrollY;
+  document.body.replaceChildren(...[...fresh.body.childNodes].filter((n) => n.nodeName !== "SCRIPT"));
+  bind();
+  window.scrollTo(x, y);
+};
+bind();
+setInterval(() => { left -= 1; const told = document.getElementById("fresh");
+  if (told) told.textContent = "refreshes in " + Math.max(left, 0) + " s";
   if (left <= 0) again(false); }, 1000);
 """
 
@@ -376,7 +386,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     out += [f'<p class="note">{e(line.strip())}</p>' for line in head[1:]]
     out += [machines(board, now), tiles(board, now), waits(board), tickets(board), glass(board, now), sessions(board, now), tracks(board, now),
             landings(board, now, rows)]
-    out.append(f"<script>{SCRIPT % RELOAD_SECONDS}</script></body></html>")
+    out.append(f"<script>{SCRIPT % (RELOAD_SECONDS, RELOAD_SECONDS)}</script></body></html>")
     return "\n".join(out) + "\n"
 
 
