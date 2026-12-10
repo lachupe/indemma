@@ -21,6 +21,7 @@ func run() -> void:
 		return
 	check_levels(file, made["levels"] as Array)
 	check_tiles(file, made)
+	check_window_frees(folder)
 	check_refusals(folder)
 	print("Far levels file smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -65,6 +66,24 @@ func check_tiles(file: FarLevelsFile, made: Dictionary) -> void:
 		var level: int = int(absent[0])
 		var at := Vector2i(int(absent[1]), int(absent[2]))
 		check(not file.has(level, at) and file.tile(level, at).is_empty(), "tile %s of level %d is absent" % [at, level])
+
+func check_window_frees(sample: String) -> void:
+	var folder: String = sample + "-window"
+	DirAccess.make_dir_recursive_absolute(folder)
+	var printed: Array = []
+	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/far_levels_sample.py"), folder, "window"], printed, true)
+	check(code == 0, "tests/far_levels_sample.py wrote the window sample (exit %d) %s" % [code, printed])
+	var window: FarLevelsWindow = FarLevelsWindow.open(folder)
+	check(window != null, "the sample opens as a far levels window")
+	if window == null:
+		return
+	window.follow(Vector2.ZERO, Vector2.ZERO)
+	var reading: bool = false
+	for each: TileRing in window.rings:
+		reading = reading or each.busy()
+	var left: WeakRef = weakref(window)
+	window = null
+	check(left.get_ref() == null, "a far levels window dropped %s is freed at once: no tile read holds it" % ("while a tile is read" if reading else "between reads"))
 
 func check_refusals(folder: String) -> void:
 	var first: String = folder.path_join(FarLevelsFile.PART_NAME % 0)
