@@ -33,11 +33,11 @@ func run() -> void:
 	var layout := MapLayout.new(MapCatalogue.new())
 	var flat: Callable = func(_x: int, _y: int) -> float: return 1.0
 	BakedFixture.land(layout, flat, [], {"10": ["", "", "cut", ""], "11": ["cut", "", "", ""], "20": ["", "", "", "bar"]})
-	check(MapPresentation.river_bank(layout, "10", Grid.SIDES.find("east"), []) == "cut", "a land room's own side: its east side a cut bank")
-	check(MapPresentation.river_bank(layout, "11", Grid.SIDES.find("west"), ["10"]) == "cut",
+	check(MapPresentation.river_bank(layout, "10", Grid.SIDES.find("east")) == "cut", "a land room's own side: its east side a cut bank")
+	check(MapPresentation.river_bank(layout, "11", Grid.SIDES.find("west")) == "cut",
 		"the room of water east of it reads its own side of the table")
-	check(MapPresentation.river_bank(layout, "20", Grid.SIDES.find("north"), []).is_empty(), "no bank on a side the table leaves empty")
-	check(MapPresentation.river_bank(layout, "30", Grid.SIDES.find("north"), []).is_empty(), "no row, no bank")
+	check(MapPresentation.river_bank(layout, "20", Grid.SIDES.find("north")).is_empty(), "no bank on a side the table leaves empty")
+	check(MapPresentation.river_bank(layout, "30", Grid.SIDES.find("north")).is_empty(), "no row, no bank")
 	print("reed_beds_smoke: %s" % ("FAILED" if failed else "passed"))
 	end_test(1 if failed else 0)
 

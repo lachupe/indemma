@@ -142,15 +142,15 @@ class Answers(unittest.TestCase):
                                  banks={"7": {"e": "cut"}, "9": {"w": "bar"}}, beside={"8": [["9"], [], ["9", "7"], []]})
 
     def test_a_bank_is_the_rooms_own_row_else_a_neighbours_back_row(self):
-        said = answers.of_land(["bank|7|2|9", "bank|8|2|9,7", "bank|8|0|9", "bank|8|1|"], self.folder)
-        self.assertEqual(said, {"bank|7|2|9": "cut", "bank|8|2|9,7": "bar", "bank|8|0|9": "", "bank|8|1|": ""})
+        said = answers.of_land(["bank|7|2", "bank|8|2", "bank|8|0", "bank|8|1"], self.folder)
+        self.assertEqual(said, {"bank|7|2": "cut", "bank|8|2": "bar", "bank|8|0": "", "bank|8|1": ""})
 
     def test_land_and_sea_name_their_cell(self):
         said = answers.of_land(["land|1|2|2,0", "land|1|2|3,0", "sea|1|2|3,0", "sea|1|2|2,0"], self.folder)
         self.assertEqual(said, {"land|1|2|2,0": True, "land|1|2|3,0": False, "sea|1|2|3,0": True, "sea|1|2|2,0": False})
 
     def test_a_face_or_an_unknown_question_is_not_the_lands(self):
-        for question in ("face|1|2|0", "ford|1|2|0,0", "sea|1|2|3", "bank|1|x|"):
+        for question in ("face|1|2|0", "ford|1|2|0,0", "sea|1|2|3", "bank|1|x"):
             with self.assertRaises(answers.NotAQuestion, msg=question):
                 answers.of_land([question], self.folder)
 

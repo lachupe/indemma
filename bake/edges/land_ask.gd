@@ -44,13 +44,10 @@ static func _ask(question: String, otherwise: Variant) -> Variant:
 		_stack.back()[question] = true
 	return _hypothesis.get(question, otherwise)
 
-static func bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
+static func bank(laid: MapLayout, id: String, side: int) -> String:
 	if not _asking:
 		return LandRead.side_bank(laid, id, side)
-	var across: PackedStringArray = []
-	for n: Variant in neighbours:
-		across.append(str(n))
-	return str(_ask("%s|%s|%d|%s" % [BANK, id, side, ",".join(across)], ""))
+	return str(_ask("%s|%s|%d" % [BANK, id, side], ""))
 
 static func land_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bool:
 	if not _asking:

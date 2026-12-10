@@ -23,7 +23,7 @@ def kind_of(question):
 
 def parse(question):
     parts = question.split("|")
-    if len(parts) != 4 or parts[0] not in OF_FILES:
+    if parts[0] not in OF_FILES or len(parts) != (3 if parts[0] == land_ask.BANK else 4):
         raise NotAQuestion(question)
     try:
         side = int(parts[2])
@@ -32,7 +32,7 @@ def parse(question):
     if not 0 <= side < 4:
         raise NotAQuestion(question)
     if parts[0] == land_ask.BANK:
-        return parts[0], parts[1], side, [n for n in parts[3].split(",") if n]
+        return parts[0], parts[1], side, None
     xy = parts[3].split(",")
     if len(xy) != 2:
         raise NotAQuestion(question)

@@ -23,7 +23,7 @@ from bake import edge_pieces, keys as keys_mod, room_reading, transform_edge_lan
 from bake.store import Store  # noqa: E402
 
 SEA = "sea|2|2|3,0"
-BANK = "bank|3|2|4"
+BANK = "bank|3|2"
 FACE = "face|4|2|0"
 BOX = (0, 6, -1, 1)
 DIRS = ("west", "north", "east", "south", "up", "down")
