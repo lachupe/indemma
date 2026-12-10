@@ -1118,9 +1118,12 @@ static func _fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
 		var room: float = max_radius(plate) - reach - PlateRim.HOLE_MARGIN
 		how = NOWHERE
 		if room >= 0.0:
-			var found: Variant = nearest_opening(plate, outline, spot, room, (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0, placed)
-			if found == null:
-				found = nearest_opening(plate, outline, spot, room, 0.0, placed)
+			var side: float = (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0
+			var found: Variant = null
+			for people: Dictionary in [placed, {}]:
+				for half: float in [side, 0.0]:
+					if found == null:
+						found = nearest_opening(plate, outline, spot, room, half, people)
 			if found != null:
 				spot = found
 				how = "moved"
@@ -1142,7 +1145,7 @@ static func opening_outline(placed: Dictionary, spot: Vector2) -> Rect2:
 	var cut: Rect2 = RoomSpots.hole_rect(moved).grow(WayShape.OPENING_MARGIN)
 	return Rect2(Vector2(cut.position.x, -cut.end.y), cut.size)
 
-static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, room: float, half: float, placed: Dictionary) -> Variant:
+static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, room: float, half: float, people: Dictionary) -> Variant:
 	var c: Vector2 = plate["c"]
 	var inward: float = (c - spot).angle()
 	var reach: float = c.distance_to(spot) + room
@@ -1155,7 +1158,7 @@ static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, ro
 			if half != 0.0 and p.y * half < 0.0:
 				continue
 			if p.distance_to(c) <= room + 0.0001 and PlateRim.opening_on(plate, Rect2(outline.position + p - spot, outline.size)) \
-					and clear_at(placed, p):
+					and (people.is_empty() or clear_at(people, p)):
 				return p
 		ring += HOLE_STEP
 	return null
