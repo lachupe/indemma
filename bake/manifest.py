@@ -112,7 +112,7 @@ INPUTS = {
     "data/overlays/readings_water.json": "planes",
     "data/overlays/rock_hand.json": "planes",
     "data/vocab/cover_areas.json": "planes",
-    "data/vocab/desolation_words.json": "planes",
+    "data/vocab/desolation_words.json": "fine_field",
     "data/props/hobbit_holes.json": "planes",
     "data/model_doors.json": "planes",
     "data/vocab/room_words.json": "fine_field",
@@ -162,12 +162,15 @@ CODE = {
     "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
     "edges": ("bake.transform_edges",),
     "ground_owners": ("bake.ground_owners",),
+    "land_inputs": ("bake.land_inputs",),
     "layout": ("bake.transform_layout",),
+    "far_levels": ("bake.far_levels",),
 }
 NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
              "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES,
-             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs",) + NO_BYTES}
+             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES,
+             "land_inputs": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs",) + NO_BYTES, "far_levels": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
@@ -177,6 +180,7 @@ GODOT_CODE = {
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
+    "far_tiles": ("bake/steps/far_tiles.gd",),
 }
 
 STOP = ("bake.needs",) + NO_BYTES
@@ -194,6 +198,22 @@ class StepCode(NamedTuple):
 
 
 _SIDES = StepCode(("bake.side_pieces",))
+FAR_HARNESS = "bake/steps/far_tiles.gd"
+FAR_PRODUCER = "src/runtime/world/shaders/world_terrain_bake.gdshader"
+_INCLUDE = re.compile(r'^\s*#include\s+"res://([^"]+)"', re.M)
+
+
+def shader_reach(path, project=PROJECT):
+    found, todo = [path], [path]
+    while todo:
+        with open(os.path.join(project, todo.pop()), encoding="utf-8") as handle:
+            for rel in _INCLUDE.findall(handle.read()):
+                if rel not in found:
+                    found.append(rel)
+                    todo.append(rel)
+    return tuple(sorted(found))
+
+
 STEP_CODE = {
     "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json")),
     "people": StepCode(CODE["people"], CODE_STOP["people"]),
@@ -209,6 +229,11 @@ STEP_CODE = {
         "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint_stage",)),
+    "cover_field": StepCode(("bake.cover_field",)),
+    "far_levels": StepCode(("bake.far_levels",), STOP + ("bake.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
+    "far_packed": StepCode(("bake.far_packed",)),
+    "land_inputs": StepCode(CODE["land_inputs"], CODE_STOP["land_inputs"], data=("data/overlays/regions.json", "data/overlays/rock_hand.json",
+        os.path.relpath(_hand_path("land"), PROJECT).replace(os.sep, "/"))),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
     "surface": StepCode(CODE["world"], CODE_STOP["world"]),
     "mountain": StepCode(("bake.mountain",)),
@@ -330,9 +355,16 @@ OUTPUTS = {
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
     "cover.bin": ("world", True),               # the land cover map (bake/cover_stage.py, FEAT.290): the land shader's ground kinds a cell
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
+    "ground_field.bin": ("world", True),
+    "far_levels.0.bin": ("world", True),
+    "land_inputs.bin": ("world", True),
+    "far_levels.1.bin": ("world", True),
+    "far_levels.2.bin": ("world", True),
+    "far_levels.3.bin": ("world", True),
     "found_land.json": ("world", True),         # the placement answers on this bake's land (BAKE.16 step 1): written after the bake by the
                                                 # found tool's `land` verb (release.sh), then the manifest again; read by MapOverlay.found_land
     "layout.var": ("world", True),
+    "room_rows.bin": ("world", True),
     "overlay.var": ("world", True),
     "ground.bin": ("world", True),
     "height.bin": ("world", True),

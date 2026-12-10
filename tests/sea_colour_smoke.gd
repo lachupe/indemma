@@ -1,41 +1,9 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The two seas (FEAT.54). The user, 2026-10-16: "Do we have shader & waves & blue tint to the gulf in grey havens
-# already? If not, tackle this.", then of River Lhun 104394: "There is no way to tell, where a person can go and where
-# cannot. I need deep blue water to the west of this room (and all similar rooms), with strong waves". Nothing is
-# rendered: how the seas look and move is the user's to see.
-#
-# Without a map:
-# - A room of the sea, which can be entered, is GroundKinds.SEA_COLOUR, a muted slate blue (blue over green over red, HSV
-#   saturation 0.25 to 0.5, no darker than the grey 3e4f57 it was) with a calm swell: MapTerrain.SEA_COLOUR, the
-#   defaults of terrain_body.gdshaderinc's sea_color and water_surface.gdshader's sea_color (the see-through floor of a
-#   room of the sea, the Shallow Gulf over the Sunken Wreck), both reading sea_waves(..., SEA_CALM).
-# - The water where no room stands, which cannot be entered, is GroundKinds.DEEP_SEA_COLOUR, a deeper and bluer blue (more
-#   saturated, of about the same hue, and no darker to the eye than the old grey) with strong waves: the world's sea
-#   (WorldTerrain.PALETTE deep_sea_color, world_terrain.gdshader's deep_sea_color) and an instance's surround
-#   (GroundKinds.DEEP_SEA_COLOUR, sea_surround.gdshader), both reading sea_waves(..., SEA_STRONG).
-# - The waves: sea_waves() takes a strength; the caps (SEA_CAP) are paler than both seas and of their blue; every sea
-#   reads them at the world position with TIME; the surround has a room's mottle, grain and matt light.
-# - The world's lakes are not the sea: the bake's mask (data/world/sea_mask.bin, made from this classes.bin) is
-#   set on the gulf's water and not on Lake Evendim's or the Sea of Rhûn's, and the world's shader draws a lake in its
-#   grey (water_color) with a calm swell.
-# - What is not the sea stays as it was: the rivers' colour (PALETTE river_color 4a5c62), the marsh's wet ground
-#   (PALETTE water_color 3e4f57, world_terrain's water_color default), and the sheet over a room under water keeps its
-#   own water unless open_sea is set.
-#
-# With --map, the Gulf of Lhun: The Gulf of Lhun (104383), Amidst Rough Waters (104381) and River Lhun (104394, the
-# user's room: FIX.112 made the Lhun's rooms at the gulf the sea's) are rooms of the sea (MapTerrain.sea_look()) and
-# their ground's material takes SEA_COLOUR with open_sea 1 (set_sea()); the Brandywine (3054), inland water, is no room
-# of the sea (open_sea 0). River Lhun 104361-104364 (MAPEDIT.2, the river mouth) open west on the sea (104364 south too)
-# and are rooms of the sea. Lake Evendim is found through Annuminas's castle (3986) beside it: water within 40 cells, and
-# none of it in the sea's mask (no cell is pinned: the land moves, FIX.303).
-#
-#   ./run.sh --headless --script tests/sea_colour_smoke.gd -- --map=$(tools/store_paths.py map)
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const MapSource = preload("res://tests/map_source.gd")
-const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 const WorldSurface = preload("res://src/shared/map/world_surface.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 ## The grey the sea was before FEAT.54: the blue may not be darker.
@@ -73,8 +41,6 @@ func colour_checks() -> void:
 	check(GroundKinds.DEEP_SEA_COLOUR == deep, "an instance's surround lays the deep sea's colour: %s" % GroundKinds.DEEP_SEA_COLOUR.to_html(false))
 	var surround := SurroundSea.sea_material() as ShaderMaterial
 	check(surround != null and surround.shader == SurroundSea.SEA_SHADER, "the surround's sea is drawn by sea_surround.gdshader")
-	var world := Color(str(WorldTerrain.PALETTE["deep_sea_color"]))
-	check(world.is_equal_approx(deep), "the world's sea is the deep sea's colour: %s, %s" % [world.to_html(false), deep.to_html(false)])
 	check(sea.b > sea.g and sea.g > sea.r, "a room's sea is blue: %s" % sea.to_html(false))
 	check(sea.s >= 0.25 and sea.s <= 0.5, "a room's sea is a muted blue: saturation %.2f" % sea.s)
 	check(sea.get_luminance() >= OLD_SEA.get_luminance(), "a room's sea is no darker than the grey it was: %.3f, %.3f"
@@ -83,11 +49,6 @@ func colour_checks() -> void:
 			"the deep sea is a deeper, bluer blue than a room's: %s against %s" % [deep.to_html(false), sea.to_html(false)])
 	check(deep.get_luminance() >= OLD_SEA.get_luminance() - 0.01, "the deep sea is no darker to the eye than the old grey: %.3f"
 			% deep.get_luminance())
-	# A river the land paints is the water sheet's deep colour (the user, 2026-11-05: a river and its continuation in one colour, FIX.372;
-	# tests/water_shore_smoke.gd holds the two equal), darker than a room's sea.
-	var river := Color(str(WorldTerrain.PALETTE["river_color"]))
-	check(river.get_luminance() < sea.get_luminance(), "the rivers are the water's deep colour, darker than a room's sea: %s" % river.to_html(false))
-	check(str(WorldTerrain.PALETTE["water_color"]) == "3e4f57", "the marsh's wet ground keeps its colour: %s" % WorldTerrain.PALETTE["water_color"])
 
 func shader_checks() -> void:
 	var water: String = source("res://src/runtime/world/shaders/water.gdshaderinc")
@@ -184,6 +145,20 @@ func sea_beside_checks(catalogue: MapCatalogue) -> void:
 		check(water and sea, "%s %s %s (cell %s) is the sea: water %s, mask %s" % [each[2], id, catalogue.rooms[id].get("name", "?"),
 				cell, water, sea])
 
+func palette_checks(catalogue: MapCatalogue) -> void:
+	var inputs: LandInputsFile = LandInputsFile.open(BakeFolder.of_map(catalogue))
+	if inputs == null:
+		check(false, "the map's release has its land inputs")
+		return
+	var world: Color = inputs.palette["deep_sea_color"]
+	check(world.is_equal_approx(GroundKinds.DEEP_SEA_COLOUR), "the world's sea is the deep sea's colour: %s, %s"
+			% [world.to_html(false), GroundKinds.DEEP_SEA_COLOUR.to_html(false)])
+	var river: Color = inputs.palette["river_color"]
+	check(river.get_luminance() < GroundKinds.SEA_COLOUR.get_luminance(), "the rivers are the water's deep colour, darker than a room's sea: %s"
+			% river.to_html(false))
+	var water: Color = inputs.palette["water_color"]
+	check(water.to_html(false) == "3e4f57", "the marsh's wet ground keeps its colour: %s" % water.to_html(false))
+
 func gulf_checks(map_path: String) -> void:
 	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack(MapSource.overlays(OS.get_cmdline_user_args())))
 	if loaded.has("error"):
@@ -191,6 +166,7 @@ func gulf_checks(map_path: String) -> void:
 		return
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var overlay: MapOverlay = loaded["overlay"]
+	palette_checks(catalogue)
 	lake_checks(catalogue)
 	sea_beside_checks(catalogue)
 	for id: String in SEA_ROOMS + [RIVER_ROOM]:

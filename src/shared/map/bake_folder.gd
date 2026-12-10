@@ -55,6 +55,7 @@ const WORLD_FINE_ENV: String = "MUME_WORLD_FINE"
 const HEIGHTS_ENV: String = "INDEMMA_HEIGHTS"
 const CUTS_ENV: String = "MUME_CUTS"
 const PAINT_ENV: String = "MUME_LAND_PAINT"
+const GROUND_SURFACE_ENV: String = "MUME_GROUND_SURFACE"
 const WATER_ENV: String = "MUME_WATER"
 const UNBAKED_ENV: String = "INDEMMA_UNBAKED"
 ## Every environment variable that changes which bake files are read or drawn, and what it does.
@@ -63,6 +64,7 @@ const ENVIRONMENT: Dictionary[String, String] = {
 	HEIGHTS_ENV: "off: the story off (HeightStory reads no heights.json)",
 	CUTS_ENV: "off: read no cuts.bin",
 	PAINT_ENV: "off: read no paint (LandPaint)",
+	GROUND_SURFACE_ENV: "off: the land without the ground pictures (LandBind.ground_maps())",
 	WATER_ENV: "off: draw no water; sheets: the sheets without the falls (WaterReaches)",
 	UNBAKED_ENV: "the bake folder of a map that has none (the tests' made-up maps read the bake's empty room row file from it)",
 }
@@ -127,6 +129,9 @@ static func cuts_on() -> bool:
 ## Whether the surface's paint is read (MUME_LAND_PAINT is not off).
 static func paint_on() -> bool:
 	return OS.get_environment(PAINT_ENV).to_lower() != "off"
+
+static func ground_surface_on() -> bool:
+	return OS.get_environment(GROUND_SURFACE_ENV).to_lower() != "off"
 
 ## MUME_WATER as given, lower case ("" when unset; "off", "sheets").
 static func water_mode() -> String:

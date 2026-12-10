@@ -86,7 +86,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 		var edges_held: bool = TypedRead.flag_of(opts.edges_read.call(catalogue, loaded.layout, loaded.overlay))
 		_end(loaded, progress, "edges", "edges_ms", at, {"note": "" if edges_held else "no baked edge table"})
 	if opts.land_prep.is_valid():
-		var made: Variant = opts.land_prep.call(catalogue, loaded.layout, loaded.overlay, surface)
+		var made: Variant = opts.land_prep.call(surface)
 		loaded.land_pictures = made if made is Dictionary else {}
 	loaded.timings["total_ms"] = _ms_since(started)
 	return loaded

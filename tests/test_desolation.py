@@ -86,13 +86,12 @@ class Rot(unittest.TestCase):
 
 
 def mini_map(terrain, text, name="A place"):
-    return {1: {"terrain": terrain, "name": name, "desc": text, "exs": {}}}, {"1": {"core": [0, 1, 0, 1]}}
+    return {1: {"terrain": terrain, "name": name, "desc": text, "exs": {}}}
 
 
 class Census(unittest.TestCase):
     def run_one(self, terrain, text):
-        mm, heights = mini_map(terrain, text)
-        return d.run(mm, {1: "k"}, heights, {}, {})
+        return d.run(mini_map(terrain, text), {1: "k"}, {}, {})
 
     def test_forest_overgrown_by_nature_is_kept_and_not_counted(self):
         records, census = self.run_one("FOREST", "The trees are overgrown with moss and vines.")
@@ -213,6 +212,34 @@ class Vocab(unittest.TestCase):
         self.assertEqual({k for k, _p in table["state"]} - set(d.STATES), set())
         self.assertEqual({k for k, _p in table["marks"]} - set(d.MARKS), set())
         self.assertNotRegex(json.dumps(table["state"] + table["marks"] + table["ignore"]), r"\b\d{4,6}\b")
+
+
+class OneRecord(unittest.TestCase):
+    def test_a_room_off_the_land_has_its_record_too(self):
+        mm = mini_map("FIELD", "The farmhouse lies in ruins.")
+        mm[2] = {"terrain": "INDOORS", "name": "A hall", "desc": "The hall lies in ruins.", "exs": {}}
+        records, _census = d.run(mm, {1: "k"}, {}, {})
+        self.assertEqual(sorted(records), ["1"])
+
+    def test_every_reader_gets_the_same_states(self):
+        records, _census = d.run(mini_map("FIELD", "Charred ruins of a farm."), {1: "k"}, {}, {})
+        states = d.states(records)
+        self.assertEqual(states["1"], (records["1"]["state"], tuple(records["1"]["marks"])))
+
+    def test_no_bake_code_reads_the_record_of_another_bake(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        old = ("desolation.load_states", "desolation.records_of", "desolation-of", "desolation_of=", "call_cache.record_file")
+        found = []
+        for folder in ("bake", "tools"):
+            for base, _dirs, files in os.walk(os.path.join(root, folder)):
+                for name in files:
+                    if not name.endswith((".py", ".sh", ".gd")):
+                        continue
+                    path = os.path.join(base, name)
+                    with open(path, encoding="utf-8", errors="replace") as handle:
+                        text = handle.read()
+                    found += ["%s: %s" % (os.path.relpath(path, root), word) for word in old if word in text]
+        self.assertEqual(found, [])
 
 
 if __name__ == "__main__":

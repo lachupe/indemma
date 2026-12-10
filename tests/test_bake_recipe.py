@@ -51,7 +51,7 @@ class ReleaseDryRun(unittest.TestCase):
         work, inputs = self.paths()
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), settle=inputs + "/settle_input.json", census=inputs + "/census_storyoff.json",
                               edges=inputs + "/edges.json.gz", readings=inputs + "/reading_facts.json",
-                              desolation=os.path.realpath(os.path.join(ROOT, "data", "world")), people=recipe.people_file(inputs),
+                              people=recipe.people_file(inputs),
                               front_stairs=recipe.front_stairs_file(inputs), rooms=recipe.rooms_file(inputs), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
@@ -61,11 +61,6 @@ class ReleaseDryRun(unittest.TestCase):
                              ways=inputs + "/ways.json.gz", edge_land=inputs + "/edges_land.json.gz")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
-
-    def test_both_stages_plan_on_one_desolation_record(self):
-        def named(words):
-            return os.path.realpath(words[words.index("--desolation-of") + 1])
-        self.assertEqual(named(self.steps[5]), named(self.steps[7]))
 
     def test_release_writes_only_its_folder(self):
         work, _inputs = self.paths()
@@ -83,8 +78,6 @@ class ReleaseDryRun(unittest.TestCase):
             for words in commands:
                 for at, word in enumerate(words):
                     value = word.split("=", 1)[1] if "=" in word else word
-                    if at and words[at - 1] == "--desolation-of":
-                        continue
                     path = os.path.realpath(os.path.join(ROOT, value)) if "/" in value else ""
                     self.assertFalse(path == world or path.startswith(world + os.sep), (number, words))
         writers = {"tools/world_bake.py": "--out", "tools/transform_facts.py": "--out=", "bake.transform_layout": "--world="}
@@ -150,6 +143,7 @@ class ReleaseScratchAndLogs(unittest.TestCase):
             "tools/store_paths.py": "import sys\nprint(%r if sys.argv[1] == 'storage' else '/nowhere')\n" % self.storage,
             "bake/__init__.py": "",
             "bake/bake_store_driver.py": "",
+            "bake/far_levels.py": "",
             "bake/recipe.py": "print('reading facts\\techo facts')\nprint('people\\techo people')\nprint('census\\tfalse')\n",
         }
         for name, text in files.items():
@@ -166,6 +160,15 @@ class ReleaseScratchAndLogs(unittest.TestCase):
         env.pop("LANDING_QUEUE_HELD", None)
         return subprocess.run(["bash", os.path.join(self.project, "bake/release.sh"), "--run", "--no-found", "--no-push"],
                               capture_output=True, text=True, env=env, timeout=60)
+
+    def test_a_machine_that_draws_no_far_tiles_is_refused_before_any_step(self):
+        with open(os.path.join(self.project, "bake/far_levels.py"), "w") as handle:
+            handle.write("raise SystemExit('far levels: this machine draws no far tiles (machine.conf FAR_TILES=on)')\n")
+        done = self.release()
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertEqual(len(done.stderr.strip().splitlines()), 1, done.stderr)
+        self.assertIn("FAR_TILES", done.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.storage, "bake-logs")))
 
     def test_a_dead_runs_scratch_is_removed_and_none_is_left(self):
         dead = os.path.join(self.scratch, "release-bake.dead01")

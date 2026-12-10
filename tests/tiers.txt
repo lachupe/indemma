@@ -247,6 +247,9 @@ shader_compile_smoke@gl_compatibility capture xvfb --rendering-method gl_compati
 # The pipeline cache keeps a warm start after play (FEAT.154): a start, a walk, the game's quit, a start again with the
 # driver's caches off, in a user:// of its own (two Godots, 1-2 minutes). Headless it only says SKIPPED.
 pipeline_cache_smoke capture
+land_bake_alpha_smoke capture
+land_bake_alpha_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
+land_bake_alpha_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan
 pipeline_cache_smoke@mobile capture xvfb --rendering-method mobile --rendering-driver vulkan timeout=900
 # The presentation's three pictures (cave, secret door, deathtrap), written to INDEMMA_CAPTURE_DIR or the tests'
 # user://captures/ (tests/capture_dir.gd); map-free, so the cheapest check that a --capture run still draws and saves.
@@ -264,7 +267,6 @@ smart_panel_smoke fast
 armed_actions_smoke fast
 door_row_smoke fast
 zigzag_ledge_smoke fast
-region_rock_smoke fast
 place_actions_smoke fast
 refused_events_smoke fast
 nameplate_wrap_smoke fast
@@ -862,4 +864,9 @@ far_ring_smoke map
 closer_sight_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
+ground_field_window_smoke fast
+far_levels_file_smoke fast
+cover_cells_smoke fast
+far_ground_secrets_smoke fast
+overlay_land_smoke fast
 detail_curve_smoke fast

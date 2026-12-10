@@ -1,0 +1,278 @@
+import os
+import sys
+import unittest
+import struct
+import zlib
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+import numpy as np  # noqa: E402
+from bake import cover_codecs as cc, cover_field as cf, land_table  # noqa: E402
+
+NEAR = land_table.NEAR_FADE
+
+NATURAL = [n for n, row in enumerate(cc.BASE_ROWS) if n > 0 and not row["grass"] and row["name"] not in cc.CROP_KINDS]
+CROPS = [cc.B[k] for k in cc.CROP_KINDS]
+
+
+def made_up(seed, cols, rows, left=0, top=0, crops=0.1, sharp=0.15, soft=0.3):
+    rng = np.random.default_rng(seed)
+    shape = (rows, cols)
+    kinds = np.array(NATURAL + [cc.B["grass"], cc.B["meadow"]])
+    ka, kb = rng.choice(kinds, shape), rng.choice(kinds, shape)
+    field = rng.random(shape) < crops
+    ka = np.where(field, rng.choice(CROPS, shape), ka)
+    base = cc.pack_base(ka, kb, rng.random(shape), rng.integers(0, len(cc.STATES), shape), rng.random(shape) < 0.2,
+        rng.integers(0, 3, shape), np.where(field, rng.integers(0, cc.ROW_STEPS, shape), 0))
+    base[..., 3] |= np.where(rng.random(shape) < sharp, cc.SHARP_EAST, 0).astype(np.uint8)
+    base[..., 3] |= np.where(rng.random(shape) < sharp, cc.SHARP_SOUTH, 0).astype(np.uint8)
+    sides = np.where(~field & (rng.random(shape) < soft), rng.integers(0, 16, shape), 0)
+    across = np.where(field, 0, rng.integers(0, len(cc.EDGE_KINDS), shape))
+    base[..., 0] |= ((sides & 7) << cc.EDGE_SHIFT).astype(np.uint8)
+    base[..., 1] |= ((((sides >> 3) & 1) << cc.EDGE_SHIFT) | (across << cc.EDGE_KIND_SHIFT)).astype(np.uint8)
+    region = cc.pack_region(rng.choice(kinds, shape), rng.choice(kinds, shape), rng.random(shape), rng.integers(0, len(cc.PATCHES), shape))
+    accent = np.zeros(shape + (4,), np.uint8)
+    for slot in range(cc.ACCENT_SLOTS):
+        on = rng.random(shape) < 0.4
+        accent[..., slot] = np.where(on, cc.accent_byte(rng.integers(1, len(cc.ACCENT_KINDS), shape), rng.integers(1, len(cc.SIZES), shape),
+            rng.random(shape) < 0.5), 0)
+    return cf.Window(base, accent, region, left, top)
+
+
+def uniform(kind, cols=8, rows=8, patch="whole"):
+    shape = (rows, cols)
+    base = cc.pack_base(np.full(shape, kind), np.full(shape, kind), np.ones(shape), np.zeros(shape, int))
+    region = cc.pack_region(np.full(shape, kind), np.full(shape, kind), np.ones(shape), np.full(shape, cc.PATCHES.index(patch)))
+    return cf.Window(base, np.zeros(shape + (4,), np.uint8), region, 0, 0)
+
+
+
+def unpack_file(data):
+    magic, version, side, width, count = struct.unpack_from(cf.HEAD, data, 0)
+    if magic != cf.MAGIC or version != cf.VERSION:
+        raise ValueError("not a ground field of version %d" % cf.VERSION)
+    tiles = {}
+    for n in range(count):
+        x, s, at_byte, length = struct.unpack_from(cf.ENTRY, data, struct.calcsize(cf.HEAD) + n * struct.calcsize(cf.ENTRY))
+        layers = np.frombuffer(zlib.decompress(data[at_byte:at_byte + length]), np.uint8).reshape(width // 4, side, side, 4)
+        tiles[(x, s)] = np.ascontiguousarray(layers.transpose(1, 2, 0, 3)).reshape(side, side, width)
+    return tiles
+
+
+class WhatAPointHolds(unittest.TestCase):
+    def setUp(self):
+        self.window = made_up(11, 40, 40, -12, -12)
+        self.tile = cf.tile(self.window, 0, 0, NEAR)
+        self.read = cf.split(self.tile)
+
+    def test_the_grounds_take_at_most_the_whole_point(self):
+        self.assertLessEqual(int(self.tile[..., cf.WEIGHTS:cf.WEIGHTS + cf.ENTRIES].astype(int).sum(-1).max()), 255)
+        self.assertGreater(float(self.read["weights"].sum(-1).mean()), 0.2)
+
+    def test_every_ground_named_is_a_drawn_kind_of_the_table(self):
+        held = self.read["weights"] > 0.0
+        kinds = self.read["kinds"][held]
+        self.assertTrue(np.all((kinds > 0) & (kinds < len(cc.BASE_KINDS))))
+        self.assertFalse(np.any(cf.GRASS[kinds]), "the land's own grass is the rest of the point, never an entry")
+        self.assertTrue(np.all(self.read["kinds"][~held] == 0))
+
+    def test_a_ground_is_named_once(self):
+        keys = np.sort(self.tile[..., cf.KEYS:cf.KEYS + cf.ENTRIES].astype(int), axis=-1)
+        twice = (keys[..., 1:] == keys[..., :-1]) & (keys[..., 1:] > 0)
+        self.assertFalse(np.any(twice))
+
+    def test_states_and_accents_are_the_tables(self):
+        self.assertLess(int(self.read["state_a"].max()), len(cc.STATES))
+        self.assertLess(int(self.read["state_b"].max()), len(cc.STATES))
+        self.assertLess(int(self.read["accents"].max()), len(cc.ACCENT_KINDS))
+        self.assertTrue(np.all((self.read["accents"] > 0) == (self.read["accent_shares"] > 0.0)))
+        self.assertTrue(np.all(~self.read["few"] | (self.read["accents"] > 0)))
+
+    def test_the_heaviest_ground_comes_first(self):
+        w = self.tile[..., cf.WEIGHTS:cf.WEIGHTS + cf.ENTRIES].astype(int)
+        self.assertTrue(np.all(w[..., :-1] + 1 >= w[..., 1:]))
+
+
+class WhereAPointLooks(unittest.TestCase):
+    def test_a_tile_is_its_own_cells_and_two_around(self):
+        window = made_up(5, 48, 48, -16, -16)
+        first = cf.tile(window, 0, 0, NEAR)
+        far = made_up(6, 48, 48, -16, -16)
+        near = slice(16 - cf.REACH, 32 + cf.REACH)
+        for name in ("base", "accent", "region"):
+            getattr(far, name)[near, near] = getattr(window, name)[near, near]
+        self.assertTrue(np.array_equal(first, cf.tile(far, 0, 0, NEAR)))
+
+    def test_a_tile_does_not_follow_the_box(self):
+        window = made_up(5, 48, 48, -16, -16)
+        grown = window.cut(-40, -23, 90, 77)
+        for tile_x, tile_s in ((0, 0), (1, 0), (-1, 1)):
+            self.assertTrue(np.array_equal(cf.tile(window, tile_x, tile_s, NEAR), cf.tile(grown, tile_x, tile_s, NEAR)))
+
+    def test_tiles_meet_on_the_points_a_map_of_them_would_hold(self):
+        pe, ps = cf.tile_points(0, 0)
+        qe, qs = cf.tile_points(1, -1)
+        self.assertEqual(float(qe[0, 0] - pe[0, -1]), 1.0)
+        self.assertEqual(float(pe[0, 0] - qs[-1, 0]), 1.0)
+        self.assertEqual(float(pe[0, 0]), 0.5 - cf.CELL / 2)
+
+
+class Sides(unittest.TestCase):
+    def two_lands(self, sharp):
+        west, east = cc.B["sand"], cc.B["gravel"]
+        shape = (10, 10)
+        kind = np.full(shape, west)
+        kind[:, 5:] = east
+        base = cc.pack_base(kind, kind, np.ones(shape), np.zeros(shape, int))
+        if sharp:
+            base[:, 4, 3] |= cc.SHARP_EAST
+        region = cc.pack_region(kind, kind, np.ones(shape), np.full(shape, cc.PATCHES.index("plain")))
+        window = cf.Window(base, np.zeros(shape + (4,), np.uint8), region, 0, 0)
+        pe, ps = np.meshgrid(np.arange(40.0, 104.0, 0.5), np.arange(40.0, 104.0, 0.5))
+        read = cf.split(cf.at_points(window, pe, ps, NEAR))
+        of = lambda k: np.where(read["kinds"] == k, read["weights"], 0.0).sum(-1)
+        return of(west), of(east)
+
+    def test_no_share_crosses_a_sharp_side(self):
+        west, east = self.two_lands(True)
+        self.assertFalse(np.any((west > 0.0) & (east > 0.0)))
+        self.assertTrue(np.any(west > 0.9) and np.any(east > 0.9))
+
+    def test_a_soft_side_blends(self):
+        west, east = self.two_lands(False)
+        self.assertTrue(np.any((west > 0.1) & (east > 0.1)))
+
+
+class Fields(unittest.TestCase):
+    def test_a_planted_rooms_core_is_all_its_crop(self):
+        window = made_up(21, 12, 12, crops=0.0)
+        crop = cc.B["crop_grain"]
+        window.base[5, 6] = cc.pack_base(crop, crop, 1.0, 0)
+        core = (0.5 - cc.FIELD_MARGIN - cc.FIELD_EDGE_BAND) * cf.CELL
+        along = np.arange(-core + 0.01, core, 0.25)
+        pe, ps = np.meshgrid(6 * cf.CELL + along, 5 * cf.CELL + along)
+        points = cf.at_points(window, pe, ps, NEAR)
+        read = cf.split(points)
+        self.assertTrue(np.all(read["kinds"][:, 0] == crop))
+        self.assertTrue(np.all(points[:, cf.WEIGHTS] == 255))
+        self.assertTrue(np.all(points[:, cf.WEIGHTS + 1:cf.WEIGHTS + cf.ENTRIES] == 0))
+
+    def test_a_field_keeps_a_straight_edge(self):
+        window = uniform(cc.B["sand"])
+        crop = cc.B["orchard"]
+        window.base[4, 4] = cc.pack_base(crop, crop, 1.0, 0)
+        ps = np.arange(4 * cf.CELL - 7.5, 4 * cf.CELL + 8.0, 0.5)
+        for pe in (4 * cf.CELL - 8.5, 4 * cf.CELL + 8.5):
+            read = cf.split(cf.at_points(window, np.full(ps.shape, pe), ps, NEAR))
+            self.assertFalse(np.any((read["kinds"] == crop) & (read["weights"] > 0.0)), "a field past its room's line")
+
+
+class SoftEdges(unittest.TestCase):
+    def test_the_open_grounds_grass_comes_in_only_at_a_soft_side(self):
+        window = uniform(cc.B["forest_floor"] if "forest_floor" in cc.B else NATURAL[0])
+        pe, ps = np.meshgrid(np.arange(32.0, 96.0, 1.0), np.arange(32.0, 96.0, 1.0))
+        closed = cf.split(cf.at_points(window, pe, ps, NEAR))
+        self.assertEqual(float(closed["open"].max()), 0.0)
+        window.base[:, 3, 0] |= 4 << cc.EDGE_SHIFT
+        window.region[:, 4:] = cc.pack_region(cc.B["grass"], cc.B["grass"], 1.0, 0)
+        window.base[:, 4:] = cc.pack_base(cc.B["grass"], cc.B["grass"], 1.0, 0)
+        soft = cf.split(cf.at_points(window, pe, ps, NEAR))
+        self.assertGreater(float(soft["open"].max()), 0.5)
+
+
+class TheFile(unittest.TestCase):
+    def test_what_is_written_is_what_is_read_and_bare_tiles_take_no_room(self):
+        window = made_up(9, 40, 40, -4, -4)
+        tiles = {(0, 0): cf.tile(window, 0, 0, NEAR), (1, 0): cf.tile(window, 1, 0, NEAR), (-3, 7): np.zeros((cf.TILE, cf.TILE, cf.BYTES), np.uint8)}
+        read = unpack_file(cf.pack_file(tiles))
+        self.assertEqual(sorted(read), [(0, 0), (1, 0)])
+        for at in read:
+            self.assertTrue(np.array_equal(read[at], tiles[at]))
+
+    def test_the_bytes_do_not_follow_the_order_tiles_were_made_in(self):
+        window = made_up(9, 40, 40, -4, -4)
+        a, b = cf.tile(window, 0, 0, NEAR), cf.tile(window, 1, 0, NEAR)
+        self.assertEqual(cf.pack_file({(0, 0): a, (1, 0): b}), cf.pack_file({(1, 0): b, (0, 0): a}))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TilesInTheStore(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from bake import store as store_mod
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
+        self.window = made_up(31, 70, 54, -23, -9)
+        self.lines = []
+        self.real_tile = cf.tile
+        cf.tile = self.cheap_tile
+
+    def cheap_tile(self, window, tile_x, tile_s, fade):
+        cut = cf.tile_window(window, tile_x, tile_s)
+        points = np.zeros((cf.TILE, cf.TILE, cf.BYTES), np.uint8)
+        points[...] = (int(cut.base.sum()) + 3 * int(cut.accent.sum()) + 7 * int(cut.region.sum())) % 251
+        return points
+
+    def tearDown(self):
+        cf.tile = self.real_tile
+        self.store.close()
+        self.tmp.cleanup()
+
+    def build(self, window, code="k"):
+        from tests.step_codes import codes
+        with codes({"cover_field": code}):
+            return cf.build(window, "cover_field.t", 1, self.lines.append, self.store)
+
+    def solved(self, window, code="k"):
+        made = []
+        real = cf.solve
+        cf.solve = lambda w, todo, workers: made.extend(todo) or real(w, todo, workers)
+        try:
+            return self.build(window, code), made
+        finally:
+            cf.solve = real
+
+    def test_the_stored_build_is_the_plain_build(self):
+        self.assertEqual(self.build(self.window), cf.build(self.window))
+        self.assertEqual(self.solved(self.window), (cf.build(self.window), []))
+
+    def test_the_file_holds_every_point_of_the_tiles_made_whole(self):
+        cf.tile = self.real_tile
+        window = made_up(32, 6, 5, 13, -19)
+        tiles = unpack_file(cf.build(window))
+        self.assertGreater(len(cf.tiles_of(window)), 1)
+        for at in cf.tiles_of(window):
+            whole = cf.tile(window, at[0], at[1], NEAR)
+            self.assertTrue(np.array_equal(tiles[at], whole) if np.any(whole) else at not in tiles)
+
+    def test_one_cell_changed_solves_only_the_tiles_that_read_it(self):
+        self.build(self.window)
+        for cell in ((5, 5), (0, 16), (30, 31)):
+            changed = cf.Window(self.window.base.copy(), self.window.accent.copy(), self.window.region.copy(), self.window.left, self.window.top)
+            row, col = cell[1] - self.window.top, cell[0] - self.window.left
+            changed.base[row, col, 0] = cc.B["sand"] if changed.base[row, col, 0] & cc.KIND_MASK != cc.B["sand"] else cc.B["grass"]
+            data, made = self.solved(changed)
+            reach = {((cell[0] + dx) // cf.TILE_CELLS, (cell[1] + ds) // cf.TILE_CELLS) for dx in (-cf.REACH, cf.REACH) for ds in (-cf.REACH, cf.REACH)}
+            self.assertEqual(set(made), reach)
+            self.assertEqual(data, cf.build(changed))
+            self.build(self.window)
+
+    def test_the_map_moved_whole_solves_nothing_where_tiles_keep_their_cells(self):
+        first = self.build(self.window)
+        wider = self.window.cut(self.window.left - 40, self.window.top - 40, 150, 134)
+        self.assertEqual(self.solved(wider), (first, []))
+
+    def test_other_code_solves_every_tile(self):
+        self.build(self.window)
+        data, made = self.solved(self.window, "other")
+        self.assertEqual(set(made), set(cf.tiles_of(self.window)))
+        self.assertEqual(data, cf.build(self.window))
+
+    def test_a_tile_no_cell_reaches_any_more_leaves_the_file(self):
+        self.build(self.window)
+        less = self.window.cut(self.window.left, self.window.top, 20, 20)
+        self.assertEqual(self.build(less), cf.build(less))
+        self.assertEqual(set(unpack_file(self.build(less))), set(unpack_file(cf.build(less))))

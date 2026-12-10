@@ -8,7 +8,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import baked_layout, game_file, godot_variant, layout_rows, manifest, transform_layout as T  # noqa: E402
+from bake import baked_layout, game_file, godot_variant, layout_rows, manifest, room_rows, transform_layout as T  # noqa: E402
 from bake.store import Store  # noqa: E402
 
 FORBIDDEN = re.compile(r"(?<![\w.-])layout\.json")
@@ -34,6 +34,10 @@ def state(rooms=("1", "2", "9"), moved=None):
         "rooms": len(rooms), "room_ids": list(rooms),
         "catalogue": {"open_skies": {"9": True}, "house_floors": {}, "rock_floors": {}},
         "meta": {"water_pace": {"2": 0.5}},
+        "room_rows": {"rank_count": tagged("i", len(rooms)), "paths_drawn": True,
+                      "rooms": {room: {"k": tagged("i", at), "tt": tagged("c", [0.5, 0.5, 0.5, 1.0])} for at, room in enumerate(rooms)},
+                      "feet": {"space:inn": {"cells": [tagged("v3i", [9, 0, 0])], "blend": False}},
+                      "paths": {"000000": {"from": "1", "to": "2", "roads": tagged("pc", [0.0, 1.0, 0.0, 0.0])}}},
         "layout": {
             "_world_cells": {"#": "d", "k": [tagged("v3i", [1, 0, 0])], "v": [["1"]]},
             "frames": obj("LayoutFrames", {"frame_of": {"9": "space:inn"}, "spaces": {"space:inn": {"members": ["9"]}}, "order": ["space:inn"]}),
@@ -132,10 +136,18 @@ class Step(unittest.TestCase):
             with self.assertRaises(baked_layout.NotALayout):
                 baked_layout.read(tx)
 
-    def test_the_export_is_the_games_binary_of_the_pieces_and_nothing_beside_it(self):
+    def test_the_room_rows_read_from_the_pieces_are_the_exported_file(self):
+        self.step(state())
+        T.export(self.store, self.world, say=self.said.append)
+        with self.store.tx() as tx:
+            read = room_rows.file_of(room_rows.read(tx))
+        with open(os.path.join(self.world, room_rows.OUT), "rb") as handle:
+            self.assertEqual(read, handle.read())
+
+    def test_the_export_is_the_games_binaries_of_the_pieces_and_nothing_beside_them(self):
         self.step(state())
         out = T.export(self.store, self.world, say=self.said.append)
-        self.assertEqual(os.listdir(self.world), [T.OUT])
+        self.assertEqual(sorted(os.listdir(self.world)), sorted([T.OUT, room_rows.OUT]))
         with open(out, "rb") as handle:
             self.assertEqual(handle.read(), layout_rows.file_of(json.loads(json.dumps(state(), sort_keys=True))))
         doc = game_file.read_file(out)
@@ -162,6 +174,24 @@ class Step(unittest.TestCase):
         out = T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
         with open(out, "rb") as handle:
             self.assertEqual(handle.read(), layout_rows.file_of(json.loads(json.dumps(state(), sort_keys=True))))
+
+    def test_the_room_rows_leave_the_pieces_as_their_own_row_file_beside_the_layout(self):
+        emit = os.path.join(self.tmp.name, "layout.emit")
+        game_file.write_file(emit, godot_variant.file_bytes(state()))
+        T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
+        made = game_file.read_file(os.path.join(self.tmp.name, room_rows.OUT))
+        tables = made["tables"]
+        self.assertEqual(sorted(tables[room_rows.ROOMS]["index"]), sorted(state()["room_ids"]))
+        self.assertEqual(sorted(tables[room_rows.FEET]["index"]), ["space:inn"])
+        self.assertEqual(len(tables[room_rows.PATHS]["index"]), 1)
+        self.assertEqual(made["head"]["rank_count"], len(state()["room_ids"]))
+        with open(os.path.join(self.tmp.name, "layout.var"), "rb") as handle:
+            self.assertNotIn(b"room_rows", handle.read())
+
+    def test_the_room_rows_are_room_and_space_pieces(self):
+        pieces = baked_layout.split(state())
+        self.assertIn("room_rows/rooms", pieces[(baked_layout.ROOM, "1")])
+        self.assertIn("room_rows/feet", pieces[(baked_layout.SPACE, "space:inn")])
 
     def test_the_producer_is_handed_a_file_to_emit_and_the_folder_to_lay_out_on(self):
         words = T.producer("maps/m", self.world, "/scratch/1.emit", "land")
