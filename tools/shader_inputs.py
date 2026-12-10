@@ -29,7 +29,7 @@ DATA = os.path.join(ROOT, 'tests', 'shader_inputs_ratchet.json')
 FAMILIES = ('rd', 'compatibility')
 ENTRY_POINTS = ('vertex', 'fragment', 'light', 'sky')
 RENDERER_NAMES = {'RENDERER_COMPATIBILITY': 'compatibility', 'RENDERER_MOBILE': 'mobile', 'RENDERER_FORWARD_PLUS': 'forward_plus'}
-CURRENT = {'rd': 'forward_plus', 'compatibility': 'compatibility'}
+CURRENT = {'rd': 'forward_plus', 'mobile': 'mobile', 'compatibility': 'compatibility'}
 BASE = 'base'
 
 

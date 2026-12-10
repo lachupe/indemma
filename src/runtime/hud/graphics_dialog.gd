@@ -82,7 +82,7 @@ const NOTE_WATER: String = "Foam, light on shallow beds, reflections of banks an
 const NOTE_WATER_COMPATIBILITY: String = "Foam and light on shallow beds; this renderer draws no reflections"
 const NOTE_FINE_COMPATIBILITY: String = "This renderer draws the ground without pictures"
 const NOTE_LAND: String = "Off draws the land from the shipped levels alone, without the near detail"
-const NOTE_LAND_COMPATIBILITY: String = "This renderer draws the land from the shipped levels"
+const NOTE_LAND_COMPATIBILITY: String = "This renderer draws the land from the shipped levels alone"
 ## The sky clouds row (FEAT.378): flat or volumetric, at once; Compatibility always flat.
 const NOTE_CLOUDS: String = "Volumetric clouds have depth and light; slower on weak graphics"
 const NOTE_CLOUDS_COMPATIBILITY: String = "This renderer always draws flat clouds"

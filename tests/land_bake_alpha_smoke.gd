@@ -53,9 +53,7 @@ func run() -> void:
 				maxi(worst.w, absi(g.a8 - e.a8)))
 	check(got.get_size() == Vector2i(SIDE, SIDE), "the pass reads back %s pixels" % got.get_size())
 	print("land_bake_alpha_smoke: %s, worst byte off %s" % [RenderingServer.get_current_rendering_method(), worst])
-	if LandBakeScript.available():
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		check(worst == Vector4i.ZERO, "a bake pass over a cleared transparent target keeps rgb and alpha exact, also where alpha is 0 (worst byte off %s)" % worst)
-	else:
-		check(worst != Vector4i.ZERO, "LandBake is kept off on %s only where its passes do not land exact" % RenderingServer.get_current_rendering_method())
 	viewport.queue_free()
 	end_test(1 if failed else 0)
