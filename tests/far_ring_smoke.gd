@@ -116,6 +116,7 @@ func run() -> void:
 	check(not window.local_spaces.space_roots.has(FAR_SPACE), "and the space whose way in left the far ring lets its model go")
 	check_rules(window, laptop)
 	check_grid(window)
+	await check_streamed(window, laptop, far_key)
 	check_discovery(window, map, far_key)
 	set_word("")
 	window.queue_free()
@@ -164,12 +165,51 @@ func check_rules(window: MapWindow, word: String) -> void:
 		check(door.is_empty() or window.views.has(door) or window.far_rooms.has(door) or ring_of(window, door) <= float(far) + 0.5,
 			"%s: no space's model stands past the far ring: %s" % [word, space])
 
-func check_grid(window: MapWindow) -> void:
-	window.set_grid_mode("full")
+func guides_shown(window: MapWindow) -> int:
 	var shown: int = 0
 	for id: String in window.views:
 		for side: int in range(4):
 			shown += int(window.guides.shows(id, side))
+	return shown
+
+func step_in_frames(window: MapWindow, cell: String, what: String) -> void:
+	window.refresh(cell)
+	var calm: bool = await await_frames_until(window.settled, 60.0)
+	check(calm, "streamed: the window settles in frames after %s" % what)
+	await process_frame
+
+func check_streamed(window: MapWindow, word: String, far_key: String) -> void:
+	await step_in_frames(window, at(Vector2i.ZERO), "a step")
+	check_rules(window, word)
+	var lid: MapRoof = window.roofing.roofs.get(far_key)
+	var space: LocalSpaceRoot = window.local_spaces.space_roots.get(FAR_SPACE)
+	check(lid != null and space != null, "streamed: the far house's lid and the far space's model stand after a step in frames")
+	var lid_id: int = lid.get_instance_id() if lid != null else 0
+	var space_id: int = space.get_instance_id() if space != null else 0
+	await step_in_frames(window, "900", "entering the space")
+	var misses: int = window.cache.misses
+	await step_in_frames(window, at(Vector2i.ZERO), "leaving the space")
+	check(window.cache.misses == misses, "streamed: leaving the space shows the world's frame again from the cache")
+	var lid_now: MapRoof = window.roofing.roofs.get(far_key)
+	var space_now: LocalSpaceRoot = window.local_spaces.space_roots.get(FAR_SPACE)
+	check(lid_now != null and lid_now.get_instance_id() == lid_id,
+		"streamed: the frame shown again from the cache keeps its far lid, the same instance")
+	check(space_now != null and space_now.get_instance_id() == space_id,
+		"streamed: and its far space's model, the same instance")
+	check_rules(window, word)
+	window.set_grid_mode("full")
+	await step_in_frames(window, at(Vector2i(-3, 0)), "a step away with the grid on")
+	await step_in_frames(window, at(Vector2i.ZERO), "the step back")
+	var shown: int = guides_shown(window)
+	check(shown > 0 and window.guides.count() == shown,
+		"streamed: back among rooms at rest the batch holds a guide for each side the owner pass shows: %d of %d" % [window.guides.count(), shown])
+	window.set_grid_mode("off")
+	window.refresh(at(Vector2i(3, 0)))
+	window.settle_now()
+
+func check_grid(window: MapWindow) -> void:
+	window.set_grid_mode("full")
+	var shown: int = guides_shown(window)
 	var batch: Node = window.get_node_or_null(NodePath(str(WindowGuides.NAME)))
 	check(batch is MultiMeshInstance3D and shown > 0 and window.guides.count() == shown,
 		"with the grid on one batch under the window holds a guide for each side the owner pass shows: %d of %d" % [window.guides.count(), shown])
