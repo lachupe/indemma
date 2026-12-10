@@ -41,6 +41,10 @@ every code key once) and one warm bake.
 - Measured on main 2f2abe0b81: 162 of 337 bake modules are in the code of 17 steps at once. Paint reaches the cave shell through
   paint_stage → surface_io → house_pads → side_small → side_compose → way_records → cave_shell. Ground owners reach it
   through frame_land. world_bake imports cave_shell directly.
+- 2026-12-10, the user on rules shared between steps: "dont make all rules into one library. create files for each. to separate them
+  even on file basis or so". So: one rule per file, kept in the folder of the step that owns the fact, and declared file by file by
+  each step that uses it (bake/folders.json `imports`). Libraries hold machinery only. A step that needs another step's result
+  reads its pieces.
 - Order (the user's): (a) folders, contract test, dependency review; then (b) keys by the code each piece ran.
 
 ## Price
