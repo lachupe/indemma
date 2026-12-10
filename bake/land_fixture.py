@@ -12,8 +12,8 @@ import zlib
 import numpy as np
 
 from bake.fineio import write_fine
+from bake.grid import FINE as PER
 
-PER = 8
 TEXELS = 2
 
 
@@ -62,6 +62,4 @@ def main(argv):
     west, east, south, north = given["box"]
     heights = {(west + i, north - j): float(h) for j, row in enumerate(given["rows"]) for i, h in enumerate(row)}
     write_land(folder, (west, east, south, north), heights=heights, water={(int(x), int(y)): 255 for x, y in given.get("sea", [])})
-    from bake import godot_variant
-    godot_variant.write_twin(os.path.join(folder, "world.json"))
     return 0
