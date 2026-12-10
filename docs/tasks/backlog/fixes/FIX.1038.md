@@ -1,11 +1,14 @@
 ---
 id: "FIX.1038"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "96fe53bab999 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1038 — A red that main shares does not block a branch's gate; quick_gate with named tests runs only them
@@ -50,8 +53,13 @@ The gate tools' Python tests with a scratch repository whose main carries a plan
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: read how gate_results.py stores a result and where quick_gate.sh decides "waiting for the bake"
-Blockers / unverified: no landing-tool change while a package runs
+Commit: uncommitted on `fix/1038-shared-reds`. Git could not create the worktree index lock on the read-only filesystem.
+Implemented: the gate records one verdict using main's exact stored result at the merge base. A red matches by its full
+test name, with the existing check for different failure details still in force. Handover and landing use that verdict.
+Positional test names run alone and produce a partial record. A landing can still add tests to its normal gate with
+`--tests`. Before- and after-bake records are scoped to their respective landing phases.
+Validation: `tests.test_gate_results`, `tests.test_handover_check`, `tests.test_quick_gate_gate`, `tests.test_landing`,
+`tests.test_gate_auto`, and `tests.test_tools_conventions` passed by unittest. Gate and landing checks used scratch
+repositories, stored results made for the tests, and a stand-in engine.
+Next action: run a full gate in the coordinator's landing window. Older records without gate scope require a fresh gate.
+Blockers / unverified: the real gate, Godot, bakes, and real landings were outside this worker's validation scope.
