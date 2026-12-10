@@ -8,7 +8,7 @@ static func shown(catalogue: MapCatalogue, id: String, direction: String) -> boo
 	return BakedRooms.visible(catalogue, id, direction) and not _unknown(catalogue, id, direction)
 
 static func covered(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return BakedRooms.visible(catalogue, id, direction) and _unknown(catalogue, id, direction) and BakedEdges.secret_exit(catalogue, id, direction)
+	return BakedRooms.visible(catalogue, id, direction) and _unknown(catalogue, id, direction)
 
 static func drawn(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return shown(catalogue, id, direction) or covered(catalogue, id, direction)
