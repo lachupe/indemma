@@ -3,18 +3,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 import zlib
 
 import numpy as np
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT not in sys.path:
-    sys.path.insert(0, PROJECT)
 
-from bake import regions  # noqa: E402
-from bake import tile_pieces  # noqa: E402
-from bake.tile_pieces import digest_of  # noqa: E402
+from bake import regions
+from bake import tile_pieces
+from bake.tile_pieces import digest_of
 
 STEP = "land_inputs"
 FILE = "land_inputs.bin"
@@ -247,7 +244,7 @@ def plate_cut(plates):
     return whole, partial
 
 
-def owned(mask, whole, box):
+def owned_image(mask, whole, box):
     out = np.where(mask, 255, 0).astype(np.uint8)
     for x, y in whole:
         if box.holds(x, y):
@@ -308,7 +305,7 @@ class Inputs:
             window = part.grown(MARGIN["rock"])
             layers.append(cut(region_rock(rooms_in(self.rooms, window), self.ranges, self.spots, self.overlay, window,
                                           self.palette["rock_color"]), window, part).reshape(part.deep, part.wide * 4))
-        layers.append(owned(cut(self.mask, self.box, part), self.whole, part))
+        layers.append(owned_image(cut(self.mask, self.box, part), self.whole, part))
         return b"".join(np.ascontiguousarray(layer).tobytes() for layer in layers)
 
 

@@ -58,7 +58,7 @@ class LandInputsTest(unittest.TestCase):
         np.testing.assert_array_equal(tiled["country"], li.country(inputs.rooms, box))
         np.testing.assert_array_equal(tiled["rock"], li.region_rock(inputs.rooms, inputs.ranges, inputs.spots, OVERLAY, box,
                                                                      inputs.palette["rock_color"]))
-        np.testing.assert_array_equal(tiled["owned"], li.owned(inputs.mask, inputs.whole, box))
+        np.testing.assert_array_equal(tiled["owned"], li.owned_image(inputs.mask, inputs.whole, box))
 
     def test_a_warm_run_solves_nothing_and_an_edit_solves_only_the_tiles_its_window_reaches(self):
         inputs = made_up()

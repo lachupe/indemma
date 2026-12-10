@@ -8159,7 +8159,7 @@
    "id": "land.owned_cells",
    "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut",
    "stage": "3 bake step land_inputs",
-   "owner": "bake/land_inputs.py:owned",
+   "owner": "bake/land_inputs.py:owned_image",
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin and `plate_cuts`",
    "readers": [],
    "mirrors": [],
