@@ -19,6 +19,8 @@ var field := LineEdit.new()
 var whom := LineEdit.new()
 var whom_pick := MenuButton.new()
 var whom_row := HBoxContainer.new()
+## Who told the player something, newest first: what Up and Down step through in a tell.
+var tellers: PackedStringArray = []
 ## The Command run with the answer.
 var command: String = ""
 ## Takes the answer in place of `answered` where set (an action bar cell's input or one of its variables, FEAT.60):
@@ -48,6 +50,7 @@ func _init() -> void:
 	whom.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	whom.keep_editing_on_text_submit = false
 	whom.text_submitted.connect(func(_t: String) -> void: field.grab_focus(); field.edit())
+	whom.gui_input.connect(_step_keys)
 	whom_row.add_child(whom)
 	whom_pick.name = "WhomPick"
 	whom_pick.text = "▾"
@@ -60,6 +63,7 @@ func _init() -> void:
 	field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	field.keep_editing_on_text_submit = false
 	field.text_submitted.connect(submit)
+	field.gui_input.connect(_step_keys)
 	row.add_child(field)
 	search_row.add_theme_constant_override("separation", 6)
 	search_row.visible = false
@@ -116,6 +120,7 @@ func ask_whom(label: String, run_command: String, named: String, recent: PackedS
 	ask(label, run_command)
 	whom_row.visible = true
 	whom.text = named
+	tellers = recent
 	var popup: PopupMenu = whom_pick.get_popup()
 	popup.clear()
 	for person: String in recent:
@@ -124,6 +129,22 @@ func ask_whom(label: String, run_command: String, named: String, recent: PackedS
 	if is_inside_tree() and named.is_empty():
 		whom.grab_focus()
 		whom.edit()
+
+## The name `by` places further down the tellers (1: the one before, -1: the newer one); the newest where the box
+## holds none of them.
+func step_whom(by: int) -> void:
+	if not whom_row.visible or tellers.is_empty():
+		return
+	var at: int = tellers.find(whom.text.strip_edges())
+	whom.text = tellers[clampi(at + by, 0, tellers.size() - 1)] if at >= 0 else tellers[0]
+	whom.caret_column = whom.text.length()
+
+func _step_keys(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or not whom_row.visible or key.keycode not in [KEY_UP, KEY_DOWN]:
+		return
+	step_whom(1 if key.keycode == KEY_DOWN else -1)
+	accept_event()
 
 func pick_whom(person: String) -> void:
 	whom.text = person

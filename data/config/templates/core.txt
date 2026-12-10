@@ -122,9 +122,9 @@
 
 # --- Group and talk
 # $tell is who told you something last: the action keeps it, and `te hello` answers them from the command line
-# (Alt+R is the game's own way to the same). `rep` reads your score once and tells the room your hits, mana and moves; `rdy` says you are ready. `agroup_on`
+# (the R key is the game's own way to the same). `rep` reads your score once and tells the room your hits, mana and moves; `rdy` says you are ready. `agroup_on`
 # takes into your group whoever raises a hand, `agroup_off` stops that. The game's own: `gt hello` and the G key talk
-# to the group, Alt+R answers who told you last, Alt+T tells, Alt+N narrates.
+# to the group, R answers who told you last, Alt+T tells, Alt+N narrates.
 #var tell=nobody
 #action >tell ^$1 tells you=#var tell=$1
 #alias te=tell $tell $0
