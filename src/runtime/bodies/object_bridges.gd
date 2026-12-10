@@ -522,7 +522,7 @@ static func add_natural_mesh(view: RoomObjectView, rings: Array[PackedVector2Arr
 				natural_triangle(tool, Vector3(xs[end], centre.y, centre.x), edge_a, edge_b, facing)
 	tool.generate_normals()
 	var piece := MeshInstance3D.new()
-	piece.mesh = tool.commit()
+	piece.mesh = GpuReadback.made(tool)
 	piece.material_override = surface
 	view.add_child(piece)
 
@@ -670,7 +670,7 @@ static func hide_canopy(half: float, eave: float, ridge: float) -> ArrayMesh:
 			for index: int in [0, 1, 2, 0, 2, 3]:
 				tool.add_vertex(corners[index])
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 ## The stretches along the prop's X a parapet or a rail on the edge at `z` runs, of the deck's length: all of it
 ## but where it is left open (`openings`), each Vector2(from, to).

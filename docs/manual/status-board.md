@@ -32,13 +32,16 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
     tools/status.py page [--port=N] [--bind=ADDRESS]    serve it; default 127.0.0.1:8583
     tools/status.py page --out=FILE                     write it once
 
-Drawn, from the top: a strip per machine (load, memory, disk, with an alert when memory or disk is short or the
-machine is silent); tiles with the main counts; what waits on the user, with each question's text; the tickets in
+Drawn, from the top: a strip per machine (load, memory, disk and Godot slots, with an alert when memory or disk is short
+or the machine is silent, and what occupies it: each running Godot as tests, screenshots, bake, import or game, the
+recorded jobs and the package); tiles with the main counts; what waits on the user, with each question's text; the tickets in
 flight by kind and phase; the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line,
 each ticket opening into its priority, stage, creation date, owner, slices and goal; the landing glass (landing now at
 the bottom, the queue above it, checked branches nobody took on top); the sessions with their role and last event; the
 branches landed per day and the last landings with their changelog lines and tickets, read from main's history.
-Below, the board's remaining text blocks. Read-only; it fills the window, reloads every minute (a countdown shows when, and what was opened stays open) and collects at most once
+Below, the board's remaining text blocks. Read-only; it fills the window and reloads every 15 seconds (a countdown shows when, what was opened stays open, and
+Refresh now reads everything again at once). The machine it runs on is read live at each reload; tickets, branches
+and the other machines are read at most once a minute and collects at most once
 a minute. It listens on this machine alone by default. From another device, forward the port over ssh
 (`ssh -L 8583:127.0.0.1:8583 HOST`, then open http://127.0.0.1:8583/ there); `--bind` opens it to a network and is
 for a private one only, since the page has no login. Long runs go through `tools/job.sh start status-page -- ...`.

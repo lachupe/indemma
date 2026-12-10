@@ -434,7 +434,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			ports.ui.viewport().set_input_as_handled()
 			return
 	# A left click on a figure (its target pick, its card) or a container is a Binding of the play context now
-	# ("Left on mob", "Left on item": data/profiles/default/bindings.txt), answered in _input() by CommandRunner.mouse().
+	# ("Left on mob", "Left on item": data/config/system/keys.txt), answered in _input() by CommandRunner.mouse().
 
 ## A figure selected by a left click, on it in the scene or on its row of the room card: it is said to have been
 ## clicked (RoomOccupants.figure_clicked, which for one of the player's own is a click on its frame), it becomes the

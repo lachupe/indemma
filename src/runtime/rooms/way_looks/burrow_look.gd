@@ -88,4 +88,4 @@ static func lumpy_dome(seed: int) -> Mesh:
 	var tool := SurfaceTool.new()
 	tool.create_from_arrays(arrays)
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)

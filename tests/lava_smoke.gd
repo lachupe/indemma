@@ -15,8 +15,6 @@ extends "res://tests/test_support.gd"
 #   lies across and crust at its rim; and a red light low over it, a room lamp (MapLighting fades it by distance),
 #   that reaches the rooms beside it. The hall beside it has neither. A bridge over lava has the sheet under its deck.
 
-const MapSource = preload("res://tests/map_source.gd")
-
 var failed: bool = false
 
 func run() -> void:
@@ -45,8 +43,10 @@ func run() -> void:
 		print("lava_smoke: no --map, the names alone")
 		end_test(1 if failed else 0)
 		return
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.layers())
-	check(laid.catalogue != null and laid.overlay != null, "The map lays out as the game lays it")
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
+		end_test(1)
+		return
 	var world: MapCatalogue = laid.catalogue
 	var visuals: MapOverlay = laid.overlay
 	var pools: Array[String] = []

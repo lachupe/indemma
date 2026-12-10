@@ -6,6 +6,62 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-10 — Ways up and down stand inside their rooms again, yard gates fit their openings and paths past a corner lie on the ground.
+
+## 2026-12-10 — The houses check no longer takes a town's wall for a building's kit wall.
+
+## 2026-12-10 — The guide's pages are rewritten: what Indemma is, the three views, walking and the keypad, the keys and the quick action bar, prompting keys, #action making buttons, the stat corner, inventory by dragging. The room card no longer lists a mount someone else rides.
+
+## 2026-12-10 — Tests that compared the baked world with rules the game no longer runs now read the baked records.
+
+## 2026-12-10 — Dispel evil cries out: a short choir in a chapel.
+
+## 2026-12-10 — The tests that lay the map out several times free each world before the next, and test processes give freed memory back to the system.
+
+## 2026-12-10 — Map tests that only read the laid-out world share one per test process instead of laying the map out each (about 70 s a test).
+
+## 2026-12-10 — Meshes the game builds keep their data where it is needed, so building rooms reads nothing back from the graphics card.
+
+## 2026-12-10 — A start that died comes up safer for the stage it died in and says which; the land bake stays off after two failed tries.
+
+## 2026-12-10 — The launcher picks a first start's renderer and preset from a table of graphics cards and memory.
+
+## 2026-12-10 — Every model mesh gets its levels of detail in one place; mirrored wall pieces and hedges have them for the first time.
+
+## 2026-12-10 — The client measures its own delay from input to send and from game output to screen; a command no longer waits a frame or a round trip before it leaves.
+
+## 2026-12-10 — Sounds: a bow shot for shooting, a heavier bash, mob cries tidied after listening
+
+## 2026-12-10 — A new player's config is one core file with Mr. Azazello's whole setup in explained sections, and a keys file for a warrior and for a mage.
+
+## 2026-12-10 — Duke's reading aids and notices (herb, key and spell names, spells wearing off, poisons) are an optional config file, switched on with #include duke.
+
+## 2026-12-10 — A new player's config starts as Mr. Azazello's own setup, in short explained sections, with keys for warrior, mage, healer, scout, ranger, shaman and troll.
+
+## 2026-12-10 — An action can now put a named button on the quick action bar over the cells with #quick (for example #quick -for 30 Group Gandalf=group Gandalf), and #unquick takes it away.
+
+## 2026-12-10 — A start after a crash comes up on safer settings for the stage that stopped and says which (FEAT.565, FIX.1002)
+
+## 2026-12-10 — The launcher picks the first start's renderer and graphics preset from a rough hardware table (FEAT.573)
+
+## 2026-12-10 — Some spells touch the whole sound for a moment: black breath lowers music and ambience, darkness dulls the highs, hold brings a short hush.
+
+## 2026-12-10 — Mobs cry out by their kind when they attack, are hit and die (undead, wolves, bears, orcs, trolls, rats, bats, insects, people), and skills sound: bash, backstab, rescue, flee, bows and crossbows made ready.
+
+## 2026-12-10 — Places sound of what they are: streets, inns, shops, smithies, kitchens, camp fires, temples, prisons, dens and hives have their own ambience over the land's, heard faintly from next door.
+
+## 2026-12-10 — Your aliases, keys, variables, buttons and actions now live in one config folder: core.txt for all your characters and one file per character, moved there from the old files on first start with a backup of each.
+
+## 2026-12-10 — The ground beside rooms built in detail no longer lags behind the walk when the land is drawn from its bake.
+
+## 2026-12-10 — Logging in to MUME always plays that character's profile, made from MUME's data where there is none; MUME's race, side and class override an offline profile
+
+## 2026-12-10 — A profile has one name, the MUME character's; Start-up details show above the start window and to its right; the guide's dots turn pages
+
+## 2026-12-09 — Saving finds, unread lines, shader records and model caches no longer writes files on the main thread, and zone music from an outside folder is read in the background.
+
+## 2026-12-09 — Walls turn see-through only where they stand between the camera and the figure, and a miniature's walls no longer ghost all at once when the camera is close.
+
 ## 2026-12-09 — The acceptance page shows a room for every ticket whose record names its picture rooms (30 tickets had none).
 
 ## 2026-12-09 — Interface sounds: clicks, windows opening and closing, pages and alerts, with their own switch.
@@ -240,59 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
 
 ## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
-
-## 2026-12-07 — docs: FIX.986 filed, the exit-leak regression that holds five tickets off prove
-
-## 2026-12-07 — tools: an off-screen capture Godot no longer runs on after its slot's time limit
-
-## 2026-12-07 — Pooled map tests: a header asking for more than the pool gives runs alone, and the slot key stays with its Godot.
-
-## 2026-12-07 — The map tier runs its tests in pooled shared Godots (one engine start and one parsed map per group instead of per test); the 14 tests over 8.5 GB or 200 s keep a Godot of their own.
-
-## 2026-12-07 — tools: a shared landing red must fail main's own checks
-
-## 2026-12-07 — A landing no longer takes a red as main's when the same test fails for another reason.
-
-## 2026-12-07 — Picture check of the last 9 arch tickets: FIX.370 sent back to fixing, 8 retakes; the debt is down to 25.
-
-## 2026-12-07 — Picture check of 10 more tickets: 3 passed to you, 2 sent back to fixing, 5 retakes.
-
-## 2026-12-07 — FIX.924 and FIX.917 proven by named tests and closed.
-
-## 2026-12-07 — Picture check of 10 more tickets: 1 passed to you, 3 sent back to fixing, 6 retakes; FIX.978 rewritten.
-
-## 2026-12-07 — Picture check of 10 more tickets: 1 passed to you, 1 sent back to fixing, 8 retakes.
-
-## 2026-12-07 — The land stage is computed in every bake pass again; the store no longer keeps or reads back its whole result.
-
-## 2026-12-07 — Ticket pictures start at noon and a map edit's first picture is taken from the player's own camera.
-
-## 2026-12-07 — 21 more tickets proven by their own tests and closed.
-
-## 2026-12-07 — Two bake-speed tickets and FIX.984 filed (the land stage bytes move with the hash seed in tests).
-
-## 2026-12-07 — The map-tier memory and sharing report is written; PERF.57-59 filed.
-
-## 2026-12-07 — A cave or house footprint beside a cliff the bake closes now stands at the cliff's far end instead of the room's floor.
-
-## 2026-12-07 — The same bake twice now writes the same world.json and heights.json: run timings, cache counts and the date are in the bake's log, not in the land's files.
-
-## 2026-12-07 — A bake of unchanged inputs reads its height windows back instead of solving all of them again in every pass.
-
-## 2026-12-07 — Front stairs stand on their room's flat ground instead of reaching past its edge.
-
-## 2026-12-07 — Front stairs stand on their room's flat ground instead of reaching past its edge.
-
-## 2026-12-07 — Front stairs stand on their room's flat ground instead of reaching past its edge.
-
-## 2026-12-07 — Proofs of the last bake batch written into FIX.970-972; FIX.981 filed: the landing rule should compare the failing check lines.
-
-## 2026-12-07 — A miniature room lifted off its ground keeps its own floor inside a stepped village terrace.
-
-## 2026-12-07 — The bake reads every data file it uses as an input of its key, so a changed file is never skipped.
-
-## 2026-12-07 — A building's ground no longer joins the field beside it as flat ground across a step; the bake decides which rooms meet it.
-
-## 2026-12-07 — A building's ground no longer joins the field beside it as flat ground across a step; the bake decides which rooms meet it.
-
-## 2026-12-07 — A place's ground beside a cliff now stands where the rooms really meet it, so cliffs the room text describes are drawn.

@@ -1,6 +1,7 @@
 # Automatic renderer choice: Mobile on integrated GPUs (Opus adviser, 2026-09-30)
 
-Decision (the user): Mobile on an integrated GPU, Forward+ on a discrete one, with a user override.
+Decision (the user): Mobile on an integrated GPU, Forward+ on a discrete one, with a user override. Since FEAT.573
+(ADR 0298) the choice by the adapter's type below is one row of a table: see "The first start's pick" on this page.
 
 Mechanism (checked against 4.7.2 source): project.godot `[application] config/project_settings_override="user://renderer.cfg"`.
 ProjectSettings::setup() loads it after project.godot and override.cfg (core/config/project_settings.cpp:870-880);
@@ -70,9 +71,12 @@ As designed, with these choices:
   restarts.
 - **The engine's own restart** (an export, a bare binary) takes its arguments from `/proc/self/cmdline` where there is
   one, so `--path`, `--gpu-index` and `--display-driver` survive; elsewhere the design's `get_cmdline_args()` + `--path`.
-- **Crash guard.** run.sh moves `renderer.cfg` to `renderer.cfg.failed` when the restarted start dies of a signal within
-  10 s; Auto then never asks for the method named in `.failed` again (a fixed choice still may), so there is no crash
-  on every start.
+- **Crash guard.** Before it quits to restart, the game writes the renderer stage of the start record (`StartLadder`,
+  "The start ladder" below) with the renderer it goes to and the one it came from. A restarted start that dies while that
+  renderer comes up leaves the stage open; the next start goes back to the renderer that worked and holds it
+  (`[indemma] safe_renderer`), so there is no crash on every start. Under run.sh, a restarted start that dies of a signal
+  within 10 s also loses the renderer line of `renderer.cfg` (the other rows stay), so the next start comes up on the
+  project's own Forward+ and can read the record at all.
 - Game > Renderer is a labelled separator ("Renderer (applies on restart)") and four check entries in the Game menu,
   closed by a separator. Auto from the menu writes what this adapter wants, or removes the file under Compatibility,
   where the adapter is unknown.
@@ -83,7 +87,8 @@ Verified: `tests/renderer_choice_smoke.gd`; headless with `renderer.cfg` = mobil
 engine runs `mobile`; off screen (xvfb, NVIDIA RTX 3060 Ti, no cage and no Radeon Vulkan driver on this machine): Auto,
 no restart; fixed Mobile, one restart through run.sh into Forward Mobile, then none; Auto with the file at Mobile,
 one restart back to Forward+; pinned, none; unwritable file, none; the bare binary restarts itself with its consumed
-arguments; a restarted start that crashes leaves `renderer.cfg.failed`. Mobile against Forward+ off screen (10 views,
+arguments; a restarted start that crashed left `renderer.cfg.failed` (the crash guard of that time; since FEAT.565 the
+start record holds it, not run on a screen). Mobile against Forward+ off screen (10 views,
 NVIDIA): mean luminance within 0.5 %, differences only on edges. Not verified: an integrated GPU choosing Mobile by
 itself (the Radeon has no Vulkan driver installed here), the Windows/macOS restart, the per-mesh light limit under
 load (Bree at night showed no dropped lamp in these views).
@@ -125,7 +130,7 @@ cap itself (below); `[rendering]` only where a renderer was written.
   once, so the first start is capped from its first frames and every later one from its first frame. A marked cap is
   decided again at every start (other hardware, same user://); a chosen or hand-written one never is.
 - The renderer's own writes (`write()`, `forget()`) keep the cap, and the cap's keep the renderer. run.sh's crash guard
-  (renderer.cfg moved to renderer.cfg.failed) takes the cap with it; the next start writes the default again.
+  takes out the renderer line only: the cap stays.
 - `--max-fps N` on the command line wins over the file, as the engine has it; the start then leaves `Engine.max_fps`
   alone (`pinned_fps()`). run.sh starts everything but the game (scripts, headless runs, the editor) with `--max-fps 0`,
   since the tools share the game's user:// and would otherwise run capped; `tools/perf_probe.gd --fps=N` sets its own.
@@ -179,48 +184,90 @@ The earlier 49 player models were rebuilt from their original rigs with smooth n
 `tools/blender/player_texture_variants.py`; its special fists model retains its hand-bending recipe.
 The general texture pass preserves that work and the individual finishing recipes used by other packs.
 
-## The adapter rule (FEAT.556, FIX.996)
+## The first start's pick: one rough hardware table (FEAT.573, ADR 0298; the adapter rule of FEAT.556 grown)
 
-Before the first start on a listed adapter the game writes the Minimum preset and the rule's renderer into
-`user://renderer.cfg`, through `RendererChoice` and `GraphicsSettings` (`AdapterRule.settle()`, called from
-`RendererChoice.check_at_start()`), then restarts once for the renderer as for any renderer choice. The list is a data
-table, `data/render/adapter_rules.json`: one row per adapter name (a substring, case ignored) and OS name
-(`OS.get_name()`), with the preset and the renderer. First row: AMD Radeon Pro 5300M on macOS, Minimum on Mobile.
+The renderer and the graphics preset a machine's first start comes up on are picked by one function,
+`StartPick.pick()` (src/runtime/render/start_pick.gd), from one table, `data/render/adapter_rules.json`. The sketch at
+the top of this page (Mobile on an integrated GPU, Forward+ on a discrete one, decided in `RendererChoice.wanted()` by
+the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neither decides anything any more.
 
-- Written once, then marked: `[indemma] adapter_rule = "<rule id>"`. A later start holds the rule's renderer while the
-  file still names it, and writes nothing.
-- Never over a player's choice: nothing is written when Game > Renderer holds a fixed renderer, when the file names a
-  renderer other than what Auto would give, or holds a row of the presets or a frame cap or render scale the game did
-  not write itself.
-- To turn it off (a tester): put `adapter_rule = "off"` under `[indemma]` in `user://renderer.cfg`; the rule then does
-  nothing on that machine.
+- **What is asked of the machine**: the adapter's name, its kind (`integrated`, `discrete`, `virtual`, `cpu`; empty where
+  it cannot be seen, which is always so in the launcher: it runs on Compatibility), the memory in MB (0 where unknown) and
+  the OS name. Not asked: graphics memory (the engine does not report an adapter's total) and anything about shaders
+  (FEAT.573, "Question for the user").
+- **A row** has an `id`, a `tier`, a `preset`, a `renderer`, its reason in words (`why`) and one or more conditions, all
+  of which must hold: `adapter` (pieces of the name, any one found in it, case ignored), `adapter_not` (none found), `os`,
+  `kind`, `ram_below_mb` (memory known and below), `ram_from_mb` (memory known and at least). "GPU generation" is the
+  adapter names: a few per vendor, plain text, no patterns.
+- **Tiers, most cautious first**: `fragile` (a card known to fail: the bar Mac's Radeon Pro 5300M on macOS, Minimum on
+  Mobile, ADR 0292), then `careful` (a software renderer, little memory, an integrated chip by kind or by name, an older
+  card), then `strong` (a recent upper-range card with 16 GB of memory or more: the top preset on Forward+). A row of an
+  earlier tier wins over any row of a later one, wherever the rows stand in the file; inside a tier the first row wins.
+- **A machine no row matches** gets the table's `otherwise` row: Forward+ and Balanced, the middle preset (the main
+  features on, not everything at its maximum).
+- **Who picks.** The launcher, before the first start, on a scratch copy of the file, and writes it at Play
+  (`LauncherGraphics`). The game itself only where it was started without the launcher (`StartPick.settle()`, from
+  `RendererChoice.check_at_start()`), through the same function.
+- **Written once, then marked**: `[indemma] adapter_rule = "<row id>"`. A marked file is never picked for again, on any
+  machine; under Auto a later start holds the renderer the file names, whoever wrote it (the pick, or the player in the
+  launcher's panel).
+- **Never over a player's choice**: nothing is written when Game > Renderer holds a fixed renderer, when the file names a
+  renderer other than the pick's, when it holds a row of the presets or a frame cap or render scale the game did not
+  write itself, or when a clean start is on record for this adapter (`StartLadder.clean_on()`): the pick is the first
+  start's, an installed game that has been running keeps what it has.
+- **Auto without a pick** (a machine that had started before, or a player's own rows): the renderer Auto wants is the
+  table's for this machine (`StartPick.automatic()`), and nothing where the start cannot see the adapter's kind
+  (Compatibility).
+- To turn it off (a tester): put `adapter_rule = "off"` under `[indemma]` in `user://renderer.cfg`.
+- Rule test: tests/start_pick_smoke.gd.
 
-## The safe start after a start that died (FEAT.556, FIX.996)
+## The start ladder: a start after a death comes up safer (FEAT.565, FEAT.556, FIX.996, FIX.1002)
 
-A start that dies before it settled comes up one step safer next time (`SafeStart`, called from
-`RendererChoice.check_at_start()` after the adapter rule). The death record is the shader warm-up sentinel's file,
-`user://warm_up.pending`: since FEAT.556 it stands over the whole start, from the first load until the start is
-stable (`ShaderWarmup.start_settled()`, `start_stable()`): at least 30 s after the start-up monitor finished loading
-and the land bake idle (or none: `land_detail` off), at the latest 180 s after loading, so that a land bake that never
-goes idle does not keep the record for the whole session. The Mac's deaths (FIX.996) came after loading, in the land
-bake's first draw and in room building, so loading finished is not enough. It names the renderer the start ran on and the
-step in force (`safe_step`); `pass: false` marks a death outside the pass, which the warm-up does not count against
-itself. `renderer.cfg.failed` is not read: only `run.sh` writes it, players' starts never do.
+Nothing can be caught at the moment a GPU hangs or a driver ends the program, so every risky stage of a start is written
+to one record before it runs and taken out when it is through: `user://start_record.json`, owned by `StartLadder`
+(src/runtime/render/start_ladder.gd; facts `start.stage_record` and `start.land_bake_allowed`). The next start reads it in
+`RendererChoice.check_at_start()`, after the first start's pick. The decision is one pure function,
+`StartLadder.decide(record, seen, mode)`; the writers only call `enter()`, `leave()`, `move()`, `clean()` and `closed()`.
 
-| The start that died ran | The next start comes up on |
+| Stage | Entered by | Left when |
+| --- | --- | --- |
+| `renderer` (the renderer coming up) | the process before: the launcher at Play (`launch()`), or the game before it restarts for its renderer | the game's start reads it as its own (the restart's mark, or the launcher's id in `INDEMMA_START_ID`) |
+| `world_frame` (the load up to the first world frame) | the first map load's beginning (`check_at_start()` only marks the record as this start's, `watch()`: a game left before it loads a map is no death) | the start-up monitor finished loading |
+| `warm_pass` (the shader warm-up's pass) | `ShaderWarmup.begin()`, with whether the heavy kinds are in the hold and the device | 120 frames after its view is shown (`warm_through()`, which also proves the device for the heavy kinds) |
+| `land_variants` (the land's shader variants compiling) | `LandBake.setup()` | the variants compiled |
+| `land_draw` (the land bake's first fill) | the first tile's first pass | the first fill is all baked, or the bake stopped at its ceiling |
+| `first_minute` | loading finished | the start is stable: 30 s on with the land bake idle, at the latest 180 s on (`stable()`); then the start is clean and its adapter goes on the record's clean list |
+
+The stage that stopped is the last one entered and not left. A risky stage entered after the clean mark (Land detail
+raised an hour in) opens the record again until it is through. A game that ends by itself closes its record
+(`closed()`), so only a death leaves a stage open.
+
+What "safer" means is a ladder per stage (`StartLadder.LADDERS`); the rung taken is the first that changes the settings
+the dead start ran on (the record keeps them: renderer, whether on Minimum, the warm-up's hold, Land detail), so two
+starts never die in the same stage on the same settings:
+
+| Stage that stopped | Rungs, in order |
 | --- | --- |
-| at full settings, on any renderer | the Minimum preset, same renderer (step 1) |
-| at Minimum, on Forward+ | Mobile (step 2) |
-| at Minimum or the Mobile step, on Mobile | Compatibility (step 3) |
-| on Compatibility, or at step 3 | nothing changes: the last step |
+| `renderer` | back to the renderer a restart came from; else Mobile (from Forward+); Compatibility |
+| `warm_pass` | the warm-up without its heavy kinds in the hold (the device is no longer proven); the warm-up off; Minimum; Mobile; Compatibility |
+| `land_variants`, `land_draw` | Land detail off; Minimum; Mobile; Compatibility |
+| `world_frame`, `first_minute` | Minimum on the same renderer; Mobile (from Forward+); Compatibility (FEAT.556's order) |
 
-- One step per death, never back up by itself: a clean start only clears the record. The step is kept as
-  `[indemma] safe_start_step`; while the file still names the step's renderer, later starts hold it.
-- Rows are written only when a death was recorded, and only the step's own rows (step 1 the Minimum preset, steps 2 and 3
-  the renderer); a row or renderer the player sets afterwards stays.
-- The start that took a step says why in one line, in the log and as a flash on screen.
+- One rung per death, never back up by itself. A start on Compatibility with nothing left says so and changes nothing.
+- Rows are written only after a death, and only the rung's own (the warm-up row, Land detail, the Minimum preset, the
+  renderer with its mark `[indemma] safe_renderer`); while the file still names the marked renderer later starts hold
+  it; a row or renderer the player sets afterwards stays.
+- The start says why in one sentence naming the stage ("the last start stopped while the land was drawn into its
+  textures, so this one uses Land detail off; Game > Graphics can change it back."): in the log, as a flash, in the
+  start panel's renderer row, and in the launcher's Graphics panel.
+- A death on another adapter (the card was changed) takes no rung here.
 - To turn it off: `safe_start = "off"` under `[indemma]` in `user://renderer.cfg` (default `auto`).
-- Compatibility has no warm-up sentinel, so a death there is not recorded; it is the last step anyway.
+- **The land bake's trips** (FIX.1002) are a field of the same record: a bake stopped at its ceiling
+  (`BUDGET_CEILING_MS`, `BUDGET_HARD_MS`) counts once a start, a clean fill resets the count, and after two the bake is
+  not made (`StartLadder.land_verdict()`; the land draws live, one log line says so) until Graphics > Land detail, the
+  adapter or the renderer changes.
+- For a test on a real start: `--start-dies-in=STAGE` after `--` ends the process as it enters that stage.
+- Rule test: tests/start_ladder_smoke.gd (every stage, every setting).
 
 ## The launcher's Graphics panel (FEAT.556, FIX.996)
 
@@ -229,17 +276,22 @@ The launcher (Compatibility, so it starts where the game does not) offers the st
 render scale, frame cap and the three texture rows. `LauncherGraphics` (src/runtime/launcher/launcher_graphics.gd) holds it.
 
 - **Pre-selected.** The same owners the game runs at its start are run on a scratch copy of the file, so the panel shows
-  what the game would write and the game's file is not touched until Play: first start, `AdapterRule.settle` (the
-  launcher cannot see the adapter's type, so a file naming a renderer counts as the player's there); after a start that
-  died (the warm-up sentinel's record, `SafeStart.record`), `SafeStart.settle`, with its one-line reason; after a clean
-  start, the file as the player left it. A clean start is one the sentinel's `ok` list holds for this adapter (the Vulkan
-  and the OpenGL name of one card are one adapter).
+  what the game would write and the game's file is not touched until Play: first start, `StartPick.settle` (the pick of
+  the table, "The first start's pick" above; the launcher cannot see the adapter's kind, so there the rows that read the
+  name decide); after a start that died (a stage left open in the start record), `StartLadder.settle`, with its
+  one sentence naming the stage; after a clean start, the file as the player left it. A clean start is one the record's
+  clean list holds for this adapter (the Vulkan and the OpenGL name of one card are one adapter; `StartLadder.clean_on`).
+- **One line says what was picked and why**: "Picked for this computer: Balanced on Forward+: a graphics card the table
+  does not know: Forward+ with the main features on (row unknown). You can change this later under Game > Graphics."
+  The line names the pick only while the panel still shows it.
 - **Open once.** The panel opens by itself after a start that died, and once on the first start with an adapter
   (`seen_adapter` in launcher-settings.cfg), saying "You can change this later under Game > Graphics."
 - **Play writes** through `RendererChoice` and `GraphicsSettings` only (`store_preset` for the preset's other rows, then the
-  panel's rows) and carries the adapter rule's mark and the safe step's mark, so the game's start does not take its step
-  again over what the player chose. Auto removes every start row and both marks: the game decides again.
-- **The export.** `RendererChoice` names `AdapterRule`, `SafeStart` and `RenderScale`, so the Launcher preset lists them,
-  `SystemReport`, `ErrorRing` and `data/render/adapter_rules.json` (tests/test_launcher_export.py). The sentinel's readers
-  (`SafeStart.record`, `SafeStart.verdicts`) live in `SafeStart` and `RenderScale.gpu_source` is given by the game, so the
+  panel's rows) and carries the pick's mark and the ladder's renderer mark; then it closes the death it showed and
+  writes the renderer stage of the start it makes (`StartLadder.launch()`), so the game's start takes no rung again over
+  what the player chose, and a game that dies before any of its script runs is found by the next launcher. Auto removes
+  every start row and both marks: the game decides again.
+- **The export.** `RendererChoice` names `StartPick`, `StartLadder` and `RenderScale`, so the Launcher preset lists them,
+  `SystemReport`, `ErrorRing` and `data/render/adapter_rules.json` (tests/test_launcher_export.py). The record's readers
+  live in `StartLadder` and `RenderScale.gpu_source` is given by the game, so the
   launcher carries no `ShaderWarmup`, `FrameBudget` or material code.

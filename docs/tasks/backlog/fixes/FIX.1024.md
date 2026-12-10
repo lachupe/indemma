@@ -42,6 +42,10 @@ Run ways_ends_smoke by name on the current bake (map tier); the quick gate of th
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
 
+## Diagnosis (2026-12-09, the after-bake worker)
+
+Class B (bake side), one pair, not fixed. aim_bad 2 is the two ends of one way: 8413 up and 8416 down, a ladder placed by the ground. Its record in data/world/ways.json.gz has the ground way's ends a = (7453.0, 27.67, 1011.32) and b = (7458.02, 32.52, 1004.46): the piece runs 36 degrees off the line between the two rooms' middles (tests/ways_ends_smoke.gd AIM_DEGREES). The ends come from GroundWays.end_of() and aside_of() in bake/ground/ground_ways.gd; which of them turned this pair is not found yet (it needs the planner run on that pair, the ways lane's). The check is a rule (a way points at the room it leads to), the count's "ruled 0" is its ratchet and stays.
+
 ## Handoff / resume
 
 Updated: 2026-12-09 Europe/Riga

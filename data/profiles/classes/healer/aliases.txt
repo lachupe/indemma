@@ -1,5 +1,0 @@
-# Class starter: healer, copied once into a new healer profile's own aliases file; never overwritten.
-# Source: Spells from the powwow files baba, cleric and shaman (F2-F4, Alt+Y/Alt+X, bl/bll) and the old class seed healer.json. FEAT.394: the door aliases (oe, ce, le, ue, pe) are the shipped core's now (data/profiles/default/aliases.txt), pd the doors pack's; only the class's own mechanics stay here.
-#alias bl=cast 'blind' $1
-#alias bll=cast 'blind' $target
-#alias blk=cast 'block door' $door

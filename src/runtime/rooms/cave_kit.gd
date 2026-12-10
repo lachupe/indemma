@@ -66,7 +66,7 @@ static func _file_mesh(path: String, copied: bool) -> Mesh:
 	var found: Mesh = _first_mesh(path, "*")
 	if found == null:
 		return null
-	return FarLevels.with_levels(GpuReadback.copy(found) if copied else found)
+	return GpuReadback.copy(found) if copied else found
 
 static func _first_mesh(path: String, named: String) -> Mesh:
 	var node: Node3D = KitLoad.scene(path).instantiate()

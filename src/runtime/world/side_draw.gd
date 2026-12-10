@@ -236,7 +236,7 @@ func _process(_delta: float) -> void:
 			if key != _fade_key:
 				_fade_key = key
 				if camera != null:
-					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms):
+					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout):
 						fade.kit_walls_changed()   # a room's kit wall faded or came back: its lid is looked at again
 				if window.catalogue.rooms.has(window.current):
 					SideKitDraw.fade_over(built, window.to_global(here))   # a gate tower the body stands in (FIX.540)
@@ -904,7 +904,7 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 			DrawReach.none(layer)
 			layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 			if ranged(key) and mesh != null and piece_multi.instance_count > 0:
-				var scale: Vector3 = piece_multi.get_instance_transform(0).basis.get_scale()
+				var scale: Vector3 = BatchPoses.from_rows(row[0] as PackedFloat32Array, 0).basis.get_scale()
 				DrawReach.decor(layer, mesh.get_aabb().get_longest_axis_size() * maxf(scale.x, maxf(scale.y, scale.z)))
 			layer.set_meta("decorative", true)
 			part_node(node, part).add_child(layer)
@@ -1155,7 +1155,7 @@ static func limb() -> Mesh:
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	var made := ArrayMesh.new()
-	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made
 
 ## One stone of a dry-stone or ruin wall (FIX.396): a unit-long (x), BLOCK_DEPTH-deep (z), unit-tall box standing on y 0, its edges and corners rounded
@@ -1193,7 +1193,7 @@ static func block() -> Mesh:
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_TANGENT] = null
 	var made_mesh := ArrayMesh.new()
-	made_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(made_mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made_mesh
 
 ## A unit box standing on y 0.
@@ -1208,5 +1208,5 @@ static func lifted(shape: PrimitiveMesh) -> Mesh:
 		vertices[i].y += 0.5
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	var made := ArrayMesh.new()
-	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return made

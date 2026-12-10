@@ -83,6 +83,7 @@ func run() -> void:
 		"a_long": {"name": "The Long Gallery of the Very Far North", "rooms": ["5"], "front": "1 north", "origin": "hand"},
 		"b_hut": {"name": "A Hut", "rooms": ["0"], "front": "1 west", "origin": "hand"},
 	}))
+	bake_made_up(map)
 	var minimap := Minimap.new()
 	minimap.size = Vector2(170.0, 170.0)
 	root.add_child(minimap)
@@ -173,6 +174,7 @@ func water_checks() -> void:
 	overlay.data["regions"]["mirkwood"] = {"ground_color": "3a4234"}
 	overlay.data["rooms"]["wood"] = {"region": "mirkwood"}
 	overlay.data["rooms"]["w1"] = {"ground_color": "666b5a"}
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up waters' layout is baked")
 	var minimap := Minimap.new()
 	minimap.size = Vector2(170.0, 170.0)
 	root.add_child(minimap)
@@ -595,10 +597,11 @@ func behind_checks(minimap: Minimap) -> void:
 ## behind it now; a right click on one of its rooms picks that room, on 744 744; and a drag goes
 ## past where z 1's rooms stop.
 func mine_checks(path: String) -> void:
-	var world := MapCatalogue.new()
-	check(world.load_map(path), world.error)
-	var visuals := MapOverlay.new()
-	check(OverlayMerge.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)
+	var laid: BakedMapLoad.Loaded = open_baked_map(path)
+	if not laid.error.is_empty():
+		return
+	var world: MapCatalogue = laid.catalogue
+	var visuals: MapOverlay = laid.overlay
 	if not world.rooms.has("744"):
 		check(false, "the map has no room 744")
 		return

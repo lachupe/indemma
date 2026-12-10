@@ -1,10 +1,17 @@
 class_name LoopVoices
 extends Node
 
+class FileRead:
+	var path: String = ""
+	var slot: int = -1
+	var task: int = -1
+	var stream: AudioStream = null
+
 var fade: MusicFade = MusicFade.new()
 var voices: Array[AudioStreamPlayer] = []
 var pending: Array[String] = []
 var starts: Array[float] = []
+var reads: Array[FileRead] = []
 var path_of: Callable
 var gain_of: Callable
 
@@ -24,6 +31,7 @@ func settled() -> bool:
 	return fade.slots.all(func(slot: MusicFade.Slot) -> bool: return not slot.loading)
 
 func tick(delta: float, fade_seconds: float, scale: float, paused: bool) -> void:
+	take_reads()
 	for order: MusicFade.Order in fade.step(delta, fade_seconds):
 		if order.verb == MusicFade.LOAD:
 			start(order)
@@ -41,11 +49,31 @@ func start(order: MusicFade.Order) -> void:
 		fade.loaded(order.slot, false)
 		return
 	starts[order.slot] = order.at
-	if not path.begins_with("res://"):
-		begin(order.slot, AudioStreamMP3.load_from_file(path))
-		return
 	pending[order.slot] = path
-	KitLoad.late(path, arrived.bind(order.slot, path))
+	if path.begins_with("res://"):
+		KitLoad.late(path, arrived.bind(order.slot, path))
+		return
+	var read := FileRead.new()
+	read.path = path
+	read.slot = order.slot
+	read.task = Workers.start(LoopVoices.read_file.bind(read))
+	reads.append(read)
+
+static func read_file(read: FileRead) -> void:
+	read.stream = AudioStreamMP3.load_from_file(read.path)
+
+func take_reads() -> void:
+	if reads.is_empty():
+		return
+	var out: Array[FileRead] = []
+	for read: FileRead in reads:
+		if not Workers.is_done(read.task):
+			out.append(read)
+			continue
+		Workers.wait(read.task)
+		Workers.forget(read.task)
+		arrived(read.stream, read.slot, read.path)
+	reads = out
 
 func arrived(got: Resource, index: int, path: String) -> void:
 	if pending[index] != path:
@@ -69,7 +97,8 @@ func begin(index: int, stream: AudioStream) -> void:
 func stop(order: MusicFade.Order) -> void:
 	var voice: AudioStreamPlayer = voices[order.slot]
 	if not pending[order.slot].is_empty():
-		KitLoad.release(pending[order.slot])
+		if pending[order.slot].begins_with("res://"):
+			KitLoad.release(pending[order.slot])
 		pending[order.slot] = ""
 	elif voice.stream != null:
 		fade.keep(order.key, voice.get_playback_position())

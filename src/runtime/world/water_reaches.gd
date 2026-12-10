@@ -364,7 +364,7 @@ func build_chunk(key: Vector2i) -> void:
 		arrays[Mesh.ARRAY_TEX_UV2] = uv2s
 		arrays[Mesh.ARRAY_INDEX] = indices
 		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var view := MeshInstance3D.new()
 		view.name = "Sheets"
 		view.mesh = mesh
@@ -528,7 +528,7 @@ func build_falls(key: Vector2i, holder: Node3D, base: Vector2, labels: PackedInt
 			continue
 		var view := MeshInstance3D.new()
 		view.name = str(pair[3])
-		view.mesh = (pair[0] as SurfaceTool).commit()
+		view.mesh = GpuReadback.shown(pair[0] as SurfaceTool)
 		view.material_override = pair[2]
 		DrawReach.none(view)
 		view.set_meta("decorative", true)

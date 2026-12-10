@@ -43,6 +43,12 @@ Run containers_smoke by name on the current bake (map tier); the quick gate of t
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
 
+## Diagnosis (2026-12-09, the after-bake worker)
+
+Class C, a stale test; no fault of the game. Fact overlay.merged (owner bake/layout/overlay_merge.gd:merge_layer, settled) says the game merges no layers: its overlay editor saves the edits into its own layer and the map shows that layer after the next bake. MapOverlay.resolve() (src/shared/map/map_overlay.gd) answers the baked look and never reads `data` once looks are held, by design. The test planted its chest in overlay.data["rooms"]; it now plants it in the baked look (overlay.looks), where a hand prop reaches the game, and the rule it guards (an observed container finds the built prop of its line) is unchanged.
+
+Done: tests/containers_smoke.gd on fix/after-bake-faults. Left: un-park it in tests/tiers.txt once it is seen green by name (see the branch's hand-over).
+
 ## Handoff / resume
 
 Updated: 2026-12-09 Europe/Riga

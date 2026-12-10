@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 const MapSource = preload("res://tests/map_source.gd")
 const WayKit = preload("res://tests/way_kit_smoke.gd")
@@ -11,12 +13,11 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.layers())
+	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path)
 	check(result.error.is_empty(), "The map loads: %s" % result.error)
 	if not result.error.is_empty():
 		end_test(1)
 		return
-	LayoutPipeline.commit(result)
 	var map: MapCatalogue = result.catalogue
 	if not map.rooms.has(COLONNADE):
 		skip("the map holds no White Colonnade")

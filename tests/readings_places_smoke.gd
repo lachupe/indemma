@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -14,11 +16,12 @@ func run() -> void:
 	if map_path.is_empty():
 		end_test(1)
 		return
-	var map := MapCatalogue.new()
-	check(map.load_map(map_path), map.error)
-	var overlay := MapOverlay.new()
-	check(OverlayMerge.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
+	if not laid.error.is_empty():
+		end_test(1)
+		return
+	var map: MapCatalogue = laid.catalogue
+	var overlay: MapOverlay = laid.overlay
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_PLACES_LAYER))
 	check(layer is Dictionary and (layer as Dictionary).get("rooms") is Dictionary, "The layer reads: %s" % OverlaySchema.READINGS_PLACES_LAYER)
 	if not layer is Dictionary:
@@ -100,11 +103,10 @@ func check_hewn(map: MapCatalogue, overlay: MapOverlay) -> void:
 		check(MapPresentation.in_rock(map, overlay, id), "and its sides are rock from both rooms")
 
 func check_over(_light: MapCatalogue, layer: Dictionary) -> void:
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(MapSource.require(), MapSource.layers())
+	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "The map lays out: %s" % result.error)
 	if not result.error.is_empty():
 		return
-	LayoutPipeline.commit(result)
 	var map: MapCatalogue = result.catalogue
 	var spaces: Dictionary = layer.get("spaces", {})
 	var wrong: Array[String] = []

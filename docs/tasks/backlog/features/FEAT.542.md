@@ -1,14 +1,12 @@
 ---
 id: "FEAT.542"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "4f38e1f9de79 2026-12-09"
-stage: "shots"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.542 — Spell groups and caster voices for sound: spells.json group, CasterVoice, sounded facts
@@ -81,3 +79,7 @@ Implemented: see Goal.
 Validation: pending
 Next action: gate and hand over.
 Blockers / unverified: the Room.Chars name of another player (never captured); the sun marking waits for FEAT.543.
+
+### Closed on the user's word (2026-12-09)
+
+The user: "You can close sound tickets, i will be testing in the game later" and, to the Coordinator: "sounds tickets: close them, i will raise fix if needed".

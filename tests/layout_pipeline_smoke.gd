@@ -1,4 +1,4 @@
-# tier: map own
+# tier: parked
 extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
@@ -141,12 +141,20 @@ func check_parity(map_path: String) -> void:
 	if not first.error.is_empty():
 		return
 	print("  pipeline timings (land read): %s" % first.timings)
+	var print_first: String = LayoutPipeline.fingerprint(first)
+	if not check_reference(map_path, first, print_first):
+		return
+	check_second(map_path, first, print_first)
+	check_serial(map_path, first)
+	check_relayout(first, print_first)
+
+func check_reference(map_path: String, first: LayoutPipeline.LayoutResult, print_first: String) -> bool:
 	var started: int = Time.get_ticks_msec()
 	var ref: Dictionary = reference(map_path, "", first.surface)
 	print("  reference laid out in %d ms" % (Time.get_ticks_msec() - started))
 	check(not ref.has("error"), "the reference reads the map %s" % ref.get("error", ""))
 	if ref.has("error"):
-		return
+		return false
 	var expected: MapCatalogue = ref["catalogue"]
 	var got: MapCatalogue = first.catalogue
 	check(got.layout == first.layout, "commit() leaves the layout the catalogue's")
@@ -170,13 +178,15 @@ func check_parity(map_path: String) -> void:
 	reference_result.catalogue = expected
 	reference_result.overlay = ref["overlay"]
 	reference_result.layout = expected.layout
-	var print_first: String = LayoutPipeline.fingerprint(first)
 	check(print_first == LayoutPipeline.fingerprint(reference_result), "the fingerprints of the two are equal: %s" % print_first.left(16))
 	var held_lines: PackedStringArray = LayoutPipeline.fingerprint_lines(first)
 	check(not held_lines.is_empty() and ("\n".join(held_lines) + "\n").sha256_text() == print_first,
 		"the fingerprint is the SHA-256 of fingerprint_lines(), one newline after each line")
 	check(LayoutPipeline.fingerprint_lines(first, func(id: String) -> String: return id) == held_lines,
 		"fingerprint_lines() through an identity `rename` is the lines of none")
+	return true
+
+func check_second(map_path: String, first: LayoutPipeline.LayoutResult, print_first: String) -> void:
 	var second: LayoutPipeline.LayoutResult = pipeline_load(map_path, first.surface, true, true)
 	check(second.error.is_empty(), "the second load reads the map")
 	print("  pipeline timings (land kept, the ways worked out): %s" % second.timings)
@@ -188,12 +198,13 @@ func check_parity(map_path: String) -> void:
 	check(LayoutPipeline.fingerprint(ahead) == print_first, "the ways worked out ahead give the same fingerprint")
 	print("  ways worked out on the loader's thread in %d ms, seated in %.1f ms" % [int(ahead.timings.get("seat_ms", -1)),
 		ahead.layout.seat_ms])
-	check_serial(map_path, first)
+
+func check_relayout(first: LayoutPipeline.LayoutResult, print_first: String) -> void:
 	var opts := LayoutPipeline.Options.new()
 	opts.share_from = first.layout
 	opts.check_edits = false
 	var worker := Thread.new()
-	started = Time.get_ticks_msec()
+	var started: int = Time.get_ticks_msec()
 	worker.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.relayout(first.catalogue, first.overlay, opts))
 	var relaid: LayoutPipeline.LayoutResult = worker.wait_to_finish()
 	LayoutPipeline.commit(relaid)

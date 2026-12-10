@@ -176,7 +176,7 @@ void fragment() {
 		vec4 two = top_two();
 		float share = two.z / max(two.z + two.w, 0.0001);
 		// The relief is marched in the surface that weighs most; the other is read at the same moved point.
-		vec3 rock_world = rock_parallax_layer(world, rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF * stone_relief(two.x),
+		vec3 rock_world = rock_parallax_layer(world, rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF * stone_relief(two.x), vec2(1.0, 0.0), false,
 			ground_fine ? rock_parallax_share(rock_away) : 0.0, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec3 w = triplanar_weights(rock_normal);
 		vec4 read = stone_read(rock_world, w, two.x);

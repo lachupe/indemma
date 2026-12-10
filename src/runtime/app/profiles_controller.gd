@@ -51,7 +51,7 @@ const PLAYER_RING := Color(0.24, 0.8, 0.82)
 const GHOST_RING := Color(0.62, 0.9, 1.0)
 
 ## What was last said in the Info tab about the game and the profile disagreeing, said only once.
-var _profile_doubt: String = ""
+var _named: String = ""
 ## The view mode the user settings asked for, kept aside while the profile screen holds the start back, so that the file
 ## keeps it until a profile decides. Null when nothing is held.
 var loader_view_mode: Variant = null
@@ -77,20 +77,26 @@ func start_profiles() -> void:
 	ports.ui.add_node(xp_floors)
 	ports.session.vitals.floors = xp_floors
 	ports.session.lifecycle.on_session_state(SessionLifecycle.Stage.WATCHERS, func(payload: Dictionary) -> void:
-		ports.session.set_mume_upstream(SessionState.of(payload).upstream)
+		var state: SessionState = SessionState.of(payload)
+		ports.session.set_mume_upstream(state.upstream)
+		if state.upstream != "connected" or state.game in OUT_OF_GAME:
+			_named = ""
 		if ports.session.mume_upstream() == "connected":
-			# What was said of the character before MMapper said the game is there counts now.
 			check_observed.call_deferred()
 		else:
 			discovery.forget_room_info())
 	ports.session.lifecycle.on_link_state(SessionLifecycle.Stage.WATCHERS, func(state: String) -> void:
 		if state == "disconnected":
+			_named = ""
 			ports.session.set_mume_upstream("")
 			discovery.forget_room_info())
 	# After CharVitals has taken the message in, which is connected first.
 	var observed: Array = [Protocol.CHAR_NAME, Protocol.CHAR_STATUS_VARS, Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS]
 	PackageRouter.of(ports.session.link_now()).on_each(observed, func(package: String, payload: Variant) -> void:
 		if package == Protocol.CHAR_NAME or package == Protocol.CHAR_STATUS_VARS:
+			var said: String = str(TypedRead.dict_of(payload).get("name", ""))
+			if not said.is_empty():
+				_named = said
 			check_observed.call_deferred()
 		elif package == Protocol.ROOM_INFO:
 			discovery.note_room_info(payload)
@@ -156,7 +162,6 @@ func open_profiles() -> void:
 		WindowPlace.lift(ports.ui.profile_screen(), MapGate.CHARACTER_LIFT)
 		# The character select and the login window wait behind it: all stand in the middle of the screen.
 		ports.ui.profile_screen().visibility_changed.connect(session_controller.update_account_hold)
-		loading_panel.beside_of = ports.ui.profile_screen()
 	# Choosing needs the pointer, which looking out of the character's eyes has taken.
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)
@@ -178,13 +183,76 @@ const ROW_CLASSES: Dictionary = {"W": "warrior", "M": "mage", "C": "healer", "T"
 ## The character whose play waits for its new profile (TODO 11.10), or "".
 var _pending_play: String = ""
 
+const SEXES: PackedStringArray = ["male", "female"]
+const NEW_SEX: String = "male"
+const OUT_OF_GAME: PackedStringArray = ["menu", "rented", "quit"]
+const MADE_LINE: String = "Made the profile %s from what MUME says of the character. Game › Profile… changes its looks."
+
+func mume_facts(race_word: String, subrace_word: String, class_id: String, kept_race: String = "", sex_word: String = "") -> Dictionary:
+	var table: ProfileRacesScript = ports.session.race_table()
+	var facts: Dictionary = {}
+	var race_id: String = table.race_for_mume(subrace_word)
+	if race_id.is_empty():
+		race_id = table.race_for_mume(race_word)
+	if not kept_race.is_empty() and not (race_word + subrace_word).is_empty() \
+			and table.mume_fits(kept_race, race_word) and table.mume_fits(kept_race, subrace_word):
+		race_id = kept_race
+	if not race_id.is_empty():
+		facts["race"] = race_id
+		facts["side"] = str(table.race(race_id).get("side", ""))
+		facts["subrace"] = ""
+		for sub: Dictionary in table.subraces(race_id):
+			if str(sub.get("mume", "")).to_lower() == subrace_word.to_lower():
+				facts["subrace"] = str(sub.get("id", ""))
+	if not class_id.is_empty():
+		facts["class"] = class_id
+	if sex_word.to_lower() in SEXES:
+		facts["sex"] = sex_word.to_lower()
+	return facts
+
+func take_mume_facts(profile: Dictionary, facts: Dictionary) -> bool:
+	var taken: Dictionary = {}
+	for key: String in facts:
+		if str(profile.get(key, "")) != str(facts[key]) and not (key == "subrace" and str(facts[key]).is_empty()):
+			taken[key] = str(facts[key])
+	if taken.is_empty():
+		return false
+	var table: ProfileRacesScript = ports.session.race_table()
+	var race_id: String = str(taken.get("race", profile.get("race", "")))
+	if taken.has("sex") or not str(profile.get("model", "")) in table.bodies(race_id):
+		var fitting: PackedStringArray = table.bodies(race_id, str(taken.get("class", profile.get("class", ""))), str(taken.get("sex", profile.get("sex", ""))))
+		taken["model"] = fitting[0] if not fitting.is_empty() else ""
+		taken["avatar_id"] = ""
+	ports.session.profiles().set_fields_now(profile, taken)
+	return true
+
+func profile_of_character(character: String, race_word: String, subrace_word: String, class_id: String = "", sex_word: String = "") -> Dictionary:
+	var store: ProfileStore = ports.session.profiles()
+	var found: Dictionary = store.find_character(character)
+	if not found.is_empty():
+		take_mume_facts(found, mume_facts(race_word, subrace_word, class_id, str(found.get("race", "")), sex_word))
+		return found
+	var fields: Dictionary = mume_facts(race_word, subrace_word, class_id, "", sex_word)
+	if not fields.has("race"):
+		return {}
+	fields["name"] = character
+	if not fields.has("sex"):
+		fields["sex"] = NEW_SEX
+	var fitting: PackedStringArray = ports.session.race_table().bodies(str(fields["race"]), class_id, str(fields["sex"]))
+	fields["model"] = fitting[0] if not fitting.is_empty() else ""
+	var made: Dictionary = store.create(fields)
+	if made.is_empty():
+		return {}
+	ports.ui.console.write_notice(MADE_LINE % str(made["name"]), "#c4a000")
+	return made
+
 ## The name of the profile stored for MUME character `character` (one profile per character), or "".
 ## The MUME character of the profile played last, "" for none (the character select preselects it: FIX.772 A1).
 func last_played_character() -> String:
 	var store: ProfileStore = ports.session.profiles()
 	if store == null or store.last_slug().is_empty():
 		return ""
-	return str(store.load_profile(store.last_slug()).get("character", ""))
+	return ProfileStore.plays_of(store.load_profile(store.last_slug()))
 
 func profile_name_for(character: String) -> String:
 	if ports.session.profiles() == null:
@@ -198,16 +266,18 @@ func profile_name_for(character: String) -> String:
 func before_account_play(character: String, row: Dictionary) -> bool:
 	if ports.session.profiles() == null or ports.session.race_table() == null or ports.session.race_table().races.is_empty():
 		return true
+	var race_word: String = str(ROW_RACES.get(str(row.get("race", "")), ""))
+	var class_id: String = str(ROW_CLASSES.get(str(row.get("class", "")), ""))
 	var found: Dictionary = ports.session.profiles().find_character(character)
 	if not found.is_empty():
-		if str(found.get("slug", "")) != str(ports.session.profile().get("slug", "")):
+		var changed: bool = take_mume_facts(found, mume_facts(race_word, "", class_id, str(found.get("race", ""))))
+		if str(found.get("slug", "")) != str(ports.session.profile().get("slug", "")) or changed:
 			apply_profile(found)
 		return true
 	_pending_play = character
 	open_profiles()
-	var race_word: String = str(ROW_RACES.get(str(row.get("race", "")), ""))
 	var race_id: String = ports.session.race_table().race_for_mume(race_word) if not race_word.is_empty() else ""
-	ports.ui.profile_screen().show_creation_for(character, race_id, str(ROW_CLASSES.get(str(row.get("class", "")), "")))
+	ports.ui.profile_screen().show_creation_for(character, race_id, class_id)
 	return false
 
 ## A profile was chosen or made on the profile screen: the play that waited for it goes.
@@ -223,24 +293,6 @@ func on_profile_chosen(_chosen: Dictionary) -> void:
 ## The profile screen closed without a profile: the play that waited for one does not go.
 func on_profile_cancelled() -> void:
 	_pending_play = ""
-
-## A character was chosen at MUME's account menu: the profile that plays it is played, where one
-## does (ProfileStore.find_character()). None does: said once, and the one being played stays.
-## Since TODO 11.10 before_account_play() has played or made the profile already; this stays for a play that went
-## without it.
-func on_account_play(character: String) -> void:
-	if ports.session.profiles() == null:
-		return
-	var own: String = str(ports.session.profile().get("character", ""))
-	if own.is_empty():
-		own = str(ports.session.profile().get("name", ""))
-	if not ports.session.profile().is_empty() and own.to_lower() == character.to_lower():
-		return
-	var found: Dictionary = ports.session.profiles().find_character(character)
-	if not found.is_empty():
-		apply_profile(found)
-		return
-	ports.ui.console.write_notice("No profile plays %s: a click on the avatar makes one." % character, "#c4a000")
 
 ## Whether a window that chooses who plays stands over the game: the profile screen, or the start window (which
 ## takes the world's keys as the profile screen does, and holds the login and the character select back).
@@ -279,7 +331,6 @@ func apply_profile(chosen: Dictionary) -> void:
 	var prefs: Dictionary = TypedRead.dict(ports.session.profile(), "prefs")
 	settings.restore(Settings.CHARACTER, prefs)
 	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), str(ports.session.profile().get("name", ""))]
-	_profile_doubt = ""
 	# The keys of its class and of the character itself, over the client's (MainMenu.load_key_layers()).
 	main_menu.keys_for_profile()
 	check_observed()
@@ -363,73 +414,31 @@ static func switch_spiders(on: bool, tree: SceneTree, occupants: RoomOccupants) 
 	if occupants != null:
 		RoomOccupantsBodies.refresh_spiders(occupants)
 
-## Logged in straight into the game -- MMapper already playing, or a character entered without the client's character
-## select (before_account_play()) -- nobody chose a profile, and the HUD had no portrait, body or name of its own for
-## the character (FIX.183): the profile that plays the character MUME names is played, as on_account_play() plays
-## it. Not under --no-profile; none stored for the character, and the run stays as it is.
-func play_named_character(character: String) -> void:
-	if _no_profile or not ports.session.profile().is_empty():
-		return
-	var found: Dictionary = ports.session.profiles().find_character(character)
-	if not found.is_empty():
-		apply_profile(found)
-
-## What the session now attached says of the character -- Char.Name, and Char.StatusVars' name,
-## race, subrace and level, which CharVitals keeps -- is kept in the profile as observed, but only
-## for the character the profile is for: the one it names, or where it names none yet the one
-## called by the profile's own name, which is the character's MUME name. Whatever else the session
-## says -- a character played before this profile was chosen, which MMapper replays to a client
-## that attaches late, or the one CharVitals still remembers after the game has gone -- is never
-## written into it.
-##
-## Stub: where the game and the profile disagree -- another name, another race -- one line says
-## so in the transcript's Info tab, and nothing more is done about it yet.
 func check_observed() -> void:
-	if ports.session.profiles() == null:
+	if ports.session.profiles() == null or ports.session.race_table() == null:
 		return
-	# Only while MMapper is attached to the game: CharVitals keeps the last name after it has gone.
-	if not ports.session.link_open() or ports.session.mume_upstream() != "connected":
+	if _no_profile and ports.session.profile().is_empty():
 		return
-	var name_seen: String = ports.session.vitals.character if not ports.session.vitals.character.is_empty() else str(ports.session.vitals.status.get("name", ""))
-	if name_seen.is_empty():
-		# Without a name nothing says whose race and level these are.
+	if not ports.session.link_open() or ports.session.mume_upstream() != "connected" or _named.is_empty():
 		return
-	if ports.session.profile().is_empty():
-		play_named_character(name_seen)
-		return
-	main_menu.keys_follow(name_seen)
 	var status: Dictionary = ports.session.vitals.status
 	var status_name: String = str(status.get("name", ""))
-	if not status_name.is_empty() and status_name.to_lower() != name_seen.to_lower():
-		# The pools of the character before, not yet followed by the new one's.
+	if not status_name.is_empty() and status_name.to_lower() != _named.to_lower():
 		status = {}
 	var race_seen: String = str(status.get("race", ""))
 	var subrace_seen: String = str(status.get("subrace", ""))
-	var profile_name: String = str(ports.session.profile().get("name", ""))
-	var character: String = str(ports.session.profile().get("character", ""))
-	var own: String = character if not character.is_empty() else profile_name
-	var doubts: PackedStringArray = []
-	if name_seen.to_lower() == own.to_lower():
-		var level_seen: Variant = status.get("level", 0)
-		var observed: Dictionary = {"name": name_seen, "race": race_seen, "subrace": subrace_seen,
-			"level": TypedRead.int_val(level_seen) if level_seen is float or level_seen is int else 0}
-		var changed: bool = observed != ports.session.profile().get("observed", {})
-		if character.is_empty():
-			ProfileStore.put_field(ports.session.profile(), "character", name_seen)
-			changed = true
-		if changed:
-			ports.session.profiles().set_field_now(ports.session.profile(), "observed", observed)
-		var race_id: String = str(ports.session.profile().get("race", ""))
-		for word: String in [race_seen, subrace_seen]:
-			if not word.is_empty() and not ports.session.race_table().mume_fits(race_id, word):
-				doubts.append("MUME says %s, the profile %s" % [word, str(ports.session.race_table().race(race_id).get("name", race_id))])
-				break
-	elif character.is_empty():
-		doubts.append("MUME calls the character %s" % name_seen)
-	else:
-		doubts.append("MUME calls the character %s, not %s" % [name_seen, character])
-	var said: String = "; ".join(doubts)
-	if said.is_empty() or said == _profile_doubt:
+	var sex_seen: String = str(status.get("sex", ""))
+	if _named.to_lower() != str(ports.session.profile().get("name", "")).to_lower():
+		var theirs: Dictionary = profile_of_character(_named, race_seen, subrace_seen, "", sex_seen)
+		if not theirs.is_empty():
+			apply_profile(theirs)
 		return
-	_profile_doubt = said
-	ports.ui.console.write_to("info", "Profile %s: %s. Not acted on yet." % [profile_name, said], "#c4a000")
+	main_menu.keys_follow(_named)
+	var level_seen: Variant = status.get("level", 0)
+	var observed: Dictionary = {"name": _named, "race": race_seen, "subrace": subrace_seen,
+		"level": TypedRead.int_val(level_seen) if level_seen is float or level_seen is int else 0}
+	if observed != ports.session.profile().get("observed", {}):
+		ports.session.profiles().set_field_now(ports.session.profile(), "observed", observed)
+	if take_mume_facts(ports.session.profile(), mume_facts(race_seen, subrace_seen, "", str(ports.session.profile().get("race", "")), sex_seen)):
+		apply_appearance()
+		ports.ui.update_status()
