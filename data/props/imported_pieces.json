@@ -12154,6 +12154,66 @@
 			"kit": "feat17-murals",
 			"what": "a band of a bluish alloy where wall meets ceiling, the east priest's temple (5620)",
 			"picture": "evil/murals/east-temple-alloy-band"
+		},
+		"east_temple_broken_column": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Broken_Column.glb",
+			"width": 3.1574,
+			"depth": 2.4615,
+			"height": 1.8,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 4,
+			"what": "a broken granite column: its base and lowest drum standing, two fallen drums and the capital beside it (5704 \"the heavy granite columns ... broken to pieces\")"
+		},
+		"east_temple_cold_lamp": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Cold_Lamp.glb",
+			"width": 0.247,
+			"depth": 0.2466,
+			"height": 0.7,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 5,
+			"what": "a hanging lamp of dark silver-grey metal with a cold white-blue light (5621 \"A finely crafted lamp hangs over the arch\")"
+		},
+		"east_temple_dark_curtain": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Dark_Curtain.glb",
+			"width": 2.1799,
+			"depth": 0.3893,
+			"height": 3.2,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 2,
+			"what": "a tall heavy dark wool curtain on an iron rod (5617: \"the other is covered by a dark curtain\")"
+		},
+		"east_temple_fallen_bell": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Fallen_Bell.glb",
+			"width": 1.7008,
+			"depth": 1.3366,
+			"height": 1.3,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 6,
+			"what": "a heavy bronze bell on its side, grey outside, shiny inside, a cut rope at its crown (5625 In the Bell-tower)"
+		},
+		"east_temple_granite_column": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Granite_Column.glb",
+			"width": 1.5085,
+			"depth": 1.4323,
+			"height": 4.5,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 3,
+			"what": "a heavy round granite column with a ribbon-carved capital, whole (the temple's halls)"
+		},
+		"east_temple_marble_desk": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Marble_Desk.glb",
+			"width": 1.7516,
+			"depth": 1.0407,
+			"height": 0.9,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 1,
+			"what": "a heavy block desk of grey-veined marble, a sun carved on its front, littered with books and scrolls (5617 The Priest's Study)"
 		}
 	}
 }

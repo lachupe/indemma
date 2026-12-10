@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1047,
+ "count": 1053,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -13718,6 +13718,180 @@
    ],
    "kept_at": [
     "/tmp/claude-1000/-home-aza-mume/bed307b9-b262-5c5d-b1bb-f492e4260e07/scratchpad/codeximg/temple.png"
+   ]
+  },
+  {
+   "id": "ruins/temples/east-temple-temple-broken-column",
+   "file": "east-temple-temple-broken-column.png",
+   "sha256": "78e4c40c8c5d8265e5b21b6144465bafc550b863218ac32e91deea4e7ca54e18",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. A broken heavy granite temple column: its square base with the lowest drum still standing, snapped off jaggedly at chest height, and beside it two fallen round drums and its ribbon-carved capital lying on their sides, all one group. No trees, no Gondor symbols, no blood, no glow. Ornament, where any: suns with rays, intertwined ribbons, squares with chipped corners. Only this one object in the picture.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "east-temple-temple-broken-column",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a26194-1c0b-72a6-acc4-255687408308",
+     "credits": 15,
+     "at": "2026-12-10 21:10"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Broken_Column.png"
+   ]
+  },
+  {
+   "id": "ruins/temples/east-temple-temple-cold-lamp",
+   "file": "east-temple-temple-cold-lamp.png",
+   "sha256": "5f51fb6dadba5f822a9731a1c68896b9e95c6fef09c7c8c2c96d73d66366442b",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. A finely crafted hanging lamp of dark silver-grey metal on a short chain, an open lantern of plain bars around a pale glass that shines with a cold white-blue light, severe and elegant. 'A finely crafted lamp hangs over the arch, shining with a cold white-blue radiance'. No trees, no Gondor symbols, no blood, no glow. Ornament, where any: suns with rays, intertwined ribbons, squares with chipped corners. Only this one object in the picture.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "east-temple-temple-cold-lamp",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a26195-9834-74b5-8f7e-964afcbe8e68",
+     "credits": 15,
+     "at": "2026-12-10 21:13"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Cold_Lamp.png"
+   ]
+  },
+  {
+   "id": "ruins/temples/east-temple-temple-dark-curtain",
+   "file": "east-temple-temple-dark-curtain.png",
+   "sha256": "3e351693741facc74c6f2a428c0b76047e066539042d2f0c1ed67b5e2d64af7f",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. A tall heavy dark curtain of thick black-purple wool hanging in deep straight folds from a plain iron rod, floor length, worn hem; seen from the front three-quarter. 'covered by a dark curtain'. No trees, no Gondor symbols, no blood, no glow. Ornament, where any: suns with rays, intertwined ribbons, squares with chipped corners. Only this one object in the picture.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "east-temple-temple-dark-curtain",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2618f-d713-764d-96e4-c29883b55cce",
+     "credits": 15,
+     "at": "2026-12-10 21:06"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Dark_Curtain.png"
+   ]
+  },
+  {
+   "id": "ruins/temples/east-temple-temple-fallen-bell",
+   "file": "east-temple-temple-fallen-bell.png",
+   "sha256": "6ceaf4751fbef26a04c94e739596978cc25629e03ae37cb2f88f82f435d79067",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. A heavy bronze bell lying on its side on the ground, a short cut end of thick rope still tied to its crown; outside grey-green with age, inside still shiny golden bronze. 'The sides of the bell are grey, but inside it is still shiny'. No trees, no Gondor symbols, no blood, no glow. Ornament, where any: suns with rays, intertwined ribbons, squares with chipped corners. Only this one object in the picture.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "east-temple-temple-fallen-bell",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2618d-5706-72c9-94f9-e063ebf79fe5",
+     "credits": 15,
+     "at": "2026-12-10 21:03"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Fallen_Bell.png"
+   ]
+  },
+  {
+   "id": "ruins/temples/east-temple-temple-granite-column",
+   "file": "east-temple-temple-granite-column.png",
+   "sha256": "5ec28f51200b97cc6011c7fd89d32e132631b97d69be5bb3fbadfa6d6b8470f4",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. One heavy round granite column of an ancient temple, whole: a square base, a plain thick shaft, a capital carved with a band of intertwined ribbons; grey, worn and chipped. No trees, no Gondor symbols, no blood, no glow. Ornament, where any: suns with rays, intertwined ribbons, squares with chipped corners. Only this one object in the picture.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "east-temple-temple-granite-column",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a26192-3ad1-7272-9998-64d5955d86aa",
+     "credits": 15,
+     "at": "2026-12-10 21:09"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Granite_Column.png"
+   ]
+  },
+  {
+   "id": "ruins/temples/east-temple-temple-marble-desk",
+   "file": "east-temple-temple-marble-desk.png",
+   "sha256": "d1d4f14c4154c799cdd77581d8ce54a3063e049a5801301685821573f49475f3",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. A heavy desk carved from one block of grey-veined marble, like a low altar with a thick top, its front carved with a sun with rays; its top littered with old books, rolled and open scrolls and a grey leather-bound book. 'A heavy marble desk ... littered with books and scrolls, some of them quite old and fragile-looking.' No trees, no Gondor symbols, no blood, no glow. Ornament, where any: suns with rays, intertwined ribbons, squares with chipped corners. Only this one object in the picture.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "east-temple-temple-marble-desk",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a2618e-68f6-716d-b0a6-e995351efe1b",
+     "credits": 15,
+     "at": "2026-12-10 21:04"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Marble_Desk.png"
    ]
   },
   {

@@ -697,212 +697,245 @@
 			"made": "2026-11-29",
 			"request": "MAPEDIT.903"
 		},
-		 {
-		  "id": "gem.temple-hall-rubble-5704",
-		  "socket": "floor",
-		  "gem": "object_model",
-		  "model": "prop:cave-rubble",
-		  "piece": "cave_rubble",
-		  "rooms": {
-		   "mume:9229105": "on"
-		  },
-		  "cells": [
-		   1,
-		   1
-		  ],
-		  "at": [
-		   0.0,
-		   6.0
-		  ],
-		  "turn": 0,
-		  "scale": 2.0,
-		  "reason": "The Entrance Hall of the Temple 5704: \"The back part of the hall is completely choked by the debris\": the rubble slope fills its north end, the far side of 5622's collapse. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-		  "author": "the user",
-		  "made": "2026-12-10"
-		 },
-		 {
-		  "id": "gem.temple-hall-column-a-5704",
-		  "socket": "floor",
-		  "gem": "object_model",
-		  "model": "prop:arcane-column-drum-a",
-		  "piece": "arcane_column_drum_a",
-		  "rooms": {
-		   "mume:9229105": "on"
-		  },
-		  "cells": [
-		   1,
-		   1
-		  ],
-		  "at": [
-		   -5.0,
-		   -2.0
-		  ],
-		  "turn": 30,
-		  "scale": 1.2,
-		  "reason": "5704: \"the heavy granite columns that supported the roof have been broken to pieces which lie on the ground in piles of rubble\": a fallen drum. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-		  "author": "the user",
-		  "made": "2026-12-10"
-		 },
-		 {
-		  "id": "gem.temple-hall-column-b-5704",
-		  "socket": "floor",
-		  "gem": "object_model",
-		  "model": "prop:arcane-column-drum-b",
-		  "piece": "arcane_column_drum_b",
-		  "rooms": {
-		   "mume:9229105": "on"
-		  },
-		  "cells": [
-		   1,
-		   1
-		  ],
-		  "at": [
-		   4.0,
-		   1.0
-		  ],
-		  "turn": 75,
-		  "scale": 1.2,
-		  "reason": "5704: a second fallen column drum. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-		  "author": "the user",
-		  "made": "2026-12-10"
-		 },
-		 {
-		  "id": "gem.temple-hall-column-c-5704",
-		  "socket": "floor",
-		  "gem": "object_model",
-		  "model": "prop:arcane-column-drum-a",
-		  "piece": "arcane_column_drum_a",
-		  "rooms": {
-		   "mume:9229105": "on"
-		  },
-		  "cells": [
-		   1,
-		   1
-		  ],
-		  "at": [
-		   -1.5,
-		   3.0
-		  ],
-		  "turn": 140,
-		  "scale": 1.0,
-		  "reason": "5704: a third drum, near the rubble. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-		  "author": "the user",
-		  "made": "2026-12-10"
-		 },
-		 {
-		  "id": "gem.temple-hall-rubble-heap-5704",
-		  "socket": "floor",
-		  "gem": "object_model",
-		  "model": "prop:urgent-rubble-heap-dressed",
-		  "piece": "urgent_rubble_heap_dressed",
-		  "rooms": {
-		   "mume:9229105": "on"
-		  },
-		  "cells": [
-		   1,
-		   1
-		  ],
-		  "at": [
-		   6.0,
-		   -3.5
-		  ],
-		  "turn": 0,
-		  "scale": 1.0,
-		  "reason": "5704: \"broken to pieces which lie on the ground in piles of rubble\": a heap of dressed stone by the east wall. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-		  "author": "the user",
-		  "made": "2026-12-10"
-		 },
-		 {
-		  "id": "gem.temple-hallway-rubble-5622",
-		  "socket": "floor",
-		  "gem": "object_model",
-		  "model": "prop:cave-rubble",
-		  "piece": "cave_rubble",
-		  "rooms": {
-		   "mume:11107817": "on"
-		  },
-		  "cells": [
-		   1,
-		   1
-		  ],
-		  "at": [
-		   0.0,
-		   -5.5
-		  ],
-		  "turn": 0,
-		  "scale": 1.3,
-		  "reason": "Dark Hallway 5622: \"the hallway is choked by debris ... Some of the chunks of stone look like pieces of ornamented panels; a few are curved as if they had once been parts of an arched structure\": its south end. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-		  "author": "the user",
-		  "made": "2026-12-10"
-		 },
-		 {
-		  "id": "gem.temple-study-desk-5617",
-		  "socket": "floor",
-		  "gem": "object_model",
-		  "model": "prop:bmh-drafting-desk",
-		  "piece": "bmh_drafting_desk",
-		  "rooms": {
-		   "mume:1934200": "on"
-		  },
-		  "cells": [
-		   1,
-		   1
-		  ],
-		  "at": [
-		   0.0,
-		   0.0
-		  ],
-		  "turn": 0,
-		  "scale": 1.0,
-		  "reason": "The Priest's Study 5617: \"A heavy marble desk in the centre of the room is littered with books and scrolls\". (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-		  "author": "the user",
-		  "made": "2026-12-10"
-		 },
-		 {
-		  "id": "gem.temple-study-shelves-5617",
-		  "socket": "floor",
-		  "gem": "object_model",
-		  "model": "prop:temple-bookshelf-cabinet",
-		  "piece": "temple_bookshelf_cabinet",
-		  "rooms": {
-		   "mume:1934200": "on"
-		  },
-		  "cells": [
-		   1,
-		   1
-		  ],
-		  "at": [
-		   5.5,
-		   0.0
-		  ],
-		  "turn": 270,
-		  "scale": 1.0,
-		  "reason": "5617: \"One wall of the study is lined by bookshelves\": the east wall (the curtain is on the west, where the hidden passage enters, 5616: \"a heavy dark curtain, covering the entrance\"). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-		  "author": "the user",
-		  "made": "2026-12-10"
-		 },
-		 {
-		  "id": "gem.temple-study-fireplace-5617",
-		  "socket": "floor",
-		  "gem": "object_model",
-		  "model": "prop:bmh-dwarven-fireplace",
-		  "piece": "bmh_dwarven_fireplace",
-		  "rooms": {
-		   "mume:1934200": "on"
-		  },
-		  "cells": [
-		   1,
-		   1
-		  ],
-		  "at": [
-		   0.0,
-		   5.5
-		  ],
-		  "turn": 180,
-		  "scale": 1.0,
-		  "reason": "5617: \"The third wall is occupied by a fireplace in which the embers of fire glow with a dim red light\": the north wall. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-		  "author": "the user",
-		  "made": "2026-12-10"
-		 }
+		{
+			"id": "gem.temple-hall-rubble-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:cave-rubble",
+			"piece": "cave_rubble",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [0.0, 6.0],
+			"turn": 0,
+			"scale": 2.0,
+			"reason": "The Entrance Hall of the Temple 5704: \"The back part of the hall is completely choked by the debris\": the rubble slope fills its north end, the far side of 5622's collapse. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-a-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-broken-column",
+			"piece": "east_temple_broken_column",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [-5.0, -2.0],
+			"turn": 30,
+			"scale": 1.0,
+			"reason": "5704: \"the heavy granite columns that supported the roof have been broken to pieces which lie on the ground in piles of rubble\": a fallen drum. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; the temple kit's own piece). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-b-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-broken-column",
+			"piece": "east_temple_broken_column",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [4.0, 1.0],
+			"turn": 75,
+			"scale": 1.0,
+			"reason": "5704: a second fallen column drum. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; the temple kit's own piece). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-rubble-heap-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:urgent-rubble-heap-dressed",
+			"piece": "urgent_rubble_heap_dressed",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [6.0, -3.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "5704: \"broken to pieces which lie on the ground in piles of rubble\": a heap of dressed stone by the east wall. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hallway-rubble-5622",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:cave-rubble",
+			"piece": "cave_rubble",
+			"rooms": {"mume:11107817": "on"},
+			"cells": [1, 1],
+			"at": [0.0, -5.5],
+			"turn": 0,
+			"scale": 1.3,
+			"reason": "Dark Hallway 5622: \"the hallway is choked by debris ... Some of the chunks of stone look like pieces of ornamented panels; a few are curved as if they had once been parts of an arched structure\": its south end. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-study-desk-5617",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-marble-desk",
+			"piece": "east_temple_marble_desk",
+			"rooms": {"mume:1934200": "on"},
+			"cells": [1, 1],
+			"at": [0.0, 0.0],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The Priest's Study 5617: \"A heavy marble desk in the centre of the room is littered with books and scrolls\". (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; the temple kit's own piece). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-study-shelves-5617",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:temple-bookshelf-cabinet",
+			"piece": "temple_bookshelf_cabinet",
+			"rooms": {"mume:1934200": "on"},
+			"cells": [1, 1],
+			"at": [5.5, 0.0],
+			"turn": 270,
+			"scale": 1.0,
+			"reason": "5617: \"One wall of the study is lined by bookshelves\": the east wall (the curtain is on the west, where the hidden passage enters, 5616: \"a heavy dark curtain, covering the entrance\"). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-study-fireplace-5617",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:bmh-dwarven-fireplace",
+			"piece": "bmh_dwarven_fireplace",
+			"rooms": {"mume:1934200": "on"},
+			"cells": [1, 1],
+			"at": [0.0, 5.5],
+			"turn": 180,
+			"scale": 1.0,
+			"reason": "5617: \"The third wall is occupied by a fireplace in which the embers of fire glow with a dim red light\": the north wall. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-study-curtain-5617",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-dark-curtain",
+			"piece": "east_temple_dark_curtain",
+			"rooms": {"mume:1934200": "on"},
+			"cells": [1, 1],
+			"at": [-6.0, 0.0],
+			"turn": 90,
+			"scale": 1.0,
+			"reason": "The Priest's Study 5617: \"the other is covered by a dark curtain\", the west wall over the way in from the hidden passage (5616: \"a heavy dark curtain, covering the entrance to some room\"). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-bell-5625",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-fallen-bell",
+			"piece": "east_temple_fallen_bell",
+			"rooms": {"mume:7764429": "on"},
+			"cells": [1, 1],
+			"at": [1.5, -1.0],
+			"turn": 20,
+			"scale": 1.0,
+			"reason": "In the Bell-tower 5625: \"Somebody cut the thick rope, and the bell now lies uselessly on the ground. The sides of the bell are grey, but inside it is still shiny\". (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-1-119746",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:10014878": "on"},
+			"cells": [1, 1],
+			"at": [-8, -4.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-2-119746",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:10014878": "on"},
+			"cells": [1, 1],
+			"at": [8, -4.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-3-119746",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:10014878": "on"},
+			"cells": [1, 1],
+			"at": [-8, 4.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-4-119746",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:10014878": "on"},
+			"cells": [1, 1],
+			"at": [8, 4.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "By the Dark Altar 119746, the temple's main hall under its dome: a ring of heavy granite columns carrying the dome (inferred from the hall's size and the Entrance Hall's \"heavy granite columns that supported the roof\"; not named in 119746). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-stand-1-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [-7, -3.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The Entrance Hall 5704: the columns nearest the open south arch still standing, the rest broken (\"the heavy granite columns that supported the roof have been broken to pieces\"; inferred: its dome still stands). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hall-column-stand-2-5704",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-granite-column",
+			"piece": "east_temple_granite_column",
+			"rooms": {"mume:9229105": "on"},
+			"cells": [1, 1],
+			"at": [7, -3.5],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "The Entrance Hall 5704: the columns nearest the open south arch still standing, the rest broken (\"the heavy granite columns that supported the roof have been broken to pieces\"; inferred: its dome still stands). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		}
 	]
 }

@@ -31197,6 +31197,86 @@
 				"FEAT.531, 2026-12-06: 23 mono files made by tools/sound_loops.py from the CC0 downloads of 2026-12-01 (keep/audio-libraries):",
 				"loops cut or re-encoded, forge, picks, creaking and far footsteps laid out from one-shots, all levelled (loudnorm -24 LUFS)."
 			]
+		},
+		{
+			"id": "meshy-east-temple-2026-12-10",
+			"name": "Meshy AI: the east priest's temple kit (2026-12-10)",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology) from pictures rendered with the local Codex CLI app from Indemma's prompts",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-11-15",
+			"notes": [
+				"165 credits (2026-11-15): 11 x meshy-t2.5 (15); jobs keep/meshy/mapedit-models-1115-<slug>; compounds and places 12,000 triangles goal, buildings and platform 6,000, wall modules 3,000; never decimated.",
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/east-temple-1210.json."
+			],
+			"imported": "assets/props/meshy-east-temple",
+			"files": [
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Broken_Column.glb",
+					"bytes": 241744,
+					"sha256": "320ad56f7dbabc8cd1245639ed1b27a9ea74d9b20462e79a161c1166c25a7041"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Broken_Column_Image_0.jpg",
+					"bytes": 140543,
+					"sha256": "57375a39ff0d5516aeb6e6a783d79674f8ea912e78af169963d8c6ab6e34dba3"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Cold_Lamp.glb",
+					"bytes": 194312,
+					"sha256": "9f80aa276f99254fd050765af4feaf05aad16b12734704507f378ab6cb000bea"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Cold_Lamp_Image_0.jpg",
+					"bytes": 110392,
+					"sha256": "972e0f75f8e000bd12ffd9d3bd7a8c74d4f0df0b2a1a4509dc5f55a2d785da13"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Dark_Curtain.glb",
+					"bytes": 191580,
+					"sha256": "0d47696a01dddf2b6668f12ee42d2b8100b860ba4d9e72b7a5fa8989f3dbfc93"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Dark_Curtain_Image_0.jpg",
+					"bytes": 95239,
+					"sha256": "a20bca02bc03cc605e1a868d315cc43305bcafbfec4c99d25a42b52512d25cb8"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Fallen_Bell.glb",
+					"bytes": 220252,
+					"sha256": "2d244e16cadd5a4f387a6fef58ad73c777887dc9602b37933650239277615068"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Fallen_Bell_Image_0.jpg",
+					"bytes": 122871,
+					"sha256": "d5ec27128f965aefee74406072dfa519e5a10f4f5fa6439e8a988a5762766ad7"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Granite_Column.glb",
+					"bytes": 212256,
+					"sha256": "b96a8288601c88aa1173cf864cbb5f42c7abedf6240a3ead97f1c0f30f962396"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Granite_Column_Image_0.jpg",
+					"bytes": 114195,
+					"sha256": "61b4592bf3d529246f735e1585255959109e1511956f1f707454657956c1878a"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Marble_Desk.glb",
+					"bytes": 236756,
+					"sha256": "6dbcd2e0653fd486a856f9b33a190ab559479d5fb6a878b0c4e8613e8a67e2ee"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Marble_Desk_Image_0.jpg",
+					"bytes": 141204,
+					"sha256": "8cb39184901f5e9dc32bec0bf0c96db6b3743ee8e1be5937178cf26ffc9b0b8b"
+				}
+			]
 		}
 	],
 	"_staged": {

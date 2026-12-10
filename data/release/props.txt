@@ -642,6 +642,12 @@ meshy-desolation-models/Timber_Debris_Heap.glb
 meshy-desolation-models/Timber_Debris_Heap_Image_0.jpg
 meshy-desolation-models/Tree_Burned_Trunk.glb
 meshy-desolation-models/Tree_Burned_Trunk_Image_0.jpg
+meshy-east-temple/Temple_Broken_Column.glb
+meshy-east-temple/Temple_Cold_Lamp.glb
+meshy-east-temple/Temple_Dark_Curtain.glb
+meshy-east-temple/Temple_Fallen_Bell.glb
+meshy-east-temple/Temple_Granite_Column.glb
+meshy-east-temple/Temple_Marble_Desk.glb
 meshy-elven/Elven_Bollard.glb
 meshy-elven/Elven_Bollard_Image_0.jpg
 meshy-elven/Elven_Jetty.glb
