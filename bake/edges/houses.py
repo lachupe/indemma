@@ -18,6 +18,10 @@ def record_of(step, rid):
     return record
 
 
+def under_model(step, rid):
+    return rid in record_of(step, rid).get("rooms", ())
+
+
 def part(step, rid):
     key = step.layout.house_key(rid)
     record = record_of(step, rid)

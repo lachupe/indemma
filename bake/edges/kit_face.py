@@ -16,6 +16,7 @@ PARAPET_LOW = 1.6
 CREST_LOW = 1.2
 NATURAL_FAMILIES = ("den", "perch")
 MODEL_FAMILY = "worked"
+UNDER_MODEL = "under_model"
 PACK_FILE = "res://assets/%s/%s.glb"
 WALL_FILE = "template-wall"
 DEFAULT_FAMILY = "natural"
@@ -118,7 +119,7 @@ def stated(step, rid, side, narrowed=False):
 def taken_off(step, rid):
     if step.layout.keeps_inside(rid):
         return False
-    return step.facts.of("taken_off", rid, lambda: rid in houses.record_of(step, rid).get("rooms", ()))
+    return step.facts.of(UNDER_MODEL, rid, lambda: houses.under_model(step, rid))
 
 
 def model_face(step, rid):

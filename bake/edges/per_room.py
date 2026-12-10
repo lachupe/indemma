@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from bake import edge_pieces, edges
-from bake.edges import accents, checks, exits, frames, houses, portals, records, runs, way_sides
+from bake.edges import accents, checks, exits, frames, houses, kit_face, portals, records, runs, way_sides
 from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import STREET
 from bake.room_facts.layout import SPACE, WORLD
@@ -36,6 +36,7 @@ ASKED = {
     "mountain_hills": lambda step, rid: accents.mountain_hills_of(step, rid),
     "region_around": lambda step, rid: p.region_around(step, [rid]),
     "palisaded": lambda step, rid: door_models.palisaded_round(step, rid),
+    kit_face.UNDER_MODEL: houses.under_model,
     portals.ENTERED: lambda step, rid, at: portals.Portals(step).of_entered(rid, int(at)),
 }
 
