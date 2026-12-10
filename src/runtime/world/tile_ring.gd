@@ -169,5 +169,6 @@ func settle() -> void:
 		_job = null
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE:
-		settle()
+	if what == NOTIFICATION_PREDELETE and _task >= 0:
+		Workers.wait(_task, _key)
+		Workers.forget(_task)
