@@ -94,7 +94,7 @@ func apply_preset(name: String) -> bool:
 	return true
 
 func new_stats() -> Dictionary:
-	return {"walk": [], "stay": [], "held": [], "send": [], "show": [], "send_late": 0, "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
+	return {"walk": [], "stay": [], "held": [], "send": [], "show": [], "send_late": 0, "heartbeat_gap_worst": 0.0, "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
 		"kit_usec": 0, "kit_worst": 0, "walk_s": 0.0, "stay_s": 0.0, "arrive_s": 0.0, "settle_s": 0.0, "rooms": 0,
 		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "land0": land_numbers()}
 
@@ -167,6 +167,7 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 	for path: String in DelayMeter.PATHS:
 		_leg[path] = delays.ms_of(path)
 	_leg["send_late"] = delays.late
+	_leg["heartbeat_gap_worst"] = delays.gap_worst_usec / 1000.0
 	print_leg(str(leg["name"]), start, _leg)
 	merge_total(_leg)
 
@@ -269,6 +270,7 @@ func merge_total(leg: Dictionary) -> void:
 	for key: String in ["late", "steps", "over50", "over250", "kit_usec", "rooms", "stay_changes", "send_late"]:
 		_total[key] = int(_total[key]) + int(leg[key])
 	_total["kit_worst"] = maxi(int(_total["kit_worst"]), int(leg["kit_worst"]))
+	_total["heartbeat_gap_worst"] = maxf(float(_total["heartbeat_gap_worst"]), float(leg["heartbeat_gap_worst"]))
 	for key: String in ["walk_s", "stay_s", "arrive_s", "settle_s"]:
 		_total[key] = float(_total[key]) + float(leg[key])
 	var owners: Dictionary = _total["owners"]
@@ -322,7 +324,7 @@ static func delay_words(s: Dictionary) -> String:
 		var values: Array = s[path]
 		said.append("%s_n=%d %s_median=%.1f %s_p95=%.1f %s_worst=%.1f" % [path, values.size(), path, pct(values, 0.5), path,
 			pct(values, 0.95), path, pct(values, 1.0)])
-	return "%s send_late=%d" % [" ".join(said), int(s["send_late"])]
+	return "%s send_late=%d heartbeat_gap_worst=%.1f" % [" ".join(said), int(s["send_late"]), float(s["heartbeat_gap_worst"])]
 
 static func delay_warning(s: Dictionary) -> String:
 	var over: PackedStringArray = []

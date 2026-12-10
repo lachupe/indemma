@@ -54,41 +54,42 @@ func guards() -> void:
 	link.set_process(false)   # the test pumps by hand
 	PackageRouter.of(link).on_every(func(package: String, payload: Variant) -> void: seen.append([package, payload]))
 	link.open()
-	check(transport.core != null and link.state == "connected", "the core is made and connected: %s" % link.last_error)
-	var core: Node = transport.core
-	check(core.has_method(&"take_fault") and core.has_method(&"ignored_inputs"), "the library reports faults")
+	transport.flush()
+	check(transport.has_core() and link.state == "connected", "the core is made and connected: %s" % link.last_error)
+	var core: int = transport.core_id()
+	check(bool(transport.call_core(&"has_method", [&"take_fault"])) and bool(transport.call_core(&"has_method", [&"ignored_inputs"])), "the library reports faults")
 
 	# MUME offers GMCP, CHARSET and MCCP; the core takes all three.
 	var offers := Bytes.will_gmcp()
 	offers.append_array(PackedByteArray([Bytes.IAC, Bytes.WILL, CHARSET, Bytes.IAC, Bytes.WILL, COMPRESS2]))
 	transport.feed_from_mud(offers)
-	transport.pump()
+	transport.flush()
 	check(Bytes.contains_bytes(transport.written, PackedByteArray([Bytes.IAC, Bytes.DO, COMPRESS2])),
 		"the core answers IAC DO COMPRESS2")
 	transport.written.clear()
 	seen.clear()
 
 	# 1. An unasked TTABLE-IS (it was abort()).
-	var ignored: int = int(core.call(&"ignored_inputs"))
+	var ignored: int = int(transport.call_core(&"ignored_inputs"))
 	var ttable := PackedByteArray([Bytes.IAC, Bytes.SB, CHARSET, TTABLE_IS, 1, 59])
 	ttable.append_array("UTF-8;8;1;".to_utf8_buffer())
 	ttable.append_array(PackedByteArray([Bytes.IAC, Bytes.SE]))
 	transport.feed_from_mud(ttable)
 	read_session(transport, link, 12345)
-	check(int(core.call(&"ignored_inputs")) > ignored, "TTABLE-IS is ignored and counted")
+	check(int(transport.call_core(&"ignored_inputs")) > ignored, "TTABLE-IS is ignored and counted")
 	check(link.state == "connected" and link.last_error.is_empty(),
 		"the link stays connected, no fault: %s / %s" % [link.state, link.last_error])
 	check(has(Protocol.MMAPPER_TERMINAL_OUTPUT, "The Prancing Pony"), "and MUME's next bytes still reach the terminal")
 	seen.clear()
 
 	# 2. A corrupt MCCP2 stream (it threw out of the core): compression ends, MUME is told, plain text reads on.
-	ignored = int(core.call(&"ignored_inputs"))
+	ignored = int(transport.call_core(&"ignored_inputs"))
 	var corrupt := PackedByteArray([Bytes.IAC, Bytes.SB, COMPRESS2, Bytes.IAC, Bytes.SE])
 	corrupt.append_array(PackedByteArray([1, 2, 3, 120, 32, 0, 0, 0, 1, 255, 254, 253]))
 	corrupt.append_array("not deflate at all".to_utf8_buffer())
 	transport.feed_from_mud(corrupt)
-	transport.pump()
-	check(int(core.call(&"ignored_inputs")) > ignored, "a corrupt MCCP2 stream is ignored and counted")
+	transport.flush()
+	check(int(transport.call_core(&"ignored_inputs")) > ignored, "a corrupt MCCP2 stream is ignored and counted")
 	check(Bytes.contains_bytes(transport.written, PackedByteArray([Bytes.IAC, DONT, COMPRESS2])),
 		"the core tells MUME IAC DONT COMPRESS2")
 	read_session(transport, link, 12346)
@@ -99,19 +100,20 @@ func guards() -> void:
 
 	# 3. A core fault: an exception inside the binding's guard closes the link with the reason; the game goes on.
 	OS.add_logger(_errors)
-	core.call(&"simulate_fault", "a test fault")
+	transport.call_core(&"simulate_fault", ["a test fault"])
 	transport.feed_from_mud(Bytes.prompt())   # refused while the fault stands
-	transport.pump()
+	transport.flush()
 	OS.remove_logger(_errors)
 	check(link.state == "disconnected" and link.last_error.contains("the embedded core failed (simulate_fault: a test fault)"),
 		"a core fault closes the link with the reason: %s / %s" % [link.state, link.last_error])
 	check(_errors.said.size() == 1 and _errors.said[0].contains("core fault"), "one error says so: %s" % [_errors.said])
-	check(str(core.call(&"take_fault")).is_empty(), "the fault was taken")
+	check(str(transport.call_core(&"take_fault")).is_empty(), "the fault was taken")
 
 	# 4. Opening again connects afresh on the same core, which reads MUME again.
 	seen.clear()
 	link.open()
-	check(transport.core == core and link.state == "connected", "opening again is the same core, connected")
+	transport.flush()
+	check(transport.core_id() == core and link.state == "connected", "opening again is the same core, connected")
 	transport.feed_from_mud(Bytes.will_gmcp())
 	read_session(transport, link, 12347)
 	check(has(Protocol.MMAPPER_TERMINAL_OUTPUT, "The Prancing Pony"), "and MUME's bytes reach the terminal again")
@@ -126,7 +128,7 @@ func read_session(transport: CoreTransport, link: MumeLink, room_id: int) -> voi
 	for i: int in range(0, session.size(), 37):
 		transport.feed_from_mud(session.slice(i, mini(i + 37, session.size())))
 	transport.clock.advance(0.4)
-	link.process_frame_work(0.0)
+	transport.flush()
 
 func has(package: String, needle: String = "") -> bool:
 	for entry: Array in seen:

@@ -30,8 +30,7 @@ const MAX_MESSAGE_BYTES: int = 8 << 20
 const SOCKET_BUFFER_BYTES: int = 2 * MAX_MESSAGE_BYTES
 ## Frames the WebSocket holds between two polls (Godot's max_queued_packets).
 const SOCKET_QUEUED_FRAMES: int = 4096
-## The most bytes read from MUME in one frame (the embedded core); the rest stays in the socket.
-const MUD_BYTES_PER_FRAME: int = 65536
+const MUD_BYTES_PER_READ: int = 65536
 ## The core's package queue: reading from MUME pauses while more than this many wait.
 const QUEUE_LOW: int = PACKAGES_PER_FRAME
 ## The core's package queue: above this, the oldest package that is not essential is dropped and counted.
