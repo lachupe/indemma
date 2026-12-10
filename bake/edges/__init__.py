@@ -11,7 +11,6 @@ from bake.room_facts.secrets_hidden import SecretsHidden
 from bake.room_facts.world import World
 from bake.sides import boundary
 
-SCHEMA = 2
 
 
 class Step(World):
