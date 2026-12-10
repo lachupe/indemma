@@ -107,25 +107,68 @@ class Lost(unittest.TestCase):
     def test_the_board_names_what_it_found(self):
         board = {"main": "abc", "notes": [], "records": [record("FIX.1", questions=1)], "branches": [branch("fix/a", 6)],
                  "machines": [], "events": [event("handover", 5, branch="fix/a", sha="a" * 40, result="ok", name="Sounds")]}
-        text = status_board.render(board, NOW, NOW - datetime.timedelta(hours=8))
-        for expected in ("FIX.1", "fix/a @ aaaaaaaaaa", "by Sounds", "since "):
+        text = status_board.render(board, NOW)
+        for expected in ("FIX.1", "== landings and queue", "== sessions"):
             self.assertIn(expected, text)
+        for gone in ("== slices in flight", "== topics", "== lost?", "== since"):
+            self.assertNotIn(gone, text)
+        self.assertIn("fix/a @ aaaaaaaaaa", "\n".join(status_board.lost_lines(board, NOW)))
 
 
 class Topics(unittest.TestCase):
-    def test_a_topic_shows_who_leads_it_and_its_last_note(self):
-        events = [event("hello", 9, session="s-one", name="Sounds", topics=["sounds", "spells"]),
-                  event("note", 5, session="s-one", name="Sounds", topic="sounds", text="the first"),
-                  event("note", 2, session="s-two", name="Later", topic="sounds", text="mix landed; next the beds"),
-                  event("note", 1, session="s-two", name="Later", topic="release", text="waits for the key")]
+    def test_the_notes_of_a_topic_are_in_their_order(self):
+        events = [event("note", 5, session="s-one", name="Sounds", topic="sounds", text="the first"),
+                  event("note", 2, session="s-two", name="Later", topic="sounds", text="mix landed; next the beds")]
         self.assertEqual([n["text"] for n in status_board.notes_of(events)["sounds"]], ["the first", "mix landed; next the beds"])
-        self.assertEqual(status_board.leads(events), {"sounds": ["Sounds"], "spells": ["Sounds"]})
-        board = {"main": "abc", "notes": [], "records": [], "branches": [], "machines": [], "events": events}
-        text = status_board.render(board, NOW)
-        self.assertIn("sounds: led by Sounds; note", text)
-        self.assertIn("by Later: mix landed; next the beds", text)
-        self.assertIn("release: led by nobody; note", text)
-        self.assertIn("spells: led by Sounds; no note", text)
+
+
+class Sessions(unittest.TestCase):
+    GOALS = "| Group | What | Tickets | Who |\n|---|---|---|---|\n| Caves | ways | FIX.5, FIX.6 | Caves; UI Fixes (roughness) |\n"
+
+    def board(self, sessions: list[dict], records: list[dict], events: list[dict] = (), place: str = "the test machine") -> dict:
+        return {"main": "abc", "notes": [], "records": records, "branches": [], "goals": self.GOALS, "events": list(events),
+                "machines": [{"machine": "one", "place": place, "at": ago(0), "sessions": sessions}]}
+
+    def records(self, count: int) -> list[dict]:
+        return [record(f"FIX.{n}", owner="Caves session", priority=f"P{n % 3}") for n in range(10, 10 + count)]
+
+    def test_the_machine_is_shown_by_its_place(self):
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], []))[0]
+        self.assertEqual((one["machine"], one["place"]), ("one", "the test machine"))
+        self.assertIn("on the test machine (one)", status_board.session_lines(one)[0])
+        bare = {**self.board([{"id": "s1", "name": "Caves"}], []), "machines": [{"machine": "two", "at": ago(0), "sessions": [{"id": "s1"}]}]}
+        self.assertEqual(status_board.sessions_of(bare)[0]["place"], "unknown")
+
+    def test_only_sessions_in_the_project_folders_are_ours(self):
+        for folder in ("/home/x/mume", "/home/x/mume/mume3d-caves", "/home/x/mume3d", "/home/x/indemma-knowledge", "/home/x/mume/storage"):
+            self.assertTrue(status_store.ours(folder), folder)
+        for folder in ("/home/x/plat", "/home/x", "/home/x/mumble", "/srv/game"):
+            self.assertFalse(status_store.ours(folder), folder)
+
+    def test_the_backlog_shows_three_and_counts_the_rest(self):
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], self.records(5)))[0]
+        self.assertEqual([t["priority"] for t in one["backlog"]], sorted(t["priority"] for t in one["backlog"]))
+        text = status_board.session_lines(one)
+        self.assertEqual(sum(1 for line in text if line.startswith("    FIX.")), status_board.BACKLOG_SHOWN)
+        self.assertIn("    +2 more", text)
+
+    def test_closed_tickets_are_not_in_the_backlog_and_the_goals_who_links_a_track(self):
+        records = [record("FIX.5"), record("FIX.6", status="done"), record("FIX.7", owner="Caves", status="done")]
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], records))[0]
+        self.assertEqual(([t["id"] for t in one["backlog"]], one["link"], one["topic"]), (["FIX.5"], "goals Who", "Caves"))
+        fixes = status_board.sessions_of(self.board([{"id": "s1", "name": "UI Fixes"}], records))[0]
+        self.assertEqual([t["id"] for t in fixes["backlog"]], ["FIX.5"])
+
+    def test_the_current_ticket_comes_from_the_sessions_last_event(self):
+        events = [event("gate", 1, session="s1", branch="fix/FIX.5-door", result="passed")]
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], [record("FIX.5")], events))[0]
+        self.assertEqual(one["current"], "FIX.5 FIX.5 — a title")
+
+    def test_unknown_when_nothing_is_recorded(self):
+        one = status_board.sessions_of(self.board([{"id": "s1", "name": "Nobody"}], [], place=""))[0]
+        self.assertEqual((one["place"], one["topic"], one["current"], one["backlog"], one["link"]),
+                         ("unknown", "unknown", "unknown", [], "unknown"))
+        self.assertIn("  backlog: unknown", status_board.session_lines(one))
 
 
 class Records(unittest.TestCase):
@@ -171,6 +214,7 @@ class Queue(unittest.TestCase):
                 {"name": "b", "minutes": 50, "what": "tools/run_all.sh"},
                 {"name": "c", "minutes": 9, "what": "tools/land_package.sh p", "branch": "fix/FIX.2-y", "waiting": True}]
         found = status_board.queue(self.board([], jobs), NOW)
+        self.assertEqual(list(found), ["waiting", "in progress", "landed"])
         self.assertEqual([i["what"].split(":")[0] for i in found["in progress"]], ["b", "a"])
         first, second = found["in progress"]
         self.assertEqual((first["session"], first["track"], first["tickets"]), ("unknown", "unknown", []))

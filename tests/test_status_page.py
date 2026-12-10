@@ -1,5 +1,5 @@
-"""The board as a page (tools/status_page.py, FEAT.583): every block of the board is a section, what the events say
-is shown as text, and the server answers with the page."""
+"""The board as a page (tools/status_page.py, FEAT.583): its sections, what the events say shown as text, and the
+server answering with the page."""
 import sys
 import threading
 import unittest
@@ -22,24 +22,36 @@ def board(text: str = "plain") -> dict:
 
 
 class Page(unittest.TestCase):
-    def test_every_block_of_the_board_is_a_section_of_the_page(self):
+    def test_the_page_draws_its_sections_and_none_of_the_removed_ones(self):
         text = status_page.page(board(), NOW)
-        titles = [title for title, _ in status_board.blocks(board(), NOW, None, 12)[1:]]
-        self.assertGreater(len(titles), 4)
-        self.assertEqual(text.count("<section"), len(titles) + 3)
-        self.assertIn('id="machines"', text)
-        for title in titles:
-            if not title.startswith(("waits on you", "tickets", "machines")):
-                self.assertIn(f'id="{status_page.anchor(title)}"', text)
+        for name in ("machines", "waits-on-you", "tickets", "landing", "sessions", "tracks", "landings"):
+            self.assertIn(f'id="{name}"', text)
+        for gone in ("slices in flight", "Topics (led", "lost?", "since "):
+            self.assertNotIn(gone, text)
         self.assertIn("origin could not be fetched", text)
 
-    def test_the_blocks_are_the_boards_own_lines(self):
-        found = status_board.blocks(board(), NOW, None, 8)
-        joined = "\n".join([*found[0][1], *(line for title, said in found[1:] for line in (f"\n== {title}", *said))])
-        self.assertEqual(joined, status_board.render(board(), NOW))
+    def test_the_queue_shows_waiting_then_in_progress_then_landed(self):
+        text = status_page.page(board(), NOW)
+        self.assertLess(text.index("<h3>waiting"), text.index("<h3>in progress"))
+        self.assertLess(text.index("<h3>in progress"), text.index("<h3>landed"))
+
+    def test_a_session_card_holds_its_place_three_items_and_the_whole_backlog_behind_a_click(self):
+        records = [{"id": f"FIX.{n}", "kind": "fix", "status": "open", "priority": "P1", "owner": "Caves", "title": f"FIX.{n} — item {n}"}
+                   for n in range(1, 6)]
+        machines = [{"machine": "one", "place": "the edit machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": "Caves"}]}]
+        text = status_page.page({**board(), "records": records, "machines": machines}, NOW)
+        card = text[text.index('<section id="sessions"'):]
+        summary, whole = card.split("</summary>", 1)
+        self.assertIn("the edit machine (one)", summary)
+        self.assertEqual(summary.count("item "), status_board.BACKLOG_SHOWN)
+        self.assertIn("+2 more", summary)
+        self.assertIn("whole backlog", whole)
+        self.assertEqual(whole.split("</details>", 1)[0].count("item "), 5)
 
     def test_words_from_an_event_are_shown_as_text_never_as_markup(self):
-        text = status_page.page(board("<script>alert(1)</script>"), NOW)
+        said = "<script>alert(1)</script>"
+        machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": said}]}]
+        text = status_page.page({**board(said), "machines": machines}, NOW)
         self.assertNotIn("<script>alert", text)
         self.assertIn("&lt;script&gt;", text)
 
@@ -112,7 +124,7 @@ class Drawn(unittest.TestCase):
         text = status_page.page(full, NOW)
         for expected in ("tests · Caves", "queued package q fix/c", "landing · Caves", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
                          "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a",
-                         "3 wait for a slot, the longest 11 min, while 1 of 2 are free", "<b>holds a slot</b> 12 min, 12.0 GB", "last: handover  fix/a"):
+                         "3 wait for a slot, the longest 11 min, while 1 of 2 are free", "<b>holds a slot</b> 12 min, 12.0 GB", "last event: handover fix/a"):
             self.assertIn(expected, text)
 
 
