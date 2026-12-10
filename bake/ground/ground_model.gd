@@ -2,6 +2,152 @@ class_name GroundModel
 extends RefCounted
 
 
+static func room_rows(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> RoomRowsFile:
+	var roads: Dictionary = road_records(catalogue, layout)
+	var rooms: Dictionary = {}
+	var rank: int = 0
+	for id: String in catalogue.rooms:
+		var record: Dictionary = {RoomRowsFile.RANK: rank}
+		rank += 1
+		if layout.rooms.has(id):
+			record.merge(tile_record(catalogue, overlay.data, id))
+			record.merge(roads.get(id, {}))
+			var storey: int = listed_storey(layout, id)
+			if storey != GroundKinds.NOT_LISTED:
+				record[RoomRowsFile.STOREY] = storey
+				record[RoomRowsFile.RECT] = layout.rect_of(id)
+		rooms[id] = record
+	var made: RoomRowsFile = RoomRowsFile.of({RoomRowsFile.RANK_COUNT: rank, RoomRowsFile.PATHS_DRAWN: layout.paths_drawn,
+		RoomRowsFile.ROOMS: rooms, RoomRowsFile.FEET: feet(catalogue, layout)})
+	made.paths = path_rows(catalogue, layout)
+	return made
+
+static func listed_storey(layout: MapLayout, id: String) -> int:
+	if layout.frame_of(id) != MapLayout.WORLD or layout.deathtrap(id) or layout.storey_in_space(id) != 0:
+		return GroundKinds.NOT_LISTED
+	return layout.storey_of(id)
+
+static func feet(catalogue: MapCatalogue, layout: MapLayout) -> Dictionary:
+	var found: Array = spaces_index(catalogue)
+	var claims: Dictionary = found[0]
+	var watch: Dictionary = {}
+	for id: String in found[1]:
+		for space: StringName in found[1][id]:
+			if not watch.has(space):
+				watch[space] = PackedStringArray()
+			(watch[space] as PackedStringArray).append(id)
+	var result: Dictionary = {}
+	for space: StringName in claims:
+		var cells: Array = claims[space]
+		var rule: Dictionary = foot_rule(layout, space, cells)
+		result[str(space)] = {"cells": cells.duplicate(), "rects": rule["rects"], "blend": rule["blend"], "paint": rule["paint"],
+			"colour": rule["colour"], "kind": rule["kind"], "watch": watch.get(space, PackedStringArray()),
+			"beside": FootRead.beside_rooms(layout, cells)}
+	return result
+
+static func spaces_index(catalogue: MapCatalogue) -> Array:
+	var layout: MapLayout = catalogue.layout
+	var space_claims: Dictionary[StringName, Array] = {}
+	var space_watch: Dictionary = {}
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
+	var on_land: Dictionary[StringName, bool] = {}
+	for cell: Vector3i in claims:
+		if cell.z != 0:
+			continue
+		var space := StringName(str(claims[cell]))
+		if not on_land.has(space):
+			on_land[space] = FootRead.stands_on_land(layout, space)
+		if on_land[space]:
+			continue
+		if not space_claims.has(space):
+			space_claims[space] = []
+		space_claims[space].append(cell)
+	for space: StringName in space_claims.keys():
+		if FootRead.under_land(layout, space, space_claims[space]):
+			space_claims.erase(space)
+		else:
+			var kept: Array = FootRead.ground_cells(layout, space, space_claims[space])
+			if kept.is_empty():
+				space_claims.erase(space)
+			else:
+				space_claims[space] = kept
+	for space: StringName in space_claims:
+		var front: Dictionary = layout.front_way(space)
+		var from: String = str(front.get("room", ""))
+		var watched: Array = [from, str(front.get("to", ""))]
+		if from.is_empty() or not catalogue.rooms.has(from):
+			watched.append_array(layout.space(space).get("members", []))
+		for id: Variant in watched:
+			if str(id).is_empty():
+				continue
+			if not space_watch.has(str(id)):
+				space_watch[str(id)] = []
+			(space_watch[str(id)] as Array).append(space)
+	return [space_claims, space_watch]
+
+static func foot_rule(layout: MapLayout, space: StringName, cells: Array) -> Dictionary:
+	var record: Dictionary = layout.space(space)
+	var rects: Array[Rect2] = []
+	var blend: bool = false
+	if record.has("cells") or str(record.get("display", "")) == "miniature":
+		for cell: Vector3i in cells:
+			rects.append(RectIndex.cell_rect(cell))
+	else:
+		rects.append(FootRead.footprint_rect(layout, space))
+		blend = FootRead.blends_with_land(layout, space)
+	var terrain: String = str(record.get("terrain", ""))
+	var owned: bool = FootRead.land_owns_foot(layout, space, cells)
+	if owned:
+		rects.clear()
+	return {"rects": rects, "blend": blend, "paint": not owned and not terrain in ["TUNNEL", "CAVERN"],
+		"colour": Color(str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))),
+		"kind": int(GroundKinds.TYPES.get(terrain, 0)), "terrain": terrain}
+
+static func path_rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var seen: Dictionary[PathRecord, bool] = {}
+	var width: float = float(WayShape.TRAIL["width"])
+	for key: String in layout.paths:
+		var record: PathRecord = layout.paths[key]
+		if seen.has(record):
+			continue
+		seen[record] = true
+		if record.river or record.cells.is_empty() or record.crossings.size() != record.cells.size() + 1:
+			continue
+		if not catalogue.rooms.has(record.from) or not catalogue.rooms.has(record.to) \
+				or listed_storey(layout, record.from) != 0 or listed_storey(layout, record.to) != 0:
+			continue
+		var doors: Array = []
+		if MapPresentation.secret_door((catalogue.rooms[record.from]["exits"] as Dictionary).get(record.dir, {})):
+			doors.append([record.from, record.dir])
+		var cells: Array[Vector2i] = []
+		var roads := PackedColorArray()
+		var offsets: Array = []
+		for index: int in range(record.cells.size()):
+			var coming: PathRecord.Crossing = record.crossings[index]
+			var leaving: PathRecord.Crossing = record.crossings[index + 1]
+			var widths := Color(0, 0, 0, 0)
+			var bytes := PackedByteArray([RoadOffsets.OFFSET_ZERO, RoadOffsets.OFFSET_ZERO, RoadOffsets.OFFSET_ZERO, RoadOffsets.OFFSET_ZERO])
+			var into: int = (coming.side + 2) % 4
+			widths[into] = width
+			bytes[into] = path_offset_byte(into, coming.offset, width)
+			widths[leaving.side] = width
+			bytes[leaving.side] = path_offset_byte(leaving.side, leaving.offset, width)
+			cells.append(record.cells[index])
+			roads.append(widths)
+			offsets.append(bytes)
+		found.append({"from": record.from, "to": record.to, "doors": doors, "cells": cells, "roads": roads, "offsets": offsets})
+	return found
+
+static func path_offset_byte(side: int, offset: float, width: float) -> int:
+	var units: float = offset * Grid.SIZE
+	if side % 2 == 0:
+		units = -units
+	var reach: float = maxf(Grid.SIZE * 0.5 - width * 0.5 - PathRecord.CORNER_CLEAR, 0.0)
+	units = clampf(units, -reach, reach)
+	return clampi(roundi(units * RoadOffsets.OFFSET_STEP) + RoadOffsets.OFFSET_ZERO, 0, 255)
+
+
 static func road_records(catalogue: MapCatalogue, layout: MapLayout) -> Dictionary:
 	var found: Dictionary = {}
 	for id: String in road_rooms(catalogue, layout):

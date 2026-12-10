@@ -22,34 +22,19 @@ var stats: Dictionary = {}
 func rect(row: int) -> Rect2:
 	return Rect2(rects[row * 2], rects[row * 2 + 1])
 
-static func listed_storey(layout: MapLayout, id: String) -> int:
-	if layout.frame_of(id) != MapLayout.WORLD or layout.deathtrap(id) or layout.storey_in_space(id) != 0:
-		return GroundKinds.NOT_LISTED
-	return layout.storey_of(id)
-
 static func of(catalogue: MapCatalogue) -> GroundTable:
 	var started: int = Time.get_ticks_usec()
 	var layout: MapLayout = catalogue.layout
+	var source: RoomRowsFile = layout.room_rows
 	var table := GroundTable.new()
 	table.catalogue = catalogue
 	table.layout = layout
 	table.version = layout.version
-	var sorted: Dictionary[int, Array] = {}
-	var rank: int = 0
-	for candidate: String in catalogue.rooms:
-		table.rank_of[candidate] = rank
-		rank += 1
-		var storey: int = listed_storey(layout, candidate)
-		if storey == GroundKinds.NOT_LISTED:
-			continue
-		if not sorted.has(storey):
-			sorted[storey] = []
-		sorted[storey].append(candidate)
-	table.rank_count = rank
-	for z: int in sorted:
-		table.level_rooms[z] = PackedStringArray(sorted[z])
-	var first: Array = sorted.get(0, [])
-	var ids := PackedStringArray(first)
+	for id: String in source.rooms:
+		table.rank_of[id] = source.rank(id)
+	table.rank_count = source.rank_count
+	table.level_rooms = source.level_rooms()
+	var ids: PackedStringArray = table.level_rooms.get(0, PackedStringArray())
 	table.ids = ids
 	var count: int = ids.size()
 	table.rects.resize(count * 2)
@@ -62,15 +47,15 @@ static func of(catalogue: MapCatalogue) -> GroundTable:
 	for row: int in range(count):
 		var id: String = ids[row]
 		table.rows[id] = row
-		var at: Rect2 = layout.rect_of(id)
+		var at: Rect2 = source.rect(id)
 		table.rects[row * 2] = at.position
 		table.rects[row * 2 + 1] = at.size
-		var ground: Array = layout.ground.tile_ground(id)
+		var ground: Array = source.tile_ground(id)
 		table.colours[row] = ground[0]
 		table.kinds[row] = TypedRead.int_val(ground[1])
 		table.roads[row] = ground[2]
 		table.secret[row] = 1 if ground[3] else 0
-		table.secret_sides[row] = layout.ground.secret_sides(id)
+		table.secret_sides[row] = source.secret_sides(id)
 		table.ranks[row] = table.rank_of[id]
 	table.stats["rooms"] = count
 	table.stats["ms"] = (Time.get_ticks_usec() - started) / 1000.0
@@ -164,13 +149,14 @@ static func batch(table: GroundTable, origin: Vector3i, enabled: bool, visited: 
 		"minimum": low, "maximum": high, "low": shown_low, "high": shown_high, "fogged": fogged, "digest": digest,
 		"us": Time.get_ticks_usec() - started}
 
-static func foot_roads(layout: MapLayout, cells: Array, roads_of: Callable, frame: StringName = MapLayout.WORLD) -> Dictionary:
+static func foot_roads(cells: Array, beside: Array, roads_of: Callable) -> Dictionary:
 	var result: Dictionary = {}
-	for cell: Vector3i in cells:
+	for at: int in range(cells.size()):
+		var cell: Vector3i = cells[at]
 		var widths := Color(0, 0, 0, 0)
 		for side: int in range(4):
-			for room: Variant in layout.rooms_at(frame, cell + Grid.OFFSETS[side]):
-				var theirs: Color = roads_of.call(str(room))
+			for room: String in (beside[at] as Array)[side]:
+				var theirs: Color = roads_of.call(room)
 				var width: float = theirs[(side + 2) % 4]
 				if not is_nan(width) and width > 0.0:
 					widths[side] = width
@@ -194,5 +180,5 @@ static func data_roads(catalogue: MapCatalogue) -> Callable:
 	return func(id: String) -> Color:
 		if not catalogue.rooms.has(id):
 			return Color(0, 0, 0, 0)
-		var ground: Array = catalogue.layout.ground.tile_ground(id)
+		var ground: Array = catalogue.layout.room_rows.tile_ground(id)
 		return Color(0, 0, 0, 0) if TypedRead.flag_of(ground[3]) else ground[2]
