@@ -183,8 +183,10 @@ static func drop(terrain: Node3D) -> void:
 	terrain.land_bake.queue_free()
 	terrain.land_bake = null
 
+const EXACT_PASSES: Array[String] = ["forward_plus"]
+
 static func available() -> bool:
-	return RenderingServer.get_rendering_device() != null
+	return RenderingServer.get_rendering_device() != null and RenderingServer.get_current_rendering_method() in EXACT_PASSES
 
 func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh: Mesh, surface: Object) -> void:
 	materials = ring_materials
