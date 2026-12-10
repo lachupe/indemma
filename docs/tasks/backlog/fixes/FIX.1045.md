@@ -1,11 +1,13 @@
 ---
 id: "FIX.1045"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "1ada065ba34e 2026-12-10"
+proven: "26e6b84f4c7c 2026-12-10 test_status_messages.py"
 ---
 
 # FIX.1045 — test_status_messages: teardown rmtree races a git process in the temp store (Directory not empty on .git)
@@ -36,7 +38,14 @@ Gate log of the one failure: `<storage>/tmp/indemma-gate-240411/python`.
 
 Updated: 2026-12-10
 Commit: none
-Implemented: nothing
-Validation: none
-Next action: confirm the leftover writer (list the processes at teardown), then switch it off in the test's store.
-Blockers / unverified: the cause is a guess.
+Implemented: Temporary Git stores share a setup helper in `tests/git_store_support.py` that disables automatic
+maintenance and GC in fixture checkouts and their bare remotes. The status store skips detached sync when it has no
+`origin`, so that worker cannot recreate `.git/status.lock` during cleanup. The regression test checks that a
+local status store still commits the event without starting a background process.
+Validation: Git Trace2 showed six `git maintenance run --auto --quiet --detach` child invocations before the fix and
+zero afterward. A regression test confirmed the detached sync launch before the fix. All 20 pytest runs of
+`test_status_messages.py` passed with six concurrent workers. Both status modules passed under unittest. The broader
+isolated Python run passed 196 tests, and the world-record test skipped with the isolated store passed separately.
+Next action: commit the worktree on `fix/1045-store-git-race` with `Fixes: FIX.1045` and hand it over for landing.
+Blockers / unverified: The exact interleaving from the original gate failure remains unobserved. Three unrelated
+status-page HTTP tests require loopback sockets, which the sandbox blocks.

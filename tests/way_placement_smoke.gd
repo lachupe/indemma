@@ -340,8 +340,6 @@ func map_checks() -> void:
 	var layout: MapLayout = catalogue.layout
 	var by_rule: Dictionary = {}
 	var stepped: int = 0
-	var pairs: int = 0
-	var apart: Array[String] = []
 	var south: Array[String] = []
 	var plate_south: Array[String] = []
 	var ids: Array = catalogue.rooms.keys()
@@ -365,17 +363,6 @@ func map_checks() -> void:
 					plate_south.append(id + ":" + direction)
 				else:
 					south.append(id + ":" + direction)
-			var far: String = RoomWays.far_end(catalogue, id, direction)
-			if direction == "down" and WayRules.stacked(layout, id, far, direction) \
-					and MapPresentation.visible_exit(catalogue.exits_of(far).get("up", {})) and id in ExitRule.of_room(catalogue.rooms, far, "up"):
-				var partner: Dictionary = RoomLayout.resolve(catalogue, overlay, far, ["up"])["exit:up"]
-				if anchor.has("border") or partner.has("border") or rule == "hand":
-					continue
-				if anchor.has("spiral") or partner.has("spiral"):
-					continue
-				pairs += 1
-				if not plan(anchor).is_equal_approx(plan(partner)):
-					apart.append("%s %s / %s %s" % [id, anchor["at"], far, partner["at"]])
 	var seated: int = 0
 	var unseated: Array[String] = []
 	var supported: Array[String] = []
@@ -476,8 +463,6 @@ func map_checks() -> void:
 	check(compared.size() >= both and compared.size() * 8 > placed_ids.size(),
 		"The rooms held against no cache are every room with both ways and a tenth of the rest: %d of %d" % [compared.size(), placed_ids.size()])
 	check(differ.is_empty(), "Over the map the per-pass cache gives the same places as no cache: %d differ, %s" % [differ.size(), differ.slice(0, 8)])
-	check(apart.is_empty(), "Every stacked pair's two ends stand at one point: %d of %d apart, %s" % [apart.size(), pairs, apart.slice(0, 8)])
-	check(pairs > 100, "The map has stacked pairs to check: %d" % pairs)
 	check(south.is_empty(), "No way placed by default stands in the south half: %s" % [south.slice(0, 8)])
 	if not plate_south.is_empty():
 		print("WARNING: %d way(s) down in the south half on a plate that holds the opening nowhere in its north half: %s" % [

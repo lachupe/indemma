@@ -6430,12 +6430,13 @@
   },
   {
    "id": "shell.side_end",
-   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own face over the whole side cut only by the way; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame onto its way out's outside cell (frame.way_out) as toward a room under the open sky, a round mouth; a way with nothing across its side (a hidden way out, a cell a room of the frame holds) as a flat end; never by a kit wall expected from the neighbour; a way through a framed window (a door, a gate, an arch: way_records.framed_windows()) has the shell's rock closed along its side but over the window (field.necks()), so the frame fills the opening",
+   "sees": "how the cave shell's rock ends where a shell room meets a room the shell does not draw and where a way leaves the shell: at a room under a roof or rock on its line, with the shell's own face over the whole side cut only by the way; toward a room under the open sky as the rock's own wandering edge, the way a round mouth through it; out of the frame onto its way out's outside cell (frame.way_out) as toward a room under the open sky, a round mouth; a hidden way onto open ground uses that same round mouth in its discovery patch; a way with nothing across its side (including an outside cell a room of the frame holds) as a flat end; never by a kit wall expected from the neighbour; a way through a framed window (a door, a gate, an arch: way_records.framed_windows()) has the shell's rock closed along its side but over the window (field.necks()), so the frame fills the opening",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/rooms.py:end_of",
-   "record": "the shell's tiles",
+   "record": "the shell's tiles and discovery patches",
    "readers": [
     "bake/cave_shell/field.py",
+    "bake/cave_shell/secrets.py",
     "bake/cave_shell/mesh.py",
     "bake/tools/cave_shell_census.py",
     "src/runtime/rooms/side_pieces.gd:shell_drawn"
@@ -6461,12 +6462,12 @@
     "tests/side_one_drawer_smoke.gd"
    ],
    "drawn_check": "tests/test_cave_shell.py test_the_rock_ends_on_its_own_edge_toward_a_room_under_the_sky_with_the_way_a_mouth (no straight edge on the open side's line, the mouth open at three heights, no rock over the open room's floor past the lap, no void seen from it) and test_the_shell_closes_a_side_into_a_built_room_up_to_its_ceiling_whatever_its_kit; tests/side_one_drawer_smoke.gd: where drawer_of() says `shell`, no side piece and no wall of the room's own stands",
-   "ticket": "FIX.954; MAPEDIT.1417 (the way out of the frame)",
+   "ticket": "FIX.954; MAPEDIT.1417 (the way out of the frame); FIX.1041 (hidden ways out)",
    "state": "settled"
   },
   {
    "id": "frame.way_out",
-   "sees": "where a frame's way out opens: every level way in sight (an exit, not closed, not up or down, not hidden) of a frame's room across its side into a room the frame does not hold, whose outside cell (a cell deep past the side, the side wide) no room of the frame holds on its storey; that cell is open ground under the sky: the cave shell's mouth opens onto it, the shell's plane gives it up, a frame's land keeps it, and the game's surround lays its ground there in every frame, all-shell ones too (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face; before, the surround laid one tile past the front way only)",
+   "sees": "where a frame's way out opens: every level way (an exit, not closed, not up or down) of a frame's room across its side into a room the frame does not hold, whose outside cell (a cell deep past the side, the side wide) no room of the frame holds on its storey; that cell is open ground under the sky: the cave shell's mouth opens onto it, the shell's plane gives it up, a frame's land keeps it, and the game's surround lays its ground there in every frame, all-shell ones too (MAPEDIT.1417: A Damp Cave 986's way out ended in a flat rock face; before, the surround laid one tile past the front way only)",
    "stage": "3 bake Python",
    "owner": "bake/frame_land.py:frame_ways_out",
    "record": "data/world/frame_land.bin#ways_out",
@@ -6495,8 +6496,8 @@
     "tests/test_frame_land.py",
     "tests/instance_surround_smoke.gd"
    ],
-   "drawn_check": "tests/test_cave_shell.py test_a_way_into_another_frames_room_opens_onto_its_outside_cell (no shell face on the way's line out past the mouth, none standing over the outside cell); bake/tools/cave_shell_census.py way_out_rock",
-   "ticket": "MAPEDIT.1417",
+   "drawn_check": "tests/test_cave_shell.py test_a_way_into_another_frames_room_opens_onto_its_outside_cell (no shell face on the way's line out past the mouth, none standing over the outside cell), test_a_hidden_way_out_opens_onto_its_outside_cell_when_shown (the discovery patch reaches the mouth and meets the rock around it); bake/tools/cave_shell_census.py way_out_rock",
+   "ticket": "MAPEDIT.1417; FIX.1041",
    "state": "settled"
   },
   {

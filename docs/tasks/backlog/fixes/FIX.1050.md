@@ -1,11 +1,13 @@
 ---
 id: "FIX.1050"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bug Fixes"
+owner: "unassigned"
+landed: "e7171e117e94 2026-12-10"
+proven: "26e6b84f4c7c 2026-12-10 spaces_index_smoke"
 ---
 
 # FIX.1050 — Main red: spaces_index_smoke: ceilings of 117697 and 117641 hidden 5 frames into first person
@@ -30,13 +32,15 @@ Failing lines, word for word:
 - FAILED CHECK: Room 117641 has its ceiling 5 frames on
 
 Proven: main 98ba11b581, test log indemma-tests-1931037 in the storage scratch folder, throwaway worktree, test alone. First seen: 2026-12-10.
-Cause so far: MapRoomView.set_ceiling() hides a ceiling for over_head, model_walled, open_over, CaveRoomField.takes_ceiling or WindowRoofs.show_ceilings(); the test exempts only open sky. Which one hides these two is not found (code reading only).
+Cause (probe 2026-12-10): both rooms are cave-shell rooms (meta cave_shell; 117697 underground, 117641 roofed);
+CaveRoomField.takes_ceiling() is true, so set_ceiling() builds none: the shell's rock is their ceiling. The test exempted
+only open sky. It now asks builds_ceiling(): not open and not held by the shell, the same test set_ceiling() makes.
 
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: none
-Implemented: nothing; filed by mume-d6 for the coordinator.
+Commit: fix/map-reds-1210
+Implemented: spaces_index_smoke exempts rooms whose ceiling is the cave shell
 Validation: the test named in the title fails on a clean main worktree; same checks word for word on perf/far-ring (PERF.43 Handoff).
-Next action: Bug Fixes reproduces with the test alone and finds the cause.
+Next action: confirm in the batch run; hand over.
 Blockers / unverified: none
