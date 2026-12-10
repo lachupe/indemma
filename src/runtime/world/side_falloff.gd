@@ -19,10 +19,8 @@ class Room:
 	func absolute(r: Vector2) -> Vector2:
 		return Vector2((r.x + west - 0.5) * CoverPlan.SIZE, (r.y - north - 0.5) * CoverPlan.SIZE)
 
-static var _field_folder: String = ""
-static var _field: GroundFieldFile = null
-
 const FINE_PER_CELL: int = 8
+const FIELD: StringName = &"side_falloff_field"
 const STEPS: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1)]
 
 static func edges_of(tx: PackedByteArray) -> int:
@@ -47,7 +45,7 @@ static func room_of(catalogue: MapCatalogue, id: String) -> Room:
 	var surface: Variant = catalogue.layout.ground.land.surface
 	if surface == null or (surface.get("cover_cells") as Array).is_empty():
 		return null
-	var field: GroundFieldFile = field_of(str(surface.get("bake_dir")), (surface.get("surface_info") as Dictionary).get("ground_field"))
+	var field: GroundFieldFile = field_of(catalogue, str(surface.get("bake_dir")), (surface.get("surface_info") as Dictionary).get("ground_field"))
 	if field == null:
 		return null
 	var image: Image = (surface.get("cover_cells") as Array)[CoverCells.BASE]
@@ -72,8 +70,11 @@ static func room_of(catalogue: MapCatalogue, id: String) -> Room:
 			room.facing |= 1 << s
 	return room if room.band or room.facing != 0 else null
 
-static func field_of(folder: String, spec: Variant) -> GroundFieldFile:
-	if folder != _field_folder or _field == null:
-		_field_folder = folder
-		_field = GroundFieldFile.open(folder, spec) if spec is Dictionary else null
-	return _field
+static func field_of(catalogue: MapCatalogue, folder: String, spec: Variant) -> GroundFieldFile:
+	var kept: Variant = catalogue.derived_get(FIELD, folder)
+	if kept is GroundFieldFile:
+		return kept
+	if not spec is Dictionary:
+		return null
+	var opened: GroundFieldFile = GroundFieldFile.open(folder, spec)
+	return catalogue.derived_keep(FIELD, folder, opened) if opened != null else null
