@@ -59,7 +59,7 @@ func rung_of(id: String) -> int:
 	var view: MapRoomView = window.views.get(id)
 	if view != null and is_instance_valid(view):
 		return view.rung
-	return MapRoomView.RUNG_FAR if window.horizon.draws(id) else MapRoomView.RUNG_NONE
+	return RoomRung.FAR if window.horizon.draws(id) else RoomRung.NONE
 
 func building(id: String) -> bool:
 	return _building.has(id)
@@ -134,7 +134,7 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 	window.finish_shell(job.view)
 	for piece: int in range(PROPS_PIECES):
 		window.props_piece(job.view, piece)
-	job.view.rung = MapRoomView.RUNG_PROPS
+	job.view.rung = RoomRung.PROPS
 	return job.view
 
 func build_planned(id: String, frame: StringName) -> MapRoomView:
@@ -225,7 +225,7 @@ func _build_piece(ahead: bool) -> bool:
 			_made(job)
 		else:
 			plans.leave()
-	_note_piece(job.id, MapRoomView.RUNG_SHELL, started)
+	_note_piece(job.id, RoomRung.SHELL, started)
 	return true
 
 func _make(job: Piecework, collect: bool) -> void:
@@ -263,7 +263,7 @@ func _props_piece(window_only: bool) -> bool:
 	while not _props.is_empty():
 		var key: int = _nearest_props()
 		var view: MapRoomView = instance_from_id(key) as MapRoomView
-		if view == null or view.rung != MapRoomView.RUNG_SHELL or not view.is_inside_tree():
+		if view == null or view.rung != RoomRung.SHELL or not view.is_inside_tree():
 			_props.erase(key)
 			_props_step.erase(key)
 			continue
@@ -272,9 +272,9 @@ func _props_piece(window_only: bool) -> bool:
 		var started: int = Time.get_ticks_usec()
 		var piece: int = _props_step[key]
 		window.props_piece(view, piece)
-		_note_piece(view.id, MapRoomView.RUNG_PROPS, started)
+		_note_piece(view.id, RoomRung.PROPS, started)
 		if piece + 1 >= PROPS_PIECES:
-			view.rung = MapRoomView.RUNG_PROPS
+			view.rung = RoomRung.PROPS
 			_props.erase(key)
 			_props_step.erase(key)
 		else:

@@ -20,7 +20,7 @@ func step(until: int) -> void:
 	while not _waiting.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
 		var id: int = _waiting.pop_front()
 		var node: Node = instance_from_id(id) as Node
-		if node is MapRoomView and (node as MapRoomView).rung < MapRoomView.RUNG_PROPS:
+		if node is MapRoomView and (node as MapRoomView).rung < RoomRung.PROPS:
 			unfinished.append(id)
 		elif node != null and node.is_inside_tree():
 			KitLoad.when_in(ModelMeshes.under(node), _arrived.bind(id))

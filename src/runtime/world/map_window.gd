@@ -1377,7 +1377,7 @@ func build_mass(cell: Vector3i) -> Node3D:
 	return mass
 
 func retire(view: MapRoomView) -> void:
-	view.rung = MapRoomView.RUNG_NONE
+	view.rung = RoomRung.NONE
 	plans.forget(view)
 	local_spaces.room_retired()
 	view.visible = false
@@ -1453,7 +1453,7 @@ func finish_shell(view: MapRoomView, queue_props: bool = true) -> void:
 	RoomSides.raise_walls(view, catalogue, overlay, buildings)
 	view.build_vault_fill(catalogue, overlay)
 	view.overhead = over_head(view.id)
-	view.rung = MapRoomView.RUNG_SHELL
+	view.rung = RoomRung.SHELL
 	FrameBudget.end(&"room.shell")
 	if queue_props:
 		ladder.add_props(view)

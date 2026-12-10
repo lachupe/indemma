@@ -82,11 +82,7 @@ var phases: RoomPhases
 var plans: RoomPlans
 var soil_near: Variant = null
 var plan_pending: bool = false
-const RUNG_NONE: int = 0
-const RUNG_FAR: int = 1
-const RUNG_SHELL: int = 2
-const RUNG_PROPS: int = 3
-var rung: int = RUNG_NONE
+var rung: int = RoomRung.NONE
 var _patch: Dictionary = {}
 var _tint: Color = Color.WHITE
 var _exits: Dictionary = {}
