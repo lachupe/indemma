@@ -862,3 +862,4 @@ far_ring_smoke map
 closer_sight_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
+detail_curve_smoke fast
