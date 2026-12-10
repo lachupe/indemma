@@ -66,13 +66,26 @@ WIDTH = {"BASE": 10, "STATE": 6, "ACCENT": 7, "ROAD": 13, "ROAD_CONDITION": 4, "
 HELD = ("ROAD", "LAYER")
 
 
-def held_offsets():
+def offsets_of(names):
     made = {}
     at = 0
-    for name in HELD:
+    for name in names:
         made[name] = at
         at += len(tables()[name]) * WIDTH[name]
     return made, at
+
+
+def held_offsets():
+    return offsets_of(HELD)
+
+
+def row_pick(names):
+    offsets, _count = offsets_of(names)
+    rows = list(tables().keys())
+    pick = str(offsets[names[0]])
+    for name in reversed(names[1:]):
+        pick = "(row == %d ? %d : %s)" % (rows.index(name), offsets[name], pick)
+    return pick
 
 
 COLUMNS = {
@@ -165,6 +178,18 @@ static func held_tables() -> PackedFloat32Array:
 				flat.append(value)
 	return flat
 
+static func all_tables() -> PackedVector4Array:
+	var flat := PackedFloat32Array()
+	for table: Array in SHADER_TABLES:
+		for row: Array in table:
+			for value: float in row:
+				flat.append(value)
+	var packed := PackedVector4Array()
+	for at: int in range(0, flat.size(), 4):
+		packed.append(Vector4(flat[at], flat[at + 1] if at + 1 < flat.size() else 0.0, flat[at + 2] if at + 2 < flat.size() else 0.0,
+			flat[at + 3] if at + 3 < flat.size() else 0.0))
+	return packed
+
 static func base_kind_name(n: int) -> String:
 	return BASE_KINDS[n] if n >= 0 and n < BASE_KINDS.size() else "unknown"
 
@@ -240,12 +265,11 @@ def shader_source():
         out.append("const float COVER_%s = %s;\n" % (name, fl(val)))
     out.append("const vec3 COVER_CRACKED_TINT = vec3(%s);\n" % v3(cc.CRACKED_TINT))
     out.append(TABLES_NOTE)
-    offsets, held = held_offsets()
-    rows = list(tables().keys())
-    pick = "0"
-    for name in reversed(HELD[1:]):
-        pick = "(row == %d ? %d : %s)" % (rows.index(name), offsets[name], pick)
-    out.append("#ifdef COVER_TABLES_HELD\nuniform float cover_held_tables[%d];\nfloat cover_table(int row, int at) {\n\treturn cover_held_tables[%s + at];\n}\n#else\n" % (held, pick))
+    _offsets, held = held_offsets()
+    names = list(tables().keys())
+    _all, count = offsets_of(names)
+    out.append("#ifdef COVER_TABLES_HELD\nuniform float cover_held_tables[%d];\nfloat cover_table(int row, int at) {\n\treturn cover_held_tables[%s + at];\n}\n" % (held, row_pick(list(HELD))))
+    out.append("#elif CURRENT_RENDERER != RENDERER_COMPATIBILITY\nuniform vec4 cover_all_tables[%d];\nfloat cover_table(int row, int at) {\n\tint i = %s + at;\n\treturn cover_all_tables[i >> 2][i & 3];\n}\n#else\n" % ((count + 3) // 4, row_pick(names)))
     out.append("global uniform sampler2D cover_tables;\n")
     out.append("float cover_table(int row, int at) {\n\treturn texelFetch(cover_tables, ivec2(at, row), 0).r;\n}\n#endif\n")
     for row, (name, rows) in enumerate(tables().items()):

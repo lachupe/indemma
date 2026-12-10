@@ -177,8 +177,8 @@ and prints the first differences (exit 1 if any). Take the base before the chang
 
 ```
 M=$(tools/store_paths.py map)
-./run.sh --headless --script tools/space_dump.gd -- --map=$M --all --out=$SCRATCH/layout.json
-./run.sh --headless --script tools/space_dump.gd -- --map=$M --all --out=$SCRATCH/after.json --against=$SCRATCH/layout.json
+./run.sh --headless --script tools/space_dump.gd -- --map=$M --all --out=$SCRATCH/before.json
+./run.sh --headless --script tools/space_dump.gd -- --map=$M --all --out=$SCRATCH/after.json --against=$SCRATCH/before.json
 ./run.sh --headless --script tools/room_fingerprint.gd -- --map=$M --out=$SCRATCH/rooms.json --around=1917,117184 --reach=2
 ./run.sh --headless --script tools/room_fingerprint.gd -- --map=$M --out=$SCRATCH/rooms2.json --around=1917,117184 --reach=2 --against=$SCRATCH/rooms.json
 ```

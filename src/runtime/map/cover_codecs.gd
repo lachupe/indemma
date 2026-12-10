@@ -404,6 +404,18 @@ static func held_tables() -> PackedFloat32Array:
 				flat.append(value)
 	return flat
 
+static func all_tables() -> PackedVector4Array:
+	var flat := PackedFloat32Array()
+	for table: Array in SHADER_TABLES:
+		for row: Array in table:
+			for value: float in row:
+				flat.append(value)
+	var packed := PackedVector4Array()
+	for at: int in range(0, flat.size(), 4):
+		packed.append(Vector4(flat[at], flat[at + 1] if at + 1 < flat.size() else 0.0, flat[at + 2] if at + 2 < flat.size() else 0.0,
+			flat[at + 3] if at + 3 < flat.size() else 0.0))
+	return packed
+
 static func base_kind_name(n: int) -> String:
 	return BASE_KINDS[n] if n >= 0 and n < BASE_KINDS.size() else "unknown"
 

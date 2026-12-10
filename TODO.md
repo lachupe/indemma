@@ -24,6 +24,7 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
 - [PERF.63](docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from session.link_quality) (needs-verification, P0)
+- [PERF.83](docs/tasks/backlog/perf/PERF.83.md) The baked room and edge tables cost 3.7 GB in the game: rows read on demand (needs-verification, P0)
 
 ## Map edits and presentation checks
 
@@ -79,3 +80,8 @@ More: `python3 tools/task_index.py list --priority=P1`.
 
 Accounting: 3130 records; blocked=7; done=1487; needs-decision=8; needs-review=6; needs-verification=86; open=1346; parked=19; superseded=171.
 Accounting: 3138 records; blocked=7; done=1493; needs-decision=8; needs-review=6; needs-verification=100; open=1334; parked=19; superseded=171.
+- … 69 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+
+More: `python3 tools/task_index.py list --priority=P1`.
+
+Accounting: 3140 records; blocked=7; done=1493; needs-decision=8; needs-review=6; needs-verification=104; open=1332; parked=19; superseded=171.

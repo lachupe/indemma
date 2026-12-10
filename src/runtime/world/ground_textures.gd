@@ -25,9 +25,7 @@ var _sight_image: Image
 var _detail_image: Image
 
 const DETAIL_CELLS: int = 96
-var grounds_texture: ImageTexture
-var roads_texture: ImageTexture
-var offsets_texture: ImageTexture
+var room_fields: Texture2DArray
 var detail_texture: ImageTexture
 var detail_bytes := PackedByteArray()
 var _detail_corner := Vector2i.ZERO
@@ -82,9 +80,20 @@ func upload_grounds() -> void:
 	if takeup.base.grounds.size() != size:
 		return
 	var dirty: Array[Rect2i] = takeup.base.dirty
+	if room_fields != null and (room_fields.get_width() != terrain.surface.width or room_fields.get_height() != terrain.surface.height):
+		room_fields = null
 	for which: int in [GROUNDS, ROADS, OFFSETS]:
-		if takeup._whole[which] or dirty[which].has_area():
+		if takeup._whole[which] or dirty[which].has_area() or room_fields == null:
 			hand_over(which)
+	if room_fields == null:
+		terrain.count("textures_made")
+		room_fields = Texture2DArray.new()
+		room_fields.create_from_images([_images[GROUNDS], _images[ROADS], _images[OFFSETS]])
+		for each: ShaderMaterial in terrain.materials:
+			each.set_shader_parameter("room_fields", room_fields)
+
+func room_image(which: int) -> Image:
+	return _images[which] if room_fields != null else null
 
 func hand_over(which: int) -> void:
 	var bytes: PackedByteArray = takeup.base.grounds if which == GROUNDS else takeup.base.roads if which == ROADS else takeup.base.offsets
@@ -108,22 +117,8 @@ func hand_over(which: int) -> void:
 		terrain.count("grounds_texels", rect.get_area())
 	takeup._whole[which] = false
 	takeup.base.dirty[which] = Rect2i()
-	var texture: ImageTexture = grounds_texture if which == GROUNDS else roads_texture if which == ROADS else offsets_texture
-	if texture != null and texture.get_width() == width and texture.get_height() == height:
-		texture.update(image)
-	else:
-		terrain.count("textures_made")
-		texture = ImageTexture.create_from_image(image)
-		var parameter: String = "room_grounds" if which == GROUNDS else "room_roads" if which == ROADS else "room_offsets"
-		for each: ShaderMaterial in terrain.materials:
-			each.set_shader_parameter(parameter, texture)
-		match which:
-			GROUNDS:
-				grounds_texture = texture
-			ROADS:
-				roads_texture = texture
-			_:
-				offsets_texture = texture
+	if room_fields != null:
+		room_fields.update_layer(image, which)
 	terrain.count("grounds_uploads")
 
 func update_sight(catalogue: MapCatalogue) -> void:

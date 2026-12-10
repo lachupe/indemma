@@ -39,6 +39,7 @@ vec3 region_high(vec3 rock) {
 	return rock * srgb_in(high_rock_color) / max(srgb_in(rock_color), vec3(0.001));
 }
 
+#ifndef LAND_BAKE
 int zone_cell(ivec2 c) {
 	ivec2 t = ivec2(c.x - int(world_box.x), int(world_box.y) - c.y);
 	ivec2 size = textureSize(zone_map, 0);
@@ -97,6 +98,7 @@ vec4 zone_vote(vec2 p) {
 	}
 	return vec4(best - next, float(best_id), float(next_id), hovered);
 }
+#endif
 
 const vec3 EARTH_OCHRE = vec3(0.64, 0.41, 0.22);
 const vec3 EARTH_PALE = vec3(0.74, 0.57, 0.37);
@@ -319,6 +321,7 @@ vec3 road_pool_sheen(vec3 c, float pool, vec3 to_eye) {
 	return mix(c, ROAD_POOL_SKY, pool * fresnel);
 }
 
+#ifndef LAND_BAKE
 vec3 land_marks(vec3 color, vec2 uv, vec2 class_wander, float open_water, float snow_hold, float road_here, out LandWeather w) {
 	float per_cell = float(textureSize(room_mask, 0).x) / world_box.z;
 	vec4 lies = land_cover(world_xz + class_wander * 0.25);
@@ -383,6 +386,7 @@ vec3 land_marks(vec3 color, vec2 uv, vec2 class_wander, float open_water, float 
 	color *= mix(0.94, 1.04, texture(noise_map, world_xz / 3.1).a);
 	return color;
 }
+#endif
 
 LandLook land_light(vec3 color, vec3 lit_bump, float flat_water, float road_pool, float marsh_here, LandWeather w, float cut_rim, vec3 camera) {
 	vec3 to_eye = normalize(camera - world_at);

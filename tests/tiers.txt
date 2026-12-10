@@ -800,7 +800,7 @@ subviewport_jobs_smoke map
 wimpy_bar_smoke fast
 way_piece_rooms_smoke fast
 front_stairs_smoke map
-world_pack_twins_smoke fast
+world_pack_twins_smoke map
 fx_player_smoke map
 effect_events_smoke fast
 baked_layout_smoke fast
@@ -857,4 +857,6 @@ mob_voices_smoke fast
 skill_sounds_smoke fast
 spell_touches_smoke fast
 way_kit_places_smoke map
+closer_sight_smoke fast
+world_rows_smoke fast
 world_readonly_smoke fast
