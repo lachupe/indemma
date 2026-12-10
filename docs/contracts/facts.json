@@ -290,7 +290,6 @@
       "bake/side_plan/closed_sides.py",
       "bake/cover_stage.py",
       "bake/inputs/readings_sides.py",
-      "bake/settle.py",
       "bake/side_checks.py",
       "bake/side_compose.py",
       "bake/side_plan/side_facts.py",
@@ -364,12 +363,12 @@
      "parity": "tests/test_hand_parity.py"
     },
     {
-     "file": "bake/sockets/curtain_walls.py:fault",
+     "file": "bake/inputs/curtain_spec.py:fault",
      "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
-     "file": "bake/sockets/socket_fit.py:ditch_fault",
+     "file": "bake/inputs/ditch_spec.py:ditch_fault",
      "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
@@ -2166,7 +2165,7 @@
    "readers": [],
    "mirrors": [
     {
-     "file": "bake/surface_plates.py",
+     "file": "bake/shared/surface_math.py:rim_radius",
      "of": "src/shared/map/height/plate_rim.gd",
      "parity": "tests/test_front_stair_plates.py"
     }
@@ -4247,8 +4246,8 @@
       "tools/house_waves.py",
       "tools/model_census.py",
       "tools/asset_names.py",
-      "bake/shared/manifest.py",
-      "bake/room_rules/room_facts/overlay.py"
+      "bake/bake_inputs.py",
+      "bake/inputs/overlay_defaults.py"
      ],
      "known": [],
      "removed_by": "FIX.797 H1: the census has one writer, house_waves.write_census(); others read it through the overlay stack or house_waves.read_census()"

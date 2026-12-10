@@ -40,7 +40,7 @@ def smooth_line(points, step=CURVE_STEP):
 
 def read_hand_rivers(path=None):
     """The hand's river courses (round 3: a river with no room in it, drawn as water on the grid): [{"id", "points" (cells, upstream
-    first, [x, y] in MMapper cells of the world's frame as the client draws them), "width" (cells), "reason", "author", "made"}].
+    first, [x, y] in MMapper cells of the world's frame in the frame the client draws), "width" (cells), "reason", "author", "made"}].
     A course missing its reason, author or date is refused (listed by the bake's log), as a height statement is."""
     data = hand_layers.read(path or "rivers")
     courses = []
