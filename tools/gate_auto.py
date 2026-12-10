@@ -28,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from bake.shared import manifest  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 
 TEXT_SUFFIXES = (".md", ".txt", ".png", ".jpg", ".jpeg", ".svg", ".uid", ".import", ".rst")
 TOOL_SUFFIXES = (".py", ".sh")
@@ -43,11 +44,11 @@ def kind_of(path: str) -> str:
     only the Godot steps reach (manifest.godot_reach(), BAKE.10 C3): it can change their outputs."""
     global _TRIGGERS, _REACH
     if _TRIGGERS is None:
-        _TRIGGERS = manifest.trigger_paths()
+        _TRIGGERS = bake_inputs.trigger_paths()
         _REACH = manifest.godot_reach()
-    if manifest.is_bake(path, _TRIGGERS):
+    if bake_inputs.is_bake(path, _TRIGGERS):
         return "bake"
-    if manifest.is_godot(path, _REACH):
+    if bake_inputs.is_godot(path, _REACH):
         return "godot"
     if path.endswith(TEXT_SUFFIXES) or path.startswith("docs/"):
         return "docs"

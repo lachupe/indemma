@@ -15,6 +15,7 @@ sys.path.insert(0, ROOT)
 
 from bake import code_stages
 from bake.shared import manifest  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 
 ENTRY = '''from __future__ import annotations
 import os
@@ -119,13 +120,11 @@ class MadeUpGraph(unittest.TestCase):
 class RealGraph(unittest.TestCase):
     # files of the keys' graphs that the name walk does not reach: they count from their step (read for the world step, planes for the planes step)
     UNREACHED = {
-        "bake/held_over_drops.py": "imported in a function of straight_faces.py that no reached name calls; the step's stage",
-        "bake/water_spikes.py": "imported by held_over_drops.py only",
         "tools/terrain_facts.py": "the facts step's rules; the planes step imports it in a function of feature_catalogue.py no reached name calls",
     }
     # bake modules in no step's graph: tools, not bake code
     NOT_BAKE = {
-        "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "needs.py": "reads manifests, shapes no byte",
+        "code_stages.py": "describes the bake (bake_inputs.write()), shapes no byte", "bake_inputs.py": "NO_BYTES", "held_over_drops.py": "a check run by bake/tools/verify.py: reads the baked land, shapes no byte", "water_spikes.py": "imported by held_over_drops.py only", "needs.py": "reads manifests, shapes no byte",
         "place.py": "places a finished release folder, shapes no byte",
         "recipe.py": "a command-line tool",
         "land_fixture.py": "a made-up land folder for the tests and the smokes (BakedFixture.land), written by the steps it calls",
@@ -176,7 +175,7 @@ class RealGraph(unittest.TestCase):
 
     def test_the_manifest_records_the_stages(self):
         with tempfile.TemporaryDirectory() as out:
-            record = manifest.write(out, {})
+            record = bake_inputs.write(out, {})
         self.assertEqual(record["code_stages"], self.stages)
 
 

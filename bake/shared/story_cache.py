@@ -9,7 +9,7 @@ matches: a hit skips both passes; `world_bake.py --story-check` runs them anyway
 The key (parts(), surface_resume.key_parts(), so a miss names the parts that changed, as the stamp's):
 - `value arguments`: the bake's arguments but those naming an input file (hashed by content below) and those that only say where
   output, scratch, keeps or snapshots go, or how many workers run (NOT_SHAPING);
-- `value inputs`: the sums (bake/shared/manifest.py input_sums()) of the handed files a pass reads (the arguments naming one: the map, Arda,
+- `value inputs`: the sums (bake/bake_inputs.py input_sums()) of the handed files a pass reads (the arguments naming one: the map, Arda,
   the readings' facts, the settle file, ...), and the shifts file a first pass starts from (--story-shifts); the checkout's own data
   files count through the recorded reads kept beside the entry (below);
 - `value knobs`: manifest.knobs() (the environment that can change what a bake makes), and the Python and numpy versions;
@@ -46,7 +46,7 @@ LABEL = "story shifts"
 KEEP = 4
 # arguments that shape no shift: where outputs, scratch, keeps and snapshots go, the worker count, the passes' own plumbing, and the
 # tiled steps' pieces (a story pass solves no surface and its first solve is cold: bake/shared/tile_keep.py, world_bake.py). The arguments naming an input are
-# hashed by their content (manifest.ARGUMENT_INPUTS) instead of their path.
+# hashed by their content (bake_inputs.ARGUMENT_INPUTS) instead of their path.
 NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_workers", "snapshots",
                "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
                "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
@@ -315,7 +315,7 @@ def code_of(recorded, root=ROOTS):
                 queue.append(owner)
     files.update(os.path.realpath(p) for p in manifest.code_files(*IN_PASS_CACHES, root=root))
     files.update(_path(p, root) for p in OWN)
-    files.update(manifest._kernels(sorted(files)))      # the C and C++ kernels native.py compiles, the code keys' one rule
+    files.update(manifest.kernels(sorted(files)))      # the C and C++ kernels native.py compiles, the code keys' one rule
     machinery = {_path(p, root) for p in KEY_MACHINERY}
     return sorted(p for p in files if p.startswith(under) and p not in machinery)
 
@@ -325,8 +325,8 @@ def code_of(recorded, root=ROOTS):
 # =============================================================================================================================
 def arguments_of(args):
     """The arguments of the key's `value arguments` part: the bake's but NOT_SHAPING and those naming an input (hashed by content)."""
-    from bake.shared import manifest
-    return {k: v for k, v in sorted(vars(args).items()) if k not in NOT_SHAPING and k not in manifest.ARGUMENT_INPUTS}
+    from bake import bake_inputs
+    return {k: v for k, v in sorted(vars(args).items()) if k not in NOT_SHAPING and k not in bake_inputs.ARGUMENT_INPUTS}
 
 
 def input_sums(arguments, shifts_file=None, project=None):
@@ -334,11 +334,12 @@ def input_sums(arguments, shifts_file=None, project=None):
     wherever the release put them), and --story-shifts' file. The checkout's own data files count through the passes' recorded reads
     (store()'s `made_reads`), not here."""
     from bake.shared import manifest
+    from bake import bake_inputs
     project = project or manifest.PROJECT
-    early = {k: v for k, v in (arguments or {}).items() if manifest.ARGUMENT_INPUTS.get(k) in PASS_STAGES}
-    sums = {k: v for k, v in manifest.input_sums(early, project).items() if k.startswith("arg:")}
+    early = {k: v for k, v in (arguments or {}).items() if bake_inputs.ARGUMENT_INPUTS.get(k) in PASS_STAGES}
+    sums = {k: v for k, v in bake_inputs.input_sums(early, project).items() if k.startswith("arg:")}
     if shifts_file:
-        sums["story_shifts"] = manifest._file_sha(shifts_file) if os.path.exists(shifts_file) else "missing"
+        sums["story_shifts"] = manifest.file_sha(shifts_file) if os.path.exists(shifts_file) else "missing"
     return sums
 
 

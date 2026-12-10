@@ -180,7 +180,7 @@ class Run:
         os.makedirs(path)
         record = {"schema": 1, "argv": list(argv), "commit": _commit(), "made": when, "from": None, "snapshots": []}
         if inputs is not None:
-            record["inputs"] = inputs          # the inputs' sums (bake/shared/manifest.py input_sums()): --from-stage holds them (BAKE.2)
+            record["inputs"] = inputs          # the inputs' sums (bake/bake_inputs.py input_sums()): --from-stage holds them (BAKE.2)
         run = cls(path, record)
         if parent is not None:
             # the snapshots this run starts from: links into the parent's folder

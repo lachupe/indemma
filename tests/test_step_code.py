@@ -19,6 +19,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import manifest, store as store_mod  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 from bake.shared.dirty import Dirty  # noqa: E402
 
 
@@ -116,8 +117,8 @@ class BakeTools(unittest.TestCase):
     def test_an_edit_of_a_bake_tool_is_no_bake(self):
         tools = tracked(manifest.BAKE_TOOLS)
         self.assertTrue(tools)
-        triggers, reach = manifest.trigger_paths(), manifest.godot_reach()
-        self.assertEqual([p for p in tools if manifest.kind_of_path(p, triggers, reach) != "not"], [])
+        triggers, reach = bake_inputs.trigger_paths(), manifest.godot_reach()
+        self.assertEqual([p for p in tools if bake_inputs.kind_of_path(p, triggers, reach) != "not"], [])
 
     def test_a_moved_tool_left_nothing_at_its_old_path(self):
         self.assertEqual([old for old in moved_tools() if os.path.exists(os.path.join(ROOT, old))], [])

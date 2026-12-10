@@ -133,7 +133,7 @@ def land_sums(land):
     import hashlib
     from bake.shared import manifest
     sums = {}
-    for name, sha in manifest._tree(land).items():
+    for name, sha in manifest.tree_sums(land).items():
         if name in RUN_RECORDS:
             continue
         if name in CLOCKED:
@@ -147,7 +147,8 @@ def faces_key(code, map_path, land, questions):
     """What the face answers are answers of: the step's code key, the bake's input sums with the map's, the land's content
     (land_sums()), and the face questions."""
     from bake.shared import manifest
-    return manifest.key({"code": code, "inputs": manifest.input_sums({"map": map_path}), "land": land_sums(land), "questions": questions})
+    from bake import bake_inputs
+    return manifest.key({"code": code, "inputs": bake_inputs.input_sums({"map": map_path}), "land": land_sums(land), "questions": questions})
 
 
 def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=None):

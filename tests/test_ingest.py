@@ -160,8 +160,8 @@ class Ingest(unittest.TestCase):
                          "found.json: hand_space_rooms() reads its spaces, the rooms step its facts (World.up_a_tree)")
 
     def test_every_layer_the_ingest_holds_is_in_the_bakes_key(self):
-        from bake.shared import manifest
-        unkeyed = [rel for rel in ingest.LAYERS if rel not in manifest.INPUTS]
+        from bake import bake_inputs
+        unkeyed = [rel for rel in ingest.LAYERS if rel not in bake_inputs.INPUTS]
         self.assertEqual(unkeyed, [], "a layer a step reads is an input of the bake's key (bake/shared/manifest.py INPUTS)")
 
 

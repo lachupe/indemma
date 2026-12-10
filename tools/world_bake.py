@@ -89,6 +89,7 @@ from bake import arda_cache, arda_rivers, land_lay, miniature_levels
 from bake.shared import land_codecs  # noqa: E402
 from bake import course_joins, gem_fronts, gem_nodes, land_pieces, valleys, water_falls
 from bake.shared import manifest, story_cache, tile_keep  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
                          spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
@@ -304,7 +305,7 @@ def bake(argv, made):
     args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
     if args.manifest_only:
         write_twins(args.out)
-        return log("  manifest: written again, key %s (nothing baked)" % manifest.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
+        return log("  manifest: written again, key %s (nothing baked)" % bake_inputs.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
     if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/landform_field.py
     if not args.story_shifts_only:
         hold_people(args)
@@ -341,7 +342,7 @@ def bake(argv, made):
     ctx = BakeContext(args, story_shifts, planes_dump)
     ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
-                            inputs=manifest.input_sums(manifest_arguments(args))) if args.snapshots else None
+                            inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None
     return run_stages(ctx, STAGES, run)
 
 
@@ -397,8 +398,8 @@ def shipped_edges(args):
 
 
 def manifest_arguments(args):
-    """The arguments naming an input (manifest.ARGUMENT_INPUTS) as this run resolved them, read_stage's defaults (Arda, the readings' facts) filled."""
-    named = {name: getattr(args, name, None) for name in manifest.ARGUMENT_INPUTS}
+    """The arguments naming an input (bake_inputs.ARGUMENT_INPUTS) as this run resolved them, read_stage's defaults (Arda, the readings' facts) filled."""
+    named = {name: getattr(args, name, None) for name in bake_inputs.ARGUMENT_INPUTS}
     return dict(named, arda=named.get("arda") or store_paths.arda(), readings=named.get("readings") or os.path.join(PROJECT, "data", "world", "reading_facts.json"))
 
 
@@ -419,7 +420,7 @@ def run_stages(ctx, stages, run):
         snapshots.ACTIVE = None
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
         write_twins(ctx.args.out)
-        record = manifest.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
+        record = bake_inputs.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
         log("  manifest: %d inputs, %d outputs, key %s (bake/shared/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
     return 0
 
@@ -437,7 +438,7 @@ def bake_from(args, argv, made):
     asked = snapshots.same_flags(sys.argv[1:] if argv is None else argv)
     if said != asked:
         log("  warning: the snapshot was made with %s" % " ".join(said))
-    now_inputs = manifest.input_sums(manifest_arguments(args))
+    now_inputs = bake_inputs.input_sums(manifest_arguments(args))
     ctx = snapshots.load_ctx(BakeContext, args, folder)
     ctx.reads = PROCESS_READS
     ctx.planes_dump = None

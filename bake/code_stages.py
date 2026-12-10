@@ -228,13 +228,13 @@ def _walk_stages(entry, root, stop, run_by_path):
         if file not in ranked or rank < ranked[file]:
             ranked[file] = rank
     result = {f: rank[1] for f, rank in ranked.items()}
-    for kernel in manifest._kernels(list(result)):
+    for kernel in manifest.kernels(list(result)):
         result[kernel] = result[os.path.join(os.path.dirname(kernel), "native.py")]
     return result, symbols
 
 
 def stages(root=manifest.ROOTS, project=manifest.PROJECT):
-    """{path under the project: stage} of the world bake's graph (manifest.write(): `code_stages`)."""
+    """{path under the project: stage} of the world bake's graph (bake_inputs.write(): `code_stages`)."""
     files = module_stages(ENTRY, root)
     return {os.path.relpath(f, project).replace(os.sep, "/"): s for f, s in sorted(files.items())}
 

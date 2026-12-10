@@ -489,7 +489,8 @@ def bake_data():
     """The bake's data inputs and the data files the Godot steps read (bake/shared/manifest.py INPUTS, godot_reach()): their
     text is hashed by bytes, so a rename there would stale the bake for no change of the world. Folders end in `/`."""
     from bake.shared import manifest  # noqa: PLC0415 (the bake's own lists; numpy-free)
-    names = [p for p in manifest.INPUTS if not p.endswith(('.gd', '.py'))]
+    from bake import bake_inputs  # noqa: PLC0415 (the bake's own lists; numpy-free)
+    names = [p for p in bake_inputs.INPUTS if not p.endswith(('.gd', '.py'))]
     names += [p for p in manifest.godot_reach() if p.startswith('data/')]
     return tuple(sorted(set(names)))
 

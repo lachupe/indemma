@@ -70,7 +70,7 @@ def rows_of(project):
             return value(node.left) + value(node.right)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "StepCode":
             row = {"python": (), "stop": env.get("STOP", ())}
-            for field, arg in zip(("python", "stop", "godot", "data", "skip_ingested"), node.args):
+            for field, arg in zip(("python", "stop", "godot", "data"), node.args):
                 row[field] = value(arg)
             for keyword in node.keywords:
                 row[keyword.arg] = value(keyword.value)

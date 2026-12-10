@@ -13,6 +13,7 @@ sys.path.insert(0, PROJECT)
 
 from bake import code_stages
 from bake.shared import manifest  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 
 
 def named_paths(statements):
@@ -60,21 +61,21 @@ def reached_statements(tree, reached):
 def keyed(rel):
     """Whether the bake's key holds the bytes of project file `rel`: an input by its own name, under an input folder, by a pattern summed
     whole, or a step's data."""
-    if rel in manifest.INPUTS and rel not in manifest.PATTERN_SUMS:
+    if rel in bake_inputs.INPUTS and rel not in bake_inputs.PATTERN_SUMS:
         return True
-    for name in manifest.INPUTS:
+    for name in bake_inputs.INPUTS:
         if name.endswith("/") and rel.startswith(name):
             return True
-        if "*" in name and name not in manifest.PATTERN_SUMS and fnmatch.fnmatch(rel, name):
+        if "*" in name and name not in bake_inputs.PATTERN_SUMS and fnmatch.fnmatch(rel, name):
             return True
     return any(rel in step.data for table in (manifest.STEP_CODE, manifest.TOOL_CODE) for step in table.values())
 
 
 def selectors():
-    """{file: the names of the functions its part sum reads it through}: each PART_SUMS sum's own imports (manifest._found_sum's found_read,
+    """{file: the names of the functions its part sum reads it through}: each PART_SUMS sum's own imports (bake_inputs._found_sum's found_read,
     _waterfall_sum's waterfalls)."""
     out = {}
-    for rel, summed in manifest.PART_SUMS.items():
+    for rel, summed in bake_inputs.PART_SUMS.items():
         tree = ast.parse(inspect.getsource(summed))
         out[rel] = {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
     return out
@@ -170,7 +171,7 @@ class BakeInputReads(unittest.TestCase):
         self.assertEqual(loose, [], "files a bake stage reads that no input of the bake's key holds")
 
     def test_a_stage_reads_a_part_summed_file_through_its_selector(self):
-        chosen = {rel: {where(manifest.PART_SUMS[rel], name) for name in names} for rel, names in selectors().items()}
+        chosen = {rel: {where(bake_inputs.PART_SUMS[rel], name) for name in names} for rel, names in selectors().items()}
         stages, symbols = walked()
         defs = []
         for path in sorted(stages):

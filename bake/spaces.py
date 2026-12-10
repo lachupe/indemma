@@ -43,7 +43,7 @@ FOUND_FACTS = ("masonry", "chamber", "sky", "aloft")
 def found_read(found):
     """What a bake reads of found.json `found` (the parsed file): its `bake` section and the header's rules and layers (no map hash,
     ADR 0255: the answers are keyed by stable room keys and hold for any map they bind in). One
-    answer for found_bake() and for the bake's input sum (manifest.input_sums()): a change outside it (the header's `made`, a space's
+    answer for found_bake() and for the bake's input sum (bake_inputs.input_sums()): a change outside it (the header's `made`, a space's
     words the bake does not read) is no change of the bake's input."""
     header = found.get("found") or {}
     layers = dict(header.get("layers") or {})

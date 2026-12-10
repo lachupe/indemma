@@ -172,7 +172,7 @@ if (( push )); then step 12 "store push" tools/store.sh push ${RELEASE_PUSH_ARGS
 if (( run )); then
   echo "release bake: every step ran in $(( $(date +%s) - began )) s"
   printf '  %s\n' "${times[@]}"
-  (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 bake/shared/manifest.py commits)"
+  (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 -m bake.bake_inputs commits)"
   python3 -m bake.bake_store_driver end "--work=$work"
 fi
 exit 0

@@ -29,7 +29,7 @@ import terrain_facts  # noqa: E402
 import transform_facts  # noqa: E402
 from unittest import mock  # noqa: E402
 from bake import landform_facts, transform, transform_people
-from bake.shared import manifest  # noqa: E402
+from bake import bake_inputs  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
@@ -235,8 +235,8 @@ class Rules(unittest.TestCase):
         out = subprocess.run([sys.executable, "-c", script], cwd=d, capture_output=True, text=True, check=True).stdout.split()
         data = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in out if p.startswith(os.path.join(ROOT, "data") + os.sep)]
         self.assertTrue(data, "the audit saw the step open its data tables")
-        dirs = tuple(k for k in manifest.INPUTS if k.endswith("/"))
-        self.assertEqual([rel for rel in data if rel not in manifest.INPUTS and not rel.startswith(dirs)], [])
+        dirs = tuple(k for k in bake_inputs.INPUTS if k.endswith("/"))
+        self.assertEqual([rel for rel in data if rel not in bake_inputs.INPUTS and not rel.startswith(dirs)], [])
 
     def test_rename_the_place_a_quote_names(self):
         def rename(r):

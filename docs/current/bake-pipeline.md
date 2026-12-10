@@ -335,7 +335,7 @@ push); `--no-found` and `--no-push` leave steps out.
    and the manifest again (`--manifest-only`) names the files. Each of the two can be run alone again by that command. found.json holds
    nothing of the land: there is no found refresh after the bake.
 7. `tools/store.sh push` stores the new world pack (`packs/world-<id8>`) and the grid, and rewrites `data/store.json`;
-   commit it with the files `python3 bake/shared/manifest.py commits` names (`world.json`, `massifs.json`, `steps.json`, `manifest.json`, ...).
+   commit it with the files `python3 -m bake.bake_inputs commits` names (`world.json`, `massifs.json`, `steps.json`, `manifest.json`, ...).
 
 The Arda inputs are `python3 tools/store_paths.py arda` (the store checkout's `arda/`; `world_bake.py --arda` overrides it).
 `bake/baseline.sh full` runs the release's settings in one stage with no `--ledges` (`recipe.py` tier `baseline-full`); the shipped
