@@ -21,12 +21,12 @@ var failed: bool = false
 
 func run() -> void:
 	var map := MapCatalogue.new()
-	LayoutOrder.add_room(map, "shifted", Vector3i(244, -109, 0), "INDOORS")
-	LayoutOrder.add_room(map, "whole", Vector3i(246, -109, 0), "INDOORS")
-	LayoutOrder.add_room(map, "open", Vector3i(245, -109, 0), "FIELD")
-	LayoutOrder.add_room(map, "upstairs", Vector3i(246, -109, 1), "INDOORS")
+	LayoutOrder.add_room(map, "1", Vector3i(244, -109, 0), "INDOORS")
+	LayoutOrder.add_room(map, "2", Vector3i(246, -109, 0), "INDOORS")
+	LayoutOrder.add_room(map, "3", Vector3i(245, -109, 0), "FIELD")
+	LayoutOrder.add_room(map, "4", Vector3i(246, -109, 1), "INDOORS")
 	var layout: MapLayout = map.layout
-	layout.rects.centres["shifted"] = Vector2(243.1, -109.0)
+	layout.rects.centres["1"] = Vector2(243.1, -109.0)
 	var surface := WorldSurfaceScript.new()
 	surface.west = 240
 	surface.north = -105
@@ -47,20 +47,20 @@ func run() -> void:
 	ground = layout.ground
 	check(ground.owns_any() and ground.owns(Vector2i(244, -109)), "the made-up land owns the cells")
 
-	var shifted: Rect2 = ground.plate_rect("shifted")
+	var shifted: Rect2 = ground.plate_rect("1")
 	check(shifted.has_area() and shifted.get_center().is_equal_approx(Vector2(243.1, -109.0)),
 		"a built floor moved off its cell lays its plate at its rectangle: %s" % shifted)
-	check(shifted.is_equal_approx(layout.rect_of("shifted")), "the plate rectangle is the room's drawn rectangle (rect_of())")
+	check(shifted.is_equal_approx(layout.rect_of("1")), "the plate rectangle is the room's drawn rectangle (rect_of())")
 	check(not shifted.has_point(Vector2(244.2, -109.0)),
 		"the east strip of its cell is under no plate of it (the land's, not cut): %s" % shifted)
-	var whole: Rect2 = ground.plate_rect("whole")
+	var whole: Rect2 = ground.plate_rect("2")
 	check(whole.is_equal_approx(Rect2(245.5, -109.5, 1.0, 1.0)), "a built floor of one whole cell lays its plate over its cell: %s" % whole)
-	check(not ground.plate_rect("open").has_area(), "an open room the land draws lays no plate")
-	check(not ground.plate_rect("upstairs").has_area(), "a room off the world's storey 0 lays no plate on the land")
+	check(not ground.plate_rect("3").has_area(), "an open room the land draws lays no plate")
+	check(not ground.plate_rect("4").has_area(), "a room off the world's storey 0 lays no plate on the land")
 	check(not ground.plate_rect("nobody").has_area(), "an unknown room lays no plate")
 
 	var all: Dictionary[String, Rect2] = ground.plate_rects()
-	check(all.size() == 2 and all.has("shifted") and all.has("whole"), "plate_rects() holds the plated rooms alone: %s" % str(all.keys()))
+	check(all.size() == 2 and all.has("1") and all.has("2"), "plate_rects() holds the plated rooms alone: %s" % str(all.keys()))
 	for id: String in all:
 		check(all[id].is_equal_approx(ground.plate_rect(id)), "plate_rects()[%s] is plate_rect()" % id)
 	surround_cut()

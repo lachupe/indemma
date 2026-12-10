@@ -26,6 +26,7 @@ func run() -> void:
 	check(not side.is_empty() and side == layout.portal(&"cave:test", "3 north") and side["look"] == "model",
 		"The model at 3 north is the cave's Portal there: %s" % [side])
 	check(layout.side_portal("2", north).is_empty(), "The main way's Portal is no side door's: %s" % [layout.side_portal("2", north)])
+	bake_made_up(map)
 	var holder := Node3D.new()
 	get_root().add_child(holder)
 	var main := LocalSpaceRoot.new()
@@ -52,6 +53,7 @@ func run() -> void:
 	room(field, "12", Vector3i(42, 40, 0), "INDOORS", {"west": "11", "south": "5"})
 	LayoutSpaces.apply_spaces(field.layout, SpaceFixture.section({
 		"house:test": {"rooms": ["10", "11", "12"], "front": "2 north", "origin": "hand", "display": "instance"}}))
+	bake_made_up(field)
 	for stood: Array in [["5", false], ["3", true]]:
 		var way: Dictionary = field.layout.side_portal(str(stood[0]), north)
 		check(not way.is_empty() and bool(way["inside"]) == bool(stood[1]), "The model at %s north stands %s: %s" % [stood[0],

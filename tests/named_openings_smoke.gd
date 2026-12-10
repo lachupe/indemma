@@ -23,6 +23,7 @@ func pair(map: MapCatalogue, row: int, terrain: String, here: String, words: Str
 	return id
 
 func shown(map: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+	bake_made_up(map, overlay)
 	return MapPresentation.boundary(map, overlay, id, EAST)
 
 func run() -> void:

@@ -109,6 +109,7 @@ func run() -> void:
 	await settle(3)
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
+	bake_made_up(map, app.overlay)
 	app.window.configure(map, app.overlay, "1")
 	app.session_controller.auto_commands.clock = func() -> int: return at
 	var gate: SessionGate = app.contexts.session.gate

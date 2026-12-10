@@ -60,6 +60,7 @@ func run() -> void:
 	var plain := Minimap.new()
 	plain.size = Vector2(170.0, 170.0)
 	root.add_child(plain)
+	bake_made_up(map)
 	plain.show_map(map, null)
 	plain.centre_on("1", "1")
 	var moved := Minimap.new()

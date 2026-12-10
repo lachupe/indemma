@@ -211,6 +211,7 @@ func run() -> void:
 	off.set_use_paths(false)
 	on.set_use_paths(true)
 	check(not off.use_paths and on.use_paths, "use_paths turned off and on")
+	bake_made_up(map, overlay)
 	for id: String in ["100", "101", "120", "140", "160", "270"]:
 		check(off.jumps_of(id).size() == 1, "Without use_paths room %s's way is a line: %s" % [id, off.jumps_of(id)])
 	for id: String in ["100", "101", "120", "121", "140", "141", "160", "161"]:

@@ -5,6 +5,7 @@ var PATH: String = test_path("music-player-smoke.cfg")
 
 func run() -> void:
 	var map: MapCatalogue = made_up_catalogue({"1": {}, "2": {}, "3": {}})
+	bake_made_up(map)
 	map.rooms["1"]["fields"]["area"] = ["the Shire"]
 	map.rooms["2"]["fields"]["area"] = ["Angmar"]
 	check(MusicPlayer.track_of(map, "1") == "shire" and MusicPlayer.track_of(map, "3") == "" and MusicPlayer.track_of(map, "9") == "",

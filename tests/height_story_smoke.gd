@@ -38,6 +38,7 @@ func run() -> void:
 	sources.story = story
 	sources.catalogue = map
 	sources.overlay = overlay
+	bake_made_up(map, overlay)
 	check("none" in str(row_of(RoomDossier.build(sources, "1"), "Height", "Source").get("value", "")), "and the Height section says no heights.json has been baked")
 
 	var baked: Dictionary = {

@@ -369,6 +369,7 @@ func check_panel() -> void:
 	join(map, "1", "down", "7", true)
 	add_room(map, "8", Vector3i(0, 6, 0))
 	add_room(map, "9", Vector3i(1, 6, 0))
+	bake_made_up(map)
 	for way: Array in [["1", 2, "3"], ["1", 3, "4"]]:
 		var way_row: Dictionary = WayFixture.row_between(way[0], way[1], way[2], {"kind": "plank", "material": "timber"})
 		WayRecords.sides(map)[str(way_row["key"])] = way_row

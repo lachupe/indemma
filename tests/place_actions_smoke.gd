@@ -238,7 +238,7 @@ func door_map() -> MapCatalogue:
 	var key: String = JSON.stringify(exits)
 	if not door_maps.has(key):
 		var map := MapCatalogue.new()
-		map.index_room({"room_id": "here", "server_id": "", "name": "Here", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]},
+		map.index_room({"room_id": "1", "server_id": "", "name": "Here", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["FIELD"]},
 			"exits": exits.duplicate(true)})
 		bake_made_up(map)
 		DiscoveryPolicy.of(map).enabled = true
@@ -248,8 +248,8 @@ func door_map() -> MapCatalogue:
 func map_doors() -> Array:
 	var map: MapCatalogue = door_map()
 	var found: Array = []
-	for direction: String in MapDoorWord.offered_ways(map, "here", DiscoveryOptions.DOOR_NAMES_FOUND):
-		var word: String = MapDoorWord.word(map, "here", direction, DiscoveryOptions.DOOR_NAMES_FOUND)
+	for direction: String in MapDoorWord.offered_ways(map, "1", DiscoveryOptions.DOOR_NAMES_FOUND):
+		var word: String = MapDoorWord.word(map, "1", direction, DiscoveryOptions.DOOR_NAMES_FOUND)
 		found.append({"dir": direction, "name": "" if word == MapDoorWord.ANY_DOOR else word, "flags": []})
 	return found
 

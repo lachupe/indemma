@@ -107,6 +107,7 @@ func window_rooms() -> void:
 			overlay.set_room_entry(room_id(x, y), entry)
 	add_room(map, "26", Vector3i(5, 0, 0), "WATER", {"west": room_id(4, 0)})
 	overlay.set_room_entry("26", {"ground_cover": {"kind": "puddles", "family": "puddle"}, "particles": {"kind": "spray", "family": "spray"}})
+	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")

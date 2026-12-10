@@ -56,9 +56,12 @@ const WORDS: Dictionary = {
 	"P": "A still pond under the open sky, far from the streets.",
 }
 
+func room_id(name: String) -> String:
+	return str(100 + ROOMS.keys().find(name))
+
 func made_up_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
-	add_room(map, "1", Vector3i(0, 0, 0), {"east": "t-N1"}, "The Road", "ROAD")
+	add_room(map, "1", Vector3i(0, 0, 0), {"east": room_id("N1")}, "The Road", "ROAD")
 	var positions: Dictionary = {}
 	var rooms: Array[String] = []
 	for name: String in ROOMS:
@@ -67,10 +70,10 @@ func made_up_map() -> MapCatalogue:
 		var ways: Dictionary = {}
 		for direction: String in row[2]:
 			var to: String = str(row[2][direction])
-			ways[direction] = to if to == "1" else "t-" + to
-		add_room(map, "t-" + name, Vector3i(10 + int(at[0]), int(at[1]), int(at[2])), ways, "town %s" % name, str(row[1]), str(WORDS.get(name, "")))
-		positions["t-" + name] = {"local": {"space": "town", "at": at, "origin": "hand"}}
-		rooms.append("t-" + name)
+			ways[direction] = to if to == "1" else room_id(to)
+		add_room(map, room_id(name), Vector3i(10 + int(at[0]), int(at[1]), int(at[2])), ways, "town %s" % name, str(row[1]), str(WORDS.get(name, "")))
+		positions[room_id(name)] = {"local": {"space": "town", "at": at, "origin": "hand"}}
+		rooms.append(room_id(name))
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"town": {"rooms": rooms, "front": "1 east", "origin": "hand",
 		"display": "instance", "name": "town"}}), null, positions)
 	return map
@@ -123,16 +126,16 @@ func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var layout: MapLayout = map.layout
 	var overlay := MapOverlay.new()
-	var town: StringName = layout.frame_of("t-N1")
-	check(town != MapLayout.WORLD and layout.frame_of("t-R1") == town and layout.storey_of("t-R1") == layout.storey_of("t-N1") - 1,
-		"The town is an instance, its river a storey under its streets (%d, %d)" % [layout.storey_of("t-N1"), layout.storey_of("t-R1")])
-	var street: int = layout.storey_of("t-N1")
-	var river: int = layout.storey_of("t-R1")
+	var town: StringName = layout.frame_of(room_id("N1"))
+	check(town != MapLayout.WORLD and layout.frame_of(room_id("R1")) == town and layout.storey_of(room_id("R1")) == layout.storey_of(room_id("N1")) - 1,
+		"The town is an instance, its river a storey under its streets (%d, %d)" % [layout.storey_of(room_id("N1")), layout.storey_of(room_id("R1"))])
+	var street: int = layout.storey_of(room_id("N1"))
+	var river: int = layout.storey_of(room_id("R1"))
 	var skies: Dictionary = {}
-	for id: String in ["t-N1", "t-B", "t-R1", "t-R2", "t-R3", "t-C", "t-P"]:
+	for id: String in [room_id("N1"), room_id("B"), room_id("R1"), room_id("R2"), room_id("R3"), room_id("C"), room_id("P")]:
 		skies[id] = SkyRule.on(map, overlay, layout).sky(id)
 	print("  skies: %s" % [skies])
-	check(skies["t-C"] != SkyRule.OPEN, "The cellar is not under the open sky")
+	check(skies[room_id("C")] != SkyRule.OPEN, "The cellar is not under the open sky")
 
 	var waters: Array[String] = open_water(map, overlay, town)
 	var banked: Dictionary = Storeys.bank_rooms(map, overlay, layout, town, river)
@@ -141,7 +144,7 @@ func run() -> void:
 	for id: String in waters:
 		check(banked.has(id) != banks(map, overlay, id).is_empty(),
 			"%s is drawn with its banks' storey exactly where it has a bank (%s)" % [id, banks(map, overlay, id)])
-	check(not banked.has("t-C") and not banked.has("t-P") and Storeys.bank_rooms(map, overlay, layout, town, street).is_empty()
+	check(not banked.has(room_id("C")) and not banked.has(room_id("P")) and Storeys.bank_rooms(map, overlay, layout, town, street).is_empty()
 		and Storeys.bank_rooms(map, overlay, layout, MapLayout.WORLD, 0).is_empty(),
 		"Not the cellar, not the pond with no bank, not the streets, never the world")
 
@@ -153,13 +156,13 @@ func run() -> void:
 	app.catalogue = map
 	app.overlay = overlay
 	bake_made_up(map, overlay)
-	app.window.configure(map, overlay, "t-N1")
-	await go("t-N1")
+	app.window.configure(map, overlay, room_id("N1"))
+	await go(room_id("N1"))
 	var window: MapWindow = app.window
-	check(window.shown_storey("t-N1") == street and window.shown_storey("t-P") == river and window.shown_storey("t-C") == river,
+	check(window.shown_storey(room_id("N1")) == street and window.shown_storey(room_id("P")) == river and window.shown_storey(room_id("C")) == river,
 		"The street, the pond and the cellar are drawn up to their own storeys")
-	check(window.key_storey("t-R1") == window.key_storey("t-N1") and window.floor_storey("t-R1") == river,
-		"The river's storey is kept under the streets' key (%d) and drawn down to its own (%d)" % [window.key_storey("t-R1"), window.floor_storey("t-R1")])
+	check(window.key_storey(room_id("R1")) == window.key_storey(room_id("N1")) and window.floor_storey(room_id("R1")) == river,
+		"The river's storey is kept under the streets' key (%d) and drawn down to its own (%d)" % [window.key_storey(room_id("R1")), window.floor_storey(room_id("R1"))])
 
 	for id: String in waters:
 		var held: Array[String] = window.window_rooms(id, float(window.reach_for(id) * Grid.SIZE))
@@ -167,7 +170,7 @@ func run() -> void:
 		check(missing.is_empty(), "From %s every bank is in window_rooms(): missing %s" % [id, missing])
 
 	var on_street: Dictionary[String, bool] = drawn()
-	check(not on_street.has("t-R1") and on_street.has("t-S1"), "On the street its own storey is drawn, the river's not: %s" % [on_street.keys()])
+	check(not on_street.has(room_id("R1")) and on_street.has(room_id("S1")), "On the street its own storey is drawn, the river's not: %s" % [on_street.keys()])
 	var key: int = window.drawn_storey
 	if not with_banks.is_empty():
 		var water: String = with_banks[0]
@@ -178,21 +181,21 @@ func run() -> void:
 		check(window.drawn_storey == key and window.active_frame == town, "and nothing was switched: the frame is kept under the key %d" % key)
 		check(window.horizon.level == street and window.lowest_storey == river and window.storeys_drawn() == [river, street],
 			"the distant map is the banks' level (%d), drawn down to the river's (%d)" % [window.horizon.level, window.lowest_storey])
-	await go("t-R2")
-	var over: Array[String] = WallFade.decks_over(layout, "t-R2", window.shown_storey("t-R2"))
-	check(over.has("t-B") and WallFade.decks_over(layout, "t-R1", window.shown_storey("t-R1")).is_empty(),
+	await go(room_id("R2"))
+	var over: Array[String] = WallFade.decks_over(layout, room_id("R2"), window.shown_storey(room_id("R2")))
+	check(over.has(room_id("B")) and WallFade.decks_over(layout, room_id("R1"), window.shown_storey(room_id("R1"))).is_empty(),
 		"Over R2 stands the deck B, over R1 nothing: %s" % [over])
-	check(deck_faded("t-B") and drawn().has("t-B"), "From the water under it the deck is drawn and seen through")
-	await go("t-B")
-	check(not deck_faded("t-B") and WallFade.decks_over(layout, "t-B", window.shown_storey("t-B")).is_empty(),
+	check(deck_faded(room_id("B")) and drawn().has(room_id("B")), "From the water under it the deck is drawn and seen through")
+	await go(room_id("B"))
+	check(not deck_faded(room_id("B")) and WallFade.decks_over(layout, room_id("B"), window.shown_storey(room_id("B"))).is_empty(),
 		"On the deck it is solid: nothing is over the body there")
-	await go("t-R2")
-	check(deck_faded("t-B"), "Back in the water under it, seen through again")
-	await go("t-R1")
-	check(not deck_faded("t-B"), "In the water beside it, solid again")
-	await go("t-C")
+	await go(room_id("R2"))
+	check(deck_faded(room_id("B")), "Back in the water under it, seen through again")
+	await go(room_id("R1"))
+	check(not deck_faded(room_id("B")), "In the water beside it, solid again")
+	await go(room_id("C"))
 	var cellar: Dictionary[String, bool] = drawn()
-	check(cellar.has("t-C") and not cellar.has("t-N1") and window.horizon.level == river, "The cellar draws its own storey alone: %s" % [cellar.keys()])
+	check(cellar.has(room_id("C")) and not cellar.has(room_id("N1")) and window.horizon.level == river, "The cellar draws its own storey alone: %s" % [cellar.keys()])
 
 	print("Bank storey smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

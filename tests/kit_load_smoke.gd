@@ -203,7 +203,9 @@ func room_map() -> MapCatalogue:
 func built_window(map: MapCatalogue) -> MapWindow:
 	var window := MapWindow.new()
 	root.add_child(window)
-	window.configure(map, MapOverlay.new(), "0")
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
+	window.configure(map, overlay, "0")
 	window.settle_now()
 	return window
 

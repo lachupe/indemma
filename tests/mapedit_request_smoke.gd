@@ -15,6 +15,7 @@ func run() -> void:
 	for id: String in ["1", "2", "3"]:
 		map.index_room({"room_id": id, "server_id": str(100 + int(id)), "name": "Room " + id,
 			"map_position_enu": [int(id), 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {}})
+	bake_made_up(map)
 	var chosen := EditSelection.new()
 	chosen.looked_at = "1"
 	chosen.body = "2"

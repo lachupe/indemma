@@ -21,6 +21,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String) ->
 func stood(map: MapCatalogue, overlay: MapOverlay, id: String, kind: String) -> Array:
 	var view := MapRoomView.new()
 	root.add_child(view)
+	bake_made_up(map, overlay)
 	view.build_map_room(map, overlay, id)
 	if not view.has_node("Props"):
 		MapProps.build(view, map, overlay)

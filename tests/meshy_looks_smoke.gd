@@ -487,6 +487,7 @@ func check_memorials(map_path: String) -> void:
 		var want: Dictionary = MEMORIALS[id]
 		var label: String = "%s (%s)" % [id, map.rooms[id].get("name", "")]
 		check(not waiting.has(OverlayKeys.stable_key(map, id)), "%s is done, so it has left the list of statues kept as the built shape" % label)
+		bake_made_up(map, overlay)
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(map, overlay, id)

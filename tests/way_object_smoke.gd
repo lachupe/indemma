@@ -278,6 +278,7 @@ func check_looks() -> void:
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	overlay.data["regions"]["delving"] = {"culture": "dwarven", "masonry": "worked", "sky": "underground"}
 	overlay.data["areas"]["Delving"] = {"region": "delving"}
+	bake_made_up(map, overlay)
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, "1")

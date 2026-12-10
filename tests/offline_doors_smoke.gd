@@ -53,6 +53,7 @@ func run() -> void:
 	add_room(map, "5", Vector3i(2, 0, 0), false)
 	link_rooms(map, "2", "east", "5", "hedge")
 	link_rooms(map, "5", "west", "2", "hedge")
+	bake_made_up(map)
 	for pair: Array in [["1", 2, "2", "plank"], ["2", 2, "5", "plank"]]:
 		var way_row: Dictionary = WayFixture.row_between(pair[0], pair[1], pair[2], {"kind": pair[3], "material": "timber"})
 		WayRecords.sides(map)[str(way_row["key"])] = way_row

@@ -35,6 +35,7 @@ func run() -> void:
 			for id: String in map.rooms:
 				check(RectIndex.near(layout, id, radius, limit) == map.neighborhood(id, radius, limit),
 					"near(%s, %d, %d) is the grid's neighbourhood" % [id, radius, limit])
+	bake_made_up(map)
 	identity(map, map.rooms.keys(), "made-up map")
 	for id: String in map.rooms:
 		for origin: Vector3i in [Vector3i.ZERO, Vector3i(3, -2, 1), Vector3i(-1, 1, -1)]:

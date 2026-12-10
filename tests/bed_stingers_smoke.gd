@@ -177,7 +177,7 @@ func check_place() -> void:
 	contexts.body.host_view_mode = func() -> StringName: return mode[0]
 	contexts.body.fps = fps
 	engine.bind_contexts(contexts)
-	for node: Node in [engine.music, engine.beds, engine.points, engine.commands]:
+	for node: Node in [engine.music, engine.beds, engine.points, engine.commands, engine.steps]:
 		node.set_process(false)
 	var drip: PointSounds.Call = points.stinging(points.stingers[0])
 	for view: StringName in [&"third", &"first"]:
@@ -202,6 +202,7 @@ func check_place() -> void:
 
 func made_engine() -> SoundEngine:
 	var map: MapCatalogue = made_up_catalogue({"1": {}, "2": {}})
+	bake_made_up(map)
 	var contexts := Contexts.new()
 	var window := MapWindow.new()
 	contexts.map.bind_ports(func() -> MapCatalogue: return map, func() -> MapOverlay: return MapOverlay.new(),

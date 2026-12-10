@@ -30,7 +30,7 @@ func run() -> void:
 		var at: Vector3 = RectIndex.door_local(map.layout, str(row["room"]), int(row["side"]))
 		var found: Array = [float(at.x), float(at.z)]
 		check(found == row["is"], "door_local(%s, %d) is %s, the shared row says %s" % [row["room"], row["side"], found, row["is"]])
-	var emitted: Dictionary = LayoutRooms.emit_of(map, MapOverlay.new())["rooms"]
+	var emitted: Dictionary = LayoutRooms.emit_of(map, RoomLook.adopt(MapOverlay.new()))["rooms"]
 	for id: String in given:
 		var view: Dictionary = emitted[id]
 		check(view.has("own_size") == (given[id] as Dictionary).has("size") and bool(view.get("own_size", true)),

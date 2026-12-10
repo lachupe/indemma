@@ -34,6 +34,7 @@ func make_map(display: String) -> Array:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
+	bake_made_up(map, overlay)
 	return [map, overlay]
 
 func side(map: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> Dictionary:

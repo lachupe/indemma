@@ -504,9 +504,9 @@ func field_room(x: int, y: int, terrain: String = "FIELD") -> Dictionary:
 		var nx: int = x + int(step[1])
 		var ny: int = y + int(step[2])
 		if nx >= 0 and nx < 7 and ny >= 0 and ny < 7:
-			exits[step[0]] = {"outgoing": ["%d_%d" % [nx, ny]], "door_name": "", "flags": ["EXIT"], "door_flags": [],
+			exits[step[0]] = {"outgoing": [str(nx * 10 + ny)], "door_name": "", "flags": ["EXIT"], "door_flags": [],
 				"fields": {}, "attributes": {"dir": step[0]}}
-	return {"room_id": "%d_%d" % [x, y], "server_id": "", "name": "Room %d %d" % [x, y], "attributes": {},
+	return {"room_id": str(x * 10 + y), "server_id": "", "name": "Room %d %d" % [x, y], "attributes": {},
 		"map_position_enu": [x, y, 0], "fields": {"terrain": [terrain], "description": ["Grass under the sky."],
 		"sundeath": ["NO_SUNDEATH" if terrain == "INDOORS" else "SUNDEATH"]}, "exits": exits}
 
@@ -520,7 +520,7 @@ func check_gradual_reload() -> void:
 	root.add_child(window)
 	var baked_overlay := MapOverlay.new()
 	bake_made_up(map, baked_overlay)
-	window.configure(map, baked_overlay, "3_3")
+	window.configure(map, baked_overlay, "33")
 	window.build_all_pending()
 	window.update_boundaries()
 	var count: int = window.views.size()
@@ -534,11 +534,11 @@ func check_gradual_reload() -> void:
 	check(count == 49 and lids > 0, "the field's window holds its 49 rooms and a lid (%d, %d)" % [count, lids])
 	window.reload_visuals(false, true)
 	check(window.views.size() == count, "the reload keeps every room shown (%d)" % window.views.size())
-	check(window.views["3_3"].get_instance_id() != old_ids["3_3"], "the body's room is built again at once")
+	check(window.views["33"].get_instance_id() != old_ids["33"], "the body's room is built again at once")
 	check(window.pending.size() == count - 1 and window.pending[0] != window.pending[-1],
 		"the rest wait to be built again (%d)" % window.pending.size())
-	var first: Vector3i = map.coordinate(window.pending[0]) - map.coordinate("3_3")
-	var last: Vector3i = map.coordinate(window.pending[-1]) - map.coordinate("3_3")
+	var first: Vector3i = map.coordinate(window.pending[0]) - map.coordinate("33")
+	var last: Vector3i = map.coordinate(window.pending[-1]) - map.coordinate("33")
 	check(maxi(absi(first.x), absi(first.y)) <= maxi(absi(last.x), absi(last.y)), "nearest the body first")
 	check(window.roofing.roofs.size() == lids, "the lids are kept meanwhile")
 	var fewest: int = count
@@ -566,9 +566,9 @@ func check_gradual_reload() -> void:
 	check(window.pending.is_empty() and window._stale.is_empty() and window.roofing.stale_roofs.is_empty() and renewed == count
 		and lids_renewed == window.roofing.roofs.size() and lids_renewed > 0,
 		"in the end every room and lid is built again (%d of %d rooms, %d lids)" % [renewed, count, lids_renewed])
-	window.views["0_0"].position += Vector3(3.0, 0.0, 0.0)
+	window.views["0"].position += Vector3(3.0, 0.0, 0.0)
 	window.reload_visuals(false, true)
-	check(not window.views.has("0_0") and window.pending.has("0_0"), "a room drawn elsewhere now is built again, not kept")
+	check(not window.views.has("0") and window.pending.has("0"), "a room drawn elsewhere now is built again, not kept")
 	window.reload_visuals()
 	check(window.views.size() == 1 and window._stale.is_empty(), "the whole reload takes the rooms down at once (%d)" % window.views.size())
 	window.queue_free()

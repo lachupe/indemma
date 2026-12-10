@@ -52,6 +52,7 @@ func run() -> void:
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.set_land(map.layout, func(x: int, y: int) -> float: return land(x, y))
 
+	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	window.radius = 2
 	root.add_child(window)

@@ -35,7 +35,7 @@ func run() -> void:
 	catalogue.index_room(room("tree", "Watchtower", "Up the branches of an elm, a wooden watchtower hidden in leaves.", "INDOORS", "SUNDEATH", 8))
 	catalogue.index_room(room("roofed", "Rickety Watchtower", "Small cracks litter the boards of this makeshift watchtower.", "INDOORS", "NO_SUNDEATH", 10))
 	catalogue.index_room(room("field", "Outlook in the Plains", "This crude outlook built of logs and long planks.", "FIELD", "SUNDEATH", 12))
-	var overlay := MapOverlay.new()
+	var overlay: MapOverlay = RoomLook.adopt(MapOverlay.new())
 	for id: String in ["post", "thatch"]:
 		check(MapPresentation.watch_platform(catalogue, overlay, id), "%s is an open timber watch platform" % id)
 		var style: Dictionary = MapPresentation.side_style(catalogue, overlay, id, 1, [], "stone")

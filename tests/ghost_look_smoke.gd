@@ -82,6 +82,7 @@ func run() -> void:
 	await settle()
 	app.catalogue = map
 	app.overlay = overlay
+	bake_made_up(map, overlay)
 	app.window.configure(map, overlay, "1")
 	app.session_controller.on_link_state("connected")
 	app.session_controller.on_remote_position({"serverId": 1001, "name": "Room 1"})

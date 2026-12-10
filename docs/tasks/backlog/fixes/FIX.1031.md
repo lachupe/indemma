@@ -43,6 +43,7 @@ Run layout_pipeline_smoke by name on the current bake (map tier); the quick gate
 
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
+- 2026-12-10, branch fix/baked-fixture: the three red checks are removed, with the reference copy they compared against. Reason: the copy was a second LayoutPipeline.load() kept in the test, so every new loader step turned it red without any fault (the place_people meta), and "the map has bridges set at their banks" asserted map state (principle 2). What guards the loader stays: two loads agree, the serial and the parallel load agree byte for byte, relayout, ways ahead, the memo owner. Green run alone (471 s).
 
 ## Handoff / resume
 

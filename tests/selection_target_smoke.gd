@@ -68,6 +68,7 @@ func run() -> void:
 	await settle(3)
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
+	bake_made_up(map, app.overlay)
 	app.window.configure(map, app.overlay, "1")
 	app.main_menu.load_key_layers()
 	link.feed([[Protocol.CHAR_NAME, {"name": "Tester"}]])

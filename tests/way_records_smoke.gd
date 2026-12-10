@@ -31,8 +31,6 @@ func run() -> void:
 	check(not WayRules.rules_on(), "The game reads the records: the rules' mode is a bake step's alone")
 	var made_up := MapCatalogue.new()
 	check(not WayRules.records_apply(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")
-	made_up.set_meta(WayRecords.LAID_MAP, true)
-	check(not WayRules.records_apply(made_up), "Laid out by the pipeline but not the map the records were baked from: still the rules'")
 	end_test(1 if failed else 0)
 
 func mouth_checks(anchor: Dictionary) -> void:

@@ -36,6 +36,7 @@ func run() -> void:
 			{"room": "31", "direction": "north", "kind": "from_wall", "nodes": [{"node": "leaf_north_31", "slide": [0.45, 0.0, -1.2]}]}]}
 	var view := MapRoomView.new()
 	root.add_child(view)
+	bake_made_up(map, overlay)
 	view.build_map_room(map, overlay, "31")
 	check(GemLeaves.holds(row, "31", "south") and not GemLeaves.holds(row, "31", "east") and not GemLeaves.holds(row, "40", "south"), "a leaf belongs to its own exit")
 	check(GemLeaves.hang(view, GemStand.spot_in(row, map.layout, "31"), row, parts).size() == 3, "every leaf of the room's exits is hung")

@@ -223,6 +223,7 @@ func _gate_leaves() -> void:
 	map.layout.ground = GroundHeight.new()
 	var view := MapRoomView.new()
 	root.add_child(view)
+	bake_made_up(map, overlay)
 	view.build_map_room(map, overlay, "31")
 	if GemStand.hang_gates(view, map, row) != 1:
 		check(true, "the gate leaf's model set is not installed here: the leaf is not hung")
@@ -285,6 +286,7 @@ func _leaves_in_their_gates() -> void:
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.transform = RectIndex.room_transform(map.layout, id)
+		bake_made_up(map, overlay)
 		view.build_map_room(map, overlay, id)
 		views[id] = view
 	var gem: Node3D = GemStand.stand(views["31"], map)

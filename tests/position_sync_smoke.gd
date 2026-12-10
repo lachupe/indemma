@@ -26,6 +26,7 @@ var positions: Array[Dictionary] = []
 
 func run() -> void:
 	var map: MapCatalogue = generated_map()
+	bake_made_up(map)
 	written_map(map)
 	placing(map)
 	body_rules()

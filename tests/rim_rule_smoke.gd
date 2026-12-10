@@ -188,6 +188,7 @@ func check_water_one_way() -> void:
 	way.call("1", "east", "2")
 	way.call("2", "east", "3")
 	way.call("3", "west", "2")
+	bake_made_up(map, overlay)
 	var water_west: Dictionary = MapPresentation.boundary(map, overlay, "2", 0)
 	check(not bool(water_west["opening"]) and str(water_west["kind"]) != "none", "a way off the cliff into the river leaves the river's side closed (%s)"
 		% str(water_west))

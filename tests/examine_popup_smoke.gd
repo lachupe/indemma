@@ -182,6 +182,7 @@ func run() -> void:
 	await settle(3)
 	app.catalogue = map
 	app.overlay = MapOverlay.new()
+	bake_made_up(map, app.overlay)
 	app.window.configure(map, app.overlay, "1")
 	popup = app.examine_popup
 	var hud: Hud = app.hud

@@ -352,6 +352,7 @@ func streets_drawn(map: MapCatalogue, overlay: MapOverlay, paving: String, wante
 		var tile: Array = map.layout.ground.tile_ground(id)
 		var colour: String = str(row[1]) if not str(row[1]).is_empty() else (paving if id != "45" else str(GroundKinds.COLOURS["FIELD"]))
 		check((tile[0] as Color).is_equal_approx(Color(colour)), "and its tile on the distant map is that colour: %s, %s" % [tile[0], Color(colour)])
+		bake_made_up(map, overlay)
 		var view := MapRoomView.new()
 		root.add_child(view)
 		view.build_map_room(map, overlay, id)
