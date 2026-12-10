@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bugfixes"
 ---
 
 # FIX.1048 — A player's own '#bind Middle on mob' no longer works on a people row (examine_popup_smoke red on main since FEAT.575's config tree)
@@ -28,11 +28,20 @@ Fact and owner: input bindings -> the FEAT.575 resolver (InputBindings).
 
 examine_popup_smoke; input binding smokes; quick_gate.
 
+## Decisions and evidence
+
+Cause (read in code, 2026-12-10): a layer edit (#bind, #unbind, #include, #import, the reset) changed the engine's layer in
+memory, queued its file (ConfigTree.save -> IoQueue.replace) and then MainMenu.load_key_layers() read every layer
+again from disk before laying the resolver. The edit lived only if the write had landed first: never in a script run
+(ConfigTree refuses to write, FIX.697), and racing the queue in the game. Fix: an edit lays the resolver from the layers
+in memory (MainMenu.lay_keys()); #include re-stacks first; load_key_layers() is left for real loads (a profile chosen,
+#rules reload).
+
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: none
-Implemented: nothing; for FEAT.575's owner.
-Validation: red on main: <storage>/tmp/hunt/sf2/examine_popup_smoke.log
-Next action: FEAT.575's owner checks the resolver's rebuild on #bind.
-Blockers / unverified: the cause above is read, not run.
+Commit: fix/bind-relay
+Implemented: CommandRunner.on_changed, import and reset_bindings lay from memory through MainMenu.lay_keys().
+Validation: pending (Godot waits for pkg17b)
+Next action: examine_popup_smoke and the bindings smokes, gate, hand over.
+Blockers / unverified: none
