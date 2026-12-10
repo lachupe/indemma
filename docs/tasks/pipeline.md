@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 99, gate 28, package 0, baking 0, shots 45, live 0, user 25 (197 in flight).
+Counts: fixing 99, gate 36, package 0, baking 0, shots 42, live 0, user 22 (199 in flight).
 
 ## fixing (99) — a worker is on it
 
@@ -108,10 +108,12 @@ Counts: fixing 99, gate 28, package 0, baking 0, shots 45, live 0, user 25 (197 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (28) — branch pushed, waiting for or in the quick gate
+## gate (36) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
+- [FEAT.565](../../docs/tasks/backlog/features/FEAT.565.md) One start ladder: every risky stage of a start recorded before it run… (open, P1) — feat/565-start-ladder — no note
+- [FEAT.573](../../docs/tasks/backlog/features/FEAT.573.md) The launcher picks the first start's preset from a rough hardware tab… (open, P1) — feat/573-launcher-hardware-table — no note
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/way-openings-795-ab — no note
 - [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (open, P1) — fix/chooser-types — no note
@@ -120,8 +122,10 @@ Counts: fixing 99, gate 28, package 0, baking 0, shots 45, live 0, user 25 (197 
 - [FIX.898](../../docs/tasks/backlog/fixes/FIX.898.md) A hidden or covered game window must not block on present (1 fps for… (open, P1) — fix/898-hidden-present — no note
 - [FIX.908](../../docs/tasks/backlog/fixes/FIX.908.md) Tharbad's river in its instance: one body through the water gates, no… (open, P1) — wide5/cities — no note
 - [FIX.929](../../docs/tasks/backlog/fixes/FIX.929.md) A space's front that is only its way out draws nothing outside (7268… (open, P1) — wide6/caves — no note
+- [FIX.1001](../../docs/tasks/backlog/fixes/FIX.1001.md) GPU readbacks left after FIX.994: meshes made without a kept CPU copy… (open, P1) — fix/1001-no-readbacks — no note
 - [PERF.2](../../docs/tasks/backlog/perf/PERF.2.md) the game fits the machine's memory and never swaps (room buffer from… (open, P1) — fix/821-start-round1 — no note
 - [PERF.18](../../docs/tasks/backlog/perf/PERF.18.md) shader compiles in play: close the warm-up's gaps (open, P1) — fix/821-start-round1 — no note
+- [PERF.64](../../docs/tasks/backlog/perf/PERF.64.md) Input to send and game output to screen: measured, and never more tha… (open, P1) — perf/64-input-output-delay — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
 - [FEAT.442](../../docs/tasks/backlog/features/FEAT.442.md) Newcomer guide: an illustrated wizard during the first shader compile… (open, P2) — feat/guide-shell-442 — slice 1: shell and walk; needs the user's look
@@ -129,14 +133,18 @@ Counts: fixing 99, gate 28, package 0, baking 0, shots 45, live 0, user 25 (197 
 - [FEAT.512](../../docs/tasks/backlog/features/FEAT.512.md) Wimpy from the HP bar: a click on the bar sets wimpy to that level; a… (open, P2) — feat/512-wimpy — no note
 - [FEAT.550](../../docs/tasks/backlog/features/FEAT.550.md) Action sounds: footsteps by ground, water and riding, items and shop,… (open, P2) — feat/step-sounds-550 — no note
 - [FEAT.553](../../docs/tasks/backlog/features/FEAT.553.md) Ambience stingers: a quiet steady bed per biome plus random single so… (open, P2) — feat/bed-stingers-553 — no note
+- [FEAT.575](../../docs/tasks/backlog/features/FEAT.575.md) Config on disk: system, templates, core and characters as one folder… (open, P2) — feat/config-tree-575 — no note
+- [FEAT.577](../../docs/tasks/backlog/features/FEAT.577.md) Shipped templates: Mr. Azazello's, the class variations and a troll's (open, P2) — feat/templates-577 — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
 - [FIX.571](../../docs/tasks/backlog/fixes/FIX.571.md) Props flush with the floor fight it: flower beds, fountain and pool,… (open, P2) — fix/lane7-props-drawing — no note
 - [FIX.731](../../docs/tasks/backlog/fixes/FIX.731.md) B10a follow-up: a plate grows to hold its way-down opening only where… (open, P2) — fix/plate-holds-opening-731 — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
+- [FIX.1002](../../docs/tasks/backlog/fixes/FIX.1002.md) The land bake stays off after two ceiling trips, across starts (open, P2) — feat/565-start-ladder — no note
 - [PERF.15](../../docs/tasks/backlog/perf/PERF.15.md) the floor's shader on the GPU (open, P2) — perf/15-land-placer — no note
 - [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.40](../../docs/tasks/backlog/perf/PERF.40.md) far shadows cut and the LOD threshold per preset (HLOD study, package… (open, P2) — perf/41-visibility — no note
+- [PERF.42](../../docs/tasks/backlog/perf/PERF.42.md) every drawn mesh has levels of detail (HLOD study, package 3) (open, P2) — perf/42-levels-at-the-memo — no note
 - [PERF.24](../../docs/tasks/backlog/perf/PERF.24.md) dynamic resolution: the render scale follows the frame time (a switch) (open, P3) — perf/24-render-scale — no note
 
 ## package (0) — gated, waiting for the next landing package
@@ -147,12 +155,11 @@ none
 
 none
 
-## shots (45) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (42) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1005](../../docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are… (needs-verification, P0) — fix/1005-white-walls — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.63](../../docs/tasks/backlog/perf/PERF.63.md) Link quality ping stutters the game every 5 s (250-390 ms frames from… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FEAT.542](../../docs/tasks/backlog/features/FEAT.542.md) Spell groups and caster voices for sound: spells.json group, CasterVo… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.645](../../docs/tasks/backlog/fixes/FIX.645.md) Cave entered up out of a river: cut its mouth seat into the bank's cl… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.960](../../docs/tasks/backlog/fixes/FIX.960.md) 13065 Below a Crumbling Tower: its way down to 13066 is planned off t… (needs-verification, P1) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.960 (no pictures)
 - [FIX.1009](../../docs/tasks/backlog/fixes/FIX.1009.md) Fresh install: the game lets the player log in while the first shader… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -188,8 +195,6 @@ none
 - [FEAT.520](../../docs/tasks/backlog/features/FEAT.520.md) The fx seam and the first spell looks (client only) (needs-verification, P2) — feat/fx-520 — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.520 (no pictures)
 - [FEAT.521](../../docs/tasks/backlog/features/FEAT.521.md) The rest of the spell effects that already arrive (client only) (needs-verification, P2) — feat/fx-521 — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.521 (no pictures)
 - [FEAT.522](../../docs/tasks/backlog/features/FEAT.522.md) The MMapper batch for effect events (MMapper and client decoding) (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.522 (no pictures)
-- [FEAT.532](../../docs/tasks/backlog/features/FEAT.532.md) Fight and world sounds from their sources: tells while idle, damage a… (needs-verification, P2) — feat/fight-sounds-532 — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FEAT.552](../../docs/tasks/backlog/features/FEAT.552.md) Room acoustics: the listener's room gives every world sound its echo… (needs-verification, P2) — feat/echo-552 — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.672](../../docs/tasks/backlog/fixes/FIX.672.md) See-through lens: smaller, clears only what stands between camera and… (needs-verification, P2) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.768](../../docs/tasks/backlog/fixes/FIX.768.md) A neighbour house room seen from inside draws its house model inside… (needs-verification, P2) — fix/building-walls-768 — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.954](../../docs/tasks/backlog/fixes/FIX.954.md) Straight edges at cave ways and walls: 119854 square slope plate with… (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.954 (no pictures)
@@ -199,7 +204,7 @@ none
 
 none
 
-## user (25) — waiting for the user's own check
+## user (22) — waiting for the user's own check
 
 - [FEAT.348](../../docs/tasks/backlog/features/FEAT.348.md) Sockets step 2a: exit table, turn auto, gem draft tool (no bake chang… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FEAT.360](../../docs/tasks/backlog/features/FEAT.360.md) Miniature wall detectors: four classes counted from the shipped world… (open, P1) — fix/batch-d@ed89f21c9 — verified by shots 2026-11-26: tool feature, needs no look: python3 tools/place_walls_census.py --miniatures --json runs on main a597fd4f1 and reports the four classes over 490 miniatures (la
@@ -209,9 +214,6 @@ none
 - [PERF.53](../../docs/tasks/backlog/perf/PERF.53.md) The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a… (needs-verification, P1) — perf/dim-setting-1205 — acceptance question (needs the user's Windows GPU load; 5060 is the GPU): is the GPU load low when the window is idle or unfocused (Dim when unused 10/30/Off)?
 - [FEAT.441](../../docs/tasks/backlog/features/FEAT.441.md) Indemma: the player-facing places that still say mume3d (window title… (needs-verification, P2) — feat/logo-screen — acceptance question (tests cover the rename tool; the title, launcher, download and About page show only on a release build): do they all say Indemma, never mume3d?
 - [FEAT.501](../../docs/tasks/backlog/features/FEAT.501.md) Minimap: exits between rooms drawn as yellow lines, as MMapper and th… (needs-verification, P2) — no branch — no note
-- [FEAT.529](../../docs/tasks/backlog/features/FEAT.529.md) Zone music: each area's track with slow crossfades (needs-verification, P2) — feat/zone-music-529 — acceptance question (no test or picture can judge sound; rule tests pass): walking from one zone into another, does the music crossfade slowly (tens of seconds) and does Settings > Sound Music fade act on it? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen.
-- [FEAT.530](../../docs/tasks/backlog/features/FEAT.530.md) Ambience beds: the sound of the room, its small subzone or its biome,… (needs-verification, P2) — feat/ambience-beds-530 — acceptance question (sound; rule tests pass): does each room play a fitting ambience bed that changes with night and weather? Waits for the user's listen.
-- [FEAT.531](../../docs/tasks/backlog/features/FEAT.531.md) Room-word sounds: what a room's description names sounds from where i… (needs-verification, P2) — feat/room-sounds-531 — acceptance question (sound; rule tests pass): does a waterfall, forge or bell sound from where it stands and pan as you walk past? Open choices: the distance curve's shape and the -9 dB dulling at reach. Waits for the user's listen.
 - [FEAT.558](../../docs/tasks/backlog/features/FEAT.558.md) Release notes (What's new) shown by the launcher while it updates (needs-verification, P2) — claude/feat-release-notes-ec44a5 — no note
 - [FIX.29](../../docs/tasks/backlog/fixes/FIX.29.md) Butchering the second corpse from the inventory (needs-verification, P2) — no branch — verified by shots 2026-11-22: Code on main: Inventory.ground_target() builds the numbered target (inventory.gd:664-690), Butcher is a corpse verb (subject_verbs.gd:78); inventory_smoke check
 - [FIX.145](../../docs/tasks/backlog/fixes/FIX.145.md) Character select does not come up after a rent (needs-verification, P2) — no branch — verified by shots 2026-11-22: Code on main: AccountScreen.MENU_WORDS = menu, rented, quit (account_screen.gd:79); account_screen_smoke pins rented and quit showing the window.
