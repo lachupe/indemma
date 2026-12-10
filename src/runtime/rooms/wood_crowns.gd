@@ -75,7 +75,7 @@ static func hang(room: MapRoomView, catalogue: MapCatalogue, placements: Array[T
 		DrawReach.none(batch)
 	batch.set_meta("decorative", true)
 	batch.set_meta("overhead", true)
-	batch.lod_bias = FarLevels.bias_of(kept)   # its far levels at the crowns' drawn size (TerrainDressing.lay_groups(), FEAT.319)
+	DrawReach.levels(batch, FarLevels.bias_of(kept))
 	if on:
 		DialRanks.keep(room, batch, custom, PackedFloat32Array())
 		var bounds: AABB = instances.get_aabb()

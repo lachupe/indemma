@@ -82,6 +82,8 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 	if square != _square_sent:
 		_square_sent = square
 		RenderingServer.global_shader_parameter_set("dial_window", Vector4(square.position.x, square.position.y, square.end.x, square.end.y))
+	if window != null and window.is_inside_tree():
+		DrawReach.follow_window(window.get_tree(), square)
 	if window == null or not DistanceDial.saving(dial):
 		return
 	var band: int = ceili(zoom * BANDS - 0.0001)

@@ -59,8 +59,16 @@ const TREE_SHADOW_NEAR: float = 20.0
 const TREE_SHADOW_TWIN: String = "TreeShadow"
 const LOD_PIXELS: Dictionary[String, float] = {"near": 2.0, "normal": 1.0, "far": 1.0}
 const WINDOW_CELLS: Dictionary[String, int] = {"near": 5, "normal": 8, "far": 8}
-const BAND: Dictionary[String, float] = {"near": 112.0, "normal": 200.0, "far": 240.0}
-const BAND_EYES: Dictionary[String, float] = {"near": 96.0, "normal": 160.0, "far": 240.0}
+const WHOLE_STOREY: Dictionary[String, bool] = {"near": false, "normal": true, "far": true}
+const FAR_CELLS: Dictionary[String, int] = {"near": 7, "normal": 12, "far": 15}
+const FAR_CELLS_EYES: Dictionary[String, int] = {"near": 6, "normal": 10, "far": 15}
+const FAR_BIAS: Dictionary[String, float] = {"near": 0.25, "normal": 0.5, "far": 1.0}
+const GROUP_FAR: StringName = &"far_ring"
+const GROUP_FAR_NEW: StringName = &"far_ring_new"
+const META_OWN_BIAS: StringName = &"far_ring_own_bias"
+const META_PLAN: StringName = &"far_ring_plan"
+const META_SQUARE: StringName = &"far_ring_square"
+const META_BIAS_LAID: StringName = &"far_ring_bias"
 const META_REACH_EYES: StringName = &"draw_reach_eyes"
 const META_IN_EYES: StringName = &"draw_reach_in_eyes"
 
@@ -90,8 +98,17 @@ static func lod_pixels(detail: String = "") -> float:
 static func window_cells(detail: String = "") -> int:
 	return int(WINDOW_CELLS[word(detail)])
 
-static func band_reach(detail: String = "", in_eyes: bool = false) -> float:
-	return float((BAND_EYES if in_eyes else BAND)[word(detail)])
+static func whole_storey(detail: String = "") -> bool:
+	return bool(WHOLE_STOREY[word(detail)])
+
+static func far_cells(detail: String = "", in_eyes: bool = false) -> int:
+	return int((FAR_CELLS_EYES if in_eyes else FAR_CELLS)[word(detail)])
+
+static func far_reach(detail: String = "", in_eyes: bool = false) -> float:
+	return float(far_cells(detail, in_eyes)) * Grid.SIZE
+
+static func far_bias(detail: String = "") -> float:
+	return float(FAR_BIAS[word(detail)])
 
 static func in_eyes() -> bool:
 	var tree_now := Engine.get_main_loop() as SceneTree
@@ -132,9 +149,30 @@ static func small(node: GeometryInstance3D, size: float, detail: String = "") ->
 static func within(node: GeometryInstance3D, reach: float, margin: float = MARGIN) -> void:
 	_follow(node, reach, margin, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
 
-static func band(node: GeometryInstance3D, extent: float, detail: String = "") -> void:
-	node.set_meta(META_REACH_EYES, band_reach(detail, true) + extent)
-	_follow(node, band_reach(detail) + extent, MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
+static func ring(node: GeometryInstance3D, extent: float, detail: String = "") -> void:
+	node.set_meta(META_REACH_EYES, far_reach(detail, true) + extent)
+	_follow(node, far_reach(detail) + extent, MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
+
+static func levels(node: GeometryInstance3D, bias: float) -> void:
+	node.lod_bias = bias
+
+static func far(node: GeometryInstance3D, bias: float, plan: Rect2) -> void:
+	node.set_meta(META_OWN_BIAS, bias)
+	node.set_meta(META_PLAN, plan)
+	node.add_to_group(GROUP_FAR)
+	node.add_to_group(GROUP_FAR_NEW)
+	node.lod_bias = bias
+
+static func plan_of(node: Node3D) -> Rect2:
+	var plan: Rect2 = node.get_meta(META_PLAN, Rect2())
+	var placed: Transform3D = node.global_transform
+	var low: Vector3 = placed * Vector3(plan.position.x, 0.0, plan.position.y)
+	var high: Vector3 = placed * Vector3(plan.end.x, 0.0, plan.end.y)
+	return Rect2(low.x, low.z, 0.0, 0.0).expand(Vector2(high.x, high.z))
+
+static func bias_in(node: GeometryInstance3D, square: Rect2, bias: float) -> float:
+	var own: float = float(node.get_meta(META_OWN_BIAS, 1.0))
+	return own if square.intersects(plan_of(node), true) else own * bias
 
 static func no_end(node: GeometryInstance3D) -> void:
 	if node.is_in_group(GROUP):
@@ -197,7 +235,7 @@ static func tree(node: GeometryInstance3D, mode: String = "") -> void:
 	shadow_only(twin)
 	twin.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	twin.layers = node.layers
-	twin.lod_bias = node.lod_bias
+	levels(twin, node.lod_bias)
 	var reach: float = TREE_SHADOW_NEAR
 	var own: float = float(node.get_meta(META_REACH, 0.0))
 	if own > 0.0 and own < reach:
@@ -221,6 +259,22 @@ static func follow(tree_now: SceneTree, distance: float, eyes: bool = false) -> 
 		var shown := node as GeometryInstance3D
 		if shown != null:
 			shown.visibility_range_end = range_of(shown)
+
+static func follow_window(tree_now: SceneTree, square: Rect2, detail: String = "") -> void:
+	if tree_now == null:
+		return
+	var bias: float = far_bias(detail)
+	var square_laid: Rect2 = tree_now.root.get_meta(META_SQUARE, Rect2())
+	var bias_laid: float = float(tree_now.root.get_meta(META_BIAS_LAID, 1.0))
+	var moved: bool = square != square_laid or not is_equal_approx(bias, bias_laid)
+	if moved:
+		tree_now.root.set_meta(META_SQUARE, square)
+		tree_now.root.set_meta(META_BIAS_LAID, bias)
+	for node: Node in tree_now.get_nodes_in_group(GROUP_FAR if moved else GROUP_FAR_NEW):
+		var shown := node as GeometryInstance3D
+		if shown != null:
+			shown.remove_from_group(GROUP_FAR_NEW)
+			shown.lod_bias = bias_in(shown, square, bias)
 
 static func _follow(node: GeometryInstance3D, reach: float, margin: float, fade: GeometryInstance3D.VisibilityRangeFadeMode) -> void:
 	if reach <= 0.0:

@@ -88,7 +88,7 @@ func detail_now() -> Dictionary:
 	return DETAIL.get(_detail_word(), DETAIL["normal"])
 
 func reach_now() -> float:
-	return DrawReach.band_reach(_detail_word())
+	return DrawReach.far_reach(_detail_word())
 
 func shadows_now() -> String:
 	return tree_shadows if tree_shadows in GraphicsSettings.TREE_SHADOW_CHOICES else GraphicsSettings.live_tree_shadows()
@@ -489,7 +489,7 @@ func add_layer(node: Node3D, key: String, made: Array, on: bool) -> void:
 	layer.multimesh.instance_count = int(made[1])
 	layer.multimesh.buffer = made[0]
 	layer.set_meta(DialRanks.BASE, int(made[2]))
-	layer.lod_bias = float(made[3])
+	DrawReach.far(layer, float(made[3]), FarLevels.plan_of(made[4] as Array))
 	BatchPoses.keep(layer, made[4])
 	if bool(made[5]):
 		layer.name = "Beyond_" + key.get_slice("|", 1)
@@ -533,7 +533,7 @@ func make_layer(key: String, dial: bool = false) -> MultiMeshInstance3D:
 	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	layer.set_meta("key", key)
 	layer.set_meta("decorative", true)
-	DrawReach.band(layer, LAYER_EXTENT, _detail_word())
+	DrawReach.ring(layer, LAYER_EXTENT, _detail_word())
 	return layer
 
 func mesh_for(key: String) -> Mesh:

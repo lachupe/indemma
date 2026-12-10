@@ -65,7 +65,7 @@ const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
 const LEAFY: PackedStringArray = ["thicket"]
 ## The forest's tree models a "tree" piece is drawn as: the broadleaves (BandGrowth.BAND_BROADLEAVES' first four) three times in four, a
 ## conifer of BAND_CONIFERS' first three the fourth. A tree has no hide distance of its own (ranged()): it is drawn as far as its tile is
-## built (REACH, from the figure's room). Until FIX.552 it ended 120 units from the CAMERA, which in third person stands up to 1.4 times the
+## built (DrawReach.far_reach(), from the figure's room). Until FIX.552 it ended 120 units from the CAMERA, which in third person stands up to 1.4 times the
 ## camera size behind the figure: zooming out from 60 to 100 took a side's whole wood away, tile by tile, among the rooms' own trees that the
 ## distance dial keeps (the user at 11836, 2026-11-17: "Suddenly big trees disappear and you see very small ones").
 const TREES: Array[String] = ["tree_broadleaf", "tree_broadleaf_b", "tree_broadleaf_c", "tree_broadleaf_d",
@@ -106,9 +106,7 @@ const SMALL: PackedStringArray = ["stone", "tuft", "rubble", "step", "cobble", "
 const PARTS: int = 4
 const PART: float = SidePieces.TILE / PARTS
 const CLOSING: String = ":closes"
-## Tiles built at most in a frame, and how far from the player (units) tiles are drawn, by the Graphics dialog's small-prop detail.
 const TILES_PER_FRAME: int = 2
-const REACH: Dictionary = {"near": 130.0, "normal": 190.0, "far": 250.0}
 const KEEP_MARGIN: float = 64.0
 ## The prefixes of _facts' names (learn()).
 const FACT_FILE: String = "file:"
@@ -119,7 +117,6 @@ const TAKEN_A_FRAME: int = 2
 const ASKED_PER_TILE: int = 3
 
 var shown: bool = true
-## A detail word of REACH to use in place of the Graphics dialog's (tests and probes); "" reads the dialog's.
 var detail: String = ""
 var pieces: SidePieces = null
 ## Tiles built: their node, by key_of(): (frame, storey, tx, ty), the frame an index into SidePieces.frames (0 the world: its land at storey 0, its rooms off it at theirs).
@@ -496,8 +493,7 @@ func forget_asked() -> void:
 	_asked.clear()
 
 func reach_now() -> float:
-	var word: String = detail if REACH.has(detail) else GraphicsSettings.live_prop_detail()
-	return float(REACH.get(word, REACH["normal"]))
+	return DrawReach.far_reach(detail, DrawReach.in_eyes())
 
 ## Builds the nearest missing tiles of the frame drawn (its storeys drawn, in a frame) within reach of point `here` (units of that frame), at most
 ## `most`, and frees those of it well past it. The tiles of a frame put away are not looked at: they stay for its return.
@@ -760,7 +756,7 @@ static func layer_of(key: String, list: Array, colours: Array, customs: Array, f
 				var custom: Color = customs[k]
 				rows[at] = custom.r; rows[at + 1] = custom.g; rows[at + 2] = custom.b; rows[at + 3] = custom.a
 				at += 4
-		parts[part] = [rows, chosen.size(), FarLevels.bias_of(poses)]
+		parts[part] = [rows, chosen.size(), FarLevels.bias_of(poses), FarLevels.plan_of(poses)]
 	return {"own": own, "dialled": dialled, "count": list.size(), "parts": parts}
 
 ## What the distance dial asks of tile `tile`'s sides (SideDial): the places on the ground (x, z in the tile) of each side's course
@@ -898,7 +894,8 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 			var layer := MultiMeshInstance3D.new()
 			layer.name = "Side_" + key.replace(":", "_").replace(VARIANT, "_v")
 			layer.multimesh = piece_multi
-			layer.lod_bias = float(row[2])
+			var plan: Rect2 = row[3]
+			DrawReach.far(layer, float(row[2]), plan)
 			if layer_material != null:
 				layer.material_override = layer_material
 			DrawReach.none(layer)

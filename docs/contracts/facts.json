@@ -3118,13 +3118,15 @@
    "state": "settled"
   },
   {
-   "id": "band.reach",
-   "sees": "how far from the body the forest band's trees are built and drawn, by the Graphics preset (the small-prop detail row) and the camera: farther from above, where the range follows the zoom, than through the eyes; the laptop preset less far than Balanced and Full",
+   "id": "far.reach",
+   "sees": "how far from the body the far ring is built and drawn (the bake's sides, the forest band's trees, the roofs of buildings whose rooms are not built, the models of spaces), by the Graphics preset (the small-prop detail row) and the camera: farther from above, where a range follows the zoom, than through the eyes; the laptop preset and Minimum less far than Balanced and Full; past it only the distant map",
    "stage": "game runtime",
-   "owner": "src/runtime/render/draw_reach.gd:band_reach",
+   "owner": "src/runtime/render/draw_reach.gd:far_reach",
    "record": "",
    "readers": [
-    "src/runtime/world/map_filler.gd"
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/world/map_window.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -3138,19 +3140,62 @@
      "allow": [],
      "known": [],
      "removed_by": "PERF.85"
+    },
+    {
+     "pattern": "\\bconst REACH: Dictionary\\b",
+     "paths": [
+      "src/runtime/world/side_draw.gd",
+      "src/runtime/world/side_kit_draw.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.43"
     }
    ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
     "tests/forest_filler_smoke.gd"
    ],
-   "drawn_check": "tests/forest_filler_smoke.gd synthetic() (every band layer built carries its reach from the body, no chunk stands past it) and tests/graphics_settings_smoke.gd check_follow() (a band layer's range follows the zoom and tightens through the eyes)",
-   "ticket": "PERF.85",
+   "drawn_check": "tests/forest_filler_smoke.gd synthetic() (every band layer built carries the row's reach from the body, no chunk stands past it) and tests/graphics_settings_smoke.gd check_follow() (a far ring layer's range follows the zoom and tightens through the eyes)",
+   "ticket": "PERF.43",
+   "state": "settled"
+  },
+  {
+   "id": "far.bias",
+   "sees": "how much coarser the far ring's meshes (side parts, wall kits, the forest band's layers) are drawn outside the window's square than their own level of detail, by the Graphics preset: the laptop preset and Minimum coarsest, Balanced half, Full as they are; inside the square every layer keeps its own",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:far_bias",
+   "record": "",
+   "readers": [
+    "src/runtime/world/dial_follow.gd",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/map_filler.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\blod_bias\\s*=[^=]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/draw_reach.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.43"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/graphics_settings_smoke.gd check_follow() (a far ring layer outside the window's square carries the row's bias, one inside it and one the square came over their own)",
+   "ticket": "PERF.43",
    "state": "settled"
   },
   {
    "id": "window.reach",
-   "sees": "how many cells round the body the window builds rooms in full detail, by the Graphics preset (the small-prop detail row): the laptop preset and Minimum fewer than Balanced and Full; the distant map draws the rooms past it; applied while running",
+   "sees": "how many cells round the body the window builds rooms in full detail, by the Graphics preset (the small-prop detail row): the laptop preset and Minimum fewer than Balanced and Full; and whether a space's storey is built whole, by the preset: Balanced and Full yes, the laptop preset and Minimum the window's cells as on open land; the distant map draws the rooms past it; applied while running",
    "stage": "game runtime",
    "owner": "src/runtime/render/draw_reach.gd:window_cells",
    "record": "",
@@ -3169,6 +3214,17 @@
      "allow": [],
      "known": [],
      "removed_by": "PERF.86"
+    },
+    {
+     "pattern": "\\bstorey_reach\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/world/map_window.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.43"
     }
    ],
    "guards": [

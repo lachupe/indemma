@@ -170,3 +170,12 @@ static func bias_of(poses: Array) -> float:
 		var scale: Vector3 = pose.basis.get_scale()
 		most = maxf(most, maxf(scale.x, maxf(scale.y, scale.z)))
 	return most
+
+static func plan_of(poses: Array) -> Rect2:
+	var plan := Rect2()
+	var first: bool = true
+	for pose: Transform3D in poses:
+		var spot := Vector2(pose.origin.x, pose.origin.z)
+		plan = Rect2(spot, Vector2.ZERO) if first else plan.expand(spot)
+		first = false
+	return plan

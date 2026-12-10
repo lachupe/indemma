@@ -407,21 +407,50 @@ func check_follow() -> void:
 	root.add_child(band)
 	var laptop: String = GraphicsSettings.PRESETS["laptop"]["props"]
 	var full: String = GraphicsSettings.PRESETS["full"]["props"]
-	DrawReach.band(band, 10.0, laptop)
+	DrawReach.ring(band, 10.0, laptop)
 	for distance: float in [DrawReach.eye() + 60.0, 30.0]:
 		DrawReach.follow(self, distance)
-		check(is_equal_approx(band.visibility_range_end, DrawReach.band_reach(laptop) + 10.0 + distance),
+		check(is_equal_approx(band.visibility_range_end, DrawReach.far_reach(laptop) + 10.0 + distance),
 			"zoom to %.0f: a band layer ends %.0f from the camera, its reach from the body kept" % [distance, band.visibility_range_end])
 	DrawReach.follow(self, 0.0, true)
-	check(is_equal_approx(band.visibility_range_end, DrawReach.band_reach(laptop, true) + 10.0) and DrawReach.in_eyes(),
+	check(is_equal_approx(band.visibility_range_end, DrawReach.far_reach(laptop, true) + 10.0) and DrawReach.in_eyes(),
 		"through the eyes a band layer ends at the eyes' reach: %.0f" % band.visibility_range_end)
 	DrawReach.follow(self, 0.0, false)
-	check(is_equal_approx(band.visibility_range_end, DrawReach.band_reach(laptop) + 10.0), "and back at the body's reach out of them")
-	check(DrawReach.band_reach(laptop) < DrawReach.band_reach(full) and DrawReach.band_reach(laptop, true) < DrawReach.band_reach(full, true),
+	check(is_equal_approx(band.visibility_range_end, DrawReach.far_reach(laptop) + 10.0), "and back at the body's reach out of them")
+	check(DrawReach.far_reach(laptop) < DrawReach.far_reach(full) and DrawReach.far_reach(laptop, true) < DrawReach.far_reach(full, true),
 		"the laptop preset draws the forest band less far than Full")
 	for word: String in GraphicsSettings.PROP_CHOICES:
-		check(DrawReach.band_reach(word, true) <= DrawReach.band_reach(word) and DrawReach.band_reach(word, true) > 0.0,
+		check(DrawReach.far_reach(word, true) <= DrawReach.far_reach(word) and DrawReach.far_reach(word, true) > 0.0,
 			"%s: the band's reach through the eyes is no farther than from above" % word)
+		check(DrawReach.far_cells(word, true) >= mini(DrawReach.window_cells(word), MapWindow.EYES_REACH) and DrawReach.far_cells(word) >= DrawReach.window_cells(word),
+			"%s: the far ring reaches no less far than the window's detail" % word)
+		check(DrawReach.far_bias(word) > 0.0 and DrawReach.far_bias(word) <= 1.0, "%s: the far ring's meshes are never drawn finer than their own level" % word)
+	check(DrawReach.far_bias(laptop) <= DrawReach.far_bias(full), "the laptop preset draws the far ring no finer than Full")
+	var square := Rect2(-40.0, -40.0, 80.0, 80.0)
+	var inside := MeshInstance3D.new()
+	var outside := MeshInstance3D.new()
+	root.add_child(inside)
+	root.add_child(outside)
+	outside.position = Vector3(200.0, 0.0, 0.0)
+	DrawReach.far(inside, 2.0, Rect2(-4.0, -4.0, 8.0, 8.0))
+	DrawReach.far(outside, 2.0, Rect2(-4.0, -4.0, 8.0, 8.0))
+	for word: String in GraphicsSettings.PROP_CHOICES:
+		DrawReach.follow_window(self, square, word)
+		check(is_equal_approx(inside.lod_bias, 2.0), "%s: a far ring layer inside the window's square keeps its own level bias" % word)
+		check(is_equal_approx(outside.lod_bias, 2.0 * DrawReach.far_bias(word)), "%s: one outside it carries the row's bias: %.2f" % [word, outside.lod_bias])
+	outside.position = Vector3.ZERO
+	DrawReach.follow_window(self, square.grow(1.0), laptop)
+	check(is_equal_approx(outside.lod_bias, 2.0), "a layer the window's square came over is back at its own level bias")
+	var late := MeshInstance3D.new()
+	late.position = Vector3(200.0, 0.0, 0.0)
+	DrawReach.far(late, 1.0, Rect2())
+	root.add_child(late)
+	DrawReach.follow_window(self, square.grow(1.0), laptop)
+	check(is_equal_approx(late.lod_bias, DrawReach.far_bias(laptop)), "a far ring layer laid after the square was sent takes the row's bias in the next frame")
+	inside.free()
+	outside.free()
+	late.free()
+	DrawReach.follow_window(self, Rect2())
 	band.free()
 	DrawReach.follow(self, eye_own)
 	root.mesh_lod_threshold = lod_own

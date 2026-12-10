@@ -206,7 +206,7 @@ func synthetic() -> void:
 			for child: Node in filler.chunks[chunk].get_children():
 				check((child as GeometryInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "A chunk casts no shadow")
 				check(child.is_in_group(DrawReach.GROUP)
-					and is_equal_approx(float(child.get_meta(DrawReach.META_REACH, 0.0)), DrawReach.band_reach(word) + MapFillerScript.LAYER_EXTENT),
+					and is_equal_approx(float(child.get_meta(DrawReach.META_REACH, 0.0)), DrawReach.far_reach(word) + MapFillerScript.LAYER_EXTENT),
 					"%s: no band layer without its reach from the body" % word)
 			check(filler.middle_of(chunk).distance_to(filler.player_cell(window)) <= filler.reach_now() / Grid.SIZE + MapFillerScript.CHUNK * 0.75,
 				"%s: no chunk built past the band's reach" % word)
