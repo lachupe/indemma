@@ -44,6 +44,9 @@ var _read_lock := Mutex.new()
 var _warned: Dictionary[String, bool] = {}
 var _fields_lock := Mutex.new()
 var _fields: Dictionary[String, Dictionary] = {}
+var _tiles_lock := Mutex.new()
+var _tiles: Dictionary[String, Dictionary] = {}
+var _tile_order: PackedStringArray = []
 
 static func of(catalogue: Object) -> TileStore:
 	return held(catalogue, &"cave_shells", NAME)
@@ -148,6 +151,23 @@ func section(row: Array) -> PackedByteArray:
 
 func tile_at(row: Array) -> Dictionary:
 	return decode_tile(section(row), self)
+
+func kept_tile(key: String, row: Array, most: int) -> Dictionary:
+	_tiles_lock.lock()
+	var found: Dictionary = _tiles.get(key, {})
+	_tiles_lock.unlock()
+	if not found.is_empty():
+		return found
+	found = tile_at(row)
+	_tiles_lock.lock()
+	if not _tiles.has(key):
+		_tile_order.append(key)
+	_tiles[key] = found
+	while _tile_order.size() > most:
+		_tiles.erase(_tile_order[0])
+		_tile_order.remove_at(0)
+	_tiles_lock.unlock()
+	return found
 
 static func decode_tile(raw: PackedByteArray, store: TileStore = null) -> Dictionary:
 	var out: Dictionary = {}
