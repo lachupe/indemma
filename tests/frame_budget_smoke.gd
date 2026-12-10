@@ -84,7 +84,7 @@ func check_forced() -> void:
 	check(not bool(budget.last_frame["over"]), "a frame over its cap by forced work only is not over")
 	check(int(budget.last_frame["owners_usec"]) == FrameBudget.SLICE_CAP_USEC + 1000 and budget.last_frame["mode"] == "step",
 		"the frame closed keeps its owners' sum and its mode (%s)" % str(budget.last_frame))
-	budget.spent(&"fill", 4000)
+	budget.spent(&"fill", FrameBudget.SLICE_CAP_USEC + 1000)
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.REST)
 	check(bool(budget.last_frame["over"]), "budgeted work past the cap makes the frame over")
