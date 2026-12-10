@@ -80,3 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Fixed 2026-12-10
+
+fix/hunt-1210 (landed in pkg17b, 763dcacc8d): a way between water and land is an open way, not a barred ford (bake/edges/kinds.py way_kind_of), so no stone or reed course is laid across a river crossing (sides cause C).

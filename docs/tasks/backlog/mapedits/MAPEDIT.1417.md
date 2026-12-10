@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1417.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Fixed 2026-12-10
+
+fix/cave-way-out (landed in pkg17b, 763dcacc8d): bake/frame_land.py frame_ways_out() is the one owner of the ways out of a frame, each with an outside cell; the shell opens them and the game reads FrameLandFile.way_out_cells(), so the cave mouth at 986 opens onto the land instead of rock. Hidden ways out stay closed (FIX.1041).

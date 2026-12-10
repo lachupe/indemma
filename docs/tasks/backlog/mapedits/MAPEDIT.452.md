@@ -80,3 +80,7 @@ Triage 2026-11-14 (arch): not a hand fix, and no open ticket covers it. On main 
 ## Walls worker 2026-11-22 (fix/miniature-walls)
 
 Look 2026-11-22 (o452): the east exit to the lake is a shore height question (FIX.294 follow-up), not a wall. Not in this branch. Pictures: ../storage/tmp/walls/before1..3 (arch).
+
+## Fixed 2026-12-10
+
+fix/hunt-1210 (landed in pkg17b, 763dcacc8d): a way between water and land is an open way, not a barred ford (bake/edges/kinds.py way_kind_of), so no stone or reed course is laid across a river crossing (sides cause C).
