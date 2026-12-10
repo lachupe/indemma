@@ -1,6 +1,6 @@
 """Fine CLOSED blockers, courses, enclosures and entrances (borders design §4-§6, slice P1.4, FEAT.67).
 
-After the coarse pass (bake/coarse_bodies.py) every closed edge with no `coarse` gets one composition here, and every OPENING and DRAWN edge
+After the coarse pass (bake/coarse_plan/coarse_bodies.py) every closed edge with no `coarse` gets one composition here, and every OPENING and DRAWN edge
 gets its enclosure and its one entrance. The output is the plan, data/world/sides.json: no mesh, no height, no piece (P1.5 places the pieces on
 the final heights).
 
@@ -33,7 +33,7 @@ from collections import Counter, defaultdict
 
 from bake import desolation, way_records
 from bake.land import landform_field
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
 from bake.shared import call_cache, lexicon
 from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
@@ -1328,6 +1328,7 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, 
     `edges_path` (with the coarse marks), the floors and the rooms' landforms (room id -> crown / flank / foot / hollow, P1.8); writes sides.json
     into `out_dir` and returns the report text."""
     table = cb.read_edges(edges_path)
+    sk.use(table)
     world = land_world(map_path, floors, overlays_dir, table, off, out_dir)
     world["landforms"] = landforms or {}
     result = compose(world, portals.split(world, table, off=set(off) - cn.aloft_rooms()))      # S4c C1: a way between two frames is planned on each face alone (off: as side_pieces splits)
@@ -1351,6 +1352,7 @@ def main(argv=None):
         heights = json.load(handle)
     rooms = heights["rooms"]
     table = cb.read_edges(args.edges)
+    sk.use(table)
     world = land_world(args.map, drawn_floors(rooms, fixed=heights.get("fixed")), args.overlays, table, off_land(rooms))       # the bake's own world (extras())
     world["landforms"] = {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")}
     result = compose(world, portals.split(world, table, off=off_land(rooms) - cn.aloft_rooms()))      # S4c C1 (extras())

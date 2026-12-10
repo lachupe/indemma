@@ -6,7 +6,7 @@ import random
 import unittest
 from collections import Counter
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import fall_cliff as fc
 from bake import side_compose as sc
 from bake import side_wall_openings

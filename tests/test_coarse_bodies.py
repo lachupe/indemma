@@ -6,7 +6,7 @@ import unittest
 
 import numpy as np
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 
 
 def room(x, y, terrain="HILLS", floor=10.0, z=0, **more):

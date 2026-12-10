@@ -12,7 +12,7 @@ import numpy as np
 
 from bake.room_rules import wall_kits  # noqa: E402
 from bake import side_census as census
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_frames as sf
 from bake import side_kits as sk

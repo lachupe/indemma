@@ -123,7 +123,7 @@ class TestKitWall(unittest.TestCase):
     the wall a body inside the room sees."""
 
     def test_a_kit_wall_on_a_plot_line_is_laid_though_a_model_covers_the_line(self):
-        from bake import coarse_bodies as cb
+        from bake.coarse_plan import coarse_bodies as cb
         from bake import side_compose as sc
         from bake import side_kits as sk
         from bake import side_pieces as sp

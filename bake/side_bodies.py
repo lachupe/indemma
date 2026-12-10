@@ -20,7 +20,7 @@ import random
 import re
 
 from bake.land import course_heights
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake.inputs import sky as room_sky
 
 LAND = ("ridge", "escarpment")      # raised land (surface solve): the pieces are a sparse rock line only, the land closes the side (no T0 filler)

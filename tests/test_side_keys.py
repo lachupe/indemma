@@ -16,7 +16,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import coarse_bodies as cb  # noqa: E402
+from bake.coarse_plan import coarse_bodies as cb  # noqa: E402
 from bake import side_keys, side_kits as sk, side_pieces as sp, side_stretches as st  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 

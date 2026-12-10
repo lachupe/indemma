@@ -218,7 +218,7 @@ def gem_keys(world, edges):
     A building's room off the gem (the edge's `kit_<face>` facts say `built`: its kit wall) keeps its own wall on the outline: the gem stands
     outside it, and from inside nothing else closes it (93651, Tharbad's sentry box, south onto the Swanfleet cabin's gem: open to the land,
     2026-11-30)."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     out = set()
     gems = world.get("gem_sides") or ()
     if not gems:
@@ -293,7 +293,7 @@ def near_keys(world, edges, margin=MARGIN):
     """The keys of the land edges whose side runs ALONG the footprint's outline (along_dist(): parallel to a footprint square's side, within
     `margin` of it, FIX.437): the sides along a city's walls. A side meeting the city only at a corner (11214's west side at Tharbad's
     (247,-173)), or running away from it, is not listed: it gets the bake's own course."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     cells = footprint(world)
     if not cells:
         return set()

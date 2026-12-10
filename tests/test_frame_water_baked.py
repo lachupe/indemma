@@ -6,7 +6,7 @@ file was made before the rules (its header has no `water_rules`: NEEDS BAKE); a 
 import os
 import unittest
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import frame_land as fl
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

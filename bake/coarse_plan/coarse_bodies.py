@@ -20,7 +20,7 @@ the floors of the two rooms differ by less than DROP_CLOSES. A side between room
 a building's storey) is closed by the drop itself; no body fills the air between a canyon floor and the rim above, or blocks an upper storey.
 
 Everything is a function of its inputs (a `World` of plain dicts); no room, count or id is named. Deterministic: hashes of cells, no randomness.
-Run as `python3 -m bake.coarse_bodies` from the project (it imports the package bake).
+Run as `python3 -m bake.coarse_plan.coarse_bodies` from the project (it imports the package bake).
 """
 from __future__ import annotations
 
@@ -1240,7 +1240,7 @@ def carry(argv):
     """`carry BASE TABLE OUT`: the marks of the marked table BASE (data/world/edges.json.gz) carried onto the edge step's TABLE, written
     to OUT (tools/preview_bake.sh: an edge step without a land bake). Exit 0 written, 2 usage or an unreadable file."""
     if len(argv) != 3:
-        print("usage: python3 -m bake.coarse_bodies carry BASE.json.gz TABLE.json.gz OUT.json.gz", file=sys.stderr)
+        print("usage: python3 -m bake.coarse_plan.coarse_bodies carry BASE.json.gz TABLE.json.gz OUT.json.gz", file=sys.stderr)
         return 2
     base_path, table_path, out = argv
     try:
@@ -1258,14 +1258,8 @@ def carry(argv):
 
 
 def read_edges(path):
-    """The edge file at `path` (data/world/edges.json.gz), its wall kits' table kept where the bake reads it (side_kits.use(): TABLE). The one
-    loader of the edge file, so every stage that reads it has the table it was baked with: side_compose's plan (side_kits.record()'s ruined
-    kit) read it empty while only the side stage kept it (w7a, FIX.793)."""
     with gzip.open(path, "rt", encoding="utf-8") as handle:
-        doc = json.load(handle)
-    from bake import side_kits         # (here: side_kits imports this module)
-    side_kits.use(doc)
-    return doc
+        return json.load(handle)
 
 
 def main(argv=None):
@@ -1302,7 +1296,7 @@ def main(argv=None):
 def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned. Stage 2 plans on stage 1's floors: read back."""
-    return call_cache.kept("coarse_bodies", ("bake.coarse_bodies", "bake.inputs.spaces", "bake.land.landform_field", "bake.desolation"), [floors],
+    return call_cache.kept("coarse_bodies", ("bake.coarse_plan.coarse_bodies", "bake.inputs.spaces", "bake.land.landform_field", "bake.desolation"), [floors],
                            [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir),

@@ -5,7 +5,7 @@ footprint, the miniature's own sides are its rooms' (at their scale, a hand's li
 """
 import unittest
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_miniature as smi
 from bake import side_small as sm

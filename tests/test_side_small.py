@@ -6,7 +6,7 @@ import unittest
 
 import numpy as np
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import side_pieces as sp
 from bake import side_checks as chk
 from bake import side_compose as sc

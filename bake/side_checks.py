@@ -198,7 +198,7 @@ def entrance_off(uc, width, length, ent, rooms, cell):
     the stretch the two rooms share, never a wider room's whole side), and each face's `along` (side_compose.along_of(), the leaf's place in that
     room) is the entrance's plan point from the middle of that room's own side. `rooms` {id: room} (a cell's x, y or a frame's `rect`), `cell` the
     units of a cell. Returns the reasons it fails, [] where it stands right."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     out = []
     if uc - width / 2 < -1e-6 or uc + width / 2 > length + 1e-6:
         out.append("entrance off the stretch")

@@ -538,7 +538,7 @@ def off_rows(pieces, rows, ground, counts=None):
 
 def mouth_ends(world, e):
     """The two ends of edge `e`'s line in world units (coarse_bodies.stretch_of(), plan to world as side_pieces.plan_to_world()), None for none."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     pq = cb.stretch_of(world["rooms"], e)
     return None if pq is None else tuple((p[0] * cb.CELL - cb.CELL / 2.0, p[1] * cb.CELL - cb.CELL / 2.0) for p in pq)
 
@@ -621,7 +621,7 @@ def aired(rooms, e):
 def scale_of(world, e):
     """The scale edge `e` is laid at: the smallest of its faces' rooms drawn smaller than their cell in the world (world["scales"]), 1.0 for none
     and for a land body's edge (coarse_bodies.LINE_BODIES: on the cell's line at full size, coarse_bodies.on_line())."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     if str(e.get("coarse") or "").split(":")[0] in cb.LINE_BODIES:
         return 1.0
     scales = world.get("scales") or {}
@@ -734,7 +734,7 @@ def storey_apart(world, e, way):
     from every room of `e` (coarse_bodies.way_apart(), the one rule), so the way never crosses the wall (the coordinator's rule, 2026-12-03, from FIX.834's batch 1: a closed face counts against a
     way only on the way's own storey; 101441 west, the Tower Workshop a storey up over the Dusty Hall's way, the user's own miniature; 102847
     east, Angmar's keep balcony over the Burning Stakes). False where a floor is unknown."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     every = dict(world.get("plates") or {}, **(world.get("rooms") or {}))
     mine = [every.get(r) for r in rooms_of(e)]
     theirs = [every.get(r) for r in rooms_of(way) - rooms_of(e)]
@@ -756,7 +756,7 @@ def same_place(world, e, way):
     place: a twin, FIX.532): that way is a real exit of the place the wall stands in, so the wall opens for it (side_kits.lay()). A room
     beside it, a way's storey apart (coarse_bodies.way_apart(), the one rule), on another storey of its miniature (way_unseen()) or unknown to the
     world is another place."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     if way_unseen(world, e, way):
         return False
     every = dict(world.get("plates") or {}, **world["rooms"])
@@ -934,7 +934,7 @@ def bridge_box(room, along_x):
     smaller than its cell, FEAT.210: 116924's deck in half a cell): the approach as wide across the deck, in proportion to the room's half
     extent across it, as a full room's (BRIDGE_HALF_W of a cell's half), so the room's own sides beside the deck stay out of it as a full room's;
     as long as the room's half extent along and the near half of each bank."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     from bake import side_checks as chk
     if "rect" not in room:
         return room["x"] * cb.CELL, room["y"] * cb.CELL, chk.BRIDGE_HALF_W, chk.BRIDGE_HALF_LEN
@@ -1040,6 +1040,6 @@ def below(rooms, e, twin):
     """Whether twin edge `twin`'s rooms all stand under edge `e`'s first room, not at one floor (coarse_bodies.above(): more than FLOOR_AGREE; B5
     step 5, side_stand.py's one rule: a wall at another floor is no wall at this room's; the old half storey left a twin's wall 1.0 under a small
     room's floor to hold the side, the census saw the room open): a side along a lower room's lone wall is the room's own."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     others = [rooms.get(r) for r in (twin.get("a"), twin.get("b")) if r and r not in (e.get("a"), e.get("b"))]
     return bool(others) and all(cb.above(rooms.get(e["a"]), o) for o in others)

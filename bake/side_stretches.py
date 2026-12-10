@@ -22,7 +22,7 @@ room's side.
 """
 from __future__ import annotations
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 
 EPS = 1e-6
 WAY_ROLES = frozenset(("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth"))      # a way's own furniture (place_walls_census.OPENING_ROLES)

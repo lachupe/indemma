@@ -11,7 +11,7 @@ import unittest
 import numpy as np
 
 from bake import city_ring as cr
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_houses as sh
 from bake import side_kits as sk

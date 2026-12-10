@@ -11,7 +11,7 @@ from unittest import mock
 
 import numpy as np
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import side_checks as chk
 from bake import side_compose as sc
 from bake import side_frame as sf

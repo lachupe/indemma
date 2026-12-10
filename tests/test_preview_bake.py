@@ -97,7 +97,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 2, said)
         code, said = self.run_tool("--steps=edges,sides", f"--out={self.tmp / 'o'}", "--dry-run")
         self.assertEqual(code, 0, said)
-        for part in ("tools/edges_bake.sh", "bake.coarse_bodies carry", "bake.side_pieces"):
+        for part in ("tools/edges_bake.sh", "bake.coarse_plan.coarse_bodies carry", "bake.side_pieces"):
             self.assertIn(part, said)
         for part in ("--rooms", "--whole", "edges_merge"):
             self.assertNotIn(part, said)

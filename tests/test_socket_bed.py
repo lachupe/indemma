@@ -198,7 +198,7 @@ class Enclosure(unittest.TestCase):
         # "gem" with no piece, one it does not cover is the land's course. The class, not the room: never a line held for a gem that stands
         # on part of it or on none (MAPEDIT.1322).
         import numpy as np
-        from bake import coarse_bodies as cb
+        from bake.coarse_plan import coarse_bodies as cb
         from bake import side_compose as sc
         from bake import side_kits as sk
         from bake import side_pieces as sp

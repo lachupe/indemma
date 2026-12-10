@@ -117,7 +117,7 @@ class DrawnLayout:
 def across(e):
     """The room across an edge-table record's face a (edges.json): its `b`, else the room drawn against a one-faced side whose own face
     is another record's (`beside`, EdgeWay.beside), else "" (nobody is drawn there). The one reading of "who is across" for the bake's
-    side passes (bake/side_compose.py faces_of(), bake/coarse_bodies.py segments())."""
+    side passes (bake/side_compose.py faces_of(), bake/coarse_plan/coarse_bodies.py segments())."""
     return e.get("b") or e.get("beside") or ""
 
 

@@ -12,7 +12,7 @@ from bake.shared import exit_rule
 from bake.shared.common import WATERY
 from bake.shared.ctx import pt_of
 from bake.surface_cuts import SIDE_BEARINGS, SIDE_NAME, SIDE_VEC, make_area
-from bake.coarse_bodies import RAISE
+from bake.coarse_plan.coarse_bodies import RAISE
 from bake.shared.surface_math import ang_dir
 from bake.shared.lexicon import drop_kind  # noqa: F401 (re-exported by tools/surface_bake.py)
 from bake.shared.surface_recipe import SUMMIT_TOP, UNIT

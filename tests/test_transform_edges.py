@@ -4,7 +4,7 @@ beside it. A cold run puts the table and exports it, equal to the run of the sam
 again only the records that read it, and the incremental export equals the cold one; a new code key runs the whole map; a failed
 check puts nothing, moves no cursor and writes no file; an unchanged input runs nothing. The step's code key holds the Python graph
 and the data files it reads, no Godot. And principle 1 (ratchet 0): edges.json.gz is written by the step's export and the coarse
-marks' writer (bake/coarse_bodies.py) only; the old rooms mode, tools/edges_merge.py, the door re-bake and the Godot producer stay
+marks' writer (bake/coarse_plan/coarse_bodies.py) only; the old rooms mode, tools/edges_merge.py, the door re-bake and the Godot producer stay
 deleted.
 
     python3 -m unittest tests.test_transform_edges
@@ -243,7 +243,7 @@ class OneWriter(unittest.TestCase):
     """By the syntax tree (Python) and by the call (GDScript, shell): no open()/gzip.open()/GzipFile() for writing of a path naming
     edges.json.gz outside the two writers; no def or call of merge/carry_marks outside coarse_bodies; no EdgeTable.patch(),
     touched_faces() or --rooms anywhere; no Godot edge producer."""
-    WRITERS = {os.path.join("bake", "edges", "transform_edges.py"), os.path.join("bake", "coarse_bodies.py")}
+    WRITERS = {os.path.join("bake", "edges", "transform_edges.py"), os.path.join("bake", "coarse_plan", "coarse_bodies.py")}
     OPENERS = ("open", "GzipFile")
     DOOR_PATCH = re.compile(r"door_rebake|DoorRebake|edge_patch|door_patch|lay_patch|lay_refit|refit_header|side_refit|PATCH_PATH")
     ROOMS_MODE = re.compile(r"EdgeTable\.(patch|touched_faces)\(|^\s*static func (patch|touched_faces)\(|bake_edges\.gd\b.*--rooms")

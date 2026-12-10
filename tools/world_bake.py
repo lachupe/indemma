@@ -127,7 +127,8 @@ from bake.land.solve_stage import solve_stage
 from bake.land.land_stage import land_stage
 from bake.land.room_land import room_land
 from bake.shared.world_io import derived_coarse  # noqa: E402,F401
-from bake import cave_shell, coarse_bodies, side_compose, side_pieces
+from bake import cave_shell, side_compose, side_pieces
+from bake.coarse_plan import coarse_bodies
 from bake.land import horns
 from bake.side_plan import side_hand
 from bake.inputs import hand_layers, hand_receipts
@@ -235,7 +236,7 @@ def argument_parser():
     parser.add_argument("--found", default=FOUND_PATH, help="the found layer whose `bake` section is read (default: data/overlays/found.json)")
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--census", default=None, help="a census of tools/arrow_census.gd: the rects the bake stamps are compared with the layout's (heights.json `parity`)")
-    parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_bodies.py)")
+    parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_plan/coarse_bodies.py)")
     parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
     parser.add_argument("--people", default=os.path.join(PROJECT, "data", "world", "people.json"), metavar="FILE", help="what the release's people step "
                         "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")

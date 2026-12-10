@@ -6,7 +6,7 @@ stretch, never none, never two; the entrance row places the leaf from each room'
 """
 import unittest
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import side_checks as chk
 from bake import side_compose as sc
 from bake import side_frames as sf

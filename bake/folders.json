@@ -282,10 +282,13 @@
   },
   "coarse_plan": {
    "modules": [
-    "bake.coarse_bodies"
+    "bake.coarse_plan.coarse_bodies"
    ],
    "imports": {
-    "bake.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule"
+    "bake.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule",
+    "bake.land.landform_field": "the land step's interface: the hill rooms of its compiled objects (hill_rooms, load) and the land files the plan's kept key holds (land_files)",
+    "bake.marsh": "the one marsh rule (marsh_rooms): reeds and pools close their sides, not rock",
+    "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a one-faced side a drawn room touches is joined to it"
    }
   },
   "surface": {

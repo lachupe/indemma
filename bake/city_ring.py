@@ -49,7 +49,7 @@ import sys
 import zlib
 from collections import Counter
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import side_kits as sk
 
 STONE, RUINED, PALISADE = "stone", "ruined", "palisade"

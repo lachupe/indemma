@@ -228,7 +228,7 @@ def cut_off_ways(rooms, inside, way_in):
 
 
 def land_floors(floors, frames, off=(), keep=()):
-    """The floors (room id -> floor) of the rooms that stand on the world's land, for the side passes (bake/coarse_bodies.py, bake/side_compose.py):
+    """The floors (room id -> floor) of the rooms that stand on the world's land, for the side passes (bake/coarse_plan/coarse_bodies.py, bake/side_compose.py):
     a room with a floor that no local frame holds. `frames` is the edge bake's export (edges.json.gz `frames`, FrameGeometry.of(): every room
     whose MapLayout.frame_of() is not the world's), so the land is what the client draws in the world's frame, one rule with the client and
     with bake/side_frames.py, which lays the frames' rooms (no side laid twice). A room of a space realised into the world (a miniature's room,

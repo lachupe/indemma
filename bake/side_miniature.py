@@ -194,7 +194,7 @@ def icon_keys(world, edges):
 def touching(world, edges):
     """{edge key: space id} of every land side (no face a miniature's room, no course gate) whose line touches a miniature's footprint
     (touches()), named for the footprint nearest its middle (owner_of())."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     cells = world.get("mini_cells") or {}
     if not cells:
         return {}

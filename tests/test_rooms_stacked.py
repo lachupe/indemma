@@ -6,7 +6,7 @@ same_place(), below()) answering as the rule does. Rules any correct map satisfi
 """
 import unittest
 
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake.shared import grid
 from bake import side_small as sm
 from bake import side_stretches as st

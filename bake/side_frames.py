@@ -38,7 +38,7 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from bake import way_records
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake.shared import grid
 from bake import side_city
 from bake import city_ring
@@ -1110,7 +1110,8 @@ def main(argv=None):
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     args = parser.parse_args(argv)
     t0 = time.time()
-    table = cb.read_edges(args.edges)          # (the one edge loader keeps the kit table)
+    table = cb.read_edges(args.edges)
+    sk.use(table)
     framed = lay(args.map, table, args.overlays)
     print(report_text(framed, table))
     print("%.0f s" % (time.time() - t0))

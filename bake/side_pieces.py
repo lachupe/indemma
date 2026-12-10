@@ -37,7 +37,7 @@ from bake.land import course_heights
 from bake.inputs import hand_receipts
 from bake import way_records
 from bake.room_rules import model_doors
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import side_checks as chk, support
 from bake import side_census as census
 from bake.side_census import exempt_spans      # the gap rule's exits (FIX.496: beside the census of open sides)
@@ -1885,6 +1885,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
     fixed = heights.get("fixed") or {}
     table = cb.read_edges(os.path.join(out_dir, "edges.json.gz"))
+    sk.use(table)
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], gem_fronts.read_surface(out_dir))
     world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)

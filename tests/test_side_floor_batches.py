@@ -56,7 +56,7 @@ class Batches(unittest.TestCase):
         edges[5]["kit_b"] = {"built": True}
         gems = [({(2, 2), (2, 3), (3, 3)}, {"r2_2"}), ({(8, 8)}, set()), (set(), {"r10_1"})]
         world = {"rooms": rooms, "gem_sides": gems}
-        from bake import coarse_bodies as cb
+        from bake.coarse_plan import coarse_bodies as cb
         want = set()
         for cells, members in gems:
             want |= {e["key"] for e in edges if e.get("a") in members or e.get("b") in members}

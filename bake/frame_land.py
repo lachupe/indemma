@@ -1281,7 +1281,7 @@ def census(lands):
 
 def main(argv=None):
     import argparse
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     wd = os.path.join(here, "data", "world")
     parser = argparse.ArgumentParser(description="each local frame's land and water: a census (and with --out, frame_land.bin)")
@@ -1292,6 +1292,8 @@ def main(argv=None):
     parser.add_argument("--out", default=None, help="a folder to write frame_land.bin into")
     args = parser.parse_args(argv)
     table = cb.read_edges(args.edges or os.path.join(args.world, "edges.json.gz"))
+    from bake import side_kits
+    side_kits.use(table)
     ids = {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]}
     wanted = wanted_rooms(table)
     base = cb.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays)

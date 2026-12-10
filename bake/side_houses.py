@@ -121,7 +121,8 @@ def text_of(room):
 
 def what(world, e, named=()):
     """WALL_COURSE, None (the side's own words: `named`, side_compose's), RUIN_COURSE, HOUSES or OPEN for town side `e` (the module's order)."""
-    from bake import city_ring as cr, coarse_bodies as cb
+    from bake import city_ring as cr
+    from bake.coarse_plan import coarse_bodies as cb
     rooms = world["rooms"]
     for k, rid, _ in faces(e):
         side = e.get("dir_" + k) or (cb.OPPOSITE.get(e.get("dir_a")) if k == "b" else e.get("dir_a"))
@@ -161,7 +162,7 @@ def people_of(world, rid):
 def busy(world, e, k, rid):
     """The ends ("lo" at the stretch's start, "hi" at its end) of town face `k` of `e` (room `rid`) that meet a north or south side of the same room
     whose words give it houses too: a north or south row keeps its corners, an east or west one leaves them to it (lay(): a fence there)."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     side = e.get("dir_" + k) or cb.OPPOSITE[e["dir_a"]]
     if side not in ("east", "west") or not HOUSES_SAID.search(text_of(world["rooms"][rid])):
         return []
@@ -179,7 +180,7 @@ def busy(world, e, k, rid):
 
 def index(world, edges):
     """world["town_rows"]["sides"]: {(room, side): True} of the town sides of `edges` whose town room's words give them houses (busy())."""
-    from bake import coarse_bodies as cb
+    from bake.coarse_plan import coarse_bodies as cb
     rows = world.setdefault("town_rows", {}).setdefault("sides", {})
     for e in edges:
         if e.get("dir_a") in cb.SIDES and town_side(world, e):

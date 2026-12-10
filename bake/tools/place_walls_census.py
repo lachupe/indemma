@@ -1230,11 +1230,14 @@ def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None)
 def load_census_world(world_dir_, map_path, overlays_dir):
     """The bake's world for the census (bake/side_pieces.stage()'s first steps): the rooms where the game draws them, their floors and the
     miniatures' storeys, so the census reads a key's stretch and "drawn together" by the bake's own rules."""
-    from bake import coarse_bodies as cb, side_miniature as smi_, side_pieces as sp  # noqa: PLC0415
+    from bake import side_miniature as smi_, side_pieces as sp
+    from bake.coarse_plan import coarse_bodies as cb  # noqa: PLC0415
     with open(os.path.join(world_dir_, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = sp.drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
     table = cb.read_edges(os.path.join(world_dir_, "edges.json.gz"))
+    from bake import side_kits
+    side_kits.use(table)
     world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), world_dir_)
     smi_.load(world, table, overlays_dir)
     world["census_edges"] = {e["key"]: e for e in table["edges"]}
@@ -1253,7 +1256,7 @@ def frame_world(world, frame):
                       "floor": float(row[5]), "rect": rect}
         if min(float(row[2]), float(row[3]), float(row[6])) < sf.FULL:
             rooms[rid]["scale"] = min(float(row[6]), 1.0)
-    from bake import coarse_bodies as cb  # noqa: PLC0415
+    from bake.coarse_plan import coarse_bodies as cb  # noqa: PLC0415
     cb.decks_of(rooms)
     return {"rooms": rooms, "mini_storeys": world.get("mini_storeys"), "plates": {}, "census_edges": world.get("census_edges")}
 

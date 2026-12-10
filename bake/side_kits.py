@@ -48,7 +48,7 @@ import struct
 import numpy as np
 
 from bake import battlements as bl
-from bake import coarse_bodies as cb
+from bake.coarse_plan import coarse_bodies as cb
 from bake import desolation as dz
 from bake import side_compose as sc
 from bake import side_frame as fr

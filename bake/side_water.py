@@ -19,7 +19,7 @@ import zlib
 
 import numpy as np
 
-from bake.coarse_bodies import CELL
+from bake.coarse_plan.coarse_bodies import CELL
 
 WATER_DEEP = 0.05            # a piece stands in water where the water's sheet is this far over the land at its middle (T9)
 WATER_OK_MESHES = ("reed",)   # reeds grow in the shallows; a ford's own stones (role ford) stand in the water by their job

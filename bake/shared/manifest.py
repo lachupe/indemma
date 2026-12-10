@@ -287,7 +287,7 @@ OUTPUTS = {
                                                 # its own file, not the edge table's (one writer a file); read by CaveMouth.seat_of()
     "landform_groups.json": ("world", True),    # land_compile's objects (FEAT.226), compiled at the bake's start (world_bake.py land_objects()):
     "room_land.json.gz": ("world", True),       # bake/land/landform_field.py reads them (the solve's hills, the sides' hill land); in the world pack, read by the room record and card
-    "masses.json": ("bake", False),             # the coarse bodies' forest and marsh cells (bake/coarse_bodies.py); P1.6 moves it to the world pack when the client draws it
+    "masses.json": ("bake", False),             # the coarse bodies' forest and marsh cells (bake/coarse_plan/coarse_bodies.py); P1.6 moves it to the world pack when the client draws it
     "sides.json": ("bake", False),              # the fine pass's plan per edge key (bake/side_compose.py): blockers, courses, enclosures, entrances; P1.5 places the pieces
     "side_land.json": ("bake", False),          # the high banks' flights down to the water (bake/side_land.py, P1.8): their treads' stones go into side_pieces.bin
     "cave_shell.bin": ("world", True),          # the cave shell of the waves' caves (bake/cave_shell/step.py in_bake(), FEAT.212): its tiles, rooms' fields
