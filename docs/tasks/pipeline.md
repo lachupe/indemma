@@ -4,9 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 98, gate 28, package 0, baking 0, shots 83, live 0, user 23 (232 in flight).
+Counts: fixing 97, gate 28, package 0, baking 0, shots 83, live 0, user 23 (231 in flight).
 
-## fixing (98) — a worker is on it
+## fixing (97) — a worker is on it
 
 - [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — verification 2026-12-07: failed, see the record
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -61,7 +61,6 @@ Counts: fixing 98, gate 28, package 0, baking 0, shots 83, live 0, user 23 (232 
 - [MAPEDIT.324](../../docs/tasks/backlog/mapedits/MAPEDIT.324.md) Chieftain's lodge (13764): an instance, not a miniature; bridge over… (open, P2) — mapedit/pack-1119 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.1000](../../docs/tasks/backlog/mapedits/MAPEDIT.1000.md) countless bones and skills, moaaar! (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1005](../../docs/tasks/backlog/mapedits/MAPEDIT.1005.md) this cave to the east could be a bit bigger (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
-- [MAPEDIT.1009](../../docs/tasks/backlog/mapedits/MAPEDIT.1009.md) one mnore time - why are there white boulders to the south? The cave… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1086](../../docs/tasks/backlog/mapedits/MAPEDIT.1086.md) instance (open, P2) — mapedit/pack-1119 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1105](../../docs/tasks/backlog/mapedits/MAPEDIT.1105.md) the bridge needs some landing into the room it goes in. Right now it… (open, P2) — mapedit/land-200-200-1201 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1106](../../docs/tasks/backlog/mapedits/MAPEDIT.1106.md) to previous ticket. landing to this room, It should be lifted a bit,… (open, P2) — mapedit/land-200-200-1201 — acceptance 2026-12-01: broken, see the record
