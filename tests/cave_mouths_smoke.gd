@@ -296,10 +296,10 @@ func tones_muted() -> void:
 		for entry: Variant in entries.values():
 			if entry is Dictionary and ((entry as Dictionary).get("land", {}) as Dictionary).has("rock"):
 				rocks.append(str((entry as Dictionary)["land"]["rock"]))
-	for rock: String in rocks:
-		var made: Color = MouthFrame.muted(Color.html(rock))
-		check(made.s <= MouthFrame.MUTED_MOST + 0.005 and absf(made.get_luminance() - Color.html(rock).get_luminance()) < 0.05,
-			"a region's rock %s is drawn muted at its own brightness: %s" % [rock, made.to_html(false)])
+	for region_rock: String in rocks:
+		var made: Color = MouthFrame.muted(Color.html(region_rock))
+		check(made.s <= MouthFrame.MUTED_MOST + 0.005 and absf(made.get_luminance() - Color.html(region_rock).get_luminance()) < 0.05,
+			"a region's rock %s is drawn muted at its own brightness: %s" % [region_rock, made.to_html(false)])
 
 ## On the real map: every cave front is drawn by its baked mouth.
 func real_map() -> void:
