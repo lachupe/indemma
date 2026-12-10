@@ -151,7 +151,7 @@ func ground_table(catalogue: MapCatalogue) -> GroundTable:
 	for id: String in record["secret_roads"]:
 		var slot: int = indices[id]
 		table.secret[slot] = 1
-		table.secret_sides[slot] = catalogue.layout.ground.secret_sides(id)
+		table.secret_sides[slot] = catalogue.layout.room_rows.secret_sides(id)
 	table.rank_count = catalogue.rooms.size()
 	table.stats = {"rooms": indices.size(), "of": "record"}
 	record["table"] = table
@@ -429,7 +429,7 @@ func make_rooms(job: Dictionary, until_usec: int) -> bool:
 		var center: Vector3 = pose.origin
 		low = low.min(center - half)
 		high = high.max(center + half)
-		var ground: Array = catalogue.layout.ground.tile_ground(key)
+		var ground: Array = catalogue.layout.room_rows.tile_ground(key)
 		var tint: Color = ground[0]
 		var widths: Color = ground[2]
 		batch.set_instance_color(i, tint)

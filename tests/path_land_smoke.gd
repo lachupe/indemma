@@ -121,7 +121,7 @@ func run() -> void:
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 	var table: GroundTable = GroundTable.of(map, map.layout)
 	check(not table.stats.has("error") and table.ids.size() == 10, "the table holds the ten rooms of level 0: %s" % [table.stats])
-	var rows: Array[GroundPath] = GroundPath.rows(map, layout)
+	var rows: Array[GroundPath] = GroundPath.rows(layout.room_rows)
 	check(rows.size() == 4, "four paths to paint, one a pair (the X, the W, the secret door's W, the steep one), not the river's: %d" % rows.size())
 
 	# The flag off: nothing painted, and the bytes are a base's with no paths.
@@ -154,21 +154,21 @@ func run() -> void:
 		"X's first cell: the trail on its west and north sides: %s" % [on.roads.slice(first * 4, first * 4 + 4)])
 	check(on.roads.slice(second * 4, second * 4 + 4) == PackedByteArray([trail, 0, 0, trail]),
 		"X's second cell: the trail on its south and west sides: %s" % [on.roads.slice(second * 4, second * 4 + 4)])
-	var wanted: Array[int] = [GroundPath.path_offset_byte(0, x.crossings[0].offset, width), GroundPath.path_offset_byte(1, x.crossings[1].offset, width),
-		GroundPath.path_offset_byte(3, x.crossings[1].offset, width), GroundPath.path_offset_byte(0, x.crossings[2].offset, width)]
+	var wanted: Array[int] = [GroundModel.path_offset_byte(0, x.crossings[0].offset, width), GroundModel.path_offset_byte(1, x.crossings[1].offset, width),
+		GroundModel.path_offset_byte(3, x.crossings[1].offset, width), GroundModel.path_offset_byte(0, x.crossings[2].offset, width)]
 	check(on.offsets[first * 4] == wanted[0] and on.offsets[first * 4 + 1] == wanted[1] and on.offsets[first * 4 + 2] == GroundRaster.OFFSET_ZERO
 		and on.offsets[second * 4 + 3] == wanted[2] and on.offsets[second * 4] == wanted[3] and on.offsets[second * 4 + 1] == GroundRaster.OFFSET_ZERO,
 		"X's offsets are the record's crossings': %s %s, wanted %s" % [on.offsets.slice(first * 4, first * 4 + 4), on.offsets.slice(second * 4, second * 4 + 4), wanted])
 	check(on.offsets[first * 4 + 1] == on.offsets[second * 4 + 3], "the crossing between X's two cells is the same point from either")
 	# The offsets as a floor reads them: a north or south side's to the east, a west or east one's to the south.
 	# kept clear of the corners as the floors' arms are (PathRecord.offset_on(): half the width and half a unit).
-	var reach: float = Grid.SIZE * 0.5 - width * 0.5 - GroundPath.PATH_CORNER_CLEAR
+	var reach: float = Grid.SIZE * 0.5 - width * 0.5 - PathRecord.CORNER_CLEAR
 	var units: float = (on.offsets[first * 4] - GroundRaster.OFFSET_ZERO) / RoadOffsets.OFFSET_STEP
 	check(absf(units - clampf(-x.crossings[0].offset * Grid.SIZE, -reach, reach)) <= 0.5 / RoadOffsets.OFFSET_STEP + 0.0001,
 		"a west side's offset runs south, the record's north: %.3f units, record %.3f" % [units, x.crossings[0].offset])
-	check(GroundPath.path_offset_byte(1, 0.5, width) == GroundRaster.OFFSET_ZERO + roundi(reach * RoadOffsets.OFFSET_STEP)
-		and GroundPath.path_offset_byte(0, 0.5, width) == GroundRaster.OFFSET_ZERO - roundi(reach * RoadOffsets.OFFSET_STEP)
-		and GroundPath.path_offset_byte(2, 0.1, width) == GroundRaster.OFFSET_ZERO - roundi(1.6 * RoadOffsets.OFFSET_STEP),
+	check(GroundModel.path_offset_byte(1, 0.5, width) == GroundRaster.OFFSET_ZERO + roundi(reach * RoadOffsets.OFFSET_STEP)
+		and GroundModel.path_offset_byte(0, 0.5, width) == GroundRaster.OFFSET_ZERO - roundi(reach * RoadOffsets.OFFSET_STEP)
+		and GroundModel.path_offset_byte(2, 0.1, width) == GroundRaster.OFFSET_ZERO - roundi(1.6 * RoadOffsets.OFFSET_STEP),
 		"an offset at a corner is kept %.1f units off the middle; one well inside is taken as it is" % reach)
 	# The W: each crossing between its cells carried across, the same byte either side, the record's own.
 	var carried: bool = true
@@ -176,12 +176,12 @@ func run() -> void:
 		var west_cell: int = at(on, w.cells[k - 1])
 		var east_cell: int = at(on, w.cells[k])
 		carried = carried and on.offsets[west_cell * 4 + 2] == on.offsets[east_cell * 4] \
-			and on.offsets[east_cell * 4] == GroundPath.path_offset_byte(0, w.crossings[k].offset, width)
+			and on.offsets[east_cell * 4] == GroundModel.path_offset_byte(0, w.crossings[k].offset, width)
 		carried = carried and on.roads[west_cell * 4 + 2] == trail and on.roads[east_cell * 4] == trail \
 			and on.roads[east_cell * 4 + 1] == 0 and on.roads[east_cell * 4 + 3] == 0
 	check(carried, "The W's crossings are carried from cell to cell, at the record's offsets")
-	check(on.offsets[at(on, w.cells[0]) * 4] == GroundPath.path_offset_byte(0, w.crossings[0].offset, width)
-		and on.offsets[at(on, w.cells[2]) * 4 + 2] == GroundPath.path_offset_byte(2, w.crossings[3].offset, width),
+	check(on.offsets[at(on, w.cells[0]) * 4] == GroundModel.path_offset_byte(0, w.crossings[0].offset, width)
+		and on.offsets[at(on, w.cells[2]) * 4 + 2] == GroundModel.path_offset_byte(2, w.crossings[3].offset, width),
 		"and its first and last crossings, where the floors' arms of the two rooms meet it")
 
 	# Discovery: none until both rooms are entered; the secret door's once found too.

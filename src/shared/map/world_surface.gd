@@ -105,14 +105,7 @@ var sea_mask_texture: ImageTexture
 ## Only the texture is kept (6.6 MB on the GPU): the image is dropped once handed over (textures()). Null for a bake without.
 var faces_texture: ImageTexture
 var _faces: Image = null
-## The land cover map (world.json `surface.cover`, cover.bin, FEAT.290, bake/cover_stage.py): RGBA8, three texels a cell across
-## (a base texel: kinds A and B, A's share, state, bloom; an accent texel: four accents with their size; a region texel: the land's regional
-## ground round the cell and the room's own patch class; cover_codecs.gd), read
-## texel by texel by the land shader (cover_ground.gdshaderinc), nearest. Only the texture is kept. Null for a bake without.
-var cover_texture: ImageTexture
-## cover.bin as read, kept for the near pieces that stand on the cover (CoverClutter, CoverPlan: the same bytes the shader reads).
 var cover_image: Image = null
-var _cover: Image = null
 ## Whether sea_mask.json was made from this classes.bin (its classes_sha256); false when it was not, or is missing.
 var sea_mask_current: bool = false
 var land_cells: LandCellFacts = null
@@ -549,18 +542,12 @@ func load_faces(folder: String) -> void:
 		return
 	_faces = read["image"]
 
-## Hands a land material faces.bin and cover.bin (world_faces, faces_on, world_cover, cover_on): null where a bake has none.
-func bind_faces_and_cover(material: ShaderMaterial) -> void:
+func bind_faces(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("world_faces", faces_texture)
 	material.set_shader_parameter("faces_on", faces_texture != null)
-	material.set_shader_parameter("world_cover", cover_texture)
-	material.set_shader_parameter("cover_on", cover_texture != null)
 
-## cover.bin as `_cover` (for textures()), where world.json names it.
 func load_cover(folder: String) -> void:
-	_cover = null
 	cover_image = null
-	cover_texture = null
 	var spec: Variant = surface_info.get("cover")
 	if not spec is Dictionary:
 		return
@@ -568,7 +555,7 @@ func load_cover(folder: String) -> void:
 	if read["image"] == null:
 		note(str(read["reason"]))
 		return
-	_cover = read["image"]
+	cover_image = read["image"]
 
 func load_massifs(folder: String) -> void:
 	var path: String = folder.path_join(BakeFolder.MASSIFS)
@@ -779,10 +766,6 @@ func textures() -> void:
 	if _faces != null:
 		faces_texture = ImageTexture.create_from_image(_faces)
 		_faces = null
-	if _cover != null:
-		cover_texture = ImageTexture.create_from_image(_cover)
-		cover_image = _cover
-		_cover = null
 
 ## The heights as baked, which the layout's rooms stand on: `baked`, or `heights` on a surface a test made up.
 func baked_heights() -> Image:

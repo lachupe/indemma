@@ -51,6 +51,7 @@ var ground: GroundHeight
 var grounds: Dictionary = {}
 var ground_rows: WorldRows = null
 var space_grounds: Dictionary = {}
+var room_rows: RoomRowsFile = null
 var storeys: Dictionary = {}
 var storey_rule: Dictionary = {}
 var buildings: Dictionary = {}

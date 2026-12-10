@@ -9,7 +9,7 @@ var failed: bool = false
 
 func run() -> void:
 	# Both shaders compile (a material of each takes its parameters).
-	for path: String in ["res://src/runtime/world/shaders/world_terrain.gdshader", "res://src/runtime/world/shaders/water_reach.gdshader"]:
+	for path: String in ["res://src/runtime/world/shaders/world_terrain_sampled.gdshader", "res://src/runtime/world/shaders/water_reach.gdshader"]:
 		var shader: Shader = load(path)
 		check(shader != null and not shader.get_shader_uniform_list().is_empty(), "%s loads with its uniforms" % path)
 	end_test(1 if failed else 0)

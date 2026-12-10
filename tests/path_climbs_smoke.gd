@@ -153,7 +153,7 @@ func run() -> void:
 	check(MapPresentation.roads(map, overlay, "520").has("east") and MapPresentation.roads(map, overlay, "521").has("west"),
 		"on: the sideways climb's arms on the sides its course crosses: %s %s" % [MapPresentation.roads(map, overlay, "520"), MapPresentation.roads(map, overlay, "521")])
 	var cells: Array[Vector2i] = []
-	for row: GroundPath in GroundPath.rows(map, layout):
+	for row: GroundPath in GroundPath.rows(layout.room_rows):
 		cells.append_array(row.cells)
 	check(Vector2i(1, 0) in cells and Vector2i(1, 4) in cells and Vector2i(41, 0) in cells, "on: the land paints their free cells: %s" % [cells])
 	var pieces: Array[Dictionary] = PathClimbPieces.pieces(map, overlay, "500")

@@ -903,24 +903,6 @@ func cell_room(id: String, east: int, south: int) -> String:
 		return ""
 	return (found as PackedStringArray)[(south + 1) * 3 + east + 1]
 
-func tile_ground(id: String) -> Array:
-	var record: Dictionary = _record(id)
-	return [record.get("tt", Color(GroundKinds.COLOUR_NONE)), int(record.get("tk", 0)), record.get("tw", Color(0, 0, 0, 0)), record.has("ts")]
-
-func secret_sides(id: String) -> int:
-	return int(_record(id).get("ts", 0))
-
-func road_offsets(id: String) -> PackedByteArray:
-	var found: Variant = _record(id).get("ro")
-	return found if found is PackedByteArray else PackedByteArray()
-
-func road_cell(id: String) -> Variant:
-	return _record(id).get("rc")
-
-func road_snapshot(id: String) -> Dictionary:
-	var found: Variant = _record(id).get("rs")
-	return found if found is Dictionary else {}
-
 static func open_cell(layout: MapLayout, cell: Vector3i) -> bool:
 	return layout.rooms_at(MapLayout.WORLD, cell).is_empty() and not layout.covered(MapLayout.WORLD, cell) \
 		and is_nan(layout.footprint_level(cell)) and LandRead.cell_land(layout, cell)

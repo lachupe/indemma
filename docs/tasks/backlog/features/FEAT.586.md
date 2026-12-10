@@ -202,3 +202,15 @@ Slice 2b (same branch, lands with 2a):
 - Proof: on a copy of the shipped land, 0 of 536,976 land cells, 0 of 270,043 sea cells and 0 of 3,245 bank sides differ from the old
   GDScript readers; beside() on the no-land and land layouts equal for all 30,035 rooms.
 "A release bake starts no Godot" waits for part c: the face question's inputs (elevation solve, ground records on the land) as pieces.
+
+### Slice (planned, from PERF.62 piece A, 2026-12-10): land outputs as tile pieces: height, classes, sea mask, faces, water, cover
+Bake reshaping schedules it after the edge_land port. The far step (`bake/far_levels.py`, PERF.62) was cleared to read six
+existing land outputs as files until their owners put them as tile-sized pieces (one owner each, keyed by their true inputs,
+read on write). Each owner moved here deletes its rows from `bake/far_levels.py` `FILE_READS` and from the ratchet set
+`CLEARED` in `tests/test_far_levels.py` (`test_the_far_step_reads_no_file_beyond_the_cleared_table`):
+- `height.bin`, `classes.bin`: `tools/world_bake.py`.
+- `sea_mask.bin` and `sea_mask.json`: `bake/sea.py`.
+- `faces.bin`: `bake/face_kinds.py`.
+- `water.bin`: `bake/planes_faces.py`; `water_sheet.bin`: `bake/water_verdict.py`.
+- `cover.bin`: `bake/cover_stage.py`; `surface_mask.bin`: `bake/surface_io.py`.
+- `world.json` (the box and those files' specs) leaves the table last, with the last of them.
