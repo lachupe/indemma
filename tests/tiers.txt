@@ -848,3 +848,4 @@ main_thread_writes_smoke fast
 wall_fade_cone_smoke fast
 ui_sounds_smoke map
 way_kit_places_smoke map
+window_reach_smoke fast

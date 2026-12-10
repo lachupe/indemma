@@ -11,11 +11,18 @@ var buildings := BuildingIndex.new()
 var stand_in_renew: StandInRenew = StandInRenew.new(self)
 var desired: Array[String] = []
 var pending: Array[String] = []
-var radius: int = 8
+var radius: int:
+	get:
+		return _radius_set if _radius_set > 0 else DrawReach.window_cells()
+	set(value):
+		_radius_set = value
+var _radius_set: int = 0
+var _radius_seen: int = 0
 const EYES_REACH: int = 5
 const EYES_REACH_INSIDE: int = 2
 var regime: StringName = ViewRegime.MAP
 var limit: int = 289
+const BESIDE_CELLS: float = 1.5
 const WHOLE_STOREY_MOST: int = 320
 var revision: int = 0
 var current: String = ""
@@ -274,6 +281,7 @@ func refresh(id: String) -> void:
 	var around: String = id
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
+	_radius_seen = radius
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
 	for candidate: String in desired:
@@ -340,8 +348,10 @@ func refresh(id: String) -> void:
 	for candidate: String in desired:
 		if (not views.has(candidate) and not resting_pool.resting.has(candidate)) or _stale.has(candidate):
 			pending.append(candidate)
+	nearest_first()
 	if walking and pending.size() > 1:
 		reach_preload.order_along()
+		beside_first()
 	_filling = pending.size() * 2 > desired.size()
 	_refreshed_frame = Engine.get_process_frames()
 	note_building(switched)
@@ -430,7 +440,36 @@ func _process(delta: float) -> void:
 	edges.sync()
 	budget.close()
 
+func nearest_first() -> void:
+	var rings: Dictionary[String, float] = rings_of(pending)
+	var places: Dictionary[String, int] = {}
+	for index: int in range(pending.size()):
+		places[pending[index]] = index
+	pending.sort_custom(func(a: String, b: String) -> bool:
+		return rings[a] < rings[b] if rings[a] != rings[b] else places[a] < places[b])
+
+func beside_first() -> void:
+	var rings: Dictionary[String, float] = rings_of(pending)
+	var beside: Array[String] = pending.filter(func(room: String) -> bool: return rings[room] <= BESIDE_CELLS)
+	var beyond: Array[String] = pending.filter(func(room: String) -> bool: return rings[room] > BESIDE_CELLS)
+	pending = beside + beyond
+
+func rings_of(rooms: Array[String]) -> Dictionary[String, float]:
+	var layout: MapLayout = catalogue.layout
+	var body: Vector2 = layout.centre_of(current)
+	var rings: Dictionary[String, float] = {}
+	for room: String in rooms:
+		var apart: Vector2 = (layout.centre_of(room) - body).abs()
+		rings[room] = 0.0 if room == current else maxf(apart.x, apart.y)
+	return rings
+
+func follow_reach() -> void:
+	if _radius_set > 0 or catalogue == null or current.is_empty() or radius == _radius_seen:
+		return
+	refresh(current)
+
 func stream(delta: float) -> void:
+	follow_reach()
 	local_spaces.apply_shells()
 	barrier_preload.poll()
 	edges.sync()

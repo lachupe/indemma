@@ -57,9 +57,12 @@ const EYE_DEFAULT: float = 29.0
 const TREE_SHADOW_NEAR: float = 20.0
 ## The name of a tree's shadow twin (tree()).
 const TREE_SHADOW_TWIN: String = "TreeShadow"
-## The mesh level of detail's threshold in pixels (Viewport.mesh_lod_threshold), by the small-prop detail row: the laptop
-## takes coarser levels sooner.
 const LOD_PIXELS: Dictionary[String, float] = {"near": 2.0, "normal": 1.0, "far": 1.0}
+const WINDOW_CELLS: Dictionary[String, int] = {"near": 5, "normal": 8, "far": 8}
+const BAND: Dictionary[String, float] = {"near": 112.0, "normal": 200.0, "far": 240.0}
+const BAND_EYES: Dictionary[String, float] = {"near": 96.0, "normal": 160.0, "far": 240.0}
+const META_REACH_EYES: StringName = &"draw_reach_eyes"
+const META_IN_EYES: StringName = &"draw_reach_in_eyes"
 
 ## The camera's distance to the body that the ranges in GROUP were last set for (eye()): kept on the root viewport, which
 ## is what the camera draws, written by follow() on the main thread only.
@@ -83,6 +86,22 @@ static func casts(size: float) -> bool:
 ## The mesh level of detail's threshold for the detail in force.
 static func lod_pixels(detail: String = "") -> float:
 	return float(LOD_PIXELS[word(detail)])
+
+static func window_cells(detail: String = "") -> int:
+	return int(WINDOW_CELLS[word(detail)])
+
+static func band_reach(detail: String = "", in_eyes: bool = false) -> float:
+	return float((BAND_EYES if in_eyes else BAND)[word(detail)])
+
+static func in_eyes() -> bool:
+	var tree_now := Engine.get_main_loop() as SceneTree
+	return bool(tree_now.root.get_meta(META_IN_EYES, false)) if tree_now != null else false
+
+static func range_of(node: Node) -> float:
+	var reach: float = float(node.get_meta(META_REACH, 0.0))
+	if in_eyes():
+		reach = float(node.get_meta(META_REACH_EYES, reach))
+	return camera_range(reach)
 
 ## A camera range for a reach from the body (0 stays 0: no end).
 static func camera_range(reach: float) -> float:
@@ -113,11 +132,15 @@ static func small(node: GeometryInstance3D, size: float, detail: String = "") ->
 static func within(node: GeometryInstance3D, reach: float, margin: float = MARGIN) -> void:
 	_follow(node, reach, margin, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
 
-## Drawn at any distance its owner draws it (a landmark, a label kept: the dial or the owner decides), following nothing.
+static func band(node: GeometryInstance3D, extent: float, detail: String = "") -> void:
+	node.set_meta(META_REACH_EYES, band_reach(detail, true) + extent)
+	_follow(node, band_reach(detail) + extent, MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
+
 static func no_end(node: GeometryInstance3D) -> void:
 	if node.is_in_group(GROUP):
 		node.remove_from_group(GROUP)
 	node.remove_meta(META_REACH)
+	node.remove_meta(META_REACH_EYES)
 	node.visibility_range_end = 0.0
 
 ## Not decorative: a set distance from the CAMERA (an effect's sparks and smoke, a waterfall's sheet, an exit's word),
@@ -184,21 +207,20 @@ static func tree(node: GeometryInstance3D, mode: String = "") -> void:
 
 # --- Following the zoom ----------------------------------------------------------------------------------------------
 
-## The camera is `distance` from the body now: every range in GROUP set again where it changed by STEP or more since,
-## and the viewport's level-of-detail threshold set by the preset. Called each frame by MapLighting.frame().
-static func follow(tree_now: SceneTree, distance: float) -> void:
+static func follow(tree_now: SceneTree, distance: float, eyes: bool = false) -> void:
 	if tree_now == null:
 		return
 	var threshold: float = lod_pixels()
 	if not is_equal_approx(tree_now.root.mesh_lod_threshold, threshold):
 		tree_now.root.mesh_lod_threshold = threshold
-	if absf(distance - eye()) < STEP:
+	if absf(distance - eye()) < STEP and eyes == in_eyes():
 		return
 	tree_now.root.set_meta(META_EYE, maxf(distance, 0.0))
+	tree_now.root.set_meta(META_IN_EYES, eyes)
 	for node: Node in tree_now.get_nodes_in_group(GROUP):
 		var shown := node as GeometryInstance3D
 		if shown != null:
-			shown.visibility_range_end = camera_range(float(shown.get_meta(META_REACH, 0.0)))
+			shown.visibility_range_end = range_of(shown)
 
 static func _follow(node: GeometryInstance3D, reach: float, margin: float, fade: GeometryInstance3D.VisibilityRangeFadeMode) -> void:
 	if reach <= 0.0:
@@ -206,6 +228,6 @@ static func _follow(node: GeometryInstance3D, reach: float, margin: float, fade:
 		return
 	node.set_meta(META_REACH, reach)
 	node.add_to_group(GROUP)
-	node.visibility_range_end = camera_range(reach)
+	node.visibility_range_end = range_of(node)
 	node.visibility_range_end_margin = margin
 	node.visibility_range_fade_mode = fade

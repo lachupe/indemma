@@ -95,8 +95,11 @@ loaded but unused. Either way the rooms stay flat.
 
 `MapWindow` draws one frame (the world, or the local space the body is in) and one storey range. It holds:
 
-- **The rooms drawn** (`window_rooms()`): every room of the frame whose rectangle meets the square `radius` = 8 cells
-  (128 units) round the body, nearest first. It takes at most `limit` = 289 and never a deathtrap. The storeys run
+- **The rooms drawn** (`window_rooms()`): every room of the frame whose rectangle meets the square `radius` cells round
+  the body: the Graphics preset's row `DrawReach.window_cells()` (PERF.86: 5 cells on the laptop preset and Minimum, 8 on
+  Balanced and Full; a change applies while running, `follow_reach()`). The rooms not yet built wait nearest first by rings
+  from the body (`nearest_first()`), and on a walk the rooms beside the body stay ahead of the rooms along the way
+  (`beside_first()`). It takes at most `limit` = 289 (all storeys drawn together) and never a deathtrap. The storeys run
   from `floor_storey()` up to the body's. In first person the reach is `EYES_REACH` = 5 cells in the open and
   `EYES_REACH_INSIDE` = 2 under a roof or rock. An instance's storey of up to `WHOLE_STOREY_MOST` = 320 rooms is
   built whole (`storey_reach()`).

@@ -67,6 +67,7 @@ var _result: Dictionary = {}
 var _started_ms: int = 0
 var _window_cell := Vector2.ZERO
 var _radius: int = 8
+var _followed: Array = []
 
 func _init() -> void:
 	name = "Horizon"
@@ -91,6 +92,7 @@ func _process(_delta: float) -> void:
 	FrameBudget.end()
 
 func process_frame_work(_delta: float) -> void:
+	follow_reach()
 	if building and WorkerThreadPool.is_task_completed(_task):
 		WorkerThreadPool.wait_for_task_completion(_task)
 		building = false
@@ -220,7 +222,17 @@ func follow(catalogue: MapCatalogue, window: MapWindow, id: String) -> void:
 	if catalogue == null or window == null or not catalogue.rooms.has(id):
 		return
 	var cell: Vector3i = catalogue.coordinate(id)
-	step(cell, BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN, window.origin, window.radius)
+	_followed = [window, cell, BakedRooms.look_sky(catalogue, id) == BakedRooms.OPEN]
+	step(cell, bool(_followed[2]), window.origin, window.radius)
+
+func follow_reach() -> void:
+	if _followed.is_empty():
+		return
+	var window := _followed[0] as MapWindow
+	if window == null or not is_instance_valid(window):
+		_followed.clear()
+	elif window.radius != _radius:
+		step(_followed[1], bool(_followed[2]), window.origin, window.radius)
 
 func step(cell: Vector3i, open_sky: bool, origin: Vector3i, radius: int) -> void:
 	position = Vector3(-origin.x * ROOM, -origin.z * Grid.LEVEL_HEIGHT, origin.y * ROOM)
