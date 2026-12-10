@@ -6,20 +6,91 @@ the modules that check map-bound files; the map-bound check names a file made fr
 # reads: world
 import json
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import preflight  # noqa: E402
-from bake import paths  # noqa: E402
+from bake import keys, map_seed, paths  # noqa: E402
 
 MAP = paths.map_path()
+
+
+def write_lineage_fixture(root, foreign=True):
+    root = Path(root)
+    record = root / keys.LINEAGE_PATH
+    record.parent.mkdir(parents=True, exist_ok=True)
+    anchors = {str(room_id): str(100 + room_id) for room_id in range(10)}
+    paths.write_json(str(record), {"lineage": "fixture", "anchors": anchors})
+    rooms = [map_seed.Room(map_seed.room_key(room_id, str((200 if foreign else 100) + room_id)),
+                           [("id", str(room_id)), ("name", f"Room {room_id}"), ("coord", f"{room_id} 0 0")])
+             for room_id in range(10)]
+    folder = root / "fixture-map"
+    map_seed.write(folder, map_seed.Seed([], rooms, []))
+    return folder
+
+
+def copy_lineage_checker(root):
+    for name in ("bake/__init__.py", "bake/exit_rule.py", "bake/keys.py", "bake/map_seed.py",
+                 "bake/paths.py", "bake/vocab.py", "tools/preflight.py"):
+        dest = Path(root, name)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(Path(ROOT, name), dest)
+    shutil.copytree(Path(ROOT, "data", "vocab"), Path(root, "data", "vocab"), dirs_exist_ok=True)
+
+
+class BakeLineage(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        self.map = write_lineage_fixture(self.root)
+
+    def test_map_bound_refuses_another_lineage_before_checking_layers(self):
+        copy_lineage_checker(self.root)
+        done = subprocess.run([sys.executable, "tools/preflight.py", "map-bound", f"--map={self.map}"],
+                              cwd=self.root, capture_output=True, text=True, timeout=15)
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertIn(f"{keys.LINEAGE_PATH}: the map is of another lineage", done.stdout)
+
+    def test_release_uses_the_selected_map_and_refuses_before_starting(self):
+        copy_lineage_checker(self.root)
+        shutil.copy(Path(ROOT, "bake", "release.sh"), self.root / "bake")
+        (self.root / "map.conf").write_text("MUME_MAP=unused-map\n")
+        (self.root / "tools" / "machine.sh").write_text("SCRATCH=.\n")
+        package_status = self.root / "tools" / "godot_slot.sh"
+        package_status.write_text("echo 'stub package prevents bake'\n")
+        package_status.chmod(0o755)
+        (self.root / "bake" / "far_levels.py").write_text("")
+        env = {key: value for key, value in os.environ.items()
+               if not key.startswith("PF_") and key != "LANDING_QUEUE_HELD"}
+        command = ["bash", "bake/release.sh", "--run", f"--map={self.map}"]
+        done = subprocess.run(command, cwd=self.root, env=env, capture_output=True, text=True, timeout=15)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("the map is of another lineage", done.stderr)
+        self.assertNotIn("stub package prevents bake", done.stderr)
+        write_lineage_fixture(self.root, foreign=False)
+        done = subprocess.run(command, cwd=self.root, env=env, capture_output=True, text=True, timeout=15)
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("stub package prevents bake", done.stderr)
+
+    def test_world_bake_refuses_before_compiling_land_or_writing_the_manifest(self):
+        import world_bake
+
+        with mock.patch.object(keys, "LINEAGE_FILE", self.root / keys.LINEAGE_PATH), \
+                mock.patch.object(world_bake.land_compile, "compile_into", side_effect=AssertionError("started the bake")), \
+                mock.patch.object(world_bake, "write_twins", side_effect=AssertionError("wrote bake outputs")):
+            for mode in ([], ["--from-stage=planes"], ["--manifest-only"]):
+                with self.subTest(mode=mode), self.assertRaisesRegex(SystemExit, "the map is of another lineage"):
+                    world_bake.main([f"--map={self.map}", f"--out={self.root / 'out'}", *mode])
 
 
 class Tier(unittest.TestCase):
