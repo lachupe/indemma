@@ -6,6 +6,7 @@ nothing is T8. Rules on made maps and made stage results, no map state.
     python3 -m unittest tests.test_leaf_seat
 """
 # reads: world
+import collections
 import gzip
 import json
 import os
@@ -396,6 +397,31 @@ class Ratchet(unittest.TestCase):
         rows = way_records.sides(doc)
         unseated = sorted(k for k, r in rows.items() if sp.leaf_row(r) and ((r.get("faces") or {}).get((r.get("leaf") or {}).get("hinge")) or {}).get("wall", "none") == "none")
         self.assertLessEqual(len(unseated), sp.seat_ceiling(), unseated[:10])
+
+
+class FramePieces(unittest.TestCase):
+    """MAPEDIT.1346: the drawn check on the baked pieces (data/world/side_pieces.bin): pieces of a way's frame that stand by nothing (no post,
+    block, rock, step or cobble on the ground, no lintel) stay under tests/frame_pieces_ratchet.json `most.unheld`; the rule itself is
+    tests/test_side_frame.py NothingUnheld on made entrances."""
+
+    STANDING = ("post", "block", "rock", "step", "cobble", "lintel")
+    ROLES = ("frame", "lintel", "mouth")
+
+    def test_unheld_frame_pieces_stay_under_the_ceiling(self):
+        from bake import side_pieces_file
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        path = os.path.join(root, "data", "world", "side_pieces.bin")
+        if not os.path.exists(path):
+            self.skipTest("no side pieces file")
+        head, rec = side_pieces_file.read(path)
+        roles, meshes = [str(r) for r in head["roles"]], [str(m) for m in head["meshes"]]
+        role = rec["role"] & 0x7F
+        framed = np.isin(role, [i for i, r in enumerate(roles) if r in self.ROLES])
+        loose = ~np.isin(rec["mesh"], [i for i, m in enumerate(meshes) if m in self.STANDING])
+        found = collections.Counter(meshes[m] for m in rec["mesh"][framed & loose].tolist())
+        with open(os.path.join(root, "tests", "frame_pieces_ratchet.json")) as handle:
+            most = json.load(handle)["most"]["unheld"]
+        self.assertLessEqual(sum(found.values()), most, dict(found))
 
 
 class Hung(unittest.TestCase):

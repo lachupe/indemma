@@ -161,7 +161,8 @@ def frame_of(etype, family, state, flank=None, kind="", leaf=""):
       posts         field-gate posts (R1, C3), a wall gap's low posts, a stile's
       posts_lintel  a door frame, only in a built wall (BUILT_WALLS)
       arch          the client's arch standing in its course or with R2's flank; arch_open an archway standing free in a hedge, fence or wood
-      recess        a doorway cut into a rock face (D5 answer 5)
+      recess        a doorway in a rock face's course (D5 answer 5): the gap topped at a mouth's height (MOUTH_H) with the leaf in it; no
+                    piece is laid, since a course of rocks has no face a dark recess could be cut into (MAPEDIT.1346: "a flying black square")
     `flush` (a plank door set in a plain wall, side_frames) and `kit_doorway` (a kit's doorway piece, side_kits) are the kit passes'."""
     if state == "secret" or etype in ("secret", "portal", "ford", "cleft"):
         return "none"
@@ -286,8 +287,7 @@ def frame_pieces(sp, g, rng, rec, fam_kind):
         posts(FRAME_POST_H)
         out.append(sp.Piece(g, "lintel", "lintel", uc, v0, w / 2 + 0.5, w / 2 + 0.5, 0.35, g.dir, sp.tint(beam, rng), 0.0, 0.0, fam_kind, LINTEL_LIFT))
         tags.append("frame")
-    elif frame == "recess":                                            # D5 answer 5: an opening cut into the face, never a doorway stuck on it
-        out.append(sp.Piece(g, "recess", "mouth", uc, g.hi - 0.2, w / 2, w / 2, MOUTH_H, g.dir, 0x101010, 0.0, 0.5, fam_kind))
+    elif frame == "recess":
         tags.append("mouth")
     elif et in ("gap",) + FRAMED:
         tags.append("gap")                                             # a plain break in the course; the worn path is painted on the land (a ticket)
