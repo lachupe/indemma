@@ -135,3 +135,10 @@ Godot run 2026-12-10 (one at a time, --jobs=1, on the merge with main 146e2f17b6
 - Passed: scripts_compile, reach_preload, instance_cache, local_spaces_synthetic, architecture, menu, window_reach,
   bank_storey, wall_settle, graphics_settings, frame_budget, side_dial, forest_filler, horizon, discovery, side_draw,
   portal_icons, map_smoke. Still owed: local_spaces_smoke; reruns of filler_dial_smoke and spaces_index_smoke.
+Main's reds, proven at main 98ba11b581 (and 36a48d3383) in a clean worktree, the same checks word for word as on this
+branch: smial_roofs_smoke (44 "has a turf lid: thatch/shingles/slate", "0 models, 44 hills"), upper_storey_town_smoke
+("The surround is the town's ground, not bare land at the wall's height (storey 1)", "22047 ... earth wall top 3.50"),
+spaces_index_smoke ("Room 117697 has its ceiling 5 frames on", "Room 117641 ..."), local_spaces_smoke ("over the shipped
+layers and the fixture: [... res://data/world_overlay.json]", "At 117063, zoom 400 pitch 0.80, (384.0, 746.6667) on
+space:high-in-a-tree picks one of its rooms or of a space nested in it, not 118054"). Passed on the branch after the
+merge: far_ring_smoke, window_reach_smoke, filler_dial_smoke. Owed: the quick gate.
