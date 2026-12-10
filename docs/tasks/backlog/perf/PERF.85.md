@@ -90,6 +90,8 @@ Updated: 2026-12-10
 Commit: branch perf/laptop-reach
 Implemented: DrawReach.band_reach()/band()/in_eyes()/range_of(), follow() takes the eyes flag (MapLighting.frame());
 MapFiller reads the reach there and lays the range on every layer; facts row band.reach
+Renamed by PERF.43 (branch perf/far-ring): band.reach is the facts row far.reach, `band_reach()` is
+`DrawReach.far_reach()`, `DrawReach.band()` is `DrawReach.ring()`; the names above are history.
 Validation: graphics_settings_smoke, window_reach_smoke, scripts_compile_smoke, architecture_smoke passed on the working
 tree 2026-12-10. OWED (the coordinator stopped all Godot runs for the landing package): forest_filler_smoke with its new
 checks, filler_dial_smoke, block_batch_smoke, far_tree_smoke, horizon_smoke; the probe before and after
