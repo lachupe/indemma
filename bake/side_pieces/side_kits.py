@@ -393,12 +393,12 @@ def seat(pieces, ground):
     into the world): its base never over the support (bake/side_pieces/support.py) under its own length, read along its yaw at the footing ring's points as
     the hanging rule reads it; a piece over it is drawn down to it and as much taller (a built floor's land wanders in from its rect, a step
     slopes under a lifted wall). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
-    from bake import side_checks as chk
+    from bake.side_pieces import piece_footing
     ps = [p for key in sorted(pieces) for p in pieces[key] if p.role.startswith("kit_")]
     if not ps:
         return 0
     x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])
-    t = np.array([max(p.wr, p.r) for p in ps])[:, None] * chk.RING_X[None, :]
+    t = np.array([max(p.wr, p.r) for p in ps])[:, None] * piece_footing.RING_X[None, :]
     under = np.asarray(ground.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
     drawn = 0
     for p, low in zip(ps, under):
@@ -574,14 +574,14 @@ def gapped_slots(length, gaps=()):
 
 
 def in_ways(P, g, ps, ground, index):
-    """Whether any of `ps` stands in the way of an exit near side `g` (side_checks.corridor_hits(), verify()'s T3)."""
+    """Whether any of `ps` stands in the way of an exit near side `g` (way_clear.corridor_hits(), verify()'s T3)."""
     return bool(ways_hit(P, g, ps, ground, index))
 
 
 def ways_hit(P, g, ps, ground, index, apart=None):
-    """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (side_checks.corridor_hits(), verify()'s T3), none on
+    """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (way_clear.corridor_hits(), verify()'s T3), none on
     another storey (`apart`: side_small.storey_apart())."""
-    from bake import side_checks as chk
+    from bake.side_pieces import way_clear
     if not ps:
         return []
     x1, y1 = g.xy(g.L, 0.0)
@@ -591,7 +591,7 @@ def ways_hit(P, g, ps, ground, index, apart=None):
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
         if w["key"] == g.key or (apart is not None and apart(w)):
             continue        # the side's own way: its gap and its doorway are laid round it; a way a storey apart crosses nothing here
-        if len(chk.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])):
+        if len(way_clear.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])):
             out.append(w)
     return out
 

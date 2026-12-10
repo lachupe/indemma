@@ -72,6 +72,7 @@ def model_rooms(world, edges):
 
 
 from bake.shared.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: room units a cell)
+from bake.side_pieces import gap_rule
 def drawn_footprint(rects, size):
     """(west, south, east, north) in room units of a building model of `size` (x, y, z) as MapRoof.build_turf_model() stands it over rooms whose
     rectangles are `rects` (in cells): over their union grown by WALL_OUT, scaled alike every way to cover it but no taller than HOUSE_TALLEST
@@ -178,7 +179,7 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None)
     - a side of a room a way-in model stands over: every side but the way the model frames (the room across keeps its course either side
       of the model, FIX.381), and a kit wall whose built face is that room (its outer face is plain: the model shows it);
     - the street's face before a legend home's hill or model house (legend_house_face()).
-    `reach` ({(room, side): covered}, side_pieces.run() from model_spans() and side_checks.holds_cover()): a building model's room's side that
+    `reach` ({(room, side): covered}, side_pieces.run() from model_spans() and hold_proofs.holds_cover()): a building model's room's side that
     is no kit wall is the model's only where the model's drawn footprint covers its line; elsewhere it is laid from its words, nothing over the
     model's spans (decision 9, batch D4b, decided by Fable 2026-11-26: the Private Corral 13235's north, a cell from the
     Dunland round house drawn in the middle of its three rooms, "north is still missing a wall", MAPEDIT.1144/1145); `unreached`, when given, gets
@@ -214,12 +215,12 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None)
 
 
 def model_unseen(world, e, over, rec=None):
-    from bake import side_checks as chk
+    from bake.side_pieces import hold_proofs
     if legend_house_face(e):
         return []
     rooms = world.get("rooms") or {}
     over, faces = over or {}, [r for r in (e.get("a"), e.get("b")) if r]
-    return [r for r in faces if not chk.holder_stands("model", r, over.get(r), air=chk.open_air((rooms.get(r) or {}).get("terrain", "")),
+    return [r for r in faces if not hold_proofs.holder_stands("model", r, over.get(r), air=hold_proofs.open_air((rooms.get(r) or {}).get("terrain", "")),
                                                     beside=any(o in over for o in faces if o != r))]
 
 
@@ -234,12 +235,12 @@ def whole_buildings(inside, building_of):
 
 
 def seen_inside(world, inside, laid):
-    """`inside` with the rooms in the open air (side_checks.open_air(): a ledge under the model's roof) out of the lists of keys `laid`, the
+    """`inside` with the rooms in the open air (hold_proofs.open_air(): a ledge under the model's roof) out of the lists of keys `laid`, the
     walls side_pieces.run() lays for a "model" hold no body in the room sees (B5): those walls are the built room's, never shown round a body
     on the open land beside it (15690's camp walls on 96013 the Ledge, one model over both)."""
-    from bake import side_checks as chk
+    from bake.side_pieces import hold_proofs
     rooms = world.get("rooms") or {}
-    return {k: [r for r in v if not chk.open_air((rooms.get(r) or {}).get("terrain", ""))] if k in laid else v for k, v in inside.items()}
+    return {k: [r for r in v if not hold_proofs.open_air((rooms.get(r) or {}).get("terrain", ""))] if k in laid else v for k, v in inside.items()}
 
 
 def building_of(houses):
@@ -354,7 +355,7 @@ KNOB = "knob"      # the header's `held` reason of a cave way's own face the gam
 
 def mouth_hold(e, laid, knobs, ends, ground, geo):
     """(spans, length) of side `e` held "mouth" (under_mouth()): the spans (u0, u1) of its line a laid mouth's footprint covers (mouth_spans()),
-    the one proof of the hold (side_checks.holds_cover(), T4; FIX.799: 266 lines were held whole on three marks, the rest of the line open);
+    the one proof of the hold (hold_proofs.holds_cover(), T4; FIX.799: 266 lines were held whole on three marks, the rest of the line open);
     None for a way's own face drawn as the knob (`knobs`: no footprint, the game's rock is the way). `geo`: a callable giving the side's Geo;
     a side with none has no frame on the land and nothing could be laid on it: held whole."""
     from bake.planes.mouth_land import SIDES
@@ -545,7 +546,7 @@ def way_unseen(world, e, way):
 
 def untwinned(sides, by_key, over, rooms=None, storeys=None):
     """{key: record} of the twin sides (side_compose's `same_as`: two rooms on one line) whose twin will not stand for their room, each without
-    its `same_as`, laid as its own side, or that room loses its wall (B5, side_checks.holder_stands(): a twin holds a side only standing at the
+    its `same_as`, laid as its own side, or that room loses its wall (B5, hold_proofs.holder_stands(): a twin holds a side only standing at the
     room's floor): the twin is under a model (under_model(): never laid) while their own room is not (Fornost Erain 3857's east, the twin of
     116181's west under the cottage model at 3856), or the twin's rooms stand more than FLOOR_AGREE under their room (below(), `rooms` {id:
     {floor}}: a tower's top 117951 over its inside 117950, whose walls stand at the inside's floor; not a room in the open air, aired(): the
@@ -559,9 +560,9 @@ def untwinned(sides, by_key, over, rooms=None, storeys=None):
 
 
 def aired(rooms, e):
-    """Whether every room of edge `e` is in the open air (side_checks.open_air(); `rooms` {id: {terrain}}): its side is the land's."""
-    from bake import side_checks as chk
-    return all(chk.open_air((rooms.get(r) or {}).get("terrain", "")) for r in rooms_of(e))
+    """Whether every room of edge `e` is in the open air (hold_proofs.open_air(); `rooms` {id: {terrain}}): its side is the land's."""
+    from bake.side_pieces import hold_proofs
+    return all(hold_proofs.open_air((rooms.get(r) or {}).get("terrain", "")) for r in rooms_of(e))
 
 
 def scale_of(world, e):
@@ -729,8 +730,8 @@ def on_own(gv, w, mine):
     the same doorway (two rooms drawn on one rectangle, each with its way there), which the side's own gap and doorway already keep. Only as
     clear as the side's own way keeps it: a lower way (a smaller room's, side_pieces.exit_way()) through that doorway stays in the ways, or a tuft the
     own way lets stand would stand in it (T3)."""
-    from bake import side_checks as chk
-    return any(crosses(gv, w) and abs(gv.uv(w["cx"], w["cy"])[0] - m["u"]) < m["hw"] and w.get("h", chk.CLEAR_H) >= m.get("h", chk.CLEAR_H) for m in mine)
+    from bake.side_pieces import way_clear
+    return any(crosses(gv, w) and abs(gv.uv(w["cx"], w["cy"])[0] - m["u"]) < m["hw"] and w.get("h", way_clear.CLEAR_H) >= m.get("h", way_clear.CLEAR_H) for m in mine)
 
 
 def rooms_of(e):
@@ -743,8 +744,8 @@ def grown(g, gv, w, s):
     """Way (or bridge) `w` near side `g` as seen on its room-unit side `gv`: its middle moved with the side, its width, length and the height a piece
     in it may have over the scale (the real way stays as clear; a small room's way is as clear as a full room's in its own units: side_pieces.exit_way())."""
     x, y = moved(g, gv, (w["cx"], w["cy"]), s)
-    from bake import side_checks as chk
-    return dict(w, cx=x, cy=y, hw=w["hw"] / s, hl=w["hl"] / s, h=w.get("h", chk.CLEAR_H) / s, **({"w": w["w"] / s} if "w" in w else {}))
+    from bake.side_pieces import way_clear
+    return dict(w, cx=x, cy=y, hw=w["hw"] / s, hl=w["hl"] / s, h=w.get("h", way_clear.CLEAR_H) / s, **({"w": w["w"] / s} if "w" in w else {}))
 
 
 def shrink(g, ps, s, z0):
@@ -820,7 +821,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     ps, _ = sw.out_of_water(ps, land)
     if gaps is not None:            # the widest gap left on the room-unit side (side_pieces.open_gaps(): a small room's side measured in its own units)
         gaps[g.key] = left
-    if left >= P.chk.GAP_MOST:      # FIX.496: close_side() counts the land's own unwalkable spans; no exemption for a side the land only half closes
+    if left >= gap_rule.GAP_MOST:      # FIX.496: close_side() counts the land's own unwalkable spans; no exemption for a side the land only half closes
         failures["T8" if "entrance" in rec else "T0"].append((g.key, round(left * s, 2)))
     framing = "entrance" in rec and not sb.under_model(g.key, counts, models)
     if framing and not fr.frame_stands(rv, ps):
@@ -840,13 +841,13 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
 
 
 def land_closed(P, world, e, g, ground):
-    """side_checks.land_closed() along side `g` of edge `e`: the spans the land closes, judged on the room-unit side for a side laid at a room's
+    """gap_rule.land_closed() along side `g` of edge `e`: the spans the land closes, judged on the room-unit side for a side laid at a room's
     scale (as lay() closed it: the land as the room sees it), in `g`'s own units."""
     s = scale_of(world, e)
     if s >= FULL:
-        return P.chk.land_closed(ground, g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5))
+        return gap_rule.land_closed(ground, g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5))
     gv = virtual(P, g, s)
-    return [(a * s, b * s) for a, b in P.chk.land_closed(Scaled(ground, g, gv, s), gv.xy, np.arange(0.25, gv.L, 0.5), np.arange(gv.lo, gv.hi + 0.01, 0.5))]
+    return [(a * s, b * s) for a, b in gap_rule.land_closed(Scaled(ground, g, gv, s), gv.xy, np.arange(0.25, gv.L, 0.5), np.arange(gv.lo, gv.hi + 0.01, 0.5))]
 
 
 def room_units(world, entrances):
@@ -881,14 +882,14 @@ def bridge_box(room, along_x):
     extent across it, as a full room's (BRIDGE_HALF_W of a cell's half), so the room's own sides beside the deck stay out of it as a full room's;
     as long as the room's half extent along and the near half of each bank."""
     from bake.shared.grid import CELL_UNITS as CELL
-    from bake import side_checks as chk
+    from bake.side_pieces import way_clear
     if "rect" not in room:
-        return room["x"] * CELL, room["y"] * CELL, chk.BRIDGE_HALF_W, chk.BRIDGE_HALF_LEN
+        return room["x"] * CELL, room["y"] * CELL, way_clear.BRIDGE_HALF_W, way_clear.BRIDGE_HALF_LEN
     x0, y0, x1, y1 = room["rect"]
     cx, cy = (x0 + x1) / 2.0 * CELL - CELL / 2.0, (y0 + y1) / 2.0 * CELL - CELL / 2.0
     half_x, half_y = (x1 - x0) * CELL / 2.0, (y1 - y0) * CELL / 2.0
     across, along = (half_y, half_x) if along_x else (half_x, half_y)
-    return cx, cy, chk.BRIDGE_HALF_W * across / (CELL / 2.0), along + chk.BRIDGE_HALF_LEN - CELL / 2.0
+    return cx, cy, way_clear.BRIDGE_HALF_W * across / (CELL / 2.0), along + way_clear.BRIDGE_HALF_LEN - CELL / 2.0
 
 
 def deck_along_x(dirs):
@@ -926,7 +927,7 @@ def deck_sides(bridges, edges):
 def deck_spans(bridges, e, g):
     """FIX.799 E4: the spans (u0, u1) along side `e`'s line (Geo `g`) a bridge's deck runs, whose parapet its prop draws (deck_sides(): the
     bridge's held sides): of each bridges_of() deck (not an approach) of the side's rooms that runs along the line, its length either side of
-    its middle. side_checks.holds_cover() proves the hold by them."""
+    its middle. hold_proofs.holds_cover() proves the hold by them."""
     out = []
     for b in bridges:
         if b.get("approach") or str(b["key"]).split(":", 1)[1] not in (str(e.get("a")), str(e.get("b"))):

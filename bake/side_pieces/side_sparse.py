@@ -2,7 +2,7 @@
 
 The user, 2026-11-14 (MAPEDIT.622, 117122 Soggy Brush): "It seems REEDS were added as a side, which is supposed to block the way. The reeds are
 way too sparse for that. Just use the wall". The look rule (decided by Fable, 2026-11-14, amends FIX.496):
-  1. a piece closes only if tall (side_checks.CLOSE_H) and dense: MESHES never close, whatever their height (side_pieces.blocking_spans());
+  1. a piece closes only if tall (gap_rule.CLOSE_H) and dense: MESHES never close, whatever their height (side_pieces.blocking_spans());
   2. a sparse stretch on a side whose main kind closes is laid as the main kind, the growth thinned to dressing at its foot (stretch());
   3. a side whose kind is itself sparse (KINDS) is closed by CLOSER, low wet-brush scrub (SCRUB_H), its growth kept as dressing in front of it and
      thinly behind (lay());
@@ -14,7 +14,7 @@ from __future__ import annotations
 MESHES = ("reed", "tuft", "tree")          # seen and walked through: a reed's stalks, a sedge tuft, a tree's trunk
 KINDS = ("reed_bed", "marsh_pool", "tussock")
 CLOSER = "marsh_scrub"
-SCRUB_H = (1.15, 1.5)        # over side_checks.CLOSE_H, under a built wall: a marsh edge reads as marsh, not a hedge
+SCRUB_H = (1.15, 1.5)        # over gap_rule.CLOSE_H, under a built wall: a marsh edge reads as marsh, not a hedge
 KEEP = 0.5                   # the share of a sparse course's own pieces kept as dressing beside its closing course
 FRONT = 0.6                  # of those, the share in front of the closing line (the rest thinly behind)
 

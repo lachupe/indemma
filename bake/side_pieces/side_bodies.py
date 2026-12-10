@@ -23,6 +23,8 @@ from bake.land import course_heights
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.inputs import sky as room_sky
+from bake.side_pieces import gap_rule
+from bake.side_pieces import walk_step
 
 LAND = ("ridge", "escarpment")      # raised land (surface solve): the pieces are a sparse rock line only, the land closes the side (no T0 filler)
 DRAWN = ("forest", "marsh", "town_wall", "ruin") + LAND
@@ -141,12 +143,12 @@ LAND_CLOSES = 0.5   # the share of a side's length where the land across its ban
 
 def land_closes(sp, g, ground):
     """Whether the raised land closes a ridge or escarpment side from the room: across at least LAND_CLOSES of its length the land in the band is
-    not walkable (a step over side_checks.WALK_STEP, or a cut face). Where it is not (the ridge stands back: room 5345's north side has 22
+    not walkable (a step over walk_step.WALK_STEP, or a cut face). Where it is not (the ridge stands back: room 5345's north side has 22
     units of flat grass before the rise) nothing closes the side, and it is a fine blocker like any other: lay_course of the side's own kind
     (side_compose's `fine`, from its words, closure and terrain: a field's walls or growth, rock only where they call for it), T0."""
     import numpy as np
     us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
-    spans = sp.chk.land_closed(ground, g.xy, us, vs) if len(vs) > 1 and len(us) > 1 else []
+    spans = gap_rule.land_closed(ground, g.xy, us, vs) if len(vs) > 1 and len(us) > 1 else []
     return sum(b - a for a, b in spans) >= LAND_CLOSES * g.L
 
 
@@ -163,18 +165,18 @@ def face_shown(g, ground):
     return bool(np.any(ground.cut_at(X, Y)))
 
 
-FOOT_STEP = 0.5          # the foot line's samples along the side and across its band (side_checks.land_closed()'s grid)
+FOOT_STEP = 0.5          # the foot line's samples along the side and across its band (gap_rule.land_closed()'s grid)
 
 
 def foot_line(sp, g, ground):
     """The foot line of a slope that closes side `g` by its steepness alone (P1.8): at each sample along the side, the v across the band where the
-    land first turns unwalkable from the room (a step over side_checks.WALK_STEP between two samples FOOT_STEP apart: where the rise or the fall
+    land first turns unwalkable from the room (a step over walk_step.WALK_STEP between two samples FOOT_STEP apart: where the rise or the fall
     begins). Returns (us, vs); a sample with no such step takes the middle of the others (the slope stands back there, its foot carries on)."""
     import numpy as np
     us, vs = np.arange(FOOT_STEP / 2.0, g.L, FOOT_STEP), np.arange(g.lo, g.hi + 0.01, FOOT_STEP)
     U, V = np.meshgrid(us, vs, indexing="ij")
     X, Y = g.xy(U, V)
-    steep = np.abs(np.diff(ground.at(X, Y), axis=1)) > sp.chk.WALK_STEP
+    steep = np.abs(np.diff(ground.at(X, Y), axis=1)) > walk_step.WALK_STEP
     found = steep.any(axis=1)
     feet = np.where(found, vs[np.argmax(steep, axis=1)], np.nan)
     return us, np.where(found, feet, float(np.nanmedian(feet)) if found.any() else g.lo)
@@ -374,7 +376,7 @@ def lay(sp, g, rng, e, body, material="stone"):
 
 
 STEP_RISE = 0.24             # a tread's slab height where its flight states no rise (a side_land.json of before the rises)
-STEP_TOP = 0.39              # a tread stone stays under side_checks.CLEAR_H: it is walked on, never in the way (T3)
+STEP_TOP = 0.39              # a tread stone stays under way_clear.CLEAR_H: it is walked on, never in the way (T3)
 STEP_FOOT = 0.15             # a tread's footing radius: on a flight's slope (risers nearly every half unit) a wide foot straddles risers (T1 dropped 650 of 684, trial 5)
 STEP_MODULE = 1.1            # a made tread's module about this wide: the trail-step model is 0.48 as deep as wide, so a tread of modules side by side is
                              # about half a unit deep, a tread's run on a flight (one module the flight wide was 1.6 deep, sank uphill: no stair read, trial 7)

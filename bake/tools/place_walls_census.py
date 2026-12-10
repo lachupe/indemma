@@ -64,7 +64,7 @@ from bake.shared.paths import ROOT
 GAP = 2.0                       # units: a gap this wide in a closing run reads as a way through (a kit wall's module is 4 wide; a door 2)
 OFF_LINE = 3.0                  # units: a piece farther than this from the side's line does not close it
 STEP = 0.25                     # units: the step the side's line is sampled at
-CLOSE_H = 1.0                   # units: the pieces over a spot of the line close it where their heights add up to this (bake/side_checks.py CLOSE_H); a kit's piece always does
+CLOSE_H = 1.0                   # units: the pieces over a spot of the line close it where their heights add up to this (bake/side_pieces/gap_rule.py CLOSE_H); a kit's piece always does
 SIDES = ("north", "east", "south", "west")
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 WRONG = ("kit_gap", "interface", "bare")     # held at 0 by tests/test_place_walls.py
@@ -886,12 +886,12 @@ RECORD_HEIGHT = 0.005       # units: the most a piece's height can move in the r
 
 def way_hits(index, frame, storey, w, lets, decks=None):
     """[Piece]: the pieces of the drawn file standing in corridor `w` of frame `frame`'s `storey` (storey, deck), as side_pieces.verify()'s T3 asks it
-    (bake/side_checks.py corridor_hits() over the pieces of the 3 x 3 cells about the way's middle, its storey's only, not a way's own furniture
+    (bake/side_pieces/way_clear.py corridor_hits() over the pieces of the 3 x 3 cells about the way's middle, its storey's only, not a way's own furniture
     by role (side_pieces.NONBLOCK_ROLES), any base: the file keeps no ground, the stage names the keys it lets stand (`lets`)), the corridor
     narrowed and its clear height raised by what the record's rounding can move (RECORD_REACH, RECORD_HEIGHT): a piece T3 passed never reads
     back in it, one T3 failed always does past the rounding. One rule: the census and T3 give one answer on one file."""
     import numpy as np
-    from bake import side_checks as chk
+    from bake.side_pieces import way_clear
     from bake.side_pieces import side_pieces as sp
     i0, j0 = math.floor(w["cx"] / sp.CELL), math.floor(w["cy"] / sp.CELL)
     box = ((i0 - 1) * sp.CELL, (j0 - 1) * sp.CELL, (i0 + 2) * sp.CELL, (j0 + 2) * sp.CELL)
@@ -900,8 +900,8 @@ def way_hits(index, frame, storey, w, lets, decks=None):
             and p.role not in sp.NONBLOCK_ROLES and p.key not in lets]
     if not cand:
         return []
-    hit = chk.corridor_hits(np.array([p.x for p in cand]), np.array([p.y for p in cand]), np.array([p.d / 2.0 for p in cand]), np.array([p.h for p in cand]),
-                            np.array([p.z for p in cand]), chk.ANY_GROUND, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"] - RECORD_REACH, w["hl"] - RECORD_REACH,
+    hit = way_clear.corridor_hits(np.array([p.x for p in cand]), np.array([p.y for p in cand]), np.array([p.d / 2.0 for p in cand]), np.array([p.h for p in cand]),
+                            np.array([p.z for p in cand]), way_clear.ANY_GROUND, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"] - RECORD_REACH, w["hl"] - RECORD_REACH,
                             w["h"] + RECORD_HEIGHT)
     return [cand[i] for i in hit]
 

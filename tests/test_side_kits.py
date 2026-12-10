@@ -544,8 +544,8 @@ class InAWay(unittest.TestCase):
         return sk.lay(sp, self.g, self.rec, self.ground, index)
 
     def hits(self, ps, w):
-        from bake import side_checks as chk
-        return chk.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], self.ground.at, w["cx"], w["cy"],
+        from bake.side_pieces import way_clear
+        return way_clear.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], self.ground.at, w["cx"], w["cy"],
                                  w["ax"], w["ay"], w["hw"], w["hl"])
 
     def test_a_side_with_no_exit_stands_whole_under_another_rooms_way(self):

@@ -543,7 +543,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
     """The ring's pieces of one side of the outline (`row`: plan()'s) on side frame `g`. `ends`: ends_of()'s
     pair; `ways`: the corridors near (side_pieces.corridors_near()); `chain`: the gate's room and the rooms inward along its way, `roofs` the
     roofed rooms (a gatehouse keeps clear of the eaves of the room behind it)."""
-    from bake import side_checks as chk
+    from bake.side_pieces import way_clear
     import numpy as np
     register()
     k = P.sm.scale_of(world, e)
@@ -564,9 +564,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
             # ring's gate is its course with the way's gap (clear() keeps the way's corridor), and that gap is the way's opening (course_cut());
             # it laid nothing before (Bree's west gate 117094, 1919's fence), so the leaf stood in nothing. place_rings() takes it only where
             # the city holds the key (nobody else lays it).
-            from bake import side_checks as chk
             own = [w for w in ways if w.get("key") == e["key"]]
-            wide = max(float(own[0].get("w") or 0.0) if own else 0.0, chk.CLEAR_WAY * k)
+            wide = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             row["cut"] = course_cut(ps, wide)
         return ps
     reach = [OUT if t > 0 else min(OUT - MODULE[PALISADE if kind == PALISADE else STONE][3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
@@ -584,7 +583,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
             # left the way's run bare (T8) once the side's own course stood down under the ring (Fornost 102572 N, 3851 W, 108503 E)
             # (the clear way at least, and the reach a module's overlap (MODULE_OVERLAP) and a hand take past its slot, each side: the flanks
             # stand clear of the way's corridor, T3, and run to its frame, T8)
-            way = max(float(own[0].get("w") or 0.0) if own else 0.0, chk.CLEAR_WAY * k)
+            way = max(float(own[0].get("w") or 0.0) if own else 0.0, way_clear.CLEAR_WAY * k)
             wide = min(wide, way + 2.0 * (SLOT * k * (MODULE_OVERLAP - 1.0) / 2.0 + GATE_EDGE * k))
         room = not gate_model and kind in (STONE, RUINED) and not row["ruined"] and not row.get("into") and not row.get("no_tower") \
             and bool(GATEHOUSE_KEPT & ({row["room"]} | set(chain)))       # FIX.540, the user 2026-11-17: the gatehouse only where it works (Tharbad north)      # a way into a place entered apart: the gap alone, no gatehouse (FIX.541)
@@ -726,12 +725,12 @@ def clear(pieces, ways, ground):
     """`pieces` without those that stand in a way's corridor (verify()'s T3; a gate's own piece is the way's), each way at its own clear height:
     a bridge's deck and approaches at BRIDGE_CLEAR_H (T9, side_pieces.bridges_of()), as side_pieces.clear_ways() and verify() read them. Before
     2026-12-05 every way was cleared at CLEAR_H, so a course's tuft stood on a bridge's approach (bridge:2434, the FIX.922 slice 5 trial)."""
-    from bake import side_checks as chk
+    from bake.side_pieces import way_clear
     import numpy as np
     keep = []
     for p in pieces:                                              # a way's corridor stays clear (verify()'s T3): the side's own gate's, another room's
-        hit = p.role != "kit_door" and any(len(chk.corridor_hits(np.array([p.x]), np.array([p.y]), np.array([p.wr]), np.array([p.h]), np.array([p.z]), ground.at,
-                                                                  w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], w.get("h", chk.CLEAR_H))) for w in ways)
+        hit = p.role != "kit_door" and any(len(way_clear.corridor_hits(np.array([p.x]), np.array([p.y]), np.array([p.wr]), np.array([p.h]), np.array([p.z]), ground.at,
+                                                                  w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], w.get("h", way_clear.CLEAR_H))) for w in ways)
         if not hit:
             keep.append(p)
     return keep

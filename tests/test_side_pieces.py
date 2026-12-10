@@ -13,7 +13,9 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
-from bake import side_checks as chk
+from bake.side_pieces import piece_footing
+from bake.side_pieces import gap_rule
+from bake.side_pieces import way_clear
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frame as sf
 from bake.side_pieces import side_pieces as sp
@@ -128,7 +130,7 @@ class Lip(unittest.TestCase):
     def test_crags_touch_or_overlap_into_one_broken_lip_unevenly(self):
         result = self.lay(flat_ground(13.0))
         ps = sorted((p for k, v in result["pieces"].items() if k.startswith("lip:") for p in v), key=lambda p: p.x)
-        free = chk.gaps([(p.x - p.wr, p.x + p.wr) for p in ps], ps[0].x, ps[-1].x)
+        free = gap_rule.gaps([(p.x - p.wr, p.x + p.wr) for p in ps], ps[0].x, ps[-1].x)
         self.assertLess(sum(b - a for a, b in free), 0.25 * (ps[-1].x - ps[0].x), "the crags cover most of the lip")
         steps = [round(b.x - a.x, 1) for a, b in zip(ps, ps[1:])]
         self.assertGreater(len(set(steps)), len(steps) // 2, "no even spacing")
@@ -185,20 +187,20 @@ class CanyonDress(unittest.TestCase):
 
 class Gaps(unittest.TestCase):
     def test_a_gap_is_what_no_piece_covers(self):
-        free = chk.gaps([(0.0, 3.0), (3.5, 8.0)], 0.0, 10.0)
+        free = gap_rule.gaps([(0.0, 3.0), (3.5, 8.0)], 0.0, 10.0)
         self.assertEqual([(round(a, 2), round(b, 2)) for a, b in free], [(3.0, 3.5), (8.0, 10.0)])
 
     def test_the_land_and_an_exit_close_or_exempt_a_span(self):
-        self.assertEqual(chk.gaps([], 0.0, 4.0, closed_by_land=[(0.0, 4.0)]), [])
-        self.assertEqual(chk.gaps([(0.0, 1.0)], 0.0, 4.0, exempt=[(1.0, 4.0)]), [])
+        self.assertEqual(gap_rule.gaps([], 0.0, 4.0, closed_by_land=[(0.0, 4.0)]), [])
+        self.assertEqual(gap_rule.gaps([(0.0, 1.0)], 0.0, 4.0, exempt=[(1.0, 4.0)]), [])
 
     def test_a_band_too_steep_along_the_side_is_closed_by_the_land(self):
         us, vs = np.arange(0.25, 10.0, 0.5), np.arange(-1.5, 1.51, 0.5)
         steep = land(lambda X, Y: np.maximum(0.0, 4.0 - X) * 5.0)            # a cliff's end running into the side, flat from u 4 on
-        (a, b), = chk.land_closed(steep, lambda U, V: (U, V), us, vs)
+        (a, b), = gap_rule.land_closed(steep, lambda U, V: (U, V), us, vs)
         self.assertTrue(a <= 0.0 and 4.0 <= b <= 6.0, (a, b))
         gentle = land(lambda X, Y: X * 0.8)                                  # a slope one may walk (0.4 per 0.5): the land does not close it
-        self.assertEqual(chk.land_closed(gentle, lambda U, V: (U, V), us, vs), [])
+        self.assertEqual(gap_rule.land_closed(gentle, lambda U, V: (U, V), us, vs), [])
 
 
 class FillerInsideItsGap(unittest.TestCase):
@@ -248,10 +250,10 @@ class Closed(unittest.TestCase):
             self.assertEqual(result["failures"]["T0"], [], terrain)
             for key, g in result["geos"].items():
                 ps = result["pieces"][key]
-                self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(ps), 0.0, g.L)), chk.GAP_MOST, (terrain, key))
+                self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(ps), 0.0, g.L)), gap_rule.GAP_MOST, (terrain, key))
 
     def test_a_scree_course_closes_crest_to_crest(self):
-        """A heap of scree closes over its crest only (side_checks.HEAP_CREST): its pieces overlap so no gap a body could pass lies between
+        """A heap of scree closes over its crest only (gap_rule.HEAP_CREST): its pieces overlap so no gap a body could pass lies between
         their crests, not just between their feet (the user, five times: ridge sides of scree read walkable)."""
         rooms, edges = border("HILLS", "", 4)
         world = pw.make_world(rooms)
@@ -263,10 +265,10 @@ class Closed(unittest.TestCase):
         for key, g in result["geos"].items():
             heaps = [p for p in result["pieces"][key] if p.mesh == "scree" and sp.closes(p)]
             self.assertTrue(heaps, key)
-            crests = [(p.u - p.wr * chk.HEAP_CREST["scree"], p.u + p.wr * chk.HEAP_CREST["scree"]) for p in heaps]
+            crests = [(p.u - p.wr * gap_rule.HEAP_CREST["scree"], p.u + p.wr * gap_rule.HEAP_CREST["scree"]) for p in heaps]
             others = [(p.u - p.ar, p.u + p.ar) for p in result["pieces"][key] if p.mesh != "scree" and sp.closes(p)]
-            self.assertLess(chk.widest(chk.gaps(crests + others, 0.0, g.L)), chk.GAP_MOST, key)
-            self.assertTrue(all(p.ar <= p.wr * chk.HEAP_CREST["scree"] + 1e-9 for p in heaps), key)
+            self.assertLess(gap_rule.widest(gap_rule.gaps(crests + others, 0.0, g.L)), gap_rule.GAP_MOST, key)
+            self.assertTrue(all(p.ar <= p.wr * gap_rule.HEAP_CREST["scree"] + 1e-9 for p in heaps), key)
 
     def test_t0_a_gap_in_the_course_gets_a_filler_cluster(self):
         rooms, edges = border()
@@ -283,7 +285,7 @@ class Closed(unittest.TestCase):
         counts = __import__("collections").Counter()
         out, left = sp.close_side(g, rng, "bramble", ps, ground, [], counts)
         self.assertGreater(counts["filler_clusters"], 0)
-        self.assertLess(left, chk.GAP_MOST)
+        self.assertLess(left, gap_rule.GAP_MOST)
 
     def test_t0_leaves_the_gap_of_a_plates_entrance_and_of_a_secrets_shown_leaf(self):
         # batch D4 (FIX.597): a plate's entrance the bake lays and a secret whose leaf shows (FIX.512, `whole` false) are ways like any
@@ -316,7 +318,7 @@ class Closed(unittest.TestCase):
         wall = land(lambda X, Y: np.where(np.abs(Y - 8.0) < 2.0, 10.0 + 6.0 * (np.abs(Y - 8.0) < 1.0), 10.0))
         free = sp.side_gaps(g, [], wall, [])
         flat = sp.side_gaps(g, [], flat_ground(), [])
-        self.assertLessEqual(chk.widest(free), chk.widest(flat))
+        self.assertLessEqual(gap_rule.widest(free), gap_rule.widest(flat))
 
     def test_two_closed_sides_meeting_at_a_corner_are_one_course_round_it(self):
         # FIX.549: the corner check terrain_smoke ran on the game's own bands (gone since the bake draws every side): a room's two stated
@@ -397,25 +399,25 @@ class Footing(unittest.TestCase):
         ground = sloped(0.3)
         world, doc, result = pieces_of(rooms, edges, ground)
         keys, ps, c = sp.flat(result)
-        px = c["x"][:, None] + c["r"][:, None] * chk.RING_X[None, :]
-        py = c["y"][:, None] + c["r"][:, None] * chk.RING_Y[None, :]
+        px = c["x"][:, None] + c["r"][:, None] * piece_footing.RING_X[None, :]
+        py = c["y"][:, None] + c["r"][:, None] * piece_footing.RING_Y[None, :]
         d = c["z"][:, None] - ground.at(px, py)
         plain = c["lift"] <= 0
-        self.assertLessEqual(float(d[plain].max()), chk.FLOAT + 1e-6)
+        self.assertLessEqual(float(d[plain].max()), piece_footing.FLOAT + 1e-6)
         heroes = c["hero"] & plain
         if heroes.any():
-            self.assertTrue(((ground.at(c["x"], c["y"]) - c["z"])[heroes] >= chk.HERO_BURY * c["h"][heroes] - 1e-6).all())
+            self.assertTrue(((ground.at(c["x"], c["y"]) - c["z"])[heroes] >= piece_footing.HERO_BURY * c["h"][heroes] - 1e-6).all())
 
     def test_t1_a_piece_the_ground_cannot_carry_is_shrunk_or_dropped(self):
         cliff = land(lambda X, Y: np.where(X > 20.0, 40.0, 10.0))
-        z, r, h, ok = chk.footing(cliff, np.array([20.0, 40.0]), np.array([0.0, 0.0]), np.array([2.0, 2.0]), np.array([1.0, 1.0]), np.array([0.2, 0.2]),
+        z, r, h, ok = piece_footing.footing(cliff, np.array([20.0, 40.0]), np.array([0.0, 0.0]), np.array([2.0, 2.0]), np.array([1.0, 1.0]), np.array([0.2, 0.2]),
                                   np.array([0.3, 0.3]), np.zeros(2))
         self.assertFalse(ok[0])
         self.assertTrue(ok[1])
 
     def test_t1_the_check_catches_a_floating_piece(self):
         g = flat_ground()
-        off, hero, hang = chk.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([11.0]), np.array([1.0]), np.array([1.0]), np.array([0.5]),
+        off, hero, hang = piece_footing.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([11.0]), np.array([1.0]), np.array([1.0]), np.array([0.5]),
                                             np.array([False]), np.zeros(1))
         self.assertEqual(list(off), [0])
 
@@ -425,8 +427,8 @@ class Footing(unittest.TestCase):
         # same piece at a floor's number 3 over the land hangs, and the check says so.
         g = flat_ground(1.0)
         args = (np.array([1.0]), np.array([0.5]), np.array([False]), np.zeros(1))
-        self.assertEqual(list(chk.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([1.0]), np.array([1.0]), *args)[0]), [], "on the land it stands")
-        self.assertEqual(list(chk.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([4.0]), np.array([1.0]), *args)[0]), [0], "at a floor's number over the land it hangs 3 up")
+        self.assertEqual(list(piece_footing.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([1.0]), np.array([1.0]), *args)[0]), [], "on the land it stands")
+        self.assertEqual(list(piece_footing.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([4.0]), np.array([1.0]), *args)[0]), [0], "at a floor's number over the land it hangs 3 up")
 
 
 class Canopy(unittest.TestCase):
@@ -508,14 +510,14 @@ class Exits(unittest.TestCase):
         world, doc, result = self.setup("gate")
         way = result["ways"]["a:east|b:west"]
         keys, ps, c = sp.flat(result)
-        hits = chk.corridor_hits(c["x"], c["y"], c["r"], c["h"], c["z"], flat_ground().at, way["cx"], way["cy"], way["ax"], way["ay"], way["hw"], way["hl"])
+        hits = way_clear.corridor_hits(c["x"], c["y"], c["r"], c["h"], c["z"], flat_ground().at, way["cx"], way["cy"], way["ax"], way["ay"], way["hw"], way["hl"])
         self.assertEqual([ps[i].role for i in hits if ps[i].lift <= 0 and ps[i].role not in sp.NONBLOCK_ROLES], [])
 
     def test_t3_the_check_sees_a_piece_in_the_way(self):
-        hit = chk.corridor_hits(np.array([0.5]), np.array([0.0]), np.array([0.6]), np.array([1.0]), np.array([10.0]), flat_ground().at, 0.0, 0.0, 0.0, 1.0,
+        hit = way_clear.corridor_hits(np.array([0.5]), np.array([0.0]), np.array([0.6]), np.array([1.0]), np.array([10.0]), flat_ground().at, 0.0, 0.0, 0.0, 1.0,
                                 1.3, 4.0)
         self.assertEqual(list(hit), [0])
-        lintel = chk.corridor_hits(np.array([0.0]), np.array([0.0]), np.array([0.6]), np.array([0.3]), np.array([12.4]), flat_ground().at, 0.0, 0.0, 0.0, 1.0,
+        lintel = way_clear.corridor_hits(np.array([0.0]), np.array([0.0]), np.array([0.6]), np.array([0.3]), np.array([12.4]), flat_ground().at, 0.0, 0.0, 0.0, 1.0,
                                    1.3, 4.0)
         self.assertEqual(list(lintel), [])
 
@@ -587,8 +589,8 @@ class Exits(unittest.TestCase):
         g = result["geos"]["a:east|b:west"]
         uc, w = sp.entrance_gap(g, doc["sides"]["a:east|b:west"])
         spans = sp.blocking_spans([p for p in result["pieces"]["a:east|b:west"] if p.role != "frame"])
-        self.assertLess(chk.widest(chk.gaps(spans, max(0.0, uc - w / 2 - 3.0), uc - w / 2)), chk.GAP_MOST)
-        self.assertLess(chk.widest(chk.gaps(spans, uc + w / 2, min(g.L, uc + w / 2 + 3.0))), chk.GAP_MOST)
+        self.assertLess(gap_rule.widest(gap_rule.gaps(spans, max(0.0, uc - w / 2 - 3.0), uc - w / 2)), gap_rule.GAP_MOST)
+        self.assertLess(gap_rule.widest(gap_rule.gaps(spans, uc + w / 2, min(g.L, uc + w / 2 + 3.0))), gap_rule.GAP_MOST)
 
     def test_a_secret_keeps_its_way(self):
         rooms = {"a": room(0, 0), "b": room(1, 0)}
@@ -721,7 +723,7 @@ class FillerBesideAWay(unittest.TestCase):
     def test_a_filler_moves_out_of_a_bridges_approach(self):
         g = side_geo(16.0)
         ground = flat_ground()
-        way = {"key": "bridge:x", "cx": 8.0, "cy": 9.2, "ax": 1.0, "ay": 0.0, "hw": chk.BRIDGE_HALF_W, "hl": chk.BRIDGE_HALF_LEN, "h": chk.BRIDGE_CLEAR_H,
+        way = {"key": "bridge:x", "cx": 8.0, "cy": 9.2, "ax": 1.0, "ay": 0.0, "hw": way_clear.BRIDGE_HALF_W, "hl": way_clear.BRIDGE_HALF_LEN, "h": way_clear.BRIDGE_CLEAR_H,
                "bridge": True}
         p = sp.make(g, random.Random(1), "bramble", "filler", 8.0, 3.0, 2.0)
         self.assertTrue(sp.clear_ways([p], [way], ground)[1])          # on its course it stands in the approach
@@ -874,7 +876,7 @@ class UserRemarks(unittest.TestCase):
             for p in ps:
                 dx, dy = p.x - ways[0]["cx"], p.y - ways[0]["cy"]
                 if abs(dx) < ways[0]["hl"] + p.wr and abs(dy) < ways[0]["hw"] + p.wr - 0.05 and p.role not in sp.NONBLOCK_ROLES:
-                    self.assertLessEqual(p.h, chk.BRIDGE_CLEAR_H + 1e-9)
+                    self.assertLessEqual(p.h, way_clear.BRIDGE_CLEAR_H + 1e-9)
         # the check sees a piece the way should not hold
         with ditched():
             world, doc, blocked = pieces_of(rooms, edges, flat_ground())
@@ -964,7 +966,7 @@ class HandRapids(unittest.TestCase):
             if key != "g1:north|":
                 self.assertTrue(all(p.mesh in sw.WATER_OK_MESHES or p.role == "ford" for p in ps), key)
         g = result["geos"]["g1:north|"]       # the whole side, the water too (it closes nothing to the eye): no gap a body could swim through
-        self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(rocks), 0.0, g.L)), chk.GAP_MOST)
+        self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(rocks), 0.0, g.L)), gap_rule.GAP_MOST)
         self.assertTrue(all(p.h >= sw.RAPIDS_LEAST for p in rocks if p.kind == "rapids"))
         self.assertTrue(all(p.wr >= sw.RAPIDS_WIDE / 2.0 - 1e-9 for p in rocks if p.kind == "rapids"))      # no thin spire (5443, 4b17's pictures)
 
@@ -1114,9 +1116,9 @@ class SecondLook(unittest.TestCase):
         self.assertEqual({k.split(":")[0] for k in near}, {"f0"})      # f1's north and south sides meet the miniature's cell at a corner only (FIX.437)
 
     def test_a_bridge_approach_is_wide_and_long(self):
-        self.assertGreaterEqual(chk.BRIDGE_HALF_LEN, 16.0)         # the whole bridge room and the near half of each bank room
-        self.assertGreaterEqual(chk.BRIDGE_HALF_W, 6.0)
-        self.assertLessEqual(chk.BRIDGE_CLEAR_H, 0.1)              # no block or boulder, however low, on the way
+        self.assertGreaterEqual(way_clear.BRIDGE_HALF_LEN, 16.0)         # the whole bridge room and the near half of each bank room
+        self.assertGreaterEqual(way_clear.BRIDGE_HALF_W, 6.0)
+        self.assertLessEqual(way_clear.BRIDGE_CLEAR_H, 0.1)              # no block or boulder, however low, on the way
 
     def test_t9_no_piece_stands_in_water(self):
         rooms, edges = border("FIELD", "", 6)
@@ -1153,7 +1155,7 @@ class SecondLook(unittest.TestCase):
         for seed in range(6):
             ps = sp.lay_course(g, random.Random(seed), "drystone_wall", 0.0, 64.0)
             self.assertEqual({p.mesh for p in ps}, {"block"})                       # stones, never a boulder or a heap
-            self.assertEqual(chk.widest(chk.gaps(sp.blocking_spans(ps), 0.0, 64.0)), 0.0)    # T0: the base course shuts the line alone
+            self.assertEqual(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(ps), 0.0, 64.0)), 0.0)    # T0: the base course shuts the line alone
             for p in ps:
                 self.assertLessEqual(2 * p.wr, 1.0)                                # never a block
                 self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1)                   # one line, a stone's face a hair off it
@@ -1162,8 +1164,8 @@ class SecondLook(unittest.TestCase):
             meshes = {p.mesh for p in ps}
             self.assertEqual(meshes - {"block", "rubble", "ruin_run", "ruin_breach"}, set())          # a ruin's standing stretches are models (FEAT.318)
             self.assertIn("rubble", meshes)
-            stubs = [p for p in ps if p.mesh == "block" and p.h < chk.WALL_H]
-            self.assertTrue(stubs or any(p.h >= chk.WALL_H for p in ps))                  # broken stretches are low stones among the standing ones
+            stubs = [p for p in ps if p.mesh == "block" and p.h < way_clear.WALL_H]
+            self.assertTrue(stubs or any(p.h >= way_clear.WALL_H for p in ps))                  # broken stretches are low stones among the standing ones
 
     def stacked(self, kind, seed, length=64.0):
         g = side_geo()
@@ -1203,7 +1205,7 @@ class SecondLook(unittest.TestCase):
             for p in fallen:
                 self.assertGreaterEqual(abs(g.uv(p.x, p.y)[1]), 0.4)                 # beside the run, on the ground
                 self.assertLess(p.h, 0.3)
-            gaps = chk.gaps([(p.u - p.ar, p.u + p.ar) for p in base if p.mesh == "block" and p.h >= chk.WALL_H], 0.0, 96.0)
+            gaps = gap_rule.gaps([(p.u - p.ar, p.u + p.ar) for p in base if p.mesh == "block" and p.h >= way_clear.WALL_H], 0.0, 96.0)
             self.assertTrue(gaps, seed)                                              # the run is broken: stubs, heaps and missing stones
 
     def test_fix396_the_stones_are_seeded_and_stable(self):
@@ -1312,12 +1314,12 @@ class CoarseBodies(unittest.TestCase):
             norths = [e["key"] for e in edges if e.get("coarse")]
             self.assertTrue(norths)
             for key in norths:
-                self.assertLess(result["open_gaps"][key], chk.GAP_MOST, (body, key))
+                self.assertLess(result["open_gaps"][key], gap_rule.GAP_MOST, (body, key))
                 g = result["geos"][key]
-                self.assertTrue(any(p.u > 0.65 * g.L and p.h + p.cap >= chk.CLOSE_H for p in result["pieces"][key]), (body, key))   # on the flat part
+                self.assertTrue(any(p.u > 0.65 * g.L and p.h + p.cap >= gap_rule.CLOSE_H for p in result["pieces"][key]), (body, key))   # on the flat part
 
     def test_fix496_no_closed_side_is_closed_by_knee_high_pieces_alone(self):
-        """FIX.496: a closed side is closed by what stands at least side_checks.CLOSE_H tall (a wall's stone with its courses), or by the land; a
+        """FIX.496: a closed side is closed by what stands at least gap_rule.CLOSE_H tall (a wall's stone with its courses), or by the land; a
         line of scree, a bank's or a ditch's low mounds and a ruin's low rubble alone read as a way through (MAPEDIT.630, 636, 656). Every closed
         side with no exit, whatever its words, ends with no gap of GAP_MOST where nothing CLOSE_H tall stands (open_gaps())."""
         for text in ("Loose scree lies along the north.", "A low grassy bank runs along the north.", "A muddy ditch runs to the north.",
@@ -1328,7 +1330,7 @@ class CoarseBodies(unittest.TestCase):
             self.assertEqual(result["failures"]["T0"], [], text)
             self.assertTrue(result["open_gaps"], text)
             for key, gap in result["open_gaps"].items():
-                self.assertLess(gap, chk.GAP_MOST, (text, key))
+                self.assertLess(gap, gap_rule.GAP_MOST, (text, key))
 
     def test_a_wall_run_is_straight_continuous_and_keeps_its_gate_open(self):
         (world, doc, result), edges = self.chain("town_wall", gate=True, text="A solid stone wall runs along the north side. Masonry battlements.")
@@ -1348,7 +1350,7 @@ class CoarseBodies(unittest.TestCase):
             self.assertEqual({p.role for p in ps} - set(("core", "hero", "filler")), set())    # roles the client draws as a closed course
         gate = result["ways"]["g2:north|up:south"]
         keys_, ps, c = sp.flat(result)
-        near = [p for p in ps if abs(p.x - gate["cx"]) < 1.0 and abs(p.y - gate["cy"]) < gate["hl"] and p.h > chk.CLEAR_H and p.role not in sp.NONBLOCK_ROLES]
+        near = [p for p in ps if abs(p.x - gate["cx"]) < 1.0 and abs(p.y - gate["cy"]) < gate["hl"] and p.h > way_clear.CLEAR_H and p.role not in sp.NONBLOCK_ROLES]
         self.assertEqual(near, [])
         self.assertNotIn("g2:north|up:south", result["bodies"])                     # the gate's side keeps its own gate composition
 
@@ -1382,8 +1384,8 @@ class CoarseBodies(unittest.TestCase):
                 for key in self.drawn(result, "town_wall"):
                     g = result["geos"][key]
                     ps = result["pieces"][key]
-                    self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(ps), 0.0, g.L, chk.land_closed(
-                        ground, g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)))), chk.GAP_MOST, (material, key))
+                    self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(ps), 0.0, g.L, gap_rule.land_closed(
+                        ground, g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)))), gap_rule.GAP_MOST, (material, key))
                     top = max(p.h for p in ps)
                     self.assertGreater(top, {"stone": 2.5, "palisade": 2.0, "hedge": 1.8}[material])
 
@@ -1420,7 +1422,7 @@ class CoarseBodies(unittest.TestCase):
         self.assertEqual(result["failures"]["T0"], [])
         for k in keys:
             g = result["geos"][k]
-            self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(result["pieces"][k]), 0.0, g.L)), chk.GAP_MOST, k)
+            self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(result["pieces"][k]), 0.0, g.L)), gap_rule.GAP_MOST, k)
 
     def test_a_marsh_is_reeds_and_low_tussocks(self):
         (world, doc, result), edges = self.chain("marsh")
@@ -1435,8 +1437,8 @@ class CoarseBodies(unittest.TestCase):
             self.assertEqual(result["failures"]["T1"], [], body)
             for key in self.drawn(result, body):
                 g = result["geos"][key]
-                self.assertLess(chk.widest(chk.gaps(sp.blocking_spans(result["pieces"][key]), 0.0, g.L, chk.land_closed(
-                    sloped(0.3), g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)))), chk.GAP_MOST, (body, key))
+                self.assertLess(gap_rule.widest(gap_rule.gaps(sp.blocking_spans(result["pieces"][key]), 0.0, g.L, gap_rule.land_closed(
+                    sloped(0.3), g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)))), gap_rule.GAP_MOST, (body, key))
 
     def test_the_file_marks_the_drawn_coarse_bodies(self):
         import json
@@ -1454,8 +1456,8 @@ class CoarseBodies(unittest.TestCase):
         self.assertEqual(set(result["bodies"].values()), {"town_wall:palisade"})          # no words: wood
 
     def test_a_bridge_way_over_a_coarse_side_stays_clear(self):
-        bridge = {"key": "bridge:x", "cx": 40.0, "cy": 8.0, "ax": 0.0, "ay": 1.0, "hw": chk.BRIDGE_HALF_W, "hl": chk.BRIDGE_HALF_LEN, "h": chk.BRIDGE_CLEAR_H,
-                  "bridge": True, "u": 0.0, "w": 2 * chk.BRIDGE_HALF_W}
+        bridge = {"key": "bridge:x", "cx": 40.0, "cy": 8.0, "ax": 0.0, "ay": 1.0, "hw": way_clear.BRIDGE_HALF_W, "hl": way_clear.BRIDGE_HALF_LEN, "h": way_clear.BRIDGE_CLEAR_H,
+                  "bridge": True, "u": 0.0, "w": 2 * way_clear.BRIDGE_HALF_W}
         rooms = {"g%d" % x: room(x, 0) for x in range(6)}
         edges = [dict(closed("g%d" % x, "north"), coarse="forest:1") for x in range(6)]
         world, doc, result = pieces_of(rooms, edges, flat_ground(), [bridge])
@@ -1524,7 +1526,7 @@ class ClientDrawsEveryMesh(unittest.TestCase):
 
 class Listed(unittest.TestCase):
     """FEAT.67 S4 K2: a composed side whose pieces all fall is listed by what shows it (the land, a twin's pieces, a town wall) or named
-    (`why`), never dropped silently (side_checks.listing())."""
+    (`why`), never dropped silently (side_listing.listing())."""
 
     def test_k2_a_twin_side_shows_its_twins_pieces_but_not_a_tree_rooms(self):
         rooms = {"a": room(0, 0), "t": room(0, 0)}               # two rooms on one cell: one line, one composition
@@ -1669,7 +1671,7 @@ class FallenFences(unittest.TestCase):
         for seed in range(5):
             ps = self.course("ruined", seed)
             self.assertIn("fence_fallen", {p.mesh for p in ps})
-            widest = lambda made: chk.widest(chk.gaps(sp.blocking_spans(made), 0.0, 64.0))
+            widest = lambda made: gap_rule.widest(gap_rule.gaps(sp.blocking_spans(made), 0.0, 64.0))
             self.assertLessEqual(widest(ps), widest(self.course("kept", seed)) + 1e-9)      # no wider a gap than the standing fence left
 
     def test_a_kept_rooms_fence_has_none_fallen(self):

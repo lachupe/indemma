@@ -40,7 +40,13 @@ from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
-from bake import side_checks as chk
+from bake.side_pieces import closer_band
+from bake.side_pieces import entrance_stretch
+from bake.side_pieces import hold_proofs
+from bake.side_pieces import piece_footing
+from bake.side_pieces import gap_rule
+from bake.side_pieces import walk_step
+from bake.side_pieces import way_clear
 from bake.side_pieces import support
 from bake.side_pieces import side_census as census
 from bake.side_pieces.side_census import exempt_spans
@@ -330,7 +336,7 @@ def make(g, rng, kind, role, u, w, v, scale=1.0):
         dy = yaw - g.dir
         ar = w / 2.0 * abs(math.cos(dy)) + 0.15 * abs(math.sin(dy))
     else:
-        ar = (w / 2.0 if mesh != "tree" else min(w, 1.0) / 2.0) * chk.HEAP_CREST.get(kind, chk.HEAP_CREST.get(mesh, 1.0))
+        ar = (w / 2.0 if mesh != "tree" else min(w, 1.0) / 2.0) * gap_rule.HEAP_CREST.get(kind, gap_rule.HEAP_CREST.get(mesh, 1.0))
     wr = w / 2.0 if mesh != "tree" else min(w, 1.0) / 2.0
     r = wr if mesh in LONG_MESHES + ("log",) or boxed else FOOT_ROUND * wr
     if role == "hero":
@@ -423,7 +429,7 @@ def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
                     p.h = rng.uniform(0.25, 0.4)
             out.append(p)
             bigs.append(p)
-            if p.h >= chk.WALL_H:
+            if p.h >= way_clear.WALL_H:
                 spans.append((uc - p.ar, uc + p.ar))
             out.extend(dress(g, rng, kind, p))
             u += w * (0.75 if linear else rng.uniform(0.35, 1.0))
@@ -446,7 +452,7 @@ def cover(g, rng, kind, u0, u1, spans, role="cover"):
     """Pieces in the layer behind, over every free span (> 0.3) of [u0, u1] the spans leave."""
     wm = SPEC.get(kind, SPEC[DEFAULT_KIND])[1]
     out = []
-    for a, b in chk.gaps(spans, u0, u1):
+    for a, b in gap_rule.gaps(spans, u0, u1):
         if b - a < 0.3:
             continue
         n = max(1, int(math.ceil((b - a) / (wm * 1.3))))
@@ -495,12 +501,12 @@ def exit_way(g, uc, width, e=None, scale=1.0):
     (the way through), min(width, CLEAR_WAY) wide and WAY_HALF_LEN each way across the line; at a room's `scale` (FEAT.210: a room drawn smaller
     than its cell) as narrow, as short and as low. Every way's: a framed one (corridor_of()), every other side with a flagged exit
     (flagged_ways()) and a town ring's way laid apart (city_ring.way_apart()); the pass clears its pieces out of it (clear_ways()), verify()'s T3
-    holds it (side_checks.corridor_hits()) and writes it beside the file (way_row(), side_frames.WAYS_FILE), where the census of the drawn file reads it."""
+    holds it (way_clear.corridor_hits()) and writes it beside the file (way_row(), side_frames.WAYS_FILE), where the census of the drawn file reads it."""
     cx, cy = g.xy(uc, 0.0)
-    w = {"key": g.key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(width, chk.CLEAR_WAY) / 2.0, "hl": WAY_HALF_LEN, "u": uc, "w": width,
+    w = {"key": g.key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(width, way_clear.CLEAR_WAY) / 2.0, "hl": WAY_HALF_LEN, "u": uc, "w": width,
          "to": str((e or {}).get("across") or (e or {}).get("b") or "")}
     if scale < 1.0:
-        w.update(hw=w["hw"] * scale, w=w["w"] * scale, hl=w["hl"] * scale, h=chk.CLEAR_H * scale)
+        w.update(hw=w["hw"] * scale, w=w["w"] * scale, hl=w["hl"] * scale, h=way_clear.CLEAR_H * scale)
     return w
 
 
@@ -522,7 +528,7 @@ def window_width(way_sides, e, rid=None):
         win = way_records.window_of(row, r) if row else None
         if win and win.get("width"):
             return float(win["width"])
-    return chk.CLEAR_WAY
+    return way_clear.CLEAR_WAY
 
 
 def way_on(rooms, e, width, scale=1.0):
@@ -568,10 +574,10 @@ def stand(ground, ps, on_cut=False, fell=None):
     if not ps:
         return [], 0
     c = columns(ps)
-    z, r, h, ok = chk.footing(ground, c["x"], c["y"], c["r"], c["h"], c["blo"], c["bhi"], c["lift"], c["grow"])
+    z, r, h, ok = piece_footing.footing(ground, c["x"], c["y"], c["r"], c["h"], c["blo"], c["bhi"], c["lift"], c["grow"])
     if ground.cuts is not None or ground.closed is not None:
-        ring_x = c["x"][:, None] + (0.0 if on_cut else c["r"][:, None]) * chk.RING_X[None, :]
-        ring_y = c["y"][:, None] + (0.0 if on_cut else c["r"][:, None]) * chk.RING_Y[None, :]
+        ring_x = c["x"][:, None] + (0.0 if on_cut else c["r"][:, None]) * piece_footing.RING_X[None, :]
+        ring_y = c["y"][:, None] + (0.0 if on_cut else c["r"][:, None]) * piece_footing.RING_Y[None, :]
         ok &= ~(ground.cut_at(ring_x, ring_y) | sw.over_pit(ground, ring_x, ring_y)).any(axis=1) | np.array([p.kind == "canopy" for p in ps], bool)
     keep = []
     for i, p in enumerate(ps):
@@ -629,7 +635,7 @@ def clear_ways(ps, ways, ground, by=None):
     for w in ways:
         dx, dy = X - w["cx"], Y - w["cy"]
         along, across = dx * w["ax"] + dy * w["ay"], dx * -w["ay"] + dy * w["ax"]
-        near = (np.abs(along) < w["hl"] + R) & (np.abs(across) < w["hw"] + R - 0.05) & (H > w.get("h", chk.CLEAR_H))
+        near = (np.abs(along) < w["hl"] + R) & (np.abs(across) < w["hw"] + R - 0.05) & (H > w.get("h", way_clear.CLEAR_H))
         if by is not None and w.get("bridge"):
             by["bridge"] += int((near & ~bad).sum())
         bad |= near
@@ -657,13 +663,13 @@ def bridges_of(world, edges, fixed):
         along_x = sm.deck_along_x(ds)
         cx, cy, hw, hl = sm.bridge_box(allr[rid], along_x)
         out.append({"key": "bridge:" + str(rid), "cx": cx, "cy": cy, "ax": 1.0 if along_x else 0.0, "ay": 0.0 if along_x else 1.0,
-                    "hw": hw, "hl": hl, "h": chk.BRIDGE_CLEAR_H, "bridge": True, "u": 0.0, "w": 2 * hw})
+                    "hw": hw, "hl": hl, "h": way_clear.BRIDGE_CLEAR_H, "bridge": True, "u": 0.0, "w": 2 * hw})
         for side in sorted(ds & ({"north", "south"} if along_x else {"east", "west"})):
             ax, ay, ahw, ahl = sm.bridge_box(allr[rid], not along_x)
             sign = 1.0 if side in ("east", "north") else -1.0
             ax, ay = (ax + sign * ahl / 2.0, ay) if not along_x else (ax, ay + sign * ahl / 2.0)
             out.append({"key": "bridge:" + str(rid), "cx": ax, "cy": ay, "ax": 0.0 if along_x else 1.0, "ay": 1.0 if along_x else 0.0,
-                        "hw": ahw, "hl": ahl / 2.0, "h": chk.BRIDGE_CLEAR_H, "bridge": True, "u": 0.0, "w": 2 * ahw, "approach": side})
+                        "hw": ahw, "hl": ahl / 2.0, "h": way_clear.BRIDGE_CLEAR_H, "bridge": True, "u": 0.0, "w": 2 * ahw, "approach": side})
     return out
 
 
@@ -741,7 +747,7 @@ def wall_spans(g, segs):
 
 def closes(p, k=None):
     k = p.k if k is None else k
-    return p.h + p.cap >= chk.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in NONBLOCK_ROLES \
+    return p.h + p.cap >= gap_rule.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in NONBLOCK_ROLES \
         and p.mesh not in sparse.MESHES
 
 
@@ -788,7 +794,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False):
     for attempt in range(FILL_ROUNDS):
         free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole)
         small = 0.6 ** attempt
-        wide = [(a, b) for a, b in free if b - a >= chk.GAP_MOST]
+        wide = [(a, b) for a, b in free if b - a >= gap_rule.GAP_MOST]
         if not wide and not bridge:
             return ps, left
         counts["filler_clusters"] += len(wide) + bool(bridge)
@@ -928,7 +934,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
             counts["city_sides_without_pieces"] += 1; continue
         if key in deck and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
             dg = geo_of(world, e, rec, runs)
-            if dg is None or not chk.holds_cover(sm.deck_spans(bridges, e, dg), dg.L):
+            if dg is None or not hold_proofs.holds_cover(sm.deck_spans(bridges, e, dg), dg.L):
                 unproven[key] = "bridge"
             held[key] = "bridge"; counts["bridge_deck_sides"] += 1; continue
         if key in seated and e and key not in city and not side_miniature.kept(rec):
@@ -962,7 +968,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
             g0 = geo_of(world, e, rec, runs)
             if g0 is not None:
                 model_taken = sm.model_spans(model_boxes, e, g0)
-                covered = chk.holds_cover(model_taken, g0.L)
+                covered = hold_proofs.holds_cover(model_taken, g0.L)
                 reach = {(r, d): covered for r, d in ((e.get("a"), e.get("dir_a")), (e.get("b"), e.get("dir_b"))) if r}
         if e and not rec.get("same_as") and sm.under_model(e, rec, over, inside, key, reach, unreached):
             unseen = sm.model_unseen(world, e, over, rec)
@@ -975,13 +981,13 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
             laid_inside.add(key); counts["model_sides_laid_inside"] += 1
         elif key in unreached and model_taken:
             taken[key] = model_taken
-        spans = sm.face_spans(e, rec, mouth_laid, ground, lambda: geo_of(world, e, rec, runs), chk.GAP_MOST) if e and not rec.get("same_as") else None
+        spans = sm.face_spans(e, rec, mouth_laid, ground, lambda: geo_of(world, e, rec, runs), gap_rule.GAP_MOST) if e and not rec.get("same_as") else None
         if spans is not None:
             entered[key] = rec
             sides[key] = rec = {k: v for k, v in rec.items() if k != "entrance"}; trimmed[key] = spans; counts["mouth_sides_trimmed"] += 1
         if e and (mouth_laid or knobs) and not rec.get("same_as") and key not in trimmed and not built_wall(rec) and sm.under_mouth(e, mouth_laid, sm.mouth_ends(world, e), ground.west, ground.north, knobs):
             hold = sm.mouth_hold(e, mouth_laid, knobs, sm.mouth_ends(world, e), ground, lambda: geo_of(world, e, rec, runs))
-            if hold is None or chk.holds_cover(*hold):
+            if hold is None or hold_proofs.holds_cover(*hold):
                 held[key] = sm.KNOB if hold is None else "mouth"; counts["mouth_sides"] += 1
                 plot_spans.update({} if hold is None else {key: (hold[0], round(hold[1], 3))}); continue
             trimmed[key] = hold[0]; counts["mouth_sides_coursed"] += 1
@@ -1003,7 +1009,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
         if key in plots:
             spans = st.spans_on(g, takers)
             plot_spans[key] = (spans, round(g.L, 3))
-            if chk.holds_cover(spans, g.L) and rec.get("blocker") != sk.KIT:
+            if hold_proofs.holds_cover(spans, g.L) and rec.get("blocker") != sk.KIT:
                 held[key] = plots[key]; counts["plot_sides_held"] += 1; continue
             taken[key] = spans; counts["plot_sides_coursed"] += 1
         if "entrance" in rec and e.get("bent") and (wall := stretches.wall_over(world, closed_lines, e)):
@@ -1137,11 +1143,11 @@ def candidates(c, key, given=()):
         ps = stack_walls(g, ps)
         ps, wet = sw.out_of_water(ps, ground)
         counts["dropped_in_water"] += wet
-        if left >= chk.GAP_MOST and fine_land:
+        if left >= gap_rule.GAP_MOST and fine_land:
             ps, land_closed, left = [], True, 0.0
             made_fine.discard(key)
             counts["land_open_unfillable"] += 1
-        if left >= chk.GAP_MOST and (not land_closed or land_part):
+        if left >= gap_rule.GAP_MOST and (not land_closed or land_part):
             failures["T8" if "entrance" in rec else "T0"].append((key, round(left, 2)))
         framing = "entrance" in rec and rec.get("blocker") != cn.CANOPY and (side_miniature.course_gate(by_key[key]) or not sb.under_model(key, counts, world.get("models") or frozenset()))
         if framing and not fr.frame_stands(rec, ps, land_closed):
@@ -1253,7 +1259,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
             c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
             c.counts["stretch_sides_ceded"] += 1
             continue
-        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined, lines)
+        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, closer_band.COVER_MOST, c.ways, own(key), joined, lines)
         if all_of and "entrance" not in rec and key not in ringed:
             whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held"] += 1
             c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
@@ -1264,7 +1270,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
         e = eo.get(key)
         ln = stretches.line_of(rooms, e, joined) if e else None
         theirs = stretches.others(rooms, eo, stones, key, joined, lines) if ln else []
-        if sum(b - a for a, b in stretches.spans_of(theirs)) > stretches.LEAST and "entrance" not in c.sides[key] and key not in ringed and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined, lines):
+        if sum(b - a for a, b in stretches.spans_of(theirs)) > stretches.LEAST and "entrance" not in c.sides[key] and key not in ringed and stretches.covered(rooms, eo, stones, key, closer_band.COVER_MOST, c.ways, own(key), joined, lines):
             whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held_bare"] += 1
             rows[key] = theirs; c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, stretches.spans_of(theirs)) + list(extras.get(key) or ()))
     return {k: v for k, v in rows.items() if k in whole or k in given}, given, whole
@@ -1317,8 +1323,8 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
             continue
         commit(c, key, (laid[key] if laid is not None else candidates(c, key, given[key])) if key in given else first[key])
     for key in sorted(first):
-        if key not in whole and key not in ringed and not pieces.get(key) and key not in held and chk.is_way(by_key.get(key)):
-            held[key] = chk.OPEN_HELD; why.pop(key, None); counts["ways_open_unlaid"] += 1
+        if key not in whole and key not in ringed and not pieces.get(key) and key not in held and hold_proofs.is_way(by_key.get(key)):
+            held[key] = hold_proofs.OPEN_HELD; why.pop(key, None); counts["ways_open_unlaid"] += 1
     for key, ps in placed["pieces"].items():
         pieces[key], geos[key] = off_given(ps, given.get(key)), placed["geos"][key]
     c.ceded_to = {k: stretches.owner_of(rows[k]) for k in sorted(rows) if not pieces.get(k)}
@@ -1415,9 +1421,9 @@ def flat(result):
 def way_row(w, lets):
     """The row of a way T3 held (side_frames.ways_doc()'s `ways`, FIX.833 hole 2c): [cx, cy, ax, ay, hw, hl, h, [the keys T3 lets stand in it]],
     exactly the corridor exit_way() gave and the pass cleared; the census of the drawn file (bake/tools/place_walls_census.py across_ways()) runs
-    side_checks.corridor_hits() on these and nothing else, so the census and T3 give one answer on one file."""
+    way_clear.corridor_hits() on these and nothing else, so the census and T3 give one answer on one file."""
     return [round(float(w["cx"]), 4), round(float(w["cy"]), 4), round(float(w["ax"]), 6), round(float(w["ay"]), 6), round(float(w["hw"]), 4),
-            round(float(w["hl"]), 4), round(float(w.get("h", chk.CLEAR_H)), 4), sorted(lets)]
+            round(float(w["hl"]), 4), round(float(w.get("h", way_clear.CLEAR_H)), 4), sorted(lets)]
 
 
 def own_treads(piece_key, way_key):
@@ -1438,7 +1444,7 @@ def verify(result, world, edges, doc, ground):
         if why:
             fails.setdefault("T11", []).append((key, why))
     if len(ps):
-        off, hero, hang = chk.check_footing(ground, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
+        off, hero, hang = piece_footing.check_footing(ground, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
                                             np.array([p.role.startswith("kit_") for p in ps], bool))
         for name, idx in (("band", off), ("hero_bury", hero), ("overhang", hang)):
             for i in idx:
@@ -1459,10 +1465,10 @@ def verify(result, world, edges, doc, ground):
         lets = set()
         if idx:
             idx = np.array(idx)
-            seen = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], chk.ANY_GROUND, w["cx"], w["cy"], w["ax"], w["ay"],
-                                     w["hw"], w["hl"], w.get("h", chk.CLEAR_H))
-            low = set(idx[chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"],
-                                            w["hl"], w.get("h", chk.CLEAR_H))].tolist())
+            seen = way_clear.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], way_clear.ANY_GROUND, w["cx"], w["cy"], w["ax"], w["ay"],
+                                     w["hw"], w["hl"], w.get("h", way_clear.CLEAR_H))
+            low = set(idx[way_clear.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"],
+                                            w["hl"], w.get("h", way_clear.CLEAR_H))].tolist())
             hits = []
             for i in idx[seen].tolist():
                 if ps[i].role in NONBLOCK_ROLES:
@@ -1484,7 +1490,7 @@ def verify(result, world, edges, doc, ground):
         near_i = np.nonzero((np.abs(c["x"] - b["cx"]) < b["hl"] + 4.0) & (np.abs(c["y"] - b["cy"]) < b["hl"] + 4.0))[0].tolist() if len(ps) else []
         if near_i:
             idx = np.array(near_i)
-            hits = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, b["cx"], b["cy"], b["ax"], b["ay"], b["hw"],
+            hits = way_clear.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, b["cx"], b["cy"], b["ax"], b["ay"], b["hw"],
                                      b["hl"], b["h"])
             hits = [idx[i] for i in hits if ps[idx[i]].role not in NONBLOCK_ROLES and ps[idx[i]].lift <= 0 and sm.in_way(world, edge_of.get(keys[c["edge"][idx[i]]]) or {"key": keys[c["edge"][idx[i]]]}, b, result["geos"].get(keys[c["edge"][idx[i]]]))]
             if hits:
@@ -1525,7 +1531,7 @@ def verify(result, world, edges, doc, ground):
         if g is None:
             continue
         uc, w = entrance_gap(g, rec); w *= sm.scale_of(world, e)
-        fails["T7"] += [(e["key"], why) for why in chk.entrance_off(uc, w, g.L, ent, rooms, CELL)]
+        fails["T7"] += [(e["key"], why) for why in entrance_stretch.entrance_off(uc, w, g.L, ent, rooms, CELL)]
         if rec.get("secret") or ent.get("state") == "secret" or rec.get("blocker") == cn.CANOPY:
             continue
         if e["key"] in ((result.get("ring") or {}).get("tower_sides") or ()) or fr.free_arch(rec): continue
@@ -1536,14 +1542,14 @@ def verify(result, world, edges, doc, ground):
         other = [wy for wy in corridors_near(result["index"], g.px, g.py, g.xy(g.L, 0)[0], g.xy(g.L, 0)[1]) if wy["key"] != e["key"]]
         k = sm.scale_of(world, e)
         for lo, hi in ((max(0.0, u0 - sc.ENTRANCE_RUN_LEAST * k), u0), (u1, min(g.L, u1 + sc.ENTRANCE_RUN_LEAST * k))):
-            if hi > lo and chk.widest(chk.gaps(spans, lo, hi, land, exempt_spans(g, other) + list(result.get("wall_extra", {}).get(e["key"], ())))) >= chk.GAP_MOST * k:
+            if hi > lo and gap_rule.widest(gap_rule.gaps(spans, lo, hi, land, exempt_spans(g, other) + list(result.get("wall_extra", {}).get(e["key"], ())))) >= gap_rule.GAP_MOST * k:
                 fails["T8"].append((e["key"], "enclosure does not run %.0f units" % sc.ENTRANCE_RUN_LEAST))
     fails["T0"].extend(unproven_holds(result, world, edges))
     return result
 
 
 def ways_land_bad(ground, ways):
-    """{key: side_checks.way_land_bad()} of every way of `ways` in one reading of the land (the same points and the same arithmetic, point by
+    """{key: way_clear.way_land_bad()} of every way of `ways` in one reading of the land (the same points and the same arithmetic, point by
     point: a step is only counted between two points of one way)."""
     keys = list(ways)
     if not keys:
@@ -1558,7 +1564,7 @@ def ways_land_bad(ground, ways):
     H = ground.at(X, Y)
     if getattr(ground, "sheet", None) is not None:
         H = np.fmax(H, side_land.Fine(ground.fine, ground.west, ground.north, ground.per, sheet=ground.sheet).level(X, Y))
-    step = np.abs(np.diff(H)) > chk.WALK_STEP
+    step = np.abs(np.diff(H)) > walk_step.WALK_STEP
     out, at = {}, 0
     for key, xs in zip(keys, Xs):
         n = len(xs)
@@ -1568,7 +1574,7 @@ def ways_land_bad(ground, ways):
 
 
 def unproven_holds(result, world, edges):
-    """T0 of the holds (B5, side_checks.holder_stands(), the stage's own rule): [(key, why)] of every side `result` holds "model" or "twin" with
+    """T0 of the holds (B5, hold_proofs.holder_stands(), the stage's own rule): [(key, why)] of every side `result` holds "model" or "twin" with
     no body in its rooms to see that drawer: a model taken off inside a built room (side_small.model_unseen(), a way's side as a wall's), a twin with no pieces or its
     pieces shown only in other rooms (`inside`) or its rooms on another storey of the room's miniature (side_small.twin_unseen()). The stage lays such a side (run()): one left held is a side drawn as nothing."""
     by_key, over, inside = {e["key"]: e for e in edges}, world.get("over") or {}, result.get("inside") or {}
@@ -1584,15 +1590,15 @@ def unproven_holds(result, world, edges):
         if why == stretches.HELD:
             g, ek = (result.get("geos") or {}).get(key), edges_of.get(key)
             own = stretches.to_line(g, world.get("rooms") or {}, ek, (result.get("wall_extra") or {}).get(key) or ()) if g is not None and ek is not None else ()
-            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, chk.COVER_MOST, result.get("ways"), own, result.get("joined"), lines):
+            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, closer_band.COVER_MOST, result.get("ways"), own, result.get("joined"), lines):
                 out.append((key, "held stretch, its line open"))
             continue
-        if e is not None and why in chk.SPAN_HOLDERS:
+        if e is not None and why in hold_proofs.SPAN_HOLDERS:
             spans, length = plot_spans.get(key, ((), None))
-            if length is None or not chk.holder_stands(why, None, spans=spans, length=length):
+            if length is None or not hold_proofs.holder_stands(why, None, spans=spans, length=length):
                 out.append((key, "held %s, open past its model's spans" % why))
             continue
-        if e is None or why not in chk.HOLDERS or pieces.get(key):
+        if e is None or why not in hold_proofs.HOLDERS or pieces.get(key):
             continue
         if why == "model":
             unseen = sm.model_unseen(world, e, over, sides.get(key))
@@ -1602,18 +1608,18 @@ def unproven_holds(result, world, edges):
         rooms = world.get("rooms") or {}
         apart = twin in by_key and sm.below(rooms, e, by_key[twin]) and not stands_at_room(pieces.get(twin), rooms, e)
         hidden = set(sm.twin_unseen(world.get("mini_storeys"), e, by_key[twin])) if twin in by_key else set()
-        unseen = [r for r in sm.rooms_of(e) if not chk.holder_stands("twin", r, twin_laid=bool(pieces.get(twin)) and not apart, shown_to=inside.get(twin),
-                                                                 air=chk.open_air((rooms.get(r) or {}).get("terrain", "")), drawn=r not in hidden)]
+        unseen = [r for r in sm.rooms_of(e) if not hold_proofs.holder_stands("twin", r, twin_laid=bool(pieces.get(twin)) and not apart, shown_to=inside.get(twin),
+                                                                 air=hold_proofs.open_air((rooms.get(r) or {}).get("terrain", "")), drawn=r not in hidden)]
         out += [(key, "held twin, unseen in " + ",".join(sorted(unseen)))] if unseen else []
     return out
 
 
 def stands_at_room(ps, rooms, e):
-    """Whether any of pieces `ps` (a twin's) closes edge `e`'s first room at its floor (side_checks.stands_at(), `rooms` {id: {floor}}): a wall
+    """Whether any of pieces `ps` (a twin's) closes edge `e`'s first room at its floor (closer_band.stands_at(), `rooms` {id: {floor}}): a wall
     shared by two floors lays a course at each (side_kits.tiers(): 96168 A Watchtower's west at 9.45 and the Road to Isengard's at 11.38), and
-    the upper course stands for the tower's top 96169 at 11.75 over the same line, as the census reads it (side_checks.on_line())."""
+    the upper course stands for the tower's top 96169 at 11.75 over the same line, as the census reads it (closer_band.on_line())."""
     floor = (rooms.get(e["a"]) or {}).get("floor")
-    return floor is not None and any(hasattr(p, "z") and bool(chk.stands_at(float(p.z), float(p.h), float(floor), float(getattr(p, "k", 1.0) or 1.0)))
+    return floor is not None and any(hasattr(p, "z") and bool(closer_band.stands_at(float(p.z), float(p.h), float(floor), float(getattr(p, "k", 1.0) or 1.0)))
                                      for p in ps or ())
 
 

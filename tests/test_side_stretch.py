@@ -8,7 +8,7 @@ import unittest
 
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
-from bake import side_checks as chk
+from bake.side_pieces import entrance_stretch
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
@@ -102,10 +102,10 @@ class Stretches(unittest.TestCase):
         rooms = {"w": {"rect": (300, 90, 303, 91)}, "n": {"rect": (300, 89, 301, 90)}}
         at = [300.5 * CELL, 90 * CELL]
         ent = {"at": at, "faces": {"a": {"room": "w", "side": "south", "along": -CELL}, "b": {"room": "n", "side": "north", "along": 0.0}}}
-        self.assertEqual(chk.entrance_off(CELL / 2, 2.0, CELL, ent, rooms, CELL), [])
-        self.assertEqual(chk.entrance_off(1.5 * CELL, 2.0, CELL, ent, rooms, CELL), ["entrance off the stretch"])
+        self.assertEqual(entrance_stretch.entrance_off(CELL / 2, 2.0, CELL, ent, rooms, CELL), [])
+        self.assertEqual(entrance_stretch.entrance_off(1.5 * CELL, 2.0, CELL, ent, rooms, CELL), ["entrance off the stretch"])
         whole = {"at": at, "faces": dict(ent["faces"], a={"room": "w", "side": "south", "along": 0.0})}
-        self.assertEqual(chk.entrance_off(CELL / 2, 2.0, CELL, whole, rooms, CELL), ["along off its room's side"])
+        self.assertEqual(entrance_stretch.entrance_off(CELL / 2, 2.0, CELL, whole, rooms, CELL), ["along off its room's side"])
 
 
 if __name__ == "__main__":

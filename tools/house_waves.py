@@ -606,9 +606,9 @@ def run(world, shire=False):
 def unlevel(row):
     """A building drawn where it stands has no pad of its own (MapRoof stands its model over its rooms on the land as the solve left it): one whose land
     under the room lies off its door's floor by more than the walk limit says so in its reason (the user, 2026-11-25: no walls drifting down the hill)."""
-    from bake import side_checks
-    if row.get("status") == "in place" and (row.get("pad_move") or 0.0) > side_checks.WALK_STEP and "not level" not in row.get("why", ""):
-        row["why"] += "; the land under it is not level (%.2f off its door's floor, walk limit %.1f): it waits for a pad where it stands" % (row["pad_move"], side_checks.WALK_STEP)
+    from bake.side_pieces import walk_step
+    if row.get("status") == "in place" and (row.get("pad_move") or 0.0) > walk_step.WALK_STEP and "not level" not in row.get("why", ""):
+        row["why"] += "; the land under it is not level (%.2f off its door's floor, walk limit %.1f): it waits for a pad where it stands" % (row["pad_move"], walk_step.WALK_STEP)
 
 
 def legend_home(row, r, spaces, rooms, model):

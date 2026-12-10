@@ -14,7 +14,7 @@ import math
 
 import numpy as np
 
-from bake import side_checks as chk
+from bake.side_pieces import gap_rule
 
 
 def exempt_spans(g, ways):
@@ -44,7 +44,7 @@ ON_LINE = 0.4           # a linear piece (a wall's stone, a fence, a log) shuts 
 
 def closing(sp, ps, k=1.0):
     """The pieces that close (blocking_spans()'s rule) as columns: u, v (from their place), ar, wr, linear."""
-    keep = [p for p in ps if p.h + p.cap >= chk.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in sp.NONBLOCK_ROLES
+    keep = [p for p in ps if p.h + p.cap >= gap_rule.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in sp.NONBLOCK_ROLES
             and p.mesh not in sp.sparse.MESHES]
     return keep, np.array([p.ar for p in keep]), np.array([max(p.wr, 1e-3) for p in keep]), \
         np.array([p.mesh in LINEAR or p.mesh.startswith("kit:") or p.role.startswith("kit_") for p in keep], bool)
@@ -77,7 +77,7 @@ def graph(g, cols, land, exempt, k=1.0):
     """The closing footprints as a graph (barrier()): each node's u, v, half length, radius and extent along the side (the land's and the exempt
     spans after the pieces, each across the band), the open ground between each two, and the nodes the barrier from the first end reaches."""
     keep, ar, wr, lin = cols
-    gap = chk.GAP_MOST * k
+    gap = gap_rule.GAP_MOST * k
     if keep:
         pu, pv = g.uv(np.array([p.x for p in keep]), np.array([p.y for p in keep]))
         half, rad = np.where(lin, ar, 0.0), np.where(lin, THIN, wr)
@@ -110,9 +110,9 @@ def barrier(g, cols, land, exempt, k=1.0):
     side the barrier from the first end reaches."""
     a0, a1, reach = (graph(g, cols, land, exempt, k)[i] for i in (4, 5, 8))
     if not len(a0):
-        return g.L < chk.GAP_MOST * k, 0.0
+        return g.L < gap_rule.GAP_MOST * k, 0.0
     far = float(a1[reach].max()) if reach.any() else 0.0
-    return bool(reach.any() and far > g.L - chk.GAP_MOST * k), far
+    return bool(reach.any() and far > g.L - gap_rule.GAP_MOST * k), far
 
 
 class Spot:
@@ -204,36 +204,36 @@ def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, wh
     measures it."""
     us = np.arange(0.25, g.L, 0.5)
     vs = np.arange(g.lo, g.hi + 0.01, 0.5)
-    land = chk.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if len(vs) > 1 else []      # the land's own unwalkable spans close, a hand line's too (`whole`: end to end over water, not up a cliff's face no piece stands on: FIX.792, 112027|112028's fillers hung on it)
+    land = gap_rule.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if len(vs) > 1 else []      # the land's own unwalkable spans close, a hand line's too (`whole`: end to end over water, not up a cliff's face no piece stands on: FIX.792, 112027|112028's fillers hung on it)
     ex = exempt_spans(g, ways) + list(extra)
-    free = chk.gaps(sp.blocking_spans(ps), 0.0, g.L, land, ex)
+    free = gap_rule.gaps(sp.blocking_spans(ps), 0.0, g.L, land, ex)
     cols = with_ways(g, closing(sp, ps), ways)
-    if kind is None or chk.widest(free) >= chk.GAP_MOST or barrier(g, cols := cols if whole else with_water(g, cols, ground), land, ex)[0]:
-        return free, [], chk.widest(free)
-    line = [(a, b) for a, b in chk.gaps(line_spans(g, cols, course_curve(g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, ex) if b - a >= chk.GAP_MOST]
+    if kind is None or gap_rule.widest(free) >= gap_rule.GAP_MOST or barrier(g, cols := cols if whole else with_water(g, cols, ground), land, ex)[0]:
+        return free, [], gap_rule.widest(free)
+    line = [(a, b) for a, b in gap_rule.gaps(line_spans(g, cols, course_curve(g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, ex) if b - a >= gap_rule.GAP_MOST]
     if line and not bridge_first:       # where a line's fillers would not stand (footing, water, ways) twice, a bridge as well where it breaks
-        return line, [], chk.widest(line)
-    return line, bridge(g, cols, land, ex), max(chk.GAP_MOST, chk.widest(line))
+        return line, [], gap_rule.widest(line)
+    return line, bridge(g, cols, land, ex), max(gap_rule.GAP_MOST, gap_rule.widest(line))
 
 
 def crossing_widest(sp, g, ps, k, land, exempt, shadow=None, kind=None, ways=(), ground=None):
     """The side's widest gap as the game shows it: the shadow's (blocking_spans()) where the closing pieces make one barrier end to end
     (barrier()), else the widest gap along the course's own line, at least GAP_MOST (`kind` picks the line: side_pieces.line())."""
     if shadow is None:
-        shadow = chk.widest(chk.gaps(sp.blocking_spans(ps, k), 0.0, g.L, land, exempt))
-    if shadow >= chk.GAP_MOST:
+        shadow = gap_rule.widest(gap_rule.gaps(sp.blocking_spans(ps, k), 0.0, g.L, land, exempt))
+    if shadow >= gap_rule.GAP_MOST:
         return shadow
     cols = with_ways(g, closing(sp, ps, k), ways)
     cols = with_water(g, cols, ground) if ground is not None else cols
     if barrier(g, cols, land, exempt, k)[0]:
         return shadow
-    return max(chk.GAP_MOST, chk.widest(chk.gaps(line_spans(g, cols, course_curve(g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, exempt)))
+    return max(gap_rule.GAP_MOST, gap_rule.widest(gap_rule.gaps(line_spans(g, cols, course_curve(g, kind in sp.STRAIGHT_KINDS)), 0.0, g.L, land, exempt)))
 
 
 def open_gaps(sp, world, by_key, sides, geos, pieces, ground, index, extra, held, small=None):
     """FIX.496: {key: widest walkable gap} of every side with no way through it (a closed or void edge, no entrance) the land pass laid, measured
     on what stands at the end: its pieces of CLOSE_H or more as one barrier end to end (crossing_widest()) and the land's own unwalkable spans
-    (side_checks.land_closed()), nothing exempted for the side's body. A side whose widest gap is GAP_MOST or more is drawn walkable where no exit is."""
+    (gap_rule.land_closed()), nothing exempted for the side's body. A side whose widest gap is GAP_MOST or more is drawn walkable where no exit is."""
     out = {}
     for key, g in geos.items():
         e, rec = by_key.get(key) or {}, sides.get(key) or {}
@@ -244,10 +244,10 @@ def open_gaps(sp, world, by_key, sides, geos, pieces, ground, index, extra, held
             continue
         k = sp.sm.scale_of(world, e)       # a room drawn smaller than its cell: its pieces and gaps at its scale (FEAT.210), the gap given in room units
         us, vs = np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5)
-        land = chk.land_closed(ground, g.xy, us, vs) if len(vs) > 1 else []
+        land = gap_rule.land_closed(ground, g.xy, us, vs) if len(vs) > 1 else []
         near = sp.corridors_near(index, *sp.box_of(g))
         ex = exempt_spans(g, near) + list(extra.get(key) or ())
-        shadow = chk.widest(chk.gaps(sp.blocking_spans(pieces.get(key) or [], k), 0.0, g.L, land, ex))
+        shadow = gap_rule.widest(gap_rule.gaps(sp.blocking_spans(pieces.get(key) or [], k), 0.0, g.L, land, ex))
         out[key] = math.floor(crossing_widest(sp, g, pieces.get(key) or [], k, land, ex, shadow, ways=near, ground=ground) / k * 100.0) / 100.0      # floored: under GAP_MOST stays under
     return out
 
@@ -270,9 +270,9 @@ def far(sp, p):
 
 def report_line(result):
     """The report's line: the count of open_gaps() at GAP_MOST or more, a few named."""
-    wide = sorted(k for k, w in (result.get("open_gaps") or {}).items() if w >= chk.GAP_MOST)
+    wide = sorted(k for k, w in (result.get("open_gaps") or {}).items() if w >= gap_rule.GAP_MOST)
     return "walkable sides with no exit (FIX.496: a gap of %.1f or more where nothing %.1f tall stands and the land is walkable): %d%s" % (
-        chk.GAP_MOST, chk.CLOSE_H, len(wide), "  e.g. " + ", ".join(wide[:6]) if wide else "")
+        gap_rule.GAP_MOST, gap_rule.CLOSE_H, len(wide), "  e.g. " + ", ".join(wide[:6]) if wide else "")
 
 
 def opened_keys(letter_of, edges, opened, letters):

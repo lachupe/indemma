@@ -29,7 +29,7 @@ from bake.sockets import socket_bed as sbed  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.surface.surface_io import land_rooms_of  # noqa: E402
 
-WALK_STEP = 0.6         # side_checks.WALK_STEP: the most a walker steps up at once
+WALK_STEP = 0.6         # walk_step.WALK_STEP: the most a walker steps up at once
 
 
 def exits(*pairs):

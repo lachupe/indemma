@@ -1,9 +1,10 @@
 """FEAT.318: fallen fences and the people of a ruin course (split from bake/side_pieces/side_pieces.py). The functions take the `side_pieces` module as `sp`."""
 
 from bake.surface import desolation
+from bake.side_pieces import gap_rule
 
 # FEAT.318: a fence of a room the desolation record calls overgrown or worse has this share of its panels down, each a fallen run (the model, lying,
-# no closer) with a bramble mound grown over it that closes the side where the panel stood (side_checks.CLOSE_H); the side stays closed
+# no closer) with a bramble mound grown over it that closes the side where the panel stood (gap_rule.CLOSE_H); the side stays closed
 FALLEN_SHARE = {"overgrown": 0.34, "ruined": 0.67, "razed": 0.8}
 FENCE_KINDS = ("fence", "field_fence")
 FALLEN_H = (0.45, 0.7)
@@ -58,7 +59,7 @@ def fallen_fences(sp, g, rng, kind, ps):
                          p.tint, 0.02, 0.1, kind, wr=p.wr))
         # the mound stands BEHIND the fallen panel (BRAMBLE_BEHIND off the line, one side for the whole course), no wider than the panel, as low as
         # a closer may be: the fence lies in front of a low bramble line and reads from play height (the user, 2026-11-19, 18760-type pictures)
-        grown = sp.make(g, rng, "bramble", p.role, p.u, max(0.9, 2.0 * p.ar / sp.chk.HEAP_CREST.get("thicket", 1.0)),     # its silhouette as wide as the panel
+        grown = sp.make(g, rng, "bramble", p.role, p.u, max(0.9, 2.0 * p.ar / gap_rule.HEAP_CREST.get("thicket", 1.0)),     # its silhouette as wide as the panel
                         max(g.lo + 0.3, min(g.hi - 0.3, p.v + behind * BRAMBLE_BEHIND)))
         grown.h = sp.FILL_H
         out.append(grown)

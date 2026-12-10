@@ -103,13 +103,13 @@ def recorded_storeys(found):
     return {str(rid): (str(lv.get("space") or ""), int(lv.get("storey", 0))) for rid, lv in levels.items() if isinstance(lv, dict)}
 
 def drawn_with(storeys, room, body):
-    """Whether room `room` is drawn with the body in room `body` as far as their miniature's storeys go (side_checks.storey_drawn(),
+    """Whether room `room` is drawn with the body in room `body` as far as their miniature's storeys go (hold_proofs.storey_drawn(),
     Storeys.drawn_with()): rooms of two miniatures, or of none, or a storey not known (recorded_storeys()), are."""
-    from bake import side_checks as chk
+    from bake.side_pieces import hold_proofs
     a, b = storeys.get(room), storeys.get(body)
     if a is None or b is None or a[0] != b[0]:
         return True
-    return chk.storey_drawn(b[1], a[1])
+    return hold_proofs.storey_drawn(b[1], a[1])
 
 
 def faces(e):

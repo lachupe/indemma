@@ -1,7 +1,7 @@
 """The land of the ways across room sides (borders design P1.8, step 1): every walked way on the land meets the walk rule.
 
 A walked way is an OPEN or OPENING edge between two rooms of the land (or land and water) whose plates stand on the final land. Along its line, 4 units
-each side of the side, no step may be over WALK_STEP between points 0.5 apart (bake/side_checks.py way_land_bad(), T3). The planes stage, the banks and
+each side of the side, no step may be over WALK_STEP between points 0.5 apart (bake/side_pieces/way_clear.py way_land_bad(), T3). The planes stage, the banks and
 the lips leave crests, lips and steep water edges in many ways' lines (568 on bake 8, storage/p18-land-shapes/T3-CLASSES.md); this pass, the last change
 to the land before the decks are cleared (tools/planes_faces_stage.py join_tiles()), grades them:
 
@@ -33,19 +33,19 @@ from collections import Counter
 
 import numpy as np
 
-from bake import side_checks as chk
+from bake.side_pieces import walk_step
 from bake.shared.common import is_deck
 from bake.shared.grid import CELL_UNITS, FINE
 
 CELL, PER = CELL_UNITS, FINE   # world units across a cell, fine points to a cell (bake/shared/grid.py owns them)
 STEP = 0.5               # the walk rule's spacing along a way
-WALK = chk.WALK_STEP     # the walk rule: no step over this between two points STEP apart
+WALK = walk_step.WALK_STEP     # the walk rule: no step over this between two points STEP apart
 GRADE = 0.5              # the grade this pass lays: under WALK with a margin, so the triangles between the fine points still read under it
 GRADE_LONG = 0.57        # the last try, at LONG_LEN: nearer the rule, for the drops 8 units cannot take
 MOST = 4.0               # no point moves more: a way that would need more runs through a face (a cleft or steps, not a regrade; R3: over 3 a face)
 HALF_LEN = 4.0           # the check's reach each side of the side line (side_pieces.WAY_HALF_LEN)
 LONG_LEN = 6.0           # the furthest a slope reaches into a room's cell (borders design D2: the middle 4 of the cell stay the room's)
-HALF_W = 1.3             # the way's half width graded whole (side_checks.CLEAR_WAY / 2)
+HALF_W = 1.3             # the way's half width graded whole (way_clear.CLEAR_WAY / 2)
 SHOULDER = 2.0           # the blend each side of it, back to the land as it was
 STEPS_HALF_W = 2.2       # a high bank's way down is opened wide (the user, 2026-11-05, 7200: "Open it up, show steps"), not a dug channel
 STEPS_SHOULDER = 4.0     # and its walls flare back into the bank over this, not a lane between steep sides

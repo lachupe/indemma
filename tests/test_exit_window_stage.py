@@ -14,7 +14,7 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
-from bake import side_checks as chk
+from bake.side_pieces import way_clear
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
@@ -41,8 +41,8 @@ def in_way(result, w):
     keys = [k for k, v in result["pieces"].items() for p in v if p.role not in sp.NONBLOCK_ROLES and p.lift <= 0]
     if not ps:
         return set()
-    hits = chk.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], flat().at, w["cx"], w["cy"], w["ax"], w["ay"],
-                             w["hw"], w["hl"], w.get("h", chk.CLEAR_H))
+    hits = way_clear.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], flat().at, w["cx"], w["cy"], w["ax"], w["ay"],
+                             w["hw"], w["hl"], w.get("h", way_clear.CLEAR_H))
     return {keys[i] for i in hits}
 
 

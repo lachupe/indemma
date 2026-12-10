@@ -12,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 
-from bake import side_checks as chk  # noqa: E402
+from bake.side_pieces import piece_footing  # noqa: E402
 from bake.side_pieces import support  # noqa: E402
 from bake.side_pieces.support import SLACK, STACK_GAP  # noqa: E402
 from tools import side_closers_census as census  # noqa: E402
@@ -25,11 +25,11 @@ def pieces_over(world_dir, over=SLACK):
     ground = support.of_folder(world_dir)
     keep = np.nonzero((c["frame"] == 0) & (c["storey"] == 0) & ~c["canopy"])[0]
     x, y, z, r = c["x"][keep], c["y"][keep], c["z"][keep], c["w"][keep] / 2.0
-    px = x[:, None] + r[:, None] * chk.RING_X[None, :]
-    py = y[:, None] + r[:, None] * chk.RING_Y[None, :]
+    px = x[:, None] + r[:, None] * piece_footing.RING_X[None, :]
+    py = y[:, None] + r[:, None] * piece_footing.RING_Y[None, :]
     kit = c["kit"][keep]
-    if kit.any():           # a kit module's foot is the line along its length (side_checks.check_footing()'s ALONG), not a disc across a step
-        t = r[kit, None] * chk.RING_X[None, :]
+    if kit.any():           # a kit module's foot is the line along its length (piece_footing.check_footing()'s ALONG), not a disc across a step
+        t = r[kit, None] * piece_footing.RING_X[None, :]
         yaw = c["yaw"][keep][kit]
         px[kit] = x[kit, None] + t * np.cos(yaw)[:, None]
         py[kit] = y[kit, None] + t * np.sin(yaw)[:, None]

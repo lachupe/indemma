@@ -563,7 +563,7 @@ def covered(rooms, by_key, pieces, key, share, ways=None, extra=(), joined=None,
     """Whether key `key`'s line (its stretch) is closed by the other keys' pieces on it (their islands(): the stretches plan() gives them and
     T10 reads), a real exit's corridor counted open floor (way_spans()), and `extra` (lattice spans of the line its own record leaves closed by
     no stone: water, a town wall beside it, a mouth's or plot's span: side_pieces' wall_extra, the spans its gap check counts closed), over
-    `share` of it (side_checks.COVER_MOST: one bar): the proof of a HELD side (side_pieces.owners_before(), unproven_holds(); side_frames).
+    `share` of it (closer_band.COVER_MOST: one bar): the proof of a HELD side (side_pieces.owners_before(), unproven_holds(); side_frames).
     `joined`: plan()'s (FIX.934); `lines`: a Lines of `rooms`, `by_key` and `joined` (lines_of())."""
     lines = lines_of(rooms, by_key, lines, joined)
     ln = lines.of(key)

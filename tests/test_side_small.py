@@ -8,7 +8,9 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.side_pieces import side_pieces as sp
-from bake import side_checks as chk
+from bake.side_pieces import hold_proofs
+from bake.side_pieces import gap_rule
+from bake.side_pieces import way_clear
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_small as sm
@@ -256,8 +258,8 @@ class Ways(unittest.TestCase):
             self.assertTrue(small, terrain)
             ps = [p for v in result["pieces"].values() for p in v if p.role not in sp.NONBLOCK_ROLES and p.lift <= 0]
             for key, w in small.items():
-                hits = chk.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], ground.at, w["cx"], w["cy"],
-                                         w["ax"], w["ay"], w["hw"], w["hl"], chk.CLEAR_H * sm.scale_of(world, by_key[key]))     # as clear as a full room's, at its scale
+                hits = way_clear.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], ground.at, w["cx"], w["cy"],
+                                         w["ax"], w["ay"], w["hw"], w["hl"], way_clear.CLEAR_H * sm.scale_of(world, by_key[key]))     # as clear as a full room's, at its scale
                 self.assertEqual(len(hits), 0, (terrain, key, sorted({ps[i].kind for i in hits})))     # ... and nothing of it in the way
             self.assertEqual(result["failures"]["T3"], [], terrain)
 
@@ -292,7 +294,7 @@ class Ways(unittest.TestCase):
         mine = [{"cx": 4.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hw": 1.0, "u": 4.0}]          # the side's own way, as clear as any (CLEAR_H)
         twin = {"cx": 4.0, "cy": 0.1, "ax": 0.0, "ay": 1.0, "hw": 0.6}
         self.assertTrue(sm.on_own(g, twin, mine))                                         # a twin's way as clear: the own doorway keeps it
-        self.assertFalse(sm.on_own(g, dict(twin, h=chk.CLEAR_H / 2), mine))               # a smaller room's lower way: kept in the ways (T3)
+        self.assertFalse(sm.on_own(g, dict(twin, h=way_clear.CLEAR_H / 2), mine))               # a smaller room's lower way: kept in the ways (T3)
 
 
 
@@ -322,7 +324,7 @@ class LegendHouse(unittest.TestCase):
 class ModelReach(unittest.TestCase):
     """Decision 9 (batch D4b, MAPEDIT.1144/1145, decided by Fable 2026-11-26), by spans (Fable's houses review, 2026-12-02): a building model's
     room's side is the model's (held "model") only where the model's DRAWN footprint, after its fit scale, closes the line (its spans within
-    ACROSS, side_checks.holds_cover()); else the side is laid from its words, nothing over the model's spans."""
+    ACROSS, hold_proofs.holds_cover()); else the side is laid from its words, nothing over the model's spans."""
 
     SIZE = (7.9, 4.5, 7.39)      # a round house: held to a kit house's height, smaller than three rooms
 
@@ -338,9 +340,9 @@ class ModelReach(unittest.TestCase):
         return Geo("x", ends[0], ends[1], ends[2], -1.0, 1.0, course)
 
     def covered(self, boxes, rooms, room, side):
-        from bake import side_checks as chk
+        from bake.side_pieces import hold_proofs
         g = self.line(rooms[room], side)
-        return chk.holds_cover(sm.model_spans(boxes, {"a": room, "dir_a": side, "key": room + ":" + side + "|"}, g), g.L)
+        return hold_proofs.holds_cover(sm.model_spans(boxes, {"a": room, "dir_a": side, "key": room + ":" + side + "|"}, g), g.L)
 
     def test_a_round_house_in_the_middle_of_its_rooms_leaves_the_far_side_to_its_words(self):
         building_size.BOUNDS["res://round.glb"] = self.SIZE
@@ -579,7 +581,7 @@ class MouthFace(unittest.TestCase):
         self.assertEqual(len(spans), 1)
         a, b = spans[0]
         self.assertTrue(3.5 <= a <= 6.5 and 9.5 <= b <= 12.5, spans)
-        self.assertGreaterEqual(g.L - (b - a), chk.GAP_MOST, "past the footprint the side keeps its line")
+        self.assertGreaterEqual(g.L - (b - a), gap_rule.GAP_MOST, "past the footprint the side keeps its line")
         self.assertEqual(sm.mouth_spans(g, set(), west, north), [])
 
 
@@ -602,15 +604,15 @@ class MouthHold(unittest.TestCase):
         whole = {("8", "e"): self.footprint(-1.0, 17.0)}
         spans, length = sm.mouth_hold({"key": "9:north|", "kind": "closed"}, whole, set(), ((0.0, 0.0), (16.0, 0.0)), ground, lambda: g)
         self.assertEqual(length, g.L)
-        self.assertTrue(chk.holds_cover(spans, length))                   # the land covers the line: held
+        self.assertTrue(hold_proofs.holds_cover(spans, length))                   # the land covers the line: held
         part = {("8", "e"): self.footprint(2.0, 13.0)}      # the three marks (4, 8, 12) in it, 2 and 3 units of the line past it
         spans, length = sm.mouth_hold({"key": "9:north|", "kind": "closed"}, part, set(), ((0.0, 0.0), (16.0, 0.0)), ground, lambda: g)
-        self.assertFalse(chk.holds_cover(spans, length))                  # 4 units open past it: the side's course is laid there
+        self.assertFalse(hold_proofs.holds_cover(spans, length))                  # 4 units open past it: the side's course is laid there
         self.assertTrue(spans and spans[0][0] > 1.0 and spans[-1][1] <= 14.0, spans)      # on the land's fine grid (2 units)
 
     def test_a_mouth_hold_is_a_span_hold(self):
-        self.assertIn("mouth", chk.SPAN_HOLDERS)
-        self.assertNotIn(sm.KNOB, chk.SPAN_HOLDERS)
+        self.assertIn("mouth", hold_proofs.SPAN_HOLDERS)
+        self.assertNotIn(sm.KNOB, hold_proofs.SPAN_HOLDERS)
 
 
 class Front(unittest.TestCase):

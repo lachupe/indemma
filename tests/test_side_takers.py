@@ -1,4 +1,4 @@
-"""A hold is the spans its taker stands on (bake/side_pieces/side_takers.py, side_checks.holds_cover(); FEAT.271 plot, FIX.793 T4).
+"""A hold is the spans its taker stands on (bake/side_pieces/side_takers.py, hold_proofs.holds_cover(); FEAT.271 plot, FIX.793 T4).
 
 Rules, not map state: a model on the land closes the stretch of a line its wall stands on (within ACROSS), the rest of the line is the side
 pass's course, and a line is held whole only where the spans leave no open stretch over GAP_MOST."""
@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import side_checks as chk  # noqa: E402
+from bake.side_pieces import hold_proofs  # noqa: E402
 from bake.side_pieces import side_takers as st  # noqa: E402
 from bake.side_pieces.side_pieces import Geo  # noqa: E402
 
@@ -31,26 +31,26 @@ class TestSpans(unittest.TestCase):
         house = (st.front_box((0, 0, 1, 1), "north", 0.0, 10.4, 8.7), "front r:north")
         spans = st.spans_on(g, [house])
         self.assertEqual(spans, [(2.8, 13.2)])
-        self.assertFalse(chk.holds_cover(spans, g.L), "2.8 units open at each end: the side pass lays the course there")
+        self.assertFalse(hold_proofs.holds_cover(spans, g.L), "2.8 units open at each end: the side pass lays the course there")
 
     def test_a_model_a_little_off_the_line_still_takes_it_one_farther_does_not(self):
         g = north_line()
         near = ((-8.0, 10.0, 8.0, 20.0), "near")           # its wall 2 units past the line (within ACROSS)
         far = ((-8.0, 11.0, 8.0, 20.0), "far")             # 3 units past it
-        self.assertTrue(chk.holds_cover(st.spans_on(g, [near]), g.L))
+        self.assertTrue(hold_proofs.holds_cover(st.spans_on(g, [near]), g.L))
         self.assertEqual(st.spans_on(g, [far]), [])
 
     def test_a_line_is_held_whole_only_where_no_open_stretch_passes_gap_most(self):
-        self.assertTrue(chk.holds_cover([(0.0, 7.5), (8.0, 16.0)], 16.0))
-        self.assertFalse(chk.holds_cover([(0.0, 7.0), (8.0, 16.0)], 16.0))
-        self.assertTrue(chk.holds_cover([(0.0, 7.0)], 16.0, ways=[(7.0, 16.0)]), "a way crossing the rest is no open side")
-        self.assertFalse(chk.holds_cover([], 16.0))
+        self.assertTrue(hold_proofs.holds_cover([(0.0, 7.5), (8.0, 16.0)], 16.0))
+        self.assertFalse(hold_proofs.holds_cover([(0.0, 7.0), (8.0, 16.0)], 16.0))
+        self.assertTrue(hold_proofs.holds_cover([(0.0, 7.0)], 16.0, ways=[(7.0, 16.0)]), "a way crossing the rest is no open side")
+        self.assertFalse(hold_proofs.holds_cover([], 16.0))
 
     def test_icon_and_gem_holds_need_their_spans_and_open_air_is_no_proof(self):
-        for why in chk.SPAN_HOLDERS:
-            self.assertFalse(chk.holder_stands(why, "r", air=True), why)
-            self.assertFalse(chk.holder_stands(why, "r", spans=[(2.8, 13.2)], length=16.0), why)
-            self.assertTrue(chk.holder_stands(why, "r", spans=[(0.0, 16.0)], length=16.0), why)
+        for why in hold_proofs.SPAN_HOLDERS:
+            self.assertFalse(hold_proofs.holder_stands(why, "r", air=True), why)
+            self.assertFalse(hold_proofs.holder_stands(why, "r", spans=[(2.8, 13.2)], length=16.0), why)
+            self.assertTrue(hold_proofs.holder_stands(why, "r", spans=[(0.0, 16.0)], length=16.0), why)
         self.assertEqual(st.ICON, "icon")
 
 
@@ -141,7 +141,7 @@ class TestKitWall(unittest.TestCase):
         finally:
             sk.use({"edges": []})
         self.assertIn("h:north|", result["plot_spans"], "the line is a plot's")
-        self.assertTrue(chk.holds_cover(*result["plot_spans"]["h:north|"]), "and its model covers it")
+        self.assertTrue(hold_proofs.holds_cover(*result["plot_spans"]["h:north|"]), "and its model covers it")
         self.assertNotIn("h:north|", result["held"])
         self.assertTrue(result["pieces"].get("h:north|"), "the house keeps its wall")
 

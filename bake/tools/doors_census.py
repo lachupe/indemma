@@ -88,7 +88,7 @@ def side_header(path: str) -> dict:
 
 SOFT_MESHES = {"mound", "scree", "stone", "tuft", "reed", "snow", "ice", "cobble", "step", "rubble", "recess", "mouth", "lintel", "crown", "limb"}
 STACK_MESHES = {"block", "wall"}
-CLOSE_H, GAP_MOST = 1.0, 0.9          # bake/side_checks.py: a closing piece's height, the widest walkable gap
+CLOSE_H, GAP_MOST = 1.0, 0.9          # bake/side_pieces/gap_rule.py: a closing piece's height, the widest walkable gap
 
 
 KIT_ROLES = {"kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth"}

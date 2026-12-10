@@ -271,7 +271,7 @@ class Socket(unittest.TestCase):
     def test_a_seated_models_footprint_is_level_within_the_walk_limit(self):
         import numpy as np
         from bake.planes import building_fronts as bf
-        from bake import side_checks
+        from bake.side_pieces import walk_step
         from tests import test_building_fronts as fronts
         for piece in ("house", "hut", "chapel", "tower"):
             for grade in (-0.3, -0.1, 0.05, 0.1, 0.3):
@@ -286,8 +286,8 @@ class Socket(unittest.TestCase):
                     continue
                 self.assertTrue(box.any(), (piece, grade, row))
                 ground = new[box]
-                self.assertLessEqual(float(ground.max() - ground.min()), side_checks.WALK_STEP, (piece, grade, row))
-                self.assertLessEqual(float(np.abs(ground - 15.0).max()), side_checks.WALK_STEP, (piece, grade, row))
+                self.assertLessEqual(float(ground.max() - ground.min()), walk_step.WALK_STEP, (piece, grade, row))
+                self.assertLessEqual(float(np.abs(ground - 15.0).max()), walk_step.WALK_STEP, (piece, grade, row))
 
     def test_a_proposed_seat_moves_the_land_no_more_than_the_bake_lays(self):
         for grade in (0.02, 0.1, 0.2):

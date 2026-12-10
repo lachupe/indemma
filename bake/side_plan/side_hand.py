@@ -164,7 +164,7 @@ def side_receipts(book):
 
 
 def refused(book, key):
-    """Whether edge key `key` is a hand line's side the book answers `waiting` UNLAID (note_fates()): the proof of side_checks' `hand_unlaid`
+    """Whether edge key `key` is a hand line's side the book answers `waiting` UNLAID (note_fates()): the proof of hold_proofs' `hand_unlaid`
     hold, read from the one receipt book."""
     faces = {"%s %s" % tuple(half.split(":")[:2]) for half in key.split("|") if ":" in half}
     return any(" ".join(row.rsplit(" ", 2)[-2:]) in faces and verdict == "waiting" and why == UNLAID for row, verdict, why in side_receipts(book))

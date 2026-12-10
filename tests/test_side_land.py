@@ -301,11 +301,11 @@ class Flights(unittest.TestCase):
         self.assertEqual(pieces, {})                                        # the cut is the notch (a lip model floated over the way, trial 8)
 
     def test_no_tread_or_lip_in_a_bridge_way(self):
-        from bake import side_checks as chk
+        from bake.side_pieces import way_clear
         from bake.side_pieces import side_bodies as sb
         from bake.side_pieces import side_pieces as sp
         g = sp.Ground(np.full((40, 40), 5.0, np.float32), -2, 2, 5, 5)
-        bridge = {"key": "bridge:9", "cx": 6.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hw": chk.BRIDGE_HALF_W, "hl": chk.BRIDGE_HALF_LEN, "h": chk.BRIDGE_CLEAR_H,
+        bridge = {"key": "bridge:9", "cx": 6.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hw": way_clear.BRIDGE_HALF_W, "hl": way_clear.BRIDGE_HALF_LEN, "h": way_clear.BRIDGE_CLEAR_H,
                   "bridge": True}
         flight = {"key": "a:east|b:west", "x": 4.0, "y": 0.0, "dx": 1.0, "dy": 0.0, "treads": [1.0, 2.5, 4.0], "width": 2.2, "made": True, "rises": [0.3] * 3}
         notch = {"key": "c:east|d:west", "notch": True, "x": 6.0, "y": 0.0, "dx": 1.0, "dy": 0.0, "width": 6.6, "depth": 1.4}

@@ -23,4 +23,4 @@ def of_folder(world_dir):
 
 
 STACK_GAP = 0.15            # a piece stands on the one under it when its base is no more than this over that one's top
-SLACK = 0.05                # the most a piece's base stands over what holds it (side_checks.FLOAT, T1)
+SLACK = 0.05                # the most a piece's base stands over what holds it (piece_footing.FLOAT, T1)

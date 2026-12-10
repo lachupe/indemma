@@ -290,7 +290,7 @@
       "bake/side_plan/closed_sides.py",
       "bake/surface/cover_stage.py",
       "bake/inputs/readings_sides.py",
-      "bake/side_checks.py",
+      "bake/side_pieces/hold_proofs.py",
       "bake/side_pieces/side_compose.py",
       "bake/side_plan/side_facts.py",
       "bake/land/story.py",
@@ -905,7 +905,7 @@
     "tests/edge_kinds_smoke.gd",
     "tests/test_edges_checks.py"
    ],
-   "drawn_check": "bake/tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), side_checks.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: bake/edges/edge_table.gd exit_problems() (T10), the edge bake stops on it",
+   "drawn_check": "bake/tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), way_clear.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: bake/edges/edge_table.gd exit_problems() (T10), the edge bake stops on it",
    "ticket": "FIX.833 (Fable's E1 and calls A, D, 2026-12-03)",
    "state": "open"
   },
@@ -1024,9 +1024,9 @@
   },
   {
    "id": "side.hold",
-   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own receipt in the hand receipt book (waiting, unlaid), `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
+   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (hold_proofs.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own receipt in the hand receipt book (waiting, unlaid), `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but hold_proofs.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
    "stage": "bake: side pieces",
-   "owner": "bake/side_checks.py:HOLD_PROOFS",
+   "owner": "bake/side_pieces/hold_proofs.py:HOLD_PROOFS",
    "record": "data/world/side_pieces.bin (header held)",
    "readers": [
     "bake/side_pieces/side_frames.py",
@@ -1062,7 +1062,7 @@
    "readers": [
     "bake/side_pieces/side_pieces.py",
     "bake/side_pieces/side_small.py",
-    "bake/side_checks.py"
+    "bake/side_pieces/hold_proofs.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -2105,7 +2105,8 @@
    "record": "data/world/height_fine.bin (with cuts.bin and water_sheet.bin: the drawn land)",
    "readers": [
     "bake/side_pieces/side_pieces.py",
-    "bake/side_checks.py",
+    "bake/side_pieces/piece_footing.py",
+    "bake/side_pieces/way_clear.py",
     "bake/side_pieces/side_small.py",
     "tools/pieces_hang.py",
     "tools/world_bake.py"
@@ -7596,7 +7597,7 @@
   },
   {
    "id": "side.inside_wall",
-   "sees": "inside a building whose model the client takes off with the body inside (side_checks.TAKEN_OFF), what stands on every side and every way of its rooms that the model held: the room's own kit wall of the edge's kit facts (every face of such a room is a built kit face, bake/edges/kit_face.py), a way's with its doorway, shown from inside only; the face outside keeps the model (face.wall \"model:\"). A side whose faces the edge bake gave no kit facts stays the model's and T0 names it. FIX.951: 118096's north, a door under the Village_Timber model, stood with nothing round it inside",
+   "sees": "inside a building whose model the client takes off with the body inside (hold_proofs.TAKEN_OFF), what stands on every side and every way of its rooms that the model held: the room's own kit wall of the edge's kit facts (every face of such a room is a built kit face, bake/edges/kit_face.py), a way's with its doorway, shown from inside only; the face outside keeps the model (face.wall \"model:\"). A side whose faces the edge bake gave no kit facts stays the model's and T0 names it. FIX.951: 118096's north, a door under the Village_Timber model, stood with nothing round it inside",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:inside_record",
    "record": "data/world/side_pieces.bin (the side's kit pieces, header inside_only)",
@@ -7771,7 +7772,7 @@
   },
   {
    "id": "floor.shell_link_grade",
-   "sees": "how steep the cave shell's floor climbs along the walking line between two linked shell rooms on different floors: the rooms' blended floors where they walk within the walk rule's grade (bake/side_checks.py WALK_STEP per 0.5), else a ramp along the line through the shared side's mouth, as long as the rise needs at that grade, with the roof keeping its headroom over it",
+   "sees": "how steep the cave shell's floor climbs along the walking line between two linked shell rooms on different floors: the rooms' blended floors where they walk within the walk rule's grade (bake/side_pieces/walk_step.py WALK_STEP per 0.5), else a ramp along the line through the shared side's mouth, as long as the rise needs at that grade, with the roof keeping its headroom over it",
    "stage": "cave shell",
    "owner": "bake/cave_shell/mesh.py:graded",
    "record": "",

@@ -348,16 +348,16 @@ class RingKeepsOffABridge(unittest.TestCase):
 
     def test_a_low_course_piece_on_a_bridges_way_goes_and_on_an_exits_way_stays(self):
         import numpy as np
-        from bake import side_checks as chk
+        from bake.side_pieces import way_clear
         from bake.side_pieces import side_pieces as sp
         g = sp.Geo("1:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
         tuft = sp.Piece(g, "tuft", "course", 8.0, 0.3, 0.6, 0.6, 0.3, 0.0, 0x808080, 0.0, 0.0, "hedge")
         tuft.z = 10.0
-        self.assertLess(tuft.h, chk.CLEAR_H)
+        self.assertLess(tuft.h, way_clear.CLEAR_H)
         x, y = tuft.x, tuft.y
         way = {"key": "1:north|2:south", "cx": x, "cy": y, "ax": 0.0, "ay": 1.0, "hw": 1.5, "hl": 3.0}
-        bridge = dict(way, key="bridge:2", h=chk.BRIDGE_CLEAR_H, bridge=True)
+        bridge = dict(way, key="bridge:2", h=way_clear.BRIDGE_CLEAR_H, bridge=True)
         self.assertEqual(ring.clear([tuft], [way], ground), [tuft])
         self.assertEqual(ring.clear([tuft], [bridge], ground), [])
 

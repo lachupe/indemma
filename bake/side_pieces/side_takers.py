@@ -11,8 +11,8 @@ The rule, one for every taker of this kind:
                the line, or inside its room for an `inside` row) and what each drawn gem stands (gem_boxes(): its model's rectangle, its
                ring's runs, its parts; never the socket's rectangle of a gem built from parts).
   spans_on()   the spans (u0, u1) of a side's line a taker stands on: the projection of each box whose wall stands within ACROSS of
-               the line (side_checks.ACROSS: how far off its line a closing piece may stand), merged.
-  covers()     side_checks.holds_cover(): no open stretch over GAP_MOST outside the spans. Such a line is held whole for its taker; any
+               the line (closer_band.ACROSS: how far off its line a closing piece may stand), merged.
+  covers()     hold_proofs.holds_cover(): no open stretch over GAP_MOST outside the spans. Such a line is held whole for its taker; any
                other is laid by the side pass as its course with nothing inside the spans (side_small.off_spans()), the spans counting as
                closed for the gap rule (`wall_extra`).
   yard()       the course of such a line: a built line of the side's own family (yard_kind(): its fence, hedge or wall; a wood's hedge, a
@@ -29,7 +29,8 @@ import json
 import math
 import os
 
-from bake import side_checks as chk
+from bake.side_pieces import closer_band
+from bake.side_pieces import gap_rule
 from bake.shared import grid
 from bake.side_pieces.yard_kinds import YARD_KINDS
 
@@ -122,7 +123,7 @@ def gem_boxes(row, records):
         record = records.get(part.get("piece")) if isinstance(part, dict) else None
         if not record or not part.get("at"):
             continue
-        if float(record.get("height", 0.0)) * float(part.get("scale") or 1.0) * k >= chk.CLOSE_H:
+        if float(record.get("height", 0.0)) * float(part.get("scale") or 1.0) * k >= gap_rule.CLOSE_H:
             shapes.append(part_corners(part, record))
     return [(gem_corners(row, shape), name) for shape in shapes]
 
@@ -163,7 +164,7 @@ def corners_of(box):
     return list(box)
 
 
-def spans_on(g, boxes, across=chk.ACROSS):
+def spans_on(g, boxes, across=closer_band.ACROSS):
     """The merged spans (u0, u1) of side Geo `g`'s line (0..g.L) its takers' `boxes` ([(box, taker)], a box as corners_of() reads it) stand
     on: each box whose nearest wall along the line stands within `across` of it (or that the line runs through), projected onto the line.
     Pure."""

@@ -12,7 +12,7 @@ RoomBuild.in_shell()); a city's own builders (the header's `city`, SidePieces.ci
 (RoomFaces). Nothing else: a side the header marks `held` ("another drawer shows it": a model, a twin's pieces on the same line, a miniature) is
 marked drawn with no pieces of its own, and where the other drawer does not stand there, nothing is drawn. So the census does not trust a
 listing: it looks for what stands on the side's line, in the room's own frame and storey, at the room's floor, shown with the body in the room
-(a building model's kit wall, `inside_only`, only in its rooms). The stage holds a side by the same rule (bake/side_checks.py on_line(),
+(a building model's kit wall, `inside_only`, only in its rooms). The stage holds a side by the same rule (bake/side_pieces/closer_band.py on_line(),
 holder_stands(): side_pieces.run(), side_frames.lay_storey(), T0), so the census reads its functions:
 
   pieces        pieces of the side's own edge that close it (the CLOSES bit) on its line, covering COVER_MOST of its length or more;
@@ -73,7 +73,9 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import side_checks as chk  # noqa: E402
+from bake.side_pieces import closer_band
+from bake.side_pieces import hold_proofs
+from bake.side_pieces import gap_rule
 from bake.side_pieces import side_open  # noqa: E402
 from bake.side_pieces import side_miniature  # noqa: E402
 from bake.side_pieces import side_small  # noqa: E402
@@ -87,7 +89,7 @@ CLOSERS = ("pieces", "pieces_other", "twin", "model", "canopy", "shell", "city",
 SIDES = ("west", "north", "east", "south")
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
 CLOSES_BIT = 0x80           # SidePieces.CLOSES_BIT: the piece closes its side
-COVER_MOST, ACROSS = chk.COVER_MOST, chk.ACROSS       # the stage's rule (bake/side_checks.py on_line(), holder_stands())
+COVER_MOST, ACROSS = closer_band.COVER_MOST, closer_band.ACROSS       # the stage's rule (bake/side_pieces/closer_band.py on_line(), holder_stands())
 from bake.shared.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
 STACK_SHARE = 0.8           # share of the smaller rectangle another covers to be drawn on it
 STACK_FLOOR = 2.3           # floors closer than this (half a storey) are one floor
@@ -95,7 +97,7 @@ LINE_EPS = 0.02             # cells: two rectangles' sides on one line
 PLATE_EPS = 0.05            # cells: a floor plate's middle off its rectangle's centre
 LINEAR = {"wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"}   # SideDraw.LINEAR: long along their yaw
 CANOPY = {"crown", "limb"}  # SideDraw.CANOPY_PIECES: a tree room's leaves and limb, laid at its platform (bake/side_pieces/side_canopy.py)
-BUILT_TERRAIN = set(chk.BUILT_TERRAIN)
+BUILT_TERRAIN = set(hold_proofs.BUILT_TERRAIN)
 
 
 # --- the baked inputs ---------------------------------------------------------------------------------------------------------------------
@@ -213,7 +215,7 @@ class Room:
         return "y", self.y + self.h, self.x, self.x + self.w
 
     def open_air(self):
-        return chk.open_air(self.terrain, self.sky)
+        return hold_proofs.open_air(self.terrain, self.sky)
 
 
 def load_rooms(table, heights, places, terrains, names, cells=None):
@@ -270,7 +272,7 @@ def faces_of(table):
 
 
 def line_of(room, side):
-    """side_checks.on_line()'s line of `room`'s side `side`, in units: (axis, at, lo, hi, the room's depth across it)."""
+    """closer_band.on_line()'s line of `room`'s side `side`, in units: (axis, at, lo, hi, the room's depth across it)."""
     axis, at, lo, hi = room.line(side)
     return axis, at * CELL, lo * CELL, hi * CELL, (room.w if axis == "x" else room.h) * CELL
 
@@ -284,10 +286,10 @@ def shown_in(pieces, room, idx):
 
 
 def on_line(pieces, room, side, idx, level=True):
-    """side_checks.on_line() (the stage's rule) of pieces `idx` on `room`'s side `side`, at the height each stands at as the room's floor is
+    """closer_band.on_line() (the stage's rule) of pieces `idx` on `room`'s side `side`, at the height each stands at as the room's floor is
     given (height_of())."""
     cols = dict(pieces.cols, z=pieces.cols["z_world"] if not room.frame else pieces.cols["z"])
-    return chk.on_line(cols, np.asarray(idx, np.int64), line_of(room, side), room.floor, room.scale, room.open_air(), level)
+    return closer_band.on_line(cols, np.asarray(idx, np.int64), line_of(room, side), room.floor, room.scale, room.open_air(), level)
 
 
 def height_of(c, idx, room):
@@ -403,7 +405,7 @@ def closers(ctx, room, side):
         found["canopy"] = "a tree room's canopy (%d leaf clumps and limbs of %s)" % (int(p.cols["canopy"][own].sum()), own_key)
     elif len(own) and not len(shown_in(p, room, own)):     # the edge's kit wall is a building model's inside, the model the face this room sees
         across = e.get("b" if k == "a" else "a")
-        if chk.holder_stands("model", room.id, ctx["over"].get(room.id), beside=bool(across) and across in ctx["over"]) and not room.open_air():
+        if hold_proofs.holder_stands("model", room.id, ctx["over"].get(room.id), beside=bool(across) and across in ctx["over"]) and not room.open_air():
             found["model"] = "a building model's wall, its inside shown only in %s" % ",".join(sorted(p.inside.get(p.index.get(own_key, -1), ())))
     elif len(own):
         here = own[(p.cols["frame"][own] == (frame if frame is not None else -1)) & ((p.cols["storey"][own] == room.storey) | (not room.frame))]
@@ -454,14 +456,14 @@ def closers(ctx, room, side):
             spans += mine
         if foreign:
             notes["pieces_of_other_place"] = ", ".join("%s (%d)" % kv for kv in foreign.most_common(3))
-        if held == "twin":      # a twin's pieces on the line close the side where they are shown to a body in the room (side_checks.holder_stands())
-            shown = [s for k, ss in theirs.items() if chk.holder_stands("twin", room.id, twin_laid=True, shown_to=ctx["inside_only"].get(k)) for s in ss]
-            if shown and chk.holder_stands("twin", room.id, twin_laid=True, share=chk.covered(spans + shown, span_lo, span_hi)):
+        if held == "twin":      # a twin's pieces on the line close the side where they are shown to a body in the room (hold_proofs.holder_stands())
+            shown = [s for k, ss in theirs.items() if hold_proofs.holder_stands("twin", room.id, twin_laid=True, shown_to=ctx["inside_only"].get(k)) for s in ss]
+            if shown and hold_proofs.holder_stands("twin", room.id, twin_laid=True, share=gap_rule.covered(spans + shown, span_lo, span_hi)):
                 found["twin"] = "%d closing pieces of its twin's wall, shown with the body in %s" % (len(shown), room.id)
                 spans += shown
     across = e.get("b" if k == "a" else "a")
-    if held == "model" and not room.open_air() and chk.holder_stands("model", room.id, ctx["over"].get(room.id), beside=bool(across) and across in ctx["over"]):
-        found["model"] = "the model is shown in the room (%s)" % (ctx["over"].get(room.id) or "the model across")      # side_checks.holder_stands()
+    if held == "model" and not room.open_air() and hold_proofs.holder_stands("model", room.id, ctx["over"].get(room.id), beside=bool(across) and across in ctx["over"]):
+        found["model"] = "the model is shown in the room (%s)" % (ctx["over"].get(room.id) or "the model across")      # hold_proofs.holder_stands()
     flush_share = 0.0
     for o, share in across_rooms(ctx["grid"], room, side):
         if o.floor - room.floor >= FACE_STEP:
@@ -473,9 +475,9 @@ def closers(ctx, room, side):
         else:
             notes["drop"] = "%s lies %.1f lower" % (o.id, room.floor - o.floor)
     whole = {"open_floor", "shell", "city", "interface", "land", "canopy", "model", "stated_open", "bridge", "mouth", "water"} & set(found)
-    share = chk.covered(spans, span_lo, span_hi) + flush_share
+    share = gap_rule.covered(spans, span_lo, span_hi) + flush_share
     if whole or share >= COVER_MOST:
-        if chk.covered(spans, span_lo, span_hi) < COVER_MOST and not whole and not room.open_air():
+        if gap_rule.covered(spans, span_lo, span_hi) < COVER_MOST and not whole and not room.open_air():
             return "flush_only", found, notes
         return "closed", found, notes
     return ("partly" if share > 0.05 else "open"), found, notes

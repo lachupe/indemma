@@ -47,10 +47,11 @@ from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_small
 from bake.planes import building_size
-from bake import side_checks
+from bake.side_pieces import hold_proofs
 from bake.side_pieces import side_bodies as sb
 
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
+from bake.side_pieces import closer_band
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a room row's wall letters
 COURSE = "-"                  # FrameGeometry.LETTER: the land's course on the side
 RING = "r"                    # FrameGeometry.LETTER: the side a palisade ring stands on (rings_of())
@@ -539,11 +540,11 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     for key in empty:
         rec, e = sides.get(key) or {}, edge_of.get(key) or {}
         if key in ways or "entrance" in rec or e.get("kind") in WAY_KINDS:
-            result["open_ways"][key] = way_left(e, frame_rooms)       # a way that frames nothing: open ground (WAY, side_checks.is_way())
-        elif rec.get("reason") in sp.chk.HOLD_PROOFS:
+            result["open_ways"][key] = way_left(e, frame_rooms)       # a way that frames nothing: open ground (WAY, hold_proofs.is_way())
+        elif rec.get("reason") in hold_proofs.HOLD_PROOFS:
             result["held"].setdefault(key, rec["reason"])      # its own reason is its row (fall_air ..., hand_unlaid), proven by HOLD_PROOFS
             continue
-        elif sp.stretches.covered(here, owned_by, result["pieces"], key, sp.chk.COVER_MOST, corridors, (), result.get("joined")):
+        elif sp.stretches.covered(here, owned_by, result["pieces"], key, closer_band.COVER_MOST, corridors, (), result.get("joined")):
             result["held"][key] = sp.stretches.HELD        # the other keys' courses on its line close it (COVERED)
         else:
             result["failures"]["T0"].append((key, "no piece"))      # nobody would draw it
@@ -824,8 +825,8 @@ def ringed_sides(table):
 
 def listing_of(result, framed, edges, doc, ringed=frozenset()):
     """T0's listing over the land's pass `result` and the frames' `framed` (FEAT.67 S4 K2): {reason: count} of every closed side, not a city's
-    nor its interface, with no piece of its own (side_checks.listing()). `ringed`: the sides a palisade ring stands on (ringed_sides())."""
-    from bake import side_checks as chk
+    nor its interface, with no piece of its own (side_listing.listing()). `ringed`: the sides a palisade ring stands on (ringed_sides())."""
+    from bake.side_pieces import side_listing
     rs = [result] + [f["result"] for f in framed]
     city = {k for r in rs for k in r.get("interface") or ()}
     drawn = {k for r in rs for k, ps in r["pieces"].items() if ps}
@@ -842,11 +843,11 @@ def listing_of(result, framed, edges, doc, ringed=frozenset()):
     named += [("plate", {k for k, rec in sides.items() if rec.get("plate") or rec.get("kit")}), ("no_record", {e["key"] for e in edges} - set(sides))]
     unstated = {k for k, v in held.items() if v == sc.UNSTATED} | {k for k, rec in sides.items() if rec.get("reason") == sc.UNSTATED}
     closed = [e["key"] for e in edges if e.get("kind") in ("closed", "void") and e["key"] not in city and e["key"] not in unstated]     # E1: an unstated side is open
-    return dict(Counter(chk.listing(closed, named, {k: rec["same_as"] for k, rec in sides.items() if rec.get("same_as")}).values()))
+    return dict(Counter(side_listing.listing(closed, named, {k: rec["same_as"] for k, rec in sides.items() if rec.get("same_as")}).values()))
 
 
 DECIDED = ("closed", "void", "opening", "drawn")     # the edge kinds with a side to decide: a closed side, a way through one (an open floor is the table's own row)
-OPEN_HELD = side_checks.OPEN_HELD                       # a way the bake lays nothing for: open ground (no record of its own, or one with nothing to stand)
+OPEN_HELD = hold_proofs.OPEN_HELD                       # a way the bake lays nothing for: open ground (no record of its own, or one with nothing to stand)
 
 
 def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):
@@ -892,11 +893,11 @@ def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):
 
 
 def unproven_holds(result, framed, edges):
-    """FIX.799 E4: {key: reason} of every held side whose hold has no proof (side_checks.HOLD_PROOFS): a reason the table does not name, a
+    """FIX.799 E4: {key: reason} of every held side whose hold has no proof (hold_proofs.HOLD_PROOFS): a reason the table does not name, a
     WAY reason on a face with no way, an OPEN_BY reason with no stated reason (the edge's closure `open_by`, or its decider's: compose's
     fall, over_drop()'s drop), a DRAWER reason with no drawer's row, and the stage's own failed proofs (a pass's `unproven`: a bridge's deck
     short of the line). Counted and reported; laid once the trial look says so (the coordinator, 2026-12-03)."""
-    from bake import side_checks as chk
+    from bake.side_pieces import hold_proofs
     rs = [result] + [f["result"] for f in framed]
     by = {e["key"]: e for e in edges}
     for e in edges:
@@ -909,21 +910,21 @@ def unproven_holds(result, framed, edges):
     book = result.get("receipts") or {}
     for r in rs:
         for k, why in (r.get("held") or {}).items():
-            proof = chk.header_proof(why, by.get(k))
-            if chk.HOLD_PROOFS.get(why) == chk.HAND:
+            proof = hold_proofs.header_proof(why, by.get(k))
+            if hold_proofs.HOLD_PROOFS.get(why) == hold_proofs.HAND:
                 proof = side_hand.refused(book, k)      # the hand line's own receipt: waiting, unlaid (side_hand.note_fates(), the one book)
-            if proof is False and not (chk.HOLD_PROOFS.get(why) == chk.OPEN_BY and k in stated):
+            if proof is False and not (hold_proofs.HOLD_PROOFS.get(why) == hold_proofs.OPEN_BY and k in stated):
                 out.setdefault(k, why)
     return out
 
 
 def holds_report(result, framed, edges):
     """The report's line of the holds with no proof (unproven_holds()), by reason."""
-    from bake import side_checks as chk
+    from bake.side_pieces import hold_proofs
     counts = Counter(unproven_holds(result, framed, edges).values())
-    waiting = Counter(v for r in [result] + [f["result"] for f in framed] for v in (r.get("held") or {}).values() if v in chk.HOLD_TICKETS)
+    waiting = Counter(v for r in [result] + [f["result"] for f in framed] for v in (r.get("held") or {}).values() if v in hold_proofs.HOLD_TICKETS)
     return "holds unproven (FIX.799 E4, not laid yet): %d%s\n" % (sum(counts.values()), "  " + ", ".join("%s %d" % kv for kv in counts.most_common()) if counts else "") \
-        + "".join("holds waiting on a ticket: %s %d (%s)\n" % (k, n, chk.HOLD_TICKETS[k]) for k, n in sorted(waiting.items()))
+        + "".join("holds waiting on a ticket: %s %d (%s)\n" % (k, n, hold_proofs.HOLD_TICKETS[k]) for k, n in sorted(waiting.items()))
 
 
 def report_text(framed, table=None):
@@ -1022,7 +1023,7 @@ def encode(result, framed=()):
     """The file's bytes (side_pieces.encode()'s format, bake/side_pieces/side_pieces.py): the land's pieces (frame 0, storey 0) and each frame's, records sorted by
     (frame, storey, tile); the header's `frames` names the frames (index 0 the world) and a `tiles` row is [tx, ty, first, count, frame, storey]."""
     from bake.side_pieces import side_pieces as sp
-    from bake import side_checks as chk
+    from bake.side_pieces import gap_rule
     parts = [("", 0, result)] + [(f["frame"], int(f["storey"]), f["result"]) for f in framed]
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[2]["pieces"].values())})      # "" the world, its storeys off 0 too (S4 B2)
     keys, ps, cols = [], [], defaultdict(list)
@@ -1075,13 +1076,13 @@ def encode(result, framed=()):
         start = end
     head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces/side_pieces.py, bake/side_pieces/side_frames.py)", "tile": sp.TILE,
                        "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + sk.names(ps), "kits": sk.table(sk.names(ps)), "roles": sp.ROLES, "frames": names,
-                       "edges": keys + interface + land + list(held), "interface": interface, "land": land, "held": held, "room_drawn": list(sp.chk.ROOM_DRAWN), "listing": result.get("listing") or {},      # FIX.799 E4: the held reasons the room's own builder draws (the client's one list)
+                       "edges": keys + interface + land + list(held), "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},      # FIX.799 E4: the held reasons the room's own builder draws (the client's one list)
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),      # FIX.535: the towns' outline: [kind, why no ring, gate, laid]
                        "tower_ways": sorted({k for _, _, r in parts for k in ((r.get("ring") or {}).get("tower_ways") or ())}),      # FIX.540: ways under a gate tower: no leaf
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),      # FIX.536: every settlement: [the ring's kind, by what, rooms]
                        "over_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("over_ways") or {}).items()))),      # FIX.532: whole walls the layout draws a way across
                        "twin_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("twin_ways") or {}).items()))),      # ... and walls with no exit opened for the way of a room on their own rectangle
-                       "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= chk.GAP_MOST},      # FIX.496: no exit, drawn walkable
+                       "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},      # FIX.496: no exit, drawn walkable
                        "bodies": result.get("bodies") or {}, "entrances": {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn},
                        "inside_only": inside, "tiles": tiles,      # MAPEDIT.971: a building model's kit walls, drawn while the body is in one of its rooms (SideKitDraw)
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),      # FIX.666: sides with pieces past their own stretch (none)
