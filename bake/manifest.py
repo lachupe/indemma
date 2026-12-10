@@ -167,7 +167,7 @@ CODE = {
 NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
              "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES,
-             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs", "bake.game_rows") + NO_BYTES}
+             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),

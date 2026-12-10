@@ -11,6 +11,8 @@ const WORLD_CELLS: StringName = &"_world_cells"
 const REFERENCE: String = "@"
 const CLASS: String = "class"
 const VALUE: String = "value"
+const WRITER: String = ("run the bake, or pull the world pack of a release that holds the row file; on a checkout whose store holds "
+	+ "the layout's pieces: python3 -m bake.transform_layout export --world=DIR (the pieces come from python3 -m bake.transform_layout step)")
 const FIELDS: Array[StringName] = [
 	&"_world_cells", &"frames", &"claimed", &"places", &"lifted", &"land", &"rects", &"derived", &"rules_census", &"rules_dropped",
 	&"rules_source", &"found_moves", &"found_placed", &"fit_answers", &"superseded", &"rejected", &"in_world", &"story", &"warnings",
@@ -87,12 +89,12 @@ static func path_in(folder: String) -> String:
 
 static func open(folder: String) -> WorldRows:
 	var path: String = path_in(folder)
-	return WorldRows.open(path) if FileAccess.file_exists(path) else null
+	return WorldRows.open(path, WRITER) if FileAccess.file_exists(path) else null
 
 
 static func fill(catalogue: MapCatalogue, rows: WorldRows) -> String:
 	if rows == null:
-		return "no baked layout (%s): run the bake" % FILE
+		return "no baked layout the game can read (%s): %s" % [FILE, WRITER]
 	var ids: PackedStringArray = rows.head("room_ids") if rows.has_head("room_ids") else PackedStringArray()
 	var known: int = 0
 	for id: String in ids:

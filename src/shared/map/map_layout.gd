@@ -101,6 +101,11 @@ func read_grounds_from(rows: WorldRows) -> void:
 	grounds = {}
 	if rows != null:
 		rows.keep(GROUND_TABLE, GROUND_ROWS_KEPT)
+		rows.seal(GROUND_TABLE)
+
+func take_grounds(made: Dictionary) -> void:
+	grounds = made
+	ground_rows = null
 
 func ground_record(id: String) -> Dictionary:
 	if ground_rows != null:

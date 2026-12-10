@@ -215,7 +215,7 @@ class Verdicts:
         return counts
 
 
-def verify_fine(folder, ledges_file=None, quiet=False, pieces=None):
+def verify_fine(folder, ledges_file=None, quiet=False, pieces=None, exported=False):
     """A bake's fine grid in `folder` read back as the client will. The file's sha256 and size; its round trip to the
     box's dimensions; height.bin equal to the mean of the points under each texel; every stamped room's flat core flat
     to 0 (rooms in `overlaps` apart); the range; the ledges shipped against those planned (ledge_faults(); with `ledges_file`,
@@ -227,12 +227,12 @@ def verify_fine(folder, ledges_file=None, quiet=False, pieces=None):
     global _QUIET
     _QUIET = quiet
     try:
-        return _verify_fine(folder, ledges_file, pieces)
+        return _verify_fine(folder, ledges_file, pieces, exported)
     finally:
         _QUIET = False
 
 
-def _verify_fine(folder, ledges_file, pieces):
+def _verify_fine(folder, ledges_file, pieces, exported=False):
     w = _World(folder)
     records = []
 
@@ -427,7 +427,7 @@ def _verify_fine(folder, ledges_file, pieces):
     run("ground", lambda: verify_ground(folder, expect))
     run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect))
     run("seats", lambda: verify_seats(folder, expect))
-    run("layout_pieces", lambda: verify_layout_pieces(folder, expect))
+    run("layout_pieces", lambda: verify_layout_pieces(folder, expect, exported), "exported" if exported else "")
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
     run("statements", statements)
     run("guarantees", lambda: verify_guarantees(folder, expect))
@@ -861,20 +861,21 @@ def verify_ground(folder, expect):
     expect.count("ground_seams", len(seams), "ground: rooms whose floor holds a cut of the land or a hollow over %.1f: %d" % (gc.UNDER, len(seams)))
 
 
-def verify_layout_pieces(folder, expect):
-    """The room steps' layout is the game's (bake/tools/layout_pieces.py): no room of the world's frame whose `world` row of the edge table and
-    the baked layout's pieces differ in storey or rectangle. A folder whose layout.var is not the export of the store's pieces is not compared."""
+def verify_layout_pieces(folder, expect, exported=False):
     from bake.tools import layout_pieces
     if not os.path.exists(os.path.join(folder, "edges.json.gz")):
         return
     found = layout_pieces.of_folder(folder)
-    if found is None:
+    if found is None and not exported:
         say("      layout_pieces: this folder's layout.var is not the export of the store's pieces (not compared)")
         return
-    for row in found[:6]:
+    apart = found is None
+    rows = found or []
+    for row in rows[:6]:
         say("      %s %s: the room steps %s, the game %s" % row)
-    expect(not found, "the room steps decided on the layout the game lays: %d rooms differ %s" % (len(found), [r[0] for r in found[:8]]),
-           "layout_pieces", len(found))
+    told = "layout.var is not the export of this checkout's store (python3 -m bake.transform_layout export writes it)" if apart else \
+        "%d rooms differ %s" % (len(rows), [r[0] for r in rows[:8]])
+    expect(not apart and not rows, "the room steps decided on the layout the game lays: %s" % told, "layout_pieces", 1 if apart else len(rows))
 
 
 def verify_seats(folder, expect):
@@ -1151,10 +1152,10 @@ def pieces_on_support(folder):
     return {"check": "support", "ok": not len(left), "count": int(len(left)), "line": line}
 
 
-def verify(folder, ledges_file=None):
+def verify(folder, ledges_file=None, exported=False):
     """Every check on `folder` (verify_fine(), pieces_on_support()), their verdicts kept in the store; True when all hold."""
     pieces = Verdicts()
-    rows = verify_fine(folder, ledges_file, pieces=pieces)
+    rows = verify_fine(folder, ledges_file, pieces=pieces, exported=exported)
     pieces.run("support", lambda: rows.append(pieces_on_support(folder)), rows)
     pieces.done()
     log("  verify: %d checks' verdicts reused (every file they read unchanged), %d ran: %s" % (len(pieces.reused), len(pieces.ran), pieces.ran))
@@ -1166,8 +1167,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("folder", metavar="DIR", help="the bake folder to check")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what bake/steps/ledge_input.gd wrote: the ledges shipped are held against this file too")
+    parser.add_argument("--layout-exported", action="store_true",
+                        help="the bake has just exported DIR's layout.var from the store (bake/release.sh): a folder that is not that export fails")
     args = parser.parse_args(argv)
-    return 0 if verify(args.folder, args.ledges) else 1
+    return 0 if verify(args.folder, args.ledges, args.layout_exported) else 1
 
 
 if __name__ == "__main__":

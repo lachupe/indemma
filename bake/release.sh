@@ -160,7 +160,7 @@ log_tag=8o step 8 "who draws the ground at every point" python3 -m bake.ground_o
 log_tag=8x step 8 "the game's layout binary from the store" python3 -m bake.transform_layout export "--world=$release"
 step 9 "manifest again" "${command[@]}" --manifest-only
 if (( verify )); then
-  step 10 "verify" python3 -m bake.tools.verify "$release" --ledges "$ledges"
+  step 10 "verify" python3 -m bake.tools.verify "$release" --layout-exported --ledges "$ledges"
   if (( run )); then python3 tools/store_check.py verified "$release" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
 step 11 "place the release into $target" python3 -m bake.place "$release" "$target"

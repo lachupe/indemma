@@ -187,7 +187,7 @@ class Step(unittest.TestCase):
         godot_variant.write_file(emit, godot_variant.file_bytes(state()))
         out = T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
         with open(out, "rb") as handle:
-            self.assertEqual(handle.read(), layout_rows.file_of(state()))
+            self.assertEqual(handle.read(), layout_rows.file_of(json.loads(json.dumps(state(), sort_keys=True))))
 
     def test_the_producer_is_handed_a_file_to_emit_and_the_folder_to_lay_out_on(self):
         words = T.producer("maps/m", self.world, "/scratch/1.emit", "land")
@@ -301,7 +301,7 @@ class NoLayoutJson(unittest.TestCase):
         self.assertEqual(manifest.OUTPUTS[T.OUT], ("world", True))
 
 
-GROUNDS_READ = re.compile(r"\b(?:layout|map|laid)\.grounds\b(?!\s*=[^=])")
+GROUNDS_READ = re.compile(r"\b(?:layout|map|laid)\.grounds\b")
 
 
 def reading_grounds(root=ROOT):
@@ -323,7 +323,7 @@ class GroundRecordsHaveOneReader(unittest.TestCase):
     def test_no_script_reads_the_layouts_ground_table_itself(self):
         self.assertEqual(reading_grounds(), [])
 
-    def test_the_check_catches_a_direct_read_and_lets_the_producer_write(self):
+    def test_the_check_catches_a_direct_read_and_a_write_past_the_setter(self):
         with tempfile.TemporaryDirectory() as root:
             os.makedirs(os.path.join(root, "src"))
             os.makedirs(os.path.join(root, "bake"))
@@ -331,7 +331,43 @@ class GroundRecordsHaveOneReader(unittest.TestCase):
                 handle.write("var record: Variant = map.grounds.get(id)\n")
             with open(os.path.join(root, "bake", "producer.gd"), "w", encoding="utf-8") as handle:
                 handle.write("layout.grounds = choice.records(overlay)\n")
-            self.assertEqual(reading_grounds(root), ["src/old.gd"])
+            with open(os.path.join(root, "bake", "fine.gd"), "w", encoding="utf-8") as handle:
+                handle.write("layout.take_grounds(choice.records(overlay))\n")
+            self.assertEqual(reading_grounds(root), ["bake/producer.gd", "src/old.gd"])
+
+
+class WriterRefusals(unittest.TestCase):
+    def test_a_float_past_float32_stays_a_double(self):
+        made = layout_rows.native({"#": "pf", "v": [1e300, 0.5]}, {}, single=True)
+        self.assertEqual((made.typecode, list(made)), ("d", [1e300, 0.5]))
+
+    def test_a_plain_dictionary_in_the_references_form_stops_the_export(self):
+        with self.assertRaises(layout_rows.NotNative):
+            layout_rows.native({"held": {"@": 3}}, {})
+
+
+class ReadersLeaveTheStore(unittest.TestCase):
+    def test_a_reader_makes_no_store_where_none_is(self):
+        from bake.store import NoStore
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "none", "pieces.sqlite")
+            with self.assertRaises(NoStore):
+                Store(path, create=False)
+            self.assertFalse(os.path.exists(os.path.dirname(path)))
+
+    def test_reading_moves_no_seq(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "p.sqlite")
+            store = Store(path)
+            T.run_step(store, "no map", tmp, say=lambda _line: None, state=state())
+            store.close()
+            reader = Store(path, create=False)
+            try:
+                before = reader.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
+                self.assertIn("places", baked_layout.read(reader.reader(), ("places",))["layout"])
+                self.assertEqual(reader.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone(), before)
+            finally:
+                reader.close()
 
 
 if __name__ == "__main__":

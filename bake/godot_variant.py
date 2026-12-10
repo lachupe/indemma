@@ -7,15 +7,10 @@ Variant encoding, so the game reads it with FileAccess.get_var() instead of pars
     python3 -m bake.godot_variant check FILE...      exit 1 where a FILE's twin is missing or is not FILE's value now
     python3 -m bake.godot_variant rows IN.json OUT   the row file of a JSON document {head, defaults, tables} (rows_file(); a test's fixture)
 
-The game's layout is a row file with no JSON beside it (bake/layout_rows.py, written by bake/transform_layout.py). read_file() and decode()
-read what a Godot step hands over with store_var(): null, bool, int, float, String, StringName, untyped Array and Dictionary, and
-raises on any other kind.
-
 The encoding is the one marshalls.cpp writes for var_to_bytes() / FileAccess.store_var(): a 4-byte little-endian header
-(the type, ENCODE_FLAG_64 in bit 16 for a 64-bit number), then the value. Only the kinds JSON gives are written: null, bool,
-number, string, array, dictionary. Every number is a FLOAT, as Godot's JSON.parse() gives every number, so the value read is
-the one the JSON parse gave and the readers' code is unchanged (a float that a 32-bit float holds exactly takes 4 bytes, as
-Godot writes it). Keys and order are the JSON's own (json.load keeps them); same input, same bytes.
+(the type, ENCODE_FLAG_64 in bit 16 for a 64-bit number), then the value. A twin's numbers are all FLOAT, as Godot's JSON.parse() gives every number
+(a float that a 32-bit float holds exactly takes 4 bytes, as Godot writes it). Keys and order are the JSON's own (json.load keeps
+them); same input, same bytes.
 
 The twin file is FileAccess's compressed file (FileAccess.open_compressed(path, READ, COMPRESSION_DEFLATE)): the magic `GCPF`,
 the mode (1, deflate), the block size, the whole length, each block's compressed length, then the blocks, each a zlib stream

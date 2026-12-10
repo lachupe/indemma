@@ -10,7 +10,6 @@ from bake import baked_layout, godot_variant, layout_rows
 from bake.common import PROJECT
 
 NAME = "layout"
-INPUTS = ()
 KINDS = baked_layout.KINDS
 EXPORT = "baked_export"
 OUT = "layout.var"
@@ -47,16 +46,16 @@ def produce(map_path, world, verb="land", scratch=None, project=PROJECT):
 
 
 def put(store, state):
-    from bake.dirty import Dirty
-    d = Dirty(NAME, INPUTS, store=store)
     pieces = baked_layout.split(state)
-    for (kind, key), value in pieces.items():
-        d.put(kind, key, value)
-    for kind in KINDS:
-        for key in d.held(kind):
-            if (kind, key) not in pieces:
-                d.remove(kind, key)
-    return dict(d.done(), pieces=len(pieces))
+    with store.tx() as tx:
+        for (kind, key), value in sorted(pieces.items()):
+            tx.put(kind, key, value, NAME)
+        for kind in KINDS:
+            for key in tx.keys(kind):
+                if (kind, key) not in pieces:
+                    tx.remove(kind, key, NAME)
+        counts = dict(tx.puts)
+    return dict(counts, pieces=len(pieces))
 
 
 def run_step(store, map_path, world, verb="land", say=print, state=None):
@@ -92,7 +91,9 @@ def exported(tx, world):
 
 
 def pack(emit, out):
-    state = baked_layout.join(baked_layout.split(godot_variant.read_file(emit)))
+    from bake.store import canon, load
+    pieces = baked_layout.split(godot_variant.read_file(emit))
+    state = baked_layout.join({name: load(canon(piece)) for name, piece in pieces.items()})
     return godot_variant.write_file(out, layout_rows.file_of(state))
 
 

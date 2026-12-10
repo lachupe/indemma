@@ -44,18 +44,13 @@ static func read(path: String) -> Variant:
 				+ "bake/transform_edges.py for the edge table); a folder from before the twins: python3 -m bake.godot_variant twin --all %s")
 				% [path, twin.get_file(), ProjectSettings.globalize_path(path.get_base_dir())])
 		return null
-	return read_file(twin)
-
-static func read_file(binary: String) -> Variant:
-	if binary.is_empty() or not FileAccess.file_exists(binary):
-		return null
-	var file := FileAccess.open_compressed(binary, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
+	var file := FileAccess.open_compressed(twin, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
 	if file == null:
-		push_error("WorldPack: %s does not open (%s)" % [binary, error_string(FileAccess.get_open_error())])
+		push_error("WorldPack: %s does not open (%s)" % [twin, error_string(FileAccess.get_open_error())])
 		return null
 	var value: Variant = file.get_var()
 	if file.get_error() != OK:
-		push_error("WorldPack: %s does not read (%s)" % [binary, error_string(file.get_error())])
+		push_error("WorldPack: %s does not read (%s)" % [twin, error_string(file.get_error())])
 		return null
 	return value
 

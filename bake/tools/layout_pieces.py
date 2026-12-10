@@ -1,8 +1,6 @@
 """Whether the layout the room steps decided on is the layout the game lays: the edge table's `world` rows (bake/edges/frames.py
 world_moved(), made of the `layout_room` pieces: every room of the world's frame drawn off its MMapper cell, with its rectangle and storey)
-against the baked layout's pieces in the store (bake/baked_layout.py, what the game's layout.var is exported from). A room whose two answers
-differ had its edges, sides and room facts decided on a layout the game never draws. FOLDER's layout.var must be the export of the store's
-pieces (bake/transform_layout.py exported()); of_folder() is None where it is not.
+against the baked layout's pieces in the store.
 
     python3 -m bake.tools.layout_pieces FOLDER [--map=SEED] [--store=P]
 """
@@ -76,13 +74,16 @@ LAYOUT_FIELDS = ("frames", "places", "rects")
 def of_folder(folder, map_path=None, store_file=None):
     from bake import baked_layout, paths, transform_layout
     from bake.room_facts.catalogue import Catalogue
-    from bake.store import Store, store_path
-    store = Store(store_file or store_path())
+    from bake.store import NoStore, Store, store_path
     try:
-        with store.tx() as tx:
-            if not transform_layout.exported(tx, folder):
-                return None
-            laid = Laid(baked_layout.read(tx, LAYOUT_FIELDS))
+        store = Store(store_file or store_path(), create=False)
+    except NoStore:
+        return None
+    try:
+        tx = store.reader()
+        if not transform_layout.exported(tx, folder):
+            return None
+        laid = Laid(baked_layout.read(tx, LAYOUT_FIELDS))
     finally:
         store.close()
     catalogue = Catalogue.read(map_path or paths.map_path())

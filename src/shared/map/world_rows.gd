@@ -16,6 +16,7 @@ class Table:
 	var defaults: Dictionary = {}
 	var nested: Dictionary = {}
 	var deflated: bool = false
+	var sealed: bool = false
 	var kept: Dictionary = {}
 	var bound: int = KEPT
 
@@ -28,10 +29,11 @@ var _told: Dictionary = {}
 var _lock: Mutex = Mutex.new()
 
 
-static func open(file_path: String) -> WorldRows:
+static func open(file_path: String, writer: String = "") -> WorldRows:
+	if writer.is_empty():
+		writer = "the bake's export writes it (python3 -m bake.game_rows twin --all %s)" % file_path.get_base_dir()
 	if not FileAccess.file_exists(file_path):
-		push_error("WorldRows: no row file %s: the bake's export writes it (python3 -m bake.game_rows twin --all %s)"
-			% [file_path, file_path.get_base_dir()])
+		push_error("WorldRows: no row file %s: %s" % [file_path, writer])
 		return null
 	var file := FileAccess.open_compressed(file_path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
 	if file == null:
@@ -41,9 +43,8 @@ static func open(file_path: String) -> WorldRows:
 	file.close()
 	var made: WorldRows = _of_value(value, file_path)
 	if made == null:
-		push_error(("WorldRows: %s is not a row file of version %d (format %s, version %s): the bake's export writes it again "
-			+ "(python3 -m bake.game_rows twin --all %s)") % [file_path, VERSION, _word(value, "format"), _word(value, "version"),
-			file_path.get_base_dir()])
+		push_error("WorldRows: %s is not a row file of version %d (format %s, version %s): %s"
+			% [file_path, VERSION, _word(value, "format"), _word(value, "version"), writer])
 	return made
 
 
@@ -127,6 +128,28 @@ func keep(table: String, rows: int) -> void:
 		_lock.unlock()
 
 
+func seal(table: String) -> void:
+	var held: Table = _tables.get(table)
+	if held != null:
+		_lock.lock()
+		held.sealed = true
+		held.kept.clear()
+		_lock.unlock()
+
+
+static func _sealed(value: Variant) -> void:
+	if value is Dictionary:
+		var dictionary: Dictionary = value
+		for key: Variant in dictionary:
+			_sealed(dictionary[key])
+		dictionary.make_read_only()
+	elif value is Array:
+		var items: Array = value
+		for item: Variant in items:
+			_sealed(item)
+		items.make_read_only()
+
+
 func forget(table: String) -> void:
 	_lock.lock()
 	_tables.erase(table)
@@ -206,7 +229,10 @@ func _row(held: Table, at: int) -> Dictionary:
 	else:
 		decoded = held.bytes.decode_var(start)
 	var found: Dictionary = decoded if decoded is Dictionary else {}
-	found.make_read_only()
+	if held.sealed:
+		_sealed(found)
+	else:
+		found.make_read_only()
 	_lock.lock()
 	while held.kept.size() >= held.bound:
 		for oldest: int in held.kept:

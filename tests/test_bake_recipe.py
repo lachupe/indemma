@@ -87,7 +87,7 @@ class ReleaseDryRun(unittest.TestCase):
                         continue
                     path = os.path.realpath(os.path.join(ROOT, value)) if "/" in value else ""
                     self.assertFalse(path == world or path.startswith(world + os.sep), (number, words))
-        writers = {"tools/world_bake.py": "--out", "tools/transform_facts.py": "--out=", "tools/found.gd": "MUME_WORLD_FINE="}
+        writers = {"tools/world_bake.py": "--out", "tools/transform_facts.py": "--out=", "bake.transform_layout": "--world="}
         for number, commands in self.every.items():
             for words in commands:
                 for script, flag in writers.items():
@@ -95,8 +95,6 @@ class ReleaseDryRun(unittest.TestCase):
                         continue
                     named = [words[at + 1] for at, w in enumerate(words) if w == flag] if not flag.endswith("=") else \
                         [w.split("=", 1)[1] for w in words if w.startswith(flag)]
-                    if script == "tools/found.gd" and "land" not in words:
-                        continue
                     self.assertTrue(named and named[0].startswith(work + "/"), (number, words))
 
     def test_the_inputs_are_the_recipes(self):

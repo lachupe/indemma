@@ -560,7 +560,7 @@ func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Diction
 	if ElevationRead.on_grid(layout, id) and not open:
 		return result
 	for side: int in range(4):
-		var step: Dictionary = catalogue.layout.ground.across(id, side)
+		var step: Dictionary = catalogue.layout.ground.across(id, side).duplicate()
 		if step.is_empty():
 			if absf(own) > ElevationRead.SAME:
 				result[side] = {"room": "", "rise": -own, "ground": -own, "joined": false, "face": true, "climb": false,

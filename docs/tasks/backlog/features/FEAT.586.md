@@ -156,5 +156,21 @@ Implemented:
 
 Not done: the Godot smokes beside `baked_layout_smoke`, `scripts_compile_smoke`, `architecture_smoke` and `found_land_smoke` (run before
 the merge), the quick gate and the `load.layout` measurement: stopped for a landing package. A bake folder made before this branch
-holds an old-format `layout.var`, which the game now refuses: the map tests need a folder with the row file (the release bake, or
-`python3 -m bake.transform_layout export`).
+holds an old-format `layout.var`, which the game refuses with the remedy in its sentence: run the bake, or pull the world pack of a
+release made with this branch. `python3 -m bake.transform_layout export` alone writes it only on a checkout whose store already holds
+the layout's pieces (`python3 -m bake.transform_layout step` puts them); a checkout that only pulled a pack has none.
+
+### Slice 1c, the review's fixes (2026-12-10; `<storage>/bake-model/switch/FABLE-REVIEW-LAYOUT-PIECES.md`)
+
+- `MapLayout.take_grounds()` is the producer's one setter (it clears the file's rows); nothing else names `layout.grounds`.
+- An old `layout.var` is refused with the real remedy (`WorldRows.open(path, writer)`, `BakedLayout.WRITER`).
+- A fixture's pieces pass the store's canonical form before they are joined, as a release's do.
+- The ground rows are read-only at every depth (`WorldRows.seal()`); the room view copies a step before it writes into it.
+- Inside a release the verify's layout check must compare (`bake.tools.verify --layout-exported`); elsewhere it still says "not compared".
+- The pieces' readers (`bake/ground_owners.py`, `bake/tools/layout_pieces.py`) open the store read-only and never create one.
+- A float past float32 stays a double; a plain dictionary in the reference's form (`{"@": ...}`) stops the export; the native fixture
+  holds PackedFloat32Array, PackedInt32Array, PackedByteArray and an int key (written by the Python encoder: `world_pack_twins_smoke`
+  holds it to Godot's bytes at the next Godot run).
+- Leftovers of the old file removed (export presets, count bands, the dead Dirty and INPUTS of the step, the no-op manifest stop).
+
+Not run after these fixes: any Godot (compile included).

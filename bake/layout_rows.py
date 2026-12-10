@@ -17,7 +17,10 @@ UNFINITE = {"nan": float("nan"), "inf": float("inf"), "-inf": float("-inf")}
 
 
 def f32(number):
-    return struct.unpack("<f", struct.pack("<f", number))[0]
+    try:
+        return struct.unpack("<f", struct.pack("<f", number))[0]
+    except OverflowError:
+        return float("nan")
 
 
 class NotNative(ValueError):
@@ -74,6 +77,8 @@ def native(node, objects, single=False):
         return node
     tag = node.get("#")
     if tag is None:
+        if set(node) == {REFERENCE}:
+            raise NotNative("a dictionary whose one key is %s, the form of an object's reference" % REFERENCE)
         return {key: native(item, objects, single) for key, item in node.items()}
     if tag == "d":
         return {_key(native(key, objects)): native(item, objects, single) for key, item in zip(node["k"], node["v"])}

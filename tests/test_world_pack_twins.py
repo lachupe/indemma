@@ -149,6 +149,8 @@ class WorldPackTwins(unittest.TestCase):
             "colours": godot_variant.Colours([0.5, 0.25, 1.0, 1.0]),
             "cells": {godot_variant.Vec3i(1, 2, 3): ["7"], godot_variant.Vec2i(4, 5): 2},
             "ints": array.array("q", [1, -2]), "doubles": array.array("d", [0.1, 2.0]), "count": 7,
+            "singles": array.array("f", [0.5, -1.25]), "ints32": array.array("i", [1, -2]), "bytes": bytes([0, 1, 255]),
+            "by_int": {godot_variant.Int(7): True},
         }
         with open(os.path.join(FIXTURE, "native_fixture.bin"), "rb") as handle:
             godots = handle.read()
@@ -224,9 +226,6 @@ class WorldPackTwins(unittest.TestCase):
         self.assertEqual(re.findall(r'"([^"]+)"', listed), list(godot_variant.TWINNED))
 
     def test_no_twin_written_in_gdscript(self):
-        """Ratchet 0: a twin is written by bake/godot_variant.py alone (a test's fixture through BakedFixture.twin()); store_var()
-        stays with the files that are no twin (the compiled overlay, the space rules cache, the GPU readback, the layout the producer
-        hands to bake/transform_layout.py)."""
         allowed = {"bake/layout/overlay_bake.gd", "bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "bake/layout/layout_emit.gd"}
         found = []
         for top in ("tests", "tools", "src", "bake"):

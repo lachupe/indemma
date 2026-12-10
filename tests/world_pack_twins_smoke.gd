@@ -18,7 +18,9 @@ static func native_fixture() -> Dictionary:
 		"name": &"space:inn", "strings": PackedStringArray(["", "abc", "\u00e9", "abcd"]),
 		"vec2s": PackedVector2Array([Vector2(1.0, 2.0), Vector2(3.0, 4.0)]), "vec3s": PackedVector3Array([Vector3(1.0, 2.0, 3.0)]),
 		"colours": PackedColorArray([Color(0.5, 0.25, 1.0, 1.0)]), "cells": {Vector3i(1, 2, 3): ["7"], Vector2i(4, 5): 2},
-		"ints": PackedInt64Array([1, -2]), "doubles": PackedFloat64Array([0.1, 2.0]), "count": 7}
+		"ints": PackedInt64Array([1, -2]), "doubles": PackedFloat64Array([0.1, 2.0]), "count": 7,
+		"singles": PackedFloat32Array([0.5, -1.25]), "ints32": PackedInt32Array([1, -2]), "bytes": PackedByteArray([0, 1, 255]),
+		"by_int": {7: true}}
 
 func run() -> void:
 	var fixture: Variant = JsonFile.read(FIXTURE + ".json")

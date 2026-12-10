@@ -3,8 +3,7 @@
 
     python3 -m bake.ground_owners --world=DIR [--out=DIR] [--check] [--store=P]
 
-The record (schema 1), composed from the baked layout's pieces in the store (bake/baked_layout.py) and the bake's own records in DIR
-(edges.json.gz, world.json with its surface mask, heights.json, frame_land.bin), never from the map:
+The record (schema 1):
 
     {"schema": 1, "frames": {FRAME: {"base": DRAWER, "storeys": {STOREY: {"x,y": [[x0, y0, x1, y1, CHAIN], ...]}}}}, "counts": {...}}
 
@@ -172,10 +171,8 @@ LAYOUT_FIELDS = ("frames", "rects", "claimed", "_world_cells", "grounds", "place
 
 
 def read(world, store):
-    """The Inputs of bake folder `world`, its layout from the pieces of `store`."""
     from bake import baked_layout
-    with store.tx() as tx:
-        layout = baked_layout.read(tx, LAYOUT_FIELDS)["layout"]
+    layout = baked_layout.read(store.reader(), LAYOUT_FIELDS)["layout"]
     table = paths.read_json(os.path.join(world, "edges.json.gz"))
     frames = plain(layout["frames"])
     rects = plain(layout["rects"])
@@ -431,8 +428,12 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--store", default=None)
     args = parser.parse_args(argv)
-    from bake.store import Store, store_path
-    store = Store(args.store or store_path())
+    from bake.store import NoStore, Store, store_path
+    try:
+        store = Store(args.store or store_path(), create=False)
+    except NoStore as error:
+        print("ground_owners: %s (python3 -m bake.transform_layout step puts the layout)" % error, file=sys.stderr)
+        return 1
     try:
         record = compose(read(args.world, store))
     finally:
