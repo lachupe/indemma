@@ -4,6 +4,15 @@ extends RefCounted
 
 const RIM_STEPS: int = 16
 
+static func beside_rooms(layout: MapLayout, cells: Array, frame: StringName = MapLayout.WORLD) -> Array:
+	var beside: Array = []
+	for cell: Vector3i in cells:
+		var sides: Array = []
+		for side: int in range(4):
+			sides.append(PackedStringArray(layout.rooms_at(frame, cell + Grid.OFFSETS[side])))
+		beside.append(sides)
+	return beside
+
 static func record(layout: MapLayout, space: StringName) -> Dictionary:
 	var found: Variant = layout.space_grounds.get(str(space))
 	return found if found is Dictionary else {}

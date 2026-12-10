@@ -12,3 +12,4 @@ static func fill(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	layout.forest = ForestSeeds.records(catalogue, overlay)
 	WaterFlow.field(catalogue)
 	layout.sea_levels = SeaLevel.records(catalogue, overlay)
+	layout.room_rows = GroundModel.room_rows(catalogue, overlay, layout)

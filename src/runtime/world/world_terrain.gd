@@ -1,17 +1,13 @@
 extends Node3D
 
 
-const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
+const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain_sampled.gdshader")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LandPaintScript = preload("res://src/runtime/map/land_paint.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const Ring0TilesScript = preload("res://src/runtime/world/ring0_tiles.gd")
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
-const GROUND_MAPS: Dictionary[String, String] = {
-	"gs_albedo_map": "res://assets/ground/ground_albedo_height.webp",
-	"gs_normal_map": "res://assets/ground/ground_normals.webp",
-}
 const RAMP_NEAR: float = 200.0
 const RAMP_FAR: float = 600.0
 const SKIRT_FINE: float = 2.0
@@ -53,6 +49,8 @@ var _grid: bool = false
 var _grid_soft: bool = false
 var _water_handed: int = -1
 var land_bake: Node = null
+var far_levels: FarLevelsWindow = null
+var _far_bound: String = ""
 var land_detail: String = ""
 var _ring0_cut: String = ""
 var _ring0_sub: int = RING0_SUB
@@ -84,7 +82,6 @@ func _init() -> void:
 	takeup.mask_changed = mask_taken
 	takeup.hold_base = hold_base
 	takeup.spaces_index = GroundDiscovery.spaces_index
-	takeup.foot_of = GroundDiscovery.foot_of
 
 func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[ShaderMaterial]) -> void:
 	surface = loaded
@@ -142,9 +139,11 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 		return
 	var started: int = Time.get_ticks_msec()
 	_land_catalogue = window.catalogue
-	_land_overlay = window.overlay
-	var made_noise: Variant = _pictures.get("noise")
-	var made_paint: Variant = _pictures.get("paint")
+	var made: Dictionary = _pictures if not _pictures.is_empty() and _pictures["surface"] == surface else {}
+	_pictures = {}
+	land_inputs = made["inputs"] if made.has("inputs") else LandInputsFile.open(surface.bake_dir)
+	var made_noise: Variant = made.get("noise")
+	var made_paint: Variant = made.get("paint")
 	FrameBudget.begin(&"terrain.settled")
 	show_settled()
 	FrameBudget.end(&"terrain.settled")
@@ -156,39 +155,26 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	FrameBudget.end(&"terrain.textures")
 	FrameBudget.begin(&"terrain.noise")
 	if noise_texture == null:
-		var noise: Image = made_noise if made_noise is Image else noise_image()
+		var noise: Image = made_noise if made_noise is Image else LandBind.noise_image()
 		noise_texture = ImageTexture.create_from_image(noise)
 		GpuReadback.keep_image(noise_texture, noise)
 		RenderingServer.global_shader_parameter_set("sea_noise", noise_texture)
-		RenderingServer.global_shader_parameter_set("cover_tables", CoverCodecs.tables_texture())
+		RenderingServer.global_shader_parameter_set("cover_tables", LandBind.tables_texture())
 	FrameBudget.end(&"terrain.noise")
 	FrameBudget.begin(&"terrain.bind")
-	for each: ShaderMaterial in bound:
-		surface.bind(each)
-		each.set_shader_parameter("world_origin", Vector2(origin.x, origin.y))
+	LandBind.surface(bound, surface, Vector2(origin.x, origin.y))
 	water.configure(surface, window.catalogue, origin)
 	FrameBudget.end(&"terrain.bind")
-	var palette: Dictionary = palette_for(window.overlay)
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("world_classes", surface.classes_texture)
-		each.set_shader_parameter("world_sea_mask", surface.sea_mask_texture)
-		surface.bind_faces_and_cover(each)
-		each.set_shader_parameter("noise_map", noise_texture)
-		each.set_shader_parameter("cover_held_tables", CoverCodecs.held_tables())
-		each.set_shader_parameter("cover_all_tables", CoverCodecs.all_tables())
-		each.set_shader_parameter("base", -ReliefMaths.LAND_UNDER)
-		for key: String in palette:
-			each.set_shader_parameter(key, palette[key])
-	owned_texture = null
+	var palette: Dictionary = land_inputs.palette if land_inputs != null else {}
+	open_far_levels()
+	LandBind.land(materials, surface, noise_texture, palette)
 	_owned_key = ""
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("owned_on", false)
+	LandBind.owned(materials, false)
 	textures.mask_texture = null
 	textures.room_fields = null
 	textures.detail_texture = null
 	textures.sight_texture = null
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("sight_on", false)
+	LandBind.sight(materials, false, Vector4i.ZERO)
 	FrameBudget.begin(&"terrain.paint")
 	if made_paint is LandPaintScript and (made_paint as LandPaintScript).read_for(surface):
 		paint = made_paint
@@ -196,40 +182,12 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 		paint.take(surface)
 	FrameBudget.end(&"terrain.paint")
 	stats["paint_ms"] = paint.load_ms
-	for each: ShaderMaterial in materials:
-		paint.bind(each)
+	LandBind.paint(materials, paint.near_texture)
 	stats["configure_ms"] = Time.get_ticks_msec() - started
 	FrameBudget.begin(&"terrain.push")
 	push()
 	land_changed()
 	FrameBudget.end(&"terrain.push")
-
-const PALETTE: Dictionary = {
-	"grass_color": "6a7357", "meadow_color": "6f7659", "brush_color": "646c55", "forest_color": "485c45",
-	"marsh_color": "5d6752", "rock_color": "62625e", "high_rock_color": "83837d", "scree_color": "85806e", "snow_color": "d8d9d4",
-	"shore_color": "89857f", "water_color": "3e4f57", "river_color": "212e2b", "road_color": "7b6f57",
-	"deep_sea_color": "2f5372",
-}
-const PALETTE_TERRAINS: Dictionary = {
-	"grass_color": "FIELD", "brush_color": "BRUSH", "forest_color": "FOREST", "rock_color": "MOUNTAINS",
-}
-const MEADOW_TURN := Color(1.047, 1.026, 1.023)
-const MARSH_TURN := Color(1.08, 1.06, 0.89)
-
-static func palette_for(overlay: MapOverlay) -> Dictionary:
-	var result: Dictionary = {}
-	for key: String in PALETTE:
-		result[key] = Color(str(PALETTE[key]))
-	var terrains: Dictionary = overlay.terrains() if overlay != null else {}
-	for key: String in PALETTE_TERRAINS:
-		var patch: Dictionary = terrains.get(PALETTE_TERRAINS[key], {})
-		if patch.has("ground_color"):
-			result[key] = Color(str(patch["ground_color"]))
-	if (terrains.get("FIELD", {}) as Dictionary).has("ground_color"):
-		result["meadow_color"] = (result["grass_color"] as Color) * MEADOW_TURN
-	if (terrains.get("SHALLOW", {}) as Dictionary).has("ground_color"):
-		result["marsh_color"] = Color(str(terrains["SHALLOW"]["ground_color"])) * MARSH_TURN
-	return result
 
 const RING0_SUB: int = 4
 
@@ -284,21 +242,15 @@ static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Arr
 	arrays[Mesh.ARRAY_INDEX] = indices
 	return arrays
 
-static func surface_maps(paths: Dictionary[String, String], switch: String, pack: String, without: String) -> Dictionary[String, Texture]:
-	var maps: Dictionary[String, Texture] = {}
-	if OS.get_environment(switch).to_lower() == "off" or RenderPath.method() == "gl_compatibility":
-		return maps
-	for parameter: String in paths:
-		var path: String = paths[parameter]
-		var texture: Texture = load(path) as Texture if ResourceLoader.exists(path) else null
-		if texture == null:
-			push_warning("WorldTerrain: %s is missing (the store's \"%s\" pack, tools/store.sh pull): %s" % [path, pack, without])
-			return {}
-		maps[parameter] = texture
-	return maps
-
 static func ground_surface_maps() -> Dictionary[String, Texture]:
-	return CoverCodecs.checked_ground(surface_maps(GROUND_MAPS, "MUME_GROUND_SURFACE", "ground", "the land keeps its old grass and wood"))
+	if not BakeFolder.ground_surface_on() or RenderPath.method() == "gl_compatibility":
+		return {}
+	var pictures: Dictionary[String, Texture] = {}
+	for parameter: String in LandTable.GROUND_MAPS:
+		var path: String = LandTable.GROUND_MAPS[parameter]
+		if ResourceLoader.exists(path):
+			pictures[parameter] = load(path) as Texture
+	return LandBind.ground_maps(pictures)
 
 
 func build_rings() -> void:
@@ -316,16 +268,10 @@ func build_rings() -> void:
 		mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
 		var material := ShaderMaterial.new()
 		material.shader = SHADER
-		material.set_shader_parameter("spacing", spacing)
-		material.set_shader_parameter("coarse", LandRingsScript.coarse(index))
-		material.set_shader_parameter("ring_half", extent / 2.0)
-		material.set_shader_parameter("skirt_depth", SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST))
-		material.set_shader_parameter("split_on", index == 0)
+		LandBind.ring(material, spacing, LandRingsScript.coarse(index), extent / 2.0,
+			SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST), index == 0)
 		material.set_shader_parameter("ring0_step", spacing / float(_ring0_sub))
-		material.set_shader_parameter("mountain_surface_on", not ground_maps.is_empty())
-		material.set_shader_parameter("ground_surface_on", not ground_maps.is_empty())
-		for parameter: String in ground_maps:
-			material.set_shader_parameter(parameter, ground_maps[parameter])
+		LandBind.ground([material], ground_maps)
 		var ring := MeshInstance3D.new()
 		ring.name = "Ring%d" % index
 		ring.mesh = mesh
@@ -338,45 +284,6 @@ func build_rings() -> void:
 	stats["rings_ms"] = Time.get_ticks_msec() - started
 	stats["vertices"] = vertices
 	Prof.end("terrain.build_rings")
-
-static func noise_image(size: int = 256) -> Image:
-	var layers: Array[Image] = []
-	for kind: int in range(4):
-		var noise := FastNoiseLite.new()
-		noise.seed = 1729 + kind
-		match kind:
-			0:
-				noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-				noise.fractal_type = FastNoiseLite.FRACTAL_FBM
-				noise.fractal_octaves = 4
-				noise.frequency = 8.0 / size
-			1:
-				noise.noise_type = FastNoiseLite.TYPE_CELLULAR
-				noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE
-				noise.frequency = 16.0 / size
-			2:
-				noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-				noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED
-				noise.fractal_octaves = 4
-				noise.frequency = 6.0 / size
-			3:
-				noise.noise_type = FastNoiseLite.TYPE_VALUE
-				noise.frequency = 64.0 / size
-		layers.append(noise.get_seamless_image(size, size))
-	var channels: Array[PackedByteArray] = []
-	for layer: Image in layers:
-		layer.convert(Image.FORMAT_L8)
-		channels.append(layer.get_data())
-	var data := PackedByteArray()
-	data.resize(size * size * 4)
-	for index: int in range(size * size):
-		data[index * 4] = channels[0][index]
-		data[index * 4 + 1] = channels[1][index]
-		data[index * 4 + 2] = channels[2][index]
-		data[index * 4 + 3] = channels[3][index]
-	var image := Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, data)
-	image.generate_mipmaps()
-	return image
 
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"land")
@@ -549,8 +456,7 @@ func follow_near(at: Vector2) -> void:
 		if water != null and water.material != null:
 			near.bind(water.material)
 		paint.follow(ground, surface)
-		for each: ShaderMaterial in materials:
-			paint.bind(each)
+		LandBind.paint(materials, paint.near_texture)
 		if moved:
 			land_changed_in(LandHeight.near_changed(before, near.rect()), "the near window")
 		else:
@@ -576,7 +482,6 @@ func follow_point(at: Vector2) -> void:
 		previous = Vector4(square.position.x + world.x, square.position.y + world.y, square.end.x + world.x, square.end.y + world.y)
 
 const MOST_CUTS: int = 16
-const CELL_EDGE: float = 0.01
 const HOLE_ROUND: float = 0.6
 var _cuts: Dictionary = {}
 var _cuts_version: int = 0
@@ -637,30 +542,6 @@ func cuts_for_shader() -> Array:
 				% [all.size(), MOST_CUTS, over, sqrt(float(all[MOST_CUTS][0]))])
 	return [rects, rounds, mini(all.size(), MOST_CUTS)]
 
-static func plate_cut(plates: Dictionary[String, Rect2]) -> Array:
-	var whole: Dictionary = {}
-	var partial: Array[Rect2] = []
-	for id: String in plates:
-		var rect: Rect2 = plates[id]
-		var low := Vector2i(roundi(rect.position.x + 0.5), roundi(rect.position.y + 0.5))
-		var high := Vector2i(roundi(rect.end.x - 0.5), roundi(rect.end.y - 0.5))
-		if rect.position.distance_to(Vector2(low) - Vector2(0.5, 0.5)) >= CELL_EDGE \
-				or rect.end.distance_to(Vector2(high) + Vector2(0.5, 0.5)) >= CELL_EDGE:
-			partial.append(rect)
-			continue
-		for x: int in range(low.x, high.x + 1):
-			for y: int in range(low.y, high.y + 1):
-				whole[Vector2i(x, y)] = true
-	return [whole, partial]
-
-static func cut_at(cut: Array, point: Vector2) -> bool:
-	if (cut[0] as Dictionary).has(Vector2i(roundi(point.x), roundi(point.y))):
-		return true
-	for rect: Rect2 in cut[1]:
-		if rect.has_point(point):
-			return true
-	return false
-
 func cuts_dropped() -> int:
 	return _cuts_over
 
@@ -720,48 +601,26 @@ func follow(catalogue: MapCatalogue, window: MapWindow, id: String) -> void:
 		_horizon.set_land_over(false)
 	push()
 
-var owned_texture: ImageTexture
 var owned_image: Image
 var _owned_key: String = ""
 func show_owned(catalogue: MapCatalogue) -> void:
 	var ground: GroundHeight = catalogue.layout.ground
-	if ground == null or not ground.owns_any():
-		if owned_texture != null or not _owned_key.is_empty():
-			owned_texture = null
+	if ground == null or not ground.owns_any() or land_inputs == null:
+		if not _owned_key.is_empty():
 			owned_image = null
 			_owned_key = ""
-			for each: ShaderMaterial in materials:
-				each.set_shader_parameter("owned_on", false)
+			LandBind.owned(materials, false)
 		return
-	var key: String = "%d|%d" % [catalogue.layout.get_instance_id(), catalogue.layout.version]
+	var key: String = str(land_inputs.get_instance_id())
 	if key == _owned_key:
 		return
 	_owned_key = key
 	var started: int = Time.get_ticks_usec()
-	var bytes := PackedByteArray()
-	bytes.resize(surface.width * surface.height)
-	var marked: int = 0
-	var cut: Array = plate_cut(ground.plate_rects())
-	var whole: Dictionary = cut[0]
-	var partial: Array[Rect2] = []
-	partial.assign(cut[1])
-	set_cuts(&"plates", partial)
-	for index: int in range(surface.owned.size()):
-		if surface.owned[index] == 0:
-			continue
-		if not whole.has(Vector2i(surface.west + index % surface.width, surface.north - index / surface.width)):
-			bytes[index] = 255
-			marked += 1
-	var image := Image.create_from_data(surface.width, surface.height, false, Image.FORMAT_R8, bytes)
+	set_cuts(&"plates", land_inputs.plate_cuts)
+	var image: Image = land_inputs.owned()
 	owned_image = image
-	if owned_texture == null:
-		owned_texture = ImageTexture.create_from_image(image)
-	else:
-		owned_texture.update(image)
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("world_owned", owned_texture)
-		each.set_shader_parameter("owned_on", true)
-	stats["owned_cells"] = marked
+	LandBind.owned(materials, true)
+	stats["owned_cells"] = image.get_data().count(255)
 	stats["owned_us"] = Time.get_ticks_usec() - started
 
 func update_mask(catalogue: MapCatalogue, window: MapWindow) -> void:
@@ -827,6 +686,9 @@ func _exit_tree() -> void:
 		QuitClock.mark("the land's jobs left running (the process ends without the free)")
 		return
 	takeup.jobs.drain(false)
+	if far_levels != null:
+		far_levels.release()
+	LandBakeScript.drop(self)
 	QuitClock.mark("the land's jobs drained")
 
 func count(key: String, by: int = 1) -> void:
@@ -895,100 +757,31 @@ func show_settled() -> void:
 			surface.refresh()
 	if surface.show_classes(settled.shown_classes()):
 		stats["settled"] = settled.laid.duplicate()
-		if country_texture != null:
-			show_country()
 		land_changed()
 
 
-const COUNTRY_REACH: float = 3.6
-var country_texture: ImageTexture
+var land_inputs: LandInputsFile
+var land_texture: Texture2DArray
 var country: Image
-
-static func country_image(catalogue: MapCatalogue, loaded: WorldSurfaceScript, on_layout: MapLayout = null) -> Image:
-	var wide: int = loaded.width
-	var deep: int = loaded.height
-	var values := PackedByteArray()
-	values.resize(wide * deep)
-	var layout: MapLayout = on_layout if on_layout != null else catalogue.layout
-	var rooms := PackedByteArray()
-	rooms.resize(wide * deep)
-	var mountains: Array[Vector2i] = []
-	for id: String in catalogue.rooms:
-		if layout.frame_of(id) != MapLayout.WORLD:
-			continue
-		var cell: Vector3i = layout.cell_of(id)
-		var at := Vector2i(cell.x - loaded.west, loaded.north - cell.y)
-		if cell.z != 0 or at.x < 0 or at.y < 0 or at.x >= wide or at.y >= deep:
-			continue
-		if layout.deathtrap(id):
-			continue
-		if catalogue.field(id, "terrain", "FIELD") == "MOUNTAINS":
-			mountains.append(at)
-			rooms[at.y * wide + at.x] = 2
-		elif rooms[at.y * wide + at.x] == 0:
-			rooms[at.y * wide + at.x] = 1
-	var reach: int = ceili(COUNTRY_REACH)
-	for at: Vector2i in mountains:
-		for dy: int in range(-reach, reach + 1):
-			for dx: int in range(-reach, reach + 1):
-				var x: int = at.x + dx
-				var y: int = at.y + dy
-				if x < 0 or y < 0 or x >= wide or y >= deep or rooms[y * wide + x] == 1:
-					continue
-				var share: float = 1.0 - smoothstep(1.5, COUNTRY_REACH, Vector2(dx, dy).length())
-				values[y * wide + x] = maxi(values[y * wide + x], roundi(share * 255.0))
-	return Image.create_from_data(wide, deep, false, Image.FORMAT_L8, values)
-
 var _pictures: Dictionary = {}
 
-static func land_pictures(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOverlay, loaded: WorldSurfaceScript) -> Dictionary:
-	if catalogue == null or layout == null or loaded == null or not loaded.loaded or not layout.has_land():
+static func land_pictures(loaded: WorldSurfaceScript) -> Dictionary:
+	if loaded == null or not loaded.loaded:
 		return {}
-	var palette: Dictionary = palette_for(overlay)
-	return {"catalogue": catalogue, "overlay": overlay, "surface": loaded, "stamp": layout_stamp(layout),
-		"country": country_image(catalogue, loaded, layout),
-		"rock": RegionRock.region_rock_image(catalogue, overlay, loaded, palette["rock_color"], null, layout), "noise": noise_image(),
-		"paint": LandPaintScript.read(loaded)}
+	return {"surface": loaded, "inputs": LandInputsFile.open(loaded.bake_dir), "noise": LandBind.noise_image(), "paint": LandPaintScript.read(loaded)}
 
 func take_pictures(made: Dictionary) -> void:
 	_pictures = made
 
-static func layout_stamp(layout: MapLayout) -> PackedInt64Array:
-	var drawn := PackedStringArray()
-	for room: String in layout.rects.realised:
-		if layout.rects.realised[room] == MapLayout.WORLD:
-			drawn.append("%s@%s" % [room, layout.cell_of(room)])
-	drawn.sort()
-	return PackedInt64Array([layout.get_instance_id(), layout.places.version, layout.surface_version, layout.elevation_version,
-		"|".join(drawn).hash()])
-
-static func pictures_hold(made: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay, loaded: WorldSurfaceScript) -> bool:
-	return not made.is_empty() and made["catalogue"] == catalogue and made["overlay"] == overlay and made["surface"] == loaded \
-		and catalogue.layout != null and made["stamp"] == layout_stamp(catalogue.layout)
-
 func show_country() -> void:
-	var on: bool = surface != null and surface.loaded and _land_catalogue != null and _land_catalogue.layout != null \
-		and _land_catalogue.layout.has_land()
+	land_texture = LandBind.land_of(land_inputs) if land_inputs != null else null
+	if land_texture != null:
+		LandBind.land_inputs(materials, land_texture)
+	var on: bool = land_texture != null and _land_catalogue != null and _land_catalogue.layout != null and _land_catalogue.layout.has_land()
 	if on:
-		var made: Dictionary = _pictures
-		_pictures = {}
-		if not pictures_hold(made, _land_catalogue, _land_overlay, surface):
-			made = land_pictures(_land_catalogue, _land_catalogue.layout, _land_overlay, surface)
-		country = made["country"]
-		country_texture = ImageTexture.create_from_image(country)
-		var rock: Image = made["rock"]
-		region_rock_texture = ImageTexture.create_from_image(rock) if rock != null else null
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("country_on", on)
-		if on:
-			each.set_shader_parameter("world_country", country_texture)
-		each.set_shader_parameter("region_rock_on", on and region_rock_texture != null)
-		if on and region_rock_texture != null:
-			each.set_shader_parameter("world_region_rock", region_rock_texture)
+		country = land_inputs.country()
+	LandBind.country(materials, on, on and land_inputs.has_rock())
 	land_changed()
-
-var region_rock_texture: ImageTexture
-var _land_overlay: MapOverlay
 
 func height_under(rect: Rect2) -> float:
 	var read: GroundHeight = _land_catalogue.layout.ground if _land_catalogue != null and _land_catalogue.layout != null else null
@@ -1058,7 +851,7 @@ static func level_rows(catalogue: MapCatalogue, horizon: MapHorizon, record: Dic
 		rects[row * 2 + 1] = rect.size
 		if secrets and secret.has(id):
 			row_secret[row] = 1
-			row_sides[row] = catalogue.layout.ground.secret_sides(id)
+			row_sides[row] = catalogue.layout.room_rows.secret_sides(id)
 		if not painted:
 			bare[row] = 1
 			continue
@@ -1254,17 +1047,31 @@ func set_land_lit(on: bool) -> void:
 	if on == _land_lit:
 		return
 	_land_lit = on
-	if on and _lit_shader == null:
-		_lit_shader = LandBakeScript.variant("LAND_LIT")
-	var full: Shader = _lit_shader if on else SHADER
-	if land_bake != null:
-		land_bake.set_lit(on, full)
-		return
+	var placer: Shader = LandBakeScript.variant("LAND_SAMPLED", on)
 	for each: ShaderMaterial in materials:
-		each.shader = full
+		each.shader = placer
 
 var _land_lit: bool = false
-var _lit_shader: Shader = null
+
+func open_far_levels() -> void:
+	if far_levels != null:
+		far_levels.release()
+	far_levels = FarLevelsWindow.open(str(surface.get("bake_dir")))
+	_far_bound = ""
+	if far_levels == null:
+		for each: ShaderMaterial in materials:
+			each.set_shader_parameter("far_tiles", PackedInt32Array([0, 0, 0]))
+
+func follow_far_levels(centre: Vector2) -> void:
+	if far_levels == null:
+		return
+	far_levels.follow(centre, Vector2(origin.x, origin.y))
+	var key: String = far_levels.key()
+	if key == _far_bound:
+		return
+	_far_bound = key
+	for each: ShaderMaterial in materials:
+		far_levels.bind(each)
 
 static func lift(point_height: float, character_height: float, distance: float, near: float = RAMP_NEAR, far: float = RAMP_FAR) -> float:
 	var ramp: float = 1.0 if far <= near else smoothstep(near, far, distance)

@@ -7,6 +7,7 @@ const TAG: String = "#"
 const FIELD_TABLE: String = "fields"
 const OBJECT_TABLE: String = "objects"
 const GROUNDS: StringName = &"grounds"
+const ROOM_ROWS: String = "room_rows"
 const WORLD_CELLS: StringName = &"_world_cells"
 const REFERENCE: String = "@"
 const CLASS: String = "class"
@@ -62,7 +63,10 @@ static func state_of(catalogue: MapCatalogue, refused: Array[String]) -> Diction
 	var ids: Array = []
 	ids.append_array(catalogue.rooms.keys())
 	ids.sort()
-	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held}
+	var rows: Dictionary = {}
+	if layout.room_rows != null:
+		rows = _encode_field(layout.room_rows.state(), &"room_rows", refused, seen)
+	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held, ROOM_ROWS: rows}
 
 
 static func refused_state(refused: Array[String]) -> String:
@@ -127,6 +131,9 @@ static func fill(catalogue: MapCatalogue, rows: WorldRows) -> String:
 	rows.forget(FIELD_TABLE)
 	rows.forget(OBJECT_TABLE)
 	layout.read_grounds_from(rows)
+	layout.room_rows = RoomRowsFile.open(rows.path.get_base_dir())
+	if layout.room_rows == null:
+		return "the baked layout has no %s beside it: %s" % [RoomRowsFile.FILE, RoomRowsFile.WRITER]
 	return _refuse("the baked layout cannot be read", refused) if not refused.is_empty() else ""
 
 

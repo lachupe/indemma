@@ -929,7 +929,7 @@ func build_ground() -> void:
 				cells.append(Vector3i(x, y, outside_cell.z))
 	cells = FootRead.ground_cells(layout, space, cells)
 	var roads: Dictionary = {} if display == "miniature" \
-		else GroundTable.foot_roads(layout, cells, GroundTable.data_roads(catalogue), parent)
+		else GroundTable.foot_roads(cells, FootRead.beside_rooms(layout, cells, parent), GroundTable.data_roads(catalogue))
 	var level: float = float(record.get("land", 0.0)) + GROUND_DROP
 	var memo: Dictionary = {}
 	var seated: bool = blend and seated_space(layout, space, memo)

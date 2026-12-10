@@ -49,20 +49,28 @@ every code key once) and one warm bake.
 
 ## Price
 
-- (a1) Dependency map and folder plan: one Opus worker (high), about half a day, with a Fable adviser (medium) on the folder plan
-  only. Output: the map of who imports what, the folders, the cuts (a shared module that belongs to one step; a step that reads
-  another step's modules instead of its pieces), written to a note before any move.
-- (a2) The move, the cuts and the contract test: one Opus worker, about 1-2 days. Done in one sweep right after FEAT.586 2a+2b
-  (edge_land) lands, with the open bake branches (feat/ways-python, the land shader track's feat/cover-field) told first, because
-  every bake path changes.
-- (b) Per-piece code keys: one Opus worker, about 1 day, on (a2)'s branch. a2 and b land together in one package: one cold bake.
-- At most one worker at a time; no trial bakes (careful review instead, Fable medium at the end).
+The user, 2026-12-10: "May it be sonnet workers and opus orchestrating and planning of the steps?" Opus (the bake reshaping
+session) plans, briefs and reviews. Sonnet workers do the moves and the build, at most two at a time, all on one branch.
+
+- (a1) Dependency map and folder plan: Opus itself, about half a day. A Fable (medium) adviser on the folder plan only, once,
+  because the folders decide the bake's structure for a long time. Output, written to a note before any move: who imports what;
+  the folders; the cuts (a shared module that belongs to one step; a step that imports another step's modules instead of reading
+  its pieces); one brief per folder or cut.
+- (a2) The move: one precise brief per folder or cut, naming the modules that move, the imports that change and the expected
+  allowlist entries with their reasons. Sonnet workers carry out the briefs, one or two at a time, each committing to the one
+  branch. Opus reviews each slice before the next starts and owns the import contract test. About 1-2 days. Starts right after
+  FEAT.586 2a+2b (edge_land) lands, with the open bake branches (feat/ways-python, the land shader track's feat/cover-field) told
+  first, because every bake path changes.
+- (b) Per-piece code keys: Opus writes the key design (each kept piece keyed by its own code closure; the whole-step key deleted
+  from window_shared() and its like). One Sonnet worker builds it on a2's branch; Opus reviews. About 1 day.
+- a2 and b land together as one package: one cold bake (the move changes every code key once), then one warm bake. No trial
+  bakes; one Fable (medium) review of the whole branch before PLEASE LAND.
 
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: feat/bake-step-folders (this record and ADR 0314)
+Commit: none yet (ADR 0314 and this record landed as fd94a5cee6)
 Implemented: nothing yet
 Validation: none
-Next action: (a1) dependency map and folder plan, after the pure warm bake of PERF.79 and after FEAT.586 2a+2b lands
-Blockers / unverified: no bake-code landing before the coordinator's pure warm bake of PERF.79
+Next action: (a1) Opus makes the dependency map and folder plan, after the coordinator's pure warm bake of PERF.79
+Blockers / unverified: no bake-code landing before that warm bake; a2 waits for FEAT.586 2a+2b to land

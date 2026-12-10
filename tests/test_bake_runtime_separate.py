@@ -17,6 +17,7 @@ DRAWING = re.compile(r"\b(ArrayMesh|ImmediateMesh|SurfaceTool|Mesh|MeshInstance3
 DRAWING_LEFT = {
     "src/shared/map/cave_shell_file.gd": "the shell's mesh decode (decode_tile, add_batch) sits beside the header the way rules read (owns)",
     "src/shared/map/world_surface.gd": "the land's textures and their shader binding sit beside the sampler the bake reads",
+    "src/shared/map/land_bind.gd": "the one binder of the land producer's inputs and its pass viewport and quad, for the game and the far harness",
 }
 
 FACT_FORMATS = {

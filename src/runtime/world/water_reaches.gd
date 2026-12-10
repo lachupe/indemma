@@ -217,7 +217,7 @@ func cell_drawn(x: int, y: int) -> bool:
 func cell_beyond(x: int, y: int) -> bool:
 	var key := Vector2i(x, y)
 	if not _cell_beyond.has(key):
-		_cell_beyond[key] = sea_beyond(catalogue.layout, x, y) and LandClasses.is_sea(surface.class_at(x, y))
+		_cell_beyond[key] = sea_beyond(catalogue.layout, x, y) and LandRead.cell_sea(catalogue.layout, Vector3i(x, y, 0))
 	return _cell_beyond[key]
 
 const EDGE_BLEND: float = 0.5

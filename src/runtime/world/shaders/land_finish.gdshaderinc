@@ -29,7 +29,7 @@ vec4 region_rock(vec2 xz) {
 #if CURRENT_RENDERER != RENDERER_COMPATIBILITY
 	if (region_rock_on) {
 		vec2 wobble = (texture(noise_map, xz / 71.0 + vec2(0.23, 0.61)).rg - 0.5) * 22.0;
-		vec4 r = texture(world_region_rock, world_uv(xz + wobble));
+		vec4 r = texture(world_land, vec3(world_uv(xz + wobble), float(LAND_ROCK_LAYER)));
 		return vec4(r.rgb, r.a * 2.0);
 	}
 #endif

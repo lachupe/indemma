@@ -18,7 +18,7 @@ static func clear(key: String, road: float = 0.0) -> Vector2:
 static func road_on(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> float:
 	if catalogue == null or overlay == null or not catalogue.rooms.has(id):
 		return 0.0
-	var widths: Color = catalogue.layout.ground.tile_ground(id)[2]
+	var widths: Color = catalogue.layout.room_rows.tile_ground(id)[2]
 	var width: float = widths[side]
 	return width if width > 0.0 else 0.0
 

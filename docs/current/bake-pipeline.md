@@ -240,6 +240,10 @@ unless `--allow-stale-bake`. Run the found refresh first ([map-knowledge.md](map
 | `sea_mask.bin`, `sea_mask.json` | Sea apart from lakes, made from `classes.bin` (its `classes_sha256`) | `WorldSurface.load_sea_mask()` |
 | `side_kinds.json` | One kind per closed outdoor side on this bake's land (`tools/side_kinds.py`), kept in the bake's folder only (neither the store nor git; its sha is in `manifest.json`) | The planes stage's face kinds and rock masses |
 | `rock.bin`, `corridors.bin`, `steps.json`, `unstacked_ups.json`, `planes_faces.json` | Steepness per texel, walked corridors (the surface's rows for the planes stage's word cliffs; written again by `bake/paint_stage.py` with the final floors and land), up/down steps, unpaired ups, the stage report | Tools and checks only |
+| `ground_field.bin` | The ground field (PERF.62): what the ground is at every point a unit apart, from `cover.bin`, in tiles of 16 x 16 cells (`bake/cover_field.py`) | `GroundFieldFile`, `GroundFieldWindow` (a ring of 3 x 3 tiles round the camera) |
+| `land_inputs.bin` | The land's pictures made once in the bake (`bake/land_inputs.py`): country, the regions' rock, owned cells, plate cuts and the palette (kept as pieces in the store) | `LandInputsFile`, on the loader's thread; nothing in the game computes them again |
+| `room_rows.bin` | The rooms' rows the land and the far step read (`b` for a room behind a secret way, the feet's `hidden`), beside `layout.var` | `RoomRowsFile` |
+| `far_levels.0.bin` .. `far_levels.3.bin` | The land past the near levels (2, 8 and 32 units a texel; colour, bump and water, cover) drawn once by the far step (`bake/far_levels.py`, harness `bake/steps/far_tiles.gd`) with the land producer, as BC3 tiles with a 4-texel apron, four parts each under 95 MB (ADR 0312) | `FarLevelsFile`, `FarLevelsWindow` |
 | `reading_targets.json` | Rooms worth a sides reading (`tools/reading_targets.py`, not the bake) | Tools only |
 
 The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are the store's world pack (`WORLD_FILES` in
@@ -303,8 +307,10 @@ push); `--no-found` and `--no-push` leave steps out.
 4. The edge table reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step
    (`bake/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
    side onto land, a shore onto the sea) is listed under every answer (`land_if`). Stage 1 reads that table; between the stages
-   `bake/transform_edge_land.py` (release step 6, `bake/steps/edge_land.gd`) asks stage 1's land the questions with the same LandAsk code
-   and writes `edges_land.json.gz`, which the ways, stage 2 and the shipped table read. Before, the step read the last release's land.
+   `bake/transform_edge_land.py` (release step 6) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
+   stage 1 (the planes stage's end puts both, `bake/land_cells_step.py` and `bake/side_banks.py`, once a stage; `tools/preview_bake.sh`,
+   which runs no planes stage, runs `bake.side_banks` as its own step), the rock face by Godot (`bake/steps/edge_land.gd`);
+   it writes `edges_land.json.gz`, which the ways, stage 2 and the shipped table read. Before, the step read the last release's land.
    Stage 2's coarse bodies and side plan see the banks and shores stage 1's do not: its surface resume misses where they differ.
 4. The bake in two stages for the ledges (fix10 round 4): stage 1 bakes the land before any notch (into the scratch folder);
    `bake/steps/ledge_input.gd` plans the ledges' zigzags on that land; stage 2 bakes the same inputs again with `--ledges` (a notch under each
@@ -312,10 +318,9 @@ push); `--no-found` and `--no-push` leave steps out.
    such face (the releases of 2026-10-22 shipped 0). Stage 2 runs `--from-stage fine_field` on stage 1's `land` snapshot, and both
    stages keep their states beside the piece store (`paths.bake_keep()`): stage 2 reads back the stamped grid and the surface up to the notch, the ledges
    counting only from the notch on (FEAT.107; `bake/surface_resume.py`). The same bytes as the two stages baked whole.
-   The read back needs both stages to plan the same ridges: the coarse bodies read the desolation record of a folder's `cover.json`
-   (`desolation.load_states()`), which the cover stage writes last, so both stages name the release in place, `data/world`
-   (`--desolation-of`, `recipe.py`'s `desolation`). The record is still the bake before's: FEAT.207 has the follow-up (the record made
-   before the coarse bodies, in the same bake).
+   The read back needs both stages to plan the same ridges: the coarse bodies and the side plan read the desolation record,
+   which `bake/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`
+   alone, so both stages and every other reader (building fronts, the cover step) hold the same record of this bake.
 5. `python3 -m bake.tools.verify <release folder> --ledges L.json`: also fails where ledges were planned and none shipped, or where
    the count shipped plus the courses left to ladders (`world.json` `ledges.left_to_ladders`, a stretch steeper than a lane) is not
    the count planned (`bake/tools/verify.py ledge_faults()`; made-up cases in `--check`).

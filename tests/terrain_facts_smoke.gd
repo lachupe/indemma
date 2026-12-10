@@ -289,7 +289,7 @@ func check_land() -> void:
 	LayoutSpaces.apply_spaces(layout, {}, null, {"sized": {"at": [10.5, -8, 3], "size": {"cells": [2, 1]}}})
 	check(TerrainFacts.land_cells_round(layout, "lone") == 0 and TerrainFacts.land_cells_round(layout, "a") == 0,
 		"Without the land no cell round a room is open land")
-	LayoutLand.set_land(layout, func(x: int, _y: int) -> float: return 0.0 if x >= 20 else 3.0 + 0.5 * x)
+	BakedFixture.land(layout, func(x: int, _y: int) -> float: return 0.0 if x >= 20 else 3.0 + 0.5 * x)
 	check(layout.has_land() and near(layout.ground.room_floor("a"), 3.0) and near(layout.ground.room_floor("b"), 3.5), "The made-up land rises east: %.2f, %.2f" % [layout.ground.room_floor("a"), layout.ground.room_floor("b")])
 	check(TerrainFacts.land_cells_round(layout, "lone") == 495, "A lone room has open land in all eight cells round it (every bit but its own, 495): %d" % TerrainFacts.land_cells_round(layout, "lone"))
 	check(TerrainFacts.land_cells_round(layout, "a") == 495 - 32 and TerrainFacts.land_cells_round(layout, "b") == 495 - 8,

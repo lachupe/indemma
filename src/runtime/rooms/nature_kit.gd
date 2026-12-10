@@ -413,12 +413,6 @@ const ROCK_TONES: Dictionary = {
 	"cool": Color(0.74, 0.78, 0.84),
 	"dark": Color(0.68, 0.67, 0.64),
 	"wet": Color(0.61, 0.62, 0.66),
-	# The land's own rock, for a cliff (MapRoomView.build_cliff(), cliff_colour(); round 8 of docs/current/map-knowledge.md, "The relief reading"):
-	# not a tone a room's rock is drawn from. It is over 1 because a cliff's vertex colour carries the shade of its
-	# facets, the land's relief light and the row's streaks under it, each at the most 1 (MapRoomView.
-	# CLIFF_LIGHT_MOST): set so that a cliff's facet at its mean shade comes out as the land's rock (the mountains'
-	# ground of the shipped layers) does at the same normal, by tools/slope_light_probe.gd --cliff.
-	# E26b (2026-10-18): the mountains' ground went from 75736c to 62625e, a sixth darker; the tone with it.
 	"cliff": Color(1.56, 1.53, 1.46),
 }
 ## Which tones rock takes by terrain, and how often: the mountains cool and grey, hills and fields warmer, a wood's

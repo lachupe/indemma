@@ -1,7 +1,7 @@
 {
 	"schema": 1,
 	"_comment": [
-		"The hand's spots of rock: a colour laid over the regions' rock (data/overlays/regions.json `land`) round a point of the world, whole within `whole` cells of `at` and easing into the rock there by `reach` (RegionRock.rock_spots(), paint_spots()). Read by the client when the land loads; the bake does not read it, so a change needs no bake.",
+		"The hand's spots of rock: a colour laid over the regions' rock (data/overlays/regions.json `land`) round a point of the world, whole within `whole` cells of `at` and easing into the rock there by `reach` (bake/land_inputs.py hand_reads(), paint_spots()). Read by the bake step land_inputs into land_inputs.bin, so a change needs a bake.",
 		"A spot: id (RH.n), at [x, y] in MMapper cells of the world's frame as the client draws them, rock (a colour, sRGB hex), whole and reach (cells, reach over whole), reason, author, made. Undo: drop the spot.",
 		"`ranges` (MAPEDIT.162/330): a named range's rock over its whole mass: each {area (an area of data/overlays/regions.json whose `land` names a rock), summits (ids of the hand's summits, data/overlays/land_hand.json), reason, author, made}; every cell within a summit's radius is that area's land whole, easing out over the land round it as a room's region does (RegionRock.rock_ranges(), region_rock_image()). A spot never lies on a range's mass (tests/test_rock_ranges.py): one rock tone covers a mountain. Undo: drop the range."
 	],
