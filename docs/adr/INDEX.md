@@ -59,6 +59,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0294 — A landed ticket goes to the acceptance page without pictures only by the user's word, through `stage ID ask-user`](0294-a-ticket-no-picture-can-judge-goes-to-the-acceptance-page-by-the-user.md) · accepted · acceptance, verify, tickets, process
 - [0296 — Release notes ride in the signed manifest, and a reporter is thanked by name only if they opted in](0296-release-notes-ride-in-the-signed-manifest-and-a-reporter-is-thanked-by.md) · proposed · release, launcher, privacy, tickets
 - [0306 — Live ticket state is events in a state repository written by the tools; topics are records](0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) · accepted · process, tickets, landing, sessions
+- [0311 — A piece that closes a side fades like a wall, never removed](0311-a-piece-that-closes-a-side-fades-like-a-wall-never-removed.md) · accepted · sides, camera, sight
 
 ## Bake, data and map truth
 
@@ -344,7 +345,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **bridges**: 0228, 0249
 - **bugs**: 0019
 - **caches**: 0289, 0291
-- **camera**: 0068, 0069, 0092, 0113, 0114
+- **camera**: 0068, 0069, 0092, 0113, 0114, 0311
 - **canyons**: 0054, 0168
 - **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249
 - **ceilings**: 0186, 0190
@@ -436,7 +437,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **sessions**: 0306
 - **settings**: 0301
 - **shaders**: 0293
-- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234
+- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311
+- **sight**: 0311
 - **skills**: 0160, 0161, 0253
 - **solver**: 0260
 - **sound**: 0275
