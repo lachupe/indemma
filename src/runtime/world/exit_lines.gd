@@ -1,6 +1,5 @@
 extends WindowHook
 
-
 const COLOUR_TOKEN := &"map_exit_line"
 const EDGE_COLOUR := Color(0.16, 0.13, 0.09, 0.5)
 
@@ -21,7 +20,7 @@ const FAINT: float = 0.4
 const FADE_NEAR: float = 450.0
 const FADE_FAR: float = 900.0
 const FADE_RATE: float = 8.0
-const PREPARE_BUDGET: int = 1500
+const PREPARE: StringName = &"exit_lines.prepare"
 const STEP_REACH: int = 3
 const NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 const OPPOSITE: Dictionary = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
@@ -128,9 +127,13 @@ func process_frame_work(delta: float) -> void:
 		return
 	if stale(window):
 		_waiting = true
-	if _waiting and prepare(window, PREPARE_BUDGET):
-		_waiting = false
-		rebuild()
+	if _waiting:
+		var started: int = Time.get_ticks_usec()
+		var ready: bool = prepare(window, window.budget.take(PREPARE))
+		window.budget.spent(PREPARE, Time.get_ticks_usec() - started)
+		if ready:
+			_waiting = false
+			rebuild()
 	var wanted: float = 0.0
 	if shown and window.details_shown and not lines.is_empty():
 		wanted = camera_strength(get_viewport().get_camera_3d() if is_inside_tree() else null)
@@ -430,7 +433,6 @@ func vertex(point: Vector3, along: Vector3, offset: Vector2, alpha: float, side:
 static func shader_code(through: bool) -> String:
 	return """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, fog_disabled%s;
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
 
 uniform vec4 colour : source_color = vec4(0.86, 0.73, 0.47, 1.0);
 uniform vec4 edge_colour : source_color = vec4(0.16, 0.13, 0.09, 0.5);
@@ -468,7 +470,6 @@ void fragment() {
 	ALPHA = COLOR.a * strength * mix(edge_colour.a, 1.0, core);
 }
 """ % (", depth_test_disabled" if through else "")
-
 
 func jumps_of(id: String) -> Array:
 	if _jumps.has(id):
@@ -528,7 +529,6 @@ static func jump(layout: MapLayout, from: String, direction: String, to: String)
 	if offset.z == 0 and aside <= STEP_REACH:
 		return false
 	return true
-
 
 func stats() -> Dictionary:
 	var pairs: Dictionary[String, bool] = {}

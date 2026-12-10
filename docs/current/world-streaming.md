@@ -124,22 +124,23 @@ loaded but unused. Either way the rooms stay flat.
   (`check_resting()`).
 - **The spaces' roots**: those the window stands for (`space_roots`), and those at rest or built ahead
   (`resting_spaces`, `spaces_ahead`).
-- **The rooms retiring**, freed `RETIRE_PER_FRAME` = 3 a frame.
+- **The rooms retiring**, freed while the frame's stream slice lasts.
 
 A step (`refresh(id)`) builds the room stepped into at once and nothing else in that frame. `stream()` in
-`_process()` does the rest under `FrameBudget`. The budget's mode is `step` (3 ms), `filling` (12 ms, after a load, a
-frame switch, a storey change, a relocation, or while the distant level is made) or `rest` (6 ms). The owners take
-from the budget in this order:
+`_process()` does the rest under `FrameBudget` (PERF.88, ADR 0313). Every streaming owner takes from one slice a frame,
+`FrameBudget.stream_slice()`: the preset's target held time (`DrawReach.STREAM_TARGET_USEC`: 12 ms on the laptop
+preset, 15 ms otherwise, ADR 0251) less the base held time of the frames before (an average of each frame's held time
+with its streaming taken off), between `SLICE_FLOOR_USEC` = 2 ms and `SLICE_CAP_USEC` = 12 ms. Slow frames shrink the
+slice, so the work spreads over more frames. The owners ask in this order: the kit warmer's scan, the walls and
+ceilings, the plans laid, the rooms woken from rest, the rooms built (the reach's critical rooms, then the window's),
+the lids, the spaces, the stand-ins renewed, the rooms retired, the distant map, the reach's search, the surround
+gathered ahead, the rooms built ahead, the mobs; beside the window the land's ring-0 tiles, the cover, the exit lines and
+`KitLoad`'s swaps take from the same slice (`FrameBudget.left_now()` / `charge()`). A piece starts only while some of
+the slice is left; nothing is forced, and no owner has a slice or a count of its own. The frame's mode (`step`,
+`filling`, `rest`) only labels the frame in the log. The step's own work (`refresh()`) is charged before and leaves
+the rest less.
 
-1. the body's room;
-2. the window's fill;
-3. the lids (`sync_dirty_roofs()`);
-4. the distant map's level (`make_distant()`, at least `DISTANT_FLOOR_USEC` = 2 ms a filling frame);
-5. level 0 made ahead (`prefetch`).
-
-One room a frame always goes on while rooms wait (`room_due()` and its grades). A piece starts only while the budget
-left is at least what such a piece has cost lately (`_room_cost_high`, `_step_cost`). At rest no more than
-`REST_ROOMS` = 2 rooms built at once are started, or `REST_ROOMS_IN_STEPS` = 6 built in steps. Above 30 rooms waiting,
+Above 30 rooms waiting,
 the window emits `building_place` and `place_built` ("Building Bree: 142 rooms…").
 
 `FrameBudget` writes a long frame as one JSON line to `user://logs/frames.jsonl`. A frame is long when its work is
@@ -205,7 +206,7 @@ seconds of spammed moves. It assumes `Reach.STEPS_PER_SECOND` = 4.
 
 - `Reach` searches breadth first over the exits the character knows (`MapCatalogue.known_targets()`). Doors count as
   open. A way up, down or into another frame counts as a step. Deathtraps and undiscovered rooms are left out. The
-  search runs in slices of `REACH_SLICE_USEC` = 0.7 ms after a step.
+  search runs in the frame's stream slice after a step.
 - X runs between `reach_seconds_least` = 3 and `reach_seconds_most` = 10. It is cut by `reach_allowance()`: half of
   what the cache's low mark leaves beside the rooms drawn and pinned. The floor is `REACH_FLOOR_ROOMS` = 200.
 - Rooms of the frame drawn are built hidden into `resting`. Rooms of another frame or storey within `CROSS_STEPS` = 12
@@ -217,14 +218,22 @@ seconds of spammed moves. It assumes `Reach.STEPS_PER_SECOND` = 4.
   `MoveQueue` through the navigator) raise the rooms along their line.
 - The reach waits while the start's first view is held for the shader warm-up (`reach_waits`).
 
-**Rooms built in steps** (`RoomPlans`, off with `INDEMMA_ROOM_PLANS=off`). Every room built out of sight, and every
-room the window draws except the body's, is built this way:
+**The room ladder** (`RoomLadder`, ADR 0313). Every room is built in rungs: the far ring stands in (level 1), then
+its shell (2a: facts, ground, each side, the tail, the ways, then the plans' floor and cover laid and the walls raised),
+then its props (2c: props, gems and zone dressing, then abutments, mobs, lava, ice). Each piece is one call of the
+ladder's `step()`, which runs first in the window's frame and takes the frame's stream slice: a room wakes (is drawn
+and its far tile collapses) once its shell is laid, then plans are laid, then the next room's shell pieces (the window's
+rooms in `pending` order: the body's room first, then the walk's order, then the rooms built ahead for the reach), then
+props. Rung first: no props are laid while a room of the window waits for its shell. A room that leaves the window is
+cancelled before it is finished. `rung_of(id)` owns fact `room.readiness`. A piece over 4 ms warns
+(`ladder.over room:rung` in the frame log); nothing is forced. `build_now()` is the same pieces at once (an edit's
+rebuild, `create_room()`), `settle()` the ladder with no slice (tests, `settle_now()`).
 
-1. `make_room(..., stepwise)` on the main thread builds the room but defers its band bodies and floor arrays;
-2. `RoomPlans.work()` makes them on a worker;
-3. `finish()` lays them on the main thread.
+1. the shell's pieces on the main thread build the room but defer its band bodies and floor arrays;
+2. `RoomPlans.work()` makes them on a worker (the body's room's urgent);
+3. `finish()` lays them on the main thread, then `MapWindow.finish_shell()` raises the walls and queues the props.
 
-The room stays hidden until it is laid. A room woken before its plan comes is finished on the main thread. At most
+The room stays hidden until it is laid. With the plans' worker stalled (`RestingPool.PLAN_STALL_MSEC`), one waiting room a piece is finished on the main thread. At most
 `PLANS_WAITING_MOST` = 24 rooms wait for a plan. GDScript band bodies run with `RoomPlans.lane` held (godot#124010).
 The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the lane. Up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
@@ -256,7 +265,7 @@ and coarse far out, with a skirt to `SKIRT` = 3,000 units.
   never waited for.
 - Made meshes are kept by `key_of()`, least lately used out, up to `CACHE_MOST` = 16. The cache forgets a frame's
   entry when `FrameCache` releases it.
-- `prepare()` gathers ahead, in slices of `SURROUND_SLICE_USEC` = 1.5 ms (`gather_begin/some/end()`). It covers up to
+- `prepare()` gathers ahead in the frame's stream slice (`gather_begin/some/end()`). It covers up to
   `SURROUND_AHEAD_MOST` = 3 instance storeys within 12 steps. The first `follow()` into the storey then takes it up
   as if it had stood there.
 
@@ -393,7 +402,7 @@ ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
 | `instance_step_perf_smoke` (nightly, idle) | the step back into a kept Bree under 12 ms of script time, the step out under 16 ms |
 | `reach_preload_smoke` (nightly, serial) | the step's own time under 16 ms median and 8 ms fastest; a standing fill under 40 ms a room, no fill frame over 100 ms |
 | `instance_surround_smoke` (fast, serial) | the surround's build times |
-| `frame_budget_smoke` (fast) | the caps 6/12/3 ms and the long-frame log |
+| `frame_budget_smoke` (fast) | the stream slice (one sum, target less base held time, floor and cap) and the long-frame log |
 | `startup_monitor_smoke` (nightly) | stage weighting, `QUIET_MS`, cold at `COLD_MS_EACH` |
 
 Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
@@ -417,7 +426,6 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | Switch | Effect |
 |---|---|
 | `INDEMMA_REACH=off` | no reach preload |
-| `INDEMMA_ROOM_PLANS=off` | every room built at once |
 | `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | GDScript band bodies, one plan worker, no room data cache |
 | `INDEMMA_PLAN_WORKERS`, `--plan-workers=N` | plan workers, 1 to 3 |
 | `INDEMMA_KIT_WARM=0\|1` | kit file warming |

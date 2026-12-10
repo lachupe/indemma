@@ -10,6 +10,7 @@ var guides: WindowGuides = WindowGuides.new(self)
 var wall_fade: WallFade = WallFade.new(self)
 var buildings := BuildingIndex.new()
 var stand_in_renew: StandInRenew = StandInRenew.new(self)
+var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
 var pending: Array[String] = []
 var far_rooms: Dictionary[String, bool] = {}
@@ -54,12 +55,10 @@ var grid_enabled: bool:
 var transparent_walls: bool = true
 var created_count: int = 0
 var room_phases: RoomPhases
-const PLANS_ENV: String = "INDEMMA_ROOM_PLANS"
 var plans := RoomPlans.new()
 var edges := EdgeLayer.new()
 var warmer := KitWarmer.new()
 var barrier_preload := BarrierPreload.new()
-var plans_enabled: bool = OS.get_environment(PLANS_ENV) != "off"
 
 func hint_line(line: Array[String]) -> void:
 	reach_preload.hint_moves(line)
@@ -121,7 +120,6 @@ var shaped := ShapedRooms.new()
 var tooltip := PropTooltip.new()
 var extra_tooltip_targets: Array[Node3D] = []
 var retiring: Array[MapRoomView] = []
-const RETIRE_PER_FRAME: int = 3
 var _labelled: String = ""
 var _marked: Dictionary[String, bool] = {}
 var _marked_for: String = ""
@@ -144,7 +142,13 @@ var chimney_shaft: WindowHook = preload("res://src/runtime/world/chimney_shaft.g
 
 var map_filler: WindowHook = preload("res://src/runtime/world/map_filler.gd").new()
 
+const STREAMS_FIRST: int = -1
+var ladder_tail := RoomLadder.Tail.new()
+
 func _init() -> void:
+	process_priority = STREAMS_FIRST
+	ladder_tail.ladder = ladder
+	add_child(ladder_tail)
 	link_subsystems()
 	horizon.name = "DistantMap"
 	add_child(horizon)
@@ -176,6 +180,8 @@ func take_budget(handed: FrameBudget) -> void:
 		mark.budget = handed
 
 func link_subsystems() -> void:
+	ladder.resting_pool = resting_pool
+	ladder.reach_preload = reach_preload
 	reach_preload.resting_pool = resting_pool
 	reach_preload.local_spaces = local_spaces
 	resting_pool.reach_preload = reach_preload
@@ -190,7 +196,7 @@ func link_subsystems() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for sub: Variant in [reach_preload, resting_pool, local_spaces, roofing, wall_fade]:
+		for sub: Variant in [reach_preload, resting_pool, local_spaces, roofing, wall_fade, ladder]:
 			sub.unlink()
 
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
@@ -340,25 +346,27 @@ func refresh(id: String) -> void:
 	if not resting_pool.resting.is_empty():
 		var body: Vector2 = layout.centre_of(id)
 		for candidate: String in desired:
-			if resting_pool.resting.has(candidate) and not views.has(candidate):
+			if resting_pool.resting.has(candidate) and (not views.has(candidate) or _stale.has(candidate)):
 				var apart: Vector2 = (layout.centre_of(candidate) - body).abs()
-				if maxf(apart.x, apart.y) <= RestingPool.WAKE_AT_ONCE_CELLS and (candidate == id or not resting_pool.resting[candidate].plan_pending):
+				if maxf(apart.x, apart.y) <= RestingPool.WAKE_AT_ONCE_CELLS and not resting_pool.resting[candidate].plan_pending:
 					resting_pool.wake(candidate)
 					changed.append(candidate)
 				else:
 					resting_pool.waking.append(candidate)
 		resting_pool.trim_resting()
-	if catalogue.drawn(id) and (not views.has(id) or _stale.has(id)):
-		renew(id)
-		changed.append(id)
 	welcome_body()
 	for candidate: String in desired:
-		if (not views.has(candidate) and not resting_pool.resting.has(candidate)) or _stale.has(candidate):
+		if ladder.building(candidate) or (not resting_pool.resting.has(candidate) \
+				and (not views.has(candidate) or _stale.has(candidate))):
 			pending.append(candidate)
+	ladder.follow_wanted(wanted)
 	nearest_first()
 	if walking and pending.size() > 1:
 		reach_preload.order_along()
 		beside_first()
+	if pending.has(id):
+		pending.erase(id)
+		pending.push_front(id)
 	_filling = pending.size() * 2 > desired.size()
 	_refreshed_frame = Engine.get_process_frames()
 	note_building(switched)
@@ -425,15 +433,8 @@ const PRIORITY_FILL: int = 1
 const PRIORITY_ROOFS: int = 2
 const PRIORITY_DISTANT: int = 3
 const PRIORITY_PREFETCH: int = 4
-const REST_ROOMS: int = 2
-const REST_ROOMS_IN_STEPS: int = 6
-const DISTANT_FLOOR_USEC: int = 2000
 const PREFETCH_LEAST_USEC: int = 1000
 var budget := FrameBudget.new()
-var _room_cost: int = 6000
-var _room_cost_high: int = 6000
-var _step_cost: int = 4000
-var _step_cost_high: int = 4000
 var _ceiling_cost: int = 500
 var _lid_cost: int = 500
 var _filling: bool = false
@@ -511,16 +512,35 @@ func stream(delta: float) -> void:
 	_budget_wait -= delta
 	if _budget_wait <= 0.0 and follow_memory and catalogue != null:
 		follow_budget()
-	var stepped: bool = _refreshed_frame == Engine.get_process_frames()
+	var stepped: bool = stepped_now()
+	budget.target_held_usec = DrawReach.stream_target_usec()
 	budget.begin_frame(frame_mode(stepped))
-	var built: int = 0
 	var changed: Array[String] = []
 	var at: int = lap()
 	var left: int = 0
+	if not layout_pending and catalogue != null:
+		plans.poll()
+		left = budget.take(FILL, PRIORITY_FILL)
+		budget.open(&"fill.ladder")
+		changed.append_array(ladder.step(at + left))
+		budget.close(&"fill.ladder")
+		at = charge_split(FILL, at, left)
+		if changed.has(current):
+			welcome_body()
+		left = budget.take(FILL, PRIORITY_FILL)
+		var were_retiring: bool = not retiring.is_empty()
+		budget.open(&"fill.retire")
+		free_retiring(at + left)
+		budget.close(&"fill.retire")
+		if were_retiring and retiring.is_empty():
+			reserve_rooms()
+			reach_preload.after_retiring()
+		at = charge_split(FILL, at, left)
 	if not stepped and not layout_pending and catalogue != null and overlay != null:
-		budget.open(&"fill.warm")
-		warm_ahead()
-		budget.close(&"fill.warm")
+		at = lap()
+		left = budget.take(&"fill.warm")
+		warm_ahead(at + left)
+		at = charge_split(&"fill.warm", at, left)
 	if not stepped:
 		left = budget.take(FILL, PRIORITY_FILL)
 		sync_boundaries()
@@ -530,39 +550,7 @@ func stream(delta: float) -> void:
 		if done > 0:
 			_ceiling_cost = cost_after(_ceiling_cost, (Time.get_ticks_usec() - at) / done)
 		at = charge_split(FILL, at, left)
-	if not stepped and plans.pending() > 0:
-		left = budget.take(FILL, PRIORITY_FILL)
-		plans.poll()
-		budget.open(&"fill.plans")
-		plans.finish_ready(at + left)
-		budget.close(&"fill.plans")
-		at = charge_split(FILL, at, left)
-	if not stepped and not resting_pool.waking.is_empty():
-		budget.open(&"fill.wake")
-		changed.append_array(resting_pool.wake_some(RestingPool.WAKE_PER_FRAME))
-		budget.close(&"fill.wake")
-	var now_msec: int = Time.get_ticks_msec()
-	var walking: bool = reach_preload.walking(now_msec)
-	_room_cost_high = maxi(_room_cost, _room_cost_high * 63 / 64)
-	_step_cost_high = maxi(_step_cost, _step_cost_high * 63 / 64)
-	while not stepped and not layout_pending and reach_preload.critical_waiting() and room_due(built, GRADE_NOW, now_msec, true):
-		left = budget.take(FILL, PRIORITY_FILL)
-		if reach_preload.build_next_ahead():
-			built += 1
-			note_room_cost(Time.get_ticks_usec() - at, true)
-		at = charge_split(FILL, at, left)
-	while not pending.is_empty() and not stepped \
-			and room_due(built, view_grade(pending[0], walking), now_msec, in_steps(pending[0])):
-		left = budget.take(FILL, PRIORITY_FILL)
-		var id: String = pending.pop_front()
-		var stepwise: bool = in_steps(id)
-		if build_pending_room(id, stepwise):
-			if not stepwise:
-				changed.append(id)
-			built += 1
-			note_room_cost(Time.get_ticks_usec() - at, stepwise)
-		at = charge_split(FILL, at, left)
-	if pending.is_empty():
+	if pending.is_empty() and ladder.shells_waiting() == 0 and resting_pool.waking.is_empty():
 		_filling = false
 		roofing.settle_stale_roofs()
 		note_built()
@@ -588,18 +576,12 @@ func stream(delta: float) -> void:
 			local_spaces.build_waiting_spaces(func(done: int) -> bool: return done == 0, true)
 		at = charge_split(SPACES, at, left)
 	if stand_in_renew.waiting() > 0:
+		at = lap()
+		left = budget.take(FILL, PRIORITY_FILL)
 		budget.open(&"fill.stand_ins")
-		stand_in_renew.step(Time.get_ticks_usec() + StandInRenew.SLICE_USEC)
+		stand_in_renew.step(at + left)
 		budget.close(&"fill.stand_ins")
-	left = budget.take(FILL, PRIORITY_FILL)
-	var were_retiring: bool = not retiring.is_empty()
-	budget.open(&"fill.retire")
-	free_retiring(RETIRE_PER_FRAME)
-	budget.close(&"fill.retire")
-	if were_retiring and retiring.is_empty():
-		reserve_rooms()
-		reach_preload.after_retiring()
-	charge_split(FILL, at, left)
+		at = charge_split(FILL, at, left)
 	if cache.evicting_count() > 0:
 		budget.open(CACHE_FREE)
 		freed_most = maxi(freed_most, free_evicted(delta))
@@ -607,31 +589,26 @@ func stream(delta: float) -> void:
 	make_distant()
 	guides.follow()
 	if not stepped and not layout_pending:
-		budget.open(ReachPreload.REACH)
-		reach_preload.follow_reach()
-		budget.close()
 		at = lap()
-		if surround.preparing() or reach_preload.surround_waiting():
-			budget.open(ReachPreload.SURROUND_AHEAD)
+		left = budget.take(ReachPreload.REACH)
+		reach_preload.follow_reach(at + left)
+		at = charge_split(ReachPreload.REACH, at, left)
+		if (surround.preparing() or reach_preload.surround_waiting()) and budget.take(ReachPreload.SURROUND_AHEAD) > 0:
+			left = budget.take(ReachPreload.SURROUND_AHEAD)
 			if not surround.preparing():
 				var next: Array = reach_preload.next_surround()
 				surround.prepare(catalogue, overlay, self, next[0], int(next[1]))
-			surround.prepare_some(Time.get_ticks_usec() + ReachPreload.SURROUND_SLICE_USEC)
-			budget.close()
-			at = lap()
+			surround.prepare_some(at + left)
+			at = charge_split(ReachPreload.SURROUND_AHEAD, at, left)
 		if not local_spaces.spaces_ahead.is_empty() and local_spaces.spaces_waiting.is_empty() and pending.is_empty():
 			left = budget.take(SPACES, PRIORITY_FILL)
 			if local_spaces.build_space_ahead():
 				_space_cost = cost_after(_space_cost, Time.get_ticks_usec() - at)
 			at = charge_split(SPACES, at, left)
 		local_spaces.sweep_if_due()
-		while reach_preload.ahead_waiting() and pending.is_empty() and not horizon.building \
-				and plans.pending() < PLANS_WAITING_MOST and room_due(built, reach_preload.ahead_grade(walking, now_msec), now_msec, true):
-			left = budget.take(FILL, PRIORITY_FILL)
-			if reach_preload.build_next_ahead():
-				built += 1
-				note_room_cost(Time.get_ticks_usec() - at, true)
-			at = charge_split(FILL, at, left)
+		if reach_preload.ahead_waiting() and ladder.shells_waiting() == 0 and pending.is_empty() and not horizon.building \
+				and plans.pending() < PLANS_WAITING_MOST:
+			reach_preload.build_next_ahead()
 	if mobs != null and not stepped:
 		at = lap()
 		left = budget.take(RoomMobs.OWNER, PRIORITY_FILL)
@@ -652,39 +629,6 @@ func set_theory_mobs(on: bool) -> void:
 		mobs = null
 	if catalogue != null:
 		reload_visuals()
-
-func note_room_cost(cost: int, ahead: bool = false) -> void:
-	if ahead and plans_enabled:
-		_step_cost = cost_after(_step_cost, cost)
-		_step_cost_high = maxi(cost, _step_cost_high * 3 / 4)
-		return
-	_room_cost = cost_after(_room_cost, cost)
-	_room_cost_high = maxi(cost, _room_cost_high * 3 / 4)
-
-const GRADE_NOW: int = 0
-const GRADE_PACED: int = 1
-const GRADE_FITS: int = 2
-
-func room_due(built: int, grade: int, now_msec: int, ahead: bool = false) -> bool:
-	var stepwise: bool = ahead and plans_enabled
-	if budget.mode == FrameBudget.Mode.REST and built >= (REST_ROOMS_IN_STEPS if stepwise else REST_ROOMS):
-		return false
-	var room: int = (maxi(_step_cost, _step_cost_high) if stepwise else maxi(_room_cost, _room_cost_high)) \
-		+ (DISTANT_FLOOR_USEC if horizon.building else 0)
-	if budget.take(FILL, PRIORITY_FILL) >= room:
-		return true
-	if built > 0 or grade == GRADE_FITS:
-		return false
-	if grade == GRADE_PACED:
-		return reach_preload.forced_due(now_msec)
-	return true
-
-func view_grade(id: String, walking: bool) -> int:
-	if not walking or _filling or not catalogue.rooms.has(current):
-		return GRADE_NOW
-	var layout: MapLayout = catalogue.layout
-	var apart: Vector2 = (layout.centre_of(id) - layout.centre_of(current)).abs()
-	return GRADE_NOW if maxf(apart.x, apart.y) <= 2.5 else GRADE_PACED
 
 func _enter_tree() -> void:
 	budget.watch(get_tree())
@@ -721,10 +665,9 @@ func make_distant() -> void:
 	var now: int = lap()
 	if horizon.building:
 		var left: int = budget.take(DISTANT, PRIORITY_DISTANT)
-		if left <= 0 and budget.mode == FrameBudget.Mode.STEP:
+		if left <= 0:
 			return
-		var allowed: int = maxi(left, DISTANT_FLOOR_USEC) if budget.mode == FrameBudget.Mode.FILLING else left
-		if horizon.make_some(now + allowed):
+		if horizon.make_some(now + left):
 			distant_made()
 		charge_split(DISTANT, now, left)
 	elif pending.is_empty() and retiring.is_empty() and cache.evicting_count() == 0:
@@ -760,41 +703,25 @@ func distant_made() -> void:
 
 const WARM_SCAN_PENDING: int = 16
 
-func warm_ahead() -> void:
+func warm_ahead(until: int) -> void:
 	warmer.follow(catalogue, overlay)
 	warmer.warm_kit()
 	warmer.poll()
 	var next: Array[String] = []
 	next.append_array(pending.slice(0, WARM_SCAN_PENDING))
 	next.append_array(reach_preload.upcoming(KitWarmer.LOOK_AHEAD))
-	warmer.scan(next)
-
-func build_pending_room(id: String, stepwise: bool = false) -> bool:
-	if catalogue == null or not catalogue.drawn(id) or (views.has(id) and not _stale.has(id)):
-		return false
-	if _side_stale.has(id):
-		_side_stale.erase(id)
-		if not still_wants_side(id):
-			_stale.erase(id)
-			return false
-		rebuilt_for_sides += 1
-		rebuilt_for_sides_rooms[id] = int(rebuilt_for_sides_rooms.get(id, 0)) + 1
-		_owners_dirty[id] = true
-	if stepwise:
-		if resting_pool.resting.has(id):
-			return false
-		resting_pool.resting[id] = make_room(id, active_frame, false, false, true, true)
-		created_count += 1
-		if not id in resting_pool.waking:
-			resting_pool.waking.append(id)
-		return true
-	renew(id)
-	return true
-
-func in_steps(id: String) -> bool:
-	return plans_enabled and id != current and not _stale.has(id) and not views.has(id)
+	warmer.scan(next, until)
 
 var _stale: Dictionary[String, bool] = {}
+
+func stale(id: String) -> bool:
+	return _stale.has(id)
+
+func stale_count() -> int:
+	return _stale.size()
+
+func stepped_now() -> bool:
+	return _refreshed_frame == Engine.get_process_frames()
 
 func erase_view(id: String) -> void:
 	views.erase(id)
@@ -809,22 +736,6 @@ func stale_without_view() -> Array[String]:
 			orphans.append(id)
 	return orphans
 
-func renew(id: String) -> void:
-	if _stale.has(id) and views.has(id):
-		retire(views[id])
-		erase_view(id)
-		if _welcomed == id:
-			_welcomed = ""
-		create_room(id)
-		if id == current:
-			welcome_body()
-		for root: LocalSpaceRoot in local_spaces.space_roots.values():
-			if bool(root.record.get("inside", false)) and root.outside_room() == id:
-				local_spaces.settle_spaces()
-				break
-		return
-	create_room(id)
-
 func flush_stale() -> void:
 	drop_stale_rooms()
 	for key: String in roofing.stale_roofs:
@@ -835,21 +746,24 @@ func flush_stale() -> void:
 	roofing.stale_roofs.clear()
 
 func drop_stale_rooms() -> void:
+	var dropped: Array[String] = []
 	for id: String in _stale:
 		if views.has(id):
 			retire(views[id])
 			views.erase(id)
+			dropped.append(id)
 			if _welcomed == id:
 				_welcomed = ""
 	_stale.clear()
 	_side_stale.clear()
+	if details_shown and not dropped.is_empty():
+		horizon.sync_rooms(views, dropped)
 
 func build_all_pending() -> void:
-	var woken: Array[String] = resting_pool.wake_some(resting_pool.waking.size(), true)
+	var woken: Array[String] = ladder.settle()
 	if not woken.is_empty():
 		update_boundaries_near(woken)
-	while not pending.is_empty():
-		build_pending_room(pending.pop_front())
+	welcome_body()
 	_filling = false
 	roofing.settle_stale_roofs()
 	follow_far()
@@ -862,13 +776,10 @@ func build_all_pending() -> void:
 
 func settle_now() -> void:
 	for round: int in range(SETTLE_ROUNDS):
-		var built: Array[String] = resting_pool.wake_some(resting_pool.waking.size(), true)
+		var built: Array[String] = ladder.settle()
+		welcome_body()
 		sync_boundaries()
 		roofing.build_waiting_ceilings(-1)
-		while not pending.is_empty():
-			var id: String = pending.pop_front()
-			if build_pending_room(id):
-				built.append(id)
 		_filling = false
 		roofing.settle_stale_roofs()
 		if not built.is_empty():
@@ -876,7 +787,7 @@ func settle_now() -> void:
 		follow_far()
 		roofing.sync_dirty_roofs(-1)
 		local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true, true)
-		free_retiring(retiring.size())
+		free_retiring(-1)
 		cache.step(-1)
 		if catalogue != null and horizon.making_any():
 			if horizon.make_some(-1):
@@ -892,10 +803,10 @@ func settle_now() -> void:
 const SETTLE_ROUNDS: int = 8
 
 func drawn_whole() -> bool:
-	return pending.is_empty() and resting_pool.waking.is_empty() and local_spaces.spaces_waiting.is_empty()
+	return pending.is_empty() and ladder.shells_waiting() == 0 and resting_pool.waking.is_empty() and local_spaces.spaces_waiting.is_empty()
 
 func settled() -> bool:
-	return pending.is_empty() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
+	return pending.is_empty() and ladder.window_whole() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
 		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
 
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
@@ -961,6 +872,7 @@ func put_away(same_frame: bool = false) -> void:
 	cache.put(frame, storey, hide_frame(), built_for)
 
 func take_down() -> void:
+	ladder.drop_all()
 	flush_stale()
 	resting_pool.flush_resting()
 	for id: String in views:
@@ -1359,7 +1271,6 @@ func surround_storey(id: String) -> int:
 		return shown_storey(id)
 	return base
 
-
 func reach_for(id: String) -> int:
 	if catalogue == null or not catalogue.rooms.has(id):
 		return radius
@@ -1466,20 +1377,19 @@ func build_mass(cell: Vector3i) -> Node3D:
 	return mass
 
 func retire(view: MapRoomView) -> void:
+	view.rung = RoomRung.NONE
 	plans.forget(view)
 	local_spaces.room_retired()
 	view.visible = false
 	view.name = "Retired_" + view.name
 	retiring.append(view)
 
-func free_retiring(count: int) -> void:
-	var freed: int = 0
-	while not retiring.is_empty() and freed < count:
+func free_retiring(until: int) -> void:
+	while not retiring.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
 		var old: MapRoomView = retiring.pop_front()
 		if is_instance_valid(old):
 			remove_child(old)
-			old.queue_free()
-		freed += 1
+			old.free()
 
 func create_room(id: String) -> void:
 	if not catalogue.drawn(id):
@@ -1487,19 +1397,22 @@ func create_room(id: String) -> void:
 	if resting_pool.resting.has(id):
 		retire(resting_pool.resting[id])
 		resting_pool.resting.erase(id)
-	views[id] = make_room(id, active_frame, details_shown, roofing.ceilings)
+	var view: MapRoomView = ladder.build_now(id, active_frame)
+	view.visible = details_shown
+	if roofing.ceilings:
+		view.set_ceiling(true)
+	views[id] = view
 	wall_fade.look_again(id)
 	created_count += 1
 
-func make_room(id: String, frame: StringName, shown: bool, ceiling: bool, stepwise: bool = false,
-		urgent: bool = false) -> MapRoomView:
+func make_view(id: String, frame: StringName) -> MapRoomView:
 	var layout: MapLayout = catalogue.layout
 	var timer: RoomPhases = room_phases
 	if timer != null: timer.begin()
 	warmer.note_built(id)
 	var view := MapRoomView.new()
 	view.miniature = layout.realised(id)
-	view.visible = shown
+	view.visible = false
 	view.phases = timer
 	view.plans = plans
 	view.edge_layer = edges; view.ground_facts.shaped = shaped
@@ -1508,48 +1421,70 @@ func make_room(id: String, frame: StringName, shown: bool, ceiling: bool, stepwi
 	view.transform = RectIndex.room_transform(layout, id, frame, origin)
 	shaped.shaped_changed()
 	if timer != null: timer.lap(RoomPhases.NODE)
-	if stepwise:
-		view.soil_near = resting_pool.soil_shared()
-	var body: Callable = func() -> void:
-		FrameBudget.begin(&"room.build", id)
-		view.build_map_room(catalogue, overlay, id, buildings)
-		FrameBudget.end(&"room.build")
-		view.soil_near = null
-	if RoomPlans.build(plans if stepwise else null, view, urgent, body, finish_room.bind(view, id, ceiling)) and timer != null:
-		timer.note(id)
-		view.phases = null
 	return view
 
-func finish_room(view: MapRoomView, id: String, ceiling: bool) -> void:
-	var layout: MapLayout = catalogue.layout
-	var timer: RoomPhases = view.phases
+func wants_build(id: String) -> bool:
+	if catalogue == null or not catalogue.drawn(id) or (views.has(id) and not _stale.has(id)):
+		return false
+	if resting_pool.resting.has(id):
+		return false
+	if _side_stale.has(id):
+		_side_stale.erase(id)
+		if not still_wants_side(id):
+			_stale.erase(id)
+			return false
+		rebuilt_for_sides += 1
+		rebuilt_for_sides_rooms[id] = int(rebuilt_for_sides_rooms.get(id, 0)) + 1
+		_owners_dirty[id] = true
+	return true
+
+func rest_made(view: MapRoomView) -> void:
+	var id: String = view.id
+	if resting_pool.resting.has(id):
+		retire(resting_pool.resting[id])
+	resting_pool.resting[id] = view
+	created_count += 1
+	if not id in resting_pool.waking:
+		resting_pool.waking.append(id)
+
+func finish_shell(view: MapRoomView, queue_props: bool = true) -> void:
+	FrameBudget.begin(&"room.shell", view.id)
 	RoomMaterials.dress(view, catalogue, overlay)
 	RoomSides.raise_walls(view, catalogue, overlay, buildings)
 	view.build_vault_fill(catalogue, overlay)
-	FrameBudget.begin(&"room.props")
-	MapProps.build(view, catalogue, overlay)
-	GemStand.stand(view, catalogue); ZoneDressing.lay(view)
-	FrameBudget.end(&"room.props")
-	if timer != null: timer.lap(RoomPhases.PROPS)
-	BridgeAbutment.build(view, catalogue)
-	if mobs != null:
-		mobs.build(view, catalogue)
-	LocalSpaceRoot.unstretch_by(view, layout.dims_of(id), drawn_scale(id))
-	if view.miniature:
-		LocalSpaceRoot.quiet_labels(view, drawn_scale(id))
-	BridgeArch.settle(view, catalogue)
-	LavaPool.build(view, catalogue, overlay)
-	view.mark_rock()
-	IceCoat.coat(view, catalogue)
 	view.overhead = over_head(view.id)
-	if ceiling:
-		view.set_ceiling(true)
-	if timer != null: timer.lap(RoomPhases.FINISH)
-	MaterialLibrary.keep_under(view)
-	if timer != null:
-		timer.lap(RoomPhases.KEEP)
-		timer.note(id)
-		view.phases = null
+	view.rung = RoomRung.SHELL
+	FrameBudget.end(&"room.shell")
+	if queue_props:
+		ladder.add_props(view)
+
+func props_piece(view: MapRoomView, piece: int) -> void:
+	var id: String = view.id
+	var timer: RoomPhases = view.phases
+	FrameBudget.begin(&"room.props", id)
+	if piece == 0:
+		MapProps.build(view, catalogue, overlay)
+	elif piece == 1:
+		GemStand.stand(view, catalogue); ZoneDressing.lay(view)
+		if timer != null: timer.lap(RoomPhases.PROPS)
+	else:
+		BridgeAbutment.build(view, catalogue)
+		if mobs != null:
+			mobs.build(view, catalogue)
+		LocalSpaceRoot.unstretch_by(view, catalogue.layout.dims_of(id), drawn_scale(id))
+		if view.miniature:
+			LocalSpaceRoot.quiet_labels(view, drawn_scale(id))
+		BridgeArch.settle(view, catalogue)
+		LavaPool.build(view, catalogue, overlay)
+		view.mark_rock()
+		IceCoat.coat(view, catalogue)
+		if timer != null: timer.lap(RoomPhases.FINISH)
+		MaterialLibrary.keep_under(view)
+		if timer != null:
+			timer.lap(RoomPhases.KEEP)
+			timer.note(id)
+			view.phases = null
+	FrameBudget.end(&"room.props")
 
 func renew_stand_ins(node: Node) -> void:
 	if node is MapRoof:
@@ -1607,7 +1542,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 			entry.stamp["version"] = catalogue.layout.version
 			entry.stamp["relaid"] = true
 	resting_pool.flush_resting()
-	free_retiring(retiring.size())
+	free_retiring(-1)
 	var frame: StringName = catalogue.layout.frame_of(current) if catalogue.rooms.has(current) else MapLayout.WORLD
 	if gradual and frame == active_frame:
 		for id: String in views.keys():
