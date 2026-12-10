@@ -24,7 +24,8 @@ const KIT_ROLES: PackedStringArray = ["kit_wall", "kit_seam", "kit_post"]
 var _shells: CaveShellFile = null
 var kit_edges: PackedByteArray = PackedByteArray()
 var plain_edges: PackedByteArray = PackedByteArray()
-var top_edges: PackedFloat32Array = PackedFloat32Array()
+var kit_pieces: Dictionary[int, PackedInt32Array] = {}
+const STANDS_FROM: float = 0.1
 var kit_meshes: Dictionary = {}
 var kit_looks: Array = []
 var room_a: PackedStringArray = []
@@ -248,7 +249,14 @@ func wall_drawn(ways: BakedEdges, id: String, side: int) -> bool:
 func wall_top(ways: BakedEdges, id: String, side: int) -> float:
 	if not wall_drawn(ways, id, side):
 		return 0.0
-	return top_edges[edge_index[key_of(ways, id, side)]]
+	var layout: MapLayout = ways.catalogue_of().layout
+	var floor: float = SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))
+	var top: float = 0.0
+	for at: int in kit_pieces.get(edge_index[key_of(ways, id, side)], PackedInt32Array()):
+		var base: float = data.decode_s16(at * RECORD + 6) / 100.0
+		if base <= floor + STANDS_FROM:
+			top = maxf(top, base + data.decode_u16(at * RECORD + 12) / 100.0 - floor)
+	return top
 
 func kit_way(ways: BakedEdges, id: String, side: int) -> String:
 	var key: String = key_of(ways, id, side)
@@ -388,8 +396,7 @@ func _mark_closed(empty: PackedStringArray) -> void:
 	kit_edges.fill(0)
 	plain_edges.resize(edges.size())
 	plain_edges.fill(0)
-	top_edges.resize(edges.size())
-	top_edges.fill(0.0)
+	kit_pieces.clear()
 	for at: int in range(count):
 		var edge: int = data.decode_u32(at * RECORD + 17)
 		closed[edge] = 1
@@ -401,7 +408,9 @@ func _mark_closed(empty: PackedStringArray) -> void:
 		elif role == "kit_plain":
 			plain_edges[edge] = 1
 		if role in KIT_ROLES or role == "kit_plain":
-			top_edges[edge] = maxf(top_edges[edge], data.decode_u16(at * RECORD + 12) / 100.0)
+			var on_edge: PackedInt32Array = kit_pieces.get(edge, PackedInt32Array())
+			on_edge.append(at)
+			kit_pieces[edge] = on_edge
 	for key: String in empty:
 		if edge_index.has(key):
 			closed[edge_index[key]] = 1

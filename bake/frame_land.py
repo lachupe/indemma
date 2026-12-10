@@ -648,17 +648,9 @@ def outside(rects, ways, px, py):
 
 
 def frame_ways_out(rows, edges):
-    """[(room, side)] of a frame's ways out (the fact frame.way_out): every level way in sight (an exit, not closed, not up or down, not
-    hidden: a hidden way stays the rock it hides in) of a room of `rows` across its side into a room the frame does not hold (another
-    frame's, the world's), whose outside cell (outside(): a cell
-    deep past the side, the side wide) no room of the frame holds on its storey. The cave shell opens a mouth onto that cell
-    (cave_shell/rooms.py end_of()), the shell's plane gives it up (shell_plane()), the land keeps it (make()) and the game's surround
-    lays its ground there (the header's `ways_out`, InstanceSurround.way_tiles()). `edges`: the edges touching the frame's rooms."""
     found = set()
     for e in edges:
-        seen = e.get("discovery") or {}
-        if e.get("passage") == "vertical" or e.get("kind") == "closed" or not (e.get("exit_a") or e.get("exit_b")) \
-                or seen.get("secret") or seen.get("hidden"):
+        if e.get("passage") == "vertical" or e.get("kind") == "closed" or not (e.get("exit_a") or e.get("exit_b")):
             continue
         for s, o in (("a", "b"), ("b", "a")):
             rid, side, far = e.get(s), str(e.get("dir_" + s) or ""), e.get(o)
