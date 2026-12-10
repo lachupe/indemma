@@ -7,9 +7,7 @@ static func of(catalogue: MapCatalogue) -> DiscoveryPolicy:
 	if catalogue.discovery == null:
 		catalogue.discovery_lock.lock()
 		if catalogue.discovery == null:
-			var made := DiscoveryPolicy.new()
-			made._map = weakref(catalogue)
-			catalogue.discovery = made
+			catalogue.discovery = DiscoveryPolicy.new(catalogue)
 		catalogue.discovery_lock.unlock()
 	return catalogue.discovery as DiscoveryPolicy
 
@@ -32,6 +30,9 @@ var changes: Array[Array] = []
 var configured_at: int = 0
 var _exits: Dictionary = {}
 var _map: WeakRef = null
+
+func _init(catalogue: MapCatalogue = null) -> void:
+	_map = weakref(catalogue) if catalogue != null else null
 
 var revision: int:
 	get:
