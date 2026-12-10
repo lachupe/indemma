@@ -111,7 +111,9 @@ loaded but unused. Either way the rooms stay flat.
   `spaces_waiting`), the bake's sides (`SideDraw`, to `DrawReach.far_reach()`) and the forest band stand in for it, over
   its flat tile of level 0. The lid and the model are the same nodes before and after its rooms are built; no camera
   range ends them (FIX.552). Outside the window's square the far ring's meshes draw a coarser level by the preset's row
-  `DrawReach.far_bias()` (`follow_window()`).
+  `DrawReach.far_bias()` (`follow_window()`): it keeps the layers in a field of 32-unit cells by their plan when they
+  enter the tree and, when the square moves, writes `lod_bias` only on the layers of the cells the old or the new square
+  crosses, and only where the value changes; on Full (bias 1.0) it does nothing (scope `far.bias`).
 - **The grid guides** (`WindowGuides`): one MultiMesh under the window while the grid is on, filled from the owner pass
   (`update_owners()` records which sides show a guide); none while it is off.
 - **The rooms at rest** (`resting`): rooms built and hidden that left the window or were built ahead. `wake()` takes
