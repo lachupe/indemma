@@ -34,6 +34,9 @@ class Fixture(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = os.path.realpath(self.tmp.name)
+        scratch = unittest.mock.patch.dict(os.environ, {"SCRATCH": os.path.join(self.root, "scratch")})
+        scratch.start()
+        self.addCleanup(scratch.stop)
         self.pkg = "scfix_" + uuid.uuid4().hex[:8]
         base = os.path.join(self.root, self.pkg)
         write(os.path.join(base, "__init__.py"), "")
@@ -101,8 +104,10 @@ class Record(Fixture):
             self.story.run(1)
             child = os.fork()
             if child == 0:
-                surface.solve(1)
-                os._exit(0)
+                try:
+                    surface.solve(1)
+                finally:
+                    os._exit(0)
             os.waitpid(child, 0)
         self.assertEqual(record.unseen, [])
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py", "surface.py"])
@@ -152,9 +157,11 @@ class Key(Fixture):
                 record = self.record()
                 child = os.fork()
                 if child == 0:
-                    with open(data) as handle:
-                        handle.read()
-                    os._exit(0)
+                    try:
+                        with open(data) as handle:
+                            handle.read()
+                    finally:
+                        os._exit(0)
                 os.waitpid(child, 0)
             key, _ = story_cache.store(folder, self.base(), record.files, b"{}", self.root, made_reads=reads.data_fingerprint(made))
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
@@ -263,8 +270,10 @@ class Passes(Fixture):
         def fork():
             child = os.fork()
             if child == 0:
-                surface.solve(1)
-                os._exit(0)
+                try:
+                    surface.solve(1)
+                finally:
+                    os._exit(0)
             os.waitpid(child, 0)
 
         with tempfile.TemporaryDirectory() as folder:

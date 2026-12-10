@@ -3,7 +3,7 @@ stage 2 does not stamp the rooms nor solve the surface again (FEAT.107).
 
 A release bakes twice (bake/release.sh): stage 1 the land without ledges, stage 2 the same inputs with the ledges' courses the
 client planned on stage 1's land. The courses count only in surface_bake.build()'s notch (notch_ledges(), after the crags and the blades)
-and in what follows it, so everything build() does before the notch is the same in both stages: about 120 s of stage 2. A release (world_bake.py --tile-pieces) keeps that state in keep_dir(), beside the
+and in what follows it, so everything build() does before the notch is the same in both stages: about 120 s of stage 2. A release (world_bake.py --tile-pieces) keeps that state in bake/paths.py bake_keep(), beside the
 checkout's piece store, and reads it back when the key matches: stage 2 of the same release, and every later bake of the same inputs; then
 runs the notch and the rest as before. fine_stage.fine_stamp() (the rooms stamped, settled, the hand's floors, the mountains' field: about
 60 s) is kept the same way in DIR/stamp. The bytes are the same: the state is a pickle of exact values (the grid in float32, the cut bits,
@@ -27,17 +27,11 @@ import sys
 
 import numpy as np
 
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.join(os.path.dirname(HERE), "tools")
 KEEP = 1
 VERSION = b"surface-resume 4"
-
-
-def keep_dir():
-    """Where a checkout keeps its states (surface, stamp, constraints): beside its piece store (bake/store.py store_path()), so they
-    outlive the release that made them and the next bake of the same inputs reads them back (PERF.79)."""
-    from bake.store import store_path
-    return os.path.join(os.path.dirname(os.path.abspath(store_path())), "keep")
 
 
 def parts_of(inputs, mode, tiles):

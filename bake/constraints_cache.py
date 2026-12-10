@@ -11,7 +11,7 @@ or docstring edit keeps the key), the Python and numpy versions, and every field
 the ledges (they count from the notch on: surface_resume's docstring), so a release's stage 2, whose inputs differ from stage 1's in the ledges
 alone, hits stage 1's entry. The workers and the caller are not in it: the bytes do not depend on them.
 
-The folder is announced by the surface stage in the environment (announce(): the release's keep folder, surface_resume.keep_dir(), else the folder
+The folder is announced by the surface stage in the environment (announce(): the release's keep folder, paths.bake_keep(), else the folder
 of the surface's inputs dump), which the processes it starts inherit. Without it nothing is kept and every call builds. The folder keeps the newest KEEP
 entries: a release's paint after the planes asks under its own key (its sockets differ), and stage 1's entry must outlive it for the next bake."""
 from __future__ import annotations
@@ -28,7 +28,7 @@ KEEP = 2
 
 
 def announce(resume, dump):
-    """Name the folder the constraints are kept in for this bake's processes: `resume` (surface_resume.keep_dir()) or `dump`'s folder; None: none."""
+    """Name the folder the constraints are kept in for this bake's processes: `resume` (paths.bake_keep()) or `dump`'s folder; None: none."""
     base = resume or (os.path.dirname(os.path.abspath(dump)) if dump else None)
     if base:
         os.environ[ENV] = os.path.join(base, "constraints")

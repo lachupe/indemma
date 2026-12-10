@@ -36,13 +36,13 @@ class Keeps(unittest.TestCase):
         self.store = store
 
     def test_the_keeps_live_beside_the_store_not_in_a_scratch_folder(self):
-        keep = surface_resume.keep_dir()
+        keep = paths.bake_keep()
         self.assertEqual(os.path.dirname(keep), os.path.dirname(self.store))
         self.assertFalse(keep.startswith(paths.scratch(create=False) + os.sep))
 
     def test_a_release_pass_keeps_and_a_story_pass_or_another_tier_does_not(self):
-        self.assertEqual(tile_keep.resume_of(args()), surface_resume.keep_dir())
-        self.assertEqual(tile_keep.resume_of(args(tile_pieces="world")), surface_resume.keep_dir())
+        self.assertEqual(tile_keep.resume_of(args()), paths.bake_keep())
+        self.assertEqual(tile_keep.resume_of(args(tile_pieces="world")), paths.bake_keep())
         self.assertIsNone(tile_keep.resume_of(args(story_shifts_only=True)))
         self.assertIsNone(tile_keep.resume_of(args(tile_pieces=None)))
 
@@ -62,7 +62,7 @@ class Keeps(unittest.TestCase):
         self.assertEqual(said, [])
 
     def test_the_constraints_keep_stage_ones_entry_beside_the_paints(self):
-        folder = os.path.join(surface_resume.keep_dir(), "constraints")
+        folder = os.path.join(paths.bake_keep(), "constraints")
         keys = []
         for sockets in ("stage 1", "the paint"):
             parts = surface_resume.key_parts("constraints", {"sockets": sockets}, code=())
@@ -84,7 +84,7 @@ class KeyHoldsEveryInput(unittest.TestCase):
                                              "SCRATCH": os.path.join(self.tmp.name, "scratch")})
         patch.start()
         self.addCleanup(patch.stop)
-        self.folder = os.path.join(surface_resume.keep_dir(), "stamp")
+        self.folder = os.path.join(paths.bake_keep(), "stamp")
         self.data = os.path.join(self.tmp.name, "data", "words.json")
         os.makedirs(os.path.dirname(self.data))
         self.write('{"fall": 2.0}')
@@ -147,9 +147,11 @@ class KeyHoldsEveryInput(unittest.TestCase):
         with reads.recording() as made:
             child = os.fork()
             if child == 0:
-                with open(self.data) as handle:
-                    handle.read()
-                os._exit(0)
+                try:
+                    with open(self.data) as handle:
+                        handle.read()
+                finally:
+                    os._exit(0)
             os.waitpid(child, 0)
         self.assertIn(("f", os.path.abspath(self.data)), made.reads)
         key, parts = self.keep(made)
@@ -167,9 +169,11 @@ class KeyHoldsEveryInput(unittest.TestCase):
         with reads.recording() as made:
             child = os.fork()
             if child == 0:
-                for path in (scratch, entry, reads.__file__):
-                    open(path).close()
-                os._exit(0)
+                try:
+                    for path in (scratch, entry, reads.__file__):
+                        open(path).close()
+                finally:
+                    os._exit(0)
             os.waitpid(child, 0)
         with open(made.spool) as handle:
             self.assertEqual(handle.read(), "")
@@ -224,7 +228,7 @@ class Reads(unittest.TestCase):
         os.makedirs(os.path.dirname(entry))
         with open(entry, "w") as handle:
             handle.write("{}")
-        kept = os.path.join(surface_resume.keep_dir(), "stamp")
+        kept = os.path.join(paths.bake_keep(), "stamp")
         os.makedirs(kept)
         with reads.recording() as rec:
             os.listdir(os.path.dirname(entry))

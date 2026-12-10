@@ -681,7 +681,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     """The surface of the whole map. inputs: see world_bake.surface_inputs(). Returns {"fine" (float16), "cuts" (uint8 bits: 1 cut to the east,
     2 cut to the south), "rock" (rows_t x cols_t x 2 uint8), "owned" (bool cells), "document" (surface.json), "corridors", "timing", "tiles"}.
     resume: a folder where the state before the ledges' notch is kept by its inputs' hash and read back (bake/surface_resume.py
-    keep_dir(): a release's stage 2, and every later bake of the same inputs, solves only the notch and what follows it)."""
+    bake/paths.py bake_keep(): a release's stage 2, and every later bake of the same inputs, solves only the notch and what follows it)."""
     C = ctx.fork_context()                  # build_constraints() fills it, the forked workers inherit it
     if mode not in ("quick", "release"):
         raise ValueError("mode quick or release")

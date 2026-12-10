@@ -13,6 +13,9 @@ import contextlib
 import hashlib
 import os
 import sys
+import tempfile
+
+from bake import paths
 
 IGNORED_SUFFIXES = (".py", ".pyc", ".pyi", ".so")
 SYSTEM = ("/proc/", "/sys/", "/dev/")
@@ -63,8 +66,6 @@ class Recording:
 
     def open_spool(self):
         if self.spool is None and os.getpid() == self.owner:
-            from bake import paths
-            import tempfile
             handle, self.spool = tempfile.mkstemp(prefix="reads-", suffix=".spool", dir=paths.scratch())
             os.close(handle)
             _SPOOLS.append((self.owner, self.spool))
@@ -95,20 +96,18 @@ def _append(path, line):
 
 
 def _left_in_child(kind, path):
-    if not _CHILD_LEFT:
-        from bake import paths
-        _CHILD_LEFT.append((machinery(), os.path.abspath(paths.scratch(create=False))))
     held, scratch = _CHILD_LEFT[0]
     return ignored(path, kind, held) or _under(path, (scratch,))
 
 
 def _before_fork():
+    """In the parent, before a fork while recording: each recording's spool, and the folders a worker leaves out (machinery(), the
+    scratch folder), worked out here so that a worker's audit hook only compares paths: it never imports, opens or runs a process."""
+    if not _ACTIVE:
+        return
     for rec in _ACTIVE:
         rec.open_spool()
-
-
-def _in_child():
-    _CHILD_LEFT.clear()
+    _CHILD_LEFT[:] = [(machinery(), os.path.abspath(paths.scratch(create=False)))]
 
 
 def _remove_spools():
@@ -121,7 +120,7 @@ def _remove_spools():
 
 
 if hasattr(os, "register_at_fork"):
-    os.register_at_fork(before=_before_fork, after_in_child=_in_child)
+    os.register_at_fork(before=_before_fork)
 atexit.register(_remove_spools)
 
 
@@ -134,14 +133,11 @@ def _stamp(path):
 
 
 def machinery():
-    """The paths whose files are no input of what reads them: the keyed caches (bake/paths.py cache()), the piece store (bake/store.py
-    store_path(), with its journal files) and the states kept beside it (surface_resume.keep_dir()). Each holds results keyed by their own
-    inputs; a lookup's listing or a read of an entry is the memo's machinery, and a cache that keeps a new entry would else move every
-    result whose run looked."""
-    from bake import paths, surface_resume
-    from bake.store import store_path
-    store = os.path.abspath(store_path())
-    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", surface_resume.keep_dir())
+    """The paths whose files are no input of what reads them: the keyed caches (bake/paths.py cache()), the piece store (bake_store(),
+    with its journal files) and the states kept beside it (bake_keep()). Each holds results keyed by their own inputs; a lookup's listing
+    or a read of an entry is the memo's machinery, and a cache that keeps a new entry would else move every result whose run looked."""
+    store = os.path.abspath(paths.bake_store())
+    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", paths.bake_keep())
 
 
 def _imports_from(path):
@@ -227,7 +223,6 @@ def data_fingerprint(*recordings):
     """The fingerprint of the files the code read itself: the reads of `recordings` (Recording objects, None skipped) and of the
     process's own recording, without the scratch folder (a run's handed files, keyed by value where they are read) and without what
     ignored() names. Every path is the checkout's or a fixed folder's, so another process of the same bake checks it as it is."""
-    from bake import paths
     merged = Recording()
     for rec in (process(),) + recordings:
         if rec is not None:
@@ -333,7 +328,6 @@ def fingerprint(reads, names=None, leave=()):
     `leave` (inputs keyed by value) left out. `names` ({path: name}): a path the run was handed goes by its name, a path under a handed
     folder by `name/rest`, a folder above a handed path by `name/..`, and a file of the scratch folder beside or below such a folder (a
     handed file's twin) by `name/../rest`: where the run was handed its files is no part of what it read."""
-    from bake import paths
     name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()}, os.path.abspath(paths.scratch(create=False)))
     leave = [os.path.abspath(p) for p in leave]
     held = machinery()
