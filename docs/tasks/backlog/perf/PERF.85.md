@@ -1,14 +1,12 @@
 ---
 id: "PERF.85"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "c584eca99f7f 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.85 — the forest band's reach by preset and camera, through DrawReach (laptop draws it less far)
@@ -86,6 +84,10 @@ tests/test_fact_owners.py (band.reach forbids a "reach" number in the filler's f
 - The chunk size (8 cells) is unchanged: the layers inside it are already 32-unit cells, which is what the range cuts.
 - Not done: SideDraw.REACH, CoverPlan.DETAIL's reaches, PlaceCover's and PlaceParticles' are still numbers outside
   DrawReach (the census above).
+
+## Accepted
+
+The user, 2026-12-10, after a laptop play test of main 8b9d7b63ce (verbatim): "one thing we managed for sure - the fps and snappiness feeling is way, way better." and "Well, i guess you can mark quite some tickets as finishjed". Closed on that word; the slow arrival detail at start is PERF.95, walking outrunning the building is PERF.36.
 
 ## Handoff / resume
 
