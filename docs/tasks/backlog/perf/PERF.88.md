@@ -1,0 +1,66 @@
+---
+id: "PERF.88"
+kind: "perf"
+status: "open"
+priority: "P1"
+area: "perf"
+renamed_from: []
+owner: "unassigned"
+---
+
+# PERF.88 — Rooms build on a readiness ladder: shell, cover, props, full; one queue, an adaptive frame slice, built detached, no forced room a frame
+## Goal and scope
+
+The user, 2026-12-10 (ADR 0313): "I'd like to go for this proposal of yours. This solves my issue with the network being pulled and transcript lagging behind, possibly. This make sure we have a heartbeat and none of the graphics slowness completely freezes the UI, log & transcript and input/output."
+Earlier: "So, yes, building should be split in tine slits and if frames are slow, this will spread it out into frames." and
+"we should have different \"readiness\" shapes probably. We already have actuallly with the far ring and closer rings."
+
+A room near the body is built in rungs, each a job in one queue, and each job's main-thread part is small:
+2a shell (ground, sides, walls, doors, exit marks, collision), 2b cover (own trees, rocks, undergrowth as MultiMesh
+buffers), 2c props (PERF.89), 2d full (dial extras, feature dressing, labels; counts from the per-preset detail curve,
+perf/detail-curve, never set here). Priority is rung first, then the walk's distance. The body's room is at 2a before
+arrival. Every streaming owner takes from one adaptive slice, `FrameBudget.stream_slice() = clamp(target_held −
+base_held_ema, FLOOR, CAP)`, so slow frames spread the work out. A view is built detached and attached once.
+Nothing is forced ("one room a frame always" goes).
+
+Owned paths: src/runtime/world/room_ladder.gd (new), src/runtime/core/frame_budget.gd, src/runtime/world/map_window.gd,
+room_plans.gd, resting_pool.gd, reach_preload.gd, stand_in_renew.gd, src/runtime/rooms/map_room_view.gd,
+terrain_dressing.gd, src/runtime/render/kit_load.gd (its swap asks the slice).
+
+Fact and owner: new: `room.readiness` ("how finished a room near the body is drawn: shell, cover, props, full; by distance,
+the walk and the frame time"), owner `src/runtime/world/room_ladder.gd:rung_of`; readers map_window, reach_preload,
+resting_pool, map_horizon:sync_rooms. The `room.level` row is amended: level 2 begins at 2a. New: `frame.stream_slice`,
+owner `src/runtime/core/frame_budget.gd:stream_slice`. Forbid rows: `CAP_USEC`, `*_SLICE_USEC`, `WAKE_PER_FRAME`,
+`REST_ROOMS`, `forced_due` outside the ladder and the budget; `build_map_room(` called only from room_ladder.gd.
+
+## Acceptance
+
+- One queue of (room, rung) jobs; no other per-frame room loop or count cap remains (the deletions list in the design).
+- The body's room is at 2a when the body arrives on a walk within reach (tour field `shell_on_arrival` near 1).
+- At every frame of a scripted walk, every room in the window is at level 1 or ≥2a, never both, never neither.
+- The stream slice shrinks as frames slow down and is one sum over every streaming owner.
+- Tour (gpu, laptop preset, warm): held_median and held_over33 down against the last landing.log line. A rung piece over
+  4 ms warns by room and rung, and never fails.
+
+## Validation
+
+tests/room_ladder_smoke.gd (order, demotion, cancel), frame_budget_smoke extended, far_ring_smoke extended (per frame),
+forbid rows at 0; tools/quick_gate.sh; perf_tour before/after, plus one tour with INDEMMA_FRAME_DETAIL=1 first.
+
+## Decisions and evidence
+
+- ADR 0313 (the user's choice of the ladder, 2026-12-10). Design: storage `perf/room-build-1210/DESIGN.md` (study `STUDY.md` beside it).
+- Deletions: `CAP_USEC` fixed modes, `_room_cost_high`/`_step_cost_high` and `GRADE_*`, `forced_due()`,
+  `REST_ROOMS(_IN_STEPS)`, `WAKE_PER_FRAME`, `RETIRE_PER_FRAME`, `StandInRenew.SLICE_USEC`, `SURROUND_SLICE_USEC`,
+  `REACH_SLICE_USEC`, `SKIRT_SLICE_USEC`, `KitLoad.SWAP_USEC`, the `plans = null` main-thread plan path in `make_room`,
+  and `build_all_pending`'s second build path.
+- Takes over the room-building half of PERF.14. Session 2 of 3 (after PERF.90, before PERF.89); 14-16 Opus hours.
+
+## Handoff / resume
+
+Updated: 2026-12-10 CET
+Commit: none (design only, branch docs/room-ladder-design)
+Implemented: nothing yet
+Validation: none
+Next action: read the design, then write room_ladder.gd and stream_slice() with their smokes first
+Blockers / unverified: the detail-curve branch (perf/detail-curve) changes counts in draw_reach/far_tree/distance_dial; rebase on it once it lands
