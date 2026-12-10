@@ -1,11 +1,15 @@
 ---
 id: "FIX.1053"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bug Fixes; Bake reshaping"
+owner: "unassigned"
+landed: "2650d8a95bad 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1053 (no pictures)"
+prove_by: "elven_lids_map_smoke,smial_roofs_smoke"
 ---
 
 # FIX.1053 — Main red: smial_roofs_smoke: turf lids come out thatch, shingles or slate after rip-out cut 14
