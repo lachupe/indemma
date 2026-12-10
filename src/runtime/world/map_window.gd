@@ -1354,7 +1354,10 @@ func surround_storey(id: String) -> int:
 	var frame: StringName = catalogue.layout.frame_of(id)
 	if StoreyRead.below_shown(catalogue.layout, frame):
 		return catalogue.layout.storey_of(id)
-	return shown_storey(id) if FrameLandFile.has(catalogue, frame) else floor_storey(id)
+	var base: int = floor_storey(id)
+	if FrameLandFile.has(catalogue, frame) and base == catalogue.layout.storey_of(id):
+		return shown_storey(id)
+	return base
 
 
 func reach_for(id: String) -> int:

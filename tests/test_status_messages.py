@@ -10,9 +10,10 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
+from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
 
 NOW = status_store.moment("2026-12-09T12:00:00Z")
 
@@ -78,6 +79,7 @@ class Commands(unittest.TestCase):
         self.sessions = Path(self.tmp.name) / "sessions"
         self.sessions.mkdir()
         subprocess.run(["git", "init", "-q", "-b", "main", str(self.store)], check=True)
+        disable_git_store_maintenance(self.store)
         for key, value in (("user.email", "test@example.invalid"), ("user.name", "test")):
             subprocess.run(["git", "-C", str(self.store), "config", key, value], check=True)
         for pid, ident, name in (("1", "s-tools", "Tools"), ("2", "s-other", "Sounds")):

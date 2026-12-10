@@ -30,13 +30,20 @@ Failing lines, word for word:
 - "22047 ... earth wall top 3.50"
 
 Proven: main 36a48d3383 and 98ba11b581, throwaway worktree, test alone. First seen: 2026-12-10.
-Cause so far: Not traced.
+Cause, part 1: MapWindow.surround_storey() took the room's own storey in a frame with land (shown_storey()), so on the
+wall walk (storey 1) the surround stood at the wall's height; the window draws from floor_storey() (the town's base).
+
+Cause, part 2 (traced by Codex with Python probes): `side_kits.parapet()` lays one `kit_plain` course on each closed
+side of 22047; `side_kits.seat()` extends it down to its lowest support (base 4.55 -> 2.30, thickness 1.25 -> 3.50). The
+top stays at 5.80, 1.20 over the room's 4.60 floor. `SidePieces._mark_closed()` read the thickness as the wall's top over
+the floor: 3.50. Fix: the edge keeps its highest piece top (z + h) and wall_top() subtracts the asking room's floor in its
+frame (SpaceRead.floor_in_frame()), also right for an edge two rooms at different floors share.
 
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: none
-Implemented: nothing; filed by mume-d6 for the coordinator.
-Validation: the test named in the title fails on a clean main worktree; same checks word for word on perf/far-ring (PERF.43 Handoff).
-Next action: Bug Fixes reproduces with the test alone and finds the cause.
+Commit: fix/map-reds-1210
+Implemented: surround_storey() starts from floor_storey(); SidePieces.wall_top() is the piece top over the room's floor.
+Validation: Python probes (Codex) reproduce 22047's baked pieces; upper_storey_town_smoke alone after the change.
+Next action: hand over with the batch bake.
 Blockers / unverified: none

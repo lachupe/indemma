@@ -38,13 +38,24 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
 
+## Decisions and evidence
+
+Stacked pairs: tests/test_way_columns.py already holds the rule on the baked ends in plan units (room rectangle and
+scale); the smoke's copy compared the two rooms' own spots (the rule before a379302a74). The copy is deleted, one
+check of one rule. South half (probe 2026-12-10 on main 690c73d5d4: 17502:up ladder at [6.05,-0.8] leaned on its north face; 95818:up hole
+at [2.06,-5.31]): WayRules places a default way in a north slot (place_in_slot "ne"/"nw"), then four movers may shift it
+on purpose: inside_stand/shorter_walk where the land holds the room, arrange(), clear_of_rooms() and lean(). The anchor
+keeps placed_by "default" after a mover, so the smoke's "a default way stands north" rule cannot tell them apart.
+Decision needed from the ways owner: the anchor names the rule that last moved it (e.g. `moved_by`), and the check
+reads that; not changed in this batch.
+
 ## Handoff / resume
 
 Updated: <date and timezone>
 Commit: <SHA, or dirty paths>
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
+Implemented: stale stacked-pair copy deleted (test_way_columns.py holds the rule)
 Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
+Next action: ways owner: name the last mover on the anchor; then the south-half check reads it.
 Blockers / unverified: <explicit, or none>

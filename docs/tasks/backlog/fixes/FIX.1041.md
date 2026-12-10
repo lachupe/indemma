@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "fix/1041-hidden-way-out"
 ---
 
 # FIX.1041 — A found hidden way out of a cave frame still ends in rock: its patch stops 1.8 units past the side
@@ -38,11 +40,9 @@ Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-10 CET
+Commit: fix/1041-hidden-way-out (written by Codex, committed by the Bug Fixes session)
+Implemented: `frame_ways_out()` includes hidden level exits under the same outside-cell rule. A discovery patch classified `OPEN_END` extends across the cell depth, keeps its lap at the far edge, and uses the same mouth geometry as a visible exit. The made-up fixture checks all four sides for concealment before discovery and a clear, joined mouth once shown.
+Validation: `test_cave_shell.py` (62 passed, 1 skipped because the shipped shell is absent, 4 subtests passed), `test_cave_shell_ways.py` (41 passed), `test_frame_land.py` (57 passed), and `test_open_way_out.py` (4 passed), each run separately. `python3 tools/facts.py check` passed.
+Next action: hand over; the bake package rebuilds the shells.
+Blockers / unverified: quick_gate (Godot) and the in-game look wait for the package bake; test_cave_shell_census also green.
