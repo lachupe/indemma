@@ -73,6 +73,31 @@ Godot smokes on the test machine (listed in the Handoff), then M1-M3 on the lapt
   - Contract check 5 ("never in a stand-in") is asserted over the lids; SideDraw's tiles are not in the made-up map
     (no side pieces file there), their reach is `DrawReach.far_reach()` (far.reach, check_follow()). Check 2 (no beyond
     tree inside the square) stays tests/filler_dial_smoke.gd's.
+- The review (`<storage>/perf/hlod-1210/REVIEW.md`, 2026-12-10), fixed: F5 (the far bias keeps its layers in a field of
+  32-unit cells and lays only the cells the square crossed, changed values only, nothing on Full, scope `far.bias`;
+  layers are taken as not moving once in the tree, a layer leaving the tree leaves the field), F8 (`aim_far()` in
+  refresh; `follow_far()` the one place that lets far lids and spaces go), F6 (a view leaving `views` forgets its
+  guide bits), F2, F3, F4, F17 (room.level owned by `views`), F19, F20, F22 (a streamed leg in far_ring_smoke), F25
+  (far_ring_smoke in the map tier).
+- F23: the rule is the code's, written into room.level: with Discovery on no lid over a building none of whose rooms is
+  drawn; a building half entered keeps its whole lid, as near lids always did (the design's rule 7 said "a room that is
+  not drawn"; one lid per building cannot cover half of it).
+- Left as notes (the review's, 2026-12-10):
+  - F7 (the whole guide batch refilled on any change): the grid is a tool view; a buffer write is the cheap form when
+    it shows in a measure.
+  - F9 (`_far_held`/`_near_held` not stashed with the frame): after F8 `sync_spaces()` keeps the far-held spaces and
+    `follow_far()` lets go only those in `space_roots`; a restored frame's far space missing from `_far_held` is wanted
+    by `sync_spaces()` through `far_spaces()`. Revisit if a far space is seen missing after a switch.
+  - F10 (`follow_far()` noted, not budgeted), F11 (far spaces built whole once nothing is pending), F12 (the fade pass
+    walks far lids): costs to measure in M3 before changing a rule.
+  - F13 (a far lid's height may move when its rooms are built): for M3's pictures.
+  - F14 (two readers of "through the eyes"): agree in steady state, a frame apart at most; one owner when the eyes'
+    reach is next touched.
+  - F15, F16: notes that nothing is wrong.
+  - F18 (`DrawReach.levels()` a plain setter beside the far.bias forbid): its callers are room-local batches; a forbid
+    would be a new rule for the user to weigh, not a fix.
+  - F24 (no test of real side tiles and layer plans against the square): needs a map with side pieces; the map tier's
+    side_draw_smoke is the place.
 
 ## Handoff / resume
 
@@ -88,3 +113,7 @@ discovery_smoke, smial_roofs_smoke, portal_icons_smoke, map_smoke, menu_smoke, s
 reach_preload_smoke; then the quick gate.
 Next action: the Godot smokes and the gate on the test machine; M1-M3 on the laptop; the user's look and word on the
 two open decisions.
+Review fixes (2026-12-10): F5, F8, F6, F2, F22, F3, F4, F17, F19, F20, F23, F25 (Decisions). Still no Godot run.
+Godot tests owed beyond the list above: far_ring_smoke now in the map tier with its streamed leg (check_streamed()),
+graphics_settings_smoke check_follow() (the square moves, Full, a layer leaving and coming back), horizon_smoke
+(HorizonView.follow_reach()), and the probe at a step on the laptop for `far.bias` in the long-frame log.
