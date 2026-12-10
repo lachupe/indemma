@@ -829,7 +829,7 @@ func on_speech_heard(element: Dictionary) -> void:
 	# A tell the player receives also floats on the left for a while (FloatingMessages, TODO 11.7).
 	hud.messages.speech(element)
 	console.write_to("comms", XmlStream.text(element))
-	# A tell received makes its teller $tell, whom `te` and Alt+R answer (FEAT.41, LastTeller).
+	# A tell received makes its teller $tell, whom `te` and R answer (FEAT.41, LastTeller).
 	remember_teller(LastTeller.from_speech(element))
 	# A call of the group's leader, or of a member, is shown where it is noticed (GroupCalls.heard()); never acted on.
 	hud.group_calls().speech(element)

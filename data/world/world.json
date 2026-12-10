@@ -79,8 +79,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 314.75,
-		"sha256": "1f16be183c45de7e140abd0621e89e9ef5ffbdfaac9be3b86ac9f28eedc84814",
-		"bytes": 52331297
+		"sha256": "ae3e25d0630770bb7afba8f8897186932a70e56151ee2e856a82702dcfd52dc1",
+		"bytes": 52330862
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7471,7 +7471,7 @@
 		"held": {
 			"doors": 514,
 			"held": 443,
-			"points_moved": 6694,
+			"points_moved": 6690,
 			"most": 45.43
 		}
 	},
@@ -7543,8 +7543,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "cc28a5dc92f880083a3a9daa584d63d7fc738986c626e47aacf0108719b4066e",
-				"bytes": 2739388
+				"sha256": "f56ae148be1ef00f85d9154619a2e6bc5835c2b80ee0a8c47bd620754c7e0adc",
+				"bytes": 2739402
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7552,14 +7552,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "47e5816f556110376786cba565312345c06604df872281d43e82d03f5cbd2086",
-				"bytes": 4270835
+				"sha256": "f4e0cd80d1bd2759a1dbd87edd9ba46e18f308dbb93a45bf18476880adc62ad3",
+				"bytes": 4270838
 			},
 			"stats": {
 				"plate_affinity": 0.221,
-				"plate_edges": 356542,
+				"plate_edges": 356547,
 				"path_affinity": 0.679,
-				"path_edges": 420645
+				"path_edges": 420643
 			}
 		},
 		"water": {
@@ -227977,9 +227977,9 @@
 				]
 			]
 		},
-		"corridor_cells": 115,
+		"corridor_cells": 107,
 		"corridor_water_cells": 11,
-		"vacated_cells_laid": 549,
+		"vacated_cells_laid": 550,
 		"footprint_classes_cleared": {
 			"forest": 289,
 			"water": 10
@@ -228956,18 +228956,18 @@
 						"scarps": {
 							"least": 16.0,
 							"power": 4.0,
-							"texels": 370,
+							"texels": 374,
 							"cells_left_to_the_membrane": 4,
-							"cells": 93,
+							"cells": 94,
 							"tallest": 60.3
 						},
 						"summits": {
 							"texels": 21640,
-							"free": 13230,
+							"free": 13246,
 							"sweeps_last_change": 0.0019,
-							"clamped_to_a_rooms_face": 513,
-							"clamped_share": 0.0388,
-							"between_two_rooms_a_climb_apart": 51,
+							"clamped_to_a_rooms_face": 515,
+							"clamped_share": 0.0389,
+							"between_two_rooms_a_climb_apart": 53,
 							"slope_per_cell_two_cells_from_rooms": {
 								"p50": 10.7,
 								"p90": 39.4,
@@ -228982,18 +228982,18 @@
 									"flatter_than_2": 0.018
 								},
 								"beside_rooms": {
-									"texels": 1105,
-									"p50": 11.8,
-									"p90": 27.3,
+									"texels": 1121,
+									"p50": 11.7,
+									"p90": 27.2,
 									"p99": 50.7,
-									"flatter_than_2": 0.033
+									"flatter_than_2": 0.031
 								}
 							},
 							"tops_over_16_above_the_ring_a_cell_out": 0,
 							"steepest_top": 14.0,
 							"fins": {
 								"gain": 3.5,
-								"texels": 7062,
+								"texels": 7077,
 								"largest_up": 20.9,
 								"largest_down": -19.8,
 								"needles_cut": 5
@@ -229595,7 +229595,7 @@
 							"side": "north",
 							"level": 100.4,
 							"lowest": 86.4,
-							"texels": 3
+							"texels": 7
 						},
 						{
 							"room": "15166",

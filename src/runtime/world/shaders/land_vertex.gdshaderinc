@@ -66,7 +66,9 @@ uniform float orthographic = 0.0;
 uniform float area_amount = 0.0;
 uniform vec3 area_tint : source_color = vec3(0.780, 0.640, 0.430);
 uniform vec3 area_line : source_color = vec3(0.914, 0.875, 0.780);
+#ifndef LAND_BAKE
 uniform sampler2D zone_map : filter_nearest, repeat_disable;
+#endif
 uniform bool zones_on = false;
 uniform int zone_hover = 0;
 uniform float rock_line = 95.0;

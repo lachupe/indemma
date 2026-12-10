@@ -682,7 +682,7 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 		for direction: String in ["up", "down"]:
 			if not room_exits.has(direction) or not BakedRooms.visible(catalogue, id, direction):
 				continue
-			var way: Dictionary = BakedRooms.exit_value(catalogue, id, direction, "way") as Dictionary
+			var way: Dictionary = BakedRooms.exit_record(catalogue, id, direction, "way")
 			add(found, "Way " + direction, "%s (%s)" % [str(way.get("kind", "")), str(way.get("material", ""))],
 				str(way.get("origin", "")), str(way.get("evidence", "")))
 	if sources.window != null and sources.window.exit_lines != null:

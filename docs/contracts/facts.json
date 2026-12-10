@@ -3485,11 +3485,33 @@
    ],
    "guards": [
     "tests/landscape_view_rules_smoke.gd",
-    "tests/wall_fade_cone_smoke.gd"
+    "tests/wall_fade_cone_smoke.gd",
+    "tests/closer_sight_smoke.gd"
    ],
    "drawn_check": "",
    "ticket": "FIX.808",
    "state": "open"
+  },
+  {
+   "id": "side.closer_sight",
+   "sees": "how a piece that closes a side shows where it stands between the camera and the figure: like a wall, faded to the walls' opacity (Palette.FADE_OPACITY) in the sight cone and never left out, so the side still reads closed and the figure shows through it; leaves that close nothing (trees, crowns, a dressing thicket) are left out in the same cone",
+   "stage": "game runtime",
+   "owner": "src/runtime/ground/palette.gd:foliage",
+   "record": "data/world/side_pieces.bin (a record's CLOSES_BIT)",
+   "readers": [
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/shaders/palette_canopy.gdshader",
+    "src/runtime/ground/sight_cone.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/closer_sight_smoke.gd",
+    "tests/foliage_clear_rules_smoke.gd"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd (check_closing_unhidden: on a built tile of the shipped side pieces every closing piece is drawn in a closing layer, and no closing layer's leaves are left out in the cone)",
+   "ticket": "FIX.314 (the user, 2026-12-10: \"Fade like walls\")",
+   "state": "settled"
   },
   {
    "id": "room.deck",
@@ -5930,7 +5952,7 @@
    "sees": "every look, place and reading the overlay layers state for a room, as the game has them: the shipped layers merged field by field, their room keys translated to the map's ids, once, by the bake's layout step; the game merges no layers: its overlay editor saves the edits into its own layer (OverlayEdits.save) and the map shows that layer after the next bake",
    "stage": "1-2 hand and found layer",
    "owner": "bake/layout/overlay_merge.gd:merge_layer",
-   "record": "data/world/overlay.var (OverlayBake.write in the found tool's layout write, beside layout.json; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
+   "record": "data/world/overlay.var (OverlayBake.write in the found tool's layout hand-over, beside layout.var; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
    "readers": [
     "src/shared/map/overlay_compiled.gd",
     "bake/layout/overlay_bake.gd",
@@ -6622,6 +6644,61 @@
    ],
    "drawn_check": "tests/world_pack_twins_smoke.gd (every twinned file of the bake folder: the twin as the game reads it deep-equals JSON.parse of its JSON, type by type, floats exactly; the encoder's fixture is Godot's own var_to_bytes bytes)",
    "ticket": "FEAT.519",
+   "state": "settled"
+  },
+  {
+   "id": "world.row_tables",
+   "sees": "what a room and an edge of the map answer in the game (a room's sky, kit, exits and look; an edge's closures, door and runs; a face's door; an exit's secret door and label), and what fills a value the bake left out of a row: the bake's defaults tables, written into the row file",
+   "stage": "release world pack",
+   "owner": "bake/game_rows.py:file_of",
+   "record": "data/world/rooms.var and edges.var: row files (bake/game_file.py rows_file(): an index and one Variant-encoded row a record, sparse against the file's `defaults`), world-pack outputs carried by the store push",
+   "readers": [
+    "src/shared/map/world_rows.gd",
+    "src/runtime/map/baked_rooms.gd",
+    "src/runtime/map/baked_edges.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*WorldPack\\.(read|cached)\\([^#]*(BakedRooms\\.NAME|BakedEdges\\.NAME|BakeFolder\\.ROOMS|BakeFolder\\.EDGES|rooms\\.json|edges\\.json)",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.83"
+    },
+    {
+     "pattern": "^[^#]*WorldPack\\.(read|cached)\\(",
+     "paths": [
+      "src/runtime/map/baked_rooms.gd",
+      "src/runtime/map/baked_edges.gd",
+      "src/shared/map/edge_way.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.83"
+    },
+    {
+     "pattern": "^[^#]*const (PLAIN|NO_EXIT|NO_DOOR)\\b",
+     "paths": [
+      "src/runtime/map/baked_rooms.gd",
+      "src/runtime/map/baked_edges.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.83"
+    }
+   ],
+   "guards": [
+    "tests/test_world_pack_twins.py",
+    "tests/world_rows_smoke.gd",
+    "tests/world_pack_twins_smoke.gd"
+   ],
+   "drawn_check": "tests/world_pack_twins_smoke.gd (every room, edge, door face and exit door of the bake folder: the row the game decodes, filled with the file's defaults, is its JSON row, type by type)",
+   "ticket": "PERF.83",
    "state": "settled"
   },
   {
@@ -7330,7 +7407,7 @@
    "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227)",
    "stage": "bake (layout: the buildings' roof facts)",
    "owner": "bake/rooms/map_buildings.gd:keeps_inside",
-   "record": "data/world/layout.json buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts)",
+   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts)",
    "readers": [
     "src/runtime/map/building_index.gd",
     "src/runtime/rooms/map_roof.gd",
@@ -7692,8 +7769,8 @@
    "id": "layout.placement",
    "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
    "stage": "bake (found land, release step 8)",
-   "owner": "bake/steps/found_tool.gd:write_layout",
-   "record": "data/world/layout.json and its twin layout.var (BakedLayout.state_of(), bake/godot_variant.py TWINNED)",
+   "owner": "bake/steps/found_tool.gd:hand_layout",
+   "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (BakedLayout.state_of() handed over by LayoutEmit.write(), put by bake/transform_layout.py step, the pieces' form bake/baked_layout.py); the game reads data/world/layout.var, the export of those pieces (bake/transform_layout.py export), binary only",
    "readers": [
     "src/shared/map/baked_layout.gd",
     "src/runtime/app/baked_map_load.gd"
@@ -7720,9 +7797,9 @@
   {
    "id": "room.storey",
    "sees": "which storey of the world's frame a room stands on and whether it shares its cell: a room the layers put off storey 0 keeps its storey only for a reason (stacked over or under the room its way up or down leads to, the upper end of a way up whose words say flet, tower, platform or tree, over rock of its own cell, a decision's keep, a hand statement, a group held by such a member), else it stands on storey 0; one dropped onto a held cell is halved with its occupant, or keeps its storey where no half fits",
-   "stage": "1 layout (every lay-out of the map: the room steps' producer, the settle's input, found land's layout.json, a fixture)",
+   "stage": "1 layout (every lay-out of the map: the room steps' producer, the settle's input, found land's layout pieces, a fixture)",
    "owner": "bake/layout/storey_rule.gd:decide",
-   "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; layout.json) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
+   "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; the baked layout's pieces) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
    "readers": [
     "bake/steps/bake_facts.gd",
     "bake/story.py",
@@ -7747,7 +7824,7 @@
    "guards": [
     "tests/test_layout_as_drawn.py"
    ],
-   "drawn_check": "tests/storey_rule_smoke.gd (each reason keeps its room, a room without one stands on storey 0, a settled layout has none left to drop) and the bake's verify check layout_pieces (bake/tools/layout_pieces.py: no room of the world's frame whose storey or rectangle in the edge table's world rows is not layout.json's)",
+   "drawn_check": "tests/storey_rule_smoke.gd (each reason keeps its room, a room without one stands on storey 0, a settled layout has none left to drop) and the bake's verify check layout_pieces (bake/tools/layout_pieces.py: no room of the world's frame whose storey or rectangle in the edge table's world rows is not the baked layout's pieces')",
    "ticket": "",
    "state": "settled"
   },

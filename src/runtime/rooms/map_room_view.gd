@@ -116,7 +116,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)
 	lidded = index != null and not index.key_of(id).is_empty()
-	biome_density = float(BakedRooms.value(catalogue, id, "biome_density"))
+	biome_density = BakedRooms.number(catalogue, id, "biome_density")
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
 	variant = TerrainDressing.variant_of(catalogue, id, terrain, patch)
@@ -558,7 +558,7 @@ func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Diction
 	if ElevationRead.on_grid(layout, id) and not open:
 		return result
 	for side: int in range(4):
-		var step: Dictionary = catalogue.layout.ground.across(id, side)
+		var step: Dictionary = catalogue.layout.ground.across(id, side).duplicate()
 		if step.is_empty():
 			if absf(own) > ElevationRead.SAME:
 				result[side] = {"room": "", "rise": -own, "ground": -own, "joined": false, "face": true, "climb": false,

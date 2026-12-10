@@ -149,10 +149,3 @@ vec2 water_flow_at(vec2 local, vec4 north_corners, vec4 south_corners) {
 	return mix(north, south, t.y);
 }
 
-// The world's noise texture (WorldTerrain hands it once; project.godot) at `uv`, tiled: a global sampler takes no repeat hint, so it
-// is wrapped by hand, with the unwrapped coordinates' derivatives so the mipmap does not jump where it wraps. The sea's mottle and
-// grain read it (terrain_body's sea rooms, the sea round an instance, the water over a bottom).
-global uniform sampler2D sea_noise;
-vec4 sea_noise_at(vec2 uv) {
-	return textureGrad(sea_noise, fract(uv), dFdx(uv), dFdy(uv));
-}

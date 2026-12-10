@@ -9,6 +9,7 @@ render_mode cull_back, shadows_disabled;
 
 #include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/water.gdshaderinc"
+#include "res://src/runtime/world/shaders/sea_noise.gdshaderinc"
 
 // SeaLevel.DEEP_SEA_COLOUR (InstanceSurround.SEA_COLOUR), as the world's deep_sea_color.
 uniform vec3 sea_color : source_color = vec3(0.184, 0.325, 0.447);

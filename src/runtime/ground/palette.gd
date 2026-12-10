@@ -106,7 +106,7 @@ const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint
 static var _faded: Dictionary[String, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
 const FADE_OPACITY: float = 0.24
-static var _canopies: Dictionary[int, ShaderMaterial] = {}
+static var _canopies: Dictionary[String, ShaderMaterial] = {}
 static var _both: Dictionary[int, ShaderMaterial] = {}
 
 ## A material that draws `source`'s texture in `tint`, at `saturation`.
@@ -286,11 +286,14 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 	_faded[key] = copy
 	return copy
 
-## The crowns' twin of a palette material, for the trees of a dark wood: the same colours, opened up
-## above head height when the camera looks down on them (palette_canopy.gdshader). One per material,
-## shared, so a wood's trees still batch. Not `from_above`: the leaves' twin (foliage()), kept under the negated id.
 static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderMaterial:
-	var key: int = material.get_instance_id() * (1 if from_above else -1)
+	return leaf_twin(material, from_above, 0.0)
+
+static func foliage(material: ShaderMaterial, closes: bool = false) -> ShaderMaterial:
+	return leaf_twin(material, false, FADE_OPACITY if closes else 0.0) if material.shader == SHADER else material
+
+static func leaf_twin(material: ShaderMaterial, from_above: bool, in_the_way: float) -> ShaderMaterial:
+	var key: String = "%d|%s|%.3f" % [material.get_instance_id(), from_above, in_the_way]
 	if _canopies.has(key):
 		return _canopies[key]
 	var copy := ShaderMaterial.new()
@@ -298,18 +301,9 @@ static func canopy(material: ShaderMaterial, from_above: bool = true) -> ShaderM
 	for name: String in SHARED_PARAMETERS:
 		copy.set_shader_parameter(name, material.get_shader_parameter(name))
 	copy.set_shader_parameter("from_above", from_above)
+	copy.set_shader_parameter("in_the_way", in_the_way)
 	_canopies[key] = copy
 	return copy
-
-## The leaves' twin of a palette material, for every tree, crown and clump of leaves that is not a dark wood's roof (which
-## is canopy()'s): the same colours, left out where they stand between the camera and the room the figure is in, at every
-## tilt of the map camera (palette_canopy.gdshader's foliage rule, SightCone.RADIUS), and never opened from above.
-## Every way a tree or a crown is drawn takes it (SideDraw, TerrainDressing, MapFiller, RoomTrees): a crown drawn otherwise
-## stood over the room and hid it, and everyone in it, at the room view's tilt (MAPEDIT.877, 882-884). One per material,
-## shared, so the trees still batch. Only the plain palette has a leaves' twin: a cut-out card's (the flowering bush's,
-## CUTOUT_SHADER) is kept as it is, low under the head.
-static func foliage(material: ShaderMaterial) -> ShaderMaterial:
-	return canopy(material, false) if material.shader == SHADER else material
 
 ## How far a crown's leaf normals lean out from its middle (palette.gdshaderinc crown_vertex(); FEAT.382 A): enough to light
 ## the crown as one rounded mass, short of 1 so the leaves keep some grain.

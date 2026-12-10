@@ -82,8 +82,8 @@ func check_land_draws_rooms(catalogue: MapCatalogue) -> void:
 		"FIX.22: in open country the land draws the rooms of level 0 and their tiles are left undrawn: land %s, rooms %s, over %s, layers %d" % [
 			terrain.visible, terrain.rooms_drawn, horizon.land_over, horizon.layers])
 	var surface: Object = app.world_surface
-	var grounds: Image = terrain.textures.grounds_texture.get_image() if terrain.textures.grounds_texture != null else null
-	var roads: Image = terrain.textures.roads_texture.get_image() if terrain.textures.roads_texture != null else null
+	var grounds: Image = terrain.textures.room_image(GroundTextures.GROUNDS)
+	var roads: Image = terrain.textures.room_image(GroundTextures.ROADS)
 	check(grounds != null and roads != null and terrain.textures.detail_texture != null, "FIX.22: the land has the rooms' grounds, roads and the detail mask")
 	if grounds == null or roads == null or terrain.textures.detail_texture == null:
 		return
@@ -195,8 +195,8 @@ func check_owned_footprint_no_hole(catalogue: MapCatalogue) -> void:
 	check(seen > 0, "MAPEDIT.1117: the map has a footprint the land owns over a room the land draws")
 
 func check_land_offsets(catalogue: MapCatalogue, terrain: Node3D, record: Dictionary) -> void:
-	var offsets: Image = terrain.textures.offsets_texture.get_image() if terrain.textures.offsets_texture != null else null
-	var roads: Image = terrain.textures.roads_texture.get_image() if terrain.textures.roads_texture != null else null
+	var offsets: Image = terrain.textures.room_image(GroundTextures.OFFSETS)
+	var roads: Image = terrain.textures.room_image(GroundTextures.ROADS)
 	check(offsets != null and roads != null, "Natural roads: the land has its roads' offsets beside their widths")
 	if offsets == null or roads == null:
 		return

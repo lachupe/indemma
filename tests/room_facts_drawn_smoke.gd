@@ -23,16 +23,16 @@ func run() -> void:
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
-	var held: BakedRooms = BakedFixture.rooms(map, overlay)
+	BakedFixture.rooms(map, overlay)
 	var meadow: MapRoomView = built(map, overlay, "1")
 	check(not meadow.indoor and meadow.sky == BakedRooms.OPEN, "A meadow the bake calls open is drawn open")
 	check(DiscoveryPolicy.secret_of(map, "1", "east") and KnownExits.door_name(map, "1", "east") == "slab",
 		"The bake writes the secret door and its name")
-	var told: Dictionary = (held.rooms["1"] as Dictionary).duplicate(true)
+	var told: Dictionary = BakedRooms.of(map).rows.row(BakedRooms.TABLE, "1").duplicate(true)
 	told["indoor"] = true
 	told["sky"] = BakedRooms.UNDERGROUND
 	told["look_sky"] = BakedRooms.UNDERGROUND
-	held.rooms["1"] = told
+	BakedFixture.room_rows(map, {"1": told})
 	meadow.queue_free()
 	var cave: MapRoomView = built(map, overlay, "1")
 	check(cave.indoor and cave.sky == BakedRooms.UNDERGROUND, "The game draws what the bake says, not what the words say")
@@ -41,7 +41,7 @@ func run() -> void:
 		"Discovery hides the secret door not found")
 	DiscoveryPolicy.of(map).secrets["1"] = {"east": true}
 	check(KnownExits.target(map, "1", "east") == "2", "and shows it once found")
-	held.rooms.erase("2")
-	check(BakedRooms.room(map, "2") == BakedRooms.PLAIN, "A room the bake never saw is plain")
+	check(not BakedRooms.of(map).rows.has(BakedRooms.TABLE, "2") and BakedRooms.sky(map, "2") == BakedRooms.OPEN and not BakedRooms.indoor(map, "2"),
+		"A room the bake never saw answers the bake's defaults")
 	print("Room facts drawn smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
