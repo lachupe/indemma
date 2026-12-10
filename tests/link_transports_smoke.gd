@@ -146,7 +146,8 @@ func kept_rules(link: MumeLink) -> void:
 	ranked.rules_path = path
 	ranked.send_package = link.send_package
 	ranked.listen(link)
-	link.open()   # Log in again: the same core, subscribed afresh
+	link.open()
+	(link.transport as CoreTransport).flush()
 	(link.transport as CoreTransport).flush()
 	var user: Array = ranked.rules().get("user", [])
 	check(ranked.restored == 1 and user.size() == 1 and str((user[0] as Dictionary).get("text")) == "<N> pats you on the head.",

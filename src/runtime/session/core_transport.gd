@@ -120,7 +120,7 @@ func call_core(method: StringName, args: Array = []) -> Variant:
 	return _link_thread.call_core(method, args) if _link_thread != null else null
 
 func has_core() -> bool:
-	return bool(call_core(&"is_core"))
+	return call_core(&"is_core") == true
 
 func core_id() -> int:
 	var id: Variant = call_core(&"get_instance_id")

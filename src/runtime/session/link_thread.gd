@@ -5,20 +5,18 @@ enum Ask { OPEN, CLOSE, SEND, SYNC, FEED, MUD_CLOSED, HOLD, CALL, FENCE }
 enum Told { PACKAGE, CLOSED, SYNC, WRITTEN }
 
 const IDLE_USEC: int = 1000
-const FLUSH_POLL_USEC: int = 200
 
 var clock: SessionClock = null
 
 var _thread: Thread = null
 var _mutex := Mutex.new()
 var _wake := Semaphore.new()
+var _fenced := Semaphore.new()
 var _asks: Array[Array] = []
 var _told: Array[Array] = []
 var _head: int = 0
 var _packages: int = 0
 var _dropped: int = 0
-var _posted: int = 0
-var _done: int = 0
 var _stopping: bool = false
 
 var _core: Node = null
@@ -64,7 +62,6 @@ func ask(what: Ask, args: Array = []) -> void:
 	entry.append_array(args)
 	_mutex.lock()
 	_asks.append(entry)
-	_posted += 1
 	_mutex.unlock()
 	_wake.post()
 
@@ -72,16 +69,7 @@ func flush() -> void:
 	if _thread == null:
 		return
 	ask(Ask.FENCE)
-	_mutex.lock()
-	var target: int = _posted
-	_mutex.unlock()
-	while true:
-		_mutex.lock()
-		var done: int = _done
-		_mutex.unlock()
-		if done >= target:
-			return
-		OS.delay_usec(FLUSH_POLL_USEC)
+	_fenced.wait()
 
 func call_core(method: StringName, args: Array = []) -> Variant:
 	var answer: Array = []
@@ -161,13 +149,13 @@ func _run() -> void:
 			read = _poll_stream()
 			if _active:
 				_pump()
-		_mutex.lock()
-		_done += asks.size()
-		_mutex.unlock()
+		for entry: Array in asks:
+			if int(entry[0]) == Ask.FENCE:
+				_fenced.post()
 		if not _active:
 			_wake.wait()
 		elif not read and asks.is_empty():
-			OS.delay_usec(IDLE_USEC)
+			WorkerPause.usec(IDLE_USEC)
 
 func _handle(entry: Array) -> void:
 	match int(entry[0]):
@@ -196,7 +184,7 @@ func _handle(entry: Array) -> void:
 			if _core != null and _active:
 				_ended(str(entry[1]))
 		Ask.HOLD:
-			_queue([Told.PACKAGE, _generation, str(entry[1]), str(entry[2]), Time.get_ticks_usec()])
+			_queue([Told.PACKAGE, _generation, str(entry[1]), str(entry[2]), clock.usec()])
 		Ask.CALL:
 			var answer: Array = entry[3]
 			answer.append(_core.callv(entry[1] as StringName, entry[2] as Array) if _core != null else null)
@@ -270,7 +258,7 @@ func _take_packages() -> void:
 	var made: Array = _core.call(&"take_packages")
 	if made.is_empty():
 		return
-	var at: int = Time.get_ticks_usec()
+	var at: int = clock.usec()
 	for pair: Array in made:
 		_queue([Told.PACKAGE, _generation, str(pair[0]), str(pair[1]), at])
 
