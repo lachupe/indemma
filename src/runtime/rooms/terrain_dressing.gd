@@ -324,7 +324,7 @@ static func lay_groups(room: MapRoomView, catalogue: MapCatalogue, groups: Dicti
 		batch.material_override = material
 		batch.set_meta("decorative", true)
 		BatchPoses.keep(batch, placements)
-		batch.lod_bias = FarLevels.bias_of(placements)
+		DrawReach.levels(batch, FarLevels.bias_of(placements))
 		batch.set_meta(DialRanks.BASE, base)
 		if on: DialRanks.keep(room, batch, custom, ranks)
 		if rock:

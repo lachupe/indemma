@@ -828,36 +828,36 @@ func grow_level(record: Dictionary, catalogue: MapCatalogue, count: int, drawn: 
 
 var count_grow: int = 0
 
+func draws(id: String) -> bool:
+	return indices.has(id) and not hidden_ids.has(id) and not fogged.has(id)
+
+func show_pose(id: String) -> void:
+	var pose: Transform3D = transforms[indices[id]]
+	if not draws(id):
+		pose.basis = Basis.from_scale(Vector3.ONE * 0.000001)
+	multimesh.set_instance_transform(indices[id], pose)
+	detail_revision += 1
+
 func sync_details(views: Dictionary[String, MapRoomView]) -> void:
 	for id: String in hidden_ids.keys():
 		if not views.has(id):
-			if not fogged.has(id):
-				multimesh.set_instance_transform(indices[id], transforms[indices[id]])
 			hidden_ids.erase(id)
-			detail_revision += 1
+			show_pose(id)
 	for id: String in views:
 		if indices.has(id) and not hidden_ids.has(id):
-			var pose: Transform3D = transforms[indices[id]]
-			pose.basis = Basis.from_scale(Vector3.ONE * 0.000001)
-			multimesh.set_instance_transform(indices[id], pose)
 			hidden_ids[id] = true
-			detail_revision += 1
+			show_pose(id)
 
 func sync_rooms(views: Dictionary[String, MapRoomView], ids: Array[String]) -> void:
 	for id: String in ids:
 		if not indices.has(id):
 			continue
 		if views.has(id) and not hidden_ids.has(id):
-			var pose: Transform3D = transforms[indices[id]]
-			pose.basis = Basis.from_scale(Vector3.ONE * 0.000001)
-			multimesh.set_instance_transform(indices[id], pose)
 			hidden_ids[id] = true
-			detail_revision += 1
+			show_pose(id)
 		elif not views.has(id) and hidden_ids.has(id):
-			if not fogged.has(id):
-				multimesh.set_instance_transform(indices[id], transforms[indices[id]])
 			hidden_ids.erase(id)
-			detail_revision += 1
+			show_pose(id)
 
 func set_grid(value: bool, soft: bool = false) -> void:
 	material.set_shader_parameter("grid_enabled", value)

@@ -2,9 +2,9 @@ extends WindowHook
 
 
 const DETAIL: Dictionary = {
-	"near": {"band": 3, "share": 0.6, "reach": 150.0, "cap": 1500},
-	"normal": {"band": 5, "share": 1.0, "reach": 200.0, "cap": 2500},
-	"far": {"band": 5, "share": 1.0, "reach": 240.0, "cap": 2500},
+	"near": {"band": 3, "share": 0.6, "cap": 1500},
+	"normal": {"band": 5, "share": 1.0, "cap": 2500},
+	"far": {"band": 5, "share": 1.0, "cap": 2500},
 }
 const SHADOW_CELLS: int = 2
 const CHUNK: int = 8
@@ -12,6 +12,7 @@ const ASKED_AT_ONCE: int = 2
 const JOBS: StringName = &"filler_chunks"
 const BEYOND: StringName = &"beyond"
 const KEEP_MARGIN: float = 48.0
+const LAYER_EXTENT: float = FillerPose.LAYER_CELL * 0.7072
 
 var shown: bool = true
 var threaded: bool = true
@@ -84,8 +85,10 @@ func process_frame_work() -> void:
 		cover_beyond(window)
 
 func detail_now() -> Dictionary:
-	var word: String = detail if DETAIL.has(detail) else GraphicsSettings.live_prop_detail()
-	return DETAIL.get(word, DETAIL["normal"])
+	return DETAIL.get(_detail_word(), DETAIL["normal"])
+
+func reach_now() -> float:
+	return DrawReach.far_reach(_detail_word())
 
 func shadows_now() -> String:
 	return tree_shadows if tree_shadows in GraphicsSettings.TREE_SHADOW_CHOICES else GraphicsSettings.live_tree_shadows()
@@ -126,7 +129,7 @@ func refresh(window: MapWindow) -> void:
 		_discovered = policy.map_revision
 		if policy.enabled:
 			grown(lit(entered_seeds(policy)))
-	var wanted: String = var_to_str(detail_now())
+	var wanted: String = _detail_word()
 	var trees: String = GraphicsSettings.live_tree_kit() + "|" + shadows_now()
 	var dial: Dictionary = DistanceDial.numbers(window.catalogue)
 	if wanted != _detail_seen or trees != _trees_seen or not is_same(dial, _dial):
@@ -254,7 +257,7 @@ func player_cell(window: MapWindow) -> Vector2:
 
 func build_near(window: MapWindow, most: int, now: bool = not threaded) -> void:
 	var wanted: Dictionary = detail_now()
-	var reach_cells: float = float(wanted["reach"]) / Grid.SIZE
+	var reach_cells: float = reach_now() / Grid.SIZE
 	var here: Vector2 = player_cell(window)
 	_here = here
 	_reach_cells = reach_cells
@@ -486,8 +489,9 @@ func add_layer(node: Node3D, key: String, made: Array, on: bool) -> void:
 	layer.multimesh.instance_count = int(made[1])
 	layer.multimesh.buffer = made[0]
 	layer.set_meta(DialRanks.BASE, int(made[2]))
-	layer.lod_bias = float(made[3])
-	BatchPoses.keep(layer, made[4])
+	var poses: Array = made[4]
+	DrawReach.far(layer, float(made[3]), FarLevels.plan_of(poses))
+	BatchPoses.keep(layer, poses)
 	if bool(made[5]):
 		layer.name = "Beyond_" + key.get_slice("|", 1)
 		layer.set_meta(BEYOND, true)
@@ -530,6 +534,7 @@ func make_layer(key: String, dial: bool = false) -> MultiMeshInstance3D:
 	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	layer.set_meta("key", key)
 	layer.set_meta("decorative", true)
+	DrawReach.ring(layer, LAYER_EXTENT, _detail_word())
 	return layer
 
 func mesh_for(key: String) -> Mesh:
