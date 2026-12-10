@@ -327,6 +327,11 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		var bare: bool = boxes_under(view, node).is_empty() and not RoomExits.stair_hole(view).has_area()
 		return {"fits": bare, "summary": "open water, nothing built" if bare else "open water, but something is built or cut",
 			"wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
+	var kind: String = str(anchor.get("way", ""))
+	if not WayMouth.lays_piece(kind, anchor, RoomWaysBuilder.hewn(kind, str(anchor.get("way_material", "")))):
+		var shell_drawn: bool = boxes_under(view, node).is_empty()
+		return {"fits": shell_drawn, "summary": "the cave shell's passage, nothing built here" if shell_drawn
+			else "the cave shell's passage, but something is built here", "wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
 	var box: AABB = boxed(view, node)
 	var rect: Rect2 = WayShape.stairwell_rect(direction, anchor)
 	var foot: float = WayShape.foot_of(anchor)
@@ -393,8 +398,8 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 			spots.append(Vector2(stand.x, stand.z))
 			var other_anchor: Dictionary = view.anchors["exit:" + other]
 			var one_well: bool = bool(anchor.get("well", false)) and bool(other_anchor.get("well", false)) \
-				and OverlayIO.same(anchor["at"], other_anchor["at"]) and is_zero_approx(wrapf(WayShape.exit_turn(direction, anchor)
-					- WayShape.exit_turn(other, other_anchor), -PI, PI))
+				and (OverlayIO.same(anchor["at"], other_anchor["at"]) and is_zero_approx(wrapf(WayShape.exit_turn(direction, anchor)
+					- WayShape.exit_turn(other, other_anchor), -PI, PI)) or "post" in [str(anchor.get("joined", "")), str(other_anchor.get("joined", ""))])
 			if not one_well and rect.intersects(WayShape.stairwell_rect(other, other_anchor)):
 				problems.append("into the way %s" % other)
 	var stood_on: Array[Vector2] = []
