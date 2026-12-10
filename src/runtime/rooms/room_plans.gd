@@ -199,11 +199,9 @@ func poll(most: int = 8) -> void:
 	if queue.pending() > 0:
 		queue.poll(most)
 
-const SKIRT_SLICE_USEC: int = 3000
-
 func finish_ready(until: int = -1) -> int:
 	var done: int = 0
-	while not ready.is_empty() and (until < 0 or done == 0 or Time.get_ticks_usec() + lay_usec < until):
+	while not ready.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
 		var id: int = ready.pop_front()
 		var entry: Dictionary = waiting.get(id, {})
 		if entry.is_empty():
@@ -213,19 +211,12 @@ func finish_ready(until: int = -1) -> int:
 			dropped += 1
 			continue
 		var skirt: SkirtJob = entry.get("skirt", null)
-		if skirt != null and until >= 0:
-			var slice_end: int = until if done > 0 else maxi(until, Time.get_ticks_usec() + SKIRT_SLICE_USEC)
-			if not skirt.step(slice_end):
-				ready.push_front(id)
-				break
-		var from: int = Time.get_ticks_usec()
+		if skirt != null and until >= 0 and not skirt.step(until):
+			ready.push_front(id)
+			break
 		if finish(entry["view"], false):
 			done += 1
-			var cost: int = Time.get_ticks_usec() - from
-			lay_usec = cost if cost > lay_usec else (lay_usec * 7 + cost) / 8
 	return done
-
-var lay_usec: int = 2000
 
 func finish(view: MapRoomView, now: bool = true) -> bool:
 	var id: int = view.get_instance_id()

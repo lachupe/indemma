@@ -5544,6 +5544,40 @@
    "state": "settled"
   },
   {
+   "id": "frame.stream_slice",
+   "sees": "how much of a frame the streaming of the world may take (rooms, plans laid, wakes, the reach, the surround, stand-ins, kit swaps, the land's tiles, cover, exit lines, the distant map): one slice a frame shared by all of them, the preset's target held time less the base held time of the frames before, between a floor and a cap; slow frames shrink it so the work spreads over more frames (ADR 0313)",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/frame_budget.gd:stream_slice",
+   "record": "user://logs/frames.jsonl (cap_ms on long frames; stream_slice_ms and base_held_ms in the minute line)",
+   "readers": [
+    "src/runtime/world/map_window.gd:stream",
+    "src/runtime/render/kit_load.gd:poll",
+    "src/runtime/world/world_terrain.gd:ring0_cut_frame",
+    "src/runtime/world/cover_clutter.gd:process_frame_work",
+    "src/runtime/world/exit_lines.gd:process_frame_work",
+    "src/runtime/render/draw_reach.gd:stream_target_usec"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(SLICE_USEC|SURROUND_SLICE_USEC|REACH_SLICE_USEC|SKIRT_SLICE_USEC|SWAP_USEC|WAKE_PER_FRAME|RETIRE_PER_FRAME|REST_ROOMS|REST_ROOMS_IN_STEPS|CAP_USEC|GRADE_NOW|GRADE_PACED|GRADE_FITS|forced_due|_room_cost_high|_step_cost_high|DISTANT_FLOOR_USEC|SCAN_USEC|PREPARE_BUDGET|BUILD_BUDGET_MS)\\b",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.88"
+    }
+   ],
+   "guards": [
+    "tests/frame_budget_smoke.gd",
+    "tests/reach_preload_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_budget_smoke.gd check_slice() (one sum: what an owner spends is gone for the next; the slice is the target held time less the base held time with the streaming taken off, never under the floor or over the cap; frames held long by other work shrink the next frame's slice)",
+   "ticket": "PERF.88",
+   "state": "settled"
+  },
+  {
    "id": "input.send_delay",
    "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the embedded core's bytes written to MUME's socket): the last 512 sends' median, 95th and worst, and how many left a frame after their input; at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
    "stage": "game runtime",

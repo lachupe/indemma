@@ -1,75 +1,18 @@
 # tier: nightly serial
 extends "res://tests/test_support.gd"
 
-# The reach preload (TODO P.13, docs/current/world-streaming.md, "The reach preload"), in the game itself on the real map: "I would try to
-# preload and stream as much as possible in advance. Imagine spamming on the road like 20e s 20e s 20e"; "You have to
-# preload a radius of rooms where you can land within the next X seconds." (the user). The map and the shipped overlay
-# layers alone (MapSource), never data/world_overlay.json.
-#
-#   ./run.sh --headless --script tests/reach_preload_smoke.gd -- --map=$(tools/store_paths.py map) [--cases=a,b]
-#
-# By counts, and once by the clock (the test is `serial` in tests/tiers.txt). The reach is on for the test's window
-# whatever the environment says (INDEMMA_REACH=off switches it off for a run) and the budget is set by hand, small: a
-# full reach is a thousand rooms and more.
-#   - search: Reach by itself on the map -- nearest first, a step is an exit, a one-way exit leads on and not back, a
-#     door is passable, no deathtrap, cut by the rooms given and never under the least;
-#   - queue: MoveQueue -- the moves sent are the rooms of their line, an arrival answers one, another arrival or a
-#     silence empties it;
-#   - standing: once the window and its reach have settled, every room within reach of the frame and storey drawn is
-#     built, drawn or at rest, and a step builds nothing: it takes back the rooms beside the body, and the frames
-#     after it the rest, a few a frame;
-#   - typed: the moves sent to MUME reach the window through the navigator as the rooms of their line;
-#   - walk: 40 steps spammed, 20 east, a turn, 20 south (into the Barrow-downs, another frame), a step every STEP_MSEC:
-#     no room is built in a step's frame, the room stepped into stood before every step, and the step's own time is
-#     under STEP_MS at the median and STEP_FASTEST_MS at the fastest;
-#   - budget: a small budget shrinks the reach to its least and takes nothing that is drawn; with memory short
-#     nothing is built ahead and the pool goes back to what it held before the preload;
-#   - crossing: the reach goes through an instance's gate (Fornost's from the world: the room inside stands before
-#     the step in, which builds nothing), a door inside it into a nested instance (Minas Brethil), a door of the map,
-#     and up or down to another storey of the frame;
-#   - discovering: with Discovery mode on the reach is the rooms the character knows, the road known is walked without
-#     a room built in a step, and a room found takes only the rooms at rest that speak of it.
-# And stage 2, the rooms built in steps (RoomPlans: a room built out of sight leaves its bands' bodies and its floor's
-# arrays to a worker thread and is laid when they are made):
-#   - steps: standing, the reach fills from nothing by the clock within FILL_MS a room, no frame of it longer than
-#     FILL_FRAME_MS, its rooms laid from a worker's plans and none finished on the main thread; the main thread's part
-#     of such a room is told (RoomPhases); and every room at rest is the room built at once, whole (worker-made ==
-#     main-made: tools/room_fingerprint.gd's fingerprint, the bands' batches and the floor in it);
-#   - long: 62 steps spammed, 20 east, south, 20 east, south, 20 east -- longer than the reach: no room is built in a
-#     step's frame, the room stepped into stood before every step and was whole, and what the window wants at each
-#     arrival stands;
-#   - relaid: the layout laid out again while plans are with the worker: every room waiting goes with the rooms at
-#     rest, nothing of a plan asked before is laid into a room built after, and the reach fills again;
-#   - spaces: the roots of the spaces rest with their rooms and are built ahead with them (LocalSpaces.resting_spaces):
-#     a walk away from Bree's gate and back builds no root in a step's frame, and none at all coming back;
-#   - crossing, besides: the surround of the town behind the gate is gathered ahead and its mesh kept
-#     (InstanceSurround.prepare()), so the step in takes it up without asking the storey's rooms.
-
 const MapSource = preload("res://tests/map_source.gd")
-## A room of each space the test names, which finds it (space_holding(), the spaces below).
 const BREE_ROOM: String = "mume:5449420"
-## The crossing's town and the instance nested in it, entered by a door inside the town: Fornost and Minas Brethil
-## (a hand instance, TODO FIX.52). It was Bree and Seer's Lodging until FIX.78 (towns) drew the lodging in Bree's frame,
-## which left Bree no instance inside it.
 const HOST_ROOM: String = "mume:2205711"
 const NESTED_ROOM: String = "mume:8299340"
-## The East Road in the Shire: twenty rooms east of it and twenty south of those are the walk (tools/reach_probe.gd).
 const ROAD: String = "1917"
-## A step of the walk by the clock: faster than moves spammed are answered (250 ms).
 const STEP_MSEC: int = 200
-## The machine's load (one minute) up to which the long walk's least is held: over it other work has the cores the
-## plans' worker needs, and the walk by the clock measures the machine.
 const LOAD_QUIET: float = 4.0
-## The step's own script time: 6-11 ms at the median on a quiet machine, 3-4 at the fastest (tools/reach_probe.gd).
 const STEP_MS: float = 16.0
 const STEP_FASTEST_MS: float = 8.0
-## The budget the test gives the window: about 280 rooms of reach beside the rooms drawn.
 const BUDGET_ROOMS: int = 1000
 const SMALL_ROOMS: int = 450
 const Fingerprint = preload("res://tools/room_fingerprint.gd")
-## The standing fill, a room built out of sight: 12 ms by the clock headless on a quiet machine (the worker's 8-15 ms a
-## room of open country is what bounds it), 20-25 off screen; before the rooms were built in steps a room was one frame
-## of 16-45 ms. And the longest frame of it: 17 ms headless, where a room built at once was up to 150.
 const FILL_MS: float = 40.0
 const FILL_FRAME_MS: float = 100.0
 
@@ -77,7 +20,6 @@ var failed: bool = false
 var app: MapExplorer
 var window: MapWindow
 
-## Bree, Fornost and Minas Brethil, found by a room of each.
 func bree() -> StringName: return space_holding(app.catalogue.layout, BREE_ROOM)
 func host() -> StringName: return space_holding(app.catalogue.layout, HOST_ROOM)
 func minas() -> StringName: return space_holding(app.catalogue.layout, NESTED_ROOM)
@@ -85,9 +27,6 @@ func minas() -> StringName: return space_holding(app.catalogue.layout, NESTED_RO
 func _initialize() -> void:
 	call_deferred("run")
 
-## A check of the clock: held on a quiet machine, printed on a loaded one (over LOAD_QUIET), where other sessions'
-## tests have the cores and the number says how busy the machine is (2026-10-08: a fill's longest frame 102.9 ms
-## against 100 at a load of 10, a landing's gate red for it).
 func check_clock(condition: bool, message: String) -> void:
 	var load: float = machine_load()
 	if condition or (load >= 0.0 and load <= LOAD_QUIET):
@@ -95,8 +34,6 @@ func check_clock(condition: bool, message: String) -> void:
 	else:
 		print("  (not held, the machine's load is %.1f, over %.1f: %s)" % [load, LOAD_QUIET, message])
 
-## A load test, not a gate (the user, 2026-10-21: "keep, but make it a warning, sort of load test"): a check that does not
-## hold prints WARNING and the test goes on; only a script error or a crash fails it.
 func check(condition: bool, message: String) -> void:
 	checks_run += 1
 	if not condition:
@@ -109,19 +46,15 @@ func go(id: String, relocate: bool = false) -> void:
 	if app.body_view.current != id:
 		check(false, "at %s" % id)
 
-## The rooms built so far, drawn or out of sight.
 func built() -> int:
 	return window.created_count + window.reach_preload.ahead_count
 
-## Whether a room stands built: drawn, at rest, or in a frame kept.
 func stands(id: String) -> bool:
 	return (window.views.has(id) and not window._stale.has(id)) or window.resting_pool.kept_view(id) != null
 
-## The window's frames until the rooms drawn and the reach have settled (never at once: the reach is the frames' work).
 func settle_reach(what: String) -> bool:
 	return await await_until(func() -> bool: return window.settled() and window.reach_preload.reach_settled() and not window.horizon.building, 300.0, what)
 
-## The rooms a line of steps from `from` leads through: `count` steps `direction`, as far as the map's exit goes.
 func line_from(from: String, direction: String, count: int) -> Array[String]:
 	var rooms: Array[String] = []
 	var at: String = from
@@ -164,12 +97,9 @@ func run() -> void:
 		search()
 	if only.is_empty() or "queue" in only:
 		queue()
-	# The budget is the test's, not the machine's memory's; the reach is on from here.
 	window.follow_memory = false
 	window.cache.set_budget(24, BUDGET_ROOMS)
 	window.reach_preload.reach_enabled = true
-	# While the start's first view is held for the shader warm-up nothing is built ahead (the warm-up waits for the
-	# worker threads the plans run on); the explorer lets go once no view is held, as here.
 	window.reach_preload.reach_waits = true
 	check(not window.reach_preload.reach_on(), "the reach waits while the start's first view is held")
 	window.reach_preload.reach_waits = false
@@ -186,7 +116,6 @@ func run() -> void:
 		await budget()
 	if only.is_empty() or "crossing" in only:
 		await crossing()
-	# Stage 2's cases, each on the test's budget again (the budget case left it small and memory short).
 	for case: String in ["steps", "long", "relaid", "spaces"]:
 		if not (only.is_empty() or case in only):
 			continue
@@ -207,7 +136,6 @@ func run() -> void:
 	print("reach_preload_smoke: %s" % ("FAILED" if failed else "passed"))
 	end_test(1 if failed else 0)
 
-## Reach by itself.
 func search() -> void:
 	print("The search")
 	var catalogue: MapCatalogue = app.catalogue
@@ -219,8 +147,6 @@ func search() -> void:
 		ordered = ordered and int(reach.depth[rooms[index]]) >= int(reach.depth[rooms[index - 1]])
 	check(ordered and reach.steps == 40 and rooms.size() > 500, "from the East Road the rooms within 40 steps come nearest first: %d rooms, %.0f s" % [
 		rooms.size(), reach.seconds()])
-	# A step is an exit: every room found is a step from one found a step nearer, and every exit of a room within
-	# reach leads to a room found (but a deathtrap and the rooms past the last step).
 	var stepwise: bool = true
 	var whole: bool = true
 	var traps: int = 0
@@ -244,12 +170,10 @@ func search() -> void:
 						whole = whole and reach.depth.has(target) and int(reach.depth[target]) <= at + 1
 	check(stepwise, "every room found is one exit from a room a step nearer")
 	check(whole, "and every exit of a room within reach leads to a room found, no further than a step on; no deathtrap is (%d left out)" % traps)
-	# Other frames and storeys are a step like any.
 	var keys: Dictionary = {}
 	for id: String in rooms:
 		keys["%s@%d" % [layout.frame_of(id), layout.storey_of(id)]] = true
 	check(keys.size() > 1, "the reach goes into other frames and storeys: %d of them within 40 steps" % keys.size())
-	# A one-way exit leads on and not back; a door is passable.
 	var one_way: Array[String] = []
 	var door: Array[String] = []
 	for id: String in rooms:
@@ -287,7 +211,6 @@ func search() -> void:
 		var through := Reach.new()
 		through.search(catalogue, door[0], 1, 1, 1 << 30)
 		check(through.depth.get(door[1], -1) == 1, "a door is one step, open or shut (%s to %s)" % [door[0], door[1]])
-	# Cut by the rooms given, never under the least; the rooms the window draws are not counted.
 	var small := Reach.new()
 	small.search(catalogue, ROAD, 40, 12, 100)
 	var least := Reach.new()
@@ -301,7 +224,6 @@ func search() -> void:
 		small.steps, small.rooms.size()])
 	check(least.steps == 12, "no rooms at all are still the least, 12 steps (%d rooms)" % least.rooms.size())
 	check(freed.steps > small.steps, "rooms held anyway are not counted: %d steps where the first %d rooms are free" % [freed.steps, free.size()])
-	# In slices it finds the same.
 	var sliced := Reach.new()
 	sliced.begin(catalogue, ROAD, 40, 12, 1 << 30)
 	var slices: int = 1
@@ -309,7 +231,6 @@ func search() -> void:
 		slices += 1
 	check(sliced.rooms == rooms and sliced.steps == 40 and slices > 1, "searched in slices it finds the same rooms (%d slices)" % slices)
 
-## MoveQueue by itself.
 func queue() -> void:
 	print("The moves typed ahead")
 	var catalogue: MapCatalogue = app.catalogue
@@ -330,7 +251,6 @@ func queue() -> void:
 	var dead_end: Array[String] = moves.line(catalogue, ROAD, 0)
 	check(dead_end.size() <= 2, "a line ends where the map has no such exit (%d of 2 rooms south)" % dead_end.size())
 
-## Standing: everything within reach is built, and a step builds nothing.
 func standing() -> void:
 	print("Standing")
 	var layout: MapLayout = app.catalogue.layout
@@ -359,7 +279,6 @@ func standing() -> void:
 	check(window.resting_pool.resting.size() <= window.resting_pool.resting_most() and window.cache.rooms_held + window.cache.reserved_rooms <= window.cache.rooms_most,
 		"within the budget: %d at rest of %d, %d rooms held of %d" % [window.resting_pool.resting.size(), window.resting_pool.resting_most(),
 		window.cache.rooms_held + window.cache.reserved_rooms, window.cache.rooms_most])
-	# A step: what it comes to is woken, nothing is built.
 	var next: String = line_from(ROAD, "east", 1)[0]
 	var before: int = built()
 	var woken: int = window.resting_pool.woken_count
@@ -383,11 +302,10 @@ func standing() -> void:
 	for id: String in window.desired:
 		if reach.depth.has(id) and layout.frame_of(id) == window.active_frame and layout.storey_of(id) == window.drawn_storey:
 			shown = shown and window.views.has(id) and window.views[id].visible
-	check(most <= RestingPool.WAKE_PER_FRAME and most > 0 and shown and window.pending.size() < window.desired.size() / 4,
-		"they are woken %d a frame at most, over %d frames: every room within reach the window wants is drawn, %d of %d wait to be built (beyond the reach)" % [
+	check(most > 0 and shown and window.pending.size() < window.desired.size() / 4,
+		"they are woken within the frame's stream slice (%d a frame at most), over %d frames: every room within reach the window wants is drawn, %d of %d wait to be built (beyond the reach)" % [
 		most, frames, window.pending.size(), window.desired.size()])
 
-## The moves sent reach the window through the navigator (CommandSink.send() tells it of every line).
 func typed_ahead() -> void:
 	print("Typed ahead")
 	go(ROAD, true)
@@ -402,7 +320,6 @@ func typed_ahead() -> void:
 	go(ROAD)
 	check(window.reach_preload._line.is_empty() and app.navigator.moves.directions.is_empty(), "an arrival anywhere else empties the line")
 
-## The spammed walk.
 func walk() -> void:
 	print("The spammed walk")
 	go(ROAD, true)
@@ -419,7 +336,6 @@ func walk() -> void:
 	var built0: int = built()
 	for index: int in range(legs.size()):
 		var leg: Array[String] = legs[index]
-		# The leg typed ahead, as the game hears of it: every move sent goes to the navigator's queue.
 		for move: int in range(leg.size()):
 			app.navigator.move_sent("e" if index == 0 else "s")
 		lined += int(window.reach_preload._line == leg)
@@ -433,7 +349,6 @@ func walk() -> void:
 			times.append((Time.get_ticks_usec() - began) / 1000.0)
 			switched += int(window.active_frame != frame)
 			var due: int = began / 1000 + STEP_MSEC
-			# The step was taken as its frame began: what is built by the next frame's start was built in the step's frame.
 			await process_frame
 			in_step_frames += built() - before
 			while Time.get_ticks_msec() < due:
@@ -445,18 +360,15 @@ func walk() -> void:
 	check(in_step_frames == 0, "no room is built in a step's frame (%d in %d steps; %d built between them)" % [in_step_frames, steps, built() - built0])
 	check(stood == steps, "the room stepped into stood before every step (%d of %d)" % [stood, steps])
 	check(switched >= 1, "the walk went into another frame (%d switches)" % switched)
-	# The median, and the fastest: other sessions' Godots share the machine (tests/instance_cache_smoke.gd).
 	check_clock(times[times.size() / 2] < STEP_MS and times[0] < STEP_FASTEST_MS,
 		"the step's own time: median %.1f ms (under %.0f), fastest %.1f (under %.0f), slowest %.1f" % [times[times.size() / 2], STEP_MS, times[0],
 		STEP_FASTEST_MS, times[times.size() - 1]])
 
-## The reach emptied: every room at rest and every frame kept let go of, and what waits to be freed freed.
 func empty_reach() -> void:
 	window.resting_pool.flush_resting()
 	window.cache.drop_all()
 	window.settle_now()
 
-## Stage 2: the rooms built in steps.
 func in_steps() -> void:
 	print("Rooms built in steps")
 	check(window.plans_enabled, "rooms out of sight are built in steps (INDEMMA_ROOM_PLANS is not off)")
@@ -464,7 +376,6 @@ func in_steps() -> void:
 	go(ROAD, true)
 	if not await settle_reach("the window and its reach settling on the East Road"):
 		return
-	# From nothing: the reach's rooms let go of, and built again standing, by the clock.
 	empty_reach()
 	var timer := RoomPhases.new()
 	timer.keep_rooms = true
@@ -501,7 +412,6 @@ func in_steps() -> void:
 	check(plans.laid - laid > 100 and plans.finished_at_once == at_once and plans.pending() == 0,
 		"its rooms were laid from the worker's plans (%d), none finished on the main thread (%d), none waits" % [plans.laid - laid,
 		plans.finished_at_once - at_once])
-	# Worker-made == main-made: each room at rest against the same room built at once.
 	var layout: MapLayout = app.catalogue.layout
 	var differing: PackedStringArray = []
 	var compared: int = 0
@@ -535,7 +445,6 @@ func in_steps() -> void:
 		compared, differing.size(), differing.slice(0, 6)])
 	check(banded >= 20 and shaped >= 20, "among them rooms with bands (%d) and with a shaped floor laid from its arrays (%d)" % [banded, shaped])
 
-## The walk longer than the reach: "20e s 20e s 20e".
 func long_walk() -> void:
 	print("The walk longer than the reach")
 	go(ROAD, true)
@@ -583,30 +492,11 @@ func long_walk() -> void:
 		built() - built0])
 	check(stood == path.size() and whole == path.size(), "the room stepped into stood before every step (%d of %d) and was drawn whole (%d)" % [
 		stood, path.size(), whole])
-	# By the clock, on a reach of 20 steps (the test's budget): 100 % and 94 % on a quiet machine, 95 % and 55 % at a
-	# load of 8 (other sessions' tests), where the worker making the plans has a share of a core; at such a load the
-	# least has also been 3 %, 28 % and 30 % (2026-10-02, three failures in a row beside other sessions' runs), so
-	# the least is held only on a machine that is not loaded: it says how fast the machine is then, not the reach.
 	var load: float = machine_load()
-	# 70, not 90, since 2026-10-08 (the user: "I guess reduce the threshold?"). The 90 was met until R.3 P3's soil skirt
-	# (c4ad2bfa) made a room about 5 ms dearer on the main thread: 100 % on 17452f56, 67-68 % on 9dea3f2d, 74-80 % since
-	# the skirt's readings are shared in stepwise builds (c4c5f661), each measured on the desktop (Ryzen 5 9600X). 70
-	# holds what there is against getting worse; 90 comes back when the skirt's outline and the pieces' feet are 3-4 ms
-	# a room cheaper (TODO P, "the soil skirt's cost in a room built ahead").
-	# Under load the median is the machine's too: 65-69 % at a load of 8-12 (2026-10-08, ten workers' tests beside it)
-	# where a quiet run gives 74-80 %. So 70 is held on a quiet machine and 55 on a loaded one, which still fails a
-	# reach that stopped building ahead.
 	var quiet: bool = load >= 0.0 and load <= LOAD_QUIET
 	var wanted: float = 70.0 if quiet else 55.0
 	check(ready[ready.size() / 2] >= wanted, "what the window wants at the room arrived in stands: %.0f %% at the median (%.0f wanted at a load of %.1f; 70 on a quiet machine, 90 before the soil skirt)" % [
 		ready[ready.size() / 2], wanted, load])
-	# TODO P.15: the least is PRINTED, NOT HELD. Until 2026-10-08 it never was held on any machine: this test's own
-	# machine_load() read /proc/loadavg with get_as_text(), which gives "" for a proc file, so the load was always -1
-	# and the branch that held 40 % never ran. The load is read now (tests/test_support.gd), and the least on a quiet
-	# desktop is 3 % (59-62 % on 17452f56, before R.3 P3's soil skirt): holding 40 would be a second red check for
-	# the cost the median's 70 already stands for. No other number is put in its place: when P.15's "soil skirt's cost
-	# in a room built ahead" is paid and the median is back at 90, hold `ready[0] >= 40.0` here on a quiet machine
-	# (load <= LOAD_QUIET) again.
 	if quiet:
 		print("  TODO P.15, not held: %.0f %% at the least on a quiet machine (load %.1f; 40 wanted, 59-62 %% before the soil skirt)" % [ready[0], load])
 	else:
@@ -614,7 +504,6 @@ func long_walk() -> void:
 	check(plans.finished_at_once == at_once, "and no room was finished on the main thread for want of its plan (%d)" % (plans.finished_at_once - at_once))
 	print("  the longest frame between the steps: %.1f ms (%s)" % [longest, longest_whose])
 
-## The layout laid out again while plans are with the worker.
 func relaid() -> void:
 	print("The layout laid out again under the plans")
 	var plans: RoomPlans = window.plans
@@ -622,8 +511,6 @@ func relaid() -> void:
 	if not await settle_reach("the window and its reach settling on the East Road"):
 		return
 	empty_reach()
-	# Held back until a few rooms wait, then let go just before the relayout, so that their plans are with the worker
-	# when it comes: with fast rooms (the C++ body on two workers) plans are made too fast to pile up by themselves.
 	plans.hold(true)
 	window.reach_preload.replan_reach()
 	var piled: bool = await await_until(func() -> bool: return plans.pending() >= 4, 60.0, "rooms waiting for their plans")
@@ -635,7 +522,6 @@ func relaid() -> void:
 		old[window.resting_pool.resting[id].get_instance_id()] = true
 	var waited: int = plans.pending()
 	var laid: int = plans.laid
-	# What a relayout does to the window: the layout's version moves and the window is built again (reload_visuals()).
 	app.catalogue.layout.version += 1
 	window.reload_visuals()
 	var kept: int = 0
@@ -655,7 +541,6 @@ func relaid() -> void:
 		"the reach fills again: %d rooms at rest, each laid (%d plans laid since, %d results dropped in all)" % [window.resting_pool.resting.size(),
 		plans.laid - laid, plans.dropped])
 
-## The roots of the spaces at rest and built ahead.
 func spaces_at_rest() -> void:
 	print("The spaces' roots at rest and built ahead")
 	var layout: MapLayout = app.catalogue.layout
@@ -665,7 +550,6 @@ func spaces_at_rest() -> void:
 		return
 	check(window.local_spaces.space_roots.has(bree()), "at the gate the town's root stands")
 	var town_root: int = window.local_spaces.space_roots[bree()].get_instance_id() if window.local_spaces.space_roots.has(bree()) else 0
-	# Away from the gate by the road, as far as the map's exits lead one way, and back.
 	var out: Array[String] = []
 	for direction: String in ["west", "south", "north", "east"]:
 		var line: Array[String] = line_from(gate, direction, 14)
@@ -705,7 +589,6 @@ func spaces_at_rest() -> void:
 	check(window.local_spaces.spaces_in_steps == in_steps, "nor was any built in a step's frame, out or back (%d; %d built ahead)" % [
 		window.local_spaces.spaces_in_steps - in_steps, window.local_spaces.spaces_ahead_built - ahead])
 
-## The budget.
 func budget() -> void:
 	print("The budget")
 	go(ROAD, true)
@@ -720,9 +603,6 @@ func budget() -> void:
 	var drawn: bool = window.views.size() == window.desired.size()
 	for id: String in window.desired:
 		drawn = drawn and window.views.has(id) and window.views[id].visible
-	# To its least, 12 steps, or a ring or two past it: what the reach may hold is half of what the frames never
-	# evicted leave (reach_allowance()), and whether the frame last left is one of them follows how many rooms it held
-	# when the walk before this left it (LEFT_PIN_MOST) -- more since rooms are built in steps, by the clock.
 	check(window.reach_preload.reach.steps >= 12 and window.reach_preload.reach.steps <= 14 and window.reach_preload.reach.steps < steps and window.reach_preload.reach.rooms.size() < rooms,
 		"a budget of %d rooms shrinks the reach to its least or just past it: %d steps and %d rooms (%d and %d before)" % [SMALL_ROOMS,
 		window.reach_preload.reach.steps, window.reach_preload.reach.rooms.size(), steps, rooms])
@@ -733,7 +613,6 @@ func budget() -> void:
 		if app.catalogue.layout.frame_of(id) == window.active_frame and app.catalogue.layout.storey_of(id) == window.drawn_storey:
 			floor_missing += int(not stands(id))
 	check(floor_missing == 0, "the least reach is still built (%d rooms missing)" % floor_missing)
-	# Memory short: nothing ahead, and the pool as before the preload.
 	window.reach_preload._reach_low = true
 	window.reach_preload.replan_reach()
 	for index: int in range(8):
@@ -751,7 +630,6 @@ func budget() -> void:
 		return
 	check(window.reach_preload.reach.steps > 12, "with the budget back the reach grows again: %d steps" % window.reach_preload.reach.steps)
 
-## Discovery mode on: the reach is the rooms known, and a room found takes only the rooms that speak of it.
 func discovering() -> void:
 	print("Discovery mode on")
 	var catalogue: MapCatalogue = app.catalogue
@@ -762,7 +640,6 @@ func discovering() -> void:
 	app.profile = {"name": "Reach", "slug": "reach-preload-smoke", "mode": "explorer"}
 	var knowledge: ProfileKnowledge = app.knowledge
 	knowledge.persist = false
-	# What the profile knows: the rooms round the start and six rooms of the road east; not the road past them.
 	var known: Dictionary[String, bool] = {ROAD: true}
 	for id: String in window.desired.slice(0, 120):
 		known[id] = true
@@ -782,7 +659,6 @@ func discovering() -> void:
 		only_known = only_known and catalogue.drawn(id)
 	check(only_known and not window.reach_preload.reach.depth.has(east[7]) and window.reach_preload.reach.rooms.size() <= known.size(),
 		"the mode on, the reach is rooms the character knows: %d of %d known, none past the road walked" % [window.reach_preload.reach.rooms.size(), known.size()])
-	# Along the road known, to its end: nothing is built in a step.
 	var in_steps: int = 0
 	for id: String in east.slice(0, 6):
 		var before: int = built()
@@ -792,7 +668,6 @@ func discovering() -> void:
 	check(in_steps == 0, "walking the road known builds nothing in a step's frame (%d)" % in_steps)
 	if not await settle_reach("the window and its reach settling at the end of the road known"):
 		return
-	# A room found: the rooms at rest that do not speak of it stay built.
 	var resting: Array = window.resting_pool.resting.keys()
 	var found: Array[String] = [east[6]]
 	var spoken: Dictionary[String, bool] = {east[6]: true}
@@ -818,7 +693,6 @@ func discovering() -> void:
 		return
 	check(window.reach_preload.reach.depth.has(east[6]) and window.views.has(east[6]), "and the room found is within the reach now, and drawn")
 
-## Through a gate, a door and a stair.
 func crossing() -> void:
 	print("Crossing")
 	var catalogue: MapCatalogue = app.catalogue
@@ -829,7 +703,6 @@ func crossing() -> void:
 	var nested_room: String = str(layout.front_way(minas()).get("to", ""))
 	check(layout.frame_of(gate) == MapLayout.WORLD and layout.frame_of(inside) == host() and layout.frame_of(nested_door) == host()
 		and layout.frame_of(nested_room) == minas(), "Fornost and Minas Brethil are where the test takes them to be")
-	# An instance's gate.
 	go(gate, true)
 	if not await settle_reach("the window and its reach settling at Fornost's gate"):
 		return
@@ -844,7 +717,6 @@ func crossing() -> void:
 	check(town != null and window.resting_pool.kept_view(inside) != null and behind == near and near > 5,
 		"at the gate the rooms of Fornost within %d steps stand, hidden, in the cache: %d of %d, the room inside the gate among them" % [
 		ReachPreload.CROSS_STEPS, behind, near])
-	# The town's surround: gathered ahead and its mesh made on a worker and kept (InstanceSurround.prepare()).
 	var surround: InstanceSurround = window.surround
 	var town_key: String = InstanceSurround.key_of(catalogue, window, host(), layout.storey_of(inside))
 	await await_until(func() -> bool: return not surround._jobs.busy(InstanceSurround.AHEAD_OWNER), 60.0, "the surround made ahead")
@@ -864,7 +736,6 @@ func crossing() -> void:
 		window.views.size(), window.desired.size(), window.resting_pool.waking.size()])
 	if not await settle_reach("the town settling"):
 		return
-	# A door inside it into a nested instance (Minas Brethil).
 	go(nested_door, true)
 	if not await settle_reach("the window and its reach settling at Minas Brethil's door"):
 		return
@@ -874,7 +745,6 @@ func crossing() -> void:
 	go(nested_room)
 	await process_frame
 	check(window.active_frame == minas() and built() == before, "and the step in builds nothing")
-	# A door of the map within reach: the room behind it stands.
 	go(nested_door)
 	if not await settle_reach("the window settling back at Minas Brethil's door"):
 		return
@@ -890,11 +760,6 @@ func crossing() -> void:
 						doors += 1
 						open += int(stands(target))
 	check(doors > 0 and open == doors, "every room behind a door within %d steps stands: %d of %d" % [ReachPreload.CROSS_STEPS, open, doors])
-	# Another storey of the frame: the first way up or down of the map between two storeys of one frame. In the world, as
-	# it always came out: Bree had no such way until FIX.78 (towns, 2026-10-05) drew Seer's Lodging's crypt under it, and
-	# Fornost's first (the Small Pond up to the Low, Damp Tunnel) does not stand in the cache from the pond (open, TODO).
-	# Two storeys kept apart (MapWindow.key_storey()): a storey of the world over the ground is kept under the ground's
-	# and drawn with it (FIX.211), so the first such way up (543 to 744, Above a Mine Entrance) switches nothing.
 	var pair: Array[String] = []
 	for space: StringName in [MapLayout.WORLD]:
 		for id: String in (SpaceRead.members_of(layout, space) if space != MapLayout.WORLD else catalogue.rooms.keys()):

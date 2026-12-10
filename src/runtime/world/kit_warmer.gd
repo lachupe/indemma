@@ -4,7 +4,6 @@ extends RefCounted
 var enabled: bool = KitLoad.threaded()
 
 const IN_FLIGHT_MOST: int = 6
-const SCAN_USEC: int = 1000
 const LOOK_AHEAD: int = 32
 const ROOMS_MOST: int = 6000
 
@@ -72,14 +71,13 @@ func poll() -> void:
 			requested += 1
 	poll_usec += Time.get_ticks_usec() - poll_at
 
-func scan(ids: Array[String]) -> void:
+func scan(ids: Array[String], until: int) -> void:
 	if not enabled or _catalogue == null or _overlay == null:
 		return
-	var until: int = Time.get_ticks_usec() + SCAN_USEC
 	for id: String in ids:
 		if _room_paths.has(id):
 			continue
-		if Time.get_ticks_usec() >= until:
+		if until >= 0 and Time.get_ticks_usec() >= until:
 			return
 		_room_paths[id] = room_files(id)
 

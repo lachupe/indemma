@@ -1,224 +1,89 @@
 class_name FrameBudget
 extends RefCounted
 
-# One budget a frame for the streaming work (docs/current/architecture.md, "Core services"): 6 ms a frame at
-# rest, 12 ms while the window fills after a load or a frame switch, 3 ms in a step's own frame. Each piece of
-# streaming work asks it how much of the frame is left for it (take()), says what it spent (spent()), and stops
-# starting new work once the answer is less than what one more piece costs. Before it, MapWindow kept a constant
-# each (rooms 12 or 3 ms, lids 2, the distant map 4 or 8, the ground floor made ahead 4), and a frame that met them
-# all ran 30-50 ms.
-#
-# Main thread only, no Nodes, no static state. Who owns one: for now MapWindow creates and holds its own; the land
-# (WorldTerrain's PREPARE_BUDGET_USEC) and the start-up watchers join later, when the typed contexts hand one shared
-# budget round (AppContext.budget). Until then the land keeps its own budget beside this one.
-#
-# Frames. A frame is Engine.get_process_frames(). Watched (watch(), as MapWindow does), a frame starts with the tree's
-# process_frame signal, before any node's _process; otherwise with the first begin_frame(), take() or spent() of a new
-# frame. Either way the frame before is closed (and logged, see below) then, so work charged before the window's own
-# _process in the same frame -- the room stepped into, built in MapWindow.refresh() -- counts in that frame, and
-# begin_frame(mode) only says which cap the frame has. A client asking before begin_frame() in a frame gets the last
-# frame's mode.
-#
-# Priority (lower numbers first): the body's room 0 > the window's fill 1 > the lids 2 > the distant map 3 > the
-# level made ahead 4. With one client, MapWindow, the order is the order it asks in: each owner gets what those before
-# it left. take()'s `priority` (the plan's interface) is not used yet: nothing is held back for an owner of a
-# higher priority that has not asked yet. That waits for a second client (the land), whose place in a frame is not
-# known: an owner's floor per mode is the likely form. (A reserve guessed from who took the frame before, as first
-# written, never applied with one client and held time back a frame after an owner had finished.)
-#
-# Indivisible work: a room, a lid or a space is built whole once started, so a frame can end over its cap by one
-# piece. Work that goes on whatever the budget says -- the body's room, one room a frame while rooms wait -- is
-# spent() with `forced` for what it ran past what take() gave it; it counts against the cap (what comes after it gets
-# less), but a frame over its cap only by forced work is not "over" (see the log). Clients keep their own estimate of
-# what a piece costs and start one only when take() is at least that.
-#
-# The long-frame log. A long frame is written as one JSON line to `log_path` (user://logs/frames.jsonl; a test's own
-# user:// under run.sh): {"time", "frame", "mode", "work_ms", "frame_ms", "cap_ms", "owners_ms", "over",
-# "owners": {owner: usec}, "forced": {owner: usec}}. Long is either of:
-#   - work over LONG_FRAME_USEC: the frame's process step, from process_frame to RenderingServer's frame_pre_draw
-#     (every node's _process, the window's streaming in it); measured only where the frame is drawn and watched, so
-#     -1 in "work_ms" headless;
-#   - the whole frame (process_frame to the next one: input, physics, work, drawing and any pacing sleep) over
-#     long_frame_usec(): LONG_FRAME_USEC, or the frame paced to Engine.max_fps plus LONG_FRAME_SLACK_USEC where that
-#     is more. A frame paced to a frame-rate cap (30 a second on the iGPUs, renderer_choice.gd) lasts 33 ms, mostly
-#     asleep, and is not a hitch: at 30 fps a frame is long past 41 ms, or past 25 ms of work.
-# Frames the budget did not see (a gap of more than one frame) are not measured. Lines are kept in memory and written
-# at most every FLUSH_USEC, on a thread of its own (flush_in_background(): the disk can hold a write for seconds), and
-# at flush(), which the owner calls as it leaves the tree (a RefCounted's script cannot
-# run in its own PREDELETE), never more than LINES_PER_SECOND a second (the rest counted in the next line's
-# "dropped"); the file is renamed to frames.1.jsonl once it passes LOG_LIMIT_BYTES, so it and its one predecessor are
-# all that is kept. The perf probe, run as a tool, writes the game's user://.
-#
-# Attribution (2026-10-02; the ThinkPad's frames of 12-40 s with 0.3 s of owners, archive: tasks/igpu-rerun/TASK.md (git tag docs-archive-2026-10-21)). The
-# budget's owners are the window's streaming alone, so a long frame whose time went elsewhere on the main thread named
-# nothing. Three more things are now kept for the frame and written with a long one:
-#   - scopes: open(owner) ... close() round a piece of main-thread work that is not the window's budgeted streaming
-#     (the session's messages, a step, Discovery's refresh, a layout taken up, the surround, the land, the crowd, a
-#     save, the cache's evictions ...). A scope's time is its own: what a scope opened inside it, or a spent() inside
-#     it, took is taken off, so the owners of a frame add up to at most the frame. It is "noted", not budgeted: it
-#     does not count against the cap. close_spent() closes a scope as budgeted work instead (the body's room).
-#     Whoever has no budget at hand uses the static begin()/end(), which go to the budget shared (share(): the
-#     window's, kept as Engine's meta while it is in the tree); nothing where none is. A scope never spans a frame:
-#     what is left open when the frame rolls is closed there and counted ("unclosed" in the line).
-#   - phases: FrameMarks' two nodes, the first and the last to process in the tree, mark where the nodes' _process
-#     begins and ends, so the frame's work splits into "before" (process_frame's handlers, the calls deferred since
-#     the last frame), "nodes" (every node's _process) and "after" (the calls deferred in this frame, timers, tweens,
-#     and the nodes freed: queue_free() is paid there). What no scope claimed of each is "<phase>.other".
-#   - counts: the nodes and the static memory the frame gained or lost ("nodes", "mem_mb"), from Performance: a frame
-#     that freed thousands of rooms, or gave gigabytes back, says so.
-#   - the main thread's own clock (Linux: /proc/thread-self/schedstat, read once a frame): how much of the frame it
-#     ran ("ran_ms"), how much it stood ready with no processor to run on ("queued_ms": the machine was busy), and
-#     the rest ("blocked_ms"): asleep, waiting for something -- a lock another thread holds, the graphics driver
-#     making a shader's programs, a file, the display. A frame of seconds that ran for milliseconds was not the
-#     scripts' work, whatever owner it stood in: the frames of 2026-10-01 were of that kind (TASK.md). The whole
-#     frame's blocked time holds the wait for the display and a frame-rate cap's sleep, so the clock is read again
-#     as the work ends: "work_ran_ms" and "work_blocked_ms" are the process step's own.
-#   - waits (2026-10-11; frames of 2-11 s in before.other that ran 10-30 ms, nothing built, the window at rest): what
-#     the main thread was blocked on, by the kernel's name for the wait, read from a thread of its own while a frame
-#     runs past 15 ms (MainThreadWaits.AFTER_USEC): "waits_ms" in the line, and the longest one in words in the
-#     printed line ("waiting longest on drm_syncobj_array_wait_timeout (the GPU), 11500 ms"). Linux only, watched.
-#   - held (PERF.50): how long the frame held the main thread (held_usec(): the process step whole and the drawing's
-#     own CPU), in every frame: "held_ms" in a long frame's line; a frame is long when it held past LONG_FRAME_USEC
-#     too; and once a minute a line of HeldMeter's ({"minute": true, ...}: the median, p99, worst, and the frames
-#     held past 15, 33 and 100 ms).
-#   The three below are the frame's detail, gathered only with INDEMMA_FRAME_DETAIL=1 (`detail`; a perf run's switch,
-#   off in play, where they would cost /proc reads and strings in every frame):
-#   - pieces (2026-10-23; long frames of kit.load, room.ground, fill with no word of which room or model): a scope may
-#     name what it works on (begin(owner, what): a room's id, a model's path), and the line keeps each owner's count
-#     of pieces and the named one that took the most of it, its own time summed ("pieces": {owner: {"n", "what",
-#     "ms"}}); an owner none of whose pieces is named is left out.
-#   - loads' clocks: the scopes of CLOCKED owners (a file loaded on the main thread) read the thread's clock and its
-#     disk reads (/proc/thread-self/io: read_bytes, what the disk itself gave, not the page cache) as they open and
-#     close, so the line tells a load's work from its wait ("clocked": {owner: {"ms", "ran_ms", "blocked_ms",
-#     "disk_mb"}}): a load that ran most of its time was the engine decoding, not the disk.
-#   - the frame's disk and pipelines: the main thread's disk reads in the frame ("disk_mb", and "read_mb" with the
-#     page cache's), and the pipelines the renderer compiled in it, by kind ("pipelines": PIPELINE_MONITORS; 0 on
-#     Compatibility and headless): a frame whose drawing waited on the GPU while pipelines were made was a shader's.
-#     With detail on, "gpu" too: the root viewport's measured GPU and CPU render time (a frame or two behind) and the
-#     frame's draw calls and primitives.
-# The line's "top" is the frame's largest owners in milliseconds, the phases' remainders and the time after the work
-# ("draw": the renderer, the wait for the display, the next frame's input and physics) among them. A frame over
-# TOLD_USEC is also printed, once a second at most, so the game's own log names it.
-
 enum Mode { REST, FILLING, STEP }
 
-## The cap of a frame by mode (REST, FILLING, STEP), in microseconds.
-const CAP_USEC: PackedInt32Array = [6000, 12000, 3000]
+const SLICE_FLOOR_USEC: int = 2000
+const SLICE_CAP_USEC: int = 12000
+const BASE_WEIGHT: int = 8
 const LONG_FRAME_USEC: int = 25000
 const LONG_FRAME_SLACK_USEC: int = 8000
 const FLUSH_USEC: int = 2000000
 const LINES_PER_SECOND: int = 8
 const LOG_LIMIT_BYTES: int = 1 << 20
 const MODE_NAMES: PackedStringArray = ["rest", "filling", "step"]
-## The name of Engine's meta the budget shared is kept under (share()).
 const SHARED: StringName = &"MumeFrameBudget"
-## How many owners a long frame's "top" names, and the frame printed besides being written.
 const TOP_OWNERS: int = 6
 const TOLD_USEC: int = 250000
-## The switch of the frame's detail (the header): "1" gathers the pieces, the loads' clocks, the disk and pipelines.
 const DETAIL_ENV: String = "INDEMMA_FRAME_DETAIL"
-## The owners whose scopes are clocked (the header's "loads' clocks"): a file loaded on the main thread.
 const CLOCKED: Array[StringName] = [&"kit.load"]
-## The main thread's reads, by the kernel (Linux): "rchar" every byte read, "read_bytes" those the disk gave.
 const IO_PATH: String = "/proc/thread-self/io"
-## The engine's monitors of the pipelines a RenderingDevice renderer compiled, by what asked for them (as
-## MapLighting.PIPELINE_MONITORS), and their names in the line.
 const PIPELINE_MONITORS: Array[Performance.Monitor] = [Performance.PIPELINE_COMPILATIONS_CANVAS,
 	Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE,
 	Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
 const PIPELINE_NAMES: PackedStringArray = ["canvas", "mesh", "surface", "draw", "specialization"]
 
-## Whether the frame's detail is gathered (DETAIL_ENV, read once as the budget is made; a test may set it before
-## the first scope). Off, a scope keeps no name and no frame reads /proc or the pipelines.
 var detail: bool = OS.get_environment(DETAIL_ENV) == "1"
-## Where long frames are written; "" writes none.
 var log_path: String = "user://logs/frames.jsonl"
 var log_limit_bytes: int = LOG_LIMIT_BYTES
 
 var mode: Mode = Mode.REST
+var target_held_usec: int = SLICE_CAP_USEC
+var base_held_usec: int = 0
+var _slice: int = SLICE_CAP_USEC
 var _frame: int = -1
 var _frame_started: int = 0
 var _spent: Dictionary[StringName, int] = {}
 var ran: Dictionary[StringName, int] = {}
 var _forced: Dictionary[StringName, int] = {}
 var _total: int = 0
-## The tree watched (watch()), and when the frame `_drawn_frame` reached its drawing (frame_pre_draw).
 var _tree: SceneTree = null
 var _drawn_at: int = 0
 var _drawn_frame: int = -1
 var _lines: PackedStringArray = []
-## The thread writing lines to the log (flush_in_background()), or null.
 var _writer: Thread = null
 var _flushed_at: int = 0
 var _second: int = 0
 var _second_lines: int = 0
 var _dropped: int = 0
-## The last frame closed, with its measured times: for tests and the probe.
 var last_frame: Dictionary = {}
-## How long the frames held the main thread, a minute at a time (HeldMeter; PERF.50 (c)): every frame closed is added,
-## and the minute's line goes to the log among the long frames.
 var meter: HeldMeter = HeldMeter.new()
 var delays: DelayMeter = DelayMeter.new()
-## Whether the root viewport's GPU time is measured (watch(): not headless).
 var _gpu_measured: bool = false
-## Noted work (scopes), by owner, in microseconds: attributed, not budgeted.
 var _noted: Dictionary[StringName, int] = {}
-## The scopes open, innermost last: each one's owner, when it was opened and what was attributed inside it since.
 var _scopes: Array[StringName] = []
 var _scope_started: PackedInt64Array = []
 var _scope_inside: PackedInt64Array = []
-## What counted against the cap inside each scope open (spent(), a scope closed as spent).
 var _scope_capped: PackedInt64Array = []
-## What each scope open names (open()'s `what`), and, for a CLOCKED owner's, the thread's clock and disk reads as it
-## opened ([ran ns, queued ns, read_bytes]; empty for the others).
 var _scope_what: PackedStringArray = []
 var _scope_clock: Array[PackedInt64Array] = []
-## This frame's pieces by owner: {what: own usec} and the count (the header's "pieces").
 var _pieces: Dictionary[StringName, Dictionary] = {}
 var _piece_counts: Dictionary[StringName, int] = {}
-## This frame's CLOCKED scopes by owner: [usec, ran usec, queued usec, disk bytes], each scope's whole time.
 var _clocked: Dictionary[StringName, PackedInt64Array] = {}
-## Where the thread's reads are read ("" once it failed), and its reads [read_bytes, rchar] and the pipelines compiled
-## (by PIPELINE_MONITORS) when the frame began.
 var _io_path: String = IO_PATH
 var _disk_at_start: PackedInt64Array = [-1, -1]
 var _pipelines_at_start: PackedInt64Array = []
-## What counts against the frame's cap, and how much of it was forced: spent(), and the whole time of a scope
-## closed as spent (close_spent()), the scopes noted inside it included -- the body's room took the step's frame
-## whatever its parts are called.
 var _cap_used: int = 0
 var _cap_forced: int = 0
-## close() calls that named another owner than the scope they closed.
 var _mismatched: int = 0
-## Everything attributed in this frame so far, spent or noted, each piece's own time: read by a caller that times a
-## stretch itself (MapWindow.charge_split()) to leave out what scopes inside the stretch already took.
 var attributed: int = 0
 var charged: int = 0
-## Scopes the frame's roll found open (a close() missing): counted, closed there.
 var _unclosed: int = 0
-## When the nodes' _process began and ended in this frame (FrameMarks), 0 where not marked.
 var _nodes_began: int = 0
 var _nodes_ended: int = 0
-## What was attributed before the nodes began and by the time they ended, for the phases' remainders.
 var _attributed_before: int = 0
 var _attributed_nodes: int = 0
-## The node count and the static memory when the frame began.
 var _nodes_at_start: int = 0
 var _memory_at_start: int = 0
 var _told_second: int = -1
-## The main thread's clock: where it is read (SCHEDSTAT, "" where there is none), and its run and queued times in
-## nanoseconds when the frame began.
 const SCHEDSTAT: String = "/proc/thread-self/schedstat"
 var _clock_path: String = SCHEDSTAT
 var _ran_at_start: int = -1
 var _queued_at_start: int = 0
 var _ran_at_draw: int = -1
 var _queued_at_draw: int = 0
-## What the main thread waited on in the frame under way, by the kernel's name for the wait (MainThreadWaits; watched on
-## Linux only), and the waits of the frame being closed.
 var main_waits: MainThreadWaits = MainThreadWaits.new()
 var _frame_waits: Dictionary = {}
-## Long frames written since the start, and the longest: for the tests and the probes.
 var long_frames: int = 0
 var longest_usec: int = 0
 
@@ -263,14 +128,10 @@ func _on_post_draw() -> void:
 func _on_pre_draw() -> void:
 	_drawn_at = Time.get_ticks_usec()
 	_drawn_frame = Engine.get_process_frames()
-	# The thread's clock at the end of the work, so that a long frame tells its work's share of it apart from the
-	# drawing's and the wait for the display.
 	var clock: PackedInt64Array = thread_clock()
 	_ran_at_draw = clock[0]
 	_queued_at_draw = clock[1]
 
-## Registers this budget as the one begin()/end() go to, where none is (the first window in the tree). Kept as Engine's
-## meta, which holds a reference: no static state, and a RefCounted may not be an Engine singleton.
 func share() -> void:
 	if not Engine.has_meta(SHARED):
 		Engine.set_meta(SHARED, self)
@@ -279,17 +140,14 @@ func unshare() -> void:
 	if Engine.has_meta(SHARED) and Engine.get_meta(SHARED) == self:
 		Engine.remove_meta(SHARED)
 
-## The budget shared, or null.
 static func shared() -> FrameBudget:
 	if not Engine.has_meta(SHARED):
 		return null
 	var budget: FrameBudget = Engine.get_meta(SHARED)
 	return budget
 
-## Opens a scope on the budget shared; nothing where there is none. Every begin() has its end().
-## The main thread only: the scopes are its own (a worker's call does nothing).
 static func begin(owner: StringName, what: String = "") -> void:
-	Prof.begin(owner, what)   # a Tracy zone per scope when profiling (src/shared/core/prof.gd); else one check
+	Prof.begin(owner, what)
 	if Threads.main() and Engine.has_meta(SHARED):
 		var budget: FrameBudget = Engine.get_meta(SHARED)
 		budget.open(owner, what)
@@ -300,7 +158,6 @@ static func end(owner: StringName = &"") -> void:
 		var budget: FrameBudget = Engine.get_meta(SHARED)
 		budget.close(owner)
 
-## Opens a scope: main-thread work of `owner` from here to close() (the header), on `what` where it names it.
 func open(owner: StringName, what: String = "") -> void:
 	roll()
 	_scopes.append(owner)
@@ -315,8 +172,6 @@ func open(owner: StringName, what: String = "") -> void:
 	_scope_inside.append(0)
 	_scope_capped.append(0)
 
-## Closes the innermost scope and notes its own time to its owner. Returns that time. `owner`, where given, is the
-## scope meant: another one open in its place is counted ("mismatched" in the line) and closed all the same.
 func close(owner: StringName = &"") -> int:
 	if owner != &"" and not _scopes.is_empty() and _scopes[_scopes.size() - 1] != owner:
 		_mismatched += 1
@@ -333,8 +188,6 @@ func close(owner: StringName = &"") -> int:
 		count_piece(closed, _closed_what, own)
 	return own
 
-## Closes the innermost scope as budgeted work of its owner (spent()), `forced` as there. Returns its own time. Its
-## whole time counts against the frame's cap, the scopes noted inside it too.
 func close_spent(forced: bool = false) -> int:
 	var own: int = _close(true)
 	if own < 0:
@@ -359,11 +212,8 @@ func close_spent(forced: bool = false) -> int:
 
 var _closed_owner: StringName = &""
 var _closed_what: String = ""
-## Of the scope last closed, the time that had not counted against the cap yet.
 var _closed_uncapped: int = 0
 
-## Pops the innermost scope: its own time (what was attributed inside it taken off), -1 where none is open; the
-## scope round it is told of the whole of it, and of what of it counts against the cap (all of it where `capped`).
 func _close(capped: bool) -> int:
 	var at: int = _scopes.size() - 1
 	if at < 0:
@@ -388,7 +238,6 @@ func _close(capped: bool) -> int:
 		_scope_capped[at - 1] += maxi(elapsed, counted) if capped else counted
 	return own
 
-## Counts a piece of `owner`'s work on `what`, `usec` of its own (the header's "pieces").
 func count_piece(owner: StringName, what: String, usec: int) -> void:
 	var pieces_so_far: int = _piece_counts.get(owner, 0)
 	_piece_counts[owner] = pieces_so_far + 1
@@ -399,8 +248,6 @@ func count_piece(owner: StringName, what: String, usec: int) -> void:
 	var by_what: Dictionary = _pieces[owner]
 	by_what[what] = TypedRead.int_val(by_what.get(what, 0)) + usec
 
-## Adds a CLOCKED scope's whole time, `elapsed`, to its owner's, with what the thread ran and was queued and the disk
-## gave since `at_open` ([ran ns, queued ns, read_bytes]).
 func clock_scope(owner: StringName, at_open: PackedInt64Array, elapsed: int) -> void:
 	var sums: PackedInt64Array = _clocked.get(owner, PackedInt64Array([0, 0, 0, 0]))
 	sums[0] += elapsed
@@ -414,7 +261,6 @@ func clock_scope(owner: StringName, at_open: PackedInt64Array, elapsed: int) -> 
 		sums[3] += maxi(0, disk_reads()[0] - at_open[2])
 	_clocked[owner] = sums
 
-## Notes `usec` of main-thread work to `owner` without a scope (a time the caller measured itself).
 func note(owner: StringName, usec: int) -> void:
 	roll()
 	usec = maxi(0, usec)
@@ -426,7 +272,6 @@ func note(owner: StringName, usec: int) -> void:
 	if not _scopes.is_empty():
 		_scope_inside[_scopes.size() - 1] += usec
 
-## The nodes' _process begins (FrameMarks' first node) and ends (its last).
 func mark_nodes_begin() -> void:
 	roll()
 	_nodes_began = Time.get_ticks_usec()
@@ -436,21 +281,35 @@ func mark_nodes_end() -> void:
 	_nodes_ended = Time.get_ticks_usec()
 	_attributed_nodes = attributed
 
-## This frame's noted work so far: owner -> microseconds.
 func noted() -> Dictionary:
 	return _noted.duplicate()
 
-## Starts (or goes on with) this frame, with the cap of `frame_mode`.
 func begin_frame(frame_mode: Mode) -> void:
 	roll()
 	mode = frame_mode
 
-## How many microseconds an owner may spend now: what is left of the frame's cap. 0 means none.
-func take(_owner: StringName, _priority: int) -> int:
+func take(_owner: StringName, _priority: int = 0) -> int:
 	roll()
-	return maxi(0, CAP_USEC[mode] - _cap_used)
+	return maxi(0, _slice - _cap_used)
 
-## Charges `usec` to `owner` in this frame; `forced` for work that ran past what take() gave (see the header).
+func stream_slice() -> int:
+	return clampi(target_held_usec - base_held_usec, SLICE_FLOOR_USEC, SLICE_CAP_USEC)
+
+func note_base(held: int, streamed: int) -> void:
+	if held < 0:
+		return
+	@warning_ignore("integer_division")
+	base_held_usec += (maxi(0, held - streamed) - base_held_usec) / BASE_WEIGHT
+
+static func left_now(owner: StringName) -> int:
+	var budget: FrameBudget = shared()
+	return budget.take(owner) if budget != null else SLICE_CAP_USEC
+
+static func charge(owner: StringName, usec: int) -> void:
+	var budget: FrameBudget = shared()
+	if budget != null:
+		budget.spent(owner, usec)
+
 func spent(owner: StringName, usec: int, forced: bool = false) -> void:
 	roll()
 	usec = maxi(0, usec)
@@ -495,32 +354,28 @@ func stretch(owner: StringName, own: int, capped: int, left: int) -> void:
 		_scope_inside[_scopes.size() - 1] += own
 		_scope_capped[_scopes.size() - 1] += capped
 
-## This frame so far: owner -> microseconds spent.
 func report() -> Dictionary:
 	return _spent.duplicate()
 
-## The frame's cap, by its mode.
 func cap() -> int:
-	return CAP_USEC[mode]
+	return _slice
 
-## Closes the frame before where Engine has gone on to another.
 func roll() -> void:
 	var frame: int = Engine.get_process_frames()
 	if frame == _frame:
 		return
 	var now: int = Time.get_ticks_usec()
-	# A scope left open (a close() missing) ends with its frame: counted, and told in the line.
 	_unclosed = _scopes.size()
 	while not _scopes.is_empty():
 		close()
 	_frame_waits = main_waits.take(now) if main_waits.watching() else {}
-	# The thread's clock as this frame ends is the next one's start: one read for both.
 	var clock: PackedInt64Array = thread_clock()
 	if _frame >= 0 and frame == _frame + 1:
 		var work: int = _drawn_at - _frame_started if _drawn_frame == _frame and _drawn_at >= _frame_started else -1
 		close_frame(now - _frame_started, work, clock)
 	_frame = frame
 	_frame_started = now
+	_slice = stream_slice()
 	_spent = {}
 	_forced = {}
 	_total = 0
@@ -545,8 +400,6 @@ func roll() -> void:
 	_ran_at_start = clock[0]
 	_queued_at_start = clock[1]
 
-## The calling thread's run time and its time ready but not running, in nanoseconds since it began: [-1, 0] where the
-## system does not tell (not Linux), after which it is not asked again.
 func thread_clock() -> PackedInt64Array:
 	if not _clock_path.is_empty():
 		var file := FileAccess.open(_clock_path, FileAccess.READ)
@@ -557,14 +410,11 @@ func thread_clock() -> PackedInt64Array:
 		_clock_path = ""
 	return [-1, 0]
 
-## The calling thread's reads since it began: [read_bytes (what the disk gave), rchar (every byte, the page cache's
-## too)], [-1, -1] where the system does not tell (not Linux), after which it is not asked again.
 func disk_reads() -> PackedInt64Array:
 	if not _io_path.is_empty():
 		var file := FileAccess.open(_io_path, FileAccess.READ)
 		if file != null:
 			var found: PackedInt64Array = [-1, -1]
-			# Line by line: a /proc file's length is 0, so get_as_text() reads nothing.
 			while not file.eof_reached():
 				var line: String = file.get_line()
 				if line.is_empty():
@@ -578,19 +428,14 @@ func disk_reads() -> PackedInt64Array:
 		_io_path = ""
 	return [-1, -1]
 
-## The pipelines the renderer has compiled since the program began, by PIPELINE_MONITORS (they only grow).
 static func pipelines() -> PackedInt64Array:
 	var counts := PackedInt64Array()
 	for monitor: Performance.Monitor in PIPELINE_MONITORS:
 		counts.append(int(Performance.get_monitor(monitor)))
 	return counts
 
-## Closes the frame being counted as having lasted `frame_usec`, `work_usec` of it its process step (-1: not
-## measured), the thread's clock read as it ended `end_clock` (thread_clock(); [] where not read), and logs it where it
-## was long. roll() calls it; a test may, to close a frame of known lengths, with the clock as the drawing began
-## (`ran_at_draw`, ns; by default what frame_pre_draw read in this frame).
 func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Array = [], ran_at_draw: int = -2) -> void:
-	var cap_usec: int = CAP_USEC[mode]
+	var cap_usec: int = _slice
 	var over: bool = _cap_used - _cap_forced > cap_usec
 	last_frame = {"frame": _frame, "mode": MODE_NAMES[mode], "frame_usec": frame_usec, "work_usec": work_usec,
 		"cap_usec": cap_usec, "owners_usec": _total, "over": over, "owners": _spent.duplicate(),
@@ -601,6 +446,7 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	var draw_clock: int = _ran_at_draw if ran_at_draw == -2 else ran_at_draw
 	var held: int = held_usec(work_usec, draw_clock if work_usec >= 0 else -1, end_clock[0] if end_clock.size() > 0 else -1)
 	last_frame["held_usec"] = held
+	note_base(held, _cap_used)
 	var gpu: int = gpu_usec()
 	last_frame["gpu_usec"] = gpu
 	var closed_at: int = Time.get_ticks_usec()
@@ -609,11 +455,12 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 		var minute: Dictionary = meter.take(closed_at)
 		minute["time"] = Time.get_datetime_string_from_system(true)
 		minute.merge(delays.summary())
+		minute["stream_slice_ms"] = _slice / 1000.0
+		minute["base_held_ms"] = base_held_usec / 1000.0
 		_lines.append(JSON.stringify(minute))
 		var slow: String = delays.warning()
 		if not slow.is_empty():
 			print(slow)
-	# The thread's own clock is read as the next frame rolls (roll() calls this first): this frame's share of it.
 	if _ran_at_start >= 0 and (work_usec > LONG_FRAME_USEC or frame_usec > long_frame_usec()):
 		var clock: PackedInt64Array = end_clock if end_clock.size() >= 2 else thread_clock()
 		if clock[0] >= 0:
@@ -624,8 +471,6 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 			last_frame["ran_usec"] = ran
 			last_frame["queued_usec"] = queued
 			last_frame["blocked_usec"] = maxi(0, frame_usec - ran - queued)
-			# The work's own share, where it was measured: what the main thread ran of the process step, and what it
-			# slept through there -- the drawing, the wait for the display and a frame-rate cap's sleep left out.
 			if work_usec >= 0 and _ran_at_draw >= _ran_at_start:
 				@warning_ignore("integer_division")
 				var work_ran: int = (_ran_at_draw - _ran_at_start) / 1000
@@ -645,16 +490,11 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	if not _lines.is_empty() and Time.get_ticks_usec() - _flushed_at >= FLUSH_USEC:
 		flush_in_background()
 
-## The root viewport's GPU time of the last frame it drew (a frame or two behind), usec; -1 where it is not measured.
 func gpu_usec() -> int:
 	if not _gpu_measured or _tree == null or not is_instance_valid(_tree) or _tree.root == null:
 		return -1
 	return int(RenderingServer.viewport_get_measured_render_time_gpu(_tree.root.get_viewport_rid()) * 1000.0)
 
-## How long a frame held the main thread (PERF.50, HeldMeter): its process step `work_usec` whole, and what the thread
-## ran between the drawing's start and the frame's end (its clock in ns at `ran_at_draw` and `ran_at_end`): the
-## renderer's CPU and a shader compiled there, not its waits for the GPU or the display. -1 where the work was not
-## measured (headless, the drawing not seen); the work alone where the clock is not told.
 static func held_usec(work_usec: int, ran_at_draw: int, ran_at_end: int) -> int:
 	if work_usec < 0:
 		return -1
@@ -663,8 +503,6 @@ static func held_usec(work_usec: int, ran_at_draw: int, ran_at_end: int) -> int:
 	@warning_ignore("integer_division")
 	return work_usec + (ran_at_end - ran_at_draw) / 1000
 
-## Adds to last_frame what a long frame tells besides its owners (the header): "pieces", "clocked", "disk" ([read_bytes,
-## rchar] in the frame) and "pipelines" (compiled in it, by kind, where any were).
 func frame_details() -> void:
 	var pieces: Dictionary = {}
 	for owner: StringName in _pieces:
@@ -693,8 +531,6 @@ func frame_details() -> void:
 			if now[k] > _pipelines_at_start[k]:
 				compiled[PIPELINE_NAMES[k]] = now[k] - _pipelines_at_start[k]
 	last_frame["pipelines"] = compiled
-	# What the renderer last drew: the root viewport's GPU time (a frame or two behind) and the frame's draws and
-	# primitives, so a long frame's drawing can be told GPU-bound or not.
 	if _tree != null and is_instance_valid(_tree) and _tree.root != null:
 		var root_rid: RID = _tree.root.get_viewport_rid()
 		last_frame["gpu"] = {"gpu_ms": snappedf(RenderingServer.viewport_get_measured_render_time_gpu(root_rid), 0.01),
@@ -702,10 +538,6 @@ func frame_details() -> void:
 			"draws": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 			"prims": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)}
 
-## The frame's phases in microseconds (the header): {"before", "nodes", "after"} where FrameMarks marked the frame,
-## each with what no owner claimed of it ("before.other", "nodes.other", "after.other"); {"other"} for the work no
-## owner claimed where it did not; and "draw", the frame past its work, where the work was measured. Headless the
-## work's end is not known: "after" then runs to the frame's end.
 func phases(frame_usec: int, work_usec: int) -> Dictionary:
 	var result: Dictionary = {}
 	var work: int = work_usec if work_usec >= 0 else frame_usec
@@ -725,8 +557,6 @@ func phases(frame_usec: int, work_usec: int) -> Dictionary:
 		result["draw"] = maxi(0, frame_usec - work_usec)
 	return result
 
-## The frame's largest owners, [[name, milliseconds], ...], at most TOP_OWNERS: the budgeted and the noted owners, what
-## no owner claimed of each phase, and the time after the work.
 func top_owners(frame_phases: Dictionary) -> Array:
 	var all: Array = []
 	for owner: StringName in _spent:
@@ -742,8 +572,6 @@ func top_owners(frame_phases: Dictionary) -> Array:
 		top.append([entry[0], snappedf(TypedRead.int_val(entry[1]) / 1000.0, 0.01)])
 	return top
 
-## The threshold of a long frame by its whole time: LONG_FRAME_USEC, or the frame paced to Engine.max_fps plus the
-## slack where that is more.
 func long_frame_usec() -> int:
 	if Engine.max_fps <= 0:
 		return LONG_FRAME_USEC
@@ -829,8 +657,6 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		_dropped = 0
 	long_frames += 1
 	longest_usec = maxi(longest_usec, frame_usec)
-	# The game's own log names a frame the player felt, once a second at most.
-	# By its work where that was measured; headless by its whole time; a window not drawn (a frame a second) not at all.
 	var felt: int = work_usec if work_usec >= 0 else (frame_usec if DisplayServer.get_name() == "headless" else 0)
 	if felt >= TOLD_USEC and second != _told_second:
 		_told_second = second
@@ -848,8 +674,6 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 			TypedRead.int_val(last_frame.get("memory", 0)) / 1048576.0, clock_words, detail_words(line)])
 	_lines.append(JSON.stringify(line))
 
-## A frame's top owners as words: "step 11912 ms, nodes.other 204 ms", with the piece that took the most of an owner of
-## more than one, or of one that names it (`pieces`, the line's): "kit.load 284 ms (3, most res://a.glb 210 ms)".
 static func told(top: Array, pieces: Dictionary = {}) -> String:
 	var parts: PackedStringArray = []
 	for entry: Array in top:
@@ -862,8 +686,6 @@ static func told(top: Array, pieces: Dictionary = {}) -> String:
 		parts.append(words)
 	return ", ".join(parts) if not parts.is_empty() else "no owner"
 
-## The printed words for a long line's loads' clocks, disk and pipelines: "; kit.load ran 250 ms, blocked 20 ms, 3.2 MB
-## from the disk; the disk 3.4 MB (5.0 MB read); pipelines compiled 12 (surface 10, draw 2)", "" where there is none.
 static func detail_words(line: Dictionary) -> String:
 	var words: String = ""
 	var clocked: Dictionary = line.get("clocked", {})
@@ -883,8 +705,6 @@ static func detail_words(line: Dictionary) -> String:
 		words += "; pipelines compiled %d (%s)" % [total, ", ".join(kinds)]
 	return words
 
-## Writes the lines kept to the log now, on the calling thread, after the write under way on the writer's thread: for
-## the owner leaving the tree and the tests.
 func flush() -> void:
 	_flushed_at = Time.get_ticks_usec()
 	finish_writing()
@@ -892,12 +712,6 @@ func flush() -> void:
 		write_lines(log_path, older_path(), log_limit_bytes, _lines)
 	_lines.clear()
 
-## Writes the lines kept on a thread of its own, so that the frame does not wait for the disk: an append to a file on
-## ext4 waits for the journal's commit when one is under way, and with the disk busy (the game's own saves of some
-## megabytes, other programs' builds and tests) that held the main thread 0.6-11.5 s, in "before.other", since
-## roll() writes here at a frame's start (2026-10-11). One write at a time: while one is under way the lines wait.
-## Only a budget watched writes so, since its owner flushes (and so ends the thread) as it leaves the tree; one not
-## watched (a window never in the tree, a tool) writes at once, as before.
 func flush_in_background() -> void:
 	if _tree == null:
 		flush()
@@ -914,14 +728,11 @@ func flush_in_background() -> void:
 	_writer.start(write_lines.bind(log_path, older_path(), log_limit_bytes, _lines.duplicate()))
 	_lines.clear()
 
-## Waits for the write under way on the writer's thread, if there is one.
 func finish_writing() -> void:
 	if _writer != null:
 		_writer.wait_to_finish()
 		_writer = null
 
-## Appends `lines` to the log at `path`, renaming it to `older` first where it has grown past `limit` bytes. Touches
-## nothing of a budget's own, so that it can run on a thread of its own.
 static func write_lines(path: String, older: String, limit: int, lines: PackedStringArray) -> void:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	if FileAccess.file_exists(path):
@@ -941,6 +752,5 @@ static func write_lines(path: String, older: String, limit: int, lines: PackedSt
 		file.store_line(line)
 	file.close()
 
-## The log's one predecessor: frames.jsonl -> frames.1.jsonl.
 func older_path() -> String:
 	return log_path.get_basename() + ".1." + log_path.get_extension()
