@@ -100,8 +100,9 @@ from the shipped far levels alone.
   transparent target. A chunk not yet held shows the next coarser level.
 - Mobile keeps LandBake as it was (its 3D target is 10 bits a channel; the user saw the pictures and accepted the
   difference) and reads marsh and mountain from the maps (`LAND_SHARES_FROM_MAPS`); Forward+ reads them from the levels.
-- The reads of the placer and the producer are held to 16 texture inputs by `tools/shader_inputs.py`: placer 16 on
-  Forward+, 18 on Mobile, 13 on Compatibility; producer 18, 18 and 16.
+- The reads of the placer and the producer are held to 16 texture inputs by `tools/shader_inputs.py`: placer 15 on
+  Forward+, 16 on Mobile, 13 on Compatibility; producer 16, 16 and 15. Country, owned cells and regions' rock reach the
+  producer as one array, `world_land`; no ceiling above 16 remains.
 - `changed()` queues every chunk of the near levels again, the old texels shown until then. No mipmaps: the shader picks
   the level by the pixel's size.
 - The variants are compiled before anything is baked (`warm_step()`, no time cap, FIX.573), and the start's warm-up

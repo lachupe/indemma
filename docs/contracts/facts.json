@@ -6361,7 +6361,7 @@
     "tests/drawn_ground_smoke.gd"
    ],
    "drawn_check": "tests/drawn_ground_smoke.gd (map tier: every land cell under a plate and every claimed footprint cell of a frame with a land, in both shell states (every shell standing; the body under each): no point cut by land_inputs.bin's owned cells and plate cuts / InstanceSurround.claimed_cut() with nothing drawn there, a plate counted only while its room is shown; frames 104 points before hunt/ground, 0 after)",
-   "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
+   "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s owned layer of world_land and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
   },
   {

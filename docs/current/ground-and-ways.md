@@ -133,8 +133,8 @@ itself (`GRID_FINE` quads, `FINEST` = 2 units apart, cut as `GroundHeight.triang
 `NEXT_SPACING` (8), each later ring twice the last; the coarsest covers the box. The shader raises each vertex to the
 surface and colours it by class, height and steepness. A mask of `MASK_TEXELS` (2) texels a cell marks the rectangles of
 level-0 rooms and footprints (`mark_rect()`); the land gives way only to rooms built in detail with a plate and draws
-the rest itself, including their roads (the roads and offsets layers of `room_fields`). `world_owned` tells the shader which cells are the
-land's own ground (`show_owned()`). It is visible on level 0 and the levels over it (`visible = active and level >= 0`),
+the rest itself, including their roads (the roads and offsets layers of `room_fields`). The owned layer of `world_land` (country, owned cells and regions' rock from `land_inputs.bin`, one array) tells the
+shader which cells are the land's own ground (`show_owned()`). It is visible on level 0 and the levels over it (`visible = active and level >= 0`),
 never underground or inside a local space. The cutaway leaves out land over the line of sight to the character in the
 orbit views. `LandPaint` hands the shader the bake's paint (`paint.bin`, `paint_classes.bin`, `paint_ways.bin`), cut into
 the same near window as the heights.
