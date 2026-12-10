@@ -179,17 +179,25 @@ func falls_and_gates(map: MapCatalogue) -> void:
 		"The looserocks door is hidden from 15257, with a cover the bake names: %s" % [way_row["faces"].get(hidden_face)])
 	if hidden_face.is_empty():
 		return
-	var found_now: bool = DiscoveryPolicy.of(map).way_found(map, BOULDERS, str(way_row["faces"][hidden_face]["dir"])) \
-		or DiscoveryPolicy.of(map).way_found(map, "15279", str(way_row["faces"]["b" if hidden_face == "a" else "a"]["dir"]))
-	var covers: Array[Node] = []
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	var was_enabled: bool = policy.enabled
+	for enabled: bool in [false, true]:
+		policy.enabled = enabled
+		var known: bool = policy.row_known(way_row)
+		var covers: Array[Node] = []
+		for holder: String in [BOULDERS, "15279"]:
+			for way: WayObject in WayObject.of_view(app.window.view_of(holder)):
+				if str(way.row.get("key", "")) == str(way_row["key"]):
+					way.refresh()
+					covers.append_array(way.find_children(WayObject.COVER_NODE, "Node3D", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()))
+		if known:
+			check(covers.is_empty(), "The looserocks door, known (discovery %s), stands no cover: %d" % ["on" if enabled else "off", covers.size()])
+		else:
+			check(covers.size() == 1, "The hidden looserocks door, unknown (discovery %s), stands one cover on 15257's face: %d" % ["on" if enabled else "off", covers.size()])
+	policy.enabled = was_enabled
 	for holder: String in [BOULDERS, "15279"]:
 		for way: WayObject in WayObject.of_view(app.window.view_of(holder)):
-			if str(way.row.get("key", "")) == str(way_row["key"]):
-				covers.append_array(way.find_children(WayObject.COVER_NODE, "Node3D", true, false))
-	if found_now:
-		check(covers.is_empty(), "The looserocks door, found, stands no cover: %d" % covers.size())
-	else:
-		check(covers.size() == 1, "The hidden looserocks door stands one cover on 15257's face: %d" % covers.size())
+			way.refresh()
 
 func ways(map: MapCatalogue) -> void:
 	var layout: MapLayout = map.layout
