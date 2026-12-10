@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bug-fixes"
 ---
 
 # FIX.1023 — A river's bank does not take the slope and shade of the floor across its side: both read 0 at 8556
@@ -51,11 +51,26 @@ Run terrain_smoke by name on the current bake (map tier); the quick gate of the 
 
 - Not proven. Reading only: the game's bank profile reads the baked edge grid, the test compares it with the bake rule TerrainFacts.grid_floor (rooms 8556, 8557, 8562); if so it is class C (two sources in one check). Nothing was run. Left: all of it.
 
+## Diagnosis (2026-12-10, the bug fixes session)
+
+A fault of the game, not a stale check. Probe on the shipped bake: 8556, 8557 and 8562 are grid floors (on grid, surfaced, an edge grid
+of ReliefMaths.GRID_SIZE), and GroundHeight.relief() gives them a 12-value flat relief, the stand-in the bake writes for every room
+with a land edge (GroundChoice.ground_shape(): TerrainFacts.flat_relief() when the relief is empty and the edge is not).
+MapTerrain.bank_profile() took its grid branch only for an EMPTY relief, a test written before the stand-in, so the branch never ran:
+the bank fell through to the relief branch over the flat stand-in and read 0 slope and 0 shade. The grid branch now asks only
+GroundHeight.room_on_grid(), the owner of "this room's ground is its edge grid". The other readers of relief() (soil skirt, room
+bands, bridge abutment) read relief and edge together through ReliefHeight.drawn_height(), where the stand-in is right.
+FIX.1058 (filed 2026-12-10 on fix/796-deck-water) is this ticket again; it closes as a duplicate.
+Un-parking terrain_smoke showed three more stale spots, all from rooms now building over frames: it read a room view right
+after reload_visuals() and after keypad moves, and it held a teleport's destination tile hidden before the room was built. The
+test now waits for the scene to settle (settle_scene(), the window's own drawn_whole()) and holds the rule: a BUILT room hides
+its distant tile (MapHorizon.sync_details()).
+
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: one look at the named rooms, then fix the cause or the check
-Blockers / unverified: the suspected cause is the triage's reading, not proven
+Updated: 2026-12-10
+Commit: see branch fix/1023-bank-grid
+Implemented: bank_profile's grid branch on room_on_grid(); terrain_smoke back in the map tier
+Validation: terrain_smoke -- --map on the shipped bake: ok, 438 checks (bank slope and shade green)
+Next action: land; look at 8556 from the bank in the game
+Blockers / unverified: the look at the named rooms
