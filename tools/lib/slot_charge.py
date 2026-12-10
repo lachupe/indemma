@@ -163,11 +163,12 @@ def main(argv: list[str]) -> int:
         folder, own, budget, reserve, default, meminfo = argv[2], *map(float, argv[3:7]), argv[7]
         slots = argv[8:]
         running = holders(folder, slots, default)
-        if not slots:
-            return 0
         why = admit(running, own, budget, reserve, available_gb(meminfo))
         print(why)
         return 1 if why else 0
+    if len(argv) == 3 and argv[1] == "sweep":
+        holders(argv[2], [], 0.0)
+        return 0
     if len(argv) == 5 and argv[1] == "charge":
         print(charge(load(argv[2]), argv[3], float(argv[4])))
         return 0

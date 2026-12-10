@@ -458,8 +458,12 @@ held=() why="" hot_from=-1 hot_said=0
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
 admit_charges() {
   local charges=("$dir"/charge.*)
-  (( $# )) || [[ -e "${charges[0]}" ]] || return 0
-  python3 -I "$(dirname "$0")/lib/slot_charge.py" admit "$dir" "$charge_gb" "${budget_gb:-0}" "$reserve_gb" "$godot_gb" "$meminfo" "$@"
+  if [[ -z "$budget_gb" ]] || (( exclusive || ! $# )); then
+    [[ -e "${charges[0]}" ]] || return 0
+    python3 -I "$(dirname "$0")/lib/slot_charge.py" sweep "$dir"
+    return
+  fi
+  python3 -I "$(dirname "$0")/lib/slot_charge.py" admit "$dir" "$charge_gb" "$budget_gb" "$reserve_gb" "$godot_gb" "$meminfo" "$@"
 }
 attempt() {
   local i fd lock busy=0 count=4 highest ok=1 first=1 room busy_slots=()
@@ -484,7 +488,6 @@ attempt() {
       why="package $pkg_name runs: $busy of $count_limit slots taken, $package_reserve kept for it"; ok=0
     fi
   fi
-  if (( exclusive )) || [[ -z "$budget_gb" ]]; then busy_slots=(); fi
   if (( ok )) && ! room="$(admit_charges "${busy_slots[@]}")"; then
     why="$what: $room"; ok=0; refused=1
   fi
