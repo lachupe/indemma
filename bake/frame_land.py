@@ -83,6 +83,7 @@ from bake.shared import common
 from bake.planes import face_kinds as fk
 from bake.cave_shell.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
 from bake.shared import grid
+from bake.side_pieces import frame_land_file
 from bake.water.water_verdict import is_deck_room
 from bake.water.water_bake import SHAPE_OVER
 
@@ -1166,16 +1167,7 @@ def encode(lands, shells=None, ways=None):
 
 def decode(data, shells=None):
     """(header, {frame id: Land}) of frame_land.bin's bytes; with `shells` (a dict), fills it with the header's shell planes {frame id: ShellPlane}."""
-    if data[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(data[1:])
-    else:
-        import zlib
-        raw = zlib.decompress(data[1:])
-    assert raw[:4] == b"FLND"
-    n = struct.unpack("<I", raw[4:8])[0]
-    head = json.loads(raw[8:8 + n].decode("utf-8"))
-    body = raw[8 + n:]
+    head, body = frame_land_file.split(data)
     lands = {}
     for fid, f in head["frames"].items():
         count, at = int(f["count"]), int(f["offset"])

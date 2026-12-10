@@ -7,7 +7,7 @@ import zlib
 
 import numpy as np
 
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.inputs import hand_layers
 from bake.inputs import regions
@@ -419,7 +419,7 @@ def valid_spot(spot):
 
 
 def world_rooms(layout, mm, keys, overlay):
-    from bake import ground_owners
+    from bake.ground_owners import ground_owners
     from bake.inputs import room_reading as rr
     frames, rects, places = (ground_owners.plain(layout.get(n, {})) for n in ("frames", "rects", "places"))
     realised, frame_of, local = rects.get("realised", {}), frames.get("frame_of", {}), places.get("local", {})
@@ -441,13 +441,13 @@ def world_rooms(layout, mm, keys, overlay):
 
 
 def plates_of(owners):
-    from bake import ground_owners
+    from bake.ground_owners import ground_owners
     return {rid: rect for rid, (frame, storey, rect) in owners.rooms.items()
             if frame == WORLD and storey == 0 and not ground_owners.land_draws(owners, rid)}
 
 
 def read_inputs(release, store, map_path):
-    from bake import ground_owners
+    from bake.ground_owners import ground_owners
     from bake.layout import baked_layout
     from bake.shared import world_io
     from bake.inputs import room_reading as rr
@@ -485,7 +485,7 @@ def run(release, store=None, map_path=None, say=print):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="python3 -m bake.land_inputs RELEASE: the land's inputs computed once in the bake: country, regions' rock, owned, palette")
+    parser = argparse.ArgumentParser(description="python3 -m bake.land_inputs.land_inputs RELEASE: the land's inputs computed once in the bake: country, regions' rock, owned, palette")
     parser.add_argument("release")
     parser.add_argument("--map", default=None)
     args = parser.parse_args(argv)

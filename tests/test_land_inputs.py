@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np  # noqa: E402
-from bake import land_inputs as li
+from bake.land_inputs import land_inputs as li
 from bake.shared import game_file, godot_bytes  # noqa: E402
 
 OVERLAY = {

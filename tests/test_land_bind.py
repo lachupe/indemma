@@ -9,7 +9,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-from bake import land_inputs, land_table  # noqa: E402
+from bake.land_inputs import land_inputs
+from bake.surface import land_table  # noqa: E402
 import shader_inputs  # noqa: E402
 
 BINDER = "src/shared/map/land_bind.gd"

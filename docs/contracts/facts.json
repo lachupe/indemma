@@ -6639,13 +6639,13 @@
   },
   {
    "id": "land.plate_cut",
-   "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included. The world's land reads it through the bake (bake/land_inputs.py:plate_cut over ground_owners' plates: whole cells leave the owned cells, the rest are land_inputs.bin `plate_cuts`) and cuts only through WorldTerrain.set_cuts()",
+   "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included. The world's land reads it through the bake (bake/land_inputs/land_inputs.py:plate_cut over ground_owners' plates: whole cells leave the owned cells, the rest are land_inputs.bin `plate_cuts`) and cuts only through WorldTerrain.set_cuts()",
    "stage": "shared rule",
    "owner": "src/shared/map/height/ground_height.gd:plate_rect",
    "record": "",
    "readers": [
     "src/runtime/world/instance_surround.gd",
-    "bake/land_inputs.py"
+    "bake/land_inputs/land_inputs.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -6661,7 +6661,7 @@
    "id": "ground.owner",
    "sees": "who draws the ground at every point of a frame's storey (the world's land storey, every storey of a frame): the land, a frame's surround, a room's own floor, a place's footprint ground or a place's model, exactly one in every state (a room seen or not, a place shown or not, the body inside a place that stands a model over its rooms or not); a cut is made only where the record names another drawer, so nothing is cut for a drawer that does not draw",
    "stage": "bake (after found land, release step 8)",
-   "owner": "bake/ground_owners.py:compose",
+   "owner": "bake/ground_owners/ground_owners.py:compose",
    "record": "data/world/ground_owners.json.gz#frames",
    "readers": [],
    "mirrors": [],
@@ -8419,7 +8419,7 @@
    "id": "land.far_texels",
    "sees": "the land past the near levels (2, 8 and 32 units a texel): colour, bump and water, cover, with marsh and mountain shares in the alpha, drawn once in the bake by the land producer (everything owned, no sight, fixed light) and shipped; the kept drawn tile is the canon (a tile is drawn again only when its inputs or the code move), its alpha shares copies of the classes and country for the far pixel, not a second source near the camera",
    "stage": "3 bake GPU step",
-   "owner": "bake/far_levels.py:build",
+   "owner": "bake/far/far_levels.py:build",
    "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/shared/bc3.py), far_levels.drawn_by (the driver, read by no step); exported to far_levels.<n>.bin",
    "readers": [
     "src/runtime/world/far_levels_file.gd"
@@ -8439,7 +8439,7 @@
    "id": "land.country",
    "sees": "how much of a cell is mountain country: 255 on a world mountain room's cell, easing out to 0 by 3.6 cells, never on a cell another world room stands on",
    "stage": "3 bake step land_inputs",
-   "owner": "bake/land_inputs.py:country",
+   "owner": "bake/land_inputs/land_inputs.py:country",
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
@@ -8505,7 +8505,7 @@
    "id": "land.region_rock",
    "sees": "the rock colour and strata dip a cell of the land draws: a named range's area land over its summits, else the nearest world hill or mountain room's region land within 6 cells eased into the palette's rock, then the hand's spots; the walk starts from the ranges' summits, then the rooms north to south, west to east, then by id (rock_start_order): the same bytes whatever order the rooms come in",
    "stage": "3 bake step land_inputs",
-   "owner": "bake/land_inputs.py:region_rock",
+   "owner": "bake/land_inputs/land_inputs.py:region_rock",
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
@@ -8524,7 +8524,7 @@
    "id": "land.palette",
    "sees": "the land's ground colours: the fixed palette with the overlay's terrain ground colours over it, meadow and marsh turned from field and shallow",
    "stage": "3 bake step land_inputs",
-   "owner": "bake/land_inputs.py:palette",
+   "owner": "bake/land_inputs/land_inputs.py:palette",
    "record": "land_inputs.bin `palette`",
    "readers": [
     "src/shared/map/land_inputs_file.gd",
@@ -8543,7 +8543,7 @@
    "id": "land.owned_cells",
    "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut",
    "stage": "3 bake step land_inputs",
-   "owner": "bake/land_inputs.py:owned_image",
+   "owner": "bake/land_inputs/land_inputs.py:owned_image",
    "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin and `plate_cuts`",
    "readers": [
     "src/shared/map/land_inputs_file.gd",

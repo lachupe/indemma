@@ -6,7 +6,7 @@ import numpy as np
 
 from bake.shared import cover_codecs as cc
 from bake.shared import grid
-from bake import land_table
+from bake.surface import land_table
 from bake.shared.noise import cell_hash
 from bake.shared import tile_pieces
 from bake.shared.tile_pieces import digest_of

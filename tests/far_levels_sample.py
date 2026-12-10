@@ -6,7 +6,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-from bake import far_levels_file as flf
+from bake.far import far_levels_file as flf
 from bake.shared import bc3  # noqa: E402
 
 LEVELS = [flf.level(2, 16, 3, 4), flf.level(8, 8, 2, 2)]

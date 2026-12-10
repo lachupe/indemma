@@ -7,7 +7,7 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-from bake import cover_field as cf, land_table
+from bake.surface import cover_field as cf, land_table
 from bake.shared import cover_codecs as cc  # noqa: E402
 
 NEAR = land_table.NEAR_FADE

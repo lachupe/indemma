@@ -271,13 +271,13 @@
     "bake.land.window_shared"
    ],
    "imports": {
-    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
-    "bake.water.marsh": "the one marsh rule (is_marshy): a land room that is a marsh is no bank of a water room (bank_levels.land_beside)",
     "bake.edges.door_sites": "the one place a door stands: the fine stage keeps the mountain's field clear of each portal's door",
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.planes.face_angles": "the abrupt faces' angles (ANGLE_EARTH): the horn rule's face angle is the planes' one",
+    "bake.planes.face_parts": "the abrupt faces' parts (BED, WALL): the horn rule reads which part of a face a point lies on",
     "bake.rooms.room_graph": "the rooms' graph rule: the height solve walks the rooms by it",
     "bake.water.falls": "the chasms' rule (fall_edges, fall_groups): the story's solve stands a fall's top over its foot by it",
-    "bake.planes.face_parts": "the abrupt faces' parts (BED, WALL): the horn rule reads which part of a face a point lies on",
-    "bake.planes.face_angles": "the abrupt faces' angles (ANGLE_EARTH): the horn rule's face angle is the planes' one",
+    "bake.water.marsh": "the one marsh rule (is_marshy): a land room that is a marsh is no bank of a water room (bank_levels.land_beside)",
     "bake.water.rect_faces": "the one rule of which rect faces lie across a line (faces_across): the sea cliffs find the water's faces by it"
    }
   },
@@ -287,20 +287,22 @@
     "bake.coarse_plan.ridge_raise"
    ],
    "imports": {
-    "bake.surface.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule",
     "bake.land.landform_field": "the land step's interface: the hill rooms of its compiled objects (hill_rooms, load) and the land files the plan's kept key holds (land_files)",
-    "bake.water.marsh": "the one marsh rule (marsh_rooms): reeds and pools close their sides, not rock",
-    "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a one-faced side a drawn room touches is joined to it"
+    "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a one-faced side a drawn room touches is joined to it",
+    "bake.surface.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule",
+    "bake.water.marsh": "the one marsh rule (marsh_rooms): reeds and pools close their sides, not rock"
    }
   },
   "surface": {
    "modules": [
     "bake.surface.canyon_gorge",
     "bake.surface.constraint_pieces",
+    "bake.surface.cover_field",
     "bake.surface.cover_stage",
     "bake.surface.desolation",
     "bake.surface.house_pads",
     "bake.surface.land_compile",
+    "bake.surface.land_table",
     "bake.surface.paint_classes",
     "bake.surface.ridge_lips",
     "bake.surface.road_surfaces",
@@ -319,19 +321,19 @@
     "bake.surface.surface_window"
    ],
    "imports": {
-    "bake.rooms.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule",
-    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
-    "bake.land.landform_field": "the land step's interface: land_compile compiles the objects the landform field reads, and writes them where it reads them",
     "bake.coarse_plan.ridge_raise": "the ridge crest's rise (RAISE) the coarse plan decides: the surface lifts the crest and its lip by it",
-    "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
-    "bake.water.falls": "the water's falls rule (is_fall): a fall is air, no cover stands on the land under it",
     "bake.edges.door_sites": "the one place a door stands (door_point, out_reach): the surface's door cuts and openings stand there",
     "bake.land.fine": "the land step's interface (fine): natural places, water of the land, realised rooms over cellars, rooms under water, the rooms the surface is handed",
+    "bake.land.landform_field": "the land step's interface: land_compile compiles the objects the landform field reads, and writes them where it reads them",
     "bake.land.valleys": "the hand courses' valley rule (near_rooms, room_cells_of, LIMIT): the surface lets the land down to a course's gentle bank",
-    "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
-    "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it",
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
     "bake.planes.building_size": "the model's size reader (model_size): the surface hands the house pads the sizes of their models as data",
-    "bake.planes.house_footprint": "a house model's drawn footprint (footprint, MARGIN): the pad the surface lays under it is that footprint and its margin"
+    "bake.planes.house_footprint": "a house model's drawn footprint (footprint, MARGIN): the pad the surface lays under it is that footprint and its margin",
+    "bake.rooms.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule",
+    "bake.water.falls": "the water's falls rule (is_fall): a fall is air, no cover stands on the land under it",
+    "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
+    "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
+    "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it"
    }
   },
   "water": {
@@ -364,20 +366,20 @@
     "bake.water.water_verdict"
    ],
    "imports": {
-    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.edges.door_sites": "the one place a door stands (thresholds): the bank rule leaves the land at a door's threshold, the bridges' ends meet the doors there",
     "bake.land.bank_levels": "the banks' rule of the room-height solve (bank_floors, land_beside), which the water stage reads for its reaches",
+    "bake.land.face_line": "the one line a natural face wanders on (WANDER, the shares): a fall's cliff and a dock's reach follow it",
+    "bake.land.pits": "the plates' stand mask (held_mask): the bank rule and a dock's root keep the stands the land step holds",
     "bake.land.room_reaches": "the reaches of the rooms of water by their floors: one rule for the floor stage and the water stage",
+    "bake.land.sea_cliffs": "the sea cliffs' rule (feet, foot_water): a cliff's foot takes no beach",
+    "bake.land.valleys": "the hand courses' rules (SLOPE, course_share, room_cells_of): the water's banks and reaches follow the land's valley rule",
+    "bake.land.water_falls": "the hand's falls rule (HAND_FALL, HAND_RISE, fall_pairs, hand_fall_levels): the reaches' steps follow it",
     "bake.land.water_links": "the rooms of water side by side and joined under the bridges: one rule for the floor stage, the water stage and the planes",
     "bake.land.water_rules": "the water's constants of the room-height solve (SAME_LEVEL, LAKE_SPREAD, BANK_UNDER, WATER_GAP, BRIDGE_GAP, ...), read by the water stage's reaches and verdict",
-    "bake.edges.door_sites": "the one place a door stands (thresholds): the bank rule leaves the land at a door's threshold, the bridges' ends meet the doors there",
-    "bake.land.pits": "the plates' stand mask (held_mask): the bank rule and a dock's root keep the stands the land step holds",
-    "bake.land.valleys": "the hand courses' rules (SLOPE, course_share, room_cells_of): the water's banks and reaches follow the land's valley rule",
-    "bake.land.face_line": "the one line a natural face wanders on (WANDER, the shares): a fall's cliff and a dock's reach follow it",
-    "bake.land.sea_cliffs": "the sea cliffs' rule (feet, foot_water): a cliff's foot takes no beach",
-    "bake.land.water_falls": "the hand's falls rule (HAND_FALL, HAND_RISE, fall_pairs, hand_fall_levels): the reaches' steps follow it",
-    "bake.surface.surface_window": "the surface's window rule (window_B, objects_for_window, raster_plates, raster_corridors, bilinear_pts): the water protects the plates and walked corridors of a window by the rasters the surface solves them with",
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.surface.surface_blades": "the surface's fin rule (unblade): the water's land loses the same one-point fins the surface's does",
     "bake.surface.surface_plates": "the surface's plate rule (make_rooms): the water takes the plates of the rooms as the surface lays them",
-    "bake.surface.surface_blades": "the surface's fin rule (unblade): the water's land loses the same one-point fins the surface's does"
+    "bake.surface.surface_window": "the surface's window rule (window_B, objects_for_window, raster_plates, raster_corridors, bilinear_pts): the water protects the plates and walked corridors of a window by the rasters the surface solves them with"
    }
   },
   "planes": {
@@ -422,30 +424,30 @@
     "bake.planes.sites"
    ],
    "imports": {
-    "bake.surface.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule",
-    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
-    "bake.land.water_links": "the planes' channel joins rooms of water by the one rule of the water links (gap_touch, water_links)",
-    "bake.land.deck_floor": "a deck's height: the planes stage applies the floor stage's rule again on its solved planes",
-    "bake.water.deck_plates": "the deck rects and footprints (decks_of, _rect, _points_of): a bridge's walked end is the deck's rect's edge",
-    "bake.surface.constraint_pieces": "the surface's interface, its constraint pieces: the planes join's key leaves out the fields the constraints do not read (NOT_READ)",
-    "bake.surface.surface_plates": "the surface's plate rule (plate kinds and their objects): the planes classify and join the plates the surface lays",
-    "bake.surface.surface_window": "the surface's window rasters (raster_plates, raster_corridors, objects_for_window): the planes' tiles rasterise the surface's objects as the surface does",
-    "bake.surface.surface_cuts": "the surface's door point and side vectors (door_point, SIDE_VEC): a door's point on its side is cut by the one rule",
-    "bake.land.face_line": "the one natural face line: the planes' faces, crests and mouths wander on it as the land's do",
-    "bake.land.sea": "the sea mask rule (the land's sea reader): a face kind beside the sea is chalk",
-    "bake.land.arda_rivers": "the hand rivers' reader (far_kept): the planes' lake reaches keep the far course the land kept",
     "bake.edges.door_sites": "the one place a door stands (door_point, out_reach): a mouth, a front and a face stand at the door",
     "bake.edges.doorways": "the doorway holds (holds, no_walk): the points a doorway keeps open are the edges' rule",
     "bake.edges.edge_records": "the one reader of the edge table's rows: the site rules read each way's row",
-    "bake.water.mouth_water": "the water at a mouth (SHORE_BAND, shore_of): a bank mouth's shore is the water's rule",
+    "bake.land.arda_rivers": "the hand rivers' reader (far_kept): the planes' lake reaches keep the far course the land kept",
+    "bake.land.deck_floor": "a deck's height: the planes stage applies the floor stage's rule again on its solved planes",
+    "bake.land.face_line": "the one natural face line: the planes' faces, crests and mouths wander on it as the land's do",
+    "bake.land.landform_field": "the land step's interface (the landform field): the faces and the land features read the land's objects through it",
+    "bake.land.sea": "the sea mask rule (the land's sea reader): a face kind beside the sea is chalk",
+    "bake.land.water_links": "the planes' channel joins rooms of water by the one rule of the water links (gap_touch, water_links)",
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.surface.constraint_pieces": "the surface's interface, its constraint pieces: the planes join's key leaves out the fields the constraints do not read (NOT_READ)",
+    "bake.surface.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule",
+    "bake.surface.surface_cuts": "the surface's door point and side vectors (door_point, SIDE_VEC): a door's point on its side is cut by the one rule",
+    "bake.surface.surface_plates": "the surface's plate rule (plate kinds and their objects): the planes classify and join the plates the surface lays",
+    "bake.surface.surface_window": "the surface's window rasters (raster_plates, raster_corridors, objects_for_window): the planes' tiles rasterise the surface's objects as the surface does",
     "bake.water.bridges_under": "a bridge's deck and clear height (the water's under-bridge rule): a deck mouth stands over it",
+    "bake.water.deck_plates": "the deck rects and footprints (decks_of, _rect, _points_of): a bridge's walked end is the deck's rect's edge",
     "bake.water.marsh": "the one marsh rule (planes_guard): a marsh room's wet look is the water's, the planes keep its ground by it",
+    "bake.water.mouth_water": "the water at a mouth (SHORE_BAND, shore_of): a bank mouth's shore is the water's rule",
     "bake.water.wade": "the wade rule (shallows): a shallow's bed is the water's rule, laid on the planes' heights",
     "bake.water.water_joins": "the water's joins (fall_links, lip_banks, real_fall): the planes' channel joins reaches by the water's rule",
     "bake.water.water_model": "the water's file model (step_drop, step_kind, paints_room, FALL_LEAST): the planes' channel steps by it",
-    "bake.water.water_verdict": "the water sheet's bed rule (SHEET_BED, sheet_beds, TILE): the planes let the land down under a sheet as the water bake does",
     "bake.water.water_shape": "the water's core mask (water_core_mask): the planes keep a river's room by the water's shape",
-    "bake.land.landform_field": "the land step's interface (the landform field): the faces and the land features read the land's objects through it"
+    "bake.water.water_verdict": "the water sheet's bed rule (SHEET_BED, sheet_beds, TILE): the planes let the land down under a sheet as the water bake does"
    }
   },
   "ways": {
@@ -453,8 +455,8 @@
     "bake.ways.way_records"
    ],
    "imports": {
-    "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
-    "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames"
+    "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
+    "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one"
    }
   },
   "cave_shell": {
@@ -482,11 +484,11 @@
     "bake.play_zones"
    ],
    "imports": {
-    "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
     "bake.land.face_line": "the one natural face line: the shell's wander follows it",
-    "bake.water.falls": "the water's falls rule (is_fall): a deathtrap room that is a fall is not the shell's",
     "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
-    "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk"
+    "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
+    "bake.water.falls": "the water's falls rule (is_fall): a deathtrap room that is a fall is not the shell's",
+    "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)"
    }
   },
   "side_pieces": {
@@ -510,6 +512,7 @@
     "bake.side_miniature",
     "bake.side_one_wall",
     "bake.side_open",
+    "bake.side_pieces.frame_land_file",
     "bake.side_pieces.leaf_frame",
     "bake.side_pieces.ruined_kits",
     "bake.side_pieces.side_pieces",
@@ -529,11 +532,11 @@
     "bake.town_houses"
    ],
    "imports": {
-    "bake.land.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)",
-    "bake.surface.desolation": "the sides of desolate places are laid by the surface step's one desolation rule",
     "bake.cave_shell.masonry": "the frames' land reads which rooms the cave shell draws, and in what form, by the one accessor of the owner's record (room.masonry)",
     "bake.cave_shell.shell_rock": "the shell's rock: the frame's land and the shell's surround plane are one rule (shell_rock), and the ways out of a frame",
-    "bake.planes.building_size": "the model fit rule (WALL_OUT, HOUSE_TALLEST, MODEL_BUILT) and the model size reader with its cache (model_size, BOUNDS, READ): a drawn footprint and the kept model sizes are the building front's rule"
+    "bake.land.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)",
+    "bake.planes.building_size": "the model fit rule (WALL_OUT, HOUSE_TALLEST, MODEL_BUILT) and the model size reader with its cache (model_size, BOUNDS, READ): a drawn footprint and the kept model sizes are the building front's rule",
+    "bake.surface.desolation": "the sides of desolate places are laid by the surface step's one desolation rule"
    }
   },
   "paint": {
@@ -550,19 +553,25 @@
   },
   "land_inputs": {
    "modules": [
-    "bake.cover_field",
-    "bake.land_inputs",
-    "bake.land_table"
+    "bake.land_inputs.land_inputs"
    ],
-   "imports": {}
+   "imports": {
+    "bake.ground_owners.ground_owners": "the land's plates are the rooms the ground owner's rule says the land does not draw (read, land_draws, plain)",
+    "bake.layout.baked_layout": "the layout step's interface: the land inputs read the baked layout's frames, rects, places and cells"
+   }
   },
   "far": {
    "modules": [
-    "bake.far_levels",
-    "bake.far_levels_file",
-    "bake.far_packed"
+    "bake.far.far_levels",
+    "bake.far.far_levels_file",
+    "bake.far.far_packed"
    ],
-   "imports": {}
+   "imports": {
+    "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
+    "bake.layout.room_rows": "far reads the layout's room rows piece through the layout's own reader of it",
+    "bake.surface.cover_field": "far draws the ground field's own rule at the far fade (at_points, Window): one rule for the near field and the far pictures",
+    "bake.surface.land_table": "the land shader's binding table (the far fade, the ground maps, the far bindings) is one table for the near and far pictures"
+   }
   },
   "edge_land": {
    "modules": [
@@ -586,9 +595,12 @@
   },
   "ground_owners": {
    "modules": [
-    "bake.ground_owners"
+    "bake.ground_owners.ground_owners"
    ],
-   "imports": {}
+   "imports": {
+    "bake.layout.baked_layout": "the layout step's interface: the ground owners read the baked layout's frames, rects, claims, grounds and places",
+    "bake.side_pieces.frame_land_file": "which frames have a land: the header of frame_land.bin, read through the side pieces' own file reader"
+   }
   }
  },
  "above": [

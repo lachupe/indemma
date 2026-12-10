@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Who draws the ground at every point (fact ground.owner): the one writer of ground_owners.json.gz.
 
-    python3 -m bake.ground_owners --world=DIR [--out=DIR] [--check] [--store=P]
+    python3 -m bake.ground_owners.ground_owners --world=DIR [--out=DIR] [--check] [--store=P]
 
 The record (schema 1):
 
@@ -207,9 +207,9 @@ def read(world, store):
     lands = set()
     land_path = os.path.join(world, "frame_land.bin")
     if os.path.exists(land_path):
-        from bake import frame_land
+        from bake.side_pieces import frame_land_file
         with open(land_path, "rb") as handle:
-            lands = set(frame_land.decode(handle.read())[1].keys())
+            lands = frame_land_file.frames_with_land(handle.read())
     local = plain(layout["places"]).get("local", {})
     return Inputs(rooms, space_of, frames.get("spaces", {}), {str(frame): held for frame, held in claimed.get("cells", {}).items()}, holds, fixed, lifted,
                   owned_reader(world), lands, plain(layout.get("space_grounds", {})), {str(rid): tuple(cell) for rid, cell in local.items()})

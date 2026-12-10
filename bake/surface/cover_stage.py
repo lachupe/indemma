@@ -57,7 +57,7 @@ import zlib
 import numpy as np
 
 from bake.shared import cover_codecs as cc
-from bake import cover_field
+from bake.surface import cover_field
 from bake.surface import desolation
 from bake.surface import road_surfaces
 from bake.shared.common import log
@@ -668,7 +668,7 @@ def ground_field(world, tex, box, step, workers, say):
     world.write_bytes("ground_field.bin", data)
     return {"file": "ground_field.bin", "tile": cover_field.TILE, "bytes": cover_field.BYTES, "version": cover_field.VERSION,
             "layers": cover_field.LAYERS,
-            "layout": "tiles of points a unit apart keyed by absolute east and south; a tile is its RGBA8 pictures one after another, deflated (bake/cover_field.py)"}
+            "layout": "tiles of points a unit apart keyed by absolute east and south; a tile is its RGBA8 pictures one after another, deflated (bake/surface/cover_field.py)"}
 
 
 def main(argv=None):

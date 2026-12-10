@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.shared import bc3
-from bake import far_levels_file as flf
+from bake.far import far_levels_file as flf
 from bake.shared import tile_pieces
 from bake.shared.tile_pieces import digest_of
 

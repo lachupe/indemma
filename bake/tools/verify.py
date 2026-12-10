@@ -690,12 +690,12 @@ def verify_planes_tiles(folder, expect):
 
 
 def verify_far_levels(folder, expect, store_file=None):
-    from bake import far_levels_file as flf
-    from bake import far_packed
+    from bake.far import far_levels_file as flf
+    from bake.far import far_packed
     from bake.shared import tile_pieces
     from bake.shared.store import store_path
     present = os.path.exists(os.path.join(folder, flf.PART_NAME % 0))
-    expect(present, "far levels: no %s: the game draws open sea past the near levels (python3 -m bake.far_levels RELEASE)" % (flf.PART_NAME % 0), "far_levels")
+    expect(present, "far levels: no %s: the game draws open sea past the near levels (python3 -m bake.far.far_levels RELEASE)" % (flf.PART_NAME % 0), "far_levels")
     if not present:
         return
     _levels, blobs = flf.read(folder)

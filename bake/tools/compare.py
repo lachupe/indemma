@@ -21,7 +21,7 @@ import json
 import os
 import sys
 
-from bake import far_levels_file as flf
+from bake.far import far_levels_file as flf
 from bake import needs
 from bake.shared.volatile import canonical, normalise
 

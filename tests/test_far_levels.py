@@ -10,7 +10,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np  # noqa: E402
 import shader_inputs  # noqa: E402
-from bake import cover_field as cf, far_levels as fl, far_levels_file as flf, land_table
+from bake.surface import cover_field as cf, land_table
+from bake.far import far_levels as fl, far_levels_file as flf
 from bake.shared import manifest  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
 
@@ -229,8 +230,8 @@ class FarLevels(unittest.TestCase):
                 fl.picture_sums(project)
 
     def test_drawing_and_packing_are_two_steps(self):
-        self.assertIn("bake.far_packed", manifest.STEP_CODE["far_levels"].stop)
-        self.assertEqual(manifest.STEP_CODE["far_packed"].python, ("bake.far_packed",))
+        self.assertIn("bake.far.far_packed", manifest.STEP_CODE["far_levels"].stop)
+        self.assertEqual(manifest.STEP_CODE["far_packed"].python, ("bake.far.far_packed",))
 
 
 class Rules(unittest.TestCase):
@@ -238,7 +239,7 @@ class Rules(unittest.TestCase):
         readers = []
         for path in glob.glob(os.path.join(ROOT, "bake", "**", "*.py"), recursive=True):
             rel = os.path.relpath(path, ROOT)
-            if rel in ("bake/far_levels.py", "bake/far_packed.py"):
+            if rel in ("bake/far/far_levels.py", "bake/far/far_packed.py"):
                 continue
             if re.search(r"far_levels\.(tile|drawn_by)|TileRecords\(\s*[\"']far_levels[\"']", open(path, encoding="utf-8").read()):
                 readers.append(rel)

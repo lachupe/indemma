@@ -46,10 +46,10 @@ CODE = {
     "planes": ("planes_faces_stage",),
     "rooms": ("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"),
     "edges": ("bake.edges.transform_edges",),
-    "ground_owners": ("bake.ground_owners",),
-    "land_inputs": ("bake.land_inputs",),
+    "ground_owners": ("bake.ground_owners.ground_owners",),
+    "land_inputs": ("bake.land_inputs.land_inputs",),
     "layout": ("bake.layout.transform_layout",),
-    "far_levels": ("bake.far_levels",),
+    "far_levels": ("bake.far.far_levels",),
 }
 NO_BYTES = ("bake.shared.manifest", "bake.bake_inputs")
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
@@ -117,9 +117,9 @@ STEP_CODE = {
     "paint": StepCode(("bake.paint.paint_stage",)),
     "land_cells": StepCode(("bake.land_cells_step",)),
     "side_bank": StepCode(("bake.side_banks",)),
-    "cover_field": StepCode(("bake.cover_field",)),
-    "far_levels": StepCode(("bake.far_levels",), STOP + ("bake.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
-    "far_packed": StepCode(("bake.far_packed",)),
+    "cover_field": StepCode(("bake.surface.cover_field",)),
+    "far_levels": StepCode(("bake.far.far_levels",), STOP + ("bake.far.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
+    "far_packed": StepCode(("bake.far.far_packed",)),
     "land_inputs": StepCode(CODE["land_inputs"], CODE_STOP["land_inputs"], data=("data/overlays/regions.json", "data/overlays/rock_hand.json",
         os.path.relpath(hand_layer_files.path_of("land"), PROJECT).replace(os.sep, "/"))),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
@@ -295,7 +295,7 @@ OUTPUTS = {
     "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
     "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_frames.py ways_doc(), FIX.833): the
                                                 # census of the drawn file reads it (bake/tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
-    "ground_owners.json.gz": ("world", False),  # who draws the ground at every point (bake/ground_owners.py, fact ground.owner): by frame, storey and cell, rects with one owner a state
+    "ground_owners.json.gz": ("world", False),  # who draws the ground at every point (bake/ground_owners/ground_owners.py, fact ground.owner): by frame, storey and cell, rects with one owner a state
     "frame_land.bin": ("world", True),          # each local frame's own land and water (bake/frame_land.py, FEAT.231): heights, faces, bodies; the client draws it (step C)
     "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
     "steps.json": ("git", True),

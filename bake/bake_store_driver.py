@@ -15,7 +15,7 @@ import os
 import sys
 import zlib
 
-from bake import far_levels_file as flf
+from bake.far import far_levels_file as flf
 from bake.shared.store import Store, store_path
 
 SKIP_FILES = ("manifest.json", "verified.json", "stage1.began")

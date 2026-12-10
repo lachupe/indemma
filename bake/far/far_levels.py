@@ -11,13 +11,13 @@ import zlib
 
 import numpy as np
 
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared import cover_codecs as cc
-from bake import cover_field
-from bake import far_levels_file as flf
-from bake import far_packed
-from bake import land_table
+from bake.surface import cover_field
+from bake.far import far_levels_file as flf
+from bake.far import far_packed
+from bake.surface import land_table
 from bake.layout import room_rows
 from bake.shared import tile_pieces
 from bake.shared import world_io
@@ -311,7 +311,7 @@ def machine_refusal(todo=None):
 
 class Pieces:
     def __init__(self, release, store, map_path=None):
-        from bake import land_inputs
+        from bake.land_inputs import land_inputs
         from bake.shared import paths
         from bake.shared.store import Store, store_path
         store = store or Store(store_path())
@@ -324,7 +324,7 @@ class Pieces:
         self.files = {room_rows.OUT: room_rows.file_of(state), land_inputs.FILE: land_inputs.file_bytes(self.land, images)}
 
     def shared(self):
-        from bake import land_inputs
+        from bake.land_inputs import land_inputs
         return {"land.format": digest_of((land_inputs.FORMAT, land_inputs.VERSION, self.land.box.key(), self.land.said)),
                 "land.palette": digest_of(sorted(self.land.palette.items())), "land.plate_cuts": digest_of(self.land.partial),
                 "rows.paths_drawn": bool(plain(self.rows.get("paths_drawn", False)))}
@@ -492,7 +492,7 @@ def run(release, store=None, map_path=None, say=print):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="python3 -m bake.far_levels RELEASE: draw the far levels of a release folder and write far_levels.<n>.bin")
+    parser = argparse.ArgumentParser(description="python3 -m bake.far.far_levels RELEASE: draw the far levels of a release folder and write far_levels.<n>.bin")
     parser.add_argument("release", nargs="?")
     parser.add_argument("--map", default=None)
     parser.add_argument("--machine", action="store_true", help="draw nothing: exit 1 with one line where this machine draws no far tiles")
