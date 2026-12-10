@@ -7,8 +7,8 @@
 
 A shader is read as the engine reads it: comments stripped, `#include "res://..."` followed, `#define`, `#undef`, `#ifdef`,
 `#ifndef`, `#if`, `#elif`, `#else`, `#endif` evaluated (`defined(X)`, `&&`, `||`, `!`, `==`, `!=`, and CURRENT_RENDERER against
-RENDERER_COMPATIBILITY and its siblings), once as a RenderingDevice renderer (`rd`, read as Forward+) and once as
-`compatibility`. "Declared" is every `uniform`, `global uniform` or `instance uniform` of a `sampler*` type (an array counts
+RENDERER_COMPATIBILITY and its siblings), once as a RenderingDevice renderer (`rd`, read as Forward+), once as `mobile`
+and once as `compatibility`. "Declared" is every `uniform`, `global uniform` or `instance uniform` of a `sampler*` type (an array counts
 its size); "used" is those whose name is read in code reachable from `vertex`, `fragment`, `light` or `sky`. The engine's own
 textures (shadow atlases, lightmaps) come on top of both and are not counted.
 
@@ -26,7 +26,7 @@ from bake import paths as store_paths  # noqa: E402
 
 ROOT = store_paths.ROOT
 DATA = os.path.join(ROOT, 'tests', 'shader_inputs_ratchet.json')
-FAMILIES = ('rd', 'compatibility')
+FAMILIES = ('rd', 'mobile', 'compatibility')
 ENTRY_POINTS = ('vertex', 'fragment', 'light', 'sky')
 RENDERER_NAMES = {'RENDERER_COMPATIBILITY': 'compatibility', 'RENDERER_MOBILE': 'mobile', 'RENDERER_FORWARD_PLUS': 'forward_plus'}
 CURRENT = {'rd': 'forward_plus', 'mobile': 'mobile', 'compatibility': 'compatibility'}

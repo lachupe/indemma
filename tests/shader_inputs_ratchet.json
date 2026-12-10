@@ -3,6 +3,9 @@
  "limit": 16,
  "variants": {},
  "ceilings": {
-  "src/runtime/world/shaders/world_terrain_bake.gdshader::base::rd": 18
+  "src/runtime/world/shaders/world_terrain_bake.gdshader::base::rd": 18,
+  "src/runtime/world/shaders/world_terrain_bake.gdshader::base::mobile": 18,
+  "src/runtime/world/shaders/world_terrain_sampled.gdshader::base::mobile": 18,
+  "src/runtime/world/shaders/world_terrain_sampled_lit.gdshader::base::mobile": 18
  }
 }
