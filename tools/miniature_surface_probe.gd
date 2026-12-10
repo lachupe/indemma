@@ -58,12 +58,12 @@ func run() -> void:
 					var land: float = ground.land_at_point((cell.x - 0.5 + i * 0.25) * Grid.SIZE, -(cell.y - 0.5 + j * 0.25) * Grid.SIZE)
 					highest = maxf(highest, land)
 					lowest = minf(lowest, land)
-		var over: float = highest - ReliefMaths.LAND_UNDER - top
+		var over: float = highest - SurfaceRank.LAND_UNDER - top
 		var members: Array[String] = SpaceRead.members_of(layout, id)
 		var entry: Dictionary = {"space": str(id), "anchor": SpaceSchema.front_room(record), "rooms": members.size(),
 			"first": members[0] if not members.is_empty() else "", "cells": (cells_of[id] as Array).map(func(c: Vector3i) -> Array: return [c.x, c.y]),
 			"entrance_floor": snappedf(top, 0.1), "land_high": snappedf(highest, 0.1), "land_low": snappedf(lowest, 0.1),
-			"over": snappedf(over, 0.1), "under": snappedf(top - (lowest - ReliefMaths.LAND_UNDER), 0.1),
+			"over": snappedf(over, 0.1), "under": snappedf(top - (lowest - SurfaceRank.LAND_UNDER), 0.1),
 			"left_whole": FootRead.under_land(layout, id, cells_of[id])}
 		if over > gap:
 			found.append(entry)

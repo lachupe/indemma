@@ -21,8 +21,6 @@ const STEP: float = 0.5
 const SINK: float = 0.1
 ## Past the visible edge the skirt falls this much more into the ground (the land across a slope is lower than the pieces' own row say).
 const SKIRT: float = 0.7
-## The pieces' base is under the land by a little (bake FOOT: [-bury, +0.05]); the ground is this above it.
-const GROUND_LIFT: float = 0.0
 ## Where the land is read (`land`), the bank's base stands this far under it: the bake seats a mound a share of its height into the land
 ## (bake/side_pieces.py SPEC "bank": 0.1 to 0.5 of 0.7, about 0.2), and the bank's approved height is the one it had on its pieces' own z.
 const LAND_SINK: float = 0.2
@@ -168,7 +166,7 @@ static func arrays_of(centres: PackedVector3Array, widths: PackedFloat32Array, h
 				var rise: float = lerpf(peak_a, peak_b, s) * cap
 				sumsq[v] = maxf(sumsq[v], rise)
 				var w: float = cap + 0.05
-				ground[v] += w * (lerpf(a.y, b.y, s) + GROUND_LIFT)
+				ground[v] += w * lerpf(a.y, b.y, s)
 				weight[v] += w
 				soil[v] += lerp(tints[link.x], tints[link.y], s) * w
 	# Height and ground per covered vertex.

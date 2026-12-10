@@ -153,7 +153,7 @@ func falls_and_gates(map: MapCatalogue) -> void:
 	for along: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
 		var at := Vector3(along, 0.0, -7.9)
 		var here: Vector3i = layout.cell_of("15254")
-		var land: float = GroundHeight.land_drawn(layout, Vector2(here.x + at.x / Grid.SIZE, here.y - at.z / Grid.SIZE)) - ReliefMaths.LAND_UNDER - layout.ground.room_floor("15254")
+		var land: float = GroundHeight.land_drawn(layout, Vector2(here.x + at.x / Grid.SIZE, here.y - at.z / Grid.SIZE)) - SurfaceRank.LAND_UNDER - layout.ground.room_floor("15254")
 		dive = maxf(dive, -RoomGroundFrame.ground_here(south_of, at))
 		apart = maxf(apart, absf(RoomGroundFrame.ground_here(south_of, at) - land))
 	check(apart <= 2.0, "15254's ground meets the land drawn in the fall's cell along its north side: %.1f apart at the most (4.0 before 2026-10-08); %.1f under its floor at the most (not held)" % [apart, dive])
