@@ -174,3 +174,15 @@ the layout's pieces (`python3 -m bake.transform_layout step` puts them); a check
 - Leftovers of the old file removed (export presets, count bands, the dead Dirty and INPUTS of the step, the no-op manifest stop).
 
 Not run after these fixes: any Godot (compile included).
+
+### Slice (planned, from PERF.62 piece A, 2026-12-10): land outputs as tile pieces: height, classes, sea mask, faces, water, cover
+Bake reshaping schedules it after the edge_land port. The far step (`bake/far_levels.py`, PERF.62) was cleared to read six
+existing land outputs as files until their owners put them as tile-sized pieces (one owner each, keyed by their true inputs,
+read on write). Each owner moved here deletes its rows from `bake/far_levels.py` `FILE_READS` and from the ratchet set
+`CLEARED` in `tests/test_far_levels.py` (`test_the_far_step_reads_no_file_beyond_the_cleared_table`):
+- `height.bin`, `classes.bin`: `tools/world_bake.py`.
+- `sea_mask.bin` and `sea_mask.json`: `bake/sea.py`.
+- `faces.bin`: `bake/face_kinds.py`.
+- `water.bin`: `bake/planes_faces.py`; `water_sheet.bin`: `bake/water_verdict.py`.
+- `cover.bin`: `bake/cover_stage.py`; `surface_mask.bin`: `bake/surface_io.py`.
+- `world.json` (the box and those files' specs) leaves the table last, with the last of them.
