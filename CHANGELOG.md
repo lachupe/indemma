@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-10 — The status board refreshes without moving the page or closing opened rows.
+
+## 2026-12-10 — The status board shows the seven groups of unfinished topics again.
+
 ## 2026-12-10 — A failed release bake is kept and resumes at its failed step
 
 (release.sh --resume=DIR [--from=TAG]; land_package.sh --resume continues
@@ -293,7 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-07 — FIX.996 notes memory exhaustion as the likelier cause of the macOS start-up crash.
 
 ## 2026-12-07 — FIX.996 filed: the macOS release crash on a two-adapter Intel MacBook Pro.
-
-## 2026-12-07 — The notice and the readme name the author as Azazello.
-
-## 2026-12-07 — PERF.15 now holds one plan for making the land's and the floors' shaders small in play.

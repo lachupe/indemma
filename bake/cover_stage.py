@@ -679,10 +679,8 @@ def field_window(tex, box):
 def ground_field(world, tex, box, step, workers, say):
     from bake import ctx
     data = cover_field.build(field_window(tex, box), step, workers or ctx.machine_workers(), say)
-    world.write_bytes("ground_field.bin", data)
-    return {"file": "ground_field.bin", "tile": cover_field.TILE, "bytes": cover_field.BYTES, "version": cover_field.VERSION,
-            "layers": cover_field.LAYERS,
-            "layout": "tiles of points a unit apart keyed by absolute east and south; a tile is its RGBA8 pictures one after another, deflated (bake/cover_field.py)"}
+    world.write_bytes(cover_field.FILE, data)
+    return cover_field.spec()
 
 
 def main(argv=None):
