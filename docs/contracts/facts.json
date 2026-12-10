@@ -8139,6 +8139,50 @@
    "state": "open"
   },
   {
+   "id": "land.room_rows",
+   "sees": "each world room's ground on the land (its tint, kind, road widths, secret sides, road offsets and their found-state snapshot, rect and rank), the spaces' feet on the land and the trodden paths: one record set the game's GroundRaster and the far tiles' harness both draw from; the far tiles draw with every room visited and no secret found, so a secret room's road never reaches a far tile",
+   "stage": "3 bake step layout",
+   "owner": "bake/ground/ground_model.gd:room_rows",
+   "record": "the layout producer's room_rows section (baked_room / baked_space pieces), exported to room_rows.bin beside layout.var (bake/room_rows.py)",
+   "readers": [
+    "src/shared/map/room_rows_file.gd",
+    "src/shared/map/baked_layout.gd",
+    "bake/room_rows.py",
+    "bake/transform_layout.py",
+    "src/runtime/ground/ground_table.gd",
+    "src/runtime/ground/ground_input.gd",
+    "src/runtime/ground/ground_path.gd",
+    "src/runtime/world/ground_discovery.gd",
+    "src/runtime/world/map_horizon.gd",
+    "src/runtime/world/world_terrain.gd",
+    "src/runtime/rooms/barrier_opening.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|foot_rule\\(",
+     "paths": [
+      "src/*",
+      "tests/*.gd",
+      "tools/*.gd",
+      "tools/*/*.gd",
+      "bake/steps/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.62 (piece A, inputs baked: the room rows read from room_rows.bin, never from the ground records or the layout)"
+    }
+   ],
+   "guards": [
+    "tests/test_baked_layout_pieces.py",
+    "tests/ground_build_smoke.gd",
+    "tests/path_land_smoke.gd"
+   ],
+   "drawn_check": "tests/test_baked_layout_pieces.py (the rows leave the pieces as room_rows.bin beside layout.var, every room a row); open: tests/ground_build_smoke.gd once the game reads room_rows.bin, and the far harness's rule test (no secret room's row reaches a far tile)",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
+  },
+  {
    "id": "land.region_rock",
    "sees": "the rock colour and strata dip a cell of the land draws: a named range's area land over its summits, else the nearest world hill or mountain room's region land within 6 cells eased into the palette's rock, then the hand's spots; the walk starts from the ranges' summits, then the rooms north to south, west to east, then by id (rock_start_order): the same bytes whatever order the rooms come in",
    "stage": "3 bake step land_inputs",

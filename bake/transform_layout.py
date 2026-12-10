@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 
-from bake import baked_layout, game_file, layout_rows
+from bake import baked_layout, game_file, layout_rows, room_rows
 from bake.common import PROJECT
 
 NAME = "layout"
@@ -70,17 +70,24 @@ def run_step(store, map_path, world, verb="land", say=print, state=None):
 def export(store, world, say=print):
     out = os.path.join(world, OUT)
     with store.tx() as tx:
-        data = layout_rows.file_of(baked_layout.read(tx))
+        state = baked_layout.read(tx)
+        data = layout_rows.file_of(state)
         os.makedirs(world, exist_ok=True)
         game_file.write_file(out, data)
+        rows_out, rows = room_rows.write(state, world)
         tx.put(EXPORT, OUT, {"file": hashlib.sha256(data).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
-    say("layout: the game's layout from the pieces -> %s (%d bytes)" % (out, len(data)))
+        tx.put(EXPORT, room_rows.OUT, {"file": hashlib.sha256(rows).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
+    say("layout: the game's layout from the pieces -> %s (%d bytes), %s (%d bytes)" % (out, len(data), rows_out, len(rows)))
     return out
 
 
 def exported(tx, world):
-    held = tx.get(EXPORT, OUT)
-    path = os.path.join(world, OUT)
+    return all(_exported(tx, world, name) for name in (OUT, room_rows.OUT))
+
+
+def _exported(tx, world, name):
+    held = tx.get(EXPORT, name)
+    path = os.path.join(world, name)
     if held is None or not os.path.isfile(path) or held["pieces"] != baked_layout.digest(tx):
         return False
     sha = hashlib.sha256()
@@ -94,6 +101,7 @@ def pack(emit, out):
     from bake.store import canon, load
     pieces = baked_layout.split(game_file.read_file(emit))
     state = baked_layout.join({name: load(canon(piece)) for name, piece in pieces.items()})
+    room_rows.write(state, os.path.dirname(os.path.abspath(out)))
     return game_file.write_file(out, layout_rows.file_of(state))
 
 

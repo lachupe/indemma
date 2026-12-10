@@ -27,14 +27,14 @@ static func of(catalogue: MapCatalogue, layout: MapLayout, _overlay: MapOverlay)
 	input.catalogue = catalogue
 	var started: int = Time.get_ticks_usec()
 	for id: String in catalogue.rooms:
-		var taken: PackedByteArray = layout.ground.road_offsets(id)
+		var taken: PackedByteArray = layout.room_rows.road_offsets(id)
 		if taken.is_empty():
 			continue
 		input.offsets[id] = taken
-		var cell: Variant = layout.ground.road_cell(id)
+		var cell: Variant = layout.room_rows.road_cell(id)
 		if cell is Vector2i:
 			input.cells[id] = cell
-		var shot: Dictionary = layout.ground.road_snapshot(id)
+		var shot: Dictionary = layout.room_rows.road_snapshot(id)
 		if not shot.is_empty():
 			input.sensitive[id] = shot
 	input.table = GroundTable.of(catalogue)

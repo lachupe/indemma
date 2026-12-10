@@ -937,7 +937,7 @@ static func level_rows(catalogue: MapCatalogue, horizon: MapHorizon, record: Dic
 		rects[row * 2 + 1] = rect.size
 		if secrets and secret.has(id):
 			row_secret[row] = 1
-			row_sides[row] = catalogue.layout.ground.secret_sides(id)
+			row_sides[row] = catalogue.layout.room_rows.secret_sides(id)
 		if not painted:
 			bare[row] = 1
 			continue

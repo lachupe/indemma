@@ -361,6 +361,7 @@ OUTPUTS = {
     "found_land.json": ("world", True),         # the placement answers on this bake's land (BAKE.16 step 1): written after the bake by the
                                                 # found tool's `land` verb (release.sh), then the manifest again; read by MapOverlay.found_land
     "layout.var": ("world", True),
+    "room_rows.bin": ("world", True),
     "overlay.var": ("world", True),
     "ground.bin": ("world", True),
     "height.bin": ("world", True),
