@@ -11,4 +11,3 @@ ice_normals.png
 mountain_normals.png
 rock_albedo_height.png
 scree_albedo_height.png
-snow_normal.png

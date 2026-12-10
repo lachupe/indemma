@@ -8,9 +8,6 @@ const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const Ring0TilesScript = preload("res://src/runtime/world/ring0_tiles.gd")
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
-const MOUNTAIN_MAPS: Dictionary[String, String] = {
-	"ms_snow_map": "res://assets/mountain/snow_normal.png",
-}
 const GROUND_MAPS: Dictionary[String, String] = {
 	"gs_albedo_map": "res://assets/ground/ground_albedo_height.webp",
 	"gs_normal_map": "res://assets/ground/ground_normals.webp",
@@ -301,10 +298,6 @@ static func surface_maps(paths: Dictionary[String, String], switch: String, pack
 		maps[parameter] = texture
 	return maps
 
-static func mountain_surface_maps() -> Dictionary[String, Texture]:
-	return surface_maps(MOUNTAIN_MAPS, "MUME_MOUNTAIN_SURFACE", "mountain", "the mountains keep their old flat rock and snow")
-
-
 static func ground_surface_maps() -> Dictionary[String, Texture]:
 	return CoverCodecs.checked_ground(surface_maps(GROUND_MAPS, "MUME_GROUND_SURFACE", "ground", "the land keeps its old grass and wood"))
 
@@ -313,7 +306,6 @@ func build_rings() -> void:
 	Prof.begin("terrain.build_rings")
 	var started: int = Time.get_ticks_msec()
 	var vertices: int = 0
-	var mountain_maps: Dictionary[String, Texture] = mountain_surface_maps()
 	var ground_maps: Dictionary[String, Texture] = ground_surface_maps()
 	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
 	for index: int in range(LandRingsScript.LEVELS):
@@ -331,9 +323,7 @@ func build_rings() -> void:
 		material.set_shader_parameter("skirt_depth", SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST))
 		material.set_shader_parameter("split_on", index == 0)
 		material.set_shader_parameter("ring0_step", spacing / float(_ring0_sub))
-		material.set_shader_parameter("mountain_surface_on", not mountain_maps.is_empty() and not ground_maps.is_empty())
-		for parameter: String in mountain_maps:
-			material.set_shader_parameter(parameter, mountain_maps[parameter])
+		material.set_shader_parameter("mountain_surface_on", not ground_maps.is_empty())
 		material.set_shader_parameter("ground_surface_on", not ground_maps.is_empty())
 		for parameter: String in ground_maps:
 			material.set_shader_parameter(parameter, ground_maps[parameter])

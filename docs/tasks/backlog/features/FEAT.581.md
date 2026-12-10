@@ -1,11 +1,14 @@
 ---
 id: "FEAT.581"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "745a13220eda 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.581 — Spell sound touches on the buses: Elbereth cry, black breath ducking, darkness dulling, hold's silence

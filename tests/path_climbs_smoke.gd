@@ -54,10 +54,13 @@ func made_up_map() -> MapCatalogue:
 	add(map, "531", Vector3i(62, 0, 0), {"up": "530"})
 	add(map, "540", Vector3i(70, 0, 0), {"down": "541"})
 	add(map, "541", Vector3i(71, -1, 0), {"up": "540"})
-	# Two cells apart with a third room between them on their storey (MAPEDIT.1381): no way over the ground runs through that room.
 	add(map, "550", Vector3i(80, 0, 0), {"down": "551"})
 	add(map, "551", Vector3i(82, 0, 0), {"up": "550"})
 	add(map, "552", Vector3i(81, 0, 0))
+	add(map, "560", Vector3i(90, 0, 0), {"down": "561"})
+	add(map, "561", Vector3i(91, -1, 0), {"up": "560"})
+	add(map, "562", Vector3i(91, 0, 0))
+	add(map, "563", Vector3i(90, -1, 0))
 	return map
 
 func settle_scene() -> void:
@@ -101,6 +104,8 @@ func run() -> void:
 		and GroundWays.applies(layout, "540", "541"), "within GroundWays' reach a pair is a way over the ground, no sideways climb (E15)")
 	check(not GroundWays.applies(layout, "550", "551") and not GroundWays.applies(layout, "551", "550"),
 		"a pair whose run passes through a third room of their frame is no way over the ground (MAPEDIT.1381)")
+	check(GroundWays.applies(layout, "560", "561") and GroundWays.applies(layout, "561", "560"),
+		"a pair whose run only touches the corner of the rooms beside it is a way over the ground")
 	if failed:
 		end_test(1)
 		return

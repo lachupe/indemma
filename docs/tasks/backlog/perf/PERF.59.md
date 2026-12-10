@@ -1,11 +1,14 @@
 ---
 id: "PERF.59"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "5f8b7e664fb4 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.59 — Read-only map tests share one loaded world (a world product held for the process)

@@ -99,3 +99,16 @@ Next on this route: the snow into the arrays' spare layer (a pack rebuild and a 
 then the far levels from the bake.
 Validation: `tests/test_shader_inputs.py` (ceilings lowered), `shader_compile_smoke` drawn on Forward+, Compatibility
 and Mobile: see the hand-over.
+
+### Slice 3 (2026-12-09, branch `perf/62-snow-in-ground-array`, on top of slice 2)
+
+Implemented: the mountains' snow (Snow006) is the ground arrays' last layer, which was a flat spare
+(`assets/ground/pack_ground.py`, `bake/cover_codecs.py` LAYERS and LAYER_MEAN, the generated codecs); the land shaders
+read it there and `ms_snow_map` is gone, with `WorldTerrain.MOUNTAIN_MAPS`. Sampled variants 20 -> 19 on Vulkan; full
+land and producer 26 -> 25. The land reads nothing from the mountain pack any more.
+Needs with the landing: the rebuilt ground pack (two WebP files, in `<storage>/bundles/ground-pack-snow-1209/`) pushed
+to the store and `data/store.json` recorded; `bake/cover_codecs.py` changed (a layer's name and mean), so the bake's
+code digests move though no bake output does: it rides with a bake.
+Look: the snow's grain from a 1024 layer in place of the 512 picture; the other layers re-encoded (differences of a
+few levels).
+Left on the route to 16: the far levels from the bake (`world_classes`, `world_country`) and the regions' rock.

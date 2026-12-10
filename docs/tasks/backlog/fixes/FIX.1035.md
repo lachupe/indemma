@@ -1,11 +1,14 @@
 ---
 id: "FIX.1035"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "729712f23253 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1035 — Kit walls stand on open land at the tent camp (14415, 14417): the town wall the bake now lays

@@ -1,13 +1,15 @@
 ---
 id: "PERF.64"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "9ce779ddb831 2026-12-10"
+stage: "shots"
 branch: "perf/64-input-output-delay"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.64 — Input to send and game output to screen: measured, and never more than one frame of 30 fps added
