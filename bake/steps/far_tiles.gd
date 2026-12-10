@@ -18,6 +18,10 @@ func run() -> void:
 		push_error("far_tiles: --jobs=DIR with DIR/jobs.json is required")
 		done(2)
 		return
+	if RenderPath.method() != LandTable.FAR_METHOD:
+		push_error("far_tiles: drawn on %s, the far levels are drawn on %s (LandTable.FAR_METHOD, bake/land_table.py)" % [RenderPath.method(), LandTable.FAR_METHOD])
+		done(2)
+		return
 	var tiles: Array = (order as Dictionary).get("tiles", []) as Array
 	var passes: int = 0
 	for tile: Variant in tiles:
