@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # Openings in barriers (FEAT.91 package 18), the rule and the pieces, read off BarrierOpening for many seeds, no map:
-#   rule      one opening for every barrier accent (RoomBorders.ACCENTS, a growth side), a way across water a ford, a door RoomDoors',
+#   rule      one opening for every barrier accent (RoomBorders.ACCENTS, a growth side), a way across water open, a door RoomDoors',
 #             a hidden door of natural cover "hidden"; nothing where there is no barrier and no door;
 #   cover     a hidden door of rock is "rocks" (a screen of the barrier's rocks), one of lichen or creepers a "curtain", bushes and
 #             branches keep package 4's screen;
@@ -25,7 +25,7 @@ func run() -> void:
 	# the rule
 	for accent: String in RoomBorders.ACCENTS:
 		check(not EdgeRules.kind_of(accent, false, "").is_empty(), "the accent %s has an opening" % accent)
-		check(EdgeRules.kind_of(accent, true, "") == "ford", "a way from %s across water is a ford" % accent)
+		check(EdgeRules.kind_of(accent, true, "") == "open", "a way from %s across water is open, no barrier across it" % accent)
 		check(EdgeRules.kind_of(accent, true, "door") == "door", "a door through %s is RoomDoors'" % accent)
 		check(EdgeRules.kind_of(accent, false, "hidden") == "hidden", "a hidden door of cover through %s is hidden" % accent)
 	var expected: Dictionary = {"hedge": "gate", "fence": "gateway", "wall": "stile", "rocks": "cleft", "lip": "cleft", "cairns": "cleft",
