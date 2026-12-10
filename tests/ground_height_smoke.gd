@@ -24,7 +24,7 @@ extends "res://tests/test_support.gd"
 #   e  the real map with a grid made of today's heights, four times finer: floor_of() of a room is at() at its middle and
 #      heights.json's floor off storey 0 (a made-up entry); 50 rooms' floor meshes (MapTerrain.relief_arrays() over
 #      TerrainFacts.relief_of() and land_edge()) have each vertex at at(); the ways up and down of the block stand
-#      within 0.3 of the ground under them (RoomWaysBuilder.way_floor()).
+#      within 0.3 of the ground under them (their recorded foot, WayShape.foot_of()).
 
 const MapSource = preload("res://tests/map_source.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
@@ -723,9 +723,8 @@ func part_e(map_path: String) -> void:
 				continue
 			var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
 			var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
-			var ground: Callable = func(at: Vector2) -> float: return GroundHeight.room_drawn_at(relief, edge, at)
-			var floor_y: float = RoomWaysBuilder.way_floor(direction, way, ground, true)
-			if not RoomWaysBuilder.sunk(direction, way, true):
+			var floor_y: float = WayShape.foot_of(way)
+			if str(way.get(WayShape.FOOT_BY, "")) != WayShape.FOOT_LAND:
 				other += 1
 				continue
 			var rect: Rect2 = WayShape.hole(way) if direction == "down" else WayShape.footprint(way)

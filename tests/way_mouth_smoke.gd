@@ -17,7 +17,7 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func anchor_of(kind: String, variant: int, finish: String = WayMouth.NATURAL) -> Dictionary:
-	return {"way": kind, WayMouth.FINISH: finish, WayMouth.SEED: variant}
+	return {"way": kind, WayMouth.FINISH: finish, WayMouth.SEED: variant, WayShape.REACH: WayShape.reach("up")}
 
 func built(kind: String, direction: String, anchor: Dictionary) -> RoomWaysBuilder.Mesher:
 	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
