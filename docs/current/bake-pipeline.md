@@ -268,10 +268,12 @@ The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are
 ## Code folders
 
 ADR 0314: the bake's code lives in folders, one per step or library, declared in `bake/folders.json`:
-- **Libraries** are ordered, and each may import the libraries before it.
+- **Libraries** are ordered, and each may import the libraries before it. They hold machinery (the store, keys, codecs, readers
+  of inputs), never a step's rule.
 - **Steps** are imported only by the orchestrators (`above`: tools/world_bake.py, tools/planes_faces_stage.py, the commands and
-  bake/tools). Each step lists the other steps it reads, one reason each, and reads them only through that step's interface module
-  (its pieces' codec and reader).
+  bake/tools), and by other steps file by file. A rule several steps use is one file in the folder of the step that owns the fact.
+  Each step that uses it declares that file, with its reason, in its `imports`. A step that needs another step's result, not its
+  rule, reads that step's pieces.
 
 `tests/test_bake_folders.py` checks every import, function-level ones included. It also checks that every module under bake/ is in
 exactly one folder. An import across folders needs an entry with its reason in `tests/bake_folders_allowlist.json`. The list only

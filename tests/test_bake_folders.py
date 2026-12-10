@@ -1,4 +1,6 @@
-"""ADR 0314: the bake's code in folders, one per step or library (bake/folders.json), and no import across folders without a reason."""
+"""ADR 0314: the bake's code in folders, one per step or library (bake/folders.json). A step imports another step's code only file by
+file, each file declared with its reason (a shared rule kept by its owner, or the owner's interface); anything else needs an allowlist
+entry, and the allowlist only shrinks."""
 import ast
 import json
 import os
@@ -102,10 +104,8 @@ def crossings(doc):
                 continue
             if t_kind == "library" and (kind == "step" or t_index < index):
                 continue
-            if t_kind == "step" and kind == "step":
-                step = doc["steps"][t_name]
-                if step["interface"] == target and t_name in doc["steps"][name]["imports"]:
-                    continue
+            if t_kind == "step" and kind == "step" and target in doc["steps"][name]["imports"]:
+                continue
             out.add((module, target))
     return out, stars
 
@@ -123,16 +123,17 @@ class BakeFolders(unittest.TestCase):
         self.assertEqual(sorted(bake_modules() - set(declared)), [], "a bake module in no folder: add it to bake/folders.json")
         self.assertEqual(sorted(m for m in declared if module_path(m) is None), [], "bake/folders.json names a module that is gone")
 
-    def test_a_step_declares_each_step_it_imports_with_a_reason(self):
+    def test_a_step_declares_each_file_of_another_step_it_imports_with_a_reason(self):
+        owner = {m: n for n, step in self.doc["steps"].items() for m in step["modules"]}
         for name, step in self.doc["steps"].items():
-            for other, why in step["imports"].items():
-                self.assertIn(other, self.doc["steps"], name)
-                self.assertIsNotNone(self.doc["steps"][other]["interface"], "%s imports %s, which has no interface" % (name, other))
-                self.assertTrue(why.strip(), "%s imports %s without a reason" % (name, other))
+            for module, why in step["imports"].items():
+                self.assertIn(module, owner, "%s declares %s, which is in no step's folder" % (name, module))
+                self.assertNotEqual(owner[module], name, "%s declares its own file %s" % (name, module))
+                self.assertTrue(why.strip(), "%s imports %s without a reason" % (name, module))
 
     def test_no_import_crosses_a_folder_without_an_allowlist_entry(self):
         found, _ = crossings(self.doc)
-        self.assertEqual(sorted(found - set(self.allowed)), [], "an import across folders: import a library or the step's interface, or give the reason in tests/bake_folders_allowlist.json")
+        self.assertEqual(sorted(found - set(self.allowed)), [], "an import across folders: import a library, or declare the other step's file in bake/folders.json with its reason")
 
     def test_the_allowlist_only_holds_imports_that_still_cross(self):
         found, _ = crossings(self.doc)

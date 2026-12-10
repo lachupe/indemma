@@ -138,14 +138,12 @@
     "terrain_facts",
     "transform_facts"
    ],
-   "interface": null,
    "imports": {}
   },
   "people": {
    "modules": [
     "bake.transform_people"
    ],
-   "interface": null,
    "imports": {}
   },
   "rooms": {
@@ -156,7 +154,6 @@
     "bake.room_graph",
     "bake.transform_rooms"
    ],
-   "interface": null,
    "imports": {}
   },
   "edges": {
@@ -188,21 +185,18 @@
     "bake.edges.way_sides",
     "bake.transform_edges"
    ],
-   "interface": null,
    "imports": {}
   },
   "layout_rooms": {
    "modules": [
     "bake.transform_layout_rooms"
    ],
-   "interface": null,
    "imports": {}
   },
   "mountain": {
    "modules": [
     "bake.mountain"
    ],
-   "interface": null,
    "imports": {}
   },
   "land": {
@@ -243,14 +237,12 @@
     "bake.water_falls",
     "bake.water_rules"
    ],
-   "interface": null,
    "imports": {}
   },
   "coarse_plan": {
    "modules": [
     "bake.coarse_bodies"
    ],
-   "interface": null,
    "imports": {}
   },
   "surface": {
@@ -276,7 +268,6 @@
     "bake.surface_window",
     "land_compile"
    ],
-   "interface": null,
    "imports": {}
   },
   "water": {
@@ -306,7 +297,6 @@
     "bake.water_spikes",
     "bake.water_verdict"
    ],
-   "interface": null,
    "imports": {}
   },
   "planes": {
@@ -343,14 +333,12 @@
     "bake.ridge_lips",
     "bake.side_angle"
    ],
-   "interface": null,
    "imports": {}
   },
   "ways": {
    "modules": [
     "bake.way_records"
    ],
-   "interface": null,
    "imports": {}
   },
   "cave_shell": {
@@ -373,7 +361,6 @@
     "bake.cave_shell.ways",
     "bake.cave_shell.zones"
    ],
-   "interface": null,
    "imports": {}
   },
   "side_pieces": {
@@ -414,7 +401,6 @@
     "bake.support",
     "bake.town_houses"
    ],
-   "interface": null,
    "imports": {}
   },
   "paint": {
@@ -423,14 +409,12 @@
     "bake.paint_tiles",
     "bake.surface_paint"
    ],
-   "interface": null,
    "imports": {}
   },
   "edge_land": {
    "modules": [
     "bake.transform_edge_land"
    ],
-   "interface": null,
    "imports": {}
   },
   "layout": {
@@ -439,14 +423,12 @@
     "bake.layout_rows",
     "bake.transform_layout"
    ],
-   "interface": null,
    "imports": {}
   },
   "ground_owners": {
    "modules": [
     "bake.ground_owners"
    ],
-   "interface": null,
    "imports": {}
   }
  },
