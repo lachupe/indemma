@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake import paths as store_paths  # noqa: E402
 SCRIPT = (".py", ".sh", ".gd")
 PATH_IN_TEXT = re.compile(r"(?<![\w/.\-])((?:tools|bake|src|tests)/[\w/.\-]*\.(?:py|sh|gd))\b")
 RUNNERS = ("tools/world_bake.py", "bake/recipe.py", "bake/manifest.py", "bake/needs.py", "tools/planes_faces_stage.py", "tools/terrain_facts.py")
@@ -36,7 +37,9 @@ def joined_scripts(path):
     with open(path, encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     space = {"os": os, "sys": sys, "Path": Path, "__file__": os.path.abspath(path)}
-    for node in tree.body:   # the module's anchors: HERE = os.path.dirname(os.path.abspath(__file__)), PROJECT = ..., TOOLS = ...
+    for node in tree.body:
+        if isinstance(node, ast.ImportFrom) and node.module == "bake":
+            space.update({alias.asname or alias.name: store_paths for alias in node.names if alias.name == "paths"})
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             try:
                 space[node.targets[0].id] = eval(compile(ast.Expression(node.value), path, "eval"), dict(space))
