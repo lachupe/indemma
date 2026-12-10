@@ -76,6 +76,7 @@ ART = {
     "bm-traders-way-meadow": ("dwarven/murals/bm-traders-way-meadow", "wall", "Trader's Way's painted outdoor scene, Blue Mountains (FEAT.285 M5)"),
     "bm-uzbadul-gem-lord": ("dwarven/murals/bm-uzbadul-gem-lord", "wall", "a stone-inlay dwarf lord with ruby eyes, Felak Uzbadul (FEAT.285 M6)"),
     "east-temple-alloy-band": ("evil/murals/east-temple-alloy-band", "wall", "a band of a bluish alloy where wall meets ceiling, the east priest's temple (5620)"),
+    "east-temple-blue-veins": ("evil/murals/east-temple-blue-veins", "wall", "the crypt's polished west wall, its mineral veins glowing a weak blue (5608)"),
     "east-temple-burial-relief": ("evil/murals/east-temple-relief-burial", "wall", "reliefs of burial rites and darker rituals, the east priest's temple (5616)"),
     "east-temple-sun-dome": ("evil/murals/east-temple-dome-sun", "dome", "the Domed Chamber's low dome of a sun with rays and two ribbons (103161)"),
     "east-temple-louver-dome": ("evil/murals/east-temple-dome-louver", "dome", "the main hall's smoke-dark dome with its louver (119746)"),

@@ -52,6 +52,8 @@ early-men-frieze.tscn
 early-men-frieze_rock.png
 east-temple-alloy-band.jpg
 east-temple-alloy-band.tscn
+east-temple-blue-veins.jpg
+east-temple-blue-veins.tscn
 east-temple-burial-relief.jpg
 east-temple-burial-relief.tscn
 east-temple-entrance-dome.jpg

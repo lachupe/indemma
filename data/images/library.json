@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1053,
+ "count": 1055,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -9941,6 +9941,25 @@
    ]
   },
   {
+   "id": "evil/murals/east-temple-blue-veins",
+   "file": "east-temple-blue-veins.png",
+   "sha256": "fd9820de3d9f9029e55c769ead15a3b556e6d49b3637756d5b5f63d600c3790c",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "Seamless square texture, flat front-on view of a dark grey natural rock wall in a cave, the surface polished smooth by hand. Thin branching veins and fine specks of minerals run through the stone and glow with a weak pale bluish radiance against the dark rock. Even lighting, no shadows from a light source, no objects, no frame, tileable edges.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/wall-blue-veins.png"
+   ]
+  },
+  {
    "id": "evil/murals/east-temple-dome-entrance",
    "file": "east-temple-dome-entrance.png",
    "sha256": "e3684ffeea3a108ad2b3271797579be5fe4c5434d6e62db560a9c0122690f616",
@@ -13863,6 +13882,35 @@
    ],
    "kept_at": [
     "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Granite_Column.png"
+   ]
+  },
+  {
+   "id": "ruins/temples/east-temple-temple-iron-spiral-stair",
+   "file": "east-temple-temple-iron-spiral-stair.png",
+   "sha256": "969cd723c896405a9dc04f2711ec0ad31cd29eb0eb142e7bf6b62b01d9f380e3",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. A narrow cast-iron spiral stair winding around a single iron pole, about two turns, the steps cast as open lace-work yet thick and strong, a plain iron rail; dark iron, rust at the edges. 'A narrow cast-iron stair winds around an iron pole ... The iron steps were crafted to look like lace, yet they can obviously support great weight.' No trees, no Gondor symbols, no blood, no glow. Only this one object in the picture.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "east-temple-temple-iron-spiral-stair",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a261b9-7b0a-72ee-9935-138534de1dda",
+     "credits": 15,
+     "at": "2026-12-10 21:52"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Iron_Spiral_Stair.png"
    ]
   },
   {
