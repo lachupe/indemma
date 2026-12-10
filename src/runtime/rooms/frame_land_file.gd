@@ -242,8 +242,10 @@ static func sheet_room(layout: MapLayout, id: String) -> bool:
 	var file: FrameLandFile = of(layout.catalogue())
 	return file.has_frame(frame) and file.sheet_of(frame, id, layout.rect_of(id))
 
-static func under_deck(layout: MapLayout, id: String) -> bool:
+static func land_under_deck(layout: MapLayout, id: String) -> bool:
 	var frame: StringName = layout.frame_of(id)
+	if frame == MapLayout.WORLD:
+		return layout.ground != null and layout.ground.land_under_deck(id)
 	var file: FrameLandFile = of(layout.catalogue())
 	return file.has_frame(frame) and file.water_under(frame, layout.rect_of(id))
 

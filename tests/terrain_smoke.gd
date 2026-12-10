@@ -478,7 +478,7 @@ func check_river_banks() -> void:
 		await settle_scene()
 		var view: MapRoomView = app.window.views.get(id, null)
 		var sheet: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") if view != null else null
-		if layout.ground.land_under_deck(id):
+		if FrameLandFile.land_under_deck(layout, id):
 			under_deck.append(id)
 			if sheet != null:
 				sheet_kept.append(id)
