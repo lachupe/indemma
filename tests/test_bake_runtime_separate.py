@@ -29,7 +29,6 @@ FACT_FORMATS = {
 
 DECIDING_LEFT = {
     "way.lid": "WayShape.hatch: to become a baked way field",
-    "way.height": "WayShape.reach_of: to become a baked way field",
     "way.opening": "WayShape.hole: to become a baked way field",
     "plate.rim": "PlateRim: to become a baked plate field",
     "room.house_floor": "MapLayout.house_floor: to become a baked room field",

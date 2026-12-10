@@ -114,7 +114,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 				if passing:
 					planned = through
 				else:
-					var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, planned, way, doorways)
+					var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, way, doorways)
 					if not climbing.is_empty():
 						result[direction] = climbing
 						depths_of[direction] = depths
@@ -548,7 +548,7 @@ static func aloft_climb(catalogue: MapCatalogue, overlay: MapOverlay, layout: Ma
 	return climbed
 
 static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
-		planned: Dictionary, way: Dictionary, doorways: Array[bool]) -> Dictionary:
+		way: Dictionary, doorways: Array[bool]) -> Dictionary:
 	var kind: String = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
 	var lower: bool = layout.ground.stand_height(id) <= layout.ground.stand_height(far) \
 		or not id in ExitRule.of_room(catalogue.rooms, far, MapPresentation.opposite(direction))
