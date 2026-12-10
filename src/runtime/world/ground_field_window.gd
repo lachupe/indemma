@@ -18,7 +18,7 @@ static func open(folder: String, spec: Variant) -> GroundFieldWindow:
 	var window := GroundFieldWindow.new()
 	window.file = read
 	var blank := Image.create_empty(read.side, read.side, false, GroundFieldFile.PIXELS)
-	window.tiles = TileRing.new(RING, blank, read.pictures, read.has, read.tile)
+	window.tiles = TileRing.new(RING, TileRing.blank_array(blank, RING * RING * read.pictures), 0, read.pictures, read.has, read.tile)
 	return window
 
 static func point_span(low: float, high: float, offset: float, reach: float) -> Vector2i:

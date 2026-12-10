@@ -1,5 +1,7 @@
 #ifdef LAND_LIT
 render_mode cull_back, diffuse_burley;
+#elif defined(LAND_BAKE)
+#include "res://src/runtime/world/shaders/land_bake_blend.gdshaderinc"
 #else
 render_mode unshaded, cull_back, shadows_disabled;
 #endif
@@ -13,8 +15,6 @@ render_mode unshaded, cull_back, shadows_disabled;
 #include "res://src/runtime/world/shaders/land_codecs.gdshaderinc"
 #include "res://src/runtime/world/shaders/land_near_codec.gdshaderinc"
 
-uniform sampler2D world_classes : filter_linear_mipmap, repeat_disable;
-uniform sampler2D world_country : filter_linear, repeat_disable;
 uniform bool country_on = false;
 #if CURRENT_RENDERER != RENDERER_COMPATIBILITY
 uniform sampler2D world_region_rock : filter_linear, repeat_disable;

@@ -6109,7 +6109,7 @@
    "readers": [
     "src/runtime/rooms/land_holes.gd:of_views",
     "src/runtime/rooms/way_builder.gd:build_room",
-    "src/runtime/world/shaders/world_terrain.gdshader"
+    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [

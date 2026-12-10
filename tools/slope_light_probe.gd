@@ -31,7 +31,7 @@ extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const TerrainShader: Shader = preload("res://src/runtime/world/shaders/terrain.gdshader")
-const LandShader: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
+const LandShader: Shader = preload("res://src/runtime/world/shaders/world_terrain_sampled.gdshader")
 const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 
 const PIECE: float = 12.0

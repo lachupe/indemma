@@ -1,12 +1,15 @@
 #include "res://src/runtime/world/shaders/land_vertex.gdshaderinc"
 #include "res://src/runtime/world/shaders/water.gdshaderinc"
 
+uniform sampler2D world_classes : filter_linear_mipmap, repeat_disable;
+uniform sampler2D world_country : filter_linear, repeat_disable;
 uniform sampler2D world_sea_mask : hint_default_white, filter_linear_mipmap, repeat_disable;
 uniform sampler2DArray room_fields : filter_nearest, repeat_disable;
 const int ROOM_GROUNDS_LAYER = 0;
 const int ROOM_ROADS_LAYER = 1;
 const int ROOM_OFFSETS_LAYER = 2;
-const int ROOM_COVER_LAYER = 3;
+const int ROOM_COVER_BASE_LAYER = 3;
+const int ROOM_COVER_REGION_LAYER = 4;
 uniform vec3 deep_sea_color : source_color = vec3(0.184, 0.325, 0.447);
 global uniform float water_detail;
 uniform vec3 river_color : source_color = vec3(0.13, 0.18, 0.17);
@@ -17,10 +20,8 @@ uniform vec3 road_color : source_color = vec3(0.482, 0.435, 0.341);
 #include "res://src/runtime/world/shaders/road_surface.gdshaderinc"
 #include "res://src/runtime/world/shaders/road_wear.gdshaderinc"
 
-#ifdef LAND_BAKE
 uniform int bake_pass = 0;
-#endif
-#if defined(LAND_BAKE) && defined(GROUND_SURFACE)
+#ifdef GROUND_SURFACE
 LandNear land_near_of(CoverMix cm, float wood_class, float road, float marsh) {
 	float wood = wood_class * (1.0 - cm.hold) * (1.0 - cm.open);
 	float rest = 1.0 - road;
@@ -461,8 +462,6 @@ void fragment() {
 		lit_bump = normalize(lit_bump + mix(ground_bump * bare, way_bump, painted_way));
 	}
 #endif
-	float marsh_here = marsh_share;
-#ifdef LAND_BAKE
 	float baked_water = max(max(sea, room_share * room_wet), road_pool);
 	float hold_here = 1.0;
 #ifdef MOUNTAIN_SURFACE
@@ -480,23 +479,5 @@ void fragment() {
 #endif
 	ALBEDO = to_output(bake_pass == 0 ? color : (bake_pass == 1 ? vec3(lit_bump.x * 0.5 + 0.5, lit_bump.z * 0.5 + 0.5, baked_water)
 		: (bake_pass == 2 ? pass_2 : (bake_pass == LAND_NEAR_GROUND_PASS ? near_ground : near_road))));
-#endif
-#ifndef LAND_BAKE
-	float snow_hold = 1.0;
-#ifdef MOUNTAIN_SURFACE
-	if (mountain_on) {
-		snow_hold = cover_hold(normal, mp);
-	}
-#endif
-	LandWeather weather;
-	color = land_marks(color, uv, class_wander, max(max(sea, river), room_share * room_wet), snow_hold, road_here, weather);
-	LandLook look = land_light(color, lit_bump, max(max(sea, room_share * room_wet), road_pool), road_pool, marsh_here, weather, cut_rim,
-		CAMERA_POSITION_WORLD);
-	ALBEDO = to_output(look.colour);
-#ifdef LAND_LIT
-	NORMAL = normalize((VIEW_MATRIX * vec4(look.normal, 0.0)).xyz);
-	ROUGHNESS = look.rough;
-	SPECULAR = look.spec;
-#endif
-#endif
+	ALPHA = bake_pass == 0 ? smoothstep(0.2, 0.6, kind.g) : (bake_pass == 1 ? (country_on ? texture(world_country, uv).r : 0.0) : 1.0);
 }

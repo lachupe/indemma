@@ -30,7 +30,7 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `bake/ways/path_rules.gd`, `src/shared/map/path_record.gd` | `PathRules.find_all()`: exits drawn as trodden paths; `PathRecord` |
 | `src/runtime/rooms/path_climbs.gd` | `PathClimbs`: the climbing piece of a steep path |
 | `bake/layout/relief_scale.gd` | `ReliefScale`: the mild miniature (`relief_scale` overlay field) |
-| `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/world_terrain.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera |
+| `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/world_terrain_sampled.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera, placed from the land levels (near: LandBake; far: shipped, `FarLevelsWindow`) |
 | `src/runtime/map/land_paint.gd` | `LandPaint`: the surface's paint (plates, paths, wear, wetness) for the land's shader |
 | `bake/road_surfaces.py`, `data/vocab/road_words.json` | Each road room's surface and condition (FEAT.248), into `cover.bin`'s region texel |
 | `bake/cover_field.py` | The ground field (PERF.62): what the ground is at every point a unit apart (kinds and weights, states, bloom, accents), worked out once from `cover.bin` into `ground_field.bin`; tiles of 16 x 16 cells kept as pieces in the store, a tile made again only where a cell it reads changed |
@@ -149,7 +149,7 @@ mud) and condition (kept, worn, overgrown, ruined): the land reading's lc-3 `roa
 floor, the nearest along the road, the area's sure vote, the terrain's. They ride in `cover.bin`'s region texel (A bits 4-7 the surface,
 0 none; R bits 5-6 the condition) of the room's cell and the two rings of cells round it, so the corridors between plates carry them.
 
-The land draws no second road: the paint's routes (`land_paint()`, marked ways) and the rooms' road_line roads (`world_terrain.gdshader`)
+The land draws no second road: the paint's routes (`land_paint()`, marked ways) and the rooms' road_line roads (`world_terrain_body.gdshaderinc`, the land producer)
 keep their lines and hand the distance from the middle to `road_paint()` (`road_surface.gdshaderinc`), which lays the surface's layer of
 the ground array (ruts, a grass crown, broken paving's gaps), the condition (a bare shoulder, grass creeping in, gaps), the edge (soft
 on earth, hard on paving, gravel spilling), the land's verge (a trodden verge into grass, sand drifting over, mud in a marsh, leaf
