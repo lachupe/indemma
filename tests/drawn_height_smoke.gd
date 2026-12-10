@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# GroundHeight.room_drawn_at() is the floor's mesh (MapTerrain.relief_arrays()) as it is drawn, so that what stands on
+# GroundHeight.room_drawn_at() is the floor's mesh (RoomGround.relief_arrays()) as it is drawn, so that what stands on
 # the ground through DrawnGround.in_room() -- the crowd, the player, the exit markers -- stands on the triangles,
 # not on the function between their points (up to 0.19 off on steep rooms, tools/figures_ground_probe.gd). It rests on
 # the mesh splitting every square of its grid the same way (corner a to corner c) on a grid of RELIEF_STEP from -8: a
@@ -15,7 +15,7 @@ func run() -> void:
 	# Hill country rising to 3.4 round a room at an odd place of the map, its neighbours higher and lower: knolls,
 	# swells and the level disc in the middle all come into it.
 	var relief := PackedFloat32Array([3712.0, -928.0, 3.4, 2.0, 4.6, 3.4, 1.0, 4.6, 3.4, 2.0, 1.0, 0.0])
-	var arrays: Array = MapTerrain.relief_arrays(relief, [] as Array[Rect2], 0.0, PackedFloat32Array(), PackedFloat32Array())
+	var arrays: Array = RoomGround.relief_arrays(relief, [] as Array[Rect2], 0.0, PackedFloat32Array(), PackedFloat32Array())
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var rng := RandomNumberGenerator.new()
@@ -43,7 +43,7 @@ func run() -> void:
 	# lines too (a stair's opening and a miniature's inner floor off the RELIEF_STEP lattice), which drawn_height() is not;
 	# and the copy laid under the floor (`drop`) is not taken for a row of it.
 	var holes: Array[Rect2] = [Rect2(-1.3, 2.15, 2.7, 1.9), Rect2(3.05, -6.4, 3.3, 2.2)]
-	var cut: Array = MapTerrain.relief_arrays(relief, holes, 0.32, PackedFloat32Array(), PackedFloat32Array())
+	var cut: Array = RoomGround.relief_arrays(relief, holes, 0.32, PackedFloat32Array(), PackedFloat32Array())
 	var grid: Dictionary = RoomRelief.relief_grid(cut)
 	var cut_vertices: PackedVector3Array = cut[Mesh.ARRAY_VERTEX]
 	var cut_indices: PackedInt32Array = cut[Mesh.ARRAY_INDEX]

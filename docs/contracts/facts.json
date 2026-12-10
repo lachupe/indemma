@@ -8786,12 +8786,14 @@
    "owner": "src/shared/map/tile_store.gd:decode_tile",
    "record": "cave_shell.bin (bake/tiles/pack.py write_store(); the cave step writes it); room_tiles.bin from PERF.36 session 5",
    "readers": [
-    "src/runtime/world/cave_shell_draw.gd",
-    "src/runtime/world/cave_secret_draw.gd",
-    "src/runtime/world/cave_formation_draw.gd",
-    "src/runtime/ground/cave_room_field.gd",
     "bake/cave_shell/checks.py",
+    "bake/tiles/rooms.py",
     "bake/tools/cave_shell_census.py",
+    "src/runtime/ground/cave_room_field.gd",
+    "src/runtime/world/cave_formation_draw.gd",
+    "src/runtime/world/cave_secret_draw.gd",
+    "src/runtime/world/cave_shell_draw.gd",
+    "src/shared/rooms/room_tiles.gd",
     "tools/cave_shell_identity.py",
     "tools/side_closers_census.py"
    ],
@@ -8849,6 +8851,69 @@
    ],
    "drawn_check": "tests/ground_items_ground_smoke.gd (a cave room's markers stand on the shell floor CaveShellDraw draws from the store's G batches)",
    "ticket": "PERF.36 session 1",
+   "state": "open"
+  },
+  {
+   "id": "room.static_geometry",
+   "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
+   "stage": "shared rooms",
+   "owner": "src/shared/rooms/room_sink.gd:add",
+   "record": "room_tiles.bin (bake/tiles/rooms.py pack_rooms(); the bake step writing it is PERF.36 session 5): G batches per room, material keys in the header, each batch's record in the G section's room records",
+   "readers": [
+    "src/runtime/rooms/room_attach.gd:ground",
+    "src/shared/rooms/room_tiles.gd:sink_of",
+    "src/runtime/render/material_library.gd:of_key",
+    "bake/tiles/rooms.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(MeshInstance3D|MultiMeshInstance3D)\\.new\\(|\\badd_child\\(",
+     "paths": [
+      "src/shared/rooms/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 3 (the producer makes data, never nodes)"
+    },
+    {
+     "pattern": "\\bMapTerrain\\.(relief_mesh|relief_arrays|raise_shade)\\b|\\b(LAND|CLIFF)_GROUND_SHADER\\b|\\bRoomRelief\\.relief_lines\\b",
+     "paths": [
+      "src/*",
+      "tests/*",
+      "tools/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 3 (the ground's geometry and material key are RoomGround's)"
+    },
+    {
+     "pattern": "TerrainSurface\"",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/rooms/room_attach.gd"
+     ],
+     "known": [
+      "src/runtime/rooms/room_hedges.gd",
+      "src/runtime/rooms/soil_skirt.gd",
+      "src/runtime/rooms/map_terrain.gd",
+      "src/runtime/rooms/room_materials.gd",
+      "src/runtime/rooms/stand_clear.gd",
+      "src/runtime/rooms/ground_field.gd",
+      "src/runtime/rooms/room_borders.gd",
+      "src/runtime/world/ground_cover.gd"
+     ],
+     "removed_by": "PERF.36 session 4+ (readers take the ground from the room's sink, not its node: RS instances at 2a)"
+    }
+   ],
+   "guards": [
+    "tests/test_room_tiles.py",
+    "tests/room_tiles_smoke.gd"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd (real rooms of every kind of ground: the producer's ground packed by bake/tiles/rooms.py, read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
+   "ticket": "PERF.36 session 3",
    "state": "open"
   }
  ],

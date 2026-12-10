@@ -70,6 +70,7 @@ var _catalogue: MapCatalogue
 var _overlay: MapOverlay
 var _side_records: Dictionary[int, Dictionary] = {}
 var room_build: RoomBuild
+var room_sink: RoomSink
 var bake_sides: Array[Dictionary] = []
 var _piece: Dictionary = {}
 var ground_facts := RoomGroundFacts.new()
@@ -310,6 +311,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	WayObject.hang_all(self, id, catalogue, overlay)
 	sides_known = []
 	soil = {}
+	room_sink = null
 	_catalogue = null
 	_overlay = null
 	_side_records.clear()

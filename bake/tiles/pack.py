@@ -13,6 +13,7 @@ TILE = 128.0
 QUANTUM = 64
 TONE_STEPS = 128.0
 UV_STEPS = 4096.0
+UV2_STEPS = 1024.0
 SCALE_STEPS = 4096.0
 ROW_SCALE_STEPS = 32.0
 LEVEL = 19
@@ -32,6 +33,7 @@ ROWS_HEAD = struct.Struct("<Iiii")
 GROUP_HEAD = struct.Struct("<HHHH")
 
 HAS_UV = 1
+HAS_UV2 = 2
 TILTED = 1
 BEHAVES = 2
 PICK = 4
@@ -108,15 +110,10 @@ def pack_geometry(batches, records=None):
         if layers.shape[1] > MOST_LAYERS:
             raise ValueError("a batch with more than %d layer bytes" % MOST_LAYERS)
         uvs = batch.get("uvs")
-        flags = HAS_UV if uvs is not None else 0
+        uvs2 = batch.get("uvs2")
+        flags = (HAS_UV if uvs is not None else 0) | (HAS_UV2 if uvs2 is not None else 0)
         out += BATCH_HEAD.pack(batch.get("room", NO_ROOM), batch["material"], layers.shape[1], flags, len(q), len(indices), *[int(b) for b in base])
-        if uvs is not None:
-            u = np.rint(np.asarray(uvs, float) * UV_STEPS).astype(np.int64)
-            uv_base = u.min(axis=0)
-            u -= uv_base
-            if u.max() > 0xFFFF:
-                raise ValueError("a batch's uvs span more than 16 bits")
-            out += UV_BASE.pack(*[int(b) for b in uv_base])
+        planes_uv = [_uv_steps(uvs, UV_STEPS, out), _uv_steps(uvs2, UV2_STEPS, out)]
         for axis in range(3):
             out += _planes(q[:, axis], 2)
         o = np.rint(octahedral(np.asarray(batch["normals"], float)) * 127).astype(np.int64)
@@ -127,10 +124,23 @@ def pack_geometry(batches, records=None):
             out += _planes(shade[:, channel], 1)
         for channel in range(layers.shape[1]):
             out += _planes(np.clip(layers[:, channel], 0, 255), 1)
-        if uvs is not None:
-            out += _planes(u[:, 0], 2) + _planes(u[:, 1], 2)
+        for u in planes_uv:
+            if u is not None:
+                out += _planes(u[:, 0], 2) + _planes(u[:, 1], 2)
         out += _planes(indices, 2)
     return bytes(out)
+
+
+def _uv_steps(uvs, steps, out):
+    if uvs is None:
+        return None
+    u = np.rint(np.asarray(uvs, float).reshape(-1, 2) * steps).astype(np.int64)
+    uv_base = u.min(axis=0)
+    u -= uv_base
+    if u.max() > 0xFFFF:
+        raise ValueError("a batch's uvs span more than 16 bits")
+    out += UV_BASE.pack(*[int(b) for b in uv_base])
+    return u
 
 
 def unpack_geometry(body):
@@ -143,19 +153,19 @@ def unpack_geometry(body):
     while read.at < len(body):
         room, material, layer_count, flags, points, count, bx, by, bz = read.head(BATCH_HEAD)
         uv_base = read.head(UV_BASE) if flags & HAS_UV else None
+        uv2_base = read.head(UV_BASE) if flags & HAS_UV2 else None
         q = np.stack([read.planes(points, 2) for _ in range(3)], axis=1)
         o = np.stack([read.planes(points, 1), read.planes(points, 1)], axis=1)
         o = np.where(o > 127, o - 256, o) / 127.0
         shade = np.stack([read.planes(points, 1) for _ in range(3)], axis=1) / TONE_STEPS
         layers = np.stack([read.planes(points, 1) for _ in range(layer_count)], axis=1) if layer_count else np.zeros((points, 0), np.int64)
-        uvs = None
-        if uv_base is not None:
-            uvs = (np.stack([read.planes(points, 2), read.planes(points, 2)], axis=1) + uv_base) / UV_STEPS
+        uvs = None if uv_base is None else (np.stack([read.planes(points, 2), read.planes(points, 2)], axis=1) + uv_base) / UV_STEPS
+        uvs2 = None if uv2_base is None else (np.stack([read.planes(points, 2), read.planes(points, 2)], axis=1) + uv2_base) / UV2_STEPS
         indices = read.planes(count, 2)
         if count and int(indices.max()) >= points:
             raise ValueError("a batch's triangles name points it does not have")
         batches.append({"room": room, "material": material, "points": (q + [bx, by, bz]) / QUANTUM, "normals": from_octahedral(o),
-                        "triangles": indices.reshape(-1, 3), "tones": shade, "layers": layers, "uvs": uvs})
+                        "triangles": indices.reshape(-1, 3), "tones": shade, "layers": layers, "uvs": uvs, "uvs2": uvs2})
     return records, batches
 
 

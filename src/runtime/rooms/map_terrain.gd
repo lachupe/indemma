@@ -2,9 +2,6 @@ class_name MapTerrain
 extends RefCounted
 
 const GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain.gdshader")
-const CLIFF_GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain_cliff.gdshader")
-const LAND_GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain_land.gdshader")
-const LIFT_SHADE: float = 0.35
 const STYLE_IDS: Dictionary = {"trail": 0.0, "dirt": 1.0, "gravel": 2.0, "paved": 3.0}
 
 static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, tint: Color, overlay: MapOverlay = null) -> void:
@@ -49,10 +46,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			room.set_meta("course", course)
 			var roads: Dictionary = room.road_data
 			room.road_data = {}
-			lay_floor(room, catalogue, catalogue.layout.ground.ground_colour(str(waters[0])), GroundKinds.TYPES["WATER"], 0.0, true)
+			lay_floor(room, catalogue, catalogue.layout.ground.ground_colour(str(waters[0])), GroundKinds.TYPES["WATER"], 0.0, true, null, drop)
 			room.road_data = roads
-			var laid: Node = RoomGroundFrame.ground_node(room)
-			(laid.get_child(laid.get_child_count() - 1) as Node3D).position.y += drop
 			return
 		var under: Color = DECK_WATER if not room.deck_front.is_empty() else tint
 		lay_floor(room, catalogue, under if water else tint.darkened(0.45),
@@ -337,39 +332,39 @@ static func clear_of_roads(record: Dictionary, point: Vector3, radius: float, tr
 	return true
 
 static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, terrain_type: int,
-		height: float, roads: bool, plans: RoomPlans = null) -> void:
+		height: float, roads: bool, plans: RoomPlans = null, lift: float = 0.0) -> void:
 	if height == 0.0 and roads and terrain_type < GroundKinds.TYPES["WATER"] and terrain_type != GroundKinds.TYPES["CAVERN"] \
 			and room.sky == BakedRooms.UNDERGROUND and SpaceFloor.cave(catalogue.layout, room.id):
 		terrain_type = GroundKinds.TYPES["CAVERN"]
 		if tint.is_equal_approx(Color(str(GroundKinds.COLOURS.get(room.terrain, GroundKinds.COLOUR_NONE)))):
 			tint = Color(str(GroundKinds.COLOURS["CAVERN"]))
-	var material := ShaderMaterial.new()
+	var params: Dictionary = {}
 	var cliff: Array = RoomFaces.cliff_facts(room, catalogue) if height == 0.0 and roads and terrain_type < GroundKinds.TYPES["WATER"] else [Vector4.ZERO, [], Vector4.ZERO]
 	var cliff_sides: Vector4 = cliff[0]
-	material.shader = CLIFF_GROUND_SHADER if cliff_sides != Vector4.ZERO \
-		else LAND_GROUND_SHADER if terrain_type < GroundKinds.TYPES["WATER"] else GROUND_SHADER
-	material.set_shader_parameter("ground_color", tint)
+	var key: String = RoomGround.CLIFF if cliff_sides != Vector4.ZERO \
+		else RoomGround.LAND if terrain_type < GroundKinds.TYPES["WATER"] else RoomGround.WATER
+	params["ground_color"] = tint
 	var coordinate: Vector3i = catalogue.layout.cell_of(room.id)
-	material.set_shader_parameter("map_origin", Vector2(coordinate.x, -coordinate.y) * Grid.SIZE)
+	params["map_origin"] = Vector2(coordinate.x, -coordinate.y) * Grid.SIZE
 	room.ground_facts.set_cell(coordinate)
-	material.set_shader_parameter("terrain_type", terrain_type)
-	material.set_shader_parameter("water_edges", BakedRooms.vector(catalogue, room.id, "water_edges"))
+	params["terrain_type"] = terrain_type
+	params["water_edges"] = BakedRooms.vector(catalogue, room.id, "water_edges")
 	if terrain_type >= GroundKinds.TYPES["WATER"]:
-		set_water(material, room, catalogue)
+		set_water(params, room, catalogue)
 		if terrain_type in GroundKinds.WATER_TYPES and height == 0.0:
-			material.set_shader_parameter("land_cells", land_cells(catalogue, room.id))
+			params["land_cells"] = land_cells(catalogue, room.id)
 	elif shallows_round(room.ground_across):
-		set_corner_flows(material, room, catalogue)
+		set_corner_flows(params, room, catalogue)
 	var lit_shallows: bool = terrain_type == GroundKinds.TYPES["SHALLOW"] and height == 0.0 and not room.ground_facts.has_relief()
 	if (terrain_type in GroundKinds.WATER_TYPES or lit_shallows) and height == 0.0:
-		material.set_shader_parameter("bank_lit", lit_shallows)
+		params["bank_lit"] = lit_shallows
 		var bank: Dictionary = bank_profile(catalogue, room.id, room.ground_across)
 		var slopes: Array = bank["slopes"]
 		var shades: Array = bank["shades"]
-		material.set_shader_parameter("bank_slopes", slopes[0])
-		material.set_shader_parameter("bank_slope_ends", PackedVector4Array([slopes[1], slopes[2]]))
-		material.set_shader_parameter("bank_shades", shades[0])
-		material.set_shader_parameter("bank_shade_ends", PackedVector4Array([shades[1], shades[2]]))
+		params["bank_slopes"] = slopes[0]
+		params["bank_slope_ends"] = PackedVector4Array([slopes[1], slopes[2]])
+		params["bank_shades"] = shades[0]
+		params["bank_shade_ends"] = PackedVector4Array([shades[1], shades[2]])
 	var widths := Vector4.ZERO
 	var edges := Vector4.ZERO
 	var styles := Vector4.ZERO
@@ -395,42 +390,42 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 			room.sides_known[side] if room.sides_known.size() == 4 else {})
 		offsets[side] = leaves["offset"]
 		edges[side] = minf(edges[side], float(leaves["room"]) * Grid.SIZE)
-	material.set_shader_parameter("road_widths", widths)
-	material.set_shader_parameter("edge_widths", edges)
-	material.set_shader_parameter("road_styles", styles)
-	material.set_shader_parameter("road_partner_styles", partner_styles)
+	params["road_widths"] = widths
+	params["edge_widths"] = edges
+	params["road_styles"] = styles
+	params["road_partner_styles"] = partner_styles
 	var lines: Dictionary = road_record(widths, edges, styles, offsets, dims)
 	if not lines.is_empty(): lines["scale"] = dims * room.ground_facts.relief_scale
 	room.ground_facts.road_lines = lines
 	var middle: Vector3 = RectIndex.size_offset(layout, room.id)
 	if dims != Vector2.ONE or middle != Vector3.ZERO or offsets != Vector4.ZERO:
-		material.set_shader_parameter("room_scale", dims)
-		material.set_shader_parameter("map_origin", Vector2(coordinate.x, -coordinate.y) * Grid.SIZE + Vector2(middle.x, middle.z))
-		material.set_shader_parameter("road_offsets", offsets)
+		params["room_scale"] = dims
+		params["map_origin"] = Vector2(coordinate.x, -coordinate.y) * Grid.SIZE + Vector2(middle.x, middle.z)
+		params["road_offsets"] = offsets
 	if height == 0.0 and roads:
 		var spans: Array = room.land_spans_of(catalogue)
 		room.ground_facts.set_land_spans(spans)
 		var sides := Vector4.ZERO
 		for side: int in range(4):
 			sides[side] = 0.0 if (spans[side] as Array).is_empty() else 1.0
-		material.set_shader_parameter("land_sides", sides)
+		params["land_sides"] = sides
 		if sides != Vector4.ZERO:
-			material.set_shader_parameter("land_spanned", true)
-			material.set_shader_parameter("land_spans", span_vectors(spans))
+			params["land_spanned"] = true
+			params["land_spans"] = span_vectors(spans)
 		if cliff_sides != Vector4.ZERO:
-			material.set_shader_parameter("cliff_sides", cliff_sides)
-			material.set_shader_parameter("cliff_spans", span_vectors(cliff[1]))
-			material.set_shader_parameter("cliff_rock", CLIFF_ROCK)
+			params["cliff_sides"] = cliff_sides
+			params["cliff_spans"] = span_vectors(cliff[1])
+			params["cliff_rock"] = CLIFF_ROCK
 	if height == 0.0 and roads and not room.ground_across.is_empty():
-		material.set_shader_parameter("cell_blend", true)
-		material.set_shader_parameter("cell_grounds", room.ground_across)
-		material.set_shader_parameter("water_near", water_round(room.ground_across))
-		material.set_shader_parameter("course", room.get_meta("course", Vector4.ZERO))
-		material.set_shader_parameter("pool", room.get_meta("pool", Vector4.ZERO))
+		params["cell_blend"] = true
+		params["cell_grounds"] = room.ground_across
+		params["water_near"] = water_round(room.ground_across)
+		params["course"] = room.get_meta("course", Vector4.ZERO)
+		params["pool"] = room.get_meta("pool", Vector4.ZERO)
 		if catalogue.layout.ground.world_grid(room.id):
 			var shift: Vector3 = RectIndex.size_offset(catalogue.layout, room.id)
-			material.set_shader_parameter("world_grid", true)
-			material.set_shader_parameter("grid_shift", Vector2(shift.x, shift.z))
+			params["world_grid"] = true
+			params["grid_shift"] = Vector2(shift.x, shift.z)
 		var by_rect: Dictionary = room.get_meta("ground_rects", {})
 		if not by_rect.is_empty():
 			var rects: Array[Vector4] = by_rect["rects"]
@@ -440,60 +435,48 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 			for k: int in range(GroundKinds.GROUND_RECTS):
 				padded_rects.append(rects[k] if k < rects.size() else Vector4.ZERO)
 				padded_grounds.append(grounds[k] if k < grounds.size() else Color(0.0, 0.0, 0.0, 0.0))
-			material.set_shader_parameter("rect_count", rects.size())
-			material.set_shader_parameter("ground_rects", padded_rects)
-			material.set_shader_parameter("rect_grounds", padded_grounds)
+			params["rect_count"] = rects.size()
+			params["ground_rects"] = padded_rects
+			params["rect_grounds"] = padded_grounds
 	var relief: PackedFloat32Array = room.ground_facts.relief
 	if room.has_meta("floor_mesh"):
 		room.remove_meta("floor_mesh")
 	if room.surfaced and terrain_type < GroundKinds.TYPES["WATER"]:
 		return
-	var hidden_water: bool = room.surfaced or (terrain_type >= GroundKinds.TYPES["WATER"] and FrameLandFile.sheet_room(catalogue.layout, room.id))
+	var input: Dictionary = {"params": params, "lift": lift,
+		"hidden": room.surfaced or (terrain_type >= GroundKinds.TYPES["WATER"] and FrameLandFile.sheet_room(catalogue.layout, room.id))}
 	if height == 0.0 and not relief.is_empty():
-		var shaped := MeshInstance3D.new()
-		shaped.name = "TerrainSurface"
 		var holes: Array[Rect2] = inner_floors(catalogue, room.id)
 		if "down" in room.vertical_exits:
 			holes.append(RoomExits.stair_hole(room))
-		var edge: PackedFloat32Array = room.ground_facts.land_edge
-		shaped.mesh = relief_mesh(relief, holes, 0.0, raise_controls(catalogue, room.id) if relief.size() >= ReliefMaths.LIFT_AT + 9 else PackedFloat32Array(),
-			edge, plans)
-		room.set_meta("floor_mesh", shaped.mesh)
+		input["relief"] = relief
+		input["holes"] = holes
+		input["edge"] = room.ground_facts.land_edge
+		input["raises"] = raise_controls(catalogue, room.id) if relief.size() >= ReliefMaths.LIFT_AT + 9 else PackedFloat32Array()
 		if not ElevationRead.whole_cells(catalogue.layout, room.id):
 			var sized: Vector2 = catalogue.layout.dims_of(room.id)
-			shaped.scale = Vector3(1.0 + FLOOR_SKIRT / (8.0 * maxf(sized.x, 0.01)), 1.0, 1.0 + FLOOR_SKIRT / (8.0 * maxf(sized.y, 0.01)))
-		material.set_shader_parameter("relief_in_uv2", relief.size() >= ReliefMaths.LIFT_AT + 9 or not edge.is_empty())
-		shaped.material_override = material
-		DrawReach.none(shaped)
-		shaped.visible = not hidden_water and not room.has_meta(CaveRoomField.META)
-		RoomGroundFrame.ground_node(room).add_child(shaped)
-		return
-	var surface := SurfaceTool.new()
-	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var holes: Array[Rect2] = []
-	if height == 0.0:
-		holes = inner_floors(catalogue, room.id)
-		if "down" in room.vertical_exits:
-			holes.append(RoomExits.stair_hole(room))
-	var rectangles: Array[Rect2] = floor_without(holes)
-	if not ElevationRead.whole_cells(catalogue.layout, room.id):
-		rectangles = with_skirt(rectangles, catalogue.layout.dims_of(room.id))
-	for rectangle: Rect2 in rectangles:
-		var a := Vector3(rectangle.position.x, height, rectangle.position.y)
-		var b := Vector3(rectangle.end.x, height, rectangle.position.y)
-		var c := Vector3(rectangle.end.x, height, rectangle.end.y)
-		var d := Vector3(rectangle.position.x, height, rectangle.end.y)
-		for point: Vector3 in [a, b, c, a, c, d]:
-			surface.set_normal(Vector3.UP)
-			surface.add_vertex(point)
-	var mesh: ArrayMesh = GpuReadback.shown(surface)
-	var view := MeshInstance3D.new()
-	view.name = "TerrainSurface"
-	view.mesh = mesh
-	view.material_override = material
-	DrawReach.none(view)
-	view.visible = not hidden_water and not room.has_meta(CaveRoomField.META)
-	RoomGroundFrame.ground_node(room).add_child(view)
+			input["scale"] = Vector3(1.0 + FLOOR_SKIRT / (8.0 * maxf(sized.x, 0.01)), 1.0, 1.0 + FLOOR_SKIRT / (8.0 * maxf(sized.y, 0.01)))
+		params["relief_in_uv2"] = relief.size() >= ReliefMaths.LIFT_AT + 9 or not room.ground_facts.land_edge.is_empty()
+	else:
+		var holes: Array[Rect2] = []
+		if height == 0.0:
+			holes = inner_floors(catalogue, room.id)
+			if "down" in room.vertical_exits:
+				holes.append(RoomExits.stair_hole(room))
+		var rectangles: Array[Rect2] = floor_without(holes)
+		if not ElevationRead.whole_cells(catalogue.layout, room.id):
+			rectangles = with_skirt(rectangles, catalogue.layout.dims_of(room.id))
+		input["rectangles"] = rectangles
+		input["height"] = height
+	var sink: RoomSink = RoomTiles.sink_of(catalogue, room.id)
+	if sink == null or sink.of_part(RoomSink.GROUND).is_empty():
+		sink = RoomSink.new(room.id)
+		sink.frame = String(layout.frame_of(room.id))
+		sink.storey = layout.storey_of(room.id)
+		sink.cell = Vector2i(coordinate.x, coordinate.y)
+		RoomGround.produce(sink, key, input)
+	room.room_sink = sink
+	RoomAttach.ground(room, sink, plans)
 
 const NATURAL_LAND: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD"]
 static func land_cells(catalogue: MapCatalogue, id: String) -> int:
@@ -671,26 +654,27 @@ static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(room.id)
 	var middle: Vector3 = RectIndex.size_offset(layout, room.id)
-	material.set_shader_parameter("map_origin", Vector2(cell.x, -cell.y) * Grid.SIZE + Vector2(middle.x, middle.z))
-	material.set_shader_parameter("room_scale", layout.dims_of(room.id))
-	set_corner_flows(material, room, catalogue)
+	var params: Dictionary = {"map_origin": Vector2(cell.x, -cell.y) * Grid.SIZE + Vector2(middle.x, middle.z), "room_scale": layout.dims_of(room.id)}
+	set_corner_flows(params, room, catalogue)
+	for name: String in params:
+		material.set_shader_parameter(name, params[name])
 	view.material_override = material
 	DrawReach.none(view)
 	view.set_meta("decorative", true)
 	room.add_child(view)
 	return view
 
-static func set_water(material: ShaderMaterial, room: MapRoomView, catalogue: MapCatalogue) -> void:
-	material.set_shader_parameter("flow_direction", WaterRead.flow(catalogue, room.id))
-	set_corner_flows(material, room, catalogue)
-	material.set_shader_parameter("edge_kinds", BakedRooms.vector(catalogue, room.id, "water_kinds"))
-	material.set_shader_parameter("marsh", catalogue.layout.ground.marshiness(room.id))
+static func set_water(params: Dictionary, room: MapRoomView, catalogue: MapCatalogue) -> void:
+	params["flow_direction"] = WaterRead.flow(catalogue, room.id)
+	set_corner_flows(params, room, catalogue)
+	params["edge_kinds"] = BakedRooms.vector(catalogue, room.id, "water_kinds")
+	params["marsh"] = catalogue.layout.ground.marshiness(room.id)
 	if GroundKinds.TYPES.get(room.terrain, 0) in GroundKinds.WATER_TYPES:
-		material.set_shader_parameter("quay_corners", quay_corners(catalogue, room))
-		set_sea(material, room, catalogue)
-	material.set_shader_parameter("caustics", 1.0 if room.sky == BakedRooms.OPEN else 0.25)
+		params["quay_corners"] = quay_corners(catalogue, room)
+		set_sea(params, room, catalogue)
+	params["caustics"] = 1.0 if room.sky == BakedRooms.OPEN else 0.25
 
-static func set_sea(material: ShaderMaterial, room: MapRoomView, catalogue: MapCatalogue) -> void:
+static func set_sea(params: Dictionary, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var own: bool = sea_look(catalogue, room.id, room._overlay, room.sky)
 	var codes: Array[float] = []
 	var any: bool = own
@@ -701,11 +685,11 @@ static func set_sea(material: ShaderMaterial, room: MapRoomView, catalogue: MapC
 			var code: float = sea_code(catalogue, room._overlay, catalogue.layout.ground.cell_room(room.id, east, south))
 			codes.append(code)
 			any = any or code == 1.0
-	material.set_shader_parameter("open_sea", 1.0 if own else 0.0)
-	material.set_shader_parameter("sea_ring_a", Vector4(codes[0], codes[1], codes[2], codes[3]))
-	material.set_shader_parameter("sea_ring_b", Vector4(codes[4], codes[5], codes[6], codes[7]))
+	params["open_sea"] = 1.0 if own else 0.0
+	params["sea_ring_a"] = Vector4(codes[0], codes[1], codes[2], codes[3])
+	params["sea_ring_b"] = Vector4(codes[4], codes[5], codes[6], codes[7])
 	if any:
-		material.set_shader_parameter("sea_color", SEA_COLOUR)
+		params["sea_color"] = SEA_COLOUR
 
 const SEA_COLOUR: Color = GroundKinds.SEA_COLOUR
 
@@ -735,11 +719,11 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 	var resolved: Dictionary = overlay.resolve(catalogue, id)
 	return GroundKinds.sea_sides(resolved).size() > GroundKinds.front_sides(resolved).size()
 
-static func set_corner_flows(material: ShaderMaterial, room: MapRoomView, catalogue: MapCatalogue) -> void:
+static func set_corner_flows(params: Dictionary, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var corners: Array[Vector2] = WaterRead.corners(catalogue, room.id) if WaterRead.field(catalogue).has(room.id) \
 		else water_corners(catalogue, room.id)
-	material.set_shader_parameter("flow_north", Vector4(corners[0].x, corners[0].y, corners[1].x, corners[1].y))
-	material.set_shader_parameter("flow_south", Vector4(corners[2].x, corners[2].y, corners[3].x, corners[3].y))
+	params["flow_north"] = Vector4(corners[0].x, corners[0].y, corners[1].x, corners[1].y)
+	params["flow_south"] = Vector4(corners[2].x, corners[2].y, corners[3].x, corners[3].y)
 
 static func water_corners(catalogue: MapCatalogue, id: String) -> Array[Vector2]:
 	var layout: MapLayout = catalogue.layout
@@ -866,9 +850,6 @@ static func register_deck(room: MapRoomView, catalogue: MapCatalogue) -> void:
 		return
 	room.set_meta("deck", catalogue.layout.ground.room_floor(bridge) - catalogue.layout.ground.room_floor(room.id))
 
-static func raise_shade(standing: float, raises: PackedFloat32Array, local: Vector2) -> float:
-	return (standing + (GroundHeight.raised_lift_at(raises, local) if raises.size() == 9 else 0.0)) * LIFT_SHADE
-
 static func raise_controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	var layout: MapLayout = catalogue.layout
 	var result := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
@@ -892,90 +873,3 @@ static func raise_controls(catalogue: MapCatalogue, id: String) -> PackedFloat32
 			total += raised[index]
 		result[5 + k] = total / 4.0 - own
 	return result
-
-static func relief_mesh(relief: PackedFloat32Array, holes: Array[Rect2] = [], drop: float = 0.0,
-		raises: PackedFloat32Array = PackedFloat32Array(), land_edge: PackedFloat32Array = PackedFloat32Array(),
-		plans: RoomPlans = null) -> ArrayMesh:
-	if plans != null:
-		return plans.defer_floor([relief, holes.duplicate(), drop, raises, land_edge])
-	var mesh := ArrayMesh.new()
-	var arrays: Array = relief_arrays(relief, holes, drop, raises, land_edge)
-	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
-	RoomRelief.keep_grid(mesh, arrays)
-	return mesh
-
-static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop: float, raises: PackedFloat32Array,
-		land_edge: PackedFloat32Array) -> Array:
-	var lines: Array = RoomRelief.relief_lines(holes)
-	var cuts: Array[Rect2] = lines[2]
-	var cut: bool = not cuts.is_empty()
-	var xs: PackedFloat32Array = lines[0]
-	var zs: PackedFloat32Array = lines[1]
-	var count: int = int(round(Grid.SIZE / ReliefMaths.RELIEF_STEP)) + 1
-	var lifted: bool = relief.size() >= ReliefMaths.LIFT_AT + 9
-	var eased: bool = not land_edge.is_empty()
-	var standing: float = relief[ReliefMaths.LIFT_AT + 9] if relief.size() > ReliefMaths.LIFT_AT + 9 else 0.0
-	var vertices := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var shades := PackedVector2Array()
-	var indices := PackedInt32Array()
-	var ring: int = count + 2
-	var heights := PackedFloat32Array()
-	if not cut:
-		heights.resize(ring * ring)
-		for row: int in range(ring):
-			for column: int in range(ring):
-				heights[row * ring + column] = GroundHeight.room_ground_at(relief, land_edge,
-					Vector2(-8.0 + (column - 1) * ReliefMaths.RELIEF_STEP, -8.0 + (row - 1) * ReliefMaths.RELIEF_STEP))
-	for row: int in range(zs.size()):
-		for column: int in range(xs.size()):
-			var point := Vector2(xs[column], zs[row])
-			var height: float
-			if not cut:
-				var at: int = (row + 1) * ring + column + 1
-				height = heights[at]
-				normals.append(Vector3(heights[at - 1] - heights[at + 1], 2.0 * ReliefMaths.RELIEF_STEP,
-					heights[at - ring] - heights[at + ring]).normalized())
-			else:
-				height = GroundHeight.room_ground_at(relief, land_edge, point)
-				normals.append(Vector3(GroundHeight.room_ground_at(relief, land_edge, point - Vector2(ReliefMaths.RELIEF_STEP, 0.0))
-					- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(ReliefMaths.RELIEF_STEP, 0.0)), 2.0 * ReliefMaths.RELIEF_STEP,
-					GroundHeight.room_ground_at(relief, land_edge, point - Vector2(0.0, ReliefMaths.RELIEF_STEP))
-					- GroundHeight.room_ground_at(relief, land_edge, point + Vector2(0.0, ReliefMaths.RELIEF_STEP))).normalized())
-			vertices.append(Vector3(point.x, height, point.y))
-			if lifted:
-				shades.append(Vector2(height - GroundHeight.room_lift_at(relief, point) + raise_shade(standing, raises, point), 0.0))
-			elif eased:
-				shades.append(Vector2(GroundHeight.room_relief_at(relief, point), 0.0))
-	var width: int = xs.size()
-	for row: int in range(zs.size() - 1):
-		for column: int in range(width - 1):
-			var centre := Vector2((xs[column] + xs[column + 1]) * 0.5, (zs[row] + zs[row + 1]) * 0.5)
-			var open: bool = false
-			for hole: Rect2 in cuts:
-				open = open or hole.has_point(centre)
-			if open:
-				continue
-			var a: int = row * width + column
-			var b: int = a + 1
-			var c: int = a + width + 1
-			var d: int = a + width
-			indices.append_array(PackedInt32Array([a, b, c, a, c, d]))
-	if drop > 0.0:
-		var laid: int = vertices.size()
-		for index: int in range(laid):
-			vertices.append(vertices[index] - Vector3(0.0, drop, 0.0))
-			normals.append(normals[index])
-			if lifted or eased:
-				shades.append(shades[index])
-		var faces: int = indices.size()
-		for index: int in range(faces):
-			indices.append(indices[index] + laid)
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	if lifted or eased:
-		arrays[Mesh.ARRAY_TEX_UV2] = shades
-	arrays[Mesh.ARRAY_INDEX] = indices
-	return arrays

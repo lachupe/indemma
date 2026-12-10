@@ -146,7 +146,7 @@ func decodes_what_python_packed(folder: String) -> void:
 			index.append_array(t)
 		check(near(arrays[Mesh.ARRAY_INDEX], index, 0.0), "batch %d: triangles" % k)
 		var layer_count: int = (want["layers"][0] as Array).size()
-		var custom0: PackedByteArray = arrays[Mesh.ARRAY_CUSTOM0]
+		var custom0: Variant = arrays[Mesh.ARRAY_CUSTOM0]
 		var custom1: Variant = arrays[Mesh.ARRAY_CUSTOM1]
 		var layers_same: bool = true
 		for p: int in range((want["layers"] as Array).size()):
@@ -154,16 +154,17 @@ func decodes_what_python_packed(folder: String) -> void:
 				var byte: int = custom0[p * 4 + c] if c < 4 else (custom1 as PackedByteArray)[p * 4 + c - 4]
 				layers_same = layers_same and byte == int(want["layers"][p][c])
 		check(layers_same and (custom1 != null) == (layer_count > 4), "batch %d: its %d layer bytes in CUSTOM0/CUSTOM1" % [k, layer_count])
-		if want["uvs"] == null:
-			check(arrays[Mesh.ARRAY_TEX_UV] == null, "batch %d: no uvs" % k)
-		else:
+		for pair: Array in [["uvs", Mesh.ARRAY_TEX_UV], ["uvs2", Mesh.ARRAY_TEX_UV2]]:
+			if want[pair[0]] == null:
+				check(arrays[pair[1]] == null, "batch %d: no %s" % [k, pair[0]])
+				continue
 			var uv: Array = []
-			for u: Array in want["uvs"]:
+			for u: Array in want[pair[0]]:
 				uv.append_array(u)
 			var read: Array = []
-			for u: Vector2 in arrays[Mesh.ARRAY_TEX_UV]:
+			for u: Vector2 in arrays[pair[1]]:
 				read.append_array([u.x, u.y])
-			check(near(read, uv), "batch %d: uvs" % k)
+			check(near(read, uv), "batch %d: %s" % [k, pair[0]])
 	var rows: Dictionary = tile[TileStore.INSTANCES]
 	var want_rows: Dictionary = expected["instances"]
 	check(near(rows["room"], want_rows["room"], 0.0) and near(rows["model"], want_rows["model"], 0.0) and near(rows["flags"], want_rows["flags"], 0.0),

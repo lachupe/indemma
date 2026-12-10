@@ -261,6 +261,24 @@ static func shaded_with(shader: Shader, values: Dictionary) -> ShaderMaterial:
 	_cache[key] = made
 	return made
 
+const KEYED_SHADERS: Dictionary[String, Shader] = {
+	RoomGround.LAND: preload("res://src/runtime/world/shaders/terrain_land.gdshader"),
+	RoomGround.CLIFF: preload("res://src/runtime/world/shaders/terrain_cliff.gdshader"),
+	RoomGround.WATER: preload("res://src/runtime/world/shaders/terrain.gdshader"),
+}
+
+static func of_key(key: String, params: Dictionary) -> Material:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var shader: Shader = KEYED_SHADERS.get(key)
+	if shader == null:
+		push_warning("MaterialLibrary: no material for the key %s" % key)
+		return null
+	var made := ShaderMaterial.new()
+	made.shader = shader
+	for name: Variant in params:
+		made.set_shader_parameter(StringName(str(name)), params[name])
+	return made
+
 ## The see-through twin of a plain material at `opacity`: a copy blended by its alpha, one per material and opacity,
 ## kept and shared (see the header). Keyed by the base material's identity and the opacity; the base is never changed,
 ## only copied, so it is safe for a base shared by many pieces (MaterialLibrary.standard()'s, or any other): every

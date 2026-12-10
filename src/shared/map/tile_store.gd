@@ -15,6 +15,7 @@ const GROUP_HEAD: int = 8
 const NO_ROOM: int = 0xFFFF
 const MOST_LAYERS: int = 8
 const HAS_UV: int = 1
+const HAS_UV2: int = 2
 const TILTED: int = 1
 const BEHAVES: int = 2
 const PICK: int = 4
@@ -22,10 +23,12 @@ const SHADOW: int = 8
 const TONE_STEPS: float = 128.0
 const QUANTUM: float = 64.0
 const UV_STEPS: float = 4096.0
+const UV2_STEPS: float = 1024.0
 const SCALE_STEPS: float = 4096.0
 const ROW_SCALE_STEPS: float = 32.0
 
 var frames: Dictionary = {}
+var rooms: Dictionary = {}
 var owned: Dictionary[String, bool] = {}
 var path: String = ""
 var start: int = 0
@@ -43,11 +46,14 @@ var _fields_lock := Mutex.new()
 var _fields: Dictionary[String, Dictionary] = {}
 
 static func of(catalogue: Object) -> TileStore:
+	return held(catalogue, &"cave_shells", NAME)
+
+static func held(catalogue: Object, meta: StringName, file: String) -> TileStore:
 	if catalogue == null:
 		return TileStore.new()
-	if not catalogue.has_meta(&"cave_shells"):
-		catalogue.set_meta(&"cave_shells", read(BakeFolder.in_map(catalogue, NAME)))
-	return catalogue.get_meta(&"cave_shells") as TileStore
+	if not catalogue.has_meta(meta):
+		catalogue.set_meta(meta, read(BakeFolder.in_map(catalogue, file)))
+	return catalogue.get_meta(meta) as TileStore
 
 static func read(named: String) -> TileStore:
 	var store := TileStore.new()
@@ -63,6 +69,7 @@ static func read(named: String) -> TileStore:
 	if not header is Dictionary:
 		return store
 	store.frames = (header as Dictionary).get("frames", {})
+	store.rooms = (header as Dictionary).get("rooms", {})
 	store.tile = float((header as Dictionary).get("tile", 128.0))
 	store.materials = (header as Dictionary).get("materials", [])
 	store.formation_kinds = (header as Dictionary).get("formations", [])
@@ -212,15 +219,17 @@ static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore) 
 		var count_indices: int = raw.decode_u32(at + 10)
 		var base := Vector3i(raw.decode_s32(at + 14), raw.decode_s32(at + 18), raw.decode_s32(at + 22))
 		at += BATCH_HEAD
-		var uv_base := Vector2i.ZERO
 		var with_uv: bool = flags & HAS_UV != 0
-		if with_uv:
-			if at + 8 > end:
-				_fault(store, "a batch's head runs past its section's end")
-				break
-			uv_base = Vector2i(raw.decode_s32(at), raw.decode_s32(at + 4))
-			at += 8
-		var point_bytes: int = 6 + 2 + 3 + layer_count + (4 if with_uv else 0)
+		var with_uv2: bool = flags & HAS_UV2 != 0
+		var bases: int = (8 if with_uv else 0) + (8 if with_uv2 else 0)
+		if at + bases > end:
+			_fault(store, "a batch's head runs past its section's end")
+			break
+		var uv_base := Vector2i(raw.decode_s32(at), raw.decode_s32(at + 4)) if with_uv else Vector2i.ZERO
+		var uv2_at: int = at + (8 if with_uv else 0)
+		var uv2_base := Vector2i(raw.decode_s32(uv2_at), raw.decode_s32(uv2_at + 4)) if with_uv2 else Vector2i.ZERO
+		at += bases
+		var point_bytes: int = 6 + 2 + 3 + layer_count + (4 if with_uv else 0) + (4 if with_uv2 else 0)
 		if points <= 0 or points > 0xFFFF or count_indices % 3 != 0 or layer_count > MOST_LAYERS:
 			_fault(store, "a batch with no points, too many, too many layers or a broken triangle")
 			break
@@ -238,7 +247,9 @@ static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore) 
 			if layer_count > 4:
 				arrays[Mesh.ARRAY_CUSTOM1] = surfaces[1]
 		if with_uv:
-			arrays[Mesh.ARRAY_TEX_UV] = uvs(raw, at + points * (11 + layer_count), points, uv_base)
+			arrays[Mesh.ARRAY_TEX_UV] = uvs(raw, at + points * (11 + layer_count), points, uv_base, UV_STEPS)
+		if with_uv2:
+			arrays[Mesh.ARRAY_TEX_UV2] = uvs(raw, at + points * (11 + layer_count + (4 if with_uv else 0)), points, uv2_base, UV2_STEPS)
 		var index: PackedInt32Array = indices(raw, at + points * point_bytes, count_indices, points)
 		if index.size() != count_indices:
 			_fault(store, "a batch's triangles name points it does not have")
@@ -309,13 +320,13 @@ static func layer_bytes(raw: PackedByteArray, at: int, points: int, count: int) 
 				second[k * 4 + c] = run[4 + c]
 	return [first, second]
 
-static func uvs(raw: PackedByteArray, at: int, points: int, base: Vector2i) -> PackedVector2Array:
+static func uvs(raw: PackedByteArray, at: int, points: int, base: Vector2i, steps: float) -> PackedVector2Array:
 	var u: PackedInt32Array = planes(raw, at, points, 2)
 	var v: PackedInt32Array = planes(raw, at + points * 2, points, 2)
 	var out := PackedVector2Array()
 	out.resize(points)
 	for k: int in range(points):
-		out[k] = Vector2((base.x + u[k]) / UV_STEPS, (base.y + v[k]) / UV_STEPS)
+		out[k] = Vector2((base.x + u[k]) / steps, (base.y + v[k]) / steps)
 	return out
 
 static func indices(raw: PackedByteArray, at: int, count: int, points: int) -> PackedInt32Array:

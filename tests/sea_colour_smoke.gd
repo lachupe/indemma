@@ -178,13 +178,12 @@ func gulf_checks(map_path: String) -> void:
 		room.terrain = str(catalogue.field(id, "terrain", ""))
 		room.sky = SkyRule.on(catalogue, overlay).sky(id)
 		room._overlay = overlay
-		var material := ShaderMaterial.new()
-		material.shader = MapTerrain.GROUND_SHADER
-		MapTerrain.set_sea(material, room, catalogue)
-		check(float(material.get_shader_parameter("open_sea")) == (1.0 if sea else 0.0), "%s's ground has open_sea %d"
+		var params: Dictionary = {}
+		MapTerrain.set_sea(params, room, catalogue)
+		check(float(params.get("open_sea", -1.0)) == (1.0 if sea else 0.0), "%s's ground has open_sea %d"
 				% [id, 1 if sea else 0])
 		if sea:
-			var colour: Variant = material.get_shader_parameter("sea_color")
+			var colour: Variant = params.get("sea_color")
 			check(colour is Color and (colour as Color) == GroundKinds.SEA_COLOUR, "%s's ground takes the sea's colour: %s" % [id, colour])
 		room.free()
 	# MAPEDIT.2, the river mouth (the user, 2026-10-16: "room 104364, 104363, 104361 - the need the same gulf treatement,
