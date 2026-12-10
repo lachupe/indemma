@@ -298,11 +298,6 @@ static func surface_maps(paths: Dictionary[String, String], switch: String, pack
 		maps[parameter] = texture
 	return maps
 
-static func mountain_surface_wanted() -> bool:
-	return OS.get_environment("MUME_MOUNTAIN_SURFACE").to_lower() != "off"
-
-
-
 static func ground_surface_maps() -> Dictionary[String, Texture]:
 	return CoverCodecs.checked_ground(surface_maps(GROUND_MAPS, "MUME_GROUND_SURFACE", "ground", "the land keeps its old grass and wood"))
 
@@ -328,7 +323,7 @@ func build_rings() -> void:
 		material.set_shader_parameter("skirt_depth", SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST))
 		material.set_shader_parameter("split_on", index == 0)
 		material.set_shader_parameter("ring0_step", spacing / float(_ring0_sub))
-		material.set_shader_parameter("mountain_surface_on", mountain_surface_wanted() and not ground_maps.is_empty())
+		material.set_shader_parameter("mountain_surface_on", not ground_maps.is_empty())
 		material.set_shader_parameter("ground_surface_on", not ground_maps.is_empty())
 		for parameter: String in ground_maps:
 			material.set_shader_parameter(parameter, ground_maps[parameter])
