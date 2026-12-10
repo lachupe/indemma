@@ -41,7 +41,7 @@ from bake.coarse_plan import coarse_bodies as cb
 from bake.shared.common import PROJECT
 from bake import side_checks as chk, support
 from bake import side_census as census
-from bake.side_census import exempt_spans      # the gap rule's exits (FIX.496: beside the census of open sides)
+from bake.side_census import exempt_spans
 from bake import side_bodies as sb
 from bake import side_city as sc_city, city_ring
 from bake import side_compose as sc
@@ -57,38 +57,37 @@ from bake.inputs.spaces import VACATED_IN, drawn_floors, faces_vacated
 
 CELL = cb.CELL
 PLAN_SHIFT = CELL / 2.0
-OVER_WALL = "over_wall"     # FIX.833 (Fable's calls A, D): the header's `held` reason of a way whose side another room's closed face stands on (the wall wins, the way is drawn as its marker; the header's `over_wall` {way key: the wall's key})
-FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11")      # the side checks; T10 (FIX.793 S4a): two keys' courses on one stretch (side_stretches.owners())
+OVER_WALL = "over_wall"
+FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10", "T11")
 SCHEMA, TILE = 1, 64.0
-ENCLOSURE_BAND = 3.2        # an enclosure's band depth in units (a fence, a wall, a hedge line is thin; split evenly across the side)
-FILL_H = 1.15                 # FIX.496: a filler stands this tall at the least, over side_checks.CLOSE_H
-WAY_HALF_LEN, FILL_ROUNDS = 4.0, 5     # an exit's corridor reaches this far each way across the side line; the fill's rounds
+ENCLOSURE_BAND = 3.2
+FILL_H = 1.15
+WAY_HALF_LEN, FILL_ROUNDS = 4.0, 5
 MESHES = ["rock", "stone", "log", "wall", "fence", "post", "mound", "reed", "snow", "ice", "tree", "tuft", "lintel", "mouth", "recess", "step", "cobble",
-          "rubble", "scree", "thicket", "lip_crag", "crown", "limb", "block",     # block: one stone of a dry-stone or ruin wall (FIX.396); lip_crag, scree, thicket: kinds the client draws with a model of their own (SideDraw.MODEL_OF), a stand-in else
-          "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"]     # FEAT.318: the desolation models (SideDraw.MODEL_OF), each one long piece
-ROUND_MESHES = ("rock", "mound", "scree", "thicket", "lip_crag")    # a course's big round pieces are its heroes
+          "rubble", "scree", "thicket", "lip_crag", "crown", "limb", "block",
+          "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"]
+ROUND_MESHES = ("rock", "mound", "scree", "thicket", "lip_crag")
 ROLES = ["core", "hero", "cover", "small", "enclosure", "join", "filler", "frame", "lintel", "ford", "mouth", "kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth",
          "kit_plain"]
-NONBLOCK_ROLES = ("ford", "mouth", "kit_door", "kit_mouth")      # drawn in the way, never stood in the way (stones under water, a recess quad, a doorway's hole)
-CLOSES_BIT = 0x80             # a record's role byte: the piece closes its side or stands on a side with no exit (far()); the role's index is the low 7 bits
+NONBLOCK_ROLES = ("ford", "mouth", "kit_door", "kit_mouth")
+CLOSES_BIT = 0x80
 
-REED_GREEN, SEDGE = 0x6f9450, 0x9a9642   # a reed is fresh green; a sedge tussock dry yellow-green: neither a boulder's grey nor the bank's brown (the user, 2026-11-05)
+REED_GREEN, SEDGE = 0x6f9450, 0x9a9642
 
-# kind -> (mesh, width, height, bury_lo, bury_hi, linear, colour, dress mesh, dress width, dress height, dress share)
 SPEC = {
     "cliff_face": ("rock", 1.8, 1.8, 0.2, 0.5, False, 0x8a8478, "stone", 0.6, 0.35, 0.8),
-    "earth_bank": ("mound", 2.0, 0.7, 0.1, 0.5, False, 0x6b5a45, "tuft", 0.7, 0.3, 0.8),   # P1.8 placeholder (the bank's): the hill's earthen face; its look is sides'
+    "earth_bank": ("mound", 2.0, 0.7, 0.1, 0.5, False, 0x6b5a45, "tuft", 0.7, 0.3, 0.8),
     "crag": ("rock", 2.2, 2.6, 0.2, 0.5, False, 0x857f74, "stone", 0.6, 0.35, 0.6),
-    "lip_crag": ("lip_crag", 2.2, 2.6, 0.2, 0.5, False, 0x857f74, "stone", 0.6, 0.35, 0.6),     # a ridge lip's overhang (side_bodies.lay_lip), the crest crag model
+    "lip_crag": ("lip_crag", 2.2, 2.6, 0.2, 0.5, False, 0x857f74, "stone", 0.6, 0.35, 0.6),
     "scree": ("scree", 0.9, 0.7, 0.1, 0.5, False, 0x908a80, "stone", 0.4, 0.25, 1.0),
     "boulder_field": ("rock", 1.5, 1.3, 0.2, 0.5, False, 0x8c8679, "tuft", 0.7, 0.3, 0.5),
     "crevice": ("rock", 1.4, 1.0, 0.2, 0.5, False, 0x7d776c, "stone", 0.5, 0.3, 0.8),
     "ledge": ("rock", 1.3, 0.9, 0.2, 0.5, False, 0x8a8478, "tuft", 0.7, 0.3, 0.5),
     "rockfall": ("rock", 1.3, 1.0, 0.2, 0.5, False, 0x908a80, "stone", 0.5, 0.3, 0.8),
     "ice": ("ice", 1.4, 1.4, 0.2, 0.5, False, 0xd2d8d6, "ice", 0.5, 0.3, 0.6),
-    "snow": ("rock", 1.8, 0.9, 0.2, 0.6, False, 0xa9adb0, "stone", 0.5, 0.3, 0.4),     # FIX.631: low pale rocks the land's snow dusts (GroundCover), never the white drift stand-in, which stood as flat white lumps on the Redhorn's cliffs
+    "snow": ("rock", 1.8, 0.9, 0.2, 0.6, False, 0xa9adb0, "stone", 0.5, 0.3, 0.4),
     "ridge": ("rock", 1.5, 1.0, 0.2, 0.5, False, 0x857f74, "tuft", 0.8, 0.3, 0.8),
-    "steep_hillside": ("thicket", 1.6, 1.2, 0.1, 0.5, False, 0x4d6a3a, "tree", 0.8, 5.0, 0.35),     # MAPEDIT.505: green growth is the thicket model, no stand-in mound
+    "steep_hillside": ("thicket", 1.6, 1.2, 0.1, 0.5, False, 0x4d6a3a, "tree", 0.8, 5.0, 0.35),
     "bank": ("mound", 2.0, 0.7, 0.1, 0.5, False, 0x6b5a45, "tuft", 0.7, 0.3, 0.8),
     "gully": ("mound", 1.8, 0.7, 0.1, 0.5, False, 0x6b5a45, "stone", 0.5, 0.3, 0.7),
     "ditch": ("mound", 1.8, 0.65, 0.1, 0.5, False, 0x6b5a45, "reed", 0.6, 0.35, 0.8),
@@ -102,35 +101,35 @@ SPEC = {
     "tussock": ("tuft", 1.1, 0.4, 0.1, 0.5, False, SEDGE, "tuft", 0.5, 0.25, 0.3),
     "shore": ("stone", 1.0, 0.7, 0.1, 0.5, False, 0x8c8679, "reed", 0.6, 0.4, 0.6),
     "hedgerow": ("thicket", 1.8, 1.5, 0.1, 0.5, False, 0x3f6232, "tuft", 0.6, 0.3, 0.5),
-    "drystone_wall": ("block", 0.6, 1.2, 0.1, 0.6, True, 0x9a9486, "stone", 0.4, 0.25, 0.0),   # bury_hi 0.6: its base stones sink into a slope (FEAT.271, 1122 S up the bank to the bridge: at 0.3 they shrank and fell, a gap-toothed course)
-    "broken_wall": ("wall_broken", 3.6, 1.3, 0.1, 0.3, True, 0x9a9486, "stone", 0.4, 0.25, 0.6),     # FEAT.318: a ruined room's field wall, the broken dry-stone model
+    "drystone_wall": ("block", 0.6, 1.2, 0.1, 0.6, True, 0x9a9486, "stone", 0.4, 0.25, 0.0),
+    "broken_wall": ("wall_broken", 3.6, 1.3, 0.1, 0.3, True, 0x9a9486, "stone", 0.4, 0.25, 0.6),
     "ruined_wall": ("block", 0.6, 0.9, 0.1, 0.3, True, 0x8c8679, "rubble", 0.9, 0.5, 0.0),
     "town_wall": ("wall", 2.0, 3.2, 0.1, 0.3, True, 0xa8a294, "stone", 0.5, 0.3, 0.1),
     "palisade": ("post", 0.8, course_heights.height_of("palisade"), 0.1, 0.3, True, 0x7a6244, "tuft", 0.5, 0.3, 0.0),
-    "fence": ("fence", 2.0, course_heights.height_of("fence"), 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),         # MAPEDIT.901: 1.1 stood a shin-high rail beside a man-high gate
-    "field_fence": ("fence", 2.0, course_heights.height_of("fence"), 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),   # (the user, 2026-11-16: "make the fence higher. like 1m at least. and thicker")
+    "fence": ("fence", 2.0, course_heights.height_of("fence"), 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),
+    "field_fence": ("fence", 2.0, course_heights.height_of("fence"), 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),
     "building_back": ("wall", 2.5, 3.0, 0.1, 0.3, True, 0xa09a8c, "stone", 0.5, 0.3, 0.3),
     "dune": ("mound", 2.5, 1.0, 0.1, 0.5, False, 0xc8b88a, "tuft", 0.7, 0.3, 0.8),
-    "rapids": ("rock", 1.6, 1.4, 0.2, 0.5, False, 0x7f7a70, "stone", 0.6, 0.35, 0.0), "marsh_scrub": ("thicket", 1.8, 1.3, 0.1, 0.5, False, 0x56603f, "reed", 0.6, 0.35, 0.5),   # FIX.496b: what closes a sparse side, low wet-brush scrub (side_sparse)
+    "rapids": ("rock", 1.6, 1.4, 0.2, 0.5, False, 0x7f7a70, "stone", 0.6, 0.35, 0.0), "marsh_scrub": ("thicket", 1.8, 1.3, 0.1, 0.5, False, 0x56603f, "reed", 0.6, 0.35, 0.5),
 }
 DEFAULT_KIND = "bramble"
-FOOT_ROUND = 0.5             # a round stand-in (rock, mound, reed, tree) touches the ground on half its visible radius; walls, fences and logs on all of it
+FOOT_ROUND = 0.5
 GROW = {"wall": 1.4, "fence": 1.4, "log": 1.5, "tree": 1.0, "post": 1.4, "block": 1.4, "lintel": 1.0, "step": 1.0, "cobble": 1.0,
-        "wall_broken": 1.4, "fence_fallen": 1.0, "ruin_run": 1.4, "ruin_breach": 1.4, "ruin_run_numenorean": 1.4}    # how much taller a piece may grow to sink into a slope
-MIN_H = 0.6                  # a closing piece stands at least this tall (the wall rule says 0.5)
-STRAIGHT_KINDS = ("fence", "field_fence", "drystone_wall", "broken_wall", "ruined_wall", "building_back", "town_wall", "palisade", "rapids")    # built lines run straight along their side (the user, 2026-11-05)
-WALL_BESIDE = 2.0            # no blocker of the fine pass stands within this (and its own radius) of a side a town or city wall already closes
-WALL_RUBBLE = (1.5, 1.9)     # a ruin wall's gaps close with heaps this tall (FIX.496: over CLOSE_H; at 0.6-0.9, and at 1.05-1.3 still, MAPEDIT.411, a break read as a way through)
+        "wall_broken": 1.4, "fence_fallen": 1.0, "ruin_run": 1.4, "ruin_breach": 1.4, "ruin_run_numenorean": 1.4}
+MIN_H = 0.6
+STRAIGHT_KINDS = ("fence", "field_fence", "drystone_wall", "broken_wall", "ruined_wall", "building_back", "town_wall", "palisade", "rapids")
+WALL_BESIDE = 2.0
+WALL_RUBBLE = (1.5, 1.9)
 WALL_BOX_KINDS = ("drystone_wall", "ruined_wall")
-LONG_MESHES = ("wall", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")    # drawn long along the side (SideDraw.LINEAR)
+LONG_MESHES = ("wall", "fence", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 DESOLATION: dict = {}
-RUIN_MAKE: dict = {}            # edge key -> the people a ruin course's standing stretches are built by ("numenorean", "elven"; else Mannish): run() sets it    # a stone wall is a chain of low boxes along the side's line (the client draws a post as a box: a wall, not a row of boulders)
-WALL_BOX = 0.6               # a wall box's length and thickness along the line
-WALL_TALL = (1.5, 1.8)       # a dry-stone wall's height (FIX.439: a man's height; one constant)
-RUIN_TALL = (1.8, 2.3)       # a ruin wall's standing stretches (FIX.439)
-RUIN_STUB = (0.25, 0.45)     # a broken stretch's stubs
-RUIN_SECTION = (1.8, 5.0)    # a ruin wall's stretches, standing, stubs or a rubble heap
-RUIN_BREAKS = (0.3, 0.45)    # of a ruin wall's pieces: a share are rubble heaps, a share low broken stubs (the gaps between them get rubble: T0)
+RUIN_MAKE: dict = {}
+WALL_BOX = 0.6
+WALL_TALL = (1.5, 1.8)
+RUIN_TALL = (1.8, 2.3)
+RUIN_STUB = (0.25, 0.45)
+RUIN_SECTION = (1.8, 5.0)
+RUIN_BREAKS = (0.3, 0.45)
 
 
 def line(g, kind, u):
@@ -160,9 +159,6 @@ def tint(base, rng, spread=14):
     return (max(0, min(255, chans[0])) << 16) | (max(0, min(255, chans[1])) << 8) | max(0, min(255, chans[2]))
 
 
-# =================================================================================================================================
-# the land
-# =================================================================================================================================
 class Ground:
     """height_fine read as GroundHeight.land_at_point() does: `per` points a cell, the grid's triangles cut by parity. `fine` is [rows, cols] (north
     to south); the cuts of cuts.bin (cliff faces) are not read: the ground between a cut's two sides is the triangles'. Outside the box it is 0."""
@@ -170,8 +166,8 @@ class Ground:
     def __init__(self, fine, west, north, wide, deep, per=8, cuts=None, sheet=None):
         self.fine, self.west, self.north, self.wide, self.deep, self.per = np.asarray(fine, np.float32), west, north, wide, deep, per
         self.cuts = cuts
-        self.sheet = sheet                                                    # the water's sheet on the same points (NaN where dry); None: no water
-        self.closed = None              # a frame's: on the same points, side_water.WATER or PIT where no piece stands (side_frames.flat_ground()); None: none
+        self.sheet = sheet
+        self.closed = None
 
     def water_at(self, X, Y):
         """The water's surface at world points (X, Y): the sheet of the nearest grid point, NaN where there is none (no water, or outside the box)."""
@@ -250,9 +246,6 @@ def ground_of(world_json_path, fine_path):
     return Ground(flat.reshape(hf["height"], hf["width"]).astype(np.float32), box["west"], box["north"], hf["width"] // per, hf["height"] // per, per, cuts, sheet)
 
 
-# =================================================================================================================================
-# one side's frame
-# =================================================================================================================================
 class Geo:
     """A side as a frame: p (world), unit d along it (p to q), unit n out of face a, length, the band across it [lo, hi] and the centreline."""
 
@@ -292,7 +285,7 @@ def geo_of(world, e, rec, runs):
     a = rooms.get(e["a"])
     if a is None or e.get("dir_a") not in cb.SIDES:
         return None
-    p, q = cb.stretch_of(rooms, e)                  # the stretch the edge's rooms share, not a's whole side (FIX.417)
+    p, q = cb.stretch_of(rooms, e)
     n = cb.SIDES[e["dir_a"]]
     key = e["key"]
     if "blocker" in rec:
@@ -305,9 +298,6 @@ def geo_of(world, e, rec, runs):
     return Geo(key, plan_to_world(p), plan_to_world(q), n, -half, half, sc.run_course(key, 1, ENCLOSURE_BAND))
 
 
-# =================================================================================================================================
-# laying pieces on a side
-# =================================================================================================================================
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
@@ -319,8 +309,8 @@ class Piece:
         self.blo, self.bhi, self.lift, self.kind = blo, bhi, lift, kind
         self.x, self.y = g.xy(u, v)
         self.z = 0.0
-        self.cap = 0.0                                                        # a wall's base stone: the height of the courses stacked on it (stack_walls)
-        self.k, self.shut = 1.0, False                                        # its side's scale and whether it has no exit (census.mark() at run()'s end)
+        self.cap = 0.0
+        self.k, self.shut = 1.0, False
 
 
 def make(g, rng, kind, role, u, w, v, scale=1.0):
@@ -334,7 +324,7 @@ def make(g, rng, kind, role, u, w, v, scale=1.0):
     elif kind in STRAIGHT_KINDS and mesh in LONG_MESHES:
         yaw = g.dir
     else:
-        yaw = g.dir + rng.uniform(-0.1, 0.1) if mesh in LONG_MESHES else (g.dir + rng.uniform(-1.2, 1.2) if mesh == "log" else g.dir + rng.uniform(-0.3, 0.3) + math.pi * rng.randint(0, 1) if mesh == "thicket" else rng.uniform(0, 2 * math.pi))     # a thicket's model is long: along the side, so it closes what its footprint does (MAPEDIT.407)
+        yaw = g.dir + rng.uniform(-0.1, 0.1) if mesh in LONG_MESHES else (g.dir + rng.uniform(-1.2, 1.2) if mesh == "log" else g.dir + rng.uniform(-0.3, 0.3) + math.pi * rng.randint(0, 1) if mesh == "thicket" else rng.uniform(0, 2 * math.pi))
     if mesh in LONG_MESHES + ("log",) or boxed:
         dy = yaw - g.dir
         ar = w / 2.0 * abs(math.cos(dy)) + 0.15 * abs(math.sin(dy))
@@ -402,14 +392,14 @@ def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
         if linear:
             n_big, n_small = rng.randint(3, 12), 0
             classes = ["mid"] * n_big
-        else:                                                               # a clump: one or two heroes, a few mids, the small ones few and tucked in
+        else:
             n = rng.randint(3, 12)
             n_hero = 2 if n >= 8 and rng.random() < 0.4 else 1
             n_mid = rng.randint(2, 4)
             n_small = min(max(0, n - n_hero - n_mid), int(0.4 * n))
             classes = ["hero"] * n_hero + ["mid"] * n_mid
             rng.shuffle(classes)
-        coff = 0.0 if straight or linear else rng.uniform(-0.25, 0.25) * g.span()     # the clump sits to one side of the centreline
+        coff = 0.0 if straight or linear else rng.uniform(-0.25, 0.25) * g.span()
         bigs = []
         for cl in classes:
             f = {"hero": rng.uniform(2.0, 3.4), "mid": rng.uniform(0.7, 1.5) if not linear else rng.uniform(0.85, 1.15)}[cl]
@@ -429,19 +419,19 @@ def lay_course(g, rng, kind, u0, u1, role="core", raw=False):
                 if roll < RUIN_BREAKS[0]:
                     rubble_of(rng, p)
                 elif roll < RUIN_BREAKS[0] + RUIN_BREAKS[1]:
-                    p.h = rng.uniform(0.25, 0.4)                            # a low broken stub: no longer shuts the line, the gap beside it gets rubble
+                    p.h = rng.uniform(0.25, 0.4)
             out.append(p)
             bigs.append(p)
             if p.h >= chk.WALL_H:
                 spans.append((uc - p.ar, uc + p.ar))
             out.extend(dress(g, rng, kind, p))
-            u += w * (0.75 if linear else rng.uniform(0.35, 1.0))            # neighbours touch or overlap, never a string of evenly spaced beads
+            u += w * (0.75 if linear else rng.uniform(0.35, 1.0))
         for _ in range(n_small if bigs else 0):
             a_ = rng.choice(bigs)
             w = wm * rng.uniform(0.35, 0.6)
             uc = max(w / 2, min(g.L - w / 2, a_.u + rng.uniform(-0.9, 0.9) * a_.wr))
             side = 1.0 if rng.random() < 0.5 else -1.0
-            v = a_.v + side * (a_.wr + w / 2) * rng.uniform(0.3, 0.8)       # a pebble in the lee of its boulder, overlapping it
+            v = a_.v + side * (a_.wr + w / 2) * rng.uniform(0.3, 0.8)
             v = max(g.lo + 0.3, min(g.hi - 0.3, v))
             p = make(g, rng, kind, role, uc, w, v)
             out.append(p)
@@ -475,13 +465,13 @@ def lay_side(g, rng, rec, plain_joins=False):
     joins are laid as the course's own role, so the client does not hand the whole edge back to its old builders (S4b B10: a "join" role marks an
     edge SidePieces.of() leaves out unless framed_here())."""
     main = rec["blocker"]
-    sec = [dict(s, **{"from": max(0.0, s["from"]), "to": min(g.L, s["to"])}) for s in rec.get("secondary") or ()]      # FIX.666: on the side's own stretch only
+    sec = [dict(s, **{"from": max(0.0, s["from"]), "to": min(g.L, s["to"])}) for s in rec.get("secondary") or ()]
     sec = sorted((s for s in sec if s["to"] > s["from"]), key=lambda s: s["from"])
     out, at = [], 0.0
     for s in sec:
         if s["from"] > at:
             out.extend(lay_course(g, rng, main, at, s["from"]))
-        out.extend(sparse.stretch(sys.modules[__name__], g, rng, main, s))      # FIX.496b: a reed stretch beside a wall is the wall, reeds at its foot
+        out.extend(sparse.stretch(sys.modules[__name__], g, rng, main, s))
         at = s["to"]
     if at < g.L:
         out.extend(lay_course(g, rng, main, at, g.L))
@@ -489,13 +479,10 @@ def lay_side(g, rng, rec, plain_joins=False):
         c = plan_to_world(j["corner"])
         near_p = math.hypot(c[0] - g.px, c[1] - g.py) < math.hypot(c[0] - g.xy(g.L, 0)[0], c[1] - g.xy(g.L, 0)[1])
         span = (0.0, min(g.L, j["units"])) if near_p else (max(0.0, g.L - j["units"]), g.L)
-        kind = j["kind"] if j["kind"] in SPEC else DEFAULT_KIND; out.extend(lay_course(g, rng, kind, span[0], span[1], "core" if kind == main or plain_joins else "join"))    # of the side's own kind: its course (farm court 110450)
+        kind = j["kind"] if j["kind"] in SPEC else DEFAULT_KIND; out.extend(lay_course(g, rng, kind, span[0], span[1], "core" if kind == main or plain_joins else "join"))
     return out
 
 
-# =================================================================================================================================
-# entrances: corridors, enclosure runs, frames
-# =================================================================================================================================
 def entrance_gap(g, rec):
     """(u centre, width) of the entrance on the side."""
     ent = rec["entrance"]
@@ -560,9 +547,6 @@ def flagged_ways(world, edges, ways, skip=()):
     return out
 
 
-# =================================================================================================================================
-# the pass
-# =================================================================================================================================
 def corridors_near(index, x0, y0, x1, y1):
     out = []
     for i in range(int(math.floor(x0 / CELL)) - 1, int(math.floor(x1 / CELL)) + 2):
@@ -587,7 +571,7 @@ def stand(ground, ps, on_cut=False, fell=None):
     if ground.cuts is not None or ground.closed is not None:
         ring_x = c["x"][:, None] + (0.0 if on_cut else c["r"][:, None]) * chk.RING_X[None, :]
         ring_y = c["y"][:, None] + (0.0 if on_cut else c["r"][:, None]) * chk.RING_Y[None, :]
-        ok &= ~(ground.cut_at(ring_x, ring_y) | sw.over_pit(ground, ring_x, ring_y)).any(axis=1) | np.array([p.kind == "canopy" for p in ps], bool)     # a cliff face or a drop is no place to stand a piece (a tree room's canopy hangs at the platform)
+        ok &= ~(ground.cut_at(ring_x, ring_y) | sw.over_pit(ground, ring_x, ring_y)).any(axis=1) | np.array([p.kind == "canopy" for p in ps], bool)
     keep = []
     for i, p in enumerate(ps):
         if ok[i]:
@@ -602,8 +586,8 @@ def stand(ground, ps, on_cut=False, fell=None):
     return keep, len(ps) - len(keep)
 
 
-SHIFTS = (0.75, -0.75, 1.5, -1.5, 2.5, -2.5, 3.5, -3.5)      # across its band, where stand_across() tries a piece the ground under it cannot carry
-STEP_MOVERS = ROUND_MESHES + ("stone", "tuft", "reed")      # the natural pieces stand_across() moves; a built line's stay on it
+SHIFTS = (0.75, -0.75, 1.5, -1.5, 2.5, -2.5, 3.5, -3.5)
+STEP_MOVERS = ROUND_MESHES + ("stone", "tuft", "reed")
 
 
 def stand_across(g, ground, ps, counts=None):
@@ -614,7 +598,7 @@ def stand_across(g, ground, ps, counts=None):
     keep, _ = stand(ground, ps, fell=fell)
     for p in fell:
         if p.mesh not in STEP_MOVERS or p.role in ("frame", "lintel", "mouth") or p.lift > 0:
-            continue        # a built course's block keeps its line (a town wall's own: beside_walls())
+            continue
         v0 = p.v
         for dv in SHIFTS:
             if not g.lo <= v0 + dv <= g.hi:
@@ -673,9 +657,6 @@ def bridges_of(world, edges, fixed):
         cx, cy, hw, hl = sm.bridge_box(allr[rid], along_x)
         out.append({"key": "bridge:" + str(rid), "cx": cx, "cy": cy, "ax": 1.0 if along_x else 0.0, "ay": 0.0 if along_x else 1.0,
                     "hw": hw, "hl": hl, "h": chk.BRIDGE_CLEAR_H, "bridge": True, "u": 0.0, "w": 2 * hw})
-        # A way off the deck across its axis (257 Bridge before the Grey Havens: north, south and west to 1122 Harlond East Gate) is an approach
-        # too: half a box from the deck's middle toward that side only, so the side of a room drawn on that line (1384 under the bridge: a hedge
-        # stood across the way into Harlond, the user 2026-11-27) leaves the way free. `approach`: no deck of its own (side_small.deck_sides()).
         for side in sorted(ds & ({"north", "south"} if along_x else {"east", "west"})):
             ax, ay, ahw, ahl = sm.bridge_box(allr[rid], not along_x)
             sign = 1.0 if side in ("east", "north") else -1.0
@@ -693,7 +674,7 @@ def wall_lines(world, edges, sides):
     out = []
     for e in edges:
         rec = sides.get(e["key"]) or {}
-        if e.get("a") not in world["rooms"] and (world.get("frame_of") or {}).get(e.get("a")): continue      # noqa: E701
+        if e.get("a") not in world["rooms"] and (world.get("frame_of") or {}).get(e.get("a")): continue  # noqa: E701
         room = allr.get(e.get("a"))
         city = rec.get("kit") == "building_wall" and any((allr.get(e.get(k)) or {}).get("terrain") == "CITY" for k in ("a", "b"))
         if not (str(e.get("coarse") or "").startswith("town_wall") or city):
@@ -757,10 +738,10 @@ def wall_spans(g, segs):
     return [(float(u - 0.25), float(u + 0.25)) for u, b in zip(us, near) if b]
 
 
-def closes(p, k=None):     # k: the side's scale (FEAT.210: a room drawn smaller than its cell, its walls as low); a wall's stone with its courses (FIX.496). The file
-    k = p.k if k is None else k     # FIX.505: the file flags it (CLOSES_BIT, census.far()): the client never hides it at a distance
+def closes(p, k=None):
+    k = p.k if k is None else k
     return p.h + p.cap >= chk.CLOSE_H * k and (p.lift <= 0 or p.role == "kit_wall") and p.role not in NONBLOCK_ROLES \
-        and p.mesh not in sparse.MESHES      # FIX.496b: reeds, tufts and tree trunks are seen and walked through, whatever their height
+        and p.mesh not in sparse.MESHES
 
 
 def blocking_spans(ps, k=1.0):
@@ -802,18 +783,18 @@ def inside_gap(g, p, a, b):
 
 def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False):
     """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times. Returns (pieces, widest gap left)."""
-    kind = sparse.closer_of(kind)                                           # FIX.496b: a gap is filled with a kind that closes, never reeds
+    kind = sparse.closer_of(kind)
     for attempt in range(FILL_ROUNDS):
         free, bridge, left = census.gaps_of(sys.modules[__name__], g, ps, ground, ways, extra, kind, attempt >= 2, whole)
-        small = 0.6 ** attempt                                              # a filler the ground will not carry is tried again in smaller pieces
+        small = 0.6 ** attempt
         wide = [(a, b) for a, b in free if b - a >= chk.GAP_MOST]
         if not wide and not bridge:
             return ps, left
         counts["filler_clusters"] += len(wide) + bool(bridge)
         fk = kind if attempt < 2 or SPEC[kind][5] is False or kind == "ruined_wall" else DEFAULT_KIND
-        add = [off_ways(g, ground, ways, make(g, rng, fk if fk not in WALL_BOX_KINDS else DEFAULT_KIND, "filler", u, max(0.5, small), sw.dry_v(g, ground, u, v))) for u, v in bridge]     # FIX.496b: across a break
+        add = [off_ways(g, ground, ways, make(g, rng, fk if fk not in WALL_BOX_KINDS else DEFAULT_KIND, "filler", u, max(0.5, small), sw.dry_v(g, ground, u, v))) for u, v in bridge]
         for a, b in wide:
-            if fk in WALL_BOX_KINDS and attempt == 0:                       # a wall's gap is closed by more wall (a ruin's by heaps of rubble); a second try, where the ground would not carry it, by single pieces
+            if fk in WALL_BOX_KINDS and attempt == 0:
                 add.extend(rubble_of(rng, p) if fk == "ruined_wall" else p for p in lay_stone_wall(g, rng, fk, a, b, "filler"))
                 continue
             n = max(1, int(math.ceil((b - a) / (1.6 * small))))
@@ -821,11 +802,11 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False):
             for i in range(n):
                 uc = a + step * (i + 0.5)
                 piece = off_ways(g, ground, ways, inside_gap(g, make(g, rng, fk, "filler", uc, max(0.35, step + 0.6 * small), sw.dry_v(g, ground, uc, line(g, kind, uc))), a, b))
-                piece.h = max(piece.h, FILL_H)      # FIX.496: a filler closes the gap it is laid in (a scree's or a bank's own pieces stand knee high)
+                piece.h = max(piece.h, FILL_H)
                 add.append(rubble_of(rng, piece) if fk == "ruined_wall" else piece)
         add, _ = clear_ways(add, ways, ground)
-        add, _ = stand(ground, sw.over_water(add, ground))     # a hand's river rocks get their height before they stand (side_water.over_water())
-        for p in add:       # FIX.496b: a filler the slope shrank (footing) stands FILL_H still: taller only buries its foot the deeper (T1)
+        add, _ = stand(ground, sw.over_water(add, ground))
+        for p in add:
             p.h = max(p.h, FILL_H) if p.mesh != "block" else p.h
         add, _ = clear_ways(add, ways, ground)
         add, _ = sw.out_of_water(add, ground)
@@ -841,11 +822,11 @@ def opened_keys(edges, opened, letters):
     return census.opened_keys(LETTER_OF, edges, opened, letters)
 
 
-GEM_HELD = "gem"      # the held reason of a closed side a gem in its socket draws itself (run(), sc_city.gem_keys())
-OUTSIDE_HELD = ("model", st.ICON, GEM_HELD)      # held reasons whose drawer lays no stone in this pass (a way-in or building model, an instance's icon, a gem): side_stretches.plan()'s `outside`, owners of their stretch before any key of the pass
+GEM_HELD = "gem"
+OUTSIDE_HELD = ("model", st.ICON, GEM_HELD)
 
 
-KIT_COURSE = {"natural": "crag", "worked": "building_back"}       # a kit family's course where its modules cannot stand (kit_course())
+KIT_COURSE = {"natural": "crag", "worked": "building_back"}
 
 
 def kit_course(rec):
@@ -1062,49 +1043,49 @@ def candidates(c, key, given=()):
            "over_ways": {"over": {}, "twin": {}}, "small_gaps": {}, "by_kind": Counter(), "by_role": Counter(), "why": {}, "held": {}, "landed": set(),
            "made_fine": set(), "bodies": {}, "bridge": {}}
     counts, failures, by_kind, by_role, why, held, landed, made_fine = (out[k] for k in ("counts", "failures", "by_kind", "by_role", "why", "held", "landed", "made_fine"))
-    yielded = list(given) + list(c.towered.get(key, ()))      # the stretches another drawer owns: plan()'s owners, a gate tower's footprint
+    yielded = list(given) + list(c.towered.get(key, ()))
     retried = False
     while True:
         rec, g = out["rec"], out["g"]
         small = None if key in trimmed or key in taken else sm.lay(sys.modules[__name__], world, by_key.get(key) or {"key": key, "a": key.split(":")[0]}, g, rec, ground, corridors_near(index, *box_of(g)), counts, failures, world.get("models") or frozenset(), kit_clear := [], out["small_gaps"], out["over_ways"])
-        if small is not None:       # FEAT.210: a room drawn smaller than its cell: its side on its own rectangle, at its scale (bake/side_small.py)
-            laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], ground, counts)     # every piece of a closed side fell: the land, the water, or its reason (K2)
-            laid = off_given(laid, yielded); kit_clear += yielded      # FIX.793 S4b: a small room's side laid round a stretch another key owns, as any side
+        if small is not None:
+            laid, how = sm.settle(sys.modules[__name__], g, rec, small[0], small[1], ground, counts)
+            laid = off_given(laid, yielded); kit_clear += yielded
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
-            out["unframed"] = bool(counts["frames_unstood"])      # FIX.833: side_small.lay_at() asked side_frame.frame_stands() on its room-unit side
+            out["unframed"] = bool(counts["frames_unstood"])
             break
-        if rec.get("blocker") == sk.KIT:       # the cave kit's modules (bake/side_kits.py, S3.3 B1) stand as laid: closed by themselves, on the lowest ground
+        if rec.get("blocker") == sk.KIT:
             out["wall_extra"] = []
             ps = sk.lay(sys.modules[__name__], g, rec, ground, index, out["wall_extra"], out["over_ways"], lambda w, e=by_key.get(key) or {"key": key}: sm.same_place(world, e, w), lambda w, e=by_key.get(key) or {"key": key}: sm.storey_apart(world, e, w)); counts["kit_left_for_ways"] += not ps; by_kind[sk.KIT] += len(ps); by_role.update(p.role for p in ps)
             stood = bool(ps)
-            out["stones"] = off_given(ps, yielded); out["wall_extra"].extend(yielded)     # FIX.793 S4b: a module whose centre stands on a stretch another key owns is not this wall's
-            if not stood and "entrance" not in rec and key in by_key and not retried:      # FIX.799 E4: a closed kit wall that cannot stand clear of a way is no hold: its course, the way cleared (11314 N / 11315 S)
+            out["stones"] = off_given(ps, yielded); out["wall_extra"].extend(yielded)
+            if not stood and "entrance" not in rec and key in by_key and not retried:
                 retried = True; out["rec"] = kit_course(rec); counts["kit_walls_coursed"] += 1
                 continue
-            if not stood and "entrance" in rec and key in by_key and not retried and leaf_way(world, by_key[key]):      # FIX.907: a leaf's seat closes: its course with the way's gap
+            if not stood and "entrance" in rec and key in by_key and not retried and leaf_way(world, by_key[key]):
                 retried = True; out["rec"] = kit_way_course(rec, by_key[key].get("door")); counts["kit_leaf_ways_coursed"] += 1
                 continue
             break
-        rng = random.Random(seed_of(key, "pieces"))       # FIX.792: one course on the support surface `ground` (bake/support.py): the drawn land alone
+        rng = random.Random(seed_of(key, "pieces"))
         land_closed = fine_land = land_part = False
         fine = None
-        near = [w for w in corridors_near(index, *box_of(g)) if not sm.way_unseen(world, by_key.get(key) or {"key": key}, w)]      # B5 gaps: no way of a room not drawn with it (a house's door over its cellar)
+        near = [w for w in corridors_near(index, *box_of(g)) if not sm.way_unseen(world, by_key.get(key) or {"key": key}, w)]
         label = rec.get("blocker")
         if sb.body_of(rec):
             body = sb.body_of(rec)
             material = c.materials[str(by_key[key].get("coarse"))][0] if body == "town_wall" else ""
             land_closed = body in sb.LAND and sb.land_closes(sys.modules[__name__], g, ground)
-            land_part = land_closed      # FIX.496: the land closes most of the side; the rest is closed by pieces (T0 on the spans the land leaves walkable)
-            fine_land = body in sb.LAND and not land_closed          # the ridge stands back: nothing closes this side, so it is a fine blocker (T0)
+            land_part = land_closed
+            fine_land = body in sb.LAND and not land_closed
             if fine_land:
                 made_fine.add(key)
                 counts["land_open_made_fine"] += 1
-                g = out["g"] = sb.fine_geo(sys.modules[__name__], world, by_key[key], g)     # S4b B9: a fine course's band, not the body's mass
-                shape = scree.shape(g, ground) if rec.get("fine") == "scree" else "rise"; fine = rec.get("fine_open") if shape != "rise" and rec.get("fine_open") else rec.get("fine"); ps = lay_course(g, rng, fine or sb.MAIN[body], 0.0, g.L); ps = scree.to_rim(g, ps, ground) if shape == "dip" else ps     # side_scree: the side's own kind where the land beyond is level or dips; on a drop, at the rim
+                g = out["g"] = sb.fine_geo(sys.modules[__name__], world, by_key[key], g)
+                shape = scree.shape(g, ground) if rec.get("fine") == "scree" else "rise"; fine = rec.get("fine_open") if shape != "rise" and rec.get("fine_open") else rec.get("fine"); ps = lay_course(g, rng, fine or sb.MAIN[body], 0.0, g.L); ps = scree.to_rim(g, ps, ground) if shape == "dip" else ps
             else:
-                footed = land_closed and not sb.face_shown(g, ground)       # P1.8: a slope the land closes by steepness alone shows nothing: rocks at its foot
-                ps = sb.lay_foot(sys.modules[__name__], g, rng, body, ground) if footed else [] if land_closed else sb.lay(sys.modules[__name__], g, rng, by_key[key], body, material)     # a cut face shows the land: nothing laid
+                footed = land_closed and not sb.face_shown(g, ground)
+                ps = sb.lay_foot(sys.modules[__name__], g, rng, body, ground) if footed else [] if land_closed else sb.lay(sys.modules[__name__], g, rng, by_key[key], body, material)
                 counts["land_closed_no_pieces"] += 1 if land_closed and not footed else 0
                 counts["foot_sides"] += 1 if footed else 0
             main_kind, label = fine or sb.MAIN[body] if fine_land else sb.MAIN[body], "coarse:" + body
@@ -1115,33 +1096,33 @@ def candidates(c, key, given=()):
             else:
                 out["bodies"][key] = body
             counts["coarse_" + body] += 1
-        elif "blocker" in rec:     # a room up a tree's side is its canopy at the platform; the drop closes it (bake/side_canopy.py, S3.1)
+        elif "blocker" in rec:
             if key in taken and rec["blocker"] != cn.CANOPY and rec.get("by") != "town_edge":
-                rec = out["rec"] = st.yard(rec)      # a plot's course: one built line past the model's spans (side_takers.yard())
+                rec = out["rec"] = st.yard(rec)
                 counts["plot_yards"] += 1 if rec.get("yard") else 0
-            if rec["blocker"] == cn.CANOPY:     # the platform where the game draws it now (heights.json's stand, which the plan's floors only foresaw)
+            if rec["blocker"] == cn.CANOPY:
                 at = cn.platform_of(world, sc.faces_of(world, by_key[key]))
                 rec = dict(rec, platform=round(at[1], 3)) if at else rec
             ps, land_closed = (cn.lay(sys.modules[__name__], g, rng, rec, ground), True) if rec["blocker"] == cn.CANOPY else \
                 (sb.lay_hedge(sys.modules[__name__], g, rng, by_key[key]), land_closed) if rec.get("by") == "town_edge" and rec["blocker"] == "hedgerow" else \
-                (lay_side(g, rng, rec, bool({by_key[key].get("a"), by_key[key].get("b")} & set(world.get("unframed") or ()))), land_closed)     # a town's stated hedge: the town wall's dense hedge on its bank (S4c C5)
+                (lay_side(g, rng, rec, bool({by_key[key].get("a"), by_key[key].get("b")} & set(world.get("unframed") or ()))), land_closed)
             main_kind = rec["blocker"]
         else:
             main_kind = rec["enclosure"]["kind"] if rec["enclosure"]["kind"] in SPEC else DEFAULT_KIND
-            ps = [] if free_line(key, rec, trimmed) or key in c.gate_yield else lay_course(g, rng, main_kind, 0.0, g.L, "enclosure") if key in trimmed else fr.lay_enclosure(sys.modules[__name__], g, rng, rec)      # FIX.765: under a stone ring's gate the side lays no enclosure course (city_ring.plan_ring()'s gate_yield): the gate is its wall
+            ps = [] if free_line(key, rec, trimmed) or key in c.gate_yield else lay_course(g, rng, main_kind, 0.0, g.L, "enclosure") if key in trimmed else fr.lay_enclosure(sys.modules[__name__], g, rng, rec)
         by = Counter()
-        ps = sm.off_spans(ps, list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded)        # E21 rule 2: nothing over a mouth's footprint (its land and inset are the way in); nor where a plot's model stands; nor on a stretch another drawer owns (FIX.793 S4b)
-        segs = walls_near(c.walls, g) if ("blocker" in rec and label == rec["blocker"]) else []     # an opening's own enclosure is the wall's gate, it stays
-        ps = sw.nudge_dry(g, ps, ground, counts)                       # T9: a piece the water holds moves to the dry land of its band
+        ps = sm.off_spans(ps, list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded)
+        segs = walls_near(c.walls, g) if ("blocker" in rec and label == rec["blocker"]) else []
+        ps = sw.nudge_dry(g, ps, ground, counts)
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
         ps, dropped = stand_across(g, ground, ps, counts)
         counts["dropped_by_footing"] += dropped
-        ps, cleared = clear_ways(ps, near, ground, by)      # a piece grown on a slope may have reached into a way
+        ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
-        ps, wet = sw.out_of_water(sm.off_rows(ps, sm.own_rows(world.get("building_laid"), by_key.get(key) or {"key": key}, world.get("course_faces")), ground, counts), ground)      # T9: no block, bush or rock in the water; FIX.539: none on a building's footprint
+        ps, wet = sw.out_of_water(sm.off_rows(ps, sm.own_rows(world.get("building_laid"), by_key.get(key) or {"key": key}, world.get("course_faces")), ground, counts), ground)
         counts["dropped_in_water"] += wet
-        ps, beside = beside_walls(ps, segs)                 # a town or city wall closes beside it: it is the wall, no bushes and rocks next to it
+        ps, beside = beside_walls(ps, segs)
         counts["beside_walls"] += beside; counts["sides_beside_walls"] += 1 if beside else 0
         extra = wall_spans(g, segs) + (sw.wet_spans(g, ground) if main_kind not in sw.HAND_WET_KINDS else []) + list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded
         out["wall_extra"] = extra
@@ -1150,24 +1131,24 @@ def candidates(c, key, given=()):
             counts["bridge_sides"] += 1
             out["bridge"][key] = by["bridge"]
             if (rec.get("by") or (rec.get("enclosure") or {}).get("by")) in ("words", "closure"):
-                counts["bridge_readings_ignored"] += 1          # a reading or the words closed here with something the bridge's way cannot have
-        ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open"))) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)   # a free arch: nothing to close (MAPEDIT.807)
-        ps = stack_walls(g, ps)       # FIX.396: the courses over the wall stones
-        ps, wet = sw.out_of_water(ps, ground)              # T9 again: an upper or fallen stone may lean or lie past the base, into the water
+                counts["bridge_readings_ignored"] += 1
+        ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open"))) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)
+        ps = stack_walls(g, ps)
+        ps, wet = sw.out_of_water(ps, ground)
         counts["dropped_in_water"] += wet
-        if left >= chk.GAP_MOST and fine_land:       # a ridge side the land does not close and the pieces cannot (footing, water): left to the land, as before, with no loose line
+        if left >= chk.GAP_MOST and fine_land:
             ps, land_closed, left = [], True, 0.0
             made_fine.discard(key)
             counts["land_open_unfillable"] += 1
-        if left >= chk.GAP_MOST and (not land_closed or land_part):       # raised land closes a ridge or cliff side where it is unwalkable; the rest is T0's (FIX.496)
+        if left >= chk.GAP_MOST and (not land_closed or land_part):
             failures["T8" if "entrance" in rec else "T0"].append((key, round(left, 2)))
-        framing = "entrance" in rec and rec.get("blocker") != cn.CANOPY and (side_miniature.course_gate(by_key[key]) or not sb.under_model(key, counts, world.get("models") or frozenset()))      # FIX.381: a way-in model (the openings') is the frame; the course runs either side; a course gate's own frame (FIX.569: the hut stands behind)
+        framing = "entrance" in rec and rec.get("blocker") != cn.CANOPY and (side_miniature.course_gate(by_key[key]) or not sb.under_model(key, counts, world.get("models") or frozenset()))
         if framing and not fr.frame_stands(rec, ps, land_closed):
-            out["unframed"] = True; counts["frames_unstood"] += 1      # FIX.833: no course of its own beside the way: no frame, the way is open (commit() writes its record)
+            out["unframed"] = True; counts["frames_unstood"] += 1
         elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)
             fp, _ = stand(ground, fp)
-            fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], ground)       # a frame post never stands in another exit's way
+            fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], ground)
             fp, _ = sw.out_of_water(fp, ground)
             ps = ps + fp
             for t in tags:
@@ -1176,39 +1157,39 @@ def candidates(c, key, given=()):
         for p in ps:
             by_kind[label or "enclosure:" + main_kind] += 1; by_role[p.role] += 1
         if not ps and sm.up_tree(world, by_key[key]):
-            why[key], land_closed = "aloft_unlaid", False      # K2: no leaf stood on a tree room's side: its own canopy keeps it (FEAT.210's tree part)
-        elif not ps and not land_closed and ("blocker" in rec or sb.body_of(rec) not in sb.LAND + ("",)):       # K2: every piece fell (footing on a steep band, the water, a town wall beside it)
+            why[key], land_closed = "aloft_unlaid", False
+        elif not ps and not land_closed and ("blocker" in rec or sb.body_of(rec) not in sb.LAND + ("",)):
             land_closed = sb.land_closes(sys.modules[__name__], g, ground)
             if land_closed and not beside and not retried and sb.body_of(rec) in ("", "forest", "marsh") and not sb.face_shown(g, ground):
-                retried = True      # P1.8: the slope closes it with no face to show it: a ridge's foot rocks on its band (sb.lay_foot()), never a built run's (a town wall, a ruin)
+                retried = True
                 out["rec"] = dict(rec, foot=True)
                 counts["emptied_footed"] += 1
                 continue
             if not land_closed and not beside and rec.get("fine") and not retried and sb.body_of(rec) in ("forest", "marsh"):
-                retried = True      # S4b B7: a band wholly under water: the side's own fine course (a shore's), laid as a ridge's that stands back
+                retried = True
                 out["rec"] = dict(rec, stands_back=True)
                 counts["emptied_made_fine"] += 1
                 continue
-            if not land_closed and not beside and not retried and faces_vacated(world, by_key[key], cb.SIDES):   # FIX.442: it faces plain land
+            if not land_closed and not beside and not retried and faces_vacated(world, by_key[key], cb.SIDES):
                 retried = True; counts["vacated_relaid"] += 1; out["g"] = sb.sub(sys.modules[__name__], g, VACATED_IN, VACATED_IN + g.span())
                 continue
             if not land_closed:
                 held.update({key: "wall"} if beside else {}); why.update({} if beside else {key: "emptied"})
-        if land_closed and not ps:          # MAPEDIT.523: the land closes it; it is the land's where a cut face shows it, else no foot rock stood (P1.8)
+        if land_closed and not ps:
             landed.update({key} if sb.face_shown(g, ground) else ())
-            held.update({key: "wall"} if beside and not sb.face_shown(g, ground) else {})        # the town wall beside it took its foot rocks: the wall shows it
+            held.update({key: "wall"} if beside and not sb.face_shown(g, ground) else {})
             why.update({} if sb.face_shown(g, ground) or beside else {key: "foot_unlaid"})
         out["stones"] = ps
         break
-    if key in c.tower_gate:     # FIX.540: on a gate tower's side the tower is the wall: the side keeps its kit door alone (city_ring.in_tower())
+    if key in c.tower_gate:
         kept = [p for p in out["stones"] if p.role == "kit_door"]
         counts["ring_tower_cleared"] += len(out["stones"]) - len(kept)
         if out["stones"] and not kept:
             why.setdefault(key, "gate tower")
         out["stones"] = kept
-    out["stones"], fell = ss.unrested(out["stones"])      # FIX.792: no upper course over a stone its own passes dropped (a way's, the water's)
+    out["stones"], fell = ss.unrested(out["stones"])
     counts["stones_unrested"] += fell
-    out["ways_on"] = exempt_spans(out["g"], [w for w in corridors_near(index, *box_of(out["g"])) if w.get("key") != key])      # the ways across its line (an exit's, a bridge's): open floor, never a gap (its gap check's exemption; owners_before()'s proof)
+    out["ways_on"] = exempt_spans(out["g"], [w for w in corridors_near(index, *box_of(out["g"])) if w.get("key") != key])
     return out
 
 def behind_instance(c, key):
@@ -1236,25 +1217,25 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
     Nothing laid is ever taken away (verify()'s T10 asserts one course a stretch)."""
     rooms = c.world["rooms"]
     together = stretches.drawn_together(c.world, sm.seen_inside(c.world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside))
-    outside = {k: why for k, why in c.held.items() if why in OUTSIDE_HELD and k in c.by_key and k not in stones}      # FIX.793: drawers outside the pass own their stretch first (the owner rule)
+    outside = {k: why for k, why in c.held.items() if why in OUTSIDE_HELD and k in c.by_key and k not in stones}
     eo = stretches.edges_of(c.by_key, {k: () for k in list(stones) + sorted(outside)})
     spared = {k: stretches.bare(rooms, eo[k], stones[k]) for k in stones if k in eo}
     planned = dict({k: c.sides.get(k) or {} for k in outside if k in eo}, **{k: recs[k] for k in stones if k in eo})
-    c.joined = joined = stretches.one_lines(rooms, eo, stones)      # FIX.934 slice 1d: two lines one course stands on (a room thinner than its course) are one line
-    lines = stretches.Lines(rooms, eo, joined)      # every key's line read once (others(), covered())
+    c.joined = joined = stretches.one_lines(rooms, eo, stones)
+    lines = stretches.Lines(rooms, eo, joined)
     counts = c.counts; counts["thin_lines_joined"] += len(joined)
-    rows = stretches.plan(rooms, eo, planned, built, spared, together, lambda k: (behind_instance(c, k), k in ringed, leaf_way(c.world, eo[k])), outside, joined)      # FIX.907: a leaf way's line is its seat's, after a miniature or instance and the ring
+    rows = stretches.plan(rooms, eo, planned, built, spared, together, lambda k: (behind_instance(c, k), k in ringed, leaf_way(c.world, eo[k])), outside, joined)
     given, whole, extras = {}, set(), extras or {}
 
-    def own(key):       # the spans its own record leaves closed by no stone, on its line (lattice units)
+    def own(key):
         return stretches.to_line(c.geos[key], rooms, eo[key], extras.get(key) or ())
     for key in sorted(rows):
         rec, e = c.sides[key], eo[key]
         spans = stretches.spans_of(rows[key])
         ln = stretches.line_of(rooms, e, joined)
-        left = stretches.minus(stretches.minus([(ln[1], ln[2])], spared.get(key, [])), stretches.merged(spans)) if ln else [(0.0, 1.0)]      # what it would lay of its own past its owners'
+        left = stretches.minus(stretches.minus([(ln[1], ln[2])], spared.get(key, [])), stretches.merged(spans)) if ln else [(0.0, 1.0)]
         drawer, share = stretches.outside_of(rows[key], outside)
-        if share and ("entrance" in rec or leaf_way(c.world, e)):       # a way is its door's (its frame, its leaf's seat: FIX.907), whoever draws the line round it
+        if share and ("entrance" in rec or leaf_way(c.world, e)):
             rows[key] = [r for r in rows[key] if r[2] not in outside]
             spans = stretches.spans_of(rows[key])
             drawer, share = None, []
@@ -1263,15 +1244,15 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
                 continue
             left = stretches.minus(stretches.minus([(ln[1], ln[2])], spared.get(key, [])), stretches.merged(spans)) if ln else [(0.0, 1.0)]
         if share:
-            c.to_outside[key] = share       # spans an outside drawer closes: never the pass's T0 (unclosed())
+            c.to_outside[key] = share
         if drawer and sum(b - a for a, b in left) <= stretches.LEAST and sum(b - a for a, b in stretches.minus(spans, share)) <= stretches.LEAST \
                 and "entrance" not in rec and key not in ringed:
-            whole.add(key); c.handed[key] = drawer; c.counts["outside_sides_held"] += 1      # held for its owner's drawer: the reason is the plan's owner's
+            whole.add(key); c.handed[key] = drawer; c.counts["outside_sides_held"] += 1
             c.held[key] = outside[drawer]
             c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
             c.counts["stretch_sides_ceded"] += 1
             continue
-        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined, lines)      # nothing of its own, and the others' cover closes its line (the bar unproven_holds() proves it by)
+        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined, lines)
         if all_of and "entrance" not in rec and key not in ringed:
             whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held"] += 1
             c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
@@ -1283,7 +1264,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
         ln = stretches.line_of(rooms, e, joined) if e else None
         theirs = stretches.others(rooms, eo, stones, key, joined, lines) if ln else []
         if sum(b - a for a, b in stretches.spans_of(theirs)) > stretches.LEAST and "entrance" not in c.sides[key] and key not in ringed and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined, lines):
-            whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held_bare"] += 1      # another key's course stands on its line: a hold names its drawer
+            whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held_bare"] += 1
             rows[key] = theirs; c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, stretches.spans_of(theirs)) + list(extras.get(key) or ()))
     return {k: v for k, v in rows.items() if k in whole or k in given}, given, whole
 
@@ -1291,7 +1272,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
 def commit(c, key, out):
     """Writes key `key`'s candidate `out` (candidates()) as laid: its stones, record, frame and side outputs into the pass's state `c`. The
     one writer of a key's pieces in run()."""
-    c.pieces[key], c.sides[key], c.geos[key] = out["stones"], fr.unframed(out["rec"]) if out.get("unframed") else out["rec"], out["g"]      # FIX.833: a way whose side does not close stands no frame (side_frame.frame_stands())
+    c.pieces[key], c.sides[key], c.geos[key] = out["stones"], fr.unframed(out["rec"]) if out.get("unframed") else out["rec"], out["g"]
     c.counts.update(out["counts"]); c.by_kind.update(out["by_kind"]); c.by_role.update(out["by_role"])
     for t, fs in out["failures"].items():
         c.failures[t] += fs
@@ -1316,8 +1297,8 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     c = prepare(world, edges, doc, ground, flat, bridges)
     P = sys.modules[__name__]
     edges, by_key, sides, geos, pieces, held, why, counts = c.edges, c.by_key, c.sides, c.geos, c.pieces, c.held, c.why, c.counts
-    c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}      # over_ways (FIX.532, side_kits.lay()): "over" {a wall with no exit: the ways the layout draws across it; T3 skips those pairs}, "twin" {one opened for a twin's way}; small_gaps: each small room's side's widest gap in its own units (side_small.lay())
-    R = city_ring.plan_ring(P, world, edges, by_key, geos, ground, c.index, held, counts)      # the rings' candidates, before the queue
+    c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}
+    R = city_ring.plan_ring(P, world, edges, by_key, geos, ground, c.index, held, counts)
     c.towered = city_ring.tower_spans(R, geos); c.tower_gate = frozenset(R["gate_side"]); c.gate_yield = frozenset(R["gate_yield"])
     if memo is not None:
         memo.view(c, P)
@@ -1326,35 +1307,35 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     ringed = placed["owned"] & set(first)
     stones = {k: placed["pieces"][k] if k in ringed else first[k]["stones"] for k in first}
     quiet = {k for k, o in first.items() if not o["stones"] and not o["landed"] and not o["held"]}
-    extras = {k: list(o["wall_extra"]) + list(o["ways_on"]) + ([(0.0, o["g"].L)] if o["rec"].get("blocker") == cn.CANOPY else []) for k, o in first.items()}      # what its gap check counts closed or open floor; a canopy's line past its leaves: the drop closes it (cn.lay(), no gap check)
-    rows, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet, extras)      # FIX.793 S4b: one owner a stretch, decided before laying; a key lays only what it owns
+    extras = {k: list(o["wall_extra"]) + list(o["ways_on"]) + ([(0.0, o["g"].L)] if o["rec"].get("blocker") == cn.CANOPY else []) for k, o in first.items()}
+    rows, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet, extras)
     ceded = {k: stretches.spans_of(v) for k, v in rows.items()}
     laid = memo.laid(c, P, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}) if memo is not None else None
     for key in sorted(first):
         if key in whole or key in ringed:
             continue
         commit(c, key, (laid[key] if laid is not None else candidates(c, key, given[key])) if key in given else first[key])
-    for key in sorted(first):       # a way that lays nothing (its line ceded, or no stone stood): open ground, its proof the way (side_checks WAY), as a frame's way is (side_frames)
+    for key in sorted(first):
         if key not in whole and key not in ringed and not pieces.get(key) and key not in held and chk.is_way(by_key.get(key)):
             held[key] = chk.OPEN_HELD; why.pop(key, None); counts["ways_open_unlaid"] += 1
-    for key, ps in placed["pieces"].items():       # the rings (a line's closure, or beside its side under a pseudo key), round what they cede
+    for key, ps in placed["pieces"].items():
         pieces[key], geos[key] = off_given(ps, given.get(key)), placed["geos"][key]
-    c.ceded_to = {k: stretches.owner_of(rows[k]) for k in sorted(rows) if not pieces.get(k)}      # FIX.907: a face that ceded its line and laid nothing stands in its owner's wall (the plan's owner, FIX.793 r8b)
+    c.ceded_to = {k: stretches.owner_of(rows[k]) for k in sorted(rows) if not pieces.get(k)}
     ring = R["result"]
     ring["tower_sides"] = set(ring.get("tower_sides") or ()) | set(c.towered)
-    for key in sorted(c.tower_gate | set(c.towered)):      # a side of the gate's rooms the tower took whole: its ring is the tower (header())
+    for key in sorted(c.tower_gate | set(c.towered)):
         if key in first and first[key]["stones"] and not pieces.get(key) and key not in whole:
             why.setdefault(key, "gate tower")
-    sb.lay_lips(P, lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(P, steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); sk.lay_posts(P, sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(P, world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)       # the lips of ridges and cliffs (bake/surface/ridge_lips.py); the high banks' treads (P1.8)
-    counts["kit_drawn_to_support"] += sk.seat(pieces, ground)     # FIX.792: the one seat of every kit piece, on the support under its own length
+    sb.lay_lips(P, lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(P, steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); sk.lay_posts(P, sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(P, world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
+    counts["kit_drawn_to_support"] += sk.seat(pieces, ground)
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
-    inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}      # an outside drawer's spans are closed by it, not by the pass
-    c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways, c.joined)]      # the owner lays what it owns; nothing is laid again for it
-    held.update({k: "model" for k, rec in sides.items() if held.get(rec.get("same_as")) == "model"})     # a twin of a model's side: the model shows its line
+    inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
+    c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways, c.joined)]
+    held.update({k: "model" for k, rec in sides.items() if held.get(rec.get("same_as")) == "model"})
     why.update({k: "aloft_unlaid" for k, rec in sides.items() if rec.get("same_as") and k in by_key and k not in c.city and sm.up_tree(world, by_key[k])})
     census.mark(P, world, by_key, sides, pieces)
     interface, city, made_fine, landed = c.interface, c.city, c.made_fine, c.landed
-    gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}      # FIX.922 slice 5: each laid ring gate's gap (city_ring.gate_cut())
+    gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}
     return {"gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}), "open_gaps": open_gaps(c, ground, memo), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
             "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed, "joined": c.joined}
 
@@ -1390,7 +1371,7 @@ def census_view(c, key, g, ground, land_sign):
     return head + b"|" + pickle.dumps([tuple(getattr(p, f, None) for f in Piece.__slots__) for p in c.pieces.get(key) or ()], protocol=4)
 
 
-PAST_REACH = 2.0        # FIX.666: a piece may stand this far past its side's end, in its room's units, beyond its own half size (a kit's corner module, a tower)
+PAST_REACH = 2.0
 
 
 def past_stretch(pieces, geos, scales):
@@ -1415,9 +1396,6 @@ def box_of(g):
     return min(g.px, g.xy(g.L, 0)[0]), min(g.py, g.xy(g.L, 0)[1]), max(g.px, g.xy(g.L, 0)[0]), max(g.py, g.xy(g.L, 0)[1])
 
 
-# =================================================================================================================================
-# the checks on the placed pieces: T1, T3, T7, T8 (T0 was held while placing: close_side)
-# =================================================================================================================================
 def flat(result):
     """Every piece as columns, with its edge key index: the edges with a piece (a side the land closes, left with none, is the land's: encode())."""
     keys = sorted(k for k, ps in result["pieces"].items() if ps)
@@ -1453,14 +1431,14 @@ def verify(result, world, edges, doc, ground):
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
     keys, ps, c = flat(result); edge_of = {e["key"]: e for e in edges}
     for key, spans in sorted(stretches.owners(world["rooms"], stretches.edges_of(edge_of, result["pieces"]), result["pieces"], stretches.drawn_together(world, result.get("inside")), result.get("joined")).items()):
-        fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))     # FIX.793 S4a: a stretch laid by two keys, on the pieces the game draws
+        fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))
     for key, laid in sorted(result["pieces"].items()):
         why = one_wall.failing([p.mesh for p in laid], list(((result.get("sides") or {}).get(key) or {}).get("faces", {}).values()))
         if why:
             fails.setdefault("T11", []).append((key, why))
     if len(ps):
         off, hero, hang = chk.check_footing(ground, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
-                                            np.array([p.role.startswith("kit_") for p in ps], bool))      # FIX.792: on the support surface (bake/support.py), never a level the laying chose
+                                            np.array([p.role.startswith("kit_") for p in ps], bool))
         for name, idx in (("band", off), ("hero_bury", hero), ("overhang", hang)):
             for i in idx:
                 fails["T1"].append((keys[c["edge"][i]], name))
@@ -1481,9 +1459,9 @@ def verify(result, world, edges, doc, ground):
         if idx:
             idx = np.array(idx)
             seen = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], chk.ANY_GROUND, w["cx"], w["cy"], w["ax"], w["ay"],
-                                     w["hw"], w["hl"], w.get("h", chk.CLEAR_H))      # every piece in the corridor over its clear height, at any base (the file's view)
+                                     w["hw"], w["hl"], w.get("h", chk.CLEAR_H))
             low = set(idx[chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"],
-                                            w["hl"], w.get("h", chk.CLEAR_H))].tolist())      # FEAT.210: a small room's way as low as its scale (exit_way())
+                                            w["hl"], w.get("h", chk.CLEAR_H))].tolist())
             hits = []
             for i in idx[seen].tolist():
                 if ps[i].role in NONBLOCK_ROLES:
@@ -1493,16 +1471,16 @@ def verify(result, world, edges, doc, ground):
                 if i in low and ps[i].lift <= 0 and not own_treads(pk, key) and key not in (result.get("over_ways") or {}).get(pk, ()) and not sm.storey_apart(world, pe, w) and sm.in_way(world, pe, w, result["geos"].get(pk)):
                     hits.append(i)
                 else:
-                    lets.add(pk)        # T3 lets it stand: a lintel's or a raised floor's (over the ground), another storey's, a way the layout draws over a wall, a small room's beside the way
+                    lets.add(pk)
             lets -= {keys[c["edge"][i]] for i in hits}
             if hits:
                 fails["T3"].append((key, "piece:" + ps[hits[0]].mesh))
         checked[key] = way_row(w, lets)
         if land_bad[key]:
-            why = side_land.class_reason(edge_of.get(key) or {})          # P1.8: a swum join or a way into a plate is not the land's to walk
+            why = side_land.class_reason(edge_of.get(key) or {})
             warn["T3_land_steep" + ("_exempt_" + why if why else "")] += 1
-    for b in result.get("bridges", ()):                                     # T9: nothing taller than 0.2 on a bridge's deck or in its way at either end
-        near_i = np.nonzero((np.abs(c["x"] - b["cx"]) < b["hl"] + 4.0) & (np.abs(c["y"] - b["cy"]) < b["hl"] + 4.0))[0].tolist() if len(ps) else []      # the pieces near the bridge (one array test, not a loop over every piece)
+    for b in result.get("bridges", ()):
+        near_i = np.nonzero((np.abs(c["x"] - b["cx"]) < b["hl"] + 4.0) & (np.abs(c["y"] - b["cy"]) < b["hl"] + 4.0))[0].tolist() if len(ps) else []
         if near_i:
             idx = np.array(near_i)
             hits = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, b["cx"], b["cy"], b["ax"], b["ay"], b["hw"],
@@ -1518,14 +1496,14 @@ def verify(result, world, edges, doc, ground):
     rooms = world["rooms"]
     for e in edges:
         if e.get("kind") not in ("opening", "drawn") and not (e.get("kind") == "open" and "entrance" in (sides.get(e["key"]) or {})):
-            continue        # an open way the bake frames (side_compose.open_framed(), S4c C2) is held to T7/T8 as any way
+            continue
         rec = sides.get(e["key"])
         if rec is None:
             fails["T7"].append((e["key"], "no record"))
             continue
         if rec.get("over_wall") or e["key"] in (result.get("over_wall") or {}):
-            continue        # FIX.833 (Fable's calls A, D): the wall stands whole, the way is its marker: no entrance by design
-        if side_miniature.held(result, e["key"]):       # FEAT.216: a land way inside a miniature lays nothing (the stage's own decision)
+            continue
+        if side_miniature.held(result, e["key"]):
             warn["T7_held_miniature"] += 1
             continue
         if "reason" in rec:
@@ -1545,17 +1523,17 @@ def verify(result, world, edges, doc, ground):
         g = result["geos"].get(e["key"])
         if g is None:
             continue
-        uc, w = entrance_gap(g, rec); w *= sm.scale_of(world, e)      # FEAT.210: the gap at the room's scale
-        fails["T7"] += [(e["key"], why) for why in chk.entrance_off(uc, w, g.L, ent, rooms, CELL)]      # on the edge's stretch (FIX.417)
+        uc, w = entrance_gap(g, rec); w *= sm.scale_of(world, e)
+        fails["T7"] += [(e["key"], why) for why in chk.entrance_off(uc, w, g.L, ent, rooms, CELL)]
         if rec.get("secret") or ent.get("state") == "secret" or rec.get("blocker") == cn.CANOPY:
-            continue        # (a tree room's canopy: its gap is cn.lay()'s, nothing stands on the ground to run)
-        if e["key"] in ((result.get("ring") or {}).get("tower_sides") or ()) or fr.free_arch(rec): continue      # FIX.540: a gate tower over the way is its enclosure; a free way has none (a model front, a free arch)
-        ps_e = result["pieces"].get(e["key"], []) + result["pieces"].get(((result.get("ring") or {}).get("apart") or {}).get(e["key"], ""), [])      # FIX.765: a ring's gate on the side: its flanks are the way's run
+            continue
+        if e["key"] in ((result.get("ring") or {}).get("tower_sides") or ()) or fr.free_arch(rec): continue
+        ps_e = result["pieces"].get(e["key"], []) + result["pieces"].get(((result.get("ring") or {}).get("apart") or {}).get(e["key"], ""), [])
         spans = blocking_spans([p for p in ps_e if p.role != "frame"], sm.scale_of(world, e))
-        land = sm.land_closed(sys.modules[__name__], world, e, g, ground)      # FEAT.210: a small room's on its room-unit side, as laid
+        land = sm.land_closed(sys.modules[__name__], world, e, g, ground)
         u0, u1 = uc - w / 2, uc + w / 2
         other = [wy for wy in corridors_near(result["index"], g.px, g.py, g.xy(g.L, 0)[0], g.xy(g.L, 0)[1]) if wy["key"] != e["key"]]
-        k = sm.scale_of(world, e)       # FEAT.210: a room drawn smaller than its cell has its run and its gaps at its scale
+        k = sm.scale_of(world, e)
         for lo, hi in ((max(0.0, u0 - sc.ENTRANCE_RUN_LEAST * k), u0), (u1, min(g.L, u1 + sc.ENTRANCE_RUN_LEAST * k))):
             if hi > lo and chk.widest(chk.gaps(spans, lo, hi, land, exempt_spans(g, other) + list(result.get("wall_extra", {}).get(e["key"], ())))) >= chk.GAP_MOST * k:
                 fails["T8"].append((e["key"], "enclosure does not run %.0f units" % sc.ENTRANCE_RUN_LEAST))
@@ -1638,10 +1616,7 @@ def stands_at_room(ps, rooms, e):
                                      for p in ps or ())
 
 
-# =================================================================================================================================
-# the file and the report
-# =================================================================================================================================
-from bake.side_pieces_file import RECORD  # noqa: E402  (the file's one format home, beside its one reader)
+from bake.side_pieces_file import RECORD  # noqa: E402
 
 
 def encode(result, framed=()):
@@ -1701,9 +1676,9 @@ def flat_of(out_dir, edges):
     return opened_keys(edges, opened, letters)
 
 
-MODEL_HELD = ("model", side_miniature.HELD, st.ICON, GEM_HELD)       # face_walls(): a held reason whose drawer is a model (a way-in model, a miniature, an icon, a gem)
-LAND_HELD = ("mouth", sm.KNOB, "water")                               # ... whose drawer is the land (a cave mouth's rock, the small closed rock, the water)
-CLOSING_OFF = frozenset(stretches.WAY_ROLES) | frozenset(fr.FRAME_ROLES)     # a way's own furniture: never its side's wall
+MODEL_HELD = ("model", side_miniature.HELD, st.ICON, GEM_HELD)
+LAND_HELD = ("mouth", sm.KNOB, "water")
+CLOSING_OFF = frozenset(stretches.WAY_ROLES) | frozenset(fr.FRAME_ROLES)
 
 
 def leaf_row(row):
@@ -1842,8 +1817,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     return answers, unseated, unlaid
 
 
-OPEN_TOP, SQUARE = "open", "square"         # WayOpening's shapes: a cut with no lintel over it, one with
-TOPPED = ("posts_lintel", "recess", "flush", "kit_doorway")      # the frames that set a top over the cut (side_frame.opening_of(), side_frames.plank_look())
+OPEN_TOP, SQUARE = "open", "square"
+TOPPED = ("posts_lintel", "recess", "flush", "kit_doorway")
 
 
 def cut_of(row, entrances, pieces, depth, gate_cuts=None):
@@ -1936,8 +1911,8 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
     if len(result["unseated"]) > most:
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d leaf ways whose seat stands no wall, over the ceiling %d (%s: it only falls)" % (len(result["unseated"]), most, SEAT_RATCHET))
-    sf.write(os.path.join(out_dir, "side_pieces.bin"), result, framed)      # and the corridors beside it (side_frames.WAYS_FILE)
-    way_records.stamp_walls(out_dir, result["face_walls"], say=lambda _m: None)      # FIX.907: face.wall's one writer into the rows, after ring_gates() (take_in()), before the cave shell's set_shell()
+    sf.write(os.path.join(out_dir, "side_pieces.bin"), result, framed)
+    way_records.stamp_walls(out_dir, result["face_walls"], say=lambda _m: None)
     return text
 
 
@@ -2035,11 +2010,11 @@ def main(argv=None):
         data = sf.write(args.out, result, framed)
         print("wrote %s: %d bytes (and %s beside it)" % (args.out, len(data), sf.WAYS_FILE))
     if args.stamp and not (failed(result) or sf.failures(framed)):
-        way_records.stamp_walls(args.world, result["face_walls"])      # extras()'s step: the rows a trial measures are the rows the bake ships
+        way_records.stamp_walls(args.world, result["face_walls"])
     print("%.0f s" % (time.time() - t0))
     return 1 if failed(result) or sf.failures(framed) else 0
 
 
 if __name__ == "__main__":
-    from bake.side_pieces import side_pieces as _module      # one module, never a second copy as __main__: its Piece and Geo are the ones side_frames
-    raise SystemExit(_module.main())             # reads and the piece store pickles (bake/side_keys.py)
+    from bake.side_pieces import side_pieces as _module
+    raise SystemExit(_module.main())

@@ -41,20 +41,19 @@ from bake.shared import vocab
 from bake.planes.canyon_planes import STEP, _edge_floor, _floor, _letter, _nearest, _place, _take
 from bake.shared.grid import FINE, east_cells, north_cells
 
-TUBE_HALF = 3.0             # units: a walk's tube either side of its line (canyon_planes._tube(): a point and one round it)
-RIM_UNDER = 3.0            # units a side's rim stands under the strip before it is a face (R4: "lower than crest - 3")
-STUB = 0.9                  # cells a pass top's crossing crest reaches from the room's middle toward the higher land
-CLIFF_WORDS = 75.0          # degrees: the room across names a cliff on its side toward the crest (side_angle.letter(): C from 75)
-OPPOSITE = vocab.opposite(4, as_letters=True)    # directions.json, no copy here
-SIDE_FOOT_IN = 1.5          # units: the least a cliff's foot stands in from the side line (the points either side of it lie 1 unit off)
-SIDE_SHARE = 0.6            # of face_line's meander the foot follows, folded into the cell (face_line.SHARES): 1.5 to 5.7 units in
+TUBE_HALF = 3.0
+RIM_UNDER = 3.0
+STUB = 0.9
+CLIFF_WORDS = 75.0
+OPPOSITE = vocab.opposite(4, as_letters=True)
+SIDE_FOOT_IN = 1.5
+SIDE_SHARE = 0.6
 
 
 def cliff_across(ctx, j, letter):
     """The room `j` across a crest's face names a cliff on its side `letter` (toward the crest): its words' face angle there."""
     said = (getattr(ctx, "words", None) or {}).get(j)
     return bool(said) and max(said[0].get(letter, 0.0), said[0].get("*", 0.0)) >= CLIFF_WORDS
-
 
 
 def cliff_foot(px, py, letter):
@@ -108,10 +107,7 @@ def _lay(ctx, known, segs, rows, cells, part, value, mine, top_of):
     if not len(jj) or not segs:
         return 0, 0, 0
     px, py = ex_all[ii], ny_all[jj]
-    across = [j for j in ctx.planes if j not in known and j in ctx.rooms]     # the rooms a face may look across to (rect_points.beside())
-    # The drawn layout: a member's cells may hold other rooms' rectangles (narrow rooms squeezed into one cell, a member set off the
-    # grid); the crest lays nothing inside them, so its faces stand on its own rectangle and the free land, never dug beside another
-    # room's floor inside that room's own walls (route A, 2026-11-29: knife faces 22-31 units deep beside the squeezed strips' floors).
+    across = [j for j in ctx.planes if j not in known and j in ctx.rooms]
     keep = np.ones(len(jj), bool)
     for j in across:
         rect = rect_points.ctx_rect(ctx, j)
@@ -128,16 +124,16 @@ def _lay(ctx, known, segs, rows, cells, part, value, mine, top_of):
     sy = ay + t * (np.array([s_[1][1] for s_ in segs])[k] - ay)
     member = np.where(t < 0.5, a, b)
     land = ctx.B[jj, ii].astype(np.float64)
-    top = top_of(sx, sy, t, a, b)                # (the strip at the walk's grade: the members' floors)
+    top = top_of(sx, sy, t, a, b)
     letter = _letter(px - sx, py - sy)
     half = np.full(len(jj), TUBE_HALF)
     ang = np.zeros(len(jj))
     rim = top.copy()
     walled = np.zeros(len(jj), bool)
-    to_line = np.full(len(jj), np.inf)          # units from a point in to its face's side line (the cell line)
-    to_side = np.full(len(jj), np.inf)          # ... to a cliff's foot line (cliff_foot(): the side's face line folded in)
-    cliff = np.zeros(len(jj), bool)             # ... where the room across names a cliff
-    gentle = np.zeros(len(jj), bool)              # ... on a side whose words say a gentle slope
+    to_line = np.full(len(jj), np.inf)
+    to_side = np.full(len(jj), np.inf)
+    cliff = np.zeros(len(jj), bool)
+    gentle = np.zeros(len(jj), bool)
     faces = at_line = 0
     for i, (x, y) in known.items():
         row = rows.get(i) or {}
@@ -153,11 +149,11 @@ def _lay(ctx, known, segs, rows, cells, part, value, mine, top_of):
             dx, dy = STEP[lt]
             j = rect_points.beside(ctx, i, lt, (x, y), across)
             if j is not None and (getattr(ctx, "klass", None) or {}).get(j) == "water":
-                continue        # water bounds itself: no face down to a river's or a lake's floor (its bed, under the water's sheet)
+                continue
             rim[m] = float(np.min(_edge_floor(ctx, j, px[m], py[m]))) if j is not None else float(land[m].min())
             walled[m] = True
             faces += 1
-            own = m & rect_points.inside(ctx, i, (x, y), px, py)    # its own rectangle, not its rounded cell (a member set off the grid)
+            own = m & rect_points.inside(ctx, i, (x, y), px, py)
             line = rect_points.side_line(ctx, i, lt, (x, y))
             to_line[own] = ((line - px[own]) * dx + (line - py[own]) * dy) * 16.0
             to_side[own] = to_line[own] - cliff_foot(px[own], py[own], lt)
@@ -165,25 +161,17 @@ def _lay(ctx, known, segs, rows, cells, part, value, mine, top_of):
                 cliff[own] = True
                 at_line += bool(own.any())
     walled &= rim < top - RIM_UNDER
-    # a side whose words say a gentle slope (land_crest `gentle`): the strip keeps to the walk's tube there, so the land falls off the
-    # crest over the rest of the cell and never stands as a step on the side line
     half = np.where(gentle, np.minimum(half, TUBE_HALF), half)
     drop = np.abs(top - np.minimum(rim, top))
     width = np.maximum(drop / np.tan(np.radians(np.where(ang > 0.0, ang, 90.0))), 0.25)
     at_side = walled & np.isfinite(to_line)
-    # a knife's foot SIDE_FOOT_IN short of the side line at the most, never on the cell line (the cell mask would cut a face running past
-    # it there: a wide strip, half 4 at 20297, put the foot 7.8 units out, on the line): its strip narrows (never under the walk's tube),
-    # then its face steepens to end there
-    room = o + to_line - SIDE_FOOT_IN            # units from the crest's line out to where its foot may stand, along the point's bearing
+    room = o + to_line - SIDE_FOOT_IN
     knife = at_side & ~cliff
     half = np.where(knife, np.maximum(np.minimum(half, room - width), np.minimum(half, TUBE_HALF)), half)
     ang = np.where(knife & (half + width > room), np.degrees(np.arctan2(drop, np.maximum(room - half, 0.25))), ang)
-    # a cliff the room across names: the face's foot on the foot line (to_side 0), its top a face's width in, the strip on to it or
-    # narrowed back to it (a wide strip, half 4 at 20297/20298 under the escarpment's words, ran past the foot line to a unit off the
-    # cell line), never inside the walk's tube
     o = np.where(at_side & cliff & (o > np.minimum(half, TUBE_HALF)), half + width - to_side, o)
     v, p = abrupt_face.sweep(o, top, np.minimum(rim, top), half, ang)
-    v = np.where(p == abrupt_face.BED, v, np.minimum(v, land))      # (never raised off the path: a crest carves its own flanks)
+    v = np.where(p == abrupt_face.BED, v, np.minimum(v, land))
     p = np.where((p == abrupt_face.BED) | (walled & ((p == abrupt_face.WALL) | (p == abrupt_face.LIP))), p, abrupt_face.FREE)
     before = int((part > abrupt_face.FREE).sum())
     _take(ctx, jj, ii, v, p.astype(np.int8), walled, mine, part, value, np.zeros((ctx.H, ctx.W), bool))
@@ -234,7 +222,7 @@ def crest_step(ctx):
         cells |= {(cx + STEP[lt][0], cy + STEP[lt][1]) for cx, cy in set(cells) for lt in up}
 
         def stub_top(sx, sy, t, a, b, floor=floor):
-            return np.maximum(floor, _land_at(ctx, sx, sy))      # (the crest climbs from the road's floor with the land along it; capped by it)
+            return np.maximum(floor, _land_at(ctx, sx, sy))
         rows = {c: {"half": 0.0, "angle": None, "sides": {lt: "face" for lt in STEP if lt not in up}}}
         held, _faces, _at_line = _lay(ctx, {c: at}, segs, rows, cells, part, value, {}, stub_top)
         rep["saddles"] += 1

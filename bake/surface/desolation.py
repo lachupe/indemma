@@ -26,13 +26,12 @@ STATES = ("kept", "worn", "overgrown", "ruined", "razed")
 MARKS = ("burned", "blighted")
 BASES = ("materials", "land", "words", "neighbour", "none")
 SIDES = ("n", "e", "s", "w")
-RUINED = ("ruined", "razed")          # the states the appliers of step 2 (side kits, field walls, ruin bodies, building models) draw as a ruin
-DESOLATED = ("overgrown", "ruined", "razed")      # a place gone back to the land or worse: its fences rot, its old walls stand as a ruin course
-PIECES_MOST = 3                       # step 3: at most this many desolation pieces (counted cover accents) a room
+RUINED = ("ruined", "razed")
+DESOLATED = ("overgrown", "ruined", "razed")
+PIECES_MOST = 3
 QUOTE_LEN = 80
 BUILT_WINDOW = 40
 UNMAPPED_LISTED = 30
-# a word that says something is wrong with a place; a room whose words hold one that no pattern took is counted, never guessed
 SORT_HINT = re.compile(r"\b(?:ruin\w*|abandon\w*|derelict|decay\w*|rot(?:ten|ting)|crumbl\w*|desolat\w*|blight\w*|wither\w*|burn\w+|razed|"
                        r"dilapidat\w*|neglect\w*|overgrown|collapse\w*|forsaken|barren)\b", re.I)
 
@@ -151,7 +150,6 @@ def own_record(material_state, lc3_state, text, words, name=""):
             quote = quote or wmarks[k]
     if basis == "none" and marks:
         basis = "land" if any(b == "land" for b in mark_basis.values()) else "words"
-    # strong: the place's own field (materials.state) or the room's NAME says it (a description-only word or a neighbour is weak)
     ns = words_say(name, words)[0] if name else None
     if basis == "words" and ns:
         state, quote = ns, words_say(name, words)[2]
@@ -188,7 +186,7 @@ def run(mm, keys, readings, materials, say=None, words_path=WORDS):
         rec = own_record((materials.get(key) or {}).get("state"), lc3, text, words, m.get("name") or "")
         natural = False
         if rec["basis"] == "words" and rec["state"] == "overgrown" and m["terrain"] == "FOREST" and forest_natural(text, words):
-            rec.update(state="kept", basis="none", quote="", strong=False)        # a forest's undergrowth is overgrown by nature
+            rec.update(state="kept", basis="none", quote="", strong=False)
             natural = True
         records[rid] = rec
         rooms[rid] = {"text": text, "sides": [str(t) for d in SIDES if d in m["exs"] for t in m["exs"][d]]}
@@ -197,7 +195,7 @@ def run(mm, keys, readings, materials, say=None, words_path=WORDS):
             cut = words["nature"].sub(" ", cut) if words["nature"] else cut
             hint = SORT_HINT.search(cut)
             if hint and hint.group(0).lower() == "overgrown" and (natural or (words["kept"] is not None and words["kept"].search(cut))):
-                hint = None                                             # overgrown on purpose kept: a forest's own, or a kept word cancelled it
+                hint = None
             if hint:
                 unmapped[hint.group(0).lower()] += 1
     lent = lend(records, rooms, words)

@@ -9,11 +9,8 @@ is well inside and set in keeps it, one no seat sets in the seat it had); else t
 of equals); none: a hand's shallower seats; none: unlaid (the game's small rock or waterline rock). Pure."""
 from __future__ import annotations
 
-HAND_DEEPEST = 0.6 + 1.6 + 0.5                      # units: the deepest a hand's site sets its pocket's back inside the room (the
-                                                    # pocket's depth before it ended at the plate, MAPEDIT.887: the hand's depths as given)
-RIM_EASE = 0.05                                     # the share of rim_most() a seat's rim steps stay under to be laid at once: a mouth
-                                                    # on flat land stands 0.08 to 0.45 inside (its face is near the range by design),
-                                                    # so only a seat within a few tenths of a unit of breaking E21 waits for a better one
+HAND_DEEPEST = 0.6 + 1.6 + 0.5
+RIM_EASE = 0.05
 
 
 def rim_margin(up, down, up_most, down_most):
@@ -22,7 +19,7 @@ def rim_margin(up, down, up_most, down_most):
     return min(1.0 - up / up_most, 1.0 - down / down_most)
 
 
-SET_IN = (2, 0.0)                                   # grade() of a seat well inside E21's range whose frame stands set in: laid at once
+SET_IN = (2, 0.0)
 
 
 def grade(margin, out, along, over, seat, fitted=None):
@@ -81,34 +78,14 @@ def hand_seats(hand):
     return [[round(-deep + k * SLIDE_STEP, 3), round(a, 3)] for k in range(int(deep / SLIDE_STEP + 1e-6) + 1) for a in alongs]
 
 
-# --- What a way into a place draws (fact wayin.drawn, E3 / MAPEDIT.1314) ---
-#
-# Every way into a place (an edge of kind `drawn` with its portal row) gets exactly one word, decided here in the bake and written on its
-# row of mouth_seats.json `drawn` ({"room:side": {"drawn": word, "why"?: reason}}); the game only reads it (CaveMouth.look_of()). Before,
-# seven yes/no tests in the game chose at load, and an unmatched end drew nothing (Tharbad's 11595 N, under its bridge and in its town).
-#   pocket       the inset opening in the pocket the land stage laid (or, with no setting value, in the wall of a walled room; the
-#                bake's `hole`: the funnel cut into the land)
-#   knob         the small closed rock with its hole, on the world's land as it is (no pocket laid)
-#   free_rock    the whole free rock, in a room of a drawn place's own frame (no land of the world round it), not a town's
-#   water_rock   the rock at the waterline: a room of water, water before the side, a bank way up out of a river with no pocket cut into
-#                its bank (mouth_land.up_bank_mouths(); a seated one is a pocket, FIX.645); never under a bridge (abutment_opening)
-#   abutment_opening  the dark opening cut into the bridge's stone abutment: the rock's case (no pocket) whose room lies under a bridge's
-#                deck (under_decks()); the user, 2026-12-04, FIX.904: "Dark opening in the abutment" (Tharbad's 11595 N), over Fable's
-#                water_rock default
-#   fall_opening the dark opening behind the waterfall the way passes behind (Waterfalls draws it)
-#   model        a model stands for the place at the way (the entrance piece, a hand's model, the place's icon): entrance_fronts.py's word
-#   front        the place's own front draws the way: its building row (bake/planes/building_fronts.py), its rooms drawn whole (a miniature's
-#                window, a legend's home, a door in its wall) or the land's course gate: entrance_fronts.py's word
-#   none         nothing of the place stands, only with a `why` of WHY_NONE (reported by the bake: mouth_land.apply())
 DRAWN = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "model", "front", "fall_opening", "none")
-MOUTHS = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "fall_opening")     # the words of a cave's mouth (this file's)
-WAY_OUT_WHY = "a way out only (MAPEDIT.83)"  # way_out_fronts(): a front that leads into none of its rooms
-WHY_NONE = ("a hand's outside: none", "a gem is its front", "under water", WAY_OUT_WHY)  # the closed list of reasons for `none`
-SET_IN_PIECES = ("cut", "inset")                    # the pieces drawn as a cave's opening (CaveMouth.SET_IN_PIECES)
-OPEN_CLASSES = ("land", "city")                     # the edge classes of open land: a cave way there with no setting value stands free
-WATER_CLASSES = ("water",)                          # a room of water: its floor is the water's surface, the rock at its waterline
-# mouth_land.UNLAID's keys: water before the side (the rock at the waterline), behind a waterfall, under the water's surface (none)
-DRAWN_KEY = "drawn"                                 # mouth_seats.json's table of the words
+MOUTHS = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "fall_opening")
+WAY_OUT_WHY = "a way out only (MAPEDIT.83)"
+WHY_NONE = ("a hand's outside: none", "a gem is its front", "under water", WAY_OUT_WHY)
+SET_IN_PIECES = ("cut", "inset")
+OPEN_CLASSES = ("land", "city")
+WATER_CLASSES = ("water",)
+DRAWN_KEY = "drawn"
 
 
 def ways_in(edges):
@@ -160,10 +137,10 @@ def under_decks(fixed=None, frames=None):
     "bridge" and their `river`, the settling's river_under()) and, in a place's own frame (the edge table's `frames`, no plates there),
     a room of water with a dry room of its frame straight over it (a deck over the water: Tharbad's On the Bridge over 11595). Pure."""
     from bake.shared import vocab
-    water, wet_or_under = vocab.terrain("water"), vocab.terrain("water_and_under")     # (terrain_kinds.json: the owner of the sets)
+    water, wet_or_under = vocab.terrain("water"), vocab.terrain("water_and_under")
     out = {str(row["river"]) for row in (fixed or {}).values() if row.get("kind") == "bridge" and row.get("river")}
     for frame in (frames or {}).values():
-        rooms = frame.get("rooms") or {}     # {room: [x, y, w, h, level, .., .., sides, sky, terrain, ..]} (the edge table's frames)
+        rooms = frame.get("rooms") or {}
         wet = {r: v for r, v in rooms.items() if len(v) > 9 and v[9] in water}
         for room, v in wet.items():
             if any(other != room and len(w) > 9 and w[9] not in wet_or_under and abs(w[0] - v[0]) < 0.5
@@ -194,9 +171,9 @@ def mouth_word(key, edge, portal, doc, falls, framed, towns, bridged=frozenset()
     if not mouth and class_of(edge, face) not in OPEN_CLASSES + WATER_CLASSES:
         return "pocket", ""
     if class_of(edge, face) == "underwater":
-        return "knob", ""                           # under the surface the rock stands on the bed (the game's old drawing kept)
+        return "knob", ""
     if room in bridged or unlaid == UNLAID["bridge"]:
-        return "abutment_opening", ""                # the user, 2026-12-04 (FIX.904): "Dark opening in the abutment"
+        return "abutment_opening", ""
     if class_of(edge, face) in WATER_CLASSES or unlaid == UNLAID["water"]:
         return "water_rock", ""
     space = framed.get(room)
@@ -227,10 +204,9 @@ def drawn_table(edges, doc, falls=None, outside=None, frames=None, fixed=None):
     for key in way_out_fronts(frames):
         out.setdefault(key, {"drawn": "none", "why": WAY_OUT_WHY})
     for up, bank in (doc.get("banks") or {}).items():
-        key = "%s:%s" % (up.split(":")[0], bank.get("side", ""))     # the inset in the pocket the land stage cut into the bank at its sill (FIX.645)
+        key = "%s:%s" % (up.split(":")[0], bank.get("side", ""))
         out.setdefault(key, {"drawn": "pocket" if key in (doc.get("seats") or {}) and key not in (doc.get("unlaid") or {}) else "water_rock"})
     return dict(sorted(out.items()))
-
 
 
 def way_out_fronts(frames):

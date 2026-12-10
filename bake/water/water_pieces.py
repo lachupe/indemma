@@ -26,12 +26,12 @@ import math
 
 import numpy as np
 
-from bake.shared.surface_pieces import Hasher, code_of, unwrap, wrap  # noqa: E402  (one piece format: B1's)
+from bake.shared.surface_pieces import Hasher, code_of, unwrap, wrap  # noqa: E402
 
 KIND_REACH = "water_reach"
 KIND_WINDOW = "water_window"
-KIND_LINES = "water_lines"      # key "ty/tx": whether a window's core holds a point of a river line's water (its nearest samples' hash)
-VERSION = "water-window-2"     # bump when what a window writes changes beyond the code key
+KIND_LINES = "water_lines"
+VERSION = "water-window-2"
 
 
 def window_key(ty, tx):
@@ -63,7 +63,7 @@ class WindowInputs:
     def __init__(self, C, P, reaches, levels, bed_most, rooms, marsh_shares, lines, rect_rooms, other_rects, rimmed_rects, columns, margin, blend,
                  pt_of):
         self.C, self.P, self.columns, self.margin, self.lines = C, P, columns, margin, lines
-        self.code = code_of("bake.water.water_bake")      # every module the window runs
+        self.code = code_of("bake.water.water_bake")
         self.key_of = [r["key"] for r in reaches]
         self.handle_of = {k: n for n, k in enumerate(self.key_of)}
         self.levels, self.bed_most = np.asarray(levels, np.float32), np.asarray(bed_most, np.float32)
@@ -95,7 +95,6 @@ class WindowInputs:
         d = Hasher(VERSION, self.code, (ty, tx), tuple(int(v) for v in win), sorted(dict(self.C.box).items()))
         d.array(np.ascontiguousarray(h[y0:y1, x0:x1], np.float32))
         used = []
-        # the river lines' samples that reach the window (LineField.near(): the nearest-shape field over it is theirs alone), in their order
         sub = self.lines.near(win)
         seed_handles = self.lines.seeds["reach"][sub]
         used.extend(np.unique(seed_handles).tolist())
@@ -118,7 +117,6 @@ class WindowInputs:
             if x0 - 3 <= ci < x1 + 3 and y0 - 3 <= cj < y1 + 3:
                 used.append(k)
                 parts.append(["middle", ci, cj, self.key_of[k], bool(shallow)])
-        # the rooms of water near (the marshes' noise and shares, ponds; the lakes' inner rects), with their reach
         near = _meets(self.water_bounds, win, 4 * self.blend + 1)
         for n in near.tolist():
             rid = self.water_ids[n]
@@ -133,7 +131,6 @@ class WindowInputs:
         parts.append(["under", [[rid, list(u["rect"][:4]), float(u["lift"])] for n in _meets(self.under_bounds, win, 2).tolist()
                                 for rid, u in [self.under[n]]]])
         d.text(json.dumps(parts, sort_keys=True, default=str))
-        # the reaches the window reads, by key: level and bed depth (never their place in the list)
         keys, _ = self._local(sorted(set(int(k) for k in used if k is not None and k >= 0)))
         hs = [self.handle_of[k] for k in keys]
         d.text(json.dumps(keys))
@@ -195,9 +192,6 @@ def decode_window(data, win):
     return (land, lab, apron, head["keys"]), head["stats"], marsh_steps
 
 
-# =============================================================================================================================
-# Reach records and the change log
-# =============================================================================================================================
 def reach_record(r):
     """A reach's record as a piece value: what decides it and what it decides (no list place, no number)."""
     rec = {"level": round(float(r["level"]), 4), "rooms": list(r["rooms"]), "kind": r["kind"], "course": r.get("course"),
@@ -219,7 +213,7 @@ def change_lines(old, new):
         if a == b:
             continue
         if a is not None and b is not None and all(a.get(f) == b.get(f) for f in ("level", "rooms", "kind", "course", "sea")):
-            settled += 1          # only a slack or the cause moved: no outcome changed, counted in one line below
+            settled += 1
             continue
         if a is None:
             out.append("water reach %s added: level %s, %d rooms, %s%s" % (key, b["level"], len(b["rooms"]), b["kind"], _cause(b)))
@@ -237,7 +231,7 @@ def change_lines(old, new):
     return out
 
 
-SLACK_NEAR = 2.0 / 1024        # a slack this small is a near tie, named in the change log (two grid steps)
+SLACK_NEAR = 2.0 / 1024
 
 
 def _cause(rec):
@@ -261,10 +255,7 @@ def put_records(pieces, records):
     return change_lines(old, records)
 
 
-# =============================================================================================================================
-# The equality rule (the user, 2026-12-05: "I'd soften the rule to 'same holding given threshold and deviations margin'")
-# =============================================================================================================================
-from bake.shared.solver import DEVIATION_MARGIN, THRESHOLD  # noqa: E402  (the height grid's one owner, feat/pc-grid)
+from bake.shared.solver import DEVIATION_MARGIN, THRESHOLD  # noqa: E402
 
 
 def water_equal(cold, inc, h_cold=None, h_inc=None, label=None):

@@ -20,18 +20,18 @@ import numpy as np
 from bake.shared import vocab
 
 LETTER = vocab.letters(4)
-NAMED = (       # the piece kind a named growth or scree is laid as, in the order the words are read
+NAMED = (
     ("bramble", re.compile(r"\b(?:thorns?|thorny|brambles?|briars?|thickets?|brush|bushes|shrubs?|hedges?|hedgerows?|tangled?)\b")),
     ("forest_edge", re.compile(r"\b(?:trees?|woods?|woodland|oaks?|pines?|firs?|birch\w*|elms?|willows?|yews?|beech\w*|ash trees?|saplings?)\b")),
     ("scree", re.compile(r"\b(?:scree|loose stones?|shingle|rubble|talus|fallen boulders?|boulders?|rock ?slides?|rock ?falls?)\b")),
 )
-FOOT_EVERY = {"bramble": 2.4, "forest_edge": 3.2, "scree": 0.9}     # units of side per foot piece
+FOOT_EVERY = {"bramble": 2.4, "forest_edge": 3.2, "scree": 0.9}
 FOOT_WIDTH = {"bramble": (1.0, 1.8), "forest_edge": (1.2, 2.0), "scree": (0.5, 0.9)}
-TOP_BAND = (-0.4, 2.6)      # the rim's band: from the line out onto the high side
-LOOK_IN = 8.0               # how far into the canyon from the line the foot is looked for
-WALL_DROP = 1.0             # the line stands at least this over the bed where a wall is
-BED_WITHIN = 0.4            # the foot: the first sample this near the lowest
-FOOT_OUT = (0.3, 1.0)       # a foot piece stands this far on from the foot line, onto the floor
+TOP_BAND = (-0.4, 2.6)
+LOOK_IN = 8.0
+WALL_DROP = 1.0
+BED_WITHIN = 0.4
+FOOT_OUT = (0.3, 1.0)
 
 
 def named_kinds(sp, world, e):
@@ -54,7 +54,7 @@ def lay_side(sp, world, e, ground, rng, kinds):
     us = np.arange(0.5, g.L, 0.5)
     mid = g.L / 2.0
     lows = [float(ground.at(*[np.array([c]) for c in g.xy(mid, s * 3.0)])[0]) for s in (1.0, -1.0)]
-    s = 1.0 if lows[0] < lows[1] else -1.0                 # the canyon lies this way along the side's normal
+    s = 1.0 if lows[0] < lows[1] else -1.0
     top = sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (-s * g.nx, -s * g.ny), TOP_BAND[0], TOP_BAND[1], g.course, g.lo_t, g.hi_t, g.forward)
     foot = sp.Geo(g.key, (g.px, g.py), g.xy(g.L, 0.0), (s * g.nx, s * g.ny), 0.0, LOOK_IN + 1.0, g.course, g.lo_t, g.hi_t, g.forward)
     vs = np.arange(0.0, LOOK_IN + 0.01, 0.5)

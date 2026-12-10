@@ -14,16 +14,16 @@ import numpy as np
 
 from bake.shared import lexicon
 
-WIDTH = 5.0                         # units: the opening's width (wide and low: a wide opening covers the grid's ramps beside its floor)
-CLEAR = 2.4                         # units: its clear height at most (data/races.json: a troll stands 2.30)
-LEAST = 1.2                         # units: the least clear height a face may leave it (a stooped opening)
+WIDTH = 5.0
+CLEAR = 2.4
+LEAST = 1.2
 HALF = WIDTH / 2.0
-STEP = 2.0                          # units between the land's points (bake/shared/grid.py FINE: 8 a cell of 16): the floor row's length
-COVER = 0.3                         # units of land over it (mouth_frames.BARE_UNDER)
-TOP = CLEAR + COVER                # units the land round the opening stands over the floor at least (its walls, the mound's top)
-CRAG = 0.25                         # units of noise on the mound's top (mouth_land.CRAG["hump"]; its top over the need: 0.2, the half floats' room)
-REACH = 4.0                         # units beside the trough and past its back within which water or land under the floor forbids it
-VALUES = ("hump", "outcrop", "fissure")     # the values whose mouth is the bare opening (a rock face's and a lip's are cut into standing rock)
+STEP = 2.0
+COVER = 0.3
+TOP = CLEAR + COVER
+CRAG = 0.25
+REACH = 4.0
+VALUES = ("hump", "outcrop", "fissure")
 LOW = "the land beside the opening lies under the floor"
 WET = "water within reach of the opening"
 
@@ -77,7 +77,7 @@ def cuts(out, along, seat, wall):
     floor is the room's, the land over it is the mound's (mouth_land.mound_lift())."""
     from bake.planes.mouth_land import EDGE, POCKET_RIM
     a, (lo, end) = _a(along, seat), sill_of(seat)
-    back = out - end + EDGE                                               # across the opening linear to its back line (the cut's crossing)
+    back = out - end + EDGE
     own = np.where(a < HALF, np.where(out < lo, back, np.maximum(a - HALF + EDGE, back)), np.minimum(EDGE + out - lo, np.maximum(a - HALF + EDGE, back)))
     return np.where((a <= HALF + POCKET_RIM) & (out < end + 3.0), own, wall)
 
@@ -90,7 +90,7 @@ def wet_near(plate, water, out, along, run):
         return True
     if water is None:
         return False
-    deepest = 2.0 * FOOT_MID                # the foot line wanders to FOOT_MID's 3.4 +- 1.4 (mouth_land FOOT_SHARE): a seat no deeper
+    deepest = 2.0 * FOOT_MID
     zone = (np.abs(along) <= run / 2.0 + REACH) & (out >= -MOUTH_IN) & (out <= deepest + POCKET_DEPTH + REACH)
     return bool((np.asarray(water, bool) & zone).any())
 

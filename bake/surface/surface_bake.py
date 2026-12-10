@@ -25,7 +25,6 @@ import os
 import sys
 import time
 
-# One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 import numpy as np  # noqa: E402
@@ -33,7 +32,6 @@ import numpy as np  # noqa: E402
 from bake.shared.common import CpuLaps, log, durations_line  # noqa: E402,F401
 from bake.shared.common import env  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402,F401
-# the bake's lattice noise, same arithmetic as world_bake's (one copy, bake/shared/noise.py)
 from bake.shared.noise import _lattice, smoothstep, value_noise  # noqa: E402,F401
 from bake.shared.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CG_TOL, CLASS_OF, LAND_BLOCK_CELLS, COVER_OVER_COR,  # noqa: E402,F401
                                  COVER_RISE, COVER_RISE_COR, CUT_GRADE, CUT_OFF_LINE, EPS,
@@ -76,7 +74,7 @@ from bake.surface.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WA
 from bake.surface.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
 from bake.shared import surface_pieces  # noqa: E402
 from bake.surface import constraint_pieces  # noqa: E402
-from bake.shared.solver import GRID, on_grid  # noqa: E402  (the one owner of the height grid, ADR 0260)
+from bake.shared.solver import GRID, on_grid  # noqa: E402
 from bake.surface.surface_rivers import _drain_bump, drain_flows, finish_rivers, held_skirt  # noqa: E402,F401
 from bake.surface.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES, BORDER_HW_MAX, BORDER_HW_MIN, BORDER_KIND,  # noqa: E402,F401
                                   BORDER_OFF_LINE, BORDER_RAMP, BORDER_RANK, BORDER_WANDER, BORDER_WATER_BERTH, BORDER_WET,
@@ -86,9 +84,6 @@ from bake.surface.paint_classes import paint_classes_layer  # noqa: E402
 from bake.surface.surface_outputs import owned_cells, rock_channels, surface_documents  # noqa: E402,F401
 
 
-# =============================================================================================================================
-# The whole build
-# =============================================================================================================================
 def pin_hash_seed():
     """A deterministic bake (the coordinator, 2026-10-18: two runs of the same code gave different grids): Python hashes strings with a seed
     of its own each run, so a set or dict of room ids iterates in another order and the water's reaches (water_bake) came out otherwise in
@@ -106,17 +101,17 @@ def trace(say, stage, h):
 
 
 def _plate_chunk(ids):
-    C = ctx.fork_context()                  # a pool job: the context its forked process inherited
+    C = ctx.fork_context()
     return [plate_rule(C, C.rooms[i], C.index) for i in ids]
 
 
 def _corridor_chunk(items):
-    C = ctx.fork_context()                  # a pool job: the context its forked process inherited
+    C = ctx.fork_context()
     return [corridor(key, info, C.plate_by_id, None) for key, info in items]
 
 
 def _cut_chunk(ids):
-    C = ctx.fork_context()                  # a pool job: the context its forked process inherited
+    C = ctx.fork_context()
     return [room_cuts(C, C.rooms[i], C.rooms, C.plate_by_id, C.index, C.all_index) for i in ids]
 
 
@@ -126,7 +121,7 @@ def by_piece(pieces, kind, keys, stamp_of, build, reach=None):
     if pieces is None:
         return build(keys)
     if reach is not None:
-        reach.begin()                       # (the plates as they stand now)
+        reach.begin()
     stamps = {k: stamp_of(k) for k in keys}
     skey = {k: k if isinstance(k, str) else "/".join(k) for k in keys}
     got = constraint_pieces.take(pieces, kind, {skey[k]: stamps[k] for k in keys})
@@ -144,20 +139,14 @@ def setup_context(C, inputs):
     C.columns, C.rows = (C.box["east"] - C.box["west"] + 1) * FINE, (C.box["north"] - C.box["south"] + 1) * FINE
     C.detail = float(inputs.get("detail", 1.0))
     C.open_sides = {str(k): v for k, v in (inputs.get("open_sides") or {}).items()}
-    C.canyon_members = frozenset(str(i) for i in inputs.get("canyon_members") or ())     # (FEAT.227: their water a canyon's, carve_and_fill())
-    # The sea (FIX.271): the hand's rooms of the sea (sea_sides_hand.json open_sea), the sea's level, and the rooms of water the floor stage
-    # stood at the sea's level with them (water_bake.sea_reaches(), the hand's rooms always among them): the land across their open sides
-    # lies under the sea (open_water_areas()), the water stage finds the same reaches
+    C.canyon_members = frozenset(str(i) for i in inputs.get("canyon_members") or ())
     C.sea_rooms = {str(k) for k in inputs.get("sea_rooms") or ()}
-    C.deck_fronts = dict(inputs["deck_fronts"])      # FIX.807: every room the client stands over water as a deck (water.json `deck_fronts`); inputs before it stop here
-    C.under_water = dict(inputs.get("under_water") or {})        # {room: {rect, host, lift}}: the rooms under the water (water_reaches()' bed)
+    C.deck_fronts = dict(inputs["deck_fronts"])
+    C.under_water = dict(inputs.get("under_water") or {})
     C.sea_level = float(inputs.get("sea_level", OS.SEA_LEVEL))
     C.sea_water = {str(k) for k in inputs.get("sea_water") or ()} | C.sea_rooms
-    C.sea_cliffs = {(str(r), str(sd)) for r, sd in inputs.get("sea_cliffs") or ()}     # FIX.617: the cliff tops' sides onto the sea (water_bake.cliff_feet())
-    # the hand's floors among the rooms of water: no reach takes them down (water_bake.room_reaches(), as the floor stage did)
+    C.sea_cliffs = {(str(r), str(sd)) for r, sd in inputs.get("sea_cliffs") or ()}
     C.water_held = {str(k) for k in inputs.get("water_held") or ()}
-    # Every way into a space from a room of the world (world_bake.surface_entrances()); None for inputs made before them, where every compass
-    # exit off the grid is a portal's door, as it was.
     C.entrances = inputs.get("entrances")
     C.portal_sides = {}
     C.plain_sides = set()
@@ -171,10 +160,9 @@ def setup_context(C, inputs):
             C.plain_sides.add((str(e["room"]), letter))
     C.lakes = {l["id"]: l for l in inputs.get("lakes") or []}
     C.realised_over_cellars = list(inputs.get("realised_over_cellars") or [])
-    C.land_cells = [tuple(c) for c in inputs.get("land_cells") or ()]      # FIX.662: the miniatures' footprint cells no room takes: the land's
-    # the hand's waterfalls between two rooms of water ([{"top", "foot", "side"}], world_bake.hand_falls()): water_bake keeps their fall
+    C.land_cells = [tuple(c) for c in inputs.get("land_cells") or ()]
     C.falls = list(inputs.get("falls") or [])
-    C.room_cells = [tuple(c) for c in inputs.get("room_cells") or []]       # (every room's cell, a space's too: surface_io.surface_stage())
+    C.room_cells = [tuple(c) for c in inputs.get("room_cells") or []]
     C.rivers = []
     for rv in inputs.get("rivers") or []:
         pts = np.array([pt_of(x, y) for x, y in rv["points"]], np.float64)
@@ -189,7 +177,7 @@ def setup_context(C, inputs):
         C.rivers.append(rec)
 
 
-FILL_MARGIN = 6                 # texels of land round a hole its fill reads (3 cells): a hole's stated reach (fill_coarse())
+FILL_MARGIN = 6
 
 
 def coarse_holes(known):
@@ -307,7 +295,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     laps = CpuLaps()
     t = began = time.time()
     C = ctx.fork_context()
-    C.install({})                           # (a build starts from nothing: no state of an earlier build or pass is carried into this one)
+    C.install({})
     setup_context(C, inputs)
     rooms, traps, bridges = make_rooms(inputs)
     C.rooms, C.traps, C.bridges = rooms, traps, bridges
@@ -411,7 +399,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     t_part = time.time()
     lip_why = {}
     lip_cuts_, C.lips = lip_cuts(C, inputs.get("ridges") or [], plate_by_id, lip_why, workers,
-                                  memo=lip_memo(pieces, reach))       # FEAT.67: the step under a ridge's or cliff's crest (bake/surface/ridge_lips.py)
+                                  memo=lip_memo(pieces, reach))
     cuts = cuts + lip_cuts_
     say("  lips: %s" % lip_why_text(lip_why))
     say("  cuts (M1): %d top points left past their high plate, %d joins where two cuts' ends meet" % (covered, len(joins)))
@@ -476,7 +464,7 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     """Runs the tiles and blends them; returns (h float32 rows x columns, cut bits uint8, stats). `pieces` (surface_pieces.Pieces, release):
     a tile whose inputs hash is its piece's is read back, every other is solved and put (FEAT.517 B1)."""
     old = inputs["fine_old"]
-    results = {}                            # {(ty, tx): (window, h, its inputs hash or None)}, in the jobs' order
+    results = {}
     cutbits = np.zeros((C.rows, C.columns), np.uint8)
     jobs = []
     for (ty, tx) in (tiles if tiles is not None else C.active):
@@ -486,8 +474,8 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     stats = []
     t = time.time()
     done = 0
-    C.kept_tiles = pieces.kept(surface_pieces.TILE) if pieces is not None and mode == "release" else None    # (read before the pool forks)
-    C.tile_held = {}                        # {(ty, tx): its core's held points}: surface_blades.held_points() takes them
+    C.kept_tiles = pieces.kept(surface_pieces.TILE) if pieces is not None and mode == "release" else None
+    C.tile_held = {}
     solved = 0
     capped = []
     with piece_runner.pooled(workers, "surface_tiles", isolate=True) as pool:
@@ -518,7 +506,7 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     cut_fractions(C, cutbits)
     if C.kept_tiles is not None:
         say("  surface: %d of %d tiles solved, %d read back as pieces" % (solved, len(jobs), len(jobs) - solved))
-    vars(C).pop("kept_tiles", None)         # (the run's pieces stay off the context: its snapshot and the next build are the run's own)
+    vars(C).pop("kept_tiles", None)
     return out.astype(np.float32), cutbits, stats
 
 
@@ -529,7 +517,7 @@ def land_block_key(by, bx):
 def encode_block(block):
     """A land block's bytes: its shape, then its heights as int32 steps of the grid, little-endian, zlib-packed (the same land, the same bytes)."""
     import zlib
-    steps = np.ascontiguousarray((block * np.float32(GRID)).astype("<i4"))     # (exact: the block is on the grid, a power of two scales it)
+    steps = np.ascontiguousarray((block * np.float32(GRID)).astype("<i4"))
     return zlib.compress(np.array(steps.shape, "<i4").tobytes() + steps.tobytes(), 1)
 
 
@@ -607,7 +595,7 @@ def blend_blocks(C, results, old, pieces, say):
         if pieces is not None:
             data = encode_block(blk)
             changed += kept.get(key) != data
-            pieces.put(surface_pieces.LAND_BLOCK, key, data)            # (the land alone: a reader wakes only when it moved)
+            pieces.put(surface_pieces.LAND_BLOCK, key, data)
             pieces.put(surface_pieces.LAND_STAMP, key, stamp.encode())
     if pieces is not None:
         say("  surface: land blocks: %d blended again, %d of them changed, of %d (%.1fs)" % (blended, changed, len(land_block_bounds(C.rows, C.columns)),
@@ -617,8 +605,6 @@ def blend_blocks(C, results, old, pieces, say):
 
 def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     """build() up to the ledges' notch, which nothing before it reads: the state the rest of build() goes on from (FEAT.107)."""
-    # FEAT.517: `keep` {"store": path or None} (world_bake --tile-pieces, bake/shared/tile_keep.py): each tile, border, band, course, network and
-    # land block a piece of the store, computed again where its inputs hash changed; without it every part is computed (a test names its store)
     pieces = surface_pieces.Pieces(keep.get("store")) if keep and mode == "release" else None
     C = constraint_pieces.constraints(inputs, workers, say, "surface", pieces)
     pairs = C.pairs
@@ -643,10 +629,8 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     rivers_report.append({"id": "FLOW", **drained})
     timing["rivers"] = round(time.time() - t, 1)
     laps.lap("rivers")
-    # The water (render step R4, the user's rule of 2026-10-18): flat reaches, their beds and banks, the steps between them (bake/water/water_bake.py).
     t = time.time()
     from bake.water import water_bake
-    # FEAT.517 water: its windows, line flags and reach records as pieces of the surface's store (bake/water/water_pieces.py)
     water = water_bake.water_reaches(C, h, say, pieces=pieces)
     C.water_label = water.get("label")
     timing["water"] = round(time.time() - t, 1)
@@ -676,7 +660,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     2 cut to the south), "rock" (rows_t x cols_t x 2 uint8), "owned" (bool cells), "document" (surface.json), "corridors", "timing", "tiles"}.
     resume: a folder where the state before the ledges' notch is kept by its inputs' hash and read back (bake/shared/surface_resume.py
     bake/shared/paths.py bake_keep(): a release's stage 2, and every later bake of the same inputs, solves only the notch and what follows it)."""
-    C = ctx.fork_context()                  # build_constraints() fills it, the forked workers inherit it
+    C = ctx.fork_context()
     if mode not in ("quick", "release"):
         raise ValueError("mode quick or release")
     workers = workers or ctx.machine_workers()
@@ -699,7 +683,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
         say("  surface: the state before the notch read back (%s, made by the same code from the same inputs but the ledges)" % key[:12])
     h, cutbits, stats, pairs, borders, rivers_report, timing, water, held, t = (state[k] for k in (
         "h", "cutbits", "stats", "pairs", "borders", "rivers_report", "timing", "water", "held", "t"))
-    if read_back:           # the kept state's seconds are the run that made it: this run's line shows the read back and what follows only
+    if read_back:
         timing = dict(timing, read_back=round(time.time() - t0, 1))
         for name in ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water", "crags, unblade"):
             timing.pop(name, None)
@@ -718,7 +702,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     timing["outputs"] = round(time.time() - t, 1)
     laps.lap("outputs")
     C.owned = owned
-    paint = paint_classes_layer(C)          # (paint.bin and paint_ways.bin: after the planes stage, on its plates; bake/paint/paint_stage.py)
+    paint = paint_classes_layer(C)
     timing["paint"] = paint["seconds"] if paint else 0.0
     laps.lap("paint")
     timing["total"] = round(time.time() - t0, 1)
@@ -729,11 +713,10 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
         timing["cg_iterations_mean"] = round(sum(s.get("cg", 0) for s in stats) / max(len(stats), 1), 1)
         timing["cg_residual_max"] = max((s.get("residual", 0.0) for s in stats), default=0.0)
     doc, corridors = surface_documents(C, mode, pairs, stats, rivers_report)
-    doc["lips"] = getattr(C, "lips", [])        # the ridge and cliff lips (bake/surface/ridge_lips.py): side_pieces stands crags on them
+    doc["lips"] = getattr(C, "lips", [])
     doc["borders"] = {"what": "FEAT.67: what borders each room side (n e s w), by the land: R ridge, S step, B bank, G gully, V stream bed; else X an exit (the gap), "
                               "W water, T a town, F a feature (a deathtrap, a bridge, a portal, a place of a space), P a place sharing its cell, N no room for it, - none",
                       "sides": borders["sides"], "points": borders["points"], "highest": borders["highest"], "deepest": borders["deepest"], "rooms": borders["codes"],
-                      # the barrier record per edge (FEAT.91 package 11, bake/surface/surface_borders.py edge_records()): the client's edge layer reads it
                       "edges_fields": list(EDGE_FIELDS), "edges": borders.get("edges", {})}
     doc["sockets"] = {"what": "FEAT.287: each special place's bed (data/overlays/gems_hand.json, bake/sockets/socket_bed.py): `level` the bed, `floors` its rooms' floors on the gem, "
                              "`centre` [x, y] cells, `half` [east, north] units in the gem's frame, `turn` degrees (counter clockwise), `base`, `sink` and `floor` "
@@ -742,21 +725,18 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
                              "final land); `stairs` [[outside room, member]] the ways in laid as a stair; `ways_in` the compass ways walked in; `parts` the "
                              "hand's pieces on the bed (gems_hand.json, GemStand stands them)",
                       "list": getattr(C, "sockets", []), "refused": [list(r) for r in inputs.get("sockets_refused") or []],
-                      "floor": list(inputs.get("floor_sockets") or [])}    # models on a room's own floor (socket_bed.floor_row(): no bed, GemStand.stand_floor())
+                      "floor": list(inputs.get("floor_sockets") or [])}
     doc["house_pads"] = {"what": "FIX.668: each house model stood over rooms of the land (MapLayout.house_floor(), bake/surface/house_pads.py): its rooms' plates a flat pad "
                                   "at each room's floor, `centre` [x, y] cells, `half` [east, north] units: the model's drawn footprint and a margin; "
                                   "`laid` false with `why` where none was laid", "list": getattr(C, "house_pads", [])}
     doc["terraces"] = {"what": "each miniature's footprint as one terrace: its realised rooms side by side, one plate at `level` (no tilt), the land's skirt round it",
                        "list": getattr(C, "terraces", [])}
-    # A water room's plate is its water's level, the land under it the bed (the checks read the floor there from water.json).
     for rid, reach in water["document"]["rooms"].items():
         if rid in doc["plates"]:
             doc["plates"][rid]["water"] = water["document"]["reaches"][reach - 1]["level"]
-    # A dock's plate is its deck over the water (water.json `decks`), the land under it the shore and the bed.
     for rid, deck in water["document"].get("decks", {}).items():
-        if rid in doc["plates"] and rid not in water["document"]["rooms"]:      # (a pier that is a room of water keeps its water's plate)
+        if rid in doc["plates"] and rid not in water["document"]["rooms"]:
             doc["plates"][rid]["deck"] = deck
-    # A vessel's plate floats on the water (water.json `vessels`): no land holds it.
     for rid in water["document"].get("vessels", []):
         if rid in doc["plates"]:
             doc["plates"][rid]["afloat"] = True
@@ -789,7 +769,7 @@ def synthetic(box, rooms, land=10.0, rivers=(), summits=(), lakes=()):
         mp[r["id"]] = {"name": r.get("name", "room"), "terrain": r.get("terrain", "FIELD"), "exits": r.get("exits", []), "x": r["x"], "y": r["y"], "z": 0,
                        "rect": rect, "desc": r.get("desc", "")}
         if r.get("deck_front"):
-            mp[r["id"]]["deck_front"] = r["deck_front"]       # the client's deck (FIX.807), as surface_io puts it
+            mp[r["id"]]["deck_front"] = r["deck_front"]
     texels = 2
     return {"box": box, "texels": texels, "coarse": np.full((rows // 4, columns // 4), land, np.float32), "water": np.zeros((rows // 4, columns // 4), np.float32),
             "detail": 0.0, "specs": specs, "info": info, "fixed": {}, "deathtraps": [], "realised": [], "map": mp,
@@ -825,7 +805,6 @@ def main(argv=None):
     if args.cells:
         x0, x1, y0, y1 = [float(v) for v in args.cells.split(",")]
         tiles = None
-        # tiles are decided after the constraints exist; remember the window
         inputs["_cells"] = (x0, x1, y0, y1)
     out = build_with_window(inputs, args.mode, args.workers, args.cache)
     if args.save:
@@ -851,6 +830,6 @@ def build_with_window(inputs, mode, workers, cache=None):
     wanted = set(tiles_in(cells, inputs))
     tiles = [t for t in C.active if t in wanted]
     h, cutbits, stats = solve_all(C, inputs, mode, workers, log, tiles)
-    vars(C).pop("tile_held", None)          # (no held_points() here)
+    vars(C).pop("tile_held", None)
     plates = {p["id"]: {"f": p["f"], "c": [p["cx"], p["cy"]], "class": p["cls"], "rim": rim_of(p), "kind": p["kind"]} for p in C.plates}
     return {"fine": h.astype(np.float16), "cuts": cutbits, "stats": stats, "document": {"plates": plates}, "timing": C.timing}

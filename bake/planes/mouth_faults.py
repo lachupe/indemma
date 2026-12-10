@@ -21,11 +21,11 @@ def mouth_faults(mouths, plates, fine, box, seats=None, excepted=None, excused=N
     from bake.shared import vocab
     names = vocab.names(4)
     faults, checked = [], 0
-    roof = ml.deck_roof(plates, box, fine.shape)        # a bridge's deck roofs a mouth under it (116953 W): a wall meeting it stands to it
+    roof = ml.deck_roof(plates, box, fine.shape)
     for m in mouths:
         plate = plates.get(m["room"])
         if plate is None or "c" not in plate or "f" not in plate:
-            continue                      # not a room on the land: nothing a mouth could rise from
+            continue
         letter = m["side"]
         named = "%s:%s" % (m["room"], names[letter])
         if named in (excepted or {}) or named in (excused or ()):
@@ -42,12 +42,12 @@ def mouth_faults(mouths, plates, fine, box, seats=None, excepted=None, excused=N
             continue
         jj, ii = np.mgrid[j0:j1, i0:i1]
         out, along, _run = ml.frame(plate, letter, east_cells(box, ii), north_cells(box, jj))
-        floor = ml.mouth_floor(m, plate)      # the room's floor at its cell's middle, as the game reads it (a way up out of a river: its sill over it)
+        floor = ml.mouth_floor(m, plate)
         over = fine[j0:j1, i0:i1].astype(np.float64) - floor
-        water = m["value"] == ml.BANK or plate.get("water") is not None   # a water room's threshold is the water (E20)
+        water = m["value"] == ml.BANK or plate.get("water") is not None
         step = float(seat[2]) if len(seat) > 2 else None
         low = m["value"] != ml.BANK and m["key"] in (crawl or ())
-        if ((frames or {}).get(named) or {}).get("open"):      # a bare opening by its own numbers (bake/planes/mouth_sunk.py)
+        if ((frames or {}).get(named) or {}).get("open"):
             from bake.planes import mouth_sunk
             why = mouth_sunk.fault(out, along, over, [float(seat[0]), float(seat[1]) if len(seat) > 1 else 0.0])
         else:

@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# ticket: FEAT.226
 """The neighbourhood tool (FEAT.226; spec: reading v2 re-check 2026-11-12, section 4): h_rel, name_facts, and the objects
 hill, perch, fall, trench, patch (and FEAT.227's crest, saddle, vantage: land_crest.py), written as work files (gitignored, deterministic, ids as MMapper ids).
 
@@ -60,8 +59,8 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
     }
     for kind in ('hill', 'perch', 'fall', 'trench', 'patch'):
         doc['counts'][kind] = len(doc[kind])
-    doc['counts']['trench_parts'] = land_trench.census(doc['trench'])     # FEAT.227: the canyon bodies' census
-    doc['crest'] = land_crest.crests(rooms, doc['hill'], h_rel, not_crest=not_crest, layout=layout)             # FEAT.227 Ridges A: crests, pass tops, vantages (no land yet)
+    doc['counts']['trench_parts'] = land_trench.census(doc['trench'])
+    doc['crest'] = land_crest.crests(rooms, doc['hill'], h_rel, not_crest=not_crest, layout=layout)
     doc['saddle'] = land_crest.saddles(rooms)
     doc['vantage'] = land_crest.vantages(rooms, h_rel, layout)
     doc['counts']['crest'] = land_crest.census(doc['crest'], doc['saddle'], doc['vantage'])

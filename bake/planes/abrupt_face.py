@@ -52,11 +52,9 @@ from bake.planes.face_angles import ANGLE_BANK, ANGLE_BROAD, ANGLE_EARTH, ANGLE_
 from bake.planes.face_parts import BED, FREE, LIP, WALL
 
 OWNERS = ("hill", "canyon", "fall", "cliff", "bank", "ridge")
-RIM_HOLD = 2.0              # units of a sharp face's rim lip held at the rim past the wall's top (the edge stays an edge)
-CORNER_END = 2.0            # units from an end of the shared side within which the corner rule (CORNER_CLEAR) still holds: a point of the grid
+RIM_HOLD = 2.0
+CORNER_END = 2.0
 ROCK = "rock"
-# The land reading's rock family (lc-3 `rock`, land_fields.ROCK_FAMILY) -> the face family (face_kinds.KINDS): the one place a read rock
-# becomes a face's look. STONE: the families that are rock whatever the land (they win over the mountains' grey, face_kinds rule 1b).
 ROCK_FACE = {"granite": "rock", "dark_rock": "rock", "slate_shale": "rock", "grey_rock": "rock", "limestone": "chalk", "chalk": "chalk",
              "sandstone": "sandstone", "clay": "clay", "peat": "clay", "earth_bank": "bank", "ice": "ice"}
 STONE = ("rock", "chalk", "sandstone", "ice")
@@ -125,9 +123,8 @@ def material(owner, rocks):
     return ROCK, "%s face, the area's rock" % owner
 
 
-# ------------------------------------------------------------------------------------------------------------------ the zone
 def _grid():
-    from bake.planes import planes_faces as pf       # (here: planes_faces imports this module, a cycle at the top)
+    from bake.planes import planes_faces as pf
     return pf
 
 
@@ -186,14 +183,14 @@ def pair_points(flat, nearest, ph, pl, kh, pair, box, win):
         sh, sl = plate_sd_at(ph, rows, columns)[0], plate_sd_at(pl, rows, columns)[0]
         return (sh > 0) & (sl > 0) & (np.minimum(sh, sl) <= reach)
     strip = np.setdiff1d(side_strip(pair, box, win, outside_both), flat)
-    strip = strip[sd1.ravel()[strip] > 0]                   # (never inside a third room's stand area)
+    strip = strip[sd1.ravel()[strip] > 0]
     pj, pi_ = flat // W, flat % W
     first_h = k1[pj, pi_] == kh
     sdh = np.where(first_h, sd1[pj, pi_], sd2[pj, pi_])
     sdl = np.where(first_h, sd2[pj, pi_], sd1[pj, pi_])
     gh = np.where(first_h[:, None], g1[pj, pi_], g2[pj, pi_])
     gl = np.where(first_h[:, None], g2[pj, pi_], g1[pj, pi_])
-    if len(strip):                                          # (the strip's points another pair's part or a third stand area claims)
+    if len(strip):
         sj, si = strip // W, strip % W
         (sh_, gh_), (sl_, gl_) = plate_sd_at(ph, sj + j0, si + i0), plate_sd_at(pl, sj + j0, si + i0)
         pj, pi_ = np.concatenate([pj, sj]), np.concatenate([pi_, si])
@@ -202,7 +199,6 @@ def pair_points(flat, nearest, ph, pl, kh, pair, box, win):
     return pj, pi_, sdh, sdl, gh, gl
 
 
-# ------------------------------------------------------------------------------------------------------------------ the band and profile
 def band(drop, gap, ang):
     """The face's band across a gap between the two stand areas (arrays, units): (width, offset of its top from the bisector toward
     the high room (<= 0), room it may take, width its angle asks). The band lies between the two stand areas less a point at each: on
@@ -223,7 +219,6 @@ def profile(o, drop, width, foot):
     return foot + drop * (1.0 - np.clip(o / width, 0.0, 1.0))
 
 
-# ------------------------------------------------------------------------------------------------------------------ the hold
 def sweep(o, bed, rim, half, ang, lip=RIM_HOLD):
     """The cross-section of a sharp face swept along a line, at `o` units off it (arrays; `bed`, `rim`, `half` per point): (values,
     parts). The bed (or a crest's strip) for o <= half (BED); the wall from it to the rim at `ang` degrees (WALL: its foot at half, its
@@ -261,8 +256,8 @@ class Guard:
     def __init__(self, shape, flat=(), values=(), parts=(), soft=()):
         self.mask = np.zeros(shape, bool)
         self.values = np.zeros(shape, np.float32)
-        self.part = np.zeros(shape, np.int8)            # sweep()'s parts (BED, WALL, LIP; FREE off the held points)
-        self.soft = np.zeros(shape, bool)               # the points that yield to the pits' rule (pit_keep(), settle()): a crest's flank, a horn
+        self.part = np.zeros(shape, np.int8)
+        self.soft = np.zeros(shape, bool)
         flat = np.asarray(flat, np.int64)
         if flat.size:
             self.mask.ravel()[flat] = True
@@ -339,7 +334,6 @@ def crossings(wall, tubes):
     return int((np.asarray(wall, bool) & np.asarray(tubes, bool)).sum())
 
 
-# ------------------------------------------------------------------------------------------------------------------ the census
 def census(side_kinds, reg_ids, faces, into):
     """Every abrupt face's side record of a tile (`side_kinds` of the tile whose rooms are `reg_ids`; `faces` {frozenset: owner}) into
     `into` {"a-b": [letter, angle, drop, why, owner]}, for the stage's report `abrupt_face_sides` (summary())."""
@@ -361,7 +355,7 @@ def canyon_summary(rows):
     return out
 
 
-RIM_OWNER = "cliff"         # a gem bed's side that drops more than the land between can ease (FIX.688, socket_fit.rim_sides())
+RIM_OWNER = "cliff"
 
 
 def rim_material(rocks):
@@ -398,6 +392,6 @@ def summary(into, rims=None):
     for row in list(into.values()) + list((rims or {}).values()):
         by = kinds.setdefault(row[4], {})
         by[row[0]] = by.get(row[0], 0) + 1
-        w = re.sub(r"\d+(\.\d+)?", "#", str(row[3]))        # (the room ids and the overridden angle out: one count a reason)
+        w = re.sub(r"\d+(\.\d+)?", "#", str(row[3]))
         why[w] = why.get(w, 0) + 1
     return {"kinds": kinds, "why": why, "sides": dict(sorted(into.items())), "rims": dict(sorted((rims or {}).items()))}

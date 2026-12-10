@@ -17,7 +17,7 @@ STONY = ("mountains", "rock")
 def choose(ctx, hi, lo, letter_of, pr, bank, owner=None):
     """(angle in degrees, why) of the face between `hi` and `lo` (room ids of the region `ctx`; `letter_of` {room: its side's letter},
     `pr` the pair's record, `bank` whether it is a cut bank over water, `owner` the abrupt face's owner (abrupt_face.OWNERS) or None)."""
-    from bake.planes import planes_faces as pf         # (here: planes_faces imports this module, a cycle at the top)
+    from bake.planes import planes_faces as pf
     words, rooms, klass, prim_rooms = ctx.words, ctx.rooms, ctx.klass, ctx.prim_rooms
     ang, src = None, None
     for i in (hi, lo):
@@ -30,8 +30,6 @@ def choose(ctx, hi, lo, letter_of, pr, bank, owner=None):
         if f_ and (ang is None or f_["angle"] > ang):
             ang, src = f_["angle"], "side fact of %s" % i
     if prim_rooms.get(hi) or prim_rooms.get(lo):
-        # a rock or a ledge from the words: it drops off sheer, but toward the side the hand calls gentle (land_hand.json rock_edges,
-        # pf.ROCK_EDGE_GENTLE_ANGLE) a slope one can climb
         ang, src = 84.0, "primitive %s" % (prim_rooms.get(hi) or prim_rooms.get(lo))
         for i in (hi, lo):
             word = (ctx.pc.rock_edges.get(i) or {}).get("gentle", "")

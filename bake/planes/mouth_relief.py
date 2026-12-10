@@ -15,25 +15,20 @@ import numpy as np
 
 from bake.shared import lexicon
 
-FLAT_LAND = (1.5, 3.0)                              # units: the land round stands under these over the floor (median, 75th percentile) ...
-FLAT_REACH = 20.0                                   # ... over this many units past the side and either side of its middle
-BEHIND_HALF = 6.0                                   # units either side of the side's middle: the band the mouth faces (its terrace,
-                                                    # mouth_land MOUTH_HALF, and the pocket's rim, POCKET_RIM) ...
-BEHIND_REACH = 16.0                                 # ... out to the cell beyond (the neighbouring room's: the user's ladder, a hill, a
-                                                    # mountain or a cliff THERE sets the way into it), in slices this many units deep ...
+FLAT_LAND = (1.5, 3.0)
+FLAT_REACH = 20.0
+BEHIND_HALF = 6.0
+BEHIND_REACH = 16.0
 BEHIND_SLICE = 4.0
-FACE_NEAR = 6.0                                     # ... and a face step within this many units of the side ...
-FACE_STEP = 4.5                                     # ... this high over the floor (the smallest frame's top, way_cave_mouth_wide's 4.67,
-FACE_COLUMNS = 2                                    # with the half floats' room) over this many points along (2 units apart: the pocket)
-ALONE = "raised alone on flat land"                 # (mouth_land.UNLAID["flat"])
-ALONE_RAISE = 2.5                                   # units over the door's floor a raise stands at its highest to read as a mound (tools/
-                                                    # entrance_report.py census()); a crawl opening's low lip under it is no mound
-RAISED_STEP = 0.05                                  # units a point must rise to count as raised (raised_mask())
-HILLS_ON_FLAT = False                               # lay a hillside way on flat land as a knoll (hillside()); off: the knoll
-                                                    # (mouth_land.knoll_lift(), FEAT.305 option 2) failed the pictures of 2026-12-02 (big
-                                                    # trapezoid blocks, straight flanks, a planar face): such a way is the small closed rock
-HILL_SET = ("hillside", "knoll")                    # sites.json entrance `set_into` values that put a way into a hill
-HILL_WORDS = lexicon.pattern("hill", "knoll", "slope")   # ... and the way's own words (mouth_looks() `words`): the lexicon's hill, knoll and hillside forms
+FACE_NEAR = 6.0
+FACE_STEP = 4.5
+FACE_COLUMNS = 2
+ALONE = "raised alone on flat land"
+ALONE_RAISE = 2.5
+RAISED_STEP = 0.05
+HILLS_ON_FLAT = False
+HILL_SET = ("hillside", "knoll")
+HILL_WORDS = lexicon.pattern("hill", "knoll", "slope")
 
 
 def flat_round(over, out, along, mine=None, behind=True):
@@ -167,9 +162,9 @@ def first_frame(m, band=False, rows=None):
     if m.get("crawl") or value not in ml.HEIGHTS:
         return None
     rows = mf.table() if rows is None else rows
-    face = min(mf.frame_face({"value": value, "band": band}), ml.top_of(False)[0])      # the pocket's walls: the face it is measured in
+    face = min(mf.frame_face({"value": value, "band": band}), ml.top_of(False)[0])
     got = mf.pick(rows, value, m.get("room", ""), face, False, mf.style(m.get("look")))
-    if got and "bare" in got:          # no model under that face: the bare opening, its top BARE_UNDER under the land
+    if got and "bare" in got:
         return {"model": None, "top": round(float(got["bare"][1]) + mf.BARE_UNDER - mf.UNDER_LAND, 2), "half": mf.half_of(got, rows)}
     row = next((r for r in rows if r["id"] == (got or {}).get("model")), None)
     if row is None:

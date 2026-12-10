@@ -44,7 +44,6 @@ from bake.shared.common import PROJECT
 NAME = "ways.json.gz"
 SCHEMA = 1
 
-# --- the file ------------------------------------------------------------------------------------------------------------------------------
 
 def path_in(world_dir):
     return os.path.join(world_dir, NAME)
@@ -195,8 +194,6 @@ def ends(doc):
     return [(k, d, e) for k, room in sorted(doc["ends"].items()) for d, e in sorted(room.items())]
 
 
-# --- a way's shape: the game's, as offsets from its spot (WayRecords.encode()); a stage moves a way, never turns it ------------------------
-
 def anchor_of(end):
     """{"at": (east, north), "size", "facing", "way", and its shape's offsets} of an end."""
     return {"at": (float(end["at"][0]), float(end["at"][1])), "size": (float(end["size"][0]), float(end["size"][1])),
@@ -279,8 +276,6 @@ def arrow_spot(anchor, frame):
     return (x + frame.shape(off[0]), y + frame.shape(off[1]))
 
 
-# --- the planes stage ------------------------------------------------------------------------------------------------------------------
-
 GEM_DRAWER = "model:gem:"
 GEM_BY = "bake/sockets/socket_bed.py gates_of(): the gem's palisade ring hangs its own gate leaf on this way (GemStand)"
 
@@ -320,13 +315,9 @@ def ring_gates(doc, sockets):
     return changed
 
 
-# --- what stands on a face (FIX.907, fact face.wall) -------------------------------------------------------------------------------------
-
-WALLS = ("kit", "land", "none")       # face.wall's plain answers; with "course:<kind>" and "model:<space>" (wall_ok())
-DEPTHS = {"worked": 0.6, "natural": 1.2}        # a window's depth by the family of the wall it stands in (was WaySides.DEPTHS, the edge step's guess)
+WALLS = ("kit", "land", "none")
+DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
-# A cut the side stage makes is never an arch: the edge step chose the leaf's form for a square cut before the cut was made
-# (WayOpening.fitted_leaf(), FIX.922 form: "the door form has to pass"); an arched cut would leave a square leaf in an arch.
 CUT_SHAPES = ("square", "open")
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 YARD_COURSES = YARD_KINDS
@@ -338,7 +329,7 @@ YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_record
 FREE_FRAME = "posts"
 FREE_FRAME_BY = "no course stands either side of the leaf's window on any face: a free-standing frame of posts and a lintel (way_records.free_frame(), ADR 0297)"
 OWN_STANDING = UNFRAMED_LEAVES + ("thicket", "branches", "burrow")
-WALLS_BY = "bake/side_pieces/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
+WALLS_BY = "bake/side_pieces/side_pieces.py:face_walls"
 
 
 def wall_ok(wall):
@@ -430,20 +421,16 @@ def set_walls(doc, answers):
             if model:
                 if not wall.startswith("model:") or not model.get("file"):
                     raise ValueError("%s face %s: model %r on wall %r is not model.face_leaf's shape" % (key, f, model, wall))
-                face["model"] = {"file": str(model["file"]), "face": str(model.get("face", ""))}    # FIX.934: which model's seat, the open point
+                face["model"] = {"file": str(model["file"]), "face": str(model.get("face", ""))}
                 if model.get("leaf"):
                     own = own or wall
         hinge = ans.get("hinge")
         leaf = row.get("leaf")
         if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
-            # FIX.934 (fact model.face_leaf): the model's own leaf on the face the way meets is the way's door (tools/model_doors.py measured
-            # it; HouseDoor hangs it, the door state moves it): the model draws it, WayObject none
             row["drawer"] = own
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
         cut = ans.get("opening")
         if cut:
-            # FIX.922 slice 2: a way with no doorway piece: its opening is the cut the side stage made (side_pieces.cut_of()), written here once;
-            # the window and the leaf follow it (a way with a piece has the edge's, WaySides.row(), and no answer here)
             if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
             row["opening"] = dict(cut)
@@ -473,7 +460,7 @@ def stamp_walls(world_dir, answers, say=print):
     doc = read(path)
     n = set_walls(doc, answers)
     if isinstance(doc.get("sides"), dict):
-        doc["sides"]["walls_by"] = WALLS_BY      # the rows' face walls are the side stage's (a world baked before FIX.907 has none)
+        doc["sides"]["walls_by"] = WALLS_BY
     write(path, doc)
     say("way records: %d ways' face walls, depths and seats from the side stage (face.wall)" % n)
     return n
@@ -586,8 +573,6 @@ def front_stair_boxes(world_dir):
                 out.setdefault(k, []).append(tuple(round(float(v), 4) for v in box))
     return out
 
-
-# --- the cave shell ---------------------------------------------------------------------------------------------------------------------
 
 def follows_up(end):
     """Whether a way down's end stands under the way up it is seen from and moves with it (RoomWays.linked(), the shell's `shell_linked`):

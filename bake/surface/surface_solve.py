@@ -10,9 +10,6 @@ import numpy as np
 from bake.shared.surface_recipe import CG_ITERATIONS, CG_TOL, EPS, SOR_OMEGA, SOR_SWEEPS
 
 
-# =============================================================================================================================
-# The solvers
-# =============================================================================================================================
 def lap(r, wh, wv):
     """The graph Laplacian (Lr)_p = sum over neighbours q of w (r_p - r_q), edge weights wh (H, W-1) and wv (H-1, W); no neighbour beyond the window."""
     out = np.zeros_like(r)

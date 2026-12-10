@@ -13,12 +13,9 @@ from bake.surface.surface_plates import plate_sd
 from bake.shared.surface_recipe import G_CLIMB, G_STAIR, G_WALK, NEED_PAD, STEEP_CUT, UNIT, WIDTH
 
 
-END_INSIDE = 1.0         # units: a corridor that ends at a door (corridor() `ends`) aims this far inside its plate's rim, through the door point
+END_INSIDE = 1.0
 
 
-# =============================================================================================================================
-# Walked corridors (surface.md 3.1, 3.2)
-# =============================================================================================================================
 def walked_pairs(rooms, bridges):
     """{(a, b): {"climb", "flow", "kind"}} for every plain compass touch pair, the up/down links of rooms standing close, and the
     bridges' ends (a bank and the bridge's strip)."""
@@ -50,8 +47,6 @@ def walked_pairs(rooms, bridges):
                     a, b = allr[i], allr[t]
                     dist = math.hypot(a["cx"] - b["cx"], a["cy"] - b["cy"]) * 16.0
                     if abs(a["f"] - b["f"]) >= STEEP_CUT and touches(i, t):
-                        # a way up or down over a drop the side's cut takes (room_cuts(): an up/down pair across a side is a cliff the map
-                        # says): a climb up the face, no walked ramp carved through it (fix10 round 2, 101787: "you have to climb")
                         continue
                     if dist < 20.0:
                         pairs[key] = {"climb": True, "flow": None, "kind": "updown"}
@@ -87,9 +82,6 @@ def corridor(key, info, plates, rooms_all):
     """One walked corridor between plates a and b: a Bezier through a noisy crossing point, an S-bend when the grade needs more run."""
     a, b = key
     pa, pb = plates[a], plates[b]
-    # FEAT.349: an end at a door (`ends` {plate id: ((i, j) the door point on its plate's edge, (di, dj) its outward normal), points}: an AWAY
-    # gem's bed, socket_bed.approaches()) aims at the door, END_INSIDE units in from the rim so that rim_split() crosses the rim there, and
-    # leaves it along the door's normal (the control point out on it; no noisy crossing)
     ends = info.get("ends") or {}
 
     def end_of(k, p):
@@ -112,11 +104,10 @@ def corridor(key, info, plates, rooms_all):
         if k in ends:
             (i, j), (ni, nj) = ends[k]
             ctrl = np.array([i, j], float) + np.array([ni, nj], float) * (L / 2.0)
-    # (a stair on a walked way, FEAT.287 bake/sockets/socket_fit.py stairs(): the stair's grade, its S-bends kept as a walk's)
     gw = G_CLIMB if info["climb"] else G_STAIR if info.get("stair") else max(G_WALK[ca], G_WALK[cb])
     hand = info.get("grade") is not None and not info["climb"] and not info.get("stair")
     if hand:
-        gw = min(gw, float(info["grade"]))          # a hand's walk (apply_walks()): softer than the class, never steeper
+        gw = min(gw, float(info["grade"]))
     width = max(WIDTH[ca], WIDTH[cb])
     nsamp = max(60, int(L * 14))
 
@@ -169,7 +160,7 @@ def corridor(key, info, plates, rooms_all):
                 pp = path_of(amp, k)
                 sp = rim_split(pp)
                 ln = run_of(pp, *sp) if sp else 0
-                if ln < (need if hand else min(need, 1.9 * run0)):     # a hand's walk bends as far as the gap lets it (the amplitude's cap)
+                if ln < (need if hand else min(need, 1.9 * run0)):
                     lo = amp
                 else:
                     hi = amp

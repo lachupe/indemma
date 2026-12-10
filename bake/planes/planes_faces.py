@@ -61,44 +61,33 @@ from bake.shared.grid import FINE, STEP_MAX, TUNING, rects_meet, shift  # noqa: 
 from bake.shared.common import env  # noqa: E402
 
 
-MARGIN = 3                     # cells round the region solved with it, held at the window's outer edge by today's grid
-EDGE_HELD = 2                  # points of the window's edge held at today's grid
-SUB_EXTRA = 3                  # cells past the window whose rooms the constraint build sees (their neighbours' drops)
+MARGIN = 3
+EDGE_HELD = 2
+SUB_EXTRA = 3
 
-# --- the plane solve -------------------------------------------------------------------------------------------------------------
-W_PRIOR = 1.0                  # h toward today's floor
-W_TILT = 0.3                   # the tilt toward the base's slope under the room (residual in units over half a cell)
-W_MEET = 1.0                   # two walked rooms' planes meet at their side's middle
-W_MEET_CLIMB = 0.2             # ... a CLIMB exit: a step is allowed
-W_BRIDGE = 50.0                # a bridge's deck and its banks meet at their sides (the banks tilt to it)
-W_EQ = 200.0                   # a number from the words (the words win over today's floor)
-# round 3: the study's caps for a room people stand in (round 2 had the walk grades 0.4/0.5/0.7/1.0)
+W_PRIOR = 1.0
+W_TILT = 0.3
+W_MEET = 1.0
+W_MEET_CLIMB = 0.2
+W_BRIDGE = 50.0
+W_EQ = 200.0
 TILT_BOUND = {"city": 0.0, "field": 0.25, "forest": 0.3, "hills": 0.4, "mountains": 0.5, "water": 0.0, "rock": 0.5}
-TILT_CULTIVATED = 0.15         # a road's, a bridge's or a tower's room: the made thing stays gently graded
-from bake.shared.steps import STEP_WORDS, STEP_DEFAULT, STEP_WORDS_NEIGHBOUR, STEP_DEFAULT_NEIGHBOUR  # noqa: E402,F401  (bake/shared/steps.py)
+TILT_CULTIVATED = 0.15
+from bake.shared.steps import STEP_WORDS, STEP_DEFAULT, STEP_WORDS_NEIGHBOUR, STEP_DEFAULT_NEIGHBOUR  # noqa: E402,F401
 
-# --- side kinds and faces --------------------------------------------------------------------------------------------------------
-FACE_DROP = STEP_MAX            # bake.json heights.step_max: a drop under this across an unwalked side is no feature
+FACE_DROP = STEP_MAX
 FACE80 = words.SHEER
 FACE60 = re.compile(r"\b(climb\w*|ledges?|rocks?|rocky|boulders?|crags?|craggy)\b", re.I)
 FACE45 = re.compile(r"\b(steep\w*)\b", re.I)
 ANGLE_WORD = {80: 84.0, 60: 60.0, 45: 45.0}
-ANGLE_STONY = 75.0             # an unwalked drop between stony rooms where a drop does not look strange
-ANGLE_SLOPE = 40.0             # elsewhere: a steep natural slope
-# FEAT.91 package 7 (the user, 2026-10-23: hills as a barrier "has to be less sloppy. It has to be more of a cliff"): the drop
-# over which an unwalked side is a face, by the HIGH room's class (FACE_DROP elsewhere), and the angle of a hill's face where
-# no word, fact or stony land gives one: a steep earth cliff (one-sided, cut at 75 and more: letter C), not 40-degree grass.
-# Its colour is face_kinds.py's; a hill FACE (a closed side to other land) is rock (bake/planes/abrupt_face.py material()).
+ANGLE_STONY = 75.0
+ANGLE_SLOPE = 40.0
 FACE_DROP_OF = {"hills": 1.5}
-FACE_RAMP = 1.6                # units over FACE_DROP in which a face's band comes in (face_bands_step(): no pop at the threshold)
-FACE_RAMP_OF = {"hills": 0.5}  # a hill's earth cliff stands whole from 2 units of drop
+FACE_RAMP = 1.6
+FACE_RAMP_OF = {"hills": 0.5}
 ANGLE_EARTH = abrupt_face.ANGLE_EARTH
 
 
-# FEAT.91 package 8 (the user, 2026-10-25, a photo of an eroded river cut bank: "Hollows, undercuts, hanging roots and scree"): an
-# unwalked side between natural land and a room of water is a cut bank, a steep earth face at the water (ANGLE_EARTH, letter C)
-# from BANK_FACE_DROP of drop, whole by BANK_FACE_RAMP more, not the 40-degree grass a plain's water side had; its family is
-# face_kinds.py's (a cut bank by running water and a low drop, a river cliff of sandstone when high, clay by still water).
 BANK_FACE_DROP = 1.2
 BANK_FACE_RAMP = 0.5
 BANK_LAND = ("forest", "hills", "field")
@@ -117,31 +106,29 @@ def face_drop(cls):
 def face_ramp(cls):
     """The drop over face_drop() in which such a face's band comes in whole (package 7)."""
     return FACE_RAMP_OF.get(cls, FACE_RAMP)
-FACE_REACH = 14.0              # units past the nearer stand area a face's band may reach into the free land
-CORNER_CLEAR = 2.0             # units a third stand area must lie farther than the second for a face's band or top to apply
-TOP_REACH = 6.0                # units past the high stand area over which its ground is held soft at its plane
-LEDGE_RISE = 4.5                # units a shelf "above" a room stands over its floor at the side (fifteen feet)
-LEDGE_DEPTH = 3.0               # units deep into the face, a body's width and more
-LEDGE_WALL = 6.0                # the face above the shelf stands at least this over it
-LEDGE_PATH_HALF = 1.2           # units: the path's half width
+FACE_REACH = 14.0
+CORNER_CLEAR = 2.0
+TOP_REACH = 6.0
+LEDGE_RISE = 4.5
+LEDGE_DEPTH = 3.0
+LEDGE_WALL = 6.0
+LEDGE_PATH_HALF = 1.2
 W_LEDGE = 8.0
-CORE_KEEP = 3                   # points a side of a natural room's flat core on an axis that carries a face (6 units: a crowd)
-STAND_DISC = 2.0                 # points round a room of water's plate middle that are always its water (the stage)
-RIVER_THROUGH = 2.0              # units either side of a river's line where a dry core's berth never stops the water (tiles)
-DRY_CORE_BERTH = 2              # points a river keeps off a dry room's held core (it narrows round it)
-ROCK_R = 6.5                    # (round 5; kept for the partition's cap)
-ROCK_RX, ROCK_RY = 11.0, 8.5    # round 5b, the user ("it's too narrow"): a big boulder, 22 x 17 units, long along the escarpment (east-west)
-ROCK_WOBBLE = (0.09, 0.05)      # its outline's irregularity (3- and 5-lobed), so it is no perfect oval
-ROCK_TOP = 1                    # points either way of the middle: its flat top, 3 x 3 points
-ROCK_SHOULDER = 3.0             # units of flat top before the flanks fall
-# the hand's edges of a word-rock (data/overlays/land_hand.json `rock_edges`): toward `sheer` the flank falls nearer and as a face, toward
-# `gentle` it reaches further out as a slope one can climb; between, as the rock is (ROCK_EDGE_PLAIN). (radius share, the flank's power)
+CORE_KEEP = 3
+STAND_DISC = 2.0
+RIVER_THROUGH = 2.0
+DRY_CORE_BERTH = 2
+ROCK_R = 6.5
+ROCK_RX, ROCK_RY = 11.0, 8.5
+ROCK_WOBBLE = (0.09, 0.05)
+ROCK_TOP = 1
+ROCK_SHOULDER = 3.0
 ROCK_EDGE_SHEER = (0.8, 9.0)
 ROCK_EDGE_GENTLE = (1.7, 1.1)
 ROCK_EDGE_PLAIN = (1.0, 2.5)
 COMPASS_ANGLE = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}
 COMPASS_LETTER = vocab.letters(4)
-ROCK_EDGE_GENTLE_ANGLE = 45.0   # degrees: the face toward a room on a word-rock's gentle side (a climb, not a cliff)
+ROCK_EDGE_GENTLE_ANGLE = 45.0
 
 
 def rock_edge_shape(theta, spec):
@@ -165,8 +152,8 @@ def load_rock_edges(path):
     rows = hand_layers.read(path).get("rock_edges") or []
     return {str(r["room"]): {"sheer": r.get("sheer", ""), "gentle": r.get("gentle", "")} for r in rows
             if isinstance(r, dict) and r.get("room") and hand_layers.provenance_ok(r)}
-ABUT_UNDER = 2.2                # units under the deck's end an abutment reaches (a point: the land read at the deck's edge)
-ABUT_HALF = 3.5                 # units: half an abutment's width (a deck's: BRIDGE_HALF, WayShape.DECK_WIDTH / 2)
+ABUT_UNDER = 2.2
+ABUT_HALF = 3.5
 
 
 def decks_continue(rect_a, rect_b, tol=1e-6):
@@ -176,102 +163,72 @@ def decks_continue(rect_a, rect_b, tol=1e-6):
     ov_x = min(rect_a[0] + rect_a[2], rect_b[0] + rect_b[2]) - max(rect_a[0], rect_b[0])
     ov_y = min(rect_a[1] + rect_a[3], rect_b[1] + rect_b[3]) - max(rect_a[1], rect_b[1])
     return ov_x > -tol and ov_y > -tol
-W_TOP = 2.0                    # the high room's ground behind a face's top: soft at its plane
-W_BAND = 6.0                   # weight of a band edge's gradient target (a plain edge weighs 1)
+W_TOP = 2.0
+W_BAND = 6.0
 DIRW = re.compile(r"\b(north|south|east|west)(east|west)?(?:wards?|ern)?\b", re.I)
 NUM_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twelve": 12,
              "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
              "hundred": 100, "a hundred": 100}
-FOOT = 0.3                     # units a foot (the user: "fifty feet" is 15)
+FOOT = 0.3
 RISE_NUMBER = re.compile(r"\brises?\s+(?:some\s+|about\s+|nearly\s+|almost\s+)?([a-z]+(?:[- ][a-z]+)?|\d+)\s+(feet|foot|ft|yards?)\b", re.I)
 HIGH_NUMBER = re.compile(r"\b([a-z]+(?:[- ][a-z]+)?|\d+)[- ](feet|foot|ft|yards?)[- ](?:high|tall)\b", re.I)
 BLOCKS = re.compile(r"\b(escarpments?|cliffs?|scarps?|walls?|ridges?)\b[^.]*\bblocks?\s+the\s+way\b", re.I)
 ON_TOP = re.compile(r"^top of (?:a |an |the )?(?:[a-z]+ )*?(boulder|rock|stone|crag|pillar)\b", re.I)
 
-# --- the side facts (tools/side_facts.py, 2026-10-21): a wall or a drop the words state on a side --------------------------------
-UPDOWN_REACH = 48.0             # units: an up/down pair up to this far apart (three cells) keeps the land between under the upper floor
-FACT_ORDER_MOST = 10.0          # units: the most a fact orders two rooms sharing a side (the land beyond carries the rest)
-W_FACT_AMOUNT = float(TUNING["fact_amount"])   # (1.0, a room's prior, pushed rooms 3-5 under their walks: dips)            # the stated height between the two: a soft pull, as strong as a room's prior (the user, 2026-10-03:
-                                # "a relation the text states is NOT an exact value but a STRONG FACT": the order near hard, the amount soft)
+UPDOWN_REACH = 48.0
+FACT_ORDER_MOST = 10.0
+W_FACT_AMOUNT = float(TUNING["fact_amount"])
 FACT_MOVE_MOST = 3.0
-FACT_INEQ_MOST = 640.0          # the most weight a fact's order grows to in the inequality rounds (the exits' up/down to 1e6)            # units an order may add to the bake's gap between the two (a trail is not dropped 9 for a wall beside it)
-SIDE_FOOT_IN = 1.0              # units inside the room's cell edge where a wall's foot stands (the |_ corner: the floor runs to it)
-SIDE_DEPTH = (8.0, 16.0)        # units past the face's top (or foot) held at the fact's height: 6 + the height, within these
-SIDE_DEPTH_HIGH = 28.0          # ... for a fact of SIDE_HIGH or more (mountains rising): the high land goes on behind the wall
+FACT_INEQ_MOST = 640.0
+SIDE_FOOT_IN = 1.0
+SIDE_DEPTH = (8.0, 16.0)
+SIDE_DEPTH_HIGH = 28.0
 SIDE_HIGH = 14.0
-SIDE_END = 0.3                  # the share of the side past each end over which a wall's height eases to nothing (no cut-off end)
-SIDE_BACK = 0.25                # units a unit the land behind the held depth eases back to the base (no ridge with a steep back)
-SIDE_BACK_MOST = 0.0            # units: the most that easing reaches past the held depth, behind a wall going up (40 tried 2026-10-20:
-                                # near-room blades 2,015 -> 2,402, most at rooms with no fact; the crest of a stated wall is the feature)
-SIDE_LOOK = 10.0                # units past the face within which a room that is not over it (under it) cancels the fact
-SIDE_CONE = 1.5                 # units a unit the land may rise over (fall under) another room's stand area near a fact's strip: no
-                                # wall towers over a room whose words say none (4735's spires: 3508's "eight hundred foot slope" ramp)
-SIDE_FACE_MOST = 16.0           # units: a face at most a cell wide (a 45-degree "slope" of 32 ran three cells over the rooms beyond)
-SIDE_REACH_MOST = 32.0          # units past the foot a strip reaches at most
-SIDE_CLEAR = 3.5                # points from a walk or another room's stand area over which a fact's weight fades in (no notch)
-W_SIDE = 6.0                    # the weight of a side fact's targets (a face band's)
-SIDE_MET = 0.7                  # a fact is met where the land a few units past the face stands this share of its height over or under
-# --- a portal's door opening (the user, 2026-10-21: "Doors beat side facts"; door_openings()) ---------------------------------------
-DOOR_OPEN_HALF = 4.5            # units either way along the side from the door (surface_bake.door_point()) the opening keeps clear
-DOOR_OPEN_IN = 3.0              # units inside the room's side it reaches (a model's front stands at the side or a little in)
-DOOR_OPEN_OUT = 5.0             # units past the side, into the footprint, at least: to the footprint's middle, where the model stands
-                                # (its front can be most of the way there: 18170's gate 7 units out)
-DOOR_OPEN_FADE = 2.0            # units over which the opening's hold fades out at its edges (no notch with straight cheeks)
-DOOR_ICONS = ("cave", "gate", "door")   # the models the client may set into a face at their room's floor (ModelFooting.MOUTHS and
-                                # FACE_DOORS); a building's front stands on its pad at the floor instead (FRONT_DISPLAYS below)
-# a building's front (bake/planes/building_fronts.py PIECES: a hut, a house, a tower, a chapel, a gate; a portal's or a legend's home's) stands on
-# a pad at its way's floor, beyond its side line and in its room's own strip before it, rising land or falling (the coordinator and Blue
-# Mountains, 2026-12-03: "a side that carries a way, including a way into a front, is walkable ground at the way's floor for a pad's depth
-# past the line, never a face"; 7816 E's hut stood in a hill face, 5284 N's tower over a 6-unit drop): the pad is the model's size
-# (building_fronts.SIZES) with the seat's pads round it (SIDE_PAD, BACK_PAD), a cell deep at the most
+SIDE_END = 0.3
+SIDE_BACK = 0.25
+SIDE_BACK_MOST = 0.0
+SIDE_LOOK = 10.0
+SIDE_CONE = 1.5
+SIDE_FACE_MOST = 16.0
+SIDE_REACH_MOST = 32.0
+SIDE_CLEAR = 3.5
+W_SIDE = 6.0
+SIDE_MET = 0.7
+DOOR_OPEN_HALF = 4.5
+DOOR_OPEN_IN = 3.0
+DOOR_OPEN_OUT = 5.0
+DOOR_OPEN_FADE = 2.0
+DOOR_ICONS = ("cave", "gate", "door")
 FRONT_DISPLAYS = ("portal", "legendhome")
-W_DOOR = 8.0                    # the weight of the opening's hold at the door's floor (over a side fact's W_SIDE)
+W_DOOR = 8.0
 
-# --- solve -------------------------------------------------------------------------------------------------------------------------
 EPS = 2e-3
 W_WALK = 1.0
 W_ROAD = 3.0
 TOL = 1e-9
-SAFETY_CAP = 5000              # never reached in these runs (reported if it were)
+SAFETY_CAP = 5000
 
-# --- water -------------------------------------------------------------------------------------------------------------------------
-CHANNEL = {"WATER": (4.0, 1.6, 0.6), "RAPIDS": (3.0, 1.0, 0.8), "SHALLOW": (3.0, 0.7, 0.5)}   # half width wet (units), depth, bank rise a unit
-# the rooms of open water the game wades, not swims (src/runtime/rooms/map_terrain.gd MapTerrain.waded(): a pool or a creek's run alone among the
-# land, through bake/steps/bake_facts.gd `waded` and the bake's inputs; planes_faces_stage.run() sets PlanesContext.waded): their bed WADE_DEPTH under their
-# level, SHALLOW's channel depth, so that a figure standing on the bed wades (the user, 2026-10-21: "bake waded rooms shallow"; FIX.45 5939)
+CHANNEL = {"WATER": (4.0, 1.6, 0.6), "RAPIDS": (3.0, 1.0, 0.8), "SHALLOW": (3.0, 0.7, 0.5)}
 WADE_DEPTH = 0.7
-CANYON = (2.4, 1.6, 3.0)                        # half width wet, depth (a river's: the walls, not the water, make the canyon; under_bridge_smoke), bank rise a unit
-CANYON_WORDS = re.compile(lexicon.pattern("ravine", "gorge", "canyon").pattern + r"|\bflume\b", re.I)      # (the lexicon's canyon forms, data/vocab/landform_words.json)
-COURSE_BERTH = 16.0              # units past a dry room's stand within which a hand course keeps under its floor
-COURSE_DEPTH = 1.5               # units: a hand course's bed under its level
-COURSE_READ = 13                 # points past a tile's window a hand course's level is read (CHANNEL_REACH's points and 2; FIX.316 PS-4)
-FILL_REACH = 6.0                 # units past the channel's half width within which low land under the level fills with water
-# A channel's half width wanders along it (FIX.295, the user at 110836 Curve in the River: "And then there are some squares"): a river
-# between two rooms in a row of the grid was a band of one width, its banks straight along the cell's rows. CHANNEL_WANDER_LEAST of the
-# half width and up to CHANNEL_WANDER more, by a noise of the world's points turning over CHANNEL_WANDER_SCALE points; a canyon's walls
-# (bank rise 2 and more) keep theirs.
+CANYON = (2.4, 1.6, 3.0)
+CANYON_WORDS = re.compile(lexicon.pattern("ravine", "gorge", "canyon").pattern + r"|\bflume\b", re.I)
+COURSE_BERTH = 16.0
+COURSE_DEPTH = 1.5
+COURSE_READ = 13
+FILL_REACH = 6.0
 CHANNEL_WANDER_LEAST = 0.6
 CHANNEL_WANDER = 1.0
 CHANNEL_WANDER_SCALE = 4.3
-# ... and so does the fill's reach past it (FIX.295): the low land under the level within FILL_REACH and up to FILL_WANDER more is water,
-# the rest of it within LEVEE_REACH past that a low bank (lowbank), so the shore is the land's own contour or a wandering bank, never a
-# band of one width with the land under the level dry beyond it (the "square pits" at 110836: 110839-110841 at 33.53 over land at 28-32,
-# their water cut at 6 units off the line along the row)
 FILL_WANDER = 6.0
 CHANNEL_REACH = 22.0
-# The land's planes are flat, so a shore along one was a straight line (the contour of a plane): the land within SHORE_BAND units of the
-# water's level near the water is broken by SHORE_NOISE either way (a noise of the world's points), so its edge wanders like a shore; and the
-# water fills a land room's stand under its level up to the room's held core only (keep_off[0]: the core and its berth), not to its
-# rect's straight edge on the cell's line (110760 beside 110839, its stand under the river's level: a wall on the cell's line).
 SHORE_BAND = 1.5
 SHORE_NOISE = 0.6
 LEVEE = 0.15
 LEVEE_REACH = 4.0
 CLOSE_REACH = 3
 
-# --- style -------------------------------------------------------------------------------------------------------------------------
-ROUND = 0.3                    # sqrt(x^2 + e^2) instead of |x|: the crests rounded
-NEAR_STYLE = 1.5               # the long wave's most within a cell of the rooms' cells
+ROUND = 0.3
+NEAR_STYLE = 1.5
 
 T0 = time.time()
 
@@ -280,9 +237,6 @@ def say(msg):
     print("[%6.1fs] %s" % (time.time() - T0, msg), flush=True)
 
 
-# =================================================================================================================================
-# Inputs
-# =================================================================================================================================
 def load_descs(map_path):
     from bake.shared import mapxml
     return {r.id: (r.name, r.desc.replace("\n", " "), list(r.loadflags), []) for r in mapxml.rooms_of(map_path)}
@@ -301,7 +255,7 @@ def load_today(keep, live=False):
         if kept is not None and isinstance(kept.get(meta["file"]), np.ndarray):
             fine = kept[meta["file"]].copy()
         else:
-            fine = np.array(np.frombuffer(world_raw(keep, meta["file"], meta["codec"]), "<f2").reshape(meta["height"], meta["width"]))   # float16, writable copy
+            fine = np.array(np.frombuffer(world_raw(keep, meta["file"], meta["codec"]), "<f2").reshape(meta["height"], meta["width"]))
         doc = world_json(keep, "water.json")
     levels = np.zeros(len(doc["reaches"]) + 1, np.float32)
     for r in doc["reaches"]:
@@ -310,21 +264,12 @@ def load_today(keep, live=False):
     return fine, doc, levels, runs
 
 
-# The world's files the stage's tiles hand each other (B7). Each tile read today's world from WORLD and wrote it back whole, compressed:
-# about a third of the stage. Between keep_world(True) and flush_world() they stay here instead: as the bytes a reader would get back
-# (a binary file's uncompressed bytes, a JSON file's text), or live, as the array or the document write_world() patches in place, only
-# in its tile's window (BAKE.10: a tile's commit had blended the whole land, re-read the rasters and parsed and dumped the JSON files,
-# 0.5-0.7 s a tile on the tiles' chain). flush_world() writes them as write_world() would have, so WORLD ends byte for byte as before;
-# nothing but load_today(), the sea and the aprons (read once, before the tiles) and write_world() reads the world folder while the tiles run.
-# The keep is the PlanesContext's WorldKeep (bake/planes/planes_context.py): start() keeps, flush_world() writes and stops.
-
-
 def world_json(keep, name):
     """A JSON file of WORLD as json.load() reads it (the kept text, when kept)."""
     kept = keep.data
     if kept is not None and name in kept:
         value = kept[name]
-        return json.loads(value if isinstance(value, str) else json.dumps(value))     # a live document: a copy, as its text would read
+        return json.loads(value if isinstance(value, str) else json.dumps(value))
     with open(os.path.join(keep.folder, name)) as handle:
         return json.load(handle)
 
@@ -411,7 +356,6 @@ def flush_world(keep):
             raw = np.ascontiguousarray(value).tobytes() if isinstance(value, np.ndarray) else value
             _put_raw(keep, keep.folder, name, raw, codecs[name])
             if isinstance(value, np.ndarray) and meta is not None:
-                # a live array's sha256, which write_world() leaves to here (the last tile's bytes are the file's)
                 for spec in (meta["height_fine"], meta["surface"]["paint"]["classes"]):
                     if spec["file"] == name:
                         spec["sha256"] = hashlib.sha256(raw).hexdigest()
@@ -456,9 +400,6 @@ def sub_inputs(inputs, cells, extra):
     return inputs.replaced(specs=keep)
 
 
-# =================================================================================================================================
-# Multigrid PCG for  (L_w + D) x = b  on the free points of a grid (L_w: graph Laplacian, edge weights wh (H, W-1), wv (H-1, W))
-# =================================================================================================================================
 def neighbour_sum(x, wh, wv):
     nb = np.zeros_like(x)
     nb[:, :-1] += wh * x[:, 1:]
@@ -502,8 +443,8 @@ def coarsen(L):
     ph, pw = 2 * Hc - H, 2 * Wc - W
     free = np.pad(L.free, ((0, ph), (0, pw)))
     diag = np.pad(np.where(L.free, L.diag, 0.0), ((0, ph), (0, pw)))
-    wh = np.pad(L.wh, ((0, ph), (0, pw)))          # (2Hc, 2Wc-1)
-    wv = np.pad(L.wv, ((0, ph), (0, pw)))          # (2Hc-1, 2Wc)
+    wh = np.pad(L.wh, ((0, ph), (0, pw)))
+    wv = np.pad(L.wv, ((0, ph), (0, pw)))
     free_c = free.reshape(Hc, 2, Wc, 2).any(axis=(1, 3))
     diag_c = diag.reshape(Hc, 2, Wc, 2).sum(axis=(1, 3))
     whc = wh[:, 1::2][:, :Wc - 1].reshape(Hc, 2, Wc - 1).sum(axis=1)
@@ -538,7 +479,6 @@ def dense_of(L):
     p, q = idx[js, is_], idx[js + 1, is_]
     M[p, q] -= L.wv[js, is_]
     M[q, p] -= L.wv[js, is_]
-    # the coarsest level's inverse, made once (bake-speed 4c: two general solves a V-cycle took 15 of the tiles' 32 solver seconds); symmetric
     Linv = np.linalg.solve(np.linalg.cholesky(M), np.eye(n)) if n else None
     return (fj, fi, 0.5 * ((Linv.T @ Linv) + (Linv.T @ Linv).T)) if n else (fj, fi, None)
 
@@ -592,14 +532,10 @@ class Multigrid:
             rz2 = float((r * z).sum())
             p = z + (rz2 / rz) * p
             rz = rz2
-        # the true residual (not the recurrence)
         true = math.sqrt(float(((b - L.A(x)) ** 2).sum())) / bn
         return x, it, true
 
 
-# =================================================================================================================================
-# Words
-# =================================================================================================================================
 def sentences(text):
     return [s for s in re.split(r"(?<=[.!?])\s+", text or "") if s.strip()]
 
@@ -644,7 +580,6 @@ def read_words(rid, name, desc, nb_names=None):
             for g in (m.group(1), m.group(2)):
                 if g:
                     dirs.add(g[0].lower())
-        # "you are north of a cliff": the cliff is to the south
         dirs = (dirs - flipped) | {OPP[l] for l in flipped}
         for other, (letter, oname) in (nb_names or {}).items():
             on = re.sub(r"^(a|an|the)\s+", "", (oname or "").lower()).strip()
@@ -685,7 +620,6 @@ def read_words(rid, name, desc, nb_names=None):
     prim = None
     if ON_TOP.search(name or ""):
         prim = ON_TOP.search(name).group(1).lower()
-    # the room's name says where the ledge is: below / under one (a shelf above it, in the face its cliff sentence names), or on one
     if LEDGE_NEAR_NAME.search(name or ""):
         cliff_sides = sorted(l for l, a in faces.items() if a >= 75.0)
         extra["ledge"] = ("above", cliff_sides, "name: " + name)
@@ -696,12 +630,9 @@ def read_words(rid, name, desc, nb_names=None):
     return faces, rel, prim, notes, extra
 
 
-from bake.shared.steps import step_of  # noqa: E402,F401  (moved to bake/shared/steps.py)
+from bake.shared.steps import step_of  # noqa: E402,F401
 
 
-# =================================================================================================================================
-# Geometry helpers
-# =================================================================================================================================
 def shared_side(ra, rb):
     """(letter of a's side toward b, midpoint (x, y) in cells, length in cells) if the rects share a side, else None."""
     aw, as_, aww, ahh = ra
@@ -757,7 +688,7 @@ def opening_sides(C):
     for e in getattr(C, "entrances", None) or []:
         letter = {"north": "n", "east": "e", "south": "s", "west": "w"}.get(e.get("side"))
         if letter is None or e.get("display") not in FRONT_DISPLAYS or (str(e["room"]), letter) in (getattr(C, "gem_sides", None) or ()):
-            continue                            # (a gem's way in is the gem's, no front's: surface_bake's gem_sides)
+            continue
         if (e.get("display") == "portal" and e.get("icon") in DOOR_ICONS) or e.get("icon") in bf.PIECES:
             out.setdefault((str(e["room"]), letter), e)
     return out
@@ -779,9 +710,6 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
             continue
         front = e.get("icon") in bf.PIECES
         if front and rid in decked:
-            # a front off a room whose floor is a deck (a bridge's, a dock's or a pier's: `decked`) is the seat's own (building_fronts: a gap
-            # past a bridge's line, a dock's deck_plate()); the land past its side is the water's bank, not a pad (118836 E's house off its
-            # bridge stood 1.6 under the land the pad raised before it, entrances_smoke)
             continue
         half = max(DOOR_OPEN_HALF, bf.SIZES[e["icon"]][0] / 2.0 + bf.SIDE_PAD) if front else DOOR_OPEN_HALF
         r = rooms[rid]
@@ -794,18 +722,14 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
         cells = e.get("cells") or []
         mid = (sum(float(c[0] if ex else c[1]) for c in cells) / len(cells)) if cells else None
         side_at = dx if ex else dy
-        # to the footprint's middle, DOOR_OPEN_OUT at least; with no footprint (the model inside its room against the side) a mouth in the
-        # face only (bake/edges/door_sites.py out_reach())
         from bake.edges.door_sites import out_reach
         deep = min(max(DOOR_OPEN_OUT, ((mid - side_at) * (ex or ny) * 16.0) if mid is not None else 0.0), 16.0) if cells \
             else out_reach(cells, DOOR_OPEN_FADE)[0]
         if front:
-            deep = min(max(deep, bf.SIZES[e["icon"]][1] + bf.BACK_PAD), 16.0)       # the model's whole depth and its back pad
+            deep = min(max(deep, bf.SIZES[e["icon"]][1] + bf.BACK_PAD), 16.0)
         reach = (np.abs(along) <= half + DOOR_OPEN_FADE) & (out >= -DOOR_OPEN_IN - DOOR_OPEN_FADE) & (out <= deep + DOOR_OPEN_FADE)
         if not reach.any():
             continue
-        # the door's floor: the room's (the client seats a portal's model at its room's floor, LocalSpaceRoot.seat_on_door_floor()), not
-        # its plane at the side, which a room tilting up toward its door stands over it (118575, 8640)
         floor = float(planes[rid][0])
         wk = ((1.0 - smoothstep(half, half + DOOR_OPEN_FADE, np.abs(along)))
               * smoothstep(-DOOR_OPEN_IN - DOOR_OPEN_FADE, -DOOR_OPEN_IN, out) * (1.0 - smoothstep(deep, deep + DOOR_OPEN_FADE, out)))
@@ -817,9 +741,6 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
     return w, np.where(np.isfinite(t), t, land_before), recs
 
 
-# =================================================================================================================================
-# One region
-# =================================================================================================================================
 def classify(r, plate, descs):
     """built | cultivated | natural | water | bridge; and why."""
     name, desc, lflags, _ = descs.get(r["id"], (r["name"], "", [], []))
@@ -828,7 +749,7 @@ def classify(r, plate, descs):
     if r["terrain"] in WATER_TERRAINS or r["cls"] == "water":
         return "water", "terrain " + r["terrain"]
     if plate["kind"] in ("built", "floor", "socket"):
-        return "built", "plate " + plate["kind"]          # (a socket's bed, FEAT.287: held flat at its level by the planes)
+        return "built", "plate " + plate["kind"]
     if r["terrain"] in ("CITY", "INDOORS"):
         return "built", "terrain " + r["terrain"]
     if re.search(r"\b(house|hall|shop|street|dock|deck|terrace|inn|tavern|store|smithy)\b", name, re.I):
@@ -842,13 +763,6 @@ def classify(r, plate, descs):
     return "natural", ""
 
 
-# =================================================================================================================================
-# Water: carve and fill
-# =================================================================================================================================
-## The river's bends (FEAT.91 package 12): a bank point on the outside of a bend that turns by more than BEND_LEAST (the sine of the
-## angle between a segment and the next) is a cut bank, rising CUT_BANK_RISE a unit from the water over CUT_BANK_REACH (steep: package 8
-## tags such a face beside running water the "cut bank" family); one on the inside a gravel bar, BAR_RISE a unit over BAR_REACH, the
-## points under BAR_OVER over the water painted gravel (paint_classes.bin's stony weight).
 BEND_LEAST = 0.25
 CUT_BANK_RISE = 1.6
 CUT_BANK_REACH = 3.0
@@ -956,20 +870,19 @@ def course_levels(pts, win, runs_today, levels_today, fine_today, water_near, ce
     read = np.isfinite(vals)
     if read.any():
         first = int(np.argmax(read))
-        vals[:first] = vals[first]                 # (upstream of the reach: as its first point read)
+        vals[:first] = vals[first]
     return np.minimum.accumulate(np.minimum(vals, ceiling))
 
 
 def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land, fine_today, runs_today, levels_today, box, keep_off=(None, None), waded=(), walls=None):
     (j0, j1, i0, i1), (H, W) = win, h.shape
-    walls = np.zeros((H, W), bool) if walls is None else np.asarray(walls, bool)      # the canyons' held walls and lips (abrupt_face.wall_points(), FEAT.227): never cut or wet, the river runs on the bed between them
+    walls = np.zeros((H, W), bool) if walls is None else np.asarray(walls, bool)
     water_ids = [i for i in win_ids if klass[i] == "water"]
     if not water_ids and not C.rivers:
         return h, np.zeros(h.shape, bool), np.full(h.shape, np.nan), {"rooms": 0}
     lvl = {i: planes[i][0] for i in water_ids}
     canyon_room = {i for i in water_ids if CANYON_WORDS.search(descs.get(i, ("", ""))[1] or "") or i in (getattr(C, "canyon_members", None) or ())}
-    # downstream: FLOW exits; else by level (the higher feeds the lower)
-    segs = []          # (p0, p1 in points, level0, level1, flat0, flat1 in points, (half, depth, bank))
+    segs = []
     seen = set()
     for a in water_ids:
         for d, ts, fl in rooms[a]["exits"]:
@@ -978,7 +891,6 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
             for b in ts:
                 if b not in lvl or (b, a) in seen or (a, b) in seen:
                     continue
-                # (a little apart is joined too, as the water stage joins them: water_bake.WATER_GAP, FIX.271)
                 if rects_meet(rooms[a]["rect"], rooms[b]["rect"]) is False and not gap_touch(rooms[a]["rect"], rooms[b]["rect"]):
                     continue
                 seen.add((a, b))
@@ -993,15 +905,11 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
                 ch = canyon_planes.channel([i for i in (up, dn) if i in canyon_room], C.canyon_halves, CANYON, CHANNEL.get(rooms[dn]["terrain"], CHANNEL["WATER"]))
                 ru, rd = float(np.mean(pu["radii"])) / UNIT, float(np.mean(pd["radii"])) / UNIT
                 segs.append(((pu["ci"], pu["cj"]), (pd["ci"], pd["cj"]), lvl[up], min(lvl[dn], lvl[up]), ru, rd, ch, (up, dn)))
-    # under a bridge the river runs on (water_bake.water_links()'s joins under the decks, FIX.271: A Bridge over the Tributary 875 between
-    # 104453 and 104347, "So we just need a river connection under the bridge"): the higher room feeds the lower
     wet_rooms = {i: {"rect": tuple(rooms[i]["rect"]), "cx": rooms[i]["rect"][0] + rooms[i]["rect"][2] / 2.0,
                      "cy": rooms[i]["rect"][1] + rooms[i]["rect"][3] / 2.0} for i in water_ids if rooms[i].get("rect") is not None}
     decks = {i: {"rect": tuple(rooms[i]["rect"]), "cx": rooms[i]["rect"][0] + rooms[i]["rect"][2] / 2.0,
                  "cy": rooms[i]["rect"][1] + rooms[i]["rect"][3] / 2.0} for i in win_ids if klass.get(i) == "bridge" and rooms[i].get("rect") is not None}
     joins, nodes = (water_links(wet_rooms, decks)[1:] if wet_rooms and decks else ({}, {}))
-    # ... and with water on one side of the deck only, the water runs from the room beside to under the deck's middle (water_bake's
-    # bridge_nodes: 3474, 20238, 21517, 116934 and 118835 were dry under their decks after the tiles, FIX.271's trial of 2026-10-25)
     for bid, near in sorted(nodes.items(), key=lambda kv: int(kv[0])):
         mid = pt_of(decks[bid]["cx"], decks[bid]["cy"])
         for a in near:
@@ -1009,8 +917,8 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
                 continue
             pa = plates[a]
             ch = canyon_planes.channel([a] if a in canyon_room else [], C.canyon_halves, CANYON, CHANNEL.get(rooms[a]["terrain"], CHANNEL["WATER"]))
-            segs.append(((pa["ci"], pa["cj"]), (mid[0], mid[1]), lvl[a], lvl[a], float(np.mean(pa["radii"])) / UNIT, 0.0, ch, (a, a)))   # (the water under the deck is the room's)
-    fall_keys = set(water_joins.fall_links(getattr(C, "falls", None) or [], lvl))   # FEAT.137 P3: a fall a channel whatever its exits, stepped at its lip
+            segs.append(((pa["ci"], pa["cj"]), (mid[0], mid[1]), lvl[a], lvl[a], float(np.mean(pa["radii"])) / UNIT, 0.0, ch, (a, a)))
+    fall_keys = set(water_joins.fall_links(getattr(C, "falls", None) or [], lvl))
     for a, b in sorted(joins) + sorted(fall_keys):
         if (a, b) in seen or (b, a) in seen:
             continue
@@ -1020,15 +928,12 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         ch = canyon_planes.channel([i for i in (up, dn) if i in canyon_room], C.canyon_halves, CANYON, CHANNEL.get(rooms[dn]["terrain"], CHANNEL["WATER"]))
         ru, rd = float(np.mean(pu["radii"])) / UNIT, float(np.mean(pd["radii"])) / UNIT
         segs.append(((pu["ci"], pu["cj"]), (pd["ci"], pd["cj"]), lvl[up], min(lvl[dn], lvl[up]), ru, rd, ch, (up, dn)))
-    # the hand courses: today's level along them, made never to rise downstream
     water_near = [(plates[i]["ci"], plates[i]["cj"], lvl[i]) for i in water_ids]
     for rv in C.rivers:
         pts = rv["dense"]
         inside = (pts[:, 0] >= i0 - 8) & (pts[:, 0] < i1 + 8) & (pts[:, 1] >= j0 - 8) & (pts[:, 1] < j1 + 8)
         if not inside.any():
             continue
-        # round 5c: a course's water stands no higher than the floor of a dry room beside it (Broken Trail 8441/8443 beside RV.1): its stand
-        # would be dry ground under the water's level
         ceiling = np.full(len(pts), np.inf)
         for i in win_ids:
             if klass.get(i) in ("water", "bridge") or i not in plates:
@@ -1037,13 +942,10 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
             near_ = np.hypot(pts[:, 0] - p_["ci"], pts[:, 1] - p_["cj"]) * UNIT <= float(np.max(p_["radii"])) + COURSE_BERTH
             ceiling = np.where(near_, np.minimum(ceiling, planes[i][0] - 0.3), ceiling)
         vals = course_levels(pts, win, runs_today, levels_today, fine_today, water_near, ceiling)
-        # round 5c: a hand course's water is its width wide (rv `width`, cells), its bed a sensible depth under its level; a canyon keeps
-        # its steep walls (the bank's rise), not a bed 7 under the water
         half_w = max(float(rv.get("width", 0.5)) * 16.0 / 2.0, (rv["canyon"]["half"] + 0.8) if rv.get("canyon") else 3.0)
         ch = (half_w, COURSE_DEPTH, 3.0 if rv.get("canyon") else 0.6)
         for k in range(len(pts) - 1):
             segs.append(((pts[k][0], pts[k][1]), (pts[k + 1][0], pts[k + 1][1]), vals[k], vals[k + 1], 0.0, 0.0, ch, (rv["id"], k)))
-    # nearest centreline sample for every point within reach: level, half width, depth, bank
     reach_u = CHANNEL_REACH
     best_d = np.full((H, W), np.inf)
     lev = np.full((H, W), np.nan)
@@ -1066,7 +968,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         s = np.clip(((X - a[0]) * ab[0] + (Y - a[1]) * ab[1]) / max(L2, 1e-9), 0, 1)
         dd = np.hypot(X - (a[0] + s * ab[0]), Y - (a[1] + s * ab[1])) * UNIT
         L = math.sqrt(L2)
-        sa = 0.5 if _ in fall_keys else min(f0 / max(L, 1e-9), 0.5)      # flat in each stand radius, linear between; a fall's steps at its lip
+        sa = 0.5 if _ in fall_keys else min(f0 / max(L, 1e-9), 0.5)
         sb_ = 0.5 if _ in fall_keys else max(1.0 - f1 / max(L, 1e-9), 0.5)
         u = np.clip((s - sa) / max(sb_ - sa, 1e-9), 0, 1)
         lv = l0 + (l1 - l0) * u
@@ -1084,12 +986,9 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         water_owner |= (owner == k) & ~walls
     land_held = ((owner >= 0) & ~water_owner & ~is_bridge) | walls
     if keep_off[0] is not None and keep_off[0].shape == land_held.shape:
-        # a held dry core wins over the channel, with a berth round it -- but never across the channel's middle: a river that runs over a
-        # dry room's core edge keeps a way through (tiles, the user at 8299 Sharp Bend: the river cut off at the room's north edge)
         mid = np.isfinite(best_d) & (best_d <= RIVER_THROUGH)
         land_held = land_held | (keep_off[0] & ~water_owner & ~mid)
     has = np.isfinite(best_d)
-    # the channel, its half width wandering along it (FIX.295)
     half = channel_half(half, bank, j0, i0)
     tube = has & (best_d <= half)
     prof = lev - water_verdict.SHEET_BED - (depth - water_verdict.SHEET_BED) * (1.0 - (best_d / np.maximum(half, 1e-9)) ** 2)
@@ -1097,11 +996,9 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     carve = tube & ~land_held
     course_seg = np.array([not (sg[7][0] in lvl) for sg in segs] + [False])
     on_course = course_seg[np.where(seg_at >= 0, seg_at, len(segs))]
-    # a hand course's bed is its profile (raised where the land lay deeper, carved where higher); a room river's is carved only
     out = np.where(carve & on_course, prof, np.where(carve, np.minimum(out, prof), out))
-    # the water rooms' stand areas: the bed under their level
     wl_room = np.full((H, W), np.nan)
-    disc_of = np.full((H, W), -1, np.int64)       # the plate whose middle's disc a point is (labelled that room's water below)
+    disc_of = np.full((H, W), -1, np.int64)
     for i in water_ids:
         k = C.plate_index[i]
         m = (owner == k) & ~walls
@@ -1110,8 +1007,6 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         if i in waded:
             dep = min(dep, WADE_DEPTH)
         out = np.where(m, np.minimum(out, lvl[i] - dep), out)
-        # its middle is always its water (a disc of STAND_DISC points), whatever plate holds the points there: a room of water under a
-        # bridge's deck shares the deck's cell, and the deck's plate owns its stand (under_bridge_smoke: the Nen-i-Sul bed at the level)
         pl = plates.get(i)
         if pl is not None:
             jj, ii = np.ogrid[0:H, 0:W]
@@ -1123,16 +1018,9 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     lev = np.where(np.isnan(wl_room), lev, wl_room)
     wet = carve | water_owner
     if keep_off[1] is not None and keep_off[1].shape == wet.shape:
-        # a water room's stand beside a dry room's held core (8207's ledge in 8080/8194's gorge): dry at the water's level there, so the
-        # water never wraps the core within the census's reach
         near_core = keep_off[1] & water_owner
         out = np.where(near_core, wl_room, out)
         wet &= ~near_core
-    # the banks: carved to the bank slope (a canyon's walls), the low land beside the water filled to the level (a levee)
-    # a canyon's walls are carved back 10 units; elsewhere only a point of bank (the solve already brought the land to the water rooms' level)
-    # FEAT.91 package 12 (ADVICE-GEOMETRY.md 2.4): the river's own bends shape its banks: on the outside of a bend a cut bank (steep, the
-    # land kept up to the water: package 8's face_kinds tags it the "cut bank" family, running water beside), on the inside a gravel bar
-    # (gentle and wide, the gravel painted): bend_sides()
     outer, inner = bend_sides(segs, seg_at, best_d, half, i0, j0)
     bank = np.where(outer & (bank < 2.0), np.maximum(bank, CUT_BANK_RISE), np.where(inner & (bank < 2.0), np.minimum(bank, BAR_RISE), bank))
     bank_reach = np.where(bank >= 2.0, np.where(outer, CUT_BANK_REACH, 10.0), np.where(inner, BAR_REACH, UNIT))
@@ -1142,11 +1030,9 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     out = np.where(bankzone, np.minimum(out, np.maximum(wall, lev + LEVEE)), out)
     bars = bankzone & inner & (out <= lev + BAR_OVER)
     cuts_bank = bankzone & outer
-    # the fill (5.1 step 5): within the banks every point whose bed lies under the line's level is water
     from bake.shared.noise import value_noise
     Yf, Xf = np.mgrid[j0:j0 + H, i0:i0 + W].astype(np.float64)
     fill_reach = FILL_REACH + FILL_WANDER * value_noise(Xf / CHANNEL_WANDER_SCALE + 73.1, Yf / CHANNEL_WANDER_SCALE + 19.7)
-    # what the fill never takes: a dry room's held core (and its berth), a built room's or a bridge's stand (FIX.295)
     built_ks = [C.plate_index[i] for i in win_ids if klass.get(i) in ("built", "bridge") and i in C.plate_index]
     keep = is_bridge | walls | (np.isin(owner, built_ks) if built_ks else np.zeros((H, W), bool))
     if keep_off[0] is not None and keep_off[0].shape == keep.shape:
@@ -1162,10 +1048,6 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     filled = int(fill.sum())
     lowbank = zone & ~fill & (best_d > half + fill_reach) & (out < lev + LEVEE)
     out = np.where(lowbank, lev + LEVEE, out)
-    # close the label: a dry point with water on both sides within CLOSE_REACH along a row, a column or a diagonal joins the water --
-    # water of one level: where the waters near differ by FACE_DROP or more (a pool of its own over the river below it, 7658 A
-    # Washed-out Trail over its river) the dry land between is their bank, the drop the solve laid from the one to the other; closed,
-    # the low water ran up to the high one's stand and stood a straight wall on its core box (the user: "a square pool")
     closed = 0
     for _ in range(6):
         add = np.zeros((H, W), bool)
@@ -1179,7 +1061,6 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         add &= ~wet & ~land_held
         if not add.any():
             break
-        # their level: the lower water near
         lv = np.full((H, W), np.inf)
         lv_hi = np.full((H, W), -np.inf)
         lvw = np.where(wet, lev, np.inf)
@@ -1195,19 +1076,16 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         out = np.where(add, np.minimum(out, lv - water_verdict.SHEET_BED), out)
         wet |= add
         closed += int(add.sum())
-    # a marsh's water only where its words say (FEAT.93, bake/water/marsh.py): the rest of a marsh room's points is wet ground just over its
-    # water, in patches that wander over the whole marsh, its middle no different (a pool or an island kept at every room's middle read as a quilt "buttoned in" at the rooms, the user, 2026-10-23). After the closing, which would fill the ground between pools.
     from bake.water import marsh as marsh_
     jg, ig = np.mgrid[j0:j1, i0:i1]
     marsh_rects, other_rects, ponds, marsh_mids = [], [], [], []
     for i in water_ids:
         name, desc = descs.get(i, (rooms[i]["name"], "", [], []))[:2]
-        # the room's whole rectangle (its plate is only its stand; the rest of its cell is the water between rooms)
         rw, rs, rww, rhh = rooms[i]["rect"][:4]
         pts = (int(round((rw + 0.5 - box["west"]) * FINE)), int(round((rw + rww + 0.5 - box["west"]) * FINE)),
                int(round((box["north"] + 0.5 - (rs + rhh)) * FINE)), int(round((box["north"] + 0.5 - rs) * FINE)))
         if marsh_.is_marshy(rooms[i]):
-            marsh_rects.append(pts + (marsh_.reading({"name": name, "desc": desc})[0], lvl[i], i))     # (its level and id: planes_guard(), own_points())
+            marsh_rects.append(pts + (marsh_.reading({"name": name, "desc": desc})[0], lvl[i], i))
             if plates.get(i) is not None:
                 marsh_mids.append((plates[i]["ci"], plates[i]["cj"]))
         else:
@@ -1218,24 +1096,20 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     if marsh_rects:
         Ig, Jg = ig.astype(np.float64), jg.astype(np.float64)
         mine = wet & marsh_.reach(Ig, Jg, marsh_rects, other_rects)
-        # the share blended over the rooms' sides (no room a square of its own)
         share = marsh_.share_field(Ig, Jg, marsh_rects)
         marsh_dry = mine & marsh_.dry(Ig, Jg, np.nan_to_num(share, nan=1.0))
-        # a pond in the marsh: a pool with a wandering shore, the rest of its cell the marsh's ground
         for pond in ponds:
             if marsh_.in_marsh(pond, marsh_rects) and marsh_.lone_pond(pond, other_rects):
                 marsh_dry |= wet & marsh_.pond_dry(Ig, Jg, pond)
     if marsh_dry.any():
-        # the ground just over the water, at the water's level on a marsh room's stand (its floor: the room reads it on the grid)
         lift = marsh_.ground_lift(Ig, Jg, marsh_mids, STAND_DISC) if marsh_mids \
             else marsh_.MARSH_GROUND
         out = np.where(marsh_dry & np.isfinite(lev), np.maximum(out, lev + lift), out)
         wet, lev, out = marsh_.planes_guard(wet & ~marsh_dry, lev, out, Ig, Jg, marsh_rects, other_rects, wl_room, water_verdict.SHEET_BED)
     if keep_off[1] is not None and keep_off[1].shape == wet.shape:
         nc = keep_off[1] & water_owner
-        out = np.where(nc, wl_room, out)               # the banks' fill did not reach them: their stand stays at its level exactly
+        out = np.where(nc, wl_room, out)
         wet &= ~nc
-    # the reaches (water at one level, as water_bake writes them): each water room's water (touching rooms of one level are one: a lake), the gap between two rooms split at its middle, a hand course in stretches of half a unit; every point flat at its reach's level
     union = UnionFind(key=int)
     for i in water_ids:
         union.find(i)
@@ -1257,8 +1131,6 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     for j, i in zip(wj.tolist(), wi.tolist()):
         o = owner[j, i]
         if o not in pid_room and disc_of[j, i] >= 0:
-            # a room's middle is its own water (the disc above), not the lowest water beside it: a pool over the river kept its disc
-            # points the river's, pits of the low water at the pool's edge (7658, once the closing kept the bank between them)
             o = int(disc_of[j, i])
         if o in pid_room:
             label[j, i] = kid(("room", canon(pid_room[o])))
@@ -1271,7 +1143,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
             label[j, i] = kid(("room", canon(tag[0] if spar[j, i] < 0.5 else tag[1])))
         else:
             label[j, i] = kid(("course", tag[0], math.floor(float(lev[j, i]) * 2.0) / 2.0))
-    for m_, own_ in marsh_.own_points(wet, lev, ig, jg, marsh_rects, label):   # FIX.474: a marsh room's own pools (and its unclaimed) keep its reach
+    for m_, own_ in marsh_.own_points(wet, lev, ig, jg, marsh_rects, label):
         label[own_] = kid(("room", canon(m_)))
     def key_level(k):
         return lvl[k[1]] if k[0] == "room" else k[2]
@@ -1293,7 +1165,6 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     klev = np.array([np.nan] + [key_level(k) for k in keys])
     lev_drawn = np.where(wet, np.where(np.isfinite(lev), lev, klev[label]), np.nan)
     lev = np.where(wet, klev[label], np.nan)
-    # the land under each point's level (a reach's water at its own level, its bed below it)
     out = np.where(wet & ~land_held, np.minimum(out, lev - water_verdict.SHEET_BED), out)
     out = water_joins.lip_banks(out, label, klev, wet | land_held, [(key_idx.get(("room", canon(t))), key_idx.get(("room", canon(f)))) for t, f in fall_keys], LEVEE)
     out = wade.shallows(out, lev, wet & ~walls, owner, disc_of, [C.plate_index[i] for i in water_ids if rooms[i]["terrain"] == "SHALLOW" and i in C.plate_index], CHANNEL["SHALLOW"][1])
@@ -1326,11 +1197,10 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
             e["course"] = k[1]
         from bake.water import marsh as marsh_
         if members and marsh_.is_marsh([rooms[q] for q in members]):
-            e["marsh"] = True           # a marsh's water: drawn shallow and green (FEAT.93, WaterReaches)
+            e["marsh"] = True
         if Lf > 1e-6 and kind != "lake":
             e["flow"] = [round(float(f[0] / Lf), 3), round(float(f[1] / Lf), 3)]
         reaches.append(e)
-    # the steps between two reaches side by side: the upper's points along the lower's (lip) and the lower's beside them (foot)
     hand = {frozenset((str(fl["top"]), str(fl["foot"]))) for fl in getattr(C, "falls", None) or []}
     pairs_st = collections.defaultdict(lambda: (set(), set()))
     for dy, dx in ((0, 1), (1, 0)):
@@ -1352,9 +1222,6 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         drop = water_model.step_drop(klev[ka] - klev[kb])
         kind = water_model.step_kind(drop)
         named = water_joins.real_fall(reaches[ka - 1]["rooms"], reaches[kb - 1]["rooms"], rooms, hand)
-        # round 5c: a hand course falls in steps of its own (its stretches every half unit of level); a step of FALL_LEAST or more there
-        # is a fall the client draws as a curtain, each stretch a flat sheet at its level -- joined into one sheet sloping at most 0.3 a
-        # unit, the water of a course falling faster than that ran under its own levels and the bed had to be dug far under them
         if (reaches[ka - 1]["kind"] == "course" or reaches[kb - 1]["kind"] == "course") and drop >= water_model.FALL_LEAST:
             named = True
         way = reaches[ka - 1].get("flow", [0.0, 0.0])
@@ -1366,7 +1233,6 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
             "named_falls": sum(1 for st_ in steps if st_["named"] and st_["drop"] >= 1.2),
             "bank_points": {"cut": int(cuts_bank.sum()), "bar": int(bars.sum())},
             "_reaches": reaches, "_steps": steps, "_label": label, "_reach_level": lev, "_bars": bars, "_cut_banks": cuts_bank}
-    # what the measures read is the water as drawn: the reach's level, sloping over a step that is no fall (WaterSheet), as the line ramps
     return out, wet, np.minimum(lev_drawn, np.where(wet, np.maximum(lev, lev_drawn), np.nan)), info
 
 
@@ -1374,14 +1240,11 @@ def rises(segs):
     return sum(1 for s in segs if s[3] > s[2] + 1e-6)
 
 
-# =================================================================================================================================
-# Style
-# =================================================================================================================================
-BLEND = 8                      # tiles: points round a tile's own cells over which its land eases into what is there
-EDGES_BACK = 1.0               # share of today's edges laid back on the new solve round the rooms
-EDGES_OFF_ROOM_CELLS = True     # not inside the rooms' own cells (where the player stands): there the land is the new solve
-BLEND_HOLD = 8                 # points (a cell) round what is needed held at the new solve
-BLEND_EASE = 8                 # points (a cell) over which it eases into today's land
+BLEND = 8
+EDGES_BACK = 1.0
+EDGES_OFF_ROOM_CELLS = True
+BLEND_HOLD = 8
+BLEND_EASE = 8
 
 
 def rock_radius(theta, phase=0.7):
@@ -1407,9 +1270,6 @@ def unknife(h, steep=2.0, keep=0.25):
     return out, n
 
 
-# =================================================================================================================================
-# Measures
-# =================================================================================================================================
 def room_cell_mask(C, cellx, celly, inputs):
     cx0, cy0 = int(cellx.min()), int(celly.min())
     grid = np.zeros((int(celly.max()) - cy0 + 1, int(cellx.max()) - cx0 + 1), bool)
@@ -1434,12 +1294,6 @@ def dilate_cells(mask, cellx, celly):
     return np.isin(key, gk)
 
 
-
-
-
-# =================================================================================================================================
-# The patched copy of the grid
-# =================================================================================================================================
 def core_rim(c0, c1, c2, c3):
     """The rim (surface.json `rim`, surface_plates.RIM_BEARINGS radii in units) of the plate made on the core box (c0, c1, c2, c3) (points on
     the whole grid, end exclusive): its eased box radii round the box's middle. The one rule: write_world()'s plate move and the planes stage's
@@ -1486,7 +1340,6 @@ def box_radii_made(hx, hy, inset=0.02):
                  (mid + (r_after - mid) * th / (math.pi / 4.0) <= edge(t2) + 1e-9).all()
             lo, hi = (mid, hi) if ok else (lo, mid)
         radii.append(lo)
-    # the whole eased curve inside the box (an elongated box: the long axis's radius comes down until it is)
     full = np.linspace(0.0, 2.0 * math.pi, 721)[:-1]
     for _ in range(60):
         turns = full / (math.pi / 4.0)
@@ -1542,11 +1395,9 @@ def load_aprons(keep):
         if plate is None or "water" not in plate or entry["side"] not in OS.SIDES:
             continue
         rect = OS.plate_rect(plate)
-        # a side of the sea's water keeps the longer apron the water stage gave it (FIX.298, OS.SEA_APRON)
         sea = OS.sea_plate(plate)
         i0, j0, i1, j1 = OS.apron_box(rect, entry["side"], box, FINE, sea)
         J, I = np.meshgrid(np.arange(j0, j1), np.arange(i0, i1), indexing="ij")
-        # (never over another room's own ground, as the water stage's apron: its plate holds it)
         others = [OS.plate_rect(q) for k, q in plates.items() if k != str(entry["room"]) and "c" in q]
         out.append((j0, j1, i0, i1, OS.apron(I, J, rect, entry["side"], box, FINE, sea) & ~OS.in_rects(I, J, others, box, FINE)))
     return out
@@ -1568,10 +1419,9 @@ def sea_at(sea, cx, cy, box_w, box_n):
     return m.shape != (1, 1) and 0 <= tj < m.shape[0] and 0 <= ti < m.shape[1] and bool(m[tj, ti])
 
 
-## The gravel bars' stony weight in paint_classes.bin (FEAT.91 package 12), and how many points of a side's strip make it a bank.
 BAR_STONY = 220
 BANK_SIDE_LEAST = 6
-BANK_STRIP = 2.5                  # cells' share: the strip of a side read for its bank, units inside and outside the side
+BANK_STRIP = 2.5
 
 
 def bank_records(game, cut_banks, bars, origin, box):
@@ -1606,7 +1456,6 @@ def bank_records(game, cut_banks, bars, origin, box):
     return out
 
 
-## A tile's reach is the sea's when a room of it was the sea's water in the water stage and it stands at that level within this (units).
 SEA_SAME_LEVEL = 0.02
 
 
@@ -1634,8 +1483,6 @@ def write_world(pc, name, fine_today, wdoc, runs_today, results):
     keep = pc.keep
     if keep.data is None:
         return _write_world(pc, name, folder, fine_today.copy(), json.loads(json.dumps(wdoc)), runs_today, results, None)
-    # kept (the stage's tiles, BAKE.10): the live land, rasters and documents patched in place in the tiles' windows, put back as they
-    # were when the patch fails (the tile keeps the land it had)
     meta = _live_json(keep, "world.json")
     hspec = meta["height_fine"]
     fine = _live_array(keep, hspec["file"], hspec["codec"], "<f2", (hspec["height"], hspec["width"]))
@@ -1730,22 +1577,18 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
               "decks": {}, "class_texels": 0, "cut_bits_cleared": 0}
     E = EDGE_HELD
     box_w, box_n = meta["box"]["west"], meta["box"]["north"]
-    # the sea's water as the water stage left it (water_bake.sea_reaches(), FIX.271): a tile's reach of its rooms at its level is the sea's too
     sea_was = {q: doc["reaches"][k - 1]["level"] for q, k in doc["rooms"].items()
                if 0 < k <= len(doc["reaches"]) and doc["reaches"][k - 1].get("sea")}
     for key, res in results.items():
         j0, j1, i0, i1 = res["win"]
         h, wet, lev = res[name]
         g = res["game"]
-        # tiles: a tile writes its own cells (its region), the land eased into what is there over BLEND points round them (never under
-        # water that stays), the water only in its cells; the old runs are clipped at the cells' box, not dropped whole
-        ca, cb_, cc, cd = res["core"]                    # local rows a..b, columns c..d (half open) of the tile's own cells
+        ca, cb_, cc, cd = res["core"]
         ins = np.zeros((j1 - j0, i1 - i0), bool)
         ins[ca:cb_, cc:cd] = True
         wet_old = water_window(runs, np.zeros(1 + max(int(runs[:, 3].max()) if len(runs) else 0, 1), np.float32), j0, j1, i0, i1)[0]
         wgt = tile_blend(ins)
         wgt[~ins & wet_old] = 0.0
-        # ... and never over the held ground of a room this tile did not solve (an earlier tile's stand: its plate reads its floor)
         own_ids = set(g["reg_ids"])
         dbg_owner, oid_map = res["debug"]["owner"], g["oid"]
         foreign = np.zeros(ins.shape, bool)
@@ -1753,9 +1596,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
             if o_rid not in own_ids:
                 foreign |= dbg_owner == o_k
         wgt[~ins & foreign] = 0.0
-        # the sea (the bake's sea mask, bake/land/sea.py): its land and its water stay the bake's (a tile's carve takes the gulf for a
-        # river: sea_colour_smoke, waterfront_smoke); so do an open side's apron (D3, bake/side_plan/open_sides.py: the water stage's water runs out
-        # over the side, no bank: a tile's hill eased over it put land back on the Lhun mouth's open side, 104359 north)
         sea = sea_points(pc.sea, j0, j1, i0, i1) | apron_points(pc.aprons, j0, j1, i0, i1)
         wgt[sea] = 0.0
         wgt[:E, :] = wgt[-E:, :] = 0.0
@@ -1773,7 +1613,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                 pieces.append(np.array([[r_, a_, I0 - a_, k_]], runs.dtype))
             if a_ + n_ > I1:
                 pieces.append(np.array([[r_, I1, a_ + n_ - I1, k_]], runs.dtype))
-            # the run's points in the core that are the sea stay the bake's water
             seg = sea[r_ - j0, max(a_, I0) - i0:min(a_ + n_, I1) - i0] if j0 <= r_ < j1 else np.zeros(0, bool)
             q_ = 0
             while q_ < len(seg):
@@ -1789,7 +1628,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
         before = len(doc["steps"])
         doc["steps"] = [st for st in doc["steps"] if not any(inside(int(q[1]), int(q[0])) for q in st.get("lip", []) + st.get("foot", []))]
         report["steps_removed"] += before - len(doc["steps"])
-        # the new reaches
         label = g["water"]["_label"].copy()
         label[~ins | sea] = 0
         base = len(doc["reaches"])
@@ -1805,12 +1643,12 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                 e["bbox"] = [int(is__.min() + i0), int(js_.min() + j0), int(is__.max() + i0), int(js_.max() + j0)]
             else:
                 e["bbox"] = []
-            e = _plain(e)                   # (the document may be the live one: what its text would read back)
+            e = _plain(e)
             doc["reaches"].append(e)
             for q in rch["rooms"]:
                 rq = g["rooms"].get(q)
                 if rq is None or not water_model.paints_room(rq, meta["box"], (J0, J1, I0, I1), FINE) or (q in doc["rooms"] and sea_at(pc.sea, rq["cx"], rq["cy"], box_w, box_n)):
-                    continue                    # the tile that paints the room names its reach (FEAT.137 P3); a room of the sea keeps the bake's
+                    continue
                 doc["rooms"][q] = e["id"]
                 report["water_rooms_mapped"] += 1
         report["reaches_added"] += len(g["water"]["_reaches"])
@@ -1836,26 +1674,24 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                     k += 1
                 new_runs.append((j0 + jj, i0 + ii, k - ii, base + int(row[ii])))
                 ii = k
-        # the water paint (classes.bin's blue channel, two texels a cell: four points a texel): from the new label, and a far river's own blue (FIX.372)
         lake, far = np.zeros(len(g["water"]["_reaches"]) + 1, bool), arda_rivers.far_kept(pc.keep.folder, classes.shape[:2])
         for n_, rch in enumerate(g["water"]["_reaches"]):
             lake[n_ + 1] = rch["kind"] in ("lake", "shallow")
         tj0, tj1, ti0, ti1 = (J0 + 3) // 4, J1 // 4, (I0 + 3) // 4, I1 // 4
         for tj in range(tj0, tj1):
             for ti in range(ti0, ti1):
-                if pc.sea is not None and pc.sea.shape != (1, 1) and pc.sea[tj, ti]:   # (1, 1): no sea_mask.bin (the quick bake)
-                    continue                    # the sea's texels stay
+                if pc.sea is not None and pc.sea.shape != (1, 1) and pc.sea[tj, ti]:
+                    continue
                 blk = label[tj * 4 - j0:tj * 4 - j0 + 4, ti * 4 - i0:ti * 4 - i0 + 4]
                 share = float((blk > 0).mean())
-                v = max(int(land_codecs.river_paint(share)), int(far[tj, ti]))     # (a river's edge graded by its share; a far river's stays)
+                v = max(int(land_codecs.river_paint(share)), int(far[tj, ti]))
                 if share >= 0.25 and lake[np.bincount(blk[blk > 0]).argmax()]:
                     v = land_codecs.WATER_LAKE
                 elif share < 0.25 and classes[tj, ti, 2] == land_codecs.WATER_SEA:
-                    v = land_codecs.WATER_SEA     # the sea and the lakes the tile has no water of stay (bake/land/sea.py reads them)
+                    v = land_codecs.WATER_SEA
                 if classes[tj, ti, 2] != v:
                     report["class_texels"] += 1
                 classes[tj, ti, 2] = v
-        # heights.json and surface.json: the solved rooms
         planes, klass, rooms = g["planes"], g["klass"], g["rooms"]
         rank = {"F": 0, "S": 1, "T": 2, "C": 3}
         letters = collections.defaultdict(dict)
@@ -1877,15 +1713,13 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                 if sk["kind"] == "walk":
                     walked_sides.add((rid, l))
         for rid, l in g.get("ledge_sides", {}).items():
-            letters[rid][l] = "C"                       # the cliff the ledge is cut into
+            letters[rid][l] = "C"
         owner, oid = g["owner"], g["oid"]
         k_of = {v: k for k, v in oid.items()}
         rects_ = {o: rooms[o].get("rect") for o in g["win_ids"] if o in rooms}
         for rid in g["win_ids"]:
             f, gx, gy = planes[rid]
             if klass[rid] == "bridge":
-                # the deck is the tile's that solved it (its region's: bridges_under.deck_floor() on its banks' planes, FIX.271), not a
-                # later tile's that held it at the bake's height in its ring
                 if rid not in reg:
                     continue
                 heights["fixed"].setdefault(rid, {"kind": "bridge"})["floor"] = round(float(f), 4)
@@ -1905,8 +1739,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
             if rid in letters and "sides" in e:
                 before = e["sides"]
                 for l, ch in letters[rid].items():
-                    # a side the bake made a cliff or a steep side (its words, a reading's rock) stays so unless the side is walked now
-                    # (borders_smoke: a reading's rock side with no exit wants its cliff, not a border the bake left no room for)
                     was = side_record.letter(e, l)
                     dname = {"n": "north", "e": "east", "s": "south", "w": "west"}[l]
                     exits_l = [fl for d_, ts_, fl in (rooms.get(rid) or {}).get("exits", []) if d_ == dname and ts_]
@@ -1917,26 +1749,14 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                 if e["sides"] != before:
                     report["sides_changed"] += 1
             if rid in reg and rid in g.get("core_box", {}) and "core" in e:
-                # round 4: a natural room's shrunk core (built rooms keep today's); the block (core and insets) stays as it was
                 b0, b1, b2, b3 = land_samples.block_of(e)
                 c0, c1, c2, c3 = g["core_box"][rid]
                 e["core"] = [int(c0), int(c1), int(c2), int(c3)]
-                e["inset"] = [max(int(c2 - b2), 0), max(int(b1 - c1), 0), max(int(b3 - c3), 0), max(int(c0 - b0), 0)]   # (a built room's core grown to its rect, rect_points)
+                e["inset"] = [max(int(c2 - b2), 0), max(int(b1 - c1), 0), max(int(b3 - c3), 0), max(int(c0 - b0), 0)]
                 report["cores"] += 1
-                # round 4b: the plate the client places figures and props on (surface.json `c` in cells, `r` eight radii in units from east,
-                # counter clockwise, eased linearly between bearings: RoomGround.radius_toward()) moved to the new core's middle and kept
-                # inside it; `f` the plane at the new middle, `tilt` the plane's
-                # A room of water's plate stays where it is, over the room's own water (FIX.271, the combined trial's 104364 River Lhun: its
-                # core joined east, the plate moved 2 units east onto points the water stage never made its water, beside the raised
-                # island 104368, and read 0.11 over its water): the water is labelled round the bake's middle, and its plate is the water's
-                # level there (contract()), not a plane of the land.
                 if rid in surface["plates"] and klass.get(rid) != "water" and "water" not in surface["plates"][rid]:
                     pl = surface["plates"][rid]
-                    # only the core's points this room holds (a smaller room overlapping it keeps its own): their box; a room on its very
-                    # rectangle (a building's storey) stands on the same land, and its points are this plate's too (core_claims.same_land()),
-                    # as are those its widened core shares with a neighbour (core_claims.widened_mates(), FIX.890)
                     if rid in k_of and not core_claims.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid, k_of, rects_, g["core_box"]).any():
-                        # no point of its core is its own (a miniature's room under a neighbour's stand, 8236 A Crude Camp): its own held points
                         js_, is__ = np.nonzero(owner == k_of[rid])
                         if len(js_):
                             c0, c1, c2, c3 = int(is__.min() + i0), int(is__.max() + i0) + 1, int(js_.min() + j0), int(js_.max() + j0) + 1
@@ -1944,7 +1764,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                     if rid in k_of:
                         sub = core_claims.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid, k_of, rects_, g["core_box"])
                         if sub.any() and not sub.all():
-                            # peel the border row or column holding the fewest of its own points until every point left is its own
                             a0, a1, b0_, b1_ = core_claims.kept_box(sub)
                             if a1 > a0 and b1_ > b0_:
                                 c2, c3, c0, c1 = c2 + a0, c2 + a1, c0 + b0_, c0 + b1_
@@ -1953,7 +1772,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                     pl["c"] = [round(float(box_w - 0.5 + (ci_ + 0.5) / FINE), 5), round(float(box_n + 0.5 - (cj_ + 0.5) / FINE), 5)]
                     pl["rim"] = core_rim(c0, c1, c2, c3)
                     (f_, gx_, gy_), rr_ = planes[rid], rooms[rid]
-                    pl["middle"] = [round(float(rr_["cx"]), 5), round(float(rr_["cy"]), 5)]   # the room's rectangle's, which c no longer is (FIX.511)
+                    pl["middle"] = [round(float(rr_["cx"]), 5), round(float(rr_["cy"]), 5)]
                     dxu = (pl["c"][0] - rr_["cx"]) * 16.0
                     dyu = (pl["c"][1] - rr_["cy"]) * 16.0
                     pl["f"] = round(float(f_ + gx_ * dxu + gy_ * dyu), 4)
@@ -1970,11 +1789,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                     e["core"] = [c0, c1, c2, c3]
                     e["inset"] = [c2 - b2, b1 - c1, b3 - c3, c0 - b0]
                     report["cores"] += 1
-    # round 5: the water is a sheet that ramps down toward a lower reach it joins (water_verdict.SLOPE 0.3 a unit, a step
-    # that is no named fall joins the two); where the reaches step faster than that the sheet runs under the reach's level, and the bed
-    # must be let down under it, as the bake does (water_verdict.sheet_beds()) -- else the channel is dry there
     from bake.water import water_verdict
-    # (over the tiles' cells only, on water_bake's own blocks: the labels are nothing outside them, so nothing else moves there; BAKE.10)
     cores = [(j0 + ca, j0 + cb_, i0 + cc, i0 + cd) for (j0, _j1, i0, _i1), (ca, cb_, cc, cd) in
              ((res["win"], res["core"]) for res in results.values())]
     lowered = 0
@@ -1999,12 +1814,9 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
         hfull = before.copy()
         lowered = int(water_verdict.sheet_beds(hfull, final, doc, origin=(y0_, x0_)))
         changed = hfull < before - 1e-6
-        # (the points not changed keep their float16: float16 to float32 and back is exact; one conversion of the grid, not three: FEAT.107)
         land[changed] = hfull[changed].astype(np.float16)
         del final, hfull, before, land
     report["sheet_bed_lowered"] = lowered
-    # round 5: rock.bin (read by tools and checks only: the share of steep points and the largest step a texel) over the windows from the new
-    # land; paint_classes.bin's stony weight whole and its growth none on a word-rock's footprint; the rock's plate a rock's
     pw, ps_, pe, pn = meta["surface"]["paint"]["cells"]
     for key, res in results.items():
         j0, j1, i0, i1 = res["win"]
@@ -2037,8 +1849,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
             if rid in surface["plates"]:
                 surface["plates"][rid]["class"] = "rock"
             report.setdefault("rocks", {})[rid] = {"paint_texels": int(len(set(zip(pj[ok].tolist(), pi_[ok].tolist())))), "plate_class": "rock"}
-        # FEAT.91 package 12: the gravel of the bars on the inside of the river's bends (carve_and_fill(), bend_sides()): paint_classes.bin's
-        # stony weight, no growth; and each land room side's bank by the bend (surface.json borders `banks`, bank_records())
         gw = res["game"].get("water") or {}
         bars = gw.get("_bars")
         if bars is not None and bars.any():
@@ -2075,8 +1885,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
         meta["height_fine"]["sha256"] = hashlib.sha256(raw).hexdigest()
         meta["height_fine"]["bytes"] = os.path.getsize(os.path.join(folder, "height_fine.bin"))
     else:
-        # kept (live): the arrays and documents are the kept ones, changed in place; flush_world() compresses them, records their sizes
-        # and hashes the land and the paint classes
         pspec["bytes"] = pspec.get("bytes")
         meta["height_fine"]["bytes"] = meta["height_fine"].get("bytes")
         _put_raw(pc.keep, folder, "water.bin", allruns.tobytes(), "zlib")
@@ -2090,6 +1898,6 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
     meta["surface"]["water"]["steps"] = len(doc["steps"])
     if undo is None:
         _put_json(pc.keep, folder, "world.json", meta, indent=1)
-    if pc.world_out is None:                   # the prototype's patched copy keeps its report; the stage writes planes_faces.json
+    if pc.world_out is None:
         json.dump(report, open(os.path.join(folder, "patch_report.json"), "w"), indent=1)
     return folder, report

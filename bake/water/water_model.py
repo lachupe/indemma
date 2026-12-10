@@ -83,7 +83,6 @@ def paints_room(room, box, core, per_cell=8):
     return core[0] <= j < core[1] and core[2] <= i < core[3]
 
 
-## Two reaches side by side whose levels lie this close are at one level (bake/water_bake.find_steps(): a step is a drop of more).
 ONE_LEVEL = 0.02
 
 

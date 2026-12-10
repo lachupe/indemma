@@ -19,7 +19,6 @@ import re
 
 from bake.shared.surface_recipe import BRIDGE_CUT_WORDS, GORGE_DEPTH, GORGE_HALF, GORGE_REACH_CELLS, MARSH_WORDS, WATERY_WORDS  # noqa: F401
 
-## A river's gorge under a deck: how far under the deck its bed lies, the water's half width in it (units).
 RIVER_GORGE_DEPTH = 6.5
 RIVER_GORGE_WATER_HALF = 3.6
 SHALLOW_DEPTH = 5.0
@@ -27,29 +26,20 @@ GREAT_DEPTH = 16.0
 SHALLOW_WORDS = re.compile(r"\bshallow\b", re.I)
 GREAT_WORDS = re.compile(r"\b(enormous|immense|vast|great|bottomless)\b", re.I)
 
-## A room of water this far (cells) off a bridge's side lies beside it (water_bake.BRIDGE_GAP: the river runs on under the deck).
 BRIDGE_WATER_GAP = 0.5
 
-## The words of a bridge over water no room of the grid holds (river_words()).
 SPANS_WATER = re.compile(r"\b(?:spans?|spanning|crosses|crossing|over|across|beneath|under)\b(?:\W+\w+){0,3}?\W+(?:river|stream|brook|creek|torrent)\b",
                          re.I)
-## ... or the water named first, running under the bridge (FIX.293, the user at 13847 Small Stone Bridge over the Brook, 2026-10-25: "this
-## bridge in theory also has water underneath. It is not reachable and exits lead to the bridge, but it must be there").
 WATER_UNDER = re.compile(r"\b(?:rivers?|streams?|brooks?|creeks?|torrents?|rills?|rivulets?)\b(?:\W+\w+){0,10}?\W+(?:under|underneath|beneath|below)"
                          r"\W+(?:(?:the|this|its|a)\W+)?(?:\w+\W+){0,2}?(?:bridge|deck|span|arch(?:es)?)\b", re.I)
 
-## A gorge's end by its words (FIX.271, 15265 Bridge in the Pass: "It runs a short distance farther north, then is lost to the mountain.
-## South it opens up"): a sentence naming the way and one of these words: the gorge runs on GORGE_SHORT or GORGE_LONG of its reach that way.
 GORGE_SHORT_WORDS = re.compile(r"\b(short distance|is lost|lost to|ends?|closes?|narrows?)\b", re.I)
 GORGE_LONG_WORDS = re.compile(r"\b(opens?(?: up| out)?|widens?|winds? along|stretch(?:es)? (?:away|on))\b", re.I)
 GORGE_SHORT = 0.5
 GORGE_LONG = 1.6
 
-## A gorge keeps GORGE_ROOM_KEEP units off every other room's rect, GORGE_HALF_LEAST wide a side at the least, and runs at least the
-## deck's half cell each way (FIX.271, the user at 115363 Stone Bridge: "The inner core of the room is also involved into canyon").
 GORGE_ROOM_KEEP = 4.0
 GORGE_HALF_LEAST = 2.5
-## A room under the deck lower than this is the gorge's floor (a hand stood the bridge over it: 115326 Under a Stone Bridge, MAPEDIT.73).
 UNDER_LOWER = 1.0
 
 
@@ -148,9 +138,8 @@ def gorge_clear(C, b, half, k0, k1, reach_units, rooms=None):
             continue
         w, s, ww, hh = rect
         if min(w + ww, bw + bww) - max(w, bw) > 0.05 and min(s + hh, bs + bhh) - max(s, bs) > 0.05:
-            continue                      # the bridge itself, or a room under its deck
+            continue
         a0, a1, t0, t1 = (w, w + ww, s, s + hh) if along_x else (s, s + hh, w, w + ww)
-        # t grows north (along "x": cy) or east (along "y": cx); k0 is north, or west
         reach_n, reach_s = reach_units * (k0 if along_x else k1), reach_units * (k1 if along_x else k0)
         if a0 < line + half / 16.0 and a1 > line - half / 16.0:
             if t0 >= mid:

@@ -51,9 +51,8 @@ def final_plates(C, plates):
         p["cx"], p["cy"] = float(fp["c"][0]), float(fp["c"][1])
         p["ci"], p["cj"] = ctx.pt_of(p["cx"], p["cy"])
         if p["kind"] not in ("built", "floor") and fp.get("rim"):
-            # (the planes stage published the box curve: planes_faces.box_rim(), whose knots at every fourth bearing are the box's eight radii)
             p["radii"] = [float(v) for v in fp["rim"][::len(fp["rim"]) // 8]]
-            p["cap"], p["clip"], p["rects"] = max(p["cap"], max(p["radii"])), (99.0, 99.0, 99.0, 99.0), []     # (`least`: the plate's own, the content's minimum)
+            p["cap"], p["clip"], p["rects"] = max(p["cap"], max(p["radii"])), (99.0, 99.0, 99.0, 99.0), []
             p["reach"] = p["cap"] + 10.0
         moved.append(p["id"])
     return moved
@@ -106,7 +105,7 @@ def run(folder, inputs_path, say=log, workers=None, store_step=None):
     from bake.paint import surface_paint
     from bake.surface import constraint_pieces
     from bake.shared.common import Clock
-    clock = Clock()                 # FEAT.223 J0: the stage's parts as durations, one line at the end
+    clock = Clock()
     t0 = time.time()
     with open(inputs_path, "rb") as handle:
         inputs = pickle.load(handle)
@@ -123,7 +122,7 @@ def run(folder, inputs_path, say=log, workers=None, store_step=None):
     moved = final_plates(C, surface["plates"])
     clock.lap("owned_cells, final_plates")
     pieces = None
-    if store_step:          # FEAT.517 (worker B2): the paint tiles as pieces, painted again where a piece they read changed
+    if store_step:
         from bake.paint import paint_tiles
         pieces = paint_tiles.PaintPieces(store_step, say)
     paint = surface_paint.paint_layers(C, workers, say, plates_of=plates_by_tile(C), pieces=pieces)

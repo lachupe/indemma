@@ -18,9 +18,6 @@ from bake.surface.surface_plates import centre_points, plate_plane, plate_sd
 from bake.shared.surface_recipe import BLEND_WANDER, BLEND_WAVE, PLATE_CLEAR, SUMMIT_TOP, UNIT
 
 
-# =============================================================================================================================
-# The window: rasterising the constraints of one tile
-# =============================================================================================================================
 def window_B(C, y0, y1, x0, x1):
     h = C.up_land.block(y0, y1, x0, x1)
     wet = C.up_water.block(y0, y1, x0, x1)
@@ -35,7 +32,6 @@ def tension_window(C, y0, y1, x0, x1, wet):
     I, J = np.meshgrid(np.arange(x0, x1), np.arange(y0, y1))
     wx = (value_noise(I / 11.0 + 3.1, J / 11.0 + 7.7) - 0.5) * 10.0
     wy = (value_noise(I / 11.0 + 9.3, J / 11.0 + 1.9) - 0.5) * 10.0
-    # a point's cell, after the warp (a point is 1/8 cell)
     cx = np.floor((I + wx + 0.5) / FINE).astype(np.int64)
     cy = np.floor((J + wy + 0.5) / FINE).astype(np.int64)
     cx = np.clip(cx, 0, C.Tcell.shape[1] - 1)
@@ -110,13 +106,10 @@ def raster_plates(C, win, idx, B, wet):
                 s, dd = strip_coords((g["p0"][0] - x0, g["p0"][1] - y0), (g["p1"][0] - x0, g["p1"][1] - y0), X, Y)
                 inside &= ~((dd < g["half"]) & (s >= 0) & (s <= 1))
         else:
-            # the four points round the centre are always the plate's (the stand spot reads exactly the floor)
             inside |= centre_points(X, Y, cx0, cy0)
             if not inside.any():
                 inside = d == d.min()
         sub_d = dist_c[ya:yb, xa:xb]
-        # the smaller room's plate wins an overlap (as the old stamping did), then the nearer centre; where both are equal the room with the
-        # higher id (the one stamped later): its identity, never its place in a list, so adding or removing a room moves no other's plate
         score = d + p["w"] * p["h"] / 256.0 * 1000.0
         rank = int(p.get("order", 0))
         sub_r = rank_c[ya:yb, xa:xb]
@@ -126,7 +119,6 @@ def raster_plates(C, win, idx, B, wet):
         owner[ya:yb, xa:xb][win_] = k
         plane = plate_plane(p, dx, dy)
         value[ya:yb, xa:xb][win_] = plane[win_]
-        # the nearest plate's rim for the shoulder
         sub_s = sdmin[ya:yb, xa:xb]
         better = sd < sub_s
         sub_s[better] = sd[better]
@@ -134,10 +126,10 @@ def raster_plates(C, win, idx, B, wet):
     return owner, value, sdmin, near_v
 
 
-BAND_OFF_WALK = 2               # points round a walked corridor where no cut band holds the land (M1: the walk is not a causeway at a cut's foot)
-COVER_LOOK = 14.0               # units toward the high side over which a cut's point looks for its high plate (M1)
-JOIN_REACH = 4.0                # points: two cuts' ends this near are joined into one tear (M1: no wedge at a corner, none end to end)
-JOIN_FLOORS = 1.5               # ... where their high floors are within this (one face, not a top meeting a foot)
+BAND_OFF_WALK = 2
+COVER_LOOK = 14.0
+JOIN_REACH = 4.0
+JOIN_FLOORS = 1.5
 
 
 def cut_cover(cuts, plate_by_id):
@@ -158,7 +150,7 @@ def cut_cover(cuts, plate_by_id):
         inside = plate_sd(p, (X - p["ci"]) * UNIT, -(Y - p["cj"]) * UNIT) <= 0.0
         cover = inside.any(axis=1)
         if not cover.any():
-            continue                                      # a plate the look misses entirely: keep the band as it was
+            continue
         c["cover"] = cover
         left += int((~cover).sum())
     return left
@@ -253,8 +245,7 @@ def raster_cuts(C, win, idx, owner, corridor_target, B):
     cv = np.zeros((H - 1, W), bool)
     tw = np.zeros((H, W))
     tt = np.zeros((H, W))
-    td = np.full((H, W), np.inf)                             # the distance of the cut whose target a point holds (M1: the nearest wins)
-    # M1 (TERRAIN-METHOD 5.6): no band within BAND_OFF_WALK points of a walked corridor (the walk's causeway beside a foot band)
+    td = np.full((H, W), np.inf)
     cor_near = None
     if (~np.isnan(corridor_target)).any():
         cor_near = circle_extreme((~np.isnan(corridor_target)).astype(np.float64), BAND_OFF_WALK, True) > 0
@@ -296,7 +287,6 @@ def raster_cuts(C, win, idx, owner, corridor_target, B):
         tw[Y.ravel()[ok], X.ravel()[ok]] = 20.0
         tt[Y.ravel()[ok], X.ravel()[ok]] = vals[ok]
         td[Y.ravel()[ok], X.ravel()[ok]] = dm[ok]
-    # a cut never crosses a corridor: the edges round a corridor's points are not cut
     if (~np.isnan(corridor_target)).any():
         cor = ~np.isnan(corridor_target)
         ch &= ~(cor[:, :-1] | cor[:, 1:])
@@ -304,10 +294,10 @@ def raster_cuts(C, win, idx, owner, corridor_target, B):
     return ch, cv, tw, tt
 
 
-SLOPE = 1.0                     # a coarse body's walls lean back at most this (rise per run: 45 degrees), on every side
-CAP_REACH = 40.0                # units from a mapped room's middle within which a coarse crest stands at most RAISE[1] over that room's floor (two cells from its side)
-CREST_AT = 0.7                  # a coarse ridge reaches its crest this far along its strip (0..1) and holds it to the strip's end: a ridge, not a ramp
-LIFT_LEAST = 0.5                # units: a coarse body (area `lifts`) reaches only where its level is this far over the base land
+SLOPE = 1.0
+CAP_REACH = 40.0
+CREST_AT = 0.7
+LIFT_LEAST = 0.5
 
 
 def raster_areas(C, win, idx, B, modes=False):
@@ -317,7 +307,7 @@ def raster_areas(C, win, idx, B, modes=False):
     sw = np.zeros((H, W))
     st = np.zeros((H, W))
     raises = np.zeros((H, W), bool)
-    coarse = np.zeros((H, W), bool)        # points a coarse strip holds: where two meet the higher wins (their union, so no step between them)
+    coarse = np.zeros((H, W), bool)
     for k in idx:
         a = C.areas[k]
         bx0, by0, bx1, by1 = a["bbox"]
@@ -341,8 +331,6 @@ def raster_areas(C, win, idx, B, modes=False):
             sub_t[take] = tgt[take]
             continue
         if a["kind"] == "niche":
-            # a door's niche (door_area()): its floor at the level within its half width (wandering) and depth, its cheeks and back leaning
-            # back from it to the face's top; from the side (along 0) into the footprint (along > 0)
             ci, cj, ex, ny, half, deep = a["geom"]
             along = ((gx - ci) * ex - (gy - cj) * ny) * UNIT
             across = np.abs((gx - ci) * ny + (gy - cj) * ex) * UNIT
@@ -361,7 +349,6 @@ def raster_areas(C, win, idx, B, modes=False):
             ci, cj, hx, hy = a["geom"]
             inner = np.minimum(hx - np.abs(gx - ci) * UNIT, hy - np.abs(gy - cj) * UNIT)
             if a.get("wander"):
-                # a natural hollow (a chasm's bed): its edge wanders by up to `wander` units either way, never on a straight line
                 inner = inner + a["wander"] * 2.0 * (value_noise(gx / 3.1 + 4.7, gy / 3.1 + 13.9) - 0.5)
             u = np.ones(X.shape)
         else:
@@ -376,20 +363,14 @@ def raster_areas(C, win, idx, B, modes=False):
         base = B[ya:yb, xa:xb]
         lvl = a["level"]
         if a.get("lifts") and a.get("crest") is not None and a["kind"] == "strip":
-            # FEAT.67: a coarse strip's falloff profile (no fins): the land rises from the room to the crest; its lift never exceeds the slope
-            # up from the strip's toe (`toe` outside its footprint), from any mapped room's plate and skirt, from an exit's gap, and near a room
-            # it stands at most RAISE[1] over that room's floor (two cells out, then the cap rises at the same slope)
             ramp = smoothstep(0.0, 1.0, np.clip(s / (a.get("crest_at") or CREST_AT), 0, 1))
             crest = a["crest"]
             if a.get("prom"):
-                # a ridge reads as one: its crest stands at least `prom` over the highest local ground within the strip's width, not only over the base
                 ground = max_filter(base, int(math.ceil(a["geom"][4] / UNIT)))
                 crest = np.maximum(crest, ground + a["prom"])
             lvl = lvl + (crest - lvl) * ramp
             toe = a.get("toe", 0.0)
             lift = np.minimum(np.maximum(lvl - base, 0.0), SLOPE * np.maximum(a["geom"][4] - dd + toe, 0.0))
-            # a rect lowers the lift only within the highest lift's reach of it (SLOPE * gap under it): each is read only there, two points
-            # over (beyond, its SLOPE * gap stands over every lift and the minimum keeps the lift: the same values; bake-speed 4c)
             top = float(np.nanmax(lift)) if lift.size and not np.isnan(lift).all() else 0.0
             reach = int(math.ceil(max(top, 0.0) / (SLOPE * UNIT))) + 2
             for r0, r1, r2, r3 in a.get("avoid") or ():
@@ -415,12 +396,12 @@ def raster_areas(C, win, idx, B, modes=False):
             raises[ya:yb, xa:xb] |= w > 0
             continue
         if a.get("crest") is not None and a["kind"] == "strip":
-            lvl = lvl + (a["crest"] - lvl) * smoothstep(0.0, 1.0, np.clip(s, 0, 1))       # the land rises from the room to a crest behind it
+            lvl = lvl + (a["crest"] - lvl) * smoothstep(0.0, 1.0, np.clip(s, 0, 1))
         elif a.get("grade") and a["kind"] == "strip":
             lvl = lvl - a["grade"] * np.clip(s, 0, 1) * a["length"]
         tgt = np.minimum(base, lvl + (base - lvl) * (1 - u)) if a["mode"] == "min" else np.maximum(base, lvl)
         if a.get("lifts"):
-            w = np.where(lvl > base + LIFT_LEAST, w, 0.0)        # a coarse body only where it lifts the land: under its crest it neither pins the land to the base (the valley round a room) nor frees it from the caps
+            w = np.where(lvl > base + LIFT_LEAST, w, 0.0)
         sub_w, sub_t = sw[ya:yb, xa:xb], st[ya:yb, xa:xb]
         take = (w > 0) & ((w >= sub_w) | (sub_w == 0))
         sub_w[take] = w[take]
@@ -452,13 +433,11 @@ def raster_summits(C, win, idx, B=None, rim_land=None):
             sw[top] = 40.0
             st[top] = s["height"]
             continue
-        # the land the skirt comes down to: B on the dome's rim along each point's bearing
         ri = np.clip(np.round(s["ci"] - x0 + np.cos(ang) * R / UNIT).astype(int), 0, W - 1)
         rj = np.clip(np.round(s["cj"] - y0 - np.sin(ang) * R / UNIT).astype(int), 0, H - 1)
-        # (the floors round it where rooms stand there, so the skirt comes down to them and no plate stands in a pit)
         rim = np.minimum((rim_land if rim_land is not None else B)[rj, ri], s["height"])
         t = np.clip((d - SUMMIT_TOP) / np.maximum(R - SUMMIT_TOP, 1e-6), 0.0, 1.0)
-        ease = 1.0 - (1.0 - t) ** 2                       # a dome: round at the top, easing into the land at the rim
+        ease = 1.0 - (1.0 - t) ** 2
         prof = s["height"] + (rim - s["height"]) * ease
         w = np.where(top, 40.0, 12.0 * (1.0 - smoothstep(0.7, 1.0, t)))
         m = near & (w > sw)

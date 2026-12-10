@@ -43,27 +43,21 @@ MATERIALS = os.path.join(PROJECT, "data", "overlays", "readings_materials.json")
 STORED = os.path.join(PROJECT, "data", "world", "readings")
 FOUND = os.path.join(PROJECT, "data", "overlays", "found.json")
 
-# the terrains whose rooms the land draws a way on (the cover's open land and the towns)
 ROAD_TERRAINS = ("FIELD", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "FOREST", "SHALLOW", "CITY")
 TERRAIN_DEFAULT = {"ROAD": "dirt", "FIELD": "dirt", "FOREST": "dirt", "BRUSH": "dirt", "SHALLOW": "mud", "HILLS": "gravel",
                    "MOUNTAINS": "stony", "CITY": "cobbles"}
-# a street's look (street_surface()) as a road surface; the stone ones lead (rule 0)
 STREET_SURFACES = {"flags": "flagstones", "cobbles": "setts", "broken": "broken", "earth": "dirt", "sand": "sand",
                    "elven": "white_stone", "dwarven": "dwarven_tiles"}
-# FEAT.313, one rule: a people's paved street is its own stone (CultureFloors.LOOKS in the game: the Elves' paving, the dwarves' tiles);
-# a culture here turns the flags of its towns' streets into that look. Keys are street_surface() words.
 STREET_PEOPLE = ("elven", "dwarven")
 STREET_STONE = ("flags", "cobbles", "broken") + STREET_PEOPLE
-# cut stone by words, over a reading's plain paving or cobbles (rule 1)
 CUT = {"paved": ("flagstones", "setts"), "cobbles": ("flagstones", "setts")}
-# rule 3b: a stated stone floor as a road surface, and a stated state as its condition
 FLOOR_STONE = {"flagstones": "flagstones", "cobbles": "cobbles", "tiles": "flagstones", "marble": "white_stone"}
 FLOOR_STATE = {"ruined": "ruined", "worn": "worn"}
 CONDITION_DEFAULT = {"street": "kept", "country": "worn"}
-NEIGHBOUR_STEPS = 3     # exits along a road a room with no words of its own looks for a surface over
-AREA_MIN = 3            # an area's vote counts from this many rooms whose words say a surface ...
-AREA_SHARE = 0.5        # ... where its top surface holds this share of them
-SPREAD = 2          # rings of cells round a road cell that take its surface (the corridors between the plates)
+NEIGHBOUR_STEPS = 3
+AREA_MIN = 3
+AREA_SHARE = 0.5
+SPREAD = 2
 UNMAPPED_LISTED = 40
 
 
@@ -180,7 +174,6 @@ def own_road(terrain, reading, stored, street, words, census=None, builders=None
     c = c or wc
     if terrain == "CITY" and street in STREET_STONE:
         return STREET_SURFACES[street], c, "street"
-    # who made a country way turns its stone into theirs (roads-4): a way whose words or reading name a stone kind
     folk = builder_of(stored, builders) if builders is not None and terrain != "CITY" else None
     looks = builders[2].get(folk, {}) if folk else {}
     if s:
@@ -274,7 +267,6 @@ def decide(rooms, own):
     return out
 
 
-# FEAT.318: a road room's desolation floors its condition. Paved ground breaks (ruined); earth, grass, gravel and sand have nothing to break.
 BREAKS = ("paved", "cobbles", "broken", "white_stone", "flagstones", "setts", "dwarven_tiles", "stony", "rutted")
 
 
@@ -363,7 +355,6 @@ def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materi
     roads = decide(rooms, own)
     floored = 0
     for rid, (s, c, b) in list(roads.items()):
-        # its own words still win: a road room whose own reading or words name a condition keeps it
         if desolation and not own[rid][1]:
             f = floor_condition(s, c, desolation.get(rid))
             if f != c:

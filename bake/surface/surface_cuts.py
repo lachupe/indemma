@@ -17,9 +17,6 @@ from bake.shared.surface_recipe import CUT_GRADE, CUT_OFF_LINE, FACE_DEEP, FACE_
 from bake.shared import vocab  # noqa: E402
 
 
-# =============================================================================================================================
-# Cuts: cliffs that wander off the cell lines (surface.md 2.4)
-# =============================================================================================================================
 SIDE_VEC = {"n": (0.0, 1.0), "e": (1.0, 0.0), "s": (0.0, -1.0), "w": (-1.0, 0.0)}
 SIDE_NAME_OF = vocab.names(4)
 SIDE_NAME = vocab.names(4)
@@ -109,9 +106,9 @@ def clearance(plates_near, pts):
     return out
 
 
-CUT_NARROW_SPREAD = 0.8         # units: a cut line whose offsets spread less than this along the side stands straight
-CUT_NARROW_WANDER = 3.0         # units either way such a line meanders across its cell line (about face_line.WANDER)
-CUT_NARROW_LENGTH = 12.0        # units along the side a meander and back: more than one over a cut's drawn middle (10 units)
+CUT_NARROW_SPREAD = 0.8
+CUT_NARROW_WANDER = 3.0
+CUT_NARROW_LENGTH = 12.0
 
 
 def side_line(r, plates, letter, idx, hi_is_here, other_plate, at_side=False):
@@ -124,8 +121,6 @@ def side_line(r, plates, letter, idx, hi_is_here, other_plate, at_side=False):
     hv = int(r["id"]) * 13 + idx
     taper = 3.0
     samples = np.linspace(-half_len + taper, half_len - taper, 60)
-    # two octaves, so the line wanders across the whole clear gap and bends along it: a cliff runs on no cell line and parallel to
-    # none (root C, review 2026-10-18 point 5; the user: nothing natural sits on a cell line)
     wander = (value_noise(samples / 6.0 + hv * 0.31, np.full(60, hv * 0.17)) - 0.5) * 1.4 \
         + (value_noise(samples / 2.7 + hv * 0.53, np.full(60, hv * 0.29 + 4.1)) - 0.5) * 0.6
     sgn = 1.0 if hi_is_here else -1.0
@@ -146,8 +141,6 @@ def side_line(r, plates, letter, idx, hi_is_here, other_plate, at_side=False):
     if s_max - s_min < 0.6 and s_max < 1.8:
         s_min = s_max = max(s_max, 1.0) if s_max > -1.0 else s_max
     off = s_min + (s_max - s_min) * np.clip(0.55 + 0.45 * wander, 0.05, 0.95)
-    # Per sample the clear gap is wider than at the middle (the plates are round; toward the side's ends they are far): the line
-    # wanders over the gap there is at each place, so it bends off the cell line wherever the plates leave room (root C).
     along_v = np.array([-ny, ex])
     cand = np.arange(-7.0, 7.01, 0.25)
     pe = ex * (dist_line + sgn * cand[None, :]) + along_v[0] * samples[:, None]
@@ -162,7 +155,6 @@ def side_line(r, plates, letter, idx, hi_is_here, other_plate, at_side=False):
     if not at_side and ok.any(axis=1).all():
         lo_o = np.array([cand[np.flatnonzero(row)].min() for row in ok])
         hi_o = np.array([cand[np.flatnonzero(row)].max() for row in ok])
-        # the contiguous stretch round the middle's own offset
         lo_o = np.minimum(np.maximum(lo_o, -6.0), off)
         hi_o = np.maximum(np.minimum(hi_o, 6.0), off)
         k = 5
@@ -170,8 +162,6 @@ def side_line(r, plates, letter, idx, hi_is_here, other_plate, at_side=False):
         hi_s = np.convolve(np.pad(hi_o, k, mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), "valid")
         lo_s, hi_s = np.maximum(lo_s, lo_o), np.minimum(hi_s, hi_o)
         lo_s, hi_s = np.minimum(lo_s, hi_s), np.maximum(lo_s, hi_s)
-        # off the cell line by CUT_OFF_LINE where the gap allows (into the low room first, else into the high one): the line wanders in the
-        # band beside the cell line, never along it
         lo_t, hi_t = lo_s.copy(), hi_s.copy()
         low_side = hi_s >= CUT_OFF_LINE + 0.5
         high_side = ~low_side & (lo_s <= -(CUT_OFF_LINE + 0.5))
@@ -181,15 +171,9 @@ def side_line(r, plates, letter, idx, hi_is_here, other_plate, at_side=False):
         sm = np.convolve(np.pad(target, 3, mode="edge"), np.ones(7) / 7.0, "valid")
         off = np.clip(sm, lo_o, hi_o)
     if not at_side and float(off.max() - off.min()) < CUT_NARROW_SPREAD:
-        # The plates leave no room to wander (a narrow gap between two stand areas, 119072/119109 on the combined trial of 2026-10-25): the
-        # line meanders across the cell line all the same, CUT_NARROW_WANDER either way, a cycle in CUT_NARROW_LENGTH units, so it
-        # crosses the line at a slope and keeps the same two fine points for a few at the most, never a cell's side (bake/straight_faces.py);
-        # it reaches at most that far into the plates' clear margin, never their stand areas' middles.
         phase = (hv % 97) * 0.37
         off = off + CUT_NARROW_WANDER * np.sin(2.0 * math.pi * samples / CUT_NARROW_LENGTH + phase)
     if at_side:
-        # A portal's face stands at the side, where its model's front is (PortalIcon's mouth at the footprint's edge), wandering a little either way.
-        # Inside the room by 0 to 1.2 units, clear of its plate, which leaves PORTAL_ROOM there.
         off = 0.6 + 0.6 * wander
     along = np.array([-ny, ex])
     e_u = ex * (dist_line + sgn * off) + along[0] * samples
@@ -205,11 +189,6 @@ def room_cuts(C, r, rooms, plates, index, all_rect_index):
     p = plates[i]
     for idx, letter in enumerate("nesw"):
         d = SIDE_NAME[letter]
-        # A way out of the world on this side (a portal's door, a cave's mouth: its room is in an instance, not on the grid) facing land
-        # that rises: the land is cut back to a face round the door, the door at this floor (review 14, Zaugurz at 8604 east: "the
-        # portal is set INTO the face"). Only where the land rises (the room the low side): a portal over a drop keeps the land.
-        # The ways in are known (docs/tasks/archive/height-field/entrances.md): only a portal's (a model of the place stands there) is cut; a plain way
-        # (a crack, a path into the rock) keeps its land. Inputs made before them: any compass exit off the grid, as before.
         entrance = C.portal_sides.get((i, letter)) if C.entrances is not None else None
         if C.entrances is not None:
             portal = entrance is not None
@@ -237,9 +216,9 @@ def room_cuts(C, r, rooms, plates, index, all_rect_index):
         if o is None:
             blocker = all_rect_index.at(ox, oy)
             if blocker is not None and blocker["id"] != i:
-                continue                                  # a deathtrap or a bridge there: their own features
+                continue
             if wet_at(C, ox, oy) >= 0.6:
-                continue                                  # open water across: no bank wall
+                continue
         f_here = r["f"]
         if o is not None:
             f_across, key = o["f"], ("pair",) + tuple(sorted((i, o["id"]), key=int))
@@ -247,16 +226,10 @@ def room_cuts(C, r, rooms, plates, index, all_rect_index):
             f_across = base_at(C, r["cx"] + ex * (r["w"] / 2.0 + 3.0) / 16.0, r["cy"] + ny * (r["h"] / 2.0 + 3.0) / 16.0)
             key = ("land", i, letter)
             if face is not None:
-                # The land across the portal's side over its footprint, not at one point; a cave's mouth is set into a face at least FACE_TOP high.
                 f_across = max(face["sample"], face["top"]) if face["raise"] else face["sample"]
         if abs(f_here - f_across) < STEEP_CUT:
             continue
         hi_is_here = f_here >= f_across
-        # A cut only where the words or the map say cliff (a room's words, a climb across the side, a portal's face), or where the drop is
-        # more than a steep slope can carry in the gap the two plates leave; else the land is a steep natural slope (the user, 2026-10-18,
-        # 8260 Mountain Peak: "very peaky rooms", every big floor difference a vertical face round a flat-topped pillar)
-        # (and a way up or down between the two rooms across the side: a climb, not a walk -- fix10 round 2, the user, 2026-10-19 at 101787:
-        # "Down path supposedly does not let you just walk, you have to climb. like this whole ridge could be a little cliff")
         said = r["words"] or (o is not None and o.get("words")) or face is not None or any(
             direction == d and "CLIMB" in flags for direction, targets, flags in r["exits"]) or (o is not None and any(
             direction in ("up", "down") and o["id"] in targets for direction, targets, flags in r["exits"]))
@@ -268,7 +241,7 @@ def room_cuts(C, r, rooms, plates, index, all_rect_index):
             if abs(f_here - f_across) <= CUT_GRADE * max(gap, 0.0):
                 continue
         if r["sides"][idx] != "C" and (hi_is_here or o is not None):
-            continue                                      # a portal side cuts only into rising land with no room across
+            continue
         poly, nlow = side_line(r, plates, letter, idx, hi_is_here, plates.get(o["id"]) if o else None, at_side=face is not None)
         near = [plates[k] for k in index.near(r["cx"] + ex * 0.5, r["cy"] + ny * 0.5, 1) if k in plates]
         keep = clearance(near, poly) >= PLATE_CLEAR
@@ -300,19 +273,15 @@ def portal_face(C, r, letter, entrance):
     ex, ny = SIDE_VEC[letter]
     cells = [tuple(c) for c in entrance.get("cells") or []]
     if not cells:
-        # No footprint of its own (a model inside the room): the cell across the side.
         cells = [(int(round(r["cell"][0])) + int(ex), int(round(r["cell"][1])) + int(ny))] if r["cell"][0] is not None else []
     xs, ys = [], []
     for cx, cy in cells:
         for a in np.linspace(-0.4, 0.4, 5):
             for b in np.linspace(0.05, 0.5, 4):
-                # b: how far from the side towards the far edge of the cell (the near half), a: along the side
                 xs.append(cx - ex * (0.5 - b) + (a if ex == 0 else 0.0))
                 ys.append(cy - ny * (0.5 - b) + (a if ny == 0 else 0.0))
-    samples = [float(v) for v in bases_at(C, xs, ys)] if xs else []         # (base_at() at each, read at once; bake-speed 4c)
+    samples = [float(v) for v in bases_at(C, xs, ys)] if xs else []
     sample = float(np.quantile(samples, FACE_SAMPLE)) if samples else base_at(C, r["cx"] + ex * (r["w"] / 2.0 + 3.0) / 16.0, r["cy"] + ny * (r["h"] / 2.0 + 3.0) / 16.0)
-    # Raised only where the land already rises across the side (the rule: a portal side facing rising land is cut back to a face); over a
-    # hollow or a drop the model keeps its foot of rock (ModelFooting) and the land stays as it is.
     rising = sample >= r["f"] + STEEP_CUT
     return {"sample": sample, "top": r["f"] + FACE_TOP, "raise": entrance.get("icon") in FACE_ICONS and rising, "cells": cells}
 
@@ -330,12 +299,12 @@ def face_area(r, letter, face, f_here):
                      room=r["id"], why="portal face")
 
 
-DOOR_HALF = 2.6                 # units: half the opening a portal's door keeps at the room's floor behind its side (a cave's hole, MOUTH_WIDTH 3.4 at most)
-DOOR_DEEP = 4.0                 # units behind the side the opening reaches into the footprint
+DOOR_HALF = 2.6
+DOOR_DEEP = 4.0
 
 
-DOOR_LEAN = 1.6                 # how steeply (rise a unit) a door's niche's cheeks and back lean back from its floor up to the face's top
-DOOR_WANDER = 0.9               # units: how far a niche's cheeks wander either way off its half width
+DOOR_LEAN = 1.6
+DOOR_WANDER = 0.9
 
 
 def door_point(C, r, letter):
@@ -358,8 +327,6 @@ def door_area(C, r, letter, f_here):
     ex, ny = SIDE_VEC[letter]
     cx, cy = door_point(C, r, letter)
     ci, cj = pt_of(cx, cy)
-    # a door with no footprint of its own (bake/edges/door_sites.py out_reach()): a shallow mouth in the face, its back a wall, not a niche dug into
-    # the cell past the side
     entrance = (C.portal_sides.get((r["id"], letter)) if getattr(C, "portal_sides", None) else None) or {}
     cells = entrance.get("cells") or []
     deep = min(DOOR_DEEP, out_reach(cells)[1])

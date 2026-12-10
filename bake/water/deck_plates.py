@@ -30,7 +30,7 @@ def decks_of(plates):
             out.append((pid, "bridge", float(p["f"]), p))
         elif p.get("kind") == "deck":
             out.append((pid, "dock", float(p["f"]), p))
-        elif p.get("deck") is not None:           # (the surface stage's dock plate, until the planes stage ends: decks())
+        elif p.get("deck") is not None:
             out.append((pid, "dock", float(p["deck"]), p))
     return out
 

@@ -40,63 +40,59 @@ from bake.side_plan import side_stand as sstand
 from bake.shared import call_cache, grid
 from bake.shared import vocab
 
-from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-# compass: side name -> (dx, dy) of the cell across, y north; toward = the angle ridge_areas() takes (0 east, 90 north)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 TOWARD = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}
 
-# --- the rules' numbers (constants, tuned by the report, never by a room) ---------------------------------------------------------------
-MIN_ROOMS = 3              # a chain of fewer front rooms is the fine pass's (design §3: 1-2 rooms)
-REACH_MOST = 5             # D14: a body reaches up to 5 cells into empty land
-REACH_NEAR_WAY = 2         # ... less (this many) where a road or water lies within WAY_NEAR cells of the chain's band
+MIN_ROOMS = 3
+REACH_MOST = 5
+REACH_NEAR_WAY = 2
 WAY_NEAR = 2
-DECK_APART = 4.15          # a wall's height (WallPieces HEIGHT, side_kits.LOOK_SIZE) at full scale: rooms this far apart in floor stand a storey apart (storey_apart())
-WAY_APART = 2.0            # floors this far apart: a way of the one runs on another storey than the other's wall (way_apart())
-STAND_HALF = 5.0           # a room's plate, half width in units (its stand area and walkable middle), for the gap between two plates
+DECK_APART = 4.15
+WAY_APART = 2.0
+STAND_HALF = 5.0
 PLATE_HALF = {"CITY": 7.0, "BUILDING": 7.0, "TUNNEL": 6.0, "CAVERN": 6.0}
-GAP_LEAST = 6.0            # D15: a body between two mapped rooms only where the gap allows this many units
-DROP_CLOSES = 3.0          # D15 3D: floors this far apart close the side by the drop itself (design: escarpment at Δh >= 3)
-PROMINENCE = 5.0           # units: a ridge's crest stands at least this over the highest local ground within its width (bake/surface_window.raster_areas); 0 between two mapped rooms
-WANDER_KNOT = 3.0          # rooms between the knots the rise wanders between along a run (no flat crest line)
-WANDER_ACROSS = 1.5        # units: a land body's line (crest, lip, strip end) moves this far either way across its side (no ruled line on even ground)
-WANDER_WAVE = 4.0          # rooms between the knots the sideways offset wanders between (long gentle bends, no zigzag; one offset per room, so under a room is too short)
-WANDER_ENDS = 1.5          # rooms over which the offset tapers to 0 at a run's ends (they lie at exits or corners), so it joins its neighbours
-ROOM_HALF = 8.0            # half a cell, units: the distance from a room's middle to its side
-REACH_IN = 6.0             # D2: a body reaches at most this many units into a room from its side
-CLEAR_HALF = 4.0           # D2: the room's middle this many units across stays clear (C2: 3 units round every exit, EXIT_CLEAR, via the taper to 0 at run ends)
+GAP_LEAST = 6.0
+DROP_CLOSES = 3.0
+PROMINENCE = 5.0
+WANDER_KNOT = 3.0
+WANDER_ACROSS = 1.5
+WANDER_WAVE = 4.0
+WANDER_ENDS = 1.5
+ROOM_HALF = 8.0
+REACH_IN = 6.0
+CLEAR_HALF = 4.0
 EXIT_CLEAR = 3.0
-EXIT_GAP = 2.0             # cells: a room's exit side keeps a gap this wide, free of any coarse strip, out to EXIT_GAP_DEEP cells from the room's middle
+EXIT_GAP = 2.0
 EXIT_GAP_DEEP = 3.0
-SKIRT = 1.0                # cells: a mapped room's plate and this skirt are never lifted by a coarse strip
-CAP_CELLS = 2.0            # cells from a mapped room's side within which a coarse crest stands at most RAISE[1] over that room's floor
-BANK_REACH = 3             # bake/mountain/field.py BANK_REACH: the cells off a water room that are its bank band; no land body there (D14 "less near rivers")
-RAVINE_GAP = 4.0           # units of gap across a ravine-worded chain: the canyon body's (FEAT.227), never a coarse body
+SKIRT = 1.0
+CAP_CELLS = 2.0
+BANK_REACH = 3
+RAVINE_GAP = 4.0
 TOWN_SHARE = 0.6
 FOREST_SHARE = 0.5
 HILL_SHARE = 0.5
-HALO = 1                   # C5: no body within a landmark's rooms plus this many cells, unless the kinds agree
-LONG_FRONT = 6             # a closed front of this many rooms (or LONG_RUN in a row) on open land is a big body's (a forest line or a ridge), never a line of boulders
-LONG_RUN = 5               # ... or this many collinear sides in one run (80 units)
-EDGE_VOID = 8              # cells: a front with no room this far behind it (for most of its sides) is at the edge of the mapped area
+HALO = 1
+LONG_FRONT = 6
+LONG_RUN = 5
+EDGE_VOID = 8
 EDGE_SHARE = 0.6
-EDGE_RISE = (14.0, 18.0)   # an edge cliff's face above the room's floor (RAISE[1] still caps it)
-EDGE_CREST_AT = 0.3        # the face reaches its top this far along the strip (0..1): steep, one-sided
-EDGE_HILL_CREST_AT = 0.4   # a ridge at the edge of the mapped area is the zone's border: it rises from the side to its crest this far along the strip
-EDGE_HILL_RISE = 8.0       # units: the border hill's crest stands at least this over the room's floor (a hill, not a swell behind the grass)
-TOE_SKIRT = 0.0            # cells: a ridge's or escarpment's own front rooms keep no skirt: its toe stands on the side's line and the land IS the
-                           # border (the user, 2026-11-07 and 11-11, rooms 5343/5345: "the hills should have been the border, not the rock or wall
-                           # line below"; "this hill ridge ... to replace the bushes and be the northern border"); any other room keeps SKIRT
-WOOD_NEAR = 4              # cells: forest or brush rooms (any region) this near a long front make it a forest line
+EDGE_RISE = (14.0, 18.0)
+EDGE_CREST_AT = 0.3
+EDGE_HILL_CREST_AT = 0.4
+EDGE_HILL_RISE = 8.0
+TOE_SKIRT = 0.0
+WOOD_NEAR = 4
 FOREST_TERRAINS = ("FOREST", "BRUSH")
 HILL_TERRAINS = ("HILLS", "MOUNTAINS")
 WET_TERRAINS = ("WATER", "RAPIDS", "UNDERWATER")
 ROAD_TERRAINS = ("ROAD",)
 MARSH_SHARE = 0.4
-VOTERS = ("FIELD", "HILLS", "MOUNTAINS", "CITY")        # ForestBand.VOTERS
+VOTERS = ("FIELD", "HILLS", "MOUNTAINS", "CITY")
 FILLER_BAND = 5
 LAND_BODIES = ("ridge", "escarpment")
 MASS_BODIES = ("forest", "marsh")
-RECORD_BODIES = ("town_wall", "ruin")                    # drawn by the pieces slice (P1.5): a wall run on the chain; no land change here
+RECORD_BODIES = ("town_wall", "ruin")
 
 WORD_LISTS = {
     "forest": ("forest", "woods?", "woodland", "trees?", "thicket", "undergrowth", "canopy"),
@@ -110,13 +106,9 @@ WORD_LISTS = {
 WORDS = {name: re.compile(r"\b(%s)\b" % "|".join(names)) for name, names in WORD_LISTS.items()}
 MASS_COLUMNS = ["x", "y", "z", "kind", "distance", "keep", "region", "body"]
 DIRECTION_WORDS = {"north": ("north", "northern"), "south": ("south", "southern"), "east": ("east", "eastern"), "west": ("west", "western")}
-# a sentence about every side at once ("huge cliff walls on either side of you", "hills all around"): it is every side's, kept whole for each
 ALL_SIDES = re.compile(r"\b(?:on (?:either|both|all|every) sides?|(?:either|both|all|every) sides? of|all (?:a)?round|on all hands)\b")
 
 
-# =================================================================================================================================
-# World
-# =================================================================================================================================
 def make_world(rooms, filler=None, hand_rooms=(), landmarks=(), indoor=(), land_at=None, regions=None):
     """The inputs of the pass. `rooms`: id -> {"x","y","z","terrain", optional "region","floor","text"}; `filler`: region -> the regions.json `filler`
     block; `hand_rooms`: rooms a hand layer (land_hand ridges, summits, massifs) covers; `landmarks`: [{"id","rooms","kind"}]; `indoor`: rooms under
@@ -157,10 +149,6 @@ def decks_of(rooms):
     return rooms
 
 
-# --- "these two rooms are one over the other" (fact room.stacked): the one rule every pass asks (decks_of(), side_stretches.drawn_together(),
-# side_small.storey_apart(), same_place() and below()). Its levels, each defined once: at one floor (side_stand.FLOOR_AGREE, above()), a way's
-# storey (WAY_APART, way_apart()) and a storey apart (a wall's height of the lower room, storey_apart()); a room's drawn rectangle and the one
-# overlap test (bake/grid.rects_overlap()) are here only.
 def wall_of(room):
     """A room's wall height: DECK_APART at the room's drawn scale (a room drawn smaller than its cell lays its walls at its scale)."""
     return DECK_APART * min(float(room.get("scale") or 1.0), 1.0) - 1e-6
@@ -249,7 +237,7 @@ def plate_half(room):
 
 
 def cell_hash(x, y, k=0):
-    x, y = math.floor(x), math.floor(y)    # a found rect's corner lies inside a cell (the farm court 110450): hashed by its cell
+    x, y = math.floor(x), math.floor(y)
     h = (x * 73856093 ^ y * 19349663 ^ k * 83492791 ^ 0x5F3759DF) & 0xFFFFFFFF
     h ^= h >> 16
     h = (h * 2246822519) & 0xFFFFFFFF
@@ -257,9 +245,6 @@ def cell_hash(x, y, k=0):
     return (h & 0xFFFFFF) / 16777215.0
 
 
-# =================================================================================================================================
-# 1. Chains
-# =================================================================================================================================
 def corners_of(room, side):
     """The lattice corners of a room's side: the cell (x, y) is [x, x+1] x [y, y+1]; a room of a local frame with a `rect` (bake/side_frames.py:
     [west, south, east, north] on the same lattice) has its own rectangle's sides."""
@@ -272,7 +257,7 @@ def corners_of(room, side):
 
 
 OPPOSITE = vocab.opposite(4)
-LINE_BODIES = ("forest", "marsh", "ridge", "escarpment", "hand")     # the land's bodies and the big planted ones (not a built run: a wall, a ruin)
+LINE_BODIES = ("forest", "marsh", "ridge", "escarpment", "hand")
 
 
 def on_line(room, e):
@@ -308,11 +293,8 @@ def stretch_of(rooms, e):
         return p, q
     r, t = corners_of(b, db)
     r, t = min(r, t), max(r, t)
-    k = 1 if da in ("north", "south") else 0          # the coordinate fixed along the side
+    k = 1 if da in ("north", "south") else 0
     if abs(p[k] - r[k]) > 1e-6:
-        # FEAT.210 (S3.4 Q7): the two sides stand apart, a room drawn smaller than its cell inside its cell: its own side, the strip between open.
-        # Both drawn smaller: the smaller one's, drawn inside the other's rectangle (FIX.663: Rushey 3176's whole south line carried the River
-        # Inn's miniature wall at the inn's scale, across 3176's way, where the inn's own front at 18106's north line is the way's)
         return (r, t) if b.get("scale", 1.0) < a.get("scale", 1.0) else (p, q)
     lo, hi = max(p[1 - k], r[1 - k]), min(q[1 - k], t[1 - k])
     if hi - lo <= 1e-6 or (lo <= p[1 - k] + 1e-6 and hi >= q[1 - k] - 1e-6):
@@ -328,7 +310,7 @@ def segments(world, edges):
     for e in edges:
         if e.get("kind") != "closed" or e.get("dir_a") not in SIDES:
             continue
-        a, b = e["a"], drawn_sides.across(e)        # (a one-faced side a drawn room touches is joined to it, EdgeWay.beside)
+        a, b = e["a"], drawn_sides.across(e)
         if a not in rooms or (b and b not in rooms):
             continue
         p, q = stretch_of(rooms, e)
@@ -371,9 +353,6 @@ def fronts(chain):
     return ids
 
 
-# =================================================================================================================================
-# 2. Shapes
-# =================================================================================================================================
 def shape_of(chain):
     """short (under MIN_ROOMS front rooms), straight (5 or more collinear, one line), line (a shorter straight run), L (two straight runs),
     stepped (-|_|-: three or more runs alternating the two axes), pocket (the chain closes three sides round rooms: runs on three directions)."""
@@ -436,7 +415,6 @@ def corridors_of(chains):
         for cj, ax2, line2, side2, z2, lo2, hi2 in runs[i + 1:]:
             if ci == cj or ax != ax2 or z != z2 or side2 != opposite[side]:
                 continue
-            # facing each other: the one facing the other's way stands on the lower line toward it
             toward = SIDES[side][1 if ax == "h" else 0]
             apart = (line2 - line) * toward
             if 1 <= apart <= 3 and min(hi, hi2) - max(lo, lo2) >= 3:
@@ -444,9 +422,6 @@ def corridors_of(chains):
     return pairs
 
 
-# =================================================================================================================================
-# 3. The read behind
-# =================================================================================================================================
 def depth_free(world, room, side, most=REACH_MOST):
     """How many cells of empty land lie across `side` of `room` before a room, water or road, at most `most`; and what stopped it."""
     dx, dy = SIDES[side]
@@ -483,7 +458,6 @@ def drop_of(world, s):
     return abs(float(ra["floor"]) - float(rb["floor"]))
 
 
-# a sentence's clauses: split at ';', ', and', ', but' and 'while' (as tools/readings_sides.py reads a side's gate)
 CLAUSE_SPLIT = re.compile(r";|,\s*(?:and|but|while)\b|\swhile\s")
 
 
@@ -530,7 +504,6 @@ def read_behind(world, chain):
             free += 1
         if wet_or_road_near(world, ra, s["side"]):
             near_way += 1
-        # a water or road room right across (the band stops on it) is water or road behind
         dx, dy = SIDES[s["side"]]
         for rid in world["at_cell"].get((ra["x"] + dx * (d + 1), ra["y"] + dy * (d + 1)), ()):
             t = rooms[rid].get("terrain")
@@ -591,9 +564,6 @@ def seeds_near(world, chain, cells=3):
     return n
 
 
-# =================================================================================================================================
-# 4-5. Choose and fit
-# =================================================================================================================================
 def wood_near(world, chain, cells=WOOD_NEAR):
     """Forest and brush rooms of any region within `cells` of the chain's front rooms (same storey), not on the chain's own far side count too."""
     rooms = world["rooms"]
@@ -640,8 +610,6 @@ def landmark_halo(world):
     return halo
 
 
-# A ravine-worded chain is no coarse body: canyons, gorges and ravines are land_compile's canyon bodies (FEAT.227, tools/land_trench.py;
-# bake/land/landform_field.py sinks their floors). The coarse ravine (parked 2026-11-04, water-blind) is deleted.
 RAVINE_PARKED = "a canyon body's (FEAT.227)"
 
 
@@ -659,13 +627,10 @@ def chooser(world, chain, behind, shape):
     fronts, states = fronts_a(chain), world.get("desolation")
     if WORDS["wall"].search(words) and any(desolation.ruined(states, r) for r in fronts) \
             and sum(desolation.desolated(states, r) for r in fronts) * 2 >= len(fronts):
-        # a wall named along a chain whose rooms are by half or more left to the land or worse and one of them a ruin (FEAT.318): the ancient
-        # walls by the Road to Fornost (116926 "an ancient wall", 116932 "ancient rubble and low, weathered stone walls", both overgrown by
-        # their readings, beside 116800's "grim ruin") stand as a ruin course; a ruined room alone among kept ones does not make one
         return "ruin", "the desolation record calls the fronts' rooms overgrown or worse, one of them ruined (FEAT.318), and the words name a wall"
     free = behind["free_share"] >= 0.5
     if WORDS["cliff"].search(words) and not WORDS["ravine"].search(words) and (behind["reach"] >= 1 or behind["mapped"] > 0):
-        return "escarpment", "cliff words"         # the side's own words name a cliff: it wins over the trees above it (Nan Duin 297)
+        return "escarpment", "cliff words"
     forest_signal = (share(FOREST_TERRAINS) >= FOREST_SHARE or WORDS["forest"].search(words) or behind["near_seeds"] > 0
                      or "woodland" in behind.get("biome", "") or "forest" in behind.get("biome", ""))
     if free and forest_signal and behind["reach"] >= 1:
@@ -681,7 +646,6 @@ def chooser(world, chain, behind, shape):
     if share(HILL_TERRAINS) >= HILL_SHARE or WORDS["hills"].search(words) or behind["relief"] == "rising":
         if behind["reach"] >= 1 or behind["mapped"] > 0:
             return "ridge", "hills or mountains, the relief behind rising or flat"
-    # a long closed front on open land (the edge of the mapped area): a big body reads, a line of boulders does not
     if free and behind["reach"] >= 1 and behind.get("long"):
         if behind.get("near_wood", 0) > 0:
             return "forest", "a long open front with a wood near: a forest line"
@@ -711,7 +675,6 @@ def footprint(world, s, behind):
     return [(ra["x"] + dx * k, ra["y"] + dy * k) for k in range(0, max(1, behind["reach"]) + 1)]
 
 
-
 def both_say_hedge(rooms, a, b, side, kinds=("", "")):
     """Whether BOTH faces (rooms `a` and `b`, `a` on compass `side`) of a side say hedge: each by the words about its own side of it or by its
     closure kind (`kinds`, the edge bake's reading of the face), and at least one in words (those sentences or its room's name), because a closure
@@ -738,15 +701,13 @@ def fit_edge(world, s, kind, behind, halo):
         if kind not in lm.get("agrees", ()):
             return False, "landmark"
     if kind == "town_wall" and both_name_hedge(world, s):
-        return False, "both rooms name a hedge"         # the user, 2026-11-11 (Tharbad 11214 west): both rooms say hedge (words or closure), so it is a hedge, not a town wall
+        return False, "both rooms name a hedge"
     if kind in RECORD_BODIES or kind == "hand":
         return True, ""
     if kind in LAND_BODIES:
-        # D14 "less near rivers": no land body over a mapped water room, its water apron or its bank band
         if wet_near(world, footprint(world, s, behind)):
             return False, "water bank"
     if s["b"]:
-        # between two mapped rooms (D15 + the user's 3D remark)
         if kind in MASS_BODIES:
             return False, "no empty land between mapped rooms"
         if drop_of(world, s) >= DROP_CLOSES:
@@ -817,9 +778,6 @@ def plan(world, edges):
             "kinds": Counter(r["kind"] for r in rows)}
 
 
-# =================================================================================================================================
-# Land bodies as the surface solve's constraints
-# =================================================================================================================================
 def rise_at(h0, h1, t, factor=1.0):
     """The rise of a crest above the local floor at position `t` rooms along a run: wanders smoothly between hashed knots every WANDER_KNOT rooms,
     RAISE[0]..RAISE[1] (times `factor`), never above RAISE[1]."""
@@ -848,7 +806,7 @@ def clamp_wander(off, length):
     return max(least - length, min(WANDER_ACROSS, max(-WANDER_ACROSS, off)))
 
 
-_NEAR = {}            # id(rooms dict) -> (the dict, its size, {(z, cell x, cell y): [(order, id)]}): rooms_near()'s index
+_NEAR = {}
 
 
 def rooms_near(world, me, reach):
@@ -885,7 +843,7 @@ def clear_of(world, rid, cells, skirt=SKIRT, own=()):
         dx, dy = o["x"] - me["x"], o["y"] - me["y"]
         if o["z"] != me["z"] or max(abs(dx), abs(dy)) > reach:
             continue
-        half = 0.5 + (skirt if oid in own else SKIRT)      # the body's own front rooms keep `skirt` (TOE_SKIRT: none), any other room the full one
+        half = 0.5 + (skirt if oid in own else SKIRT)
         avoid.append((dx - half, dy - half, dx + half, dy + half))
         if o.get("floor") is not None:
             caps.append((dx, dy, round(float(o["floor"]), 2)))
@@ -908,7 +866,7 @@ def land_records(world, kind, cid, served, behind):
     the absolute top. An escarpment is a steeper, higher one (`grade` 1.0: a face). A run's rooms are the run's front rooms (a mapped room across is not a start)."""
     rooms = world["rooms"]
     out = []
-    fronts = {s["a"] for s in served}       # the chain's own front rooms (a corner's neighbour on the next run too): the toe on their sides' line
+    fronts = {s["a"] for s in served}
     for k, run in enumerate(runs_of(served)):
         rids = sorted({s["a"] for s in run})
         floors = [float(rooms[r]["floor"]) for r in rids if rooms[r].get("floor") is not None]
@@ -921,12 +879,11 @@ def land_records(world, kind, cid, served, behind):
         pos_a = {}
         for i, sg in enumerate(run):
             pos_a.setdefault(sg["a"], i)
-        # the crest follows the run: each room's own floor plus a rise that wanders along the run (never one flat value)
         p0, p1 = run[0]["p"]
         pos = pos_a
         factor = 0.4 if mapped and kind == "ridge" else 1.0
         edge = kind == "escarpment" and behind.get("edge") and not mapped
-        border = kind == "ridge" and behind.get("edge") and not mapped      # the zone's border hill: raised, rising from the side
+        border = kind == "ridge" and behind.get("edge") and not mapped
         if kind == "escarpment":
             factor = 0.5 + 0.5 * h
             rec["grade"] = 1.0
@@ -944,10 +901,8 @@ def land_records(world, kind, cid, served, behind):
         if kind == "ridge" and not mapped:
             rec["proms"] = {rid: PROMINENCE for rid in rids}
         rec["crest"] = max(crests.values())
-        # a strip never runs on over a mapped room: each room's strip is as long as the free land across ITS side (the chain's reach is the median)
         if not mapped:
             rec["lengths"] = {rid: float(min(rec["cells"], max(1, depth_free(world, rooms[rid], run[0]["side"])[0]))) for rid in rids}
-        # the line wanders across the side by a smooth offset, 0 at the run's ends (surface_features.ridge_areas() moves the strip's end by it)
         length = rec["cells"] * 16.0
         rec["wander"] = {rid: round(clamp_wander(wander_at(run[0]["p"][0], run[0]["p"][1], pos_a[rid], len(run)), length), 2) for rid in rids}
         rec["avoid"], rec["caps"] = {}, {}
@@ -957,9 +912,6 @@ def land_records(world, kind, cid, served, behind):
     return out
 
 
-# =================================================================================================================================
-# Masses (ForestBand's rule moved to the bake, D16)
-# =================================================================================================================================
 def band_cells(world):
     """ForestBand.light_all(): every seed room (forest and brush of a region with a `filler` block, not indoors) raises a band of cells round it,
     within the block's `band`, on open cells, when the vote holds (no voting room strictly nearer than the seed). {cell: [d, region, z, seed]}."""
@@ -1031,9 +983,6 @@ def merge_masses(band, chain_cells):
     return rows
 
 
-# =================================================================================================================================
-# Outputs
-# =================================================================================================================================
 def apply_marks(edges, result):
     """`coarse` on every edge a body closes (its body id); `coarse_why` on an edge handed to the fine pass. Returns the number marked."""
     n = 0
@@ -1110,9 +1059,6 @@ def report_text(result, edges=None):
     return "\n".join(lines) + "\n"
 
 
-# =================================================================================================================================
-# The bake's reader (real inputs)
-# =================================================================================================================================
 def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
     """The world of the pass from the bake's own files: the MMapper map (cells, terrain, text), `floors` (room id -> floor, and so which rooms
     stand on the world's land: bake/inputs/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
@@ -1121,7 +1067,7 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
     from bake.shared import mapxml
     from bake.inputs import room_reading as rr
     from bake.inputs import sky as room_sky
-    skies = room_sky.stamp(rr.load(map_path))       # each room's sky (bake/inputs/sky.py), as the rooms below carry it
+    skies = room_sky.stamp(rr.load(map_path))
     floors = {str(rid): float(f) for rid, f in floors.items()}
     with open(os.path.join(overlays_dir, "regions.json"), encoding="utf-8") as handle:
         regions = json.load(handle)
@@ -1133,7 +1079,7 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
         if m.id in floors:
             rooms[m.id] = {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "region": area_region.get(m.area, ""),
                            "floor": floors[m.id], "text": m.desc, "sky": room_sky.of_room(skies.get(int(m.id), {})),
-                           "deathtrap": "DEATHTRAP" in m.loadflags}      # never drawn (MapLayout.deathtrap()): no floor under it (side_frames.flat_ground())
+                           "deathtrap": "DEATHTRAP" in m.loadflags}
     for rid, row in (drawn or {}).items():
         if rid in rooms:
             drawn_at(rooms[rid], row)
@@ -1149,16 +1095,14 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
                  for lm in hand_layers.read("landmarks").get("landmarks") or []]
     world = make_world(rooms, filler=filler, hand_rooms=hand, landmarks=landmarks, regions=biomes)
     world["desolation"] = desolation.states(desolation.record(map_path)[0])
-    # hill land: the members of land_compile's hill objects (bake/land/landform_field.py; the bake compiles them into its folder `land_dir`)
     world["hill"] = landform_field.hill_rooms(landform_field.load(land_dir or landform_field.WORLD)) & set(rooms)
-    # the marshes (bake/water/marsh.py marsh_rooms(), the one marsh rule): reeds and pools close their sides, not rock (FIX.547)
     from bake.water import marsh
     world["marsh"] = marsh.marsh_rooms({rid: {"terrain": r["terrain"], "name": r["name"], "desc": r.get("text") or "", "x": r["x"], "y": r["y"],
                                               "z": r["z"]} for rid, r in rooms.items()}) & set(rooms)
     return world
 
 
-FULL = 0.999                # a rectangle this wide and deep is a cell's full size (bake/side_frames.py FULL)
+FULL = 0.999
 
 
 def drawn_at(room, row):
@@ -1195,7 +1139,7 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir):
     world = load_world(map_path, floors, overlays_dir, land_dir=out_dir)
     table = read_edges(edges_path)
     from bake.sockets import gem_fronts
-    gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))      # MAPEDIT.1089: a way into a gem-fronted space keeps no doorway or portal piece
+    gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
     apply_marks(table["edges"], result)
     unmark_off_land(table["edges"], set(land_floors(floors, table.get("frames"))))
@@ -1213,7 +1157,7 @@ def write_marked(table, path):
     if os.path.islink(path):
         os.unlink(path)
     temporary = path + ".part"
-    with open(temporary, "wb") as raw, gzip.GzipFile(filename=path, mode="wb", fileobj=raw, mtime=0) as handle:   # the header names `path`
+    with open(temporary, "wb") as raw, gzip.GzipFile(filename=path, mode="wb", fileobj=raw, mtime=0) as handle:
         handle.write(json.dumps(table, separators=(",", ":"), sort_keys=True).encode("utf-8"))
     os.replace(temporary, path)
 

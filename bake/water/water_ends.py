@@ -6,10 +6,7 @@ import numpy as np
 from bake.land.water_rules import BRIDGE_GAP
 from bake.water.rect_faces import faces_across
 
-## A hand course (rivers_hand.json) leaves a room's side when its end lies this far (cells) off the side's line, inside the side's span.
 COURSE_LEAVES = 0.75
-## R6 leaves this much (cells) of a closed side's strip out at a corner an open river end joins: there the river's own channel and its bank
-## (the course's cut) turn away through the end, and the closed bank, full up to the corner, is not the land a player stands on beside the water.
 OPEN_CLEAR = 0.25
 
 
@@ -42,8 +39,6 @@ def open_river_end(rid, side, water, ends):
     if r.get("terrain") in ends.get("enclosed", ()) or r.get("natural"):
         return False
     rect = tuple(r["rect"])
-    # (a course leaving through the side first: it is rare, and the room across test runs over every room's rect; both are pure tests,
-    # so the order changes nothing but the time: bake-speed 4c, 39 M rect tests a stage before)
     if not _course_leaves(rect, side, ends["hand"]):
         return False
     return not any(faces_across(rect, side, o, BRIDGE_GAP) for o in ends.get("rects", ()))
@@ -55,7 +50,7 @@ def _course_leaves(rect, side, hand):
     for path in hand:
         for x, y in (path[0], path[-1]):
             dx, dy = (x - w - ww / 2) / (ww / 2), (y - s - hh / 2) / (hh / 2)
-            if (side in ("west", "east")) != (abs(dx) >= abs(dy)):      # the end lies out of the side it is nearest to in the room's own measure
+            if (side in ("west", "east")) != (abs(dx) >= abs(dy)):
                 continue
             if side in ("west", "east"):
                 edge = w if side == "west" else w + ww
@@ -89,7 +84,7 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
     out = {"bank": [], "letter": [], "listed": []}
     rooms = heights.get("rooms") or {}
     open_at = {}
-    for rid, side, perp in doc.get("open_corners") or []:       # (the corners an open river end joins: water_ends.OPEN_CLEAR)
+    for rid, side, perp in doc.get("open_corners") or []:
         open_at.setdefault((str(rid), side), set()).add(perp)
     for rid, side in listed_sides(doc):
         plate, hroom, reach = plates.get(rid), rooms.get(rid), (doc.get("rooms") or {}).get(rid)
@@ -99,7 +94,6 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
         j0, j1, i0, i1 = _points_of(_rect(plate), box, land.shape)
         if j0 >= j1 or i0 >= i1:
             continue
-        # the strip of points across the side: one point beyond the rect's edge
         if side == "north" and j0 > 0:
             strip = land[j0 - 1, i0:i1]
         elif side == "south" and j1 < land.shape[0]:

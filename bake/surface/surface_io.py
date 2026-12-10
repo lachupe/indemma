@@ -27,8 +27,6 @@ from bake.shared.surface_recipe import CARVED_ROCK
 from bake.shared.world_io import WorldFolder, as_folder
 
 
-
-
 def water_bodies(rooms, natural):
     """{room id: its water body} of every room of water (its terrain, a natural place's, in WATER_TERRAINS): the rooms of water its exits join,
     either way and any way (up and down too), are one body, named by its least id. Water runs from reach to reach as one sloping sheet only
@@ -46,7 +44,7 @@ def water_bodies(rooms, natural):
     return {i: union.find(i) for i in wet}
 
 
-UP_WAY = socket_bed.UP_WAY   # units: a way up from a room of the world stands this over it (planes_faces.STEP_DEFAULT)
+UP_WAY = socket_bed.UP_WAY
 
 
 def land_rooms_of(specs, realised, given, rooms=None):
@@ -64,10 +62,6 @@ def land_rooms_of(specs, realised, given, rooms=None):
         groups.setdefault(e["space"], []).append(i)
     for members in groups.values():
         climb_lifts(out, members, realised, rooms or {})
-        # the ways in from the world's rooms place the group: a walked way meets the room it walks to at its floor, a way up stands STEP over it
-        # (one rule with the sockets' beds: bake/sockets/socket_bed.py); a group of one room of a whole cell, a place the land already is, keeps its own
-        # land: its neighbours' floors are no better prior for it than the coarse land under its rect, and a mountain room placed by them moved
-        # a massif's floors, FEAT.118 P2
         ways = socket_bed.ways_in(members, rooms or {}, spec_f, inside=out, lift={i: out[i]["lift"] for i in members})
         base = socket_bed.bed_level([w[0] for w in ways], [spec_f[i] - out[i]["lift"] for i in members],
                                     keep_own=len(members) == 1 and out[members[0]]["scale"] >= 1.0)
@@ -93,8 +87,6 @@ def climb_lifts(out, members, realised, rooms):
                 if hi not in members or hi == lo or rooms[hi]["terrain"] in BUILT_TERRAINS \
                         or not sides_touch(tuple(realised[lo][:4]), tuple(realised[hi][:4])):
                     continue
-                # only a step the words name in the land (a cliff, a ledge, rocks, a hill, a slope): a climb they do not place there is
-                # no face (17175 Lookout, the crown of two burnt trees over 16739: the default step stood the tree's crown on a mound)
                 words = room.get("desc", "") + " " + rooms[hi].get("desc", "")
                 if not any(rx.search(words) for rx, _ in steps.STEP_WORDS_NEIGHBOUR):
                     continue
@@ -107,7 +99,7 @@ def climb_lifts(out, members, realised, rooms):
                         out[m]["lift"] += short
 
 
-BUILT_TERRAINS = ("INDOORS", "TUNNEL", "CAVERN", "UNDERWATER", "CITY")     # surface_plates.PLATE_TERRAINS and a town's: a floor of its model
+BUILT_TERRAINS = ("INDOORS", "TUNNEL", "CAVERN", "UNDERWATER", "CITY")
 
 
 def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, water, box, texels, fine, detail, extras):
@@ -125,19 +117,16 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
                  "x": room["x"], "y": room["y"], "z": room["z"], "rect": tuple(rect_of(room))}
         if room.get("house_floor"):
             entry.update(terrain=house_pads.land_terrain(i, rooms), house_floor=True)
-        # a marsh's words give its water (bake/water/marsh.py); a built room carved from the rock its rock floor (surface_plates.class_of())
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
         if room.get("deck_front"):
-            entry["deck_front"] = room["deck_front"]      # FIX.807: the client's deck (fine.attach_deck_fronts()); water_verdict.is_deck_room() reads it
+            entry["deck_front"] = room["deck_front"]
         if str(i) in marshy:
-            entry["marsh"] = marshy[str(i)]      # BAKE.5 M1: the one marsh rule (bake/water/marsh.py marshiness()), read by the water and planes stages
+            entry["marsh"] = marshy[str(i)]
         if i in bodies:
             entry["water_body"] = bodies[i]
         mp[i] = entry
     land_rooms = land_rooms_of(specs, realised, extras.pop("land_rooms", None), rooms)
-    # a realised room of water on its space's ground is the water's (fine.water_of_the_land()): not realised to the surface (a blob plate,
-    # in the water bake's reaches, no terrace), and it keeps its own floor in the miniature levels as a land room does (room_planes.solve())
     water_land = water_of_the_land(rooms, realised, (extras.get("levels") or {}).get("rooms") or {})
     return {"box": dict(box), "texels": texels, "coarse": np.asarray(coarse, np.float32), "water": None if water is None else np.asarray(water, np.float32),
             "detail": detail, "specs": [{"id": s["id"], "rect": tuple(s["rect"]), "f": land_rooms[s["id"]]["f"] if s["id"] in land_rooms else s["f"], "words": s["words"]}
@@ -166,7 +155,7 @@ def write_surface(folder, result, box, texels):
     write_deflated(os.path.join(folder, "corridors.bin"), json.dumps(result["corridors"], separators=(",", ":")).encode())
     water = result.get("water")
     if water is not None:
-        water_model.write_runs(WorldFolder(folder), water["runs"], 9)          # (write_deflated()'s level)
+        water_model.write_runs(WorldFolder(folder), water["runs"], 9)
         water_model.write_document(WorldFolder(folder), water["document"], end="\n", separators=(",", ":"))
     ys, xs = np.nonzero(owned)
     area = []
@@ -190,7 +179,6 @@ def surface_entrances(spaces):
     (north/east/south/west/up/down), "display" ("portal", "miniature", "hidden" or "plain"), "icon", "main", "by", "cells" ([x, y]: a portal's
     footprint, the cells its model takes)}, the main one of each space first. None where the client's answer says no entrances (an answer
     made before them): the surface then takes every compass exit off the grid for a portal's door, as it did."""
-    # A space with no way in from the world has none listed; an answer with none at all was made before them.
     if all(space.get("portals") is None for space in spaces.values()):
         return None
     found = []

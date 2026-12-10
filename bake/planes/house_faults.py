@@ -24,12 +24,9 @@ import numpy as np
 from bake.planes import mouth_land as ml
 from bake.shared.grid import east_cells, north_cells
 
-from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-TOUCH = 0.5          # units: boxes that overlap by no more than this only touch (a model's edge on another's rim)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+TOUCH = 0.5
 KINDS = ("core", "no_model", "double")
-# ADR 0216 (the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"): no front is known to stand no
-# model. The seat moves a model it finds no place for (building_fronts.lay(), `moved`); only a hand's `drop` stands none. Any other
-# front with no model fails the release (data/count_bands.json `house_no_model`).
 
 
 def box_frame(row):
@@ -83,7 +80,6 @@ def core_reach(row, letter, plate, core, box):
     under = (out > out0 + 1e-6) & (out < out1 - 1e-6) & (along > a0 + 1e-6) & (along < a1 - 1e-6)
     if not under.any():
         return 0.0
-    # inside: from the core's nearest point to the side line to the box's far edge; beyond (a core past the line: a squeezed room) alike
     return float(max(out[under].max() - out0, 0.0) if row.get("inside") else max(out1 - out[under].min(), 0.0))
 
 
@@ -129,7 +125,7 @@ def faults(buildings, plates, cores, box, spaces=None, pads=(), built=()):
     for name, row in sorted(buildings.items()):
         room, side = name.split(":", 1)
         letter = side[:1]
-        if row.get("no_ground") and not row.get("dropped"):      # a hand's `drop` is the user's own (ADR 0216); nothing else goes
+        if row.get("no_ground") and not row.get("dropped"):
             found["no_model"].append((name, str(row["no_ground"])))
             continue
         plate = plates.get(room)

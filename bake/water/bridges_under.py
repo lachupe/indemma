@@ -14,36 +14,20 @@ import numpy as np
 from bake.shared.common import COMPASS
 from bake.shared.grid import east_cells, north_cells
 
-## The land under a deck's middle stands at least this far under it (units), else the bridge is a dam.
 CLEAR_LEAST = 1.0
-## The middle of the deck read: this share of the cell along its span, round its centre; a cut is CUT_POINTS points of it at least.
 MIDDLE = 0.5
 CUT_POINTS = 2
-## surface.json's floors are rounded to 4 decimals (planes_faces: round(f, 4)): a reading of a deck's `f` is within this of the bake's.
 F_ROUND = 1e-4
-## A room of water this far (cells) off the deck's side lies beside it (water_bake.BRIDGE_GAP).
 BESIDE_GAP = 0.5
 
 
-## The bridges whose words give nothing to span on the grid (FIX.271, the trial of 2026-10-25): the verify note names them with why.
 NO_READING = {
     "11603": "The North-South Road: a causeway over the low muddy land, no water or cut in the words, the land under it the flats",
     "21924": "On a Rope Bridge: ropes between two flets in the mallorn branches, the ground far below the trees",
     "119249": "Natural Bridge to Nowhere: a rock jutting out of the mountainside into nothing, no far bank",
-    # (120627 Old Thickets was here, "no bridge in its words": its words are "a small walkway emerges, crossing over a gushing stream", a
-    # brook under it no room of the grid holds, which canyon_gorge.river_words() puts there: FIX.293)
 }
 
 
-## The land under a deck never shares its plane (FIX.293, the user at 13847 Small Stone Bridge over the Brook, 2026-10-25: "Bridges like
-## 13847 flaking, because they touch the ground texture"): the dry land of a bridge's cell stands at least DECK_CLEAR under the deck's top
-## (the deck's top is the room's floor, heights.json `fixed`; its planks are ObjectBridges.DECK_THICKNESS deep, a rope deck's 0.1, so the
-## land is under them). The banks at its ends hold the deck's height, and so did the land of its cell at the abutments and over a cut's
-## rims: the release bake of 2026-10-25 had land within 0.06 of the deck's top in 67 of its 68 bridges' cells. The land a little over the
-## deck (up to ABOVE_MOST) is let down too, else it shows through the planks; land higher (a deck inside a hill, no gorge cut for it) is
-## not dug out into a box, it is listed by the check for the gorge rules.
-## (DECK_CLEAR is water_verdict's, the one constant: the client's slab and a margin; at the walked ends the land ramps up to the deck's top
-## over DECK_END units, a ramp the abutment hides, never a step.)
 from bake.water.water_verdict import DECK_CLEAR, DECK_END, _ramp  # noqa: E402
 ABOVE_MOST = 1.0
 
@@ -105,8 +89,6 @@ def clear_under_decks(fine, wet, box, plates, per_cell=8, doors=()):
         if wet is not None:
             near &= ~wet[j0:j1, i0:i1]
         if near.any():
-            # down to the envelope: DECK_CLEAR under the top (`low`) in the cell, the ramp on its rim (the land there met the deck at its
-            # top, which the envelope no longer allows: FIX.525; let down to `low` it would be a ditch round the cell)
             sub[near] = _f16_under(cap)[near]
             out[bid] = int(near.sum())
         rested = rest_ends(fine, wet, j0, j1, i0, i1, top, low, per_cell, box, doors, b.get("along"))
@@ -155,21 +137,8 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
     return out
 
 
-## A deck rests on its banks: on a side of its cell whose land just outside meets the deck (within END_MEET of its top), the dry land of
-## the cell within DECK_REST units of that side, lower than the deck, rises to the ramp (DECK_CLEAR under it, up to WALK_CLEAR under the deck's top at the side, water_verdict._ramp()). The deck spans the whole cell, and
-## where the cut under it is narrower than the cell (115363 Stone Bridge over the canyon of 115360, once the doors' works were kept to
-## its mouth) its ends stood over the falling land of the cut's sides: "the bridge is still floating" (the user, the trial landing).
-## Never on a portal's door's threshold (doors.threshold(), its whole reach with the fade): the rooms under a deck fill its cell, and the
-## canyon floor's doors (115326's west, the Narrow Passage; 17694's north) stand on its sides (verify's thresholds, the trial landing's
-## releases 4 and 5: a ring of 4 units round the door's point left the threshold's ends and its fade).
-## Only under the deck: the rest is the middle half of a side (the deck's width, WayShape.DECK_WIDTH 7 of the cell's 16), and only on the
-## deck's own ends (its plate's `along`: "x" rests west and east, "y" north and south; none known, every side's middle). Rested across
-## the whole side, the land beside the deck's ends stood at its top past the parapet as flat shelves over the fall beside it: A Creaking
-## Bridge 8537 over its gorge (MAPEDIT.1305, the user 2026-11-28: "a flat light-grey slab sticks out at the bridge's west end"), the
-## complaint the abutments had once (BridgeAbutment.REACH: "pale blocks beside the Bridge over the Bruinen").
 DECK_REST = 4.0
 END_MEET = 1.0
-## The sides a deck's ends rest on, by its plate's `along`.
 REST_SIDES = {"x": ("west", "east"), "y": ("north", "south")}
 
 
@@ -189,13 +158,10 @@ def rest_ends(fine, wet, j0, j1, i0, i1, top, low, per_cell, box=None, doors=(),
         ys = north_cells(box, np.arange(j0, j1), per_cell)
         for d in doors:
             near_door |= threshold(d, xs, ys)[0] > 0.0
-    # (the strip inside the side, the points just outside it, along the side's middle half; and each strip point's distance in points from
-    # the side, which ramps the land from the deck's top at the side to DECK_CLEAR under it DECK_END units in)
     def dist(shape, axis, reverse):
         k = np.arange(shape[axis], dtype=np.float64)
         k = k[::-1] if reverse else k
         return np.broadcast_to(k[:, None] if axis == 0 else k[None, :], shape)
-    # (the strip inside the side under the deck: the side's middle half, as the land outside is read)
     sides = [("west", (slice(j0 + quarter_h, j1 - quarter_h), slice(i0, i0 + reach)), (slice(j0 + quarter_h, j1 - quarter_h), slice(max(i0 - 1, 0), i0)), (1, False)),
              ("east", (slice(j0 + quarter_h, j1 - quarter_h), slice(i1 - reach, i1)), (slice(j0 + quarter_h, j1 - quarter_h), slice(i1, min(i1 + 1, columns))), (1, True)),
              ("north", (slice(j0, j0 + reach), slice(i0 + quarter_w, i1 - quarter_w)), (slice(max(j0 - 1, 0), j0), slice(i0 + quarter_w, i1 - quarter_w)), (0, False)),
@@ -265,7 +231,6 @@ def under_decks(fine, wet, box, plates, cut_bridges, per_cell=8):
             continue
         cx, cy = b["c"]
         deck = (cx - 0.5, cy - 0.5, 1.0, 1.0)
-        # the deck's middle along its span (a cut runs across it, so a narrow one is a few points of the line), three points wide
         along_x = b.get("along", "x") == "x"
         ci = (cx - box["west"] + 0.5) * per_cell - 0.5
         cj = (box["north"] + 0.5 - cy) * per_cell - 0.5
@@ -277,7 +242,6 @@ def under_decks(fine, wet, box, plates, cut_bridges, per_cell=8):
         i0, i1, j0, j1 = max(i0, 0), min(i1, columns), max(j0, 0), min(j1, rows)
         if i0 >= i1 or j0 >= j1:
             continue
-        # (surface.json keeps `f` to 4 decimals: the land let down under the deck's whole top reads up to F_ROUND over the rounded one, 13669)
         low = fine[j0:j1, i0:i1].astype(np.float64) <= float(b["f"]) - CLEAR_LEAST + F_ROUND
         if wet is not None and wet[j0:j1, i0:i1].any():
             found[bid] = "water"
@@ -290,22 +254,7 @@ def under_decks(fine, wet, box, plates, cut_bridges, per_cell=8):
     return found, covered, others
 
 
-## The rooms under a deck walk through its cell (the user, 2026-11-12, at 95760 Under the Causeway: "earth pieces need to provide a way
-## UNDER the bridge"; the under-bridge room must be fully walkable). A room lies under a deck when its plate's middle is in the deck's cell
-## and its floor stands CLEAR_LEAST or more under the deck's underside (95762, 95761, 95760 and 99350 under the Great Causeway's four decks
-## 12139, 12138, 12133 and 12132, floor -2.0 under decks at 3.0). The planes stage holds a deck's cell at its plane, clear_under_decks()
-## keeps its rim at the deck's top and rest_ends() raises the strips at its ends: where two decks meet, or a deck meets nothing, that left
-## a bank of earth at the deck's height (2.4 to 3.0, four points wide) across the room's ways under it. Exits decide passage: on a side the
-## under room has an exit to a room that is under the deck too (a room under the next deck, a room of water: floor under the deck's
-## underside), the land of the cell standing at the deck's height is let down to the room's floor; a side with no such exit keeps its bank
-## (12139's west end on the road 12140; 12132's south end on 12131; 99350's east way, up to the forest at 3.1). A deck's own ends (the
-## sides it has exits on) open only onto another deck: elsewhere the deck rests there on its bank (rest_ends(), 115363 over the canyon
-## room 115326, whose west way to the Narrow Passage runs under that end). A room under a deck with no way out across a side (8207 Ledge,
-## up and down only) is left. Only land at the deck's height is touched (DECK_CLEAR under its top to ABOVE_MOST over it): a canyon's walls
-## under a deck stand lower and are left.
-## The band of a closed side, in units from it.
 UNDER_BAND = DECK_REST
-## Land this little over the floor of the rooms under a deck is their ground already (float16 steps at the floor's height).
 FLAT_ABOVE = 0.05
 
 
@@ -366,9 +315,6 @@ def open_under_decks(fine, wet, box, plates, floors, exits, per_cell=8, doors=()
                 walked.discard(way)
         if not walked:
             continue
-        # A side keeps its bank only where something meets it there: the deck's own end, or a way of a room under it up onto the land
-        # beside (99350's east way to the Oak Grove). A side neither crosses is the flats' (FEAT.120: the mounds and ridges the planes left
-        # between the column pairs, at any height between the floor and the deck, stood in the way under the Great Causeway).
         met = {way for way, _t in exits.get(bid) or ()}
         for rid, _f in under:
             met |= {way for way, targets in exits.get(rid) or () if any(t in floors and float(floors[t]) >= low for t in targets)}
@@ -376,7 +322,6 @@ def open_under_decks(fine, wet, box, plates, floors, exits, per_cell=8, doors=()
         for way, mask in closed.items():
             if way not in walked and way in met:
                 keep |= mask
-        # All the dry land over the floor, not only what stands at the deck's height: the ground under a deck is its rooms' ground.
         at_deck = (h > floor + FLAT_ABOVE) & (h <= top + ABOVE_MOST) & ~keep
         if at_deck.any():
             sub[at_deck] = np.float16(floor)

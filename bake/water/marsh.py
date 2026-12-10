@@ -21,7 +21,6 @@ import numpy as np
 from bake.shared import paths as store_paths, vocab, words
 from bake.shared.noise import smoothstep, value_noise
 
-# The readings, the first that matches wins: (name, share, the words).
 READINGS = (
     ("none", 0.04, re.compile(r"\bno (?:clear |open |standing |real )?water\b|\bdry (?:ground|land|footing)\b", re.I)),
     ("little", 0.12, re.compile(r"\b(?:very |but )?(?:little|hardly any|scarcely any|not much) (?:open |clear |standing |real )?water\b", re.I)),
@@ -31,32 +30,22 @@ READINGS = (
                                r"\b(?:stagnant|standing|black|brackish|still) water\b|\bmere\b", re.I)),
     ("mudholes", 0.14, re.compile(r"\bmud[- ]?holes?\b|\bpuddles?\b|\bsink ?holes?\b", re.I)),
 )
-NONE_WITH_HOLES = 0.12     # "no clear water ... only the occasional mudhole": a few holes, more than none
-DEFAULT = ("marsh", 0.35)  # a marsh whose words say nothing of its water
-OFFSETS = ((0, 1), (1, 0), (0, -1), (-1, 0))   # Grid.OFFSETS: north, east, south, west
-MARSH_GROUND = 0.12        # units the wet ground stands over the marsh's water
-STAND_EASE = 4.0           # points past a marsh room's stand (the planes stage's STAND_DISC round its plate's middle) over which the
-                           # ground comes up to MARSH_GROUND: at the stand it lies at the water's level, the room's floor, so the room
-                           # reads its drawn floor on the grid (height_invariants_smoke: 212 rooms 0.13 off in the release of 10-23)
-REACH = 5                  # points past a marsh room's rect its ground still takes: the gaps between the rects and the channels laid
-                           # along the exits between them (left full water, they drew the room grid as straight strips)
-BLEND = 3.0                # points (FINE 8 a unit): how far a room's share reaches over its neighbours' (share_field())
+NONE_WITH_HOLES = 0.12
+DEFAULT = ("marsh", 0.35)
+OFFSETS = ((0, 1), (1, 0), (0, -1), (-1, 0))
+MARSH_GROUND = 0.12
+STAND_EASE = 4.0
+REACH = 5
+BLEND = 3.0
 
 
-MARSH_SHARE = 0.75         # the share of a reach's rooms that are a marsh's for it to be a marsh's water (a muddy pool among them)
-MARSH_FROM = 0.5           # a room whose marshiness() is this or more is a marsh's (the words say marsh, or marsh and stream both, or the
-                           # shallows crowd round it)
-# The room's own words (words.MARSH_ROOM) against the stream's and the pond's (data/vocab/room_words.json, which the client's pool_shape()
-# reads too): the one rule of a SHALLOW room's marsh, moved here from the client (BAKE.5 M1); the bake writes it per room (heights.json
-# `marshiness`) and the client reads that.
+MARSH_SHARE = 0.75
+MARSH_FROM = 0.5
 _WATER_WORDS = {}
-# The names of the tokens of the client's built-name list (place_floor.BUILT_NAME) that name no roofed or built place: an open piece of
-# ground, a tree, a hole in the ground, a way, a fold or a pen. What is left of the list is a house, a pier, a quay ...: built.
 _NOT_BUILT = {"grounds", "descents?", "holes?", "openings?", "trees?", "trunks?", "branches", "inside", "steps", "stairs?", "ferry", "ferries",
               "boats?", "ships?", "rafts?", "well", "ruins?", "ruined", "square", "court", "vault", "throne", "study", "bath", "baths",
               "terraces?", "posts?", "outlook", "roofless", "folds?", "sheepfolds?", "pens?", "floors?", "cells?", "stores?", "market",
               "street", "lane", "alley", "gardens?", "farms?", "shelters?", "gates?"}
-# The caves of the client's rock names (local_space_root.ROCK_NAME) and a culvert: a roof of rock or stone over the water.
 _ROOFED = ("caves?", "caverns?", "tunnels?", "grottos?", "grottoes", "mines?", "catacombs?")
 _BUILT = []
 
@@ -95,7 +84,6 @@ def marshiness(rooms):
         name = (room.get("name") or "").lower()
         desc = (room.get("desc") or "").lower()
         value = None
-        # open water: a lake in the name, or in the words of a room with no marsh word of its own (a marsh on an old lake's floor is a marsh)
         wet = words.MARSH_ROOM.search(name) or words.MARSH_ROOM.search(desc)
         if (built.search(name) or words.SHORE.search(name + " " + desc) or words.OPEN_WATER.search(name)
                 or (words.OPEN_WATER.search(desc) and not wet)):
@@ -119,7 +107,6 @@ def marshiness(rooms):
     return dict(sorted(out.items(), key=lambda kv: int(kv[0])))
 
 
-# The open land a marsh may lie on besides SHALLOW (FIX.547): a field, a wood, scrub or hill land named for a marsh (Soggy Plains, Swampy Bushes).
 MARSH_LAND_TERRAINS = ("FIELD", "FOREST", "BRUSH", "HILLS")
 
 
@@ -227,9 +214,9 @@ def reach(I, J, rects, others):
     return m
 
 
-POND_NAME = re.compile(r"\b(ponds?|pools?|lakes?|meres?|tarns?|sink ?holes?|mud ?holes?)\b", re.I)   # a pond's, not a stream's
-POND_EDGE = 0.8            # a pond's shore in a marsh: how far out of its middle (1 its rect's side) the water reaches, on the average
-POND_WANDER = 0.35         # how far the shore wanders in or out of POND_EDGE
+POND_NAME = re.compile(r"\b(ponds?|pools?|lakes?|meres?|tarns?|sink ?holes?|mud ?holes?)\b", re.I)
+POND_EDGE = 0.8
+POND_WANDER = 0.35
 
 
 def pond_dry(I, J, rect):
@@ -358,9 +345,7 @@ def guard(wet, kw, levw, Iw, Jw, ids, rects, marsh_dry, held, rooms, reach_of, l
     return int(added.sum())
 
 
-## How near its level a wet point of a marsh room's rect stands to be the room's own water (planes_guard()).
 OWN_LEVEL = 0.05
-## The share of its noise's pools under which a marsh room's own water is topped up to them (planes_guard()).
 TOP_UP = 0.5
 
 
@@ -383,15 +368,9 @@ def planes_guard(wet, lev, out, I, J, rects, others, levels_at, bed):
         rect = (I >= i0) & (I < i1) & (J >= j0) & (J < j1)
         if not rect.any():
             continue
-        if len(row) < 6:                 # the room's own level (planes_faces: its plane); never another room's (a disc's, a neighbour's)
+        if len(row) < 6:
             continue
         level = float(row[5])
-        # (the room has its own water where a wet point of its rect stands at its level; another room's water reaching in, 12163's at -0.25 in
-        # 12583's rect at -0.37, is not its own: the planes stage's keep_off had taken its stand, the marsh's noise the rest)
-        # ... and a room whose own points are fewer than TOP_UP of its noise's pools, or of its share of the free rect, is topped up to the
-        # larger (FIX.474: 12583 kept 3 of its 16 on its cell's west edge, which the closed side's bank cut after the tile; FIX.474 too: where
-        # the noise left a rect 0 or 2 points, 11902 Path through the Wetlands, it got none: the quota is the room's share, the points the
-        # noise's, then the rect's lowest noise, wandering patches still)
         own = int((wet & rect & (np.abs(np.where(np.isfinite(lev), lev, np.inf) - level) < OWN_LEVEL)).sum())
         free = rect & ~off
         noise_wet = free & ~dry(I, J, share)
@@ -400,7 +379,7 @@ def planes_guard(wet, lev, out, I, J, rects, others, levels_at, bed):
             continue
         take = noise_wet & ~wet
         short = need - own - int(take.sum())
-        if short > 0:                    # the noise leaves too few: the rect's lowest-noise points, still free of water
+        if short > 0:
             rest = np.flatnonzero(free & ~wet & ~take)
             if rest.size:
                 rank = noise(I, J).ravel()[rest]

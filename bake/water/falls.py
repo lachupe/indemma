@@ -24,10 +24,10 @@ from bake.shared import lexicon, words
 from bake.shared.lexicon import drop_kind
 
 COMPASS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
-AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]     # a chasm's cells touch at a corner too (the Canyon's)
+AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 NAME_WORD = re.compile(r"[a-z]{4,}")
 NOT_A_NAME_WORD = {"with", "from", "into", "over", "under", "near", "along", "beside", "edge", "path", "trail", "road", "side"}
-DROP_DEPTH = lexicon.FALL_DEPTH                # (data/vocab/landform_words.json fall_depths)
+DROP_DEPTH = lexicon.FALL_DEPTH
 _DEATH_RULES = None
 
 

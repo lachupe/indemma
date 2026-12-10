@@ -14,13 +14,10 @@ from bake.shared.ctx import pt_of
 from bake.surface.surface_cuts import SIDE_BEARINGS, SIDE_NAME, SIDE_VEC, make_area
 from bake.coarse_plan.ridge_raise import RAISE
 from bake.shared.surface_math import ang_dir
-from bake.shared.lexicon import drop_kind  # noqa: F401 (re-exported by tools/surface_bake.py)
+from bake.shared.lexicon import drop_kind  # noqa: F401
 from bake.shared.surface_recipe import SUMMIT_TOP, UNIT
 
 
-# =============================================================================================================================
-# Features from the words: open water sides, ridge areas, hand summits
-# =============================================================================================================================
 def water_areas(rooms, plates):
     """A river room's banks: the land round its plate falls to the water, never over the floor + 0.4 for each unit beyond the rim, so that a river
     does not run along a ridge of the cell and the water never rises downstream on the mean of its cell."""
@@ -98,11 +95,10 @@ def ridge_areas(ridges, plates):
             p = plates.get(rid)
             if p is None:
                 continue
-            length = float((ridge.get("lengths") or {}).get(rid, ridge.get("cells", 3))) * 16.0 + float((ridge.get("wander") or {}).get(rid, 0.0))      # the line wanders across the side (coarse_bodies.wander_at())
+            length = float((ridge.get("lengths") or {}).get(rid, ridge.get("cells", 3))) * 16.0 + float((ridge.get("wander") or {}).get(rid, 0.0))
             i1, j1 = p["ci"] + ex * length / UNIT, p["cj"] - ny * length / UNIT
             extra = {}
             if ridge.get("coarse"):
-                # coarse_bodies' per-room clear rects and caps (cell offsets from the room) in points: see surface_window.raster_areas
                 k = 16.0 / UNIT
                 extra["toe"] = RAISE[1]
                 extra["crest_at"] = float(ridge.get("crest_at") or 0.0)
@@ -119,9 +115,6 @@ def summit_features(summits):
     out = []
     for s in summits:
         ci, cj = pt_of(*s["at"])
-        # a held height is an AREA with a feathered skirt (root C, review 2026-10-18 point 6: LH.1 held at a 4-unit disc stood as a
-        # needle 30 over the land 8 units off): a top of SUMMIT_TOP units, then a dome down to the land round it over the hand's
-        # radius (cells), shorter toward the hand's steep side
         R = max(float(s.get("radius", 1.0)) * 16.0, SUMMIT_TOP + 4.0)
         steep = s.get("steep") or {}
         reach = int(math.ceil(R / UNIT)) + 2

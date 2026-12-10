@@ -32,10 +32,10 @@ PLATE = "surface_plate"
 CUTS = "surface_room_cuts"
 CORRIDOR = "surface_corridor"
 LIP = "surface_lip_line"
-FILL = "surface_fill_hole"      # key a hole's first texel "j/i" (surface_bake.fill_coarse(): the covered land filled hole by hole)
-PLATE_REACH = 2                 # cells round a room's rect: plate_rule()'s probes reach 26 units (1.7 cells) from its middle
-CUT_REACH = 2                   # cells: room_cuts() looks 4 units over each side, a cell round the side's middle, FACE_DEEP into the land
-LIP_REACH = 2                   # cells round a lip line's strip box (its samples, the water look either side)
+FILL = "surface_fill_hole"
+PLATE_REACH = 2
+CUT_REACH = 2
+LIP_REACH = 2
 
 
 def _sha(*chunks):
@@ -69,7 +69,6 @@ class Reach:
                          C.entrances is None)
         self._ids, self._land = {}, {}
 
-    # --- records --------------------------------------------------------------------------------------------------------------
     def record(self, i):
         """The hash of room `i`'s record (a room, a bridge or a deathtrap), "none" for an id the map has not."""
         if i not in self._rec:
@@ -110,7 +109,6 @@ class Reach:
         self._ids[memo] = sorted(out, key=int)
         return self._ids[memo]
 
-    # --- the land ---------------------------------------------------------------------------------------------------------------
     def points(self, rect, margin):
         """The fine points (j0, j1, i0, i1) of the rect grown by `margin` cells, clamped to the box."""
         from bake.shared.ctx import pt_of
@@ -143,7 +141,6 @@ class Reach:
         self._land[memo] = _sha(*parts)
         return self._land[memo]
 
-    # --- the stamps -------------------------------------------------------------------------------------------------------------
     def plate_stamp(self, r):
         C, i = self.C, r["id"]
         near = self.ids_in(r["rect"], PLATE_REACH)

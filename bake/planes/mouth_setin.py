@@ -5,11 +5,11 @@ each side plane SIDE_SHARE of its top or more. The bake's graded seat choice pre
 grade()); tools/entrance_report.py --census counts the laid frames that do not, on the land as the game draws it. Pure."""
 from __future__ import annotations
 
-PROUD = 0.5                                         # units a frame's top may stand over the land at its back's plane
-SIDE_SHARE = 2.0 / 3.0                              # the least share of a frame's height the land stands at its sides' planes
-SIDE_OUT = 0.1                                      # units outside a frame's side plane the land beside it is read
-SIDE_STEP = 0.1                                     # units between those reads along the frame's depth
-BACK_IN = "back not in rock"                        # open_of()'s classes
+PROUD = 0.5
+SIDE_SHARE = 2.0 / 3.0
+SIDE_OUT = 0.1
+SIDE_STEP = 0.1
+BACK_IN = "back not in rock"
 SIDES_OPEN = "sides open"
 
 

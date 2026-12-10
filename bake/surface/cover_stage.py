@@ -70,20 +70,17 @@ READINGS = os.path.join(PROJECT, "data", "overlays", "readings_land.json.gz")
 AREAS = os.path.join(PROJECT, "data", "vocab", "cover_areas.json")
 SCHEMA = 1
 
-# The rooms the cover map holds: the open land (lc-3's scope less the water; a marsh is open ground with its pools the water's)
 OPEN = ("FIELD", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "FOREST", "SHALLOW")
-# no crop on these (a road, a town, built ground, water)
 NO_CROP = ("ROAD", "CITY", "INDOORS", "WATER", "SHALLOW", "RAPIDS", "UNDERWATER", "TUNNEL", "CAVERN")
 CROPS = ("crop_grain", "crop_vegetables", "crop_other", "vineyard", "orchard")
-OPEN_CONF = 0.4                 # a base row of less is a guess (lc-3's 0.2): the room counts as one without ground words
-CROP_CONF = 0.7                 # a crop field only from a sure row (design 14: a wrong whole field of crops is the worst look)
-NEIGHBOUR_STEPS = 2             # exits a room's neighbours are sought over (fill())
-NEIGHBOUR_WEIGHT = (1.0, 0.5)   # a neighbour one exit away, two
-SPREAD = 2                      # cells the rooms' ground runs on into cells with no room (cells())
-NEVER_LENT = ("ash",)           # kinds only a room's own words draw: a burnt room's ash is never spread to its neighbours or the cells round it
-HEADLAND = "grass"              # what a crop field lends the cells beside it: its headland, never its crop
-NO_VOTE = ("ROAD", "SHALLOW")   # rooms whose ground never votes for the region (a road's verge, a shallow water's marsh: rule 3b)
-# Each terrain's ground where nothing else says (design 4.2 step 2): [(kind, share)], accents [(kind, size)]
+OPEN_CONF = 0.4
+CROP_CONF = 0.7
+NEIGHBOUR_STEPS = 2
+NEIGHBOUR_WEIGHT = (1.0, 0.5)
+SPREAD = 2
+NEVER_LENT = ("ash",)
+HEADLAND = "grass"
+NO_VOTE = ("ROAD", "SHALLOW")
 TERRAIN_DEFAULT = {
     "FIELD": ([("grass", 1.0)], []),
     "HILLS": ([("grass", 0.7), ("gravel", 0.3)], []),
@@ -93,20 +90,13 @@ TERRAIN_DEFAULT = {
     "SHALLOW": ([("marsh_grass", 1.0)], []),
     "ROAD": ([("grass", 1.0)], []),
 }
-# rule 3c (FEAT.306 step A, step 5's pairs): what a room shows across a soft side (its terrain -> cc.EDGE_KINDS), and which of those each room
-# kind thins toward: a wood toward open ground (a field, hills), a road through or beside it (a verge), water (a bank of reeds) and brush (a
-# bushier edge); a field toward water (reeds along its bank). Never a planted field's own side (its row step), never across a sharp face.
 EDGE_ACROSS = {"FIELD": "open", "HILLS": "open", "ROAD": "road", "BRUSH": "brush", "WATER": "water", "SHALLOW": "water", "RAPIDS": "water"}
 EDGE_PAIRS = {"FOREST": ("open", "road", "brush", "water"), "FIELD": ("water",)}
-# the water rooms soft_edges() looks into (the cover holds no record of them: map_rooms() `shores`)
 SHORES = ("WATER", "RAPIDS")
-# the rooms whose line a field's rows follow (rule 5): a road, a river or a lake's shore
 ROW_LINES = ("ROAD", "WATER", "SHALLOW", "RAPIDS")
-ROW_LONG = 1.25                 # a core this much longer one way than the other sets the rows along it
+ROW_LONG = 1.25
 CRACKED = re.compile(r"\bcrack|\bparch|\bsun-?baked\b", re.I)
 WILD = re.compile(r"\bwild", re.I)
-# FEAT.298 (the amount from the words, FEAT.306): an accent whose quantity word or quote says it lies littered or strewn all over (loads and
-# loads of it) is drawn as many times its size's pieces (the region texel's littered bits, cc.littered_bit()).
 LITTERED = re.compile(r"\blitter|\bstrewn\b|\bstrew|\bheaps?\b|\bpiles?\b|\bcountless\b|\bthousands\b|\beverywhere\b|\bcovered\b", re.I)
 
 
@@ -165,10 +155,10 @@ def own_cover(reading, terrain, census=None):
     if state == "frozen":
         census["frozen"] += 1
         state = "unknown"
-    base = [(crop, 1.0)] if crop else top_two(weights)       # a crop room is one whole field
+    base = [(crop, 1.0)] if crop else top_two(weights)
     variant = cc.VARIANT_PLAIN
     if crop == "crop_grain" and wild:
-        variant = cc.VARIANT_WILD       # wild grain is no plot: natural edges
+        variant = cc.VARIANT_WILD
     elif crop and state == "harvested":
         variant = cc.VARIANT_STUBBLE
     elif cracked and any(k == "bare_earth" for k, _s in base):
@@ -261,7 +251,7 @@ def apply_desolation(records, desol, census):
         if d["state"] == "kept" and not d["marks"]:
             continue
         lay = [p for p in d.get("pieces") or () if p[0] not in (a[0] for a in rec["accents"])]
-        if lay:                     # step 3: the record's pieces (counted accents) first, the reading's accents after them in the slots left
+        if lay:
             rec["accents"] = [tuple(p) for p in lay] + rec["accents"][:cc.ACCENT_SLOTS - len(lay)]
             applied["pieces"] += len(lay)
         gone = d["state"] in ("overgrown", "ruined", "razed")
@@ -289,7 +279,7 @@ def apply_desolation(records, desol, census):
                 rec["accents"] = [a for a in rec["accents"] if a[0] != "weeds"][:cc.ACCENT_SLOTS - 1] + [("weeds", "whole" if yields else "patches")]
                 applied["weeds"] += 1
             elif rec.get("basis") != "reading" and not weeds and len(rec["accents"]) < cc.ACCENT_SLOTS:
-                rec["accents"] = rec["accents"] + [("weeds", "patches")]        # a filled room's read accents keep their slots: weeds take a free one
+                rec["accents"] = rec["accents"] + [("weeds", "patches")]
                 applied["weeds"] += 1
     census["lc3_state_won"] = won
     census["fields_yielded"] = yielded
@@ -302,7 +292,6 @@ def row_step(cell, lines, core, rid):
     as the world's x and z."""
     others = sorted({tuple(c) for c in lines if tuple(c) != tuple(cell)})
     if len(others) >= 2:
-        # the line through them: the pair farthest apart (a road passing through, or along one side)
         far, best = -1, None
         for i, a in enumerate(others):
             for b in others[i + 1:]:
@@ -312,7 +301,7 @@ def row_step(cell, lines, core, rid):
         return cc.row_step(*best)
     if len(others) == 1:
         dx, dz = others[0][0] - cell[0], others[0][1] - cell[1]
-        return cc.row_step(-dz, dx)         # along the side the road or the river lies on
+        return cc.row_step(-dz, dx)
     if core:
         wide, deep = core[1] - core[0] + 1, core[3] - core[2] + 1
         if wide >= deep * ROW_LONG:
@@ -403,7 +392,7 @@ def vote_weight(rec):
     return cc.REGION_FILLED.get(rec.get("basis"), 0.0)
 
 
-PATCH_DEFAULT_CONF = 0.7        # a record with no confidence (made-up rooms) reads as a plain reading
+PATCH_DEFAULT_CONF = 0.7
 
 
 def regional(owner, records, shape, meta=None, radius=cc.REGION_RADIUS, sigma=cc.REGION_SIGMA):
@@ -450,14 +439,14 @@ def patch_class(rec, region):
         return cc.PATCH_NONE
     top, share = rec["base"][0]
     if top in CROPS and rec.get("variant") != cc.VARIANT_WILD:
-        return cc.PATCH_NONE            # a field is its own plot
+        return cc.PATCH_NONE
     if _grass_as_one(top) == _grass_as_one(region[0][0] if region else "grass"):
         return cc.PATCH_NONE
     basis = rec.get("basis", "reading")
     if basis == "terrain":
         return cc.PATCH_LOW
     if basis != "reading":
-        return cc.PATCH_FILLED          # filled from its neighbours or its area: a faint patch of that ground
+        return cc.PATCH_FILLED
     conf = float(rec.get("conf", PATCH_DEFAULT_CONF))
     if conf >= cc.PATCH_WHOLE_CONF and share >= cc.PATCH_WHOLE_SHARE:
         return cc.PATCH_WHOLE
@@ -484,7 +473,6 @@ def cells(placed, records, shape, bloom_rooms=(), spread=SPREAD, sharp=(), meta=
         weights[cell] = collections.Counter(dict(records[rid]["base"]))
         if rid in bloom_rooms:
             bloom.add(cell)
-    # the cells with no room: their room neighbours' ground, ring by ring (a crop lends its headland)
     known = set(weights)
     for _ring in range(spread):
         grown = {}
@@ -531,7 +519,7 @@ def cells(placed, records, shape, bloom_rooms=(), spread=SPREAD, sharp=(), meta=
         rec = records[rid] if rid is not None else None
         state = cc.ST[rec["state"]] if rec else cc.ST["unknown"]
         variant = rec["variant"] if rec else cc.VARIANT_PLAIN
-        row = rec.get("row", 0) if rec and a in CROPS and variant != cc.VARIANT_WILD else 0      # a wild crop is a natural ground: no rows
+        row = rec.get("row", 0) if rec and a in CROPS and variant != cc.VARIANT_WILD else 0
         tex[cy, T * cx] = cc.pack_base(cc.B[a], cc.B[b], share, state, (cx, cy) in bloom, variant, row)
         tex[cy, T * cx, 3] |= (cc.SHARP_EAST if ((cx, cy), "E") in sharp else 0) | (cc.SHARP_SOUTH if ((cx, cy), "S") in sharp else 0)
         if edges and (cx, cy) in edges and a not in CROPS:
@@ -563,7 +551,7 @@ def map_rooms(mm, keys, heights, readings, box, elf, shores_out=None):
             shores_out[rid] = {"terrain": m["terrain"], "exits": [str(t) for d in rr.exit_dirs(m) for t in m["exs"][d]],
                                "cell": (((core[0] + core[1]) // 2) // FINE, ((core[2] + core[3]) // 2) // FINE)}
         if not core or m is None or m["terrain"] not in OPEN or (rr.deathtrap(m) and is_fall(m.get("name"), m.get("desc"))):
-            continue                     # (a fall is air: no cover of its own on the land under it, bake/water/falls.py)
+            continue
         area = rr.area_of(mm, int(rid))
         rooms[rid] = {"terrain": m["terrain"], "area": area, "name": m.get("name") or "", "core": list(core),
                       "exits": [str(t) for d in rr.exit_dirs(m) for t in m["exs"][d]]}
@@ -616,7 +604,6 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
         if rid in records and (cell not in owners or prio < owners[cell][1]):
             owners[cell] = (rid, prio)
     owner_cells = {rid: cell for cell, (rid, _p) in owners.items()}
-    # a face between a room and a water room is a sharp side too (the water rooms own no cell of the cover: their own sharp set)
     shore_sharp, _apart = sharp_edges(faces, {**{rid: tuple(w["cell"]) for rid, w in shores.items()}, **owner_cells})
     edges, edge_kinds, pairs = soft_edges(rooms, records, owner_cells, sharp | shore_sharp, shores)
     census["soft_edges"] = sum(bin(m).count("1") for m in edges.values())
@@ -624,7 +611,6 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     census["soft_edge_pairs"] = dict(sorted(pairs.items()))
     tex, owner = cells(placed, records, shape, bloom, sharp=sharp, meta=rooms, regions_out=regions, edges=edges, edge_kinds=edge_kinds)
     T = cc.TEXELS_PER_CELL
-    # rule 6: the roads' surfaces and conditions in the region texels (bake/surface/road_surfaces.py)
     roads, road_census = road_surfaces.run(mm, keys, heights, readings, lambda i: rr.area_of(mm, i), say=say,
                                            desolation={rid: d["state"] for rid, d in desol.items()})
     road_placed = [(rid, (((h["core"][0] + h["core"][1]) // 2) // FINE, ((h["core"][2] + h["core"][3]) // 2) // FINE),

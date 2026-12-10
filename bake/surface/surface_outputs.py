@@ -15,11 +15,6 @@ from bake.surface.surface_plates import rim_of
 from bake.shared.surface_recipe import UNIT
 
 
-# =============================================================================================================================
-# Outputs: the ownership mask, cuts.bin, rock.bin, surface.json, corridors.bin
-# =============================================================================================================================
-
-
 def owned_cells(C):
     """A bool array over the box's cells (rows north to south): the cells whose ground is the solved surface: those of the plated rooms, of the
     miniatures' terraces (but over a cellar), of the deathtraps' cells, of the bridges' and of the portals' footprints, and the cells of a miniature's
@@ -34,9 +29,6 @@ def owned_cells(C):
                 cx, cy = x - C.box["west"], C.box["north"] - y
                 if 0 <= cx < cols and 0 <= cy < rows:
                     owned[cy, cx] = True
-    # A miniature's footprint is the land's too (one ground, review 2026-10-18 E1, E3, E4, E10): its terrace (miniature_terraces()) IS its floor,
-    # the land draws it and its rooms lay no plate over it (GroundHeight.land_holds()), but those that are buildings (a house's floor, which
-    # the land gives way to); not a terrace over a cellar (the game keeps such a miniature's own ground: LayoutLand.miniature_on_land()).
     cellar = set(getattr(C, "realised_over_cellars", ()))
     terrace_of = {m: t["rooms"][0] for t in getattr(C, "terraces", []) for m in t["rooms"]}
     under = {terrace_of.get(i, i) for i in cellar}
@@ -44,7 +36,6 @@ def owned_cells(C):
         if not r["realised"]:
             mark(r)
         elif terrace_of.get(r["id"], r["id"]) not in under:
-            # every cell a realised room's rect reaches into (a miniature's rooms are small rects anywhere in its footprint)
             w, s, ww, hh = r["rect"]
             for x in range(int(math.floor(w - 0.5)) + 1, int(math.ceil(w + ww + 0.5))):
                 for y in range(int(math.floor(s - 0.5)) + 1, int(math.ceil(s + hh + 0.5))):
@@ -53,15 +44,10 @@ def owned_cells(C):
                         owned[cy, cx] = True
     for r in list(C.traps.values()) + list(C.bridges.values()):
         mark(r)
-    # A miniature's ground is owned per cell (FIX.662, FEAT.216 point 2): the cells of its box no room of it takes are the world's land, drawn and
-    # painted as the land round it; the client lays no ground of the miniature there (LocalSpaceRoot.build_ground()) and cuts no hole.
     for x, y in getattr(C, "land_cells", ()):
         cx, cy = int(x) - C.box["west"], C.box["north"] - int(y)
         if 0 <= cx < cols and 0 <= cy < rows:
             owned[cy, cx] = True
-    # A portal's footprint in the world is the land's too (one ground, review 2026-10-18 8551): the land draws it at its heights and the
-    # space draws no ground of its own there (GroundEdges.land_owns_foot()); left out, the footprint's own ground over a cliff hung as a dark
-    # sheet down the face below High Ledge (the caves of 8566 and 8564). Its model stands on the land.
     for e in C.entrances or []:
         if e.get("display") != "portal":
             continue
@@ -92,7 +78,6 @@ def rock_channels(C, h):
         dx[:, 0] = dx[:, 1]
         dy[1:, :] = np.abs(a[1:, :] - a[:-1, :])
         dy[0, :] = dy[1, :]
-        # each point: the steeper of the edges to its west and north, and (below) east and south
         d_e = np.zeros_like(a); d_e[:, :-1] = dx[:, 1:]; d_e[:, -1] = dx[:, -1]
         d_s = np.zeros_like(a); d_s[:-1, :] = dy[1:, :]; d_s[-1, :] = dy[-1, :]
         worst = np.maximum(np.maximum(dx, dy), np.maximum(d_e, d_s))[off:off + (r1 - r0)]
@@ -108,7 +93,7 @@ def surface_documents(C, mode, pairs, stats, rivers_report):
     beds = getattr(C, "beds", {})
     for p in C.plates:
         if p["id"] in beds:
-            continue            # FEAT.349: an AWAY gem's bed is no room's plate: its row in `sockets` (`bed`, `centre`, `half`, `level`) is the game's
+            continue
         if p["kind"] == "bridge":
             plates[p["id"]] = {"kind": "bridge", "f": round(p["f"], 3), "c": [round(p["cx"], 3), round(p["cy"], 3)], "along": p["along"]}
             continue

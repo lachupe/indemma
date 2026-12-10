@@ -18,7 +18,6 @@ def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, hel
     from bake.water.bridges_under import clear_under_decks, open_under_decks, wet_under_decks
     under = clear_under_decks(fine, final > 0, meta["box"], surface_doc["plates"], per_cell, doors=doors)
     print("planes and faces: land let down under %d decks (%d points)" % (len(under), sum(under.values())), flush=True)
-    # ... and the ways of the rooms under a deck walk through its cell (bridges_under.open_under_decks(): 95760 Under the Causeway)
     floors = {rid: r["floor"] for rid, r in world.load("heights.json")["rooms"].items() if "floor" in r}
     exits = {}
     if map_path:
@@ -29,7 +28,6 @@ def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, hel
     for bid, n in opened.items():
         under[bid] = under.get(bid, 0) + n
     before_wet = final > 0
-    # ... and what that left dry under its river's level is the river's (FIX.345: a carved bed point is wet, or not carved)
     levels = np.full(len(doc["reaches"]) + 1, np.nan, np.float32)
     for r in doc["reaches"]:
         levels[r["id"]] = r["level"]

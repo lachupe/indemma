@@ -15,18 +15,18 @@ def toward(rect, water):
     qw, qs, qww, qhh = water
     lo_y, hi_y = max(qs, s_), min(qs + qhh, s_ + hh)
     lo_x, hi_x = max(qw, w), min(qw + qww, w + ww)
-    if abs(qw - (w + ww)) < EPS:                  # the water east of the dock
+    if abs(qw - (w + ww)) < EPS:
         return (qw, lo_y, qww * 0.5, hi_y - lo_y)
-    if abs(qw + qww - w) < EPS:                   # ... west
+    if abs(qw + qww - w) < EPS:
         return (qw + qww * 0.5, lo_y, qww * 0.5, hi_y - lo_y)
-    if abs(qs - (s_ + hh)) < EPS:                 # ... north
+    if abs(qs - (s_ + hh)) < EPS:
         return (lo_x, qs, hi_x - lo_x, qhh * 0.5)
-    if abs(qs + qhh - s_) < EPS:                  # ... south
+    if abs(qs + qhh - s_) < EPS:
         return (lo_x, qs + qhh * 0.5, hi_x - lo_x, qhh * 0.5)
     return None
 
 
-GAP_MOST = 0.5     # cells: how far apart a dock's rect and its room of water's may face each other and still join (water_reach())
+GAP_MOST = 0.5
 
 
 def water_reach(rect, water, gap=GAP_MOST):
@@ -39,14 +39,14 @@ def water_reach(rect, water, gap=GAP_MOST):
     lo_y, hi_y = max(qs, s_), min(qs + qhh, s_ + hh)
     lo_x, hi_x = max(qw, w), min(qw + qww, w + ww)
     if hi_y - lo_y > EPS:
-        if -EPS < qw - (w + ww) <= gap:                         # the water east of the dock
+        if -EPS < qw - (w + ww) <= gap:
             return (w + ww, lo_y, qw + qww * 0.5 - (w + ww), hi_y - lo_y)
-        if -EPS < w - (qw + qww) <= gap:                        # ... west
+        if -EPS < w - (qw + qww) <= gap:
             return (qw + qww * 0.5, lo_y, w - (qw + qww * 0.5), hi_y - lo_y)
     if hi_x - lo_x > EPS:
-        if -EPS < qs - (s_ + hh) <= gap:                        # ... north
+        if -EPS < qs - (s_ + hh) <= gap:
             return (lo_x, s_ + hh, hi_x - lo_x, qs + qhh * 0.5 - (s_ + hh))
-        if -EPS < s_ - (qs + qhh) <= gap:                       # ... south
+        if -EPS < s_ - (qs + qhh) <= gap:
             return (lo_x, qs + qhh * 0.5, hi_x - lo_x, s_ - (qs + qhh * 0.5))
     return None
 
@@ -114,7 +114,7 @@ def join(land, final, box, keep, plate, water_plate, reach, bed):
     if j0 >= j1 or i0 >= i1:
         return 0
     held = keep[j0:j1, i0:i1].copy()
-    mx, my = plate.get("middle") or plate["c"]        # (its plate may stand off its cell: 17243's 1/8 cell)
+    mx, my = plate.get("middle") or plate["c"]
     c0, c1, c2, c3 = _points_of((mx - 0.5, my - 0.5, 1.0, 1.0), box, land.shape)
     held[max(c0 - j0, 0):max(c1 - j0, 0), max(c2 - i0, 0):max(c3 - i0, 0)] = False
     wet = (final[j0:j1, i0:i1] == 0) & ~held

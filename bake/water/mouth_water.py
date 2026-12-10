@@ -22,13 +22,13 @@ import os
 
 import numpy as np
 
-from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-BANK_STEP = 1.0                                     # units between the seats tried along the side and out from it
-UNDER = "under"                                     # mouth_land.UNLAID's keys of the exclusions
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+BANK_STEP = 1.0
+UNDER = "under"
 FALLS = "falls"
 BRIDGE = "bridge"
-SHORE_BAND = 1.0                                    # units either side of the side's middle a bank's shore is read over
-OVERLAYS = ("data/overlays/readings_water.json", "data/overlays/readings.json", "data/world_overlay.json")   # later wins (a hand over a reading)
+SHORE_BAND = 1.0
+OVERLAYS = ("data/overlays/readings_water.json", "data/overlays/readings.json", "data/world_overlay.json")
 
 
 def own_class(edge, face):
@@ -120,7 +120,6 @@ def _band_lines(out, along):
     """The window's lines of points that run out from the side across its middle (|along| <= SHORE_BAND), each in order of `out`."""
     rows = np.abs(along) <= SHORE_BAND
     lines = []
-    # the lines run along the axis on which `out` changes
     axis = 1 if np.ptp(out[0, :]) > np.ptp(out[:, 0]) else 0
     for k in range(out.shape[1 - axis]):
         idx = [(k, i) if axis == 1 else (i, k) for i in range(out.shape[axis])]

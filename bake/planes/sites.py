@@ -42,17 +42,16 @@ from bake.inputs.instance_types import TYPES
 from bake.inputs.reading_rows import READING_CONF, reading_refused, snap
 
 FILE = "sites.json"
-READING = os.path.join("data", "overlays", "readings_instances.json")    # under the project: tools/readings_instances_group.py merge
-CRAWL = ("culvert", "burrow")               # crawl-sized kinds: a reading's is taken only at CRAWL_CONF (gri-3c pilot, 4979 W)
-CRAWL_CONF = 0.7                            # below it the way keeps the rule's kind (a laid cave mouth is never shrunk on a guess)
-LAND_OF_BEHIND = {"rock_face": "rock", "hillside": "hillside", "mound": "mound", "bank": "bank"}   # site_land.behind -> `land`
+READING = os.path.join("data", "overlays", "readings_instances.json")
+CRAWL = ("culvert", "burrow")
+CRAWL_CONF = 0.7
+LAND_OF_BEHIND = {"rock_face": "rock", "hillside": "hillside", "mound": "mound", "bank": "bank"}
 WAY_FIELDS = ("kind", "set_into", "door", "leaf", "frame", "size", "closed_side")
-LOOK_FIELDS = ("words", "seen")             # the reader's words of a place and of a way (what it looks like): the bake's look steps read them
-                                            # (bake/planes/mouth_frames.py: a dwarven gate, a carved door), never a rule's or a hand's
-LAYER = "instances"                         # hand_layer_files.LAYERS: data/overlays/instances_hand.json
-PAINT = ("track", "water", "ent_place")    # E10: a worn path into a wood or a dark eddy; `lays: paint`, never a red
+LOOK_FIELDS = ("words", "seen")
+LAYER = "instances"
+PAINT = ("track", "water", "ent_place")
 SIDES = ("n", "e", "s", "w", "u", "d")
-LANDS = ("hillside", "plinth", "knoll", "bank", "mound", "rock")     # the land step's stamp values a hand may ask for
+LANDS = ("hillside", "plinth", "knoll", "bank", "mound", "rock")
 MOUTHS = ("rock_face", "outcrop", "hump", "fissure", "bank", "hole")
 SITE_FIELDS = ("name", "type", "variant", "culture", "state", "recipe", "icon", "show", "land", "parts", "why", "source", "entrances")
 ENTRANCE_FIELDS = ("room", "side", "kind", "set_into", "facing", "door", "leaf", "frame", "size", "closed_side", "group", "inner",
@@ -123,7 +122,6 @@ def hand_problems(rows, gathered, members):
 
 
 def rule_entrance(row, e):
-    # `bank`, `sill`: where a way up out of a river into a cave stands (FIX.636, ir.bank_of()): the rule's always, no reader gives them
     return dict({k: row[k] for k in ("way", "room", "side", "kind", "set_into", "facing", "door", "leaf", "frame", "size",
                                      "closed_side", "group") + tuple(k for k in ("bank", "sill") if row.get(k))})
 
@@ -142,7 +140,7 @@ def site_of(fields, rec, rule, entrances, by, n):
     for k in ("state", "land", "parts", "why", "source"):
         if fields.get(k):
             site[k] = fields[k]
-    show = fields.get("show") or ("instance" if typ in ir.UNDER + ("cellar",) else "")      # E8: underground = instance
+    show = fields.get("show") or ("instance" if typ in ir.UNDER + ("cellar",) else "")
     if show:
         site["show"] = show
     return site
@@ -220,7 +218,7 @@ def reading_sites(rec, rule, row):
     for d in defs:
         entrances = groups[d.get("site")]
         if not entrances:
-            continue        # a site the reader saw with no way in of the place: nothing to lay it by (kept in the reading)
+            continue
         typ = d.get("type") if d.get("type") in TYPES else row["type"]
         fields = {"type": typ, "recipe": d.get("recipe") or "", "variant": row.get("variant", "") if typ == row["type"] else "",
                   "culture": row.get("culture", ""), "state": row.get("state", "") if typ == row["type"] else ""}

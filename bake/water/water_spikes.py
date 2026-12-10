@@ -23,17 +23,12 @@ import os
 import numpy as np
 
 from bake.water import water_verdict  # noqa: E402
-from bake.water.water_model import FALL_CURTAIN, FALL_LEAST, is_fall  # noqa: E402,F401  (the bake's numbers and rule, bake/water/water_model.py)
+from bake.water.water_model import FALL_CURTAIN, FALL_LEAST, is_fall  # noqa: E402,F401
 
-CHUNK = 64           # the window sheet_points() works a point's neighbourhood in
-MARGIN = 48          # points round it: a ramp reaches that far up from a step
-## A step of the sheet between two joined points side by side from this height on is a spike: well over the ramp's own steps (SLOPE
-## * UNIT * sqrt 2, 0.85, a point), the pyramid at 8197 stood 7 over the water beside it.
+CHUNK = 64
+MARGIN = 48
 SPIKE_LEAST = 2.5
-## A bank point this far or more under the sheet beside it is overflowed: the water stands over it as a slab.
 OVER_LEAST = 1.0
-## A water point whose bed stands this far or more over the sheet there is dry: the water drawn under its bed (the bake lets the bed
-## down under the sheet, water_verdict.sheet_beds(); the client hides what is under the land).
 BED_OVER = 0.05
 
 
@@ -42,7 +37,7 @@ def load(folder):
     doc = json.load(open(os.path.join(folder, "water.json")))
     try:
         return doc, WorldFolder(folder).labels
-    except KeyError:             # a folder without the fine grid (a made-up one): the grid the runs span
+    except KeyError:
         runs = read_runs(folder)
         return doc, runs_labels(runs, (int((runs[:, 0]).max()) + 1, int((runs[:, 1] + runs[:, 2]).max())))
 

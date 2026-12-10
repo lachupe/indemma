@@ -22,51 +22,39 @@ from bake.shared.common import PROJECT
 
 TABLE = os.path.join(PROJECT, "data", "props", "mouth_frames.json")
 
-POCKET_WIDTH = 2.6 + 1.0            # units: the pocket the frame stands in (bake/planes/mouth_land.py POCKET_WIDTH): the opening's widest span
-CRAWL_WIDTH = 1.8                   # units: a crawl opening's (CaveMouth.CRAWL_SIZE)
-SPAN_LEAST = 0.65                   # the least share of the pocket's width a model's opening may span (a narrow hewn doorway)
-OPEN_HEIGHT = (2.8, 5.6)            # units: the least and most height of the opening as drawn (a player walks in upright)
-CRAWL_HEIGHT = (1.6, 2.4)           # ... a crawl opening's
-STRETCH = 1.6                       # the most the height may be stretched or squeezed against the width
-WIDEST = 10.5                       # units: the widest a frame may stand (the mouth's terrace and its body round it)
-WORKED_WIDEST = 7.0                 # ... a worked doorway or a dwarven gate (a door, not a crag: 5706 W's stood as a 10-unit block on its knoll)
-WORKED_SPAN_LEAST = 0.45            # ... and the least share of the pocket its opening may span (a door 1.6 wide)
-OVER_FACE = 2.0                     # units a frame may stand over a face no land was measured for (a nominal face: its crag behind)
-EARTH = ("hump", "bank")            # the earth bodies (a knoll, a bank): no crag behind
-UNDER_LAND = 0.2                    # units every frame's top stands under the land laid round its pocket (face_top()), rock or earth:
-                                    # proud of it, it reads as a block or a portal stood before the hill (FEAT.224 review: 11152 S,
-                                    # 117114 W, 4957 E, 5706 W; the user, 2026-11-16, FIX.511: "higher then the mountains ... like a portal
-                                    # almost standing in front of the mountain"; 73 of 214 laid frames stood 0.3 to 4.1 over it, most a
-                                    # rock lip 4.6 high with a frame 6.6 tall, tools/entrance_report.py --census)
-EARTH_OVER = -UNDER_LAND            # (the name the earth bodies' rule had)
-CRAWL_OVER = 0.3                    # units a crawl opening's small frame may stand over its low face (CRAWL_TOP, the earlier earth rule)
-LOW_OPEN = 2.4                      # units: the least opening height where an earth body's face is too low for OPEN_HEIGHT's least
-FACE_FLANK = 3.0                    # units beside and behind a pocket face_top() reads the land over
-DEEPEST = 4.5                       # units: a deep model is squeezed to this depth (its back goes into the rock behind the pocket)
-FILL_DEPTH = 0.6 - 0.2 + 0.25 + 0.3 # units: a shallow model is drawn out to this depth (bake/planes/mouth_land.py POCKET_DEPTH and 0.3 into its
-                                    # back wall; STRETCH times its width's scale at most): a frame 1.5 deep at the pocket's front left the
-                                    # pocket open to the sky behind it, "a door, then just and only dark circle and then some more space and
-                                    # then the hill" (the user, 2026-11-16, MAPEDIT.892)
-FRAME_AHEAD = 0.2 + 0.1             # units a drawn frame's front stands before its seat (CaveMouth.SEAT_FRONT, MouthFrame.FRAME_FRONT)
-INTO_BACK = 0.3                     # units a frame reaches past the first row of points behind its pocket (fill_of())
-WORKED_KIND = "worked"              # the rows' kind for a carved door of men or elves (any value): the hewn doorway
-DWARVEN_KIND = "dwarven"            # the rows' kind for a dwarven or worked way in (any value): the dwarven tunnel portal, the carved
-                                    # dwarven doorway
-# The reading's words (bake/planes/sites.py LOOK_FIELDS: the way's own words and what was seen at it, never the place's or the area's: a natural den
-# in the dwarves' hills is no dwarven gate) that make a way dwarven, and those that make a door of men or elves carved. Carved, hewn or a
-# stair alone say worked, not whose: no dwarven gate for them (the user's rule: a dwarven portal only where the words or the place say
-# dwarven; 2718 W, "a hidden carved opening in the hills" of the Shire, stood a dwarven tunnel portal proud of its knoll).
+POCKET_WIDTH = 2.6 + 1.0
+CRAWL_WIDTH = 1.8
+SPAN_LEAST = 0.65
+OPEN_HEIGHT = (2.8, 5.6)
+CRAWL_HEIGHT = (1.6, 2.4)
+STRETCH = 1.6
+WIDEST = 10.5
+WORKED_WIDEST = 7.0
+WORKED_SPAN_LEAST = 0.45
+OVER_FACE = 2.0
+EARTH = ("hump", "bank")
+UNDER_LAND = 0.2
+EARTH_OVER = -UNDER_LAND
+CRAWL_OVER = 0.3
+LOW_OPEN = 2.4
+FACE_FLANK = 3.0
+DEEPEST = 4.5
+FILL_DEPTH = 0.6 - 0.2 + 0.25 + 0.3
+FRAME_AHEAD = 0.2 + 0.1
+INTO_BACK = 0.3
+WORKED_KIND = "worked"
+DWARVEN_KIND = "dwarven"
 DWARF_WORDS = re.compile(r"\b(dwar(f|fs|ves|ven|vish)|khazad\w*|mines?|mining|mineshaft)\b")
 CARVED_WORDS = re.compile(r"\b(carv(ed|ing|ings)|hewn|chisell?ed)\b")
-DWARF_TYPES = ("mine", "underground_hall")          # a place type that is worked whoever worked it
-DEN = {"type": ("lair", "nest"), "kind": ("lair_mouth", "burrow", "nest_hole")}     # a natural den: never a dwarven gate
-HALL_CULTURES = ("mannish", "elven", "dunedain")    # the carved doors of men's and elves' halls, temples and tombs
-HALL_TYPES = ("temple", "barrow")                   # a temple's or a tomb's door in stone (its frame stone or rock, a leaf)
-BARE_UNDER = 0.3                    # units a bare opening's top stands under the face (the land over it)
-BARE_WIDTH = 2.6                    # units: a bare opening's width (PortalIcon.INSET_WIDTH; a crawl's CRAWL_WIDTH)
-BARE_HEIGHT = (1.6, 3.3)            # units: the least and most a bare opening stands (a crawl's CRAWL_HEIGHT's least, INSET_HEIGHT)
-CRAWL_KIND = "crawl"                # the rows' kind for a crawl opening
-LEVELLED_SLACK = 1e-3               # units: a frame's half width may pass the levelled half width by this much (the row rounds it)
+DWARF_TYPES = ("mine", "underground_hall")
+DEN = {"type": ("lair", "nest"), "kind": ("lair_mouth", "burrow", "nest_hole")}
+HALL_CULTURES = ("mannish", "elven", "dunedain")
+HALL_TYPES = ("temple", "barrow")
+BARE_UNDER = 0.3
+BARE_WIDTH = 2.6
+BARE_HEIGHT = (1.6, 3.3)
+CRAWL_KIND = "crawl"
+LEVELLED_SLACK = 1e-3
 
 
 def table(path=TABLE):
@@ -101,7 +89,7 @@ def bare(face, crawl=False):
     """The opening of a bare frame (no model: every model stood proud of the land round an earth body's pocket): [width, height], its top
     BARE_UNDER under the face."""
     lo, hi = BARE_HEIGHT
-    high = min(max(face - BARE_UNDER, lo), CRAWL_WIDTH if crawl else hi)     # a crawl opening is as high as wide
+    high = min(max(face - BARE_UNDER, lo), CRAWL_WIDTH if crawl else hi)
     return [CRAWL_WIDTH if crawl else BARE_WIDTH, round(high, 2)]
 
 
@@ -116,7 +104,7 @@ def fit(row, face, crawl=False, over=OVER_FACE, least=None, fill=None):
     span = float(o["x"][1]) - float(o["x"][0])
     high = float(o["top"]) - float(o["sill"])
     width = float(b["x"][1]) - float(b["x"][0])
-    tall = float(b["y"][1]) - float(o["sill"])          # the model stands from its sill, the rest under the floor
+    tall = float(b["y"][1]) - float(o["sill"])
     deep = float(b["z"][1]) - float(b["z"][0])
     if span <= 0.0 or high <= 0.0:
         return None
@@ -168,7 +156,7 @@ def pick(rows, value, room, face, crawl=False, styled="", nominal=False, levelle
     return None
 
 
-SIDE_SLACK = 0.05                   # units: a frame may pass its side's length by this much (the rows round their scales)
+SIDE_SLACK = 0.05
 
 
 def narrower(rows, kinds, face, crawl, tiers, fill, levelled, side, got):
@@ -280,7 +268,7 @@ def laid_for_frame(lay_once, m, *args, **kw):
     from bake.planes import mouth_relief
     fitted = mouth_relief.first_frame(m, kw.get("band", args[7] if len(args) > 7 else False))
     got = lay_once(m, *args, **dict(kw, fitted=fitted)) if fitted else None
-    if got is None or "seat" not in got[2]:         # capped to the frame chosen first where that seats (E12, E21), else as before
+    if got is None or "seat" not in got[2]:
         got, fitted = lay_once(m, *args, **kw), None
     kw = dict(kw, fitted=fitted) if fitted else kw
     row = got[2]
@@ -339,7 +327,7 @@ def face_top(out, along, seat, over):
     from bake.planes.mouth_land import POCKET_DEPTH, POCKET_HALF
     seat, at = (float(seat[0]), float(seat[1])) if isinstance(seat, (list, tuple)) else (float(seat), 0.0)
     a = along - at
-    depth = (out >= seat) & (out < seat + max(POCKET_DEPTH, 2.0))     # a row of points beside it (regions()' flank), however shallow
+    depth = (out >= seat) & (out < seat + max(POCKET_DEPTH, 2.0))
     beside = (np.abs(a) >= POCKET_HALF) & (np.abs(a) < POCKET_HALF + FACE_FLANK) & depth
     back = (np.abs(a) < POCKET_HALF) & (out >= seat + POCKET_DEPTH) & (out < seat + POCKET_DEPTH + FACE_FLANK)
     tops = [float(np.median(over[m])) for m in (beside & (a < 0), beside & (a > 0), back) if m.any()]

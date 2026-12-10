@@ -43,7 +43,6 @@ def fall_links(falls, levels):
     return [(str(f["top"]), str(f["foot"])) for f in falls if str(f["top"]) in levels and str(f["foot"]) in levels]
 
 
-## How far (points) from a fall's foot water the land beside its top's water is raised over the top (lip_banks()).
 LIP_REACH = 4
 
 

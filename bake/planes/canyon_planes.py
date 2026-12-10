@@ -36,8 +36,8 @@ from bake.inputs import core_claims
 from bake.shared.grid import east_cells, north_cells
 
 STEP = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
-WALL_LEAST = 0.3            # units: a side whose rim stands less than this over the bed has no wall (the land across is low)
-DECK_STRIP = 4.5            # units: along a gorge, either side of its deck's line, where its rim is no higher than the deck (FIX.495)
+WALL_LEAST = 0.3
+DECK_STRIP = 4.5
 
 
 def _letter(dx, dy):
@@ -151,8 +151,8 @@ def canyon_step(ctx):
     ctx.canyon_v (the values), ctx.canyon_deck (a bridge plate's points over a body: no dam); the members' stands narrowed to their bed on
     their walled sides (ctx.owner, ctx.core_all, ctx.core_room), no face band or top on a held point."""
     H, W, C = ctx.H, ctx.W, ctx.C
-    part = np.array(getattr(ctx, "crest_part", np.zeros((H, W), np.int8)))     # (the crests' held points, bake/planes/crest_planes.py: the
-    value = np.array(getattr(ctx, "crest_v", np.zeros((H, W))), np.float64)       # lower of a crest's and a canyon's wins, R7)
+    part = np.array(getattr(ctx, "crest_part", np.zeros((H, W), np.int8)))
+    value = np.array(getattr(ctx, "crest_v", np.zeros((H, W))), np.float64)
     deck = np.zeros((H, W), bool)
     ctx.canyon_fall_bed = {}
     ctx.canyon_report = {"bodies": 0, "members": 0, "falls": 0, "gorges": 0}
@@ -189,7 +189,7 @@ def canyon_step(ctx):
         ctx.canyon_report["bodies"] += 1
         ctx.canyon_report["members"] += sum(1 for i in known if i in ctx.planes)
         ctx.canyon_report["falls"] += sum(1 for i in known if i not in ctx.planes)
-        cells = rect_points.cells_of(ctx, known)       # each member's rectangle's cells (a member set off the grid: not its rounded cell)
+        cells = rect_points.cells_of(ctx, known)
         sel = np.zeros((H, W), bool)
         for cx, cy in cells:
             sel |= (cellx == cx) & (celly == cy)
@@ -219,7 +219,7 @@ def canyon_step(ctx):
         rim = bed + depth
         walled = np.zeros(len(jj), bool)
         ang = np.full(len(jj), abrupt_face.angle("canyon", None, "")[0])
-        across = [j for j in ctx.planes if j not in known and j in ctx.rooms]     # the rooms a wall may look across to (rect_points.beside())
+        across = [j for j in ctx.planes if j not in known and j in ctx.rooms]
         for i, (x, y) in known.items():
             row = rows.get(i) or {}
             if row.get("bank") == "earth":
@@ -234,8 +234,6 @@ def canyon_step(ctx):
                 walled[m] = True
         walled &= rim > bed + WALL_LEAST
         v, p = abrupt_face.sweep(o, bed, rim, half, ang)
-        # past the lip on a walled side the member's cell is the rim's land to its edge (held: no FREE point between the lip and the
-        # room across for the membrane to sag into, the wall cut down from the land, never a ridge standing beside it)
         p = np.where(walled & (p == abrupt_face.FREE), abrupt_face.LIP, p)
         v = np.where(walled & (p == abrupt_face.LIP), rim, v)
         p = np.where(walled | (p == abrupt_face.BED), p, abrupt_face.FREE).astype(np.int8)
@@ -270,7 +268,7 @@ def _take(ctx, jj, ii, v, p, walled, known, part, value, deck):
     if narrow.any():
         _shrink_cores(ctx, known)
     take = p > abrupt_face.FREE
-    take &= (part[jj, ii] == abrupt_face.FREE) | (v < value[jj, ii])      # (where a crest and a canyon both hold, the lower wins: R7)
+    take &= (part[jj, ii] == abrupt_face.FREE) | (v < value[jj, ii])
     part[jj[take], ii[take]] = p[take]
     value[jj[take], ii[take]] = v[take]
     deck[jj[take & is_deck], ii[take & is_deck]] = True
@@ -284,7 +282,7 @@ def _shrink_cores(ctx, known):
     if rec is None:
         rec = ctx.core_narrowed = {"shrunk": {}, "whole": []}
     for i in known:
-        box, k = (getattr(ctx, "core_box", None) or {}).get(i), ctx.C.plate_index.get(i)     # (a context with no cores: nothing to shrink)
+        box, k = (getattr(ctx, "core_box", None) or {}).get(i), ctx.C.plate_index.get(i)
         if box is None or k is None:
             continue
         new = core_claims.narrowed(box, ctx.owner, (ctx.j0, ctx.i0), k)
@@ -317,9 +315,6 @@ def _gorge_profile(ctx, g, ex_all, ny_all):
     o = np.abs((px - ax) * vy - (py - ay) * vx) / np.sqrt(ll) * 16.0
     bed = np.full(len(jj), float(g["level"]))
     rim = ctx.B[jj, ii].astype(np.float64)
-    # Where the deck crosses (DECK_STRIP either side of its line: its width and a unit) the rim is no higher than the deck: the
-    # walls top out and the lips lie at the deck's level, so its ends meet the land at its walk and its ways go on (FIX.495,
-    # 118738 Weathered Narrow Bridge: the ravine's lips held at the mountain's land, 2 to 3.5 over the deck, across both ends).
     deck = (getattr(ctx, "rooms", None) or {}).get(str(g["deck"]))
     if deck is not None:
         tm = ((float(deck["cx"]) - ax) * vx + (float(deck["cy"]) - ay) * vy) / ll
@@ -354,7 +349,7 @@ def settle(ctx):
     if not (part > abrupt_face.FREE).any():
         return np.zeros(part.shape, bool)
     from bake.planes import crest_planes
-    body_of = crest_planes.bodies(ctx.pc)          # (a walk along a crest keeps its strip, a walk off a crest or a pass top is a notch)
+    body_of = crest_planes.bodies(ctx.pc)
     for n, body in enumerate(getattr(ctx.pc, "canyons", None) or ()):
         for i in body["members"]:
             body_of[i] = n
@@ -368,7 +363,6 @@ def settle(ctx):
         tube = _tube(rec["seg"], ctx.i0, ctx.j0, ctx.H, ctx.W)
         wall = tube & ((part == abrupt_face.WALL) | (part == abrupt_face.LIP))
         if ba is not None and ba == bb:
-            # along the body (a canyon's or a crest's): the bed as wide as the walk, at the walk's own grade (no wall across the path)
             bed_v = value[tube & (part == abrupt_face.BED)]
             if wall.any():
                 part[wall] = abrupt_face.BED
@@ -393,8 +387,6 @@ def result(ctx):
     held = getattr(ctx, "canyon_held", None)
     narrowed = getattr(ctx, "core_narrowed", None)
     if narrowed:
-        # the region's own rooms (the ones this tile writes): the counts sum over the tiles (abrupt_face.canyon_summary()), the rooms in
-        # the tile's row (planes_faces.json `tiles`)
         reg = ctx.reg_set
         narrowed = {"shrunk": {i: v for i, v in narrowed["shrunk"].items() if i in reg}, "whole": [i for i in narrowed["whole"] if i in reg]}
         ctx.canyon_report["cores_shrunk"], ctx.canyon_report["cores_kept_whole"] = len(narrowed["shrunk"]), len(narrowed["whole"])

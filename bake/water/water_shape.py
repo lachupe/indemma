@@ -11,16 +11,10 @@ from __future__ import annotations
 
 import numpy as np
 
-## The shape's radius, as a share of the box's half sides: WATER_ROUND_LEAST and up to WATER_ROUND_WANDER more by the noise, which turns
-## over WATER_ROUND_SCALE points. 1.0 reaches the middle of a box's side; a corner lies at 1.41, never reached.
 WATER_ROUND_LEAST = 0.7
 WATER_ROUND_WANDER = 0.45
 WATER_ROUND_SCALE = 2.7
-## The points round the box's middle that are always the water's (a swimmer's stand, planes_faces.STAND_DISC's share).
 WATER_ROUND_MIDDLE = 1.0
-## A room of a river reach (water.json reach kind "river"), not a lake's: its stand smaller, so the river is a channel from room to room
-## (planes_faces' CHANNEL) with land beside it, not a chain of cell-sized pools; two rooms at a bend stood as a square basin that read as a
-## lake of its own (the user, 2026-10-30, at Rivendell's River Bruinen: "rooms are often looking like they are disconnected lakes").
 RIVER_ROUND_LEAST = 0.42
 RIVER_ROUND_WANDER = 0.25
 

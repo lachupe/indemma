@@ -11,7 +11,7 @@ import numpy as np
 
 from bake.shared.land_codecs import CUT_EAST, CUT_SOUTH, EAST_Q_SHIFT, Q_MASK, SOUTH_Q_SHIFT
 
-EAST_BITS = CUT_EAST | (Q_MASK << EAST_Q_SHIFT)      # an east edge's cut and where along it the cut crosses
+EAST_BITS = CUT_EAST | (Q_MASK << EAST_Q_SHIFT)
 SOUTH_BITS = CUT_SOUTH | (Q_MASK << SOUTH_Q_SHIFT)
 
 
@@ -54,6 +54,6 @@ def apply(world, say=print, skip=()):
     got = clear(cuts, world.load("heights.json")["rooms"], skip)
     if got["edges"]:
         spec = world.load("world.json")["surface"]["cuts"]
-        world.put_raster(spec["file"], cuts, 6)     # (mouth_land.py writes it at 6)
+        world.put_raster(spec["file"], cuts, 6)
     say("planes and faces: no cut through a floor: %(edges)d cut edges cleared in %(rooms)d rooms' cores" % got)
     return got

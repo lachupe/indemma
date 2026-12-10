@@ -12,9 +12,9 @@ import numpy as np
 from bake.planes import abrupt_face as af
 from bake.shared.grid import FINE
 
-HOLLOW_DEEPER = 1.0                 # units: a point the mouth left this much deeper under its spill level than before is in a hollow it made ...
-HOLLOW_KEEP = 1.0                   # ... filled to this under its spill level at most (the land's own grain stays; bake/land/pits.py PIT_KEEP)
-HOLLOW_LEFT = 2.5                   # units: a hollow this deep on land the mouth may not raise refuses the seat (bake/land/pits.py PIT_DEPTH)
+HOLLOW_DEEPER = 1.0
+HOLLOW_KEEP = 1.0
+HOLLOW_LEFT = 2.5
 
 
 def spill(land, drain):
@@ -68,7 +68,7 @@ def floor_points(plate, box, win):
     return out
 
 
-CANYON_REACH = 2                    # points (4 units) off a canyon's held point its sunk land reaches: the slope from its rim down to its bed
+CANYON_REACH = 2
 
 
 def canyon_sunk(part, land, floor):

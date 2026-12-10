@@ -20,32 +20,22 @@ from bake.surface.surface_plates import plate_sd, wet_at
 from bake.shared.surface_recipe import STEEP_CUT, UNIT
 
 
-# =============================================================================================================================
-# Room borders (FEAT.67 step A, the user 2026-10-18: "the land itself"): along every room side no exit crosses, the land shapes the
-# border: a ridge or a step on mountains and hills, a low bank in fields and forest, a gully or a stream bed where water is near. The
-# crest wanders in the clear gap the two plates leave, never on the cell line (BORDER_OFF_LINE), and the relief is let down to nothing at
-# the plates, the walked corridors, the cuts and the water, so no floor, walk or cliff changes. Exit sides are left open: the gap.
-# =============================================================================================================================
 BORDER_KIND = {"rock": ("ridge", 3.6), "mountains": ("ridge", 3.2), "hills": ("ridge", 1.5), "forest": ("bank", 1.0), "field": ("bank", 0.8)}
-# a rock fin (FEAT.91 package 10, ADVICE-GEOMETRY.md 2.5 "a room across"): between rooms of rock or the mountains the ridge stands 2.5-4,
-# its height up to FIN_SHARE of its half width (a steep fin, not a swell; the others 0.6), its top broken by the mountains' crags
-# (bake/mountain/field.py crags(), the one source) by FIN_CRAGS of its height
 FIN_CLASSES = ("rock", "mountains")
-BORDER_STEP = {"rock": STEP_MAX, "mountains": 2.1, "hills": 1.5}   # a step's lip keeps the old ridge heights (a drop is the cut's, not a fin)
+BORDER_STEP = {"rock": STEP_MAX, "mountains": 2.1, "hills": 1.5}
 FIN_SHARE = 0.95
 FIN_CRAGS = 0.35
 BORDER_RANK = {"field": 0, "forest": 1, "hills": 2, "mountains": 3, "rock": 4}
-BORDER_BED = 1.0                 # a gully's or stream bed's depth (units)
-BORDER_OFF_LINE = 1.6            # the crest's least distance from the cell line (units)
-BORDER_CLEAR = 0.75              # the relief's least distance from a plate's rim (units); it rises to full over BORDER_RAMP
+BORDER_BED = 1.0
+BORDER_OFF_LINE = 1.6
+BORDER_CLEAR = 0.75
 BORDER_RAMP = 1.5
-BORDER_HW_MIN = 1.6              # the narrowest half width a relief takes; a narrower gap gets none (the accents, step C, border it)
+BORDER_HW_MIN = 1.6
 BORDER_HW_MAX = 4.0
-BORDER_WANDER = 1.4              # units: the crest's sway across its band, on top of the wander over the gap
-BORDER_WATER_BERTH = 6.0        # units more kept from a room of water's plate
-BORDER_WET = 0.15                # water this near (the coarse wetness at the side's middle) makes a bank a stream bed
+BORDER_WANDER = 1.4
+BORDER_WATER_BERTH = 6.0
+BORDER_WET = 0.15
 WET_NAMES = words.WET_NAMES
-# the codes of a side in surface.json `borders` (one letter a side, n e s w): what borders it, or why nothing of the land does
 BORDER_CODES = {"ridge": "R", "step": "S", "bank": "B", "gully": "G", "bed": "V", "exit": "X", "drop": "D", "water": "W", "town": "T",
                 "feature": "F", "tight": "N", "place": "P", "none": "-"}
 
@@ -129,7 +119,6 @@ def border_side(C, r, letter):
         return "water", None, {}
     if (i, letter) in C.portal_sides:
         return "feature", None, {}
-    # the side line in cells: from its start (west or south end) along `along`
     if ex:
         x_line = w + ww if ex > 0 else w
         start, length = (x_line, s), hh
@@ -140,8 +129,8 @@ def border_side(C, r, letter):
         along = (1.0, 0.0)
     L = length * 16.0
     n = max(int(round(L)), 2) + 1
-    a_u = np.linspace(1.0, L - 1.0, n)              # units along the side (not at the corners: the rooms there are diagonal)
-    cand = np.arange(-7.0, 7.01, 0.25)              # units across (+ into the room across)
+    a_u = np.linspace(1.0, L - 1.0, n)
+    cand = np.arange(-7.0, 7.01, 0.25)
     exits_here = [(targets, flags) for direction, targets, flags in r["exits"] if direction == d and exit_rule.is_exit(flags)]
     status = []
     across = []
@@ -160,13 +149,13 @@ def border_side(C, r, letter):
         if not on_cells(o):
             status.append("feature"); across.append(None); continue
         if int(o["id"]) < int(i) and border_class(o) is not None and o["id"] in C.plate_by_id:
-            status.append("theirs"); across.append(o); continue        # the room across draws the shared stretch
+            status.append("theirs"); across.append(o); continue
         key = tuple(sorted((i, o["id"]), key=int))
         if key in C.border_pairs:
             status.append("exit"); across.append(o); continue
         if border_class(o) is None:
             status.append("town" if o["cls"] == "city" else "water"); across.append(o); continue
-        status.append("pair"); across.append(o)            # a drop too: its lip on the high side (a cut's own face is left alone)
+        status.append("pair"); across.append(o)
     live = [k for k, st in enumerate(status) if st in ("land", "pair")]
     counts = collections.Counter(status)
     if not live and counts.get("theirs", 0) * 2 >= n:
@@ -179,7 +168,6 @@ def border_side(C, r, letter):
                 return code, None, dict(counts)
             if not live:
                 return "none", None, dict(counts)
-    # the clear gap at each sample, from the plates near
     mid_x, mid_y = start[0] + along[0] * length / 2.0, start[1] + along[1] * length / 2.0
     near = [C.plate_by_id[k] for k in C.index.near(mid_x, mid_y, int(math.ceil(length / 2.0)) + 1) if k in C.plate_by_id]
     near = [q for q in near if q["kind"] != "bridge"]
@@ -203,12 +191,10 @@ def border_side(C, r, letter):
         while b_ < len(cand) - 1 and row[b_ + 1]:
             b_ += 1
         lo[k], hi[k] = cand[a_], cand[b_]
-    # one kind for the stretch: the room across at the middle of the live samples
     o_mid = across[live[len(live) // 2]]
     df = (o_mid["f"] - r["f"]) if o_mid is not None else 0.0
     wet = wet_at(C, mid_x + ex * 0.05, mid_y + ny * 0.05)
     kind, amp = border_kind(r, o_mid, df, wet)
-    # the side of the line the crest keeps to: a step's lip on the high side, else where the gap is wider
     if kind == "step":
         sgn = 1.0 if df > 0 else -1.0
     else:
@@ -219,8 +205,6 @@ def border_side(C, r, letter):
     u = value_noise(a_u / 7.0 + hv * 0.37, np.full(n, hv * 0.11)) * 0.7 + value_noise(a_u / 3.1 + hv * 0.53, np.full(n, 2.3)) * 0.3
     room = avail - BORDER_OFF_LINE - BORDER_HW_MIN
     off = BORDER_OFF_LINE + np.maximum(room, 0.0) * np.clip(0.2 + 0.6 * u, 0.0, 1.0)
-    # the crest wanders across its band whatever room there is (the user, 481 Twisted Pine south: straight runs and right angles): a
-    # second wander of BORDER_WANDER units over 5-6 units along, which may carry it over the cell line, never along it
     sway = (value_noise(a_u / 5.5 + hv * 0.71, np.full(n, hv * 0.07 + 3.3)) - 0.5) * 2.0 * BORDER_WANDER
     off = np.clip(off + sway, -(other - BORDER_HW_MIN), avail - BORDER_HW_MIN)
     hw = np.minimum.reduce([np.full(n, BORDER_HW_MAX), avail - off, off + other])
@@ -232,13 +216,11 @@ def border_side(C, r, letter):
     swell = 0.75 + 0.25 * value_noise(a_u / 5.3 + hv * 0.19, np.full(n, 7.7))
     fin = kind == "ridge" and fin_class(r, o_mid)
     amps = np.where(fits, np.sign(amp) * np.minimum(abs(amp), (FIN_SHARE if fin else 0.6) * hw) * swell, 0.0)
-    # smoothed along the side (no jumps at a sample that drops out: they fade over a few units)
     kern = np.ones(5) / 5.0
     amps = np.convolve(np.pad(amps, 2, mode="edge"), kern, "valid")
     off_s = np.convolve(np.pad(np.where(fits, off, np.nan), 2, mode="edge"), kern, "valid")
     off_s = np.where(np.isnan(off_s), off, off_s)
     hw_s = np.maximum(np.convolve(np.pad(np.where(fits, hw, BORDER_HW_MIN), 2, mode="edge"), kern, "valid"), BORDER_HW_MIN * 0.8)
-    # the patch: points within the side's length (and 3 units past its ends) and 8 units either side of the line
     c0x, c0y = start
     c1x, c1y = start[0] + along[0] * length, start[1] + along[1] * length
     pts = [pt_of(c0x - 0.7, c0y - 0.7), pt_of(c1x + 0.7, c1y + 0.7), pt_of(c0x + 0.7, c0y + 0.7), pt_of(c1x - 0.7, c1y - 0.7)]
@@ -257,24 +239,21 @@ def border_side(C, r, letter):
     Hw = np.interp(np.clip(a_pt, 0.0, L), a_u, hw_s)
     x = (c_pt - Off) / Hw
     bump = np.where(np.abs(x) < 1.0, (1.0 - x * x) ** 2, 0.0)
-    # fading out before the side's ends over an uneven length (2 to 6 units), so two sides never meet in a right angle at a corner
     fade_len = 2.0 + 4.0 * value_noise(np.full(1, hv * 0.13 + 0.5), np.full(1, 9.1))[0]
     ends = smoothstep(-1.0, fade_len, np.minimum(a_pt, L - a_pt))
     val = A * bump * ends
     if fin:
         from bake.mountain.field import crags
         val *= 1.0 + FIN_CRAGS * np.clip(crags(X * 16.0, -Y * 16.0), -0.7, 1.1) * smoothstep(0.3, 0.8, bump)
-    # let down at the plates, the corridors, the cuts and the water
     sd = np.full(X.shape, np.inf)
     for q in near:
-        # a room of water's plate is kept a wider berth: its banks and reach are the water stage's (bake/water/water_bake.py)
         sd = np.minimum(sd, plate_sd(q, (X - q["cx"]) * 16.0, (Y - q["cy"]) * 16.0) - (BORDER_WATER_BERTH if q["cls"] == "water" else 0.0))
     val *= smoothstep(BORDER_CLEAR, BORDER_CLEAR + BORDER_RAMP, sd)
     ks = set()
     for cx in range(int(math.floor(min(c0x, c1x))) - 1, int(math.floor(max(c0x, c1x))) + 2):
         for cy in range(int(math.floor(min(c0y, c1y))) - 1, int(math.floor(max(c0y, c1y))) + 2):
             ks.update(C.border_corr.get((cx, cy), ()))
-    for k in sorted(ks):                   # (in the walks' order: a set of numbers iterates by their hashes, which a renumbering moves)
+    for k in sorted(ks):
         seg, half = C.border_walks[k]
         dd = np.hypot(I[..., None] - seg[None, None, :, 0], J[..., None] - seg[None, None, :, 1]).min(-1) * UNIT
         val *= smoothstep(half + 1.5, half + 3.5, dd)
@@ -295,7 +274,6 @@ def border_side(C, r, letter):
     if not np.any(np.abs(val) > 0.05):
         return "tight", None, dict(counts)
     counts[kind] = int(fits.sum())
-    # how far the relief reaches into this room and into the land across (the edge record, edge_records())
     crest = sgn * float(np.median(off_s[fits]))
     half_w = float(np.median(hw_s[fits]))
     counts["reach"] = [round(max(half_w - crest, 0.0), 2), round(max(half_w + crest, 0.0), 2)]
@@ -307,7 +285,7 @@ def _border_chunk(ids):
     """[(room, its four sides' rows, its piece's bytes or None where it was read back)]; with C.kept_borders (border_relief(pieces=)) a room
     whose inputs hash (border_digest()) is its piece's takes the piece's rows (FEAT.517 B1)."""
     import pickle
-    C = ctx.fork_context()                  # a pool job: the context its forked process inherited
+    C = ctx.fork_context()
     kept = getattr(C, "kept_borders", None)
     out = []
     for i in ids:
@@ -362,7 +340,7 @@ def border_digest(C, r):
     for cx in range(int(math.floor(w)) - 2, int(math.floor(w + ww)) + 3):
         for cy in range(int(math.floor(s)) - 2, int(math.floor(s + hh)) + 3):
             ks.update(C.border_corr.get((cx, cy), ()))
-    for k in sorted(ks):            # (a walk by its bytes: its number in C.border_walks is no input)
+    for k in sorted(ks):
         seg, half = C.border_walks[k]
         hx.array(seg)
         hx.text(repr(half))
@@ -375,8 +353,6 @@ def border_digest(C, r):
     return hx.hexdigest()
 
 
-# --- the barrier record per edge (FEAT.91 package 11): surface.json `borders.edges`, one record per closed edge of a room of whole cells, keyed
-# as the client keys an edge (MapRoomView.edge_key(): "v:x:y:z" the line west of cell x, "h:x:y:z" the line south of cell y, z the storey: 0)
 EDGE_MATERIAL = {"rock": "rock", "mountains": "rock", "hills": "earth", "forest": "earth", "field": "earth"}
 
 
@@ -413,7 +389,6 @@ def edge_records(C, rows):
         mx, my = w + ww / 2.0 + ex * (ww / 2.0 + 0.25), s + hh / 2.0 + ny * (hh / 2.0 + 0.25)
         o = C.index.at(mx, my, skip=i)
         across = str(o["id"]) if o is not None else ""
-        # (the cheap tests first: the same truth, 25 traps times 50,000 sides)
         trap = any(abs(t["cx"] - mx) < 0.6 and abs(t["cy"] - my) < 0.6 and rects_meet(r["rect"], t["rect"])
                    for t in getattr(C, "traps", {}).values())
         owner = min([x for x in (str(i), across) if x and x in C.plate_by_id], key=int, default=str(i))
@@ -425,7 +400,6 @@ def edge_records(C, rows):
     return dict(sorted(out.items()))
 
 
-# a record's fields, in order (kept short: one a closed edge, some 40,000 of them): flags bit 1 mesh_wall, bit 2 death_step
 EDGE_FIELDS = ["code", "height", "material", "reach_in", "reach_across", "flags", "room", "across", "owner"]
 
 
@@ -451,7 +425,7 @@ def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
                 made += 1
                 pieces.put(surface_pieces.BORDER, i, data)
     for name in ("kept_borders", "border_code", "border_room_digests"):
-        vars(C).pop(name, None)             # (the run's pieces stay off the context)
+        vars(C).pop(name, None)
     delta = np.zeros(h.shape, np.float32)
     codes = collections.defaultdict(lambda: ["-"] * 4)
     theirs = []
@@ -467,7 +441,7 @@ def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
         j0, i0, val = patch
         hgt, wid = val.shape
         prev = delta[j0:j0 + hgt, i0:i0 + wid]
-        take = np.abs(val) > np.abs(prev)          # sides overlap at corners: the stronger relief wins point by point
+        take = np.abs(val) > np.abs(prev)
         prev[take] = val[take]
     opposite = {"n": "s", "s": "n", "e": "w", "w": "e"}
     for i, letter, o in theirs:

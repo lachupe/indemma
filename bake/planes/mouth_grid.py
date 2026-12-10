@@ -47,7 +47,7 @@ def off_line(land, before, out, along, seat, free, half):
     sign = 1 if float(np.take(out, 1, axis).flat[0] - np.take(out, 0, axis).flat[0]) > 0 else -1
     k = np.arange(land.shape[axis])
 
-    def inside(shift):          # where the point `shift` steps along `out` lies in the window (np.roll wraps)
+    def inside(shift):
         ok = (k + shift * sign >= 0) & (k + shift * sign < k.size)
         return np.broadcast_to(ok[:, None] if axis == 0 else ok[None, :], land.shape)
     line = inside(-1) & (out > 0.0) & (out <= UNIT * 1.0001)
@@ -55,7 +55,7 @@ def off_line(land, before, out, along, seat, free, half):
     points = sorted(zip(*np.nonzero(line)), key=lambda q: float(along[q]))
     for _ in range(len(points)):
         front, back, front2 = (np.roll(land, n * sign, axis) for n in (1, -1, 2))
-        back, front2 = np.where(inside(1), back, land), np.where(inside(-2), front2, front)     # past the window: no step
+        back, front2 = np.where(inside(1), back, land), np.where(inside(-2), front2, front)
         step = np.abs(land - front)
         crease = line & (step >= SHEER) & (step - np.maximum(np.abs(front - front2), np.abs(back - land)) >= KINK)
         moved = free & ((np.abs(land - was) > 0.05) | (np.abs(front - np.roll(was, sign, axis)) > 0.05)) & (np.abs(along - at) >= half)

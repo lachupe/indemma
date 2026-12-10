@@ -28,7 +28,7 @@ from __future__ import annotations
 from bake.planes.house_footprint import MARGIN, footprint
 from bake.sockets import socket_bed
 
-from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 LAND = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS")
 SIDES = ("north", "east", "south", "west")
 

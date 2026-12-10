@@ -23,18 +23,18 @@ from bake.shared.surface_recipe import PLATE_CLEAR, UNIT
 from bake.surface.surface_window import CAP_REACH, CREST_AT, SLOPE
 from bake.coarse_plan.ridge_raise import RAISE
 
-LIP_STEP = 3.0            # units: the face's height (2-4)
-LIP_AT = 0.8              # the lip stands this far along the strip toward its crest (share of the strip's crest_at)
-LIP_HALF = 7.0            # units: the lip runs this far either way across the strip from the room's axis (rooms are 16 apart: neighbours' lips meet)
+LIP_STEP = 3.0
+LIP_AT = 0.8
+LIP_HALF = 7.0
 LIP_SAMPLES = 25
-LIP_LEAST = 8             # samples: a stretch shorter than this (about 4.5 units) is no lip
-LIP_MIN_ALONG = 10.0      # units from the room's middle: never a lip in the room or at its side
-LIP_WATER_AT = 4.0        # units along the strip either way of a sample where no water may lie
-LIP_LIFT = 1.0            # units: the base lies this far under the lower side (top - LIP_STEP) or the strip lifts too little to hold a step
-LIP_TIER = 1.0            # units: a stretch ends where the land's top along it leaves its lowest by more than this (the cut holds one top)
-LIP_SEARCH = 2.0          # units: a lip sample looks this far further out along the strip at a time for land that holds the step
-LIP_END = 4.0             # units: ... up to this short of the strip's far end
-LIP_JUMP = 3.0            # units: a stretch ends where two neighbouring samples' places along the strip differ by more
+LIP_LEAST = 8
+LIP_MIN_ALONG = 10.0
+LIP_WATER_AT = 4.0
+LIP_LIFT = 1.0
+LIP_TIER = 1.0
+LIP_SEARCH = 2.0
+LIP_END = 4.0
+LIP_JUMP = 3.0
 
 
 def lip_lines(ridges, plates, why=None):
@@ -59,7 +59,7 @@ def lip_lines(ridges, plates, why=None):
                 continue
             t = np.linspace(-LIP_HALF, LIP_HALF, LIP_SAMPLES)
             seed = (zlib.crc32((str(ridge["id"]) + str(rid)).encode()) % 997) * 0.37
-            wob = (value_noise(t / 5.0 + seed, np.full(LIP_SAMPLES, seed * 0.13)) - 0.5) * 1.6       # the lip wanders along the strip, never a ruled line
+            wob = (value_noise(t / 5.0 + seed, np.full(LIP_SAMPLES, seed * 0.13)) - 0.5) * 1.6
             ln = {"id": "%s/%s" % (ridge["id"], rid), "ridge": ridge["id"], "room": rid, "nlow": (-ex, ny), "crest": float(crest), "dir": (ex, ny),
                   "ci": p["ci"], "cj": p["cj"], "t": t, "d": along + wob, "far": length - LIP_END,
                   "avoid": (ridge.get("avoid") or {}).get(rid, ()), "caps": (ridge.get("caps") or {}).get(rid, ()),
@@ -98,7 +98,6 @@ def land_top(ln, base):
     lift = np.maximum(ln["crest"] - base, 0.0)
     limit = np.full(len(base), np.inf)
     if len(ln["avoid"]):
-        # every rect at once, samples down and rects across (bake-speed 4c: the same values, a minimum is exact in any order)
         a0, b0, a1, b1 = (np.asarray(v, np.float64)[None, :] for v in zip(*ln["avoid"]))
         x, y = px[:, None], py[:, None]
         gap = np.hypot(np.maximum(np.maximum(a0 - x, x - a1), 0.0), np.maximum(np.maximum(b0 - y, y - b1), 0.0)) * 16.0
@@ -137,7 +136,6 @@ def place_line(C, ln):
     for s in np.arange(0.0, max(ln["far"] - float(np.min(d0)), 0.0) + 1e-6, LIP_SEARCH):
         d = np.minimum(d0 + s, max(ln["far"], float(np.max(d0))))
         p, o = line_at(ln, d)
-        # only the samples not yet placed are read (each sample's own: the same values; bake-speed 4c), all at once
         at = np.arange(len(d0)) if out is None else np.flatnonzero(~found)
         base = bases_at(C, *point_cell(p[at, 0], p[at, 1]))
         top, held = land_top(dict(ln, off=o[at]), base)
@@ -165,7 +163,6 @@ def lip_cuts(C, ridges, plates, why=None, workers=1, memo=None):
         if workers > 1 and C is ctx.fork_context():
             return ctx.pmap_shared(_line_job, part, workers)
         return [line_cuts(C, ln) for ln in part]
-    # `memo(lines, build)`: each line's (cuts, records, why) read back as a piece where its stamp is the same (surface_bake.by_piece())
     parts = memo(lines, build) if memo is not None else build(lines)
     cuts, recs = [], []
     for line_cut, line_recs, line_why in parts:

@@ -64,7 +64,7 @@ def finish_rivers(C, h, pieces=None):
         row, keep = _finish_course(C, h, rv, keep)
         report.append(row)
         if digest is not None:
-            text = json.dumps(row).encode()        # (its keys in their order: the report is written as it is)
+            text = json.dumps(row).encode()
             pieces.put(surface_pieces.RIVER, key, surface_pieces.wrap(digest, np.array([len(text)], "<i8").tobytes() + text
                                                                       + np.ascontiguousarray(h[Y0:Y1, X0:X1], "<f4").tobytes()))
     return report
@@ -155,15 +155,12 @@ def _finish_course(C, h, rv, keep):
         bank = lv + 0.35 * np.maximum(dm - 2.0, 0.0)
     sub = h[Y0:Y1, X0:X1].ravel()
     free = (owner.ravel() < 0) & np.isnan(ctarget.ravel()) & (dm <= (hw + 8.0 if not canyon else 40.0))
-    # the land falls from the rooms' plates and walks to the canyon in a steep slope (CUT_GRADE), not in faces round them: a canyon
-    # carved round the held points left them standing as pillars and blades (the user, 2026-10-18: 8260 "very peaky rooms", the
-    # fins of the 8698 / 8087 gorge); the bed itself (its half width and a unit) is the canyon's
     held = np.where(owner >= 0, h[Y0:Y1, X0:X1], np.where(~np.isnan(ctarget), h[Y0:Y1, X0:X1], -np.inf))
     skirt = held_skirt(held, CUT_GRADE)
     bed_core = (dm <= (canyon["half"] if canyon else 2.0) + 1.0)
     bank = np.where(bed_core, bank, np.maximum(bank, skirt.ravel()))
     h[Y0:Y1, X0:X1] = np.where(free, np.minimum(sub, bank), sub).reshape(X.shape)
-    if not canyon:      # then the gentle bank away from the rooms (FIX.372, bake/land/valleys.py), the cut above left as it was
+    if not canyon:
         keep = gentle_bank(C, h, path, level, keep)
     after = bilinear_pts(h, path)
     row = {"id": rv["id"], "bed_start": round(float(level[0]), 2), "bed_end": round(float(level[-1]), 2), "max_rise_before": round(rise_before, 2),
@@ -271,8 +268,6 @@ def drain_flows(C, h, say=log, pieces=None):
                 pieces.live_key(surface_pieces.DRAIN, key)
                 continue
         todo.append((net, key, digest))
-    # the held cells, which read the context and not h: raster them ahead over the workers (the cells the passes below ask for are among
-    # them; one rastered and not asked for is no harm), then free_of() is a lookup
     cells = {}
     for net, _key, _digest in todo:
         for _up, down in net:
@@ -367,8 +362,6 @@ def _drain_network(C, h, net, cell_block, free_of):
                 worst = max(worst, rise)
                 continue
             floor = C.rooms[down]["f"]
-            # let down most in the cell's middle and nothing at its lines (a bump, not the cell's square: a square pit with a strip left
-            # standing beside a cut was a blade, review 2026-10-18 point 23)
             wb = _drain_bump() * free
             delta = rise * FINE * FINE / max(float(wb.sum()), 1e-6) * wb
             new = np.where(free, np.maximum(blk - delta, min(floor - 3.0, float(blk.min()))), blk)
@@ -376,8 +369,6 @@ def _drain_network(C, h, net, cell_block, free_of):
             h[jd:jd + FINE, id_:id_ + FINE] = new
             lowered.add(cd)
             worst = max(worst, rise - (float(blk.mean()) - float(new.mean())))
-        # done when a pass moved nothing: a pass that let a cell down can leave an exit before it rising again (its upstream cell let down
-        # after it was read); the old stop (no rise left in the pass) depended on whether another network still ran
         if not moved:
             break
     return lowered, worst

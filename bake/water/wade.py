@@ -17,8 +17,8 @@ import numpy as np
 from bake.shared.common import f16_up
 from bake.shared.grid import FINE, UNIT
 
-PLAYER_INSET = 3.0          # src/runtime/app/walker.gd PLAYER_INSET: units from the middle a figure arriving by a side stands (room's scale)
-WALK_MARGIN = 1.0           # points past the arrival spots (a spot is read at the point nearest it)
+PLAYER_INSET = 3.0
+WALK_MARGIN = 1.0
 
 
 def shallows(out, lev, wet, owner, disc_of, shallow_plates, depth):

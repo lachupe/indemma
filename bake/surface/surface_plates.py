@@ -22,7 +22,7 @@ def class_of(m, spec):
     cls = CLASS_OF.get(m.get("terrain") or "FIELD", "field")
     if cls in ("mountains", "hills") and (ROCK_NAMES.search(m.get("name", "")) or spec.get("words")):
         return "rock"
-    if (m.get("terrain") or "") == "INDOORS" and CARVED_ROCK.search(m.get("desc") or ""):     # the words reach here for hand floors (surface_io)
+    if (m.get("terrain") or "") == "INDOORS" and CARVED_ROCK.search(m.get("desc") or ""):
         return "rock"
     return cls
 
@@ -37,7 +37,7 @@ def make_rooms(inputs):
     rooms, trap_rooms = {}, {}
     for spec in inputs["specs"]:
         i = spec["id"]
-        order = int(i) if str(i).isdigit() else 0       # the room's identity, never its place in the list (ADR 0261: an edit stays local)
+        order = int(i) if str(i).isdigit() else 0
         m = mp[i]
         w, s, ww, hh = spec["rect"]
         rec = {"id": i, "name": m.get("name", ""), "terrain": m.get("terrain") or "FIELD", "desc": m.get("desc", ""), "cls": class_of(m, spec),
@@ -47,8 +47,6 @@ def make_rooms(inputs):
                "natural": bool(m.get("natural")), "water_body": m.get("water_body"), "marsh": m.get("marsh", 0.0), "miniature": miniatures.get(i) if i in realised else None,
                "deck_front": m.get("deck_front")}
         if i in land_rooms and i in realised:
-            # FEAT.118: a room of a miniature whose rooms are land rooms of the bake: a natural room of the land at its own level, not a built
-            # footprint (plate_rule(), miniature_terraces()); held to its miniature's other rooms by their lifts (room_planes.solve())
             rec.update(land_room=True, lift=float(land_rooms[i]["lift"]), space=str(land_rooms[i]["space"]), scale=float(land_rooms[i].get("scale", 1.0)))
         if i in traps:
             trap_rooms[i] = rec
@@ -56,10 +54,6 @@ def make_rooms(inputs):
             rooms[i] = rec
     bridges = {}
     for i, e in (inputs.get("fixed") or {}).items():
-        # A deck (a bridge drawn in its river's own cell, settle_input's `decks`: 7619 Hastily Built Bridge over a River) is a bridge of the
-        # surface as much as one beside its river: the river's line runs on under it (water_bake.water_links()) and its cell's ground is the
-        # surface's (owned_cells()). Left out (fix10, the user, 2026-10-18: "rivers dried out", "see through"), the river stopped at both
-        # sides of the deck and the cell under it drew no ground: the sky showed between the planks and the bank.
         if e.get("kind") not in ("bridge", "deck") or i not in mp or i in rooms:
             continue
         m = mp[i]
@@ -72,9 +66,6 @@ def make_rooms(inputs):
     return rooms, trap_rooms, bridges
 
 
-# =============================================================================================================================
-# Plates (surface.md section 3)
-# =============================================================================================================================
 def base_points(C, js, is_):
     """B at integer points (the bake's coarse land and its detail), for the plate rule."""
     h = C.up_land.at(js, is_)
@@ -125,11 +116,10 @@ def plate_rule(C, r, index):
         if found is not None:
             nb.append((found["f"], found["id"]))
         elif (r["id"], k) in C.open_water:
-            nb.append((f, None))                       # an open-water side: the water lies there at this room's level
+            nb.append((f, None))
         else:
             bare.append((k, cx + ex * 9.0 / 16.0, cy + ny * 9.0 / 16.0))
             nb.append(None)
-    # the bearings with no room nor open water: the base land 9 units out, read at once (bases_at(): base_at()'s values; bake-speed 4c)
     if bare:
         for (k, _x, _y), v in zip(bare, bases_at(C, [b[1] for b in bare], [b[2] for b in bare])):
             nb[k] = (float(v), None)
@@ -144,17 +134,13 @@ def plate_rule(C, r, index):
     rects = []
     hw_part, hh_part = r["w"] / 2.0 - 0.9, r["h"] / 2.0 - 0.9
     lim = [hw_part, hw_part, hh_part, hh_part]
-    # A portal's side leaves room for the face its door is set into (docs/tasks/archive/height-field/entrances.md): clip (west, east, south, north).
     for k_side, letter in ((0, "w"), (1, "e"), (2, "s"), (3, "n")):
         if (r["id"], letter) in getattr(C, "portal_sides", {}):
             lim[k_side] = min(lim[k_side], (r["w"] if letter in "we" else r["h"]) / 2.0 - PORTAL_ROOM)
     lim = tuple(lim)
     if MOB_RING > cap + 1e-6:
         fits.append("mobs ring 1 needs %.1f, the part allows %.1f" % (MOB_RING, cap))
-    # EDGE content (stairwells, ways up and down, doors, entrances, way ends) is not the plate's: it stands on the plate's edge or in the corridor toward its
-    # target, on at() (the user, 2026-10-17). Only STAND content (the landing spot, the mobs' ring 1, the props' slots) must fit the plate.
     edge = list(ups) + sorted({d for d, _, fl in r["exits"] if d in ("north", "south", "east", "west") and any("DOOR" in str(x) for x in fl)})
-    # on rock no plate is smaller than the stand area (root C: a disc of the mobs' ring on a steep slope stood as a cone's tip)
     least = min(ROCK_STAND if cls in ("rock", "mountains") else MOB_RING, cap)
     radii = [float(min(max(v, least), cap)) for v in radii0]
     gx = gy = 0.0
@@ -186,18 +172,15 @@ def plate_kind(r):
     return "floor" if r["terrain"] in PLATE_TERRAINS and not r.get("natural") else "blob"
 
 
-# The terrains whose floor the client keeps as a plate (MapElevation.PLATE_TERRAINS): every other room of the grid is the land's.
 PLATE_TERRAINS = ("INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
-TERRACE_WANDER = 2.4           # units: how far in a miniature terrace's outline wanders off its rounded rect (plate_sd())
-FLOOR_OVER = 0.5                # how far past its rect a built floor's plate holds the land at its floor (a point's spacing is 4 a cell)
+TERRACE_WANDER = 2.4
+FLOOR_OVER = 0.5
 
-BRIDGE_UNDER = 1.0              # a room under a deck (a ledge in the bridge's cell) lower than this keeps its own land: the strip leaves its rect
+BRIDGE_UNDER = 1.0
 
 
 def bridge_plate(C, b):
     ci, cj = pt_of(b["cx"], b["cy"])
-    # Rooms standing under the deck in its cell (8207 Ledge under 8088 A Sloping Bridge, MAPEDIT.49): the deck's strip is not land
-    # over them (review 19/21: the deck is a slab over the ledge, the body stands under it), their own plate and the membrane are.
     under = []
     for k in C.index.near(b["cx"], b["cy"], 1):
         r = C.rooms.get(k)
@@ -236,34 +219,24 @@ def plate_sd(p, dx, dy):
         al, ac = (dx, dy) if p["along"] == "x" else (dy, dx)
         return np.maximum(np.abs(al) - BRIDGE_REACH, np.abs(ac) - BRIDGE_HALF)
     if p["kind"] == "socket":
-        return socket_bed.socket_sd(p, dx, dy)          # FEAT.287: a gem's bed, flat, its outline the gem's footprint and a border
+        return socket_bed.socket_sd(p, dx, dy)
     if p["kind"] == "floor":
-        # a built or dug floor the client keeps as a plate (PLATE_TERRAINS): its whole rect and FLOOR_OVER past it, so the plate's
-        # sides meet the land at its floor by construction (one ground, 2026-10-17 part D)
         qx, qy = np.abs(dx) - (p["w"] / 2.0 + FLOOR_OVER), np.abs(dy) - (p["h"] / 2.0 + FLOOR_OVER)
         return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0)
     if p["kind"] == "built":
-        # a footprint of a miniature: its rect less a unit, the corners rounded; toward another room of its terrace (miniature_terraces())
-        # it reaches a unit past its side, so the terrace is one plate over the whole footprint
         gw, ge, gs, gn = p.get("grow", (-1.0, -1.0, -1.0, -1.0))
         g = 1.0 + TERRACE_WANDER / 2.0
         x0, x1 = -p["w"] / 2.0 + 2.5 - (gw + 1.0) * g, p["w"] / 2.0 - 2.5 + (ge + 1.0) * g
         y0, y1 = -p["h"] / 2.0 + 2.5 - (gs + 1.0) * g, p["h"] / 2.0 - 2.5 + (gn + 1.0) * g
         mx, my = (x0 + x1) / 2.0, (y0 + y1) / 2.0
         qx, qy = np.abs(dx - mx) - (x1 - x0) / 2.0, np.abs(dy - my) - (y1 - y0) / 2.0
-        # its outline wanders as a room's border does (FEAT.67: no straight side, none on a cell's line): two noises of the place, in by
-        # TERRACE_WANDER at the most, out by half a unit (the four points round each room's middle stay its own: raster_plates()); toward
-        # a member across a side it reaches past it by the wander more, so the terrace stays one plate
         ex, ny = p["ci"] * UNIT + dx, -p["cj"] * UNIT + dy
         wander = TERRACE_WANDER * (0.65 * value_noise(ex / 5.3 + 13.1, ny / 5.3 + 7.7) + 0.35 * value_noise(ex / 2.2 + 3.9, ny / 2.2 + 41.3)) - 0.5
         sd = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - 1.5 + wander
-        # the stand round the room's middle (the mobs' ring 1) is the terrace's whatever the wander; not a room of water's (its middle is
-        # the water's: a miniature's shallows over a river room, 105885)
         return sd if p["cls"] == "water" else np.minimum(sd, np.hypot(dx, dy) - MOB_RING)
     d = np.hypot(dx, dy)
     sd = d - radius_at(p, np.arctan2(dy, dx))
     if p.get("cls") == "water":
-        # a room of water owns its rounded area: no entrance rect, no clip at the cell's lines (those exist to join land plates; water track S7)
         return sd
     for (e0, n0, e1, n1) in p["rects"]:
         sd = np.minimum(sd, np.maximum(np.maximum(e0 - dx, dx - e1), np.maximum(n0 - dy, dy - n1)))
@@ -271,10 +244,10 @@ def plate_sd(p, dx, dy):
     return np.maximum(sd, np.maximum(np.maximum(-dx - cw, dx - ce), np.maximum(-dy - cs, dy - cn)))
 
 
-RIM_BEARINGS = 32       # the published rim: the plate's edge at this many bearings from east, counter clockwise (surface.json plates `rim`)
-RIM_WINDOW = np.linspace(-0.5, 0.5, 5)   # the rays of one bearing's window, in steps of bearing
-RIM_SCAN = 0.25        # the outward scan's step (units) before the bisection; every rect and clip feature of a plate is wider
-RIM_BISECT = 14        # halvings of the last step: 0.25 / 2**14 is far below the published two decimals
+RIM_BEARINGS = 32
+RIM_WINDOW = np.linspace(-0.5, 0.5, 5)
+RIM_SCAN = 0.25
+RIM_BISECT = 14
 
 
 def rim_of(p):
@@ -289,7 +262,7 @@ def rim_of(p):
     elif p["kind"] in ("built", "floor"):
         reach = max(p["w"], p["h"]) + 2.0 * (TERRACE_WANDER + FLOOR_OVER) + 4.0 + max([abs(v) for v in p.get("grow", ())] + [0.0]) * (1.0 + TERRACE_WANDER / 2.0)
     else:
-        reach = max([float(p["cap"])] + [abs(v) for r in p["rects"] for v in r]) + 2.0      # (radius_at() never passes cap; a rect ends where it says)
+        reach = max([float(p["cap"])] + [abs(v) for r in p["rects"] for v in r]) + 2.0
     steps = np.arange(0.0, reach + RIM_SCAN, RIM_SCAN)
     c, s_ = np.cos(angles)[:, None], np.sin(angles)[:, None]
     inside = plate_sd(p, c * steps[None, :], s_ * steps[None, :]) <= 0.0
@@ -347,8 +320,6 @@ def miniature_terraces(rooms, plate_by_id, held=(), lifted=()):
                 a, b = find(i), find(j)
                 if a != b:
                     parent[max(a, b, key=int)] = min(a, b, key=int)
-    # And the rooms of one miniature, touching or not (FIX.330): the client stands a miniature at one level (LayoutLand.settle_on_land()),
-    # so its terrace is one; the ruins of Fornost fell into two groups on the castle hill (12.36 and 14.20) under its one level 12.95.
     first_of = {}
     for i in built:
         space = rooms[i].get("miniature")
@@ -382,7 +353,6 @@ def miniature_terraces(rooms, plate_by_id, held=(), lifted=()):
             w, s, ww, hh = rooms[m]["rect"]
             grow = []
             for k, (ex, ny) in enumerate(((-1, 0), (1, 0), (0, -1), (0, 1))):
-                # a member across this side (a probe a little past its middle) on this room's level: reach over it
                 px = w + ww / 2.0 + ex * (ww / 2.0 + 0.05)
                 py = s + hh / 2.0 + ny * (hh / 2.0 + 0.05)
                 o = index.at(px, py, skip=m)
@@ -398,12 +368,6 @@ def miniature_terraces(rooms, plate_by_id, held=(), lifted=()):
     return out
 
 
-## A miniature on a slope steps (ADR 0180, terrace_steps()): a village of two rooms or more in the open (no room dug or under water:
-## DUG_TERRAINS); the land's rooms within SLOPE_RING cells of its rooms give the slope; their floors spread over SLOPE_LEAST, each room of the
-## miniature stands at their floors' weighted mean at its middle (the nearer, the more), within their spread, centred on the terrace's own level
-## (the village as a whole stays where the solve put it: only its houses spread up and down the slope), two touching rooms of it at most
-## STEP_MOST apart (a way between them walked: GroundWays' stair rule allows more). A spread under SPREAD_LEAST is level land, over SPREAD_MOST a
-## cliff or a mountain beside it, not a slope: one level as before. Rooms within STEP_SAME are one level: their plates reach over the side they share.
 SLOPE_RING = 1
 SLOPE_LEAST = 1.5
 SPREAD_LEAST = 0.5
@@ -467,7 +431,7 @@ def terrace_steps(members, rooms, land, held, level):
             moved = True
         if not moved:
             break
-    if len(free) == len(members):          # (centred again: the walk's easing moved the ends)
+    if len(free) == len(members):
         mid = float(np.median([want[m] for m in members]))
         for m in members:
             want[m] += level - mid

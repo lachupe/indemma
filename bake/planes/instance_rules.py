@@ -20,11 +20,10 @@ from bake.shared import vocab
 from bake.shared.common import UnionFind
 
 ROOT = store_paths.ROOT
-TEXT_OUT = 520               # characters of the room outside's description
-TEXT_IN = 360                # characters of the room inside's description
-NAMES = 14                   # room names of a space given to the reader
+TEXT_OUT = 520
+TEXT_IN = 360
+NAMES = 14
 
-# --- The closed vocabularies (the prompt copies these) --------------------------------------------------------------
 VARIANTS = {'lair': ('spider', 'wolf', 'bear', 'snake', 'rat', 'troll', 'beast'),
             'nest': ('bird', 'hornet', 'bees', 'wasp', 'other'),
             'elven_home': ('talan', 'flet', 'house'),
@@ -32,19 +31,14 @@ VARIANTS = {'lair': ('spider', 'wolf', 'bear', 'snake', 'rat', 'troll', 'beast')
             'camp': ('dunland', 'rohan', 'orc', 'bandit', 'ranger', 'plain'), 'orc_camp': ('orc', 'goblin', 'uruk')}
 CULTURES = ('dunland', 'orc', 'elven', 'dwarven', 'hobbit', 'dunedain', 'mannish', 'rohan', 'beorning', 'ent',
             'natural', '')
-# KIND: what the player walks through at the entrance.
 KINDS = ('cave_mouth', 'lair_mouth', 'nest_hole', 'house_door', 'gate', 'archway', 'stair_head', 'hatch', 'ladder',
          'climb', 'tunnel', 'gangway', 'tent_flap', 'path', 'gap', 'hole', 'dive', 'other')
-# SET_INTO: what the entrance sits in (the land or the thing round it).
 SET_INTO = ('cliff', 'hillside', 'outcrop', 'knoll', 'ground', 'wall', 'building', 'palisade', 'hedge', 'thicket',
             'tree', 'open', 'water_edge', 'water')
 DOORS = ('none', 'leaf', 'hidden')
 LEAVES = ('', 'wood', 'iron', 'stone', 'rock', 'boulder', 'branches', 'hide', 'grate', 'trapdoor', 'web')
 SIZES = ('narrow', 'door', 'wide', 'gate')
 CONF = (0.9, 0.7, 0.4, 0.2)
-# The group reading's words over the rule's (gri-3/3b), which a site and a hand row speak too: one-way ways take the kind of
-# what is seen; culvert (a dug-out's mouth in a bank) and window are kinds, water_gate a gate at the water; bank and fence
-# settings; ruin is a STATE, not a type.
 SITE_KINDS = KINDS + ('water_gate', 'culvert', 'window')
 SITE_SET_INTO = SET_INTO + ('bank', 'fence')
 FRAMES = ('rock', 'earth', 'timber', 'stone', 'brick', 'wattle', 'none', '')
@@ -52,9 +46,6 @@ STATES = ('intact', 'worn', 'ruined', 'abandoned', 'defiled', 'burned', 'flooded
 SHOW = ('instance', 'miniature', 'world')
 PARTS = ('building', 'yard', 'garden', 'cellar', 'loft', 'tower', 'gatehouse', 'hall', 'chamber', 'crypt', 'tunnels',
          'cave', 'lair', 'street', 'water', 'battlements', 'stair', 'other')
-# The recipes: what the bake lays for the instance, and in which step (land, edges, sides, props). The user,
-# 2026-11-10: "these places need to be handled during the bake. They need and deserve embedding into the world";
-# never an icon on unchanged land.
 RECIPES = {
     'rock_mouth': 'land: a rock face (cliff) or outcrop raised on the cave side, its face toward the room; edges: the '
                   'portal mouth; sides: the opening cut in the rock side; land/paint: a worn approach to the mouth',
@@ -89,8 +80,8 @@ RECIPES = {
     'track': 'sides: a gap in the hedge or trees with a worn path (paint); land: none',
     'ship': 'props: a ship moored at the side with a gangway; water: none',
 }
-LETTER = vocab.letters(6)                       # the shared directions (data/vocab/directions.json): name -> letter ...
-OPPOSITE = vocab.opposite(6, as_letters=True)   # ... and letter -> the opposite letter
+LETTER = vocab.letters(6)
+OPPOSITE = vocab.opposite(6, as_letters=True)
 WATER = ('WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER')
 CAVE_T = ('CAVERN', 'TUNNEL')
 
@@ -103,8 +94,6 @@ def clip(text, n):
     text = ' '.join(str(text or '').split())
     return text if len(text) <= n else text[:n].rsplit(' ', 1)[0] + ' ...'
 
-
-# --- gather -----------------------------------------------------------------------------------------------------------
 
 def ancestors(spaces, space):
     """The spaces a space lies in (its parent, the parent's parent ...)."""
@@ -133,7 +122,7 @@ def space_ways(edges, members, spaces=None):
             of_room[i].add(space)
     out = collections.defaultdict(list)
     for x in edges['edges']:
-        pair = edge_records.rooms_of(x)      # a one-face record (a bent exit, FIX.833) names its room across in `far`
+        pair = edge_records.rooms_of(x)
         if pair is None:
             continue
         a, b = int(pair[0]), int(pair[1])
@@ -150,7 +139,7 @@ def space_ways(edges, members, spaces=None):
         for inside, outside in ((a, b), (b, a)):
             fresh = {s for s in of_room[inside] - of_room[outside]
                      if not any(s in up.get(o, ()) for o in of_room[outside])}
-            if fresh:       # the deepest space the way enters (a child's way is not its parent's entrance)
+            if fresh:
                 crossing[min(fresh, key=lambda s: (len(members[s]), s))] = (outside, inside)
         for space in ((set(rows) & set(members)) or set(crossing)):
             row = rows.get(space, {})
@@ -163,7 +152,7 @@ def space_ways(edges, members, spaces=None):
             else:
                 continue
             if not row and not x.get('exit_' + face):
-                continue        # no exit from the room outside: a closed side, not a way in
+                continue
             side = LETTER.get(x.get('dir_' + face), x.get('dir_' + face))
             out[space].append((x, row, outside, inside, side))
     return out
@@ -241,7 +230,7 @@ def gather(world, map_path, extra=None, edges=None, mm=None):
                 'others': nb, 'closed_sides': closed,
                 'now': {k: v for k, v in p.items() if v not in ('', None, False)},
             })
-            if side == 'u' and r['terrain'] in WATER:      # the rooms beside a river a cave is entered up from (FIX.636: bank_of())
+            if side == 'u' and r['terrain'] in WATER:
                 entrances[-1]['beside'] = {d: {'terrain': mm[j]['terrain'], 'name': mm[j]['name']} for d, j in
                                            ((d, cells.get((r['at'][0] + dx, r['at'][1] + dy, r['at'][2]))) for d, (dx, dy) in STEP.items()) if j}
         members_here = members.get(space, set())
@@ -283,11 +272,6 @@ def gather(world, map_path, extra=None, edges=None, mm=None):
     return out
 
 
-
-
-# --- rules ------------------------------------------------------------------------------------------------------------
-# A space's type from its name first (the mapper's and MUME's own word), then the found layer's kind, then the rooms'
-# readings (rr-6 place.kind). The first match wins, so the specific names come first.
 NAME_TYPES = (
     ('nest', r"\b(nest|nests|hive|beehive|eyrie)\b"),
     ('lair', r"\b(lair|spiders?'?|webs?|webbed|web-draped|wolf|wolves'?|warg|wargs|bear's)\b"),
@@ -339,8 +323,6 @@ BUILDING = ('house', 'hut', 'inn', 'shop', 'farm', 'barn', 'mill', 'temple', 'to
 OPEN = ('path', 'grove', 'thicket', 'garden', 'other', 'ent_house')
 FAMILIES = (UNDER + ('lair', 'cellar'), BUILDING + ('tree_house', 'barrow'), WALLED + ('tower', 'orc_camp', 'ruin'),
             OPEN + ('camp', 'tent', 'orc_camp', 'village', 'lair', 'nest', 'elven_home'))
-# The generic symbol of a type (the user, 2026-11-10: where no fitting icon or model exists, ONE generic icon or model
-# per type, never nothing and never a guess). Icons the client has today; the late phase adds ruin, temple, inn.
 ICON_OF = {'city': 'town', 'town': 'town', 'village': 'village', 'fort': 'gate', 'orc_camp': 'gate', 'camp': 'hut',
            'tent': 'hut', 'tower': 'tower', 'temple': 'house', 'house': 'house', 'elven_home': 'house', 'hut': 'hut',
            'inn': 'house', 'shop': 'house', 'farm': 'house', 'barn': 'house', 'mill': 'house', 'cellar': 'stair',
@@ -355,7 +337,7 @@ CULTURE_WORDS = (('dunland', r'dunland|dunlend|dobac'), ('orc', r'\borc|ork|gobl
                  ('mannish', r'mannish|bree|man\b|men\b|human'), ('natural', r'natural|animal|beast'))
 
 WORDS = {
-    'stair': r'\b(stairs?|stairway|staircase|steps|flight of)\b',     # a built stair the words name (FIX.636), as SpaceRules' own
+    'stair': r'\b(stairs?|stairway|staircase|steps|flight of)\b',
     'cliff': r'\b(cliffs?|precipice|rock ?walls?|wall of (grey |black |solid )?rock|sheer|crags?|rock ?face|escarpment)\b',
     'hill': r'\b(hills?|hillside|slopes?|mound|knoll|ridge|rise|bank|hummock)\b',
     'rock': r'\b(rocks?|rocky|boulders?|stones?|outcrop|ledge|granite)\b',
@@ -374,11 +356,10 @@ LEAF_WORDS = (('trapdoor', r'trap ?door|hatch'), ('grate', r'grate|grating|bars|
 MOUTH_SET = {'rock_face': 'cliff', 'outcrop': 'outcrop', 'hump': 'knoll', 'fissure': 'cliff', 'bank': 'water_edge',
              'hole': 'ground'}
 CLIMB_WAYS = ('climb', 'tree', 'ladder', 'rope_ladder', 'rope')
-# A cave entered up out of a river (FIX.636, decided by Fable 2026-11-25): its mouth on a bank side, never in the stream (bank_of()).
-STEP = {'n': (0, 1), 'e': (1, 0), 's': (0, -1), 'w': (-1, 0)}     # MMapper cells: north is +y
-BANK_RANK = {'MOUNTAINS': 3, 'HILLS': 2}     # land beside the water by how high it stands over it; other land 1, water or nothing 0
-BANK_HEIGHT = (1.0, 3.04, 4.6)              # units of bank over the water by rank 1..3 (mouth_land LIP, RISE, LEVEL_HEIGHT); a named cliff the last
-SILL_MOST = 2.0                             # the sill: a climb above the waterline, this or a third of the bank, whichever is less
+STEP = {'n': (0, 1), 'e': (1, 0), 's': (0, -1), 'w': (-1, 0)}
+BANK_RANK = {'MOUNTAINS': 3, 'HILLS': 2}
+BANK_HEIGHT = (1.0, 3.04, 4.6)
+SILL_MOST = 2.0
 BANK_NAMES = r'\b(banks?|walls?|cliffs?|precipice|crags?|escarpment)\b'
 
 
@@ -521,14 +502,10 @@ def entrance_of(rec, typ, variant, e):
            'leaf': leaf_of(e['door'], typ) if (has_leaf or hidden) else '', 'size': 'door', 'closed_side': True}
     kind, setting = '', ''
     if t_out in WATER and t_in in WATER and typ in UNDER and side in 'nesw' and 'UNDERWATER' not in (t_out, t_in):
-        # a swim from open water into the water of a cave (the troll hold's Pool 16165 from Confluence of Two Streams 16026,
-        # FIX.635): a low mouth at the water line in the bank's rock, never an opening standing in the stream
         kind, setting = 'cave_mouth', mouth_setting(e, text)
     elif t_out in WATER and typ in UNDER and side == 'u' and 'UNDERWATER' not in (t_out, t_in) and not says('stair', text + ' ' + inner):
-        # a way up out of a river into a cave (12721 Glanduin up 13237 Cave in the Cliff, FIX.636): its mouth in the bank's rock above the water,
-        # facing the water (SpaceRules draws it a cave), never a stair head or a shaft standing in the stream
         kind, setting = 'cave_mouth', mouth_setting(e, text)
-        row['bank'], row['sill'] = bank_of(e)       # on a bank side above the waterline, facing the water (FIX.636)
+        row['bank'], row['sill'] = bank_of(e)
     elif t_out in WATER and t_in in WATER:
         kind, setting = ('dive' if 'UNDERWATER' in (t_out, t_in) or side == 'd' else 'gap'), 'water'
     elif typ == 'nest':

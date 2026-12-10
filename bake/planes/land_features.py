@@ -50,7 +50,7 @@ import os
 from bake.shared import exit_rule
 from bake.shared import paths as store_paths
 from bake.shared.grid import UNIT
-from bake.land import face_line  # (the one natural face line: the feet below wander on it, as the stage's strips' do)
+from bake.land import face_line
 from bake.surface import surface_plates
 from bake.shared import noise, vocab
 
@@ -58,35 +58,32 @@ ROOT = store_paths.ROOT
 
 LETTER = vocab.letters(4)
 DIAGONAL = {"northeast": (1, 1), "northwest": (-1, 1), "southeast": (1, -1), "southwest": (-1, -1)}
-ENDS = {k: "we" if k in "ns" else "sn" for k in "nsew"}  # the sides at a side's two ends (along 0 and along 1)
+ENDS = {k: "we" if k in "ns" else "sn" for k in "nsew"}
 SOURCE_RANK = {"hand": 5, "exit": 4, "sides": 3, "reading": 2, "zone": 1, "description": 0}
 TRUST_RANK = {"sure": 2, "candidate": 1}
 ANGLE = {"cliff": (84.0, 6.0), "drop": (75.0, 6.0), "cleft": (80.0, 6.0), "pass": (60.0, 6.0), "ledge": (80.0, 4.5)}
-CLEFT_MOST = 20.0               # units: a cleft's wall or depth at most
-PASS_MOST = 8.0                 # units: a pass's rims at most over the floor (the zone source sizes them from loose words)
-TRENCH_W = (3.0, 12.0)          # units: a trench's width at least and at most
-LEDGE_SHELF = 3.0               # units: the shelf at the floor before the face (planes_faces.LEDGE_DEPTH)
-LEDGE_WALL = 6.0                # units: the face over the shelf at least (planes_faces.LEDGE_WALL)
+CLEFT_MOST = 20.0
+PASS_MOST = 8.0
+TRENCH_W = (3.0, 12.0)
+LEDGE_SHELF = 3.0
+LEDGE_WALL = 6.0
 
-# the stage's strip rules (bake/planes/planes_faces.py, the side facts' constants of 2026-10-20), kept equal by hand
-FOOT_IN = 1.0                   # SIDE_FOOT_IN
-DEPTH = (8.0, 16.0)             # SIDE_DEPTH
-FACE_MOST = 16.0                # SIDE_FACE_MOST: a face at most a cell wide
-REACH_MOST = 32.0               # SIDE_REACH_MOST
-END = 0.3                       # SIDE_END
-LOOK = 10.0                     # SIDE_LOOK
-CONE = 1.5                      # SIDE_CONE
-CLEAR = 3.5                     # SIDE_CLEAR (points)
-W_SHAPE = 6.0                   # W_SIDE
-MET = 0.7                       # SIDE_MET
-GROOVE_HALF = 4.0               # units: a groove on a shared side at most this either side of the cell edge (the two rooms' bands)
-BRIDGE_SHOULDER = (0.5, 1.5)    # points off the walk's tube over which a bridged trench or a flank comes in whole (a natural bridge
-                                # about 6-7 units wide over the tube: 3 points or more, the blade rule's least)
-FLANK_HALF = 4.0                # units: a flank's ridge either side of the side's line (as a groove's on a shared side)
-CUT_RIM_LEAST = 6.0             # units: a wall beside a walk this high or more is cut as a face (word_cliffs.HEIGHT_LEAST)
+FOOT_IN = 1.0
+DEPTH = (8.0, 16.0)
+FACE_MOST = 16.0
+REACH_MOST = 32.0
+END = 0.3
+LOOK = 10.0
+CONE = 1.5
+CLEAR = 3.5
+W_SHAPE = 6.0
+MET = 0.7
+GROOVE_HALF = 4.0
+BRIDGE_SHOULDER = (0.5, 1.5)
+FLANK_HALF = 4.0
+CUT_RIM_LEAST = 6.0
 
 
-# ------------------------------------------------------------------------------------------------------------------- the catalogue
 def load_catalogue(path):
     with gzip.open(path, "rt") if path.endswith(".gz") else open(path) as fh:
         return json.load(fh)
@@ -104,7 +101,7 @@ def closed_sides(room):
     """The compass letters a room has no exit by at all (no way, no door, no climb): the sides a cleft's rims may stand on."""
     exs = room.get("exs") or {}
     if isinstance(exs, str):
-        exs = eval(exs)                                              # pandora_match keeps them as Python reprs
+        exs = eval(exs)
     return [letter for letter in "nesw" if letter not in exs]
 
 
@@ -128,7 +125,7 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
     counts = collections.Counter()
     candidates = []
     walls = collections.defaultdict(dict)
-    shapes = collections.defaultdict(dict)          # room -> {slot: shape}; slot: a letter, a diagonal, "ledge"
+    shapes = collections.defaultdict(dict)
 
     def offer(store, rid, slot, item, rank, what):
         old = store[rid].get(slot)
@@ -191,23 +188,16 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
                     counts["%s on a death step (the fall's lip)" % what] += 1
                     return False
                 if letter in walked and way == "up":
-                    # the peak a trail bends round, or a cleft's rim across the way: the walk keeps its tube and the wall stands on its
-                    # two flanks at full height (FEAT.91 package 9), not across the way (K7) nor nowhere
                     counts["%s on a walked side: flanks beside the walk" % what] += 1
                     return shape(letter, {"shape": "flank", "side": letter, "way": "up", "height": round(h, 1), "angle": ANGLE[kind][0],
                                           "bridge": True}, what + " flanks")
                 if letter in walked and not sf.walked_order(fact, counts, what):
                     return False
                 if not fact.get("walked") and set(ENDS[letter]) & walked:
-                    # a side beside a walk (a cleft's or a ravine's rims along the way through it): the stage's strip eases its ends
-                    # out past the corners, onto the walked side (a cliff letter across the walk); drawn here instead, its ends
-                    # stopping at the walked corner (tile_targets)
-                    # (tile_targets); its order toward a room across the side stays the stage's: the fact goes into SIDE_FACTS marked
-                    # `walked` (room_planes orders it, the stage draws no strip for it) and `order_only`
                     counts["%s: beside a walk (order in SIDE_FACTS, strip here)" % what] += 1
                     rim = dict(fact, walked=True, order_only=True)
                     if way == "up" and h >= CUT_RIM_LEAST and trust == "sure":
-                        rim["cut_rim"] = True                # tools/word_cliffs.py cuts it as a real face (FEAT.91 package 9)
+                        rim["cut_rim"] = True
                         counts["%s: beside a walk, cut as a face" % what] += 1
                     offer(walls, rid, letter, rim, rank, what)
                     return shape(letter, {"shape": "wall", "side": letter, "way": way, "height": round(h, 1), "angle": ANGLE[kind][0]},
@@ -245,7 +235,6 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
                     elif not rims and walked and all(l in "ew" for l in walked):
                         rims = list("ns")
                     if not rims:
-                        # the room's closed sides (no exit at all) are the cleft's rims: two or more the cleft's walls, one a wall
                         rims = [l for l in closed_sides(mm[i]) if l not in walked]
                         if not rims:
                             counts["cleft here: no rims named, no walked axis and no closed side (not used)"] += 1
@@ -258,7 +247,6 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
                     item = {"shape": "trench", "side": letter, "way": "down", "height": round(d, 1), "width": round(w, 1),
                             "angle": ANGLE["cleft"][0]}
                     if letter in walked:
-                        # the path crosses the cleft on a natural bridge: the trench either side of the walk (FEAT.91 package 9)
                         counts["cleft on a walked side: the path on a natural bridge"] += 1
                         item["bridge"] = True
                     took = shape(letter, item, "cleft trench")
@@ -379,7 +367,6 @@ def fit_to_bake(lf, rooms, bridges=None):
             continue
         keep = []
         for x in lf["shapes"][rid]:
-            # a bridged trench or a flank stands on a walked side by design: the walk across it keeps its tube (tile_targets())
             if x.get("side") in OPP_OK and against_a_walk(rid, x["side"]) and not x.get("bridge"):
                 counts["shapes meeting another room's walked side (dropped)"] += 1
             else:
@@ -409,7 +396,6 @@ def merge_walls(side_facts, walls):
     return n
 
 
-# ------------------------------------------------------------------------------------------------------------------ one tile's land
 def _dilate(mask, k):
     import numpy as np
     out = mask.copy()
@@ -460,11 +446,9 @@ def tile_targets(shapes, ctx):
         free &= ~ctx["keep"]
     walk_d = _dist_points(ctx["walk"], int(CLEAR) + 1)
     walk_fade = noise.smoothstep(0.5, CLEAR, walk_d)
-    # a bridged shape (a trench or a flank on a walked side) comes in whole BRIDGE_SHOULDER off the tube: a natural bridge, its faces
-    # cut down (up) either side, not a broad ramp
     bridge_fade = noise.smoothstep(BRIDGE_SHOULDER[0], BRIDGE_SHOULDER[1], walk_d)
     others_cache = {}
-    lines = {}          # face_line.line_by(): the natural face line by side letter, made once a tile
+    lines = {}
 
     def line_of(L):
         return face_line.line_by(lines, ex, ny, L)
@@ -559,9 +543,8 @@ def tile_targets(shapes, ctx):
                     recs.append(rec)
                     continue
                 cxr, cyr = (w_ + ww if sx > 0 else w_), (s_ + hh if sy > 0 else s_)
-                dx = (ex - cxr) * 16.0 * sx                   # units beyond the corner, east (west) and north (south)
+                dx = (ex - cxr) * 16.0 * sx
                 dy = (ny - cyr) * 16.0 * sy
-                # the two sides' feet on the natural face line (bake/land/face_line.py), meeting where the lines cross at the corner
                 o = np.minimum(dx - line_of("e" if sx > 0 else "w"), dy - line_of("n" if sy > 0 else "s")) + FOOT_IN
                 depth = float(np.clip(6.0 + hgt, *DEPTH))
                 reach = min(wf + depth, REACH_MOST)
@@ -587,7 +570,7 @@ def tile_targets(shapes, ctx):
                     if l in s["walked"]:
                         continue
                     ox, oy = {"n": (0, hh / 2 + 0.4), "s": (0, -hh / 2 - 0.4), "e": (ww / 2 + 0.4, 0), "w": (-ww / 2 - 0.4, 0)}[l]
-                    d2 = (ex - (r["cx"] + ox)) ** 2 + (ny - (r["cy"] + oy)) ** 2   # the window's land at that place
+                    d2 = (ex - (r["cx"] + ox)) ** 2 + (ny - (r["cy"] + oy)) ** 2
                     j_, i_ = np.unravel_index(int(np.argmin(d2)), d2.shape)
                     v = float(land[j_, i_]) - planes[i][0]
                     if best is None or v > best[0]:
@@ -600,9 +583,8 @@ def tile_targets(shapes, ctx):
             rec["side"] = L
             along, out, mid, run = side_frame(r, L)
             base_f = pv(i, *mid)
-            wob = line_of(L)          # the foot on the natural face line (bake/land/face_line.py)
+            wob = line_of(L)
             e_ = max(END * run, hgt, 4.0) / run
-            # the ends ease out past the corners (no cut-off end), but an end at a walked side stops at its corner, easing inside
             w0, w1 = (c in (s.get("walked") or ()) for c in ENDS[L])
             lo = noise.smoothstep(0.0, min(e_, 0.45), along) if w0 else noise.smoothstep(-e_, 0.0, along)
             hi = (1.0 - noise.smoothstep(1.0 - min(e_, 0.45), 1.0, along)) if w1 else (1.0 - noise.smoothstep(1.0, 1.0 + e_, along))
@@ -632,12 +614,12 @@ def tile_targets(shapes, ctx):
                     rec["skipped"] = "the higher side is another room's (its face holds the shelf)"
                     recs.append(rec)
                     continue
-                o = out + FOOT_IN - wob - s["shelf"]           # 0 at the face's foot, the shelf before it
+                o = out + FOOT_IN - wob - s["shelf"]
                 depth = float(np.clip(6.0 + hgt, *DEPTH))
                 end_ = min(wf + depth, REACH_MOST)
                 sel = inside & (o >= -s["shelf"]) & (o <= end_)
                 t_ = np.maximum(land, base_f + hgt * np.clip(o / wf, 0.0, 1.0) * taper)
-                t_ = np.where(o < 0.0, base_f, t_)            # the shelf itself at the floor
+                t_ = np.where(o < 0.0, base_f, t_)
                 there = stands_beyond(i, k_i, inside & (o >= 0.0) & (o <= wf + LOOK), base_f, hgt, "up", mid)
                 if there:
                     rec["skipped"] = "a room stands beyond: " + ",".join(sorted(there))
@@ -647,17 +629,15 @@ def tile_targets(shapes, ctx):
                 put(rec, sel, cone_clip(t_, sel, "up", k_i, base_f), k_i, probe, base_f, 1.0 - noise.smoothstep(end_ - 4.0, end_, o))
                 continue
             if s["shape"] == "flank":
-                # a ridge about the side's line, both flanks of the walk at full height, the walk between (bridge_fade)
                 g = FLANK_HALF + wf - np.abs(out - wob)
                 sel = inside & (g >= 0.0)
                 t_ = np.maximum(land, base_f + hgt * np.clip(g / wf, 0.0, 1.0) * taper)
                 probe = (g >= FLANK_HALF + wf - 1.5) & (along >= 0.1) & (along <= 0.9) & (bridge_fade > 0.99)
                 put(rec, sel, cone_clip(t_, sel, "up", k_i, base_f), k_i, probe, base_f, bridge=True)
                 continue
-            # a trench: on a shared side a groove centred on the cell edge; on a free side out from the foot and back up
             shared_ = L in sh_i
             half = min(float(s["width"]) / 2.0 + wf, GROOVE_HALF if shared_ else REACH_MOST / 2.0)
-            g = half - np.abs(out - wob - (0.0 if shared_ else half - FOOT_IN))       # >= 0 in the trench, half at its middle
+            g = half - np.abs(out - wob - (0.0 if shared_ else half - FOOT_IN))
             sel = inside & (g >= 0.0)
             t_ = np.minimum(land, base_f - hgt * np.clip(g / wf, 0.0, 1.0) * taper)
             rec["groove"] = shared_

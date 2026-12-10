@@ -6,10 +6,6 @@ import numpy as np
 
 from bake.shared.common import f16_down
 
-## The pool let down under a real fall (the waterfall rework, MAPEDIT.108, proposal item 5 the user accepted: "the pool let down under
-## the fall, with a foam ring"): round the middle of each curtain's foot (the steps sheet_beds() parts), within PLUNGE_REACH points, the
-## lower reach's bed at least PLUNGE_PER_DROP of the drop under its level (PLUNGE_MOST at the most), easing back to the bed as it was at
-## the pool's rim. Only lowers, only the lower reach's own points: the banks and the other reaches are not touched.
 PLUNGE_PER_DROP = 0.3
 PLUNGE_MOST = 2.5
 PLUNGE_LEAST = 0.4
@@ -33,7 +29,6 @@ def plunge_pools(h, final, doc, parted, count, origin=(0, 0)):
         if y0 >= y1 or x0 >= x1:
             continue
         yy, xx = np.mgrid[y0:y1, x0:x1]
-        # distance to the foot's points (the pool follows the curtain's foot, not a circle round its middle), as a share of the reach
         d = np.full(yy.shape, np.inf, np.float32)
         for p in foot:
             d = np.minimum(d, np.hypot(xx - p[0], yy - p[1]).astype(np.float32))
@@ -46,11 +41,6 @@ def plunge_pools(h, final, doc, parted, count, origin=(0, 0)):
     return lowered
 
 
-## The lip of a real fall (the steps sheet_beds() parts): within LIP_REACH points of its lip the upper reach's own bed stands at most
-## LIP_UNDER under its level. Its sheet is flat now (the curtain parts it from the reach below), but the bed kept the ramp the planes
-## stage carved for the one sloping sheet the two reaches had been: at 8196's fall from 8197 (10.3) the bed stood 6.5 under the sheet at
-## the lip, rising over 4 points, and the flat sheet hung over it as a slab (the trial landing of 2026-10-26). Only raises, only the
-## upper reach's own points.
 LIP_UNDER = 1.2
 LIP_REACH = 5
 

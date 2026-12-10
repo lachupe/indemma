@@ -72,25 +72,25 @@ from bake.shared import vocab  # noqa: E402
 from bake.side_plan.side_record import FAMILY_LETTER, SIDE_ORDER  # noqa: E402
 
 ROOT = PROJECT
-SIDE_TABLE_NAME = "side_kinds.json"     # the bake's own output in its folder (side_kinds.stage(), BAKE.12)
-PER = FINE                       # fine points a cell
-STEEP_STEP = 1.6                 # units between two neighbouring points (2 apart): 39 degrees, under the shader's rock (45)
+SIDE_TABLE_NAME = "side_kinds.json"
+PER = FINE
+STEEP_STEP = 1.6
 ROCK, EARTH, SANDSTONE, ICE, BANK, CHALK = range(6)
-CLAY = EARTH                     # the brown loam of inland banks and hills (package 6's "earth")
+CLAY = EARTH
 KINDS = ("rock", "clay", "sandstone", "ice", "bank", "chalk")
-KIND_MASK = 7                    # a point's byte: TAGGED | ABRUPT_POINT | variant << VARIANT_SHIFT | kind
-ABRUPT_POINT = 0x40              # the point lies on an abrupt face (bake/planes/abrupt_face.py)
+KIND_MASK = 7
+ABRUPT_POINT = 0x40
 VARIANT_SHIFT = 3
 VARIANTS = 4
-SOFT_ORDER = (CLAY, SANDSTONE, ICE, BANK, CHALK)     # faces.bin's family numbers 0..4 (the shader's face_kind_at())
-FAMILY_STEP = land_codecs.FAMILY_STEP        # G = FAMILY_STEP * family + VARIANT_STEP * variant + FACE_BIAS (bake/shared/land_codecs.py)
+SOFT_ORDER = (CLAY, SANDSTONE, ICE, BANK, CHALK)
+FAMILY_STEP = land_codecs.FAMILY_STEP
 VARIANT_STEP = land_codecs.VARIANT_STEP
-TEXELS_PER_CELL = 2              # faces.bin: 4 x 4 fine points a texel (8 units)
-SPREAD = 2                       # texels a kind runs on into texels with no tagged point
-DROP_REACH = 4                   # points either way across a face's fall its drop is read over (8 units)
-WATER_REACH = 4                  # points either way across the fall the water beside a face is looked for
-BANK_DROP = 5.0                  # a face over running water this high or lower is a cut bank (1-3 m of earth and the water's depth)
-CHALK_DROP = 6.0                 # a face over the sea this high or higher is a chalk sea cliff
+TEXELS_PER_CELL = 2
+SPREAD = 2
+DROP_REACH = 4
+WATER_REACH = 4
+BANK_DROP = 5.0
+CHALK_DROP = 6.0
 NO_WATER, STILL, RUNNING, SEA = range(4)
 WATER_OF_REACH = {"lake": STILL, "river": RUNNING, "shallow": RUNNING, "course": RUNNING}
 DRY_REGIONS = ("eriador", "dunland", "rohan", "trollshaws", "isengard")
@@ -112,15 +112,12 @@ class Room:
 
     def __init__(self, id_, terrain, desc="", fall=False, massif=False, sides=None, region="", name="", rock=None):
         self.id, self.terrain, self.desc, self.fall, self.massif = id_, terrain, desc, fall, massif
-        self.rock = rock                 # the land reading's rock family (room_land.json `rock`), None where unread
-        self.sides = sides or {}         # side letter -> side_kinds.json entry {"kind", "reason": [...]}
-        self.region = region or ""       # regions.json's region of the room's area ("" for none)
+        self.rock = rock
+        self.sides = sides or {}
+        self.region = region or ""
         self.name = name or ""
 
 
-# A cell of a hand's summit with no room in it (bake/inputs/hand_readers.py read_hand_summits(): land_hand.json, mountain land raised where no room is):
-# its faces are the mountains' (rule 2), never the earth of the foothill room at its foot (MAPEDIT.162/330: the Blue Mountains behind the
-# Dwarven Halls' gate drew the Lhun Valley foothills' brown clay up their flank, "one rock tone should cover the whole mountain").
 SUMMIT = Room("", "MOUNTAINS", name="a hand's summit")
 
 
@@ -231,17 +228,17 @@ def load_rooms(world, map_path, side_table=None):
     mm = rd.load_drawn(map_path)
     keys, _ = rr.by_key(mm)
     sides = {}
-    if side_table is None and world.exists(SIDE_TABLE_NAME):         # the table of THIS bake's land, never a committed one
+    if side_table is None and world.exists(SIDE_TABLE_NAME):
         side_table = world.path(SIDE_TABLE_NAME)
     if side_table and os.path.exists(side_table):
         sides = json.load(open(side_table)).get("rooms", {})
     massif_rooms = set()
     if world.exists("massifs.json"):
         massif_rooms = {str(r) for r in (world.load("massifs.json").get("rooms") or {})}
-    from bake.inputs import regions as regions_  # the one place an area is turned into its region (FEAT.91 package 14)
+    from bake.inputs import regions as regions_
     region_of = regions_.region_of_areas()
     from bake.land import landform_field
-    land_rows = landform_field.load(world.folder).rows       # the compiled room_land rows: each room's read rock (FEAT.289)
+    land_rows = landform_field.load(world.folder).rows
     rooms, cells, area = {}, {}, {}
     for rid, row in heights.items():
         core = row.get("core")
@@ -256,7 +253,6 @@ def load_rooms(world, map_path, side_table=None):
         size = (core[1] - core[0] + 1) * (core[3] - core[2] + 1)
         if cell not in cells or size > area[cell] or (size == area[cell] and int(rid) < int(cells[cell])):
             cells[cell], area[cell] = rid, size
-    # the falls: no plate, no core; their map cell (the world's storey) is theirs where no room of the land holds it
     box = world.load("world.json")["box"]
     for i, m in mm.items():
         if rr.deathtrap(m) and m["at"][2] == 0:
@@ -333,7 +329,7 @@ def mouth_family(room_faces, room, side, across, mouths, rooms):
     entrance!": the dry hills' orange sandstone on green grass)."""
     for rid, why in ((room, "its room's faces"), (across, "the faces of the room beyond")):
         seen = [e[0] for letter, e in sorted((room_faces.get(rid) or {}).items(), key=lambda t: SIDE_ORDER.index(t[0]))
-                if (rid, letter) not in mouths and (rid, letter) != (across, OPPOSITE[side])]     # (never its own edge's)
+                if (rid, letter) not in mouths and (rid, letter) != (across, OPPOSITE[side])]
         if seen:
             return KINDS.index(max(seen, key=lambda f: (seen.count(f), -seen.index(f)))), "a mouth's face: " + why
     own = rooms.get(room)
@@ -371,26 +367,22 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
     laid cave mouths' sides {(room id, letter)} (mouth_seats.json `laid`): their faces take mouth_family(). `rims`: rim_points()' (mask,
     family) of the gem beds' rim cliffs (FIX.688): their steep points are an owned abrupt face of that stone, room or not."""
     summits = summits or set()
-    ranges = ranges or set()        # range_cells(): a face on a named range's mass is its rock, whatever a room's words call the stone but ice (MAPEDIT.330)
+    ranges = ranges or set()
     abrupt = abrupt or {}
     t = time.time()
     deep_c, wide_c = fine.shape[0] // PER, fine.shape[1] // PER
     j, i, axis = tag_points(fine, bits)
-    # where the point counts as standing: moved by the natural face line's wander (bake/land/face_line.py, FIX.268), so a change of kind
-    # (rock to earth, a tagged face to open land) runs along a wandering line, never a cell's (no straight lines in nature)
     west, north = box if box is not None else (0, 0)
     we, wn = face_line.warp((west - 0.5) * 16.0 + (i + 0.5) * 2.0, (north + 0.5) * 16.0 - (j + 0.5) * 2.0)
     pi_ = np.clip(np.floor(i + 0.5 + we / 2.0), 0, fine.shape[1] - 1).astype(np.int64)
     pj_ = np.clip(np.floor(j + 0.5 - wn / 2.0), 0, fine.shape[0] - 1).astype(np.int64)
     cx, cy = pi_ // PER, pj_ // PER
-    # the edge nearest the point across its fall: the canonical edge (cell, 0 its east side / 1 its south side)
     east_half = (pi_ % PER) >= PER // 2
     south_half = (pj_ % PER) >= PER // 2
     ex = np.where(axis == 0, np.where(east_half, cx, cx - 1), cx)
     ey = np.where(axis == 1, np.where(south_half, cy, cy - 1), cy)
     code = (ey.astype(np.int64) * (wide_c + 2) + (ex.astype(np.int64) + 1)) * 2 + axis
     uniq, back = np.unique(code, return_inverse=True)
-    # each edge's drop (its points' largest) and water (the strongest beside any of its points)
     edge_drop = np.zeros(len(uniq), np.float32)
     np.maximum.at(edge_drop, back, point_drops(fine, j, i, axis))
     edge_water = np.zeros(len(uniq), np.uint8)
@@ -417,13 +409,11 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
             a = SUMMIT if a is None and a_cell in summits else a
             b = SUMMIT if b is None and b_cell in summits else b
         if a is None and b is None:
-            # open land, no room on either side (the relief beyond the rooms, the sea's bed): left to the shader's slope rule,
-            # a cut there tagged rock as that rule draws it
             kinds[n], open_land[n] = ROCK, True
             reasons.append("open land")
             continue
         drop = float(edge_drop[n])
-        owner = abrupt.get(frozenset((ra,))) if inside else None if ra is None or rb is None else abrupt.get(frozenset((ra, rb)))   # (inside: a canyon's walls)
+        owner = abrupt.get(frozenset((ra,))) if inside else None if ra is None or rb is None else abrupt.get(frozenset((ra, rb)))
         k, why = edge_kind(a, None if inside else b, None if inside else ("e" if ax == 0 else "s"), drop, int(edge_water[n]), owner)
         if k != ICE and (a_cell in ranges or b_cell in ranges):
             k, why = ROCK, "a named range's rock"
@@ -442,7 +432,7 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
             for own, letter, other in ((a, "e" if ax == 0 else "s", b), (b, "w" if ax == 0 else "n", a)):
                 if own is not None and (own.id, letter) in mouths:
                     at_mouth.append((n, own.id, letter, None if other is None or other is SUMMIT else other.id))
-    for n, rid, letter, other in at_mouth:      # a laid mouth's face: the family of the faces beside it (mouth_family())
+    for n, rid, letter, other in at_mouth:
         k, why = mouth_family(room_faces, rid, letter, other, mouths, rooms)
         kinds[n], reasons[n] = k, why
         for side_of, side in ((rid, letter), (other, OPPOSITE[letter])):
@@ -463,7 +453,6 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
     j, i, point_kind, point_variant, on_cut, point_abrupt = j[keep], i[keep], point_kind[keep], point_variant[keep], on_cut[keep], point_abrupt[keep]
     faces = np.zeros(bits.shape, np.uint8)
     faces[j, i] = TAGGED | np.where(point_abrupt, ABRUPT_POINT, 0).astype(np.uint8) | (point_variant << VARIANT_SHIFT) | point_kind
-    # the census: points on a cut and on steep land by kind, cut edges (bits) by kind, the reasons by edges
     edges_cut = ((bits[j, i] & 1) != 0).astype(np.int64) + ((bits[j, i] & 2) != 0).astype(np.int64)
     names = KINDS
     every = range(len(KINDS))
@@ -478,9 +467,9 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
                      for k in every if k != ROCK},
         "room_sides": {names[k]: sum(1 for by in room_faces.values() for e in by.values() if e[0] == names[k]) for k in every},
         "untagged_cuts": int(np.count_nonzero(((bits & 3) != 0) & ((faces & TAGGED) == 0))),
-        "abrupt_edges": dict(sorted(abrupt_by.items())),        # the abrupt faces' edges by the family drawn (never clay or a cut bank)
+        "abrupt_edges": dict(sorted(abrupt_by.items())),
         "abrupt_points": int(point_abrupt.sum()),
-        "rim_points": rim_n,            # the gem beds' rim cliffs' points (FIX.688, rim_points())
+        "rim_points": rim_n,
         "seconds": round(time.time() - t, 1),
     }
     say("face kinds: %d points tagged (%d on a cut), %d edges; cut edges %s; steep points %s" % (
@@ -498,7 +487,7 @@ def faces_map(faces):
     tagged = (f & TAGGED) != 0
     kind = f & KIND_MASK
     variant = ((f >> VARIANT_SHIFT) & (VARIANTS - 1)).astype(np.int8)
-    abrupt = (tagged & ((f & ABRUPT_POINT) != 0)).any(axis=(1, 3))         # (never spread: the face's own texels)
+    abrupt = (tagged & ((f & ABRUPT_POINT) != 0)).any(axis=(1, 3))
     tag = tagged.sum(axis=(1, 3)).astype(np.float64)
     counts = np.zeros((len(SOFT_ORDER), rows, cols), np.float64)
     most = np.full((len(SOFT_ORDER), rows, cols), -1, np.int8)
@@ -595,20 +584,19 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
                                             summits=summits, abrupt=abrupt, mouths=mouth_sides(world),
                                             ranges=range_cells(read_hand_summits(), read_ranges(), (box["west"], box["north"])),
                                             rims=rim_points(sockets, fine.shape, (box["west"], box["north"]), rooms))
-    census["rims"] = {}             # the rim cliffs' census rows (abrupt_face.rim_census(): planes_faces.json abrupt_face_sides `rims`)
+    census["rims"] = {}
     abrupt_face.rim_census(sockets, lambda i: getattr(rooms.get(i), "rock", None), census["rims"])
     texels = faces_map(faces)
     census["texels_soft"] = int(np.count_nonzero(texels[:, :, 0]))
     census["texels_by_family"] = {KINDS[k]: int(np.count_nonzero((texels[:, :, 0] > 0) & (texels[:, :, 1] // FAMILY_STEP == n)))
                                   for n, k in enumerate(SOFT_ORDER)}
     if write:
-        world.put_raster("faces.bin", texels, 9)              # (bake/common.write_deflated()'s level)
+        world.put_raster("faces.bin", texels, 9)
         meta = world.load("world.json")
         meta["surface"]["faces"] = {"file": "faces.bin", "width": int(texels.shape[1]), "height": int(texels.shape[0]),
                                     "per_cell": TEXELS_PER_CELL, "layout": FACES_FORMAT, "untagged_cuts": census["untagged_cuts"],
                                     "variants": VARIANTS, **land_codecs.faces_spec()}
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)
-        # the rooms' face sides, for the client's dressing (FaceDressing): heights.json rooms[id]["faces"], faces_word()
         hdoc = world.load("heights.json")
         for rid, row in hdoc["rooms"].items():
             row.pop("faces", None)

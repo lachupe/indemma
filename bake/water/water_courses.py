@@ -11,14 +11,10 @@ from bake.surface.surface_window import bilinear_pts
 from bake.water import water_verdict
 from bake.shared.common import f16
 
-## A hand course's water over its bed, the least fall that starts a new stretch, the shortest stretch (points along the course).
 COURSE_DEPTH = 0.35
 STEP_Q = 0.5
 REACH_MIN = 4
-## The shortest stretch a course's drop over its ground makes (points along the course; three to a point of the grid).
 DROP_SPAN = 3
-## A stretch shorter than this (path samples, three to a point) between two others is a tread of a staircase, not a place the water rests: a hand's
-## course takes the level below it from where the tread began, so a cliff is one fall (or a few) and not a flight of square flat steps.
 TREAD_MIN = 6
 
 
@@ -27,7 +23,7 @@ def across_ground(h, path, half, samples=5, ends=False):
     units. With `ends` (a hand's course) the water runs on a little past the line's ends, so the first and last point also take the ground
     of the line's two ends carried on (along the tangent, out to twice `half`: the water spreads past the line's end in a blob)."""
     path = np.asarray(path, np.float64)
-    samples = max(samples, 2 * int(np.ceil(half / 2.0)) + 1)          # (a sample every 2 units across, wide swaths too)
+    samples = max(samples, 2 * int(np.ceil(half / 2.0)) + 1)
     tangent = np.gradient(path, axis=0) if len(path) > 1 else np.array([[1.0, 0.0]])
     tangent = tangent / np.maximum(np.hypot(tangent[:, 0], tangent[:, 1]), 1e-9)[:, None]
     normal = np.stack([-tangent[:, 1], tangent[:, 0]], axis=1)
@@ -40,7 +36,7 @@ def across_ground(h, path, half, samples=5, ends=False):
         beyond = np.array([path[end] + tangent[end] * way * (u / UNIT) for u in np.linspace(2.0, 2.0 * max(half, 2.0), 6)])
         low = float(across(beyond, np.repeat(normal[end][None], len(beyond), axis=0)).min())
         span = slice(max(end - DROP_SPAN + 1, 0), end + 1) if end else slice(0, DROP_SPAN)
-        out[span] = np.minimum(out[span], low)              # (a stretch of DROP_SPAN samples at the end, a seed to hold its water)
+        out[span] = np.minimum(out[span], low)
     return out
 
 

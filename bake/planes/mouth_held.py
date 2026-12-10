@@ -10,7 +10,7 @@ import numpy as np
 
 
 def _ml():
-    from bake.planes import mouth_land     # (lazy: mouth_land re-exports this module's names at its end)
+    from bake.planes import mouth_land
     return mouth_land
 
 
@@ -84,7 +84,7 @@ class Held:
     at the deck's clearance already (deck_ceiling()), so the decks find nothing to let down there. `restored`: {pass: points put back}."""
 
     def __init__(self, world, fine):
-        self.mask = ring(laid_mask(world, fine.shape))     # the footprints and the points at their rim (E21: no later pass steps it)
+        self.mask = ring(laid_mask(world, fine.shape))
         self.values = fine[self.mask].copy()
         self.restored = {}
 

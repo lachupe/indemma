@@ -43,23 +43,13 @@ from bake.land.water_rules import BRIDGE_GAP, WATER_GAP
 from bake.water.rect_faces import faces_across
 from bake.shared.rect_index import RectIndex
 
-## ---- The thresholds. Each is one number here; the user's taste answers (design section 5) are one-line changes. ----
-## How far from water the land may not stand under the water's surface (units; a point is POINT_UNITS across).
 BANK_REACH = 8.0
-## The clearance under a deck's top (units): the client's slab (land_codecs.DECK_THICKNESS, generated into LandCodecs for ObjectBridges) and a
-## margin, so no land sits inside the slab or shows through its planks. The one constant: bake/bridges_under and the dock rule read it here.
 DECK_MARGIN = 0.25
 DECK_CLEAR = land_codecs.DECK_THICKNESS + DECK_MARGIN
-## A deck has one walking surface (FIX.525) and one surface per point (B8, FIX.620): the land at a deck's walked end rests under the deck's UNDERSIDE (its
-## top less DECK_THICKNESS) by END_CLEARANCE, more than the census gap (0.032) and the float16 step at any floor the map has, never 0.02 under the top
-## where two faces (land and planks) sat within a step of each other and flickered. The one number for every deck end (_ramp()).
 END_CLEARANCE = 0.05
 WALK_CLEAR = land_codecs.DECK_THICKNESS + END_CLEARANCE
-## How high a closed side's bank stands over the water (units), and the share of the side that holds it.
 CLOSED_BANK = STEP_MAX
 CLOSED_SHARE = 0.8
-## Land more than this under the water beside it is a drop (a stream on a ledge over a valley): no bank is made over it, in the plane solve (closed
-## sides) or in the bank pass (banks.py): the water stands on a ledge there and the land falls away beyond it, a face, not a dike.
 DROP_MOST = 3.0
 
 
@@ -68,30 +58,24 @@ def over_drop(level, land):
     more than DROP_MOST over `land`: a ledge. The ONE measure of "a drop": banks.py leaves such a point (no bank is raised over it) and counts()
     reports it apart, for R1 and R2 alike (the rise a bank adds is not part of it)."""
     return np.asarray(level, np.float32) - np.asarray(land, np.float32) > DROP_MOST
-## The bank rule (banks.py): the land within BANK_REACH of water stands at the lowest sheet beside it plus a rise growing from BANK_RISE_NEAR at the
-## waterline to BANK_RISE_FAR at the reach; the raise falls to the land beyond it at BANK_SLOPE (45 degrees, rise over run), BEND_SLOPE (56) on the
-## outside of a bend (where less than BEND_SHARE of the disc BEND_REACH points about the bank is water: the water curves away from it).
 BANK_RISE_NEAR = 0.04
 BANK_RISE_FAR = 0.3
 BANK_SLOPE = 1.0
 BEND_SLOPE = 1.5
 BEND_SHARE = 0.33
 BEND_REACH = 6
-## The rest of the rules' numbers.
-POINT_UNITS = 16.0 / FINE        # world units across a point of the fine grid (cell 16 units, FINE points)
-ABOVE_MOST = 1.0                 # land this far over a deck's top is still "through the planks" (bake/bridges_under.ABOVE_MOST)
-DECK_END = 2.0                   # the ramp at a deck's walked ends and rim (units): the land meets it WALK_CLEAR under its top there (_ramp())
-STRAIGHT_RUN = 6                 # shore edges in a line along a cell line that make a grid-shaped outline
-CELL_LINE_TOL = 1                # points: an edge this near a cell line lies on it
-SHEET_BED = 0.3                  # the bed lies at least this far under the sheet (water_bake.BED_LEAST)
-LEVEL_TOL = 0.02                 # R5: a room's floor and its reach's level agree within this (or a float16 step)
-BAND = 256                       # rows per window
+POINT_UNITS = 16.0 / FINE
+ABOVE_MOST = 1.0
+DECK_END = 2.0
+STRAIGHT_RUN = 6
+CELL_LINE_TOL = 1
+SHEET_BED = 0.3
+LEVEL_TOL = 0.02
+BAND = 256
 
 RULES = ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10")
 SIDES = ("north", "east", "south", "west")
 
-
-# ---- reading a world folder -------------------------------------------------------------------------------------------------------------
 
 def reach_levels(doc):
     """float32 array by reach id (index 0 unused, nan): each reach's level from water.json."""
@@ -109,9 +93,6 @@ def step_of(values):
     return np.maximum(np.spacing(v).astype(np.float32), np.float32(1e-4))
 
 
-## R1, R2: the land under the sheet by no more than this many float16 steps is not under it: the sheet is a float32 level, the land a float16 held at
-## a plate's middle (the water rooms' plate middles, a2 of the bank census of 2026-11-03: deficits of 3 steps, 0.0007 at 0.28). One place: the
-## verdict and the bank pass (banks.py) both read short_of().
 FLOAT_STEPS = 4
 
 
@@ -120,10 +101,8 @@ def short_of(level, land):
     return FLOAT_STEPS * np.maximum(step_of(level), step_of(land))
 
 
-from bake.water.deck_plates import _points_of, _rect, deck_mask, decks_of  # noqa: E402,F401  (split out: the tile's doors read them without the verdict)
+from bake.water.deck_plates import _points_of, _rect, deck_mask, decks_of  # noqa: E402,F401
 
-
-# ---- R1, R2, R8: banks and beds, in bands ---------------------------------------------------------------------------------------------
 
 def _shift_min(a, dy, dx, fill):
     """min over a of a shifted by (dy, dx): out[j, i] = a[j + dy, i + dx], `fill` beyond the edges (a is a copy-free view)."""
@@ -184,7 +163,6 @@ def bank_faults(land, labels, levels, reach=BANK_REACH, exempt=None, sheet=None)
             under &= ~exempt[w0:w1]
         js, is_ = np.nonzero(under)
         for j, i in zip(js, is_):
-            # the disc of `radius` points about the point (the window above was the square): the lowest sheet in it
             lowest = np.inf
             for dy in range(-radius, radius + 1):
                 y = j + dy
@@ -237,8 +215,6 @@ def bed_faults(land, labels, levels, least=SHEET_BED):
     return out
 
 
-# ---- R3: outlines -------------------------------------------------------------------------------------------------------------------
-
 def _on_line(x):
     """Whether the point-grid line coordinate(s) `x` lie within CELL_LINE_TOL of a cell line."""
     r = np.asarray(x) % FINE
@@ -262,8 +238,6 @@ def outline_faults(wet, exempt=None, run=STRAIGHT_RUN):
     outer corner lies on a cell corner. `exempt` (bool) points are not counted (a hand's quays and built waterfronts)."""
     rows, cols = wet.shape
     exempt = None if exempt is None else np.asarray(exempt, bool)
-    # (bake-speed 4c: the lines on a cell line at once, the runs by one diff, the corners tested only where their outer corner can lie on a
-    # cell corner; the same runs in the same order, the same corners)
     xs = np.flatnonzero(_on_line(np.arange(1, cols))) + 1
     edge = (wet[:, xs - 1] != wet[:, xs]).T
     if exempt is not None:
@@ -277,8 +251,6 @@ def outline_faults(wet, exempt=None, run=STRAIGHT_RUN):
     corners = []
     for flip_j in (False, True):
         for flip_i in (False, True):
-            # the corner point p (unflipped, inward sj, si): wet with the 3x3 block inward of it, its outward neighbours and diagonal dry, its
-            # outer corner (line coordinates jj + flip_j, ii + flip_i) on a cell corner
             sj, si = (-1 if flip_j else 1), (-1 if flip_i else 1)
             J = np.arange(2, rows - 1) if flip_j else np.arange(1, rows - 2)
             I = np.arange(2, cols - 1) if flip_i else np.arange(1, cols - 2)
@@ -286,7 +258,7 @@ def outline_faults(wet, exempt=None, run=STRAIGHT_RUN):
             if not len(J) or not len(I):
                 continue
             a_, b_ = np.nonzero(wet[np.ix_(J, I)] & ~wet[np.ix_(J - sj, I)] & ~wet[np.ix_(J, I - si)])
-            j, i = J[a_], I[b_]                         # (the few shore points left: the rest of the test on them alone)
+            j, i = J[a_], I[b_]
             p = ~wet[j - sj, i - si]
             for dj in range(3):
                 for di in range(3):
@@ -296,8 +268,6 @@ def outline_faults(wet, exempt=None, run=STRAIGHT_RUN):
             corners += [(int(y), int(x)) for y, x in zip(j[p], i[p])]
     return {"runs": runs, "corners": sorted(set(corners))}
 
-
-# ---- R4: decks -----------------------------------------------------------------------------------------------------------------------
 
 def _under_top(top, clear):
     """top - clear as a float16 never over it."""
@@ -321,9 +291,9 @@ def deck_faults(land, wet, box, plates, clear=DECK_CLEAR, dock_levels=None):
         h = land[j0:j1, i0:i1].astype(np.float64)
         dry = ~wet[j0:j1, i0:i1]
         under = _under_top(top, clear)
-        if kind == "dock":      # (a dock's end at the land: the ramp from its top to the clearance, DECK_END units in)
+        if kind == "dock":
             away = _away_from_land(wet, j0, j1, i0, i1)
-        else:                   # (a bridge's walked ends and rim, bridges_under._envelope())
+        else:
             rows_, cols_ = np.indices(h.shape)
             away = np.minimum(np.minimum(rows_, h.shape[0] - 1 - rows_), np.minimum(cols_, h.shape[1] - 1 - cols_)) * POINT_UNITS
         near = dry & (h > np.maximum(_ramp(top, away, clear), under) + 1e-6) & (h <= top + ABOVE_MOST)
@@ -335,8 +305,6 @@ def deck_faults(land, wet, box, plates, clear=DECK_CLEAR, dock_levels=None):
                 out["dry"][pid] = int(below.sum())
     return out
 
-
-# ---- decks and docks: the last change to the land (water track S8) --------------------------------------------------------------------
 
 def _ramp(top, distance, clear=DECK_CLEAR):
     """The land's highest under a deck's top `distance` units in from its walked end: WALK_CLEAR under it at the end, `clear` DECK_END in."""
@@ -382,10 +350,8 @@ def dock_decks(land, final, box, plates, doc):
         plate = plates.get(rid)
         if plate is None:
             continue
-        # the dock's water is its water room's reach as the tiles numbered it last (the surface stage's `reach` is stale: 8 docks were made wet at
-        # another reach's level, 709's at 12.6 for 25.3)
         reach = d["reach"] = int((doc.get("rooms") or {}).get(d.get("water_room"), d["reach"]))
-        top, level = float(d["floor"]), float(next((r["level"] for r in doc.get("reaches") or [] if r["id"] == reach), d["level"]))  # the reach's shipped level, not the dock's copy (R8)
+        top, level = float(d["floor"]), float(next((r["level"] for r in doc.get("reaches") or [] if r["id"] == reach), d["level"]))
         j0, j1, i0, i1 = _points_of(_rect(plate), box, land.shape)
         if j0 >= j1 or i0 >= i1:
             continue
@@ -399,7 +365,7 @@ def dock_decks(land, final, box, plates, doc):
         if bank is None:
             bank = dock_root.bank_heights(final, doc, plates, box)
         dock_root.wander(land, final > 0, box, j0, j1, i0, i1, top, keep, _land_sides, bank)
-        cap = _ramp(top, _away_from_land(final > 0, j0, j1, i0, i1), max(DECK_CLEAR, top - level + SHEET_BED))   # SHEET_BED under its water (FIX.481)
+        cap = _ramp(top, _away_from_land(final > 0, j0, j1, i0, i1), max(DECK_CLEAR, top - level + SHEET_BED))
         low = dry & (sub > cap)
         sub[low] = f16_down(cap)[low]
         wet_now = dry & (sub < level - step_of(level))
@@ -424,8 +390,6 @@ def decks(land, final, box, plates, doc):
     return made
 
 
-# ---- R5, R6, R7: the documents -----------------------------------------------------------------------------------------------------
-
 def level_faults(heights, doc, levels):
     """R5: [(room, floor, level)] the rooms of water whose floor is not their reach's level; plus ("water", None, None) while heights.json
     holds a `water` field."""
@@ -438,7 +402,7 @@ def level_faults(heights, doc, levels):
         level = float(levels[int(reach)])
         if abs(float(r["floor"]) - level) > max(LEVEL_TOL, float(step_of(level))):
             out.append((rid, float(r["floor"]), level))
-    for dock in doc.get("docks") or []:        # a dock's water is its water room's reach (the tiles number the reaches again)
+    for dock in doc.get("docks") or []:
         reach = int(dock["reach"])
         if not (0 < reach < len(levels)) or abs(float(levels[reach]) - float(dock["level"])) > LEVEL_TOL:
             out.append((dock["room"], float(dock["level"]), float(levels[reach]) if 0 < reach < len(levels) else None))
@@ -458,7 +422,7 @@ def levels(heights, doc, plates, level_array):
         r = rooms.get(rid)
         if r is None or not (0 < int(reach) < len(level_array)) or not np.isfinite(level_array[int(reach)]):
             continue
-        level = solver.grid_value(float(level_array[int(reach)]))      # a reach's level on the heights' grid (ADR 0260)
+        level = solver.grid_value(float(level_array[int(reach)]))
         if abs(float(r["floor"]) - level) > LEVEL_TOL:
             moved += 1
         r["floor"] = level
@@ -493,9 +457,6 @@ def listed_sides(doc):
     return [(str(rid), side) for rid, side in doc.get("closed_sides") or []]
 
 
-## Rooms of water this far apart (cells) along a side are one water; a bridge or dock this far off a side lies across it.
-
-
 def is_deck_room(room):
     """Whether `room` (a room record of the bake: surface_io's map entry, surface_plates.make_rooms()'s, a frame's facts) is drawn as a deck
     over water: the client's MapPresentation.waterfront_deck() (room.deck's one owner, FIX.807), shipped by bake_facts.gd as `deck_fronts` and
@@ -503,7 +464,7 @@ def is_deck_room(room):
     stone quay is no deck, a landing indoors keeps its walls, and a room the reading calls a landing is one whatever its name."""
     return bool((room or {}).get("deck_front"))
 
-LETTER_SIDE = vocab.names(4)        # the compass letter of a plate pair (planes_faces.shared_side) -> the side's name
+LETTER_SIDE = vocab.names(4)
 
 
 def shut_sides(rooms, open_sides):
@@ -555,7 +516,7 @@ def closed_sides(water, sea, bridges, docks, shut, ends=None):
             opened = water_ends.open_river_end(rid, perp, water, ends)
             if opened:
                 z["open"].append(perp)
-            joined = (rid, perp) in have or opened     # (the bank runs full up to the corner of an open river end, no taper)
+            joined = (rid, perp) in have or opened
             if not joined:
                 for j in index.near(water[rid]["cx"], water[rid]["cy"], 2):
                     z2 = have.get((j, side))
@@ -600,18 +561,9 @@ def fall_faults(doc):
     return out
 
 
-## A bed short of SHEET_BED under its sheet by no more than this is a rounding left by the stage that set the level (the stage's
-## float arithmetic against the reach's float16 level); a bed short by more is held there on purpose (a lip, a deck, a ford) and left to R8.
 BED_HAIR = 0.05
 
-# ---- the sheet, the beds under it and the falls (S2: decided here once, shipped as water_sheet.bin and water.json `fall`/`falls`) ---------
 
-## Each water point at its reach's level, lowered where a lower reach it runs into (one group: reaches joined by a step that is no fall)
-## lies near, SLOPE a unit; rounded over ROUND points, never over the level + RISE_MOST. The bed under it is let down to the sheet less
-## SHEET_BED (fix10 round 2, the user, 2026-10-19 at 8197/8198: the rivers' ramps ran under the bed, "rivers dried out", and lifting the
-## sheet onto the bed drew "stairs too edgy"): the sheet is a smooth slope down a flume and always over its bed. No stand is held at its
-## level (the pyramid of water round 8197's stand, 2026-10-21): a figure in the water stands on the sheet (GroundHeight.swum_level()).
-## The client reads the sheet from water_sheet.bin and draws it; it works out nothing of this.
 SLOPE = 0.3
 ROUND = 2
 RISE_MOST = 0.1
@@ -637,10 +589,10 @@ class SheetModel:
                 parted.add(min(u, l) * self.count + max(u, l))
             else:
                 union.join(u, l)
-        self.shallow = np.zeros(self.count, bool)       # a ford's bed is held just under its water, to be waded: no rule deepens it
+        self.shallow = np.zeros(self.count, bool)
         for r in reaches:
             self.shallow[r["id"]] = r.get("kind") in ("shallow", "shallow_lake")
-        self.group = np.array([union.find(a) for a in range(self.count)], np.int64)     # only equal labels and the sizes are read
+        self.group = np.array([union.find(a) for a in range(self.count)], np.int64)
         self.big = np.bincount(self.group, minlength=self.count)[self.group] > 1
         self.parted = np.array(sorted(parted), np.int64)
         self.parted_set = parted
@@ -682,8 +634,6 @@ def sheet_window(lab, model):
     straight, diagonal = SLOPE * UNIT, SLOPE * UNIT * math.sqrt(2.0)
     nbrs = [(dy, dx, diagonal if dy and dx else straight, model.joined_with(lab, _shifted(lab, dy, dx, 0)))
             for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
-    # to rest: a fixed number of rounds took a ramp only 12 points up from its foot, so a ramp up a flume longer than that (8196 to 8198,
-    # 20 points) left the bed over the water
     for _ in range(2 * (TILE + 2 * TILE_PAD)):
         before = low.copy()
         for dy, dx, cost, ok in nbrs:
@@ -946,7 +896,7 @@ def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
     return lowered + plunge_pools(h, final, doc, model.parted_set, count, origin) + lip_beds(h, final, doc, model.parted_set, count, origin)
 
 
-from bake.water.fall_beds import LIP_REACH, LIP_UNDER, PLUNGE_LEAST, PLUNGE_MOST, PLUNGE_PER_DROP, PLUNGE_REACH, lip_beds, plunge_pools  # noqa: E402,F401  (split out)
+from bake.water.fall_beds import LIP_REACH, LIP_UNDER, PLUNGE_LEAST, PLUNGE_MOST, PLUNGE_PER_DROP, PLUNGE_REACH, lip_beds, plunge_pools  # noqa: E402,F401
 
 
 class SheetPieces:
@@ -1020,8 +970,6 @@ def write(world, meta, final, doc, say=print):
     return {"falls": falls, "runs": int(len(runs)), "points": int(len(heights))}
 
 
-# ---- the census ---------------------------------------------------------------------------------------------------------------------
-
 def load(folder):
     """The inputs of every rule from a world folder: dict of land (float16), labels (int32), box, plates, heights, doc, levels."""
     from bake.shared.world_io import WorldFolder
@@ -1048,9 +996,7 @@ def faults(folder, sheets=None):
     from bake.water import outlines
     from bake.water import dock_water
     from bake.water import banks
-    # the points the bank rule leaves alone: the decks' footprints (R4) and the open-water sides' aprons (the water runs out over them)
     decks = deck_mask(plates, box, land.shape) | banks.open_side_mask(land.shape, box, plates, w.get("open_water") or [])
-    # a door's threshold opens onto water on purpose (a cave mouth at sea level, a crack by a fall's pool): no bank fault, as a deck's footprint
     thresholds = banks.door_mask(land.shape, box, w.get("doors") or [], w["heights"]["rooms"]) if w.get("doors") else np.zeros(land.shape, bool)
     sheet = sheet_grid(labels, w["doc"], sheets)
     return {
@@ -1077,7 +1023,7 @@ def ledge_split(found):
 
 def counts(found):
     """{rule or rule part: count} from faults(): the numbers the ratchet holds and the census prints."""
-    ledge1, ledge2 = ledge_split(found)      # water on a ledge over a drop: no bank is built there (banks.py), reported apart
+    ledge1, ledge2 = ledge_split(found)
     out = {"R1": len(found["R1"]) - len(ledge1), "R1 ledge": len(ledge1), "R2": len(found["R2"]) - len(ledge2), "R2 ledge": len(ledge2),
            "R3 runs": len(found["R3"]["runs"]), "R3 corners": len(found["R3"]["corners"]),
            "R4 clear": len(found["R4"]["clear"]), "R4 dock dry": len(found["R4"]["dry"]), "R4 dock under": len(found["R4"].get("under", {})), "R5": len(found["R5"]), "R8": len(found["R8"]), "R9": len(found["R9"])}
@@ -1140,8 +1086,8 @@ def census(folder, say=print):
     return c
 
 
-from bake.water.water_ends import closed_faults  # noqa: E402,F401  (R6, split out)
-from bake.water.water_channels import CHANNEL_LEAST, CHANNEL_MARGIN, channel_faults, link_fault, water_links  # noqa: E402,F401  (R10, split out)
+from bake.water.water_ends import closed_faults  # noqa: E402,F401
+from bake.water.water_channels import CHANNEL_LEAST, CHANNEL_MARGIN, channel_faults, link_fault, water_links  # noqa: E402,F401
 
 
 if __name__ == "__main__":

@@ -7,14 +7,14 @@ import numpy as np
 from bake.shared.grid import FINE
 from bake.water.water_verdict import BAND, CELL_LINE_TOL, CHANNEL_LEAST, CHANNEL_MARGIN, _window_min, deck_mask, link_fault, outline_faults, water_links
 
-OUTLINE_LEFT = 2                 # points of water that must stay behind the points let go (a narrow river is never dried across)
-MIDDLE_REACH = 6                 # points: the outline rule leaves the water this near a room of water's middle
-OUTLINE_RISE = 0.1               # units: a point let go stands this far over its sheet
+OUTLINE_LEFT = 2
+MIDDLE_REACH = 6
+OUTLINE_RISE = 0.1
 OUTLINE_PASSES = 5
-OUTLINE_RAISE_MOST = 2.0         # units: no point is let go whose bed lies deeper under its sheet (no wall is built across deep water)
-OUTLINE_STEP = 0.15              # units: water this far from a point let go in level is another reach's (a river's own slope is less)
-OUTLINE_CHAMFER = 3              # points: a square corner on a cell corner is cut off this far along each side
-CHANNEL_KEEP = CHANNEL_LEAST + OUTLINE_LEFT     # points: water narrower than this is left as it lies (thin_water()), a channel never cut under CHANNEL_LEAST
+OUTLINE_RAISE_MOST = 2.0
+OUTLINE_STEP = 0.15
+OUTLINE_CHAMFER = 3
+CHANNEL_KEEP = CHANNEL_LEAST + OUTLINE_LEFT
 
 
 def middles(plates, box, shape, reach=MIDDLE_REACH):
@@ -50,7 +50,7 @@ def ledges(land, final, sheet, radius=3):
                 js, je, is_, ie = max(-dj, 0), top.shape[0] - max(dj, 0), max(-di, 0), cols - max(di, 0)
                 shifted[js:je, is_:ie] = top[js + dj:je + dj, is_ + di:ie + di]
                 high = np.maximum(high, shifted)
-        bad = (high - land[w0:w1].astype(np.float32) > OUTLINE_RAISE_MOST)      # (a dry point beside it, or the water's own bed that deep)
+        bad = (high - land[w0:w1].astype(np.float32) > OUTLINE_RAISE_MOST)
         if not bad.any():
             continue
         grown = bad.copy()
@@ -76,9 +76,7 @@ def at_steps(final, sheet, radius=3):
         lo = np.where(wet[w0:w1], sheet[w0:w1], np.inf).astype(np.float32)
         hi = np.where(wet[w0:w1], sheet[w0:w1], -np.inf).astype(np.float32)
         lo_w, hi_w = _window_min(lo, radius), -_window_min(-hi, radius)
-        # a window holding two levels apart by more than a river's own slope across it
         step = np.isfinite(lo_w) & np.isfinite(hi_w) & (hi_w - lo_w > OUTLINE_STEP + 2 * radius * 0.1)
-        # (grown by the radius again, so the dry points between the pools are in)
         grown = _window_min(np.where(step, 0.0, 1.0).astype(np.float32), radius) < 0.5
         out[r0:r1] = grown[r0 - w0:r1 - w0]
     return out
@@ -93,7 +91,7 @@ def thin_water(final, width=None):
     rows, cols = wet.shape
     lo, hi = width // 2, width - 1 - width // 2
     pad = np.pad(wet, ((lo, hi), (lo, hi)), constant_values=False)
-    core = np.ones(wet.shape, bool)              # (the corner of a square of water at its (lo, lo) offset: separable, rows then columns)
+    core = np.ones(wet.shape, bool)
     rowwise = np.ones((rows + width - 1, cols), bool)
     for di in range(width):
         rowwise &= pad[:, di:di + cols]
@@ -127,7 +125,7 @@ def channel_guard(wet, drop, links):
         after = wet & ~drop
         worse = []
         for _ra, _rb, a, b in links:
-            j0, j1 = max(min(a[0], b[0]) - CHANNEL_MARGIN - 1, 0), max(a[1], b[1]) + CHANNEL_MARGIN + 1      # (link_fault()'s window)
+            j0, j1 = max(min(a[0], b[0]) - CHANNEL_MARGIN - 1, 0), max(a[1], b[1]) + CHANNEL_MARGIN + 1
             i0, i1 = max(min(a[2], b[2]) - CHANNEL_MARGIN - 1, 0), max(a[3], b[3]) + CHANNEL_MARGIN + 1
             if not drop[j0:j1, i0:i1].any():
                 continue
@@ -174,7 +172,6 @@ def polish(land, final, sheet, keep, exempt=None, say=None, links=None):
                 at = b if wet[b] else a
                 lab = final[at]
                 noise = float(value_noise(k / 2.2 + 3.1 * it, line / 7.0 + 11.3))
-                # the depths that take the edge off the cell line's tolerance (a line is where its mod FINE is within CELL_LINE_TOL)
                 fits = [d for d in range(1, 9) if CELL_LINE_TOL < (line + inward * d) % FINE < FINE - CELL_LINE_TOL]
                 depth = fits[min(int(noise * 2) + it, len(fits) - 1)]
                 cells = []
@@ -192,10 +189,8 @@ def polish(land, final, sheet, keep, exempt=None, say=None, links=None):
                 for c in strip:
                     drop[c] = True
         for jj, ii in found["corners"]:
-            # the corner is cut off by a chamfer: the points within CHAMFER of it, inward (the cut's own corners lie off the cell lines)
             dj = 1 if jj + 1 < rows and wet[jj + 1, ii] and not (jj > 0 and wet[jj - 1, ii]) else -1
             di = 1 if ii + 1 < cols and wet[jj, ii + 1] and not (ii > 0 and wet[jj, ii - 1]) else -1
-            # (never across a narrow water: the chamfer leaves OUTLINE_LEFT points of the water's run along each side)
             reach_i = reach_j = 0
             while 0 <= ii + di * (reach_i + 1) < cols and wet[jj, ii + di * (reach_i + 1)]:
                 reach_i += 1
@@ -215,7 +210,6 @@ def polish(land, final, sheet, keep, exempt=None, say=None, links=None):
         if not drop.any():
             continue
         js, is_ = np.nonzero(drop)
-        # (a point stands over the highest sheet it touches: a steep river's water beside it may be higher than its own)
         want = np.array([np.nanmax(np.where(final[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2] > 0, sheet[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2], np.nan))
                          for j, i in zip(js.tolist(), is_.tolist())], np.float32) + OUTLINE_RISE
         want = np.where(np.isfinite(want), want, land[js, is_].astype(np.float32))

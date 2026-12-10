@@ -21,7 +21,7 @@ from bake.land import valleys
 from bake.shared.common import f16_up
 from bake.shared.grid import FINE
 
-MARGIN = 12          # points about a band: the reach, the cone and the bend disc
+MARGIN = 12
 
 
 def _disc(radius):
@@ -44,7 +44,7 @@ def lowest_beside(sheet, radius):
     wet = np.isfinite(water).any(axis=0)
     if not wet.any():
         return low, near
-    reach = np.zeros(cols + 1, np.int32)        # a wet column's span of `radius` either side, as a running count
+    reach = np.zeros(cols + 1, np.int32)
     for c in np.flatnonzero(wet):
         reach[max(c - radius, 0)] += 1
         reach[min(c + radius + 1, cols)] -= 1
@@ -61,8 +61,6 @@ def _lowest_run(water, radius):
     near = np.full(water.shape, np.inf, np.float32)
     rows, cols = water.shape
     for dy, dx, dist in _disc(radius):
-        # in place on the part of the window whose offset point lies in it (bake-speed 4c): off the window the shifted value is inf, which
-        # never takes (inf < x - 1e-3 is false), so the rest is left as the whole-window pass left it; the same values, no copies a step
         y0, y1, x0, x1 = max(-dy, 0), rows - max(dy, 0), max(-dx, 0), cols - max(dx, 0)
         if y1 <= y0 or x1 <= x0:
             continue
@@ -81,7 +79,6 @@ def wanted(sheet, radius=None):
     low, near = lowest_beside(sheet, radius)
     rise = V.BANK_RISE_NEAR + (V.BANK_RISE_FAR - V.BANK_RISE_NEAR) * np.minimum(near / V.BANK_REACH, 1.0)
     want = np.where(np.isfinite(low), low + rise, np.nan)
-    # the shore ring (R2): a point 8-adjacent to water stands over the lowest sheet beside it, whatever lower water lies farther within the reach
     ring = V._window_min(np.where(np.isnan(sheet), np.inf, sheet).astype(np.float32), 1)
     want = np.where(np.isfinite(ring), np.fmax(want, ring + V.BANK_RISE_NEAR), want)
     return want.astype(np.float32), low, near
@@ -191,7 +188,7 @@ def settle(land, final, sheet, held, passes=3, gentle=(), away=None, pieces=None
     the reach ids whose water's raise falls at valleys.SLOPE (the hand courses), over the `away` points only (bool; None: everywhere).
     `pieces`: bake/join_pieces.Patches (FEAT.517 R2 A): each band of a pass an object, read back where all it reads is byte-equal."""
     total = None
-    base = land.copy()          # (what the drop is measured against: a second pass must not build a wall a step at a time)
+    base = land.copy()
     soft = np.zeros(int(final.max()) + 1, bool)
     soft[[k for k in gentle if k < len(soft)]] = True
     for k in range(passes):
