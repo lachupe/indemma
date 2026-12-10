@@ -159,7 +159,9 @@ func run() -> void:
 	elven_arch_owner()
 	town_sides(owner, map, overlay)
 
-	var path: String = test_path("edge_kinds_smoke.json.gz")
+	var folder: String = test_path("edge_kinds_smoke")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path: String = folder.path_join(BakedEdges.NAME)
 	var table: Dictionary = EdgeTable.build(owner, map)
 	check_eq(JSON.stringify(table["unplaced"]), JSON.stringify([{"room": "10", "dir": "unknown", "to": ["11"]}]), "an unknown-direction exit is listed unplaced")
 	check(edges.all(func(edge: EdgeWay) -> bool: return edge.dir_a != "unknown" and edge.dir_b != "unknown"), "an unknown-direction exit is drawn on no record")
@@ -167,7 +169,7 @@ func run() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_buffer(EdgeTable.encode(table))
 	file.close()
-	_test_paths.append(BakedFixture.twin(path))
+	BakedFixture.twin(path)
 	var again: Array = make_map()
 	var reader: BakedEdges = BakedEdges.of(again[0])
 	check(reader.read(path), "the table reads for the same map")
@@ -182,11 +184,7 @@ func run() -> void:
 		for direction: String in EdgeWays.SIDE_DIRS:
 			doors_same = doors_same and JSON.stringify(reader.door(str(id), direction)) == as_read(EdgeTable.door_of(owner, str(id), direction))
 	check(doors_same, "T11: every face's door is the live one with its baked look (EdgeTable.door_of())")
-	var keys: Dictionary = {}
-	for held: EdgeWay in reader.records.values():
-		keys[held.key] = true
-	check_eq(keys.size(), edges.size(), "the reader holds every side")
-	DirAccess.remove_absolute(path)
+	check_eq(reader.rows.count(BakedEdges.EDGES), edges.size(), "the reader holds every side")
 	end_test(1 if failed else 0)
 
 func town_sides(owner: EdgeWays, map: MapCatalogue, overlay: MapOverlay) -> void:

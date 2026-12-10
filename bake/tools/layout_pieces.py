@@ -1,9 +1,8 @@
 """Whether the layout the room steps decided on is the layout the game lays: the edge table's `world` rows (bake/edges/frames.py
 world_moved(), made of the `layout_room` pieces: every room of the world's frame drawn off its MMapper cell, with its rectangle and storey)
-against layout.json (bake/steps/found_tool.gd write_layout(), what the game fills its layout from). A room whose two answers differ had its
-edges, sides and room facts decided on a layout the game never draws.
+against the baked layout's pieces in the store.
 
-    python3 -m bake.tools.layout_pieces FOLDER [--map=SEED]
+    python3 -m bake.tools.layout_pieces FOLDER [--map=SEED] [--store=P]
 """
 from __future__ import annotations
 
@@ -69,25 +68,42 @@ def differences(rows, laid, coords):
     return found
 
 
-def of_folder(folder, map_path=None):
-    from bake import paths
+LAYOUT_FIELDS = ("frames", "places", "rects")
+
+
+def of_folder(folder, map_path=None, store_file=None):
+    from bake import baked_layout, paths, transform_layout
     from bake.room_facts.catalogue import Catalogue
+    from bake.store import NoStore, Store, store_path
+    try:
+        store = Store(store_file or store_path(), create=False)
+    except NoStore:
+        return None
+    try:
+        tx = store.reader()
+        if not transform_layout.exported(tx, folder):
+            return None
+        laid = Laid(baked_layout.read(tx, LAYOUT_FIELDS))
+    finally:
+        store.close()
     catalogue = Catalogue.read(map_path or paths.map_path())
     with gzip.open(os.path.join(folder, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         rows = json.load(handle)["world"]
-    with open(os.path.join(folder, "layout.json"), encoding="utf-8") as handle:
-        laid = Laid(json.load(handle))
     return differences(rows, laid, {room: record["coord"] for room, record in catalogue.rooms.items()})
 
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
     map_path = next((arg.split("=", 1)[1] for arg in args if arg.startswith("--map=")), None)
+    store_file = next((arg.split("=", 1)[1] for arg in args if arg.startswith("--store=")), None)
     folders = [arg for arg in args if not arg.startswith("--")]
     if len(folders) != 1:
         print(__doc__)
         return 2
-    found = of_folder(folders[0], map_path)
+    found = of_folder(folders[0], map_path, store_file)
+    if found is None:
+        print("layout_pieces: %s holds no layout.var exported from the store's pieces: not compared" % folders[0])
+        return 2
     for room, what, piece, game in found:
         print("%s %s: the room steps %s, the game %s" % (room, what, piece, game))
     print("layout_pieces: %d rooms differ" % len(found))

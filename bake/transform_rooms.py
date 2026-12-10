@@ -17,7 +17,7 @@ import json
 import os
 import sys
 
-from bake import godot_variant
+from bake import game_rows
 from bake.common import PROJECT
 from bake.room_facts.layout import WORLD
 from bake.transform import PER_CALL
@@ -145,7 +145,7 @@ def write(doc, out):
     with open(temp, "wb") as handle:
         handle.write(gzip.compress(data, mtime=0))
     os.replace(temp, out)
-    godot_variant.write_twin(out, doc)
+    game_rows.write(out, doc)
 
 
 def export(tx, got, out, say=print):

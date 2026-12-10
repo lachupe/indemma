@@ -7,6 +7,7 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
 #include "res://src/runtime/world/shaders/water.gdshaderinc"
+#include "res://src/runtime/world/shaders/sea_noise.gdshaderinc"
 #include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/water_ssr.gdshaderinc"
 

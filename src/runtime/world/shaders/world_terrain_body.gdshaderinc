@@ -2,9 +2,10 @@
 #include "res://src/runtime/world/shaders/water.gdshaderinc"
 
 uniform sampler2D world_sea_mask : hint_default_white, filter_linear_mipmap, repeat_disable;
-uniform sampler2D room_grounds : filter_nearest, repeat_disable;
-uniform sampler2D room_roads : filter_nearest, repeat_disable;
-uniform sampler2D room_offsets : filter_nearest, repeat_disable;
+uniform sampler2DArray room_fields : filter_nearest, repeat_disable;
+const int ROOM_GROUNDS_LAYER = 0;
+const int ROOM_ROADS_LAYER = 1;
+const int ROOM_OFFSETS_LAYER = 2;
 uniform vec3 deep_sea_color : source_color = vec3(0.184, 0.325, 0.447);
 global uniform float water_detail;
 uniform vec3 river_color : source_color = vec3(0.13, 0.18, 0.17);
@@ -62,11 +63,11 @@ const float ROAD_STEP = 16.0;
 const float ROAD_OFFSET_STEP = 16.0;
 const float ROAD_OFFSET_ZERO = 128.0;
 vec4 room_ground(ivec2 t) {
-	ivec2 size = textureSize(room_grounds, 0);
+	ivec2 size = textureSize(room_fields, 0).xy;
 	if (t.x < 0 || t.y < 0 || t.x >= size.x || t.y >= size.y) {
 		return vec4(0.0);
 	}
-	return texelFetch(room_grounds, t, 0);
+	return texelFetch(room_fields, ivec3(t, ROOM_GROUNDS_LAYER), 0);
 }
 bool cell_built(ivec2 t) {
 	int per = textureSize(room_mask, 0).x / int(world_box.z);
@@ -404,19 +405,19 @@ void fragment() {
 		vec2 cell = vec2(world_xz.x / 16.0 + world_origin.x, -world_xz.y / 16.0 + world_origin.y);
 		vec2 whole = floor(cell + 0.5);
 		ivec2 texel = ivec2(int(whole.x - world_box.x), int(world_box.y - whole.y));
-		vec4 widths = texelFetch(room_roads, texel, 0) * 255.0 / ROAD_STEP;
+		vec4 widths = texelFetch(room_fields, ivec3(texel, ROOM_ROADS_LAYER), 0) * 255.0 / ROAD_STEP;
 		if (widths != vec4(0.0)) {
 			vec2 point = vec2(cell.x - whole.x, whole.y - cell.y) * 16.0;
 			vec2 middle = vec2(whole.x, -whole.y) * 16.0;
-			vec4 offsets = (texelFetch(room_offsets, texel, 0) * 255.0 - ROAD_OFFSET_ZERO) / ROAD_OFFSET_STEP;
+			vec4 offsets = (texelFetch(room_fields, ivec3(texel, ROOM_OFFSETS_LAYER), 0) * 255.0 - ROAD_OFFSET_ZERO) / ROAD_OFFSET_STEP;
 			vec4 styles = vec4(road_line_style(widths.x), road_line_style(widths.y), road_line_style(widths.z), road_line_style(widths.w));
 			vec4 edges = widths;
-			ivec2 cells = textureSize(room_roads, 0);
+			ivec2 cells = textureSize(room_fields, 0).xy;
 			for (int k = 0; k < 4; k++) {
 				if (road_pick(widths, k) <= 0.0) continue;
 				ivec2 beside = texel + (k == 0 ? ivec2(-1, 0) : k == 1 ? ivec2(0, -1) : k == 2 ? ivec2(1, 0) : ivec2(0, 1));
 				if (beside.x < 0 || beside.y < 0 || beside.x >= cells.x || beside.y >= cells.y) continue;
-				float theirs = road_pick(texelFetch(room_roads, beside, 0), (k + 2) % 4) * 255.0 / ROAD_STEP;
+				float theirs = road_pick(texelFetch(room_fields, ivec3(beside, ROOM_ROADS_LAYER), 0), (k + 2) % 4) * 255.0 / ROAD_STEP;
 				if (theirs > 0.0) {
 					edges = road_set4(edges, k, (road_pick(widths, k) + theirs) * 0.5);
 				}
