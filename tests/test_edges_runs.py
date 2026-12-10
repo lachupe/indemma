@@ -235,9 +235,9 @@ class TheOpeningsThroughABorder(unittest.TestCase):
         rooms = {"1": {"east": door(["2"], "boulder", ["HIDDEN"])}, "2": {"west": door(["1"], "boulder", ["HIDDEN"])}}
         self.assertEqual(set(facts(world(rooms, PAIR, terrain="HILLS"))["openings"].values()), {"hidden"})
 
-    def test_a_way_between_land_and_water_is_a_ford(self):
+    def test_a_way_between_land_and_water_is_open(self):
         got = facts(world(OPEN_PAIR, PAIR, terrain={"1": "FIELD", "2": "WATER"}))
-        self.assertEqual(set(got["openings"].values()), {"ford"})
+        self.assertEqual(set(got["openings"].values()), {"open"})
 
     def test_a_doorway_prop_on_either_face_makes_the_opening_an_arch(self):
         for room, at in (("1", "east"), ("2", "west")):
@@ -250,11 +250,11 @@ class TheOpeningsThroughABorder(unittest.TestCase):
             got = runs.side_facts(step, "1", 2, ["2"], accents.edge_key(step, "1", 2), "door")
         self.assertEqual(set(got["openings"].values()), {"portal"})
 
-    def test_a_portal_comes_before_a_door_and_a_door_before_a_ford(self):
+    def test_a_portal_comes_before_a_door_and_a_door_before_open_water(self):
         self.assertEqual(kinds.way_kind_of("hedge", True, "door", True, True), "portal")
         self.assertEqual(kinds.way_kind_of("hedge", True, "door", False, True), "door")
         self.assertEqual(kinds.way_kind_of("hedge", True, "", False, True), "arch")
-        self.assertEqual(kinds.way_kind_of("hedge", True, "", False, False), "ford")
+        self.assertEqual(kinds.way_kind_of("hedge", True, "", False, False), "open")
 
 
 if __name__ == "__main__":

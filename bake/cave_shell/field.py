@@ -447,7 +447,7 @@ class StoreyField:
         ids = {r.id for r in self.members}
         self.links = [row for row in place.links if row[0] in ids]
         self.stubs = [(place.rooms[k], d, w, o) for k, d, w, o in place.stubs if k in ids]
-        self.mouths = [(r, d, place.rooms[str(o)]) for r, d, _w, o in self.stubs if R.end_of(place, r.id, o, d) == R.OPEN_END]
+        self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in self.stubs if R.end_of(place, r.id, o, d) == R.OPEN_END]
         self.ribs = [(a, b, s) for a, b, s in place.ribs if a in ids]
         self.blocks = blocks(place, self.members)
         self.lines = [tuple(p[i]) + tuple(p[i + 1]) for _, _, _, p in self.links for i in range(len(p) - 1)]

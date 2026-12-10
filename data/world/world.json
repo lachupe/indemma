@@ -79,8 +79,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 314.75,
-		"sha256": "ae3e25d0630770bb7afba8f8897186932a70e56151ee2e856a82702dcfd52dc1",
-		"bytes": 52330862
+		"sha256": "c821023a31814cf220fb70bf977ee7f1c7b08d262bc6f56604fbd73a2e5c2b82",
+		"bytes": 52331087
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
