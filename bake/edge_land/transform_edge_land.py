@@ -216,8 +216,6 @@ def edge_pieces_write(table, out):
 
 
 def main(argv=None):
-    from bake.shared import step_record
-    step_record.begin()
     parser = argparse.ArgumentParser(description="The edge table answered by this bake's stage-1 land (FEAT.517).")
     parser.add_argument("--map", required=True)
     parser.add_argument("--land", required=True, help="stage 1's land folder (world.json, surface.json, the rasters)")

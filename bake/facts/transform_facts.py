@@ -97,8 +97,6 @@ def export(tx, got, out, say=print):
 
 
 def main(argv=None):
-    from bake.shared import step_record
-    step_record.begin()
     from bake.inputs import transform
     return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store: reading_facts.json.",
                           OUT, argv)

@@ -1,28 +1,72 @@
 """A release step's own record (PERF.91 B4, ADR 0314): what one run of the step read and ran, written for bake/step_run.py.
 
-Every Python entry of a release step calls begin() first. Without MUME_STEP_RECORD (any run but the release's) it does nothing. With it, the run
-records its data reads (bake/shared/reads.py), the code it ran (bake/shared/code_ran.py, a span: the files of every step run inside it) and the piece
-kinds it read and wrote (bake/shared/store.py), and at exit writes them as JSON to the file the variable names. MUME_STEP_NAMES (JSON, {path: name})
-names the paths the run was handed, so a read of a file of the release's scratch folder is by name, not by where the folder is. The wrapper keeps the file
-only for a run that ended well."""
+    python3 -m bake.shared.step_record ENTRY ARGS...     the step's Python entry run in this fresh process, its record begun before its imports
+
+The launcher pins the string hash seed, begins the record and runs ENTRY (a module name, a tools/ script by its name) as __main__ with ARGS.
+Without MUME_STEP_RECORD (any run but the release's) it only runs ENTRY. With it, the run records its data reads (bake/shared/reads.py, the
+process's own recording, so the entry's imports count), the code it ran (bake/shared/code_ran.py, a span: the files of every step run inside it)
+and the piece kinds it read and wrote (bake/shared/store.py), and at exit writes them as JSON to the file the variable names.
+MUME_STEP_NAMES (JSON, {path: name}) names the paths the run was handed, so a read of a file of the release's scratch folder is by name, not by
+where the folder is. A Python process the step starts goes through the same launcher (command()): it appends its own record to the file's
+CHILDREN twin, and the step merges them into its record when it ends: their reads (less what the step wrote for them), the files they wrote
+(what the step reads of them is no input), their code and their kinds. The wrapper keeps the file only for a run that ended well."""
 from __future__ import annotations
 
 import atexit
 import json
 import os
+import runpy
+import sys
 
 ENV = "MUME_STEP_RECORD"
 NAMES = "MUME_STEP_NAMES"
+PARENT = "MUME_STEP_PARENT"
+CHILDREN = ".children"
+SEED = "PYTHONHASHSEED"
 _BEGUN = []
+
+
+def command(entry, *args):
+    """The argv of a Python process a step starts: ENTRY through this launcher, so that its reads and code join the step's record."""
+    return [sys.executable, "-m", "bake.shared.step_record", entry] + [str(arg) for arg in args]
+
+
+def _append(path, line):
+    handle = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    try:
+        os.write(handle, (line + "\n").encode())
+    finally:
+        os.close(handle)
+
+
+def _children(path):
+    try:
+        with open(path + CHILDREN) as handle:
+            return [json.loads(line) for line in handle if line.strip()]
+    except OSError:
+        return []
+
+
+def _merged_code(code, other):
+    from bake.shared import code_ran
+    for name, held in other.items():
+        if name in code and code[name] != held:
+            code[name] = code_ran.CHANGED
+        else:
+            code.setdefault(name, held)
+    return code
 
 
 def begin():
     path = os.environ.get(ENV)
     if not path or _BEGUN:
         return None
-    from bake.shared import code_ran, paths, reads, store
-    names = json.loads(os.environ.get(NAMES) or "{}")
-    reading = reads.start()
+    from bake.shared import reads
+    reading = reads.start_process()
+    from bake.shared import code_ran, paths, store
+    parent = os.environ.get(PARENT)
+    child = bool(parent) and parent != str(os.getpid())
+    os.environ[PARENT] = parent if child else str(os.getpid())
     recording = store.recording()
     collector = recording.__enter__()
     run = code_ran.span("release step")
@@ -31,17 +75,27 @@ def begin():
 
     def write():
         reads.stop(reading)
-        scratch = os.path.abspath(paths.scratch(create=False))
-        fingerprint = [row for row in reading.fingerprint(names) if not (os.path.isabs(row[1]) and (row[1] + os.sep).startswith(scratch + os.sep))]
         code = run.code()
         run.__exit__(None, None, None)
         recording.__exit__(None, None, None)
-        kinds = sorted(collector.read | collector.written)
+        kinds = set(collector.read | collector.written)
+        if child:
+            rows = [[kind, name, list(stamp) if stamp is not None else None] for (kind, name), stamp in reading.reads.items()
+                    if not reads.ignored(name, kind)]
+            _append(path + CHILDREN, json.dumps({"reads": rows, "created": sorted(reading.created), "code": code, "kinds": sorted(kinds)}))
+            return
+        for record in _children(path):
+            reading.adopt([(kind, name, tuple(stamp) if stamp is not None else None) for kind, name, stamp in record["reads"]], record["created"])
+            _merged_code(code, record["code"])
+            kinds.update(record["kinds"])
+        names = json.loads(os.environ.get(NAMES) or "{}")
+        scratch = os.path.abspath(paths.scratch(create=False))
+        fingerprint = [row for row in reading.fingerprint(names) if not (os.path.isabs(row[1]) and (row[1] + os.sep).startswith(scratch + os.sep))]
         seqs = {}
         if os.path.isfile(paths.bake_store()):
             handle = store.Store(paths.bake_store(), create=False)
             try:
-                seqs = handle.reader().seqs(kinds)
+                seqs = handle.reader().seqs(sorted(kinds))
             finally:
                 handle.close()
         record = {"reads": fingerprint, "code": code, "kinds": seqs,
@@ -52,3 +106,33 @@ def begin():
 
     atexit.register(write)
     return run
+
+
+def entry_file(entry):
+    from bake.shared import code_ran
+    relative = entry.replace(".", os.sep) + ".py"
+    for base in code_ran.ROOTS:
+        if os.path.isfile(os.path.join(base, relative)):
+            return os.path.join(base, relative)
+    raise SystemExit("step_record: no module %s under %s" % (entry, ", ".join(code_ran.ROOTS)))
+
+
+def main(argv=None):
+    words = sys.argv[1:] if argv is None else argv
+    if not words:
+        raise SystemExit("usage: python3 -m bake.shared.step_record ENTRY ARGS...")
+    if os.environ.get(SEED) != "0":
+        os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, **{SEED: "0"}))
+    begin()
+    entry, args = words[0], words[1:]
+    path = entry_file(entry)
+    sys.argv = [path] + args
+    if "." in entry:
+        runpy.run_module(entry, run_name="__main__", alter_sys=True)
+    else:
+        sys.path.insert(0, os.path.dirname(path))
+        runpy.run_path(path, run_name="__main__")
+
+
+if __name__ == "__main__":
+    main()

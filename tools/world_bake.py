@@ -221,8 +221,6 @@ class BakeContext:
 def main(argv=None):
     """The bake's command line. Its scratch (the story passes' shifts, the planes stage's surface inputs) lives under
     store_paths.scratch() and is removed when the bake ends, finished or not (B7b, 2026-10-21)."""
-    from bake.shared import step_record
-    step_record.begin()
     made = []
     try:
         return bake(argv, made)
@@ -798,10 +796,11 @@ def paint_after_planes(args, planes_dump):
     process as the planes stage runs: the last thing done to the world folder, after the planes stage (or straight after the write stage with
     --planes-faces off). The write stage wrote paint_classes.bin alone."""
     import subprocess
+    from bake.shared import step_record
     sys.stdout.flush()
     sys.stderr.flush()
-    store = ["--tiles-store", "paint." + args.tile_pieces] if getattr(args, "tile_pieces", None) else []     # FEAT.517 (bake/paint/paint_tiles.py)
-    subprocess.run([sys.executable, os.path.join(PROJECT, "bake", "paint", "paint_stage.py"), args.out, "--inputs", planes_dump] + store, check=True)
+    store = ["--tiles-store", "paint." + args.tile_pieces] if getattr(args, "tile_pieces", None) else []
+    subprocess.run(step_record.command("bake.paint.paint_stage", args.out, "--inputs", planes_dump, *store), check=True, cwd=PROJECT)
 
 
 STAGES = (read_stage, fit_stage, solve_stage, land_stage, fine_field_stage, write_stage, planes_stage)

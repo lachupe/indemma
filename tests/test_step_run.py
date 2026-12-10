@@ -1,6 +1,7 @@
 """bake/step_run.py (PERF.91 B4, ADR 0314): an unchanged release step runs nothing and its files come back; an edit runs the steps it reaches and
 only those. A fixture release of three steps: a (reads data d, writes a.txt and the piece kind fx.a), b (reads a.txt, writes b.txt) and c (reads data
-e and the piece kind fx.a, writes c.txt), each a process of its own that calls step_record.begin() first."""
+e and the piece kind fx.a, writes c.txt), each a process of its own launched through bake/shared/step_record.py. Steps d (reads a data file at import) and e (starts a Python child that reads
+a data file) hold what a record begun late or a child unrecorded would miss."""
 import contextlib
 import importlib
 import io
@@ -18,7 +19,7 @@ from bake import recipe, step_run  # noqa: E402
 from bake.shared import paths, store as store_mod  # noqa: E402
 
 A = '''import sys
-from bake.shared import step_record, store
+from bake.shared import store
 
 
 def make(text):
@@ -26,7 +27,6 @@ def make(text):
 
 
 def main():
-    step_record.begin()
     source, out, data = sys.argv[1:4]
     with open(source) as handle:
         text = handle.read()
@@ -41,11 +41,9 @@ def main():
 main()
 '''
 B = '''import sys
-from bake.shared import step_record
 
 
 def main():
-    step_record.begin()
     source, out = sys.argv[1:3]
     with open(source) as handle:
         text = handle.read()
@@ -56,11 +54,10 @@ def main():
 main()
 '''
 C = '''import sys
-from bake.shared import step_record, store
+from bake.shared import store
 
 
 def main():
-    step_record.begin()
     source, out, data = sys.argv[1:4]
     with open(source) as handle:
         text = handle.read()
@@ -70,6 +67,51 @@ def main():
     handle.close()
     with open(out, "w") as handle:
         handle.write(text + str(held["text"]) + (extra["text"] if extra else ""))
+
+
+main()
+'''
+
+
+D = '''import sys
+
+with open(%r) as handle:
+    WORD = handle.read()
+
+
+def main():
+    with open(sys.argv[1], "w") as handle:
+        handle.write(WORD)
+
+
+main()
+'''
+E = '''import subprocess
+import sys
+from bake.shared import step_record
+
+
+def main():
+    source, out = sys.argv[1:3]
+    middle = out + ".child"
+    subprocess.run(step_record.command(%r, source, middle), check=True)
+    with open(middle) as handle:
+        text = handle.read()
+    with open(out, "w") as handle:
+        handle.write(text + ".")
+
+
+main()
+'''
+CHILD = '''import sys
+
+
+def main():
+    source, out = sys.argv[1:3]
+    with open(source) as handle:
+        text = handle.read()
+    with open(out, "w") as handle:
+        handle.write(text.upper())
 
 
 main()
@@ -143,6 +185,49 @@ class Release(unittest.TestCase):
             return handle.read()
 
 
+class Reaches(Release):
+    def setUp(self):
+        super().setUp()
+        self.write(self.data, "f.txt", "at import")
+        self.write(self.data, "g.txt", "child")
+        self.write(self.folder, "step_d.py", D % os.path.join(self.data, "f.txt"))
+        self.write(self.folder, "step_e.py", E % ("tests.%s.child" % self.name))
+        self.write(self.folder, "child.py", CHILD)
+        for tag in "de":
+            self.modules[tag] = "tests.%s.step_%s" % (self.name, tag)
+            recipe.RELEASE_STEPS[tag] = recipe.Code(python=(self.modules[tag],), entry=self.modules[tag])
+
+    def commands(self, work):
+        inputs = os.path.join(work, "inputs")
+        return {"d": [sys.executable, "-m", self.modules["d"], os.path.join(inputs, "d.txt")],
+                "e": [sys.executable, "-m", self.modules["e"], os.path.join(self.data, "g.txt"), os.path.join(inputs, "e.txt")]}
+
+    def test_data_a_step_reads_at_import_is_in_its_record(self):
+        self.assertEqual(self.release()[:2], (["d", "e"], []))
+        self.assertEqual(self.release()[:2], ([], ["d", "e"]))
+        self.write(self.data, "f.txt", "changed")
+        ran, kept, work = self.release()
+        self.assertEqual((ran, kept), (["d"], ["e"]))
+        self.assertEqual(self.text(work, "d.txt"), "changed")
+
+    def test_a_step_whose_child_reads_a_changed_file_is_redone(self):
+        self.assertEqual(self.release()[:2], (["d", "e"], []))
+        self.assertEqual(self.release()[:2], ([], ["d", "e"]))
+        self.write(self.data, "g.txt", "other")
+        ran, kept, work = self.release()
+        self.assertEqual((ran, kept), (["e"], ["d"]))
+        self.assertEqual(self.text(work, "e.txt"), "OTHER.")
+
+    def test_a_childs_code_edit_redoes_the_step(self):
+        self.release()
+        with open(os.path.join(self.folder, "child.py")) as handle:
+            text = handle.read()
+        self.write(self.folder, "child.py", text.replace("text.upper()", "text.lower() + ''"))
+        ran, kept, work = self.release()
+        self.assertEqual((ran, kept), (["e"], ["d"]))
+        self.assertEqual(self.text(work, "e.txt"), "child.")
+
+
 class Skips(Release):
     def test_a_second_run_with_nothing_changed_runs_no_step_and_brings_every_file_back(self):
         ran, kept, _ = self.release()
@@ -176,6 +261,18 @@ class Skips(Release):
         ran, kept, work = self.release()
         self.assertEqual((ran, kept), (["c"], ["a", "b"]))
         self.assertEqual(self.text(work, "c.txt"), "threeone")
+
+    def test_each_step_says_kept_or_why_it_ran(self):
+        _, _, work = self.release()
+        self.assertEqual(self.why(work, "a"), "no record")
+        self.write(self.data, "e.txt", "three")
+        _, _, work = self.release()
+        self.assertEqual([self.why(work, tag) for tag in "ab"], ["kept", "kept"])
+        self.assertTrue(self.why(work, "c").startswith("a file it was handed changed: "), self.why(work, "c"))
+
+    def why(self, work, tag):
+        with open(os.path.join(work, step_run.WHY % tag)) as handle:
+            return handle.read().strip()
 
     def test_a_change_of_the_data_the_first_step_reads_runs_every_step_it_reaches_through_files_and_pieces(self):
         self.release()

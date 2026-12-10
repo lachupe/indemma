@@ -178,8 +178,6 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    from bake.shared import step_record
-    step_record.begin()
     parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: edges.json.gz.", OUT)
     parser.add_argument("--report", default=None, help="the step's report: edges by kind, the unplaced exits")
     a = parser.parse_args(argv)

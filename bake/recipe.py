@@ -54,7 +54,7 @@ RELEASE_STEPS = {
     "2": Code(python=("bake.facts.transform_facts",), entry="bake.facts.transform_facts"),
     "2p": Code(python=("bake.people.transform_people",), entry="bake.people.transform_people"),
     "3l": Code(python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms"),
-    "3": Code(python=("bake.edges.transform_edges",), files=("tools/edges_bake.sh",), entry="bake.edges.transform_edges"),
+    "3": Code(python=("bake.edges.transform_edges",), entry="bake.edges.transform_edges"),
     "3r": Code(python=("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"), entry="bake.rooms.transform_rooms"),
     "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,)),
     "5": Code(python=("world_bake",), entry="world_bake"),
@@ -142,7 +142,7 @@ def inputs(map, work, facts_out=None):
         "./run.sh", "--headless", "--no-header", "--script", "tools/found.gd", "--", "--map=%s" % map, "bake-input",
         "--out=%s" % os.path.join(work, "bake_input.json"), "--facts=%s" % os.path.join(work, "settle_input.json"),
         "--census=%s" % os.path.join(work, "census_storyoff.json"), "--people=%s" % people_file(work)]
-    edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz")]
+    edges = [PYTHON, "-m", "bake.edges.transform_edges", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz")]
     people = [PYTHON, "-m", "bake.people.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
     layout_rooms = [PYTHON, "-m", "bake.layout_rooms.transform_layout_rooms", "--map=%s" % map, "--people=%s" % people_file(work),
                     "--front-stairs=%s" % front_stairs_file(work)]

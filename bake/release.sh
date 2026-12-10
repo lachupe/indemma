@@ -141,7 +141,7 @@ step() {
   (( run )) || return 0
   current_tag="$tag" current_title="$title"
   local log="$work/step$tag.log" start=$(date +%s) code
-  rm -f "$work/.store/kept-$tag"
+  rm -f "$work/.store/kept-$tag" "$work/.store/why-$tag"
   nice -n "$NICE" python3 -m bake.step_run run "--tag=$tag" "--work=$work" "--log=$log" -- "$@" > "$log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - start ))
@@ -152,7 +152,8 @@ step() {
     exit 1
   fi
   done_tags+=("$tag")
-  if [[ -e "$work/.store/kept-$tag" ]]; then echo "    kept from the last run, nothing it read or ran changed ($wall s)"; else echo "    done in $wall s"; fi
+  local why; why="$(cat "$work/.store/why-$tag" 2>/dev/null)"
+  echo "    step $tag: ${why:-ran, no reason written} ($wall s)"
 }
 
 skip() { echo "[$1] $2: left out ($3)"; }

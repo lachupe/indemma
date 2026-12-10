@@ -694,8 +694,6 @@ def set_shell(doc, seated):
 
 if __name__ == "__main__":
     import argparse
-    from bake.shared import step_record
-    step_record.begin()
     ap = argparse.ArgumentParser(description="The way records' commands (FIX.795).")
     sub = ap.add_subparsers(dest="command", required=True)
     seat = sub.add_parser("seat-ground", help="put the ground ways seated on the final land into the world folder's records")

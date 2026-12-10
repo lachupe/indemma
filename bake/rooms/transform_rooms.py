@@ -156,8 +156,6 @@ def export(tx, got, out, say=print):
 
 
 def main(argv=None):
-    from bake.shared import step_record
-    step_record.begin()
     from bake.inputs import transform
     from bake.shared import paths
     from bake.shared.store import Store, store_path

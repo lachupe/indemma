@@ -66,10 +66,11 @@ def in_bake(out, map_path, say=print):
     if not os.path.exists(os.path.join(out, "edges.json.gz")):
         return
     import subprocess
+    from bake.shared import step_record
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
-    done = subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--edges", os.path.join(out, "edges.json.gz")]
-                          + (["--map", map_path] if map_path else []), cwd=root, env=env, capture_output=True, text=True)
+    done = subprocess.run(step_record.command("bake.cave_shell.step", "--out", out, "--edges", os.path.join(out, "edges.json.gz"),
+                                              *(["--map", map_path] if map_path else [])), cwd=root, env=env, capture_output=True, text=True)
     if done.returncode != 0:
         raise RuntimeError("cave shell: the step failed (exit %d): %s" % (done.returncode, (done.stderr or done.stdout)[-2000:]))
     say("  cave shell: " + done.stdout.strip().splitlines()[-1])

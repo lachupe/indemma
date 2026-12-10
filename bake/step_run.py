@@ -3,11 +3,12 @@
     python3 -m bake.step_run run --tag TAG --work DIR --log FILE -- COMMAND...
 
 A step's record (kind `<step>.run`, key `run`, in the piece store) holds what its last run read and ran: its arguments, its static code (its Godot
-reach and files, and for a step with no Python entry that records, its Python graph), the files it was handed by content, and, for a step whose
-Python entry calls bake/shared/step_record.py begin(), the data it read (bake/shared/reads.py), the code it ran (bake/shared/code_ran.py) and the
-piece kinds it read and wrote with their seqs (bake/shared/store.py). When every part is as it was, the step runs nothing: the files its last run
-changed in the release's folder come back from bake/shared/step_keep.py (written to MARKER). Otherwise it runs as its own process and, if it ends
-well, its record and its changed files are kept. recipe.RELEASE_STEPS says which steps always run (Code.always, with the reason)."""
+reach and files, and for a step with no Python entry that records, its Python graph), the files it was handed by content, and, for a step with a
+Python entry (recipe Code.entry), launched through bake/shared/step_record.py (launched()), the data it read (bake/shared/reads.py), the code it ran
+(bake/shared/code_ran.py) and the piece kinds it read and wrote with their seqs (bake/shared/store.py), its Python children's included. When every
+part is as it was, the step runs nothing: the files its last run changed in the release's folder come back from bake/shared/step_keep.py (written
+to MARKER). Otherwise it runs as its own process and, if it ends well, its record and its changed files are kept. recipe.RELEASE_STEPS says which
+steps always run (Code.always, with the reason). Either way WHY holds the step's one line: "kept" or the reason it ran."""
 from __future__ import annotations
 
 import argparse
@@ -23,6 +24,8 @@ from bake.shared import code_ran, manifest, paths, reads, step_keep, step_record
 
 KEY = "run"
 MARKER = ".store/kept-%s"
+WHY = ".store/why-%s"
+LAUNCHER = ["-m", "bake.shared.step_record"]
 CODE_FILES = (".py", ".sh", ".gd")
 SUFFIX = ".run"
 
@@ -37,6 +40,30 @@ def kind_of(tag):
 
 def normalize(text, work):
     return re.sub(r"<work>/runs/[^/\s]+", "<work>/runs/<run>", text.replace(work, "<work>"))
+
+
+def launched(words, entry):
+    """`words` with the Python process that runs `entry` (`python -m ENTRY`, `python path/ENTRY.py`) started through bake/shared/step_record.py.
+    ValueError when no word starts it: a step whose record could never begin."""
+    words = list(words)
+    for at, word in enumerate(words):
+        if not os.path.basename(word).startswith("python"):
+            continue
+        rest = words[at + 1:]
+        if rest[:3] == LAUNCHER + [entry]:
+            return words
+        if rest[:2] == ["-m", entry]:
+            return words[:at + 1] + LAUNCHER + [entry] + rest[2:]
+        if rest and rest[0].endswith(".py") and manifest.module_name(os.path.realpath(rest[0]))[:-3].replace("/", ".") == entry:
+            return words[:at + 1] + LAUNCHER + [entry] + rest[1:]
+    raise ValueError("no Python process of `%s` runs the step's entry %s" % (" ".join(words[:6]), entry))
+
+
+def _said(work, tag, line):
+    path = os.path.join(work, WHY % tag)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as handle:
+        handle.write(line + "\n")
 
 
 def handed(words, work):
@@ -111,9 +138,10 @@ def _log(path):
 
 def run(tag, work, log, command):
     code = recipe.RELEASE_STEPS[tag]
-    if code.always:
-        return subprocess.run(command).returncode
     work = os.path.realpath(work)
+    if code.always:
+        _said(work, tag, "always: " + code.always)
+        return subprocess.run(command).returncode
     now = identity(tag, code, command, work)
     path = paths.bake_store()
     held = store.Store(path, create=False) if os.path.isfile(path) else None
@@ -132,16 +160,21 @@ def run(tag, work, log, command):
             os.makedirs(os.path.dirname(marker), exist_ok=True)
             open(marker, "w").close()
             say("%s kept: nothing it read or ran changed (%d files back in %.1f s)" % (tag, len(kept["files"]), time.time() - began))
+            _said(work, tag, "kept")
             return 0
         why = "its kept files are gone"
     say("%s runs: %s" % (tag, why))
+    _said(work, tag, why)
     before = step_keep.snapshot(work)
     env = dict(os.environ)
     record_file = os.path.join(work, ".store", "record-%s.json" % tag)
     os.makedirs(os.path.dirname(record_file), exist_ok=True)
-    if os.path.exists(record_file):
-        os.remove(record_file)
+    for old in (record_file, record_file + step_record.CHILDREN):
+        if os.path.exists(old):
+            os.remove(old)
+    env.pop(step_record.PARENT, None)
     if code.entry:
+        command = launched(command, code.entry)
         env[step_record.ENV] = record_file
         env[step_record.NAMES] = json.dumps({work: "work"})
     result = subprocess.run(command, env=env)

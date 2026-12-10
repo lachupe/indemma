@@ -64,6 +64,21 @@ class Recording:
             if not _left_in_child(kind, path):
                 _append(self.spool, "%s\t%s\t%s\n" % (kind, "" if stamp is None else "%d,%d,%d" % stamp, path))
 
+    def adopt(self, rows, created):
+        """A child process's record merged in: `created`, the files it wrote first (a read of one this recording made after the child wrote
+        it is no input), and `rows` [(kind, path, stamp)], its reads, less the files this recording wrote for it."""
+        self._take_spool()
+        for path in created:
+            path = os.path.abspath(path)
+            for kind in ("f", "s"):
+                if (kind, path) in self._reads and self._reads[(kind, path)] == _stamp(path):
+                    del self._reads[(kind, path)]
+            self.created.add(path)
+        for kind, path, stamp in rows:
+            path = os.path.abspath(path)
+            if path not in self.created:
+                self._reads.setdefault((kind, path), stamp)
+
     def merge(self, other):
         self._take_spool()
         for key, stamp in other.items():
@@ -228,7 +243,10 @@ _PROCESS = []
 
 
 def start_process():
-    """The process's own recording, from its first import on (tools/world_bake.py): what its imports read as well as its stages."""
+    """The process's own recording, from its first import on (bake/shared/step_record.py, tools/world_bake.py): what its imports read as well
+    as its stages. One a process: a second call returns the one running."""
+    if _PROCESS and _PROCESS[0] in _ACTIVE:
+        return _PROCESS[0]
     rec = start()
     _PROCESS[:] = [rec]
     return rec

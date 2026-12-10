@@ -485,8 +485,6 @@ def run(release, store=None, map_path=None, say=print):
 
 
 def main(argv=None):
-    from bake.shared import step_record
-    step_record.begin()
     parser = argparse.ArgumentParser(description="python3 -m bake.land_inputs.land_inputs RELEASE: the land's inputs computed once in the bake: country, regions' rock, owned, palette")
     parser.add_argument("release")
     parser.add_argument("--map", default=None)
