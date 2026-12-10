@@ -278,7 +278,7 @@
   "bake/ground/ground_model.gd": {
    "max-line-length": 1
   },
-  "src/runtime/map/cover_codecs.gd": {
+  "src/shared/map/cover_codecs.gd": {
    "max-line-length": 9
   },
   "bake/layout/found_layer.gd": {

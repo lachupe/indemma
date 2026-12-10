@@ -5,7 +5,6 @@ import json
 import math
 import os
 import subprocess
-import sys
 import tempfile
 import time
 import zlib
@@ -13,18 +12,16 @@ import zlib
 import numpy as np
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT not in sys.path:
-    sys.path.insert(0, PROJECT)
 
-from bake import cover_codecs as cc  # noqa: E402
-from bake import cover_field  # noqa: E402
-from bake import far_levels_file as flf  # noqa: E402
-from bake import far_packed  # noqa: E402
-from bake import land_table  # noqa: E402
-from bake import room_rows  # noqa: E402
-from bake import tile_pieces  # noqa: E402
-from bake import world_io  # noqa: E402
-from bake.tile_pieces import digest_of  # noqa: E402
+from bake import cover_codecs as cc
+from bake import cover_field
+from bake import far_levels_file as flf
+from bake import far_packed
+from bake import land_table
+from bake import room_rows
+from bake import tile_pieces
+from bake import world_io
+from bake.tile_pieces import digest_of
 
 STEP = "far_levels"
 DRAWN_BY = "far_levels.drawn_by"
@@ -156,20 +153,25 @@ def machine_allows():
     return paths.machine(MACHINE_KEY, "off") == "on"
 
 
-def piece_inputs(store):
+def piece_inputs(release, store, map_path=None):
+    from bake import land_inputs, paths
     from bake.store import Store, store_path
     store = store or Store(store_path())
     with store.tx() as tx:
         rows = room_rows.file_of(room_rows.read(tx))
-    return {room_rows.OUT: rows}
+    return {room_rows.OUT: rows, land_inputs.FILE: land_inputs.from_pieces(release, store, map_path or paths.map_path())}
+
+
+def link_handed(release, jobs):
+    for name in sorted(FILE_READS):
+        os.symlink(os.path.join(os.path.abspath(release), name), os.path.join(jobs, name))
 
 
 def godot_draw(release, inputs, say=print):
     def draw(window, todo):
-        if not machine_allows():
-            raise SystemExit("far levels: this machine does not draw far tiles (machine.conf %s=on on a capture-class GPU)" % MACHINE_KEY)
         from bake import paths
         with tempfile.TemporaryDirectory(dir=paths.machine("SCRATCH") or None) as jobs:
+            link_handed(release, jobs)
             for name, data in inputs.items():
                 with open(os.path.join(jobs, name), "wb") as handle:
                     handle.write(data)
@@ -180,7 +182,7 @@ def godot_draw(release, inputs, say=print):
                     handle.write(cover_pictures(window, key))
                 rows.append({"name": name, "level": key[0], "x": key[1], "s": key[2], **LEVELS[key[0]]})
             with open(os.path.join(jobs, "jobs.json"), "w") as handle:
-                json.dump({"world": os.path.abspath(release), "fade": land_table.FAR_FADE, "tiles": rows}, handle)
+                json.dump({"tiles": rows}, handle)
             data = os.path.join(jobs, "data")
             os.makedirs(data)
             command = ["tools/headless_gpu_run.sh", "--gpu=auto", "--out=" + os.path.join(jobs, "run"), "--data=" + data, "--",
@@ -211,6 +213,11 @@ FILE_READS = {
     "water_sheet.bin": "bake/water_verdict.py",
     "cover.bin": "bake/cover_stage.py",
     "surface_mask.bin": "bake/surface_io.py",
+    "height_fine.bin": "the height step (tools/world_bake.py); WorldSurface.load_file opens it; dies in FEAT.586 (land outputs as tile pieces)",
+    "world.var": "world.json's twin (bake/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586 (land outputs as tile pieces)",
+    "sea_mask.var": "sea_mask.json's twin (bake/sea.py, bake/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
+    "water.var": "water.json's twin (bake/water_model.py, bake/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
+    "water.json": "bake/water_model.py (the water spec); WorldSurface.load_file opens its twin; dies in FEAT.586",
 }
 
 
@@ -266,10 +273,12 @@ class Handed:
         }
 
 
-def run(release, store=None, say=print):
+def run(release, store=None, map_path=None, say=print):
+    if not machine_allows():
+        raise SystemExit("far levels: this machine draws no far tiles (machine.conf %s=on, a capture-class GPU, draws them)" % MACHINE_KEY)
     world = world_io.WorldFolder(release)
     handed = Handed(world)
-    inputs = piece_inputs(store)
+    inputs = piece_inputs(release, store, map_path)
     sums = dict(handed.sums(), **{"piece." + name: digest_of(data) for name, data in inputs.items()})
     blobs = build(handed.cover(), handed.grids(), handed.land(), godot_draw(release, inputs, say), sums, store=store, say=say)
     export(world, blobs, say)
@@ -277,10 +286,11 @@ def run(release, store=None, say=print):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="draw the far levels of a release folder and write far_levels.<n>.bin")
+    parser = argparse.ArgumentParser(description="python3 -m bake.far_levels RELEASE: draw the far levels of a release folder and write far_levels.<n>.bin")
     parser.add_argument("release")
+    parser.add_argument("--map", default=None)
     args = parser.parse_args(argv)
-    run(args.release)
+    run(args.release, map_path=args.map)
 
 
 if __name__ == "__main__":

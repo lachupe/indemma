@@ -2,11 +2,13 @@ extends "res://bake/steps/bake_step.gd"
 
 const PRODUCER: Shader = preload("res://src/runtime/world/shaders/world_terrain_bake.gdshader")
 const FIELD_PICTURES: int = 5
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 var viewports: Array[SubViewport] = []
 var cameras: Array[Camera3D] = []
 var quads: Array[MeshInstance3D] = []
 var materials: Array[ShaderMaterial] = []
+var held: Array = []
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -23,10 +25,15 @@ func run() -> void:
 	for tile: Variant in tiles:
 		passes = maxi(passes, int((tile as Dictionary)["passes"]))
 	make_viewports(passes)
+	var why: String = bind_inputs(jobs)
+	if not why.is_empty():
+		push_error("far_tiles: %s" % why)
+		done(1)
+		return
 	var started: int = Time.get_ticks_msec()
 	for tile: Variant in tiles:
 		var row: Dictionary = tile
-		var drawn: PackedByteArray = await draw_tile(jobs, row, float((order as Dictionary).get("fade", LandTable.FAR_FADE)))
+		var drawn: PackedByteArray = await draw_tile(jobs, row)
 		if drawn.is_empty():
 			done(1)
 			return
@@ -65,6 +72,56 @@ func make_viewports(passes: int) -> void:
 		quads.append(quad)
 		materials.append(material)
 
+func bind_inputs(jobs: String) -> String:
+	var surface := WorldSurfaceScript.new()
+	if not surface.load_file(jobs.path_join(BakeFolder.WORLD)):
+		return surface.error
+	surface.textures()
+	var inputs: LandInputsFile = LandInputsFile.open(jobs)
+	if inputs == null:
+		return "no %s in %s" % [LandInputsFile.FILE, jobs]
+	var rows: RoomRowsFile = RoomRowsFile.open(jobs)
+	if rows == null:
+		return "no room rows in %s" % jobs
+	var table: GroundTable = GroundTable.of_rows(rows)
+	var input: GroundRaster.BaseInput = GroundRaster.input_of(table, GroundInput.of_rows(rows, table), rows, GroundSight.far(rows),
+		Rect2i(surface.west, surface.north, surface.width, surface.height), rows.paths_drawn)
+	var built: Dictionary = GroundRaster.build(input)
+	var base: GroundRaster.Base = built["base"]
+	var mask := Image.create_from_data(surface.width * GroundRaster.MASK_TEXELS, surface.height * GroundRaster.MASK_TEXELS, true,
+		Image.FORMAT_R8, built["chain"])
+	var noise := ImageTexture.create_from_image(LandBind.noise_image())
+	var country := ImageTexture.create_from_image(inputs.country())
+	var rock: Image = inputs.region_rock()
+	var rock_texture: ImageTexture = ImageTexture.create_from_image(rock) if rock != null else null
+	var owned := ImageTexture.create_from_image(inputs.owned())
+	var mask_texture := ImageTexture.create_from_image(mask)
+	var fields: Texture2DArray = LandBind.fields_of(image_of(base.grounds, surface), image_of(base.roads, surface),
+		image_of(base.offsets, surface), surface)
+	held = [surface, noise, country, rock_texture, owned, mask_texture, fields]
+	LandBind.surface(materials, surface, Vector2.ZERO)
+	LandBind.land(materials, surface, noise, inputs.palette)
+	LandBind.country(materials, country, rock_texture)
+	LandBind.owned(materials, owned)
+	LandBind.room_mask(materials, mask_texture)
+	LandBind.rooms_drawn(materials, true)
+	LandBind.room_fields(materials, fields)
+	LandBind.sight(materials, false, Vector4i.ZERO)
+	LandBind.detail_box(materials, Vector4i.ZERO)
+	LandBind.paint(materials, null)
+	LandBind.ground(materials, LandBind.ground_maps())
+	for material: ShaderMaterial in materials:
+		for name: String in LandTable.BAKE_SET:
+			material.set_shader_parameter(name, LandTable.BAKE_SET[name])
+		for name: String in LandTable.FAR_SET:
+			material.set_shader_parameter(name, LandTable.FAR_SET[name])
+	for name: String in LandTable.FAR_GLOBALS:
+		RenderingServer.global_shader_parameter_set(name, LandTable.FAR_GLOBALS[name])
+	return ""
+
+func image_of(bytes: PackedByteArray, surface: WorldSurfaceScript) -> Image:
+	return Image.create_from_data(surface.width, surface.height, false, Image.FORMAT_RGBA8, bytes)
+
 func field_of(jobs: String, row: Dictionary, side: int) -> Texture2DArray:
 	var raw: PackedByteArray = FileAccess.get_file_as_bytes(jobs.path_join("cover_%s.bin" % row["name"]))
 	var size: int = side * side * 4
@@ -78,7 +135,7 @@ func field_of(jobs: String, row: Dictionary, side: int) -> Texture2DArray:
 	field.create_from_images(layers)
 	return field
 
-func draw_tile(jobs: String, row: Dictionary, fade: float) -> PackedByteArray:
+func draw_tile(jobs: String, row: Dictionary) -> PackedByteArray:
 	var texel: float = float(row["texel"])
 	var side: int = int(row["tile"]) + 2 * int(row["apron"])
 	var units: float = texel * float(side)
@@ -92,14 +149,7 @@ func draw_tile(jobs: String, row: Dictionary, fade: float) -> PackedByteArray:
 	var out := PackedByteArray()
 	for bake_pass: int in range(int(row["passes"])):
 		var material: ShaderMaterial = materials[bake_pass]
-		for name: String in LandTable.BAKE_SET:
-			material.set_shader_parameter(name, LandTable.BAKE_SET[name])
-		material.set_shader_parameter("ground_field", field)
-		material.set_shader_parameter("field_first", Vector2i.ZERO)
-		material.set_shader_parameter("field_held", 1)
-		material.set_shader_parameter("field_unit", texel)
-		material.set_shader_parameter("field_corner", corner + Vector2.ONE * texel * 0.5)
-		material.set_shader_parameter("field_fade", fade)
+		LandBind.field(material, field, Vector2i.ZERO, 1, texel, corner + Vector2.ONE * texel * 0.5)
 		material.set_shader_parameter("spacing", texel)
 		material.set_shader_parameter("bake_pass", bake_pass)
 		quads[bake_pass].mesh = plane

@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # middle lines, straight across the plot and never on its headland; an orchard's trees in a grid; every accent's plant inside the patch the
 # shader's mask draws there (CoverPlan.accent_mask(), cover_accents()'s); counted accents keep their count; nothing outside its cell; the plan is
 # the same each time; the row step rides in the base texel's kind bits (CoverCodecs); the bake's maps keep pieces off water and paths.
-# FIX.572: the kind tables' texture (CoverCodecs.tables_texture()) holds every table value where the land's shader reads it.
+# FIX.572: the kind tables' texture (CoverCodecs.tables_image()) holds every table value where the land's shader reads it.
 # FEAT.298: the one placer (PiecePlacer) is deterministic, honours the amounts (counted exactly n near and far, littered far more, few a
 # fixed count), ranks a near share 1 / count_far and the rest on the dial's starts; a vine row never thins; nothing taller than
 # ActiveArea.LOW on a room's active area or its ways; the near grass stands on the land's own grass where no reading is, and never on the
@@ -16,7 +16,6 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/cover_plan_smoke.gd
 
-const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const CoverClutterScript = preload("res://src/runtime/world/cover_clutter.gd")
 
 const WEST: int = 0
@@ -60,7 +59,7 @@ func run() -> void:
 	put(cover, Vector2i(1, 1), base("tall_grass", "tall_grass", 1.0, "growing", 0, 0), [accent("boulders", "few"), accent("fallen_trees", "patches")])
 	put(cover, Vector2i(2, 1), base("marsh_grass", "mud", 0.8, "growing", 0, 0), [accent("reeds", "patches")])
 	put(cover, Vector2i(3, 1), base("meadow", "meadow", 1.0, "growing", 0, 0), [accent("wildflowers", "whole"), accent("brambles", "few")])
-	var noise: Image = WorldTerrainScript.noise_image()
+	var noise: Image = LandBind.noise_image()
 	var src := CoverPlan.Source.new(cover, noise, WEST, NORTH)
 	var detail: Dictionary = CoverPlan.DETAIL["normal"]
 
@@ -413,10 +412,10 @@ func check_budget() -> void:
 	var b: Dictionary = CoverClutterScript.budgets(DistanceDial.numbers(), "near")
 	check(int(b["grass"]) > 0 and int(b["clump"]) > 0 and float(b["fill_share"]) < 1.0, "the near tier's budgets come from the dial's file")
 
-## FIX.572: the land's shader reads the kind tables from CoverCodecs.tables_texture(), one table a row in SHADER_TABLES' order, each
+## FIX.572: the land's shader reads the kind tables from CoverCodecs.tables_image(), one table a row in SHADER_TABLES' order, each
 ## kind's row laid one after the other: every value there, to a 32-bit float's precision.
 func check_tables_texture() -> void:
-	var image: Image = CoverCodecs.tables_texture().get_image()
+	var image: Image = CoverCodecs.tables_image()
 	check(image.get_format() == Image.FORMAT_RF and image.get_height() == CoverCodecs.SHADER_TABLES.size(),
 		"the tables' texture is one float row a table (%d rows)" % image.get_height())
 	var wrong: int = 0

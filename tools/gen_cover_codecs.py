@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the client's copies of the cover codecs from bake/cover_codecs.py (FEAT.288): src/runtime/map/cover_codecs.gd (class CoverCodecs) and
+"""Writes the client's copies of the cover codecs from bake/cover_codecs.py (FEAT.288): src/shared/map/cover_codecs.gd (class CoverCodecs) and
 src/runtime/world/shaders/cover_codecs.gdshaderinc. The names and tables live in the Python module only; tests/test_cover_codecs.py
 regenerates both and compares them with the files in the tree.
 
@@ -17,7 +17,7 @@ from bake import cover_codecs as cc  # noqa: E402
 from bake import cover_field as cf  # noqa: E402
 from bake import land_table as lt  # noqa: E402
 
-GD_PATH = os.path.join(ROOT, "src", "runtime", "map", "cover_codecs.gd")
+GD_PATH = os.path.join(ROOT, "src", "shared", "map", "cover_codecs.gd")
 INC_PATH = os.path.join(ROOT, "src", "runtime", "world", "shaders", "cover_codecs.gdshaderinc")
 TABLE_PATH = os.path.join(ROOT, "src", "shared", "map", "land_table.gd")
 BANNER = "tools/gen_cover_codecs.py from bake/cover_codecs.py (FEAT.288); do not edit"
@@ -149,15 +149,15 @@ def godot_source():
     for name, rows in tables().items():
         out.append("\n## One row a kind: %s.\nconst %s_TABLE: Array = [\n%s]\n" % (COLUMNS[name], name, "".join(
             "\t[%s],\n" % ", ".join(fl(x) for x in row) for row in rows)))
-    out.append("\n## The tables the land's shader reads, in the order of their rows in tables_texture() (cover_codecs.gdshaderinc COVER_*_ROW).\n"
+    out.append("\n## The tables the land's shader reads, in the order of their rows in tables_image() (cover_codecs.gdshaderinc COVER_*_ROW).\n"
                "const SHADER_TABLES: Array = [%s]\n" % ", ".join("%s_TABLE" % n for n in tables().keys()))
     out.append("\nconst HELD_TABLES: Array = [%s]\n" % ", ".join("%s_TABLE" % n for n in HELD))
     out.append('''
 ## The kind tables as the land's shader reads them (FIX.572): a float texture, one table a row (SHADER_TABLES), each kind's row
-## laid out one after the other along it, as the global `cover_tables` (WorldTerrain). Not const arrays in the shader: a const
+## laid out one after the other along it, as the global `cover_tables` (LandBind.tables_texture()). Not const arrays in the shader: a const
 ## array read at a computed index is copied whole at every read in the compiled shader, and the land's shader came out so big
 ## that Intel's driver compiled it for half an hour or for ever.
-static func tables_texture() -> ImageTexture:
+static func tables_image() -> Image:
 	var rows: Array[PackedFloat32Array] = []
 	var width: int = 1
 	for table: Array in SHADER_TABLES:
@@ -171,7 +171,7 @@ static func tables_texture() -> ImageTexture:
 	for y: int in range(rows.size()):
 		for x: int in range(rows[y].size()):
 			image.set_pixel(x, y, Color(rows[y][x], 0.0, 0.0))
-	return ImageTexture.create_from_image(image)
+	return image
 
 static func held_tables() -> PackedFloat32Array:
 	var flat := PackedFloat32Array()
@@ -249,7 +249,7 @@ static func split_road(r: int, _g: int, _b: int, a: int) -> Dictionary:
 
 
 TABLES_NOTE = """
-// The kind tables, a row each of the float texture `cover_tables` (CoverCodecs.tables_texture(), set by WorldTerrain), read with
+// The kind tables, a row each of the float texture `cover_tables` (LandBind.tables_texture(), set by WorldTerrain), read with
 // cover_table(COVER_<NAME>_ROW, kind * COVER_<NAME>_WIDTH + column). Not const arrays: one read at a computed index is the whole
 // array copied in the compiled shader, at every read, and the land's shader compiled for half an hour or for ever on Intel's
 // driver (FIX.572; tests/test_shader_tables.py forbids them).
@@ -312,11 +312,15 @@ def gd_value(value):
     return repr(float(value))
 
 
+def gd_dict(table):
+    return ", ".join('"%s": %s' % (name, gd_value(value)) for name, value in table.items())
+
+
 def table_source():
-    pins = ", ".join('"%s": %s' % (name, gd_value(value)) for name, value in lt.BAKE_SET.items())
     return ("class_name LandTable\nextends RefCounted\n\n"
             "const NEAR_FADE: float = %s\nconst FAR_FADE: float = %s\nconst BAKE_SET: Dictionary = {%s}\n"
-            % (gd_value(lt.NEAR_FADE), gd_value(lt.FAR_FADE), pins))
+            "const FAR_SET: Dictionary = {%s}\nconst FAR_GLOBALS: Dictionary = {%s}\n"
+            % (gd_value(lt.NEAR_FADE), gd_value(lt.FAR_FADE), gd_dict(lt.BAKE_SET), gd_dict(lt.FAR_SET), gd_dict(lt.FAR_GLOBALS)))
 
 
 def files():

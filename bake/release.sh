@@ -158,6 +158,7 @@ step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.t
 log_tag=8o step 8 "who draws the ground at every point" python3 -m bake.ground_owners "--world=$release"
 log_tag=8i step 8 "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs "$release" "--map=$map"
 log_tag=8x step 8 "the game's layout binary from the store" python3 -m bake.transform_layout export "--world=$release"
+log_tag=8f step 8 "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far_levels "$release" "--map=$map"
 step 9 "manifest again" "${command[@]}" --manifest-only
 if (( verify )); then
   step 10 "verify" python3 -m bake.tools.verify "$release" --layout-exported --ledges "$ledges"

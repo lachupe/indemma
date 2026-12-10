@@ -164,12 +164,13 @@ CODE = {
     "ground_owners": ("bake.ground_owners",),
     "land_inputs": ("bake.land_inputs",),
     "layout": ("bake.transform_layout",),
+    "far_levels": ("bake.far_levels",),
 }
 NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
              "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES,
              "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES,
-             "land_inputs": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs",) + NO_BYTES}
+             "land_inputs": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs",) + NO_BYTES, "far_levels": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
@@ -179,6 +180,7 @@ GODOT_CODE = {
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
+    "far_tiles": ("bake/steps/far_tiles.gd",),
 }
 
 STOP = ("bake.needs",) + NO_BYTES

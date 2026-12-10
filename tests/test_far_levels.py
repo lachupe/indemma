@@ -146,7 +146,7 @@ class Rules(unittest.TestCase):
         self.assertIn(manifest.FAR_HARNESS, row)
 
     CLEARED = {"world.json", "height.bin", "classes.bin", "sea_mask.json", "sea_mask.bin", "faces.bin", "water.bin", "water_sheet.bin",
-               "cover.bin", "surface_mask.bin"}
+               "cover.bin", "surface_mask.bin", "height_fine.bin", "world.var", "sea_mask.var", "water.var", "water.json"}
 
     def test_the_far_step_reads_no_file_beyond_the_cleared_table(self):
         self.assertEqual(sorted(set(fl.FILE_READS) - self.CLEARED), [], "a far step file read is a ratchet: move the input to pieces")

@@ -876,7 +876,6 @@
  "src/shared/core/rect_cut.gd": "src/runtime/core/rect_cut.gd",
  "src/shared/core/script_run.gd": "src/runtime/core/script_run.gd",
  "src/shared/map/course_heights.gd": "src/runtime/rooms/course_heights.gd",
- "src/shared/map/cover_codecs.gd": "src/runtime/map/cover_codecs.gd",
  "src/shared/map/gem_schema.gd": "src/runtime/map/gem_schema.gd",
  "src/shared/map/play_zone.gd": "src/runtime/map/play_zone.gd",
  "src/shared/map/room_floors.gd": "src/runtime/rooms/room_floors.gd",
@@ -937,5 +936,7 @@
  "src/runtime/ground/ground_raster.gd": "src/shared/map/ground_raster.gd",
  "src/runtime/ground/ground_table.gd": "src/shared/map/ground_table.gd",
  "src/runtime/ground/ground_input.gd": "src/shared/map/ground_input.gd",
- "src/runtime/ground/ground_path.gd": "src/shared/map/ground_path.gd"
+ "src/runtime/ground/ground_path.gd": "src/shared/map/ground_path.gd",
+ "src/runtime/map/cover_codecs.gd": "src/shared/map/cover_codecs.gd",
+ "src/runtime/world/cover_cells.gd": "src/shared/map/cover_cells.gd"
 }

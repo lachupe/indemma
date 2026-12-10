@@ -124,7 +124,7 @@ const float COVER_EDGE_GRAIN_SCALE = 7.0;
 const float COVER_EDGE_GRAIN_AMP = 0.35;
 const vec3 COVER_CRACKED_TINT = vec3(0.97, 0.96, 0.97);
 
-// The kind tables, a row each of the float texture `cover_tables` (CoverCodecs.tables_texture(), set by WorldTerrain), read with
+// The kind tables, a row each of the float texture `cover_tables` (LandBind.tables_texture(), set by WorldTerrain), read with
 // cover_table(COVER_<NAME>_ROW, kind * COVER_<NAME>_WIDTH + column). Not const arrays: one read at a computed index is the whole
 // array copied in the compiled shader, at every read, and the land's shader compiled for half an hour or for ever on Intel's
 // driver (FIX.572; tests/test_shader_tables.py forbids them).

@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import math
 import os
+import re
 import struct
 import zlib
+
+import numpy as np
 
 from bake import bc3
 
@@ -15,6 +18,8 @@ ENTRY = "<IiiQI"
 PARTS = 4
 PART_LIMIT = 95_000_000
 PART_NAME = "far_levels.%d.bin"
+DRAWN = re.compile(r"far_levels\.\d+\.bin")
+TOLERANCE = 2
 
 
 def level(texel, tile, passes, apron):
@@ -113,3 +118,35 @@ def read(folder):
             blobs[(lv, x, s)] = data[at_byte:at_byte + length]
         index += 1
     return levels, blobs
+
+
+def is_drawn(name):
+    return DRAWN.fullmatch(os.path.basename(name)) is not None
+
+
+def without_drawn(manifest):
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("outputs"), dict):
+        return manifest
+    outputs = {name: ({k: v for k, v in row.items() if k not in ("sha256", "bytes")} if is_drawn(name) and isinstance(row, dict) else row)
+               for name, row in manifest["outputs"].items()}
+    return dict(manifest, outputs=outputs)
+
+
+def hold(a_folder, b_folder, tolerance=TOLERANCE):
+    levels_a, blobs_a = read(a_folder)
+    levels_b, blobs_b = read(b_folder)
+    if levels_a != levels_b:
+        return False, "the far levels' table differs"
+    if set(blobs_a) != set(blobs_b):
+        return False, "%d far tiles are in one bake only" % len(set(blobs_a) ^ set(blobs_b))
+    worst, differ = 0, 0
+    for key in sorted(blobs_a):
+        if blobs_a[key] == blobs_b[key]:
+            continue
+        differ += 1
+        spec = levels_a[key[0]]
+        side = side_of(spec)
+        for one, two in zip(passes_of(spec, blobs_a[key]), passes_of(spec, blobs_b[key])):
+            gap = np.abs(bc3.decode(one, side, side).astype(np.int16) - bc3.decode(two, side, side).astype(np.int16))
+            worst = max(worst, int(gap.max()))
+    return worst <= tolerance, "%d of %d far tiles differ, by at most %d a channel (tolerance %d)" % (differ, len(blobs_a), worst, tolerance)

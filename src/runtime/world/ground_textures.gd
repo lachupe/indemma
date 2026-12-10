@@ -46,8 +46,7 @@ func bind_mask() -> void:
 	if texture == _mask_bound:
 		return
 	_mask_bound = texture
-	for each: ShaderMaterial in terrain.materials:
-		each.set_shader_parameter("room_mask", texture)
+	LandBind.room_mask(terrain.materials, texture)
 
 func empty_texture() -> ImageTexture:
 	var width: int = terrain.surface.width * MASK_TEXELS
@@ -74,8 +73,7 @@ func adopt_chain(chain: PackedByteArray, width: int, height: int) -> void:
 	terrain.count("mask_uploads")
 
 func upload_grounds() -> void:
-	for each: ShaderMaterial in terrain.materials:
-		each.set_shader_parameter("rooms_drawn", terrain.rooms_drawn)
+	LandBind.rooms_drawn(terrain.materials, terrain.rooms_drawn)
 	var size: int = terrain.surface.width * terrain.surface.height * 4
 	if takeup.base.grounds.size() != size:
 		return
@@ -87,12 +85,8 @@ func upload_grounds() -> void:
 			hand_over(which)
 	if room_fields == null:
 		terrain.count("textures_made")
-		room_fields = Texture2DArray.new()
-		var layers: Array[Image] = [_images[GROUNDS], _images[ROADS], _images[OFFSETS]]
-		layers.append_array(CoverCells.of(terrain.surface.cover_image, terrain.surface.width, terrain.surface.height))
-		room_fields.create_from_images(layers)
-		for each: ShaderMaterial in terrain.materials:
-			each.set_shader_parameter("room_fields", room_fields)
+		room_fields = LandBind.fields_of(_images[GROUNDS], _images[ROADS], _images[OFFSETS], terrain.surface)
+		LandBind.room_fields(terrain.materials, room_fields)
 
 func room_image(which: int) -> Image:
 	return _images[which] if room_fields != null else null
@@ -166,13 +160,10 @@ func update_sight(catalogue: MapCatalogue) -> void:
 		if sight_texture == null or sight_texture.get_width() != side:
 			terrain.count("textures_made")
 			sight_texture = ImageTexture.create_from_image(_sight_image)
-			for each: ShaderMaterial in terrain.materials:
-				each.set_shader_parameter("sight_mask", sight_texture)
+			LandBind.sight_mask(terrain.materials, sight_texture)
 		else:
 			sight_texture.update(_sight_image)
-	for each: ShaderMaterial in terrain.materials:
-		each.set_shader_parameter("sight_on", sight_on)
-		each.set_shader_parameter("sight_box", sight_box)
+	LandBind.sight(terrain.materials, sight_on, sight_box)
 	terrain.count("sight_us", Time.get_ticks_usec() - started)
 	terrain.count("sight_updates")
 
@@ -284,10 +275,8 @@ func update_detail() -> void:
 	if detail_texture == null:
 		terrain.count("textures_made")
 		detail_texture = ImageTexture.create_from_image(_detail_image)
-		for each: ShaderMaterial in terrain.materials:
-			each.set_shader_parameter("detail_mask", detail_texture)
+		LandBind.detail_mask(terrain.materials, detail_texture)
 	else:
 		detail_texture.update(_detail_image)
 	var offset := Vector2i((west - terrain.surface.west) * MASK_TEXELS, (terrain.surface.north - north) * MASK_TEXELS)
-	for each: ShaderMaterial in terrain.materials:
-		each.set_shader_parameter("detail_box", Vector4i(offset.x, offset.y, side, side))
+	LandBind.detail_box(terrain.materials, Vector4i(offset.x, offset.y, side, side))

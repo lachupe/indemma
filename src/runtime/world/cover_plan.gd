@@ -6,7 +6,7 @@ extends RefCounted
 #
 # Who decides: the bake. cover.bin says, cell by cell, which kinds lie there, in what state, which accents at what size, and a field's row
 # direction (bake/cover_stage.py, bake/cover_codecs.py); nothing here chooses a kind. Where each piece stands is a pure function of those
-# bytes and the land shader's own noise (WorldTerrain.noise_image(), the same image the shader samples): the patch masks, the cells'
+# bytes and the land shader's own noise (LandBind.noise_image(), the same image the shader samples): the patch masks, the cells'
 # wander and blend and a `few` accent's sure blob are cover_ground.gdshaderinc's, ported line for line (accent_mask(), read()), so a plant
 # stands inside the patch the shader tints, and a crop on the ridge the shader stripes. The pieces are seeded from the bake's data the way
 # the shader's patches are, not decided again: the same bytes give the same pieces on every machine, and they are not written to a file
@@ -26,7 +26,6 @@ extends RefCounted
 # and "grass" (plan_grass_chunk(): the near grass, dense and fine, on every open grass ground, the land's own grass where no reading is
 # (Source.land_share(), the land shader's choice of its own grass, ported), with dry stems, flowers, clover and worn ground by the reading).
 
-const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 
 const SIZE: float = 16.0
 const TAU_F: float = 6.2831853
@@ -540,10 +539,10 @@ static func row_across(tx: PackedByteArray, p: Vector2) -> float:
 static func hash_at(p: Vector2, salt: int) -> float:
 	return ValueHash.cell(roundi(p.x * 100.0), roundi(p.y * 100.0), salt)
 
-## The source of a surface's cover map (cover.bin as read) with the land's noise made afresh (WorldTerrain.noise_image(), some 40 ms),
+## The source of a surface's cover map (cover.bin as read) with the land's noise made afresh (LandBind.noise_image(), some 40 ms),
 ## and the land's classes and country for the near grass (Source.with_land()): for a worker (JobQueue), once a surface.
 static func source_of(cover: Image, west: int, north: int, classes: Image = null, country: Image = null, cells_wide: int = 0) -> Source:
-	return Source.new(cover, WorldTerrainScript.noise_image(), west, north).with_land(classes, country, cells_wide)
+	return Source.new(cover, LandBind.noise_image(), west, north).with_land(classes, country, cells_wide)
 
 ## The ground cover's block of the dial's numbers (data/render/distance_dial.json `cover`); {} with the dial off (every piece near-sized,
 ## no extra ranks: the pictures of before).

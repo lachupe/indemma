@@ -8,8 +8,8 @@ SRC = os.path.join(ROOT, "src")
 
 COVER_BIN_READERS = {
     "src/shared/map/world_surface.gd",
-    "src/runtime/world/ground_textures.gd",
-    "src/runtime/world/cover_cells.gd",
+    "src/shared/map/cover_cells.gd",
+    "src/shared/map/land_bind.gd",
 }
 NEAR_PIECES_UNTIL_THEIR_SLICE = {
     "src/runtime/world/cover_clutter.gd",

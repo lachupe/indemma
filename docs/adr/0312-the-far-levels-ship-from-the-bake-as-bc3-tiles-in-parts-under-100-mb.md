@@ -1,6 +1,6 @@
 # 0312 — The far levels ship from the bake as BC3 tiles in parts under 100 MB
 Status: accepted
-Date: 2026-12-10   Decided by: the user (the split); the land shader session (the pixel format)
+Date: 2026-12-10   Decided by: the user (the split, far discovery); the land shader session (the pixel format)
 Tags: bake, release, shaders, perf, store   Tickets: PERF.62
 
 ## The user's words
@@ -9,6 +9,17 @@ Tags: bake, release, shaders, perf, store   Tickets: PERF.62
 Asked whether to ship all three far levels (~160 MB), only the 8- and 32-unit levels, or the 2-unit level as colour only:
 
 > 160,but split in files under 100mb?
+
+Asked whether the shipped far land (drawn once, the same for every player) should show roads and room grounds of
+unvisited rooms (2026-12-10):
+
+> We can show some big distant features. Like seeing where the road goes, where the mountain is etc. We should not see every single detail of the room - is it a forest, is it a canyon. On the othe rhand real immersion should be FPS play or TPS play, not high view. So, what is easier, what is cheaper?
+
+Told that terrain, cover and water show far already regardless of discovery, that only unvisited roads and room ground
+tints would newly show (1-2 texel lines and smudges past about 256 units), and that discovery in the far levels needs a
+second shipped layer and one more input:
+
+> I think its ok, lets try the cheaper solution
 
 ## Context
 The game draws its three far levels (2, 8 and 32 units a texel; three passes each: colour, bump and water, cover) in
@@ -27,6 +38,11 @@ instead, so the placer reads them from the release and the full land shader stop
 - A tile is its passes' pixels one after another, each pass BC3 (DXT5) blocks, the whole deflated. Readers:
   `bake/far_levels_file.py` (the bake) and `FarLevelsFile` (`src/runtime/world/far_levels_file.gd`, the game); a rule
   test holds them to one synthetic file (`tests/far_levels_file_smoke.gd`, `tests/test_far_levels_file.py`).
+- The far levels are discovery-free: every room is drawn as visited but the secret rooms and the rooms behind a secret
+  way (room rows' `b`, feet's `hidden`), which are drawn as plain land (`GroundSight.far()`). The near levels follow
+  live discovery as before.
+- The harness binds the producer through the one binder the game uses (`LandBind`, `src/shared/map/land_bind.gd`); the
+  view state it fixes is `LandTable.FAR_SET` / `FAR_GLOBALS` (`bake/land_table.py` and its GDScript twin).
 - The encoder is `bake/bc3.py`, integer arithmetic only, so a tile encodes to the same bytes on every machine.
 
 ## Why

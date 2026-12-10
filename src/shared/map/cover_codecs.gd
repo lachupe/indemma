@@ -369,16 +369,16 @@ const EDGE_TABLE: Array = [
 	[0.22, 0.85, 0.85, 14.0, 15.0, 0.6, 15.0, 0.75],
 ]
 
-## The tables the land's shader reads, in the order of their rows in tables_texture() (cover_codecs.gdshaderinc COVER_*_ROW).
+## The tables the land's shader reads, in the order of their rows in tables_image() (cover_codecs.gdshaderinc COVER_*_ROW).
 const SHADER_TABLES: Array = [BASE_TABLE, STATE_TABLE, ACCENT_TABLE, ROAD_TABLE, ROAD_CONDITION_TABLE, FLOOR_TABLE, PEOPLE_TABLE, ROCK_TABLE, ROCK_TINT_TABLE, LAYER_TABLE, WARP_TABLE, PATCH_TABLE, CROP_ROW_TABLE, EDGE_TABLE]
 
 const HELD_TABLES: Array = [ROAD_TABLE, LAYER_TABLE]
 
 ## The kind tables as the land's shader reads them (FIX.572): a float texture, one table a row (SHADER_TABLES), each kind's row
-## laid out one after the other along it, as the global `cover_tables` (WorldTerrain). Not const arrays in the shader: a const
+## laid out one after the other along it, as the global `cover_tables` (LandBind.tables_texture()). Not const arrays in the shader: a const
 ## array read at a computed index is copied whole at every read in the compiled shader, and the land's shader came out so big
 ## that Intel's driver compiled it for half an hour or for ever.
-static func tables_texture() -> ImageTexture:
+static func tables_image() -> Image:
 	var rows: Array[PackedFloat32Array] = []
 	var width: int = 1
 	for table: Array in SHADER_TABLES:
@@ -392,7 +392,7 @@ static func tables_texture() -> ImageTexture:
 	for y: int in range(rows.size()):
 		for x: int in range(rows[y].size()):
 			image.set_pixel(x, y, Color(rows[y][x], 0.0, 0.0))
-	return ImageTexture.create_from_image(image)
+	return image
 
 static func held_tables() -> PackedFloat32Array:
 	var flat := PackedFloat32Array()

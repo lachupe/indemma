@@ -51,8 +51,4 @@ func near_tile(centre: Vector2, world_origin: Vector2) -> Vector2i:
 	return Vector2i(tile_span(centre.x, centre.x, offset.x, 0.0, file.side).x, tile_span(centre.y, centre.y, offset.y, 0.0, file.side).x)
 
 func bind(material: ShaderMaterial) -> void:
-	material.set_shader_parameter("ground_field", tiles.texture)
-	material.set_shader_parameter("field_first", tiles.first)
-	material.set_shader_parameter("field_held", tiles.held)
-	material.set_shader_parameter("field_unit", UNIT)
-	material.set_shader_parameter("field_corner", Vector2(CORNER, CORNER))
+	LandBind.field(material, tiles.texture, tiles.first, tiles.held, UNIT, Vector2(CORNER, CORNER))

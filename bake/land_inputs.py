@@ -3,19 +3,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 import zlib
 
 import numpy as np
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT not in sys.path:
-    sys.path.insert(0, PROJECT)
 
-from bake import hand_layers  # noqa: E402
-from bake import regions  # noqa: E402
-from bake import tile_pieces  # noqa: E402
-from bake.tile_pieces import digest_of  # noqa: E402
+from bake import hand_layers
+from bake import regions
+from bake import tile_pieces
+from bake.tile_pieces import digest_of
 
 STEP = "land_inputs"
 FILE = "land_inputs.bin"
@@ -378,9 +375,13 @@ def game_value(inputs, images):
     }
 
 
-def export(world, inputs, images, say=print):
+def file_bytes(inputs, images):
     from bake import game_file, godot_bytes
-    world.write_bytes(FILE, godot_bytes.stored(game_file.encode(game_value(inputs, images), native=True)))
+    return godot_bytes.stored(game_file.encode(game_value(inputs, images), native=True))
+
+
+def export(world, inputs, images, say=print):
+    world.write_bytes(FILE, file_bytes(inputs, images))
     say("  land inputs: %s (%d x %d cells, rock %s, %d plate cuts)" % (FILE, inputs.box.wide, inputs.box.deep,
                                                                         "yes" if inputs.said else "none", len(inputs.partial)))
 
@@ -461,6 +462,17 @@ def read_inputs(release, store, map_path):
     return world, Inputs(box, world_rooms(layout, mm, keys, overlay), overlay, ranges, spots, mask, plates)
 
 
+def from_pieces(release, store, map_path):
+    _world, inputs = read_inputs(release, store, map_path)
+    pieces = {}
+    for tile in tiles_of(inputs.box):
+        data = tile_pieces.read_piece(store.path, "%s.tile" % STEP, tile_name(tile))
+        if data is None:
+            raise RuntimeError("land inputs: no piece %s.tile %s in the store: the land_inputs step runs first" % (STEP, tile_name(tile)))
+        pieces[tile] = zlib.decompress(data)
+    return file_bytes(inputs, assemble(inputs, pieces))
+
+
 def run(release, store=None, map_path=None, say=print):
     from bake import paths
     from bake.store import Store, store_path
@@ -471,7 +483,7 @@ def run(release, store=None, map_path=None, say=print):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="the land's inputs computed once in the bake: country, regions' rock, owned, palette")
+    parser = argparse.ArgumentParser(description="python3 -m bake.land_inputs RELEASE: the land's inputs computed once in the bake: country, regions' rock, owned, palette")
     parser.add_argument("release")
     parser.add_argument("--map", default=None)
     args = parser.parse_args(argv)
