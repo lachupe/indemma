@@ -6,6 +6,15 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-10 — The status board refreshes without moving the page or closing opened rows.
+
+## 2026-12-10 — The status board shows the seven groups of unfinished topics again.
+
+## 2026-12-10 — A failed release bake is kept and resumes at its failed step
+
+(release.sh --resume=DIR [--from=TAG]; land_package.sh --resume continues
+the package's kept bake; refused, naming the step, when earlier code changed).
+
 ## 2026-12-10 — The far land ships with the game (baked far levels); the land shader fits 16 textures on every renderer.
 
 ## 2026-12-10 — The HUD's action buttons, fight line and log redraw only when what they show changes, which takes several milliseconds off every frame.
@@ -288,11 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — FIX.996 notes memory exhaustion as the likelier cause of the macOS start-up crash.
 
 ## 2026-12-07 — FIX.996 filed: the macOS release crash on a two-adapter Intel MacBook Pro.
-
-## 2026-12-07 — The notice and the readme name the author as Azazello.
-
-## 2026-12-07 — PERF.15 now holds one plan for making the land's and the floors' shaders small in play.
-
-## 2026-12-07 — FIX.987 facts and two P3 tickets filed.
-
-## 2026-12-07 — docs: FIX.987 filed, the cause of float_smoke's red (ladder tops planned before the fine ground's last write)

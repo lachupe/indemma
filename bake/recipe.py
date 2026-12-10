@@ -16,18 +16,62 @@ From a shell, one argument per line (read with `mapfile -t`), and the input step
   python3 bake/recipe.py command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
                                [--ledges L] [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
-  python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
+  python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (TAG<tab>TITLE<tab>COMMAND; the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
+
+RELEASE_STEPS is the release's steps by their log tag (step<TAG>.log), in the order release.sh runs them, each with the code its command
+runs: Python entry modules (their import graph, bake/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
+other files by their bytes, and rows of manifest.STEP_CODE (their Python entries and Godot files). bake/release_resume.py sums them for a failed bake's resume.
   python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
 """
 import argparse
 import os
 import shlex
 import sys
+from typing import NamedTuple
 
 PYTHON = "python3"
 WORLD_BAKE = "tools/world_bake.py"
 TIERS = ("release-land", "release-world", "baseline-fast", "baseline-full", "quick")
 STORY_PASSES = "3"
+
+
+class Code(NamedTuple):
+    python: tuple = ()
+    godot: tuple = ()
+    files: tuple = ()
+    rows: tuple = ()
+
+
+GODOT_RUN = "run.sh"
+FOUND = ("tools/found.gd", "bake/steps/found_tool.gd")
+WAYS = ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd")
+RELEASE_STEPS = {
+    "1": Code(godot=FOUND, files=("tools/found_refresh.sh", GODOT_RUN)),
+    "1s": Code(python=("readings_sides",)),
+    "2": Code(python=("transform_facts",)),
+    "2p": Code(python=("bake.transform_people",)),
+    "3l": Code(python=("bake.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,)),
+    "3": Code(python=("bake.transform_edges",), files=("tools/edges_bake.sh",)),
+    "3r": Code(python=("bake.transform_rooms", "bake.room_facts", "bake.sides")),
+    "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,)),
+    "5": Code(python=("world_bake",)),
+    "6e": Code(python=("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,)),
+    "6c": Code(python=("bake.way_records",)),
+    "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,)),
+    "6m": Code(),
+    "7": Code(python=("world_bake",)),
+    "8s": Code(godot=WAYS, files=(GODOT_RUN,)),
+    "8r": Code(python=("bake.way_records",)),
+    "8": Code(python=("bake.transform_layout",), godot=FOUND, files=(GODOT_RUN,)),
+    "8o": Code(python=("bake.ground_owners",)),
+    "8i": Code(rows=("land_inputs",)),
+    "8x": Code(python=("bake.transform_layout",)),
+    "8f": Code(rows=("far_levels", "far_packed"), files=(GODOT_RUN,)),
+    "9": Code(python=("world_bake",)),
+    "10": Code(python=("bake.tools.verify",)),
+    "11": Code(python=("bake.place",)),
+    "12": Code(files=("tools/store.sh",)),
+}
 
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, ledges=None,
@@ -80,7 +124,7 @@ def front_stairs_file(work):
 
 
 def inputs(map, work, facts_out=None):
-    """The steps that make the bake's inputs, in order: [(name, argv)]. The readings' facts (into `facts_out`; its default,
+    """The steps that make the bake's inputs, in order: [(tag, name, argv)], the tag RELEASE_STEPS's. The readings' facts (into `facts_out`; its default,
     data/world/reading_facts.json, when None; tools/transform_facts.py on the piece store, ADR 0256), the people of every room
     (bake/transform_people.py on the piece store, the rules bake/folk.py build_people(), O1 place.people: from stage 0-2 inputs only,
     BEFORE any Godot step, so the edge bake reads it and never decides it; Fable's order 2026-12-03), then the story-off Godot pass: `found.gd bake-input` lays the map out once and writes
@@ -99,10 +143,11 @@ def inputs(map, work, facts_out=None):
     layout_rooms = [PYTHON, "-m", "bake.transform_layout_rooms", "--map=%s" % map, "--people=%s" % people_file(work),
                     "--front-stairs=%s" % front_stairs_file(work)]
     rooms = [PYTHON, "-m", "bake.transform_rooms", "--map=%s" % map, "--out=%s" % rooms_file(work)]
-    return [("reading facts", facts), ("people: who built each room (bake/folk.py)", people),
-            ("rooms layout: the layout the room facts read (bake/transform_layout_rooms.py)", layout_rooms), ("edges: every side one edge with its kind", edges),
-            ("rooms: every room's facts (bake/transform_rooms.py)", rooms),
-            ("bake facts: settle input and census (story off)", godot)]
+    return [("2", "reading facts", facts), ("2p", "people: who built each room (bake/folk.py)", people),
+            ("3l", "rooms layout: the layout the room facts read (bake/transform_layout_rooms.py)", layout_rooms),
+            ("3", "edges: every side one edge with its kind", edges),
+            ("3r", "rooms: every room's facts (bake/transform_rooms.py)", rooms),
+            ("4", "bake facts: settle input and census (story off)", godot)]
 
 
 def ledges(map, land, out, edges):
@@ -148,8 +193,8 @@ def main(argv=None):
                         people=a.people, edge_land=a.edge_land, rooms=a.rooms)
         print("\n".join(lines))
     elif a.what == "inputs":
-        for name, line in inputs(a.map, a.work, a.facts_out):
-            print("%s\t%s" % (name, " ".join(shlex.quote(word) for word in line)))
+        for tag, name, line in inputs(a.map, a.work, a.facts_out):
+            print("%s\t%s\t%s" % (tag, name, " ".join(shlex.quote(word) for word in line)))
     elif a.what == "ways":
         print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges, a.people, a.ledges)))
     elif a.what == "seat":
