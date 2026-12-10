@@ -63,16 +63,13 @@ import zlib
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PROJECT = os.path.dirname(HERE)
-if PROJECT not in sys.path:
-    sys.path.insert(0, PROJECT)
-from bake import abrupt_face, face_line, land_codecs, words  # noqa: E402
+if not __package__:
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import abrupt_face, face_line, land_codecs, paths as store_paths, words  # noqa: E402
 from bake.grid import FINE  # noqa: E402
 from bake import vocab  # noqa: E402
 from bake.side_record import FAMILY_LETTER, SIDE_ORDER  # noqa: E402
 
-ROOT = PROJECT
 SIDE_TABLE_NAME = "side_kinds.json"     # the bake's own output in its folder (side_kinds.stage(), BAKE.12)
 PER = FINE                       # fine points a cell
 STEEP_STEP = 1.6                 # units between two neighbouring points (2 apart): 39 degrees, under the shader's rock (45)
@@ -142,7 +139,7 @@ def summit_cells(summits, box):
 
 def read_ranges():
     """The named ranges of rock_hand.json (`ranges`, RegionRock's), [] where it has none."""
-    path = os.path.join(PROJECT, "data", "overlays", "rock_hand.json")
+    path = os.path.join(store_paths.ROOT, "data", "overlays", "rock_hand.json")
     if not os.path.exists(path):
         return []
     with open(path, encoding="utf-8") as handle:
@@ -482,10 +479,9 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
         "abrupt_edges": dict(sorted(abrupt_by.items())),        # the abrupt faces' edges by the family drawn (never clay or a cut bank)
         "abrupt_points": int(point_abrupt.sum()),
         "rim_points": rim_n,            # the gem beds' rim cliffs' points (FIX.688, rim_points())
-        "seconds": round(time.time() - t, 1),
     }
-    say("face kinds: %d points tagged (%d on a cut), %d edges; cut edges %s; steep points %s" % (
-        len(j), int(on_cut.sum()), len(uniq), json.dumps(census["cut_edges"]), json.dumps(census["steep_points"])))
+    say("face kinds: %d points tagged (%d on a cut), %d edges in %.1fs; cut edges %s; steep points %s" % (
+        len(j), int(on_cut.sum()), len(uniq), time.time() - t, json.dumps(census["cut_edges"]), json.dumps(census["steep_points"])))
     return faces, dict(room_faces), census
 
 
@@ -623,9 +619,8 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
 
 
 def main(argv=None):
-    from bake import paths as store_paths
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("world", nargs="?", default=os.path.join(ROOT, "data", "world"))
+    ap.add_argument("world", nargs="?", default=os.path.join(store_paths.ROOT, "data", "world"))
     ap.add_argument("--map", default=store_paths.map_path())
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--rooms", default="", help="room ids (comma separated) whose face sides to print with their reasons")
