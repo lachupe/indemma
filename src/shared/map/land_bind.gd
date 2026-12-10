@@ -3,6 +3,7 @@ extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const PASS_GRID_STEP: float = 0.5
+const RELIEF_COLOURS: Array[String] = ["rock_color", "high_rock_color", "snow_color"]
 
 
 static func surface(materials: Array[ShaderMaterial], loaded: WorldSurfaceScript, origin: Vector2) -> void:
@@ -20,6 +21,11 @@ static func land(materials: Array[ShaderMaterial], loaded: WorldSurfaceScript, n
 		each.set_shader_parameter("cover_held_tables", CoverCodecs.held_tables())
 		each.set_shader_parameter("cover_all_tables", CoverCodecs.all_tables())
 		each.set_shader_parameter("base", -ReliefMaths.LAND_UNDER)
+	colours(materials, palette)
+
+
+static func colours(materials: Array[ShaderMaterial], palette: Dictionary) -> void:
+	for each: ShaderMaterial in materials:
 		for key: String in palette:
 			each.set_shader_parameter(key, palette[key])
 

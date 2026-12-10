@@ -107,9 +107,6 @@ func _exit_tree() -> void:
 		WorkerThreadPool.wait_for_task_completion(_task)
 		building = false
 
-## Builds the horizon for a map, once: the parts are resolved to cells here, on the main thread,
-## and the meshes are made on a worker, taken up by _process() when done. `threaded` false builds
-## at once, for the tests.
 func build(catalogue: MapCatalogue, threaded: bool = true) -> void:
 	if catalogue == null or is_same(catalogue, _built_for):
 		return
@@ -118,6 +115,8 @@ func build(catalogue: MapCatalogue, threaded: bool = true) -> void:
 		building = false
 	_built_for = catalogue
 	built = false
+	var bound: Array[ShaderMaterial] = [material]
+	LandBind.colours(bound, LandInputsFile.of(catalogue).palette)
 	_started_ms = Time.get_ticks_msec()
 	if not landmarks.load_file():
 		push_warning(landmarks.error)

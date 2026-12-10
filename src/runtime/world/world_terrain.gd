@@ -165,7 +165,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	LandBind.surface(bound, surface, Vector2(origin.x, origin.y))
 	water.configure(surface, window.catalogue, origin)
 	FrameBudget.end(&"terrain.bind")
-	var palette: Dictionary = land_inputs.palette if land_inputs != null else {}
+	var palette: Dictionary = LandInputsFile.of(window.catalogue).palette
 	open_far_levels()
 	LandBind.land(materials, surface, noise_texture, palette)
 	_owned_key = ""

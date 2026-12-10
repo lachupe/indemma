@@ -38,13 +38,17 @@ hold no LandInputsFile).
 Updated: 2026-12-10
 Commit: fix/1057-rock-tone
 Implemented: LandInputsFile.of(catalogue) is the one opener of land_inputs.bin for a map, held in the catalogue's memo and read once
-per map load (on the loader's thread through WorldTerrain.land_pictures(surface, catalogue)); WorldTerrain takes that same object.
-LandInputsFile.rock_of(catalogue) gives the palette's region-less rock; MouthFrame.tone_of() and MapTerrain's cliff rock read it,
-MouthFrame.ROCK_TONE and MapTerrain.CLIFF_ROCK deleted. A missing file is one error line per map load naming bake/land_inputs.py, the
-rock then black. Made-up maps read a made-up land_inputs.bin the test fixture writes into their bake folder (BakedFixture: the unbaked
-folder, the ways and baked folders). land.palette forbids the rock's literal in src/ and LandInputsFile.open() outside its file.
-Validation: tests/test_fact_owners.py, tests/test_land_inputs.py pass; Godot smokes not run yet (cave_mouths_smoke, scripts_compile_smoke,
-architecture_smoke, terrain_smoke, drawn_ground_smoke, sea_colour_smoke, entrances_smoke, local_spaces_synthetic_smoke, demo_studio_smoke).
+per map load (on the loader's thread through WorldTerrain.land_pictures(surface, catalogue)); WorldTerrain takes that same object and
+binds the palette from it. LandInputsFile.rock_of(catalogue) gives the palette's region-less rock; MouthFrame.tone_of() and MapTerrain's
+cliff rock read it, MouthFrame.ROCK_TONE and MapTerrain.CLIFF_ROCK deleted. The horizon relief's rock, high rock and snow are uniforms
+bound from the palette (LandBind.colours() in HorizonView.build(); the instance surround copies them), its constants deleted; the land
+shader's rock, high rock and snow uniforms lost their defaults. A missing file is one error line per map load naming bake/land_inputs.py,
+the rock then black. Made-up maps read a made-up land_inputs.bin the test fixture writes into their bake folder (BakedFixture: the
+unbaked folder, the ways and baked folders); the demo studio's map holds the game's bake folder's file (LandInputsFile.of_folder()).
+land.palette forbids the rock, high rock and snow literals in src/ (facts.py now scans .gdshader and .gdshaderinc too) and
+LandInputsFile.open() outside its file in src/ and tools/.
+Validation: tests/test_fact_owners.py, tests/test_land_inputs.py, tests/test_cover_forbid.py, tests/test_tangent_free_shaders.py pass;
+Godot smokes not run yet (cave_mouths_smoke, scripts_compile_smoke, architecture_smoke, terrain_smoke, drawn_ground_smoke,
+sea_colour_smoke, entrances_smoke, local_spaces_synthetic_smoke, demo_studio_smoke, horizon_smoke, far_ring_smoke).
 Next action: run the smokes, land.
-Blockers / unverified: shader uniform defaults (land_vertex.gdshaderinc rock_color, horizon_relief.gdshader RELIEF_ROCK) still hold the
-rock's value; facts.py scans no shaders. The demo studio's made-up map has no bake folder: its cliffs or mouths, if any, draw black with the error line.
+Blockers / unverified: none known; shaders not compiled yet.

@@ -21,10 +21,13 @@ var _owned := PackedByteArray()
 static func of(catalogue: MapCatalogue) -> LandInputsFile:
 	if catalogue == null:
 		return LandInputsFile.new()
+	return of_folder(catalogue, BakeFolder.of_map(catalogue))
+
+static func of_folder(catalogue: MapCatalogue, folder: String) -> LandInputsFile:
 	var held: Variant = catalogue.derived_get(HELD, 0)
 	if held is LandInputsFile:
 		return held
-	var made: LandInputsFile = open(BakeFolder.of_map(catalogue))
+	var made: LandInputsFile = open(folder)
 	return catalogue.derived_keep(HELD, 0, made if made != null else LandInputsFile.new()) as LandInputsFile
 
 static func rock_of(catalogue: MapCatalogue) -> Color:

@@ -695,7 +695,7 @@ func add_views(wanted: Array) -> void:
 		if relief.shader == null:
 			continue
 		var source: ShaderMaterial = horizon.get("material")
-		for name: String in ["ramp_near", "ramp_far", "max_angle", "haze_distance", "haze_cap", "base", "shade"]:
+		for name: String in ["ramp_near", "ramp_far", "max_angle", "haze_distance", "haze_cap", "base", "shade"] + LandBind.RELIEF_COLOURS:
 			relief.set_shader_parameter(name, source.get_shader_parameter(name))
 		relief.set_shader_parameter("window_center", Vector2(1.0e7, 1.0e7))
 		relief.set_shader_parameter("window_half", 0.0)

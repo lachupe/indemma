@@ -67,31 +67,28 @@ float relief_noise(vec2 p) {
 	return mix(mix(relief_hash(c), relief_hash(c + ivec2(1, 0)), f.x), mix(relief_hash(c + ivec2(0, 1)), relief_hash(c + ivec2(1, 1)), f.x), f.y);
 }
 
-const vec3 RELIEF_ROCK = vec3(0.384, 0.384, 0.369);
-const vec3 RELIEF_HIGH_ROCK = vec3(0.514, 0.514, 0.490);
-const vec3 RELIEF_SNOW = vec3(0.847, 0.851, 0.831);
+uniform vec3 rock_color;
+uniform vec3 high_rock_color;
+uniform vec3 snow_color;
 const vec3 RELIEF_SNOW_SHADE = vec3(0.74, 0.78, 0.84);
 vec3 relief_mountain(vec3 tile, vec3 n, float share, float snow_from, vec2 xz, float h) {
 	float steep = 1.0 - clamp(n.y, 0.0, 1.0);
 	float broad = relief_noise(xz / 90.0);
 	float fine = relief_noise(xz / 23.0 + vec2(17.0, 5.0));
-	// Strata: bands of the height, warped by the noise, each its own shade, the region's thickness; on the steep faces.
 	float thick = mix(10.0, 24.0, smoothstep(0.25, 0.75, relief_noise(xz / 431.0 + vec2(3.0, 11.0))));
 	float level = h + (broad - 0.5) * 16.0 + (fine - 0.5) * 5.0 + dot(xz, vec2(0.02, -0.012));
 	float band = relief_hash(ivec2(int(floor(level / thick)), 3));
 	float strata = mix(1.0, mix(0.8, 1.12, band), smoothstep(0.35, 0.6, steep));
-	vec3 rock = mix(RELIEF_ROCK, RELIEF_HIGH_ROCK, smoothstep(0.35, 0.85, broad) * 0.6) * 1.08 * strata;
+	vec3 rock = mix(rock_color, high_rock_color, smoothstep(0.35, 0.85, broad) * 0.6) * 1.08 * strata;
 	rock *= mix(1.0, 0.82, smoothstep(0.35, 0.7, steep));
-	// The foot: what grows, up to a wandering share of the height, gone on the steep.
 	float foot = 1.0 - smoothstep(0.12, 0.32, share + (broad - 0.5) * 0.18 + steep * 0.35);
 	vec3 green = mix(vec3(0.36, 0.40, 0.29), vec3(0.45, 0.43, 0.33), fine);
 	vec3 c = mix(rock * (tile / vec3(0.50)), green, foot);
-	// Snow above its share, holding on the gentler faces and dipping into the hollows (fine noise), bare on the steep.
 	if (snow_from > 0.001) {
 		float line = share + (broad - 0.5) * 0.16 + (fine - 0.5) * 0.08 - snow_from;
 		float lies = smoothstep(-0.05, 0.05, line + 0.08 * (1.0 - smoothstep(0.0, 0.4, steep)));
 		float hold = 1.0 - smoothstep(0.5, 0.8, steep + (fine - 0.5) * 0.3);
-		vec3 snow = mix(RELIEF_SNOW, RELIEF_SNOW_SHADE, clamp(-n.z, 0.0, 1.0) * 0.55);
+		vec3 snow = mix(snow_color, RELIEF_SNOW_SHADE, clamp(-n.z, 0.0, 1.0) * 0.55);
 		c = mix(c, snow, lies * hold);
 	}
 	return c;

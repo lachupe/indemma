@@ -8435,21 +8435,25 @@
    "owner": "bake/land_inputs.py:palette",
    "record": "land_inputs.bin `palette`",
    "readers": [
+    "src/runtime/demo/demo_stage.gd",
     "src/runtime/rooms/map_terrain.gd",
     "src/runtime/rooms/mouth_frame.gd",
+    "src/runtime/world/horizon_view.gd",
+    "src/runtime/world/instance_surround.gd",
     "src/runtime/world/world_terrain.gd",
+    "src/shared/map/land_bind.gd",
     "src/shared/map/land_inputs_file.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "62625e|0\\.384, ?0\\.384, ?0\\.369",
+     "pattern": "62625e|0\\.384, ?0\\.384, ?0\\.369|83837d|0\\.514, ?0\\.514, ?0\\.49|d8d9d4|0\\.847, ?0\\.851, ?0\\.831",
      "paths": [
       "src/*"
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FIX.1057 (the mouths' ROCK_TONE and the cliffs' CLIFF_ROCK read the shipped palette's rock, LandInputsFile.rock_of())"
+     "removed_by": "FIX.1057 (the mouths' ROCK_TONE, the cliffs' CLIFF_ROCK, the horizon relief's rock, high rock and snow and the land shader's defaults: the shipped palette, LandInputsFile and LandBind.colours())"
     },
     {
      "pattern": "LandInputsFile\\.open\\(",

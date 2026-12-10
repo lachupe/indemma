@@ -66,7 +66,6 @@ static func kind_at(room: String) -> String:
 static func neighbour(stage: String, side: String) -> String:
 	return str(int(stage) + 1 + SIDES.find(side))
 
-## Every stage and its neighbours, as a map the game can draw.
 static func catalogue() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	for index: int in KINDS.size():
@@ -79,12 +78,12 @@ static func catalogue() -> MapCatalogue:
 			var step: Vector3i = STEP[side]
 			map.index_room(room(neighbour(stage, side), "Beside " + str(kind["name"]), str(kind["around"][side_index]), "",
 				str(kind["area"]), origin + step))
-		# Exits once every room is in, both ways, with the kind's door on its side.
 		for side: String in SIDES:
 			var door: bool = side == str(kind["door"])
 			var back: String = OPPOSITE[side]
 			link(map, stage, side, neighbour(stage, side), door, str(kind["door_name"]))
 			link(map, neighbour(stage, side), back, stage, door, str(kind["door_name"]))
+	LandInputsFile.of_folder(map, BakeFolder.folder())
 	return map
 
 static func room(id: String, name: String, terrain: String, description: String, area: String, cell: Vector3i) -> Dictionary:
