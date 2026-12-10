@@ -104,7 +104,7 @@ step() {
 
 skip() { echo "[$1] $2: left out ($3)"; }
 
-run_of() { sed -n 's/^  snapshot [a-z_]*: \(.*\) ([0-9]*s)$/\1/p' "$1" | tail -n 1; }
+run_of() { sed -n 's/^  snapshot run: //p' "$1"; }
 
 bake_command() {
   local tier="$1"; shift
@@ -147,7 +147,7 @@ log_tag=6m step 6 "way records on that land, put in place" mv -f "$inputs/.ways.
 landrun="$work/runs/<stage 1's run>"
 if (( run )); then
   landrun="$(run_of "$work/step5.log")"
-  [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot named in $work/step5.log" >&2; exit 1; }
+  [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot run named in $work/step5.log" >&2; exit 1; }
 fi
 bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
