@@ -1,11 +1,14 @@
 ---
 id: "PERF.85"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "c584eca99f7f 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.85 — the forest band's reach by preset and camera, through DrawReach (laptop draws it less far)

@@ -1,11 +1,14 @@
 ---
 id: "PERF.43"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "c584eca99f7f 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.43 — the far ring past the window: lids, spaces' models, coarser far meshes, the town window (run time)
