@@ -160,7 +160,8 @@ func base_input(catalogue: MapCatalogue, table: GroundTable, worker: bool = true
 	for space: StringName in input.claims:
 		var foot: Dictionary = foot_of.call(catalogue, space, input.claims[space], not policy.enabled or policy.space_drawn(catalogue, space))
 		var foot_cells: Array = foot["cells"]
-		foot["roads"] = GroundTable.foot_roads(foot_cells, foot["beside"], GroundTable.table_roads(table, input.enabled, input.visited))
+		var beside: Array = foot["beside"]
+		foot["roads"] = GroundTable.foot_roads(foot_cells, beside, GroundTable.table_roads(table, input.enabled, input.visited))
 		input.feet.append(foot)
 	if worker:
 		stats["base_input_ms"] = (Time.get_ticks_usec() - started) / 1000.0

@@ -95,7 +95,9 @@ func add_ground_room(catalogue: MapCatalogue, id: String) -> void:
 func add_ground_space(catalogue: MapCatalogue, space: StringName) -> void:
 	takeup._foot_rects = []
 	var foot: Dictionary = foot_of(catalogue, space, takeup._space_claims[space], true)
-	foot["roads"] = GroundTable.foot_roads(foot["cells"], foot["beside"], base_roads())
+	var cells: Array = foot["cells"]
+	var beside: Array = foot["beside"]
+	foot["roads"] = GroundTable.foot_roads(cells, beside, base_roads())
 	takeup.base.add_foot(foot)
 
 func base_roads() -> Callable:

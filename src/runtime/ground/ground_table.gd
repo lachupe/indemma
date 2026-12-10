@@ -154,8 +154,10 @@ static func foot_roads(cells: Array, beside: Array, roads_of: Callable) -> Dicti
 	for at: int in range(cells.size()):
 		var cell: Vector3i = cells[at]
 		var widths := Color(0, 0, 0, 0)
+		var sides: Array = beside[at]
 		for side: int in range(4):
-			for room: String in (beside[at] as Array)[side]:
+			var rooms: PackedStringArray = sides[side]
+			for room: String in rooms:
 				var theirs: Color = roads_of.call(room)
 				var width: float = theirs[(side + 2) % 4]
 				if not is_nan(width) and width > 0.0:
