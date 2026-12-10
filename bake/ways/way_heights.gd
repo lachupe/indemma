@@ -14,6 +14,7 @@ const BY_HAND: String = "hand"
 const SEATED_BY: String = "seated_by"
 const FIELDS: Array[String] = [WayShape.FLOOR_RISE, REACH, FOOT_BY, REACH_BY]
 const SAMPLES: int = 5
+const LAND_KINDS: Array[String] = ["hole", "trapdoor", "ladder", "rope", "rope_ladder", "stairs", "winding"]
 const LEAST: float = 0.3
 const MOST_STOREYS: float = 2.0
 
@@ -119,16 +120,29 @@ static func foot(layout: MapLayout, id: String, direction: String, anchor: Dicti
 	elif anchor.has(WayShape.FLOOR_RISE) and str(anchor.get(SEATED_BY, "")) == BY_SHELL:
 		rise = float(anchor[WayShape.FLOOR_RISE])
 		by = BY_SHELL
-	elif own == MapLayout.WORLD and anchor.has("at") and layout.ground.surfaced(id) and layout.ground.has_land():
-		var low: float = INF
-		for point: Vector3 in samples(direction, anchor):
-			var world: Vector3 = local * point
-			low = minf(low, layout.ground.at(world.x, world.z))
+	elif on_land(direction, anchor):
+		var low: float = lowest_ground(layout.catalogue(), id, direction, anchor)
 		if is_finite(low):
-			rise = low - local.origin.y
+			rise = low - WayShape.point(anchor).y
 			by = BY_LAND
 	var placed: Vector3 = RectIndex.frame_in(layout, own, frame) * (local * (spot + Vector3.UP * rise))
 	return {"y": placed.y, "rise": rise, "by": by}
+
+static func on_land(direction: String, anchor: Dictionary) -> bool:
+	return direction == "down" and str(anchor.get("way", "")) in LAND_KINDS and not WayShape.arrow_only(anchor)
+
+static func lowest_ground(catalogue: MapCatalogue, id: String, direction: String, anchor: Dictionary) -> float:
+	var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
+	if relief.is_empty():
+		return INF
+	var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
+	var low: float = INF
+	for point: Vector3 in samples(direction, anchor):
+		var y: float = GroundHeight.room_drawn_at(relief, edge, Vector2(point.x, point.z))
+		if is_nan(y):
+			return INF
+		low = minf(low, y)
+	return low
 
 static func samples(direction: String, anchor: Dictionary) -> Array[Vector3]:
 	var cut: Rect2 = WayShape.hole(anchor) if direction == "down" else WayShape.footprint(anchor)

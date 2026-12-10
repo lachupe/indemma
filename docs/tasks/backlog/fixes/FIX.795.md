@@ -210,6 +210,15 @@ picture before assigning. MAPEDIT.199, 759, 772, 796 and FIX.371, 518, 523 are F
   can switch a way's branch, so they should be verified with the step-2 contract test.
 - MAPEDIT.1260's and 1296's arrival on the acceptance page unverified: the pipeline analyst's cause (the triage note).
 
+Slice 3 (2026-12-10, after pkg22bake's gate): the land foot is the old sink's rule, nothing wider. The first version put a foot on the
+land for every drawn way of a surfaced world room and sampled the world field (GroundHeight.at()); the game had sunk only openings down of
+the kinds hole, trapdoor, ladder, rope, rope ladder, stairs and winding stair, without a hand height, onto the room's drawn relief
+(TerrainFacts.relief_of() and land_edge(), GroundHeight.room_drawn_at()). The world field differs from the drawn relief by metres in places, so 15
+openings of the block stood off their ground (8469 down -7.88) and Shady Place's way 0.54 over it. WayHeights.on_land() and
+lowest_ground() now take exactly that rule. The seat step runs on the release folder after stage 2, so the relief it reads is the drawn one.
+Not from this branch (red on main too): stairs_smoke --map's six (112485, 2735, 111170, 100835, 100525, 101440; FIX.1047 listed 11 on
+main), ground_height_smoke's floor_of() of water rooms and room 761's storey -1 floor.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)
