@@ -26,9 +26,7 @@ func unlink() -> void:
 	roofing = null
 	local_spaces = null
 
-## The rooms seen through while the character is under them (update_bridge(), decks_over()): the bridge over the river
-## and the rooms of a storey drawn over the body's room (FIX.908 R6), by instance.
-var _faded_decks: Array[int] = []
+var _faded_decks: Dictionary[int, int] = {}
 ## The roof of a covered bridge taken off while the character is on it (update_cover()), by instance, or 0.
 var _uncovered: int = 0
 
@@ -81,12 +79,13 @@ func fade_again() -> void:
 
 ## Forgets the covered bridge seen through and the roof taken off (the window's rooms were put away).
 func forget_covers() -> void:
-	_faded_decks = []
+	_faded_decks = {}
 	_uncovered = 0
 
 ## The rooms seen through over the body and the roof taken off, by instance (0 for no roof).
 func covers() -> Array[int]:
-	var found: Array[int] = _faded_decks.duplicate()
+	var found: Array[int] = []
+	found.assign(_faded_decks.keys())
 	found.append(_uncovered)
 	return found
 
@@ -284,10 +283,12 @@ func update_bridge() -> void:
 			var view: MapRoomView = window.views.get(id) as MapRoomView
 			if view != null:
 				wanted.append(view.get_instance_id())
-	var settled: bool = wanted == _faded_decks
+	var faded_now: Array[int] = []
+	faded_now.assign(_faded_decks.keys())
+	var settled: bool = wanted == faded_now
 	for id: int in wanted:
 		var view: MapRoomView = instance_from_id(id) as MapRoomView
-		settled = settled and view != null and bool(view.get_meta("deck_faded", false))
+		settled = settled and view != null and bool(view.get_meta("deck_faded", false)) and _faded_decks[id] == view.rung
 	if settled:
 		return
 	for id: int in _faded_decks:
@@ -295,11 +296,12 @@ func update_bridge() -> void:
 		if faded != null and is_instance_valid(faded) and not id in wanted:
 			fade_all(faded, false)
 			faded.set_meta("deck_faded", false)
-	_faded_decks = wanted
+	_faded_decks = {}
 	for id: int in wanted:
 		var view: MapRoomView = instance_from_id(id) as MapRoomView
 		fade_all(view, true)
 		view.set_meta("deck_faded", true)
+		_faded_decks[id] = view.rung
 
 ## What stands over the body's room `id` and is seen through while it is there (update_bridge()): the deck over it
 ## (LayoutLand.deck_over(): the bridge it runs under, a deck in its cell well over its floor), then every room of each

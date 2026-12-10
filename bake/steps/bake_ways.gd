@@ -115,7 +115,9 @@ static func refused_ends(catalogue: MapCatalogue, ends: Dictionary) -> PackedStr
 	return refused
 
 static func file_of(catalogue: MapCatalogue, overlay: MapOverlay, table: Dictionary, counts: Dictionary) -> Dictionary:
-	return {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": records(catalogue, overlay, counts), "sides": _sides(table, counts)}
+	var ends: Dictionary = records(catalogue, overlay, counts)
+	WayHeights.put(ends, WayHeights.of_records(catalogue, ends))
+	return {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends, "sides": _sides(table, counts)}
 
 static func write_gzip(out: String, doc: Dictionary) -> bool:
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
@@ -144,7 +146,14 @@ static func seat_ground(catalogue: MapCatalogue, overlay: MapOverlay, out: Strin
 				ground[id] = {}
 			ground[id][direction] = row
 			ways[str(row.get("way", ""))] = int(ways.get(str(row.get("way", "")), 0)) + 1
-	if not write_gzip(out, {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd --seat=ground", "ends": ground}):
+	var laid: Dictionary = WayRecords.of(catalogue).rooms.duplicate(true)
+	for id: String in ground:
+		if not laid.has(id):
+			laid[id] = {}
+		for direction: String in ground[id]:
+			laid[id][direction] = ground[id][direction]
+	var heights: Dictionary = WayHeights.of_records(catalogue, laid)
+	if not write_gzip(out, {"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd --seat=ground", "ends": ground, "heights": heights}):
 		return 1
 	var keys: Array = ways.keys()
 	keys.sort()

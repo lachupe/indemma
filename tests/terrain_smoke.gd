@@ -1,4 +1,4 @@
-# tier: parked
+# tier: map timeout=1200
 extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
@@ -479,7 +479,7 @@ func check_river_banks() -> void:
 		await settle_scene()
 		var view: MapRoomView = app.window.views.get(id, null)
 		var sheet: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") if view != null else null
-		if layout.ground.land_under_deck(id):
+		if FrameLandFile.land_under_deck(layout, id):
 			under_deck.append(id)
 			if sheet != null:
 				sheet_kept.append(id)
@@ -1577,6 +1577,7 @@ func run() -> void:
 		return
 	var expected: Transform3D = app.window.views["90"].get_node(wood).multimesh.get_instance_transform(0)
 	app.window.reload_visuals()
+	await settle_scene()
 	check(app.window.views["90"].get_node(wood).multimesh.get_instance_transform(0).is_equal_approx(expected), "Terrain dressing stable across rebuilds")
 	var trail: Dictionary = MapPresentation.road(app.catalogue, app.overlay, "90", "south")
 	check(not trail.is_empty() and trail["classification"] == "trail", "Non-ROAD terrain with ROAD exit is a trail")
@@ -1602,6 +1603,7 @@ func run() -> void:
 	check(app.body_view.current == "1", "Keypad moves with Num Lock on")
 	await keypad(KEY_KP_7, KEY_HOME)
 	check(app.body_view.current == "69", "Physical keypad Home means up")
+	await settle_scene()
 	var down: MapRoomView = app.window.views["69"]
 	check(down.has_node("Ground/Descent") and "down" in down.vertical_exits, "Down uses a separate below-floor stairwell")
 	var floor_mesh: ArrayMesh = down.get_node("Ground/TerrainSurface").mesh
@@ -1616,6 +1618,7 @@ func run() -> void:
 	check(vertical_extent(down.get_node("Ground/Descent")).position.y < -0.1, "Descending treads are below floor")
 	await keypad(KEY_KP_1, KEY_END)
 	check(app.body_view.current == "1", "Physical keypad End means down")
+	await settle_scene()
 	check(vertical_extent(app.window.views["1"].get_node("Ground/Ascent")).end.y > 0.1, "Ascending steps are above floor")
 	var exits: PopupMenu = app.hud.menu.popup_of("Minimap/Map")
 	exits.popup(Rect2i(380, 100, 320, 200))
@@ -1635,7 +1638,8 @@ func run() -> void:
 	var old_batch: MultiMesh = app.window.horizon.multimesh
 	app.navigator.confirm_room(remote_on_level, true)
 	check(app.window.horizon.multimesh == old_batch, "Same-level teleports reuse whole-level terrain")
-	check(app.window.horizon.hidden_ids.has(remote_on_level), "Remote arrival replaces distant floor")
+	await settle_scene()
+	check(app.window.views.has(remote_on_level) and app.window.horizon.hidden_ids.has(remote_on_level), "Remote arrival replaces distant floor once its room is built")
 	var other_level: String = ""
 	for id: String in app.catalogue.rooms:
 		if app.layout.cell_of(id).z != app.window.horizon.level and app.layout.frame_of(id) == MapLayout.WORLD and not app.layout.deathtrap(id):
@@ -1658,7 +1662,8 @@ func run() -> void:
 	check(not ref.is_empty(), "Remote relocation sample")
 	app.navigator.confirm_room(ref, true)
 	check(app.window.horizon.level == app.catalogue.coordinate(ref).z and app.window.horizon.indices.has(ref), "Teleport selects the destination level terrain")
-	check(app.window.horizon.hidden_ids.has(ref), "Destination detail overrides distant tile immediately")
+	await settle_scene()
+	check(app.window.views.has(ref) and app.window.horizon.hidden_ids.has(ref), "Destination detail overrides the distant tile once built")
 	lap("teleports and levels")
 	await check_relief()
 	check_land_cover()

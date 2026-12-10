@@ -16,7 +16,10 @@ import time
 import unittest
 from pathlib import Path
 
-HELPER = str(Path(__file__).resolve().parent.parent / "tools" / "godot_slot.sh")
+from bake import paths as store_paths
+
+ROOT = Path(store_paths.ROOT)
+HELPER = str(ROOT / "tools" / "godot_slot.sh")
 
 
 class GodotSlot(unittest.TestCase):
@@ -50,7 +53,7 @@ class GodotSlot(unittest.TestCase):
             PATH=f"{self.bin}:{self.env['PATH']}", GODOT_SLOT_DIR=str(self.slots), MUME_MACHINE_CONF=str(self.conf),
             GODOT_SLOT_THERMAL_DIR=str(self.thermal), GODOT_SLOT_LOAD="100000", GODOT_SLOT_MEM_GB="0", GODOT_SLOT_GB="0",
             STAGGER="0", GODOT_SLOT_POLL="0.1", GODOT_SLOT_WAIT="30", WORK_SLICE="0", GODOT_SLOT_PLAYER="0",
-            GODOT_SLOT_PRESSURE=str(self.pressure), GODOT_SLOT_CGROUP=str(self.root / "cgroup"))
+            GODOT_SLOT_PRESSURE=str(self.pressure), GODOT_SLOT_CGROUP=str(self.root / "cgroup"), SCRATCH=str(self.root))
 
     def tearDown(self):
         for process in self.started:
@@ -323,10 +326,57 @@ class GodotSlot(unittest.TestCase):
 
     def test_exclusive_from_inside_a_slot_does_not_wait_for_itself(self):
         self.limit(1)
-        outer = self.start("sh", "-c", f'"{HELPER}" --exclusive true && echo inner done')
+        outer = self.start("sh", "-c", f'"{HELPER}" --exclusive sh -c \'echo "inner slot $GODOT_SLOT_HELD"\'')
         self.finish(outer, within=10)
         self.assertEqual(outer.returncode, 0)
-        self.assertIn("inner done", outer.stdout.read())
+        self.assertIn("inner slot 0", outer.stdout.read())
+
+    def test_wrapped_slot_taking_command_is_told_to_run_directly(self):
+        self.limit(1)
+        command = self.bin / "slot-taking-tests"
+        command.write_text('#!/bin/sh\nexec "$@"\n')
+        command.chmod(0o755)
+        outer = self.start("slot-taking-tests", HELPER, "true", GODOT_SLOT_WAIT="2")
+        self.finish(outer, within=10)
+        self.assertEqual(outer.returncode, 2)
+        self.assertIn("run slot-taking-tests directly", outer.stderr.read())
+        runs = (self.slots / "runs.log").read_text().splitlines()
+        self.assertEqual(len(runs), 1)
+        following = self.start("true")
+        self.finish(following, within=10)
+        self.assertEqual(following.returncode, 0)
+
+    def test_stale_charge_and_package_markers_leave_the_queue_moving(self):
+        self.limit(2)
+        meminfo = self.root / "meminfo"
+        meminfo.write_text("MemTotal: 16777216 kB\nMemAvailable: 16777216 kB\n")
+        engine = self.bin / "stub-godot"
+        engine.write_text('#!/bin/sh\necho started\n')
+        engine.chmod(0o755)
+        gone = subprocess.Popen(["true"])
+        self.addCleanup(gone.wait)
+        os.waitid(os.P_PID, gone.pid, os.WEXITED | os.WNOWAIT)
+        stat = Path(f"/proc/{gone.pid}/stat").read_text()
+        identity = f"{gone.pid} {stat.rsplit(') ', 1)[1].split()[19]}"
+        package = self.slots / "package"
+        busy_charge = self.slots / "charge.0"
+        free_charge = self.slots / "charge.3"
+
+        with (self.slots / "slot.0").open("a") as legacy_holder:
+            fcntl.flock(legacy_holder, fcntl.LOCK_EX)
+            for marker in ("", f"{identity} ended-package\n"):
+                with self.subTest(marker=marker):
+                    package.write_text(marker)
+                    busy_charge.write_text(f"{identity} 1000\n")
+                    free_charge.write_text(f"{identity} 1000\n")
+                    run = self.start(str(engine), GODOT_SLOT_GB="4", GODOT_SLOT_MEMINFO=str(meminfo),
+                                     GODOT_SLOT_WAIT="2", PLAYER_RESERVE_GB="0")
+                    self.finish(run, within=10)
+                    self.assertEqual(run.returncode, 0, run.stderr.read())
+                    self.assertEqual(run.stdout.read().strip(), "started")
+                    for record in (package, busy_charge, free_charge):
+                        self.assertFalse(record.exists(), record.name)
+                    self.assertEqual(self.waiting(), [])
 
     def test_a_yielding_waiter_lets_later_ones_go_first(self):
         self.limit(1)
@@ -467,7 +517,7 @@ class GodotSlot(unittest.TestCase):
         self.assertEqual(cut.returncode, 124)
         holder = self.start("sleep", "2.5")
         time.sleep(0.4)
-        never = self.start("./run.sh", "--headless", "--script", "tests/some_smoke.gd", GODOT_SLOT_WAIT="1")
+        never = self.start("true", "--headless", "--script", "tests/some_smoke.gd", GODOT_SLOT_WAIT="1")
         self.finish(never, holder)
         self.assertEqual(never.returncode, 75)
         lines = (self.slots / "runs.log").read_text().splitlines()
@@ -817,7 +867,6 @@ class GodotSlot(unittest.TestCase):
             self.assertEqual(run.stdout.read().split()[-1], everything)
 
 
-ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "tools" / "lib" / "machine.sh"
 CONF = """# a comment
 GODOT_SLOTS = 5

@@ -60,7 +60,7 @@ func run() -> void:
 	var failed: int = 0
 	for index: int in range(ids.size()):
 		var id: String = ids[index]
-		var view: MapRoomView = window.make_room(id, layout.frame_of(id), false, false, true)
+		var view: MapRoomView = window.ladder.build_planned(id, layout.frame_of(id))
 		if view == null:
 			failed += 1
 			continue

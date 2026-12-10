@@ -25,7 +25,7 @@ const ROUGH: String = WayShape.FINISH_ROUGH
 const FINISHED: String = WayShape.FINISHED
 
 ## The anchor keys RoomWaysBuilder.build() sets for the Mesher (shape()): the finish, the ring's variant, the lip's height over the
-## way's floor at each ring point and the arrow's (a way set into the drawn ground, RoomWaysBuilder.sunk()).
+## way's floor at each ring point and the arrow's (a way whose foot is on the land, WayShape.FOOT_LAND).
 const FINISH: String = "way_finish"
 const SEED: String = "mouth_seed"
 const TOPS: String = "mouth_tops"
@@ -126,7 +126,7 @@ static func to_edge(cut: Rect2, dir: Vector2) -> float:
 	return minf(tx, ty)
 
 ## The lip's height over the way's floor at each ring point (TOPS), where the way is set into the drawn
-## ground (RoomWaysBuilder.sunk()): `ground` reads the land at (x, z) of the room's frame, `floor_y` the way's floor.
+## ground (its foot on the land, WayShape.FOOT_LAND): `ground` reads the land at (x, z) of the room's frame, `floor_y` the way's floor.
 static func on_ground(anchor: Dictionary, direction: String, ground: Callable, floor_y: float) -> void:
 	var over: Callable = func(local: Vector2) -> float:
 		var at: Vector3 = WayShape.in_room(direction, anchor, Vector3(local.x, 0.0, local.y))

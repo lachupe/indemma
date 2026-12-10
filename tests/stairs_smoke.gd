@@ -212,7 +212,7 @@ func stair_model_checks() -> void:
 	for kind: String in ["winding", "stairs"]:
 		var piece: String = spirals[0] if kind == "winding" else flights[0]
 		var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-		RoomWaysBuilder.shape(mesher, kind, "up", WayShape.SIZES[kind], "stone", "stone", false, {"way": kind, "way_model": piece})
+		RoomWaysBuilder.shape(mesher, kind, "up", WayShape.SIZES[kind], "stone", "stone", false, {"way": kind, "way_model": piece, WayShape.REACH: WayShape.reach("up")})
 		check(mesher.model == piece and mesher.steps >= 8, "A %s with a model is the model, not built steps: %s, %d" % [kind, mesher.model, mesher.steps])
 	for direction: String in ["up", "down"]:
 		var up: bool = direction == "up"
@@ -254,7 +254,7 @@ func stepped_checks() -> void:
 		var material: String = case[1]
 		for direction: String in ["up", "down"]:
 			var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-			RoomWaysBuilder.shape(mesher, kind, direction, WayShape.SIZES[kind], material, "stone", false, {"way": kind})
+			RoomWaysBuilder.shape(mesher, kind, direction, WayShape.SIZES[kind], material, "stone", false, {"way": kind, WayShape.REACH: WayShape.reach(direction)})
 			check(mesher.steps >= 8 and mesher.ramps == 0, "A %s %s of %s is built as steps, not a bare wedge: %d steps, %d ramps"
 				% [kind, direction, material, mesher.steps, mesher.ramps])
 			if direction == "down" and kind != "winding":
@@ -291,7 +291,7 @@ func stepped_checks() -> void:
 		check(not RoomWaysBuilder.pick_model(ramps, "slope", 4.6, WayShape.SIZES["slope"], "a field of grass", "x|up").is_empty(),
 			"a natural slope whose words name no loose rock still gets the kit's ramp (no bare wedge)")
 	var worked_slope := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-	RoomWaysBuilder.shape(worked_slope, "slope", "up", WayShape.SIZES["slope"], "stone", "rock", false, {"way": "slope"})
+	RoomWaysBuilder.shape(worked_slope, "slope", "up", WayShape.SIZES["slope"], "stone", "rock", false, {"way": "slope", WayShape.REACH: WayShape.reach("up")})
 	check(worked_slope.steps >= 8 and worked_slope.ramps == 0, "and a worked slope, stone, is built as steps")
 	var tunnel_city: Array[String] = ["TUNNEL", "CITY"]
 	var tunnel_only: Array[String] = ["TUNNEL"]
@@ -300,7 +300,7 @@ func stepped_checks() -> void:
 		% [RoomWays.material_for("slope", "", tunnel_city), RoomWays.material_for("slope", "", tunnel_only)])
 	for material: String in ["rock", "earth"]:
 		var natural := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-		RoomWaysBuilder.shape(natural, "slope", "up", WayShape.SIZES["slope"], material, "rock", false, {"way": "slope"})
+		RoomWaysBuilder.shape(natural, "slope", "up", WayShape.SIZES["slope"], material, "rock", false, {"way": "slope", WayShape.REACH: WayShape.reach("up")})
 		check(natural.ramps == 1 and natural.steps == 0, "A slope of %s stays a ramp" % material)
 
 func measure_way(view: MapRoomView, direction: String) -> Dictionary:
@@ -327,9 +327,15 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		var bare: bool = boxes_under(view, node).is_empty() and not RoomExits.stair_hole(view).has_area()
 		return {"fits": bare, "summary": "open water, nothing built" if bare else "open water, but something is built or cut",
 			"wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
+	var kind: String = str(anchor.get("way", ""))
+	if not WayMouth.lays_piece(kind, anchor, RoomWaysBuilder.hewn(kind, str(anchor.get("way_material", "")))):
+		var shell_drawn: bool = boxes_under(view, node).is_empty()
+		return {"fits": shell_drawn, "summary": "the cave shell's passage, nothing built here" if shell_drawn
+			else "the cave shell's passage, but something is built here", "wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
 	var box: AABB = boxed(view, node)
 	var rect: Rect2 = WayShape.stairwell_rect(direction, anchor)
-	var h: float = Grid.LEVEL_HEIGHT
+	var foot: float = WayShape.foot_of(anchor)
+	var far_foot: float = foot + (WayShape.reach_of(anchor, direction) if direction == "up" else -WayShape.reach_of(anchor, direction))
 	var ruin: bool = node.find_child("WayHead", true, false) != null
 	var well: Rect2 = rect
 	var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
@@ -343,10 +349,12 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		problems.append("outside its footprint %s by %s" % [rect, flat])
 	if not Rect2(-8, -8, 16, 16).grow(WayMouth.REACH if direction == "down" and not ruin else 0.0).encloses(flat):
 		problems.append("outside the room %s" % flat)
-	if not ruin and direction == "up" and (box.end.y < h - 0.25 or box.end.y > h + 0.05):
-		problems.append("reaches %.2f, not a storey" % box.end.y)
-	if not ruin and direction == "down" and absf(box.position.y + h) > 0.1:
-		problems.append("goes down to %.2f, not a storey" % box.position.y)
+	if not ruin and direction == "up" and ((absf(box.position.y - foot) > 0.1 and not str(anchor.get("way", "")) in WayRules.HANGING) or box.end.y < far_foot - 0.25 or box.end.y > far_foot + 0.05):
+		problems.append("stands %.2f to %.2f, not from its foot %.2f to its far end's %.2f (%s)" % [box.position.y, box.end.y, foot, far_foot,
+			anchor.get(WayHeights.REACH_BY, "")])
+	if not ruin and direction == "down" and absf(box.position.y - far_foot) > 0.1:
+		problems.append("goes down to %.2f, not its far end's foot %.2f from its foot %.2f (%s)" % [box.position.y, far_foot, foot,
+			anchor.get(WayHeights.REACH_BY, "")])
 	var nearest_wall: float = INF
 	for side: int in range(view.wall_groups.size()):
 		for wall: AABB in boxes_under(view, view.wall_groups[side]):
@@ -390,8 +398,8 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 			spots.append(Vector2(stand.x, stand.z))
 			var other_anchor: Dictionary = view.anchors["exit:" + other]
 			var one_well: bool = bool(anchor.get("well", false)) and bool(other_anchor.get("well", false)) \
-				and OverlayIO.same(anchor["at"], other_anchor["at"]) and is_zero_approx(wrapf(WayShape.exit_turn(direction, anchor)
-					- WayShape.exit_turn(other, other_anchor), -PI, PI))
+				and (OverlayIO.same(anchor["at"], other_anchor["at"]) and is_zero_approx(wrapf(WayShape.exit_turn(direction, anchor)
+					- WayShape.exit_turn(other, other_anchor), -PI, PI)) or "post" in [str(anchor.get("joined", "")), str(other_anchor.get("joined", ""))])
 			if not one_well and rect.intersects(WayShape.stairwell_rect(other, other_anchor)):
 				problems.append("into the way %s" % other)
 	var stood_on: Array[Vector2] = []
@@ -411,12 +419,12 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		var middle: Vector2 = cut.get_center()
 		var open: int = 0
 		for dir: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
-			if not hits(faces, Vector3(middle.x, -h * 0.6, middle.y), dir, 8.0):
+			if not hits(faces, Vector3(middle.x, foot - (foot - far_foot) * 0.6, middle.y), dir, 8.0):
 				open += 1
 		for u: float in [0.2, 0.5, 0.8]:
 			for v: float in [0.2, 0.5, 0.8]:
 				var at := Vector2(cut.position.x + cut.size.x * u, cut.position.y + cut.size.y * v)
-				if not hits(faces, Vector3(at.x, -0.05, at.y), Vector3.DOWN, h + 1.0):
+				if not hits(faces, Vector3(at.x, foot - 0.05, at.y), Vector3.DOWN, foot - far_foot + 1.0):
 					open += 1
 		if open > 0:
 			problems.append("%d looks into the void from the hole" % open)

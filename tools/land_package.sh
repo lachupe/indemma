@@ -3,10 +3,12 @@
 # one package, run and land it"; "all landings should happen over scripts"). The coordinator's tool; arch runs it.
 #
 #   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] BRANCH [BRANCH ...]
-#   tools/land_package.sh --resume NAME [--dry-run] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
+#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
 #                         its bake stay; the listed branches' new commits (the fixes) are merged on top, land.sh merges main if it
 #                         moved, bake/needs.py decides whether that needs a bake (none for a test or docs fix), the gate runs
-#                         again, then it lands. No land/NAME: exit 5. --dry-run prints the steps and changes nothing.
+#                         again, then it lands. A bake that failed is kept (<storage>/packages/NAME/bake-kept names it) and the
+#                         resume's bake continues it from its failed step (bake/release.sh --resume; --bake-from=TAG an earlier
+#                         step); a plain start never resumes one. No land/NAME: exit 5. --dry-run prints the steps and changes nothing.
 #
 # In order, all of it under `tools/godot_slot.sh --package=NAME` (packages first: other sessions' jobs wait, trials are refused):
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
@@ -50,9 +52,9 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 orig=("$@")
 resume=0 dry=0
 [[ "${1:-}" != --resume ]] || { resume=1; shift; }
-[[ $# -ge $(( resume ? 1 : 2 )) ]] || { sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
+[[ $# -ge $(( resume ? 1 : 2 )) ]] || { sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() alone=0 allow_stale=0 sides_warn=""
+changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" bake_from=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
@@ -61,6 +63,7 @@ for argument in "$@"; do
     --alone) alone=1 ;;
     --dry-run) dry=1 ;;
     --allow-stale-tools) allow_stale=1 ;;
+    --bake-from=*) bake_from="${argument#--bake-from=}" ;;
     # the coordinator's recorded override of the preflight's side probe (ADR 0241): its red becomes a WARN with this reason in steps.log;
     # for a red the kept world gives and the bake will not (a new plan or edge format, new rooms, a frame whose land the package brings)
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
@@ -71,6 +74,7 @@ for argument in "$@"; do
 done
 (( ${#branches[@]} || resume )) || { echo "land_package.sh: name at least one branch" >&2; exit 5; }
 (( ! dry || resume )) || { echo "land_package.sh: --dry-run goes with --resume" >&2; exit 5; }
+[[ -z "$bake_from" ]] || (( resume )) || { echo "land_package.sh: --bake-from=TAG goes with --resume (a plain start bakes fresh)" >&2; exit 5; }
 (( ! resume )) || alone=1
 # --resume: the failed package's branch must be there; its worktree is the one that has it checked out, else the landing worktree.
 wt="${LAND_WORKTREE:-$(python3 "$here/tools/store_paths.py" sibling indemma-landing)}"
@@ -101,7 +105,13 @@ if (( dry )); then
   echo "  5. specs, found and props steps as in a plain run, over what the new commits changed (the whole package when the failed run stopped before its landing step)"
   echo "  5a. preflight after the found step (tools/preflight.sh --dry-run, the specs step 5 applies added):"
   (cd "$here" && tools/preflight.sh --dry-run) | sed -n '2,$p' | sed 's/^preflight: */        /'
+  kept_bake="$(cat "$(python3 "$here/tools/store_paths.py" storage)/packages/$name/bake-kept" 2>/dev/null)"
   echo "  6. tools/land.sh --gate --bake: bakes only when bake/needs.py says so, then the gate, then lands"
+  if [[ -n "$kept_bake" && -f "$kept_bake/failed.json" ]]; then
+    echo "      the bake continues the kept failed run $kept_bake from step ${bake_from:-$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag"] or "1")' "$kept_bake/failed.json")}"
+  else
+    echo "      no kept bake: a bake starts fresh"
+  fi
   exit 0
 fi
 # Only the designated integrator lands (ROLE in machine.conf, AGENTS.md "Integrate"): exit 5 before any merge, lock or bake.
@@ -295,6 +305,7 @@ if (( resume )); then
   esac
   rm -f "$log_dir/failed-phase"
 else
+rm -f "$log_dir/bake-kept"
 was="$(git rev-parse HEAD)"
 git reset -q --hard
 git clean -fdq -e data/world/   # a failed package's untracked leftovers (a .uid stopped the next gate, 2026-11-08)
@@ -469,7 +480,14 @@ step "land.sh --gate --bake (merged: ${merged[*]}${dropped:+; dropped: ${dropped
 changelog=""
 if (( ${#changelogs[@]} == 1 && ${#dropped[@]} == 0 )); then changelog="${changelogs[0]}"
 elif (( ${#changelogs[@]} )); then step "CHANGELOG: ${#changelogs[@]} file(s) NOT used (${dropped:+dropped: ${dropped[*]}; }only the merged branches' Changelog: trailers land); check the entry after the landing"; fi
-bake=(--bake)
+bake=(--bake "--bake-record=$log_dir/bake-kept")
+kept_bake="$(cat "$log_dir/bake-kept" 2>/dev/null)"
+if (( resume )) && [[ -n "$kept_bake" && -f "$kept_bake/failed.json" ]]; then
+  bake+=("--bake-resume=$kept_bake" ${bake_from:+"--bake-from=$bake_from"})
+  step "bake: a bake continues the kept failed run $kept_bake${bake_from:+ from step $bake_from}"
+elif [[ -n "$bake_from" ]]; then
+  fail "--bake-from=$bake_from: no kept bake named in $log_dir/bake-kept"
+fi
 keep_log "$log_dir/land.log"
 tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
 code=$?

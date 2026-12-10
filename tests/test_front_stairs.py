@@ -109,16 +109,16 @@ class Recipe(unittest.TestCase):
     def test_the_layout_step_writes_the_front_stairs_and_the_edges_and_bake_facts_name_none(self):
         work = "/w"
         steps = recipe.inputs(MAP, work)
-        titles = [title for title, _ in steps]
+        titles = [title for _, title, _ in steps]
         layout = steps[[t.startswith("rooms layout") for t in titles].index(True)]
-        self.assertIn("--front-stairs=%s" % recipe.front_stairs_file(work), layout[1])
-        self.assertIn("--people=%s" % recipe.people_file(work), layout[1])
+        self.assertIn("--front-stairs=%s" % recipe.front_stairs_file(work), layout[2])
+        self.assertIn("--people=%s" % recipe.people_file(work), layout[2])
         for name in ("edges", "bake facts"):
-            words = steps[[t.startswith(name) for t in titles].index(True)][1]
+            words = steps[[t.startswith(name) for t in titles].index(True)][2]
             self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in words), words)
 
     def test_the_layout_step_takes_the_recipes_words(self):
-        argv = [a for t, a in recipe.inputs(MAP, "/w") if t.startswith("rooms layout")][0]
+        argv = [a for _, t, a in recipe.inputs(MAP, "/w") if t.startswith("rooms layout")][0]
         self.assertEqual(argv[:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         taken = transform_layout_rooms.words(argv[3:])
         self.assertEqual((taken.front_stairs, taken.people, taken.map), (recipe.front_stairs_file("/w"), recipe.people_file("/w"), MAP))

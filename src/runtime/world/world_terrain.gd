@@ -252,7 +252,6 @@ static func ground_surface_maps() -> Dictionary[String, Texture]:
 			pictures[parameter] = load(path) as Texture
 	return LandBind.ground_maps(pictures)
 
-
 func build_rings() -> void:
 	Prof.begin("terrain.build_rings")
 	var started: int = Time.get_ticks_msec()
@@ -368,7 +367,9 @@ func ring0_cut_frame() -> void:
 	if ring0_tiles != null:
 		var ground: GroundHeight = near_ground()
 		ring0_tiles.use_ground(ground, Vector2(origin.x, -origin.y) * Grid.SIZE)
-		ring0_tiles.build_step()
+		var started: int = Time.get_ticks_usec()
+		ring0_tiles.build_step(started + FrameBudget.left_now(Ring0TilesScript.BUILD))
+		FrameBudget.charge(Ring0TilesScript.BUILD, Time.get_ticks_usec() - started)
 	var standing: GroundHeight = near_ground()
 	if standing != null:
 		standing.ring0_tiled = ring0_tiles != null

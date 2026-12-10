@@ -65,8 +65,8 @@ freeze() {
   cp -r "$map" "$work/$(basename "$map")"
   # the inputs' commands are recipe.py's (BAKE.7), the logs named as before
   local -a logs=(reading_facts bake_facts edges) words
-  local number=0 title line
-  while IFS=$'\t' read -r title line; do
+  local number=0 _tag title line
+  while IFS=$'\t' read -r _tag title line; do
     eval "words=($line)"
     nice -n "$NICE" "${words[@]}" > "$work/${logs[$number]}.log" 2>&1 \
       || { say "FAILED: $title ($work/${logs[$number]}.log)" >&2; return 1; }

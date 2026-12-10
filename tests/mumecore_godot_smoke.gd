@@ -54,7 +54,7 @@ func hidden() -> void:
 	OS.add_logger(_noise)
 	link.open()
 	OS.remove_logger(_noise)
-	check(transport.core == null, "without the library there is no core")
+	check(not transport.has_core(), "without the library there is no core")
 	check(link.last_error.contains("not_built_here.gdextension is missing"), "and it says why: %s" % link.last_error)
 	check(link.state == "disconnected" and not link.is_open() and not link.send_command("look"),
 		"the link stays disconnected and refuses input")
@@ -65,13 +65,14 @@ func with_core() -> void:
 	var link := MumeLink.new()
 	var transport := CoreTransport.new()
 	transport.connect_to_mume = false
-	transport.clock = SessionClock.frozen_at(50.0)   # the test moves the core's clock
+	transport.clock = SessionClock.frozen_at(50.0)
 	link.use_transport(transport)
 	root.add_child(link)
-	link.set_process(false)   # the test pumps by hand
+	link.set_process(false)
 	PackageRouter.of(link).on_every(func(package: String, payload: Variant) -> void: seen.append([package, payload]))
 	link.open()
-	check(transport.core != null, "the core is made: %s" % link.last_error)
+	transport.flush()
+	check(transport.has_core(), "the core is made: %s" % link.last_error)
 	check(link.state == "connected" and link.is_open(), "the link to the core is connected")
 	check(has(Protocol.MMAPPER_SESSION_STATE, "\"role\":\"driving\""), "subscribing replays Session.State: role driving")
 	check(link.is_driving(), "and the link drives")
@@ -80,7 +81,7 @@ func with_core() -> void:
 	seen.clear()
 
 	transport.feed_from_mud(Bytes.will_gmcp())
-	transport.pump()
+	transport.flush()
 	var said: String = transport.written.get_string_from_ascii()
 	check(Bytes.contains_bytes(transport.written, Bytes.do_gmcp()), "the core answers IAC DO GMCP")
 	check(said.contains(Protocol.CORE_HELLO) and said.contains(Protocol.CORE_SUPPORTS_SET),
@@ -93,8 +94,8 @@ func with_core() -> void:
 	var session: PackedByteArray = Bytes.session(12345)
 	for i: int in range(0, session.size(), 37):
 		transport.feed_from_mud(session.slice(i, mini(i + 37, session.size())))
-	transport.clock.advance(0.4)   # past the Log's 250 ms window, on the core's clock
-	link.process_frame_work(0.0)
+	transport.clock.advance(0.4)
+	transport.flush()
 	check(has(Protocol.MMAPPER_TERMINAL_OUTPUT, "The Prancing Pony"), "Terminal.Output carries the room's text")
 	var position: Array = first(Protocol.MMAPPER_MAP_POSITION)
 	check(not position.is_empty() and MumeLink.server_id(position[1] as Dictionary) == 12345,
@@ -104,17 +105,19 @@ func with_core() -> void:
 	seen.clear()
 
 	check(link.send_command("north"), "a line is taken while driving")
-	transport.pump()
+	transport.flush()
 	check(transport.written.get_string_from_ascii().contains("north"), "and reaches the bytes to MUME")
 
 	transport.mud_closed("MUME closed the connection")
+	transport.flush()
 	check(has(Protocol.MMAPPER_SESSION_STATE, "\"upstream\":\"disconnected\""), "MUME closing: Session.State says so")
 	check(link.state == "disconnected" and link.last_error == "MUME closed the connection",
 		"and the link is disconnected with the reason: %s / %s" % [link.state, link.last_error])
 	seen.clear()
-	var core: Node = transport.core
+	var core: int = transport.core_id()
 	link.open()
-	check(transport.core == core and link.state == "connected", "opening again is the same core, connected")
+	transport.flush()
+	check(transport.core_id() == core and link.state == "connected", "opening again is the same core, connected")
 	check(has(Protocol.MMAPPER_SESSION_STATE, "\"role\":\"driving\""), "which subscribes afresh and drives")
 	link.close()
 	check(link.state == "disconnected" and not link.is_open(), "closed by the player: disconnected")

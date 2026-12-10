@@ -637,8 +637,8 @@ func stairwell_box(id: String, way: String) -> AABB:
 	if anchor.is_empty():
 		return AABB()
 	var rect: Rect2 = WayShape.stairwell_rect(way, anchor)
-	var floor_y: float = WayShape.point(anchor).y
-	var reach: float = WayShape.reach_of(anchor, way) if anchor.has("border") or anchor.has("reach") else Grid.LEVEL_HEIGHT
+	var floor_y: float = WayShape.foot_of(anchor)
+	var reach: float = WayShape.reach_of(anchor, way) if anchor.has(WayShape.REACH) else Grid.LEVEL_HEIGHT
 	var bottom: float = floor_y if way == "up" else floor_y - reach
 	var top: float = floor_y + reach if way == "up" else floor_y + FPS_WELL_RIM
 	return ports.map.window().ground_placement(id) * AABB(Vector3(rect.position.x, bottom, rect.position.y),

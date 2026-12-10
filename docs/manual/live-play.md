@@ -32,8 +32,8 @@ git -C <indemma> worktree add --detach <storage>/play-test/wt-ui origin/main
 cd <storage>/play-test/wt-ui && nice tools/worktree_setup.sh      # store files, .godot cache, native libraries
 ```
 
-**See**: `sync_checkout: import not needed` and the two `native: ... is there` lines. Remove the worktree at the end
-(`git worktree remove`).
+**See**: `sync_checkout: import not needed` and the two `native: ... is there` lines. At the end, switch back to the
+checkout you are keeping and run `python3 -B tools/worktree_remove.py PATH` with the play worktree's path.
 
 ## 2. The MMapper sandbox
 

@@ -12,6 +12,8 @@ from bake.shared import bc3  # noqa: E402
 LEVELS = [flf.level(2, 16, 3, 4), flf.level(8, 8, 2, 2)]
 TILES = [(0, -1, -1), (0, 0, 0), (0, 3, -2), (1, 0, 0), (1, -5, 7)]
 SAMPLES = [(0, 0), (5, 9), (15, 15), (7, 2)]
+WINDOW_LEVELS = [flf.level(2, 16, 2, 4), flf.level(8, 16, 2, 4)]
+WINDOW_TILES = [(0, x, s) for x in range(-2, 3) for s in range(-2, 3)] + [(1, 0, 0), (1, -1, 0)]
 
 
 def pixels(key, index, side):
@@ -35,9 +37,21 @@ def sample(folder, limit=flf.PART_LIMIT):
     return {"levels": LEVELS, "parts": parts, "tiles": expected, "absent": [[0, 1, 0], [1, 0, 1], [2, 0, 0]], "samples": SAMPLES}
 
 
+def window_sample(folder):
+    blobs = {}
+    for key in WINDOW_TILES:
+        shape = WINDOW_LEVELS[key[0]]
+        side = flf.side_of(shape)
+        blobs[key] = flf.blob_of(shape, [bc3.encode(pixels(key, index, side)) for index in range(shape["passes"])])
+    flf.write(folder, WINDOW_LEVELS, blobs)
+
+
 if __name__ == "__main__":
     folder = sys.argv[1]
     os.makedirs(folder, exist_ok=True)
+    if len(sys.argv) > 2 and sys.argv[2] == "window":
+        window_sample(folder)
+        sys.exit(0)
     limit = int(sys.argv[2]) if len(sys.argv) > 2 else flf.PART_LIMIT
     with open(os.path.join(folder, "expected.json"), "w") as handle:
         json.dump(sample(folder, limit), handle)

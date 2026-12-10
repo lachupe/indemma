@@ -2,7 +2,8 @@
 # Lands the current worktree's branch on main: the landing protocol (docs/manual/landing.md) done by one script, compatible
 # with sessions that still land by hand, since both use the same lock, `.git/landing-lock` with its `owner` file.
 #
-#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--bake] [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
+#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--bake [--bake-resume=DIR [--bake-from=TAG]] [--bake-record=FILE]]
+#                 [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
 #                 [--mmapper=BRANCH] [--wait=MIN] [--queue-wait=MIN] [--after-package=MIN] [--dry-run | --show-tests] [--allow-stale-tools]
 #   tools/land.sh --sha=SHA --name=NAME --session=... [the options above]     (from the shared checkout; FIX.789)
 #     waits first in the queue with NO worktree, checks the disk floor (DISK_FLOOR_GB), then makes <main>-NAME-landing on
@@ -15,7 +16,9 @@
 # only text (*.md, docs/, symlinks) needs none. Both modes wait in the landing queue and need a ready worktree.
 # THE BAKE: after the merge, bake/needs.py decides. A fresh data/world lands with the gate alone (minutes); one that needs a bake
 # needs `--bake`, which runs the release bake and one commit of its outputs before the gate (else exit 5). The props layer is baked
-# before the bake's decision when stale (it is an input of the Godot steps).
+# before the bake's decision when stale (it is an input of the Godot steps). `--bake-resume=DIR` continues the failed release bake kept
+# in DIR (bake/release.sh --resume, `--bake-from=TAG` its --from) instead of a fresh one; `--bake-record=FILE` is release.sh's
+# --kept-record: a failed bake writes its kept folder there (land_package.sh's record).
 # WHILE A PACKAGE IS LIVE ONLY TEXT TAKES THE LANDING QUEUE (R2 of Fable's exits3 review, 2026-12-04; the starvation of 11-15,
 # 11-16, 11-29 and 12-04: a single gated landing held the queue while its tests crawled behind every worktree's gate, and the
 # package's own land.sh waited 49 min behind three of them). A landing that is not the package's own (tools/godot_slot.sh
@@ -81,7 +84,7 @@ cd "$(dirname "$0")/.."
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
-changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 allow_stale=0
+changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 allow_stale=0 bake_resume="" bake_from="" bake_record=""
 land_sha="" land_name="" passed=() checkout_behind="" after_package_min=""
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
@@ -98,6 +101,9 @@ for argument in "$@"; do
     --all-fast) allfast=1 ;;
     --gate) gate=1 ;;
     --bake) bake=1 ;;
+    --bake-resume=*) bake_resume="$(realpath -m "${argument#--bake-resume=}")" ;;
+    --bake-from=*) bake_from="${argument#--bake-from=}" ;;
+    --bake-record=*) bake_record="$(realpath -m "${argument#--bake-record=}")" ;;
     --show-tests) show=1 ;;
     --wait=*) wait_min="${argument#--wait=}" ;;
     --queue-wait=*) queue_wait_min="${argument#--queue-wait=}" ;;
@@ -109,12 +115,14 @@ for argument in "$@"; do
     --mmapper=*) mmapper_flag="${argument#--mmapper=}" ;;
     --cleanup|--remove-worktree) cleanup=1 ;;
     # A value option written with a space (`--sha d8380d815`; FIX.856, land-847c) is named as such, not as "unknown".
-    --sha|--name|--session|--tests|--wait|--queue-wait|--after-package|--changelog|--changelog-file|--mmapper)
+    --sha|--name|--session|--tests|--wait|--queue-wait|--after-package|--changelog|--changelog-file|--mmapper|--bake-resume|--bake-from|--bake-record)
       echo "land.sh: $argument takes its value as $argument=VALUE (one word; quote the whole: \"$argument=two words\")" >&2; exit 5 ;;
     *) echo "land.sh: unknown argument $argument" >&2; exit 5 ;;
   esac
 done
 [[ -n "$session" ]] || { echo "land.sh: --session=\"<your session's name>\" is required" >&2; exit 5; }
+[[ -z "$bake_resume$bake_from$bake_record" ]] || (( bake )) || { echo "land.sh: --bake-resume, --bake-from and --bake-record go with --bake" >&2; exit 5; }
+[[ -z "$bake_from" || -n "$bake_resume" ]] || { echo "land.sh: --bake-from=TAG goes with --bake-resume=DIR" >&2; exit 5; }
 [[ -z "$changelog_file" || -f "$changelog_file" ]] || { echo "land.sh: --changelog-file=$changelog_file: no such file" >&2; exit 5; }
 [[ -z "$changelog_file" ]] || changelog_file="$(realpath "$changelog_file")"
 if (( full + notests + allfast + gate > 1 || (${#tests} > 0 && full + notests > 0) )); then
@@ -591,18 +599,17 @@ for round in 1 2 3; do
     elif (( ! bake )); then
       note "this landing needs a bake: ${stale%%$'\n'*}; run it again with --bake (nothing pushed)" >&2; exit 5
     else
-      # The gate first, once (the user, 2026-11-08: a test that can fail before the bake runs before it, and not again after):
-      # a red branch costs the gate's minutes, not a bake. The bake's own verify checks the world it makes.
       GATE_PHASE=before run_tests "$base" || { note "tests failed ($result) before the bake; nothing baked, nothing pushed" >&2; exit 1; }
       gated_before_bake=1
-      # Only landings push a world now, so a pushed world that is not main's is a failed package's: replaced (--take-mine).
-      # Only the world pack: the other packs are pushed by their branches; pushing them all re-sent main's older ground
-      # pack over a newer one a branch had pushed (m1115at, 2026-11-16).
       push_args="--take-mine --only=world"
-      note "a bake is needed (${stale%%$'\n'*}): bake/release.sh --run --no-found"
+      release_args=(--run --no-found ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_record:+"--kept-record=$bake_record"})
+      note "a bake is needed (${stale%%$'\n'*}): bake/release.sh ${release_args[*]}"
       source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
       disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
-      RELEASE_PUSH_ARGS="$push_args" bake/release.sh --run --no-found 9>&- || { note "the release bake failed (its verify, above); nothing pushed" >&2; exit 1; }
+      RELEASE_PUSH_ARGS="$push_args" bake/release.sh "${release_args[@]}" 9>&-; baked=$?
+      if (( baked == 4 )); then note "the resume of the kept bake $bake_resume was refused (above: the step to start from); run again with --bake-from=TAG; nothing pushed" >&2; exit 1; fi
+      (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }
+      bake_resume="" bake_from=""
       made_by="Release bake for the landing of $branch (world, store push)"
       mapfile -t baked < <(python3 -m bake.bake_inputs commits | tr ' ' '\n')
       for f in "${baked[@]}" data/store.json; do [[ -e "$f" ]] && git add -- "$f"; done
@@ -720,9 +727,9 @@ for round in 1 2 3; do
     git fetch -q "$remote" main 2>/dev/null
     if git merge-base --is-ancestor HEAD FETCH_HEAD 2>/dev/null; then
       worktree="$PWD"; cd "$main_checkout" \
-        && git worktree remove "$worktree" && git branch -D "$branch" > /dev/null \
+        && python3 -B "$worktree/tools/worktree_remove.py" "$worktree" && git branch -D "$branch" > /dev/null \
         && note "worktree $worktree and branch $branch removed (the branch is on main)" \
-        || note "the worktree or branch could not be removed; left as it is" >&2
+        || note "cleanup did not finish for worktree $worktree and branch $branch" >&2
     else
       note "the branch is not on main; the worktree is left" >&2
     fi

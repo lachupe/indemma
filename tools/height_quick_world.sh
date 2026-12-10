@@ -54,7 +54,7 @@ echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
 # reads no heights.json: the unlifted layout), and the edge table.
 logs=(reading_facts people bake_facts edges)
 number=0
-while IFS=$'\t' read -r title line; do
+while IFS=$'\t' read -r _tag title line; do
   eval "words=($line)"
   "${words[@]}" > "$work/${logs[$number]}.log" 2>&1 \
     || { echo "height_quick_world: FAILED: $title ($work/${logs[$number]}.log)" >&2; exit 1; }

@@ -144,14 +144,15 @@ func walk(map: MapCatalogue) -> void:
 	link.use_map(map)
 	check(transport.sync_state == "writing", "the link gives the built-in core the map: %s" % transport.sync_state)
 	link.open()
-	check(transport.core != null, "the core is made: %s" % link.last_error)
+	transport.flush()
+	check(transport.has_core(), "the core is made: %s" % link.last_error)
 	if not await await_until(func() -> bool:
-			link.process_frame_work(0.0)
+			transport.flush()
 			return transport.sync_state != "writing", 10.0, "the sync map's write"):
 		return
 	check(transport.sync_state == "loaded", "and loads it: %s" % transport.sync_state)
 	transport.feed_from_mud(Bytes.will_gmcp())
-	transport.pump()
+	transport.flush()
 	var match := MapMatch.new()
 
 	var first: Dictionary = shown("none", "East Road", "The road runs east between low hedges.", "road", ["e", "w"])
@@ -188,7 +189,7 @@ func shown(dir: String, name: String, desc: String, environment: String, exits: 
 	out.append_array(Bytes.gmcp("Room.Info " + JSON.stringify(info)))
 	out.append_array(Bytes.prompt())
 	(link_transport() as CoreTransport).feed_from_mud(out)
-	(link_transport() as CoreTransport).pump()
+	(link_transport() as CoreTransport).flush()
 	check(not positions.is_empty(), "the display brought a Map.Position")
 	return positions.back() if not positions.is_empty() else {}
 

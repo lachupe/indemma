@@ -61,14 +61,19 @@ const DECK_WIDTH: float = 7.0
 static func arrow_only(anchor: Dictionary) -> bool:
 	return str(anchor.get("facing_way", "")) == "arrow"
 
-static func reach_of(anchor: Dictionary, direction: String) -> float:
-	var whole: float = maxf(float(anchor["reach"]), 0.3) if anchor.has("reach") else reach(direction)
-	return maxf(whole - float(anchor.get(FLOOR_RISE, 0.0)), 0.3)
+static func reach_of(anchor: Dictionary, _direction: String) -> float:
+	return float(anchor[REACH])
+
+static func foot_of(anchor: Dictionary) -> float:
+	return point(anchor).y + float(anchor.get(FLOOR_RISE, 0.0))
 
 static func top_of(anchor: Dictionary, direction: String) -> float:
-	return float(anchor.get(FLOOR_RISE, 0.0)) + reach_of(anchor, direction)
+	return foot_of(anchor) + (reach_of(anchor, direction) if direction == "up" else -reach_of(anchor, direction))
 
 const FLOOR_RISE: String = "floor_rise"
+const REACH: String = "reach"
+const FOOT_BY: String = "foot_by"
+const FOOT_LAND: String = "land"
 
 static func climb_facing(anchor: Dictionary, direction: String) -> Vector3:
 	if not anchor.has("ground_route"):

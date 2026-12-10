@@ -16,7 +16,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			return
 		if not BakedRooms.word(catalogue, room.id, "water_under").is_empty():
 			return
-		if catalogue.layout.ground != null and catalogue.layout.ground.land_under_deck(room.id):
+		if FrameLandFile.land_under_deck(catalogue.layout, room.id):
 			return
 		var water: bool = BakedRooms.flag(catalogue, room.id, "over_water") or not room.deck_front.is_empty()
 		var level: float = catalogue.layout.deck_water(room.id)
@@ -544,7 +544,7 @@ static func bank_profile(catalogue: MapCatalogue, id: String, cells: PackedColor
 		var relief: PackedFloat32Array = catalogue.layout.ground.relief(other)
 		var outward: Vector2 = [Vector2(-1.0, 0.0), Vector2(0.0, -1.0), Vector2(1.0, 0.0), Vector2(0.0, 1.0)][(side + 2) % 4]
 		var along: Vector2 = Vector2(0.0, 1.0) if side % 2 == 0 else Vector2(1.0, 0.0)
-		if relief.is_empty() and GroundHeight.room_on_grid(layout, other):
+		if GroundHeight.room_on_grid(layout, other):
 			var grid: PackedFloat32Array = catalogue.layout.ground.edge(other)
 			if grid.size() == ReliefMaths.GRID_SIZE:
 				for k: int in range(3):

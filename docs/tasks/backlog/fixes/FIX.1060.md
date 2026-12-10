@@ -1,5 +1,5 @@
 ---
-id: "FIX.p-mobile-the-land-s-near-bake-passes-land"
+id: "FIX.1060"
 kind: "fix"
 status: "open"
 priority: "P3"
@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# FIX.p-mobile-the-land-s-near-bake-passes-land — Mobile: the land's near bake passes land up to 4 off a byte and alpha 2-bit (A2B10G10R10 3D buffer)
+# FIX.1060 — Mobile: the land's near bake passes land up to 4 off a byte and alpha 2-bit (A2B10G10R10 3D buffer)
 ## Goal and scope
 
 On the Mobile renderer LandBake draws its passes into Godot's Mobile 3D colour buffer, A2B10G10R10_UNORM with a

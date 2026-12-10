@@ -16,6 +16,8 @@ var _input_frame: int = -1
 var _arrived_at: int = -1
 var _backlog: bool = false
 var _delivering: int = 0
+var _drained_at: int = -1
+var gap_worst_usec: int = 0
 
 static func of_frame() -> DelayMeter:
 	var budget: FrameBudget = FrameBudget.shared()
@@ -26,10 +28,15 @@ static func note_sent() -> void:
 	if meter != null:
 		meter.sent(Time.get_ticks_usec(), Engine.get_process_frames())
 
-static func note_read() -> void:
+static func note_read(at_usec: int) -> void:
 	var meter: DelayMeter = of_frame()
 	if meter != null:
-		meter.arrived(Time.get_ticks_usec())
+		meter.arrived(at_usec)
+
+static func note_drain() -> void:
+	var meter: DelayMeter = of_frame()
+	if meter != null:
+		meter.drained(Time.get_ticks_usec())
 
 static func note_package_begins() -> void:
 	var meter: DelayMeter = of_frame()
@@ -67,6 +74,11 @@ func arrived(now_usec: int) -> void:
 func delivering(on: bool) -> void:
 	_delivering = _delivering + 1 if on else maxi(0, _delivering - 1)
 
+func drained(now_usec: int) -> void:
+	if _drained_at >= 0:
+		gap_worst_usec = maxi(gap_worst_usec, now_usec - _drained_at)
+	_drained_at = now_usec
+
 func waits() -> void:
 	_backlog = true
 
@@ -99,6 +111,7 @@ func clear() -> void:
 		_samples[path] = PackedInt64Array()
 		_next[path] = 0
 	late = 0
+	gap_worst_usec = 0
 	_input_at = -1
 	unseen()
 
@@ -121,6 +134,7 @@ func summary() -> Dictionary:
 		line[path + "_p95_ms"] = ms_at(path, 0.95)
 		line[path + "_worst_ms"] = ms_at(path, 1.0)
 	line["send_late"] = late
+	line["heartbeat_gap_worst_ms"] = gap_worst_usec / 1000.0
 	return line
 
 func warning() -> String:

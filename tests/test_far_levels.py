@@ -34,6 +34,13 @@ def includes(path):
     return found
 
 
+def json_tiles(command):
+    import json
+    jobs = next(part.split("=", 1)[1] for part in command if part.startswith("--jobs="))
+    with open(os.path.join(jobs, "jobs.json")) as handle:
+        return len(json.load(handle)["tiles"])
+
+
 class Drawer:
     def __init__(self, most=None):
         self.calls = []
@@ -195,6 +202,27 @@ class FarLevels(unittest.TestCase):
             for key, blob in blobs.items():
                 self.assertEqual(len(flf.passes_of(SMALL[key[0]], blob)), SMALL[key[0]]["passes"])
 
+    def test_the_harness_runs_on_the_table_method_with_time_for_every_tile(self):
+        first = self.build(self.window, Drawer())
+        edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)
+        edited.base[30, 40] = edited.base[30, 40] ^ 1
+        seen = []
+        allows, call = fl.machine_allows, fl.subprocess.call
+        fl.machine_allows = lambda: True
+        fl.subprocess.call = lambda command, cwd=None, env=None: seen.append((command, env, json_tiles(command))) or 7
+        try:
+            with self.assertRaises(RuntimeError):
+                self.build(edited, fl.godot_draw(self.tmp.name, {}))
+        finally:
+            fl.machine_allows, fl.subprocess.call = allows, call
+        self.assertTrue(first)
+        self.assertEqual(len(seen), 1)
+        command, env, todo = seen[0]
+        self.assertIn("--method=" + land_table.FAR_METHOD, command)
+        self.assertGreater(todo, 0)
+        self.assertGreaterEqual(int(env["GODOT_SLOT_TIMEOUT"]), fl.harness_seconds(todo))
+        self.assertIn("--timeout=%d" % fl.harness_seconds(todo), command)
+
     def test_a_machine_without_far_tiles_replays_and_fails_only_on_a_tile_to_draw(self):
         first = self.build(self.window, Drawer())
         allows = fl.machine_allows
@@ -260,6 +288,20 @@ class Rules(unittest.TestCase):
 
     def test_the_far_step_reads_no_file_beyond_the_cleared_table(self):
         self.assertEqual(sorted(set(fl.FILE_READS) - self.CLEARED), [], "a far step file read is a ratchet: move the input to pieces")
+
+    def test_the_undrawn_files_are_handed_when_present_and_never_keyed(self):
+        self.assertEqual(sorted(set(fl.LOADED_UNDRAWN) & set(fl.FILE_READS)), [])
+        handed = fl.Handed.__new__(fl.Handed)
+        for name in fl.LOADED_UNDRAWN:
+            with self.assertRaises(KeyError):
+                handed.named(name)
+        with tempfile.TemporaryDirectory() as release, tempfile.TemporaryDirectory() as jobs:
+            open(os.path.join(release, "land_cells.bin"), "wb").close()
+            fl.link_handed(release, jobs)
+            linked = set(os.listdir(jobs))
+            self.assertIn("land_cells.bin", linked)
+            self.assertNotIn("cuts.bin", linked)
+            self.assertTrue(set(fl.FILE_READS) <= linked)
 
     def test_a_file_outside_the_table_is_refused(self):
         handed = fl.Handed.__new__(fl.Handed)

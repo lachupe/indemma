@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""A failed release bake kept and resumed at its failed step (the user, 2026-12-09: "Every step is SINGLE, every step is RESUMABLE").
+
+bake/release.sh --run calls it: a failed run's work folder (its inputs/, world/, runs/ and step logs) leaves the release-bake.* sweep for
+bake_failed()/<when>-<label>/ with failed.json beside it; `release.sh --run --resume=DIR [--from=TAG]` continues there. The steps
+are bake/recipe.py RELEASE_STEPS (tag: the code its command runs); failed.json holds the sha256 of every file of every step's code
+and of the inputs (data/ but data/world, and the map), so a resume whose earlier steps' code or inputs changed is refused, naming the
+earliest step it must start from. File level: a changed file refuses every step whose code holds it (PERF.91 makes it exact).
+Runs as `python3 -m bake.release_resume VERB` from the project (bake/release.sh).
+
+    keep   --work DIR --tag T --title S --done "T ..." --map MAP --label L --left-out "T ..." [--record FILE] -- ARGV...
+           the failed run kept (moved out of the scratch unless it is a kept run already) and failed.json written; prints the folder
+    check  --work DIR [--from T] --map MAP --left-out "T ..."
+           exit 0 and two lines (the tag to start from, the folder the run began in) when every step before it ran with today's
+           code and inputs; exit 4 and the step to start from otherwise
+    sweep  [--except DIR]
+           kept runs older than KEEP_DAYS, and all but the newest KEEP_RUNS, removed
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+from bake import recipe
+from bake.shared import manifest, paths
+
+FAILED = "failed.json"
+WORLD = os.path.join("data", "world")
+KEEP_DAYS = 3
+KEEP_RUNS = 3
+REFUSED = 4
+
+
+def bake_failed(name=""):
+    """Where a failed release bake's work folder is kept for its resume: <scratch>/bake-failed[/<name>], out of the release-bake.* folders
+    release.sh sweeps and inside paths.scratch(), so the bake's reads treat a resumed folder as the run's own (bake/reads.py) and keeping
+    it is a rename."""
+    base = os.path.join(paths.scratch(), "bake-failed")
+    os.makedirs(base, exist_ok=True)
+    return os.path.join(base, name) if name else base
+
+
+def _file_sha(path):
+    if not os.path.isfile(path):
+        return "missing"
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def code_sums():
+    """{tag: {file: sha256}} of every step of recipe.RELEASE_STEPS: its Python entries' import graph, its Godot scripts' reach (with those of
+    its manifest.STEP_CODE rows), its files."""
+    out = {}
+    for tag, code in recipe.RELEASE_STEPS.items():
+        rows = [manifest.step_row(name) for name in code.rows]
+        python = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
+        godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
+        sums = manifest.python_file_sums(*python, stop=manifest.STOP) if python else {}
+        if godot:
+            sums.update(manifest.godot_file_sums(godot))
+        for rel in code.files:
+            sums[rel] = _file_sha(os.path.join(manifest.PROJECT, rel))
+        out[tag] = sums
+    return out
+
+
+def _tree(folder, name):
+    out = {}
+    for base, dirs, files in os.walk(folder):
+        dirs.sort()
+        for file in sorted(files):
+            full = os.path.join(base, file)
+            out[name(full)] = _file_sha(full)
+    return out
+
+
+def input_sums(map_path):
+    """{file: sha256} of the bake's inputs: data/ but data/world (the release's own outputs), and the map when it is not under data/."""
+    project = manifest.PROJECT
+    world = os.path.join(project, WORLD)
+    out = {}
+    for base, dirs, files in os.walk(os.path.join(project, "data")):
+        dirs[:] = sorted(d for d in dirs if os.path.join(base, d) != world)
+        for file in sorted(files):
+            full = os.path.join(base, file)
+            out[os.path.relpath(full, project)] = _file_sha(full)
+    held = os.path.realpath(map_path)
+    if not held.startswith(os.path.realpath(os.path.join(project, "data")) + os.sep):
+        if os.path.isdir(held):
+            out.update(_tree(held, lambda full: "map:" + os.path.relpath(full, held)))
+        else:
+            out["map:" + os.path.basename(held)] = _file_sha(held)
+    return out
+
+
+def _commit():
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=manifest.PROJECT, capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def _kept(work):
+    return os.path.realpath(work).startswith(os.path.realpath(bake_failed()) + os.sep)
+
+
+def _record(work):
+    with open(os.path.join(work, FAILED)) as handle:
+        return json.load(handle)
+
+
+def _words(text):
+    return (text or "").split()
+
+
+def keep(work, tag, title, done, map_path, label, left_out, argv, record=None):
+    """Keep the failed run `work` for its resume and write its failed.json; the kept folder. Everything failed.json holds is worked out
+    before the folder moves."""
+    kept = _kept(work)
+    began_in = _record(work).get("began_in", os.path.realpath(work)) if kept else os.path.realpath(work)
+    try:
+        code, code_error = code_sums(), ""
+    except (SyntaxError, ValueError, OSError) as error:
+        code, code_error = {}, "%s: %s" % (type(error).__name__, error)
+    failed = {"tag": tag, "title": title, "when": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": _commit(), "argv": argv,
+              "done": done, "left_out": left_out, "map": os.path.realpath(map_path), "began_in": began_in,
+              "code": code, "code_error": code_error, "inputs": input_sums(map_path)}
+    if kept:
+        dest = os.path.realpath(work)
+    else:
+        name = "%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), label)
+        dest = bake_failed(name)
+        count = 1
+        while os.path.exists(dest):
+            count += 1
+            dest = bake_failed("%s-%d" % (name, count))
+        shutil.move(work, dest)
+    paths.write_json(os.path.join(dest, FAILED), failed, sort_keys=True)
+    if record:
+        with open(record, "w") as handle:
+            handle.write(dest + "\n")
+    return dest
+
+
+def check(work, start, map_path, left_out):
+    """(start tag, None) when a resume of `work` from `start` (default: its failed step) is safe, else (the step to start from, why)."""
+    failed = _record(work)
+    order = list(recipe.RELEASE_STEPS)
+    tag = failed.get("tag") or ""
+    start = start or tag or order[0]
+    if start not in order:
+        return order[0], "no step %s (the steps: %s)" % (start, " ".join(order))
+    if tag in order and order.index(start) > order.index(tag):
+        return tag, "--from=%s is after the failed step %s" % (start, tag)
+    while start in left_out and order.index(start) + 1 < len(order):
+        start = order[order.index(start) + 1]
+    if sorted(left_out) != sorted(failed.get("left_out", [])):
+        return order[0], "the failed run left out %s, this one %s: resume with the same options" % (
+            " ".join(failed.get("left_out", [])) or "nothing", " ".join(left_out) or "nothing")
+    before = [t for t in order[:order.index(start)] if t not in left_out]
+    if not before:
+        return start, None
+    missing = [t for t in before if t not in failed.get("done", [])]
+    if missing:
+        return missing[0], "step %s did not finish in the failed run" % missing[0]
+    if failed.get("code_error") or not failed.get("code"):
+        return before[0], "the failed run's code was not recorded (%s)" % (failed.get("code_error") or "no code sums")
+    held_inputs, now_inputs = failed.get("inputs", {}), input_sums(map_path)
+    moved = sorted(f for f in set(held_inputs) | set(now_inputs) if held_inputs.get(f) != now_inputs.get(f))
+    if moved:
+        return before[0], "an input changed: %s" % ", ".join(moved[:5]) + (" and %d more" % (len(moved) - 5) if len(moved) > 5 else "")
+    now = code_sums()
+    for step in before:
+        held, sums = failed["code"].get(step, {}), now.get(step, {})
+        changed = sorted(f for f in set(held) | set(sums) if held.get(f) != sums.get(f))
+        if changed:
+            return step, "%s changed" % ", ".join(changed[:5]) + (" and %d more" % (len(changed) - 5) if len(changed) > 5 else "")
+    return start, None
+
+
+def sweep(keep_except=None):
+    """Remove the kept runs older than KEEP_DAYS and all but the newest KEEP_RUNS (never `keep_except`); the removed folders."""
+    root = bake_failed()
+    spared = os.path.realpath(keep_except) if keep_except else ""
+    runs = []
+    for name in os.listdir(root):
+        folder = os.path.join(root, name)
+        if os.path.isdir(folder) and not os.path.islink(folder) and os.path.realpath(folder) != spared:
+            runs.append((os.path.getmtime(folder), folder))
+    runs.sort(reverse=True)
+    removed = []
+    for at, (when, folder) in enumerate(runs):
+        if at >= KEEP_RUNS or time.time() - when > KEEP_DAYS * 86400:
+            shutil.rmtree(folder, ignore_errors=True)
+            removed.append(folder)
+    return removed
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    rest = []
+    if "--" in argv:
+        at = argv.index("--")
+        argv, rest = argv[:at], argv[at + 1:]
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = parser.add_subparsers(dest="what", required=True)
+    one = sub.add_parser("keep")
+    for name in ("work", "tag", "title", "done", "map", "label", "left-out", "record"):
+        one.add_argument("--" + name, default="")
+    two = sub.add_parser("check")
+    for name in ("work", "from", "map", "left-out"):
+        two.add_argument("--" + name, default="")
+    three = sub.add_parser("sweep")
+    three.add_argument("--except", dest="spared", default="")
+    a = parser.parse_args(argv)
+    if a.what == "keep":
+        print(keep(a.work, a.tag, a.title, _words(a.done), a.map, a.label, _words(a.left_out), rest, a.record or None))
+        return 0
+    if a.what == "check":
+        if not os.path.isfile(os.path.join(a.work, FAILED)):
+            print("release resume: %s holds no %s (a failed run kept by bake/release.sh)" % (a.work, FAILED), file=sys.stderr)
+            return REFUSED
+        start, why = check(a.work, getattr(a, "from"), a.map, _words(a.left_out))
+        if why:
+            print("release resume refused: start from %s: %s" % (start, why), file=sys.stderr)
+            return REFUSED
+        print(start)
+        print(_record(a.work).get("began_in", ""))
+        return 0
+    for folder in sweep(a.spared or None):
+        print("release.sh: removed the kept failed run %s (older than %d days or past the newest %d)" % (folder, KEEP_DAYS, KEEP_RUNS))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

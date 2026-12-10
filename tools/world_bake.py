@@ -407,6 +407,8 @@ def manifest_arguments(args):
 
 def run_stages(ctx, stages, run):
     """The stages in order; with a snapshot run, each stage's snapshot after it (bake/shared/snapshots.py)."""
+    if run is not None:
+        log(f"  snapshot run: {run.path}")
     snapshots.ACTIVE = run
     try:
         for stage in stages:
@@ -417,7 +419,7 @@ def run_stages(ctx, stages, run):
             if run is not None:
                 name = snapshots.stage_name(stage)
                 summary = run.stage(ctx, name, time.monotonic() - began)
-                log("  snapshot %s: %s (%.0fs)" % (name, run.path, summary["snapshot_seconds"]))
+                log("  snapshot %s (%.0fs)" % (name, summary["snapshot_seconds"]))
     finally:
         snapshots.ACTIVE = None
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):

@@ -31,6 +31,7 @@ var _levels: Array[Level] = []
 var _parts: Array[FileAccess] = []
 var _where: Dictionary[Vector3i, PackedInt64Array] = {}
 var _lock := Mutex.new()
+var decode: bool = false
 
 static func exists(folder: String) -> bool:
 	return FileAccess.file_exists(folder.path_join(PART_NAME % 0))
@@ -109,6 +110,16 @@ func tiles_of(level: int) -> Array[Vector2i]:
 
 func has(level: int, at: Vector2i) -> bool:
 	return _where.has(Vector3i(level, at.x, at.y))
+
+func has_at(at: Vector2i, level: int) -> bool:
+	return has(level, at)
+
+func tile_at(at: Vector2i, level: int) -> Array[Image]:
+	var images: Array[Image] = tile(level, at)
+	if decode:
+		for image: Image in images:
+			image.decompress()
+	return images
 
 func tile(level: int, at: Vector2i) -> Array[Image]:
 	var images: Array[Image] = []

@@ -162,12 +162,12 @@ esac
 logs="$out/logs"
 cmd_land=(bake/release.sh --run "--out=$out" "--map=$map" --no-verify)
 cmd_people=() cmd_layout=() cmd_edges=()
-while IFS=$'\t' read -r title line; do
+while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
-  case "$title" in
-    people*) cmd_people=("${words[@]}") ;;
-    "rooms layout"*) cmd_layout=("${words[@]}") ;;
-    edges*) cmd_edges=("${words[@]}") ;;
+  case "$tag" in
+    2p) cmd_people=("${words[@]}") ;;
+    3l) cmd_layout=("${words[@]}") ;;
+    3) cmd_edges=("${words[@]}") ;;
   esac
 done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$out/inputs")
 cmd_side_bank=(python3 -m bake.edge_land.side_banks "--map=$map" "--land=$root/data/world" --stage=world)
