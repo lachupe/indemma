@@ -105,7 +105,7 @@ func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var overlay := MapOverlay.new()
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0)
+	BakedFixture.land(layout, func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0)
 	var baking: MapOverlay = BakedFixture.baking(overlay)
 	PathRules.find_all(layout, map, baking, surface())
 	var x: PathRecord = layout.path_of("100", "east")

@@ -36,3 +36,23 @@ def write_land(folder, box, heights=None, water=None, banks=None):
     with open(os.path.join(folder, "world.json"), "w") as handle:
         json.dump(meta, handle)
     return folder
+
+
+def fixture(argv):
+    """`cells.json` {"box": [west, east, south, north], "rows": [[height of each cell, west to east], north to south], "sea": [[x, y]]} as
+    a land folder `folder` with its land_cells.bin (bake/land_cells_step.py): a smoke's sampled land given the game's cell facts."""
+    from bake import land_cells_step
+    source, folder = argv
+    with open(source) as handle:
+        given = json.load(handle)
+    west, east, south, north = given["box"]
+    heights = {(west + i, north - j): float(h) for j, row in enumerate(given["rows"]) for i, h in enumerate(row)}
+    write_land(folder, (west, east, south, north), heights=heights, water={(int(x), int(y)): 255 for x, y in given.get("sea", [])})
+    spec = land_cells_step.run(folder, say=lambda *_: None)
+    path = os.path.join(folder, "world.json")
+    with open(path) as handle:
+        meta = json.load(handle)
+    meta["land_cells"] = spec
+    with open(path, "w") as handle:
+        json.dump(meta, handle)
+    return 0

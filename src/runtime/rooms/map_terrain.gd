@@ -727,7 +727,7 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 		return FrameLandFile.sea_room(layout, id) if FrameLandFile.has(catalogue, layout.frame_of(id)) else BakedRooms.flag(catalogue, id, "open_water")
 	if (sky if not sky.is_empty() else BakedRooms.sky(catalogue, id)) != BakedRooms.OPEN:
 		return false
-	if LandClasses.is_sea(LandRead.land_kind(layout, layout.cell_of(id))) \
+	if LandRead.cell_sea(layout, layout.cell_of(id)) \
 			and BakedRooms.whole(catalogue, id, "sea_words") >= 0:
 		return true
 	if overlay == null:

@@ -54,12 +54,12 @@ static func bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> S
 
 static func land_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bool:
 	if not _asking:
-		return land_land_at(laid, cell)
+		return LandRead.cell_land(laid, cell)
 	return bool(_ask("%s|%s|%d|%d,%d" % [LAND, id, side, cell.x, cell.y], false))
 
 static func sea_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bool:
 	if not _asking:
-		return land_sea_at(laid, cell)
+		return LandRead.cell_sea(laid, cell)
 	return bool(_ask("%s|%s|%d|%d,%d" % [SEA, id, side, cell.x, cell.y], false))
 
 static func face(id: String, side: int, rule: Callable) -> bool:
@@ -165,12 +165,6 @@ static func land_bank(laid: MapLayout, id: String, side: int, neighbours: Array)
 		if theirs != null:
 			return str(theirs)
 	return ""
-
-static func land_land_at(laid: MapLayout, cell: Vector3i) -> bool:
-	return laid.has_land() and laid.ground.at_cell(cell) > 0.5
-
-static func land_sea_at(laid: MapLayout, cell: Vector3i) -> bool:
-	return laid.has_land() and LandClasses.is_sea(LandRead.land_kind(laid, cell))
 
 static func answers_of(question: String) -> Array:
 	if question.begins_with(BANK + "|"):

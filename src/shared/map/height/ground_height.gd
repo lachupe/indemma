@@ -923,7 +923,7 @@ func road_snapshot(id: String) -> Dictionary:
 
 static func open_cell(layout: MapLayout, cell: Vector3i) -> bool:
 	return layout.rooms_at(MapLayout.WORLD, cell).is_empty() and not layout.covered(MapLayout.WORLD, cell) \
-		and is_nan(layout.footprint_level(cell)) and layout.ground.at_cell(cell) > 0.5
+		and is_nan(layout.footprint_level(cell)) and LandRead.cell_land(layout, cell)
 
 func land_side(id: String, side: int) -> int:
 	var sides: Variant = _record(id).get("ls")

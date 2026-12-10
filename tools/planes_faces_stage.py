@@ -696,7 +696,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     levelled = folder.load("heights.json")
     room_planes.write_levels(levelled["rooms"])
     folder.dump("heights.json", levelled)
-    report["contract"] = contract(pf, folder)
+    report["contract"] = contract(pf, folder, keep, say)
     final = measure("contract")
     lap("contract")
     report["side_facts_final"] = {"by_pass": by_pass, "lost": final["rows"]}
@@ -777,12 +777,13 @@ def faced(side_facts):
     return {rid: {letter: str(f.get("way") or "") for letter, f in sorted(by.items())} for rid, by in sorted(side_facts.items()) if by}
 
 
-def contract(pf, world):
+def contract(pf, world, keep=None, say=print):
     """The world's own contract after the tiles (bake/tools/verify.py): every plate's floor is what the land reads at its middle (within
     0.05); the changed files' sha256 and size in world.json (bake.json is the recipe, input only: BAKE.3 step 3). The paint and
     corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint_stage.py, BAKE.3 step 2b): no
     plate goes back to the bake's middle for a paint made before. `world`: a WorldFolder (the stage's, held) or its path."""
     import numpy as np
+    from bake import land_cells_step, tile_keep
     FINE = pf.FINE
     world = as_folder(world)
     meta = world.load("world.json")
@@ -853,8 +854,8 @@ def contract(pf, world):
         data = world.read_bytes(name)
         digest = hashlib.sha256(data).hexdigest()       # the file as stored (verify.verify_fine() reads it so)
         spec["sha256"], spec["bytes"] = digest, len(data)
-    # the sea's mask again (bake/sea.py, FEAT.54): classes.bin's water is the tiles' now
     write_sea_mask(world, meta["classes"])
+    meta["land_cells"] = land_cells_step.run(world, tile_keep.stage_of(keep), say=say)
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
     return {"plates_refloored": refloored, "stepped_refloored": stepped, "plates_of_water": watered,
             "water_rooms_bed_over_their_water": sorted(dry_over, key=lambda row: -row[1])}

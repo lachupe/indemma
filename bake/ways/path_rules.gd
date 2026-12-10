@@ -388,14 +388,9 @@ static func cell_free(ctx: Context, at: Vector2i, storey: int) -> bool:
 				found = false
 				break
 	if found:
-		found = not LandClasses.is_sea(land_class(ctx, cell))
+		found = not (ctx.surface.cell_sea(cell.x, cell.y) if ctx.surface != null else LandRead.cell_sea(ctx.layout, cell))
 	ctx.free[cell] = found
 	return found
-
-static func land_class(ctx: Context, cell: Vector3i) -> Color:
-	if ctx.surface != null:
-		return ctx.surface.class_at(cell.x, cell.y)
-	return LandRead.land_kind(ctx.layout, cell)
 
 static func open_room(ctx: Context, at: Vector2i, storey: int, sides: Array[int], own: Dictionary[String, bool]) -> String:
 	var layout: MapLayout = ctx.layout

@@ -109,7 +109,7 @@ func run() -> void:
 	overlay.data["rooms"]["400"] = {"path_course": {"east": [[401, 0], [401, 1], [402, 1]]}}
 	overlay.data["rooms"]["420"] = {"path_course": {"east": [[421, 0], [421, 1], [422, 1]]}}
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0)
+	BakedFixture.land(layout, func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0)
 	var surface: WorldSurfaceScript = sea_surface()
 	var found: Dictionary[String, PathRecord] = PathRules.find_all(layout, map, overlay, surface)
 	check(layout.paths == found, "find_all() sets the layout's paths")

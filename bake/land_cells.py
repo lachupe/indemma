@@ -1,12 +1,17 @@
 """What a cell of the world is, as the land decided it: sea (the classes' water over the sea's cut) and land (the drawn land above 0.5
-at the cell's middle). The one owner of these two cell facts (FEAT.586): every reader that asks them of a whole cell asks here.
+at the cell's middle). The one owner of these two cell facts (FEAT.586): every reader that asks them of a whole cell reads them here,
+or in the file written from them (land_cells.bin: one byte a cell, bit 0 sea, bit 1 land, rows north to south over world.json's
+`box`, deflated; world.json `land_cells` {file, width, height, sha256}). The game reads only the file.
 
-    LandCells(folder).sea(xs, ys), .land(xs, ys)
+    LandCells(folder).sea(xs, ys), .land(xs, ys), .tiles()          write(folder, box, tiles)
 
 `sea` is the mean of the cell's classes.bin texels, summed in float32 in the texels' order, its blue at or over
 land_codecs.READ_SEA; `land` is shape_checks.sample_drawn_many() at the cell's middle (the land as drawn, on the fine grid and its
 cuts) over 0.5. A cell outside the world's box is neither."""
 from __future__ import annotations
+
+import hashlib
+import zlib
 
 import numpy as np
 
@@ -14,6 +19,9 @@ from bake import land_codecs, shape_checks
 from bake.world_io import as_folder, read_raster
 
 LAND_OVER = 0.5
+SEA, LAND = 1, 2
+TILE = 32
+FILE = "land_cells.bin"
 
 
 class NoLand(ValueError):
@@ -79,3 +87,62 @@ class LandCells:
             return np.zeros(xs.shape, bool)
         drawn = shape_checks.sample_drawn_many(self.fine, self.cuts, self.box, xs.astype(np.float64), ys.astype(np.float64))
         return self.inside(xs, ys) & (drawn > LAND_OVER)
+
+    def raster(self):
+        ys, xs = np.meshgrid(np.arange(self.north, self.south - 1, -1, dtype=np.int64), np.arange(self.west, self.east + 1, dtype=np.int64),
+                             indexing="ij")
+        xs, ys = xs.ravel(), ys.ravel()
+        bits = np.where(self.sea(xs, ys), SEA, 0) | np.where(self.land(xs, ys), LAND, 0)
+        return bits.astype(np.uint8).reshape(self.height, self.width)
+
+    def tiles(self):
+        """{"tx,ty": bytes}: the cells of each TILE x TILE world tile (cells tx*TILE.. east, ty*TILE.. north) the box meets, one byte a
+        cell, rows north to south; a cell outside the box is 0."""
+        bits = self.raster()
+        out = {}
+        for ty in range(self.south // TILE, self.north // TILE + 1):
+            for tx in range(self.west // TILE, self.east // TILE + 1):
+                tile = np.zeros((TILE, TILE), np.uint8)
+                x0, y1 = tx * TILE, ty * TILE + TILE - 1
+                for j in range(TILE):
+                    y = y1 - j
+                    if y < self.south or y > self.north:
+                        continue
+                    a, b = max(x0, self.west), min(x0 + TILE - 1, self.east)
+                    tile[j, a - x0:b - x0 + 1] = bits[self.north - y, a - self.west:b - self.west + 1]
+                out["%d,%d" % (tx, ty)] = tile.tobytes()
+        return out
+
+
+class TilesShort(ValueError):
+    pass
+
+
+def assemble(box, tiles):
+    """The box's cells (rows north to south) from tiles() as their pieces hold them; a tile the box meets that is not held raises."""
+    west, east, south, north = int(box["west"]), int(box["east"]), int(box["south"]), int(box["north"])
+    bits = np.zeros((north - south + 1, east - west + 1), np.uint8)
+    for ty in range(south // TILE, north // TILE + 1):
+        for tx in range(west // TILE, east // TILE + 1):
+            data = tiles.get("%d,%d" % (tx, ty))
+            if data is None or len(data) != TILE * TILE:
+                raise TilesShort("land_cells: tile %d,%d of the box is not held" % (tx, ty))
+            tile = np.frombuffer(data, np.uint8).reshape(TILE, TILE)
+            x0, y1 = tx * TILE, ty * TILE + TILE - 1
+            for j in range(TILE):
+                y = y1 - j
+                if y < south or y > north:
+                    continue
+                a, b = max(x0, west), min(x0 + TILE - 1, east)
+                bits[north - y, a - west:b - west + 1] = tile[j, a - x0:b - x0 + 1]
+    return bits
+
+
+def write(folder, box, tiles):
+    """land_cells.bin in `folder` from `tiles`; returns world.json's `land_cells` spec (the caller writes world.json)."""
+    world = as_folder(folder)
+    bits = assemble(box, tiles)
+    data = zlib.compress(bits.tobytes(), 9)
+    world.write_bytes(FILE, data)
+    return {"file": FILE, "width": int(bits.shape[1]), "height": int(bits.shape[0]), "sha256": hashlib.sha256(data).hexdigest(),
+            "bytes": len(data)}

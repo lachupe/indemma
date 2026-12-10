@@ -137,7 +137,6 @@ class RealGraph(unittest.TestCase):
         "count_bands.py": "the counting checks' bands (data/count_bands.json), read by bake/tools/verify.py and tools/side_closers_census.py: shapes no byte",
         "needles.py": "the word needle's one owner (FEAT.517 tiles): read by bake/tools/ground_census.py and the rule tests, shapes no byte",
         "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",
-        "land_cells.py": "the cell facts' one owner, run by the edges on the land (transform_edge_land.py): keyed by file in manifest.GODOT_CODE['edge_land']",
         "bake_store_driver.py": "the bake's ingest and change log in the store, and the two-bake compare: shapes no byte",
     }
 

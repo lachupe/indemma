@@ -17,7 +17,7 @@ func run() -> void:
 	var land: Callable = func(x: int, _y: int) -> float:
 		sampled[0] += 1
 		return 5.0 + x
-	LayoutLand.set_land(map.layout, land)
+	BakedFixture.land(map.layout, land)
 	sampled[0] = 0
 	var opts := LayoutPipeline.Options.new()
 	opts.use_found = false

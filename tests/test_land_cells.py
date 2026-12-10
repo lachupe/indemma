@@ -16,7 +16,9 @@ sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from land_folder import write_land  # noqa: E402
 from bake import land_codecs  # noqa: E402
 from bake.edge_land import answers  # noqa: E402
+from bake import land_cells, land_cells_step  # noqa: E402
 from bake.land_cells import LandCells, NoLand  # noqa: E402
+from bake.store import Store  # noqa: E402
 
 BOX = (0, 4, -1, 1)
 
@@ -51,6 +53,49 @@ class Cells(unittest.TestCase):
             handle.write('{"box": {"west": 0, "east": 1, "south": 0, "north": 1}}')
         with self.assertRaises(NoLand):
             LandCells(folder)
+
+
+class File(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = write_land(os.path.join(self.tmp.name, "land"), (-40, 3, -2, 33), heights={(-40, 33): 2.0, (3, -2): 1.0, (0, 0): 0.2},
+                                 water={(-40, 33): 255, (1, 1): 255})
+
+    def read(self, spec):
+        import zlib
+        with open(os.path.join(self.folder, spec["file"]), "rb") as handle:
+            bits = np.frombuffer(zlib.decompress(handle.read()), np.uint8).reshape(spec["height"], spec["width"])
+        return bits
+
+    def test_the_file_holds_each_cells_facts_rows_north_to_south(self):
+        cells = LandCells(self.folder)
+        bits = self.read(land_cells_step.run(self.folder, say=lambda *_: None))
+        self.assertEqual(bits.shape, (36, 44))
+        ys, xs = np.meshgrid(np.arange(33, -3, -1), np.arange(-40, 4), indexing="ij")
+        sea, land = cells.sea(xs.ravel(), ys.ravel()), cells.land(xs.ravel(), ys.ravel())
+        self.assertEqual((bits.ravel() & land_cells.SEA != 0).tolist(), sea.tolist())
+        self.assertEqual((bits.ravel() & land_cells.LAND != 0).tolist(), land.tolist())
+        self.assertEqual(bits[0, 0], land_cells.SEA | land_cells.LAND)
+        self.assertEqual(bits[35, 43], land_cells.LAND)
+
+    def test_a_stages_tiles_are_its_own_pieces(self):
+        store = Store(os.path.join(self.tmp.name, "store.sqlite"))
+        self.addCleanup(store.close)
+        first = land_cells_step.run(self.folder, "land", store, say=lambda *_: None)
+        second = land_cells_step.run(self.folder, "world", store, say=lambda *_: None)
+        self.assertEqual(first["sha256"], second["sha256"])
+        keys = store.db.execute("SELECT key FROM piece WHERE kind=?", (land_cells_step.KIND,)).fetchall()
+        stages = {key.split(":", 1)[0] for (key,) in keys}
+        self.assertEqual(stages, {"land", "world"})
+        self.assertEqual(len(keys), 2 * len(LandCells(self.folder).tiles()))
+
+    def test_a_tile_the_box_meets_and_the_pieces_lack_is_refused(self):
+        cells = LandCells(self.folder)
+        tiles = cells.tiles()
+        tiles.pop(sorted(tiles)[0])
+        with self.assertRaises(land_cells.TilesShort):
+            land_cells.write(self.folder, cells.box, tiles)
 
 
 class Answers(unittest.TestCase):
