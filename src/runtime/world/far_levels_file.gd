@@ -93,6 +93,13 @@ func tile_of(level: int, world: Vector2) -> Vector2i:
 	var span: float = _levels[level].span()
 	return Vector2i(floori(world.x / span), floori(world.y / span))
 
+func tiles_of(level: int) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for key: Vector3i in _where:
+		if key.x == level:
+			found.append(Vector2i(key.y, key.z))
+	return found
+
 func has(level: int, at: Vector2i) -> bool:
 	return _where.has(Vector3i(level, at.x, at.y))
 

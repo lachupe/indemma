@@ -7,24 +7,25 @@
 #include "res://src/runtime/world/shaders/mountain_rock.gdshaderinc"
 
 uniform sampler2DArray bake_near_levels : filter_linear, repeat_enable;
-uniform sampler2DArray bake_far_levels : filter_linear, repeat_enable;
 uniform vec4 bake_rect[3];
-uniform int bake_far[3];
 uniform int bake_layer[3];
 uniform int bake_row[3];
 uniform int bake_chunks[3];
-uniform int bake_held[192];
+uniform int bake_held[96];
+uniform sampler2DArray far_levels : filter_linear, repeat_disable;
+uniform vec2 far_first[3];
+uniform int far_held[3];
+uniform int far_ring[3];
+uniform vec4 far_shape[3];
 
-vec4 bake_read(int slot, int pass_index, vec2 xz) {
-	vec3 at = vec3(xz / bake_rect[slot].z, float(bake_layer[slot] + pass_index));
-	if (bake_far[slot] > 0) {
-		return texture(bake_far_levels, at);
-	}
-	return texture(bake_near_levels, at);
-}
+const int FAR_LEVELS = 3;
+const int FAR_PASSES = 3;
 
 float bake_use(int slot, vec2 xz, float pixel) {
 	vec4 rect = bake_rect[slot];
+	if (rect.z <= 0.0) {
+		return 0.0;
+	}
 	vec2 inside = (xz - rect.xy) / rect.z;
 	vec2 edge = min(inside, 1.0 - inside);
 	int chunks = max(bake_chunks[slot], 1);
@@ -33,33 +34,69 @@ float bake_use(int slot, vec2 xz, float pixel) {
 	return smoothstep(0.0, 0.04, min(edge.x, edge.y)) * held * (1.0 - smoothstep(1.5, 3.0, pixel * rect.w / rect.z));
 }
 
-void land_stand_in(vec2 xz, out vec3 colour, out vec3 b, out vec3 cover) {
-	vec2 uv = world_uv(xz);
-	vec4 kind = texture(world_classes, uv);
-	float water = smoothstep(LAND_READ_SEA, LAND_READ_SEA_FULL, kind.b);
-	float mountain = country_on ? smoothstep(0.3, 0.56, texture(world_country, uv).r) : 0.0;
-	colour = srgb_in(grass_color);
-	colour = mix(colour, srgb_in(marsh_color), smoothstep(0.2, 0.6, kind.g));
-	colour = mix(colour, srgb_in(forest_color), smoothstep(0.25, 0.6, kind.r));
-	colour = mix(colour, srgb_in(rock_color), mountain);
-	colour = mix(colour, srgb_in(water_color), water);
-	b = vec3(0.5, 0.5, water);
-	cover = vec3(1.0, 0.0, water);
+vec4 bake_read(int slot, int pass_index, vec2 xz) {
+	return texture(bake_near_levels, vec3(xz / bake_rect[slot].z, float(bake_layer[slot] + pass_index)));
 }
 
-void land_baked(vec2 xz, out vec3 colour, out vec3 bump, out float water, out vec3 cover) {
-	float pixel = length(fwidth(xz));
-	vec3 b;
-	land_stand_in(xz, colour, b, cover);
-	for (int slot = 2; slot >= 0; slot--) {
-		float use = bake_use(slot, xz, slot == 2 ? 0.0 : pixel);
-		colour = mix(colour, bake_read(slot, 0, xz).rgb, use);
-		b = mix(b, bake_read(slot, 1, xz).rgb, use);
-		cover = mix(cover, bake_read(slot, 2, xz).rgb, use);
+float far_use(int level, vec2 field, float pixel, out vec3 at) {
+	vec4 shape = far_shape[level];
+	int ring = far_ring[level];
+	if (ring <= 0) {
+		return 0.0;
 	}
-	vec2 n = b.rg * 2.0 - 1.0;
+	float span = shape.x * shape.y;
+	vec2 tile = floor(field / span);
+	ivec2 rel = ivec2(tile - far_first[level]);
+	if (rel.x < 0 || rel.y < 0 || rel.x >= ring || rel.y >= ring) {
+		return 0.0;
+	}
+	ivec2 slot = ivec2(int(mod(tile.x, float(ring))), int(mod(tile.y, float(ring))));
+	int index = slot.y * ring + slot.x;
+	if (((far_held[level] >> index) & 1) == 0) {
+		return 0.0;
+	}
+	float side = shape.y + 2.0 * shape.z;
+	at = vec3(((field - tile * span) / shape.x + shape.z) / side, shape.w + float(index * FAR_PASSES));
+	vec2 inside = (field - far_first[level] * span) / (span * float(ring));
+	vec2 edge = min(inside, 1.0 - inside);
+	float last = level == FAR_LEVELS - 1 || far_ring[level + 1] <= 0 ? 1.0 : 0.0;
+	return max(last, smoothstep(0.0, 0.04, min(edge.x, edge.y)) * (1.0 - smoothstep(1.5, 3.0, pixel / shape.x)));
+}
+
+void land_baked(vec2 xz, out vec3 colour, out vec3 bump, out float water, out vec3 cover, out float marsh, out float country) {
+	float pixel = length(fwidth(xz));
+	vec4 sums[3] = vec4[3](vec4(0.0), vec4(0.0), vec4(0.0));
+	float left = 1.0;
+	for (int slot = 0; slot < 3 && left > 0.001; slot++) {
+		float use = bake_use(slot, xz, pixel) * left;
+		if (use > 0.0) {
+			for (int p = 0; p < FAR_PASSES; p++) {
+				sums[p] += bake_read(slot, p, xz) * use;
+			}
+			left -= use;
+		}
+	}
+	vec2 field = vec2(xz.x + world_origin.x * 16.0, xz.y - world_origin.y * 16.0);
+	for (int level = 0; level < FAR_LEVELS && left > 0.001; level++) {
+		vec3 at;
+		float use = far_use(level, field, pixel, at) * left;
+		if (use > 0.0) {
+			for (int p = 0; p < FAR_PASSES; p++) {
+				sums[p] += texture(far_levels, vec3(at.xy, at.z + float(p))) * use;
+			}
+			left -= use;
+		}
+	}
+	sums[0] += vec4(srgb_in(water_color), 0.0) * left;
+	sums[1] += vec4(0.5, 0.5, 1.0, 0.0) * left;
+	sums[2] += vec4(1.0, 0.0, 1.0, 0.0) * left;
+	colour = sums[0].rgb;
+	marsh = sums[0].a;
+	country = sums[1].a;
+	vec2 n = sums[1].rg * 2.0 - 1.0;
 	bump = vec3(n.x, sqrt(max(1.0 - dot(n, n), 0.0)), n.y);
-	water = b.b;
+	water = sums[1].b;
+	cover = sums[2].rgb;
 }
 
 #ifdef GROUND_SURFACE
@@ -72,7 +109,7 @@ float bake_texel_at(vec2 xz, float pixel) {
 bool land_near_at(vec2 xz, float pixel, out LandNear n) {
 	int slot = -1;
 	for (int k = 2; k >= 0; k--) {
-		if (bake_far[k] == 0 && bake_use(k, xz, pixel) >= 0.5) {
+		if (bake_use(k, xz, pixel) >= 0.5) {
 			slot = k;
 		}
 	}
@@ -87,7 +124,7 @@ bool land_near_at(vec2 xz, float pixel, out LandNear n) {
 	return true;
 }
 
-vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float share, out vec3 slope) {
+vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float share, float country, out vec3 slope) {
 	vec2 dx = dFdx(xz);
 	vec2 dy = dFdy(xz);
 	float texel = bake_texel_at(xz, length(fwidth(xz)));
@@ -96,8 +133,7 @@ vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float sh
 		slope = vec3(0.0);
 		return vec3(1.0);
 	}
-	float mountain = country_on ? smoothstep(0.3, 0.56, texture(world_country, world_uv(xz)).r) : 0.0;
-	share *= 1.0 - mountain;
+	share *= 1.0 - smoothstep(0.3, 0.56, country);
 	int way_surface = cm.road_surface > 0 ? cm.road_surface : COVER_ROAD_DIRT;
 	int way_condition = cm.road_surface > 0 ? cm.road_condition : COVER_ROAD_WORN;
 	bool way_stones = road_stones_kind(way_surface, way_condition) != ROAD_STONES_NONE;
@@ -160,7 +196,9 @@ void fragment() {
 	vec3 lit_bump;
 	float sea;
 	vec3 baked_cover;
-	land_baked(world_xz, color, lit_bump, sea, baked_cover);
+	float marsh_here;
+	float country;
+	land_baked(world_xz, color, lit_bump, sea, baked_cover, marsh_here, country);
 	float baked_hold = baked_cover.r;
 	vec4 near = texture(noise_map, world_xz / 29.0);
 	vec4 far = texture(noise_map, world_xz / 260.0);
@@ -171,7 +209,6 @@ void fragment() {
 	float drawn_steep = 1.0 - abs(drawn_facing.y) / max(length(drawn_facing), 1e-7);
 	live_face = max(live_face, smoothstep(0.35, 0.6, max(1.0 - normal.y, drawn_steep)));
 	if (mountain_surface_on && (live_face > 0.001 || fwidth(live_face) > 0.0)) {
-		float country = country_on ? texture(world_country, world_uv(world_xz)).r : 0.0;
 		float mountain = smoothstep(0.3, 0.56, country + (near.g - 0.5) * 0.3 + (far.b - 0.5) * 0.24);
 		bool pictured;
 		vec3 rock_normal;
@@ -189,7 +226,6 @@ void fragment() {
 	float river = baked_cover.b;
 	float road_here = baked_cover.g;
 	float road_pool = sea * smoothstep(0.4, 0.8, road_here);
-	float marsh_here = smoothstep(0.2, 0.6, texture(world_classes, world_uv(world_xz + class_wander)).g);
 #ifdef GROUND_SURFACE
 	LandNear marsh_near;
 	if (land_near_at(world_xz, length(fwidth(world_xz)), marsh_near)) {
@@ -203,7 +239,7 @@ void fragment() {
 	float near_share = gs_detail_share(near_away) * (1.0 - max(sea, river));
 	if (near_share > 0.001 || fwidth(near_share) > 0.0) {
 		vec3 near_slope;
-		color *= land_near_detail(world_xz, road_here, near_away, normalize(CAMERA_POSITION_WORLD - world_at), near_share, near_slope);
+		color *= land_near_detail(world_xz, road_here, near_away, normalize(CAMERA_POSITION_WORLD - world_at), near_share, country, near_slope);
 		lit_bump = normalize(lit_bump + near_slope);
 	}
 #endif

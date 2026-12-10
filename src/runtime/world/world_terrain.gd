@@ -1,7 +1,7 @@
 extends Node3D
 
 
-const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
+const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain_sampled.gdshader")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LandPaintScript = preload("res://src/runtime/map/land_paint.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
@@ -53,6 +53,8 @@ var _grid: bool = false
 var _grid_soft: bool = false
 var _water_handed: int = -1
 var land_bake: Node = null
+var far_levels: FarLevelsWindow = null
+var _far_bound: String = ""
 var land_detail: String = ""
 var _ring0_cut: String = ""
 var _ring0_sub: int = RING0_SUB
@@ -169,6 +171,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	water.configure(surface, window.catalogue, origin)
 	FrameBudget.end(&"terrain.bind")
 	var palette: Dictionary = palette_for(window.overlay)
+	open_far_levels()
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("world_classes", surface.classes_texture)
 		each.set_shader_parameter("world_sea_mask", surface.sea_mask_texture)
@@ -1254,17 +1257,31 @@ func set_land_lit(on: bool) -> void:
 	if on == _land_lit:
 		return
 	_land_lit = on
-	if on and _lit_shader == null:
-		_lit_shader = LandBakeScript.variant("LAND_LIT")
-	var full: Shader = _lit_shader if on else SHADER
-	if land_bake != null:
-		land_bake.set_lit(on, full)
-		return
+	var placer: Shader = LandBakeScript.variant("LAND_SAMPLED", on)
 	for each: ShaderMaterial in materials:
-		each.shader = full
+		each.shader = placer
 
 var _land_lit: bool = false
-var _lit_shader: Shader = null
+
+func open_far_levels() -> void:
+	if far_levels != null:
+		far_levels.release()
+	far_levels = FarLevelsWindow.open(str(surface.get("bake_dir")), (surface.get("surface_info") as Dictionary).get("far_levels"))
+	_far_bound = ""
+	if far_levels == null:
+		for each: ShaderMaterial in materials:
+			each.set_shader_parameter("far_ring", PackedInt32Array([0, 0, 0]))
+
+func follow_far_levels(centre: Vector2) -> void:
+	if far_levels == null:
+		return
+	far_levels.follow(centre, Vector2(origin.x, origin.y))
+	var key: String = far_levels.key()
+	if key == _far_bound:
+		return
+	_far_bound = key
+	for each: ShaderMaterial in materials:
+		far_levels.bind(each)
 
 static func lift(point_height: float, character_height: float, distance: float, near: float = RAMP_NEAR, far: float = RAMP_FAR) -> float:
 	var ramp: float = 1.0 if far <= near else smoothstep(near, far, distance)

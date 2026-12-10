@@ -8,22 +8,26 @@ var failed: bool = false
 
 func run() -> void:
 	var units: Array[float] = LandBakeScript.LEVEL_UNITS
-	var previous := PackedInt32Array()
 	for ring: int in range(LandRingsScript.LEVELS):
 		var inner: float = LandRingsScript.inner_half(ring)
 		var slots: PackedInt32Array = LandBakeScript.slots_for(inner)
-		check_eq(slots.size(), LandBakeScript.SLOTS, "ring %d reads %d levels" % [ring, LandBakeScript.SLOTS])
-		var rising: bool = true
-		for slot: int in range(1, slots.size()):
-			rising = rising and slots[slot] == mini(slots[slot - 1] + 1, units.size() - 1)
-		check(rising, "ring %d's levels rise one by one, the coarsest repeated where none is left: %s" % [ring, slots])
-		var first: int = slots[0]
-		var reaches: bool = units[first] * 0.5 > inner or first == units.size() - 1
-		var finest: bool = first == 0 or units[first - 1] * 0.5 <= inner
-		check(reaches and finest, "ring %d's first level is the finest whose square reaches past its hole (%.0f): %s" % [ring, inner, slots])
-		if not previous.is_empty():
-			check(slots.has(previous[previous.size() - 1]), "ring %d reads ring %d's coarsest level where they meet: %s, %s" % [ring, ring - 1, slots, previous])
-		previous = slots
+		check_eq(slots.size(), LandBakeScript.SLOTS, "ring %d names %d slots" % [ring, LandBakeScript.SLOTS])
+		var used: Array[int] = []
+		var tail: bool = true
+		for slot: int in range(slots.size()):
+			if slots[slot] >= 0:
+				tail = tail and used.size() == slot
+				used.append(slots[slot])
+		var rising: bool = tail
+		for k: int in range(1, used.size()):
+			rising = rising and used[k] == used[k - 1] + 1
+		check(rising, "ring %d's near levels rise one by one, the empty slots last: %s" % [ring, slots])
+		if not used.is_empty():
+			check(units[used[0]] * 0.5 > inner and (used[0] == 0 or units[used[0] - 1] * 0.5 <= inner),
+				"ring %d's first level is the finest whose square reaches past its hole (%.0f): %s" % [ring, inner, slots])
+		for index: int in range(units.size()):
+			check(used.has(index) == (units[index] * 0.5 > inner and index < (used[0] if not used.is_empty() else 0) + LandBakeScript.SLOTS),
+				"ring %d reads every near level reaching past its hole, up to %d: %s" % [ring, LandBakeScript.SLOTS, slots])
 	for detail: String in LandBakeScript.DETAIL_TEXELS:
 		var texels: int = LandBakeScript.DETAIL_TEXELS[detail]
 		for index: int in range(units.size()):
@@ -43,11 +47,6 @@ func run() -> void:
 		seen[index] = true
 	check(seen.size() == units.size() and order.size() == units.size(), "every level is baked in turn: %s" % [order])
 	check(order[0] == LandBakeScript.NEAR_LEVELS - 1, "ring 0's coarsest level is baked first: %s" % [order])
-	var far_after: bool = true
-	for k: int in range(order.size()):
-		if order[k] >= LandBakeScript.NEAR_LEVELS:
-			for later: int in range(k + 1, order.size()):
-				far_after = far_after and order[later] >= LandBakeScript.NEAR_LEVELS
-	check(far_after, "the far levels are baked after ring 0's: %s" % [order])
+	check_eq(units.size(), LandBakeScript.NEAR_LEVELS, "LandBake holds the near levels only; the far ones are shipped")
 	print("land_bake_levels_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)

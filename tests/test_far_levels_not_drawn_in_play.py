@@ -1,0 +1,44 @@
+# tier: fast
+import os
+import re
+import unittest
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+SOURCES = (".gd", ".gdshader", ".gdshaderinc")
+FOLDERS = ("src", "tools", "tests")
+PLACER = "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc"
+PRODUCER_MATERIAL_USERS = {"src/runtime/world/land_bake.gd"}
+
+
+def sources():
+    for top in FOLDERS:
+        for folder, _dirs, files in os.walk(os.path.join(ROOT, top)):
+            for name in files:
+                if name.endswith(SOURCES):
+                    path = os.path.join(folder, name)
+                    yield os.path.relpath(path, ROOT).replace(os.sep, "/"), open(path, encoding="utf-8").read()
+
+
+class FarLevelsNotDrawnInPlay(unittest.TestCase):
+    def test_no_far_level_drawn_in_play(self):
+        old = re.compile(r"\b(bake_far_levels|FAR_TEXELS|land_stand_in|draw_from_levels|held_live)\b")
+        self.assertEqual([path for path, text in sources() if old.search(text)], [])
+
+    def test_the_full_land_shader_is_not_a_drawn_program(self):
+        gone = re.compile(r"res://src/runtime/world/(shaders|land_materials)/world_terrain(_lit)?\.(gdshader|tres)\b")
+        self.assertEqual([path for path, text in sources() if gone.search(text)], [])
+        for name in ("world_terrain.gdshader", "world_terrain_lit.gdshader"):
+            self.assertFalse(os.path.exists(os.path.join(ROOT, "src/runtime/world/shaders", name)), name)
+
+    def test_the_producer_is_drawn_by_land_bake_only(self):
+        producer = re.compile(r"world_terrain_bake\.(gdshader|tres)|\"LAND_BAKE\"")
+        found = {path for path, text in sources() if producer.search(text) and path.startswith("src/")}
+        self.assertEqual(found - PRODUCER_MATERIAL_USERS, set())
+
+    def test_the_placer_reads_no_classes_nor_country(self):
+        text = open(os.path.join(ROOT, PLACER), encoding="utf-8").read()
+        self.assertIsNone(re.search(r"\b(world_classes|world_country)\b", text))
+
+
+if __name__ == "__main__":
+    unittest.main()

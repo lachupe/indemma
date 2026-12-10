@@ -24,7 +24,7 @@ instead, so the placer reads them from the release and the full land shader stop
   (level, tile east, tile south, offset, length), then the tiles. Tiles are keyed in absolute world units,
   tile = floor(units / (texel x tile texels)); a tile with no land is absent.
 - A tile is its passes' pixels one after another, each pass BC3 (DXT5) blocks, the whole deflated. Readers:
-  `bake/far_levels_file.py` (the bake) and `FarLevelsFile` (`src/shared/land/far_levels_file.gd`, the game); a rule
+  `bake/far_levels_file.py` (the bake) and `FarLevelsFile` (`src/runtime/world/far_levels_file.gd`, the game); a rule
   test holds them to one synthetic file (`tests/far_levels_file_smoke.gd`, `tests/test_far_levels_file.py`).
 - The encoder is `bake/bc3.py`, integer arithmetic only, so a tile encodes to the same bytes on every machine.
 

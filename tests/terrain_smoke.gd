@@ -1180,7 +1180,7 @@ func check_land_cover() -> void:
 			cover.land_cover(plated), floored])
 	check(ProjectSettings.has_setting("shader_globals/cover_land"), "The land's map is a global shader parameter, cover_land")
 	if not app.world_terrain.materials.is_empty():
-		check(app.world_terrain.materials[0].shader.resource_path == "res://src/runtime/world/shaders/world_terrain.gdshader",
+		check(app.world_terrain.materials[0].shader.resource_path == "res://src/runtime/world/shaders/world_terrain_sampled.gdshader",
 			"and the land is drawn with that shader")
 	cover.stop_preview()
 	for step: int in range(80):

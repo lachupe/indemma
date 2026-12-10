@@ -6,6 +6,7 @@ const UNSET := Vector2i(-2147483648, -2147483648)
 var ring: int = 3
 var pictures: int = 1
 var texture: Texture2DArray
+var base_layer: int = 0
 var first := UNSET
 var held: int = 0
 var renamed: bool = false
@@ -19,16 +20,21 @@ var _task: int = -1
 var _task_tile := UNSET
 var _task_images: Array[Image] = []
 
-func _init(ring_tiles: int, blank: Image, layers_a_tile: int, has: Callable, read: Callable) -> void:
+func _init(ring_tiles: int, array: Texture2DArray, first_layer: int, layers_a_tile: int, has: Callable, read: Callable) -> void:
 	ring = ring_tiles
 	pictures = layers_a_tile
+	texture = array
+	base_layer = first_layer
 	_has = has
 	_read = read
+
+static func blank_array(blank: Image, layers: int) -> Texture2DArray:
 	var images: Array[Image] = []
-	for n: int in range(ring * ring * pictures):
+	for n: int in range(layers):
 		images.append(blank)
-	texture = Texture2DArray.new()
-	texture.create_from_images(images)
+	var array := Texture2DArray.new()
+	array.create_from_images(images)
+	return array
 
 static func slot_of(tile: Vector2i, ring_tiles: int) -> Vector2i:
 	return Vector2i(posmod(tile.x, ring_tiles), posmod(tile.y, ring_tiles))
@@ -115,12 +121,22 @@ func _show(tile: Vector2i, images: Array[Image]) -> bool:
 	_settled[tile] = true
 	if images.size() != pictures:
 		return false
-	var base: int = slot_index(tile) * pictures
+	var base: int = base_layer + slot_index(tile) * pictures
 	for n: int in range(pictures):
 		texture.update_layer(images[n], base + n)
 	_shown[tile] = images
 	held |= 1 << slot_index(tile)
 	return true
+
+func fill() -> void:
+	settle()
+	for slot: Vector2i in _named:
+		var tile: Vector2i = _named[slot]
+		if not _settled.has(tile):
+			var images: Array[Image] = []
+			if _has.call(tile):
+				images = _read.call(tile)
+			_show(tile, images)
 
 func settled_all() -> bool:
 	for slot: Vector2i in _named:
