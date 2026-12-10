@@ -38,11 +38,22 @@ def region_of_areas(data=None):
     return {name: str(a.get("region") or "") for name, a in (data.get("areas") or {}).items()}
 
 
-def land_of_area(area, data=None):
-    """The `land` of an area: its region's with the area's own over it, key by key ({} where neither says)."""
+def land_of_room(area, key, data=None):
+    """The `land` of a room (its overlay key `key`, mume:<server>): its region's (its own `region`, else its area's) with its area's and
+    then its own `land` over it, key by key."""
+    data = load() if data is None else data
+    room = (data.get("rooms") or {}).get(key or "") or {}
+    land = land_of_area(area, data, room.get("region"))
+    for name, value in (room.get("land") or {}).items():
+        land[name] = value
+    return land
+
+
+def land_of_area(area, data=None, region_name=None):
+    """The `land` of an area: its region's (`region_name`, else the area's) with the area's own over it, key by key ({} where neither says)."""
     data = load() if data is None else data
     own = (data.get("areas") or {}).get(area or "") or {}
-    region = (data.get("regions") or {}).get(str(own.get("region") or "")) or {}
+    region = (data.get("regions") or {}).get(str(region_name if region_name is not None else (own.get("region") or ""))) or {}
     land = dict(region.get("land") or {})
     for key, value in (own.get("land") or {}).items():
         land[key] = value

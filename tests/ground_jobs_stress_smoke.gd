@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const SCRIPTS: Array[String] = ["res://bake/ground/road_facts.gd", "res://bake/ground/ground_model.gd",
-	"res://src/runtime/ground/ground_raster.gd", "res://src/runtime/ground/ground_jobs.gd"]
+	"res://src/shared/map/ground_raster.gd", "res://src/runtime/ground/ground_jobs.gd"]
 const BOX: int = 64
 
 var failed: bool = false

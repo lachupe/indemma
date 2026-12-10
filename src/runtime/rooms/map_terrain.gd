@@ -16,7 +16,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			return
 		if not BakedRooms.word(catalogue, room.id, "water_under").is_empty():
 			return
-		if catalogue.layout.ground != null and catalogue.layout.ground.land_under_deck(room.id):
+		if FrameLandFile.land_under_deck(catalogue.layout, room.id):
 			return
 		var water: bool = BakedRooms.flag(catalogue, room.id, "over_water") or not room.deck_front.is_empty()
 		var level: float = catalogue.layout.deck_water(room.id)
@@ -727,7 +727,7 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 		return FrameLandFile.sea_room(layout, id) if FrameLandFile.has(catalogue, layout.frame_of(id)) else BakedRooms.flag(catalogue, id, "open_water")
 	if (sky if not sky.is_empty() else BakedRooms.sky(catalogue, id)) != BakedRooms.OPEN:
 		return false
-	if LandClasses.is_sea(LandRead.land_kind(layout, layout.cell_of(id))) \
+	if LandRead.cell_sea(layout, layout.cell_of(id)) \
 			and BakedRooms.whole(catalogue, id, "sea_words") >= 0:
 		return true
 	if overlay == null:

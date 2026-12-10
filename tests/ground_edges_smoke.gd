@@ -77,7 +77,7 @@ func made_up_foot() -> void:
 	map.index_room({"room_id": "1", "server_id": "", "name": "A Field", "attributes": {}, "map_position_enu": [0, 0, 0],
 		"fields": {"terrain": ["FIELD"]}, "exits": {}})
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, func(_x: int, _y: int) -> float: return 5.0)
+	BakedFixture.land(layout, func(_x: int, _y: int) -> float: return 5.0)
 	var overlay := MapOverlay.new()
 	map.index_room({"room_id": "2", "server_id": "", "name": "A Hut", "attributes": {}, "map_position_enu": [0, 1, 0],
 		"fields": {"terrain": ["BUILDING"]}, "exits": {"south": {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}}})
@@ -372,7 +372,7 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 				var weight: float = 0.0
 				for s: int in range(17):
 					weight = maxf(weight, ReliefMaths.ease_weight(edges[id], normal * 8.0 + along * (-8.0 + s)))
-				if (meets == ReliefMaths.MERGED) != (bits & (1 << k) != 0) and layout.ground.at_cell(cell + Grid.OFFSETS[side]) > 0.5:
+				if (meets == ReliefMaths.MERGED) != (bits & (1 << k) != 0) and LandRead.cell_land(layout, cell + Grid.OFFSETS[side]):
 					alone_wrong.append("%s %s: eased towards %s, the side %d" % [id, Grid.SIDES[side], bits & (1 << k) != 0, meets])
 				if weight > 0.0 and (meets == ReliefMaths.FACED or not layout.rooms_at(MapLayout.WORLD, cell + Grid.OFFSETS[side]).is_empty()):
 					alone_wrong.append("%s %s: %.3f of the land's height along a faced side or a room's" % [id, Grid.SIDES[side], weight])

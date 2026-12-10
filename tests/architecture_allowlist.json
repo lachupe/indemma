@@ -155,8 +155,7 @@
 			"res://src/runtime/world/world_terrain.gd": 1,
 			"res://tools/blender/capture_clips.gd": 1,
 			"res://tools/import/pack_import.gd": 1,
-			"res://tools/see_through_probe.gd": 1,
-			"res://tools/slope_light_probe.gd": 2
+			"res://tools/see_through_probe.gd": 1
 		},
 		"protocol": {},
 		"grid_const": {

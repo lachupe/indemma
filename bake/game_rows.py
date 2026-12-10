@@ -22,7 +22,8 @@ EDGES = "edges"
 DOORS = "doors"
 EXIT_DOORS = "exit_doors"
 PACKED = game_file.DEFLATE
-FILES = {"rooms.json.gz": "rooms_rows", "edges.json.gz": "edges_rows"}
+SIDE_BANKS = "banks"
+FILES = {"rooms.json.gz": "rooms_rows", "edges.json.gz": "edges_rows", "side_banks.json": "side_banks_rows"}
 
 
 def _keyed(records: dict):
@@ -53,6 +54,11 @@ def edges_rows(doc: dict):
               DOORS: {"rows": doors, "keys": door_keys, "defaults": "", "nested": {}, "packed": PACKED},
               EXIT_DOORS: {"rows": exit_doors, "keys": exit_door_keys, "defaults": "exit_door", "nested": {}}}
     return head, {"edge": EDGE, "exit_door": EXIT_DOOR}, tables
+
+
+def side_banks_rows(doc: dict):
+    rows, keys = _keyed({room: {"sides": sides} for room, sides in (doc.get(SIDE_BANKS) or {}).items()})
+    return {"schema": doc.get("schema", 1), "count": len(rows)}, {}, {SIDE_BANKS: {"rows": rows, "keys": keys, "defaults": "", "nested": {}}}
 
 
 def file_of(name: str, doc: dict) -> bytes:

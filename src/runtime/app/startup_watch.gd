@@ -59,8 +59,8 @@ func begin_load(path: String, visual_path: String = "") -> void:
 			return false
 		SidePieces.of(ways, laid)
 		return true
-	opts.land_prep = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay, on_surface: WorldSurfaceScript) -> Dictionary:
-		return WorldTerrainScript.land_pictures(on_map, laid, on_overlay, on_surface)
+	opts.land_prep = func(on_surface: WorldSurfaceScript) -> Dictionary:
+		return WorldTerrainScript.land_pictures(on_surface)
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
 		Prof.begin("map_load")
 		var laid: BakedMapLoad.Loaded = BakedMapLoad.open_map(path, opts)

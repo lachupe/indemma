@@ -175,17 +175,14 @@ def lend(records, rooms, words):
     return changed
 
 
-def run(mm, keys, heights, readings, materials, say=None, words_path=WORDS):
-    """Every outdoor room's record of the map `mm` (room_reading.load()): `keys` {id: reading key}, `heights` heights.json's rooms, `readings` the
-    lc-3 entries, `materials` {reading key: materials} (road_surfaces.load_materials()). Returns ({id: record}, census)."""
-    from bake import room_reading as rr
+def run(mm, keys, readings, materials, say=None, words_path=WORDS):
     words = load_words(words_path)
     records, rooms, unmapped = {}, {}, collections.Counter()
-    for rid, row in heights.items():
-        m = mm.get(int(rid)) if rid.isdigit() else None
-        if not row.get("core") or m is None or m["terrain"] in ("INDOORS", "CAVERN", "TUNNEL", "UNDERWATER"):
+    for number, m in mm.items():
+        if m["terrain"] in ("INDOORS", "CAVERN", "TUNNEL", "UNDERWATER"):
             continue
-        key = keys.get(int(rid)) or ""
+        rid = str(number)
+        key = keys.get(number) or ""
         text = "%s\n%s" % (m.get("name") or "", m.get("desc") or "")
         lc3 = (((readings or {}).get(key) or {}).get("cover") or {}).get("state")
         rec = own_record((materials.get(key) or {}).get("state"), lc3, text, words, m.get("name") or "")
@@ -221,19 +218,32 @@ def run(mm, keys, heights, readings, materials, say=None, words_path=WORDS):
     return records, census
 
 
-def load_states(folder):
-    """{room id: (state, marks)} of the record the cover stage wrote (`folder`/cover.json rooms' `desolation`); {} where the folder has none (an
-    older bake): every room kept. The one way the side and building passes read the record (FEAT.318 step 2): never the words."""
-    try:
-        with open(os.path.join(folder, "cover.json"), encoding="utf-8") as handle:
-            rooms = json.load(handle).get("rooms") or {}
-    except (OSError, ValueError):
-        return {}
-    return {str(rid): (r["desolation"][0], tuple(r["desolation"][1])) for rid, r in rooms.items() if r.get("desolation")}
+def states(records):
+    return {str(rid): (r["state"], tuple(r["marks"])) for rid, r in records.items()}
+
+
+def input_files(map_path=None):
+    from bake import cover_stage, road_surfaces
+    from bake import paths as store_paths
+    return [map_path or store_paths.map_path(), cover_stage.READINGS, road_surfaces.MATERIALS, WORDS]
+
+
+_MEMO = {}
+
+
+def record(map_path=None, say=None):
+    from bake import cover_stage, road_surfaces, room_reading as rr
+    files = input_files(map_path)
+    key = os.path.realpath(files[0])
+    if key not in _MEMO:
+        mm = rr.load(files[0])
+        keys, _ = rr.by_key(mm)
+        _MEMO[key] = run(mm, keys, cover_stage.load_readings(cover_stage.READINGS), road_surfaces.load_materials(), say=say)
+    return _MEMO[key]
 
 
 def ruined(states, rid):
-    """Whether room `rid` is a ruin or razed in `states` (load_states())."""
+    """Whether room `rid` is a ruin or razed in `states` (states())."""
     return (states or {}).get(str(rid), ("kept", ()))[0] in RUINED
 
 
@@ -245,20 +255,3 @@ def desolated(states, rid):
 def burned(states, rid):
     """Whether room `rid` carries the burned mark in `states`."""
     return "burned" in (states or {}).get(str(rid), ("kept", ()))[1]
-
-
-_MEMO = {}
-
-
-def records_of(heights_rooms, map_path=None):
-    """{room id: (state, marks)} of every outdoor room, made by run() from the map and the readings the cover stage reads (FEAT.318 step 2): for the
-    land stage's building fronts, which run before cover.json is written. One process, one answer (memo by the room table's size)."""
-    from bake import cover_stage, road_surfaces, room_reading as rr
-    from bake import paths as store_paths
-    key = (map_path or "", len(heights_rooms))
-    if key not in _MEMO:
-        mm = rr.load(map_path or store_paths.map_path())
-        keys, _ = rr.by_key(mm)
-        recs, _census = run(mm, keys, heights_rooms, cover_stage.load_readings(cover_stage.READINGS), road_surfaces.load_materials())
-        _MEMO[key] = {str(rid): (r["state"], tuple(r["marks"])) for rid, r in recs.items()}
-    return _MEMO[key]

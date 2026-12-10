@@ -9,7 +9,7 @@ static func wet(catalogue: MapCatalogue, rooms: Array) -> bool:
 const WORDS_ROCK: Array[String] = ["cliff", "crag"]
 
 static func words_over_bar(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapLayout, id: String, side: int, neighbours: Array) -> bool:
-	if MapPresentation.river_bank(laid, id, side, neighbours) != "bar":
+	if MapPresentation.river_bank(laid, id, side) != "bar":
 		return false
 	if MapPresentation.side_kind(overlay.resolve(catalogue, id), side) in WORDS_ROCK:
 		return true

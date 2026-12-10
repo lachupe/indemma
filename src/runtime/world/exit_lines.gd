@@ -434,6 +434,8 @@ static func shader_code(through: bool) -> String:
 	return """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, fog_disabled%s;
 
+#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+
 uniform vec4 colour : source_color = vec4(0.86, 0.73, 0.47, 1.0);
 uniform vec4 edge_colour : source_color = vec4(0.16, 0.13, 0.09, 0.5);
 uniform float core_share = 0.5;

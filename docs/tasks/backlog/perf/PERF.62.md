@@ -1,11 +1,14 @@
 ---
 id: "PERF.62"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Land build"
+owner: "unassigned"
+landed: "314874840727 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.62 — The sampled land's texture inputs down to 16: the merges at their sources
@@ -122,3 +125,24 @@ halves converted by `Image.convert()`, so no per-cell loop), dropping `world_nea
 now one engine call a recentre. Inputs, Vulkan / Compatibility: sampled 19 -> 18 / 16 -> 15; producer 25 -> 18 / 22 ->
 16; full land 25 -> 20 / 22 -> 18. No bake.
 Left on the route to 16: the far levels from the bake (`world_classes`, `world_country`) and the regions' rock.
+
+### Slice 5 (2026-12-10, piece A: branches `feat/land-far-bake`, `feat/land-far-game`, `feat/land-inputs-baked`, `feat/land-far-docs`; `feat/land-producer-16` pending)
+
+Implemented, bake side: the far levels' file (`bake/far_levels_file.py`, `FarLevelsFile`, version 2, four parts under
+95 MB, BC3 by the integer encoder `bake/bc3.py`, an apron of 4 texels, absolute tile keys); the far step
+(`bake/far_levels.py`, harness `bake/steps/far_tiles.gd`, fact `land.far_texels`, `FAR_TILES` machine key); one fade a
+level in `bake/land_table.py` (near 0, far 0.5); `land_inputs.bin` and `room_rows.bin` baked, their runtime builders
+deleted; the far levels' discovery policy (`GroundSight.far()`).
+Implemented, game side: the field read in the producer (`ground_field.gdshaderinc`, `cover_read()` weighting and
+`cover_edge_pull()` deleted); `room_fields` fourth and fifth layers from `CoverCells`; `GroundFieldWindow` on `TileRing`;
+`FarLevelsWindow`; the alpha contract (`blend_premul_alpha`); the one binder `LandBind`; the full land shader, its
+materials and `land_stand_in()` deleted; Mobile keeps LandBake and reads marsh and mountain from the maps.
+Inputs (`tools/shader_inputs.py`): placer 16 Forward+ / 18 Mobile / 13 Compatibility; producer 18 / 18 / 16 until
+`feat/land-producer-16` lands (it takes the producer to 16).
+Decisions (the user, 2026-12-10, recorded in ADR 0312): far levels "160,but split in files under 100mb?"; Mobile "Let me
+first see, ship as it is..." then "Looks good to me, i do not recognise the difference"; far discovery "I think its ok,
+lets try the cheaper solution" (far levels discovery-free, secrets and rooms behind secret ways hidden).
+Open: the Godot proofs pending (the smokes written but not all run: `ground_field_window_smoke`, `cover_cells_smoke`,
+`architecture_smoke`, shader compile on the three renderers, `land_bake_alpha_smoke`); the fixture run of the far
+harness on a small map; Fable's review; one cold and one warm bake; one look at the far levels with no sight (Fable e5);
+far shimmer (no mipmaps).

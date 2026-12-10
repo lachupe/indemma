@@ -6,7 +6,6 @@ const MapSource = preload("res://tests/map_source.gd")
 const Audit = preload("res://tools/terrain_faults_probe.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 const PassProbe = preload("res://tools/pass_ground_probe.gd")
-const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const APART_MORE: float = 0.3
@@ -138,7 +137,10 @@ func falls_and_gates(map: MapCatalogue) -> void:
 	check(held.is_empty(), "No room round it has a side the fall holds: %s" % [held])
 	check(stone.is_empty(), "nor a wall of dressed stone towards it: %s" % [stone])
 	var surface: Object = app.world_surface
-	var image: Image = WorldTerrainScript.country_image(map, surface)
+	var image: Image = app.world_terrain.country
+	if image == null:
+		check(false, "The land's country is shown")
+		return
 	var cell: Vector3i = layout.cell_of(fall)
 	var share: float = image.get_pixel(cell.x - int(surface.get("west")), int(surface.get("north")) - cell.y).r
 	check(share > 0.95, "The fall's cell is the mountains' ground, as the land round the pass is: %.2f" % share)
@@ -179,17 +181,25 @@ func falls_and_gates(map: MapCatalogue) -> void:
 		"The looserocks door is hidden from 15257, with a cover the bake names: %s" % [way_row["faces"].get(hidden_face)])
 	if hidden_face.is_empty():
 		return
-	var found_now: bool = DiscoveryPolicy.of(map).way_found(map, BOULDERS, str(way_row["faces"][hidden_face]["dir"])) \
-		or DiscoveryPolicy.of(map).way_found(map, "15279", str(way_row["faces"]["b" if hidden_face == "a" else "a"]["dir"]))
-	var covers: Array[Node] = []
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	var was_enabled: bool = policy.enabled
+	for enabled: bool in [false, true]:
+		policy.enabled = enabled
+		var known: bool = policy.row_known(way_row)
+		var covers: Array[Node] = []
+		for holder: String in [BOULDERS, "15279"]:
+			for way: WayObject in WayObject.of_view(app.window.view_of(holder)):
+				if str(way.row.get("key", "")) == str(way_row["key"]):
+					way.refresh()
+					covers.append_array(way.find_children(WayObject.COVER_NODE, "Node3D", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()))
+		if known:
+			check(covers.is_empty(), "The looserocks door, known (discovery %s), stands no cover: %d" % ["on" if enabled else "off", covers.size()])
+		else:
+			check(covers.size() == 1, "The hidden looserocks door, unknown (discovery %s), stands one cover on 15257's face: %d" % ["on" if enabled else "off", covers.size()])
+	policy.enabled = was_enabled
 	for holder: String in [BOULDERS, "15279"]:
 		for way: WayObject in WayObject.of_view(app.window.view_of(holder)):
-			if str(way.row.get("key", "")) == str(way_row["key"]):
-				covers.append_array(way.find_children(WayObject.COVER_NODE, "Node3D", true, false))
-	if found_now:
-		check(covers.is_empty(), "The looserocks door, found, stands no cover: %d" % covers.size())
-	else:
-		check(covers.size() == 1, "The hidden looserocks door stands one cover on 15257's face: %d" % covers.size())
+			way.refresh()
 
 func ways(map: MapCatalogue) -> void:
 	var layout: MapLayout = map.layout
@@ -309,7 +319,10 @@ func country(map: MapCatalogue) -> void:
 	if surface == null or not bool(surface.get("loaded")):
 		check(false, "The world surface is loaded")
 		return
-	var image: Image = WorldTerrainScript.country_image(map, surface)
+	var image: Image = app.world_terrain.country
+	if image == null:
+		check(false, "The land's country is shown")
+		return
 	var layout: MapLayout = map.layout
 	var at := func(cell: Vector3i) -> float:
 		return image.get_pixel(cell.x - int(surface.get("west")), int(surface.get("north")) - cell.y).r
@@ -340,8 +353,8 @@ func country(map: MapCatalogue) -> void:
 	check(fields > 1000 and none == fields, "No room of fields takes the mountains' ground (but one sharing its cell with a mountain room): %d of %d at none" % [none, fields])
 	var rings: Array = app.world_terrain.materials
 	check(not rings.is_empty() and bool((rings[0] as ShaderMaterial).get_shader_parameter("country_on"))
-		and (rings[0] as ShaderMaterial).get_shader_parameter("world_country") is ImageTexture,
-		"The land's rings read the mountains' country (country_on, world_country)")
+		and (rings[0] as ShaderMaterial).get_shader_parameter("world_land") is Texture2DArray,
+		"The land's rings read the mountains' country (country_on, world_land)")
 
 func drawn(map: MapCatalogue) -> void:
 	var layout: MapLayout = map.layout

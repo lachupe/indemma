@@ -523,18 +523,19 @@
   },
   {
    "id": "land.pictures",
-   "sees": "the land's mountain country and regions' rock pictures (WorldTerrain.show_country()) and on which layout they were made: land_pictures() may run on the loader's thread (BakedMapLoad.Options.land_prep) before commit(), so each set carries the layout's stamp (WorldTerrain.layout_stamp(): the layout, its places, surface and elevation versions, and the cells of the miniature rooms realised in the world) and show_country() takes it only where the committed layout still has that stamp, else makes them again (F10, the FIX.947 class). Same rule as edges.baked_in_use: what the loader thread makes of the uncommitted layout is checked against the committed map before use; layout-free reads (noise, the paint files, the feature catalogue, the landmark registry) need no stamp, and the place labels' candidates are made on the committed map, never on the loader",
+   "sees": "the land's baked pictures in play: country, regions' rock, owned cells, plate cuts and palette read from the bake's land_inputs.bin (LandInputsFile) on the loader's thread (BakedMapLoad.Options.land_prep, layout-free: no stamp) and shown by WorldTerrain.show_country(), show_owned() and configure(); nothing in the game or its tools computes them again. The place labels' candidates are made on the committed map, never on the loader",
    "stage": "game runtime",
    "owner": "src/runtime/world/world_terrain.gd:land_pictures",
    "record": "",
    "readers": [
     "src/runtime/app/startup_watch.gd",
-    "src/runtime/app/baked_map_load.gd"
+    "src/runtime/app/baked_map_load.gd",
+    "src/shared/map/land_inputs_file.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "PlaceLabels\\.candidates\\(|country_image\\(|region_rock_image\\(",
+     "pattern": "PlaceLabels\\.candidates\\(",
      "paths": [
       "src/runtime/app/startup_watch.gd",
       "src/runtime/app/baked_map_load.gd"
@@ -542,13 +543,27 @@
      "allow": [],
      "known": [],
      "removed_by": "PERF.54"
+    },
+    {
+     "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|cut_at\\(|RegionRock\\.",
+     "paths": [
+      "src/*",
+      "tools/*.gd",
+      "tools/*/*.gd",
+      "bake/steps/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.62 (piece A, inputs baked: the game's builders deleted, the bake's land_inputs.bin the one source)"
     }
    ],
    "guards": [
-    "tests/side_one_drawer_smoke.gd"
+    "tests/terrain_smoke.gd",
+    "tests/drawn_ground_smoke.gd",
+    "tests/test_land_inputs.py"
    ],
-   "drawn_check": "tests/side_one_drawer_smoke.gd (m) (on the shipped map loaded as the game loads it: the country picture shown equals country_image() of the committed layout)",
-   "ticket": "PERF.54",
+   "drawn_check": "tests/terrain_smoke.gd (on the shipped map: the land's grass is the field's own colour, read from land_inputs.bin) and tests/redhorn_pass_smoke.gd (the country shown round the pass is the mountains' ground, no field room takes it)",
+   "ticket": "PERF.54; PERF.62 (piece A, inputs baked)",
    "state": "settled"
   },
   {
@@ -1701,6 +1716,94 @@
    "drawn_check": "bake/transform_edge_land.py pick(): the step stops (UnlistedAnswer) where the land's answers to a record's questions are neither an alternative's nor listed in `base`, and (NoAlternative) where the record they pick has another key",
    "ticket": "the edges port, the land_if slice (land_if and LandAsk in Python: bake/edges/land_if.py, bake/edges/land_ask.py; the Python edge step is the writer)",
    "state": "open"
+  },
+  {
+   "id": "land.cell",
+   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA; a lake is sea here, the sea mask of bake/sea.py is the sea apart from lakes, and tools/side_kinds.py:422, bake/planes_faces.py sea_at and bake/frame_land.py:1002/1104 reduce that mask to a cell in other ways: FIX.1059) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
+   "stage": "5 land",
+   "owner": "bake/land_cells.py:LandCells",
+   "record": "data/world/land_cells.bin (world.json `land_cells`: one byte a cell, bit 0 sea, bit 1 land, rows north to south over the box), exported by bake/land_cells_step.py from its pieces (kind land_cells, keyed <stage>:tx,ty) at the planes stage's end; the edge step reads the pieces",
+   "readers": [
+    "bake/edge_land/answers.py",
+    "bake/transform_edge_land.py",
+    "tools/lib/baked_fixture.gd",
+    "src/shared/map/land_cell_facts.gd",
+    "src/shared/map/land_read.gd",
+    "src/shared/map/world_surface.gd",
+    "bake/edges/land_ask.gd",
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/world/water_reaches.gd",
+    "bake/ways/path_rules.gd",
+    "src/runtime/world/forest_band.gd",
+    "src/shared/map/height/ground_height.gd",
+    "bake/ground/ground_edges.gd",
+    "bake/ground/terrain_facts.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "at_cell\\(.*\\)\\s*(<=|>)\\s*0\\.5",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586"
+    },
+    {
+     "pattern": "is_sea\\(\\s*(LandRead\\.land_kind|[A-Za-z_.]*class_at)",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586"
+    }
+   ],
+   "guards": [
+    "tests/test_land_cells.py",
+    "tests/test_transform_edge_land.py",
+    "tests/land_cells_smoke.gd",
+    "tests/bake_folder_smoke.gd"
+   ],
+   "drawn_check": "tests/bake_folder_smoke.gd (a small bake with land_cells.bin loaded by WorldSurface.load_file and read through LandRead; a world without the file is refused) and tests/land_cells_smoke.gd (a land folder written by bake/land_cells_step.py read back by LandRead)",
+   "ticket": "FEAT.586 slice 2b: the facts as pieces, exported to the game, every cell-level reader reading them",
+   "state": "settled"
+  },
+  {
+   "id": "land.side_bank",
+   "sees": "whether a side of a room opens on a river's bank and which (cut or bar): the room's own row of the land's borders.banks, else the back row of the first room beside that side",
+   "stage": "5 land",
+   "owner": "bake/side_banks.py:table",
+   "record": "data/world/side_banks.json and its row file side_banks.var ({room: [w, n, e, s]}), from the side_bank pieces (keyed <stage>:room) the step side_bank (bake/side_banks.py) puts from the layout_room pieces' beside and the land's borders.banks; the planes stage exports the files from them, the edge step reads the pieces",
+   "readers": [
+    "bake/edge_land/answers.py",
+    "bake/transform_edge_land.py",
+    "bake/sides/boundary.py",
+    "bake/edges/land_ask.py",
+    "tools/lib/baked_fixture.gd",
+    "src/shared/map/land_read.gd",
+    "src/shared/map/world_surface.gd",
+    "bake/edges/land_ask.gd",
+    "bake/rooms/map_presentation.gd",
+    "bake/rooms/side_water.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\[\"borders\"\\]|get\\(\"borders\"\\)",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.586"
+    }
+   ],
+   "guards": [
+    "tests/test_land_cells.py",
+    "tests/reed_beds_smoke.gd",
+    "tests/bake_folder_smoke.gd"
+   ],
+   "drawn_check": "tests/bake_folder_smoke.gd (a small bake with side_banks.var loaded by WorldSurface.load_file and read through LandRead.side_bank; a world without the file is refused) and tests/reed_beds_smoke.gd (MapPresentation.river_bank reads a room's side of the side_banks row file)",
+   "ticket": "FEAT.586 slice 2b: the banks resolved once in the bake, read by the edge step and the game",
+   "state": "settled"
   },
   {
    "id": "settlement.ring_inside",
@@ -6451,7 +6554,7 @@
    "readers": [
     "src/runtime/rooms/land_holes.gd:of_views",
     "src/runtime/rooms/way_builder.gd:build_room",
-    "src/runtime/world/shaders/world_terrain.gdshader"
+    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [
@@ -6674,13 +6777,13 @@
   },
   {
    "id": "land.plate_cut",
-   "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included. The world's land reads it and cuts only through WorldTerrain.set_cuts() and the mask of WorldTerrain.plate_cut()",
+   "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included. The world's land reads it through the bake (bake/land_inputs.py:plate_cut over ground_owners' plates: whole cells leave the owned cells, the rest are land_inputs.bin `plate_cuts`) and cuts only through WorldTerrain.set_cuts()",
    "stage": "shared rule",
    "owner": "src/shared/map/height/ground_height.gd:plate_rect",
    "record": "",
    "readers": [
     "src/runtime/world/instance_surround.gd",
-    "src/runtime/world/world_terrain.gd"
+    "bake/land_inputs.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -6688,8 +6791,8 @@
     "tests/plate_cut_smoke.gd",
     "tests/drawn_ground_smoke.gd"
    ],
-   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: every land cell under a plate and every claimed footprint cell of a frame with a land, in both shell states (every shell standing; the body under each): no point cut by WorldTerrain.plate_cut() / InstanceSurround.claimed_cut() with nothing drawn there, a plate counted only while its room is shown; frames 104 points before hunt/ground, 0 after)",
-   "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
+   "drawn_check": "tests/drawn_ground_smoke.gd (map tier: every land cell under a plate and every claimed footprint cell of a frame with a land, in both shell states (every shell standing; the body under each): no point cut by land_inputs.bin's owned cells and plate cuts / InstanceSurround.claimed_cut() with nothing drawn there, a plate counted only while its room is shown; frames 104 points before hunt/ground, 0 after)",
+   "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s owned layer of world_land and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
   },
   {
@@ -8234,7 +8337,7 @@
     "src/runtime/rooms/cave_secret_faces.gd",
     "src/runtime/rooms/house_door.gd",
     "src/runtime/ground/secret_ways.gd",
-    "src/runtime/ground/ground_path.gd",
+    "src/shared/map/ground_path.gd",
     "src/runtime/profile/known_exits.gd",
     "src/runtime/profile/profile_knowledge.gd",
     "src/runtime/profile/exit_signs.gd",
@@ -8270,7 +8373,7 @@
       "src/runtime/profile/discovery_policy.gd"
      ],
      "known": [
-      "src/runtime/ground/ground_path.gd",
+      "src/shared/map/ground_path.gd",
       "src/runtime/ground/ground_takeup.gd",
       "src/runtime/ground/secret_ways.gd",
       "src/runtime/world/ground_discovery.gd",
@@ -8532,6 +8635,149 @@
    "drawn_check": "tests/hud_on_change_smoke.gd (the whole HUD bound to a fight: the fight line shows the picked figure; 30 frames with no input changed repaint none of the fight line and the three action rows; a frame in which the vitals, the room's people and the pick all changed repaints each once, and the line shows the new pick)",
    "ticket": "FIX.993",
    "state": "settled"
+  },
+  {
+   "id": "land.far_texels",
+   "sees": "the land past the near levels (2, 8 and 32 units a texel): colour, bump and water, cover, with marsh and mountain shares in the alpha, drawn once in the bake by the land producer (everything owned, no sight, fixed light) and shipped; the kept drawn tile is the canon (a tile is drawn again only when its inputs or the code move), its alpha shares copies of the classes and country for the far pixel, not a second source near the camera",
+   "stage": "3 bake GPU step",
+   "owner": "bake/far_levels.py:build",
+   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/bc3.py), far_levels.drawn_by (the driver, read by no step); exported to far_levels.<n>.bin",
+   "readers": [
+    "src/runtime/world/far_levels_file.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_far_levels.py",
+    "tests/test_far_levels_file.py",
+    "tests/far_levels_file_smoke.gd"
+   ],
+   "drawn_check": "tests/test_far_levels.py (a far tile's cover is the field at the far fade on its own texel middles; a warm run starts no drawing and an edit redraws only the tiles its window reaches; the packed tiles read back through the format)",
+   "ticket": "PERF.62 (ADR 0312)",
+   "state": "open"
+  },
+  {
+   "id": "land.country",
+   "sees": "how much of a cell is mountain country: 255 on a world mountain room's cell, easing out to 0 by 3.6 cells, never on a cell another world room stands on",
+   "stage": "3 bake step land_inputs",
+   "owner": "bake/land_inputs.py:country",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin",
+   "readers": [
+    "src/shared/map/land_inputs_file.gd",
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_inputs.py"
+   ],
+   "drawn_check": "tests/test_land_inputs.py (a cell with a room that is not a mountain is never country; a mountain room's own cell is whole; the tiles assemble to the whole box)",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
+  },
+  {
+   "id": "land.room_rows",
+   "sees": "each world room's ground on the land (its tint, kind, road widths, secret sides, road offsets and their found-state snapshot, rect and rank), the spaces' feet on the land and the trodden paths: one record set the game's GroundRaster and the far tiles' harness both draw from; the far tiles draw through the same GroundRaster with GroundSight.far(): every room visited but those behind a secret way (the room's \"b\": its part of the room graph over open exits is not the largest of the parts its secret exits join, MapPresentation.secret_door the one secret test), no secret found (secret sides' roads zeroed, sensitive offsets at the not-found state, paths through a secret door hidden), a space's foot drawn unless its way in is secret (the foot's \"hidden\"); so no secret's row reaches a far tile (tests/far_ground_secrets_smoke.gd)",
+   "stage": "3 bake step layout",
+   "owner": "bake/ground/ground_model.gd:room_rows",
+   "record": "the layout producer's room_rows section (baked_room / baked_space pieces), exported to room_rows.bin beside layout.var (bake/room_rows.py)",
+   "readers": [
+    "src/shared/map/room_rows_file.gd",
+    "src/shared/map/baked_layout.gd",
+    "bake/room_rows.py",
+    "bake/transform_layout.py",
+    "src/shared/map/ground_table.gd",
+    "src/shared/map/ground_input.gd",
+    "src/shared/map/ground_path.gd",
+    "src/shared/map/ground_sight.gd",
+    "src/shared/map/ground_raster.gd",
+    "src/runtime/world/ground_discovery.gd",
+    "src/runtime/world/map_horizon.gd",
+    "src/runtime/world/world_terrain.gd",
+    "src/runtime/rooms/barrier_opening.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|foot_rule\\(",
+     "paths": [
+      "src/*",
+      "tests/*.gd",
+      "tools/*.gd",
+      "tools/*/*.gd",
+      "bake/steps/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.62 (piece A, inputs baked: the room rows read from room_rows.bin, never from the ground records or the layout)"
+    }
+   ],
+   "guards": [
+    "tests/test_baked_layout_pieces.py",
+    "tests/ground_build_smoke.gd",
+    "tests/path_land_smoke.gd",
+    "tests/far_ground_secrets_smoke.gd"
+   ],
+   "drawn_check": "tests/test_baked_layout_pieces.py (the rows leave the pieces as room_rows.bin beside layout.var, every room a row); tests/far_ground_secrets_smoke.gd (no row behind a secret way, no secret side, foot or path reaches a far tile, through GroundSight.far()); open: tests/ground_build_smoke.gd once the game reads room_rows.bin",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
+  },
+  {
+   "id": "land.region_rock",
+   "sees": "the rock colour and strata dip a cell of the land draws: a named range's area land over its summits, else the nearest world hill or mountain room's region land within 6 cells eased into the palette's rock, then the hand's spots; the walk starts from the ranges' summits, then the rooms north to south, west to east, then by id (rock_start_order): the same bytes whatever order the rooms come in",
+   "stage": "3 bake step land_inputs",
+   "owner": "bake/land_inputs.py:region_rock",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin",
+   "readers": [
+    "src/shared/map/land_inputs_file.gd",
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_inputs.py"
+   ],
+   "drawn_check": "tests/test_land_inputs.py (a region's hill or mountain cell is its rock and eases into the palette's rock; a range is whole over its summits; a spot paints whole near its middle; the rooms start the walk in one order whatever order they come in; the tiles assemble to the whole box)",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
+  },
+  {
+   "id": "land.palette",
+   "sees": "the land's ground colours: the fixed palette with the overlay's terrain ground colours over it, meadow and marsh turned from field and shallow",
+   "stage": "3 bake step land_inputs",
+   "owner": "bake/land_inputs.py:palette",
+   "record": "land_inputs.bin `palette`",
+   "readers": [
+    "src/shared/map/land_inputs_file.gd",
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_inputs.py"
+   ],
+   "drawn_check": "tests/test_land_inputs.py (the overlay colour and its turn reach the palette)",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
+  },
+  {
+   "id": "land.owned_cells",
+   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut",
+   "stage": "3 bake step land_inputs",
+   "owner": "bake/land_inputs.py:owned_image",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin and `plate_cuts`",
+   "readers": [
+    "src/shared/map/land_inputs_file.gd",
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_inputs.py"
+   ],
+   "drawn_check": "tests/test_land_inputs.py (a whole plate clears its cells and a partial plate is a cut)",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
   },
   {
    "id": "tiles.store",

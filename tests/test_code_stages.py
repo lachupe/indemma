@@ -134,10 +134,12 @@ class RealGraph(unittest.TestCase):
         "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "needs.py": "reads manifests, shapes no byte",
         "place.py": "places a finished release folder, shapes no byte",
         "recipe.py": "a command-line tool",
+        "land_fixture.py": "a made-up land folder for the tests and the smokes (BakedFixture.land), written by the steps it calls",
         "count_bands.py": "the counting checks' bands (data/count_bands.json), read by bake/tools/verify.py and tools/side_closers_census.py: shapes no byte",
         "needles.py": "the word needle's one owner (FEAT.517 tiles): read by bake/tools/ground_census.py and the rule tests, shapes no byte",
         "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",
         "bake_store_driver.py": "the bake's ingest and change log in the store, and the two-bake compare: shapes no byte",
+        "release_resume.py": "keeps a failed release's folder and checks its resume (PERF.93): shapes no byte",
     }
 
     @classmethod

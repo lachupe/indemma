@@ -44,22 +44,19 @@ static func _ask(question: String, otherwise: Variant) -> Variant:
 		_stack.back()[question] = true
 	return _hypothesis.get(question, otherwise)
 
-static func bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
+static func bank(laid: MapLayout, id: String, side: int) -> String:
 	if not _asking:
-		return land_bank(laid, id, side, neighbours)
-	var across: PackedStringArray = []
-	for n: Variant in neighbours:
-		across.append(str(n))
-	return str(_ask("%s|%s|%d|%s" % [BANK, id, side, ",".join(across)], ""))
+		return LandRead.side_bank(laid, id, side)
+	return str(_ask("%s|%s|%d" % [BANK, id, side], ""))
 
 static func land_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bool:
 	if not _asking:
-		return land_land_at(laid, cell)
+		return LandRead.cell_land(laid, cell)
 	return bool(_ask("%s|%s|%d|%d,%d" % [LAND, id, side, cell.x, cell.y], false))
 
 static func sea_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bool:
 	if not _asking:
-		return land_sea_at(laid, cell)
+		return LandRead.cell_sea(laid, cell)
 	return bool(_ask("%s|%s|%d|%d,%d" % [SEA, id, side, cell.x, cell.y], false))
 
 static func face(id: String, side: int, rule: Callable) -> bool:
@@ -149,28 +146,6 @@ static func kept_looks() -> Dictionary:
 	var out: Dictionary = _kept.duplicate(true)
 	_kept_lock.unlock()
 	return out
-
-static func land_bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
-	if laid == null or laid.ground == null or laid.ground.land.surface == null:
-		return ""
-	var banks: Dictionary = laid.ground.land.surface.banks
-	if banks.is_empty():
-		return ""
-	var own: Variant = (banks.get(id, {}) as Dictionary).get(MapPresentation.SIDES[side].substr(0, 1))
-	if own != null:
-		return str(own)
-	var back: String = MapPresentation.SIDES[(side + 2) % 4].substr(0, 1)
-	for neighbor: Variant in neighbours:
-		var theirs: Variant = (banks.get(str(neighbor), {}) as Dictionary).get(back)
-		if theirs != null:
-			return str(theirs)
-	return ""
-
-static func land_land_at(laid: MapLayout, cell: Vector3i) -> bool:
-	return laid.has_land() and laid.ground.at_cell(cell) > 0.5
-
-static func land_sea_at(laid: MapLayout, cell: Vector3i) -> bool:
-	return laid.has_land() and LandClasses.is_sea(LandRead.land_kind(laid, cell))
 
 static func answers_of(question: String) -> Array:
 	if question.begins_with(BANK + "|"):

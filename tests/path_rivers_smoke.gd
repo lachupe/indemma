@@ -28,7 +28,7 @@ func run() -> void:
 			k += 1
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, func(_x: int, _y: int) -> float: return 0.0)
+	BakedFixture.land(layout, func(_x: int, _y: int) -> float: return 0.0)
 	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	PathRules.find_all(layout, map, BakedFixture.baking(overlay), null)
 	var record: PathRecord = layout.path_of("10", "east")

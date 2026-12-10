@@ -186,8 +186,8 @@ static func natural_city(catalogue: MapCatalogue, id: String) -> bool:
 	return WordLists.rx("map_presentation.NATURAL_CITY_WORDS").search(words) != null \
 		and WordLists.rx("map_presentation.BUILT_CITY_WORDS").search(name + ". " + words) == null
 
-static func river_bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
-	return LandAsk.bank(laid, id, side, neighbours)
+static func river_bank(laid: MapLayout, id: String, side: int) -> String:
+	return LandAsk.bank(laid, id, side)
 
 static func walled_in(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
 	return catalogue.field(id, "terrain", "") in ["TUNNEL", "CAVERN"] or is_indoor(catalogue, overlay, id, layout)
@@ -257,10 +257,10 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	if not bool(result["opening"]) and not bool(result["door"]) and hand_none(catalogue, overlay, id, side, neighbours):
 		result.merge({"kind": "none", "unstated": false, "open_by": "hand"}, true)
 	if not bool(result["opening"]) and not bool(result["door"]) and result["kind"] == "rock" \
-			and not river_bank(laid, id, side, neighbours).is_empty() and not walled_in(catalogue, overlay, id, laid) \
+			and not river_bank(laid, id, side).is_empty() and not walled_in(catalogue, overlay, id, laid) \
 			and not neighbours.any(func(n: Variant) -> bool: return walled_in(catalogue, overlay, str(n), laid)) \
 			and not SideWater.words_over_bar(catalogue, overlay, laid, id, side, neighbours):
-		result.merge({"kind": "none", "bank": river_bank(laid, id, side, neighbours), "open_by": "bank"}, true)
+		result.merge({"kind": "none", "bank": river_bank(laid, id, side), "open_by": "bank"}, true)
 	if bool(result["door"]) and not stated_boundary(catalogue, overlay, id, side, laid) and Settlements.palisade_gate(catalogue, overlay, id, side, laid) > 0:
 		result["kind"] = "fence"
 	if not doorless.is_empty() and result["kind"] == "none" and bool(result["opening"]) and not bool(result["door"]) \

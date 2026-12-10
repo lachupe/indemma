@@ -134,10 +134,12 @@ def _stamp(path):
 
 def machinery():
     """The paths whose files are no input of what reads them: the keyed caches (bake/paths.py cache()), the piece store (bake_store(),
-    with its journal files) and the states kept beside it (bake_keep()). Each holds results keyed by their own inputs; a lookup's listing
-    or a read of an entry is the memo's machinery, and a cache that keeps a new entry would else move every result whose run looked."""
+    with its journal files), the states kept beside it (bake_keep()) and the runs' snapshots (bake_runs()). Each holds results keyed by
+    their own inputs or a run's own record; a lookup's listing or a read of an entry is the machinery, and a folder a run makes for
+    itself would else move every result whose run looked."""
     store = os.path.abspath(paths.bake_store())
-    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", paths.bake_keep())
+    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", paths.bake_keep(),
+            os.path.abspath(paths.bake_runs()))
 
 
 def _imports_from(path):

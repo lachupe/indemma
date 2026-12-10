@@ -5,7 +5,6 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const Audit = preload("res://tools/terrain_faults_probe.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
-const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const WAY_HALF: float = 1.5
@@ -176,7 +175,10 @@ func mountain_land(catalogue: MapCatalogue) -> void:
 	if surface == null or not bool(surface.get("loaded")):
 		print("PASS land round the mountains: no surface loaded")
 		return
-	var image: Image = WorldTerrainScript.country_image(catalogue, surface)
+	var image: Image = app.world_terrain.country
+	if image == null:
+		print("PASS land round the mountains: no country shown")
+		return
 	var mountains: int = 0
 	for id: String in catalogue.rooms:
 		if layout.frame_of(id) == MapLayout.WORLD and layout.cell_of(id).z == 0 and catalogue.field(id, "terrain", "FIELD") == "MOUNTAINS":
