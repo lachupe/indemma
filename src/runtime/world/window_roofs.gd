@@ -340,7 +340,7 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	# of the Last Bridge) filled the lower half of the play view (the off-screen pictures of 2026-10-08).
 	for cell: Vector3i in window.masses:
 		var mass: Node3D = window.masses[cell]
-		var lid: MapRoof = mass.get_meta("lid", null) as MapRoof
+		var lid: MapRoof = TypedRead.meta(mass, &"lid") as MapRoof
 		var walls: MeshInstance3D = mass.get_node_or_null("Walls") as MeshInstance3D
 		if lid == null or walls == null:
 			continue

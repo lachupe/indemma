@@ -825,10 +825,10 @@ func update_views() -> void:
 	var tint: Color = lighting.tint()
 	var values: Dictionary = lighting.dome.values
 	for node: Node3D in views.values():
-		var tiles: ShaderMaterial = node.get_meta("tiles", null)
+		var tiles: ShaderMaterial = TypedRead.meta(node, &"tiles")
 		if tiles != null:
 			tiles.set_shader_parameter("sky_tint", Vector3(tint.r, tint.g, tint.b))
-		var relief: ShaderMaterial = node.get_meta("relief_view", null)
+		var relief: ShaderMaterial = TypedRead.meta(node, &"relief_view")
 		for material: ShaderMaterial in [tiles, relief]:
 			if material != null and material.has_meta("land_source"):
 				material.set_shader_parameter("world_origin", land_origin(material))
