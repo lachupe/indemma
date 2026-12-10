@@ -138,6 +138,8 @@ class RealGraph(unittest.TestCase):
         "needles.py": "the word needle's one owner (FEAT.517 tiles): read by bake/tools/ground_census.py and the rule tests, shapes no byte",
         "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",
         "bake_store_driver.py": "the bake's ingest and change log in the store, and the two-bake compare: shapes no byte",
+        "far_levels_file.py": "PERF.62 piece A: the far levels' format, until bake/far_levels.py runs it",
+        "bc3.py": "PERF.62 piece A: the far tiles' pinned encoder, until bake/far_levels.py runs it",
     }
 
     @classmethod
