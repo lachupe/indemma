@@ -6,7 +6,7 @@ The user (2026-12-05): "Transformers shall be allowed to read inputs they need a
 start clean, from clean inputs."
 
 StepPieces(step) is surface_pieces.Pieces' interface (kept, live_key, put, done) for any step, its kinds `<step>.<name>`:
-  - the coarse land stage (world_bake.land_stage): step `land.<stage>.<pass>` (stage: --tile-pieces; pass `real`, or `trial-a` /
+  - the coarse land stage (bake.land.land_stage): step `land.<stage>.<pass>` (stage: --tile-pieces; pass `real`, or `trial-a` /
     `trial-b` for the story's trial passes without and with the shifts of one before, so the passes never take each other's pieces
     away), kind `<step>.area`, key the relief area's name (relief_land.relief_land_kept()). The stage itself is computed in every
     pass and keeps no result (ADR 0289).

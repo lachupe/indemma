@@ -405,7 +405,7 @@ class HeightsOfIsLiftOf(unittest.TestCase):
 
     def test_relief_read_reads_the_level_the_bake_does(self):
         import relief_read
-        import world_bake
+        from bake.land import fit_stage, read_stage
         recipe = dict(a_recipe(), heights=self.curve_recipe()["heights"], sources={"dem": {"path": "dem.jpg"}, "gis": {"path": "gis"}})
         level = Image.fromarray(np.random.default_rng(2).uniform(0.0, 255.0, (8, 6)).astype(np.float32), "F")
         calls = []
@@ -414,9 +414,9 @@ class HeightsOfIsLiftOf(unittest.TestCase):
             calls.append((cells, fitted, dem, gis, margin))
             return {"level": level}, "made"
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(arda_cache, "prepared", prepared), \
-                mock.patch.object(world_bake, "read_map", lambda path: some_rooms()), \
-                mock.patch.object(world_bake, "client_spaces", lambda *a: ({}, {"1": (3, 4, 0)}, {})), \
-                mock.patch.object(world_bake, "read_hand_summits", lambda: []):
+                mock.patch.object(read_stage, "read_map", lambda path: some_rooms()), \
+                mock.patch.object(read_stage, "client_spaces", lambda *a: ({}, {"1": (3, 4, 0)}, {})), \
+                mock.patch.object(fit_stage, "read_hand_summits", lambda: []):
             path = os.path.join(folder, "bake.json")
             with open(path, "w") as handle:
                 json.dump(recipe, handle)
@@ -770,10 +770,10 @@ class StampResume(unittest.TestCase):
         if in_spaces is not None:
             args[5] = in_spaces
         solved["resume"] = folder
-        handed, said = [], []
-        stub = lambda solved_, *rest: handed.append(surface_resume._pickled([dict(solved_), list(rest)])) or {"fine": rest[-2]}
-        with mock.patch.object(fs, "surface_stage", stub), mock.patch("bake.shared.common.log", said.append):
+        said = []
+        with mock.patch("bake.shared.common.log", said.append):
             out = fs.fine_stage(*args, solved)
+        handed = [surface_resume._pickled([dict(solved), list(out[:2]), out[4], out[5]])]
         return handed, surface_resume._pickled([solved, list(out)]), said
 
     def test_a_hit_hands_the_surface_what_a_miss_does(self):
@@ -783,11 +783,11 @@ class StampResume(unittest.TestCase):
             hit, after_hit, said = self.run_stage(folder)
             self.assertTrue(any("rooms stamped and the mountains' field read back" in m for m in said))
             self.assertEqual(len(hit), 1)
-            self.assertEqual(hit, missed)                  # surface_stage() called with the same solved and arguments
+            self.assertEqual(hit, missed)                  # the surface is handed the same solved and arguments
             self.assertEqual(after_hit, after_miss)        # solved after the stage and its return
         args, solved = self.inputs()
         from bake.land import fine_stage as fs
-        with mock.patch.object(fs, "surface_stage", lambda solved_, *rest: {"fine": rest[-2]}), mock.patch("bake.shared.common.log", lambda m: None):
+        with mock.patch("bake.shared.common.log", lambda m: None):
             fs.fine_stage(*args, solved)
         self.assertEqual(solved.get("sea_water"), ["5"])   # the case tested is one with sea water to lose
 

@@ -582,7 +582,7 @@ def gaussian(grid, sigma):
 
 def bake_heightmap(map_path, arda, spaces_path, recipe_path, found_path=None, allow_stale=False):
     """The bake's heightmap over its whole box, in world units at its texels: the Arda stage the bake runs (arda_cache.prepared(), through
-    the same spaces, found.json and positions as world_bake.read_stage()), its `level` through the height curve (arda.heights_of())."""
+    the same spaces, found.json and positions as bake.land.read_stage()), its `level` through the height curve (arda.heights_of())."""
     import world_bake as wb
     from bake.land import arda_cache
     from bake.land.arda import heights_of

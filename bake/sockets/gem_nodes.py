@@ -13,7 +13,7 @@ room's floor, with the same machinery and no new math:
     entering room's slope words toward the way in are the node's edge (room_heights()'s `stand_in`); facts and statements between two rooms of
     the space name the node twice and drop out, as any a == b;
   - the relief prior: the solve's prior_of() at its cell, as every room's.
-After the story's solve (world_bake.solve_stage()), strip() takes the nodes out of the rooms, the heights and the story again, so no later stage
+After the story's solve (bake.land.solve_stage()), strip() takes the nodes out of the rooms, the heights and the story again, so no later stage
 meets a room that is not on the map; their floors go to heights.json `rooms[bed id]` ({"floor", "bed": gem id}) and to the surface stage,
 where socket_bed.lay() lays the bed at it (level_source "solve"). A gem resolve() refuses, or one with a room on or atop it, adds no node; nor
 does a row whose `level` is "way": its pad stands at the floor of its main way in (socket_bed.main_way_floor()), so it is no weight on the rooms
@@ -35,7 +35,7 @@ def away_rows(rows):
 # An exit flag of the water's (a river's FLOW): never a bed's. A bed is land; the solve's rivers (room_heights(): `flows`, `flagged`) must
 # never run through a node, which strip() takes out of the rooms before the land stage walks the rivers (MAPEDIT.562, landing s1122e
 # 2026-11-22: the castle's space is also entered by the river under its bridge, 15662 west FLOW; the node took the FLOW exit, became a
-# river room, and world_bake.land_stage() met its id after strip(): KeyError).
+# river room, and bake.land.land_stage() met its id after strip(): KeyError).
 WATER_FLAGS = frozenset(("FLOW",))
 
 
@@ -155,7 +155,7 @@ def nodes(rows, spaces, rooms):
 
 
 def enter(rooms, spaces, body, left_out, log):
-    """world_bake.solve_stage()'s step before the story: the hand's gem rows resolved as the surface resolves them, their AWAY gems' nodes
+    """bake.land.solve_stage()'s step before the story: the hand's gem rows resolved as the surface resolves them, their AWAY gems' nodes
     added to `rooms` (in place). Returns (nodes, stand_in, the solve's body: `body` and the nodes)."""
     from bake.inputs import hand_layers
     rows, _refused = socket_bed.resolve(hand_layers.gems(), {"mume:%s" % r["server"]: i for i, r in rooms.items() if r.get("server")},

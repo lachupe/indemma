@@ -282,7 +282,7 @@ FAR_FILE = "far_rivers.bin"
 
 def far_blue(water):
     """The classes' blue (a PIL "L" or an array) of the far rivers alone: the river's graded values (under the lakes' and the sea's 240), 0
-    elsewhere. Read off the warp cache's mask, before the rooms' and the hand courses' water are painted into it (world_bake.land_stage())."""
+    elsewhere. Read off the warp cache's mask, before the rooms' and the hand courses' water are painted into it (bake.land.land_stage())."""
     blue = np.asarray(water, dtype=np.uint8)
     return np.where(blue < 240, blue, 0).astype(np.uint8)
 

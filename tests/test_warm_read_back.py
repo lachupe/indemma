@@ -25,6 +25,7 @@ from bake.land import water_falls
 from bake.land import story
 from bake.land import solve_regions
 from bake.land import arda_cache
+from bake.land import fit_stage, land_stage, read_stage, solve_stage, window_regions as window_regions_module
 from bake.side_plan import side_hand
 from bake.shared import hand_layer_files
 from bake.shared import reads  # noqa: E402
@@ -106,12 +107,13 @@ class Fixture:
         cls.found = found_layer()
         write_json(os.path.join(cls.overlays, "readings.json"), cls.readings)
         shutil.copy(hand_layer_files.path_of("land"), os.path.join(cls.overlays, "land_hand.json"))
-        cls.real_window_regions, cls.real_main = world_bake.window_regions, world_bake.main
+        cls.real_window_regions, cls.real_main = window_regions_module.window_regions, world_bake.main
         for patch in (mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(home, "cache"), STORE_ENV: os.path.join(home, "pieces.sqlite"),
                                                    "SCRATCH": cls.scratch, "MUME_BAKE_ARDA_CACHE": "on"}),
                       mock.patch.object(arda_cache, "make", make), mock.patch.object(arda_cache, "make_pictures", make_pictures),
-                      mock.patch.object(world_bake, "window_regions", cls.window_regions), mock.patch.object(world_bake, "main", cls.main),
+                      mock.patch.object(solve_stage, "window_regions", cls.window_regions), mock.patch.object(world_bake, "main", cls.main),
                       mock.patch.object(world_bake, "log", lambda *a: None), mock.patch.object(arda_cache, "log", lambda *a: None),
+                      *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, land_stage)),
                       mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays)):
             patch.start()
             cls.addClassCleanup(patch.stop)
@@ -132,9 +134,8 @@ class Fixture:
             handle.write("\n".join(rooms))
 
     @classmethod
-    def window_regions(cls, ctx, rooms, body):
-        with mock.patch.object(world_bake, "solve_stage", solve_window):
-            regions = cls.real_window_regions(ctx, rooms, body)
+    def window_regions(cls, ctx, rooms, body, solve):
+        regions = cls.real_window_regions(ctx, rooms, body, solve_window)
         cls.recording_after_windows.append(ctx.reads in reads._ACTIVE)
         results = regions.take()
         regions.store.close()

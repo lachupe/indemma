@@ -1,4 +1,4 @@
-"""The land stage (world_bake.land_stage): computed in every pass from its record, the solve, Arda and the hand's layers; it sets what the
+"""The land stage (bake/land/land_stage.py): computed in every pass from its record, the solve, Arda and the hand's layers; it sets what the
 later stages read, leaves what it read as it found it, gives the same land from the same inputs, and with a store keeps only the relief
 areas' land, a pass's own, whose read-back gives the bytes a computing gives."""
 import argparse
@@ -26,6 +26,7 @@ import world_bake  # noqa: E402
 from bake.land import land_lay
 from bake.land import knowledge
 from bake.land import horns
+from bake.land import land_stage
 from bake.shared import snapshots  # noqa: E402
 from bake.land.relief_land import AREA_PIECE  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
@@ -167,9 +168,9 @@ class TheLandStage(unittest.TestCase):
         self.said = []
         self.ctx = None
         for patch in (mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.store}),
-                      mock.patch.object(world_bake, "log", self.said.append), mock.patch.object(land_lay, "log", self.said.append),
-                      mock.patch.object(world_bake, "read_hand_rivers", lambda: copy.deepcopy(self.ctx.hand["rivers"])),
-                      mock.patch.object(world_bake, "read_hand_summits", lambda: copy.deepcopy(self.ctx.hand["summits"])),
+                      mock.patch.object(land_stage, "log", self.said.append), mock.patch.object(land_lay, "log", self.said.append),
+                      mock.patch.object(land_stage, "read_hand_rivers", lambda: copy.deepcopy(self.ctx.hand["rivers"])),
+                      mock.patch.object(land_stage, "read_hand_summits", lambda: copy.deepcopy(self.ctx.hand["summits"])),
                       mock.patch.object(horns, "read_hand_horns", lambda: copy.deepcopy(self.ctx.hand["horns"]))):
             patch.start()
             self.addCleanup(patch.stop)
@@ -180,7 +181,7 @@ class TheLandStage(unittest.TestCase):
             inputs, beside = change(inputs, beside)
         self.ctx = Context(inputs, beside, stage, trial)
         del self.said[:]
-        world_bake.land_stage(self.ctx)
+        land_stage.land_stage(self.ctx)
         return self.ctx
 
     def kinds(self):

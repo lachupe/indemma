@@ -16,7 +16,6 @@ from bake.land.hand import flows_let_down, hand_floors, keep_statements, read_at
 from bake.land.settle import HORIZONTAL, deck_held, settle_surface, settling_of
 from bake.shared import hand_layer_files
 from bake.shared import vocab
-from bake.surface_io import surface_stage
 
 # terrain_kinds.json: the water a room holds a fixed height of (with UNDERWATER), and the water that keeps its level
 WATER_AND_UNDER = vocab.terrain("water_and_under")
@@ -251,7 +250,8 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     the rules of MapLayout.settle_surface() (settle_surface() above; step 2a) where `settling_file` is given: built
     groups level, rivers under bridges let down, banks risen, decks. A bridge is not stamped: its deck stands over the land,
     its floor is a `fixed` one of heights.json.
-    Returns (fine, heights.json's `rooms` and `overlaps`, a report, {"fixed": {room: floor}})."""
+    Returns (fine, heights.json's `rooms` and `overlaps`, a report, {"fixed": {room: floor}}, what the surface stage is handed besides
+    `solved` ({specs, deathtraps, coarse}), or None where no surface is made): the world's stage runs the surface after this one."""
     import os
     from bake.shared import reads, surface_resume
     from bake.shared.common import Clock, log
@@ -286,19 +286,17 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
         "coarse", "specs", "extra", "settled", "left_out_floor", "fine", "info", "overlaps", "mountain_report"))
     deathtraps, waded = set(state["deathtraps"]), state["waded"]
     if fine is None:
-        return None, info, overlaps, {"rooms": len(specs), "mean_of_the_land_floor": left_out_floor, "overlaps": 0, **settled}, extra
+        return None, info, overlaps, {"rooms": len(specs), "mean_of_the_land_floor": left_out_floor, "overlaps": 0, **settled}, extra, None
     from bake.shared import snapshots
     snapshots.probe("fine_field.stamped", fine, "the rooms stamped and the mountains' field, before the surface")
+    for_surface = None
     if solved and solved.get("mode") not in (None, "off"):
-        # the rooms of open water the game wades (MapTerrain.waded() through bake_facts.gd): their bed carved at wading depth
         solved["waded"] = waded
-        extra["surface"] = surface_stage(solved, rooms, specs, info, extra["fixed"], deathtraps, realised, in_spaces, coarse, water, box, texels, fine, detail)
-        fine = extra["surface"]["fine"]
-    clock.lap("surface_stage")
+        for_surface = {"specs": specs, "deathtraps": deathtraps, "coarse": coarse}
     log(clock.line("fine_stage"))
     kinds = collections.Counter(letter for entry in info.values() for letter in entry["sides"])
     report = {"rooms": len(specs), "mean_of_the_land_floor": left_out_floor, "overlaps": len(overlaps),
               "side_letters": dict(sorted(kinds.items()))}
     report.update(settled)
     report["mountain"] = mountain_report
-    return fine, info, overlaps, report, extra
+    return fine, info, overlaps, report, extra, for_surface
