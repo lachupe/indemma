@@ -1,11 +1,14 @@
 ---
 id: "FIX.1052"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bug Fixes"
+owner: "unassigned"
+landed: "0d1619fcee07 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1052 — Main red: local_spaces_smoke: pick on high-in-a-tree at 117063 lands on room 118054
@@ -29,13 +32,13 @@ Failing lines, word for word:
 - ERROR: At 117063, zoom 400 pitch 0.80, (384.0, 746.6667) on space:high-in-a-tree picks one of its rooms or of a space nested in it, not 118054
 
 Proven: main 98ba11b581, test log indemma-tests-1931037 in the storage scratch folder, throwaway worktree, test alone. First seen: 2026-12-10.
-Cause so far: RoomMenu.room_at_screen() picks through ground_hit() (walker.drawn_field()) then RectIndex.pick() on the layout; neither reads lids or space models.
+Cause: space:high-in-a-tree is a miniature whose claimed cells stand at its own level; a click on its footprint meets the ground at storey 0, where MapLayout.spaces_over() finds no space, so the pick fell to the ground room 118054. Probe 2026-12-10: drawn room 118054, zcell 0, over=[].
 
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: none
-Implemented: nothing; filed by mume-d6 for the coordinator.
+Commit: fix/map-reds-1210
+Implemented: RectIndex.spaces_at(): the spaces claimed at the cell plus the frame's spaces whose footprint holds the point; pick() asks those (a footprint picks its front, pick_in_spaces's own rule).
 Validation: the test named in the title fails on a clean main worktree; same checks word for word on perf/far-ring (PERF.43 Handoff).
-Next action: Bug Fixes reproduces with the test alone and finds the cause.
+Next action: confirm in the batch run; hand over with the batch bake.
 Blockers / unverified: none

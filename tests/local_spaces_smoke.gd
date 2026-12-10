@@ -3,7 +3,6 @@ extends "res://tests/local_spaces_base.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const LayoutRules = preload("res://tests/layout_rules.gd")
-const HAND: String = "res://data/fixtures/hobbiton_hand.json"
 const EDGE_STRIP: float = 2.0
 
 func run() -> void:
@@ -45,12 +44,14 @@ func real_map(map_path: String) -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
-	app.startup_watch.begin_load(map_path, HAND)
+	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	check(app.catalogue != null, "The explorer loaded the map")
 	if app.catalogue == null: return
-	check(app.overlay.sources == MapSource.layers(HAND), "over the shipped layers and the fixture: %s" % [app.overlay.sources])
+	var baked: Array[String] = []
+	baked.assign(TypedRead.strings(OverlayCompiled.read(app.catalogue.bake_folder), "sources"))
+	check(app.overlay.sources == baked, "The explorer's overlay is the bake's merged overlay: %s" % [app.overlay.sources])
 	lap("the explorer's load")
 	check(app.layout != null and app.layout == app.catalogue.layout, "The explorer's layout is its catalogue's")
 	white_square(app.catalogue, app.overlay, app.layout)
@@ -160,7 +161,7 @@ func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> 
 	var square: StringName = space_holding(beside, "mume:11173232")
 	var door: String = "2420"
 	if beside.space(square).is_empty() or not map.rooms.has(door):
-		check(false, "White Square (%s) is laid out from the fixture: %s" % [square, why_not_laid_out(beside, square, visuals.spaces())])
+		check(false, "White Square (%s) is laid out from the shipped layers: %s" % [square, why_not_laid_out(beside, square, visuals.spaces())])
 		return
 	var entrance: String = SpaceSchema.front_into(beside.space(square))
 	var start: Vector2 = beside.centre_of(door)

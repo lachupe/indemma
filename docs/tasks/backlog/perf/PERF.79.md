@@ -37,11 +37,60 @@ Fact and owner: none new.
 
 Evidence: the release bake of package huntbake, 2026-12-09 on the test machine (12 cores, 30 GB): step logs `<storage>/bake-logs/20261209-182545-world` (first run, 48 min) and `<storage>/bake-logs/20261209-192609-world` (the resume, inputs unchanged). Related: PERF.76 (the planes tiles), PERF.78 (the cave shell).
 
+## What re-ran on the resume, and why (2026-12-10, branch perf/79-replay)
+
+Read from the huntbake resume's step logs and pkg16bake's (`<storage>/bake-logs/20261210-*`: 025950 and 034956 bake the same
+inputs, 0 of 62 planes tiles dirty) and from the piece store's height-window pieces. Seconds are stage 1 / stage 2 of the resume.
+
+| Step / part | cold s | resume s | why it re-ran | fix (this branch) |
+|---|---|---|---|---|
+| story passes 1-2 (stage 1) | ~80 | ~75 | the story cache never kept: "a pass forked a worker" (the height windows solve on forked workers) | the Recorder sees forked workers (each child's first-run code files through the record's spool); a window read back hands the record its solve's code (kept in the window piece) |
+| height windows, 3 passes x 11 | ~70 | ~70 | every window piece missed: its reads named `rooms.var`, the twin beside the handed rooms file, by its scratch path (gone next release); the story cache's folder was a read too | reads name a scratch file beside a handed file by the handed name (`arg:edges/../rooms.var`); the keyed caches, the store and the keeps are no reads; an import folder's listing is no read |
+| fine stamp, surface before notch, constraints | 23 + 67 + 10 | the same | "no state kept ... nothing kept before": the keep folder was the release's scratch (`$work/surface`), removed with it; KEEP=1 let stage 2's paint evict stage 1's constraints | states kept beside the piece store (`paths.bake_keep()`), `--surface-resume` and the recipe's `resume` removed; constraints keep 2 |
+| edges on the land (Godot) | 234 | 211 | every question asked of Godot each run, no key | answers kept under the key of what they answer (step code, input sums with the map, every land file but the run's records: manifest.json left out, planes_faces.json without its clocks (`timing`, `*seconds`), and the questions; a mistake asks Godot again; same key: no Godot. Each step-6 command logs to its own file (step6.log was overwritten) |
+| side plan / coarse bodies (call cache) | 19+16 / 13+10 | the same | call_cache keyed every file by its absolute path, and the plans read the release's scratch (`$work/inputs/edges*.json.gz`, `$work/land`): no entry matched the next release. (Coarse bodies do not rewrite a file they read: they read the edge table and write out/edges.json.gz, which the side plan reads; the earlier note was wrong.) | the call cache names a file by its role (map, edges, overlays, out, record) and its bytes, a scratch file beside a role by `role/../name`; a plan kept in one release reads back in the next |
+| planes stage (s1 169-181 replayed, s2 164-174), side_pieces.after_planes 99-119, paint 25, cover 12, cave shell 47 | | the same | tiles and pieces replay, but each stage's global passes (join 83 s, word cliffs, face kinds) have no key | PERF.76/77 |
+| Godot steps: bake input 52, ways 78-93, seat 76-82, found land 83-88 | | the same | no key | FEAT.586 |
+
+Expected replay of two release bakes with the same inputs once this lands (the landing's cold + warm bake proves it): story passes 0
+(read back), windows 11/11 read back, stamp/surface/constraints read back, coarse bodies and side plan read back from the call cache
+in both stages, edges on the land read back (no Godot); about 75 + 70 + 100 s off stage 1, 45 s off the two stages' plans, 200 s off
+step 6. The planes stage and the after-planes passes are PERF.76/77; the Godot steps FEAT.586.
+
+What a kept state's key holds (the review of 2026-12-10, H1/M2): the code with its C and C++ kernels (manifest.code_and_kernels(), one
+list for code_key() and every kept state), the
+handed values, and beside the key the data files the making and the process before it read (the process recording runs for the whole bake), its forked workers' reads included
+(bake/reads.py Recording's spool; reads.data_fingerprint(), checked with reads.unchanged() before a read back). The story cache keys its
+data on those recorded reads alone (its INPUTS-tag sums are gone; handed files by their bytes). A miss names the files that read otherwise. Half-written states of a
+killed bake are swept at the next save.
+
+Steps start clean, from clean inputs: a read back under an exact key of all true inputs is no warm start (docs/current/bake-pipeline.md,
+"Steps start clean"; the coordinator, 2026-12-10). A change to `bake/tools/verify.py` alone moves no
+step key (no step graph holds a bake tool: tests/test_bake_manifest.py) and no window or story key.
+
+## Resume of a failed bake
+
+How a failed warm bake resumes on the cold bake's results (the user's rule: every step single and resumable). Run the same command
+again: `bake/release.sh --run` (a package: `tools/land_package.sh --resume NAME [BRANCH...]`, which runs the release again). Every step
+runs again and reads back what the inputs did not move; nothing is resumed from the dead release's scratch (`$work`, removed when it
+ends and swept at the next start). What is kept, and where:
+- the piece store `<storage>/bake-store/<checkout>/pieces.sqlite` (bake/paths.py bake_store()): the transformers' pieces (reading facts,
+  people, rooms layout, edges, rooms), the height windows per pass (solve_regions.land.<pass>), the surface, planes, paint and join
+  tiles, the side pieces' keys, the land's answers of the edges with their key (land_answer, land_asked), the verify's verdicts;
+- the kept states `<storage>/bake-store/<checkout>/keep/` (bake_keep()): the surface before the notch, `stamp/`, `constraints/`, each
+  with its parts and the reads of its making;
+- the caches `<storage>/cache/` (bake/paths.py cache()): `bake-story` (the story passes' shifts), `bake-calls/side_compose` and
+  `bake-calls/coarse_bodies`, `bake-tasks/cave-shell`, the Arda entry, the mountains' field, the native kernels.
+What runs again in a resume: the Godot steps (bake input, ways, seat, found land: FEAT.586) and the whole-map passes above the tiles
+(planes join, after-planes: PERF.76/77). A step that failed half way kept nothing it had not committed: the store writes a step's
+pieces in one transaction, a kept state is written whole and renamed (a killed one's `.part` is swept at the next save).
+
 ## Handoff / resume
 
-Updated: 2026-12-09
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: list what ran again in the resume and why
-Blockers / unverified: none
+Updated: 2026-12-10
+Commit: branch perf/79-replay
+Implemented: keeps beside the store; story cache sees forked workers and read-back windows; window reads and call-cache files named by role; edge-land answers keyed on the land's content
+Validation: tests/test_bake_replay_keeps.py, test_call_cache.py, test_warm_read_back.py (Replay), test_story_cache.py, test_transform_edge_land.py, test_bake_manifest.py
+Resume: a failed warm bake runs `bake/release.sh --run` again (a package: `tools/land_package.sh --resume NAME`); what it reads back and from where: "Resume of a failed bake" above.
+Next action: the landing's cold + warm release bake shows the table's expected replay; planes and after-planes go to PERF.76/77
+Blockers / unverified: disk (the store folder outlives its worktree: FIX.1049): the kept states take about 1.45 GB a release-baking checkout (surface 777 MB, stamp 228 MB, constraints 2 x ~220 MB, measured on pkg17bake's stage 1); no bake run (workers do not bake); the edge-land key leaves out only manifest.json and planes_faces.json's clocks

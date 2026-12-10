@@ -150,7 +150,7 @@ func adopt(body: Node3D, path: String) -> void:
 func give_back(body: Node3D) -> bool:
 	if _closed or body == null or not is_instance_valid(body) or body.get_parent() != null:
 		return false
-	var pristine_meta: Variant = body.get_meta(PRISTINE, null)
+	var pristine_meta: Variant = TypedRead.meta(body, PRISTINE)
 	var pristine: Pristine = pristine_meta if pristine_meta is Pristine else null
 	if pristine == null:
 		return false

@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
 import store_check  # noqa: E402
 from bake import map_seed, paths as store_paths  # noqa: E402
+from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
 
 
 def md5(b): return hashlib.md5(b).hexdigest()
@@ -110,9 +111,7 @@ class Machine:
         run('git', '-C', self.repo, 'config', 'user.email', 'test@example.com')
         run('git', '-C', self.repo, 'config', 'user.name', 'test')
         run('git', '-C', self.repo, 'config', 'commit.gpgsign', 'false')
-        # No detached `git gc --auto` / maintenance after a push: it raced the temp dir's cleanup (FIX.253).
-        run('git', '-C', self.repo, 'config', 'gc.auto', '0')
-        run('git', '-C', self.repo, 'config', 'maintenance.auto', 'false')
+        disable_git_store_maintenance(self.repo)
         self.write('indemma/data/world/bake.json', json.dumps({'sources': {'default_root': '../../../arda-in'}}).encode())
 
     def write(self, rel, data):
@@ -153,8 +152,7 @@ class StoreRepo(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.remote = os.path.join(self.tmp.name, 'github.git')
         run('git', 'init', '-q', '--bare', '-b', 'main', self.remote)
-        for key, value in (('gc.auto', '0'), ('receive.autogc', 'false'), ('maintenance.auto', 'false')):
-            run('git', '-C', self.remote, 'config', key, value)
+        disable_git_store_maintenance(self.remote)
         self.a = Machine(self.tmp.name, 'desktop', self.remote)
         self.map, self.grid = b'<map>rooms</map>', b'GRID-ONE'
         self.a.write('adra.xml', self.map)

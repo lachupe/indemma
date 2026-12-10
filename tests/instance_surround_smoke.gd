@@ -335,7 +335,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 		var world: MultiMeshInstance3D = view.get_node_or_null("World") as MultiMeshInstance3D
 		check(world != null and world.multimesh != null and world.multimesh.instance_count > 0,
 			"with the world's kept batch in it")
-		var tiles: ShaderMaterial = view.get_meta("tiles", null)
+		var tiles: ShaderMaterial = TypedRead.meta(view, "tiles")
 		check(tiles != null and (tiles.get_shader_parameter("wedge_facing") as Vector2).is_equal_approx(Vector2(1, 0)),
 			"drawn only in the wedge east of the court")
 	var east_faces: int = 0

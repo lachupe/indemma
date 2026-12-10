@@ -1,11 +1,14 @@
 ---
 id: "FIX.1056"
 kind: "fix"
-status: "open"
-priority: "P1"
+status: "needs-verification"
+priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+landed: "a9205338bbbd 2026-12-10"
 ---
 
 # FIX.1056 — ground_jobs_stress_smoke: no room of level 0 in the box round 4657 has a road width in the baked ground table (after pkg16's layout through the store?)
@@ -29,11 +32,25 @@ Fact and owner: the land's roads -> the baked ground records (tools/facts.py who
 
 ground_jobs_stress_smoke, ground_build_smoke, road_facts_smoke.
 
+## Decisions and evidence
+
+Probe on main 2026-12-10: the bake and the game are fine. layout.var holds 4015 ground rows with "tw"; the game's
+GroundTable has 3437 level-0 rows with a road width, 416 of the 1603 in the box round 4657. The test's table had none
+because GroundInput.of(catalogue, layout) read the road offsets from the layout it was given but built its table with
+GroundTable.of(catalogue), which read catalogue.layout: before LayoutPipeline.commit() those are two layouts, and the
+test asked before commit. The game's loader (BakedMapLoad) passes the catalogue's own layout, so it never showed.
+Fix: GroundTable.of(catalogue, layout) builds from the layout it is handed; one layout for the whole input.
+
+Second half (2026-12-10, after pkg19): the table still had no roads because the test laid the map with the bake's
+pipeline (LayoutPipeline.load()), whose layout holds no baked ground records ("GroundHeight: the baked layout holds
+no ground records"), and read it with the game's readers (FIX.1034's class). The test now opens the map as the game
+does (BakedMapLoad.open_map() with ground_prep = GroundInput.of), as ground_build_smoke does. Green alone.
+
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
-Commit: none
-Implemented: nothing
+Commit: fix/ground-one-layout
+Implemented: GroundTable.of takes the layout
 Validation: red: <storage>/tmp/hunt/br1/ground_jobs_stress_smoke.log
-Next action: count GroundTable.roads over the whole map on main; if zero, find where pkg16 dropped them.
-Blockers / unverified: whether roads still draw in the game
+Next action: lands with the bug-fix batch.
+Blockers / unverified: none (roads draw: 3437 rows)

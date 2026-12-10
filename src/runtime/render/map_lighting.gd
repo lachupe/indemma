@@ -859,7 +859,7 @@ func apply_lamps(weight: float) -> void:
 		lamp.light_energy = energy
 		lamp.visible = energy > 0.01
 
-func frame(camera_size: float, eye: float = -1.0, in_eye: bool = false) -> void:
+func frame(camera_size: float, eye: float = -1.0, in_eye: bool = false, flat: bool = false) -> void:
 	first_person = in_eye
 	zoom = maxf(camera_size, 0.0)
 	eye_distance = eye if eye >= 0.0 else zoom * EYE_PER_ZOOM
@@ -867,7 +867,7 @@ func frame(camera_size: float, eye: float = -1.0, in_eye: bool = false) -> void:
 	if absf(sun.directional_shadow_max_distance - reach) > 0.5:
 		sun.directional_shadow_max_distance = reach
 	if is_inside_tree():
-		DrawReach.follow(get_tree(), eye_distance, first_person)
+		DrawReach.follow(get_tree(), eye_distance, first_person, DrawReach.flat_depth_of(zoom) if flat else 0.0)
 
 static func shadow_reach(eye: float) -> float:
 	return clampf(eye * SHADOW_PER_EYE, SHADOW_NEAREST, SHADOW_FARTHEST)

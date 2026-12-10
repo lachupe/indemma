@@ -559,30 +559,29 @@ func history_keys(console: ConsolePanel, submitted: Array[String]) -> void:
 	check(app.body_view.current == "1", "and none of the keys moved the character: %s" % app.body_view.current)
 	await send(KEY_U, 0, KEY_NONE, true)
 
-## The keys that used to switch the views, the walls, the projection and the menu's pin, pressed
-## with nothing focused, where a hotkey would act. The view is taken off the character first, as a
-## pan does, so that the room view would show by following again and the whole map by the zoom.
-## P was the menu's pin; since 2026-09-30 it opens the character sheet (TODO 10.4), which
-## tests/character_sheet_smoke.gd checks, so it is no longer pressed here.
 func retired_keys() -> void:
 	app.camera_controller.nearby_view()
 	app.rig.yaw = 0.7
 	var before: Array = [app.rig.follow_enabled, app.rig.camera.size, app.rig.yaw,
 		app.window.transparent_walls, app.rig.camera.projection, app.hud.menu.any_popup_open()]
-	for pair: Array in [[KEY_F, 102], [KEY_R, 114], [KEY_H, 104], [KEY_C, 99], [KEY_TAB, 9]]:
-		await send(pair[0], pair[1])
+	var unbound: Array[String] = []
+	for letter: String in ["F", "R", "H", "C", "Tab"]:
+		if app.hud.bindings.command_for(InputBindings.PLAY, InputBindings.parse_chord(letter).event()).is_empty():
+			unbound.append(letter)
+	check(unbound.has("Tab"), "Tab is bound to nothing in play")
+	for letter: String in unbound:
+		var key: Key = OS.find_keycode_from_string(letter)
+		await send(key, letter.to_lower().unicode_at(0) if letter.length() == 1 else 9)
 	var after: Array = [app.rig.follow_enabled, app.rig.camera.size, app.rig.yaw,
 		app.window.transparent_walls, app.rig.camera.projection, app.hud.menu.any_popup_open()]
-	check(after == before, "F, R, H and C are not hotkeys, and Tab changes no view: %s, was %s" % [str(after), str(before)])
+	check(after == before, "%s, bound to nothing, change no view: %s, was %s" % [", ".join(unbound), str(after), str(before)])
 	check(root.gui_get_focus_owner() == null, "and Tab gives focus to no control")
 	app.camera_controller.focus_room()
 
 ## Keypad 0 flees, 5 escapes and Shift with a direction escapes that way: with nothing open, then
 ## with a drop-down open, then with the room menu open. A plain direction still only walks.
 func fight_keys(link: OfflineLink) -> void:
-	# F1 kill, F2 bash, F3 bash the target as they were: the "classic" preset (HUD v1 round 3 gives F1-F12 to
-	# the twelve cells by default; hud_round3_smoke checks those).
-	app.hud.bindings.lay([], "classic")
+	app.hud.bindings.lay([shipped_include("keys-classic")])
 	var menus: Array[PopupMenu] = [null, app.hud.menu.popup_of("Game"), app.hud.menu.popup_of("Settings/Interface/Key hints"), app.room_context]
 	for menu: PopupMenu in menus:
 		var where: String = "with nothing open" if menu == null else "with %s open" % menu.name

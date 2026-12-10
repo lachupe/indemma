@@ -532,13 +532,15 @@ func load_keys(kept: Dictionary) -> void:
 func load_key_layers() -> void:
 	var chosen: Dictionary = key_profile()
 	commands.load_rules("" if chosen.is_empty() else plays_of(chosen))
+	lay_keys(chosen)
+
+func lay_keys(chosen: Dictionary) -> void:
 	var refused: PackedStringArray = commands.lay_bindings()
 	var lines: PackedStringArray = []
 	lines.append_array(refused)
 	for entry: Dictionary in ports.ui.hud.bindings.taken():
 		if str(entry["layer"]) != "system":
 			lines.append("%s: %s, was %s (%s)" % [entry["input"], entry["by"], entry["from"], entry["layer"]])
-	# The keys of a character whose profile is not the one played: only the keys follow it.
 	var played: String = str(ports.session.profile().get("name", ""))
 	if not chosen.is_empty() and not ports.session.profile().is_empty() and str(chosen.get("slug", "")) != str(ports.session.profile().get("slug", "")):
 		lines.append("MUME plays %s: its keys are used; the map and the rest stay %s's until that profile is played" % [
