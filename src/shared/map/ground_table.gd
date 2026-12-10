@@ -22,11 +22,11 @@ var stats: Dictionary = {}
 func rect(row: int) -> Rect2:
 	return Rect2(rects[row * 2], rects[row * 2 + 1])
 
-static func of(catalogue: MapCatalogue) -> GroundTable:
-	var table: GroundTable = of_rows(catalogue.layout.room_rows)
+static func of(catalogue: MapCatalogue, layout: MapLayout) -> GroundTable:
+	var table: GroundTable = of_rows(layout.room_rows)
 	table.catalogue = catalogue
-	table.layout = catalogue.layout
-	table.version = catalogue.layout.version
+	table.layout = layout
+	table.version = layout.version
 	return table
 
 static func of_rows(source: RoomRowsFile) -> GroundTable:

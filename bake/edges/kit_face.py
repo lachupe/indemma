@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from bake import wall_kits
-from bake.edges import doors, doorway_openings
+from bake.edges import doors, doorway_openings, houses
 from bake.room_facts import look, wear as room_wear
 from bake.room_facts import presentation as p
 from bake.room_facts.catalogue import SIDES
@@ -15,6 +15,8 @@ from bake.sides import boundary, door_models
 PARAPET_LOW = 1.6
 CREST_LOW = 1.2
 NATURAL_FAMILIES = ("den", "perch")
+MODEL_FAMILY = "worked"
+UNDER_MODEL = "under_model"
 PACK_FILE = "res://assets/%s/%s.glb"
 WALL_FILE = "template-wall"
 DEFAULT_FAMILY = "natural"
@@ -102,15 +104,59 @@ def stated(step, rid, side, narrowed=False):
         return {}
     if p.stands_aloft(step, rid) or layout.fall_cell(rid):
         return {}
-    if layout.family_of(layout.space_of(rid)) in NATURAL_FAMILIES:
-        return {}
+    face = room_face(step, rid, side, narrowed)
+    if not face or not taken_off(step, rid):
+        return face
+    if face["cause"] == "stone":
+        face["cause"] = "building"
+    face["built"] = True
+    face.pop("town", None)
+    return face
+
+
+def taken_off(step, rid):
+    if step.layout.keeps_inside(rid):
+        return False
+    return step.facts.of(UNDER_MODEL, rid, lambda: houses.under_model(step, rid))
+
+
+def model_face(step, rid):
+    patch = step.resolve(rid)
+    wears = room_wear.of(step, rid, patch, MODEL_FAMILY)
+    tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
+    face = {"cause": "building", "family": MODEL_FAMILY, "hewn": bool(patch.get("hewn", False)),
+            "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": True, "kit": wears["kit"],
+            "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
+            "saturation": float(patch.get("saturation", -1.0))}
+    face[STANDS] = {"hand": wears["hand"], "rock": False, "walled": p.walled_building(step, rid), "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
+                    "first": room_wear.by_id(min(step.layout.house(rid) or [rid], key=room_wear.by_id))}
+    if wears["fallback"]:
+        face["fallback"] = True
+    if wears["walls"]:
+        face["walls"] = wears["walls"]
+    if wears["culture"]:
+        face["culture"] = wears["culture"]
+    return face
+
+
+def bordered_model(step, rid, side, narrowed):
+    if not taken_off(step, rid):
+        return False
+    kind = str(boundary.boundary(step, rid, side, step.land).get("kind", "none"))
+    return kind != "none" or narrowed or SIDES[side] in step.catalogue.exits_of(rid)
+
+
+def room_face(step, rid, side, narrowed):
+    c, layout = step.catalogue, step.layout
     beside = layout.beside(rid, side)
+    if layout.family_of(layout.space_of(rid)) in NATURAL_FAMILIES:
+        return model_face(step, rid) if bordered_model(step, rid, side, narrowed) else {}
     if any(layout.eased(rid, other) and way_between(step, rid, other, side) for other in beside):
         return {}
     said = boundary.boundary(step, rid, side, step.land)
     kind = str(said.get("kind", "none"))
     if kind == "none" and not narrowed:
-        return {}
+        return model_face(step, rid) if bordered_model(step, rid, side, narrowed) else {}
     patch = step.resolve(rid)
     terrain = c.field(rid, "terrain", "FIELD")
     town_wall = kind == "stone" and bool(said.get("town_side", False))
@@ -121,11 +167,11 @@ def stated(step, rid, side, narrowed=False):
     if not family or not available(family):
         family = str(patch.get("masonry", look.default_family(terrain)))
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid))) or not available(family):
-            return {}
+            return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
     wears = room_wear.of(step, rid, patch, family)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
-        return {}
+        return model_face(step, rid) if taken_off(step, rid) else {}
     tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
     face = {"cause": cause, "family": family, "hewn": bool(patch.get("hewn", False)),
             "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": built, "kit": wears["kit"],

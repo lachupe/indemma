@@ -95,7 +95,7 @@ func run() -> void:
 			var anchor: String = SpaceSchema.front_room(layout.space(layout.frame_of(ROOF)))
 			var under: float = float(app.world_terrain.height_under(layout.rect_of(anchor)))
 			for key: String in ["tiles", "relief"]:
-				var material: ShaderMaterial = seen.get_meta("tiles" if key == "tiles" else "relief_view", null)
+				var material: ShaderMaterial = TypedRead.meta(seen, &"tiles" if key == "tiles" else &"relief_view")
 				var shift: Vector3 = seen.position
 				var origin: Variant = material.get_shader_parameter("world_origin") if material != null else null
 				var world_origin: Vector2 = (app.window.horizon.material if key == "tiles" else horizon.get("material")).get_shader_parameter("world_origin")

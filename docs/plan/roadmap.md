@@ -12,8 +12,8 @@ links its plan or ticket; the current goals are in [goals.md](goals.md).
 In order ([goals.md](goals.md) holds the list of unfinished topics):
 1. Stabilize: the root-cause tickets FIX.791-800 (doors, walls, ways, models, terrain, flicker), their tied map edits verified,
    the acceptance page empty. The blocks B1-B11 (docs/tasks/blocks/BLOCKS.md) are folded into these tickets.
-2. Finish the unfinished topics: caves, walls and miniatures, doors, houses, models, terrain, storey height by culture,
-   cities as icons, the old kits.
+2. Finish the unfinished topics, in seven groups (the user, 2026-12-10): caves, walls and miniatures, exits and secrets,
+   houses, landmarks and special places, terrain and land, sound; old GPUs and the old kits under the release track.
 3. Prepare the release: the release builds and launcher per platform (two public releases out, 2026-12-09), the client's
    config tree, setup and line engine, the Windows check.
 4. Fast loop (goal 4): the bake in Python with steps that talk through the store and resume alone (FEAT.586, PERF.79,

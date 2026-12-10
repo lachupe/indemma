@@ -41,7 +41,7 @@ func run() -> void:
 	check(room.is_wall_faded(0), "the wall between the camera and the character fades")
 	check(recorded.material_override != solid and bare.material_override != solid, "recorded and bare pieces both took a twin")
 	check(bare.material_override == recorded.material_override, "the bare piece fades through the same twin")
-	check(bare.get_meta("opaque_material", null) == solid, "the bare piece now carries its opaque material")
+	check(TypedRead.meta(bare, "opaque_material") == solid, "the bare piece now carries its opaque material")
 	check(no_material.material_override == null, "a piece with no material of its own is left alone")
 	room.update_wall_visibility(camera, Vector3(-3.0, 0.0, 0.0))
 	check(not room.is_wall_faded(0), "the wall comes back when the character is on the camera's side")

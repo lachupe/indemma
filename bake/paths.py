@@ -195,6 +195,23 @@ def keep():
     return os.path.join(beside_checkout(), 'keep')
 
 
+STORE_ENV = 'MUME_BAKE_STORE'
+
+
+def bake_store(project=None):
+    """Where a checkout's piece store lives (bake/store.py, ADR 0256 D3): MUME_BAKE_STORE, else
+    <storage>/bake-store/<checkout folder name>/pieces.sqlite. Not the scratch folder (swept; the store must outlive a bake), never in git."""
+    if os.environ.get(STORE_ENV):
+        return os.environ[STORE_ENV]
+    return os.path.join(storage(), 'bake-store', os.path.basename(os.path.normpath(project or ROOT)), 'pieces.sqlite')
+
+
+def bake_keep(project=None):
+    """Where a checkout keeps its states (the stamp, the surface, the constraints: bake/surface_resume.py): beside its piece store, so
+    they outlive the release that made them and the next bake of the same inputs reads them back (PERF.79)."""
+    return os.path.join(os.path.dirname(os.path.abspath(bake_store(project))), 'keep')
+
+
 def storage():
     """The per-machine folder of reports, caches and scratch: MUME_STORAGE, else storage/ beside the checkout."""
     return os.environ.get('MUME_STORAGE') or os.path.join(beside_checkout(), 'storage')

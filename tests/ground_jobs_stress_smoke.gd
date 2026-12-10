@@ -111,14 +111,14 @@ static func hold(lane: Mutex, held: Semaphore, msec: int) -> void:
 
 func check_map(map_path: String) -> void:
 	rng.seed = int(argument("seed", "7"))
-	var opts := LayoutPipeline.Options.new()
+	var opts := BakedMapLoad.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
-	opts.check_edits = false
+	opts.ground_prep = GroundInput.of
 	var loader := Thread.new()
-	loader.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), opts))
-	var laid: LayoutPipeline.LayoutResult = loader.wait_to_finish()
-	var input: GroundInput = GroundInput.of(laid.catalogue, laid.layout, laid.overlay)
-	check(laid.error.is_empty() and input != null and input.table != null, "the map is laid out with its ground %s" % laid.error)
+	loader.start(func() -> BakedMapLoad.Loaded: return BakedMapLoad.open_map(map_path, opts))
+	var laid: BakedMapLoad.Loaded = loader.wait_to_finish()
+	var input: GroundInput = laid.ground as GroundInput
+	check(laid.error.is_empty() and input != null and input.table != null, "the baked map is opened as the game opens it, with its ground %s" % laid.error)
 	if not laid.error.is_empty() or input == null or input.table == null:
 		return
 	var catalogue: MapCatalogue = laid.catalogue
@@ -129,8 +129,7 @@ func check_map(map_path: String) -> void:
 	current_scene = app
 	await process_frame
 	app.initial_reference = "local:" + argument("room", "4657")
-	app.startup_watch.finish_load(StartupWatch.load_result(catalogue, laid.overlay, map_path, MapSource.OVERLAY, laid.surface,
-		GroundInput.of(laid.catalogue, laid.layout, laid.overlay)))
+	app.startup_watch.finish_load(StartupWatch.load_result(catalogue, laid.overlay, map_path, MapSource.OVERLAY, laid.surface, input))
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	check(is_same(terrain.takeup.ground_jobs, horizon.ground_jobs) and horizon.ground_jobs._warm,
@@ -157,8 +156,7 @@ func held_level(input: GroundInput) -> void:
 	terrain.takeup._mask_base_key = ""
 	terrain._mask_key = ""
 	terrain.takeup._base_table = null
-	terrain.ways._offsets_known.clear()
-	terrain.ways._sensitive.clear()
+	terrain.ways.forget()
 	app.window.spread_distant = true
 	app.window.reload_visuals(false)
 	check(horizon.level0_batches == batches + 1 and terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE),

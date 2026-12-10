@@ -552,7 +552,7 @@ static func pick(layout: MapLayout, active: StringName, hit: Vector3, origin: Ve
 		var under := Vector3i(column.x, column.y, roundi((at.y - land) / Grid.LEVEL_HEIGHT))
 		if not layout.land.elevation.is_empty():
 			under = raised_cell(layout, active, under, at.y)
-		var found: String = pick_in_spaces(layout, MapLayout.spaces_over(layout, active, under), at, prefer)
+		var found: String = pick_in_spaces(layout, spaces_at(layout, active, under, at), at, prefer)
 		if not found.is_empty():
 			return found
 	var cell := Vector3i(floori(hit.x / Grid.SIZE + 0.5) + origin.x, floori(-hit.z / Grid.SIZE + 0.5) + origin.y, 0)
@@ -567,6 +567,14 @@ static func pick(layout: MapLayout, active: StringName, hit: Vector3, origin: Ve
 	if column.x != cell.x or column.y != cell.y:
 		point = Vector2(cell.x, cell.y)
 	return pick_room(layout, point, active, cell.z, prefer)
+
+static func spaces_at(layout: MapLayout, frame: StringName, cell: Vector3i, at: Vector3) -> Array[StringName]:
+	var found: Array[StringName] = MapLayout.spaces_over(layout, frame, cell)
+	for space: StringName in spaces_in(layout, frame):
+		if not found.has(space) and layout.frames.spaces.has(space) and layout.frames.spaces[space]["display"] != "hidden" \
+				and footprint_holds(layout.frames.spaces[space], at):
+			found.append(space)
+	return found
 
 static func pick_in_spaces(layout: MapLayout, spaces: Array[StringName], at: Vector3, prefer: String) -> String:
 	for space: StringName in spaces:

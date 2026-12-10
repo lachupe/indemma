@@ -123,6 +123,8 @@ def commit(store: Path, relative: str, message: str) -> None:
 
 
 def push_later(store: Path) -> None:
+    if not origin(store):
+        return
     subprocess.Popen([sys.executable, str(ROOT / "tools/status.py"), "sync", "--quiet"], stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
                      env={**os.environ, "INDEMMA_STATUS_REPO": str(store)})

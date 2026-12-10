@@ -6,16 +6,27 @@ var reach_preload: ReachPreload = ReachPreload.new(self)
 var resting_pool: RestingPool = RestingPool.new(self)
 var local_spaces: LocalSpaces = LocalSpaces.new(self)
 var roofing: WindowRoofs = WindowRoofs.new(self)
+var guides: WindowGuides = WindowGuides.new(self)
 var wall_fade: WallFade = WallFade.new(self)
 var buildings := BuildingIndex.new()
 var stand_in_renew: StandInRenew = StandInRenew.new(self)
 var desired: Array[String] = []
 var pending: Array[String] = []
-var radius: int = 8
+var far_rooms: Dictionary[String, bool] = {}
+var _far_stale: bool = true
+var _far_cells: int = 0
+var radius: int:
+	get:
+		return _radius_set if _radius_set > 0 else DrawReach.window_cells()
+	set(value):
+		_radius_set = value
+var _radius_set: int = 0
+var _radius_seen: int = 0
 const EYES_REACH: int = 5
 const EYES_REACH_INSIDE: int = 2
 var regime: StringName = ViewRegime.MAP
 var limit: int = 289
+const BESIDE_CELLS: float = 1.5
 const WHOLE_STOREY_MOST: int = 320
 var revision: int = 0
 var current: String = ""
@@ -274,6 +285,7 @@ func refresh(id: String) -> void:
 	var around: String = id
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
+	_radius_seen = radius
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
 	for candidate: String in desired:
@@ -294,9 +306,12 @@ func refresh(id: String) -> void:
 	var kept_shown: bool = false
 	_shown_retired.clear()
 	reach_preload.shown_ahead = false
+	_far_stale = true
+	guides.dirty = true
 	if frame != active_frame or storey != drawn_storey:
 		budget.open(STEP_SWITCH)
 		kept_shown = switch_frame(frame, storey, wanted)
+		aim_far()
 		budget.close()
 		switched = true
 	var relevelled: bool = false
@@ -340,8 +355,10 @@ func refresh(id: String) -> void:
 	for candidate: String in desired:
 		if (not views.has(candidate) and not resting_pool.resting.has(candidate)) or _stale.has(candidate):
 			pending.append(candidate)
+	nearest_first()
 	if walking and pending.size() > 1:
 		reach_preload.order_along()
+		beside_first()
 	_filling = pending.size() * 2 > desired.size()
 	_refreshed_frame = Engine.get_process_frames()
 	note_building(switched)
@@ -430,7 +447,64 @@ func _process(delta: float) -> void:
 	edges.sync()
 	budget.close()
 
+func nearest_first() -> void:
+	var rings: Dictionary[String, float] = rings_of(pending)
+	var places: Dictionary[String, int] = {}
+	for index: int in range(pending.size()):
+		places[pending[index]] = index
+	pending.sort_custom(func(a: String, b: String) -> bool:
+		return rings[a] < rings[b] if rings[a] != rings[b] else places[a] < places[b])
+
+func beside_first() -> void:
+	var rings: Dictionary[String, float] = rings_of(pending)
+	var beside: Array[String] = pending.filter(func(room: String) -> bool: return rings[room] <= BESIDE_CELLS)
+	var beyond: Array[String] = pending.filter(func(room: String) -> bool: return rings[room] > BESIDE_CELLS)
+	pending = beside + beyond
+
+func rings_of(rooms: Array[String]) -> Dictionary[String, float]:
+	var layout: MapLayout = catalogue.layout
+	var body: Vector2 = layout.centre_of(current)
+	var rings: Dictionary[String, float] = {}
+	for room: String in rooms:
+		var apart: Vector2 = (layout.centre_of(room) - body).abs()
+		rings[room] = 0.0 if room == current else maxf(apart.x, apart.y)
+	return rings
+
+func follow_reach() -> void:
+	if _radius_set > 0 or catalogue == null or current.is_empty() or radius == _radius_seen:
+		return
+	refresh(current)
+
+func aim_far() -> void:
+	_far_cells = DrawReach.far_cells("", regime == ViewRegime.EYES)
+	far_rooms = rooms_within(_far_cells)
+	_far_stale = true
+
+func follow_far() -> void:
+	var cells: int = DrawReach.far_cells("", regime == ViewRegime.EYES)
+	if catalogue == null or (not _far_stale and cells == _far_cells):
+		return
+	_far_stale = false
+	_far_cells = cells
+	far_rooms = rooms_within(cells)
+	roofing.follow_far()
+	local_spaces.follow_far()
+
+func rooms_within(cells: int) -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	if catalogue == null or not catalogue.rooms.has(current):
+		return found
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(current)
+	var middle: Vector2 = layout.centre_of(current)
+	for level: int in levels_drawn(current):
+		for candidate: String in RectIndex.near_point(layout, middle, float(cells), frame, level):
+			if not layout.deathtrap(candidate) and catalogue.drawn(candidate) and StoreyRead.drawn_with(layout, candidate, current):
+				found[candidate] = true
+	return found
+
 func stream(delta: float) -> void:
+	follow_reach()
 	local_spaces.apply_shells()
 	barrier_preload.poll()
 	edges.sync()
@@ -496,6 +570,11 @@ func stream(delta: float) -> void:
 		left = budget.take(FILL, PRIORITY_FILL)
 		update_boundaries_near(changed)
 		at = charge_split(FILL, at, left)
+	if not stepped and not layout_pending and catalogue != null:
+		budget.open(&"far.rooms")
+		follow_far()
+		budget.close(&"far.rooms")
+		at = lap()
 	if not stepped:
 		left = budget.take(ROOFS, PRIORITY_ROOFS)
 		var done: int = roofing.sync_dirty_roofs(at + left - _lid_cost)
@@ -526,6 +605,7 @@ func stream(delta: float) -> void:
 		freed_most = maxi(freed_most, free_evicted(delta))
 		budget.close()
 	make_distant()
+	guides.follow()
 	if not stepped and not layout_pending:
 		budget.open(ReachPreload.REACH)
 		reach_preload.follow_reach()
@@ -718,6 +798,7 @@ var _stale: Dictionary[String, bool] = {}
 
 func erase_view(id: String) -> void:
 	views.erase(id)
+	guides.forget(id)
 	_stale.erase(id)
 	_side_stale.erase(id)
 
@@ -771,6 +852,7 @@ func build_all_pending() -> void:
 		build_pending_room(pending.pop_front())
 	_filling = false
 	roofing.settle_stale_roofs()
+	follow_far()
 	local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true, true)
 	roofing.build_waiting_ceilings(-1)
 	sync_boundaries()
@@ -791,6 +873,7 @@ func settle_now() -> void:
 		roofing.settle_stale_roofs()
 		if not built.is_empty():
 			update_boundaries_near(built)
+		follow_far()
 		roofing.sync_dirty_roofs(-1)
 		local_spaces.build_waiting_spaces(func(_done: int) -> bool: return true, true)
 		free_retiring(retiring.size())
@@ -813,7 +896,7 @@ func drawn_whole() -> bool:
 
 func settled() -> bool:
 	return pending.is_empty() and resting_pool.waking.is_empty() and roofing.ceilings_pending.is_empty() and local_spaces.spaces_waiting.is_empty() \
-		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any()
+		and retiring.is_empty() and roofing.roofs_dirty.is_empty() and _owners_dirty.is_empty() and not horizon.making_any() and not _far_stale
 
 func switch_frame(frame: StringName, storey: int, wanted: Dictionary[String, bool]) -> bool:
 	revision += 1
@@ -880,8 +963,9 @@ func put_away(same_frame: bool = false) -> void:
 func take_down() -> void:
 	flush_stale()
 	resting_pool.flush_resting()
-	for view: MapRoomView in views.values():
-		retire(view)
+	for id: String in views:
+		guides.forget(id)
+		retire(views[id])
 	views.clear()
 	for roof: MapRoof in roofing.roofs.values():
 		remove_child(roof)
@@ -1206,6 +1290,16 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
 	var most: int = maxi(limit, WHOLE_STOREY_MOST) if reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0 else limit
+	for level: int in levels_drawn(around):
+		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
+			if result.size() >= most:
+				break
+			if candidate != around and not layout.deathtrap(candidate):
+				result.append(candidate)
+	return result
+
+func levels_drawn(around: String) -> Array[int]:
+	var layout: MapLayout = catalogue.layout
 	var storey: int = layout.storey_of(around)
 	var levels: Array[int] = []
 	levels.assign(range(shown_storey(around), floor_storey(around) - 1, -1))
@@ -1213,13 +1307,7 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 		var above: Array[int] = []
 		above.assign(range(storey + 1, StoreyRead.highest_storey(layout, layout.frame_of(around)) + 1))
 		levels = levels.slice(0, 1) + above + levels.slice(1)
-	for level: int in levels:
-		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
-			if result.size() >= most:
-				break
-			if candidate != around and not layout.deathtrap(candidate):
-				result.append(candidate)
-	return result
+	return levels
 
 func over_head(id: String) -> bool:
 	if catalogue == null or current.is_empty() or not catalogue.rooms.has(id) or not catalogue.rooms.has(current):
@@ -1266,7 +1354,10 @@ func surround_storey(id: String) -> int:
 	var frame: StringName = catalogue.layout.frame_of(id)
 	if StoreyRead.below_shown(catalogue.layout, frame):
 		return catalogue.layout.storey_of(id)
-	return shown_storey(id) if FrameLandFile.has(catalogue, frame) else floor_storey(id)
+	var base: int = floor_storey(id)
+	if FrameLandFile.has(catalogue, frame) and base == catalogue.layout.storey_of(id):
+		return shown_storey(id)
+	return base
 
 
 func reach_for(id: String) -> int:
@@ -1280,7 +1371,7 @@ func reach_for(id: String) -> int:
 func storey_reach(id: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(id)
-	if frame == MapLayout.WORLD:
+	if frame == MapLayout.WORLD or not DrawReach.whole_storey():
 		return 0
 	var storey: int = shown_storey(id)
 	var low: int = floor_storey(id)
@@ -1531,9 +1622,10 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 			_welcomed = ""
 	else:
 		flush_stale()
-		for view: MapRoomView in views.values():
-			remove_child(view)
-			view.queue_free()
+		for id: String in views:
+			guides.forget(id)
+			remove_child(views[id])
+			views[id].queue_free()
 		views.clear()
 		for roof: MapRoof in roofing.roofs.values():
 			remove_child(roof)
@@ -1553,6 +1645,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 	masses.clear()
 	buildings.configure(catalogue)
 	surround.key = ""
+	aim_far()
 	_spaces_at_once = true
 	_marked_for = ""
 	refresh(current)
@@ -1567,9 +1660,9 @@ func update_boundaries() -> void:
 	var none: Dictionary[String, MapRoomView] = {}
 	horizon.sync_details(views if details_shown else none)
 	horizon.sync_spaces(local_spaces.space_roots if details_shown else {})
+	roofing.roofs_dirty.clear()
 	roofing.sync_roofs()
 	_owners_dirty.clear()
-	roofing.roofs_dirty.clear()
 	_labelled = current
 	_marked = BakedRooms.marks(catalogue, current)
 	_marked_for = current
@@ -1743,7 +1836,7 @@ func update_owners(id: String) -> void:
 	for side: int in range(4):
 		if not (view.long_sides[side] as Array).is_empty():
 			view.wall_shells[side].visible = not under_model
-			view.guides[side].visible = grid_enabled
+			guides.set_side(id, side, true)
 			var next: Array = layout.beside(id, side)
 			for piece: Array in view.long_sides[side]:
 				var shown: bool = not under_model
@@ -1756,7 +1849,7 @@ func update_owners(id: String) -> void:
 			continue
 		var context: EdgeContext = edge_context()
 		var owner: bool = EdgeLayer.owns_side(context, view, side)
-		view.guides[side].visible = grid_enabled and owner
+		guides.set_side(id, side, owner)
 		if view.is_in_group(&"owner_seen") and view.wall_shells[side].visible != owner:
 			owner_flips += 1
 			owner_flips_shown += int(owner)
@@ -1810,6 +1903,7 @@ func set_details_shown(on: bool) -> void:
 	if on == details_shown:
 		return
 	details_shown = on
+	guides.dirty = true
 	surround.visible = on and active_frame != MapLayout.WORLD and surround.body != null
 	for view: MapRoomView in views.values():
 		view.visible = on and not local_spaces.under_shell(view.id)
@@ -1833,6 +1927,6 @@ static func grid_mode_of(value: Variant) -> String:
 func set_grid_mode(mode: String) -> void:
 	grid_mode = mode if mode in GRID_MODES else "off"
 	horizon.set_grid(grid_enabled, grid_mode == "soft")
-	RoomExits.set_guides_soft(grid_mode == "soft")
 	if catalogue != null:
 		update_boundaries()
+	guides.follow()

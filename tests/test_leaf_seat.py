@@ -331,6 +331,55 @@ class CededLine(unittest.TestCase):
         self.assertEqual((unseated, unlaid), ([], []))
 
 
+class TakenOffModel(unittest.TestCase):
+
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+
+    def tearDown(self):
+        sk.use({"edges": []})
+
+    def test_the_way_lays_inside_and_the_yard_face_keeps_the_model(self):
+        rooms = {"a": dict(room(0, 0), terrain="INDOORS"), "b": room(1, 0)}
+        world = cb.make_world(rooms)
+        world["plates"], world["over"] = {}, {"a": "building"}
+        way = dict(door_way(), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven", doorway={"piece": "gate", "file": "wallkits/dwarven/gate", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate", "of": "gate"})
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
+        result = sp.verify(sp.run(world, [way], doc, ground), world, [way], doc, ground)
+        self.assertNotIn(KEY, result["held"])
+        self.assertEqual(result["inside"], {KEY: ["a"]})
+        g, ps = result["geos"][KEY], result["pieces"][KEY]
+        uc, w = sp.entrance_gap(g, result["sides"][KEY])
+        walls_at = [p.u for p in ps if p.role in st.KIT_ROLES]
+        self.assertTrue(any(u < uc - w / 2.0 for u in walls_at) and any(u > uc + w / 2.0 for u in walls_at), "a wall either side of the doorway")
+        self.assertFalse(any(abs(p.u - uc) < w / 2.0 - p.ar for p in ps if p.role in st.KIT_ROLES), "nothing in the doorway")
+        self.assertEqual({k: v for k, v in result["failures"].items() if v}, {})
+        self.assertEqual(sp.unproven_holds(result, world, [way]), [])
+        answers, unseated, unlaid = walls(result)
+        faces = answers[KEY]["faces"]
+        self.assertEqual((faces["a"]["wall"], faces["b"]["wall"]), ("kit", "model:world"))
+        self.assertEqual((unseated, unlaid), ([], []))
+
+    def test_a_way_the_edge_bake_gave_no_kit_face_stays_the_models_and_the_proof_names_it(self):
+        rooms = {"a": dict(room(0, 0), terrain="INDOORS"), "b": room(1, 0)}
+        world = cb.make_world(rooms)
+        world["plates"], world["over"] = {}, {"a": "building"}
+        way = door_way()
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
+        result = sp.run(world, [way], doc, ground)
+        self.assertEqual(result["held"].get(KEY), "model")
+        self.assertNotIn(KEY, result.get("inside") or {})
+        self.assertEqual([k for k, _ in sp.unproven_holds(result, world, [way])], [KEY], "a held way with no kit faces is a gap the proof names")
+
+    def test_record_refuses_an_edge_with_no_kit_facts(self):
+        with self.assertRaises(ValueError):
+            sk.record(cb.make_world({"a": room(0, 0), "b": room(1, 0)}), door_way())
+
+
 class Ratchet(unittest.TestCase):
     """The drawn check on the baked rows (data/world/ways.json.gz, stamped by the side stage): leaf ways whose seat stands no wall stay under
     tests/leaf_seat_ratchet.json `most.unseated`. A world baked before FIX.907 carries no stamp."""

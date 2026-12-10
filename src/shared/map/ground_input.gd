@@ -22,7 +22,7 @@ func offsets_at(id: String, cell: Vector2i, enabled: bool, secrets: Dictionary) 
 static func of(catalogue: MapCatalogue, layout: MapLayout, _overlay: MapOverlay) -> GroundInput:
 	if layout == null or catalogue == null:
 		return null
-	var input: GroundInput = of_rows(layout.room_rows, GroundTable.of(catalogue))
+	var input: GroundInput = of_rows(layout.room_rows, GroundTable.of(catalogue, layout))
 	input.layout = layout
 	input.catalogue = catalogue
 	return input

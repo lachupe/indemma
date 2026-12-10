@@ -265,10 +265,10 @@ def sides_probe(map_path, world, scratch):
         print("sides: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (", ".join(needed), sides_store()))
         return NOT_RUN
     kept_schema = edge_schema(copy)
-    from bake import edges
-    if kept_schema != edges.SCHEMA:
+    from bake import edge_pieces
+    if kept_schema != edge_pieces.SCHEMA:
         print("sides: NOT RUN: the kept release's edge table is schema %r, this code's edge stage writes %d: the side rules wait for the bake" % (
-            kept_schema, edges.SCHEMA))
+            kept_schema, edge_pieces.SCHEMA))
         return NOT_RUN
     if left:
         print("sides: note: %d check-only outputs not in the world nor the keep (the side stage reads none): %s" % (len(left), ", ".join(left)))

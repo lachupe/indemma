@@ -73,9 +73,7 @@ func differences(kept: Dictionary, fresh: Dictionary) -> String:
 func compare_fresh(terrain: Node3D, what: String) -> void:
 	var kept: Dictionary = snapshot(terrain)
 	var kept_chain: String = check_resident(terrain, what)
-	terrain.ways._offsets_known.clear()
-	terrain.ways._sensitive.clear()
-	terrain.ways._offsets_key = ""
+	terrain.ways.forget()
 	terrain.build_mask_base(app.catalogue, app.window, true)
 	var fresh: Dictionary = snapshot(terrain)
 	var fresh_chain: String = check_resident(terrain, what + ", afresh")

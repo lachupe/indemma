@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.452"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "220be6f667035bdf23cb7e466a209afd"
 requested_at: "2026-11-01T11:55:28Z"
+landed: "9785608c9fbf 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.452 — east is still looking absolutelly impossible to traverse and yet there is an exit in both directions
@@ -80,3 +83,7 @@ Triage 2026-11-14 (arch): not a hand fix, and no open ticket covers it. On main 
 ## Walls worker 2026-11-22 (fix/miniature-walls)
 
 Look 2026-11-22 (o452): the east exit to the lake is a shore height question (FIX.294 follow-up), not a wall. Not in this branch. Pictures: ../storage/tmp/walls/before1..3 (arch).
+
+## Fixed 2026-12-10
+
+fix/hunt-1210 (landed in pkg17b, 763dcacc8d): a way between water and land is an open way, not a barred ford (bake/edges/kinds.py way_kind_of), so no stone or reed course is laid across a river crossing (sides cause C).

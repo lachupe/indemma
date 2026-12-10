@@ -1148,7 +1148,7 @@ func set_carried_light(look: Dictionary) -> void:
 	var old: Node = skeleton.get_node_or_null(BodyProps.CARRIED_MOUNT) if skeleton != null else null
 	if old != null:
 		for prop: Node in old.get_children():
-			var held: Variant = prop.get_meta(&"settle", null)
+			var held: Variant = TypedRead.meta(prop, &"settle")
 			if held is Callable:
 				var settle: Callable = held
 				if skeleton.skeleton_updated.is_connected(settle):

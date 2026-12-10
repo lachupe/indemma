@@ -734,14 +734,20 @@ def _kernels(files):
                   for k in os.listdir(os.path.dirname(f)) if k.endswith(KERNEL_SOURCES))
 
 
-def code_key(*entries, root=ROOTS, stop=()):
-    """The sha256 of the code `entries` run: each file of code_files() by its path under `root` and its syntax tree without docstrings
-    (a comment or docstring edit keeps the key), a C kernel beside a module by its bytes, and the Python and numpy versions.
-    Cached per process by the files' (mtime, size), so a cache asking once a tile reads no file twice."""
+def code_and_kernels(*entries, root=ROOTS, stop=()):
+    """Every file a code key holds of `entries`: the modules of their import graph (code_files()) and the C and C++ kernels native.py
+    compiles when it is among them (_kernels()). code_key() and every kept state's key (bake/surface_resume.py) take their code here."""
     files = code_files(*entries, root=root, stop=stop)
-    kernels = _kernels(files)
+    return files + _kernels(files)
+
+
+def code_key(*entries, root=ROOTS, stop=()):
+    """The sha256 of the code `entries` run: each file of code_and_kernels() by its path under `root`, a module by its syntax tree
+    without docstrings (a comment or docstring edit keeps the key), a C kernel by its bytes, and the Python and numpy versions.
+    Cached per process by the files' (mtime, size), so a cache asking once a tile reads no file twice."""
+    files = code_and_kernels(*entries, root=root, stop=stop)
     signature = []
-    for path in files + kernels:
+    for path in files:
         stat = os.stat(path)
         signature.append((path, stat.st_mtime_ns, stat.st_size))
     signature = tuple(signature)
@@ -750,7 +756,7 @@ def code_key(*entries, root=ROOTS, stop=()):
         return held[1]
     digest = hashlib.sha256(VERSION)
     digest.update(_versions().encode() + b"\0")
-    for path in files + kernels:
+    for path in files:
         data = source_bytes(path, root)
         name = module_name(path, root).encode()
         digest.update(b"%d\0%s\0%d\0" % (len(name), name, len(data)))

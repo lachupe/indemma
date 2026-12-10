@@ -26,6 +26,9 @@ extends RefCounted
 # dict_of(v), arr_of(v). Use a typed local where the value's type is certain (`var n: int = row["n"]`); use the reader
 # where the data may hold a string, null or a missing key.
 
+static func meta(object: Object, name: StringName) -> Variant:
+	return object.get_meta(name) if object.has_meta(name) else null
+
 static func num(d: Dictionary, key: Variant, default: float = 0.0) -> float:
 	return num_of(d.get(key), default)
 

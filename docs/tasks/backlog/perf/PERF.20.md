@@ -36,11 +36,14 @@ Filed 2026-11-21 from what large engines do that the first PERF list missed.
 
 ## Handoff / resume
 
-Updated: 2026-11-21
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: refine, then measure with the tour
+Updated: 2026-12-10
+Commit: perf/far-ring (PERF.43's branch)
+Implemented: the grid guides: four hidden MeshInstance3D a room became one MultiMesh under the window made while the
+grid is on (WindowGuides; RoomExits.build_guide() and MapRoomView.guides deleted). Props stay nodes.
+Validation: Python only so far; tests/far_ring_smoke.gd check_grid() owed on the test machine
+Next action: props only on the builder probe's number (design `<storage>/perf/hlod-1210/DESIGN.md` section 9: the
+room_props share of a room's build and nodes; under a quarter of the build and a tenth of the nodes closes the props
+half)
 Blockers / unverified: the tour (PERF.1)
 
 ## Later findings (2026-11-27, Godot features study)

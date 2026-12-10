@@ -9,6 +9,8 @@ stage 1's land, by the same LandAsk code (bake/steps/edge_land.gd, Godot, outsid
 record's alternative whose answers are the land's replaces it and its side row; a record whose answers are all "no land" stays. The
 answers are pieces of this step's own kind `land_answer` (question -> answer): the change log names the questions whose answer moved,
 and the records they pick are the only ones that change (pick()). The export: the edge step's table so answered, without `land_if`.
+The answers are kept under the key of what they answer (asked_key(): the step's code, the bake's inputs and map, every land file but
+the run's records (land_sums()) and the questions; piece ASKED/"key"): a run whose key is the kept one and whose every question is held asks no Godot (PERF.79).
 """
 from __future__ import annotations
 
@@ -23,6 +25,7 @@ from bake.common import PROJECT
 
 NAME = "edge_land"
 ANSWER = "land_answer"
+ASKED = "land_asked"
 INPUTS = edge_pieces.KINDS
 PRODUCER = "bake/steps/edge_land.gd"
 NO_LAND = {"bank": "", "land": False, "sea": False}
@@ -108,9 +111,47 @@ def answered(table, answers):
     return out, changed
 
 
-def run_step(store, map_path, land, out, scratch=None, say=print, answers=None):
-    """One run: the edge step's table from its pieces, the land's answers (`answers` given: a test's, no Godot), the answers put as
-    pieces and the cursor in one transaction, the answered table written to `out`. Returns its counts."""
+RUN_RECORDS = ("manifest.json",)
+CLOCKED = ("planes_faces.json",)
+
+
+def unclocked(value):
+    """`value` without the run's clocks: every `timing` and every `*seconds` field, at any depth."""
+    if isinstance(value, dict):
+        return {k: unclocked(v) for k, v in value.items() if k != "timing" and not k.endswith("seconds")}
+    if isinstance(value, list):
+        return [unclocked(v) for v in value]
+    return value
+
+
+def land_sums(land):
+    """{name: sha256} of every file of the land folder (below it too) but the run's records: manifest.json left out (it records the
+    outputs' sums and every step's code key) and planes_faces.json taken without its clocks (unclocked()). A file a load of the land
+    may read is never left out: a mistake asks the land again."""
+    import hashlib
+    from bake import manifest
+    sums = {}
+    for name, sha in manifest._tree(land).items():
+        if name in RUN_RECORDS:
+            continue
+        if name in CLOCKED:
+            with open(os.path.join(land, name)) as handle:
+                sha = hashlib.sha256(json.dumps(unclocked(json.load(handle)), sort_keys=True).encode()).hexdigest()
+        sums[name] = sha
+    return sums
+
+
+def asked_key(code, map_path, land, questions):
+    """What the land's answers are answers of: the step's code key, the bake's input sums with the map's, the land's content
+    (land_sums()), and the questions."""
+    from bake import manifest
+    return manifest.key({"code": code, "inputs": manifest.input_sums({"map": map_path}), "land": land_sums(land), "questions": questions})
+
+
+def run_step(store, map_path, land, out, scratch=None, say=print, ask=None):
+    """One run: the edge step's table from its pieces, the land's answers (read back when asked_key() is the kept one and every question
+    is held, else asked of the land by `ask`: answers_of(), Godot), the answers and their key put as pieces with the cursor in one
+    transaction, the answered table written to `out`. Returns its counts."""
     from bake import keys as keys_mod, paths, room_reading
     from bake.dirty import Dirty
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
@@ -121,13 +162,18 @@ def run_step(store, map_path, land, out, scratch=None, say=print, answers=None):
         raise SystemExit("edge_land: the store holds no edge table (run bake/transform_edges.py first)")
     table = json.loads(edge_pieces.join(pieces, keys))
     questions = sorted({q for entry in table["land_if"].values() for q in entry["questions"]})
-    if answers is None:
-        answers = answers_of(questions, map_path, land, scratch or paths.scratch())
+    from bake.store import canon
+    held = d.all_bytes(ANSWER)
+    key = canon(asked_key(d.code, map_path, land, questions))
+    read_back = d.get_bytes(ASKED, "key") == key and all(q in held for q in questions)
+    if read_back:
+        answers = {q: load(held[q]) for q in questions}
+    else:
+        answers = (ask or answers_of)(questions, map_path, land, scratch or paths.scratch())
     missing = [q for q in questions if q not in answers]
     if missing:
         raise AnswersFailed(1)
-    held = d.all_bytes(ANSWER)
-    from bake.store import canon
+    d.put(ASKED, "key", key)
     moved = 0
     for q in questions:
         data = canon(answers[q])
@@ -140,9 +186,10 @@ def run_step(store, map_path, land, out, scratch=None, say=print, answers=None):
     resolved, changed = answered(table, answers)
     d.done()
     edge_pieces_write(resolved, out)
-    say("edge_land: %d records asked the land (%d questions, %d answers moved); %d answered other than no land -> %s" % (
-        len(table["land_if"]), len(questions), moved, len(changed), out))
-    return {"asked": len(table["land_if"]), "questions": len(questions), "moved": moved, "answered": len(changed)}
+    say("edge_land: %d records asked the land (%d questions, %s, %d answers moved); %d answered other than no land -> %s" % (
+        len(table["land_if"]), len(questions), "read back: the same land, inputs and code" if read_back else "asked of the land",
+        moved, len(changed), out))
+    return {"asked": len(table["land_if"]), "questions": len(questions), "moved": moved, "answered": len(changed), "read_back": read_back}
 
 
 def edge_pieces_write(table, out):

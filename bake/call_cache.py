@@ -5,7 +5,8 @@ kept() returns the kept result when nothing the call reads changed, else calls i
 The key: the code the call runs (bake/manifest.py code_key() of `code`, the import graph), the call's arguments (`args`, canonical JSON), and
 the bytes of every file the call opened for reading (recorded through builtins.open: gzip, json and ElementTree go through it), plus the files
 `named` outright (a reader in C would escape the record). An entry holds the bytes of each file the call writes (`outputs`) and its return
-value; a hit writes the same bytes, so the bake's output is byte for byte the call's. Kept under store_paths.cache("bake-calls/<label>")
+value; a hit writes the same bytes, so the bake's output is byte for byte the call's. A file goes by its role where the caller hands one
+(kept()'s `roots`, _names()), else by its path: an entry made in one release's scratch folder hits in the next (PERF.79). Kept under store_paths.cache("bake-calls/<label>")
 (MUME_CACHE moves it; MUME_BAKE_CALL_CACHE=off calls every time), the newest KEEP entries of each label."""
 from __future__ import annotations
 
@@ -76,14 +77,30 @@ class _Record:
         builtins.open = self._open
 
 
-def kept(label, code, args, named, outputs, call):
+def _names(roots):
+    """(name_of, path_of) of a call's files: a file under or beside a root (`roots`: {role: path}) by its role, as bake/reads.py names a
+    run's handed files, so that the release's scratch folder, a new path each release, is no part of a key; the rest by its path. A
+    path two roles share goes by the first of them in `roots`' order."""
+    from bake import paths, reads
+    held = {}
+    for role, path in (roots or {}).items():
+        if path:
+            held.setdefault(os.path.abspath(path), role)
+    by_role = {role: os.path.abspath(path) for role, path in (roots or {}).items() if path}
+    name_of = reads._namer(held, os.path.abspath(paths.scratch(create=False)))
+    return name_of, lambda name: reads._path_of(name, by_role)
+
+
+def kept(label, code, args, named, outputs, call, roots=None):
     """call()'s return value, its files `outputs` written, from the cache when an entry of `label` for this code and `args` has every file it
-    read still reading the same; else call() runs and is kept."""
+    read still reading the same; else call() runs and is kept. `roots` ({role: path}): the call's handed files and folders, which name
+    every file it reads (_names()), so an entry made in one release's scratch folder hits in the next."""
     folder = cache_dir(label)
     if folder is None:
         return call()
     base = _base_key(code, args)
-    before = {os.path.abspath(p): file_sha(p) for p in named}       # an input the call rewrites (an output) is keyed as it was read
+    name_of, path_of = _names(roots)
+    before = {name_of(os.path.abspath(p)): file_sha(p) for p in named}
     for path in sorted(glob.glob(os.path.join(folder, base + "-*.pkl")), key=os.path.getmtime, reverse=True):
         try:
             with open(path, "rb") as handle:
@@ -91,9 +108,8 @@ def kept(label, code, args, named, outputs, call):
         except (OSError, pickle.UnpicklingError, EOFError):
             continue
         recorded = dict(entry["files"])
-        # A hit needs this call's own named files read as the entry read them, not only the entry's files unchanged: an entry made from
-        # another edges file (another path) would else hit and write back that file's marked copy (pkg-1112a shipped edges with no Mirdain).
-        if all(recorded.get(p) == sha for p, sha in before.items()) and all(file_sha(p) == sha for p, sha in entry["files"]):
+        if all(recorded.get(n) == sha for n, sha in before.items()) and all(
+                (p := path_of(n)) is not None and file_sha(p) == sha for n, sha in entry["files"]):
             for out, data in zip(outputs, entry["outputs"]):
                 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
                 with open(out, "wb") as handle:
@@ -104,10 +120,12 @@ def kept(label, code, args, named, outputs, call):
     with _Record() as record:
         value = call()
     written = {os.path.abspath(p) for p in outputs}
-    files = sorted(before.items()) + sorted((p, file_sha(p)) for p in record.paths - set(before) - written if os.path.isfile(p))
-    if any(p in written for p, _ in files):
+    handed = {os.path.abspath(p) for p in named}
+    read = {p for p in record.paths if os.path.isfile(p)} - handed
+    if (read | handed) & written:
         log("  %s: not kept (the call rewrites a file it reads)" % label)
         return value
+    files = sorted(before.items()) + sorted((name_of(p), file_sha(p)) for p in read)
     data = []
     for out in outputs:
         with open(out, "rb") as handle:
@@ -229,12 +247,18 @@ def land_files(out_dir):
     return [os.path.join(out_dir, landform_field.GROUPS), os.path.join(out_dir, landform_field.ROOMS)]
 
 
+def roots(map_path, edges_path, overlays_dir, out_dir):
+    """The roles of a plan's handed files and folders (kept()'s `roots`)."""
+    return {"map": map_path, "edges": edges_path, "overlays": overlays_dir, "out": out_dir}
+
+
 def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
     """side_compose.extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
     from bake import desolation, side_compose
     return kept("side_compose", ("bake.side_compose", "bake.landform_field", "bake.lexicon", "bake.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
                 [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir) + desolation.input_files(map_path), [os.path.join(out_dir, "sides.json")],
-                lambda: side_compose.extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off))
+                lambda: side_compose.extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off),
+                roots(map_path, edges_path, overlays_dir, out_dir))
 
 
 def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
@@ -243,4 +267,5 @@ def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
     from bake import coarse_bodies, desolation
     return kept("coarse_bodies", ("bake.coarse_bodies", "bake.spaces", "bake.landform_field", "bake.desolation"), [floors], [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir) + desolation.input_files(map_path),
                 [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
-                lambda: coarse_bodies.extras(map_path, edges_path, floors, overlays_dir, out_dir))
+                lambda: coarse_bodies.extras(map_path, edges_path, floors, overlays_dir, out_dir),
+                roots(map_path, edges_path, overlays_dir, out_dir))

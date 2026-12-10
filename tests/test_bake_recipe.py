@@ -50,7 +50,7 @@ class ReleaseDryRun(unittest.TestCase):
     def recipe_of(self, tier, out, **more):
         work, inputs = self.paths()
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), settle=inputs + "/settle_input.json", census=inputs + "/census_storyoff.json",
-                              edges=inputs + "/edges.json.gz", readings=inputs + "/reading_facts.json", resume=work + "/surface",
+                              edges=inputs + "/edges.json.gz", readings=inputs + "/reading_facts.json",
                               people=recipe.people_file(inputs),
                               front_stairs=recipe.front_stairs_file(inputs), rooms=recipe.rooms_file(inputs), **more)
 

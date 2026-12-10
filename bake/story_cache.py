@@ -9,9 +9,9 @@ matches: a hit skips both passes; `world_bake.py --story-check` runs them anyway
 The key (parts(), surface_resume.key_parts(), so a miss names the parts that changed, as the stamp's):
 - `value arguments`: the bake's arguments but those naming an input file (hashed by content below) and those that only say where
   output, scratch, keeps or snapshots go, or how many workers run (NOT_SHAPING);
-- `value inputs`: the sums (bake/manifest.py input_sums()) of every input tagged read..fine_field (manifest.INPUTS and the arguments
-  naming one: the map, Arda, the recipe, found, the hand's layers, the readings' facts, the settle file, ...), and the shifts file a
-  first pass starts from (--story-shifts);
+- `value inputs`: the sums (bake/manifest.py input_sums()) of the handed files a pass reads (the arguments naming one: the map, Arda,
+  the readings' facts, the settle file, ...), and the shifts file a first pass starts from (--story-shifts); the checkout's own data
+  files count through the recorded reads kept beside the entry (below);
 - `value knobs`: manifest.knobs() (the environment that can change what a bake makes), and the Python and numpy versions;
 - `code <file>`: each file under tools/ the passes really ran, recorded (Recorder, sys.monitoring PY_START: a file whose function or
   module body started during a pass), closed by the import rule (imported_owners(): a module a recorded module reads a value of, a
@@ -19,8 +19,11 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   caches a pass may hit (IN_PASS_CACHES: a hit runs less code than the miss it replays). The list is kept with each entry (its parts'
   names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
   Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
-A record made while a pass ran code the record does not see is not kept (unseen()): a pass that forked a worker (the worker's files),
-a pass that read a height window back from the store (bake/solve_regions.py: the files of the solve that made it)."""
+Beside the key, the entry keeps the data files the passes and the process before them read (bake/reads.py data_fingerprint(): the
+process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
+its forked workers' reads included (bake/reads.py Recording's spool). A pass's forked workers are recorded too (Recorder: their files through the record's spool), and a height window read back from the store
+(bake/solve_regions.py) hands the record the files its solve ran (saw()). A record made while a pass ran code the record does not see is
+not kept (unseen()): a window read back from a piece that holds no such list."""
 from __future__ import annotations
 
 import ast
@@ -32,6 +35,7 @@ import json
 import os
 import pickle
 import sys
+import tempfile
 import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +47,7 @@ KEEP = 4
 # arguments that shape no shift: where outputs, scratch, keeps and snapshots go, the worker count, the passes' own plumbing, and the
 # tiled steps' pieces (a story pass solves no surface and its first solve is cold: bake/tile_keep.py, world_bake.py). The arguments naming an input are
 # hashed by their content (manifest.ARGUMENT_INPUTS) instead of their path.
-NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_resume", "surface_workers", "snapshots",
+NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_workers", "snapshots",
                "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
                "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
 # the stages a story pass runs (snapshots.ORDER up to fine_field)
@@ -89,6 +93,7 @@ def _path(name, root=ROOTS):
 # The record: which files the passes run
 # =============================================================================================================================
 _UNSEEN = []
+_RECORDING = []
 
 
 def unseen(what):
@@ -97,26 +102,42 @@ def unseen(what):
         _UNSEEN.append(what)
 
 
-def _note_fork():
-    unseen("forked a worker")
+def files_now():
+    """The code files the Recorder running in this process has seen so far (in a forked worker: its parent's at the fork and its own
+    since), sorted; None when none runs."""
+    return sorted(_RECORDING[-1].files) if _RECORDING else None
 
 
-if hasattr(os, "register_at_fork"):
-    os.register_at_fork(before=_note_fork)
+def saw(files):
+    """Code that shaped a result without running here (a window read back from the store, bake/solve_regions.py): `files`, the code
+    files its making ran, join the running record."""
+    if _RECORDING:
+        _RECORDING[-1].files.update(files)
+
+
+def _spool(path, line):
+    handle = os.open(path, os.O_WRONLY | os.O_APPEND)
+    try:
+        os.write(handle, (line + "\n").encode())
+    finally:
+        os.close(handle)
 
 
 class Recorder:
     """The files under `root` whose code (a function, a method, a module body, a lambda, a comprehension) starts while recording:
-    sys.monitoring PY_START, each code object once (DISABLE after its first start, so a pass runs at full speed). `unseen` lists
-    what happened meanwhile that it could not see (unseen(): a fork, a window read back)."""
+    sys.monitoring PY_START, each code object once (DISABLE after its first start, so a pass runs at full speed). A worker forked while
+    recording inherits the monitoring: the files its own code starts are appended to the record's spool (one write each) and joined at
+    the exit, so a pass's forked workers are seen. `unseen` lists what happened meanwhile that it could not see (unseen())."""
 
     def __init__(self, root=ROOTS):
         self.root = tuple(os.path.realpath(base) + os.sep for base in _roots(root))
         self.files = set()
         self.unseen = []
         self.tool = None
+        self.spool = None
 
     def __enter__(self):
+        from bake import paths as store_paths
         monitoring = sys.monitoring
         for tool in range(5, 0, -1):
             if monitoring.get_tool(tool) is None:
@@ -124,23 +145,30 @@ class Recorder:
                 break
         if self.tool is None:
             raise RuntimeError("story cache: no free sys.monitoring tool id")
+        handle, self.spool = tempfile.mkstemp(prefix="story-record-", suffix=".txt", dir=store_paths.scratch())
+        os.close(handle)
         monitoring.use_tool_id(self.tool, "mume story cache")
-        root, files, disable = self.root, self.files, monitoring.DISABLE
+        root, files, disable, owner, spool = self.root, self.files, monitoring.DISABLE, os.getpid(), self.spool
 
         def started(code, offset):
             path = code.co_filename
-            if path.startswith(root):
+            if not path.startswith(root):
+                if os.path.isabs(path):
+                    return disable
+                path = os.path.realpath(path)
+                if not path.startswith(root):
+                    return disable
+            if path not in files:
                 files.add(path)
-            elif not os.path.isabs(path):
-                full = os.path.realpath(path)
-                if full.startswith(root):
-                    files.add(full)
+                if os.getpid() != owner:
+                    _spool(spool, path)
             return disable
 
         monitoring.register_callback(self.tool, monitoring.events.PY_START, started)
         monitoring.restart_events()
         monitoring.set_events(self.tool, monitoring.events.PY_START)
         _UNSEEN.clear()
+        _RECORDING.append(self)
         return self
 
     def __exit__(self, *exc):
@@ -148,6 +176,11 @@ class Recorder:
         monitoring.set_events(self.tool, 0)
         monitoring.register_callback(self.tool, monitoring.events.PY_START, None)
         monitoring.free_tool_id(self.tool)
+        if self in _RECORDING:
+            _RECORDING.remove(self)
+        with open(self.spool) as handle:
+            self.files.update(line for line in handle.read().splitlines() if line)
+        os.remove(self.spool)
         self.unseen = list(_UNSEEN)
         return False
 
@@ -297,13 +330,13 @@ def arguments_of(args):
 
 
 def input_sums(arguments, shifts_file=None, project=None):
-    """{input: sum} of every input tagged read..fine_field (manifest.INPUTS and the ARGUMENT_INPUTS named in `arguments`), and
-    --story-shifts' file."""
+    """{input: sum} of the files the bake was handed (the ARGUMENT_INPUTS named in `arguments` that a pass reads, by their bytes,
+    wherever the release put them), and --story-shifts' file. The checkout's own data files count through the passes' recorded reads
+    (store()'s `made_reads`), not here."""
     from bake import manifest
     project = project or manifest.PROJECT
     early = {k: v for k, v in (arguments or {}).items() if manifest.ARGUMENT_INPUTS.get(k) in PASS_STAGES}
-    sums = {k: v for k, v in manifest.input_sums(early, project).items()
-            if k.startswith("arg:") or manifest.INPUTS.get(k) in PASS_STAGES}
+    sums = {k: v for k, v in manifest.input_sums(early, project).items() if k.startswith("arg:")}
     if shifts_file:
         sums["story_shifts"] = manifest._file_sha(shifts_file) if os.path.exists(shifts_file) else "missing"
     return sums
@@ -344,6 +377,16 @@ def _entries(folder):
     return out
 
 
+def _reads_hold(folder, key):
+    """Whether every file the passes of entry `key` read (save()'s reads) reads the same now."""
+    from bake import reads
+    path = os.path.join(folder, key + ".reads.json")
+    if not os.path.exists(path):
+        return True
+    with open(path) as handle:
+        return reads.unchanged(json.load(handle))
+
+
 def lookup(folder, base, root=ROOTS):
     """(key, shifts bytes) of the entry whose key the tree has now (each entry's code files hashed as they are now), or (None, parts)
     with the parts as the newest entry's code list makes them (for the miss's log)."""
@@ -353,19 +396,20 @@ def lookup(folder, base, root=ROOTS):
         files = [_path(name[len("code "):], root) for name in kept if name.startswith("code ")]
         parts = dict(base, **code_parts(files, root))
         newest = newest or parts
-        if surface_resume.key_of_parts(parts) == key:
+        if surface_resume.key_of_parts(parts) == key and _reads_hold(folder, key):
             with open(os.path.join(folder, key + ".pkl"), "rb") as handle:
                 return key, pickle.load(handle)["shifts"]
     return None, newest if newest is not None else dict(base)
 
 
-def store(folder, base, recorded, shifts, root=ROOTS):
-    """Keep `shifts` (bytes) under the key of `base` and the code of `recorded` (code_of()); returns (key, number of code files)."""
+def store(folder, base, recorded, shifts, root=ROOTS, made_reads=None):
+    """Keep `shifts` (bytes) under the key of `base` and the code of `recorded` (code_of()), with the files the passes read
+    (`made_reads`: bake/reads.py data_fingerprint()), which lookup() checks; returns (key, number of code files)."""
     from bake import surface_resume
     files = code_of(recorded, root)
     parts = dict(base, **code_parts(files, root))
     key = surface_resume.key_of_parts(parts)
-    surface_resume.save(folder, key, {"shifts": shifts}, parts, keep=KEEP)
+    surface_resume.save(folder, key, {"shifts": shifts}, parts, keep=KEEP, reads=made_reads)
     return key, len(files)
 
 
@@ -392,8 +436,9 @@ def run_passes(args, kept, made, main, arguments, log):
         return shifts_file, 0
     if folder and kept_key is None:
         log("  story cache: no shifts kept under this key; %s" % surface_resume.changed(folder, found))
+    from bake import reads
     shifts_file = args.story_shifts
-    with Recorder() as record:
+    with Recorder() as record, reads.recording() as passes_read:
         for number in range(args.story_passes - 1):
             made.append(store_paths.scratch_dir("bake-shifts-"))
             trial = os.path.join(made[-1], "shifts.json")
@@ -411,6 +456,6 @@ def run_passes(args, kept, made, main, arguments, log):
     if folder and record.unseen:
         log("  story cache: a pass %s, whose code the record does not see: nothing kept" % " and ".join(record.unseen))
     elif folder:
-        key, count = store(folder, base, record.files, shifts)
+        key, count = store(folder, base, record.files, shifts, made_reads=reads.data_fingerprint(passes_read))
         log("  story cache: the shifts kept (%s, %d code files run by the passes)" % (key[:12], count))
     return shifts_file, 0

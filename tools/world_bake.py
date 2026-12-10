@@ -67,7 +67,7 @@ Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]
 from bake import reads  # noqa: E402
-PROCESS_READS = reads.start() if __name__ == "__main__" else None
+PROCESS_READS = reads.start_process() if __name__ == "__main__" else None
 from bake import house_solve, map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
@@ -278,9 +278,6 @@ def argument_parser():
     parser.add_argument("--surface-dump", default=None, metavar="FILE", help="also write the surface's inputs here (a pickle) so that `python3 tools/surface_bake.py --inputs FILE` can run again without the bake")
     parser.add_argument("--surface-cache", default=None, metavar="DIR", help="quick surface: a folder of solved tiles; with it only the tiles whose constraints changed are solved again (the rest are read from the last bake)")
     tile_keep.add_arguments(parser)
-    parser.add_argument("--surface-resume", default=None, metavar="DIR", help="keep the surface's state before the ledges' notch in DIR by its "
-                        "inputs' hash, and read it back when the key matches (bake/surface_resume.py): a release's stage 2 (bake/release.sh) "
-                        "solves only the notch and what follows it; the same bytes")
     parser.add_argument("--surface-workers", type=int, default=None, metavar="N", help="processes for the surface's tiles (default: BAKE_WORKERS in machine.conf, else all cores)")
     parser.add_argument("--story-passes", type=int, default=1, metavar="N", help="bake N times, each allowing for the floor shifts of the one before (the rivers' carving moves a floor after the solve): N-1 trial passes that write nothing but the shifts, then the bake")
     parser.add_argument("--story-cache", default=None, metavar="DIR|off", help="--story-passes: keep the passes' floor shifts in DIR (default store_paths.cache(\"bake-story\")) by "
@@ -584,7 +581,23 @@ def window_regions(ctx, rooms, body):
         kept = {"step": step, "store": Store(store_path()), "keys": solve_regions.window_keys(
             solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx),
             hand_layers.solve_rooms(overlay_ids(rooms, args.map)))}
-    return solve_regions.Regions(solve_stage, ctx, rooms, body, before=ctx.reads, leave=window_leave(args), names=handed_paths(ctx), **kept)
+    return solve_regions.Regions(solve_stage, ctx, rooms, body, before=reads_before_windows(ctx), leave=window_leave(args), names=handed_paths(ctx), **kept)
+
+
+_BEFORE_WINDOWS = []
+
+
+def reads_before_windows(ctx):
+    """What a window's forked solve inherits of the process's reads: the process's recording as it stood when the first windows began
+    (its imports and the stages before the first solve). The recording itself runs on for the whole bake (the kept states' data); a later
+    pass's windows take the same reads, never the earlier passes' scratch files."""
+    if ctx.reads is None:
+        return None
+    if not _BEFORE_WINDOWS or _BEFORE_WINDOWS[0][0] is not ctx.reads:
+        frozen = reads.Recording()
+        frozen.merge(ctx.reads.reads)
+        _BEFORE_WINDOWS[:] = [(ctx.reads, frozen)]
+    return _BEFORE_WINDOWS[0][1]
 
 
 def solve_stage(ctx, region=None):
@@ -615,8 +628,6 @@ def solve_stage(ctx, region=None):
         body = solve_regions.window_body(rooms, body, region)
     elif solve_regions.REGION_CELLS:
         regions = window_regions(ctx, rooms, body)
-        if ctx.reads is not None:
-            reads.stop(ctx.reads)
     clock.lap("main_body")
     if spaces is None:
         sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
@@ -1029,7 +1040,7 @@ def fine_field_stage(ctx):
     # height of ME-DEM's sea (lift_of(0), the height curve's first point), with the water joined to it under that level (water_bake.sea_reaches())
     open_sides, sea_rooms = hand_open_sides()
     sea_level = float(heights["height_curve"][0][1])
-    solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": None if args.story_shifts_only else getattr(args, "surface_resume", None), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
+    solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": tile_keep.resume_of(args), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
               "edges": shipped_edges(args), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
               "statements": args.statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in (solve.get("beds") or {}).items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],

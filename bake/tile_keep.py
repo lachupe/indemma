@@ -3,9 +3,11 @@
 The surface's tiles and their after-passes (bake/surface_pieces.py, B1), the planes tiles (bake/planes_keep.py PieceKeep) and the paint tiles
 (bake/paint_tiles.py, B2), the side pieces' keys (bake/side_keys.py, A) are read
 back where the hash of what they read is unchanged, and computed again where it changed: no tolerance compare, no touched area, no seal by a
-file's hash, no keep folder. Both release stages pass the flag (bake/recipe.py); without it (the baseline and quick tiers) every tile
-is computed. The global solves always start clean (the user, 2026-12-05: "we always start clean, from clean inputs").
+file's hash. Both release stages pass the flag (bake/recipe.py); without it (the baseline and quick tiers) every tile is computed. With it
+the release's kept states (the stamp, the surface before the notch, the constraints) are read back from paths.bake_keep()
+(resume_of()). docs/current/bake-pipeline.md, "Steps start clean", says why a read back is no warm start.
 """
+from bake import paths
 
 
 def add_arguments(parser):
@@ -22,6 +24,14 @@ def tile_keep_of(args):
     if not getattr(args, "tile_pieces", None) or args.surface != "release" or args.story_shifts_only:
         return None
     return {"store": None}
+
+
+def resume_of(args):
+    """The folder the surface, the stamp and the constraints keep their states in (bake/paths.py bake_keep()), or None: a real
+    pass with the tiled steps as pieces only (a story pass stamps the floors alone and solves no surface)."""
+    if not getattr(args, "tile_pieces", None) or args.story_shifts_only:
+        return None
+    return paths.bake_keep()
 
 
 def planes_keep_of(args):
