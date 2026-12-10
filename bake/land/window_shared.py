@@ -12,8 +12,8 @@ SOURCE_PROVENANCE = ("found",)
 def window_shared(ctx):
     """What every window of the solve is handed whole: every field the stages before it set (Arda's by its key, the rooms per room in
     window_keys(), the paths by what is read through them, the spaces' source without its provenance: SOURCE_PROVENANCE, found.json's
-    header, which the solve never reads), the arguments' values, the environment's knobs and the code key."""
-    out = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "knobs": manifest.knobs()}
+    header, which the solve never reads), the arguments' values and the environment's knobs. Not the code: a window names the code set of the solve that made it (bake/land/solve_regions.py)."""
+    out = {"knobs": manifest.knobs()}
     for field in dataclasses.fields(ctx):
         name, value = field.name, getattr(ctx, field.name)
         if name in NOT_INPUTS or value is None:

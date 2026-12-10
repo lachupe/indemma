@@ -23,7 +23,7 @@ import sys
 
 from bake.inputs import hand_layers
 from bake.shared import hand_layer_files
-from bake.shared.manifest import PROJECT, CODE, CODE_STOP, NO_BYTES, OUTPUTS, SCHEMA, code_file_sums, code_files, code_keys, file_sha, key, kernels, knobs, godot_reach, release_commits, stamp_code, tree_sums
+from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_file_sums, code_keys, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, tree_sums
 
 
 # path under the project -> the stage of world_bake.py that first reads it (snapshots.ORDER), or "facts" (terrain_facts.py, step
@@ -227,11 +227,7 @@ def write(out, arguments, say=None, project=PROJECT):
 
 def trigger_paths():
     """Every path under the project whose change can change a bake: INPUTS (folders end in `/`) and the code of every step."""
-    paths = set(INPUTS)
-    for step, entries in CODE.items():
-        files = code_files(*entries, stop=tuple(n for n in CODE_STOP.get(step, ()) if n not in NO_BYTES))
-        paths.update(os.path.relpath(f, PROJECT).replace(os.sep, "/") for f in files + kernels(files))
-    return paths
+    return set(INPUTS) | code_trigger_paths()
 
 
 def is_godot(path, reach=None):

@@ -28,7 +28,7 @@ from bake.land import arda_cache
 from bake.land import fit_stage, land_stage, read_stage, solve_stage, window_regions as window_regions_module
 from bake.side_plan import side_hand
 from bake.shared import hand_layer_files
-from bake.shared import reads  # noqa: E402
+from bake.shared import code_ran, reads  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV, Store  # noqa: E402
 import world_bake  # noqa: E402
 
@@ -184,7 +184,7 @@ class Fixture:
     @classmethod
     def arda_entries(cls):
         folder = arda_cache.cache_dir()
-        return {name: os.stat(os.path.join(folder, name)).st_mtime_ns for name in sorted(os.listdir(folder))}
+        return {name: os.stat(os.path.join(folder, name)).st_mtime_ns for name in sorted(os.listdir(folder)) if name.endswith(".pkl")}
 
     @classmethod
     def pieces(cls):
@@ -269,10 +269,19 @@ class Replay(Fixture, unittest.TestCase):
         self.assertEqual((regions.solving, sorted(regions.reused)), ([], regions.blocks))
         self.assertEqual(results, self.cold["real"][1])
 
-    def test_a_window_piece_holds_the_code_its_solve_ran(self):
-        for name in ("trial-a", "trial-b"):
-            for piece in self.pieces()[name]:
-                self.assertIn(os.path.realpath(os.path.join(ROOT, "tools", "world_bake.py")), piece["code"], name)
+    def test_a_window_piece_names_the_code_set_its_solve_ran(self):
+        held = self.pieces()
+        store = Store(os.environ[STORE_ENV])
+        try:
+            with store.tx() as tx:
+                for name in ("trial-a", "trial-b"):
+                    step = "solve_regions.land." + name
+                    for piece in held[name]:
+                        recorded = code_ran.load(tx, step, piece["code_set"])
+                        self.assertTrue(recorded, name)
+                        self.assertTrue([f for f in recorded if f.endswith("solve_regions.py")], name)
+        finally:
+            store.close()
 
 
 class KeyedByValue(Fixture, unittest.TestCase):

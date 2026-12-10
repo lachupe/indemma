@@ -7,8 +7,9 @@ equal and every file the solve read (bake/shared/reads.py: the parent's reads be
 A bake solves the windows once a pass (the story's trial passes, then the real one), each pass on other values, so each pass keeps its
 windows as pieces of its own step (step_of(): `solve_regions.<stage>.<pass>`, the pass named by land_pieces.pass_of(), kind
 `<step>.window`, key the block): a pass reads back what the same pass of the bake before left, never another pass's piece. A window
-read back ran no solve: its piece holds the code files its solve ran (code_ran.files_now() in the worker), handed to the story cache's
-record (code_ran.saw()) so that a pass that read one back is kept like one that solved it.
+read back ran no solve: its piece names the code set of the run that made it (`code_set`, kind `<step>.code`, bake/shared/code_ran.py keep()), checked
+on the read back (code_ran.unchanged()) and handed to the records running (code_ran.saw_set()) so that a pass that read one back is kept like one
+that solved it. A piece without a set is solved again.
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import json
 import math
 import os
 import pickle
+import weakref
 
 from bake.land import land_pieces
 from bake.shared import code_ran, reads
@@ -125,7 +127,7 @@ def _solve_block(solve_one, ctx, block):
         for name in ("rooms", "spaces", "spaces_source", "recipe"):
             setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
         result = solve_one(mine, block)
-    return result, rec.reads, code_ran.files_now()
+    return result, rec.reads
 
 
 class Regions:
@@ -142,36 +144,62 @@ class Regions:
         self.before = dict(before.reads) if before is not None else {}
         self.leave, self.names = tuple(leave), dict(names or {})
         paths = {n: p for p, n in self.names.items()}
+        self.run, self.sets = None, {}
+        self.used, self.code_redone, self.code_files = set(), 0, set()
         if step is not None:
+            self.run = code_ran.step(step)
+            self.run.__enter__()
+            self.ended = weakref.finalize(self, self.run.__exit__, None, None, None)
             with store.tx() as tx:
                 for block in self.blocks:
                     data = tx.get_bytes(kind_of(step), _name(block))
                     piece = pickle.loads(data) if data is not None else None
                     if piece is not None and piece.get("inputs") == keys[block] and reads.unchanged(piece.get("reads") or [["f", "", "?"]], paths):
-                        self.reused[block] = piece["result"]
-                        if piece.get("code") is None:
-                            code_ran.unseen("read a height window back")
+                        if self._code_holds(tx, piece.get("code_set")):
+                            self.reused[block] = piece["result"]
+                            self.used.add(piece["code_set"])
                         else:
-                            code_ran.saw(piece["code"])
+                            self.code_redone += 1
         self.solving = [b for b in self.blocks if b not in self.reused]
         self.pending = piece_runner.start(RUNNER, self.solving, lambda block: _solve_block(solve_one, ctx, block), isolate=True)
+
+    def _code_holds(self, tx, name):
+        if name not in self.sets:
+            recorded = code_ran.load(tx, self.step, name)
+            self.sets[name] = recorded if recorded and code_ran.unchanged(recorded) else None
+            if self.sets[name]:
+                code_ran.saw_set(self.sets[name])
+            elif recorded:
+                self.code_files.update(code_ran.changed_files(recorded))
+        return self.sets[name] is not None
 
     def take(self):
         """{block: the window's result}, in block order; the solved ones put in the store with their reads."""
         results = dict(self.reused)
         made = self.pending.take()
-        results.update((block, result) for block, (result, _, _) in made.items())
+        results.update((block, result) for block, (result, _) in made.items())
         if self.step is not None:
+            self.ended()
             kind = kind_of(self.step)
             with self.store.tx() as tx:
+                name = None
+                if self.solving and not self.run.unseen:
+                    name = code_ran.keep(tx, self.step, self.run.code())
+                    self.used.add(name)
                 for block in self.solving:
                     rec = reads.Recording()
                     rec.merge(self.before)
                     rec.merge(made[block][1])
-                    piece = {"inputs": self.keys[block], "reads": rec.fingerprint(self.names, self.leave), "result": results[block], "code": made[block][2]}
+                    piece = {"inputs": self.keys[block], "reads": rec.fingerprint(self.names, self.leave), "result": results[block], "code_set": name}
                     tx.put_bytes(kind, _name(block), pickle.dumps(piece, protocol=5), self.step)
-                for name in set(tx.keys(kind)) - {_name(b) for b in self.blocks}:
-                    tx.remove(kind, name, self.step)
+                for gone in set(tx.keys(kind)) - {_name(b) for b in self.blocks}:
+                    tx.remove(kind, gone, self.step)
+                for held in set(tx.keys(code_ran.kind_of(self.step))) - self.used:
+                    code_ran.drop(tx, self.step, held)
+        if self.step is not None:
+            from bake.shared.common import log
+            log("  height windows: code: %d pieces read back, %d redone for code%s" % (
+                len(self.reused), self.code_redone, " (files: %s)" % ", ".join(sorted(self.code_files)[:4]) if self.code_files else ""))
         return {block: results[block] for block in self.blocks}
 
 

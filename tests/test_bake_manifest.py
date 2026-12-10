@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 
 from bake import needs
-from bake.shared import manifest  # noqa: E402
+from bake.shared import code_ran, manifest  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
 
@@ -74,7 +74,7 @@ class NoBytes(unittest.TestCase):
 
     # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
     ALLOWED = {"manifest": {"NO_BYTES", "code_files", "code_key", "source_bytes", "knobs", "PROJECT", "file_sha", "kernels",
-                            "CODE_STOP", "CODE", "step_code", "code_and_kernels"},
+                            "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code"},
                "bake_inputs": {"ARGUMENT_INPUTS", "input_sums", "write"}}
 
     def graphs(self):
@@ -90,10 +90,7 @@ class NoBytes(unittest.TestCase):
             self.assertFalse({"manifest.py", "bake_inputs.py", "verify.py", "needs.py"} & held, name)
 
     def test_the_keys_really_leave_them_out(self):
-        from bake.shared import surface_resume
         self.assertEqual(manifest.NO_BYTES, ("bake.shared.manifest", "bake.bake_inputs"))
-        names = {os.path.basename(f) for f in surface_resume.surface_code()}
-        self.assertNotIn("manifest.py", names)
         for step in manifest.CODE:
             self.assertTrue(set(manifest.NO_BYTES) <= set(manifest.CODE_STOP[step]), step)
         self.assertIn("bake/shared/manifest.py", bake_inputs.trigger_paths())
@@ -404,8 +401,7 @@ class TileCache(unittest.TestCase):
             tiles, hits, again = self.cached(sb.build(self.inputs(), "quick", 2, quiet, cache=folder))
             self.assertEqual(hits, tiles)
             self.assertEqual(again, first)
-            real = manifest.code_key
-            with mock.patch.object(manifest, "code_key", lambda *e, **k: real(*e, **k) + "-edited"):
+            with mock.patch.object(code_ran, "unchanged", return_value=False):
                 _, hits, _ = self.cached(sb.build(self.inputs(), "quick", 2, quiet, cache=folder))
             self.assertEqual(hits, 0)                                 # a code edit: every tile solved again
             _, hits, _ = self.cached(sb.build(self.inputs(land=33.0), "quick", 2, quiet, cache=folder))
