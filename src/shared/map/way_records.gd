@@ -158,8 +158,11 @@ static func decode(record: Dictionary, direction: String) -> Dictionary:
 	place["facing"] = float(place.get("facing", 0.0))
 	if bool(record.get("shell_cut", false)):
 		place["shell_cut"] = true
-	if record.has(WayShape.FLOOR_RISE):
-		place[WayShape.FLOOR_RISE] = float(record[WayShape.FLOOR_RISE])
+	for field: String in [WayShape.FLOOR_RISE, WayShape.REACH]:
+		if record.has(field):
+			place[field] = float(record[field])
+	if record.has(WayShape.FOOT_BY):
+		place[WayShape.FOOT_BY] = str(record[WayShape.FOOT_BY])
 	for pair: Array in [["arrow_off", WayShape.MOUTH_AT], [ARRIVE_OFF, WayShape.ARRIVE_AT]]:
 		var off: Variant = record.get(pair[0])
 		if off is Array and (off as Array).size() == 2 and place.has("way"):

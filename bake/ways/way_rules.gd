@@ -20,13 +20,6 @@ static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 			arrow["facing_way"] = "arrow"
 			arrow["drawn_here"] = false
 			result[direction] = arrow
-		elif role == "draws":
-			var far: String = RoomWays.far_end(catalogue, id, direction)
-			var rise: float = absf(layout.ground.stand_height(far) - layout.ground.stand_height(id))
-			if not (own[direction] as Dictionary).has("reach") and rise >= 0.3 and rise < Grid.LEVEL_HEIGHT:
-				var reaching: Dictionary = (own[direction] as Dictionary).duplicate()
-				reaching["reach"] = snappedf(rise, 0.01)
-				result[direction] = reaching
 	SpiralStair.lay_ways(catalogue, id, result)
 	cache[key] = result
 	return result
@@ -572,7 +565,6 @@ static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: 
 	anchor["way_said"] = way["said"]
 	anchor["placed_by"] = "shell"
 	anchor["branch"] = "climb at side"
-	anchor["reach"] = snappedf(maxf(absf(float(planned.get("rise", Grid.LEVEL_HEIGHT))), 0.3), 0.01)
 	if not lower:
 		anchor["facing_way"] = "arrow"
 		anchor["drawn_here"] = false

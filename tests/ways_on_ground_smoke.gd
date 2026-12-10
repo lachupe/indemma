@@ -13,10 +13,10 @@ extends "res://tests/test_support.gd"
 #     the upper end of a facing pair, an arrow only): the drawn ground (GroundHeight.room_drawn_at() over the room's
 #     relief and land edge, as DrawnGround.in_room() reads it on a floor without a kept grid) sampled on a 5 by 5
 #     grid over the way's footprint (a way down: the opening it cuts, WayShape.hole(); a way up: WayShape.footprint()),
-#     against the floor the way is built on (RoomWaysBuilder.way_floor()). PROUD: the floor more than PROUD over the
+#     against the floor the way is built on (its recorded foot, WayShape.foot_of()). PROUD: the floor more than PROUD over the
 #     lowest ground under it, so its lining or its frame stands out of the land. BURIED: the ground more than BURIED
 #     over the floor, so the land covers it. Held at nothing for the openings in the floor that FIX.231 sets into the
-#     ground (RoomWaysBuilder.sunk(): their lining reaches up to the ground at the opening's corners, so the ground
+#     ground (a foot on the land, WayShape.FOOT_LAND: their lining reaches up to the ground at the opening's corners, so the ground
 #     over their floor is lined, not buried); printed, not held, for the rest (climbs, trees, slopes, ways up: the
 #     follow-up FIX.232, with the land rework FEAT.52);
 #   - built, at Shady Place 8475: the Descent's meshes' top no higher than the drawn ground round the opening.
@@ -104,14 +104,13 @@ func run() -> void:
 			var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
 			var edge: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
 			var span: Vector2 = ground_span(relief, edge, direction, way, footprint(direction, way))
-			var ground: Callable = func(at: Vector2) -> float: return GroundHeight.room_drawn_at(relief, edge, at)
-			var floor_y: float = RoomWaysBuilder.way_floor(direction, way, ground)
+			var floor_y: float = WayShape.foot_of(way)
 			var cell: Vector3i = layout.cell_of(id)
 			var row: Dictionary = {"id": id, "direction": direction, "kind": str(way.get("way", "")), "door": bool(way.get("way_door", false)),
 				"floor": snappedf(floor_y, 0.01), "low": snappedf(span.x, 0.01), "high": snappedf(span.y, 0.01),
 				"cell": [cell.x, cell.y, cell.z], "placed_by": str(way.get("placed_by", "")),
 				"name": str(catalogue.rooms[id].get("name", "")), "block": area.has_point(Vector2i(cell.x, cell.y)),
-				"sunk": RoomWaysBuilder.sunk(direction, way)}
+				"sunk": str(way.get(WayShape.FOOT_BY, "")) == WayShape.FOOT_LAND}
 			if floor_y - span.x > PROUD:
 				row["by"] = snappedf(floor_y - span.x, 0.01)
 				proud.append(row)
