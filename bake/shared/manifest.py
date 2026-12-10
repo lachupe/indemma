@@ -36,26 +36,13 @@ SCHEMA = 1
 
 
 
-from bake.shared import common, hand_layer_files  # noqa: E402
+from bake.shared import common, step_rows  # noqa: E402
 
-# step -> entry modules (Python) or scripts (Godot, res:// paths under the project)
-CODE = {
-    "facts": ("bake.facts.transform_facts",),         # the reading facts on the piece store (ADR 0256); its rules bake/facts/terrain_facts.py reading_facts()
-    "people": ("bake.people.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/inputs/folk.py
-    "world": ("world_bake",),
-    "planes": ("planes_faces_stage",),
-    "rooms": ("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"),
-    "edges": ("bake.edges.transform_edges",),
-    "ground_owners": ("bake.ground_owners.ground_owners",),
-    "land_inputs": ("bake.land_inputs.land_inputs",),
-    "layout": ("bake.layout.transform_layout",),
-    "far_levels": ("bake.far.far_levels",),
-}
 NO_BYTES = ("bake.shared.manifest", "bake.bake_inputs")
-CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
-             "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES,
-             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES,
-             "land_inputs": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs",) + NO_BYTES, "far_levels": ("bake.needs",) + NO_BYTES}
+_DECLARED = step_rows.read(PROJECT)
+_CODES = step_rows.codes(_DECLARED)
+CODE = {name: tuple(record["python"]) for name, record in _CODES.items()}
+CODE_STOP = {name: tuple(record.get("stop", ())) + ("bake.needs",) + NO_BYTES for name, record in _CODES.items()}
 GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/layout_rooms/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
@@ -83,9 +70,6 @@ class StepCode(NamedTuple):
     data: tuple = ()
 
 
-_SIDES = StepCode(("bake.side_pieces.side_pieces",))
-FAR_HARNESS = "bake/steps/far_tiles.gd"
-FAR_PRODUCER = "src/runtime/world/shaders/world_terrain_bake.gdshader"
 _INCLUDE = re.compile(r'^\s*#include\s+"res://([^"]+)"', re.M)
 
 
@@ -100,36 +84,15 @@ def shader_reach(path, project=PROJECT):
     return tuple(sorted(found))
 
 
-STEP_CODE = {
-    "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/vocab/landform_words.json", "data/world/bake.json")),
-    "people": StepCode(CODE["people"], CODE_STOP["people"]),
-    "edges": StepCode(CODE["edges"], CODE_STOP["edges"], data=(
-        "data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
-        "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json", "data/folk_sizes.json",
-        "data/model_doors.json")),
-    "edge_land": StepCode(("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
-    "layout_rooms": StepCode(("bake.layout_rooms.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"]),
-    "layout": StepCode(CODE["layout"], CODE_STOP["layout"], godot=("tools/found.gd", "bake/steps/found_tool.gd")),
-    "rooms": StepCode(CODE["rooms"], CODE_STOP["rooms"], data=(
-        "data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json",
-        "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
-    "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
-    "paint": StepCode(("bake.paint.paint_stage",)),
-    "land_cells": StepCode(("bake.edge_land.land_cells_step",)),
-    "side_bank": StepCode(("bake.edge_land.side_banks",)),
-    "cover_field": StepCode(("bake.surface.cover_field",)),
-    "far_levels": StepCode(("bake.far.far_levels",), STOP + ("bake.far.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
-    "far_packed": StepCode(("bake.far.far_packed",)),
-    "land_inputs": StepCode(CODE["land_inputs"], CODE_STOP["land_inputs"], data=("data/overlays/regions.json", "data/overlays/rock_hand.json",
-        os.path.relpath(hand_layer_files.path_of("land"), PROJECT).replace(os.sep, "/"))),
-    "land": StepCode(CODE["world"], CODE_STOP["world"]),
-    "surface": StepCode(CODE["world"], CODE_STOP["world"]),
-    "mountain": StepCode(("bake.mountain.field",)),
-    "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
-    "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
-    "side_census": _SIDES, "side_census_view": _SIDES,
-    "ground_owners": StepCode(CODE["ground_owners"], CODE_STOP["ground_owners"]),
-}
+STEP_CODE = {}
+for _name, _record in step_rows.rows(_DECLARED).items():
+    _python, _extra = step_rows.row_of(_record, _CODES)
+    _godot = tuple(_record.get("godot", ()))
+    for _shader in _record.get("shader_reach", ()):
+        _godot += shader_reach(_shader)
+    STEP_CODE[_name] = StepCode(_python, tuple(_extra) + STOP, _godot, tuple(_record.get("data", ())))
+FAR_HARNESS = STEP_CODE["far_levels"].godot[0]
+FAR_PRODUCER = step_rows.rows(_DECLARED)["far_levels"]["shader_reach"][0]
 
 
 TOOL_CODE = {

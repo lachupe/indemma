@@ -39,6 +39,7 @@
     "bake.shared.snapshots",
     "bake.shared.solver",
     "bake.shared.stage_clocks",
+    "bake.shared.step_rows",
     "bake.shared.steps",
     "bake.shared.store",
     "bake.shared.story_cache",
@@ -153,13 +154,43 @@
     "bake.facts.terrain_facts",
     "bake.facts.transform_facts"
    ],
-   "imports": {}
+   "imports": {},
+   "code": {
+    "facts": {
+     "python": [
+      "bake.facts.transform_facts"
+     ]
+    }
+   },
+   "rows": {
+    "facts": {
+     "code": "facts",
+     "data": [
+      "data/vocab/directions.json",
+      "data/vocab/terrain_kinds.json",
+      "data/vocab/landform_words.json",
+      "data/world/bake.json"
+     ]
+    }
+   }
   },
   "people": {
    "modules": [
     "bake.people.transform_people"
    ],
-   "imports": {}
+   "imports": {},
+   "code": {
+    "people": {
+     "python": [
+      "bake.people.transform_people"
+     ]
+    }
+   },
+   "rows": {
+    "people": {
+     "code": "people"
+    }
+   }
   },
   "rooms": {
    "modules": [
@@ -170,7 +201,35 @@
     "bake.rooms.trail_rooms",
     "bake.rooms.transform_rooms"
    ],
-   "imports": {}
+   "imports": {},
+   "code": {
+    "rooms": {
+     "python": [
+      "bake.rooms.transform_rooms",
+      "bake.room_rules.room_facts",
+      "bake.room_rules.side_records"
+     ]
+    }
+   },
+   "rows": {
+    "rooms": {
+     "code": "rooms",
+     "data": [
+      "data/vocab/room_words.json",
+      "data/world/rule_settings.json",
+      "data/props/rules.json",
+      "data/world/map_lineage.json",
+      "data/props/ways.json",
+      "data/props/imported_pieces.json",
+      "data/props/wall_kits.json",
+      "data/model_doors.json"
+     ]
+    }
+   },
+   "entry": [
+    "bake.room_rules.room_facts",
+    "bake.room_rules.side_records"
+   ]
   },
   "edges": {
    "modules": [
@@ -205,19 +264,62 @@
    ],
    "imports": {
     "bake.planes.deck_ends": "the doors mark the side line that is a bridge's walked end by the planes' deck end rule (mark_deck_ends): the abutment the planes stage lays"
+   },
+   "code": {
+    "edges": {
+     "python": [
+      "bake.edges.transform_edges"
+     ]
+    }
+   },
+   "rows": {
+    "edges": {
+     "code": "edges",
+     "data": [
+      "data/props/wall_kits.json",
+      "data/door_models.json",
+      "data/door_reads.json",
+      "data/doorway_openings.json",
+      "data/props/ways.json",
+      "data/props/rules.json",
+      "data/props/imported_pieces.json",
+      "data/vocab/room_words.json",
+      "data/world/rule_settings.json",
+      "data/folk_sizes.json",
+      "data/model_doors.json"
+     ]
+    }
    }
   },
   "layout_rooms": {
    "modules": [
     "bake.layout_rooms.transform_layout_rooms"
    ],
-   "imports": {}
+   "imports": {},
+   "rows": {
+    "layout_rooms": {
+     "python": [
+      "bake.layout_rooms.transform_layout_rooms"
+     ],
+     "godot": [
+      "bake/steps/layout_rooms.gd",
+      "bake/layout_rooms/transform_layout_rooms.py"
+     ]
+    }
+   }
   },
   "mountain": {
    "modules": [
     "bake.mountain.field"
    ],
-   "imports": {}
+   "imports": {},
+   "rows": {
+    "mountain": {
+     "python": [
+      "bake.mountain.field"
+     ]
+    }
+   }
   },
   "land": {
    "modules": [
@@ -280,7 +382,25 @@
     "bake.water.falls": "the chasms' rule (fall_edges, fall_groups): the story's solve stands a fall's top over its foot by it",
     "bake.water.marsh": "the one marsh rule (is_marshy): a land room that is a marsh is no bank of a water room (bank_levels.land_beside)",
     "bake.water.rect_faces": "the one rule of which rect faces lie across a line (faces_across): the sea cliffs find the water's faces by it"
-   }
+   },
+   "code": {
+    "world": {
+     "python": [
+      "world_bake"
+     ],
+     "stop": [
+      "planes_faces_stage"
+     ]
+    }
+   },
+   "rows": {
+    "land": {
+     "code": "world"
+    }
+   },
+   "entry": [
+    "world_bake"
+   ]
   },
   "coarse_plan": {
    "modules": [
@@ -339,7 +459,20 @@
     "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
     "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
     "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it"
-   }
+   },
+   "rows": {
+    "cover_field": {
+     "python": [
+      "bake.surface.cover_field"
+     ]
+    },
+    "surface": {
+     "code": "world"
+    }
+   },
+   "entry": [
+    "world_bake"
+   ]
   },
   "water": {
    "modules": [
@@ -453,7 +586,22 @@
     "bake.water.water_model": "the water's file model (step_drop, step_kind, paints_room, FALL_LEAST): the planes' channel steps by it",
     "bake.water.water_shape": "the water's core mask (water_core_mask): the planes keep a river's room by the water's shape",
     "bake.water.water_verdict": "the water sheet's bed rule (SHEET_BED, sheet_beds, TILE): the planes let the land down under a sheet as the water bake does"
-   }
+   },
+   "code": {
+    "planes": {
+     "python": [
+      "planes_faces_stage"
+     ]
+    }
+   },
+   "rows": {
+    "planes": {
+     "code": "planes"
+    }
+   },
+   "entry": [
+    "planes_faces_stage"
+   ]
   },
   "ways": {
    "modules": [
@@ -567,6 +715,63 @@
     "bake.water.shape_over": "how far a bank stands over the water's level (SHAPE_OVER): a frame's bank rises as the world's",
     "bake.water.water_verdict": "the water's verdict files and rules (is_deck_room, closed sides, reach levels, the bank constants): the side land and the frames read the water's result as the water bake writes it",
     "bake.ways.way_records": "the ways' interface (sides, window_of, depth_of, stamp_walls): the side pieces read the ways' records and stamp the walls the ways meet"
+   },
+   "rows": {
+    "side_view": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "side_first": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "side_plan": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "side_laid": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "side_models": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "frame_land": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "frame_land_view": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "frame_storeys": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "frame_storeys_view": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "side_census": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    },
+    "side_census_view": {
+     "python": [
+      "bake.side_pieces.side_pieces"
+     ]
+    }
    }
   },
   "paint": {
@@ -584,6 +789,13 @@
     "bake.surface.paint_files": "the paint's files (paint.bin, paint_ways.bin) are written by the surface's one writer of paint.bin's world.json record",
     "bake.surface.surface_plates": "the surface's plate rule (centre_points, plate_sd): the paint's floor share is the plate as the surface lays it",
     "bake.surface.surface_window": "the surface's window rule (river_distance): the paint's wet ground is the distance to the hand rivers as the surface measures it"
+   },
+   "rows": {
+    "paint": {
+     "python": [
+      "bake.paint.paint_stage"
+     ]
+    }
    }
   },
   "land_inputs": {
@@ -593,6 +805,23 @@
    "imports": {
     "bake.ground_owners.ground_owners": "the land's plates are the rooms the ground owner's rule says the land does not draw (read, land_draws, plain)",
     "bake.layout.baked_layout": "the layout step's interface: the land inputs read the baked layout's frames, rects, places and cells"
+   },
+   "code": {
+    "land_inputs": {
+     "python": [
+      "bake.land_inputs.land_inputs"
+     ]
+    }
+   },
+   "rows": {
+    "land_inputs": {
+     "code": "land_inputs",
+     "data": [
+      "data/overlays/regions.json",
+      "data/overlays/rock_hand.json",
+      "data/overlays/land_hand.json"
+     ]
+    }
    }
   },
   "far": {
@@ -606,6 +835,34 @@
     "bake.layout.room_rows": "far reads the layout's room rows piece through the layout's own reader of it",
     "bake.surface.cover_field": "far draws the ground field's own rule at the far fade (at_points, Window): one rule for the near field and the far pictures",
     "bake.surface.land_table": "the land shader's binding table (the far fade, the ground maps, the far bindings) is one table for the near and far pictures"
+   },
+   "code": {
+    "far_levels": {
+     "python": [
+      "bake.far.far_levels"
+     ]
+    }
+   },
+   "rows": {
+    "far_levels": {
+     "python": [
+      "bake.far.far_levels"
+     ],
+     "stop": [
+      "bake.far.far_packed"
+     ],
+     "godot": [
+      "bake/steps/far_tiles.gd"
+     ],
+     "shader_reach": [
+      "src/runtime/world/shaders/world_terrain_bake.gdshader"
+     ]
+    },
+    "far_packed": {
+     "python": [
+      "bake.far.far_packed"
+     ]
+    }
    }
   },
   "edge_land": {
@@ -620,6 +877,26 @@
    "imports": {
     "bake.edges.edge_pieces": "the edges step's interface: the edge table's pieces the land's faces are answered from",
     "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers"
+   },
+   "rows": {
+    "edge_land": {
+     "python": [
+      "bake.edge_land.transform_edge_land"
+     ],
+     "godot": [
+      "bake/steps/edge_land.gd"
+     ]
+    },
+    "land_cells": {
+     "python": [
+      "bake.edge_land.land_cells_step"
+     ]
+    },
+    "side_bank": {
+     "python": [
+      "bake.edge_land.side_banks"
+     ]
+    }
    }
   },
   "layout": {
@@ -629,7 +906,23 @@
     "bake.layout.room_rows",
     "bake.layout.transform_layout"
    ],
-   "imports": {}
+   "imports": {},
+   "code": {
+    "layout": {
+     "python": [
+      "bake.layout.transform_layout"
+     ]
+    }
+   },
+   "rows": {
+    "layout": {
+     "code": "layout",
+     "godot": [
+      "tools/found.gd",
+      "bake/steps/found_tool.gd"
+     ]
+    }
+   }
   },
   "ground_owners": {
    "modules": [
@@ -638,6 +931,18 @@
    "imports": {
     "bake.layout.baked_layout": "the layout step's interface: the ground owners read the baked layout's frames, rects, claims, grounds and places",
     "bake.side_pieces.frame_land_file": "which frames have a land: the header of frame_land.bin, read through the side pieces' own file reader"
+   },
+   "code": {
+    "ground_owners": {
+     "python": [
+      "bake.ground_owners.ground_owners"
+     ]
+    }
+   },
+   "rows": {
+    "ground_owners": {
+     "code": "ground_owners"
+    }
    }
   }
  },

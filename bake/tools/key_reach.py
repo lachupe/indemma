@@ -13,6 +13,8 @@ import subprocess
 import sys
 import tempfile
 
+from bake.shared import step_rows
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 BODY, MAIN = "<body>", "<main>"
@@ -24,7 +26,8 @@ MUTATORS = frozenset(("append", "add", "update", "extend", "setdefault", "insert
 REFLECT = frozenset(("getattr", "setattr", "delattr", "vars", "dir", "hasattr"))
 COMPS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-ROW_NAMES = frozenset(("CODE", "NO_BYTES", "CODE_STOP", "GODOT_CODE", "STOP", "BAKE_TOOLS", "_SIDES", "STEP_CODE", "TOOL_CODE"))
+ROW_NAMES = frozenset(("NO_BYTES", "GODOT_CODE", "STOP", "BAKE_TOOLS", "TOOL_CODE"))
+LITERAL_ROW_NAMES = ROW_NAMES | {"CODE", "CODE_STOP", "_SIDES", "STEP_CODE"}
 DOTTED = re.compile(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+(:\w+)?$")
 STRICT_ONLY = frozenset(("global_write",))
 KEYS = ("file", "A", "A_module", "B", "B_module")
@@ -77,13 +80,22 @@ def rows_of(project):
             return row
         raise ValueError("manifest row not a literal: line %d" % node.lineno)
 
+    declared = os.path.exists(os.path.join(project, step_rows.FOLDERS))
+    names = ROW_NAMES if declared else LITERAL_ROW_NAMES
     for stmt in tree.body:
-        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id in ROW_NAMES:
+        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id in names:
             env[stmt.targets[0].id] = value(stmt.value)
     rows = {}
-    for table in ("STEP_CODE", "TOOL_CODE"):
-        for name, row in env[table].items():
+    tables = [env["TOOL_CODE"]] if declared else [env["STEP_CODE"], env["TOOL_CODE"]]
+    for table in tables:
+        for name, row in table.items():
             rows[name] = (tuple(row["python"]), tuple(row["stop"]))
+    if declared:
+        doc = step_rows.read(project)
+        codes = step_rows.codes(doc)
+        for name, record in step_rows.rows(doc).items():
+            python, extra = step_rows.row_of(record, codes)
+            rows[name] = (python, tuple(extra) + tuple(env["STOP"]))
     return rows
 
 

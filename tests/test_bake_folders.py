@@ -148,6 +148,25 @@ class BakeFolders(unittest.TestCase):
         inits = {m for step in self.doc["steps"].values() for m in step["modules"] if module_path(m).endswith("__init__.py")}
         self.assertEqual(sorted(pair for pair in found if pair[0] in inits), [], "a step folder's __init__.py imports another folder")
 
+    def test_every_step_row_names_code_that_is_in_its_step_and_files_that_exist(self):
+        from bake.shared import step_rows
+        for name, step in self.doc["steps"].items():
+            allowed = set(step["modules"]) | set(step.get("entry", ()))
+            records = list((step.get("code") or {}).items()) + list((step.get("rows") or {}).items())
+            for row, record in records:
+                if "code" in record:
+                    self.assertIn(record["code"], step_rows.codes(self.doc), "%s: row %s names no code" % (name, row))
+                    continue
+                for module in record["python"]:
+                    self.assertIn(module, allowed, "%s: row %s enters %s, which is neither in its folder nor its declared entry" % (name, row, module))
+                for module in record.get("stop", ()):
+                    self.assertIsNotNone(module_path(module), "%s: row %s stops at %s, which is gone" % (name, row, module))
+                for rel in list(record.get("godot", ())) + list(record.get("data", ())) + list(record.get("shader_reach", ())):
+                    self.assertTrue(os.path.exists(os.path.join(ROOT, rel)), "%s: row %s names %s, which is gone" % (name, row, rel))
+            for module in step.get("entry", ()):
+                self.assertIsNotNone(module_path(module), "%s: entry %s is gone" % (name, module))
+
+
     def test_no_star_import_in_bake_code(self):
         _, stars = crossings(self.doc)
         self.assertEqual(sorted(set(stars)), [], "a star import in bake code")
