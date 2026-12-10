@@ -264,7 +264,7 @@ goes at once and the lid is hung. Tests: tests/way_openings_smoke.gd (fast), tes
 bake to show.
 
 Slice "one height per pair" (2026-12-10, branch fix/795-way-records, Bug Fixes session; covers FIX.1047, FIX.725). Design, Fable as
-adviser (<storage>/tmp/hunt/fix795/ADVICE.md): a way's foot is its own room's drawn floor at its spot, its top is the far end's foot;
+adviser (its advice kept with the bug hunt's notes in storage): a way's foot is its own room's drawn floor at its spot, its top is the far end's foot;
 one number per pair, written on both ends by one late pass of the bake (bake_ways.gd beside --seat=ground, release.sh step 8, final
 land, after the cave shell's set_shell()), merged by bake/way_records.py. The record carries `floor_rise` (foot over the room's floor
 plane, signed, every drawn end) and `reach` (foot to the far foot); WayShape.reach_of()/top_of() only read them, no defaults. Cross
