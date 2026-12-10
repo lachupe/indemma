@@ -11,7 +11,8 @@ import zlib
 
 import numpy as np
 
-from bake import house_pads
+from bake.surface import house_pads
+from bake.planes.building_size import model_size
 from bake.water import water_model
 from bake.water import marsh
 from bake.sockets import socket_bed, socket_fit
@@ -257,6 +258,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
         extras["sea_level"] = float(solved["sea_level"])
     extras["land_rooms"] = solved.get("land_rooms") or {}
     extras["houses"] = edge_houses(solved.get("edges"))
+    extras["house_sizes"] = {h["model"]: model_size(h["model"]) for h in extras["houses"] if h.get("model")}
     extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)
     extras["way_hole_margin"] = float(solved.get("way_hole_margin") or 0.0)
     from bake.inputs import hand_layers

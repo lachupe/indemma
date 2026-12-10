@@ -1,4 +1,4 @@
-"""The site per space (bake/sites.py, FEAT.224 package 5): the hand rows' rules, and the two census reds held as counts.
+"""The site per space (bake/planes/sites.py, FEAT.224 package 5): the hand rows' rules, and the two census reds held as counts.
 
   no_site       spaces with a way in and no site (the rule's doubtful rows no hand row settles; paths and water are sites)
   lays_nothing  sites the bake lays nothing for (a portal place with no mouth stamp, model or door): an icon on unchanged land
@@ -15,7 +15,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import sites
+from bake.planes import sites
 from bake.inputs import hand_layers
 from bake.shared import paths  # noqa: E402
 
@@ -40,7 +40,7 @@ def record(space, entrances, members=(9, 10)):
 class HandRows(unittest.TestCase):
     def setUp(self):
         self.rec = record("space:x", [way(1, "s", 9), way(2, "e", 10, now={"look": "window"})])
-        from bake import instance_rules as ir
+        from bake.planes import instance_rules as ir
         self.rule = ir.rule_row(self.rec)
 
     def test_the_hand_splits_a_space_and_the_rest_keeps_the_rule(self):
@@ -74,7 +74,7 @@ class HandRows(unittest.TestCase):
 class WaterWays(unittest.TestCase):
     def test_a_swim_into_a_cave_is_a_mouth_in_the_bank_not_a_gap_in_the_stream(self):
         # FIX.635: the troll hold's Pool 16165, swum into from Confluence of Two Streams 16026, stood as a doorway in the river
-        from bake import instance_rules as ir
+        from bake.planes import instance_rules as ir
         e = way(1, "e", 9, terrain="WATER")
         e["outside"]["text"] = "two streams meet below the rock of the east bank"
         e["inside"]["terrain"] = "WATER"
@@ -87,7 +87,7 @@ class WaterWays(unittest.TestCase):
 
     def test_a_way_up_out_of_a_river_into_a_cave_is_a_mouth_in_the_bank(self):
         # FIX.636: 12721 River Glanduin up 13237 Cave in the Cliff stood as a shaft box in the river
-        from bake import instance_rules as ir
+        from bake.planes import instance_rules as ir
         e = way(1, "u", 9, terrain="WATER")
         e["outside"]["text"] = "a black patch half way up the cliff side suggests a cave"
         e["inside"]["terrain"] = "CAVERN"
@@ -99,7 +99,7 @@ class WaterWays(unittest.TestCase):
 
     def test_the_mouth_up_out_of_a_river_stands_on_a_closed_bank_side_above_the_water(self):
         # FIX.636, Fable's point 1: (a) a higher bank named a cliff, (b) the highest land, (c) a closed side; never a side with an exit
-        from bake import instance_rules as ir
+        from bake.planes import instance_rules as ir
         from bake.water import mouth_water
         e = way(1, "u", 9, terrain="WATER")
         e["inside"]["terrain"] = "CAVERN"
@@ -128,7 +128,7 @@ class Reading(unittest.TestCase):
     """The instances group reading's slot (data/overlays/readings_instances.json): between the hand and the rule pass."""
 
     def setUp(self):
-        from bake import instance_rules as ir
+        from bake.planes import instance_rules as ir
         self.rec = record("space:x", [way(1, "s", 9), way(2, "e", 10)])
         self.rule = ir.rule_row(self.rec)
         self.row = {"space": "space:x", "type": "cave", "variant": "", "culture": "natural", "state": "", "conf": 0.7,

@@ -20,8 +20,8 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-from bake import planes_faces as pf  # noqa: E402
-from bake import planes_region  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
+from bake.planes import planes_region  # noqa: E402
 from bake.shared import land_samples  # noqa: E402
 from bake.ways import way_records  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402

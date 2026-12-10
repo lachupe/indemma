@@ -1,5 +1,5 @@
 """The canyons' walls (FEAT.227 round R2; the user: "an actual crevice, not a smooth hill-like function"): the shared hold of the
-abrupt face (bake/abrupt_face.py sweep(), hold(), Guard, crossings()) and the planes' canyon step (bake/canyon_planes.py), on made-up
+abrupt face (bake/planes/abrupt_face.py sweep(), hold(), Guard, crossings()) and the planes' canyon step (bake/planes/canyon_planes.py), on made-up
 windows. Rules only: the wall is sharp (no slope wider than its angle asks), the bed is as wide as asked, the lip stands at the rim, a
 room across is the rim, nothing of another room's stand is taken, held points stay held, an exit is a notch (no held wall on its tube),
 a brook-like gully's banks follow its surroundings (CU2)."""
@@ -13,8 +13,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from bake import abrupt_face as af  # noqa: E402
-from bake import canyon_planes as cp  # noqa: E402
+from bake.planes import abrupt_face as af  # noqa: E402
+from bake.planes import canyon_planes as cp  # noqa: E402
 from bake.shared.grid import FINE, UNIT  # noqa: E402
 
 BOX = {"west": 0, "north": 9}

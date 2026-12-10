@@ -265,12 +265,12 @@ class Joining(unittest.TestCase):
 
 class Socket(unittest.TestCase):
     """Every open-world house model stands on a level pad (the user, 2026-11-25: "if a house sits on a socket, the walls should not drift around and
-    down the hill"): the bake lays its footprint at the door's floor (bake/building_fronts.py lay()), or, the last resort, stands it inside its room against
+    down the hill"): the bake lays its footprint at the door's floor (bake/planes/building_fronts.py lay()), or, the last resort, stands it inside its room against
     the wall on a levelled strip (ADR 0163), or says why; never a footprint that follows the slope."""
 
     def test_a_seated_models_footprint_is_level_within_the_walk_limit(self):
         import numpy as np
-        from bake import building_fronts as bf
+        from bake.planes import building_fronts as bf
         from bake import side_checks
         from tests import test_building_fronts as fronts
         for piece in ("house", "hut", "chapel", "tower"):
@@ -320,7 +320,7 @@ class Spec(unittest.TestCase):
             self.assertNotIn("model", house_spaces.wave_line(row)[1])
 
     def test_a_line_s_size_is_the_layout_s_claim_only(self):
-        # FIX.797 slice 2: a rule's size is the layout's claim on the land (`claim`), never the drawn box: bake/building_size.py sizes the
+        # FIX.797 slice 2: a rule's size is the layout's claim on the land (`claim`), never the drawn box: bake/planes/building_size.py sizes the
         # model by its plot, storeys and door. Without the claim the layout laid whole cells and pushed the neighbours (w7: 118427 W)
         for front in ("5 north", "5 east"):
             portal = house_spaces.wave_line(dict(self.ROW, front=front))[1]["portals"]["map:" + front]

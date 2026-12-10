@@ -11,7 +11,7 @@ description: >-
 
 Runs: a fresh Sonnet worker for a briefed placement; Opus for an entrance or a mechanism fault ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
-Owners this touches (ADR 0212, `tools/facts.py who`): `wayin.model` (bake/entrance_fronts.py; the game picks nothing), `hand.valid` (GemSchema; its Python mirror in bake/inputs/hand_layers.py is held by tests/test_gems.py), `building.size` (open: FIX.797). A new placement rule is a new fact: its row first.
+Owners this touches (ADR 0212, `tools/facts.py who`): `wayin.model` (bake/planes/entrance_fronts.py; the game picks nothing), `hand.valid` (GemSchema; its Python mirror in bake/inputs/hand_layers.py is held by tests/test_gems.py), `building.size` (open: FIX.797). A new placement rule is a new fact: its row first.
 
 Request row: the piece's row in docs/model-requests.md goes `placed` once a rule or hand line names it, in the same branch; the coordinator sets `landed` after the user saw the look. A row with a ticket is placed in that ticket's room (a hand row naming the ticket); the ticket's `Waits on model` line is closed and it moves to `gate` with the branch.
 
@@ -19,7 +19,7 @@ Process: docs/current/model-process.md steps 6 to 8; hand commands: docs/manual/
 
 1. Work in a worktree branch (`tools/worktree_setup.sh` first). Sessions only code and push; the coordinator lands and runs every bake: hand over "PLEASE LAND branch @ SHA" (push, then check origin's SHA equals it). No `preview_bake.sh`; a trial look comes from the coordinator's package.
 2. Install: `(source tools/machine.sh && nice -n "$NICE" tools/assets.py install CATALOGUE.json)` (install.py, then the release set, ADR 0197); every row names its `target` (a kind, front, kit, hand line, or `none` with a reason), a provenance row and a store push (`tools/store.sh push`). A kit: `import-meshy-kit`.
-3. Find the way it is placed today before adding a second: rule defaults (`data/props/rules.json`, code picks `bake/building_fronts.py` HOUSE_PICKS, `bake/mouth_choice.py`), then hand layers (`data/overlays/layout_hand.json` `model`, `gems_hand.json`, `tools/place_by_hand/house_waves.json`). Four spellings exist and none is authoritative (review); say which one your row uses.
+3. Find the way it is placed today before adding a second: rule defaults (`data/props/rules.json`, code picks `bake/planes/building_fronts.py` HOUSE_PICKS, `bake/planes/mouth_choice.py`), then hand layers (`data/overlays/layout_hand.json` `model`, `gems_hand.json`, `tools/place_by_hand/house_waves.json`). Four spellings exist and none is authoritative (review); say which one your row uses.
 4. Wall and tower runs of a place: a kit named in the hand row's `curtain` (`bake/sockets/curtain_walls.py`: grey-castle, numenorean-ashlar; model-process.md "Big places: build from parts"). Reuse a kit and its `buildings` before ordering models.
 5. A special object or part: a `data/overlays/gems_hand.json` row (ADR 0088 parts; room-kinds.md part D); door leaves cut with `python3 tools/gem_leaves.py ROW_ID`, `tools/gem_spec.py check` at install.
 6. A hand room, space or model by spec: copy a close `tools/place_by_hand/*.json`, then `tools/place_by_hand.py check`, `apply --dry-run`, `apply` (map-edits.md). Put "Undo: drop this line" in every `evidence`.

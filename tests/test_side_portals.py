@@ -259,7 +259,7 @@ class PortalFaceOfOneFace(unittest.TestCase):
                 "exit_a": True, "exit_b": True, "portal": {"look": "model", "piece": "house", "by": "front", "face": face, "entrance_model": "cottage"}}
 
     def test_the_inside_face_is_no_front_and_the_outside_face_is(self):
-        from bake import building_fronts as bf
+        from bake.planes import building_fronts as bf
         for face, outside, inside in (("a", "a", "b"), ("b", "b", "a")):
             e = self.way(face)
             out_face, in_face = portals.one_face(e, outside), portals.one_face(e, inside)

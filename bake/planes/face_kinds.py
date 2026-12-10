@@ -28,7 +28,7 @@ Each edge's family is edge_kind() of the rooms in its two cells (or one room for
   2. the mountains' country, hard ground: a room of MOUNTAINS, TUNNEL or CAVERN on either side, a fall (deathtrap), a
      massif's room, a hand's summit (land_hand.json: mountain land with no room, SUMMIT) on the side with no room  -> rock
   2a. the land reading's earth family (clay, peat -> clay; an earth bank -> cut bank)          -> that family
-  2b. an ABRUPT face (bake/abrupt_face.py: a hill's closed side to other land, FEAT.226 round 6): its owner's material, the area's
+  2b. an ABRUPT face (bake/planes/abrupt_face.py: a hill's closed side to other land, FEAT.226 round 6): its owner's material, the area's
      rock (a brook's bank clay) -> rock; never a soft rule. Its points
      are marked ABRUPT_POINT and its texels FACE_ABRUPT (land_codecs), so the shader draws the face rock from a lower slope than
      open land, where a 45-degree hill face read as a grassy step (489 Limestone Hills' north, round 5)
@@ -47,7 +47,7 @@ Each edge's family is edge_kind() of the rooms in its two cells (or one room for
  10. else                                                                                      -> clay (brown loam)
 The variant (0..VARIANTS-1) is seeded by the edge (variant_of()): root density, groove spacing, strata thickness, tint.
 
-  python3 bake/face_kinds.py [WORLD] [--map MAP] [--write]     census of a world folder (the shipped data/world by default);
+  python3 bake/planes/face_kinds.py [WORLD] [--map MAP] [--write]     census of a world folder (the shipped data/world by default);
                                                                       --write writes its faces.bin as the stage does
 """
 from __future__ import annotations
@@ -57,17 +57,14 @@ import collections
 import json
 import os
 import re
-import sys
 import time
 import zlib
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PROJECT = os.path.dirname(HERE)
-if PROJECT not in sys.path:
-    sys.path.insert(0, PROJECT)
-from bake import abrupt_face
+from bake.shared.common import PROJECT
+
+from bake.planes import abrupt_face
 from bake.land import face_line
 from bake.shared import land_codecs, words  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
@@ -82,7 +79,7 @@ ROCK, EARTH, SANDSTONE, ICE, BANK, CHALK = range(6)
 CLAY = EARTH                     # the brown loam of inland banks and hills (package 6's "earth")
 KINDS = ("rock", "clay", "sandstone", "ice", "bank", "chalk")
 KIND_MASK = 7                    # a point's byte: TAGGED | ABRUPT_POINT | variant << VARIANT_SHIFT | kind
-ABRUPT_POINT = 0x40              # the point lies on an abrupt face (bake/abrupt_face.py)
+ABRUPT_POINT = 0x40              # the point lies on an abrupt face (bake/planes/abrupt_face.py)
 VARIANT_SHIFT = 3
 VARIANTS = 4
 SOFT_ORDER = (CLAY, SANDSTONE, ICE, BANK, CHALK)     # faces.bin's family numbers 0..4 (the shader's face_kind_at())
@@ -99,7 +96,7 @@ WATER_OF_REACH = {"lake": STILL, "river": RUNNING, "shallow": RUNNING, "course":
 DRY_REGIONS = ("eriador", "dunland", "rohan", "trollshaws", "isengard")
 FACES_FORMAT = ("RG8, %d texels a cell, rows north to south, deflated: R the share of soft faces (every family but rock) among the "
                 "texel's points on a cut or steep land, G %d * family (0 clay, 1 sandstone, 2 ice, 3 cut bank, 4 chalk) + %d * variant "
-                "(0..%d) + 4 of its most common soft family, + 1 where an abrupt face lies in it; a texel with none takes its neighbours' (bake/face_kinds.py)" % (
+                "(0..%d) + 4 of its most common soft family, + 1 where an abrupt face lies in it; a texel with none takes its neighbours' (bake/planes/face_kinds.py)" % (
                     TEXELS_PER_CELL, FAMILY_STEP, VARIANT_STEP, VARIANTS - 1))
 HARD_TERRAIN = ("MOUNTAINS", "TUNNEL", "CAVERN")
 ROCK_SIDES = ("rock", "cliff", "mountain", "rock_slope", "chasm")
@@ -175,7 +172,7 @@ def edge_kind(a, b, side, drop=0.0, water=NO_WATER, abrupt=None):
     (NO_WATER, STILL, RUNNING, SEA). The side table's seeded pick (not decided) does not make rock: a hill's "cliff" or "rock"
     drawn by chance is the hill's earth cliff; in the mountains (MOUNTAINS on a side) it is rock by rule 2. No reach round the
     mountains' rooms: the hills beside them (8517 Rolling Hills, 118763 Grassy Hills: BANKS.md) are clay. `abrupt`: the owner of the
-    abrupt face the side is (bake/abrupt_face.py), whose material wins over every soft rule (2b)."""
+    abrupt face the side is (bake/planes/abrupt_face.py), whose material wins over every soft rule (2b)."""
     rooms = [r for r in (a, b) if r is not None]
     if any(ICE_WORDS.search(r.desc) for r in rooms):
         return ICE, "ice words"
@@ -370,7 +367,7 @@ def point_kinds(fine, bits, rooms, cells, say=print, box=None, water=None, sea=N
     """Each fine point's face (land `fine`, cut `bits`): TAGGED | variant << VARIANT_SHIFT | its family on a cut or steep land beside a
     room, 0 elsewhere; the faces of the rooms' sides ({room id: {letter: [family, variant, drop, reason]}}); and the census. `box`: (west,
     north) of the world's box in cells; `water`, `sea`: point_waters()'; `summits`: summit_cells()' (a cell with no room there is SUMMIT);
-    `abrupt`: {frozenset({a, b}): owner} of the abrupt faces (bake/abrupt_face.py), their points marked ABRUPT_POINT. `mouths`: the
+    `abrupt`: {frozenset({a, b}): owner} of the abrupt faces (bake/planes/abrupt_face.py), their points marked ABRUPT_POINT. `mouths`: the
     laid cave mouths' sides {(room id, letter)} (mouth_seats.json `laid`): their faces take mouth_family(). `rims`: rim_points()' (mask,
     family) of the gem beds' rim cliffs (FIX.688): their steep points are an owned abrupt face of that stone, room or not."""
     summits = summits or set()

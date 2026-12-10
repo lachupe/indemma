@@ -105,11 +105,11 @@ def mouth_rows(key, model, m, unlaid_note="", water_room=False):
 
 
 def seat_rule_door(brow):
-    """Whether a building front's door stands off its side where the seat rule itself puts it (bake/building_fronts.py, one rule for the seat and
+    """Whether a building front's door stands off its side where the seat rule itself puts it (bake/planes/building_fronts.py, one rule for the seat and
     this census, FIX.785): an inside front's `back` one of BACKS (at the edge, or a fine point short of it where the land past the line falls
     away: 110813 S at 2.25), an outside front's `gap` one of GAPS (a door off a bridge: 118836 E 2.0) or a course gate's hut COURSE_GAP behind
     its gate (10332 E 5.0). Only a door off its side by anything else is a fault."""
-    from bake import building_fronts as bf
+    from bake.planes import building_fronts as bf
     if brow.get("inside"):
         return any(abs(float(brow.get("back", bf.BACK_IN)) - b) < 0.01 for b in bf.BACKS)
     gap = float(brow.get("gap", 0.0))
@@ -157,7 +157,7 @@ def reuse_rows(uses, spaces):
 
 def census(folder):
     """Every row for the world folder `folder` (see the module text); also {"unmeasured": n} of frames or fronts with no points."""
-    from bake import building_fronts, mouth_frames, mouth_land as ml
+    from bake.planes import building_fronts, mouth_frames, mouth_land as ml
     from bake.tools import ground_census as gc
     from bake.shared.grid import east_cells, north_cells
     from bake.shared.world_io import as_folder

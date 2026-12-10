@@ -2,7 +2,7 @@
 Fable R4, R6, R7, R10; the user: "sharp mountain ridges ... these breaking points, or vantage points, are missing in our terrain").
 
 A crest (tools/land_crest.py: one per hill body whose rooms say a crest) is drawn across its line, the members' centres joined in the
-line's order. At o units off the line (bake/abrupt_face.py sweep(), the canyons' cross-section with the rim under the strip):
+line's order. At o units off the line (bake/planes/abrupt_face.py sweep(), the canyons' cross-section with the rim under the strip):
   - the strip for o <= the walk tube and the room's half (BED: a knife ridge only the path, a plain ridge 4 units more, a broad one 6),
     at the members' floors along the line: a walk along a crest is its strip, walkable as the path is wide;
   - on a side the room's words say falls (its `sides` letter "face") the face from the strip down to the rim at the room's angle (WALL:
@@ -34,11 +34,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import abrupt_face
+from bake.planes import abrupt_face
 from bake.land import face_line
 from bake.inputs import rect_points
 from bake.shared import vocab
-from bake.canyon_planes import STEP, _edge_floor, _floor, _letter, _nearest, _place, _take
+from bake.planes.canyon_planes import STEP, _edge_floor, _floor, _letter, _nearest, _place, _take
 from bake.shared.grid import FINE, east_cells, north_cells
 
 TUBE_HALF = 3.0             # units: a walk's tube either side of its line (canyon_planes._tube(): a point and one round it)

@@ -12,7 +12,7 @@ cliff the words name) and from it:
     from the top to the foot across it;
   - its material (material()): the rock the land reading gives its rooms (FEAT.289: the compiled room_land row's `rock`, ROCK_FACE: granite,
     dark rock, slate, grey rock -> rock; limestone, chalk -> chalk; sandstone; clay, peat -> clay; an earth bank -> bank; ice), else the
-    area's rock (the shader's region rock): never the soft earth or grass of a gentle slope where nothing names earth. The faces' families (bake/face_kinds.py) take it, and mark
+    area's rock (the shader's region rock): never the soft earth or grass of a gentle slope where nothing names earth. The faces' families (bake/planes/face_kinds.py) take it, and mark
     the face's texels ABRUPT in faces.bin, so the land shader draws it as rock from a lower slope than open land (an abrupt face of 45
     degrees read as a grassy step: 489 Limestone Hills' north, round 5);
   - its census (census(), summary()): planes_faces.json `abrupt_face_sides`, every face side's letter, angle, drop, reason and owner;
@@ -21,12 +21,12 @@ cliff the words name) and from it:
     the bed, the wall up at the face's angle, the rim lip RIM_HOLD wide), hold() puts the points into the membrane's held set (the
     tile's solve and its style blend keep them, planes_region.held_points_step()), and Guard puts them back after each pass of the
     join that would soften them (tools/planes_join.py: the pits, the summits, the faces' wander, the banks). The crests of Ridges B
-    reuse all three: sweep() with the rim under the strip is a crest's face falling to the land beside it (bake/crest_planes.py);
+    reuse all three: sweep() with the rim under the strip is a crest's face falling to the land beside it (bake/planes/crest_planes.py);
   - its HORN (FEAT.227 Ridges B; Fable R2): a mountain drawn as one summit with knife-edge aretes is the max of the aretes' wedges,
     each arete a crest falling along its own long profile with a face at the horn's angle on each hand (bake/land/horn_rule.py horn()); its seat a
     small flat top (Celebdil's, for Durin's Tower). bake/land/horns.py lays it on the land and holds it.
 
-    from bake import abrupt_face as af
+    from bake.planes import abrupt_face as af
     af.faces_of(landform_field.face_pairs(land), "hill")   # {frozenset({a, b}): owner} (PlanesContext.abrupt_faces)
     af.angle(owner, ang, why)            # (angle, why): at least the owner's least
     af.side_strip(pair, box, win, valid_of), af.pair_points(...)    # the zone (planes_region.face_bands_step())
@@ -82,7 +82,7 @@ def faces_of(pairs, owner):
 
 def canyon_faces(canyons, walls):
     """{frozenset: owner} of the canyons' faces: each walled side to a room across (`walls`, landform_field.canyon_pairs(): [(rim,
-    member, depth)]) and each walled member's own cell (frozenset({member}): its walls stand inside it, bake/canyon_planes.py), owner
+    member, depth)]) and each walled member's own cell (frozenset({member}): its walls stand inside it, bake/planes/canyon_planes.py), owner
     "canyon", or "bank" for a brook's earth banks in the fields (the user's CU2)."""
     rows = {i: row for t in canyons for i, row in (t.get("rooms") or {}).items()}
 
@@ -127,7 +127,7 @@ def material(owner, rocks):
 
 # ------------------------------------------------------------------------------------------------------------------ the zone
 def _grid():
-    from bake import planes_faces as pf       # (here: planes_faces imports this module, a cycle at the top)
+    from bake.planes import planes_faces as pf       # (here: planes_faces imports this module, a cycle at the top)
     return pf
 
 
@@ -256,7 +256,7 @@ def wall_points(part, held):
 class Guard:
     """The world's held points (flat indices into a grid of `shape`, their `values`) through the join's passes (tools/planes_join.py):
     hold(fine, name) puts back what a pass moved (and counts it in `restored`, by pass), release(mask) lets the points of `mask` go (a
-    door's threshold, a cave mouth's footprint: a later pass that owns them). The cave mouths' guard (bake/mouth_held.py Held) is the same idea for their land."""
+    door's threshold, a cave mouth's footprint: a later pass that owns them). The cave mouths' guard (bake/planes/mouth_held.py Held) is the same idea for their land."""
 
     def __init__(self, shape, flat=(), values=(), parts=(), soft=()):
         self.mask = np.zeros(shape, bool)
@@ -343,7 +343,7 @@ def crossings(wall, tubes):
 def census(side_kinds, reg_ids, faces, into):
     """Every abrupt face's side record of a tile (`side_kinds` of the tile whose rooms are `reg_ids`; `faces` {frozenset: owner}) into
     `into` {"a-b": [letter, angle, drop, why, owner]}, for the stage's report `abrupt_face_sides` (summary())."""
-    from bake import side_angle
+    from bake.planes import side_angle
     reg = set(reg_ids)
     for sk in side_kinds:
         owner = faces.get(frozenset((sk["a"], sk["b"])))
@@ -352,7 +352,7 @@ def census(side_kinds, reg_ids, faces, into):
 
 
 def canyon_summary(rows):
-    """planes_faces.json `canyons`: the tiles' canyon rows (bake/canyon_planes.py: bodies, members, falls, held, bed, wall, lip,
+    """planes_faces.json `canyons`: the tiles' canyon rows (bake/planes/canyon_planes.py: bodies, members, falls, held, bed, wall, lip,
     notches, crossing) summed; `crossing` is the check (an exit's tube over a held wall: 0, bake/tools/verify.py)."""
     out = {}
     for row in rows:

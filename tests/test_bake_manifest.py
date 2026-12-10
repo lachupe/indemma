@@ -143,8 +143,8 @@ class Declaration(unittest.TestCase):
     def test_the_kind_of_a_change(self):
         triggers = bake_inputs.trigger_paths()
         for path in ("data/overlays/heights_hand.json", "data/overlays/land_hand.json", "data/overlays/found.json", "bake/water/water_bake.py",
-                     "data/overlays/instances_hand.json", "bake/sites.py", "bake/instance_rules.py",
-                     "bake/planes_faces.py", "bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "data/sides/barrier_words.json",
+                     "data/overlays/instances_hand.json", "bake/planes/sites.py", "bake/planes/instance_rules.py",
+                     "bake/planes/planes_faces.py", "bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "data/sides/barrier_words.json",
                      "data/world/readings/bree.jsonl.gz"):
             self.assertTrue(bake_inputs.is_bake(path, triggers), path)
         # BAKE.10 G1: the Godot reach is its own kind, not a bake trigger
@@ -158,7 +158,7 @@ class Declaration(unittest.TestCase):
         self.assertTrue(bake_inputs.is_bake("data/overlays/readings_sides.json", triggers))
 
     def test_the_sites_hand_is_an_input_of_the_read_stage(self):
-        # FEAT.224 package 5: the hand's sites are read by bake/sites.py, which writes sites.json; since O1 at the start of the read stage,
+        # FEAT.224 package 5: the hand's sites are read by bake/planes/sites.py, which writes sites.json; since O1 at the start of the read stage,
         # with the people of every room (bake/inputs/folk.py), so the land's fronts read this bake's sites and people
         self.assertEqual(bake_inputs.INPUTS.get("data/overlays/instances_hand.json"), "read")
         self.assertEqual(manifest.OUTPUTS["sites.json"], ("git", False))

@@ -20,7 +20,7 @@ from bake.shared.fineio import write_fine  # noqa: E402
 
 
 def looped(runs, shape, code=None):
-    """The readers' old loop (bake/face_kinds.py load_water(), bake/tools/landmarks.py water_labels())."""
+    """The readers' old loop (bake/planes/face_kinds.py load_water(), bake/tools/landmarks.py water_labels())."""
     labels, wet = np.zeros(shape, np.int32), np.zeros(shape, bool)
     for row, first, length, reach in runs.tolist():
         if not 0 <= row < shape[0]:
@@ -134,7 +134,7 @@ class Held(unittest.TestCase):
         folder: no open(..., "w") of a world file and no hand zstd/zlib writer of the grid in them."""
         import ast
         for rel, names in (("tools/planes_faces_stage.py", ("join_tiles", "contract")), ("tools/massifs.py", ("apply",)),
-                           ("tools/word_cliffs.py", ("apply",)), ("bake/face_kinds.py", ("run",))):
+                           ("tools/word_cliffs.py", ("apply",)), ("bake/planes/face_kinds.py", ("run",))):
             with open(os.path.join(ROOT, rel)) as handle:
                 tree = ast.parse(handle.read())
             for node in ast.walk(tree):

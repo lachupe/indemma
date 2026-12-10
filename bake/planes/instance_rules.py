@@ -1,7 +1,7 @@
 """The instances rule pass (FEAT.224 R1; package 5 of the instances build plan): per space with a way in, its gathered record
 (gather(): the space's rooms, words and readings, and every way in with both rooms' words and the bake's portal fields) and the
 rule's row (rule_row(): TYPE, VARIANT, CULTURE, RECIPE, ICON and every ENTRANCE: room outside, side, kind, set into, facing,
-door, leaf, frame, size, closed side, group). The bake's site step (bake/sites.py) runs it on the edge table it bakes from; the
+door, leaf, frame, size, closed side, group). The bake's site step (bake/planes/sites.py) runs it on the edge table it bakes from; the
 reading tools (tools/readings_instances.py, tools/readings_instances_group.py) gather and judge with the same code.
 
 The vocabularies are closed: the readings' prompts copy them, the hand rows (data/overlays/instances_hand.json) are checked

@@ -845,7 +845,7 @@ def apply(states, world, say=print, steps=(), steps_report=None):
         for name in ("massifs.json", "steps.json"):
             world.remove(name)                                 # the world's own copy of what was drawn: none now
         return {"massifs": []}
-    from bake import planes_faces as pf
+    from bake.planes import planes_faces as pf
     meta = world.load("world.json")
     fine = np.array(pf.sc.load_fine(world)).astype(np.float32)
     cspec = meta["surface"]["cuts"]

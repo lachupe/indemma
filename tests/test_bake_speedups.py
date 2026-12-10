@@ -20,7 +20,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake import planes_faces as pf  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
 from bake.land import warp
 from bake.land import arda_cache
 from bake.land import arda
@@ -43,7 +43,7 @@ def a_world(folder):
 
 def a_context(folder):
     """The planes stage's context over a world folder, nothing kept yet."""
-    from bake.planes_context import PlanesContext, WorldKeep
+    from bake.planes.planes_context import PlanesContext, WorldKeep
     return PlanesContext(folder, folder, folder, "", WorldKeep(folder))
 
 

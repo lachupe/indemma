@@ -1,7 +1,7 @@
 """Whether a cave mouth's frame model stands set into the land round its pocket (the user, 2026-11-16: "a way-in piece is never drawn
 without solid land or rock behind it"; MAPEDIT.887: "the back side of the entrance does not touch the actual wall"; FIX.511: "like a
 portal almost standing in front of the mountain"): the land at its back's plane no more than PROUD under its top, the land just outside
-each side plane SIDE_SHARE of its top or more. The bake's graded seat choice prefers a seat whose frame stands so (bake/mouth_choice.py
+each side plane SIDE_SHARE of its top or more. The bake's graded seat choice prefers a seat whose frame stands so (bake/planes/mouth_choice.py
 grade()); tools/entrance_report.py --census counts the laid frames that do not, on the land as the game draws it. Pure."""
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ def measure(out, along, over, seat, box, depth=None, land=None):
     each side plane (SIDE_OUT) read every SIDE_STEP from its front to its back (`land`: grid_land() of `over` by default). None where no
     point is there."""
     import numpy as np
-    from bake import mouth_frames, mouth_land as ml
+    from bake.planes import mouth_frames, mouth_land as ml
     left, right, _top, own = box
     depth = own if depth is None else depth
     s_out, s_at = float(seat[0]), float(seat[1]) if len(seat) > 1 else 0.0

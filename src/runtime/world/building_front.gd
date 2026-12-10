@@ -1,7 +1,7 @@
 class_name BuildingFront
 extends RefCounted
 ## The model at the front way into a building (a tower, a dark tower, a house, a hut, a chapel, a gate): the bake decides where it stands
-## (bake/building_fronts.py, the land stage's file mouth_seats.json `buildings`): its FRONT on the side line of the room it is entered
+## (bake/planes/building_fronts.py, the land stage's file mouth_seats.json `buildings`): its FRONT on the side line of the room it is entered
 ## from, `along` units off the side's middle, facing that room, WIDTH x DEPTH units beyond the line, at the room's floor, on land the
 ## bake set to that floor (`inside`, the bake's last resort where no spot beyond the line holds: its back on the line, between it and the
 ## room's walkable core, on the room's floor; ADR 0163); and for a tower its model, by the culture and state the reading gave its site. The game draws what it is
@@ -15,7 +15,7 @@ const META: StringName = &"front_stand"
 ## The bake's front of the way `way` ({"room", "dir"}: the room outside and its side), {} where the bake gave none.
 ## The keys of a front row (mouth_seats.json `buildings`) the game reads: here, RoomExits.inside_fronts(), CaveMouth.front_no_ground(),
 ## InlayDoor. docs/contracts/facts.json `building.front_row` lists the same (`game_reads`); the bake writes every key but its INTERNAL ones
-## (bake/building_fronts.py written()), and tests/test_building_fronts.py fails a read key the bake would drop (the boathouse of 21446 E
+## (bake/planes/building_fronts.py written()), and tests/test_building_fronts.py fails a read key the bake would drop (the boathouse of 21446 E
 ## lost `on_water` that way and stood under the river). A new read key goes here and in the row's list.
 const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "gate", "inside", "laid", "model", "no_ground", "on_water", "piece", "tall",
 	"width", "with"]
@@ -42,7 +42,7 @@ static func shown_of(shown: Dictionary, front: Dictionary) -> Dictionary:
 		out.erase("model_scale")
 	return out
 
-## The piece the bake picked for the way `way` ({"room", "dir"}) from its look (the seats file's `entrances`, bake/entrance_fronts.py table(): a
+## The piece the bake picked for the way `way` ({"room", "dir"}) from its look (the seats file's `entrances`, bake/planes/entrance_fronts.py table(): a
 ## row or none, a cave's door, a small room's), "" where it picked none or the file is absent.
 static func entrance_of(catalogue: MapCatalogue, way: Dictionary) -> String:
 	var seats: Variant = CaveMouth.seats_of(catalogue)
@@ -89,7 +89,7 @@ static func side_line(layout: MapLayout, room: String, dir: String, along: float
 	return [placed.origin + normal * reach + tangent * along, normal]
 
 ## Stands the icon of `root` (already built from shown_of()) with its model's front on the side line, facing the room, its foot at the
-## The meta of a front's model the bake stood over the water (its row's `on_water`, bake/building_fronts.py mark_on_water(): a house whose
+## The meta of a front's model the bake stood over the water (its row's `on_water`, bake/planes/building_fronts.py mark_on_water(): a house whose
 ## words name a boathouse, a mill or a pier house; FIX.785): it rests on the water's surface, which is its doorstep room's floor.
 const ON_WATER: String = "on_water"
 
@@ -199,7 +199,7 @@ static func in_course(root: LocalSpaceRoot) -> bool:
 	return str(portal.get("piece", "")) == BakedEdges.PIECE_COURSE
 
 ## The record a course gate's place is drawn from (in_course(), FIX.569; the user, 2026-11-27, at Birch Gate 10332: "no gate at all, no model for
-## the village"): its own small building, the hut of the bake's row (bake/building_fronts.py COURSE_GAP past the line, behind the course and its
+## the village"): its own small building, the hut of the bake's row (bake/planes/building_fronts.py COURSE_GAP past the line, behind the course and its
 ## gate), never the gate model its record's icon names. Where the bake laid no row nothing stands (stand_front() false, no icon).
 ## A model the place's line names (PortalIcon.named_model(): a hand's or the census's) stands as that building: a rule never drops it
 ## (the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"; FIX.851: Dunland_Round_House at 18170 E).
@@ -210,7 +210,7 @@ static func course_shown(shown: Dictionary) -> Dictionary:
 		out.erase("model")
 	return out
 
-## The kinds of front way (the bake's row `piece`, bake/building_fronts.py PIECES) that are a building on the distance dial's STRUCTURE
+## The kinds of front way (the bake's row `piece`, bake/planes/building_fronts.py PIECES) that are a building on the distance dial's STRUCTURE
 ## class (FEAT.297): a house, a hut, a chapel. A tower, a dark tower and a gate keep their size, as do a town's miniature and a door in rock.
 const STRUCTURES: Array[String] = ["house", "hut", "chapel"]
 ## The icon's meta of a building on the dial: [its transform as stood, its door's foot in its own frame (the point it is sized about),

@@ -50,7 +50,7 @@ MARSH_BY_DIRECTION = re.compile(
     r"\b" + _DIR + r"(?:\s+of\s+(?:here|this place))?\s+(?:is|are|lies|lie)\s+(?:an?\s+|the\s+)?(?:\w+\s+){0,2}?" + _WET + r"\b", re.I)
 WET_NAMES = pattern(MARSH_ALT, WATERWAY_ALT, group=True)
 
-# The rock a face is made of (bake/face_kinds.py): hard rock, ice, sandstone, chalk. A different question from SHEER (what the face
+# The rock a face is made of (bake/planes/face_kinds.py): hard rock, ice, sandstone, chalk. A different question from SHEER (what the face
 # is made of, not whether there is one), kept here beside it.
 HARD_ROCK = re.compile(r"\b(?:cliff\w*|precipice\w*|sheer (?:rock|stone|face|wall|drop)\w*|rock ?faces?|crags?|craggy|gorges?|"
                        r"chasms?|ravines?|escarpments?|rock ?walls?|walls? of (?:rock|stone))\b", re.I)

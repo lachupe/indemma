@@ -1,5 +1,5 @@
 """The surface's features from the words: open water sides, ridge areas, hand summits (a fall's chasm and the gorge under a bridge are
-canyon bodies: tools/land_trench.py, bake/surface/canyon_gorge.py, bake/canyon_planes.py).
+canyon bodies: tools/land_trench.py, bake/surface/canyon_gorge.py, bake/planes/canyon_planes.py).
 
 Moved verbatim from tools/surface_bake.py (docs/tasks/optimize/PLAN.md B5), which re-exports every name."""
 from __future__ import annotations

@@ -1,5 +1,5 @@
 """A front stair (FrontStairs, front_stairs.json) never moves: the planes stage makes its room's plate where it stands
-(bake/planes_region.py core_holding_stairs()), by the game's footing check of a way's opening (RoomGround.opening_on():
+(bake/planes/planes_region.py core_holding_stairs()), by the game's footing check of a way's opening (RoomGround.opening_on():
 surface_plates.box_on_plate()). Rules on made-up cores and stairs, not the map's numbers."""
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import unittest
 
 os.environ.setdefault("PYTHONHASHSEED", "0")
 
-from bake import planes_faces as pf  # noqa: E402
-from bake import planes_region as R  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
+from bake.planes import planes_region as R  # noqa: E402
 from bake.surface import surface_plates as S  # noqa: E402
 from bake.shared import surface_math  # noqa: E402
 from bake.ways import way_records as W  # noqa: E402

@@ -51,7 +51,7 @@ Sources of the models side: things records (data/things/{building,module,prop}, 
   ship, garden, grove, thicket, shaft, water, path, other), KINDS (cave_mouth, lair_mouth, nest_hole, house_door, gate, archway, stair_head, hatch,
   ladder, climb, tunnel, gangway, tent_flap, path, gap, hole, dive), STATES (intact, worn, ruined, abandoned, defiled, burned, flooded, overgrown),
   RECIPES (rock_mouth, knoll_mouth, hole, lair, nest, walled, orc_camp, tent, building, landmark_building, in_wall, barrow, ent_place, talan,
-  tree_house, stair, water, track, ship). bake/sites.py writes sites.json (precedence: hand > reading > rule); tests/test_sites.py holds two census reds
+  tree_house, stair, water, track, ship). bake/planes/sites.py writes sites.json (precedence: hand > reading > rule); tests/test_sites.py holds two census reds
   (`no_site`, `lays_nothing`).
 
 
@@ -71,7 +71,7 @@ Columns: kind | how recognised | what is drawn | state | example rooms | open ti
 | Timber watch platform | map_presentation.gd `watch_platform()`: INDOORS, WATCH_WORDS (outlook, lookout, watchtower, watch post), a timber word, none of WATCH_CLOSED (window, crenellations, stone walls, tree), look sky OPEN | `WatchPlatform`: plank floor, roof on four posts, "parapet_timber" rail | done (accepted 2026-10-25) | 98356 Up in the Outlook Post, 9196, 120688 Makeshift Tower | none; FEAT.322 lists 14 timber tops, the rule covers 3 |
 | Open tower top / tower top room | no dedicated rule: it falls under "open place" (Settlements.OPEN_PLACE_NAMES: top of, atop, roof, rooftop, platform, battlements, tower-roof...) giving a waist-high wall instead of the room-high town wall; stone tower tops 27, timber 14 (FEAT.322 census) | low wall; no crenellated model, no hatch/ladder piece | partial | 759 Top of the Tower, 1705 Top of Lighthouse, 5632 | FEAT.322 (parked, needs the user's pictures), FEAT.272 |
 | Town open place (balcony, terrace, patio, porch, veranda, garden, lookout, deck, promenade) | bake/rooms/settlements.gd `open_place()` OPEN_PLACE_NAMES, by room NAME | the side with no way out is a waist-high parapet/low wall (KitFace `low`), never room-high (FIX.530) | done | 4026 On the Balcony, 1833 A Flowering Terrace (census: 65 rooms with balcony/terrace/porch/roof words) | MAPEDIT.616 (tower balcony), MAPEDIT.496 (roof rooms), both unresolved |
-| Tower (building, entered) | instance_rules TYPES `tower` (recipe `building`/`landmark_building`), bake/building_fronts.py (tower fronts: TOWER_PICKS by culture, e.g. elven -> ks2_tower_small_elven; the entrance stands at the room's side line facing the room), found.json family `tower` (33), `keep` (14) | model on a levelled plinth with the door toward the room; inside as an instance | partial | 87 Dwarven Guard Tower (gem), 1191 Elostirion, 38004 Durin's Tower | FIX.562 (three elven tower fronts unlaid: 1647, 1732, 1838), FIX.650, FEAT.72, FIX.527 |
+| Tower (building, entered) | instance_rules TYPES `tower` (recipe `building`/`landmark_building`), bake/planes/building_fronts.py (tower fronts: TOWER_PICKS by culture, e.g. elven -> ks2_tower_small_elven; the entrance stands at the room's side line facing the room), found.json family `tower` (33), `keep` (14) | model on a levelled plinth with the door toward the room; inside as an instance | partial | 87 Dwarven Guard Tower (gem), 1191 Elostirion, 38004 Durin's Tower | FIX.562 (three elven tower fronts unlaid: 1647, 1732, 1838), FIX.650, FEAT.72, FIX.527 |
 | Curtain walls of a gem (castle, town) | bake/sockets/curtain_walls.py `curtain` on a gem row: kit grey-castle or numenorean-ashlar, height, towers by corner, gate, broken runs | straight wall kit runs round the gem footprint, corner towers, gate | done for Old Castle of the Lone-lands and Fornost (new 2026-11-24) | gem.fornost-town, gem.the-old-castle-of-the-lone-lands | FEAT.352 (keep-back of neighbours) |
 | City ring (one wall round a town/village/camp) | bake/city_ring.py `towns()`/`plan()`/`lay()` (FIX.535/536): a frame or area with 4+ CITY rooms under the sky, or a palisaded settlement; kind from hand > edge table > words > default (city/dwarven stone, hobbit fence, elven low wall, other palisade); exceptions: pier, quay, harbour, ferry, ship room, stated opening, open_by | stone 6 m modules, ruin run where words say broken, palisade, towers at turns, gate where a way leaves | done (accepted); the symbols seen from outside (TownModel, PalisadeRing.stand) are explicitly not the ring's | Bree, Fornost, Grey Havens | FEAT.200, FEAT.304 (gate model) |
 | Town's own side / building wall | Settlements.own_side() `TOWN_SIDE` (FIX.530), KitFace.of() `built`; bake side_kits.lay(): kit wall corner to corner, only opened for a way on the same rectangle | room-high kit wall; ADR 0036: a city's walls are its own layer; ADR 0127: every building walled, every town ringed | done in towns; ADR 0134/0135: on open land never a kit wall (rows of houses, words' course, or open) | Bree, Hobbiton | FIX.663, FIX.206 |
@@ -194,8 +194,8 @@ Missing against the fullest kit (dwarven, 19), by family:
 id | status | used by | note. "UNPLACED" = recorded as installed, placed by nothing (kit file says so or no hit found).
 
 #### Towers
-- `building:numenorean-tower-intact` (p1_tower_intact) | installed | rule: bake/sockets/curtain_walls.py (numenorean-ashlar kit "tower"), bake/building_fronts.py | round, 6 m x 14 m, crenellated top, small door.
-- `building:tower-small-numenorean` (ks2_tower_small_numenorean) | installed | bake/building_fronts.py, tools/house_waves.py | whole small tower 8 x 8.4 m, round-arched door, corbelled crenellated top.
+- `building:numenorean-tower-intact` (p1_tower_intact) | installed | rule: bake/sockets/curtain_walls.py (numenorean-ashlar kit "tower"), bake/planes/building_fronts.py | round, 6 m x 14 m, crenellated top, small door.
+- `building:tower-small-numenorean` (ks2_tower_small_numenorean) | installed | bake/planes/building_fronts.py, tools/house_waves.py | whole small tower 8 x 8.4 m, round-arched door, corbelled crenellated top.
 - `building:tower-small-mannish` / `tower-small-elven` | installed | building_fronts.py, layout_hand | siblings.
 - numenorean ruined tower shell (`mapedit_models_numenorean_tower_ruined_shell`, thing `building:numenorean-tower-ruined-shell` still "briefed") | installed as piece, 7.8 x 11 m, three storeys open, breach at foot | rule: building_fronts.py ("dunedain" ruined) | thing record is stale (status briefed, no model listed).
 - `building:fornost-citadel` | installed | curtain_walls.py, gems_hand, murals.json, rules.json | SQUARE keep-tower, 16 x 18 m, broken crown, in a ring wall with an empty gateway.
@@ -321,7 +321,7 @@ sides; no seating slab, no kit walls in front. ADR 0036: a city's walls and gate
 **Entrance.** `exits` on the row (side, way gate/opening/door, size, leaf, `main`); bake/sockets/gem_fronts.py: the way into a space whose outside is a gem
 gets no separate doorway piece (bare gap, the gem's own model draws the door); HIDDEN outside doors stay hidden (ADR 0129); leaves hung from the cut
 model (FIX.604: gem gates hung no leaf, needs-review). Instance entrances in general: ADR 0044 (every underground place an instance), 0046 (first-class,
-researched each), 0023 (instance over miniature), bake/sites.py + instance_rules.py recipes (section 0).
+researched each), 0023 (instance over miniature), bake/planes/sites.py + instance_rules.py recipes (section 0).
 
 **Recurring failure classes (with tickets).**
 1. Icon of the wrong kind or size for what the words say: "village, not a cottage" (MAPEDIT.1116), "tower where a mill is meant" (1110), "4-storey
@@ -355,7 +355,7 @@ Full write-up with the failure table: `storage/blocks-1128/ENTRANCES-why.md` bes
   touching its cliff (MAPEDIT.1231, FIX.645); wrong or stand-in model (FIX.526, MAPEDIT.229); door point off the room side
   (MAPEDIT.1244); house on water (FIX.659); ladder outside the room (MAPEDIT.1293).
 - Cause: about five stages each decide a part on their own picture of the land: sites/specs/found (which room, which
-  frame), edges (way, door, closed), mouths (bake/mouth_land.py seat and pocket, mouth_relief, mouth_frames/mouth_choice,
+  frame), edges (way, door, closed), mouths (bake/planes/mouth_land.py seat and pocket, mouth_relief, mouth_frames/mouth_choice,
   sized by the model, not the room), building fronts / house pads / sockets / gems (a second seating path whose fit rules
   can silently refuse a hand model), and frame_land / ladders (ADR 0100). The mouth seat reads the land before it is
   final, the two seating paths use different functions, a hand model choice has three spellings with none authoritative,

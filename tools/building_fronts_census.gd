@@ -15,12 +15,12 @@ extends SceneTree
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
-## The portal pieces measured (bake/building_fronts.py PIECES and its CITY).
+## The portal pieces measured (bake/planes/building_fronts.py PIECES and its CITY).
 const PIECES: Array[String] = ["tower", "dark_tower", "house", "hut", "chapel", "gate", "town"]
 ## A front further than this off the side line (units), or turned more than FACING_MOST degrees, is off its line.
 const OFF_MOST: float = 1.0
 const FACING_MOST: float = 20.0
-## A foot of rock, or a base over the room's floor, higher than this (units) is a spike (bake/building_fronts.py FILL_MOST: the face).
+## A foot of rock, or a base over the room's floor, higher than this (units) is a spike (bake/planes/building_fronts.py FILL_MOST: the face).
 const SPIKE_MOST: float = 3.1
 ## Land under a model's box (its inner 5 x 5 samples) higher than this over its base stands IN the model: a front the bake MOVED (no seat
 ## laid, ADR 0216) is never drawn inside the land (FIX.797, 7816 E: the Ruined_Cabin's body in a face 13 over its floor; the bake's

@@ -45,7 +45,7 @@ INPUTS = {
     "data/overlays/readings_places_over.json": "planes",
     "data/overlays/house_census.json": "read",            # FIX.797 H1: the census's models, through the Godot steps' settle house_floors
     "data/overlays/readings_skies.json": "planes",
-    "data/overlays/readings_instances.json": "read",       # bake/sites.py (the planes stage); bake/inputs/folk.py's people step (a site reading's people), before Godot
+    "data/overlays/readings_instances.json": "read",       # bake/planes/sites.py (the planes stage); bake/inputs/folk.py's people step (a site reading's people), before Godot
     "data/folk_sizes.json": "read",                        # bake/inputs/folk.py: the people rows (the people step, before Godot) and their sizes
     "data/overlays/regions.json": "read",                  # bake/inputs/regions.py; bake/inputs/folk.py's people step (a room's area's and region's people), before Godot
     "data/world/pandora_areas.json": "solve",
@@ -67,7 +67,7 @@ INPUTS = {
     "data/props/imported_pieces.json": "solve",            # FEAT.287: a gem piece's `gem` block (size, floor, sink, spots) for its socket's bed
                                                            # (the solve: a gem it refuses adds no bed node, bake/sockets/gem_nodes.py)
     "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
-    "data/props/mouth_frames.json": "planes",              # bake/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
+    "data/props/mouth_frames.json": "planes",              # bake/planes/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
     "data/props/wall_kits.json": "fine_field",
     "data/cave_shell_waves.json": "planes",                # FEAT.212: the caves the shell draws (bake/cave_shell/step.py in_bake(), after the planes)
     "data/cave_shell_pilot.json": "planes",                # FEAT.212: the shell's hand table (a room's finish, shape, tone, a place's rock)
@@ -102,7 +102,7 @@ NOT_YET_INPUTS = ()
 # at the bake's start keeps a canyon wall off their open-water sides, FEAT.289)
 HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides": "read", "facts": "solve", "layout": "read",
                "readings": "solve", "landmarks": "solve",
-               "instances": "read",       # bake/inputs/folk.py's people step, before the Godot steps (O1); bake/sites.py at the planes stage
+               "instances": "read",       # bake/inputs/folk.py's people step, before the Godot steps (O1); bake/planes/sites.py at the planes stage
                "gems": "solve",
                "play_zones": "planes"}    # FEAT.268: bake/play_zones.py, at the start of the planes stage (beside the sites)           # FEAT.287: an AWAY gem's bed is a node of the height solve (bake/sockets/gem_nodes.py), the beds plates of the surface
 INPUTS.update({os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace(os.sep, "/"): HAND_STAGES.get(layer, "read") for layer in hand_layer_files.LAYERS

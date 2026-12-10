@@ -25,13 +25,10 @@ The rule, one place for it:
 """
 from __future__ import annotations
 
-import math
-
-from bake import side_small
+from bake.planes.house_footprint import MARGIN, footprint
 from bake.sockets import socket_bed
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-MARGIN = 1.0            # units: the level land round the model's drawn footprint, each side, before the slope eases away
 LAND = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS")
 SIDES = ("north", "east", "south", "west")
 
@@ -53,30 +50,13 @@ def land_terrain(room_id, rooms):
     return land if counts.get(land, 0) else "FIELD"
 
 
-def footprint(rects, size, sides=()):
-    w = min(r[0] for r in rects) * CELL - side_small.WALL_OUT
-    s = min(r[1] for r in rects) * CELL - side_small.WALL_OUT
-    e = max(r[2] for r in rects) * CELL + side_small.WALL_OUT
-    n = max(r[3] for r in rects) * CELL + side_small.WALL_OUT
-    sx, sy, sz = size
-    tallest = side_small.HOUSE_TALLEST / sy if sy > 0 else math.inf
-    hx = hy = 0.0
-    for side in (sides or ("north", "east")):
-        facing_ns = side in ("north", "south")
-        across, deep = ((e - w), (n - s)) if facing_ns else ((n - s), (e - w))
-        scale = min(max(across / sx, deep / sz), tallest)
-        ex, ey = (sx * scale, sz * scale) if facing_ns else (sz * scale, sx * scale)
-        hx, hy = max(hx, ex / 2.0), max(hy, ey / 2.0)
-    return ((w + e) / 2.0 / CELL, (s + n) / 2.0 / CELL), (hx, hy)
-
-
 def rect_cells(room):
     """A surface room's rectangle (west, south, east, north) in cells (its `rect` is (west, south, width, height))."""
     w, s, ww, hh = room["rect"]
     return (w, s, w + ww, s + hh)
 
 
-def lay(rooms, plate_by_id, houses, floors, size_of=side_small.model_size):
+def lay(rooms, plate_by_id, houses, floors, size_of):
     out = []
     for house in houses or ():
         members = [str(i) for i in house["rooms"] if str(i) in floors and str(i) in rooms]

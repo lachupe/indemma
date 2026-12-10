@@ -86,7 +86,7 @@ class Land(NamedTuple):
     hills: list             # [{"members": [str], "summits": [str], "ridge": [str], "flanks": [...]}]
     rows: dict              # {room id (str): room_land.json row}
     canyons: list = []      # [{"members": [str], "floors": [str], "rooms": {str: member row}, ...}] (tools/land_trench.py)
-    crests: list = []       # [{"line": [str], "rooms": {str: crest row}, ...}] (tools/land_crest.py; bake/crest_planes.py lays them)
+    crests: list = []       # [{"line": [str], "rooms": {str: crest row}, ...}] (tools/land_crest.py; bake/planes/crest_planes.py lays them)
     saddles: list = []      # [{"top", "crossing" (str), "members" (the chain's room ids), "seat", "up", "down"}] (tools/land_crest.py saddles())
 
 

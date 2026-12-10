@@ -22,11 +22,11 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np  # noqa: E402
-from bake import face_kinds as fk  # noqa: E402
-from bake.face_kinds import BANK, CHALK, CLAY, EARTH, ICE, ROCK, RUNNING, SANDSTONE, SEA, STILL, Room  # noqa: E402
-from bake import planes_faces as pf  # noqa: E402
-from bake import planes_region  # noqa: E402
-from bake import abrupt_face  # noqa: E402
+from bake.planes import face_kinds as fk  # noqa: E402
+from bake.planes.face_kinds import BANK, CHALK, CLAY, EARTH, ICE, ROCK, RUNNING, SANDSTONE, SEA, STILL, Room  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
+from bake.planes import planes_region  # noqa: E402
+from bake.planes import abrupt_face  # noqa: E402
 from bake.shared.grid import east_cells, north_cells  # noqa: E402
 
 

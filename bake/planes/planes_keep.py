@@ -17,7 +17,7 @@ import os
 import pickle
 import zlib
 
-from bake.named import rooms_named
+from bake.planes.named import rooms_named
 
 
 class NoKeep:
@@ -104,6 +104,7 @@ TILE_READS = {
     "in.fine_old": not_read("bake/surface/surface_bake.py solve_all (the surface's land before it)"),
     "in.ledges": not_read("bake/surface/surface_bake.py build (notch_ledges); the tiles read the world's ledges.json, keyed as ledges"),
     "in.waded": not_read("tools/planes_faces_stage.py run_in; reaches a tile as pc.waded"),
+    "in.house_sizes": WHOLE,
     "in.sockets_refused": not_read("bake/surface/surface_bake.py build (surface.json sockets)"),
     "in.floor_sockets": not_read("bake/surface/surface_bake.py build (surface.json sockets)"),
     "pc.world": apart("a folder: the tiles read its documents, keyed as heights.*, water.* and ledges"),

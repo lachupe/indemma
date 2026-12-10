@@ -9,7 +9,7 @@ cuts.bin, R8 a fine point: bit CUT_EAST a cut to the east, bit CUT_SOUTH a cut t
 the east edge the cut line crosses it, bits SOUTH_Q_SHIFT.. (3 bits) the same along the south edge, each (q + 0.5) / Q_STEPS of the edge.
 
 faces.bin, RG8 two texels a cell: R the share of soft faces; G FAMILY_STEP * family + VARIANT_STEP * variant + FACE_BIAS, the family
-a number of SOFT_ORDER_NAMES, plus FACE_ABRUPT where an abrupt face (bake/abrupt_face.py: a hill's side to other land) lies in the texel:
+a number of SOFT_ORDER_NAMES, plus FACE_ABRUPT where an abrupt face (bake/planes/abrupt_face.py: a hill's side to other land) lies in the texel:
 the shader draws it rock from a lower slope than open land.
 
 water_sheet.bin, deflated: `runs_count` runs of four int32 [row, first column, length, reach] over the fine grid (a reach above 0 a water

@@ -1,6 +1,6 @@
 """The tiled steps as pieces of the bake store (FEAT.517): world_bake.py's one flag, --tile-pieces STAGE, and what it hands each stage.
 
-The surface's tiles and their after-passes (bake/shared/surface_pieces.py, B1), the planes tiles (bake/planes_keep.py PieceKeep) and the paint tiles
+The surface's tiles and their after-passes (bake/shared/surface_pieces.py, B1), the planes tiles (bake/planes/planes_keep.py PieceKeep) and the paint tiles
 (bake/paint/paint_tiles.py, B2), the side pieces' keys (bake/side_keys.py, A) are read
 back where the hash of what they read is unchanged, and computed again where it changed: no tolerance compare, no touched area, no seal by a
 file's hash. Both release stages pass the flag (bake/recipe.py); without it (the baseline and quick tiers) every tile is computed. With it

@@ -7,7 +7,7 @@ good as we need it. Add fences or somethng?"; 2026-12-02: "may be add a side whe
 
 The rule, one for every taker of this kind:
   boxes_of()   the takers' boxes on the land, in the side pass's world units: each laid building front (mouth_seats.json `buildings`,
-               bake/building_fronts.py: its front on its room's side line, `along` off the side's middle, `width` across, `depth` beyond
+               bake/planes/building_fronts.py: its front on its room's side line, `along` off the side's middle, `width` across, `depth` beyond
                the line, or inside its room for an `inside` row) and what each drawn gem stands (gem_boxes(): its model's rectangle, its
                ring's runs, its parts; never the socket's rectangle of a gem built from parts).
   spans_on()   the spans (u0, u1) of a side's line a taker stands on: the projection of each box whose wall stands within ACROSS of
@@ -20,7 +20,7 @@ The rule, one for every taker of this kind:
                bushes beside a house read as land one walks through; the Coordinator's reading of the landed pictures, 2026-12-02: 1327
                "two short fence pieces with the line passable on both sides", 1322 "scattered bushes and a tree". The user: "it will take
                enough to make it visibly obvious that you cannot pass there".
-The box a front's model is drawn in is the row's own (bake/building_fronts.py fit_models(): the model's fit, decided before the land is
+The box a front's model is drawn in is the row's own (bake/planes/building_fronts.py fit_models(): the model's fit, decided before the land is
 laid), so the spans are where the house stands, never the larger box it was fitted in.
 """
 from __future__ import annotations

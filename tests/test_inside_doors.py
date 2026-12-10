@@ -73,7 +73,7 @@ class LevelledSpaceDoor(unittest.TestCase):
 
 
 class MouthLandKept(unittest.TestCase):
-    """FEAT.224 (E7: one owner of the land behind a room): a door's threshold never levels a cave mouth's own land (bake/mouth_land.py's
+    """FEAT.224 (E7: one owner of the land behind a room): a door's threshold never levels a cave mouth's own land (bake/planes/mouth_land.py's
     footprint, `keep`), and the door check does not read it: the face the mouth stands in stays, past the seat, inside the threshold."""
 
     def test_the_hold_leaves_the_mouths_land_and_the_check_skips_it(self):

@@ -92,7 +92,7 @@ def crest_word(group):
 @functools.lru_cache(maxsize=None)
 def mouth_word(group):
     """A whole-word, case-blind regex of one `mouth_words` group of the lexicon ("grand": the words that keep a cave mouth's way in grand,
-    bake/mouth_sunk.py grand())."""
+    bake/planes/mouth_sunk.py grand())."""
     return _compile(table()["mouth_words"][group])
 
 

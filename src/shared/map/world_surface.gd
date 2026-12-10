@@ -99,7 +99,7 @@ var classes_texture: ImageTexture
 ## then takes all the water for the sea, as before).
 var sea_mask: Image
 var sea_mask_texture: ImageTexture
-## The faces' families (world.json `surface.faces`, faces.bin, FEAT.91 packages 6 and 8, bake/face_kinds.py): RG8, two texels a
+## The faces' families (world.json `surface.faces`, faces.bin, FEAT.91 packages 6 and 8, bake/planes/face_kinds.py): RG8, two texels a
 ## cell, R the share of soft faces among a texel's faces, G its family and variant (32 * family + 8 * variant + 4, + 1 on an abrupt face; families
 ## clay, sandstone, ice, cut bank, chalk), read texel by texel by the shader (face_kind_at()); nearest, never filtered.
 ## Only the texture is kept (6.6 MB on the GPU): the image is dropped once handed over (textures()). Null for a bake without.

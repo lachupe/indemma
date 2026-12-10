@@ -1,4 +1,4 @@
-"""The cave mouths' body kept honest to the land round it (FEAT.224 E22; beside bake/mouth_land.py, which calls it from lay()): the closed
+"""The cave mouths' body kept honest to the land round it (FEAT.224 E22; beside bake/planes/mouth_land.py, which calls it from lay()): the closed
 hollows a raised body would leave against the land (close_hollows(): filled into the body, 18463 W's notch closed by the body's wall), and
 the room's floor point no mouth moves (floor_points(): contract() reads the plate's floor there, so a body's skirt over it raised 111644
 and 114356's floors 0.2 and their pockets' back walls read 4.4 on the final land); and the steps its footprint makes at its rim
@@ -9,7 +9,7 @@ import math
 
 import numpy as np
 
-from bake import abrupt_face as af
+from bake.planes import abrupt_face as af
 from bake.shared.grid import FINE
 
 HOLLOW_DEEPER = 1.0                 # units: a point the mouth left this much deeper under its spill level than before is in a hollow it made ...
@@ -78,11 +78,11 @@ def canyon_sunk(part, land, floor):
     mouth's drop of 8.5, "would tear the land"). lay_all() lays a mouth with it and lists those points in its row's `canyon` (as BED),
     so --verify reads them the same. The canyon's head the same way: a free point within CANYON_REACH of its held bed whose land stands
     over the door's `floor` by more than LIP and over that bed is its WALL, the end the bed meets the land at (a gorge's axis stops and
-    nothing is held past it, bake/canyon_planes.py: 118750 E beside 118738's gorge, its bed 49 against the land 61 read as the mouth's drop
+    nothing is held past it, bake/planes/canyon_planes.py: 118750 E beside 118738's gorge, its bed 49 against the land 61 read as the mouth's drop
     of 10.8). Pure."""
     if part is None or not (part > 0).any():
         return part
-    from bake.mouth_land import LIP, dist_points
+    from bake.planes.mouth_land import LIP, dist_points
     a = np.asarray(land, np.float64)
     near = dist_points(part > 0, CANYON_REACH + 1) <= CANYON_REACH
     out = np.where((part == 0) & near & (a < floor), af.BED, part).astype(np.int8)
@@ -94,7 +94,7 @@ def canyon_sunk(part, land, floor):
 
 
 def canyon_rim(part, floor):
-    """rim_steps()'s canyon keywords for a window's canyon parts (int8 bake/abrupt_face.py parts, 0 off the held points; None: no canyon): its
+    """rim_steps()'s canyon keywords for a window's canyon parts (int8 bake/planes/abrupt_face.py parts, 0 off the held points; None: no canyon): its
     wall and lip skipped, its bed read no lower than the door's `floor` (FEAT.227: the canyon's cliff is its own, not the mouth's)."""
     if part is None:
         return {}
@@ -134,7 +134,7 @@ def stood_of(footprint, land, before, floor):
     than LIP: the face as the land already stood it (a band lip raises only where the land does not stand as the step; a rock face's
     pocket is cut into rock that stands). Their steps to the land beside them are the land's own, not a cliff the mouth made (E21 rule
     1; 115228 S, a canyon member's mouth: the rise beyond its side stood 13 over the sunk floor). Pure."""
-    from bake.mouth_land import LIP
+    from bake.planes.mouth_land import LIP
     a, b = np.asarray(land, np.float64), np.asarray(before, np.float64)
     return np.asarray(footprint, bool) & (np.abs(a - b) <= 0.05) & (a - floor > LIP)
 

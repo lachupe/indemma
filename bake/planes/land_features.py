@@ -68,7 +68,7 @@ TRENCH_W = (3.0, 12.0)          # units: a trench's width at least and at most
 LEDGE_SHELF = 3.0               # units: the shelf at the floor before the face (planes_faces.LEDGE_DEPTH)
 LEDGE_WALL = 6.0                # units: the face over the shelf at least (planes_faces.LEDGE_WALL)
 
-# the stage's strip rules (bake/planes_faces.py, the side facts' constants of 2026-10-20), kept equal by hand
+# the stage's strip rules (bake/planes/planes_faces.py, the side facts' constants of 2026-10-20), kept equal by hand
 FOOT_IN = 1.0                   # SIDE_FOOT_IN
 DEPTH = (8.0, 16.0)             # SIDE_DEPTH
 FACE_MOST = 16.0                # SIDE_FACE_MOST: a face at most a cell wide
@@ -111,7 +111,7 @@ def closed_sides(room):
 def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use_candidates=True, canyons=None):
     """{"walls": {room id str: {letter: fact}}, "shapes": {room id str: [shape]}, "report"}. `side_facts`: the stage's SIDE_FACTS
     (tools/side_facts.py): its sides are left alone. `canyons`: the canyon members (None: the world's land objects,
-    landform_field.canyon_rooms()), whose clefts are their body's walls (bake/canyon_planes.py, FEAT.227 R2), never a catalogue cleft. A wall fact has side_facts.py's fields (way, height, angle, kind, source, basis,
+    landform_field.canyon_rooms()), whose clefts are their body's walls (bake/planes/canyon_planes.py, FEAT.227 R2), never a catalogue cleft. A wall fact has side_facts.py's fields (way, height, angle, kind, source, basis,
     quote, sentence, height_why; walked for an order down a walked side) and `land_feature`, `trust`."""
     from bake.inputs import pandora_match as pm
     from bake.side_plan import side_facts as sf

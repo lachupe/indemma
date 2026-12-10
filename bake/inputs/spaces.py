@@ -247,7 +247,7 @@ def vacated_cells(rooms, spaces, realised=None):
     the world's land takes (a world room's rect on storey 0, a realised room's) and that has a room of the land among its eight neighbours.
     A space's footprint on such a cell keeps its own level (the entrance model's ground: world_bake laid() lays it first), held as the
     cell's plain land all the same (MAPEDIT.530: the stone temple's footprint over Alkarambar's cell was dug by 12664's drop). The one rule the land and the side pass read:
-    the land lays such a cell as plain ground at its neighbours' level, never solved free under a neighbour's drop (bake/planes_region.py);
+    the land lays such a cell as plain ground at its neighbours' level, never solved free under a neighbour's drop (bake/planes/planes_region.py);
     heights.json `vacated` hands the cells to the side pass, which lays a course facing one as a course facing land (bake/side_pieces/side_pieces.py).
     `rooms`: the world's rooms after apply_positions()/apply_rects(); `spaces`: client_spaces()'; `realised`: {room: (west, south, width,
     height, storey)}."""
@@ -329,7 +329,7 @@ def faces_vacated(world, e, sides):
 def cells_mask(cells, ex_c, ny_c, owner):
     """The points of a planes window in `cells` (`ex_c`, `ny_c`: each point's position in cells, the cell c spanning [c - 0.5, c + 0.5)) that
     no room's stand owns (`owner` < 0): the spaces' footprints and the vacated cells (FIX.442), plain land the planes stage holds at the
-    level the bake laid it, which no neighbour's side fact reaches into (bake/planes_region.py)."""
+    level the bake laid it, which no neighbour's side fact reaches into (bake/planes/planes_region.py)."""
     import numpy as np
     out = np.zeros(np.shape(owner), bool)
     if not cells:

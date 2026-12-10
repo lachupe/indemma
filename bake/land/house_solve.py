@@ -4,7 +4,7 @@ The rooms of a space whose hand line says `house_model` are drawn as an instance
 that makes the land still needs them: the solve's ways, the story passes' shifts (a room with no floor in one pass has no shift in the next, and
 its neighbours took the step: 11360's lost +2.38 was 11357's fall of 2.38), the stamp, the tiles. So they stay ordinary rooms through all of it,
 and leave() takes them out of the world's files in the join, just before the pads are cut: every other room keeps the floor it has without the
-house. A house's pad is cut on that land, at the floor of its main way in (bake/building_fronts.py), never at a node of the solve.
+house. A house's pad is cut on that land, at the floor of its main way in (bake/planes/building_fronts.py), never at a node of the solve.
 A space whose line also says `house_apart` was a place of its own before it took a model (a legend home, a miniature the rules made): its rooms were never rooms of the
 land and stay out of the solve. Held, they would be new nodes on their map cells: the trial of 2026-11-24 moved 2,046 floors so (tools/house_waves.py stacked_on_land()).
 A roof room that leads only down stands over the room under it, as the rules' L-4 stands it for a room of the world (stand_over())."""
@@ -83,7 +83,7 @@ def record(rooms, world_rooms, spaces, realised):
 
 def leave(world):
     """The held rooms' rows out of heights.json (in place, once), `vacated` taking the cells they left. The join calls it after every pass that
-    holds the land at the rooms' floors and before the pads are cut (bake/mouth_land.py), so each neighbour keeps the floor it has with no house
+    holds the land at the rooms' floors and before the pads are cut (bake/planes/mouth_land.py), so each neighbour keeps the floor it has with no house
     there. The note of the rooms stays for drop_plates(). A world without the note is left as it is. Returns how many rooms left."""
     doc = world.load("heights.json")
     rooms = set(doc.get("house_rooms") or ())

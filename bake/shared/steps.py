@@ -1,4 +1,4 @@
-"""The step table of an up/down exit by the rooms' words (data/vocab/step_words.json, planes_faces): moved out of bake/planes_faces.py so bake/ needs no CLI."""
+"""The step table of an up/down exit by the rooms' words (data/vocab/step_words.json, planes_faces): moved out of bake/planes/planes_faces.py so bake/ needs no CLI."""
 from __future__ import annotations
 
 from bake.shared import vocab

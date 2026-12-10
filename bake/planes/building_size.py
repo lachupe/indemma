@@ -17,6 +17,9 @@ from __future__ import annotations
 import functools
 import json
 import os
+import struct
+
+import numpy as np
 
 from bake.inputs import folk
 from bake.shared.grid import CELL_UNITS as CELL
@@ -97,3 +100,55 @@ def near_of(facts, folk_word, plot, measured=None):
         k = float(measured[1]) / made[1] if made[1] > 0 else 1.0
         made, door = tuple(float(v) for v in measured), (door * k if door else None)
     return near_size(made, door, facts["storeys"], folk.folk_of(folk_word) or facts["folk"], plot)
+
+
+MODEL_BUILT = "built"
+WALL_OUT = 0.9
+HOUSE_TALLEST = folk.size_of("")["one_storey"]
+BOUNDS = {}
+READ = None
+
+
+def model_size(path):
+    """(x, y, z) size of the model file `path` (res://...glb) through its nodes' transforms, as MapRoof.file_parts() reads it; None where unreadable."""
+    if READ is not None:
+        READ.add(("size", path))
+    if path in BOUNDS:
+        return BOUNDS[path]
+    out = None
+    try:
+        with open(os.path.join(ROOT, str(path).replace("res://", "")), "rb") as handle:
+            data = handle.read()
+        doc = json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])
+        lo, hi = np.full(3, 1e9), np.full(3, -1e9)
+        stack = [(i, np.eye(4)) for i in doc["scenes"][doc.get("scene", 0)]["nodes"]]
+        while stack:
+            i, parent = stack.pop()
+            n = doc["nodes"][i]
+            m = parent @ node_matrix(n)
+            for prim in doc["meshes"][n["mesh"]]["primitives"] if "mesh" in n else ():
+                acc = doc["accessors"][prim["attributes"]["POSITION"]]
+                for c in np.array(np.meshgrid(*zip(acc["min"], acc["max"]))).T.reshape(-1, 3):
+                    q = m @ np.append(c, 1.0)
+                    lo, hi = np.minimum(lo, q[:3]), np.maximum(hi, q[:3])
+            stack.extend((c, m) for c in n.get("children", ()))
+        if (hi > lo).all():
+            out = tuple(float(v) for v in hi - lo)
+    except (OSError, ValueError, KeyError, IndexError):
+        out = None
+    BOUNDS[path] = out
+    return out
+
+
+def node_matrix(n):
+    """The glTF node `n`'s local matrix (its `matrix`, else translation, rotation and scale)."""
+    if "matrix" in n:
+        return np.array(n["matrix"], float).reshape(4, 4).T
+    x, y, z, w = n.get("rotation", (0.0, 0.0, 0.0, 1.0))
+    r = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                  [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                  [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
+    m = np.eye(4)
+    m[:3, :3] = r * np.array(n.get("scale", (1.0, 1.0, 1.0)), float)
+    m[:3, 3] = n.get("translation", (0.0, 0.0, 0.0))
+    return m

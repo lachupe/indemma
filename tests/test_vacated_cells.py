@@ -2,7 +2,7 @@
 
 The one rule (bake/inputs/spaces.py vacated_cells()) on a made-up map, and what each pass reads of it: the land lays a vacated cell at its
 neighbours' level (vacated_levels(), world_bake laid()), the planes stage holds it so no neighbour's drop digs into it (cells_mask(),
-bake/planes_region.py), and the side pass lays a course facing it on that land rather than leaving the side `emptied` (bake/side_pieces/side_pieces.py).
+bake/planes/planes_region.py), and the side pass lays a course facing it on that land rather than leaving the side `emptied` (bake/side_pieces/side_pieces.py).
 
     python3 -m unittest tests.test_vacated_cells
 """

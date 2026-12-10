@@ -6,7 +6,7 @@ entrances [{room, side, kind, set_into, facing, group, ...}]. Written by the bak
 
 Precedence, per space: the hand (data/overlays/instances_hand.json, read through bake/inputs/hand_layers.py) > the instances group
 reading (data/overlays/readings_instances.json, written by tools/readings_instances_group.py merge) > the rule pass
-(bake/instance_rules.py rule_row()) > nothing here: the edge step's own portal fields (DoorLook's mouth rule) stay what the game
+(bake/planes/instance_rules.py rule_row()) > nothing here: the edge step's own portal fields (DoorLook's mouth rule) stay what the game
 draws. A rule row with doubts and no hand row or reading is NOT a site: it is listed under `undecided` with the rule's guess (and
 the reading's, when one was not taken), and counted.
 
@@ -23,7 +23,7 @@ The census (two reds, tests/test_sites.py holds them as counts that may only fal
   lays_nothing   sites the bake lays nothing for today: a place drawn apart (a portal) whose every way in has no mouth stamp
                  (the land step), no model or door (the edge step's look) and is no paint place: an icon on unchanged land.
 
-    python3 -m bake.sites [--map M] [--edges E] [--out FILE]     the table (default: print the census only), from the project
+    python3 -m bake.planes.sites [--map M] [--edges E] [--out FILE]     the table (default: print the census only), from the project
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ import sys
 
 from bake.inputs import hand_layers
 from bake.shared import hand_layer_files
-from bake import instance_rules as ir
+from bake.planes import instance_rules as ir
 from bake.inputs.instance_types import TYPES
 from bake.inputs.reading_rows import READING_CONF, reading_refused, snap
 
@@ -48,7 +48,7 @@ CRAWL_CONF = 0.7                            # below it the way keeps the rule's 
 LAND_OF_BEHIND = {"rock_face": "rock", "hillside": "hillside", "mound": "mound", "bank": "bank"}   # site_land.behind -> `land`
 WAY_FIELDS = ("kind", "set_into", "door", "leaf", "frame", "size", "closed_side")
 LOOK_FIELDS = ("words", "seen")             # the reader's words of a place and of a way (what it looks like): the bake's look steps read them
-                                            # (bake/mouth_frames.py: a dwarven gate, a carved door), never a rule's or a hand's
+                                            # (bake/planes/mouth_frames.py: a dwarven gate, a carved door), never a rule's or a hand's
 LAYER = "instances"                         # hand_layer_files.LAYERS: data/overlays/instances_hand.json
 PAINT = ("track", "water", "ent_place")    # E10: a worn path into a wood or a dark eddy; `lays: paint`, never a red
 SIDES = ("n", "e", "s", "w", "u", "d")
@@ -278,7 +278,7 @@ def build(map_path, edges=None, hand=None, mm=None, reading=None):
             sites[rec["space"]] = got
         else:
             undecided[rec["space"]] = guess
-    document = {"schema": 1, "made": datetime.date.today().isoformat(), "tool": "bake/sites.py",
+    document = {"schema": 1, "made": datetime.date.today().isoformat(), "tool": "bake/planes/sites.py",
                 "what": "per space with a way in, its sites (hand > reading > rule); `undecided`: the rule's doubtful rows no hand "
                         "or reading settles",
                 "census": census(sites, undecided), "hand_problems": problems,
@@ -310,7 +310,7 @@ def write(map_path, edges_path, out, say=print):
         document = build(map_path, load_edges(edges_path))
     else:
         say("  warning: no %s: sites.json holds no site" % edges_path)
-        document = {"schema": 1, "tool": "bake/sites.py", "census": census({}, {}), "hand_problems": [], "sites": {}, "undecided": {}}
+        document = {"schema": 1, "tool": "bake/planes/sites.py", "census": census({}, {}), "hand_problems": [], "sites": {}, "undecided": {}}
     with open(os.path.join(out, FILE), "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"), sort_keys=False)
         handle.write("\n")

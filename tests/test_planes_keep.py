@@ -1,4 +1,4 @@
-"""bake/planes_keep.py: the planes tiles are keyed on what a tile reads (TILE_READS), and a tile reads its inputs through TileInputs.
+"""bake/planes/planes_keep.py: the planes tiles are keyed on what a tile reads (TILE_READS), and a tile reads its inputs through TileInputs.
 
     python3 -m unittest tests.test_planes_keep
 """
@@ -13,11 +13,11 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import planes_keep  # noqa: E402
+from bake.planes import planes_keep  # noqa: E402
 from bake.shared import store as store_mod  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
-from bake.planes_context import PlanesContext, WorldKeep  # noqa: E402
-from bake.planes_keep import TileInputs, TileReadError  # noqa: E402
+from bake.planes.planes_context import PlanesContext, WorldKeep  # noqa: E402
+from bake.planes.planes_keep import TileInputs, TileReadError  # noqa: E402
 
 
 class Table(unittest.TestCase):
@@ -69,7 +69,7 @@ class Table(unittest.TestCase):
         self.assertIs(sub.read, view.read)
 
     def test_a_region_refuses_the_plain_dict(self):
-        from bake.planes_region import RegionContext
+        from bake.planes.planes_region import RegionContext
         with self.assertRaises(TypeError):
             RegionContext(None, None, "T000", {}, {}, None)
 

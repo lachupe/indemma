@@ -251,7 +251,7 @@ class Fronts(unittest.TestCase):
         # the Dunland camp's hide hut (the user, 2026-11-16): the ring goes round a building drawn as a model, the side is the model's
         self.assertEqual(ring.front_of(self.edge(), "a"), (0.0, 7.0, 6.0))
         self.assertEqual(ring.front_of(self.edge(along=1.0, width=11.2, depth=11.2, inside=False), "a"), (1.0, 11.2, 11.2))
-        from bake import building_fronts
+        from bake.planes import building_fronts
         self.assertTrue(building_fronts.beyond(self.edge(), "a"))
 
     def test_not_beyond(self):

@@ -2,7 +2,7 @@
  "about": "File-size ratchet (AGT.8): every src/**/*.gd, bake/**/*.py, tools/**/*.py, tests/**/*.gd over 800 lines with its count. A listed file may not grow, an entry may not exceed the file (lower it: tools/file_sizes.py --lower), an unlisted file may not pass 1200 lines. Order: most-read first (tools/agent_cost.py --reads --order, 2026-10-30). Checked by tests/test_file_sizes.py.",
  "files": {
   "bake/layout/layout_placement.gd": 1404,
-  "bake/planes_faces.py": 2078,
+  "bake/planes/planes_faces.py": 2078,
   "src/runtime/world/map_window.gd": 2455,
   "tools/world_bake.py": 1280,
   "src/runtime/rooms/room_borders.gd": 1399,
@@ -14,7 +14,7 @@
   "src/runtime/world/local_space_root.gd": 1718,
   "bake/water/water_bake.py": 1767,
   "bake/layout/space_rules.gd": 1085,
-  "bake/planes_region.py": 1353,
+  "bake/planes/planes_region.py": 1353,
   "src/runtime/rooms/room_bands.gd": 1136,
   "src/shared/map/overlay_schema.gd": 1710,
   "src/runtime/rooms/nature_kit.gd": 1565,

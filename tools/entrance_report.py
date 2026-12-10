@@ -1,8 +1,8 @@
 """The ways in the bake gave no setting (the user, 2026-11-15: "the bake went through without errors or warnings of any kind, when
 instance entrances got no setting and were not added to the world").
 
-The land stage refuses a cave mouth's seat or a building's footprint where the land there is another's (bake/mouth_land.py UNLAID,
-bake/building_fronts.py `unlaid`) and records why in mouth_seats.json; it never failed for that and never said so aloud. This is the
+The land stage refuses a cave mouth's seat or a building's footprint where the land there is another's (bake/planes/mouth_land.py UNLAID,
+bake/planes/building_fronts.py `unlaid`) and records why in mouth_seats.json; it never failed for that and never said so aloud. This is the
 loud line: every such way by name, with its reason and what the game then draws, printed at the end of the release bake
 (bake/release.sh) and of a preview (tools/preview_bake.sh). A warning, not a fault: the list is the work left.
 
@@ -21,7 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-UNDER = "the room has no plate on the land"         # bake/mouth_land.py UNLAID["land"]: the way is under the land or the water
+UNDER = "the room has no plate on the land"         # bake/planes/mouth_land.py UNLAID["land"]: the way is under the land or the water
 WATER = "water before the side"                     # UNLAID["water"]
 CITY = "a city's gate stands on the city's own land"
 HAND = "a hand stood it inside the room"
@@ -141,7 +141,7 @@ def lines_of(seats, wet=frozenset(), table=(), dry=frozenset(), deep=frozenset()
 
 # --- The backing census (the user, 2026-11-16: "a way-in piece is never drawn without solid land or rock behind it") ---
 
-from bake.mouth_setin import PROUD, frame_box  # noqa: E402  (the bake's set-in rule, one home: bake/mouth_setin.py)
+from bake.planes.mouth_setin import PROUD, frame_box  # noqa: E402  (the bake's set-in rule, one home: bake/planes/mouth_setin.py)
 
 FLANK_SHARE = 0.5                                   # the least share of the frame's height the land beside it must stand (its sides in land)
 FRAME_FRONT = -0.1                                  # MouthFrame.FRAME_FRONT: the model's front before the pocket's front
@@ -196,10 +196,10 @@ SET_IN = ("back not in rock", "thin", "sides open")  # setting()'s classes (MAPE
 
 
 def drawn_land(fine, cuts, box, plate, letter):
-    """land(outs, at) as bake/mouth_setin.py grid_land(), the land as the game draws it (bake/shape_checks.py sample_drawn_many(): its triangles and cuts)
+    """land(outs, at) as bake/planes/mouth_setin.py grid_land(), the land as the game draws it (bake/shape_checks.py sample_drawn_many(): its triangles and cuts)
     over the door's floor, at the side `letter` of the room of `plate` (mouth_land.frame()'s units turned back into cells)."""
     import numpy as np
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     from bake.shared.land_samples import sample_drawn_many
     cx, cy = ml.middle(plate)
     pw, ph = (plate.get("part") or [ml.CELL, ml.CELL])[:2]
@@ -220,13 +220,13 @@ def drawn_land(fine, cuts, box, plate, letter):
 
 def setting(over, out, along, seat, box, depth=None, land=None):
     """{back, sides, pocket, depth, classes}: a laid frame of `box` (frame_box(); `depth` in place of its own) as MouthFrame.build() draws it
-    (bake/mouth_setin.py measure(), the bake's own rule: the land at its back's plane and just outside its sides' planes along its drawn
+    (bake/planes/mouth_setin.py measure(), the bake's own rule: the land at its back's plane and just outside its sides' planes along its drawn
     depth, `land`: drawn_land(), or grid_land() of `over`), the pocket's depth from its front to the rock behind it (mouth_frames.fill_of()),
     and SET_IN's classes it is in: its back over open land (PROUD under its top), thin (THIN_SHARE of the pocket's depth with open land
     behind it), a side's land under SIDE_SHARE of its top. None where no point is there. (The sides were the median of the grid's rows a
     unit before the front to a unit past the back: on a frame 1.6 deep behind the shallow pocket two rows, one of them the room's floor
     before the face, read half the face's height: 35 narrow mouths "sides open" whose sides stand in the face, 2026-11-18.)"""
-    from bake import mouth_frames, mouth_setin
+    from bake.planes import mouth_frames, mouth_setin
     top, own = box[2], box[3]
     depth = own if depth is None else depth
     got = mouth_setin.measure(out, along, over, seat, box, depth, land)
@@ -240,17 +240,17 @@ def setting(over, out, along, seat, box, depth=None, land=None):
             "fill": fill, "classes": classes}
 
 
-from bake.mouth_relief import ALONE_RAISE  # noqa: E402  (units a laid mouth's raise rises on flat land: the bake's measure, one home)
+from bake.planes.mouth_relief import ALONE_RAISE  # noqa: E402  (units a laid mouth's raise rises on flat land: the bake's measure, one home)
 
 
 def alone_of(over, out, along, mine, raised=None):
     """Whether a laid mouth's raised land stands as a lone mound: it rises ALONE_RAISE over the door's floor while the land past the side
-    round it is flat (bake/mouth_relief.py flat_round(), the bake's; the coordinator, 2026-11-17: 13045 S, 118877 E). `raised`: all the land
+    round it is flat (bake/planes/mouth_relief.py flat_round(), the bake's; the coordinator, 2026-11-17: 13045 S, 118877 E). `raised`: all the land
     the lay raised (mouth_seats.json `raised`, FIX.548): with it, the bake's own rule on the land outside the footprint and the raise (the
     round and the relief behind the side: the mouth's body past its footprint no longer reads as relief); without it (a world before that
     key), the footprint `mine` alone and the round alone (behind=False: the stamp past the footprint stood behind the side, read as relief)."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import mouth_relief
+    from bake.planes import mouth_relief
     if raised is None:
         return bool(mine.any() and float(over[mine].max()) >= ALONE_RAISE and mouth_relief.flat_round(over, out, along, mine, behind=False))
     whole = mine | raised
@@ -261,10 +261,10 @@ LOW_BARE = "bare opening on land too low for it"
 
 
 def low_of(over, out, along, mine, raised=None):
-    """Whether a laid bare opening stands on land too low for it (bake/mouth_relief.py low_for_bare(), the bake's rule before the lay;
+    """Whether a laid bare opening stands on land too low for it (bake/planes/mouth_relief.py low_for_bare(), the bake's rule before the lay;
     Fable 2026-12-02, FIX.548's 118877 E): read outside its own footprint `mine` and raise `raised` (mouth_seats.json), the land as it stood."""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import mouth_relief
+    from bake.planes import mouth_relief
     return mouth_relief.low_for_bare(over, out, along, mine if raised is None else mine | raised)
 
 
@@ -284,7 +284,7 @@ def footprint(runs, win, shape):
 FAMILIES = {"R": "rock", "C": "clay", "S": "sandstone", "I": "ice", "B": "bank", "K": "chalk"}   # HeightStory.FAMILY_OF_LETTER
 
 
-GROUND = ("clay", "rock")                           # bake/face_kinds.py mouth_family(): a mouth's face with no face beside it, its room's ground
+GROUND = ("clay", "rock")                           # bake/planes/face_kinds.py mouth_family(): a mouth's face with no face beside it, its room's ground
 
 
 def odd_family(faces, letter):
@@ -345,7 +345,7 @@ def census(folder, ways=()):
     drawn place, the water rock, left to a waterfall, nothing; and the `cut` pieces with no mouth."""
     import numpy as np
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from bake import mouth_frames, mouth_land as ml
+    from bake.planes import mouth_frames, mouth_land as ml
     from bake.shared.grid import east_cells, north_cells
     from bake.shared.world_io import as_folder
     world = as_folder(folder)
@@ -364,7 +364,7 @@ def census(folder, ways=()):
     cuts = load_cuts(folder)
     names = {v: k for k, v in ml.SIDES.items() if len(k) > 1}
     knob, not_knob = land_knob(closed_rock_installed())
-    from bake import mouth_relief
+    from bake.planes import mouth_relief
     looks = mouth_frames.mouth_looks(world.load("sites.json") if world.exists("sites.json") else None)
     keys = {"%s:%s" % (m["room"], names[m["side"]]): m["key"] for m in ml.world_mouths(world, edges, seats)}
     low_hill, low_other = [], []

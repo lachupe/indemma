@@ -18,10 +18,11 @@ import os
 import re
 import zlib
 
-PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from bake.shared.common import PROJECT
+
 TABLE = os.path.join(PROJECT, "data", "props", "mouth_frames.json")
 
-POCKET_WIDTH = 2.6 + 1.0            # units: the pocket the frame stands in (bake/mouth_land.py POCKET_WIDTH): the opening's widest span
+POCKET_WIDTH = 2.6 + 1.0            # units: the pocket the frame stands in (bake/planes/mouth_land.py POCKET_WIDTH): the opening's widest span
 CRAWL_WIDTH = 1.8                   # units: a crawl opening's (CaveMouth.CRAWL_SIZE)
 SPAN_LEAST = 0.65                   # the least share of the pocket's width a model's opening may span (a narrow hewn doorway)
 OPEN_HEIGHT = (2.8, 5.6)            # units: the least and most height of the opening as drawn (a player walks in upright)
@@ -42,7 +43,7 @@ CRAWL_OVER = 0.3                    # units a crawl opening's small frame may st
 LOW_OPEN = 2.4                      # units: the least opening height where an earth body's face is too low for OPEN_HEIGHT's least
 FACE_FLANK = 3.0                    # units beside and behind a pocket face_top() reads the land over
 DEEPEST = 4.5                       # units: a deep model is squeezed to this depth (its back goes into the rock behind the pocket)
-FILL_DEPTH = 0.6 - 0.2 + 0.25 + 0.3 # units: a shallow model is drawn out to this depth (bake/mouth_land.py POCKET_DEPTH and 0.3 into its
+FILL_DEPTH = 0.6 - 0.2 + 0.25 + 0.3 # units: a shallow model is drawn out to this depth (bake/planes/mouth_land.py POCKET_DEPTH and 0.3 into its
                                     # back wall; STRETCH times its width's scale at most): a frame 1.5 deep at the pocket's front left the
                                     # pocket open to the sky behind it, "a door, then just and only dark circle and then some more space and
                                     # then the hill" (the user, 2026-11-16, MAPEDIT.892)
@@ -51,7 +52,7 @@ INTO_BACK = 0.3                     # units a frame reaches past the first row o
 WORKED_KIND = "worked"              # the rows' kind for a carved door of men or elves (any value): the hewn doorway
 DWARVEN_KIND = "dwarven"            # the rows' kind for a dwarven or worked way in (any value): the dwarven tunnel portal, the carved
                                     # dwarven doorway
-# The reading's words (bake/sites.py LOOK_FIELDS: the way's own words and what was seen at it, never the place's or the area's: a natural den
+# The reading's words (bake/planes/sites.py LOOK_FIELDS: the way's own words and what was seen at it, never the place's or the area's: a natural den
 # in the dwarves' hills is no dwarven gate) that make a way dwarven, and those that make a door of men or elves carved. Carved, hewn or a
 # stair alone say worked, not whose: no dwarven gate for them (the user's rule: a dwarven portal only where the words or the place say
 # dwarven; 2718 W, "a hidden carved opening in the hills" of the Shire, stood a dwarven tunnel portal proud of its knoll).
@@ -142,11 +143,11 @@ def pick(rows, value, room, face, crawl=False, styled="", nominal=False, levelle
     `value`) whose face range holds `face` and that fit() UNDER_LAND under its face, else with a lower opening (LOW_OPEN); where every
     one would stand proud of it, bare() (Fable M1, for rock as for earth since 2026-11-16: never a model proud of the land it is set into:
     the opening cut into the face itself). `nominal`: the face is no measured land (frame_face()): a rock's frame may stand OVER_FACE
-    over it. `levelled`: the half width the land before the mouth was levelled for (bake/mouth_land.py lay()'s planned_half(), the row's
+    over it. `levelled`: the half width the land before the mouth was levelled for (bake/planes/mouth_land.py lay()'s planned_half(), the row's
     `framed`): no model wider is taken (the face is measured only once laid, and a lower face's pool held wider models: the flanks rose
     before their edges), the next tier or bare() then. `first`: the model the land's raise was capped for (mouth_relief.first_frame()):
     taken where it fits. Else the room's id picks (its crc32: the same mouth, the same model, bake after bake). `fill`: fit()'s. `side`:
-    the length of the room's side the mouth stands on (bake/mouth_land.py lay_once()'s row `run`): a model wider than it stands past the
+    the length of the room's side the mouth stands on (bake/planes/mouth_land.py lay_once()'s row `run`): a model wider than it stands past the
     side's end whatever its seat, so the widest model no wider than the side is taken, at a lower opening (LOW_OPEN) too (narrower();
     the user, 2026-11-18, 107793 E: "Yes, narrower rock"); none: the wide one as before."""
     earth = crawl or value in EARTH
@@ -190,11 +191,11 @@ def narrower(rows, kinds, face, crawl, tiers, fill, levelled, side, got):
 
 
 def frame_face(row):
-    """Units over the door's floor the face round a laid mouth's pocket stands (bake/mouth_land.py's row; the room a frame is fitted in): a crawl
+    """Units over the door's floor the face round a laid mouth's pocket stands (bake/planes/mouth_land.py's row; the room a frame is fitted in): a crawl
     opening's CRAWL_TOP, a lip on the side line's or a bank's BAND_HEIGHT (or the neighbour's step that is its back wall), else the
-    stamp's own height (HEIGHTS); never higher than the land laid round its pocket stands (bake/mouth_land.py face_top(), rock or earth:
+    stamp's own height (HEIGHTS); never higher than the land laid round its pocket stands (bake/planes/mouth_land.py face_top(), rock or earth:
     a rock lip stands BAND_HEIGHT, a rock face often lower than its stamp's height where it eased into the land round it)."""
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     if row.get("crawl"):
         nominal = ml.CRAWL_TOP
     else:
@@ -210,7 +211,7 @@ def frame_face(row):
 def open_height(row):
     """Units high the bare opening of a laid mouth (mouth_sunk.py; its row's `bare`) stands at the room's floor: at most mouth_sunk.CLEAR, never
     taller than the face it is cut into (the land round its pocket, frame_face(), less the land's COVER over it), never under mouth_sunk.LEAST."""
-    from bake import mouth_sunk
+    from bake.planes import mouth_sunk
     return round(min(mouth_sunk.CLEAR, max(frame_face(row) - mouth_sunk.COVER, mouth_sunk.LEAST)), 2)
 
 
@@ -227,7 +228,7 @@ def frames_of(rows, looks, rows_table=None):
         key = "%s:%s" % (r["room"], names[r["side"]])
         look = looks.get(r.get("key", ""), {})
         styled = style(look)
-        from bake import mouth_sunk
+        from bake.planes import mouth_sunk
         got = {"bare": [mouth_sunk.WIDTH, open_height(r)], "open": True} if r.get("bare") else \
             pick(rows_t, r.get("value", ""), r["room"], frame_face(r), bool(r.get("crawl")), styled, r.get("face_top") is None,
                  r.get("framed"), r.get("frame_first"), r.get("fill"), r.get("run"))
@@ -255,9 +256,9 @@ def half_of(frame, rows=None):
 
 def planned_half(m, band=False, rows=None):
     """The half width of the frame a mouth `m` ({room, value, crawl, look}: mouths_of() and its reading) will stand, before it is laid
-    (bake/mouth_land.py lay(): its terrace level before the whole frame): pick() at its face (frame_face(); a lip's, an earth body's or a
+    (bake/planes/mouth_land.py lay(): its terrace level before the whole frame): pick() at its face (frame_face(); a lip's, an earth body's or a
     crawl's face known only once laid: the widest over every face to the highest stamp), else the widest model of its pool."""
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     rows = table() if rows is None else rows
     look, crawl, value = m.get("look") or {}, bool(m.get("crawl")), m.get("value", "")
     styled = style(look)
@@ -271,12 +272,12 @@ def planned_half(m, band=False, rows=None):
 
 
 def laid_for_frame(lay_once, m, *args, **kw):
-    """bake/mouth_land.py lay(): `m` laid by `lay_once` levelled for planned_half() (its frame at its nominal face); where the frame
+    """bake/planes/mouth_land.py lay(): `m` laid by `lay_once` levelled for planned_half() (its frame at its nominal face); where the frame
     pick() gives at the face measured once laid (face_top(); frame_face()) is wider, laid again levelled for that one (a rock's face
     measured under its nominal took a wider model from a lower face's pool: its flanks rose before the frame's edges), unless the wider
     terrace would cut deeper under another room's cone (CONE under its floor, the sides' band too: the frame does not fit beside it). The
     row's `framed` is the half width levelled for, and frames_of() takes no wider frame (pick()'s `levelled`): the land and the frame agree."""
-    from bake import mouth_relief
+    from bake.planes import mouth_relief
     fitted = mouth_relief.first_frame(m, kw.get("band", args[7] if len(args) > 7 else False))
     got = lay_once(m, *args, **dict(kw, fitted=fitted)) if fitted else None
     if got is None or "seat" not in got[2]:         # capped to the frame chosen first where that seats (E12, E21), else as before
@@ -293,7 +294,7 @@ def laid_for_frame(lay_once, m, *args, **kw):
     again = lay_once(m, *args, **dict(kw, framed=wider))
     if "seat" not in again[2]:
         return got
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     stands = kw["stands"] if "stands" in kw else args[5]
     least = ml.cones(again[0].shape, [s for s in stands if not (len(s) > 2 and s[2])])[1]
     deeper = (again[0] < got[0] - 0.05) & (again[0] < least - ml.TOLERANCE)
@@ -301,7 +302,7 @@ def laid_for_frame(lay_once, m, *args, **kw):
 
 
 def mouth_looks(sites):
-    """Way key -> what the reading says of its way in, in a sites.json document (bake/sites.py: hand > reading > rule): the place's culture
+    """Way key -> what the reading says of its way in, in a sites.json document (bake/planes/sites.py: hand > reading > rule): the place's culture
     and type, the way's kind, door, leaf, frame and what it is set into, and `words` the way's own words and what was seen at it (LOOK_FIELDS; a reading's only).
     Never the area's culture nor the place's name: a natural den in the dwarves' hills is no dwarven gate."""
     out = {}
@@ -317,11 +318,11 @@ def mouth_looks(sites):
 
 def fill_of(out, along, seat):
     """Units from a drawn frame's front (FRAME_AHEAD before `seat`: units past the side, or [out, along]) to INTO_BACK past the first row of
-    points behind its pocket (bake/mouth_land.py regions()' back: the rock left standing at the face's height, pocket_fault()); None where
+    points behind its pocket (bake/planes/mouth_land.py regions()' back: the rock left standing at the face's height, pocket_fault()); None where
     no point is there. The land between the pocket's last floor point and that row is a ramp one grid step (2 units) long: a frame ending
     at POCKET_DEPTH stood before it, open to the sky behind its back (the user, 2026-11-17, 2718 W, MAPEDIT.887: "the back side of the
     entrance does not touch the actual wall"; FIX.511: "like a portal almost standing in front of the mountain"). Pure."""
-    from bake.mouth_land import regions
+    from bake.planes.mouth_land import regions
     back = regions(out, along, seat)[2]
     if not back.any():
         return None
@@ -330,12 +331,12 @@ def fill_of(out, along, seat):
 
 
 def face_top(out, along, seat, over):
-    """Units over the door's floor the land round a pocket bake/mouth_land.py laid at `seat` stands (`over`: the land minus the floor,
+    """Units over the door's floor the land round a pocket bake/planes/mouth_land.py laid at `seat` stands (`over`: the land minus the floor,
     on points `out`, `along`): the lowest of the medians of its two flanks (FACE_FLANK units beside its walls) and its back, rounded to a
     tenth; None where no point is there. An earth body's frame stands no higher (frame_face(): a model proud of the face it is set into
     reads as a block stood before the hill)."""
     import numpy as np
-    from bake.mouth_land import POCKET_DEPTH, POCKET_HALF
+    from bake.planes.mouth_land import POCKET_DEPTH, POCKET_HALF
     seat, at = (float(seat[0]), float(seat[1])) if isinstance(seat, (list, tuple)) else (float(seat), 0.0)
     a = along - at
     depth = (out >= seat) & (out < seat + max(POCKET_DEPTH, 2.0))     # a row of points beside it (regions()' flank), however shallow

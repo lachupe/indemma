@@ -2,7 +2,7 @@
 wander, the land itself is the cliff; built things keep straight edges).
 
 Every maker of a natural face after the surface stands its face where this module says, off the cell line (or the bisector) it is laid
-from: the planes stage's face bands and side strips (bake/planes_region.py), the up/down steps and the massifs' plateaus
+from: the planes stage's face bands and side strips (bake/planes/planes_region.py), the up/down steps and the massifs' plateaus
 (tools/massifs.py), the word cliffs (tools/word_cliffs.py). Before it each had its own wobble (1.2 to 3.5 units of value noise round
 the line): value noise has a spread of 0.2, so the wobble stood about a unit off the line, and a cell line lies a unit from the points
 either side of it: the face stayed between the same two points, on the cell line, three quarters of its length (a whole cell side

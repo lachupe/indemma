@@ -1,5 +1,5 @@
 """The faults of a house drawn on the land, map-wide (s1128g's house pads, 2026-11-28): one detector, called by the land stage after the
-building fronts are laid (bake/building_fronts.py apply()) and by the release verify (bake/tools/verify.py verify_house_faults()), one rule.
+building fronts are laid (bake/planes/building_fronts.py apply()) and by the release verify (bake/tools/verify.py verify_house_faults()), one rule.
 
 The laptop's verdict on the 12 house pads of package s1128g: 4 passed (every one a front stood BEYOND its room's side line), 6 had the
 house reaching into the room the player stands in and 2 drew no house at all (every one a front stood INSIDE its room). The faults:
@@ -11,7 +11,7 @@ house reaching into the room the player stands in and 2 drew no house at all (ev
   (c) `double`: a second drawer of a house on one place: two fronts drawn into one space, or a drawn front's box over another house's ground
       (another front's box, a house pad laid in place: surface.json `house_pads`, a miniature's built plate under its model:
       edges.json.gz `models`).
-Pure but for world_faults(), which reads a baked world folder; from the project, `python3 -m bake.house_faults [WORLD]` prints them."""
+Pure but for world_faults(), which reads a baked world folder; from the project, `python3 -m bake.planes.house_faults [WORLD]` prints them."""
 from __future__ import annotations
 
 import gzip
@@ -21,7 +21,7 @@ import sys
 
 import numpy as np
 
-from bake import mouth_land as ml
+from bake.planes import mouth_land as ml
 from bake.shared.grid import east_cells, north_cells
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
@@ -171,7 +171,7 @@ def front_spaces(edges):
     """{"room:side name": house} of the portal ways into buildings (edges.json.gz rows): the space, or the space and the way's own model where it
     has one (building_fronts.house_of(): a hand's model is a building of its own, never a second drawer of the place's house; ADR 0216), a
     plain door the house of its space's modelled main front (FIX.870)."""
-    from bake import building_fronts
+    from bake.planes import building_fronts
     ways = []
     for e in edges:
         p = e.get("portal") or {}

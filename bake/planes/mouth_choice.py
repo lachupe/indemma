@@ -1,10 +1,10 @@
-"""The seats a cave mouth's pocket tries and how one is chosen (beside bake/mouth_land.py, which re-exports these; lay() runs them).
+"""The seats a cave mouth's pocket tries and how one is chosen (beside bake/planes/mouth_land.py, which re-exports these; lay() runs them).
 
 The order (seats_to_try(): along the side nearest first, from the face's foot back toward the room; a water room's up its water, then
 bake/mouth_water.bank_seats()), a hand's site last (hand_seats()), and the graded choice (the user, 2026-11-16: "Keep the rules, add the
 graded choice for E21"; grade()): among the seats that keep E12 and E21 and whose pocket holds, the first whose rim steps lie well inside
 rim_most() (rim_margin() RIM_EASE or more) and whose frame model, a rock's (not a knoll's), stands set into the land laid there
-(bake/mouth_setin.py: its back and both sides in the land, 2026-11-18) is laid; else the first well inside (a mouth whose first seat
+(bake/planes/mouth_setin.py: its back and both sides in the land, 2026-11-18) is laid; else the first well inside (a mouth whose first seat
 is well inside and set in keeps it, one no seat sets in the seat it had); else the one most inside the range (near its top, the first
 of equals); none: a hand's shallower seats; none: unlaid (the game's small rock or waterline rock). Pure."""
 from __future__ import annotations
@@ -27,9 +27,9 @@ SET_IN = (2, 0.0)                                   # grade() of a seat well ins
 
 def grade(margin, out, along, over, seat, fitted=None):
     """The rank of a seat that keeps the rules (rim_margin() `margin`), higher is better, the first of equals laid: SET_IN where it is well
-    inside E21's range (RIM_EASE) and the frame chosen first (`fitted`: bake/mouth_relief.py first_frame(), its `box`; lay_once() gives a
+    inside E21's range (RIM_EASE) and the frame chosen first (`fitted`: bake/planes/mouth_relief.py first_frame(), its `box`; lay_once() gives a
     rock's only, a knoll's rounded flanks fall away beside any frame) stands set into
-    the land laid there (`over`: the land minus the door's floor, on points `out`, `along`; bake/mouth_setin.py measure(), open_of()) or
+    the land laid there (`over`: the land minus the door's floor, on points `out`, `along`; bake/planes/mouth_setin.py measure(), open_of()) or
     has no box to read (a bare opening, none: as before); (1, 0.0) well inside but not set in (a side over open land, water, another
     room's low ground, or the back over a dip: 12977 W, 98938 S, 112998 S, 2026-11-18); (0, margin) near E21's limit."""
     if margin < RIM_EASE:
@@ -37,7 +37,7 @@ def grade(margin, out, along, over, seat, fitted=None):
     box = (fitted or {}).get("box")
     if not box:
         return SET_IN
-    from bake import mouth_setin
+    from bake.planes import mouth_setin
     got = mouth_setin.measure(out, along, over, seat, box)
     return SET_IN if got is None or not mouth_setin.open_of(got, box[2]) else (1, 0.0)
 
@@ -48,7 +48,7 @@ def seats_to_try(foot, run, water=False, hand=None):
     the water, to WATER_REACH past the side (the water is its threshold: its mouth is where the water meets the face, 18518 N, 116953 W).
     `hand`: where along the side a hand stood the way (its portal's hand_front `along`, FIX.555): "nearest" is to it, kept in the side
     (the hand's own place first, then the side's steps nearest it), where the game stands the model; else to the side's middle."""
-    from bake.mouth_land import ALONG_STEP, POCKET_HALF, POCKET_RIM, SLIDE_BACK, SLIDE_STEP, WATER_REACH
+    from bake.planes.mouth_land import ALONG_STEP, POCKET_HALF, POCKET_RIM, SLIDE_BACK, SLIDE_STEP, WATER_REACH
     most = max(run / 2.0 - POCKET_HALF - POCKET_RIM, 0.0)
     alongs = [0.0]
     k = 1
@@ -74,7 +74,7 @@ def hand_seats(hand):
     """A hand's site set into its room (MAPEDIT.606): the seats inside the room it tries last, the pocket's back on the side line at the
     hand's depth (at most HAND_DEEPEST) first, then shallower by SLIDE_STEP to the side line, each at the hand's `along` first, then slid
     along within its `width` (ALONG_STEP, nearest first)."""
-    from bake.mouth_land import ALONG_STEP, POCKET_WIDTH, SLIDE_STEP
+    from bake.planes.mouth_land import ALONG_STEP, POCKET_WIDTH, SLIDE_STEP
     deep, at = min(float(hand.get("depth", HAND_DEEPEST)), HAND_DEEPEST), float(hand.get("along", 0.0))
     room = max((float(hand.get("width", POCKET_WIDTH)) - POCKET_WIDTH) / 2.0, 0.0)
     alongs = [at] + [at + sign * k * ALONG_STEP for k in range(1, int(room / ALONG_STEP + 1e-6) + 1) for sign in (1, -1)]
@@ -97,7 +97,7 @@ def hand_seats(hand):
 #                water_rock default
 #   fall_opening the dark opening behind the waterfall the way passes behind (Waterfalls draws it)
 #   model        a model stands for the place at the way (the entrance piece, a hand's model, the place's icon): entrance_fronts.py's word
-#   front        the place's own front draws the way: its building row (bake/building_fronts.py), its rooms drawn whole (a miniature's
+#   front        the place's own front draws the way: its building row (bake/planes/building_fronts.py), its rooms drawn whole (a miniature's
 #                window, a legend's home, a door in its wall) or the land's course gate: entrance_fronts.py's word
 #   none         nothing of the place stands, only with a `why` of WHY_NONE (reported by the bake: mouth_land.apply())
 DRAWN = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "model", "front", "fall_opening", "none")
@@ -179,7 +179,7 @@ def mouth_word(key, edge, portal, doc, falls, framed, towns, bridged=frozenset()
     under the water (on the bed), abutment_opening where that rock's room lies under a bridge's deck (`bridged`, under_decks(); or the land
     stage's reason "under a bridge"), water_rock in a room of water or with water before the side, free_rock in a room of a
     place's own frame that is no town's (`framed`, `towns`), knob on the world's land."""
-    from bake.mouth_land import UNLAID
+    from bake.planes.mouth_land import UNLAID
     room, side = key.split(":", 1)
     face = portal.get("face")
     unlaid = str((doc.get("unlaid") or {}).get(key, ""))
@@ -212,7 +212,7 @@ def drawn_table(edges, doc, falls=None, outside=None, frames=None, fixed=None):
     wrote it; `falls` {room: side letter} (mouth_water.falls_sides()); `outside` the spaces a hand says draw nothing outside
     (entrance_fronts.outside_none()); `frames` the edge table's; `fixed` heights.json's (the bridges and the rivers they span:
     under_decks()). A side two edges share takes one word: the first way's. Pure."""
-    from bake import entrance_fronts
+    from bake.planes import entrance_fronts
     falls, outside = falls or {}, outside or set()
     framed, towns, bridged = framed_rooms(frames), settlements(edges), under_decks(fixed, frames)
     out = {}
@@ -253,8 +253,8 @@ def none_rows(table):
 
 def write_drawn(world, edges=None, falls=None, outside=None, say=print):
     """drawn_table() onto the world folder's mouth_seats.json (its `drawn`), from the folder's own files: the step mouth_land.apply()
-    runs after the building fronts, and the one a worker reruns over the store's inputs (`python3 -m bake.mouth_choice WORLD`)."""
-    from bake import entrance_fronts, mouth_land
+    runs after the building fronts, and the one a worker reruns over the store's inputs (`python3 -m bake.planes.mouth_choice WORLD`)."""
+    from bake.planes import entrance_fronts, mouth_land
     from bake.water import mouth_water
     from bake.shared.world_io import as_folder
     import gzip

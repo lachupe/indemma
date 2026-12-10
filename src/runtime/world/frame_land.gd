@@ -35,7 +35,7 @@ const FAR: float = 3000.0
 const FAR_UNDER: float = 1.0
 ## The far plane's colour against the land's ground, a little darker for depth.
 const FAR_SHADE: float = 0.85
-## The face families' colours (bake/face_kinds.py KINDS order: rock, clay, sandstone, ice, bank, chalk), a shade a face by its point.
+## The face families' colours (bake/planes/face_kinds.py KINDS order: rock, clay, sandstone, ice, bank, chalk), a shade a face by its point.
 const FAMILY_COLOURS: Dictionary[String, Color] = {
 	"rock": Color(0.42, 0.40, 0.38), "clay": Color(0.40, 0.31, 0.22), "sandstone": Color(0.62, 0.43, 0.26),
 	"ice": Color(0.72, 0.80, 0.85), "bank": Color(0.36, 0.30, 0.20), "chalk": Color(0.80, 0.78, 0.72),

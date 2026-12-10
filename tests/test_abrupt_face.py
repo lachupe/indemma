@@ -1,4 +1,4 @@
-"""The abrupt face (bake/abrupt_face.py, FEAT.226 round 6; the user's rule 1, 2026-11-12: a closed side between different land is an
+"""The abrupt face (bake/planes/abrupt_face.py, FEAT.226 round 6; the user's rule 1, 2026-11-12: a closed side between different land is an
 abrupt face that reads as impassable by itself, exits stay walkable):
 
   - its angle is at least its owner's least (a hill the earth cliff, a canyon or fall sheer), never lowered;
@@ -19,10 +19,10 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-from bake import abrupt_face as af  # noqa: E402
-from bake import face_kinds as fk  # noqa: E402
+from bake.planes import abrupt_face as af  # noqa: E402
+from bake.planes import face_kinds as fk  # noqa: E402
 from bake.shared import land_codecs  # noqa: E402
-from bake import planes_faces as pf  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
 
 SOFT = (fk.CLAY, fk.BANK)
 

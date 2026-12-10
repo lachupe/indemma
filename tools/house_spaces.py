@@ -45,7 +45,7 @@ def kind_of(name):
 def size_of(kind, direction):
     """The layout's claim on the land in cells on the frame's [x, y] for a way going `direction` (a portal `size` with `claim`): the model's
     longest side at its kind's SHARE of a room, its own proportions kept. Only the layout reads it (where the house stands and what it leaves
-    its neighbours); the drawn model is the near rule's (bake/building_size.py, FIX.797 slice 2), never this."""
+    its neighbours); the drawn model is the near rule's (bake/planes/building_size.py, FIX.797 slice 2), never this."""
     size = gem_spec.measure(os.path.join(ROOT, MODELS[kind].replace("res://", "")))["size"]
     scale = SHARE[kind] / max(size)
     across, deep = round(size[0] * scale, 3), round(size[1] * scale, 3)
@@ -87,7 +87,7 @@ def wave_line(row):
     """The hand line of a proposed row of tools/place_by_hand/house_waves.json (only its fields: exits and readings are not touched)."""
     front = "map:" + row["front"]
     # the layout's claim (`claim`): where the house stands and what it leaves its neighbours; the drawn model is the bake's near rule's
-    # (bake/building_size.py, FIX.797 slice 2). Without it the layout laid whole cells and pushed its neighbours (w7: 118427 W, 13420 N)
+    # (bake/planes/building_size.py, FIX.797 slice 2). Without it the layout laid whole cells and pushed its neighbours (w7: 118427 W, 13420 N)
     portal = {"size": row["size"] if row["front"].split()[1] in ("north", "south") else row["size"][::-1], "claim": True}
     if row["seat"]["how"] != "as it stands":
         portal["at"] = row["seat"]["at"]
@@ -96,7 +96,7 @@ def wave_line(row):
             "evidence": "FEAT.271 wave %s, by rule (tools/house_waves.py): %s %s is a %s outside on a level pad at its main way's floor (%s), its inside %s" % (
                 row["wave"], row["rooms"][0], row["name"], row["type"], row["seat"]["how"], "an instance" if row["display"] == "instance" else "a miniature")}
     # No `model`: the way-in's model is the one chooser's (DoorLook.entrance_model(), facts.json wayin.look) and the bake's pick of its
-    # look (bake/entrance_fronts.py), as a tower's is the bake's (FIX.797 step 3a; a model this tool wrote beat the chooser on 111 fronts).
+    # look (bake/planes/entrance_fronts.py), as a tower's is the bake's (FIX.797 step 3a; a model this tool wrote beat the chooser on 111 fronts).
     if row.get("under"):
         line["house_under"] = True      # its cellar keeps the place under the house the rules gave it (bake/land/house_solve.py stand_under())
     if row.get("apart"):

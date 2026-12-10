@@ -75,12 +75,12 @@ class Rows(unittest.TestCase):
 
 class Reach(unittest.TestCase):
     def test_a_tile_s_region_steps_are_the_planes_step_s_code_only(self):
-        region = manifest.module_file("bake.planes_region")
+        region = manifest.module_file("bake.planes.planes_region")
         self.assertIn(region, manifest.step_files("planes"))
         self.assertEqual([step for step in manifest.STEP_CODE if step != "planes" and region in manifest.step_files(step)], [])
 
     def test_the_planes_rules_do_not_import_the_region_s_steps(self):
-        self.assertNotIn(manifest.module_file("bake.planes_region"), manifest.code_files("bake.planes_faces", stop=manifest.STOP))
+        self.assertNotIn(manifest.module_file("bake.planes.planes_region"), manifest.code_files("bake.planes.planes_faces", stop=manifest.STOP))
 
 
 def tracked(*patterns):

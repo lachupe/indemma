@@ -35,7 +35,7 @@ from bake.inputs import folk  # noqa: E402
 from bake.room_rules.side_records import door_models  # noqa: E402
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-FILL_MOST = 3.1                 # bake/building_fronts.py: the most a footprint's land is filled
+FILL_MOST = 3.1                 # bake/planes/building_fronts.py: the most a footprint's land is filled
 PAD = 2.0                       # building_fronts SIDE_PAD, BACK_PAD: the land laid reaches this far round the model
 SLIDES = (0.0, -1.0, 1.0, -2.0, 2.0, -3.0, 3.0, -4.0, 4.0)      # units along the side
 SMALLER = (0.875, 0.75)         # building_fronts SHRINK, down to the least a kind keeps
@@ -71,7 +71,7 @@ EXCEPTIONS = ("no name on the map",)     # why a building has no model here: too
 EXCEPTION_FILE = os.path.join(HERE, "place_by_hand", "house_exceptions.json")     # {room: why}: a building there keeps its look, whatever the rule finds
 # Every building of the open land stands as a model on a level pad at its main way's floor, its inside an instance (the user, 2026-11-25: "if a house sits
 # on a socket, the walls should not drift around and down the hill"). Besides the measured house types (tools/house_models.py) a building may stand as:
-TOWER = "tower"                 # the bake's tower front: its model picked by its people and state (bake/building_fronts.py TOWER_LOOK, model_pool), building_fronts.SIZES
+TOWER = "tower"                 # the bake's tower front: its model picked by its people and state (bake/planes/building_fronts.py TOWER_LOOK, model_pool), building_fronts.SIZES
 # an installed piece with no cut leaf, its way in an opening of its own (a trunk's hollow, a temple's doorless entrance): {type: (piece key, longest side in
 # units, None for the piece's own size)}. The temple is the stand-in until building:temple-elven exists (docs/model-requests.md; the user, 2026-11-25).
 PIECE_TYPES = {"Temple_Ancient_Stone": ("mapedits_temple_ancient_stone", house_spaces.SHARE["temple"] * CELL),
@@ -294,7 +294,7 @@ def seat(land, rect, direction, level, width, depth, door, cut_most=BANK_MOST):
     steps = [("slid along the side", a, 1.0) for a in SLIDES[1:] if abs(a) + width / 2.0 <= run]
     steps += [("smaller", a, k) for k in SMALLER if door * k >= DOOR_MIN for a in SLIDES if abs(a) + width * k / 2.0 <= run]
     # no seat inside the doorstep room: every house stands outside its doorway (the user, 2026-11-28, ADR 0163: "Same rule as the rest"); where none
-    # holds outside, the bake's own last resort stands it against the wall (bake/building_fronts.py rim_seat()), never a hand line
+    # holds outside, the bake's own last resort stands it against the wall (bake/planes/building_fronts.py rim_seat()), never a hand line
     for how, along, scale in steps:
         s = tried(along, scale)
         if max(s["fill"], s["cut"]) < max(best["fill"], best["cut"]):
@@ -317,7 +317,7 @@ def type_size(name, kind=""):
     """(longest side in units, x, y) of an installed type, as drawn: its own proportions at its `long` (KIND_LONG of its kind first; a piece
     its own size, or PIECE_TYPES's; a tower the bake's tower front)."""
     if name == TOWER:
-        from bake import building_fronts
+        from bake.planes import building_fronts
         across, deep = building_fronts.SIZES["tower"]
         return max(across, deep), across, deep
     if name in PIECE_TYPES:
@@ -447,7 +447,7 @@ def shire_listed():
 
 
 def run(world, shire=False):
-    from bake import mouth_land
+    from bake.planes import mouth_land
     from bake.land import story
     from bake.shared import mapxml, paths
     census = load_census()

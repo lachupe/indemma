@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The walls and drops the rooms' words state on a side, for the land (the planes-and-faces stage, bake/planes_faces.py).
+"""The walls and drops the rooms' words state on a side, for the land (the planes-and-faces stage, bake/planes/planes_faces.py).
 
   tools/side_facts.py [--map=MAP] [--readings=DIR] [--out=FILE] [--rooms=ID,ID,...]
 
@@ -7,7 +7,7 @@ A side fact says: on this side of this room the land goes UP (a wall, a cliff, m
 edge), by about this much, this steeply, and why (the quote). Until 2026-10-21 nothing made the land from such words: the bake's
 cliff letters and the client's rock sides (tools/readings_sides.py) only marked a step the land already had, and the readings'
 side cues (bake/facts/terrain_facts.py `cues`) were measured, never applied. The stage now holds the land beyond a free side to the
-fact, and orders two rooms whose shared side carries one (bake/planes_faces.py, SIDE_FACTS).
+fact, and orders two rooms whose shared side carries one (bake/planes/planes_faces.py, SIDE_FACTS).
 
 Where a fact comes from, strongest first:
   1. the hand (data/overlays/readings.json `side_kinds` cliff on a compass side, curated: the user's MAPEDIT entries);
@@ -154,7 +154,7 @@ def way_of(sentence, quote, kind_way, rise_row):
 
 def side_kinds_of(room, mm=None):
     """{compass letter: bake/water/falls.py walk_kind()} of a room's exits: "walk", "climb" or "death" (into a deathtrap, MMapper's flag in
-    `mm`: never a walk, the fall's lip owns that side, a canyon body's, bake/canyon_planes.py)."""
+    `mm`: never a walk, the fall's lip owns that side, a canyon body's, bake/planes/canyon_planes.py)."""
     from bake.shared.exit_rule import walk_kind
     out = {}
     exs, xf = room.get("exs") or {}, room.get("xf") or {}
@@ -458,7 +458,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
 # bulky, reaching into the exterior behind where there is space") ------------------------------------------------------------------
 # A closed side of a room of the hills or the mountains with NO room across, whose kind in package 17's table (the bake's own side_kinds.json)
 # is rock, gets a fact of its own, below every word (source "terrain"): the land beyond goes up as a rock mass. The side strips
-# (bake/planes_region.py side_strips_step()) build it on the free land only, wandering, with knolls and crags and a broken back, 8 to
+# (bake/planes/planes_region.py side_strips_step()) build it on the free land only, wandering, with knolls and crags and a broken back, 8 to
 # 24 units in; a side another room shares never gets one here (its fin is the border relief's, bake/surface/surface_borders.py).
 SIDES_TABLE_NAME = "side_kinds.json"   # in the bake's folder (tools/side_kinds.py stage(), BAKE.12)
 # the table's kind -> (least height, spread, the face's angle, the fact's kind): mountains 6-10, a cliff 5-9 sheer, rock 4-7, a boulder

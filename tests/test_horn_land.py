@@ -1,4 +1,4 @@
-"""A horn laid on the land (FEAT.227 Ridges B, bake/land/horns.py lay_horns(), bake/abrupt_face.py horn(); Fable R2, R3, R7, R8): on any land
+"""A horn laid on the land (FEAT.227 Ridges B, bake/land/horns.py lay_horns(), bake/planes/abrupt_face.py horn(); Fable R2, R3, R7, R8): on any land
 round it, made-up noise with knobs, a horn stands one summit at its height, its aretes read sharp where they stand over the land, the
 field's knobs never stand as a top of their own in its reach, a room's cell and a plate's points are never moved, a held canyon point
 lower than the horn keeps its own."""
@@ -10,7 +10,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import abrupt_face
+from bake.planes import abrupt_face
 from bake.land import horn_rule
 from bake.land import horns  # noqa: E402
 from bake.shared.surface_math import box_blur  # noqa: E402

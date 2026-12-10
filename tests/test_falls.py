@@ -5,7 +5,7 @@
   - fall_groups(): fall cells touching at a side or a corner are one chasm; `above` the rooms stepping into it, `below` the rooms
     beside it, not stepping in, whose names share a word with it; its depth by its words;
   - fall_edges() and story_begin(fall_cells=...): every room stepping in stands the depth over the floor below, an inequality;
-  (a fall in a canyon is its body's cell, bake/canyon_planes.py; a fall in none is no body: tests/test_canyon_body.py).
+  (a fall in a canyon is its body's cell, bake/planes/canyon_planes.py; a fall in none is no body: tests/test_canyon_body.py).
 
     python3 -m unittest tests.test_falls
 """

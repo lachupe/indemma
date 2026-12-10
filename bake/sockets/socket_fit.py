@@ -838,7 +838,7 @@ def rim_floors(heights_rooms):
 
 def mark_rims(rows, plates, floors=None):
     """R15 on the final land (the end of the planes' join, after post()): each drawn bed's `rim` (rim_sides()), its sides that drop more than
-    the land between can ease, which the faces' kinds draw as an owned cliff (bake/face_kinds.py rim_points(), abrupt_face.rim_census()). A
+    the land between can ease, which the faces' kinds draw as an owned cliff (bake/planes/face_kinds.py rim_points(), abrupt_face.rim_census()). A
     warning, never a fail: the gem stays drawn (ADR 0151: a hand gem is always drawn). Returns {gem id: its rim warnings} of the beds with any."""
     out = {}
     beds = rim_beds(rows)

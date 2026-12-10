@@ -5,7 +5,7 @@
 The planes-and-faces stage solved them a 35-cell tile at a time on the land the old solver left, holding the rooms an earlier tile
 had solved and the ring round the tile at the bake's floors: so the floors came out different by the bake's mode (17,603 rooms, up
 to 9.6, quick against release) and by the tiles' order, and a word fact between two rooms moved only the one that happened to be
-free. Here one least squares over every room, the bake's only plane solver (BAKE.11: the tiles hold its planes, bake/planes_region.py
+free. Here one least squares over every room, the bake's only plane solver (BAKE.11: the tiles hold its planes, bake/planes/planes_region.py
 planes_step), with none of that:
   - the prior: h toward the story solve's floor (the specs' f, the same in both modes), the tilt toward the coarse base's slope
     under the room (over about three cells);
@@ -36,7 +36,7 @@ import numpy as np
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import exit_rule
-from bake import planes_faces as pf
+from bake.planes import planes_faces as pf
 from bake.surface import surface_bake as sb
 from bake.surface import constraint_pieces
 from bake.land import landform_field as lf
@@ -699,7 +699,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     # plane stands FACE_LEAST over the plane across where they meet, so no tilt of either softens it into a rise (489 Limestone Hills stood
     # 4 over 488 middle to middle and met it in a slope); never across a walk (an exit is walkable)
     # FEAT.227: a canyon's walled side (landform_field.canyon_pairs(): rim, member, depth) is NOT held at the side: the rim is the land as
-    # it stands, the wall is cut down from it (bake/canyon_planes.py); a row at the side tilted the rim's plane toward the slot (120663
+    # it stands, the wall is cut down from it (bake/planes/canyon_planes.py); a row at the side tilted the rim's plane toward the slot (120663
     # Secluded Hills fell 2.6 to its south door, its north side lifted over 120407). The wall the solve sank stands middle to middle below.
     side_ineq = []                              # (hi, lo, step, x, y, what): the side's middle
     for hi, lo, st, what in [(hi, lo, lf.FACE_LEAST, "hill face") for hi, lo in hill_faces]:

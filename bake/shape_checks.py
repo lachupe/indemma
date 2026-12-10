@@ -38,6 +38,7 @@ from bake.shared.world_io import as_folder, inflate, read_runs, runs_labels, run
 from bake.shared import grid
 from bake.shared.land_samples import block_of, centre, load_fine, sample
 from bake.shared.common import is_deck
+from bake.planes.blade_census import CENSUS_WIDTH
 
 FIN = 0.5
 CORRIDOR_REACH = 4      # points: the land beside a room's own walked corridor is measured against the corridor this far off its centre line
@@ -629,7 +630,6 @@ def blade_points(fine, box, cells=None, drop=BLADE_DROP, width=BLADE_WIDTH):
     return sorted(((round(v, 2), k[0], k[1]) for k, v in found.items()), reverse=True)
 
 
-CENSUS_WIDTH = 3                # points either way a blade's strip spans at most in the census (a strip of up to 7 points, 14 units)
 WATER_FIN_DROP = 1.5            # units: a dry strip this much over the water on both sides of it is a water fin
 # (dy, dx, share of the width): along a diagonal half the points, the same reach in units (2.8 units a point)
 BLADE_WAYS = ((0, 1, 1.0), (1, 0, 1.0), (1, 1, 0.5), (1, -1, 0.5))

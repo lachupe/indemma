@@ -123,7 +123,7 @@ float cut_south_crossing(int b) {
 }
 
 // faces.bin: G = FACE_FAMILY_STEP * family + FACE_VARIANT_STEP * variant + FACE_BIAS (+ FACE_ABRUPT where an abrupt face lies in the
-// texel: bake/abrupt_face.py); the families, by number.
+// texel: bake/planes/abrupt_face.py); the families, by number.
 const float FACE_FAMILY_STEP = %(family_step)s;
 const float FACE_VARIANT_STEP = %(variant_step)s;
 const float FACE_BIAS = %(bias)s;

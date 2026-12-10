@@ -1,6 +1,6 @@
 """The water stage's two joining rules, in the bake library (ARCH.11 S4: moved from bake/water/water_bake.py, which imports them back):
 real_fall() (whether a step between two reaches is a named fall) and water_links() (the rooms of water side by side, and the joins under
-the bridges). The planes stage (bake/planes_faces.py) and the water stage both ask them."""
+the bridges). The planes stage (bake/planes/planes_faces.py) and the water stage both ask them."""
 from __future__ import annotations
 
 import collections

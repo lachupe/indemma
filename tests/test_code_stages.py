@@ -124,7 +124,7 @@ class RealGraph(unittest.TestCase):
     }
     # bake modules in no step's graph: tools, not bake code
     NOT_BAKE = {
-        "code_stages.py": "describes the bake (bake_inputs.write()), shapes no byte", "bake_inputs.py": "NO_BYTES", "held_over_drops.py": "a check run by bake/tools/verify.py: reads the baked land, shapes no byte", "needs.py": "reads manifests, shapes no byte",
+        "code_stages.py": "describes the bake (bake_inputs.write()), shapes no byte", "bake_inputs.py": "NO_BYTES", "held_over_drops.py": "a check run by bake/tools/verify.py: reads the baked land, shapes no byte", "shape_checks.py": "a check run by bake/tools/verify.py: reads the baked land, shapes no byte", "needs.py": "reads manifests, shapes no byte",
         "place.py": "places a finished release folder, shapes no byte",
         "recipe.py": "a command-line tool",
         "land_fixture.py": "a made-up land folder for the tests and the smokes (BakedFixture.land), written by the steps it calls",
@@ -154,7 +154,7 @@ class RealGraph(unittest.TestCase):
         self.assertEqual(sum(counts.values()), len(self.stages))
 
     def test_the_only_late_modules_are_not_run_earlier(self):
-        self.assertEqual(self.stages["bake/shape_checks.py"], "planes")
+        self.assertEqual(self.stages["bake/planes/planes_region.py"], "planes")
         self.assertEqual(self.stages["tools/world_bake.py"], "read")
         self.assertEqual(self.stages["tools/planes_faces_stage.py"], "planes")
 

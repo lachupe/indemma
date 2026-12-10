@@ -26,7 +26,7 @@ from bake.shared.fineio import read_fine
 from bake.shared.grid import FINE
 from bake.inputs.hand_readers import planned_ledges, read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
-from bake.mouth_faults import mouth_faults
+from bake.planes.mouth_faults import mouth_faults
 from bake.land.story import ground_at
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
@@ -288,7 +288,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
             runs = read_runs(folder)
             wet = None if runs is None else runs_mask(runs, fine.shape)
             door_list = world["doors"]["list"]
-            from bake.mouth_land import SEATS, laid_mask
+            from bake.planes.mouth_land import SEATS, laid_mask
             mouths, steps = set(), {}
             if os.path.exists(os.path.join(folder, SEATS)):
                 with open(os.path.join(folder, SEATS)) as handle:
@@ -454,10 +454,10 @@ def verify_gem_thresholds(folder, expect):
 
 
 def verify_house_faults(folder, expect):
-    """The houses drawn on the land (bake/house_faults.py, the land stage's own detector): a front's model in its room's walkable core, a
+    """The houses drawn on the land (bake/planes/house_faults.py, the land stage's own detector): a front's model in its room's walkable core, a
     front drawn with no model, a second drawer of one house. Counting checks (data/count_bands.json): a house in the core and a second drawer
     fail on any (ADR 0163); a house with no model is a warn line naming its fronts."""
-    from bake import house_faults
+    from bake.planes import house_faults
     found = house_faults.world_faults(folder)
     if found is None:
         return
@@ -471,7 +471,7 @@ def gem_rim_faults(rows, plates, floors, rims):
     """FIX.688 R15 on the release: every drawn gem bed's side that drops more than the land between can ease (socket_fit.rim_sides(), the
     stage's one rule) is an owned cliff of a stone family in the census (`rims`: planes_faces.json abrupt_face_sides `rims`). Returns
     [(gem id, side, why)] of the sides that are not; [] on a correct world."""
-    from bake import abrupt_face
+    from bake.planes import abrupt_face
     from bake.sockets import socket_fit
     beds = socket_fit.rim_beds(rows)
     out = []
@@ -675,9 +675,9 @@ def verify_guarantees(folder, expect):
 
 
 def verify_planes_tiles(folder, expect):
-    """The planes stage's tiles as its run recorded them (planes_faces.json, bake/planes_guard.py): every tile solved, none keeping the land
+    """The planes stage's tiles as its run recorded them (planes_faces.json, bake/planes/planes_guard.py): every tile solved, none keeping the land
     it had (FIX.291: the 2026-10-25 trial's 13 failed tiles, which this verify passed over). Nothing where the run kept no record."""
-    from bake.planes_guard import tiles_status
+    from bake.planes.planes_guard import tiles_status
     path = os.path.join(folder, "planes_faces.json")
     if not os.path.exists(path):
         return
@@ -707,7 +707,7 @@ def verify_far_levels(folder, expect, store_file=None):
 
 def verify_canyon_exits(folder, expect):
     """No exit crosses a canyon's wall (FEAT.227 R2, the design's C12): the planes stage's tiles count the held wall and lip points left on
-    an exit's walk tube (planes_faces.json `canyons.crossing`, bake/canyon_planes.py settle()); a walk out of a body is a notch. Nothing
+    an exit's walk tube (planes_faces.json `canyons.crossing`, bake/planes/canyon_planes.py settle()); a walk out of a body is a notch. Nothing
     where the run kept no record."""
     path = os.path.join(folder, "planes_faces.json")
     if not os.path.exists(path):
@@ -1053,7 +1053,7 @@ def mouth_rims(mouths, doc, fine, plates=None):
     """The laid mouths whose footprint (mouth_seats.json `laid` in `doc`) steps more than the face's height at its rim on the land `fine`
     (mouth_land.mouth_rim(), rim_most(): E21 rule 1; a canyon's held points beside it, `canyon`, are its own cliff, and the land that
     stood as the face, `stood`, its own), as ["room:side up/down"]. Pure."""
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     from bake.shared import vocab
     names = vocab.names(4)
     values = {"%s:%s" % (m["room"], names[m["side"]]): m["value"] for m in mouths}
@@ -1101,7 +1101,7 @@ def verify_mouth_land(folder, fine, world, expect):
     but the hand's exceptions (MOUTHS_HAND) and the bake's census of mouths with nothing laid or tilted (ratchets); each failing mouth is
     listed by edge key and why."""
     import gzip
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     path = os.path.join(folder, "edges.json.gz")
     if not os.path.exists(path):
         return
@@ -1121,7 +1121,7 @@ def verify_mouth_land(folder, fine, world, expect):
         with open(os.path.join(folder, "sites.json")) as handle:
             sites = json.load(handle)
     mouths = ml.seated_mouths(edges, sites, doc)      # the land stage's own list (its laid_check() holds the same)
-    from bake.mouth_relief import as_laid
+    from bake.planes.mouth_relief import as_laid
     mouths = as_laid(mouths, doc)           # a way laid into a small hill is checked as the hump it is (MAPEDIT.574)
     checked, faults = mouth_faults(mouths, plates, fine, world["box"], seats, excepted, set(unlaid), ml.crawl_ways(sites), doc.get("frames"))
     expect(not moved, "cave mouths: no point of another room's stand area or of a walk moved by the mouths' land (E12): %s moved"

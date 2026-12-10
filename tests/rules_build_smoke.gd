@@ -197,7 +197,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 		else:
 			root_node.configure_portal(catalogue, overlay, layout.side_portal(entry[2], entry[3]), window.buildings, Vector3i.ZERO, MapLayout.WORLD)
 		var icon: PortalIcon = root_node.icon
-		# The one rule of a front with no ground (bake/building_fronts.py ground_of(), FIX.659): the bake's row says why, no model stands there.
+		# The one rule of a front with no ground (bake/planes/building_fronts.py ground_of(), FIX.659): the bake's row says why, no model stands there.
 		var no_ground: String = CaveMouth.front_no_ground(BuildingFront.of(catalogue, root_node.entry)) if entry[0] == "space" else ""
 		if not no_ground.is_empty():
 			bare += 1

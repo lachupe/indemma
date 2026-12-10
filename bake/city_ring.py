@@ -399,11 +399,11 @@ def plan(world, edges):
 
 
 def front_of(e, room):
-    """(along, width, depth) units of the building model a front way `e` from `room` stands beyond its side (bake/building_fronts.py: a
+    """(along, width, depth) units of the building model a front way `e` from `room` stands beyond its side (bake/planes/building_fronts.py: a
     hut, house, tower or chapel drawn as a model, its front on the side line, its footprint outside), or None (no such model, or a hand set
     it inside the room). The ring goes round that footprint, never between the town and the building it enters (the user, 2026-11-16, at
     the Dunland camp's hide hut 12858: "cut off the village like twice", a wall and the palisade across the way)."""
-    from bake import building_fronts as bf
+    from bake.planes import building_fronts as bf
     front = bf.beyond(e, room)
     if front is None:
         return None

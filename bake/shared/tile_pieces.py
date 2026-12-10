@@ -4,7 +4,7 @@ The user (2026-12-05): "Transformers shall be allowed to read inputs they need a
 show what changes." / "may 2 transformers mutate the same rooms in different way one after another? This needs to be guarded" / "we
 expect the blast radius of changes to be rational and small".
 
-A tiled step (the planes tiles, bake/planes_keep.py PieceKeep; the paint tiles, bake/paint/paint_tiles.py) names, for every tile, the input
+A tiled step (the planes tiles, bake/planes/planes_keep.py PieceKeep; the paint tiles, bake/paint/paint_tiles.py) names, for every tile, the input
 pieces the tile reads, each by its hash (digest_of(): exact bytes, never a tolerance, never a map hash or a file's stamp):
 
   rooms    {room: {field: digest}}  the per-room inputs (a room's spec, its plane, its floor entry...): a room whose record differs from

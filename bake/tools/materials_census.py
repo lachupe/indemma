@@ -17,7 +17,7 @@ What the bake and the game DRAW, by who owns the room (bake/cave_shell/rooms.py 
   shell    the cave shell's rock: its finish (natural, rough, finished) and a tint (tone.TONES soot, damp, rust, pale); NO material: no ice,
            no hewn texture, no floor but rock;
   kit      a people's wall kit (the built room): its masonry, no ice;
-  land     the open land: the face family of a side (bake/face_kinds.py edge_kind(): ICE_FACE words give the `ice` family) and the terrain's
+  land     the open land: the face family of a side (bake/planes/face_kinds.py edge_kind(): ICE_FACE words give the `ice` family) and the terrain's
            paint; the stated floor of every terrain (bake/rooms/room_floors.py decide(): the bake writes room_floors.json, the game lays it; the shell's and water's left out;
            that file) only on terrain INDOORS and on a CITY street.
 

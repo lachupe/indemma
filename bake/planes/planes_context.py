@@ -43,9 +43,9 @@ class PlanesContext:
     footprint_cells: set = field(default_factory=set)   # the world's cells (x, y) of the spaces' footprints, held at their laid level
     vacated_cells: set = field(default_factory=set)     # the cells (x, y) the rooms of the spaces left (FIX.442, heights.json `vacated`): plain land, held
     waded: set = field(default_factory=set)             # the rooms of open water waded, not swum (their bed carved WADE_DEPTH deep)
-    abrupt_faces: dict = field(default_factory=dict)    # frozenset({a, b}) -> owner of every abrupt face (bake/abrupt_face.py faces_of())
-    canyons: list = field(default_factory=list)         # the canyon bodies (landform_field.Land.canyons): bake/canyon_planes.py draws their walls
-    crests: list = field(default_factory=list)          # the crests (landform_field.Land.crests): bake/crest_planes.py sharpens their sides
+    abrupt_faces: dict = field(default_factory=dict)    # frozenset({a, b}) -> owner of every abrupt face (bake/planes/abrupt_face.py faces_of())
+    canyons: list = field(default_factory=list)         # the canyon bodies (landform_field.Land.canyons): bake/planes/canyon_planes.py draws their walls
+    crests: list = field(default_factory=list)          # the crests (landform_field.Land.crests): bake/planes/crest_planes.py sharpens their sides
     saddles: list = field(default_factory=list)         # the pass tops (landform_field.Land.saddles): one crest crossing each
     global_planes: dict = field(default_factory=dict)   # rid -> (f, gx, gy) of the whole map's plane solve (tools/room_planes.py)
     front_stairs: dict = field(default_factory=dict)

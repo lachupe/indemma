@@ -1,4 +1,4 @@
-"""The planes join's objects as pieces (bake/join_pieces.py, FEAT.517 round 2 worker A): a pass with its objects read back from the store
+"""The planes join's objects as pieces (bake/planes/join_pieces.py, FEAT.517 round 2 worker A): a pass with its objects read back from the store
 gives the bytes the plain pass gives, cold, warm, and after an edit (incremental == cold)."""
 import os
 import sys
@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake import join_pieces
+from bake.planes import join_pieces
 from bake.shared import piece_digest
 from bake.water import banks  # noqa: E402
 from bake.water import water_verdict as V  # noqa: E402

@@ -1,5 +1,5 @@
 """The doorways: the land between two rooms an exit on the level joins, held at the walk's grade (B7 of the cave/wall/ground blocks,
-2026-11-29). One rule for the planes tiles (bake/planes_region.py held_points_step()): between the two rooms' stand areas (their cores,
+2026-11-29). One rule for the planes tiles (bake/planes/planes_region.py held_points_step()): between the two rooms' stand areas (their cores,
 fine points), across the rows (or columns) both cores share, the land is a hard point of the membrane at the line from one floor to the
 other. Nothing that is no room may stand on a way: a side fact's strip easing out past a room's corner (7892 N/S over the gap to 7893),
 the prior relief a free point follows (8443 E, a 57 over floors of 39 and 35 beside 8442's core) or a later pass's crags. A closed

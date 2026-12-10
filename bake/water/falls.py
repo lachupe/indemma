@@ -9,7 +9,7 @@ is a step off an edge), shipped by bake/steps/bake_facts.gd as `fall_cells`; not
                    under the Canyon Trail's Canyon), and its depth by its words (DROP_DEPTH, the lexicon's fall_depths);
   fall_edges()     the story's inequalities: every room that steps into a chasm stands its depth over the floor below it (what the
                    hand said in HS.34 and HS.35 for the Canyon Trail, now the rule's);
-the lips and the bed: a fall in a canyon is its body's cell (tools/land_trench.py, bake/canyon_planes.py: held walls and bed); a
+the lips and the bed: a fall in a canyon is its body's cell (tools/land_trench.py, bake/planes/canyon_planes.py: held walls and bed); a
 chasm in no canyon is no body (FIX.493: a deathtrap is an exit, never a room drawn behind it): the room stepping in owns the drop
 (bake/side_plan/side_facts.py death_facts()). The depth by the scale class (FEAT.104) is not read: DROP_DEPTH by
 the words."""

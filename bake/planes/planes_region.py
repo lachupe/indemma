@@ -4,7 +4,7 @@ the stand areas, the face bands, the ledges, the side strips, the soft targets, 
 style, the report (the side facts met) and the outputs.
 
 Each step reads the fields the steps before it set and sets its own (a field read before it is set raises AttributeError). The
-tunables stay in bake/planes_faces.py and are read here as
+tunables stay in bake/planes/planes_faces.py and are read here as
 `pf.NAME` when a step runs, the stage's facts (HOLD, SIDE_FACTS, GLOBAL_PLANES, ...) are ctx.pc's (the world's paths, keep, sea and aprons: ctx.pc). The stage (tools/planes_faces_stage.py) calls run(); planes_faces does not import this module: only the planes step's code key holds it."""
 from __future__ import annotations
 
@@ -16,12 +16,11 @@ import time
 import numpy as np
 
 from bake.shared import exit_rule
-from bake import planes_faces as pf
-from bake import abrupt_face, canyon_planes, crest_planes, side_angle
+from bake.planes import planes_faces as pf
+from bake.planes import abrupt_face, blade_census, canyon_planes, crest_planes, side_angle
 from bake.land import face_line
 from bake.edges import doorways
 from bake.inputs import core_claims
-from bake import shape_checks as sc
 from bake.shared import land_samples
 from bake.surface import surface_window
 from bake.surface import surface_plates
@@ -112,8 +111,8 @@ class RegionContext:
     top_t: np.ndarray
     band_t: np.ndarray
     fp_list: list
-    # canyon_step (bake/canyon_planes.py): the canyons' held profile (abrupt_face parts), its values, bridge plates over a body
-    canyon_part: np.ndarray; canyon_v: np.ndarray; canyon_deck: np.ndarray; canyon_held: np.ndarray; crest_part: np.ndarray; crest_v: np.ndarray; crest_report: dict  # noqa: E702 (canyon_held: held_points_step; crest_*: crest_step, bake/crest_planes.py)
+    # canyon_step (bake/planes/canyon_planes.py): the canyons' held profile (abrupt_face parts), its values, bridge plates over a body
+    canyon_part: np.ndarray; canyon_v: np.ndarray; canyon_deck: np.ndarray; canyon_held: np.ndarray; crest_part: np.ndarray; crest_v: np.ndarray; crest_report: dict  # noqa: E702 (canyon_held: held_points_step; crest_*: crest_step, bake/planes/crest_planes.py)
     core_narrowed: dict              # _take(): {"shrunk": {room: {from, to}}, "whole": [room]} (B7 step 4, ADR 0168: a member keeps the core it holds)
     # ledges_step
     ledge_w: np.ndarray
@@ -172,7 +171,7 @@ class RegionContext:
     result: dict
 
     def __init__(self, pc, C, key, inputs, descs, today):
-        from bake.planes_keep import TileInputs
+        from bake.planes.planes_keep import TileInputs
         if not isinstance(inputs, TileInputs):
             raise TypeError("a tile reads its inputs through planes_keep.TileInputs, not %s" % type(inputs).__name__)
         self.pc, self.C, self.key, self.inputs, self.descs, self.today = pc, C, key, inputs, descs, today
@@ -355,7 +354,7 @@ def land_pair_scale(ra, rb):
 
 
 def side_kinds_step(ctx):
-    """2. Each shared side's kind: a walk, a slope, or a face with an angle from the words, the side facts or the land (bake/side_angle.py)."""
+    """2. Each shared side's kind: a walk, a slope, or a face with an angle from the words, the side facts or the land (bake/planes/side_angle.py)."""
     klass, pairs, pv, rooms, timing, win_ids, words = ctx.klass, ctx.pairs, ctx.pv, ctx.rooms, ctx.timing, ctx.win_ids, ctx.words
     # ---------------------------------------------------------------------------------- 2. side kinds
     t = time.time()
@@ -374,7 +373,7 @@ def side_kinds_step(ctx):
         # FEAT.118: two rooms of one miniature whose rooms are land rooms: the constants made for whole cells (a face's drop and ramp, the stair's
         # half cell) at the miniature's scale, so a storey of its (1.97 at 0.43) over a closed side is a face, not a slope
         sc = land_pair_scale(rooms[a], rooms[b])
-        owner = ctx.pc.abrupt_faces.get(frozenset((a, b))); cls_hi = "hills" if owner == "hill" else rooms[hi]["cls"]     # FEAT.226: an abrupt face (bake/abrupt_face.py) is its owner's cliff
+        owner = ctx.pc.abrupt_faces.get(frozenset((a, b))); cls_hi = "hills" if owner == "hill" else rooms[hi]["cls"]     # FEAT.226: an abrupt face (bake/planes/abrupt_face.py) is its owner's cliff
         if pr["walked"]:
             gw = surface_recipe.G_CLIMB if pr["climb"] else max(surface_recipe.G_WALK[rooms[a]["cls"]], surface_recipe.G_WALK[rooms[b]["cls"]])
             rec["kind"] = "walk"
@@ -871,7 +870,7 @@ def face_bands_step(ctx):
     band_t = np.zeros((H, W))
     fp_list = list(face_pairs.items())
     NK = len(C.plates) + 1
-    # a clear two-room zone: at a corner of three rooms the membrane makes the land, no face (but along a shared side less its ends, bake/abrupt_face.py side_strip())
+    # a clear two-room zone: at a corner of three rooms the membrane makes the land, no face (but along a shared side less its ends, bake/planes/abrupt_face.py side_strip())
     with np.errstate(invalid="ignore"):
         valid = (k1 >= 0) & (k2 >= 0) & (sd1 > 0) & (sd1 <= pf.FACE_REACH) & ((sd3 - sd2) > pf.CORNER_CLEAR)
     code = np.where(valid, np.minimum(k1, k2) * NK + np.maximum(k1, k2), -1).ravel()
@@ -1218,7 +1217,7 @@ def soft_targets_step(ctx):
     lf_recs = []
     if ctx.pc.land_shapes:
         # the catalogue's shapes (tools/land_features.py hook B): soft targets by the side strips' rules, where nothing else holds
-        from bake import land_features
+        from bake.planes import land_features
         lf_w, lf_t, lf_recs = land_features.tile_targets(ctx.pc.land_shapes, {
             "reg_ids": reg_ids, "rooms": rooms, "planes": planes, "ex": ex_c, "ny": ny_c, "owner": owner, "oid": oid, "plates": C.plates,
             "plate_index": C.plate_index, "kidx": kidx, "win": (j0, j1, i0, i1), "land": land_before, "walk": walk_tube, "wet": side_wet,
@@ -1314,7 +1313,7 @@ def held_points_step(ctx):
     abut = np.zeros((H, W), bool)
     abut_v = np.zeros((H, W))
     wet_t0, _ = pf.water_window(runs_today, levels_today, j0, j1, i0, i1)
-    river_near = surface_math.circle_extreme(wet_t0.astype(np.float64), sc.CENSUS_WIDTH + 1, True) > 0   # under the deck the river keeps its room
+    river_near = surface_math.circle_extreme(wet_t0.astype(np.float64), blade_census.CENSUS_WIDTH + 1, True) > 0   # under the deck the river keeps its room
 
     for rec in C.corridor_records:
         a, b = rec["a"], rec["b"]
@@ -1449,7 +1448,7 @@ def water_step(ctx):
     keep_off_dry = (surface_math.circle_extreme(dry_cores.astype(np.float64), pf.DRY_CORE_BERTH, True) > 0) | abut
     # ... but a room of water under the deck stays water beside the abutments (under_bridge_smoke: the Nen-i-Sul dry at its level):
     # only the rooms' own cores keep a water room's stand dry near them
-    keep_off_rooms = surface_math.circle_extreme(rooms_cores.astype(np.float64), sc.CENSUS_WIDTH + 1, True) > 0
+    keep_off_rooms = surface_math.circle_extreme(rooms_cores.astype(np.float64), blade_census.CENSUS_WIDTH + 1, True) > 0
     ctx.carve_keep_off = (keep_off_dry, keep_off_rooms); C.canyon_halves = canyon_planes.bed_halves(getattr(ctx.pc, "canyons", None))     # (the stand-area cores and their berths; the water rooms' own cores' berth) for carve_and_fill(); the canyon members' beds: their rivers as wide
     h, wet_new, lev_new, water_info = pf.carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_bridge, C, descs, today_land,
                                                      fine_today, runs_today, levels_today, box, ctx.carve_keep_off, ctx.pc.waded, abrupt_face.wall_points(ctx.canyon_part, ctx.canyon_held))  # (the canyons' walls: never cut, FEAT.227)
@@ -1537,7 +1536,7 @@ def report_step(ctx):
                                  "probe": [int(v) for v in np.stack([pj + org_[0], pi + org_[1]], 1).ravel()],
                                  "inner": [int(v) for v in np.stack([ij + org_[0], ii_ + org_[1]], 1).ravel()]})
     if lf_recs:
-        from bake import land_features
+        from bake.planes import land_features
         sf_rep["land_shapes"] = land_features.measure(lf_recs, h_style)
     sf_rep["catalogue_walls"] = dict(collections.Counter(("met" if r_ not in sf_rep["unmet"] else "unmet") if "skipped" not in r_ else "skipped"
                                                          for r_ in side_recs if str(r_.get("source", "")).startswith("catalogue")))

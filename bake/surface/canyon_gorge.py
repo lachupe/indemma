@@ -6,7 +6,7 @@ spans no canyon member is a canyon body of its own (tools/land_trench.py gorges(
 Its axis runs across the span through the deck's middle, each way as far as its words say (gorge_ends()), never into another room
 (gorge_clear()); its bed lies its depth under the deck (the words, else GORGE_DEPTH; a river's RIVER_GORGE_DEPTH), or at the floor of a
 room under the deck. The surface lays the bed (bed_area(): the water stage's river runs on it, water_bake.gorge_rivers()), the planes
-draw its walls and hold them (bake/canyon_planes.py), the deck spans it (its plate no dam over the bed).
+draw its walls and hold them (bake/planes/canyon_planes.py), the deck spans it (its plate no dam over the bed).
 
     gorge_words(name, desc, exits) -> None | {"river", "depth", "depth_by", "reach", "along"}    # the compiler's (land_trench)
     place(C, b, record) -> None | gorge     # the surface's: the body's place on the land (None where water lies beside the deck)

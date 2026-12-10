@@ -1,5 +1,5 @@
 """No cut through a floor (B7 of the cave/wall/ground blocks, 2026-11-29): after the last pass that writes the land (the join: the
-steps, massifs, word cliffs, falls cut again, the mouths) and before the faces are tagged (bake/face_kinds.py), no cut edge of cuts.bin
+steps, massifs, word cliffs, falls cut again, the mouths) and before the faces are tagged (bake/planes/face_kinds.py), no cut edge of cuts.bin
 stays between two points of one room's stand area (its core, heights.json). A cut is a cliff's edge; inside a floor it is a crack in
 where people stand (16428: nine cut edges along its core's west rim, the land continuous across them, a face line that wobbled a point
 into the floor). One rule after every cut writer, as straight_faces.wander_off() is one rule after every face writer.

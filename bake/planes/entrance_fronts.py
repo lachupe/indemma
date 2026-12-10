@@ -3,7 +3,7 @@
 Until now the game chose the model of a portal way itself (EntranceModels.chosen(): a hand's `model`, else the piece of the way's
 `entrance_model` look picked by a hash of the space's stored number over the installed pieces of that look) and seated it with its own
 rule (ModelFooting.at_side / seat / knob_on_land). The edge bake now picks the piece once (DoorLook.pick_piece(), the portal's `entrance_piece`, FIX.797
-step 3d) and this module reads it (piece_of_way()) and seats it with the one seat code of the building fronts (bake/building_fronts.py): a row of mouth_seats.json
+step 3d) and this module reads it (piece_of_way()) and seats it with the one seat code of the building fronts (bake/planes/building_fronts.py): a row of mouth_seats.json
 `buildings` with `entrance` (the piece), its width and depth from the model's own bounds (imported_pieces.json width/depth/height) fitted
 into the box its kind stands in (BOXES), no taller than the piece's `entrance.tallest`. A way whose place the game draws with a hand's
 `model` (the edge portal's `model`) keeps exactly the game's drawing (its hand's file; no row of ours, no piece). A way no seat holds gets
@@ -85,7 +85,7 @@ def fit_of(piece, kind, recs=None, levels=1, box=None):
 def near_fit(piece, kind, front, recs=None, plates=None, folk_word=""):
     """(width, depth, tall) units a house, hut or chapel piece is drawn at near its front (building_size.near_of(): 0.8 of its plot, its
     storeys and its folk's door; FIX.797 slice 2), None for any other piece or one the catalogue does not size (fit_of() keeps its box). Pure."""
-    from bake import building_size
+    from bake.planes import building_size
     if kind not in ("house", "hut", "chapel"):
         return None
     rec = (records() if recs is None else recs).get(piece) or {}
@@ -179,7 +179,7 @@ def extra_fronts(edges, taken, recs=None, root=ROOT, storeys=None, plates=None, 
     """The ways drawn as a model that building_fronts.fronts_of() leaves to the game: [{key, room, side, dir, piece, look, size, hand?, only}]
     one per (room, side) not in `taken` (those fronts and the cave mouths' ways), for the edge portals with an `entrance_model` look that has an
     installed piece, its box fitted to the piece's own bounds. Ways with a hand's `model` are none. `only`: no tower or house pick of the reading."""
-    from bake import building_fronts as bf
+    from bake.planes import building_fronts as bf
     letters = vocab.letters(4)
     out = []
     for room, name, p in ways_of(edges):

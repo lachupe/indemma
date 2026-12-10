@@ -2,7 +2,7 @@
 2 white towers model. It just never fits, never, nowhere. THIS IS NOT A TOWER. ITS JUST A GATE"). A contract that forbids the old way
 across the tree and the shipped data, its count held at 0 (tests/gate_not_towers_smoke.gd holds the game's side):
 
-- the bake's gate pick (bake/building_fronts.py GATE_LOOK, a city's gate and a place's front gate) names no tower;
+- the bake's gate pick (bake/planes/building_fronts.py GATE_LOOK, a city's gate and a place's front gate) names no tower;
 - no hand line (data/overlays/*.json, tools/place_by_hand/*.json) gives a place drawn as a gate (`icon: gate`) a tower's model;
 - the castle set's keep and wall between towers have no entrance look (data/props/imported_pieces.json and its kit file), and no code
   names them or an entrance look "castle"; PortalIcon keeps no towers for its gate (GATE_TOWER_HEIGHT)."""
@@ -58,7 +58,7 @@ def gates_with_models(node, where, found):
 
 class GateNotTowers(unittest.TestCase):
     def test_no_gate_is_drawn_with_towers(self):
-        from bake import building_fronts as bf
+        from bake.planes import building_fronts as bf
         table = pieces()
         towers = tower_paths(table)
         offences = []
@@ -101,7 +101,8 @@ class GateNotTowers(unittest.TestCase):
         nothing drawn, no gate at all, no model for the village"): a way whose piece is a gate of the land's course (DoorLook.PIECE_COURSE)
         never takes the city's gate model; its place stands as a hut set back past the side (COURSE_GAP), never inside the room, and its side
         keeps its course either side (beyond() None), which the miniature behind does not hold; the fort's gate piece is still a gate front."""
-        from bake import building_fronts as bf, side_miniature as sm
+        from bake import side_miniature as sm
+        from bake.planes import building_fronts as bf
 
         def edge(piece):
             return {"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "way_kind": "portal",

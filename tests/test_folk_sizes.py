@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import building_fronts as bf  # noqa: E402
+from bake.planes import building_fronts as bf  # noqa: E402
 from bake.inputs import folk  # noqa: E402
 from bake.cave_shell import rooms  # noqa: E402
 

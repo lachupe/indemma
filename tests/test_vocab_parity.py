@@ -123,7 +123,7 @@ class StepWords(unittest.TestCase):
         self.assertEqual(steps, sorted(steps, reverse=True))
 
     def test_planes_faces_table_is_the_file(self):
-        from bake import planes_faces as pf
+        from bake.planes import planes_faces as pf
         spec = raw("step_words")["planes_faces"]
         self.assertEqual([(rx.pattern, v) for rx, v in pf.STEP_WORDS], [(r["pattern"], r["far"]) for r in spec["rows"]])
         self.assertEqual(pf.STEP_DEFAULT, spec["far_default"])
@@ -146,7 +146,7 @@ class StepWords(unittest.TestCase):
         # a pattern of the file written out in a source: as a Python raw string, or as a GDScript string (backslashes doubled)
         spec = raw("step_words")
         patterns = [row["pattern"] for row in spec["elevation"]["rows"]] + [row["pattern"] for row in spec["planes_faces"]["rows"]]
-        for path in ("bake/land/story.py", "bake/planes_faces.py", "tools/updown_steps.py", "bake/ground/map_elevation.gd"):
+        for path in ("bake/land/story.py", "bake/planes/planes_faces.py", "tools/updown_steps.py", "bake/ground/map_elevation.gd"):
             text = source(path)
             for pattern in patterns:
                 self.assertNotIn(pattern, text, path + " copies a step pattern")

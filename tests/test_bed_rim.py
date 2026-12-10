@@ -20,8 +20,8 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
 
-from bake import abrupt_face as af  # noqa: E402
-from bake import face_kinds as fk  # noqa: E402
+from bake.planes import abrupt_face as af  # noqa: E402
+from bake.planes import face_kinds as fk  # noqa: E402
 from bake.sockets import socket_fit as sf  # noqa: E402
 from bake.tools import verify  # noqa: E402
 from bake.shared.surface_recipe import CUT_GRADE, STEEP_CUT  # noqa: E402

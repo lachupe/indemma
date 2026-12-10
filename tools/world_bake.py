@@ -731,9 +731,10 @@ def write_stage(ctx):
 
 
 def planes_stage(ctx):
-    """The sites (bake/sites.py) and the planes-and-faces stage on the world written (--planes-faces)."""
+    """The sites (bake/planes/sites.py) and the planes-and-faces stage on the world written (--planes-faces)."""
     args, planes_dump, rooms, spaces, solve = ctx.args, ctx.planes_dump, ctx.rooms, ctx.spaces, ctx.solve
-    from bake import sites as site_step, play_zones
+    from bake import play_zones
+    from bake.planes import sites as site_step
     from bake.cave_shell import rooms as shell_rooms
     from bake.rooms import room_floors
     edges = shipped_edges(args)
@@ -755,7 +756,7 @@ def planes_stage(ctx):
             else:
                 report = planes_faces_stage.in_a_process(args, planes_dump, footprints, readings_path)
         # a tile that failed fails the bake (FIX.291: the 2026-10-25 trial's 13 tiles kept their old land and its verify passed over them)
-        from bake.planes_guard import failures
+        from bake.planes.planes_guard import failures
         message = failures(report)
         if message:
             log(message)

@@ -35,7 +35,8 @@ from bake.ways import way_records
 from bake.surface import desolation
 from bake.land import landform_field
 from bake.coarse_plan import coarse_bodies as cb
-from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
+from bake import side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
+from bake.planes import building_fronts as bf
 from bake.shared import call_cache, lexicon
 from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
 from bake import side_houses as sh, side_miniature
@@ -1196,7 +1197,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             by = by if family == before else "gate"                    # R7: the gate's own hedge or fence
             etype, state = door_leaf(e, etype, state, family, walled)
         if walled != "lay" and (bf.beyond(e, rid) or fc.between_drops(rid, side, drops)):      # or a platform's way between two drops (38005): nothing to run on to
-            flank, free = None, True        # a building drawn as a model stands beyond the side (bake/building_fronts.py): the side is its front, no wall
+            flank, free = None, True        # a building drawn as a model stands beyond the side (bake/planes/building_fronts.py): the side is its front, no wall
                                             # runs either side of its way (the Dunland camp's hide hut 12858, the user 2026-11-16: "cut off the village like twice")
         if said_wall:
             etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None

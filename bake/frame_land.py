@@ -48,7 +48,7 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  piles over the sea: where the sea mask holds its points (a front's, with no mask) the sea and its bed lie under its deck.
   bank           every body's shore is a bank, not a step (the sea's from lay_sea(), a river's or a lake's from make(), R4): the bed rises from BED under the level BANK points out to just under it at the shore,
                  and the open land past the shore falls to the level over BANK points (bank()), all under one sea sheet.
-  faces          a drop of FACE_DROP or more from a point to its neighbour gives the higher point the face's family (bake/face_kinds.py
+  faces          a drop of FACE_DROP or more from a point to its neighbour gives the higher point the face's family (bake/planes/face_kinds.py
                  edge_kind() of the two rooms the points hold or took their height from, with the water beside it)
 
 frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land.gd reads it, step C):
@@ -80,7 +80,7 @@ from collections import Counter, defaultdict
 import numpy as np
 
 from bake.shared import common
-from bake import face_kinds as fk
+from bake.planes import face_kinds as fk
 from bake.cave_shell.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
 from bake.shared import grid
 from bake.water.water_verdict import is_deck_room

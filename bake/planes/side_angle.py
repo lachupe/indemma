@@ -2,14 +2,14 @@
 
 The steepest the words or the side facts give; a word-rock or ledge drops off sheer (84) but the hand's gentle side climbs; a CLIMB exit
 60; a cut bank over water and a hill's side the earth cliff (planes_faces.ANGLE_EARTH, 78: letter C); stony land 75; elsewhere a steep
-natural slope (40). An abrupt face (a closed side between different land with an owner: bake/abrupt_face.py) is at least its owner's
+natural slope (40). An abrupt face (a closed side between different land with an owner: bake/planes/abrupt_face.py) is at least its owner's
 angle whatever gentler angle comes first, so it reads impassable by itself (the user's rule 1, 2026-11-12); a sheer word still wins
 (abrupt_face.angle()).
 
-    from bake import side_angle
+    from bake.planes import side_angle
     ang, why = side_angle.choose(ctx, hi, lo, letter_of, pr, bank, owner=None)
 """
-from bake import abrupt_face
+from bake.planes import abrupt_face
 
 STONY = ("mountains", "rock")
 
@@ -17,7 +17,7 @@ STONY = ("mountains", "rock")
 def choose(ctx, hi, lo, letter_of, pr, bank, owner=None):
     """(angle in degrees, why) of the face between `hi` and `lo` (room ids of the region `ctx`; `letter_of` {room: its side's letter},
     `pr` the pair's record, `bank` whether it is a cut bank over water, `owner` the abrupt face's owner (abrupt_face.OWNERS) or None)."""
-    from bake import planes_faces as pf         # (here: planes_faces imports this module, a cycle at the top)
+    from bake.planes import planes_faces as pf         # (here: planes_faces imports this module, a cycle at the top)
     words, rooms, klass, prim_rooms = ctx.words, ctx.rooms, ctx.klass, ctx.prim_rooms
     ang, src = None, None
     for i in (hi, lo):

@@ -66,7 +66,7 @@ class Regions(unittest.TestCase):
         self.assertTrue(all("Caradhras" in row["note"] and "Undo" in row["note"] for row in red))
 
     def test_face_kinds_reads_here(self):
-        source = open(os.path.join(os.path.dirname(__file__), "..", "bake", "face_kinds.py")).read()
+        source = open(os.path.join(os.path.dirname(__file__), "..", "bake", "planes", "face_kinds.py")).read()
         self.assertIn("region_of_areas()", source)
         self.assertNotIn("regions.json", source.split("def load_rooms")[1].split("def ")[0])
 

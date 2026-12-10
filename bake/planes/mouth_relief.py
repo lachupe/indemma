@@ -1,5 +1,5 @@
 """Whether a cave mouth's raise would stand alone on flat land (FIX.548; the user on 118877 E, 2026-11-17: "And its still too massive";
-the coordinator: 13045 S's boxy mound alone on a plain), beside bake/mouth_land.py, which asks it in lay() before it raises anything.
+the coordinator: 13045 S's boxy mound alone on a plain), beside bake/planes/mouth_land.py, which asks it in lay() before it raises anything.
 
 One definition (tools/entrance_report.py --census reads it too): the land past the side round the mouth (FLAT_REACH units out and along)
 stands under FLAT_LAND over the door's floor (its median and its 75th percentile). There a raising mouth raises no mound: it is `unlaid`
@@ -94,7 +94,7 @@ def alone_on_flat(m, plate, over, out, along, rise=None):
 
 def alone_at(m, plate, land, win, box, rise=None):
     """alone_on_flat() of the mouth `m` on the window `win` of the land (`land`: that window of the fine grid), as lay_all() asks it."""
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     from bake.shared.grid import east_cells, north_cells
     j0, j1, i0, i1 = win
     jj, ii = np.mgrid[j0:j1, i0:i1]
@@ -105,7 +105,7 @@ def alone_at(m, plate, land, win, box, rise=None):
 def low_for_bare(over, out, along, mine=None):
     """Whether the land at a mouth is too low to hold a bare opening (FIX.548, 118877 E: the square liner proud on flat ground; Fable,
     2026-12-02): no relief_behind() in the band the mouth faces, outside `mine` (a laid mouth's own footprint and raise: the census). Its
-    measure is FLAT_LAND's 75th percentile (3.0), over the bare opening's top (bake/mouth_sunk.py TOP, 2.7): where the land behind never
+    measure is FLAT_LAND's 75th percentile (3.0), over the bare opening's top (bake/planes/mouth_sunk.py TOP, 2.7): where the land behind never
     reaches it, the opening's mound stands on its own, a frame set into nothing. A hillside way there takes the knoll (lay_all()); the
     census counts the others (tools/entrance_report.py). Pure."""
     return not relief_behind(over, out, along, mine)
@@ -113,7 +113,7 @@ def low_for_bare(over, out, along, mine=None):
 
 def low_at(m, plate, land, win, box):
     """low_for_bare() of the mouth `m` on the window `win` of the land (`land`: that window of the fine grid, before it is laid)."""
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     from bake.shared.grid import east_cells, north_cells
     j0, j1, i0, i1 = win
     jj, ii = np.mgrid[j0:j1, i0:i1]
@@ -126,7 +126,7 @@ def hill_first(m, plate, land, win, box):
     way the reading sets into a hill (hillside()) on land too low for a bare opening (low_at()); never shut, a hand's site, a water room's
     or a crawl opening (no bare opening is tried for those: lay_all() asks alone_on_flat() after the lay). Such a way is laid into the
     knoll with HILLS_ON_FLAT, else it is `unlaid` ALONE, the small closed rock: never a bare liner standing proud on low land."""
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     if m.get("shut") or m.get("hand") or m.get("crawl") or plate.get("water") is not None:
         return False
     return bool(m.get("value") in ml.RAISING and hillside(m) and low_at(m, plate, land, win, box))
@@ -143,7 +143,7 @@ def hillside(m):
 
 def as_laid(mouths, doc):
     """The mouths (mouths_of()) as mouth_seats.json `doc` laid them: a way laid into a small hill (`hill`) as the hump it is, for the
-    checks (bake/mouth_faults.py, mouth_rims(): its pocket earth, its E21 range rim_most("hump"))."""
+    checks (bake/planes/mouth_faults.py, mouth_rims(): its pocket earth, its E21 range rim_most("hump"))."""
     from bake.shared import vocab
     names, hill = vocab.names(4), set(doc.get("hill") or ())
     return [dict(m, value="hump") if "%s:%s" % (m["room"], names[m["side"]]) in hill else m for m in mouths]
@@ -158,9 +158,9 @@ def first_frame(m, band=False, rows=None):
     """The frame a raise is capped for, chosen before the land is laid (FIX.548, the coordinator 2026-11-17: "no stamp or raise stands
     higher than the laid frame's top plus its crag"): mouth_frames.pick() of the mouth's kind and style at its nominal face (a band lip's,
     the stamp's), a model or the bare opening (model None; None for a crawl opening, a bank or none): {model, top (its top over the sill), half
-    (half_of()), box (a model's: bake/mouth_setin.py frame_box(), the seat choice's set-in read)}; frames_of() takes it where it fits the land laid (pick()'s `first`)."""
-    from bake import mouth_frames as mf
-    from bake import mouth_land as ml
+    (half_of()), box (a model's: bake/planes/mouth_setin.py frame_box(), the seat choice's set-in read)}; frames_of() takes it where it fits the land laid (pick()'s `first`)."""
+    from bake.planes import mouth_frames as mf
+    from bake.planes import mouth_land as ml
     value = m.get("value", "")
     if m.get("hill"):
         return hill_frame(m, rows)
@@ -174,7 +174,7 @@ def first_frame(m, band=False, rows=None):
     row = next((r for r in rows if r["id"] == (got or {}).get("model")), None)
     if row is None:
         return None
-    from bake.mouth_setin import frame_box
+    from bake.planes.mouth_setin import frame_box
     o, b, s = row["opening"], row["bounds"], got["scale"]
     return {"model": got["model"], "top": round(s[1] * (float(b["y"][1]) - float(o["sill"])), 2), "half": mf.half_of(got, rows),
             "box": frame_box(row, s)}
@@ -185,8 +185,8 @@ def capped_for(fitted, value, band):
     stands the frame's top and UNDER_LAND high (the frame stands under the land round it), never higher than its own height, its crag
     over that, and nothing it raises over the frame's top and its crag (`cap`, units over the floor; the user on 118877 E: "still too
     massive"). A band lip keeps its height (no lip raise: E21 unchanged), capped the same."""
-    from bake import mouth_frames as mf
-    from bake import mouth_land as ml
+    from bake.planes import mouth_frames as mf
+    from bake.planes import mouth_land as ml
     if not fitted or fitted.get("hill"):
         return 1.0, None
     crag = ml.BAND_CRAG if band else ml.CRAG[value]
@@ -199,8 +199,8 @@ def hill_frame(m, rows=None):
     smallest of the knoll's models (a crawl opening's where the way is one; never the wide mouth) that fits under the knoll's face, as
     first_frame()'s row, which frames_of() takes where it fits. The knoll itself is not capped to it (capped_for(): a capped knoll's top
     clips to its pocket's walls, a level top: a box, not a hill)."""
-    from bake import mouth_frames as mf
-    from bake import mouth_land as ml
+    from bake.planes import mouth_frames as mf
+    from bake.planes import mouth_land as ml
     rows = mf.table() if rows is None else rows
     crawl = bool(m.get("crawl"))
     kind = mf.CRAWL_KIND if crawl else "hump"

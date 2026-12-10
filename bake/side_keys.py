@@ -261,30 +261,34 @@ def isolated(fn):
     depths it set {model: depth}, the model sizes it asked for {"boxes", "sizes"}, cached or not). The process's LOOKS and PROPS are left as
     they were (register() and renumber_looks() put a value's in, in key order): so the bytes of a key's piece do not depend on which keys the
     same process laid before it, and a pool's worker (bake/shared/piece_runner.py) gives the bytes one process gives."""
-    from bake import side_kits as sk, side_small as sm
+    from bake import side_kits as sk
+    from bake.planes import building_size as bs
     saved, props, outer = list(sk.LOOKS), sk.PROPS, sk.READ
     sk.LOOKS[:] = []
     sk.PROPS, sk.READ = _Written(props), set()
+    bs.READ = sk.READ
     try:
         value = fn()
         looks, written, read = list(sk.LOOKS), sk.PROPS, sk.READ
     finally:
         sk.LOOKS[:] = saved
         sk.PROPS, sk.READ = props, outer
+        bs.READ = outer
     if outer is not None:
         outer |= read
     added = {f: written[f] for f in sorted(written.written)}
     models = {"boxes": {f: sk._BOXES[f] for kind, f in sorted(read) if kind == "box" and f in sk._BOXES},
-              "sizes": {f: sm._BOUNDS[f] for kind, f in sorted(read) if kind == "size" and f in sm._BOUNDS}}
+              "sizes": {f: bs.BOUNDS[f] for kind, f in sorted(read) if kind == "size" and f in bs.BOUNDS}}
     return value, looks, added, models
 
 
 def register(props, models):
     """A laid-alone value's prop depths and model sizes into this process (side_kits.PROPS, the caches finish() puts)."""
-    from bake import side_kits as sk, side_small as sm
+    from bake import side_kits as sk
+    from bake.planes import building_size as bs
     sk.PROPS.update(props)
     sk._BOXES.update(models.get("boxes") or {})
-    sm._BOUNDS.update(models.get("sizes") or {})
+    bs.BOUNDS.update(models.get("sizes") or {})
 
 
 # ----------------------------------------------------------------------------------------------------------------------------- the memo
@@ -362,7 +366,7 @@ class Memo:
     @staticmethod
     def _compute(sp, c, key, given=()):
         """candidates(c, key, given) laid alone (isolated()): its output pickled as it returned, its look list, the prop depths it set and the
-        model sizes it read (side_kits.PROPS, side_kits.box(), side_small.model_size()): the same bytes in any process, after any other key."""
+        model sizes it read (side_kits.PROPS, side_kits.box(), building_size.model_size()): the same bytes in any process, after any other key."""
         return pack(pickle.dumps(isolated(lambda: sp.candidates(c, key, given)), protocol=PICKLE))
 
     @staticmethod
@@ -485,15 +489,16 @@ class Memo:
 
     # ........................................................................................................ model sizes
     def models_changed(self):
-        """Whether a model file an earlier run read has another size now (side_kits.box(), side_small.model_size(); the sizes as pieces
+        """Whether a model file an earlier run read has another size now (side_kits.box(), building_size.model_size(); the sizes as pieces
         of kind side_models:size, one a file): then every key, frame land and storey is computed again (who read which model is not kept).
         A file first read by this run is no change: it is put at finish()."""
         if self._models is None:
-            from bake import side_kits as sk, side_small as sm
+            from bake import side_kits as sk
+            from bake.planes import building_size as bs
             changed = []
             for name, data in sorted(self.store_rows(K_MODELS).items()):
                 kind, _, f = name.partition(":")
-                now = sk.box(f) if kind == "box" else sm.model_size(f)
+                now = sk.box(f) if kind == "box" else bs.model_size(f)
                 if pack(canon(now)) != data:
                     changed.append(f)
             self._models = changed
@@ -505,12 +510,13 @@ class Memo:
 
     def finish(self):
         """Puts the size of every model file this process read (step side_models, one piece a file): what models_changed() compares next run."""
-        from bake import side_kits as sk, side_small as sm
+        from bake import side_kits as sk
+        from bake.planes import building_size as bs
         d = Dirty(MODELS, [], store=self.store)
         try:
             for f, v in sorted(sk._BOXES.items()):
                 d.put(K_MODELS, "box:" + f, pack(canon(v)))
-            for f, v in sorted(sm._BOUNDS.items()):
+            for f, v in sorted(bs.BOUNDS.items()):
                 d.put(K_MODELS, "size:" + f, pack(canon(v)))
             d.done()
         finally:

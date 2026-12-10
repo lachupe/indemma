@@ -1,4 +1,4 @@
-"""Rasters of a cave mouth's window (beside bake/mouth_land.py, which re-exports these): the rock texels the laid land gives (rock.bin)
+"""Rasters of a cave mouth's window (beside bake/planes/mouth_land.py, which re-exports these): the rock texels the laid land gives (rock.bin)
 and the points of the corridors' walks (corridors.bin). Pure."""
 from __future__ import annotations
 
@@ -35,12 +35,12 @@ def rock_texels(fine, rock, win):
 
 def off_line(land, before, out, along, seat, free, half):
     """`land` (a mouth's window as laid over `before`) with no face on the side's cell line a cell's side long: the side is a cell line
-    (out 0), and a face there (a crease: bake/straight_faces.py's SHEER and KINK, between the points either side of the line) of RUN_FAIL
+    (out 0), and a face there (a crease: bake/planes/face_crease.py's SHEER and KINK, between the points either side of the line) of RUN_FAIL
     points is the straight cliff the user's rule forbids (the release verify of m1118f: 12 lips of framed band mouths at seat 0, a frame
     a cell wide, their pocket no longer a notch in the face; one joined to the land's own creases at its ends). While a run on the line
     holds RUN_FAIL points, its point farthest from the seat's middle that the mouth moved (`free`, `half` or more from it: never the
     opening and its rims) is set halfway between the points before and behind it: a slope over two steps, the run broken. Pure."""
-    from bake.straight_faces import KINK, RUN_FAIL, SHEER
+    from bake.planes.face_crease import KINK, RUN_FAIL, SHEER
     land = np.asarray(land, np.float64).copy()
     was = np.asarray(before, np.float64)
     axis = 0 if out.shape[0] > 1 and abs(float(out[1, 0] - out[0, 0])) > 1e-6 else 1

@@ -1,8 +1,8 @@
-"""bake/mouth_land.py (FEAT.224 step C): the land at a cave mouth, on made-up land.
+"""bake/planes/mouth_land.py (FEAT.224 step C): the land at a cave mouth, on made-up land.
 
 A flat room (floor 15) with a raising mouth on each side in turn: the land beyond the side reaches the rule's height (RISE over the floor
 in the middle of the cell beyond, the front at the room's edge at the floor), water and walks kept, another room's stand area held, the foot
-line wanders, rock cuts and a hump does not; the mouths' rule (bake/mouth_faults.py) agrees. On a slope already over the floor at the side,
+line wanders, rock cuts and a hump does not; the mouths' rule (bake/planes/mouth_faults.py) agrees. On a slope already over the floor at the side,
 the terrace cuts a notch to the floor before the face (irregular, only inside it, never under a way or another room's floor). A bank mouth
 (a water room's shore rising before it) gets the same terrace at the water's level, its seat at the shore. Where the cell beyond holds
 another room (E12) the mouth is a lip on the side line, never on that room's land, and its footprint holds that closed side in the side bake.
@@ -17,14 +17,14 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import abrupt_face as af  # noqa: E402
-from bake import mouth_body  # noqa: E402
-from bake import mouth_frames  # noqa: E402
-from bake import mouth_land as ml  # noqa: E402
+from bake.planes import abrupt_face as af  # noqa: E402
+from bake.planes import mouth_body  # noqa: E402
+from bake.planes import mouth_frames  # noqa: E402
+from bake.planes import mouth_land as ml  # noqa: E402
 from bake.shared import vocab  # noqa: E402
 from bake.shared.grid import FINE, east_cells, north_cells  # noqa: E402
-from bake.mouth_choice import HAND_DEEPEST  # noqa: E402
-from bake.mouth_faults import mouth_faults  # noqa: E402
+from bake.planes.mouth_choice import HAND_DEEPEST  # noqa: E402
+from bake.planes.mouth_faults import mouth_faults  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
 PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
@@ -1058,7 +1058,7 @@ class HillBehindThePlate(unittest.TestCase):
 
     def test_the_hill_behind_the_plate_is_whole(self):
         from bake.shared import land_codecs as lc
-        from bake import mouth_sunk as ms
+        from bake.planes import mouth_sunk as ms
         for name, extra, land_at, top, half in self.kinds():
             m = dict({"key": "1:n|2:x", "room": "100", "side": "n"}, **extra)
             win = ml.window_of(PLATE, "n", BOX)
@@ -1088,7 +1088,7 @@ class HillBehindThePlate(unittest.TestCase):
 
 
 class Graded(unittest.TestCase):
-    """bake/mouth_choice.py (the user, 2026-11-16: "Keep the rules, add the graded choice for E21"): among the seats that keep E21, the
+    """bake/planes/mouth_choice.py (the user, 2026-11-16: "Keep the rules, add the graded choice for E21"): among the seats that keep E21, the
     first well inside rim_most() is laid at once, a near-limit one only where none is, then a hand's shallower seats, then unlaid. The
     rim steps each seat would make are set here by seat (mouth_rim() stood in for), the rest is lay() on flat land."""
 
@@ -1133,7 +1133,7 @@ class Graded(unittest.TestCase):
         self.assertEqual(none.get("unlaid"), ml.UNLAID["tear"], none)
 
     def test_rim_margin_reads_the_share_left(self):
-        from bake import mouth_choice
+        from bake.planes import mouth_choice
         self.assertAlmostEqual(mouth_choice.rim_margin(0.0, 0.0, 5.0, 10.0), 1.0)
         self.assertAlmostEqual(mouth_choice.rim_margin(4.0, 1.0, 5.0, 10.0), 0.2)
         self.assertLess(mouth_choice.rim_margin(5.0, 9.9, 5.0, 10.0), ml.RIM_EASE)
@@ -1472,7 +1472,7 @@ class Body(unittest.TestCase):
         land, filled, left = ml.close_hollows(before, after, np.ones(before.shape, bool), drain)
         self.assertTrue(filled.any())
         self.assertEqual(left, 0.0)
-        from bake.mouth_body import HOLLOW_KEEP, spill
+        from bake.planes.mouth_body import HOLLOW_KEEP, spill
         self.assertLessEqual(float((spill(land, drain) - land).max()), HOLLOW_KEEP + 1e-9)
         _land, filled, left = ml.close_hollows(before, after, np.zeros(before.shape, bool), drain)
         self.assertFalse(filled.any())

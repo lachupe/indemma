@@ -1,4 +1,4 @@
-"""The bare opening of an ordinary cave mouth, beside bake/mouth_land.py, which lays it first for an ordinary mouth (lay()). The file's name
+"""The bare opening of an ordinary cave mouth, beside bake/planes/mouth_land.py, which lays it first for an ordinary mouth (lay()). The file's name
 is from the sunk opening it replaced (the user, 2026-11-17); B3 of the cave/wall/ground blocks (docs/tasks/blocks/BLOCKS.md): the seat fits the
 place, not the place the model, so nothing sinks any more: the opening's sill is the room's own floor at that side.
 
@@ -31,7 +31,7 @@ WET = "water within reach of the opening"
 def grand(look):
     """Whether a way's reading makes its mouth grand (today's framed mouth): its own words say great, wide, a gate, a hall or an arch
     (the lexicon's `mouth_words` "grand"), or its style is dwarven or worked (mouth_frames.style(): the dwarves' and the carved doors)."""
-    from bake import mouth_frames
+    from bake.planes import mouth_frames
     look = look or {}
     words = str(look.get("words", "")).replace("_", " ")
     return bool(lexicon.mouth_word("grand").search(words)) or bool(mouth_frames.style(look))
@@ -57,7 +57,7 @@ def sill_of(seat):
     """(units past the side where the floor row begins, where it ends): one grid step (STEP) before the pocket's back line, so it holds
     exactly one row of points whatever the seat, and ends at the back line, mouth_land.POCKET_DEPTH behind the seat (just behind the plate:
     the hill behind the plate whole, MAPEDIT.887: "behind the entrance plate, there is still like a huge dip in the cliff")."""
-    from bake.mouth_land import POCKET_DEPTH
+    from bake.planes.mouth_land import POCKET_DEPTH
     end = _s(seat) + POCKET_DEPTH
     return end - STEP, end
 
@@ -75,7 +75,7 @@ def cuts(out, along, seat, wall):
     POCKET_HALF across) widened to the opening's WIDTH: its flanks and its back line (sill_of(): just behind the plate) are cut faces over
     the whole width of the plate, no ramp of the grid open behind it beside the pocket's middle. Nothing is dug or raised here: the opening's
     floor is the room's, the land over it is the mound's (mouth_land.mound_lift())."""
-    from bake.mouth_land import EDGE, POCKET_RIM
+    from bake.planes.mouth_land import EDGE, POCKET_RIM
     a, (lo, end) = _a(along, seat), sill_of(seat)
     back = out - end + EDGE                                               # across the opening linear to its back line (the cut's crossing)
     own = np.where(a < HALF, np.where(out < lo, back, np.maximum(a - HALF + EDGE, back)), np.minimum(EDGE + out - lo, np.maximum(a - HALF + EDGE, back)))
@@ -85,7 +85,7 @@ def cuts(out, along, seat, wall):
 def wet_near(plate, water, out, along, run):
     """Whether the mouth's room is water or water (`water`: bool on the window, None for none) lies within REACH of where its opening
     may stand (along its side, from mouth_land.MOUTH_IN inside the room to REACH past its pocket's deepest seat)."""
-    from bake.mouth_land import FOOT_MID, MOUTH_IN, POCKET_DEPTH
+    from bake.planes.mouth_land import FOOT_MID, MOUTH_IN, POCKET_DEPTH
     if plate.get("water") is not None:
         return True
     if water is None:
@@ -99,8 +99,8 @@ def fault(out, along, over, seat, before=None):
     """Why the bare opening at `seat` does not hold on `over` (the land minus the door's floor), None where it does: the land before it at
     the floor (mouth_land.LIP; a dip, more than OPEN_LOW under it, refused), its floor row on the floor (LIP), its walls (beside its floor
     row and the row behind it) TOP over the floor; `before`: the land as it stood (the bake's check): none beside its trough (REACH) under
-    the floor. The bake's own check (mouth_land lay_once()) and --verify's (bake/mouth_faults.py). Pure."""
-    from bake.mouth_land import LIP, MOUTH_IN, OPEN_LOW, TOLERANCE
+    the floor. The bake's own check (mouth_land lay_once()) and --verify's (bake/planes/mouth_faults.py). Pure."""
+    from bake.planes.mouth_land import LIP, MOUTH_IN, OPEN_LOW, TOLERANCE
     a = _a(along, seat)
     lo, end = sill_of(seat)
     front = (a < HALF) & (out >= -MOUTH_IN) & (out < lo)

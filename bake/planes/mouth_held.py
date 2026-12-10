@@ -1,4 +1,4 @@
-"""The cave mouths' laid land read back and held (FEAT.224; split from bake/mouth_land.py, which re-exports every name): each laid
+"""The cave mouths' laid land read back and held (FEAT.224; split from bake/planes/mouth_land.py, which re-exports every name): each laid
 mouth's footprint as mouth_seats.json `laid` gives it (laid_of(), laid_mask()), with the points at its rim (ring(), E21 rule 1), and the
 guard that puts it back after every later land pass (Held)."""
 from __future__ import annotations
@@ -10,7 +10,7 @@ import numpy as np
 
 
 def _ml():
-    from bake import mouth_land     # (lazy: mouth_land re-exports this module's names at its end)
+    from bake.planes import mouth_land     # (lazy: mouth_land re-exports this module's names at its end)
     return mouth_land
 
 

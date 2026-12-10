@@ -75,9 +75,9 @@ def cave_of(folk, doc=None):
 # The chain, first word wins (the Coordinator's call, 2026-12-03; the room's own words before its place's): the hand's `culture` for the
 # room (layout_hand.json, a room's or its materials') > the room's own reading (readings_materials.json, readings.json) > its place's
 # site as the hand set it (instances_hand.json, over its space's rooms as found.json and layout_hand.json list them, stage 2) > as the site reading set it
-# (readings_instances.json: a row taken as bake/sites.py takes it, its culture over the rooms of its BUILT sites; the smallest place first
+# (readings_instances.json: a row taken as bake/planes/sites.py takes it, its culture over the rooms of its BUILT sites; the smallest place first
 # where places nest) > place_culture's spread (place_culture.json) > the room's area's people, else its region's (regions.json) > "".
-# The site rule's level (bake/sites.py's rule pass, which gathers its spaces from the edge table) is gone (Fable: "people must not depend on
+# The site rule's level (bake/planes/sites.py's rule pass, which gathers its spaces from the edge table) is gone (Fable: "people must not depend on
 # it"). "natural" (a lair, a cave nobody built) ends the chain at "". ADR 0126: a hobbit's room outside the Shire is drawn as Men's unless
 # the hand says so, and a room of the Shire is the hobbits' (the user, 2026-11-01) unless the hand says so.
 

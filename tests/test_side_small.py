@@ -12,6 +12,7 @@ from bake import side_checks as chk
 from bake import side_compose as sc
 from bake import side_kits as sk
 from bake import side_small as sm
+from bake.planes import building_size
 from bake import side_water as sw
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
@@ -342,7 +343,7 @@ class ModelReach(unittest.TestCase):
         return chk.holds_cover(sm.model_spans(boxes, {"a": room, "dir_a": side, "key": room + ":" + side + "|"}, g), g.L)
 
     def test_a_round_house_in_the_middle_of_its_rooms_leaves_the_far_side_to_its_words(self):
-        sm._BOUNDS["res://round.glb"] = self.SIZE
+        building_size.BOUNDS["res://round.glb"] = self.SIZE
         rooms = {"hall": (0.0, 0.0, 1.0, 1.0), "store": (0.5, 1.0, 1.0, 2.0), "corral": (0.0, 1.0, 0.5, 2.0)}
         edges = [{"key": "hall:north|store:south", "a": "hall", "b": "store", "dir_a": "north", "dir_b": "south", "kind": "opening", "exit_a": True},
                  {"key": "corral:east|store:west", "a": "corral", "b": "store", "dir_a": "east", "dir_b": "west", "kind": "opening", "exit_a": True}]
@@ -362,7 +363,7 @@ class ModelReach(unittest.TestCase):
         self.assertTrue(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over))            # no footprint known: held as before
 
     def test_rooms_no_way_joins_are_two_buildings_each_under_its_own_model(self):
-        sm._BOUNDS["res://hut.glb"] = (8.0, 4.0, 8.0)        # a hut that fills its cell (scale 2.0: 16 units)
+        building_size.BOUNDS["res://hut.glb"] = (8.0, 4.0, 8.0)        # a hut that fills its cell (scale 2.0: 16 units)
         rooms = {"a": (0.0, 0.0, 1.0, 1.0), "b": (0.0, 1.0, 1.0, 2.0)}
         edges = [{"key": "a:north|b:south", "a": "a", "b": "b", "dir_a": "north", "dir_b": "south", "kind": "closed"}]
         boxes = sm.model_boxes(self.world(rooms, {"a": "res://hut.glb", "b": "res://hut.glb"}), {"a": "building", "b": "building"}, edges)
@@ -401,7 +402,7 @@ class UnderModel(unittest.TestCase):
         edges = [{"key": "r:south|o:north", "a": "r", "b": "o", "dir_a": "south", "kind": "drawn",
                   "portal": {"face": "a", "entrance_model": "guardpost", "space": "space:outpost"}},
                  {"key": "s:south|p:north", "a": "s", "b": "p", "dir_a": "south", "kind": "drawn",
-                  "portal": {"face": "a", "model": sm.MODEL_BUILT, "entrance_model": "cottage"}}]
+                  "portal": {"face": "a", "model": building_size.MODEL_BUILT, "entrance_model": "cottage"}}]
         over = sm.model_rooms({"scales": {"o": 0.4375, "p": 0.5}}, edges)
         self.assertEqual(over, {})
         for side in ("east", "south", "west"):

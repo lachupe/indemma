@@ -1,4 +1,4 @@
-"""The cave mouths and the bridges' decks (FEAT.224 E22; beside bake/mouth_land.py, which re-exports these): the deck over a mouth roofs
+"""The cave mouths and the bridges' decks (FEAT.224 E22; beside bake/planes/mouth_land.py, which re-exports these): the deck over a mouth roofs
 its land (deck_roof(), under_roof(), roofed()), and a bridge room's own deck is its mouth's threshold (own_deck()). Pure but deck_roof()'s
 read of the plates."""
 from __future__ import annotations
@@ -44,7 +44,7 @@ def own_deck(plate, roof, floor):
     if roof is None or plate.get("kind") != "bridge" or not np.isfinite(roof).any():
         return None
     from bake.water import bridges_under as bu
-    from bake.mouth_land import LIP
+    from bake.planes.mouth_land import LIP
     return np.isfinite(roof) & (np.abs(roof + bu.DECK_CLEAR - floor) <= LIP)
 
 
@@ -52,5 +52,5 @@ def roofed(land, roof, floor):
     """Bool: the points of `land` that meet a deck's underside (deck_roof(), within TOLERANCE) where that underside stands the opening's
     height (INSET_HEIGHT) or more over the door's `floor`: a wall there stands to the deck. A deck lower than that roofs no opening (the
     bake re-check: 112509 S, beside a bridge at its own floor, read its threshold as roofed)."""
-    from bake.mouth_land import INSET_HEIGHT, TOLERANCE
+    from bake.planes.mouth_land import INSET_HEIGHT, TOLERANCE
     return (land >= roof - TOLERANCE) & (roof >= floor + INSET_HEIGHT - TOLERANCE)

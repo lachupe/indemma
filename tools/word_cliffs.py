@@ -492,7 +492,7 @@ def apply(sides, world, say=print):
     if not sides:
         return {"sides": 0}
     path = report_path()
-    from bake import planes_faces as pf
+    from bake.planes import planes_faces as pf
     meta = world.load("world.json")
     fine = np.array(pf.sc.load_fine(world)).astype(np.float32)
     cspec = meta["surface"]["cuts"]

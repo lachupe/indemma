@@ -500,7 +500,7 @@ class TheSea(unittest.TestCase):
     def test_a_tile_keeps_the_sea_mark(self):
         """The tiles re-solve the water into reaches of their own; one holding a room of the sea's water at its level is the sea's
         (900, 901 by the Iron Bridge: reach 2364 at 0.0, murky beside the sea's water on the cell's line)."""
-        from bake import planes_faces as pf
+        from bake.planes import planes_faces as pf
         sea_was = {"900": 0.0, "901": 0.0}
         self.assertEqual(pf.sea_mark({"rooms": ["900", "904"], "level": 0.0}, sea_was), {"sea": True})
         self.assertEqual(pf.sea_mark({"rooms": ["900"], "level": 0.6}, sea_was), {}, "over the sea's level: a river")

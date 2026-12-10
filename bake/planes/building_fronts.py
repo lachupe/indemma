@@ -11,7 +11,7 @@ The class rule, decided here and only here (the game draws what it is given):
   (the edge's portal `hand_front`: HAND_KEYS) win over the kind's: its size (size_of()) and its offset along the side (along_of())
   (MAPEDIT.623, 2026-11-14: the user's smaller tower against the north side never showed, the front drawn at its kind's size at the
   side's middle);
-- no pedestal or spike: the land under the footprint is set to the room's floor by the terrace (bake/mouth_land.py terrace(), the general
+- no pedestal or spike: the land under the footprint is set to the room's floor by the terrace (bake/planes/mouth_land.py terrace(), the general
   cut and fill), cut where it stood higher, filled where lower but never filled more than FILL_MOST anywhere, and its rim never
   steps more than a cave mouth's (mouth_land.rim_most(), E21 rule 1: no cliff of its own, no pad rim over a gorge, no cut face
   behind); where the land beyond falls away more than that the footprint shrinks (SHRINK) till it holds;
@@ -46,11 +46,11 @@ The class rule, decided here and only here (the game draws what it is given):
   2026-11-26: a house the land cannot carry is not drawn rather than drawn in the water or the air);
 - no front's land lies on another portal's door threshold (lay_all(): the doors' whole thresholds are held for every front but the door's own);
 - a tower's model is picked here too, by the culture and state the reading gave its site (sites.json; TOWER_LOOK), as
-  bake/mouth_frames.py picks a cave's frame; none where no installed model fits (the game's look then); a gate's by its culture, the
+  bake/planes/mouth_frames.py picks a cave's frame; none where no installed model fits (the game's look then); a gate's by its culture, the
   city's gate pick (GATE_LOOK: a gate in a wall, never towers; FIX.522), where its way takes no look of its own.
 
 - the ways the game drew a Meshy model at by its own pick (the portal's `entrance_model` look) stand here too (B3 step 2b-2,
-  bake/entrance_fronts.py): the bake picks the look's piece by the game's rule, sizes it by its own bounds and seats it as any front; the
+  bake/planes/entrance_fronts.py): the bake picks the look's piece by the game's rule, sizes it by its own bounds and seats it as any front; the
   piece of every such way, seated here or not (a cave mouth's, a small room's), is in the file's `entrances`; the game picks nothing
   (EntranceModels.chosen() is deleted). A way with a hand's `model` is drawn by the game as it always was.
 
@@ -70,6 +70,7 @@ from bake.room_rules import model_pool
 from bake.inputs import folk
 from bake.shared import vocab
 from bake.shared.grid import STEP_MAX, east_cells, north_cells
+from bake.planes import building_size
 
 PIECES = ("tower", "dark_tower", "house", "hut", "chapel", "gate")     # the portal pieces that are a building (edges.json.gz portal `piece`)
 TOWERS = ("tower", "dark_tower")
@@ -248,7 +249,7 @@ def size_of(m):
     hand = m.get("hand") or {}
     if "width" in hand and "depth" in hand:
         return float(hand["width"]), float(hand["depth"])
-    if m.get("size"):         # a way the bake picked a model for by the model's own bounds (bake/entrance_fronts.py)
+    if m.get("size"):         # a way the bake picked a model for by the model's own bounds (bake/planes/entrance_fronts.py)
         return float(m["size"][0]), float(m["size"][1])
     piece = m["piece"]
     return SIZES[piece]
@@ -258,9 +259,9 @@ def hand_model_of(portal):
     """The model file a portal way (an edge row's `portal`) is given by its place or a hand, stood by the game at that way (PortalIcon.build()),
     "" for none: a course gate, a city's gate pick and side_small's built shape are no model of the way's own. A front with one stands it,
     never a door of another front's house (one_house(), ADR 0216: "We should never drop hand crafted models, unless hand-dropped"; FIX.707,
-    the stables model at Jasper's Tavern 11964 W stood nowhere, a `with` door of the tavern at 11969 E). Pure but for side_small's constant."""
+    the stables model at Jasper's Tavern 11964 W stood nowhere, a `with` door of the tavern at 11969 E). Pure."""
     model = str(portal.get("model") or "")
-    if not model or portal.get("piece") in (CITY, COURSE) or model == side_small_built():
+    if not model or portal.get("piece") in (CITY, COURSE) or model == building_size.MODEL_BUILT:
         return ""
     return model
 
@@ -292,14 +293,8 @@ def house_key(m, mains):
     return house_of(m["space"], m.get("model_file", ""), mains.get(m["space"], ""))
 
 
-def side_small_built():
-    """side_small.MODEL_BUILT (a portal `model` that keeps the icon's own shape), read late: side_small imports this module's readers."""
-    from bake import side_small
-    return side_small.MODEL_BUILT
-
-
 def model_fit(width, depth, size, tallest=math.inf):
-    """(width, depth) units of a model of `size` (x, y, z: side_small.model_size()) as the game draws it in a box `width` across and `depth`
+    """(width, depth) units of a model of `size` (x, y, z: building_size.model_size()) as the game draws it in a box `width` across and `depth`
     deep: scaled alike every way to the largest that fits the box and stands no taller than `tallest` (PortalIcon.place_model()), floored to
     the centimetre so the game's own fit of it is the same model at the same size. Pure."""
     sx, sy, sz = (max(float(v), 0.001) for v in size)
@@ -347,10 +342,10 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
     (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
     as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
     (smial_paths(): stood at its own size), and a model file that does not read keep their box. Pure but for reading the files
-    (`measure`: side_small.model_size)."""
-    from bake import side_small, building_size, entrance_fronts
+    (`measure`: building_size.model_size)."""
+    from bake.planes import entrance_fronts
     caps = hand_caps() if caps is None else caps
-    measure = side_small.model_size if measure is None else measure
+    measure = building_size.model_size if measure is None else measure
     smials = smial_paths() if smials is None else smials
     out = []
     for f in fronts:
@@ -390,7 +385,7 @@ def lean_of(m, plate, rooms_at, exits):
     course closes what the model leaves, FEAT.271 plot). `plate`: the room's land plate (mouth_land.middle()). Pure."""
     if m.get("piece") not in HOUSES or m.get("course"):
         return 0
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     cx, cy = ml.middle(plate)
     pw, ph = (plate.get("part") or [ml.CELL, ml.CELL])[:2]
     nx, ny = NORMAL[m["side"]]
@@ -450,7 +445,7 @@ def rim_of(set_into, face=0.0):
     outcrop's: mouth_land.rim_most()); a front set into a cliff (CLIFF_SET) may be cut into a rock face's height, and a door in the rock
     into the face its row's `face` says the land already stood over the floor within the terrace's reach (face_of(): not a cliff of its
     own, MAPEDIT.1142). The bake's and --verify's: one rule. Pure."""
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     up, down = ml.rim_most("outcrop")
     if set_into not in CLIFF_SET:
         return up, down
@@ -562,8 +557,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     window's held land the model box may stand on all the same (bool, or None): the thresholds of the other doors into its house (lay_all()),
     never moved. `houses`: house_faults.house_rects() and the boxes of the fronts laid before: no seat (at any spot, share or gap, inside too) puts
     the model's box over one (house_faults.clash(), the verify's `double`); the next spot is tried, else the front is unlaid."""
-    from bake import mouth_land as ml
-    from bake import house_faults
+    from bake.planes import mouth_land as ml
+    from bake.planes import house_faults
     j0, j1, i0, i1 = win
     jj, ii = np.mgrid[j0:j1, i0:i1]
     ex, ny = east_cells(box, ii), north_cells(box, jj)
@@ -812,7 +807,7 @@ def inside_strip(hd, out, along, floor, held, width, depth, run=np.inf, wet=None
     the line: fill at most FILL_MOST, the rim within mouth_land.rim_most("outcrop"). Anything `held` under the model's own box, or water,
     refuses it; in the POINT round it held land is left as it is. (None, None, "") where the floor is level there already. Pure."""
     back = BACK_IN if back is None else back
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     up_most, down_most = ml.rim_most("outcrop")
     # (to the line, or where the box stands a fine point short of it, to the points its back samples read: the line's own land is left)
     strip = (out >= -depth - back - POINT) & (out <= min(0.0, POINT - back)) & (np.abs(along) <= min(width / 2.0 + POINT, run))
@@ -926,7 +921,7 @@ def deck_plate(plate, decks, room):
     deck = (decks or {}).get(str(room))
     if deck is None:
         return plate
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     return dict(plate, f=float(plate["f"]) + float(deck) - ml.door_floor(plate))
 
 
@@ -950,8 +945,8 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     `classes_wet`: class_wet() of the world's classes.bin (None: none), the water the game reads under a model no wider than CLASS_WET_LARGEST;
     `decks`: water.json `decks`, the floor of a dock's or a pier's room (deck_plate()); `houses`: house_faults.house_rects() (the laid house pads, the miniatures' built plates);
     each front's laid box joins it, so no front is laid over another house or an earlier front (lay())."""
-    from bake import mouth_land as ml
-    from bake import house_faults
+    from bake.planes import mouth_land as ml
+    from bake.planes import house_faults
     houses = list(houses)
     rows = []
     names = vocab.names(4)
@@ -1070,7 +1065,7 @@ def step_of(plate, other):
     """The step (units, up from the other room's floor into the house: negative a step down) a second door of one house takes when the house
     stands at the front room's floor, `plate` the front room's, `other` the other door's room's; None where its room has no plate or the two
     floors lie more than STEP_MOST apart (the house is then not levelled over that door: its threshold is held). Pure."""
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     if not other or "c" not in other or "f" not in other:
         return None
     step = ml.door_floor(plate) - ml.door_floor(other)
@@ -1198,12 +1193,12 @@ def mark_on_water(fronts, texts=None):
 
 
 def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, say=print):
-    """The land stage's pass (bake/mouth_land.py apply(), after the cave mouths): every front on `fine` (in place), held off the mouths'
+    """The land stage's pass (bake/planes/mouth_land.py apply(), after the cave mouths): every front on `fine` (in place), held off the mouths'
     laid land, the other portals' door thresholds (`doors`, bake/edges/door_sites.py) and every point the verify's open-water check reads (bake/side_plan/open_sides.py
     checked_mask(): no pad raises land over a room's water along its open side or over the sea's apron past the rooms' ground), written into the
     SEATS file. Returns the rows."""
-    from bake import mouth_land as ml
-    from bake import entrance_fronts
+    from bake.planes import mouth_land as ml
+    from bake.planes import entrance_fronts
     people = folk.ids_of(world.load(folk.PEOPLE_FILE))    # this bake's (the people step's record, held and copied by world_bake.hold_people())
     by_key = {f["key"]: people_of_front(people, f) for f in fronts_of(edges)}
     culture = lambda key: by_key.get(key, "")      # noqa: E731  the building's people: the near rule's folk (FIX.797 slice 2, O1)
@@ -1252,7 +1247,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
                 held[win[0]:win[1], win[2]:win[3]] |= mask
     from bake.surface import desolation
     from bake.shared.world_io import read_raster
-    from bake import house_faults           # the other houses' ground: laid house pads and the miniatures' built plates (surface.json, edges.json.gz)
+    from bake.planes import house_faults           # the other houses' ground: laid house pads and the miniatures' built plates (surface.json, edges.json.gz)
     spec = world.load("world.json").get("classes")
     classes = read_raster(world, spec, depth=4) if spec and world.exists(spec["file"]) else None
     water = world.load("water.json") if world.exists("water.json") else {}

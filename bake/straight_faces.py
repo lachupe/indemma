@@ -35,12 +35,10 @@ PROJECT = os.path.dirname(HERE)
 
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
-from bake.shared.grid import FINE, STEP_MAX  # noqa: E402
+from bake.planes.face_crease import KINK, RUN_FAIL, SHEER  # noqa: E402
+from bake.shared.grid import FINE  # noqa: E402
 from bake.water.cell_classes import cell_classes  # noqa: E402
-SHEER = STEP_MAX            # units between two points (2 units apart): a face's step at the least (planes_faces.FACE_DROP, grid.STEP_MAX)
-KINK = 1.5                  # units the step stands over the steps across the lines beside it (massifs.CUT_LEAST: a cut)
 HALF = 4                    # points: a run of half a cell's side is listed
-RUN_FAIL = 8                # points: a run of a cell's whole side (16 units) on its line fails
 
 
 def creases(fine):

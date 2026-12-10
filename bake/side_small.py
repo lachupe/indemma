@@ -20,11 +20,11 @@ import numpy as np
 
 from bake.edges import edge_pieces
 from bake.shared import common
+from bake.planes.building_size import HOUSE_TALLEST, MODEL_BUILT, WALL_OUT, model_size
 from bake import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
 from bake.side_plan import side_stand as sstand
 
 FULL = 0.999                # a scale this near 1 is a full room's (coarse_bodies.FULL)
-MODEL_BUILT = "built"       # a portal `model` that keeps the icon's own shape (OverlaySchema.MODEL_BUILT): no model file stands over the room
 
 
 def scales_of(table):
@@ -71,62 +71,7 @@ def model_rooms(world, edges):
     return out
 
 
-from bake.inputs import folk as _folk  # noqa: E402
 from bake.shared.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: room units a cell)
-WALL_OUT = 0.9              # Smial.WALL_OUT: MapRoof grows each room's rectangle by it before it fits the model (build_turf_model())
-HOUSE_TALLEST = _folk.size_of("")["one_storey"]  # FolkSize.one_storey("") (data/folk_sizes.json, the default folk; SmialModel): no house model stands taller
-_BOUNDS = {}
-
-
-def model_size(path):
-    """(x, y, z) size of the model file `path` (res://...glb) through its nodes' transforms, as MapRoof.file_parts() reads it; None where unreadable."""
-    if sk.READ is not None:
-        sk.READ.add(("size", path))
-    if path in _BOUNDS:
-        return _BOUNDS[path]
-    import json
-    import os
-    import struct
-    from bake.shared.common import PROJECT
-    out = None
-    try:
-        with open(os.path.join(PROJECT, str(path).replace("res://", "")), "rb") as handle:
-            data = handle.read()
-        doc = json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])
-        lo, hi = np.full(3, 1e9), np.full(3, -1e9)
-        stack = [(i, np.eye(4)) for i in doc["scenes"][doc.get("scene", 0)]["nodes"]]
-        while stack:
-            i, parent = stack.pop()
-            n = doc["nodes"][i]
-            m = parent @ node_matrix(n)
-            for prim in doc["meshes"][n["mesh"]]["primitives"] if "mesh" in n else ():
-                acc = doc["accessors"][prim["attributes"]["POSITION"]]
-                for c in np.array(np.meshgrid(*zip(acc["min"], acc["max"]))).T.reshape(-1, 3):
-                    q = m @ np.append(c, 1.0)
-                    lo, hi = np.minimum(lo, q[:3]), np.maximum(hi, q[:3])
-            stack.extend((c, m) for c in n.get("children", ()))
-        if (hi > lo).all():
-            out = tuple(float(v) for v in hi - lo)
-    except (OSError, ValueError, KeyError, IndexError):
-        out = None
-    _BOUNDS[path] = out
-    return out
-
-
-def node_matrix(n):
-    """The glTF node `n`'s local matrix (its `matrix`, else translation, rotation and scale)."""
-    if "matrix" in n:
-        return np.array(n["matrix"], float).reshape(4, 4).T
-    x, y, z, w = n.get("rotation", (0.0, 0.0, 0.0, 1.0))
-    r = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
-                  [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
-                  [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]])
-    m = np.eye(4)
-    m[:3, :3] = r * np.array(n.get("scale", (1.0, 1.0, 1.0)), float)
-    m[:3, 3] = n.get("translation", (0.0, 0.0, 0.0))
-    return m
-
-
 def drawn_footprint(rects, size):
     """(west, south, east, north) in room units of a building model of `size` (x, y, z) as MapRoof.build_turf_model() stands it over rooms whose
     rectangles are `rects` (in cells): over their union grown by WALL_OUT, scaled alike every way to cover it but no taller than HOUSE_TALLEST
@@ -338,7 +283,7 @@ def inside_kit(rec):
 
 KNOB_DRAWN = ("knob", "free_rock", "water_rock", "abutment_opening")    # the words of a way the game draws as the rock with its hole or
                                                     # the opening in a bridge's abutment (FIX.904) (fact wayin.drawn,
-                                                    # bake/mouth_choice.py drawn_table(): mouth_seats.json `drawn`; the bake's one decision)
+                                                    # bake/planes/mouth_choice.py drawn_table(): mouth_seats.json `drawn`; the bake's one decision)
 
 
 def mouth_knobs_of(folder):
@@ -347,7 +292,7 @@ def mouth_knobs_of(folder):
     the side's green bank stood along the line under and before the rock). Empty without the file."""
     import json
     import os
-    from bake import mouth_choice, mouth_land
+    from bake.planes import mouth_choice, mouth_land
     path = os.path.join(folder, mouth_land.SEATS)
     if not os.path.exists(path):
         return set()
@@ -360,14 +305,14 @@ def mouth_knobs_of(folder):
 def under_mouth(e, laid, ends, west, north, knobs=()):
     """Whether closure side `e` lies in a cave mouth's land (FEAT.224 E12, held "mouth" by side_pieces.run()): the side's line, at a quarter,
     the middle and three quarters of it (`ends`: its two ends in world units), lies in a mouth's footprint, whichever room the side is
-    listed under (the cell beyond a lip's mouth is another room's, whose own one-sided closed side lies on the same line) (`laid`: bake/mouth_land.py laid_of(), {(room, side): {(j, i)}} on the fine grid of the land box `west`, `north`): the
+    listed under (the cell beyond a lip's mouth is another room's, whose own one-sided closed side lies on the same line) (`laid`: bake/planes/mouth_land.py laid_of(), {(room, side): {(j, i)}} on the fine grid of the land box `west`, `north`): the
     land stage drew that rock (a lip on the side line where the cell beyond is another room's), so the side lays no stones and no course,
     and stays listed. A way's side is never held here (only closed sides), but the side a laid mouth opens in: its own face ("room:dir|",
     the portal's way) is held whatever its kind and line where the footprint covers it (side_pieces.run() lays its course past the footprint,
     mouth_spans(), E21 rule 2): the mouth's terrace, pocket and inset are that way, no enclosure
     of rocks and no heap leaf across the opening (5533 W, 7645 N, re-check 2026-11-12). `knobs` (mouth_knobs_of()): the ways the game draws as
     the small closed rock: their own face is held alike (the rock is that way, no course or bank along the line under it)."""
-    from bake.mouth_land import SIDES
+    from bake.planes.mouth_land import SIDES
     faces_, owners = _mouth_index(laid, knobs)
     face, _, other = str(e.get("key", "")).partition("|")
     if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in faces_:
@@ -412,7 +357,7 @@ def mouth_hold(e, laid, knobs, ends, ground, geo):
     the one proof of the hold (side_checks.holds_cover(), T4; FIX.799: 266 lines were held whole on three marks, the rest of the line open);
     None for a way's own face drawn as the knob (`knobs`: no footprint, the game's rock is the way). `geo`: a callable giving the side's Geo;
     a side with none has no frame on the land and nothing could be laid on it: held whole."""
-    from bake.mouth_land import SIDES
+    from bake.planes.mouth_land import SIDES
     points = mouth_face(e, laid)
     if points is None:
         face, _, other = str(e.get("key", "")).partition("|")
@@ -441,7 +386,7 @@ def mouth_face(e, laid):
     edge (FEAT.224 E21 rule 2: side_pieces.run() holds such a face only over that footprint)."""
     if not laid:
         return None
-    from bake.mouth_land import SIDES
+    from bake.planes.mouth_land import SIDES
     face, _, other = str(e.get("key", "")).partition("|")
     if ":" not in face or other:
         return None
@@ -492,11 +437,11 @@ TREE_REACH = 0.4           # a tree's crown reaches this share of its height rou
 
 
 def building_laid_of(folder):
-    """The footprints of the buildings stood at a way's side (mouth_seats.json `buildings`, bake/building_fronts.py: the land laid or the room's
+    """The footprints of the buildings stood at a way's side (mouth_seats.json `buildings`, bake/planes/building_fronts.py: the land laid or the room's
     floor levelled under the model, `laid`) as {(room, side letter): {(j, i)}}, read once for side_pieces.run() (off_rows())."""
     import json
     import os
-    from bake import mouth_land
+    from bake.planes import mouth_land
     path = os.path.join(folder, mouth_land.SEATS)
     if not os.path.exists(path):
         return {}
@@ -544,20 +489,20 @@ def mouth_ends(world, e):
 
 
 def mouth_laid_of(folder):
-    """The cave mouths' footprints of a bake folder (bake/mouth_land.py laid_of() on its mouth_seats.json), read once for side_pieces.run(); a
+    """The cave mouths' footprints of a bake folder (bake/planes/mouth_land.py laid_of() on its mouth_seats.json), read once for side_pieces.run(); a
     course gate's hut (course_faces_of()) is no mouth: its side is the course with the gate in it, laid (FIX.569)."""
     import os
-    from bake import mouth_land
+    from bake.planes import mouth_land
     course = course_faces_of(folder)
     return {key: points for key, points in mouth_land.laid_of(os.path.join(folder, mouth_land.SEATS)).items() if key not in course}
 
 
 def course_faces_of(folder):
-    """{(room, side letter)} of the buildings stood behind a course gate (mouth_seats.json `buildings` rows with `course`, bake/building_fronts.py
+    """{(room, side letter)} of the buildings stood behind a course gate (mouth_seats.json `buildings` rows with `course`, bake/planes/building_fronts.py
     COURSE_GAP past the line, FIX.569): their own side is the land's course and its gate, never held for the hut nor cleared off its land."""
     import json
     import os
-    from bake import mouth_land
+    from bake.planes import mouth_land
     path = os.path.join(folder, mouth_land.SEATS)
     if not os.path.exists(path):
         return set()
@@ -569,7 +514,7 @@ def course_faces_of(folder):
 def own_rows(rows, e, course):
     """`rows` (building_laid_of()) less a course gate's hut on side `e`'s own face (`course`: course_faces_of()): its terrace reaches the line,
     where the course and the gate stand (FIX.569); every other building's footprint keeps its side's pieces off it."""
-    from bake.mouth_land import SIDES
+    from bake.planes.mouth_land import SIDES
     if not rows or not course:
         return rows
     mine = {(str(e.get(f)), SIDES.get(str(e.get("dir_" + f) or ""), "")) for f in ("a", "b") if e.get(f)}

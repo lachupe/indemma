@@ -113,7 +113,7 @@ class WaterRound(unittest.TestCase):
 
 class ChannelWander(unittest.TestCase):
     def test_a_river_in_a_row_is_no_band_of_one_width(self):
-        from bake import planes_faces as pf
+        from bake.planes import planes_faces as pf
         half = np.full((8, 64), 4.0)
         bank = np.full((8, 64), 0.6)
         out = pf.channel_half(half, bank, 1260, 3160)

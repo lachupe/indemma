@@ -25,7 +25,7 @@ STEP_NAMES = ("STEP_MAX", "LAND_STEP", "FACE_DROP", "FACE_LEAST", "SHEER", "CLOS
 STEP_HOME = "bake/shared/grid.py"
 HILL_ALTERNATION = re.compile(r"(?:^|[|(:])\s*(?:hills?|hillside|hilltop|hillocks?|knolls?|downs|ridges?)(?:\?|s\?)?\s*(?:[|)]|$)")
 # modules that keep a private hill-word regex today (FEAT.226 step 1 left them): each moves to the lexicon and leaves this list
-KNOWN = {"bake/instance_rules.py", "bake/planes_faces.py", "bake/side_compose.py", "bake/side_plan/side_facts.py"}
+KNOWN = {"bake/planes/instance_rules.py", "bake/planes/planes_faces.py", "bake/side_compose.py", "bake/side_plan/side_facts.py"}
 RECIPE_GONE = ("name_lift", "landforms", "landform_beside", "landform_hold")
 
 

@@ -39,7 +39,7 @@ import time
 import numpy as np
 
 from bake.shared import exit_rule  # noqa: E402
-from bake import abrupt_face, canyon_planes
+from bake.planes import abrupt_face, canyon_planes
 from bake.surface import surface_window
 from bake.surface import surface_plates
 from bake.surface import surface_cuts
@@ -88,7 +88,7 @@ ANGLE_SLOPE = 40.0             # elsewhere: a steep natural slope
 # FEAT.91 package 7 (the user, 2026-10-23: hills as a barrier "has to be less sloppy. It has to be more of a cliff"): the drop
 # over which an unwalked side is a face, by the HIGH room's class (FACE_DROP elsewhere), and the angle of a hill's face where
 # no word, fact or stony land gives one: a steep earth cliff (one-sided, cut at 75 and more: letter C), not 40-degree grass.
-# Its colour is face_kinds.py's; a hill FACE (a closed side to other land) is rock (bake/abrupt_face.py material()).
+# Its colour is face_kinds.py's; a hill FACE (a closed side to other land) is rock (bake/planes/abrupt_face.py material()).
 FACE_DROP_OF = {"hills": 1.5}
 FACE_RAMP = 1.6                # units over FACE_DROP in which a face's band comes in (face_bands_step(): no pop at the threshold)
 FACE_RAMP_OF = {"hills": 0.5}  # a hill's earth cliff stands whole from 2 units of drop
@@ -219,7 +219,7 @@ DOOR_OPEN_OUT = 5.0             # units past the side, into the footprint, at le
 DOOR_OPEN_FADE = 2.0            # units over which the opening's hold fades out at its edges (no notch with straight cheeks)
 DOOR_ICONS = ("cave", "gate", "door")   # the models the client may set into a face at their room's floor (ModelFooting.MOUTHS and
                                 # FACE_DOORS); a building's front stands on its pad at the floor instead (FRONT_DISPLAYS below)
-# a building's front (bake/building_fronts.py PIECES: a hut, a house, a tower, a chapel, a gate; a portal's or a legend's home's) stands on
+# a building's front (bake/planes/building_fronts.py PIECES: a hut, a house, a tower, a chapel, a gate; a portal's or a legend's home's) stands on
 # a pad at its way's floor, beyond its side line and in its room's own strip before it, rising land or falling (the coordinator and Blue
 # Mountains, 2026-12-03: "a side that carries a way, including a way into a front, is walkable ground at the way's floor for a pad's depth
 # past the line, never a face"; 7816 E's hut stood in a hill face, 5284 N's tower over a 6-unit drop): the pad is the model's size
@@ -316,7 +316,7 @@ def load_today(keep, live=False):
 # in its tile's window (BAKE.10: a tile's commit had blended the whole land, re-read the rasters and parsed and dumped the JSON files,
 # 0.5-0.7 s a tile on the tiles' chain). flush_world() writes them as write_world() would have, so WORLD ends byte for byte as before;
 # nothing but load_today(), the sea and the aprons (read once, before the tiles) and write_world() reads the world folder while the tiles run.
-# The keep is the PlanesContext's WorldKeep (bake/planes_context.py): start() keeps, flush_world() writes and stops.
+# The keep is the PlanesContext's WorldKeep (bake/planes/planes_context.py): start() keeps, flush_world() writes and stops.
 
 
 def world_json(keep, name):
@@ -751,8 +751,8 @@ def dist_points(mask, most):
 def opening_sides(C):
     """{(room, side letter): entrance} of the ways whose land door_openings() holds at their room's floor: a portal's door that may stand
     in a face (DOOR_ICONS) and every building's front (building_fronts.PIECES) of a portal or a legend's home (FRONT_DISPLAYS), laid or
-    moved or unlaid alike (the seat comes after the land: bake/building_fronts.py reads the land this opening leaves)."""
-    from bake import building_fronts as bf
+    moved or unlaid alike (the seat comes after the land: bake/planes/building_fronts.py reads the land this opening leaves)."""
+    from bake.planes import building_fronts as bf
     out = {}
     for e in getattr(C, "entrances", None) or []:
         letter = {"north": "n", "east": "e", "south": "s", "west": "w"}.get(e.get("side"))
@@ -773,7 +773,7 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
     w = np.zeros(ex_c.shape)
     t = np.full(ex_c.shape, np.inf)
     recs = []
-    from bake import building_fronts as bf
+    from bake.planes import building_fronts as bf
     for (rid, letter), e in sorted(opening_sides(C).items()):
         if rid not in rooms or rid not in planes or any(len(c) > 2 and int(c[2]) != 0 for c in e.get("cells") or []):
             continue

@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from bake import instance_rules
+from bake.planes import instance_rules
 from bake.edges import edge_records  # noqa: E402
 
 

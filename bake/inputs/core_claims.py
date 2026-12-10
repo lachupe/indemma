@@ -5,7 +5,7 @@ neighbour's, held at the neighbour's plane: a corner of the floor 8 under it (16
 (98041 E), a wedge of the Great Gates' terrace in the Threshold (16350 W), and heights.json still named the point the room's core.
 
 One rule: a point of a room's core box is that room's against every other claim but another room's core box (two cores that overlap
-keep the raster's partition) and a bridge's deck (the deck spans the bank's edge: bake/planes_region.py held_points_step()). A
+keep the raster's partition) and a bridge's deck (the deck spans the bank's edge: bake/planes/planes_region.py held_points_step()). A
 word-rock's disc yields to any core, as before.
 
     claims(shape, origin, boxes)                 # int16 grid: how many core boxes cover each point of the window
@@ -36,9 +36,9 @@ plate is peeled by the other's points (widened_mates(), own_points()).
     widened_mates(i, rects, boxes)               # the rooms whose core shares points with i's only through that widening
     own_points(owner, i, k_of, rects, boxes)     # the points room i's plate may stand on (round 4b's peel)
 
-B7 step 4 (the user, 2026-11-29, option b; ADR 0168): a crest's or a canyon's narrowing (bake/canyon_planes.py _take()) gives a
+B7 step 4 (the user, 2026-11-29, option b; ADR 0168): a crest's or a canyon's narrowing (bake/planes/canyon_planes.py _take()) gives a
 member's stand up outside its strip on its walled sides, cutting into its core box. The ridge keeps its shape; the core the room keeps
-(heights.json `core`, and its plate through bake/planes_faces.py) shrinks to the points it still holds, never under MIN_SIDE a side.
+(heights.json `core`, and its plate through bake/planes/planes_faces.py) shrinks to the points it still holds, never under MIN_SIDE a side.
 """
 from __future__ import annotations
 

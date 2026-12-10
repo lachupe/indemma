@@ -46,6 +46,7 @@ from bake.side_plan import side_hand
 from bake import side_compose as sc
 from bake import side_kits as sk
 from bake import side_small
+from bake.planes import building_size
 from bake import side_checks
 from bake import side_bodies as sb
 
@@ -671,7 +672,7 @@ def lay_storeys(base, common, jobs, memo=None):
     for result, looks, props, models, kits in packed:
         sk.PROPS.update(props)
         sk._BOXES.update(models.get("boxes") or {})
-        side_small._BOUNDS.update(models.get("sizes") or {})
+        building_size.BOUNDS.update(models.get("sizes") or {})
         results.append(renumber_looks(result, looks, kits))
     return [{"frame": fid, "storey": storey, "deck": deck, "result": result} for (fid, storey, deck, _), result in zip(jobs, results) if result is not None]
 

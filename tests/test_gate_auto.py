@@ -27,7 +27,7 @@ class Plan(unittest.TestCase):
         self.assertEqual(gate_auto.plan(["x.md", "assets/a.png"], picker=fake_picker)["kind"], "docs")
         self.assertEqual(gate_auto.plan(["tools/thing.py", "tests/test_x.py"], picker=fake_picker)["kind"], "tools")
         self.assertEqual(gate_auto.plan([], picker=fake_picker)["kind"], "none")
-        for path in ("bake/land/pits.py", "tools/world_bake.py", "tools/planes_faces_stage.py", "bake/planes_faces.py",
+        for path in ("bake/land/pits.py", "tools/world_bake.py", "tools/planes_faces_stage.py", "bake/planes/planes_faces.py",
                      "bake/water/water_bake.py", "data/overlays/heights_hand.json", "data/overlays/land_hand.json",
                      "data/overlays/found.json",
                      "data/overlays/landmarks_hand.json"):      # FEAT.137 P3: its fall facts change the land

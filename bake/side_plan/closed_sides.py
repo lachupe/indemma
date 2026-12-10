@@ -11,7 +11,7 @@ The rule, in the client's order (the first that holds), with the S3 step 2 revie
   0. a water room's own closed side (heights.json `closed`, water_verdict R6: its letter is C)       -> that side stays C. The room across
      is NOT closed by it: a stream's bank is a bank, its side takes the rules below (the R6 check reads only the water room's letters)
      a canyon's wall (FEAT.227: a member's side its body walls, canyon_wall_sides(), no walked exit of either room through it) -> closed,
-     for the rim room across too: bake/canyon_planes.py draws the wall inside the member's cell and its lip at the rim's level out to the
+     for the rim room across too: bake/planes/canyon_planes.py draws the wall inside the member's cell and its lip at the rim's level out to the
      cell's edge, so the edge's own profile (rule 5) reads only the lip and a word fact's probe (rule 2) the lip against the lip
   1. a boulder slope (a `scree` side kind of STATED words, the best of the pair's rock kinds)          -> open (an implied scree, a room's
      list of slopes read onto the edge from the room across, is no scree on this side)
@@ -338,7 +338,7 @@ def _demoted(row, across_rows, step):
 def canyon_wall_sides(rooms, canyons, cells):
     """{room id: {side letters}}: the canyon members' walls the land stands (FEAT.227). `canyons` {room id: (body, member row)}
     (landform_field.canyon_rooms(): the row's `walls` {letter: "wall" | ...}, `depth`); `cells` {room id: {letter: room ids in the cell that
-    way}}. bake/canyon_planes.py draws a "wall" side from the member's bed (its floor) up to the rim: the room across's floor, else the floor
+    way}}. bake/planes/canyon_planes.py draws a "wall" side from the member's bed (its floor) up to the rim: the room across's floor, else the floor
     plus the member's depth; a wall over LAND_STEP is a cliff (a lower one, or land across under the bed, is none)."""
     out = {}
     for rid, (_body, row) in (canyons or {}).items():

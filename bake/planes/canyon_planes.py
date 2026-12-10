@@ -3,7 +3,7 @@
 
 A canyon body (tools/land_trench.py, the solve sank its members: bake/land/landform_field.py canyon_sinks()) is drawn across its line, the
 axis: its members' centres joined along the chain (and to the side of each exit and of each side shared with a member it has no axis
-step to), fall cells by their cells. At o units off the axis (bake/abrupt_face.py sweep()):
+step to), fall cells by their cells. At o units off the axis (bake/planes/abrupt_face.py sweep()):
   - the bed for o <= the member's bed half (BED), at the members' floors along the axis (a fall cell's bed: the floor below it, at
     least its depth under the lip it is stepped into from);
   - on a walled side (the body's `walls` letter "wall") the wall from the bed up to the rim at the owner's angle (WALL: a canyon's 84,
@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import abrupt_face
+from bake.planes import abrupt_face
 from bake.inputs import rect_points
 from bake.inputs import core_claims
 from bake.shared.grid import east_cells, north_cells
@@ -151,7 +151,7 @@ def canyon_step(ctx):
     ctx.canyon_v (the values), ctx.canyon_deck (a bridge plate's points over a body: no dam); the members' stands narrowed to their bed on
     their walled sides (ctx.owner, ctx.core_all, ctx.core_room), no face band or top on a held point."""
     H, W, C = ctx.H, ctx.W, ctx.C
-    part = np.array(getattr(ctx, "crest_part", np.zeros((H, W), np.int8)))     # (the crests' held points, bake/crest_planes.py: the
+    part = np.array(getattr(ctx, "crest_part", np.zeros((H, W), np.int8)))     # (the crests' held points, bake/planes/crest_planes.py: the
     value = np.array(getattr(ctx, "crest_v", np.zeros((H, W))), np.float64)       # lower of a crest's and a canyon's wins, R7)
     deck = np.zeros((H, W), bool)
     ctx.canyon_fall_bed = {}
@@ -278,7 +278,7 @@ def _take(ctx, jj, ii, v, p, walled, known, part, value, deck):
 
 def _shrink_cores(ctx, known):
     """B7 step 4 (ADR 0168): each member whose core box the narrowing cut into keeps the core it still holds (core_claims.narrowed():
-    heights.json `core`, and its plate with it, bake/planes_faces.py); one that would keep less than 2 x 2 stays whole and is listed
+    heights.json `core`, and its plate with it, bake/planes/planes_faces.py); one that would keep less than 2 x 2 stays whole and is listed
     (ctx.core_narrowed["whole"])."""
     rec = getattr(ctx, "core_narrowed", None)
     if rec is None:
@@ -353,7 +353,7 @@ def settle(ctx):
     rep.update(notches=0, crossing=0)
     if not (part > abrupt_face.FREE).any():
         return np.zeros(part.shape, bool)
-    from bake import crest_planes
+    from bake.planes import crest_planes
     body_of = crest_planes.bodies(ctx.pc)          # (a walk along a crest keeps its strip, a walk off a crest or a pass top is a notch)
     for n, body in enumerate(getattr(ctx.pc, "canyons", None) or ()):
         for i in body["members"]:

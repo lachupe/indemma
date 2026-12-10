@@ -1,4 +1,4 @@
-"""A crest laid in a planes tile (FEAT.227 Ridges B, bake/crest_planes.py crest_step(); Fable R4, R6, R7): on made-up land round a
+"""A crest laid in a planes tile (FEAT.227 Ridges B, bake/planes/crest_planes.py crest_step(); Fable R4, R6, R7): on made-up land round a
 line of crest rooms, the crest never raises the land, its strip along the line stands at the members' floors (a walk along it walkable,
 as wide as the path), a side its words say falls is a face at the asked angle down to the lower land, a side whose land is not lower is
 no face, a pass top's crossing never narrows the road, and where a crest and a canyon both hold a point the lower wins."""
@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import abrupt_face, canyon_planes, crest_planes
+from bake.planes import abrupt_face, canyon_planes, crest_planes
 from bake.land import face_line  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
 

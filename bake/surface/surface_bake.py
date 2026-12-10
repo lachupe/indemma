@@ -61,7 +61,7 @@ from bake.surface.surface_cuts import (DOOR_DEEP, DOOR_HALF, DOOR_LEAN, DOOR_WAN
 from bake.surface.surface_features import (drop_kind, open_sides_sets, open_water_areas, re_search, ridge_areas,  # noqa: E402,F401
                                    summit_features, water_areas)
 from bake.surface import canyon_gorge  # noqa: E402
-from bake import house_pads
+from bake.surface import house_pads
 from bake.sockets import socket_bed, socket_fit  # noqa: E402
 from bake.surface.surface_window import (BAND_OFF_WALK, COVER_LOOK, JOIN_FLOORS, JOIN_REACH, bilinear_pts, cut_cover, cut_joins,  # noqa: E402,F401
                                  objects_for_window, raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits,
@@ -344,7 +344,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     C.sockets = socket_bed.lay(rooms, plate_by_id, inputs.get("sockets") or [], [rv["points"] for rv in inputs.get("rivers") or []], socket_undo,
                                C.beds, pt_of)
     C.house_pads = house_pads.lay(rooms, plate_by_id, inputs.get("houses") or (),
-                                  {i for i, m in inputs["map"].items() if m.get("house_floor")})
+                                  {i for i, m in inputs["map"].items() if m.get("house_floor")}, (inputs.get("house_sizes") or {}).get)
     timing["plates"] = round(time.time() - t, 1)
     laps.lap("plates")
     t = time.time()
@@ -743,7 +743,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
                              "hand's pieces on the bed (gems_hand.json, GemStand stands them)",
                       "list": getattr(C, "sockets", []), "refused": [list(r) for r in inputs.get("sockets_refused") or []],
                       "floor": list(inputs.get("floor_sockets") or [])}    # models on a room's own floor (socket_bed.floor_row(): no bed, GemStand.stand_floor())
-    doc["house_pads"] = {"what": "FIX.668: each house model stood over rooms of the land (MapLayout.house_floor(), bake/house_pads.py): its rooms' plates a flat pad "
+    doc["house_pads"] = {"what": "FIX.668: each house model stood over rooms of the land (MapLayout.house_floor(), bake/surface/house_pads.py): its rooms' plates a flat pad "
                                   "at each room's floor, `centre` [x, y] cells, `half` [east, north] units: the model's drawn footprint and a margin; "
                                   "`laid` false with `why` where none was laid", "list": getattr(C, "house_pads", [])}
     doc["terraces"] = {"what": "each miniature's footprint as one terrace: its realised rooms side by side, one plate at `level` (no tilt), the land's skirt round it",

@@ -1,4 +1,4 @@
-"""The cave mouths out of rooms of water (beside bake/mouth_land.py, which uses these): drawn even where the water comes close.
+"""The cave mouths out of rooms of water (beside bake/planes/mouth_land.py, which uses these): drawn even where the water comes close.
 
 The user, 2026-11-16: "Cave mouths from water. Make sure we draw them still, even if the water is 'dangerously close'. Shall we just lift
 the rule and convert it into 'lets try to get the instance entrance as high above water as possible?'" A water room's mouth is no longer
@@ -146,7 +146,7 @@ def shore_of(out, along, wet):
 
 
 def up_banks(sites):
-    """The ways up out of a river into a cave in a sites.json document (bake/instance_rules.py bank_of(), FIX.636, decided by Fable
+    """The ways up out of a river into a cave in a sites.json document (bake/planes/instance_rules.py bank_of(), FIX.636, decided by Fable
     2026-11-25): {"room:up": {"side": the bank side's name, "sill": units over the waterline}}; the game stands the mouth there
     (BankMouth), never at the way's anchor in the stream. Empty without the document."""
     names = {"n": "north", "e": "east", "s": "south", "w": "west"}

@@ -16,7 +16,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 RATCHET = os.path.join(ROOT, 'tests', 'walk_depth_ratchet.json')
 WORLD = os.path.join(ROOT, 'data', 'world', 'water_sheet.bin')
-from bake import planes_faces as pf  # noqa: E402
+from bake.planes import planes_faces as pf  # noqa: E402
 from bake.water import wade  # noqa: E402
 
 

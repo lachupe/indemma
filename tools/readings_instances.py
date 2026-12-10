@@ -5,7 +5,7 @@ ENTRANCE (room outside, side, kind, what it is set into, facing, door, group) an
 (RECIPES: what each changes in the land, edges, sides and props steps). A rule pass decides the rows the names, icons,
 kinds and the stored room readings (rr-6) make obvious; a reading (prompt in indemma-knowledge,
 prompts/instances-in1-2026-11-10.md) the rest. Nothing in the game reads this tool's output; the bake will read the
-merged table. The gather and the rule pass live in bake/instance_rules.py (the bake's site step, bake/sites.py, runs them);
+merged table. The gather and the rule pass live in bake/planes/instance_rules.py (the bake's site step, bake/planes/sites.py, runs them);
 this tool keeps the reading's prepare, check and show.
 
   python3 tools/readings_instances.py gather OUT [--world=data/world] [--map=M]
@@ -43,8 +43,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.inputs import room_reading as rr  # noqa: E402
 
-from bake.instance_rules import *  # noqa: E402,F401,F403  (the rule pass and its vocabularies, moved to the bake)
-from bake.instance_rules import ROOT  # noqa: E402
+from bake.planes.instance_rules import *  # noqa: E402,F401,F403  (the rule pass and its vocabularies, moved to the bake)
+from bake.planes.instance_rules import ROOT  # noqa: E402
 from bake.inputs.instance_types import TYPES  # noqa: E402
 
 DEFAULT_PROMPT = os.path.join(store_paths.sibling_checkout('indemma-knowledge'), 'prompts', 'instances-in1-2026-11-10.md')

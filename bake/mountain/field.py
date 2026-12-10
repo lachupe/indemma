@@ -218,7 +218,7 @@ def warp(x, z):
 def crags(x, z):
     """The crags' noise at world positions (x east, z south, units): short ridged octaves, warped, about -0.7..1.1 round 0. The one
     source of the mountains' broken rock: the field's knolls (MountainField.build()) and the rock masses of the walls the rooms' words
-    raise (bake/planes_region.py side_strips_step() and style_step(), through rock_crags())."""
+    raise (bake/planes/planes_region.py side_strips_step() and style_step(), through rock_crags())."""
     wx, wz = warp(x, z)
     return (ridged(x + 0.6 * wz, z + 0.6 * wx, waves=CRAG_WAVES, gain=0.7, seed=13.0) - CRAG_MEAN) * 2.0
 

@@ -1,4 +1,4 @@
-"""bake/building_fronts.py (FEAT.224 tower entrances): the way into a building drawn as a model stands on its room's side line, on made-up land.
+"""bake/planes/building_fronts.py (FEAT.224 tower entrances): the way into a building drawn as a model stands on its room's side line, on made-up land.
 
 A flat room (floor 15): a tower's front east of it gets its footprint on the side line, the land under it the floor, nothing raised over
 FILL_MOST; land beyond that falls away a little is filled (no spike: never more than FILL_MOST over the land as it was), and where it falls
@@ -15,10 +15,10 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import building_fronts as bf  # noqa: E402
+from bake.planes import building_fronts as bf  # noqa: E402
 from bake.inputs import folk  # noqa: E402
-from bake import mouth_land as ml  # noqa: E402
-from bake import house_faults as hf  # noqa: E402
+from bake.planes import mouth_land as ml  # noqa: E402
+from bake.planes import house_faults as hf  # noqa: E402
 from bake.shared.grid import east_cells, north_cells  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
@@ -57,12 +57,12 @@ def _grid(letter):
 
 
 def bf_rim(new, laid):
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     return ml.rim_steps(new, laid)
 
 
 def bf_rim_most():
-    from bake import mouth_land as ml
+    from bake.planes import mouth_land as ml
     return ml.rim_most("outcrop")
 
 
@@ -357,7 +357,7 @@ class Fronts(unittest.TestCase):
 
     def test_a_plates_wandering_point_does_not_move_the_rooms_middle(self):
         # 15687's plate point stood 5/16 cell north of its room's middle: the half-cell snap took the half cell north of it, 8 units along the
-        # side. The planes stage records the room's middle beside the point it moves (bake/planes_faces.py `middle`): the front is framed there.
+        # side. The planes stage records the room's middle beside the point it moves (bake/planes/planes_faces.py `middle`): the front is framed there.
         plate = {"c": [5.0, 5.0 - 0.3125], "middle": [5.0, 5.0], "f": 15.0, "tilt": [0.0, -0.1284], "part": [16.0, 16.0]}
         self.assertEqual(ml.middle(plate), (5.0, 5.0))
         self.assertAlmostEqual(ml.door_floor(plate), 15.0 + (-0.1284) * (0.3125 * ml.CELL), places=4)
@@ -478,7 +478,7 @@ class Fronts(unittest.TestCase):
 
     def test_no_front_takes_its_kinds_size_past_the_hand(self):
         # the old way (a front sized by SIZES alone, the hand's size dropped) is gone: only size_of() reads SIZES
-        with open(os.path.join(ROOT, "bake", "building_fronts.py"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "bake", "planes", "building_fronts.py"), encoding="utf-8") as f:
             text = f.read()
         self.assertEqual(text.count("SIZES[m["), 0)
         self.assertEqual(text.count("SIZES["), 1)
@@ -597,7 +597,7 @@ class OverHouses(unittest.TestCase):
     """A front's seat whose box lies over another house (house_faults.clash(): a miniature's built plate, a pad, an earlier front) is never taken."""
 
     def test_a_front_is_never_laid_over_a_miniature_houses_plate(self):
-        from bake import house_faults as hf
+        from bake.planes import house_faults as hf
         _land, _new, free, _laid, _out, _along = lay("e")
         self.assertIn("footprint", free) if "footprint" in free else self.assertNotIn("unlaid", free)
         box = hf.box_cells(free, "e", PLATE)
@@ -610,7 +610,7 @@ class OverHouses(unittest.TestCase):
             self.assertIn("unlaid", row)
 
     def test_a_front_with_every_spot_over_a_house_is_unlaid_with_the_reason(self):
-        from bake import house_faults as hf
+        from bake.planes import house_faults as hf
         everywhere = [("200", (-100.0, -100.0, 100.0, 100.0))]
         _land, new, row, laid, _out, _along = lay("e", houses=hf.house_rects((), everywhere))
         self.assertIsNone(new)
@@ -619,13 +619,13 @@ class OverHouses(unittest.TestCase):
         self.assertNotIn("no_ground", row)
 
     def test_the_fronts_own_miniature_room_never_blocks_it(self):
-        from bake import house_faults as hf
+        from bake.planes import house_faults as hf
         everywhere = [("100", (-100.0, -100.0, 100.0, 100.0))]
         _land, new, row, _laid, _out, _along = lay("e", houses=hf.house_rects((), everywhere))
         self.assertNotIn("unlaid", row)
 
     def test_one_predicate_for_the_seat_and_the_verify(self):
-        from bake import house_faults as hf
+        from bake.planes import house_faults as hf
         pad = {"laid": True, "centre": [5.0, 5.0], "half": [8.0, 8.0], "rooms": ["9"]}
         box = (5.2, 5.2, 6.0, 6.0)
         self.assertEqual(hf.clash(box, "1", hf.house_rects([pad], [])), "the house pad of 9")
@@ -810,7 +810,7 @@ class Outside(unittest.TestCase):
         self.assertIn("footprint", rows[0])
         self.assertEqual(rows[1]["with"], "100:east", "the second door stands no model: its house's is at the first")
         self.assertNotIn("footprint", rows[1])
-        from bake import house_faults
+        from bake.planes import house_faults
         self.assertFalse(house_faults.drawn(rows[1]))
 
     def test_a_front_with_a_model_of_its_own_is_never_a_door_of_another_house(self):
@@ -823,12 +823,12 @@ class Outside(unittest.TestCase):
         by_key = {r["key"]: r for r in rows}
         self.assertNotIn("with", by_key["100:n|2:x"], "the hand's model stands at its own way")
         self.assertEqual(by_key["100:s|2:x"].get("with"), "100:east", "a door with no model of its own is still the house's")
-        from bake import house_faults
+        from bake.planes import house_faults
         self.assertTrue(house_faults.drawn(by_key["100:n|2:x"]))
         portal = {"space": "s:h", "piece": "house", "model": "res://m.glb"}
         self.assertEqual(bf.hand_model_of(portal), "res://m.glb")
         self.assertEqual(bf.hand_model_of(dict(portal, piece=bf.CITY)), "", "a city's gate pick is no way's own model")
-        self.assertEqual(bf.hand_model_of(dict(portal, model=bf.side_small_built())), "")
+        self.assertEqual(bf.hand_model_of(dict(portal, model=bf.building_size.MODEL_BUILT)), "")
         edges = [{"way_kind": "portal", "a": "100", "dir_a": "North", "portal": dict(portal, face="a")},
                  {"way_kind": "portal", "a": "100", "dir_a": "East", "portal": {"space": "s:h", "piece": "house", "model": "", "face": "a"}}]
         houses = house_faults.front_spaces(edges)
@@ -848,7 +848,7 @@ class Outside(unittest.TestCase):
             mains = bf.main_models(fronts)
             self.assertEqual(bf.house_key(plain, mains), bf.house_key(main, mains))
             self.assertNotEqual(bf.house_key(other, mains), bf.house_key(main, mains))
-        from bake import house_faults
+        from bake.planes import house_faults
         portal = {"space": "s:h", "piece": "house", "face": "a"}
         edges = [{"way_kind": "portal", "a": "100", "dir_a": "North", "portal": dict(portal, by="hand", model="")},
                  {"way_kind": "portal", "a": "100", "dir_a": "East", "portal": dict(portal, by="front", model="res://m.glb")}]
@@ -890,7 +890,7 @@ class Outside(unittest.TestCase):
         self.assertEqual(door_sites.faults(land, box, door, rooms_doc, steps={"r:east": 0.8}), [])
 
     def test_the_last_resort_stands_inside_on_the_rim_clear_of_the_core(self):
-        from bake import house_faults
+        from bake.planes import house_faults
         cliff = lambda ex, ny: np.where(ex > 5.5 + 1.0 / 16.0, 0.0, 15.0)       # no spot beyond the line anywhere along it
         ex, ny = self.grid()
         for gap in (6.0, 9.0):

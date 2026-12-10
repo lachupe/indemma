@@ -79,7 +79,7 @@ class Shipped(unittest.TestCase):
         # does not have; every step writer takes the drop from water_model.step_drop and the kind from step_kind
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         stray = []
-        for name in (os.path.join("bake", "water", "water_bake.py"), os.path.join("bake", "planes_faces.py"), os.path.join("tools", "planes_faces_stage.py")):
+        for name in (os.path.join("bake", "water", "water_bake.py"), os.path.join("bake", "planes", "planes_faces.py"), os.path.join("tools", "planes_faces_stage.py")):
             with open(os.path.join(root, name)) as handle:
                 text = handle.read()
             stray += ["%s: %s" % (name, m) for m in re.findall(r'"drop": round\(drop[^)]*\)|drop < 0\.3 else', text)]

@@ -328,7 +328,7 @@ class ThirdReview(unittest.TestCase):
 
 
 class CanyonWall(unittest.TestCase):
-    """FEAT.227: a canyon's wall stands inside its member's cell (bake/canyon_planes.py), its lip at the rim's level out to the cell's edge;
+    """FEAT.227: a canyon's wall stands inside its member's cell (bake/planes/canyon_planes.py), its lip at the rim's level out to the cell's edge;
     the edge's profile reads only the lip, a word fact's probe the lip against the lip. The canyon's own walls close the side."""
 
     def member(self, walls, depth=6.0):

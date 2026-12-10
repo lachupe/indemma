@@ -1,5 +1,5 @@
 """Rectangles of fine points and the planes tiles they meet (FEAT.163 step 3; since the reshaping's final merge, FEAT.517, only what the
-planes tiles' pieces read: bake/planes_keep.py PieceKeep grows a changed room's core or ledge course by its margin and names the tiles it
+planes tiles' pieces read: bake/planes/planes_keep.py PieceKeep grows a changed room's core or ledge course by its margin and names the tiles it
 meets). The old touched area (a 1 mm floor compare, a 1e-4 plane compare, the surface tiles a hand height edit touched, the stage 2 notch
 area) is deleted: a tile is solved again where an input piece it reads changed (bake/shared/tile_pieces.py), never by a tolerance.
 

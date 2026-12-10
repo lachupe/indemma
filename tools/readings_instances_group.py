@@ -21,7 +21,7 @@ the grid cannot draw, span, storeys) and fixed `questions` (type, sites, parts, 
   python3 tools/readings_instances_group.py show TABLE
       the rows in game terms, Markdown.
   python3 tools/readings_instances_group.py merge TABLE [TABLE ...] [--out=data/overlays/readings_instances.json] [--fresh]
-      the bake's input: the checked rows with their provenance, a later TABLE winning; bake/sites.py reads it between
+      the bake's input: the checked rows with their provenance, a later TABLE winning; bake/planes/sites.py reads it between
       the hand and the rule pass.
 
 Nothing the reader wrote is dropped (Fable gri-3b review, 3.3-3.9): a word off its closed list is kept under `raw` with
@@ -760,7 +760,7 @@ def cmd_check(a):
 
 
 def cmd_merge(a):
-    """The bake's input (data/overlays/readings_instances.json, read by bake/sites.py between the hand and the rule pass):
+    """The bake's input (data/overlays/readings_instances.json, read by bake/planes/sites.py between the hand and the rule pass):
     the checked rows whole (raw words, quotes, evidence, geometry), each with its provenance (model, prompt, run, request,
     table). Rows of an existing --out are kept unless a table has a row for the same space (--fresh: start empty); among
     the TABLEs a later one wins."""
@@ -780,7 +780,7 @@ def cmd_merge(a):
                        'rows': len(table['rows'])})
     document = {'schema': 1, 'tool': 'tools/readings_instances_group.py merge',
                 'what': 'the instances group reading (FEAT.224 R1b, prompt gri-3*), one checked row per space: read by '
-                        'bake/sites.py between the hand (instances_hand.json) and the rule pass; a row with a doubt on its '
+                        'bake/planes/sites.py between the hand (instances_hand.json) and the rule pass; a row with a doubt on its '
                         'type or sites, or a type below conf 0.4, is not taken',
                 'made': datetime.date.today().isoformat(), 'tables': tables, 'rows': dict(sorted(rows.items()))}
     store_paths.write_json(a.out, document)

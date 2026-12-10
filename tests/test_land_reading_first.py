@@ -5,7 +5,7 @@ land compiler step and the face families read them from there. Rules on made-up 
   - no land compiler module but land_world.py reads the rr-6 `landform` verdict (the merge's `earlier` fill and, for a room the land
     reading never read, land_world's own fallback replace it);
   - no lc layer loader of its own (load_lc, LC_LAYER: the land reading is joined on the Room by land_world.load());
-  - no face family from chalk or sandstone words (the land reading reads the rock; bake/abrupt_face.py ROCK_FACE maps it);
+  - no face family from chalk or sandstone words (the land reading reads the rock; bake/planes/abrupt_face.py ROCK_FACE maps it);
   - no canyon material from the rr-6 relief cliff_material row.
 
     python3 -m unittest tests.test_land_reading_first
@@ -27,12 +27,12 @@ import land_sides  # noqa: E402
 import land_trench  # noqa: E402
 import land_world  # noqa: E402
 from land_world import Room  # noqa: E402
-from bake import abrupt_face as af  # noqa: E402
+from bake.planes import abrupt_face as af  # noqa: E402
 
 FORBIDDEN = {
     'tools/land_*.py': (re.compile(r"""['"]landform['"]"""), re.compile(r"""\bload_lc\b|\bLC_LAYER\b|readings_land\.json['"]""")),
-    'bake/face_kinds.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b|\b(?:CHALK|SANDSTONE)_WORDS\b'),),
-    'bake/abrupt_face.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b'),),
+    'bake/planes/face_kinds.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b|\b(?:CHALK|SANDSTONE)_WORDS\b'),),
+    'bake/planes/abrupt_face.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b'),),
     'tools/land_trench.py': (re.compile(r'cliff_material'),),
 }
 HOME = 'tools/land_world.py'     # the one reader of the rr-6 landform verdict (the fallback for a room the land reading never read)
@@ -189,7 +189,7 @@ class Hints(unittest.TestCase):
 
     def test_every_read_rock_names_a_face_family(self):
         import land_fields
-        from bake import face_kinds as fk
+        from bake.planes import face_kinds as fk
         for family in land_fields.ROCK_FAMILY:
             if family != 'unknown':
                 self.assertIn(af.ROCK_FACE[family], fk.KINDS)

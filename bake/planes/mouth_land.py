@@ -46,7 +46,7 @@ import os
 
 import numpy as np
 
-from bake import abrupt_face, building_fronts, mouth_frames, mouth_relief
+from bake.planes import abrupt_face, building_fronts, mouth_frames, mouth_relief
 from bake.water import mouth_water
 from bake.land import face_line
 from bake.sockets import gem_fronts
@@ -199,7 +199,7 @@ def world_mouths(world, edges, doc=None):
 
 
 def checked_mouths(mouths, doc):
-    """The mouths of `mouths` the mouths' check holds (bake/mouth_faults.py, laid_check()): every edge's; a way up out of a river only
+    """The mouths of `mouths` the mouths' check holds (bake/planes/mouth_faults.py, laid_check()): every edge's; a way up out of a river only
     where its seat was laid (`doc` seats): one with none is the rock at the water, no mouth of the land's (up_bank_mouths())."""
     names = vocab.names(4)
     seats = doc.get("seats") or {}
@@ -212,7 +212,7 @@ def mouth_floor(m, plate):
 
 
 def crawl_ways(sites):
-    """The way keys of the crawl size (CRAWL_KINDS) in a sites.json document (bake/sites.py: each space's sites and their entrances, the
+    """The way keys of the crawl size (CRAWL_KINDS) in a sites.json document (bake/planes/sites.py: each space's sites and their entrances, the
     entrance's `way` the edge key), a set; empty without one. One rule: the crawl opening is the site's culvert or burrow."""
     out = set()
     for site_rows in ((sites or {}).get("sites") or {}).values():
@@ -240,7 +240,7 @@ def seed_of(key):
 def middle(plate):
     """The middle of the room's rectangle (cells) the mouth's side lines are drawn from: the room's rectangle as the map draws it (the game's
     MapLayout.rect_of(), ModelFooting.seat_point()), `part` units across. The planes stage records it as the plate's `middle` wherever it
-    moves the plate's point `c` off it (bake/planes_faces.py: to the middle of the room's core, up to 5/16 cell off where a portal's face
+    moves the plate's point `c` off it (bake/planes/planes_faces.py: to the middle of the room's core, up to 5/16 cell off where a portal's face
     clips one side); a half-cell snap of such a `c` took the wrong half cell and stood the pocket 8 units off the game's mouth (120965 N,
     2212 S, 110231 N, FIX.511). A plate without `middle` has its `c` at its rectangle's middle on a fine point, a sixteenth of a cell off
     (8859 at 474.0625, its cell's middle 474.0), the rectangle's edges on half cells: the snap finds it (framed from `c` itself, the side
@@ -819,7 +819,7 @@ def cut_bits(fields, new, keep):
 def lay(m, *args, **kw):
     """lay_once() levelled for the frame the mouth will really stand (mouth_frames.laid_for_frame(); its `framed`: default planned_half()),
     its body snug (body_lift()); where that finds no seat (E12, E21, the pocket), the body as before (the row's `body` "wide"). An ordinary
-    bare first (bake/mouth_sunk.py; its row's `bare`), else as before (`unbare`: why)."""
+    bare first (bake/planes/mouth_sunk.py; its row's `bare`), else as before (`unbare`: why)."""
     bare = mouth_sunk.first(lay_once, m, *args, **kw)
     if bare is not None and "seat" in bare[2]:
         return bare
@@ -1310,7 +1310,7 @@ def write_seats(world, rows, looks=None, sites=None):
     E14's, E20's census) and `tilted` those whose plate tilts more than LIP off the door's floor at the side or whose threshold was cut more
     than LIP (E15's, E20's census: laid at the door's floor all the same), `crawl` the seated crawl openings (CRAWL_KINDS: the game's inset
     draws the low opening, CaveMouth.crawl_of()), `frames` each seated mouth's frame model, its scale and its leaf, or a bare opening
-    (bake/mouth_frames.py frames_of()), `frame_none_fits` those no model fits (the game's plain frame), `banks` mouth_water.up_banks() (FIX.636)."""
+    (bake/planes/mouth_frames.py frames_of()), `frame_none_fits` those no model fits (the game's plain frame), `banks` mouth_water.up_banks() (FIX.636)."""
     names = vocab.names(4)
     seats = {"%s:%s" % (r["room"], names[r["side"]]): r["seat"] for r in rows if "seat" in r}
     unlaid = {"%s:%s" % (r["room"], names[r["side"]]): r["unlaid"] for r in rows if "unlaid" in r}
@@ -1325,7 +1325,7 @@ def write_seats(world, rows, looks=None, sites=None):
               if r.get("raised") and r.get("footprint")}
     frames, none_fits = mouth_frames.frames_of(rows, looks or {})
     hill = sorted("%s:%s" % (r["room"], names[r["side"]]) for r in rows if r.get("hill") and r.get("footprint"))   # laid as a hump (MAPEDIT.574)
-    world.dump(SEATS, {"tool": "bake/mouth_land.py", "seats": dict(sorted(seats.items())), "band": sorted("%s:%s" % (r["room"], names[r["side"]])
+    world.dump(SEATS, {"tool": "bake/planes/mouth_land.py", "seats": dict(sorted(seats.items())), "band": sorted("%s:%s" % (r["room"], names[r["side"]])
                for r in rows if r.get("band") and r.get("footprint")), "moved_others": sum(int(r.get("moved_others", 0)) for r in rows),
                "laid": dict(sorted(laid.items())), "canyon": dict(sorted(canyon.items())), "stood": dict(sorted(stood.items())), "raised": dict(sorted(raised.items())), "unlaid": dict(sorted(unlaid.items())), "tilted": tilt, "crawl": crawl,
                "frames": frames, "frame_none_fits": none_fits, "hill": hill, "banks": mouth_water.up_banks(sites)}, end="\n", indent="\t", ensure_ascii=False)
@@ -1333,9 +1333,9 @@ def write_seats(world, rows, looks=None, sites=None):
 
 
 def laid_check(world, fine, plates, box, mouths):
-    """The mouths' check (bake/mouth_faults.py) on the land as just laid, written to mouth_seats.json `faults_laid` ({way key:
+    """The mouths' check (bake/planes/mouth_faults.py) on the land as just laid, written to mouth_seats.json `faults_laid` ({way key:
     why}): the contract --verify holds the final land to (no later pass breaks a laid mouth; Held), read as the world stores it (stored())."""
-    from bake.mouth_faults import mouth_faults
+    from bake.planes.mouth_faults import mouth_faults
     doc = world.load(SEATS)
     _checked, faults = mouth_faults(mouth_relief.as_laid(checked_mouths(mouths, doc), doc), plates, stored(fine), box, doc.get("seats", {}), None, set(doc.get("unlaid", {})),
                                     {m["key"] for m in mouths if m.get("crawl")}, doc.get("frames"))
@@ -1356,12 +1356,12 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     (tools/planes_join.py) passes its land `fine` (float32, changed in place, not written: the join writes it) and its water `wet` (bool):
     the mouths are laid there once the rooms of water stand at their reaches' levels and the closed sides' banks and the beds are made (the
     floors they ship at: 12361 N's water rose 0.5 after a mouth laid before the join), and held from there on (Held). After laying, the
-    mouths' own check (bake/mouth_faults.py) is written to mouth_seats.json `faults_laid`: --verify's on the final land must equal it.
+    mouths' own check (bake/planes/mouth_faults.py) is written to mouth_seats.json `faults_laid`: --verify's on the final land must equal it.
     `doors`: the portals' doors (bake/edges/door_sites.py doors_of(), held before the mouths): the thresholds of all but the mouths' own are kept
     (7642 N's door beside 7645 N's mouth, the bake re-check). `canyon`: the join's abrupt_face.Guard (FEAT.227): the mouth owns the land
     behind its room (Fable E7/E12): the canyon's points in a laid footprint are let go, the rest are its own cliff (lay_all()). `pieces`:
     bake/join_pieces.Patches, each mouth's laying an object (_lay_all(), FEAT.517 R2 A)."""
-    from bake import planes_faces as pf
+    from bake.planes import planes_faces as pf
     from bake.shared.world_io import as_folder, read_raster
     world = as_folder(world)
     edges = edges_of(world)
@@ -1414,7 +1414,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))         # the pocket wins over a canyon's wall inside its footprint
     building_fronts.apply(world, edges, rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, say)  # the ways into buildings
-    from bake import mouth_choice
+    from bake.planes import mouth_choice
     mouth_choice.write_drawn(world, edges, falls, say=say)      # what every way into a place draws: one word a way (fact wayin.drawn)
     framed = world.load(SEATS)
     say("mouth land: frames: %d models picked, frame: none fits %d" % (len(framed.get("frames", {})), len(framed.get("frame_none_fits", []))))
@@ -1427,7 +1427,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     path = report_path()
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as handle:
-        json.dump({"tool": "bake/mouth_land.py", "mouths": [{k: v for k, v in r.items() if k != "footprint"} for r in rows]}, handle, indent=1)
+        json.dump({"tool": "bake/planes/mouth_land.py", "mouths": [{k: v for k, v in r.items() if k != "footprint"} for r in rows]}, handle, indent=1)
         handle.write("\n")
     why = {}
     for r in rows:
@@ -1444,10 +1444,10 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
             "skipped": why}
 
 
-from bake.mouth_held import Held, laid_mask, laid_of, ring, runs_of, stored  # noqa: E402,F401  (re-exported: the laid land read back and held)
-from bake.mouth_body import HOLLOW_LEFT, canyon_rim, canyon_sunk, close_hollows, floor_points, mouth_rim, rim_steps, stood_of  # noqa: E402,F401  (the body against the land round it)
-from bake.mouth_deck import deck_roof, own_deck, roofed, under_roof  # noqa: E402,F401  (the mouths under a deck and on their own)
+from bake.planes.mouth_held import Held, laid_mask, laid_of, ring, runs_of, stored  # noqa: E402,F401  (re-exported: the laid land read back and held)
+from bake.planes.mouth_body import HOLLOW_LEFT, canyon_rim, canyon_sunk, close_hollows, floor_points, mouth_rim, rim_steps, stood_of  # noqa: E402,F401  (the body against the land round it)
+from bake.planes.mouth_deck import deck_roof, own_deck, roofed, under_roof  # noqa: E402,F401  (the mouths under a deck and on their own)
 from bake.water.mouth_water import SHORE_BAND, shore_of  # noqa: E402,F401  (a bank mouth's shore)
-from bake.mouth_choice import RIM_EASE, SET_IN, grade, hand_seats, rim_margin, seats_to_try  # noqa: E402,F401  (the seats tried and the choice)
-from bake import mouth_sunk  # noqa: E402  (the bare ordinary mouth: lay())
-from bake.mouth_grid import corridor_lines, off_line, rock_texels  # noqa: E402,F401  (the window's rasters)
+from bake.planes.mouth_choice import RIM_EASE, SET_IN, grade, hand_seats, rim_margin, seats_to_try  # noqa: E402,F401  (the seats tried and the choice)
+from bake.planes import mouth_sunk  # noqa: E402  (the bare ordinary mouth: lay())
+from bake.planes.mouth_grid import corridor_lines, off_line, rock_texels  # noqa: E402,F401  (the window's rasters)
