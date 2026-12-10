@@ -97,7 +97,7 @@ class ReleaseDryRun(unittest.TestCase):
         for argv in [argv for _, argv in made]:
             self.assertTrue(any(argv in [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in commands if argv[0] in words] for commands in self.every.values()))
         by = {title.split(":")[0]: argv for title, argv in made}
-        self.assertEqual(by["people"][:3], ["python3", "-m", "bake.transform_people"])
+        self.assertEqual(by["people"][:3], ["python3", "-m", "bake.people.transform_people"])
         self.assertEqual(by["reading facts"][:3], ["python3", "-m", "bake.facts.transform_facts"])
         self.assertIn("--out=%s" % recipe.people_file(inputs), by["people"])
         self.assertNotIn("--people=%s" % recipe.people_file(inputs), by["edges"])

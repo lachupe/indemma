@@ -41,7 +41,7 @@ from bake.shared import common, hand_layer_files  # noqa: E402
 # step -> entry modules (Python) or scripts (Godot, res:// paths under the project)
 CODE = {
     "facts": ("bake.facts.transform_facts",),         # the reading facts on the piece store (ADR 0256); its rules bake/facts/terrain_facts.py reading_facts()
-    "people": ("bake.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/inputs/folk.py
+    "people": ("bake.people.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/inputs/folk.py
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
     "rooms": ("bake.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"),
@@ -278,7 +278,7 @@ OUTPUTS = {
     "massifs.json": ("git", True),
     "sites.json": ("git", False),               # the site per space (bake/sites.py, FEAT.224 package 5): hand > reading > rule pass, written at the
                                                 # start of the planes stage from the edge table the bake read; the land and side steps will read it
-    "people.json": ("git", True),               # which people built each room (O1 place.people, ADR 0231; bake/transform_people.py's export, ADR 0256): by the
+    "people.json": ("git", True),               # which people built each room (O1 place.people, ADR 0231; bake/people/transform_people.py's export, ADR 0256): by the
                                                 # release's people step before any Godot step (--people), held and copied here by the world bake;
                                                 # read by bake/inputs/folk.py people_of() and the game's PlacePeople
     "play_zones.json": ("git", True),           # the play scale and zone per room (bake/play_zones.py, FEAT.268): read by PlayZone

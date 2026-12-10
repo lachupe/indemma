@@ -23,7 +23,7 @@ import shutil
 import sys
 import time
 
-from bake import transform_people
+from bake.people import transform_people
 from bake.inputs import folk, ingest, pandora_match as pm, room_reading, transform
 from bake.shared import paths
 from bake.shared.common import PROJECT

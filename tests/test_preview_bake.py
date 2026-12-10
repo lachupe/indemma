@@ -52,7 +52,7 @@ class PreviewBake(unittest.TestCase):
     def test_the_edge_step_never_runs_before_the_people_and_layout_steps(self):
         code, said = self.run_tool("--steps=edges", f"--out={self.tmp / 'o'}", "--dry-run")
         self.assertEqual(code, 0, said)
-        order = [said.index(part) for part in ("bake.transform_people", "bake.transform_layout_rooms", "tools/edges_bake.sh")]
+        order = [said.index(part) for part in ("bake.people.transform_people", "bake.transform_layout_rooms", "tools/edges_bake.sh")]
         self.assertEqual(order, sorted(order), said)
 
     def test_land_is_the_whole_trial_bake_without_its_verify(self):

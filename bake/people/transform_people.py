@@ -1,7 +1,7 @@
 """Transformer `people` (facts.json place.people, O1, ADR 0231; option A, ADR 0256): which people built each room, a room at a time, on
 the piece store. The rules stay bake/inputs/folk.py build_people(); this step runs them for the woken rooms only and exports people.json.
 
-    python3 -m bake.transform_people --map=M --out=FILE [--store=P]
+    python3 -m bake.people.transform_people --map=M --out=FILE [--store=P]
 
 Call = a room key. Reach (PROOF.md finding 4: people read nothing of another room): a changed `room.rr` wakes its room; a changed entry of
 a per-room section (`rooms` of layout_hand, readings_materials, readings.json, place_culture) wakes that room; any other changed entry

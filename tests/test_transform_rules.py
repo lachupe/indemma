@@ -28,7 +28,7 @@ from bake.tools import pieces_proof  # noqa: E402
 from bake.facts import terrain_facts  # noqa: E402
 from bake.facts import transform_facts  # noqa: E402
 from unittest import mock  # noqa: E402
-from bake import transform_people
+from bake.people import transform_people
 from bake.inputs import landform_facts
 from bake.inputs import transform
 from bake import bake_inputs  # noqa: E402
@@ -303,7 +303,7 @@ class OneWriter(unittest.TestCase):
     """Principle 1 (ratchet 0): people.json and reading_facts.json are written by the transformers' exports only; the old whole-map
     writers stay deleted. By the syntax tree: a call to write_people or readings_everywhere, or an open() for writing of a path
     naming either file, outside the two transformers."""
-    WRITERS = {os.path.join("bake", "transform_people.py"), os.path.join("bake", "facts", "transform_facts.py")}
+    WRITERS = {os.path.join("bake", "people", "transform_people.py"), os.path.join("bake", "facts", "transform_facts.py")}
     OLD = ("write_people", "readings_everywhere")
 
     def offenders(self):

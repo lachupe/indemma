@@ -5,7 +5,7 @@ game reads (src/runtime/map/baked_rooms.gd).
     python3 -m bake.transform_rooms --map=SEED --out=FILE [--store=P] [--readings=DIR] [--no-ingest]
 
 Inputs: the map seed, the shipped hand and reading layers (MapOverlay's stack: `entry` pieces are their change queue), the people
-(`people` pieces, bake/transform_people.py) and the layout (`layout_room` pieces, bake/transform_layout_rooms.py). Per edit: a room is
+(`people` pieces, bake/people/transform_people.py) and the layout (`layout_room` pieces, bake/transform_layout_rooms.py). Per edit: a room is
 computed again when anything it read changed (its `room_fact_reads` piece lists every room and map cell its rules looked at), when a room
 it leads to or from changed, or when a layer section that is no room's (terrain, regions, areas) changed; the rest keep their pieces.
 The rooms woken run in chunks on the bake's fork pool (bake/shared/piece_runner.py), the parent alone puts.

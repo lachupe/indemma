@@ -155,7 +155,7 @@
   },
   "people": {
    "modules": [
-    "bake.transform_people"
+    "bake.people.transform_people"
    ],
    "imports": {}
   },

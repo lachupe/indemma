@@ -5390,7 +5390,7 @@
   {
    "id": "place.people",
    "sees": "which people built a room: one row word of data/folk_sizes.json (its house, hut, kit, door and storey follow it)",
-   "stage": "3 bake Python (the release's people step, before the Godot steps; its one writer the piece store's export, bake/transform_people.py, ADR 0256)",
+   "stage": "3 bake Python (the release's people step, before the Godot steps; its one writer the piece store's export, bake/people/transform_people.py, ADR 0256)",
    "owner": "bake/inputs/folk.py:build_people",
    "record": "data/world/people.json",
    "readers": [

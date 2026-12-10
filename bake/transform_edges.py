@@ -6,7 +6,7 @@
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
 show what changes." / "we expect the blast radius of changes to be rational and small".
 
-Inputs: the map seed, the shipped hand and reading layers (`entry` pieces), the people (`people` pieces, bake/transform_people.py) and the
+Inputs: the map seed, the shipped hand and reading layers (`entry` pieces), the people (`people` pieces, bake/people/transform_people.py) and the
 layout (`layout_room` and `layout_space` pieces, bake/transform_layout_rooms.py, which runs before this step). One run: the pieces changed
 since the step's cursor become the per-room run's tokens (a room, a cell, a space; a layer section that is no room's, the layout's
 `meta` or a new store or code key: the whole map), and per_room.run() decides again only the records, rooms and frames whose reads hold
