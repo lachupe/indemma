@@ -1,13 +1,12 @@
 extends WindowHook
 
-
 const CLUTTER_SHADER: Shader = preload("res://src/runtime/world/shaders/cover_clutter.gdshader")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const EAR_LENGTH: float = 0.16
 const EAR_WIDTH: float = 1.8
 const CHUNKS: Dictionary = {"cover": 2, "grass": 1}
-const SETTLE_USEC: int = 2500
+const SETTLE: StringName = &"cover.settle"
 const POSES: StringName = &"cover_poses"
 const PLANS_AT_ONCE: int = 3
 const KEEP_MARGIN: float = 24.0
@@ -111,13 +110,15 @@ func process_frame_work() -> void:
 		_focus = focus
 		seek(window)
 	ask(window)
-	var until: int = Time.get_ticks_usec() + SETTLE_USEC
+	var started: int = Time.get_ticks_usec()
+	var until: int = started + window.budget.take(SETTLE)
 	for chunk: Vector2i in _wanted.duplicate():
 		if Time.get_ticks_usec() >= until:
 			break
 		if _plans.has(chunk) and build_chunk(window, chunk, until):
 			_wanted.erase(chunk)
 	renew_stale(until)
+	window.budget.spent(SETTLE, Time.get_ticks_usec() - started)
 	_frames += 1
 	if _frames % COUNT_FRAMES == 0:
 		count_shown(window)

@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-10 — Rooms near you are built in small pieces spread over frames, your own room first, so walking stays smooth while the world fills in; the distant map stands in for a room until its walls are up.
+
 ## 2026-12-10 — The Laptop and Minimum presets draw less as the view zooms out: small props drop out by their size on screen, no extra trees are added far off, trees turn simple sooner and less ground cover is laid.
 
 ## 2026-12-10 — Weak laptops draw less around you: on the laptop and minimum presets the window of fully built rooms is 5 cells, filled nearest first, and the forest and side fillers reach only as far as DrawReach allows; beyond the window a far ring of simple shapes stands in for distant rooms, so the horizon stays without their full cost.
@@ -294,5 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — tools: a ticket capture of many views runs as several Godot runs that each fit the 900 s light-job limit, instead of one run cut at 900 s
 
 ## 2026-12-07 — client: engine errors sent with a bug report no longer carry the character's profile folder name
-
-## 2026-12-07 — tools: tools/job.sh start --when-free NAME -- CMD waits in one first-come queue (no package, low memory pressure); hand-written wait loops over job.sh list are refused
