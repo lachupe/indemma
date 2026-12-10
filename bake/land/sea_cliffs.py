@@ -15,7 +15,7 @@ import re
 import numpy as np
 
 from bake.land.water_rules import WATER_GAP
-from bake.shared.rect_faces import faces_across
+from bake.water.rect_faces import faces_across
 from bake.shared.common import WATERY
 from bake.shared import vocab
 

@@ -11,8 +11,6 @@
     "bake.shared.ctx",
     "bake.shared.dirty",
     "bake.shared.exit_rule",
-    "bake.shared.face_angles",
-    "bake.shared.face_parts",
     "bake.shared.fineio",
     "bake.shared.game_defaults",
     "bake.shared.game_file",
@@ -34,7 +32,6 @@
     "bake.shared.paths",
     "bake.shared.piece_runner",
     "bake.shared.reads",
-    "bake.shared.rect_faces",
     "bake.shared.rect_index",
     "bake.shared.shapefile",
     "bake.shared.slope_words",
@@ -277,7 +274,10 @@
     "bake.marsh": "the one marsh rule (is_marshy): a land room that is a marsh is no bank of a water room (bank_levels.land_beside)",
     "bake.edges.door_sites": "the one place a door stands: the fine stage keeps the mountain's field clear of each portal's door",
     "bake.rooms.room_graph": "the rooms' graph rule: the height solve walks the rooms by it",
-    "bake.falls": "the chasms' rule (fall_edges, fall_groups): the story's solve stands a fall's top over its foot by it"
+    "bake.falls": "the chasms' rule (fall_edges, fall_groups): the story's solve stands a fall's top over its foot by it",
+    "bake.planes.face_parts": "the abrupt faces' parts (BED, WALL): the horn rule reads which part of a face a point lies on",
+    "bake.planes.face_angles": "the abrupt faces' angles (ANGLE_EARTH): the horn rule's face angle is the planes' one",
+    "bake.water.rect_faces": "the one rule of which rect faces lie across a line (faces_across): the sea cliffs find the water's faces by it"
    }
   },
   "coarse_plan": {
@@ -331,6 +331,7 @@
     "bake.mouth_water",
     "bake.outlines",
     "bake.wade",
+    "bake.water.rect_faces",
     "bake.water_bake",
     "bake.water_channels",
     "bake.water_courses",
@@ -378,6 +379,8 @@
     "bake.mouth_setin",
     "bake.mouth_sunk",
     "bake.named",
+    "bake.planes.face_angles",
+    "bake.planes.face_parts",
     "bake.planes_context",
     "bake.planes_faces",
     "bake.planes_guard",

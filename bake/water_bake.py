@@ -59,7 +59,7 @@ from bake.water_grid import N4, N8, _box, _depth_in, _dilate  # noqa: E402,F401
 from bake.land.bank_levels import bank_floors, land_beside
 from bake.land.room_reaches import room_reaches
 from bake.land.water_links import water_links
-from bake.shared.rect_faces import faces_across
+from bake.water.rect_faces import faces_across
 from bake.land.water_rules import WATER_GAP, BANK_DROP_MOST, BANK_UNDER, HELD_SHORT, LAKE_NAMES, LAKE_SPREAD, SAME_LEVEL
 from bake.water_joins import FALL_NAMES, real_fall  # noqa: F401
 from bake.water_pieces import WindowInputs, decode_window, encode_window, reach_record, window_key  # noqa: E402

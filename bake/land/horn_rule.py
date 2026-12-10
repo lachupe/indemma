@@ -1,7 +1,7 @@
 import numpy as np
 
-from bake.shared.face_angles import ANGLE_EARTH
-from bake.shared.face_parts import BED, WALL
+from bake.planes.face_angles import ANGLE_EARTH
+from bake.planes.face_parts import BED, WALL
 from bake.shared.grid import CELL_UNITS as UNITS
 
 CREST_HALF = 1.0

@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.land.water_rules import BRIDGE_GAP
-from bake.shared.rect_faces import faces_across
+from bake.water.rect_faces import faces_across
 
 ## A hand course (rivers_hand.json) leaves a room's side when its end lies this far (cells) off the side's line, inside the side's span.
 COURSE_LEAVES = 0.75

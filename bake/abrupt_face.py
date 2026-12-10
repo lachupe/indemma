@@ -48,8 +48,8 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.shared.face_angles import ANGLE_BANK, ANGLE_BROAD, ANGLE_EARTH, ANGLE_SHEER, LEAST_ANGLE
-from bake.shared.face_parts import BED, FREE, LIP, WALL
+from bake.planes.face_angles import ANGLE_BANK, ANGLE_BROAD, ANGLE_EARTH, ANGLE_SHEER, LEAST_ANGLE
+from bake.planes.face_parts import BED, FREE, LIP, WALL
 
 OWNERS = ("hill", "canyon", "fall", "cliff", "bank", "ridge")
 RIM_HOLD = 2.0              # units of a sharp face's rim lip held at the rim past the wall's top (the edge stays an edge)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.land.water_rules import WATER_GAP
-from bake.shared.rect_faces import faces_across
+from bake.water.rect_faces import faces_across
 
 
 ## Rooms of water side by side are one water (closed_sides(): no bank between them): their water stays joined, through a channel at least

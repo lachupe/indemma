@@ -40,7 +40,7 @@ from bake.shared import land_codecs, solver, vocab  # noqa: E402
 from bake.shared.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.shared.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
 from bake.land.water_rules import BRIDGE_GAP, WATER_GAP
-from bake.shared.rect_faces import faces_across
+from bake.water.rect_faces import faces_across
 from bake.shared.rect_index import RectIndex
 
 ## ---- The thresholds. Each is one number here; the user's taste answers (design section 5) are one-line changes. ----
