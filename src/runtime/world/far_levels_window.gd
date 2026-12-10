@@ -7,7 +7,6 @@ const LEVELS_MOST: int = 3
 var file: FarLevelsFile
 var rings: Array[TileRing] = []
 var texture: Texture2DArray
-var decode: bool = false
 
 static func open(folder: String) -> FarLevelsWindow:
 	if not FarLevelsFile.exists(folder):
@@ -33,8 +32,8 @@ static func open(folder: String) -> FarLevelsWindow:
 	var passes: int = shapes[0].passes
 	var window := FarLevelsWindow.new()
 	window.file = read
-	window.decode = not RenderingServer.has_os_feature("s3tc")
-	var blank := Image.create_empty(shapes[0].side(), shapes[0].side(), true, Image.FORMAT_RGBA8 if window.decode else FarLevelsFile.PIXELS)
+	read.decode = not RenderingServer.has_os_feature("s3tc")
+	var blank := Image.create_empty(shapes[0].side(), shapes[0].side(), true, Image.FORMAT_RGBA8 if read.decode else FarLevelsFile.PIXELS)
 	var layers: int = 0
 	var sizes: Array[int] = []
 	for level: int in range(shapes.size()):
@@ -43,7 +42,7 @@ static func open(folder: String) -> FarLevelsWindow:
 	window.texture = TileRing.blank_array(blank, layers)
 	var base: int = 0
 	for level: int in range(shapes.size()):
-		window.rings.append(TileRing.new(sizes[level], window.texture, base, passes, window.has_at.bind(level), window.read_at.bind(level)))
+		window.rings.append(TileRing.new(sizes[level], window.texture, base, passes, read.has_at.bind(level), read.tile_at.bind(level)))
 		base += sizes[level] * sizes[level] * passes
 	var coarsest: TileRing = window.rings[shapes.size() - 1]
 	coarsest.follow(whole.position)
@@ -59,16 +58,6 @@ static func whole_tiles(tiles: Array[Vector2i]) -> Rect2i:
 		low = low.min(tile)
 		high = high.max(tile)
 	return Rect2i(low, high - low + Vector2i.ONE)
-
-func has_at(at: Vector2i, level: int) -> bool:
-	return file.has(level, at)
-
-func read_at(at: Vector2i, level: int) -> Array[Image]:
-	var images: Array[Image] = file.tile(level, at)
-	if decode:
-		for image: Image in images:
-			image.decompress()
-	return images
 
 func follow(centre: Vector2, world_origin: Vector2) -> void:
 	var at: Vector2 = centre + GroundFieldWindow.offset_of(world_origin)

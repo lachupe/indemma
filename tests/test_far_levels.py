@@ -301,6 +301,20 @@ class Rules(unittest.TestCase):
     def test_the_far_step_reads_no_file_beyond_the_cleared_table(self):
         self.assertEqual(sorted(set(fl.FILE_READS) - self.CLEARED), [], "a far step file read is a ratchet: move the input to pieces")
 
+    def test_the_undrawn_files_are_handed_when_present_and_never_keyed(self):
+        self.assertEqual(sorted(set(fl.LOADED_UNDRAWN) & set(fl.FILE_READS)), [])
+        handed = fl.Handed.__new__(fl.Handed)
+        for name in fl.LOADED_UNDRAWN:
+            with self.assertRaises(KeyError):
+                handed.named(name)
+        with tempfile.TemporaryDirectory() as release, tempfile.TemporaryDirectory() as jobs:
+            open(os.path.join(release, "land_cells.bin"), "wb").close()
+            fl.link_handed(release, jobs)
+            linked = set(os.listdir(jobs))
+            self.assertIn("land_cells.bin", linked)
+            self.assertNotIn("cuts.bin", linked)
+            self.assertTrue(set(fl.FILE_READS) <= linked)
+
     def test_a_file_outside_the_table_is_refused(self):
         handed = fl.Handed.__new__(fl.Handed)
         with self.assertRaises(KeyError):
