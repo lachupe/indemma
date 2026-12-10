@@ -97,7 +97,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
   (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
   land --emit=FILE                        (needs --map; the answers on the bake folder's land, into its found_land.json, then the layout as layout does)
-  layout --emit=FILE                      (needs --map; the layout the game draws, laid out on the bake folder, handed to bake/transform_layout.py as FILE)
+  layout --emit=FILE                      (needs --map; the layout the game draws, laid out on the bake folder, handed to bake/layout/transform_layout.py as FILE)
   review [--type=T] [--rule=S-8] [--flag=F] [--json]
   accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
   reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
@@ -106,7 +106,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
                                           --facts the settle input and --census the rect census the bake reads: BakeFacts)
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
 See the header of bake/steps/found_tool.gd and the found layer section of docs/current/map-knowledge.md."""
-const NO_EMIT: String = "found %s needs --emit=<the file the layout is handed over as>: python3 -m bake.transform_layout step runs it and puts the layout into the store"
+const NO_EMIT: String = "found %s needs --emit=<the file the layout is handed over as>: python3 -m bake.layout.transform_layout step runs it and puts the layout into the store"
 const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers=", "--dir=", "--steps=", "--type=",
 	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--facts=", "--census=", "--people=", "--emit="]
 const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]

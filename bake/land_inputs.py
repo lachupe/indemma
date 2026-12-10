@@ -447,7 +447,8 @@ def plates_of(owners):
 
 
 def read_inputs(release, store, map_path):
-    from bake import baked_layout, ground_owners
+    from bake import ground_owners
+    from bake.layout import baked_layout
     from bake.shared import world_io
     from bake.inputs import room_reading as rr
     world = world_io.WorldFolder(release)

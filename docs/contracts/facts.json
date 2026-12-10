@@ -7985,7 +7985,7 @@
    "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
    "stage": "bake (found land, release step 8)",
    "owner": "bake/steps/found_tool.gd:hand_layout",
-   "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (BakedLayout.state_of() handed over by LayoutEmit.write(), put by bake/transform_layout.py step, the pieces' form bake/baked_layout.py); the game reads data/world/layout.var, the export of those pieces (bake/transform_layout.py export), binary only",
+   "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (BakedLayout.state_of() handed over by LayoutEmit.write(), put by bake/layout/transform_layout.py step, the pieces' form bake/layout/baked_layout.py); the game reads data/world/layout.var, the export of those pieces (bake/layout/transform_layout.py export), binary only",
    "readers": [
     "src/shared/map/baked_layout.gd",
     "src/runtime/app/baked_map_load.gd"
@@ -8459,12 +8459,12 @@
    "sees": "each world room's ground on the land (its tint, kind, road widths, secret sides, road offsets and their found-state snapshot, rect and rank), the spaces' feet on the land and the trodden paths: one record set the game's GroundRaster and the far tiles' harness both draw from; the far tiles draw through the same GroundRaster with GroundSight.far(): every room visited but those behind a secret way (the room's \"b\": its part of the room graph over open exits is not the largest of the parts its secret exits join, MapPresentation.secret_door the one secret test), no secret found (secret sides' roads zeroed, sensitive offsets at the not-found state, paths through a secret door hidden), a space's foot drawn unless its way in is secret (the foot's \"hidden\"); so no secret's row reaches a far tile (tests/far_ground_secrets_smoke.gd)",
    "stage": "3 bake step layout",
    "owner": "bake/ground/ground_model.gd:room_rows",
-   "record": "the layout producer's room_rows section (baked_room / baked_space pieces), exported to room_rows.bin beside layout.var (bake/room_rows.py)",
+   "record": "the layout producer's room_rows section (baked_room / baked_space pieces), exported to room_rows.bin beside layout.var (bake/layout/room_rows.py)",
    "readers": [
     "src/shared/map/room_rows_file.gd",
     "src/shared/map/baked_layout.gd",
-    "bake/room_rows.py",
-    "bake/transform_layout.py",
+    "bake/layout/room_rows.py",
+    "bake/layout/transform_layout.py",
     "src/shared/map/ground_table.gd",
     "src/shared/map/ground_input.gd",
     "src/shared/map/ground_path.gd",

@@ -18,7 +18,7 @@ from bake import cover_field
 from bake import far_levels_file as flf
 from bake import far_packed
 from bake import land_table
-from bake import room_rows
+from bake.layout import room_rows
 from bake.shared import tile_pieces
 from bake.shared import world_io
 from bake.shared.common import UnionFind

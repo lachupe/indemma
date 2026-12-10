@@ -80,7 +80,7 @@ class ReleaseDryRun(unittest.TestCase):
                     value = word.split("=", 1)[1] if "=" in word else word
                     path = os.path.realpath(os.path.join(ROOT, value)) if "/" in value else ""
                     self.assertFalse(path == world or path.startswith(world + os.sep), (number, words))
-        writers = {"tools/world_bake.py": "--out", "bake.facts.transform_facts": "--out=", "bake.transform_layout": "--world="}
+        writers = {"tools/world_bake.py": "--out", "bake.facts.transform_facts": "--out=", "bake.layout.transform_layout": "--world="}
         for number, commands in self.every.items():
             for words in commands:
                 for script, flag in writers.items():

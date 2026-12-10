@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 
-from bake import baked_layout, layout_rows
+from bake.layout import baked_layout, layout_rows
 from bake.shared import game_file
 
 OUT = "room_rows.bin"

@@ -8,7 +8,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import baked_layout, layout_rows, room_rows, transform_layout as T
+from bake.layout import baked_layout, layout_rows, room_rows, transform_layout as T
 from bake.shared import game_file, godot_variant, manifest  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 

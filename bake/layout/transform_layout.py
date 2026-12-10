@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 
-from bake import baked_layout, layout_rows, room_rows
+from bake.layout import baked_layout, layout_rows, room_rows
 from bake.shared import game_file
 from bake.shared.common import PROJECT
 
@@ -107,7 +107,7 @@ def pack(emit, out):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python3 -m bake.transform_layout",
+    parser = argparse.ArgumentParser(prog="python3 -m bake.layout.transform_layout",
                                      description="The baked layout: the found land producer's layout into the piece store, and the game's "
                                      "layout.var from the pieces (FEAT.586).")
     sub = parser.add_subparsers(dest="what", required=True)
@@ -116,7 +116,7 @@ def main(argv=None):
     step.add_argument("--world", required=True, help="the bake folder the layout is laid out on")
     step.add_argument("--verb", choices=VERBS, default="land", help="land: the placement answers too (found_land.json); layout: the layout alone")
     step.add_argument("--store", default=None)
-    out = sub.add_parser("export", help="layout.var, the game's row file of the pieces (bake/layout_rows.py), into the bake folder")
+    out = sub.add_parser("export", help="layout.var, the game's row file of the pieces (bake/layout/layout_rows.py), into the bake folder")
     out.add_argument("--world", required=True)
     out.add_argument("--store", default=None)
     packed = sub.add_parser("pack", help="a fixture: a producer's emitted layout as the game's layout.var, through the pieces' form, no store")

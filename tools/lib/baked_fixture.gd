@@ -4,7 +4,7 @@ extends RefCounted
 const LAYOUT_ROOMS = preload("res://bake/steps/layout_rooms.gd")
 const BAKE_WAYS = preload("res://bake/steps/bake_ways.gd")
 const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.tools import room_facts_fixture; sys.exit(room_facts_fixture.main(sys.argv[2:]))"
-const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
+const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.layout import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
 const LAND_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import land_fixture; sys.exit(land_fixture.main(sys.argv[2:]))"
 const LAND_MARGIN: int = 16
 

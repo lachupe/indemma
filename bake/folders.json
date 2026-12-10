@@ -577,10 +577,10 @@
   },
   "layout": {
    "modules": [
-    "bake.baked_layout",
-    "bake.layout_rows",
-    "bake.room_rows",
-    "bake.transform_layout"
+    "bake.layout.baked_layout",
+    "bake.layout.layout_rows",
+    "bake.layout.room_rows",
+    "bake.layout.transform_layout"
    ],
    "imports": {}
   },

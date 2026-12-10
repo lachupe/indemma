@@ -155,7 +155,7 @@ def join(pieces):
 def read(tx, fields=None):
     top = tx.get(FIELD, STATE)
     if top is None:
-        raise NotALayout("the store holds no baked layout (python3 -m bake.transform_layout step)")
+        raise NotALayout("the store holds no baked layout (python3 -m bake.layout.transform_layout step)")
     if fields is None:
         held = {key: value for key, value in tx.all(FIELD).items() if key != STATE}
         return _state(top, _joined(held, tx.all))
@@ -174,7 +174,7 @@ def read_section(tx, section, names):
         if value is not None:
             held["%s/%s" % (section, name)] = value
     if not held:
-        raise NotALayout("the store's layout holds no %s (python3 -m bake.transform_layout step)" % section)
+        raise NotALayout("the store's layout holds no %s (python3 -m bake.layout.transform_layout step)" % section)
     return {field.split("/", 1)[1]: value for field, value in _joined(held, tx.all).items()}
 
 

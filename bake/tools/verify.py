@@ -895,7 +895,7 @@ def verify_layout_pieces(folder, expect, exported=False):
     rows = found or []
     for row in rows[:6]:
         say("      %s %s: the room steps %s, the game %s" % row)
-    told = "layout.var is not the export of this checkout's store (python3 -m bake.transform_layout export writes it)" if apart else \
+    told = "layout.var is not the export of this checkout's store (python3 -m bake.layout.transform_layout export writes it)" if apart else \
         "%d rooms differ %s" % (len(rows), [r[0] for r in rows[:8]])
     expect(not apart and not rows, "the room steps decided on the layout the game lays: %s" % told, "layout_pieces", 1 if apart else len(rows))
 

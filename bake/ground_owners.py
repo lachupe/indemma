@@ -171,7 +171,7 @@ LAYOUT_FIELDS = ("frames", "rects", "claimed", "_world_cells", "grounds", "place
 
 
 def read(world, store):
-    from bake import baked_layout
+    from bake.layout import baked_layout
     layout = baked_layout.read(store.reader(), LAYOUT_FIELDS)["layout"]
     table = paths.read_json(os.path.join(world, "edges.json.gz"))
     frames = plain(layout["frames"])
@@ -200,7 +200,7 @@ def read(world, store):
             raise ValueError("ground_owners: room %s is drawn in %r by the layout and in %r by the edge table" % (rid, frame, rooms[rid][0]))
     grounds = layout.get("grounds", {})
     if not grounds:
-        raise ValueError("ground_owners: the store's layout holds no ground records (`grounds`): python3 -m bake.transform_layout step puts them")
+        raise ValueError("ground_owners: the store's layout holds no ground records (`grounds`): python3 -m bake.layout.transform_layout step puts them")
     holds = [rid for rid, record in grounds.items() if record.get("h")]
     lifted = [rid for rid, record in grounds.items() if record.get("x")]
     fixed = list((paths.read_json(os.path.join(world, "heights.json")).get("fixed") or {}).keys())
@@ -432,7 +432,7 @@ def main(argv=None):
     try:
         store = Store(args.store or store_path(), create=False)
     except NoStore as error:
-        print("ground_owners: %s (python3 -m bake.transform_layout step puts the layout)" % error, file=sys.stderr)
+        print("ground_owners: %s (python3 -m bake.layout.transform_layout step puts the layout)" % error, file=sys.stderr)
         return 1
     try:
         record = compose(read(args.world, store))
