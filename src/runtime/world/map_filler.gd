@@ -489,8 +489,9 @@ func add_layer(node: Node3D, key: String, made: Array, on: bool) -> void:
 	layer.multimesh.instance_count = int(made[1])
 	layer.multimesh.buffer = made[0]
 	layer.set_meta(DialRanks.BASE, int(made[2]))
-	DrawReach.far(layer, float(made[3]), FarLevels.plan_of(made[4] as Array))
-	BatchPoses.keep(layer, made[4])
+	var poses: Array = made[4]
+	DrawReach.far(layer, float(made[3]), FarLevels.plan_of(poses))
+	BatchPoses.keep(layer, poses)
 	if bool(made[5]):
 		layer.name = "Beyond_" + key.get_slice("|", 1)
 		layer.set_meta(BEYOND, true)

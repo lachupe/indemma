@@ -48,11 +48,11 @@ static func window_cells(detail: String = "") -> int:
 static func whole_storey(detail: String = "") -> bool:
 	return bool(WHOLE_STOREY[word(detail)])
 
-static func far_cells(detail: String = "", in_eyes: bool = false) -> int:
-	return int((FAR_CELLS_EYES if in_eyes else FAR_CELLS)[word(detail)])
+static func far_cells(detail: String = "", eyes: bool = false) -> int:
+	return int((FAR_CELLS_EYES if eyes else FAR_CELLS)[word(detail)])
 
-static func far_reach(detail: String = "", in_eyes: bool = false) -> float:
-	return float(far_cells(detail, in_eyes)) * Grid.SIZE
+static func far_reach(detail: String = "", eyes: bool = false) -> float:
+	return float(far_cells(detail, eyes)) * Grid.SIZE
 
 static func far_bias(detail: String = "") -> float:
 	return float(FAR_BIAS[word(detail)])
