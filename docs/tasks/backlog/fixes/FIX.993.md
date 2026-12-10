@@ -38,7 +38,7 @@ Updated: 2026-12-10 CET
 Commit: branch fix/993-hud-on-change
 Implemented: HudInputs (one dirty-flag mechanism); the action rows, the fight line and the Log's scroll-bar mirror on it;
 InputBindings indexes its chords by command once per lay (the repaint's real cost); facts row hud.repaint with its forbid
-Validation: six HUD smokes, bindings and log smokes green; laptop tours and a fake-feed probe before/after (below)
+Validation: quick_gate passed (4 of 4 + 162 Python modules); six HUD, bindings and log smokes green; laptop tours and a fake-feed probe before/after (below)
 Next action: land; PERF.92 moves the other pieces (known list of hud.repaint)
 Blockers / unverified: one fight-line repaint still costs ~1.1-1.4 ms (its seen key and six model answers), on change only
 
