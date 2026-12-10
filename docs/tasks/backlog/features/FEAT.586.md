@@ -188,10 +188,17 @@ Implemented:
   land and sea questions read from the land folder, every run (under a second on the whole map).
 - `bake/transform_edge_land.py`: Godot (`bake/steps/edge_land.gd`, now face only) runs only when the face questions or the land moved
   (`faces_key()`, piece `land_asked/faces`); no face question, no Godot.
-- `tools/edge_land_parity.py` (+ `.gd`): the parity of the Python answers against the GDScript readers on one land folder.
 
-Open (slice 2b): the facts as per-tile pieces written by the land stage and exported to the game in binary; every cell-level reader
-reads them and its own computation is deleted (LandAsk.land_* used by MapPresentation.boundary outside the edge step, forest_band,
-water_reaches, map_terrain, GroundHeight, ground_edges, terrain_facts, path_rules); `LandAsk.land_bank` stays while
-MapPresentation.boundary (bake ways, src/runtime) calls it.
+Slice 2b (same branch, lands with 2a):
+- The cell facts as pieces: `bake/land_cells_step.py` puts kind `land_cells` (keyed `<stage>:tx,ty`, 32-cell world tiles) and exports
+  `land_cells.bin` (bit 0 sea, bit 1 land; world.json `land_cells`) at the planes stage's end, beside the sea mask.
+- The banks resolved once: `bake/side_banks.py` (rule bank(): own row of borders.banks, else the first room beside's back row; beside
+  from the layout_room pieces) puts kind `side_bank` (keyed `<stage>:room`) and exports side_banks.json with its row file side_banks.var.
+- The edge step's land, sea and bank answers read those files. The game reads them through LandCellFacts / WorldRows held by GroundLand
+  (from the WorldSurface, or BakedFixture.SampledLand in smokes): LandRead.cell_sea, cell_land, side_bank.
+- Redirected and their own cell computation deleted: LandAsk (land_bank, land_land_at, land_sea_at gone), map_terrain sea_look,
+  water_reaches, path_rules, forest_band, GroundHeight.open_cell, ground_edges, terrain_facts; WorldSurface.banks and
+  tools/edge_land_parity gone. facts rows land.cell and land.side_bank forbid the old reads (ratchet 0).
+- Proof: on a copy of the shipped land, 0 of 536,976 land cells, 0 of 270,043 sea cells and 0 of 3,245 bank sides differ from the old
+  GDScript readers; beside() on the no-land and land layouts equal for all 30,035 rooms.
 "A release bake starts no Godot" waits for part c: the face question's inputs (elevation solve, ground records on the land) as pieces.
