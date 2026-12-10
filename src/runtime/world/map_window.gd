@@ -6,6 +6,7 @@ var reach_preload: ReachPreload = ReachPreload.new(self)
 var resting_pool: RestingPool = RestingPool.new(self)
 var local_spaces: LocalSpaces = LocalSpaces.new(self)
 var roofing: WindowRoofs = WindowRoofs.new(self)
+var guides: WindowGuides = WindowGuides.new(self)
 var wall_fade: WallFade = WallFade.new(self)
 var buildings := BuildingIndex.new()
 var stand_in_renew: StandInRenew = StandInRenew.new(self)
@@ -306,6 +307,7 @@ func refresh(id: String) -> void:
 	_shown_retired.clear()
 	reach_preload.shown_ahead = false
 	_far_stale = true
+	guides.dirty = true
 	if frame != active_frame or storey != drawn_storey:
 		forget_far()
 		budget.open(STEP_SWITCH)
@@ -605,6 +607,7 @@ func stream(delta: float) -> void:
 		freed_most = maxi(freed_most, free_evicted(delta))
 		budget.close()
 	make_distant()
+	guides.follow()
 	if not stepped and not layout_pending:
 		budget.open(ReachPreload.REACH)
 		reach_preload.follow_reach()
@@ -797,6 +800,7 @@ var _stale: Dictionary[String, bool] = {}
 
 func erase_view(id: String) -> void:
 	views.erase(id)
+	guides.dirty = true
 	_stale.erase(id)
 	_side_stale.erase(id)
 
@@ -1829,7 +1833,7 @@ func update_owners(id: String) -> void:
 	for side: int in range(4):
 		if not (view.long_sides[side] as Array).is_empty():
 			view.wall_shells[side].visible = not under_model
-			view.guides[side].visible = grid_enabled
+			guides.set_side(id, side, true)
 			var next: Array = layout.beside(id, side)
 			for piece: Array in view.long_sides[side]:
 				var shown: bool = not under_model
@@ -1842,7 +1846,7 @@ func update_owners(id: String) -> void:
 			continue
 		var context: EdgeContext = edge_context()
 		var owner: bool = EdgeLayer.owns_side(context, view, side)
-		view.guides[side].visible = grid_enabled and owner
+		guides.set_side(id, side, owner)
 		if view.is_in_group(&"owner_seen") and view.wall_shells[side].visible != owner:
 			owner_flips += 1
 			owner_flips_shown += int(owner)
@@ -1896,6 +1900,7 @@ func set_details_shown(on: bool) -> void:
 	if on == details_shown:
 		return
 	details_shown = on
+	guides.dirty = true
 	surround.visible = on and active_frame != MapLayout.WORLD and surround.body != null
 	for view: MapRoomView in views.values():
 		view.visible = on and not local_spaces.under_shell(view.id)
@@ -1919,6 +1924,6 @@ static func grid_mode_of(value: Variant) -> String:
 func set_grid_mode(mode: String) -> void:
 	grid_mode = mode if mode in GRID_MODES else "off"
 	horizon.set_grid(grid_enabled, grid_mode == "soft")
-	RoomExits.set_guides_soft(grid_mode == "soft")
 	if catalogue != null:
 		update_boundaries()
+	guides.follow()

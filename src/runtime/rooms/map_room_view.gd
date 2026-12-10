@@ -11,7 +11,6 @@ var drawn_view_of: Callable
 var model_walled: Callable
 var indoor: bool = false
 var lidded: bool = false
-var guides: Array[MeshInstance3D] = []
 var doors: Array[String] = []
 var paths: Array[String] = []
 var terrain: String = ""
@@ -194,7 +193,6 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 			if phases != null: phases.lap(RoomPhases.SIDES)
 			var along_marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
 			RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * DrawnGround.in_room(self, along_marker))
-			guides.append(RoomExits.build_guide(self, side))
 			if phases != null: phases.lap(RoomPhases.MARKERS)
 			continue
 		var boundary: Dictionary = KnownExits.closure_on(catalogue, id, side)
@@ -231,7 +229,6 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		if phases != null: phases.lap(RoomPhases.SIDES)
 		var marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
 		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], marker + Vector3.UP * DrawnGround.in_room(self, marker))
-		guides.append(RoomExits.build_guide(self, side))
 		if phases != null: phases.lap(RoomPhases.MARKERS)
 	FrameBudget.begin(&"room.tail")
 	RoomCliffs.build_corner_masses(self)
