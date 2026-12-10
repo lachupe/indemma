@@ -14,7 +14,8 @@ import sys
 import numpy as np
 
 from bake.shared import exit_rule
-from bake import area_solve, gem_nodes, landform_field, sea_cliffs
+from bake import area_solve, landform_field, sea_cliffs
+from bake.sockets import gem_nodes
 from bake.side_plan import side_hand
 from bake.inputs import hand_layers, hand_receipts
 from bake.shared import hand_layer_files
@@ -37,8 +38,7 @@ HERE = TOOLS  # the tools folder (world_bake.py's HERE)
 # same, `level` and `share` make rooms one level, and the elevation entries of the overlays become steps of the same kind.
 # A room is off storey 0 only for a reason (decide_storeys()); the rest stand on the land, which the solve raises.
 STORY_STEPS = tuple((step, pattern) for _word, step, pattern in vocab.step_rows("elevation"))   # data/vocab/step_words.json, MapElevation.STEP_WORDS' file
-STORY_STEP_DEFAULT = vocab.step_default("elevation")   # MapElevation.DEFAULT_STEP: when the words say nothing
-from bake.shared.grid import LEVEL_HEIGHT as STORY_STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
+from bake.shared.grid import LEVEL_HEIGHT as STORY_STOREY, STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
 # fix10 (the user, 2026-10-18: "exits up&down especially on plains are not very shallow. We once introduced special step in baking, which
 # tried to amplify too shallow up&downs"; 7648 Climbing into the Grey Mountains, 101706 A Bushy Hollow): the old client rule (MapElevation's
 # MIN_DRAWN_STEP and the rule ledge, FIX.125: "the rooms separated by a vertical wall or a very steep side") gave a way up or down in the
@@ -56,8 +56,6 @@ STORY_NEAR = 3                        # MapElevation.NEAR / room_heights(): a wa
 STORY_WORDS = re.compile(r"\b(flets?|talans?|tree ?houses?|platforms?|towers?|battlements?|ramparts?|wall ?walk|tree ?tops?|forest canopy|"
                          r"top of (?:an? |the )?(?:\w+ ){0,2}tree)\b|\b(?:in|on|up) a tree\b|\bin the branches\b", re.I)
 STORY_SLACK = 0.3                     # the solve aims this far past a step: float16 and the coarse corrections take some back
-STORY_LEVEL_TOLERANCE = 0.3           # a `level` statement holds within this (SPEC says 0.05 for the solve; the floors add rounding)
-STORY_TOLERANCE = 0.01
 WALK_FLOOR_RULES = False                # worker A's trial (rules-land.md): pulling over-limit steps and raising dips moves accepted floors (8260 118.5 -> 109.7), so off; walkability comes from the new surface (design/surface.md)
 STEP_DRIFT = 14.0                      # a walked step this far over its limit after the first solve is brought back to it (story_enforce)
 STEP_ROUNDS = 8

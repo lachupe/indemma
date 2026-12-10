@@ -28,7 +28,7 @@ PLATE_CLEAR = 1.0
 BRIDGE_HALF = 3.5               # a bridge's plate is a strip as wide as its deck along it (WayShape.DECK_WIDTH 7; 6.4 until FEAT.124, review 21)
 BRIDGE_REACH = 7.5
 G_CLIMB = 2.5
-G_STAIR = 1.0                   # a stair laid on a walked way too steep for its walk (FEAT.287, a socket's way in: bake/socket_fit.py stairs()), 45 degrees
+G_STAIR = 1.0                   # a stair laid on a walked way too steep for its walk (FEAT.287, a socket's way in: bake/sockets/socket_fit.py stairs()), 45 degrees
 SQUEEZE_SHARE = 0.45
 STEEP_CUT = STEP_MAX            # bake.json heights.step_max: a drop over this on an unwalked side is a cut
 # A portal's way in (docs/tasks/archive/height-field/entrances.md): a cave's mouth is set INTO a face of the land (review 14, Zaugurz at 8604 east).
@@ -82,3 +82,4 @@ COVER_RISE = 0.15               # units of rise a unit off the nearest plate or 
 COVER_RISE_COR = 0.06           # ... where the nearest is a corridor point: the land beside a walk rises from it more gently (height/surface3: 7721)
 COVER_OVER_COR = 1.0            # ... and stands at most this over the corridor that holds it (the land beside a walk does not climb the hill over it)
 MARSH_WORDS = words.MARSH
+NEED_PAD = 1.2

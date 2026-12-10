@@ -46,9 +46,10 @@ from __future__ import annotations
 import math
 
 from bake.shared import exit_rule
-from bake import bed_outline
+from bake.sockets import bed_outline
 from bake.inputs.ditch_spec import BEARING, ditch_fault, ditch_sides
-from bake import surface_plates
+from bake.shared.surface_math import rim_radius
+from bake.shared.surface_recipe import NEED_PAD
 from bake.shared import grid
 from bake.shared import vocab
 
@@ -196,7 +197,6 @@ def unplated(s, has):
 
 def grade_of(rec):
     """A corridor's grade as the surface judges it (surface_corridors.corridor(): its run takes NEED_PAD over its rise at its grade)."""
-    from bake.surface_corridors import NEED_PAD
     return NEED_PAD * rec.get("d", 0.0) / max(rec.get("run", 0.0), 1e-6)
 
 
@@ -209,9 +209,9 @@ def pre(s, rooms, centre, box, share, rivers=()):
     """The geometry rules (R1-R5, R7) of a resolved socket (socket_bed.resolve()) whose bed is centred at `centre` (cells) with grid half
     extents `box` (units) at `share`: [fault], empty when it fits. `rooms` the surface's rooms ({id: {"rect", "cls", "cx", "cy", "exits",
     "realised", "terrain"}}), `rivers` [[(x, y) cells]]."""
-    from bake import socket_bed
+    from bake.sockets import socket_bed
     out = places(s) + table(s, rooms) + list(s.get("r10") or ())
-    # R12 a layout hint the rule cannot keep (bake/gem_layout.py; a `drop` naming no part is found when the row is read)
+    # R12 a layout hint the rule cannot keep (bake/sockets/gem_layout.py; a `drop` naming no part is found when the row is read)
     out += [fault("R12", None, "hint %(hint)s %(part)s: %(detail)s" % f) for f in s.get("hint_faults") or ()]
     members = [i for i, place in s["rooms"].items() if place in ("on", "atop")]
     # R1 drawn in place (a miniature's own rooms in its bed are drawn in place by it)
@@ -796,7 +796,7 @@ def rim_sides(row, rows, plates, floors=None):
         f = float(floors.get(pid, p["f"]))
 
         def inside(x, y, px=px, py=py, rim=p["rim"]):
-            return np.hypot(x - px, y - py) <= surface_plates.rim_radius(rim, np.arctan2(y - py, x - px))
+            return np.hypot(x - px, y - py) <= rim_radius(rim, np.arctan2(y - py, x - px))
         others.append((pid, inside, lambda x, y, px=px, py=py, f=f, tx=tx, ty=ty: f + tx * (x - px) + ty * (y - py)))
     out = []
     if not others:

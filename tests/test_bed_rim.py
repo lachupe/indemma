@@ -1,4 +1,4 @@
-"""A gem bed's rim (FIX.688, R15: bake/socket_fit.py rim_sides(), the one rule the stage and the release verify read):
+"""A gem bed's rim (FIX.688, R15: bake/sockets/socket_fit.py rim_sides(), the one rule the stage and the release verify read):
 
   - each side of a drawn bed that meets held land at another level (another bed, a room's plate) either fits the grade (its drop at most
     surface_recipe.CUT_GRADE x the free gap) or is a rim WARNING with its side, drop and gap; the gem stays drawn (ADR 0151);
@@ -22,7 +22,7 @@ import numpy as np  # noqa: E402
 
 from bake import abrupt_face as af  # noqa: E402
 from bake import face_kinds as fk  # noqa: E402
-from bake import socket_fit as sf  # noqa: E402
+from bake.sockets import socket_fit as sf  # noqa: E402
 from bake.tools import verify  # noqa: E402
 from bake.shared.surface_recipe import CUT_GRADE, STEEP_CUT  # noqa: E402
 

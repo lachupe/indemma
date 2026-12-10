@@ -4,13 +4,13 @@ A special place (data/overlays/gems_hand.json, a gem in a socket) stands on a le
   - the bed's height (the user, 2026-11-22: readings win, a hilltop place is never dropped to the ways at its foot): a gem with rooms ON or
     ATOP it stands at its members' own solved floors (which carry the readings, statements and relief), less their lift (the median for
     several); the ways in climb to it by the stair rule. An AWAY gem (no room of its own in the solve) stands where the height solve places
-    its bed as a node (bake/gem_nodes.py, `solved_level`), else at the FALLBACK the lowest walked way in (the bed cut, never filled). A hand `level` (a number,
+    its bed as a node (bake/sockets/gem_nodes.py, `solved_level`), else at the FALLBACK the lowest walked way in (the bed cut, never filled). A hand `level` (a number,
     "highest", "lowest", or "way": the floor of its main way in, and no node, so the rooms round it keep their floors) wins. bed_level()'s median
     of the ways stays FEAT.118's rule for a miniature's land rooms (surface_io.land_rooms_of()); a group of one whole-cell room keeps its own
     solved floor (its ways are already in its
     height solve); a room ATOP the gem stands over the bed by the gem's floor (less its sink for a sunk base), so the ways meet the room;
   - the bed is the gem's footprint and a BORDER round it, at most the cells' side times the share (the whole cell on open land, 80% in the
-    mountains: the user, 2026-11-15); a gem that fails the fit check's geometry (bake/socket_fit.py pre(): R1-R5, R7) is not laid, its row
+    mountains: the user, 2026-11-15); a gem that fails the fit check's geometry (bake/sockets/socket_fit.py pre(): R1-R5, R7) is not laid, its row
     names the room, the rule and the numbers (`fails`); its ways' walk (R6) is the corridors' (socket_fit.stairs()) and the final land's (post());
   - the bed is a flat plate of the surface ("socket" kind, plate_sd()): the surface solve eases the land over its rim as round any plate,
     and the planes stage holds it flat at its level (planes_faces.classify(): a socket is held flat as a built floor);
@@ -19,7 +19,7 @@ A special place (data/overlays/gems_hand.json, a gem in a socket) stands on a le
     beside C.bridges) at its node's solved floor (away_level()), and one corridor from each entering room ends at its door point on the bed's edge.
 Sockets S3: before the bed is placed, solve() turns `turn: auto` into a quarter turn and `scale: auto` / `size: auto` into one uniform scale
 (the bed, the gem, its parts and ring scale together; the row's `size` stays the gem's own frame), and a composed gem's parts are placed by
-bake/gem_layout.py once the ring's gates are known.
+bake/sockets/gem_layout.py once the ring's gates are known.
 Only the gems_hand.json rows are laid this way; every other miniature keeps miniature_terraces()'s median until the user has seen these two.
 
 Stage order (water first, terrain, entrances, sides and props): the beds are laid with the plates, before the corridors, the cuts, the
@@ -35,8 +35,8 @@ import zlib
 import numpy as np
 
 from bake.shared import exit_rule
-from bake import bed_outline
-from bake import curtain_walls, gem_layout
+from bake.sockets import bed_outline
+from bake.sockets import curtain_walls, gem_layout
 from bake.inputs import ditch_spec, hand_layers
 from bake.shared.common import PROJECT
 from bake.shared.surface_recipe import CLASS_OF
@@ -78,7 +78,7 @@ def _number(v):
 
 def away_level(s, floors):
     """An AWAY gem's bed level from its walked ways' floors: its hand `level` ("highest" or "lowest"; a number is lay()'s), else the height
-    solve's place for its bed node (`solved_level`, bake/gem_nodes.py: the readings, statements, relief and storeys are in it), else the
+    solve's place for its bed node (`solved_level`, bake/sockets/gem_nodes.py: the readings, statements, relief and storeys are in it), else the
     FALLBACK the lowest walked way in (the bed cut, never filled) when the solve gave the bed nothing: (level, source)."""
     hand = s.get("level")
     if hand in ("highest", "lowest"):
@@ -188,7 +188,7 @@ def solve_turn(s):
     """`turn: auto`: the quarter turn that puts each exit table side (N/E/S/W) on a door of the gem (its piece's `doors`, within DOOR_SPREAD);
     the most sides met wins, then the turn whose front door (the door nearest the model's front) faces the `main` exit's side, then the
     smallest. An enclosure (its gates follow the exits) or a gem with no doors: 0."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     doors = s.get("doors")
     if s.get("enclosure") or s.get("gate") or not doors:
         return 0.0
@@ -218,7 +218,7 @@ def solve(s, rooms, share):
     (`told`, else its largest side), at least 0.7 of it and at least the door floor (door_floor()). A composed gem with `size: auto`: its
     size is the room for it, its scale that over its told size (at most 1.3; 1 without a told size), so its frame stays the told size and the
     parts and ring scale with it; a hand `scale` number wins. A number given by hand is never changed."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     if s.get("turn_auto"):
         s["turn"] = solve_turn(s)
     if not s.get("scale_auto") and not s.get("size_auto"):
@@ -296,7 +296,7 @@ def open_doors(doors, plugs):
     its side. The fit check (R5) and the turn see only the doors left; the game stands the plug's piece in the opening (plug_parts())."""
     if not doors or not plugs:
         return doors
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     out = []
     for d in doors:
         bearing = float(d["bearing"]) if isinstance(d, dict) else float(d)
@@ -446,7 +446,7 @@ def floor_row(row, id_of, pieces, map_rooms):
     height is the bake's). Its rules, each a fault naming the room: R7 exactly one room, `on`, on the map, the piece's gem block; R2 the model
     inside its room's cell; R5 each compass way out of the room meets a door of the model or keeps its line clear of it (a HIDDEN way needs
     neither: socket_fit.stays_wall())."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     out = {"id": str(row.get("id")), "gem": row.get("gem"), "piece": row.get("piece"), "socket": "floor", "rooms": {}, "laid": False, "drawn": False,
            "fails": [], "reason": ""}
     if row.get("is_way"):
@@ -552,7 +552,7 @@ def placement(s, rooms, has):
 def entered_sides(sockets, rooms, rivers=()):
     """{(room, letter)} the sides of rooms named in a fitting gem's exit table (FEAT.349): the gem draws the way in there, so the side leaves
     the surface's portal sides (C.portal_sides: no narrowed plate, no door face, no door box in the planes). Run before the plates, on pre()."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     out = set()
     for s in sockets:
         put = placement(s, rooms, rooms) if s.get("exits") and not socket_fit.unplated(s, rooms) else None
@@ -583,7 +583,7 @@ def measured_at(s, side):
     measured door on that side: its gem block's `doors` entry {bearing, at, ...} whose bearing is the side's (within the door spread), the
     widest when several; None where the block names no door there or gives only bearings. The way in then ends where the model's opening
     really is, not at the side's middle (the user, 2026-11-22: the exits "a bit off" at the gem places)."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     bearing = ditch_spec.BEARING[side]
     found = [d for d in s.get("doors") or () if isinstance(d, dict) and isinstance(d.get("at"), (int, float))
              and socket_fit.apart(float(d["bearing"]), bearing) <= socket_fit.DOOR_SPREAD]
@@ -597,7 +597,7 @@ def approaches(s, rooms, away, centre, half, gates):
     per room AWAY from the gem (FEAT.349): the side from its exit table entry (`side`, N/E/S/W in the world; a `top`/`bottom` way or a row with
     no table: the side toward the room), the door point on the bed's edge at the enclosure's gate toward the room, else at the entry's `at`,
     else at the model's measured door on that side (measured_at()), else the side's middle (door_point()). A way up or down, or a CLIMB exit, is climbed."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     out = []
     for i in away:
         entry = next((e for e in s.get("exits") or () if str(e["room"]) == i), None)
@@ -649,14 +649,13 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
     "cx", "cy", "rect", "cls", "exits"}}), `plate_by_id` their plates, `sockets` resolve()'s, `rivers` [[(x, y) cells]] (the fit check's R3).
     A socket's rooms ON or ATOP the gem take a "socket" plate at the bed's level (flat, its outline the bed: plate_sd()); a socket with none,
     in cells beside the room(s) AWAY from it, gets a bed of its own (FEAT.349): a pseudo room in `beds` (bed_room(), id bed_id()) and its socket
-    plate in `plate_by_id` (surface_plates.bed_plate(); `pt_of` the surface's cells to points, None outside a surface), at away_level(): the
+    plate in `plate_by_id` (bed_plate(); `pt_of` the surface's cells to points, None outside a surface), at away_level(): the
     height solve's place for its node, else the LOWEST walked compass way in (the bed cut, never filled above a way); the entering rooms keep their plates and floors, each walks to its
     door point (`approaches`, the corridors' ends) and a higher one comes down by the stairs (socket_fit.stairs()) or is climbed.
     A socket that fails the fit check (socket_fit.pre()) or has no way to place it is not laid; its row says why (`laid` and `drawn` false,
     `fails` [{rule, room, detail}], `reason`). A laid row lists its compass ways in (`ways_in` [[outside room, member or bed]]) for the stairs
     (socket_fit.stairs()) and the final land's check (socket_fit.post()). `undo` (a dict, filled): {row id: what the bed changed} for unlay()."""
-    from bake import socket_fit
-    from bake import surface_plates
+    from bake.sockets import socket_fit
     beds = {} if beds is None else beds
     floor_of = {i: r["f"] for i, r in rooms.items()}
     socket_rooms = {i for s in sockets for i in s["rooms"]}
@@ -713,7 +712,7 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             level = bed_level([], [floor_of[i] - lift[i] for i in members], keep_own=whole)
             source = "rooms"
         else:
-            # the solve's place for the bed's node (bake/gem_nodes.py), else (FEAT.349) the lowest walked compass way in (a climbed one only
+            # the solve's place for the bed's node (bake/sockets/gem_nodes.py), else (FEAT.349) the lowest walked compass way in (a climbed one only
             # when every way climbs): the bed is cut to it, never above it
             bid = bed_id(s["id"])
             walks = approaches(s, rooms, away, (cx, cy), half, gates)
@@ -793,7 +792,7 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             beds[bid] = bed_room(s, bid, rooms, (cx, cy), s["span"], level, walks)
             if s.get("level") == "way":
                 beds[bid]["by_way"] = True      # the pad follows its way in and is no weight on the rooms round it (tools/room_planes.py)
-            plate_by_id[bid] = bed_outline.with_notches(surface_plates.bed_plate(beds[bid], s["id"], half, s["turn"], pt_of), row)
+            plate_by_id[bid] = bed_outline.with_notches(bed_plate(beds[bid], s["id"], half, s["turn"], pt_of), row)
             row.update(floors={}, carrier=beds[bid]["main"], bed=bid, approaches=walks)
             if undo is not None:
                 undo[s["id"]]["bed"] = bid
@@ -808,7 +807,7 @@ def unlay(rows, rooms, plate_by_id, undo, beds=None, pairs=None):
     (socket_fit.FAILED_KEEPS_OLD): its bed taken out again, the plates and floors of its rooms as lay() found them (`undo`, lay()'s), an AWAY
     gem's own bed plate, its record (`beds`) and its walked pairs (`pairs`, walked_pairs()'s) removed, the row `laid` false. Returns the rooms
     put back (their corridors are the caller's to lay again; the caller drops the corridors of the pairs removed)."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     back = set()
     if not socket_fit.FAILED_KEEPS_OLD:
         return back
@@ -875,3 +874,17 @@ def socket_reach(p):
     """How far from its room's middle a socket plate reaches (units): the bed's far corner."""
     ox, oy = p.get("off", (0.0, 0.0))
     return math.hypot(ox, oy) + math.hypot(p["half"][0], p["half"][1]) + 2.0
+
+
+def bed_plate(b, socket, half, turn, at=None):
+    """The plate of an AWAY gem's own bed (FEAT.349; `b` socket_bed.bed_room()'s record), shaped like bridge_plate(): a "socket" plate, flat at
+    the bed's level, its outline the bed (socket_bed.socket_sd(), `off` 0: centred on its record), no stand radii of a room. `at` the cells'
+    points (ctx.pt_of; None outside a surface: no ci, cj)."""
+    ci, cj = at(b["cx"], b["cy"]) if at is not None else (None, None)
+    least = float(min(half))
+    p = {"order": 0, "id": b["id"], "name": b["name"], "cls": b["cls"], "f": b["f"], "ci": ci, "cj": cj, "cx": b["cx"], "cy": b["cy"], "w": b["w"],
+         "h": b["h"], "cap": float(math.hypot(*half)), "radii0": [least] * 8, "radii": [least] * 8, "tilt": (0.0, 0.0), "phase": (0.0, 0.0),
+         "rects": [], "clip": (99.0,) * 4, "least": least, "stair": [], "edge": [], "fits": [], "nb": [], "kind": "socket", "half": tuple(half),
+         "turn": float(turn), "off": (0.0, 0.0), "socket": socket}
+    p["reach"] = socket_reach(p)
+    return p

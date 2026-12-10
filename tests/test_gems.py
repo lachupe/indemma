@@ -18,7 +18,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import socket_bed
+from bake.sockets import socket_bed
 from bake.inputs import hand_layers  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 

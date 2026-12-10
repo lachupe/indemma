@@ -27,7 +27,8 @@ from __future__ import annotations
 
 import math
 
-from bake import side_small, socket_bed
+from bake import side_small
+from bake.sockets import socket_bed
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 MARGIN = 1.0            # units: the level land round the model's drawn footprint, each side, before the slope eases away

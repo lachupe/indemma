@@ -1,4 +1,4 @@
-"""A gem's optional `bed_cells` (bake/bed_outline.py): the bed's notch, its land, and rows without the list exactly as before. Made-up rooms, no map.
+"""A gem's optional `bed_cells` (bake/sockets/bed_outline.py): the bed's notch, its land, and rows without the list exactly as before. Made-up rooms, no map.
 
     python3 -m unittest tests.test_bed_outline
 """
@@ -11,9 +11,9 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import bed_outline as outline  # noqa: E402
+from bake.sockets import bed_outline as outline  # noqa: E402
 from bake.inputs import hand_layers  # noqa: E402
-from bake import socket_fit as fit  # noqa: E402
+from bake.sockets import socket_fit as fit  # noqa: E402
 from tests.test_socket_fit import lay, room, socket  # noqa: E402
 
 CELLS = [(0, 0), (1, 0), (0, 1), (1, 1)]

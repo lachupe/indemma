@@ -65,7 +65,7 @@ INPUTS = {
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     "data/props/imported_pieces.json": "solve",            # FEAT.287: a gem piece's `gem` block (size, floor, sink, spots) for its socket's bed
-                                                           # (the solve: a gem it refuses adds no bed node, bake/gem_nodes.py)
+                                                           # (the solve: a gem it refuses adds no bed node, bake/sockets/gem_nodes.py)
     "data/vocab/road_words.json": "planes",                # bake/road_surfaces.py (the cover stage): a way's words to its road surface
     "data/props/mouth_frames.json": "planes",              # bake/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
     "data/props/wall_kits.json": "fine_field",
@@ -104,7 +104,7 @@ HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides"
                "readings": "solve", "landmarks": "solve",
                "instances": "read",       # bake/inputs/folk.py's people step, before the Godot steps (O1); bake/sites.py at the planes stage
                "gems": "solve",
-               "play_zones": "planes"}    # FEAT.268: bake/play_zones.py, at the start of the planes stage (beside the sites)           # FEAT.287: an AWAY gem's bed is a node of the height solve (bake/gem_nodes.py), the beds plates of the surface
+               "play_zones": "planes"}    # FEAT.268: bake/play_zones.py, at the start of the planes stage (beside the sites)           # FEAT.287: an AWAY gem's bed is a node of the height solve (bake/sockets/gem_nodes.py), the beds plates of the surface
 INPUTS.update({os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace(os.sep, "/"): HAND_STAGES.get(layer, "read") for layer in hand_layer_files.LAYERS
                if layer not in NOT_YET_INPUTS})
 INPUTS["data/overlays/readings_sides.json"] = "read"

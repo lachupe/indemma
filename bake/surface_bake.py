@@ -62,7 +62,8 @@ from bake.surface_cuts import (DOOR_DEEP, DOOR_HALF, DOOR_LEAN, DOOR_WANDER, SID
 from bake.surface_features import (drop_kind, open_sides_sets, open_water_areas, re_search, ridge_areas,  # noqa: E402,F401
                                    summit_features, water_areas)
 from bake import canyon_gorge  # noqa: E402
-from bake import house_pads, socket_bed, socket_fit  # noqa: E402
+from bake import house_pads
+from bake.sockets import socket_bed, socket_fit  # noqa: E402
 from bake.surface_window import (BAND_OFF_WALK, COVER_LOOK, JOIN_FLOORS, JOIN_REACH, bilinear_pts, cut_cover, cut_joins,  # noqa: E402,F401
                                  objects_for_window, raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits,
                                  river_distance, strip_coords, tension_window, tile_weight, window_B, window_of)
@@ -741,10 +742,10 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
                       "sides": borders["sides"], "points": borders["points"], "highest": borders["highest"], "deepest": borders["deepest"], "rooms": borders["codes"],
                       # the barrier record per edge (FEAT.91 package 11, bake/surface_borders.py edge_records()): the client's edge layer reads it
                       "edges_fields": list(EDGE_FIELDS), "edges": borders.get("edges", {})}
-    doc["sockets"] = {"what": "FEAT.287: each special place's bed (data/overlays/gems_hand.json, bake/socket_bed.py): `level` the bed, `floors` its rooms' floors on the gem, "
+    doc["sockets"] = {"what": "FEAT.287: each special place's bed (data/overlays/gems_hand.json, bake/sockets/socket_bed.py): `level` the bed, `floors` its rooms' floors on the gem, "
                              "`centre` [x, y] cells, `half` [east, north] units in the gem's frame, `turn` degrees (counter clockwise), `base`, `sink` and `floor` "
                              "the gem's (the game stands its model's bottom at level - sink); `laid` false with the `reason` when no bed was laid; `drawn` "
-                             "false when the fit check failed (bake/socket_fit.py: `fails` [{rule, room, detail}], the planes' join checks R6 again on the "
+                             "false when the fit check failed (bake/sockets/socket_fit.py: `fails` [{rule, room, detail}], the planes' join checks R6 again on the "
                              "final land); `stairs` [[outside room, member]] the ways in laid as a stair; `ways_in` the compass ways walked in; `parts` the "
                              "hand's pieces on the bed (gems_hand.json, GemStand stands them)",
                       "list": getattr(C, "sockets", []), "refused": [list(r) for r in inputs.get("sockets_refused") or []],

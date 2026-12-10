@@ -93,7 +93,7 @@ def walked_ways(edges, sides, plates, names=None, stairs=(), walks=None):
     words that name a road, trail, path, stair...). `plates`: surface.json's plates (`c` in cells); `sides`: sides.json's sides (an entrance's `at`
     is the way's centre); `names`: room id -> (name, terrain[, words]), for the made test and a flight's reason (CLIMB, BUILT, BLOCKED): the way's
     `climb` (the climb word, "" for none) and `built`; a way the words call sheer or blocked is exempt ("blocked by words"). `stairs`: the
-    pairs (a, b) a socket's fit check laid a stair on (surface.json `sockets`, bake/socket_fit.py stairs(); the user, 2026-11-15, Weathertop's
+    pairs (a, b) a socket's fit check laid a stair on (surface.json `sockets`, bake/sockets/socket_fit.py stairs(); the user, 2026-11-15, Weathertop's
     north path: "a stair cut into the hill"): a made way whose climb is that stair, its steps built (hewn), whatever its words say. `walks`: the
     hand's walks (bake/inputs/hand_readers.py walk_grades(): {frozenset({a, b}): grade}): such a way's `grade`, which grade_way() lays it at (rise over run)."""
     names = names or {}
@@ -706,7 +706,7 @@ def apply(world, fine, box, held, wet, sheet, map_path=None, firm=None, water=No
     after = faults(land, ways)
     report = {"ways": len(ways), "exempt": dict(sorted(exempt.items())), "steep_before": len(before), "steep_after": len(after), "points": rep["points"],
               "by": dict(sorted(rep["by"].items())), "still_steep": after[:300], "made_steep": sorted(set(after) - set(before)),
-              "steep_pairs": [[w["a"], w["b"]] for w in ways if w["key"] in set(after)]}       # (every one: bake/socket_fit.py post() reads them)
+              "steep_pairs": [[w["a"], w["b"]] for w in ways if w["key"] in set(after)]}       # (every one: bake/sockets/socket_fit.py post() reads them)
     world.dump("side_land.json", {"what": "bake/side_land.py: the flights down the high banks to the water (the user's Q2) and down the made ways' high drops "
                                           "(Q1), each tread's distance from its top and its rise; and the notches cut into a stand (`notch`: the lip model's place, the way down, "
                                           "the cut's depth); bake/side_pieces.py lays them as the pseudo side steps:<edge key>",

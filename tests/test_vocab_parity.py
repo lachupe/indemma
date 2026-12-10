@@ -14,6 +14,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 from bake import story
+from bake.shared import grid
 from bake.shared import common, vocab  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
@@ -112,7 +113,7 @@ class StepWords(unittest.TestCase):
         rows = raw("step_words")["elevation"]["rows"]
         self.assertEqual(len(rows), 4)
         self.assertEqual([(step, rx.pattern) for step, rx in story.STORY_STEPS], [(row["step"], row["pattern"]) for row in rows])
-        self.assertEqual(story.STORY_STEP_DEFAULT, raw("step_words")["elevation"]["default"])
+        self.assertEqual(grid.STORY_STEP_DEFAULT, raw("step_words")["elevation"]["default"])
         for row in rows:
             self.assertEqual(story.story_step_of({"name": "a " + row["word"], "desc": ""}), max(
                 s for s, rx in story.STORY_STEPS if rx.search("a " + row["word"])))

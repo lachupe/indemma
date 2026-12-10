@@ -66,13 +66,13 @@ var owned_source: String = "off"
 var owned_cells: int = 0
 var surface_info: Dictionary = {}
 var plates: Dictionary = {}
-## The special places' gems the bake drew (FEAT.287, surface.json `sockets`, bake/socket_bed.py and socket_fit.py): every row with `drawn`
+## The special places' gems the bake drew (FEAT.287, surface.json `sockets`, bake/sockets/socket_bed.py and socket_fit.py): every row with `drawn`
 ## true ({"id", "gem", "piece", "centre" [x, y] cells, "turn" degrees counter clockwise, "level" its bed, "base", "sink", "floor", "rooms"
 ## {id: place}, "floors" {id: floor}}), and by each of its rooms (socket_of()). A row the fit check failed is not here: it is not drawn.
 var sockets: Array[Dictionary] = []
 var _socket_rooms: Dictionary[String, Dictionary] = {}
 ## The rows of the gems that FAILED the fit check and keep the place's old drawing (`fallback` "old", the bake's one switch:
-## bake/socket_fit.py FAILED_KEEPS_OLD), by each of their rooms (failed_socket_of(): GemStand stands the model as the old hand line did).
+## bake/sockets/socket_fit.py FAILED_KEEPS_OLD), by each of their rooms (failed_socket_of(): GemStand stands the model as the old hand line did).
 var _failed_rooms: Dictionary[String, Dictionary] = {}
 ## Room id -> the models on its own floor (`sockets.floor`, floor_gems_of()).
 var _floor_rooms: Dictionary = {}
@@ -266,7 +266,7 @@ func read_sockets(document: Variant) -> void:
 					_floor_rooms[str(id)] = []
 				(_floor_rooms[str(id)] as Array).append(row)
 
-## Whether a model on room `id`'s own floor is itself the room's way `direction` (the row's `is_way`, bake/socket_bed.py floor_row()): the
+## Whether a model on room `id`'s own floor is itself the room's way `direction` (the row's `is_way`, bake/sockets/socket_bed.py floor_row()): the
 ## tower is the way up, so no ladder or stair is drawn beside it, only the arrow (the user, 2026-11-23).
 func floor_gem_is_way(id: String, direction: String) -> bool:
 	for row: Variant in floor_gems_of(id):
@@ -274,7 +274,7 @@ func floor_gem_is_way(id: String, direction: String) -> bool:
 			return true
 	return false
 
-## The models standing on room `id`'s own floor (surface.json `sockets.floor`, bake/socket_bed.py floor_row(): no bed), [] for none.
+## The models standing on room `id`'s own floor (surface.json `sockets.floor`, bake/sockets/socket_bed.py floor_row(): no bed), [] for none.
 func floor_gems_of(id: String) -> Array:
 	return _floor_rooms.get(id, [])
 

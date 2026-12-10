@@ -1,4 +1,4 @@
-"""FEAT.287 step 1: the fit check of a gem in its socket (bake/socket_fit.py). Rules on made-up rooms, no map:
+"""FEAT.287 step 1: the fit check of a gem in its socket (bake/sockets/socket_fit.py). Rules on made-up rooms, no map:
   - a gem failing each rule (R1-R5, R7) is not laid, not drawn, and its row names the room, the rule and the numbers;
   - a way in too steep for its walk gets a stair on that way (the corridor laid again at the stair's grade); one too steep for the stair is
     climbed (the map's way up a face) and holds no walk rule on the final land; one past a climb's grade fails R6 and the gem is not drawn; on a made-up surface the stair's corridor is the surface's own (surface_bake.synthetic(), quick);
@@ -18,8 +18,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 from bake import side_land as sl  # noqa: E402
-from bake import socket_bed as sbed  # noqa: E402
-from bake import socket_fit as fit  # noqa: E402
+from bake.sockets import socket_bed as sbed  # noqa: E402
+from bake.sockets import socket_fit as fit  # noqa: E402
 
 
 def exits(*pairs, flags=("EXIT",)):
@@ -528,7 +528,7 @@ class SillAndSetIn(unittest.TestCase):
                       "realised": False, "exits": [("west", ["900"], ["EXIT"])]}}
 
     def lay(self, s):
-        from bake import socket_bed
+        from bake.sockets import socket_bed
         rooms = self.rooms()
         return socket_bed.lay(rooms, {i: {"reach": 0.0} for i in rooms}, [s], beds={}, undo={})[0]
 
@@ -563,7 +563,7 @@ class SillAndSetIn(unittest.TestCase):
         self.assertEqual(row["fails"][0]["rule"], "R14")
 
     def test_a_room_on_the_gem_keeps_its_floor_over_the_lowered_bed(self):
-        from bake import socket_bed
+        from bake.sockets import socket_bed
         rooms = {"5": dict(self.rooms()["5"], cx=0.0, rect=(-0.5, -0.5, 1.0, 1.0), exits=[])}
         s = self.away(sills=(2.0,), rooms={"5": "on"}, exits=[], doors=[{"bearing": 0.0, "sill": 2.0}])
         plates = {"5": {"reach": 0.0}}

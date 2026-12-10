@@ -133,13 +133,14 @@
   {
    "name": "sockets",
    "modules": [
-    "bake.bed_outline",
-    "bake.curtain_walls",
-    "bake.gem_fronts",
-    "bake.gem_layout",
-    "bake.gem_nodes",
-    "bake.socket_bed",
-    "bake.socket_fit"
+    "bake.sockets",
+    "bake.sockets.bed_outline",
+    "bake.sockets.curtain_walls",
+    "bake.sockets.gem_fronts",
+    "bake.sockets.gem_layout",
+    "bake.sockets.gem_nodes",
+    "bake.sockets.socket_bed",
+    "bake.sockets.socket_fit"
    ]
   }
  ],

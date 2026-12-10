@@ -346,7 +346,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             pc.hold.update((str(upper), str(lower)))
     # ... and the room a gem's raised door opens onto: its bed was laid from that floor (socket_fit.threshold_rooms()), a plane re-solved there
     # slid it toward the bed and off the threshold (gem.goblin-town, s1122n: 8345 from 49.81 to 48.95, the bed's level 48.5)
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     pc.hold.update(socket_fit.threshold_rooms((json.load(open(os.path.join(world, "surface.json"))).get("sockets") or {}).get("list") or ()))
     # FIX.442: the cells the rooms of the local spaces left (heights.json `vacated`, world_bake.py's), held as plain land
     pc.vacated_cells.update((int(c[0]), int(c[1])) for c in hdoc.get("vacated") or [])
@@ -679,7 +679,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     import planes_join
     from bake.doors import doors_of
     door_list = doors_of(inputs.get("entrances"), {s["id"]: s["rect"] for s in inputs["specs"]})
-    from bake import gem_fronts
+    from bake.sockets import gem_fronts
     gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))      # a gem's ways in: their thresholds stop at the side line
     joining = join_args(pc.waded, descs, rooms_seen, reaches_before, door_list, inputs, getattr(sb.ctx.fork_context(), "falls", None) or [], map_path,
                         held_faces, keep)

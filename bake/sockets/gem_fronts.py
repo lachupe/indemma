@@ -10,7 +10,7 @@ Dunlending camp's from 12998) keeps its kind and its faces, but
 The old values ride on the portal (`gem_old_piece`, `gem_old_doorway`), so restore() puts them back.
 
 Stage order: the Python writer of the shipped edge table is coarse_bodies.extras() (world_bake.fine_field_stage), which runs BEFORE the
-surface stage lays the sockets and runs the fit check (bake/socket_fit.py). So the rule decides from the hand rows as the surface will
+surface stage lays the sockets and runs the fit check (bake/sockets/socket_fit.py). So the rule decides from the hand rows as the surface will
 read them: hand_layers.gems() and socket_bed.resolve() (a row resolve() refuses keeps the old pieces). The fit check's verdict comes later
 (surface.json `sockets`): the bake's own readers after the surface (mouth_land.edges_of(): the building fronts; side_pieces.extras())
 call restore() with that file's rows, so a gem that failed keeps the old pieces (socket_fit.FAILED_KEEPS_OLD); the game reads the row's
@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 import os
 
-from bake import socket_bed, socket_fit
+from bake.sockets import socket_bed, socket_fit
 from bake.inputs import hand_layers
 
 FRONTING = ("instance_front", "miniature")      # the gem kinds that are a space's outside (GemSchema: their row names the `space`)

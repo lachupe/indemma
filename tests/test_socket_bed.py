@@ -1,4 +1,4 @@
-"""FEAT.287 step 1: a socket's bed, one rule (bake/socket_bed.py). Rules on made-up rooms, no map:
+"""FEAT.287 step 1: a socket's bed, one rule (bake/sockets/socket_bed.py). Rules on made-up rooms, no map:
   - the bed's level is the median of the floors the ways in give (a way up stands over the room it leaves); a group of one whole-cell room
     keeps its own floor; ways from the socket's own rooms (or another group's) do not count;
   - surface_io.land_rooms_of() keeps FEAT.118's answer through the moved rule;
@@ -25,7 +25,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np  # noqa: E402
 
-from bake import socket_bed as sbed  # noqa: E402
+from bake.sockets import socket_bed as sbed  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.surface_io import land_rooms_of  # noqa: E402
 
@@ -364,7 +364,7 @@ class Unlay(unittest.TestCase):
     """A gem the surface fails after its bed was laid gives its rooms back as it found them (socket_fit.FAILED_KEEPS_OLD): no bed."""
 
     def test_unlay_puts_the_plates_and_floors_back(self):
-        from bake import socket_fit
+        from bake.sockets import socket_fit
         rooms = {"1": {"f": 17.0, "cx": 0.0, "cy": 0.0, "rect": (-0.5, -0.5, 1.0, 1.0), "cls": "hills", "realised": False, "terrain": "HILLS",
                        "exits": exits(("north", "2"))},
                  "2": {"f": 8.0, "cx": 0.0, "cy": 1.0, "rect": (-0.5, 0.5, 1.0, 1.0), "cls": "hills", "realised": False, "terrain": "HILLS",
@@ -390,7 +390,7 @@ class Unlay(unittest.TestCase):
 
 
     def test_unlay_removes_bed_plate_and_pairs(self):
-        from bake import socket_fit
+        from bake.sockets import socket_fit
         from bake.surface_corridors import walked_pairs
         rooms = {"4": {"f": 9.0, "cx": 4.0, "cy": 2.0, "rect": (3.5, 1.5, 1.0, 1.0), "cls": "field", "realised": False, "terrain": "FIELD",
                        "exits": exits(("east", "999"))},

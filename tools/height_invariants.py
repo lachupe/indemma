@@ -37,7 +37,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from bake import shape_checks  # noqa: E402
 from bake.shared import land_samples  # noqa: E402
 from bake.shared.common import is_deck  # noqa: E402
-from bake.socket_bed import lift_of  # noqa: E402
+from bake.sockets.socket_bed import lift_of  # noqa: E402
 
 FLOOR_TOL = 0.06
 STAND_RING = 3.0

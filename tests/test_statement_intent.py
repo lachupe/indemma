@@ -12,7 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared.grid import STEP_MAX  # noqa: E402
 from bake.settle import Settling, deck_ends, settle_surface  # noqa: E402
-from bake.story import STORY_LEVEL_TOLERANCE, statement_held  # noqa: E402
+from bake.story import statement_held
+from bake.shared.grid import STORY_LEVEL_TOLERANCE  # noqa: E402
 
 
 def room(x, y, terrain, exits=()):

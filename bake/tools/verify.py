@@ -27,7 +27,8 @@ from bake.shared.grid import FINE
 from bake.inputs.hand_readers import planned_ledges, read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.mouth_faults import mouth_faults
-from bake.story import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, ground_at
+from bake.story import ground_at
+from bake.shared.grid import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
 
 
@@ -445,7 +446,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
 
 def verify_gem_thresholds(folder, expect):
     """R14 on the release: each drawn gem's door threshold meets its way's floor (socket_fit.threshold_faults(), the stage's one rule)."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     with open(os.path.join(folder, "heights.json")) as handle:
         floors = {k: float(v["floor"]) for k, v in json.load(handle).get("rooms", {}).items() if "floor" in v}
     faults = [(r["id"], f["detail"]) for r in laid_beds(folder) if r.get("drawn", True) for f in socket_fit.threshold_faults(r, floors)]
@@ -470,7 +471,8 @@ def gem_rim_faults(rows, plates, floors, rims):
     """FIX.688 R15 on the release: every drawn gem bed's side that drops more than the land between can ease (socket_fit.rim_sides(), the
     stage's one rule) is an owned cliff of a stone family in the census (`rims`: planes_faces.json abrupt_face_sides `rims`). Returns
     [(gem id, side, why)] of the sides that are not; [] on a correct world."""
-    from bake import abrupt_face, socket_fit
+    from bake import abrupt_face
+    from bake.sockets import socket_fit
     beds = socket_fit.rim_beds(rows)
     out = []
     for row in beds:
@@ -485,7 +487,7 @@ def gem_rim_faults(rows, plates, floors, rims):
 
 def verify_gem_rims(folder, expect):
     """R15 on the release (gem_rim_faults()): read from surface.json, heights.json and planes_faces.json; nothing to say without beds."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     path = os.path.join(folder, "surface.json")
     if not os.path.exists(path):
         return
@@ -546,12 +548,12 @@ def laid_beds(folder):
 
 def under_bed(bed, x, y):
     """Whether cell point (x, y) lies on the bed's footprint: `centre` in cells, `half` [east, north] units in the gem's frame, `turn` degrees
-    counter clockwise (bake/socket_bed.py)."""
-    from bake.socket_bed import CELL
+    counter clockwise (bake/sockets/socket_bed.py)."""
+    from bake.sockets.socket_bed import CELL
     dx, dy = (x - float(bed["centre"][0])) * CELL, (y - float(bed["centre"][1])) * CELL
     t = math.radians(-float(bed.get("turn") or 0.0))
     ex, ny = dx * math.cos(t) - dy * math.sin(t), dx * math.sin(t) + dy * math.cos(t)
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     return bool(socket_fit.held_part(bed, ex, ny, float(bed["half"][0]), float(bed["half"][1])))
 
 

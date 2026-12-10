@@ -1,4 +1,4 @@
-"""Sockets S3: the kit layout of a composed gem's parts (docs/tasks/sockets/design.md, "Hints (S3, `bake/gem_layout.py`): tuning a hard case by hand").
+"""Sockets S3: the kit layout of a composed gem's parts (docs/tasks/sockets/design.md, "Hints (S3, `bake/sockets/gem_layout.py`): tuning a hard case by hand").
 
 A composed gem (a palisade ring with kit pieces inside, MAPEDIT.1089's orc camp) lists WHICH pieces and how many; this places them, once, in
 the bake (socket_bed.lay(), after the ring's gates are decided) and in tools/gem_draft.py (to print the result). The game only stands what the

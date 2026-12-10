@@ -30,7 +30,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
-from bake import socket_bed, socket_fit
+from bake.sockets import socket_bed, socket_fit
 from bake.inputs import hand_layers
 from bake.shared import paths  # noqa: E402
 import gem_spec  # noqa: E402

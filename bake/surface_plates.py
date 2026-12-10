@@ -8,11 +8,11 @@ import math
 
 import numpy as np
 
-from bake import socket_bed
+from bake.sockets import socket_bed
 from bake.shared.ctx import pt_of
 from bake.shared.noise import value_noise
 from bake.shared.grid import FINE, UNIT, rects_meet, rects_overlap
-from bake.shared.surface_math import ang_dir, detail_of, east_units, north_units
+from bake.shared.surface_math import ang_dir, detail_of, east_units, north_units, rim_radius
 from bake.shared.surface_recipe import (BRIDGE_HALF, BRIDGE_REACH, CLASS_OF, G, HALF, MOB_RING, PORTAL_ROOM, R0, ROCK_NAMES, CARVED_ROCK, ROCK_STAND, R_MIN,
                                  SQUEEZE_SHARE, TILT_MAX, UNIT)
 
@@ -243,20 +243,6 @@ def bridge_plate(C, b):
             "under": under}
 
 
-def bed_plate(b, socket, half, turn, at=None):
-    """The plate of an AWAY gem's own bed (FEAT.349; `b` socket_bed.bed_room()'s record), shaped like bridge_plate(): a "socket" plate, flat at
-    the bed's level, its outline the bed (socket_bed.socket_sd(), `off` 0: centred on its record), no stand radii of a room. `at` the cells'
-    points (ctx.pt_of; None outside a surface: no ci, cj)."""
-    ci, cj = at(b["cx"], b["cy"]) if at is not None else (None, None)
-    least = float(min(half))
-    p = {"order": 0, "id": b["id"], "name": b["name"], "cls": b["cls"], "f": b["f"], "ci": ci, "cj": cj, "cx": b["cx"], "cy": b["cy"], "w": b["w"],
-         "h": b["h"], "cap": float(math.hypot(*half)), "radii0": [least] * 8, "radii": [least] * 8, "tilt": (0.0, 0.0), "phase": (0.0, 0.0),
-         "rects": [], "clip": (99.0,) * 4, "least": least, "stair": [], "edge": [], "fits": [], "nb": [], "kind": "socket", "half": tuple(half),
-         "turn": float(turn), "off": (0.0, 0.0), "socket": socket}
-    p["reach"] = socket_bed.socket_reach(p)
-    return p
-
-
 def radius_at(p, ang):
     pos = (ang % (2 * math.pi)) / (math.pi / 4)
     k0 = np.floor(pos).astype(int) % 8
@@ -350,17 +336,6 @@ def rim_of(p):
         lo, hi = np.where(ok, mid, lo), np.where(ok, hi, mid)
     reach_at = np.where(last >= 0, lo, 0.0).reshape(RIM_BEARINGS, RIM_WINDOW.size)
     return [round(float(v), 2) for v in reach_at.min(axis=1)]
-
-
-def rim_radius(rim, bearing):
-    """The plate's rim (surface.json plates `rim`: radii at len(rim) bearings from east, counter clockwise) toward `bearing` (radians, an
-    array or a number), eased linearly bearing to bearing as the client reads it (PlateRim.radius_toward())."""
-    n = len(rim)
-    pos = (np.asarray(bearing, float) % (2.0 * math.pi)) / (2.0 * math.pi / n)
-    k0 = np.floor(pos).astype(int) % n
-    t = pos - np.floor(pos)
-    r = np.asarray(rim, float)
-    return r[k0] * (1.0 - t) + r[(k0 + 1) % n] * t
 
 
 def box_on_plate(rim, centre, box, margin):

@@ -1192,7 +1192,7 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir):
     from bake.inputs.spaces import land_floors
     world = load_world(map_path, floors, overlays_dir, land_dir=out_dir)
     table = read_edges(edges_path)
-    from bake import gem_fronts
+    from bake.sockets import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))      # MAPEDIT.1089: a way into a gem-fronted space keeps no doorway or portal piece
     result = plan(world, table["edges"])
     apply_marks(table["edges"], result)

@@ -10,11 +10,10 @@ import numpy as np
 from bake.shared import exit_rule
 from bake.shared.noise import value_noise
 from bake.surface_plates import plate_sd
-from bake.shared.surface_recipe import G_CLIMB, G_STAIR, G_WALK, STEEP_CUT, UNIT, WIDTH
+from bake.shared.surface_recipe import G_CLIMB, G_STAIR, G_WALK, NEED_PAD, STEEP_CUT, UNIT, WIDTH
 
 
 END_INSIDE = 1.0         # units: a corridor that ends at a door (corridor() `ends`) aims this far inside its plate's rim, through the door point
-NEED_PAD = 1.2           # a corridor's run takes this over its rise at its grade (the S-bend's aim; a corridor bent to it is at its limit)
 
 
 # =============================================================================================================================
@@ -113,7 +112,7 @@ def corridor(key, info, plates, rooms_all):
         if k in ends:
             (i, j), (ni, nj) = ends[k]
             ctrl = np.array([i, j], float) + np.array([ni, nj], float) * (L / 2.0)
-    # (a stair on a walked way, FEAT.287 bake/socket_fit.py stairs(): the stair's grade, its S-bends kept as a walk's)
+    # (a stair on a walked way, FEAT.287 bake/sockets/socket_fit.py stairs(): the stair's grade, its S-bends kept as a walk's)
     gw = G_CLIMB if info["climb"] else G_STAIR if info.get("stair") else max(G_WALK[ca], G_WALK[cb])
     hand = info.get("grade") is not None and not info["climb"] and not info.get("stair")
     if hand:

@@ -72,7 +72,7 @@ Columns: kind | how recognised | what is drawn | state | example rooms | open ti
 | Open tower top / tower top room | no dedicated rule: it falls under "open place" (Settlements.OPEN_PLACE_NAMES: top of, atop, roof, rooftop, platform, battlements, tower-roof...) giving a waist-high wall instead of the room-high town wall; stone tower tops 27, timber 14 (FEAT.322 census) | low wall; no crenellated model, no hatch/ladder piece | partial | 759 Top of the Tower, 1705 Top of Lighthouse, 5632 | FEAT.322 (parked, needs the user's pictures), FEAT.272 |
 | Town open place (balcony, terrace, patio, porch, veranda, garden, lookout, deck, promenade) | bake/rooms/settlements.gd `open_place()` OPEN_PLACE_NAMES, by room NAME | the side with no way out is a waist-high parapet/low wall (KitFace `low`), never room-high (FIX.530) | done | 4026 On the Balcony, 1833 A Flowering Terrace (census: 65 rooms with balcony/terrace/porch/roof words) | MAPEDIT.616 (tower balcony), MAPEDIT.496 (roof rooms), both unresolved |
 | Tower (building, entered) | instance_rules TYPES `tower` (recipe `building`/`landmark_building`), bake/building_fronts.py (tower fronts: TOWER_PICKS by culture, e.g. elven -> ks2_tower_small_elven; the entrance stands at the room's side line facing the room), found.json family `tower` (33), `keep` (14) | model on a levelled plinth with the door toward the room; inside as an instance | partial | 87 Dwarven Guard Tower (gem), 1191 Elostirion, 38004 Durin's Tower | FIX.562 (three elven tower fronts unlaid: 1647, 1732, 1838), FIX.650, FEAT.72, FIX.527 |
-| Curtain walls of a gem (castle, town) | bake/curtain_walls.py `curtain` on a gem row: kit grey-castle or numenorean-ashlar, height, towers by corner, gate, broken runs | straight wall kit runs round the gem footprint, corner towers, gate | done for Old Castle of the Lone-lands and Fornost (new 2026-11-24) | gem.fornost-town, gem.the-old-castle-of-the-lone-lands | FEAT.352 (keep-back of neighbours) |
+| Curtain walls of a gem (castle, town) | bake/sockets/curtain_walls.py `curtain` on a gem row: kit grey-castle or numenorean-ashlar, height, towers by corner, gate, broken runs | straight wall kit runs round the gem footprint, corner towers, gate | done for Old Castle of the Lone-lands and Fornost (new 2026-11-24) | gem.fornost-town, gem.the-old-castle-of-the-lone-lands | FEAT.352 (keep-back of neighbours) |
 | City ring (one wall round a town/village/camp) | bake/city_ring.py `towns()`/`plan()`/`lay()` (FIX.535/536): a frame or area with 4+ CITY rooms under the sky, or a palisaded settlement; kind from hand > edge table > words > default (city/dwarven stone, hobbit fence, elven low wall, other palisade); exceptions: pier, quay, harbour, ferry, ship room, stated opening, open_by | stone 6 m modules, ruin run where words say broken, palisade, towers at turns, gate where a way leaves | done (accepted); the symbols seen from outside (TownModel, PalisadeRing.stand) are explicitly not the ring's | Bree, Fornost, Grey Havens | FEAT.200, FEAT.304 (gate model) |
 | Town's own side / building wall | Settlements.own_side() `TOWN_SIDE` (FIX.530), KitFace.of() `built`; bake side_kits.lay(): kit wall corner to corner, only opened for a way on the same rectangle | room-high kit wall; ADR 0036: a city's walls are its own layer; ADR 0127: every building walled, every town ringed | done in towns; ADR 0134/0135: on open land never a kit wall (rows of houses, words' course, or open) | Bree, Hobbiton | FIX.663, FIX.206 |
 | Roofless building (hut, house, barn, stable, tower, cellar... MMapper INDOORS under the open sky) | settlements.gd `roofless_building()` (FIX.616): terrain INDOORS, SUNDEATH/sky says open, not aloft, name in ROOFLESS_BUILDING_NAMES and not OPEN_PLACE_NAMES / ROOFLESS_OPEN_NAMES (top, under, before, yard, courtyard); `enclosure_name()` pen/corral/stall/sty/kennel (MAPEDIT.1143) | sky open, room-high kit wall on each side with no exit, ruined kit where desolate | done (2026-11-22/27), game side | Private Corral 13235, Animal Pen 13236 (Dunlending village) | none known |
@@ -118,7 +118,7 @@ Columns: kind | how recognised | what is drawn | state | example rooms | open ti
 | Inn / tavern / shop / market | MMapper flags SHOP; names (142 hits); guild words map_presentation.GUILD_* ; town kit frontage (TownKit) | town front, indoor props by flag set | partial | 12 Cobblers Market | none |
 | Temple / chapel / shrine / altar | name words (52 hits); instance TYPES temple; ADR 0134 temples get models; black altar gems (5, `object_model` floor sockets) | model on socket; altar as object model | partial: only the "ancient black altar" is modelled | 1596 Temple to the Valar, Dark Chapel | FEAT.178 |
 | Courtyard / yard / garden / orchard | found_family PATCH_WORDS (garden, orchard, yard, courtyard, allotment); layout GARDEN_WORDS; `ROOFLESS_OPEN_NAMES` yard/courtyard keep it open; `side_kinds low_wall` by hand (MAPEDIT.614 Ancient Gardens) | patch space (found `patch` 167); low garden wall; no courtyard model | partial | 1358 An Open Courtyard, 1686 Back Yard (69 hits) | FIX.561 (flat plate in a mansion's yards) |
-| Palisade / stockade / fence / camp | side_bodies WALL_WORDS palisade; Settlements.palisaded_space; city_ring kind palisade; gem composed kits ("orc-camp", "dunlending-village", bake/gem_layout.py) | palisade ring (palisade_ring.gd), gates + gate towers (fence_doors.gd), kit pieces inside | done for two kits | 12998 In Front of a Palisade, Blackened Outpost 111503 | FEAT.243, FIX.604 |
+| Palisade / stockade / fence / camp | side_bodies WALL_WORDS palisade; Settlements.palisaded_space; city_ring kind palisade; gem composed kits ("orc-camp", "dunlending-village", bake/sockets/gem_layout.py) | palisade ring (palisade_ring.gd), gates + gate towers (fence_doors.gd), kit pieces inside | done for two kits | 12998 In Front of a Palisade, Blackened Outpost 111503 | FEAT.243, FIX.604 |
 | Ent / Entwash places, groves | recipe `ent_place`; instance TYPES ent_house, grove | green bay, huge trees framing the way | missing models (FEAT.250 open) | Wellinghall | FEAT.250 |
 | Lighthouse / beacon | none: NOT_TOWER_WORDS only keeps lighthouse out of the tower rule; Elven_Lighthouse is an entrance fallback model | fallback model | partial | 1648, 1705 (6 hits) | none |
 
@@ -194,7 +194,7 @@ Missing against the fullest kit (dwarven, 19), by family:
 id | status | used by | note. "UNPLACED" = recorded as installed, placed by nothing (kit file says so or no hit found).
 
 #### Towers
-- `building:numenorean-tower-intact` (p1_tower_intact) | installed | rule: bake/curtain_walls.py (numenorean-ashlar kit "tower"), bake/building_fronts.py | round, 6 m x 14 m, crenellated top, small door.
+- `building:numenorean-tower-intact` (p1_tower_intact) | installed | rule: bake/sockets/curtain_walls.py (numenorean-ashlar kit "tower"), bake/building_fronts.py | round, 6 m x 14 m, crenellated top, small door.
 - `building:tower-small-numenorean` (ks2_tower_small_numenorean) | installed | bake/building_fronts.py, tools/house_waves.py | whole small tower 8 x 8.4 m, round-arched door, corbelled crenellated top.
 - `building:tower-small-mannish` / `tower-small-elven` | installed | building_fronts.py, layout_hand | siblings.
 - numenorean ruined tower shell (`mapedit_models_numenorean_tower_ruined_shell`, thing `building:numenorean-tower-ruined-shell` still "briefed") | installed as piece, 7.8 x 11 m, three storeys open, breach at foot | rule: building_fronts.py ("dunedain" ruined) | thing record is stale (status briefed, no model listed).
@@ -301,14 +301,14 @@ a whole generated block on a pad (the Wolf's Gate). ADR 0093: a summit room that
 **Build.** One model or several parts. Default for a compact building: one Meshy model (stylised, hand-painted, triangle cap by complexity,
 ADR 0077/0078, reuse first ADR 0058; a model that needs rescaling counts as new, ADR 0111). For a LARGE open-world place: parts inside one icon
 (ADR 0088, model-process.md "Big places: build from parts"): each major building (keep, gatehouse, tower) its own picture and model; straight walls from
-a wall kit (`bake/curtain_walls.py`: kits grey-castle, numenorean-ashlar; towers, gate, stairs, broken runs, laid by the bake from the gem row's
+a wall kit (`bake/sockets/curtain_walls.py`: kits grey-castle, numenorean-ashlar; towers, gate, stairs, broken runs, laid by the bake from the gem row's
 `curtain`); the best quality goes to the face the player stands before (gate/entrance); one part tried first. Composed gems (a palisade ring
-with kit pieces inside, bake/gem_layout.py KITS orc-camp and dunlending-village) list WHICH pieces and the bake places them once. Reason: Meshy gives one
+with kit pieces inside, bake/sockets/gem_layout.py KITS orc-camp and dunlending-village) list WHICH pieces and the bake places them once. Reason: Meshy gives one
 2048 px texture whatever the polycount (Old Castle: 95 m, 19,614 triangles, melted gate). Houses use the same rule at small scale (FEAT.271: outside
 model plus a separate inside, ADR 0085; no outside kit walls, ADR 0134; the inside from kits and textures, never a hollow generated model).
 Movable door leaves are cut from the model (tools/gem_leaves.py, FEAT.324, gem_leaves.gd; "the bake decides the look, the game only the state").
 
-**Seating on the land.** FEAT.287 (done, step 1): the SOCKET = a level bed (bake/socket_bed.py, socket_fit.py, gem_nodes.py). The bed takes ~100% of
+**Seating on the land.** FEAT.287 (done, step 1): the SOCKET = a level bed (bake/sockets/socket_bed.py, socket_fit.py, gem_nodes.py). The bed takes ~100% of
 its rooms' cells on flat land, 80% in the mountains (socket_bed MOUNTAIN_SHARE 0.8), the rim eases the land into the bed. Fit check R1-R7 before
 drawing (drawn in place and not squeezed; big enough at its share; no water in the bed; every way in reaches the bed height within the walk limit
 = stair rule, then a listed climb; grid fit); a failing gem is NOT drawn and the bake names room, rule, numbers (surface.json `sockets.fails`).
@@ -318,7 +318,7 @@ per entering room. Bases: `pad` (levelled), `sunk` (crown), `set_in` (a gate or 
 house pad is the land levelled under the model in the land's own surface, not a green plate. ADR 0105: a room with a special model or icon handles ALL its
 sides; no seating slab, no kit walls in front. ADR 0036: a city's walls and gates are the city's own.
 
-**Entrance.** `exits` on the row (side, way gate/opening/door, size, leaf, `main`); bake/gem_fronts.py: the way into a space whose outside is a gem
+**Entrance.** `exits` on the row (side, way gate/opening/door, size, leaf, `main`); bake/sockets/gem_fronts.py: the way into a space whose outside is a gem
 gets no separate doorway piece (bare gap, the gem's own model draws the door); HIDDEN outside doors stay hidden (ADR 0129); leaves hung from the cut
 model (FIX.604: gem gates hung no leaf, needs-review). Instance entrances in general: ADR 0044 (every underground place an instance), 0046 (first-class,
 researched each), 0023 (instance over miniature), bake/sites.py + instance_rules.py recipes (section 0).
@@ -486,7 +486,7 @@ Two hand rows in data/overlays/gems_hand.json, both built from parts, both facin
 - `gem.fornost-old-castle` on the hill cell (217,-28), bed 15 m at 20 (the castle hill LH.6's height): the gate wall across the
   front, the dike dug 2.5 under the bed along it (`ditch`, socket_fit.ditch_part()) with single_rope_bridge_mossy as the deck on the
   arch's line, the citadel tower in the north-east corner, the numenorean-ashlar curtain (two in five runs ruined) on the other sides,
-  the front corners and the tower's corner `bare` (bake/curtain_walls.py). No way in from the world: the space's front 116642 north is
+  the front corners and the tower's corner `bare` (bake/sockets/curtain_walls.py). No way in from the world: the space's front 116642 north is
   no exit of the map; its south wall stays wall. The town icon `gem.fornost-town` lost its citadel part.
 - `gem.fornost-ruins` on (216,-27) and (216,-28), bed 11 x 31 m offset 1.5 west at the floor of its way in: the city wall along the
   west and north faces with the north-west corner (3957), the breach (3958) in the west face, the open way in from 116704 east (exit

@@ -184,3 +184,14 @@ def circle_extreme(a, radius, take_max):
                 v = p[pad + dy:pad + dy + H, pad + dx:pad + dx + W]
                 out = np.maximum(out, v) if take_max else np.minimum(out, v)
     return out
+
+
+def rim_radius(rim, bearing):
+    """The plate's rim (surface.json plates `rim`: radii at len(rim) bearings from east, counter clockwise) toward `bearing` (radians, an
+    array or a number), eased linearly bearing to bearing as the client reads it (PlateRim.radius_toward())."""
+    n = len(rim)
+    pos = (np.asarray(bearing, float) % (2.0 * math.pi)) / (2.0 * math.pi / n)
+    k0 = np.floor(pos).astype(int) % n
+    t = pos - np.floor(pos)
+    r = np.asarray(rim, float)
+    return r[k0] * (1.0 - t) + r[(k0 + 1) % n] * t

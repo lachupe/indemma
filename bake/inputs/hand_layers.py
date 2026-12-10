@@ -230,7 +230,7 @@ def gem_fault(row):
     return ""
 
 
-KIT_NAMES = ("orc-camp", "dunlending-village")        # bake/gem_layout.py KITS (tests/test_gem_layout.py holds the two to one list)
+KIT_NAMES = ("orc-camp", "dunlending-village")        # bake/sockets/gem_layout.py KITS (tests/test_gem_layout.py holds the two to one list)
 PART_CORNERS = ("ne", "nw", "se", "sw")
 PART_NEAR = ("north", "east", "south", "west", "middle")
 PART_ROLES = ("centre",)
@@ -238,7 +238,7 @@ RISE_MOST = 2.4     # GemSchema.RISE_MOST: a part's `rise` over the bed, a house
 
 
 def part_ok(part):
-    """Whether a row's part is {piece[, at [east, north], turn, scale, count, corner, near, role, rise]} (bake/gem_layout.py: a part with no `at`
+    """Whether a row's part is {piece[, at [east, north], turn, scale, count, corner, near, role, rise]} (bake/sockets/gem_layout.py: a part with no `at`
     is placed by the kit layout; `corner`, `near` and `turn` are its hints). The same rule as GemSchema._gem_part_ok()."""
     if not isinstance(part, dict) or not isinstance(part.get("piece"), str) or not part["piece"]:
         return False

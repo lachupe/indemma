@@ -1885,7 +1885,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
     fixed = heights.get("fixed") or {}
     table = cb.read_edges(os.path.join(out_dir, "edges.json.gz"))
-    from bake import gem_fronts
+    from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], gem_fronts.read_surface(out_dir))
     world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)
     world["plates"] = sc.load_plates(map_path, world)

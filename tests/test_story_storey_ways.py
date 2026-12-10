@@ -11,8 +11,9 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake import story  # noqa: E402
+from bake.shared import grid
 
-STEP = story.STORY_STEP_DEFAULT
+STEP = grid.STORY_STEP_DEFAULT
 
 
 def rooms_of(*ids):
@@ -42,8 +43,8 @@ class StoreyWays(unittest.TestCase):
         floors = {"foot": 10.0, "low": 10.5, "high": 10.0}
         s = {"storeys": {"low": {"storey": 1}, "high": {"storey": 1}}, "links": [link("high", "low"), link("low", "foot")]}
         _moved, short = story.story_storey_ways(s, rooms_of("foot", "low", "high"), floors)
-        self.assertGreaterEqual(floors["low"] - floors["foot"], STEP - story.STORY_TOLERANCE)
-        self.assertGreaterEqual(floors["high"] - floors["low"], STEP - story.STORY_TOLERANCE)
+        self.assertGreaterEqual(floors["low"] - floors["foot"], STEP - grid.STORY_TOLERANCE)
+        self.assertGreaterEqual(floors["high"] - floors["low"], STEP - grid.STORY_TOLERANCE)
         self.assertEqual(short, [])
 
     def test_no_room_moves_past_the_cap_and_the_rest_is_short(self):

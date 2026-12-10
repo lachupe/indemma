@@ -11,7 +11,8 @@ import zlib
 
 import numpy as np
 
-from bake import house_pads, marsh, socket_bed, socket_fit, water_model
+from bake import house_pads, marsh, water_model
+from bake.sockets import socket_bed, socket_fit
 from bake.shared import land_codecs, steps
 from bake.shared.common import WATER_TERRAINS, UnionFind, log, write_deflated
 from bake.fine import natural_places, realised_over_cellars, water_of_the_land
@@ -61,7 +62,7 @@ def land_rooms_of(specs, realised, given, rooms=None):
     for members in groups.values():
         climb_lifts(out, members, realised, rooms or {})
         # the ways in from the world's rooms place the group: a walked way meets the room it walks to at its floor, a way up stands STEP over it
-        # (one rule with the sockets' beds: bake/socket_bed.py); a group of one room of a whole cell, a place the land already is, keeps its own
+        # (one rule with the sockets' beds: bake/sockets/socket_bed.py); a group of one room of a whole cell, a place the land already is, keeps its own
         # land: its neighbours' floors are no better prior for it than the coarse land under its rect, and a mountain room placed by them moved
         # a massif's floors, FEAT.118 P2
         ways = socket_bed.ways_in(members, rooms or {}, spec_f, inside=out, lift={i: out[i]["lift"] for i in members})
@@ -261,7 +262,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     extras["sockets"], extras["sockets_refused"] = socket_bed.resolve(hand_layers.gems(), id_of, socket_bed.gem_pieces())
     socket_fit.give_hidden(extras["sockets"], rooms)
     extras["floor_sockets"] = socket_bed.floor_rows(hand_layers.gems(), id_of, socket_bed.gem_pieces(), rooms)
-    from bake import gem_nodes
+    from bake.sockets import gem_nodes
     gem_nodes.give_levels(extras["sockets"], solved.get("bed_floors") or {})
     extras["miniatures"] = solved.get("miniatures") or {}
     extras["land_cells"] = [list(c) for c in solved.get("land_cells") or ()]

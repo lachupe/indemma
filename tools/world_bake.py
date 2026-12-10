@@ -88,7 +88,8 @@ from bake.land_blend import blend, carve_coast, clear_footprint_classes, wander 
 from bake import arda_cache, arda_rivers, land_lay
 from bake.inputs import miniature_levels
 from bake.shared import land_codecs  # noqa: E402
-from bake import course_joins, gem_fronts, gem_nodes, land_pieces, valleys, water_falls
+from bake import course_joins, land_pieces, valleys, water_falls
+from bake.sockets import gem_fronts, gem_nodes
 from bake.shared import manifest, story_cache, tile_keep  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 from bake.inputs.rect_points import rect_of  # noqa: E402
@@ -127,14 +128,8 @@ from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, 
                          held_bank, land_means, rect_parity, settle_bridges, settle_surface, settling_of)
 from bake.hand import carve_rivers, course_texels, flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers, read_at_statements, relist_rising, rivers_rising, stamp_hand_summits, water_floors
 from bake.inputs.hand_readers import planned_ledges, read_hand_rivers, read_hand_summits, read_land_extras, read_ledges
-from bake.story import (DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT,  # noqa: E402,F401
-                        STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_LEVEL_TOLERANCE,
-                        STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STEP_DEFAULT, STORY_STOREY, STORY_TOLERANCE,
-                        STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES,
-                        ground_at, overlay_ids, read_elevation_entries,
-                        story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce,
-                        story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve,
-                        story_step, story_step_of, unstacked_pairs)
+from bake.story import DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT, STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STOREY, STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES, ground_at, overlay_ids, read_elevation_entries, story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce, story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve, story_step, story_step_of, unstacked_pairs
+from bake.shared.grid import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
 
 
 CHANGED_TEXEL = 1e-6   # a room texel counts as moved by the layer only past this (m): the solve's last bits are float noise, and an exact != made them seeds of the areas' land (BAKE.21 noise chaos)
@@ -1139,7 +1134,7 @@ def write_stage(ctx):
                            "its flat core [i0, i1, j0, j1] (half open, of height_fine.bin) and the band widths [n, e, s, w]; "
                            "overlaps: [smaller, larger] rects that share points, the smaller wins; fixed: the floors of rooms the grid does not "
                            "hold (a bridge's deck, settle_surface()), {room: {floor, kind, water (a deck that is its river's own cell: "
-                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/gem_nodes.py).",
+                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],
                    "vacated": [list(c) for c in sorted(vacated_cells(rooms, ctx.spaces, spaces_source.get("realised", {})))],    # FIX.442: plain land, [[x, y], ...]

@@ -27,7 +27,7 @@ map, and these fields are APPROXIMATIONS of the bake's:
 Rooms that are deathtraps or bridges have no entry, as in the bake. A result can differ from the bake's only where one of the above matters.
 
 The bed node (R13, after landing s1122e crashed on 2026-11-22: a dry fit that passes must not crash the bake): an AWAY gem's bed is a room of
-the height solve (bake/gem_nodes.py). Its node is made here as the solve makes it, gem_nodes.nodes() on the map's rooms and found.json's
+the height solve (bake/sockets/gem_nodes.py). Its node is made here as the solve makes it, gem_nodes.nodes() on the map's rooms and found.json's
 spaces, and held to what the solve's later stages need of it: every exit of the node leads to a room of the map, none is the water's (a
 river's FLOW, or a way from a room of water: the node would join the rivers, which the land stage walks after the node is gone). The ways
 the node takes and the water's ways it leaves out are printed. A node fault refuses the row.
@@ -43,7 +43,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared.common import PROJECT as ROOT  # noqa: E402
-from bake import gem_nodes, socket_bed, socket_fit
+from bake.sockets import gem_nodes, socket_bed, socket_fit
 from bake.inputs import hand_layers
 from bake.shared import mapxml  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
@@ -133,7 +133,7 @@ def node_check(rows, id_of, mp, spaces):
 
 
 def bed_floors(world=WORLD):
-    """{bed id: floor} of the AWAY gems' bed nodes the last bake's solve placed (heights.json `rooms` rows with `bed`; bake/gem_nodes.py)."""
+    """{bed id: floor} of the AWAY gems' bed nodes the last bake's solve placed (heights.json `rooms` rows with `bed`; bake/sockets/gem_nodes.py)."""
     return gem_nodes.floors_of(_json(os.path.join(world, "heights.json")))
 
 

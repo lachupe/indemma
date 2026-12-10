@@ -20,7 +20,7 @@ does a row whose `level` is "way": its pad stands at the floor of its main way i
 round it, whose floors stay what they are with no gem there (the tower mill in 117336's own cell pulled that room's floor down by 0.32)."""
 from __future__ import annotations
 
-from bake import socket_bed
+from bake.sockets import socket_bed
 from bake.shared import vocab
 from bake.shared.common import WATERY
 
@@ -224,7 +224,7 @@ def strip(found, rooms, height, neighbours, solve, story):
 def forget_story(gone, height, story, why):
     """The rooms `gone` out of the story's links, needs and edges (in place), a statement naming one judged first on the solved heights
     (story_finish() reads floors of the map's rooms only); `why` is what such a statement says it was held by."""
-    from bake.story import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
+    from bake.shared.grid import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
     if story is not None:
         for row in story["statements"]:
             if row.get("named") and row.get("held") is None and gone & set(row["rooms"]) and all(r in height for r in row["rooms"]):

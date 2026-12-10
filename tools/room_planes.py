@@ -369,7 +369,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             # carved its bed under the plate and the room's water stayed the lake's, its middle dry land over the water (height_invariants)
             f = (water_levels or {}).get(i, rooms[i]["f"]) if klass[i] == "water" else rooms[i]["f"]
             if bed:
-                f = p["f"]              # FEAT.287: a socket's bed (bake/socket_bed.py) pinned flat at its level; an atop room stands over it on the gem
+                f = p["f"]              # FEAT.287: a socket's bed (bake/sockets/socket_bed.py) pinned flat at its level; an atop room stands over it on the gem
             held[i] = (f, 0.0 if flat else p["tilt"][0], 0.0 if flat else p["tilt"][1])
     free = [i for i in ids if i not in held]
     col = {i: 3 * k for k, i in enumerate(free)}

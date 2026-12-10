@@ -36,7 +36,7 @@ ORDER = ("missing", "wrong place", "too small", "flat", "unmeasured", "present")
 
 
 def level_tolerance():
-    from bake.story import STORY_LEVEL_TOLERANCE
+    from bake.shared.grid import STORY_LEVEL_TOLERANCE
     return STORY_LEVEL_TOLERANCE
 
 

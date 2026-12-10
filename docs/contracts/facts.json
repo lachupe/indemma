@@ -364,12 +364,12 @@
      "parity": "tests/test_hand_parity.py"
     },
     {
-     "file": "bake/curtain_walls.py:fault",
+     "file": "bake/sockets/curtain_walls.py:fault",
      "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
     {
-     "file": "bake/socket_fit.py:ditch_fault",
+     "file": "bake/sockets/socket_fit.py:ditch_fault",
      "of": "src/runtime/map/gem_schema.gd",
      "parity": "tests/test_hand_parity.py"
     },
@@ -1174,7 +1174,7 @@
       "bake/edges/kit_face.gd"
      ],
      "known": [
-      "bake/gem_fronts.py"
+      "bake/sockets/gem_fronts.py"
      ],
      "removed_by": "w7a / r8a (FIX.793): a doorway written after the edge bake (side_compose.void_way() made one up; gem_fronts.fronted() still blanks a gem-fronted way's: a follow-up moves that rule into KitFace.doorway())"
     },
@@ -1834,7 +1834,7 @@
       "bake/way_records.py"
      ],
      "known": [],
-     "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate by bake/socket_bed.py gates_of() alone, written into the carried rows by bake/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
+     "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate by bake/sockets/socket_bed.py gates_of() alone, written into the carried rows by bake/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
     },
     {
      "pattern": "WaySides\\.rows\\(",

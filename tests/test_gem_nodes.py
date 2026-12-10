@@ -1,4 +1,4 @@
-"""An AWAY gem's bed as a node of the height solve (bake/gem_nodes.py; the sockets design note 2.1 step 3; the user, 2026-11-22: "the gem
+"""An AWAY gem's bed as a node of the height solve (bake/sockets/gem_nodes.py; the sockets design note 2.1 step 3; the user, 2026-11-22: "the gem
 should stand where the reading says it is"). Rules on made-up rooms, no map, through the bake's own solve (story_begin(), room_heights(),
 story_enforce()) as world_bake.solve_stage() runs it:
   - a gem entered by an `up` way stands a storey over the room it is entered from;
@@ -22,7 +22,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 
-from bake import gem_nodes, socket_bed, story  # noqa: E402
+from bake import story
+from bake.sockets import gem_nodes, socket_bed  # noqa: E402
 from bake.room_heights import room_heights  # noqa: E402
 
 SPACE = "space:camp"

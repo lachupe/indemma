@@ -1,5 +1,5 @@
 """FIX.800 step 6 (ADR 0212): a hand row's validity is one rule on both sides. The bake's and the tools' Python copies of
-GemSchema and OverlaySchema (bake/inputs/hand_layers.py, bake/curtain_walls.py, bake/socket_fit.py, tools/place_envelopes.py)
+GemSchema and OverlaySchema (bake/inputs/hand_layers.py, bake/sockets/curtain_walls.py, bake/sockets/socket_fit.py, tools/place_envelopes.py)
 answer the shared rows of tests/fixtures/parity/hand_rows.json as the game does; tests/hand_parity_smoke.gd holds the game
 to the same rows. An answer that differs is red here or there, never a row the tool accepts and the game drops."""
 import json

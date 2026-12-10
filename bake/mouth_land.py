@@ -46,7 +46,8 @@ import os
 
 import numpy as np
 
-from bake import abrupt_face, building_fronts, face_line, gem_fronts, mouth_frames, mouth_relief, mouth_water
+from bake import abrupt_face, building_fronts, face_line, mouth_frames, mouth_relief, mouth_water
+from bake.sockets import gem_fronts
 from bake.shared import land_codecs, vocab
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells
 from bake.shared.noise import smoothstep, value_noise

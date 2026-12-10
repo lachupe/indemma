@@ -331,8 +331,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     middles = {k: {"c": p["c"], "rim": [2.0]} for k, p in pit_plates.items() if "water" in p}
     firm = (water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape) | bank_rule.open_side_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [])
             | bank_rule.door_mask(fine.shape, meta["box"], door_list, world.load("heights.json")["rooms"]))       # (the decks, open sides and doors: no notch of side_land lets them go)
-    # the AWAY gems' beds (bake/socket_fit.py bed_mask()): no notch, bank or cut moves them (their bed is no plate of surface.json's)
-    from bake import socket_fit
+    # the AWAY gems' beds (bake/sockets/socket_fit.py bed_mask()): no notch, bank or cut moves them (their bed is no plate of surface.json's)
+    from bake.sockets import socket_fit
     from bake.side_plan import open_sides
     # the open-water sides' strips as the verify reads them: never a bed's (socket_fit.hold_beds(); s1129o, the Rapids 6969 east)
     open_strips = open_sides.checked_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [],
@@ -410,9 +410,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     walked_raised = wade.walked_beds(fine, water_verdict.sheet_grid(final, doc, sheets), walked_rooms, pf.CHANNEL["SHALLOW"][1])
     print("planes and faces: walked beds raised to wading depth: %d points in %d rooms' walk areas" % (walked_raised, len(walked_rooms)), flush=True)
     clock.lap("wade.walked_beds")
-    # FEAT.287 R6 on the final land (bake/socket_fit.py post()): each drawn socket's bed at its level and its ways in walkable, or the gem is
+    # FEAT.287 R6 on the final land (bake/sockets/socket_fit.py post()): each drawn socket's bed at its level and its ways in walkable, or the gem is
     # not drawn and the bake says why (surface.json `sockets`)
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     socket_doc = world.load("surface.json")
     socket_rows = (socket_doc.get("sockets") or {}).get("list") or []
     held_beds = socket_fit.hold_beds(socket_rows, fine, meta["box"]["west"], meta["box"]["north"], pf.FINE, mouth_wet, open_strips)

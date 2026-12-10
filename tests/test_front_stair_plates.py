@@ -14,6 +14,7 @@ os.environ.setdefault("PYTHONHASHSEED", "0")
 from bake import planes_faces as pf  # noqa: E402
 from bake import planes_region as R  # noqa: E402
 from bake import surface_plates as S  # noqa: E402
+from bake.shared import surface_math  # noqa: E402
 from bake import way_records as W  # noqa: E402
 
 MARGIN = 0.5
@@ -45,8 +46,8 @@ class Footing(unittest.TestCase):
     def test_the_rim_is_read_as_the_client_eases_it(self):
         rim = [float(k % 2) for k in range(S.RIM_BEARINGS)]
         step = 2.0 * 3.141592653589793 / S.RIM_BEARINGS
-        self.assertAlmostEqual(float(S.rim_radius(rim, step * 0.5)), 0.5)
-        self.assertAlmostEqual(float(S.rim_radius(rim, step)), 1.0)
+        self.assertAlmostEqual(float(surface_math.rim_radius(rim, step * 0.5)), 0.5)
+        self.assertAlmostEqual(float(surface_math.rim_radius(rim, step)), 1.0)
 
 
 class PlateAtTheStair(unittest.TestCase):

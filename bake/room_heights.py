@@ -452,7 +452,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     their mode is "off", the first solve's heights are solved once more with them (reading_pass()) before the
     rivers, the lifts, the clamps and the water; "off" or None leaves this function exactly as it was.
     `settings["silent"]` (heights.silent, silent_rooms()): rooms no other room hears in any step here; each is placed
-    last from the rooms round it (listen()). `stand_in` (bake/gem_nodes.py): a room's slope words toward a room of a gem's space face its bed's node.
+    last from the rooms round it (listen()). `stand_in` (bake/sockets/gem_nodes.py): a room's slope words toward a room of a gem's space face its bed's node.
     `way_in` (bake/inputs/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
     The returned solve holds "first_solve" (on the grid). `clock` (bake/shared/common.py Clock, or None): each part lapped on it (print only)."""
     lap = clock.lap if clock is not None else (lambda name: None)

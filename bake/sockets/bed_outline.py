@@ -48,7 +48,7 @@ def row_fields(s, centre, box, cell):
     listed = s.get("bed_cells")
     if not listed:
         return {}
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     reach = socket_fit.covered_cells(centre[0] - box[0] / cell, centre[1] - box[1] / cell, centre[0] + box[0] / cell, centre[1] + box[1] / cell)
     return {"bed_cells": [list(c) for c in listed],
             "notches": [[c[0] - 0.5, c[1] - 0.5, c[0] + 0.5, c[1] + 0.5] for c in sorted(reach - set(listed))]}

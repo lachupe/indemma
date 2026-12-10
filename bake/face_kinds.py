@@ -346,7 +346,7 @@ def rim_points(rows, shape, box, rooms):
     """(mask, family) over the fine grid of `shape` of every drawn gem bed's rim cliff (FIX.688: surface.json `sockets` rows' `rim`,
     socket_fit.mark_rims()): the points of its band (socket_fit.rim_band()) and the cliff's stone family (abrupt_face.rim_material() of the
     rooms' read rock, `rooms` load_rooms()'). `box` (west, north) in cells. point_kinds() marks them ABRUPT_POINT in that family."""
-    from bake import socket_fit
+    from bake.sockets import socket_fit
     mask = np.zeros(shape, bool)
     family = np.zeros(shape, np.uint8)
     west, north = box if box is not None else (0, 0)

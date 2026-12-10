@@ -281,11 +281,11 @@ def arrow_spot(anchor, frame):
 # --- the planes stage ------------------------------------------------------------------------------------------------------------------
 
 GEM_DRAWER = "model:gem:"
-GEM_BY = "bake/socket_bed.py gates_of(): the gem's palisade ring hangs its own gate leaf on this way (GemStand)"
+GEM_BY = "bake/sockets/socket_bed.py gates_of(): the gem's palisade ring hangs its own gate leaf on this way (GemStand)"
 
 
 def sockets_in(world_dir):
-    """The socket rows of `world_dir`'s surface.json (bake/socket_bed.py), [] where it has none."""
+    """The socket rows of `world_dir`'s surface.json (bake/sockets/socket_bed.py), [] where it has none."""
     path = os.path.join(world_dir, "surface.json")
     if not os.path.exists(path):
         return []
@@ -295,7 +295,7 @@ def sockets_in(world_dir):
 
 def ring_gates(doc, sockets):
     """FIX.794 (the Coordinator, 2026-12-03): a way through a gem's palisade ring gate is the gem's to draw. The ring and its gates are
-    decided in stage 2 by bake/socket_bed.py gates_of() (the ONE owner of "a ring gate stands on this way"), after the edge step decided the
+    decided in stage 2 by bake/sockets/socket_bed.py gates_of() (the ONE owner of "a ring gate stands on this way"), after the edge step decided the
     side rows; here, and only here, its answer is written into the carried rows: `drawer` "model:gem:<space>" and `by.drawer`, on the rows
     that say "way_object" and join a gate's room to a room of the gem's space. Nothing else of a row changes (tests/test_way_sides_carried.py).
     The number of rows changed."""

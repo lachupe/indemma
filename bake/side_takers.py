@@ -87,7 +87,7 @@ def part_corners(part, record):
 def ring_runs(half, inset, opened):
     """The runs [(x0, y0, x1, y1)] of a ring round a gem's footprint of half extents `half`, in the gem's frame: each side's line `inset`
     in from the edge, less its `opened` stretches ([side, from, to], units along the side from its middle: a hedge ring's `open`). Pure."""
-    from bake import curtain_walls as cw
+    from bake.sockets import curtain_walls as cw
     hx, hy = half[0] - inset, half[1] - inset
     out = []
     for side in cw.SIDES:
@@ -104,7 +104,7 @@ def gem_boxes(row, records):
     rectangle (gem_corners()); `records` the pieces' sizes (gem_layout.pieces()). Three things close a line beside a gem, and only they:
       its model     a row with a `piece`: the model's own rectangle (`size`, its gem block's measure);
       its ring      a row with an `enclosure` (a palisade, a hedge): the ring's runs on its footprint's edge (ring_runs());
-      its parts     each part (`parts` and `plug`: the hand's pieces and the curtain's wall runs, bake/curtain_walls.py) that stands
+      its parts     each part (`parts` and `plug`: the hand's pieces and the curtain's wall runs, bake/sockets/curtain_walls.py) that stands
                     CLOSE_H or taller as drawn: its own footprint (part_corners()).
     A gem built from parts with no ring is NOT its socket's rectangle: that is the room its parts were laid in, and a face no part stands
     on is open land (the user's row for the ruins west of Fornost: "the south side are open"; the bake held ten units of 116659's north
@@ -148,7 +148,7 @@ def boxes_of(world_dir, rooms):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as handle:
             sockets = ((json.load(handle).get("sockets") or {}).get("list")) or ()
-        from bake import gem_layout
+        from bake.sockets import gem_layout
         for row in sockets:
             if row.get("drawn") and row.get("centre") and row.get("size"):
                 out.extend(gem_boxes(row, gem_layout.pieces()))
