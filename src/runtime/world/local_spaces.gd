@@ -403,6 +403,12 @@ func build_waiting_spaces(fits: Callable, all: bool = false) -> int:
 ## With the body in the cellar of a miniature, what would cover it is taken off: the ground of the
 ## miniature it is nested in, over it, and the room it stands inside, if it stands inside its
 ## anchor room -- a hut in a yard. And the distant map hides the tiles of the spaces built in detail.
+func settle_inside(id: String) -> void:
+	for root: LocalSpaceRoot in space_roots.values():
+		if bool(root.record.get("inside", false)) and root.outside_room() == id:
+			settle_spaces()
+			return
+
 func settle_spaces() -> void:
 	for space: StringName in space_roots:
 		var root: LocalSpaceRoot = space_roots[space]
