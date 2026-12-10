@@ -33,14 +33,14 @@ var _lock := Mutex.new()
 static func open(folder: String, spec: Dictionary) -> FarLevelsFile:
 	var why: String = ""
 	var file := FarLevelsFile.new()
-	if int(spec.get("version", -1)) != VERSION or str(spec.get("format", "")) != FORMAT_NAME:
+	if TypedRead.int_of(spec, "version", -1) != VERSION or TypedRead.text(spec, "format") != FORMAT_NAME:
 		why = "version %s of %s, not %d of %s" % [spec.get("version"), spec.get("format"), VERSION, FORMAT_NAME]
 	else:
-		why = file._read_levels(spec.get("levels", []) as Array)
+		why = file._read_levels(TypedRead.arr(spec, "levels"))
 	if why.is_empty():
-		var parts: Array = spec.get("parts", []) as Array
+		var parts: Array = TypedRead.arr(spec, "parts")
 		for index: int in range(parts.size()):
-			why = file._read_part(folder.path_join(str((parts[index] as Dictionary).get("file", ""))), index)
+			why = file._read_part(folder.path_join(TypedRead.text(TypedRead.dict_of(parts[index]), "file")), index)
 			if not why.is_empty():
 				break
 	if not why.is_empty():
@@ -51,12 +51,13 @@ static func open(folder: String, spec: Dictionary) -> FarLevelsFile:
 func _read_levels(rows: Array) -> String:
 	if rows.is_empty():
 		return "no levels"
-	for row: Variant in rows:
+	for each: Variant in rows:
+		var row: Dictionary = TypedRead.dict_of(each)
 		var level := Level.new()
-		level.texel = float((row as Dictionary).get("texel", 0.0))
-		level.tile = int((row as Dictionary).get("tile", 0))
-		level.passes = int((row as Dictionary).get("passes", 0))
-		level.apron = int((row as Dictionary).get("apron", -1))
+		level.texel = TypedRead.num(row, "texel")
+		level.tile = TypedRead.int_of(row, "tile")
+		level.passes = TypedRead.int_of(row, "passes")
+		level.apron = TypedRead.int_of(row, "apron", -1)
 		if level.texel <= 0.0 or level.tile <= 0 or level.apron < 0 or level.side() % BLOCK != 0 or level.passes <= 0:
 			return "a level %s" % row
 		_levels.append(level)
