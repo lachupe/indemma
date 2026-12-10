@@ -43,7 +43,7 @@ from bake.shared.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BR
 from bake.shared.surface_math import (Upsampler, _shift2, ang_dir, bilinear, blur, box_blur, circle_extreme, detail_of, east_units,  # noqa: E402,F401
                                inpaint, nearest_value, north_units)
 from bake.shared.grid import rects_meet, rects_overlap  # noqa: E402,F401
-from bake.shared import ctx  # noqa: E402
+from bake.shared import code_ran, ctx  # noqa: E402
 from bake.surface.ridge_lips import lip_cuts, why_text as lip_why_text  # noqa: E402
 from bake.shared import reads, surface_resume  # noqa: E402
 from bake.shared import piece_runner  # noqa: E402
@@ -324,7 +324,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     say("  surface: %d rooms, %d deathtraps, %d bridges; %d texels filled under the old blocks (%.1fs)" % (len(rooms), len(traps), len(bridges), n_unknown, timing["context"]))
     t = time.time()
     ids = sorted(rooms, key=int)
-    reach = constraint_pieces.Reach(C, surface_pieces.code_of("bake.surface.surface_bake")) if pieces is not None else None
+    reach = constraint_pieces.Reach(C) if pieces is not None else None
     plates_list = by_piece(pieces, constraint_pieces.PLATE, ids, lambda i: reach.plate_stamp(rooms[i]), lambda keys: pmap(_plate_chunk, keys, workers), reach)
     plate_by_id = dict(zip(ids, plates_list))
     C.plate_by_id = plate_by_id
@@ -462,6 +462,11 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
 
 
 def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
+    with code_ran.step("surface tiles"):
+        return _solve_all(C, inputs, mode, workers, say, tiles, pieces)
+
+
+def _solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     """Runs the tiles and blends them; returns (h float32 rows x columns, cut bits uint8, stats). `pieces` (surface_pieces.Pieces, release):
     a tile whose inputs hash is its piece's is read back, every other is solved and put (FEAT.517 B1)."""
     old = inputs["fine_old"]
@@ -672,11 +677,12 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     state = surface_resume.load(resume, key, parts, say) if resume else None
     read_back = state is not None
     if state is None:
-        with reads.recording() as made:
+        with reads.recording() as made, code_ran.step("surface state") as record:
             state = before_notch(inputs, mode, workers, say, tiles, cache, keep)
         if resume:
             t = time.time()
-            surface_resume.save(resume, key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made))
+            surface_resume.save(resume, key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made),
+                                code=None if record.unseen else record.code())
             say("  surface: the state before the notch kept for stage 2 (%s, %.1fs)" % (key[:12], time.time() - t))
     else:
         C.install(state.pop("C"))

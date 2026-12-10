@@ -9,8 +9,8 @@ runs the notch and the rest as before. fine_stage.fine_stamp() (the rooms stampe
 60 s) is kept the same way in DIR/stamp. The bytes are the same: the state is a pickle of exact values (the grid in float32, the cut bits,
 the water, the held points, the tiles' stats and the fork context surface_bake's modules read, the SurfaceContext), restored into the same objects.
 
-The key is the sha256 of the surface's code (the import graph of surface_bake, water_bake and bake.land.fine_stage, BAKE.2), the Python and
-numpy versions, the mode, the tiles asked for, and the inputs (a pickle) without `ledges`.
+The key is the sha256 of the Python and numpy versions, the mode, the tiles asked for, and the inputs (a pickle) without `ledges`. The code is
+not in it: an entry keeps the files its making ran with their sums (code_ran.code()) and is read back only while every one has its sum.
 Any change makes a new entry; the folder keeps the newest KEEP. The values are keyed as canonical() reads them (a set by its members,
 not its order, which a stage snapshot's restore changes), part by part (key_parts()): an entry keeps its parts beside it, and a miss
 logs which parts changed (BAKE.4). The stamp's key holds of `solved` only what fine_stamp() reads (fine_stage.STAMP_READS), and the
@@ -83,22 +83,12 @@ def value_bytes(value):
     return buffer.getvalue()
 
 
-# The entry modules a state of the surface (and of the stamp) is made by: their import graph is its code (bake/shared/manifest.py, BAKE.2).
-SURFACE_CODE = ("bake.surface.surface_bake", "bake.water.water_bake", "bake.land.fine_stage")
-
-
-def surface_code():
-    """The code a state of the surface (and of the stamp) depends on: the files of SURFACE_CODE's import graph."""
-    from bake.shared import manifest
-    return manifest.code_and_kernels(*SURFACE_CODE, stop=manifest.NO_BYTES)
-
-
-def key_parts(label, values, files=(), code=None):
-    """{part: sha256} of a state's key: `label`, the code (`code`, entry modules whose import graph it is; SURFACE_CODE when None; its
-    files and kernels as manifest.code_and_kernels() lists them, a module by its syntax tree without docstrings, so a comment edit keeps
-    the key), the Python and numpy versions, each of `values` ({name: value}, or a list named by position; canonical()) and the bytes of
-    each of `files` (paths; None and missing ones count as such). key_of_parts() joins them; a miss names the parts that changed (load()).
-    The data files the code reads itself, at its import or while it runs, are checked beside the key (save()'s `reads`)."""
+def key_parts(label, values, files=()):
+    """{part: sha256} of a state's key: `label`, the Python and numpy versions, each of `values` ({name: value}, or a list named by position;
+    canonical()) and the bytes of each of `files` (paths; None and missing ones count as such). key_of_parts() joins them; a miss names the
+    parts that changed (load()). The code is not in the key: an entry keeps the code set its making recorded (save()'s `code`, bake/shared/code_ran.py)
+    and load() reads it back only while every file of it has its sum. The data files the code reads itself, at its import or while it runs, are
+    checked beside the key (save()'s `reads`)."""
     def sha(*chunks):
         digest = hashlib.sha256(VERSION)
         for chunk in chunks:
@@ -107,9 +97,6 @@ def key_parts(label, values, files=(), code=None):
         return digest.hexdigest()
 
     parts = {"label": sha(label.encode())}
-    from bake.shared import manifest
-    for path in manifest.code_and_kernels(*(SURFACE_CODE if code is None else code), stop=manifest.NO_BYTES):
-        parts["code " + os.path.relpath(path, TOOLS if path.startswith(TOOLS + os.sep) else PROJECT).replace(os.sep, "/")] = sha(manifest.source_bytes(path))
     parts["versions"] = sha(("%s %s" % (sys.version, np.__version__)).encode())
     named = values.items() if isinstance(values, dict) else ((str(i), v) for i, v in enumerate(values))
     for name, value in named:
@@ -128,9 +115,9 @@ def key_of_parts(parts):
     return hashlib.sha256(VERSION + b"\0" + json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 
-def key_of_values(label, values, files=(), code=None):
-    """The key of a state made from `values` and `files` by `code` (key_parts()). fine_stage.fine_stamp() and bake/mountain/field.py key theirs so."""
-    return key_of_parts(key_parts(label, values, files, code))
+def key_of_values(label, values, files=()):
+    """The key of a state made from `values` and `files` (key_parts())."""
+    return key_of_parts(key_parts(label, values, files))
 
 
 def load(folder, key, parts=None, say=None):
@@ -153,8 +140,27 @@ def load(folder, key, parts=None, say=None):
             if say is not None:
                 say("  %s: the state under %s read files that changed: %s" % (name, key[:12], ", ".join(moved[:4])))
             return None
+    if not held_code(folder, key, say, name):
+        return None
     with open(path, "rb") as handle:
         return pickle.load(handle)
+
+
+def held_code(folder, key, say=None, name=""):
+    """Whether the code set the entry `key` of `folder` recorded (save()'s `code`) has every sum now; its files join the records running
+    (code_ran.hit()). An entry without a set is not read back."""
+    from bake.shared import code_ran
+    path = os.path.join(folder, key + ".code.json")
+    recorded = None
+    if os.path.exists(path):
+        with open(path) as handle:
+            recorded = json.load(handle)
+    if code_ran.hit(recorded):
+        return True
+    if say is not None:
+        say("  %s: the state under %s was made by other code: %s" % (
+            name, key[:12], ", ".join(code_ran.changed_files(recorded)[:4]) if recorded else "no code recorded"))
+    return False
 
 
 def changed(folder, parts):
@@ -189,15 +195,22 @@ def sweep_parts(folder):
                 pass
 
 
-def save(folder, key, state, parts=None, keep=None, reads=None):
-    """`state` kept under `key` (written whole, then renamed), with its `parts` (key_parts()) beside it when given and the reads of its
-    making (`reads`: bake/shared/reads.py data_fingerprint()), which load() checks; the older entries beyond `keep` (KEEP) and the half-written
+def save(folder, key, state, parts=None, keep=None, reads=None, code=None):
+    """`state` kept under `key` (written whole, then renamed), with its `parts` (key_parts()) beside it when given, the reads of its
+    making (`reads`: bake/shared/reads.py data_fingerprint()) and the code it ran (`code`: a code_ran record's code(): {file name: sum}),
+    which load() checks; the older entries beyond `keep` (KEEP) and the half-written
     ones of dead processes removed."""
     os.makedirs(folder, exist_ok=True)
     sweep_parts(folder)
     if parts is not None:
         with open(os.path.join(folder, key + ".parts.json"), "w") as handle:
             json.dump(parts, handle, indent=0, sort_keys=True)
+    made_code = os.path.join(folder, key + ".code.json")
+    if code:
+        with open(made_code, "w") as handle:
+            json.dump(code, handle, sort_keys=True)
+    elif os.path.exists(made_code):
+        os.remove(made_code)
     made_reads = os.path.join(folder, key + ".reads.json")
     if reads is not None:
         with open(made_reads, "w") as handle:
@@ -210,7 +223,7 @@ def save(folder, key, state, parts=None, keep=None, reads=None):
         pickle.dump(state, handle, protocol=pickle.HIGHEST_PROTOCOL)
     os.replace(partial, path)
     for old in sorted(glob.glob(os.path.join(folder, "*.pkl")), key=os.path.getmtime, reverse=True)[KEEP if keep is None else keep:]:
-        for name in (old, old[:-len(".pkl")] + ".parts.json", old[:-len(".pkl")] + ".reads.json"):
+        for name in (old, old[:-len(".pkl")] + ".parts.json", old[:-len(".pkl")] + ".reads.json", old[:-len(".pkl")] + ".code.json"):
             try:
                 os.remove(name)
             except OSError:

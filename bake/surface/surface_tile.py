@@ -4,12 +4,13 @@ Moved verbatim from tools/surface_bake.py (docs/tasks/optimize/PLAN.md B5), whic
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import time
 
 import numpy as np
 
-from bake.shared import ctx
+from bake.shared import code_ran, ctx
 from bake.shared.noise import smoothstep
 from bake.surface.surface_blades import unblade
 from bake.shared.surface_recipe import BLADE_DROP
@@ -25,11 +26,10 @@ VERSION = "surface-6"
 
 
 def tile_digest(C, win, idx, B, mode, wet=None, T=None):
-    """A hash of everything a tile's solution depends on (SS-2): the code tile_job() runs (bake.shared.manifest.code_key(), the import graph of
-    this module: every recipe constant, unblade, the rasters), its window and mode, the fork context's scalars, its land B, its wet and
+    """A hash of everything a tile's solution depends on (SS-2) but the code (a kept tile names the code its making ran: the surface step's
+    recorded set, bake/shared/dirty.py; a quick cache file keeps its own), its window and mode, the fork context's scalars, its land B, its wet and
     tension, and the whole of each constraint object it reads, the covers' floors, the mountain's share over it and the river courses
     near it (river_distance's own test)."""
-    from bake.shared import manifest
     y0, y1, x0, x1 = win
     h = hashlib.sha256()
 
@@ -37,7 +37,7 @@ def tile_digest(C, win, idx, B, mode, wet=None, T=None):
         h.update(b"%d\0" % len(chunk))
         h.update(chunk)
 
-    put(repr((VERSION, manifest.code_key("bake.surface.surface_tile", stop=manifest.NO_BYTES), win, mode, C.detail, getattr(C, "box", None), getattr(C, "rows", None),
+    put(repr((VERSION, win, mode, C.detail, getattr(C, "box", None), getattr(C, "rows", None),
               getattr(C, "columns", None))).encode())
     for array in (B, wet, T):
         put(b"none" if array is None else array.dtype.str.encode() + repr(array.shape).encode() + np.ascontiguousarray(array).tobytes())
@@ -84,7 +84,7 @@ def tile_job(job):
         cache_file = os.path.join(C.cache_dir, "tile_%d_%d.npz" % (ty, tx))
         try:
             with np.load(cache_file) as z:
-                if str(z["digest"]) == digest:
+                if str(z["digest"]) == digest and code_ran.hit(json.loads(str(z["code"]))):
                     return ty, tx, win, z["h"], z["ch"], z["cv"], {"tile": [ty, tx], "points": H * W, "cached": True, "seconds": round(time.time() - t_start, 2)}, z["held"]
         except (OSError, ValueError, KeyError):
             pass
@@ -192,7 +192,7 @@ def tile_job(job):
     if cache_file:
         os.makedirs(C.cache_dir, exist_ok=True)
         tmp = cache_file + ".tmp.npz"
-        np.savez(tmp, digest=np.array(digest), h=h, ch=ch, cv=cv, held=held)
+        np.savez(tmp, digest=np.array(digest), code=np.array(json.dumps(code_ran.code() or {}, sort_keys=True)), h=h, ch=ch, cv=cv, held=held)
         os.replace(tmp, cache_file)
     if digest is not None and kept is not None:
         stats["digest"] = digest

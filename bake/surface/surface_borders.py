@@ -321,7 +321,7 @@ def border_digest(C, r):
     the cut bits 3 points more). A superset of the reads: a change outside it cannot move r's relief."""
     i = r["id"]
     w, s, ww, hh = r["rect"]
-    hx = surface_pieces.Hasher(C.border_code, C.box, C.rows, C.columns, i, C.border_room_digests[i])
+    hx = surface_pieces.Hasher(C.box, C.rows, C.columns, i, C.border_room_digests[i])
     g = max(int(math.ceil(ww / 2.0)), int(math.ceil(hh / 2.0))) + 2
     x0, x1 = int(math.floor(w + 0.5)) - g, int(math.floor(w + ww + 0.5)) + g
     y0, y1 = int(math.floor(s + 0.5)) - g, int(math.floor(s + hh + 0.5)) + g
@@ -412,7 +412,7 @@ def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
     C.border_pairs = set(pairs)
     C.border_corr = _border_corridors(C, pairs)
     ids = sorted(C.rooms, key=int)
-    C.kept_borders, C.border_code = (pieces.kept(surface_pieces.BORDER), surface_pieces.code_of("bake.surface.surface_borders")) if pieces is not None else (None, None)
+    C.kept_borders = pieces.kept(surface_pieces.BORDER) if pieces is not None else None
     C.border_room_digests = _room_digests(C) if pieces is not None else None
     rooms = pmap(_border_chunk, ids, workers)
     rows, made = [], 0
@@ -424,7 +424,7 @@ def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
             else:
                 made += 1
                 pieces.put(surface_pieces.BORDER, i, data)
-    for name in ("kept_borders", "border_code", "border_room_digests"):
+    for name in ("kept_borders", "border_room_digests"):
         vars(C).pop(name, None)
     delta = np.zeros(h.shape, np.float32)
     codes = collections.defaultdict(lambda: ["-"] * 4)

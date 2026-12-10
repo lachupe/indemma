@@ -14,8 +14,7 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   files count through the recorded reads kept beside the entry (below);
 - `value knobs`: manifest.knobs() (the environment that can change what a bake makes), and the Python and numpy versions;
 - `code <file>`: each file under tools/ the passes really ran, recorded (bake/shared/code_ran.py: a file whose function started during a pass, the kernels native.library() loaded), closed by the
-  import rule (code_ran.close()), with the code graphs of the
-  caches a pass may hit (IN_PASS_CACHES: a hit runs less code than the miss it replays). The list is kept with each entry (its parts'
+  import rule (code_ran.close()); a cache a pass hits hands over the code of its making (code_ran.saw()). The list is kept with each entry (its parts'
   names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
   Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
 Beside the key, the entry keeps the data files the passes and the process before them read (bake/shared/reads.py data_fingerprint(): the
@@ -43,8 +42,6 @@ NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cac
 
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 
-IN_PASS_CACHES = ("bake.land.arda", "bake.land.arda_cache", "bake.shared.native_cache")
-
 KEY_MACHINERY = ("bake/shared/manifest.py", "bake/needs.py")
 
 OWN = ("bake/shared/story_cache.py",)
@@ -61,13 +58,10 @@ def cache_dir(value=None):
 
 
 def code_of(recorded, root=ROOTS):
-    """The key's code files (paths under `root`, sorted): `recorded` closed by the import rule, the import graphs of IN_PASS_CACHES and
-    this module, without KEY_MACHINERY."""
-    from bake.shared import manifest
+    """The key's code files (paths under `root`, sorted): `recorded` closed by the import rule and this module, without KEY_MACHINERY."""
     root = tuple(os.path.realpath(base) for base in code_ran.roots(root))
     under = tuple(base + os.sep for base in root)
     files = code_ran.close(recorded, root)
-    files.update(os.path.realpath(p) for p in manifest.code_files(*IN_PASS_CACHES, root=root))
     files.update(code_ran.path_of(p, root) for p in OWN)
     machinery = {code_ran.path_of(p, root) for p in KEY_MACHINERY}
     return sorted(p for p in files if p.startswith(under) and p not in machinery)
@@ -99,7 +93,7 @@ def base_parts(args, arguments, environ=None, project=None):
     values = {"passes": args.story_passes - 1, "arguments": arguments_of(args),
               "inputs": input_sums(arguments, getattr(args, "story_shifts", None), project),
               "knobs": manifest.knobs(environ)}
-    return surface_resume.key_parts(LABEL, values, code=())
+    return surface_resume.key_parts(LABEL, values)
 
 
 def code_parts(files, root=ROOTS):

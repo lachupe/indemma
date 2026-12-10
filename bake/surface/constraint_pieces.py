@@ -15,7 +15,7 @@ What a builder reads, and so what its stamp hashes:
     corridor (corridor)      the pair's walk record (`info`) and its two plates
     lip line (line_cuts)     the line's record (its ridge's strip for one room); the plates of the rooms whose cells meet its strip's box
                              grown by LIP_REACH cells (the clear ground round them); the land over that box
-The code key (the import graph of bake.surface.surface_bake) is in every stamp: a code edit rebuilds every object once.
+The code is not in a stamp: the pieces name the surface step's recorded code set (bake/shared/dirty.py), and a changed set reads none back.
 """
 from __future__ import annotations
 
@@ -56,8 +56,8 @@ def _value(v):
 class Reach:
     """The stated reach of each builder, as the hash of what lies in it. One a build (the rooms, the land and the context of `C`)."""
 
-    def __init__(self, C, code):
-        self.C, self.code = C, code
+    def __init__(self, C):
+        self.C = C
         self.tables = (C.rooms, C.bridges, C.traps)
         self._rec = {}
         self._plate = {}
@@ -65,7 +65,7 @@ class Reach:
         mountain = getattr(C, "mountain", None)
         self.mountain = mountain
         self.ups = ups
-        self.head = _sha(code, C.detail, sorted(C.box.items()) if isinstance(C.box, dict) else C.box, C.rows, C.columns,
+        self.head = _sha(C.detail, sorted(C.box.items()) if isinstance(C.box, dict) else C.box, C.rows, C.columns,
                          C.entrances is None)
         self._ids, self._land = {}, {}
 

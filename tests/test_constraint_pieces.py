@@ -156,7 +156,7 @@ class StatedReach(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.C = sb.build_constraints(made_up(), 1, lambda m: None)
-        cls.reach = cp.Reach(cls.C, "test")
+        cls.reach = cp.Reach(cls.C)
 
     def test_plates_read_within_their_reach(self):
         C, reach = self.C, self.reach
@@ -237,7 +237,7 @@ class Pieces(unittest.TestCase):
             fresh, _ = self.build(b, made_up(raise_one))
             self.assertEqual(inc, fresh, "incremental == cold")
             C = ctx.fork_context()
-            reach = cp.Reach(C, "test")
+            reach = cp.Reach(C)
             holds = {i for i, r in C.rooms.items() if "1510" in reach.ids_in(r["rect"], cp.PLATE_REACH)}
             self.assertLessEqual(built[cp.PLATE], len(holds), "a one-room edit rebuilds only the plates whose reach holds the room")
             # a room's cuts read its neighbours' plates: the rooms whose reach holds a plate that may have changed

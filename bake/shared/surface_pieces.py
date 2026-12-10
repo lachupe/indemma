@@ -96,12 +96,6 @@ def unwrap(data, digest):
     return data[at + 64:]
 
 
-def code_of(module):
-    """The code key of a module's import graph (bake/shared/manifest.py), the first input of each of its pieces' hashes."""
-    from bake.shared import manifest
-    return manifest.code_key(module, stop=manifest.NO_BYTES)
-
-
 class Pieces:
     """The surface's pieces in one Dirty (bake/shared/dirty.py) of the step `surface`: kept() reads a kind, put() buffers, done() writes."""
 
@@ -116,7 +110,7 @@ class Pieces:
     def kept(self, kind):
         """{key: bytes} of the kind's pieces; the kind's parts are those put or named live() this run (done() removes the others)."""
         if kind not in self.read:
-            self.read[kind] = self.d.all_bytes(kind)
+            self.read[kind] = self.d.kept_bytes(kind)
             self.live[kind] = set()
         return self.read[kind]
 
@@ -131,10 +125,11 @@ class Pieces:
 
     def done(self, say=None):
         for kind, keys in sorted(self.live.items()):
-            for key in sorted(set(self.read[kind]) - keys):
+            for key in sorted(set(self.d.held(kind)) - keys):
                 self.d.remove(kind, key)
         counts = self.d.done()
         self.d.close()
         if say:
             say("  surface pieces: %d changed, %d same, %d removed" % (counts["changed"], counts["same"], counts["removed"]))
+            say("  surface " + self.d.line(counts["same"], counts["changed"]))
         return counts

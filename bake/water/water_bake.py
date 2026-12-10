@@ -999,14 +999,13 @@ def line_windows(lines, rows, columns, pieces, say):
         return set(zip((pj[sd < 0] // WIN).tolist(), (pi[sd < 0] // WIN).tolist()))
     from bake.water import water_pieces as wp
     kept = pieces.kept(wp.KIND_LINES)
-    code = wp.code_of("bake.water.water_bake")
     out, solved = set(), 0
     for ty, tx in sorted(lines.candidates()):
         core = (ty * WIN, min((ty + 1) * WIN, rows), tx * WIN, min((tx + 1) * WIN, columns))
         if core[0] >= core[1] or core[2] >= core[3]:
             continue
         sub = lines.near(core)
-        d = wp.Hasher(wp.VERSION, code, "lines", core)
+        d = wp.Hasher(wp.VERSION, "lines", core)
         for name in ("x", "y", "hw"):
             d.array(lines.seeds[name][sub])
         digest = d.hexdigest()

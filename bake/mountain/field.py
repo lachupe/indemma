@@ -918,10 +918,10 @@ class _Items:
         return out
 
 
-def _digest(code, box, M, win, core, halo, near):
+def _digest(box, M, win, core, halo, near):
     """The hash of everything a block's window reads: the code, the box and the window, the mid inputs there, the near items."""
     from bake.shared.surface_pieces import Hasher
-    hx = Hasher("mountain block", code, sorted((k, v) for k, v in box.items() if not k.startswith("_")), M["window"], M["f"], win, core,
+    hx = Hasher("mountain block", sorted((k, v) for k, v in box.items() if not k.startswith("_")), M["window"], M["f"], win, core,
                 halo, M["terraced"])
     W = (slice(win[0], win[1]), slice(win[2], win[3]))
     for name in ("hm", "sm", "am", "pm", "arm", "wm"):
@@ -1012,7 +1012,7 @@ class MountainField:
         if pieces is not None:
             from bake.shared.dirty import Dirty
             d = Dirty(STEP, [], store=pieces.get("store"))
-        kept_pieces = d.all_bytes(KIND) if d is not None else {}
+        kept_pieces = d.kept_bytes(KIND) if d is not None else {}
         live = set()
         if M is not None:
             a, b, c, e = M["window"]
@@ -1024,8 +1024,7 @@ class MountainField:
                 noise = noises(box, R_m, C_m, a * f, c * f)
                 placed.append((whole, _window(M, box, list(rooms), list(walks), list(kept), list(rivers), any_rivers, whole, whole, None, noise)))
             else:
-                from bake.shared.surface_pieces import code_of, unwrap, wrap
-                code = code_of("bake.mountain.field") if d is not None else ""
+                from bake.shared.surface_pieces import unwrap, wrap
                 items = _Items(box, M, rooms, walks, kept, rivers)
                 todo, read = [], 0
                 for key, core in _block_windows(R_m, C_m, block or BLOCK):
@@ -1035,7 +1034,7 @@ class MountainField:
                     if halo is not None:
                         win = whole if halo < 0 else _grown(core, halo + PRE_REACH, R_m, C_m)
                         body = data[data.index(b"\0", len(_MAGIC)) + 1:]
-                        got = unwrap(body, _digest(code, box, M, win, core, halo, items.near(win)))
+                        got = unwrap(body, _digest(box, M, win, core, halo, items.near(win)))
                     if got is not None:
                         placed.append((core, _unpack(got)[0]))
                         read += 1
@@ -1056,7 +1055,7 @@ class MountainField:
                                         None if halo < 0 else halo, noise)
                         if parts is not None:
                             break
-                    piece = _MAGIC + b"%d\0" % halo + wrap(_digest(code, box, M, win, core, halo, near), _pack(parts, halo)) if d is not None else None
+                    piece = _MAGIC + b"%d\0" % halo + wrap(_digest(box, M, win, core, halo, near), _pack(parts, halo)) if d is not None else None
                     return parts, piece
                 from bake.shared import piece_runner
                 made = piece_runner.compute(STEP, todo, make)
@@ -1076,7 +1075,7 @@ class MountainField:
             report["window_texels"] = [a, b, c, e]
             report["ridge_mean"] = RIDGE_MEAN
         if d is not None:
-            for key in sorted(set(kept_pieces) - live):
+            for key in sorted(set(d.held(KIND)) - live):
                 d.remove(KIND, key)
             counts = d.done()
             d.close()

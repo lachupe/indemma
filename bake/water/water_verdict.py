@@ -701,16 +701,14 @@ class WindowSheets:
     whose water is unchanged. The sheet is NaN at every dry point, so a piece holds the wet points' values only."""
 
     def __init__(self, pieces=None):
-        from bake.shared.surface_pieces import code_of
         self.pieces, self.memo = pieces, {}
-        self.code = code_of("bake.water.water_verdict")
         self.kind = pieces.kind("window") if pieces is not None else None
         self.counts = {"asked": 0, "worked": 0, "read": 0}
 
     def sheet(self, lab, model):
         from bake.shared.surface_pieces import Hasher
         self.counts["asked"] += 1
-        d = Hasher("water-window-1", self.code, lab.shape)
+        d = Hasher("water-window-1", lab.shape)
         hash_reaches(d, lab, model)
         key = d.hexdigest()
         got = self.memo.get(key)
@@ -885,16 +883,14 @@ class SheetPieces:
     KIND = "water_sheet"
 
     def __init__(self, pieces, doc, model, origin):
-        from bake.shared.surface_pieces import code_of
         self.pieces, self.model, self.origin = pieces, model, tuple(origin)
         self.KIND = pieces.kind("sheet") if hasattr(pieces, "kind") else self.KIND
         self.kept = pieces.kept(self.KIND)
-        self.code = code_of("bake.water.water_verdict")
         self.digests = {}
 
     def _digest(self, y0, x0, land, lab):
         from bake.shared.surface_pieces import Hasher
-        d = Hasher("water-sheet-1", self.code, self.origin, (y0, x0))
+        d = Hasher("water-sheet-1", self.origin, (y0, x0))
         d.array(np.ascontiguousarray(land, np.float32))
         hash_reaches(d, lab, self.model)
         return d.hexdigest()

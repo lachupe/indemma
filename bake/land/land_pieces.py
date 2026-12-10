@@ -53,7 +53,7 @@ class StepPieces:
 
     def kept(self, kind):
         if kind not in self.read:
-            self.read[kind] = self.d.all_bytes(kind)
+            self.read[kind] = self.d.kept_bytes(kind)
             self.live[kind] = set()
         return self.read[kind]
 
@@ -82,13 +82,14 @@ class StepPieces:
     def done(self, say=None, prune=True):
         """Writes the puts; with `prune`, removes the pieces of the kinds read that no part met this run."""
         for kind, keys in sorted(self.live.items()) if prune else ():
-            for key in sorted(set(self.read[kind]) - keys):
+            for key in sorted(set(self.d.held(kind)) - keys):
                 self.d.remove(kind, key)
         counts = self.d.done()
         self.d.close()
         if say:
             say("  pieces of %s: %d parts read back, %d made; %d changed, %d removed" % (
                 self.step, self.counts["read"], self.counts["made"], counts.get("changed", 0), counts.get("removed", 0)))
+            say("  %s %s" % (self.step, self.d.line(self.counts["read"], self.counts["made"])))
         return counts
 
 

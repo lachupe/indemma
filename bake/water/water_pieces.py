@@ -26,7 +26,7 @@ import math
 
 import numpy as np
 
-from bake.shared.surface_pieces import Hasher, code_of, unwrap, wrap  # noqa: E402
+from bake.shared.surface_pieces import Hasher, unwrap, wrap  # noqa: E402
 
 KIND_REACH = "water_reach"
 KIND_WINDOW = "water_window"
@@ -63,7 +63,6 @@ class WindowInputs:
     def __init__(self, C, P, reaches, levels, bed_most, rooms, marsh_shares, lines, rect_rooms, other_rects, rimmed_rects, columns, margin, blend,
                  pt_of):
         self.C, self.P, self.columns, self.margin, self.lines = C, P, columns, margin, lines
-        self.code = code_of("bake.water.water_bake")
         self.key_of = [r["key"] for r in reaches]
         self.handle_of = {k: n for n, k in enumerate(self.key_of)}
         self.levels, self.bed_most = np.asarray(levels, np.float32), np.asarray(bed_most, np.float32)
@@ -92,7 +91,7 @@ class WindowInputs:
         """The window's inputs hash; `protected` the hash of what its protected points read (water_bake.protected_digest())."""
         y0, y1, x0, x1 = win
         m = self.margin
-        d = Hasher(VERSION, self.code, (ty, tx), tuple(int(v) for v in win), sorted(dict(self.C.box).items()))
+        d = Hasher(VERSION, (ty, tx), tuple(int(v) for v in win), sorted(dict(self.C.box).items()))
         d.array(np.ascontiguousarray(h[y0:y1, x0:x1], np.float32))
         used = []
         sub = self.lines.near(win)

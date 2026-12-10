@@ -124,7 +124,6 @@ class Record(Fixture):
         names = {code_ran.name_of(p) for p in files}
         self.assertFalse(names & set(story_cache.KEY_MACHINERY))
         self.assertIn("bake/shared/story_cache.py", names)
-        self.assertIn("bake/land/arda_cache.py", names)
         self.assertFalse({"surface_bake.py", "planes_faces_stage.py", "bake/surface/surface_bake.py", "bake/water/water_bake.py", "bake/planes/planes_faces.py"} & names)
 
 

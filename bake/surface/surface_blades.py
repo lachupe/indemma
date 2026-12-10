@@ -163,7 +163,7 @@ def unblade_all(C, h, label, levels, workers, say, keep=None, pieces=None):
     surf = np.where(wet, np.maximum(h, lev), h).astype(np.float32)
     moved = fins = made = 0
     band = 512
-    kept, code = (pieces.kept(surface_pieces.BLADE), surface_pieces.code_of("bake.surface.surface_blades")) if pieces is not None else (None, None)
+    kept = pieces.kept(surface_pieces.BLADE) if pieces is not None else None
     for j0 in range(0, rows, band):
         j1 = min(j0 + band, rows)
         u0, u1 = max(j0 - _BAND_READ, 0), min(j1 + _BAND_READ, rows)
@@ -175,7 +175,7 @@ def unblade_all(C, h, label, levels, workers, say, keep=None, pieces=None):
             drop = GLOBAL_BLADE_DROP + BLADE_EXTRA * C.mountain.share_block(a, b, 0, columns)
         key = digest = got = None
         if kept is not None:
-            hx = surface_pieces.Hasher(code, rows, columns, j0, j1, u0, u1, ring)
+            hx = surface_pieces.Hasher(rows, columns, j0, j1, u0, u1, ring)
             for part in (h[u0:u1], surf[u0:u1], keep[u0:u1], wet[u0:u1], lev[u0:u1], lev[ring], np.asarray(drop, np.float64)):
                 hx.array(part)
             digest, key = hx.hexdigest(), str(j0)
@@ -382,7 +382,7 @@ def crag_all(C, h, label, cutbits, held, say, pieces=None):
     cut = (cutbits & 3) > 0 if cutbits is not None else np.zeros((rows, columns), bool)
     band, margin = 256, int(math.ceil(CRAG_CLEAR[1] / UNIT)) + 2
     changed = 0
-    kept, code, made = (pieces.kept(surface_pieces.CRAG), surface_pieces.code_of("bake.surface.surface_blades"), 0) if pieces is not None else (None, None, 0)
+    kept, made = (pieces.kept(surface_pieces.CRAG), 0) if pieces is not None else (None, 0)
     for j0 in range(0, rows, band):
         j1 = min(j0 + band, rows)
         a, b = max(j0 - margin, 0), min(j1 + margin, rows)
@@ -393,7 +393,7 @@ def crag_all(C, h, label, cutbits, held, say, pieces=None):
         if not (stony > 0.05).any() and not (high_band > 0.01).any():
             continue
         if kept is not None:
-            hx = surface_pieces.Hasher(code, C.box, rows, columns, j0, j1, a, b)
+            hx = surface_pieces.Hasher(C.box, rows, columns, j0, j1, a, b)
             for part in (h[a:b], stony, roomy[cy][:, cx], held[a:b], wet[a:b], cut[a:b]):
                 hx.array(part)
             digest, key = hx.hexdigest(), str(j0)
