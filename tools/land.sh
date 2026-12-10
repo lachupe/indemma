@@ -555,6 +555,9 @@ for round in 1 2 3; do
     git diff --name-only --diff-filter=U >&2
     exit 3
   fi
+  if (( bake )); then
+    python3 tools/preflight.py map-lineage 9>&- || { note "map lineage check failed; nothing baked or pushed" >&2; exit 1; }
+  fi
   rebuild_todo || exit 1
   # What the merge brought in (store packs, native sources, assets) is not here yet, and a test that loads one fails
   # (space_model_smoke on the lighthouse .glb, 2026-10-05; the verifier's store.json-only commits, 2026-10-24): one call

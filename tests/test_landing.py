@@ -22,6 +22,7 @@ sys.path.insert(0, str(HERE))
 import changelog_add  # noqa: E402
 import merge_allowlist  # noqa: E402
 from test_task_index import Scratch, git, write_record  # noqa: E402
+from tests.test_preflight import copy_lineage_checker, write_lineage_fixture  # noqa: E402
 
 TODAY = datetime.date.today().isoformat()
 ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
@@ -639,8 +640,10 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
     it (4): both need a bake, never a fresh landing. 0 (verified, unpublished) is publish_pending's. Stub planner, store check and
     release."""
 
-    def land_with(self, pending, *args):
+    def land_with(self, pending, *args, foreign=False):
         wt = self.worktree("world-%d" % pending)
+        copy_lineage_checker(wt)
+        map_folder = write_lineage_fixture(wt, foreign=foreign)
         release = wt / "bake/release.sh"
         release.parent.mkdir(exist_ok=True)
         release.write_text("#!/usr/bin/env bash\necho \"stub release $*\"\nexit 1\n")
@@ -649,7 +652,8 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
                     tools__store_check_dot_py="import sys\nprint('world says %d')\nsys.exit(%d)\n" % (pending, pending),
                     change_dot_txt="c")
         before = git(self.scratch.origin, "rev-parse", "main").stdout
-        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500")
+        gate = Path(self.tmp.name, "gate-ran")
+        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500", MUME_MAP=str(map_folder), STUB_GATE_MARK=str(gate))
         return done, git(self.scratch.origin, "rev-parse", "main").stdout != before
 
     def test_not_one_world_needs_a_bake(self):
@@ -664,6 +668,14 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertIn("stub release --run --no-found", done.stdout + done.stderr)
         self.assertIn("world says 4", done.stdout + done.stderr)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_bake_refuses_a_map_of_another_lineage_before_gate_or_release(self):
+        done, moved = self.land_with(4, "--bake", foreign=True)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("the map is of another lineage", done.stderr)
+        self.assertNotIn("stub release", done.stdout)
+        self.assertFalse(Path(self.tmp.name, "gate-ran").exists())
         self.assertFalse(moved)
 
     def test_a_verified_world_the_store_does_not_record_yet_is_refused(self):
