@@ -873,4 +873,5 @@ detail_curve_smoke fast
 heartbeat_smoke fast own
 room_ladder_smoke map
 tile_store_smoke fast
-room_tiles_smoke map timeout=900
+room_tiles_smoke fast
+room_tiles_map_smoke map timeout=900

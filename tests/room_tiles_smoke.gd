@@ -1,37 +1,65 @@
-# tier: map timeout=900
+# tier: fast
 extends "res://tests/test_support.gd"
 
-const MapSource = preload("res://tests/map_source.gd")
-const WANTED: int = 2
-const SCAN_MOST: int = 6000
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const NORMAL_NEAR: float = 0.03
 const SHADE_NEAR: float = 1.0 / TileStore.UV2_STEPS
 const POINT_NEAR: float = 0.5 / TileStore.QUANTUM + 1e-4
+const ROOMS: Dictionary = {"1": "FIELD", "2": "ROAD", "3": "WATER", "4": "INDOORS", "5": "SHALLOW", "6": "CAVERN", "7": "FOREST", "8": "HILLS"}
 
 var failed: bool = false
-var app: Node3D
+var catalogue: MapCatalogue
+var overlay: MapOverlay
 
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
-	app = load("res://scenes/world.tscn").instantiate()
-	app.auto_load = false
-	app.persist_settings = false
-	root.add_child(app)
-	current_scene = app
-	var map_path: String = real_map_path()
-	if map_path.is_empty():
-		return
-	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
-	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
-		return
-	app.window.set_process(false)
-	var catalogue: MapCatalogue = app.catalogue
+	catalogue = MapCatalogue.new()
+	var x: int = 0
+	for id: String in ROOMS:
+		LayoutOrder.add_room(catalogue, id, Vector3i(x, 0, 0), ROOMS[id])
+		x += 2
+	overlay = LayoutOrder.empty_overlay()
+	LayoutSpaces.apply_spaces(catalogue.layout, {}, null, {})
+	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up map's layout is baked")
+	var chosen: Dictionary = {}
+	for id: String in ROOMS:
+		chosen[id] = kind_of(ground_of(id))
+	check(chosen.values().any(func(k: String) -> bool: return k.begins_with(RoomGround.LAND))
+		and chosen.values().any(func(k: String) -> bool: return k.begins_with(RoomGround.WATER)), "land and water grounds are made: %s" % [chosen])
+	round_trip(chosen, "room_tiles")
+	print("room_tiles_smoke: %s" % [chosen])
+	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+static func kind_of(built: Dictionary) -> String:
+	var batches: Array[Dictionary] = (built["sink"] as RoomSink).of_part(RoomSink.GROUND)
+	if batches.size() != 1:
+		return ""
+	var batch: Dictionary = batches[0]
+	var record: Dictionary = batch["record"]
+	var lifted: bool = absf((record["transform"] as Transform3D).origin.y) > 0.001
+	return "%s%s%s%s" % [batch["key"], "+relief" if bool(record["relief"]) else "", "+lift" if lifted else "",
+		"+hidden" if bool(record["hidden"]) else ""]
+
+func ground_of(id: String) -> Dictionary:
+	var view: MapRoomView = begin_view(id)
+	view.build_next_piece()
+	var out: Dictionary = {"sink": view.room_sink, "nodes": nodes_of(view)}
+	view.get_parent().remove_child(view)
+	view.free()
+	return out
+
+func begin_view(id: String) -> MapRoomView:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.begin_build(catalogue, overlay, id)
+	return view
+
+func round_trip(chosen: Dictionary, name: String) -> void:
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
-	var chosen: Dictionary = choose(catalogue)
-	check(chosen.size() >= 8, "rooms of every kind of ground are found: %s" % [chosen.values()])
 	var made: Dictionary = {}
-	var folder: String = ProjectSettings.globalize_path(test_path("room_tiles"))
+	var folder: String = ProjectSettings.globalize_path(test_path(name))
 	DirAccess.make_dir_recursive_absolute(folder)
 	var lines: PackedStringArray = []
 	for id: String in chosen:
@@ -45,56 +73,11 @@ func run() -> void:
 	var output: Array = []
 	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/room_tiles_sample.py"), dumps, folder.path_join("room_tiles.bin")], output, true)
 	check_eq(code, 0, "bake/tiles/rooms.py packs the producer's rooms: %s" % str(output))
-	var store: TileStore = TileStore.read(folder.path_join("room_tiles.bin"))
-	catalogue.set_meta(RoomTiles.META, store)
+	catalogue.set_meta(RoomTiles.META, TileStore.read(folder.path_join("room_tiles.bin")))
 	for id: String in chosen:
 		check(RoomTiles.sink_of(catalogue, id) != null, "%s (%s) is read from the room tiles store" % [id, chosen[id]])
-		var stored: Dictionary = ground_of(id)
-		same_ground(id, chosen[id], made[id], stored)
+		same_ground(id, chosen[id], made[id], ground_of(id))
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
-	print("room_tiles_smoke: %d rooms: %s" % [chosen.size(), chosen])
-	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
-	end_test(1 if failed else 0)
-
-func choose(catalogue: MapCatalogue) -> Dictionary:
-	var ids: Array = catalogue.rooms.keys()
-	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
-	var counts: Dictionary = {}
-	var chosen: Dictionary = {}
-	var scanned: int = 0
-	for id: Variant in ids:
-		if scanned >= SCAN_MOST:
-			break
-		scanned += 1
-		var built: Dictionary = ground_of(str(id))
-		var kind: String = kind_of(built)
-		if kind.is_empty() or int(counts.get(kind, 0)) >= WANTED:
-			continue
-		counts[kind] = int(counts.get(kind, 0)) + 1
-		chosen[str(id)] = kind
-		if counts.size() >= 6 and counts.values().all(func(n: int) -> bool: return n >= WANTED):
-			break
-	return chosen
-
-static func kind_of(built: Dictionary) -> String:
-	var batches: Array[Dictionary] = (built["sink"] as RoomSink).of_part(RoomSink.GROUND)
-	if batches.size() != 1:
-		return ""
-	var batch: Dictionary = batches[0]
-	var record: Dictionary = batch["record"]
-	var lifted: bool = absf((record["transform"] as Transform3D).origin.y) > 0.001
-	return "%s%s%s%s" % [batch["key"], "+relief" if bool(record["relief"]) else "", "+lift" if lifted else "",
-		"+hidden" if bool(record["hidden"]) else ""]
-
-func ground_of(id: String) -> Dictionary:
-	var window: Variant = app.window
-	var view: MapRoomView = window.make_view(id, app.catalogue.layout.frame_of(id))
-	view.begin_build(window.catalogue, window.overlay, id, window.buildings)
-	view.build_next_piece()
-	var out: Dictionary = {"sink": view.room_sink, "nodes": nodes_of(view)}
-	window.remove_child(view)
-	view.free()
-	return out
 
 static func nodes_of(view: MapRoomView) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []

@@ -8910,9 +8910,10 @@
    ],
    "guards": [
     "tests/test_room_tiles.py",
-    "tests/room_tiles_smoke.gd"
+    "tests/room_tiles_smoke.gd",
+    "tests/room_tiles_map_smoke.gd"
    ],
-   "drawn_check": "tests/room_tiles_smoke.gd (real rooms of every kind of ground: the producer's ground packed by bake/tiles/rooms.py, read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
+   "drawn_check": "tests/room_tiles_map_smoke.gd (real rooms of every kind of ground: the producer's ground packed by bake/tiles/rooms.py, read back through RoomTiles, attached and compared with the producer's own: points within the 1/64 step, normals, triangles, shades, the material's shader and parameters, the node's place, visibility and height grid)",
    "ticket": "PERF.36 session 3",
    "state": "open"
   }
