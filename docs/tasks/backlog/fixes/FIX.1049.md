@@ -1,13 +1,16 @@
 ---
 id: "FIX.1049"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
+landed: "d393cfbd1499 2026-12-10"
+stage: "shots"
 branch: "fix/1049-worktree-store"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1049 (no pictures)"
+prove_by: "test_store_paths.py,test_worktree_remove.py"
 ---
 
 # FIX.1049 — Removing a worktree leaves its bake store and kept states behind (<storage>/bake-store/<checkout>/, GBs)
