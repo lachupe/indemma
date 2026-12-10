@@ -536,22 +536,22 @@ class Mesher:
 		shaft.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	func solid_mesh() -> ArrayMesh:
-		return solid.commit() if solid_used else null
+		return GpuReadback.made(solid) if solid_used else null
 
 	func plain_mesh() -> ArrayMesh:
-		return plain.commit() if plain_used else null
+		return GpuReadback.made(plain) if plain_used else null
 
 	func rough_mesh() -> ArrayMesh:
-		return rough.commit() if rough_used else null
+		return GpuReadback.made(rough) if rough_used else null
 
 	func timber_mesh() -> ArrayMesh:
-		return timber.commit() if timber_used else null
+		return GpuReadback.made(timber) if timber_used else null
 
 	func dark_mesh() -> ArrayMesh:
-		return dark.commit() if dark_used else null
+		return GpuReadback.made(dark) if dark_used else null
 
 	func shaft_mesh() -> ArrayMesh:
-		return shaft.commit() if shaft_used else null
+		return GpuReadback.made(shaft) if shaft_used else null
 
 	func shaft_quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, toward: Vector3, top: float = 0.0, foot: float = 1.0) -> void:
 		shaft_used = true

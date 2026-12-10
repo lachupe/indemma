@@ -13,11 +13,11 @@ Alias, Binding, Prompted binding, Close dialog ...) are those of [CONTEXT.md](..
 | Path | Role |
 |---|---|
 | `run.sh` | Starts the game: `./run.sh -- --map=<arda.xml> --mmapper=ws://127.0.0.1:4243` |
-| `data/profiles/default/bindings.txt`, `src/runtime/hud/input_bindings.gd`, `src/runtime/hud/fight_keys.gd` | The keys and mouse Bindings this guide lists |
+| `data/config/system/keys.txt`, `src/runtime/hud/input_bindings.gd`, `src/runtime/hud/fight_keys.gd` | The keys and mouse Bindings this guide lists |
 | `src/runtime/hud/keys_dialog.gd` | Keys and aliases window, where every Binding in effect is listed and edited |
 | `src/runtime/app/input_controller.gd` | The in-game help text (`help_text()`), written from the key table |
 | `src/runtime/hud/start_screen.gd`, `login_dialog.gd`, `account_screen.gd`, `profile_screen.gd` | The start, login, character and profile windows |
-| `user://profiles/`, `user://map-loader.json`, `user://aliases.txt` … | What the game keeps for the player |
+| `user://profiles/`, `user://map-loader.json`, `user://config/` … | What the game keeps for the player |
 
 Command-line options read by the game (`src/runtime/app/map_explorer.gd`, `src/runtime/app/profiles_controller.gd`): `--map=`,
 `--overlay=`, `--room=`, `--mmapper=`, `--profile=<name>`, `--no-profile`, `--developer`, `--mobs=`,
@@ -147,19 +147,28 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   secret door's word, else `exit`; you cannot `#var` them. A door line is a plain line over them:
   `#alias brk=cast quick 'break door' ${map.door.$1} $1` makes `brk w` send `cast quick 'break door' thornyshrubs w`.
   `$door`, the current door, reads as `$map.door` until you set it. The client never refuses a door line.
-- Every player has the shipped core: the keys of this guide and a few aliases (`oe n` opens the door north, `ce`, `le`,
-  `ue`, `pe` close, lock, unlock and pick it, `gt TEXT` tells the group, `x` examines the target). More is turned on
-  with an include file: `#include gear` (swap cloak and fur, rings, the head: `fur`, `cloak`, `rings`; name your things
-  with `#var -char cloak=grey cloak`), `#include doors` (the `$door` system: `do NAME`, Keypad +/- close and open it),
-  or a file of your own, `include/NAME.txt` in the rules folder. Your own rules win over what you include, the
-  character's over everyone's. `#include` alone lists the files in effect, lowest first.
+- Your config is one folder, `config/` in the game's user folder (`#rules` opens it). Every player has the shipped
+  system level: the keys of this guide and a few aliases (`oe n` opens the door north, `ce`, `le`, `ue`, `pe` close,
+  lock, unlock and pick it, `gt TEXT` tells the group, `x` examines the target). Over it stands `core.txt`, what all
+  your characters share, and over that `characters/NAME.txt`, one character's own lines, which begins with
+  `#include core`. A new player's `core.txt` starts as a copy of the shipped template, Mr.
+  Azazello's own setup in short sections, each opened by a comment saying what it is for (targeting: `tt NAME`, F1
+  kills `$target`; the pack and pouch: `gp THING`, `pp THING`; the `$door` system: `do NAME`, F5 to F8 and Keypad +/-
+  open and close it; equipment swaps, potions, scrolls and herb kits; notices from MUME's lines; the names of herbs,
+  keys and spell words under MUME's lines), and a new warrior's or mage's file as a copy of that class's (its keys on
+  F2 to F4; another class starts with `#include core` alone); both are yours
+  to change. `config/system/` and
+  `config/templates/` are copies of what the release ships, to read: an edit there is lost. A file may take in another
+  with `#include NAME` (`config/include/NAME.txt`, or a shipped one: `keys-classic`, `keys-f3-target`); the lines after
+  an `#include` win over the file it names. A line the game writes for you keeps your comments and order. `#include`
+  alone lists the files in effect, lowest first.
 - Prompted bindings open a small field over the command line: **G** group tell, **Alt+T** tell, **Alt+R** reply,
   **Alt+N** narrate, **Alt+G** set the target, **Alt+O** set the door, **Alt+P** wimpy.
 - `socials on|quiet|off` and `collect on|off|developer|careful|status` are the client's own.
 
 **Keys and aliases** (game menu › Keys and mouse…, Settings › Keys and aliases, or **Ctrl+Shift+Esc**, which always
 works) has a tab each for Bindings, Aliases, Variables, Actions, Gags and Buttons: a table of what is in effect and where
-each comes from (shipped, a preset, `include:gear`, Core, Character). Bindings are grouped by where they work (in play,
+each comes from (shipped, `include:NAME`, Core, Character). Bindings are grouped by where they work (in play,
 while typing, in a window, everywhere). Pick a row to change it in the fields below: Save, Unbind, **Press…** (the next
 key or click you press becomes the input) or **Reset to shipped**. Under the Bindings table, the fixed inputs (camera
 drag, wheel, Space held with a click, the text fields' keys) and how the mouse, Escape and the ghost work (Alt with W A S D

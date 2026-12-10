@@ -94,7 +94,7 @@ func apply_preset(name: String) -> bool:
 	return true
 
 func new_stats() -> Dictionary:
-	return {"walk": [], "stay": [], "held": [], "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
+	return {"walk": [], "stay": [], "held": [], "send": [], "show": [], "send_late": 0, "gpu": [], "scale": [], "changes0": scale_changes(), "stay_changes": 0, "stay_scale": -1.0, "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
 		"kit_usec": 0, "kit_worst": 0, "walk_s": 0.0, "stay_s": 0.0, "arrive_s": 0.0, "settle_s": 0.0, "rooms": 0,
 		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec(), "land0": land_numbers()}
 
@@ -121,6 +121,7 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 		print("TOUR %s leg=%s: no room %s" % [label, leg["name"], leg["start"]])
 		return
 	_leg = new_stats()
+	app.window.budget.delays.clear()
 	# Arrive: the first leg is the spawn (the game opened there); the others are relocations, as a recall.
 	if not first:
 		go(start, true)
@@ -144,6 +145,8 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 		visits[next] = int(visits.get(next, 0)) + 1
 		close_step(true)
 		go(next)
+		var line: Array = ProtocolFrames.terminal_output("\n", "simulated-output")
+		app.link.receive_package(str(line[0]), JSON.stringify(line[1]))
 		_leg["steps"] = int(_leg["steps"]) + 1
 		_step_at = Time.get_ticks_usec()
 		_quiet_run = 0
@@ -160,6 +163,10 @@ func run_leg(leg: Dictionary, first: bool) -> void:
 	while Time.get_ticks_usec() - began < stay_usec:
 		await sample("stay")
 	_leg["stay_s"] = (Time.get_ticks_usec() - began) / 1000000.0
+	var delays: DelayMeter = app.window.budget.delays
+	for path: String in DelayMeter.PATHS:
+		_leg[path] = delays.ms_of(path)
+	_leg["send_late"] = delays.late
 	print_leg(str(leg["name"]), start, _leg)
 	merge_total(_leg)
 
@@ -257,9 +264,9 @@ func sample(part: String) -> void:
 		(_leg["prims"] as Array).append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 
 func merge_total(leg: Dictionary) -> void:
-	for key: String in ["walk", "stay", "held", "gpu", "scale", "draws", "prims", "lat"]:
+	for key: String in ["walk", "stay", "held", "send", "show", "gpu", "scale", "draws", "prims", "lat"]:
 		(_total[key] as Array).append_array(leg[key])
-	for key: String in ["late", "steps", "over50", "over250", "kit_usec", "rooms", "stay_changes"]:
+	for key: String in ["late", "steps", "over50", "over250", "kit_usec", "rooms", "stay_changes", "send_late"]:
 		_total[key] = int(_total[key]) + int(leg[key])
 	_total["kit_worst"] = maxi(int(_total["kit_worst"]), int(leg["kit_worst"]))
 	for key: String in ["walk_s", "stay_s", "arrive_s", "settle_s"]:
@@ -292,7 +299,7 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 	for owner: Variant in names.slice(0, 4):
 		owner_words.append("%s:%.0f" % [owner, float(owners[owner])])
 	var bake: Node = app.world_terrain.land_bake
-	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_stage=%d %s scale_median=%.2f scale_changes=%d stay_changes=%d owners=%s" % [
+	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_stage=%d %s scale_median=%.2f scale_changes=%d stay_changes=%d %s owners=%s" % [
 		label, name, start, int(s["rooms"]), float(s["arrive_s"]), float(s["settle_s"]), int(s["steps"]), int(s["late"]),
 		pct(s["lat"], 0.5), pct(s["lat"], 1.0), fps(s["walk"], float(s["walk_s"])), fps(s["stay"], float(s["stay_s"])),
 		pct(frames, 0.5), pct(frames, 0.9), pct(frames, 0.99), pct(frames, 1.0), int(s["over50"]), int(s["over250"]),
@@ -301,10 +308,30 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		int(proc["majflt"]) - int(proc0["majflt"]), (io_total_usec() - int(s["io0"])) / 1000000.0,
 		float(proc["main"]) - float(proc0["main"]), float(proc["workers"]) - float(proc0["workers"]),
 		int(bake.warm_stage) if bake != null else -1, held_words(s["held"]), pct(s["scale"], 0.5),
-		scale_changes() - int(s["changes0"]), int(s["stay_changes"]),
+		scale_changes() - int(s["changes0"]), int(s["stay_changes"]), delay_words(s),
 		",".join(owner_words) if not owner_words.is_empty() else "-"])
 	var detail: String = GraphicsSettings.live_land_detail() if bake != null else "off"
 	print("TOUR_LAND %s leg=%s detail=%s %s" % [label, name, detail, land_words(s["land0"])])
+	var slow: String = delay_warning(s)
+	if not slow.is_empty():
+		print("TOUR_DELAY %s leg=%s %s" % [label, name, slow])
+
+static func delay_words(s: Dictionary) -> String:
+	var said: PackedStringArray = []
+	for path: String in DelayMeter.PATHS:
+		var values: Array = s[path]
+		said.append("%s_n=%d %s_median=%.1f %s_p95=%.1f %s_worst=%.1f" % [path, values.size(), path, pct(values, 0.5), path,
+			pct(values, 0.95), path, pct(values, 1.0)])
+	return "%s send_late=%d" % [" ".join(said), int(s["send_late"])]
+
+static func delay_warning(s: Dictionary) -> String:
+	var over: PackedStringArray = []
+	for path: String in DelayMeter.PATHS:
+		if pct(s[path], 0.95) * 1000.0 > DelayMeter.LIMIT_USEC:
+			over.append("%s p95 %.1f ms" % [DelayMeter.SAID[path], pct(s[path], 0.95)])
+	if int(s["send_late"]) > 0:
+		over.append("%d sends left a frame after their input" % int(s["send_late"]))
+	return "" if over.is_empty() else "WARNING delay over 33 ms: " + "; ".join(over)
 
 ## The held times' fields of a TOUR line (PERF.50): median, p99, worst, and how many past 15, 33 and 100 ms.
 static func held_words(held: Array) -> String:

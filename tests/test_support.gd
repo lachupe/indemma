@@ -22,6 +22,24 @@ func _keep_ping_off() -> bool:
 	OS.set_environment("INDEMMA_NO_PING", "1")
 	return true
 
+const WORLD_HEADER: String = "# world: readonly"
+const WORLD_HOLDER: String = "res://tests/readonly_world.gd"
+var world_readonly: bool = _declare_world()
+
+func _declare_world() -> bool:
+	var own: Script = get_script()
+	var head: PackedStringArray = FileAccess.get_file_as_string(own.resource_path).split("\n", true, 2) if own != null else PackedStringArray()
+	var readonly: bool = head.size() > 1 and head[1].strip_edges() == WORLD_HEADER
+	OS.set_environment("INDEMMA_SHARE_WORLD", "1" if readonly else "0")
+	if not readonly:
+		_world_call(&"release")
+	return readonly
+
+static func _world_call(method: StringName) -> Variant:
+	if not ResourceLoader.has_cached(WORLD_HOLDER):
+		return null
+	return (load(WORLD_HOLDER) as Script).call(method)
+
 class ScriptErrors extends Logger:
 	var count: int = 0
 	var signal_errors: int = 0
@@ -210,6 +228,19 @@ func load_real_map() -> MapCatalogue:
 		return null
 	return map
 
+func bake_made_up(map: MapCatalogue, overlay: MapOverlay = null) -> void:
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
+
+func open_baked_map(map_path: String) -> BakedMapLoad.Loaded:
+	var opts := BakedMapLoad.Options.new()
+	opts.seeding = RoomSeeding.seeded_items
+	var laid: BakedMapLoad.Loaded = BakedMapLoad.open_map(map_path, opts)
+	check(laid.error.is_empty(), "the baked map is opened as the game opens it %s" % laid.error)
+	if laid.error.is_empty():
+		BakedMapLoad.commit(laid.overlay)
+	return laid
+
 func made_up_catalogue(rooms: Dictionary) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	for id: String in rooms:
@@ -300,6 +331,12 @@ func skip(reason: String) -> void:
 	print("skipped: " + reason)
 	end_test(0)
 
+static func shipped_include(name: String) -> InputProfile:
+	var layer := InputProfile.new()
+	layer.name = "include:" + name
+	layer.read_text(FileAccess.get_file_as_string(ConfigTree.new().include_path(name)), name + ".txt")
+	return layer
+
 func test_path(name: String) -> String:
 	var extension: String = name.get_extension()
 	var path: String = "user://%s-%d%s" % [name.get_basename() if not extension.is_empty() else name, OS.get_process_id(),
@@ -342,6 +379,12 @@ func _finalize() -> void:
 	if fail_on_signal_errors and _script_errors.signal_errors > 0:
 		reasons.append("%d error(s) calling from a signal" % _script_errors.signal_errors)
 	reasons.append_array(_support_failures)
+	if world_readonly:
+		var answer: Variant = _world_call(&"held_change")
+		if answer is String and not str(answer).is_empty():
+			reasons.append(str(answer))
+	if not Engine.has_meta(RUNNER_META):
+		_world_call(&"release")
 	if checks_run == 0 and not _skipped:
 		reasons.append("no check ran")
 	if not reasons.is_empty():

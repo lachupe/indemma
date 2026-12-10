@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 const MapSource = preload("res://tests/map_source.gd")
 const SpaceFixture = preload("res://tests/space_fixture.gd")
@@ -117,14 +119,10 @@ func map_checks(map_path: String) -> void:
 	if not held is Dictionary:
 		print("  %s holds no %s: no seat to check" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		return
-	var options := LayoutPipeline.Options.new()
-	options.check_edits = false
-	LayoutPipeline.warm()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), options)
+	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path)
 	check(laid.error.is_empty(), "The map is laid out: " + laid.error)
 	if not laid.error.is_empty():
 		return
-	LayoutPipeline.commit(laid)
 	var catalogue: MapCatalogue = laid.catalogue
 	var rooms: Dictionary = (held as Dictionary).get("rooms", {})
 	var asked: Dictionary = FrontStairs.asked_of(catalogue.layout)

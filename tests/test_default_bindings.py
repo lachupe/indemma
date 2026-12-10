@@ -1,4 +1,4 @@
-"""The shipped key map (data/profiles/default/bindings.txt) keeps the rules of FEAT.478 and Fable's plan section 2.
+"""The shipped key map (data/config/system/keys.txt) keeps the rules of FEAT.478 and Fable's plan section 2.
 
 - No input is bound twice in a context: a key's press side (no event word, `press:`, `hold:`) is one slot and its
   `release:` side another (InputBindings.slot_of()), a combo and a click one each.
@@ -17,7 +17,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BINDINGS = ROOT / "data/profiles/default/bindings.txt"
+BINDINGS = ROOT / "data/config/system/keys.txt"
 RESOLVER = ROOT / "src/runtime/hud/input_bindings.gd"
 
 CONTEXTS = ("dialog", "text", "play", "global")

@@ -52,12 +52,44 @@ inventory, sheet and loot smokes; captures (--windows, --sheet); quick_gate.
 7. Smokes: inventory_layout_smoke (wide/narrow switch, ground drawer, chooser words, Get all words) and
    character_sheet_smoke grows the lead band and the freshness line; loot_dialog_smoke the counted Grab all.
 
-## Question for the user
+## Answer 2026-12-09
 
-- A narrow inventory opens on Carried (the doll one click away, or by resting a drag on Equipment); open on Equipment instead?
-- The inventory turns narrow only when the doll and the list do not fit beside the room panel and the map; should the small window size (ADR 0194) always be narrow?
-- Cancel remaining with no step left to cancel reads "Stop waiting"; keep, or hide it then?
-- The sheet's Pools part is now titled "Vitals"; keep the new word?
+Asked: a narrow inventory opens on Carried; open on Equipment instead?
+
+The user, 2026-12-09: "Carried is the inventory, this is how its called in the game. Usually they are always together.
+Even examine shows inventory on someone you examine, if you have steal skill, for example."
+
+Asked next whether the small window size should always be narrow, the user, 2026-12-09: "q2: do not use narrow at all
+then. I recall we had a full examine for players and mobs with equipment look too?" and "Q3 keep as built I think i am
+on about the smallest size screen we want to support".
+
+So: the list is named "Inventory", the game's own word, not "Carried". Equipment and inventory are shown together:
+the one-at-a-time layout behind a switch is not wanted. The smallest screen to support is the user's own; both parts
+must fit side by side there, and if they do at every supported size the narrow layout and its switch are removed
+(this session's reading; the owner checks the fit at the small window size of ADR 0194 before deleting). The examine
+dialog (ExaminePopup, FEAT.58) already shows a figure's equipment and, for a thief's peek, its inventory.
+
+Asked whether "Stop waiting" (Cancel remaining with no step left to cancel) is kept or hidden, the user, 2026-12-09:
+"Why would get all send several commands? it must be literal \"get all containername\"" (it is: one `get all
+<container>`; the several-step runs are others, such as giving several copies) and "And waiting should never block
+the actual game. I must be able to hit escape and get into the fight happening in the game etc".
+
+So, a rule for every several-step inventory action: its waiting never holds back the game; Escape leaves it at once
+and the player's own commands and keys go out while it waits. In the code today Escape closes the inventory and
+closing cancels the unsent steps (Inventory, "Inventory closed; remaining commands cancelled."); NOT verified here:
+that typed commands and keys pass while a step waits for its reply. The owner checks that with a smoke and fixes it
+if they do not. With Escape as the way out, "Stop waiting" is hidden when no step is left (decided by Fable,
+2026-12-09, from the user's rule; the user did not pick between the two).
+
+The user, 2026-12-09, on the same: "q4 Escape button should be the one able to cancel sending". So Escape is the
+control that cancels a several-step run's sending; the Fable decision above (hide "Stop waiting") stands with it.
+
+Asked whether the sheet's "Vitals" title is kept, the user, 2026-12-09: "q5 I'd put this part below, it is the least
+interesting on the character sheet probably. Users see their HP mana moves on score all the time."
+
+So: the hit points, mana and moves part moves from the top of the character sheet to its bottom; the sheet leads with
+what the player does not already see all the time. The title was not picked; "Vitals" stays (decided by Fable,
+2026-12-09: the part is no longer prominent, and the word is plain).
 
 ## Decisions and evidence
 

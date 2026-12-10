@@ -297,11 +297,6 @@ static func surface_maps(paths: Dictionary[String, String], switch: String, pack
 		maps[parameter] = texture
 	return maps
 
-static func mountain_surface_wanted() -> bool:
-	return OS.get_environment("MUME_MOUNTAIN_SURFACE").to_lower() != "off"
-
-
-
 static func ground_surface_maps() -> Dictionary[String, Texture]:
 	return CoverCodecs.checked_ground(surface_maps(GROUND_MAPS, "MUME_GROUND_SURFACE", "ground", "the land keeps its old grass and wood"))
 
@@ -316,7 +311,7 @@ func build_rings() -> void:
 		var spacing: float = LandRingsScript.spacing(index)
 		var grid: int = LandRingsScript.grid(index)
 		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
+		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(grid, spacing, _ring0_sub) if index == 0 else LandRingsScript.arrays(grid, spacing, LandRingsScript.hole(index)))
 		var extent: float = spacing * grid
 		mesh.custom_aabb = AABB(Vector3(-extent / 2.0, -REACH, -extent / 2.0), Vector3(extent, REACH * 2.0, extent))
 		var material := ShaderMaterial.new()
@@ -327,7 +322,7 @@ func build_rings() -> void:
 		material.set_shader_parameter("skirt_depth", SKIRT_FINE if index == 0 else minf(spacing * 1.5, SKIRT_MOST))
 		material.set_shader_parameter("split_on", index == 0)
 		material.set_shader_parameter("ring0_step", spacing / float(_ring0_sub))
-		material.set_shader_parameter("mountain_surface_on", mountain_surface_wanted() and not ground_maps.is_empty())
+		material.set_shader_parameter("mountain_surface_on", not ground_maps.is_empty())
 		material.set_shader_parameter("ground_surface_on", not ground_maps.is_empty())
 		for parameter: String in ground_maps:
 			material.set_shader_parameter(parameter, ground_maps[parameter])
@@ -455,7 +450,7 @@ func ring0_cut_frame() -> void:
 		if sub != _ring0_sub:
 			_ring0_sub = sub
 			var mesh := ArrayMesh.new()
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(LandRingsScript.grid(0), spacing, sub))
+			GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, ring0_arrays(LandRingsScript.grid(0), spacing, sub))
 			mesh.custom_aabb = rings[0].mesh.custom_aabb
 			rings[0].mesh = mesh
 		materials[0].set_shader_parameter("ring0_step", spacing / float(RING0_SUB if tiled else sub))

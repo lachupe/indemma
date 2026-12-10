@@ -57,7 +57,7 @@ const OWNERS: Dictionary[String, String] = {
 }
 const COUNTED_DIRS: Dictionary[String, Array] = {
 	"json_read": ["res://src/"], "json_parse_string": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
-	"profile_write": ["res://src/"], "window_internal": ["res://src/"], "space_anchor": ["res://src/"],
+	"profile_write": ["res://src/"], "write_in_frame": ["res://src/runtime/"], "window_internal": ["res://src/"], "space_anchor": ["res://src/"],
 	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "model_read": ["res://src/"], "blocking_load": ["res://src/"], "thread_pause": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
 	"room_id": ["res://src/"],
 	"audio_player": ["res://src/", "res://tools/"], "audio_server": ["res://src/", "res://tools/"],
@@ -93,6 +93,7 @@ const OWNER_DIRS: Dictionary[String, Array] = {
 	"explorer_reach": ["res://src/runtime/app/map_explorer.gd", "res://src/runtime/app/explorer_root.gd"],
 	"height_source": HEIGHT_IMPL,
 	"gpu_readback": ["res://src/runtime/core/gpu_readback.gd"],
+	"write_in_frame": ["res://src/runtime/launcher/", "res://src/runtime/core/io_queue.gd"],
 	"link_driving": ["res://src/runtime/session/mume_link.gd"],
 	"word_const": ["res://bake/layout/rule_settings.gd", "res://src/shared/map/room_words.gd"],
 	"regex_inline": ["res://bake/layout/rule_settings.gd", "res://src/shared/map/room_words.gd", "res://src/shared/map/word_lists.gd"],
@@ -132,7 +133,7 @@ const KINDS: Dictionary[String, String] = {
 	"thread_new": "\\bThread\\.new\\(",
 	"placement_y": "\\b(?:position|origin)\\.y\\s*(?:=|\\+=|-=)(?!=)",
 	"height_source": "\\b(?:(?:TerrainFacts|ReliefHeight|RoomRelief|MapElevation|MapTerrain|BridgeArch|LayoutLand|LandHeight|GroundField)\\.(?!inner_floors|see_through_floor)\\w*(?:height|lift|floor|elevation)\\w*\\(|(?:GroundField|LandHeight)\\.new\\(|\\.(?:floor_of|elevation_of|lift_of|same_lift|miniature_lift|surface_of|land_floor|frame_height|baked_heights|cell_mean|height_at)\\(|\\blifted\\.floors\\b)",
-	"gpu_readback": "\\.surface_get_arrays\\(|\\.append_from\\(|\\.generate_triangle_mesh\\(|(?<!\\))\\.get_faces\\(|\\bmesh_get_surface\\(|\\.get_image\\(\\)|\\.create_from\\(|\\bMeshDataTool\\b|\\b\\w*[Mm]esh\\)?\\.duplicate\\(|:\\s*(?:Array)?Mesh\\s*=\\s*[\\w.]+\\.duplicate\\(|\\.duplicate\\([^)]*\\)\\s+as\\s+(?:Array)?Mesh\\b|\\.get\\(&?\"_surfaces\"\\)",
+	"gpu_readback": "\\.surface_get_arrays\\(|\\.append_from\\(|\\.generate_triangle_mesh\\(|\\.get_faces\\(|\\.create_(?:trimesh|convex|multiple_convex)\\w*\\(|\\bmesh_get_surface\\(|\\.get_image\\(\\)|\\.create_from\\(|\\bMeshDataTool\\b|\\b\\w*[Mm]esh\\)?\\.duplicate\\(|:\\s*(?:Array)?Mesh\\s*=\\s*[\\w.]+\\.duplicate\\(|\\.duplicate\\([^)]*\\)\\s+as\\s+(?:Array)?Mesh\\b|\\.get\\(&?\"_surfaces\"\\)",
 	"kit_read": "\\bResourceLoader\\.load_threaded_(?:request|get)\\(",
 	"model_read": "ModelTextures\\.load_scene\\(|(?:\\bResourceLoader\\.|[^_.A-Za-z0-9])load\\([^)]*\\)\\)?\\s*as\\s+PackedScene\\b",
 	"thread_pause": "\\bOS\\.delay_(?:usec|msec)\\(",
@@ -148,6 +149,7 @@ const KINDS: Dictionary[String, String] = {
 	"json_write": "(?:IoQueue\\.replace|AtomicFile\\.write_text|\\.store_string)\\(.*JSON\\.stringify\\(",
 	"file_write": "\\bFileAccess\\.open(?:_compressed)?\\(.*\\bFileAccess\\.(?:WRITE|READ_WRITE)\\b",
 	"profile_write": "\\.save_profile\\(",
+	"write_in_frame": "\\b(?:JsonFile\\.write|AtomicFile\\.write_(?:text|bytes))\\(",
 	"link_subscribe": "\\b(?:package_received|terminal_output|position_changed|session_state_changed|protocol_error|channel_text|rooms_known|link_state_changed)\\.(?:connect|disconnect|is_connected)\\(|\\bconnect\\(\\s*\"(?:package_received|terminal_output|position_changed|session_state_changed|protocol_error|channel_text|rooms_known|link_state_changed)\"",
 	"space_family": "(?:begins_with|startswith)\\(\\s*[\"'](?:legend|house|cave|patch|stack|space|tower|village|enclosed|keep|compact|forest|ship|nook|path|quarter|gate|perch|special|pandora):(?:hand:)?[\"']|(?:get_slice\\(\":\",\\s*0\\)|split\\([\"']:[\"']\\)\\[0\\]|partition\\([\"']:[\"']\\)\\[0\\])\\s*(?:in|==|!=)\\s*(?:\\w+\\.)?(?:BUILT_SPACES|[(\\[]\\s*[\"'](?:legend|house|cave|patch|stack|space|tower|village|enclosed|keep|compact|forest|ship|nook|path|quarter|gate|perch|special|pandora)[\"'])|\\b(?:space|sid|frame)\\w*[\\])]?\\.(?:split\\([\"']:[\"']\\)\\[0\\]|get_slice\\(\":\",\\s*0\\))|\\b(?:space|sid|frame)\\w*[\"'\\])]*\\.(?:begins_with|startswith)\\(\\s*[\"'](?:legend|house|cave|patch|stack|space|tower|village|enclosed|keep|compact|forest|ship|nook|path|quarter|gate|perch|special|pandora)(?::(?:hand:)?)?[\"']",
 	"space_anchor": "\\b(?:record|entered|_spaces\\[[^\\]]+\\])(?:\\.get\\(\\s*\"(?:anchor|entrance|way|side)\"|\\[\\s*\"(?:anchor|entrance|way|side)\"\\s*\\])",

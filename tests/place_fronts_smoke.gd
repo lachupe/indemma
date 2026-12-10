@@ -1,5 +1,7 @@
 # tier: parked
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 # A place with no model of its own takes its look from its words, never a bare door frame (FEAT.144 T14; the user, 2026-11-08, D5 answer 6).
 # The bake lays no frame at a way into a space ("portal", FEAT.67 feat/67-entrances' rule test), and PlaceFronts stands what the words of the front room and of the place's first room say: a hollow, a gap in the bushes, a building on open
@@ -77,6 +79,7 @@ func made_up() -> void:
 		"plain:test": {"rooms": ["20"], "front": "1 east", "origin": "hand", "display": "miniature"},
 		"hut:test": {"rooms": ["30"], "front": "1 south", "origin": "hand", "display": "miniature"},
 		"hand:test": {"rooms": ["40"], "front": "1 west", "origin": "hand", "display": "miniature", "icon": "tower"}}))
+	bake_made_up(map, overlay)
 	var north: int = MapPresentation.SIDES.find("north")
 	var east: int = MapPresentation.SIDES.find("east")
 	var south: int = MapPresentation.SIDES.find("south")
@@ -110,15 +113,10 @@ func made_up() -> void:
 
 ## On the real map: the fronts of the drawn ways into spaces are counted.
 func real_map() -> void:
-	var opts := LayoutPipeline.Options.new()
-	opts.seeding = RoomSeeding.seeded_items
-	opts.check_edits = false
-	LayoutPipeline.warm()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(MapSource.require(), MapSource.stack([MapSource.OVERLAY]), opts)
+	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
 	check(laid.error.is_empty(), "The map is laid out: " + laid.error)
 	if not laid.error.is_empty():
 		return
-	LayoutPipeline.commit(laid)
 	var map: MapCatalogue = laid.catalogue
 	var pieces: SidePieces = SidePieces.of(BakedEdges.of(map))
 	check(pieces != null and pieces.loaded, "The side pieces are read")

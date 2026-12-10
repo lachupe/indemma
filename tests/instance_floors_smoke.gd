@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 # Every room inside a local frame has a concrete floor terrain, except only an explicitly named no-floor kind with the words that justify
 # it. In particular, a natural INDOORS place is classified from its name and exits in an instance exactly as in the world; the frame is a
@@ -15,12 +17,11 @@ const WATER_OFF: float = 1.6
 var failed: bool = false
 
 func run() -> void:
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(MapSource.require(), MapSource.layers())
+	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if not result.error.is_empty():
 		end_test(1)
 		return
-	LayoutPipeline.commit(result)
 	var catalogue: MapCatalogue = result.catalogue
 	var layout: MapLayout = result.layout
 	var tables: Dictionary = PlaceFloor.table(catalogue)

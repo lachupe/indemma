@@ -118,7 +118,7 @@ static func build(pieces: Array[Dictionary], door_at: Vector3, door_out: Vector3
 		var pot := ShapeLibrary.make_cylinder(0.24, 0.2, 0.35, 8)
 		GpuReadback.append(stone, pot, 0, Transform3D(Basis(), Vector3(chimney_at.x, level + top + 1.6, chimney_at.z)))
 	stone.generate_normals()
-	parts.append([stone.commit(), Palette.shade(null, tint * RING_STONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Stonework"])
+	parts.append([GpuReadback.made(stone), Palette.shade(null, tint * RING_STONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Stonework"])
 	# The door: a disc of planks, the planks' joints a shade darker, and the knob in its very middle.
 	var paint: Color = DOOR_PAINTS[rng.randi() % DOOR_PAINTS.size()]
 	var leaf := SurfaceTool.new()
@@ -129,12 +129,12 @@ static func build(pieces: Array[Dictionary], door_at: Vector3, door_out: Vector3
 		var joint := ShapeLibrary.make_box(Vector3(0.035, 2.0 * sqrt(maxf(DOOR_RADIUS * DOOR_RADIUS - x * x, 0.0)) - 0.08, 0.02))
 		GpuReadback.append(leaf, joint, 0, door * Transform3D(Basis(), Vector3(x, DOOR_MIDDLE, 0.08)))
 	leaf.generate_normals()
-	parts.append([leaf.commit(), Palette.shade(null, paint, 1.0, 0.0, Palette.DETAIL_NONE), "Door"])
+	parts.append([GpuReadback.made(leaf), Palette.shade(null, paint, 1.0, 0.0, Palette.DETAIL_NONE), "Door"])
 	var knob_mesh := ShapeLibrary.make_sphere(0.1, 0.2, 10, 5)
 	var knob := SurfaceTool.new()
 	knob.begin(Mesh.PRIMITIVE_TRIANGLES)
 	GpuReadback.append(knob, knob_mesh, 0, door * Transform3D(Basis(), Vector3(0.0, DOOR_MIDDLE, 0.12)))
-	parts.append([knob.commit(), Palette.shade(null, BRASS, 1.0, 0.0, Palette.DETAIL_NONE), "Knob"])
+	parts.append([GpuReadback.made(knob), Palette.shade(null, BRASS, 1.0, 0.0, Palette.DETAIL_NONE), "Knob"])
 	var windows: Mesh = windows_mesh(door, face_reach(pieces, edges, door_at, door_out))
 	if windows != null:
 		parts.append([windows, Palette.shade(null, tint.lerp(Color.WHITE, 0.3), 1.0, 0.0, Palette.DETAIL_NONE), "Windows"])
@@ -301,7 +301,7 @@ static func apron_mesh(area: Rect2, model: AABB, front: Vector3, level: float, s
 			surface.add_index(a + 1)
 			surface.add_index(a + xs + 1)
 			surface.add_index(a + xs)
-	return surface.commit()
+	return GpuReadback.made(surface)
 
 ## The worn patch before a hobbit-house model's door (MapRoof.build_turf_model()): bare earth a little over the apron's ground,
 ## a ragged disc at the door and a strip of it out along the way, in the lid's frame at `level`.
@@ -331,7 +331,7 @@ static func worn_mesh(model: AABB, front: Vector3, level: float, seed: String) -
 			surface.add_vertex(Vector3(at.x, y, at.y))
 			surface.add_vertex(rim[(k + 1) % count])
 			surface.add_vertex(rim[k])
-	return surface.commit()
+	return GpuReadback.made(surface)
 
 static func hill_mesh(pieces: Array[Dictionary], edges: Array[Dictionary], level: float) -> ArrayMesh:
 	# The same hill comes back whenever its house comes into the window again: made once.
@@ -390,7 +390,7 @@ static func hill_mesh(pieces: Array[Dictionary], edges: Array[Dictionary], level
 				for index: int in [a, b, b + 1, a, b + 1, a + 1]:
 					surface.add_index(index)
 		base += xs.size() * zs.size()
-	var mesh: ArrayMesh = surface.commit()
+	var mesh: ArrayMesh = GpuReadback.made(surface)
 	if _hills.size() >= HILLS_KEPT:
 		_hills.clear()
 	_hills[key] = mesh
@@ -438,7 +438,7 @@ static func front_mesh(pieces: Array[Dictionary], edges: Array[Dictionary], leve
 		var spans: Array = [[a0 - along * shoulder, a0], [b0, b0 + along * shoulder]] if shoulders else [[a0, b0]]
 		for span: Array in spans:
 			front_strip(surface, span[0], span[1], out, pieces, edges, level)
-	return surface.commit() if any else null
+	return GpuReadback.made(surface) if any else null
 
 ## The fieldstone face from `a` to `b` (front_mesh()): ground to the hill's height just inside the cut, in half-unit steps.
 static func front_strip(surface: SurfaceTool, a: Vector2, b: Vector2, out: Vector2, pieces: Array[Dictionary], edges: Array[Dictionary], level: float) -> void:
@@ -487,7 +487,7 @@ static func eaves_mesh(pieces: Array[Dictionary], edges: Array[Dictionary], leve
 					Vector3(p.x, level + EAVES_LOW, p.y), Vector3(q.x, level + hq, q.y), Vector3(p.x, level + hp, p.y)]:
 				surface.set_normal(normal)
 				surface.add_vertex(corner)
-	return surface.commit() if any else null
+	return GpuReadback.made(surface) if any else null
 
 ## How far along the face the door is in the face runs either way, for the windows to keep inside it.
 static func face_reach(pieces: Array[Dictionary], edges: Array[Dictionary], door_at: Vector3, door_out: Vector3) -> float:
@@ -525,7 +525,7 @@ static func windows_mesh(door: Transform3D, reach: float) -> ArrayMesh:
 			add_part(surface, frame, place * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO), Color(0.45, 0.33, 0.22))
 			var pane := ShapeLibrary.make_cylinder(0.43, 0.43, 0.04, 16)
 			add_part(surface, pane, place * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.0, 0.0, -0.03)), Color(0.18, 0.2, 0.22))
-	return surface.commit()
+	return GpuReadback.made(surface)
 
 ## Adds one surface of `mesh` to `surface` at `place`, every point of it `colour`: SurfaceTool's own
 ## append_from keeps the colours a mesh has, which a shape made here has none of.
@@ -565,7 +565,7 @@ static func garden_mesh(door: Transform3D, rng: RandomNumberGenerator) -> ArrayM
 		add_part(surface, stem, door * Transform3D(Basis(), at + Vector3.UP * 0.1), leaves)
 		var bloom := ShapeLibrary.make_sphere(0.09, 0.14, 6, 3)
 		add_part(surface, bloom, door * Transform3D(Basis(), at + Vector3.UP * 0.24), blooms[rng.randi() % blooms.size()])
-	return surface.commit()
+	return GpuReadback.made(surface)
 
 ## Where the chimney stands: a point on the hill's top well in from every edge, or Vector3.INF where
 ## the hill has none.

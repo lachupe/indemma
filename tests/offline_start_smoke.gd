@@ -55,9 +55,8 @@ func run() -> void:
 	check(list.header_margin.visible and not list.empty_label.visible, "with profiles, the columns' header shows (FIX.776 O1)")
 	check(list.selected == "woland", "the one made (played) last is selected: '%s'" % list.selected)
 	var cells: Node = list.row_panels["idwar"].get_child(0)
-	# FEAT.436: name, role and Discovery in the row; race, class, level and last played on the selection's line.
-	check((cells.get_child(1) as Label).text.begins_with("plays ") and (cells.get_child(2) as Label).text == "On",
-		"a row has the role and Discovery: %s, %s" % [(cells.get_child(1) as Label).text, (cells.get_child(2) as Label).text])
+	check(cells.get_child_count() == 2 and (cells.get_child(0) as Label).text == "Idwar" and (cells.get_child(1) as Label).text == "On",
+		"a row has the character's name and Discovery, nothing else: %s" % [cells.get_child_count()])
 	list.select("idwar")
 	check(list.details.text.contains("level 7") and list.details.text.contains("last played"), "the selection's line has the level seen: %s" % list.details.text)
 	check(list.play_button.get_parent() == list.back_button.get_parent() and list.new_button.get_parent() != list.play_button.get_parent(),
