@@ -51,7 +51,7 @@ class OneOwnerEach(unittest.TestCase):
         root = os.path.join(os.path.dirname(__file__), "..")
         for folder, _dirs, names in (w for top in ("tools", "bake") for w in os.walk(os.path.join(root, top))):
             for name in names:
-                if name.endswith(".py") and name != "mountain.py":
+                if name.endswith(".py") and os.path.relpath(os.path.join(folder, name), root) != os.path.join("bake", "mountain", "field.py"):
                     with open(os.path.join(folder, name)) as handle:
                         self.assertNotIn("AREA_OF =", handle.read(), name)
 
