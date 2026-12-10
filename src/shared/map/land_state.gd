@@ -11,8 +11,6 @@ extends RefCounted
 var under: Dictionary[String, Array] = {}
 ## The land's sampler (set_land()): the object GroundHeight reads the land from, and the classes (land_kind()).
 var sampler: Callable = Callable()
-var cells: LandCellFacts = null
-var banks: WorldRows = null
 ## The bridges that are their river's own cell (find_decks(), set_decks()): each deck's pairs of banks across it.
 var decks: Dictionary[String, Array] = {}
 ## Every room drawn as a bridge, a prop that spans it (set_bridges(), LayoutLand.bridges_among()), whatever lies

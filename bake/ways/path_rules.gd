@@ -388,7 +388,7 @@ static func cell_free(ctx: Context, at: Vector2i, storey: int) -> bool:
 				found = false
 				break
 	if found:
-		found = not (ctx.surface.cell_sea(cell.x, cell.y) if ctx.surface != null else LandRead.cell_sea(ctx.layout, cell))
+		found = not LandRead.cell_sea(ctx.layout, cell)
 	ctx.free[cell] = found
 	return found
 

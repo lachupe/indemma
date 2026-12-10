@@ -63,10 +63,6 @@ func surface() -> WorldSurfaceScript:
 	made.north = NORTH
 	made.width = made.east - made.west + 1
 	made.height = made.north - made.south + 1
-	made.classes = Image.create(made.width, made.height, false, Image.FORMAT_RGBA8)
-	made.classes.fill(Color(0, 0, 0, 0))
-	# The river's cell (0.78) is free.
-	made.classes.set_pixel(101 - made.west, made.north - 0, Color(0, 0, 0.78, 0))
 	return made
 
 ## A base of the made-up map's level 0, worked out whole (GroundRaster.build()).

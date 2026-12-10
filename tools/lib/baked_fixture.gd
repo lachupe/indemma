@@ -9,6 +9,15 @@ const LAND_STEP: String = "import sys; sys.path[:0] = [sys.argv[1], sys.argv[1] 
 const LAND_CODE: Array[String] = ["res://bake/land_cells.py", "res://bake/land_cells_step.py", "res://bake/shape_checks.py", "res://bake/land_codecs.py",
 	"res://bake/fineio.py", "res://bake/world_io.py", "res://tests/land_folder.py"]
 const LAND_MARGIN: int = 16
+
+
+class SampledLand extends RefCounted:
+	var reads: Callable = Callable()
+	var land_cells: LandCellFacts = null
+	var side_banks: WorldRows = null
+
+	func height_at(x: int, y: int) -> float:
+		return float(reads.call(x, y))
 const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
 const ROWS_CODE: Array[String] = ["res://bake/game_rows.py", "res://bake/game_defaults.py", "res://bake/game_file.py", "res://bake/godot_bytes.py", "res://bake/godot_variant.py"]
@@ -113,8 +122,7 @@ static func _json(path: String) -> Variant:
 		else bytes.get_string_from_utf8())
 
 
-static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = []) -> void:
-	LayoutLand.set_land(layout, sampler)
+static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = [], banks: Dictionary = {}) -> void:
 	var box: Array[int] = land_box(layout)
 	var rows: Array = []
 	for y: int in range(box[3], box[2] - 1, -1):
@@ -144,7 +152,11 @@ static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = []
 	var meta: Dictionary = _json(folder.path_join("world.json"))
 	var read: Dictionary = LandCellFacts.read(folder, meta.get("land_cells"), meta.get("box", {}))
 	assert(read["facts"] != null, str(read["reason"]))
-	layout.land.cells = read["facts"]
+	var held := SampledLand.new()
+	held.reads = sampler
+	held.land_cells = read["facts"]
+	held.side_banks = rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: banks})
+	LayoutLand.set_land(layout, held.height_at)
 
 
 static func land_box(layout: MapLayout) -> Array[int]:

@@ -31,9 +31,8 @@ func run() -> void:
 	check(TerrainDressing.REED_BED_TALL >= 1.2, "a bed's reeds stand about chest high: %.1f" % TerrainDressing.REED_BED_TALL)
 	room.free()
 	var layout := MapLayout.new(MapCatalogue.new())
-	BakedFixture.land(layout, func(_x: int, _y: int) -> float: return 1.0)
-	layout.land.banks = BakedFixture.rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {"10": ["", "", "cut", ""], "11": ["cut", "", "", ""],
-		"20": ["", "", "", "bar"]}})
+	var flat: Callable = func(_x: int, _y: int) -> float: return 1.0
+	BakedFixture.land(layout, flat, [], {"10": ["", "", "cut", ""], "11": ["cut", "", "", ""], "20": ["", "", "", "bar"]})
 	check(MapPresentation.river_bank(layout, "10", Grid.SIDES.find("east"), []) == "cut", "a land room's own side: its east side a cut bank")
 	check(MapPresentation.river_bank(layout, "11", Grid.SIDES.find("west"), ["10"]) == "cut",
 		"the room of water east of it reads its own side of the table")
