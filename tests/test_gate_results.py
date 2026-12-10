@@ -1,5 +1,4 @@
-"""BAKE.17: main's map-tier result is found by what a run reads (tools/gate_results.py tree_key()), so a commit that changes
-only docs finds its parent's result, and the nearest stored ancestor stands in (said) where neither is stored."""
+import json
 import os
 import subprocess
 import sys
@@ -60,8 +59,7 @@ class MainResult(unittest.TestCase):
             path, how = gate_results.find_main(sha)
             self.assertIsNotNone(path)
             self.assertIn("by key", how)
-        known, new, shared, _how, _changed = gate_results.compare(z, "a_smoke 1 3\nc_smoke 1 4\n")
-        self.assertEqual((known, new, shared), (True, ["c_smoke"], ["a_smoke"]))
+        self.assertEqual(gate_results.compare(z, "a_smoke 1 3\nc_smoke 1 4\n"), (True, ["c_smoke"], ["a_smoke"], {}))
 
     def logged(self, folder, logs, results):
         folder.mkdir(parents=True, exist_ok=True)
@@ -78,13 +76,13 @@ class MainResult(unittest.TestCase):
         gate_results.put_main(x, main_results.read_text(), results=main_results)
         here = self.logged(Path(self.tmp.name) / "here", {"g_smoke": "FAILED CHECK: No seam between open grounds within 2.0: room|foot (1)\n"},
                            "g_smoke 1 3\n")
-        known, new, shared, _how, changed = gate_results.compare(x, here.read_text(), here)
+        known, new, shared, changed = gate_results.compare(x, here.read_text(), here)
         self.assertEqual((known, new, shared), (True, [], []))
         self.assertEqual(changed, {"g_smoke": {"main": ["stand apart only across a closed side"],
                                                "here": ["No seam between open grounds within 2.0"]}})
         same = self.logged(Path(self.tmp.name) / "same", {"g_smoke": "FAILED CHECK: stand apart only across a closed side: 5 (y)\n"},
                            "g_smoke 1 3\n")
-        self.assertEqual(gate_results.compare(x, same.read_text(), same)[2:], (["g_smoke"], "", {}))
+        self.assertEqual(gate_results.compare(x, same.read_text(), same)[2:], (["g_smoke"], {}))
 
     def test_a_main_record_without_check_lines_is_compared_by_name(self):
         x = self.commit("src/a.gd", "1")
@@ -101,6 +99,56 @@ class MainResult(unittest.TestCase):
         self.assertIn("nearest stored ancestor", how)
         self.assertNotEqual(gate_results.tree_key(x), gate_results.tree_key(y))
 
+    def record(self, results, *flags):
+        path = Path(self.tmp.name) / "results.txt"
+        path.write_text(results)
+        argv = ["gate_results.py", "record", "--results", str(path), "--status=1", "--checks-failed=0", *flags]
+        with mock.patch.object(sys, "argv", argv):
+            self.assertEqual(gate_results.main(), 0)
+        return json.loads(gate_results.record_path(gate_results.git("rev-parse", "HEAD")).read_text())
+
+    def test_gate_requires_exact_main_base_evidence_for_each_red(self):
+        older = self.commit("src/a", "old")
+        base = self.commit("src/a", "base")
+        tip = self.commit("src/a", "tip")
+        git(self.repo, "update-ref", "refs/remotes/origin/main", tip)
+        git(self.repo, "checkout", "-qb", "work", base)
+        self.commit("client", "branch")
+        gate_results.put_main(older, "a_smoke 1\n")
+        gate_results.put_main(tip, "a_smoke 1\n")
+        missing = self.record("a_smoke 1\n")
+        self.assertEqual(missing["main"], base)
+        self.assertEqual(missing["status"], 1)
+        self.assertEqual(missing["shared_reds"], [])
+        self.assertFalse(gate_results.accepted(missing)[0])
+
+        gate_results.put_main(base, "a_smoke 1\nb_smoke 0\n")
+        shared = self.record("a_smoke 1\n")
+        self.assertEqual(shared["status"], 0)
+        self.assertEqual(shared["shared_reds"], ["a_smoke"])
+        self.assertTrue(gate_results.accepted(shared)[0])
+        for extra in ("b_smoke", "a_smoke@different"):
+            with self.subTest(extra=extra):
+                new = self.record(f"a_smoke 1\n{extra} 1\n")
+                self.assertEqual(new["status"], 1)
+                self.assertEqual(new["new_reds"], [extra])
+                self.assertFalse(gate_results.accepted(new)[0])
+
+    def test_shared_test_does_not_cover_incomplete_or_failed_checks(self):
+        base = self.commit("base", "a")
+        git(self.repo, "update-ref", "refs/remotes/origin/main", base)
+        gate_results.put_main(base, "a_smoke 1\nscripts_compile_smoke 1\n")
+        for results, flags in (
+            ("a_smoke 1\nb_smoke 75\n", ()),
+            ("a_smoke 124\n", ()),
+            ("scripts_compile_smoke 1\n", ()),
+            ("a_smoke 1\n", ("--checks-failed=1",)),
+            ("a_smoke 1\n", ("--dirty",)),
+            ("", ()),
+        ):
+            with self.subTest(results=results, flags=flags):
+                self.assertEqual(self.record(results, *flags)["status"], 1)
+
     def test_a_red_that_waits_for_the_bake_is_recorded_and_is_no_new_red(self):
         self.commit("a.txt", "a")
         results = Path(self.tmp.name) / "results.txt"
@@ -108,7 +156,6 @@ class MainResult(unittest.TestCase):
         with mock.patch.object(sys, "argv", ["gate_results.py", "record", "--results", str(results), "--main=none",
                                              "--needs-bake=bake data/world: stale from land", "--bake-reds=entrances_smoke"]):
             self.assertEqual(gate_results.main(), 0)
-        import json
         record = json.loads(next(gate_results.records().glob("*.json")).read_text())
         self.assertEqual(record["bake_reds"], ["entrances_smoke"])
         self.assertEqual(record["new_reds"], ["other_smoke"])
@@ -162,7 +209,7 @@ class MainRedAlarm(MainResult):
 
 
 def made_record(**fields):
-    record = {"head": "a" * 40, "status": 1, "dirty": False, "main": "b" * 40, "main_known": True, "recorded": 100,
+    record = {"head": "a" * 40, "status": 0, "full_gate": True, "dirty": False, "main": "b" * 40, "main_known": True, "recorded": 100,
               "reds": ["sloping_runs_smoke"], "new_reds": [], "shared_reds": ["sloping_runs_smoke"], "checks_failed": False}
     record.update(fields)
     return record
@@ -171,7 +218,7 @@ def made_record(**fields):
 class AGateOfMainsOwnRedsLands(unittest.TestCase):
     def accept(self, record, *extra):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
-            handle.write(__import__("json").dumps(record))
+            handle.write(json.dumps(record))
         self.addCleanup(os.remove, handle.name)
         return subprocess.run([sys.executable, os.path.join(ROOT, "tools", "gate_results.py"), "accept", "--record", handle.name, *extra],
                               capture_output=True, text=True)
@@ -204,15 +251,14 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
     def test_a_failed_check_other_than_the_tests_stops(self):
         self.assertEqual(self.accept(made_record(checks_failed=True)).returncode, 1)
         record = made_record()
-        del record["checks_failed"]
-        self.assertEqual(self.accept(record).returncode, 1)
+        self.assertEqual(self.accept(record | {"status": 1}).returncode, 1)
 
     def test_a_dirty_tree_or_another_status_stops(self):
         self.assertEqual(self.accept(made_record(dirty=True)).returncode, 1)
         self.assertEqual(self.accept(made_record(status=75)).returncode, 1)
 
     def test_a_failure_with_no_test_red_stops(self):
-        self.assertEqual(self.accept(made_record(reds=[], shared_reds=[])).returncode, 1)
+        self.assertEqual(self.accept(made_record(status=1, reds=[], shared_reds=[])).returncode, 1)
 
     def test_a_record_older_than_the_gate_stops(self):
         self.assertEqual(self.accept(made_record(), "--since=101").returncode, 1)
@@ -228,40 +274,9 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
         self.assertEqual(done.returncode, 1)
 
 
-class LandTakesTheGateThroughAccept(unittest.TestCase):
-    def run_gate(self, record, gate_exit):
-        import json
-        import re
-        import shutil
-        text = Path(ROOT, "tools", "land.sh").read_text()
-        body = re.search(r"^quick_gate\(\) \{\n.*?^\}\n", text, re.S | re.M).group(0)
-        tmp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, tmp)
-        git(tmp, "init", "-q")
-        for key, value in (("user.email", "t@example.com"), ("user.name", "t"), ("commit.gpgsign", "false")):
-            git(tmp, "config", key, value)
-        git(tmp, "commit", "-q", "--allow-empty", "-m", "x")
-        head = git(tmp, "rev-parse", "HEAD")
-        (tmp / "tools").mkdir()
-        shutil.copy(Path(ROOT, "tools", "gate_results.py"), tmp / "tools")
-        records = Path(git(tmp, "rev-parse", "--path-format=absolute", "--git-common-dir")) / "gate-results"
-        records.mkdir()
-        gate = tmp / "tools" / "quick_gate.sh"
-        gate.write_text("#!/bin/bash\nsleep 1\ncp %s %s\nexit %d\n" % (tmp / "record.json", records / (head + ".json"), gate_exit))
-        gate.chmod(0o755)
-        (tmp / "record.json").write_text(json.dumps(dict(record, head=head, recorded=int(__import__("time").time()) + 5)))
-        script = 'note() { echo "land.sh: $*"; }\ntests=""\n' + body + 'quick_gate base\n'
-        return subprocess.run(["bash", "-c", script], cwd=tmp, capture_output=True, text=True)
-
-    def test_a_gate_red_only_with_mains_reds_lands_and_names_them(self):
-        done = self.run_gate(made_record(), 1)
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn("land.sh: ACCEPTED shared red: sloping_runs_smoke (main bbbbbbbbb)", done.stdout)
-
-    def test_a_new_red_stops_the_landing(self):
-        done = self.run_gate(made_record(new_reds=["x_smoke"], reds=["x_smoke"], shared_reds=[]), 1)
-        self.assertEqual(done.returncode, 1)
-        self.assertNotIn("ACCEPTED", done.stdout)
-
-    def test_no_slot_is_handed_on(self):
-        self.assertEqual(self.run_gate(made_record(), 75).returncode, 75)
+    def test_a_passing_named_run_and_a_phase_are_not_full_gates(self):
+        green = made_record(reds=[], shared_reds=[], full_gate=False)
+        self.assertEqual(self.accept(green | {"named": ["a_smoke"]}).returncode, 1)
+        self.assertEqual(self.accept(green | {"phase": "before"}).returncode, 1)
+        self.assertEqual(self.accept(green | {"phase": "before"}, "--phase=before").returncode, 0)
+        self.assertEqual(self.accept(green | {"phase": "before", "named": ["a_smoke"]}, "--phase=before").returncode, 1)

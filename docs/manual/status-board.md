@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-09
+checked: 2026-12-10
 ---
 # The status board
 
@@ -9,21 +9,18 @@ Where things stand, for the user and for every session: `tools/status.py board`.
 
 ## Reading it
 
-    tools/status.py board              the whole board, and what happened since you last ran it
-    tools/status.py board --since=8    the same, with the events of the last 8 hours
+    tools/status.py board              the whole board
     tools/status.py lost               the lost items alone, 30 rows each
 
 The board fetches origin and the state store first (`--no-fetch` skips both). Its blocks:
 
 - **waits on you**: tickets with an open question, tickets at stage `user`, tickets that need a decision.
-- **tickets**: map edits, fixes, features and perf tickets by pipeline stage, read from the records on origin/main.
+- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
   The three kinds of tested are three columns: `package` (the gate passed), `user` (picture-verified after the
   landing), `closed` (accepted).
-- **slices in flight**: every unlanded branch a tool has touched, with its last gate, hand-over check, queue line and
-  package step, and the tickets staged from it.
-- **machines and sessions**: each machine's last snapshot (memory, disk, the running package, the queue, the recorded
-  jobs) and the sessions alive on it, with the role and topics a session gave.
-- **landings and queue**: three parts. *In progress*: each recorded job running now (a package is its `package-NAME`
+- **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
+- **landings and queue**: three parts, in this order (the user, 2026-12-10: "first waiting then in progress and then
+  landed"). *In progress*: each recorded job running now (a package is its `package-NAME`
   job), longest first, with how long it runs. *Waiting*: jobs waiting in the machine's job queue (`job.sh --when-free`),
   queued packages (`landing-queue.txt`, with the `queue` event that put them there) and branches whose hand-over check
   passed that nobody took, longest first, with how long they wait. *Landed*: the last 5 landings (`landed` and package
@@ -34,23 +31,44 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
   tickets the branch's events named), the first ticket's title from its record, and its track: the goal or topic row of
   docs/plan/goals.md that lists the ticket, else `bake track` when docs/plan/bake-track.md names it, else `none`.
   The session and folder of a job are written by `tools/lib/job.sh` into `<storage>/jobs/NAME.who` as it starts.
-- **lost?**: see below.
-- **since**: the events since the last look.
+- **sessions**: one entry per session (below).
+
+The user removed the blocks *slices in flight*, *topics led by a session*, *lost?* and *since* from the board on
+2026-12-10; the lost items stay behind `tools/status.py lost`.
+
+### A session's entry
+
+The user, 2026-12-10: "main topic, then ticket and description, and size of backlog, i.e. 2-3 items + how many more in
+the backlog. Clicking on session opens up complete backlog." Each fact is read where it is already recorded:
+
+- **name and machine**: the machine's snapshot. Its place is *the test machine* where `TEST_HOST` is empty in
+  machine.conf, else *the edit machine* (the rule `tools/finds.py` uses), written as `place` by `beat`.
+- **topic**: the topics of the session's `hello`; else the goals page's tracks whose Who or Owner names the session.
+- **now**: the ticket of the session's last event with a ticket or branch, with its record's title.
+- **backlog**: the open tickets (not closed) whose record `owner` names the session, and the open tickets of the tracks
+  whose Who names it; by priority, then stage. No record field names a session, so the link is by name: lower case,
+  without the words *session*, *track* and *the*; a Who cell splits at `;`, `,` and *and*, drops parentheses, and keeps
+  what follows a colon (`bake: Bake reshaping` names *Bake reshaping*). The text shows 3 and `+N more`; on the page the
+  card shows 3 and opens into the whole backlog, the last event, the note, the role and the folder.
+- Anything not recorded reads `unknown`.
+
+Which sessions are listed: `beat` writes only the sessions whose working folder lies under a folder named `mume`,
+`mume3d*` or `indemma*` (`status_store.ours`), on every machine; the edit machine's other work stays off the board.
 
 ## The page
 
     tools/status.py page [--port=N] [--bind=ADDRESS]    serve it; default 127.0.0.1:8583
     tools/status.py page --out=FILE                     write it once
 
-Drawn, from the top: a strip per machine (load, memory, disk and Godot slots, with an alert when memory or disk is short
+Drawn, from the top: a strip per machine (its place, load, memory, disk and Godot slots, with an alert when memory or disk is short
 or the machine is silent, and what occupies it: each running Godot as tests, screenshots, bake, import or game, the
-recorded jobs and the package); tiles with the main counts; what waits on the user, with each question's text; the tickets in
-flight by kind and phase; the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line,
-each ticket opening into its priority, stage, creation date, owner, slices and goal; landings and queue (in progress, waiting, the last
+recorded jobs, the package, the queue and the worktrees with changed files, behind a click); tiles with the main counts; what waits on the user, with each question's text; the tickets in
+flight by kind and phase; landings and queue (waiting, in progress, the last
 5 landed, as in the board block; each item's left edge shows its kind: bake orange, landing blue, screenshots
-purple, tests teal, other grey; waiting items in italics); the sessions with their role and last event; the
-branches landed per day and the last landings with their changelog lines and tickets, read from main's history.
-Below, the board's remaining text blocks. Read-only; it fills the window and reloads every 15 seconds (a countdown shows when, what was opened stays open, and
+purple, tests teal, other grey; waiting items in italics); the sessions as in the board block, each opening into
+its whole backlog; the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line, each
+ticket opening into its priority, stage, creation date, owner, slices and goal; the branches landed per day and the last landings, each opening into its
+changelog lines, branches and tickets, read from main's history. Read-only; it fills the window and reloads every 15 seconds (a countdown shows when, what was opened stays open, and
 Refresh now reads everything again at once). The machine it runs on is read live at each reload; tickets, branches
 and the other machines are read at most once a minute and collects at most once
 a minute. It listens on this machine alone by default. From another device, forward the port over ssh

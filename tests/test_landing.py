@@ -26,7 +26,7 @@ from test_task_index import Scratch, git, write_record  # noqa: E402
 TODAY = datetime.date.today().isoformat()
 ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
        "WORKTREE_READY_SKIP": "1", "LAND_EMAIL": "t@t", "ROLE": "integrator"}
-for key in ("STUB_GATE_STATUS", "SYNC_LOG", "LANDING_QUEUE_HELD", "LAND_QUEUE_HELD"):
+for key in [k for k in ENV if k.startswith(("GATE_", "LANDING_")) or k in ("STUB_GATE_STATUS", "SYNC_LOG", "LAND_QUEUE_HELD")]:
     ENV.pop(key, None)
 
 
@@ -215,7 +215,9 @@ class LandBase(unittest.TestCase):
             '#!/usr/bin/env bash\n[[ -z "${STUB_GATE_MARK:-}" ]] || touch "$STUB_GATE_MARK"\nsleep "${STUB_GATE_SLEEP:-0}"\n'
             'if [[ -n "${STUB_GATE_HOLD:-}" ]]; then for _ in $(seq 600); do [[ -e "$STUB_GATE_HOLD" ]] && break; sleep 0.1; done; fi\n'
             'status="${STUB_GATE_STATUS:-0}"\n'
-            'python3 tools/gate_results.py record --kind=stub --status="$status" --line="stub gate" > /dev/null\nexit "$status"\n')
+            'python3 tools/gate_results.py record --kind=stub --status="$status" --line="stub gate" '
+            '--checks-failed=0 --named="${STUB_GATE_NAMED:-}" --phase="${GATE_PHASE:-}" > /dev/null || exit 1\n'
+            'exit "$status"\n')
         # The slots stub: runs the command; a package is live while the file STUB_PACKAGE names exists (--package-wait ends it).
         (seed / "tools/godot_slot.sh").write_text(
             '#!/usr/bin/env bash\ncase "$1" in\n'
@@ -239,7 +241,8 @@ class LandBase(unittest.TestCase):
         (self.main / ".git/info").mkdir(exist_ok=True)
         (self.main / ".git/info/attributes").write_text("TODO.md merge=text\n")   # a TODO.md conflict, as before AGT.1's union
         (tmp / "scratch").mkdir()
-        self.env = {**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1"}
+        self.env = {**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
+                    "MUME_GATE_STORAGE": str(tmp / "gate-store")}
 
     def worktree(self, name):
         path = Path(self.tmp.name, name)
@@ -351,6 +354,33 @@ class LandShTest(LandBase):
         self.assertIn("not a pass", done.stderr)
         subprocess.run(["bash", "tools/quick_gate.sh"], cwd=wt, env=self.env)
         self.assertEqual(self.land(wt, "--no-tests").returncode, 0)
+
+    def test_landing_reads_and_names_a_shared_red_from_the_gate_record(self):
+        wt = self.worktree("shared")
+        self.commit(wt, "feature", feature_dot_txt="x")
+        results = Path(self.tmp.name) / "results.txt"
+        results.write_text("a_smoke 1 1s\n")
+        command = [sys.executable, "tools/gate_results.py"]
+        subprocess.run([*command, "main-put", str(results), "--sha=origin/main"],
+                       cwd=wt, env=self.env, check=True, capture_output=True)
+        subprocess.run([*command, "record", str(results), "--status=1", "--checks-failed=0"],
+                       cwd=wt, env=self.env, check=True, capture_output=True)
+        done = self.land(wt, "--no-tests")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("ACCEPTED shared red: a_smoke", done.stdout)
+
+    def test_a_passing_named_gate_cannot_land(self):
+        wt = self.worktree("partial")
+        self.commit(wt, "feature", feature_dot_txt="x")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        env = {**self.env, "STUB_GATE_NAMED": "alpha_smoke"}
+        subprocess.run(["bash", "tools/quick_gate.sh"], cwd=wt, env=env, check=True)
+        for option, expected in (("--no-tests", 5), ("--gate", 1)):
+            with self.subTest(option=option):
+                done = self.land(wt, option, STUB_GATE_NAMED="alpha_smoke")
+                self.assertEqual(done.returncode, expected, done.stdout + done.stderr)
+                self.assertIn("the record is not a full gate", done.stdout + done.stderr)
+                self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
 
     def test_text_only_diff_needs_no_record_and_a_changelog_edit_is_refused(self):
         wt = self.worktree("d")
