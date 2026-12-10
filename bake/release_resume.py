@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """A failed release bake kept and resumed at its failed step (the user, 2026-12-09: "Every step is SINGLE, every step is RESUMABLE").
 
-bake/release.sh --run calls it: a failed run's work folder (its inputs/, world/, runs/ and step logs) leaves the scratch for
-paths.bake_failed()/<when>-<label>/ with failed.json beside it; `release.sh --run --resume=DIR [--from=TAG]` continues there. The steps
+bake/release.sh --run calls it: a failed run's work folder (its inputs/, world/, runs/ and step logs) leaves the release-bake.* sweep for
+bake_failed()/<when>-<label>/ with failed.json beside it; `release.sh --run --resume=DIR [--from=TAG]` continues there. The steps
 are bake/recipe.py RELEASE_STEPS (tag: the code its command runs); failed.json holds the sha256 of every file of every step's code
 and of the inputs (data/ but data/world, and the map), so a resume whose earlier steps' code or inputs changed is refused, naming the
 earliest step it must start from. File level: a changed file refuses every step whose code holds it (PERF.91 makes it exact).
@@ -34,6 +34,15 @@ WORLD = os.path.join("data", "world")
 KEEP_DAYS = 3
 KEEP_RUNS = 3
 REFUSED = 4
+
+
+def bake_failed(name=""):
+    """Where a failed release bake's work folder is kept for its resume: <scratch>/bake-failed[/<name>], out of the release-bake.* folders
+    release.sh sweeps and inside paths.scratch(), so the bake's reads treat a resumed folder as the run's own (bake/reads.py) and keeping
+    it is a rename."""
+    base = os.path.join(paths.scratch(), "bake-failed")
+    os.makedirs(base, exist_ok=True)
+    return os.path.join(base, name) if name else base
 
 
 def _file_sha(path):
@@ -96,7 +105,7 @@ def _commit():
 
 
 def _kept(work):
-    return os.path.realpath(work).startswith(os.path.realpath(paths.bake_failed()) + os.sep)
+    return os.path.realpath(work).startswith(os.path.realpath(bake_failed()) + os.sep)
 
 
 def _record(work):
@@ -115,11 +124,11 @@ def keep(work, tag, title, done, map_path, label, left_out, argv, record=None):
         began_in = _record(dest).get("began_in", dest)
     else:
         name = "%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), label)
-        dest = paths.bake_failed(name)
+        dest = bake_failed(name)
         count = 1
         while os.path.exists(dest):
             count += 1
-            dest = paths.bake_failed("%s-%d" % (name, count))
+            dest = bake_failed("%s-%d" % (name, count))
         began_in = os.path.realpath(work)
         shutil.move(work, dest)
     try:
@@ -174,7 +183,7 @@ def check(work, start, map_path, left_out):
 
 def sweep(keep_except=None):
     """Remove the kept runs older than KEEP_DAYS and all but the newest KEEP_RUNS (never `keep_except`); the removed folders."""
-    root = paths.bake_failed()
+    root = bake_failed()
     spared = os.path.realpath(keep_except) if keep_except else ""
     runs = []
     for name in os.listdir(root):

@@ -19,7 +19,7 @@ analyse the failure and go and fix the bake manually to continue"; on 12-09, a M
 
 A failed `bake/release.sh --run` keeps its work folder and `bake/release.sh --run --resume=DIR [--from=TAG]` continues it at the failed
 step (or an earlier one), never from the top, unless a code or input change makes that unsafe. Owned paths: bake/release.sh,
-bake/release_resume.py, bake/recipe.py (RELEASE_STEPS), bake/paths.py (bake_failed), tools/land.sh and tools/land_package.sh (the
+bake/release_resume.py (bake_failed, the kept-runs folder), bake/recipe.py (RELEASE_STEPS), tools/land.sh and tools/land_package.sh (the
 pass-through), tests/test_bake_recipe.py. Linked: PERF.79 (the piece-store replay, whose code keys span whole graphs, so it does not
 save a failed release's finished steps) and PERF.91 (per-step code folders and per-piece keys: makes this ticket's file-level
 refusal exact). Docs: docs/current/bake-pipeline.md "Resume of a failed bake", docs/manual/landing.md "Resume".
@@ -28,7 +28,7 @@ Fact and owner: none (the bake's run mechanics, no map fact).
 
 ## Acceptance
 
-- A failed run moves its work folder to `<scratch>/bake-failed/<when>-<target>/` (paths.bake_failed()) with failed.json: the failed
+- A failed run moves its work folder to `<scratch>/bake-failed/<when>-<target>/` (release_resume.bake_failed()) with failed.json: the failed
   step's tag and title, the commit, the argv, the steps done and left out, the sha256 of every code file of every step and of the
   inputs (data/ but data/world, and the map). It never places or pushes. A run that ends well removes its folder. Kept runs go after
   three days, beyond the newest three.
@@ -57,7 +57,9 @@ failed package bake after it lands.
 - The land snapshot path stage 2 reads (step5.log) names the original scratch folder; release.sh rebases it onto the kept folder.
 - File level, as asked: the Godot steps' reach holds the autoloads, so a change to a shared client script refuses a resume past the
   first Godot step (3l); PERF.91 makes it per piece.
-- bake/paths.py is in every step's code key: landing this branch needs a release bake (it rides a package).
+- No automatic retry on a refusal (the coordinator, 2026-12-10, from the user's "manual resume, where you analyse the failure and go
+  and fix the bake manually to continue"): land.sh stops and names the step; a person reruns with --bake-from.
+- The kept-runs folder is owned by bake/release_resume.py (release tooling, in no step's code key), not bake/paths.py, which every step imports: the branch needs no bake (the coordinator, 2026-12-10).
 
 ## Handoff / resume
 
@@ -65,5 +67,5 @@ Updated: 2026-12-10 Europe
 Commit: (branch feat/bake-resume)
 Implemented: points 1-7 of the brief (keep, resume, refuse, pass-through, tests, docs, this ticket).
 Validation: see the PLEASE LAND line.
-Next action: land in a package with a bake; the first failed package bake is the live check of the resume.
+Next action: land between packages (no bake); the first failed package bake is the live check of the resume.
 Blockers / unverified: a resume on a real kept folder (the stage-2 snapshot context read from a moved folder) is not yet seen live.

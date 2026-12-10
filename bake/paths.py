@@ -212,15 +212,6 @@ def bake_keep(project=None):
     return os.path.join(os.path.dirname(os.path.abspath(bake_store(project))), 'keep')
 
 
-def bake_failed(name='', create=True):
-    """Where a failed release bake's work folder is kept for its resume (bake/release_resume.py): <scratch>/bake-failed[/<name>], out of
-    the release-bake.* folders release.sh sweeps and inside scratch(), so the bake's reads treat a resumed folder as the run's own
-    (bake/reads.py) and keeping it is a rename."""
-    base = os.path.join(scratch(create), 'bake-failed')
-    if create: os.makedirs(base, exist_ok=True)
-    return os.path.join(base, name) if name else base
-
-
 def storage():
     """The per-machine folder of reports, caches and scratch: MUME_STORAGE, else storage/ beside the checkout."""
     return os.environ.get('MUME_STORAGE') or os.path.join(beside_checkout(), 'storage')

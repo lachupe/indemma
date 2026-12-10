@@ -339,7 +339,7 @@ The user, 2026-12-09: "Every step is SINGLE, every step is RESUMABLE". Each step
 in run order, each tag with the code its command runs (Python entries, Godot scripts, other files).
 
 - **Kept.** A failed `release.sh --run` moves its work folder (`inputs/`, `land/`, `runs/`, `world/`, the step logs) out of the scratch
-  into `<scratch>/bake-failed/<when>-<target>/` (`paths.bake_failed()`; inside the scratch, so the bake's reads key it as the run's own) and writes `failed.json` there: the failed step's tag and
+  into `<scratch>/bake-failed/<when>-<target>/` (`release_resume.bake_failed()`; inside the scratch, so the bake's reads key it as the run's own) and writes `failed.json` there: the failed step's tag and
   title, the commit, the argv, the steps done, the steps left out, and the sha256 of every code file of every step (the Python entries'
   import graph by `manifest.code_and_kernels()`, the Godot scripts' reach by `manifest.gd_files()`) and of every input (`data/` but
   `data/world`, and the map). Its last line prints the resume command. `--kept-record=FILE` also writes the folder's path into FILE.
