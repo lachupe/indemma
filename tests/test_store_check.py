@@ -778,6 +778,34 @@ class Packs(StoreRepo):
             store_check.restore(kept[0]['name'])
         self.assertEqual(b.read('indemma/' + self.PNG), b'P' * 200)
 
+    def test_pull_keeps_only_the_file_the_pack_dropped(self):
+        b = self.dropping()
+        retained = 'assets/props/kit/rock.glb'
+        local = 'assets/props/kit/own.png'
+        b.write('indemma/' + local, b'P' * 200)
+        paths = {path: os.path.join(b.root, path) for path in (retained, local)}
+        before = {path: os.stat(file) for path, file in paths.items()}
+        read_sum = store_check.Sums.of
+
+        def sum_store_file(sums, file):
+            self.assertNotEqual(file, paths[local])
+            return read_sum(sums, file)
+
+        with mock.patch.object(store_check.Sums, 'of', sum_store_file):
+            code, stop, out = b.call(store_check.pull)
+
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertFalse(os.path.lexists(os.path.join(b.root, self.PNG)))
+        kept, = self.kept(b)
+        self.assertEqual(kept['label'], 'before-pull')
+        self.assertEqual(kept['files'], [self.PNG])
+        self.assertEqual(b.read(f'storage/{store_check.KEPT_DIR}/{kept["name"]}/{self.PNG}'), b'P' * 200)
+        self.assertEqual(b.read('indemma/' + retained), b'G' * 300)
+        self.assertEqual(b.read('indemma/' + local), b'P' * 200)
+        for path, file in paths.items():
+            after = os.stat(file)
+            self.assertEqual((after.st_ino, after.st_mtime_ns), (before[path].st_ino, before[path].st_mtime_ns), path)
+
     def test_a_dropped_file_changed_here_is_left_and_named(self):
         b = self.dropping()
         b.write('indemma/' + self.PNG, b'my own work')
