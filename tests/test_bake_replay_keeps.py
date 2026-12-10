@@ -72,8 +72,9 @@ class Keeps(unittest.TestCase):
 
 
 class KeyHoldsEveryInput(unittest.TestCase):
-    """H1 of the review: a kept state's key holds the C and C++ kernels its code compiles, the data files the code reads at its import
-    (the bake's early inputs, and the process's own recording) and the files its making reads (checked beside the key)."""
+    """H1 of the review: a kept state's key holds the C and C++ kernels its code compiles; beside it, the data files the code reads at
+    its import or while it runs, in this process or a forked worker (the process's recording, which runs for the whole bake, and the
+    making's), are checked before a read back."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -108,10 +109,22 @@ class KeyHoldsEveryInput(unittest.TestCase):
         with mock.patch.object(manifest, "source_bytes", edited):
             self.assertNotEqual(surface_resume.key_of_parts(surface_resume.key_parts("fine stamp", {"a": 1})), key)
 
-    def test_an_early_input_edit_moves_the_key(self):
-        key = surface_resume.key_of_parts(surface_resume.key_parts("constraints", {"a": 1}))
-        with mock.patch.object(surface_resume, "early_inputs", lambda: {"data/vocab/landform_words.json": "edited"}):
-            self.assertNotEqual(surface_resume.key_of_parts(surface_resume.key_parts("constraints", {"a": 1})), key)
+    def test_a_module_imported_lazily_after_the_windows_counts_its_data_file(self):
+        import importlib
+        package = os.path.join(self.tmp.name, "lazy")
+        os.makedirs(package)
+        with open(os.path.join(package, "lazy_words_%d.py" % os.getpid()), "w") as handle:
+            handle.write("import json\nwith open(%r) as handle:\n    WORDS = json.load(handle)\n" % self.data)
+        process = reads.start()
+        self.addCleanup(reads.stop, process)
+        sys.path.insert(0, package)
+        self.addCleanup(sys.path.remove, package)
+        with mock.patch.object(reads, "_PROCESS", [process]):
+            importlib.import_module("lazy_words_%d" % os.getpid())
+            key, parts = self.keep()
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        self.write('{"fall": 3.0}')
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
 
     def keep(self, made=None):
         parts = surface_resume.key_parts("fine stamp", {"a": 1}, code=())

@@ -430,8 +430,8 @@ seconds (PERF.79) and an edit re-runs only what its key holds. The kept results:
 (`bake/story_cache.py`), the call cache (`bake/call_cache.py`), the stamp, the surface before the notch and the constraints beside the
 piece store (`surface_resume.keep_dir()`), the land's answers of the edges (`bake/transform_edge_land.py`). A key that leaves out a true
 input is a bug of that key, never a reason to start a step from the last bake. A kept state's key holds its code with the C and C++
-kernels (`manifest.code_and_kernels()`), the early inputs, the handed values, and beside it the data files its making and the process
-before it read (`reads.data_fingerprint()`, checked with `reads.unchanged()` before a read back), as the height windows' pieces do.
+kernels (`manifest.code_and_kernels()`) and the handed values, and beside it the data files its making and the process before it read
+(the process's recording runs for the whole bake; forked workers spool theirs to it) (`reads.data_fingerprint()`, checked with `reads.unchanged()` before a read back), as the height windows' pieces do.
 
 ## Determinism and the baseline harness
 

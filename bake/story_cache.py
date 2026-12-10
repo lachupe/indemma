@@ -348,7 +348,7 @@ def base_parts(args, arguments, environ=None, project=None):
     values = {"passes": args.story_passes - 1, "arguments": arguments_of(args),
               "inputs": input_sums(arguments, getattr(args, "story_shifts", None), project),
               "knobs": manifest.knobs(environ)}
-    return surface_resume.key_parts(LABEL, values, code=(), inputs=False)
+    return surface_resume.key_parts(LABEL, values, code=())
 
 
 def code_parts(files, root=ROOTS):

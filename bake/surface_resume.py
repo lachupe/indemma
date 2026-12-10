@@ -98,20 +98,12 @@ def surface_code():
     return manifest.code_and_kernels(*SURFACE_CODE, stop=manifest.NO_BYTES)
 
 
-def early_inputs():
-    """{input: sum} of the bake's inputs a state up to the fine field can read (manifest.INPUTS tagged read..fine_field): the data files
-    the code reads at its import, which no recording of the state's making sees."""
-    from bake import manifest, story_cache
-    return {k: v for k, v in manifest.input_sums(None).items() if manifest.INPUTS.get(k) in story_cache.PASS_STAGES}
-
-
-def key_parts(label, values, files=(), code=None, inputs=True):
+def key_parts(label, values, files=(), code=None):
     """{part: sha256} of a state's key: `label`, the code (`code`, entry modules whose import graph it is; SURFACE_CODE when None; its
     files and kernels as manifest.code_and_kernels() lists them, a module by its syntax tree without docstrings, so a comment edit keeps
-    the key), the Python and numpy versions, with `inputs` the bake's early inputs (early_inputs()), each of `values` ({name: value}, or a
-    list named by position; canonical()) and the bytes of each of `files` (paths; None and missing ones count as such). key_of_parts()
-    joins them; a miss names the parts that changed (load()). The files the making reads at run time are checked beside the key (save()'s
-    `reads`)."""
+    the key), the Python and numpy versions, each of `values` ({name: value}, or a list named by position; canonical()) and the bytes of
+    each of `files` (paths; None and missing ones count as such). key_of_parts() joins them; a miss names the parts that changed (load()).
+    The data files the code reads itself, at its import or while it runs, are checked beside the key (save()'s `reads`)."""
     def sha(*chunks):
         digest = hashlib.sha256(VERSION)
         for chunk in chunks:
@@ -124,8 +116,6 @@ def key_parts(label, values, files=(), code=None, inputs=True):
     for path in manifest.code_and_kernels(*(SURFACE_CODE if code is None else code), stop=manifest.NO_BYTES):
         parts["code " + os.path.relpath(path, TOOLS if path.startswith(TOOLS + os.sep) else os.path.dirname(HERE)).replace(os.sep, "/")] = sha(manifest.source_bytes(path))
     parts["versions"] = sha(("%s %s" % (sys.version, np.__version__)).encode())
-    if inputs:
-        parts["inputs"] = sha(json.dumps(early_inputs(), sort_keys=True).encode())
     named = values.items() if isinstance(values, dict) else ((str(i), v) for i, v in enumerate(values))
     for name, value in named:
         parts["value " + name] = sha(_pickled(value))

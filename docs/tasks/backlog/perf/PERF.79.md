@@ -58,8 +58,8 @@ in both stages, edges on the land read back (no Godot); about 75 + 70 + 100 s of
 step 6. The planes stage and the after-planes passes are PERF.76/77; the Godot steps FEAT.586.
 
 What a kept state's key holds (the review of 2026-12-10, H1/M2): the code with its C and C++ kernels (manifest.code_and_kernels(), one
-list for code_key() and every kept state), the bake's early inputs (INPUTS tagged read..fine_field: what the code reads at import), the
-handed values, and beside the key the data files the making and the process before it read, its forked workers' reads included
+list for code_key() and every kept state), the
+handed values, and beside the key the data files the making and the process before it read (the process recording runs for the whole bake), its forked workers' reads included
 (bake/reads.py Recording's spool; reads.data_fingerprint(), checked with reads.unchanged() before a read back). The story cache keys its
 data on those recorded reads alone (its INPUTS-tag sums are gone; handed files by their bytes). A miss names the files that read otherwise. Half-written states of a
 killed bake are swept at the next save.

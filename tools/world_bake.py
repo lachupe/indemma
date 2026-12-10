@@ -584,7 +584,23 @@ def window_regions(ctx, rooms, body):
         kept = {"step": step, "store": Store(store_path()), "keys": solve_regions.window_keys(
             solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), window_shared(ctx),
             hand_layers.solve_rooms(overlay_ids(rooms, args.map)))}
-    return solve_regions.Regions(solve_stage, ctx, rooms, body, before=ctx.reads, leave=window_leave(args), names=handed_paths(ctx), **kept)
+    return solve_regions.Regions(solve_stage, ctx, rooms, body, before=reads_before_windows(ctx), leave=window_leave(args), names=handed_paths(ctx), **kept)
+
+
+_BEFORE_WINDOWS = []
+
+
+def reads_before_windows(ctx):
+    """What a window's forked solve inherits of the process's reads: the process's recording as it stood when the first windows began
+    (its imports and the stages before the first solve). The recording itself runs on for the whole bake (the kept states' data); a later
+    pass's windows take the same reads, never the earlier passes' scratch files."""
+    if ctx.reads is None:
+        return None
+    if not _BEFORE_WINDOWS or _BEFORE_WINDOWS[0][0] is not ctx.reads:
+        frozen = reads.Recording()
+        frozen.merge(ctx.reads.reads)
+        _BEFORE_WINDOWS[:] = [(ctx.reads, frozen)]
+    return _BEFORE_WINDOWS[0][1]
 
 
 def solve_stage(ctx, region=None):
@@ -615,8 +631,6 @@ def solve_stage(ctx, region=None):
         body = solve_regions.window_body(rooms, body, region)
     elif solve_regions.REGION_CELLS:
         regions = window_regions(ctx, rooms, body)
-        if ctx.reads is not None:
-            reads.stop(ctx.reads)
     clock.lap("main_body")
     if spaces is None:
         sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)

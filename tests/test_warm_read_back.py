@@ -129,8 +129,7 @@ class Fixture:
     def window_regions(cls, ctx, rooms, body):
         with mock.patch.object(world_bake, "solve_stage", solve_window):
             regions = cls.real_window_regions(ctx, rooms, body)
-        if ctx.reads is not None:
-            reads.stop(ctx.reads)
+        cls.recording_after_windows.append(ctx.reads in reads._ACTIVE)
         results = regions.take()
         regions.store.close()
         if ctx.args.story_shifts_out:
@@ -163,6 +162,7 @@ class Fixture:
                 "--story-cache", story_cache, "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()
         cls.seen = []
+        cls.recording_after_windows = []
         process_reads = reads.start()
         try:
             with mock.patch.object(world_bake, "PROCESS_READS", process_reads):
@@ -217,6 +217,10 @@ class WarmReadBack(Fixture, unittest.TestCase):
             self.assertEqual(sorted(second[0].reused), second[0].blocks, name)
             self.assertEqual(second[1], first[1], name)
         self.assertNotEqual(self.first["trial-b"][1], self.first["real"][1])
+
+    def test_the_process_recording_runs_on_after_the_windows(self):
+        self.bake()
+        self.assertEqual(self.recording_after_windows, [True] * len(PASSES))
 
     def test_a_read_of_arda_from_its_cache_leaves_the_entry_as_it_was(self):
         self.assertEqual(len(self.first_entries), 2)
