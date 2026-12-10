@@ -106,7 +106,7 @@ without closing this record. This branch adds that a file the store never placed
 store's history are asked before any hash) and the contract test: a dropped file is kept then taken away, a file both versions
 name and a local file are untouched, byte for byte and inode for inode.
 Validation: tests/test_store_check.py, tests/test_store_pack_push.py, tests/test_release_set.py: 179 passed.
-Next action: land; then retire <storage>/tmp/move-deleted-kits.py and, after a look, the moved-aside leftovers.
+Next action: land; then retire the move-deleted-kits.py script in storage and, after a look, the moved-aside leftovers.
 Blockers / unverified: no pull in a real older checkout.
 
 ## Unstaged 2026-12-02 (FIX.791)
