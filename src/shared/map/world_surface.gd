@@ -107,7 +107,7 @@ var sea_mask_texture: ImageTexture
 ## Only the texture is kept (6.6 MB on the GPU): the image is dropped once handed over (textures()). Null for a bake without.
 var faces_texture: ImageTexture
 var _faces: Image = null
-var cover_image: Image = null
+var cover_cells: Array[Image] = []
 ## Whether sea_mask.json was made from this classes.bin (its classes_sha256); false when it was not, or is missing.
 var sea_mask_current: bool = false
 ## How long the files took to read, for the notes and the tests.
@@ -553,7 +553,7 @@ func bind_faces(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("faces_on", faces_texture != null)
 
 func load_cover(folder: String) -> void:
-	cover_image = null
+	cover_cells = []
 	var spec: Variant = surface_info.get("cover")
 	if not spec is Dictionary:
 		return
@@ -561,7 +561,7 @@ func load_cover(folder: String) -> void:
 	if read["image"] == null:
 		note(str(read["reason"]))
 		return
-	cover_image = read["image"]
+	cover_cells = CoverCells.of(read["image"], width, height)
 
 func load_massifs(folder: String) -> void:
 	var path: String = folder.path_join(BakeFolder.MASSIFS)

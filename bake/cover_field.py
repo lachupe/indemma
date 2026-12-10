@@ -437,6 +437,7 @@ def split(points):
 
 
 MAGIC = b"GFLD"
+FILE = "ground_field.bin"
 VERSION = 2
 HEAD = "<4sIIII"
 ENTRY = "<iiQI"
@@ -444,6 +445,11 @@ ENTRY = "<iiQI"
 
 LAYERS = BYTES // 4
 DRAWN_LAYERS = DRAWN_BYTES // 4
+
+
+def spec():
+    return {"file": FILE, "tile": TILE, "bytes": BYTES, "version": VERSION, "layers": LAYERS,
+            "layout": "tiles of points a unit apart keyed by absolute east and south; a tile is its RGBA8 pictures one after another, deflated (bake/cover_field.py)"}
 
 
 def blob_of(points):

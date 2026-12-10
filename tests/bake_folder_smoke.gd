@@ -55,7 +55,7 @@ func run() -> void:
 	check(surface.cuts != null, "cuts.bin is the trial's")
 	surface.textures()
 	check(surface.faces_texture != null, "faces.bin is the trial's")
-	check(surface.cover_image != null, "cover.bin is the trial's")
+	check(not surface.cover_cells.is_empty(), "cover.bin is the trial's")
 	check(surface.massif_rooms.get("1", "") == STYLE, "massifs.json is the trial's")
 	check(surface.plates.has("1"), "surface.json's plates are the trial's")
 	check(surface.water_levels.size() == 2 and is_equal_approx(surface.water_levels[1], LEVEL) and surface.water_rooms.get("1", 0) == 1
