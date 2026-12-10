@@ -848,6 +848,190 @@
 			"made": "2026-12-10"
 		},
 		{
+			"id": "gem.temple-iron-stair-5619",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-iron-spiral-stair",
+			"piece": "east_temple_iron_spiral_stair",
+			"rooms": {
+				"mume:7918978": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				0.0,
+				0.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Narrow Winding Stair 5619 / crypt 5613: \"A narrow cast-iron stair winds around an iron pole\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-iron-stair-5613",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-iron-spiral-stair",
+			"piece": "east_temple_iron_spiral_stair",
+			"rooms": {
+				"mume:8716606": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				2.0,
+				-2.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Narrow Winding Stair 5619 / crypt 5613: \"A narrow cast-iron stair winds around an iron pole\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5610",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:10885553": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				-2.0,
+				1.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5610b",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:10885553": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				2.0,
+				-1.5
+			],
+			"turn": 90,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5609",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:13678238": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				0.0,
+				1.5
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5609b",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:13678238": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				0.0,
+				-2.5
+			],
+			"turn": 90,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5608",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:2327783": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				1.5,
+				0.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-grave-panels-5612",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:east-temple-grave-panels",
+			"piece": "east_temple_grave_panels",
+			"rooms": {
+				"mume:4265879": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				0.0,
+				0.0
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Underground Crypt: \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing as with the rest of the place\"; the temple kit east-temple-1210, pictures by Codex). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
 			"id": "gem.temple-hall-column-1-119746",
 			"socket": "floor",
 			"gem": "object_model",

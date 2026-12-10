@@ -652,6 +652,10 @@ meshy-east-temple/Temple_Fallen_Bell.glb
 meshy-east-temple/Temple_Fallen_Bell_Image_0.jpg
 meshy-east-temple/Temple_Granite_Column.glb
 meshy-east-temple/Temple_Granite_Column_Image_0.jpg
+meshy-east-temple/Temple_Grave_Panels.glb
+meshy-east-temple/Temple_Grave_Panels_Image_0.jpg
+meshy-east-temple/Temple_Iron_Spiral_Stair.glb
+meshy-east-temple/Temple_Iron_Spiral_Stair_Image_0.jpg
 meshy-east-temple/Temple_Marble_Desk.glb
 meshy-east-temple/Temple_Marble_Desk_Image_0.jpg
 meshy-elven/Elven_Bollard.glb

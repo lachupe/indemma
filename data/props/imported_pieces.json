@@ -12281,6 +12281,48 @@
 				"measured": "2026-12-10: 1.75 x 1.04 x 0.90 m on the installed model"
 			}
 		},
+		"east_temple_grave_panels": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Grave_Panels.glb",
+			"width": 4.0834,
+			"depth": 2.1083,
+			"height": 0.15,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 8,
+			"what": "four ornamented grave slabs flush with the crypt floor (5610 \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\")",
+			"gem": {
+				"size": [
+					4.08,
+					0.15
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 4.08,
+				"doors": [],
+				"measured": "2026-12-10: 4.08 x 2.11 x 0.15 m on the installed model"
+			}
+		},
+		"east_temple_iron_spiral_stair": {
+			"path": "res://assets/props/meshy-east-temple/Temple_Iron_Spiral_Stair.glb",
+			"width": 1.7301,
+			"depth": 1.6542,
+			"height": 4.0,
+			"centre": true,
+			"kit": "east-temple-1210",
+			"item": 7,
+			"what": "a narrow cast-iron spiral stair round an iron pole, its steps cast like lace (5619, 5613 \"A narrow cast-iron stair winds around an iron pole\")",
+			"gem": {
+				"size": [
+					1.73,
+					4.0
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 1.73,
+				"doors": [],
+				"measured": "2026-12-10: 1.73 x 1.65 x 4.00 m on the installed model"
+			}
+		},
 		"mural_east-temple-blue-veins": {
 			"path": "res://assets/murals/east-temple-blue-veins.tscn",
 			"width": 2.6,

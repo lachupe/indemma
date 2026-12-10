@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1055,
+ "count": 1056,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -13882,6 +13882,35 @@
    ],
    "kept_at": [
     "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Granite_Column.png"
+   ]
+  },
+  {
+   "id": "ruins/temples/east-temple-temple-grave-panels",
+   "file": "east-temple-temple-grave-panels.png",
+   "sha256": "82d75834bf9c1ef96db1e27d315a88f56dae04aaa04106c129040665fe4720ea",
+   "made": "2026-12-10",
+   "provider": "codex",
+   "model": "",
+   "how": "import",
+   "prompt": "A single game asset on a plain light grey background, three-quarter view from slightly above, the whole object in frame, nothing else in the picture, no ground, no shadow plate, no base or plinth, no text. Stylised, richly detailed hand-painted game art, like a high-quality fantasy RPG, sober and weathered, Middle-earth in Tolkien's own tone: muted stone, wood, iron and wool colours, painted surface detail (grain, wear, chips, stains), matte, no glow, no magic effects, not low-poly, not faceted, not flat-shaded, not photoreal, not cartoonish, not glossy. Solid forms, no thin or lacy parts. A group of four flat rectangular grave slabs of grey stone set flush side by side as one low floor piece, each slab ornamented with a carved border of intertwined ribbons and a sun with rays in the middle, no names, no dates, no inscription; worn and dusty, seen from above at three-quarter. 'Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins, but no name, date, or inscription marks the panels.' No trees, no Gondor symbols, no blood, no glow. Only this one object in the picture.",
+   "settings": {},
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "east-temple-temple-grave-panels",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a261bb-30b1-705d-9b51-72c69300c498",
+     "credits": 15,
+     "at": "2026-12-10 21:53"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge-temple/readings/east-priest-temple-2026-12-10/pictures/kit/Temple_Grave_Panels.png"
    ]
   },
   {

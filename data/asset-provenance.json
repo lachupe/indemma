@@ -31267,6 +31267,26 @@
 					"sha256": "61b4592bf3d529246f735e1585255959109e1511956f1f707454657956c1878a"
 				},
 				{
+					"path": "assets/props/meshy-east-temple/Temple_Grave_Panels.glb",
+					"bytes": 213260,
+					"sha256": "494f800cf258a82043f85f891412fa4b4cf49ddf6cd973979cd9c212c91575df"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Grave_Panels_Image_0.jpg",
+					"bytes": 118118,
+					"sha256": "bb8bf1cca0d63c93af0452886486d8800358fb4dd1e6b1685b67b751efe4713c"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Iron_Spiral_Stair.glb",
+					"bytes": 231120,
+					"sha256": "cb6e882887b63c466c65bac9a6e0b20c23ec6ddceeb9f7eb68376da6d8c86855"
+				},
+				{
+					"path": "assets/props/meshy-east-temple/Temple_Iron_Spiral_Stair_Image_0.jpg",
+					"bytes": 118009,
+					"sha256": "a6e61a157293c1dbd9d4f5aa7225dd49712731146585e25fd10c348af8c93999"
+				},
+				{
 					"path": "assets/props/meshy-east-temple/Temple_Marble_Desk.glb",
 					"bytes": 236756,
 					"sha256": "6dbcd2e0653fd486a856f9b33a190ab559479d5fb6a878b0c4e8613e8a67e2ee"

@@ -1,146 +1,138 @@
 {
- "_comment": "The east evil priest's temple kit (the user, 2026-12-10: looksmaxing, \"add all you can\"): pictures by the local Codex CLI from the rooms' own words (indemma-knowledge readings/east-priest-temple-2026-12-10/pictures/kit), image-to-3D meshy-t2.5 with meshy-n1 textures. Pack assets/props/meshy-east-temple.",
- "kit": "east-temple-1210",
- "culture": "general",
- "dest": "assets/props/meshy-east-temple",
- "piece_prefix": "east_temple_",
- "texture": 1024,
- "provenance": {
-  "id": "meshy-east-temple-2026-12-10",
-  "name": "Meshy AI: the east priest's temple kit (2026-12-10)",
-  "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology) from pictures rendered with the local Codex CLI app from Indemma's prompts",
-  "url": "https://www.meshy.ai",
-  "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
-  "attribution_required": false,
-  "imported_formats": [
-   "glb",
-   "jpg"
-  ],
-  "added": "2026-11-15",
-  "notes": [
-   "165 credits (2026-11-15): 11 x meshy-t2.5 (15); jobs keep/meshy/mapedit-models-1115-<slug>; compounds and places 12,000 triangles goal, buildings and platform 6,000, wall modules 3,000; never decimated."
-  ]
- },
- "items": {
-  "1": {
-   "target": [
-    {
-     "none": "placed through gem.temple-study-desk-5617"
-    }
-   ],
-   "name": "Temple_Marble_Desk",
-   "piece": "marble_desk",
-   "what": "a heavy block desk of grey-veined marble, a sun carved on its front, littered with books and scrolls (5617 The Priest's Study)",
-   "source_file": {
-    "path": "east-temple-temple-marble-desk/model.glb",
-    "name": "model.glb",
-    "md5": "8466339d906c5f74de544d9f9cce284f",
-    "time": "2026-12-10T20:04:47Z",
-    "bytes": 3897620
-   },
-   "tris": 3000,
-   "metallic": 0,
-   "height": 0.9
+  "_comment": "The east evil priest's temple kit (the user, 2026-12-10: looksmaxing, \"add all you can\"): pictures by the local Codex CLI from the rooms' own words (indemma-knowledge readings/east-priest-temple-2026-12-10/pictures/kit), image-to-3D meshy-t2.5 with meshy-n1 textures. Pack assets/props/meshy-east-temple.",
+  "kit": "east-temple-1210",
+  "culture": "general",
+  "dest": "assets/props/meshy-east-temple",
+  "piece_prefix": "east_temple_",
+  "texture": 1024,
+  "provenance": {
+    "id": "meshy-east-temple-2026-12-10",
+    "name": "Meshy AI: the east priest's temple kit (2026-12-10)",
+    "author": "generated with Meshy AI (meshy.ai) on the user's paid subscription through its REST API, image-to-3D (meshy-t2.5, smart topology) from pictures rendered with the local Codex CLI app from Indemma's prompts",
+    "url": "https://www.meshy.ai",
+    "license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+    "attribution_required": false,
+    "imported_formats": [
+      "glb",
+      "jpg"
+    ],
+    "added": "2026-11-15",
+    "notes": [
+      "165 credits (2026-11-15): 11 x meshy-t2.5 (15); jobs keep/meshy/mapedit-models-1115-<slug>; compounds and places 12,000 triangles goal, buildings and platform 6,000, wall modules 3,000; never decimated."
+    ]
   },
-  "2": {
-   "target": [
-    {
-     "none": "placed through gem row to add: 5617 west wall"
+  "items": {
+    "1": {
+      "target": [
+        {
+          "none": "placed through gem.temple-study-desk-5617"
+        }
+      ],
+      "name": "Temple_Marble_Desk",
+      "piece": "marble_desk",
+      "what": "a heavy block desk of grey-veined marble, a sun carved on its front, littered with books and scrolls (5617 The Priest's Study)",
+      "source_file": {"path": "east-temple-temple-marble-desk/model.glb", "name": "model.glb", "md5": "8466339d906c5f74de544d9f9cce284f", "time": "2026-12-10T20:04:47Z", "bytes": 3897620},
+      "tris": 3000,
+      "metallic": 0,
+      "height": 0.9
+    },
+    "2": {
+      "target": [
+        {
+          "none": "placed through gem row to add: 5617 west wall"
+        }
+      ],
+      "name": "Temple_Dark_Curtain",
+      "piece": "dark_curtain",
+      "what": "a tall heavy dark wool curtain on an iron rod (5617: \"the other is covered by a dark curtain\")",
+      "source_file": {"path": "east-temple-temple-dark-curtain/model.glb", "name": "model.glb", "md5": "c5f4ab30b977d875578b40ae7f9671cd", "time": "2026-12-10T20:06:19Z", "bytes": 3036888},
+      "tris": 3000,
+      "metallic": 0,
+      "height": 3.2
+    },
+    "3": {
+      "target": [
+        {
+          "none": "placed through gem rows to add: 119746 ring"
+        }
+      ],
+      "name": "Temple_Granite_Column",
+      "piece": "granite_column",
+      "what": "a heavy round granite column with a ribbon-carved capital, whole (the temple's halls)",
+      "source_file": {"path": "east-temple-temple-granite-column/model.glb", "name": "model.glb", "md5": "178751cf12853917186c028080e7e2a6", "time": "2026-12-10T20:09:26Z", "bytes": 3215300},
+      "tris": 3000,
+      "metallic": 0,
+      "height": 4.5
+    },
+    "4": {
+      "target": [
+        {
+          "none": "placed through gem.temple-hall-column-a-5704"
+        }
+      ],
+      "name": "Temple_Broken_Column",
+      "piece": "broken_column",
+      "what": "a broken granite column: its base and lowest drum standing, two fallen drums and the capital beside it (5704 \"the heavy granite columns ... broken to pieces\")",
+      "source_file": {"path": "east-temple-temple-broken-column/model.glb", "name": "model.glb", "md5": "da3fc57034b5805c7aeb6e68950be70a", "time": "2026-12-10T20:10:59Z", "bytes": 3640036},
+      "tris": 3000,
+      "metallic": 0,
+      "height": 1.8
+    },
+    "5": {
+      "target": [
+        {
+          "none": "placed through gem row to add: 5621 north arch"
+        }
+      ],
+      "name": "Temple_Cold_Lamp",
+      "piece": "cold_lamp",
+      "what": "a hanging lamp of dark silver-grey metal with a cold white-blue light (5621 \"A finely crafted lamp hangs over the arch\")",
+      "source_file": {"path": "east-temple-temple-cold-lamp/model.glb", "name": "model.glb", "md5": "421573d7821ebc8b3dd7eed1708a56ea", "time": "2026-12-10T20:13:06Z", "bytes": 4146740},
+      "tris": 3000,
+      "metallic": 0,
+      "height": 0.7
+    },
+    "6": {
+      "target": [
+        {
+          "none": "placed through gem row to add: 5625"
+        }
+      ],
+      "name": "Temple_Fallen_Bell",
+      "piece": "fallen_bell",
+      "what": "a heavy bronze bell on its side, grey outside, shiny inside, a cut rope at its crown (5625 In the Bell-tower)",
+      "source_file": {"path": "east-temple-temple-fallen-bell/model.glb", "name": "model.glb", "md5": "1407b0ae1c5fec533e0511c055ed33cb", "time": "2026-12-10T20:03:35Z", "bytes": 3482932},
+      "tris": 3000,
+      "metallic": 0,
+      "height": 1.3
+    },
+    "7": {
+      "target": [
+        {
+          "none": "placed through gem rows: 5619, 5613"
+        }
+      ],
+      "name": "Temple_Iron_Spiral_Stair",
+      "piece": "iron_spiral_stair",
+      "what": "a narrow cast-iron spiral stair round an iron pole, its steps cast like lace (5619, 5613 \"A narrow cast-iron stair winds around an iron pole\")",
+      "source_file": {"path": "east-temple-temple-iron-spiral-stair/model.glb", "name": "model.glb", "md5": "a198ff5e32744666dbb2541ff36a4327", "time": "2026-12-10T20:52:03Z", "bytes": 3395408},
+      "tris": 3000,
+      "metallic": 1,
+      "height": 4.0
+    },
+    "8": {
+      "target": [
+        {
+          "none": "placed through gem rows: 5610, 5609, 5608"
+        }
+      ],
+      "name": "Temple_Grave_Panels",
+      "piece": "grave_panels",
+      "what": "four ornamented grave slabs flush with the crypt floor (5610 \"Ornamented panels in the floor mark the places where slabs of stone were cut out to make place for coffins\")",
+      "source_file": {"path": "east-temple-temple-grave-panels/model.glb", "name": "model.glb", "md5": "0d064654d97638a1b72d751442c8c8b2", "time": "2026-12-10T20:53:40Z", "bytes": 3490772},
+      "tris": 3000,
+      "metallic": 0,
+      "height": 0.15
     }
-   ],
-   "name": "Temple_Dark_Curtain",
-   "piece": "dark_curtain",
-   "what": "a tall heavy dark wool curtain on an iron rod (5617: \"the other is covered by a dark curtain\")",
-   "source_file": {
-    "path": "east-temple-temple-dark-curtain/model.glb",
-    "name": "model.glb",
-    "md5": "c5f4ab30b977d875578b40ae7f9671cd",
-    "time": "2026-12-10T20:06:19Z",
-    "bytes": 3036888
-   },
-   "tris": 3000,
-   "metallic": 0,
-   "height": 3.2
-  },
-  "3": {
-   "target": [
-    {
-     "none": "placed through gem rows to add: 119746 ring"
-    }
-   ],
-   "name": "Temple_Granite_Column",
-   "piece": "granite_column",
-   "what": "a heavy round granite column with a ribbon-carved capital, whole (the temple's halls)",
-   "source_file": {
-    "path": "east-temple-temple-granite-column/model.glb",
-    "name": "model.glb",
-    "md5": "178751cf12853917186c028080e7e2a6",
-    "time": "2026-12-10T20:09:26Z",
-    "bytes": 3215300
-   },
-   "tris": 3000,
-   "metallic": 0,
-   "height": 4.5
-  },
-  "4": {
-   "target": [
-    {
-     "none": "placed through gem.temple-hall-column-a-5704"
-    }
-   ],
-   "name": "Temple_Broken_Column",
-   "piece": "broken_column",
-   "what": "a broken granite column: its base and lowest drum standing, two fallen drums and the capital beside it (5704 \"the heavy granite columns ... broken to pieces\")",
-   "source_file": {
-    "path": "east-temple-temple-broken-column/model.glb",
-    "name": "model.glb",
-    "md5": "da3fc57034b5805c7aeb6e68950be70a",
-    "time": "2026-12-10T20:10:59Z",
-    "bytes": 3640036
-   },
-   "tris": 3000,
-   "metallic": 0,
-   "height": 1.8
-  },
-  "5": {
-   "target": [
-    {
-     "none": "placed through gem row to add: 5621 north arch"
-    }
-   ],
-   "name": "Temple_Cold_Lamp",
-   "piece": "cold_lamp",
-   "what": "a hanging lamp of dark silver-grey metal with a cold white-blue light (5621 \"A finely crafted lamp hangs over the arch\")",
-   "source_file": {
-    "path": "east-temple-temple-cold-lamp/model.glb",
-    "name": "model.glb",
-    "md5": "421573d7821ebc8b3dd7eed1708a56ea",
-    "time": "2026-12-10T20:13:06Z",
-    "bytes": 4146740
-   },
-   "tris": 3000,
-   "metallic": 0,
-   "height": 0.7
-  },
-  "6": {
-   "target": [
-    {
-     "none": "placed through gem row to add: 5625"
-    }
-   ],
-   "name": "Temple_Fallen_Bell",
-   "piece": "fallen_bell",
-   "what": "a heavy bronze bell on its side, grey outside, shiny inside, a cut rope at its crown (5625 In the Bell-tower)",
-   "source_file": {
-    "path": "east-temple-temple-fallen-bell/model.glb",
-    "name": "model.glb",
-    "md5": "1407b0ae1c5fec533e0511c055ed33cb",
-    "time": "2026-12-10T20:03:35Z",
-    "bytes": 3482932
-   },
-   "tris": 3000,
-   "metallic": 0,
-   "height": 1.3
   }
- }
 }
