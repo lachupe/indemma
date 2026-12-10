@@ -5,10 +5,6 @@ extends RefCounted
 # (BAKE.20). The levels and the readers' cuts are bake/land_codecs.py's, through the generated LandCodecs; a reader asks here
 # instead of holding a number. Several readers want different cuts on purpose (a boat's water is not the sea), each a named one.
 
-## The sea or a lake, which the world draws as water to its edge; a river (WATER_RIVER, about 0.78) is under the cut.
-static func is_sea(kind: Color) -> bool:
-	return kind.b >= LandCodecs.READ_SEA
-
 ## Water the land draws, a river or more (the cut is the shader's river edge); land is under it.
 static func is_water(kind: Color) -> bool:
 	return kind.b > LandCodecs.READ_RIVER

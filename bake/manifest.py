@@ -177,7 +177,7 @@ GODOT_CODE = {
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"),
     "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py",
-                  "bake/edge_land/answers.py", "bake/land_cells.py", "bake/shape_checks.py", "bake/land_codecs.py", "bake/world_io.py",
+                  "bake/edge_land/answers.py", "bake/land_cells.py", "bake/land_cells_step.py", "bake/side_banks.py", "bake/shape_checks.py", "bake/land_codecs.py", "bake/world_io.py",
                   "bake/fineio.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table

@@ -23,7 +23,6 @@ static func side_bank(layout: MapLayout, id: String, side: int) -> String:
 	if not layout.has_land():
 		return ""
 	if layout.ground.land.banks == null:
-		push_error("LandRead: the layout's land holds no side banks (%s, FEAT.586)" % SIDE_BANKS)
 		return ""
 	if not layout.ground.land.banks.has(BANKS, id):
 		return ""
@@ -33,8 +32,6 @@ static func side_bank(layout: MapLayout, id: String, side: int) -> String:
 static func cell_facts(layout: MapLayout) -> LandCellFacts:
 	if not layout.has_land():
 		return null
-	if layout.ground.land.cells == null:
-		push_error("LandRead: the layout's land holds no cell facts (land_cells.bin, FEAT.586)")
 	return layout.ground.land.cells
 
 static func land_sampler(layout: MapLayout) -> Callable:

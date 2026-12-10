@@ -138,7 +138,8 @@ if (( run )); then
     [[ -s "$land/$file" ]] || { echo "release.sh: stage 1 left no $land/$file, which the ledges step reads" >&2; exit 1; }
   done
 fi
-log_tag=6e step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" "--out=$edges_land"
+log_tag=6s step 6 "river banks of stage 1's land (the side_bank pieces)" python3 -m bake.side_banks "--map=$map" "--land=$land" --stage=land
+log_tag=6e step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
 log_tag=6c step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
 mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" \
   "--people=$people" "--ledges=$ledges")

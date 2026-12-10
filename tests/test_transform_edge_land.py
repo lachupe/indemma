@@ -20,12 +20,14 @@ import test_edge_pieces as made  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
 from bake.land_fixture import write_land  # noqa: E402
 from bake import edge_pieces, keys as keys_mod, room_reading, transform_edge_land as tel  # noqa: E402
+from bake.land_cells import NoLand  # noqa: E402
 from bake.store import Store  # noqa: E402
 
 SEA = "sea|2|2|3,0"
 BANK = "bank|3|2"
 FACE = "face|4|2|0"
 BOX = (0, 6, -1, 1)
+STAGE = "land"
 DIRS = ("west", "north", "east", "south", "up", "down")
 QUIET = lambda *a, **k: None    # noqa: E731
 
@@ -134,20 +136,36 @@ class Step(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.inputs = write_inputs(os.path.join(self.tmp.name, "inputs"), rooms_map(), {}, {})
         self.land = os.path.join(self.tmp.name, "land")
+        self.path = os.path.join(self.tmp.name, "s.sqlite")
         self.write_land()
         self.out = os.path.join(self.tmp.name, "land.json.gz")
 
     def write_land(self, banks=None, height=1.0):
-        write_land(self.land, BOX, heights={(4, 0): height}, water={(3, 0): 255}, banks=banks)
+        store = Store(self.path)
+        try:
+            write_land(self.land, BOX, heights={(4, 0): height}, water={(3, 0): 255}, banks=banks, store=store, stage=STAGE)
+        finally:
+            store.close()
 
     def put(self, table):
-        path = os.path.join(self.tmp.name, "s.sqlite")
-        put_table(path, self.inputs[0], table)
-        self.store = Store(path)
+        put_table(self.path, self.inputs[0], table)
+        self.store = Store(self.path)
         self.addCleanup(self.store.close)
 
-    def run_step(self, ask=None):
-        return tel.run_step(self.store, self.inputs[0], self.land, self.out, say=QUIET, ask=ask or given({}))
+    def run_step(self, ask=None, stage=STAGE):
+        return tel.run_step(self.store, self.inputs[0], self.land, self.out, stage, say=QUIET, ask=ask or given({}))
+
+    def test_a_land_without_its_pieces_is_refused(self):
+        self.put(asked_table())
+        with self.assertRaises(NoLand):
+            self.run_step(stage="unbaked")
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_the_pieces_are_the_answers_not_the_files_of_the_folder(self):
+        self.put(asked_table())
+        os.remove(os.path.join(self.land, "land_cells.bin"))
+        os.remove(os.path.join(self.land, "side_banks.json"))
+        self.assertEqual(self.run_step()["answered"], 1)
 
     def test_answers_are_read_from_the_land_and_only_moved_ones_change(self):
         self.put(asked_table())

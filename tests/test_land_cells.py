@@ -1,6 +1,6 @@
 """The cell facts (bake/land_cells.py, FEAT.586): a cell is sea when the mean blue of its classes texels reaches the sea's cut, land when
 the drawn land at its middle is over 0.5; a cell outside the box is neither. The edge step's bank, land and sea questions are answered
-from the land folder (bake/edge_land/answers.py).
+from the stage's pieces (bake/edge_land/answers.py).
 
     python3 -m unittest tests.test_land_cells
 """
@@ -16,7 +16,10 @@ sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from bake.land_fixture import write_land  # noqa: E402
 from bake import land_codecs  # noqa: E402
 from bake.edge_land import answers  # noqa: E402
-from bake import game_file, land_cells, land_cells_step, side_banks  # noqa: E402
+from bake import game_file, keys as keys_mod, land_cells, land_cells_step, room_reading, side_banks, tile_keep  # noqa: E402
+from bake.dirty import Dirty  # noqa: E402
+from bake.world_io import as_folder  # noqa: E402
+from test_transform_rules import write_inputs  # noqa: E402
 from bake.land_cells import LandCells, NoLand  # noqa: E402
 from bake.store import Store  # noqa: E402
 
@@ -70,7 +73,9 @@ class File(unittest.TestCase):
 
     def test_the_file_holds_each_cells_facts_rows_north_to_south(self):
         cells = LandCells(self.folder)
-        bits = self.read(land_cells_step.run(self.folder, say=lambda *_: None))
+        store = Store(os.path.join(self.tmp.name, "store.sqlite"))
+        self.addCleanup(store.close)
+        bits = self.read(land_cells_step.run(self.folder, "land", store, say=lambda *_: None))
         self.assertEqual(bits.shape, (36, 44))
         ys, xs = np.meshgrid(np.arange(33, -3, -1), np.arange(-40, 4), indexing="ij")
         sea, land = cells.sea(xs.ravel(), ys.ravel()), cells.land(xs.ravel(), ys.ravel())
@@ -116,43 +121,120 @@ class Banks(unittest.TestCase):
     def test_a_stages_rooms_are_its_own_pieces_and_the_game_file_holds_them(self):
         store = Store(os.path.join(self.tmp.name, "store.sqlite"))
         self.addCleanup(store.close)
-        land = side_banks.put("land", {"1": ["", "", "cut", ""], "2": ["bar", "", "", ""]}, store, say=lambda *_: None)
-        world = side_banks.put("world", {"1": ["", "", "bar", ""]}, store, say=lambda *_: None)
+
+        def put(stage, made):
+            return side_banks.put(stage, made, Dirty(side_banks.NAME, side_banks.INPUTS, store=store), say=lambda *_: None)
+
+        land = put("land", {"1": ["", "", "cut", ""], "2": ["bar", "", "", ""]})
+        world = put("world", {"1": ["", "", "bar", ""]})
         self.assertEqual((sorted(land), sorted(world)), (["1", "2"], ["1"]))
-        again = side_banks.put("land", {"2": ["bar", "", "", ""]}, store, say=lambda *_: None)
+        again = put("land", {"2": ["bar", "", "", ""]})
         self.assertEqual(sorted(again), ["2"])
         folder = os.path.join(self.tmp.name, "w")
         os.makedirs(folder)
-        from bake.world_io import as_folder
         side_banks.write(as_folder(folder), world)
-        self.assertEqual(side_banks.read(folder), {"1": ["", "", "bar", ""]})
         game = game_file.read_file(os.path.join(folder, "side_banks.var"))
-        self.assertIn("banks", game["tables"])
+        self.assertEqual(sorted(game["tables"]["banks"]["index"]), sorted(world))
 
-    def test_a_land_without_its_banks_is_refused(self):
+    def test_a_stage_without_pieces_is_refused(self):
         with self.assertRaises(side_banks.NoBanks):
-            side_banks.read(self.tmp.name)
+            side_banks.read_rows("land", {"world": b"{}", "world:1": b"[]"})
+        with self.assertRaises(NoLand):
+            land_cells_step.read_tiles("land", {"world:0,0": b""})
+
+    def test_the_tiers_with_no_tile_pieces_have_a_stage_of_their_own(self):
+        self.assertEqual(tile_keep.stage_name(None), tile_keep.PLAIN)
+        self.assertEqual(tile_keep.stage_name({"store": "planes.world", "base": "planes.land"}), "world")
+
+
+class BankStep(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        rooms = {1: ["101", "One", "Bree", "FIELD", (0, 0, 0), {}], 2: ["102", "Two", "Bree", "FIELD", (1, 0, 0), {}],
+                 3: ["103", "Three", "Bree", "FIELD", (2, 0, 0), {}]}
+        self.map = write_inputs(os.path.join(self.tmp.name, "inputs"), rooms, {}, {})[0]
+        self.ids = {str(mm): key for mm, key in keys_mod.overlay_keys(room_reading.load(self.map)).items()}
+        self.store = Store(os.path.join(self.tmp.name, "store.sqlite"))
+        self.addCleanup(self.store.close)
+        self.land = write_land(os.path.join(self.tmp.name, "land"), BOX, banks={"2": {"w": "bar"}, "3": {"w": "cut"}})
+
+    def layout(self, beside, extra=()):
+        with self.store.tx() as tx:
+            tx.put(side_banks.LAYOUT, side_banks.META, {"paths_drawn": True}, "layout_rooms")
+            for rid, lists in beside.items():
+                tx.put(side_banks.LAYOUT, self.ids[rid], {"beside": lists}, "layout_rooms")
+            for key in extra:
+                tx.put(side_banks.LAYOUT, key, {"beside": [[], [], [], []]}, "layout_rooms")
+
+    def run_step(self, **kw):
+        return side_banks.run(self.land, self.map, "land", self.store, say=lambda *_: None, **kw)
+
+    def rows(self):
+        return side_banks.rows_of("land", Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store).all_bytes(side_banks.KIND))
+
+    def test_the_banks_follow_the_layout_pieces_beside_lists(self):
+        self.layout({"1": [[], [], ["2"], []], "2": [["1"], [], ["3"], []], "3": [["2"], [], [], []]})
+        self.assertEqual(self.run_step(export=False), 3)
+        self.assertEqual(self.rows()["1"], ["", "", "bar", ""])
+        self.layout({"1": [[], [], ["3"], []], "2": [["1"], [], ["3"], []], "3": [["2"], [], [], []]})
+        self.run_step(export=False)
+        self.assertEqual(self.rows()["1"], ["", "", "cut", ""])
+
+    def test_a_changed_layout_wakes_the_step_and_a_second_run_does_not(self):
+        self.layout({"1": [[], [], ["2"], []]})
+        d = Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store)
+        self.assertFalse(d.skip)
+        self.run_step(export=False)
+        self.assertTrue(Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store).skip)
+        self.layout({"1": [[], [], ["3"], []]})
+        self.assertFalse(Dirty(side_banks.NAME, side_banks.INPUTS, store=self.store).skip)
+
+    def test_no_layout_and_a_room_the_map_lacks_are_refused(self):
+        with self.assertRaises(side_banks.NoLayout):
+            self.run_step()
+        self.layout({"1": [[], [], ["2"], []]}, extra=("room-the-map-lacks",))
+        with self.assertRaises(side_banks.NoRoom):
+            self.run_step()
+
+    def test_the_step_puts_pieces_and_no_file_unless_it_exports(self):
+        self.layout({"1": [[], [], ["2"], []]})
+        os.remove(os.path.join(self.land, side_banks.FILE))
+        self.run_step(export=False)
+        self.assertFalse(os.path.exists(os.path.join(self.land, side_banks.FILE)))
+        self.run_step()
+        self.assertTrue(os.path.exists(os.path.join(self.land, side_banks.FILE)))
 
 
 class Answers(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        store = Store(os.path.join(self.tmp.name, "store.sqlite"))
+        self.addCleanup(store.close)
         self.folder = write_land(os.path.join(self.tmp.name, "land"), BOX, heights={(2, 0): 2.0}, water={(3, 0): 255},
-                                 banks={"7": {"e": "cut"}, "9": {"w": "bar"}}, beside={"8": [["9"], [], ["9", "7"], []]})
+                                 banks={"7": {"e": "cut"}, "9": {"w": "bar"}}, beside={"8": [["9"], [], ["9", "7"], []]}, store=store,
+                                 stage="land")
+        pieces = Dirty("edge_land", [land_cells_step.KIND, side_banks.KIND], store=store)
+        self.tiles = land_cells_step.read_tiles("land", pieces.all_bytes(land_cells_step.KIND))
+        self.banks = side_banks.read_rows("land", pieces.all_bytes(side_banks.KIND))
+        self.box = as_folder(self.folder).meta["box"]
+
+    def of_land(self, questions):
+        return answers.of_land(questions, self.box, self.tiles, self.banks)
 
     def test_a_bank_is_the_rooms_own_row_else_a_neighbours_back_row(self):
-        said = answers.of_land(["bank|7|2", "bank|8|2", "bank|8|0", "bank|8|1"], self.folder)
+        said = self.of_land(["bank|7|2", "bank|8|2", "bank|8|0", "bank|8|1"])
         self.assertEqual(said, {"bank|7|2": "cut", "bank|8|2": "bar", "bank|8|0": "", "bank|8|1": ""})
 
     def test_land_and_sea_name_their_cell(self):
-        said = answers.of_land(["land|1|2|2,0", "land|1|2|3,0", "sea|1|2|3,0", "sea|1|2|2,0"], self.folder)
+        said = self.of_land(["land|1|2|2,0", "land|1|2|3,0", "sea|1|2|3,0", "sea|1|2|2,0"])
         self.assertEqual(said, {"land|1|2|2,0": True, "land|1|2|3,0": False, "sea|1|2|3,0": True, "sea|1|2|2,0": False})
 
     def test_a_face_or_an_unknown_question_is_not_the_lands(self):
         for question in ("face|1|2|0", "ford|1|2|0,0", "sea|1|2|3", "bank|1|x"):
             with self.assertRaises(answers.NotAQuestion, msg=question):
-                answers.of_land([question], self.folder)
+                self.of_land([question])
 
 
 if __name__ == "__main__":

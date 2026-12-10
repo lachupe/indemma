@@ -203,6 +203,23 @@ Slice 2b (same branch, lands with 2a):
   GDScript readers; beside() on the no-land and land layouts equal for all 30,035 rooms.
 "A release bake starts no Godot" waits for part c: the face question's inputs (elevation solve, ground records on the land) as pieces.
 
+Slice 2b, pre-landing review fixes (Fable's review of 2a+2b, `<storage>/bake-model/switch/FABLE-REVIEW-EDGE-LAND.md`):
+- A world without land_cells.bin or side_banks.var is refused once by WorldSurface.load_file (`error`, `loaded` false), like a missing fine
+  grid; LandRead no longer logs per call; WorldSurface.cell_sea / cell_land and LandClasses.is_sea are gone (water_reaches reads LandRead).
+- side_bank is a step of its own (`python3 -m bake.side_banks --map --land --stage`, release.sh 6s, preview_bake.sh --steps=edges): it reads
+  the layout_room pieces through a Dirty that declares them (a changed layout wakes it) and puts pieces only; the planes stage exports the files.
+  A layout_room piece of a room the map lacks is an error (NoRoom).
+- The edge step reads the `land_cells` and `side_bank` pieces of `--stage` (release: land; preview: world, the shipped land's), declared as its
+  inputs; a stage without them is refused (NoLand / NoBanks). Tiers with no tile pieces put under stage `bake` (tile_keep.stage_name()).
+- side_banks.json joins the other twinned JSON files in packs.json `never` and the preset exclude filters (tests/test_export_filters.py holds all).
+- tests/bake_folder_smoke.gd loads a small bake through WorldSurface.load_file and reads cells and a bank through LandRead; each missing file refuses.
+- The sea mask's three cell reductions beside land.cell's `sea`: FIX.1059 (the cuts raster that does not fit now raises).
+- The parity scripts (cells_parity.gd, beside_dump.gd) are not kept: they compared against the readers deleted here, which they would have to
+  bring back as a second decider (forbidden by land.cell). Method and numbers stand above.
+- beside: the no-land layout (layout_room) and the land layout are not equal by construction (beside reads lifts and ground bands, which the
+  land decides); 30,035 rooms equal today is a measurement, the rule test (tests/test_land_cells.py BankStep) holds that the table's beside
+  is the layout_room pieces' and a changed layout wakes the step.
+
 ### Slice (planned, from PERF.62 piece A, 2026-12-10): land outputs as tile pieces: height, classes, sea mask, faces, water, cover
 Bake reshaping schedules it after the edge_land port. The far step (`bake/far_levels.py`, PERF.62) was cleared to read six
 existing land outputs as files until their owners put them as tile-sized pieces (one owner each, keyed by their true inputs,

@@ -59,7 +59,9 @@ class LandCells:
     def cuts(self):
         if self._cuts is False:
             cuts = shape_checks.load_cuts(self.world)
-            self._cuts = cuts if cuts is not None and cuts.shape == self.fine.shape else None
+            if cuts is not None and cuts.shape != self.fine.shape:
+                raise NoLand("%s: the cuts raster %s does not fit the fine grid %s" % (getattr(self.world, "root", ""), cuts.shape, self.fine.shape))
+            self._cuts = cuts
         return self._cuts
 
     def inside(self, xs, ys):
@@ -114,18 +116,11 @@ class LandCells:
         return out
 
 
-class CellFile:
-    """The cell facts as land_cells.bin holds them (what the steps after the land read, as the game does)."""
-
-    def __init__(self, folder):
-        world = as_folder(folder)
-        spec = world.meta.get("land_cells")
-        if not spec:
-            raise NoLand("%s: world.json names no land_cells (bake/land_cells_step.py writes it)" % getattr(world, "folder", folder))
-        box = world.meta["box"]
-        self.west, self.north = int(box["west"]), int(box["north"])
-        self.width, self.height = int(spec["width"]), int(spec["height"])
-        self.bits = read_raster(world, spec)
+class CellBits:
+    def __init__(self, west, north, bits):
+        self.west, self.north = int(west), int(north)
+        self.height, self.width = bits.shape
+        self.bits = bits
 
     def _at(self, xs, ys):
         i, j = np.asarray(xs, np.int64) - self.west, self.north - np.asarray(ys, np.int64)
@@ -139,6 +134,25 @@ class CellFile:
 
     def land(self, xs, ys):
         return (self._at(xs, ys) & LAND) != 0
+
+
+class CellFile(CellBits):
+    """The cell facts as land_cells.bin holds them (what the game reads)."""
+
+    def __init__(self, folder):
+        world = as_folder(folder)
+        spec = world.meta.get("land_cells")
+        if not spec:
+            raise NoLand("%s: world.json names no land_cells (bake/land_cells_step.py writes it)" % getattr(world, "folder", folder))
+        box = world.meta["box"]
+        super().__init__(box["west"], box["north"], read_raster(world, spec))
+
+
+class CellTiles(CellBits):
+    """The cell facts as the `land_cells` pieces of one stage hold them (what the steps after the land read): `tiles` {"tx,ty": bytes}."""
+
+    def __init__(self, box, tiles):
+        super().__init__(box["west"], box["north"], assemble(box, tiles))
 
 
 class TilesShort(ValueError):

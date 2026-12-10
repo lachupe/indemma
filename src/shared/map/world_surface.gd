@@ -182,8 +182,10 @@ func load_file(path: String = "") -> bool:
 		error = "%s: no fine grid (%s)" % [path, fine_error if not fine_error.is_empty() else "world.json names no height_fine"]
 		return false
 	load_ownership(folder)
-	load_land_cells(folder)
-	load_side_banks(folder)
+	if not load_land_cells(folder):
+		return false
+	if not load_side_banks(folder):
+		return false
 	load_water(folder)
 	load_ms = Time.get_ticks_msec() - started
 	loaded = true
@@ -678,35 +680,22 @@ func load_sea_mask(folder: String, classes_path: String, class_width: int, class
 	sea_mask = read["image"]
 	sea_mask_current = FileAccess.get_sha256(classes_path) == str(spec.get("classes_sha256", ""))
 
-func load_land_cells(folder: String) -> void:
+func load_land_cells(folder: String) -> bool:
 	var read_cells: Dictionary = LandCellFacts.read(folder, info.get("land_cells"), info.get("box", {}))
 	land_cells = read_cells["facts"]
 	if land_cells == null:
-		push_error("WorldSurface: %s" % read_cells["reason"])
+		error = "%s: no land cells (%s)" % [folder, read_cells["reason"]]
+		return false
+	return true
 
-func load_side_banks(folder: String) -> void:
+func load_side_banks(folder: String) -> bool:
 	side_banks = null
-	var path: String = WorldPack.twin_of(folder.path_join(LandRead.SIDE_BANKS))
-	if not WorldPack.exists(path):
-		push_error("WorldSurface: %s has no %s (bake/side_banks.py, FEAT.586): rebake it" % [folder, LandRead.SIDE_BANKS])
-		return
-	side_banks = WorldRows.open(path)
-
-func cell_sea(x: int, y: int) -> bool:
-	if not loaded:
+	var banks_path: String = WorldPack.twin_of(folder.path_join(LandRead.SIDE_BANKS))
+	if not WorldPack.exists(banks_path):
+		error = "%s: no side banks (no %s; bake/side_banks.py, FEAT.586)" % [folder, banks_path.get_file()]
 		return false
-	if land_cells == null:
-		push_error("WorldSurface: no land cells (land_cells.bin) in %s" % bake_dir)
-		return false
-	return land_cells.sea(x, y)
-
-func cell_land(x: int, y: int) -> bool:
-	if not loaded:
-		return false
-	if land_cells == null:
-		push_error("WorldSurface: no land cells (land_cells.bin) in %s" % bake_dir)
-		return false
-	return land_cells.land(x, y)
+	side_banks = WorldRows.open(banks_path)
+	return side_banks != null
 
 ## One optional file the surface loads without: its reason is kept in `notes` and logged.
 func note(reason: String) -> void:

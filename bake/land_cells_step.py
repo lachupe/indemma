@@ -1,8 +1,9 @@
 """The cell facts as pieces (FEAT.586): the land stage's land folder read by bake/land_cells.py, one piece of kind `land_cells` a world
-tile keyed `<stage>:tx,ty` (stage `land` or `world`, the release stage of --tile-pieces; one store holds both lands), and land_cells.bin
-exported from the stage's pieces. Without a stage (the baseline and quick tiers) the tiles go to the file as they are read.
+tile keyed `<stage>:tx,ty` (stage `land` or `world`, the release stage of --tile-pieces, or `bake` for the tiers with no tile pieces,
+bake/tile_keep.py stage_name(); one store holds them all), and land_cells.bin exported from the stage's pieces. The land is the folder's own
+rasters (the planes stage's files, read in place); the steps after read the pieces (tiles_of()).
 
-    run(folder, stage=None, store=None) -> world.json's `land_cells` spec
+    run(folder, stage, store=None) -> world.json's `land_cells` spec
 """
 from __future__ import annotations
 
@@ -13,12 +14,10 @@ NAME = "land_cells"
 KIND = "land_cells"
 
 
-def run(folder, stage=None, store=None, say=print):
+def run(folder, stage, store=None, say=print):
     world = as_folder(folder)
     cells = land_cells.LandCells(world)
-    tiles = cells.tiles()
-    if stage:
-        tiles = put(stage, tiles, store, say)
+    tiles = put(stage, cells.tiles(), store, say)
     return land_cells.write(world, cells.box, tiles)
 
 
@@ -33,8 +32,22 @@ def put(stage, tiles, store, say):
         for key in sorted(held - {prefix + key for key in tiles}):
             d.remove(KIND, key)
         counts = d.done()
-        out = {key[len(prefix):]: data for key, data in d.all_bytes(KIND).items() if key.startswith(prefix)}
+        out = tiles_of(stage, d.all_bytes(KIND))
     finally:
         d.close()
     say("land_cells (%s): %d tiles, %d changed, %d removed" % (stage, len(out), counts.get("changed", 0), counts.get("removed", 0)))
     return out
+
+
+def tiles_of(stage, pieces):
+    """{"tx,ty": bytes} of the stage's `land_cells` pieces `pieces` {key: bytes}."""
+    prefix = stage + ":"
+    return {key[len(prefix):]: data for key, data in pieces.items() if key.startswith(prefix)}
+
+
+def read_tiles(stage, pieces):
+    """tiles_of() of a stage that holds some, else NoLand."""
+    found = tiles_of(stage, pieces)
+    if not found:
+        raise land_cells.NoLand("no %s pieces of stage %s (bake/land_cells_step.py puts them)" % (KIND, stage))
+    return found

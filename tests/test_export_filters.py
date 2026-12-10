@@ -11,6 +11,7 @@ include_filter and exclude_filter, matched as Godot does (`*` crosses folders).
 # reads: world
 import configparser
 import fnmatch
+import json
 import re
 import sys
 import unittest
@@ -61,6 +62,16 @@ class ExportFilters(unittest.TestCase):
                 if not any(fnmatch.fnmatchcase(path, p) for p in include) or any(fnmatch.fnmatchcase(path, p) for p in exclude):
                     missing.append(f"{name}: {path}")
         self.assertEqual(missing, [], "add a pattern to the preset's include_filter in export_presets.cfg")
+
+    def test_every_twinned_json_is_left_out_of_the_release_and_of_every_game_preset(self):
+        never = json.loads((ROOT / "tools/release/packs.json").read_text(encoding="utf-8"))["never"]
+        self.assertGreaterEqual(sum("data/world/world.json" in exclude for _, _, exclude in presets()), 3)
+        for name in godot_variant.TWINNED:
+            path = "data/world/" + name
+            self.assertIn(path, never, "tools/release/packs.json never")
+            for preset, _, exclude in presets():
+                if "data/world/world.json" in exclude:
+                    self.assertTrue(any(fnmatch.fnmatchcase(path, p) for p in exclude), "%s: %s" % (preset, path))
 
 
 if __name__ == "__main__":

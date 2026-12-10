@@ -1702,12 +1702,14 @@
   },
   {
    "id": "land.cell",
-   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
+   "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA; a lake is sea here, the sea mask of bake/sea.py is the sea apart from lakes, and tools/side_kinds.py:422, bake/planes_faces.py sea_at and bake/frame_land.py:1002/1104 reduce that mask to a cell in other ways: FIX.1059) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
    "stage": "5 land",
    "owner": "bake/land_cells.py:LandCells",
-   "record": "data/world/land_cells.bin (world.json `land_cells`: one byte a cell, bit 0 sea, bit 1 land, rows north to south over the box), exported by bake/land_cells_step.py from its pieces (kind land_cells, keyed <stage>:tx,ty) at the planes stage's end",
+   "record": "data/world/land_cells.bin (world.json `land_cells`: one byte a cell, bit 0 sea, bit 1 land, rows north to south over the box), exported by bake/land_cells_step.py from its pieces (kind land_cells, keyed <stage>:tx,ty) at the planes stage's end; the edge step reads the pieces",
    "readers": [
     "bake/edge_land/answers.py",
+    "bake/transform_edge_land.py",
+    "tools/lib/baked_fixture.gd",
     "src/shared/map/land_cell_facts.gd",
     "src/shared/map/land_read.gd",
     "src/shared/map/world_surface.gd",
@@ -1738,9 +1740,10 @@
    "guards": [
     "tests/test_land_cells.py",
     "tests/test_transform_edge_land.py",
-    "tests/land_cells_smoke.gd"
+    "tests/land_cells_smoke.gd",
+    "tests/bake_folder_smoke.gd"
    ],
-   "drawn_check": "tests/land_cells_smoke.gd (the game's cell facts are the bake's land_cells.bin: a land folder written by bake/land_cells_step.py read back through WorldSurface and LandRead)",
+   "drawn_check": "tests/bake_folder_smoke.gd (a small bake with land_cells.bin loaded by WorldSurface.load_file and read through LandRead; a world without the file is refused) and tests/land_cells_smoke.gd (a land folder written by bake/land_cells_step.py read back by LandRead)",
    "ticket": "FEAT.586 slice 2b: the facts as pieces, exported to the game, every cell-level reader reading them",
    "state": "settled"
   },
@@ -1749,9 +1752,13 @@
    "sees": "whether a side of a room opens on a river's bank and which (cut or bar): the room's own row of the land's borders.banks, else the back row of the first room beside that side",
    "stage": "5 land",
    "owner": "bake/side_banks.py:table",
-   "record": "data/world/side_banks.json and its row file side_banks.var ({room: [w, n, e, s]}), from the side_bank pieces (keyed <stage>:room) written at the planes stage's end with the layout_room pieces' beside",
+   "record": "data/world/side_banks.json and its row file side_banks.var ({room: [w, n, e, s]}), from the side_bank pieces (keyed <stage>:room) the step side_bank (bake/side_banks.py) puts from the layout_room pieces' beside and the land's borders.banks; the planes stage exports the files from them, the edge step reads the pieces",
    "readers": [
     "bake/edge_land/answers.py",
+    "bake/transform_edge_land.py",
+    "bake/sides/boundary.py",
+    "bake/edges/land_ask.py",
+    "tools/lib/baked_fixture.gd",
     "src/shared/map/land_read.gd",
     "src/shared/map/world_surface.gd",
     "bake/edges/land_ask.gd",
@@ -1774,9 +1781,10 @@
    ],
    "guards": [
     "tests/test_land_cells.py",
-    "tests/reed_beds_smoke.gd"
+    "tests/reed_beds_smoke.gd",
+    "tests/bake_folder_smoke.gd"
    ],
-   "drawn_check": "tests/reed_beds_smoke.gd (MapPresentation.river_bank reads a room's side of the side_banks row file)",
+   "drawn_check": "tests/bake_folder_smoke.gd (a small bake with side_banks.var loaded by WorldSurface.load_file and read through LandRead.side_bank; a world without the file is refused) and tests/reed_beds_smoke.gd (MapPresentation.river_bank reads a room's side of the side_banks row file)",
    "ticket": "FEAT.586 slice 2b: the banks resolved once in the bake, read by the edge step and the game",
    "state": "settled"
   },

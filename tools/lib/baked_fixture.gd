@@ -172,13 +172,17 @@ static func land_box(layout: MapLayout) -> Array[int]:
 
 
 static func rows_of(name: String, table: Dictionary) -> WorldRows:
+	return WorldRows.open(rows_file(name, table))
+
+
+static func rows_file(name: String, table: Dictionary) -> String:
 	var text: String = JSON.stringify(table)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update((code_key() + "\n" + name + "\n" + text).to_utf8_buffer())
 	var made: String = OS.get_user_data_dir().path_join(CACHE).path_join("rows-" + hashing.finish().hex_encode() + ".var")
 	_write_rows(name, text, made)
-	return WorldRows.open(made)
+	return made
 
 
 static func _write_rows(name: String, text: String, made: String) -> void:

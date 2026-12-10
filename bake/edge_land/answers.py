@@ -1,13 +1,12 @@
-"""The land's answers to the edge step's questions (bake/edges/land_ask.py) that a land folder holds: a river's bank (side_banks.json,
-bake/side_banks.py's), the land and the sea at a cell (land_cells.bin, bake/land_cells_step.py's). The rock face (`face`) is not a land file's: it is the layout's
+"""The land's answers to the edge step's questions (bake/edges/land_ask.py) that the store's pieces hold: a river's bank (`side_bank`,
+bake/side_banks.py's), the land and the sea at a cell (`land_cells`, bake/land_cells_step.py's). The rock face (`face`) is not a land file's: it is the layout's
 on that land, asked of Godot (bake/steps/edge_land.gd) until the layout on the land is pieces."""
 from __future__ import annotations
 
 import numpy as np
 
 from bake.edges import land_ask
-from bake.land_cells import CellFile
-from bake.world_io import as_folder
+from bake.land_cells import CellTiles
 
 OF_FILES = (land_ask.BANK, land_ask.LAND, land_ask.SEA)
 NO_BANK = ("", "", "", "")
@@ -42,22 +41,18 @@ def parse(question):
         raise NotAQuestion(question) from None
 
 
-def of_land(questions, land):
-    """{question: answer} of every bank, land and sea question of `questions`, read from the land folder `land`."""
-    world = as_folder(land)
+def of_land(questions, box, tiles, banks):
+    """{question: answer} of every bank, land and sea question of `questions`: the bank rows `banks` {room: [w, n, e, s]} and the cell facts
+    of `tiles` {"tx,ty": bytes} over `box` (the `side_bank` and `land_cells` pieces of one stage)."""
     parsed = {q: parse(q) for q in questions}
     out = {}
-    sides = None
     cells = {land_ask.LAND: [], land_ask.SEA: []}
     for q, (kind, rid, side, where) in parsed.items():
         if kind == land_ask.BANK:
-            if sides is None:
-                from bake import side_banks
-                sides = side_banks.read(world)
-            out[q] = (sides.get(rid) or NO_BANK)[side]
+            out[q] = (banks.get(rid) or NO_BANK)[side]
         else:
             cells[kind].append((q, where))
-    facts = CellFile(world) if any(cells.values()) else None
+    facts = CellTiles(box, tiles) if any(cells.values()) else None
     for kind, asked in cells.items():
         if not asked:
             continue

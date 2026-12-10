@@ -1,10 +1,10 @@
 """The edges on the land (FEAT.517, FEAT.586): the edge table with each record that asked the land (the edge step's `land_if`,
 bake/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, written for the steps after stage 1.
 
-    python3 -m bake.transform_edge_land --map=M --land=DIR --out=FILE [--store=P]
+    python3 -m bake.transform_edge_land --map=M --land=DIR --stage=S --out=FILE [--store=P]
 
-A river's bank, the land and the sea at a cell are read from the land folder's side_banks.json and land_cells.bin
-(bake/edge_land/answers.py) every run; a rock face is the layout's on that land, asked of Godot (bake/steps/edge_land.gd) only when the face questions or the land moved
+A river's bank, the land and the sea at a cell are read from the store's `side_bank` and `land_cells` pieces of stage S
+(bake/edge_land/answers.py) every run (the land folder gives the box and Godot's land); a rock face is the layout's on that land, asked of Godot (bake/steps/edge_land.gd) only when the face questions or the land moved
 (faces_key(); piece ASKED/"faces"). The answers are pieces of kind `land_answer` (question -> answer): the change log names the
 questions whose answer moved, and the records they pick are the only ones that change (pick()).
 """
@@ -16,18 +16,19 @@ import os
 import subprocess
 import sys
 
-from bake import edge_pieces
+from bake import edge_pieces, land_cells_step, side_banks
 from bake.common import PROJECT
 from bake.edge_land import answers as land_answers
 from bake.edges import land_ask
 from bake.land_cells import NoLand
 from bake.side_banks import NoBanks
+from bake.world_io import as_folder
 
 NAME = "edge_land"
 ANSWER = "land_answer"
 ASKED = "land_asked"
 FACES = "faces"
-INPUTS = edge_pieces.KINDS
+INPUTS = edge_pieces.KINDS + (land_cells_step.KIND, side_banks.KIND)
 PRODUCER = "bake/steps/edge_land.gd"
 NO_LAND = {"bank": "", "land": False, "sea": False}
 
@@ -149,8 +150,8 @@ def faces_key(code, map_path, land, questions):
     return manifest.key({"code": code, "inputs": manifest.input_sums({"map": map_path}), "land": land_sums(land), "questions": questions})
 
 
-def run_step(store, map_path, land, out, scratch=None, say=print, ask=None):
-    """One run: the edge step's table from its pieces; the bank, land and sea answers read from the land folder; the face answers read
+def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=None):
+    """One run: the edge step's table from its pieces; the bank, land and sea answers read from the `side_bank` and `land_cells` pieces of `stage`; the face answers read
     back when faces_key() is the kept one and every face question is held, else asked of Godot by `ask` (faces_of()); the answers and
     the key put as pieces with the cursor in one transaction, the answered table written to `out`. Returns its counts."""
     from bake import keys as keys_mod, paths, room_reading
@@ -164,7 +165,13 @@ def run_step(store, map_path, land, out, scratch=None, say=print, ask=None):
     table = json.loads(edge_pieces.join(pieces, keys))
     questions = sorted({q for entry in table["land_if"].values() for q in entry["questions"]})
     faces = [q for q in questions if land_answers.kind_of(q) == land_ask.FACE]
-    answers = land_answers.of_land([q for q in questions if land_answers.kind_of(q) != land_ask.FACE], land)
+    asked_of_land = [q for q in questions if land_answers.kind_of(q) != land_ask.FACE]
+    if asked_of_land:
+        box = as_folder(land).meta["box"]
+        answers = land_answers.of_land(asked_of_land, box, land_cells_step.read_tiles(stage, d.all_bytes(land_cells_step.KIND)),
+                                       side_banks.read_rows(stage, d.all_bytes(side_banks.KIND)))
+    else:
+        answers = {}
     held = d.all_bytes(ANSWER)
     key = canon(faces_key(d.code, map_path, land, faces))
     read_back = d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
@@ -208,13 +215,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="The edge table answered by this bake's stage-1 land (FEAT.517).")
     parser.add_argument("--map", required=True)
     parser.add_argument("--land", required=True, help="stage 1's land folder (world.json, surface.json, the rasters)")
+    parser.add_argument("--stage", required=True, help="the stage of the land's pieces: land (stage 1's), world (the shipped land's)")
     parser.add_argument("--out", required=True)
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
     from bake.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        run_step(store, a.map, a.land, a.out)
+        run_step(store, a.map, a.land, a.out, a.stage)
     except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand, NoBanks) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)

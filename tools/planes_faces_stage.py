@@ -855,8 +855,9 @@ def contract(pf, world, keep=None, say=print, map_path=None):
         digest = hashlib.sha256(data).hexdigest()       # the file as stored (verify.verify_fine() reads it so)
         spec["sha256"], spec["bytes"] = digest, len(data)
     write_sea_mask(world, meta["classes"])
-    meta["land_cells"] = land_cells_step.run(world, tile_keep.stage_of(keep), say=say)
-    side_banks.run(world, map_path, tile_keep.stage_of(keep), say=say)
+    stage = tile_keep.stage_name(keep)
+    meta["land_cells"] = land_cells_step.run(world, stage, say=say)
+    side_banks.run(world, map_path, stage, say=say)
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)
     return {"plates_refloored": refloored, "stepped_refloored": stepped, "plates_of_water": watered,
             "water_rooms_bed_over_their_water": sorted(dry_over, key=lambda row: -row[1])}
