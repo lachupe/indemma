@@ -33,7 +33,7 @@ def begin():
         reads.stop(reading)
         scratch = os.path.abspath(paths.scratch(create=False))
         fingerprint = [row for row in reading.fingerprint(names) if not (os.path.isabs(row[1]) and (row[1] + os.sep).startswith(scratch + os.sep))]
-        code = {} if run.unseen else run.code()
+        code = run.code()
         run.__exit__(None, None, None)
         recording.__exit__(None, None, None)
         kinds = sorted(collector.read | collector.written)
@@ -44,7 +44,7 @@ def begin():
                 seqs = handle.reader().seqs(kinds)
             finally:
                 handle.close()
-        record = {"reads": fingerprint, "code": code, "unseen": list(run.unseen), "kinds": seqs,
+        record = {"reads": fingerprint, "code": code, "kinds": seqs,
                   "rewritten": sorted({row[1] for row in fingerprint if row[2] == reads.REWRITTEN})}
         with open(path + ".part", "w") as handle:
             json.dump(record, handle, sort_keys=True)

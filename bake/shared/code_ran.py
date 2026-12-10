@@ -4,12 +4,14 @@
         ...
         code_ran.code()                     {file name: sum}: this process's files since the step began, its forked workers' too
 
-A record is the files whose function started while it ran (sys.monitoring PY_START, each code object once per restart). A module's or a
+A record is the files whose function started or resumed while it ran (sys.monitoring PY_START and PY_RESUME, each code location once per
+restart), and the files of the functions on the stack when it began. A module's or a
 class's body is import time, not running, and is skipped: the values it made are the import rule's job (close(): a module whose value
 a recorded file reads counts too, closed in the process that ran the code). A forked worker inherits the monitoring: the files it
 starts reach every record running at the fork (the step's spool, one write each). Records nest: a file joins every record running, except that a step record is a boundary for the step records outside it (a step's set holds only the code that made its own pieces).
 native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the files its fill ran and hands them to
-the running record on a hit. A result read back from a cache hands its recorded code (saw()) or says it cannot (unseen())."""
+the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the one it had when it joined the
+record: a file edited while the record ran is held as CHANGED, which no later sum equals."""
 from __future__ import annotations
 
 import ast
@@ -26,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
 ROOTS = (os.path.join(PROJECT, "tools"), PROJECT)
 OPTIMIZED = inspect.CO_OPTIMIZED
+CHANGED = "changed while it ran"
 
 
 def roots(root):
@@ -70,25 +73,41 @@ def receivers():
     return out
 
 
+def _stamp(path):
+    try:
+        stat = os.stat(path)
+    except OSError:
+        return None
+    return stat.st_mtime_ns, stat.st_size
+
+
+def _under(run, path):
+    if path.startswith(run.under):
+        return path
+    if os.path.isabs(path):
+        return None
+    resolved = os.path.realpath(path)
+    return resolved if resolved.startswith(run.under) else None
+
+
+def _held(run, use, pid):
+    if use not in run.files:
+        run.files.add(use)
+        run.stamps.setdefault(use, _stamp(use))
+        if run.spool is not None and pid != run.owner:
+            _spool(run.spool, use)
+
+
 def _started(code, offset):
     monitoring = sys.monitoring
     path = code.co_filename
     if not code.co_flags & OPTIMIZED or path.startswith("<"):
         return monitoring.DISABLE
     pid = os.getpid()
-    resolved = None
     for run in receivers():
-        if not path.startswith(run.under):
-            if os.path.isabs(path):
-                continue
-            resolved = resolved or os.path.realpath(path)
-            if not resolved.startswith(run.under):
-                continue
-        use = path if resolved is None else resolved
-        if use not in run.files:
-            run.files.add(use)
-            if run.spool is not None and pid != run.owner:
-                _spool(run.spool, use)
+        use = _under(run, path)
+        if use is not None:
+            _held(run, use, pid)
     return monitoring.DISABLE
 
 
@@ -99,12 +118,13 @@ def _use_tool():
             if monitoring.get_tool(tool) is None:
                 monitoring.use_tool_id(tool, "mume code ran")
                 monitoring.register_callback(tool, monitoring.events.PY_START, _started)
+                monitoring.register_callback(tool, monitoring.events.PY_RESUME, _started)
                 _TOOL.append(tool)
                 break
         else:
             raise RuntimeError("code ran: no free sys.monitoring tool id")
     monitoring.restart_events()
-    monitoring.set_events(_TOOL[0], monitoring.events.PY_START)
+    monitoring.set_events(_TOOL[0], monitoring.events.PY_START | monitoring.events.PY_RESUME)
 
 
 def _release_tool():
@@ -112,13 +132,14 @@ def _release_tool():
         monitoring = sys.monitoring
         monitoring.set_events(_TOOL[0], 0)
         monitoring.register_callback(_TOOL[0], monitoring.events.PY_START, None)
+        monitoring.register_callback(_TOOL[0], monitoring.events.PY_RESUME, None)
         monitoring.free_tool_id(_TOOL[0])
         _TOOL.clear()
 
 
 class Run:
     """One record: `files` (absolute paths) the code of this process ran since it began (in a forked worker: its parent's at the fork too),
-    `unseen` what happened that no record sees."""
+    `stamps` each file's (mtime, size) when it joined."""
 
     def __init__(self, name, root=ROOTS, spooled=True, boundary=False):
         self.name = name
@@ -127,7 +148,7 @@ class Run:
         self.under = tuple(base + os.sep for base in self.root)
         self.files = set()
         self.handed = set()
-        self.unseen = []
+        self.stamps = {}
         self.spooled = spooled
         self.spool = None
         self.owner = os.getpid()
@@ -141,12 +162,25 @@ class Run:
             os.close(handle)
         _STACK.append(self)
         _use_tool()
+        self._take_stack(sys._getframe(1))
         return self
+
+    def _take_stack(self, frame):
+        pid = os.getpid()
+        while frame is not None:
+            code = frame.f_code
+            if code.co_flags & OPTIMIZED and not code.co_filename.startswith("<"):
+                use = _under(self, code.co_filename)
+                if use is not None:
+                    _held(self, use, pid)
+            frame = frame.f_back
 
     def __exit__(self, *exc):
         if self in _STACK:
             _STACK.remove(self)
-        if not _STACK:
+        if _STACK:
+            sys.monitoring.restart_events()
+        else:
             _release_tool()
         if self.spool is not None:
             self._join_spool()
@@ -161,7 +195,10 @@ class Run:
                 data = b"".join(iter(lambda: os.read(handle, 1 << 20), b""))
             finally:
                 os.close(handle)
-            self.files.update(line for line in data.decode().splitlines() if line)
+            for line in data.decode().splitlines():
+                if line and line not in self.files:
+                    self.files.add(line)
+                    self.stamps.setdefault(line, _stamp(line))
 
     def hand_up(self):
         if os.getpid() == self.owner:
@@ -169,6 +206,8 @@ class Run:
         if self.closing is not None and self.closing[0] == len(self.files):
             return self.closing[1]
         closed = close(self.files, self.root)
+        for path in closed:
+            self.stamps.setdefault(path, _stamp(path))
         if os.getpid() != self.owner:
             for run in receivers():
                 if run.spool is not None and run.owner != os.getpid():
@@ -181,7 +220,11 @@ class Run:
     def code(self):
         closed = self.hand_up()
         if self.summed is None or self.summed[0] != len(closed):
-            self.summed = (len(closed), sums(closed, self.root))
+            held = sums(closed, self.root)
+            for path in closed:
+                if self.stamps.get(path) != _stamp(path):
+                    held[name_of(path, self.root)] = CHANGED
+            self.summed = (len(closed), held)
         return dict(self.summed[1])
 
 
@@ -214,11 +257,6 @@ def settle():
         run.hand_up()
 
 
-def unseen_now():
-    """Whether a record running has been told of code it cannot see (unseen())."""
-    return any(run.unseen for run in receivers())
-
-
 def files_now():
     """The code files the innermost record has seen so far (in a forked worker: its parent's at the fork and its own since), sorted;
     None when none runs."""
@@ -234,11 +272,10 @@ def saw(files, once=False):
             if files in run.handed:
                 continue
             run.handed.add(files)
-        under = [f for f in files if f.startswith(run.under)]
-        run.files.update(under)
-        if run.spool is not None and os.getpid() != run.owner:
-            for path in under:
-                _spool(run.spool, path)
+        pid = os.getpid()
+        for path in files:
+            if path.startswith(run.under):
+                _held(run, path, pid)
 
 
 def saw_set(recorded, root=ROOTS):
@@ -263,13 +300,6 @@ def changed_files(recorded, root=ROOTS):
         if held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held:
             out.append(name)
     return sorted(out)
-
-
-def unseen(what):
-    """A result was shaped by code no record sees (said after "a pass"): every record running is not kept."""
-    for run in receivers():
-        if what not in run.unseen:
-            run.unseen.append(what)
 
 
 def kernel(path):
@@ -364,11 +394,8 @@ class Kept:
     def settle(self, tx, run):
         """Keep the code set after `run` (the step's record, ended): the found set joined with what ran when it was current, else what ran. Returns
         the state to store (the step row's code)."""
-        if run.unseen:
-            kept = {}
-        else:
-            ran = run.code()
-            kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
+        ran = run.code()
+        kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
         key = keep(tx, self.step, kept) if kept else ""
         if self.key and self.key != key:
             drop(tx, self.step, self.key)

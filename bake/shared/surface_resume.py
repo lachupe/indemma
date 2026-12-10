@@ -17,6 +17,7 @@ logs which parts changed (BAKE.4). The stamp's key holds of `solved` only what f
 state hands back what fine_stamp() adds to `solved`, merged in one place for a hit and a miss."""
 from __future__ import annotations
 
+import contextlib
 import glob
 import hashlib
 import io
@@ -195,6 +196,22 @@ def sweep_parts(folder):
                 pass
 
 
+@contextlib.contextmanager
+def making(label):
+    """The one record of a kept state's making: (its data reads, its code record). The code record is a span, so the code of every step record
+    run inside it joins it: the state is keyed by its inputs, never by what the inner steps made, so all of their code made it."""
+    from bake.shared import code_ran, reads
+    with reads.recording() as made, code_ran.span(label) as record:
+        yield made, record
+
+
+def _write(path, data):
+    partial = "%s.%d.part" % (path, os.getpid())
+    with open(partial, "wb") as handle:
+        handle.write(data)
+    os.replace(partial, path)
+
+
 def save(folder, key, state, parts=None, keep=None, reads=None, code=None):
     """`state` kept under `key` (written whole, then renamed), with its `parts` (key_parts()) beside it when given, the reads of its
     making (`reads`: bake/shared/reads.py data_fingerprint()) and the code it ran (`code`: a code_ran record's code(): {file name: sum}),
@@ -202,26 +219,19 @@ def save(folder, key, state, parts=None, keep=None, reads=None, code=None):
     ones of dead processes removed."""
     os.makedirs(folder, exist_ok=True)
     sweep_parts(folder)
-    if parts is not None:
-        with open(os.path.join(folder, key + ".parts.json"), "w") as handle:
-            json.dump(parts, handle, indent=0, sort_keys=True)
     made_code = os.path.join(folder, key + ".code.json")
-    if code:
-        with open(made_code, "w") as handle:
-            json.dump(code, handle, sort_keys=True)
-    elif os.path.exists(made_code):
-        os.remove(made_code)
     made_reads = os.path.join(folder, key + ".reads.json")
-    if reads is not None:
-        with open(made_reads, "w") as handle:
-            json.dump(reads, handle)
-    elif os.path.exists(made_reads):
-        os.remove(made_reads)
+    for old in (made_code, made_reads):
+        if os.path.exists(old):
+            os.remove(old)
+    if parts is not None:
+        _write(os.path.join(folder, key + ".parts.json"), json.dumps(parts, indent=0, sort_keys=True).encode())
     path = os.path.join(folder, key + ".pkl")
-    partial = "%s.%d.part" % (path, os.getpid())
-    with open(partial, "wb") as handle:
-        pickle.dump(state, handle, protocol=pickle.HIGHEST_PROTOCOL)
-    os.replace(partial, path)
+    _write(path, pickle.dumps(state, protocol=pickle.HIGHEST_PROTOCOL))
+    if reads is not None:
+        _write(made_reads, json.dumps(reads).encode())
+    if code:
+        _write(made_code, json.dumps(code, sort_keys=True).encode())
     for old in sorted(glob.glob(os.path.join(folder, "*.pkl")), key=os.path.getmtime, reverse=True)[KEEP if keep is None else keep:]:
         for name in (old, old[:-len(".pkl")] + ".parts.json", old[:-len(".pkl")] + ".reads.json", old[:-len(".pkl")] + ".code.json"):
             try:

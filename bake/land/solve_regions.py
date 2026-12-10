@@ -183,7 +183,7 @@ class Regions:
             kind = kind_of(self.step)
             with self.store.tx() as tx:
                 name = None
-                if self.solving and not self.run.unseen:
+                if self.solving:
                     name = code_ran.keep(tx, self.step, self.run.code())
                     self.used.add(name)
                 for block in self.solving:

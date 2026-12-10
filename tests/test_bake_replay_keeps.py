@@ -100,6 +100,37 @@ class KeyHoldsEveryInput(unittest.TestCase):
             handle.write("def make():\n    return 22\n")
         self.assertIsNone(surface_resume.load(self.folder, key, parts))
 
+    def test_a_state_whose_inner_steps_file_is_edited_is_made_again(self):
+        folder = tempfile.mkdtemp(prefix="made_by_", dir=os.path.join(ROOT, "tests"))
+        self.addCleanup(shutil.rmtree, folder)
+        module = os.path.join(folder, "inner_made_%d.py" % os.getpid())
+        with open(module, "w") as handle:
+            handle.write("def make():\n    return 1\n")
+        sys.path.insert(0, folder)
+        self.addCleanup(sys.path.remove, folder)
+        inner = __import__(os.path.basename(module)[:-3])
+        self.addCleanup(sys.modules.pop, inner.__name__, None)
+        parts = surface_resume.key_parts("surface state", {"a": 1})
+        key = surface_resume.key_of_parts(parts)
+        with surface_resume.making("surface state") as (made, record):
+            with code_ran.step("inner"):
+                inner.make()
+        surface_resume.save(self.folder, key, {"state": 1}, parts, reads=reads.data_fingerprint(made), code=record.code())
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        with open(module, "w") as handle:
+            handle.write("def make():\n    return 22\n")
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
+    def test_a_save_that_dies_before_its_state_is_written_leaves_nothing_to_read_back(self):
+        parts = surface_resume.key_parts("fine stamp", {"a": 1})
+        key = surface_resume.key_of_parts(parts)
+        code = code_ran.sums([os.path.abspath(__file__)])
+        surface_resume.save(self.folder, key, {"state": 1}, parts, code=code)
+        with mock.patch.object(surface_resume.pickle, "dumps", side_effect=OSError("killed")):
+            with self.assertRaises(OSError):
+                surface_resume.save(self.folder, key, {"state": 2}, parts, code=code)
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
     def test_a_state_without_a_code_set_is_not_read_back(self):
         parts = surface_resume.key_parts("fine stamp", {"a": 1})
         key = surface_resume.key_of_parts(parts)

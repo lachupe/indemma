@@ -149,15 +149,17 @@ def _fetch(level, key, folder, build):
     if blob is None:
         with code_ran.span("arda " + level) as ran:
             blob, source = pickle.dumps(build(), protocol=pickle.HIGHEST_PROTOCOL), "made"
-        code = None if ran.unseen else ran.code()
+        code = ran.code()
         if path and code:
             try:
-                partial = "%s.%d.part" % (path, os.getpid())
-                with open(partial, "wb") as handle:
-                    handle.write(blob)
-                with open(path[:-len(".pkl")] + ".code.json", "w") as handle:
-                    json.dump(code, handle, sort_keys=True)
-                os.replace(partial, path)
+                listed = path[:-len(".pkl")] + ".code.json"
+                if os.path.exists(listed):
+                    os.remove(listed)
+                for target, data in ((path, blob), (listed, json.dumps(code, sort_keys=True).encode())):
+                    partial = "%s.%d.part" % (target, os.getpid())
+                    with open(partial, "wb") as handle:
+                        handle.write(data)
+                    os.replace(partial, target)
                 prune(folder, level)
             except OSError as error:
                 log("  ! the Arda cache was not written: %s" % error)

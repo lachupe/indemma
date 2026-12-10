@@ -22,7 +22,6 @@ from bake import recipe, release_resume
 from bake.shared import code_ran, manifest, paths, reads, step_keep, step_record, store
 
 KEY = "run"
-BOOKKEEPING = (".run", ".code")
 MARKER = ".store/kept-%s"
 CODE_FILES = (".py", ".sh", ".gd")
 SUFFIX = ".run"
@@ -84,8 +83,8 @@ def current(row, now, code, work, reader):
         return False, "a file it was handed changed: %s" % ", ".join(differs(old["handed"], now["handed"])[:4])
     record = row.get("record")
     if code.entry:
-        if not record or record["unseen"] or not record["code"]:
-            return False, "its run cannot be recorded (%s)" % (", ".join(record["unseen"]) if record else "no record written")
+        if not record or not record["code"]:
+            return False, "its run wrote no record"
         if record["rewritten"]:
             return False, "it reads what it rewrites: %s" % ", ".join(record["rewritten"][:3])
         if not code_ran.unchanged(record["code"]):
@@ -155,7 +154,7 @@ def run(tag, work, log, command):
     changed, removed = step_keep.changes(before, step_keep.snapshot(work))
     key = code_ran.set_key({"now": now, "record": record})
     row = {"key": key, "now": now, "record": record}
-    keepable = not code.entry or (record is not None and not record["unseen"] and not record["rewritten"] and bool(record["code"]))
+    keepable = not code.entry or (record is not None and not record["rewritten"] and bool(record["code"]))
     if keepable:
         kept = step_keep.keep(step_name(tag), key, work, changed, removed, _log(log))
         if "refused" in kept:

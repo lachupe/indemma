@@ -88,7 +88,6 @@ class Fixture(unittest.TestCase):
 class Record(Fixture):
     def test_the_files_run_and_the_values_read(self):
         record = self.record()
-        self.assertEqual(record.unseen, [])
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py"])
         code = [os.path.relpath(p, self.root) for p in story_cache.code_of(record.files, self.root)]
         mine = sorted(os.path.basename(p) for p in code if p.startswith(self.pkg))
@@ -109,7 +108,6 @@ class Record(Fixture):
                 finally:
                     os._exit(0)
             os.waitpid(child, 0)
-        self.assertEqual(record.unseen, [])
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py", "surface.py"])
 
     def test_code_a_read_back_result_ran_joins_the_record(self):
@@ -282,13 +280,6 @@ class Passes(Fixture):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 2))
             self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 0))
-
-    def test_a_pass_whose_code_the_record_did_not_see_keeps_nothing(self):
-        with tempfile.TemporaryDirectory() as folder:
-            for _ in range(2):
-                self.assertEqual(self.run_with(folder, in_pass=lambda: code_ran.unseen("read a kept result back"))[1:3], (0, 2))
-            self.assertEqual(self.run_with(folder)[1:3], (0, 2))
-            self.assertEqual(self.run_with(folder)[1:3], (0, 0))
 
 
 if __name__ == "__main__":

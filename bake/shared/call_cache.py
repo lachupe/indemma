@@ -125,9 +125,6 @@ def kept(label, args, named, outputs, call, roots=None):
     if (read | handed) & written:
         log("  %s: not kept (the call rewrites a file it reads)" % label)
         return value
-    if ran.unseen:
-        log("  %s: not kept (%s: code the record does not see)" % (label, " and ".join(ran.unseen)))
-        return value
     files = sorted(before.items()) + sorted((name_of(p), file_sha(p)) for p in read)
     data = []
     for out in outputs:
@@ -155,7 +152,7 @@ def recorded(call):
     with _Record() as record:
         value = call()
     code_ran.settle()
-    return value, sorted((p, file_sha(p)) for p in record.paths if os.path.isfile(p)), None if code_ran.unseen_now() else code_ran.code()
+    return value, sorted((p, file_sha(p)) for p in record.paths if os.path.isfile(p)), code_ran.code()
 
 
 class TaskStore:

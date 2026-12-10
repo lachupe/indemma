@@ -190,7 +190,6 @@ class PassesKeepTheirOwnWindows(unittest.TestCase):
             with code_ran.step("story") as record:
                 regions, _ = self.run_pass(name)
             self.assertEqual(regions.solving, [], name)
-            self.assertEqual(record.unseen, [], name)
             self.assertTrue([f for f in record.files if f.endswith("test_solve_regions.py")], name)
 
     def test_a_window_whose_code_set_changed_is_solved_again(self):

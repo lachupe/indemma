@@ -462,7 +462,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
 
 
 def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
-    with code_ran.step("surface tiles"):
+    with code_ran.span("surface tiles"):
         return _solve_all(C, inputs, mode, workers, say, tiles, pieces)
 
 
@@ -677,12 +677,11 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     state = surface_resume.load(resume, key, parts, say) if resume else None
     read_back = state is not None
     if state is None:
-        with reads.recording() as made, code_ran.step("surface state") as record:
+        with surface_resume.making("surface state") as (made, record):
             state = before_notch(inputs, mode, workers, say, tiles, cache, keep)
         if resume:
             t = time.time()
-            surface_resume.save(resume, key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made),
-                                code=None if record.unseen else record.code())
+            surface_resume.save(resume, key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made), code=record.code())
             say("  surface: the state before the notch kept for stage 2 (%s, %.1fs)" % (key[:12], time.time() - t))
     else:
         C.install(state.pop("C"))

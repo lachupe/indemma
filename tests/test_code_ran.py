@@ -224,13 +224,42 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertEqual(sorted(held), ["kernel.c"])
 
-    def test_a_result_read_back_hands_its_files_and_unseen_stops_the_record(self):
+    def test_a_result_read_back_hands_its_files(self):
         with self.step() as record:
             code_ran.saw([self.path("surface")])
-            code_ran.unseen("read a result back")
         self.assertEqual(self.names(record), ["surface.py"])
-        self.assertEqual(record.unseen, ["read a result back"])
         self.assertIsNone(code_ran.files_now())
+
+    def test_the_outer_step_sees_code_an_inner_step_ran_first(self):
+        surface = __import__(self.pkg + ".surface", fromlist=["solve"])
+        with self.step() as outer:
+            with self.step() as inner:
+                surface.solve(1)
+            surface.solve(2)
+        self.assertEqual(self.names(inner), ["surface.py"])
+        self.assertEqual(self.names(outer), ["surface.py"])
+
+    def test_the_functions_on_the_stack_when_a_record_begins_are_held(self):
+        write(self.path("inline"), """\
+            from bake.shared import code_ran
+
+
+            def inline(root):
+                with code_ran.step("inline", root) as run:
+                    x = 1
+                return run
+            """)
+        inline = __import__(self.pkg + ".inline", fromlist=["inline"])
+        self.assertEqual(self.names(inline.inline(self.root)), ["inline.py"])
+
+    def test_a_generator_begun_before_the_record_and_resumed_inside_it_is_held(self):
+        write(self.path("gen"), "def numbers():\n    yield 1\n    yield 2\n")
+        gen = __import__(self.pkg + ".gen", fromlist=["numbers"])
+        numbers = gen.numbers()
+        next(numbers)
+        with self.step() as record:
+            next(numbers)
+        self.assertEqual(self.names(record), ["gen.py"])
 
 
 class Sums(Fixture):
@@ -254,6 +283,14 @@ class Sums(Fixture):
     def test_a_gone_file_counts_as_changed(self):
         held = self.held()
         os.remove(self.path("steps"))
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_file_edited_while_the_record_runs_keeps_no_sum_of_the_new_text(self):
+        with self.step() as record:
+            self.story.run(1)
+            self.rewrite("steps", "return x + 1", "return x + 3")
+            held = code_ran.code()
+        self.assertTrue(record.files)
         self.assertFalse(code_ran.unchanged(held, self.root))
 
 

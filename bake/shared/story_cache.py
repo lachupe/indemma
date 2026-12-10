@@ -20,8 +20,7 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
 Beside the key, the entry keeps the data files the passes and the process before them read (bake/shared/reads.py data_fingerprint(): the
 process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
 its forked workers' reads included (bake/shared/reads.py Recording's spool). A pass's forked workers are recorded too (code_ran: their files through the record's spool), and a height window read back from the store
-(bake/land/solve_regions.py) hands the record the files its solve ran (code_ran.saw()). A record made while a pass ran code the record does not see is
-not kept (code_ran.unseen()): a window read back from a piece that holds no such list."""
+(bake/land/solve_regions.py) hands the record the files its solve ran (code_ran.saw()); a window read back from a piece that holds no such list is solved again."""
 from __future__ import annotations
 
 import glob
@@ -189,9 +188,7 @@ def run_passes(args, kept, made, main, arguments, log):
         same = shifts == found
         log("story cache check: the passes' shifts %s the kept ones (%s)" % ("are byte-identical to" if same else "DIFFER from", kept_key[:12]))
         return shifts_file, 0 if same else 1
-    if folder and record.unseen:
-        log("  story cache: a pass %s, whose code the record does not see: nothing kept" % " and ".join(record.unseen))
-    elif folder:
+    if folder:
         key, count = store(folder, base, record.files, shifts, made_reads=reads.data_fingerprint(passes_read))
         log("  story cache: the shifts kept (%s, %d code files run by the passes)" % (key[:12], count))
     return shifts_file, 0
