@@ -69,6 +69,7 @@ class BakeLineage(unittest.TestCase):
         package_status = self.root / "tools" / "godot_slot.sh"
         package_status.write_text("echo 'stub package prevents bake'\n")
         package_status.chmod(0o755)
+        (self.root / "bake" / "far_levels.py").write_text("")
         env = {key: value for key, value in os.environ.items()
                if not key.startswith("PF_") and key != "LANDING_QUEUE_HELD"}
         command = ["bash", "bake/release.sh", "--run", f"--map={self.map}"]
