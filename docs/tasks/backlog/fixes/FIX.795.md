@@ -263,6 +263,16 @@ row way.opening). A hidden way down shows its cover over the same outline until 
 goes at once and the lid is hung. Tests: tests/way_openings_smoke.gd (fast), tests/door_ways_down_smoke.gd (map). Needs the package
 bake to show.
 
+Slice "one height per pair" (2026-12-10, branch fix/795-way-records, Bug Fixes session; covers FIX.1047, FIX.725). Design, Fable as
+adviser (<storage>/tmp/hunt/fix795/ADVICE.md): a way's foot is its own room's drawn floor at its spot, its top is the far end's foot;
+one number per pair, written on both ends by one late pass of the bake (bake_ways.gd beside --seat=ground, release.sh step 8, final
+land, after the cave shell's set_shell()), merged by bake/way_records.py. The record carries `floor_rise` (foot over the room's floor
+plane, signed, every drawn end) and `reach` (foot to the far foot); WayShape.reach_of()/top_of() only read them, no defaults. Cross
+frames: the far foot through RectIndex.room_transform of both rooms, never floor_gap; independent frames or a gap outside 0.3..2 storeys
+take the storey, recorded `reach_by: "storey"`. Deleted: the game's sink (RoomWaysBuilder.sunk/way_floor/view_ground, WAY_SINK and its
+readers), the LEVEL_HEIGHT fallbacks (far_ways.gd, walker.gd), WayRules' own reach writers. Step 1 (probe of FIX.1047's reds through
+the transforms) first.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
