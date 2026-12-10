@@ -172,15 +172,6 @@ static func house_records(catalogue: MapCatalogue, overlay: MapOverlay) -> Array
 		out.append(record)
 	return out
 
-## The rooms of `models` (building_models()) whose model is their own interior (Settlements.house_inside(), ADR 0093: Durin's Tower 38004):
-## every side of theirs is the model's, inside too, so the side bake lays no kit wall to be seen from inside (bake/side_small.py model_rooms()).
-static func inside_models(catalogue: MapCatalogue, overlay: MapOverlay, models: Dictionary) -> Array[String]:
-	var out: Array[String] = []
-	for room: Variant in models:
-		if Settlements.house_inside(catalogue, overlay, [room]):
-			out.append(str(room))
-	return out
-
 ## `data` without the fields EdgeWay.from_dict() fills by default (empty, false, "none") and the evidence: the file stays small.
 static func compact(data: Dictionary) -> Dictionary:
 	var kept: Dictionary = {}

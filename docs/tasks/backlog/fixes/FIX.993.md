@@ -44,3 +44,13 @@ Blockers / unverified: whether the time is the HUD's own or a slow frame charged
 ### 2026-12-08: handed back (arch worker winds down)
 
 Filed only, nothing worked on. Unowned; next action as its Goal says, measured on a tour's RAN line.
+
+### 2026-12-10: new figures (room-ladder design, ADR 0313)
+
+The PERF.43-after tour (gpu, laptop preset, 2026-12-10) still puts them first on its RAN line: hud.action_buttons 13.0 s and
+hud.target_bar 7.5 s over the whole tour, ahead of room.build 7.2 s. In the long-frame log they average 3.3 and 2.0 ms in every
+long frame (about 5 ms of HUD per frame, more than room.props' 4.5). From the code: `ActionButtons.process_frame_work` checks
+`character()` and recomputes its visibility every frame; `TargetBar.process_frame_work` runs `refresh()` and `fold_to_fit()`
+every frame (a deliberate poll: MUME renumbers targets). Fix direction: work only on change (signals from RoomChars, the
+action model and the character), with fold_to_fit only when the text or size changed. Not filed again: this ticket stays
+the one for it. It is independent of PERF.88/89/90.

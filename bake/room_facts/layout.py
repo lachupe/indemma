@@ -162,6 +162,9 @@ class Layout:
     def house_key(self, rid):
         return str(self.of(rid).get("house_key", ""))
 
+    def keeps_inside(self, rid):
+        return bool(self.of(rid).get("keeps_inside", False))
+
     def house_facing(self, rid):
         return self.of(rid).get("house_front") or {}
 

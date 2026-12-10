@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from bake import edge_pieces, edges
-from bake.edges import accents, checks, exits, frames, houses, portals, records, runs, way_sides
+from bake.edges import accents, checks, exits, frames, houses, kit_face, portals, records, runs, way_sides
 from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import STREET
 from bake.room_facts.layout import SPACE, WORLD
@@ -36,6 +36,7 @@ ASKED = {
     "mountain_hills": lambda step, rid: accents.mountain_hills_of(step, rid),
     "region_around": lambda step, rid: p.region_around(step, [rid]),
     "palisaded": lambda step, rid: door_models.palisaded_round(step, rid),
+    kit_face.UNDER_MODEL: houses.under_model,
     portals.ENTERED: lambda step, rid, at: portals.Portals(step).of_entered(rid, int(at)),
 }
 
@@ -320,7 +321,7 @@ def sums(step, held, pieces, kit_table):
            (edge_pieces.TABLE, "unplaced"): exits.unplaced_joined({rid: found["unplaced"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "houses"): stood,
            (edge_pieces.TABLE, "models_inside"): houses.models_inside(parts, standing),
-           (edge_pieces.TABLE, "meta"): {"schema": edges.SCHEMA, "rooms": len(c.rooms), "sides_schema": way_sides.SCHEMA}}
+           (edge_pieces.TABLE, "meta"): {"schema": edge_pieces.SCHEMA, "rooms": len(c.rooms), "sides_schema": way_sides.SCHEMA}}
     for room, model in standing.items():
         out[("model", c.keys[room])] = model
     return out
