@@ -46,6 +46,7 @@
 #   SCREEN        ask|ok: may an agent open a window, browser or viewer on the user's screen? Default ask (ask first and wait
 #                 for the answer); ok on a machine whose screen the user gave to the agents.
 #   CAPTURES      ask|ok: may an agent take off-screen pictures (xvfb, a GPU run) unasked? Default ask (only when requested).
+#   FAR_TILES     on|off: may the bake's far step draw far tiles here (a capture-class GPU, bake/far_levels.py)? Default off.
 #   ROLE          integrator|worker: whether sessions on this machine land and push main (tools/land.sh). Default worker.
 #   TEST_HOST     the machine the tests, imports, captures and bakes run on, when it is not this one (an ssh name); empty
 #                 = this one is the test machine (tools/finds.py, tools/channel.sh, tools/live_play_cmd.sh read it so). The
@@ -77,7 +78,7 @@ export NICE SCRATCH TMPDIR="$SCRATCH" MACHINE_CONF
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   if [[ "${1:-}" == --show ]]; then
     echo "machine settings (file: ${MACHINE_CONF:-none}$([[ -f "$MACHINE_CONF" ]] || echo ", not there"))"
-    for machine_key in GODOT_SLOTS GODOT_SLOT_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST; do
+    for machine_key in GODOT_SLOTS GODOT_SLOT_GB GODOT_SLOT_LOAD GODOT_SLOT_PACKAGE_RESERVE PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB VERIFY_TIMEOUT STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES FAR_TILES ROLE TEST_HOST; do
       machine_resolve "$machine_key"
       shown="$machine_value"
       case "$machine_key" in

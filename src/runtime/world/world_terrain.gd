@@ -1266,7 +1266,7 @@ var _land_lit: bool = false
 func open_far_levels() -> void:
 	if far_levels != null:
 		far_levels.release()
-	far_levels = FarLevelsWindow.open(str(surface.get("bake_dir")), (surface.get("surface_info") as Dictionary).get("far_levels"))
+	far_levels = FarLevelsWindow.open(str(surface.get("bake_dir")))
 	_far_bound = ""
 	if far_levels == null:
 		for each: ShaderMaterial in materials:

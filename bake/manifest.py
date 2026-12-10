@@ -194,6 +194,22 @@ class StepCode(NamedTuple):
 
 
 _SIDES = StepCode(("bake.side_pieces",))
+FAR_HARNESS = "bake/steps/far_tiles.gd"
+FAR_PRODUCER = "src/runtime/world/shaders/world_terrain_bake.gdshader"
+_INCLUDE = re.compile(r'^\s*#include\s+"res://([^"]+)"', re.M)
+
+
+def shader_reach(path, project=PROJECT):
+    found, todo = [path], [path]
+    while todo:
+        with open(os.path.join(project, todo.pop()), encoding="utf-8") as handle:
+            for rel in _INCLUDE.findall(handle.read()):
+                if rel not in found:
+                    found.append(rel)
+                    todo.append(rel)
+    return tuple(sorted(found))
+
+
 STEP_CODE = {
     "facts": StepCode(CODE["facts"], CODE_STOP["facts"], data=("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json")),
     "people": StepCode(CODE["people"], CODE_STOP["people"]),
@@ -210,6 +226,8 @@ STEP_CODE = {
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint_stage",)),
     "cover_field": StepCode(("bake.cover_field",)),
+    "far_levels": StepCode(("bake.far_levels",), STOP + ("bake.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
+    "far_packed": StepCode(("bake.far_packed",)),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
     "surface": StepCode(CODE["world"], CODE_STOP["world"]),
     "mountain": StepCode(("bake.mountain",)),
@@ -332,6 +350,10 @@ OUTPUTS = {
     "cover.bin": ("world", True),               # the land cover map (bake/cover_stage.py, FEAT.290): the land shader's ground kinds a cell
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
     "ground_field.bin": ("world", True),
+    "far_levels.0.bin": ("world", True),
+    "far_levels.1.bin": ("world", True),
+    "far_levels.2.bin": ("world", True),
+    "far_levels.3.bin": ("world", True),
     "found_land.json": ("world", True),         # the placement answers on this bake's land (BAKE.16 step 1): written after the bake by the
                                                 # found tool's `land` verb (release.sh), then the manifest again; read by MapOverlay.found_land
     "layout.var": ("world", True),

@@ -9,10 +9,10 @@ var rings: Array[TileRing] = []
 var texture: Texture2DArray
 var decode: bool = false
 
-static func open(folder: String, spec: Variant) -> FarLevelsWindow:
-	if not spec is Dictionary:
+static func open(folder: String) -> FarLevelsWindow:
+	if not FarLevelsFile.exists(folder):
 		return null
-	var read: FarLevelsFile = FarLevelsFile.open(folder, spec as Dictionary)
+	var read: FarLevelsFile = FarLevelsFile.open(folder)
 	if read == null:
 		return null
 	var shapes: Array[FarLevelsFile.Level] = read.levels()

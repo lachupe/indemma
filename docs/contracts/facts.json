@@ -8083,6 +8083,26 @@
    "drawn_check": "tests/quick_buttons_smoke.gd run() (the buttons as drawn on the HUD: over the cells, in order, on one line, the lowest left out of a narrow band)",
    "ticket": "FEAT.370",
    "state": "settled"
+  },
+  {
+   "id": "land.far_texels",
+   "sees": "the land past the near levels (2, 8 and 32 units a texel): colour, bump and water, cover, with marsh and mountain shares in the alpha, drawn once in the bake by the land producer (everything owned, no sight, fixed light) and shipped; the kept drawn tile is the canon (a tile is drawn again only when its inputs or the code move), its alpha shares copies of the classes and country for the far pixel, not a second source near the camera",
+   "stage": "3 bake GPU step",
+   "owner": "bake/far_levels.py:build",
+   "record": "the piece store's far_levels.tile (drawn RGBA8, terminal: only far_packed reads it), far_packed.tile (BC3 by bake/bc3.py), far_levels.drawn_by (the driver, read by no step); exported to far_levels.<n>.bin",
+   "readers": [
+    "src/shared/land/far_levels_file.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_far_levels.py",
+    "tests/test_far_levels_file.py",
+    "tests/far_levels_file_smoke.gd"
+   ],
+   "drawn_check": "tests/test_far_levels.py (a far tile's cover is the field at the far fade on its own texel middles; a warm run starts no drawing and an edit redraws only the tiles its window reaches; the packed tiles read back through the format)",
+   "ticket": "PERF.62 (ADR 0312)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
