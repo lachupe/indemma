@@ -74,3 +74,9 @@ Implemented: nothing yet
 Validation: none
 Next action: (a1) Opus makes the dependency map and folder plan, after the coordinator's pure warm bake of PERF.79
 Blockers / unverified: no bake-code landing before that warm bake; a2 waits for FEAT.586 2a+2b to land
+
+Review fixes (2026-12-10): the final pre-landing review's blockers F1-F5 and SHOULDs S1-S4, S6-S11 fixed on feat/perf91-folders, each with a
+test seen failing first; S5 filed as PERF.96. Every recorded release step now runs through `python3 -m bake.shared.step_record ENTRY` (its
+record begins before the entry's imports), Python children of a step add to its record, kept states record spans, a copied base piece brings
+its code, and the resume check asks the step records. Notes: `<storage>/bake-model/switch/perf91/REVIEW-FIXES.md`; the second release's
+acceptance line ("step TAG: kept or reason"): `<storage>/bake-model/switch/perf91/B4-STATE.md`.
