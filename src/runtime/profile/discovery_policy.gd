@@ -7,7 +7,9 @@ static func of(catalogue: MapCatalogue) -> DiscoveryPolicy:
 	if catalogue.discovery == null:
 		catalogue.discovery_lock.lock()
 		if catalogue.discovery == null:
-			catalogue.discovery = DiscoveryPolicy.new()
+			var made := DiscoveryPolicy.new()
+			made._map = weakref(catalogue)
+			catalogue.discovery = made
 		catalogue.discovery_lock.unlock()
 	return catalogue.discovery as DiscoveryPolicy
 
@@ -29,6 +31,7 @@ var portal_signs: bool = false
 var changes: Array[Array] = []
 var configured_at: int = 0
 var _exits: Dictionary = {}
+var _map: WeakRef = null
 
 var revision: int:
 	get:
@@ -66,8 +69,11 @@ func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
 				found[direction] = true
 			if record.has("used"):
 				walked[direction] = true
-		if not found.is_empty():
-			secrets[id] = found
+		for direction: String in found:
+			for face: Array in faces(map, id, direction):
+				var held: Dictionary = secrets.get(face[0], {})
+				held[face[1]] = true
+				secrets[face[0]] = held
 		if not walked.is_empty():
 			used_exits[id] = walked
 	changes.clear()
@@ -93,17 +99,38 @@ func visit(id: String) -> bool:
 		changes.append([map_revision, "visit", id])
 	return enabled
 
+static func faces(map: MapCatalogue, id: String, direction: String) -> Array[Array]:
+	var row: Dictionary = WayRecords.side_row(map, id, direction) if map != null else {}
+	var out: Array[Array] = []
+	var rows: Dictionary = TypedRead.dict(row, "faces")
+	for f: String in rows:
+		var face: Dictionary = TypedRead.dict_of(rows[f])
+		var room: String = str(face.get("room", ""))
+		var dir: String = str(face.get("dir", ""))
+		if not room.is_empty() and not dir.is_empty():
+			out.append([room, dir])
+	if not out.any(func(face: Array) -> bool: return face[0] == id and face[1] == direction):
+		out.append([id, direction])
+	return out
+
 func learn(id: String, direction: String) -> bool:
-	var found: Dictionary = secrets.get(id, {})
-	if found.has(direction):
+	var map: MapCatalogue = _map.get_ref() as MapCatalogue if _map != null else null
+	var learnt: Array[Array] = []
+	for face: Array in faces(map, id, direction):
+		var found: Dictionary = secrets.get(face[0], {})
+		if found.has(face[1]):
+			continue
+		found[face[1]] = true
+		secrets[face[0]] = found
+		learnt.append(face)
+	if learnt.is_empty():
 		return false
-	found[direction] = true
-	secrets[id] = found
 	_exits.clear()
-	secrets_changed.emit(id, direction)
-	if enabled:
-		map_revision += 1
-		changes.append([map_revision, "learn", id])
+	for face: Array in learnt:
+		secrets_changed.emit(face[0], face[1])
+		if enabled:
+			map_revision += 1
+			changes.append([map_revision, "learn", face[0]])
 	return enabled
 
 func use(id: String, direction: String) -> bool:
