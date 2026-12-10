@@ -863,3 +863,4 @@ closer_sight_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
 detail_curve_smoke fast
+heartbeat_smoke fast own
