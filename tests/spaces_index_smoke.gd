@@ -191,8 +191,11 @@ func walk(catalogue: MapCatalogue, window: MapWindow, steps: int, windows: Array
 					standing.append(space)
 			standing.sort()
 			var sorted_held: Array[StringName] = held.duplicate()
+			for space: StringName in walked_spaces(catalogue, window.active_frame, window.far_rooms):
+				if not catalogue.layout.miniature_space(space) and not sorted_held.has(space):
+					sorted_held.append(space)
 			sorted_held.sort()
-			check(standing == sorted_held, "At %s the window stands the spaces held: %s against %s" % [here, standing, sorted_held])
+			check(standing == sorted_held, "At %s the window stands the spaces held and those whose way in is in the far ring: %s against %s" % [here, standing, sorted_held])
 		at = Time.get_ticks_usec()
 		window.local_spaces.sync_spaces(holding)
 		sync_ms.append(ms_since(at))

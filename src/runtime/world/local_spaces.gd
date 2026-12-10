@@ -42,18 +42,6 @@ var spaces_ahead_built: int = 0
 var spaces_in_steps: int = 0
 var _spaces_sweep: bool = false
 
-## One LocalSpaceRoot for each space standing in the frame drawn -- or nested in one of its miniatures,
-## which stand in it too -- whose anchor room or any of whose rooms the window holds, and none for any other:
-## a portal's model, or what a miniature has besides its rooms, which are the window's own
-## (MapLayout.realise()): its lids, its rock, its ground and its closed masses (LocalSpaceRoot).
-##
-## With `defer` (a step, refresh()) a space coming into the window is left to the window's frames
-## (spaces_waiting, build_waiting_spaces()), but one the body is at -- the room its main way is entered from
-## (MapLayout.front_way()), or one of its rooms -- and
-## one built again for Discovery mode: its model cost 13-19 ms the first time for a cave under its rock or a
-## cave's or village's model (RockMass.make()), in the step's own frame. It comes in at the window's edge,
-## where its rooms too are built in the frames after the step, and the distant map keeps its tile until it
-## stands (MapHorizon.sync_spaces() hides the tiles of the spaces built only).
 func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void:
 	var layout: MapLayout = window.catalogue.layout
 	var wanted: Dictionary[StringName, bool] = {}
@@ -64,14 +52,8 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 		var miniature: bool = layout.miniature_space(space)
 		wanted[space] = true
 		var root: LocalSpaceRoot = space_roots.get(space)
-		# At rest: taken back as it is.
 		if root == null and resting_spaces.has(space):
 			root = wake_space(space)
-		# What a miniature's root builds follows which of its rooms are drawn and whether it and the spaces nested
-		# in it are (LocalSpaceRoot.configure(), follow()): the ground cut round its rooms, their lids, its rock and
-		# masses. With Discovery mode on that changes a room at a time, so the root is built again when it does --
-		# not only on a full refresh -- or a room seen then unseen left its hole and lid, and one entered later had
-		# none (FIX.12).
 		var signature: int = drawn_signature(space) if miniature and policy.enabled else 0
 		var rebuilt: bool = false
 		if root != null and root.drawn_signature != signature:
@@ -81,25 +63,25 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 			root = null
 			rebuilt = true
 		if root == null:
-			# Nor one whose room stands already -- taken back from rest (wake()), or of a frame shown again: it stood
-			# with that room before, and left waiting it stood a frame without its lids and ground
-			# (tests/spaces_index_smoke.gd).
 			if defer and not rebuilt and str(layout.front_way(space).get("room", "")) != window.current \
 					and not SpaceRead.within(layout, at_body, space) and not space_stands(space):
 				spaces_waiting.append(space)
 				continue
 			root = build_space(space, signature)
 			spaces_in_steps += int(defer)
-		# The storeys a miniature draws follow the body in it (LocalSpaceRoot.follow()): its lids stand over them.
 		root.follow(window.current)
-	# The models at portals' other ways in, by the rooms of the frame the window holds
-	# (MapLayout.place_side_doors()): keyed apart from the spaces, by the space, the room and the side.
+	_near_held = {}
+	for space: StringName in wanted:
+		_near_held[space] = true
+	for space: StringName in far_spaces():
+		if not wanted.has(space):
+			wanted[space] = true
+			want_far(space)
 	for id: String in holding:
 		var doors: Dictionary = layout.side_models_of(id)
 		if doors.is_empty() or layout.frame_of(id) != window.active_frame:
 			continue
 		for side: int in doors:
-			# Its way in is this room's side: known once the room is, unless the way is a secret not found.
 			if not window.catalogue.mapped(id) or policy.way_unknown(window.catalogue, id, BakedRooms.SIDES[side]):
 				continue
 			var key := StringName("%s|%s|%d" % [doors[side]["space"], id, side])
@@ -110,20 +92,10 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 				else:
 					build_side_door(key, id, side, window.active_frame, true)
 	for space: StringName in space_roots.keys():
-		if wanted.has(space):
-			continue
-		var old: LocalSpaceRoot = space_roots[space]
-		space_roots.erase(space)
-		# One whose room is at rest rests with it; any other goes.
-		if space_held_at_rest(space):
-			old.visible = false
-			resting_spaces[space] = old
-		else:
-			window.remove_child(old)
-			old.queue_free()
+		if not wanted.has(space) and not _far_held.has(space):
+			let_go(space)
 	if not spaces_waiting.is_empty():
 		_spaces_waiting_frame = window.active_frame
-		# Nearest first, as the rooms are built: by where the first room holding each comes in the window.
 		var nearest: Dictionary[String, int] = {}
 		for index: int in range(window.desired.size()):
 			nearest[window.desired[index]] = index
@@ -136,6 +108,54 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 			rank[space] = best
 		spaces_waiting.sort_custom(func(a: StringName, b: StringName) -> bool: return rank[a] < rank[b])
 	settle_spaces()
+
+func let_go(space: StringName) -> void:
+	var old: LocalSpaceRoot = space_roots[space]
+	space_roots.erase(space)
+	if space_held_at_rest(space):
+		old.visible = false
+		resting_spaces[space] = old
+	else:
+		window.remove_child(old)
+		old.queue_free()
+
+var _near_held: Dictionary[StringName, bool] = {}
+var _far_held: Array[StringName] = []
+
+func far_spaces() -> Array[StringName]:
+	var layout: MapLayout = window.catalogue.layout
+	var found: Array[StringName] = []
+	for space: StringName in held_spaces(window.far_rooms):
+		if not layout.miniature_space(space):
+			found.append(space)
+	return found
+
+func want_far(space: StringName) -> void:
+	if space_roots.has(space) or spaces_waiting.has(space):
+		return
+	if resting_spaces.has(space):
+		wake_space(space)
+		return
+	spaces_waiting.append(space)
+	_spaces_waiting_frame = window.active_frame
+
+func follow_far() -> void:
+	var far: Array[StringName] = far_spaces()
+	if far == _far_held:
+		return
+	var gone: bool = false
+	for space: StringName in _far_held:
+		if far.has(space) or _near_held.has(space):
+			continue
+		spaces_waiting.erase(space)
+		if space_roots.has(space):
+			let_go(space)
+			gone = true
+	_far_held = far
+	for space: StringName in far:
+		want_far(space)
+	if gone:
+		settle_spaces()
 
 ## Whether a room holding a space is built: the room its main way is entered from (MapLayout.front_way()), or for a
 ## miniature any of its rooms (build_waiting_spaces()).

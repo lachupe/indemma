@@ -857,6 +857,8 @@ mob_voices_smoke fast
 skill_sounds_smoke fast
 spell_touches_smoke fast
 way_kit_places_smoke map
+window_reach_smoke fast
+far_ring_smoke map
 closer_sight_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast

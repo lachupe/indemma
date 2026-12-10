@@ -867,7 +867,7 @@ func frame(camera_size: float, eye: float = -1.0, in_eye: bool = false) -> void:
 	if absf(sun.directional_shadow_max_distance - reach) > 0.5:
 		sun.directional_shadow_max_distance = reach
 	if is_inside_tree():
-		DrawReach.follow(get_tree(), eye_distance)
+		DrawReach.follow(get_tree(), eye_distance, first_person)
 
 static func shadow_reach(eye: float) -> float:
 	return clampf(eye * SHADOW_PER_EYE, SHADOW_NEAREST, SHADOW_FARTHEST)

@@ -24,7 +24,7 @@ static func frame_digest(window: MapWindow, parts: Dictionary = {}) -> String:
 		var view: MapRoomView = window.views[id]
 		var shown: PackedStringArray = []
 		for side: int in range(view.wall_shells.size()):
-			shown.append("%d%d" % [int(view.wall_shells[side].visible), int(view.guides[side].visible) if side < view.guides.size() else 0])
+			shown.append("%d%d" % [int(view.wall_shells[side].visible), int(window.guides.shows(id, side))])
 			for piece: Array in (view.long_sides[side] if side < view.long_sides.size() else []):
 				shown.append("p%d" % int((piece[0] as Node3D).visible))
 		var labels: int = 0

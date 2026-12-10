@@ -112,3 +112,13 @@ code digests move though no bake output does: it rides with a bake.
 Look: the snow's grain from a 1024 layer in place of the 512 picture; the other layers re-encoded (differences of a
 few levels).
 Left on the route to 16: the far levels from the bake (`world_classes`, `world_country`) and the regions' rock.
+
+### Slice 4 (2026-12-10, branches `perf/62-producer-unused-inputs` and `perf/62-near-array` on top of it)
+
+Implemented: the level producer (LAND_BAKE) declares no zone map, land marks or cover land; `sea_noise` has its own
+include; the cover kind tables are one uniform array on Vulkan; the room grounds, roads and offsets are one
+Texture2DArray (`room_fields`). Then the near window is one two-layer array (`world_near`: heights, and the cuts as
+halves converted by `Image.convert()`, so no per-cell loop), dropping `world_near_cuts`; the merge slice 1 dropped is
+now one engine call a recentre. Inputs, Vulkan / Compatibility: sampled 19 -> 18 / 16 -> 15; producer 25 -> 18 / 22 ->
+16; full land 25 -> 20 / 22 -> 18. No bake.
+Left on the route to 16: the far levels from the bake (`world_classes`, `world_country`) and the regions' rock.
