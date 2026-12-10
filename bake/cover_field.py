@@ -15,7 +15,9 @@ CELL = int(grid.CELL_UNITS)
 TILE_CELLS = 16
 TILE = CELL * TILE_CELLS
 REACH = 2
-BYTES = 20
+DRAWN_BYTES = 20
+GRASS_AT = 20
+BYTES = 24
 KEYS = 0
 WEIGHTS = 4
 STATES = 8
@@ -28,6 +30,7 @@ ENTRIES = 4
 VARIANT_AT = 5
 FEW_BIT = 32
 STATE_B_AT = 3
+GRASS_STATE_AT = 5
 KEY_COUNT = 128
 ACCENT_COUNT = 32
 STATE_COUNT = 8
@@ -124,9 +127,15 @@ class Mix:
         self.shares = np.zeros((count, ACCENT_COUNT))
         self.few = np.zeros((count, ACCENT_COUNT), bool)
         self.seen = np.full((count, ACCENT_COUNT), UNSEEN, np.int64)
+        self.grass = np.zeros((count, len(GRASS)))
+        self.grass_states = np.zeros((count, STATE_COUNT))
 
     def kind(self, key, weight):
         np.add.at(self.kinds, (self.at, key), weight)
+
+    def grass_kind(self, kind, weight, alpha):
+        np.add.at(self.grass, (self.at, kind), weight)
+        np.add.at(self.grass_states, (self.at, alpha & cc.STATE_MASK), weight)
 
     def state(self, alpha, weight):
         np.add.at(self.states, (self.at, alpha & cc.STATE_MASK), weight)
@@ -242,6 +251,11 @@ def natural(window, pe, ps, r_u, fade):
         ra, rb = kind_of(reg4[k][..., 0]), kind_of(reg4[k][..., 1])
         share = reg4[k][..., 2] / 255.0
         wa, wb = np.where(GRASS[ra], 0.0, w * share), np.where(GRASS[rb], 0.0, w * (1.0 - share))
+        own = kind_of(base4[k][..., 0])
+        grassy = (own > 0) & GRASS[own]
+        named = ra > 0
+        mix.grass_kind(np.where(grassy, own, ra), np.where(named & GRASS[ra], w * share, 0.0), alpha[k])
+        mix.grass_kind(np.where(grassy, own, rb), np.where(named & GRASS[rb], w * (1.0 - share), 0.0), alpha[k])
         seen.kind(ra, wa)
         seen.kind(rb, wb)
         mix.state(alpha[k], wa + wb)
@@ -250,6 +264,8 @@ def natural(window, pe, ps, r_u, fade):
         crack = np.where(variant_of(base4[k]) == cc.VARIANT_CRACKED, cc.VARIANT_CRACKED << VARIANT_AT, 0)
         share = base4[k][..., 2] / 255.0
         wa, wb = np.where(GRASS[ka], 0.0, pw * share), np.where(GRASS[kb], 0.0, pw * (1.0 - share))
+        mix.grass_kind(ka, np.where(GRASS[ka], pw * share, 0.0), alpha[k])
+        mix.grass_kind(kb, np.where(GRASS[kb], pw * (1.0 - share), 0.0), alpha[k])
         seen.kind(ka + crack, wa)
         seen.kind(kb + crack, wb)
         mix.state(alpha[k], wa + wb)
@@ -270,6 +286,8 @@ def natural(window, pe, ps, r_u, fade):
     share = np.where(named, row[:, 5], share)
     wa, wb = pull * share, pull * (1.0 - share)
     mix.open = np.where(GRASS[ta], wa, 0.0) + np.where(GRASS[tk], wb, 0.0)
+    mix.grass_kind(ta, np.where(GRASS[ta], wa, 0.0), toward_base[..., 3])
+    mix.grass_kind(tk, np.where(GRASS[tk], wb, 0.0), toward_base[..., 3])
     wa, wb = np.where(GRASS[ta], 0.0, wa), np.where(GRASS[tk], 0.0, wb)
     mix.kind(ta, wa)
     mix.kind(tk, wb)
@@ -307,6 +325,8 @@ def planted(window, r_u):
     mix.kind(ka + variant, wa)
     mix.kind(kb + variant, wb)
     mix.state(alpha, wa + wb)
+    mix.grass_kind(ka, np.where(GRASS[ka] & (ka > 0), (1.0 - strip) * share, 0.0), alpha)
+    mix.grass_kind(kb, np.where(GRASS[kb] & (ka > 0), (1.0 - strip) * (1.0 - share), 0.0), alpha)
     mix.cell_accents(accent, wa + wb, np.ones(count, bool), 0)
     ha, hb = kind_of(region[..., 0]), kind_of(region[..., 1])
     share = region[..., 2] / 255.0
@@ -315,6 +335,9 @@ def planted(window, r_u):
     mix.kind(ha + variant, sa)
     mix.kind(hb + variant, sb)
     mix.state(alpha, sa + sb)
+    bare = ha == 0
+    mix.grass_kind(np.where(bare, cc.B["grass"], ha), np.where(bare, strip, np.where(GRASS[ha], strip * share, 0.0)), alpha)
+    mix.grass_kind(hb, np.where(~bare & GRASS[hb], strip * (1.0 - share), 0.0), alpha)
     mix.total = wa + wb + sa + sb
     return mix
 
@@ -351,6 +374,14 @@ def pack(mix):
     few = np.take_along_axis(mix.few, first, axis=1)
     out[:, ACCENTS:ACCENTS + cc.ACCENT_SLOTS] = np.where(shares > 0, first | (few * FEW_BIT), 0)
     out[:, ACCENT_SHARES:ACCENT_SHARES + cc.ACCENT_SLOTS] = shares
+    pair = np.argsort(-mix.grass, axis=1, kind="stable")[:, :2]
+    held = np.take_along_axis(mix.grass, pair, axis=1)
+    second = np.where(held[:, 1] > 0.0, pair[:, 1], pair[:, 0])
+    state = np.argmax(mix.grass_states, axis=1)
+    out[:, GRASS_AT] = pair[:, 0] | (state << GRASS_STATE_AT)
+    out[:, GRASS_AT + 1] = second
+    out[:, GRASS_AT + 2] = np.rint(255.0 * held[:, 0] / np.maximum(held.sum(axis=1), 1e-12))
+    out[:, GRASS_AT + 3] = np.rint(255.0 * np.clip(mix.grass.sum(axis=1), 0.0, 1.0))
     return out
 
 
@@ -361,7 +392,7 @@ def at_points(window, pe, ps, fade):
     crop = is_crop(window.read(window.base, home[:, 0], home[:, 1]))
     wild, field = natural(window, pe, ps, r_u, fade), planted(window, r_u)
     mix = Mix(len(pe))
-    for name in ("kinds", "states", "bloom", "open", "total", "shares", "few", "seen"):
+    for name in ("kinds", "states", "bloom", "open", "total", "shares", "few", "seen", "grass", "grass_states"):
         setattr(mix, name, pick(crop, getattr(field, name), getattr(wild, name)))
     return pack(mix)
 
@@ -397,16 +428,22 @@ def split(points):
         "accents": accents & cc.ACCENT_KIND_MASK,
         "few": (accents & FEW_BIT) != 0,
         "accent_shares": p[..., ACCENT_SHARES:ACCENT_SHARES + cc.ACCENT_SLOTS] / 255.0,
+        "grass_a": p[..., GRASS_AT] & cc.KIND_MASK,
+        "grass_b": p[..., GRASS_AT + 1] & cc.KIND_MASK,
+        "grass_a_share": p[..., GRASS_AT + 2] / 255.0,
+        "grass": p[..., GRASS_AT + 3] / 255.0,
+        "grass_state": (p[..., GRASS_AT] >> GRASS_STATE_AT) & cc.STATE_MASK,
     }
 
 
 MAGIC = b"GFLD"
-VERSION = 1
+VERSION = 2
 HEAD = "<4sIIII"
 ENTRY = "<iiQI"
 
 
 LAYERS = BYTES // 4
+DRAWN_LAYERS = DRAWN_BYTES // 4
 
 
 def blob_of(points):

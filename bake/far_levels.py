@@ -100,8 +100,8 @@ def cover_pictures(window, key):
     pe, ps = texel_points(level, key[1], key[2])
     cut = cover_window(window, cell_rect(level, key[1], key[2], cover_field.REACH))
     side = flf.side_of(level)
-    points = cover_field.at_points(cut, pe, ps, land_table.FAR_FADE).reshape(side, side, cover_field.BYTES)
-    return np.ascontiguousarray(points.reshape(side, side, cover_field.LAYERS, 4).transpose(2, 0, 1, 3)).tobytes()
+    points = cover_field.at_points(cut, pe, ps, land_table.FAR_FADE).reshape(side, side, cover_field.BYTES)[..., :cover_field.DRAWN_BYTES]
+    return np.ascontiguousarray(points.reshape(side, side, cover_field.DRAWN_LAYERS, 4).transpose(2, 0, 1, 3)).tobytes()
 
 
 def read_reach(level):
