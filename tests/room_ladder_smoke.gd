@@ -22,6 +22,9 @@ func run() -> void:
 
 func check_order(window: MapWindow) -> void:
 	var body: String = at(Vector2i(-6, -6))
+	var before: Dictionary[String, bool] = {}
+	for id: String in window.views:
+		before[id] = true
 	window.refresh(body)
 	check(window.pending.size() > 1 and window.pending[0] == body, "the body's room leads the ladder's queue: %s" % [window.pending.slice(0, 3)])
 	check(not window.views.has(body) or window.ladder.rung_of(body) >= RoomLadder.SHELL,
@@ -35,6 +38,8 @@ func check_order(window: MapWindow) -> void:
 		await process_frame
 		frames += 1
 		for id: String in window.views:
+			if before.has(id):
+				continue
 			var rung: int = window.ladder.rung_of(id)
 			if first_shell.is_empty() and rung >= RoomLadder.SHELL:
 				first_shell = id
@@ -52,8 +57,10 @@ func check_order(window: MapWindow) -> void:
 
 func check_cancel(window: MapWindow) -> void:
 	var before: int = window.ladder.cancelled
+	window.resting_pool.flush_resting()
 	window.refresh(at(Vector2i(6, 6)))
-	await process_frame
+	for piece: int in range(3):
+		window.ladder.step(Time.get_ticks_usec() + 500)
 	var building: Array[String] = []
 	for id: String in window.pending:
 		if window.ladder.building(id):

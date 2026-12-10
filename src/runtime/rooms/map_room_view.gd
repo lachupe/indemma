@@ -88,7 +88,7 @@ var _tint: Color = Color.WHITE
 var _exits: Dictionary = {}
 var _index: BuildingIndex = null
 var _whole: bool = false
-var _piece: int = 0
+var _build_step: int = 0
 
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 const FACE_ROCK := Color(0.64, 0.62, 0.57)
@@ -116,7 +116,7 @@ const PIECE_WAYS: int = 6
 func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, index: BuildingIndex = null) -> void:
 	id = room_id
 	_index = index
-	_piece = PIECE_GROUND
+	_build_step = PIECE_GROUND
 	name = "MapRoom_" + id
 	_catalogue = catalogue
 	play_zone = PlayZone.of(catalogue, id)
@@ -185,8 +185,8 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 func build_next_piece() -> bool:
 	var catalogue: MapCatalogue = _catalogue
 	var overlay: MapOverlay = _overlay
-	var piece: int = _piece
-	_piece += 1
+	var piece: int = _build_step
+	_build_step += 1
 	if piece == PIECE_GROUND:
 		build_ground_piece(catalogue, overlay)
 	elif piece < PIECE_TAIL:

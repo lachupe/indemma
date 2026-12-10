@@ -175,14 +175,14 @@ func guides_shown(window: MapWindow) -> int:
 
 func step_in_frames(window: MapWindow, cell: String, what: String) -> void:
 	window.refresh(cell)
-	var wrong: Dictionary[String, int] = {}
+	var wrong: Dictionary[String, String] = {}
 	var frames: int = 0
 	var limit: int = Time.get_ticks_msec() + 60000
 	while not window.settled() and Time.get_ticks_msec() < limit:
 		await process_frame
 		frames += 1
 		for id: String in either_or_none(window):
-			wrong[id] = frames
+			wrong[id] = "%d/%s" % [frames, Engine.get_process_frames()]
 	check(window.settled(), "streamed: the window settles in frames after %s" % what)
 	check(wrong.is_empty(), "streamed: at every frame after %s each room is at the far ring or at its shell, never both, never neither: %s" % [what, wrong])
 	await process_frame
@@ -195,7 +195,7 @@ func either_or_none(window: MapWindow) -> Array[String]:
 	for id: String in horizon.indices:
 		var rung: int = window.ladder.rung_of(id)
 		if horizon.draws(id) == window.views.has(id) or (window.views.has(id) and rung < RoomLadder.SHELL):
-			wrong.append(id)
+			wrong.append("%s:%s%s%d" % [id, "d" if horizon.draws(id) else "-", "v" if window.views.has(id) else "-", rung])
 	return wrong
 
 func walk_in_frames(window: MapWindow) -> void:

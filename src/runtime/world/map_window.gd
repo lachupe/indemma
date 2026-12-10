@@ -533,7 +533,7 @@ func stream(delta: float) -> void:
 		if done > 0:
 			_ceiling_cost = cost_after(_ceiling_cost, (Time.get_ticks_usec() - at) / done)
 		at = charge_split(FILL, at, left)
-	if pending.is_empty() and ladder.shells_waiting() == 0:
+	if pending.is_empty() and ladder.shells_waiting() == 0 and resting_pool.waking.is_empty():
 		_filling = false
 		roofing.settle_stale_roofs()
 		note_built()
@@ -732,14 +732,18 @@ func flush_stale() -> void:
 	roofing.stale_roofs.clear()
 
 func drop_stale_rooms() -> void:
+	var dropped: Array[String] = []
 	for id: String in _stale:
 		if views.has(id):
 			retire(views[id])
 			views.erase(id)
+			dropped.append(id)
 			if _welcomed == id:
 				_welcomed = ""
 	_stale.clear()
 	_side_stale.clear()
+	if details_shown and not dropped.is_empty():
+		horizon.sync_rooms(views, dropped)
 
 func build_all_pending() -> void:
 	var woken: Array[String] = ladder.settle()
