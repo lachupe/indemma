@@ -66,11 +66,11 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 		LandRead.take_land(loaded.layout, surface.height_at)
 		SettledLand.settle(loaded.layout, surface)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(catalogue.bake_folder))
-	BakedRooms.of(catalogue)
-	BakedEdges.of(catalogue)
+	var refusals: Array[String] = [why, BakedRooms.of(catalogue).refused, BakedEdges.of(catalogue).refused]
 	loaded.overlay.looks = BakedRooms.looks(catalogue)
-	if not why.is_empty():
-		return _failed(loaded, progress, "layout", why)
+	for refusal: String in refusals:
+		if not refusal.is_empty():
+			return _failed(loaded, progress, "layout", refusal)
 	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size()})
 	if opts.ground_prep.is_valid():
 		at = _begin(progress, "ground")

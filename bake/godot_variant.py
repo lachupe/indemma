@@ -1,11 +1,10 @@
 """The world pack's one writer of Godot-binary twins (FEAT.519, ADR 0262): a JSON bake output's value in Godot's binary
 Variant encoding, so the game reads it with FileAccess.get_var() instead of parsing JSON.
 
-    python3 -m bake.godot_variant twin FILE...       write each FILE's twin beside it (FILE a .json or .json.gz)
-    python3 -m bake.godot_variant twin --all DIR     every file of TWINNED that DIR holds (a one-off conversion of a bake folder)
-    python3 -m bake.godot_variant missing DIR...     the twins DIR lacks or holds older than their JSON (tools/preview_bake.sh)
-    python3 -m bake.godot_variant check FILE...      exit 1 where a FILE's twin is missing or is not FILE's value now
     python3 -m bake.godot_variant rows IN.json OUT   the row file of a JSON document {head, defaults, tables} (rows_file(); a test's fixture)
+
+The files of a bake folder are written and checked by bake/game_rows.py (python3 -m bake.game_rows twin | check): it knows which of
+them are tables of records (row files) and writes a twin here for every other.
 
 The encoding is the one marshalls.cpp writes for var_to_bytes() / FileAccess.store_var(): a 4-byte little-endian header
 (the type, ENCODE_FLAG_64 in bit 16 for a 64-bit number), then the value. Only the kinds JSON gives are written: null, bool,
@@ -45,7 +44,6 @@ MODE_DEFLATE = 1
 BLOCK = 1 << 20
 LEVEL = 6
 SUFFIX = ".var"
-ROW_FILES = ("rooms.json.gz", "edges.json.gz")
 
 TWINNED = (
     "world.json", "heights.json", "ledges.json", "massifs.json", "sea_mask.json", "surface.json", "water.json",
@@ -220,18 +218,16 @@ def write_file(target: str, data: bytes) -> str:
 def write_twin(path: str, value=None) -> str:
     """Writes the twin of the JSON file `path` (its value `value` when the caller has it, else read from `path`), beside it and
     renamed into place. Returns the twin's path."""
-    if os.path.basename(path) in ROW_FILES:
-        raise ValueError("%s is a table of records: bake/game_rows.py write() writes its row file" % path)
     if value is None:
         value = json_value(path)
     return write_file(twin_path(path), file_bytes(value))
 
 
-def twin_all(folder: str) -> list:
-    """The twin of every TWINNED file `folder` holds that is no row file (ROW_FILES: bake/game_rows.py writes those and calls this);
-    the twins written."""
+def twin_all(folder: str, skip=()) -> list:
+    """The twin of every TWINNED file `folder` holds whose name is not in `skip` (bake/game_rows.py passes its row files, which it
+    writes itself); the twins written."""
     return [write_twin(os.path.join(folder, name)) for name in TWINNED
-            if name not in ROW_FILES and os.path.exists(os.path.join(folder, name))]
+            if name not in skip and os.path.exists(os.path.join(folder, name))]
 
 
 def twin_holds(path: str) -> bool:
@@ -245,30 +241,15 @@ def twin_holds(path: str) -> bool:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="verb", required=True)
-    twin = sub.add_parser("twin")
-    twin.add_argument("--all", action="store_true", help="the arguments are bake folders: twin every TWINNED file in each")
-    twin.add_argument("paths", nargs="+")
-    check = sub.add_parser("check")
-    check.add_argument("paths", nargs="+")
     rows = sub.add_parser("rows")
     rows.add_argument("--packed", action="store_true", help="every table's rows deflated one by one")
     rows.add_argument("source")
     rows.add_argument("target")
     args = parser.parse_args(argv)
-    if args.verb == "rows":
-        with open(args.target, "wb") as handle:
-            handle.write(rows_document_file(json_value(args.source), DEFLATE if args.packed else ""))
-        print(args.target)
-        return 0
-    if args.verb == "twin":
-        for path in args.paths:
-            for written in (twin_all(path) if args.all else [write_twin(path)]):
-                print(written)
-        return 0
-    bad = [path for path in args.paths if not twin_holds(path)]
-    for path in bad:
-        print(f"{path}: its twin {twin_name(path)} is missing or stale (python3 -m bake.godot_variant twin {path})")
-    return 1 if bad else 0
+    with open(args.target, "wb") as handle:
+        handle.write(rows_document_file(json_value(args.source), DEFLATE if args.packed else ""))
+    print(args.target)
+    return 0
 
 
 if __name__ == "__main__":

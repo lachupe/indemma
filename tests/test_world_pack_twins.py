@@ -181,9 +181,9 @@ class WorldPackTwins(unittest.TestCase):
             path = os.path.join(folder, "ways.json.gz")
             with gzip.open(path, "wt", encoding="utf-8") as handle:
                 json.dump({"schema": 1, "ends": {}}, handle)
-            self.assertEqual(godot_variant.main(["check", path]), 1)
+            self.assertFalse(godot_variant.twin_holds(path))
             self.assertEqual(godot_variant.twin_all(folder), [os.path.join(folder, "ways.var")])
-            self.assertEqual(godot_variant.main(["check", path]), 0)
+            self.assertTrue(godot_variant.twin_holds(path))
 
     def test_manifest_names_the_twins(self):
         for name in godot_variant.TWINNED:

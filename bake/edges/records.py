@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import copy
 
-from bake import game_rows
+from bake import game_defaults
 from bake.edges import checks, doors, portals
 from bake.room_facts import presentation as p, reads
 from bake.room_facts.catalogue import DIRECTIONS, OPPOSITE, SIDES
@@ -19,7 +19,7 @@ PAIRING = "pairing"
 
 
 def new_edge():
-    return copy.deepcopy({field: value for field, value in game_rows.EDGE.items() if field not in RUNS})
+    return copy.deepcopy({field: value for field, value in game_defaults.EDGE.items() if field not in RUNS})
 
 
 def compact(edge):

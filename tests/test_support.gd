@@ -37,10 +37,10 @@ class ScriptErrors extends Logger:
 				print("FAILED CHECK: " + text.substr(6))
 				break
 
-var _unbaked_rows: bool = _serve_unbaked_rows()
+var _unbaked_folder: bool = _name_unbaked_folder()
 
-func _serve_unbaked_rows() -> bool:
-	BakedRooms.unbaked = BakedFixture.unbaked_rooms
+func _name_unbaked_folder() -> bool:
+	OS.set_environment(BakeFolder.UNBAKED_ENV, BakedFixture.unbaked_folder())
 	return true
 
 func _watch_script_errors() -> ScriptErrors:

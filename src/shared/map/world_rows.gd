@@ -21,6 +21,7 @@ class Table:
 
 
 var path: String = ""
+var error: String = ""
 var _head: Dictionary = {}
 var _defaults: Dictionary = {}
 var _tables: Dictionary[String, Table] = {}
@@ -29,38 +30,40 @@ var _lock: Mutex = Mutex.new()
 
 
 static func open(file_path: String) -> WorldRows:
-	if not FileAccess.file_exists(file_path):
-		push_error("WorldRows: no row file %s: the bake's export writes it (python3 -m bake.game_rows twin --all %s)"
-			% [file_path, file_path.get_base_dir()])
-		return null
-	var file := FileAccess.open_compressed(file_path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
-	if file == null:
-		push_error("WorldRows: %s does not open (%s)" % [file_path, error_string(FileAccess.get_open_error())])
-		return null
-	var value: Variant = file.get_var()
-	file.close()
-	var made: WorldRows = _of_value(value, file_path)
-	if made == null:
-		push_error(("WorldRows: %s is not a row file of version %d (format %s, version %s): the bake's export writes it again "
-			+ "(python3 -m bake.game_rows twin --all %s)") % [file_path, VERSION, _word(value, "format"), _word(value, "version"),
-			file_path.get_base_dir()])
+	var made: WorldRows = read(file_path)
+	if made.error.is_empty():
+		return made
+	push_error(made.error)
+	return null
+
+
+static func read(file_path: String) -> WorldRows:
+	var made := WorldRows.new()
+	made.path = file_path
+	made.error = made.take_file()
 	return made
 
 
-static func _of_value(value: Variant, file_path: String) -> WorldRows:
-	if not value is Dictionary:
-		return null
-	var doc: Dictionary = value
-	if str(doc.get("format", "")) != FORMAT or typeof(doc.get("version")) != TYPE_INT or int(doc["version"]) != VERSION:
-		return null
-	var made := WorldRows.new()
-	made.path = file_path
-	return made if made.fill(doc) else null
+func take_file() -> String:
+	if not FileAccess.file_exists(path):
+		return "WorldRows: no row file %s: the bake's export writes it (python3 -m bake.game_rows twin --all %s)" % [path, path.get_base_dir()]
+	var file := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
+	if file == null:
+		return "WorldRows: %s does not open (%s)" % [path, error_string(FileAccess.get_open_error())]
+	var got: Variant = file.get_var()
+	file.close()
+	if got is Dictionary:
+		var doc: Dictionary = got
+		if str(doc.get("format", "")) == FORMAT and typeof(doc.get("version")) == TYPE_INT and int(doc["version"]) == VERSION and fill(doc):
+			return ""
+	return ("WorldRows: %s is not a row file of version %d (format %s, version %s): the bake's export writes it again "
+		+ "(python3 -m bake.game_rows twin --all %s)") % [path, VERSION, _word(got, "format"), _word(got, "version"), path.get_base_dir()]
 
 
 func fill(doc: Dictionary) -> bool:
 	_head = doc.get("head", {})
 	_defaults = doc.get("defaults", {})
+	seal(_defaults)
 	var tables: Dictionary = doc.get("tables", {})
 	for name: String in tables:
 		var from: Dictionary = tables[name]
@@ -76,6 +79,19 @@ func fill(doc: Dictionary) -> bool:
 		table.deflated = packed == DEFLATE
 		_tables[name] = table
 	return true
+
+
+static func seal(value: Variant) -> void:
+	if value is Dictionary:
+		var held: Dictionary = value
+		for key: Variant in held:
+			seal(held[key])
+		held.make_read_only()
+	elif value is Array:
+		var items: Array = value
+		for item: Variant in items:
+			seal(item)
+		items.make_read_only()
 
 
 static func _word(value: Variant, key: String) -> String:

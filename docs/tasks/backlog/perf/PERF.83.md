@@ -18,12 +18,13 @@ The game's baked-layout load stage (`BakedMapLoad`, stage "layout") takes +5.9 G
 the baked layout (ADR 0266). Cause, measured: the baked tables are held as JSON-shaped Variant trees. Fix: a room row and
 an edge record are read one at a time, on demand; the layout is decoded without a second whole copy.
 
-Owned paths: `bake/godot_variant.py` (the twins' writer), `src/shared/map/world_pack.gd`, `src/runtime/map/baked_rooms.gd`,
+Owned paths: `bake/godot_variant.py` (the encoder), `bake/game_rows.py`, `bake/game_defaults.py`, `src/shared/map/world_rows.gd`, `src/runtime/map/baked_rooms.gd`,
 `src/runtime/map/baked_edges.gd`, `src/shared/map/edge_way.gd`, `src/shared/map/baked_layout.gd`,
 `src/runtime/app/baked_map_load.gd`, `tests/world_pack_twins_smoke.gd`. ADR 0262 (the twins) gets a successor for the two
 row tables.
 
-Fact and owner: the binary twin's shape, owner `bake/godot_variant.py` with `WorldPack` its one reader (`tools/facts.py who`).
+Fact and owner: `world.row_tables`, owner `bake/game_rows.py:file_of` (the defaults: `bake/game_defaults.py`), `WorldRows` its one
+reader (`tools/facts.py who`).
 
 ## Acceptance
 
@@ -132,27 +133,50 @@ The row files on disk: rooms.var 17 -> 40 MB, edges.var 9 -> 34 MB (rows deflate
 Design (Fable, 2026-12-09): the JSON files and every bake stage stay as they are. The twin of rooms and of edges becomes
 an index and one Variant-encoded byte blob per row, sparse against the defaults the readers already apply
 (`BakedRooms.PLAIN`, `NO_EXIT`); `BakedRooms.row()` and `BakedEdges.record()` decode one row on demand behind a bounded
-cache. `python3 -m bake.godot_variant twin --all` rewrites the twins without rerunning a stage; the world pack gets a new
+cache. `python3 -m bake.game_rows twin --all` rewrites the game's files without rerunning a stage; the world pack gets a new
 name. The layout is decoded field by field, each field's source freed as it goes.
 
 ## Handoff / resume
 
 Updated: 2026-12-10
 Commit: branch perf/load-tables-by-row (pushed)
-Implemented: `WorldRows` and `rows_file` (the row file, version 1, optional per-row deflate), `bake/game_rows.py` (the defaults' one
-owner and the shape of rooms.var and edges.var), the readers converted, the layout's sources freed field by field, the fact
-`world.row_tables`, ADR 0310, the twins smoke over every row of the world.
-Validation: the named smokes and unittests on a trial folder (`MUME_WORLD_FINE`) holding the two new files; no quick gate yet.
-Next action: a gate window from the coordinator; at landing rooms.var and edges.var of data/world are written again
-(`python3 -m bake.godot_variant twin data/world/rooms.json.gz data/world/edges.json.gz`) and the world pack renamed.
-Blockers / unverified: the whole Godot suite has not run. Godot smokes passed after the last refactor (the encoder no longer imports
-the row tables): scripts_compile_smoke, architecture_smoke, world_pack_twins_smoke. Still to run on the final commit (no Godot was
-allowed during the night's landing): world_rows_smoke, baked_layout_smoke, baked_fixture_smoke, edge_kinds_smoke,
-room_facts_drawn_smoke, bed_player_smoke, under_bridge_smoke, secret_owner_smoke, and scripts_compile_smoke and architecture_smoke
-again (the last commit adds `BakedRooms.unbaked` and `EdgeDoors.of_rows`, not compiled yet). About 60 fast tests read room rows of
-a made-up map that installs none (they printed "holds no baked room rows" and read `PLAIN`): they now get the bake's defaults from
-an empty row file the Python writer makes once (`BakedRooms.unbaked`, set by tests/test_support.gd to `BakedFixture.unbaked_rooms`);
-a tool script that is no test and bakes nothing gets no values and the said error. A checkout's own tests run on the store's old
+Implemented: `WorldRows` and `rows_file` (the row file, version 1, optional per-row deflate), `bake/game_defaults.py` (the defaults'
+one owner, no imports), `bake/game_rows.py` (which files are row files and the shape of rooms.var and edges.var), the readers
+converted, the layout's sources freed field by field, the fact `world.row_tables`, ADR 0310, the twins smoke over every row of
+the world. After the review of 2026-12-10: a map without a bake folder reads `INDEMMA_UNBAKED` (`BakeFolder.of_map`, set by
+tests/test_support.gd to `BakedFixture.unbaked_folder()`); no provider in `BakedRooms`; typed readers for every raw value a
+caller converted; a refused rooms.var or edges.var fails the map load with `WorldRows`' sentence; the file's defaults read-only
+at every depth; one list of the row files (`game_rows.FILES`; the encoder's `twin_all(folder, skip)` names none and its `twin`
+and `check` commands are gone).
+Validation: the named smokes and unittests on a trial folder (`MUME_WORLD_FINE`) holding the two new files, before the review's
+changes; after them only the Python tests (no Godot was allowed during the landing). No quick gate yet.
+Next action: a gate window from the coordinator on a trial folder; the landing is a package that bakes (below). A folder's files
+are written again with `python3 -m bake.game_rows twin data/world/rooms.json.gz data/world/edges.json.gz`.
+Stages `python3 -m bake.needs` names on this branch, all by code:
+
+| Stage | Changed files in its code graph | Why they changed |
+|---|---|---|
+| census, settle | src/shared/map: bake_folder.gd, baked_layout.gd, edge_doors.gd, edge_way.gd, map_overlay.gd, world_pack.gd, world_rows.gd | shared readers: the layout's fill frees its sources, EdgeDoors answers from rows, EdgeWay fills from the file's defaults, the overlay's looks are a callable, the unbaked override, WorldPack's advice |
+| edge_land, layout_rooms, ledges, ways | src/shared/map: bake_folder.gd, edge_doors.gd, map_overlay.gd, world_pack.gd, world_rows.gd | the same shared readers, without the two those steps do not load |
+| edges | bake/edges/records.py, bake/game_defaults.py, bake/game_rows.py, bake/godot_variant.py, bake/transform_edges.py | a new edge is made from the defaults' owner; the step writes edges.var through game_rows |
+| rooms | bake/game_defaults.py, bake/game_rows.py, bake/godot_variant.py, bake/transform_rooms.py | the step writes rooms.var through game_rows |
+| world | bake/game_defaults.py, bake/game_rows.py, bake/godot_variant.py, tools/world_bake.py | the manifest step writes every game file through game_rows |
+| ground_owners, people, planes | bake/godot_variant.py | they write twins with the encoder, which gained the row file and native values |
+
+The JSON outputs do not change by a byte; only rooms.var, edges.var and the manifest do. The leaf module took the room defaults and
+the encoder's importers out of no stage (the edge step still holds the encoder through transform_edges.py, which writes edges.var).
+An empty list would take three things, none of them in this ticket: the game's files written by one export step after the stages
+(FEAT.586), so no stage imports game_rows or the encoder; the row file's encoder in a module of its own, so a twin-writing step
+does not hold it; and the bake's Godot steps not loading the game's readers (EdgeDoors, EdgeWay, MapOverlay, BakedLayout are shared
+on purpose: one reader for the bake and the game).
+Blockers / unverified: no Godot test has run on the last four commits. To run on the final commit: scripts_compile_smoke,
+architecture_smoke, world_rows_smoke, world_pack_twins_smoke, baked_layout_smoke, baked_fixture_smoke, bake_folder_smoke,
+edge_kinds_smoke, room_facts_drawn_smoke, bed_player_smoke, under_bridge_smoke, secret_owner_smoke, then one quick gate. About 60
+fast tests read room rows of a made-up map that installs none: they get the bake's defaults from the empty row file in the
+`INDEMMA_UNBAKED` folder; a tool script that is no test and bakes nothing gets the one said error and empty values. `EdgeDoors`
+keeps its two sources (the bake's JSON table, the game's rows): taking the rows out leaves it used by the bake alone and
+`WorldRows` by the game alone, which tests/test_bake_runtime_separate.py refuses, so it is no small change. Decoded rows are
+read-only at their top level only (a deep seal on every decode costs the hot path). A checkout's own tests run on the store's old
 files until the new pack is pushed (tests/run_all.sh restores the pack's files), so a gate needs the new pack or a trial folder
 (`MUME_WORLD_FINE`). An `EdgeWay` is no longer one object for the session (the cache holds 4096): nothing was found comparing two
 by identity, not proven.
