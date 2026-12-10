@@ -60,6 +60,13 @@ class Collector(unittest.TestCase):
             tx.changed(["a", "b"], 0)
             tx.hashes(["c"])
         self.assertEqual(rec.read, {"a", "b", "c"})
+        for name, args in {"kinds": (), "live_kinds": (), "live_counts": ()}.items():
+            with store_mod.recording() as rec:
+                getattr(tx, name)(*args)
+            self.assertEqual(rec.read, {"a", "b", "c"}, name)
+        with store_mod.recording() as rec:
+            tx.live_hashes("b")
+        self.assertEqual(rec.read, {"b"})
 
     def test_a_forked_workers_kinds_reach_the_recording(self):
         with store_mod.recording() as rec:

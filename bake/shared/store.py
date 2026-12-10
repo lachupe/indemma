@@ -311,22 +311,32 @@ class Tx:
         return sorted(r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind=? AND seq>? AND seq<=?", (kind, after, upto)))
 
     def kinds(self, like="%"):
-        """The sorted piece kinds with a row, matching the LIKE pattern `like`."""
-        return sorted(r[0] for r in self.db.execute("SELECT DISTINCT kind FROM piece WHERE kind LIKE ?", (like,)))
+        """The sorted piece kinds with a row, matching the LIKE pattern `like` (each noted as read)."""
+        out = sorted(r[0] for r in self.db.execute("SELECT DISTINCT kind FROM piece WHERE kind LIKE ?", (like,)))
+        for kind in out:
+            _note("r", kind)
+        return out
 
     def live_hashes(self, kind):
         """{key: hash} of every live piece of a kind."""
+        _note("r", kind)
         return dict(self.db.execute("SELECT key, hash FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,)))
 
     def live_kinds(self):
-        return sorted(r[0] for r in self.db.execute("SELECT DISTINCT kind FROM piece WHERE hash IS NOT NULL"))
+        out = sorted(r[0] for r in self.db.execute("SELECT DISTINCT kind FROM piece WHERE hash IS NOT NULL"))
+        for kind in out:
+            _note("r", kind)
+        return out
 
     def step_codes(self):
         return dict(self.db.execute("SELECT name, code FROM step"))
 
     def live_counts(self):
-        """{kind: live pieces}."""
-        return dict(self.db.execute("SELECT kind, COUNT(*) FROM piece WHERE hash IS NOT NULL GROUP BY kind"))
+        """{kind: live pieces} (each kind noted as read)."""
+        out = dict(self.db.execute("SELECT kind, COUNT(*) FROM piece WHERE hash IS NOT NULL GROUP BY kind"))
+        for kind in out:
+            _note("r", kind)
+        return out
 
     def seqs(self, kinds):
         """{kind: the highest seq of its rows, 0 for a kind with none}: what a run read of a kind is, unchanged while this is."""
