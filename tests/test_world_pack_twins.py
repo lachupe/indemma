@@ -2,7 +2,7 @@
 
 - The encoder (bake/godot_variant.py) writes Godot's Variant encoding: the bytes of a fixture are the ones var_to_bytes() gives in Godot
   (tests/fixtures/world_pack/variant_fixture.bin, written by tests/world_pack_twins_smoke.gd --fixture), and the file is FileAccess's
-  compressed file holding store_var()'s layout. Same input, same bytes.
+  compressed file holding store_var()'s layout. Same input, same bytes. The game's row files and native kinds: tests/test_game_file.py.
 - The forbid (ratchet 0): no src/ GDScript parses a twinned file's JSON. A src file that names a twinned file (its literal name, or a
   BakeFolder constant of one) reads it through WorldPack, never JsonFile, JSON.parse or a gzip unpack.
 - Every twinned file is a world-pack output the manifest names with its twin.
@@ -10,6 +10,7 @@
 # reads: world
 from __future__ import annotations
 
+import ast
 import gzip
 import json
 import os
@@ -23,7 +24,7 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import godot_variant, manifest  # noqa: E402
+from bake import godot_bytes, godot_variant, manifest  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "world_pack")
 
@@ -90,10 +91,30 @@ def offenders(root: str = ROOT) -> list:
     return found
 
 
+def bake_imports(module: str) -> set:
+    """The bake modules `module` imports, at any depth."""
+    seen, todo = set(), [module]
+    while todo:
+        path = os.path.join(ROOT, *todo.pop().split(".")) + ".py"
+        with open(path, encoding="utf-8") as handle:
+            tree = ast.parse(handle.read())
+        for node in ast.walk(tree):
+            names = []
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module and node.module.split(".")[0] == "bake":
+                names = [node.module] + ["%s.%s" % (node.module, alias.name) for alias in node.names]
+            for name in names:
+                if name.startswith("bake.") and name not in seen and os.path.exists(os.path.join(ROOT, *name.split(".")) + ".py"):
+                    seen.add(name)
+                    todo.append(name)
+    return seen
+
+
 def _decompress_gcpf(data: bytes) -> bytes:
     assert data[:4] == b"GCPF"
     mode, block, total = struct.unpack("<III", data[4:16])
-    assert mode == godot_variant.MODE_DEFLATE
+    assert mode == godot_bytes.MODE_DEFLATE
     count = total // block + 1
     sizes = struct.unpack("<%dI" % count, data[16:16 + 4 * count])
     at, out = 16 + 4 * count, b""
@@ -120,7 +141,7 @@ class WorldPackTwins(unittest.TestCase):
 
     def test_blocks_past_one(self):
         """A payload of several blocks, and one of exactly a block: the reader's count is whole blocks plus one."""
-        for size in (godot_variant.BLOCK * 2 + 7, godot_variant.BLOCK - 8):
+        for size in (godot_bytes.BLOCK * 2 + 7, godot_bytes.BLOCK - 8):
             value = "x" * size
             payload = _decompress_gcpf(godot_variant.file_bytes(value))
             self.assertEqual(payload[4:], godot_variant.encode(value))
@@ -146,9 +167,9 @@ class WorldPackTwins(unittest.TestCase):
             path = os.path.join(folder, "ways.json.gz")
             with gzip.open(path, "wt", encoding="utf-8") as handle:
                 json.dump({"schema": 1, "ends": {}}, handle)
-            self.assertEqual(godot_variant.main(["check", path]), 1)
+            self.assertFalse(godot_variant.twin_holds(path))
             self.assertEqual(godot_variant.twin_all(folder), [os.path.join(folder, "ways.var")])
-            self.assertEqual(godot_variant.main(["check", path]), 0)
+            self.assertTrue(godot_variant.twin_holds(path))
 
     def test_manifest_names_the_twins(self):
         for name in godot_variant.TWINNED:
@@ -162,10 +183,12 @@ class WorldPackTwins(unittest.TestCase):
         listed = re.search(r"const TWINNED: Array\[String\] = \[(.*?)\]", text, re.S).group(1)
         self.assertEqual(re.findall(r'"([^"]+)"', listed), list(godot_variant.TWINNED))
 
+    def test_the_twin_writer_holds_no_row_file_encoder(self):
+        """A step that writes only twins does not move with the row file's encoder (bake/game_file.py)."""
+        self.assertFalse(bake_imports("bake.godot_variant") & {"bake.game_file", "bake.game_rows"})
+
     def test_no_twin_written_in_gdscript(self):
-        """Ratchet 0: a twin is written by bake/godot_variant.py alone (a test's fixture through BakedFixture.twin()); store_var()
-        stays with the files that are no twin (the compiled overlay, the space rules cache, the GPU readback)."""
-        allowed = {"bake/layout/overlay_bake.gd", "bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd"}
+        allowed = {"bake/layout/overlay_bake.gd", "bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "bake/layout/layout_emit.gd"}
         found = []
         for top in ("tests", "tools", "src", "bake"):
             for folder, _dirs, files in os.walk(os.path.join(ROOT, top)):

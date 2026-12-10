@@ -106,7 +106,7 @@ func run() -> void:
 		var one: Dictionary = pieces.piece(best, at)
 		if pieces.draws(str(one["edge"])):
 			expected += 1
-			closing += 1 if bool(one["closes"]) and str(one["mesh"]) in SideDraw.SMALL else 0
+			closing += 1 if bool(one["closes"]) and (str(one["mesh"]) in SideDraw.SMALL or str(one["mesh"]) in SideDraw.LEAFY) else 0
 	check(draw.built.has(SideDraw.key_of(best)), "the tile is built")
 	check(draw.instances == expected, "every piece of a closed course is drawn once, none of an opening's (%d of %d)" % [draw.instances, expected])
 	var node: Node3D = draw.built[SideDraw.key_of(best)]
@@ -123,7 +123,7 @@ func run() -> void:
 				stand_ins[child.name] = true
 				var box: AABB = (child as MultiMeshInstance3D).multimesh.get_aabb()
 				check(box.size.x <= SideDraw.PART + 12.0 and box.size.z <= SideDraw.PART + 12.0, "%s/%s stays within its part (%s)" % [part.name, child.name, box.size])
-		check(stand_ins.size() <= SideDraw.KIND_OF.size() + SideDraw.TREES.size() + SideDraw.SMALL.size(), "a MultiMesh a mesh (%d stand-in layers)" % stand_ins.size())
+		check(stand_ins.size() <= SideDraw.KIND_OF.size() + SideDraw.TREES.size() + SideDraw.SMALL.size() + SideDraw.LEAFY.size(), "a MultiMesh a mesh (%d stand-in layers)" % stand_ins.size())
 	check_closing_unhidden(node, closing)
 	var inside: bool = true
 	for layer: Node in node.find_children("*", "MultiMeshInstance3D", true, false):
@@ -229,13 +229,23 @@ func check_closing_unhidden(node: Node3D, closing: int) -> void:
 		check(not SideDraw.ranged(mesh_name + SideDraw.CLOSING), "a closing %s has no hide distance" % mesh_name)
 	var drawn: int = 0
 	var hidden: int = 0
-	for child: Node in node.find_children("*", "MultiMeshInstance3D", true, false):   # in the tile's parts (SideDraw.PART)
+	var cut: int = 0
+	for child: Node in node.find_children("*", "MultiMeshInstance3D", true, false):
 		var layer := child as MultiMeshInstance3D
 		if layer != null and String(layer.name).ends_with(SideDraw.CLOSING.replace(":", "_")):
 			drawn += layer.multimesh.instance_count
 			hidden += layer.multimesh.instance_count if layer.visibility_range_end > 0.0 else 0
+			cut += layer.multimesh.instance_count if cut_in_the_way(layer.multimesh.mesh) else 0
 	check(drawn == closing, "every closing piece of the tile is drawn in a closing layer (%d of %d)" % [drawn, closing])
 	check(hidden == 0, "no closing piece has a hide distance (%d)" % hidden)
+	check(cut == 0, "no closing piece is left out between the camera and the figure: its leaves fade as walls do (%d)" % cut)
+
+static func cut_in_the_way(mesh: Mesh) -> bool:
+	for surface: int in range(mesh.get_surface_count() if mesh != null else 0):
+		var shaded := mesh.surface_get_material(surface) as ShaderMaterial
+		if shaded != null and shaded.shader == Palette.CANOPY_SHADER and not is_equal_approx(float(shaded.get_shader_parameter("in_the_way")), Palette.FADE_OPACITY):
+			return true
+	return false
 
 func check_incremental_discovery() -> void:
 	var header := {"schema": 1, "inside_only": {}, "meshes": ["rock"], "roles": ["core"], "edges": ["a:north", "b:north", "c:north"],

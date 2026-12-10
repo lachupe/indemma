@@ -119,12 +119,12 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	view.set_meta(EXIT_POINTS, points)
 	var warning: String = ExitSigns.warning(catalogue, view.id, direction)
 	var side: int = Grid.SIDES.find(direction)
-	var manner: String = str(BakedRooms.exit_value(catalogue, view.id, direction, "manner"))
+	var manner: String = BakedRooms.exit_word(catalogue, view.id, direction, "manner")
 	if side < 0 and manner == "climb":
 		manner = ""
 	var signs: PackedStringArray = exit_signs(catalogue, view.id, direction, warning, manner)
 	if warning.is_empty() and manner.is_empty() and signs.is_empty(): return
-	var way: String = str(BakedRooms.exit_value(catalogue, view.id, direction, "climb_way")) if "climb" in manner or "fall" in manner else ""
+	var way: String = BakedRooms.exit_word(catalogue, view.id, direction, "climb_way") if "climb" in manner or "fall" in manner else ""
 	var marker := Node3D.new()
 	marker.name = ("ExitWarning_" if not warning.is_empty() else "ExitManner_" if not manner.is_empty() else "ExitSign_") + direction
 	marker.set_meta("warning", warning)
@@ -209,7 +209,7 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
 	var flags: Array = entry.get("flags", [])
 	if manner.is_empty():
-		manner = str(BakedRooms.exit_value(catalogue, id, direction, "manner"))
+		manner = BakedRooms.exit_word(catalogue, id, direction, "manner")
 	var taken: String = KnownExits.target(catalogue, id, direction)
 	var onward: bool = not taken.is_empty() and not BakedRooms.deathtrap(catalogue, taken)
 	if manner.begins_with("climb") and Grid.SIDES.has(direction):
@@ -222,7 +222,7 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 		signs.append(SIGN_NO_FLEE)
 	if not onward:
 		return signs
-	if bool(BakedRooms.exit_value(catalogue, id, direction, "into_noride")):
+	if BakedRooms.exit_flag(catalogue, id, direction, "into_noride"):
 		signs.append(SIGN_NO_RIDE)
 	if DiscoveryPolicy.of(catalogue).troll and str(catalogue.field(id, "sundeath", "")) != "SUNDEATH" \
 			and str(catalogue.field(taken, "sundeath", "")) == "SUNDEATH":

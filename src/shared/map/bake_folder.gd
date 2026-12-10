@@ -46,7 +46,7 @@ const ROOMS: String = "rooms.json.gz"
 const PLAY_ZONES: String = "play_zones.json"
 const FEATURES: String = "features.json.gz"
 const ROOM_NOTES: String = "room_notes.json.gz"
-const LAYOUT: String = "layout.json"
+const LAYOUT: String = "layout.var"
 const OVERLAY: String = "overlay.var"
 const MAP_FILES: Array[String] = [CAVE_SHELL, WAYS, FRONT_STAIRS, MOUTH_SEATS, ROOM_FLOORS, FRAME_LAND, PEOPLE, EDGES, SIDE_PIECES, SIDE_WAYS,
 	ROOMS, PLAY_ZONES, FEATURES, ROOM_NOTES, LAYOUT, OVERLAY]
@@ -56,6 +56,7 @@ const HEIGHTS_ENV: String = "INDEMMA_HEIGHTS"
 const CUTS_ENV: String = "MUME_CUTS"
 const PAINT_ENV: String = "MUME_LAND_PAINT"
 const WATER_ENV: String = "MUME_WATER"
+const UNBAKED_ENV: String = "INDEMMA_UNBAKED"
 ## Every environment variable that changes which bake files are read or drawn, and what it does.
 const ENVIRONMENT: Dictionary[String, String] = {
 	WORLD_FINE_ENV: "a trial bake's folder: every bake file is read from it instead of data/world",
@@ -63,6 +64,7 @@ const ENVIRONMENT: Dictionary[String, String] = {
 	CUTS_ENV: "off: read no cuts.bin",
 	PAINT_ENV: "off: read no paint (LandPaint)",
 	WATER_ENV: "off: draw no water; sheets: the sheets without the falls (WaterReaches)",
+	UNBAKED_ENV: "the bake folder of a map that has none (the tests' made-up maps read the bake's empty room row file from it)",
 }
 
 ## The trial bake's folder, MUME_WORLD_FINE as given; "" when unset.
@@ -76,7 +78,9 @@ static func folder() -> String:
 
 static func of_map(catalogue: Object) -> String:
 	var map: MapCatalogue = catalogue as MapCatalogue
-	return map.bake_folder if map != null else ""
+	if map == null:
+		return ""
+	return map.bake_folder if not map.bake_folder.is_empty() else OS.get_environment(UNBAKED_ENV)
 
 static func baking(file: String) -> String:
 	return folder().path_join(file)

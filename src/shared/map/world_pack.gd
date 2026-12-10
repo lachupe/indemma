@@ -41,7 +41,7 @@ static func read(path: String) -> Variant:
 	if not FileAccess.file_exists(twin):
 		if FileAccess.file_exists(path):
 			push_error(("WorldPack: %s has no binary twin %s. The bake writes it (bake/godot_variant.py: the world bake's manifest step, "
-				+ "bake/transform_edges.py for the edge table); a folder from before the twins: python3 -m bake.godot_variant twin --all %s")
+				+ "bake/transform_edges.py for the edge table); a folder from before the twins: python3 -m bake.game_rows twin --all %s")
 				% [path, twin.get_file(), ProjectSettings.globalize_path(path.get_base_dir())])
 		return null
 	var file := FileAccess.open_compressed(twin, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)

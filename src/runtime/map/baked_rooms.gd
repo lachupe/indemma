@@ -16,24 +16,13 @@ const CANVAS: String = "canvas"
 const LEATHER: String = "leather"
 const PIECE_LOOKS: Array[String] = [TIMBER, ROUGH, EARTH, CANVAS, LEATHER]
 const COURSE_WET: Array[int] = [4, 5, 6]
-const FOUR_FALSE: Array = [false, false, false, false]
 const FOUR_ZERO: Array = [0.0, 0.0, 0.0, 0.0]
-const PLAIN: Dictionary = {"look": {}, "masonry": "natural", "cave": false, "under_rock": false, "floor_terrain": "FIELD", "natural_terrain": "", "indoor": false, "sky": OPEN, "look_sky": OPEN, "deathtrap": false, "built": false,
-	"kit": "", "kit_roofed": false, "exits": {}, "closed": "", "wall_top": false, "earth_wall_top": false, "watch_platform": false,
-	"wharf": false, "waterfront": {}, "waterfront_deck": {}, "inside_landing": {}, "quay_sides": [], "natural_city": false,
-	"roofed_city": false, "street_like": false, "many_buildings": false, "over_lava": false, "over_water": false, "bridge": false, "water_under": "", "water_kind": "",
-	"water_kinds": FOUR_ZERO, "water_edges": FOUR_ZERO, "water_beside": FOUR_ZERO, "keepers": [], "services": [], "guild": "",
-	"text": "", "biome_density": 0.0, "natural_ground": false, "encloses": false, "stops_eave": false, "mark_rooms": [],
-	"path_rooms": [], "course_kinds": [], "waded": false, "pool": FOUR_ZERO, "roads": {}, "path_arms": [], "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
-	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false, "watery": false, "shire": false,
-	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0],
-	"aloft": false, "canopy": "", "gnarled": false, "one_tree": false, "culture": "", "read_culture": "", "people": "", "people_by": "",
-	"house_model": "", "smial": false, "home": false, "open_water": false, "sea_words": 0, "spiral": false, "rock": "", "ceiling_art": false, "edge_styles": [[], [], [], []], "sides": {}}
-const NO_EXIT: Dictionary = {"visible": false, "door_name": "", "name_from": [],
-	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}, "flag_words": [],
-	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}
+const TABLE: String = "rooms"
+const EXITS: String = "exits"
+const KEPT: int = 4096
 
-var rooms: Dictionary = {}
+var rows: WorldRows = null
+var refused: String = ""
 var _unbaked_told: bool = false
 
 static func of(catalogue: MapCatalogue) -> BakedRooms:
@@ -41,77 +30,108 @@ static func of(catalogue: MapCatalogue) -> BakedRooms:
 		return null
 	if not catalogue.has_meta(HELD):
 		var made := BakedRooms.new()
-		var parsed: Variant = WorldPack.cached(BakeFolder.in_map(catalogue, NAME))
-		if parsed is Dictionary:
-			made.rooms = TypedRead.dict(TypedRead.dict_of(parsed), "rooms")
+		var path: String = BakeFolder.in_map(catalogue, NAME)
+		if WorldPack.exists(path):
+			made.read(WorldPack.twin_of(path))
 		hold(catalogue, made)
 	var kept: Object = catalogue.get_meta(HELD)
 	return kept as BakedRooms
 
-static func install(catalogue: MapCatalogue, table: Dictionary) -> BakedRooms:
+static func install(catalogue: MapCatalogue, table: WorldRows) -> BakedRooms:
 	var made := BakedRooms.new()
-	made.rooms = TypedRead.dict(table, "rooms")
+	made.take(table)
 	hold(catalogue, made)
 	return made
 
 static func hold(catalogue: MapCatalogue, made: BakedRooms) -> void:
 	catalogue.set_meta(HELD, made)
 
-static func looks(catalogue: MapCatalogue) -> Dictionary:
-	var made: Dictionary = {}
-	for key: Variant in catalogue.rooms:
-		made[str(key)] = record(catalogue, str(key), "look")
-	return made
+func read(file_path: String) -> void:
+	var table: WorldRows = WorldRows.read(file_path)
+	if table.error.is_empty():
+		take(table)
+	else:
+		refused = table.error
+		push_error(refused)
 
-static func room(catalogue: MapCatalogue, id: String) -> Dictionary:
+func take(table: WorldRows) -> void:
+	rows = table
+	if rows != null:
+		rows.keep(TABLE, KEPT)
+
+func look(id: String) -> Dictionary:
+	return TypedRead.dict_of(rows.value(TABLE, id, "look")) if rows != null else {}
+
+static func looks(catalogue: MapCatalogue) -> Callable:
 	var held: BakedRooms = of(catalogue)
-	return held.row(catalogue, id) if held != null else PLAIN
+	return held.look if held != null and held.rows != null else Callable()
 
-func row(catalogue: MapCatalogue, id: String) -> Dictionary:
-	if rooms.is_empty() and not _unbaked_told and not catalogue.rooms.is_empty():
+func baked(catalogue: MapCatalogue) -> bool:
+	if rows != null:
+		return true
+	if not _unbaked_told and not catalogue.rooms.is_empty():
 		_unbaked_told = true
-		push_error("BakedRooms: the map holds no baked room rows (rooms.json.gz): run the bake (a made-up map: BakedFixture.layout())")
-	return TypedRead.dict_of(rooms.get(id, PLAIN))
+		push_error("BakedRooms: the map holds no baked room rows (rooms.json.gz): run the bake (a made-up map: BakedFixture.rooms()); every room fact answers its type's empty value")
+	return false
 
-static func exit(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
-	return TypedRead.dict_of(TypedRead.dict(room(catalogue, id), "exits").get(direction, NO_EXIT))
+static func value(catalogue: MapCatalogue, id: String, key: String) -> Variant:
+	var held: BakedRooms = of(catalogue)
+	return held.rows.value(TABLE, id, key) if held != null and held.baked(catalogue) else null
+
+static func exit_value(catalogue: MapCatalogue, id: String, direction: String, key: String) -> Variant:
+	var held: BakedRooms = of(catalogue)
+	return held.rows.nested_value(TABLE, id, EXITS, direction, key) if held != null and held.baked(catalogue) else null
 
 static func indoor(catalogue: MapCatalogue, id: String) -> bool:
-	return TypedRead.flag(room(catalogue, id), "indoor")
+	return flag(catalogue, id, "indoor")
 
 static func sky(catalogue: MapCatalogue, id: String) -> String:
-	return TypedRead.text(room(catalogue, id), "sky")
+	return word(catalogue, id, "sky")
 
 static func look_sky(catalogue: MapCatalogue, id: String) -> String:
-	return TypedRead.text(room(catalogue, id), "look_sky")
+	return word(catalogue, id, "look_sky")
 
 static func deathtrap(catalogue: MapCatalogue, id: String) -> bool:
-	return TypedRead.flag(room(catalogue, id), "deathtrap")
+	return flag(catalogue, id, "deathtrap")
 
 static func maze(catalogue: MapCatalogue, id: String) -> bool:
 	return flag(catalogue, id, "maze")
 
 static func built(catalogue: MapCatalogue, id: String) -> bool:
-	return TypedRead.flag(room(catalogue, id), "built")
+	return flag(catalogue, id, "built")
 
 static func kit(catalogue: MapCatalogue, id: String) -> Dictionary:
-	var held: Dictionary = room(catalogue, id)
-	return {"kit": TypedRead.text(held, "kit"), "roofed": TypedRead.flag(held, "kit_roofed")}
+	return {"kit": word(catalogue, id, "kit"), "roofed": flag(catalogue, id, "kit_roofed")}
 
 static func visible(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return TypedRead.flag(exit(catalogue, id, direction), "visible")
+	return exit_flag(catalogue, id, direction, "visible")
+
+static func exit_word(catalogue: MapCatalogue, id: String, direction: String, key: String) -> String:
+	return TypedRead.text_of(exit_value(catalogue, id, direction, key))
+
+static func exit_flag(catalogue: MapCatalogue, id: String, direction: String, key: String) -> bool:
+	return TypedRead.flag_of(exit_value(catalogue, id, direction, key))
+
+static func exit_record(catalogue: MapCatalogue, id: String, direction: String, key: String) -> Dictionary:
+	return TypedRead.dict_of(exit_value(catalogue, id, direction, key))
 
 static func opposite(direction: String) -> String:
 	return {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}.get(direction, "")
-
-static func value(catalogue: MapCatalogue, id: String, key: String) -> Variant:
-	return room(catalogue, id).get(key, PLAIN[key])
 
 static func flag(catalogue: MapCatalogue, id: String, key: String) -> bool:
 	return TypedRead.flag_of(value(catalogue, id, key))
 
 static func word(catalogue: MapCatalogue, id: String, key: String) -> String:
-	return str(value(catalogue, id, key))
+	return TypedRead.text_of(value(catalogue, id, key))
+
+static func number(catalogue: MapCatalogue, id: String, key: String) -> float:
+	return TypedRead.num_of(value(catalogue, id, key))
+
+static func whole(catalogue: MapCatalogue, id: String, key: String) -> int:
+	return TypedRead.int_val(value(catalogue, id, key))
+
+static func items(catalogue: MapCatalogue, id: String, key: String) -> Array:
+	return TypedRead.arr_of(value(catalogue, id, key))
 
 static func record(catalogue: MapCatalogue, id: String, key: String) -> Dictionary:
 	return TypedRead.dict_of(value(catalogue, id, key))
@@ -123,14 +143,15 @@ static func ids(catalogue: MapCatalogue, id: String, key: String) -> Array[Strin
 	return out
 
 static func vector(catalogue: MapCatalogue, id: String, key: String) -> Vector4:
-	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
+	var held: Array = four(catalogue, id, key)
 	return Vector4(TypedRead.num_of(held[0]), TypedRead.num_of(held[1]), TypedRead.num_of(held[2]), TypedRead.num_of(held[3]))
 
-static func on_side(catalogue: MapCatalogue, id: String, key: String, side: int) -> bool:
-	return TypedRead.flag_of(TypedRead.arr_of(value(catalogue, id, key))[side])
+static func four(catalogue: MapCatalogue, id: String, key: String) -> Array:
+	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
+	return held if held.size() == 4 else FOUR_ZERO
 
-static func exit_value(catalogue: MapCatalogue, id: String, direction: String, key: String) -> Variant:
-	return exit(catalogue, id, direction).get(key, NO_EXIT[key])
+static func on_side(catalogue: MapCatalogue, id: String, key: String, side: int) -> bool:
+	return TypedRead.flag_of(four(catalogue, id, key)[side])
 
 static func sides(catalogue: MapCatalogue, id: String, key: String) -> Array[int]:
 	var out: Array[int] = []
@@ -154,7 +175,7 @@ static func water_bank_shown(catalogue: MapCatalogue, water: String, water_open:
 	return not water_open and land_open and flag(catalogue, water, "watery") and not flag(catalogue, land, "watery")
 
 static func tint(catalogue: MapCatalogue, id: String, key: String) -> Color:
-	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
+	var held: Array = four(catalogue, id, key)
 	return Color(TypedRead.num_of(held[0]), TypedRead.num_of(held[1]), TypedRead.num_of(held[2]), TypedRead.num_of(held[3]))
 
 static func canopy(catalogue: MapCatalogue, id: String) -> StringName:

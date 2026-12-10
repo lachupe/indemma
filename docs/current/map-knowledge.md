@@ -206,7 +206,7 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
   (no `placed`, no `layers.land`), so a bake never makes it stale. The land-dependent answers, each space's fit beside its
   anchor, are `found_land.json` in the bake folder
   (`BakeFolder.folder()`): a bake output of the world pack (`bake/manifest.py` OUTPUTS), written by the one post-bake Godot
-  step of `release.sh` (`MUME_WORLD_FINE=DIR found.gd -- --map=MAP land`, also in a trial) and read by the game into
+  step of `release.sh` (`python3 -m bake.transform_layout step --map=MAP --world=DIR`, which runs `found.gd land`; also in a trial) and read by the game into
   `MapOverlay.found_land`. Its header names the map, the land searched (`land`) and the layers' statements (`placements`); a
   space's answer holds only while its `was` does, else that space is searched at load, and without the file every space is.
   A way's spots are not among them: the way records (`ways.json.gz`, fact `way.vertical`) are their one place, read alike by a
