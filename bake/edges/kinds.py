@@ -58,5 +58,5 @@ def way_kind_of(barrier, water, door, portal=False, doorway=False):
     if doorway and barrier:
         return "arch"
     if water:
-        return "ford"
+        return "open"
     return OF_ACCENT.get(barrier, "")
