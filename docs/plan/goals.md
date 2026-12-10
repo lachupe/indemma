@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-09
+checked: 2026-12-10
 ---
 # Current goals
 
@@ -44,6 +44,31 @@ Each joins the root-cause ticket that removes its cause; a topic closes when its
 | Exits and secrets | every exit and secret drawn where the map has it, covers that go when discovered, no closed side over a through-way (the user asked 2026-12-03: "Exits and secrets in general?") | FIX.794, FEAT.155, FIX.663 | Cities, Caves |
 | Players' finds | apply the gathered examines, looks and exits | FEAT.406 | later |
 | Old GPUs | the release starts on the lowest bar (Intel MacBook Pro, Radeon Pro 5300M, ADR 0292) and a first start picks safe settings by itself. Landed: start log, Minimum by adapter, safe start, bounded land bake, launcher Graphics panel, warm-up only what a start needs; decisions ADR 0298. In their gates 2026-12-09: the first start's pick from a hardware table (FEAT.573), the start ladder with the land bake's two-trip rule (FEAT.565, FIX.1002), no GPU readbacks on the room build (FIX.1001). Open: proof on the tester's Mac with the next release (the list is in FIX.996; FEAT.556 closes with it), the start record and crash reporting (FEAT.567), start smokes on software drivers (FEAT.568), the minimum-spec text (FEAT.569), symbols per release build (FEAT.570), the plain land (FEAT.566); the land within 16 texture inputs on every renderer (ADR 0293, PERF.62): the small land shader is at 22 on Vulkan, 19 once slices 2 and 3 land, 16 with the far levels from the bake and the regions' rock; plan `docs/plan/hardening-old-gpus-draft.md` | FIX.996, FEAT.556, FIX.1001, FIX.1002, FEAT.565, FEAT.566, FEAT.567, FEAT.568, FEAT.569, FEAT.570, FEAT.573, PERF.62, FEAT.472, FEAT.473, FEAT.504 | mume-d6; FEAT.566 and PERF.62: Land shader; FEAT.570: Release train |
+
+## Tools track (hand-over of the Tools session, 2026-12-10)
+
+The user, 2026-12-10: "i got to reduce the amount of sessions and set back to opus. Write your handover to the goals i
+guess. As your track update". The Tools session (also "Release train" on the test machine) ends here; whoever takes a
+row below starts from this section, the tickets it names and `tools/status.py notes tools`.
+
+| Part | State on main (measured 2026-12-10, main 7617d5bd21) | Next, in order | Tickets |
+|---|---|---|---|
+| **Status board** (the user, 2026-12-09: "I keep bugging coordinator, single sessions, everyone around with one and the same question - Where are we at?") | Built and in use on the test machine: the state store (private repository indemma-status beside the checkout), events written by the gate, the hand-over check, the stage command, the queue and the landings; `tools/status.py board, lost, say, inbox, ack, note, notes, page`; three session hooks in the settings of the folder the sessions start in; the page (machines with load, memory, disk, Godot slots and what occupies them; what waits on the user; tickets by phase; tracks and topics that open into tickets; the landing glass; sessions; landings with changelog lines; a Refresh button, a 15-second reload, an alert when commands wait while slots are free). The page runs as the job `status-page` on 127.0.0.1:8583 from the main checkout and does not restart by itself after a reboot | 1. the user's answer on the topic list (below), then topics as records and a topic field on every open ticket, goals and roadmap generated; 2. the live fields out of the ticket records; 3. messages on the page and a waker for idle sessions; 4. the page's buttons (answer a question, ack, land, clean up); 5. a host that is not the test machine alone, then phone access (the user: ssh with a key from an Android phone, Termux; they still send the public key); 6. the skill. Not confirmed: the edit machine's setup (steps are in the channel), which sessions ran `hello` | FEAT.583 (manual: docs/manual/status-board.md, ADR 0306) |
+| **Landing and slot tools** (goal 4's landing side; the user: "Every step is SINGLE, every step is RESUMABLE", "This is a MUST") | Landed 2026-12-10: a waiter that fits starts past one the memory rule refuses (FEAT.591 slice 1). Read, not built: how a package resume replays its steps (tools/land_package.sh, tools/land.sh) | No landing-tool change while a package runs. Then: 1. PERF.82 (a landing imports only when needed; a text-only landing waits for no slot) as PERF.80's first slice; 2. PERF.80 (each package step records what it ran on; a resume skips what its fix did not touch; the full gate once per package tree; proof: a dry package with a planted red); 3. FIX.1038 (a red main shares does not block a branch's gate; named tests run alone), handed over as docs/gate-shared-red-ticket; 4. FIX.1037 (a slot-taking run wrapped in a slot stalls the queue; leftovers of ended processes); 5. FEAT.591's lanes, after the user decides the lanes and their sizes | PERF.80, PERF.82, FIX.1037, FIX.1038, FEAT.591 |
+| **Readings (gr-1)** | The group reading and its use in the reading layers and props are on main (FEAT.225, FEAT.531, FEAT.563 slice 1). The group sound points belong to the Spells and sounds session since 2026-12-09 (the user: "Hand this dats and wish to sound session") | FEAT.582 in a session of its own: prop shopping list, curator cards, 33 height cases, and the Emyn canyons under the forest floor where the descriptions say where they run (the user's answer is in the ticket) | FEAT.582 |
+| **Release track** (goal 3's row holds the state) | Five release tickets closed on 2026-12-09 | the user's word on FIX.760 (the launcher's self-update on a real Windows machine) and FEAT.238 (the font look); the macOS install check on CI | FIX.760, FEAT.238 |
+
+Waiting on the user from this track: the topic list; the lanes of FEAT.591; FIX.760; FEAT.238; the phone's public key; 25
+tickets for a look and 15 blocked on a decision (the page's "Waits on you"). The user's answers of 2026-12-09 that other
+sessions must act on: FEAT.434 (the list is called Inventory, no one-at-a-time layout, a waiting action never blocks the
+game and Escape cancels it, hit points to the bottom of the sheet) and FIX.934 (a rule-chosen house model that does not
+fit is not put).
+
+The topic list proposed to the user on 2026-12-09, not yet answered: Caves takes in "Cave slopes as ways" and "Cave
+variety and roughness"; "Models" becomes "Landmarks and special places" and takes in "Cities as icons"; "Exits and
+secrets" takes in "Doors"; Houses takes in "Storey height by culture"; "Terrain and land" takes in "Land textures"; "Old
+kits" becomes one cleanup ticket under the release track. Stabilize stays a track that every fix and map edit belongs to
+unless a topic claims it.
 
 ## Important fixes
 
