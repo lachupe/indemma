@@ -54,14 +54,14 @@ static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 		if pseudo(key):
 			continue
 		var first: String = key.get_slice("|", 0)
-		var edge: EdgeWay = ways.record(first.get_slice(":", 0), first.get_slice(":", 1))
-		if edge == null or not (edge.kind in DRAWN_KINDS or made.kit_edges[made.edge_index[key]] == 1 or made.entrances.has(key)):
+		var kind: String = ways.kind_of(first.get_slice(":", 0), first.get_slice(":", 1))
+		if kind.is_empty() or not (kind in DRAWN_KINDS or made.kit_edges[made.edge_index[key]] == 1 or made.entrances.has(key)):
 			made.exclude(key)
-		elif catalogue != null and not edge.kind in [EdgeWay.OPENING, EdgeWay.DRAWN] and not made.interface_edges.has(key) \
+		elif catalogue != null and not kind in [EdgeWay.OPENING, EdgeWay.DRAWN] and not made.interface_edges.has(key) \
 				and made.closed[made.edge_index[key]] != 1 \
 				and (off_land(catalogue, made.room_a[made.edge_index[key]], laid) or off_land(catalogue, made.room_b[made.edge_index[key]], laid)):
 			made.exclude(key)
-		elif (edge.kind in [EdgeWay.OPENING, EdgeWay.DRAWN] or made.joined[made.edge_index[key]] == 1) and catalogue != null \
+		elif (kind in [EdgeWay.OPENING, EdgeWay.DRAWN] or made.joined[made.edge_index[key]] == 1) and catalogue != null \
 				and not framed_here(catalogue, key, laid) and made.kit_edges[made.edge_index[key]] != 1:
 			made.exclude(key)
 	ways.bake_pieces = made

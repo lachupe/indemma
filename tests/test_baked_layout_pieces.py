@@ -68,7 +68,7 @@ class Variant(unittest.TestCase):
     def test_a_file_written_is_the_file_read(self):
         value = {"k": ["x" * (godot_variant.BLOCK + 9), 3.0]}
         with tempfile.TemporaryDirectory() as tmp:
-            path = godot_variant.write_file(os.path.join(tmp, "a.var"), value)
+            path = godot_variant.write_file(os.path.join(tmp, "a.var"), godot_variant.file_bytes(value))
             self.assertEqual(godot_variant.read_file(path), value)
 
     def test_a_kind_the_hand_over_never_holds_stops_the_read(self):
@@ -178,13 +178,13 @@ class Step(unittest.TestCase):
         with self.store.tx() as tx:
             self.assertFalse(T.exported(tx, self.world))
         T.export(self.store, self.world, say=self.said.append)
-        godot_variant.write_file(out, state())
+        godot_variant.write_file(out, godot_variant.file_bytes(state()))
         with self.store.tx() as tx:
             self.assertFalse(T.exported(tx, self.world))
 
     def test_a_fixture_is_packed_through_the_pieces(self):
         emit = os.path.join(self.tmp.name, "layout.emit")
-        godot_variant.write_file(emit, state())
+        godot_variant.write_file(emit, godot_variant.file_bytes(state()))
         out = T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
         with open(out, "rb") as handle:
             self.assertEqual(handle.read(), layout_rows.file_of(state()))

@@ -108,8 +108,12 @@ func edges_hold(rows: WorldRows, parsed: Dictionary, diffs: Array[String]) -> in
 	if rows.keys("edges").size() != faces.size():
 		diffs.append("%d faces against %d" % [rows.keys("edges").size(), faces.size()])
 	var seen: Dictionary = {}
+	var kinds: PackedByteArray = rows.head("kinds")
+	var names: Array = rows.head("kind_names")
 	for face: String in faces:
 		var at: int = rows.number("edges", face)
+		if str(names[kinds[at]]) != str(faces[face].get("kind", "")):
+			diffs.append("face %s: the kinds column says %s, the record %s" % [face, str(names[kinds[at]]), str(faces[face].get("kind", ""))])
 		if not seen.has(at):
 			seen[at] = true
 			row_holds(rows, "edges", face, faces[face], diffs)

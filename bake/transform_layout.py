@@ -68,20 +68,12 @@ def run_step(store, map_path, world, verb="land", say=print, state=None):
     return counts
 
 
-def _write(out, data):
-    temporary = out + ".part"
-    with open(temporary, "wb") as handle:
-        handle.write(data)
-    os.replace(temporary, out)
-    return out
-
-
 def export(store, world, say=print):
     out = os.path.join(world, OUT)
     with store.tx() as tx:
         data = layout_rows.file_of(baked_layout.read(tx))
         os.makedirs(world, exist_ok=True)
-        _write(out, data)
+        godot_variant.write_file(out, data)
         tx.put(EXPORT, OUT, {"file": hashlib.sha256(data).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
     say("layout: the game's layout from the pieces -> %s (%d bytes)" % (out, len(data)))
     return out
@@ -101,7 +93,7 @@ def exported(tx, world):
 
 def pack(emit, out):
     state = baked_layout.join(baked_layout.split(godot_variant.read_file(emit)))
-    return _write(out, layout_rows.file_of(state))
+    return godot_variant.write_file(out, layout_rows.file_of(state))
 
 
 def main(argv=None):

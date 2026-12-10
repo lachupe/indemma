@@ -30,7 +30,7 @@ var _lock: Mutex = Mutex.new()
 
 static func open(file_path: String) -> WorldRows:
 	if not FileAccess.file_exists(file_path):
-		push_error("WorldRows: no row file %s: the bake's export writes it (python3 -m bake.godot_variant twin --all %s)"
+		push_error("WorldRows: no row file %s: the bake's export writes it (python3 -m bake.game_rows twin --all %s)"
 			% [file_path, file_path.get_base_dir()])
 		return null
 	var file := FileAccess.open_compressed(file_path, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)
@@ -42,7 +42,7 @@ static func open(file_path: String) -> WorldRows:
 	var made: WorldRows = _of_value(value, file_path)
 	if made == null:
 		push_error(("WorldRows: %s is not a row file of version %d (format %s, version %s): the bake's export writes it again "
-			+ "(python3 -m bake.godot_variant twin --all %s)") % [file_path, VERSION, _word(value, "format"), _word(value, "version"),
+			+ "(python3 -m bake.game_rows twin --all %s)") % [file_path, VERSION, _word(value, "format"), _word(value, "version"),
 			file_path.get_base_dir()])
 	return made
 
@@ -223,4 +223,4 @@ func _tell(what: String, sentence: String) -> void:
 	_told[what] = true
 	_lock.unlock()
 	if not said:
-		push_error("WorldRows %s: %s (the writer's error: bake/godot_variant.py rows_file())" % [path, sentence])
+		push_error("WorldRows %s: %s (the writer's error: bake/game_rows.py)" % [path, sentence])

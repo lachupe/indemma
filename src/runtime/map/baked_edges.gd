@@ -9,11 +9,11 @@ const PIECE_COURSE: String = "course"
 const WHOLE_SIDE: String = "*"
 
 const EDGES: String = "edges"
-const DOORS: String = "doors"
 const EXIT_DOORS: String = "exit_doors"
 const KEPT: int = 4096
 
 var rows: WorldRows = null
+var doors: EdgeDoors = EdgeDoors.new()
 var bake_pieces: Object = null
 var hung: Dictionary = {}
 var _catalogue: WeakRef = null
@@ -60,6 +60,7 @@ func read(path: String) -> bool:
 func take(table: WorldRows) -> void:
 	_lock.lock()
 	rows = table
+	doors = EdgeDoors.of_rows(table) if table != null else EdgeDoors.new()
 	_ways.clear()
 	_lock.unlock()
 	bake_pieces = null
@@ -109,12 +110,22 @@ func record(id: String, direction: String) -> EdgeWay:
 	_lock.unlock()
 	return made
 
+func kind_of(id: String, direction: String) -> String:
+	if rows == null:
+		return ""
+	var at: int = rows.number(EDGES, id + ":" + direction)
+	if at < 0:
+		return ""
+	var kinds: PackedByteArray = rows.head("kinds")
+	var names: Array = rows.head("kind_names")
+	return str(names[kinds[at]])
+
 func record_at(id: String, side: int) -> EdgeWay:
 	return record(id, SIDE_DIRS[side]) if side >= 0 and side < SIDE_DIRS.size() else null
 
 func door(id: String, direction: String) -> Dictionary:
-	if rows != null and rows.has(DOORS, id + ":" + direction):
-		return rows.row(DOORS, id + ":" + direction)
+	if doors.has(id, direction):
+		return doors.door(id, direction)
 	if direction in VERTICAL:
 		var edge: EdgeWay = record(id, direction)
 		return edge.door if edge != null else {}
