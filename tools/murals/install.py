@@ -75,6 +75,10 @@ ART = {
     "bm-relief-smithing-mining": ("dwarven/murals/bm-relief-smithing-mining", "wall", "a granite relief of miners and smiths, Blue Mountains (FEAT.285 M4)"),
     "bm-traders-way-meadow": ("dwarven/murals/bm-traders-way-meadow", "wall", "Trader's Way's painted outdoor scene, Blue Mountains (FEAT.285 M5)"),
     "bm-uzbadul-gem-lord": ("dwarven/murals/bm-uzbadul-gem-lord", "wall", "a stone-inlay dwarf lord with ruby eyes, Felak Uzbadul (FEAT.285 M6)"),
+    "east-temple-burial-relief": ("evil/murals/east-temple-relief-burial", "wall", "reliefs of burial rites and darker rituals, the east priest's temple (5616)"),
+    "east-temple-sun-dome": ("evil/murals/east-temple-dome-sun", "dome", "the Domed Chamber's low dome of a sun with rays and two ribbons (103161)"),
+    "east-temple-louver-dome": ("evil/murals/east-temple-dome-louver", "dome", "the main hall's smoke-dark dome with its louver (119746)"),
+    "east-temple-entrance-dome": ("evil/murals/east-temple-dome-entrance", "dome", "the Entrance Hall's great dome (5704)"),
 }
 SHAPES = {"wall": {"size": (2.6, 2.6), "centre": 1.75}, "plaque": {"size": (0.6, 0.6), "centre": 1.8}}
 # Meshy models (storage/meshy/<job>/model.glb): name, job, what.

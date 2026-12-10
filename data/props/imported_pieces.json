@@ -12136,6 +12136,15 @@
 			"kit": "troll-warrens",
 			"item": 6,
 			"what": "crude troll shelves: stone slabs on stacked rocks crammed with pots, sacks, bones (6860 \"Crude shelves cover the walls, all kinds of things crammed into them\"; 6821 \"broken stone shelves\")"
+		},
+		"mural_east-temple-burial-relief": {
+			"path": "res://assets/murals/east-temple-burial-relief.tscn",
+			"width": 2.6,
+			"depth": 0.08,
+			"height": 3.05,
+			"kit": "feat17-murals",
+			"what": "reliefs of burial rites and darker rituals, the east priest's temple (5616)",
+			"picture": "evil/murals/east-temple-relief-burial"
 		}
 	}
 }

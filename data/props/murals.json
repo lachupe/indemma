@@ -60,6 +60,21 @@
 			"picture": "res://assets/murals/bm-ceiling-tracery.jpg",
 			"room": "1 Kizdin Crafts (Blue Mountains)",
 			"evidence": "the ceiling ... is covered with an intricate pattern of stonework (FEAT.420, ADR 0186)"
+		},
+		"mume:1543841": {
+			"picture": "res://assets/murals/east-temple-sun-dome.jpg",
+			"room": "103161 Domed Chamber (the Old East Road)",
+			"evidence": "\"a low ornamented dome. There is a circle in the middle of the dome, and many lines lead from it to the border of the dome like rays from the sun. Two intertwining stone ribbons or parchments run around the border of the dome\" (the user, 2026-12-10, looksmaxing; picture by Codex)"
+		},
+		"mume:10014878": {
+			"picture": "res://assets/murals/east-temple-louver-dome.jpg",
+			"room": "119746 By the Dark Altar (the Old East Road)",
+			"evidence": "\"far above it in the domed roof of the hall there is a louver to let the smoke out ... the air seems to be heavy with its dark smoke\" (the user, 2026-12-10, looksmaxing; picture by Codex)"
+		},
+		"mume:9229105": {
+			"picture": "res://assets/murals/east-temple-entrance-dome.jpg",
+			"room": "5704 The Entrance Hall of the Temple (the Old East Road)",
+			"evidence": "\"The large domed hall ... The walls and the roof of the hall still stand intact\" (the user, 2026-12-10, looksmaxing; picture by Codex)"
 		}
 	},
 	"walls": {
@@ -2860,12 +2875,12 @@
 					"cover": "whole_wall",
 					"height": "floor_to_ceiling",
 					"culture": "other",
-					"picture": "mural_weathertop-entombment",
+					"picture": "mural_east-temple-burial-relief",
 					"sides": [
 						"all"
 					],
 					"quote": "The walls are covered with pictures of burial ceremonies and of other less peaceful rituals, carved in stone with merciless precision",
-					"hand": "FEAT.17 hand look weathertop_tomb"
+					"hand": "the temple's own relief (the user, 2026-12-10, looksmaxing; picture by Codex), in place of the stand-in weathertop_tomb"
 				}
 			]
 		},
