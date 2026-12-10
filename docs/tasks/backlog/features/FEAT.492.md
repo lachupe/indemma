@@ -148,7 +148,20 @@ hide button on a card for a few seconds after its member joined; delete Kind.FUL
 world's group marks (`figures()`, colours) skip members for which `GroupView.is_group_shown(id)` is false; (3) the
 Group window (View › Group…, the card's right-click "Group…", the chips); (4) registry row `group.shown_as`, ADR, docs.
 No migration of the old `group_frames` field: it is dropped (the user, 2026-12-05: rip out, do not migrate).
-Blockers / unverified: the user's "who supports group manager, (how to turn it on)" is asked, not answered yet.
+Blockers / unverified: none.
+
+## Who is in the group data (the user's question, answered 2026-12-10)
+
+The user, asked what "who supports group manager, (how to turn it on)" meant: "I am not sure if people can disable it in
+game or the player has to enable it somehow too."
+
+MUME's help (read 2026-12-10): https://mume.org/help/group says "The health of your group members, where they are, and
+details about their states, such as their position, condition, and other affects are automatically shared."
+https://mume.org/help/gmcp_group: "Group.<command> are sent from the server as something changes about the player's
+group", every field of a member optional but `id`. The pages name no way for a member to switch the sharing off and no
+step to switch it on. So: nothing to enable, every member of the group is in the data; the window needs no "supports"
+column. A member whose fields MUME leaves out (a "Someone", no hp figures) is shown with what there is. The only switch
+is ours: View › Group frames, the window's first control.
 
 ## Answer 2026-12-08
 
