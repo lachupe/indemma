@@ -13,8 +13,8 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/map_doors_smoke.gd
 
-const SHIPPED: PackedStringArray = ["res://data/profiles/default/bindings.txt", "res://data/profiles/default/aliases.txt",
-	"res://data/profiles/include/doors.txt"]
+const SHIPPED: PackedStringArray = ["res://data/config/system/keys.txt", "res://data/config/system/aliases.txt",
+	"res://data/config/templates/core.txt"]
 
 var failed: bool = false
 var sent: Array[String] = []
@@ -114,7 +114,7 @@ func run() -> void:
 		"no secret door offered: `exit`, and the line still goes: %s" % [sent])
 	# No shipped line runs the retired #door.
 	var old: Array[String] = []
-	for path: String in SHIPPED + PackedStringArray(["res://data/profiles/include/aza.txt"]):
+	for path: String in SHIPPED:
 		for line: String in FileAccess.get_file_as_string(path).split("\n"):
 			if not line.begins_with("# ") and (line.contains("#door ") or line.contains("{#door") or line.ends_with("#door")):
 				old.append(line)

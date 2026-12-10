@@ -193,6 +193,7 @@ var strip := QuickStrip.new()
 ## The door row (TODO 8.13 step 6): beside the fight line over the cells (selected_row), while the body's room has a
 ## door the client may name.
 var doors := DoorRow.new()
+var quick := QuickButtons.new()
 ## The status line's middle, between the switches and the figures: the good spells as switches, the troubles at
 ## its right end (docs/current/hud-and-input.md, "Lower right: effects, modes and figures").
 var effects := EffectsStrip.new()
@@ -326,6 +327,12 @@ func _init() -> void:
 		refresh_skills()
 		queue_layout())
 	doors.minimum_size_changed.connect(queue_layout)
+	selected_row.add_child(quick)
+	quick.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	quick.visibility_changed.connect(func() -> void:
+		refresh_skills()
+		queue_layout())
+	quick.minimum_size_changed.connect(queue_layout)
 	skills.name = "SkillsBar"
 	skills.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left_row.add_child(skills)
@@ -759,9 +766,9 @@ func refresh_skills() -> void:
 	skills.visible = any_visible(skills)
 	left_row.visible = any_visible(left_row)
 	cell_row.visible = skill_buttons.visible or spell_buttons.visible
-	selected_row.visible = target.visible or doors.visible
+	selected_row.visible = target.visible or doors.visible or quick.visible
 	fight_row.visible = any_visible(fight_row)
-	bars.visible = left_row.visible or fight_row.visible or orders.visible or smart.visible or doors.visible
+	bars.visible = left_row.visible or fight_row.visible or orders.visible or smart.visible or doors.visible or quick.visible
 
 static func any_visible(box: Node) -> bool:
 	for child: Node in box.get_children():
@@ -1254,7 +1261,14 @@ func fit_fight_row(room: float, line_room: float = INF) -> float:
 			wanted = maxf(line, door)
 		else:
 			wanted = line + (gap if target.visible else 0.0) + door
-	selected_row.visible = target.visible or doors.visible
+	if quick.visible:
+		var beside: float = wanted + gap if target.visible or doors.visible else 0.0
+		if not selected_row.vertical and beside + quick.least_width() > room:
+			selected_row.vertical = true
+		quick.fit(room if selected_row.vertical else room - beside)
+		var quick_width: float = quick.get_combined_minimum_size().x
+		wanted = maxf(wanted, quick_width) if selected_row.vertical else beside + quick_width
+	selected_row.visible = target.visible or doors.visible or quick.visible
 	var width: float = clampf(maxf(cells, wanted), cells, maxf(cells, minf(room, line_room))) # the line within `line_room`
 	return maxf(width, fight_row.get_combined_minimum_size().x)
 

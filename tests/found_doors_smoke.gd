@@ -51,7 +51,7 @@ func run() -> void:
 	app.link = link
 	root.add_child(app)
 	await settle(4)
-	app.profile = {"name": "Seeker", "character": "Seeker", "slug": "found-doors-test-%d" % OS.get_process_id(), "mode": "explorer"}
+	app.profile = {"name": "Seeker", "slug": "found-doors-test-%d" % OS.get_process_id(), "mode": "explorer"}
 	var overlay := MapOverlay.new()
 	bake_made_up(map, overlay)
 	app.startup_watch.finish_load(StartupWatch.load_result(map, overlay, "synthetic.xml", ""))

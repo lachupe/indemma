@@ -109,11 +109,19 @@ func check_parity(map_path: String) -> void:
 	print("  pipeline timings (land read): %s" % first.timings)
 	check(first.catalogue.layout == first.layout, "commit() leaves the layout the catalogue's")
 	var print_first: String = LayoutPipeline.fingerprint(first)
+	check_fingerprint_lines(first, print_first)
+	check_second(map_path, first, print_first)
+	check_serial(map_path, first)
+	check_relayout(first, print_first)
+
+func check_fingerprint_lines(first: LayoutPipeline.LayoutResult, print_first: String) -> void:
 	var held_lines: PackedStringArray = LayoutPipeline.fingerprint_lines(first)
 	check(not held_lines.is_empty() and ("\n".join(held_lines) + "\n").sha256_text() == print_first,
 		"the fingerprint is the SHA-256 of fingerprint_lines(), one newline after each line")
 	check(LayoutPipeline.fingerprint_lines(first, func(id: String) -> String: return id) == held_lines,
 		"fingerprint_lines() through an identity `rename` is the lines of none")
+
+func check_second(map_path: String, first: LayoutPipeline.LayoutResult, print_first: String) -> void:
 	var second: LayoutPipeline.LayoutResult = pipeline_load(map_path, first.surface, true, true)
 	check(second.error.is_empty(), "the second load reads the map")
 	print("  pipeline timings (land kept, the ways worked out): %s" % second.timings)
@@ -125,7 +133,8 @@ func check_parity(map_path: String) -> void:
 	check(LayoutPipeline.fingerprint(ahead) == print_first, "the ways worked out ahead give the same fingerprint")
 	print("  ways worked out on the loader's thread in %d ms, seated in %.1f ms" % [int(ahead.timings.get("seat_ms", -1)),
 		ahead.layout.seat_ms])
-	check_serial(map_path, first)
+
+func check_relayout(first: LayoutPipeline.LayoutResult, print_first: String) -> void:
 	var opts := LayoutPipeline.Options.new()
 	opts.share_from = first.layout
 	opts.check_edits = false

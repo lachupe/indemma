@@ -369,7 +369,7 @@ static func mesh_of(points: PackedVector3Array, normals: PackedVector3Array, col
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
 
 ## How many pieces the last build laid, all families.

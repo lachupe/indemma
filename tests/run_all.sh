@@ -154,6 +154,7 @@ done
 tier_of() { awk -v n="$1" '$1 == n { t = $2 } END { print (t == "" ? "map" : t) }' tests/tiers.txt; }
 export -f tier_of
 export TEST_ROOM_BUDGET_GB="${TEST_ROOM_BUDGET_GB:-2}"
+export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
 export MAP_RSS_CAP_MB="${MAP_RSS_CAP_MB:-9000}"
 export MAP_GROUP_SECONDS="${MAP_GROUP_SECONDS:-$(( 870 - ${TEST_TIMEOUT:-600} > 60 ? 870 - ${TEST_TIMEOUT:-600} : 60 ))}"
 # Only python_unittests named: that and nothing more.
@@ -348,6 +349,7 @@ by_length() {
   done | sort -k1,1nr | awk '{ print $2 }'
 }
 word_of() { awk -v n="$1" -v w="$2" '$1 == n { for (i = 3; i <= NF; i++) { if ($i == "--") break; if ($i == w) found = 1 } } END { exit !found }' tests/tiers.txt; }
+world_readonly_of() { [[ "$(sed -n '2p' "tests/$1.gd" 2>/dev/null)" == "# world: readonly" ]]; }
 serial_of() { word_of "$1" serial; }
 idle_of() { word_of "$1" idle; }
 shared_of() { awk -v n="$1" 'BEGIN { ok = 0 } $1 == n { t = $2; ok = (t == "map" && NF >= 3) ? 0 : 1; for (i = 3; i <= NF; i++) { if ($i == "--") break; if ($i == "serial" || $i == "own" || $i == "idle") ok = 0 } } END { exit !(ok && (t == "fast" || t == "map")) }' tests/tiers.txt; }
@@ -464,12 +466,22 @@ if (( ${#pooled[@]} > 1 )); then
 else
   together+=("${pooled[@]}")
 fi
-if (( ${#pooled_map[@]} > 1 )); then
-  count="${MAP_GROUPS:-$(( slots > 2 ? slots - 1 : 1 ))}"
-  (( count > ${#pooled_map[@]} )) && count=${#pooled_map[@]}
-  pack shared-map- "$count" "${pooled_map[@]}"
+pooled_world=() pooled_rest=()
+for name in "${pooled_map[@]}"; do
+  if world_readonly_of "$name"; then pooled_world+=("$name"); else pooled_rest+=("$name"); fi
+done
+if (( ${#pooled_world[@]} > 1 )); then
+  in_order "${pooled_world[@]}" > "$out/shared-map-world.txt"
+  lists+=("@$out/shared-map-world.txt")
 else
-  together+=("${pooled_map[@]}")
+  pooled_rest+=("${pooled_world[@]}")
+fi
+if (( ${#pooled_rest[@]} > 1 )); then
+  count="${MAP_GROUPS:-$(( slots > 2 ? slots - 1 : 1 ))}"
+  (( count > ${#pooled_rest[@]} )) && count=${#pooled_rest[@]}
+  pack shared-map- "$count" "${pooled_rest[@]}"
+else
+  together+=("${pooled_rest[@]}")
 fi
 python_pid=""
 if (( python )); then

@@ -32,7 +32,7 @@ func migration() -> void:
 	AtomicFile.write_text(folder.path_join("bindings.txt"), "#bind Right on mob=#examine_dialog $mob\n#bind F5=#do large_map\n")
 	AtomicFile.write_text(folder.path_join(RulesMigration.MARK), "done before FEAT.366\n")
 	var said: PackedStringArray = RulesMigration.run(folder)
-	var bound: String = FileAccess.get_file_as_string(folder.path_join("bindings.txt"))
+	var bound: String = FileAccess.get_file_as_string(ConfigTree.core_path(folder))
 	var examined: bool = said.size() >= 1 and said[0].contains("#examine_dialog rewritten to #examine")
 	check(examined and bound.contains("Right on mob=#examine $mob") and not bound.contains("examine_dialog") and bound.contains("#do large_map"),
 		"a profile migrated before gets only the new pass: %s" % bound)
@@ -45,7 +45,7 @@ func migration() -> void:
 		AtomicFile.write_text(cycled.path_join(mark), "done before FEAT.478\n")
 	AtomicFile.write_text(cycled.path_join("bindings.txt"), "#bind F7=#window transcript\n#bind hold:Alt=#hints\n#bind F8=#window map\n")
 	RulesMigration.run(cycled)
-	var rebound: String = FileAccess.get_file_as_string(cycled.path_join("bindings.txt"))
+	var rebound: String = FileAccess.get_file_as_string(ConfigTree.core_path(cycled))
 	check(rebound.contains("F7=#cycle view") and rebound.contains("#bind Alt=#peek reveal") and rebound.contains("F8=#window map")
 		and not rebound.contains("#hints") and not rebound.contains("#window transcript"),
 		"the deleted #window transcript and #hints become #cycle view and #peek reveal: %s" % rebound)

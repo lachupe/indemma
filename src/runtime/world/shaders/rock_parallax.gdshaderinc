@@ -56,15 +56,14 @@ vec3 rock_parallax(vec3 p, vec3 n, vec3 to_eye, sampler2D map, float tile, float
 	return p + shift;
 }
 
-// rock_parallax() on the plain projection of the shell (not turned), its height in slice `layer` of a texture array (the cave shell's
-// surfaces, FEAT.453).
-vec3 rock_parallax_layer(vec3 p, vec3 n, vec3 to_eye, sampler2DArray map, float layer, float tile, float depth, float share, int steps) {
+vec3 rock_parallax_layer(vec3 p, vec3 n, vec3 to_eye, sampler2DArray map, float layer, float tile, float depth, vec2 turn, bool turned, float share, int steps) {
 	float lod = clamp(log2(max(length(fwidth(p)), 1e-4) / tile * 1024.0), 0.0, 8.0);
 	if (steps <= 0 || share <= 0.0) {
 		return p;
 	}
 	vec3 a = abs(n);
 	int axis = a.x >= a.y && a.x >= a.z ? 0 : (a.y >= a.z ? 1 : 2);
+	vec3 side = vec3(n.x < 0.0 ? -1.0 : 1.0, n.y < 0.0 ? -1.0 : 1.0, n.z < 0.0 ? -1.0 : 1.0);
 	float most = max(a.x, max(a.y, a.z));
 	vec3 shift = -(to_eye - n * dot(to_eye, n)) * depth * share * smoothstep(0.6, 0.8, most);
 	float count = float(steps);
@@ -72,7 +71,7 @@ vec3 rock_parallax_layer(vec3 p, vec3 n, vec3 to_eye, sampler2DArray map, float 
 	float last_t = 0.0;
 	for (int i = 1; i <= steps; i++) {
 		float t = float(i) / count;
-		float height = textureLod(map, vec3(rock_parallax_uv(p + shift * t, axis, vec3(1.0), tile, vec2(1.0, 0.0), false), layer), lod).a;
+		float height = textureLod(map, vec3(rock_parallax_uv(p + shift * t, axis, side, tile, turn, turned), layer), lod).a;
 		float gap = t - (1.0 - height);
 		if (gap >= 0.0) {
 			return p + shift * mix(last_t, t, clamp(last_gap / min(last_gap - gap, -1e-5) * -1.0, 0.0, 1.0));

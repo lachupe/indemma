@@ -220,6 +220,6 @@ static func dark(icon: PortalIcon, half: float, spring: float, z: float, tone: C
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	var panel := ArrayMesh.new()
-	panel.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(panel, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var material: ShaderMaterial = OpeningDark.arch(clear_half if clear_half > 0.0 else half, spring, tone)
 	icon.add_piece(panel, Transform3D.IDENTITY, material, "Mouth")

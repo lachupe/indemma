@@ -22,9 +22,7 @@ signal play_profile(slug: String)
 signal new_profile_pressed
 signal back_pressed
 
-## The list's columns (guide 9.2): the profile's name expands, the role and Discovery as wide as their words.
-const COLUMNS: Array[Dictionary] = [{"title": "Profile", "width": 0.0}, {"title": "Role", "width": 180.0},
-	{"title": "Discovery", "width": 72.0}]
+const COLUMNS: Array[Dictionary] = [{"title": "Character", "width": 0.0}, {"title": "Discovery", "width": 72.0}]
 
 var store: ProfileStore
 var races: ProfileRaces
@@ -121,17 +119,16 @@ func build_rows() -> void:
 	rows_scroll.custom_minimum_size.y = row_panels.size() * (HudStyle.LIST_ROW + HudStyle.GAP_LIST_ROW)
 	show_selection()
 
-## A profile's row (ListRow, guide 9.3): its name in `title`, its role, Discovery. A click selects, a double click plays.
 func build_row(slug: String, profile: Dictionary) -> ListRow:
 	var name_cell := HudStyle.text(str(profile.get("name", slug)), HudStyle.SMALL_SIZE, &"title")
 	name_cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var row := ListRow.new([name_cell, role_of(profile), "On" if str(profile.get("mode", "")) == "explorer" else "Off"], COLUMNS)
+	var row := ListRow.new([name_cell, "On" if str(profile.get("mode", "")) == "explorer" else "Off"], COLUMNS)
 	row.name = "Row_" + slug
 	row.index = row_panels.size()
 	# Clicks are the row's; the wheel passes on to the rows' scroll.
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	HudStyle.tint(row.cells()[2], &"text_dim")
+	HudStyle.tint(row.cells()[1], &"text_dim")
 	row.picked.connect(func(_row: ListRow) -> void: select(slug))
 	row.activated.connect(func(_row: ListRow) -> void:
 		select(slug)
@@ -139,11 +136,6 @@ func build_row(slug: String, profile: Dictionary) -> ListRow:
 	row_panels[slug] = row
 	row.paint()
 	return row
-
-## A profile's role: the MUME character it plays (its own name where it has no other), as the account's list shows it.
-static func role_of(profile: Dictionary) -> String:
-	var character: String = str(profile.get("character", ""))
-	return "plays %s" % (character if not character.is_empty() else str(profile.get("name", "")))
 
 ## The selection's line: race, class, the level last seen and when it was last played.
 func details_of(profile: Dictionary) -> String:

@@ -1,11 +1,14 @@
 ---
 id: "FIX.1004"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Land build"
+owner: "unassigned"
+landed: "09135b5cd035 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1004 — The land bake is never told when the detail mask changes
@@ -65,3 +68,15 @@ Implemented: nothing yet
 Validation: none
 Next action: after PERF.61 lands, announce the detail mask's changed cells through land_changed_in()
 Blockers / unverified: PERF.61 landing first; the seam is inferred from the shader and not yet seen in a picture
+
+### Slice 1 (2026-12-09, branch `fix/1004-detail-mask-requeue`, cut from main after PERF.61 and PERF.15)
+
+Implemented: `GroundTextures.detail_changed()` bounds the mask texels whose built state differs between the old and
+the new detail mask (a texel outside a mask's box counts as not built, so a moved box announces only real changes);
+`detail_cells()` turns them into cells; `update_detail()` hands that one rectangle to `WorldTerrain.land_changed_in()`
+when it has area. A step that changes no room's built state announces nothing.
+Touches only `src/runtime/world/ground_textures.gd` and tests; not `world_terrain.gd`, not the land shaders.
+Validation: `tests/detail_changed_smoke.gd` (300 made-up masks and moves against a texel-by-texel comparison; an
+unchanged mask is quiet; the first mask; texels to cells); `tools/quick_gate.sh`.
+Blockers / unverified: the GPU tour leg of the acceptance was not run (the user, 2026-12-09: no long measure runs
+today); the seam is still inferred from the shader, not seen in a picture.

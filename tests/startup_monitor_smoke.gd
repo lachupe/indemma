@@ -520,11 +520,25 @@ func check_panel() -> void:
 	var opened: Rect2 = panel.details.get_global_rect()
 	check(opened.end.y <= screen.y - WindowPlace.bottom_band() and opened.position.y >= 0.0 and panel.size.y <= LoadingPanel.LINE + 1.0,
 		"as a window of their own above the line, the line still one line: %s" % str(opened))
-	# The user, 2026-12-04: "Start-up details window is jerkin and changing the sizee every time it's strings change".
 	(panel.rows["map"]["explain"] as Label).visible = false
 	panel.place()
 	check(panel.details.get_global_rect() == opened, "a step's words going leave the open details where and as large as they were: %s to %s"
 		% [opened, panel.details.get_global_rect()])
+	var window := PanelContainer.new()
+	HudStyle.window_ground(window, 8.0)
+	root.add_child(window)
+	var free: float = opened.size.x + 2.0 * LoadingPanel.MARGIN
+	window.size = Vector2(maxf(40.0, screen.x - 2.0 * free - 2.0), opened.size.y)
+	window.position = ((screen - window.size) * 0.5).round()
+	panel.place()
+	var beside: Rect2 = panel.details.get_global_rect()
+	var fits: bool = screen.x - window.get_global_rect().end.x >= free
+	check(panel.details.z_index > window.z_index and panel.details.z_index > panel.z_index, "the details draw above the windows and the line")
+	check(not fits or (not beside.intersects(window.get_global_rect()) and beside.position.x >= window.get_global_rect().end.x
+		and beside.end.x <= screen.x), "with a window in the middle they stand to its right, clear of it: %s beside %s" % [beside, window.get_global_rect()])
+	window.free()
+	panel.place()
+	check(panel.details.get_global_rect() == opened, "and return to the middle once it is gone")
 	panel.details_button.pressed.emit()
 	check(not panel.details.visible and panel.details_button.text == "Details", "the button closes them (no key: the F keys are for play)")
 	var before: float = panel.bar.share()

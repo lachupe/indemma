@@ -276,7 +276,7 @@ static func model_meshes(node: Node, frame: Transform3D, found: Array[Array]) ->
 			var part: Mesh = mesh
 			if mesh.get_surface_count() > 1:
 				var single := ArrayMesh.new()
-				single.add_surface_from_arrays(mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
+				GpuReadback.add_held(single, mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
 				part = single
 			found.append([part, here, material, str(node.name if str(node.name).begins_with(GemLeaves.NODE_PREFIX) else node.get_parent().name) if GemLeaves.is_leaf(node) else ""])
 	for child: Node in node.get_children():
@@ -854,7 +854,7 @@ static func surface_of(mesh: Mesh, surface: int) -> Mesh:
 	if mesh.get_surface_count() == 1:
 		return mesh
 	var single := ArrayMesh.new()
-	single.add_surface_from_arrays(mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
+	GpuReadback.add_held(single, mesh.surface_get_primitive_type(surface), GpuReadback.arrays(mesh, surface))
 	return single
 
 func build_path(across: float, deep: float, look: Dictionary) -> void:
@@ -1023,7 +1023,7 @@ static func mound_mesh(shape: Dictionary) -> ArrayMesh:
 			for corner: int in [a, b, c, a, c, d]:
 				tool.add_index(corner)
 	tool.generate_normals()
-	return tool.commit()
+	return GpuReadback.made(tool)
 
 func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
 	var found: Dictionary = {"tint": Color(str(MapRoomView.COLORS["FIELD"])), "type": 0, "land": true, "origin": Vector2.ZERO, "low": 0.0}

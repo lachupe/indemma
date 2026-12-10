@@ -128,6 +128,7 @@ func commit(at: int = -1) -> int:
 		var node := MultiMeshInstance3D.new()
 		node.name = "Barrier%d_%s_%d" % [side, accent, index]
 		node.multimesh = many
+		node.lod_bias = FarLevels.bias_of(placements)
 		var material: ShaderMaterial = group["material"]
 		node.material_override = material
 		node.set_meta("opaque_material", material)

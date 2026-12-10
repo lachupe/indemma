@@ -566,7 +566,7 @@ overlay_keys_smoke parked
 overlay_provenance_smoke parked
 panel_walk_description_smoke map
 place_mist_smoke map
-plans_late_smoke map
+plans_late_smoke map own
 portal_icons_smoke map
 profiles_smoke map
 props_placed_smoke map
@@ -819,17 +819,20 @@ land_rings_smoke fast
 point_sounds_smoke fast
 audio_command_smoke fast
 cast_stance_smoke map own
+start_pick_smoke fast
 edge_faces_discovery_smoke fast
 side_run_facts_smoke fast
 side_run_facts_smoke fast
 cast_stance_smoke map own
 baked_fixture_smoke fast
-adapter_rule_smoke fast
 system_report_smoke fast
-safe_start_smoke fast
+start_ladder_smoke fast
 land_bake_plan_smoke fast
+detail_changed_smoke fast
 bed_stingers_smoke fast
 warm_pick_smoke fast
+model_levels_smoke fast
+room_build_readback_smoke fast
 secret_owner_smoke fast
 way_kind_rules_smoke fast
 shipped_fonts_smoke fast
@@ -838,7 +841,14 @@ fight_sounds_smoke map
 spell_shots_smoke map
 step_sounds_smoke map
 room_acoustics_smoke map
-main_thread_writes_smoke fast
 wall_fade_cone_smoke fast
+main_thread_writes_smoke fast
+quick_buttons_smoke fast
+input_output_delay_smoke fast
 ui_sounds_smoke map
+place_bed_smoke fast
+mob_voices_smoke fast
+skill_sounds_smoke fast
+spell_touches_smoke fast
 way_kit_places_smoke map
+world_readonly_smoke fast

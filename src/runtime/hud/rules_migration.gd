@@ -1,41 +1,14 @@
 class_name RulesMigration
 extends RefCounted
 
-# The one pass over the player's rules files that FEAT.365 needs (docs/tasks/client-language/spec.md, "Where things
-# live"): the key table and `#do ACTION` are gone, so a `#do ID` in aliases, bindings, buttons or vars is rewritten to
-# the command that action became, `#close` to `#dismiss` and `#keys` to `#window keys`. Each file changed keeps a
-# `.bak` of what it was; a marker file says the pass ran, so it runs once. An id that has no command now (the smart
-# panel's, the door row's, the calls') becomes a `#print` saying so, so that the key still says something.
-# FEAT.366 adds a second pass with its own marker: `#examine_dialog` became `#examine` (one command for a figure and a
-# thing). A pass that ran leaves its marker, so a profile migrated before still gets the passes it has not had.
-# FEAT.368 adds a third: the Gag list of before (gags.txt, FEAT.34) becomes `#gag` actions in the Core's actions.txt
-# (migrate_gags()): one system, the old file kept as gags.txt.bak.
-# FEAT.394 adds a fourth (migrate_includes()): the shipped defaults that were the user's own habits moved into the
-# include file `aza`, so a rules folder that was in use before gets `#include aza` in the Core's aliases.txt, once; a
-# new player's folder starts with the shipped core alone.
-# FEAT.478 adds a fifth (cycle_line_of()): its slice 2 deleted `#window transcript` (Ctrl+T's old toggle) and `#hints`
-# (the key hints' hold), so a player's own lines that name them are rewritten to `#cycle view` and `#peek reveal`, once.
-# FEAT.479 adds a sixth (stat_line_of()): a key bound to `#stat` (Ctrl+P, which sent `stat` and only blinked the figures)
-# peeks MUME's stat while held, `#peek stat`, once (the user, 2026-12-04: "Ctrl+P does not work. First of all, i wanted
-# it also to be numpad enter, but ok, keep both").
-
-## The marker the pass leaves in the rules' folder.
 const MARK: String = "rules-migrated-feat365"
-## The marker of FEAT.366's pass (`#examine_dialog` to `#examine`).
 const MARK_EXAMINE: String = "rules-migrated-feat366"
-## The marker of FEAT.478's pass (`#window transcript` to `#cycle view`, `#hints` to `#peek reveal`).
 const MARK_CYCLE: String = "rules-migrated-feat478"
-## The marker of FEAT.479's pass (a key's `#stat` to `#peek stat`).
 const MARK_STAT: String = "rules-migrated-feat479"
-## The marker of FEAT.368's pass (gags.txt to `#gag` actions).
 const MARK_GAGS: String = "rules-migrated-feat368"
 const OLD_GAGS: String = "gags.txt"
-## The marker of FEAT.394's pass (`#include aza` for a folder in use before the shipped defaults were split).
 const MARK_INCLUDES: String = "rules-migrated-feat394"
-## The include file the old shipped defaults went to.
 const MOVED_TO: String = "aza"
-## FIX.698: the starter's tell Highlight said a notice beside the player's frame as well as FloatingMessages' float above
-## the action bar; the exact starter line becomes a pulse, once.
 const MARK_TELL_NOTICE: String = "rules-migrated-fix698"
 const HIGHLIGHTS: String = "highlights.txt"
 const TELL_NOTICE: String = "* tells you * => green bold notice"
@@ -43,7 +16,6 @@ const TELL_PULSE: String = "* tells you * => green bold pulse"
 const OLD_GAGS_STATE: String = "gags-state.json"
 const KINDS_PREFIX: Array[String] = ["aliases", "bindings", "buttons", "vars"]
 
-## What each key-table action became (the table of docs/tasks/client-language/feat-365-plan.md).
 static func command_of(id: String) -> String:
 	var fixed: Dictionary[String, String] = {
 		"flee": "flee", "escape": "escape", "flee.hold": "flee", "attack": "kill $target", "bash": "bash",
@@ -86,7 +58,6 @@ static func command_of(id: String) -> String:
 				return "%s exit %s" % [verb, way]
 	return ""
 
-## One line rewritten.
 static func line_of(line: String) -> String:
 	var out: String = line
 	var at: int = out.find("#do ")
@@ -104,12 +75,9 @@ static func line_of(line: String) -> String:
 		out = replace_word(out, pair[0], pair[1])
 	return out
 
-## One line rewritten by FEAT.366's pass: `#examine_dialog` is `#examine`.
 static func examine_line_of(line: String) -> String:
 	return replace_word(line, "#examine_dialog", "#examine")
 
-## One line rewritten by FEAT.478's pass: the deleted `#window transcript` is `#cycle view`, and `#hints` is
-## `#peek reveal`, which runs on the key's press and ends on its release, so a `hold:` before it goes.
 static func cycle_line_of(line: String) -> String:
 	var out: String = replace_word(line, "#window transcript", "#cycle view")
 	if out.contains("#hints"):
@@ -119,14 +87,11 @@ static func cycle_line_of(line: String) -> String:
 			out = out.substr(0, bind) + out.substr(bind + 5)
 	return out
 
-## One line rewritten by FEAT.479's pass: a binding's `#stat` is `#peek stat` (held, MUME's stat in the lower right).
-## Only bindings: an alias or a button that sends `#stat` reads the figures again, as before.
 static func stat_line_of(line: String) -> String:
 	if not line.strip_edges().begins_with("#bind"):
 		return line
 	return replace_word(line, "#stat", "#peek stat")
 
-## `word` replaced where it stands as a whole command word (not "#closed", not "#keystone").
 static func replace_word(text: String, word: String, by: String) -> String:
 	var out: String = text
 	var at: int = out.find(word)
@@ -140,14 +105,20 @@ static func replace_word(text: String, word: String, by: String) -> String:
 			at = out.find(word, end)
 	return out
 
-## Runs the passes under `root` that have not run yet, each once (its marker). Returns one line per file changed.
 static func run(root: String) -> PackedStringArray:
 	var said: PackedStringArray = []
-	if ScriptRun.refuses(root, "RulesMigration"):
+	if ScriptRun.refuses(root, "RulesMigration") or DirAccess.open(root) == null:
 		return said
-	var folder := DirAccess.open(root)
-	if folder == null:
-		return said
+	if not FileAccess.file_exists(root.path_join(ConfigMove.MARK)):
+		said.append_array(flat_passes(root))
+		said.append_array(migrate_gags(root))
+		said.append_array(migrate_includes(root))
+		said.append_array(ConfigMove.run(root))
+	said.append_array(migrate_tell_notice(root))
+	return said
+
+static func flat_passes(root: String) -> PackedStringArray:
+	var said: PackedStringArray = []
 	for pass_info: Array in [[MARK, line_of, "the old key table's #do, #close and #keys rewritten"],
 			[MARK_EXAMINE, examine_line_of, "#examine_dialog rewritten to #examine"],
 			[MARK_CYCLE, cycle_line_of, "#window transcript rewritten to #cycle view, #hints to #peek reveal"],
@@ -156,7 +127,7 @@ static func run(root: String) -> PackedStringArray:
 		if FileAccess.file_exists(mark):
 			continue
 		var rewrite: Callable = pass_info[1]
-		for name: String in folder.get_files():
+		for name: String in DirAccess.get_files_at(root):
 			if not name.ends_with(".txt") or not KINDS_PREFIX.any(func(kind: String) -> bool: return name.begins_with(kind)):
 				continue
 			var path: String = root.path_join(name)
@@ -167,19 +138,13 @@ static func run(root: String) -> PackedStringArray:
 			var made: String = "\n".join(lines)
 			if made == text:
 				continue
-			# The first pass's .bak is what the file was before any of them: later passes leave it.
 			if not FileAccess.file_exists(path + ".bak"):
 				AtomicFile.write_text(path + ".bak", text)
 			AtomicFile.write_text(path, made)
 			said.append("%s: %s (the file before: %s.bak)" % [name, pass_info[2], name])
 		AtomicFile.write_text(mark, "Rules rewritten once: %s.\n" % pass_info[2])
-	said.append_array(migrate_gags(root))
-	said.append_array(migrate_includes(root))
-	said.append_array(migrate_tell_notice(root))
 	return said
 
-## The starter's tell Highlight as a pulse with no notice, where the line stands as the starter wrote it (a player's
-## own change is left alone), once (MARK_TELL_NOTICE): a tell floats above the action bar already (FIX.698).
 static func migrate_tell_notice(root: String) -> PackedStringArray:
 	var said: PackedStringArray = []
 	var mark: String = root.path_join(MARK_TELL_NOTICE)
@@ -196,9 +161,6 @@ static func migrate_tell_notice(root: String) -> PackedStringArray:
 	AtomicFile.write_text(mark, "Rules rewritten once: the starter tell Highlight's notice became a pulse.\n")
 	return said
 
-## `#include aza` at the head of the Core's aliases.txt, once (MARK_INCLUDES), where the folder holds rules files or
-## profiles from before: what the shipped files gave such a player and now lives in aza stays theirs. The file before
-## is kept as aliases.txt.bak (unless an earlier pass kept one).
 static func migrate_includes(root: String) -> PackedStringArray:
 	var said: PackedStringArray = []
 	var mark: String = root.path_join(MARK_INCLUDES)
@@ -209,8 +171,7 @@ static func migrate_includes(root: String) -> PackedStringArray:
 		if name.ends_with(".txt") and InputProfile.KINDS.any(func(kind: String) -> bool: return name.begins_with(kind)):
 			in_use = true
 	if in_use:
-		var core := InputProfile.new()
-		var into: String = core.path_of("aliases", root)
+		var into: String = root.path_join("aliases.txt")
 		var before: String = FileAccess.get_file_as_string(into) if FileAccess.file_exists(into) else ""
 		if not ("#include %s" % MOVED_TO) in before.split("\n"):
 			if not before.is_empty() and not FileAccess.file_exists(into + ".bak"):
@@ -221,10 +182,6 @@ static func migrate_includes(root: String) -> PackedStringArray:
 	AtomicFile.write_text(mark, "Rules rewritten once: #include %s for a folder in use before FEAT.394.\n" % MOVED_TO)
 	return said
 
-## The Gag list's rules (gags.txt) as `#gag` lines, added to the end of the Core's actions.txt, once (MARK_GAGS). A rule
-## of a [group] is labelled by its group (group, group.2 ...) and written off where the group was switched off
-## (gags-state.json); one in no group has no label. A rule powwow's syntax cannot say (a `re:` regex, a colour
-## condition, too many choices) stays as a comment line saying so. gags.txt is renamed gags.txt.bak.
 static func migrate_gags(root: String) -> PackedStringArray:
 	var said: PackedStringArray = []
 	var mark: String = root.path_join(MARK_GAGS)
@@ -238,7 +195,7 @@ static func migrate_gags(root: String) -> PackedStringArray:
 			off = (state as Dictionary).get("off", [])
 		var lines: PackedStringArray = gag_lines(FileAccess.get_file_as_string(old), off)
 		if not lines.is_empty():
-			var into: String = InputProfile.new().path_of("actions", root)
+			var into: String = root.path_join("actions.txt")
 			var before: String = FileAccess.get_file_as_string(into) if FileAccess.file_exists(into) else ""
 			if not before.is_empty() and not before.ends_with("\n"):
 				before += "\n"
@@ -248,7 +205,6 @@ static func migrate_gags(root: String) -> PackedStringArray:
 	AtomicFile.write_text(mark, "Rules rewritten once: gags.txt became #gag actions.\n")
 	return said
 
-## The `#gag` lines of a gags.txt text: see migrate_gags(). `off` the groups switched off.
 static func gag_lines(text: String, off: Array) -> PackedStringArray:
 	var out: PackedStringArray = []
 	var group: String = ""

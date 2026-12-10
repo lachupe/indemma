@@ -1,0 +1,77 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+var PATH: String = test_path("mob-voices-smoke.cfg")
+
+const RACES: Dictionary = {"wolf": "beast.wolf", "bear": "beast.bear", "undead": "undead"}
+const OF: Dictionary = {"a grey wolf": "wolf", "a brown bear": "bear", "a wight": "undead", "a willow": "plant"}
+
+func run() -> void:
+	voice_checks()
+	rest_checks()
+	fallback_checks()
+	shipped_checks()
+	shot_checks()
+	end_test(0)
+
+func made() -> MobVoices:
+	return MobVoices.new({"races": RACES}, func(mob: String) -> String: return str(OF.get(mob, "")))
+
+func voice_checks() -> void:
+	var voices: MobVoices = made()
+	check(voices.voice_of("a grey wolf") == "beast.wolf", "a mob speaks with its race's voice")
+	check(voices.voice_of("a willow").is_empty(), "a race the table lacks is silent")
+	check(voices.voice_of("Somebody").is_empty(), "one the mob database does not know is silent")
+	check(voices.voice_of("you").is_empty() and voices.voice_of("").is_empty(), "your own character is no mob")
+	check(voices.said(MobVoices.HURT, "a wight", 10.0) == "mob.hurt.undead", "the event is the moment, then the voice")
+
+func rest_checks() -> void:
+	var voices: MobVoices = made()
+	voices.spoken("a grey wolf", 10.0)
+	check(voices.said(MobVoices.HURT, "a grey wolf", 10.5).is_empty(), "a mob that just cried rests before it is hurt aloud again")
+	check(not voices.said(MobVoices.HURT, "a grey wolf", 12.0).is_empty(), "after the rest it cries again")
+	check(voices.said(MobVoices.ATTACK, "a grey wolf", 12.0).is_empty(), "its attack cry rests longer")
+	check(not voices.said(MobVoices.DEATH, "a grey wolf", 10.1).is_empty(), "a death cry never waits")
+	check(not voices.said(MobVoices.HURT, "a brown bear", 10.5).is_empty(), "each mob rests on its own")
+	voices.forget()
+	check(not voices.said(MobVoices.ATTACK, "a grey wolf", 10.1).is_empty(), "a new room forgets the rests")
+
+func fallback_checks() -> void:
+	var sounds := SoundCatalogue.new({
+		"wolf.attack": {"on": ["mob.attack.beast.wolf"], "files": ["a.ogg"]},
+		"beast.attack": {"on": ["mob.attack.beast"], "files": ["b.ogg"]},
+		"beast.death": {"on": ["mob.death.beast"], "files": ["c.ogg"]},
+	})
+	var voices: MobVoices = made()
+	check(sounds.heard_on(voices.said(MobVoices.ATTACK, "a grey wolf", 0.0)) == "wolf.attack", "a voice's own cry plays")
+	check(sounds.heard_on(voices.said(MobVoices.ATTACK, "a brown bear", 0.0)) == "beast.attack", "a voice without one takes its kind's")
+	check(sounds.heard_on(voices.said(MobVoices.DEATH, "a grey wolf", 0.0)) == "beast.death", "moment by moment")
+	check(sounds.heard_on(voices.said(MobVoices.HURT, "a wight", 0.0)).is_empty(), "a kind with no cry for the moment is silent")
+
+func shipped_checks() -> void:
+	var sounds: SoundCatalogue = SoundCatalogue.shipped()
+	var table: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MobVoices.TABLE)), "races")
+	check(not table.is_empty(), "the shipped table names races")
+	for race: String in table:
+		var voice: String = str(table[race])
+		var id: String = sounds.heard_on(MobVoices.ATTACK + SoundCatalogue.PART + voice)
+		check(not sounds.playable(id).is_empty(), "race %s (%s) has an attack cry with a file" % [race, voice])
+
+func shot_checks() -> void:
+	var engine := SoundEngine.new(SoundSettings.new(PATH, false), true)
+	root.add_child(engine)
+	engine.shots = ShotVoices.new(engine)
+	engine.add_child(engine.shots)
+	engine.shots.set_process(false)
+	var fights := FightSounds.new(engine.shots)
+	fights.clock = func() -> float: return 50.0
+	check(fights.voice_shot(MobVoices.HURT, "a wight", null, FightSounds.YOURS, 0) == null, "with no voices bound nothing cries")
+	fights.mobs = made()
+	var shot: ShotVoices.Shot = fights.voice_shot(MobVoices.HURT, "a wight", null, FightSounds.YOURS, 0)
+	check(shot != null and shot.id == "mob.undead.hurt" and not shot.place.placed, "a wight hurt cries with the undead's voice: %s" % [shot.id if shot != null else ""])
+	check(fights.voice_shot(MobVoices.HURT, "a wight", null, FightSounds.OTHERS, FightSounds.BUSY + 1) == null,
+		"in a busy fight the cries of others are dropped")
+	check(fights.voice_shot(MobVoices.HURT, "a wight", null, FightSounds.OTHERS, 0) != null, "in a quiet one they are heard")
+	check(fights.voice_shot(MobVoices.HURT, "a willow", null, FightSounds.YOURS, 0) == null, "a silent race makes no shot")
+	fights.free()
+	engine.queue_free()

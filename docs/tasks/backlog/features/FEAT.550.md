@@ -98,3 +98,7 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.532
 Blockers / unverified: FEAT.532's ShotVoices pool; typed events for items/shop/doors in mumetext
+
+- The user's listen, 2026-12-09 (verbatim, the same message as on FEAT.584): "page - too long, unclear why this sound",
+  "open close - what? doors - does not fit", "swim - strange". Done: a tab turn is a tick, a window opening and closing
+  a soft rise and fall (Kenney maximize, minimize), swim strokes are small splashes from another pack.

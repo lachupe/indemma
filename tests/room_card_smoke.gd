@@ -255,7 +255,7 @@ func rows_alone() -> void:
 		[{"fighting": null, "position": "fighting"}, "fighting", InfoBar.state_colour_of()],
 		[{"fighting": null, "position": "standing"}, "riding pony", InfoBar.state_colour_of()],
 		[{"fighting": null, "position": "riding", "mount_name": ""}, "riding", InfoBar.state_colour_of()],
-		[{"fighting": null, "position": "standing", "mount_name": ""}, "ridden by Stolb", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "standing", "mount_name": ""}, "innkeeper", InfoBar.state_colour_of()],
 		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": ""}, "innkeeper", InfoBar.state_colour_of()],
 		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": "you"}, "innkeeper", InfoBar.state_colour_of()],
 		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": "you", "role": ""}, "your mount", InfoBar.state_colour_of()],
@@ -405,6 +405,15 @@ func least_height() -> void:
 	await settle(3)
 	var lowest: float = info.get_combined_minimum_size().y
 	check(lowest <= OLD_PLAIN, "with twelve people and a thing the card's least height is no more than the room panel's was: %.1f against %.1f" % [lowest, OLD_PLAIN])
+	var steed: Dictionary = {"id": 71, "name": "a hungry warg", "type": "npc", "position": "standing", "rider_name": "Stolb"}
+	var rider: Dictionary = {"id": 72, "name": "Stolb", "type": "player", "position": "riding", "mount_name": "hungry warg"}
+	var own: Dictionary = {"id": 73, "name": "a pony", "type": "npc", "position": "standing", "rider_name": "you"}
+	info.show_present_entries([steed, rider, own] as Array[Dictionary], [] as Array[Dictionary])
+	var listed: Array = info.people_list.rows.map(func(one: Dictionary) -> int: return one["key"])
+	check(listed == [72, 73], "a mount another rides has no row of its own, its rider and your own mount have: %s" % str(listed))
+	steed["fighting"] = "you"
+	info.show_present_entries([steed, rider] as Array[Dictionary], [] as Array[Dictionary])
+	check(info.people_list.rows.any(func(one: Dictionary) -> bool: return one["key"] == 71), "but one that fights you is listed")
 	info.show_present_entries([] as Array[Dictionary], [] as Array[Dictionary])
 	await settle(2)
 	# Within the gaps between the lines (InfoBar.LINE_GAP): the lists themselves have no least height, they scroll.

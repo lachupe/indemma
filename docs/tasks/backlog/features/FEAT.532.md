@@ -1,15 +1,12 @@
 ---
 id: "FEAT.532"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "3bdc54d1b38a 2026-12-09"
-stage: "shots"
-branch: "feat/fight-sounds-532"
-stage_note: "landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.532 — Fight and world sounds from their sources: tells while idle, damage and heavy damage, swings, hits, casting, spells landing, blows on others
@@ -217,3 +214,14 @@ Implemented: the fights and the tell (see "Built").
 Validation: tests/fight_sounds_smoke.gd (57 checks), tests/test_sound_catalogue.py, tests/test_sound_levels.py; tools/sound_replay.gd plays every fight id in the running game.
 Next action: gate and hand over; the user listens in game; then the second branch, spells and casting on FxPlayer.sounded, after FEAT.542 lands.
 Blockers / unverified: the mix is heard clip by clip on the audition page, not yet in a fight in game.
+
+- The user's listen, 2026-12-09 (verbatim): "west casting sounds more like black speech or something", "lightning - first
+  two only fit call lightning or so. For grasp and lightning both the sound shoul be faster, snappier", "force 3 - remove",
+  "travel, remove 2 and 3", "other - also very electronic". Done: the west murmur is the soft chant; the thunder takes are
+  call lightning's own (spell.named.call_lightning), the lightning group is three snaps of 0.4 s; the unknown-group
+  spell is a bell; force 3 and travel 2 and 3 were old files the catalogue no longer used: 24 such files are removed
+  from the pack.
+
+### Closed on the user's word (2026-12-09)
+
+The user: "You can close sound tickets, i will be testing in the game later" and, to the Coordinator: "sounds tickets: close them, i will raise fix if needed".

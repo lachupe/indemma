@@ -1055,7 +1055,7 @@ static func from_scene(scene: PackedScene, entry: Dictionary) -> Mesh:
 		found = bush_mesh(found, entry)
 	elif found != null:
 		found = KitDarken.of(found, entry)       # the entry's albedo and gain, where it has them (a ruin wall's weathered stone)
-	return FarLevels.with_levels(FarTree.with_far(found) if FarTree.wanted(entry) else found) if found != null else null   # FEAT.314: far levels
+	return FarTree.with_far(found) if found != null and FarTree.wanted(entry) else found
 
 ## How coarse a bush's reduced copy may look before the renderer draws it (with_lod()), as a share of the bush's height: the
 ## level of detail's key, which Godot compares with the size of a pixel where the bush stands (mesh_lod_threshold), so the
