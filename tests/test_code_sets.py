@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.shared import code_ran, store as store_mod  # noqa: E402
+from tests import scratch_tree  # noqa: E402
 from bake.shared.dirty import Dirty  # noqa: E402
 from bake.tools import code_sets  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
@@ -19,21 +20,21 @@ from tests.step_codes import codes  # noqa: E402
 
 class Fixture(unittest.TestCase):
     def setUp(self):
-        self.folder = tempfile.mkdtemp(prefix="fixture_sets_", dir=os.path.join(ROOT, "tests"))
+        self.folder = scratch_tree.folder("fixture_sets_")
         self.name = os.path.basename(self.folder)
         self.write("__init__.py", "")
         self.write("b.py", "def other():\n    return 1\n")
-        self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key * 2\n" % self.name)
+        self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key * 2\n" % self.name)
         self.store = store_mod.Store(os.path.join(self.folder, "pieces.sqlite"))
         self.patch = codes({"fixture": ""})
         self.patch.start()
         importlib.invalidate_caches()
-        self.a = importlib.import_module("tests.%s.a" % self.name)
+        self.a = importlib.import_module(self.name + ".a")
 
     def tearDown(self):
         self.patch.stop()
         self.store.close()
-        for name in [n for n in sys.modules if n.startswith("tests.%s" % self.name)]:
+        for name in [n for n in sys.modules if n.startswith(self.name)]:
             del sys.modules[name]
         shutil.rmtree(self.folder)
 
@@ -59,10 +60,10 @@ class Report(Fixture):
         self.assertEqual(list(sets), ["fixture"])
         (recorded,) = sets["fixture"].values()
         grouped = code_sets.by_folder(recorded)
-        self.assertEqual(grouped["tests/%s" % self.name], ["a.py"])
+        self.assertEqual(grouped[os.path.relpath(self.folder, ROOT)], ["a.py"])
         lines = []
         code_sets.report(sets, lines.append)
-        self.assertTrue(any(line.strip().startswith("tests/%s/" % self.name) and "a.py" in line for line in lines))
+        self.assertTrue(any(line.strip().startswith(os.path.relpath(self.folder, ROOT) + "/") and "a.py" in line for line in lines))
 
     def test_recorded_within_declared_holds_and_a_file_outside_fails(self):
         self.run_step()
@@ -71,10 +72,10 @@ class Report(Fixture):
         with unittest.mock.patch.object(code_sets, "row_name", return_value="fixture"):
             with unittest.mock.patch.object(code_sets, "declared", return_value=set(recorded)):
                 self.assertEqual(code_sets.problems(sets), [])
-            held = set(recorded) - {"tests/%s/a.py" % self.name}
+            held = set(recorded) - {os.path.relpath(self.folder, ROOT) + "/a.py"}
             with unittest.mock.patch.object(code_sets, "declared", return_value=held):
                 (found,) = code_sets.problems(sets)
-        self.assertEqual(found[3], ["tests/%s/a.py" % self.name])
+        self.assertEqual(found[3], [os.path.relpath(self.folder, ROOT) + "/a.py"])
 
     def test_a_step_without_a_row_is_a_problem(self):
         self.run_step()

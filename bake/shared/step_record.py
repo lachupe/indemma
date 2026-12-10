@@ -108,13 +108,12 @@ def begin():
     return run
 
 
-def entry_file(entry):
+def tool_file(entry):
     from bake.shared import code_ran
-    relative = entry.replace(".", os.sep) + ".py"
-    for base in code_ran.ROOTS:
-        if os.path.isfile(os.path.join(base, relative)):
-            return os.path.join(base, relative)
-    raise SystemExit("step_record: no module %s under %s" % (entry, ", ".join(code_ran.ROOTS)))
+    path = os.path.join(code_ran.ROOTS[0], entry + ".py")
+    if not os.path.isfile(path):
+        raise SystemExit("step_record: no tool %s in %s" % (entry, code_ran.ROOTS[0]))
+    return path
 
 
 def main(argv=None):
@@ -125,11 +124,12 @@ def main(argv=None):
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, **{SEED: "0"}))
     begin()
     entry, args = words[0], words[1:]
-    path = entry_file(entry)
-    sys.argv = [path] + args
     if "." in entry:
+        sys.argv = [entry] + args
         runpy.run_module(entry, run_name="__main__", alter_sys=True)
     else:
+        path = tool_file(entry)
+        sys.argv = [path] + args
         sys.path.insert(0, os.path.dirname(path))
         runpy.run_path(path, run_name="__main__")
 

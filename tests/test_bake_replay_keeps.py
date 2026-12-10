@@ -16,6 +16,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 from bake import recipe
+from tests import scratch_tree  # noqa: E402
 from bake.shared import code_ran, paths, reads, surface_resume, tile_keep  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV  # noqa: E402
 
@@ -87,7 +88,7 @@ class KeyHoldsEveryInput(unittest.TestCase):
             handle.write(text)
 
     def test_a_state_is_read_back_only_while_the_code_of_its_making_has_its_sums(self):
-        folder = tempfile.mkdtemp(prefix="made_by_", dir=os.path.join(ROOT, "tests"))
+        folder = scratch_tree.folder("made_by_")
         self.addCleanup(shutil.rmtree, folder)
         module = os.path.join(folder, "made_by.py")
         with open(module, "w") as handle:
@@ -101,7 +102,7 @@ class KeyHoldsEveryInput(unittest.TestCase):
         self.assertIsNone(surface_resume.load(self.folder, key, parts))
 
     def test_a_state_whose_inner_steps_file_is_edited_is_made_again(self):
-        folder = tempfile.mkdtemp(prefix="made_by_", dir=os.path.join(ROOT, "tests"))
+        folder = scratch_tree.folder("made_by_")
         self.addCleanup(shutil.rmtree, folder)
         module = os.path.join(folder, "inner_made_%d.py" % os.getpid())
         with open(module, "w") as handle:

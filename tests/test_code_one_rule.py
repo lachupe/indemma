@@ -16,6 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.shared import code_ran, store as store_mod  # noqa: E402
+from tests import scratch_tree  # noqa: E402
 from bake.shared.dirty import Dirty  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
@@ -63,21 +64,21 @@ class FixtureStep(unittest.TestCase):
     """A step with two modules: A (its pieces' code) imports B, whose function the step never calls."""
 
     def setUp(self):
-        self.folder = tempfile.mkdtemp(prefix="fixture_code_", dir=os.path.join(ROOT, "tests"))
+        self.folder = scratch_tree.folder("fixture_code_")
         self.name = os.path.basename(self.folder)
         self.write("__init__.py", "")
         self.write("b.py", "def other():\n    return 1\n")
-        self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key * 2\n" % self.name)
+        self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key * 2\n" % self.name)
         self.store = store_mod.Store(os.path.join(self.folder, "pieces.sqlite"))
         self.patch = codes({"fixture": "", "outer": ""})
         self.patch.start()
         importlib.invalidate_caches()
-        self.a = importlib.import_module("tests.%s.a" % self.name)
+        self.a = importlib.import_module(self.name + ".a")
 
     def tearDown(self):
         self.patch.stop()
         self.store.close()
-        for name in [n for n in sys.modules if n.startswith("tests.%s" % self.name)]:
+        for name in [n for n in sys.modules if n.startswith(self.name)]:
             del sys.modules[name]
         shutil.rmtree(self.folder)
 
@@ -101,7 +102,7 @@ class FixtureStep(unittest.TestCase):
         self.assertFalse(self.run_step())
         self.write("b.py", "def other():\n    return 22\n")
         self.assertFalse(self.run_step(), "B was imported, its function never ran: its pieces read back")
-        self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key * 3\n" % self.name)
+        self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key * 3\n" % self.name)
         self.assertTrue(self.run_step(), "A ran: its pieces are redone")
         self.assertFalse(self.run_step())
 
@@ -130,7 +131,7 @@ class FixtureStep(unittest.TestCase):
 
     def test_a_comment_edit_of_a_keeps_the_pieces(self):
         self.run_step()
-        self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    # a note\n    return key * 2\n" % self.name)
+        self.write("a.py", "from %s import b\n\n\ndef make(key):\n    # a note\n    return key * 2\n" % self.name)
         self.assertFalse(self.run_step())
 
     def test_a_piece_without_a_set_is_redone_once(self):
@@ -145,7 +146,7 @@ class FixtureStep(unittest.TestCase):
         self.store.db.execute("DELETE FROM piece WHERE kind='fixture.piece' AND key='a'")
         self.store.db.commit()
         self.assertFalse(self.run_step())
-        self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key * 4\n" % self.name)
+        self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key * 4\n" % self.name)
         self.assertTrue(self.run_step())
 
 
@@ -167,7 +168,7 @@ class BaseCopy(FixtureStep):
     def test_a_solver_edit_resolves_stage_one_and_stage_two_does_not_lay_the_old_solve(self):
         with codes({"stage1.solve": "", "stage2.solve": ""}):
             self.assertEqual((self.solve("stage1"), self.solve("stage2", "stage1")), ("kk", "kk"))
-            self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
+            self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
             importlib.reload(self.a)
             self.assertEqual(self.solve("stage1"), "kkk")
             self.assertEqual(self.solve("stage2", "stage1"), "kkk")
@@ -183,34 +184,36 @@ class BaseCopy(FixtureStep):
             self.assertEqual(second.source, "stage1")
             second.d.done()
             second.d.close()
-            self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
+            self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
             self.assertIsNone(tile_pieces.TileRecords("stage2", base="stage1", store=self.store).source)
 
 
 class CacheHit(unittest.TestCase):
     def test_an_entry_without_a_set_or_with_a_changed_file_is_not_a_hit(self):
-        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
-            path = os.path.join(folder, "m.py")
-            with open(path, "w") as handle:
-                handle.write("x = 1\n\n\ndef f():\n    return x\n")
-            recorded = code_ran.sums([path])
-            self.assertTrue(code_ran.hit(recorded))
-            self.assertFalse(code_ran.hit(None))
-            self.assertFalse(code_ran.hit({}))
-            with open(path, "w") as handle:
-                handle.write("x = 12\n\n\ndef f():\n    return x\n")
-            self.assertFalse(code_ran.hit(recorded))
-            self.assertEqual(code_ran.changed_files(recorded), [os.path.relpath(path, ROOT).replace(os.sep, "/")])
+        folder = scratch_tree.folder("cache_hit_")
+        self.addCleanup(shutil.rmtree, folder, True)
+        path = os.path.join(folder, "m.py")
+        with open(path, "w") as handle:
+            handle.write("x = 1\n\n\ndef f():\n    return x\n")
+        recorded = code_ran.sums([path])
+        self.assertTrue(code_ran.hit(recorded))
+        self.assertFalse(code_ran.hit(None))
+        self.assertFalse(code_ran.hit({}))
+        with open(path, "w") as handle:
+            handle.write("x = 12\n\n\ndef f():\n    return x\n")
+        self.assertFalse(code_ran.hit(recorded))
+        self.assertEqual(code_ran.changed_files(recorded), [os.path.relpath(path, ROOT).replace(os.sep, "/")])
 
     def test_a_hit_hands_its_files_to_the_record_running(self):
-        with tempfile.TemporaryDirectory(dir=ROOT) as folder:
-            path = os.path.join(folder, "m.py")
-            with open(path, "w") as handle:
-                handle.write("def f():\n    return 1\n")
-            recorded = code_ran.sums([path])
-            with code_ran.step("hit") as record:
-                self.assertTrue(code_ran.hit(recorded))
-            self.assertIn(os.path.realpath(path), record.files)
+        folder = scratch_tree.folder("cache_hit_")
+        self.addCleanup(shutil.rmtree, folder, True)
+        path = os.path.join(folder, "m.py")
+        with open(path, "w") as handle:
+            handle.write("def f():\n    return 1\n")
+        recorded = code_ran.sums([path])
+        with code_ran.step("hit") as record:
+            self.assertTrue(code_ran.hit(recorded))
+        self.assertIn(os.path.realpath(path), record.files)
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import recipe, release_resume, step_run  # noqa: E402
+from tests import scratch_tree  # noqa: E402
 from bake.shared import paths, store as store_mod  # noqa: E402
 
 A = '''import sys
@@ -124,7 +125,7 @@ class Release(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.base = os.path.realpath(self.tmp.name)
-        self.folder = tempfile.mkdtemp(prefix="fixture_release_", dir=os.path.join(ROOT, "tests"))
+        self.folder = scratch_tree.folder("fixture_release_")
         self.addCleanup(shutil.rmtree, self.folder, True)
         self.name = os.path.basename(self.folder)
         self.write(self.folder, "__init__.py", "")
@@ -135,10 +136,11 @@ class Release(unittest.TestCase):
         os.makedirs(self.data)
         self.write(self.data, "d.txt", "one")
         self.write(self.data, "e.txt", "two")
-        env = unittest.mock.patch.dict(os.environ, {"SCRATCH": os.path.join(self.base, "scratch"), paths.STORE_ENV: os.path.join(self.base, "store", "pieces.sqlite")})
+        env = unittest.mock.patch.dict(os.environ, {"SCRATCH": os.path.join(self.base, "scratch"), paths.STORE_ENV: os.path.join(self.base, "store", "pieces.sqlite"),
+                                                    "PYTHONPATH": scratch_tree.child_env()["PYTHONPATH"]})
         env.start()
         self.addCleanup(env.stop)
-        modules = {tag: "tests.%s.step_%s" % (self.name, tag) for tag in "abc"}
+        modules = {tag: "%s.step_%s" % (self.name, tag) for tag in "abc"}
         steps = {tag: recipe.Code(python=(module,), entry=module) for tag, module in modules.items()}
         steps["z"] = recipe.Code(python=(modules["a"],), always="a fixture's always step")
         patch = unittest.mock.patch.dict(recipe.RELEASE_STEPS, steps, clear=True)
@@ -192,10 +194,10 @@ class Reaches(Release):
         self.write(self.data, "f.txt", "at import")
         self.write(self.data, "g.txt", "child")
         self.write(self.folder, "step_d.py", D % os.path.join(self.data, "f.txt"))
-        self.write(self.folder, "step_e.py", E % ("tests.%s.child" % self.name))
+        self.write(self.folder, "step_e.py", E % ("%s.child" % self.name))
         self.write(self.folder, "child.py", CHILD)
         for tag in "de":
-            self.modules[tag] = "tests.%s.step_%s" % (self.name, tag)
+            self.modules[tag] = "%s.step_%s" % (self.name, tag)
             recipe.RELEASE_STEPS[tag] = recipe.Code(python=(self.modules[tag],), entry=self.modules[tag])
 
     def commands(self, work):
