@@ -23,6 +23,7 @@ place_particles.gd read `family` and nothing else of the words.
 import argparse
 import collections
 import json
+import re
 import os
 import sys
 
@@ -75,6 +76,16 @@ def entry_of(value, basis, quote):
     if isinstance(value, dict) and isinstance(value.get('amount'), str):
         out['amount'] = value['amount']
     return out
+
+
+DRIPPING = re.compile(r"[^.]*\b(?:water|rain(?:water)?|moisture)\b[^.]*\b(?:drip\w*|trickl\w*|seep\w*|leak\w*)[^.]*"
+                      r"|[^.]*\b(?:drip\w*|trickl\w*)\b[^.]*\b(?:water|roof|ceiling)\b[^.]*", re.I)
+
+
+def dripping(desc):
+    """The sentence of a room's description that has water dripping or trickling in, '' for none."""
+    found = DRIPPING.search(' '.join(desc.split()))
+    return found.group(0).strip() if found else ''
 
 
 def stated_ground(r, table):
@@ -134,6 +145,13 @@ def plan(mm, index, readings, table=None):
             room[field] = entry
             count['%s written' % field] += 1
         room = rooms.get(key, {})
+        if 'particles' not in room and r.get('text_hash') == rr.text_hash(mm, i):
+            quote = dripping(mm[i].get('desc') or '')
+            if quote:
+                rooms.setdefault(key, {})['particles'] = {'kind': 'drips', 'family': 'drips', 'origin': 'reading',
+                                                          'evidence': 'reading (tools/readings_ground.py, Y.12): the words "%s"' % quote}
+                count['particles written from the words: water dripping'] += 1
+                room = rooms[key]
         if 'ground_cover' not in room and r.get('text_hash') == rr.text_hash(mm, i):
             entry = stated_ground(r, table['ground_cover'])
             if entry is not None:

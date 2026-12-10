@@ -66,6 +66,12 @@ class StatedGround(unittest.TestCase):
         self.assertIsNone(rg.stated_ground({'verdicts': {'ground': ['moss', 'implied', '']}}, table))
 
 
+class Dripping(unittest.TestCase):
+    def test_water_dripping_or_trickling_in_the_words_is_drips(self):
+        self.assertIn('trickles', rg.dripping('It is narrow. Water trickles in through narrow fissures in the roof. Torches line the walls.'))
+        self.assertEqual(rg.dripping('A dry hall with a fine floor.'), '')
+
+
 class Shipped(unittest.TestCase):
     def test_shape(self):
         rooms = json.load(open(LAYER, encoding='utf-8'))['rooms']

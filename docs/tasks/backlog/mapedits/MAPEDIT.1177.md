@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1177"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-10)
 
 Covered by FIX.1062 (a reading's water and ground cover inside a room are never drawn). Close this map edit when that ticket's verification on this room passes.
+
+## Done 2026-12-11 (branch mapedit/east-temple-1210)
+
+The user: "We have places where water is dripping from the floor. We also have the sound". The drips particles
+(src/runtime/world/place_particles.gd) and their sound pt.drips existed; 5593's reading had no particles row. tools/readings_ground.py
+now takes drips from a room's own words where its reading gives no particles (a sentence of water dripping, trickling,
+seeping or leaking): 288 more rooms, 5593 among them ("water trickles in through narrow fissures in the roof").
