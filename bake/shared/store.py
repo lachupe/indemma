@@ -329,12 +329,11 @@ class Tx:
         return dict(self.db.execute("SELECT kind, COUNT(*) FROM piece WHERE hash IS NOT NULL GROUP BY kind"))
 
     def seqs(self, kinds):
-        """{kind: the highest seq of its rows} for the kinds that have a row: what a run read of a kind is, unchanged while this is."""
+        """{kind: the highest seq of its rows, 0 for a kind with none}: what a run read of a kind is, unchanged while this is."""
         out = {}
         for kind in sorted(set(kinds)):
             row = self.db.execute("SELECT MAX(seq) FROM piece WHERE kind=?", (kind,)).fetchone()
-            if row[0] is not None:
-                out[kind] = row[0]
+            out[kind] = row[0] or 0
         return out
 
     def step(self, name):

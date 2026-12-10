@@ -1,0 +1,211 @@
+"""bake/step_run.py (PERF.91 B4, ADR 0314): an unchanged release step runs nothing and its files come back; an edit runs the steps it reaches and
+only those. A fixture release of three steps: a (reads data d, writes a.txt and the piece kind fx.a), b (reads a.txt, writes b.txt) and c (reads data
+e and the piece kind fx.a, writes c.txt), each a process of its own that calls step_record.begin() first."""
+import contextlib
+import importlib
+import io
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+import unittest.mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from bake import recipe, step_run  # noqa: E402
+from bake.shared import paths, store as store_mod  # noqa: E402
+
+A = '''import sys
+from bake.shared import step_record, store
+
+
+def make(text):
+    return text.upper()
+
+
+def main():
+    step_record.begin()
+    source, out, data = sys.argv[1:4]
+    with open(source) as handle:
+        text = handle.read()
+    with open(out, "w") as handle:
+        handle.write(make(text))
+    handle = store.Store(data)
+    with handle.tx() as tx:
+        tx.put("fx.a", "k", {"text": text}, "fx_a")
+    handle.close()
+
+
+main()
+'''
+B = '''import sys
+from bake.shared import step_record
+
+
+def main():
+    step_record.begin()
+    source, out = sys.argv[1:3]
+    with open(source) as handle:
+        text = handle.read()
+    with open(out, "w") as handle:
+        handle.write(text + "!")
+
+
+main()
+'''
+C = '''import sys
+from bake.shared import step_record, store
+
+
+def main():
+    step_record.begin()
+    source, out, data = sys.argv[1:4]
+    with open(source) as handle:
+        text = handle.read()
+    handle = store.Store(data, create=False)
+    held = handle.reader().get("fx.a", "k")
+    extra = handle.reader().get("fx.ext", "k")
+    handle.close()
+    with open(out, "w") as handle:
+        handle.write(text + str(held["text"]) + (extra["text"] if extra else ""))
+
+
+main()
+'''
+
+
+class Release(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = os.path.realpath(self.tmp.name)
+        self.folder = tempfile.mkdtemp(prefix="fixture_release_", dir=os.path.join(ROOT, "tests"))
+        self.addCleanup(shutil.rmtree, self.folder, True)
+        self.name = os.path.basename(self.folder)
+        self.write(self.folder, "__init__.py", "")
+        self.write(self.folder, "step_a.py", A)
+        self.write(self.folder, "step_b.py", B)
+        self.write(self.folder, "step_c.py", C)
+        self.data = os.path.join(self.base, "data")
+        os.makedirs(self.data)
+        self.write(self.data, "d.txt", "one")
+        self.write(self.data, "e.txt", "two")
+        env = unittest.mock.patch.dict(os.environ, {"SCRATCH": os.path.join(self.base, "scratch"), paths.STORE_ENV: os.path.join(self.base, "store", "pieces.sqlite")})
+        env.start()
+        self.addCleanup(env.stop)
+        modules = {tag: "tests.%s.step_%s" % (self.name, tag) for tag in "abc"}
+        steps = {tag: recipe.Code(python=(module,), entry=module) for tag, module in modules.items()}
+        steps["z"] = recipe.Code(python=(modules["a"],), always="a fixture's always step")
+        patch = unittest.mock.patch.dict(recipe.RELEASE_STEPS, steps, clear=True)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.modules = modules
+        importlib.invalidate_caches()
+        self.releases = 0
+
+    def write(self, folder, name, text):
+        with open(os.path.join(folder, name), "w") as handle:
+            handle.write(text)
+
+    def edit(self, tag, old, new):
+        path = os.path.join(self.folder, "step_%s.py" % tag)
+        with open(path) as handle:
+            text = handle.read()
+        self.write(self.folder, "step_%s.py" % tag, text.replace(old, new))
+
+    def commands(self, work):
+        data = paths.bake_store()
+        inputs = os.path.join(work, "inputs")
+        return {"a": [sys.executable, "-m", self.modules["a"], os.path.join(self.data, "d.txt"), os.path.join(inputs, "a.txt"), data],
+                "b": [sys.executable, "-m", self.modules["b"], os.path.join(inputs, "a.txt"), os.path.join(inputs, "b.txt")],
+                "c": [sys.executable, "-m", self.modules["c"], os.path.join(self.data, "e.txt"), os.path.join(inputs, "c.txt"), data]}
+
+    def release(self):
+        """One release: a new work folder, the three steps in order; returns (the tags that ran, the tags kept, the work folder)."""
+        self.releases += 1
+        work = os.path.join(self.base, "work%d" % self.releases)
+        os.makedirs(os.path.join(work, "inputs"))
+        ran, kept = [], []
+        for tag, command in self.commands(work).items():
+            log = os.path.join(work, "step%s.log" % tag)
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                code = step_run.run(tag, work, log, command)
+            self.said = getattr(self, "said", []) + [line for line in said.getvalue().splitlines() if line.startswith("step_run:")]
+            self.assertEqual(code, 0, tag)
+            (kept if os.path.exists(os.path.join(work, step_run.MARKER % tag)) else ran).append(tag)
+        return ran, kept, work
+
+    def text(self, work, name):
+        with open(os.path.join(work, "inputs", name)) as handle:
+            return handle.read()
+
+
+class Skips(Release):
+    def test_a_second_run_with_nothing_changed_runs_no_step_and_brings_every_file_back(self):
+        ran, kept, _ = self.release()
+        self.assertEqual((ran, kept), (["a", "b", "c"], []))
+        ran, kept, work = self.release()
+        self.assertEqual((ran, kept), ([], ["a", "b", "c"]))
+        self.assertEqual((self.text(work, "a.txt"), self.text(work, "b.txt"), self.text(work, "c.txt")), ("ONE", "ONE!", "twoone"))
+
+    def test_an_edit_that_changes_no_output_runs_that_step_only(self):
+        self.release()
+        self.edit("a", "text.upper()", "text.upper() + ''")
+        ran, kept, _ = self.release()
+        self.assertEqual((ran, kept), (["a"], ["b", "c"]))
+        self.assertEqual(self.release()[:2], ([], ["a", "b", "c"]))
+
+    def test_an_edit_that_changes_an_output_runs_the_steps_that_read_it(self):
+        self.release()
+        self.edit("a", "text.upper()", "text.upper() + '?'")
+        ran, kept, work = self.release()
+        self.assertEqual((ran, kept), (["a", "b"], ["c"]))
+        self.assertEqual(self.text(work, "b.txt"), "ONE?!")
+
+    def test_a_comment_edit_runs_nothing(self):
+        self.release()
+        self.edit("a", "def make(text):", "def make(text):\n    # a note")
+        self.assertEqual(self.release()[:2], ([], ["a", "b", "c"]))
+
+    def test_an_edit_of_the_data_one_step_reads_runs_that_step_only(self):
+        self.release()
+        self.write(self.data, "e.txt", "three")
+        ran, kept, work = self.release()
+        self.assertEqual((ran, kept), (["c"], ["a", "b"]))
+        self.assertEqual(self.text(work, "c.txt"), "threeone")
+
+    def test_a_change_of_the_data_the_first_step_reads_runs_every_step_it_reaches_through_files_and_pieces(self):
+        self.release()
+        self.write(self.data, "d.txt", "uno")
+        ran, kept, work = self.release()
+        self.assertEqual((ran, kept), (["a", "b", "c"], []))
+        self.assertEqual(self.text(work, "c.txt"), "twouno")
+
+    def test_a_piece_kind_a_step_read_that_changed_runs_it_even_when_no_file_it_was_handed_did(self):
+        self.release()
+        handle = store_mod.Store(paths.bake_store())
+        with handle.tx() as tx:
+            tx.put("fx.ext", "k", {"text": "+"}, "ext")
+        handle.close()
+        ran, kept, work = self.release()
+        self.assertEqual((ran, kept), (["c"], ["a", "b"]))
+        self.assertEqual(self.text(work, "c.txt"), "twoone+")
+
+    def test_an_always_step_runs_every_time_and_keeps_nothing(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(step_run.run("z", self.base, os.path.join(self.base, "z.log"), [sys.executable, "-c", "pass"]), 0)
+        self.assertFalse(os.path.exists(os.path.join(paths.bake_steps(), "release_z")))
+
+    def test_a_kept_copy_replaces_the_step_s_last_one(self):
+        self.release()
+        self.write(self.data, "e.txt", "three")
+        self.release()
+        self.assertEqual(sorted(os.listdir(paths.bake_steps())), ["release_a", "release_b", "release_c"])
+        self.assertFalse([name for name in os.listdir(os.path.join(paths.bake_steps())) if name.endswith(".new")])
+
+
+if __name__ == "__main__":
+    unittest.main()

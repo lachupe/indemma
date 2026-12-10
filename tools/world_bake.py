@@ -221,6 +221,8 @@ class BakeContext:
 def main(argv=None):
     """The bake's command line. Its scratch (the story passes' shifts, the planes stage's surface inputs) lives under
     store_paths.scratch() and is removed when the bake ends, finished or not (B7b, 2026-10-21)."""
+    from bake.shared import step_record
+    step_record.begin()
     made = []
     try:
         return bake(argv, made)

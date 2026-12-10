@@ -27,6 +27,8 @@ def shell_record(edges_path, map_path=None):
 
 
 def main():
+    from bake.shared import step_record
+    step_record.begin()
     ap = argparse.ArgumentParser(description="The rooms the cave shell draws (the way bake's --shell-rooms).")
     ap.add_argument("--edges", required=True)
     ap.add_argument("--map", default=None)

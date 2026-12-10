@@ -97,6 +97,8 @@ def export(tx, got, out, say=print):
 
 
 def main(argv=None):
+    from bake.shared import step_record
+    step_record.begin()
     from bake.inputs import transform
     return transform.main(sys.modules[__name__], "The people of every room (facts.json place.people) on the piece store: people.json.",
                           folk.RECORD, argv)

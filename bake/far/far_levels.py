@@ -535,6 +535,8 @@ def run(release, store=None, map_path=None, say=print):
 
 
 def main(argv=None):
+    from bake.shared import step_record
+    step_record.begin()
     parser = argparse.ArgumentParser(description="python3 -m bake.far.far_levels RELEASE: draw the far levels of a release folder and write far_levels.<n>.bin")
     parser.add_argument("release", nargs="?")
     parser.add_argument("--map", default=None)

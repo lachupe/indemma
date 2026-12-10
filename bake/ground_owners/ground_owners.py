@@ -422,6 +422,8 @@ def write(record, folder):
 
 
 def main(argv=None):
+    from bake.shared import step_record
+    step_record.begin()
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--world", required=True)
     parser.add_argument("--out", default=None)

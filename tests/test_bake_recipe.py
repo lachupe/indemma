@@ -174,9 +174,11 @@ class Code(NamedTuple):
     godot: tuple = ()
     files: tuple = ()
     rows: tuple = ()
+    entry: str = ""
+    always: str = ""
 MODULES = %r
-RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),)) for tag in %r if tag not in ("6m", "12")}
-RELEASE_STEPS = {tag: RELEASE_STEPS.get(tag, Code(files=("tools/store.sh",) if tag == "12" else ())) for tag in %r}
+RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),), always="a stub") for tag in %r if tag not in ("6m", "12")}
+RELEASE_STEPS = {tag: RELEASE_STEPS.get(tag, Code(files=("tools/store.sh",) if tag == "12" else (), always="a stub")) for tag in %r}
 def value(name):
     return [w.split("=", 1)[1] for w in sys.argv if w.startswith(name + "=")][0]
 if __name__ == "__main__":
@@ -205,7 +207,7 @@ class StubRelease(unittest.TestCase):
         self.scratch = os.path.join(self.tmp, "scratch")
         self.storage = os.path.join(self.tmp, "storage")
         self.trace = os.path.join(self.tmp, "trace.txt")
-        real = ("bake/release.sh", "bake/release_resume.py", "bake/shared/__init__.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py",
+        real = ("bake/release.sh", "bake/release_resume.py", "bake/step_run.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_keep.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py",
                 "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})

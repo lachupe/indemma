@@ -1,0 +1,192 @@
+"""A release step run once, or kept (PERF.91 B4, ADR 0314): the one wrapper every step of bake/release.sh goes through.
+
+    python3 -m bake.step_run run --tag TAG --work DIR --log FILE -- COMMAND...
+
+A step's record (kind `<step>.run`, key `run`, in the piece store) holds what its last run read and ran: its arguments, its static code (its Godot
+reach and files, and for a step with no Python entry that records, its Python graph), the files it was handed by content, and, for a step whose
+Python entry calls bake/shared/step_record.py begin(), the data it read (bake/shared/reads.py), the code it ran (bake/shared/code_ran.py) and the
+piece kinds it read and wrote with their seqs (bake/shared/store.py). When every part is as it was, the step runs nothing: the files its last run
+changed in the release's folder come back from bake/shared/step_keep.py (written to MARKER). Otherwise it runs as its own process and, if it ends
+well, its record and its changed files are kept. recipe.RELEASE_STEPS says which steps always run (Code.always, with the reason)."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+from bake import recipe, release_resume
+from bake.shared import code_ran, manifest, paths, reads, step_keep, step_record, store
+
+KEY = "run"
+BOOKKEEPING = (".run", ".code")
+MARKER = ".store/kept-%s"
+CODE_FILES = (".py", ".sh", ".gd")
+SUFFIX = ".run"
+
+
+def step_name(tag):
+    return "release_" + tag
+
+
+def kind_of(tag):
+    return step_name(tag) + SUFFIX
+
+
+def normalize(text, work):
+    return re.sub(r"<work>/runs/[^/\s]+", "<work>/runs/<run>", text.replace(work, "<work>"))
+
+
+def handed(words, work):
+    """{name: sha256} of the files and folders the command was handed (its words or the value of a `--name=value` word) that are no code."""
+    out, machinery = {}, reads.machinery()
+    for word in words:
+        for candidate in (word, word.partition("=")[2]):
+            full = os.path.realpath(candidate) if candidate else ""
+            if not full or full.endswith(CODE_FILES) or not os.path.exists(full) or reads.ignored(full, "f", machinery):
+                continue
+            if os.path.isdir(full):
+                for base, dirs, files in os.walk(full):
+                    dirs.sort()
+                    for name in sorted(files):
+                        path = os.path.join(base, name)
+                        out[normalize(path, work)] = reads.file_sha(path)
+            else:
+                out[normalize(full, work)] = reads.file_sha(full)
+    return out
+
+
+def identity(tag, code, words, work):
+    return {"argv": [normalize(word, work) for word in words], "knobs": manifest.knobs(),
+            "static": release_resume.step_sums(tag, python=not code.entry), "handed": handed(words, work)}
+
+
+def differs(held, now):
+    """The names that differ between two {name: value} maps, sorted."""
+    return sorted(name for name in set(held) | set(now) if held.get(name) != now.get(name))
+
+
+def current(row, now, code, work, reader):
+    """(whether the step may be kept, why not): the record of its last run against what is now."""
+    if not row:
+        return False, "no record"
+    old = row["now"]
+    if old["argv"] != now["argv"]:
+        return False, "its arguments changed"
+    if old["knobs"] != now["knobs"]:
+        return False, "a knob changed: %s" % ", ".join(differs(old["knobs"], now["knobs"]))
+    if old["static"] != now["static"]:
+        return False, "its static code changed: %s" % ", ".join(differs(old["static"], now["static"])[:4])
+    if old["handed"] != now["handed"]:
+        return False, "a file it was handed changed: %s" % ", ".join(differs(old["handed"], now["handed"])[:4])
+    record = row.get("record")
+    if code.entry:
+        if not record or record["unseen"] or not record["code"]:
+            return False, "its run cannot be recorded (%s)" % (", ".join(record["unseen"]) if record else "no record written")
+        if record["rewritten"]:
+            return False, "it reads what it rewrites: %s" % ", ".join(record["rewritten"][:3])
+        if not code_ran.unchanged(record["code"]):
+            return False, "code it ran changed: %s" % ", ".join(code_ran.changed_files(record["code"])[:4])
+        if not reads.unchanged(record["reads"], {"work": work}):
+            return False, "data it read changed"
+        now_seqs = reader.seqs(record["kinds"]) if reader is not None else {}
+        if now_seqs != record["kinds"]:
+            return False, "piece kinds it read or wrote changed: %s" % ", ".join(differs(record["kinds"], now_seqs)[:4])
+    return True, ""
+
+
+def say(text):
+    print("step_run: " + text, flush=True)
+
+
+def _log(path):
+    try:
+        with open(path) as handle:
+            return "".join(line for line in handle if not line.startswith("step_run: "))
+    except OSError:
+        return ""
+
+
+def run(tag, work, log, command):
+    code = recipe.RELEASE_STEPS[tag]
+    if code.always:
+        return subprocess.run(command).returncode
+    work = os.path.realpath(work)
+    now = identity(tag, code, command, work)
+    path = paths.bake_store()
+    held = store.Store(path, create=False) if os.path.isfile(path) else None
+    reader = held.reader() if held is not None else None
+    row = reader.get(kind_of(tag), KEY) if reader is not None else None
+    ok, why = current(row, now, code, work, reader)
+    if held is not None:
+        held.close()
+    if ok:
+        kept = step_keep.held(step_name(tag), row["key"])
+        if kept is not None:
+            began = time.time()
+            text = step_keep.restore(step_name(tag), kept, work)
+            print(text, end="", flush=True)
+            marker = os.path.join(work, MARKER % tag)
+            os.makedirs(os.path.dirname(marker), exist_ok=True)
+            open(marker, "w").close()
+            say("%s kept: nothing it read or ran changed (%d files back in %.1f s)" % (tag, len(kept["files"]), time.time() - began))
+            return 0
+        why = "its kept files are gone"
+    say("%s runs: %s" % (tag, why))
+    before = step_keep.snapshot(work)
+    env = dict(os.environ)
+    record_file = os.path.join(work, ".store", "record-%s.json" % tag)
+    os.makedirs(os.path.dirname(record_file), exist_ok=True)
+    if os.path.exists(record_file):
+        os.remove(record_file)
+    if code.entry:
+        env[step_record.ENV] = record_file
+        env[step_record.NAMES] = json.dumps({work: "work"})
+    result = subprocess.run(command, env=env)
+    if result.returncode != 0:
+        return result.returncode
+    record = None
+    if code.entry and os.path.isfile(record_file):
+        with open(record_file) as handle:
+            record = json.load(handle)
+    changed, removed = step_keep.changes(before, step_keep.snapshot(work))
+    key = code_ran.set_key({"now": now, "record": record})
+    row = {"key": key, "now": now, "record": record}
+    keepable = not code.entry or (record is not None and not record["unseen"] and not record["rewritten"] and bool(record["code"]))
+    if keepable:
+        kept = step_keep.keep(step_name(tag), key, work, changed, removed, _log(log))
+        if "refused" in kept:
+            say("%s is not kept: %s" % (tag, kept["refused"]))
+            step_keep.drop(step_name(tag))
+        else:
+            say("%s kept: %d files, %.0f MB, copied in %.1f s" % (tag, kept["files"], kept["bytes"] / 2 ** 20, kept["seconds"]))
+    else:
+        step_keep.drop(step_name(tag))
+        say("%s cannot be kept: %s" % (tag, "reads what it rewrites: " + ", ".join(record["rewritten"][:3]) if record and record["rewritten"] else
+                                       "its run cannot be recorded"))
+    kept_in = store.Store(path)
+    try:
+        with kept_in.tx() as tx:
+            tx.put(kind_of(tag), KEY, row, step_name(tag))
+    finally:
+        kept_in.close()
+    return 0
+
+
+def main(argv=None):
+    arguments = argv if argv is not None else sys.argv[1:]
+    cut = arguments.index("--")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("verb", choices=("run",))
+    parser.add_argument("--tag", required=True)
+    parser.add_argument("--work", required=True)
+    parser.add_argument("--log", required=True)
+    args = parser.parse_args(arguments[:cut])
+    return run(args.tag, args.work, args.log, arguments[cut + 1:])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -56,21 +56,24 @@ def _file_sha(path):
     return digest.hexdigest()
 
 
+def step_sums(tag, python=True):
+    """{file: sha256} of the code of one step of recipe.RELEASE_STEPS: its Python entries' import graph (`python`), its Godot scripts' reach (with
+    those of its manifest.STEP_CODE rows), its files."""
+    code = recipe.RELEASE_STEPS[tag]
+    rows = [manifest.step_row(name) for name in code.rows]
+    entries = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
+    godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
+    sums = manifest.python_file_sums(*entries, stop=manifest.STOP) if entries and python else {}
+    if godot:
+        sums.update(manifest.godot_file_sums(godot))
+    for rel in code.files:
+        sums[rel] = _file_sha(os.path.join(manifest.PROJECT, rel))
+    return sums
+
+
 def code_sums():
-    """{tag: {file: sha256}} of every step of recipe.RELEASE_STEPS: its Python entries' import graph, its Godot scripts' reach (with those of
-    its manifest.STEP_CODE rows), its files."""
-    out = {}
-    for tag, code in recipe.RELEASE_STEPS.items():
-        rows = [manifest.step_row(name) for name in code.rows]
-        python = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
-        godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
-        sums = manifest.python_file_sums(*python, stop=manifest.STOP) if python else {}
-        if godot:
-            sums.update(manifest.godot_file_sums(godot))
-        for rel in code.files:
-            sums[rel] = _file_sha(os.path.join(manifest.PROJECT, rel))
-        out[tag] = sums
-    return out
+    """{tag: {file: sha256}} of every step of recipe.RELEASE_STEPS (step_sums())."""
+    return {tag: step_sums(tag) for tag in recipe.RELEASE_STEPS}
 
 
 def _tree(folder, name):

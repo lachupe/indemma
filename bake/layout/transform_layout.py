@@ -107,6 +107,8 @@ def pack(emit, out):
 
 
 def main(argv=None):
+    from bake.shared import step_record
+    step_record.begin()
     parser = argparse.ArgumentParser(prog="python3 -m bake.layout.transform_layout",
                                      description="The baked layout: the found land producer's layout into the piece store, and the game's "
                                      "layout.var from the pieces (FEAT.586).")
