@@ -1,0 +1,248 @@
+class_name RoomLadder
+extends RefCounted
+
+const NONE: int = 0
+const FAR: int = 1
+const SHELL: int = 2
+const PROPS: int = 3
+
+const PROPS_PIECES: int = 3
+const AHEAD_ORDER: float = 1.0e9
+const PIECE_WARN_USEC: int = 4000
+
+class Piecework:
+	extends RefCounted
+	var id: String
+	var frame: StringName
+	var view: MapRoomView
+	var place: Callable
+	var first: bool = false
+	var ahead: bool = false
+	var made: bool = false
+
+var window: MapWindow
+var _building: Dictionary[String, Piecework] = {}
+var _ahead: Array[Piecework] = []
+var _props: Array[int] = []
+var _props_step: Dictionary[int, int] = {}
+var pieces_run: int = 0
+var pieces_over: int = 0
+var cancelled: int = 0
+
+func _init(owner_window: MapWindow) -> void:
+	window = owner_window
+
+func rung_of(id: String) -> int:
+	var view: MapRoomView = window.views.get(id)
+	if view != null and is_instance_valid(view):
+		return view.rung
+	return FAR if window.horizon.draws(id) else NONE
+
+func building(id: String) -> bool:
+	return _building.has(id)
+
+func idle() -> bool:
+	return _building.is_empty() and _ahead.is_empty() and _props.is_empty()
+
+func shells_waiting() -> int:
+	return _building.size() + _ahead.size()
+
+func props_waiting() -> int:
+	return _props.size()
+
+func step(until: int) -> Array[String]:
+	var woken: Array[String] = []
+	while until < 0 or Time.get_ticks_usec() < until:
+		var wake_now: Array[String] = window.resting_pool.wake_some(until)
+		woken.append_array(wake_now)
+		if not wake_now.is_empty():
+			continue
+		if not window.plans.ready.is_empty():
+			FrameBudget.begin(&"fill.plans")
+			window.plans.finish_ready(until)
+			FrameBudget.end(&"fill.plans")
+			continue
+		if _build_piece():
+			continue
+		if not _props_piece():
+			break
+	return woken
+
+func settle() -> Array[String]:
+	var woken: Array[String] = []
+	for round: int in range(MapWindow.SETTLE_ROUNDS * 4):
+		while _build_piece():
+			pass
+		window.plans.finish_all()
+		woken.append_array(window.resting_pool.wake_some(-1, true))
+		while _props_piece():
+			pass
+		if window.pending.is_empty() and _building.is_empty() and _ahead.is_empty() and window.plans.pending() == 0:
+			break
+	return woken
+
+func build_now(id: String, frame: StringName) -> MapRoomView:
+	var job := Piecework.new()
+	job.id = id
+	job.frame = frame
+	_make(job, false)
+	while job.view.build_next_piece():
+		pass
+	job.view.soil_near = null
+	window.finish_shell(job.view)
+	for piece: int in range(PROPS_PIECES):
+		window.props_piece(job.view, piece)
+	job.view.rung = PROPS
+	return job.view
+
+func build_ahead(id: String, frame: StringName, place: Callable) -> void:
+	var job := Piecework.new()
+	job.id = id
+	job.frame = frame
+	job.place = place
+	job.ahead = true
+	_ahead.append(job)
+
+func add_props(view: MapRoomView) -> void:
+	_props.append(view.get_instance_id())
+	_props_step[view.get_instance_id()] = 0
+
+func follow_wanted(wanted: Dictionary[String, bool]) -> void:
+	for id: String in _building.keys():
+		if not wanted.has(id):
+			cancel(_building[id])
+			_building.erase(id)
+
+func cancel(job: Piecework) -> void:
+	if job.view != null and is_instance_valid(job.view):
+		window.plans.cancel(job.view)
+		window.retire(job.view)
+	cancelled += 1
+
+func drop_all() -> void:
+	for job: Piecework in _building.values():
+		cancel(job)
+	for job: Piecework in _ahead:
+		cancel(job)
+	_building.clear()
+	_ahead.clear()
+
+func _next_job() -> Piecework:
+	while not window.pending.is_empty():
+		var id: String = window.pending[0]
+		if _building.has(id):
+			return _building[id]
+		if not window.wants_build(id):
+			window.pending.pop_front()
+			continue
+		var job := Piecework.new()
+		job.id = id
+		job.frame = window.active_frame
+		job.first = id == window.current
+		job.place = window.rest_made
+		_building[id] = job
+		return job
+	while not _ahead.is_empty():
+		var job: Piecework = _ahead[0]
+		if job.made or window.reach_preload.wants_ahead(job.id) or job.view != null:
+			return job
+		_ahead.pop_front()
+		cancelled += 1
+	return null
+
+func _build_piece() -> bool:
+	var job: Piecework = _next_job()
+	if job == null:
+		return false
+	var started: int = Time.get_ticks_usec()
+	var plans: RoomPlans = window.plans
+	if job.view != null and not is_instance_valid(job.view):
+		_drop(job)
+		return true
+	if job.view == null:
+		_make(job, true)
+	else:
+		plans.enter(job.view)
+		var more: bool = job.view.build_next_piece()
+		if not more:
+			job.view.soil_near = null
+			_made(job)
+		else:
+			plans.leave()
+	_note_piece(job.id, SHELL, started)
+	return true
+
+func _make(job: Piecework, collect: bool) -> void:
+	var view: MapRoomView = window.make_view(job.id, job.frame)
+	job.view = view
+	if collect:
+		view.soil_near = window.resting_pool.soil_shared()
+		window.plans.begin(view, not job.ahead, job.first)
+		window.plans.enter(view)
+	view.begin_build(window.catalogue, window.overlay, job.id, window.buildings)
+	if collect:
+		window.plans.leave()
+
+func _made(job: Piecework) -> void:
+	job.made = true
+	var view: MapRoomView = job.view
+	if not window.plans.end(view, window.finish_shell.bind(view)):
+		window.finish_shell(view)
+	if job.ahead:
+		_ahead.erase(job)
+	else:
+		_building.erase(job.id)
+		window.pending.erase(job.id)
+	job.place.call(view)
+
+func _drop(job: Piecework) -> void:
+	cancelled += 1
+	if job.ahead:
+		_ahead.erase(job)
+	else:
+		_building.erase(job.id)
+		window.pending.erase(job.id)
+
+func _props_piece() -> bool:
+	while not _props.is_empty():
+		var key: int = _nearest_props()
+		var view: MapRoomView = instance_from_id(key) as MapRoomView
+		if view == null or view.rung != SHELL or not view.is_inside_tree():
+			_props.erase(key)
+			_props_step.erase(key)
+			continue
+		var started: int = Time.get_ticks_usec()
+		var piece: int = _props_step[key]
+		window.props_piece(view, piece)
+		_note_piece(view.id, PROPS, started)
+		if piece + 1 >= PROPS_PIECES:
+			view.rung = PROPS
+			_props.erase(key)
+			_props_step.erase(key)
+		else:
+			_props_step[key] = piece + 1
+		return true
+	return false
+
+func _nearest_props() -> int:
+	var best: int = _props[0]
+	var best_ring: float = INF
+	var layout: MapLayout = window.catalogue.layout
+	var body: Vector2 = layout.centre_of(window.current)
+	for key: int in _props:
+		var view: MapRoomView = instance_from_id(key) as MapRoomView
+		if view == null:
+			return key
+		var apart: Vector2 = (layout.centre_of(view.id) - body).abs()
+		var ring: float = maxf(apart.x, apart.y) + (0.0 if window.views.get(view.id) == view else AHEAD_ORDER)
+		if ring < best_ring:
+			best_ring = ring
+			best = key
+	return best
+
+func _note_piece(id: String, rung: int, started: int) -> void:
+	pieces_run += 1
+	var spent: int = Time.get_ticks_usec() - started
+	if spent > PIECE_WARN_USEC:
+		pieces_over += 1
+		FrameBudget.warn_piece(id, rung, spent)

@@ -371,7 +371,6 @@ func empty_reach() -> void:
 
 func in_steps() -> void:
 	print("Rooms built in steps")
-	check(window.plans_enabled, "rooms out of sight are built in steps (INDEMMA_ROOM_PLANS is not off)")
 	var plans: RoomPlans = window.plans
 	go(ROAD, true)
 	if not await settle_reach("the window and its reach settling on the East Road"):

@@ -305,6 +305,11 @@ static func left_now(owner: StringName) -> int:
 	var budget: FrameBudget = shared()
 	return budget.take(owner) if budget != null else SLICE_CAP_USEC
 
+static func warn_piece(room: String, rung: int, usec: int) -> void:
+	var budget: FrameBudget = shared()
+	if budget != null:
+		budget.count_piece(&"ladder.over", "%s:%d" % [room, rung], usec)
+
 static func charge(owner: StringName, usec: int) -> void:
 	var budget: FrameBudget = shared()
 	if budget != null:

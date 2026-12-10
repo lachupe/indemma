@@ -39,17 +39,30 @@ var waiting_most: int = 0
 static func build(plans: RoomPlans, view: MapRoomView, urgent: bool, body: Callable, tail: Callable) -> bool:
 	if plans != null:
 		plans.begin(view, urgent)
+		plans.enter(view)
 	body.call()
-	if plans != null and plans.end(view):
-		plans.waiting[view.get_instance_id()]["tail"] = tail
+	if plans != null and plans.end(view, tail):
 		return true
 	tail.call()
 	return false
 
-func begin(view: MapRoomView, urgent: bool = false) -> void:
-	deferring = true
+var _open: Dictionary[int, Dictionary] = {}
+
+func begin(view: MapRoomView, urgent: bool = false, first: bool = false) -> void:
 	var jobs: Array[PlanJob] = []
-	_collecting = {"view": view, "jobs": jobs, "urgent": urgent}
+	_open[view.get_instance_id()] = {"view": view, "jobs": jobs, "urgent": urgent, "first": first}
+
+func enter(view: MapRoomView) -> void:
+	deferring = true
+	_collecting = _open[view.get_instance_id()]
+
+func leave() -> void:
+	deferring = false
+	_collecting = {}
+
+func cancel(view: MapRoomView) -> void:
+	leave()
+	_open.erase(view.get_instance_id())
 
 static func plan(view: MapRoomView, job: PlanJob) -> bool:
 	var plans: RoomPlans = view.plans
@@ -70,13 +83,16 @@ func defer_floor(inputs: Array) -> ArrayMesh:
 	collect(job)
 	return job.mesh
 
-func end(view: MapRoomView) -> bool:
-	deferring = false
-	var entry: Dictionary = _collecting
-	_collecting = {}
+func end(view: MapRoomView, tail: Callable) -> bool:
+	leave()
+	var entry: Dictionary = _open.get(view.get_instance_id(), {})
+	_open.erase(view.get_instance_id())
+	if entry.is_empty():
+		return false
 	var jobs: Array[PlanJob] = entry["jobs"]
 	if jobs.is_empty():
 		return false
+	entry["tail"] = tail
 	var work: Array[PlanJob] = []
 	var bands: Array[BandSite] = []
 	var floor: FloorJob = null
@@ -125,7 +141,9 @@ func end(view: MapRoomView) -> bool:
 		return true
 	started += 1
 	waiting_most = maxi(waiting_most, waiting.size())
-	if bool(entry["urgent"]):
+	if bool(entry["first"]):
+		_urgent.push_front(id)
+	elif bool(entry["urgent"]):
 		_urgent.append(id)
 	else:
 		_queued.append(id)
@@ -302,6 +320,7 @@ func finish_all() -> void:
 			waiting.erase(id)
 
 func forget(view: MapRoomView) -> void:
+	_open.erase(view.get_instance_id())
 	if view.plan_pending:
 		waiting.erase(view.get_instance_id())
 		view.plan_pending = false

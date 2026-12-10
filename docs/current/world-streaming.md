@@ -218,14 +218,22 @@ seconds of spammed moves. It assumes `Reach.STEPS_PER_SECOND` = 4.
   `MoveQueue` through the navigator) raise the rooms along their line.
 - The reach waits while the start's first view is held for the shader warm-up (`reach_waits`).
 
-**Rooms built in steps** (`RoomPlans`, off with `INDEMMA_ROOM_PLANS=off`). Every room built out of sight, and every
-room the window draws except the body's, is built this way:
+**The room ladder** (`RoomLadder`, ADR 0313). Every room is built in rungs: the far ring stands in (level 1), then
+its shell (2a: facts, ground, each side, the tail, the ways, then the plans' floor and cover laid and the walls raised),
+then its props (2c: props, gems and zone dressing, then abutments, mobs, lava, ice). Each piece is one call of the
+ladder's `step()`, which runs first in the window's frame and takes the frame's stream slice: a room wakes (is drawn
+and its far tile collapses) once its shell is laid, then plans are laid, then the next room's shell pieces (the window's
+rooms in `pending` order: the body's room first, then the walk's order, then the rooms built ahead for the reach), then
+props. Rung first: no props are laid while a room of the window waits for its shell. A room that leaves the window is
+cancelled before it is finished. `rung_of(id)` owns fact `room.readiness`. A piece over 4 ms warns
+(`ladder.over room:rung` in the frame log); nothing is forced. `build_now()` is the same pieces at once (an edit's
+rebuild, `create_room()`), `settle()` the ladder with no slice (tests, `settle_now()`).
 
-1. `make_room(..., stepwise)` on the main thread builds the room but defers its band bodies and floor arrays;
-2. `RoomPlans.work()` makes them on a worker;
-3. `finish()` lays them on the main thread.
+1. the shell's pieces on the main thread build the room but defer its band bodies and floor arrays;
+2. `RoomPlans.work()` makes them on a worker (the body's room's urgent);
+3. `finish()` lays them on the main thread, then `MapWindow.finish_shell()` raises the walls and queues the props.
 
-The room stays hidden until it is laid. A room woken before its plan comes is finished on the main thread. At most
+The room stays hidden until it is laid. With the plans' worker stalled (`RestingPool.PLAN_STALL_MSEC`), one waiting room a piece is finished on the main thread. At most
 `PLANS_WAITING_MOST` = 24 rooms wait for a plan. GDScript band bodies run with `RoomPlans.lane` held (godot#124010).
 The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the lane. Up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
@@ -418,7 +426,6 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | Switch | Effect |
 |---|---|
 | `INDEMMA_REACH=off` | no reach preload |
-| `INDEMMA_ROOM_PLANS=off` | every room built at once |
 | `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | GDScript band bodies, one plan worker, no room data cache |
 | `INDEMMA_PLAN_WORKERS`, `--plan-workers=N` | plan workers, 1 to 3 |
 | `INDEMMA_KIT_WARM=0\|1` | kit file warming |

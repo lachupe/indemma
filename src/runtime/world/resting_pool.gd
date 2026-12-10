@@ -59,6 +59,12 @@ func rest(view: MapRoomView) -> void:
 func wake(id: String) -> void:
 	var view: MapRoomView = resting[id]
 	resting.erase(id)
+	var old: MapRoomView = window.views.get(id)
+	if old != null and old != view:
+		window.unwelcome(old)
+		window.retire(old)
+		window.erase_view(id)
+		window.local_spaces.settle_inside(id)
 	window.views[id] = view
 	if view.plan_pending:
 		window.plans.finish(view)
@@ -75,23 +81,22 @@ var woken_count: int = 0
 var waking: Array[String] = []
 const WAKE_AT_ONCE_CELLS: float = 2.5
 const PLAN_STALL_MSEC: int = 1500
-const LATE_PER_FRAME: int = 1
 var late_count: int = 0
 
 func wake_some(until: int, at_once: bool = false) -> Array[String]:
 	var woken: Array[String] = []
 	var index: int = 0
-	var late: int = 0
+	var late: bool = false
 	while index < waking.size() and (until < 0 or Time.get_ticks_usec() < until):
 		var id: String = waking[index]
-		if not resting.has(id) or not reach_preload.wanted.has(id) or window.views.has(id):
+		if not resting.has(id) or not reach_preload.wanted.has(id) or (window.views.has(id) and not window.stale(id)):
 			waking.remove_at(index)
 			continue
 		if resting[id].plan_pending and not at_once:
-			if late >= LATE_PER_FRAME or window.plans.stalled_msec() < PLAN_STALL_MSEC:
+			if late or window.plans.stalled_msec() < PLAN_STALL_MSEC:
 				index += 1
 				continue
-			late += 1
+			late = true
 			late_count += 1
 		waking.remove_at(index)
 		wake(id)

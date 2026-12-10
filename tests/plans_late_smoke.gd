@@ -84,9 +84,6 @@ func run() -> void:
 		end_test(1)
 		return
 	window = app.window
-	if not window.plans_enabled:
-		skip("rooms are not built in steps (%s=off)" % MapWindow.PLANS_ENV)
-		return
 	await free_pool()
 	await starved_pool()
 	print("plans_late_smoke: %s" % ("FAILED" if failed else "passed"))

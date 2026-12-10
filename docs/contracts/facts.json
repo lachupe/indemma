@@ -3403,7 +3403,7 @@
   },
   {
    "id": "room.level",
-   "sees": "whether a room is drawn in detail (built by the window) or stood in for by the far ring (the bake's sides, the lid of its building, the model of the space it leads into) and the distant map: never both and never neither; a lid or a space's model is the same before and after its rooms are built, and no camera range ends it",
+   "sees": "whether a room is drawn in detail (built by the window; level 2 begins at the ladder's shell rung, 2a) or stood in for by the far ring (the bake's sides, the lid of its building, the model of the space it leads into) and the distant map: never both and never neither; a lid or a space's model is the same before and after its rooms are built, and no camera range ends it",
    "stage": "game runtime",
    "owner": "src/runtime/world/map_window.gd:views",
    "record": "",
@@ -3430,7 +3430,7 @@
     "tests/far_ring_smoke.gd",
     "tests/filler_dial_smoke.gd"
    ],
-   "drawn_check": "tests/far_ring_smoke.gd check_rules() (a room in the window has its flat tile collapsed and every other room of the level its tile standing; every building with a room in the far ring has one lid, every lid has a room in the window or the far ring; building a far house's rooms keeps the same lid; with Discovery on no lid over a building none of whose rooms is drawn) and check_streamed() (in frames: a frame shown again from the cache keeps its far lid and far space model)",
+   "drawn_check": "tests/far_ring_smoke.gd check_rules() (a room in the window has its flat tile collapsed and every other room of the level its tile standing; every building with a room in the far ring has one lid, every lid has a room in the window or the far ring; building a far house's rooms keeps the same lid; with Discovery on no lid over a building none of whose rooms is drawn) and check_streamed() (in frames: a frame shown again from the cache keeps its far lid and far space model); check streamed and walk_in_frames() (at every frame of a scripted walk each room is at the far ring or at its shell, never both, never neither)",
    "ticket": "PERF.43",
    "state": "settled"
   },
@@ -5560,7 +5560,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\b(SLICE_USEC|SURROUND_SLICE_USEC|REACH_SLICE_USEC|SKIRT_SLICE_USEC|SWAP_USEC|WAKE_PER_FRAME|RETIRE_PER_FRAME|REST_ROOMS|REST_ROOMS_IN_STEPS|CAP_USEC|GRADE_NOW|GRADE_PACED|GRADE_FITS|forced_due|_room_cost_high|_step_cost_high|DISTANT_FLOOR_USEC|SCAN_USEC|PREPARE_BUDGET|BUILD_BUDGET_MS)\\b",
+     "pattern": "\\b(SLICE_USEC|SURROUND_SLICE_USEC|REACH_SLICE_USEC|SKIRT_SLICE_USEC|SWAP_USEC|WAKE_PER_FRAME|RETIRE_PER_FRAME|REST_ROOMS|REST_ROOMS_IN_STEPS|CAP_USEC|GRADE_NOW|GRADE_PACED|GRADE_FITS|forced_due|_room_cost_high|_step_cost_high|DISTANT_FLOOR_USEC|SCAN_USEC|PREPARE_BUDGET|BUILD_BUDGET_MS|LATE_PER_FRAME|PLANS_ENV|plans_enabled)\\b",
      "paths": [
       "src/*"
      ],
@@ -5574,6 +5574,41 @@
     "tests/reach_preload_smoke.gd"
    ],
    "drawn_check": "tests/frame_budget_smoke.gd check_slice() (one sum: what an owner spends is gone for the next; the slice is the target held time less the base held time with the streaming taken off, never under the floor or over the cap; frames held long by other work shrink the next frame's slice)",
+   "ticket": "PERF.88",
+   "state": "settled"
+  },
+  {
+   "id": "room.readiness",
+   "sees": "how finished a room near the body is drawn: the far ring (level 1), its shell (2a: ground, sides, walls, doors, exit marks, the plans' floor and cover laid) or its props (2c); built in pieces from one queue ordered rung first, then the walk's distance, the body's room first; a room that leaves the window is cancelled before it is finished (ADR 0313)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_ladder.gd:rung_of",
+   "record": "user://logs/frames.jsonl (fill.ladder in the owners; ladder.over pieces by room:rung past 4 ms)",
+   "readers": [
+    "src/runtime/world/map_window.gd:stream",
+    "src/runtime/world/reach_preload.gd:build_ahead",
+    "src/runtime/world/resting_pool.gd:wake",
+    "src/runtime/world/stand_in_renew.gd:step"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(begin_build|build_next_piece)\\(",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/world/room_ladder.gd",
+      "src/runtime/rooms/map_room_view.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.88"
+    }
+   ],
+   "guards": [
+    "tests/room_ladder_smoke.gd",
+    "tests/far_ring_smoke.gd"
+   ],
+   "drawn_check": "tests/room_ladder_smoke.gd check_order() (the body's room leads the queue and reaches its shell first, no room's props are laid while a window room waits for its shell, the rooms come over several frames in pieces, every frame never both never neither), check_cancel() (a part-built room that left the window is cancelled) and check_rungs() (a settled window holds its rooms at the props rung, the distant map's rooms at the far rung)",
    "ticket": "PERF.88",
    "state": "settled"
   },

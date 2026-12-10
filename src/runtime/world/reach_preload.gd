@@ -290,7 +290,7 @@ func build_ahead(id: String) -> bool:
 		if resting_pool.resting.size() >= resting_pool.resting_most() and not resting_pool.retire_lingering():
 			_ahead_passed = true
 			return false
-		resting_pool.resting[id] = window.make_room(id, frame, false, false, window.plans_enabled)
+		window.ladder.build_ahead(id, frame, rest_ahead)
 		ahead_count += 1
 		window.cache.reserved_rooms += 1
 		local_spaces.note_spaces_ahead(id, frame, storey)
@@ -319,13 +319,21 @@ func build_ahead(id: String) -> bool:
 		entry.speculative = true
 		if window.cache.peek(frame, storey) != entry:
 			return false
-	var view: MapRoomView = window.make_room(id, frame, false, false, window.plans_enabled)
-	if not window.cache.add_room(entry, id, view):
-		window.retire(view)
-		return false
+	window.ladder.build_ahead(id, frame, cache_ahead.bind(entry))
 	ahead_count += 1
 	local_spaces.note_spaces_ahead(id, frame, storey)
 	return true
+
+func rest_ahead(view: MapRoomView) -> void:
+	if resting_pool.resting.has(view.id) or window.views.has(view.id) \
+			or window.catalogue.layout.frame_of(view.id) != window.active_frame or window.key_storey(view.id) != window.drawn_storey:
+		window.retire(view)
+		return
+	resting_pool.resting[view.id] = view
+
+func cache_ahead(view: MapRoomView, entry: FrameCache.Entry) -> void:
+	if window.cache.peek(entry.frame, entry.storey) != entry or not window.cache.add_room(entry, view.id, view):
+		window.retire(view)
 
 func replan_reach() -> void:
 	_reach_stale = true

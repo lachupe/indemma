@@ -117,6 +117,8 @@ func run() -> void:
 	check_rules(window, laptop)
 	check_grid(window)
 	await check_streamed(window, laptop, far_key)
+	await walk_in_frames(window)
+	check_rules(window, laptop)
 	check_discovery(window, map, far_key)
 	set_word("")
 	window.queue_free()
@@ -173,9 +175,33 @@ func guides_shown(window: MapWindow) -> int:
 
 func step_in_frames(window: MapWindow, cell: String, what: String) -> void:
 	window.refresh(cell)
-	var calm: bool = await await_frames_until(window.settled, 60.0)
-	check(calm, "streamed: the window settles in frames after %s" % what)
+	var wrong: Dictionary[String, int] = {}
+	var frames: int = 0
+	var limit: int = Time.get_ticks_msec() + 60000
+	while not window.settled() and Time.get_ticks_msec() < limit:
+		await process_frame
+		frames += 1
+		for id: String in either_or_none(window):
+			wrong[id] = frames
+	check(window.settled(), "streamed: the window settles in frames after %s" % what)
+	check(wrong.is_empty(), "streamed: at every frame after %s each room is at the far ring or at its shell, never both, never neither: %s" % [what, wrong])
 	await process_frame
+
+func either_or_none(window: MapWindow) -> Array[String]:
+	var wrong: Array[String] = []
+	var horizon: MapHorizon = window.horizon
+	if horizon.multimesh == null:
+		return wrong
+	for id: String in horizon.indices:
+		var rung: int = window.ladder.rung_of(id)
+		if horizon.draws(id) == window.views.has(id) or (window.views.has(id) and rung < RoomLadder.SHELL):
+			wrong.append(id)
+	return wrong
+
+func walk_in_frames(window: MapWindow) -> void:
+	for cell: Vector2i in [Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0), Vector2i(3, -1), Vector2i(2, -1)]:
+		await step_in_frames(window, at(cell), "a step to %s" % cell)
+	await step_in_frames(window, at(Vector2i.ZERO), "a walk back")
 
 func check_streamed(window: MapWindow, word: String, far_key: String) -> void:
 	await step_in_frames(window, at(Vector2i.ZERO), "a step")

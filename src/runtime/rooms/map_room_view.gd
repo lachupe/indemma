@@ -82,6 +82,13 @@ var phases: RoomPhases
 var plans: RoomPlans
 var soil_near: Variant = null
 var plan_pending: bool = false
+var rung: int = RoomLadder.NONE
+var _patch: Dictionary = {}
+var _tint: Color = Color.WHITE
+var _exits: Dictionary = {}
+var _index: BuildingIndex = null
+var _whole: bool = false
+var _piece: int = 0
 
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 const FACE_ROCK := Color(0.64, 0.62, 0.57)
@@ -97,7 +104,19 @@ func catalogue_of() -> MapCatalogue:
 
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
 		index: BuildingIndex = null) -> void:
+	begin_build(catalogue, overlay, room_id, index)
+	while build_next_piece():
+		pass
+
+const PIECE_GROUND: int = 0
+const PIECE_SIDES: int = 1
+const PIECE_TAIL: int = 5
+const PIECE_WAYS: int = 6
+
+func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, index: BuildingIndex = null) -> void:
 	id = room_id
+	_index = index
+	_piece = PIECE_GROUND
 	name = "MapRoom_" + id
 	_catalogue = catalogue
 	play_zone = PlayZone.of(catalogue, id)
@@ -108,7 +127,8 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	_overlay = overlay
 	RoomGroundFrame.make_ground(self, catalogue.layout.ground.relief_scale(id))
 	shape_back = RectIndex.shape_back_of(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else Basis.IDENTITY
-	var patch: Dictionary = overlay.resolve(catalogue, id)
+	_patch = overlay.resolve(catalogue, id)
+	var patch: Dictionary = _patch
 	terrain = BakedRooms.word(catalogue, id, "floor_terrain")
 	indoor = BakedRooms.indoor(catalogue, id)
 	surfaced = catalogue.layout.ground.surfaced(id)
@@ -120,7 +140,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
 	variant = TerrainDressing.variant_of(catalogue, id, terrain, patch)
-	var tint := Color(str(patch.get("ground_color", COLORS.get(terrain, "73796c"))))
+	_tint = Color(str(patch.get("ground_color", COLORS.get(terrain, "73796c"))))
 	var colours: Array = Palette.for_room(patch)
 	lamp_source = RoomLamps.source(patch)
 	kit_tint = colours[0]
@@ -140,7 +160,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	trim = make_material(Color(0.52, 0.51, 0.46))
 	road_data = KnownExits.roads(catalogue, id)
 	paths.assign(road_data.keys())
-	var exits: Dictionary = catalogue.exits_of(id)
+	_exits = catalogue.exits_of(id)
 	for direction: String in ["up", "down"]:
 		if KnownExits.drawn(catalogue, id, direction): vertical_exits.append(direction)
 	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
@@ -161,6 +181,26 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		set_meta("aloft", true)
 	sides_known = KnownExits.side_facts(catalogue, id)
 	if phases != null: phases.lap(RoomPhases.FACTS)
+
+func build_next_piece() -> bool:
+	var catalogue: MapCatalogue = _catalogue
+	var overlay: MapOverlay = _overlay
+	var piece: int = _piece
+	_piece += 1
+	if piece == PIECE_GROUND:
+		build_ground_piece(catalogue, overlay)
+	elif piece < PIECE_TAIL:
+		build_side_piece(catalogue, overlay, piece - PIECE_SIDES)
+	elif piece == PIECE_TAIL:
+		build_tail_piece(catalogue, overlay)
+	else:
+		build_ways_piece(catalogue, overlay)
+		return false
+	return true
+
+func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var patch: Dictionary = _patch
+	var tint: Color = _tint
 	FrameBudget.begin(&"room.ground", id)
 	spiral_share = RoomAnchors.spiral(catalogue, id)
 	if not spiral_share.is_empty():
@@ -177,59 +217,65 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	RoomTrees.mark_tree_steps(self, catalogue)
 	if aloft:
 		RoomTrees.build_tree(self, catalogue)
-	var whole: bool = MapLayout.unit_room(catalogue.layout, id)
+	_whole = MapLayout.unit_room(catalogue.layout, id)
 	for side: int in range(4):
 		climb_sides.append(BakedRooms.on_side(catalogue, id, "climb", side))
 	if phases != null: phases.lap(RoomPhases.STEPS)
-	for side: int in range(4):
-		var facts: Dictionary = sides_known[side]
-		var targets: Array = facts["targets"]
-		var pieces: Array[Dictionary] = side_pieces(catalogue, id, side, targets, exits.has(Grid.SIDES[side]), facts)
-		if not whole or pieces.size() != 1:
-			if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
-			FrameBudget.begin(&"room.sides", id)
-			RoomSides.build_segments(self, catalogue, overlay, index, side, pieces)
-			FrameBudget.end(&"room.sides")
-			if phases != null: phases.lap(RoomPhases.SIDES)
-			var along_marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
-			RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * DrawnGround.in_room(self, along_marker))
-			if phases != null: phases.lap(RoomPhases.MARKERS)
-			continue
-		var boundary: Dictionary = KnownExits.closure_on(catalogue, id, side)
-		if listed_openings.has(id + ":" + str(side)):
-			boundary["opening"] = true
-		for other: String in facts["beside"]:
-			if ElevationRead.eased_between(catalogue.layout, id, other):
-				boundary["opening"] = true
-		RoomDoors.close_to_frame(self, catalogue, overlay, side, facts["beside"], boundary)
-		RoomSides.open_to_unclaimed(self, catalogue, overlay, side, pieces[0], boundary)
-		if (facts["beside"] as Array).is_empty():
-			RoomDoors.open_to_footprint(self, catalogue, overlay, side, catalogue.layout.cell_of(id) + Grid.OFFSETS[side], boundary)
-		open_to_envelope(catalogue, overlay, facts["beside"], boundary)
-		boundary_styles.append(boundary["kind"])
-		cave_sides.append(BakedRooms.cave_masonry(catalogue, id, side))
-		side_kits.append(RoomMaterials.side_kit(self, catalogue, overlay, facts["beside"]))
-		open_sides.append(bool(boundary["opening"]))
-		mouth_sides.append(bool(boundary.get("mouth", false)))
-		building_sides.append(neighbouring_building(catalogue, index, side))
-		wide_sides.append(open_wide(catalogue, overlay, boundary, facts["beside"]))
-		if boundary["door"]: doors.append(Grid.SIDES[side])
-		door_entries.append(KnownExits.entry_on(catalogue, id, side))
-		door_faces.append(int(BakedEdges.door_on(catalogue, id, side).get("faces", 3)))
-		var across: bool = false
-		for other: String in facts["beside"]:
-			across = across or ElevationRead.joined_across(catalogue, id, side, other)
-		doors_away.append(bool(boundary["door"]) and not across)
-		if (bridge or not spiral_share.is_empty()) and not boundary["door"]:
-			boundary_styles[side] = "none"
+
+func build_side_piece(catalogue: MapCatalogue, overlay: MapOverlay, side: int) -> void:
+	var index: BuildingIndex = _index
+	var exits: Dictionary = _exits
+	var whole: bool = _whole
+	var facts: Dictionary = sides_known[side]
+	var targets: Array = facts["targets"]
+	var pieces: Array[Dictionary] = side_pieces(catalogue, id, side, targets, exits.has(Grid.SIDES[side]), facts)
+	if not whole or pieces.size() != 1:
 		if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
 		FrameBudget.begin(&"room.sides", id)
-		build_boundary(side, boundary["opening"], boundary["door"])
+		RoomSides.build_segments(self, catalogue, overlay, index, side, pieces)
 		FrameBudget.end(&"room.sides")
 		if phases != null: phases.lap(RoomPhases.SIDES)
-		var marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
-		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], marker + Vector3.UP * DrawnGround.in_room(self, marker))
+		var along_marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
+		RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], along_marker + Vector3.UP * DrawnGround.in_room(self, along_marker))
 		if phases != null: phases.lap(RoomPhases.MARKERS)
+		return
+	var boundary: Dictionary = KnownExits.closure_on(catalogue, id, side)
+	if listed_openings.has(id + ":" + str(side)):
+		boundary["opening"] = true
+	for other: String in facts["beside"]:
+		if ElevationRead.eased_between(catalogue.layout, id, other):
+			boundary["opening"] = true
+	RoomDoors.close_to_frame(self, catalogue, overlay, side, facts["beside"], boundary)
+	RoomSides.open_to_unclaimed(self, catalogue, overlay, side, pieces[0], boundary)
+	if (facts["beside"] as Array).is_empty():
+		RoomDoors.open_to_footprint(self, catalogue, overlay, side, catalogue.layout.cell_of(id) + Grid.OFFSETS[side], boundary)
+	open_to_envelope(catalogue, overlay, facts["beside"], boundary)
+	boundary_styles.append(boundary["kind"])
+	cave_sides.append(BakedRooms.cave_masonry(catalogue, id, side))
+	side_kits.append(RoomMaterials.side_kit(self, catalogue, overlay, facts["beside"]))
+	open_sides.append(bool(boundary["opening"]))
+	mouth_sides.append(bool(boundary.get("mouth", false)))
+	building_sides.append(neighbouring_building(catalogue, index, side))
+	wide_sides.append(open_wide(catalogue, overlay, boundary, facts["beside"]))
+	if boundary["door"]: doors.append(Grid.SIDES[side])
+	door_entries.append(KnownExits.entry_on(catalogue, id, side))
+	door_faces.append(int(BakedEdges.door_on(catalogue, id, side).get("faces", 3)))
+	var across: bool = false
+	for other: String in facts["beside"]:
+		across = across or ElevationRead.joined_across(catalogue, id, side, other)
+	doors_away.append(bool(boundary["door"]) and not across)
+	if (bridge or not spiral_share.is_empty()) and not boundary["door"]:
+		boundary_styles[side] = "none"
+	if phases != null: phases.lap(RoomPhases.SIDE_FACTS)
+	FrameBudget.begin(&"room.sides", id)
+	build_boundary(side, boundary["opening"], boundary["door"])
+	FrameBudget.end(&"room.sides")
+	if phases != null: phases.lap(RoomPhases.SIDES)
+	var marker: Vector3 = normals[side] * 6.5 + (facts["toward"] as Vector3)
+	RoomExits.build_exit_marker(self, catalogue, Grid.SIDES[side], marker + Vector3.UP * DrawnGround.in_room(self, marker))
+	if phases != null: phases.lap(RoomPhases.MARKERS)
+
+func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	FrameBudget.begin(&"room.tail")
 	RoomCliffs.build_corner_masses(self)
 	RoomPlinths.build_terrace(self, catalogue, overlay)
@@ -245,6 +291,8 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		build_mouth_lights()
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
+
+func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for direction: String in vertical_exits:
 		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
@@ -266,6 +314,9 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	_overlay = null
 	_side_records.clear()
 	room_build = null
+	_patch = {}
+	_exits = {}
+	_index = null
 
 const LAMP_HEIGHT: float = 2.9
 const LAMP_RANGE: float = 11.0
