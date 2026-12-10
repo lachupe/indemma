@@ -1720,6 +1720,9 @@
 			"local": {"at": [390.75, -29.0, -2.0], "evidence": "8038 Jeweller 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [394.0, -29.0, -2.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "8038 Jeweller 4 cells west; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"}
 		},
+		"mume:11710299": {
+			"materials": {"culture": "dwarven", "evidence": "MAPEDIT.1175 (the user, 2026-11-25: \"the room desc suggests this is a dwarven stonework? hewn?\"): 5594 \"The walls and the floor of the passage are black granite ... reminiscent of dwarven stonework, but the shapes are lighter\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "tone": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"}
+		},
 		"mume:11712311": {
 			"local": {"at": [339.0, -202.0, 0.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): the mine laid out on three levels by its ways; the top level is the entrance's. A Dusty Mine Entrance 13752 (from Base of the Misty Mountains 13688, west) at its south end. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [339.0, -201.0, 0.0]}
 		},
@@ -2422,6 +2425,9 @@
 		"mume:12682641": {
 			"position": {"at": [183.0, -68.0, 0.0], "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the Hidden Trail 2722 in the world at its MMapper cell. Undo: drop this line (the user, 2026-11-16 (mapedit request 886 at A Hidden Trail 17719; batch mapedit-1116)) (tools/place_by_hand.py, hand-20261116-hidden-trail)", "origin": "hand", "was": [183.0, -68.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719; the size its position's evidence gives (tools/place_by_hand.py, hand-20261116-hidden-trail)", "origin": "hand"}
+		},
+		"mume:12691907": {
+			"materials": {"evidence": "5593 Damp Tunnel, the same hewn granite as the passage east of it (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "tone": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"}
 		},
 		"mume:12701170": {
 			"local": {"at": [383.0, -135.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, 0.0]}
@@ -3645,6 +3651,10 @@
 		},
 		"mume:1479577": {
 			"position": {"at": [249.0, -81.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Cliff 4615 one north (249,-82) to (249,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [249.0, -82.0, 0.0]}
+		},
+		"mume:14805821": {
+			"ceiling_rise": 0.5,
+			"materials": {"evidence": "MAPEDIT.1176 (the user, 2026-11-25: \"this room somehow is still rocking old cave walls\"): 5595 \"The ceiling here is very low, and the black granite walls curve inwards slightly below it, just short of forming an arched roof or a dome\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "roof": "stated", "tone": "stated", "walls": "stated"}, "roof": "stone", "tone": "dark", "walls": "hewn_rock"}
 		},
 		"mume:14806673": {
 			"house_in_place": {"icon": "house", "with": "mume:8033898"}

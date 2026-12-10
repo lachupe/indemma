@@ -1,0 +1,53 @@
+---
+id: "FIX.1062"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1062 — A reading's water and ground cover inside a room are never drawn (Damp Tunnel 5593: the puddle, the green moss)
+## Goal and scope
+
+<Observable behavior; owned paths; relevant contract/design links.>
+
+Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+
+## Acceptance
+
+- <Behavior or invariant distinguishing success.>
+- <Compatibility requirement when relevant.>
+
+## Validation
+
+<Named development check; quick-gate invocation; broader verifier/visual/live
+follow-up if required. NO SLOT is incomplete, never a pass.>
+
+## Decisions and evidence
+
+<Conclusions needed to continue; links to research/logs, not pasted transcripts.
+Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>
+
+## Findings (2026-12-10)
+
+Covers MAPEDIT.1177 ("water trickles in through narrow fissures") and MAPEDIT.1178 ("green moss is missing"), both at Damp Tunnel 5593 (mume:12691907).
+The stored reading (data/world/readings/old-east-road.jsonl.gz) has `["water","kind","puddle","stated","almost a foot of chilly water"]` and `"ground": ["moss","stated",...]`; the props layer gives the room only its torch-holders.
+
+- Water: tools/props_registry.py `ROW_CATEGORIES`/`EXTRA_ROWS` do not include `water`, so tools/props_bake.py never turns a reading's water feature into the `pool` kind (registry `pool`: draw, props builder). Adding the row naively would put pools into every room whose reading names a stream or lake: the row needs the kinds a room's own still water names (puddle, pool, pond) and the pool kind's guard (not in a room the map types water).
+- Moss: the registry's `moss` is `decision: none` (a decal, queue textures); an indoor room's ground verdict `moss` reaches no floor drawer. One owner should draw a room's stated ground cover on its floor (mud, moss, puddles), indoors and out.
+- Trickling water through the roof: an effect from the words (sounds/effects from text), after the pool.
+
+Changes the props of many rooms: needs a props bake and a look at a sample, not a per-room fix.
