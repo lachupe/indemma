@@ -1,11 +1,14 @@
 ---
 id: "FIX.1023"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "bug-fixes"
+owner: "unassigned"
+landed: "ada391a4e665 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1023 — A river's bank does not take the slope and shade of the floor across its side: both read 0 at 8556
