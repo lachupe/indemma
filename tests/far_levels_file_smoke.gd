@@ -1,0 +1,82 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+var failed: bool = false
+
+func run() -> void:
+	var folder: String = ProjectSettings.globalize_path(test_path("far_levels"))
+	DirAccess.make_dir_recursive_absolute(folder)
+	var printed: Array = []
+	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/far_levels_sample.py"), folder, "800"], printed, true)
+	check(code == 0, "tests/far_levels_sample.py wrote the sample (exit %d) %s" % [code, printed])
+	var expected: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("expected.json")))
+	if code != 0 or not expected is Dictionary:
+		end_test(1)
+		return
+	var made: Dictionary = expected
+	var spec: Dictionary = made["spec"]
+	var file: FarLevelsFile = FarLevelsFile.open(folder, spec)
+	check(file != null, "the sample opens")
+	if file == null:
+		end_test(1)
+		return
+	check_levels(file, spec["levels"] as Array)
+	check_tiles(file, made)
+	check_refusals(folder, spec)
+	print("Far levels file smoke: %s" % ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+func check_levels(file: FarLevelsFile, rows: Array) -> void:
+	check_eq(file.levels().size(), rows.size(), "every level of the spec is read")
+	for index: int in range(rows.size()):
+		var level: FarLevelsFile.Level = file.levels()[index]
+		var row: Dictionary = rows[index]
+		check(is_equal_approx(level.texel, float(row["texel"])) and level.tile == int(row["tile"]) and level.passes == int(row["passes"]),
+			"level %d reads as written %s" % [index, row])
+	var span: float = file.levels()[0].span()
+	check_eq(file.tile_of(0, Vector2(-0.1, span)), Vector2i(-1, 1), "tiles are keyed by floor of world units over the tile's span")
+
+func check_tiles(file: FarLevelsFile, made: Dictionary) -> void:
+	var samples: Array = made["samples"]
+	for row: Variant in made["tiles"]:
+		var level: int = int(row["level"])
+		var at := Vector2i(int(row["tile"][0]), int(row["tile"][1]))
+		check(file.has(level, at), "tile %s of level %d is held" % [at, level])
+		var images: Array[Image] = file.tile(level, at)
+		check_eq(images.size(), (row["sha256"] as Array).size(), "tile %s of level %d has every pass" % [at, level])
+		for index: int in range(images.size()):
+			var image: Image = images[index]
+			check(image.get_format() == FarLevelsFile.PIXELS and image.get_width() == file.levels()[level].tile,
+				"pass %d of tile %s is block compressed at the level's size" % [index, at])
+			check_eq(_sha(image.get_data()), str(row["sha256"][index]),
+				"pass %d of tile %s holds the bytes written" % [index, at])
+			image.decompress()
+			image.convert(Image.FORMAT_RGBA8)
+			for n: int in range(samples.size()):
+				var e: int = int(samples[n][0]) % image.get_width()
+				var s: int = int(samples[n][1]) % image.get_height()
+				var colour: Color = image.get_pixel(e, s)
+				var want: Array = row["samples"][index][n]
+				var got: Array = [colour.r8, colour.g8, colour.b8, colour.a8]
+				var off: int = 0
+				for c: int in range(4):
+					off = maxi(off, absi(int(got[c]) - int(want[c])))
+				check(off <= 2, "pass %d of tile %s decodes at %d,%d as the writer's decode: %s against %s" % [index, at, e, s, got, want])
+	for absent: Variant in made["absent"]:
+		var level: int = int(absent[0])
+		var at := Vector2i(int(absent[1]), int(absent[2]))
+		check(not file.has(level, at) and file.tile(level, at).is_empty(), "tile %s of level %d is absent" % [at, level])
+
+func check_refusals(folder: String, spec: Dictionary) -> void:
+	var newer: Dictionary = spec.duplicate(true)
+	newer["version"] = FarLevelsFile.VERSION + 1
+	check(FarLevelsFile.open(folder, newer) == null, "a spec of another version is refused")
+	var shuffled: Dictionary = spec.duplicate(true)
+	(shuffled["parts"] as Array).reverse()
+	check(FarLevelsFile.open(folder, shuffled) == null, "parts out of their places are refused")
+
+static func _sha(bytes: PackedByteArray) -> String:
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(bytes)
+	return context.finish().hex_encode()

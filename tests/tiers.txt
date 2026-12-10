@@ -861,3 +861,4 @@ closer_sight_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
 ground_field_window_smoke fast
+far_levels_file_smoke fast

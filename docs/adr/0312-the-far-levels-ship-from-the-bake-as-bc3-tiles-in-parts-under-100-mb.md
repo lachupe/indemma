@@ -1,0 +1,45 @@
+# 0312 — The far levels ship from the bake as BC3 tiles in parts under 100 MB
+Status: accepted
+Date: 2026-12-10   Decided by: the user (the split); the land shader session (the pixel format)
+Tags: bake, release, shaders, perf, store   Tickets: PERF.62
+
+## The user's words
+> simplify the shader as much as possible and precalculate part or whole textures in bakin as much as possible? TO either be compatible with 16 textures limitations or offer a compatibility mode.
+
+Asked whether to ship all three far levels (~160 MB), only the 8- and 32-unit levels, or the 2-unit level as colour only:
+
+> 160,but split in files under 100mb?
+
+## Context
+The game draws its three far levels (2, 8 and 32 units a texel; three passes each: colour, bump and water, cover) in
+play. Piece A of the land shader work (`<storage>/bake-model/switch/LAND-16-DESIGN.md`) draws them once in the bake
+instead, so the placer reads them from the release and the full land shader stops being a drawn program.
+
+## Decision
+- All three far levels, three passes each, ship from the bake. The file is split into parts each under 100 MB:
+  `far_levels.0.bin` .. `far_levels.3.bin`, a fixed count so the manifest's table of outputs stays fixed; each part is
+  filled to under 95,000,000 bytes in (level, south, east) order and a bake whose tiles do not fit fails with one line.
+- `world.json` `surface.far_levels` names the format, the levels (`texel` units a texel, `tile` texels a tile side,
+  `passes`) and the parts. Each part: a head (`FARL`, version, its place in the list, tile count), a directory
+  (level, tile east, tile south, offset, length), then the tiles. Tiles are keyed in absolute world units,
+  tile = floor(units / (texel x tile texels)); a tile with no land is absent.
+- A tile is its passes' pixels one after another, each pass BC3 (DXT5) blocks, the whole deflated. Readers:
+  `bake/far_levels_file.py` (the bake) and `FarLevelsFile` (`src/shared/land/far_levels_file.gd`, the game); a rule
+  test holds them to one synthetic file (`tests/far_levels_file_smoke.gd`, `tests/test_far_levels_file.py`).
+- The encoder is `bake/bc3.py`, integer arithmetic only, so a tile encodes to the same bytes on every machine.
+
+## Why
+BC3 is one byte a texel with four channels: the alpha holds marsh and mountain shares beside each pass's colour, and
+the size is the ~160 MB the user accepted. Vulkan (Forward+ and Mobile) and desktop OpenGL (Compatibility) upload
+S3TC/BC blocks as they are; where a renderer does not, `Image.decompress()` decodes them on the CPU. BC7 would look
+better at the same size but needs an encoder the bake does not have; an integer BC3 encoder is short and pinned.
+The 100 MB bound is the user's.
+
+## Consequences
+- BC3 keeps colour to its 5:6:5 endpoints and four steps a block: a small look change against today's in-play
+  levels, judged with piece A's picture pair.
+- The far step (`bake/far_levels.py`, fact `land.far_texels`) writes these files; the store keeps the drawn tiles
+  and the encoded ones as their own pieces.
+
+## Sources
+PERF.62; `<storage>/bake-model/switch/LAND-16-DESIGN.md` ("A, sized", "A, decided"); `BRIEF-A-1210.md`.
