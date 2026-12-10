@@ -3086,7 +3086,7 @@
   },
   {
    "id": "draw.reach",
-   "sees": "how far a drawn piece is drawn (its visibility range: by its size and the Graphics preset, from the body, following the zoom) and whether and how far it casts the sun's shadow (small pieces none, trees through a coarse shadow-only twin)",
+   "sees": "how far a drawn piece is drawn (its visibility range: while it stands at least the Graphics preset's pixels tall on screen, plus the preset's share of the camera's distance to the body: none on Minimum and Laptop, so zooming out drops small pieces, all on Full; an orthographic camera shows a piece by its one size on screen) and whether and how far it casts the sun's shadow (small pieces none, trees through a coarse shadow-only twin)",
    "stage": "game runtime",
    "owner": "src/runtime/render/draw_reach.gd",
    "record": "",
@@ -3111,10 +3111,59 @@
    ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
-    "tests/block_batch_smoke.gd"
+    "tests/block_batch_smoke.gd",
+    "tests/detail_curve_smoke.gd"
    ],
-   "drawn_check": "tests/block_batch_smoke.gd check_detail() (the ranges and shadows on a built prop's own nodes) and tests/graphics_settings_smoke.gd check_tree_shadows() (a tree batch's shadow twin)",
+   "drawn_check": "tests/block_batch_smoke.gd check_detail() (the ranges and shadows on a built prop's own nodes), tests/graphics_settings_smoke.gd check_tree_shadows() (a tree batch's shadow twin) and tests/detail_curve_smoke.gd check_screen_size() and check_orthographic() (a small piece's end by its size on screen as the view zooms out, per preset)",
    "ticket": "PERF.41",
+   "state": "settled"
+  },
+  {
+   "id": "tree.simple_copy",
+   "sees": "under how many pixels tall on screen a classic tree is drawn as its simple far copy (FarTree's rings): by the Graphics preset, earlier on Minimum and Laptop than on Balanced and Full; trees built from then on",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd:far_tree_error",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/far_tree.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bFAR_TREE_ERROR\\b",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "detail curve 2026-12-10"
+    }
+   ],
+   "guards": [
+    "tests/detail_curve_smoke.gd"
+   ],
+   "drawn_check": "tests/detail_curve_smoke.gd check_trees() (the far copy's level key with the preset's level threshold switches at the preset's tree pixels, weaker presets no later)",
+   "ticket": "PERF.87",
+   "state": "settled"
+  },
+  {
+   "id": "dial.budget",
+   "sees": "how many extra trees, undergrowth and small stones the distance dial adds as the view zooms out, and how much ground cover a chunk lays, by the Graphics preset's quality tier: none added on Minimum and Laptop, fewer on Balanced than on Full",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/distance_dial.gd:budget",
+   "record": "data/render/distance_dial.json",
+   "readers": [
+    "src/runtime/rooms/piece_placer.gd",
+    "src/runtime/world/map_filler.gd",
+    "src/runtime/world/cover_clutter.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/detail_curve_smoke.gd"
+   ],
+   "drawn_check": "tests/detail_curve_smoke.gd check_counts() (extra ranks, the band's extra cap and the cover budgets never rise from Full down to Minimum; the laptop preset adds no tree as the view zooms out)",
+   "ticket": "PERF.87",
    "state": "settled"
   },
   {

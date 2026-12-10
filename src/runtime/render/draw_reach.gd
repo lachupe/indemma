@@ -4,7 +4,10 @@ extends RefCounted
 const GROUP: StringName = &"draw_reach"
 const META_REACH: StringName = &"draw_reach"
 const FOCAL: float = 1483.6
-const PIXELS: Dictionary[String, float] = {"near": 24.0, "normal": 12.0, "far": 8.0}
+const SCREEN: float = 1080.0
+const PIXELS: Dictionary[String, float] = {"near": 20.0, "normal": 12.0, "far": 8.0}
+const HOLD: Dictionary[String, float] = {"near": 0.0, "normal": 0.5, "far": 1.0}
+const TREE_PIXELS: Dictionary[String, float] = {"near": 40.0, "normal": 12.5, "far": 12.5}
 const MOST: float = 128.0
 const MARGIN: float = 8.0
 const FADE_MARGIN: float = 15.0
@@ -28,6 +31,9 @@ const META_REACH_EYES: StringName = &"draw_reach_eyes"
 const META_IN_EYES: StringName = &"draw_reach_in_eyes"
 
 const META_EYE: StringName = &"draw_reach_eye"
+const META_HOLD: StringName = &"draw_reach_hold"
+const META_FLAT: StringName = &"draw_reach_flat"
+const HIDDEN_END: float = 0.001
 
 static func word(detail: String = "") -> String:
 	return detail if PIXELS.has(detail) else GraphicsSettings.live_prop_detail()
@@ -41,6 +47,15 @@ static func casts(size: float) -> bool:
 
 static func lod_pixels(detail: String = "") -> float:
 	return float(LOD_PIXELS[word(detail)])
+
+static func hold(detail: String = "") -> float:
+	return float(HOLD[word(detail)])
+
+static func tree_pixels(detail: String = "") -> float:
+	return float(TREE_PIXELS[word(detail)])
+
+static func far_tree_error(detail: String = "") -> float:
+	return lod_pixels(detail) / tree_pixels(detail)
 
 static func window_cells(detail: String = "") -> int:
 	return int(WINDOW_CELLS[word(detail)])
@@ -65,10 +80,27 @@ static func range_of(node: Node) -> float:
 	var reach: float = float(node.get_meta(META_REACH, 0.0))
 	if in_eyes():
 		reach = float(node.get_meta(META_REACH_EYES, reach))
-	return camera_range(reach)
+	return camera_range(reach, float(node.get_meta(META_HOLD, 1.0)))
 
-static func camera_range(reach: float) -> float:
-	return reach + eye() if reach > 0.0 else 0.0
+static func camera_range(reach: float, share: float = 1.0) -> float:
+	if reach <= 0.0:
+		return 0.0
+	var depth: float = flat_depth()
+	if depth > 0.0 and reach < (1.0 - share) * depth:
+		return HIDDEN_END
+	if depth > 0.0:
+		return reach + eye()
+	return reach + share * eye()
+
+static func sized_range(size: float, detail: String = "") -> float:
+	return camera_range(reach_of(size, detail), hold(detail))
+
+static func flat_depth() -> float:
+	var tree_now := Engine.get_main_loop() as SceneTree
+	return float(tree_now.root.get_meta(META_FLAT, 0.0)) if tree_now != null else 0.0
+
+static func flat_depth_of(seen_size: float) -> float:
+	return maxf(seen_size, 0.0) * FOCAL / SCREEN
 
 static func eye() -> float:
 	var tree_now := Engine.get_main_loop() as SceneTree
@@ -77,11 +109,11 @@ static func eye() -> float:
 static func decor(node: GeometryInstance3D, size: float, detail: String = "") -> void:
 	if not casts(size):
 		none(node)
-	_follow(node, reach_of(size, detail), MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
+	_follow(node, reach_of(size, detail), MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED, hold(detail))
 
 static func small(node: GeometryInstance3D, size: float, detail: String = "") -> void:
 	none(node)
-	_follow(node, reach_of(size, detail), FADE_MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF)
+	_follow(node, reach_of(size, detail), FADE_MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF, hold(detail))
 
 static func within(node: GeometryInstance3D, reach: float, margin: float = MARGIN) -> void:
 	_follow(node, reach, margin, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
@@ -111,6 +143,7 @@ static func no_end(node: GeometryInstance3D) -> void:
 		node.remove_from_group(GROUP)
 	node.remove_meta(META_REACH)
 	node.remove_meta(META_REACH_EYES)
+	node.remove_meta(META_HOLD)
 	node.visibility_range_end = 0.0
 
 static func camera_end(node: GeometryInstance3D, end: float, margin: float = 0.0, fade: bool = false) -> void:
@@ -164,16 +197,18 @@ static func tree(node: GeometryInstance3D, mode: String = "") -> void:
 	_follow(twin, reach, MARGIN, GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED)
 	node.add_child(twin)
 
-static func follow(tree_now: SceneTree, distance: float, eyes: bool = false) -> void:
+static func follow(tree_now: SceneTree, distance: float, eyes: bool = false, flat: float = 0.0) -> void:
 	if tree_now == null:
 		return
 	var threshold: float = lod_pixels()
 	if not is_equal_approx(tree_now.root.mesh_lod_threshold, threshold):
 		tree_now.root.mesh_lod_threshold = threshold
-	if absf(distance - eye()) < STEP and eyes == in_eyes():
+	var depth: float = maxf(flat, 0.0)
+	if absf(distance - eye()) < STEP and eyes == in_eyes() and absf(depth - flat_depth()) < STEP and (depth > 0.0) == (flat_depth() > 0.0):
 		return
 	tree_now.root.set_meta(META_EYE, maxf(distance, 0.0))
 	tree_now.root.set_meta(META_IN_EYES, eyes)
+	tree_now.root.set_meta(META_FLAT, depth)
 	for node: Node in tree_now.get_nodes_in_group(GROUP):
 		var shown := node as GeometryInstance3D
 		if shown != null:
@@ -278,11 +313,16 @@ static func field_keys(plan: Rect2) -> Array[Vector2i]:
 			keys.append(Vector2i(x, y))
 	return keys
 
-static func _follow(node: GeometryInstance3D, reach: float, margin: float, fade: GeometryInstance3D.VisibilityRangeFadeMode) -> void:
+static func _follow(node: GeometryInstance3D, reach: float, margin: float, fade: GeometryInstance3D.VisibilityRangeFadeMode,
+		share: float = 1.0) -> void:
 	if reach <= 0.0:
 		no_end(node)
 		return
 	node.set_meta(META_REACH, reach)
+	if share < 1.0:
+		node.set_meta(META_HOLD, share)
+	else:
+		node.remove_meta(META_HOLD)
 	node.add_to_group(GROUP)
 	node.visibility_range_end = range_of(node)
 	node.visibility_range_end_margin = margin

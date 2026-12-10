@@ -385,8 +385,6 @@ func check_tree_shadows() -> void:
 		and not NatureKit.is_tree("rock") and not NatureKit.is_tree("bush"), "which pieces are trees")
 	ProjectSettings.set_setting(key, null)
 
-## The ranges DrawReach lays are reaches from the body: when the camera's distance to the body changes (the zoom),
-## follow() sets them again, a piece's reach plus the new distance; no end stays no end; a node is never left behind.
 func check_follow() -> void:
 	var eye_own: float = DrawReach.eye()
 	var lod_own: float = root.mesh_lod_threshold
@@ -399,7 +397,7 @@ func check_follow() -> void:
 	var reach: float = DrawReach.reach_of(0.3)
 	for distance: float in [DrawReach.eye() + 60.0, 4.0]:
 		DrawReach.follow(self, distance)
-		check(is_equal_approx(piece.visibility_range_end, reach + distance) and kept.visibility_range_end == 0.0,
+		check(is_equal_approx(piece.visibility_range_end, reach + DrawReach.hold() * distance) and kept.visibility_range_end == 0.0,
 			"zoom to %.0f: a small piece ends %.0f from the camera (%.0f from the body), the kept one nowhere"
 			% [distance, piece.visibility_range_end, reach])
 	check(is_equal_approx(root.mesh_lod_threshold, DrawReach.lod_pixels()), "the level-of-detail threshold follows the preset")

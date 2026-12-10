@@ -13,8 +13,8 @@
   "ranks": {"tries": 6, "size_jitter": [0.85, 1.1]},
   "budget": {
     "about": "The load budget by quality tier (FEAT.300): the small-prop detail tier of Game > Graphics (the laptop preset's is near; DistanceDial.tier_of()). A tier's row caps a class's count_far and most_extra (a room's extra ranks and the forest band's), never raising them, and filler_extra caps a mesh's extra ranks in the forest band over its whole reach (MapFiller), the farthest chunks' latest starts left out first. A tier or a number the table does not name leaves the class's own.",
-    "near": {"tree": {"count_far": 3.0, "most_extra": 40}, "undergrowth": {"count_far": 2.0, "most_extra": 40}, "stone": {"count_far": 2.0, "most_extra": 15}, "filler_extra": 2500},
-    "normal": {"filler_extra": 12000},
+    "near": {"tree": {"count_far": 1.0, "most_extra": 0}, "undergrowth": {"count_far": 1.0, "most_extra": 0}, "stone": {"count_far": 1.0, "most_extra": 0}, "filler_extra": 0},
+    "normal": {"tree": {"count_far": 4.0}, "undergrowth": {"count_far": 3.0}, "stone": {"count_far": 2.0}, "filler_extra": 8000},
     "far": {"filler_extra": 16000}
   },
   "labels": {
@@ -41,7 +41,7 @@
     },
     "fill_share": 0.7,
     "budgets": {
-      "near": {"clump": 14000, "model": 260, "clump_kind": 4000, "model_kind": 90, "grass": 9000},
+      "near": {"clump": 8000, "model": 150, "clump_kind": 2500, "model_kind": 50, "grass": 5000},
       "normal": {"clump": 26000, "model": 440, "clump_kind": 7000, "model_kind": 160, "grass": 16000},
       "far": {"clump": 36000, "model": 560, "clump_kind": 9000, "model_kind": 200, "grass": 22000}
     }
