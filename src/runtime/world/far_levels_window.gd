@@ -100,7 +100,7 @@ func bind(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("far_levels", texture)
 	material.set_shader_parameter("far_first", first)
 	material.set_shader_parameter("far_held", held)
-	material.set_shader_parameter("far_ring", size)
+	material.set_shader_parameter("far_tiles", size)
 	material.set_shader_parameter("far_shape", shape)
 
 func release() -> void:

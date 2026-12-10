@@ -11,7 +11,8 @@ static func of(cover: Image, width: int, height: int) -> Array[Image]:
 	return [texel_of_each_cell(cover, 0, width, height), texel_of_each_cell(cover, CoverCodecs.REGION_TEXEL, width, height)]
 
 static func texel_of_each_cell(cover: Image, texel: int, width: int, height: int) -> Image:
+	var middle: int = CoverCodecs.TEXELS_PER_CELL / 2
 	var shifted := Image.create_empty(cover.get_width(), height, false, Image.FORMAT_RGBA8)
-	shifted.blit_rect(cover, Rect2i(texel, 0, cover.get_width() - texel, height), Vector2i.ZERO)
+	shifted.blit_rect(cover, Rect2i(maxi(texel - middle, 0), 0, cover.get_width(), height), Vector2i(maxi(middle - texel, 0), 0))
 	shifted.resize(width, height, Image.INTERPOLATE_NEAREST)
 	return shifted
