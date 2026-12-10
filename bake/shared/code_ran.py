@@ -200,6 +200,14 @@ class Run:
                     self.files.add(line)
                     self.stamps.setdefault(line, _stamp(line))
 
+    def take(self, recorded, root=ROOTS):
+        """A recorded code set ({file name: sum}) joins this record alone: the code that made a piece this record's step copies."""
+        pid = os.getpid()
+        for name in recorded:
+            path = os.path.realpath(path_of(name, root))
+            if path.startswith(self.under):
+                _held(self, path, pid)
+
     def hand_up(self):
         if os.getpid() == self.owner:
             self._join_spool()

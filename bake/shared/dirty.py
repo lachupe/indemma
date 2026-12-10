@@ -141,9 +141,15 @@ class Dirty:
         return self.code.line(read_back, redone)
 
     def code_current(self, step):
-        """Whether step `step` last ran with the code this step has now: its recorded set unchanged and its static key this step's."""
+        """Whether step `step` (a base whose pieces this step copies into its own kinds) last ran with the code it has now: its recorded set
+        unchanged and its static key this step's. When it did, its set joins this step's record: a piece copied from it was made by that code."""
         row = self.store.db.execute("SELECT code FROM step WHERE name=?", (step,)).fetchone()
-        return row is not None and code_ran.Kept(self._read, step, row[0], self.code.static, join=False).current
+        if row is None:
+            return False
+        base = code_ran.Kept(self._read, step, row[0], self.code.static, join=False)
+        if base.current:
+            self.run.take(base.recorded)
+        return base.current
 
     def close(self):
         self._end()

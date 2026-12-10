@@ -149,6 +149,44 @@ class FixtureStep(unittest.TestCase):
         self.assertTrue(self.run_step())
 
 
+class BaseCopy(FixtureStep):
+    """Stage 2 copies stage 1's piece into its own kind (bake/planes/join_pieces.py, bake/shared/tile_pieces.py): the copy brings the code
+    that made it."""
+
+    def solve(self, step, base=None):
+        from bake.planes import join_pieces
+        from bake.shared.piece_digest import DIGEST
+        pieces = join_pieces.Patches(step, "solve", base=base, store=self.store)
+        got = pieces.get("all", b"d" * DIGEST)
+        if got is None:
+            got = self.a.make("k")
+            pieces.put("all", b"d" * DIGEST, got)
+        pieces.done()
+        return got
+
+    def test_a_solver_edit_resolves_stage_one_and_stage_two_does_not_lay_the_old_solve(self):
+        with codes({"stage1.solve": "", "stage2.solve": ""}):
+            self.assertEqual((self.solve("stage1"), self.solve("stage2", "stage1")), ("kk", "kk"))
+            self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
+            importlib.reload(self.a)
+            self.assertEqual(self.solve("stage1"), "kkk")
+            self.assertEqual(self.solve("stage2", "stage1"), "kkk")
+
+    def test_tiles_taken_from_the_base_step_bring_its_code(self):
+        from bake.shared import tile_pieces
+        with codes({"stage1": "", "stage2": ""}):
+            first = tile_pieces.TileRecords("stage1", store=self.store)
+            self.a.make("k")
+            first.d.done()
+            first.d.close()
+            second = tile_pieces.TileRecords("stage2", base="stage1", store=self.store)
+            self.assertEqual(second.source, "stage1")
+            second.d.done()
+            second.d.close()
+            self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
+            self.assertIsNone(tile_pieces.TileRecords("stage2", base="stage1", store=self.store).source)
+
+
 class CacheHit(unittest.TestCase):
     def test_an_entry_without_a_set_or_with_a_changed_file_is_not_a_hit(self):
         with tempfile.TemporaryDirectory(dir=ROOT) as folder:
