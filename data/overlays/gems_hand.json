@@ -788,36 +788,6 @@
 			"made": "2026-12-10"
 		},
 		{
-			"id": "gem.temple-study-shelves-5617",
-			"socket": "floor",
-			"gem": "object_model",
-			"model": "prop:temple-bookshelf-cabinet",
-			"piece": "temple_bookshelf_cabinet",
-			"rooms": {"mume:1934200": "on"},
-			"cells": [1, 1],
-			"at": [5.5, 0.0],
-			"turn": 270,
-			"scale": 1.0,
-			"reason": "5617: \"One wall of the study is lined by bookshelves\": the east wall (the curtain is on the west, where the hidden passage enters, 5616: \"a heavy dark curtain, covering the entrance\"). (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-			"author": "the user",
-			"made": "2026-12-10"
-		},
-		{
-			"id": "gem.temple-study-fireplace-5617",
-			"socket": "floor",
-			"gem": "object_model",
-			"model": "prop:bmh-dwarven-fireplace",
-			"piece": "bmh_dwarven_fireplace",
-			"rooms": {"mume:1934200": "on"},
-			"cells": [1, 1],
-			"at": [0.0, 5.5],
-			"turn": 180,
-			"scale": 1.0,
-			"reason": "5617: \"The third wall is occupied by a fireplace in which the embers of fire glow with a dim red light\": the north wall. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
-			"author": "the user",
-			"made": "2026-12-10"
-		},
-		{
 			"id": "gem.temple-study-curtain-5617",
 			"socket": "floor",
 			"gem": "object_model",

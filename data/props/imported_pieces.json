@@ -4494,18 +4494,7 @@
 			"centre": true,
 			"kit": "forgotten-temple",
 			"item": 44,
-			"what": "wooden shelf cabinet filled with books and bottles, carved top",
-			"gem": {
-				"size": [
-					0.16,
-					0.2004
-				],
-				"floor": 0.0,
-				"sink": 0.0,
-				"told": 0.16,
-				"doors": [],
-				"measured": "2026-12-10: 0.16 x 0.11 x 0.20 m on the installed model"
-			}
+			"what": "wooden shelf cabinet filled with books and bottles, carved top"
 		},
 		"temple_candelabra_double": {
 			"path": "res://assets/props/meshy-forgotten-temple/Temple_Candelabra_Double.glb",
@@ -11799,18 +11788,7 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 33,
-			"what": "a great dwarven fireplace of grey granite with iron firedogs and logs, no fire (the game burns it) (\"A large stone fireplace with a roaring fire warms the room\")",
-			"gem": {
-				"size": [
-					0.96,
-					0.8945
-				],
-				"floor": 0.0,
-				"sink": 0.0,
-				"told": 0.96,
-				"doors": [],
-				"measured": "2026-12-10: 0.96 x 0.66 x 0.89 m on the installed model"
-			}
+			"what": "a great dwarven fireplace of grey granite with iron firedogs and logs, no fire (the game burns it) (\"A large stone fireplace with a roaring fire warms the room\")"
 		},
 		"bmh_dwarven_great_clock": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Great_Clock.glb",
