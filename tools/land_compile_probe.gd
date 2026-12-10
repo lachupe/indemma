@@ -1,15 +1,4 @@
 extends SceneTree
-## How long the land shader's variants take to compile (FIX.572): each variant on a hidden piece, one at a time, the
-## way the start's warm-up and LandBake.warm_step() make them: Godot compiles a material's pipelines on the worker
-## threads once a piece of it exists, drawn or not. Timed until the worker threads stand still (WorkerClock), or
-## CAP_S. Not drawn: with no real inputs the land's shader hangs the GPU (2026-11-20). Needs a real window (the
-## headless renderer compiles nothing); with an empty user dir and no Mesa cache for a cold measure:
-##
-##   XDG_DATA_HOME=<empty dir> MESA_SHADER_CACHE_DISABLE=true tools/godot_slot.sh <godot> --path . \
-##     --rendering-method mobile --resolution 640x480 --script tools/land_compile_probe.gd -- [VARIANT...]
-##
-## VARIANT: LAND_BAKE or LAND_SAMPLED; both when none is named. A line per variant:
-## the seconds until the workers stood still, the worker CPU seconds spent, the pipelines compiled.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")

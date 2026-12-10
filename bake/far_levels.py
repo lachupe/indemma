@@ -164,7 +164,7 @@ def piece_inputs(release, store, map_path=None):
 
 def picture_sums(project=PROJECT):
     out = {}
-    for rel in land_table.GROUND_PICTURES:
+    for rel in land_table.GROUND_MAPS.values():
         for name in (rel, rel + ".import"):
             path = os.path.join(project, name)
             if not os.path.exists(path):
@@ -204,7 +204,7 @@ def godot_draw(release, inputs, say=print):
             status = subprocess.call(["tools/godot_slot.sh"] + command, cwd=PROJECT)
             if status != 0:
                 raise RuntimeError("far levels: the harness exited %d" % status)
-            with open(os.path.join(jobs, "done.json")) as handle:
+            with open(os.path.join(jobs, "driver.json")) as handle:
                 driver = json.load(handle).get("driver", "")
             drawn = {}
             for key in todo:

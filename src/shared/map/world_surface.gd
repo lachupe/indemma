@@ -107,8 +107,6 @@ var sea_mask_texture: ImageTexture
 ## Only the texture is kept (6.6 MB on the GPU): the image is dropped once handed over (textures()). Null for a bake without.
 var faces_texture: ImageTexture
 var _faces: Image = null
-## cover.bin as read (world.json `surface.cover`, bake/cover_stage.py): RGBA8, three texels a cell; read by CoverCells (the land's
-## road surfaces and crop rows) and the near pieces (CoverClutter, CoverPlan, SideFalloff). Null for a bake without.
 var cover_image: Image = null
 ## Whether sea_mask.json was made from this classes.bin (its classes_sha256); false when it was not, or is missing.
 var sea_mask_current: bool = false

@@ -3,18 +3,6 @@ extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
-const NAMES: PackedStringArray = [
-	"world_height", "world_box", "world_origin",
-	"world_classes", "world_sea_mask", "world_faces", "faces_on", "noise_map", "cover_held_tables", "cover_all_tables", "base",
-	"world_land", "country_on", "region_rock_on", "owned_on",
-	"room_mask", "rooms_drawn", "room_fields",
-	"sight_mask", "sight_on", "sight_box", "detail_mask", "detail_box",
-	"world_paint", "paint_on", "paint_ways_on",
-	"ground_surface_on", "mountain_surface_on", "gs_albedo_map", "gs_normal_map",
-	"ground_field", "field_first", "field_held", "field_unit", "field_corner",
-	"spacing", "coarse", "ring_half", "skirt_depth", "split_on",
-]
-
 
 static func surface(materials: Array[ShaderMaterial], loaded: WorldSurfaceScript, origin: Vector2) -> void:
 	for each: ShaderMaterial in materials:
@@ -113,16 +101,10 @@ static func paint(materials: Array[ShaderMaterial], texture: Texture2D) -> void:
 		each.set_shader_parameter("paint_ways_on", texture != null)
 
 
-const GROUND_MAPS: Dictionary[String, String] = {
-	"gs_albedo_map": "res://assets/ground/ground_albedo_height.webp",
-	"gs_normal_map": "res://assets/ground/ground_normals.webp",
-}
-
-
 static func ground_maps() -> Dictionary[String, Texture]:
 	var maps: Dictionary[String, Texture] = {}
-	for parameter: String in GROUND_MAPS:
-		var path: String = GROUND_MAPS[parameter]
+	for parameter: String in LandTable.GROUND_MAPS:
+		var path: String = LandTable.GROUND_MAPS[parameter]
 		var texture: Texture = load(path) as Texture if ResourceLoader.exists(path) else null
 		if texture == null:
 			push_warning("LandBind: %s is missing (the store's \"ground\" pack, tools/store.sh pull): the land keeps its old grass and wood" % path)

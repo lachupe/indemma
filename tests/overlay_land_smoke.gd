@@ -1,9 +1,6 @@
 # tier: fast
 extends "res://tests/local_spaces_base.gd"
 
-# Mountains by region, the client's half (FEAT.91 package 14): a region's or an area's `land` is a valid overlay field and a bad one
-# is not (OverlaySchema.valid_land()); MapOverlay.land_of() lays an area's land over its region's and a room's own over both, key by
-# key (MAPEDIT.126: one red mountain in a grey area). The rock the land draws from them is the bake's (tests/test_land_inputs.py).
 
 func run() -> void:
 	check(OverlaySchema.valid_land({"rock": "6a5651", "strata_dip": 1.5, "form": {"ridge": 1.2, "terrace": 0.4}, "evidence": "words"}),

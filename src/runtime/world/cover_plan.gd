@@ -1,30 +1,6 @@
 class_name CoverPlan
 extends RefCounted
 
-# What stands on the land cover near the camera (FEAT.290 cover detail, 2026-11-16): the crops in their fields' rows, the plants of the
-# accents in the patches the land shader draws, the low tufts of the ground's kind. Planned here, drawn by CoverClutter.
-#
-# Who decides: the bake. cover.bin says, cell by cell, which kinds lie there, in what state, which accents at what size, and a field's row
-# direction (bake/cover_stage.py, bake/cover_codecs.py); nothing here chooses a kind. Where each piece stands is a pure function of those
-# bytes and the land shader's own noise (LandBind.noise_image(), the same image the shader samples): the patch masks, the cells'
-# wander and blend and a `few` accent's sure blob are cover_ground.gdshaderinc's, ported line for line (accent_mask(), read()), so a plant
-# stands inside the patch the shader tints, and a crop on the ridge the shader stripes. The pieces are seeded from the bake's data the way
-# the shader's patches are, not decided again: the same bytes give the same pieces on every machine, and they are not written to a file
-# (tens of thousands a view; the archived land clutter and the design, section 6, plan them from cover.bin the same way).
-#
-# Everything is in absolute world units (x east, z south: the window's point plus its origin cell times Grid.SIZE), as the shader's patches
-# are (cover_abs()). Sizes and spacings are times CoverCodecs.LAND_DETAIL_SCALE (one factor for the land's detail: the user may change the
-# outdoor scale); densities are per 100 square detail units, so a smaller scale stands more, smaller pieces in a room.
-#
-# A plan row: [piece name (PiecePlacer.kind_row()), absolute point Vector2 (x, z), yaw (radians), height (units), tint Color, start (the distance dial's t
-# at which it grows in: 0 near), dial class code, size far]: INSTANCE_CUSTOM (start, code, size far, 0), distance_dial.gdshaderinc.
-# Every piece is laid by PiecePlacer.place() (FEAT.298, FEAT.306: one placer), once at the finest rank the dial asks, the rooms' active
-# areas clear (RoomArea, the caller's `clear`); the caller sets each on the ground and leaves out what the maps refuse (a road, water, a
-# slope, a building).
-#
-# Two layers (CoverClutter.layer): "cover" (plan_chunk(): crops, accents' plants, the tufts of heath, marsh, fallow and stony ground)
-# and "grass" (plan_grass_chunk(): the near grass, dense and fine, on every open grass ground, the land's own grass where no reading is
-# (Source.land_share(), the land shader's choice of its own grass, ported), with dry stems, flowers, clover and worn ground by the reading).
 
 
 const SIZE: float = 16.0
@@ -178,8 +154,6 @@ class Source:
 		west = box_west
 		north = box_north
 
-	## The land's classes (classes.bin: forest r, marsh g, water b, roads a; `per` texels a cell) and the mountains' country (one texel a
-	## cell, LandInputsFile.country()), for land_share(); none: all the land's own grass.
 	var classes: PackedByteArray = PackedByteArray()
 	var classes_width: int = 0
 	var classes_height: int = 0
@@ -539,8 +513,6 @@ static func row_across(tx: PackedByteArray, p: Vector2) -> float:
 static func hash_at(p: Vector2, salt: int) -> float:
 	return ValueHash.cell(roundi(p.x * 100.0), roundi(p.y * 100.0), salt)
 
-## The source of a surface's cover map (cover.bin as read) with the land's noise made afresh (LandBind.noise_image(), some 40 ms),
-## and the land's classes and country for the near grass (Source.with_land()): for a worker (JobQueue), once a surface.
 static func source_of(cover: Image, west: int, north: int, classes: Image = null, country: Image = null, cells_wide: int = 0) -> Source:
 	return Source.new(cover, LandBind.noise_image(), west, north).with_land(classes, country, cells_wide)
 

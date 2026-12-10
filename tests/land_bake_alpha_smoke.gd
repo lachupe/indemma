@@ -1,7 +1,6 @@
 # tier: capture
 extends "res://tests/test_support.gd"
 
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const SIDE: int = 64
 const CODE: String = """shader_type spatial;
 #include "res://src/runtime/world/shaders/land_bake_blend.gdshaderinc"
@@ -33,12 +32,8 @@ func run() -> void:
 	material.shader = Shader.new()
 	material.shader.code = CODE
 	material.set_shader_parameter("expected", ImageTexture.create_from_image(expected))
-	var viewport: SubViewport = LandBakeScript.pass_viewport(material)
-	var camera: Camera3D = viewport.get_child(0)
-	var quad: MeshInstance3D = viewport.get_child(1)
-	quad.mesh = ShapeLibrary.make_plane(Vector2(SIDE, SIDE))
-	camera.size = SIDE
-	camera.position = Vector3(0.0, 2000.0, 0.0)
+	var viewport: SubViewport = LandPass.viewport(material)
+	LandPass.aim(viewport, LandPass.quad(SIDE, LandPass.segments(SIDE, 1.0)), Vector2.ZERO, Vector2i(SIDE, SIDE))
 	root.add_child(viewport)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await settle(4)

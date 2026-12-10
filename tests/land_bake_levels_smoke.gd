@@ -33,7 +33,7 @@ func run() -> void:
 		for index: int in range(units.size()):
 			check_eq(LandBakeScript.level_chunks(index, texels) * LandBakeScript.CHUNK, LandBakeScript.level_texels(index, texels),
 				"level %d at %s: its chunks fill its texture, none past its edge" % [index, detail])
-			var across: int = LandBakeScript.chunk_subdivisions(index, texels) + 1
+			var across: int = LandBakeScript.chunk_segments(index, texels)
 			check(across <= LandBakeScript.CHUNK, "level %d at %s: its bake grid has no more vertices across a chunk (%d) than texels (%d)" % [index, detail, across, LandBakeScript.CHUNK])
 			var spacing: float = LandBakeScript.level_spacing(index, texels)
 			var ring_spacing: bool = false

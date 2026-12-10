@@ -18,7 +18,6 @@ const BUDGET_TARGET_MS: float = 4.0
 const BUDGET_CEILING_MS: float = 250.0
 const BUDGET_HARD_MS: float = 1000.0
 const MEASURE_FRAMES: int = 12
-const GRID_STEP: float = 0.5
 const WARM_LEAST_MS: int = 300
 
 class Level:
@@ -48,8 +47,6 @@ var _bake_shader: Shader
 var _sampled_shader: Shader
 var _names: PackedStringArray = []
 var _viewports: Array[SubViewport] = []
-var _cameras: Array[Camera3D] = []
-var _quads: Array[MeshInstance3D] = []
 var _bake_materials: Array[ShaderMaterial] = []
 var _flight: LandBakePlan.Plan = null
 var _flight_stale: bool = false
@@ -112,9 +109,8 @@ static func level_spacing(index: int, detail_texels: int) -> float:
 			return LandRingsScript.spacing(ring)
 	return LandRingsScript.spacing(LandRingsScript.LEVELS - 1)
 
-static func chunk_subdivisions(index: int, detail_texels: int) -> int:
-	var units: float = LEVEL_UNITS[index] * float(CHUNK) / float(level_texels(index, detail_texels))
-	return maxi(1, int(ceil(units / maxf(GRID_STEP, level_texel(index, detail_texels)))) - 1)
+static func chunk_segments(index: int, detail_texels: int) -> int:
+	return LandPass.segments(LEVEL_UNITS[index] * float(CHUNK) / float(level_texels(index, detail_texels)), level_texel(index, detail_texels))
 
 static func slots_for(inner_half: float) -> PackedInt32Array:
 	var slots := PackedInt32Array()
@@ -221,34 +217,12 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 	for bake_pass: int in range(PASSES):
 		var material := ShaderMaterial.new()
 		material.shader = _bake_shader
-		var viewport: SubViewport = pass_viewport(material)
-		var camera: Camera3D = viewport.get_child(0)
-		var quad: MeshInstance3D = viewport.get_child(1)
+		var viewport: SubViewport = LandPass.viewport(material)
+		viewport.size = Vector2i(CHUNK, CHUNK)
 		add_child(viewport)
 		RenderingServer.viewport_set_measure_render_time(viewport.get_viewport_rid(), true)
 		_viewports.append(viewport)
-		_cameras.append(camera)
-		_quads.append(quad)
 		_bake_materials.append(material)
-
-static func pass_viewport(material: ShaderMaterial) -> SubViewport:
-	var viewport := SubViewport.new()
-	viewport.size = Vector2i(CHUNK, CHUNK)
-	viewport.own_world_3d = true
-	viewport.transparent_bg = true
-	viewport.msaa_3d = Viewport.MSAA_DISABLED
-	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	var camera := Camera3D.new()
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.keep_aspect = Camera3D.KEEP_WIDTH
-	camera.near = 1.0
-	camera.far = 4000.0
-	camera.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
-	viewport.add_child(camera)
-	var quad := MeshInstance3D.new()
-	quad.material_override = material
-	viewport.add_child(quad)
-	return viewport
 
 func warmed() -> bool:
 	return not stopped and warm_stage >= 2 and not levels.is_empty() and levels.all(func(level: Level) -> bool:
@@ -447,16 +421,13 @@ func draw_next(centre: Vector2) -> void:
 func plan_level(index: int, queue: Dictionary, centre: Vector2) -> LandBakePlan.LevelState:
 	var level: Level = levels[index]
 	return LandBakePlan.LevelState.new(queue, centre / level.chunk_units(), level.chunks, CHUNK,
-		chunk_subdivisions(index, texels) + 1, PASSES, stats["levels"][index])
+		chunk_segments(index, texels), PASSES, stats["levels"][index])
 
 func set_up_tile(tile: LandBakePlan.Plan) -> void:
 	var level: Level = levels[tile.level]
 	var step: float = level.chunk_units() * float(tile.size)
 	var middle := (Vector2(tile.origin) + Vector2(tile.size, tile.size) * 0.5) * level.chunk_units()
-	var plane := ShapeLibrary.make_plane(Vector2(step, step))
-	var subdivisions: int = tile.size * (chunk_subdivisions(tile.level, texels) + 1) - 1
-	plane.subdivide_width = subdivisions
-	plane.subdivide_depth = subdivisions
+	var plane: PlaneMesh = LandPass.quad(step, tile.size * chunk_segments(tile.level, texels))
 	var pixels := Vector2i(tile.size * CHUNK, tile.size * CHUNK)
 	for bake_pass: int in range(PASSES):
 		var material: ShaderMaterial = _bake_materials[bake_pass]
@@ -469,13 +440,7 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 			field.bind(material)
 		material.set_shader_parameter("spacing", level_spacing(tile.level, texels))
 		material.set_shader_parameter("bake_pass", bake_pass)
-		_quads[bake_pass].mesh = plane
-		_quads[bake_pass].position = Vector3(middle.x, 0.0, middle.y)
-		_quads[bake_pass].custom_aabb = AABB(Vector3(-step, -1000.0, -step), Vector3(step * 2.0, 2000.0, step * 2.0))
-		_cameras[bake_pass].size = step
-		_cameras[bake_pass].position = Vector3(middle.x, 2000.0, middle.y)
-		if _viewports[bake_pass].size != pixels:
-			_viewports[bake_pass].size = pixels
+		LandPass.aim(_viewports[bake_pass], plane, middle, pixels)
 
 func draw_pass(tile: LandBakePlan.Plan) -> void:
 	if tile.passes == PASSES:

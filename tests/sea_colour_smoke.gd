@@ -1,37 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The two seas (FEAT.54). The user, 2026-10-16: "Do we have shader & waves & blue tint to the gulf in grey havens
-# already? If not, tackle this.", then of River Lhun 104394: "There is no way to tell, where a person can go and where
-# cannot. I need deep blue water to the west of this room (and all similar rooms), with strong waves". Nothing is
-# rendered: how the seas look and move is the user's to see.
-#
-# Without a map:
-# - A room of the sea, which can be entered, is GroundKinds.SEA_COLOUR, a muted slate blue (blue over green over red, HSV
-#   saturation 0.25 to 0.5, no darker than the grey 3e4f57 it was) with a calm swell: MapTerrain.SEA_COLOUR, the
-#   defaults of terrain_body.gdshaderinc's sea_color and water_surface.gdshader's sea_color (the see-through floor of a
-#   room of the sea, the Shallow Gulf over the Sunken Wreck), both reading sea_waves(..., SEA_CALM).
-# - The water where no room stands, which cannot be entered, is GroundKinds.DEEP_SEA_COLOUR, a deeper and bluer blue (more
-#   saturated, of about the same hue, and no darker to the eye than the old grey) with strong waves: the world's sea
-#   (land_inputs.bin's palette deep_sea_color, world_terrain.gdshader's deep_sea_color) and an instance's surround
-#   (GroundKinds.DEEP_SEA_COLOUR, sea_surround.gdshader), both reading sea_waves(..., SEA_STRONG).
-# - The waves: sea_waves() takes a strength; the caps (SEA_CAP) are paler than both seas and of their blue; every sea
-#   reads them at the world position with TIME; the surround has a room's mottle, grain and matt light.
-# - The world's lakes are not the sea: the bake's mask (data/world/sea_mask.bin, made from this classes.bin) is
-#   set on the gulf's water and not on Lake Evendim's or the Sea of Rhûn's, and the world's shader draws a lake in its
-#   grey (water_color) with a calm swell.
-# - What is not the sea stays as it was: the rivers' colour (PALETTE river_color 4a5c62), the marsh's wet ground
-#   (PALETTE water_color 3e4f57, world_terrain's water_color default), and the sheet over a room under water keeps its
-#   own water unless open_sea is set.
-#
-# With --map, the Gulf of Lhun: The Gulf of Lhun (104383), Amidst Rough Waters (104381) and River Lhun (104394, the
-# user's room: FIX.112 made the Lhun's rooms at the gulf the sea's) are rooms of the sea (MapTerrain.sea_look()) and
-# their ground's material takes SEA_COLOUR with open_sea 1 (set_sea()); the Brandywine (3054), inland water, is no room
-# of the sea (open_sea 0). River Lhun 104361-104364 (MAPEDIT.2, the river mouth) open west on the sea (104364 south too)
-# and are rooms of the sea. Lake Evendim is found through Annuminas's castle (3986) beside it: water within 40 cells, and
-# none of it in the sea's mask (no cell is pinned: the land moves, FIX.303).
-#
-#   ./run.sh --headless --script tests/sea_colour_smoke.gd -- --map=$(tools/store_paths.py map)
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const MapSource = preload("res://tests/map_source.gd")

@@ -5,8 +5,6 @@ const FIELD_PICTURES: int = 5
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 var viewports: Array[SubViewport] = []
-var cameras: Array[Camera3D] = []
-var quads: Array[MeshInstance3D] = []
 var materials: Array[ShaderMaterial] = []
 var held: Array = []
 
@@ -30,6 +28,10 @@ func run() -> void:
 		push_error("far_tiles: %s" % why)
 		done(1)
 		return
+	var driver: String = "%s %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
+	var named := FileAccess.open(jobs.path_join("driver.json"), FileAccess.WRITE)
+	named.store_string(JSON.stringify({"driver": driver}))
+	named.close()
 	var started: int = Time.get_ticks_msec()
 	for tile: Variant in tiles:
 		var row: Dictionary = tile
@@ -40,36 +42,16 @@ func run() -> void:
 		var out := FileAccess.open(jobs.path_join("drawn_%s.bin" % row["name"]), FileAccess.WRITE)
 		out.store_buffer(drawn)
 		out.close()
-	var driver: String = "%s %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
-	var finished := FileAccess.open(jobs.path_join("done.json"), FileAccess.WRITE)
-	finished.store_string(JSON.stringify({"driver": driver, "tiles": tiles.size(), "ms": Time.get_ticks_msec() - started}))
-	finished.close()
 	print("far_tiles: %d tiles in %.1f s on %s" % [tiles.size(), float(Time.get_ticks_msec() - started) / 1000.0, driver])
 	done(0)
 
 func make_viewports(passes: int) -> void:
 	for bake_pass: int in range(passes):
-		var viewport := SubViewport.new()
-		viewport.own_world_3d = true
-		viewport.transparent_bg = true
-		viewport.msaa_3d = Viewport.MSAA_DISABLED
-		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		var camera := Camera3D.new()
-		camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-		camera.keep_aspect = Camera3D.KEEP_WIDTH
-		camera.near = 1.0
-		camera.far = 4000.0
-		camera.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
-		viewport.add_child(camera)
-		var quad := MeshInstance3D.new()
 		var material := ShaderMaterial.new()
 		material.shader = PRODUCER
-		quad.material_override = material
-		viewport.add_child(quad)
+		var viewport: SubViewport = LandPass.viewport(material)
 		root.add_child(viewport)
 		viewports.append(viewport)
-		cameras.append(camera)
-		quads.append(quad)
 		materials.append(material)
 
 func bind_inputs(jobs: String) -> String:
@@ -143,20 +125,14 @@ func draw_tile(jobs: String, row: Dictionary) -> PackedByteArray:
 	var field: Texture2DArray = field_of(jobs, row, side)
 	if field == null:
 		return PackedByteArray()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(units, units)
+	var plane: PlaneMesh = LandPass.quad(units, LandPass.segments(units, texel))
 	var out := PackedByteArray()
 	for bake_pass: int in range(int(row["passes"])):
 		var material: ShaderMaterial = materials[bake_pass]
 		LandBind.field(material, field, Vector2i.ZERO, 1, texel, corner + Vector2.ONE * texel * 0.5)
 		material.set_shader_parameter("spacing", texel)
 		material.set_shader_parameter("bake_pass", bake_pass)
-		quads[bake_pass].mesh = plane
-		quads[bake_pass].position = Vector3(middle.x, 0.0, middle.y)
-		quads[bake_pass].custom_aabb = AABB(Vector3(-units, -1000.0, -units), Vector3(units * 2.0, 2000.0, units * 2.0))
-		cameras[bake_pass].size = units
-		cameras[bake_pass].position = Vector3(middle.x, 2000.0, middle.y)
-		viewports[bake_pass].size = Vector2i(side, side)
+		LandPass.aim(viewports[bake_pass], plane, middle, Vector2i(side, side))
 		viewports[bake_pass].render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw

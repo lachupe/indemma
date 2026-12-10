@@ -9,4 +9,4 @@ FAR_SET = {"world_on": 1.0, "world_focus": (0.0, 0.0), "world_focus_height": 0.0
 FAR_GLOBALS = {"water_level_rect": (0.0, 0.0, 0.0, 0.0), "water_detail": 0.0, "land_clock": 0.0}
 FAR_TILE = ("spacing", "bake_pass")
 FAR_UNBOUND = ("world_near", "water_level_near", "rock_line", "snow_line", "cut_under", "cut_away")
-GROUND_PICTURES = ("assets/ground/ground_albedo_height.webp", "assets/ground/ground_normals.webp")
+GROUND_MAPS = {"gs_albedo_map": "assets/ground/ground_albedo_height.webp", "gs_normal_map": "assets/ground/ground_normals.webp"}

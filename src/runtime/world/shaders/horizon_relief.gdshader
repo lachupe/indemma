@@ -67,12 +67,6 @@ float relief_noise(vec2 p) {
 	return mix(mix(relief_hash(c), relief_hash(c + ivec2(1, 0)), f.x), mix(relief_hash(c + ivec2(0, 1)), relief_hash(c + ivec2(1, 1)), f.x), f.y);
 }
 
-// The mountain treatment of a distant range (POC, poc/mountain-surface; the land's own is mountain_surface.gdshaderinc):
-// green-brown at its foot, grey rock in strata that follow the height (warped, never level over a row) and darker where
-// steep, snow above its share of the height on the gentler faces, the steep ones bare. `tile` the range's colour.
-// As the land's (FEAT.86 item 3, round 4): its rock and paler high rock (the land palette's rock_color and
-// high_rock_color), its snow (snow_color) with the cold shade on the north faces, its strata -- bands 10 to 24 units thick
-// by region, on the steep faces only, so a range seen across the plain is not ruled in level stripes from foot to top.
 const vec3 RELIEF_ROCK = vec3(0.384, 0.384, 0.369);
 const vec3 RELIEF_HIGH_ROCK = vec3(0.514, 0.514, 0.490);
 const vec3 RELIEF_SNOW = vec3(0.847, 0.851, 0.831);

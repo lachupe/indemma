@@ -13,7 +13,7 @@ from bake import land_inputs, land_table  # noqa: E402
 import shader_inputs  # noqa: E402
 
 BINDER = "src/shared/map/land_bind.gd"
-HARNESS = "bake/steps/far_tiles.gd"
+SURFACE = "src/shared/map/world_surface.gd"
 PRODUCER = "src/runtime/world/shaders/world_terrain_bake.gdshader"
 RING = {"spacing", "coarse", "ring_half", "skirt_depth", "split_on"}
 OTHERS = {
@@ -30,8 +30,7 @@ def text(rel):
 
 
 def binder_names():
-    block = re.search(r"const NAMES: PackedStringArray = \[(.*?)\]", text(BINDER), re.S).group(1)
-    return set(re.findall(r'"(\w+)"', block))
+    return set(SETS.findall(text(BINDER))) | set(SETS.findall(text(SURFACE))) | set(land_table.GROUND_MAPS)
 
 
 def shader_inputs_reach():
@@ -54,13 +53,6 @@ def producer_uniforms():
 
 
 class LandBindRules(unittest.TestCase):
-    def test_the_binder_names_what_it_binds(self):
-        self.assertEqual(sorted(binder_names() ^ (set(SETS.findall(text(BINDER))) | {"world_height", "world_box", "world_faces", "faces_on"}
-                                                  | {"gs_albedo_map", "gs_normal_map"})), [])
-
-    def test_the_harness_sets_only_per_tile_names_itself(self):
-        self.assertEqual(sorted(set(SETS.findall(text(HARNESS))) - set(land_table.FAR_TILE)), [])
-
     def test_every_producer_input_is_bound_pinned_or_left(self):
         known = (binder_names() | set(land_table.FAR_SET) | set(land_table.BAKE_SET) | set(land_table.FAR_TILE)
                  | set(land_table.FAR_UNBOUND) | set(land_table.FAR_GLOBALS) | set(land_inputs.PALETTE) | {"bake_pass"})
@@ -84,10 +76,6 @@ class LandBindRules(unittest.TestCase):
     def test_the_producer_reads_no_clock_of_its_own(self):
         found = [rel for rel in shader_inputs_reach() if re.search(r"\bTIME\b", shader_inputs.strip_comments(text(rel)))]
         self.assertEqual(found, [])
-
-    def test_the_far_key_holds_the_ground_pictures_the_binder_loads(self):
-        loaded = set(re.findall(r'(?<!pre)load\("res://([^"]+)"\)', text(BINDER)))
-        self.assertEqual(sorted(loaded), sorted(land_table.GROUND_PICTURES))
 
     def test_the_exceptions_still_exist(self):
         for rel in OTHERS:

@@ -20,7 +20,7 @@ func levels_at(detail_texels: int, only: int = -1) -> Array[LandBakePlan.LevelSt
 			for i: int in range(chunks):
 				queue[FIRST + Vector2i(i, j)] = true
 		made.append(LandBakePlan.LevelState.new(queue, Vector2(FIRST) + Vector2(chunks, chunks) * 0.37, chunks,
-			LandBakeScript.CHUNK, LandBakeScript.chunk_subdivisions(index, detail_texels) + 1, LandBakeScript.PASSES,
+			LandBakeScript.CHUNK, LandBakeScript.chunk_segments(index, detail_texels), LandBakeScript.PASSES,
 			LandBakePlan.Cost.new()))
 	return made
 
@@ -247,7 +247,7 @@ func measured_levels(queues: Array[Dictionary]) -> Array[LandBakePlan.LevelState
 	for index: int in range(LandBakeScript.LEVEL_UNITS.size()):
 		var queue: Dictionary = queues[index] if index < queues.size() else {}
 		var level := LandBakePlan.LevelState.new(queue, Vector2(8.0, 8.0), 16, LandBakeScript.CHUNK,
-			LandBakeScript.chunk_subdivisions(index, 1024) + 1, LandBakeScript.PASSES, LandBakePlan.Cost.new())
+			LandBakeScript.chunk_segments(index, 1024), LandBakeScript.PASSES, LandBakePlan.Cost.new())
 		LandBakePlan.measured(level, 1, 0.5)
 		LandBakePlan.measured(level, 1, 0.5)
 		made.append(level)

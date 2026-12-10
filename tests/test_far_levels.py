@@ -136,20 +136,20 @@ class FarLevels(unittest.TestCase):
 
     def test_the_ground_pictures_and_their_import_settings_key_the_far_tiles(self):
         with tempfile.TemporaryDirectory() as project:
-            for rel in land_table.GROUND_PICTURES:
+            for rel in land_table.GROUND_MAPS.values():
                 os.makedirs(os.path.dirname(os.path.join(project, rel)), exist_ok=True)
                 for name in (rel, rel + ".import"):
                     with open(os.path.join(project, name), "wb") as handle:
                         handle.write(name.encode())
             sums = fl.picture_sums(project)
-            for rel in land_table.GROUND_PICTURES:
+            for rel in land_table.GROUND_MAPS.values():
                 for name in (rel, rel + ".import"):
                     with open(os.path.join(project, name), "ab") as handle:
                         handle.write(b"x")
                     moved = fl.picture_sums(project)
                     self.assertNotEqual(moved, sums, name)
                     sums = moved
-            os.remove(os.path.join(project, land_table.GROUND_PICTURES[0]))
+            os.remove(os.path.join(project, next(iter(land_table.GROUND_MAPS.values()))))
             with self.assertRaises(SystemExit):
                 fl.picture_sums(project)
 
@@ -186,7 +186,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(sorted(set(fl.FILE_READS) - self.CLEARED), [], "a far step file read is a ratchet: move the input to pieces")
         text = open(os.path.join(ROOT, "bake", "far_levels.py"), encoding="utf-8").read()
         named = set(re.findall(r'"([\w.]+\.(?:bin|json|gz))"', text))
-        self.assertEqual(sorted(named - set(fl.FILE_READS) - {"jobs.json", "done.json"}), [])
+        self.assertEqual(sorted(named - set(fl.FILE_READS) - {"jobs.json", "driver.json"}), [])
         self.assertNotIn("read_bytes(", text.replace("self.world.read_bytes(name)", ""))
 
     def test_a_file_outside_the_table_is_refused(self):
