@@ -51,7 +51,7 @@ def module_path(module):
     return manifest.module_file(module, manifest.ROOTS)
 
 
-def imports(module):
+def imports(module, declared=()):
     path = module_path(module)
     with open(path, encoding="utf-8") as handle:
         tree = ast.parse(handle.read(), path)
@@ -70,8 +70,10 @@ def imports(module):
             dynamic |= base.split(".")[0] == "importlib"
             if any(alias.name == "*" for alias in node.names):
                 names.add(base + ".*")
-            names.add(base)
-            names.update(base + "." + alias.name for alias in node.names if alias.name != "*")
+            sub = [base + "." + alias.name for alias in node.names if alias.name != "*"]
+            if not sub or any(name not in declared for name in sub):
+                names.add(base)
+            names.update(sub)
         elif isinstance(node, ast.Name) and node.id == "__import__":
             dynamic = True
     return names, dynamic
@@ -89,7 +91,7 @@ def crossings(doc):
     unit = {m: u[0] for m, u in units(doc).items()}
     out, stars = set(), []
     for module, (kind, name, index) in sorted(unit.items()):
-        names, is_dynamic = imports(module)
+        names, is_dynamic = imports(module, unit)
         if kind != "above" and is_dynamic:
             out.add((module, DYNAMIC))
         for imported in names:
