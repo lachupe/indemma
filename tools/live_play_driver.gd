@@ -209,7 +209,6 @@ func profile_create(spec: String) -> void:
 	var pname: String = parts[0] if parts.size() > 0 else "Idwar"
 	var body_steps: int = 0
 	sc.name_field.text = pname
-	sc.character_field.text = pname
 	for kv in parts.slice(1):
 		var k: String = kv.get_slice("=", 0)
 		var v: String = kv.get_slice("=", 1)

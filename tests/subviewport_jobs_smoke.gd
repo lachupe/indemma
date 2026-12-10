@@ -54,8 +54,7 @@ func warm_up_pass() -> void:
 	warmup.shipped_path = list
 	warmup.record_path = folder + "/record.json"
 	warmup.stamp_path = folder + "/stamp.json"
-	warmup.pending_path = folder + "/pending.json"
-	warmup.verdicts_path = folder + "/verdicts.json"
+	warmup.ladder_path = folder + "/ladder.json"
 	warmup.materials_provider = WarmMaterials.of
 	root.add_child(warmup)
 	warmup.begin(true)
@@ -77,7 +76,7 @@ func warm_up_pass() -> void:
 	var left: PackedStringArray = drawing_always(root)
 	check(left.is_empty(), "the warm-up done, nothing in the tree draws every frame: %s" % [left])
 	warmup.queue_free()
-	for name: String in ["shipped.json", "record.json", "stamp.json", "pending.json", "verdicts.json"]:
+	for name: String in ["shipped.json", "record.json", "stamp.json"]:
 		DirAccess.remove_absolute(folder + "/" + name)
 	DirAccess.remove_absolute(folder)
 	await process_frame

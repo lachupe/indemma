@@ -1,0 +1,186 @@
+extends SceneTree
+
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+
+const LINES: PackedStringArray = [
+	"Old East Road", "A stray dog is here, sniffing about.", "Gandalf the Grey is standing here.",
+	"A Bree guard is standing here.", "A torch lies here.", "Exits: east, south, west.",
+	"Gandalf says 'Well met. Are you ready to leave?'", "You nod.", "The sun rises in the east.",
+	"A Bree guard yawns.", "Gandalf tells the group 'We leave by the east gate.'", "You are thirsty.",
+]
+
+var app: Node3D
+var link: OfflineLink
+var out: String = "user://guide_capture"
+var dry: bool = false
+
+
+func _initialize() -> void:
+	call_deferred("run")
+
+
+func run() -> void:
+	dry = HeadlessWorld.flag("dry")
+	if not dry and not HeadlessWorld.require_drawing("tools/guide_capture.gd"):
+		quit(1)
+		return
+	var limit: float = float(HeadlessWorld.argument("limit", "420"))
+	create_timer(limit).timeout.connect(func() -> void:
+		push_warning("guide capture: out of time after %.0f s" % limit)
+		quit(2))
+	out = HeadlessWorld.argument("out", out)
+	DirAccess.make_dir_recursive_absolute(out)
+	root.size = Vector2i(1920, 1080)
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	link.attached = true
+	link.driving = true
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	current_scene = app
+	app.readers.use_clock(link.clock)
+	var map_path: String = HeadlessWorld.require()
+	if map_path.is_empty():
+		quit(1)
+		return
+	app.startup_watch.begin_load(map_path, OverlaySchema.GAME_OVERLAY)
+	while app.loading:
+		await process_frame
+	if app.catalogue == null:
+		push_error("The map did not load")
+		quit(1)
+		return
+	var room: String = HeadlessWorld.argument("room", "117089")
+	await stand_in(room)
+	app.hud.frame.set_profile("man", "Tester")
+	link.feed([ProtocolFrames.char_name("Tester")])
+	link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10, "next-level-xp": 250})])
+	link.feed([ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44,
+		"mood": "prudent", "spell-effort": "normal"})])
+	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 30, "mood": "prudent",
+		"affects": ["armour", "bless"], "condition": ["thirsty"], "wounds": []})])
+	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you"}, {"id": 2, "name": "Gandalf", "type": "player"}])])
+	await people_and_things(room)
+	for line: String in LINES:
+		link.feed([ProtocolFrames.terminal_output(line + "\r\n", "mud", false)])
+	await loading_gone()
+	await take("hud-calm")
+
+	app.commands.run("#mode log")
+	await take("transcript")
+	app.commands.run("#mode world")
+
+	await take_corner("stat-numbers")
+	app.commands.run("#peek stat")
+	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 30, "mood": "prudent",
+		"affects": ["armour", "bless"], "condition": ["thirsty"], "wounds": [],
+		"text": "OB: 60%, DB: 42%, PB: 55%, Armour: 66%. Wimpy: 30. Mood: prudent.\nNeeded: 250 xp, 0 tp. Gold: 12.\nAffected by:\n- armour\n- bless\n- thirsty"})])
+	await take_corner("stat-text")
+	for peek: Node in root.find_children("*", "StatPeek", true, false):
+		peek.call("close")
+
+	app.commands.run("#prompt gtell: tell group $0")
+	type_in_prompt("regroup at the east gate")
+	await take("prompt-gtell")
+	leave_prompt()
+	app.commands.run("#tellto Gandalf")
+	type_in_prompt("where now?")
+	await take("prompt-tell")
+	leave_prompt()
+
+	link.feed([ProtocolFrames.room_chars_set([
+		{"id": 7, "name": "a big orc", "type": "npc", "position": "resting"},
+		{"id": 8, "name": "a big orc", "type": "npc", "fighting": "you"},
+	])])
+	link.feed([ProtocolFrames.char_vitals({"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})])
+	app.commands.run("#target orc")
+	await take("bar-fight")
+
+	link.feed([ProtocolFrames.char_vitals({"opponent": "", "position": "standing"})])
+	var door_room: String = HeadlessWorld.argument("door-room", "105224")
+	await stand_in(door_room)
+	await people_and_things(door_room)
+	await take("bar-door")
+	quit(0)
+
+
+func stand_in(room: String) -> void:
+	app.navigator.confirm_room(room, true)
+	for i: int in range(90):
+		await process_frame
+
+
+func people_and_things(room: String) -> void:
+	link.feed([ProtocolFrames.room_chars_set([
+		{"id": 3, "name": "Gandalf", "type": "player", "position": "standing"},
+		{"id": 4, "name": "a Bree guard", "type": "npc", "position": "standing"},
+		{"id": 5, "name": "a stray dog", "type": "npc", "position": "resting"},
+	])])
+	var server: String = ""
+	for key: String in app.catalogue.server_ids:
+		if app.catalogue.server_ids[key] == room:
+			server = key
+	if not server.is_empty():
+		link.feed([ProtocolFrames.room_contents({"serverId": int(server)}, [
+			ProtocolFrames.room_object(0, "A torch lies here.", {"name": "a torch", "keyword": "torch"}),
+			ProtocolFrames.room_object(1, "A loaf of bread has been left here.", {"name": "a loaf of bread", "keyword": "bread"}),
+			ProtocolFrames.room_object(2, "A leather backpack lies here.", {"name": "a leather backpack", "keyword": "backpack", "container": true}),
+		])])
+	for i: int in range(20):
+		await process_frame
+
+
+func loading_gone() -> void:
+	var waited: float = 0.0
+	while app.loading_panel.visible and waited < 180.0:
+		await create_timer(1.0).timeout
+		waited += 1.0
+
+
+func type_in_prompt(words: String) -> void:
+	for prompt: Node in root.find_children("*", "PromptField", true, false):
+		var field: LineEdit = prompt.get("field")
+		if field != null:
+			field.text = words
+			field.caret_column = words.length()
+
+
+func leave_prompt() -> void:
+	app.commands.run("#leave")
+	for prompt: Node in root.find_children("*", "PromptField", true, false):
+		(prompt as Control).hide()
+
+
+func facts() -> String:
+	var seen: PackedStringArray = []
+	for kind: String in ["DoorRow", "TargetBar", "PromptField", "StatPeek", "StatsBar"]:
+		for node: Node in root.find_children("*", kind, true, false):
+			var control := node as Control
+			seen.append("%s %s %s" % [kind, "shown" if control.is_visible_in_tree() else "hidden", control.get_global_rect()])
+	seen.append("people %d things %d" % [app.hud.info.people_list.rows.size(), app.hud.info.things_list.rows.size()])
+	seen.append("at %s body %s observed %s chars %d" % [app.body_view.current, app.body_view.body_room, app.navigator.body_observed(), app.room_chars.order.size()])
+	return "; ".join(seen)
+
+
+func take(name: String) -> void:
+	for i: int in range(30):
+		await process_frame
+	print("guide capture: %s: %s" % [name, facts()])
+	if dry:
+		return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out.path_join(name + ".png"))
+
+
+func take_corner(name: String) -> void:
+	await take(name)
+	if dry:
+		return
+	var image: Image = root.get_texture().get_image()
+	var box := Rect2i(image.get_width() - 700, image.get_height() - 520, 700, 520)
+	var crop: Image = image.get_region(box)
+	crop.resize(box.size.x * 2, box.size.y * 2, Image.INTERPOLATE_LANCZOS)
+	crop.save_png(out.path_join(name + "-crop.png"))

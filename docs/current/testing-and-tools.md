@@ -58,6 +58,17 @@ go on to the next. Other helpers: `await_frames_until()`, `timing_check()` (skip
 under load), `fast_rooms_off()`, `test_path()`. `tests/overlay_source_smoke.gd` (fast) fails any test that names the
 live overlay.
 
+A test whose second line is `# world: readonly` (PERF.59) declares that it only reads the world it loads. It loads
+through `tests/readonly_world.gd` (`ReadonlyWorld.laid(map_path)`: the shipped layers, laid out by the bake's
+pipeline and committed), which holds that world for the process: the next such test in the same Godot gets the same
+`LayoutResult` and lays nothing out. The held world is guarded: a write to its overlay's tables
+(`set_room_entry()`, `set_space_entry()`) or to its catalogue's is a SCRIPT ERROR at once, and the base compares its
+fingerprint at the end of every such test (a room, a space or a height moved, the map laid out again), fails that
+test where it changed and drops the world. A test that moves, edits or lays out again carries no such line and loads
+its own; the first test without the line lets the held world go. `tests/run_all.sh` runs the read-only map tests of a run in one list
+(`shared-map-world.txt`), one Godot and one world for all of them; `tools/tiers.py --check` refuses any other `# world:` line. `tests/world_readonly_smoke.gd` is
+the contract. The tests that load through the explorer (`begin_load`) share nothing yet.
+
 ## Tiers
 
 `tests/tiers.txt`: one line per test, `name tier [words]`. An unlisted test is `map`.
@@ -77,6 +88,9 @@ and no Godot runs), `own` (a fast test that needs its own Godot), `timeout=SECON
 
 ## run.sh and run_all.sh
 
+- `tests/run_all.sh` runs every test Godot with glibc's `MALLOC_MMAP_THRESHOLD_` fixed at 128 KB (PERF.58): left to
+  itself the allocator raises that threshold to 32 MB as large blocks are freed, and a freed world's tables then stay
+  in the process's heap. A value already in the environment is kept.
 - `./run.sh --quiet ...` writes the whole engine log to `INDEMMA_QUIET_LOGS` (default under `${TMPDIR:-/tmp}`) and
   shows only test_support's verdict, FAILED CHECK and SKIPPED lines and the log's path. On failure it also shows up
   to 8 SCRIPT ERROR/ERROR lines. The exit code is the engine's.

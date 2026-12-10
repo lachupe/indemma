@@ -104,6 +104,7 @@ func run() -> void:
 	check_copies(sphere, box)
 	check_imported()
 	check_held(sphere, box)
+	check_born(sphere, box)
 	check_helpers(sphere, box)
 
 	var piece: String = "tree_broadleaf"
@@ -294,6 +295,43 @@ func check_held(sphere: Array, box: Array) -> void:
 		"a picture kept with keep_image() reads without the GPU: %s" % str(counted))
 	check(got != null and got.get_data() == texture.get_image().get_data() and got.get_format() == texture.get_image().get_format(),
 		"and is the texture's")
+
+func check_born(sphere: Array, box: Array) -> void:
+	var first := SurfaceTool.new()
+	first.create_from_arrays(sphere)
+	var second := SurfaceTool.new()
+	second.begin(Mesh.PRIMITIVE_TRIANGLES)
+	second.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_FLOAT)
+	for corner: Vector3 in [Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]:
+		second.set_custom(0, Color(corner.x, 0.25, corner.z, 1.0))
+		second.add_vertex(corner)
+	var before: Dictionary = GpuReadback.count()
+	var mesh: ArrayMesh = GpuReadback.made(first)
+	GpuReadback.made(second, mesh)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, box, [], {}, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES)
+	check(mesh.get_surface_count() == 3 and GpuReadback.at_hand(mesh), "a mesh made surface by surface through made() and add_held() has its arrays at hand")
+	var early := GpuReadback.copy(mesh) as ArrayMesh
+	var custom: Array = GpuReadback.arrays(mesh, 1)
+	check(custom[Mesh.ARRAY_CUSTOM0] is PackedFloat32Array and (custom[Mesh.ARRAY_CUSTOM0] as PackedFloat32Array).size() == 12,
+		"a surface with a custom channel reads it as it was made")
+	GpuReadback.arrays(mesh, 0)
+	GpuReadback.arrays(mesh, 2)
+	var late := GpuReadback.copy(mesh) as ArrayMesh
+	for copied: ArrayMesh in [early, late]:
+		var same: bool = copied != null and copied.get_surface_count() == 3 and GpuReadback.at_hand(copied)
+		for surface: int in range(3 if same else 0):
+			same = same and copied.surface_get_array_len(surface) == mesh.surface_get_array_len(surface) \
+				and (copied.surface_get_format(surface) & GpuReadback.CARRIED_FORMAT) == (mesh.surface_get_format(surface) & GpuReadback.CARRIED_FORMAT)
+			GpuReadback.arrays(copied, surface)
+		check(same, "its copy has its surfaces, their custom channels and flags, and its own arrays at hand")
+	check(GpuReadback.faces(mesh) == GpuReadback.triangles(mesh).get_faces() and GpuReadback.faces(mesh).size() > 0, "faces() gives the mesh's triangles")
+	var counted: Dictionary = GpuReadback.count()
+	check(counted["meshes"] == before["meshes"] and counted["copy_reads"] == before["copy_reads"],
+		"making, reading and copying it reads nothing back: %s" % str(counted))
+	var sheet: ArrayMesh = GpuReadback.shown(first)
+	GpuReadback.add_shown(sheet, Mesh.PRIMITIVE_TRIANGLES, box)
+	check(sheet.get_surface_count() == 2 and GpuReadback.is_shown(sheet) and not GpuReadback.at_hand(sheet) and not GpuReadback.is_shown(mesh),
+		"a mesh declared shown only keeps no arrays and says so")
 
 func check_helpers(sphere: Array, box: Array) -> void:
 	var place := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3(2.0, 0.5, 1.5)), Vector3(3.0, 1.0, -2.0))

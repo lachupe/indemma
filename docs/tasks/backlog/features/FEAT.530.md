@@ -1,16 +1,13 @@
 ---
 id: "FEAT.530"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "c83ea1093ee5 2026-12-06"
 asked_user: "2026-12-08 c83ea1093ee5 d128e632a51085a2 the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
-stage: "user"
-branch: "feat/ambience-beds-530"
-stage_note: "acceptance question (sound; rule tests pass): does each room play a fitting ambience bed that changes with night and weather? Waits for the user's listen."
 ---
 
 # FEAT.530 — Ambience beds: the sound of the room, its small subzone or its biome, with night and weather
@@ -107,3 +104,7 @@ Slice 1 (Sound, 2026-12-06, feat/ambience-beds-530): the beds, built to the seco
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no: no picture (only ticket.md); ambience beds by room/subzone/biome with night and weather are sound, which no room picture can show
 Missing view: a listen: walk field -> forest -> town -> indoors -> cave, the bed changing with a few seconds' crossfade; the night loop at #hour 22; rain/storm over the bed outdoors and muffled indoors
+
+### Closed on the user's word (2026-12-09)
+
+The user: "You can close sound tickets, i will be testing in the game later" and, to the Coordinator: "sounds tickets: close them, i will raise fix if needed".

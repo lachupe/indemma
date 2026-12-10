@@ -481,7 +481,7 @@ static func mesh_of(arrays: Array) -> ArrayMesh:
 	var uvs := PackedVector2Array()
 	uvs.resize((arrays[0] as PackedVector3Array).size())
 	surface[Mesh.ARRAY_TEX_UV] = uvs
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
 	return mesh
 
 ## The node of `frame`'s land under window `origin`: "Land" (the ground, `ground_material` taking its colour from the mesh's own) and a

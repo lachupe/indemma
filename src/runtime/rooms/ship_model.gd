@@ -178,7 +178,7 @@ static func cut_above(mesh: Mesh, height: float) -> Mesh:
 				tool.set_normal(normals[indices[t + k]])
 				tool.add_vertex(vertices[indices[t + k]])
 			left += 1
-	return tool.commit() if left > 0 else null
+	return GpuReadback.made(tool) if left > 0 else null
 
 ## How far a moored hull's side stands off its quay or pier (the footprint's front, pieces()): a fender's width.
 const ALONGSIDE: float = 0.4
@@ -229,7 +229,7 @@ static func parts_of(file: String) -> Dictionary:
 					tool.add_vertex(at * vertices[indices[t + k]])
 	root.free()
 	for part: String in tools:
-		result[part] = (tools[part] as SurfaceTool).commit()
+		result[part] = GpuReadback.made(tools[part] as SurfaceTool)
 	return result
 
 ## The part of ATLAS nearest the colour the atlas has at `uv`.

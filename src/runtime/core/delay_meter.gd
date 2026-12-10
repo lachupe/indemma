@@ -1,0 +1,137 @@
+class_name DelayMeter
+extends RefCounted
+
+const LIMIT_USEC: int = 33333
+const WINDOW: int = 512
+const SEND: String = "send"
+const SHOW: String = "show"
+const PATHS: PackedStringArray = [SEND, SHOW]
+const SAID: Dictionary[String, String] = {SEND: "input to send", SHOW: "output to screen"}
+
+var late: int = 0
+var _samples: Dictionary[String, PackedInt64Array] = {SEND: PackedInt64Array(), SHOW: PackedInt64Array()}
+var _next: Dictionary[String, int] = {SEND: 0, SHOW: 0}
+var _input_at: int = -1
+var _input_frame: int = -1
+var _arrived_at: int = -1
+var _backlog: bool = false
+var _delivering: int = 0
+
+static func of_frame() -> DelayMeter:
+	var budget: FrameBudget = FrameBudget.shared()
+	return budget.delays if budget != null else null
+
+static func note_sent() -> void:
+	var meter: DelayMeter = of_frame()
+	if meter != null:
+		meter.sent(Time.get_ticks_usec(), Engine.get_process_frames())
+
+static func note_read() -> void:
+	var meter: DelayMeter = of_frame()
+	if meter != null:
+		meter.arrived(Time.get_ticks_usec())
+
+static func note_package_begins() -> void:
+	var meter: DelayMeter = of_frame()
+	if meter != null:
+		meter.arrived(Time.get_ticks_usec())
+		meter.delivering(true)
+
+static func note_package_ends() -> void:
+	var meter: DelayMeter = of_frame()
+	if meter != null:
+		meter.delivering(false)
+
+static func note_backlog() -> void:
+	var meter: DelayMeter = of_frame()
+	if meter != null:
+		meter.waits()
+
+func input(now_usec: int, frame: int) -> void:
+	_input_at = now_usec
+	_input_frame = frame
+
+func sent(now_usec: int, frame: int) -> void:
+	if _input_at < 0 or _delivering > 0:
+		return
+	var frames_apart: int = frame - _input_frame
+	if frames_apart == 0 or frames_apart == 1:
+		late += frames_apart
+		add(SEND, now_usec - _input_at)
+	_input_at = -1
+
+func arrived(now_usec: int) -> void:
+	if _arrived_at < 0:
+		_arrived_at = now_usec
+
+func delivering(on: bool) -> void:
+	_delivering = _delivering + 1 if on else maxi(0, _delivering - 1)
+
+func waits() -> void:
+	_backlog = true
+
+func drawn(now_usec: int) -> void:
+	if _arrived_at < 0:
+		return
+	add(SHOW, now_usec - _arrived_at)
+	if not _backlog:
+		_arrived_at = -1
+	_backlog = false
+
+func unseen() -> void:
+	_arrived_at = -1
+	_backlog = false
+
+func add(path: String, usec: int) -> void:
+	var samples: PackedInt64Array = _samples[path]
+	if samples.size() < WINDOW:
+		samples.append(usec)
+	else:
+		samples[_next[path]] = usec
+	_samples[path] = samples
+	_next[path] = (_next[path] + 1) % WINDOW
+
+func count(path: String) -> int:
+	return _samples[path].size()
+
+func clear() -> void:
+	for path: String in PATHS:
+		_samples[path] = PackedInt64Array()
+		_next[path] = 0
+	late = 0
+	_input_at = -1
+	unseen()
+
+func ms_at(path: String, share: float) -> float:
+	var sorted: PackedInt64Array = _samples[path].duplicate()
+	sorted.sort()
+	return HeldMeter.ms_at(sorted, share)
+
+func ms_of(path: String) -> Array:
+	var values: Array = []
+	for usec: int in _samples[path]:
+		values.append(usec / 1000.0)
+	return values
+
+func summary() -> Dictionary:
+	var line: Dictionary = {}
+	for path: String in PATHS:
+		line[path + "_n"] = count(path)
+		line[path + "_median_ms"] = ms_at(path, 0.5)
+		line[path + "_p95_ms"] = ms_at(path, 0.95)
+		line[path + "_worst_ms"] = ms_at(path, 1.0)
+	line["send_late"] = late
+	return line
+
+func warning() -> String:
+	var over: PackedStringArray = []
+	for path: String in PATHS:
+		var p95: float = ms_at(path, 0.95)
+		if p95 * 1000.0 > LIMIT_USEC:
+			over.append("%s p95 %.1f ms of %d" % [SAID[path], p95, count(path)])
+	if late > 0:
+		over.append("%d sends left a frame after their input" % late)
+	if over.is_empty():
+		return ""
+	@warning_ignore("integer_division")
+	return "WARNING delay over %d ms: %s" % [LIMIT_USEC / 1000, "; ".join(over)]

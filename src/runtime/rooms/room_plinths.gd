@@ -111,7 +111,7 @@ static func open_over(slab: MeshInstance3D, hole: Rect2) -> void:
 		var piece: BoxMesh = ShapeLibrary.make_box(Vector3(part.size.x, box.size.y, part.size.y))
 		var centre: Vector2 = part.get_center()
 		GpuReadback.append(surface, piece, 0, Transform3D(Basis.IDENTITY, Vector3(centre.x - slab.position.x, 0.0, centre.y - slab.position.z)))
-	slab.mesh = surface.commit()
+	slab.mesh = GpuReadback.made(surface)
 
 ## How much of a room's rectangle another of the storey under it, or of its own, may cover and still stand beside it
 ## rather than under it (reaches_over()): a sliver across their shared side.

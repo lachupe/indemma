@@ -1,3 +1,0 @@
-# Class starter: warrior, copied once into a new warrior profile's own aliases file; never overwritten.
-# Source: binds.pow's general set (F1 kill, F2/F3 bash, F4 bash dis; the F keys are the action bar's cells now, so two of them sit on Alt+Y and Alt+X), doors.pow's bb, and the old class seed warrior.json. FEAT.394: the door aliases (oe, ce, le, ue, pe) are the shipped core's now (data/profiles/default/aliases.txt), pd the doors pack's; only the class's own mechanics stay here.
-#alias bb=bash $door

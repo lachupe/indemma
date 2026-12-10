@@ -74,7 +74,7 @@ func build(kind: String, variant: String = "") -> void:
 					blades.add_vertex(point)
 			blades.generate_normals()
 			var foliage: StandardMaterial3D = material(Color(0.35, 0.43, 0.21), 0.85, MaterialLibrary.CULL_OFF)
-			mesh(blades.commit(), Vector3.ZERO, foliage)
+			mesh(GpuReadback.made(blades), Vector3.ZERO, foliage)
 		"fountain":
 			cylinder(Vector3(0, 0.15, 0), 1.0, 0.3, stone)
 			# A raised rim and inset water disk make a basin without imported art.

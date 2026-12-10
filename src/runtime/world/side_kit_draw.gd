@@ -44,10 +44,7 @@ func _make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = plain_box(CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.get_slice(":", 1), str(facts.get("path", ""))))   # a plank door's plain wall (S3.4 D1)
 	else:
 		base = CaveKit.loaded(CaveKit.DRAWN_KEY + base_name.substr(4), str(facts.get("path", "")))
-	var made: Mesh = mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
-	if made != null:
-		made = FarLevels.with_levels(made)
-	return made
+	return mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
 
 ## A unit box, its foot at 0 and its middle over the origin, in the rock of kit file `file` (its ROCK_MATERIALS surface, as material_of() reads it):
 ## a plain wall of the kit's stone, sized by the piece (the table's width and height 1, depth its own; bake/side_kits.py BOX). Null where the file
@@ -100,7 +97,7 @@ static func plain_box(file: Mesh) -> Mesh:
 				tool.set_uv(spot)
 				tool.add_vertex(points[k])
 	tool.generate_tangents()
-	var made: ArrayMesh = tool.commit()
+	var made: ArrayMesh = GpuReadback.made(tool)
 	made.surface_set_material(0, rock)
 	return made
 
@@ -141,13 +138,12 @@ static func mirrored(source: Mesh) -> Mesh:
 			index[i + 1] = index[i + 2]
 			index[i + 2] = keep
 		arrays[Mesh.ARRAY_INDEX] = index
-		made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
-	# The copy is the same kind of mesh as its source: its name and metas (WallPieces.is_model(), is_piece()) choose its material, and a
-	# mirrored timber model without them was drawn in the built pieces' plain white, pale cream.
 	made.resource_name = source.resource_name
 	for key: StringName in source.get_meta_list():
-		made.set_meta(key, source.get_meta(key))
+		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
+			made.set_meta(key, source.get_meta(key))
 	return made
 
 func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}) -> ShaderMaterial:
@@ -263,6 +259,7 @@ func build(pieces: SidePieces, tile: Vector2i, span: Vector2i, node: Node3D, dra
 			for name_part: String in FADE_OVER:
 				if str(row[0]).contains(name_part):
 					layer.set_meta("fades_over", true)
+					BatchPoses.keep(layer, list)
 			holder.add_child(layer)
 			made += Vector2i(list.size(), 1)
 		node.add_child(holder)
@@ -300,8 +297,8 @@ static func fade_over(built: Dictionary, subject: Vector3) -> void:
 				var inside: bool = false
 				var multi: MultiMesh = layer.multimesh if layer != null else null
 				var box: AABB = multi.mesh.get_aabb() if multi != null and multi.mesh != null else AABB()
-				for k: int in range(multi.instance_count if multi != null else 0):   # each tower by its own bounds, never the layer's
-					var at: Vector3 = (layer.global_transform * multi.get_instance_transform(k)).affine_inverse() * subject
+				for pose: Transform3D in BatchPoses.of(layer):
+					var at: Vector3 = (layer.global_transform * pose).affine_inverse() * subject
 					if at.x >= box.position.x and at.x <= box.end.x and at.z >= box.position.z and at.z <= box.end.z and at.y <= box.end.y:
 						inside = true
 						break

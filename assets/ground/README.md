@@ -54,7 +54,7 @@ the pack the land draws its old grass and wood and warns once.
 The array grew to 28 layers for the land cover (bake/cover_codecs.py LAYERS names them; layers 0-11 keep their places). Both
 pictures are 2048 x 14336: the layers in two columns, row by row (a WebP is at most 16383 px a side); the `.import`
 files say `slices/horizontal=2`, `slices/vertical=14`. Sized for the ThinkPad: 1K layers as before, about 78 MB of VRAM for
-the two arrays (BPTC with mipmaps), no reduced Compatibility set. Layer 27 is a flat spare.
+the two arrays (BPTC with mipmaps), no reduced Compatibility set. Layer 27 is the mountains' snow (Snow006: its Displacement in the albedo's alpha, its NormalGL in the normals; PERF.62).
 
 | Layer | Made from |
 | --- | --- |
@@ -73,7 +73,7 @@ the two arrays (BPTC with mipmaps), no reduced Compatibility set. Layer 27 is a 
 | 24 | the user's elven paving (assets/elven_floors/paving.jpg; flat height, flat normal) |
 | 25 | Rock060 (hewn cave rock) |
 | 26 | ThatchedRoof001A (straw) |
-| 27 | spare (flat grey) |
+| 27 | **Snow006** (the mountains' snow; `../assets/downloads/ambientcg-mountain-2026-10-21/`) |
 
 Sources of the new sets: `../assets/downloads/ambientcg-cover-2026-11-15/` (CC0, data/asset-provenance.json
 `ambientcg-cover-2026-11-15`). Pack with the sets' folders added to the command above. Nothing reads layers 12-27 yet

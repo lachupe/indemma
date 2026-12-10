@@ -104,4 +104,4 @@ static func dash_mesh() -> Mesh:
 		for point: Vector3 in [a - across, a + across, b + across, a - across, b + across, b - across]:
 			surface.add_vertex(point)
 		distance += STEP
-	return surface.commit()
+	return GpuReadback.made(surface)

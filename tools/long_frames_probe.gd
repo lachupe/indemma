@@ -175,7 +175,7 @@ func load_world(start: String) -> bool:
 	current_scene = app
 	await process_frame
 	if live:
-		app.profile = {"name": "Prober", "character": "Prober", "slug": "long-frames-probe",
+		app.profile = {"name": "Prober", "slug": "long-frames-probe",
 			"mode": "explorer" if HeadlessWorld.flag("discovery") else "cartographer"}
 		app.vitals.character = "Prober"
 	app.initial_reference = start

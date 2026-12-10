@@ -338,6 +338,7 @@ static func on_death(dir: CombatDirector, event: Dictionary) -> void:
 	if view != null:
 		CombatBlows.flush(dir, [view])
 		dir.fx.slain(view, CombatBlows.now_seconds(dir))
+	dir.slain.emit(event, view)
 	if (CombatFeed.is_you(name) or (view != null and view == dir.actor)) and not dir._own_dead:
 		dir.jolt.emit(CombatDirector.JOLT)
 	if CombatFeed.is_you(name):

@@ -2,13 +2,8 @@ class_name InputBindings
 extends RefCounted
 
 # The one resolver of every input (FEAT.365; docs/tasks/client-language/spec.md, rules 1 and 6): every key, click,
-# menu entry and cell is a Binding to a command line, and the Bindings live only in the bind files. Layers, lowest
-# first (InputProfile each, `context|Input -> command`):
-#
-#     data/profiles/default/bindings.txt  <  data/profiles/presets/<preset>.txt  <  Core  <  Character
-#
-# Each with what it `#include`s laid just under it (ConfigIncludes, FEAT.394): the default folder is the shipped core
-# (its bindings.txt and aliases.txt), always laid; the player's files may include the user's `aza` or a pack.
+# menu entry and cell is a Binding to a command line, and the Bindings live only in the config files. The files a
+# character reads and their order are ConfigTree's (system, then core and the character's file by their includes).
 #
 # A later layer takes an input from whoever held it (taken() says whom from); an empty command unbinds it. The
 # resolver answers which command a key press is in a context (command_for(), pad_command(), global_command()), which
@@ -40,12 +35,6 @@ const GLOBAL: String = "global"
 ## Top-most first.
 const CONTEXTS: Array[String] = [DIALOG, TEXT, PLAY, GLOBAL]
 
-## The shipped bind file and the presets laid over it (a preset is a bind file, not code).
-const DEFAULT_FILE: String = "res://data/profiles/default/bindings.txt"
-## The shipped core (FEAT.394): the default bindings and the few aliases every player gets, one layer "default".
-const DEFAULT_DIR: String = "res://data/profiles/default"
-const PRESETS_DIR: String = "res://data/profiles/presets"
-const PRESETS: Array[String] = ["indemma", "f3-target", "classic"]
 ## The command groups that may never stand on a function key: F1-F12 are for play.
 const NOT_ON_FUNCTION_KEYS: Array[String] = ["Camera", "Windows"]
 ## What a text field takes for itself while it is typed into (the command line's own, the engine's LineEdit): no
@@ -232,8 +221,6 @@ static func normal(command: String) -> String:
 var group_of: Callable = Callable()
 ## Whether developer commands answer: off while the Developer menu is off the bar.
 var developer: bool = true
-## The preset laid, one of PRESETS.
-var preset: String = "indemma"
 ## key ("context|Input") -> {"command", "source", "spec"}, in the order the layers gave them.
 var _bound: Dictionary[String, Dictionary] = {}
 ## slot_of(key) -> the key that holds the slot now.
@@ -243,56 +230,20 @@ var _taken: Array[Dictionary] = []
 ## The lists `#cycle` steps through and the cycle being held (FEAT.478 slice 2): their options are laid here from the
 ## `#list` lines, a later layer's list taking the name; their owners register on it (KeyCycles.own()).
 var cycles := KeyCycles.new()
-## The shipped layers, read once per preset.
-var _shipped: Array[InputProfile] = []
-var _shipped_preset: String = ""
-
-## The shipped layers: the default folder (the shipped core) and the preset's file, each with the shipped include files
-## it names under it, lowest first.
-func shipped(preset_name: String = preset) -> Array[InputProfile]:
-	var wanted: String = preset_name if preset_name in PRESETS else "indemma"
-	if _shipped_preset != wanted or _shipped.is_empty():
-		var core: InputProfile = read_file(DEFAULT_FILE, "default")
-		for kind: String in InputProfile.KINDS:
-			var other: String = DEFAULT_DIR.path_join(kind + ".txt")
-			if other != DEFAULT_FILE and FileAccess.file_exists(other):
-				_read_into(core, other)
-		var includes := ConfigIncludes.new()
-		_shipped = includes.expand([core, read_file(PRESETS_DIR.path_join(wanted + ".txt"), "preset:" + wanted)])
-		for line: String in includes.notices:
-			push_warning("shipped rules: " + line)
-		_shipped_preset = wanted
-	return _shipped
-
-static func read_file(path: String, name: String) -> InputProfile:
-	var layer := InputProfile.new()
-	layer.name = name
-	_read_into(layer, path)
-	return layer
-
-static func _read_into(layer: InputProfile, path: String) -> void:
-	if FileAccess.file_exists(path):
-		for line: String in layer.read_text(FileAccess.get_file_as_string(path), path.get_file()):
-			push_warning("%s: %s" % [path, line])
-
-## The resolver as shipped, with no profile of the player's: for a window made before the game wires it.
 static func as_shipped() -> InputBindings:
 	var made := InputBindings.new()
 	made.lay([])
 	return made
 
-## Lays the shipped layers and then `own` (Core, then Character) over them. Returns what was refused, a line each.
-func lay(own: Array, preset_name: String = preset) -> PackedStringArray:
-	preset = preset_name if preset_name in PRESETS else "indemma"
+func lay(own: Array) -> PackedStringArray:
 	_bound.clear()
 	_slots.clear()
 	_refused = []
 	_taken.clear()
 	cycles.lists.clear()
-	var layers: Array = []
-	layers.append_array(shipped(preset))
-	layers.append_array(own)
-	for layer: Variant in layers:
+	for layer: InputProfile in ConfigTree.system():
+		lay_one(layer)
+	for layer: Variant in own:
 		if layer is InputProfile:
 			lay_one(layer)
 	return _refused
@@ -475,7 +426,7 @@ func mouse_binding(input: String) -> Array:
 	var command: String = _bound[key]["command"]
 	return [true, command if live(command) else ""]
 
-## Who laid a key's binding: "default", "preset:NAME", "include:NAME", "core", "character:NAME"; "" for none.
+## Who laid a key's binding: "system", "include:NAME", "core", "character:NAME"; "" for none.
 func source_of(key: String) -> String:
 	return str(_bound[key]["source"]) if _bound.has(key) else ""
 

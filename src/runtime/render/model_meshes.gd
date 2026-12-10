@@ -18,7 +18,7 @@ static func of(key: String, make: Callable) -> Mesh:
 	if found != null:
 		return found
 	if not Threads.main():
-		return make.call()
+		return leveled(make.call())
 	KitLoad.open_scope()
 	var made: Mesh = make.call()
 	var paths: PackedStringArray = KitLoad.close_scope()
@@ -26,6 +26,8 @@ static func of(key: String, make: Callable) -> Mesh:
 		made = KitLoad.stand_in_mesh(paths[0])
 	if made == null:
 		return null
+	if paths.is_empty():
+		made = leveled(made)
 	_m.made[key] = made
 	if not paths.is_empty():
 		mark(made, paths)
@@ -39,6 +41,13 @@ static func keep(cache: Dictionary, key: Variant, make: Callable) -> Variant:
 	KitLoad.open_scope()
 	var made: Variant = make.call()
 	var paths: PackedStringArray = KitLoad.close_scope()
+	if paths.is_empty() and made is Mesh:
+		made = leveled(made)
+	elif paths.is_empty() and made is Array:
+		var list: Array = made
+		for at: int in range(list.size()):
+			if list[at] is Mesh:
+				list[at] = leveled(list[at])
 	cache[key] = made
 	if made is Mesh:
 		mark(made, paths)
@@ -51,6 +60,11 @@ static func keep(cache: Dictionary, key: Variant, make: Callable) -> Variant:
 			if cache.has(key) and is_same(cache[key], made):
 				cache.erase(key))
 	return made
+
+static func leveled(mesh: Mesh) -> Mesh:
+	if mesh == null or is_stand_in(mesh) or not GpuReadback.at_hand(mesh):
+		return mesh
+	return FarLevels.with_levels(mesh)
 
 static func found(key: String) -> Mesh:
 	if not _m.made.has(key):
@@ -85,6 +99,8 @@ static func derived(source: Mesh, make: Callable) -> Mesh:
 	var made: Mesh = make.call()
 	if is_stand_in(source) and made != null and made != source:
 		mark(made, KitLoad.paths_of(source))
+	elif not is_stand_in(source):
+		made = leveled(made)
 	KitLoad.note_stand_ins(KitLoad.paths_of(source))
 	return made
 
@@ -123,11 +139,11 @@ static func adopt(key: String, mesh: Mesh) -> bool:
 	if mesh == null or has(key):
 		return false
 	var old: Mesh = _m.made.get(key)
-	_m.made[key] = mesh
+	_m.made[key] = leveled(mesh)
 	_m.waits_on.erase(key)
 	_m.makers.erase(key)
 	if old != null:
-		_m.replaced[old] = mesh
+		_m.replaced[old] = _m.made[key]
 	return true
 
 static func forget(prefix: String) -> void:

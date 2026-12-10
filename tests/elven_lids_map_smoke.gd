@@ -1,17 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# Every lid over rooms of an elven place is the elven lid (FEAT.407, the user 2026-11-29: "Some buildings in rivendell on the
-# screenshots rendered the usual default roofs"). A rule over the whole map, not a room list: of every building of the map (the
-# window's and a miniature's lids alike are made from these clusters), a MapRoof built as the window builds it, over any building
-# one of whose rooms the Elves built (PlacePeople, the people step's record), has the covering "elven" -- whichever of its rooms the
-# building's anchor is, and unless it is a hobbit's turf. Also: the lids no room stands under (a mass in a hole) take the
-# culture of the rooms flanking it.
-#
-#   ./run.sh --headless --script tests/elven_lids_map_smoke.gd -- --map=/path/to/arda.xml
-
-const MapSource = preload("res://tests/map_source.gd")
-
 var failed: bool = false
 
 class MapHolder extends Node3D:
@@ -22,18 +11,12 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var options := LayoutPipeline.Options.new()
-	options.seeding = RoomSeeding.seeded_items
-	options.check_edits = false
-	LayoutPipeline.warm()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), options)
-	check(laid.error.is_empty(), "the map is laid out: " + laid.error)
+	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if not laid.error.is_empty():
 		end_test(1)
 		return
-	LayoutPipeline.commit(laid)
-	var index := MapBuildings.new()
-	index.configure(laid.catalogue, laid.overlay)
+	var index := BuildingIndex.new()
+	index.configure(laid.catalogue)
 	var holder := MapHolder.new()
 	holder.catalogue = laid.catalogue
 	holder.overlay = laid.overlay
@@ -52,8 +35,7 @@ func run() -> void:
 			if MapRoof.is_elven(laid.catalogue, laid.overlay, str(member)):
 				in_elven_place = true
 				break
-		# also a building whose rooms have no area, in the place of the rooms about it (Naril's Chambers, Rivendell)
-		in_elven_place = in_elven_place or Settlements.culture_around(laid.catalogue, laid.overlay, building["rooms"]) == MapRoof.ELVEN_CULTURE
+		in_elven_place = in_elven_place or str((building.get("roof", {}) as Dictionary).get("culture_around", "")) in MapRoof.ELVEN_CULTURES
 		if not in_elven_place:
 			continue
 		elven_buildings += 1

@@ -4,9 +4,8 @@ extends "res://tests/test_support.gd"
 # Where the shader warm-up runs by default and how (ShaderWarmup.default_on(), default_hold(), default_chunk(),
 # forced_by(); docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"): on Mobile and on Forward+ on every adapter; on an Intel one (since 2026-10-09)
 # with the hidden hold and the pipeline cache's chunk at 64 MB; never on
-# Compatibility; and the flags say otherwise. The sentinel
-# (sentinel_start(), sentinel_passed()): a start that died in the pass is tried again, two in a row switch the pass
-# off on that adapter and driver. The line's verdict (verdict_words()): a cold pass whose frames were mostly a second
+# Compatibility; and the flags say otherwise. The pass is a stage of the start record (StartLadder; its rules are
+# tests/start_ladder_smoke.gd's). The line's verdict (verdict_words()): a cold pass whose frames were mostly a second
 # long (a window out of sight, FIX.190 follow-up) says so instead of "compiled". The adapter is given by hand: no
 # renderer is needed.
 #
@@ -50,7 +49,7 @@ func run() -> void:
 	# Headless nothing is drawn: wanted() is false whatever the adapter or the default.
 	check(not ShaderWarmup.wanted(), "headless, the warm-up is not wanted")
 	modes()
-	sentinel()
+	stage()
 	verdict()
 	print("warmup default smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
@@ -127,150 +126,27 @@ func modes() -> void:
 	check(ProjectSettings.get_setting(ShaderWarmup.CHUNK_SETTING) == own, "and the project's own is put back")
 	warmup.free()
 
-## The sentinel (ShaderWarmup.sentinel_start(), sentinel_passed()), in a folder of its own.
-func sentinel() -> void:
-	var folder: String = "user://warmup_default_smoke-%d" % OS.get_process_id()
-	DirAccess.make_dir_recursive_absolute(folder)
-	var pending: String = folder + "/warm_up.pending"
-	var verdicts: String = folder + "/warm_up.json"
+func stage() -> void:
+	var record: String = test_path("warmup-default-ladder.json")
+	var cfg: String = test_path("warmup-default-ladder.cfg")
 	var key: String = ShaderWarmup.device_key("mobile", "Intel", "Intel(R) Graphics (ARL)", "1.4.335 abc")
-	var newer: String = ShaderWarmup.device_key("mobile", "Intel", "Intel(R) Graphics (ARL)", "1.4.335 def")
 	var facts: Dictionary = {"method": "mobile", "vendor": "Intel", "adapter": "Intel(R) Graphics (ARL)", "driver": "1.4.335 abc"}
-	# A first start: allowed, and the pending file is to be written as the pass begins.
-	var first: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t0")
-	check(first["allowed"] and not first["died"] and not first["recorded"] and first["pending_wanted"] and str(first["note"]).is_empty(),
-		"a first start: the pass may run, and the pending file is written as it begins")
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=default hold=blind pass=background", "t0")
-	var written: Variant = JSON.parse_string(FileAccess.get_file_as_string(pending))
-	check(written is Dictionary and written["key"] == key and written["vendor"] == "Intel" and written["driver"] == "1.4.335 abc"
-		and written["method"] == "mobile" and written["flags"] == "warm-up=default hold=blind pass=background" and written["time"] == "t0",
-		"the pending file has the adapter, the driver, the renderer, the flags and the time")
-	# It went through: the file goes, the device is known as gone through, and the next start writes none ahead.
-	ShaderWarmup.sentinel_passed(pending, verdicts, key)
-	var second: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t1")
-	check(not FileAccess.file_exists(pending) and second["allowed"] and not second["pending_wanted"],
-		"a pass gone through: the pending file is removed, and the next start writes one only if its pass is cold")
-	# A start that died (or was killed, or crashed of something else): the file is still there. Once is tried again.
-	check(ShaderWarmup.DEATHS_MOST == 2, "two deaths in a row switch the pass off (this test's steps are written for 2)")
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=default hold=hidden pass=background chunk=64", "t1")
-	var after_death: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t2")
-	check(after_death["died"] and after_death["allowed"] and not after_death["recorded"] and after_death["pending_wanted"]
-		and int(after_death["deaths"]) == 1 and str(after_death["note"]).contains("died") and str(after_death["note"]).contains("hold=hidden")
-		and str(after_death["note"]).contains("tried again"),
-		"pending found once: the pass is tried again, with the pending file, and the start says why: %s" % after_death["note"])
-	var record: Dictionary = SafeStart.verdicts(verdicts)
-	check(not FileAccess.file_exists(pending) and (record["failed"] as Dictionary).has(key) and not key in (record["ok"] as Array)
-		and str(record["failed"][key]["flags"]).contains("hold=hidden") and record["failed"][key]["started"] == "t1"
-		and int(record["failed"][key]["deaths"]) == 1,
-		"and it is counted with its flags, the pending file removed")
-	# The retry goes through from the caches (what the dead start compiled is there): the file goes, the count stays,
-	# since only cold starts ever hung; the next start writes the file as it begins.
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=default hold=hidden pass=background chunk=64", "t2")
-	ShaderWarmup.sentinel_passed(pending, verdicts, key, false)
-	var after_warm: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t3")
-	check(not FileAccess.file_exists(pending) and after_warm["allowed"] and not after_warm["died"] and int(after_warm["deaths"]) == 1
-		and after_warm["pending_wanted"] and str(after_warm["note"]).is_empty(),
-		"a pass from the caches gone through after a death leaves the count, and says nothing")
-	# The retry goes through cold: the count is cleared, and a death after it is the first again.
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=default hold=hidden pass=background chunk=64", "t3")
-	ShaderWarmup.sentinel_passed(pending, verdicts, key, true)
-	record = SafeStart.verdicts(verdicts)
-	check(not (record["failed"] as Dictionary).has(key) and key in (record["ok"] as Array), "a cold pass gone through clears the count")
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=default hold=hidden pass=background chunk=64", "t4")
-	var first_again: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t5")
-	check(first_again["died"] and first_again["allowed"] and int(first_again["deaths"]) == 1, "so a death after it is the first again, and tried again")
-	# The second in a row: off, and so are the starts after it with no pending file.
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=default hold=hidden pass=background chunk=64", "t5")
-	var second_death: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t6")
-	check(second_death["died"] and not second_death["allowed"] and second_death["recorded"] and not second_death["pending_wanted"]
-		and int(second_death["deaths"]) == 2 and str(second_death["note"]).contains("second in a row") and str(second_death["note"]).contains("--warm-up=on"),
-		"the second death in a row: this start runs without the pass and says why: %s" % second_death["note"])
-	check(not FileAccess.file_exists(pending) and int(SafeStart.verdicts(verdicts)["failed"][key]["deaths"]) == 2
-		and SafeStart.verdicts(verdicts)["failed"][key]["started"] == "t5", "and it is recorded, the pending file removed")
-	var later: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t7")
-	check(not later["died"] and later["recorded"] and not later["allowed"] and str(later["note"]).contains("2 starts in a row"),
-		"the same adapter and driver later: off, with no pending file needed: %s" % later["note"])
-	check(not ShaderWarmup.sentinel_start(pending, verdicts, key, "off", "t7")["allowed"], "and with --warm-up=off")
-	# A day later (FIX.581): one try, then off again (the entry's dates are real ones here, then put back).
-	var kept: Dictionary = SafeStart.verdicts(verdicts)
-	var dated: Dictionary = SafeStart.verdicts(verdicts)
-	dated["failed"][key]["found"] = "2026-11-20T12:38:05"
-	ShaderWarmup.write_verdicts(verdicts, dated)
-	var soon: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "2026-11-20T20:00:00")
-	var day: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "2026-11-21T13:00:00")
-	check(not soon["allowed"] and day["allowed"] and day["recorded"] and str(day["note"]).contains("tried again, 24 h"),
-		"off for %d h after the last death, then tried again: %s" % [ShaderWarmup.RETRY_HOURS, day["note"]])
-	ShaderWarmup.write_verdicts(verdicts, kept)
-	# A changed driver, or another renderer: tried again.
-	var changed: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, newer, "", "t8")
-	check(changed["allowed"] and not changed["recorded"] and changed["pending_wanted"] and str(changed["note"]).is_empty(),
-		"a changed driver: on again, the pending file written as the pass begins")
-	check(ShaderWarmup.sentinel_start(pending, verdicts, ShaderWarmup.device_key("forward_plus", "Intel", "Intel(R) Graphics (ARL)", "1.4.335 abc"), "", "t8")["allowed"],
-		"and so on another renderer")
-	# --warm-up=on overrides the record and still writes the pending file; gone through from the caches it leaves the
-	# record, and the default stays off.
-	var over: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "on", "t9")
-	check(over["allowed"] and over["recorded"] and over["pending_wanted"] and str(over["note"]).contains("--warm-up=on runs it"),
-		"--warm-up=on overrides the record and still writes the pending file: %s" % over["note"])
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=on hold=none pass=background", "t9")
-	ShaderWarmup.sentinel_passed(pending, verdicts, key, false)
-	check(not FileAccess.file_exists(pending) and not ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t10")["allowed"],
-		"a forced start gone through from the caches removes its file and leaves the default off")
-	# Forced, and it dies again: found by the next start, forced or not, and counted on.
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=on hold=blind pass=background", "t10")
-	var forced_again: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "on", "t11")
-	check(forced_again["died"] and forced_again["allowed"] and forced_again["pending_wanted"] and int(forced_again["deaths"]) == 3
-		and str(SafeStart.verdicts(verdicts)["failed"][key]["flags"]).contains("hold=blind"),
-		"a forced start that died is recorded with its own flags, and --warm-up=on still runs")
-	# Forced, cold, and gone through: the very thing that died went through, so the row is over and the default is on.
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=on hold=hidden pass=background", "t11")
-	ShaderWarmup.sentinel_passed(pending, verdicts, key, true)
-	var cleared: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t12")
-	check(cleared["allowed"] and not cleared["recorded"] and int(cleared["deaths"]) == 0 and not cleared["pending_wanted"],
-		"a forced cold pass gone through clears the record: the default is on again")
-	# An entry of the candidate's (no count) is one death.
-	ShaderWarmup.write_verdicts(verdicts, {"ok": [], "failed": {key: {"flags": "x", "started": "t0", "found": "t1"}}})
-	check(int(ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t13")["deaths"]) == 1
-		and ShaderWarmup.sentinel_start(pending, verdicts, key, "", "t13")["allowed"], "an entry with no count is one death: tried again")
-	# A death on a first start of a driver, found after the driver changed again: counted for that driver, and the
-	# pass runs on this one.
-	ShaderWarmup.write_pending(pending, newer, facts, "warm-up=default hold=hidden pass=background chunk=64", "t14")
-	var other: String = ShaderWarmup.device_key("mobile", "Intel", "Intel(R) Graphics (ARL)", "1.4.335 ghi")
-	var moved: Dictionary = ShaderWarmup.sentinel_start(pending, verdicts, other, "", "t15")
-	check(moved["died"] and moved["allowed"] and not moved["recorded"] and int(moved["deaths"]) == 0
-		and int(SafeStart.verdicts(verdicts)["failed"][newer]["deaths"]) == 1 and str(moved["note"]).contains("another adapter or driver"),
-		"pending left by another driver: counted for that driver, the pass runs on this one: %s" % moved["note"])
-	# The warm-up itself, on a device given by hand: begun, it writes the file; gone from the tree by itself, it removes it.
+	StartLadder.watch({"adapter": facts["adapter"], "method": "mobile", "time": "t0"}, cfg, record)
 	var warmup := ShaderWarmup.new()
 	warmup.shipped_path = ""
 	warmup.record_path = ""
-	warmup.pending_path = pending
-	warmup.verdicts_path = verdicts
-	warmup.sentinel_key = other
+	warmup.ladder_path = record
+	warmup.sentinel_key = key
 	warmup.device_facts = facts
 	root.add_child(warmup)
 	warmup.begin(true)
-	check(FileAccess.file_exists(pending) and warmup.graphics_extra().is_empty(), "a pass begun on a device not known as gone through writes the pending file")
+	var open: Dictionary = StartLadder.read(record)["open"]
+	check(StartLadder.stage_stopped(open) == StartLadder.WARM_PASS and str(open.get("device", "")) == key
+		and open["settings"]["warm"] == StartLadder.WARM_HELD_LIGHT and warmup.graphics_extra().is_empty(),
+		"a pass begun on a device not proven enters its stage, without its heavy kinds in the hold: %s" % [open])
 	root.remove_child(warmup)
-	check(not FileAccess.file_exists(pending), "and a run that ends by itself removes it")
+	check(not StartLadder.unfinished(record), "and a run that ends by itself closes the record")
 	warmup.free()
-	var found := ShaderWarmup.new()
-	found.shipped_path = ""
-	found.record_path = ""
-	found.pending_path = pending
-	found.verdicts_path = verdicts
-	found.sentinel_key = key
-	found.device_facts = facts
-	ShaderWarmup.write_pending(pending, key, facts, "warm-up=default hold=hidden pass=background chunk=64", "t16")
-	root.add_child(found)
-	found.begin(true)
-	check(str(found.graphics_extra().get("warm_sentinel", "")).contains("died") and found.begun and not bool(found.sentinel["allowed"]),
-		"what the sentinel found (the second death here) is in the log's graphics line: %s" % [found.graphics_extra()])
-	root.remove_child(found)
-	found.free()
-	for name: String in DirAccess.get_files_at(folder):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(folder + "/" + name))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(folder))
 
 func verdict() -> void:
 	var warmup := ShaderWarmup.new()

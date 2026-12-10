@@ -73,36 +73,27 @@ const BUILT_INS: Dictionary[String, String] = {
 	"gag": "#gag [-char] [>label] PATTERN: lines that match are kept out of the Log (the Transcript keeps them) · #gag lists them",
 	"ungag": "#ungag [-char] label|PATTERN|N (N from #gag's list)",
 	"help": "#help [GROUP]: the client commands, a group a page",
-	"include": "#include [-char] NAME: the include file NAME (include/NAME.txt in the rules folder, else a shipped one: aza, gear, doors)"
+	"include": "#include [-char] NAME: the include file NAME (config/include/NAME.txt, else a shipped one: keys-classic, keys-f3-target)"
 		+ " laid under the profile, whose own entries win · #include lists the files laid, lowest first",
 	"uninclude": "#uninclude [-char] NAME",
 }
 
-# The layers: setting one forgets the built actions (PERF.49: _actions_built()).
 var core := InputProfile.new():
 	set(value):
 		core = value
+		_own = []
 		rules_edited()
 var character := InputProfile.new(""):
 	set(value):
 		character = value
+		_own = []
 		rules_edited()
-## The include files the Core and the Character profile name (FEAT.394), each laid just under its profile: restack().
-var core_included: Array[InputProfile] = []:
-	set(value):
-		core_included = value
-		rules_edited()
-var character_included: Array[InputProfile] = []:
-	set(value):
-		character_included = value
-		rules_edited()
-## Finds and reads the include files; its root is the rules folder (the runner sets it).
-var includes := ConfigIncludes.new(ScriptRun.players(InputProfile.ROOT))
-## The shipped binding layers under Core (InputBindings.shipped()): the default file, the preset's.
-var shipped: Array[InputProfile] = []:
+var tree := ConfigTree.new(ScriptRun.players(InputProfile.ROOT))
+var shipped: Array[InputProfile] = ConfigTree.system():
 	set(value):
 		shipped = value
 		rules_edited()
+var _own: Array[InputProfile] = []
 ## The game's Client commands by group (Things, Moving, Camera, Windows, Text, Rules, Slots, Developer) and the
 ## short label a menu shows for each: CommandRunner.add() fills them.
 var groups: Dictionary[String, String] = {}
@@ -276,23 +267,21 @@ func effective_aliases() -> Dictionary:
 			out[name] = [layer.aliases[name], layer.name]
 	return out
 
-## Every alias button in effect, in its order: [label, command, layer name, icon] (a section "|name" with no command;
-## icon "" for none).
-## Per character with the Core as fallback (FEAT.46, FEAT.38's decision): a Character profile with buttons of its
-## own shows those alone, else the Core profile's stand, else the shipped ones. A profile's buttons are its include
-## files' (in their order) and then its own (FEAT.394).
 func effective_buttons() -> Array[Array]:
+	var groups: Array[Dictionary] = [{}, {}, {}]
+	for layer: InputProfile in layers():
+		var owner: String = layer.under if not layer.under.is_empty() else layer.name
+		var group: Dictionary = groups[0] if owner == character.name and not character.character.is_empty() else groups[1] if owner == core.name else groups[2]
+		for label: String in layer.buttons:
+			group[label] = [label, layer.buttons[label], layer.name, layer.button_icons.get(label, "")]
 	var out: Array[Array] = []
-	for group: Array in [character_included + [character], core_included + [core], shipped]:
-		for layer: Variant in group:
-			for label: String in layer.buttons:
-				out.append([label, layer.buttons[label], layer.name, (layer as InputProfile).button_icons.get(label, "")])
+	for group: Dictionary in groups:
+		for label: String in group:
+			out.append(group[label])
 		if not out.is_empty():
 			return out
 	return out
 
-## Every binding in effect: key -> [command, origin]; origin the layer's name ("default", "preset:NAME", "include:NAME",
-## "core", the character's). An unbound entry ("") stays, so that it hides what is under it.
 func effective_bindings() -> Dictionary:
 	var out: Dictionary = {}
 	for layer: InputProfile in layers():
@@ -300,50 +289,30 @@ func effective_bindings() -> Dictionary:
 			out[key] = [layer.bindings[key], layer.name]
 	return out
 
-## Every layer, lowest first: the shipped ones (the default folder, the preset's, with their includes), the Core's
-## include files, Core, the Character's include files, Character (FEAT.394: a later file wins).
 func layers() -> Array[InputProfile]:
 	var all: Array[InputProfile] = []
 	all.append_array(shipped)
 	all.append_array(own_layers())
 	return all
 
-## The player's layers, lowest first: the Core's include files, Core, the Character's include files, Character.
 func own_layers() -> Array[InputProfile]:
-	var all: Array[InputProfile] = []
-	all.append_array(core_included)
-	all.append(core)
-	all.append_array(character_included)
-	all.append(character)
-	return all
+	if _own.is_empty():
+		_own = tree.laid(core, character)
+	return _own
 
-## The include files of the Core and the Character profile read again (ConfigIncludes, rooted at `includes.root`); a
-## file the shipped layers laid already is not laid twice. Returns the notices: a cycle, a missing file, a bad line.
+func read_only_layers() -> Array[InputProfile]:
+	return layers().filter(func(layer: InputProfile) -> bool: return layer != core and layer != character)
+
 func restack() -> PackedStringArray:
-	var seen: Dictionary[String, bool] = {}
-	for layer: InputProfile in shipped:
-		if layer.name.begins_with("include:"):
-			seen[layer.name.trim_prefix("include:")] = true
-	includes.notices = []
-	core_included = includes.included_by(core, seen)
-	character_included = includes.included_by(character, seen)
-	return includes.notices
+	tree.notices = []
+	_own = tree.laid(core, character)
+	rules_edited()
+	return tree.notices
 
-## The files laid, lowest first, as #include and #help list them: "name (path)", an include file with who named it.
 func files_text() -> PackedStringArray:
 	var lines: PackedStringArray = []
 	for layer: InputProfile in layers():
-		var where: String = layer.path if not layer.path.is_empty() else ""
-		if layer == core or layer == character:
-			where = layer.path_of("aliases", includes.root if not includes.root.is_empty() else InputProfile.ROOT).get_base_dir() \
-				+ "/" + ("*.txt" if layer == core else "*-%s.txt" % InputProfile.slug(layer.character))
-			if layer == character and layer.character.is_empty():
-				continue
-		elif layer.name == "default":
-			where = InputBindings.DEFAULT_DIR
-		elif layer.name.begins_with("preset:"):
-			where = InputBindings.PRESETS_DIR.path_join(layer.name.trim_prefix("preset:") + ".txt")
-		lines.append("%s (%s%s)" % [layer.name, where, ", named by " + layer.under if not layer.under.is_empty() else ""])
+		lines.append("%s (%s%s)" % [layer.name, layer.path, ", named by " + layer.under if not layer.under.is_empty() else ""])
 	return lines
 
 ## The Command bound to an input in one context, "" for none (or unbound).
@@ -840,8 +809,6 @@ func _unbind(args: String) -> void:
 	said.emit("%s unbound (%s)." % [InputBindings.shown_key(key), layer.name], false)
 	changed.emit("bindings", layer)
 
-## The binding of `key` ("play|F5") back to what the layers under the player's say (the shipped files, a preset, an
-## include file): the Core's and the Character's own entry for it taken away (the keys window's Reset to shipped).
 func reset_binding(key: String) -> void:
 	for layer: InputProfile in [core, character]:
 		if layer.bindings.erase(key):
@@ -902,7 +869,6 @@ func _unbutton(args: String) -> void:
 	said.emit("Button %s removed (%s)." % [label, layer.name], false)
 	changed.emit("buttons", layer)
 
-## #include / #uninclude: an include line added to or taken from a profile (kept in its aliases file); alone, the files.
 func _include(args: String, adding: bool) -> void:
 	var picked: Array = _layer_option(args)
 	if _stopped:
@@ -910,21 +876,22 @@ func _include(args: String, adding: bool) -> void:
 	var layer: InputProfile = picked[0]
 	var name: String = str(picked[1]).strip_edges()
 	if name.is_empty() and adding:
-		said.emit("Files laid, lowest first (a later one wins):\n" + "\n".join(files_text()), false)
+		said.emit("Files read, lowest first (a later one wins):\n" + "\n".join(files_text()), false)
 		return
-	if not ConfigIncludes.valid(name):
+	if not ConfigTree.valid(name):
 		_fail("#%s: %s is no include file's name (small letters, digits, - and _)." % ["include" if adding else "uninclude", name])
 		return
 	if adding == layer.includes.has(name):
 		_fail("%s %s #include %s." % [layer.name, "already has" if adding else "has no", name])
 		return
 	if adding:
-		if includes.path_of(name).is_empty():
+		if name != ConfigTree.CORE and tree.include_path(name).is_empty():
 			said.emit("No include file %s yet (%s): the line is kept, and read once the file is there." % [name,
-				includes.root.path_join(ConfigIncludes.FOLDER).path_join(name + ".txt")], true)
-		layer.includes[name] = "aliases"
+				ConfigTree.own_include_path(tree.root, name)], true)
+		layer.includes[name] = -1
 	else:
 		layer.includes.erase(name)
+	restack()
 	said.emit("#include %s %s %s." % [name, "added to" if adding else "taken from", layer.name], false)
 	changed.emit("includes", layer)
 
@@ -1029,10 +996,7 @@ func _locate(word: String, gag: bool, layer: InputProfile = null) -> Array:
 				return [from, key, from]
 	if layer != null:
 		return []
-	var read_only: Array[InputProfile] = []
-	read_only.append_array(shipped)
-	read_only.append_array(core_included)
-	read_only.append_array(character_included)
+	var read_only: Array[InputProfile] = read_only_layers()
 	for at: int in range(read_only.size() - 1, -1, -1):
 		var from: InputProfile = read_only[at]
 		for key: String in keys:
@@ -1043,10 +1007,7 @@ func _locate(word: String, gag: bool, layer: InputProfile = null) -> Array:
 
 ## The read-only layer (an include file, a shipped one) that also holds `key`, top-most first; null for none.
 func _read_only_holder(key: String) -> InputProfile:
-	var read_only: Array[InputProfile] = []
-	read_only.append_array(shipped)
-	read_only.append_array(core_included)
-	read_only.append_array(character_included)
+	var read_only: Array[InputProfile] = read_only_layers()
 	for at: int in range(read_only.size() - 1, -1, -1):
 		if read_only[at].actions.has(key):
 			return read_only[at]

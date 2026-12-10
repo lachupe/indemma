@@ -636,7 +636,7 @@ static func clump_mesh(spec: Dictionary, tint: Color, mat: Material, variant: in
 	arrays[Mesh.ARRAY_COLOR] = PackedColorArray(buf[2])
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array(buf[3])
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, mat)
 	return mesh
 

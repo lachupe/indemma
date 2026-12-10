@@ -78,9 +78,7 @@ func run() -> void:
 	var stats: StatsBar = hud.stats
 	var target: TargetBar = hud.target
 	var modes: ModeLetters = hud.modes
-	# The fight line's key hints below are checked with the function keys as they were (F1 kill, F4 assist, F9
-	# rescue): the "classic" preset, since HUD v1 round 3 gives F1-F12 to the twelve cells.
-	hud.bindings.lay([], "classic")
+	hud.bindings.lay([shipped_include("keys-classic")])
 
 	# -- Out of the game --
 	# HUD v1's second round (the user, 2026-10-10: "Do show skills, log window, stat window, buttons etc. ... default is

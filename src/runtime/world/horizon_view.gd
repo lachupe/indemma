@@ -212,7 +212,7 @@ func apply(result: Dictionary) -> void:
 
 static func mesh_of(arrays: Array) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	# The shader raises and collapses vertices, so the box drawn must hold the raised shape.
 	var box: AABB = mesh.get_aabb()
 	mesh.custom_aabb = AABB(box.position - Vector3(0, 4, 0), box.size + Vector3(0, 4 + box.size.y, 0))

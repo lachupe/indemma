@@ -23,22 +23,26 @@ fight sounds; one catalogue row per skill with a fallback row for any skill.
 
 Fact and owner: extends sound.world_source (FightSounds) or a new owner beside it, decided when built.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
-
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- A bash, a dodged bash, a backstab, a rescue, a flee and a bow or crossbow made ready sound from the one who does them.
+- Any skill started has at least a soft sound; the player's own is never dropped.
+- Rule tests on made events; no game text in src/runtime/audio.
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+tests/skill_sounds_smoke.gd; quick_gate; the user listens.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+Built, slice 1 (2026-12-09, branch feat/mob-voices-551): the typed events already exist on CombatFeed (bash,
+bash_dodged, backstab, rescue, flee, ranged_ready, skill), so nothing was needed in mumetext. SkillSounds
+(src/runtime/audio/skill_sounds.gd, fact sound.action extended) plays skill.* rows: bash, bash_dodged, backstab,
+rescue, flee, shoot_draw (nock, aim), shoot_load, use (any skill started: skill.use.<name>), pick. 15 CC0 files,
+assets/sounds/skill. Fable's decisions (the user away): only a skill's start sounds, not its end or break; a failed
+or refused rescue and a flee that succeeded are silent (the steps carry the running). Left: kick, track, hide and
+sneak have only the plain rustle; an arrow in flight and landing (the shot itself is an ordinary blow); doors, items
+and shops (FEAT.550). Files chosen by name and measurement, not heard by Fable.
 
 ## Handoff / resume
 
@@ -50,3 +54,17 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+- The user's listen, 2026-12-09 (verbatim): "bash - does not fit at all / bash dodged too / backstab - ok / rescue - too long and who is it? The one rescued or the rescuing? / page - too long, unclear why this sound / open close - what? doors - does not fit / swim - strange / west casting sounds more like black speech or something / lightning - first two only fit call lightning or so. For grasp and lightning both the sound shoul be faster, snappier / force 3 - remove / travel, remove 2 and 3 / other - also very electronic" and "The rest, where i did not comment - fits". Done: bash is a heavy body blow (punch), a dodged bash the rush
+  through air (a swing), the rescue is the rescuer's short shout (0.5 s) at the rescuer.
+
+### The user's listening, third round (2026-12-09)
+
+The user: "bash has to be a bit more prominent. It is a guy hitting another guy and that second one is send flying and
+toppling all over." "backstab 2 is bad, remove, keep 1" "Actual shooting bow and crossbow sounds are missing"
+
+Done: bash is built from beats (the punch, plate on impact, then three tumbling thuds over a second), 3 dB louder and a
+rank higher; backstab keeps take 1; a bow shot is a new sound `fight.shoot` (three takes of a longbow and a recurve
+bow) heard on the swing of a missile verb (`blow.swing.missile`), where the blade's whoosh played before; drawing and
+loading use the nock and the bolt of the same recordings. Fable's decision: a crossbow's release is not told apart
+from a bow's at the blow (the verb is "shoot" for both), so both sound as the bow for now.

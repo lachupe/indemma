@@ -43,6 +43,8 @@ func poll() -> void:
 	match _socket.get_ready_state():
 		WebSocketPeer.STATE_OPEN:
 			if link.state != "connected":
+				if not OS.has_feature("web"):
+					_socket.set_no_delay(true)
 				link.transport_opened()
 			take_frames()
 		WebSocketPeer.STATE_CLOSED:
@@ -51,16 +53,12 @@ func poll() -> void:
 				_want_connection = false
 				link.transport_closed("Connection closed (code %d)" % code if code != -1 else "Connection failed")
 
-## This frame's share of the waiting frames (LinkLimits: so many packages and bytes, at least one); the rest stay in
-## the socket, in order, for the next frame. A binary frame, one over the message cap or one that is not UTF-8 is
-## dropped and counted by the link's decoder, never read as text (the decoder's frame_text() is the one place a
-## frame's bytes become text). The engine's WebSocket itself refuses a text frame of invalid UTF-8 and closes the link
-## (code 1007) before this reads it; frame_text() still decides, so no frame becomes text by the engine's lossy decoder.
 func take_frames() -> void:
 	var taken: int = 0
 	var bytes: int = 0
 	while _socket.get_available_packet_count() > 0 and is_open() and link != null:
 		if taken > 0 and (taken >= LinkLimits.PACKAGES_PER_FRAME or bytes >= LinkLimits.BYTES_PER_FRAME):
+			DelayMeter.note_backlog()
 			return
 		var packet: PackedByteArray = _socket.get_packet()
 		taken += 1

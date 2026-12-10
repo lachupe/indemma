@@ -78,7 +78,7 @@ func language() -> void:
 		and InputBindings.parse("Option") != null and InputBindings.parse("Option").text == "Alt",
 		"the system's own words for a modifier are read as the files' (Option is Alt, Command is Meta)")
 	# Every line of every shipped profile file is taken: no binding, alias or button the game ships is refused.
-	for path: String in shipped_profile_files("res://data/profiles"):
+	for path: String in shipped_profile_files("res://data/config"):
 		var shipped := InputProfile.new()
 		var refused: PackedStringArray = shipped.read_text(FileAccess.get_file_as_string(path), path.get_file())
 		check(refused.is_empty(), "%s: every line is taken: %s" % [path, refused])
@@ -101,7 +101,7 @@ func language() -> void:
 		and resolver.release_command(InputBindings.PLAY, down("W")) == "say up" and resolver.command_for(InputBindings.PLAY, down("W")) == "south",
 		"press:W takes W's press slot; its release slot stays: %s" % [resolver.press_binding(InputBindings.PLAY, down("W"))])
 
-## The profile files the game ships (.txt under data/profiles, the presets and includes among them).
+## The profile files the game ships (.txt under data/config, the include files and templates among them).
 func shipped_profile_files(folder: String) -> Array[String]:
 	var found: Array[String] = []
 	for sub: String in DirAccess.get_directories_at(folder):
@@ -264,7 +264,7 @@ func in_game() -> void:
 	check(not walked.is_empty(), "W walks on its press, before any release: %s" % [walked])
 	app.console.submit("#bind W+E=say combo")
 	await settle()
-	check(FileAccess.get_file_as_string(ROOT.path_join("bindings.txt")).contains("#bind W+E=say combo"), "the combo is kept in the Core profile's bindings.txt")
+	check(FileAccess.get_file_as_string(ConfigTree.core_path(ROOT)).contains("#bind W+E=say combo"), "the combo is kept in the core file")
 	link.sent.clear()
 	await send(down("W"))
 	check(link.sent.is_empty(), "with W+E bound, W waits: %s" % [link.sent])
