@@ -870,3 +870,4 @@ cover_cells_smoke fast
 far_ground_secrets_smoke fast
 overlay_land_smoke fast
 detail_curve_smoke fast
+room_ladder_smoke map

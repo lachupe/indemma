@@ -213,6 +213,18 @@ Blockers / unverified: the analyst marked which backlog additions were found by 
   SPREAD points past its rect, then the frame land) are not read by pieces_hang.py yet; that joins step 8 (frame land under every model's
   room). Steps 6 (schema 2, SideDraw on GroundHeight), 7 (way-in seats from the ground at the sill) and 8 are untouched.
 
+### Step 7 measured, not built (2026-12-10, Bug Fixes session)
+
+Census before the change (a print in ModelFooting.seat() of every stood, set-in or INTO_FACE model, driven by
+placement_contract_smoke --random=300 on main's world: 319 models): the level door_floor() gives against the land under the model's
+front strip (1 m deep, the sill). Stood fronts (129) and set-in mouths (99) sit at the lowest sill ground (median 0.00); the other
+INTO_FACE seats (91) at a median 0.08 over it, the rest of the spread being the slope along the sill. Off the sill by more than
+0.3 over or 0.5 under: only way heads standing at the upper storey on purpose (shafts 4.22, stairs 4.30), two bake-stood fronts
+(18265's house in Rohan over a 2.6 dip under its front, 12861's stone dwelling with the land 1.0 to 2.1 over its front: the bake's
+building_fronts land, step 8's side) and two free pieces floating 0.4 to 0.9 (111768's thicket, 120492's hornet nest). So door_floor()
+is not a free number in practice: replacing it by the sill ground would move nearly nothing and touch every hand-tuned branch of
+seat(). Not done; the four outliers are their own small tickets if the user sees them.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

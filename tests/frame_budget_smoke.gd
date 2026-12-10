@@ -1,23 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FrameBudget (src/runtime/core/frame_budget.gd, package 1.8) without a map: each mode's cap (6 ms at rest, 12 filling,
-# 3 in a step's frame) is shared by every owner of a frame, what one spends is gone for the next; work spent as
-# forced does not make a frame "over"; report() gives the frame's owners; the frame is rolled by Engine's frame, so
-# work charged before begin_frame() counts in its frame, and watched it starts at the tree's process_frame; a frame
-# whose work passed 25 ms, or whose whole time passed 25 ms (the paced frame plus 8 ms under a frame-rate cap), is
-# written to the long-frame log as one JSON line, and a short one -- a 33 ms frame paced to 30 fps with little work
-# -- is not; the log is renamed to its one predecessor once over its limit. The log goes to this test's own user://
-# (run.sh). And the attribution: a synthetic long frame names its owner (scopes with their own time, the budget
-# shared, the phases, the line's "noted", "top", "phases_ms", the nodes, the memory and the thread's clock).
-#
-# And the window's reload from disk built again over its frames (MapWindow.reload_visuals()' gradual, package 1.8b),
-# on a made-up 7 by 7 field with a house: no room goes missing in any frame, the body's room is built again at once
-# and the rest nearest first, every old room and lid is replaced in the end, a room drawn elsewhere now is not kept
-# where it was; the reload built down whole (the editors') still takes every room down at once.
-#
-#   ./run.sh --headless --script tests/frame_budget_smoke.gd
-
 var failed: bool = false
 var folder: String = "user://frame-budget-smoke-%d" % OS.get_process_id()
 
@@ -26,7 +9,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
-	await check_caps()
+	await check_slice()
 	await check_watched()
 	await check_forced()
 	await check_stretch()
@@ -48,43 +31,60 @@ func fresh() -> FrameBudget:
 	budget.log_path = folder.path_join("frames.jsonl")
 	return budget
 
-## Each mode's cap, shared in the order the owners ask; nothing left is 0, never less.
-func check_caps() -> void:
+func check_slice() -> void:
 	var budget: FrameBudget = fresh()
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.REST)
-	check(budget.take(&"fill", 1) == 6000, "at rest the first owner may spend the whole 6 ms")
+	var slice: int = budget.take(&"fill", 1)
+	check(slice == FrameBudget.SLICE_CAP_USEC, "with no frame measured the slice is the cap (%d)" % slice)
 	budget.spent(&"fill", 4000)
-	check(budget.take(&"roofs", 2) == 2000, "the next owner gets what the first left (2 ms)")
-	budget.spent(&"roofs", 3000)
-	check(budget.take(&"distant", 3) == 0, "past the cap the next gets 0, not less")
+	check(budget.take(&"roofs", 2) == slice - 4000, "one sum: the next owner gets what the first left")
+	budget.spent(&"roofs", slice)
+	check(budget.take(&"distant", 3) == 0, "past the slice the next gets 0, not less")
 	var report: Dictionary = budget.report()
-	check(report.size() == 2 and int(report[&"fill"]) == 4000 and int(report[&"roofs"]) == 3000,
+	check(report.size() == 2 and int(report[&"fill"]) == 4000 and int(report[&"roofs"]) == slice,
 		"report() gives the frame's owners and what each spent (%s)" % str(report))
 	await process_frame
-	budget.begin_frame(FrameBudget.Mode.FILLING)
-	check(budget.report().is_empty(), "a new frame starts with nothing spent")
-	check(budget.take(&"fill", 1) == 12000, "filling, the cap is 12 ms")
-	await process_frame
-	# The step's own work is charged before the window's _process sets the mode: it counts in its frame.
 	budget.spent(&"body_room", 2500, true)
 	budget.begin_frame(FrameBudget.Mode.STEP)
-	check(budget.take(&"distant", 3) == 500, "in a step's frame the cap is 3 ms, the body's room spent first")
-	check(int(budget.report()[&"body_room"]) == 2500, "work charged before begin_frame() counts in its frame")
+	check(budget.take(&"distant", 3) == budget.cap() - 2500 and int(budget.report()[&"body_room"]) == 2500,
+		"work charged before begin_frame() counts in its frame and against its slice")
+	var paced: FrameBudget = fresh()
+	paced.target_held_usec = 12000
+	var slices: Array[int] = []
+	for base_ms: int in [0, 4, 8, 11, 30]:
+		for frame: int in range(96):
+			paced.note_base(base_ms * 1000 + 5000, 5000)
+		slices.append(paced.stream_slice())
+	var falls: bool = true
+	for index: int in range(1, slices.size()):
+		falls = falls and slices[index] <= slices[index - 1]
+	check(falls and slices[0] == 12000 and absi(slices[2] - 4000) <= 300 and slices[3] == FrameBudget.SLICE_FLOOR_USEC
+		and slices[4] == FrameBudget.SLICE_FLOOR_USEC,
+		"the slice is the target held time less the base held time, between the floor and the cap, the streaming taken off (%s)" % str(slices))
+	paced.target_held_usec = 60000
+	check(paced.stream_slice() <= FrameBudget.SLICE_CAP_USEC, "never over the cap")
+	var measured: FrameBudget = fresh()
+	measured.target_held_usec = 15000
+	for frame: int in range(96):
+		measured.close_frame(20000, 20000)
+	await process_frame
+	measured.begin_frame(FrameBudget.Mode.FILLING)
+	check(measured.take(&"fill", 1) == FrameBudget.SLICE_FLOOR_USEC and measured.cap() == FrameBudget.SLICE_FLOOR_USEC,
+		"frames held 20 ms by other work shrink the next frame's slice to the floor (%d)" % measured.take(&"fill", 1))
 
-## Forced work counts against the cap but does not make a frame over it; budgeted work past the cap does.
 func check_forced() -> void:
 	var budget: FrameBudget = fresh()
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.STEP)
-	budget.spent(&"body_room", 10000, true)
-	check(budget.take(&"fill", 1) == 0, "forced work uses up the cap")
+	budget.spent(&"body_room", FrameBudget.SLICE_CAP_USEC + 1000, true)
+	check(budget.take(&"fill", 1) == 0, "forced work uses up the slice")
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.STEP)
 	check(not bool(budget.last_frame["over"]), "a frame over its cap by forced work only is not over")
-	check(int(budget.last_frame["owners_usec"]) == 10000 and budget.last_frame["mode"] == "step",
+	check(int(budget.last_frame["owners_usec"]) == FrameBudget.SLICE_CAP_USEC + 1000 and budget.last_frame["mode"] == "step",
 		"the frame closed keeps its owners' sum and its mode (%s)" % str(budget.last_frame))
-	budget.spent(&"fill", 4000)
+	budget.spent(&"fill", FrameBudget.SLICE_CAP_USEC + 1000)
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.REST)
 	check(bool(budget.last_frame["over"]), "budgeted work past the cap makes the frame over")
@@ -104,7 +104,7 @@ func check_stretch() -> void:
 			FrameBudget.begin(&"dress.lay")
 		if named == 2:
 			FrameBudget.begin(&"dress.lay.mesh")
-		OS.delay_usec(8000)
+		OS.delay_usec(FrameBudget.SLICE_CAP_USEC + 1000)
 		if named == 2:
 			FrameBudget.end(&"dress.lay.mesh")
 		if named >= 1:
@@ -115,19 +115,15 @@ func check_stretch() -> void:
 		if named >= 1:
 			var noted: Dictionary = budget.noted()
 			var scoped: int = int(noted.get(&"dress.lay", 0)) + int(noted.get(&"dress.lay.mesh", 0))
-			check(scoped >= 8000 and int(report.get(&"fill", 0)) < 2000,
+			check(scoped >= FrameBudget.SLICE_CAP_USEC and int(report.get(&"fill", 0)) < 2000,
 				"a scope's time stays its owner's, not the stretch's (noted %s, spent %s)" % [str(noted), str(report)])
 		budget.unshare()
 		window.free()
 		await process_frame
 		budget.begin_frame(FrameBudget.Mode.REST)
 		check(not bool(budget.last_frame["over"]), "a stretch past what take() gave is forced, not over (%s)" % str(budget.last_frame))
-	check(caps == [0, 0, 0], "8 ms charged by the window leaves nothing of the 6 ms cap, named or not, nested or not (%s)" % str(caps))
+	check(caps == [0, 0, 0], "what the window charged past the slice leaves nothing of it, named or not, nested or not (%s)" % str(caps))
 
-## A long frame is written as one line with its mode, its time and its owners; a short one is not.
-## PERF.50: how long a frame held the main thread (FrameBudget.held_usec(): the process step whole and the drawing's own
-## CPU), counted in every frame by HeldMeter, a line a minute; a frame held past LONG_FRAME_USEC is a long frame even
-## where its work and its whole time were not; MainThreadWaits looks from the 15 ms budget on.
 func check_held() -> void:
 	check(FrameBudget.held_usec(-1, 0, 5000000) == -1, "a frame whose work was not measured has no held time")
 	check(FrameBudget.held_usec(12000, -1, -1) == 12000, "without the thread's clock, the work alone")
@@ -152,8 +148,6 @@ func check_held() -> void:
 	var taken: Dictionary = meter.take(1000 + HeldMeter.MINUTE_USEC)
 	check(int(taken["frames"]) == 1 and int(taken["unmeasured"]) == 1 and float(taken["gpu_worst_ms"]) == 7.0
 		and int(meter.take(1000 + HeldMeter.MINUTE_USEC)["frames"]) == 0, "the minute taken (its GPU time too), the next begins empty")
-	# A frame of 24 ms whose work was 14 ms is not long by its work or its time, but held 26 ms: the drawing ran 12 ms
-	# of the main thread's own time (a shader compiled there). Written, with held_ms.
 	var drawn: FrameBudget = fresh()
 	drawn.log_path = folder.path_join("held.jsonl")
 	drawn.close_frame(24000, 14000, PackedInt64Array([12000000, 0]), 0)
@@ -164,7 +158,6 @@ func check_held() -> void:
 		"a frame held past 25 ms is written with its held time (%s)" % [lines])
 	check(int(drawn.last_frame["held_usec"]) == 26000, "and last_frame keeps it for the tour")
 	check(MainThreadWaits.AFTER_USEC <= 15000, "the waits are read from the 15 ms budget on")
-	# The waits' cost (a warning, not a check): one wchan read, the watcher thread's work every PERIOD_USEC.
 	var wchan: String = "/proc/thread-self/wchan"
 	if FileAccess.file_exists(wchan):
 		var began: int = Time.get_ticks_usec()
@@ -191,20 +184,16 @@ func check_long_frames() -> void:
 	budget.flush()
 	var lines: PackedStringArray = read_lines(budget.log_path)
 	check(lines.size() == 1, "one line for the long frame (%d)" % lines.size())
-	# A short frame, closed by hand so that the machine's load cannot make it long.
 	var short: FrameBudget = fresh()
 	short.log_path = folder.path_join("short.jsonl")
 	short.close_frame(10000)
 	short.close_frame(20000, 12000)
 	short.flush()
 	check(not FileAccess.file_exists(short.log_path), "a 10 ms frame is not written, nor a 20 ms one of 12 ms work")
-	# The periodic write goes on a thread of its own (the disk held the main thread for seconds, 2026-10-11): the
-	# lines leave the frame at once, and are in the file once the writer is done.
 	var threaded: FrameBudget = fresh()
 	threaded.log_path = folder.path_join("threaded.jsonl")
 	threaded.watch(self)
 	threaded.close_frame(60000, 50000)
-	# The first frame's line went at once (nothing written yet); the second waits for the next write.
 	threaded.close_frame(70000, 60000)
 	threaded.finish_writing()
 	threaded.flush_in_background()
@@ -228,7 +217,6 @@ func check_long_frames() -> void:
 		and not bool(record.get("over", true)) and str(record.get("time", "")).length() >= 19,
 		"the line gives the owners' sum, the cap, whether it was over and the time")
 
-## Past its limit the log is renamed to its one predecessor, and a new one begun.
 func check_rotation() -> void:
 	var budget: FrameBudget = fresh()
 	budget.log_path = folder.path_join("rotate.jsonl")
@@ -242,8 +230,6 @@ func check_rotation() -> void:
 	check(FileAccess.file_exists(budget.older_path()) and read_lines(budget.log_path).size() == 1
 		and read_lines(budget.older_path()).size() == 1, "past its limit the log becomes %s and a new one begins" % budget.older_path().get_file())
 
-## Under a frame-rate cap the threshold of a frame's whole time is the paced frame plus 8 ms where that is more than
-## 25 ms: a 33 ms frame paced to 30 fps is not long, one of 30 ms work is, and so is one of 45 ms whatever its work.
 func check_paced_threshold() -> void:
 	var budget: FrameBudget = fresh()
 	budget.log_path = folder.path_join("paced.jsonl")
@@ -267,17 +253,12 @@ func check_paced_threshold() -> void:
 	check(budget.long_frame_usec() == 25000, "at 60 fps past 25 ms")
 	Engine.max_fps = was
 
-## The attribution (FrameBudget's header, "Attribution"): a long frame names its cause. Scopes keep their own time
-## (what a scope inside took is taken off), a spent scope's whole time counts against the cap, the static begin()
-## and end() reach the budget shared and do nothing off the main thread, the phases split the frame where the marks
-## fell, and the line carries "noted", "phases_ms", "top", the nodes and memory gained or lost and the thread's clock.
 func check_attribution() -> void:
 	print("Attribution")
 	var budget: FrameBudget = fresh()
 	budget.log_path = folder.path_join("named.jsonl")
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.STEP)
-	# A step whose time went to a layout inside it, with a little of its own: the synthetic long frame.
 	budget.open(&"step")
 	OS.delay_usec(8000)
 	budget.open(&"layout.commit")
@@ -289,16 +270,13 @@ func check_attribution() -> void:
 		"a scope's time is noted to its owner (%d usec)" % int(noted.get(&"layout.commit", 0)))
 	check(int(noted.get(&"step", 0)) >= 8000 and int(noted.get(&"step", 0)) < 25000,
 		"the scope round it keeps its own time only, not the inner one's (%d usec)" % int(noted.get(&"step", 0)))
-	check(budget.take(&"fill", 1) == 3000 and budget.report().is_empty(), "noted work does not count against the cap")
-	# A spent scope (the body's room): its own time is its owner's, its whole time counts against the cap.
-	# Measured against the test's own clock round the same calls, not against a fixed figure: on a loaded machine
-	# the 1 ms sleep overslept by 4 ms once (5387 usec against 4000, in a landing of 2026-10-02).
+	check(budget.take(&"fill", 1) == FrameBudget.SLICE_CAP_USEC and budget.report().is_empty(), "noted work does not count against the slice")
 	var spent_began: int = Time.get_ticks_usec()
 	budget.open(&"body_room")
 	OS.delay_usec(1000)
 	var inner_began: int = Time.get_ticks_usec()
 	budget.open(&"step.spaces")
-	OS.delay_usec(4000)
+	OS.delay_usec(FrameBudget.SLICE_CAP_USEC)
 	budget.close()
 	var inner: int = Time.get_ticks_usec() - inner_began
 	budget.close_spent(true)
@@ -306,10 +284,8 @@ func check_attribution() -> void:
 	var own: int = int(budget.report().get(&"body_room", 0))
 	check(own > 0 and own <= whole - inner + 500 and budget.take(&"fill", 1) == 0,
 		"a spent scope's own time is its owner's (%d usec of %d, the inner scope %d) and its whole time uses up the cap" % [own, whole, inner])
-	# A close that names another scope than the one open is counted, and closes it all the same.
 	budget.open(&"a")
 	budget.close(&"b")
-	# One left open is closed when the frame rolls.
 	budget.open(&"left_open")
 	await process_frame
 	budget.begin_frame(FrameBudget.Mode.REST)
@@ -335,7 +311,6 @@ func check_attribution() -> void:
 		if FileAccess.file_exists(FrameBudget.SCHEDSTAT):
 			check(record.has("ran_ms") and record.has("blocked_ms") and float(record["blocked_ms"]) >= 40.0,
 				"and the main thread's clock: it slept through the delay (ran %s ms, blocked %s ms)" % [record.get("ran_ms"), record.get("blocked_ms")])
-	# The phases, where the marks fall: before, the nodes, after.
 	var phased: FrameBudget = fresh()
 	phased.log_path = ""
 	await process_frame
@@ -353,8 +328,6 @@ func check_attribution() -> void:
 		"the marks split the frame into before, nodes and after: %s" % [phases])
 	check(int(phases.get("nodes.other", 0)) >= 2000 and int(phases.get("nodes.other", 0)) < int(phases.get("nodes", 0)) - 4000,
 		"what no scope claimed of the nodes' time is nodes.other (%d of %d usec)" % [int(phases.get("nodes.other", 0)), int(phases.get("nodes", 0))])
-	# The budget shared: whoever has none at hand notes its work there; nothing where none is shared, nor off the
-	# main thread.
 	FrameBudget.begin(&"nobody")
 	FrameBudget.end()
 	check(FrameBudget.shared() == null, "no budget is shared until one says so")
@@ -380,7 +353,6 @@ func check_attribution() -> void:
 	check(FrameBudget.shared() == shared, "nor does its unshare() take it away")
 	shared.unshare()
 	check(FrameBudget.shared() == null, "unshare() ends it")
-	# The marks' nodes: the first and the last to process in the tree.
 	var marked: FrameBudget = fresh()
 	marked.log_path = ""
 	marked.watch(self)
@@ -388,7 +360,6 @@ func check_attribution() -> void:
 	for mark: FrameMarks in marks:
 		root.add_child(mark)
 	await process_frame
-	# A long frame, its time spent before the nodes' turn (here, in process_frame's own handlers).
 	OS.delay_usec(30000)
 	await process_frame
 	var marked_phases: Dictionary = marked.last_frame.get("phases", {})
@@ -397,7 +368,6 @@ func check_attribution() -> void:
 		"FrameMarks' pair marks where the nodes' frame begins and ends: %s" % [marked_phases])
 	check(str((marked.last_frame.get("top", [["", 0]]) as Array)[0][0]) == "before.other",
 		"and a frame nobody claimed says in which phase its time went: %s" % [marked.last_frame.get("top", [])])
-	# What the main thread was blocked on (MainThreadWaits, Linux): a frame asleep for 200 ms names the sleep.
 	if marked.main_waits.watching():
 		OS.delay_usec(200000)
 		await process_frame
@@ -410,12 +380,6 @@ func check_attribution() -> void:
 	marked.unwatch()
 	check(not marked.main_waits.watching(), "unwatch() ends the waits' thread")
 
-## Watched, a frame starts at the tree's process_frame, before any _process: work charged in a frame is closed with
-## it at the next one even with no client asking there; unwatched, nothing more is connected.
-## The pieces and the loads' clocks (FrameBudget's header, 2026-10-23): with the frame's detail on, a long frame names
-## what of each owner took the most (a model's path, a room's id) and how many pieces it had; a CLOCKED owner's scopes
-## tell running from waiting (a sleep is a wait); the line and the printed words carry both, and the frame's disk reads
-## and pipelines. An owner with no named piece is left out; with the detail off, none of it is gathered.
 func check_pieces() -> void:
 	print("Pieces")
 	var plain: FrameBudget = fresh()
@@ -497,7 +461,6 @@ func check_watched() -> void:
 	budget.unwatch()
 	check(not process_frame.is_connected(budget._on_process_frame), "unwatch() disconnects")
 
-## A room of the made-up field: open on every side to its neighbours in the 7 by 7 square.
 func field_room(x: int, y: int, terrain: String = "FIELD") -> Dictionary:
 	var exits: Dictionary = {}
 	for step: Array in [["north", 0, 1], ["south", 0, -1], ["east", 1, 0], ["west", -1, 0]]:
@@ -534,9 +497,10 @@ func check_gradual_reload() -> void:
 	check(count == 49 and lids > 0, "the field's window holds its 49 rooms and a lid (%d, %d)" % [count, lids])
 	window.reload_visuals(false, true)
 	check(window.views.size() == count, "the reload keeps every room shown (%d)" % window.views.size())
-	check(window.views["3_3"].get_instance_id() != old_ids["3_3"], "the body's room is built again at once")
-	check(window.pending.size() == count - 1 and window.pending[0] != window.pending[-1],
-		"the rest wait to be built again (%d)" % window.pending.size())
+	check(window.views["3_3"].get_instance_id() == old_ids["3_3"] and window.pending[0] == "3_3",
+		"the body's room leads the rebuild, its old view shown until the new one's shell is laid")
+	check(window.pending.size() == count and window.pending[0] != window.pending[-1],
+		"every room waits to be built again (%d)" % window.pending.size())
 	var first: Vector3i = map.coordinate(window.pending[0]) - map.coordinate("3_3")
 	var last: Vector3i = map.coordinate(window.pending[-1]) - map.coordinate("3_3")
 	check(maxi(absi(first.x), absi(first.y)) <= maxi(absi(last.x), absi(last.y)), "nearest the body first")
@@ -544,7 +508,7 @@ func check_gradual_reload() -> void:
 	var fewest: int = count
 	var lids_fewest: int = lids
 	for _frame: int in range(600):
-		if window.pending.is_empty() and window.roofing.stale_roofs.is_empty():
+		if window.drawn_whole() and window.stale_count() == 0 and window.roofing.stale_roofs.is_empty():
 			break
 		await process_frame
 		var shown: int = 0
@@ -570,7 +534,8 @@ func check_gradual_reload() -> void:
 	window.reload_visuals(false, true)
 	check(not window.views.has("0_0") and window.pending.has("0_0"), "a room drawn elsewhere now is built again, not kept")
 	window.reload_visuals()
-	check(window.views.size() == 1 and window._stale.is_empty(), "the whole reload takes the rooms down at once (%d)" % window.views.size())
+	check(window.views.is_empty() and window.stale_count() == 0 and window.pending[0] == window.current,
+		"the whole reload takes the rooms down at once, the body's room first to be built again (%d)" % window.views.size())
 	window.queue_free()
 	await process_frame
 
