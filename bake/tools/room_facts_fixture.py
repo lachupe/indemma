@@ -2,12 +2,12 @@
 pieces and found facts in, the rooms table out, made by the rooms transformer's own per-room function (bake/rooms/transform_rooms.py one())
 on a catalogue read as Catalogue.read() reads a seed.
 
-    python3 -m bake.room_rules.room_facts.fixture --in=MAP.json --out=FACTS.json
-    python3 -m bake.room_rules.room_facts.fixture --table=FACTS.json --folder=DIR    the table as the bake writes it in DIR, with DIR's binary twins
-    python3 -m bake.room_rules.room_facts.fixture --in=MAP.json --edges=DIR          the edge table (BakedFixture.ways) made by the edge step's own
+    python3 -m bake.tools.room_facts_fixture --in=MAP.json --out=FACTS.json
+    python3 -m bake.tools.room_facts_fixture --table=FACTS.json --folder=DIR    the table as the bake writes it in DIR, with DIR's binary twins
+    python3 -m bake.tools.room_facts_fixture --in=MAP.json --edges=DIR          the edge table (BakedFixture.ways) made by the edge step's own
                                                                           per-room run (bake/edges/per_room.py) on the map and its layout
                                                                           step emit, written as the step writes it: DIR/edges.json.gz + twin
-    python3 -m bake.room_rules.room_facts.fixture --ways=DIR                         the ways step's DIR/ways.json.gz (BakedFixture.ways) finished as the
+    python3 -m bake.tools.room_facts_fixture --ways=DIR                         the ways step's DIR/ways.json.gz (BakedFixture.ways) finished as the
                                                                           world bake finishes it: take_in(), then the face walls the side stage
                                                                           answers for a map it laid no piece on (no land), and the twin"""
 from __future__ import annotations
