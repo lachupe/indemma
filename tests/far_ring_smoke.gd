@@ -130,8 +130,7 @@ func check_rules(window: MapWindow, word: String) -> void:
 	var wrong: Array[String] = []
 	if horizon.multimesh != null:
 		for id: String in horizon.indices:
-			var collapsed: bool = horizon.multimesh.get_instance_transform(horizon.indices[id]).basis.get_scale().x < 0.001
-			if collapsed != window.views.has(id):
+			if horizon.draws(id) == window.views.has(id):
 				wrong.append(id)
 	check(wrong.is_empty(), "%s: a room is drawn in detail or by the distant map, never both and never neither: %s" % [word, wrong])
 	var far: int = DrawReach.far_cells(word)
