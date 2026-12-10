@@ -19,10 +19,11 @@ instead, so the placer reads them from the release and the full land shader stop
 - All three far levels, three passes each, ship from the bake. The file is split into parts each under 100 MB:
   `far_levels.0.bin` .. `far_levels.3.bin`, a fixed count so the manifest's table of outputs stays fixed; each part is
   filled to under 95,000,000 bytes in (level, south, east) order and a bake whose tiles do not fit fails with one line.
-- `world.json` `surface.far_levels` names the format, the levels (`texel` units a texel, `tile` texels a tile side,
-  `passes`) and the parts. Each part: a head (`FARL`, version, its place in the list, tile count), a directory
-  (level, tile east, tile south, offset, length), then the tiles. Tiles are keyed in absolute world units,
-  tile = floor(units / (texel x tile texels)); a tile with no land is absent.
+- The files are binary alone, nothing about them in `world.json` (the game reads only binary, 2026-12-10): the game
+  opens the parts by their fixed names. Each part: a head (`FARL`, version, its place, the count of parts, the count of
+  levels, the count of tiles), part 0 alone with the level table (`texel` units a texel, `tile` texels a tile side,
+  `passes`, `apron` texels), then a directory (level, tile east, tile south, offset, length), then the tiles. Tiles are
+  keyed in absolute world units, tile = floor(units / (texel x tile texels)); a tile with no land is absent.
 - A tile is its passes' pixels one after another, each pass BC3 (DXT5) blocks, the whole deflated. Readers:
   `bake/far_levels_file.py` (the bake) and `FarLevelsFile` (`src/runtime/world/far_levels_file.gd`, the game); a rule
   test holds them to one synthetic file (`tests/far_levels_file_smoke.gd`, `tests/test_far_levels_file.py`).

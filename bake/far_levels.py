@@ -147,9 +147,8 @@ def build(window, grids, land, draw, pictures=None, store=None, say=print):
 
 
 def export(world, blobs, say=print):
-    spec = flf.write(None, LEVELS, blobs, write_bytes=world.write_bytes)
-    say("  far levels: %d tiles in %s" % (len(blobs), ", ".join("%s %.1f MB" % (p["file"], p["bytes"] / 1e6) for p in spec["parts"])))
-    return spec
+    parts = flf.write(None, LEVELS, blobs, write_bytes=world.write_bytes)
+    say("  far levels: %d tiles in %s" % (len(blobs), ", ".join("%s %.1f MB" % (p["file"], p["bytes"] / 1e6) for p in parts)))
 
 
 def machine_allows():
@@ -240,9 +239,7 @@ def pictures_of(world):
 def run(release, store=None, say=print):
     world = world_io.WorldFolder(release)
     blobs = build(cover_of(world), grids_of(world), land_of(world), godot_draw(release, say), pictures_of(world), store=store, say=say)
-    meta = world.load("world.json")
-    meta["surface"]["far_levels"] = export(world, blobs, say)
-    world.dump("world.json", meta, indent="\t", ensure_ascii=False)
+    export(world, blobs, say)
     world.flush()
 
 

@@ -30,8 +30,8 @@ def sample(folder, limit=flf.PART_LIMIT):
         expected.append({"level": key[0], "tile": [key[1], key[2]],
                          "sha256": [hashlib.sha256(p).hexdigest() for p in passes],
                          "samples": [[[int(v) for v in d[s % side, e % side]] for e, s in SAMPLES] for d in decoded]})
-    spec = flf.write(folder, LEVELS, blobs, limit=limit)
-    return {"spec": spec, "tiles": expected, "absent": [[0, 1, 0], [1, 0, 1], [2, 0, 0]], "samples": SAMPLES}
+    parts = flf.write(folder, LEVELS, blobs, limit=limit)
+    return {"levels": LEVELS, "parts": parts, "tiles": expected, "absent": [[0, 1, 0], [1, 0, 1], [2, 0, 0]], "samples": SAMPLES}
 
 
 if __name__ == "__main__":

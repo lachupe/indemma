@@ -8,8 +8,9 @@ import zlib
 from bake import bc3
 
 MAGIC = b"FARL"
-VERSION = 1
-HEAD = "<4sIII"
+VERSION = 2
+HEAD = "<4sIIIII"
+LEVEL = "<fIII"
 ENTRY = "<IiiQI"
 PARTS = 4
 PART_LIMIT = 95_000_000
@@ -49,19 +50,21 @@ def passes_of(spec_level, blob):
     return [raw[k * size:(k + 1) * size] for k in range(spec_level["passes"])]
 
 
-def part_bytes(index, held):
-    at_byte = struct.calcsize(HEAD) + len(held) * struct.calcsize(ENTRY)
-    out = [struct.pack(HEAD, MAGIC, VERSION, index, len(held))]
+def part_bytes(index, held, levels, parts=PARTS):
+    table = list(levels) if index == 0 else []
+    at_byte = struct.calcsize(HEAD) + len(table) * struct.calcsize(LEVEL) + len(held) * struct.calcsize(ENTRY)
+    out = [struct.pack(HEAD, MAGIC, VERSION, index, parts, len(table), len(held))]
+    out += [struct.pack(LEVEL, row["texel"], row["tile"], row["passes"], row["apron"]) for row in table]
     for key, blob in held:
         out.append(struct.pack(ENTRY, key[0], key[1], key[2], at_byte, len(blob)))
         at_byte += len(blob)
     return b"".join(out + [blob for _key, blob in held])
 
 
-def split(blobs, limit=PART_LIMIT, parts=PARTS):
+def split(levels, blobs, limit=PART_LIMIT, parts=PARTS):
     order = sorted((key for key, blob in blobs.items() if blob), key=lambda k: (k[0], k[2], k[1]))
     filled = [[] for _ in range(parts)]
-    room = struct.calcsize(HEAD)
+    room = struct.calcsize(HEAD) + len(levels) * struct.calcsize(LEVEL)
     at = 0
     for key in order:
         need = struct.calcsize(ENTRY) + len(blobs[key])
@@ -71,7 +74,7 @@ def split(blobs, limit=PART_LIMIT, parts=PARTS):
                 raise ValueError("the far levels do not fit %d parts under %d bytes" % (parts, limit))
         filled[at].append((key, blobs[key]))
         room += need
-    return [part_bytes(index, held) for index, held in enumerate(filled)]
+    return [part_bytes(index, held, levels, parts) for index, held in enumerate(filled)]
 
 
 def write(folder, levels, blobs, limit=PART_LIMIT, parts=PARTS, write_bytes=None):
@@ -79,28 +82,34 @@ def write(folder, levels, blobs, limit=PART_LIMIT, parts=PARTS, write_bytes=None
         if not 0 <= key[0] < len(levels):
             raise ValueError("far tile %s names no level" % (key,))
     files = []
-    for index, data in enumerate(split(blobs, limit, parts)):
+    for index, data in enumerate(split(levels, blobs, limit, parts)):
         name = PART_NAME % index
         if write_bytes is None:
             with open(os.path.join(folder, name), "wb") as handle:
                 handle.write(data)
         else:
             write_bytes(name, data)
-        files.append({"file": name, "tiles": struct.unpack_from(HEAD, data, 0)[3], "bytes": len(data)})
-    return {"version": VERSION, "format": bc3.NAME, "levels": list(levels), "parts": files}
+        files.append({"file": name, "tiles": struct.unpack_from(HEAD, data, 0)[5], "bytes": len(data)})
+    return files
 
 
-def read(folder, spec):
-    if spec.get("version") != VERSION:
-        raise ValueError("far levels of version %s, not %d" % (spec.get("version"), VERSION))
-    blobs = {}
-    for index, part in enumerate(spec["parts"]):
-        with open(os.path.join(folder, part["file"]), "rb") as handle:
+def read(folder):
+    levels, blobs, parts, index = [], {}, 1, 0
+    while index < parts:
+        name = PART_NAME % index
+        with open(os.path.join(folder, name), "rb") as handle:
             data = handle.read()
-        magic, version, number, count = struct.unpack_from(HEAD, data, 0)
-        if magic != MAGIC or version != VERSION or number != index:
-            raise ValueError("%s is not far levels part %d of version %d" % (part["file"], index, VERSION))
+        magic, version, number, total, count_levels, count = struct.unpack_from(HEAD, data, 0)
+        if magic != MAGIC or version != VERSION or number != index or (index == 0) != (count_levels > 0):
+            raise ValueError("%s is not far levels part %d of version %d" % (name, index, VERSION))
+        parts = total if index == 0 else parts
+        at = struct.calcsize(HEAD)
+        for _n in range(count_levels):
+            texel, tile, passes, apron = struct.unpack_from(LEVEL, data, at)
+            levels.append(level(texel, tile, passes, apron))
+            at += struct.calcsize(LEVEL)
         for n in range(count):
-            lv, x, s, at_byte, length = struct.unpack_from(ENTRY, data, struct.calcsize(HEAD) + n * struct.calcsize(ENTRY))
+            lv, x, s, at_byte, length = struct.unpack_from(ENTRY, data, at + n * struct.calcsize(ENTRY))
             blobs[(lv, x, s)] = data[at_byte:at_byte + length]
-    return blobs
+        index += 1
+    return levels, blobs

@@ -114,8 +114,8 @@ class FarLevels(unittest.TestCase):
     def test_the_packed_tiles_read_back_through_the_format(self):
         blobs = self.build(self.window, Drawer())
         with tempfile.TemporaryDirectory() as folder:
-            spec = flf.write(folder, SMALL, blobs)
-            self.assertEqual(sorted(flf.read(folder, spec)), sorted(blobs))
+            flf.write(folder, SMALL, blobs)
+            self.assertEqual(sorted(flf.read(folder)[1]), sorted(blobs))
             for key, blob in blobs.items():
                 self.assertEqual(len(flf.passes_of(SMALL[key[0]], blob)), SMALL[key[0]]["passes"])
 

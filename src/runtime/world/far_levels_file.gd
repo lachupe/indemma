@@ -2,9 +2,10 @@ class_name FarLevelsFile
 extends RefCounted
 
 const MAGIC: String = "FARL"
-const VERSION: int = 1
-const FORMAT_NAME: String = "bc3-int"
-const HEAD: int = 16
+const VERSION: int = 2
+const PART_NAME: String = "far_levels.%d.bin"
+const HEAD: int = 24
+const LEVEL: int = 16
 const ENTRY: int = 24
 const BLOCK: int = 4
 const BLOCK_BYTES: int = 16
@@ -30,51 +31,51 @@ var _parts: Array[FileAccess] = []
 var _where: Dictionary[Vector3i, PackedInt64Array] = {}
 var _lock := Mutex.new()
 
-static func open(folder: String, spec: Dictionary) -> FarLevelsFile:
-	var why: String = ""
+static func exists(folder: String) -> bool:
+	return FileAccess.file_exists(folder.path_join(PART_NAME % 0))
+
+static func open(folder: String) -> FarLevelsFile:
 	var file := FarLevelsFile.new()
-	if TypedRead.int_of(spec, "version", -1) != VERSION or TypedRead.text(spec, "format") != FORMAT_NAME:
-		why = "version %s of %s, not %d of %s" % [spec.get("version"), spec.get("format"), VERSION, FORMAT_NAME]
-	else:
-		why = file._read_levels(TypedRead.arr(spec, "levels"))
-	if why.is_empty():
-		var parts: Array = TypedRead.arr(spec, "parts")
-		for index: int in range(parts.size()):
-			why = file._read_part(folder.path_join(TypedRead.text(TypedRead.dict_of(parts[index]), "file")), index)
-			if not why.is_empty():
-				break
+	var parts: int = 1
+	var why: String = ""
+	var index: int = 0
+	while why.is_empty() and index < parts:
+		var read: Array = file._read_part(folder.path_join(PART_NAME % index), index)
+		why = str(read[1])
+		if index == 0 and why.is_empty():
+			parts = int(read[0])
+		index += 1
+	if why.is_empty() and file._levels.is_empty():
+		why = "no levels"
 	if not why.is_empty():
 		push_warning("FarLevelsFile: %s holds no far levels: %s" % [folder, why])
 		return null
 	return file
 
-func _read_levels(rows: Array) -> String:
-	if rows.is_empty():
-		return "no levels"
-	for each: Variant in rows:
-		var row: Dictionary = TypedRead.dict_of(each)
-		var level := Level.new()
-		level.texel = TypedRead.num(row, "texel")
-		level.tile = TypedRead.int_of(row, "tile")
-		level.passes = TypedRead.int_of(row, "passes")
-		level.apron = TypedRead.int_of(row, "apron", -1)
-		if level.texel <= 0.0 or level.tile <= 0 or level.apron < 0 or level.side() % BLOCK != 0 or level.passes <= 0:
-			return "a level %s" % row
-		_levels.append(level)
-	return ""
-
-func _read_part(path: String, index: int) -> String:
+func _read_part(path: String, index: int) -> Array:
 	var handle: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if handle == null or handle.get_length() < HEAD:
-		return "%s cannot be read" % path.get_file()
+		return [0, "%s cannot be read" % path.get_file()]
 	var magic: String = handle.get_buffer(4).get_string_from_ascii()
 	var version: int = handle.get_32()
 	var number: int = handle.get_32()
+	var parts: int = handle.get_32()
+	var count_levels: int = handle.get_32()
 	var count: int = handle.get_32()
-	if magic != MAGIC or version != VERSION or number != index:
-		return "%s is not part %d of version %d" % [path.get_file(), index, VERSION]
-	if handle.get_length() < HEAD + count * ENTRY:
-		return "%s is cut short" % path.get_file()
+	if magic != MAGIC or version != VERSION or number != index or (index == 0) != (count_levels > 0):
+		return [0, "%s is not part %d of version %d" % [path.get_file(), index, VERSION]]
+	if handle.get_length() < HEAD + count_levels * LEVEL + count * ENTRY:
+		return [0, "%s is cut short" % path.get_file()]
+	var table: PackedByteArray = handle.get_buffer(count_levels * LEVEL)
+	for n: int in range(count_levels):
+		var shape := Level.new()
+		shape.texel = table.decode_float(n * LEVEL)
+		shape.tile = table.decode_u32(n * LEVEL + 4)
+		shape.passes = table.decode_u32(n * LEVEL + 8)
+		shape.apron = table.decode_u32(n * LEVEL + 12)
+		if shape.texel <= 0.0 or shape.tile <= 0 or shape.side() % BLOCK != 0 or shape.passes <= 0:
+			return [0, "%s level %d is %s %d %d %d" % [path.get_file(), n, shape.texel, shape.tile, shape.passes, shape.apron]]
+		_levels.append(shape)
 	var directory: PackedByteArray = handle.get_buffer(count * ENTRY)
 	for n: int in range(count):
 		var at: int = n * ENTRY
@@ -82,10 +83,10 @@ func _read_part(path: String, index: int) -> String:
 		var offset: int = directory.decode_u64(at + 12)
 		var length: int = directory.decode_u32(at + 20)
 		if level >= _levels.size() or offset + length > handle.get_length():
-			return "%s entry %d is out of bounds" % [path.get_file(), n]
+			return [0, "%s entry %d is out of bounds" % [path.get_file(), n]]
 		_where[Vector3i(level, directory.decode_s32(at + 4), directory.decode_s32(at + 8))] = PackedInt64Array([_parts.size(), offset, length])
 	_parts.append(handle)
-	return ""
+	return [parts, ""]
 
 func levels() -> Array[Level]:
 	return _levels

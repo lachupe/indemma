@@ -47,23 +47,23 @@ class FarLevelsFile(unittest.TestCase):
     def test_written_tiles_read_back_and_empty_tiles_are_absent(self):
         with tempfile.TemporaryDirectory() as folder:
             made = far_levels_sample.sample(folder)
-            spec = made["spec"]
-            blobs = flf.read(folder, spec)
+            levels, blobs = flf.read(folder)
+            self.assertEqual(levels, far_levels_sample.LEVELS)
             self.assertEqual(sorted(blobs), sorted(far_levels_sample.TILES))
             for row in made["tiles"]:
-                shape = spec["levels"][row["level"]]
+                shape = levels[row["level"]]
                 passes = flf.passes_of(shape, blobs[(row["level"], *row["tile"])])
                 self.assertEqual(len(passes), shape["passes"])
-            self.assertEqual(len(spec["parts"]), flf.PARTS)
+            self.assertEqual(len(made["parts"]), flf.PARTS)
 
     def test_every_part_stays_under_its_limit_and_the_split_keeps_every_tile(self):
         with tempfile.TemporaryDirectory() as folder:
             limit = 1400
-            spec = far_levels_sample.sample(folder, limit)["spec"]
-            sizes = [os.path.getsize(os.path.join(folder, part["file"])) for part in spec["parts"]]
+            parts = far_levels_sample.sample(folder, limit)["parts"]
+            sizes = [os.path.getsize(os.path.join(folder, part["file"])) for part in parts]
             self.assertTrue(all(size < limit for size in sizes), sizes)
-            self.assertGreater(sum(1 for part in spec["parts"] if part["tiles"]), 1)
-            self.assertEqual(sorted(flf.read(folder, spec)), sorted(far_levels_sample.TILES))
+            self.assertGreater(sum(1 for part in parts if part["tiles"]), 1)
+            self.assertEqual(sorted(flf.read(folder)[1]), sorted(far_levels_sample.TILES))
 
     def test_tiles_that_fit_no_part_are_refused(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -84,10 +84,13 @@ class FarLevelsFile(unittest.TestCase):
 
     def test_a_part_out_of_place_is_refused(self):
         with tempfile.TemporaryDirectory() as folder:
-            spec = far_levels_sample.sample(folder)["spec"]
-            spec["parts"] = list(reversed(spec["parts"]))
+            far_levels_sample.sample(folder, 1400)
+            first, second = (os.path.join(folder, flf.PART_NAME % n) for n in (0, 1))
+            os.rename(first, first + ".x")
+            os.rename(second, first)
+            os.rename(first + ".x", second)
             with self.assertRaises(ValueError):
-                flf.read(folder, spec)
+                flf.read(folder)
 
 
 if __name__ == "__main__":

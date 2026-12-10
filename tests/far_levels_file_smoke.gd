@@ -14,15 +14,14 @@ func run() -> void:
 		end_test(1)
 		return
 	var made: Dictionary = expected
-	var spec: Dictionary = made["spec"]
-	var file: FarLevelsFile = FarLevelsFile.open(folder, spec)
+	var file: FarLevelsFile = FarLevelsFile.open(folder)
 	check(file != null, "the sample opens")
 	if file == null:
 		end_test(1)
 		return
-	check_levels(file, spec["levels"] as Array)
+	check_levels(file, made["levels"] as Array)
 	check_tiles(file, made)
-	check_refusals(folder, spec)
+	check_refusals(folder)
 	print("Far levels file smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -67,13 +66,18 @@ func check_tiles(file: FarLevelsFile, made: Dictionary) -> void:
 		var at := Vector2i(int(absent[1]), int(absent[2]))
 		check(not file.has(level, at) and file.tile(level, at).is_empty(), "tile %s of level %d is absent" % [at, level])
 
-func check_refusals(folder: String, spec: Dictionary) -> void:
-	var newer: Dictionary = spec.duplicate(true)
-	newer["version"] = FarLevelsFile.VERSION + 1
-	check(FarLevelsFile.open(folder, newer) == null, "a spec of another version is refused")
-	var shuffled: Dictionary = spec.duplicate(true)
-	(shuffled["parts"] as Array).reverse()
-	check(FarLevelsFile.open(folder, shuffled) == null, "parts out of their places are refused")
+func check_refusals(folder: String) -> void:
+	var first: String = folder.path_join(FarLevelsFile.PART_NAME % 0)
+	var second: String = folder.path_join(FarLevelsFile.PART_NAME % 1)
+	DirAccess.rename_absolute(first, first + ".x")
+	DirAccess.rename_absolute(second, first)
+	DirAccess.rename_absolute(first + ".x", second)
+	check(FarLevelsFile.open(folder) == null, "parts out of their places are refused")
+	DirAccess.rename_absolute(first, first + ".x")
+	DirAccess.rename_absolute(second, first)
+	DirAccess.rename_absolute(first + ".x", second)
+	DirAccess.remove_absolute(first)
+	check(FarLevelsFile.open(folder) == null and not FarLevelsFile.exists(folder), "a folder without part 0 holds no far levels")
 
 static func _sha(bytes: PackedByteArray) -> String:
 	var context := HashingContext.new()
