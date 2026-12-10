@@ -96,6 +96,7 @@ the keys still play while it is open.
 | Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
 | Ctrl+Tab | Next ally |
 | Keypad 0 | `flee`, also while typing or with a menu open |
+| F | `flee` |
 | Keypad 5 / Shift + keypad direction | `escape` / `escape` that way |
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
 | 1–4 and F1–F4, F5–F12 | The twelve cells: skills' six, then spells' six |
@@ -162,7 +163,7 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   with `#include NAME` (`config/include/NAME.txt`, or a shipped one: `keys-classic`, `keys-f3-target`); the lines after
   an `#include` win over the file it names. A line the game writes for you keeps your comments and order. `#include`
   alone lists the files in effect, lowest first.
-- Prompted bindings open a small field over the command line: **G** group tell, **Alt+T** tell, **Alt+R** reply,
+- Prompted bindings open a small field over the command line: **G** group tell, **Alt+T** tell, **R** reply,
   **Alt+N** narrate, **Alt+G** set the target, **Alt+O** set the door, **Alt+P** wimpy.
 - `socials on|quiet|off` and `collect on|off|developer|careful|status` are the client's own.
 
