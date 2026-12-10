@@ -78,10 +78,10 @@ class Results(unittest.TestCase):
 
     def test_compare_splits_new_and_shared_reds(self):
         sha = "a" * 40
-        known, new, shared, _how, _changed = gate_results.compare(sha, "x_smoke 1 1s\n")
+        known, new, shared, _changed = gate_results.compare(sha, "x_smoke 1 1s\n")
         self.assertEqual((known, new, shared), (False, ["x_smoke"], []))
         gate_results.put_main(sha, "x_smoke 1 1s\ny_smoke 0 1s\nz_smoke 1 1s\n")
-        known, new, shared, _how, _changed = gate_results.compare(sha, "x_smoke 1 1s\ny_smoke 1 1s\nz_smoke 0 1s\n")
+        known, new, shared, _changed = gate_results.compare(sha, "x_smoke 1 1s\ny_smoke 1 1s\nz_smoke 0 1s\n")
         self.assertEqual((known, new, shared), (True, ["y_smoke"], ["x_smoke"]))
         stored = json.loads(gate_results.main_file(sha).read_text())
         self.assertEqual((stored["sha"], stored["reds"], stored["tests"]), (sha, ["x_smoke", "z_smoke"], 3))

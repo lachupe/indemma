@@ -8,11 +8,6 @@
 #     waits first in the queue with NO worktree, checks the disk floor (DISK_FLOOR_GB), then makes <main>-NAME-landing on
 #     land1/NAME at SHA, lands from it and removes it. A caller never makes a landing worktree to wait in.
 #
-# THE TWO MODES (AGT.2): `--gate` runs tools/quick_gate.sh on the merge result (seconds when the merge brought nothing
-# new: the result cache) and lands only when it passes; `--no-tests` lands what was gated before and READS THE GATE RECORD
-# for the branch tip (`<git common dir>/gate-results/<sha>.json`, which quick_gate.sh wrote): no record, a failed one
-# (status other than 0) or one made on a dirty tree refuses the landing (exit 5) and names what is wanted; a diff that is
-# only text (*.md, docs/, symlinks) needs none. Both modes wait in the landing queue and need a ready worktree.
 # THE BAKE: after the merge, bake/needs.py decides. A fresh data/world lands with the gate alone (minutes); one that needs a bake
 # needs `--bake`, which runs the release bake and one commit of its outputs before the gate (else exit 5). The props layer is baked
 # before the bake's decision when stale (it is an input of the Godot steps).
@@ -512,16 +507,18 @@ pick() {
   [[ -z "$suggested" ]] || note "suggested, not run (map tier; name them with --tests= to run them): $suggested"
 }
 quick_gate() {
-  local since code said
+  local since code said name
+  local -a extra=() names=()
+  IFS=, read -ra names <<< "$tests"
+  for name in "${names[@]}"; do extra+=("--add-test=$name"); done
   since="$(date +%s)"
-  tools/quick_gate.sh "--base=$1" ${tests//,/ } 9>&-
-  code=$?
-  (( code == 1 )) || return "$code"
-  said="$(python3 tools/gate_results.py accept --head=HEAD "--since=$since")"
+  GATE_MAIN_REF="$1" tools/quick_gate.sh "--base=$1" "${extra[@]}" 9>&- || return "$?"
+  said="$(python3 tools/gate_results.py accept --head=HEAD "--since=$since" "--phase=${GATE_PHASE:-}")"
   code=$?
   while IFS= read -r line; do [[ -z "$line" ]] || note "$line"; done <<< "$said"
   return "$code"
 }
+
 run_tests() {
   if (( full )); then tests/run_all.sh --tier=all --no-cache 9>&-
   elif (( gate )); then quick_gate "$1"
