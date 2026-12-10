@@ -307,9 +307,9 @@ push); `--no-found` and `--no-push` leave steps out.
 4. The edge table reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step
    (`bake/edges/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
    side onto land, a shore onto the sea) is listed under every answer (`land_if`). Stage 1 reads that table; between the stages
-   `bake/transform_edge_land.py` (release step 6) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
-   stage 1 (the planes stage's end puts both, `bake/land_cells_step.py` and `bake/side_banks.py`, once a stage; `tools/preview_bake.sh`,
-   which runs no planes stage, runs `bake.side_banks` as its own step), the rock face by Godot (`bake/steps/edge_land.gd`);
+   `bake/edge_land/transform_edge_land.py` (release step 6) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
+   stage 1 (the planes stage's end puts both, `bake/edge_land/land_cells_step.py` and `bake/edge_land/side_banks.py`, once a stage; `tools/preview_bake.sh`,
+   which runs no planes stage, runs `bake.edge_land.side_banks` as its own step), the rock face by Godot (`bake/steps/edge_land.gd`);
    it writes `edges_land.json.gz`, which the ways, stage 2 and the shipped table read. Before, the step read the last release's land.
    Stage 2's coarse bodies and side plan see the banks and shores stage 1's do not: its surface resume misses where they differ.
 4. The bake in two stages for the ledges (fix10 round 4): stage 1 bakes the land before any notch (into the scratch folder);
@@ -449,7 +449,7 @@ bake's answer as a first guess. A result read back under an exact key of all its
 and file it reads, the knobs) is no warm start: it is the result the step would compute, so a bake of unchanged inputs replays in
 seconds (PERF.79) and an edit re-runs only what its key holds. The kept results: the store's pieces (`bake/shared/store.py`), the story cache
 (`bake/shared/story_cache.py`), the call cache (`bake/shared/call_cache.py`), the stamp, the surface before the notch and the constraints beside the
-piece store (`paths.bake_keep()`), the land's answers of the edges (`bake/transform_edge_land.py`). A key that leaves out a true
+piece store (`paths.bake_keep()`), the land's answers of the edges (`bake/edge_land/transform_edge_land.py`). A key that leaves out a true
 input is a bug of that key, never a reason to start a step from the last bake. A kept state's key holds its code with the C and C++
 kernels (`manifest.code_and_kernels()`) and the handed values, and beside it the data files its making and the process before it read
 (the process's recording runs for the whole bake; forked workers spool theirs to it) (`reads.data_fingerprint()`, checked with `reads.unchanged()` before a read back), as the height windows' pieces do.

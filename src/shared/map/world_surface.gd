@@ -692,7 +692,7 @@ func load_side_banks(folder: String) -> bool:
 	side_banks = null
 	var banks_path: String = WorldPack.twin_of(folder.path_join(LandRead.SIDE_BANKS))
 	if not WorldPack.exists(banks_path):
-		error = "%s: no side banks (no %s; bake/side_banks.py, FEAT.586)" % [folder, banks_path.get_file()]
+		error = "%s: no side banks (no %s; bake/edge_land/side_banks.py, FEAT.586)" % [folder, banks_path.get_file()]
 		return false
 	side_banks = WorldRows.open(banks_path)
 	return side_banks != null

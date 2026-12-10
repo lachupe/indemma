@@ -791,7 +791,7 @@ def contract(pf, world, keep=None, say=print, map_path=None):
     corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint/paint_stage.py, BAKE.3 step 2b): no
     plate goes back to the bake's middle for a paint made before. `world`: a WorldFolder (the stage's, held) or its path."""
     import numpy as np
-    from bake import land_cells_step, side_banks
+    from bake.edge_land import land_cells_step, side_banks
     from bake.shared import tile_keep
     FINE = pf.FINE
     world = as_folder(world)

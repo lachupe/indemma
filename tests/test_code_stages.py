@@ -129,7 +129,6 @@ class RealGraph(unittest.TestCase):
         "recipe.py": "a command-line tool",
         "land_fixture.py": "a made-up land folder for the tests and the smokes (BakedFixture.land), written by the steps it calls",
         "needles.py": "the word needle's one owner (FEAT.517 tiles): read by bake/tools/ground_census.py and the rule tests, shapes no byte",
-        "transform_edge_land.py": "the edges on the land (FEAT.517), between the land stages: keyed by file in manifest.GODOT_CODE['edge_land']",
         "bake_store_driver.py": "the bake's ingest and change log in the store, and the two-bake compare: shapes no byte",
     }
 

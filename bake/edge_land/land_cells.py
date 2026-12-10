@@ -144,7 +144,7 @@ class CellFile(CellBits):
         world = as_folder(folder)
         spec = world.meta.get("land_cells")
         if not spec:
-            raise NoLand("%s: world.json names no land_cells (bake/land_cells_step.py writes it)" % getattr(world, "folder", folder))
+            raise NoLand("%s: world.json names no land_cells (bake/edge_land/land_cells_step.py writes it)" % getattr(world, "folder", folder))
         box = world.meta["box"]
         super().__init__(box["west"], box["north"], read_raster(world, spec))
 

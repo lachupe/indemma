@@ -1,7 +1,7 @@
 """The edges on the land (FEAT.517, FEAT.586): the edge table with each record that asked the land (the edge step's `land_if`,
 bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, written for the steps after stage 1.
 
-    python3 -m bake.transform_edge_land --map=M --land=DIR --stage=S --out=FILE [--store=P]
+    python3 -m bake.edge_land.transform_edge_land --map=M --land=DIR --stage=S --out=FILE [--store=P]
 
 A river's bank, the land and the sea at a cell are read from the store's `side_bank` and `land_cells` pieces of stage S
 (bake/edge_land/answers.py) every run (the land folder gives the box and Godot's land); a rock face is the layout's on that land, asked of Godot (bake/steps/edge_land.gd) only when the face questions or the land moved
@@ -16,13 +16,13 @@ import os
 import subprocess
 import sys
 
-from bake import land_cells_step, side_banks
+from bake.edge_land import land_cells_step, side_banks
 from bake.edges import edge_pieces
 from bake.shared.common import PROJECT
 from bake.edge_land import answers as land_answers
 from bake.edges import land_ask
-from bake.land_cells import NoLand
-from bake.side_banks import NoBanks
+from bake.edge_land.land_cells import NoLand
+from bake.edge_land.side_banks import NoBanks
 from bake.shared.world_io import as_folder
 
 NAME = "edge_land"

@@ -6,7 +6,7 @@ tiers with no tile pieces, bake/shared/tile_keep.py stage_name()), only rooms wi
 folder's side_banks.json {"schema", "banks": {room id: [w, n, e, s]}} and its row file (bake/shared/game_rows.py), which the game reads, are
 exported from the stage's pieces by the planes stage.
 
-    python3 -m bake.side_banks --map=M --land=DIR --stage=S [--store=P]         (the pieces only: no file is written)
+    python3 -m bake.edge_land.side_banks --map=M --land=DIR --stage=S [--store=P]         (the pieces only: no file is written)
     run(folder, map_path, stage, store=None, export=True) -> rooms with a bank
 """
 from __future__ import annotations
@@ -126,7 +126,7 @@ def rows_of(stage, pieces):
 def read_rows(stage, pieces):
     """rows_of() of a stage that holds some, else NoBanks."""
     if stage not in pieces:
-        raise NoBanks("no %s pieces of stage %s (bake/side_banks.py puts them)" % (KIND, stage))
+        raise NoBanks("no %s pieces of stage %s (bake/edge_land/side_banks.py puts them)" % (KIND, stage))
     return rows_of(stage, pieces)
 
 

@@ -1682,9 +1682,9 @@
    "sees": "what a side or way becomes once the land is known: the edge step reads no land, so for each record whose rules asked the land (a river's bank at the side, land beside a water room's free side, the sea at a shore, a raised face) it lists the questions, every set of answers under which the record or its side row is another (`if`: the answers, the record, the row) and every set under which it stays the table's (`base`); after stage 1 the land's own answers pick one, and a set nobody listed stops the bake",
    "stage": "4 edges",
    "owner": "bake/edges/land_if.py:entry",
-   "record": "the edge step's table `land_if` ({edge key: {questions, if [{answers, record, row}], base [answers]}}; pieces of kind edge_land, bake/edges/edge_pieces.py); answered and dropped by bake/transform_edge_land.py before data/world/edges.json.gz ships",
+   "record": "the edge step's table `land_if` ({edge key: {questions, if [{answers, record, row}], base [answers]}}; pieces of kind edge_land, bake/edges/edge_pieces.py); answered and dropped by bake/edge_land/transform_edge_land.py before data/world/edges.json.gz ships",
    "readers": [
-    "bake/transform_edge_land.py",
+    "bake/edge_land/transform_edge_land.py",
     "bake/edges/edge_pieces.py"
    ],
    "mirrors": [
@@ -1699,7 +1699,7 @@
     "tests/test_edges_land_if.py",
     "tests/test_transform_edge_land.py"
    ],
-   "drawn_check": "bake/transform_edge_land.py pick(): the step stops (UnlistedAnswer) where the land's answers to a record's questions are neither an alternative's nor listed in `base`, and (NoAlternative) where the record they pick has another key",
+   "drawn_check": "bake/edge_land/transform_edge_land.py pick(): the step stops (UnlistedAnswer) where the land's answers to a record's questions are neither an alternative's nor listed in `base`, and (NoAlternative) where the record they pick has another key",
    "ticket": "the edges port, the land_if slice (land_if and LandAsk in Python: bake/edges/land_if.py, bake/edges/land_ask.py; the Python edge step is the writer)",
    "state": "open"
   },
@@ -1707,11 +1707,11 @@
    "id": "land.cell",
    "sees": "what a cell of the world is, as the land decided it: sea (the mean blue of its classes.bin texels at or over the sea's cut, land_codecs.READ_SEA; a lake is sea here, the sea mask of bake/land/sea.py is the sea apart from lakes, and tools/side_kinds.py:422, bake/planes/planes_faces.py sea_at and bake/frame_land.py:1002/1104 reduce that mask to a cell in other ways: FIX.1059) and land (the drawn land at its middle over 0.5); a cell outside the box is neither",
    "stage": "5 land",
-   "owner": "bake/land_cells.py:LandCells",
-   "record": "data/world/land_cells.bin (world.json `land_cells`: one byte a cell, bit 0 sea, bit 1 land, rows north to south over the box), exported by bake/land_cells_step.py from its pieces (kind land_cells, keyed <stage>:tx,ty) at the planes stage's end; the edge step reads the pieces",
+   "owner": "bake/edge_land/land_cells.py:LandCells",
+   "record": "data/world/land_cells.bin (world.json `land_cells`: one byte a cell, bit 0 sea, bit 1 land, rows north to south over the box), exported by bake/edge_land/land_cells_step.py from its pieces (kind land_cells, keyed <stage>:tx,ty) at the planes stage's end; the edge step reads the pieces",
    "readers": [
     "bake/edge_land/answers.py",
-    "bake/transform_edge_land.py",
+    "bake/edge_land/transform_edge_land.py",
     "tools/lib/baked_fixture.gd",
     "src/shared/map/land_cell_facts.gd",
     "src/shared/map/land_read.gd",
@@ -1746,7 +1746,7 @@
     "tests/land_cells_smoke.gd",
     "tests/bake_folder_smoke.gd"
    ],
-   "drawn_check": "tests/bake_folder_smoke.gd (a small bake with land_cells.bin loaded by WorldSurface.load_file and read through LandRead; a world without the file is refused) and tests/land_cells_smoke.gd (a land folder written by bake/land_cells_step.py read back by LandRead)",
+   "drawn_check": "tests/bake_folder_smoke.gd (a small bake with land_cells.bin loaded by WorldSurface.load_file and read through LandRead; a world without the file is refused) and tests/land_cells_smoke.gd (a land folder written by bake/edge_land/land_cells_step.py read back by LandRead)",
    "ticket": "FEAT.586 slice 2b: the facts as pieces, exported to the game, every cell-level reader reading them",
    "state": "settled"
   },
@@ -1754,11 +1754,11 @@
    "id": "land.side_bank",
    "sees": "whether a side of a room opens on a river's bank and which (cut or bar): the room's own row of the land's borders.banks, else the back row of the first room beside that side",
    "stage": "5 land",
-   "owner": "bake/side_banks.py:table",
-   "record": "data/world/side_banks.json and its row file side_banks.var ({room: [w, n, e, s]}), from the side_bank pieces (keyed <stage>:room) the step side_bank (bake/side_banks.py) puts from the layout_room pieces' beside and the land's borders.banks; the planes stage exports the files from them, the edge step reads the pieces",
+   "owner": "bake/edge_land/side_banks.py:table",
+   "record": "data/world/side_banks.json and its row file side_banks.var ({room: [w, n, e, s]}), from the side_bank pieces (keyed <stage>:room) the step side_bank (bake/edge_land/side_banks.py) puts from the layout_room pieces' beside and the land's borders.banks; the planes stage exports the files from them, the edge step reads the pieces",
    "readers": [
     "bake/edge_land/answers.py",
-    "bake/transform_edge_land.py",
+    "bake/edge_land/transform_edge_land.py",
     "bake/room_rules/side_records/boundary.py",
     "bake/edges/land_ask.py",
     "tools/lib/baked_fixture.gd",

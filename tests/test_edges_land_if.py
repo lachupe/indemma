@@ -7,7 +7,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import transform_edge_land
+from bake.edge_land import transform_edge_land
 from bake.edges import step as edges  # noqa: E402
 from bake.edges import land_ask, land_if, records as records_mod, way_sides  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402

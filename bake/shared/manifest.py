@@ -61,8 +61,8 @@ GODOT_CODE = {
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"),
-    "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edges/edge_pieces.py", "bake/shared/store.py", "bake/shared/dirty.py",
-                  "bake/edge_land/answers.py", "bake/land_cells.py", "bake/land_cells_step.py", "bake/side_banks.py", "bake/shape_checks.py", "bake/shared/land_codecs.py", "bake/shared/world_io.py",
+    "edge_land": ("bake/steps/edge_land.gd", "bake/edge_land/transform_edge_land.py", "bake/edges/edge_pieces.py", "bake/shared/store.py", "bake/shared/dirty.py",
+                  "bake/edge_land/answers.py", "bake/edge_land/land_cells.py", "bake/edge_land/land_cells_step.py", "bake/edge_land/side_banks.py", "bake/shape_checks.py", "bake/shared/land_codecs.py", "bake/shared/world_io.py",
                   "bake/shared/fineio.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
@@ -107,7 +107,7 @@ STEP_CODE = {
         "data/props/wall_kits.json", "data/door_models.json", "data/door_reads.json", "data/doorway_openings.json", "data/props/ways.json",
         "data/props/rules.json", "data/props/imported_pieces.json", "data/vocab/room_words.json", "data/world/rule_settings.json", "data/folk_sizes.json",
         "data/model_doors.json")),
-    "edge_land": StepCode(("bake.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
+    "edge_land": StepCode(("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",)),
     "layout_rooms": StepCode(("bake.layout_rooms.transform_layout_rooms",), CODE_STOP["rooms"], godot=GODOT_CODE["layout_rooms"]),
     "layout": StepCode(CODE["layout"], CODE_STOP["layout"], godot=("tools/found.gd", "bake/steps/found_tool.gd")),
     "rooms": StepCode(CODE["rooms"], CODE_STOP["rooms"], data=(
@@ -115,8 +115,8 @@ STEP_CODE = {
         "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
     "paint": StepCode(("bake.paint.paint_stage",)),
-    "land_cells": StepCode(("bake.land_cells_step",)),
-    "side_bank": StepCode(("bake.side_banks",)),
+    "land_cells": StepCode(("bake.edge_land.land_cells_step",)),
+    "side_bank": StepCode(("bake.edge_land.side_banks",)),
     "cover_field": StepCode(("bake.surface.cover_field",)),
     "far_levels": StepCode(("bake.far.far_levels",), STOP + ("bake.far.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
     "far_packed": StepCode(("bake.far.far_packed",)),

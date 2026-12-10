@@ -218,7 +218,7 @@ class OneWriter(unittest.TestCase):
 
     ALLOWED = {("tools/mob_sides.py", 'mob.setdefault("sources"'), ("tools/mob_sides.py", 'data.setdefault("sources"'),
                ("tools/place_envelopes.py", "envelope['sides']"), ("tools/relief_read.py", 'inputs["hand"]["sides"]'),
-               ("tools/massifs.py", 'rep["sides"]'), ("bake/planes/planes_region.py", 'timing["sides"]'), ("bake/transform_edge_land.py", 'out["sides"]')}
+               ("tools/massifs.py", 'rep["sides"]'), ("bake/planes/planes_region.py", 'timing["sides"]'), ("bake/edge_land/transform_edge_land.py", 'out["sides"]')}
 
     def test_no_other_writer_in_tools(self):
         """A ratchet: no tools/ file assigns a `["sides"]` outside side_record.py (plain reads are fine). The allowed lines write

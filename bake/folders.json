@@ -577,12 +577,15 @@
    "modules": [
     "bake.edge_land",
     "bake.edge_land.answers",
-    "bake.land_cells",
-    "bake.land_cells_step",
-    "bake.side_banks",
-    "bake.transform_edge_land"
+    "bake.edge_land.land_cells",
+    "bake.edge_land.land_cells_step",
+    "bake.edge_land.side_banks",
+    "bake.edge_land.transform_edge_land"
    ],
-   "imports": {}
+   "imports": {
+    "bake.edges.edge_pieces": "the edges step's interface: the edge table's pieces the land's faces are answered from",
+    "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers"
+   }
   },
   "layout": {
    "modules": [
