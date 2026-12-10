@@ -200,7 +200,7 @@ class LandBase(unittest.TestCase):
 
     FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
-             "tools/facts.py", "bake/__init__.py", "bake/paths.py")
+             "tools/facts.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/paths.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -664,6 +664,17 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertIn("stub release --run --no-found", done.stdout + done.stderr)
         self.assertIn("world says 4", done.stdout + done.stderr)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_kept_bake_is_passed_on_to_the_release(self):
+        kept, record = Path(self.tmp.name, "kept"), Path(self.tmp.name, "bake-kept")
+        done, moved = self.land_with(4, "--bake", f"--bake-resume={kept}", "--bake-from=6e", f"--bake-record={record}")
+        self.assertIn(f"stub release --run --no-found --resume={kept} --from=6e --kept-record={record}", done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_bake_resume_goes_with_bake(self):
+        done, moved = self.land_with(4, "--bake-resume=" + str(Path(self.tmp.name, "kept")))
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
         self.assertFalse(moved)
 
     def test_a_verified_world_the_store_does_not_record_yet_is_refused(self):

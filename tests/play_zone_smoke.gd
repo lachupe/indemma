@@ -24,7 +24,7 @@ func run() -> void:
 	LayoutOrder.add_room(map, "201", Vector3i(-1, 0, 0), "CAVERN", {"east": "200"})
 	LayoutOrder.add_room(map, "202", Vector3i(1, 0, 0), "CAVERN", {"west": "200"})
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	LayoutLand.set_land(map.layout, func(_x: int, _y: int) -> float: return 3.0)
+	BakedFixture.land(map.layout, func(_x: int, _y: int) -> float: return 3.0)
 	var strip: Array = [[-2.5, 0.4], [2.5, 0.4], [2.5, -0.4], [-2.5, -0.4]]
 	var folder: String = ProjectSettings.globalize_path(test_path("play_zone_smoke"))
 	DirAccess.make_dir_recursive_absolute(folder)

@@ -103,8 +103,11 @@ preflight tier that passed on the same tree (its line says how many); a module o
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
 from main: the listed branches' new commits (the fixes) are merged on top, `land.sh` merges `origin/main` if it moved, `bake/needs.py`
-decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release, which replays from the piece
-store what did not move), then the gate and the landing. When the failed run stopped before its landing step (`<storage>/packages/NAME/failed-phase`),
+decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release), then the gate and the landing.
+A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`release.sh --kept-record`), and the resume's bake continues
+it at its failed step (`land.sh --bake-resume`), not from the top; `--resume NAME --bake-from=TAG` starts it at an earlier step. When
+the fix changed the code of a step before the failed one, or an input, the bake refuses and names the step to start from (land.log):
+resume again with `--bake-from=` that step. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). When the failed run stopped before its landing step (`<storage>/packages/NAME/failed-phase`),
 specs, found and props are checked over the whole package again. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
 branch's new commits and changes nothing. A plain run (no `--resume`) starts again from `origin/main`, as before; use it to drop a package.
 A release that verified but whose store push failed (a GitHub timeout; FIX.671) is published before the resume's sync:

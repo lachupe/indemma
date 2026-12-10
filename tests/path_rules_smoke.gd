@@ -91,10 +91,6 @@ func sea_surface() -> WorldSurfaceScript:
 	surface.north = 20
 	surface.width = surface.east - surface.west + 1
 	surface.height = surface.north - surface.south + 1
-	surface.classes = Image.create(surface.width, surface.height, false, Image.FORMAT_RGBA8)
-	surface.classes.fill(Color(0, 0, 0, 0))
-	surface.classes.set_pixel(261 - surface.west, surface.north - 0, Color(0, 0, 1, 0))
-	surface.classes.set_pixel(101 - surface.west, surface.north - 0, Color(0, 0, 0.78, 0))
 	return surface
 
 func cells(list: Array[Vector2i]) -> String:
@@ -109,7 +105,9 @@ func run() -> void:
 	overlay.data["rooms"]["400"] = {"path_course": {"east": [[401, 0], [401, 1], [402, 1]]}}
 	overlay.data["rooms"]["420"] = {"path_course": {"east": [[421, 0], [421, 1], [422, 1]]}}
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0)
+	var drawn: Callable = func(x: int, y: int) -> float: return 20.0 if x == 322 and y == 0 else 0.0
+	var sea: Array[Vector2i] = [Vector2i(261, 0)]
+	BakedFixture.land(layout, drawn, sea)
 	var surface: WorldSurfaceScript = sea_surface()
 	var found: Dictionary[String, PathRecord] = PathRules.find_all(layout, map, overlay, surface)
 	check(layout.paths == found, "find_all() sets the layout's paths")

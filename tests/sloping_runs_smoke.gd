@@ -129,7 +129,7 @@ func check_shell_level() -> void:
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 1), "HILLS", {"east": "2"}, {}, "A Slope")
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 1), "HILLS", {"west": "1"}, {}, "A Cave")
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, level_land)
+	BakedFixture.land(layout, level_land)
 	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	LayoutLand.apply_elevation(layout, {"heights": {"2": 1.0}})
 	var east: int = 1 + Grid.SIDES.find("east")

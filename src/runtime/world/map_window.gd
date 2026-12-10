@@ -142,11 +142,10 @@ var chimney_shaft: WindowHook = preload("res://src/runtime/world/chimney_shaft.g
 
 var map_filler: WindowHook = preload("res://src/runtime/world/map_filler.gd").new()
 
-const STREAMS_FIRST: int = -1
 var ladder_tail := RoomLadder.Tail.new()
 
 func _init() -> void:
-	process_priority = STREAMS_FIRST
+	FrameMarks.place(self, FrameMarks.STREAMS)
 	ladder_tail.ladder = ladder
 	add_child(ladder_tail)
 	link_subsystems()

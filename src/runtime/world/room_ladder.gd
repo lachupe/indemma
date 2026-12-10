@@ -18,12 +18,11 @@ class Piecework:
 
 class Tail:
 	extends Node
-	const STREAMS_LAST: int = 1 << 20
 	var ladder: RoomLadder
 
 	func _init() -> void:
 		name = "LadderTail"
-		process_priority = STREAMS_LAST
+		FrameMarks.place(self, FrameMarks.STREAMS_LAST)
 
 	func _process(_delta: float) -> void:
 		var window: MapWindow = ladder.window

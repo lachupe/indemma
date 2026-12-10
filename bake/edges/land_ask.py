@@ -62,8 +62,8 @@ class Asked:
     def has_elevation(self, w):
         return w.layout.has_elevation
 
-    def bank(self, w, rid, side, neighbours):
-        return str(self.ask("%s|%s|%d|%s" % (BANK, rid, side, ",".join(str(n) for n in neighbours)), ""))
+    def bank(self, w, rid, side):
+        return str(self.ask("%s|%s|%d" % (BANK, rid, side), ""))
 
     def land_at(self, w, rid, side, cell):
         return bool(self.ask("%s|%s|%d|%d,%d" % (LAND, rid, side, cell[0], cell[1]), False))

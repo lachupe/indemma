@@ -88,7 +88,7 @@ class Drawn(unittest.TestCase):
         self.assertIn("Caves", inside[: inside.index("</details></div></details>") + 1])
         self.assertNotIn("Caves", text[: text.index("Finish the unfinished topics")])
 
-    def test_the_glass_holds_what_lands_now_the_queue_and_the_checked_branches_nobody_took(self):
+    def test_the_landing_section_holds_what_runs_what_waits_and_what_landed(self):
         sha = "a" * 40
         events = [{"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "handover", "branch": "fix/a", "sha": sha, "result": "ok", "name": "Caves", "session": "s1"},
                   {"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "handover", "branch": "fix/b", "sha": sha, "result": "ok"},
@@ -98,13 +98,13 @@ class Drawn(unittest.TestCase):
                      "memory_total_gb": 30, "disk_free_gb": 90, "disk_total_gb": 900, "load": 3.0, "cores": 12,
                      "sessions": [{"id": "s1", "name": "Caves", "status": "busy"}],
                      "godots": [{"kind": "screenshots", "folder": "mume3d-caves", "what": "capture.gd", "minutes": 4, "gb": 6.8}],
-                     "slots": {"limit": 2, "waiting": 3, "longest_wait": 11, "holders": [{"minutes": 12, "gb": 12.0, "what": "godot_slot.sh run_all.sh"}]}, "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate"}]}]
+                     "slots": {"limit": 2, "waiting": 3, "longest_wait": 11, "holders": [{"minutes": 12, "gb": 12.0, "what": "godot_slot.sh run_all.sh"}]}, "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate", "session": "s1"}]}]
         full = {**board(), "events": events, "branches": branches, "machines": machines}
-        found = status_board.glass(full)
-        self.assertEqual(([n["line"] for n in found["now"]], [q["line"] for q in found["queued"]], [b["name"] for b in found["waiting"]]),
-                         (["p: baking"], ["q fix/c"], ["fix/a"]))
+        found = status_board.queue(full, NOW)
+        self.assertEqual(([i["what"] for i in found["in progress"]], [i["what"] for i in found["waiting"]]),
+                         (["gate-a: quick_gate"], ["handed over fix/a @ aaaaaaaaaa", "queued package q fix/c"]))
         text = status_page.page(full, NOW)
-        for expected in ("landing now: p: baking", "queued: q fix/c", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
+        for expected in ("tests · Caves", "queued package q fix/c", "landing · Caves", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
                          "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a",
                          "3 wait for a slot, the longest 11 min, while 1 of 2 are free", "<b>holds a slot</b> 12 min, 12.0 GB", "last: handover  fix/a"):
             self.assertIn(expected, text)

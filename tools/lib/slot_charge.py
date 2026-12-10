@@ -15,8 +15,8 @@ passed is kept: a run that stopped early took less than the command needs. godot
 run); seed is the same writer over runs.log's history.
 
 ADMIT is the memory rule of a start beside running holders. Each holder of slot N wrote DIR/charge.N (`pid starttime GB`); a
-holder whose process is gone or another, or a slot taken by an older copy of godot_slot.sh, counts DEFAULT_GB with nothing grown
-yet. The charges together with OWN_GB stay within BUDGET_GB, and OWN_GB fits in what is really left: MemAvailable now (which
+charge without a live owner is removed. A locked slot without a live charge counts DEFAULT_GB with nothing grown yet.
+The charges together with OWN_GB stay within BUDGET_GB, and OWN_GB fits in what is really left: MemAvailable now (which
 holds every other program's use) less RESERVE_GB for the player, less the growth the holders still owe (each one's charge less
 the resident set of the largest process of its command now).
 """
@@ -29,6 +29,7 @@ import os
 import re
 import sys
 import tempfile
+from pathlib import Path
 
 KEPT = 5
 MARGIN = 1.15
@@ -94,7 +95,8 @@ def admit(holders: list[tuple[float, float]], own_gb: float, budget_gb: float, r
 def start_time(pid: int) -> str:
     try:
         with open(f"/proc/{pid}/stat", encoding="ascii", errors="replace") as handle:
-            return handle.read().rsplit(") ", 1)[1].split()[19]
+            fields = handle.read().rsplit(") ", 1)[1].split()
+        return "" if fields[0] in ("Z", "X") else fields[19]
     except (OSError, IndexError):
         return ""
 
@@ -120,15 +122,32 @@ def largest_rss_gb(root: int) -> float:
     return largest / 1024 ** 3
 
 
-def holder(folder: str, slot: str, default_gb: float) -> tuple[float, float]:
+def read_charge(path: Path) -> tuple[int, float] | None:
     try:
-        with open(os.path.join(folder, f"charge.{slot}"), encoding="ascii") as handle:
-            pid, started, gb = handle.read().split()
-        if start_time(int(pid)) == started:
-            return float(gb), largest_rss_gb(int(pid))
-    except (OSError, ValueError):
+        pid_text, started, gb = path.read_text(encoding="ascii").split()
+        pid, amount = int(pid_text), float(gb)
+    except OSError:
+        return None
+    except ValueError:
         pass
-    return default_gb, 0.0
+    else:
+        if start_time(pid) == started:
+            return pid, amount
+    path.unlink(missing_ok=True)
+    return None
+
+
+def holders(folder: str, slots: list[str], default_gb: float) -> list[tuple[float, float]]:
+    charges = {path.name: read_charge(path) for path in Path(folder).glob("charge.*")}
+    live = []
+    for slot in slots:
+        charge = charges.get(f"charge.{slot}")
+        if charge is None:
+            live.append((default_gb, 0.0))
+        else:
+            pid, amount = charge
+            live.append((amount, largest_rss_gb(pid)))
+    return live
 
 
 def available_gb(meminfo: str) -> float:
@@ -142,9 +161,14 @@ def available_gb(meminfo: str) -> float:
 def main(argv: list[str]) -> int:
     if len(argv) >= 8 and argv[1] == "admit":
         folder, own, budget, reserve, default, meminfo = argv[2], *map(float, argv[3:7]), argv[7]
-        why = admit([holder(folder, slot, default) for slot in argv[8:]], own, budget, reserve, available_gb(meminfo))
+        slots = argv[8:]
+        running = holders(folder, slots, default)
+        why = admit(running, own, budget, reserve, available_gb(meminfo))
         print(why)
         return 1 if why else 0
+    if len(argv) == 3 and argv[1] == "sweep":
+        holders(argv[2], [], 0.0)
+        return 0
     if len(argv) == 5 and argv[1] == "charge":
         print(charge(load(argv[2]), argv[3], float(argv[4])))
         return 0

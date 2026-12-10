@@ -143,7 +143,7 @@ func made_up_under() -> void:
 	overlay.data["rooms"]["11"] = {"props": ["bridge"]}
 	BakedFixture.room_rows(map, {"11": {"bridge": true}})
 	var layout: MapLayout = map.layout
-	LayoutLand.set_land(layout, func(_x: int, _y: int) -> float: return 0.0)
+	BakedFixture.land(layout, func(_x: int, _y: int) -> float: return 0.0)
 	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	PathRules.find_all(layout, map, BakedFixture.baking(overlay), null)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up river's layout is baked")

@@ -1,11 +1,14 @@
 ---
 id: "PERF.62"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "Land build"
+owner: "unassigned"
+landed: "314874840727 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.62 — The sampled land's texture inputs down to 16: the merges at their sources
