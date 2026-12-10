@@ -70,6 +70,23 @@ secrets" takes in "Doors"; Houses takes in "Storey height by culture"; "Terrain 
 kits" becomes one cleanup ticket under the release track. Stabilize stays a track that every fix and map edit belongs to
 unless a topic claims it.
 
+## UX/UI track (hand-over of the UX/UI session, 2026-12-10)
+
+The user, 2026-12-10: "write a topic handover or update in the goals file and we will archive this session" and "We have
+the goals file in the repo, append the state of the track in that file". The UX/UI session ends here; whoever takes a row
+below starts from this section and the tickets it names (FEAT.492's Handoff above all).
+
+| Part | State (measured 2026-12-10, main 1cf23394fd) | Next, in order | Tickets |
+|---|---|---|---|
+| **Start screens and profiles** (the user, 2026-12-09: "There is one name - mume name."; "Mume character should be linked with profile. Mume characters data should be base for the profile") | Not on main: in the night's package (pkg15bake) as branch feat/guide-words with its two follow-ups (fix/wide14-inventory-capture, fix/profile-facts-rows). One name and no Role column; the start-up details on top at the right; the guide's dots go back; a MUME login always plays a profile made from MUME's race, side, class and sex (MUME's Char.StatusVars sends `sex` since 2026-12-09). Tests green alone; never tried against live MUME | after LANDED: one login with Idwar to prove the profile rule (the user, 2026-12-10: "Login idwar now, if you need"; tell them right before and after); then remove the worktrees and branches. The details' checks sit in startup_monitor_smoke, red on main for another reason (Bug Fixes has it) | FIX.1012, FIX.1013, FIX.1014, FIX.1015, ADR 0307, ADR 0309 |
+| **The guide** (the user, 2026-12-09: "I'd like to see the new pages, with new pictures") | Not on main: the same package. 29 pages rewritten after the user's review, every page with a picture; the room card no longer lists a mount another rides. Three pictures are drawn diagrams and three pages keep old screenshots | follow-up pictures from the laptop's ten staged captures (`<storage>/shots/guide585/`, drawn with `<storage>/guide-585/render4.py`; `tools/guide_capture.gd` stages the scenes, screenshots by SHOT ORDER to the laptop); the shop page waits for a filled Shop window; two key lines change with Builtin Client's FIX.1017 | FEAT.585, FIX.1016 |
+| **Palettes** | On main since 2026-12-09: three palettes with cards in the guide and in Settings | the user has not looked in the game; noted, no ticket: the cards in Settings are small and "Reset palette" stands oddly | FEAT.493 |
+| **Group manager** (the user, 2026-12-09: "up to 4 more people in a very small version and the rest may be as simple minimal 3 lines hp, mana, moves"; "new member HAVE to be enabled to appear on the screen"; "Not only on the screen, on minimap, on main view etc") | Branch feat/group-view-492 (not handed over): `GroupView`, the one owner of how a member is shown, with its rule test green; nothing drawn from it yet. MUME shares group data automatically: nothing to enable | as ONE branch: the frames draw from GroupView (today's cards across the top and the roster go), the minimap and main-view marks follow it, the Group window, registry row and ADR | FEAT.492 |
+| **News reader; player-made HUD values** (the user, 2026-12-09: "Reader of the news posts?", "blinded mobs counter?") | Tickets only | the user's word on the places (two more `#show` zones, a row of gauges) before any build; the command side is Builtin Client's | FEAT.589, FEAT.590 |
+
+Waiting on the user from this track: nothing but the look at the guide's pages and the palettes once they are in the
+game.
+
 ## Important fixes
 
 Generated, never kept by hand: `python3 tools/task_index.py list --kind=fix --priority=P0` and the fixes a goal row names.
