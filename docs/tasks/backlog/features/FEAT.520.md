@@ -1,13 +1,16 @@
 ---
 id: "FEAT.520"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "159a7eb9311a 2026-12-10"
+stage: "shots"
 branch: "feat/fx-520"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.520 (no pictures)"
+prove_by: "fx_player_smoke"
 ---
 
 # FEAT.520 — The fx seam and the first spell looks (client only)
@@ -103,6 +106,7 @@ like harm dispel evil are concentrated around the impact more then effects, i th
 
 ## Handoff / resume
 
+Landed: on main since 7e99b5ab9e (2026-12-05, round 4 1f955f24c8 included); feat/fx-521 merged at dfdba419f4.
 Updated: 2026-12-05 CET
 Commit: feat/fx-520 (laptop bring-up after the arch worker's WIP 3a89cabe3)
 Implemented: FxPlayer (child `fx` of CombatDirector), pooled FxShow, shaders fx_glow / fx_ring / fx_beam,

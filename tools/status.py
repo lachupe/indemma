@@ -197,21 +197,44 @@ def godots_here() -> list[dict]:
     return sorted(found, key=lambda g: -g["minutes"])
 
 
-def waiting_for_a_slot(queue: Path) -> int:
-    live = 0
+def age_minutes(pid: str) -> int:
+    ticks = os.sysconf("SC_CLK_TCK")
+    try:
+        began = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19]) / ticks
+    except (OSError, IndexError, ValueError):
+        return 0
+    return int((float(Path("/proc/uptime").read_text().split()[0]) - began) // 60)
+
+
+def command_of(pid: str) -> str:
+    try:
+        words = Path(f"/proc/{pid}/cmdline").read_bytes().decode(errors="replace").split("\0")
+    except OSError:
+        return ""
+    return " ".join(Path(word).name if word.startswith("/") else word for word in words if word)[:110]
+
+
+def slots_here() -> dict:
+    folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
+    try:
+        said = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--limit"], capture_output=True, text=True, timeout=10).stdout.split()
+    except subprocess.TimeoutExpired:
+        said = []
+    holders, waits = [], []
+    for charge in sorted(folder.glob("charge.*")):
+        words = charge.read_text().split()
+        if len(words) >= 2 and started(words[0]) == words[1]:
+            holders.append({"minutes": age_minutes(words[0]), "gb": float(words[2]) if len(words) > 2 else 0.0, "what": command_of(words[0])})
+    queue = folder / "queue"
     for ticket in queue.iterdir() if queue.is_dir() else []:
         try:
             words = ticket.read_text().split()
         except OSError:
             continue
-        live += len(words) >= 2 and started(words[0]) == words[1]
-    return live
-
-
-def slots_here() -> dict:
-    folder = Path(store.git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()) / "godot-slots"
-    said = (folder / "limit").read_text().split() if (folder / "limit").is_file() else []
-    return {"limit": int(said[0]) if said and said[0].isdigit() else None, "waiting": waiting_for_a_slot(folder / "queue")}
+        if len(words) >= 2 and started(words[0]) == words[1]:
+            waits.append(age_minutes(words[0]))
+    return {"limit": int(said[0]) if said and said[0].isdigit() else None, "waiting": len(waits), "longest_wait": max(waits, default=0),
+            "holders": sorted(holders, key=lambda h: -h["minutes"])}
 
 
 def worktrees_here() -> list[dict]:
@@ -319,16 +342,7 @@ def beat(named: dict) -> int:
     since = (store.now() - store.moment(last["at"])).total_seconds() if last.get("at") else None
     if since is not None and since < BEAT_SECONDS and not named.get("force"):
         return 0
-    storage = store.storage()
-    package = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--package-status"], capture_output=True, text=True)
-    queue = storage / "landing-queue.txt"
-    snapshot = {"at": store.stamp(), "machine": store.machine(), "boot": boot(), "memory_free_gb": memory_free_gb(),
-                "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
-                "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
-                "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
-                "godots": godots_here(), "slots": slots_here(), "sessions": sessions_here(), "jobs": jobs_here(),
-                "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
-                "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
+    snapshot = snapshot_now()
     stale = not last.get("worktrees_at") or (store.now() - store.moment(last["worktrees_at"])).total_seconds() > WORKTREES_SECONDS
     if stale or named.get("force"):
         snapshot["worktrees"], snapshot["worktrees_at"] = worktrees_here(), snapshot["at"]
@@ -336,6 +350,19 @@ def beat(named: dict) -> int:
         snapshot["worktrees"], snapshot["worktrees_at"] = last.get("worktrees", []), last["worktrees_at"]
     store.put_machine(snapshot, target)
     return 0
+
+
+def snapshot_now() -> dict:
+    storage = store.storage()
+    package = subprocess.run([str(ROOT / "tools/godot_slot.sh"), "--package-status"], capture_output=True, text=True)
+    queue = storage / "landing-queue.txt"
+    return {"at": store.stamp(), "machine": store.machine(), "boot": boot(), "memory_free_gb": memory_free_gb(),
+                "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
+                "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
+                "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
+                "godots": godots_here(), "slots": slots_here(), "sessions": sessions_here(), "jobs": jobs_here(),
+                "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",
+                "queue": [line for line in queue.read_text().splitlines() if line.split()] if queue.is_file() else []}
 
 
 def seen_file() -> Path:
@@ -372,7 +399,13 @@ def page(named: dict) -> int:
         Path(named["out"]).write_text(text)
         return 0
     bind, port = str(named.get("bind", status_page.BIND)), int(named.get("port", status_page.PORT))
-    served = status_page.server(status_page.Source(rows=rows), bind, port)
+    def live(board: dict) -> dict:
+        mine = snapshot_now()
+        kept = next((m for m in board["machines"] if m["machine"] == mine["machine"]), {})
+        mine["worktrees"], mine["worktrees_at"] = kept.get("worktrees", []), kept.get("worktrees_at", "")
+        return {**board, "machines": [mine, *(m for m in board["machines"] if m["machine"] != mine["machine"])]}
+
+    served = status_page.server(status_page.Source(rows=rows, live=live), bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
     try:
         served.serve_forever()
