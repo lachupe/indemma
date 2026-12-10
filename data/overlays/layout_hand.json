@@ -731,6 +731,10 @@
 		"mume:10140509": {
 			"local": {"at": [515.0, -166.0, 1.0], "evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): Guard Tower right above Under a Guard Tower (115505); its house miniature turned down (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [515.0, -166.0, 1.0]}
 		},
+		"mume:10141": {
+			"ceiling_rise": 1.0,
+			"materials": {"culture": "mannish", "evidence": "5615 On a Landing, the stair down through the rock (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "walls": "stated"}, "walls": "hewn_rock"}
+		},
 		"mume:1014696": {
 			"position": {"at": [592.0, -66.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Rotting Trees 111485 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [610.0, -70.0, 0.0]}
 		},
@@ -1154,6 +1158,10 @@
 		},
 		"mume:1088257": {
 			"local": {"at": [383.0, -136.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -136.0, 0.0]}
+		},
+		"mume:10885553": {
+			"ceiling_rise": 6.0,
+			"materials": {"evidence": "the crypt, \"one enormous natural cavern\", its \"dome-like ceiling lost in the dark\": a high cave roof over all five rooms (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "living_rock"}
 		},
 		"mume:10893680": {
 			"elevation": 2.3,
@@ -2974,6 +2982,10 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
 			"vegetation": 0.0
 		},
+		"mume:13678238": {
+			"ceiling_rise": 6.0,
+			"materials": {"evidence": "the crypt, \"one enormous natural cavern\", its \"dome-like ceiling lost in the dark\": a high cave roof over all five rooms (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "living_rock"}
+		},
 		"mume:13686190": {
 			"position": {"at": [423.0, -58.0, 0.0], "evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): Dangerous Cliff 7830 (\"You have come down from the mountains as far as you can. If you continue on down, the mountain side turns into a cliff\") one cell north-west, to (423,-58), west of High in the Dark Mountains 7829 (424,-58) it is up from (it stood south of it); it has no way but up and down (down to the deathtrap Falling... 7831, not drawn), so no way changes direction; its cell (424,-59) goes to Back of the Burned Forest 7833. Undo: drop this line (tools/place_by_hand/mapedit137_burned_forest.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit137-burned-forest)", "origin": "hand", "was": [424.0, -59.0, 0.0]}
 		},
@@ -3467,6 +3479,10 @@
 		"mume:14535130": {
 			"local": {"at": [219.75, -6, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): Among the Bookshelves (17890) one storey over the library's entrance. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [220.0, -2.0, 1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
+		},
+		"mume:14538808": {
+			"ceiling_rise": 2.0,
+			"materials": {"culture": "mannish", "evidence": "5611 A Chamber in the Rock: roughly cut, \"contented themselves with chipping off sharp edges\" (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "walls": "stated"}, "walls": "hewn_rock"}
 		},
 		"mume:14542797": {
 			"local": {"at": [383.0, -118.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -121.0, -1.0]}
@@ -5200,6 +5216,10 @@
 			"note": "from Pandora 2015 (pandora.json, retired 2026-10-24): elevation, region; elevation 0.0: MAPEDIT.124 (the user, 2026-10-25, at 8173 An Eagle's Eyrie: \"Exit up from this one is at exactly the same height as this room\"; \"I like the idea of placing this strange area this way, but it breaks up&down exits\"): MAPEDIT.50 stood every room of A Steep Slope on storey 0, so Pandora's one raise of 2.3 left each way up level; the storeys Pandora had (8188-8190 on 0, 8191 8192 8173 on 1, 8171 8172 8193 on 2) are given back as raises a storey (4.6) apart from 0 (the most a hand raises is two storeys), the placement kept. Was 2.3 (undo: set elevation back to 2.3) || MAPEDIT.127 (the user, 2026-10-26: \"we could place this western branch, where the exit into the goblin cave is, just a layer below the upper branch and use cliff drops\"; \"The steep slope is actually even 3-4 levels piece [...] reuse the peak for the highest rooms\"; the plan taken the same day): elevation -4.6: L0, the west branch and the east foot, a storey at the miniature's scale under L1; was 0.0 (MAPEDIT.124) (MAPEDIT.127, mapedit127-steep-slope)",
 			"region": "misty_mountains"
 		},
+		"mume:2327783": {
+			"ceiling_rise": 6.0,
+			"materials": {"evidence": "the crypt, \"one enormous natural cavern\", its \"dome-like ceiling lost in the dark\": a high cave roof over all five rooms (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "living_rock"}
+		},
 		"mume:2336283": {
 			"position": {"at": [296.0, -81.0, 0.0], "evidence": "MAPEDIT.695 (the user, 2026-11-13, at Rocky Slope 5412: \"i think it should be possible to move this room and all rooms to the west (plus on to the north) where they belong, next to the eastern room\"): A Small Levee 5407, the room on to the north of A Wide Plateau 5408 (its way north); its hidden way north into the pool 5406 of the cave's instance; the chain keeps MMapper's shape, shifted 2 west and 3 north into the cells the cave's rooms left when the cave became an instance (MAPEDIT.693) Undo: drop this line (spec hand-20261114-hollow-ridge) (the user, 2026-11-13 (mapedit batch 6 of 2026-11-14, caves and the stoor village)) (tools/place_by_hand.py, hand-20261114-hollow-ridge)", "origin": "hand", "was": [298.0, -84.0, 0.0]}
 		},
@@ -6370,6 +6390,10 @@
 			"elevation": 4.6,
 			"local": {"at": [137.0, -207.0, 0.0], "evidence": "from ways reading C057 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C057 (mume:8209770 east mume:2991500): The text is plain on both sides: the grand Broad Stair leads up east to the First Hall, and the First Hall ends in a broad stair down to the west, yet both maps draw them level (z -98). Fix: Raise First Hall of Moria from Pandora (338,-79,-98) to -96, a storey over Broad Stair, with the First Hall rooms east of it (15590473 on, toward the East Gate); if the gate's height is held by the land outside, lower Broad Stair half a storey (-99) and raise the First Hall half a storey (-97) instead; Broad Stair's west door to A Great Hall stays. [from (137, -207) at +0.0 to (137, -207) at +4.6, units over the main floor; Pandora's line: pandora:mume2015:3855]", "origin": "reading", "space": "space:moria", "was": [137.0, -207.0, 0.0]}
 		},
+		"mume:4265879": {
+			"ceiling_rise": 6.0,
+			"materials": {"evidence": "the crypt, \"one enormous natural cavern\", its \"dome-like ceiling lost in the dark\": a high cave roof over all five rooms (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "living_rock"}
+		},
 		"mume:4273492": {
 			"local": {"at": [391.0, -28.0, -2.0], "evidence": "8007 The Courtyard 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -28.0, -2.0]}
 		},
@@ -6670,6 +6694,10 @@
 			"elevation": -1.0,
 			"local": {"at": [109.5, -200.5, -8.0], "evidence": "from ways reading R031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R031 (flat today): \"The torrent flows down from the north here,\" (implied: up gentle, mume:12210704 north mume:4834809) [from (109.5, -200.5) at -36.8 to (109.5, -200.5) at -37.8, units over the main floor; Pandora's line: pandora:mume2015:~none:south; no Pandora room; a cell south of mume:4639864]", "origin": "reading", "space": "space:moria", "was": [109.5, -200.5, -8.0]},
 			"note": "from ways reading R031 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:4836906": {
+			"ceiling_rise": 1.0,
+			"materials": {"culture": "mannish", "evidence": "5614 Winding Stairwell cut through the rock under the temple (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "walls": "stated"}, "walls": "hewn_rock"}
 		},
 		"mume:4843434": {
 			"local": {"at": [338.0, -200.0, -2.0], "evidence": "MAPEDIT.966 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"this room shall be below room 1u\") and MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): At the Bottom of a Long Shaft 13743 straight under Half-way Up a Natural Fissure 13751 (its way up), the bottom level. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [336.0, -203.0, 0.0]}
@@ -8481,6 +8509,10 @@
 		"mume:7914179": {
 			"house_in_place": {"icon": "hut", "with": "mume:16751247"}
 		},
+		"mume:7918978": {
+			"ceiling_rise": 3.0,
+			"materials": {"evidence": "5619 Narrow Winding Stair: a shaft with a cast-iron stair round an iron pole (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "hewn_rock"}
+		},
 		"mume:7924189": {
 			"position": {"at": [363.0, -160.0, 0.0], "evidence": "MAPEDIT.77 (e) (the user, 2026-10-25, at 14967 Under a Grey Stone Cliff: \"rooms 14968, 14963 need to move west and become the actual wall the moria gate is drawn on. it may be our rock wall, would be great. the rest of the space east must become the higher mountain the moria is hidden in\"): The Top of Moria Walls 14963 two west, from (365,-160) to (363,-160), straight east of the gate 14967, on the cell the Moria portal piece stood on (its look none since MAPEDIT.77 c): the cliff over Durin's Gate (\"The wide area atop the cliffs over Durin's Gate\"), the Doors' inlay on its face toward 14967. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json) (the user, 2026-10-20) (tools/place_by_hand.py, mapedit77-festering-lake)", "origin": "hand", "was": [365.0, -160.0, 0.0]}
 		},
@@ -8992,6 +9024,10 @@
 			"elevation": -2.001,
 			"local": {"at": [115.0, -208.0, 2.0], "evidence": "from ways reading S51 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S51 (flat today): \"slopes steadily down from south to north.\" (stated: down gentle, mume:8103527 north mume:8709703) [from (115, -208) at +9.2 to (115, -208) at +7.2, units over the main floor; Pandora's line: pandora:mume2015:16330]", "origin": "reading", "space": "space:moria", "was": [115.0, -208.0, 2.0]},
 			"note": "from ways reading S51 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:8716606": {
+			"ceiling_rise": 6.0,
+			"materials": {"evidence": "the crypt, \"one enormous natural cavern\", its \"dome-like ceiling lost in the dark\": a high cave roof over all five rooms (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "walls": "living_rock"}
 		},
 		"mume:8721958": {
 			"position": {"at": [460.0, -54.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Bend in the Trail (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [460.0, -55.0, 0.0]}

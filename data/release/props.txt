@@ -643,11 +643,17 @@ meshy-desolation-models/Timber_Debris_Heap_Image_0.jpg
 meshy-desolation-models/Tree_Burned_Trunk.glb
 meshy-desolation-models/Tree_Burned_Trunk_Image_0.jpg
 meshy-east-temple/Temple_Broken_Column.glb
+meshy-east-temple/Temple_Broken_Column_Image_0.jpg
 meshy-east-temple/Temple_Cold_Lamp.glb
+meshy-east-temple/Temple_Cold_Lamp_Image_0.jpg
 meshy-east-temple/Temple_Dark_Curtain.glb
+meshy-east-temple/Temple_Dark_Curtain_Image_0.jpg
 meshy-east-temple/Temple_Fallen_Bell.glb
+meshy-east-temple/Temple_Fallen_Bell_Image_0.jpg
 meshy-east-temple/Temple_Granite_Column.glb
+meshy-east-temple/Temple_Granite_Column_Image_0.jpg
 meshy-east-temple/Temple_Marble_Desk.glb
+meshy-east-temple/Temple_Marble_Desk_Image_0.jpg
 meshy-elven/Elven_Bollard.glb
 meshy-elven/Elven_Bollard_Image_0.jpg
 meshy-elven/Elven_Jetty.glb
@@ -1232,6 +1238,9 @@ meshy-mapedits/Cairn_Chamber.glb
 meshy-mapedits/Cairn_Chamber_Image_0.jpg
 meshy-mapedits/Dark_Chapel.glb
 meshy-mapedits/Dark_Chapel_Image_0.jpg
+meshy-mapedits/East_Priest_Temple.glb
+meshy-mapedits/East_Priest_Temple_Image_0.jpg
+meshy-mapedits/East_Priest_Temple_Image_2.jpg
 meshy-mapedits/Farmstead_Mannish.glb
 meshy-mapedits/Farmstead_Mannish_Image_0.jpg
 meshy-mapedits/Hanged_Corpse.glb

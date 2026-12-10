@@ -50,6 +50,15 @@ dwarven-host_rock.png
 early-men-frieze.jpg
 early-men-frieze.tscn
 early-men-frieze_rock.png
+east-temple-alloy-band.jpg
+east-temple-alloy-band.tscn
+east-temple-burial-relief.jpg
+east-temple-burial-relief.tscn
+east-temple-entrance-dome.jpg
+east-temple-floor-flags.jpg
+east-temple-floor-panels.jpg
+east-temple-louver-dome.jpg
+east-temple-sun-dome.jpg
 forge-relief.jpg
 forge-relief.tscn
 forge-relief_rock.png
