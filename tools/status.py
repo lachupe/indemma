@@ -158,8 +158,14 @@ def jobs_here() -> list[dict]:
         words = record.read_text().split(None, 4)
         if len(words) < 3 or not words[0].isdigit() or started(words[0]) != words[1]:
             continue
+        who = (record.with_suffix(".who").read_text().split(None, 1) if record.with_suffix(".who").exists() else []) + ["", ""]
+        folder = who[1].strip()
+        queued = record.parent / "queue" / record.stem
         running.append({"name": record.stem, "minutes": int((store.now().timestamp() - int(words[2])) // 60),
-                        "what": (words[4].strip() if len(words) > 4 else "").replace(str(Path.home()), "~")[:90]})
+                        "what": (words[4].strip() if len(words) > 4 else "").replace(str(Path.home()), "~")[:90],
+                        "session": who[0] if who[0] not in ("", "-") else "",
+                        "branch": store.git(folder, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() if folder and Path(folder).is_dir() else "",
+                        "waiting": queued.is_file() and queued.read_text().rstrip().endswith(" waiting")})
     return sorted(running, key=lambda j: j["minutes"])
 
 
