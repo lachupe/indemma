@@ -301,6 +301,30 @@ for _stem, _takes in SKILLS.items():
     RECIPES.update(cuts('skill', _stem, _takes, most=MOB_MOST))
 for _stem, _takes in SPELLS.items():
     RECIPES.update(cuts('spell', _stem, _takes))
+FOREST_BIRDS = OGA + 'forest-bird-sounds/unpacked/Forest Birds/Forest Birds %d.wav'
+BIRD_AIR = OGA + 'ambient-bird-sounds/birds-isaiah658_0.ogg'
+GULL = OGA + 'solo-seagull-sound-effects/Seagull%%20Ambient%%20%d.wav'
+DOG = OGA + 'dog-sounds/unpacked/Dog/%s.wav'
+SWAMP = OGA + 'swamp-environment-audio/unpacked/%s.ogg'
+CALLS = {
+    'bird_forest': [FOREST_BIRDS % n for n in (1, 3, 5, 6, 8, 10)],
+    'bird_field': [OGA + 'bird-chirping-sounds/birdchirping071414.wav', (BIRD_AIR, 4.0, 7.0), (BIRD_AIR, 15.0, 18.0)],
+    'sheep': [OGA + 'sheep-baa/sheep_baa.flac'],
+    'crow': [OGA + 'crow-caw/crow_caw.wav'],
+    'gull': [GULL % n for n in (3, 4, 6)],
+    'dog_far': [DOG % 'Dog Bark', DOG % 'Dog Bark 3'],
+    'crickets': [(OGA + 'crickets-ambient-noise-loopable/crickets_1.mp3', 0.0, 4.0)],
+    'cicada': [SWAMP % 'cicada_1'],
+    'marsh_bug': [(SWAMP % 'bug_2', 0.0, 4.0)],
+}
+FAR_CALL_MOST = 7.0
+for _stem, _takes in CALLS.items():
+    for _i, _take in enumerate(_takes):
+        _name, _start, _end = _take if isinstance(_take, tuple) else (_take, None, None)
+        _recipe = {'from': _name, 'whole': True, 'filter': 'afade=t=in:d=0.05,atrim=0:%s,' % FAR_CALL_MOST + 'areverse,afade=t=in:d=0.3,areverse'}
+        if _start is not None:
+            _recipe.update(start=_start, length=round(_end - _start, 3))
+        RECIPES['points/%s_%d.ogg' % (_stem, _i + 1)] = point(**_recipe)
 RECIPES.update(cuts('call', 'elbereth', ['made/elbereth_cry.wav'], most=CALL_MOST))
 for _stem, (_takes, _pitch) in CASTS.items():
     RECIPES.update(cuts('cast', _stem, _takes, _pitch))
