@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "fix/1049-worktree-store"
 ---
 
 # FIX.1049 — Removing a worktree leaves its bake store and kept states behind (<storage>/bake-store/<checkout>/, GBs)
@@ -32,8 +34,8 @@ A Python or shell test on a made-up storage folder; quick_gate.
 ## Handoff / resume
 
 Updated: 2026-12-10
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: remove the bake store folder where land.sh removes the worktree
-Blockers / unverified: none
+Commit: pending; the linked worktree's Git index is read-only in this session
+Implemented: `tools/worktree_remove.py` removes the registered worktree with Git, then removes its private folder as resolved by `bake_store()`. Landing, iGPU reruns, and the cleanup instructions use this entry point. The tests forbid direct Git removal commands in top-level tool scripts.
+Validation: `tests/test_worktree_remove.py` passed (13 tests using temporary repositories and storage). `tests/test_store_paths.py` passed (28 tests).
+Next action: Commit the implementation once the branch's Git index is writable. Run the normal gate after the active bake ends.
+Blockers / unverified: The landing and iGPU flows and the full gate remain unverified.
