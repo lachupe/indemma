@@ -611,7 +611,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			else:
 				var shared: Dictionary = (column["support"] as Dictionary).duplicate()
 				shared["column"] = true
-				anchor["support"] = support_under(layout, id, far, shared) if direction == "down" and far != id else shared
+				anchor["support"] = support_under(layout, id, far, shared, column, anchor) if direction == "down" and far != id else shared
 				if str(anchor.get("placed_by", "")) == "well":
 					for candidate: Dictionary in RoomWays.well_places(str(anchor["way"]), direction, WayShape.size_of(anchor), column):
 						if str(candidate["joined"]) == "post":
@@ -1003,14 +1003,15 @@ static func column_under(layout: MapLayout, id: String, far: String, joined: Dic
 	joined["column"] = far
 	return joined
 
-static func support_under(layout: MapLayout, id: String, far: String, support: Dictionary) -> Dictionary:
-	if not shares_frame(layout, id, far) or not support.has("at"):
+static func support_under(layout: MapLayout, id: String, far: String, support: Dictionary, theirs: Dictionary, mine: Dictionary) -> Dictionary:
+	if not shares_frame(layout, id, far) or not support.has("at") or not theirs.has("at") or not mine.has("at"):
 		return support
-	var carry: Transform3D = between(layout, id, far)
+	var turn: Basis = between(layout, id, far).basis.orthonormalized()
+	var off: Vector3 = turn * Vector3(float(support["at"][0]) - float(theirs["at"][0]), 0.0, -(float(support["at"][1]) - float(theirs["at"][1])))
 	var carried: Dictionary = support.duplicate()
-	carried["at"] = carried_at(carry, support["at"])
+	carried["at"] = [snappedf(float(mine["at"][0]) + off.x, 0.01), snappedf(float(mine["at"][1]) - off.z, 0.01)]
 	if support.get("normal") is Array and (support["normal"] as Array).size() >= 2:
-		var normal: Vector3 = (carry.basis * Vector3(float(support["normal"][0]), 0.0, -float(support["normal"][1]))).normalized()
+		var normal: Vector3 = (turn * Vector3(float(support["normal"][0]), 0.0, -float(support["normal"][1]))).normalized()
 		carried["normal"] = [snappedf(normal.x, 0.001), snappedf(-normal.z, 0.001)]
 	return carried
 
