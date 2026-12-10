@@ -237,12 +237,12 @@ BARE = {"lru_cache", "cache"}
 CONTAINERS = ("Dict", "List", "Set")
 MUTATORS = {"setdefault", "append", "update", "add", "extend", "clear", "pop", "popitem", "insert", "remove", "discard"}
 STATE_NOT_MEMOS = {
-    ("bake/land/arda_cache.py", "_MEMORY"): "the Arda cache's pickled entries: B2 gives it its own recorded code",
+    ("bake/land/arda_cache.py", "_MEMORY"): "the Arda cache's pickled entries, each with the code set of its making, checked on a hit (arda_cache._fetch)",
     ("bake/land/reads_before_windows.py", "_BEFORE_WINDOWS"): "the frozen reads of one context, replaced when the context changes",
     ("bake/room_rules/room_facts/reads.py", "_STACK"): "the stack of the room whose facts are read",
     ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
-    ("bake/planes/building_size.py", "BOUNDS"): "the model sizes a side piece's key records and replays (side_keys.register()); B2 gives them their record",
-    ("bake/side_pieces/side_kits.py", "_BOXES"): "the model boxes a side piece's key records and replays (side_keys.register()); B2 gives them their record",
+    ("bake/planes/building_size.py", "BOUNDS"): "the model sizes a side piece's key records and replays (side_keys.register()); the file that fills them is the one that reads them: model_size() starts on every call",
+    ("bake/side_pieces/side_kits.py", "_BOXES"): "the model boxes a side piece's key records and replays (side_keys.register()); the file that fills them is the one that reads them: box() starts on every call",
     ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
     ("bake/side_pieces/side_kits.py", "TABLE"): "the kit table of the edge file in hand",
 }

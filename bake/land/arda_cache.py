@@ -19,8 +19,9 @@ Two levels, each keyed by what it reads and nothing more:
   it pulls onto a river or a road, the rooms of the coast). A tuning of `heights.*` or `facts.*`, or a hand move of a room the fit does not
   read, leaves both keys alone; a moved named place or river room makes the warp again from the kept pictures.
 
-Each key also names the sha256 of the import graph of the code that makes the level (bake/shared/manifest.py code_key(): arda, warp, shapefile,
-grid, common, ...), and the Python, Pillow and numpy versions. The bytes a bake writes are the same with the cache and without it: every
+Each key also names the Python, Pillow and numpy versions. An entry keeps the code its making ran (bake/shared/code_ran.py: {file name: sum}, in
+memory beside the pickle and on disk in `<entry>.code.json`), checked on every hit, which hands it to the records running; an entry without one is
+made again. The bytes a bake writes are the same with the cache and without it: every
 entry is a pickle of exact values (PIL images' bytes, floats) and every caller gets a fresh copy (land_stage paints the masks)."""
 from __future__ import annotations
 
@@ -35,20 +36,18 @@ import numpy as np
 import PIL
 from PIL import Image, ImageFilter
 
+from bake.shared import code_ran
 from bake.land.arda_rivers import far_rivers, grade_class, paint_river, room_distance, room_ramp
 from bake.land.arda import arda_classes, arda_dem, arda_pictures, rasterise, to_mume
 from bake.shared.common import log
 from bake.shared.common import env
 from bake.land.warp import WarpGrid, fit_reads, fit_warp
 
-# the entry modules whose import graphs are the code each level is made by (bake/shared/manifest.py, BAKE.2)
-PICTURES_CODE = ("bake.land.arda",)
-CACHE_CODE = ("bake.land.arda_cache",)
 KEEP = {"pictures": 2, "warp": 8}
-VERSION = b"arda-cache 5"
+VERSION = b"arda-cache 6"
 # the parts of the recipe the warp level reads (make_warp())
 RECIPE_PARTS = ("box", "fit", "named", "rivers", "roads", "coast", "river_skip")
-_MEMORY = {}          # (level, key) -> the pickled entry, for the story passes of this process; one key a level
+_MEMORY = {}
 
 
 def cache_dir():
@@ -59,22 +58,20 @@ def cache_dir():
     return store_paths.cache("bake-arda")
 
 
-def _digest(version, code_entries):
+def _digest(version):
     digest = hashlib.sha256(version)
 
     def add(label, data):
         digest.update(b"\0" + label.encode() + b"\0" + str(len(data)).encode() + b"\0")
         digest.update(data)
 
-    from bake.shared import manifest
-    add("code", manifest.code_key(*code_entries, stop=manifest.NO_BYTES).encode())
     add("versions", ("%s %s %s" % (sys.version, PIL.__version__, np.__version__)).encode())
     return digest, add
 
 
 def key_pictures(recipe, dem_path, gis_root):
     """The sha256 of everything the pictures read (the module's docstring)."""
-    digest, add = _digest(VERSION + b" pictures", PICTURES_CODE)
+    digest, add = _digest(VERSION + b" pictures")
     with open(dem_path, "rb") as handle:
         add("dem", handle.read())
     for path in sorted(glob.glob(os.path.join(gis_root, "**", "*"), recursive=True)):
@@ -92,7 +89,7 @@ def room_cells(rooms):
 
 def key_of(rooms, recipe, dem_path, gis_root, margin=24):
     """The sha256 of everything the warp level reads (the module's docstring)."""
-    digest, add = _digest(VERSION + b" warp", CACHE_CODE)
+    digest, add = _digest(VERSION + b" warp")
     add("pictures", key_pictures(recipe, dem_path, gis_root).encode())
     add("recipe", json.dumps({**{part: recipe.get(part) for part in RECIPE_PARTS},
                               "texels_per_room": recipe["heights"]["texels_per_room"], "margin": margin}, sort_keys=True).encode())
@@ -135,20 +132,31 @@ def _fetch(level, key, folder, build):
     """The entry of `level` for `key` as (its pickle, "memory" | "disk" | "made"): from this process, the folder, or build() made and kept."""
     name = ("pictures-" if level == "pictures" else "") + key + ".pkl"
     path = os.path.join(folder, name) if folder else None
-    blob, source = _MEMORY.get((level, key)), "memory"
+    blob, code, source = None, None, "memory"
+    held = _MEMORY.get((level, key))
+    if held is not None and code_ran.hit(held[1]):
+        blob, code = held
     if blob is None and path and os.path.exists(path):
         try:
             with open(path, "rb") as handle:
-                blob, source = handle.read(), "disk"
-        except OSError:
+                data = handle.read()
+            with open(path[:-len(".pkl")] + ".code.json") as handle:
+                recorded = json.load(handle)
+            if code_ran.hit(recorded):
+                blob, code, source = data, recorded, "disk"
+        except (OSError, ValueError):
             blob = None
     if blob is None:
-        blob, source = pickle.dumps(build(), protocol=pickle.HIGHEST_PROTOCOL), "made"
-        if path:
+        with code_ran.step("arda " + level) as ran:
+            blob, source = pickle.dumps(build(), protocol=pickle.HIGHEST_PROTOCOL), "made"
+        code = None if ran.unseen else ran.code()
+        if path and code:
             try:
                 partial = "%s.%d.part" % (path, os.getpid())
                 with open(partial, "wb") as handle:
                     handle.write(blob)
+                with open(path[:-len(".pkl")] + ".code.json", "w") as handle:
+                    json.dump(code, handle, sort_keys=True)
                 os.replace(partial, path)
                 prune(folder, level)
             except OSError as error:
@@ -156,7 +164,8 @@ def _fetch(level, key, folder, build):
     if folder is not None:
         for held in [held for held in _MEMORY if held[0] == level]:
             del _MEMORY[held]
-        _MEMORY[(level, key)] = blob
+        if code:
+            _MEMORY[(level, key)] = (blob, code)
     return blob, source
 
 
@@ -184,7 +193,8 @@ def prune(folder, level="warp"):
         entries = [path for path in entries if not os.path.basename(path).startswith("pictures-")]
     entries.sort(key=os.path.getmtime, reverse=True)
     for old in entries[KEEP[level]:]:
-        try:
-            os.remove(old)
-        except OSError:
-            pass
+        for name in (old, old[:-len(".pkl")] + ".code.json"):
+            try:
+                os.remove(name)
+            except OSError:
+                pass

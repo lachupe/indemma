@@ -26,7 +26,7 @@ FORK_SAFE = "numpy" not in sys.modules or os.environ.get("OMP_NUM_THREADS") == "
 os.environ.setdefault("OMP_NUM_THREADS", "1")       # one thread for numpy's libraries before they load: the pool's processes are forked
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # (tools/world_bake.py: a forked OpenMP team hangs)
 
-from bake.shared import call_cache
+from bake.shared import call_cache, code_ran
 from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
 from bake.cave_shell.field import StoreyField
 
@@ -254,8 +254,8 @@ def _call(task):
     """(the task's result, its seconds, the files it opened for reading: what the task store holds an entry by, call_cache.recorded())."""
     fn, args = task
     started = time.perf_counter()
-    result, files = call_cache.recorded(lambda: fn(*args))
-    return result, time.perf_counter() - started, files
+    result, files, code = call_cache.recorded(lambda: fn(*args))
+    return result, time.perf_counter() - started, files, code
 
 
 # The task store (bake-speed 2026-12-03, bake/shared/call_cache.py TaskStore): a storey's tasks are pure functions of their arguments (the frame as loaded,
@@ -272,7 +272,7 @@ IMPORT_READS = ("data/vocab/terrain_kinds.json", "data/world/bake.json",
 def open_store():
     """The cave shell's task store, or None (MUME_BAKE_CALL_CACHE=off)."""
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    return call_cache.TaskStore.open("cave-shell", ("bake.cave_shell.step",), [os.path.join(root, name) for name in IMPORT_READS])
+    return call_cache.TaskStore.open("cave-shell", [os.path.join(root, name) for name in IMPORT_READS])
 
 
 def task_chunks(args):
@@ -309,12 +309,12 @@ class Bake:
         self.seq += 1
         self.waiting += 1
 
-    def done(self, key, result, seconds, files=()):
+    def done(self, key, result, seconds, files=(), code=None):
         """A task's result kept (and, a task of the store's that ran, kept there with the `files` it read); the tasks it opens made ready."""
         self.waiting -= 1
         if key in self.store_keys:
             self.baked += 1
-            self.store.save(self.store_keys.pop(key), result, files)
+            self.store.save(self.store_keys.pop(key), result, files, code)
         self.slowest = sorted(self.slowest + [(seconds, key)], reverse=True)[:8]
         kind, frame = key[0], key[1]
         if kind == "whole":
@@ -380,6 +380,11 @@ LOOSE_MOST = 0
 
 
 def run(out, only=None, edges=None, map_path=None, jobs=None):
+    with code_ran.step("cave shell"):
+        return _run(out, only, edges, map_path, jobs)
+
+
+def _run(out, only=None, edges=None, map_path=None, jobs=None):
     edges = edges or "data/world/edges.json.gz"
     table = room_data.sources(edges, map_path or room_data.default_map())[0]     # read once, before the pool forks: its processes share it
     frames = only if only is not None else wave_frames(table=table)

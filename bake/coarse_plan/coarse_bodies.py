@@ -888,7 +888,7 @@ def main(argv=None):
 def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned. Stage 2 plans on stage 1's floors: read back."""
-    return call_cache.kept("coarse_bodies", ("bake.coarse_plan.coarse_bodies", "bake.inputs.spaces", "bake.land.landform_field", "bake.surface.desolation"), [floors],
+    return call_cache.kept("coarse_bodies", [floors],
                            [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir),

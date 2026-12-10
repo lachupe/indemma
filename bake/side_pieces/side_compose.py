@@ -1308,7 +1308,7 @@ def main(argv=None):
 
 def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
     """extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
-    return call_cache.kept("side_compose", ("bake.side_pieces.side_compose", "bake.land.landform_field", "bake.shared.lexicon", "bake.surface.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
+    return call_cache.kept("side_compose", [floors, landforms or {}, sorted(str(r) for r in off or ())],
                            [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path), [os.path.join(out_dir, "sides.json")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off),
                            call_cache.roots(map_path, edges_path, overlays_dir, out_dir))
