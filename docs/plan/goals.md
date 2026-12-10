@@ -52,6 +52,13 @@ track (goal 3) below; Players' finds waits as a later row.
 |---|---|---|---|
 | Players' finds | apply the gathered examines, looks and exits | FEAT.406 | later |
 
+## Bake and tooling track
+
+The user, 2026-12-10: "Take all bake tickets and place them in an extra track. Do not mix them with the rest of FIX'es, PERF or
+feature tickets." Its 191 open tickets (the bake and its speed, landing, gates and tests, the store and machines, process, docs
+and the registry: nothing a player notices directly) are listed in [the bake track](bake-track.md), apart from the groups
+above. Goal 4 (fast loop) draws its work from it. A bug a player can see stays with its group even when its fix is in the bake.
+
 ## Tools track (hand-over of the Tools session, 2026-12-10)
 
 The user, 2026-12-10: "i got to reduce the amount of sessions and set back to opus. Write your handover to the goals i
