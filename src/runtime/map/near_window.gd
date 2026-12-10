@@ -4,15 +4,17 @@ extends RefCounted
 
 const NEAR_CELLS: int = 96
 const NEAR_RECENTRE: float = 24.0
+const NEAR_HEIGHT_LAYER: int = 0
+const NEAR_CUTS_LAYER: int = 1
 
 var image: Image = null
-var texture: ImageTexture = null
+var texture: Texture2DArray = null
 var edge := Vector2.ZERO
 var middle := Vector2.INF
 var _point := Vector2i(-1, -1)
 var version: int = 0
 var cuts_image: Image = null
-var cuts_texture: ImageTexture = null
+var _cuts_half: Image = null
 
 const HELD: StringName = &"near_window"
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
@@ -60,7 +62,7 @@ func reset() -> void:
 	image = null
 	texture = null
 	cuts_image = null
-	cuts_texture = null
+	_cuts_half = null
 	middle = Vector2.INF
 	_point = Vector2i(-1, -1)
 
@@ -85,14 +87,16 @@ func follow(cell: Vector2) -> bool:
 		if cuts_image == null:
 			cuts_image = Image.create(points, points, false, Image.FORMAT_R8)
 		cuts_image.blit_rect(_cuts, Rect2i(gi, gj, mini(points, _cuts.get_width() - gi), mini(points, _cuts.get_height() - gj)), Vector2i.ZERO)
-		if cuts_texture == null:
-			cuts_texture = ImageTexture.create_from_image(cuts_image)
-		else:
-			cuts_texture.update(cuts_image)
+		_cuts_half = cuts_image.duplicate()
+		_cuts_half.convert(image.get_format())
+	elif _cuts_half == null:
+		_cuts_half = Image.create(points, points, false, image.get_format())
 	if texture == null:
-		texture = ImageTexture.create_from_image(image)
+		texture = Texture2DArray.new()
+		texture.create_from_images([image, _cuts_half])
 	else:
-		texture.update(image)
+		texture.update_layer(image, NEAR_HEIGHT_LAYER)
+		texture.update_layer(_cuts_half, NEAR_CUTS_LAYER)
 	edge = Vector2(_west - 0.5 + float(gi) / per, _north + 0.5 - float(gj) / per)
 	middle = edge + Vector2(NEAR_CELLS * 0.5, -NEAR_CELLS * 0.5)
 	version += 1
@@ -104,5 +108,4 @@ func rect() -> Vector4:
 func bind(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("world_near", texture)
 	material.set_shader_parameter("near_rect", rect())
-	material.set_shader_parameter("world_near_cuts", cuts_texture)
-	material.set_shader_parameter("near_cuts_on", cuts_texture != null)
+	material.set_shader_parameter("near_cuts_on", _cuts != null)
