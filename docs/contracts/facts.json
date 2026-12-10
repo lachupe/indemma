@@ -8103,6 +8103,74 @@
    "drawn_check": "tests/test_far_levels.py (a far tile's cover is the field at the far fade on its own texel middles; a warm run starts no drawing and an edit redraws only the tiles its window reaches; the packed tiles read back through the format)",
    "ticket": "PERF.62 (ADR 0312)",
    "state": "open"
+  },
+  {
+   "id": "land.country",
+   "sees": "how much of a cell is mountain country: 255 on a world mountain room's cell, easing out to 0 by 3.6 cells, never on a cell another world room stands on",
+   "stage": "3 bake step land_inputs",
+   "owner": "bake/land_inputs.py:country",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_inputs.py",
+    "tests/land_inputs_port_smoke.gd"
+   ],
+   "drawn_check": "tests/test_land_inputs.py (a cell with a room that is not a mountain is never country; a mountain room's own cell is whole; the tiles assemble to the whole box)",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
+  },
+  {
+   "id": "land.region_rock",
+   "sees": "the rock colour and strata dip a cell of the land draws: a named range's area land over its summits, else the nearest world hill or mountain room's region land within 6 cells eased into the palette's rock, then the hand's spots",
+   "stage": "3 bake step land_inputs",
+   "owner": "bake/land_inputs.py:region_rock",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_inputs.py",
+    "tests/land_inputs_port_smoke.gd"
+   ],
+   "drawn_check": "tests/test_land_inputs.py (the tiles assemble to the whole box: a tile reads every seed that can reach it) and tests/land_inputs_port_smoke.gd (the port against RegionRock on made-up rooms)",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
+  },
+  {
+   "id": "land.palette",
+   "sees": "the land's ground colours: the fixed palette with the overlay's terrain ground colours over it, meadow and marsh turned from field and shallow",
+   "stage": "3 bake step land_inputs",
+   "owner": "bake/land_inputs.py:palette",
+   "record": "land_inputs.bin `palette`",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_inputs.py",
+    "tests/land_inputs_port_smoke.gd"
+   ],
+   "drawn_check": "tests/test_land_inputs.py (the overlay colour and its turn reach the palette)",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
+  },
+  {
+   "id": "land.owned_cells",
+   "sees": "the cells whose ground the solved surface owns: the surface mask less the cells a world storey-0 plate (a room the land does not draw, ground_owners.land_draws) covers whole; a plate that is not whole cells is a cut",
+   "stage": "3 bake step land_inputs",
+   "owner": "bake/land_inputs.py:owned",
+   "record": "the piece store's land_inputs.tile (64-cell tiles: country, regions' rock, owned), exported to land_inputs.bin and `plate_cuts`",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_inputs.py",
+    "tests/land_inputs_port_smoke.gd"
+   ],
+   "drawn_check": "tests/test_land_inputs.py (a whole plate clears its cells and a partial plate is a cut)",
+   "ticket": "PERF.62 (piece A, inputs baked)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
