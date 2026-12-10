@@ -1,17 +1,23 @@
 """bake/snapshots.py on made-up cases (FEAT.94 C): the context's pickle keeps plain values and refuses a local function, and a run
 folder records its snapshots and links the ones a --from-stage run starts from."""
+import contextlib
 import dataclasses
+import io
 import os
+from pathlib import Path
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake import snapshots  # noqa: E402
+from tools import world_bake  # noqa: E402
 
 ORDER_UPTO_PLANES = list(snapshots.ORDER)
 
@@ -97,6 +103,43 @@ class Snapshots(unittest.TestCase):
             snapshots.ACTIVE = None
         self.assertEqual(child.record["snapshots"][-1]["folder"], "02-solve.point")
         self.assertEqual(snapshots.find("solve").path, parent.path)
+
+    def test_from_stage_names_the_child_before_its_first_snapshot(self):
+        source = Path(self.dir.name, "source")
+        source.mkdir()
+        parent = snapshots.Run.new([], "parent")
+        parent.stage(world_bake.BakeContext(SimpleNamespace(out=source)), "write", 0.0)
+        out = str(Path(self.dir.name, "output"))
+        args = SimpleNamespace(
+            from_stage="planes", snapshot_run=parent.path, snapshots=True, snapshot_label="child",
+            out=out, planes_faces="off", surface="off",
+        )
+        argv = ["--from-stage=planes", "--snapshot-run", parent.path, "--snapshots", "--out", out]
+        log = io.StringIO()
+        prefix = "  snapshot run: "
+
+        def planes_stage(_ctx):
+            run_paths = [line.removeprefix(prefix) for line in log.getvalue().splitlines() if line.startswith(prefix)]
+            self.assertEqual(len(run_paths), 1)
+            child_path = run_paths[0]
+            self.assertNotEqual(child_path, parent.path)
+            restart = snapshots.find("write", child_path)
+            self.assertIsNotNone(restart)
+            self.assertEqual(restart.path, child_path)
+            self.assertEqual(restart.record["from"], {"run": parent.path, "stage": "write"})
+            self.assertEqual(
+                [(entry["name"], entry["linked"]) for entry in restart.record["snapshots"]],
+                [("write", True)],
+            )
+            return 1
+
+        stages = (*world_bake.STAGES[:-1], planes_stage)
+        with (
+            mock.patch.object(world_bake, "STAGES", stages),
+            mock.patch.object(world_bake.manifest, "input_sums", return_value={}),
+            contextlib.redirect_stdout(log),
+        ):
+            self.assertEqual(world_bake.bake_from(args, argv, []), 1)
 
     def test_same_flags(self):
         self.assertEqual(snapshots.same_flags(["--map", "m", "--out", "o", "--snapshots", "--snapshot-label", "x", "--from-stage=write", "--planes-faces=all"]),

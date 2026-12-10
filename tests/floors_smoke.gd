@@ -152,7 +152,7 @@ func small_rooms_on_land() -> void:
 		"22": {"at": [1.375, 0, 0], "size": {"cells": [0.75, 1]}},
 		"2": {"at": [0.75, 4.25, 0], "size": {"cells": [0.5, 0.5]}},
 	})
-	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 3.0 + 0.3 * x + 0.17 * y + (0.2 if (x + y) % 2 == 0 else 0.0))
+	BakedFixture.land(layout, func(x: int, y: int) -> float: return 3.0 + 0.3 * x + 0.17 * y + (0.2 if (x + y) % 2 == 0 else 0.0))
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check(layout.has_land() and not is_equal_approx(layout.ground.room_floor("20"), layout.ground.room_floor("21")),
 		"The row's first two rooms stand in different cells at different heights: %.3f, %.3f" % [layout.ground.room_floor("20"), layout.ground.room_floor("21")])
@@ -205,7 +205,7 @@ func river_corner() -> void:
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
 	LayoutSpaces.apply_spaces(layout, {}, null, {})
-	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
+	BakedFixture.land(layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	var views: Dictionary = {}
 	for id: String in ["41", "45"]:

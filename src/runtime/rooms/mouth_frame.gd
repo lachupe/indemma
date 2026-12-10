@@ -29,7 +29,6 @@ const DARK_UNDER: float = 0.4
 ## into a sandstone or clay side was drawn in that face's ochre, 68 of 176 mouths orange or brown in grey rock; the user, 2026-11-14:
 ## "We do not have orange mountains"). A frame model is the rock round the opening, whatever earth the side round it is.
 const PALE_TONES: Dictionary = {"chalk": Color(0.76, 0.75, 0.70), "ice": Color(0.74, 0.82, 0.87)}
-## The palette's rock (WorldTerrain.PALETTE rock_color) where the region names none.
 const ROCK_TONE: Color = Color(0.384, 0.384, 0.369)
 ## The most saturation (HSV) a mouth's tone keeps: muted, as the region rocks are (data/overlays/regions.json, 0.03 to 0.18); a region
 ## rock past it is pulled toward its own brightness until it is within (muted()). The frame and its dark take it.

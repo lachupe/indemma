@@ -1,5 +1,7 @@
 #ifdef LAND_LIT
 render_mode cull_back, diffuse_burley;
+#elif defined(LAND_BAKE)
+#include "res://src/runtime/world/shaders/land_bake_blend.gdshaderinc"
 #else
 render_mode unshaded, cull_back, shadows_disabled;
 #endif
@@ -13,11 +15,12 @@ render_mode unshaded, cull_back, shadows_disabled;
 #include "res://src/runtime/world/shaders/land_codecs.gdshaderinc"
 #include "res://src/runtime/world/shaders/land_near_codec.gdshaderinc"
 
-uniform sampler2D world_classes : filter_linear_mipmap, repeat_disable;
-uniform sampler2D world_country : filter_linear, repeat_disable;
+uniform sampler2DArray world_land : filter_linear, repeat_disable;
+const int LAND_COUNTRY_LAYER = 0;
+const int LAND_OWNED_LAYER = 1;
+const int LAND_ROCK_LAYER = 2;
 uniform bool country_on = false;
 #if CURRENT_RENDERER != RENDERER_COMPATIBILITY
-uniform sampler2D world_region_rock : filter_linear, repeat_disable;
 uniform bool region_rock_on = false;
 #endif
 uniform sampler2D room_mask : filter_linear_mipmap, repeat_disable;
@@ -37,7 +40,6 @@ uniform vec2 ring_centre = vec2(0.0);
 uniform float coarse = 8.0;
 uniform float skirt_depth = 2.0;
 uniform float base = -0.3;
-uniform sampler2D world_owned : filter_nearest, repeat_disable;
 uniform bool owned_on = false;
 uniform float edge_cells = 48.0;
 uniform float darkness = 0.0;
@@ -98,6 +100,19 @@ bool built_in_detail(ivec2 texel) {
 		return false;
 	}
 	return texelFetch(detail_mask, d, 0).r > 0.5;
+}
+
+float land_owned_cell(ivec2 cell) {
+	ivec2 size = textureSize(world_land, 0).xy;
+	return texelFetch(world_land, ivec3(clamp(cell, ivec2(0), size - 1), LAND_OWNED_LAYER), 0).r;
+}
+
+float land_owned(vec2 uv) {
+	return land_owned_cell(ivec2(floor(uv * vec2(textureSize(world_land, 0).xy))));
+}
+
+float land_country(vec2 uv) {
+	return texture(world_land, vec3(uv, float(LAND_COUNTRY_LAYER))).r;
 }
 
 float mark_at(ivec2 texel) {
@@ -575,7 +590,7 @@ void vertex() {
 	float drop = COLOR.r > 0.5 && on_edge ? skirt_depth : 0.0;
 	float under = base;
 	if (owned_on) {
-		under *= 1.0 - textureLod(world_owned, world_uv(at.xz), 0.0).r;
+		under *= 1.0 - land_owned(world_uv(at.xz));
 	}
 	float footprint_drop = footprint_sunk(at.xz);
 	sunk = footprint_drop > 0.0 ? 1.0 : 0.0;

@@ -11,6 +11,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/bake_folder_smoke.gd
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
 const WIDE: int = 4
 const DEEP: int = 3
@@ -21,6 +22,9 @@ const FINE: float = 7.25
 const FLOOR: float = 123.25
 const LEVEL: float = 5.5
 const STYLE: String = "spires"
+const SEA_CELL := Vector2i(1, 2)
+const LAND_CELL := Vector2i(2, 0)
+const BANK: String = "cut"
 
 var failed: bool = false
 
@@ -53,9 +57,10 @@ func run() -> void:
 	check(surface.ledges_shipped and surface.ledges.has("1|2"), "ledges.json is the trial's (release.sh step 6 plans on the trial's land)")
 	check(surface.owned_source == "data" and surface.owned_cells == WIDE * DEEP, "the surface's mask is the trial's: %d cells" % surface.owned_cells)
 	check(surface.cuts != null, "cuts.bin is the trial's")
+	check_land_facts(surface)
 	surface.textures()
 	check(surface.faces_texture != null, "faces.bin is the trial's")
-	check(surface.cover_texture != null, "cover.bin is the trial's")
+	check(surface.cover_image != null, "cover.bin is the trial's")
 	check(surface.massif_rooms.get("1", "") == STYLE, "massifs.json is the trial's")
 	check(surface.plates.has("1"), "surface.json's plates are the trial's")
 	check(surface.water_levels.size() == 2 and is_equal_approx(surface.water_levels[1], LEVEL) and surface.water_rooms.get("1", 0) == 1
@@ -74,6 +79,9 @@ func run() -> void:
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, "off")
 	check(not HeightStory.read().loaded, "INDEMMA_HEIGHTS=off: no story")
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, "")
+
+	check_refused(trial, "land_cells.bin", "land cells")
+	check_refused(trial, "side_banks.var", "side banks")
 
 	# A trial without a file loads without it: nothing is borrowed from data/world.
 	for gone: String in ["ledges.json", "massifs.json"]:
@@ -94,6 +102,38 @@ func run() -> void:
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, story_before)
 	print("Bake folder smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+## The land's facts the trial holds, read through WorldSurface and LandRead (the only doors the game has to them).
+func check_land_facts(surface: WorldSurfaceScript) -> void:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "300", Vector3i(0, 0, 0), "FIELD", {})
+	LayoutLand.set_land(map.layout, surface.height_at)
+	var sea := Vector3i(SEA_CELL.x, SEA_CELL.y, 0)
+	var land := Vector3i(LAND_CELL.x, LAND_CELL.y, 0)
+	check(LandRead.cell_sea(map.layout, sea) and not LandRead.cell_land(map.layout, sea), "land_cells.bin: the sea cell is sea and no land")
+	check(LandRead.cell_land(map.layout, land) and not LandRead.cell_sea(map.layout, land), "land_cells.bin: the land cell is land and no sea")
+	check(not LandRead.cell_sea(map.layout, Vector3i(0, 0, 0)) and not LandRead.cell_land(map.layout, Vector3i(WIDE, 0, 0)),
+		"a cell the file marks neither, and one outside the box, are neither")
+	check(LandRead.side_bank(map.layout, "1", 2) == BANK and LandRead.side_bank(map.layout, "1", 0).is_empty() and LandRead.side_bank(map.layout, "2", 2).is_empty(),
+		"side_banks.var: the room's bank on its side, none elsewhere, none for a room with no row")
+
+## A world without `gone` is refused whole, once, naming `why`; the file is put back.
+func check_refused(dir: String, gone: String, why: String) -> void:
+	var kept: String = dir.path_join(gone + ".kept")
+	DirAccess.rename_absolute(dir.path_join(gone), kept)
+	WorldPack.forget()
+	var refused := WorldSurfaceScript.new()
+	check(not refused.load_file() and not refused.loaded and refused.error.contains(why), "a world without %s is refused: %s" % [gone, refused.error])
+	DirAccess.rename_absolute(kept, dir.path_join(gone))
+	WorldPack.forget()
+
+## land_cells.bin: one byte a cell, rows north to south, bit 0 sea, bit 1 land.
+static func cell_bytes() -> PackedByteArray:
+	var bytes := PackedByteArray()
+	bytes.resize(WIDE * DEEP)
+	bytes[(DEEP - 1 - SEA_CELL.y) * WIDE + SEA_CELL.x] = LandCellFacts.SEA
+	bytes[(DEEP - 1 - LAND_CELL.y) * WIDE + LAND_CELL.x] = LandCellFacts.LAND
+	return bytes
 
 ## An image of `format` and size filled with `colour`, its bytes.
 static func filled(wide: int, deep: int, format: Image.Format, colour: Color) -> PackedByteArray:
@@ -137,6 +177,9 @@ static func write_bake(dir: String) -> void:
 	store(dir.path_join("water.bin"), PackedInt32Array([0, 0, fw, 1]).to_byte_array())
 	store_json(dir.path_join("water.json"), {"reaches": [{"id": 1, "level": LEVEL, "flow": [0.0, 0.0]}], "rooms": {"1": 1}, "steps": []})
 	store_json(dir.path_join("surface.json"), {"plates": {"1": {"f": FLOOR}}, "borders": {"banks": {}}})
+	store(dir.path_join("land_cells.bin"), cell_bytes())
+	DirAccess.copy_absolute(BakedFixture.rows_file(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {"1": ["", "", BANK, ""]}}),
+		dir.path_join("side_banks.var"))
 	store_json(dir.path_join("massifs.json"), {"rooms": {"1": {"massif": "m1", "style": STYLE}}})
 	store_json(dir.path_join("ledges.json"), {"schema": 1, "ledges": [{"rooms": ["2", "1"], "course": [[0.0, FLOOR, 0.0], [1.0, FLOOR, 1.0]]}]})
 	store_json(dir.path_join("heights.json"), {"schema": 1, "rooms": {"1": {"floor": FLOOR}}})
@@ -148,6 +191,7 @@ static func write_bake(dir: String) -> void:
 		"classes": {"file": "classes.bin", "width": hw, "height": hd},
 		"height_fine": {"file": "height_fine.bin", "width": fw, "height": fd, "points_per_cell": PER, "codec": "zstd"},
 		"ledges": {"file": "ledges.json", "count": 1},
+		"land_cells": {"file": "land_cells.bin", "width": WIDE, "height": DEEP},
 		"surface": {"mode": "release", "document": "surface.json",
 			"mask": {"file": "surface_mask.bin", "width": WIDE, "height": DEEP},
 			"cuts": {"file": "cuts.bin", "width": fw, "height": fd},

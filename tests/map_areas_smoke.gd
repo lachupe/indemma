@@ -21,7 +21,7 @@ func run() -> void:
 	check(is_zero_approx(CameraController.amount_at(500.0, -1.0)), "nothing while the whole map is not known")
 	var terrain: Node3D = preload("res://src/runtime/world/world_terrain.gd").new()
 	var material := ShaderMaterial.new()
-	material.shader = load("res://src/runtime/world/shaders/world_terrain.gdshader")
+	material.shader = load("res://src/runtime/world/shaders/world_terrain_sampled.gdshader")
 	terrain.materials.append(material)
 	terrain.set_area_amount(0.5)
 	check(is_equal_approx(float(material.get_shader_parameter("area_amount")), 0.5), "the rings are given the strength")

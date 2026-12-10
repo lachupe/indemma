@@ -74,6 +74,8 @@ func run() -> void:
 		"the land's sheet draws the water of a room in its own body (its own plate is hidden: one surface), not a dry room's")
 	# FIX.519: a room of water over or under another room's body (a flooded room under the pool, "b") is not the body's: it keeps its floor.
 	check(not land.sheet_of(&"f", "b", Rect2(-0.5, -0.5, 1.0, 1.0)), "a room in another room's body keeps its own floor and water")
+	check(land.water_under(&"f", Rect2(-0.5, -0.5, 1.0, 1.0)) and not land.water_under(&"f", Rect2(1.0, -0.5, 1.0, 1.0)),
+		"the land's sheet is the water under a deck in a body, so the deck lays none of its own; a deck on the land is over no body")
 	if root_node != null:
 		root_node.free()
 	check_body_surface()

@@ -87,7 +87,7 @@ class TheLandsQuestions(unittest.TestCase):
         self.land = land_ask.Asked()
 
     def test_with_nothing_supposed_every_answer_is_no_land(self):
-        self.assertEqual(self.land.bank(self.step, "1", 2, ["7", "8"]), "")
+        self.assertEqual(self.land.bank(self.step, "1", 2), "")
         self.assertFalse(self.land.land_at(self.step, "1", 2, (1, 0, 0)))
         self.assertFalse(self.land.sea_at(self.step, "1", 2, (1, 0, 0)))
         self.assertTrue(self.land.face(self.step, "1", 0))
@@ -95,29 +95,29 @@ class TheLandsQuestions(unittest.TestCase):
 
     def test_a_question_names_its_kind_room_side_and_place(self):
         self.land.begin()
-        self.land.bank(self.step, "1", 2, ["7", "8"])
+        self.land.bank(self.step, "1", 2)
         self.land.land_at(self.step, "1", 3, (4, -5, 0))
         self.land.sea_at(self.step, "1", 0, (-1, 0, 0))
         self.land.face(self.step, "1", 0)
         self.land.face(self.step, "1", 1)
-        self.assertEqual(self.land.end(), ["bank|1|2|7,8", "face|1|0|1", "face|1|1|0", "land|1|3|4,-5", "sea|1|0|-1,0"])
+        self.assertEqual(self.land.end(), ["bank|1|2", "face|1|0|1", "face|1|1|0", "land|1|3|4,-5", "sea|1|0|-1,0"])
 
     def test_a_supposed_answer_is_the_answer_only_while_supposed(self):
-        with self.land.supposing({"bank|1|2|": "cut", "sea|1|0|-1,0": True, "face|1|0|1": False}):
-            self.assertEqual(self.land.bank(self.step, "1", 2, []), "cut")
+        with self.land.supposing({"bank|1|2": "cut", "sea|1|0|-1,0": True, "face|1|0|1": False}):
+            self.assertEqual(self.land.bank(self.step, "1", 2), "cut")
             self.assertTrue(self.land.sea_at(self.step, "1", 0, (-1, 0, 0)))
             self.assertFalse(self.land.face(self.step, "1", 0))
             self.assertFalse(self.land.sea_at(self.step, "1", 1, (0, 1, 0)))
-        self.assertEqual(self.land.bank(self.step, "1", 2, []), "")
+        self.assertEqual(self.land.bank(self.step, "1", 2), "")
         self.assertTrue(self.land.face(self.step, "1", 0))
 
     def test_what_a_record_asked_while_another_was_made_is_both_records(self):
         self.land.begin()
         self.land.sea_at(self.step, "1", 0, (-1, 0, 0))
         self.land.begin()
-        self.land.bank(self.step, "1", 2, [])
-        self.assertEqual(self.land.end(), ["bank|1|2|"])
-        self.assertEqual(self.land.end(), ["bank|1|2|", "sea|1|0|-1,0"])
+        self.land.bank(self.step, "1", 2)
+        self.assertEqual(self.land.end(), ["bank|1|2"])
+        self.assertEqual(self.land.end(), ["bank|1|2", "sea|1|0|-1,0"])
 
     def test_a_question_asked_for_no_record_is_kept_nowhere(self):
         self.land.sea_at(self.step, "1", 0, (-1, 0, 0))
@@ -125,22 +125,22 @@ class TheLandsQuestions(unittest.TestCase):
         self.assertEqual(self.land.end(), [])
 
     def test_the_first_answer_of_a_question_is_no_land(self):
-        self.assertEqual(land_ask.answers_of("bank|1|2|7"), ["", "cut", "bar"])
+        self.assertEqual(land_ask.answers_of("bank|1|2"), ["", "cut", "bar"])
         self.assertEqual(land_ask.answers_of("land|1|2|1,0"), [False, True])
         self.assertEqual(land_ask.answers_of("sea|1|2|1,0"), [False, True])
         self.assertEqual(land_ask.answers_of("face|1|2|0"), [False, True])
         self.assertEqual(land_ask.answers_of("face|1|2|1"), [True, False])
-        for question in ("bank|1|2|7", "land|1|2|1,0", "sea|1|2|1,0", "face|1|2|0", "face|1|2|1"):
+        for question in ("bank|1|2", "land|1|2|1,0", "sea|1|2|1,0", "face|1|2|0", "face|1|2|1"):
             self.assertEqual(land_ask.no_land(question), transform_edge_land.no_land_answer(question))
 
 
 class EveryAnswerSet(unittest.TestCase):
     def test_every_answer_of_every_question_is_combined_the_first_question_slowest(self):
-        found = land_if.combinations(["bank|1|2|", "sea|1|2|1,0"])
-        self.assertEqual(found, [{"bank|1|2|": bank, "sea|1|2|1,0": sea} for bank in ("", "cut", "bar") for sea in (False, True)])
+        found = land_if.combinations(["bank|1|2", "sea|1|2|1,0"])
+        self.assertEqual(found, [{"bank|1|2": bank, "sea|1|2|1,0": sea} for bank in ("", "cut", "bar") for sea in (False, True)])
 
     def test_an_answer_set_names_only_the_answers_that_are_not_no_land(self):
-        self.assertEqual(land_if.supposed({"bank|1|2|": "", "sea|1|2|1,0": True, "face|1|0|1": True, "face|1|1|1": False}),
+        self.assertEqual(land_if.supposed({"bank|1|2": "", "sea|1|2|1,0": True, "face|1|0|1": True, "face|1|1|1": False}),
                          {"sea|1|2|1,0": True, "face|1|1|1": False})
 
 
@@ -158,11 +158,11 @@ class OneRecordsAlternatives(unittest.TestCase):
 
     def test_an_answer_set_that_changes_the_record_is_an_alternative_one_that_does_not_is_base(self):
         def remake(key):
-            bank = self.land.bank(None, "1", 2, [])
+            bank = self.land.bank(None, "1", 2)
             return {"kind": "open" if bank == "cut" else "none"}, {}
-        made = self.entry(["bank|1|2|"], remake)
-        self.assertEqual(made, {"questions": ["bank|1|2|"], "if": [{"answers": {"bank|1|2|": "cut"}, "record": {"kind": "open"}, "row": {}}],
-                                "base": [{"bank|1|2|": "bar"}]})
+        made = self.entry(["bank|1|2"], remake)
+        self.assertEqual(made, {"questions": ["bank|1|2"], "if": [{"answers": {"bank|1|2": "cut"}, "record": {"kind": "open"}, "row": {}}],
+                                "base": [{"bank|1|2": "bar"}]})
 
     def test_a_changed_side_row_alone_is_an_alternative(self):
         def remake(key):
@@ -180,11 +180,11 @@ class OneRecordsAlternatives(unittest.TestCase):
     def test_the_questions_stay_sorted_when_one_joins(self):
         def remake(key):
             kind = "none"
-            if self.land.bank(None, "1", 2, []):
+            if self.land.bank(None, "1", 2):
                 kind = "open" if self.land.sea_at(None, "1", 2, (1, 0, 0)) else "rock"
             return {"kind": kind}, {}
-        made = self.entry(["bank|1|2|"], remake)
-        self.assertEqual(made["questions"], ["bank|1|2|", "sea|1|2|1,0"])
+        made = self.entry(["bank|1|2"], remake)
+        self.assertEqual(made["questions"], ["bank|1|2", "sea|1|2|1,0"])
         self.assertEqual(len(made["if"]), 4)
         self.assertEqual(made["base"], [{"sea|1|2|1,0": True}])
 
@@ -192,13 +192,13 @@ class OneRecordsAlternatives(unittest.TestCase):
         def remake(key):
             kind = "none"
             if self.land.sea_at(None, "1", 2, (1, 0, 0)):
-                kind = "open" if self.land.bank(None, "1", 2, []) else "rock"
+                kind = "open" if self.land.bank(None, "1", 2) else "rock"
             return {"kind": kind}, {}
         made = self.entry(["sea|1|2|1,0"], remake)
-        self.assertEqual(made["questions"], ["bank|1|2|", "sea|1|2|1,0"])
+        self.assertEqual(made["questions"], ["bank|1|2", "sea|1|2|1,0"])
         self.assertEqual([found["answers"] for found in made["if"]],
-                         [{"sea|1|2|1,0": True}, {"bank|1|2|": "cut", "sea|1|2|1,0": True}, {"bank|1|2|": "bar", "sea|1|2|1,0": True}])
-        self.assertEqual(made["base"], [{"bank|1|2|": "cut"}, {"bank|1|2|": "bar"}])
+                         [{"sea|1|2|1,0": True}, {"bank|1|2": "cut", "sea|1|2|1,0": True}, {"bank|1|2": "bar", "sea|1|2|1,0": True}])
+        self.assertEqual(made["base"], [{"bank|1|2": "cut"}, {"bank|1|2": "bar"}])
 
     def test_more_questions_than_the_most_stop_the_step(self):
         def remake(key):
@@ -230,10 +230,10 @@ class WhatARecordAsked(unittest.TestCase):
     def test_what_two_makings_of_a_record_asked_is_kept_together(self):
         held = records_mod.Records(made_up(FIELD))
         held.note("k", ["sea|1|2|1,0"])
-        held.note("k", ["bank|1|2|"])
+        held.note("k", ["bank|1|2"])
         held.note("k", [])
         held.note("", ["sea|1|0|-1,0"])
-        self.assertEqual(held.questions, {"k": ["bank|1|2|", "sea|1|2|1,0"]})
+        self.assertEqual(held.questions, {"k": ["bank|1|2", "sea|1|2|1,0"]})
 
     def test_a_closed_sides_making_is_noted_under_its_key(self):
         held = records_mod.Records(made_up(FIELD))
@@ -371,12 +371,12 @@ class EachQuestionsRule(unittest.TestCase):
 
     def test_a_side_closed_by_rock_asks_the_rivers_bank_and_opens_on_one(self):
         entry, _record = self.entry(PEAK, "1:west|")
-        self.assertEqual(entry["questions"], ["bank|1|0|", "sea|1|0|-1,0"])
+        self.assertEqual(entry["questions"], ["bank|1|0", "sea|1|0|-1,0"])
         self.assertEqual(closure(self.alternative(entry, {"sea|1|0|-1,0": True}))["kind"], "rock")
         for bank in ("cut", "bar"):
-            opened = closure(self.alternative(entry, {"bank|1|0|": bank, "sea|1|0|-1,0": True}))
+            opened = closure(self.alternative(entry, {"bank|1|0": bank, "sea|1|0|-1,0": True}))
             self.assertEqual((opened["kind"], opened["bank"], opened["open_by"]), ("none", bank, "bank"))
-        self.assertEqual(entry["base"], [{"bank|1|0|": "cut"}, {"bank|1|0|": "bar"}])
+        self.assertEqual(entry["base"], [{"bank|1|0": "cut"}, {"bank|1|0": "bar"}])
 
     def test_a_side_with_a_room_across_asks_no_sea(self):
         table = table_of(made_up(CLOSED, False))

@@ -5,13 +5,15 @@ import hashlib
 FIELD, ROOM, SPACE, GROUND = "baked_layout", "baked_room", "baked_space", "baked_ground"
 KINDS = (FIELD, GROUND, ROOM, SPACE)
 STATE = "state"
-SECTIONS = ("catalogue", "layout", "meta")
+ROOM_ROWS = "room_rows"
+SECTIONS = ("catalogue", "layout", "meta", ROOM_ROWS)
 TAG = "#"
 MARK = "pieces"
 GROUNDS = "layout/grounds"
 
 PATHS = {
     GROUNDS: GROUND,
+    "room_rows/rooms": ROOM, "room_rows/feet": SPACE,
     "catalogue/house_floors": ROOM, "catalogue/open_skies": ROOM, "catalogue/rock_floors": ROOM,
     "meta/water_flow/flows": ROOM, "meta/water_pace": ROOM,
     "layout/buildings/clusters": ROOM, "layout/buildings/keys": ROOM,
@@ -163,6 +165,17 @@ def read(tx, fields=None):
         if value is not None:
             held["layout/%s" % name] = value
     return {"layout": {field.split("/", 1)[1]: value for field, value in _joined(held, tx.all).items()}}
+
+
+def read_section(tx, section, names):
+    held = {}
+    for name in names:
+        value = tx.get(FIELD, "%s/%s" % (section, name))
+        if value is not None:
+            held["%s/%s" % (section, name)] = value
+    if not held:
+        raise NotALayout("the store's layout holds no %s (python3 -m bake.transform_layout step)" % section)
+    return {field.split("/", 1)[1]: value for field, value in _joined(held, tx.all).items()}
 
 
 def digest(tx):

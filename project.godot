@@ -76,6 +76,10 @@ environment/defaults/default_clear_color=Color(0.035, 0.045, 0.065, 1)
 
 [shader_globals]
 
+land_clock={
+"type": "float",
+"value": 0.0
+}
 ground_fine={
 "type": "bool",
 "value": true

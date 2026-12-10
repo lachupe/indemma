@@ -15,7 +15,6 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 	overlay = with_overlay
 	var map: MapLayout = layout()
 	var result: Dictionary = {}
-	var roads: Dictionary = GroundModel.road_records(map.catalogue(), map)
 	for key: Variant in map.rooms:
 		var id: String = str(key)
 		var record: Dictionary = {"f": room_floor(id)}
@@ -80,8 +79,6 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		if not deck.is_empty():
 			record["dk"] = deck
 		record.merge(ground_facts(id))
-		record.merge(GroundModel.tile_record(map.catalogue(), with_overlay.data, id))
-		record.merge(roads.get(id, {}))
 		result[id] = record
 	holes_in(MapLayout.WORLD)
 	for space: StringName in map.frames.spaces:

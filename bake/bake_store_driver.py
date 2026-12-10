@@ -15,6 +15,7 @@ import os
 import sys
 import zlib
 
+from bake import far_levels_file as flf
 from bake.store import Store, store_path
 
 SKIP_FILES = ("manifest.json", "verified.json", "stage1.began")
@@ -152,11 +153,19 @@ def heights_hold(rel, da, db):
     return worst
 
 
+def steady_manifest(da, db):
+    try:
+        return flf.without_drawn(json.loads(da)) == flf.without_drawn(json.loads(db))
+    except ValueError:
+        return False
+
+
 def compare(a_work, a_out, b_work, b_out, exclude=()):
     """Proof 1: the files of two bakes (work + out), in bake order of the steps that own them; content (a .gz decompressed). A heights.json
     whose rooms' heights differ but hold (heights_hold(): threshold and margin) is HOLDS, not a difference."""
     a, b = _listing(a_work, a_out), _listing(b_work, b_out)
     differ = 0
+    drawn = None
     for rel in sorted(set(a) | set(b)):
         if rel in exclude:
             print("EXCLUDED %s" % rel)
@@ -171,6 +180,15 @@ def compare(a_work, a_out, b_work, b_out, exclude=()):
             db = f.read()
         if content(rel, da) == content(rel, db):
             print("EQUAL    %s%s" % (rel, "" if da == db else " (container differs)"))
+            continue
+        if flf.is_drawn(rel):
+            if drawn is None:
+                drawn = flf.hold(os.path.dirname(_path(rel, a_work, a_out)), os.path.dirname(_path(rel, b_work, b_out)))
+            if drawn[0]:
+                print("HOLDS    %s: %s" % (rel, drawn[1]))
+                continue
+        if os.path.basename(rel) == "manifest.json" and steady_manifest(da, db):
+            print("HOLDS    %s: equal but for the drawn far files' sums" % rel)
             continue
         held = heights_hold(rel, content(rel, da), content(rel, db))
         if held is not None and held[0]:

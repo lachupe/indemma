@@ -37,6 +37,7 @@
   "mouth_land": "a seated mouth's pocket that does not hold is a defect",
   "water_outlines": "a straight water run on a cell line or a square corner is a defect",
   "planes_tiles": "a planes tile that failed kept old land",
+  "far_levels": "a far tile in the shipped file that is not the store's packed piece is a defect",
   "canyon_exits": "a held canyon wall point on an exit's tube is a defect",
   "statements": "the hand's statements hold in the baked world",
   "gem_thresholds": "a gem's door threshold off its way's floor is a defect",
