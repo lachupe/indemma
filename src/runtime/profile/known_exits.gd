@@ -7,6 +7,17 @@ static func _unknown(catalogue: MapCatalogue, id: String, direction: String) -> 
 static func shown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return BakedRooms.visible(catalogue, id, direction) and not _unknown(catalogue, id, direction)
 
+static func covered(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return BakedRooms.visible(catalogue, id, direction) and _unknown(catalogue, id, direction) and BakedEdges.secret_exit(catalogue, id, direction)
+
+static func drawn(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return shown(catalogue, id, direction) or covered(catalogue, id, direction)
+
+static func entry(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
+	if covered(catalogue, id, direction):
+		return TypedRead.dict(TypedRead.dict(catalogue.rooms[id], "exits"), direction)
+	return named(catalogue, id, direction, TypedRead.dict(catalogue.exits_of(id), direction))
+
 static func target(catalogue: MapCatalogue, id: String, direction: String) -> String:
 	return "" if _unknown(catalogue, id, direction) else str(BakedRooms.exit_value(catalogue, id, direction, "target"))
 
