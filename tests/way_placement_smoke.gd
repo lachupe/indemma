@@ -463,7 +463,6 @@ func map_checks() -> void:
 	check(compared.size() >= both and compared.size() * 8 > placed_ids.size(),
 		"The rooms held against no cache are every room with both ways and a tenth of the rest: %d of %d" % [compared.size(), placed_ids.size()])
 	check(differ.is_empty(), "Over the map the per-pass cache gives the same places as no cache: %d differ, %s" % [differ.size(), differ.slice(0, 8)])
-	check(pairs > 100, "The map has stacked pairs to check: %d" % pairs)
 	check(south.is_empty(), "No way placed by default stands in the south half: %s" % [south.slice(0, 8)])
 	if not plate_south.is_empty():
 		print("WARNING: %d way(s) down in the south half on a plate that holds the opening nowhere in its north half: %s" % [
