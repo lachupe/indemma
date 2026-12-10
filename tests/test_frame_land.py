@@ -170,11 +170,16 @@ class ShellFrame(unittest.TestCase):
         self.assertFalse(np.any(land.kind[mask(land, row(9, 0, 0))] == fl.SHELL), "the strip past the mouth went to the shell")
         self.assertFalse(fl.make(rows).shell, "a frame with no shell room is the shell's")
 
-    def test_the_land_reads_a_rooms_words_as_the_shell_does(self):
-        # 110036 Landing (block B2): the shell owned it by its words (an underground lake), the land by its name alone
-        said = fl.said_of({"name": "Landing", "text": "A small underground lake.", "deathtrap": True})
-        self.assertEqual(said, {"name": "Landing", "desc": "A small underground lake.", "loadflags": "DEATHTRAP"})
-        self.assertEqual(fl.said_of(None)["desc"], "")
+    def test_the_land_takes_the_shells_rooms_from_its_record(self):
+        shell = fl.shell_of_record({"rooms": [5, "6"], "frames": ["space:cave"]})
+        self.assertEqual(fl.shelled("space:cave", {"5": 0, "6": 0, "7": 0}, shell), {"5", "6"})
+        self.assertEqual(fl.shelled("space:house", {"5": 0, "6": 0}, shell), set(), "a frame the shell does not bake")
+
+    def test_a_world_folder_without_the_shells_record_is_refused(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(FileNotFoundError):
+                fl.shell_of(folder)
 
     def test_a_shell_frame_gets_its_shell_plane(self):
         """Every shell frame, land or none, gets the surround's plane by one rule (shell_rock()); all shell: the rooms' window alone; kept

@@ -131,6 +131,7 @@ from bake.shared.world_io import derived_coarse  # noqa: E402,F401
 from bake import cave_shell
 from bake.side_pieces import side_compose
 from bake.side_pieces import side_pieces
+from bake.side_pieces import frame_land
 from bake.coarse_plan import coarse_bodies
 from bake.land import horns
 from bake.side_plan import side_hand
@@ -249,6 +250,8 @@ def argument_parser():
                         "room's facts, shipped as OUT/rooms.json.gz with its twin rooms.var")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
+    parser.add_argument("--shell-rooms", default=None, metavar="FILE", help="stage 2: the rooms and frames the cave shell bakes (python3 -m bake.cave_shell.shell_members, release step 6c), "
+                        "kept in OUT as shell_rooms.json for the frames' land (bake/side_pieces/frame_land.py)")
     parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
                         "final plates and seated in the cave shell into OUT/ways.json.gz (bake/ways/way_records.py)")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
@@ -739,6 +742,8 @@ def planes_stage(ctx):
     from bake.cave_shell import rooms as shell_rooms
     from bake.rooms import room_floors
     edges = shipped_edges(args)
+    if args.shell_rooms:
+        shutil.copyfile(args.shell_rooms, os.path.join(args.out, frame_land.SHELL_ROOMS))
     site_step.write(args.map, edges, args.out, log)
     play_zones.write(args.out, log)
     room_floors.write(args.map, shell_rooms.floor_rooms(edges, args.map) if os.path.exists(edges) else None, args.out, log)

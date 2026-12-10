@@ -149,7 +149,7 @@ if (( run )); then
   landrun="$(run_of "$work/step5.log")"
   [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot named in $work/step5.log" >&2; exit 1; }
 fi
-bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--snapshot-run=$landrun"
+bake_command release-world "--out=$release" "--ledges=$ledges" "--ways=$ways" "--edge-land=$edges_land" "--shell-rooms=$shell_rooms" "--snapshot-run=$landrun"
 step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs" "${command[@]}"
 mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(realpath -m "$release")" "--out=$inputs/.ways_seated.json.gz" \
   "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people")

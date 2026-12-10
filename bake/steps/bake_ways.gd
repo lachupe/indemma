@@ -159,12 +159,12 @@ static func give_shell() -> bool:
 	var shell: String = BakeLoad.argument("shell-rooms")
 	if shell.is_empty():
 		return true
-	var listed: Variant = JSON.parse_string(FileAccess.get_file_as_string(shell))
-	if not listed is Array:
-		push_error("bake_ways: %s is not a list of rooms" % shell)
+	var record: Variant = JSON.parse_string(FileAccess.get_file_as_string(shell))
+	if not record is Dictionary or not (record as Dictionary).get("rooms") is Array:
+		push_error("bake_ways: %s holds no list of rooms under \"rooms\"" % shell)
 		return false
 	WayRules.shell_given = true
-	for id: Variant in listed:
+	for id: Variant in ((record as Dictionary)["rooms"] as Array):
 		WayRules.shell_rooms[str(id)] = true
 	return true
 

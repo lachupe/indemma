@@ -112,7 +112,7 @@ NOT_READ = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT).repla
 # world_bake.py's arguments that name an input (a file or a folder), and the stage that first reads it: the map, the Arda folder,
 # the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
 # it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
-ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "edge_land": "fine_field", "ledges": "fine_field", "ways": "planes",
+ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "edge_land": "fine_field", "ledges": "fine_field", "ways": "planes", "shell_rooms": "planes",
                    "front_stairs": "planes", "rooms": "planes",
                    "people": "read",       # O1: the people step's record (bake/inputs/folk.py), held before any stage and read by the land's fronts
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",

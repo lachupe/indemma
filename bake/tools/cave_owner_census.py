@@ -53,7 +53,7 @@ import sys
 import time
 
 from bake.shared.paths import ROOT
-from bake.cave_shell import rooms as R
+from bake.cave_shell import rooms as R, shell_members
 
 CLASSES = ("ruined_gaps_void", "ruined_way_gaps", "double_wall", "cave_worded_built", "builder_worded_built", "cave_words_rock",
            "indoors_cave_named", "windowed_underground", "land_shell_disagree")
@@ -299,7 +299,8 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
     wanted = [f for f in (frames or waves) if f in table["frames"]]
     rows_out, apart, places, n_rooms, after, gaps = [], collections.Counter(), 0, 0, collections.Counter(), collections.Counter()
     here = os.getcwd()
-    os.chdir(ROOT)      # frame_land.shelled() reads the pilot by its path in the project
+    os.chdir(ROOT)
+    shell_of = frame_land.shell_of_record(shell_members.shell_record(edges_path, map_path))
     try:
         for frame in wanted:
             rows = table["frames"][frame]["rooms"]
@@ -316,9 +317,7 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
 
             def shaft(at, storey=0):
                 return any(a <= at[0] * R.CELL <= c and b <= at[1] * R.CELL <= d for a, b, c, d in place.open_over(storey)) if place.voids else False
-            facts = {k: {"name": (names.get(k) or {}).get("name", ""), "text": (names.get(k) or {}).get("desc", ""),
-                         "deathtrap": "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))} for k in rows}   # the bake's facts (load_world())
-            land = frame_land.shelled(frame, rows, table, facts, waves=(frame,))
+            land = frame_land.shelled(frame, rows, shell_of)
             views = {}
             gives_way = surround_gives_way(rows, {k for k, r in rooms.items() if r.shell})
             for k, room in sorted(rooms.items()):

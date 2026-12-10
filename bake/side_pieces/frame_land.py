@@ -84,6 +84,7 @@ from bake.planes import face_kinds as fk
 from bake.cave_shell.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
 from bake.shared import grid
 from bake.side_pieces import frame_land_file
+from bake.edges import edge_index
 from bake.water.water_verdict import is_deck_room
 from bake.water.shape_over import SHAPE_OVER
 
@@ -610,13 +611,12 @@ def outside(rects, ways, px, py):
 
 def ways_out(table):
     """{frame: [(room, side)]} of every frame of the edge table with a way out (frame_ways_out())."""
-    from bake.cave_shell import rooms as shell_rooms
     if not table.get("edges"):
         return {}
-    index = shell_rooms.edges_by_room(table)
+    index = edge_index.edges_by_room(table)
     out = {}
     for fid, f in sorted((table.get("frames") or {}).items()):
-        found = frame_ways_out(f["rooms"], shell_rooms.edges_of_rows(table, index, f["rooms"]))
+        found = frame_ways_out(f["rooms"], edge_index.edges_of_rows(table, index, f["rooms"]))
         if found:
             out[fid] = found
     return out
@@ -1053,54 +1053,53 @@ def wanted_rooms(table):
             if row_field(r, "opens")}
 
 
-def shelled(fid, rows, table, facts=None, waves=(), pilot_path="data/cave_shell_pilot.json", pilot=None, index=None, forms=None, chambers=None):
-    """The rooms of frame `fid` the cave shell draws: a frame of its waves (bake/cave_shell/step.py wave_frames()), each room as the shell owns
-    it (rooms.frame_rooms(): the owner's record, MasonryRule's, FIX.816, and the shell's geometry), so the land and the shell agree.
-    `pilot`, `index` (rooms.edges_by_room()), `forms`, `chambers`: read once by a caller asking for many frames (make_all())."""
-    from bake.cave_shell import rooms as shell_rooms
-    if fid not in waves:
+SHELL_ROOMS = "shell_rooms.json"
+NO_SHELL = {"rooms": frozenset(), "frames": frozenset()}
+
+
+def shell_of_record(record):
+    """The cave shell's record (bake/cave_shell/shell_members.py: {"rooms", "frames"}) as the sets shelled() asks."""
+    return {"rooms": frozenset(str(rid) for rid in record["rooms"]), "frames": frozenset(str(fid) for fid in record["frames"])}
+
+
+def shell_of(folder):
+    """The cave shell's record of the bake's world folder `folder` (shell_rooms.json, written at the release's step 6c and handed to the world
+    bake: world_bake --shell-rooms)."""
+    path = os.path.join(folder, SHELL_ROOMS)
+    if not os.path.exists(path):
+        raise FileNotFoundError("frame land: %s holds no %s (python3 -m bake.cave_shell.shell_members --edges=EDGES --out=FILE; world_bake --shell-rooms)" % (folder, SHELL_ROOMS))
+    with open(path, encoding="utf-8") as handle:
+        return shell_of_record(json.load(handle))
+
+
+def shelled(fid, rows, shell):
+    """The rooms of frame `fid` the cave shell draws: a frame of the shell's waves, each room the shell's record names (`shell`, shell_of())."""
+    if fid not in shell["frames"]:
         return set()
-    if pilot is None:
-        with open(pilot_path) as handle:
-            pilot = json.load(handle)
-    names = {rid: said_of(f) for rid, f in (facts or {}).items() if rid in rows}
-    mine = shell_rooms.edges_of_rows(table, index, rows) if index is not None else None
-    return {rid for rid, room in shell_rooms.frame_rooms(table, rows, names, pilot, forms, chambers, mine).items() if room.shell}
+    return {rid for rid in rows if str(rid) in shell["rooms"]}
 
 
-def said_of(fact):
-    """What the shell reads of a room (rooms.frame_rooms()'s `names`: name, words, load flags) from the map's facts (coarse_bodies.load_world():
-    `text` its words, `deathtrap`): the undrawn falls, so that the land and the shell own a room alike."""
-    fact = fact or {}
-    return {"name": str(fact.get("name") or ""), "desc": str(fact.get("text") or ""), "loadflags": "DEATHTRAP" if fact.get("deathtrap") else ""}
-
-
-def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None, memo=None, ways=None):
+def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None, memo=None, ways=None, shell=None):
     """{frame id: Land} of every frame of the edge table that gets a land; `folder` the bake's world whose sea mask keeps a sea front (sea_fronts()).
     With `shells` (a dict), fills it with {frame id: ShellPlane} of the cave shell's frames (shell_plane()). `lines`: the hand face lines
     (bake/side_plan/side_hand.py face_lines()). `memo`: a bake.side_pieces.side_keys.Memo: each frame's make() from the piece store where its arguments (its rows,
     its rooms' facts, the world kinds its rows open on, its sea fronts, shell, mouths and faces) are the same. `ways`: ways_out(table), made
-    here when None."""
-    from bake.cave_shell import masonry
-    from bake.cave_shell import rooms as shell_rooms, step as shell_step
+    here when None. `shell`: the cave shell's record (shell_of()), none when no frame has a shell."""
     out = {}
     ends = sea_ends(table)
-    waves = set(shell_step.wave_frames(table=table))
+    shell = shell or NO_SHELL
+    waves = shell["frames"]
     ways = ways_out(table) if ways is None else ways
     facts, world_kind = facts or {}, world_kind or {}
-    once = {}
-    if waves:       # what every shelled() reads, read once (602 frames scanned the whole table each: 25 s)
-        with open("data/cave_shell_pilot.json") as handle:
-            once = {"pilot": json.load(handle), "index": shell_rooms.edges_by_room(table), "forms": masonry.forms(), "chambers": masonry.chambers()}
     args = {}
     for fid in sorted(table.get("frames") or {}):
         if table["frames"][fid].get("vessel"):
             continue        # a ship's storeys stand on its hull, its sea is its mooring's (FIX.69/FIX.77; decided by Fable, 2026-11-21)
         rows = table["frames"][fid]["rooms"]
-        shell = shelled(fid, rows, table, facts, waves, **once)
+        shell_here = shelled(fid, rows, shell)
         mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
-        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows, faces) else None, shell, mouths_here, faces)
+        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows, faces) else None, shell_here, mouths_here, faces)
 
     def one(fid):       # a frame's land and its shell's plane (shell_plane())
         rows, shell = args[fid][0], args[fid][4]
@@ -1194,7 +1193,7 @@ def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None
     from bake.side_plan import side_hand
     from bake.shared import hand_layer_files
     shells, ways = {}, ways_out(table)
-    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layer_files.OVERLAYS)[0], memo, ways)
+    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layer_files.OVERLAYS)[0], memo, ways, shell_of(folder) if folder else None)
     if out:
         with open(os.path.join(out, "frame_land.bin"), "wb") as handle:
             handle.write(encode(lands, shells, ways))

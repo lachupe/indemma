@@ -1,6 +1,4 @@
 [
-["bake.side_pieces.frame_land", "bake.cave_shell.rooms", "present at S0 (side_pieces imports cave_shell); resolved in S6 by one of PLAN-A1's four rules"],
-["bake.side_pieces.frame_land", "bake.cave_shell.step", "present at S0 (side_pieces imports cave_shell); resolved in S6 by one of PLAN-A1's four rules"],
 ["bake.shared.story_cache", "a dynamic import", "importlib.util.resolve_name: name arithmetic for relative imports in the key's own graph walk; it imports nothing (B1 moves it to code_ran)"],
 ["bake.shared.story_cache", "bake.bake_inputs", "the sums of the bake's handed files and the arguments that name an input: the whole input declaration; story_cache becomes code_ran in B1 and this entry goes then"],
 ["bake.shared.surface_recipe", "a dynamic import", "__import__('re'): the standard library, spelled that way for a one-line pattern table"],

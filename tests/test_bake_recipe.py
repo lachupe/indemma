@@ -58,7 +58,7 @@ class ReleaseDryRun(unittest.TestCase):
         work, inputs = self.paths()
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("release-land", work + "/land"))
         two = self.recipe_of("release-world", work + "/world", ledges=inputs + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>",
-                             ways=inputs + "/ways.json.gz", edge_land=inputs + "/edges_land.json.gz")
+                             ways=inputs + "/ways.json.gz", edge_land=inputs + "/edges_land.json.gz", shell_rooms=inputs + "/shell_rooms.json")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 

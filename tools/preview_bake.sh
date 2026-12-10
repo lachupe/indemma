@@ -175,6 +175,7 @@ cmd_edge_land=(python3 -m bake.edge_land.transform_edge_land "--map=$map" "--lan
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)
 cmd_edge_marks=(python3 -m bake.coarse_plan.coarse_bodies carry "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")
 cmd_compose=(python3 -m bake.side_pieces.side_compose --map "$map" --edges "$out/edges.json.gz" --heights "$out/heights.json" --out "$out/sides.json")
+cmd_shell=(python3 -m bake.cave_shell.shell_members "--edges=$out/edges.json.gz" "--map=$map" "--out=$out/shell_rooms.json")
 cmd_pieces=(python3 -m bake.side_pieces.side_pieces --map "$map" --world "$out" --out "$out/side_pieces.bin")
 cmd_smoke=(tools/godot_slot.sh ./run.sh --quiet --headless --script "tests/$smoke_name.gd" -- "--map=$map")
 cmd_capture=()
@@ -198,7 +199,7 @@ if (( dry )); then
   echo "preview_bake: dry run, planned commands (nothing is written):"
   if (( land )); then plain "${cmd_land[@]}"; fi
   if (( edges )); then plain "${cmd_people[@]}"; plain "${cmd_layout[@]}"; plain "${cmd_edges[@]}"; plain "${cmd_side_bank[@]}"; plain "${cmd_edge_land[@]}"; plain "${cmd_edge_marks[@]}"; fi
-  if (( sides )); then plain "${cmd_compose[@]}"; plain "${cmd_pieces[@]}"; fi
+  if (( sides )); then plain "${cmd_compose[@]}"; plain "${cmd_shell[@]}"; plain "${cmd_pieces[@]}"; fi
   [[ -n "$smoke_name" ]] && show "${cmd_smoke[@]}"
   [[ -n "$capture" ]] && { printf '    CAPTURE_VIEWS=%q MUME_WORLD_FINE=%q' "${CAPTURE_VIEWS:-play,wide}" "$out"; printf ' %q' "${cmd_capture[@]}"; echo; }
   if (( verify )); then
@@ -313,6 +314,7 @@ if (( land || edges || sides || play )); then
       [[ -f "$out/edges.json.gz" && ! -L "$out/edges.json.gz" ]] || echo "preview_bake: sides on the shipped edge table (no edge step in this output)"
       unlink_output sides.json side_pieces.bin side_ways.json.gz frame_land.bin
       run_step compose "${cmd_compose[@]}"
+      unlink_output shell_rooms.json; run_step shell "${cmd_shell[@]}"
       run_step pieces "${cmd_pieces[@]}"
     fi
     if (( play )); then unlink_output play_zones.json; run_step play python3 -m bake.play_zones "--out=$out"; fi

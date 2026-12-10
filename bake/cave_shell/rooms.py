@@ -15,6 +15,7 @@ import re
 from dataclasses import dataclass, field, replace
 
 from bake.cave_shell import shell_rock, space, tone, ways
+from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
 from bake.shared.paths import ROOT
 from bake.side_pieces.ruined_kits import RUINED_KITS
@@ -593,21 +594,6 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
         if "DEATHTRAP" in str(said.get("loadflags", "")) and falls.is_fall(said.get("name", ""), said.get("desc", "")):
             room.owner = "built"
     return rooms
-
-
-def edges_by_room(table):
-    """{room: [index into table["edges"]]} of every edge's faces: edges_of_rows()'s index, built once for many frames."""
-    out = collections.defaultdict(list)
-    for i, e in enumerate(table.get("edges") or ()):
-        for f in ("a", "b"):
-            if e.get(f) is not None:
-                out[e[f]].append(i)
-    return out
-
-
-def edges_of_rows(table, index, rows):
-    """The table's edges of `rows` in the table's order (frame_rooms()'s `mine`), from edges_by_room()'s `index`."""
-    return [table["edges"][i] for i in sorted({i for rid in rows for i in index.get(rid, ())})]
 
 
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a frame row's wall letters (frame_geometry.gd)
