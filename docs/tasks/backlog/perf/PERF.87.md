@@ -50,6 +50,9 @@ need a stable shuffled instance order beside DialFollow's counts); the dial's ex
 Updated: 2026-12-10
 Commit: branch perf/detail-curve
 Implemented: see Goal and scope
-Validation: pending
+Validation: detail_curve_smoke ok (97 checks), graphics_settings_smoke ok, block_batch_smoke passed; quick_gate PASSED.
+perf_tour gpu laptop (default zoom only): draws 228 / prims 68305 both, stay 30.8 -> 31.7 fps, walk 16.4 -> 17.2 fps (noise).
+frame_cost_probe props near, zoom 150: Old East Road prims 1.75M -> 1.53M, draws 3226 -> 2891; Mirkwood prims 2.77M -> 2.46M,
+draws 2045 -> 1839; zoom 40: -1 to -4 %. Numbers: <storage>/perf/detail-curve-1210/NOTES.md
 Next action: land with a look on the laptop at a zoomed-out wood and Bree
 Blockers / unverified: none
