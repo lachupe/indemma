@@ -35,6 +35,9 @@ VOLATILE = frozenset(("sha256", "sha1", "bytes", "owned_cells", "runs_count", "p
 WATER_DRAWN = ("rooms", "waded", "decks")
 WORLD_READ = ("schema", "box", "height", "height_fine", "classes", "surface")
 HARNESS = "bake/steps/far_tiles.gd"
+HARNESS_DONE = "^far_tiles: [0-9]+ tiles in "
+HARNESS_BOOT_S = 300
+HARNESS_TILE_S = 10
 MACHINE_KEY = "FAR_TILES"
 CELL = cover_field.CELL
 
@@ -230,7 +233,7 @@ class Reads:
         self.shared = dict(shared or {})
 
     def ctx(self):
-        return {"levels": digest_of([sorted(level.items()) for level in LEVELS]), "fade": land_table.FAR_FADE,
+        return {"levels": digest_of([sorted(level.items()) for level in LEVELS]), "fade": land_table.FAR_FADE, "method": land_table.FAR_METHOD,
                 "field": digest_of((cover_field.VERSION, cover_field.BYTES, cover_field.REACH)), "reach": READ_REACH, **self.shared}
 
     def tile(self, key):
@@ -346,6 +349,20 @@ def link_handed(release, jobs):
         os.symlink(os.path.join(os.path.abspath(release), name), os.path.join(jobs, name))
 
 
+def harness_seconds(tiles):
+    return HARNESS_BOOT_S + tiles * HARNESS_TILE_S
+
+
+def harness_tail(run_out, lines=25):
+    said = []
+    for name in ("meta.txt", "godot.log"):
+        path = os.path.join(run_out, name)
+        if os.path.exists(path):
+            with open(path, errors="replace") as handle:
+                said.append("far levels: the end of the harness's %s:\n%s" % (name, "".join(handle.readlines()[-lines:])))
+    return "\n".join(said) if said else "far levels: the harness left no log in %s" % run_out
+
+
 def godot_draw(release, inputs, say=print):
     def draw(window, todo):
         refusal = machine_refusal(len(todo))
@@ -367,13 +384,19 @@ def godot_draw(release, inputs, say=print):
                 json.dump({"tiles": rows}, handle)
             data = os.path.join(jobs, "data")
             os.makedirs(data)
-            command = ["tools/headless_gpu_run.sh", "--gpu=auto", "--out=" + os.path.join(jobs, "run"), "--data=" + data, "--",
+            limit = harness_seconds(len(todo))
+            run_out = os.path.join(jobs, "run")
+            command = ["tools/headless_gpu_run.sh", "--gpu=auto", "--method=" + land_table.FAR_METHOD, "--out=" + run_out, "--data=" + data,
+                       "--timeout=%d" % limit, "--done=" + HARNESS_DONE, "--",
                        "--script", "res://" + HARNESS, "--", "--jobs=" + jobs]
+            env = dict(os.environ, GODOT_SLOT_TIMEOUT=str(limit), GODOT_SLOT_UNCAPPED="1")
             try:
-                status = subprocess.call(["tools/godot_slot.sh"] + command, cwd=PROJECT)
+                status = subprocess.call(["tools/godot_slot.sh"] + command, cwd=PROJECT, env=env)
                 failure = "" if status == 0 else "the harness exited %d" % status
             except KeyboardInterrupt:
                 failure = "interrupted"
+            if failure:
+                say(harness_tail(run_out))
             driver = ""
             if os.path.exists(os.path.join(jobs, "driver.json")):
                 with open(os.path.join(jobs, "driver.json")) as handle:
