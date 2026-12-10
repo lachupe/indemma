@@ -296,7 +296,7 @@ def listing(rooms):
 
 
 def window_dry(rooms, shares, pt_of, x0, x1, y0, y1, Iw, Jw):
-    """The marsh's dry ground in a window of the water's shape (bake/water_bake.py; FEAT.93): the points of a marsh's reach the noise
+    """The marsh's dry ground in a window of the water's shape (bake/water/water_bake.py; FEAT.93): the points of a marsh's reach the noise
     leaves wet ground (dry()), the share blended over the rooms' sides (share_field()), a lone pond in the marsh a pool with a wandering
     shore (pond_dry()). `rooms` the rooms of water ({id: {rect, name}}), `shares` {marsh room: share}, `pt_of` (x, y) cells -> points,
     the window x0..x1, y0..y1 and its points' absolute indices Iw, Jw. Returns (dry mask, marsh room ids, their rects (i0, i1, j0, j1,

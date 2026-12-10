@@ -948,7 +948,7 @@ class Clashes(unittest.TestCase):
 
 
 class WaterMouths(unittest.TestCase):
-    """bake/mouth_water.py (the user, 2026-11-16: "Make sure we draw them still, even if the water is 'dangerously close'"): a water room's
+    """bake/water/mouth_water.py (the user, 2026-11-16: "Make sure we draw them still, even if the water is 'dangerously close'"): a water room's
     mouth is seated however close the water while land stands behind its side, the highest bank first, never under the water; open water
     all round, a way behind a waterfall or out of a room under the water stays unlaid."""
     PLATE = dict(PLATE, water=15.0)
@@ -995,7 +995,7 @@ class WaterMouths(unittest.TestCase):
         return (ny[w] - 5.5) * ml.CELL, (ex[w] - 5.0) * ml.CELL
 
     def test_no_bank_seat_under_a_bridges_deck(self):
-        from bake import mouth_water
+        from bake.water import mouth_water
         fine, wet, _out = self.land()
         out, along = self.frame()
         w = self.win()
@@ -1026,7 +1026,7 @@ class WaterMouths(unittest.TestCase):
     def test_the_falls_sides_are_read_from_the_overlays_by_server_id(self):
         import json
         import tempfile
-        from bake import mouth_water
+        from bake.water import mouth_water
         with tempfile.TemporaryDirectory() as root:
             os.makedirs(os.path.join(root, "data", "overlays"))
             with open(os.path.join(root, mouth_water.OVERLAYS[1]), "w") as handle:
@@ -1185,7 +1185,7 @@ class Held(unittest.TestCase):
 
     def test_a_mouth_under_a_bridge_is_roofed_by_the_deck(self):
         """116953 W: the pocket's walls under a bridge's deck stand to its underside (the decks' clearance never undoes them)."""
-        from bake import bridges_under as bu
+        from bake.water import bridges_under as bu
         deck = {"kind": "bridge", "c": [5.0, 6.0], "f": 19.5, "along": "x"}
         roof = ml.deck_roof({"7": deck}, BOX, SHAPE)
         low = float(bu._under_top(19.5))

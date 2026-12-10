@@ -397,14 +397,14 @@ FILE_READS = {
     "sea_mask.bin": "bake/land/sea.py",
     "faces.bin": "bake/face_kinds.py",
     "water.bin": "bake/planes_faces.py",
-    "water_sheet.bin": "bake/water_verdict.py",
+    "water_sheet.bin": "bake/water/water_verdict.py",
     "cover.bin": "bake/cover_stage.py",
     "surface_mask.bin": "bake/surface_io.py",
     "height_fine.bin": "the height step (tools/world_bake.py); WorldSurface.load_file opens it; dies in FEAT.586 (land outputs as tile pieces)",
     "world.var": "world.json's twin (bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586 (land outputs as tile pieces)",
     "sea_mask.var": "sea_mask.json's twin (bake/land/sea.py, bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
-    "water.var": "water.json's twin (bake/water_model.py, bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
-    "water.json": "bake/water_model.py (the water spec); WorldSurface.load_file opens its twin; dies in FEAT.586",
+    "water.var": "water.json's twin (bake/water/water_model.py, bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
+    "water.json": "bake/water/water_model.py (the water spec); WorldSurface.load_file opens its twin; dies in FEAT.586",
 }
 
 

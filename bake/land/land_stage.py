@@ -25,7 +25,7 @@ CHANGED_TEXEL = 1e-6
 
 
 def fall_cells_of(args):
-    """The client's fall cells (bake_facts.gd's `fall_cells`, bake/falls.py) from the settle input, empty without one."""
+    """The client's fall cells (bake_facts.gd's `fall_cells`, bake/water/falls.py) from the settle input, empty without one."""
     if not getattr(args, "settle", None):
         return []
     with open(args.settle) as handle:

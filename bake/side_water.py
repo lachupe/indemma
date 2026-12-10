@@ -158,7 +158,7 @@ def sheet_of(path, world, shape):
     ws = (world.get("surface") or {}).get("water_sheet")
     if not ws or not os.path.exists(path):
         return None
-    from bake import water_verdict
+    from bake.water import water_verdict
     with open(path, "rb") as handle:
         raw = zlib.decompress(handle.read())
     runs, heights = water_verdict.decode_sheet(raw, int(ws["runs_count"]), int(ws["points"]))

@@ -28,7 +28,7 @@ class Plan(unittest.TestCase):
         self.assertEqual(gate_auto.plan(["tools/thing.py", "tests/test_x.py"], picker=fake_picker)["kind"], "tools")
         self.assertEqual(gate_auto.plan([], picker=fake_picker)["kind"], "none")
         for path in ("bake/land/pits.py", "tools/world_bake.py", "tools/planes_faces_stage.py", "bake/planes_faces.py",
-                     "bake/water_bake.py", "data/overlays/heights_hand.json", "data/overlays/land_hand.json",
+                     "bake/water/water_bake.py", "data/overlays/heights_hand.json", "data/overlays/land_hand.json",
                      "data/overlays/found.json",
                      "data/overlays/landmarks_hand.json"):      # FEAT.137 P3: its fall facts change the land
             chosen = gate_auto.plan([path], picker=fake_picker)

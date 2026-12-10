@@ -4,7 +4,7 @@ column 104361-104394 and 104383-104392, the Lhun mouth) and land_hand.json's ope
 and this locked in water where the player can move." Such a side has no bank, no levee and no shore of its own: the room's water
 runs out over it into the open water beyond.
 
-One geometry for the bake's two readers: the water stage (bake/water_bake.py: the water runs across the side, no bank is raised
+One geometry for the bake's two readers: the water stage (bake/water/water_bake.py: the water runs across the side, no bank is raised
 in its apron) and the bake's verify (bake/tools/verify.py: open_side_faults(), no land over the room's water along the side).
 A room's rect is in cells (west, south, width, height); a fine point (I column, J row) is read in the same cells through the box."""
 from __future__ import annotations

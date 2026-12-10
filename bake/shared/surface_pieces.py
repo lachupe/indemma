@@ -56,9 +56,9 @@ class Hasher:
         self.chunk(a.tobytes())
 
     def value(self, v):
-        """Any value the surface's resume reads (surface_resume._pickled(): a set by its members, an array by its bytes)."""
-        from bake.shared.surface_resume import _pickled
-        self.chunk(_pickled(v))
+        """Any value the surface's resume reads (surface_resume.value_bytes(): a set by its members, an array by its bytes)."""
+        from bake.shared.surface_resume import value_bytes
+        self.chunk(value_bytes(v))
 
     def hexdigest(self):
         return self.h.hexdigest()

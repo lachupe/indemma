@@ -1,4 +1,4 @@
-"""The water pass's identity rules (FEAT.517 water, bake/water_bake.py):
+"""The water pass's identity rules (FEAT.517 water, bake/water/water_bake.py):
 
   - no hash seed: the water of one map is the same bytes under PYTHONHASHSEED 0 and 1 (water_joins.water_links() returns a sorted list;
     a river room's meander side comes from its two neighbours sorted by id), each seed a child process;
@@ -16,7 +16,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import water_bake as wb  # noqa: E402
+from bake.water import water_bake as wb  # noqa: E402
 from bake.land.room_reaches import roomed_key  # noqa: E402
 
 CHILD = r"""
@@ -106,7 +106,7 @@ if __name__ == "__main__":
 
 
 class WindowPieces(unittest.TestCase):
-    """bake/water_pieces.py: a window whose inputs hash the same is read back; incremental == cold by bytes; the change log names the
+    """bake/water/water_pieces.py: a window whose inputs hash the same is read back; incremental == cold by bytes; the change log names the
     reaches whose records changed."""
 
     def run_with(self, store, rooms_edit=None):

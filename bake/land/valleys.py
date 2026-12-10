@@ -3,7 +3,7 @@ steep cuts"): a hand course (rivers_hand.json) and a far river (bake/land/arda_r
 
 One rule, one number: beside such water the land stands at most SLOPE a unit over the water for each unit away from it, out to REACH;
 past it the slope it may keep steepens over FADE to 45 degrees (bank()), so the cut meets the land on a slope, never in a wall, by LIMIT at
-the farthest; and where the bank rule raises the land beside it (bake/banks.py), the raise falls back to the land at SLOPE too, not at 45
+the farthest; and where the bank rule raises the land beside it (bake/water/banks.py), the raise falls back to the land at SLOPE too, not at 45
 degrees. The water's edge is then a crossing of a
 slope, not of a flat shelf at the sheet's height: the land's coarse rings (8 and 16 units a vertex, WorldTerrain) cut the sheet on a line
 that follows the shore instead of stepping by their own quads, and the course reads as a river in its bed, not a ditch.

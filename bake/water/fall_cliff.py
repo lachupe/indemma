@@ -1,6 +1,6 @@
 """A massif room's step into a fall: the land past that side is air (the user, 2026-11-22, at Durin's summit 38005: "a platform on the mountain with
 cliffs dropping down west, north and east. Not some bulky edges first"). tools/massifs.py lays it after the plateau: the land past the side starts
-well under the plateau and keeps falling, so the plateau ends in a cut face right on the side's line. Which rooms are falls: bake/falls.py."""
+well under the plateau and keeps falling, so the plateau ends in a cut face right on the side's line. Which rooms are falls: bake/water/falls.py."""
 from __future__ import annotations
 
 import math
@@ -8,7 +8,7 @@ import math
 import numpy as np
 
 from bake.land import face_line
-from bake.falls import is_fall
+from bake.water.falls import is_fall
 from bake.shared.exit_rule import walk_kind
 from bake.shared.grid import FINE, east_cells, north_cells
 
@@ -21,7 +21,7 @@ COMPASS = ("north", "east", "south", "west")
 
 
 def fall_room(room):
-    """Whether a room is air one falls through: MMapper's DEATHTRAP flag and a fall's words (bake/falls.py is_fall())."""
+    """Whether a room is air one falls through: MMapper's DEATHTRAP flag and a fall's words (bake/water/falls.py is_fall())."""
     return bool(room.get("deathtrap")) and is_fall(room.get("name"), room.get("text"))
 
 
@@ -55,7 +55,7 @@ def falls_of(inputs):
 
 
 def letters(exits, falls):
-    """The compass letters of a room's exits that step into a fall (`falls`: their ids), by bake/falls.py's walk_kind()."""
+    """The compass letters of a room's exits that step into a fall (`falls`: their ids), by bake/water/falls.py's walk_kind()."""
     return {d[0] for d, ts, fl in exits if d in COMPASS and walk_kind(fl, ts, lambda t: t in falls) == "death"}
 
 

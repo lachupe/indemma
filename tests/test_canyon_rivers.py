@@ -14,7 +14,7 @@ import numpy as np  # noqa: E402
 from bake import abrupt_face as af  # noqa: E402
 from bake import canyon_planes as cp  # noqa: E402
 from bake import planes_faces as pf  # noqa: E402
-from bake import water_verdict  # noqa: E402
+from bake.water import water_verdict  # noqa: E402
 import planes_join  # noqa: E402
 
 

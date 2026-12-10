@@ -9,10 +9,10 @@ from bake.shared.grid import FINE
 
 
 def deck_roof(plates, box, shape):
-    """Per fine point of `shape`, the land's highest under a bridge's deck (bake/bridges_under.py: DECK_CLEAR under its top; float16 never
+    """Per fine point of `shape`, the land's highest under a bridge's deck (bake/water/bridges_under.py: DECK_CLEAR under its top; float16 never
     over it), +inf off the bridges' cells. A mouth under a bridge (116953 W, the culvert under 116934) is roofed by the deck: its land is
     laid no higher (roofed(), so the decks' clearance never undoes it) and a wall that meets the deck's underside stands to the deck."""
-    from bake import bridges_under as bu
+    from bake.water import bridges_under as bu
     roof = np.full(shape, np.inf)
     for _bid, b in sorted(plates.items()):
         if b.get("kind") != "bridge" or "c" not in b or "f" not in b:
@@ -29,7 +29,7 @@ def under_roof(land, roof, mine=None):
     another's: walks, stand areas, water, an earlier mouth's ground; the bake re-check moved 116953 W's and 118750 E's bridge walks)."""
     if roof is None or not np.isfinite(roof).any():
         return land
-    from bake import bridges_under as bu
+    from bake.water import bridges_under as bu
     near = (land > roof) & (land <= roof + bu.DECK_CLEAR + bu.ABOVE_MOST)
     if mine is not None:
         near &= mine
@@ -43,7 +43,7 @@ def own_deck(plate, roof, floor):
     other room (a deck over another room's edge leaves its threshold dipped: E22). Pure."""
     if roof is None or plate.get("kind") != "bridge" or not np.isfinite(roof).any():
         return None
-    from bake import bridges_under as bu
+    from bake.water import bridges_under as bu
     from bake.mouth_land import LIP
     return np.isfinite(roof) & (np.abs(roof + bu.DECK_CLEAR - floor) <= LIP)
 

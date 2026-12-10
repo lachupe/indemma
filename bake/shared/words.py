@@ -15,7 +15,7 @@ SHEER_ALT = r"cliffs?|sheer|precipices?|escarpments?|scarps?|vertical|flume|rock
 OVERHANG_ALT = r"overhang(?:s|ing)?"
 # A marsh: the water sheets' and the ground paint's name test (surface_recipe.MARSH_WORDS, hand), the reeds of a marsh's side kinds
 # (side_kinds adds REEDS_ALT), a wet name (surface_borders adds WATERWAY_ALT). MARSH_ROOM_ALT is the one list of a SHALLOW room's marsh
-# (bake/marsh.py marshiness(), BAKE.5: it was the client's, GroundEdges.marshiness(); the client now reads the bake's value).
+# (bake/water/marsh.py marshiness(), BAKE.5: it was the client's, GroundEdges.marshiness(); the client now reads the bake's value).
 MARSH_ALT = r"marsh\w*|swamp\w*|bogs?|boggy|fens?|mire|morass|quagmire|wetlands?"
 REEDS_ALT = r"reeds?|rushes"
 MARSH_ROOM_ALT = (r"marsh(?:es|y|lands?)?|swamps?|swampy|bogs?|boggy|fens?|mires?|morass|sedges?|reeds?|rushes|quagmire|flooded|wetlands?|"

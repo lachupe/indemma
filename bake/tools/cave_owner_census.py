@@ -277,7 +277,7 @@ def double_sides(rooms, room, walls, ways, view, ruined, gives_way=lambda at: Tr
 
 
 def undrawn_fall(said):
-    from bake import falls
+    from bake.water import falls
     return "DEATHTRAP" in str(said.get("loadflags", "")) and falls.is_fall(said.get("name", ""), said.get("desc", ""))
 
 

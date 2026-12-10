@@ -21,11 +21,12 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import water_bake, water_model
+from bake.water import water_model
+from bake.water import water_bake
 from bake.land.bank_levels import bank_levels
 from bake.land import water_falls
 from bake.land import story  # noqa: E402
-from bake.water_joins import fall_links, real_fall, lip_banks as fall_lip_banks  # noqa: E402
+from bake.water.water_joins import fall_links, real_fall, lip_banks as fall_lip_banks  # noqa: E402
 
 
 def room(x, y, name, exits=(), terrain="WATER"):

@@ -46,7 +46,8 @@ import os
 
 import numpy as np
 
-from bake import abrupt_face, building_fronts, mouth_frames, mouth_relief, mouth_water
+from bake import abrupt_face, building_fronts, mouth_frames, mouth_relief
+from bake.water import mouth_water
 from bake.land import face_line
 from bake.sockets import gem_fronts
 from bake.shared import land_codecs, vocab
@@ -1147,7 +1148,7 @@ def near_rows(corridors, boxes, win, box):
 def digest_of(m, plate, win, box, before, keep, stands, walks, band, parts, roof, part_, others, banked, shut, floor, wet, row):
     """The digest of all one mouth's laying reads (FEAT.517 R2 A, _lay_all()'s pieces): its record and plate, its window's land and masks,
     the stand areas about it, the frames' table (mouth_frames.table(), read by the frame's fit) and the switches of the laying."""
-    from bake.join_pieces import digest
+    from bake.shared.piece_digest import digest
     return digest(m, plate, win, box, before, keep, [(mask, float(med), bool(own)) for mask, med, own in stands], walks, bool(band),
                   {k: parts[k] for k in sorted(parts)}, roof, part_, others, bool(banked), shut, float(floor), wet, row,
                   _frames_bytes(), bool(mouth_relief.HILLS_ON_FLAT))
@@ -1446,7 +1447,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
 from bake.mouth_held import Held, laid_mask, laid_of, ring, runs_of, stored  # noqa: E402,F401  (re-exported: the laid land read back and held)
 from bake.mouth_body import HOLLOW_LEFT, canyon_rim, canyon_sunk, close_hollows, floor_points, mouth_rim, rim_steps, stood_of  # noqa: E402,F401  (the body against the land round it)
 from bake.mouth_deck import deck_roof, own_deck, roofed, under_roof  # noqa: E402,F401  (the mouths under a deck and on their own)
-from bake.mouth_water import SHORE_BAND, shore_of  # noqa: E402,F401  (a bank mouth's shore)
+from bake.water.mouth_water import SHORE_BAND, shore_of  # noqa: E402,F401  (a bank mouth's shore)
 from bake.mouth_choice import RIM_EASE, SET_IN, grade, hand_seats, rim_margin, seats_to_try  # noqa: E402,F401  (the seats tried and the choice)
 from bake import mouth_sunk  # noqa: E402  (the bare ordinary mouth: lay())
 from bake.mouth_grid import corridor_lines, off_line, rock_texels  # noqa: E402,F401  (the window's rasters)

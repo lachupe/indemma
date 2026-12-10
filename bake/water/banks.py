@@ -16,7 +16,7 @@ import math
 
 import numpy as np
 
-from bake import water_verdict as V
+from bake.water import water_verdict as V
 from bake.land import valleys
 from bake.shared.common import f16_up
 from bake.shared.grid import FINE
@@ -229,7 +229,7 @@ def _pass(land, final, sheet, held, base, soft, away=None, pieces=None, k=0):
         dig = None
         got = None
         if pieces is not None:
-            from bake.join_pieces import digest
+            from bake.shared.piece_digest import digest
             dig = digest(r0, r1, w0, w1, land[w0:w1], final[w0:w1], sheet[w0:w1], held[w0:w1], base[w0:w1], soft,
                          None if away is None else away[w0:w1])
             got = pieces.get("%d/%d" % (k, r0), dig)

@@ -4,7 +4,7 @@ stays between two points of one room's stand area (its core, heights.json). A cu
 where people stand (16428: nine cut edges along its core's west rim, the land continuous across them, a face line that wobbled a point
 into the floor). One rule after every cut writer, as straight_faces.wander_off() is one rule after every face writer.
 
-Which cores: every room on the land with a core but an upper storey and a fall room (bake/fall_cliff.py: air, cut by its own rule)."""
+Which cores: every room on the land with a core but an upper storey and a fall room (bake/water/fall_cliff.py: air, cut by its own rule)."""
 from __future__ import annotations
 
 import numpy as np

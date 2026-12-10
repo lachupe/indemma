@@ -82,8 +82,8 @@ import numpy as np
 from bake.shared import common
 from bake import face_kinds as fk
 from bake.shared import grid
-from bake.water_verdict import is_deck_room
-from bake.water_bake import SHAPE_OVER
+from bake.water.water_verdict import is_deck_room
+from bake.water.water_bake import SHAPE_OVER
 
 WATER_RULES = 1               # the bodies' rules the file was made by (1: the instance study's R1-R5, water_members(); tests/test_frame_water_baked.py)
 SCHEMA = 4
@@ -113,7 +113,7 @@ REACH_KIND = {"lake": "lake", "shallow_lake": "lake", "river": "river", "shallow
 FLOW = {"river": fk.RUNNING, "lake": fk.STILL, "sea": fk.SEA}
 CHANNEL_WAYS = ("north", "east", "south", "west")    # the ways a body runs on to the land's edge by (not up or down)
 BANK_RISE = SHAPE_OVER       # R4: a river's or a lake's bank past its rooms stands this far over its level (the world's: land this far over
-                             # the water's level is dry, bake/water_bake.py SHAPE_OVER)
+                             # the water's level is dry, bake/water/water_bake.py SHAPE_OVER)
 COURSE_TAPER = 1.0           # R5: cells past its room a course's banks take to wander their whole (bake/land/face_line.py WANDER)
 ROW = ("west", "south", "width", "height", "storey", "floor", "scale", "walls", "sky", "terrain", "water", "opens")
 

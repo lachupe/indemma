@@ -68,9 +68,9 @@ def door_point(rect, side, cells=()):
 
 
 def mark_deck_ends(doors, plates, tol=0.1):
-    """Mark (in place, "deck_end": True) each door whose side line is a bridge's walked end (bake/deck_ends.py): the
+    """Mark (in place, "deck_end": True) each door whose side line is a bridge's walked end (bake/planes/deck_ends.py): the
     deck rests on the bank there, so the threshold reaches no further out than the side line (threshold()). Returns how many."""
-    from bake import deck_ends
+    from bake.planes import deck_ends
     ends = deck_ends.deck_ends(plates)
     marked = 0
     for d in doors:
@@ -254,7 +254,7 @@ def hold(fine, box, doors, rooms_doc, wet=None, keep=None, deck_end_keep=None):
     (DOOR_STAND); the room's own core only let down; with `wet` (a mask of water points) never raised there, and with none never raised at all.
     Never on `keep` (a mask over the grid): the cave mouths' own land (bake/mouth_land.py laid_mask(): terrace, face and lip), whose
     terrace already stands at the floor up to the seat and whose face behind it is the mouth (FEAT.224, E7: one owner of the land
-    behind a room). `deck_end_keep` (bake/deck_ends.py deck_end_mask()): the bridges' abutments, spared only by the doors marked on a
+    behind a room). `deck_end_keep` (bake/planes/deck_ends.py deck_end_mask()): the bridges' abutments, spared only by the doors marked on a
     deck's walked end (mark_deck_ends()); any other door's threshold wins over them (a door beside a deck's end: 5550 S, 12638 S). Returns
     a report."""
     others = Blocks(rooms_doc)

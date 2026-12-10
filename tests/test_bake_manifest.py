@@ -79,7 +79,7 @@ class NoBytes(unittest.TestCase):
 
     def graphs(self):
         graphs = {step: manifest.code_files(*entries, stop=manifest.CODE_STOP[step]) for step, entries in manifest.CODE.items()}
-        for name, entries in (("surface", ("bake.surface_bake", "bake.water_bake", "bake.land.fine_stage")), ("mountain", ("bake.mountain.field",)),
+        for name, entries in (("surface", ("bake.surface_bake", "bake.water.water_bake", "bake.land.fine_stage")), ("mountain", ("bake.mountain.field",)),
                               ("arda", ("bake.land.arda", "bake.land.arda_cache")), ("tile", ("bake.surface_tile",))):
             graphs[name] = manifest.code_files(*entries, stop=manifest.NO_BYTES)
         return graphs
@@ -142,7 +142,7 @@ class Declaration(unittest.TestCase):
 
     def test_the_kind_of_a_change(self):
         triggers = bake_inputs.trigger_paths()
-        for path in ("data/overlays/heights_hand.json", "data/overlays/land_hand.json", "data/overlays/found.json", "bake/water_bake.py",
+        for path in ("data/overlays/heights_hand.json", "data/overlays/land_hand.json", "data/overlays/found.json", "bake/water/water_bake.py",
                      "data/overlays/instances_hand.json", "bake/sites.py", "bake/instance_rules.py",
                      "bake/planes_faces.py", "bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "data/sides/barrier_words.json",
                      "data/world/readings/bree.jsonl.gz"):

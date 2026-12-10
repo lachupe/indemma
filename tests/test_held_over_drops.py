@@ -60,7 +60,7 @@ class Falls(unittest.TestCase):
         bodies = water_bodies(rooms, {})
         self.assertEqual(bodies["7658"], "7658")
         self.assertEqual({bodies[i] for i in ("7713", "7715", "7716")}, {"7713"})
-        from bake import water_bake
+        from bake.water import water_bake
         recs = {i: {"name": r["name"], "water_body": bodies.get(i)} for i, r in rooms.items()}
         self.assertTrue(water_bake.real_fall(["7658"], ["7713"], recs))
         self.assertFalse(water_bake.real_fall(["7716"], ["7715"], recs))

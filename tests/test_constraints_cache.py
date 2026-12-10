@@ -48,10 +48,10 @@ class Cache(unittest.TestCase):
     def test_the_second_call_reads_back_what_the_first_built(self):
         # (compared value by value, canonically: a pickle of the whole also records which objects a build happened to share, e.g. a string
         # an earlier build interned, which a read back does not, with the same values)
-        built = surface_resume._pickled(self.take(inputs()).snapshot())
+        built = surface_resume.value_bytes(self.take(inputs()).snapshot())
         again = self.take(inputs(), "paint_stage")
         self.assertEqual(self.builds, 1)
-        self.assertEqual(surface_resume._pickled(again.snapshot()), built)
+        self.assertEqual(surface_resume.value_bytes(again.snapshot()), built)
 
     def test_the_ledges_are_not_read(self):
         self.take(inputs())

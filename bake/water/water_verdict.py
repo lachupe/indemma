@@ -18,7 +18,7 @@ sheet_window(), sheet_beds(), mark_falls(), write()) and shipped as water_sheet.
 form and R8's quad-tilt half read the file. R7's `falls` and R6's `closed` do not exist in the pack yet, so
 their counts are the whole debt the later stages pay.
 
-    python3 bake/water_verdict.py census <world folder>      per-rule counts and the worst places (a report, never a threshold)
+    python3 bake/water/water_verdict.py census <world folder>      per-rule counts and the worst places (a report, never a threshold)
 
 Windows: the sweeps run in bands of BAND rows with a margin, so a 50-million-point grid stays in a few hundred megabytes."""
 from __future__ import annotations
@@ -34,7 +34,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared import exit_rule  # noqa: E402
-from bake import water_model
+from bake.water import water_model
 from bake.side_plan import side_record
 from bake.shared import land_codecs, solver, vocab  # noqa: E402
 from bake.shared.common import UnionFind, f16_down, is_deck  # noqa: E402
@@ -120,7 +120,7 @@ def short_of(level, land):
     return FLOAT_STEPS * np.maximum(step_of(level), step_of(land))
 
 
-from bake.deck_plates import _points_of, _rect, deck_mask, decks_of  # noqa: E402,F401  (split out: the tile's doors read them without the verdict)
+from bake.water.deck_plates import _points_of, _rect, deck_mask, decks_of  # noqa: E402,F401  (split out: the tile's doors read them without the verdict)
 
 
 # ---- R1, R2, R8: banks and beds, in bands ---------------------------------------------------------------------------------------------
@@ -389,7 +389,8 @@ def dock_decks(land, final, box, plates, doc):
         j0, j1, i0, i1 = _points_of(_rect(plate), box, land.shape)
         if j0 >= j1 or i0 >= i1:
             continue
-        from bake import dock_root, dock_water
+        from bake.water import dock_water
+        from bake.water import dock_root
         keep = keep if keep is not None else dock_root.keep_mask(land.shape, box, plates)
         made[rid] = dock_water.join(land, final, box, keep, plate, plates.get(d.get("water_room")), reach, level - SHEET_BED)
         sub = land[j0:j1, i0:i1]
@@ -526,7 +527,7 @@ def closed_sides(water, sea, bridges, docks, shut, ends=None):
     across it. join: whether the side's low and high ends run on (the bank pass: an end beside a closed side of the room's own or of the room
     along on the same line has no taper). Run before the plane solve (room_planes: the land across stands CLOSED_BANK over the water) and
     after it (water_bake.closed_side_banks(): the bank itself): the same answer for the same rooms. `ends` (water_ends): the facts that tell an open river end, no closed side; None: none."""
-    from bake import water_ends
+    from bake.water import water_ends
     from bake.side_plan import open_sides as OS
     shut = set(shut)
     index = RectIndex(water)
@@ -752,7 +753,7 @@ class WindowSheets:
     def __init__(self, pieces=None):
         from bake.shared.surface_pieces import code_of
         self.pieces, self.memo = pieces, {}
-        self.code = code_of("bake.water_verdict")
+        self.code = code_of("bake.water.water_verdict")
         self.kind = pieces.kind("window") if pieces is not None else None
         self.counts = {"asked": 0, "worked": 0, "read": 0}
 
@@ -945,7 +946,7 @@ def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
     return lowered + plunge_pools(h, final, doc, model.parted_set, count, origin) + lip_beds(h, final, doc, model.parted_set, count, origin)
 
 
-from bake.fall_beds import LIP_REACH, LIP_UNDER, PLUNGE_LEAST, PLUNGE_MOST, PLUNGE_PER_DROP, PLUNGE_REACH, lip_beds, plunge_pools  # noqa: E402,F401  (split out)
+from bake.water.fall_beds import LIP_REACH, LIP_UNDER, PLUNGE_LEAST, PLUNGE_MOST, PLUNGE_PER_DROP, PLUNGE_REACH, lip_beds, plunge_pools  # noqa: E402,F401  (split out)
 
 
 class SheetPieces:
@@ -961,7 +962,7 @@ class SheetPieces:
         self.pieces, self.model, self.origin = pieces, model, tuple(origin)
         self.KIND = pieces.kind("sheet") if hasattr(pieces, "kind") else self.KIND
         self.kept = pieces.kept(self.KIND)
-        self.code = code_of("bake.water_verdict")
+        self.code = code_of("bake.water.water_verdict")
         self.digests = {}
 
     def _digest(self, y0, x0, land, lab):
@@ -1044,7 +1045,9 @@ def faults(folder, sheets=None):
     w = folder if isinstance(folder, dict) else load(folder)
     land, labels, box, plates = w["land"], w["labels"], w["box"], w["plates"]
     wet = labels > 0
-    from bake import banks, dock_water, outlines
+    from bake.water import outlines
+    from bake.water import dock_water
+    from bake.water import banks
     # the points the bank rule leaves alone: the decks' footprints (R4) and the open-water sides' aprons (the water runs out over them)
     decks = deck_mask(plates, box, land.shape) | banks.open_side_mask(land.shape, box, plates, w.get("open_water") or [])
     # a door's threshold opens onto water on purpose (a cave mouth at sea level, a crack by a fall's pool): no bank fault, as a deck's footprint
@@ -1137,8 +1140,8 @@ def census(folder, say=print):
     return c
 
 
-from bake.water_ends import closed_faults  # noqa: E402,F401  (R6, split out)
-from bake.water_channels import CHANNEL_LEAST, CHANNEL_MARGIN, channel_faults, link_fault, water_links  # noqa: E402,F401  (R10, split out)
+from bake.water.water_ends import closed_faults  # noqa: E402,F401  (R6, split out)
+from bake.water.water_channels import CHANNEL_LEAST, CHANNEL_MARGIN, channel_faults, link_fault, water_links  # noqa: E402,F401  (R10, split out)
 
 
 if __name__ == "__main__":

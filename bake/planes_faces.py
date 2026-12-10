@@ -44,11 +44,13 @@ from bake.inputs import core_claims  # noqa: E402
 from bake.shared.surface_recipe import UNIT  # noqa: E402
 from bake.shared.ctx import pt_of  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402
-from bake import wade, water_joins, water_verdict  # noqa: E402
+from bake.water import water_verdict
+from bake.water import water_joins
+from bake.water import wade  # noqa: E402
 from bake.land.water_links import gap_touch, water_links
 from bake.side_plan import side_record  # noqa: E402
 from bake.shared import land_samples  # noqa: E402
-from bake import water_model
+from bake.water import water_model
 from bake.land import arda_rivers
 from bake.shared import land_codecs, lexicon, vocab, words  # noqa: E402
 from bake.shared.common import WATER_TERRAINS, UnionFind  # noqa: E402,F401
@@ -1190,9 +1192,9 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         out = np.where(add, np.minimum(out, lv - water_verdict.SHEET_BED), out)
         wet |= add
         closed += int(add.sum())
-    # a marsh's water only where its words say (FEAT.93, bake/marsh.py): the rest of a marsh room's points is wet ground just over its
+    # a marsh's water only where its words say (FEAT.93, bake/water/marsh.py): the rest of a marsh room's points is wet ground just over its
     # water, in patches that wander over the whole marsh, its middle no different (a pool or an island kept at every room's middle read as a quilt "buttoned in" at the rooms, the user, 2026-10-23). After the closing, which would fill the ground between pools.
-    from bake import marsh as marsh_
+    from bake.water import marsh as marsh_
     jg, ig = np.mgrid[j0:j1, i0:i1]
     marsh_rects, other_rects, ponds, marsh_mids = [], [], [], []
     for i in water_ids:
@@ -1319,7 +1321,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
              "bbox": [int(is__.min() + i0), int(js_.min() + j0), int(is__.max() + i0), int(js_.max() + j0)] if len(js_) else []}
         if k[0] == "course":
             e["course"] = k[1]
-        from bake import marsh as marsh_
+        from bake.water import marsh as marsh_
         if members and marsh_.is_marsh([rooms[q] for q in members]):
             e["marsh"] = True           # a marsh's water: drawn shallow and green (FEAT.93, WaterReaches)
         if Lf > 1e-6 and kind != "lake":
@@ -1968,7 +1970,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
     # round 5: the water is a sheet that ramps down toward a lower reach it joins (water_verdict.SLOPE 0.3 a unit, a step
     # that is no named fall joins the two); where the reaches step faster than that the sheet runs under the reach's level, and the bed
     # must be let down under it, as the bake does (water_verdict.sheet_beds()) -- else the channel is dry there
-    from bake import water_verdict
+    from bake.water import water_verdict
     # (over the tiles' cells only, on water_bake's own blocks: the labels are nothing outside them, so nothing else moves there; BAKE.10)
     cores = [(j0 + ca, j0 + cb_, i0 + cc, i0 + cd) for (j0, _j1, i0, _i1), (ca, cb_, cc, cd) in
              ((res["win"], res["core"]) for res in results.values())]

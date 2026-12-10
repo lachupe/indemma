@@ -6,8 +6,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake import surface_bake as S
-from bake import water_verdict
+from bake.shared.grid import UNIT
+from bake.surface_window import bilinear_pts
+from bake.water import water_verdict
 from bake.shared.common import f16
 
 ## A hand course's water over its bed, the least fall that starts a new stretch, the shortest stretch (points along the course).
@@ -32,11 +33,11 @@ def across_ground(h, path, half, samples=5, ends=False):
     normal = np.stack([-tangent[:, 1], tangent[:, 0]], axis=1)
 
     def across(points, norm):
-        return np.min([S.bilinear_pts(h, points + norm * (t / S.UNIT)) for t in np.linspace(-half, half, samples)], axis=0)
+        return np.min([bilinear_pts(h, points + norm * (t / UNIT)) for t in np.linspace(-half, half, samples)], axis=0)
 
     out = across(path, normal)
     for end, way in ((0, -1.0), (len(path) - 1, 1.0)) if ends else ():
-        beyond = np.array([path[end] + tangent[end] * way * (u / S.UNIT) for u in np.linspace(2.0, 2.0 * max(half, 2.0), 6)])
+        beyond = np.array([path[end] + tangent[end] * way * (u / UNIT) for u in np.linspace(2.0, 2.0 * max(half, 2.0), 6)])
         low = float(across(beyond, np.repeat(normal[end][None], len(beyond), axis=0)).min())
         span = slice(max(end - DROP_SPAN + 1, 0), end + 1) if end else slice(0, DROP_SPAN)
         out[span] = np.minimum(out[span], low)              # (a stretch of DROP_SPAN samples at the end, a seed to hold its water)

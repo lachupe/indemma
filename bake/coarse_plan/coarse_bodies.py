@@ -1151,8 +1151,8 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
     world["desolation"] = desolation.states(desolation.record(map_path)[0])
     # hill land: the members of land_compile's hill objects (bake/land/landform_field.py; the bake compiles them into its folder `land_dir`)
     world["hill"] = landform_field.hill_rooms(landform_field.load(land_dir or landform_field.WORLD)) & set(rooms)
-    # the marshes (bake/marsh.py marsh_rooms(), the one marsh rule): reeds and pools close their sides, not rock (FIX.547)
-    from bake import marsh
+    # the marshes (bake/water/marsh.py marsh_rooms(), the one marsh rule): reeds and pools close their sides, not rock (FIX.547)
+    from bake.water import marsh
     world["marsh"] = marsh.marsh_rooms({rid: {"terrain": r["terrain"], "name": r["name"], "desc": r.get("text") or "", "x": r["x"], "y": r["y"],
                                               "z": r["z"]} for rid, r in rooms.items()}) & set(rooms)
     return world

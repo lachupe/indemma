@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.shared.grid import FINE
-from bake.water_verdict import BAND, CELL_LINE_TOL, CHANNEL_LEAST, CHANNEL_MARGIN, _window_min, deck_mask, link_fault, outline_faults, water_links
+from bake.water.water_verdict import BAND, CELL_LINE_TOL, CHANNEL_LEAST, CHANNEL_MARGIN, _window_min, deck_mask, link_fault, outline_faults, water_links
 
 OUTLINE_LEFT = 2                 # points of water that must stay behind the points let go (a narrow river is never dried across)
 MIDDLE_REACH = 6                 # points: the outline rule leaves the water this near a room of water's middle
@@ -229,7 +229,7 @@ def polish(land, final, sheet, keep, exempt=None, say=None, links=None):
 def polish_stage(land, final, sheet, held, surface_doc, box):
     """polish() as the planes stage calls it: the decks' footprints and the open-water sides' aprons are left (R3's exceptions); prints and
     returns its report."""
-    from bake import banks
+    from bake.water import banks
     exempt = middles(surface_doc["plates"], box, final.shape) | deck_mask(surface_doc["plates"], box, final.shape) | banks.open_side_mask(final.shape, box, surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [])
     report = polish(land, final, sheet, held, exempt=exempt, links=water_links(surface_doc["plates"], box, final.shape))
     print("planes and faces: outlines: %(runs)d straight runs found, %(points)d points of water let go, %(left)d runs and corners left, "

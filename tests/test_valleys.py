@@ -17,9 +17,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake import banks, water_model
+from bake.water import water_model
+from bake.water import banks
 from bake.land import valleys  # noqa: E402
-from bake import water_verdict as V  # noqa: E402
+from bake.water import water_verdict as V  # noqa: E402
 from bake.shared.grid import UNIT  # noqa: E402
 
 

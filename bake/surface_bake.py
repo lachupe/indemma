@@ -650,10 +650,10 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     rivers_report.append({"id": "FLOW", **drained})
     timing["rivers"] = round(time.time() - t, 1)
     laps.lap("rivers")
-    # The water (render step R4, the user's rule of 2026-10-18): flat reaches, their beds and banks, the steps between them (bake/water_bake.py).
+    # The water (render step R4, the user's rule of 2026-10-18): flat reaches, their beds and banks, the steps between them (bake/water/water_bake.py).
     t = time.time()
-    from bake import water_bake
-    # FEAT.517 water: its windows, line flags and reach records as pieces of the surface's store (bake/water_pieces.py)
+    from bake.water import water_bake
+    # FEAT.517 water: its windows, line flags and reach records as pieces of the surface's store (bake/water/water_pieces.py)
     water = water_bake.water_reaches(C, h, say, pieces=pieces)
     C.water_label = water.get("label")
     timing["water"] = round(time.time() - t, 1)

@@ -44,7 +44,7 @@ NO_READING = {
 ## not dug out into a box, it is listed by the check for the gorge rules.
 ## (DECK_CLEAR is water_verdict's, the one constant: the client's slab and a margin; at the walked ends the land ramps up to the deck's top
 ## over DECK_END units, a ramp the abutment hides, never a step.)
-from bake.water_verdict import DECK_CLEAR, DECK_END, _ramp  # noqa: E402
+from bake.water.water_verdict import DECK_CLEAR, DECK_END, _ramp  # noqa: E402
 ABOVE_MOST = 1.0
 
 
@@ -128,7 +128,7 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
     `sheet_of` (final -> the sheet grid, water_verdict.sheet_grid()), the bank rule's settle() raises that land to the new sheet as it does for
     every water: the decks, which are `held`, stay as they are."""
     from bake.shared.common import f16_down
-    from bake.water_verdict import SHEET_BED, step_of
+    from bake.water.water_verdict import SHEET_BED, step_of
     out = {}
     for bid, b in sorted(plates.items(), key=lambda kv: int(kv[0])):
         if b.get("kind") != "bridge":
@@ -150,7 +150,7 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
             sub[under] = np.minimum(sub[under], f16_down(np.float32(level - SHEET_BED)))
             out[bid] = int(under.sum())
     if out and held is not None and sheet_of is not None:
-        from bake import banks
+        from bake.water import banks
         banks.settle(fine, final, sheet_of(final), held, pieces=pieces)
     return out
 

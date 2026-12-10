@@ -36,11 +36,11 @@ PROJECT = os.path.dirname(HERE)
 if PROJECT not in sys.path:
     sys.path.insert(0, PROJECT)
 from bake.shared.grid import FINE, STEP_MAX  # noqa: E402
+from bake.water.cell_classes import cell_classes  # noqa: E402
 SHEER = STEP_MAX            # units between two points (2 units apart): a face's step at the least (planes_faces.FACE_DROP, grid.STEP_MAX)
 KINK = 1.5                  # units the step stands over the steps across the lines beside it (massifs.CUT_LEAST: a cut)
 HALF = 4                    # points: a run of half a cell's side is listed
 RUN_FAIL = 8                # points: a run of a cell's whole side (16 units) on its line fails
-BUILT_KINDS = ("built", "floor", "bridge")
 
 
 def creases(fine):
@@ -65,22 +65,6 @@ def _runs(mask, least):
     st, en = st[np.lexsort((st[:, 0], st[:, 1]))], en[np.lexsort((en[:, 0], en[:, 1]))]
     keep = (en[:, 0] - st[:, 0]) >= least
     return [(int(c), int(a), int(b)) for (a, c), (b, _) in zip(st[keep], en[keep])]
-
-
-def cell_classes(box, plates):
-    """(built, water, room) bool arrays of the box's cells, rows north to south: a built room's, a room of water's, any room's."""
-    nx, ny = box["east"] - box["west"] + 1, box["north"] - box["south"] + 1
-    built, water, room = np.zeros((ny, nx), bool), np.zeros((ny, nx), bool), np.zeros((ny, nx), bool)
-    for p in plates.values():
-        cj, ci = box["north"] - int(round(p["c"][1])), int(round(p["c"][0])) - box["west"]
-        if not (0 <= cj < ny and 0 <= ci < nx):
-            continue
-        room[cj, ci] = True
-        if p.get("kind") in BUILT_KINDS or p.get("class") == "city":
-            built[cj, ci] = True
-        elif "water" in p or p.get("class") == "water":
-            water[cj, ci] = True
-    return built, water, room
 
 
 def faces(fine, box, plates, owned, least=HALF):

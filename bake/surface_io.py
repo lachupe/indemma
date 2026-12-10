@@ -11,7 +11,9 @@ import zlib
 
 import numpy as np
 
-from bake import house_pads, marsh, water_model
+from bake import house_pads
+from bake.water import water_model
+from bake.water import marsh
 from bake.sockets import socket_bed, socket_fit
 from bake.shared import land_codecs, steps
 from bake.shared.common import WATER_TERRAINS, UnionFind, log, write_deflated
@@ -122,13 +124,13 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
                  "x": room["x"], "y": room["y"], "z": room["z"], "rect": tuple(rect_of(room))}
         if room.get("house_floor"):
             entry.update(terrain=house_pads.land_terrain(i, rooms), house_floor=True)
-        # a marsh's words give its water (bake/marsh.py); a built room carved from the rock its rock floor (surface_plates.class_of())
+        # a marsh's words give its water (bake/water/marsh.py); a built room carved from the rock its rock floor (surface_plates.class_of())
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
         if room.get("deck_front"):
             entry["deck_front"] = room["deck_front"]      # FIX.807: the client's deck (fine.attach_deck_fronts()); water_verdict.is_deck_room() reads it
         if str(i) in marshy:
-            entry["marsh"] = marshy[str(i)]      # BAKE.5 M1: the one marsh rule (bake/marsh.py marshiness()), read by the water and planes stages
+            entry["marsh"] = marshy[str(i)]      # BAKE.5 M1: the one marsh rule (bake/water/marsh.py marshiness()), read by the water and planes stages
         if i in bodies:
             entry["water_body"] = bodies[i]
         mp[i] = entry

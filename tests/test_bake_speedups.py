@@ -101,7 +101,7 @@ class WindowCommit(unittest.TestCase):
     lowers the same points as over the whole grid; a kept write_world() that fails puts the live world back (planes_faces._Undo)."""
 
     def test_sheet_beds_on_a_part_of_the_grid(self):
-        from bake import water_verdict as wv
+        from bake.water import water_verdict as wv
         rng = np.random.default_rng(3)
         rows, columns = 700, 900
         final = np.zeros((rows, columns), np.int32)
@@ -773,8 +773,8 @@ class StampResume(unittest.TestCase):
         said = []
         with mock.patch("bake.shared.common.log", said.append):
             out = fs.fine_stage(*args, solved)
-        handed = [surface_resume._pickled([dict(solved), list(out[:2]), out[4], out[5]])]
-        return handed, surface_resume._pickled([solved, list(out)]), said
+        handed = [surface_resume.value_bytes([dict(solved), list(out[:2]), out[4], out[5]])]
+        return handed, surface_resume.value_bytes([solved, list(out)]), said
 
     def test_a_hit_hands_the_surface_what_a_miss_does(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -83,7 +83,7 @@ def pier_decks(C, final, levels, reach_of, docks, over):
     there (GroundHeight.baked_floor()); its plate stays its water's level."""
     from bake.shared.common import f16_up
     from bake.shared.ctx import pt_of
-    from bake.water_verdict import is_deck_room
+    from bake.water.water_verdict import is_deck_room
     out = {}
     for rid in reach_of:
         r = C.rooms.get(rid)
@@ -106,7 +106,7 @@ def join(land, final, box, keep, plate, water_plate, reach, bed):
     (17243 A Landing, the verifier: "the dock deck lies on dry grass", FIX.596). Returns the points made wet (water_verdict.dock_decks())."""
     import numpy as np
     from bake.shared.common import f16_down
-    from bake.deck_plates import _points_of, _rect
+    from bake.water.deck_plates import _points_of, _rect
     strip = water_reach(_rect(plate), _rect(water_plate)) if water_plate is not None else None
     if strip is None:
         return 0

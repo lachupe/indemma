@@ -133,8 +133,8 @@ def _found_sum(path):
 
 
 def _waterfall_sum(path):
-    """An overlay by the rooms' `waterfall` alone (bake/mouth_water.py waterfalls()): the one part the bake reads of it."""
-    from bake.mouth_water import waterfalls
+    """An overlay by the rooms' `waterfall` alone (bake/water/mouth_water.py waterfalls()): the one part the bake reads of it."""
+    from bake.water.mouth_water import waterfalls
     try:
         with open(path) as handle:
             doc = json.load(handle)
@@ -144,9 +144,9 @@ def _waterfall_sum(path):
 
 
 def _water_readings_sum(path):
-    """readings_water.json by what its readers read: the planes stage's falls (bake/mouth_water.py waterfalls()) and the rooms step's
+    """readings_water.json by what its readers read: the planes stage's falls (bake/water/mouth_water.py waterfalls()) and the rooms step's
     layer (bake/room_rules/room_facts/overlay.py layer_read())."""
-    from bake.mouth_water import waterfalls
+    from bake.water.mouth_water import waterfalls
     from bake.room_rules.room_facts.overlay import layer_read
     try:
         with open(path) as handle:

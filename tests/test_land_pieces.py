@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 from bake.land import valleys
 from bake.land import land_pieces  # noqa: E402
-from bake import water_verdict as V  # noqa: E402
+from bake.water import water_verdict as V  # noqa: E402
 from bake.shared.grid import FINE, UNIT  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 

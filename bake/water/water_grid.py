@@ -1,4 +1,4 @@
-"""The water stage's grid helpers (box mean, chamfer depth, dilation, the 4 and 8 neighbours), moved verbatim from bake/water_bake.py,
+"""The water stage's grid helpers (box mean, chamfer depth, dilation, the 4 and 8 neighbours), moved verbatim from bake/water/water_bake.py,
 which re-exports every name."""
 from __future__ import annotations
 

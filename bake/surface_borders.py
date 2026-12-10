@@ -267,7 +267,7 @@ def border_side(C, r, letter):
     # let down at the plates, the corridors, the cuts and the water
     sd = np.full(X.shape, np.inf)
     for q in near:
-        # a room of water's plate is kept a wider berth: its banks and reach are the water stage's (bake/water_bake.py)
+        # a room of water's plate is kept a wider berth: its banks and reach are the water stage's (bake/water/water_bake.py)
         sd = np.minimum(sd, plate_sd(q, (X - q["cx"]) * 16.0, (Y - q["cy"]) * 16.0) - (BORDER_WATER_BERTH if q["cls"] == "water" else 0.0))
     val *= smoothstep(BORDER_CLEAR, BORDER_CLEAR + BORDER_RAMP, sd)
     ks = set()

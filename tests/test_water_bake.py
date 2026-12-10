@@ -1,4 +1,4 @@
-"""Checks bake/water_bake.py, the solved surface's water (render step R4, docs/tasks/archive/height-field/r4.md; render.md section 4.6):
+"""Checks bake/water/water_bake.py, the solved surface's water (render step R4, docs/tasks/archive/height-field/r4.md; render.md section 4.6):
 
   - on a made-up map (three rooms of a river, two at one floor and one 2.5 lower, a lake of four rooms, land round them, a hand
     course out of the river's last room): the two rooms at one floor are one reach, the lower one another; the step between them
@@ -22,10 +22,10 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import surface_bake as sb  # noqa: E402
-from bake import water_bake as wb
+from bake.water import water_bake as wb
 from bake.land import sea_rules
-from bake import water_ends as we  # noqa: E402
-from bake import water_verdict as wv  # noqa: E402
+from bake.water import water_ends as we  # noqa: E402
+from bake.water import water_verdict as wv  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
 
@@ -847,7 +847,7 @@ class ClosedCut(unittest.TestCase):
         self.assertEqual(cut.tolist(), [[True, False, False]])
 
     def test_a_marshy_room_is_no_room_of_water_for_the_banks(self):
-        from bake import marsh
+        from bake.water import marsh
         self.assertTrue(marsh.is_marshy({"marsh": marsh.MARSH_FROM}))
         self.assertFalse(marsh.is_marshy({"marsh": 0.0}))
         marshy = {"name": "Muddy Hole", "terrain": "SHALLOW", "marsh": 1.0, "realised": False}

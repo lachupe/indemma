@@ -1,7 +1,7 @@
 import collections
 import math
 
-from bake import marsh
+from bake.water import marsh
 from bake.land.water_rules import BANK_DROP_MOST, BANK_UNDER, HELD_SHORT
 from bake.shared.common import WATER_TERRAINS, f16_down
 from bake.shared.grid import side_touch

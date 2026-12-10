@@ -14,7 +14,7 @@ the shader draws it rock from a lower slope than open land.
 
 water_sheet.bin, deflated: `runs_count` runs of four int32 [row, first column, length, reach] over the fine grid (a reach above 0 a water
 point, below 0 a dry point 8-adjacent to water of reach -r: the shore ring), then `points` float16, the water's sheet at each point in run
-order (a shore point's: the lowest sheet of the water beside it). The bake decides it (bake/water_verdict.py); the client draws it.
+order (a shore point's: the lowest sheet of the water beside it). The bake decides it (bake/water/water_verdict.py); the client draws it.
 """
 import numpy as np
 
@@ -66,7 +66,7 @@ FACE_ABRUPT = 1                # G's bit 0: an abrupt face lies in the texel (un
 # (water_verdict.DECK_CLEAR), so no land sits inside the slab
 DECK_THICKNESS = 0.35
 # how far a dock's or pier's deck top stands over its water (units): the planks' thickness and a margin, so the slab never lies in the water
-# (bake/water_bake.py DOCK_OVER; FIX.481: at 0.3 every dock's planks dipped 0.05 into their water)
+# (bake/water/water_bake.py DOCK_OVER; FIX.481: at 0.3 every dock's planks dipped 0.05 into their water)
 DECK_OVER_WATER = DECK_THICKNESS + 0.15
 
 # water_sheet.bin

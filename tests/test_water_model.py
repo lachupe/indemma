@@ -1,4 +1,4 @@
-"""bake/water_model.py (BAKE.3 step 2b): a step's kind by its drop, WaterSheet.is_fall(), the one writer of water.bin / water.json, and the
+"""bake/water/water_model.py (BAKE.3 step 2b): a step's kind by its drop, WaterSheet.is_fall(), the one writer of water.bin / water.json, and the
 shipped water.json held to the rule."""
 # reads: world
 import json
@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import water_model  # noqa: E402
+from bake.water import water_model  # noqa: E402
 from bake.shared.world_io import WorldFolder, read_runs  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
@@ -35,7 +35,7 @@ class StepKind(unittest.TestCase):
         self.assertFalse(water_model.is_fall({"drop": 5.0, "named": False, "across": False}))
 
     def test_no_other_module_keeps_the_numbers(self):
-        for path in ("bake/water_bake.py", "bake/tools/water_spikes.py", "bake/water_spikes.py", "bake/tools/landmarks.py", "tools/planes_faces_stage.py"):
+        for path in ("bake/water/water_bake.py", "bake/tools/water_spikes.py", "bake/water/water_spikes.py", "bake/tools/landmarks.py", "tools/planes_faces_stage.py"):
             with open(os.path.join(ROOT, path)) as handle:
                 text = handle.read()
             for line in text.splitlines():
@@ -79,7 +79,7 @@ class Shipped(unittest.TestCase):
         # does not have; every step writer takes the drop from water_model.step_drop and the kind from step_kind
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
         stray = []
-        for name in (os.path.join("bake", "water_bake.py"), os.path.join("bake", "planes_faces.py"), os.path.join("tools", "planes_faces_stage.py")):
+        for name in (os.path.join("bake", "water", "water_bake.py"), os.path.join("bake", "planes_faces.py"), os.path.join("tools", "planes_faces_stage.py")):
             with open(os.path.join(root, name)) as handle:
                 text = handle.read()
             stray += ["%s: %s" % (name, m) for m in re.findall(r'"drop": round\(drop[^)]*\)|drop < 0\.3 else', text)]

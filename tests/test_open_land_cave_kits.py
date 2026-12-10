@@ -19,8 +19,8 @@ SHELL = os.path.join(ROOT, "data", "world", "cave_shell.bin")
 
 
 def falls():
-    """The fall deathtraps' rooms of the map (the DEATHTRAP flag, bake/falls.py is_fall() on their words): the rooms one lands and dies in."""
-    from bake import falls as falls_rules
+    """The fall deathtraps' rooms of the map (the DEATHTRAP flag, bake/water/falls.py is_fall() on their words): the rooms one lands and dies in."""
+    from bake.water import falls as falls_rules
     from bake.cave_shell import rooms as shell_rooms
     from bake.shared import mapxml
     out = set()

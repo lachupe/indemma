@@ -32,7 +32,8 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import abrupt_face, footprint_levels, marsh as marsh_rule, surface_bake as sb, surface_plates
+from bake import abrupt_face, footprint_levels, surface_bake as sb, surface_plates
+from bake.water import marsh as marsh_rule
 from bake.land import landform_field
 from bake.land import house_solve
 from bake.side_plan import closed_sides, side_record  # noqa: E402
@@ -694,7 +695,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     measure("joined")
     lap("join")
     # no cut through a floor (B7, bake/rooms/floor_cuts.py): after every cut writer of the join, before the contract records the files
-    from bake import fall_cliff
+    from bake.water import fall_cliff
     from bake.rooms import floor_cuts
     from bake.shared.world_io import as_folder
     report["floor_cuts"] = floor_cuts.apply(as_folder(folder), say, skip=set(fall_cliff.falls_of(inputs or {})))

@@ -644,7 +644,7 @@
    "readers": [
     "bake/land/fine_stage.py",
     "bake/land/hand.py",
-    "bake/water_bake.py",
+    "bake/water/water_bake.py",
     "bake/frame_land.py",
     "bake/surface_io.py",
     "tools/room_planes.py"
@@ -2703,7 +2703,7 @@
       "bake/inputs/miniature_levels.py",
       "bake/inputs/spaces.py",
       "bake/surface_io.py",
-      "bake/fall_beds.py",
+      "bake/water/fall_beds.py",
       "bake/land/fine.py",
       "bake/land/hand.py",
       "bake/land/fine_stage.py",
@@ -3671,9 +3671,9 @@
    "owner": "bake/rooms/map_presentation.gd:deck_over_water",
    "record": "settle_input.json `deck_fronts` (bake/steps/bake_facts.gd), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/frame_land.py with_decks())",
    "readers": [
-    "bake/water_verdict.py",
-    "bake/water_bake.py",
-    "bake/dock_water.py",
+    "bake/water/water_verdict.py",
+    "bake/water/water_bake.py",
+    "bake/water/dock_water.py",
     "bake/frame_land.py",
     "bake/tools/two_surfaces_census.py"
    ],

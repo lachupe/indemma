@@ -26,7 +26,7 @@ WATER = "water before the side"                     # UNLAID["water"]
 CITY = "a city's gate stands on the city's own land"
 HAND = "a hand stood it inside the room"
 HANGS = 0.3                                         # units of air under a squeezed-in front that are a flaw to list
-# What the game draws at a cave mouth out of water with no seat (CaveMouth.look_of(): every cave way one mouth; bake/mouth_water.py's
+# What the game draws at a cave mouth out of water with no seat (CaveMouth.look_of(): every cave way one mouth; bake/water/mouth_water.py's
 # exclusions):
 WATER_DRAWN = {"under the water": "the small rock with its hole on the bed, under the surface",
                "behind a waterfall": "left to the waterfall: its falling water and dark opening",

@@ -417,7 +417,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
     run("ledges_parity", ledges_parity)
     run("pits", lambda: verify_pits(folder, w.fine(), expect))
     from bake.land.land_pieces import StepPieces
-    from bake.water_verdict import WindowSheets
+    from bake.water.water_verdict import WindowSheets
     sheets = WindowSheets(StepPieces(SHEET_STEP, store=pieces.d.store) if pieces is not None else None)
     if w.world().get("surface"):
         run("held", lambda: verify_held(folder, w.fine(), expect, sheets))
@@ -721,9 +721,9 @@ def verify_canyon_exits(folder, expect):
 
 
 def verify_water_verdict(folder, expect, sheets=None):
-    """The water's rules on the shipped final land (bake/water_verdict.py R1-R8), as notes only in this stage (water track S1): the counts
+    """The water's rules on the shipped final land (bake/water/water_verdict.py R1-R8), as notes only in this stage (water track S1): the counts
     are the ratchet's (tests/test_water_verdict_ratchet.py), a report and no threshold; a later stage turns each rule into an `expect`."""
-    from bake import water_verdict
+    from bake.water import water_verdict
     if not all(os.path.exists(os.path.join(folder, name)) for name in ("water.json", "water.bin", "surface.json", "heights.json")):
         return
     found = water_verdict.faults(folder, sheets)
@@ -744,8 +744,8 @@ def verify_open_sides(folder, fine, world, expect):
         vacated = json.load(handle).get("vacated") or []       # the cells the spaces' rooms left: their ground (open_sides.ground_rects())
     bad = open_side_faults(fine, world["box"], surface["plates"], sides, FINE, vacated=vacated)
     expect(not bad, "open-water sides: no land over the room's water along %d sides, %d with some %s" % (len(sides), len(bad), bad[:6]), "open_sides")
-    # every bridge spans something (FIX.271, bake/bridges_under.py): water or a cut under the deck of each the rule covers
-    from bake.bridges_under import NO_READING, under_decks
+    # every bridge spans something (FIX.271, bake/water/bridges_under.py): water or a cut under the deck of each the rule covers
+    from bake.water.bridges_under import NO_READING, under_decks
     runs = read_runs(folder)
     wet = None if runs is None else runs_mask(runs, fine.shape)
     cut_bridges = {str(g["bridge"]) for g in (surface.get("features") or {}).get("gorges") or []}
@@ -759,7 +759,7 @@ def verify_open_sides(folder, fine, world, expect):
         say("  %s: %s" % (b, NO_READING.get(b, "no reading yet: the hand's")))
     # no deck shares the land's plane (FIX.293, bridges_under.clear_under_decks(): "Bridges like 13847 flaking, because they touch the
     # ground texture"); land higher over a deck than the rule lets down is the gorge rules', listed
-    from bake.bridges_under import DECK_CLEAR, deck_ground_faults
+    from bake.water.bridges_under import DECK_CLEAR, deck_ground_faults
     near_decks, over_decks = deck_ground_faults(fine, wet, world["box"], surface["plates"], FINE)
     expect(not near_decks, "bridges: the land of every deck's cell at least %.2f under its top, %d not %s" % (
         DECK_CLEAR, len(near_decks), sorted(near_decks.items(), key=lambda kv: int(kv[0]))[:8]), "deck_clear")

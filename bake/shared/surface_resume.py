@@ -73,7 +73,7 @@ def canonical(value):
     return value
 
 
-def _pickled(value):
+def value_bytes(value):
     # a pickle without its memo (Pickler.fast): the values alone, whichever objects they share (stage 2's read back from a pickle shares
     # otherwise than stage 1's made in place)
     buffer = io.BytesIO()
@@ -84,7 +84,7 @@ def _pickled(value):
 
 
 # The entry modules a state of the surface (and of the stamp) is made by: their import graph is its code (bake/shared/manifest.py, BAKE.2).
-SURFACE_CODE = ("bake.surface_bake", "bake.water_bake", "bake.land.fine_stage")
+SURFACE_CODE = ("bake.surface_bake", "bake.water.water_bake", "bake.land.fine_stage")
 
 
 def surface_code():
@@ -113,7 +113,7 @@ def key_parts(label, values, files=(), code=None):
     parts["versions"] = sha(("%s %s" % (sys.version, np.__version__)).encode())
     named = values.items() if isinstance(values, dict) else ((str(i), v) for i, v in enumerate(values))
     for name, value in named:
-        parts["value " + name] = sha(_pickled(value))
+        parts["value " + name] = sha(value_bytes(value))
     for i, path in enumerate(files):
         if path and os.path.exists(path):
             with open(path, "rb") as handle:

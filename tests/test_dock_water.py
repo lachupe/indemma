@@ -1,7 +1,7 @@
-"""bake/dock_water.py: a dock's water is the half of each room of water beside it toward it, and its own rect unless a miniature draws it."""
+"""bake/water/dock_water.py: a dock's water is the half of each room of water beside it toward it, and its own rect unless a miniature draws it."""
 import unittest
 
-from bake import dock_water
+from bake.water import dock_water
 
 
 class DockWater(unittest.TestCase):

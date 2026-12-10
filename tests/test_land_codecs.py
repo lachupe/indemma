@@ -107,7 +107,7 @@ class Codecs(unittest.TestCase):
         self.assertEqual(lc.faces_spec()["families"], list(lc.SOFT_ORDER_NAMES))
 
     def test_water_sheet_file_is_the_codecs_layout(self):
-        from bake import water_verdict
+        from bake.water import water_verdict
         runs = np.array([[3, 4, 2, 7], [3, 9, 1, -7]], np.int32)
         heights = np.array([5.5, 5.25, 5.0], np.float16)
         raw = water_verdict.encode_sheet(runs, heights)

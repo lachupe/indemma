@@ -630,7 +630,7 @@ def stand_areas_step(ctx):
         core_box[i] = (c0, c1, c2, c3)
         held_box[i] = rect_points.cover(ctx.rooms[i].get("rect"), ctx.box, (c0, c1, c2, c3), [ctx.rooms[j].get("rect") for j in win_ids if j != i and j in ctx.rooms]) if klass[i] == "built" else (c0, c1, c2, c3)  # (MAPEDIT.953, 970: the land only; its plate stays its core's)
         p = plates[i]
-        # a room of water's stand is no box (FIX.295, bake/water_shape.py): its plate takes no core rect, its core is rounded below
+        # a room of water's stand is no box (FIX.295, bake/water/water_shape.py): its plate takes no core rect, its core is rounded below
         if p["kind"] == "blob" and prim_rooms.get(i) not in ("boulder", "rock", "stone", "crag", "pillar") and klass[i] != "water":
             e0, e1 = (c0 - p["ci"]) * pf.UNIT, (c1 - 1 - p["ci"]) * pf.UNIT
             n0, n1 = -(c3 - 1 - p["cj"]) * pf.UNIT, -(c2 - p["cj"]) * pf.UNIT
@@ -733,7 +733,7 @@ def stand_areas_step(ctx):
         m = np.zeros((H, W), bool)
         if klass.get(i) == "water":
             # the water's stand rounded and wandering inside the box (FIX.295: "And then there are some squares")
-            from bake.water_shape import water_core_mask
+            from bake.water.water_shape import water_core_mask
             m[a0:a1, b0:b1] = water_core_mask(c0, c1, c2, c3, i in ctx.river_rooms)[a0 - (c2 - j0):a1 - (c2 - j0), b0 - (c0 - i0):b1 - (c0 - i0)]
         else:
             m[a0:a1, b0:b1] = True

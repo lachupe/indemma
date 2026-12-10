@@ -544,7 +544,7 @@ def write_stage(ctx):
     _, land_at = room_land(surface, box, texels, width)
     # The FLOW exits read once more on the land as shipped, height.bin derived from the grid (what the client reads).
     final_rising = []
-    # A room of water whose water is a reach (bake/water_bake.py) runs at the reach's level, over its bed: that is what must not rise.
+    # A room of water whose water is a reach (bake/water/water_bake.py) runs at the reach's level, over its bed: that is what must not rise.
     reach_level = {}
     shipped_water = (fine_extra.get("surface") or {}).get("water")
     if shipped_water:

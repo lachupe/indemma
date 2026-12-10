@@ -37,7 +37,8 @@ from bake.coarse_plan import coarse_bodies as cb
 from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
 from bake.shared import call_cache, lexicon
 from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
-from bake import fall_cliff as fc, side_houses as sh, side_miniature
+from bake import side_houses as sh, side_miniature
+from bake.water import fall_cliff as fc
 from bake.rooms import drawn_sides
 from bake.shared import words
 from bake.side_open import UNSTATED, plate_pair, plate_rooms, unstated     # Fable E1+E2: which plate rooms' sides are plates, which open
@@ -63,7 +64,7 @@ SEED_NAMES = {"gate": 3.0, "gateway": 3.2}
 REASONS = {
     "local_space": "a room of the edge is neither on the world's land nor a plate room of the map (a local space or miniature on open ground); its frame is P1.7's",
     "diagonal": "not a compass side (the land's sides are four)",
-    "through_way": "a through-way (R2) is never CLOSED", "fall_air": "every face is a fall (bake/fall_cliff.py in_air()): air, no floor, nothing closes it",
+    "through_way": "a through-way (R2) is never CLOSED", "fall_air": "every face is a fall (bake/water/fall_cliff.py in_air()): air, no floor, nothing closes it",
 }
 
 # kind -> (family, least band depth to fit in units, land cut by the bake, closing element) — design §4; the family is the enclosure family

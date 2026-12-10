@@ -1,4 +1,4 @@
-"""Water spikes: where the water's sheet (bake/water_verdict.py, the bake's one sheet; shipped as water_sheet.bin) breaks into a
+"""Water spikes: where the water's sheet (bake/water/water_verdict.py, the bake's one sheet; shipped as water_sheet.bin) breaks into a
 step inside one quad, and where it stands over its banks.
 
 The sheet runs the reaches the water runs between without a real fall down as ramps (water_verdict.SLOPE a unit). No stand is held at
@@ -22,8 +22,8 @@ import os
 
 import numpy as np
 
-from bake import water_verdict  # noqa: E402
-from bake.water_model import FALL_CURTAIN, FALL_LEAST, is_fall  # noqa: E402,F401  (the bake's numbers and rule, bake/water_model.py)
+from bake.water import water_verdict  # noqa: E402
+from bake.water.water_model import FALL_CURTAIN, FALL_LEAST, is_fall  # noqa: E402,F401  (the bake's numbers and rule, bake/water/water_model.py)
 
 CHUNK = 64           # the window sheet_points() works a point's neighbourhood in
 MARGIN = 48          # points round it: a ramp reaches that far up from a step

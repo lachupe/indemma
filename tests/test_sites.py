@@ -99,7 +99,8 @@ class WaterWays(unittest.TestCase):
 
     def test_the_mouth_up_out_of_a_river_stands_on_a_closed_bank_side_above_the_water(self):
         # FIX.636, Fable's point 1: (a) a higher bank named a cliff, (b) the highest land, (c) a closed side; never a side with an exit
-        from bake import instance_rules as ir, mouth_water
+        from bake import instance_rules as ir
+        from bake.water import mouth_water
         e = way(1, "u", 9, terrain="WATER")
         e["inside"]["terrain"] = "CAVERN"
         e["closed_sides"] = ["n", "e"]

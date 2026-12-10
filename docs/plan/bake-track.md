@@ -76,7 +76,7 @@ joins here when nothing in it is visible to a player.
 - FIX.950 (P2, open): A headless probe whose scripts do not compile still opens the world scene and loops errors
 - FIX.961 (P2, open): Rule engine hygiene
 - FIX.964 (P2, open): 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit
-- FIX.972 (P2, needs-verification): Possible stale-input hole: bake/mouth_water.py opens three data files no input key carries
+- FIX.972 (P2, needs-verification): Possible stale-input hole: bake/water/mouth_water.py opens three data files no input key carries
 - FIX.973 (P2, open): The split only: the edges port's hidden closure equals the found one on all 149 secret faces
 - FIX.995 (P2, needs-verification): A hand reading that moves no height re-solves every height window
 - FIX.997 (P2, open): Capture views per ticket: a record line for side, low and eye views (the plan only takes orbit views from above)

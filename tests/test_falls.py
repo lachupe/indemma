@@ -1,4 +1,4 @@
-"""The falls' rule in the bake (FEAT.91 packages 5 and 20; bake/falls.py): which rooms are falls is the client's rule
+"""The falls' rule in the bake (FEAT.91 packages 5 and 20; bake/water/falls.py): which rooms are falls is the client's rule
 (SpaceRulesMap.death_kind(), tests/fall_rule_smoke.gd), shipped as bake_facts.gd's `fall_cells`; from them, on a made-up map:
   - walk_kind(): a step into a deathtrap is a death step, never a walk, whatever its flags; side_facts.walked_sides() leaves it out
     and death_sides() names it; death_facts() makes the side a sheer drop as deep as the deathtrap's words' class (FIX.493);
@@ -16,7 +16,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake.side_plan import side_facts  # noqa: E402
-from bake import falls
+from bake.water import falls
 from bake.land import story  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 

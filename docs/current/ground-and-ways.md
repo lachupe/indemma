@@ -207,7 +207,7 @@ onto the bridge. Its own MMapper cell is left to the minimap. found.json's `unde
 (`MapLayout.found_moves`). The river's dip and the banks' lift are the bake's heights.
 
 Rooms walked under a deck (the Great Causeway's 95762, 95761, 95760, 99350) stand on their own ground: the bake lets all the dry land
-of the deck's cell over their floor down to it (`bake/bridges_under.py` `open_under_decks()`), keeping a bank only where the deck's own
+of the deck's cell over their floor down to it (`bake/water/bridges_under.py` `open_under_decks()`), keeping a bank only where the deck's own
 end or a way up onto the land beside meets that side (FEAT.120). A way the map gives no road can carry a hand's track: a room's
 `trodden` (readings.json, per side the road style, said on either room of the way) draws it as a road of that style
 (`MapPresentation.road()`); under the causeway it is the trail between the spans' column pairs. A room draws one deck

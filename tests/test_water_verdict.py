@@ -1,4 +1,4 @@
-"""bake/water_verdict.py (water track S1): each rule's fault function on made-up grids, failing before and passing after, with no
+"""bake/water/water_verdict.py (water track S1): each rule's fault function on made-up grids, failing before and passing after, with no
 map numbers. The shipped land is held to the rules by the ratchet (tests/test_water_verdict_ratchet.py), not here."""
 import os
 import sys
@@ -8,8 +8,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import water_verdict as V  # noqa: E402
-from bake import outlines  # noqa: E402
+from bake.water import water_verdict as V  # noqa: E402
+from bake.water import outlines  # noqa: E402
 
 BOX = {"west": 0, "east": 5, "south": -5, "north": 2}
 LEVELS = np.array([np.nan, 5.0], np.float32)       # reach 1 stands at 5
@@ -56,7 +56,7 @@ class Bank(unittest.TestCase):
         self.assertEqual([(j, i) for j, i, _ in V.shore_faults(land, labels, LEVELS)], [(9, 10)])
 
     def test_one_measure_of_a_drop_for_the_bank_pass_and_the_verdict_in_r1_and_r2(self):
-        from bake import banks
+        from bake.water import banks
         land = np.full((40, 60), 5.0 - V.DROP_MOST - 0.1, np.float16)         # a ledge: the sheet stands over the land by more than a drop
         labels = np.zeros((40, 60), np.int32)
         labels[:, 28:32] = 1
@@ -294,13 +294,13 @@ class Docks(unittest.TestCase):
         runs = straight_faces.faces(land, BOX, plates, np.ones((8, 6), bool))["cell"]
         self.assertEqual([r for r in runs if r["cells"] == [[1, -1], [2, -1]] and r["points"] >= straight_faces.RUN_FAIL], [])
         self.assertLess(float(land[j0:j1, i0 - 2:i0].min()), 14.0, "the root's land let down beyond the side somewhere")
-        from bake import dock_root
+        from bake.water import dock_root
         held = dock_root.keep_mask(land.shape, BOX, plates)
         self.assertTrue((land[held] == stand[held]).all(), "no plate's stand is let down")
 
     def test_a_dock_deck_stands_its_planks_clear_of_its_water(self):
         # FIX.481 (709 "the pier is still under water"): the deck's top DOCK_OVER over the water, the planks (DECK_THICKNESS) all above it
-        from bake import water_bake
+        from bake.water import water_bake
         from bake.shared import land_codecs
         self.assertGreater(water_bake.DOCK_OVER, land_codecs.DECK_THICKNESS)
         self.assertEqual(water_bake.DOCK_OVER, land_codecs.DECK_OVER_WATER)
@@ -394,7 +394,7 @@ class Documents(unittest.TestCase):
             return {"rect": (x, 0.0, 1.0, 1.0), "cx": x + 0.5, "cy": 0.5, "exits": [], "terrain": "RIVER"}
         water = {"1": room(0.0), "2": room(1.0)}
         ends = {"enclosed": set(), "rects": [w["rect"] for w in water.values()], "hand": [[(1.5, 1.0), (1.5, 11.0)]]}
-        from bake import water_ends
+        from bake.water import water_ends
         listed = water_ends.open_corners(V.closed_sides(water, set(), {}, {}, [], ends))
         self.assertIn(["2", "east", "north"], listed)
         self.assertTrue(all(perp in ("north", "south", "west", "east") for _r, _s, perp in listed))

@@ -69,7 +69,7 @@ const SHEET_POINT_BYTES: int = %(sheet_point_bytes)d
 
 ## The thickness of a bridge's or dock's plank or slab deck (units): the bake keeps the land clear under it (water_verdict.DECK_CLEAR).
 const DECK_THICKNESS: float = %(deck_thickness)s
-## How far a dock's or pier's deck top stands over its water (units): the planks and a margin (bake/water_bake.py DOCK_OVER).
+## How far a dock's or pier's deck top stands over its water (units): the planks and a margin (bake/water/water_bake.py DOCK_OVER).
 const DECK_OVER_WATER: float = %(deck_over_water)s
 
 ## Where along the east (south) edge of a point the cut crosses it, 0..1, from the point's cuts.bin byte.

@@ -16,6 +16,7 @@ from bake.shared.surface_recipe import BLADE_DROP
 from bake.shared.surface_math import blur, circle_extreme, nearest_value
 from bake.shared.surface_recipe import COVER_OVER_COR, COVER_RISE, COVER_RISE_COR, SADDLE_BLUR, SADDLE_REACH, SADDLE_T, SADDLE_W
 from bake.shared.surface_pieces import unwrap
+from bake.shared.surface_resume import value_bytes
 from bake.surface_solve import quick_solve, release_solve
 from bake.surface_window import raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits, tension_window, window_B
 
@@ -24,13 +25,6 @@ from bake.surface_window import raster_areas, raster_corridors, raster_cuts, ras
 # One tile
 # =============================================================================================================================
 VERSION = "surface-6"
-
-
-def _value_bytes(value):
-    # an object's whole dict as surface_resume reads a value (canonical(): a set by its members, an array by its bytes), so that a field
-    # the hand list of surface-4 left out (a bridge's "along" and "under", a plate's "w"/"h"/"order"/"cls", an area's "wander") counts
-    from bake.shared.surface_resume import _pickled
-    return _pickled(value)
 
 
 def tile_digest(C, win, idx, B, mode, wet=None, T=None):
@@ -56,13 +50,13 @@ def tile_digest(C, win, idx, B, mode, wet=None, T=None):
         put(kind.encode())
         objects = getattr(C, kind)
         for k in idx[kind]:
-            put(_value_bytes(objects[k]))
+            put(value_bytes(objects[k]))
             if kind == "covers":
                 put(repr(float(C.cover_floor[k])).encode())
     if idx["plates"]:
         rivers = [rv for rv in (getattr(C, "rivers", None) or ())
                   if not (rv["bbox"][2] < x0 - 4 or rv["bbox"][0] > x1 + 3 or rv["bbox"][3] < y0 - 4 or rv["bbox"][1] > y1 + 3)]
-        put(_value_bytes(rivers))
+        put(value_bytes(rivers))
     return h.hexdigest()
 
 

@@ -43,32 +43,39 @@ import re
 
 import numpy as np
 
-from bake import marsh
+from bake.water import marsh
 from bake.shared import land_codecs
-from bake import surface_bake as S
+from bake.shared import ctx
+from bake.shared.surface_resume import value_bytes
 from bake.mountain.field import value_noise as mountain_noise
-from bake import dock_water, fall_beds, water_verdict, water_ends
+from bake.water import water_verdict
+from bake.water import water_ends
+from bake.water import fall_beds
+from bake.water import dock_water
 from bake.land import valleys
 from bake.land import sea_cliffs
 from bake.side_plan import open_sides as OS
 from bake.shared.common import WATER_TERRAINS, UnionFind, f16, f16_down, f16_up  # noqa: F401
 from bake.land.water_falls import HAND_FALL, HAND_RISE, fall_pairs, hand_fall_levels  # noqa: F401  (FEAT.137 P3: the falls' rule)
-from bake.shared.grid import east_cells, north_cells, shift, side_touch
-from bake import water_model  # noqa: E402
-from bake.water_grid import N4, N8, _box, _depth_in, _dilate  # noqa: E402,F401
+from bake.shared.grid import FINE, UNIT, east_cells, north_cells, shift, side_touch
+from bake.shared.ctx import point_cell, pt_of
+from bake.shared.surface_recipe import MARSH_WORDS, WATERY_WORDS
+from bake.surface_blades import unblade
+from bake.surface_plates import make_rooms
+from bake.surface_window import bilinear_pts, objects_for_window, raster_corridors, raster_plates, window_B
+from bake.water import water_model  # noqa: E402
+from bake.water.water_grid import N4, N8, _box, _depth_in, _dilate  # noqa: E402,F401
 from bake.land.bank_levels import bank_floors, land_beside
 from bake.land.room_reaches import room_reaches
 from bake.land.water_links import water_links
 from bake.water.rect_faces import faces_across
 from bake.land.water_rules import WATER_GAP, BANK_DROP_MOST, BANK_UNDER, HELD_SHORT, LAKE_NAMES, LAKE_SPREAD, SAME_LEVEL
-from bake.water_joins import FALL_NAMES, real_fall  # noqa: F401
-from bake.water_pieces import WindowInputs, decode_window, encode_window, reach_record, window_key  # noqa: E402
-from bake.water_model import CASCADE_LEAST, FALL_CURTAIN, FALL_LEAST, is_fall, step_kind  # noqa: F401
+from bake.water.water_joins import FALL_NAMES, real_fall  # noqa: F401
+from bake.water.water_pieces import WindowInputs, decode_window, encode_window, reach_record, window_key  # noqa: E402
+from bake.water.water_model import CASCADE_LEAST, FALL_CURTAIN, FALL_LEAST, is_fall, step_kind  # noqa: F401
 
-FINE = S.FINE
-UNIT = S.UNIT
-## A hand course's water over its bed, the least fall that starts a new stretch, the shortest stretch: bake/water_courses.py.
-from bake.water_courses import COURSE_DEPTH, DROP_SPAN, REACH_MIN, STEP_Q, TREAD_MIN, absorb_treads, across_ground, course_stretches, step_rivers  # noqa: E402,F401
+## A hand course's water over its bed, the least fall that starts a new stretch, the shortest stretch: bake/water/water_courses.py.
+from bake.water.water_courses import COURSE_DEPTH, DROP_SPAN, REACH_MIN, STEP_Q, TREAD_MIN, absorb_treads, across_ground, course_stretches, step_rivers  # noqa: E402,F401
 ## A river's half width (units) by kind (a cell is 16 units: about 0.5 to 0.65 of it wide, swelling by a fifth either way): a room of water
 ## whose name says river, any other room of water, a stream's (its name), rapids', shallows'. The shore stays off the cell's line.
 BIG_RIVER_HALF = 5.2
@@ -182,7 +189,7 @@ CLOSED_HOLD_LINE = 2.0
 CLOSED_HOLD_DISC = 4.0
 ## Steps: under CASCADE_LEAST only foam, a cascade sheet to FALL_LEAST, a waterfall over; a step across its way FALL_CURTAIN or more is a
 ## real fall (a curtain, the sheet parted) named or not: water_model.FALL_CURTAIN (MAPEDIT.108). The numbers and the kind are
-## bake/water_model.py's (BAKE.3 step 2b).
+## bake/water/water_model.py's (BAKE.3 step 2b).
 ## The float16 grid's step for heights up to 256 (what the checks allow).
 F16_STEP = 0.125
 ## How far past a room's rect a course's end may stop and still be that room's (cells).
@@ -435,7 +442,7 @@ def plan(C, h, say):
     for bid, near in sorted(bridge_nodes.items(), key=lambda kv: int(kv[0])):
         nid = "b" + bid
         br = C.bridges[bid]
-        base[nid] = np.array(S.pt_of(br["cx"], br["cy"]), np.float64)
+        base[nid] = np.array(pt_of(br["cx"], br["cy"]), np.float64)
         reach_of[nid] = reach_of[min(near, key=lambda j: (reaches[reach_of[j]]["level"], int(j)))]
         node_half[nid] = min(_room_kind_half(rooms[j]) for j in near)
         river_set.add(nid)
@@ -530,7 +537,7 @@ def plan(C, h, say):
     course_reports = []
     for rv in list(C.rivers) + gorge_rivers(C, h) + step_rivers(C, rooms, links, reach_of, reaches, river_set, bridge_links, falls, COURSE_HALF):
         path = rv["dense"]
-        bed = S.bilinear_pts(h, path)
+        bed = bilinear_pts(h, path)
         start_room = _room_at(C, rooms, path[0])
         end_room = _room_at(C, rooms, path[-1])
         cap = np.inf
@@ -583,7 +590,7 @@ def plan(C, h, say):
         if j is None:
             continue
         k = reach_of[j]
-        # (a miniature's dock, 114593: the water to its edge, its planks and ground the miniature's: bake/dock_water.py)
+        # (a miniature's dock, 114593: the water to its edge, its planks and ground the miniature's: bake/water/dock_water.py)
         rects = dock_water.rects(r["rect"], [rooms[q]["rect"] for q in beside if reach_of[q] == k], own=not r.get("realised"))
         level = reaches[k]["level"]
         if not r.get("realised"):
@@ -596,7 +603,7 @@ def plan(C, h, say):
             body = {"reach": k, "rects": rects, "rooms": [], "dock": rid}
             bodies.append(body)
     for b in bodies:
-        pts = [S.pt_of(w, s_) for w, s_, _, _ in b["rects"]] + [S.pt_of(w + ww, s_ + hh) for w, s_, ww, hh in b["rects"]]
+        pts = [pt_of(w, s_) for w, s_, _, _ in b["rects"]] + [pt_of(w + ww, s_ + hh) for w, s_, ww, hh in b["rects"]]
         b["bbox"] = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
     say("  water: %d rooms of water, %d links, %d lake bodies (%d rooms), %d river rooms, %d lines, %d docks, %d reaches, %d samples" % (
         len(ids), len(links), len([b for b in bodies if b["rooms"]]), len(lake_rooms), len(river), profiles, len(docks), len(reaches), len(xs)))
@@ -658,7 +665,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print):
     """The closed sides' banks (CLOSED_BANK) over the final grid: `fine` (height, in place), `final` (the water's reach ids by point, in place),
     `doc` (water.json: reaches, rooms), `inputs` (the surface's: map, specs, open_sides, fixed), `plates` (surface.json's: a room's middle `c`),
     `stands` (the dry rooms' stand boxes in points, (i0, i1, j0, j1)). Returns {"sides", "closed": [(room, side)] (every closed side), "banked": [(room, side)] (those the pass changed), "cut", "raised", "lip"}."""
-    rooms_all, traps, bridges = S.make_rooms(inputs)
+    rooms_all, traps, bridges = make_rooms(inputs)
     water = {rid: rooms_all[rid] for rid in doc["rooms"] if rid in rooms_all and rooms_all[rid]["terrain"] in WATER_TERRAINS
              and not marsh.is_marshy(rooms_all[rid]) and 0 < doc["rooms"][rid] <= len(doc["reaches"])}
     reaches, marsh_lab = doc["reaches"], water_ends.marsh_labels(doc["reaches"], rooms_all)
@@ -789,7 +796,7 @@ def gorge_rivers(C, h):
         n = max(int(np.hypot(*(p1 - p0)) * 3), 4)
         t = np.linspace(0.0, 1.0, n + 1)[:, None]
         path = p0 + (p1 - p0) * t
-        bed = S.bilinear_pts(h, path)
+        bed = bilinear_pts(h, path)
         # the water lies in the gorge's bed only (not up its ends rising out of it, nor into the land the neighbours hold): the run round
         # the deck's middle whose bed lies within GORGE_WATER_RISE of the bed under the deck
         m = len(bed) // 2
@@ -815,14 +822,14 @@ def _inside_room(rooms, rid, pt):
     """rid when the point (points) lies in that room's rect, else None."""
     if rid is None:
         return None
-    x, y = S.point_cell(pt[0], pt[1])
+    x, y = point_cell(pt[0], pt[1])
     w, s, ww, hh = rooms[rid]["rect"]
     return rid if (w <= x <= w + ww and s <= y <= s + hh) else None
 
 
 def _room_at(C, rooms, pt):
     """The room of water whose rect, grown by END_REACH cells, holds a course's end (the nearest centre of those)."""
-    x, y = S.point_cell(pt[0], pt[1])
+    x, y = point_cell(pt[0], pt[1])
     best, bd = None, 1e9
     for j in C.index.near(x, y, 2):
         if j in rooms:
@@ -879,9 +886,9 @@ CLOSE_DIAGONAL = 1              # that water (M1; ... along a diagonal). Wider (
 def protected_window(C, win, rooms, docks):
     """Points of the window the water may not take: other rooms' plates (not a bridge's: the river runs under its deck; not a dock's: its
     footprint is the water's) and the walked corridors of land rooms (not those to a bridge or a dock). Returns (plates, corridors)."""
-    idx = S.objects_for_window(C, win)
-    B, wet, _ = S.window_B(C, *win)
-    owner, _, _, _ = S.raster_plates(C, win, idx["plates"], B, wet)
+    idx = objects_for_window(C, win)
+    B, wet, _ = window_B(C, *win)
+    owner, _, _, _ = raster_plates(C, win, idx["plates"], B, wet)
     prot = np.zeros(owner.shape, bool)
     stand = np.zeros(owner.shape, bool)
     water_plate = np.zeros(owner.shape, bool)
@@ -904,7 +911,7 @@ def protected_window(C, win, rooms, docks):
     # corridor stays dry: the user, 2026-10-18, 8199 Near a Fork: "The trail also almost breaks down in the water")
     free = set(rooms) | set(C.bridges) | set(docks) | afloat_ids
     land_cor = [k for k in idx["corridors"] if C.corridors[k]["a"] not in free and C.corridors[k]["b"] not in free]
-    ctarget, _ = S.raster_corridors(C, win, land_cor, np.where(water_plate | prot, -1, owner))
+    ctarget, _ = raster_corridors(C, win, land_cor, np.where(water_plate | prot, -1, owner))
     cor = ~np.isnan(ctarget) & ~water_plate & ~prot
     # every walked corridor but those onto a deck (a bridge's, a dock's, a vessel's: the water runs under them), with its profile: the water
     # takes a point of it only at that height (WALK_WET), and no bank rises on it
@@ -917,8 +924,8 @@ def protected_window(C, win, rooms, docks):
     swum = [k for k in walked if C.corridors[k]["a"] in rooms and C.corridors[k]["b"] in rooms and not C.corridors[k].get("steep")
             and not _named_fall(rooms, C.corridors[k]["a"], C.corridors[k]["b"])]
     holes = np.where(water_plate | prot, -1, owner)
-    walk, _ = S.raster_corridors(C, win, landed, holes)
-    swim, _ = S.raster_corridors(C, win, swum, holes)
+    walk, _ = raster_corridors(C, win, landed, holes)
+    swim, _ = raster_corridors(C, win, swum, holes)
     tol = np.where(np.isnan(walk), WALK_SWIM, WALK_WET).astype(np.float32)
     walk = np.where(np.isnan(walk), swim, walk)
     walk = np.where(prot, np.nan, walk).astype(np.float32)
@@ -932,10 +939,9 @@ def protected_digest(C, win, rooms, docks, memo=None):
     a named fall). `memo` {(kind, index): digest} keeps each object's hash for the run (an object lies in several windows)."""
     import hashlib
     from bake.shared.surface_pieces import Hasher
-    from bake.surface_tile import _value_bytes
     memo = {} if memo is None else memo
-    idx = S.objects_for_window(C, win)
-    B, wet, _ = S.window_B(C, *win)
+    idx = objects_for_window(C, win)
+    B, wet, _ = window_B(C, *win)
     y0, y1, x0, x1 = win
     d = Hasher("protected", tuple(int(v) for v in win))
     put = d.chunk
@@ -947,7 +953,7 @@ def protected_digest(C, win, rooms, docks, memo=None):
         for k in idx[kind]:
             got = memo.get((kind, k))
             if got is None:
-                got = memo[(kind, k)] = hashlib.sha256(_value_bytes(objects[k])).digest()
+                got = memo[(kind, k)] = hashlib.sha256(value_bytes(objects[k])).digest()
             put(got)
 
     def floats(rid):
@@ -970,7 +976,7 @@ def protected_digest(C, win, rooms, docks, memo=None):
             if not (rv["bbox"][2] < x0 - 4 or rv["bbox"][0] > x1 + 3 or rv["bbox"][3] < y0 - 4 or rv["bbox"][1] > y1 + 3):
                 got = memo.get(("river", n))
                 if got is None:
-                    got = memo[("river", n)] = hashlib.sha256(_value_bytes(rv)).digest()
+                    got = memo[("river", n)] = hashlib.sha256(value_bytes(rv)).digest()
                 put(got)
     return d.hexdigest()
 
@@ -995,8 +1001,8 @@ def _rect_raster(rects, win):
     y0, y1, x0, x1 = win
     m = np.zeros((y1 - y0, x1 - x0), np.float32)
     for w, s_, ww, hh in rects:
-        i0, j1 = S.pt_of(w, s_)
-        i1, j0 = S.pt_of(w + ww, s_ + hh)
+        i0, j1 = pt_of(w, s_)
+        i1, j0 = pt_of(w + ww, s_ + hh)
         a, b = max(int(math.ceil(i0 - 1e-6)) - x0, 0), min(int(math.floor(i1 + 1e-6)) + 1 - x0, x1 - x0)
         c, d = max(int(math.ceil(j0 - 1e-6)) - y0, 0), min(int(math.floor(j1 + 1e-6)) + 1 - y0, y1 - y0)
         if a < b and c < d:
@@ -1100,9 +1106,9 @@ def line_windows(lines, rows, columns, pieces, say):
     if pieces is None:
         pid, pi, pj, sd, _core, _reach = lines.whole
         return set(zip((pj[sd < 0] // WIN).tolist(), (pi[sd < 0] // WIN).tolist()))
-    from bake import water_pieces as wp
+    from bake.water import water_pieces as wp
     kept = pieces.kept(wp.KIND_LINES)
-    code = wp.code_of("bake.water_bake")
+    code = wp.code_of("bake.water.water_bake")
     out, solved = set(), 0
     for ty, tx in sorted(lines.candidates()):
         core = (ty * WIN, min((ty + 1) * WIN, rows), tx * WIN, min((tx + 1) * WIN, columns))
@@ -1128,7 +1134,7 @@ def line_windows(lines, rows, columns, pieces, say):
 def water_reaches(C, h, say=print, pieces=None):
     """The water stage, in place on h (float32 rows x columns). Returns {"runs" (int32 n x 4), "document" (water.json), "label", "records"
     (the reach records by key), "windows", "change_log"}. `pieces` (bake/surface_pieces.Pieces): the windows, line flags and reach records
-    as pieces of the store (bake/water_pieces.py), read back where their inputs hash the same; None: everything computed."""
+    as pieces of the store (bake/water/water_pieces.py), read back where their inputs hash the same; None: everything computed."""
     rows, columns = h.shape
     P = plan(C, h, say)
     rooms, reaches, reach_of, seeds, bodies, docks = P["rooms"], P["reaches"], P["reach_of"], P["seeds"], P["bodies"], P["docks"]
@@ -1141,7 +1147,7 @@ def water_reaches(C, h, say=print, pieces=None):
     # the marshes' water shares from their words (FEAT.93)
     marsh_shares = {str(i): v["share"] for i, v in marsh.listing(C.rooms).items()}
     bed_most = np.array([BED_MOST[k] for k in kinds], np.float32)
-    from bake import water_pieces as wp
+    from bake.water import water_pieces as wp
     kept = pieces.kept(wp.KIND_WINDOW) if pieces is not None else None
     # the river lines' field: the whole map's at once without pieces or on an empty store, else each solved window's from its samples
     lines = LineField(seeds, columns, rows, whole=not kept)
@@ -1171,10 +1177,10 @@ def water_reaches(C, h, say=print, pieces=None):
         # with pieces, a window's protected points are hashed by what they read (protected_digest()) and rastered only where it is solved
         protected = {}
     else:
-        protected = dict(zip(wins.values(), S.ctx.pmap_shared(_protected_of, wins.values(), S.ctx.machine_workers(), {"rooms": rooms, "docks": docks})))
+        protected = dict(zip(wins.values(), ctx.pmap_shared(_protected_of, wins.values(), ctx.machine_workers(), {"rooms": rooms, "docks": docks})))
     C.solved_water = {} if pieces is not None else None
     inputs_of = WindowInputs(C, P, reaches, levels, bed_most, rooms, marsh_shares, lines, rect_rooms, other_rects, rimmed_rects, columns, MARGIN,
-                             marsh.BLEND, S.pt_of) if kept is not None else None
+                             marsh.BLEND, pt_of) if kept is not None else None
     read_back = 0
     memo = {}
 
@@ -1286,10 +1292,10 @@ def water_reaches(C, h, say=print, pieces=None):
         stats["shape_high"] += int(high.sum())
         wet &= ~high
         steps_at["high"] = wet.copy()
-        # a marsh's water only where its words say (FEAT.93, bake/marsh.py): the rest of a marsh room is wet ground, in patches that wander
+        # a marsh's water only where its words say (FEAT.93, bake/water/marsh.py): the rest of a marsh room is wet ground, in patches that wander
         # over the whole marsh, its middle no different (no "buttoned in" look). Kept out of the closing below, which would fill the
         # ground between its pools.
-        marsh_dry, marsh_ids, marsh_rects = marsh.window_dry(rooms, marsh_shares, S.pt_of, x0, x1, y0, y1, Iw, Jw)
+        marsh_dry, marsh_ids, marsh_rects = marsh.window_dry(rooms, marsh_shares, pt_of, x0, x1, y0, y1, Iw, Jw)
         stats["marsh_dry"] = stats.get("marsh_dry", 0) + int((marsh_dry & wet).sum())
         wet &= ~marsh_dry
         steps_at["marsh_noise"] = wet.copy()
@@ -1404,7 +1410,7 @@ def water_reaches(C, h, say=print, pieces=None):
         low = ~wet & ~prot & ~cor & np.isfinite(sea_apron) & ((land < sea_apron + OS.SEA_LOW_LAND) | (np.isfinite(sea_apron).any() and ~(_rect_raster(rimmed_rects, win) > 0)))
         stats["sea_apron_let_down"] += int(low.sum())
         land = np.where(low, np.minimum(land, f16_down(sea_apron - OS.SEA_FLOOR_UNDER)), land)
-        land = S.unblade(land, prot | cor | on_walk | wet | np.isfinite(need)).astype(np.float32)
+        land = unblade(land, prot | cor | on_walk | wet | np.isfinite(need)).astype(np.float32)
         a0, a1 = ty * WIN - y0, min((ty + 1) * WIN, rows) - y0
         b0, b1 = tx * WIN - x0, min((tx + 1) * WIN, columns) - x0
         stats["corridor_points_under_water"] += int((cor & (lab > 0))[a0:a1, b0:b1].sum())
@@ -1672,7 +1678,7 @@ def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say
     checks["falls_not_across_at"] = falls_not_across[:40]
     checks.update(shape_checks(C, h, final, levels, reach_of, P, docks, cores))
     decks = dict(sorted(dict({r: d["floor"] for r, d in docks.items()}, **dock_water.pier_decks(C, final, levels, reach_of, docks, DOCK_OVER)).items(), key=lambda kv: int(kv[0])))
-    return {"schema": 1, "tool": "bake/water_bake.py",
+    return {"schema": 1, "tool": "bake/water/water_bake.py",
             "what": "The water of the solved surface (render.md section 4, R4): reaches (water at one level: a river's stretch between two of its steps, "
                     "a lake, a stretch of a hand course), their points in water.bin (deflated int32 runs [row, first column, length, reach id] of "
                     "height_fine's points), steps between two reaches (lip: the upper reach's points along it, foot: the lower's, [column, row]; kind "
@@ -1689,7 +1695,7 @@ def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say
             "decks": decks, "docks": [{"room": rid, **{k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in d.items() if k_ != "rect"}}
                                       for rid, d in sorted(docks.items(), key=lambda kv: int(kv[0]))],
             "courses": course_reports, "stats": dict(sorted(stats.items())), "checks": checks,
-            # each marsh's water share and the words it was read from (FEAT.93, bake/marsh.py), for the developer
+            # each marsh's water share and the words it was read from (FEAT.93, bake/water/marsh.py), for the developer
             "marsh": marsh.listing(C.rooms),
             "constants": {"course_depth": COURSE_DEPTH, "step_q": STEP_Q, "bed_least": BED_LEAST, "bank_over": BANK_OVER, "cascade_least": CASCADE_LEAST,
                           "fall_least": FALL_LEAST, "rapid_step": RAPID_STEP, "dock_over": DOCK_OVER}}
@@ -1833,8 +1839,8 @@ def shape_checks(C, h, final, levels, reach_of, P, docks, cores):
         ra, rb = rooms[a]["rect"], rooms[b]["rect"]
         w, s_ = min(ra[0], rb[0]), min(ra[1], rb[1])
         e, n = max(ra[0] + ra[2], rb[0] + rb[2]), max(ra[1] + ra[3], rb[1] + rb[3])
-        i0, j1 = S.pt_of(w, s_)
-        i1, j0 = S.pt_of(e, n)
+        i0, j1 = pt_of(w, s_)
+        i1, j0 = pt_of(e, n)
         i0, j0 = max(int(i0) - 2, 0), max(int(j0) - 2, 0)
         i1, j1 = min(int(i1) + 3, columns), min(int(j1) + 3, rows)
         wet = final[j0:j1, i0:i1] > 0
@@ -1869,11 +1875,11 @@ def shape_checks(C, h, final, levels, reach_of, P, docks, cores):
         text = br["name"] + " " + br.get("desc", "")
         near = [j for j in C.index.near(br["cx"], br["cy"], 1) if j in rooms]
         g = (getattr(C, "gorges", None) or {}).get(str(bid)) or {}
-        if not (S.WATERY_WORDS.search(text) and (near or g.get("river"))) or S.MARSH_WORDS.search(text):
+        if not (WATERY_WORDS.search(text) and (near or g.get("river"))) or MARSH_WORDS.search(text):
             continue
         w, s_, ww, hh = br["rect"]
-        i0, j1 = S.pt_of(w + 0.2 * ww, s_ + 0.2 * hh)
-        i1, j0 = S.pt_of(w + 0.8 * ww, s_ + 0.8 * hh)
+        i0, j1 = pt_of(w + 0.2 * ww, s_ + 0.2 * hh)
+        i1, j0 = pt_of(w + 0.8 * ww, s_ + 0.8 * hh)
         sub = final[int(math.ceil(j0)):int(j1) + 1, int(math.ceil(i0)):int(i1) + 1]
         if not (sub > 0).any():
             dry_bridges.append(bid)
@@ -1883,8 +1889,8 @@ def shape_checks(C, h, final, levels, reach_of, P, docks, cores):
             low_planks.append(bid)
     for rid, d in sorted(docks.items(), key=lambda kv: int(kv[0])):
         w, s_, ww, hh = d["rect"]
-        i0, j1 = S.pt_of(w, s_)
-        i1, j0 = S.pt_of(w + ww, s_ + hh)
+        i0, j1 = pt_of(w, s_)
+        i1, j0 = pt_of(w + ww, s_ + hh)
         sub = h[int(math.ceil(j0)):int(j1) + 1, int(math.ceil(i0)):int(i1) + 1]
         if sub.size and float(f16(sub).max()) > d["floor"] - PLANK_CLEAR:
             low_planks.append(rid)

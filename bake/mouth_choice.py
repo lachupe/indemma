@@ -254,7 +254,8 @@ def none_rows(table):
 def write_drawn(world, edges=None, falls=None, outside=None, say=print):
     """drawn_table() onto the world folder's mouth_seats.json (its `drawn`), from the folder's own files: the step mouth_land.apply()
     runs after the building fronts, and the one a worker reruns over the store's inputs (`python3 -m bake.mouth_choice WORLD`)."""
-    from bake import entrance_fronts, mouth_land, mouth_water
+    from bake import entrance_fronts, mouth_land
+    from bake.water import mouth_water
     from bake.shared.world_io import as_folder
     import gzip
     import json

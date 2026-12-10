@@ -1,4 +1,4 @@
-"""The water pass as pieces of the bake store (FEAT.517 water; bake/shared/dirty.py the contract, bake/water_bake.py the pass).
+"""The water pass as pieces of the bake store (FEAT.517 water; bake/shared/dirty.py the contract, bake/water/water_bake.py the pass).
 
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
 show what changes." / "we expect the blast radius of changes to be rational and small".
@@ -63,7 +63,7 @@ class WindowInputs:
     def __init__(self, C, P, reaches, levels, bed_most, rooms, marsh_shares, lines, rect_rooms, other_rects, rimmed_rects, columns, margin, blend,
                  pt_of):
         self.C, self.P, self.columns, self.margin, self.lines = C, P, columns, margin, lines
-        self.code = code_of("bake.water_bake")      # every module the window runs
+        self.code = code_of("bake.water.water_bake")      # every module the window runs
         self.key_of = [r["key"] for r in reaches]
         self.handle_of = {k: n for n, k in enumerate(self.key_of)}
         self.levels, self.bed_most = np.asarray(levels, np.float32), np.asarray(bed_most, np.float32)
@@ -272,7 +272,7 @@ def water_equal(cold, inc, h_cold=None, h_inc=None, label=None):
     each rule's outcome the same, or its slack within THRESHOLD + DEVIATION_MARGIN in both (a near tie, listed); h after the water within
     THRESHOLD + DEVIATION_MARGIN outside the listed reaches' points (`label` the reach keys' points: {key: bool mask}, optional).
     `cold`, `inc` {key: record}. Returns (equal, report dict)."""
-    from bake import water_verdict
+    from bake.water import water_verdict
     tol = THRESHOLD + DEVIATION_MARGIN
     report = {"only_cold": sorted(set(cold) - set(inc), key=_order), "only_inc": sorted(set(inc) - set(cold), key=_order),
               "levels": [], "near_ties": [], "other": []}

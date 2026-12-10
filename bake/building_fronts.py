@@ -550,7 +550,7 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     """One front `m` on its window of the land `h` (float32): (new land or None, row, footprint mask or None). The footprint at the side's
     middle, on the line, sized by seat(); the terrace (mouth_land.terrace()) at the door's floor over it and MARGIN round it, no face
     behind; its fill capped at FILL_MOST over the land as it was outside the footprint (so its outline never stands a cliff of its own).
-    A door off a bridge (the plate's kind "bridge"): the water the planes stage later lets in under the deck (bake/dock_wet.py) reaches the
+    A door off a bridge (the plate's kind "bridge"): the water the planes stage later lets in under the deck (bake/water/dock_wet.py) reaches the
     whole classes.bin texel (CLASS_K fine points square) of the deck's edge, and the game sees it (ModelFooting.wet_at(); it moves no
     stood front off water): the footprint keeps off every texel the bridge's own cell touches, the front standing GAPS past the line.
     Where the doorway's spot holds no seat the front slides along the side (slides_of(), ADR 0163); where none holds anywhere along it, the

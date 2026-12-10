@@ -18,7 +18,7 @@ import sys
 
 import numpy as np
 
-from bake import marsh
+from bake.water import marsh
 from bake.shared.grid import FINE
 from bake.shared.world_io import WorldFolder
 

@@ -87,8 +87,8 @@ def waters_under_their_level(folder, box, plates, under=SHEET_UNDER, sheets=None
     water bodies (water.json `bodies`) parted, the water of the room's own body alone; `other_body` where that stands `under` or more over
     the drawn sheet: another body's water draws the room down. `sheets`: a water_verdict.WindowSheets (one is made here without it): the
     two step sets share every window whose water the bodies' parting leaves alone."""
-    from bake import water_spikes as ws
-    from bake.water_verdict import WindowSheets
+    from bake.water import water_spikes as ws
+    from bake.water.water_verdict import WindowSheets
     sheets = sheets if sheets is not None else WindowSheets()
     with open(os.path.join(folder, "water.json")) as handle:
         doc = json.load(handle)

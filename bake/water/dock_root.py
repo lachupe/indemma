@@ -14,11 +14,11 @@ SHARE = 0.6                 # face_line.SHARES' second: the root's bays 0 to 2 *
 
 def keep_mask(shape, box, plates):
     """The points a dock's root never lets down: every land plate's stand (bake/land/pits.py held_mask()) and the built cells."""
-    from bake import straight_faces
+    from bake.water.cell_classes import cell_classes
     from bake.land import pits
     land_plates = {k: p for k, p in plates.items() if "water" not in p and p.get("class") != "water" and not is_deck(p)}
     keep = pits.held_mask(shape, box, land_plates, (), None, FINE)
-    built, _water, _room = straight_faces.cell_classes(box, plates)
+    built, _water, _room = cell_classes(box, plates)
     keep |= np.repeat(np.repeat(built, FINE, axis=0), FINE, axis=1)[:shape[0], :shape[1]]
     return keep
 
@@ -33,7 +33,8 @@ def bank_heights(final, doc, plates, box):
     """float32 grid: the height the bank rule (banks.wanted()) holds each dry point beside water at, NaN where none: a dock's root never lets the
     land down under it. Worked out only in the bands holding a row wander() reads (each dock's footprint and reach_points() past it; bake-speed
     4c: the whole map's bands took 6-7 s for ~18 docks); a band's values are the same either way, the rest stays NaN."""
-    from bake import banks, water_verdict as V
+    from bake.water import water_verdict as V
+    from bake.water import banks
     if not doc.get("reaches"):
         return np.full(final.shape, np.nan, np.float32)
     sheet = V.sheet_grid(final, doc)

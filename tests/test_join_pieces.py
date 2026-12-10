@@ -9,8 +9,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake import banks, join_pieces  # noqa: E402
-from bake import water_verdict as V  # noqa: E402
+from bake import join_pieces
+from bake.shared import piece_digest
+from bake.water import banks  # noqa: E402
+from bake.water import water_verdict as V  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from tests.step_codes import codes  # noqa: E402
 
@@ -71,9 +73,9 @@ class JoinPiecesTest(unittest.TestCase):
 
     def test_digest_tells_arrays_apart(self):
         a = np.zeros((2, 3), np.float32)
-        self.assertNotEqual(join_pieces.digest(a), join_pieces.digest(a.reshape(3, 2)))
-        self.assertNotEqual(join_pieces.digest(a), join_pieces.digest(a.astype(np.float64)))
-        self.assertEqual(join_pieces.digest(a, None, {"k": 1}), join_pieces.digest(a.copy(), None, {"k": 1}))
+        self.assertNotEqual(piece_digest.digest(a), piece_digest.digest(a.reshape(3, 2)))
+        self.assertNotEqual(piece_digest.digest(a), piece_digest.digest(a.astype(np.float64)))
+        self.assertEqual(piece_digest.digest(a, None, {"k": 1}), piece_digest.digest(a.copy(), None, {"k": 1}))
 
     def test_base_read_only_under_the_same_code(self):
         store = Store(self.path)

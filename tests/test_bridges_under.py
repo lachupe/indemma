@@ -6,7 +6,7 @@ bridge ... So we just need a river connection under the bridge"; at the Lhun by 
     off its cell each); rooms of water joined by a way a little apart (WATER_GAP) are one water (104396 and 104397, 2 units apart);
   - canyon_gorge.gorge_ends(): the gorge runs each way as far as the words say (15265: short to the north, opening out south);
   - surface_recipe.BRIDGE_CUT_WORDS: a dip, a gully, a crevice is a cut as a gorge is;
-  - bake/bridges_under.py: the check the bake's verify runs, water or a cut under every deck the rule covers.
+  - bake/water/bridges_under.py: the check the bake's verify runs, water or a cut under every deck the rule covers.
 
     python3 -m unittest tests.test_bridges_under
 """
@@ -18,11 +18,11 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import water_bake as wb  # noqa: E402
+from bake.water import water_bake as wb  # noqa: E402
 from bake.land import deck_floor  # noqa: E402
-from bake import bridges_under as BU  # noqa: E402
+from bake.water import bridges_under as BU  # noqa: E402
 from bake.shared import land_codecs as LC  # noqa: E402
-from bake import water_verdict as WV  # noqa: E402
+from bake.water import water_verdict as WV  # noqa: E402
 from bake.canyon_gorge import gorge_ends  # noqa: E402
 from bake.shared.surface_recipe import BRIDGE_CUT_WORDS  # noqa: E402
 
@@ -103,7 +103,7 @@ class BedUnderDeck(unittest.TestCase):
     def test_the_new_water_has_its_bank(self):
         """The water made under the deck stands at its level beside land lower than that (the bank rule ran before the decks): R1 must not
         find that land, and the deck's own points (held) stay as they are."""
-        from bake import water_verdict as V
+        from bake.water import water_verdict as V
         fine, final, (j0, j1, i0, i1) = self.grid()
         fine[j0 - 4:j0, i0 + 4:i1] = -0.07                         # the natural land beside the cell, a little under the river's level 0.0
         held = np.zeros(fine.shape, bool)

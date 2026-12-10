@@ -534,7 +534,7 @@ def check_surface(expect):
     lo, hi = 50.0, 52.0
     mid = [at(results["release"], 20.5 + 0.1 * k, 5.0) for k in range(1, 9)]
     expect(min(mid) >= lo - 0.5 and max(mid) <= hi + 0.5, "the corridor between two hill rooms stays between their floors: %s" % [round(v, 2) for v in mid])
-    # The water over a hand course (bake/water_bake.py) is flat stretches stepping down; its bed rises to each stretch's lip (a
+    # The water over a hand course (bake/water/water_bake.py) is flat stretches stepping down; its bed rises to each stretch's lip (a
     # sill), so what never rises downstream is the water's level, and the bed stays under it.
     water = results["release"]["water"]
     label = np.zeros(results["release"]["fine"].shape, np.int32)

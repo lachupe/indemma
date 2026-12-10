@@ -1,4 +1,4 @@
-"""bake/banks.py (water track S5): the bank rule makes water_verdict.bank_faults() hold on made-up land: the land within the reach rises to
+"""bake/water/banks.py (water track S5): the bank rule makes water_verdict.bank_faults() hold on made-up land: the land within the reach rises to
 the sheet, never lowers, leaves the water, the held points and a ledge alone. No map numbers."""
 import os
 import sys
@@ -8,7 +8,8 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import banks, water_verdict as V  # noqa: E402
+from bake.water import water_verdict as V
+from bake.water import banks  # noqa: E402
 
 
 def river(land_height):

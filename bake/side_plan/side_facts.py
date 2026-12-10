@@ -153,7 +153,7 @@ def way_of(sentence, quote, kind_way, rise_row):
 
 
 def side_kinds_of(room, mm=None):
-    """{compass letter: bake/falls.py walk_kind()} of a room's exits: "walk", "climb" or "death" (into a deathtrap, MMapper's flag in
+    """{compass letter: bake/water/falls.py walk_kind()} of a room's exits: "walk", "climb" or "death" (into a deathtrap, MMapper's flag in
     `mm`: never a walk, the fall's lip owns that side, a canyon body's, bake/canyon_planes.py)."""
     from bake.shared.exit_rule import walk_kind
     out = {}
@@ -183,7 +183,7 @@ def death_facts(room, mm):
     """{letter: fact} of a room's steps into a deathtrap (FIX.493, the user, 2026-11-13, at Upon the Peak of Zirakzigil 38005: "The
     death trap is just an EXIT, no need to draw stuff as a whole room behind it. If there is a DROP in height right after room edge in
     that direction - this is enough!"): the land beyond the side falls away sheer, as deep as the deathtrap's words' class
-    (bake/falls.py drop_kind(): a crevice, a cliff, else a drop; the lexicon's fall_depths). The strongest fact of its side (source
+    (bake/water/falls.py drop_kind(): a crevice, a cliff, else a drop; the lexicon's fall_depths). The strongest fact of its side (source
     "death": the exit says it, no word overrides it). The deathtrap itself is no body and draws nothing (tools/land_trench.py)."""
     from bake.shared import lexicon
     out = {}

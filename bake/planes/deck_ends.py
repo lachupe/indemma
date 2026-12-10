@@ -2,7 +2,7 @@
 (a cave door of the room under the deck, on the deck's end side, once pulled the bank down to the canyon floor: 115363, 7176, 257)."""
 import numpy as np
 
-from bake.deck_plates import _points_of, _rect, decks_of
+from bake.water.deck_plates import _points_of, _rect, decks_of
 
 
 ## A bridge's walked end: the abutment the planes stage lays (planes_faces ABUT_UNDER under the deck, then the bank past it). One place for it:

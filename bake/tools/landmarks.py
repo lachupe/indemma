@@ -24,7 +24,7 @@ import sys
 import numpy as np
 
 from bake.shared.grid import FINE
-from bake import water_model
+from bake.water import water_model
 from bake.shared.world_io import read_fine_grid, read_runs, runs_labels
 
 SUMMIT_CROWN_SLACK = 0.05      # units: the crown may sit this far under the ring's highest point

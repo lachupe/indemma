@@ -10,13 +10,13 @@ from bake.water.rect_faces import faces_across
 
 ## Rooms of water side by side are one water (closed_sides(): no bank between them): their water stays joined, through a channel at least
 ## CHANNEL_LEAST points across where both rooms' own water is that wide (a rill narrower than that is joined at its own width). The outline
-## polish (bake/outlines.py) and every pass after the water is laid keep it (water track S7b: the polish broke Nan Duin's river into pools).
+## polish (bake/water/outlines.py) and every pass after the water is laid keep it (water track S7b: the polish broke Nan Duin's river into pools).
 CHANNEL_LEAST = 3
 CHANNEL_MARGIN = 4               # points about the two rooms' rects the channel may wind through
 
 
 def water_links(plates, box, shape):
-    from bake import water_verdict as V
+    from bake.water import water_verdict as V
     """[(room a, room b, (j0, j1, i0, i1) of a, the same of b)] the rooms of water whose rects lie side by side (WATER_GAP, as closed_sides()
     reads them): surface.json plates with a `water` level, no bridge or deck, in the grid."""
     rooms = []

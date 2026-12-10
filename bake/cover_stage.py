@@ -61,7 +61,7 @@ from bake import cover_field
 from bake import desolation
 from bake import road_surfaces
 from bake.shared.common import log
-from bake.falls import is_fall
+from bake.water.falls import is_fall
 from bake.shared.grid import FINE
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -563,7 +563,7 @@ def map_rooms(mm, keys, heights, readings, box, elf, shores_out=None):
             shores_out[rid] = {"terrain": m["terrain"], "exits": [str(t) for d in rr.exit_dirs(m) for t in m["exs"][d]],
                                "cell": (((core[0] + core[1]) // 2) // FINE, ((core[2] + core[3]) // 2) // FINE)}
         if not core or m is None or m["terrain"] not in OPEN or (rr.deathtrap(m) and is_fall(m.get("name"), m.get("desc"))):
-            continue                     # (a fall is air: no cover of its own on the land under it, bake/falls.py)
+            continue                     # (a fall is air: no cover of its own on the land under it, bake/water/falls.py)
         area = rr.area_of(mm, int(rid))
         rooms[rid] = {"terrain": m["terrain"], "area": area, "name": m.get("name") or "", "core": list(core),
                       "exits": [str(t) for d in rr.exit_dirs(m) for t in m["exs"][d]]}

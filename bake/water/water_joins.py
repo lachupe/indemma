@@ -1,4 +1,4 @@
-"""The water stage's two joining rules, in the bake library (ARCH.11 S4: moved from bake/water_bake.py, which imports them back):
+"""The water stage's two joining rules, in the bake library (ARCH.11 S4: moved from bake/water/water_bake.py, which imports them back):
 real_fall() (whether a step between two reaches is a named fall) and water_links() (the rooms of water side by side, and the joins under
 the bridges). The planes stage (bake/planes_faces.py) and the water stage both ask them."""
 from __future__ import annotations
@@ -9,9 +9,9 @@ import re
 
 import numpy as np
 
-from bake import water_verdict
+from bake.water import water_verdict
 from bake.shared.grid import side_touch
-from bake.surface_plates import RectIndex
+from bake.shared.rect_index import RectIndex
 
 
 FALL_NAMES = re.compile(r"\b(water)?falls?\b|\bcascades?\b|\bcataracts?\b", re.I)

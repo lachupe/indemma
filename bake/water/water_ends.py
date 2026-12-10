@@ -35,7 +35,7 @@ def open_river_end(rid, side, water, ends):
     room of any kind lies across the side (`ends["rects"]`: every room's rect, bridges and docks too). There the river runs on into the course:
     no bank, no face. Water behind a side is no reason (the first trial opened ends with nothing beyond, and the water stood over drops); without
     a course the closed rule holds."""
-    from bake import water_verdict as V
+    from bake.water import water_verdict as V
     if not ends or not ends.get("hand"):
         return False
     r = water[rid]
@@ -81,7 +81,7 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
     """R6: {"bank": [(room, side, share)], "letter": [(room, side)], "listed": [(room, side)]}: closed sides whose land (the strip of points
     just across the room's rect, the neighbour's edge) stands `bank` over the water along `share` of the side, whose letter in heights.json
     `sides` is not C, and which the room's `closed` does not list."""
-    from bake import water_verdict as V
+    from bake.water import water_verdict as V
     SIDES, _points_of, _rect, step_of, listed_sides = V.SIDES, V._points_of, V._rect, V.step_of, V.listed_sides
     np = V.np
     bank = V.CLOSED_BANK if bank is None else bank
@@ -127,7 +127,7 @@ def closed_faults(land, box, plates, heights, doc, levels, bank=None, share=None
 def marsh_labels(reaches, rooms_all):
     """(labels, rects) of the marsh by the one marsh rule (marsh.is_marshy): the labels (reach index + 1) of the reaches holding a marshy
     room and the marshy rooms' rects, whose pools a closed side never takes (closed_cut())."""
-    from bake import marsh
+    from bake.water import marsh
     marshy = {rid for rid, r in rooms_all.items() if marsh.is_marshy(r)}
     return (np.array(sorted(k + 1 for k, x in enumerate(reaches) if marshy.intersection(x.get("rooms") or ())), np.int64),
             [tuple(rooms_all[rid]["rect"]) for rid in sorted(marshy) if rooms_all[rid].get("rect") is not None])

@@ -1137,7 +1137,7 @@ def raise_land(surface, raises, rooms, height, rooms_height, box, texels, width,
     room over a strip `reach` cells out and as wide as the side, the lip wandering by drop_land()'s slow noise, the rise
     eased in over the first half cell and out over the strip's last cell, the strip's ends rounded; a room's own
     texels are never moved and the land is never lowered. A fall's cell (`falls`, the client's fall rule shipped as settle_input's
-    `fall_cells`, bake/falls.py) is never covered, `through` or not: the fall's chasm and lip own it (its canyon body, bake/canyon_planes.py) and the wall stops
+    `fall_cells`, bake/water/falls.py) is never covered, `through` or not: the fall's chasm and lip own it (its canyon body, bake/canyon_planes.py) and the wall stops
     at its edge (the user, 2026-10-25, at 15251: "Redhorn death trap - isn't it a fall?"). Returns (surface, a report row per raise)."""
     surface = list(surface)
     steps = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}

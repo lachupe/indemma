@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Water spikes CLI: python3 -m bake.tools.water_spikes [--folder data/world] [--banks] [--top 20] [--json]
 
-The logic is bake/water_spikes.py (the bake imports that); this file is the command line only."""
+The logic is bake/water/water_spikes.py (the bake imports that); this file is the command line only."""
 import argparse
 import collections
 import json
@@ -11,7 +11,7 @@ import sys
 import numpy as np
 
 from bake.shared.common import PROJECT
-from bake.water_spikes import BED_OVER, OVER_LEAST, spikes
+from bake.water.water_spikes import BED_OVER, OVER_LEAST, spikes
 
 
 def main():
