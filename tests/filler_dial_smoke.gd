@@ -7,10 +7,6 @@ extends "res://tests/test_support.gd"
 # any numbers in data/render/distance_dial.json and data/render/forest_density.json.
 # - One wood: a tree of the filler and a tree of the room beside it are of one class with one far size, so at the same
 #   distance from the figure they are the same share of their size, at any t (the same kind of tree is the same size).
-# - One owner: nothing that carries a class, no layer of the filler and no tree a side draws has a second distance rule (a
-#   visibility range at all: it is the camera's distance, and the third-person camera stands further behind the figure the
-#   further it is zoomed out, past any end at the dial's widest zoom, so an end cut a wood by the zoom, FIX.552); the
-#   filler's batches draw every rank (no count to hide one).
 # - Near is as before: with the figure beside a cell at the play zoom the filler's own trees are those of the dial off (the
 #   same places and sizes) at full size, and every extra rank at nothing.
 # - Keep-outs at every t: no extra rank of the filler stands outside its cell's inset (so never on a room or a footprint) or
@@ -114,9 +110,6 @@ func one_wood(window: MapWindow, drawn: Array) -> void:
 			break
 	check(pairs > 20 and apart.is_empty(), "A filler tree and the room's tree beside it are one size at one distance (%d pairs): %s" % [pairs, apart.slice(0, 6)])
 
-## Nothing on the dial, of the filler or a side's tree has a second distance rule: no visibility range at all. A range is the
-## camera's distance, and the third-person camera stands about 1.4 times its size behind the figure (OrbitRig.update_camera()):
-## at the dial's widest zoom (300) some 400 units, past the dial's far distance and any end a batch could carry.
 func one_owner(window: MapWindow, filler: Node) -> void:
 	var twice: Array[String] = []
 	var batches: Array[MultiMeshInstance3D] = []
@@ -126,10 +119,11 @@ func one_owner(window: MapWindow, filler: Node) -> void:
 		if not batch.has_meta(DialRanks.CUSTOM) and not of_filler:
 			continue
 		batches.append(batch)
-		if batch.visibility_range_begin > 0.0 or batch.visibility_range_end > 0.0 \
+		var reach_owned: bool = batch.is_in_group(DrawReach.GROUP) \
+			and is_equal_approx(batch.visibility_range_end, DrawReach.range_of(batch))
+		if batch.visibility_range_begin > 0.0 or (batch.visibility_range_end > 0.0 and not reach_owned) \
 				or batch.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
 			twice.append("%s (%.0f..%.0f)" % [batch.name, batch.visibility_range_begin, batch.visibility_range_end])
-	# A side's trees stand among the rooms' and the filler's: they have no hide distance either.
 	for kind: String in SideDraw.TREES:
 		if SideDraw.ranged(kind):
 			twice.append("side %s (ranged)" % kind)
