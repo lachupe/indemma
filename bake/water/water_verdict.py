@@ -822,29 +822,6 @@ def sheet_arrays(final, doc):
     return (np.concatenate(runs) if runs else np.zeros((0, 4), np.int32)), (np.concatenate(heights) if heights else np.zeros(0, "<f2"))
 
 
-def encode_sheet(runs, heights):
-    """water_sheet.bin's bytes before the deflate: the runs as little-endian int32, then the heights as little-endian float16."""
-    return np.ascontiguousarray(runs.astype("<i4")).tobytes() + np.ascontiguousarray(heights.astype("<f2")).tobytes()
-
-
-def decode_sheet(raw, run_count, point_count):
-    """(runs int32 (n, 4), heights float16) from water_sheet.bin's inflated bytes."""
-    cut = run_count * 16
-    return np.frombuffer(raw[:cut], "<i4").reshape(-1, 4), np.frombuffer(raw[cut:cut + point_count * 2], "<f2")
-
-
-def sheet_points(runs, heights, shape):
-    """(reach int32, height float32) over a grid of `shape` from the file's arrays (reach 0 and NaN where the file holds no point)."""
-    reach = np.zeros(shape, np.int32)
-    height = np.full(shape, np.nan, np.float32)
-    at = 0
-    for row, first, length, r in runs:
-        reach[row, first:first + length] = r
-        height[row, first:first + length] = heights[at:at + length]
-        at += length
-    return reach, height
-
-
 def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
     """Lowers the bed (h, in place) under the sheet where it ramps under the reach's level, and wherever it stands short of SHEET_BED under it; returns the points lowered. `origin`: the
     point (row, column) of the whole grid where h and final begin (a part of it, a multiple of TILE from its corner: the same blocks, and
@@ -963,7 +940,7 @@ def write(world, meta, final, doc, say=print):
     falls = mark_falls(water_model.recount(doc, final))
     water_model.write_document(world, doc)
     runs, heights = sheet_arrays(final, doc)
-    world.put_raster(SHEET_FILE, np.frombuffer(encode_sheet(runs, heights), np.uint8), 9)
+    world.put_raster(SHEET_FILE, np.frombuffer(land_codecs.encode_sheet(runs, heights), np.uint8), 9)
     meta["surface"]["water_sheet"] = {"file": SHEET_FILE, "runs_count": int(len(runs)), "points": int(len(heights)), "falls": falls,
                                       **land_codecs.water_sheet_spec()}
     say("water verdicts: %d falls, sheet %d runs, %d points" % (falls, len(runs), len(heights)))

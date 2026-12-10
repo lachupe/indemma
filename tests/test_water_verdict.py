@@ -10,6 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.water import water_verdict as V  # noqa: E402
 from bake.water import outlines  # noqa: E402
+from bake.shared import land_codecs  # noqa: E402
 
 BOX = {"west": 0, "east": 5, "south": -5, "north": 2}
 LEVELS = np.array([np.nan, 5.0], np.float32)       # reach 1 stands at 5
@@ -471,7 +472,7 @@ class Sheet(unittest.TestCase):
 
     def sheet_of(self, doc, labels):
         runs, heights = V.sheet_arrays(labels, doc)
-        return V.sheet_points(runs, heights, labels.shape), runs, heights
+        return land_codecs.sheet_points(runs, heights, labels.shape), runs, heights
 
     def test_a_step_that_is_no_fall_is_a_ramp_never_over_the_water_above_it_nor_under_the_water_below(self):
         doc = river_doc((1.0,))
@@ -511,8 +512,8 @@ class Sheet(unittest.TestCase):
         doc = river_doc((1.0, 0.5))
         labels = river_labels(3)
         runs, heights = V.sheet_arrays(labels, doc)
-        raw = V.encode_sheet(runs, heights)
-        back_runs, back_heights = V.decode_sheet(raw, len(runs), len(heights))
+        raw = land_codecs.encode_sheet(runs, heights)
+        back_runs, back_heights = land_codecs.decode_sheet(raw, len(runs), len(heights))
         self.assertTrue(np.array_equal(back_runs, runs))
         self.assertTrue(np.array_equal(back_heights, heights))
         self.assertEqual(len(raw), len(runs) * 16 + len(heights) * 2)

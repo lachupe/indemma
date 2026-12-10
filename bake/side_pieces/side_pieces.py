@@ -55,7 +55,7 @@ from bake.side_pieces import side_city as sc_city, city_ring
 from bake.side_pieces import side_compose as sc
 from bake.side_plan import side_record as sr
 from bake.side_pieces import side_land, side_canopy as cn, side_frame as fr, side_kits as sk, side_houses as sh
-from bake.planes import canyon_dress as cd
+from bake.side_pieces import canyon_dress as cd
 from bake.side_pieces import side_fallen as fallen, side_water as sw, side_stones as ss, side_portals as portals, side_small as sm, side_sparse as sparse, side_scree as scree
 from bake.side_pieces import side_miniature
 from bake.side_pieces import side_takers as st

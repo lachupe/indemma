@@ -43,6 +43,7 @@ import re
 
 import numpy as np
 
+from bake.water.shape_over import SHAPE_OVER, SHAPE_OVER_LEAST
 from bake.water import marsh
 from bake.shared import land_codecs
 from bake.shared import ctx
@@ -109,8 +110,6 @@ CORRIDOR_BANK_MOST = 2.5
 PLATE_GIVE_LEAST = 0.6
 PLATE_GIVE_MOST = 2.6
 STAND_KEEP = 2.0
-SHAPE_OVER = 1.5
-SHAPE_OVER_LEAST = 0.5
 SHAPE_CARVE = 1.0
 SHAPE_CARVE_MOST = 2.5
 LEVEE_MOST = 1.0

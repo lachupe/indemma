@@ -3737,7 +3737,7 @@
      "pattern": "const (MAX_TREE_HEIGHT|LONE_TALL|BAND_TREES|BAND_TALLEST)\\b|\\\"(lone_tree|forest_edge)\\\":\\s*\\(",
      "allow": [],
      "known": [
-      "bake/planes/canyon_dress.py",
+      "bake/side_pieces/canyon_dress.py",
       "bake/side_pieces/side_compose.py",
       "bake/side_pieces/side_pieces.py",
       "src/runtime/rooms/band_growth.gd",

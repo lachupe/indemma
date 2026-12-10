@@ -449,7 +449,7 @@ def side_row(ctx, row):
         # the card says the cliff stands in as the slope drawn, never that a cliff is drawn (FIX.499)
         return 'sides', standin(d('generic', 'heights.json:sides', letter), SLOPE_WORD[letter]) if want == 'C' else d('drawn', 'heights.json:sides', letter)
     if not ok and kind == 'scree' and letter == 'C' and NAME_DIR.get(side, '') in (ctx.heights.get('canyon_walls') or ''):
-        ok = True   # a canyon-walled side the words call scree keeps its wall and gets the scree at its foot (bake/planes/canyon_dress.py; the user, 2026-11-13)
+        ok = True   # a canyon-walled side the words call scree keeps its wall and gets the scree at its foot (bake/side_pieces/canyon_dress.py; the user, 2026-11-13)
     if not ok:
         return 'sides', d('disagree', 'heights.json:sides', '%s→%s' % (kind, letter), 'sides')
     if letter == 'C' and want == 'C':

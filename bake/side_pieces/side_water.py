@@ -158,10 +158,10 @@ def sheet_of(path, world, shape):
     ws = (world.get("surface") or {}).get("water_sheet")
     if not ws or not os.path.exists(path):
         return None
-    from bake.water import water_verdict
+    from bake.shared import land_codecs
     with open(path, "rb") as handle:
         raw = zlib.decompress(handle.read())
-    runs, heights = water_verdict.decode_sheet(raw, int(ws["runs_count"]), int(ws["points"]))
+    runs, heights = land_codecs.decode_sheet(raw, int(ws["runs_count"]), int(ws["points"]))
     sheet = np.full(shape, np.nan, np.float16)
     at = 0
     for row, first, length, reach in runs.tolist():

@@ -107,13 +107,12 @@ class Codecs(unittest.TestCase):
         self.assertEqual(lc.faces_spec()["families"], list(lc.SOFT_ORDER_NAMES))
 
     def test_water_sheet_file_is_the_codecs_layout(self):
-        from bake.water import water_verdict
         runs = np.array([[3, 4, 2, 7], [3, 9, 1, -7]], np.int32)
         heights = np.array([5.5, 5.25, 5.0], np.float16)
-        raw = water_verdict.encode_sheet(runs, heights)
+        raw = lc.encode_sheet(runs, heights)
         self.assertEqual(len(raw), len(runs) * lc.SHEET_RUN_BYTES + len(heights) * lc.SHEET_POINT_BYTES)
         self.assertEqual(lc.SHEET_RUN_BYTES, 4 * lc.SHEET_RUN_INTS)
-        back_runs, back_heights = water_verdict.decode_sheet(raw, 2, 3)
+        back_runs, back_heights = lc.decode_sheet(raw, 2, 3)
         self.assertTrue((back_runs == runs).all() and (back_heights == heights).all())
         spec = lc.water_sheet_spec()
         self.assertEqual(spec["codec"], "deflate")

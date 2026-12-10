@@ -85,7 +85,7 @@ from bake.cave_shell.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, 
 from bake.shared import grid
 from bake.side_pieces import frame_land_file
 from bake.water.water_verdict import is_deck_room
-from bake.water.water_bake import SHAPE_OVER
+from bake.water.shape_over import SHAPE_OVER
 
 WATER_RULES = 1               # the bodies' rules the file was made by (1: the instance study's R1-R5, water_members(); tests/test_frame_water_baked.py)
 SCHEMA = 4
