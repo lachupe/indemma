@@ -3,7 +3,6 @@ Made-up module graphs for the rules, the real graph for the guards (a dynamic im
 
     python3 -m unittest tests.test_code_stages        (or tests/run_all.sh python_unittests)
 """
-import ast
 import glob
 import os
 import sys
@@ -117,12 +116,6 @@ class MadeUpGraph(unittest.TestCase):
 
 
 class RealGraph(unittest.TestCase):
-    # dynamic imports in the bake's graphs, each with what it loads
-    DYNAMIC = {
-        "tools/terrain_facts.py": "importlib.import_module('world_bake'): the facts step loads the world bake's module for its helpers; world_bake is the world step's entry, its own graph",
-        "bake/surface_recipe.py": "__import__('re'): the standard library, spelled that way for a one-line pattern table",
-        "bake/story_cache.py": "importlib.util.resolve_name: name arithmetic for relative imports in the key's own graph walk; it imports nothing",
-    }
     # files of the keys' graphs that the name walk does not reach: they count from their step (read for the world step, planes for the planes step)
     UNREACHED = {
         "bake/held_over_drops.py": "imported in a function of straight_faces.py that no reached name calls; the step's stage",
@@ -178,24 +171,6 @@ class RealGraph(unittest.TestCase):
                          if os.path.relpath(f, ROOT).replace(os.sep, "/") not in known)
         self.assertEqual([o for o in orphans if o not in self.NOT_BAKE], [], "a bake module no step runs: allowlist it in NOT_BAKE with a reason")
         self.assertEqual([n for n in self.NOT_BAKE if n not in orphans], [], "NOT_BAKE names a module that a step runs now: drop it")
-
-    def test_a_dynamic_import_is_allowlisted_with_its_reason(self):
-        found = {}
-        for rel in sorted(self.keyed | set(self.stages)):
-            if not rel.endswith(".py"):
-                continue
-            with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
-                tree = ast.parse(handle.read())
-            for node in ast.walk(tree):
-                dynamic = (isinstance(node, ast.Name) and node.id == "__import__") or \
-                          (isinstance(node, ast.Import) and any(a.name.split(".")[0] == "importlib" for a in node.names)) or \
-                          (isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "importlib")
-                if dynamic:
-                    found[rel] = True
-        self.assertEqual(sorted(set(found) - set(self.DYNAMIC)), [], "a dynamic import the stage record cannot see: allowlist it in DYNAMIC with its reason")
-        self.assertEqual(sorted(set(self.DYNAMIC) - set(found)), [], "DYNAMIC lists a file with no dynamic import: drop it")
-        for rel, why in self.DYNAMIC.items():
-            self.assertTrue(why.strip(), rel)
 
     def test_the_manifest_records_the_stages(self):
         with tempfile.TemporaryDirectory() as out:

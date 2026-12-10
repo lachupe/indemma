@@ -265,13 +265,9 @@ def ingested_files():
 
 
 def step_files(step, root=ROOTS):
-    """The Python files a step's key holds (its row's import graph); a file under bake/tools/ raises: no step runs a bake tool."""
+    """The Python files a step's key holds (its row's import graph). Which folders a step may import: bake/folders.json (ADR 0314)."""
     row = step_row(step)
-    files = code_files(*row.python, root=root, stop=row.stop) if row.python else []
-    tools = [module_name(f, root) for f in files if module_name(f, root).startswith(BAKE_TOOLS)]
-    if tools:
-        raise UnknownStep("the step %r imports bake tools (%s): a bake tool shapes no byte" % (step, ", ".join(sorted(tools)[:4])))
-    return files
+    return code_files(*row.python, root=root, stop=row.stop) if row.python else []
 
 
 def tool_files(name, root=ROOTS):
@@ -286,12 +282,10 @@ def tool_code(name, root=ROOTS, project=PROJECT):
 
 
 def step_code(step, root=ROOTS, project=PROJECT):
-    """The code key of a store name (bake/dirty.py Dirty): a step's by its STEP_CODE row (no bake tool in its graph: step_files()),
-    a check's by tool_code()."""
+    """The code key of a store name (bake/dirty.py Dirty): a step's by its STEP_CODE row, a check's by tool_code()."""
     table, row = code_row(step)
     if table is TOOL_CODE:
         return tool_code(step, root, project)
-    step_files(step, root)
     return _row_code(row, root, project)
 
 

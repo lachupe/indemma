@@ -1,0 +1,507 @@
+{
+ "libraries": [
+  {
+   "name": "shared",
+   "modules": [
+    "bake.call_cache",
+    "bake.common",
+    "bake.cover_codecs",
+    "bake.ctx",
+    "bake.dirty",
+    "bake.exit_rule",
+    "bake.fineio",
+    "bake.game_defaults",
+    "bake.game_file",
+    "bake.game_rows",
+    "bake.godot_bytes",
+    "bake.godot_variant",
+    "bake.grid",
+    "bake.keys",
+    "bake.land_codecs",
+    "bake.lexicon",
+    "bake.manifest",
+    "bake.map_seed",
+    "bake.mapxml",
+    "bake.native",
+    "bake.native_cache",
+    "bake.noise",
+    "bake.paths",
+    "bake.piece_runner",
+    "bake.reads",
+    "bake.shapefile",
+    "bake.slope_words",
+    "bake.snapshots",
+    "bake.solver",
+    "bake.stage_clocks",
+    "bake.steps",
+    "bake.store",
+    "bake.story_cache",
+    "bake.surface_math",
+    "bake.surface_pieces",
+    "bake.surface_recipe",
+    "bake.surface_resume",
+    "bake.tile_keep",
+    "bake.tile_order",
+    "bake.tile_pieces",
+    "bake.touched",
+    "bake.vocab",
+    "bake.volatile",
+    "bake.words",
+    "bake.world_io"
+   ]
+  },
+  {
+   "name": "inputs",
+   "modules": [
+    "bake.core_claims",
+    "bake.drawn_rooms",
+    "bake.folk",
+    "bake.hand_layers",
+    "bake.hand_receipts",
+    "bake.ingest",
+    "bake.overlay_layer",
+    "bake.pandora_match",
+    "bake.readings_sides",
+    "bake.regions",
+    "bake.room_reading",
+    "bake.spaces",
+    "bake.transform"
+   ]
+  },
+  {
+   "name": "room_rules",
+   "modules": [
+    "bake.model_doors",
+    "bake.model_pool",
+    "bake.room_facts",
+    "bake.room_facts.catalogue",
+    "bake.room_facts.facts",
+    "bake.room_facts.floor",
+    "bake.room_facts.layout",
+    "bake.room_facts.look",
+    "bake.room_facts.maze",
+    "bake.room_facts.overlay",
+    "bake.room_facts.people",
+    "bake.room_facts.presentation",
+    "bake.room_facts.reads",
+    "bake.room_facts.secrets_hidden",
+    "bake.room_facts.sky",
+    "bake.room_facts.water",
+    "bake.room_facts.wear",
+    "bake.room_facts.words",
+    "bake.room_facts.world",
+    "bake.sides",
+    "bake.sides.boundary",
+    "bake.sides.door_models",
+    "bake.sides.geometry",
+    "bake.sides.side_records",
+    "bake.wall_kits"
+   ]
+  },
+  {
+   "name": "side_plan",
+   "modules": [
+    "bake.closed_sides",
+    "bake.open_sides",
+    "bake.side_facts",
+    "bake.side_hand",
+    "bake.side_record",
+    "bake.side_stand"
+   ]
+  },
+  {
+   "name": "sockets",
+   "modules": [
+    "bake.bed_outline",
+    "bake.curtain_walls",
+    "bake.gem_fronts",
+    "bake.gem_layout",
+    "bake.gem_nodes",
+    "bake.socket_bed",
+    "bake.socket_fit"
+   ]
+  },
+  {
+   "name": "rules",
+   "modules": [
+    "bake.desolation",
+    "bake.instance_rules",
+    "bake.play_zones",
+    "bake.sites",
+    "bake.trail_rooms"
+   ]
+  }
+ ],
+ "steps": {
+  "facts": {
+   "modules": [
+    "terrain_facts",
+    "transform_facts"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "people": {
+   "modules": [
+    "bake.transform_people"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "rooms": {
+   "modules": [
+    "bake.drawn_sides",
+    "bake.floor_cuts",
+    "bake.room_floors",
+    "bake.room_graph",
+    "bake.transform_rooms"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "edges": {
+   "modules": [
+    "bake.doors",
+    "bake.doorways",
+    "bake.edge_pieces",
+    "bake.edge_records",
+    "bake.edges",
+    "bake.edges.accents",
+    "bake.edges.checks",
+    "bake.edges.door_look",
+    "bake.edges.doors",
+    "bake.edges.doorway_openings",
+    "bake.edges.exits",
+    "bake.edges.frames",
+    "bake.edges.houses",
+    "bake.edges.kinds",
+    "bake.edges.kit_face",
+    "bake.edges.land_ask",
+    "bake.edges.land_if",
+    "bake.edges.one_way",
+    "bake.edges.per_room",
+    "bake.edges.portal_look",
+    "bake.edges.portals",
+    "bake.edges.records",
+    "bake.edges.runs",
+    "bake.edges.way_opening",
+    "bake.edges.way_sides",
+    "bake.transform_edges"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "layout_rooms": {
+   "modules": [
+    "bake.transform_layout_rooms"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "mountain": {
+   "modules": [
+    "bake.mountain"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "land": {
+   "modules": [
+    "bake.arda",
+    "bake.arda_cache",
+    "bake.arda_rivers",
+    "bake.area_solve",
+    "bake.count_bands",
+    "bake.course_heights",
+    "bake.course_joins",
+    "bake.face_line",
+    "bake.fine",
+    "bake.fine_stage",
+    "bake.hand",
+    "bake.horns",
+    "bake.house_solve",
+    "bake.knowledge",
+    "bake.land_blend",
+    "bake.land_lay",
+    "bake.land_pieces",
+    "bake.landform_facts",
+    "bake.landform_field",
+    "bake.miniature_levels",
+    "bake.pits",
+    "bake.readings",
+    "bake.rect_points",
+    "bake.relief_land",
+    "bake.room_heights",
+    "bake.sea",
+    "bake.sea_cliffs",
+    "bake.set_in",
+    "bake.settle",
+    "bake.solve_regions",
+    "bake.story",
+    "bake.valleys",
+    "bake.warp",
+    "bake.water_falls",
+    "bake.water_rules"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "coarse_plan": {
+   "modules": [
+    "bake.coarse_bodies"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "surface": {
+   "modules": [
+    "bake.canyon_gorge",
+    "bake.constraint_pieces",
+    "bake.constraints_cache",
+    "bake.cover_stage",
+    "bake.road_surfaces",
+    "bake.sky",
+    "bake.surface_bake",
+    "bake.surface_blades",
+    "bake.surface_borders",
+    "bake.surface_corridors",
+    "bake.surface_cuts",
+    "bake.surface_features",
+    "bake.surface_io",
+    "bake.surface_outputs",
+    "bake.surface_plates",
+    "bake.surface_rivers",
+    "bake.surface_solve",
+    "bake.surface_tile",
+    "bake.surface_window",
+    "land_compile"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "water": {
+   "modules": [
+    "bake.banks",
+    "bake.bridges_under",
+    "bake.deck_plates",
+    "bake.dock_root",
+    "bake.dock_water",
+    "bake.dock_wet",
+    "bake.fall_beds",
+    "bake.fall_cliff",
+    "bake.falls",
+    "bake.marsh",
+    "bake.mouth_water",
+    "bake.outlines",
+    "bake.wade",
+    "bake.water_bake",
+    "bake.water_channels",
+    "bake.water_courses",
+    "bake.water_ends",
+    "bake.water_grid",
+    "bake.water_joins",
+    "bake.water_model",
+    "bake.water_pieces",
+    "bake.water_shape",
+    "bake.water_spikes",
+    "bake.water_verdict"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "planes": {
+   "modules": [
+    "bake.abrupt_face",
+    "bake.building_fronts",
+    "bake.building_size",
+    "bake.canyon_dress",
+    "bake.canyon_planes",
+    "bake.crest_planes",
+    "bake.entrance_fronts",
+    "bake.face_kinds",
+    "bake.footprint_levels",
+    "bake.house_faults",
+    "bake.join_pieces",
+    "bake.land_features",
+    "bake.mouth_body",
+    "bake.mouth_choice",
+    "bake.mouth_deck",
+    "bake.mouth_faults",
+    "bake.mouth_frames",
+    "bake.mouth_grid",
+    "bake.mouth_held",
+    "bake.mouth_land",
+    "bake.mouth_relief",
+    "bake.mouth_setin",
+    "bake.mouth_sunk",
+    "bake.named",
+    "bake.planes_context",
+    "bake.planes_faces",
+    "bake.planes_guard",
+    "bake.planes_keep",
+    "bake.planes_region",
+    "bake.ridge_lips",
+    "bake.side_angle"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "ways": {
+   "modules": [
+    "bake.way_records"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "cave_shell": {
+   "modules": [
+    "bake.cave_shell",
+    "bake.cave_shell.aprons",
+    "bake.cave_shell.checks",
+    "bake.cave_shell.field",
+    "bake.cave_shell.formations",
+    "bake.cave_shell.mesh",
+    "bake.cave_shell.outline",
+    "bake.cave_shell.packing",
+    "bake.cave_shell.query",
+    "bake.cave_shell.rooms",
+    "bake.cave_shell.secrets",
+    "bake.cave_shell.space",
+    "bake.cave_shell.step",
+    "bake.cave_shell.surface",
+    "bake.cave_shell.tone",
+    "bake.cave_shell.ways",
+    "bake.cave_shell.zones"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "side_pieces": {
+   "modules": [
+    "bake.battlements",
+    "bake.city_ring",
+    "bake.deck_ends",
+    "bake.frame_land",
+    "bake.house_pads",
+    "bake.masonry",
+    "bake.side_bodies",
+    "bake.side_canopy",
+    "bake.side_census",
+    "bake.side_city",
+    "bake.side_compose",
+    "bake.side_fallen",
+    "bake.side_frame",
+    "bake.side_frames",
+    "bake.side_houses",
+    "bake.side_keys",
+    "bake.side_kits",
+    "bake.side_land",
+    "bake.side_marsh",
+    "bake.side_miniature",
+    "bake.side_one_wall",
+    "bake.side_open",
+    "bake.side_pieces",
+    "bake.side_pieces_file",
+    "bake.side_portals",
+    "bake.side_scree",
+    "bake.side_small",
+    "bake.side_sparse",
+    "bake.side_stones",
+    "bake.side_stretches",
+    "bake.side_takers",
+    "bake.side_wall_openings",
+    "bake.side_water",
+    "bake.support",
+    "bake.town_houses"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "paint": {
+   "modules": [
+    "bake.paint_stage",
+    "bake.paint_tiles",
+    "bake.surface_paint"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "edge_land": {
+   "modules": [
+    "bake.transform_edge_land"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "layout": {
+   "modules": [
+    "bake.baked_layout",
+    "bake.layout_rows",
+    "bake.transform_layout"
+   ],
+   "interface": null,
+   "imports": {}
+  },
+  "ground_owners": {
+   "modules": [
+    "bake.ground_owners"
+   ],
+   "interface": null,
+   "imports": {}
+  }
+ },
+ "above": [
+  "bake",
+  "bake.bake_store_driver",
+  "bake.code_stages",
+  "bake.held_over_drops",
+  "bake.needles",
+  "bake.needs",
+  "bake.pandora_survey",
+  "bake.place",
+  "bake.recipe",
+  "bake.room_facts.fixture",
+  "bake.shape_checks",
+  "bake.side_checks",
+  "bake.straight_faces",
+  "bake.tools",
+  "bake.tools.band_dry_run",
+  "bake.tools.cave_owner_census",
+  "bake.tools.cave_shell_census",
+  "bake.tools.closed_opened_census",
+  "bake.tools.compare",
+  "bake.tools.door_shapes_check",
+  "bake.tools.doors_census",
+  "bake.tools.edges_proof",
+  "bake.tools.ground_census",
+  "bake.tools.ground_spikes",
+  "bake.tools.influence",
+  "bake.tools.key_hubs",
+  "bake.tools.key_reach",
+  "bake.tools.land_faces_census",
+  "bake.tools.landmarks",
+  "bake.tools.layout_pieces",
+  "bake.tools.marsh_census",
+  "bake.tools.masonry_census",
+  "bake.tools.materials_census",
+  "bake.tools.pandora_survey",
+  "bake.tools.pieces_proof",
+  "bake.tools.place_walls_census",
+  "bake.tools.readings_census",
+  "bake.tools.road_looks_census",
+  "bake.tools.seat_census",
+  "bake.tools.separator_audit",
+  "bake.tools.sides_compare",
+  "bake.tools.stage_twice",
+  "bake.tools.stair_bounds_census",
+  "bake.tools.two_surfaces_census",
+  "bake.tools.verify",
+  "bake.tools.vertical_ways_census",
+  "bake.tools.walk_depth",
+  "bake.tools.wall_owners_census",
+  "bake.tools.water_spikes",
+  "bake.tools.ways_census",
+  "planes_faces_stage",
+  "world_bake"
+ ]
+}

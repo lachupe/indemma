@@ -1,0 +1,149 @@
+"""ADR 0314: the bake's code in folders, one per step or library (bake/folders.json), and no import across folders without a reason."""
+import ast
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from bake import manifest
+
+FOLDERS = os.path.join(ROOT, "bake", "folders.json")
+ALLOWLIST = os.path.join(ROOT, "tests", "bake_folders_allowlist.json")
+DYNAMIC = "a dynamic import"
+
+
+def declaration():
+    with open(FOLDERS, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def units(doc):
+    out = {}
+    for index, library in enumerate(doc["libraries"]):
+        for module in library["modules"]:
+            out.setdefault(module, []).append(("library", library["name"], index))
+    for name, step in doc["steps"].items():
+        for module in step["modules"]:
+            out.setdefault(module, []).append(("step", name, None))
+    for module in doc["above"]:
+        out.setdefault(module, []).append(("above", "above", None))
+    return out
+
+
+def bake_modules():
+    found = set()
+    top = os.path.join(ROOT, "bake")
+    for folder, dirs, files in os.walk(top):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        for name in files:
+            if name.endswith(".py"):
+                rel = os.path.relpath(os.path.join(folder, name), ROOT)[:-3].replace(os.sep, ".")
+                found.add(rel[:-len(".__init__")] if rel.endswith(".__init__") else rel)
+    return found
+
+
+def module_path(module):
+    return manifest.module_file(module, manifest.ROOTS)
+
+
+def imports(module):
+    path = module_path(module)
+    with open(path, encoding="utf-8") as handle:
+        tree = ast.parse(handle.read(), path)
+    package = module if path.endswith("__init__.py") else module.rpartition(".")[0]
+    names, dynamic = set(), False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names.update(alias.name for alias in node.names)
+            dynamic |= any(alias.name.split(".")[0] == "importlib" for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            if node.level:
+                parts = package.split(".") if package else []
+                parts = parts[:len(parts) - (node.level - 1)]
+                base = ".".join(parts + ([base] if base else []))
+            dynamic |= base.split(".")[0] == "importlib"
+            if any(alias.name == "*" for alias in node.names):
+                names.add(base + ".*")
+            names.add(base)
+            names.update(base + "." + alias.name for alias in node.names if alias.name != "*")
+        elif isinstance(node, ast.Name) and node.id == "__import__":
+            dynamic = True
+    return names, dynamic
+
+
+def resolve(name, declared):
+    while name:
+        if name in declared:
+            return name
+        name = name.rpartition(".")[0]
+    return None
+
+
+def crossings(doc):
+    unit = {m: u[0] for m, u in units(doc).items()}
+    out, stars = set(), []
+    for module, (kind, name, index) in sorted(unit.items()):
+        names, is_dynamic = imports(module)
+        if kind != "above" and is_dynamic:
+            out.add((module, DYNAMIC))
+        for imported in names:
+            if imported.endswith(".*") and kind != "above":
+                stars.append(module)
+                continue
+            target = resolve(imported, unit)
+            if target is None or target == module or target == "bake" or module.startswith(target + "."):
+                continue
+            t_kind, t_name, t_index = unit[target]
+            if kind == "above" or t_name == name:
+                continue
+            if t_kind == "library" and (kind == "step" or t_index < index):
+                continue
+            if t_kind == "step" and kind == "step":
+                step = doc["steps"][t_name]
+                if step["interface"] == target and t_name in doc["steps"][name]["imports"]:
+                    continue
+            out.add((module, target))
+    return out, stars
+
+
+class BakeFolders(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = declaration()
+        with open(ALLOWLIST, encoding="utf-8") as handle:
+            cls.allowed = {(a, b): why for a, b, why in json.load(handle)}
+
+    def test_every_bake_module_is_in_one_folder(self):
+        declared = units(self.doc)
+        self.assertEqual(sorted(m for m, u in declared.items() if len(u) > 1), [], "a module declared twice")
+        self.assertEqual(sorted(bake_modules() - set(declared)), [], "a bake module in no folder: add it to bake/folders.json")
+        self.assertEqual(sorted(m for m in declared if module_path(m) is None), [], "bake/folders.json names a module that is gone")
+
+    def test_a_step_declares_each_step_it_imports_with_a_reason(self):
+        for name, step in self.doc["steps"].items():
+            for other, why in step["imports"].items():
+                self.assertIn(other, self.doc["steps"], name)
+                self.assertIsNotNone(self.doc["steps"][other]["interface"], "%s imports %s, which has no interface" % (name, other))
+                self.assertTrue(why.strip(), "%s imports %s without a reason" % (name, other))
+
+    def test_no_import_crosses_a_folder_without_an_allowlist_entry(self):
+        found, _ = crossings(self.doc)
+        self.assertEqual(sorted(found - set(self.allowed)), [], "an import across folders: import a library or the step's interface, or give the reason in tests/bake_folders_allowlist.json")
+
+    def test_the_allowlist_only_holds_imports_that_still_cross(self):
+        found, _ = crossings(self.doc)
+        self.assertEqual(sorted(set(self.allowed) - found), [], "an allowlist entry no longer crosses: remove it")
+        for pair, why in self.allowed.items():
+            self.assertTrue(why.strip(), pair)
+
+    def test_no_star_import_in_bake_code(self):
+        _, stars = crossings(self.doc)
+        self.assertEqual(sorted(set(stars)), [], "a star import in bake code")
+
+
+if __name__ == "__main__":
+    unittest.main()

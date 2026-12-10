@@ -265,6 +265,20 @@ The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are
     `count`, `left_to_ladders`); the verify checks it (`ledge_faults()`), and the release's verify with `--ledges L.json` checks the
     bake read the planner's file.
 
+## Code folders
+
+ADR 0314: the bake's code lives in folders, one per step or library, declared in `bake/folders.json`:
+- **Libraries** are ordered, and each may import the libraries before it.
+- **Steps** are imported only by the orchestrators (`above`: tools/world_bake.py, tools/planes_faces_stage.py, the commands and
+  bake/tools). Each step lists the other steps it reads, one reason each, and reads them only through that step's interface module
+  (its pieces' codec and reader).
+
+`tests/test_bake_folders.py` checks every import, function-level ones included. It also checks that every module under bake/ is in
+exactly one folder. An import across folders needs an entry with its reason in `tests/bake_folders_allowlist.json`. The list only
+shrinks: an entry that no longer crosses fails the test until it is removed. Dynamic imports count as crossings, and star imports
+fail. PERF.91 moves the modules into their folders slice by slice; until a slice runs, a folder is the module list in the
+declaration.
+
 ## Recipes
 
 The Godot steps go through `./run.sh --headless`, which takes a slot.

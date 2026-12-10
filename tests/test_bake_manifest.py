@@ -87,11 +87,6 @@ class NoBytes(unittest.TestCase):
             held = {os.path.basename(f) for f in files}
             self.assertFalse({"manifest.py", "verify.py", "needs.py"} & held, name)
 
-    def test_no_step_key_holds_a_bake_tool(self):
-        for step in manifest.STEP_CODE:
-            files = manifest.step_files(step)
-            self.assertEqual([f for f in files if manifest.module_name(f).startswith(manifest.BAKE_TOOLS)], [], step)
-
     def test_the_keys_really_leave_them_out(self):
         from bake import surface_resume
         self.assertEqual(manifest.NO_BYTES, ("bake.manifest",))

@@ -1,4 +1,4 @@
-"""bake/manifest.py STEP_CODE and TOOL_CODE: a store step is woken by the code it runs, no step runs a bake tool, a check's verdict
+"""bake/manifest.py STEP_CODE and TOOL_CODE: a store step is woken by the code it runs, a check's verdict
 cache is keyed by its own table and by no step's row, Dirty knows no name without a row.
 bake/tools/ holds the checks, censuses and reports: an edit there is no bake, and a moved tool has one home.
 
@@ -70,11 +70,6 @@ class Rows(unittest.TestCase):
 
     def test_dirty_takes_no_code_from_its_caller(self):
         self.assertNotIn("code", inspect.signature(Dirty).parameters)
-
-    def test_no_step_runs_a_bake_tool(self):
-        for step in manifest.STEP_CODE:
-            files = manifest.step_files(step)
-            self.assertEqual([f for f in files if manifest.module_name(f).startswith(manifest.BAKE_TOOLS)], [], step)
 
 
 class Reach(unittest.TestCase):
@@ -161,7 +156,7 @@ class Keys(unittest.TestCase):
         write(os.path.join(t, "bake", "__init__.py"), "")
         write(os.path.join(t, "bake", "tools", "__init__.py"), "")
         write(os.path.join(t, "bake", "tools", "t.py"), "from pkg import b\n\nX = 1\n")
-        rows = {"s": manifest.StepCode(("pkg.a",), stop=()), "uses_tool": manifest.StepCode(("pkg.d",), stop=()),
+        rows = {"s": manifest.StepCode(("pkg.a",), stop=()),
                 "godot_step": manifest.StepCode(godot=("pkg/b.py",), stop=())}
         for table, held in ((manifest.STEP_CODE, rows), (manifest.TOOL_CODE, {"check": manifest.StepCode(("bake.tools.t",), stop=())})):
             patch = mock.patch.dict(table, held)
@@ -210,11 +205,6 @@ class Keys(unittest.TestCase):
         tool = self.tool_key()
         write(os.path.join(self.tmp.name, "pkg", "b.py"), "def g():\n    return 2\n")
         self.assertNotEqual(self.tool_key(), tool)
-
-    def test_a_step_importing_a_bake_tool_is_refused(self):
-        write(os.path.join(self.tmp.name, "pkg", "d.py"), "from bake.tools import t\n")
-        with self.assertRaises(manifest.UnknownStep):
-            manifest.step_code("uses_tool", root=(self.tmp.name,))
 
 
 if __name__ == "__main__":
