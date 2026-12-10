@@ -717,7 +717,6 @@ gem_leaves_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
 capture_console_smoke map
-cave_shell_file_smoke fast
 keys_capture_smoke fast
 request_picture_smoke fast
 complex_rule_smoke fast
@@ -865,3 +864,4 @@ world_readonly_smoke fast
 detail_curve_smoke fast
 heartbeat_smoke fast own
 room_ladder_smoke map
+tile_store_smoke fast

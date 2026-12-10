@@ -59,7 +59,7 @@ static func read(named: String) -> TileStore:
 		push_warning("TileStore: %s is not a tile store" % named)
 		return store
 	var length: int = handle.get_32()
-	var header: Variant = JSON.parse_string(handle.get_buffer(length).get_string_from_utf8())
+	var header: Variant = parsed(handle.get_buffer(length))
 	if not header is Dictionary:
 		return store
 	store.frames = (header as Dictionary).get("frames", {})
@@ -77,6 +77,9 @@ static func read(named: String) -> TileStore:
 			store.frame_of[str(room)] = frame
 		store.doors.merge(store.frames[frame].get("doors", {}) as Dictionary)
 	return store
+
+static func parsed(text: PackedByteArray) -> Variant:
+	return JSON.parse_string(text.get_string_from_utf8())
 
 func look_of(frame: String) -> String:
 	return str((frames.get(frame, {}) as Dictionary).get("rock", "6a6058"))
@@ -195,7 +198,7 @@ static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore) 
 			_fault(store, "a room's record runs past its section's end")
 			return {"records": records, "batches": batches}
 		var length: int = raw.decode_u32(at + 2)
-		records[raw.decode_u16(at)] = JSON.parse_string(raw.slice(at + RECORD_HEAD, at + RECORD_HEAD + length).get_string_from_utf8())
+		records[raw.decode_u16(at)] = parsed(raw.slice(at + RECORD_HEAD, at + RECORD_HEAD + length))
 		at += RECORD_HEAD + length
 	while at < end:
 		if at + BATCH_HEAD > end:

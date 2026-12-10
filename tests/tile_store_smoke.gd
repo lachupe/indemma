@@ -194,12 +194,9 @@ func decodes_what_python_packed(folder: String) -> void:
 			"group %d: rows as Python reads them" % k)
 	var worker: Array = []
 	var task: int = WorkerThreadPool.add_task(func() -> void:
-		var mesh := ArrayMesh.new()
-		for one: Array in (TileStore.decode_tile(store.section(store.frames["space:sample"]["storeys"]["0"]["0,0"]), store)[TileStore.GEOMETRY] as Dictionary)["batches"]:
-			CaveShellDraw.add_batch(mesh, one[2])
-		worker.append(mesh))
+		worker.append(TileStore.decode_tile(store.section(store.frames["space:sample"]["storeys"]["0"]["0,0"]), store)))
 	WorkerThreadPool.wait_for_task_completion(task)
-	check(worker.size() == 1 and (worker[0] as ArrayMesh).get_surface_count() == got.size(), "a worker reads, decodes and makes the tile's mesh")
+	check(worker.size() == 1 and ((worker[0] as Dictionary)[TileStore.GEOMETRY]["batches"] as Array).size() == got.size(), "a worker reads and decodes the tile")
 
 func run() -> void:
 	var errors := Errors.new()
@@ -223,7 +220,7 @@ func run() -> void:
 		"each point's surfaces are four bytes in CUSTOM0: its layer, the next, its share")
 	check_eq((arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray).size(), 12, "and four in CUSTOM1: the overlays")
 	check((arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray)[3] == 90 and (arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray)[11] == 90, "the dirt is CUSTOM1's fourth")
-	var meshes: Array = CaveShellDraw.meshes_of(file, row)
+	var meshes: Array = CaveShellDraw.meshes_of(CaveShellDraw.batches_of(file, row))
 	check((meshes[0][0] as ArrayMesh).get_surface_count() == 1 and (meshes[0][1] as PackedInt32Array) == PackedInt32Array([CaveShellDraw.WALLS]),
 		"the shell's walls go to the map camera's mesh by their material key")
 	check((meshes[0][0] as ArrayMesh).surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0, "a batch's surfaces go into its mesh")

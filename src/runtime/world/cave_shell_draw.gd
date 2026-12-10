@@ -97,7 +97,7 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3) -> void:
 	wanted.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for row: Array in wanted.slice(0, ASKED_MOST - _asked.size()):
 		_asked[row[1]] = true
-		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellDraw.meshes_of.bind(file, row[2]), take_up.bind(str(row[1])))
+		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellDraw.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
 
 static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 	var format: int = 0
@@ -107,19 +107,25 @@ static func add_batch(mesh: ArrayMesh, arrays: Array) -> void:
 		format |= Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
 
-static func meshes_of(store: TileStore, row: Array) -> Array:
-	var seen := ArrayMesh.new()
-	var within := ArrayMesh.new()
-	var seen_batches := PackedInt32Array()
-	var within_batches := PackedInt32Array()
-	var geometry: Dictionary = store.tile_at(row).get(TileStore.GEOMETRY, {})
-	for one: Array in geometry.get("batches", []):
+static func batches_of(store: TileStore, row: Array) -> Array:
+	var out: Array = []
+	for one: Array in (store.tile_at(row).get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
 		var batch: int = BATCH_OF.get(store.material_key(int(one[1])), -1)
 		if batch < 0:
 			store.fault("a batch of a material the cave shell does not draw")
 			continue
+		out.append([batch, one[2]])
+	return out
+
+static func meshes_of(batches: Array) -> Array:
+	var seen := ArrayMesh.new()
+	var within := ArrayMesh.new()
+	var seen_batches := PackedInt32Array()
+	var within_batches := PackedInt32Array()
+	for one: Array in batches:
+		var batch: int = one[0]
 		var inside: bool = batch == HIGH or batch == DARK
-		add_batch(within if inside else seen, one[2])
+		add_batch(within if inside else seen, one[1])
 		(within_batches if inside else seen_batches).append(batch)
 	return [[seen, seen_batches], [within, within_batches]]
 
@@ -129,14 +135,15 @@ func dress(meshes: Array, colour: String) -> void:
 		for surface: int in range(batches.size()):
 			(part[0] as ArrayMesh).surface_set_material(surface, material_for(batches[surface], colour))
 
-func take_up(meshes: Variant, key: String) -> void:
-	if not _asked.erase(key) or not meshes is Array:
+func take_up(batches: Variant, key: String) -> void:
+	if not _asked.erase(key) or not batches is Array:
 		return
 	var frame: String = key.get_slice("|", 0)
+	var meshes: Array = meshes_of(batches)
 	dress(meshes, file.look_of(frame))
 	var node := Node3D.new()
 	node.name = "Shell_%d" % _built.size()
-	for layer: Array in [["map", (meshes as Array)[0][0]], ["inside", (meshes as Array)[1][0]]]:
+	for layer: Array in [["map", meshes[0][0]], ["inside", meshes[1][0]]]:
 		if (layer[1] as ArrayMesh).get_surface_count() == 0:
 			continue
 		var part := MeshInstance3D.new()
