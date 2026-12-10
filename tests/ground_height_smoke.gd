@@ -636,7 +636,9 @@ func part_e(map_path: String) -> void:
 			surface.room_heights = (heights as Dictionary).get("rooms", {}) if heights is Dictionary else {}
 			surface.room_fixed = (heights as Dictionary).get("fixed", {}) if heights is Dictionary else {}
 			baked = true
-	if not baked:
+	if not baked and surface.fine != null:
+		print("  (no trial bake at hand: the data's own fine grid)")
+	elif not baked:
 		print("  (no bake at hand: today's heights made four times finer)")
 		surface.fine = upsampled(surface)
 	layout.ground.attach(surface)
@@ -658,7 +660,8 @@ func part_e(map_path: String) -> void:
 	check(floors_ok == sample.size(), "floor_of() is at() at the room's middle on storey 0, a room of water its reach's level (%d rooms): %s" % [floors_ok, floors_off])
 	var upstairs: String = ""
 	for id: String in catalogue.rooms:
-		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id) and layout.storey_of(id) != 0:
+		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id) and layout.storey_of(id) != 0 \
+				and is_nan(surface.atop_floor(id)) and not surface.water_decks.has(id) and not surface.room_fixed.has(id):
 			upstairs = id
 			break
 	if not upstairs.is_empty():
@@ -673,8 +676,8 @@ func part_e(map_path: String) -> void:
 		check(is_nan(layout.ground.baked_floor(upstairs)), "nor with an entry naming another storey")
 		surface.room_fixed = kept_fixed
 		surface.room_heights = {upstairs: {"floor": 91.25, "storey": layout.storey_of(upstairs)}}
-		check(is_equal_approx(layout.ground.room_floor(upstairs) + layout.storey_of(upstairs) * Grid.LEVEL_HEIGHT, 91.25),
-			"and with one, its floor (with its storeys, as room_transform() adds them) is heights.json's (room %s, storey %d)" % [upstairs, layout.storey_of(upstairs)])
+		check(is_equal_approx(layout.ground.baked_floor(upstairs), 91.25),
+			"and with one naming its storey, its floor is heights.json's (room %s, storey %d)" % [upstairs, layout.storey_of(upstairs)])
 	# The floor meshes.
 	var vertices: int = 0
 	var worst: float = 0.0

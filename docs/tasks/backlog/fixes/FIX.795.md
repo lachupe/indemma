@@ -219,6 +219,11 @@ lowest_ground() now take exactly that rule. The seat step runs on the release fo
 Not from this branch (red on main too): stairs_smoke --map's six (112485, 2735, 111170, 100835, 100525, 101440; FIX.1047 listed 11 on
 main), ground_height_smoke's floor_of() of water rooms and room 761's storey -1 floor.
 
+Slice 4 (2026-12-10): stairs_smoke's six (FIX.1047) and ground_height_smoke's two main reds fixed on this branch. FIX.1047 has the
+six. ground_height_smoke part e: room floors now come from the baked layout (GroundHeight.room_floor() reads the record), so with no
+trial bake the check reads the data's own fine grid (made-up only where the data has none), and the upstairs entry check reads
+baked_floor(), the function that reads the entry, on a room no atop, deck or fixed floor decides.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)
