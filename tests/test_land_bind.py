@@ -20,7 +20,6 @@ OTHERS = {
     "src/shared/map/world_surface.gd": "WorldSurface.bind and bind_faces, which LandBind.surface and LandBind.land call",
     "src/runtime/world/horizon_view.gd": "the horizon's own shader, its own base",
     "src/runtime/world/instance_surround.gd": "the instances' land shift of their own origin",
-    "tools/slope_light_probe.gd": "a light probe on synthetic flat inputs, no shipped land",
 }
 SETS = re.compile(r'set_shader_parameter\(\s*"(\w+)"')
 
