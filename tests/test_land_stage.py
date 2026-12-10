@@ -185,7 +185,7 @@ class TheLandStage(unittest.TestCase):
         return self.ctx
 
     def kinds(self):
-        return sorted({kind for kind, _, _, _, _ in rows_of(self.store)})
+        return sorted({kind for kind, _, _, _, _ in rows_of(self.store) if not kind.endswith(".code")})
 
     def test_the_same_inputs_give_the_same_land_with_a_store_and_without(self):
         for relief, change in SHAPES:

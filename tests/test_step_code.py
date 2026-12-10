@@ -65,7 +65,7 @@ class Rows(unittest.TestCase):
             store = store_mod.Store(os.path.join(tmp, "p.sqlite"))
             try:
                 for name in manifest.TOOL_CODE:
-                    self.assertEqual(Dirty(name, [], store=store).code, manifest.tool_code(name))
+                    self.assertEqual(Dirty(name, [], store=store).code.static, manifest.static_code(name))
             finally:
                 store.close()
 

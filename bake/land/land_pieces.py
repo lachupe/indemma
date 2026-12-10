@@ -87,9 +87,9 @@ class StepPieces:
         counts = self.d.done()
         self.d.close()
         if say:
+            say("  %s %s" % (self.step, self.d.line(self.counts["read"], self.counts["made"])))
             say("  pieces of %s: %d parts read back, %d made; %d changed, %d removed" % (
                 self.step, self.counts["read"], self.counts["made"], counts.get("changed", 0), counts.get("removed", 0)))
-            say("  %s %s" % (self.step, self.d.line(self.counts["read"], self.counts["made"])))
         return counts
 
 

@@ -130,6 +130,6 @@ class Pieces:
         counts = self.d.done()
         self.d.close()
         if say:
-            say("  surface pieces: %d changed, %d same, %d removed" % (counts["changed"], counts["same"], counts["removed"]))
             say("  surface " + self.d.line(counts["same"], counts["changed"]))
+            say("  surface pieces: %d changed, %d same, %d removed" % (counts["changed"], counts["same"], counts["removed"]))
         return counts
