@@ -3,15 +3,19 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 import zlib
 
 import numpy as np
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT not in sys.path:
+    sys.path.insert(0, PROJECT)
 
-from bake import regions
-from bake import tile_pieces
-from bake.tile_pieces import digest_of
+from bake import hand_layers  # noqa: E402
+from bake import regions  # noqa: E402
+from bake import tile_pieces  # noqa: E402
+from bake.tile_pieces import digest_of  # noqa: E402
 
 STEP = "land_inputs"
 FILE = "land_inputs.bin"
@@ -36,7 +40,6 @@ PALETTE_TERRAINS = {"grass_color": "FIELD", "brush_color": "BRUSH", "forest_colo
 MEADOW_TURN = (1.047, 1.026, 1.023)
 MARSH_TURN = (1.08, 1.06, 0.89)
 ROCK_HAND = os.path.join(PROJECT, "data", "overlays", "rock_hand.json")
-LAND_HAND = os.path.join(PROJECT, "data", "overlays", "land_hand.json")
 LAYOUT_FIELDS = ("frames", "rects", "places", "_world_cells")
 F32 = np.float32
 
@@ -385,7 +388,7 @@ def export(world, inputs, images, say=print):
 def hand_reads():
     ranges, spots = [], []
     read = json.load(open(ROCK_HAND)) if os.path.exists(ROCK_HAND) else {}
-    land = json.load(open(LAND_HAND)) if os.path.exists(LAND_HAND) else {}
+    land = hand_layers.read("land")
     summits = {str(s.get("id", "")): {"at": s["at"], "radius": float(s.get("radius", 1.5))}
                for s in land.get("summits") or [] if isinstance(s, dict) and isinstance(s.get("at"), list) and len(s["at"]) == 2}
     for range_ in read.get("ranges") or []:

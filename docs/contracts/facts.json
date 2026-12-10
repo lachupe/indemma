@@ -7883,7 +7883,7 @@
     "src/runtime/rooms/cave_secret_faces.gd",
     "src/runtime/rooms/house_door.gd",
     "src/runtime/ground/secret_ways.gd",
-    "src/runtime/ground/ground_path.gd",
+    "src/shared/map/ground_path.gd",
     "src/runtime/profile/known_exits.gd",
     "src/runtime/profile/profile_knowledge.gd",
     "src/runtime/profile/exit_signs.gd",
@@ -7919,7 +7919,7 @@
       "src/runtime/profile/discovery_policy.gd"
      ],
      "known": [
-      "src/runtime/ground/ground_path.gd",
+      "src/shared/map/ground_path.gd",
       "src/runtime/ground/ground_takeup.gd",
       "src/runtime/ground/secret_ways.gd",
       "src/runtime/world/ground_discovery.gd",
@@ -8140,7 +8140,7 @@
   },
   {
    "id": "land.room_rows",
-   "sees": "each world room's ground on the land (its tint, kind, road widths, secret sides, road offsets and their found-state snapshot, rect and rank), the spaces' feet on the land and the trodden paths: one record set the game's GroundRaster and the far tiles' harness both draw from; the far tiles draw with every room visited and no secret found, so a secret room's road never reaches a far tile",
+   "sees": "each world room's ground on the land (its tint, kind, road widths, secret sides, road offsets and their found-state snapshot, rect and rank), the spaces' feet on the land and the trodden paths: one record set the game's GroundRaster and the far tiles' harness both draw from; the far tiles draw through the same GroundRaster with GroundSight.far(): every room visited but those behind a secret way (the room's \"b\": its part of the room graph over open exits is not the largest of the parts its secret exits join, MapPresentation.secret_door the one secret test), no secret found (secret sides' roads zeroed, sensitive offsets at the not-found state, paths through a secret door hidden), a space's foot drawn unless its way in is secret (the foot's \"hidden\"); so no secret's row reaches a far tile (tests/far_ground_secrets_smoke.gd)",
    "stage": "3 bake step layout",
    "owner": "bake/ground/ground_model.gd:room_rows",
    "record": "the layout producer's room_rows section (baked_room / baked_space pieces), exported to room_rows.bin beside layout.var (bake/room_rows.py)",
@@ -8149,9 +8149,11 @@
     "src/shared/map/baked_layout.gd",
     "bake/room_rows.py",
     "bake/transform_layout.py",
-    "src/runtime/ground/ground_table.gd",
-    "src/runtime/ground/ground_input.gd",
-    "src/runtime/ground/ground_path.gd",
+    "src/shared/map/ground_table.gd",
+    "src/shared/map/ground_input.gd",
+    "src/shared/map/ground_path.gd",
+    "src/shared/map/ground_sight.gd",
+    "src/shared/map/ground_raster.gd",
     "src/runtime/world/ground_discovery.gd",
     "src/runtime/world/map_horizon.gd",
     "src/runtime/world/world_terrain.gd",
@@ -8176,9 +8178,10 @@
    "guards": [
     "tests/test_baked_layout_pieces.py",
     "tests/ground_build_smoke.gd",
-    "tests/path_land_smoke.gd"
+    "tests/path_land_smoke.gd",
+    "tests/far_ground_secrets_smoke.gd"
    ],
-   "drawn_check": "tests/test_baked_layout_pieces.py (the rows leave the pieces as room_rows.bin beside layout.var, every room a row); open: tests/ground_build_smoke.gd once the game reads room_rows.bin, and the far harness's rule test (no secret room's row reaches a far tile)",
+   "drawn_check": "tests/test_baked_layout_pieces.py (the rows leave the pieces as room_rows.bin beside layout.var, every room a row); tests/far_ground_secrets_smoke.gd (no row behind a secret way, no secret side, foot or path reaches a far tile, through GroundSight.far()); open: tests/ground_build_smoke.gd once the game reads room_rows.bin",
    "ticket": "PERF.62 (piece A, inputs baked)",
    "state": "open"
   },

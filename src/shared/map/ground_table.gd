@@ -23,13 +23,15 @@ func rect(row: int) -> Rect2:
 	return Rect2(rects[row * 2], rects[row * 2 + 1])
 
 static func of(catalogue: MapCatalogue) -> GroundTable:
-	var started: int = Time.get_ticks_usec()
-	var layout: MapLayout = catalogue.layout
-	var source: RoomRowsFile = layout.room_rows
-	var table := GroundTable.new()
+	var table: GroundTable = of_rows(catalogue.layout.room_rows)
 	table.catalogue = catalogue
-	table.layout = layout
-	table.version = layout.version
+	table.layout = catalogue.layout
+	table.version = catalogue.layout.version
+	return table
+
+static func of_rows(source: RoomRowsFile) -> GroundTable:
+	var started: int = Time.get_ticks_usec()
+	var table := GroundTable.new()
 	for id: String in source.rooms:
 		table.rank_of[id] = source.rank(id)
 	table.rank_count = source.rank_count

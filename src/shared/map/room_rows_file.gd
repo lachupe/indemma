@@ -18,6 +18,8 @@ const SNAPSHOT: String = "rs"
 const RANK: String = "k"
 const STOREY: String = "z"
 const RECT: String = "r"
+const BEHIND: String = "b"
+const HIDDEN: String = "hidden"
 
 var rooms: Dictionary = {}
 var feet: Dictionary = {}
@@ -90,6 +92,22 @@ func road_cell(id: String) -> Variant:
 func road_snapshot(id: String) -> Dictionary:
 	var found: Variant = _room(id).get(SNAPSHOT)
 	return found if found is Dictionary else {}
+
+
+func behind(id: String) -> bool:
+	return bool(_room(id).get(BEHIND, false))
+
+
+func foot_hidden(space: StringName) -> bool:
+	return bool((feet.get(str(space), {}) as Dictionary).get(HIDDEN, false))
+
+
+func foot(space: StringName, drawn: bool) -> Dictionary:
+	var record: Dictionary = feet.get(str(space), {})
+	var cells: Array = record.get("cells", [])
+	return {"space": space, "cells": cells.duplicate(), "rects": record.get("rects", []), "blend": record.get("blend", false),
+		"drawn": drawn, "paint": record.get("paint", false), "colour": record.get("colour", Color(GroundKinds.COLOUR_NONE)),
+		"kind": int(record.get("kind", 0)), "beside": record.get("beside", [])}
 
 
 func rank(id: String) -> int:

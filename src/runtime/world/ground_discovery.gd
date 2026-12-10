@@ -94,7 +94,7 @@ func add_ground_room(catalogue: MapCatalogue, id: String) -> void:
 
 func add_ground_space(catalogue: MapCatalogue, space: StringName) -> void:
 	takeup._foot_rects = []
-	var foot: Dictionary = foot_of(catalogue, space, takeup._space_claims[space], true)
+	var foot: Dictionary = catalogue.layout.room_rows.foot(space, true)
 	var cells: Array = foot["cells"]
 	var beside: Array = foot["beside"]
 	foot["roads"] = GroundTable.foot_roads(cells, beside, base_roads())
@@ -154,9 +154,3 @@ static func spaces_index(catalogue: MapCatalogue) -> Array:
 				space_watch[id] = []
 			(space_watch[id] as Array).append(space)
 	return [space_claims, space_watch]
-
-static func foot_of(catalogue: MapCatalogue, space: StringName, cells: Array, drawn: bool) -> Dictionary:
-	var record: Dictionary = catalogue.layout.room_rows.feet.get(str(space), {})
-	return {"space": space, "cells": cells.duplicate(), "rects": record.get("rects", []), "blend": record.get("blend", false), "drawn": drawn,
-		"paint": record.get("paint", false), "colour": record.get("colour", Color(GroundKinds.COLOUR_NONE)), "kind": int(record.get("kind", 0)),
-		"beside": record.get("beside", [])}

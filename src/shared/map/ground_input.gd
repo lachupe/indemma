@@ -22,22 +22,26 @@ func offsets_at(id: String, cell: Vector2i, enabled: bool, secrets: Dictionary) 
 static func of(catalogue: MapCatalogue, layout: MapLayout, _overlay: MapOverlay) -> GroundInput:
 	if layout == null or catalogue == null:
 		return null
-	var input := GroundInput.new()
+	var input: GroundInput = of_rows(layout.room_rows, GroundTable.of(catalogue))
 	input.layout = layout
 	input.catalogue = catalogue
+	return input
+
+static func of_rows(source: RoomRowsFile, table: GroundTable) -> GroundInput:
+	var input := GroundInput.new()
 	var started: int = Time.get_ticks_usec()
-	for id: String in catalogue.rooms:
-		var taken: PackedByteArray = layout.room_rows.road_offsets(id)
+	for id: String in source.rooms:
+		var taken: PackedByteArray = source.road_offsets(id)
 		if taken.is_empty():
 			continue
 		input.offsets[id] = taken
-		var cell: Variant = layout.room_rows.road_cell(id)
+		var cell: Variant = source.road_cell(id)
 		if cell is Vector2i:
 			input.cells[id] = cell
-		var shot: Dictionary = layout.room_rows.road_snapshot(id)
+		var shot: Dictionary = source.road_snapshot(id)
 		if not shot.is_empty():
 			input.sensitive[id] = shot
-	input.table = GroundTable.of(catalogue)
+	input.table = table
 	input.stats = {"rooms": input.offsets.size(), "centred": input.cells.size(), "sensitive": input.sensitive.size(),
 		"ms": (Time.get_ticks_usec() - started) / 1000.0}
 	return input
