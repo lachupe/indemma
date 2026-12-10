@@ -117,7 +117,7 @@ def kept(label, args, named, outputs, call, roots=None):
             os.utime(path)
             log("  %s: read back from the call cache (%s)" % (label, base[:12]))
             return entry["value"]
-    with _Record() as record, code_ran.step("call " + label) as ran:
+    with _Record() as record, code_ran.span("call " + label) as ran:
         value = call()
     written = {os.path.abspath(p) for p in outputs}
     handed = {os.path.abspath(p) for p in named}

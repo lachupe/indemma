@@ -105,11 +105,53 @@ class Record(Fixture):
         self.assertEqual(self.names(first), self.names(second))
         self.assertEqual(len(second.files), 2)
 
-    def test_a_record_inside_a_record_joins_every_outer_one(self):
+    def test_a_span_inside_a_record_joins_every_outer_one(self):
+        with self.step() as outer:
+            with code_ran.span("pass", self.root) as inner:
+                self.story.run(1)
+        self.assertEqual(self.names(inner), ["steps.py", "story.py"])
+        self.assertEqual(self.names(outer), self.names(inner))
+
+    def test_an_inner_steps_files_stay_out_of_the_outer_steps_set(self):
+        surface = __import__(self.pkg + ".surface", fromlist=["solve"])
+        with self.step() as outer:
+            self.story.run(1)
+            with self.step() as inner:
+                surface.solve(1)
+        self.assertEqual(self.names(inner), ["surface.py"])
+        self.assertEqual(self.names(outer), ["steps.py", "story.py"])
+
+    def test_a_non_step_record_outside_a_step_still_takes_the_inner_steps_files(self):
+        surface = __import__(self.pkg + ".surface", fromlist=["solve"])
+        with code_ran.span("process", self.root) as process:
+            with self.step() as outer:
+                with self.step() as inner:
+                    surface.solve(1)
+        self.assertEqual(self.names(process), ["surface.py"])
+        self.assertEqual(self.names(inner), ["surface.py"])
+        self.assertEqual(self.names(outer), [])
+
+    def test_a_cache_hit_inside_an_inner_step_stays_out_of_the_outer_step(self):
         with self.step() as outer:
             with self.step() as inner:
-                self.story.run(1)
-        self.assertEqual(self.names(inner), self.names(outer))
+                code_ran.saw([self.path("steps")])
+        self.assertEqual(self.names(inner), ["steps.py"])
+        self.assertEqual(self.names(outer), [])
+
+    def test_a_forked_worker_in_an_inner_step_hands_nothing_to_the_outer_step(self):
+        surface = __import__(self.pkg + ".surface", fromlist=["solve"])
+        with self.step() as outer:
+            with self.step() as inner:
+                child = os.fork()
+                if child == 0:
+                    try:
+                        surface.solve(1)
+                    finally:
+                        os._exit(0)
+                os.waitpid(child, 0)
+                code_ran.code()
+        self.assertEqual(self.names(inner), ["surface.py"])
+        self.assertEqual(self.names(outer), [])
 
     def test_a_forked_workers_code_reaches_its_parents_record(self):
         surface = __import__(self.pkg + ".surface", fromlist=["solve"])

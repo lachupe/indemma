@@ -68,7 +68,7 @@ class FixtureStep(unittest.TestCase):
         self.write("b.py", "def other():\n    return 1\n")
         self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key * 2\n" % self.name)
         self.store = store_mod.Store(os.path.join(self.folder, "pieces.sqlite"))
-        self.patch = codes({"fixture": ""})
+        self.patch = codes({"fixture": "", "outer": ""})
         self.patch.start()
         importlib.invalidate_caches()
         self.a = importlib.import_module("tests.%s.a" % self.name)
@@ -103,6 +103,20 @@ class FixtureStep(unittest.TestCase):
         self.write("a.py", "from tests.%s import b\n\n\ndef make(key):\n    return key * 3\n" % self.name)
         self.assertTrue(self.run_step(), "A ran: its pieces are redone")
         self.assertFalse(self.run_step())
+
+    def test_an_inner_steps_files_stay_out_of_the_outer_steps_set_in_the_store(self):
+        outer = Dirty("outer", [], store=self.store)
+        self.run_step()
+        outer.put("outer.piece", "x", b"x")
+        outer.done()
+        outer.close()
+        row = self.store.db.execute("SELECT code FROM step WHERE name='outer'").fetchone()
+        held = code_ran.load(store_mod.Tx(self.store.db, 0), "outer", row[0].partition("|")[0])
+        inner = self.store.db.execute("SELECT code FROM step WHERE name='fixture'").fetchone()
+        inner_held = code_ran.load(store_mod.Tx(self.store.db, 0), "fixture", inner[0].partition("|")[0])
+        self.assertTrue(any(name.endswith("/a.py") for name in inner_held))
+        self.assertTrue(held)
+        self.assertFalse(any(name.endswith("/a.py") for name in held))
 
     def test_a_comment_edit_of_a_keeps_the_pieces(self):
         self.run_step()

@@ -174,7 +174,7 @@ def run_passes(args, kept, made, main, arguments, log):
         log("  story cache: no shifts kept under this key; %s" % surface_resume.changed(folder, found))
     from bake.shared import reads
     shifts_file = args.story_shifts
-    with code_ran.step("story") as record, reads.recording() as passes_read:
+    with code_ran.span("story") as record, reads.recording() as passes_read:
         for number in range(args.story_passes - 1):
             made.append(store_paths.scratch_dir("bake-shifts-"))
             trial = os.path.join(made[-1], "shifts.json")

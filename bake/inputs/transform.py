@@ -45,8 +45,8 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
     with store.tx() as tx:
         got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
         state = tx.step(T.NAME)
-        kept = code_ran.Kept(tx, T.NAME, state["code"], manifest.static_code(T.NAME))
         with code_ran.step(T.NAME) as run:
+            kept = code_ran.Kept(tx, T.NAME, state["code"], manifest.static_code(T.NAME))
             if kept.current and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not tx.changed(T.INPUTS, state["seen"]):
                 calls, why = set(), "none (step skip: no input piece changed, code key equal)"
             elif not kept.current or T.REACH == WHOLE_MAP:

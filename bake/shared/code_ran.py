@@ -7,7 +7,7 @@
 A record is the files whose function started while it ran (sys.monitoring PY_START, each code object once per restart). A module's or a
 class's body is import time, not running, and is skipped: the values it made are the import rule's job (close(): a module whose value
 a recorded file reads counts too, closed in the process that ran the code). A forked worker inherits the monitoring: the files it
-starts reach every record running at the fork (the step's spool, one write each). Records nest: a file joins every record running.
+starts reach every record running at the fork (the step's spool, one write each). Records nest: a file joins every record running, except that a step record is a boundary for the step records outside it (a step's set holds only the code that made its own pieces).
 native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the files its fill ran and hands them to
 the running record on a hit. A result read back from a cache hands its recorded code (saw()) or says it cannot (unseen())."""
 from __future__ import annotations
@@ -57,6 +57,19 @@ def _spool(path, line):
         os.close(handle)
 
 
+def receivers():
+    """The records a file that runs now joins: the innermost step record, the non-step records running (a story pass, a cache's making) and
+    nothing of a step record outside the innermost one."""
+    out, step_taken = [], False
+    for run in reversed(_STACK):
+        if run.boundary:
+            if step_taken:
+                continue
+            step_taken = True
+        out.append(run)
+    return out
+
+
 def _started(code, offset):
     monitoring = sys.monitoring
     path = code.co_filename
@@ -64,7 +77,7 @@ def _started(code, offset):
         return monitoring.DISABLE
     pid = os.getpid()
     resolved = None
-    for run in _STACK:
+    for run in receivers():
         if not path.startswith(run.under):
             if os.path.isabs(path):
                 continue
@@ -107,8 +120,9 @@ class Run:
     """One record: `files` (absolute paths) the code of this process ran since it began (in a forked worker: its parent's at the fork too),
     `unseen` what happened that no record sees."""
 
-    def __init__(self, name, root=ROOTS, spooled=True):
+    def __init__(self, name, root=ROOTS, spooled=True, boundary=False):
         self.name = name
+        self.boundary = boundary
         self.root = tuple(os.path.realpath(base) for base in roots(root))
         self.under = tuple(base + os.sep for base in self.root)
         self.files = set()
@@ -156,7 +170,7 @@ class Run:
             return self.closing[1]
         closed = close(self.files, self.root)
         if os.getpid() != self.owner:
-            for run in _STACK:
+            for run in receivers():
                 if run.spool is not None and run.owner != os.getpid():
                     for path in closed - run.files:
                         _spool(run.spool, path)
@@ -172,7 +186,13 @@ class Run:
 
 
 def step(name, root=ROOTS):
-    """The record of a step run in this process, from its entry on."""
+    """The record of a step run in this process, from its entry on. A step record is a boundary: the files an inner step record sees stay out of
+    the step records outside it."""
+    return Run(name, root, boundary=True)
+
+
+def span(name, root=ROOTS):
+    """A record that is not a step (a story pass, a cache's making): it takes the files of every step and span running inside it."""
     return Run(name, root)
 
 
@@ -196,7 +216,7 @@ def settle():
 
 def unseen_now():
     """Whether a record running has been told of code it cannot see (unseen())."""
-    return any(run.unseen for run in _STACK)
+    return any(run.unseen for run in receivers())
 
 
 def files_now():
@@ -209,7 +229,7 @@ def files_now():
 def saw(files, once=False):
     """Code that shaped a result without running here (a result read back): `files`, the files its making ran, join every record running.
     `once` (a frozenset): each record takes it one time, however often a memo hands it over."""
-    for run in _STACK:
+    for run in receivers():
         if once:
             if files in run.handed:
                 continue
@@ -247,7 +267,7 @@ def changed_files(recorded, root=ROOTS):
 
 def unseen(what):
     """A result was shaped by code no record sees (said after "a pass"): every record running is not kept."""
-    for run in _STACK:
+    for run in receivers():
         if what not in run.unseen:
             run.unseen.append(what)
 
@@ -323,14 +343,14 @@ class Kept:
     set has every sum it had and the static key is the same. A step's pieces all name its one set, so a set that changed makes all of them
     redone; a run that redid only some pieces adds its files to the set it found current (settle()), so the set always covers every piece."""
 
-    def __init__(self, tx, step_name, state, static=""):
+    def __init__(self, tx, step_name, state, static="", join=True):
         self.step, self.static = step_name, static
         self.new = state is None
         key, _, held = (state or "").partition("|")
         self.key = key
         self.recorded = load(tx, step_name, key)
         self.current = not self.new and held == static and bool(self.recorded) and unchanged(self.recorded)
-        if self.current:
+        if self.current and join:
             saw_set(self.recorded)
         if self.new:
             self.why = "new"

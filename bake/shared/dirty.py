@@ -56,10 +56,10 @@ class Dirty:
         seq = db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
         self.read_seq = int(seq[0]) if seq else 0
         self._read = Tx(db, 0)
-        self.code = code_ran.Kept(self._read, step, row[0] if row else None, manifest.static_code(step))
-        self.all = not self.code.current
         self.run = code_ran.step(step)
         self.run.__enter__()
+        self.code = code_ran.Kept(self._read, step, row[0] if row else None, manifest.static_code(step))
+        self.all = not self.code.current
         self._ended = weakref.finalize(self, self.run.__exit__, None, None, None)
         self._changed = None
         self.puts, self.removals = {}, {}
@@ -141,7 +141,7 @@ class Dirty:
     def code_current(self, step):
         """Whether step `step` last ran with the code this step has now: its recorded set unchanged and its static key this step's."""
         row = self.store.db.execute("SELECT code FROM step WHERE name=?", (step,)).fetchone()
-        return row is not None and code_ran.Kept(self._read, step, row[0], self.code.static).current
+        return row is not None and code_ran.Kept(self._read, step, row[0], self.code.static, join=False).current
 
     def close(self):
         self._end()

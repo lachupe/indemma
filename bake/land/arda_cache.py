@@ -147,7 +147,7 @@ def _fetch(level, key, folder, build):
         except (OSError, ValueError):
             blob = None
     if blob is None:
-        with code_ran.step("arda " + level) as ran:
+        with code_ran.span("arda " + level) as ran:
             blob, source = pickle.dumps(build(), protocol=pickle.HIGHEST_PROTOCOL), "made"
         code = None if ran.unseen else ran.code()
         if path and code:
