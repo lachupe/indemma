@@ -37,6 +37,12 @@ class ScriptErrors extends Logger:
 				print("FAILED CHECK: " + text.substr(6))
 				break
 
+var _unbaked_rows: bool = _serve_unbaked_rows()
+
+func _serve_unbaked_rows() -> bool:
+	BakedRooms.unbaked = BakedFixture.unbaked_rooms
+	return true
+
 func _watch_script_errors() -> ScriptErrors:
 	var errors := ScriptErrors.new()
 	OS.add_logger(errors)

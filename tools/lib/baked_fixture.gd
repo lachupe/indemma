@@ -110,9 +110,15 @@ static func rows_of(name: String, table: Dictionary) -> WorldRows:
 		var file := FileAccess.open(input, FileAccess.WRITE)
 		file.store_string(text)
 		file.close()
-		_python(TWIN_STEP, ["game", name, input, made])
+		var output: String = made.get_basename() + "-%d.out.var" % OS.get_process_id()
+		_python(TWIN_STEP, ["game", name, input, output])
 		DirAccess.remove_absolute(input)
+		DirAccess.rename_absolute(output, made)
 	return WorldRows.open(made)
+
+
+static func unbaked_rooms() -> WorldRows:
+	return rows_of(BakedRooms.NAME, {"rooms": {}})
 
 
 static func room_rows(catalogue: MapCatalogue, rooms_table: Dictionary) -> BakedRooms:

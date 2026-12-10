@@ -145,6 +145,14 @@ owner and the shape of rooms.var and edges.var), the readers converted, the layo
 Validation: the named smokes and unittests on a trial folder (`MUME_WORLD_FINE`) holding the two new files; no quick gate yet.
 Next action: a gate window from the coordinator; at landing rooms.var and edges.var of data/world are written again
 (`python3 -m bake.godot_variant twin data/world/rooms.json.gz data/world/edges.json.gz`) and the world pack renamed.
-Blockers / unverified: the whole suite has not run; a made-up map that never installed room rows now reads empty values where it read
-`PLAIN` before (it was a said error before too); a checkout's own tests run on the store's old files until the new pack is pushed
-(tests/run_all.sh restores the pack's files), so a gate needs the new pack or a trial folder.
+Blockers / unverified: the whole Godot suite has not run. Godot smokes passed after the last refactor (the encoder no longer imports
+the row tables): scripts_compile_smoke, architecture_smoke, world_pack_twins_smoke. Still to run on the final commit (no Godot was
+allowed during the night's landing): world_rows_smoke, baked_layout_smoke, baked_fixture_smoke, edge_kinds_smoke,
+room_facts_drawn_smoke, bed_player_smoke, under_bridge_smoke, secret_owner_smoke, and scripts_compile_smoke and architecture_smoke
+again (the last commit adds `BakedRooms.unbaked` and `EdgeDoors.of_rows`, not compiled yet). About 60 fast tests read room rows of
+a made-up map that installs none (they printed "holds no baked room rows" and read `PLAIN`): they now get the bake's defaults from
+an empty row file the Python writer makes once (`BakedRooms.unbaked`, set by tests/test_support.gd to `BakedFixture.unbaked_rooms`);
+a tool script that is no test and bakes nothing gets no values and the said error. A checkout's own tests run on the store's old
+files until the new pack is pushed (tests/run_all.sh restores the pack's files), so a gate needs the new pack or a trial folder
+(`MUME_WORLD_FINE`). An `EdgeWay` is no longer one object for the session (the cache holds 4096): nothing was found comparing two
+by identity, not proven.

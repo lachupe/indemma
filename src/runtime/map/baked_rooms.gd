@@ -22,6 +22,8 @@ const TABLE: String = "rooms"
 const EXITS: String = "exits"
 const KEPT: int = 4096
 
+static var unbaked: Callable = Callable()
+
 var rows: WorldRows = null
 var _unbaked_told: bool = false
 
@@ -33,6 +35,8 @@ static func of(catalogue: MapCatalogue) -> BakedRooms:
 		var path: String = BakeFolder.in_map(catalogue, NAME)
 		if WorldPack.exists(path):
 			made.take(WorldRows.open(WorldPack.twin_of(path)))
+		elif unbaked.is_valid():
+			made.take(unbaked.call())
 		hold(catalogue, made)
 	var kept: Object = catalogue.get_meta(HELD)
 	return kept as BakedRooms
@@ -63,7 +67,7 @@ func baked(catalogue: MapCatalogue) -> bool:
 		return true
 	if not _unbaked_told and not catalogue.rooms.is_empty():
 		_unbaked_told = true
-		push_error("BakedRooms: the map holds no baked room rows (rooms.json.gz): run the bake (a made-up map: BakedFixture.rooms())")
+		push_error("BakedRooms: the map holds no baked room rows (rooms.json.gz): run the bake (a made-up map: BakedFixture.rooms(); a test's map without rows answers the bake's defaults through BakedRooms.unbaked)")
 	return false
 
 static func value(catalogue: MapCatalogue, id: String, key: String) -> Variant:
@@ -119,13 +123,10 @@ static func ids(catalogue: MapCatalogue, id: String, key: String) -> Array[Strin
 
 static func vector(catalogue: MapCatalogue, id: String, key: String) -> Vector4:
 	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
-	if held.size() < 4:
-		return Vector4.ZERO
 	return Vector4(TypedRead.num_of(held[0]), TypedRead.num_of(held[1]), TypedRead.num_of(held[2]), TypedRead.num_of(held[3]))
 
 static func on_side(catalogue: MapCatalogue, id: String, key: String, side: int) -> bool:
-	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
-	return side < held.size() and TypedRead.flag_of(held[side])
+	return TypedRead.flag_of(TypedRead.arr_of(value(catalogue, id, key))[side])
 
 static func sides(catalogue: MapCatalogue, id: String, key: String) -> Array[int]:
 	var out: Array[int] = []
@@ -150,8 +151,6 @@ static func water_bank_shown(catalogue: MapCatalogue, water: String, water_open:
 
 static func tint(catalogue: MapCatalogue, id: String, key: String) -> Color:
 	var held: Array = TypedRead.arr_of(value(catalogue, id, key))
-	if held.size() < 4:
-		return Color()
 	return Color(TypedRead.num_of(held[0]), TypedRead.num_of(held[1]), TypedRead.num_of(held[2]), TypedRead.num_of(held[3]))
 
 static func canopy(catalogue: MapCatalogue, id: String) -> StringName:
