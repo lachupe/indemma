@@ -145,6 +145,21 @@ class Rules(unittest.TestCase):
         self.assertEqual(sorted((placer - producer) & row), [])
         self.assertIn(manifest.FAR_HARNESS, row)
 
+    CLEARED = {"world.json", "height.bin", "classes.bin", "sea_mask.json", "sea_mask.bin", "faces.bin", "water.bin", "water_sheet.bin",
+               "cover.bin", "surface_mask.bin"}
+
+    def test_the_far_step_reads_no_file_beyond_the_cleared_table(self):
+        self.assertEqual(sorted(set(fl.FILE_READS) - self.CLEARED), [], "a far step file read is a ratchet: move the input to pieces")
+        text = open(os.path.join(ROOT, "bake", "far_levels.py"), encoding="utf-8").read()
+        named = set(re.findall(r'"([\w.]+\.(?:bin|json|gz))"', text))
+        self.assertEqual(sorted(named - set(fl.FILE_READS) - {"jobs.json", "done.json"}), [])
+        self.assertNotIn("read_bytes(", text.replace("self.world.read_bytes(name)", ""))
+
+    def test_a_file_outside_the_table_is_refused(self):
+        handed = fl.Handed.__new__(fl.Handed)
+        with self.assertRaises(KeyError):
+            handed.named("paint.bin")
+
     def test_every_part_is_a_declared_output(self):
         for index in range(flf.PARTS):
             self.assertEqual(manifest.OUTPUTS[flf.PART_NAME % index], ("world", True))
