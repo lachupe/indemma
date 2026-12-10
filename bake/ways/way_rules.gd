@@ -611,7 +611,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			else:
 				var shared: Dictionary = (column["support"] as Dictionary).duplicate()
 				shared["column"] = true
-				anchor["support"] = shared
+				anchor["support"] = support_under(layout, id, far, shared) if direction == "down" and far != id else shared
 				if str(anchor.get("placed_by", "")) == "well":
 					for candidate: Dictionary in RoomWays.well_places(str(anchor["way"]), direction, WayShape.size_of(anchor), column):
 						if str(candidate["joined"]) == "post":
@@ -984,18 +984,35 @@ static func in_approach(direction: String, anchor: Dictionary, rect: Rect2) -> b
 	var person := Vector2(RoomWays.PERSON, RoomWays.PERSON)
 	return Rect2(from + towards * reach - person, person * 2.0).grow(0.02).intersects(rect)
 
-static func column_under(layout: MapLayout, id: String, far: String, joined: Dictionary) -> Dictionary:
-	if layout == null or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
-		return joined
+static func shares_frame(layout: MapLayout, id: String, far: String) -> bool:
+	return layout != null and layout.rooms.has(far) and layout.frame_of(far) == layout.frame_of(id)
+
+static func between(layout: MapLayout, id: String, far: String) -> Transform3D:
 	var frame: StringName = layout.frame_of(id)
 	var origin: Vector3i = layout.cell_of(id)
-	var theirs: Transform3D = RectIndex.room_transform(layout, far, frame, origin)
-	var mine: Transform3D = RectIndex.room_transform(layout, id, frame, origin)
-	var at: Array = joined["at"]
-	var here: Vector3 = mine.affine_inverse() * (theirs * Vector3(float(at[0]), 0.0, -float(at[1])))
-	joined["at"] = [snappedf(here.x, 0.01), snappedf(-here.z, 0.01)]
+	return RectIndex.room_transform(layout, id, frame, origin).affine_inverse() * RectIndex.room_transform(layout, far, frame, origin)
+
+static func carried_at(carry: Transform3D, at: Array) -> Array:
+	var here: Vector3 = carry * Vector3(float(at[0]), 0.0, -float(at[1]))
+	return [snappedf(here.x, 0.01), snappedf(-here.z, 0.01)]
+
+static func column_under(layout: MapLayout, id: String, far: String, joined: Dictionary) -> Dictionary:
+	if not shares_frame(layout, id, far):
+		return joined
+	joined["at"] = carried_at(between(layout, id, far), joined["at"])
 	joined["column"] = far
 	return joined
+
+static func support_under(layout: MapLayout, id: String, far: String, support: Dictionary) -> Dictionary:
+	if not shares_frame(layout, id, far) or not support.has("at"):
+		return support
+	var carry: Transform3D = between(layout, id, far)
+	var carried: Dictionary = support.duplicate()
+	carried["at"] = carried_at(carry, support["at"])
+	if support.get("normal") is Array and (support["normal"] as Array).size() >= 2:
+		var normal: Vector3 = (carry.basis * Vector3(float(support["normal"][0]), 0.0, -float(support["normal"][1]))).normalized()
+		carried["normal"] = [snappedf(normal.x, 0.001), snappedf(-normal.z, 0.001)]
+	return carried
 
 static func way_up_of(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, far: String, cache: Dictionary) -> Dictionary:
 	if not catalogue.rooms.has(far) or not MapPresentation.visible_exit(catalogue.exits_of(far).get("up", {})) \
@@ -1004,15 +1021,12 @@ static func way_up_of(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 	return placed_own(catalogue, overlay, far, [], cache, layout).get("up", {})
 
 static func under(layout: MapLayout, id: String, far: String, above: Array[float]) -> Array[float]:
-	if layout == null or not layout.rooms.has(id) or not layout.rooms.has(far) or layout.frame_of(far) != layout.frame_of(id):
+	if not shares_frame(layout, id, far) or not layout.rooms.has(id):
 		return above
-	var frame: StringName = layout.frame_of(id)
-	var origin: Vector3i = layout.cell_of(id)
-	var between: Transform3D = RectIndex.room_transform(layout, id, frame, origin).affine_inverse() \
-		* RectIndex.room_transform(layout, far, frame, origin)
+	var carry: Transform3D = between(layout, id, far)
 	var half: float = Grid.SIZE / 2.0
-	var a: Vector3 = between * Vector3(-half + above[0], 0.0, half - above[3])
-	var b: Vector3 = between * Vector3(half - above[2], 0.0, above[1] - half)
+	var a: Vector3 = carry * Vector3(-half + above[0], 0.0, half - above[3])
+	var b: Vector3 = carry * Vector3(half - above[2], 0.0, above[1] - half)
 	return [minf(a.x, b.x) + half, half - maxf(-a.z, -b.z), half - maxf(a.x, b.x), minf(-a.z, -b.z) + half]
 
 static func stacked(layout: MapLayout, id: String, far: String, direction: String) -> bool:
