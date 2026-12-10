@@ -139,17 +139,24 @@ def model_face(step, rid):
     return face
 
 
+def bordered_model(step, rid, side, narrowed):
+    if not taken_off(step, rid):
+        return False
+    kind = str(boundary.boundary(step, rid, side, step.land).get("kind", "none"))
+    return kind != "none" or narrowed or SIDES[side] in step.catalogue.exits_of(rid)
+
+
 def room_face(step, rid, side, narrowed):
     c, layout = step.catalogue, step.layout
-    if layout.family_of(layout.space_of(rid)) in NATURAL_FAMILIES:
-        return {}
     beside = layout.beside(rid, side)
+    if layout.family_of(layout.space_of(rid)) in NATURAL_FAMILIES:
+        return model_face(step, rid) if bordered_model(step, rid, side, narrowed) else {}
     if any(layout.eased(rid, other) and way_between(step, rid, other, side) for other in beside):
         return {}
     said = boundary.boundary(step, rid, side, step.land)
     kind = str(said.get("kind", "none"))
     if kind == "none" and not narrowed:
-        return {}
+        return model_face(step, rid) if bordered_model(step, rid, side, narrowed) else {}
     patch = step.resolve(rid)
     terrain = c.field(rid, "terrain", "FIELD")
     town_wall = kind == "stone" and bool(said.get("town_side", False))

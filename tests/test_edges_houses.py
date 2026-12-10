@@ -275,7 +275,17 @@ class TakenOffModels(Made):
         self.assertEqual(houses.models(houses.records(step)), {"1": HALL})
         self.assertTrue(kit_face.taken_off(step, "1"))
 
-    def test_a_side_with_no_border_of_a_room_whose_model_is_taken_off_has_no_wall_face(self):
+    def test_a_side_with_no_border_of_a_room_whose_model_is_taken_off_is_a_wall_only_round_its_exit(self):
         step = self.taken_off_house()
         with mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "none"}):
-            self.assertEqual([kit_face.stated(step, "1", side) for side in range(4)], [{}, {}, {}, {}])
+            faces = {SIDE: kit_face.stated(step, "1", n) for n, SIDE in enumerate(kit_face.SIDES)}
+        self.assertTrue(faces["east"].get("built"), faces)
+        self.assertEqual([faces[s] for s in ("north", "south", "west")], [{}, {}, {}])
+
+    def test_a_den_under_a_taken_off_model_is_walled_where_it_is_bordered_and_a_den_with_no_model_never(self):
+        step = self.taken_off_house(family="den")
+        bare = town(2)
+        piece(bare, "1").update(family="den")
+        with mock.patch.object(kit_face.boundary, "boundary", return_value={"kind": "stone"}):
+            self.assertTrue(all(kit_face.stated(step, "1", side).get("built") for side in range(4)))
+            self.assertEqual([kit_face.stated(bare, "1", side) for side in range(4)], [{}, {}, {}, {}])
