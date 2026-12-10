@@ -232,6 +232,7 @@ class Place:
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view
     voids: list = field(default_factory=list)     # the deathtraps nobody draws (a fall into a shaft): their cells stay open below them
     closings: list = field(default_factory=list)  # (built room, side, (x0, y0, x1, y1), (dx, dy)): rock the shell closes behind a ruined kit (closing_sides())
+    outside: dict = field(default_factory=dict)
     windows: list = field(default_factory=list)
     plain: list = field(default_factory=list)
 
@@ -271,8 +272,9 @@ ROOM_END, OPEN_END, OUT_END = "room", "open", "out"
 
 def end_of(place, k, other, step):
     """What the way out of shell room `k` across its side `step` (dx, dy) to room `other` ends in: ROOM_END a built room across that side,
-    OPEN_END a room under the open sky across it, OUT_END anything else (another frame, a void, a room not across that side: the way
-    ends blind past the side)."""
+    OPEN_END a room under the open sky across it (a room of the frame, or the outside a way out of the frame opens onto: stand_outside()),
+    OUT_END where nothing lies across that side (no room on the map, a void, a room not across it, a way out whose outside is taken): the
+    way ends blind past the side."""
     r, o = place.rooms[k], place.rooms.get(str(other))
     if o is None or o.shell or o.storey != r.storey or o in place.voids:
         return OUT_END
@@ -280,6 +282,40 @@ def end_of(place, k, other, step):
     if side is None or step_to(r, side) != (int(step[0]), int(step[1])):
         return OUT_END
     return ROOM_END if o.covered else OPEN_END
+
+
+def outside_of(room: Room, step, far) -> Room:
+    """The outside past side `step` of shell room `room`, where its way leaves the frame for room `far`: a cell deep, the side wide, on the
+    room's storey and floor, under the open sky whatever the far room's (the game's rule for a frame's way out, InstanceSurround.way_out():
+    the front's ground lies past the entrance's side; bake/frame_land.py outside() keeps the same cell as land)."""
+    from bake import sky
+    dx, dy = int(step[0]), int(step[1])
+    west = room.west + (room.width if dx > 0 else -1.0 if dx < 0 else 0.0)
+    south = room.south + (room.height if dy > 0 else -1.0 if dy < 0 else 0.0)
+    return Room(str(far), "", "", west, south, 1.0 if dx else room.width, 1.0 if dy else room.height, room.storey, room.floor, "", "built",
+                False, sky=sky.OPEN)
+
+
+def overlap(a: Room, b: Room) -> bool:
+    return a.storey == b.storey and min(a.west + a.width, b.west + b.width) - max(a.west, b.west) > TOUCH \
+        and min(a.south + a.height, b.south + b.height) - max(a.south, b.south) > TOUCH
+
+
+def stand_outside(place) -> None:
+    """Every level way of a shell room into a room of another frame (place.stubs and place.secrets whose far room the place does not
+    hold) opens onto the outside: outside_of() joins the place's rooms under the far room's id (place.outside: {far room: the shell room
+    it stands beside}), so end_of() ends the way as it ends any way into a room under the open sky. Not where a room of the frame holds
+    that cell, nor for a far room already standing outside another side: that way stays blind (the census counts it, way_out_rock)."""
+    held = list(place.rooms.values())
+    ways = [(k, step, other) for k, step, _kind, other in place.stubs] + [(k, step, other) for k, step, _word, other in place.secrets]
+    for k, step, other in ways:
+        if other is None or str(other) in place.rooms:
+            continue
+        made = outside_of(place.rooms[k], step, other)
+        if any(overlap(made, o) for o in held):
+            continue
+        place.rooms[made.id] = made
+        place.outside[made.id] = k
 
 
 def shared_side(a: Room, b: Room):
@@ -736,4 +772,5 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
                 side = shared_side(a, b)
                 if side:
                     place.ribs.append((a.id, b.id, side))
+    stand_outside(place)
     return place
