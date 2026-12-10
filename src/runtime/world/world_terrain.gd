@@ -172,7 +172,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("world_classes", surface.classes_texture)
 		each.set_shader_parameter("world_sea_mask", surface.sea_mask_texture)
-		surface.bind_faces_and_cover(each)
+		surface.bind_faces(each)
 		each.set_shader_parameter("noise_map", noise_texture)
 		each.set_shader_parameter("cover_held_tables", CoverCodecs.held_tables())
 		each.set_shader_parameter("cover_all_tables", CoverCodecs.all_tables())

@@ -6,6 +6,7 @@ uniform sampler2DArray room_fields : filter_nearest, repeat_disable;
 const int ROOM_GROUNDS_LAYER = 0;
 const int ROOM_ROADS_LAYER = 1;
 const int ROOM_OFFSETS_LAYER = 2;
+const int ROOM_COVER_LAYER = 3;
 uniform vec3 deep_sea_color : source_color = vec3(0.184, 0.325, 0.447);
 global uniform float water_detail;
 uniform vec3 river_color : source_color = vec3(0.13, 0.18, 0.17);

@@ -88,7 +88,7 @@ func upload_grounds() -> void:
 	if room_fields == null:
 		terrain.count("textures_made")
 		room_fields = Texture2DArray.new()
-		room_fields.create_from_images([_images[GROUNDS], _images[ROADS], _images[OFFSETS]])
+		room_fields.create_from_images([_images[GROUNDS], _images[ROADS], _images[OFFSETS], CoverCells.of(terrain.surface.cover_image, terrain.surface.width, terrain.surface.height)])
 		for each: ShaderMaterial in terrain.materials:
 			each.set_shader_parameter("room_fields", room_fields)
 

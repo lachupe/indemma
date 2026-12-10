@@ -5,9 +5,6 @@
 #include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
 #include "res://src/runtime/world/shaders/ground_field.gdshaderinc"
 
-uniform sampler2D world_cover : filter_nearest, repeat_disable;
-uniform bool cover_on = false;
-
 const float COVER_ROAD_BLEND = 0.2;
 
 struct CoverMix {
@@ -151,11 +148,19 @@ CoverMix cover_empty() {
 	return m;
 }
 
-vec4 cover_cell_texel(ivec2 c, int texel) {
-	ivec2 size = textureSize(world_cover, 0);
-	ivec2 cells = ivec2(size.x / COVER_TEXELS_PER_CELL, size.y);
-	return (!cover_on || c.x < 0 || c.y < 0 || c.x >= cells.x || c.y >= cells.y) ? vec4(0.0)
-		: texelFetch(world_cover, ivec2(c.x * COVER_TEXELS_PER_CELL + texel, c.y), 0);
+vec4 cover_cell(ivec2 c) {
+	ivec2 cells = textureSize(room_fields, 0).xy;
+	return (c.x < 0 || c.y < 0 || c.x >= cells.x || c.y >= cells.y) ? vec4(0.0) : texelFetch(room_fields, ivec3(c, ROOM_COVER_LAYER), 0);
+}
+
+ivec2 cover_cell_road(ivec2 c) {
+	vec4 t = cover_cell(c);
+	return cover_road(vec4(t.g, 0.0, 0.0, t.r));
+}
+
+vec2 cover_cell_rows(ivec2 c) {
+	vec4 t = cover_cell(c);
+	return cover_row_dir(vec4(t.b, t.a, 0.0, 0.0));
 }
 
 vec2 cover_abs(vec2 xz) {
@@ -189,12 +194,12 @@ float cover_ridge(int kind, vec2 dir, vec2 xz, float px) {
 void cover_roads(inout CoverMix m, vec2 r) {
 	ivec2 home = ivec2(floor(r));
 	ivec2 sgn = ivec2(r.x - float(home.x) >= 0.5 ? 1 : -1, r.y - float(home.y) >= 0.5 ? 1 : -1);
-	ivec2 road_here = cover_road(cover_cell_texel(home, COVER_REGION_TEXEL));
+	ivec2 road_here = cover_cell_road(home);
 	m.road_surface = road_here.x;
 	m.road_condition = road_here.y;
 	vec2 to_line = 0.5 - abs(r - floor(r) - 0.5);
-	ivec2 road_x = cover_road(cover_cell_texel(home + ivec2(sgn.x, 0), COVER_REGION_TEXEL));
-	ivec2 road_y = cover_road(cover_cell_texel(home + ivec2(0, sgn.y), COVER_REGION_TEXEL));
+	ivec2 road_x = cover_cell_road(home + ivec2(sgn.x, 0));
+	ivec2 road_y = cover_cell_road(home + ivec2(0, sgn.y));
 	bool differs_x = road_x.x > 0 && road_here.x > 0 && road_x != road_here;
 	bool differs_y = road_y.x > 0 && road_here.x > 0 && road_y != road_here;
 	if (differs_x || differs_y) {
@@ -214,7 +219,7 @@ CoverMix cover_read(vec2 xz) {
 	cover_roads(m, r);
 	float px = length(fwidth(xz));
 	float split = smoothstep(0.3, 0.7, texture(noise_map, xz / 13.0 + vec2(0.61, 0.37)).b * 0.7 + texture(noise_map, xz / 4.1 + vec2(0.29, 0.13)).r * 0.3);
-	vec2 rows = cover_row_dir(cover_cell_texel(ivec2(floor(r)), 0));
+	vec2 rows = cover_cell_rows(ivec2(floor(r)));
 	vec2 a = field_at(cover_abs(xz));
 	ivec2 n = ivec2(floor(a));
 	vec2 f = a - vec2(n);
