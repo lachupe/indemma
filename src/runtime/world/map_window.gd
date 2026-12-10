@@ -1368,8 +1368,7 @@ func build_mass(cell: Vector3i) -> Node3D:
 	roof.map_overlay = overlay
 	mass.set_meta("lid", roof)
 	mass.add_child(roof)
-	roof.build({"rooms": [], "cells": [cell], "anchor": "hole:%d:%d:%d" % [cell.x, cell.y, cell.z], "ridge_x": true,
-		"place": MapRoof.flank_place(catalogue, overlay, flanking), "capped": [false], "eaves": [eaves]}, {"tint": colours[0], "saturation": float(colours[1]),
+	roof.build(MapRoof.hole_cluster(catalogue, overlay, buildings, cell, flanking, eaves), {"tint": colours[0], "saturation": float(colours[1]),
 		"roof": Color(0.63, 0.47, 0.33) * tint, "gable": Color(0.58, 0.53, 0.45) * tint})
 	MaterialLibrary.keep_under(mass)
 	return mass

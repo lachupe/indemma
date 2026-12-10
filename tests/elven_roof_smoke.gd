@@ -337,18 +337,15 @@ func run() -> void:
 			"capped": [false], "eaves": [all_free]}), look)
 		check((inner.covering == "elven") == bool(pair[2]) and (inner.elven_look == "white_tile") == bool(pair[2]),
 			"A house with no area beside room %s: elven in tile is %s: %s, %s" % [pair[1], pair[2], inner.covering, inner.elven_look])
-	# A mass in a hole (no room's cell, so no catalogue entry for its anchor) takes the place of the room flanking it
-	# (MapRoof.flank_place(), the cluster's `place`): elven, in the place's tile, where a flanking room is elven; any other where none is.
-	# A flank with no room of the catalogue (FIX.744: a hole in Fornost's local space) gives no place: the lid builds, not elven, no error.
 	check(MapRoof.place_of({"anchor": "hole:50:0:0", "place": ""}, catalogue) == "", "A hole's lid with no room beside it has no place")
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	for flank: Array in [["3", "7"], ["7"], ["3"], ["no-such-room"]]:
 		var hole := MapRoof.new()
 		hole.map_catalogue = holder.get("catalogue")
 		hole.map_overlay = holder.get("overlay")
 		holder.add_child(hole)
-		var place: String = MapRoof.flank_place(catalogue, overlay, flank)
-		hole.build({"rooms": [], "cells": [Vector3i(50, 0, 0)], "anchor": "hole:50:0:0", "place": place, "ridge_x": true,
-			"capped": [false], "eaves": [all_free]}, look)
+		hole.build(MapRoof.hole_cluster(catalogue, overlay, buildings, Vector3i(50, 0, 0), flank, all_free), look)
 		var wanted: bool = flank.has("7")
 		check((hole.covering == "elven") == wanted and (hole.elven_look == "white_tile") == wanted,
 			"A mass in a hole flanked by %s is %s: %s, %s" % [flank, "elven in tile" if wanted else "not elven", hole.covering, hole.elven_look])

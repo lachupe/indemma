@@ -658,6 +658,16 @@ static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overl
 		around = [place]
 	return not around.is_empty() and str((cluster.get("roof", {}) as Dictionary).get("culture_around", "")) in ELVEN_CULTURES
 
+static func hole_cluster(catalogue: MapCatalogue, overlay: MapOverlay, buildings: BuildingIndex, cell: Vector3i,
+		flanking: Array, eaves: Array) -> Dictionary:
+	var place: String = flank_place(catalogue, overlay, flanking)
+	var roof: Dictionary = {}
+	if buildings != null and not place.is_empty():
+		var held: Dictionary = TypedRead.dict(buildings.building(buildings.key_of(place)), "roof")
+		roof = {"elven_roof": str(held.get("elven_roof", "")), "culture_around": str(held.get("culture_around", ""))}
+	return {"rooms": [], "cells": [cell], "anchor": "hole:%d:%d:%d" % [cell.x, cell.y, cell.z], "ridge_x": true,
+		"place": place, "capped": [false], "eaves": [eaves], "roof": roof}
+
 static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Array) -> String:
 	var first: String = ""
 	for room: Variant in flank:
