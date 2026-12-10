@@ -1,0 +1,201 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const SpaceFixture = preload("res://tests/space_fixture.gd")
+
+const SPAN: int = 10
+const NEAR_HOUSE: Array[Vector2i] = [Vector2i(2, 1), Vector2i(3, 1)]
+const FAR_HOUSE: Array[Vector2i] = [Vector2i(6, 0), Vector2i(6, 1)]
+const PAST_HOUSE: Array[Vector2i] = [Vector2i(9, 0), Vector2i(9, 1)]
+const FAR_DOOR: Vector2i = Vector2i(-6, 0)
+const PAST_DOOR: Vector2i = Vector2i(-9, 0)
+const FAR_SPACE: StringName = &"inst:far"
+const PAST_SPACE: StringName = &"inst:past"
+const NEVER_UNDER_A_LID: Array[String] = ["Label3D", "Light3D", "OmniLight3D", "SpotLight3D"]
+
+var failed: bool = false
+var cells: Dictionary[Vector2i, String] = {}
+
+func _initialize() -> void: call_deferred("run")
+
+func set_word(word: String) -> void:
+	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY], null if word.is_empty() else word)
+
+func at(cell: Vector2i) -> String:
+	return cells[cell]
+
+func indoors(cell: Vector2i) -> bool:
+	return cell in NEAR_HOUSE or cell in FAR_HOUSE or cell in PAST_HOUSE
+
+func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits: Dictionary) -> void:
+	var ways: Dictionary = {}
+	for direction: String in exits:
+		ways[direction] = {"outgoing": [str(exits[direction])], "door_name": "", "flags": ["EXIT"], "door_flags": [],
+			"fields": {}, "attributes": {"dir": direction}}
+	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
+		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain], "description": ["Grass under the sky."],
+		"sundeath": ["NO_SUNDEATH" if terrain == "INDOORS" else "SUNDEATH"]}, "exits": ways})
+
+func made_up_map() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	var count: int = 0
+	for y: int in range(-SPAN, SPAN + 1):
+		for x: int in range(-SPAN, SPAN + 1):
+			count += 1
+			cells[Vector2i(x, y)] = str(count)
+	var steps: Dictionary[String, Vector2i] = {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
+	var doors: Dictionary[Vector2i, String] = {FAR_DOOR: "900", PAST_DOOR: "910"}
+	for cell: Vector2i in cells:
+		var exits: Dictionary = {}
+		for direction: String in steps:
+			var next: Vector2i = cell + steps[direction]
+			if cells.has(next):
+				exits[direction] = cells[next]
+		if doors.has(cell):
+			exits["west"] = doors[cell]
+		add_room(map, cells[cell], Vector3i(cell.x, cell.y, 0), "INDOORS" if indoors(cell) else "FIELD", exits)
+	var positions: Dictionary = {}
+	var spaces: Dictionary = {}
+	for door: Vector2i in doors:
+		var first: String = doors[door]
+		var second: String = str(int(first) + 1)
+		var far_off: int = 60 + int(first) - 900
+		add_room(map, first, Vector3i(far_off, 60, 0), "FIELD", {"east": cells[door], "west": second})
+		add_room(map, second, Vector3i(far_off - 1, 60, 0), "FIELD", {"east": first})
+		var space: String = str(FAR_SPACE if door == FAR_DOOR else PAST_SPACE)
+		positions[first] = {"local": {"space": space, "at": [0, 0, 0], "origin": "hand"}}
+		positions[second] = {"local": {"space": space, "at": [-1, 0, 0], "origin": "hand"}}
+		spaces[space] = {"rooms": [first, second], "front": "%s west" % cells[door], "origin": "hand", "display": "instance",
+			"name": "A town of its own"}
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section(spaces), null, positions)
+	return map
+
+func ring_of(window: MapWindow, id: String) -> float:
+	var layout: MapLayout = window.catalogue.layout
+	var apart: Vector2 = (layout.centre_of(id) - layout.centre_of(window.current)).abs()
+	return maxf(apart.x, apart.y)
+
+func key_of(window: MapWindow, house: Array[Vector2i]) -> String:
+	return window.buildings.key_of(at(house[0]))
+
+func run() -> void:
+	var laptop: String = GraphicsSettings.PRESETS["laptop"]["props"]
+	set_word(laptop)
+	var map: MapCatalogue = made_up_map()
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, at(Vector2i.ZERO))
+	window.settle_now()
+	var far_key: String = key_of(window, FAR_HOUSE)
+	var past_key: String = key_of(window, PAST_HOUSE)
+	check(not key_of(window, NEAR_HOUSE).is_empty() and not far_key.is_empty() and not past_key.is_empty() and far_key != past_key,
+		"the made-up map has its three houses")
+	check(window.radius < window.far_cells(), "the laptop's far ring reaches past its window: %d < %d cells" % [window.radius, window.far_cells()])
+	for word: String in GraphicsSettings.PROP_CHOICES:
+		set_word(word)
+		window.refresh(window.current)
+		window.settle_now()
+		check_rules(window, word)
+	set_word(laptop)
+	window.refresh(window.current)
+	window.settle_now()
+	check(window.roofing.roofs.has(far_key) and not window.roofing.roofs.has(past_key),
+		"the house in the far ring has its lid with none of its rooms built, the house past it none")
+	check(window.local_spaces.space_roots.has(FAR_SPACE) and not window.local_spaces.space_roots.has(PAST_SPACE),
+		"a space whose way in stands in the far ring has its model, one past it none")
+	var far_lid: MapRoof = window.roofing.roofs.get(far_key)
+	var far_lid_id: int = far_lid.get_instance_id() if far_lid != null else 0
+	window.refresh(at(Vector2i(3, 0)))
+	window.settle_now()
+	check(window.views.has(at(FAR_HOUSE[0])) and window.views.has(at(FAR_HOUSE[1])), "a step toward it builds the far house's rooms")
+	check(window.roofing.roofs.has(far_key) and window.roofing.roofs[far_key].get_instance_id() == far_lid_id,
+		"building its rooms neither adds nor frees its lid: the same lid stands")
+	check(window.roofing.roofs.has(past_key), "the house that came into the far ring has its lid now")
+	check(not window.local_spaces.space_roots.has(FAR_SPACE), "and the space whose way in left the far ring lets its model go")
+	check_rules(window, laptop)
+	check_grid(window)
+	check_discovery(window, map, far_key)
+	set_word("")
+	window.queue_free()
+	await process_frame
+	print("Far ring smoke: " + ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+func check_rules(window: MapWindow, word: String) -> void:
+	var horizon: MapHorizon = window.horizon
+	var wrong: Array[String] = []
+	for id: String in horizon.indices:
+		var collapsed: bool = horizon.multimesh.get_instance_transform(horizon.indices[id]).basis.get_scale().x < 0.001
+		if collapsed != window.views.has(id):
+			wrong.append(id)
+	check(wrong.is_empty(), "%s: a room is drawn in detail or by the distant map, never both and never neither: %s" % [word, wrong])
+	var far: int = DrawReach.far_cells(word)
+	var past: Array[String] = []
+	for id: String in window.far_rooms:
+		if ring_of(window, id) > float(far) + 0.5:
+			past.append(id)
+	check(past.is_empty(), "%s: the far ring holds no room past its %d cells: %s" % [word, far, past])
+	var stray: Array[String] = []
+	var inside: Array[String] = []
+	for key: String in window.roofing.roofs:
+		var held: bool = false
+		for room: Variant in window.buildings.building(key).get("rooms", []):
+			held = held or window.views.has(str(room)) or window.far_rooms.has(str(room))
+		if not held:
+			stray.append(key)
+		var lid: MapRoof = window.roofing.roofs[key]
+		for kind: String in NEVER_UNDER_A_LID:
+			if not lid.find_children("*", kind, true, false).is_empty():
+				inside.append("%s:%s" % [key, kind])
+	check(stray.is_empty(), "%s: every lid stands over a building with a room in the window or the far ring: %s" % [word, stray])
+	check(inside.is_empty(), "%s: no word or light stands under a lid: %s" % [word, inside])
+	var missing: Array[String] = []
+	for id: String in window.far_rooms:
+		var key: String = window.buildings.key_of(id)
+		if not key.is_empty() and not window.roofing.roofs.has(key):
+			missing.append(key)
+	check(missing.is_empty(), "%s: every building with a room in the far ring has its one lid: %s" % [word, missing])
+	for space: StringName in window.local_spaces.space_roots:
+		var door: String = str(window.catalogue.layout.front_way(space).get("room", ""))
+		check(door.is_empty() or window.views.has(door) or window.far_rooms.has(door) or ring_of(window, door) <= float(far) + 0.5,
+			"%s: no space's model stands past the far ring: %s" % [word, space])
+
+func check_grid(window: MapWindow) -> void:
+	window.set_grid_mode("full")
+	var shown: int = 0
+	for id: String in window.views:
+		for side: int in range(4):
+			shown += int(window.guides.shows(id, side))
+	var batch: Node = window.get_node_or_null(NodePath(str(WindowGuides.NAME)))
+	check(batch is MultiMeshInstance3D and shown > 0 and window.guides.count() == shown,
+		"with the grid on one batch under the window holds a guide for each side the owner pass shows: %d of %d" % [window.guides.count(), shown])
+	var per_room: int = 0
+	for view: MapRoomView in window.views.values():
+		per_room += view.find_children("*", "MeshInstance3D", false, false).filter(
+			func(node: Node) -> bool: return (node as MeshInstance3D).material_override == window.guides.material()).size()
+	check(per_room == 0, "and no room holds a guide node of its own: %d" % per_room)
+	window.set_grid_mode("off")
+	check(window.guides.batch == null and window.guides.count() == 0 and not window.guides.shows(at(Vector2i.ZERO), 0),
+		"with the grid off the batch is gone and no side shows a guide")
+
+func check_discovery(window: MapWindow, map: MapCatalogue, far_key: String) -> void:
+	var knowledge := ProfileKnowledge.new()
+	knowledge.persist = false
+	for cell: Vector2i in cells:
+		if maxi(absi(cell.x - 3), absi(cell.y)) <= 1:
+			knowledge.record_visit(map, at(cell), "live")
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, true)
+	window.reload_visuals()
+	window.settle_now()
+	var undrawn: Array[String] = []
+	for key: String in window.roofing.roofs:
+		var drawn: bool = false
+		for room: Variant in window.buildings.building(key).get("rooms", []):
+			drawn = drawn or map.drawn(str(room))
+		if not drawn:
+			undrawn.append(key)
+	check(undrawn.is_empty(), "Discovery on: no lid over a building none of whose rooms is drawn: %s" % [undrawn])
+	check(not map.drawn(at(FAR_HOUSE[0])) and not window.roofing.roofs.has(far_key), "and the house not entered stands without one")
+	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)

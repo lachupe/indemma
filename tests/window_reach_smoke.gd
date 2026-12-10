@@ -1,6 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SpaceFixture = preload("res://tests/space_fixture.gd")
+const TOWN_LONG: int = 20
+
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
@@ -92,8 +95,46 @@ func run() -> void:
 	window.radius = 2
 	window.refresh(window.current)
 	check(window.radius == 2 and farthest(window, window.desired) <= 2.5, "a reach set by hand (a test, a probe) wins over the row")
-	set_word("")
 	window.queue_free()
+	await process_frame
+	check_town()
+	set_word("")
 	await process_frame
 	print("Window reach smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_town() -> void:
+	var rooms: Dictionary = {"1": {"cell": Vector3i(0, 0, 0), "exits": {"north": "100"}}}
+	var members: Array[String] = []
+	var positions: Dictionary = {}
+	for x: int in range(TOWN_LONG):
+		var id: String = str(100 + x)
+		var exits: Dictionary = {}
+		if x > 0:
+			exits["west"] = str(99 + x)
+		if x < TOWN_LONG - 1:
+			exits["east"] = str(101 + x)
+		if x == 0:
+			exits["south"] = "1"
+		rooms[id] = {"cell": Vector3i(50 + x, 50, 0), "exits": exits}
+		members.append(id)
+		positions[id] = {"local": {"space": "town", "at": [x, 0, 0], "origin": "hand"}}
+	var map: MapCatalogue = made_up_catalogue(rooms)
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"town": {"rooms": members, "front": "1 north", "origin": "hand",
+		"display": "instance", "name": "A town of its own"}}), null, positions)
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
+	check(map.layout.frame_of("100") == &"town", "the made-up town is a space of its own")
+	for word: String in GraphicsSettings.PROP_CHOICES:
+		set_word(word)
+		var window := MapWindow.new()
+		root.add_child(window)
+		window.configure(map, overlay, "100")
+		if DrawReach.whole_storey(word):
+			check(window.desired.size() == TOWN_LONG, "%s: in a town of its own the window holds its whole storey: %d of %d rooms" % [
+				word, window.desired.size(), TOWN_LONG])
+		else:
+			check(window.desired.size() < TOWN_LONG and farthest(window, window.desired) <= float(window.radius) + 0.5,
+				"%s: in a town of its own the window holds no room past its %d cells, as on open land: %d rooms" % [
+					word, window.radius, window.desired.size()])
+		window.queue_free()

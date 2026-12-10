@@ -102,7 +102,18 @@ loaded but unused. Either way the rooms stay flat.
   (`beside_first()`). It takes at most `limit` = 289 (all storeys drawn together) and never a deathtrap. The storeys run
   from `floor_storey()` up to the body's. In first person the reach is `EYES_REACH` = 5 cells in the open and
   `EYES_REACH_INSIDE` = 2 under a roof or rock. An instance's storey of up to `WHOLE_STOREY_MOST` = 320 rooms is
-  built whole (`storey_reach()`).
+  built whole (`storey_reach()`) where the preset's row `DrawReach.whole_storey()` says so (Balanced and Full); on the
+  laptop preset and Minimum a town of its own follows the window's cells as open land does (PERF.43).
+- **The far ring** (`far_rooms`, PERF.43): the drawn rooms within `DrawReach.far_cells()` of the body (7 / 12 / 15 cells
+  from above, 6 / 10 / 15 through the eyes), on the storeys the window draws, made in `stream()` after a step
+  (`follow_far()`). Past the window a room is not built: its building's lid (`WindowRoofs.follow_far()`, queued through
+  `roofs_dirty`, never built in the step), the model of the space it leads into (`LocalSpaces.follow_far()`, through
+  `spaces_waiting`), the bake's sides (`SideDraw`, to `DrawReach.far_reach()`) and the forest band stand in for it, over
+  its flat tile of level 0. The lid and the model are the same nodes before and after its rooms are built; no camera
+  range ends them (FIX.552). Outside the window's square the far ring's meshes draw a coarser level by the preset's row
+  `DrawReach.far_bias()` (`follow_window()`).
+- **The grid guides** (`WindowGuides`): one MultiMesh under the window while the grid is on, filled from the owner pass
+  (`update_owners()` records which sides show a guide); none while it is off.
 - **The rooms at rest** (`resting`): rooms built and hidden that left the window or were built ahead. `wake()` takes
   them back unchanged. They hold while the map, overlay, layout version, origin, frame and Discovery revision hold
   (`check_resting()`).

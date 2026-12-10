@@ -37,9 +37,11 @@ Filed 2026-11-21 from what large engines do that the first PERF list missed.
 
 ## Handoff / resume
 
-Updated: 2026-11-21
+Updated: 2026-12-10
 Commit: ticket only
-Implemented: nothing yet
+Implemented: nothing (answered by design, not built)
 Validation: none
-Next action: refine, then measure with the tour
+Next action: proposed: close, answered by PERF.43 (the sides already are static batches from baked data, one per
+mesh per 16-unit part; a merged mesh per zone lowers draws, which are not the laptop's limit, and raises triangles in
+view, FIX.578; design `<storage>/perf/hlod-1210/DESIGN.md` section 3)
 Blockers / unverified: the tour (PERF.1)

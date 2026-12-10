@@ -25,9 +25,11 @@ The tour on both machines.
 
 ## Handoff / resume
 
-Updated: 2026-11-27
+Updated: 2026-12-10
 Implemented: nothing (study)
-Next action: wait for PERF.37-40's numbers
+Next action: proposed: close, answered by PERF.43 (`far.bias`: the far ring's meshes draw a coarser level outside the
+window's square; a picture cannot be a mesh level and would be a second system; reopen only if M2 shows far trees over
+about 0.3 M primitives at 8 pixels; design `<storage>/perf/hlod-1210/DESIGN.md` section 10)
 
 ## Decisions and evidence
 
