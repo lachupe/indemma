@@ -1,21 +1,17 @@
 """The shipped props layer (data/overlays/props.json.gz) stands a landmark the words see through a way in the room beyond only
 (FIX.465, tools/props_bake.py Baker.seen_beyond(); the registry row prop.room's check of what is drawn): no room's landmark of a kind
 (LANDMARK_PLACES, one a room) placed on a side whose way leads to a room that stands the same kind of its own, not placed back
-towards it. The layer is what MapProps draws, item by item. Waits while the layer is stale (tests/test_props_layer_fresh.py):
-the package bakes it again (tools/land_package.sh 5b)."""
+towards it. The layer is what MapProps draws, item by item."""
 # reads: world
-import gzip
-import json
 import os
 import sys
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, 'tools'))
-sys.path.insert(0, ROOT)  # the project, for the package bake
+from bake import paths as store_paths
+
+sys.path.insert(0, store_paths.HERE)
 import props_bake as pb  # noqa: E402
 from props_where import where_of  # noqa: E402
-from bake import paths as store_paths  # noqa: E402
 
 BACK = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
 
@@ -28,12 +24,8 @@ class SeenBeyondLayer(unittest.TestCase):
             self.skipTest('no map here')
         if not path or not os.path.exists(path):
             self.skipTest('no map here')
-        with gzip.open(pb.LAYER, 'rt', encoding='utf-8') as handle:
-            layer = json.load(handle)
-        if layer['inputs']['digest'] != pb.inputs_digest(path)['digest']:
-            self.skipTest('the props layer is stale: the package bakes it again (tests/test_props_layer_fresh.py)')
-        with open(pb.RULES, encoding='utf-8') as f:
-            kinds = json.load(f)['kinds']
+        layer = store_paths.read_json(pb.LAYER)
+        kinds = store_paths.read_json(pb.RULES)['kinds']
         mm = pb.rr.load(path)
         keys, _ = pb.rr.by_key(mm)
 

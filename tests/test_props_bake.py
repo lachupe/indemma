@@ -348,15 +348,6 @@ class Fields(unittest.TestCase):
         self.assertEqual(pb.closed_fields({'what': 'nothing at all'}), {})
         self.assertEqual(pb.closed_fields({'what': 'a massive marble column'})['material'], 'marble')
 
-    def test_the_layer_header_holds_the_digest_of_the_inputs(self):
-        d = pb.inputs_digest(None)
-        self.assertEqual(len(d['digest']), 64)
-        self.assertIn('data/props/registry.json', d['files'])
-        layer = pb.layer({}, {'items': 0, 'items by origin / source / builder': {}}, d)
-        self.assertEqual(layer['inputs'], d)
-        self.assertIn('NO props until the next bake', ' '.join(layer['_comment']))
-
-
 class Ported(unittest.TestCase):
     """What the old readings layer's tests pinned and the bake still does."""
 

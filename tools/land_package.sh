@@ -14,9 +14,6 @@
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
 #      tools/worktree_setup.sh, then reused, so that data/world's outputs stay and the bake's stage 2 starts where it can)
 #      goes to a fresh branch land/NAME on origin/main;
-#   2. each origin/BRANCH is merged. Conflicts in props.json.gz (main's kept), the hand layers (tools/hand_merge.py), ticket
-#      records and task views (tools/merge_task_views.py) and those git rerere replays are resolved by script; any other
-#      conflict DROPS that branch (named in the log);
 #   3. tools/sync_checkout.sh brings the store and the import along; tools/hand_ids.py check (no id twice);
 #   4. the hand specs whose content the package changed (tools/place_by_hand/*.json) are applied with --force (which takes
 #      only older work, FIX.560), those of --spec-order's list first (one file name per line, the owners' order), and the
@@ -28,7 +25,6 @@
 #      side rules with the package's code on the kept release's world (Fable's exits3 review R4). A red here needs no bake to show,
 #      so the package fails before one (s1126a, 2026-11-26: two such reds came only after a 33-min bake, a resume each);
 #   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/tools/band_dry_run.py);
-#   5b. the props layer is baked here when the world needs no bake but the layer is stale (branches need not carry it);
 #   6. tools/land.sh --session=Coordinator --gate --bake: it decides whether a bake is needed (bake/needs.py), bakes when it
 #      is, runs the quick gate once and lands. No full tests: those are the verifier's, when the user asks for it.
 #      A red gate whose new reds belong to some branches (tools/package_culprit.py) drops them; the same package resumes
@@ -102,7 +98,7 @@ if (( dry )); then
   if [[ -d "$wt" ]]; then
     echo "  4. bake/needs.py on the worktree as it stands (land.sh asks again after the merges): $(cd "$wt" && python3 -m bake.needs 2>&1 | head -n 1)"
   fi
-  echo "  5. specs, found and props steps as in a plain run, over what the new commits changed (the whole package when the failed run stopped before its landing step)"
+  echo "  5. specs and found steps as in a plain run, over what the new commits changed (the whole package when the failed run stopped before its landing step)"
   echo "  5a. preflight after the found step (tools/preflight.sh --dry-run, the specs step 5 applies added):"
   (cd "$here" && tools/preflight.sh --dry-run) | sed -n '2,$p' | sed 's/^preflight: */        /'
   kept_bake="$(cat "$(python3 "$here/tools/store_paths.py" storage)/packages/$name/bake-kept" 2>/dev/null)"
@@ -232,14 +228,6 @@ feed_tied() {   # after LANDED: the tied tickets whose rooms changed go to shots
     step "feed: the records commit did not land (feed-land.log); land it from $wt: tools/land.sh --session=Coordinator --no-tests"
   fi
 }
-# 9c (FIX.791): a fix that passed its own gate lands. When the package's quick gate is red (land.sh exit 1) and every red not
-# shared with main (the gate record's new_reds) belongs to some merged branches (tools/package_culprit.py: a branch that edits
-# the red test, else those whose own change picks it), THE SAME PACKAGE goes on without them (skill indemma-run-batch step 6:
-# resumed, never a new one): land/NAME is merged again from the main it started on with the rest, the failed phase is set to
-# `merge` and `--resume NAME` goes first in the landing queue, so specs, found, props and the preflight are checked again and
-# the release replays what did not move (data/world stays). The dropped branches go back to their sessions (the channel line).
-# On 2026-12-02 one room of one branch stopped six packages in a row. A red no merged branch reaches, one every branch
-# reaches, or a merge of the rest that does not go cleanly fails the package as before, land/NAME as it was.
 drop_red_branches() {
   local record reds rest=() drop=() b orig
   record="$(git rev-parse --git-common-dir)/gate-results/$(git rev-parse HEAD).json"
@@ -300,8 +288,8 @@ if (( resume )); then
   last="$(cat "$log_dir/failed-phase" 2>/dev/null || echo land)"
   step "RESUME at land/$name $(git rev-parse --short HEAD); the failed run stopped in: $last"
   case "$last" in
-    land|bake|start|publish) before="$(git rev-parse HEAD)" ;;   # merges, specs, found and props were done: only the new commits count
-    *) before="$(git merge-base HEAD origin/main)"; step "the failed run stopped before its landing step: specs, found and props are checked again over the whole package" ;;
+    land|bake|start|publish) before="$(git rev-parse HEAD)" ;;
+    *) before="$(git merge-base HEAD origin/main)"; step "the failed run stopped before its landing step: specs and found are checked again over the whole package" ;;
   esac
   rm -f "$log_dir/failed-phase"
 else
@@ -319,8 +307,6 @@ phase=merge
 merged=() dropped=()
 for b in "${branches[@]}"; do
   if git merge -q --no-edit "origin/$b" > "$log_dir/merge.log" 2>&1; then merged+=("$b"); step "merged $b"; continue; fi
-  # Conflicts a script resolves: props.json.gz (main's kept, the bake makes it again) and the hand layers (tools/hand_merge.py:
-  # both sides' entries, refused when one entry changed differently); git rerere replays a resolution made once by hand.
   mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
   resolved=1 views=0 facts=0
   for f in "${conflicted[@]}"; do
@@ -328,7 +314,6 @@ for b in "${branches[@]}"; do
       # The registry merges by row and the architecture page is regenerated from it, once, after this loop (tools/facts.py
       # merge; FIX.800: w1202 dropped two branches that each added a row).
       docs/contracts/facts.json|docs/architecture/where-things-are-decided.md) facts=1 ;;
-      data/overlays/props.json.gz) git checkout -q --ours "$f" && git add "$f" || resolved=0 ;;
       docs/adr/INDEX.md) python3 tools/adr_index.py merge >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
       data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
       # Generated task views: either side, rebuilt below. A ticket record keeps both sides (tools/merge_task_views.py record:
@@ -428,8 +413,6 @@ found "--map=$map" status > "$log_dir/found-status.log" 2>&1 || fail "found stat
 git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
 fi
 
-# 5a. The preflight (FEAT.357; the user, 2026-11-25): what can fail without a bake fails here, before land.sh bakes. A failed preflight
-# resumes as a failed spec or found step does: --resume checks specs, found, props and the preflight again over the whole package.
 phase=preflight
 step "preflight: tools/preflight.sh (${#specs[@]} applied spec(s) checked)"
 keep_log "$log_dir/preflight.log"
@@ -446,17 +429,6 @@ if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
   say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
 fi
 (( code == 0 )) || fail "preflight (preflight.log)"
-
-# 5b. The props layer, when no world bake will renew it: a package whose world is fresh but whose props inputs changed (or whose
-# props.json.gz conflict kept main's, above) would land a stale layer and fail its gate on tests.test_props_layer_fresh. So
-# branches need not carry props.json.gz at all: the package bakes it.
-phase=props
-if [[ -f bake/needs.py && -f tests/test_props_layer_fresh.py ]] && python3 -m bake.needs > /dev/null 2>&1 \
-   && ! python3 -m unittest tests.test_props_layer_fresh > "$log_dir/props-fresh.log" 2>&1; then
-  step "props layer stale and no world bake to renew it: tools/props_bake.sh"
-  tools/props_bake.sh > "$log_dir/props-bake.log" 2>&1 || fail "props bake (props-bake.log)"
-  git add data/overlays/props.json.gz && git -c user.email=lachupe@gmail.com commit -q -m "Props layer baked for package $name" || step "props layer unchanged"
-fi
 
 # 5c. The band dry run (2026-11-29: s1129e and s1129i failed their release verify only because a branch set a count_bands base from
 # an older world): the verify limits the package changed, judged on the shipped world still in data/world, before the bake

@@ -96,13 +96,6 @@ status=0 checks_bad=0
 phase="${GATE_PHASE:-}"; unset GATE_PHASE   # for this gate only, never for what it starts (test_quick_gate runs gates of its own)
 source tools/lib/gate_phase.sh
 
-# NEEDS BAKE (2026-11-15: branch gates were red on checks of the shipped world each time the branch itself needed the bake,
-# and each time someone decided by hand that "it's the bake"). When bake/needs.py says data/world is not this tree's bake
-# (exit 1), a gate outside a landing phase still runs every check, but a red one that reads the baked world
-# (reads_world) is the bake's to settle: it is listed as waiting for the package's bake and does not fail the gate. The props
-# layer's freshness check (tests.test_props_layer_fresh) waits likewise whenever it is red: the package bakes the layer
-# (tools/land_package.sh). The landing holds every one of them after its bake (land.sh's `after` phase), so nothing is let
-# through; the record says needs_bake and bake_reds, which tools/handover_check.py prints in the hand-over line.
 needs_bake="" bake_reds=()
 if [[ -z "$phase" && -f bake/needs.py ]]; then
   python3 -m bake.needs > "$out/needs.txt" 2>&1
@@ -135,8 +128,7 @@ hang_lines() {   # once: the HANG stopper's lines in runs.log written since this
   awk -v s="$since" '$1 >= s && /HANG: stopped/' "$runs" 2>/dev/null | sed 's/^/quick_gate:   /'
   return 0
 }
-waits_for_bake() {   # a red check NAME that the package's bake settles
-  [[ "$1" == tests.test_props_layer_fresh ]] && return 0
+waits_for_bake() {
   reads_world "$1" || return 1
   [[ -n "$needs_bake" ]]
 }

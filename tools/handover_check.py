@@ -8,7 +8,7 @@ Fails (exit 1, every failed check named) unless:
   2. the branch lands on origin/main as it is: at most N commits behind it (N = --max-behind, default 5) or, further behind
      (up to --max-behind-clean, default 60), a trial merge (git merge-tree, nothing written) is clean. A conflict with main
      is refused at any distance, the files named, but for those the landing resolves by script (generated task views,
-     props.json.gz, the hand layers). So a busy night's main no longer sends every worker back to merge and gate again
+     the hand layers). So a busy night's main no longer sends every worker back to merge and gate again
      (2026-11-15), and a branch the package would drop is caught here;
   3. `tools/store.sh check` passes;
   4. the Godot import is newer than the merge of main, when that merge changed importable files
@@ -64,7 +64,7 @@ def check_clean(root: Path) -> str | None:
 
 def scripted(path: str) -> bool:
     """A conflict tools/land_package.sh resolves by itself: task views and ticket records by tools/merge_task_views.py (the one
-    rule of what a landing merges by script for them), props.json.gz, the hand layers, the ADR index (tools/adr_index.py merge)."""
+    rule of what a landing merges by script for them), the hand layers, the ADR index (tools/adr_index.py merge)."""
     import merge_task_views  # noqa: PLC0415
     try:
         import facts  # noqa: PLC0415  (the registry merges by row, its page is regenerated: FIX.800)
@@ -72,7 +72,7 @@ def scripted(path: str) -> bool:
     except ImportError:  # a test's fixture repo carries no bake/
         by_facts = False
     return (by_facts or merge_task_views.is_view(path) or merge_task_views.is_record(path)
-            or path in ("data/overlays/props.json.gz", "docs/adr/INDEX.md")
+            or path == "docs/adr/INDEX.md"
             or (path.startswith("data/overlays/") and path.endswith("_hand.json")))
 
 
@@ -199,7 +199,9 @@ def main() -> int:
     notes = [main_note] if main_note else []
     if record.get("bake_reds") or record.get("needs_bake"):
         waiting = ", ".join(record.get("bake_reds") or []) or "none red"
-        notes.append(f"NEEDS BAKE ({record.get('needs_bake') or 'the props layer'}); waiting for the package's bake: {waiting}")
+        reason = record.get('needs_bake')
+        verdict = f'NEEDS BAKE ({reason})' if reason else 'NEEDS BAKE'
+        notes.append(f"{verdict}; waiting for the package's bake: {waiting}")
     if record.get("own_reds"):
         notes.append(f"the branch's own new test(s), red until the bake (main does not have them yet): {', '.join(record['own_reds'])}")
     inside = contained(root)

@@ -113,15 +113,15 @@ class Freshness(unittest.TestCase):
             self.assertIn(rel, manifest.INPUTS, rel)
             self.assertIn("people", needs.readers(rel), rel)
 
-    def test_a_reader_refuses_a_missing_record_and_the_record_carries_no_stamps(self):
+    def test_a_reader_requires_the_record_and_ignores_legacy_input_stamps(self):
         with tempfile.TemporaryDirectory() as tmp:
             record = os.path.join(tmp, "people.json")
             with self.assertRaises(folk.PeopleStale):
                 folk.load_record(record)
             with open(record, "w") as handle:
-                json.dump({"people": {"mume:1": "elven"}, "ids": {"1": "elven"}}, handle)
+                json.dump({"people": {"mume:1": "elven"}, "ids": {"1": "elven"},
+                           "inputs": {"example.json": "1a" * 32}}, handle)
             self.assertEqual(folk.load_record(record)["people"], {"mume:1": "elven"})
-        self.assertFalse(hasattr(folk, "input_sums"), "people.json's freshness is bake/needs.py's one answer (D2)")
 
 if __name__ == "__main__":
     unittest.main()

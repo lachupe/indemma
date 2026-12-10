@@ -9,11 +9,6 @@
 #     waits first in the queue with NO worktree, checks the disk floor (DISK_FLOOR_GB), then makes <main>-NAME-landing on
 #     land1/NAME at SHA, lands from it and removes it. A caller never makes a landing worktree to wait in.
 #
-# THE BAKE: after the merge, bake/needs.py decides. A fresh data/world lands with the gate alone (minutes); one that needs a bake
-# needs `--bake`, which runs the release bake and one commit of its outputs before the gate (else exit 5). The props layer is baked
-# before the bake's decision when stale (it is an input of the Godot steps). `--bake-resume=DIR` continues the failed release bake kept
-# in DIR (bake/release.sh --resume, `--bake-from=TAG` its --from) instead of a fresh one; `--bake-record=FILE` is release.sh's
-# --kept-record: a failed bake writes its kept folder there (land_package.sh's record).
 # WHILE A PACKAGE IS LIVE ONLY TEXT TAKES THE LANDING QUEUE (R2 of Fable's exits3 review, 2026-12-04; the starvation of 11-15,
 # 11-16, 11-29 and 12-04: a single gated landing held the queue while its tests crawled behind every worktree's gate, and the
 # package's own land.sh waited 49 min behind three of them). A landing that is not the package's own (tools/godot_slot.sh
@@ -574,11 +569,6 @@ for round in 1 2 3; do
   # (bake/release.sh --run --no-found, its own verify at the end, then one commit of what the manifest lists); without --bake it
   # stops and says so (exit 5), nothing pushed. Round 1 decides; a later round again only when main brought a bake input.
   if (( round == 1 || replan )) && [[ -f bake/needs.py ]]; then
-    if [[ -f tests/test_props_layer_fresh.py ]] && ! python3 -m unittest tests.test_props_layer_fresh > "${TMPDIR:-/tmp}/land-props-fresh.$$.log" 2>&1; then
-      tools/props_bake.sh 9>&- || { note "the props bake failed; nothing pushed" >&2; exit 1; }
-      git add -- data/overlays/props.json.gz
-      git -c user.email=lachupe@gmail.com commit -q -m "Props layer for the landing of $branch" || note "the props bake changed nothing to commit"
-    fi
     stale_map=(); held_map="$(python3 tools/store_paths.py map 2>/dev/null)" && [[ -e "$held_map/map.txt" ]] && stale_map=(--map "$held_map")
     stale="$(python3 -m bake.needs "${stale_map[@]}" 2>&1)"; fresh=$?
     if (( fresh == 0 )) && [[ -f tools/store_check.py ]]; then

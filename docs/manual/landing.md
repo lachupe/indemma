@@ -60,8 +60,8 @@ When git refuses (a file in the way) or the sync does not finish, the landing st
 words, where the checkout and origin are, the command to finish) and exit 7 (FIX.740); land_package.sh takes 7 as landed.
 
 **The bake is decided, not chosen** (2026-11-07). After the merge `bake/needs.py` says whether `data/world` is fresh against
-the merge result: fresh lands with the gate alone; otherwise it needs `--bake` (the release bake with its own verify, the props
-layer, one commit of their outputs, then the gate), and without it land.sh stops with exit 5. No full tests at a landing:
+the merge result: fresh lands with the gate alone; otherwise it needs `--bake` (the release bake with its own verify, one commit
+of its outputs, then the gate), and without it land.sh stops with exit 5. No full tests at a landing:
 they are the verifier's, run when the user asks.
 
 **Packages.** `tools/land_package.sh NAME [--changelog-file=F] [--spec-order=F] BRANCH...` lands several handed-over branches in
@@ -81,7 +81,8 @@ To land one branch at a SHA, run `tools/land.sh --sha=SHA --name=NAME --session=
 its worktree only once it is first in the queue, never one per waiting landing. Under `DISK_FLOOR_GB` free (machine.conf,
 default 40) land.sh and land_package.sh make no new worktree and start no bake, and say so (exit 6 for land.sh).
 The changelog comes from the merged branches' `Changelog:` trailers; a `--changelog-file` is used only when it is the one
-file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
+file and nothing was dropped. Changes that affect the props layer use `tools/props_bake.sh` to prepare an updated
+`data/overlays/props.json.gz` for the landing.
 **Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about two and a half
 minutes) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
 committed data and no file the bake writes; `--why` gives every module's class), every map-bound file checked against the map
@@ -108,7 +109,7 @@ A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`re
 it at its failed step (`land.sh --bake-resume`), not from the top; `--resume NAME --bake-from=TAG` starts it at an earlier step. When
 the fix changed the code of a step before the failed one, or an input, the bake refuses and names the step to start from (land.log):
 resume again with `--bake-from=` that step. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). When the failed run stopped before its landing step (`<storage>/packages/NAME/failed-phase`),
-specs, found and props are checked over the whole package again. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
+specs and found are checked over the whole package again. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
 branch's new commits and changes nothing. A plain run (no `--resume`) starts again from `origin/main`, as before; use it to drop a package.
 A release that verified but whose store push failed (a GitHub timeout; FIX.671) is published before the resume's sync:
 `tools/publish_pending.sh` pushes the world pack again, or only records it where GitHub took the earlier push, and commits
