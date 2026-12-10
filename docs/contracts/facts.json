@@ -8316,14 +8316,16 @@
    "record": "",
    "readers": [
     "src/runtime/hud/action_buttons.gd",
-    "src/runtime/hud/target_bar.gd"
+    "src/runtime/hud/target_bar.gd",
+    "src/runtime/features/console_panel.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "^func _process\\(",
      "paths": [
-      "src/runtime/hud/*.gd"
+      "src/runtime/hud/*.gd",
+      "src/runtime/features/console_panel.gd"
      ],
      "allow": [
       "src/runtime/hud/hud_inputs.gd"

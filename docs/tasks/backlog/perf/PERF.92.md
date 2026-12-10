@@ -31,7 +31,13 @@ hud.inputs-style scopes.
 ## Decisions and evidence
 
 Filed by the FIX.993 worker 2026-12-10. Their costs were each under 0.15 ms a long frame in the archalpha laptop tour,
-so they were left for this ticket.
+so they were left for this ticket. FIX.993 also moved the Log's per-frame poll (src/runtime/features/console_panel.gd)
+onto HudInputs and put that file under the same forbid.
+
+Before figures (PERF.88-main2 laptop tour, 311 long frames, ms per long frame): character_sheet 0.14, hud_corners 0.12,
+system_buttons 0.115, stats_bar 0.074, frame_stats 0.055, ground_loot 0.048, every other piece under 0.035. Most of them
+are timed polls over a value that has no signal (MenuRegistry entries' is_enabled(), the sheet's ages, the blocks' rects
+for the corners): moving one means giving its source a signal or a revision first, then following it.
 
 ## Handoff / resume
 

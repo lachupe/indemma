@@ -42,12 +42,15 @@ func follow_fight(targets_of: Callable) -> void:
 		["member_joined", "member_updated", "member_left", "group_reset", "departure_changed"])
 	follow(func() -> Object: return field_of(targets_of, &"friends"), ["changed", "marked"])
 	fact(func() -> Variant:
-		var targets: Object = targets_of.call()
-		return [targets.get(&"selected"), targets.get(&"lost")] if targets != null else null)
+		var targets: Variant = targets_of.call()
+		return [(targets as Object).get(&"selected"), (targets as Object).get(&"lost")] if is_instance_valid(targets) else null)
 
 static func field_of(source: Callable, field: StringName) -> Object:
-	var holder: Object = source.call()
-	return holder.get(field) as Object if holder != null else null
+	var holder: Variant = source.call()
+	if not is_instance_valid(holder):
+		return null
+	var value: Variant = (holder as Object).get(field)
+	return value if is_instance_valid(value) else null
 
 func animate(step: Callable) -> void:
 	if not _steps.has(step):
@@ -66,7 +69,8 @@ func look(delta: float) -> void:
 		if not step.is_valid() or not bool(step.call(delta)):
 			_steps.erase(step)
 	for followed: Dictionary in _follows:
-		var now: Object = (followed["source"] as Callable).call()
+		var found: Variant = (followed["source"] as Callable).call()
+		var now: Object = found if is_instance_valid(found) else null
 		var id: int = now.get_instance_id() if now != null else 0
 		if id == int(followed["id"]):
 			continue

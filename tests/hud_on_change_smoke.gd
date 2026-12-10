@@ -92,7 +92,9 @@ func run() -> void:
 	for index: int in range(after.size()):
 		check(moved[index] - after[index] == 1, "%s repaints once in the frame its inputs changed, however many changed (%d)" % [
 			pieces()[index].owner_name, moved[index] - after[index]])
-	check(hud.target.target.text == "Man of the Tower guard", "the fight line shows the new pick after one repaint")
+	var guard: String = RoomChars.title(ROOM[0])
+	check(hud.target.target.text == guard, "the fight line shows the new pick after one repaint (%s, shows %s)" % [
+		guard, hud.target.target.text])
 	hud.queue_free()
 	await settle(2)
 	end_test(1 if failed else 0)
