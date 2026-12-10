@@ -56,6 +56,16 @@ class Families(unittest.TestCase):
             self.assertEqual(rg.family_in(kind, *table['particles']), family, kind)
 
 
+class StatedGround(unittest.TestCase):
+    def test_a_stated_verdict_on_the_ground_or_still_water_is_cover_and_the_ground_itself_is_not(self):
+        table = rg.families()['ground_cover']
+        moss = {'verdicts': {'ground': ['moss', 'stated', 'thick, green moss']}, 'features': [['water', 'kind', 'puddle', 'stated', 'a foot of water']]}
+        self.assertEqual(rg.stated_ground(moss, table)['family'], 'moss')
+        grass = {'verdicts': {'ground': ['grass', 'stated', 'short grass']}, 'features': [['water', 'kind', 'puddle', 'stated', 'a puddle']]}
+        self.assertEqual(rg.stated_ground(grass, table)['family'], 'puddle')
+        self.assertIsNone(rg.stated_ground({'verdicts': {'ground': ['moss', 'implied', '']}}, table))
+
+
 class Shipped(unittest.TestCase):
     def test_shape(self):
         rooms = json.load(open(LAYER, encoding='utf-8'))['rooms']

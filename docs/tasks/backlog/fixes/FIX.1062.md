@@ -51,3 +51,13 @@ The stored reading (data/world/readings/old-east-road.jsonl.gz) has `["water","k
 - Trickling water through the roof: an effect from the words (sounds/effects from text), after the pool.
 
 Changes the props of many rooms: needs a props bake and a look at a sample, not a per-room fix.
+
+## Fixed (2026-12-10, branch mapedit/east-temple-1210)
+
+The user: "How comes? I thought we had moss and water in caves". We had: the cave shell's wet and moss overlays
+(bake/cave_shell/tone.py) and the ground-cover patches (src/runtime/world/place_cover.gd, moss, mud, puddles). The gap was
+tools/readings_ground.py, which fed the patches only from `["ground","cover",...]` rows. It now also takes, where no
+cover row names one, a stated `ground` verdict that lies on the ground (moss, mud, puddle, snow, frost, ash; grass,
+stones and earth are the land's) and a room's stated still water (`["water","kind","puddle"]`). About 1,790 more rooms
+get a cover (puddle 776, mud 677, moss 301, the rest a few); Damp Tunnel 5593 gets its moss. The props registry needs
+no change. Left: the water trickling through the roof (an effect from the words, skill indemma-sounds-effects).
