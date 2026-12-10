@@ -92,6 +92,7 @@ var _warm_pieces: Array[MeshInstance3D] = []
 var _marker: int = -1
 var _marker_low: int = -1
 var _marked: bool = false
+var field: GroundFieldWindow
 
 static func variant_material(define: String, lit: bool = false) -> ShaderMaterial:
 	var defines := PackedStringArray()
@@ -181,7 +182,7 @@ static func frame(terrain: Node3D, hidden: bool) -> void:
 			var made: Node = (load("res://src/runtime/world/land_bake.gd") as GDScript).new()
 			made.name = "LandBake"
 			terrain.add_child(made)
-			made.setup(terrain.materials, int(DETAIL_TEXELS[detail]), terrain.rings[0].mesh)
+			made.setup(terrain.materials, int(DETAIL_TEXELS[detail]), terrain.rings[0].mesh, terrain.surface)
 			terrain.land_bake = made
 	var bake: Node = terrain.land_bake
 	if bake == null:
@@ -207,8 +208,10 @@ static func drop(terrain: Node3D) -> void:
 static func available() -> bool:
 	return RenderingServer.get_rendering_device() != null
 
-func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh: Mesh) -> void:
+func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh: Mesh, surface: Object) -> void:
 	materials = ring_materials
+	if surface != null:
+		field = GroundFieldWindow.open(str(surface.get("bake_dir")), (surface.get("surface_info") as Dictionary).get("ground_field"))
 	live = materials[0]
 	texels = detail_texels
 	StartLadder.enter(StartLadder.LAND_VARIANTS, {"land": GraphicsSettings.live_land_detail()})
@@ -308,6 +311,7 @@ func update(centre: Vector2) -> void:
 		copy_pending()
 	for index: int in range(levels.size()):
 		follow(index, centre)
+	follow_field(centre)
 	draw_next(centre)
 	if not _reported and _flight == null and _measures.is_empty() and levels.all(func(level: Level) -> bool:
 			return level.queue.is_empty()):
@@ -410,6 +414,26 @@ func follow(index: int, centre: Vector2) -> void:
 		push_held()
 	bind()
 
+func world_origin() -> Vector2:
+	var at: Variant = live.get_shader_parameter("world_origin") if live != null else null
+	return at if at is Vector2 else Vector2.ZERO
+
+func follow_field(centre: Vector2) -> void:
+	if field == null:
+		return
+	var origin: Vector2 = world_origin()
+	field.follow(levels[NEAR_LEVELS - 1].origin, origin)
+	if field.tiles.renamed:
+		field.tiles.renamed = false
+		_flight_stale = _flight_stale or _flight != null
+	field.tiles.step(field.near_tile(centre, origin))
+
+func waiting_for_field(index: int, chunk: Vector2i) -> bool:
+	if field == null or index >= NEAR_LEVELS or field.tiles.settled_all():
+		return false
+	var step: float = levels[index].chunk_units()
+	return not field.holds(Rect2(Vector2(chunk) * step, Vector2(step, step)), world_origin())
+
 func draw_next(centre: Vector2) -> void:
 	var next: LandBakePlan.Plan = LandBakePlan.plan(_flight, plan_levels(centre), bake_order(levels.size()), BUDGET_TARGET_MS,
 		BUDGET_CEILING_MS, BUDGET_HARD_MS)
@@ -456,6 +480,8 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 			material.set_shader_parameter(name, live.get_shader_parameter(name))
 		for name: String in BAKE_SET:
 			material.set_shader_parameter(name, BAKE_SET[name])
+		if field != null:
+			field.bind(material)
 		material.set_shader_parameter("spacing", level_spacing(tile.level, texels))
 		material.set_shader_parameter("bake_pass", bake_pass)
 		_quads[bake_pass].mesh = plane
@@ -546,7 +572,13 @@ func outstanding_frames() -> PackedInt64Array:
 func plan_levels(centre: Vector2) -> Array[LandBakePlan.LevelState]:
 	var inputs: Array[LandBakePlan.LevelState] = []
 	for index: int in range(levels.size()):
-		inputs.append(plan_level(index, levels[index].queue, centre))
+		var ready: Dictionary = levels[index].queue
+		if field != null and index < NEAR_LEVELS and not field.tiles.settled_all():
+			ready = {}
+			for chunk: Vector2i in levels[index].queue:
+				if not waiting_for_field(index, chunk):
+					ready[chunk] = levels[index].queue[chunk]
+		inputs.append(plan_level(index, ready, centre))
 	return inputs
 
 func record(tile: LandBakePlan.Plan, gpu: float) -> void:
@@ -718,6 +750,9 @@ func _show() -> void:
 		materials[ring].shader = _sampled_shader if _sampled[ring] else _full_shader
 
 func release() -> void:
+	if field != null:
+		field.tiles.settle()
+		field = null
 	for ring: int in range(materials.size()):
 		_sampled[ring] = false
 	_show()
