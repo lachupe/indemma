@@ -117,7 +117,9 @@ float land_height_far(vec2 xz) {
 	return textureLod(world_height, world_uv(xz), 0.0).r;
 }
 
-uniform sampler2D world_near : filter_linear, repeat_disable;
+uniform sampler2DArray world_near : filter_linear, repeat_disable;
+const float NEAR_HEIGHT_LAYER = 0.0;
+const int NEAR_CUTS_LAYER = 1;
 uniform vec4 near_rect = vec4(0.0);
 const float NEAR_BLEND = 2.0;
 float land_height(vec2 xz) {
@@ -131,13 +133,13 @@ float land_height(vec2 xz) {
 		near_uv = d / near_rect.z;
 	}
 	if (weight >= 1.0) {
-		return textureLod(world_near, near_uv, 0.0).r;
+		return textureLod(world_near, vec3(near_uv, NEAR_HEIGHT_LAYER), 0.0).r;
 	}
 	float far = land_height_far(xz);
 	if (weight <= 0.0) {
 		return far;
 	}
-	return mix(far, textureLod(world_near, near_uv, 0.0).r, weight);
+	return mix(far, textureLod(world_near, vec3(near_uv, NEAR_HEIGHT_LAYER), 0.0).r, weight);
 }
 
 const float COARSE_DIP = 0.12;
@@ -158,18 +160,17 @@ float ring_height(vec2 xz, float step) {
 	return low < 1e8 && h > low - COARSE_DIP && h < low + COARSE_DIP_MOST ? low - COARSE_DIP : h;
 }
 
-uniform sampler2D world_near_cuts : filter_nearest, repeat_disable;
 uniform bool near_cuts_on = false;
 uniform bool split_on = false;
 int near_cut_bits(vec2 xz) {
 	vec2 cell = vec2(xz.x / 16.0 + world_origin.x, -xz.y / 16.0 + world_origin.y);
 	vec2 d = vec2(cell.x - near_rect.x, near_rect.y - cell.y) * 8.0;
 	ivec2 t = ivec2(floor(d));
-	ivec2 size = textureSize(world_near_cuts, 0);
+	ivec2 size = textureSize(world_near, 0).xy;
 	if (t.x < 0 || t.y < 0 || t.x >= size.x || t.y >= size.y) {
 		return 0;
 	}
-	return int(texelFetch(world_near_cuts, t, 0).r * 255.0 + 0.5);
+	return int(texelFetch(world_near, ivec3(t, NEAR_CUTS_LAYER), 0).r * 255.0 + 0.5);
 }
 uniform sampler2D world_faces : filter_nearest, repeat_disable;
 uniform bool faces_on = false;
@@ -291,16 +292,16 @@ void corner_heights(vec2 p0, out float h[4]) {
 	vec2 d = vec2(cell.x - near_rect.x, near_rect.y - cell.y);
 	float far_side = spacing / 16.0;
 	if (near_rect.w > 0.5 && spacing == 2.0 && min(min(d.x, near_rect.z - d.x - far_side), min(d.y, near_rect.z - d.y - far_side)) >= NEAR_BLEND) {
-		vec2 size = vec2(textureSize(world_near, 0));
+		vec2 size = vec2(textureSize(world_near, 0).xy);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 		ivec2 k = ivec2(floor(d / near_rect.z * size));
 		ivec2 last = ivec2(size) - 1;
-		h[0] = texelFetch(world_near, min(k, last), 0).r;
-		h[1] = texelFetch(world_near, min(k + ivec2(1, 0), last), 0).r;
-		h[2] = texelFetch(world_near, min(k + ivec2(0, 1), last), 0).r;
-		h[3] = texelFetch(world_near, min(k + ivec2(1, 1), last), 0).r;
+		h[0] = texelFetch(world_near, ivec3(min(k, last), 0), 0).r;
+		h[1] = texelFetch(world_near, ivec3(min(k + ivec2(1, 0), last), 0), 0).r;
+		h[2] = texelFetch(world_near, ivec3(min(k + ivec2(0, 1), last), 0), 0).r;
+		h[3] = texelFetch(world_near, ivec3(min(k + ivec2(1, 1), last), 0), 0).r;
 #else
-		vec4 g = textureGather(world_near, (floor(d / near_rect.z * size) + 1.0) / size, 0);
+		vec4 g = textureGather(world_near, vec3((floor(d / near_rect.z * size) + 1.0) / size, NEAR_HEIGHT_LAYER), 0);
 		h[0] = g.w; h[1] = g.z; h[2] = g.x; h[3] = g.y;
 #endif
 		return;
