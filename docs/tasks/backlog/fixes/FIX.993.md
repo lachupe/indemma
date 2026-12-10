@@ -1,14 +1,12 @@
 ---
 id: "FIX.993"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 landed: "b2e86f0c7a16 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.993 — The HUD's action buttons and target bar rebuild on the main thread: 15.1 s and 8.3 s of one tour
@@ -34,6 +32,10 @@ perf_tour.sh --mode=gpu --preset=laptop, RAN line before and after; the HUD smok
 
 Laptop asked for its own ticket on 2026-12-07 20:42 so it is not lost behind FIX.991 (foliage bounds readback).
 Tour runs: storage/perf/tour/runs/ (arch, labels standins-*/perf3-14a-*).
+
+## Accepted
+
+The user, 2026-12-10, after a laptop play test of main 8b9d7b63ce (verbatim): "one thing we managed for sure - the fps and snappiness feeling is way, way better." and "Well, i guess you can mark quite some tickets as finishjed". Closed on that word; the slow arrival detail at start is PERF.95, walking outrunning the building is PERF.36.
 
 ## Handoff / resume
 

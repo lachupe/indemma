@@ -1,7 +1,7 @@
 ---
 id: "FIX.1058"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -45,3 +45,5 @@ Implemented: nothing
 Validation: red reproduced on main
 Next action: compare TerrainFacts.grid_floor() with GroundHeight.room_on_grid() for 8562 and 8557, and see what their ground stands at
 Blockers / unverified: none
+
+- 2026-12-10 Closed as a duplicate of FIX.1023 (a river's bank reads the slope and shade of a grid floor across its side), landed in pkg23 (e3040a824a).

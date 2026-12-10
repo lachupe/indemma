@@ -6,6 +6,8 @@
 #                which tells it from a later process given the same pid), the epoch second it began, its log (- for none)
 #   NAME.status  one line `DONE CODE ENDED`, written when the job ends, however it ends short of SIGKILL
 #   NAME.host    one line `HOST PIDNS`: where the pid means something (uname -n, readlink /proc/self/ns/pid)
+#   NAME.who     one line `SESSION FOLDER`: the session that sent the job (CLAUDE_CODE_SESSION_ID, - for none) and the folder it
+#                started in (its branch names the tickets); the status board reads it (tools/status.py jobs_here)
 # No status and no live pid means the job died: tools/wait_for.sh says FAILED at once, where a DONE-line poll waited for ever.
 #   job_record NAME [LOG] [WHAT...]   record this shell as job NAME and write its status when it exits (an EXIT trap: a script
 #                                     with a trap of its own calls job_begin, and job_end "$?" first thing in its trap)
@@ -30,6 +32,7 @@ job_begin() {
   [[ ! -e "$dir/$name.status" ]] || mv -f "$dir/$name.status" "$dir/$name.status.old"
   # Where the pid lives: host and pid namespace (a pid read from another host or namespace proves nothing; package_status.py).
   echo "$(uname -n) $(readlink /proc/self/ns/pid 2>/dev/null || echo -)" > "$dir/$name.host.$$" && mv -f "$dir/$name.host.$$" "$dir/$name.host"
+  echo "${CLAUDE_CODE_SESSION_ID:--} $PWD" > "$dir/$name.who.$$" && mv -f "$dir/$name.who.$$" "$dir/$name.who"
   echo "$$ $(proc_start $$) $(date +%s) ${log:--} $*" > "$dir/$name.job.$$" && mv -f "$dir/$name.job.$$" "$dir/$name.job"
   job_current="$dir/$name"
 }

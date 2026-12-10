@@ -25,10 +25,10 @@ FLIGHT_DAYS = 14
 STYLE = """
 :root { color-scheme: light dark; --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e7e7e7;
   --axis: #c2c2c2; --idle: #d4d4d4; --done: #0aac23; --warn: #dc3c3d; --bar: #257de0;
-  --s0: #84b9f3; --s1: #338ced; --s2: #1b64be; --s3: #0e3d7e; }
+  --s0: #d97706; --s1: #2563eb; --s2: #9333ea; --s3: #0d9488; --k-other: #8a8a8a; }
 @media (prefers-color-scheme: dark) { :root { --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
   --grid: #303030; --axis: #474747; --idle: #474747; --bar: #338ced;
-  --s0: #cce3fd; --s1: #6aabf1; --s2: #257de0; --s3: #1757ac; } }
+  --s0: #f59e0b; --s1: #60a5fa; --s2: #c084fc; --s3: #2dd4bf; --k-other: #9c9c9c; } }
 body { font: 15px/1.45 system-ui, sans-serif; margin: 0; padding: 0.75rem 1rem; background: var(--plane); color: var(--ink); }
 header { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: baseline; }
 h1 { font-size: 1.15rem; margin: 0; }
@@ -60,11 +60,12 @@ details[open] > summary::before { content: "▾ "; }
 .lane .time i { position: absolute; top: 0; height: 100%; border-radius: 4px; min-width: 4px; }
 .info { margin: 0.2rem 0 0.5rem 1rem; font-size: 0.85rem; color: var(--ink2); }
 .info b { color: var(--ink); font-weight: 600; }
-.glass { display: flex; flex-direction: column; gap: 4px; border: 2px solid var(--axis); border-top: none; border-radius: 0 0 14px 14px; padding: 6px; min-height: 9rem; justify-content: flex-end; }
+.glass { display: flex; flex-direction: column; gap: 4px; border: 2px solid var(--axis); border-top: none; border-radius: 0 0 14px 14px; padding: 6px; }
 .glass div { border-radius: 6px; padding: 0.3rem 0.5rem; font-size: 0.82rem; border: 1px solid var(--grid); overflow-wrap: anywhere; }
-.glass .now { background: var(--s2); color: #ffffff; border-color: var(--s2); }
-.glass .queued { border-color: var(--s1); border-left: 5px solid var(--s1); }
-.glass .waiting { border-left: 5px solid var(--idle); }
+.glass .bake { border-left: 5px solid var(--s0); } .glass .landing { border-left: 5px solid var(--s1); }
+.glass .screenshots { border-left: 5px solid var(--s2); } .glass .tests { border-left: 5px solid var(--s3); }
+.glass .other { border-left: 5px solid var(--k-other); } .glass .landed { opacity: 0.8; }
+.glass .waiting { font-style: italic; }
 .machines { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0.6rem; margin: 0.75rem 0; }
 .machine { background: var(--surface); border: 1px solid var(--grid); border-radius: 8px; padding: 0.5rem 0.8rem; }
 .meter { display: grid; grid-template-columns: 3rem 1fr 7.5rem; gap: 0.5rem; align-items: center; font-size: 0.82rem; margin: 0.2rem 0; }
@@ -286,18 +287,18 @@ def tracks(board: dict, now: datetime.datetime) -> str:
     return "".join(out)
 
 
-def glass(board: dict) -> str:
-    found = status_board.glass(board)
-    out = ['<section id="landing"><h2>Landing glass</h2><p class="dim">Top: handed over, not taken yet. Bottom: landing now.</p><div class="glass">']
-    out += [f'<div class="waiting" title="hand-over check passed {e(status_board.clock(b["at"]))}">{e(b["name"])} <span class="dim">'
-            f'{e(b["sha"][:10])} · {e(b["by"])} {e(" ".join(b["tickets"]))}</span></div>' for b in reversed(found["waiting"])]
-    out += [f'<div class="queued">queued: {e(q["line"])}</div>' for q in reversed(found["queued"])]
-    out += [f'<div class="now">landing now: {e(n["line"])}</div>' for n in found["now"]]
-    if not (found["waiting"] or found["queued"] or found["now"]):
-        out.append('<div class="dim" style="border:none">empty: nothing handed over, queued or landing</div>')
-    out.append("</div>")
-    out += [f'<div class="dim" style="font-size:0.82rem;margin-top:0.3rem">landed {e(status_board.clock(one["at"]))}: '
-            f'{e(one.get("branch", ""))} {e(str(one.get("sha", ""))[:10])}</div>' for one in reversed(found.get("landed", []))]
+def glass(board: dict, now: datetime.datetime) -> str:
+    found = status_board.queue(board, now)
+    out = ['<section id="landing"><h2>Landings and queue</h2><p class="dim">In progress with how long it runs, waiting with how long '
+           f'it waits, the last {status_board.LANDED_SHOWN} landed.</p>']
+    for part, css in (("in progress", "now"), ("waiting", "waiting"), ("landed", "landed")):
+        out.append(f'<h3>{e(part)}: {len(found[part])}</h3><div class="glass">')
+        out += [f'<div class="{css} {e(one["kind"])}"><b>{e(status_board.span(one["hours"]))}</b> {e(one["kind"])} · {e(one["session"])} · '
+                f'{e(" ".join(one["tickets"]) or "no ticket")} <span class="dim">{e(one["about"])} · track {e(one["track"])} · '
+                f'{e(one["what"])}</span></div>' for one in found[part]]
+        if not found[part]:
+            out.append('<div class="dim" style="border:none">none</div>')
+        out.append("</div>")
     out.append("</section>")
     return "".join(out)
 
@@ -366,7 +367,7 @@ def page(board: dict, now: datetime.datetime, since: datetime.datetime | None = 
                '<button id="refresh" type="button">Refresh now</button></header>')
     out += [f'<p class="note">{e(line.strip())}</p>' for line in head[1:]]
     out += [machines(board, now), tiles(board, now), waits(board), tickets(board),
-            f'<div class="split">{tracks(board, now)}{glass(board)}</div>', sessions(board, now), landings(board, now, rows)]
+            f'<div class="split">{tracks(board, now)}{glass(board, now)}</div>', sessions(board, now), landings(board, now, rows)]
     for title, said in rest:
         kind = ' class="lost"' if title.startswith("lost") else ""
         out.append(f'<section id="{anchor(title)}"{kind}><h2>{e(title)}</h2><pre>{e(chr(10).join(said))}</pre></section>')
