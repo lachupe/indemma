@@ -148,6 +148,7 @@ var expand_button := Button.new()
 ## The tab being shown.
 var channel: String = "main"
 var expanded: bool = false
+var inputs: HudInputs
 ## The file the history is kept in, or "" to keep it for this run only, as a test run does.
 var history_path: String = ""
 ## Words to complete from, besides the history: the explorer gives who is in the room and the doors.
@@ -199,6 +200,10 @@ func _init() -> void:
 	for tab: String in CHANNELS:
 		_views[tab].label.install_effect(HighlightPulse.new())
 	live.install_effect(HighlightPulse.new())
+	inputs = HudInputs.on(self, &"features.console_panel", sync_bars)
+	inputs.follow(func() -> Object: return transcript.get_v_scroll_bar() if is_instance_valid(transcript) else null,
+		["changed", "value_changed"])
+	inputs.fact(func() -> Variant: return [visible, expanded, split, channel])
 
 func _ready() -> void:
 	var monospace: Font = HudStyle.monospace()
@@ -1401,13 +1406,7 @@ func on_left_bar(value: float) -> void:
 	bar.value = value
 	follow_if_at_end()
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
-func _process(_delta: float) -> void:
-	FrameBudget.begin(&"features.console_panel")
-	process_frame_work(_delta)
-	FrameBudget.end(&"features.console_panel")
-
-func process_frame_work(_delta: float) -> void:
+func sync_bars() -> void:
 	if is_instance_valid(transcript) and visible:
 		sync_left_bar()
 		update_reading_bar()

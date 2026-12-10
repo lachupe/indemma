@@ -233,6 +233,7 @@ session_lifecycle_smoke fast
 log_off_smoke fast
 remember_login_smoke fast
 action_buttons_smoke fast
+hud_on_change_smoke fast
 skill_slots_smoke fast
 effect_bubbles_smoke fast
 char_affects_smoke fast
