@@ -7,7 +7,7 @@ func run() -> void:
 	var folder: String = ProjectSettings.globalize_path(test_path("far_levels"))
 	DirAccess.make_dir_recursive_absolute(folder)
 	var printed: Array = []
-	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/far_levels_sample.py"), folder, "800"], printed, true)
+	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/far_levels_sample.py"), folder, "1400"], printed, true)
 	check(code == 0, "tests/far_levels_sample.py wrote the sample (exit %d) %s" % [code, printed])
 	var expected: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("expected.json")))
 	if code != 0 or not expected is Dictionary:
@@ -31,7 +31,7 @@ func check_levels(file: FarLevelsFile, rows: Array) -> void:
 	for index: int in range(rows.size()):
 		var level: FarLevelsFile.Level = file.levels()[index]
 		var row: Dictionary = rows[index]
-		check(is_equal_approx(level.texel, float(row["texel"])) and level.tile == int(row["tile"]) and level.passes == int(row["passes"]),
+		check(is_equal_approx(level.texel, float(row["texel"])) and level.tile == int(row["tile"]) and level.passes == int(row["passes"]) and level.apron == int(row["apron"]),
 			"level %d reads as written %s" % [index, row])
 	var span: float = file.levels()[0].span()
 	check_eq(file.tile_of(0, Vector2(-0.1, span)), Vector2i(-1, 1), "tiles are keyed by floor of world units over the tile's span")
@@ -46,8 +46,8 @@ func check_tiles(file: FarLevelsFile, made: Dictionary) -> void:
 		check_eq(images.size(), (row["sha256"] as Array).size(), "tile %s of level %d has every pass" % [at, level])
 		for index: int in range(images.size()):
 			var image: Image = images[index]
-			check(image.get_format() == FarLevelsFile.PIXELS and image.get_width() == file.levels()[level].tile,
-				"pass %d of tile %s is block compressed at the level's size" % [index, at])
+			check(image.get_format() == FarLevelsFile.PIXELS and image.get_width() == file.levels()[level].side(),
+				"pass %d of tile %s is block compressed at the level's size with its apron" % [index, at])
 			check_eq(_sha(image.get_data()), str(row["sha256"][index]),
 				"pass %d of tile %s holds the bytes written" % [index, at])
 			image.decompress()

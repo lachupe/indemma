@@ -16,8 +16,14 @@ PART_LIMIT = 95_000_000
 PART_NAME = "far_levels.%d.bin"
 
 
-def level(texel, tile, passes):
-    return {"texel": float(texel), "tile": int(tile), "passes": int(passes)}
+def level(texel, tile, passes, apron):
+    if (tile + 2 * apron) % bc3.BLOCK:
+        raise ValueError("a far tile of %d texels and an apron of %d is no whole number of blocks" % (tile, apron))
+    return {"texel": float(texel), "tile": int(tile), "passes": int(passes), "apron": int(apron)}
+
+
+def side_of(spec_level):
+    return spec_level["tile"] + 2 * spec_level["apron"]
 
 
 def tile_of(spec_level, east, south):
@@ -26,7 +32,7 @@ def tile_of(spec_level, east, south):
 
 
 def pass_bytes(spec_level):
-    return spec_level["tile"] * spec_level["tile"] * bc3.BLOCK_BYTES // (bc3.BLOCK * bc3.BLOCK)
+    return side_of(spec_level) * side_of(spec_level) * bc3.BLOCK_BYTES // (bc3.BLOCK * bc3.BLOCK)
 
 
 def blob_of(spec_level, passes):

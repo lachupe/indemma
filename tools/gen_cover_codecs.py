@@ -15,9 +15,11 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 from bake import cover_codecs as cc  # noqa: E402
 from bake import cover_field as cf  # noqa: E402
+from bake import land_table as lt  # noqa: E402
 
 GD_PATH = os.path.join(ROOT, "src", "runtime", "map", "cover_codecs.gd")
 INC_PATH = os.path.join(ROOT, "src", "runtime", "world", "shaders", "cover_codecs.gdshaderinc")
+TABLE_PATH = os.path.join(ROOT, "src", "shared", "land", "land_table.gd")
 BANNER = "tools/gen_cover_codecs.py from bake/cover_codecs.py (FEAT.288); do not edit"
 
 
@@ -45,7 +47,6 @@ def tables():
     t["LAYER"] = [[*cc.LAYER_MEAN[n], cc.layer_chroma(n), *cc.layer_light(n)] for n in range(cc.LAYER_COUNT)]
     t["WARP"] = [list(r) for r in cc.COVER_WARP]
     t["PATCH"] = [list(r) for r in cc.PATCH_ROWS]
-    t["FADE"] = [list(r) for r in cc.FADE_ROWS]
     t["CROP_ROW"] = [[r["spacing"], r["ridge"], r["layer"], *r["tint"], r["layer_harvested"], *r["tint_harvested"]] for r in cc.CROP_ROW_ROWS]
     t["EDGE"] = cc.edge_rows()
     return t
@@ -63,7 +64,7 @@ def float_consts():
 
 
 WIDTH = {"BASE": 10, "STATE": 6, "ACCENT": 7, "ROAD": 13, "ROAD_CONDITION": 4, "FLOOR": 5, "PEOPLE": 6, "ROCK": 5, "ROCK_TINT": 3, "LAYER": 6,
-         "WARP": 3, "PATCH": 3, "FADE": 3, "CROP_ROW": 10, "EDGE": 8}
+         "WARP": 3, "PATCH": 3, "CROP_ROW": 10, "EDGE": 8}
 HELD = ("ROAD", "LAYER")
 
 
@@ -102,7 +103,6 @@ COLUMNS = {
     "LAYER": "a layer of the ground array: its picture's mean r, g, b (sRGB, as stored), the share of that hue its cover colour keeps, the luminance band's low and high (times the palette grass's)",
     "WARP": "a sweep of the cells' wander: amplitude (units), wavelength (units), the lattice's turn (radians)",
     "PATCH": "a patch class (PATCHES): the own ground's inner and outer radius (room sizes, smoothstep between), its strength",
-    "FADE": "a step of the far fade: from, to (camera distance, units), the share of fade it adds (smoothstep between)",
     "CROP_ROW": "a crop kind from CROP_FIRST: row spacing (units, times LAND_DETAIL_SCALE), ridge share of a row (0 no stripes), ridge layer, its tint r, g, b, harvested ridge layer, its tint r, g, b",
     "EDGE": "an edge kind (EDGE_KINDS) across a soft side: band into the soft cell (room sizes), thin of the trees, of the undergrowth, ground kind A (-1 the across cell's region), kind B, A's share, accent kind (0 none), accent share",
 }
@@ -113,7 +113,7 @@ def names(tup):
 
 
 def consts():
-    return [("TEXELS_PER_CELL", cc.TEXELS_PER_CELL), ("FADE_STEPS", len(cc.FADE_ROWS)), ("REGION_TEXEL", cc.REGION_TEXEL), ("PATCH_MASK", cc.PATCH_MASK), ("LITTERED_SHIFT", cc.LITTERED_SHIFT), ("LITTERED_LAST_BIT", cc.LITTERED_LAST_BIT), ("KIND_MASK", cc.KIND_MASK), ("ROW_SHIFT", cc.ROW_SHIFT), ("ROW_STEPS", cc.ROW_STEPS), ("BASE_KIND_COUNT", len(cc.BASE_KINDS)), ("ACCENT_KIND_COUNT", len(cc.ACCENT_KINDS)), ("LAYER_COUNT", cc.LAYER_COUNT),
+    return [("TEXELS_PER_CELL", cc.TEXELS_PER_CELL), ("REGION_TEXEL", cc.REGION_TEXEL), ("PATCH_MASK", cc.PATCH_MASK), ("LITTERED_SHIFT", cc.LITTERED_SHIFT), ("LITTERED_LAST_BIT", cc.LITTERED_LAST_BIT), ("KIND_MASK", cc.KIND_MASK), ("ROW_SHIFT", cc.ROW_SHIFT), ("ROW_STEPS", cc.ROW_STEPS), ("BASE_KIND_COUNT", len(cc.BASE_KINDS)), ("ACCENT_KIND_COUNT", len(cc.ACCENT_KINDS)), ("LAYER_COUNT", cc.LAYER_COUNT),
             ("STATE_MASK", cc.STATE_MASK), ("BLOOM_BIT", cc.BLOOM_BIT), ("SHARP_EAST", cc.SHARP_EAST), ("CROP_FIRST", cc.crop_range()[0]), ("CROP_LAST", cc.crop_range()[1]), ("SHARP_SOUTH", cc.SHARP_SOUTH), ("VARIANT_SHIFT", cc.VARIANT_SHIFT), ("VARIANT_MASK", cc.VARIANT_MASK),
             ("VARIANT_CRACKED", cc.VARIANT_CRACKED), ("VARIANT_STUBBLE", cc.VARIANT_STUBBLE), ("VARIANT_WILD", cc.VARIANT_WILD),
             ("ACCENT_KIND_MASK", cc.ACCENT_KIND_MASK), ("ACCENT_SIZE_SHIFT", cc.ACCENT_SIZE_SHIFT), ("ACCENT_SIZE_MASK", cc.ACCENT_SIZE_MASK),
@@ -304,8 +304,23 @@ ivec2 cover_road(vec4 region) {
     return "".join(out)
 
 
+def gd_value(value):
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, tuple):
+        return "Vector%d(%s)" % (len(value), ", ".join(repr(float(v)) for v in value))
+    return repr(float(value))
+
+
+def table_source():
+    pins = ", ".join('"%s": %s' % (name, gd_value(value)) for name, value in lt.BAKE_SET.items())
+    return ("class_name LandTable\nextends RefCounted\n\n"
+            "const NEAR_FADE: float = %s\nconst FAR_FADE: float = %s\nconst BAKE_SET: Dictionary = {%s}\n"
+            % (gd_value(lt.NEAR_FADE), gd_value(lt.FAR_FADE), pins))
+
+
 def files():
-    return ((GD_PATH, godot_source()), (INC_PATH, shader_source()))
+    return ((GD_PATH, godot_source()), (INC_PATH, shader_source()), (TABLE_PATH, table_source()))
 
 
 def main():

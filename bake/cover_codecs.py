@@ -401,15 +401,6 @@ def patch_weight(patch, d):
     return strength * (1.0 - t * t * (3.0 - 2.0 * t))
 
 
-def far_fade(distance):
-    """How far a point at `distance` units from the camera has faded its patches and accent tints toward the region (0 none .. 0.5)."""
-    out = np.zeros_like(np.asarray(distance, np.float64))
-    for lo, hi, share in FADE_ROWS:
-        t = np.clip((np.asarray(distance, np.float64) - lo) / (hi - lo), 0.0, 1.0)
-        out = out + share * t * t * (3.0 - 2.0 * t)
-    return out
-
-
 def split_row(texel):
     """The row step (0..ROW_STEPS-1) of base texels (last axis 4)."""
     t = np.asarray(texel).astype(np.int64)
@@ -552,10 +543,6 @@ def split_edges(texel):
     return ((t[..., 0] >> EDGE_SHIFT) & 7) | (((t[..., 1] >> EDGE_SHIFT) & 1) << 3)
 
 
-# From the travel camera the patches and the accents' tints fade toward the region (a look, not the distance dial): by camera distance (units),
-# each row (from, to, share) adds `share` of fade over from..to: none up to 80, 30% at 200, half past 400 (round 5: later and weaker, the far
-# land kept its variety). Fields keep their plots.
-FADE_ROWS = ((80.0, 200.0, 0.3), (200.0, 400.0, 0.2))
 
 # Planted fields (the crop kinds, contiguous in BASE_KINDS) are drawn as plots: a straight border (no wander) with a much narrower cross-fade,
 # FIELD_EDGE_BAND either side of the field's edge (50/50 on it), the field inset from its room's boundary by FIELD_MARGIN of the room (a headland

@@ -39,7 +39,7 @@ class Bc3(unittest.TestCase):
 
 class FarLevelsFile(unittest.TestCase):
     def test_tiles_are_keyed_in_absolute_world_units(self):
-        shape = flf.level(2, 256, 3)
+        shape = flf.level(2, 256, 3, 4)
         self.assertEqual(flf.tile_of(shape, 0.0, 511.9), (0, 0))
         self.assertEqual(flf.tile_of(shape, -0.1, 512.0), (-1, 1))
         self.assertEqual(flf.tile_of(shape, -512.0, -512.1), (-1, -2))
@@ -58,7 +58,7 @@ class FarLevelsFile(unittest.TestCase):
 
     def test_every_part_stays_under_its_limit_and_the_split_keeps_every_tile(self):
         with tempfile.TemporaryDirectory() as folder:
-            limit = 800
+            limit = 1400
             spec = far_levels_sample.sample(folder, limit)["spec"]
             sizes = [os.path.getsize(os.path.join(folder, part["file"])) for part in spec["parts"]]
             self.assertTrue(all(size < limit for size in sizes), sizes)
@@ -70,11 +70,15 @@ class FarLevelsFile(unittest.TestCase):
             with self.assertRaises(ValueError):
                 far_levels_sample.sample(folder, 100)
 
+    def test_an_apron_that_breaks_the_blocks_is_refused(self):
+        with self.assertRaises(ValueError):
+            flf.level(2, 256, 3, 1)
+
     def test_the_default_limit_is_under_100_mb(self):
         self.assertLess(flf.PART_LIMIT, 100 * 1000 * 1000)
 
     def test_a_tile_of_the_wrong_shape_is_refused(self):
-        shape = flf.level(2, 8, 2)
+        shape = flf.level(2, 8, 2, 2)
         with self.assertRaises(ValueError):
             flf.blob_of(shape, [b"\0" * flf.pass_bytes(shape)])
 
