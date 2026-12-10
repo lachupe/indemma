@@ -245,7 +245,12 @@ static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Arr
 static func ground_surface_maps() -> Dictionary[String, Texture]:
 	if not BakeFolder.ground_surface_on() or RenderPath.method() == "gl_compatibility":
 		return {}
-	return LandBind.ground_maps()
+	var pictures: Dictionary[String, Texture] = {}
+	for parameter: String in LandTable.GROUND_MAPS:
+		var path: String = LandTable.GROUND_MAPS[parameter]
+		if ResourceLoader.exists(path):
+			pictures[parameter] = load(path) as Texture
+	return LandBind.ground_maps(pictures)
 
 
 func build_rings() -> void:

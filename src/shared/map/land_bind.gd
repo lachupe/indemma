@@ -102,13 +102,12 @@ static func paint(materials: Array[ShaderMaterial], texture: Texture2D) -> void:
 		each.set_shader_parameter("paint_ways_on", texture != null)
 
 
-static func ground_maps() -> Dictionary[String, Texture]:
+static func ground_maps(pictures: Dictionary[String, Texture]) -> Dictionary[String, Texture]:
 	var maps: Dictionary[String, Texture] = {}
 	for parameter: String in LandTable.GROUND_MAPS:
-		var path: String = LandTable.GROUND_MAPS[parameter]
-		var texture: Texture = LandTable.ground_picture(parameter)
+		var texture: Texture = pictures.get(parameter)
 		if texture == null:
-			push_warning("LandBind: %s is missing (the store's \"ground\" pack, tools/store.sh pull): the land keeps its old grass and wood" % path)
+			push_warning("LandBind: %s is missing (the store's \"ground\" pack, tools/store.sh pull): the land keeps its old grass and wood" % LandTable.GROUND_MAPS[parameter])
 			return {}
 		maps[parameter] = texture
 	return CoverCodecs.checked_ground(maps)

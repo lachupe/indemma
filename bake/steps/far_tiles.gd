@@ -90,7 +90,11 @@ func bind_inputs(jobs: String) -> String:
 	LandBind.sight(materials, false, Vector4i.ZERO)
 	LandBind.detail_box(materials, Vector4i.ZERO)
 	LandBind.paint(materials, null)
-	LandBind.ground(materials, LandBind.ground_maps())
+	var pictures: Dictionary[String, Texture] = {
+		"gs_albedo_map": load("res://assets/ground/ground_albedo_height.webp") as Texture,
+		"gs_normal_map": load("res://assets/ground/ground_normals.webp") as Texture,
+	}
+	LandBind.ground(materials, LandBind.ground_maps(pictures))
 	for material: ShaderMaterial in materials:
 		for name: String in LandTable.BAKE_SET:
 			material.set_shader_parameter(name, LandTable.BAKE_SET[name])

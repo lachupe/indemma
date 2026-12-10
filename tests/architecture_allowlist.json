@@ -601,7 +601,7 @@
 			"res://src/runtime/world/land_bake.gd": 1,
 			"res://src/runtime/world/map_window.gd": 1,
 			"res://src/runtime/world/side_dial.gd": 1,
-			"res://src/shared/map/land_bind.gd": 1,
+			"res://src/runtime/world/world_terrain.gd": 1,
 			"res://bake/layout/layout_pipeline.gd": 1
 		},
 		"thread_pause": {
@@ -959,7 +959,7 @@
 			"res://src/runtime/world/land_bake.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://src/runtime/world/map_window.gd": "_exit_tree(): KitLoad.settle(false) on the exit path, the reads under way finished and dropped.",
 			"res://src/runtime/world/side_dial.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
-			"res://src/shared/map/land_bind.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
+			"res://src/runtime/world/world_terrain.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload.",
 			"res://bake/layout/layout_pipeline.gd": "PERF.3 S5 (materials and the rest): a texture, material or data resource read in the frame; moves to KitLoad.into() or a preload."
 		},
 		"thread_pause": {
