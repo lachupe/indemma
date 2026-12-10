@@ -140,10 +140,14 @@ func step_whom(by: int) -> void:
 	whom.caret_column = whom.text.length()
 
 func _step_keys(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key == null or not key.pressed or not whom_row.visible or key.keycode not in [KEY_UP, KEY_DOWN]:
+	if not whom_row.visible:
 		return
-	step_whom(1 if key.keycode == KEY_DOWN else -1)
+	if event.is_action_pressed("ui_down", true):
+		step_whom(1)
+	elif event.is_action_pressed("ui_up", true):
+		step_whom(-1)
+	else:
+		return
 	accept_event()
 
 func pick_whom(person: String) -> void:
