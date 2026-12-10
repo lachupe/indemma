@@ -1,6 +1,6 @@
 # 0312 — The far levels ship from the bake as BC3 tiles in parts under 100 MB
 Status: accepted
-Date: 2026-12-10   Decided by: the user (the split, far discovery); the land shader session (the pixel format)
+Date: 2026-12-10   Decided by: the user (the split, Mobile, far discovery); the land shader session (the pixel format)
 Tags: bake, release, shaders, perf, store   Tickets: PERF.62
 
 ## The user's words
@@ -20,6 +20,15 @@ tints would newly show (1-2 texel lines and smudges past about 256 units), and t
 second shipped layer and one more input:
 
 > I think its ok, lets try the cheaper solution
+
+Asked how Mobile should draw the near land, given its 10-bit 3D target (convert in the copy, ship the levels only, or a
+fourth shipped level), the user first said (2026-12-10):
+
+> Let me first see, ship as it is, or show me screenshots right now
+
+and after the pictures of Mobile with Land detail off against medium (a steep face):
+
+> Looks good to me, i do not recognise the difference
 
 ## Context
 The game draws its three far levels (2, 8 and 32 units a texel; three passes each: colour, bump and water, cover) in
@@ -43,6 +52,12 @@ instead, so the placer reads them from the release and the full land shader stop
   live discovery as before.
 - The harness binds the producer through the one binder the game uses (`LandBind`, `src/shared/map/land_bind.gd`); the
   view state it fixes is `LandTable.FAR_SET` / `FAR_GLOBALS` (`bake/land_table.py` and its GDScript twin).
+- Mobile keeps LandBake for the near levels as it is; its marsh and mountain shares are read from the maps
+  (`LAND_SHARES_FROM_MAPS`) because its target cannot hold them in the alpha. The packed-bytes record stays P3 (no
+  visible effect found). Forward+ reads the shares from the levels; Land detail off and Compatibility draw the placer
+  from the shipped far levels alone; the full land shader is deleted.
+- The land's other inputs are baked too: `land_inputs.bin` (country, the regions' rock, owned cells, plate cuts, the
+  palette) and `room_rows.bin`, read by `LandInputsFile` and `RoomRowsFile`; the runtime builders are deleted.
 - The encoder is `bake/bc3.py`, integer arithmetic only, so a tile encodes to the same bytes on every machine.
 
 ## Why
