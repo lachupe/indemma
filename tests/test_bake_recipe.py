@@ -55,7 +55,7 @@ class ReleaseDryRun(unittest.TestCase):
         work, inputs = self.paths()
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), settle=inputs + "/settle_input.json", census=inputs + "/census_storyoff.json",
                               edges=inputs + "/edges.json.gz", readings=inputs + "/reading_facts.json",
-                              desolation=os.path.realpath(os.path.join(ROOT, "data", "world")), people=recipe.people_file(inputs),
+                              people=recipe.people_file(inputs),
                               front_stairs=recipe.front_stairs_file(inputs), rooms=recipe.rooms_file(inputs), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
@@ -65,11 +65,6 @@ class ReleaseDryRun(unittest.TestCase):
                              ways=inputs + "/ways.json.gz", edge_land=inputs + "/edges_land.json.gz")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
-
-    def test_both_stages_plan_on_one_desolation_record(self):
-        def named(words):
-            return os.path.realpath(words[words.index("--desolation-of") + 1])
-        self.assertEqual(named(self.steps[5]), named(self.steps[7]))
 
     def test_release_writes_only_its_folder(self):
         work, _inputs = self.paths()
@@ -87,8 +82,6 @@ class ReleaseDryRun(unittest.TestCase):
             for words in commands:
                 for at, word in enumerate(words):
                     value = word.split("=", 1)[1] if "=" in word else word
-                    if at and words[at - 1] == "--desolation-of":
-                        continue
                     path = os.path.realpath(os.path.join(ROOT, value)) if "/" in value else ""
                     self.assertFalse(path == world or path.startswith(world + os.sep), (number, words))
         writers = {"tools/world_bake.py": "--out", "tools/transform_facts.py": "--out=", "bake.transform_layout": "--world="}
@@ -117,8 +110,9 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.transform_rooms"])
         godot = by["bake facts"]
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % inputs, "--census=%s/census_storyoff.json" % inputs)))
-        self.assertEqual(self.steps[6], ["python3", "-m", "bake.transform_edge_land", "--map=" + MAP, "--land=" + work + "/land",
-                                         "--out=" + inputs + "/edges_land.json.gz"])
+        self.assertNotIn("bake.side_banks", [w for words in self.every[6] for w in words])
+        self.assertEqual(self.every[6][0], ["python3", "-m", "bake.transform_edge_land", "--map=" + MAP, "--land=" + work + "/land",
+                                            "--stage=land", "--out=" + inputs + "/edges_land.json.gz"])
         self.assertNotIn("env", godot)
         runs = [after(words, "env") for words in self.every[6] if "env" in words]
         self.assertEqual(runs, [recipe.ways(MAP, work + "/land", inputs + "/.ways.json.gz", inputs + "/shell_rooms.json", inputs + "/edges_land.json.gz",
@@ -144,13 +138,17 @@ class ReleaseDryRun(unittest.TestCase):
                 self.assertIsNotNone(manifest.module_file(entry), (tag, entry))
             for rel in code.godot + code.files:
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, rel)), (tag, rel))
+            for row in code.rows:
+                self.assertIn(row, manifest.STEP_CODE, (tag, row))
 
 
-STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8s", "8r", "8", "8o", "8x", "9", "10", "11", "12")
+STUB_TAGS = ("1", "1s", "2", "2p", "3l", "3", "3r", "4", "5", "6e", "6c", "6w", "6m", "7", "8s", "8r", "8", "8o", "8i", "8x", "8f", "9", "10", "11", "12")
 STUB_MODULES = {"6e": "bake.transform_edge_land", "6c": "bake.way_records", "8r": "bake.way_records", "8": "bake.transform_layout",
-                "8x": "bake.transform_layout", "8o": "bake.ground_owners", "9": "bake.s_7", "10": "bake.tools.verify", "11": "bake.place"}
+                "8x": "bake.transform_layout", "8o": "bake.ground_owners", "8i": "bake.land_inputs", "8f": "bake.far_levels", "9": "bake.s_7", "10": "bake.tools.verify", "11": "bake.place"}
 STUB = """import os, sys
 def step(name):
+    if "--machine" in sys.argv:
+        sys.exit(0)
     if name == "7" and "--manifest-only" in sys.argv:
         name = "9"
     with open(os.environ["STUB_TRACE"], "a") as handle:
@@ -166,7 +164,7 @@ def step(name):
                 handle.write("x")
         run = os.path.join(os.environ["MUME_BAKE_RUNS"], "r1")
         os.makedirs(run, exist_ok=True)
-        print("  snapshot land: %s (1s)" % run)
+        print("  snapshot run: %s" % run)
     sys.exit(1 if name == os.environ.get("STUB_FAIL") else 0)
 """
 STUB_RECIPE = """import sys
@@ -175,6 +173,7 @@ class Code(NamedTuple):
     python: tuple = ()
     godot: tuple = ()
     files: tuple = ()
+    rows: tuple = ()
 MODULES = %r
 RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),)) for tag in %r if tag not in ("6m", "12")}
 RELEASE_STEPS = {tag: RELEASE_STEPS.get(tag, Code(files=("tools/store.sh",) if tag == "12" else ())) for tag in %r}
@@ -210,6 +209,8 @@ class StubRelease(unittest.TestCase):
                 "bake/hand_layers.py", "bake/godot_bytes.py", "bake/godot_variant.py")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})
+        import manifest
+        files.update({rel: Path(ROOT, rel).read_text() for rel in manifest.shader_reach(manifest.FAR_PRODUCER)})
         files.update({
             "map.conf": "MUME_MAP=data/map\n",
             "data/map/map.txt": "",
@@ -273,6 +274,15 @@ class StubRelease(unittest.TestCase):
 class ReleaseScratchAndLogs(StubRelease):
     """A dead run's scratch folder goes before the run starts, and every step's log is kept under <storage>/bake-logs by the run's
     stamp, the newest five folders."""
+
+    def test_a_machine_that_draws_no_far_tiles_is_refused_before_any_step(self):
+        with open(os.path.join(self.project, "bake/far_levels.py"), "w") as handle:
+            handle.write("raise SystemExit('far levels: this machine draws no far tiles (machine.conf FAR_TILES=on)')\n")
+        done = self.release()
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertEqual(len(done.stderr.strip().splitlines()), 1, done.stderr)
+        self.assertIn("FAR_TILES", done.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.storage, "bake-logs")))
 
     def test_a_dead_runs_scratch_is_removed_and_none_is_left(self):
         dead = os.path.join(self.scratch, "release-bake.dead01")
@@ -338,7 +348,7 @@ class ReleaseResume(StubRelease):
         folder, record = self.fail_at_8o()
         done = self.release("--resume=" + folder)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.traced(), ["8o", "8x", "9", "10", "11", "12"])
+        self.assertEqual(self.traced(), ["8o", "8i", "8x", "8f", "9", "10", "11", "12"])
         self.assertFalse(os.path.exists(folder))
 
     def test_resume_from_an_earlier_step(self):
@@ -361,7 +371,7 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.kept(), [folder])
         failed = self.failed(folder)
         self.assertEqual(failed["tag"], "10")
-        self.assertEqual(failed["done"][-3:], ["8o", "8x", "9"])
+        self.assertEqual(failed["done"][-3:], ["8x", "8f", "9"])
         self.assertNotIn("11", self.traced())
 
     def test_a_changed_early_file_refuses_naming_its_step(self):

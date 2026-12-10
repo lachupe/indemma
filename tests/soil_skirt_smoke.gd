@@ -50,7 +50,7 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map), "The overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
-	LayoutLand.set_land(map.layout, func(x: int, y: int) -> float: return land(x, y))
+	BakedFixture.land(map.layout, func(x: int, y: int) -> float: return land(x, y))
 
 	var window := MapWindow.new()
 	window.radius = 2

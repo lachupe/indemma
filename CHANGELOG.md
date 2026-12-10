@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-10 — The far land ships with the game (baked far levels); the land shader fits 16 textures on every renderer.
+
+## 2026-12-10 — The HUD's action buttons, fight line and log redraw only when what they show changes, which takes several milliseconds off every frame.
+
 ## 2026-12-10 — The game's link to MUME now reads and answers MUME on its own thread, so a slow or frozen frame no longer stalls the network or typed commands, and new output reaches the Log first thing in the next frame.
 
 ## 2026-12-10 — Rooms near you are built in small pieces spread over frames, your own room first, so walking stays smooth while the world fills in; the distant map stands in for a room until its walls are up.
@@ -292,7 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-07 — FIX.987 facts and two P3 tickets filed.
 
 ## 2026-12-07 — docs: FIX.987 filed, the cause of float_smoke's red (ladder tops planned before the fine ground's last write)
-
-## 2026-12-07 — A pooled map list starts the tests the verifier named first before the rest, as unpooled runs do.
-
-## 2026-12-07 — tools: a ticket capture of many views runs as several Godot runs that each fit the 900 s light-job limit, instead of one run cut at 900 s

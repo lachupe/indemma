@@ -349,7 +349,7 @@ func streets_drawn(map: MapCatalogue, overlay: MapOverlay, paving: String, wante
 			and str(patch.get("road_style", "")) == str(row[2]),
 			"Room %s resolves to a street of '%s', ground %s, roads %s: %s %s %s" % [id, row[0], row[1], row[2], patch.get("street_floor", ""),
 				patch.get("ground_color", ""), patch.get("road_style", "")])
-		var tile: Array = map.layout.ground.tile_ground(id)
+		var tile: Array = map.layout.room_rows.tile_ground(id)
 		var colour: String = str(row[1]) if not str(row[1]).is_empty() else (paving if id != "45" else str(GroundKinds.COLOURS["FIELD"]))
 		check((tile[0] as Color).is_equal_approx(Color(colour)), "and its tile on the distant map is that colour: %s, %s" % [tile[0], Color(colour)])
 		var view := MapRoomView.new()

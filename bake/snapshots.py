@@ -32,7 +32,6 @@ import time
 import numpy as np
 
 from bake import paths as store_paths
-from bake.common import env
 
 # the stages world_bake.py runs, in order (STAGES); --from-stage takes any but the first
 ORDER = ("read", "fit", "solve", "land", "fine_field", "write", "planes")
@@ -40,12 +39,8 @@ SKIP_FIELDS = ("args", "fine")      # the new run's own flags; the fine grid goe
 ACTIVE = None                       # the run of this process (probe() writes into it)
 
 
-def runs_root():
-    return env("MUME_BAKE_RUNS") or os.path.join(store_paths.storage(), "bake-runs")
-
-
 def runs(root=None):
-    root = root or runs_root()
+    root = root or store_paths.bake_runs()
     if not os.path.isdir(root):
         return []
     found = [os.path.join(root, name) for name in os.listdir(root) if os.path.exists(os.path.join(root, name, "run.json"))]
@@ -173,7 +168,7 @@ class Run:
 
     @classmethod
     def new(cls, argv, label=None, parent=None, upto=None, inputs=None):
-        root = runs_root()
+        root = store_paths.bake_runs()
         os.makedirs(root, exist_ok=True)
         when = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
         name = "%s-%s" % (when, label or "bake")

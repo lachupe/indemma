@@ -14,13 +14,13 @@ Tiers of command():
 
 From a shell, one argument per line (read with `mapfile -t`), and the input steps one shell-quoted command per line:
   python3 bake/recipe.py command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
-                               [--ledges L] [--desolation DIR] [--label NAME] [--snapshot-run RUN] [--from-stage S]
+                               [--ledges L] [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
   python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]      (TAG<tab>TITLE<tab>COMMAND; the people step writes DIR/people.json: people_file(); both steps on the piece store, ADR 0256)
 
 RELEASE_STEPS is the release's steps by their log tag (step<TAG>.log), in the order release.sh runs them, each with the code its command
-runs: Python entry modules (their import graph, bake/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files())
-and other files by their bytes. bake/release_resume.py sums them for a failed bake's resume.
+runs: Python entry modules (their import graph, bake/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
+other files by their bytes, and rows of manifest.STEP_CODE (their Python entries and Godot files). bake/release_resume.py sums them for a failed bake's resume.
   python3 bake/recipe.py ledges --map MAP --land DIR --out FILE --edges EDGES
 """
 import argparse
@@ -39,6 +39,7 @@ class Code(NamedTuple):
     python: tuple = ()
     godot: tuple = ()
     files: tuple = ()
+    rows: tuple = ()
 
 
 GODOT_RUN = "run.sh"
@@ -63,7 +64,9 @@ RELEASE_STEPS = {
     "8r": Code(python=("bake.way_records",)),
     "8": Code(python=("bake.transform_layout",), godot=FOUND, files=(GODOT_RUN,)),
     "8o": Code(python=("bake.ground_owners",)),
+    "8i": Code(rows=("land_inputs",)),
     "8x": Code(python=("bake.transform_layout",)),
+    "8f": Code(rows=("far_levels", "far_packed"), files=(GODOT_RUN,)),
     "9": Code(python=("world_bake",)),
     "10": Code(python=("bake.tools.verify",)),
     "11": Code(python=("bake.place",)),
@@ -73,10 +76,9 @@ RELEASE_STEPS = {
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, ledges=None,
             label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
-            ways=None, desolation=None, people=None, front_stairs=None, edge_land=None, rooms=None):
+            ways=None, people=None, front_stairs=None, edge_land=None, rooms=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
-    does not take are ignored (`workers` and `dump` are the baseline's). `desolation` (both release tiers): the
-    folder whose desolation record both stages read (--desolation-of)."""
+    does not take are ignored (`workers` and `dump` are the baseline's)."""
     if tier not in TIERS:
         raise ValueError("no tier %s: %s" % (tier, ", ".join(TIERS)))
     release = tier.startswith("release")
@@ -98,7 +100,6 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     if readings:
         argv += ["--readings", readings]
     argv += ["--tile-pieces", "land" if tier == "release-land" else "world"]
-    argv += ["--desolation-of", desolation] if desolation else []
     if tier == "release-land":
         return argv + ["--lean-land", "--snapshots", "--snapshot-label", label or "release-land", "--out", out]
     argv += ["--ledges", ledges]
@@ -170,7 +171,7 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "ways", "desolation", "people", "front-stairs", "edge-land", "rooms"):
+                 "from-stage", "ways", "people", "front-stairs", "edge-land", "rooms"):
         one.add_argument("--" + name)
     two = sub.add_parser("inputs")
     for name in ("map", "work", "facts-out"):
@@ -188,7 +189,7 @@ def main(argv=None):
     if a.what == "command":
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings,
                         ledges=a.ledges, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
-                        from_stage=a.from_stage, ways=a.ways, desolation=a.desolation, front_stairs=a.front_stairs,
+                        from_stage=a.from_stage, ways=a.ways, front_stairs=a.front_stairs,
                         people=a.people, edge_land=a.edge_land, rooms=a.rooms)
         print("\n".join(lines))
     elif a.what == "inputs":

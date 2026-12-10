@@ -247,35 +247,25 @@ def land_files(out_dir):
     return [os.path.join(out_dir, landform_field.GROUPS), os.path.join(out_dir, landform_field.ROOMS)]
 
 
-def record_file(out_dir, record_dir=None):
-    """The file of the desolation record a plan reads (bake/desolation.py load_states(): `record_dir`'s cover.json, default `out_dir`'s), part of
-    a key by its role and bytes: an entry made on a record that reads otherwise never hits, nor one made without the file once it is there."""
-    return os.path.join(record_dir or out_dir, "cover.json")
+def roots(map_path, edges_path, overlays_dir, out_dir):
+    """The roles of a plan's handed files and folders (kept()'s `roots`)."""
+    return {"map": map_path, "edges": edges_path, "overlays": overlays_dir, "out": out_dir}
 
 
-def roots(map_path, edges_path, overlays_dir, out_dir, record_dir=None):
-    """The roles of a plan's handed files and folders (kept()'s `roots`). The desolation record's folder is its own role only when it is
-    not the output folder (stage 1 names stage 2's folder, bake/release.sh); where it is, the record goes as `out/cover.json`."""
-    out = {"map": map_path, "edges": edges_path, "overlays": overlays_dir, "out": out_dir}
-    if record_dir and os.path.realpath(record_dir) != os.path.realpath(out_dir):
-        out["record"] = record_dir
-    return out
-
-
-def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=(), record_dir=None):
+def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
     """side_compose.extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
-    from bake import side_compose
-    return kept("side_compose", ("bake.side_compose", "bake.landform_field", "bake.lexicon"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
-                [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir) + [record_file(out_dir, record_dir)], [os.path.join(out_dir, "sides.json")],
-                lambda: side_compose.extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off, record_dir),
-                roots(map_path, edges_path, overlays_dir, out_dir, record_dir))
+    from bake import desolation, side_compose
+    return kept("side_compose", ("bake.side_compose", "bake.landform_field", "bake.lexicon", "bake.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
+                [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir) + desolation.input_files(map_path), [os.path.join(out_dir, "sides.json")],
+                lambda: side_compose.extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off),
+                roots(map_path, edges_path, overlays_dir, out_dir))
 
 
-def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir, record_dir=None):
+def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
     """coarse_bodies.extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned. Stage 2 plans on stage 1's floors: read back."""
-    from bake import coarse_bodies
-    return kept("coarse_bodies", ("bake.coarse_bodies", "bake.spaces", "bake.landform_field"), [floors], [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir) + [record_file(out_dir, record_dir)],
+    from bake import coarse_bodies, desolation
+    return kept("coarse_bodies", ("bake.coarse_bodies", "bake.spaces", "bake.landform_field", "bake.desolation"), [floors], [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir) + desolation.input_files(map_path),
                 [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
-                lambda: coarse_bodies.extras(map_path, edges_path, floors, overlays_dir, out_dir, record_dir),
-                roots(map_path, edges_path, overlays_dir, out_dir, record_dir))
+                lambda: coarse_bodies.extras(map_path, edges_path, floors, overlays_dir, out_dir),
+                roots(map_path, edges_path, overlays_dir, out_dir))

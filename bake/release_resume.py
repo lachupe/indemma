@@ -56,12 +56,16 @@ def _file_sha(path):
 
 
 def code_sums():
-    """{tag: {file: sha256}} of every step of recipe.RELEASE_STEPS: its Python entries' import graph, its Godot scripts' reach, its files."""
+    """{tag: {file: sha256}} of every step of recipe.RELEASE_STEPS: its Python entries' import graph, its Godot scripts' reach (with those of
+    its manifest.STEP_CODE rows), its files."""
     out = {}
     for tag, code in recipe.RELEASE_STEPS.items():
-        sums = manifest.python_file_sums(*code.python, stop=manifest.STOP) if code.python else {}
-        if code.godot:
-            sums.update(manifest.godot_file_sums(code.godot))
+        rows = [manifest.step_row(name) for name in code.rows]
+        python = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
+        godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
+        sums = manifest.python_file_sums(*python, stop=manifest.STOP) if python else {}
+        if godot:
+            sums.update(manifest.godot_file_sums(godot))
         for rel in code.files:
             sums[rel] = _file_sha(os.path.join(manifest.PROJECT, rel))
         out[tag] = sums
@@ -118,19 +122,10 @@ def _words(text):
 
 
 def keep(work, tag, title, done, map_path, label, left_out, argv, record=None):
-    """Keep the failed run `work` for its resume and write its failed.json; the kept folder."""
-    if _kept(work):
-        dest = os.path.realpath(work)
-        began_in = _record(dest).get("began_in", dest)
-    else:
-        name = "%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), label)
-        dest = bake_failed(name)
-        count = 1
-        while os.path.exists(dest):
-            count += 1
-            dest = bake_failed("%s-%d" % (name, count))
-        began_in = os.path.realpath(work)
-        shutil.move(work, dest)
+    """Keep the failed run `work` for its resume and write its failed.json; the kept folder. Everything failed.json holds is worked out
+    before the folder moves."""
+    kept = _kept(work)
+    began_in = _record(work).get("began_in", os.path.realpath(work)) if kept else os.path.realpath(work)
     try:
         code, code_error = code_sums(), ""
     except (SyntaxError, ValueError, OSError) as error:
@@ -138,6 +133,16 @@ def keep(work, tag, title, done, map_path, label, left_out, argv, record=None):
     failed = {"tag": tag, "title": title, "when": time.strftime("%Y-%m-%dT%H:%M:%S"), "commit": _commit(), "argv": argv,
               "done": done, "left_out": left_out, "map": os.path.realpath(map_path), "began_in": began_in,
               "code": code, "code_error": code_error, "inputs": input_sums(map_path)}
+    if kept:
+        dest = os.path.realpath(work)
+    else:
+        name = "%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), label)
+        dest = bake_failed(name)
+        count = 1
+        while os.path.exists(dest):
+            count += 1
+            dest = bake_failed("%s-%d" % (name, count))
+        shutil.move(work, dest)
     paths.write_json(os.path.join(dest, FAILED), failed, sort_keys=True)
     if record:
         with open(record, "w") as handle:

@@ -545,19 +545,36 @@ def seat_ground(world_dir, seated_path, say=print):
     folder's records; every other end and the sides rows stay as the stages left them. A way over the ground on one land and not the
     other is a ValueError naming it. The number of ends replaced."""
     path = path_in(world_dir)
-    doc, seated = read(path), read(seated_path)["ends"]
+    doc, seated_doc = read(path), read(seated_path)
+    seated = seated_doc["ends"]
     old = {(k, d) for k, d, e in ends(doc) if e.get("ground")}
     new = {(k, d) for k, room in seated.items() for d, e in room.items() if e.get("ground")}
     if old != new:
         raise ValueError("way records: over the ground on one land only: %s" % sorted(old ^ new)[:20])
     for k, d in sorted(new):
         doc["ends"][k][d] = seated[k][d]
+    put_heights(doc, seated_doc.get("heights") or {})
     write(path, doc)
     from bake import godot_variant
     godot_variant.write_twin(path)
     kinds = collections.Counter(seated[k][d].get("way", "") for k, d in new)
     say("way records: %d ends over the ground seated on the final land (%s)" % (len(new), ", ".join("%s %d" % kv for kv in sorted(kinds.items()))))
     return len(new)
+
+
+HEIGHT_FIELDS = ("floor_rise", "reach", "foot_by", "reach_by")
+
+
+def put_heights(doc, heights):
+    """Every drawn end's height between its two floors as bake/ways/way_heights.gd gave it on the final land: its fields replaced."""
+    for k, room in heights.items():
+        for d, row in room.items():
+            end = doc["ends"].get(k, {}).get(d)
+            if end is None:
+                raise ValueError("way records: a height for %s %s, which has no end" % (k, d))
+            for field in HEIGHT_FIELDS:
+                end.pop(field, None)
+            end.update(row)
 
 
 FRONT_STAIRS = "front_stairs.json"

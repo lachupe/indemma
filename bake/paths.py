@@ -89,7 +89,7 @@ def machine_settings():
     (AGT.7), shell tools source it, this reads its output. Asked once per environment seen; {} where bash cannot run it."""
     names = ('MUME_MACHINE_CONF', 'TMPDIR', 'GODOT_SLOTS', 'GATE_JOBS', 'STAGGER', 'PYTHON_JOBS', 'NICE', 'SCRATCH',
              'BAKE_WORKERS', 'BAKE_JOBS', 'DEV_MODE', 'GODOT_BIN',
-             'SCREEN', 'CAPTURES', 'ROLE', 'TEST_HOST')
+             'SCREEN', 'CAPTURES', 'FAR_TILES', 'ROLE', 'TEST_HOST')
     key = tuple(os.environ.get(name) for name in names)
     if key not in _machine_cache:
         try:
@@ -196,6 +196,13 @@ def keep():
 
 
 STORE_ENV = 'MUME_BAKE_STORE'
+RUNS_ENV = 'MUME_BAKE_RUNS'
+
+
+def bake_runs():
+    """Where a world bake's snapshots of its stages go, one folder per run (bake/snapshots.py): MUME_BAKE_RUNS, else
+    <storage>/bake-runs. A run's own record, never an input of what it makes."""
+    return os.environ.get(RUNS_ENV) or os.path.join(storage(), 'bake-runs')
 
 
 def bake_store(project=None):

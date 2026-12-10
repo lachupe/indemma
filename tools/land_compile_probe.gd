@@ -1,15 +1,4 @@
 extends SceneTree
-## How long the land shader's variants take to compile (FIX.572): each variant on a hidden piece, one at a time, the
-## way the start's warm-up and LandBake.warm_step() make them: Godot compiles a material's pipelines on the worker
-## threads once a piece of it exists, drawn or not. Timed until the worker threads stand still (WorkerClock), or
-## CAP_S. Not drawn: with no real inputs the land's shader hangs the GPU (2026-11-20). Needs a real window (the
-## headless renderer compiles nothing); with an empty user dir and no Mesa cache for a cold measure:
-##
-##   XDG_DATA_HOME=<empty dir> MESA_SHADER_CACHE_DISABLE=true tools/godot_slot.sh <godot> --path . \
-##     --rendering-method mobile --resolution 640x480 --script tools/land_compile_probe.gd -- [VARIANT...]
-##
-## VARIANT: LAND_BAKE, LAND_SAMPLED or PLAIN (the shader as it is); all three when none is named. A line per variant:
-## the seconds until the workers stood still, the worker CPU seconds spent, the pipelines compiled.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
@@ -35,7 +24,7 @@ var _said_ms: int = 0
 func _initialize() -> void:
 	_wanted.assign(HeadlessWorld.positional())
 	if _wanted.is_empty():
-		_wanted = ["LAND_BAKE", "LAND_SAMPLED", "PLAIN"]
+		_wanted = ["LAND_BAKE", "LAND_SAMPLED"]
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	print("land_compile_probe: %s, %s; worker clocks readable: %s" % [RenderingServer.get_video_adapter_name(),
@@ -62,7 +51,7 @@ func _next() -> void:
 		return
 	var parts: PackedStringArray = _wanted[_index].split(":")
 	var define: String = parts[0]
-	var code: String = LandBakeScript.SHADER.code if define in ["PLAIN", "TRIVIAL"] else LandBakeScript.variant(define).code
+	var code: String = "" if define == "TRIVIAL" else LandBakeScript.variant(define).code
 	var extra: PackedStringArray = parts[1].split(",") if parts.size() > 1 else PackedStringArray()
 	for each: String in extra:
 		code = code.replace("shader_type spatial;", "shader_type spatial;\n#define %s" % each)

@@ -61,7 +61,7 @@ static func land_cells_round(layout: MapLayout, id: String) -> int:
 		for dx: int in [-1, 0, 1]:
 			var there: Vector3i = cell + Vector3i(dx, dy, 0)
 			if (dx != 0 or dy != 0) and layout.rooms_at(MapLayout.WORLD, there).is_empty() \
-					and not layout.covered(MapLayout.WORLD, there) and layout.ground.at_cell(there) > 0.5:
+					and not layout.covered(MapLayout.WORLD, there) and LandRead.cell_land(layout, there):
 				bits |= 1 << ((dy + 1) * 3 + (dx + 1))
 	return bits
 
@@ -75,7 +75,7 @@ static func land_sides_round(layout: MapLayout, id: String) -> int:
 	for side: int in range(4):
 		for there: Vector3i in RectIndex.rect_cells(RectIndex.side_strip(rect, side), storey):
 			if layout.rooms_at(MapLayout.WORLD, there).is_empty() and not layout.covered(MapLayout.WORLD, there) \
-					and layout.ground.at_cell(there) > 0.5:
+					and LandRead.cell_land(layout, there):
 				bits |= ReliefMaths.side_bit(side)
 				break
 	return bits

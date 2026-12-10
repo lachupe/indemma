@@ -141,6 +141,8 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `BLENDER_BIN` | the Blender executable (the `tools/blender` scripts, skill indemma-blender) (`~/opt/blender/blender`) |
 | `SCREEN` | `ask`\|`ok`: may an agent open a window, browser or viewer on the user's screen (`ask`: ask first and wait) |
 | `CAPTURES` | `ask`\|`ok`: may an agent take off-screen pictures (xvfb, a GPU run) unasked (`ask`: only when requested) |
+| `DISK_FLOOR_GB` | free GB a landing keeps: below it `land.sh` and `land_package.sh` make no new worktree and start no bake, and say so (40; 0 turns it off) |
+| `FAR_TILES` | `on`\|`off`: may the bake's far step (`bake/far_levels.py`) draw far tiles here, on a capture-class GPU (`off`); `bake/release.sh --run` refuses at its start where it is `off` |
 | `ROLE` | `integrator`\|`worker`: whether sessions on this machine land and push main (`worker`; no landing script reads it yet, FEAT.449) |
 | `TEST_HOST` | the test machine's ssh name when it is not this one (empty: here); `tools/channel.sh` reads it |
 
