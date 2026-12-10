@@ -32,7 +32,8 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import abrupt_face, closed_sides, footprint_levels, house_solve, landform_field, marsh as marsh_rule, side_record, surface_bake as sb, surface_plates  # noqa: E402
+from bake import abrupt_face, footprint_levels, house_solve, landform_field, marsh as marsh_rule, surface_bake as sb, surface_plates
+from bake.side_plan import closed_sides, side_record  # noqa: E402
 from bake.shared.world_io import WorldFolder, as_folder  # noqa: E402
 from bake.shared.common import env, is_deck  # noqa: E402
 
@@ -353,7 +354,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.rock_edges.update(pf.load_rock_edges(hand_layer_files.path_of("land")))
     # the walls and drops the rooms' words state on a side (tools/side_facts.py): PF_SIDE_FACTS=off leaves them out
     if env("PF_SIDE_FACTS", "on") != "off":
-        from bake import side_facts
+        from bake.side_plan import side_facts
         facts, counts = side_facts.facts_for_map(map_path, statements=statements)
         pc.side_facts.update(facts)
         say("planes and faces: side facts on %d sides of %d rooms" % (counts["sides with a fact"], counts["rooms with a fact"]))
@@ -393,7 +394,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # the rock barrier masses (FEAT.91 package 10): a closed rock side of the hills or the mountains with no room across, the weakest
     # fact, after the words and the catalogue's walls; PF_TERRAIN_MASS=off leaves them out
     if env("PF_SIDE_FACTS", "on") != "off" and env("PF_TERRAIN_MASS", "on") != "off":
-        from bake import side_facts
+        from bake.side_plan import side_facts
         masses, mass_counts = side_facts.terrain_facts(map_path, pc.side_facts, os.path.join(world, side_kinds.TABLE_NAME))
         side_facts.merge_terrain(pc.side_facts, masses)
         say("planes and faces: rock barrier masses on %d sides (%s)" % (mass_counts["terrain mass sides"], ", ".join(

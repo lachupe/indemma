@@ -27,7 +27,7 @@ import collections
 import json
 import os
 import re
-from bake import side_hand
+from bake.side_plan import side_hand
 from bake.inputs import hand_layers
 from bake.shared import hand_layer_files
 from bake.shared import words  # noqa: E402  (the hand's layers, BAKE.8)
@@ -155,7 +155,7 @@ def way_of(sentence, quote, kind_way, rise_row):
 def side_kinds_of(room, mm=None):
     """{compass letter: bake/falls.py walk_kind()} of a room's exits: "walk", "climb" or "death" (into a deathtrap, MMapper's flag in
     `mm`: never a walk, the fall's lip owns that side, a canyon body's, bake/canyon_planes.py)."""
-    from bake.falls import walk_kind
+    from bake.shared.exit_rule import walk_kind
     out = {}
     exs, xf = room.get("exs") or {}, room.get("xf") or {}
     if isinstance(exs, str):
@@ -185,7 +185,6 @@ def death_facts(room, mm):
     that direction - this is enough!"): the land beyond the side falls away sheer, as deep as the deathtrap's words' class
     (bake/falls.py drop_kind(): a crevice, a cliff, else a drop; the lexicon's fall_depths). The strongest fact of its side (source
     "death": the exit says it, no word overrides it). The deathtrap itself is no body and draws nothing (tools/land_trench.py)."""
-    from bake import falls as falls_
     from bake.shared import lexicon
     out = {}
     exs = room.get("exs") or {}
@@ -196,7 +195,7 @@ def death_facts(room, mm):
         if not traps:
             continue
         text = " ".join("%s. %s" % (t.get("name") or "", t.get("desc") or "") for t in traps)
-        kind = falls_.drop_kind(text)
+        kind = lexicon.drop_kind(text)
         out[letter] = {"way": "down", "height": float(lexicon.FALL_DEPTH[kind]), "angle": DEATH_ANGLE, "kind": "drop", "source": "death",
                        "basis": "exit", "quote": str(traps[0].get("name") or "")[:120], "sentence": (sentences(text) or [""])[0].strip()[:200],
                        "height_why": "a step into a deathtrap, its words a %s" % kind}
@@ -349,7 +348,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             continue
         offer(i, letter, fact)
         counts["hand set_in"] += 1
-    # FIX.798 call C: a hand face line (sides_hand.json beside `hand_path`, bake/side_hand.py face_lines()) is a hand cliff of its way and
+    # FIX.798 call C: a hand face line (sides_hand.json beside `hand_path`, bake/side_plan/side_hand.py face_lines()) is a hand cliff of its way and
     # height: the planes' strips and tools/word_cliffs.py make the land beyond real, a room across or none (no room across: the only place)
     lines, refused = side_hand.face_lines(os.path.dirname(hand_path))
     counts["hand face line refused (no way or height)"] += len(refused)

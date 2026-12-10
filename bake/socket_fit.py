@@ -587,7 +587,7 @@ def hold_beds(rows, fine, west, north, per, wet=None, water=None):
     word before R6. A gem with a room on or atop it keeps its land as the passes left it (its bed is its rooms' plates: the Crown of
     Weathertop). A `set_in` gem's land is raised first (set_in_land(); `wet`: the water, which it leaves), so the bed has the last word over it.
     A gem's `ditch` (ditch_part()) is held its depth under the level. `water` (bool over `fine`): points that are never the bed's, the
-    open-water sides' strips as the verify reads them (bake/open_sides.py checked_mask()): a river leaving a room through such a side runs
+    open-water sides' strips as the verify reads them (bake/side_plan/open_sides.py checked_mask()): a river leaving a room through such a side runs
     on under a bed beside it (s1129o: gem.rivendell-house's bed at 14.0 set a corner of the Rapids 6969's east side 4.2 over its water).
     Returns {gem id: points set}."""
     set_in_land(rows, fine, west, north, per, wet)

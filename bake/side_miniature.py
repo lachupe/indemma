@@ -11,7 +11,7 @@ The rules, one function each, read by the side pass (bake/side_compose.py compos
                rectangle (bake/side_small.py), never as a land body's mass on the cell's line (unbodied() drops a LINE_BODIES mark of such
                an edge): the band of rock spikes across Fornost (3952 north, MAPEDIT.615; 3973, FIX.370) was the ridge and escarpment
                bodies' sides of its rooms, laid at full size on the cell lines through its footprint. Its words, closure and a hand's line
-               (bake/side_hand.py hand_of(): side_compose reads them for every room it composes, the frames' storeys too, side_frames.py)
+               (bake/side_plan/side_hand.py hand_of(): side_compose reads them for every room it composes, the frames' storeys too, side_frames.py)
                decide it as any room's.
   held_keys()  a land side (no face a miniature's room, laid at the land's scale) whose line touches an IN-PLACE miniature's footprint at all
                (touches(): a point of it on a footprint cell, or the line running along the outline) lays nothing (held `miniature`; a frame's

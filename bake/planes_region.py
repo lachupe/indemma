@@ -20,6 +20,7 @@ from bake import planes_faces as pf
 from bake import abrupt_face, canyon_planes, crest_planes, doorways, face_line, side_angle
 from bake.inputs import core_claims
 from bake import shape_checks as sc
+from bake.shared import land_samples
 from bake import surface_plates, surface_window
 from bake.inputs import rect_points
 from bake.shared import noise, surface_math, surface_recipe
@@ -594,7 +595,7 @@ def stand_areas_step(ctx):
             # FEAT.118: a miniature's land room is its whole rect on the fine grid (3 x 3 points at 0.375): the core is the room's block, no band
             # inset, so two rooms' sides on the shared line meet with no free point between them: a closed side between levels is a face
             # exactly on the line (a drop over one point), not a ramp across the inset
-            b0_, b1_, b2_, b3_ = sc.block_of(e)
+            b0_, b1_, b2_, b3_ = land_samples.block_of(e)
             core_box[i] = (b0_, b1_, b2_, b3_)
             p_ = plates[i]
             if p_["kind"] == "blob":
@@ -607,7 +608,7 @@ def stand_areas_step(ctx):
         if prim_rooms.get(i) in ("boulder", "rock", "stone", "crag", "pillar"):
             pp_ = plates[i]
             mi, mj = int(round(pp_["ci"])), int(round(pp_["cj"]))
-            b0_, b1_, b2_, b3_ = sc.block_of(e)
+            b0_, b1_, b2_, b3_ = land_samples.block_of(e)
             # its top within the room's own block (heights.json's insets stay whole)
             core_box[i] = (max(mi - pf.ROCK_TOP, b0_), min(mi + pf.ROCK_TOP + 1, b1_), max(mj - pf.ROCK_TOP, b2_), min(mj + pf.ROCK_TOP + 1, b3_))
             continue
@@ -691,7 +692,7 @@ def stand_areas_step(ctx):
         if (reach <= 0.0 or klass.get(i) not in ("natural", "cultivated") or "down" not in (p.get("stair") or ()) or not e
                 or ctx.rooms[i].get("land_room") or prim_rooms.get(i) in ("boulder", "rock", "stone", "crag", "pillar") or i in ctx.pc.front_stairs):
             continue
-        grown = core_holding_opening((c0, c1, c2, c3), reach, level_of(p), sc.block_of(e), frozenset(face_sides.get(i, set())),
+        grown = core_holding_opening((c0, c1, c2, c3), reach, level_of(p), land_samples.block_of(e), frozenset(face_sides.get(i, set())),
                                      [b for o, b in core_box.items() if o != i])
         if grown == (c0, c1, c2, c3):
             continue
@@ -703,7 +704,7 @@ def stand_areas_step(ctx):
     def place(i, before, stairs, others):
         p = plates[i]
         e = inputs["info"].get(i)
-        return core_holding_stairs(before, p["ci"], p["cj"], stairs, margin, level_of(p), sc.block_of(e) if e else None,
+        return core_holding_stairs(before, p["ci"], p["cj"], stairs, margin, level_of(p), land_samples.block_of(e) if e else None,
                                    frozenset(face_sides.get(i, set())), others)
 
     stairs_of = {i: ctx.pc.front_stairs.get(i) for i in core_box if klass.get(i) != "water"}

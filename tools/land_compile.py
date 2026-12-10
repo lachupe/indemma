@@ -40,7 +40,7 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
     """The work document for `rooms` ({id: Room}). `bridges`: the rooms drawn as a bridge or a deck (the settle's `bridges` and
     `decks`, the client's MapLayout.is_bridge()): a deck spans a canyon, never sinks in it (land_trench). `surface`: the settle's
     surface_ids (None without a settle): only a room on the land is a canyon's bed. A fall in no canyon is no body (FIX.493:
-    the room stepping into it owns the drop, bake/side_facts.py death_facts()). `not_canyon`: the hand's rooms that are never a canyon
+    the room stepping into it owns the drop, bake/side_plan/side_facts.py death_facts()). `not_canyon`: the hand's rooms that are never a canyon
     member (land_hand.json, bake/inputs/hand_readers.py read_land_extras()). `not_crest`: the hand's rooms that are never a crest room (the same file).
     `layout`: the drawn layout (land_world.read_drawn(): where the client draws the rooms); every reading that asks where a room stands
     or who stands beside it reads it, never MMapper's cells (route A, 2026-11-29). None: the rooms' own cells (a test's rooms)."""
@@ -92,7 +92,7 @@ def compile_into(map_path, out, settle_path=None, spaces=None, found=None, allow
     --found, bake/inputs/spaces.py client_spaces())."""
     from bake import landform_field
     from bake.inputs.hand_readers import read_land_extras
-    from bake.open_sides import hand_open_sides
+    from bake.side_plan.open_sides import hand_open_sides
     rooms = land_world.load(map_path)
     layout = land_world.read_drawn(map_path, spaces, found, allow_stale)
     doc = compile_world(rooms, bridges_of(settle_path), surface_of(settle_path), hand_open_sides()[0], read_land_extras()['not_canyon'],
@@ -117,7 +117,7 @@ def main(argv=None):
     ap.add_argument('--spaces', default=None, help="a `found bake-input` file: the drawn layout (default: found.json's `bake`)")
     a = ap.parse_args(argv)
     from bake.inputs.hand_readers import read_land_extras
-    from bake.open_sides import hand_open_sides
+    from bake.side_plan.open_sides import hand_open_sides
     rooms = land_world.load(a.map)
     layout = land_world.read_drawn(a.map, a.spaces)
     doc = compile_world(rooms, bridges_of(a.settle), surface_of(a.settle), hand_open_sides()[0], read_land_extras()['not_canyon'],

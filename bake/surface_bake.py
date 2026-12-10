@@ -50,7 +50,7 @@ from bake.ridge_lips import lip_cuts, why_text as lip_why_text  # noqa: E402
 from bake.shared import reads, surface_resume  # noqa: E402
 from bake.shared import piece_runner  # noqa: E402
 from bake.constraints_cache import constraints  # noqa: E402,F401  (the one way to take the whole map's constraints)
-from bake import open_sides as OS  # noqa: E402
+from bake.side_plan import open_sides as OS  # noqa: E402
 from bake.shared.ctx import CORE, SurfaceContext, OVERLAP, point_cell, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
 from bake.surface_plates import (BRIDGE_UNDER, FLOOR_OVER, PLATE_TERRAINS, RectIndex, TERRACE_WANDER, base_at, base_points,  # noqa: E402,F401
                                  bridge_plate, class_of, make_rooms, miniature_terraces, plate_plane, plate_rule, plate_sd,

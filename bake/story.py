@@ -14,7 +14,8 @@ import sys
 import numpy as np
 
 from bake.shared import exit_rule
-from bake import area_solve, gem_nodes, landform_field, sea_cliffs, side_hand
+from bake import area_solve, gem_nodes, landform_field, sea_cliffs
+from bake.side_plan import side_hand
 from bake.inputs import hand_layers, hand_receipts
 from bake.shared import hand_layer_files
 from bake.shared import solver, vocab
@@ -203,7 +204,7 @@ def story_ledge(raw, rooms, path):
     """A hand `ledge` statement (heights_hand.json; FEAT.91 package 9): it states sides, not floors, so it is no part of the solve; its
     faces and its open side's fall are hand cliffs (tools/side_facts.py ledge_facts()). Its row for heights.json `statements`: held
     where its hand cliffs are made (the statement whole, its rooms on the map), why "sides" (the editor's mheight reads it)."""
-    from bake import side_facts as sf
+    from bake.side_plan import side_facts as sf
     row = {"id": str(raw.get("id", "")), "kind": "ledge", "rooms": [str(r) for r in (raw.get("rooms") or [])],
            "reason": str(raw.get("reason") or ""), "author": str(raw.get("author") or ""), "made": str(raw.get("made") or ""),
            "request": str(raw.get("request") or "")}
@@ -1088,7 +1089,7 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
     if story.get("hand_path"):
         hand_receipts.set_in_receipts(book, os.path.basename(story["hand_path"]), hand_layers.statements(story["hand_path"]), statements)
     # FIX.798 call C: the hand's face lines, a side each (Fable's review: through note(), no format of their own)
-    from bake import side_hand
+    from bake.side_plan import side_hand
     lines, refused = side_hand.face_lines(hand_layer_files.OVERLAYS)          # (where room_heights() reads them for the bound)
     side_hand.face_line_receipts(book, "sides_hand.json", lines, refused, rooms, floors)
     summary["hand_receipts"] = hand_receipts.counts(book)

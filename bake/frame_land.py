@@ -188,7 +188,7 @@ FACE_BACK = 0.75             # ... eases back toward the land at this a unit (to
 
 
 def faces_of_frame(lines, rows):
-    """{room: [(side, way, height)]} of the hand face lines `lines` (bake/side_hand.py face_lines()) on a frame's `rows`."""
+    """{room: [(side, way, height)]} of the hand face lines `lines` (bake/side_plan/side_hand.py face_lines()) on a frame's `rows`."""
     out = {}
     for rid, side, way, by, _name in lines or ():
         if rid in rows:
@@ -1138,7 +1138,7 @@ def said_of(fact):
 def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None, memo=None, ways=None):
     """{frame id: Land} of every frame of the edge table that gets a land; `folder` the bake's world whose sea mask keeps a sea front (sea_fronts()).
     With `shells` (a dict), fills it with {frame id: ShellPlane} of the cave shell's frames (shell_plane()). `lines`: the hand face lines
-    (bake/side_hand.py face_lines()). `memo`: a bake.side_keys.Memo: each frame's make() from the piece store where its arguments (its rows,
+    (bake/side_plan/side_hand.py face_lines()). `memo`: a bake.side_keys.Memo: each frame's make() from the piece store where its arguments (its rows,
     its rooms' facts, the world kinds its rows open on, its sea fronts, shell, mouths and faces) are the same. `ways`: ways_out(table), made
     here when None."""
     from bake import masonry
@@ -1260,7 +1260,7 @@ def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None
     from `folder` (world_kinds(), none when None); with `out` (a folder) writes frame_land.bin there. Returns {frame id: Land}."""
     facts = with_decks(facts, folder)
     kinds = world_kinds(folder, world_rooms or {}, wanted_rooms(table)) if folder else {}
-    from bake import side_hand
+    from bake.side_plan import side_hand
     from bake.shared import hand_layer_files
     shells, ways = {}, ways_out(table)
     lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layer_files.OVERLAYS)[0], memo, ways)

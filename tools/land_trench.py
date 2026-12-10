@@ -28,7 +28,7 @@ bridges  the decks (the settle's bridges and decks) touching the chain or spanni
 falls    a fall cell in no chain is no body (FIX.493, the user, 2026-11-13: "The death trap is just an EXIT, no need to draw stuff as
          a whole room behind it. If there is a DROP in height right after room edge in that direction - this is enough!"), nor is a
          chain whose members are all deathtraps: a deathtrap draws no bed, no walls, no plate; the room stepping into it owns the drop
-         (bake/side_facts.py death_facts()). A deathtrap stays a fall cell of a chain that has rooms of its own (the Canyon 6587).
+         (bake/side_plan/side_facts.py death_facts()). A deathtrap stays a fall cell of a chain that has rooms of its own (the Canyon 6587).
 gorge    a memberless body (gorges()): a deck spanning no member whose words name a cut or a river under it is a gorge of its own,
          its axis across the span (bake/canyon_gorge.py: the surface places it, the planes draw its walls, the river runs on its bed).
 """
@@ -59,7 +59,7 @@ DEPTH_CLASS = {'crevice': STEEP_MIN, 'gully': STEEP_MIN, 'ravine': 6.0, 'gorge':
 DEEP, SHALLOW = 1.3, 0.6
 DEPTH_MOST = 19.0
 FALL_LEAST = 3 * STEEP_MIN
-FOOT = 0.3                      # units a foot (bake/side_facts.py FOOT: the user, "fifty feet" is 15)
+FOOT = 0.3                      # units a foot (bake/side_plan/side_facts.py FOOT: the user, "fifty feet" is 15)
 # The bed's half width by class (units; the design's P1 "a slot about 4 units wide", P2 "a canyon floor about 12 units wide").
 HALF_CLASS = {'crevice': 2.0, 'gully': 2.5, 'ravine': 3.5, 'gorge': 5.0, 'canyon': 6.0}
 NARROW, WIDE, HALF_LEAST = 0.6, 1.5, 1.5
@@ -141,7 +141,7 @@ def words_of(room):
 
 def feet_of(text):
     """The largest number of feet (or yards) the words quote, in feet, or None."""
-    from bake.side_facts import word_number
+    from bake.side_plan.side_facts import word_number
     best = None
     for m in FEET.finditer(text or ''):
         n = word_number(m.group(1).replace('\n', ' '))
@@ -197,7 +197,7 @@ def bank_of(room, form, rooms, at):
 
 def _walls(room, chain, rooms, at, verdict_only, bank=None, opens=()):
     """{letter: kind} of the member's four compass sides (see the module text). `opens`: the letters of the room's open-water sides
-    (bake/open_sides.py hand_open_sides()): its water runs out over them, so they are "water", never a wall (FEAT.289: 6969's east,
+    (bake/side_plan/open_sides.py hand_open_sides()): its water runs out over them, so they are "water", never a wall (FEAT.289: 6969's east,
     where the River Bruinen leaves its gorge, stood a canyon wall over the river)."""
     text = words_of(room)
     walled = not verdict_only or bank is not None or bool(features(room, 'relief', 'cliff')) or bool(lexicon.canyon_word('narrow').search(text))
@@ -226,8 +226,8 @@ def trenches(rooms, facts, h_rel, bridges=(), surface=None, open_sides=None, not
     that touch its chain (an exit or a cell beside), whose clearance the planes keep under them. `surface` (the settle's surface_ids:
     the rooms the bake lays on the land): a member or fall cell is one of them, whatever its reading ("Beneath an Overhang", 107794, a
     cave behind a ravine's mouth read outdoors: no plate, so no bed; None: every room). A fall in no chain, and a chain of deathtraps
-    alone, is no body (FIX.493: the step into it is a drop at the room's edge, bake/side_facts.py death_facts()). `open_sides` ({room
-    id: [side names]}, bake/open_sides.py hand_open_sides(); an empty list: every side): a member's open-water side is "water", never a
+    alone, is no body (FIX.493: the step into it is a drop at the room's edge, bake/side_plan/side_facts.py death_facts()). `open_sides` ({room
+    id: [side names]}, bake/side_plan/open_sides.py hand_open_sides(); an empty list: every side): a member's open-water side is "water", never a
     wall. `not_canyon` (room ids, land_hand.json's `not_canyon`, bake/inputs/hand_readers.py read_land_extras(); MAPEDIT.1146): rooms the hand says are
     never a member or a fall cell, whatever their words or reading (15267, a cleft on the Redhorn ledge road): out of every body, so the
     sink, the census and the room_land edges never see them as canyon."""

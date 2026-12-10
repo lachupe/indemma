@@ -122,7 +122,7 @@ class OwnSides(unittest.TestCase):
         self.assertEqual([round(v, 6) for v in (px, py, qx, qy)], [1.1, 1.1, 1.1, 1.4])     # on the room's own rectangle
 
     def test_a_hand_side_on_a_miniature_room_changes_that_side(self):
-        """FEAT.216 point 5: the hand's line (sides_hand.json, bake/side_hand.py) decides a miniature room's side as any room's, through the
+        """FEAT.216 point 5: the hand's line (sides_hand.json, bake/side_plan/side_hand.py) decides a miniature room's side as any room's, through the
         land pass's own compose(); the frames' storeys read the same lines (bake/side_frames.py)."""
         world = seated()
         edges = [closed("m0", "west", coarse="ridge:x"), closed("m0", "north"), closed("m1", "north"), closed("m1", "east")]

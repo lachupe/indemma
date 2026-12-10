@@ -732,9 +732,9 @@ def verify_water_verdict(folder, expect, sheets=None):
 
 def verify_open_sides(folder, fine, world, expect):
     """The open-water sides of the rooms of water (D3, surface.json features.open_water: sea_sides_hand.json open_sea, land_hand.json
-    open_water_sides) hold no land over the room's water along the side (bake/open_sides.py): no strip of land between a room of the
+    open_water_sides) hold no land over the room's water along the side (bake/side_plan/open_sides.py): no strip of land between a room of the
     Gulf of Lhun and the sea (the user, 2026-10-24)."""
-    from bake.open_sides import open_side_faults
+    from bake.side_plan.open_sides import open_side_faults
     with open(os.path.join(folder, world["surface"]["document"])) as handle:
         surface = json.load(handle)
     sides = (surface.get("features") or {}).get("open_water") or []
@@ -807,7 +807,8 @@ def verify_held(folder, fine, expect, sheets=None):
 
 
 def verify_ground_ways(folder, fine, world, expect):
-    from bake import shape_checks, way_records
+    from bake import way_records
+    from bake.shared import land_samples
     from bake.shared.grid import CELL_UNITS
     path = way_records.path_in(folder)
     if not os.path.exists(path):
@@ -818,11 +819,11 @@ def verify_ground_ways(folder, fine, world, expect):
     if os.path.exists(os.path.join(folder, "ledges.json")):
         with open(os.path.join(folder, "ledges.json"), encoding="utf-8") as handle:
             courses = {"|".join(sorted(str(r) for r in row["rooms"])) for row in json.load(handle).get("ledges", [])}
-    cuts, box = shape_checks.load_cuts(folder), world["box"]
+    cuts, box = land_samples.load_cuts(folder), world["box"]
 
     def ground(points):
         arr = np.asarray(points, np.float64)
-        return shape_checks.sample_drawn_many(fine, cuts, box, arr[:, 0] / CELL_UNITS, -arr[:, 2] / CELL_UNITS)
+        return land_samples.sample_drawn_many(fine, cuts, box, arr[:, 0] / CELL_UNITS, -arr[:, 2] / CELL_UNITS)
 
     seen, off, accounted, drawn = set(), [], set(), 0
     for _room, _direction, end in way_records.ends(way_records.read(path)):

@@ -3,7 +3,7 @@ landform words; tests/test_one_land_owner.py forbids new ones.
 
     from bake import lexicon
     lexicon.words("hill")              # the words of a form, a tuple
-    lexicon.pattern("hill", "ridge")   # one compiled whole-word, case-blind regex of those forms' words (no form: every form)
+    pattern("hill", "ridge")   # one compiled whole-word, case-blind regex of those forms' words (no form: every form)
     lexicon.hill_name()                # the regex of the hill forms (HILL_FORMS): "is this room named for a hill?"
     lexicon.name_facts("Top of a Hill")    # {"forms": ["hill"], "words": {"hill": "hill"}} or None (land_compile's name_facts)
     lexicon.family("hilltop")          # "high" / "low" / "cut" / "under" / "built" / None: one land or different land
@@ -19,6 +19,8 @@ import functools
 import json
 import os
 import re
+
+from bake.shared import words as word_lists
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "vocab", "landform_words.json")
 
@@ -114,3 +116,12 @@ def _families():
 def family(word):
     """The land family of a form name or an rr-6 landform verdict ("high", "low", "cut", "under", "built"), or None."""
     return _families().get(word)
+
+
+def drop_kind(text):
+    """A fall's depth class by its words: a crevice (a gully), a cliff, else a drop (DROP_DEPTH)."""
+    if pattern("crevice", "gully").search(text):
+        return "crevice"
+    if word_lists.SHEER.search(text):
+        return "cliff"
+    return "drop"

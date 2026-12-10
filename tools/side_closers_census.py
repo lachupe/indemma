@@ -77,7 +77,7 @@ from bake import side_checks as chk  # noqa: E402
 from bake import side_open  # noqa: E402
 from bake import side_miniature  # noqa: E402
 from bake import side_small  # noqa: E402
-from bake.side_stand import FACE_STEP  # noqa: E402     # a floor this much higher across the line stands as a face
+from bake.side_plan.side_stand import FACE_STEP  # noqa: E402     # a floor this much higher across the line stands as a face
 from bake.shared.paths import ROOT  # noqa: E402
 
 CLASSES = ("closed_no_closer", "partly_closed", "flush_only", "open_air", "fall_open", "rect_mismatch", "stacked", "no_record")

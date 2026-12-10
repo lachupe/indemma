@@ -1,6 +1,6 @@
 """A hand `set_in` statement's orders for the story solve (FIX.618 (a)): the rooms across each named side of a set-in room stand over it
 by the statement's height, as `above` rows story_begin() solves and heights.json reports (and bake/tools/verify.py statement_faults() reads
-back). The face and the land beyond stay the side facts' (bake/side_facts.py set_in_facts(), tools/room_planes.py)."""
+back). The face and the land beyond stay the side facts' (bake/side_plan/side_facts.py set_in_facts(), tools/room_planes.py)."""
 from __future__ import annotations
 
 from bake.shared import exit_rule

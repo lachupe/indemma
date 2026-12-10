@@ -49,7 +49,7 @@ SIDE_NAME = vocab.names(4)
 
 
 def sample(fine, box, east, north, per_cell=8):
-    """The fine grid bilinearly at (east, north) in cells (shape_checks.sample()'s arithmetic, vectorised)."""
+    """The fine grid bilinearly at (east, north) in cells (land_samples.sample()'s arithmetic, vectorised)."""
     rows, columns = fine.shape
     fx = (np.asarray(east, np.float64) - box["west"] + 0.5) * per_cell - 0.5
     fy = (box["north"] + 0.5 - np.asarray(north, np.float64)) * per_cell - 0.5
@@ -374,8 +374,8 @@ def world_rows(folder, fine, reach=NEAR_REACH):
 def main(argv):
     """python3 bake/pits.py WORLD_DIR [--all]: the hollows among the rooms and the ringed stands of a bake, the unsaid ones (all with
     --all). Exit 1 when any is unsaid."""
-    from bake import shape_checks
-    rows = world_rows(argv[0], shape_checks.load_fine(argv[0]))
+    from bake.shared import land_samples
+    rows = world_rows(argv[0], land_samples.load_fine(argv[0]))
     bad = [r for r in rows if not r["justified"]]
     print("pits: %d hollows among the rooms (deeper than %.1f within %.1f cells) and %d ringed stands; %d unsaid, %d justified by the words"
           % (sum(r["kind"] == "hollow" for r in rows), PIT_DEPTH, PIT_REACH, sum(r["kind"] == "ringed" for r in rows), len(bad),

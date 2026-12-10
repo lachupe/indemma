@@ -1,7 +1,7 @@
 """The growth and scree a canyon-walled side's words name, laid beside its wall (FEAT.227; the user, 2026-11-13: "keep the canyon wall for now,
 and place the thorns, trees and scree the words name along those sides too, at the top and the foot").
 
-A side the canyon walls (bake/closed_sides.py canyon_wall_sides(); heights.json row `canyon_walls`, its letters) is a cliff the planes stage
+A side the canyon walls (bake/side_plan/closed_sides.py canyon_wall_sides(); heights.json row `canyon_walls`, its letters) is a cliff the planes stage
 draws: the wall from the bed up to the rim, the rim's lip out to the side's line. What the words of either room of the side name on it
 (thorns, a hedge, trees, scree: the side's own sentences, side_compose.sentences_for()) stood nowhere before; the wall is kept, and the named
 growth is laid in addition:

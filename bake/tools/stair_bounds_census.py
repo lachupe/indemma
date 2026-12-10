@@ -22,7 +22,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 from bake import planes_faces as pf  # noqa: E402
 from bake import planes_region  # noqa: E402
-from bake import shape_checks as sc  # noqa: E402
+from bake.shared import land_samples  # noqa: E402
 from bake import way_records  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 
@@ -71,7 +71,7 @@ def refusals(box, held, points, level, within, faces, others):
 def census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, margin):
     ci, cj = point_of(wbox, *plate["middle"])
     core = tuple(int(v) for v in entry["core"])
-    within = sc.block_of(entry)
+    within = land_samples.block_of(entry)
     reach = planes_region.STAIR_GROW_MOST + max(core[1] - core[0], core[3] - core[2]) + 2 * FINE
     others = [b for o, b in cores.items() if o != rid and b[0] < core[1] + reach and b[1] > core[0] - reach and b[2] < core[3] + reach
               and b[3] > core[2] - reach]
@@ -97,7 +97,7 @@ def census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, margin):
 
 def stairs_outside_block(entry, plate, stairs, wbox, margin):
     ci, cj = point_of(wbox, *plate["middle"])
-    i0, i1, j0, j1 = sc.block_of(entry)
+    i0, i1, j0, j1 = land_samples.block_of(entry)
     west, east = (i0 - 0.5 - ci) * pf.UNIT, (i1 - 0.5 - ci) * pf.UNIT
     north, south = -(j0 - 0.5 - cj) * pf.UNIT, -(j1 - 0.5 - cj) * pf.UNIT
     return any(s[0] - margin < west or s[2] + margin > east or s[1] - margin < south or s[3] + margin > north for s in stairs)
@@ -122,7 +122,7 @@ def main(argv=None):
     with open(os.path.join(world, way_records.FRONT_STAIRS), encoding="utf-8") as handle:
         at_face = {k for k, own in (json.load(handle).get("rooms") or {}).items()
                    if any(isinstance(end.get("support"), dict) and "at" in end["support"] for end in own.values())}
-    fine = sc.load_fine(world)
+    fine = land_samples.load_fine(world)
     cores = {k: tuple(int(v) for v in e["core"]) for k, e in rooms.items() if e.get("core")}
     rows, table, outside = {}, collections.defaultdict(collections.Counter), collections.Counter()
     for rid in unheld:

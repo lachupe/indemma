@@ -200,7 +200,7 @@ def drawn_land(fine, cuts, box, plate, letter):
     over the door's floor, at the side `letter` of the room of `plate` (mouth_land.frame()'s units turned back into cells)."""
     import numpy as np
     from bake import mouth_land as ml
-    from bake.shape_checks import sample_drawn_many
+    from bake.shared.land_samples import sample_drawn_many
     cx, cy = ml.middle(plate)
     pw, ph = (plate.get("part") or [ml.CELL, ml.CELL])[:2]
     floor = ml.door_floor(plate)
@@ -360,7 +360,7 @@ def census(folder, ways=()):
     box_w = meta["box"]
     plates = world.load(meta["surface"]["document"])["plates"]
     fine = np.asarray(world.fine, np.float32)
-    from bake.shape_checks import load_cuts
+    from bake.shared.land_samples import load_cuts
     cuts = load_cuts(folder)
     names = {v: k for k, v in ml.SIDES.items() if len(k) > 1}
     knob, not_knob = land_knob(closed_rock_installed())

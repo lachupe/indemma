@@ -88,7 +88,7 @@ def set_in_receipts(book, file, raw, results):
     """The receipts of the heights' `set_in` statements. `raw`: the statements as the file holds them; `results`: heights.json
     `statements` (story_finish()'s rows, each `above` a set_in made carrying `set_in` its side). A statement whose rows all hold is taken,
     one with a row not held moved (the first such row's got), one refused waits for its fix (why: the refusal), and one with no room
-    across any named side on the land is the side facts' face alone (bake/side_facts.py set_in_facts(), tools/room_planes.py): waiting."""
+    across any named side on the land is the side facts' face alone (bake/side_plan/side_facts.py set_in_facts(), tools/room_planes.py): waiting."""
     by_id = {}
     for row in results:
         by_id.setdefault(str(row.get("id", "")), []).append(row)
@@ -104,7 +104,7 @@ def set_in_receipts(book, file, raw, results):
         made = [r for r in rows if r.get("set_in")]
         if not made:
             note(book, file, ident, "set_in", "waiting",
-                 "no room across its sides on the land: the side facts' face alone (bake/side_facts.py set_in_facts())")
+                 "no room across its sides on the land: the side facts' face alone (bake/side_plan/side_facts.py set_in_facts())")
             continue
         unheld = [r for r in made if not r.get("held")]
         if unheld:

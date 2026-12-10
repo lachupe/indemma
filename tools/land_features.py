@@ -51,7 +51,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     have = {}
     if not a.no_side_facts:
-        from bake import side_facts
+        from bake.side_plan import side_facts
         have, _c = side_facts.facts_for_map(a.map)
     from bake.inputs import pandora_match as pm
     mm = pm.load_mmapper(a.map)

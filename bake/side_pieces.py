@@ -44,7 +44,7 @@ from bake.side_census import exempt_spans      # the gap rule's exits (FIX.496: 
 from bake import side_bodies as sb
 from bake import side_city as sc_city, city_ring
 from bake import side_compose as sc
-from bake import side_record as sr
+from bake.side_plan import side_record as sr
 from bake import side_land, side_canopy as cn, side_frame as fr, side_kits as sk, canyon_dress as cd, side_houses as sh
 from bake import side_fallen as fallen, side_water as sw, side_stones as ss, side_portals as portals, side_small as sm, side_sparse as sparse, side_scree as scree
 from bake import side_miniature
@@ -1951,7 +1951,7 @@ def seat_ceiling():
 def hand_lines(result, framed, overlays_dir, book):
     """side_hand.note_fates() over the land's pass and every frame's storey: each hand line's side answered in the receipt book `book`
     (bake/inputs/hand_receipts.py, the one record; FIX.832 slice c). Returns the book."""
-    from bake import side_hand
+    from bake.side_plan import side_hand
     rs = [result] + [f["result"] for f in framed]
     sides = dict(result.get("sides") or {})
     for r in rs[1:]:
@@ -1972,7 +1972,7 @@ def whole_report(result, framed, table):
 def hand_report(book):
     """The report's line of the hand lines, read from the receipt book (hand_lines()): how many sides are taken, moved and waiting, and each
     one moved or waiting with its why."""
-    from bake import side_hand
+    from bake.side_plan import side_hand
     rows = side_hand.side_receipts(book)
     by = {v: sum(1 for _, verdict, _ in rows if verdict == v) for v in hand_receipts.VERDICTS}
     return "hand lines: %d sides, %s%s\n" % (len(rows), ", ".join("%d %s" % (by[v], v) for v in hand_receipts.VERDICTS),

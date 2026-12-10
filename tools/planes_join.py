@@ -332,7 +332,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     firm = (water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape) | bank_rule.open_side_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [])
             | bank_rule.door_mask(fine.shape, meta["box"], door_list, world.load("heights.json")["rooms"]))       # (the decks, open sides and doors: no notch of side_land lets them go)
     # the AWAY gems' beds (bake/socket_fit.py bed_mask()): no notch, bank or cut moves them (their bed is no plate of surface.json's)
-    from bake import open_sides, socket_fit
+    from bake import socket_fit
+    from bake.side_plan import open_sides
     # the open-water sides' strips as the verify reads them: never a bed's (socket_fit.hold_beds(); s1129o, the Rapids 6969 east)
     open_strips = open_sides.checked_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [],
                                           pf.FINE, vacated=world.load("heights.json").get("vacated") or ())

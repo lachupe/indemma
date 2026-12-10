@@ -15,8 +15,9 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import side_facts  # noqa: E402
+from bake.side_plan import side_facts  # noqa: E402
 from bake import falls, story  # noqa: E402
+from bake.shared import exit_rule  # noqa: E402
 
 FALL = "En route to the ground far below, your mind leaves your body."
 
@@ -41,12 +42,12 @@ def canyon():
 class Falls(unittest.TestCase):
     def test_walk_kind(self):
         trap = lambda t: t == "9"
-        self.assertEqual(falls.walk_kind([], ["9"], trap), "death")
-        self.assertEqual(falls.walk_kind(["CLIMB"], ["9"], trap), "death", "a climb into a deathtrap is a death step too")
-        self.assertEqual(falls.walk_kind(["CLIMB"], ["3"], trap), "climb")
-        self.assertEqual(falls.walk_kind([None], ["3"], trap), "walk")
-        self.assertIsNone(falls.walk_kind(["NO_EXIT"], ["3"], trap))
-        self.assertIsNone(falls.walk_kind([], [], trap))
+        self.assertEqual(exit_rule.walk_kind([], ["9"], trap), "death")
+        self.assertEqual(exit_rule.walk_kind(["CLIMB"], ["9"], trap), "death", "a climb into a deathtrap is a death step too")
+        self.assertEqual(exit_rule.walk_kind(["CLIMB"], ["3"], trap), "climb")
+        self.assertEqual(exit_rule.walk_kind([None], ["3"], trap), "walk")
+        self.assertIsNone(exit_rule.walk_kind(["NO_EXIT"], ["3"], trap))
+        self.assertIsNone(exit_rule.walk_kind([], [], trap))
 
     def test_side_facts_leave_the_death_step_out(self):
         mm = {1: {"exs": {"n": [9], "e": [3], "s": [4]}, "xf": {"n": set(), "e": set(), "s": {"CLIMB"}}, "load": []},

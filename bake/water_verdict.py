@@ -34,7 +34,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared import exit_rule  # noqa: E402
-from bake import side_record, water_model
+from bake import water_model
+from bake.side_plan import side_record
 from bake.shared import land_codecs, solver, vocab  # noqa: E402
 from bake.shared.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.shared.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
@@ -519,7 +520,7 @@ def _faces(rect, side, other, gap):
 def shut_sides(rooms, open_sides):
     """[(room, side)] the open sides of the surface's inputs (`open_sides`: room -> side names, [] for every side without an exit), the sea's
     and the hand's: a side that is open is never closed."""
-    from bake import open_sides as OS
+    from bake.side_plan import open_sides as OS
     out = []
     for rid, sides in (open_sides or {}).items():
         r = rooms.get(str(rid))
@@ -538,7 +539,8 @@ def closed_sides(water, sea, bridges, docks, shut, ends=None):
     along on the same line has no taper). Run before the plane solve (room_planes: the land across stands CLOSED_BANK over the water) and
     after it (water_bake.closed_side_banks(): the bank itself): the same answer for the same rooms. `ends` (water_ends): the facts that tell an open river end, no closed side; None: none."""
     from bake.surface_plates import RectIndex
-    from bake import open_sides as OS, water_ends
+    from bake import water_ends
+    from bake.side_plan import open_sides as OS
     shut = set(shut)
     index = RectIndex(water)
     others = [tuple(b["rect"]) for b in bridges.values()] + [tuple(d["rect"]) for d in docks.values()]

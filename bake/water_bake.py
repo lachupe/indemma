@@ -24,7 +24,7 @@ on the coordinator's plan: "rivers as one shape", review 2026-10-18 points 1, 14
           where it cannot be held the water is taken back (never off the line's middle).
   open    a side that opens on the sea or open water (D3: sea_sides_hand.json open_sea, land_hand.json open_water_sides; the surface's
           C.open_sides_of) has no shore and no bank: the room's water runs from its middle out over the side, a wandering OPEN_REACH
-          past it, and no bank rises within OPEN_APRON of it (bake/open_sides.py; the Gulf of Lhun's strip of land, the user 2026-10-24).
+          past it, and no bank rises within OPEN_APRON of it (bake/side_plan/open_sides.py; the Gulf of Lhun's strip of land, the user 2026-10-24).
   sea     a reach holding a room of the sea (sea_sides_hand.json open_sea) stands at the sea's level, and so does the water joined to it that
           lies under it (a tidal river); its open sides' water runs SEA_REACH past them and the land beside it stands over the sea
           (sea_reaches(), sea_shore_floors(); River Lhun 104394's earth bank, FIX.271). water.json marks it `sea`: drawn as the sea.
@@ -48,7 +48,7 @@ from bake.shared import land_codecs
 from bake import surface_bake as S
 from bake.mountain import value_noise as mountain_noise
 from bake import dock_water, fall_beds, sea_cliffs, valleys, water_verdict, water_ends
-from bake import open_sides as OS
+from bake.side_plan import open_sides as OS
 from bake.shared.common import WATER_TERRAINS, UnionFind, f16, f16_down, f16_up  # noqa: F401
 from bake.water_falls import HAND_FALL, HAND_RISE, fall_pairs, hand_fall_levels  # noqa: F401  (FEAT.137 P3: the falls' rule)
 from bake.shared.grid import east_cells, north_cells, shift, side_touch

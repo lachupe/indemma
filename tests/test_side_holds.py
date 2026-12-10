@@ -60,7 +60,7 @@ class HandUnlaid(unittest.TestCase):
 
     @staticmethod
     def book(verdict, why=""):
-        from bake import side_hand
+        from bake.side_plan import side_hand
         from bake.inputs import hand_receipts
         book = hand_receipts.new_book()
         hand_receipts.note(book, side_hand.FILE, "mapedit-test 1619 east", side_hand.FIELD, verdict, why)
@@ -73,14 +73,14 @@ class HandUnlaid(unittest.TestCase):
         return sf.unproven_holds(result, [], [{"key": key, "a": "1618", "b": "1619", "dir_a": "west", "dir_b": "east", "kind": "closed"}])
 
     def test_a_hand_line_not_laid_is_held_hand_unlaid(self):
-        from bake import side_hand
+        from bake.side_plan import side_hand
         self.assertIn("hand_unlaid", chk.HOLD_PROOFS)
         self.assertEqual(chk.HOLD_TICKETS["hand_unlaid"], "FIX.843")
         self.assertEqual(self.unproven(("waiting", side_hand.UNLAID)), {})
         self.assertTrue(side_hand.refused(self.book("waiting", side_hand.UNLAID), "1618:west|1619:east"))
 
     def test_a_hand_line_taken_is_no_hand_unlaid_hold(self):
-        from bake import side_hand
+        from bake.side_plan import side_hand
         self.assertEqual(self.unproven(("taken",)), {"1618:west|1619:east": "hand_unlaid"})
         self.assertFalse(side_hand.refused(self.book("taken"), "1618:west|1619:east"))
 

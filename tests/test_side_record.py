@@ -1,4 +1,4 @@
-"""The side record (BAKE.5 part 6, bake/side_record.py): data/vocab/sides.json is what the module writes, no side-index table
+"""The side record (BAKE.5 part 6, bake/side_plan/side_record.py): data/vocab/sides.json is what the module writes, no side-index table
 is left in src/ outside src/shared/map/height_story.gd, and the shipped world's side letters, faces and sides agree (check 6).
 
     python3 -m unittest tests.test_side_record
@@ -12,7 +12,8 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
-from bake import face_kinds, side_record  # noqa: E402
+from bake import face_kinds
+from bake.side_plan import side_record  # noqa: E402
 
 
 class Tables(unittest.TestCase):
@@ -228,7 +229,7 @@ class OneWriter(unittest.TestCase):
             for name in names:
                 path = os.path.join(base, name)
                 rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
-                if not name.endswith(".py") or rel == "bake/side_record.py":
+                if not name.endswith(".py") or rel == "bake/side_plan/side_record.py":
                     continue
                 with open(path, encoding="utf-8") as handle:
                     for number, line in enumerate(handle, 1):

@@ -115,12 +115,13 @@ from bake import landform_field, paint_stage; import land_compile  # noqa: E401,
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.fine_stage import fine_stage  # noqa: E402,F401
 from bake.shared.world_io import derived_coarse  # noqa: E402,F401
-from bake import cave_shell, coarse_bodies, horns, side_compose, side_hand, side_pieces
+from bake import cave_shell, coarse_bodies, horns, side_compose, side_pieces
+from bake.side_plan import side_hand
 from bake.inputs import hand_layers, hand_receipts
 from bake.shared import hand_layer_files
 from bake.shared import snapshots, solver  # noqa: E402
 from bake import sea_cliffs, solve_regions  # noqa: E402
-from bake.open_sides import hand_open_sides  # noqa: E402
+from bake.side_plan.open_sides import hand_open_sides  # noqa: E402
 from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
                          held_bank, land_means, rect_parity, settle_bridges, settle_surface, settling_of)
@@ -1043,7 +1044,7 @@ def fine_field_stage(ctx):
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     else: log("  warning: no %s (tools/edges_bake.sh): no coarse bodies" % shipped_edges(args))  # noqa: E701
     clock.lap("land_extras, coarse_bodies")
-    # the open-water sides (bake/open_sides.py hand_open_sides()); the rooms of the sea (FIX.271): their water stands at the sea's level, the
+    # the open-water sides (bake/side_plan/open_sides.py hand_open_sides()); the rooms of the sea (FIX.271): their water stands at the sea's level, the
     # height of ME-DEM's sea (lift_of(0), the height curve's first point), with the water joined to it under that level (water_bake.sea_reaches())
     open_sides, sea_rooms = hand_open_sides()
     sea_level = float(heights["height_curve"][0][1])

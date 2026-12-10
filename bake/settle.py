@@ -63,7 +63,7 @@ class Settling:
         self.land_of_cell = land_of_cell
         self.ids = [str(i) for i in facts["surface_ids"]]
         self.deathtraps = set(facts.get("deathtraps", []))
-        # the falls among them (MapLayout.fall_cell(), SpaceRulesMap.death_kind(): the one rule): a canyon's cut their lips, else the room stepping in drops at its edge (bake/side_facts.py death_facts())
+        # the falls among them (MapLayout.fall_cell(), SpaceRulesMap.death_kind(): the one rule): a canyon's cut their lips, else the room stepping in drops at its edge (bake/side_plan/side_facts.py death_facts())
         self.fall_cells = set(str(i) for i in facts.get("fall_cells", []))
         self.sea_rooms = set(facts.get("sea_rooms", []))
         # the rooms of open water the game wades, not swims (MapTerrain.waded(): a pool or a creek's run alone among the land)

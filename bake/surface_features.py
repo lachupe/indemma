@@ -14,7 +14,7 @@ from bake.shared.ctx import pt_of
 from bake.surface_cuts import SIDE_BEARINGS, SIDE_NAME, SIDE_VEC, make_area
 from bake.coarse_bodies import RAISE
 from bake.shared.surface_math import ang_dir
-from bake.falls import drop_kind  # noqa: F401 (re-exported by tools/surface_bake.py)
+from bake.shared.lexicon import drop_kind  # noqa: F401 (re-exported by tools/surface_bake.py)
 from bake.shared.surface_recipe import SUMMIT_TOP, UNIT
 
 
@@ -66,7 +66,7 @@ def open_water_areas(rooms, plates, sides_of, sea_water=(), sea_level=None):
     bank wall): under its floor, or, for a room of the sea's water (`sea_water`, the rooms the floor stage stood at the sea's level,
     water_bake.sea_reaches(), FIX.271), SEA_FLOOR_UNDER under the sea's level, the sea's floor there: the land past the gulf's
     open sides was held at their floor, 1.85 under the sea, and climbed back to it beyond, the bank seen from River Lhun 104394."""
-    from bake import open_sides as OS
+    from bake.side_plan import open_sides as OS
     areas, report = [], []
     for rid, wanted in sides_of.items():
         r = rooms[rid]

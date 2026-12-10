@@ -9,7 +9,7 @@ import os
 import tempfile
 import unittest
 
-from bake import side_hand
+from bake.side_plan import side_hand
 from bake.inputs import hand_receipts as hr
 from bake.story import story_clues
 

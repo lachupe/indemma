@@ -8,7 +8,8 @@ import math
 import numpy as np
 
 from bake import face_line
-from bake.falls import is_fall, walk_kind
+from bake.falls import is_fall
+from bake.shared.exit_rule import walk_kind
 from bake.shared.grid import FINE, east_cells, north_cells
 
 DROP = 30.0           # units the land stands under the plateau right past the side's line, at the least

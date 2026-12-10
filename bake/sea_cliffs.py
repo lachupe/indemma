@@ -1,6 +1,6 @@
 """The sea cliffs (FIX.597, FIX.617 item 5; the user, 2026-10-04: "Yes, cliff face to the water"; ADR 0003: the land itself is the cliff).
 
-A room whose side the layers call a sea cliff (side_kinds sea_edge with `cliff`, bake/side_hand.py sea_cliffs()) is drawn by the client's
+A room whose side the layers call a sea cliff (side_kinds sea_edge with `cliff`, bake/side_plan/side_hand.py sea_cliffs()) is drawn by the client's
 SeaCliffs face from its floor down into the water. Two bake rules make that face a cliff, not a pale line on a beach (the solve had the Grey
 Havens' cliff path 255/256 1.6 over the gulf, and the lake's inset left a strip of sand under the side):
 - rows(): the story's solve (bake/story.py story_enforce()) stands the cliff's room at least SEA_CLIFF_LEAST (SEA_CLIFF_LOW where its words
@@ -59,7 +59,8 @@ def story_rows(solve, rooms, base):
 def feet(C, rooms, reach_of, box, fine):
     """The sides of the rooms of water (`rooms`, plated, in `reach_of`) at a sea cliff's foot (C.sea_cliffs: {(cliff room, side)}):
     [{room, side, reach, rect, cliff, bbox}], the room of water's own side that faces the cliff, in the cliffs' order."""
-    from bake import open_sides as OS, water_verdict
+    from bake import water_verdict
+    from bake.side_plan import open_sides as OS
     out = []
     for rid, side in sorted(getattr(C, "sea_cliffs", None) or (), key=_order):
         cliff = C.rooms.get(rid)
@@ -76,7 +77,7 @@ def feet(C, rooms, reach_of, box, fine):
 def foot_water(zones, win, box, fine, sdw, kw, corew, stats):
     """The water of each foot of `zones` (feet()) in the window `win` (y0, y1, x0, x1): the room's water from its middle to CLIFF_FOOT (and the
     noise) short of the side, within its own rect. Returns (sdw, kw, corew), the water's signed distance, reach and core, changed."""
-    from bake import open_sides as OS
+    from bake.side_plan import open_sides as OS
     from bake.mountain import value_noise
     y0, y1, x0, x1 = win
     here = [z for z in zones if z["bbox"][2] >= x0 and z["bbox"][0] < x1 and z["bbox"][3] >= y0 and z["bbox"][1] < y1]

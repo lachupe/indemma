@@ -131,9 +131,9 @@ def door_mask(shape, box, doors, rooms_doc):
 
 
 def open_side_mask(shape, box, plates, sides):
-    """Bool: the aprons of the open-water sides (bake/open_sides.py): the water runs out over them, no bank is raised there (the bake's verify
+    """Bool: the aprons of the open-water sides (bake/side_plan/open_sides.py): the water runs out over them, no bank is raised there (the bake's verify
     holds no land over the room's water along the side)."""
-    from bake import open_sides
+    from bake.side_plan import open_sides
     mask = np.zeros(shape, bool)
     for entry in sides:
         plate = plates.get(str(entry["room"]))

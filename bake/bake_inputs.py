@@ -58,7 +58,7 @@ INPUTS = {
                                                            # readings_sides.json (PART_SUMS: readings_sides.hand_sides())
     "data/overlays/massifs.json": "planes",                # the planes stage (planes_faces_stage.py, massifs.py)
     "data/sides/barrier_words.json": "planes",             # the planes stage's side-kinds stage (tools/side_kinds.py stage(), BAKE.12):
-    "data/overlays/sides_hand.json": "solve",              # FIX.798 call C: a face line's height statement is a story bound (bake/side_hand.py
+    "data/overlays/sides_hand.json": "solve",              # FIX.798 call C: a face line's height statement is a story bound (bake/side_plan/side_hand.py
                                                            # faces_across(), room_heights()); the planes' side kinds read it again. The side
                                                            # kinds' table is made on the bake's own land, not read from a file; these are
     "data/overlays/place_culture.json": "read",            # tools/place_culture.py's spread: bake/inputs/folk.py's people step (a room's people), before Godot

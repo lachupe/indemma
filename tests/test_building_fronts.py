@@ -634,7 +634,7 @@ class OverHouses(unittest.TestCase):
 
 class OpenWater(unittest.TestCase):
     """No pad raises land over a room's water along its open side or over the sea's apron (FEAT.271, 878 A Dwarven Home by the Lhun mouth): the
-    fronts hold every point the verify's check reads (bake/open_sides.py checked_mask()), one mask for the stage and the verify; and the cell a
+    fronts hold every point the verify's check reads (bake/side_plan/open_sides.py checked_mask()), one mask for the stage and the verify; and the cell a
     house's room left is its pad's ground, as its room's rect was."""
     SEA = 14.0
     WATER = {"c": [7.0, 3.0], "f": 14.0, "water": 14.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
@@ -646,11 +646,11 @@ class OpenWater(unittest.TestCase):
         return fine, {"100": PLATE, "200": self.WATER}, [{"room": "200", "side": "north"}, {"room": "200", "side": "west"}]
 
     def faults(self, fine, plates, sides, vacated=()):
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         return OS.open_side_faults(fine, BOX, plates, sides, 8, sea_level=self.SEA, vacated=vacated)
 
     def test_the_mask_is_every_point_the_check_reads(self):
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         fine, plates, sides = self.world()
         mask = OS.checked_mask(fine.shape, BOX, plates, sides, 8, sea_level=self.SEA)
         self.assertTrue(mask.any())
@@ -668,7 +668,7 @@ class OpenWater(unittest.TestCase):
         self.assertEqual(self.faults(raised, plates, sides, vacated=[[6, 4]]), [], "in a cell a house's room left: its pad's ground")
 
     def test_a_front_never_raises_a_checked_point(self):
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         fine, plates, sides = self.world()
         front = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "house"}
         lay_with = lambda held: bf.lay_all([front], {"100": PLATE}, land := fine.copy(), BOX, np.zeros(fine.shape, bool), [], [], held, None, ()) and land

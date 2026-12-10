@@ -60,3 +60,14 @@ def far(exits_of, rid, direction) -> str:
                 if way[0] == back and rid in targets(way[2], way[1], exits_of):
                     return target
     return found[0] if found else ""
+
+
+def walk_kind(flags, targets, deathtrap):
+    """What an exit is: None (no way: NO_EXIT, no target), "death" (into a deathtrap: never a walk, whatever its flags), "climb"
+    (CLIMB), else "walk". `deathtrap(id)` says whether a target is one."""
+    flags = [f for f in (flags or ()) if f]
+    if not is_exit(flags) or not targets or str(targets[0]) == "-1":
+        return None
+    if any(deathtrap(str(t)) for t in targets):
+        return "death"
+    return "climb" if "CLIMB" in flags else "walk"

@@ -287,13 +287,13 @@
      ],
      "known": [
       "bake/cave_shell/rooms.py",
-      "bake/closed_sides.py",
+      "bake/side_plan/closed_sides.py",
       "bake/cover_stage.py",
       "bake/inputs/readings_sides.py",
       "bake/settle.py",
       "bake/side_checks.py",
       "bake/side_compose.py",
-      "bake/side_facts.py",
+      "bake/side_plan/side_facts.py",
       "bake/story.py",
       "bake/surface_io.py",
       "bake/surface_plates.py",
@@ -417,7 +417,7 @@
    "record": "data/world/hand_receipts.json (the bake's folder; bake/shared/manifest.py OUTPUTS)",
    "readers": [
     "bake/side_frames.py",
-    "bake/side_hand.py",
+    "bake/side_plan/side_hand.py",
     "bake/side_pieces.py",
     "bake/story.py",
     "tools/world_bake.py"
@@ -456,7 +456,7 @@
     "tests/test_hand_room_keys.py",
     "tests/test_side_hand.py"
    ],
-   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line, set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
+   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line, set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
    "ticket": "FIX.832",
    "state": "open"
   },
@@ -626,7 +626,7 @@
    "id": "side.letter",
    "sees": "what a closed side is: cliff, slope, wall",
    "stage": "3 bake Python",
-   "owner": "bake/closed_sides.py",
+   "owner": "bake/side_plan/closed_sides.py",
    "record": "",
    "readers": [],
    "mirrors": [],
@@ -684,12 +684,12 @@
    "id": "hand.face_line",
    "sees": "a hand cliff line's step: the land past its side stands its way (up or down) by its height",
    "stage": "3 bake Python",
-   "owner": "bake/side_hand.py:face_lines",
+   "owner": "bake/side_plan/side_hand.py:face_lines",
    "record": "data/overlays/sides_hand.json lines[].way, by_at_least (written by tools/side_kinds.py add_line()); heights.json story.guarantees kind hand_face_line",
    "readers": [
     "bake/room_heights.py",
     "bake/story.py",
-    "bake/side_facts.py",
+    "bake/side_plan/side_facts.py",
     "bake/frame_land.py",
     "bake/side_compose.py"
    ],
@@ -743,8 +743,8 @@
     "bake/rooms/map_presentation.gd",
     "src/shared/map/map_layout.gd",
     "bake/ways/room_ways.gd",
-    "bake/side_record.py",
-    "bake/closed_sides.py",
+    "bake/side_plan/side_record.py",
+    "bake/side_plan/closed_sides.py",
     "bake/doorways.py",
     "bake/settle.py",
     "bake/shared/keys.py",
@@ -1031,7 +1031,7 @@
    "record": "data/world/side_pieces.bin (header held)",
    "readers": [
     "bake/side_frames.py",
-    "bake/side_hand.py",
+    "bake/side_plan/side_hand.py",
     "bake/side_pieces.py",
     "bake/side_small.py",
     "src/runtime/rooms/side_pieces.gd",
@@ -7720,7 +7720,7 @@
     "bake/inputs/hand_layers.py",
     "bake/story.py",
     "bake/water_falls.py",
-    "bake/side_hand.py"
+    "bake/side_plan/side_hand.py"
    ],
    "mirrors": [],
    "forbid": [],

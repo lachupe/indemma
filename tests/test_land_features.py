@@ -262,7 +262,7 @@ class Tile(unittest.TestCase):
 class RealRooms(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from bake import side_facts
+        from bake.side_plan import side_facts
         cls.have, _c = side_facts.facts_for_map(MAP)
         import land_features as cli
         cls.out = cli.catalogue(MAP, cls.have, FEATURES, canyons=set())   # the catalogue's own reading: no canyon body takes a cleft

@@ -11,7 +11,7 @@ import tempfile
 import unittest
 import unittest.mock
 
-from bake import side_hand as sh
+from bake.side_plan import side_hand as sh
 from bake import side_compose as sc
 
 

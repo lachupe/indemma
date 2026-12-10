@@ -47,7 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
 from bake.shared.common import env  # noqa: E402
-from bake import side_record
+from bake.side_plan import side_record
 from bake.shared import land_codecs  # noqa: E402
 
 KINDS = ("cliff", "cliffs", "wall", "rock_wall", "precipice", "escarpment", "scarp")

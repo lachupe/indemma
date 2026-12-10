@@ -70,14 +70,14 @@ SIDES_NATURAL_PHRASE = re.compile(r'\bstone walls\b|\brock(?:y)?[- ]walls?\b|\bw
                                   r'|\b(?:canyon|gorge|cliff|valley|ravine|chasm)[- ]walls?\b', re.I)
 SIDES_CLIFF_WORDS = re.compile(r'\bcliff\w*|\b(?:sheer|vertical|nearly vertical) drop|\bprecipice', re.I)
 
-# A side barrier in the room's own words (bake/closed_sides.py barrier_sides()): a cliff, a drop, an edge, an impassable or travel-stopping thing, or a land
+# A side barrier in the room's own words (bake/side_plan/closed_sides.py barrier_sides()): a cliff, a drop, an edge, an impassable or travel-stopping thing, or a land
 # wall (rock, stone, cliff or brush: not a tent's, a ruin's or a room's)
 BARRIER = re.compile(r"\b(?:cliffs?|drops?|precipices?|chasms?|edge)\b", re.I)
 # "impassable" and "makes travel impossible" stop a walker on any ground; a sentence that speaks of a mire or a bog by it names water's
 # ground, no land barrier ("the soggy ground becomes an impassable mire")
 BLOCKED = re.compile(r"\b(?:impassable|makes? travel impossible)\b", re.I)
 WET_GROUND = re.compile(r"\b(?:mires?|bogs?|boggy|marsh\w*|swamp\w*|fens?|quagmire|morass|soggy|waterlogged)\b", re.I)
-# What the words say of steepness (a demoted side of such a room is T, never S: bake/closed_sides.py)
+# What the words say of steepness (a demoted side of such a room is T, never S: bake/side_plan/closed_sides.py)
 STEEP_WORDS = re.compile(r"\b(?:steep\w*|abrupt\w*|precipitous|rear(?:s|ing)? (?:up|high)|end abruptly)\b", re.I)
 LAND_WALL = re.compile(r"\b(?:(?:rock|rocky|stone|cliff|brush)[- ]walls?|walls? of (?:(?:steep|sheer|bare|solid) )?(?:rock|stone|brush))\b", re.I)
 NOT_LAND_WALL = re.compile(r"\b(?:tents?|ruin\w*|rooms?|building|house|chamber|hall|fortress|castle|town|city)\b", re.I)

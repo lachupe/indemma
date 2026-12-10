@@ -370,7 +370,7 @@ class Opened(unittest.TestCase):
         self.assertNotIn("opened_dropped", out["counts"])
 
     def test_opened_since_names_the_sides_that_stopped_being_c(self):
-        from bake import side_record as sr
+        from bake.side_plan import side_record as sr
         was = {"1": "CCFC", "2": "FFFF"}
         now = {"1": {"sides": "CFFC"}, "2": {"sides": "CCCC"}}
         self.assertEqual(sr.opened_since(was, now), ["1:e"])

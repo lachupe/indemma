@@ -20,7 +20,8 @@ import numpy as np
 
 from bake import edge_pieces
 from bake.shared import common
-from bake import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn, side_stand as sstand
+from bake import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
+from bake.side_plan import side_stand as sstand
 
 FULL = 0.999                # a scale this near 1 is a full room's (coarse_bodies.FULL)
 MODEL_BUILT = "built"       # a portal `model` that keeps the icon's own shape (OverlaySchema.MODEL_BUILT): no model file stands over the room

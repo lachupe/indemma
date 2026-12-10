@@ -13,7 +13,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import side_record
+from bake.side_plan import side_record
 from bake.shared import exit_rule, mapxml
 from tools import mm2_xml
 

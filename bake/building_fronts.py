@@ -1199,7 +1199,7 @@ def mark_on_water(fronts, texts=None):
 
 def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, say=print):
     """The land stage's pass (bake/mouth_land.py apply(), after the cave mouths): every front on `fine` (in place), held off the mouths'
-    laid land, the other portals' door thresholds (`doors`, bake/doors.py) and every point the verify's open-water check reads (bake/open_sides.py
+    laid land, the other portals' door thresholds (`doors`, bake/doors.py) and every point the verify's open-water check reads (bake/side_plan/open_sides.py
     checked_mask(): no pad raises land over a room's water along its open side or over the sea's apron past the rooms' ground), written into the
     SEATS file. Returns the rows."""
     from bake import mouth_land as ml
@@ -1233,7 +1233,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
         for j, a, b in r.get("footprint") or ():
             held[j, a:b] = True
     held = ml.ring(held)
-    from bake import open_sides
+    from bake.side_plan import open_sides
     from bake.shared.grid import FINE
     sides = (world.load(world.load("world.json")["surface"]["document"]).get("features") or {}).get("open_water") or []
     held |= open_sides.checked_mask(fine.shape, box, plates, sides, FINE, vacated=heights.get("vacated") or ())     # the open-water sides as the verify reads them

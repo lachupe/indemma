@@ -18,7 +18,7 @@ from bake.inputs import drawn_rooms, room_reading, spaces
 from bake.shared import mapxml  # noqa: E402
 
 # The stages that measure a room's sides, neighbours or the land round it.
-SIDE_STAGES = ("tools/side_kinds.py", "bake/inputs/readings_sides.py", "bake/side_facts.py", "bake/face_kinds.py")
+SIDE_STAGES = ("tools/side_kinds.py", "bake/inputs/readings_sides.py", "bake/side_plan/side_facts.py", "bake/face_kinds.py")
 OLD_WAY = re.compile(r"\b(?:rr|room_reading)\.load\(")
 
 

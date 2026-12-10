@@ -78,6 +78,7 @@ FLAT_UNDER = 0.05
 CLIFF_WORDS = words.CLIFF_WORDS          # bake/shared/words.py: the sheer words and the overhangs
 CLIFF_WORDS_FROM = 1.5                 # the words only make a cliff of a drop this large
 SIDE_DIRS = (("n", "north"), ("e", "east"), ("s", "south"), ("w", "west"))
+SIDE_OUT = {"e": (1.0, 0.0), "w": (-1.0, 0.0), "n": (0.0, 1.0), "s": (0.0, -1.0)}
 
 
 def shift(a, dy, dx, fill=False):

@@ -46,7 +46,7 @@ def clear(cuts, rooms, skip=()):
 def apply(world, say=print, skip=()):
     """The rule on a world folder (bake/shared/world_io.py WorldFolder): cuts.bin read, cleared inside the floors, written back (deflated as
     mouth_land.py writes it) before the stage's contract records the files. Returns clear()'s report."""
-    from bake.shape_checks import load_cuts
+    from bake.shared.land_samples import load_cuts
     cuts = load_cuts(world)
     if cuts is None:
         return {"edges": 0, "rooms": 0}

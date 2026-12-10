@@ -2,7 +2,7 @@
 
 Which rooms are falls is the client's rule (SpaceRulesMap.death_kind(), MapLayout.fall_cell(): a deathtrap whose words say the way in
 is a step off an edge), shipped by bake/steps/bake_facts.gd as `fall_cells`; nothing here reads words to decide it. From those cells:
-  walk_kind()      what an exit is: "walk", "climb", or "death" (into a deathtrap): a step into a fall is no walk (side_facts.py,
+  exit_rule.walk_kind()      what an exit is: "walk", "climb", or "death" (into a deathtrap): a step into a fall is no walk (side_facts.py,
                    land_features.py: no face and no order on that side, the fall's lip owns it);
   fall_groups()    the fall cells that touch on the grid, one chasm each: the rooms that step into it (`above`) and the floor below it
                    (`below`: the rooms beside its cells, not stepping in, whose names share a word with the chasm's: the Canyon Floor
@@ -11,7 +11,7 @@ is a step off an edge), shipped by bake/steps/bake_facts.gd as `fall_cells`; not
                    hand said in HS.34 and HS.35 for the Canyon Trail, now the rule's);
 the lips and the bed: a fall in a canyon is its body's cell (tools/land_trench.py, bake/canyon_planes.py: held walls and bed); a
 chasm in no canyon is no body (FIX.493: a deathtrap is an exit, never a room drawn behind it): the room stepping in owns the drop
-(bake/side_facts.py death_facts()). The depth by the scale class (FEAT.104) is not read: DROP_DEPTH by
+(bake/side_plan/side_facts.py death_facts()). The depth by the scale class (FEAT.104) is not read: DROP_DEPTH by
 the words."""
 from __future__ import annotations
 
@@ -19,8 +19,9 @@ import json
 import os
 import re
 
-from bake.shared import exit_rule
+from bake.shared.exit_rule import walk_kind
 from bake.shared import lexicon, words
+from bake.shared.lexicon import drop_kind
 
 COMPASS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]     # a chasm's cells touch at a corner too (the Canyon's)
@@ -28,16 +29,6 @@ NAME_WORD = re.compile(r"[a-z]{4,}")
 NOT_A_NAME_WORD = {"with", "from", "into", "over", "under", "near", "along", "beside", "edge", "path", "trail", "road", "side"}
 DROP_DEPTH = lexicon.FALL_DEPTH                # (data/vocab/landform_words.json fall_depths)
 _DEATH_RULES = None
-CLIFF_WORDS = words.SHEER                      # BAKE.6: the one sheer vocabulary (it was cliff, precipice, sheer)
-
-
-def drop_kind(text):
-    """A fall's depth class by its words: a crevice (a gully), a cliff, else a drop (DROP_DEPTH)."""
-    if lexicon.pattern("crevice", "gully").search(text):
-        return "crevice"
-    if CLIFF_WORDS.search(text):
-        return "cliff"
-    return "drop"
 
 
 def _death_rules():
@@ -56,17 +47,6 @@ def is_fall(name, desc):
     matches. For rooms the settle input's `fall_cells` does not list (they are the surface's only); the caller checks the DEATHTRAP flag."""
     text = " ".join(("%s . %s" % (name or "", desc or "")).lower().split())
     return next((k for k, rx in _death_rules() if rx.search(text)), "") == "FALL"
-
-
-def walk_kind(flags, targets, deathtrap):
-    """What an exit is: None (no way: NO_EXIT, no target), "death" (into a deathtrap: never a walk, whatever its flags), "climb"
-    (CLIMB), else "walk". `deathtrap(id)` says whether a target is one."""
-    flags = [f for f in (flags or ()) if f]
-    if not exit_rule.is_exit(flags) or not targets or str(targets[0]) == "-1":
-        return None
-    if any(deathtrap(str(t)) for t in targets):
-        return "death"
-    return "climb" if "CLIMB" in flags else "walk"
 
 
 def name_words(name):

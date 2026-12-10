@@ -21,6 +21,7 @@
     "bake.shared.hand_layer_files",
     "bake.shared.keys",
     "bake.shared.land_codecs",
+    "bake.shared.land_samples",
     "bake.shared.lexicon",
     "bake.shared.manifest",
     "bake.shared.map_seed",
@@ -120,12 +121,13 @@
   {
    "name": "side_plan",
    "modules": [
-    "bake.closed_sides",
-    "bake.open_sides",
-    "bake.side_facts",
-    "bake.side_hand",
-    "bake.side_record",
-    "bake.side_stand"
+    "bake.side_plan",
+    "bake.side_plan.closed_sides",
+    "bake.side_plan.open_sides",
+    "bake.side_plan.side_facts",
+    "bake.side_plan.side_hand",
+    "bake.side_plan.side_record",
+    "bake.side_plan.side_stand"
    ]
   },
   {

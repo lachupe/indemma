@@ -18,7 +18,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-from bake import side_facts as sf  # noqa: E402
+from bake.side_plan import side_facts as sf  # noqa: E402
 import word_cliffs as wc  # noqa: E402
 from bake import story  # noqa: E402
 

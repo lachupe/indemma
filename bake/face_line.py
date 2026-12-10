@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.shared.grid import SIDE_OUT
 from bake.shared.noise import value_noise
 
 WANDER = 3.5                # units: the most a natural face's line stands off the line it is laid from (near two points of the fine grid)
@@ -53,7 +54,6 @@ def warp(xs, zs):
     return _one(zs, xs, zs, SEED_EAST), _one(xs, xs, zs, SEED_NORTH)
 
 
-OUT = {"e": (1.0, 0.0), "w": (-1.0, 0.0), "n": (0.0, 1.0), "s": (0.0, -1.0)}
 
 
 def toward(xs, zs, letter, share=1.0):
@@ -61,7 +61,7 @@ def toward(xs, zs, letter, share=1.0):
     world points: add it to a distance measured into the room from the side (that distance is 0 on the wandering line), or take it from
     one measured out of it. The rooms on both sides of the side get the same line (the opposite letter, the opposite sign). `share`
     (SHARES) shallows the bays where a maker's side cannot take them whole (a word cliff whose bay tip would stand as a blade)."""
-    ex, ny = OUT[letter]
+    ex, ny = SIDE_OUT[letter]
     xs, zs = np.broadcast_arrays(np.asarray(xs, np.float64), np.asarray(zs, np.float64))
     # only the warp's component along `letter` (bake-speed 4c): the other times 0 adds a zero, which changes nothing but the sign of an
     # exact zero, so where the one used is exactly zero the sum is made whole as warp() gives it (the same values, half the noise)

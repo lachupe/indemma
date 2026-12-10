@@ -23,8 +23,8 @@ def main():
     a = ap.parse_args()
     land = None
     if a.banks:
-        from bake import shape_checks
-        land = np.asarray(shape_checks.load_fine(a.folder), np.float32)
+        from bake.shared import land_samples
+        land = np.asarray(land_samples.load_fine(a.folder), np.float32)
     found, doc = spikes(a.folder, land=land)
     rooms_of = {r["id"]: r.get("rooms", []) for r in doc["reaches"]}
     places = collections.Counter(s[3] for s in found)

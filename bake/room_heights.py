@@ -7,7 +7,8 @@ import hashlib
 import heapq
 import math
 
-from bake import landform_field, side_hand, water_rules
+from bake import landform_field, water_rules
+from bake.side_plan import side_hand
 from bake.shared import hand_layer_files
 from bake.shared import solver
 from bake.area_solve import drops_across, solve_area

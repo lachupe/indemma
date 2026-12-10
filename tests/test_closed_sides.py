@@ -1,4 +1,4 @@
-"""The bake's closed sides (BAKE.5 part 6, S3 step 2, bake/closed_sides.py): its numbers are CliffSide's, and its rule on a made-up
+"""The bake's closed sides (BAKE.5 part 6, S3 step 2, bake/side_plan/closed_sides.py): its numbers are CliffSide's, and its rule on a made-up
 land closes a side exactly where the land steps, the words hold or a reading says, and never where a fact is not held.
 
     python3 -m unittest tests.test_closed_sides
@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
-from bake import closed_sides as cs  # noqa: E402
+from bake.side_plan import closed_sides as cs  # noqa: E402
 
 BOX = {"west": 0, "east": 3, "south": 0, "north": 3}
 

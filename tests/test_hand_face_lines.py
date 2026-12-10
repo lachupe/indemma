@@ -1,8 +1,8 @@
-"""A hand face line is a height statement across its side (FIX.798 call C, bake/side_hand.py face_lines()).
+"""A hand face line is a height statement across its side (FIX.798 call C, bake/side_plan/side_hand.py face_lines()).
 
 A line of data/overlays/sides_hand.json whose kind closes a side by the land's step (side_hand.FACE_KINDS: a `cliff`) states its `way`
 (up: the land beyond stands over the room; down: under it) and may state `by_at_least` (else side_hand.FACE_HEIGHT). The story holds it as
-a full bound where a room stands across (faces_across()), the side facts carry it as a hand cliff where none does (bake/side_facts.py).
+a full bound where a room stands across (faces_across()), the side facts carry it as a hand cliff where none does (bake/side_plan/side_facts.py).
 Before, a face line chose only the side's kind, and the side stage laid it where the floors already stepped (5555 N stood 0.7 the wrong
 way). Rules, not map state: the reader, the bound's direction, the one writer, every shipped face line stating its way, and after the bake
 every face line with a room across standing its step.
@@ -20,7 +20,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import side_hand  # noqa: E402
+from bake.side_plan import side_hand  # noqa: E402
 import side_kinds  # noqa: E402
 
 OVERLAYS = os.path.join(ROOT, "data", "overlays")

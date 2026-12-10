@@ -42,7 +42,7 @@ from bake import coarse_bodies as cb
 from bake.shared import grid
 from bake import side_city
 from bake import city_ring
-from bake import side_hand
+from bake.side_plan import side_hand
 from bake import side_compose as sc
 from bake import side_kits as sk
 from bake import side_small

@@ -31,9 +31,9 @@ from __future__ import annotations
 import math
 import statistics
 
-from bake import closed_sides
+from bake.side_plan import closed_sides
 from bake.inputs import miniature_levels
-from bake import side_record as sr
+from bake.side_plan import side_record as sr
 from bake.shared.grid import STEP_MAX as LAND_STEP
 
 TOWARD = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
@@ -187,11 +187,11 @@ def final(rooms, spec, miniatures, lifts, blocks, box, storeys, face_end, land_a
 def stage(rooms, answer, miniatures, world, map_path, settle_sides):
     """final() on the final land of the world folder `world` and heights.json `rooms`, with the map's storeys."""
     import numpy as np
-    from bake import shape_checks
+    from bake.shared import land_samples
     from bake.shared import mapxml
     box = world.load("world.json")["box"]
-    fine = np.asarray(shape_checks.load_fine(world))
-    cuts = shape_checks.load_cuts(world)
+    fine = np.asarray(land_samples.load_fine(world))
+    cuts = land_samples.load_cuts(world)
     blocks = closed_sides.blocks_of(rooms, box)
     storeys = {str(room.id): room.z for room in mapxml.rooms_of(map_path)}
 
@@ -199,7 +199,7 @@ def stage(rooms, answer, miniatures, world, map_path, settle_sides):
         return closed_sides.face_ends(fine, cuts, box, blocks, {(rid, side)})[(rid, side)]
 
     def land_at(east, north):
-        return shape_checks.sample(fine, box, east, north)
+        return land_samples.sample(fine, box, east, north)
 
     return final(rooms, (answer or {}).get("spaces") or {}, miniatures, (answer or {}).get("rooms") or {}, blocks, box, storeys, face_end,
                  land_at, settle_sides)

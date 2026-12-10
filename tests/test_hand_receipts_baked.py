@@ -2,7 +2,7 @@
 
 The bake's data/world/hand_receipts.json (bake/inputs/hand_receipts.py) against the hand layers: each room's `elevation` line of
 layout_hand.json and readings.json, each `set_in` statement of heights_hand.json, each face line's side and each hand line's side of
-sides_hand.json (field `side_line`, the side stage's answer: bake/side_hand.py note_fates()) has exactly one receipt, its verdict one of taken,
+sides_hand.json (field `side_line`, the side stage's answer: bake/side_plan/side_hand.py note_fates()) has exactly one receipt, its verdict one of taken,
 moved, waiting, dropped, and every one but `taken` says why. Skipped where the bake has not written the file yet (before the first bake
 with FIX.832); a rule, not map state: no count is held.
 """
@@ -48,7 +48,7 @@ class HandReceiptsBaked(unittest.TestCase):
         self.assertEqual(missing, [], "set_in statements with no receipt")
 
     def test_every_face_line_side_is_answered(self):
-        from bake import side_hand
+        from bake.side_plan import side_hand
         lines, refused = side_hand.face_lines(hand_layer_files.OVERLAYS)
         rows = {("sides_hand.json", "%s %s %s" % (name, rid, side)) for rid, side, _way, _by, name in lines}
         rows |= {("sides_hand.json", name) for name, _why in refused}
@@ -56,7 +56,7 @@ class HandReceiptsBaked(unittest.TestCase):
         self.assertEqual(missing, [], "face line sides with no receipt")
 
     def test_every_hand_side_line_is_answered(self):
-        from bake import side_hand
+        from bake.side_plan import side_hand
         if side_hand.FIELD not in self.by_field:
             self.skipTest("the world was baked before the side stage noted its hand lines in the book (FIX.832 slice c; NEEDS BAKE)")
         rows = {(side_hand.FILE, "%s %s %s" % (name, rid, side)) for (rid, side), (_kind, name) in side_hand.hand_sides(hand_layer_files.OVERLAYS).items()}

@@ -153,7 +153,7 @@ class OpenSides(unittest.TestCase):
         cls.shut = sb.build(sb.synthetic(cls.box, rooms, land=19.5), "quick", 2, lambda m: None)
 
     def faults(self, result):
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         plates = result["document"]["plates"]
         sides = [{"room": rid, "side": "west"} for rid in self.west]
         return OS.open_side_faults(result["fine"].astype(np.float32), self.box, plates, sides, sb.FINE)
@@ -216,7 +216,7 @@ class ClosedSideBanks(unittest.TestCase):
 
     def strip(self, room_id, side, out_from, out_to, lateral=-6.0):
         """The points of one room's side from out_from to out_to units past it, away from its ends: (their heights, their water labels)."""
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         rect = {"1": (3.5, 4.5, 1.0, 1.0), "2": (4.5, 4.5, 1.0, 1.0), "3": (5.5, 4.5, 1.0, 1.0)}[room_id]
         rows, columns = self.fine.shape
         J, I = np.meshgrid(np.arange(rows), np.arange(columns), indexing="ij")
@@ -237,7 +237,7 @@ class ClosedSideBanks(unittest.TestCase):
                                     "%s's %s side holds the water with a bank about a storey over it" % (rid, side))
 
     def test_the_water_is_off_the_line_and_the_bank_wanders(self):
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         for rid, side in (("1", "north"), ("3", "south"), ("2", "south")):
             _, label = self.strip(rid, side, -1.0, 8.0)
             self.assertFalse((label > 0).any(), "no water on %s's %s side line, nor past it" % (rid, side))
@@ -255,7 +255,7 @@ class ClosedSideBanks(unittest.TestCase):
     def test_the_cut_fades_out_at_an_end_the_water_runs_on_through(self):
         """Room 3's north side ends west at room 2, whose north is open (not joined): the water there runs on to the line, so the cut fades to
         nothing toward that end, never a square step on the cell's corner (S7b, Nan Duin 297: a river crossing rooms aslant cut into steps)."""
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         rows, columns = self.fine.shape
         J, I = np.meshgrid(np.arange(rows), np.arange(columns), indexing="ij")
         rect = (5.5, 4.5, 1.0, 1.0)
@@ -288,7 +288,7 @@ class ClosedSideBanks(unittest.TestCase):
         """Across room 2's south side lies room 5's rect (a dry room, floor 26): the bank may stand in it (S6: the plane solve holds that room
         CLOSED_BANK over the water, so the bank eases into its plate instead of stopping at a lip on the rect line)."""
         rows, columns = self.fine.shape
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         J, I = np.meshgrid(np.arange(rows), np.arange(columns), indexing="ij")
         out, lat, _ = OS.side_distances(I, J, (4.5, 4.5, 1.0, 1.0), "south", self.box, sb.FINE)
         m = (out > 0.5) & (out < 1.5) & (lat < -4.0)
@@ -318,7 +318,7 @@ class ClosedSideOverADrop(unittest.TestCase):
         cls.label = np.zeros((rows, columns), np.int32)
         for j, i, n, k in result["water"]["runs"]:
             cls.label[j, i:i + n] = k
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         J, I = np.meshgrid(np.arange(rows), np.arange(columns), indexing="ij")
         i0, i1 = int(round((3.5 - cls.box["west"] + 0.5) * sb.FINE - 0.5)) + 1, int(round((6.5 - cls.box["west"] + 0.5) * sb.FINE - 0.5)) + 1
         j0, j1 = int(round((cls.box["north"] + 0.5 - 5.5) * sb.FINE - 0.5)) + 1, int(round((cls.box["north"] + 0.5 - 4.5) * sb.FINE - 0.5)) + 1
@@ -406,7 +406,7 @@ class ClosedSideBesideAnUnbankedRoomOfWater(unittest.TestCase):
         self.assertIn(("1", "south"), self.banks["banked"])
 
     def test_their_middles_read_the_water_floor(self):
-        from bake import shape_checks
+        from bake.shared import land_samples
         level = np.zeros(int(self.label.max()) + 1, np.float32)
         for r in self.doc["reaches"]:
             level[r["id"]] = r["level"]
@@ -416,7 +416,7 @@ class ClosedSideBesideAnUnbankedRoomOfWater(unittest.TestCase):
             fy = (self.box["north"] + 0.5 - y) * sb.FINE - 0.5
             i, j = int(np.floor(fx)), int(np.floor(fy))
             self.assertTrue((self.label[j:j + 2, i:i + 2] > 0).all(), "room %s's middle is its water" % rid)
-            v = shape_checks.sample(walked, self.box, x, y)
+            v = land_samples.sample(walked, self.box, x, y)
             self.assertLessEqual(abs(v - self.LEVEL), 0.06, "room %s reads its floor at its middle: %.3f" % (rid, v))
 
 
@@ -468,7 +468,7 @@ class TheSea(unittest.TestCase):
         self.assertFalse(self.reach("17").get("sea"))
 
     def test_no_strip_of_land_to_the_sea(self):
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         fine = self.result["fine"].astype(np.float32)
         sides = [{"room": rid, "side": "west"} for rid in self.west]
         self.assertEqual(OS.open_side_faults(fine, self.box, self.result["document"]["plates"], sides, sb.FINE), [])
@@ -487,7 +487,7 @@ class TheSea(unittest.TestCase):
 
     def test_the_sea_edge_wanders(self):
         """The combined trial 00424d2de: the gulf's water met the deep sea on one column along 11 cells (no straight lines in nature)."""
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         rows = np.arange(0, 11 * sb.FINE)
         reach = OS.sea_reach_units(np.full(rows.shape, 480.0), rows)
         self.assertGreaterEqual(float(reach.min()), OS.SEA_REACH, "never short of the room's ground's blend")
@@ -526,7 +526,7 @@ class TheSea(unittest.TestCase):
 
     def test_the_sea_level_is_the_recipes(self):
         """OS.SEA_LEVEL, the sea's level where the bake passes none, is the recipe's: lift_of(0), bake.json's height curve's first point."""
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         with open(os.path.join(WORLD, "bake.json")) as handle:
             curve = json.load(handle)["heights"]["height_curve"]
         self.assertEqual(curve[0][0], 0)
@@ -555,7 +555,7 @@ class TheSeaAtItsLevel(unittest.TestCase):
         inputs = dict(sb.synthetic(cls.box, rooms, land=cls.SEA - 0.2), open_sides={rid: ["west"] for rid in cls.west}, sea_rooms=cls.west,
                       sea_level=cls.SEA)
         # the sea's water at its furthest along the whole side (SEA_REACH + SEA_REACH_NOISE, no wander), where the spikes stood
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         reach, noise = OS.SEA_REACH, OS.SEA_REACH_NOISE
         OS.SEA_REACH, OS.SEA_REACH_NOISE = reach + noise, 0.0
         try:
@@ -565,7 +565,7 @@ class TheSeaAtItsLevel(unittest.TestCase):
         cls.doc = cls.result["water"]["document"]
 
     def test_no_land_over_the_sea_past_its_open_sides(self):
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         fine = self.result["fine"].astype(np.float32)
         sides = [{"room": rid, "side": "west"} for rid in self.west]
         self.assertEqual(OS.open_side_faults(fine, self.box, self.result["document"]["plates"], sides, sb.FINE, sea_level=self.SEA), [])
@@ -585,7 +585,7 @@ class TheSeaAtItsLevel(unittest.TestCase):
 
     def test_sea_faults_unit(self):
         """The check reads the apron past a side of the sea's water, out to SEA_APRON; another room's own ground there is not the sea."""
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         box = {"west": 0, "east": 13, "south": 0, "north": 10}
         fine = np.zeros((11 * sb.FINE, 14 * sb.FINE), np.float32)
         side = [("1", "west", (4.5, 3.5, 1.0, 1.0), 0.0)]
@@ -597,7 +597,7 @@ class TheSeaAtItsLevel(unittest.TestCase):
         self.assertEqual(OS.sea_faults(fine, box, side, sb.FINE, [(3.0, 3.5, 1.0, 1.0)]), [], "in another room's rect: its ground")
 
     def test_the_apron_runs_past_the_seas_water(self):
-        from bake import open_sides as OS
+        from bake.side_plan import open_sides as OS
         self.assertGreaterEqual(OS.SEA_APRON, OS.SEA_REACH + OS.SEA_REACH_NOISE + 16.0 / sb.FINE + 1.0,
                                 "the first dry point past the sea's water, and a bank's band past it, are in the apron")
         self.assertEqual(OS.apron_reach(True), OS.SEA_APRON)

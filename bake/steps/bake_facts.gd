@@ -78,7 +78,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 			over.append(id)
 	var deathtraps: Array = []
 	# The falls among them (MapLayout.fall_cell(), the one rule of SpaceRulesMap.death_kind()): the bake makes their lips and beds
-	# (a drop at the edge of the room stepping in: bake/side_facts.py death_facts(), FIX.493) and stands the rooms that step into them over the floor below (story_fall_edges()). FEAT.91 packages 5, 20.
+	# (a drop at the edge of the room stepping in: bake/side_plan/side_facts.py death_facts(), FIX.493) and stands the rooms that step into them over the floor below (story_fall_edges()). FEAT.91 packages 5, 20.
 	var falls: Array = []
 	var sea_rooms: Array = []
 	# The rooms of open water the game wades rather than swims (WaterRooms.waded(), the one rule): the bake carves their bed at

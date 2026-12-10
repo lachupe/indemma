@@ -53,7 +53,7 @@ from bake import desolation as dz
 from bake import side_compose as sc
 from bake import side_frame as fr
 from bake import side_one_wall as one_wall
-from bake import side_stand as sstand
+from bake.side_plan import side_stand as sstand
 from bake.room_rules import wall_kits
 
 KIT = "kit_wall"
@@ -419,7 +419,7 @@ def lifted_in(lows):
 
 
 def tiers(lows, height, built, shared=True):
-    """[(foot, height, lifted)] of a segment whose ground is `lows` (a's side, b's, the line's), by B5's one rule (bake/side_stand.py): a drop of
+    """[(foot, height, lifted)] of a segment whose ground is `lows` (a's side, b's, the line's), by B5's one rule (bake/side_plan/side_stand.py): a drop of
     FACE_STEP or more between the floors is the higher room's wall on its floor (the lower room's side is the face between); a smaller step is one
     wall stretched from the lowest ground, at most STRETCH_MOST (it reaches both floors), else a course of each room's own on its floor. Floors that
     agree (FLOOR_AGREE): one wall stretched over the drop from the lowest ground, or past STRETCH_MOST one on each built floor (the lower drawn down

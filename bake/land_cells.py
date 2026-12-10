@@ -6,7 +6,7 @@ or in the file written from them (land_cells.bin: one byte a cell, bit 0 sea, bi
     LandCells(folder).sea(xs, ys), .land(xs, ys), .tiles()          write(folder, box, tiles)
 
 `sea` is the mean of the cell's classes.bin texels, summed in float32 in the texels' order, its blue at or over
-land_codecs.READ_SEA; `land` is shape_checks.sample_drawn_many() at the cell's middle (the land as drawn, on the fine grid and its
+land_codecs.READ_SEA; `land` is land_samples.sample_drawn_many() at the cell's middle (the land as drawn, on the fine grid and its
 cuts) over 0.5. A cell outside the world's box is neither."""
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import zlib
 
 import numpy as np
 
-from bake import shape_checks
+from bake.shared import land_samples
 from bake.shared import land_codecs
 from bake.shared.world_io import as_folder, read_raster
 
@@ -59,7 +59,7 @@ class LandCells:
     @property
     def cuts(self):
         if self._cuts is False:
-            cuts = shape_checks.load_cuts(self.world)
+            cuts = land_samples.load_cuts(self.world)
             if cuts is not None and cuts.shape != self.fine.shape:
                 raise NoLand("%s: the cuts raster %s does not fit the fine grid %s" % (getattr(self.world, "root", ""), cuts.shape, self.fine.shape))
             self._cuts = cuts
@@ -88,7 +88,7 @@ class LandCells:
         xs, ys = np.asarray(xs, np.int64), np.asarray(ys, np.int64)
         if not xs.size:
             return np.zeros(xs.shape, bool)
-        drawn = shape_checks.sample_drawn_many(self.fine, self.cuts, self.box, xs.astype(np.float64), ys.astype(np.float64))
+        drawn = land_samples.sample_drawn_many(self.fine, self.cuts, self.box, xs.astype(np.float64), ys.astype(np.float64))
         return self.inside(xs, ys) & (drawn > LAND_OVER)
 
     def raster(self):

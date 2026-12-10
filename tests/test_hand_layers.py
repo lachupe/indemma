@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
 sys.path.insert(0, TOOLS)
 sys.path.insert(0, os.path.dirname(TOOLS))  # the project, for the package bake
-from bake import side_facts as sf  # noqa: E402
+from bake.side_plan import side_facts as sf  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake import hand, story
 from bake.inputs import hand_readers

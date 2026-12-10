@@ -71,7 +71,7 @@ from bake import abrupt_face, face_line
 from bake.shared import land_codecs, words  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.shared import vocab  # noqa: E402
-from bake.side_record import FAMILY_LETTER, SIDE_ORDER  # noqa: E402
+from bake.side_plan.side_record import FAMILY_LETTER, SIDE_ORDER  # noqa: E402
 
 ROOT = PROJECT
 SIDE_TABLE_NAME = "side_kinds.json"     # the bake's own output in its folder (side_kinds.stage(), BAKE.12)
@@ -576,14 +576,14 @@ def run(world, map_path, say=print, write=True, rooms_out=None, abrupt=None):
     each room's face sides as heights.json `faces`, where `write`. Returns the census; `rooms_out` (a dict) takes each room's face sides
     with their reasons (the command line's --rooms). `world`: its path or a WorldFolder (bake/shared/world_io.py; the planes stage's, held).
     `abrupt`: the abrupt faces {frozenset({a, b}): owner} (PlanesContext.abrupt_faces); None: the hills' of the world's land objects."""
-    from bake import shape_checks as sc
+    from bake.shared import land_samples
     from bake.shared.world_io import as_folder
     world = as_folder(world)
-    bits = sc.load_cuts(world)
+    bits = land_samples.load_cuts(world)
     if bits is None:
         say("face kinds: no cuts.bin, nothing tagged")
         return {"written": False}
-    fine = np.asarray(sc.load_fine(world), np.float32)
+    fine = np.asarray(land_samples.load_fine(world), np.float32)
     rooms, cells = load_rooms(world, map_path)
     water, sea = load_water(world, fine.shape)
     box = world.load("world.json")["box"]

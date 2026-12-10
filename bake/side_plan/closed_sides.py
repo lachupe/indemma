@@ -41,15 +41,15 @@ import re
 
 import numpy as np
 
-from bake import shape_checks
-from bake import side_facts
+from bake.shared import land_samples
+from bake.side_plan import side_facts
 from bake.shared import words
-from bake import side_record as sr
+from bake.side_plan import side_record as sr
 from bake.shared.grid import FINE, STEEP_MIN, STEP_MAX
 from bake.shared.common import ENCLOSED   # noqa: F401  (side_record's exit rule names it)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OVERLAYS = os.path.join(os.path.dirname(HERE), "data", "overlays")
+OVERLAYS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "data", "overlays")
 LAYERS = ("readings_sides.json", "readings.json", "layout_hand.json")      # MapOverlay.DEFAULTS' layers with side_kinds, lowest first
 
 # The numbers the client keeps for its look (src/runtime/ground/cliff_side.gd; tests/test_closed_sides.py keeps them equal)
@@ -165,13 +165,13 @@ def side_kinds(keys):
 
 def blocks_of(rooms, box):
     """{room id: (east cell of its middle, north cell of its middle, width in cells, depth in cells, (cell x range), (cell y range))} of
-    the rooms the land holds (heights.json rooms with a `core`): the rectangle the bake stamped (shape_checks.block_of())."""
+    the rooms the land holds (heights.json rooms with a `core`): the rectangle the bake stamped (land_samples.block_of())."""
     out = {}
     for rid, row in rooms.items():
         if not row.get("core") or not row.get("inset") or len(row.get("sides") or "") != len(sr.SIDE_ORDER):
             continue
-        i0, i1, j0, j1 = shape_checks.block_of(row)
-        east, north = shape_checks.centre(row, box)
+        i0, i1, j0, j1 = land_samples.block_of(row)
+        east, north = land_samples.centre(row, box)
         out[rid] = (east, north, (i1 - i0) / float(FINE), (j1 - j0) / float(FINE),
                     (i0 // FINE, (i1 - 1) // FINE), (j0 // FINE, (j1 - 1) // FINE))
     return out
@@ -305,7 +305,7 @@ def face_profiles(fine, cuts, box, blocks, owners):
     local_z = (HALF + depth)[None, None, :] * nz[:, None, None] + along[None, :, None] * nx[:, None, None]
     east = east_c[:, None, None] + local_x * scale_x[:, None, None] / CELL
     north = north_c[:, None, None] - local_z * scale_z[:, None, None] / CELL
-    heights = shape_checks.sample_drawn_many(fine, cuts, box, east, north)
+    heights = land_samples.sample_drawn_many(fine, cuts, box, east, north)
     step = np.diff(heights, axis=2)
     steep = np.abs(step) >= STEEP_SLOPE * dx
     rise = np.where(steep & (step > 0), step, 0.0).sum(axis=2)
@@ -500,8 +500,8 @@ def stage(rooms, world, map_path, canyons=None):
     from bake.shared import mapxml
     from bake.inputs import room_reading as rr
     box = world.load("world.json")["box"]
-    fine = shape_checks.load_fine(world)
-    cuts = shape_checks.load_cuts(world)
+    fine = land_samples.load_fine(world)
+    cuts = land_samples.load_cuts(world)
     keys, _ = rr.by_key(rr.load(map_path))
     kinds, curated = side_kinds(keys)
     all_rooms = mapxml.rooms_of(map_path)

@@ -15,7 +15,7 @@ Where the room across a face names a cliff toward the crest (its words' face on 
 rears up to the north"), the drop happens at the side: the strip runs on to the face's top and the face's foot stands on the side's
 natural face line (bake/face_line.py) folded into the crest's cell, SIDE_FOOT_IN to SIDE_FOOT_IN + 2 SIDE_SHARE WANDER units in, never
 on the cell line itself (the user's rule, nothing natural on a cell line: the join's wander_off() cannot move a held face; --verify's
-straight faces; every other crest face ends short of that line too, its strip narrowed, then its face steepened), so the side reads a cliff (bake/closed_sides.py measures the land across the line); words over area over maps.
+straight faces; every other crest face ends short of that line too, its strip narrowed, then its face steepened), so the side reads a cliff (bake/side_plan/closed_sides.py measures the land across the line); words over area over maps.
 A pass top (land_crest saddles, R6/R10) seats one crest crossing at its `crossing` room: a stub from the room's middle toward each side
 the top's words say the land rises (`up`), its top from the road's floor up to the land a cell on, its other sides faces where the land
 is lower; the road's own stand is never narrowed (the crossing is the road's notch). A pass top is a notch in one ridge: where its words

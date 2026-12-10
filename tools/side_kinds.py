@@ -56,9 +56,9 @@ HAND_COMMENT = [
     'The user\'s lines of closed sides (FEAT.91 package 17, the user 2026-10-25: "I will sometimes give my opinion on '
     'what this or the other line (a set of neighbouring sides) should be ... And this should then be prefered"). '
     'Read by tools/side_kinds.py: the strongest evidence, above a room\'s own words; a line\'s sides are one run.',
-    'lines: {"<name>": {"kind": one of bake/side_hand.py HAND_KINDS, "sides": ["<map room id> <north|east|south|west>", '
+    'lines: {"<name>": {"kind": one of bake/side_plan/side_hand.py HAND_KINDS, "sides": ["<map room id> <north|east|south|west>", '
     '...], "origin": "hand", "evidence": who said it, when, their words}}. Write with tools/side_kinds.py --add-line.',
-    'A line of a face kind (cliff: bake/side_hand.py face_lines()) also states "way": "up" (the land beyond stands over the room) or "down" '
+    'A line of a face kind (cliff: bake/side_plan/side_hand.py face_lines()) also states "way": "up" (the land beyond stands over the room) or "down" '
     '(under it), and may state "by_at_least" (the step at the least, else side_hand.FACE_HEIGHT): a height statement the story and the '
     'side facts hold (FIX.798 call C).',
 ]
@@ -597,11 +597,11 @@ def refuse_parapet(mm, name, sides, bridges):
 
 
 def add_line(path, name, kind, sides, evidence, way=None, by_at_least=None):
-    """Write one hand line into the layer at `path` (replacing a line of that name). Only a kind the bake lays (bake/side_hand.py HAND_KINDS): a
+    """Write one hand line into the layer at `path` (replacing a line of that name). Only a kind the bake lays (bake/side_plan/side_hand.py HAND_KINDS): a
     line of another kind (`mist`, a word's barrier) was dropped by the bake without a word (2026-12-03). A line of a face kind (side_hand.py
     face_lines(): the land's step closes it) states its `way` (up: the land beyond over the room, down: under it) and may state `by_at_least`
     (else side_hand.FACE_HEIGHT): FIX.798 call C, the story and the side facts hold it."""
-    from bake import side_hand
+    from bake.side_plan import side_hand
     if kind not in side_hand.HAND_KINDS:
         raise ValueError('not a kind the bake lays on a side: %s (%s)' % (kind, ', '.join(sorted(side_hand.HAND_KINDS))))
     face = side_hand.HAND_KINDS.get(kind) in side_hand.FACE_KINDS
@@ -873,7 +873,7 @@ def main():
     ap.add_argument('--to', dest='end', help='... to this one')
     ap.add_argument('--evidence', help='the hand line\'s evidence: who said it, when, their words')
     ap.add_argument('--way', choices=('up', 'down'), help='a face line (cliff): the land beyond stands over the room (up) or under it (down)')
-    ap.add_argument('--by-at-least', type=float, help='a face line: the step at the least (default bake/side_hand.py FACE_HEIGHT)')
+    ap.add_argument('--by-at-least', type=float, help='a face line: the step at the least (default bake/side_plan/side_hand.py FACE_HEIGHT)')
     a = ap.parse_args()
     if a.add_line:
         if not (a.kind and a.evidence and (a.sides or (a.start and a.end))):

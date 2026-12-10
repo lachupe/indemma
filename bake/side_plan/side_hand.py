@@ -64,7 +64,7 @@ def hand_sides(overlays_dir):
 def face_lines(overlays_dir):
     """([(map room id, side, way, height, line name)], [(line name, why)]) of the hand's face lines (sides_hand.json in `overlays_dir`, a kind
     HAND_KINDS lays as one of FACE_KINDS): the one reader of a face line's height statement (the story's bound across, faces_across(); the
-    side facts, bake/side_facts.py). A face line with no `way` of FACE_WAYS, or a `by_at_least` that is no positive number, is refused."""
+    side facts, bake/side_plan/side_facts.py). A face line with no `way` of FACE_WAYS, or a `by_at_least` that is no positive number, is refused."""
     path = os.path.join(overlays_dir, "sides_hand.json")
     if not os.path.exists(path):
         return [], []
@@ -94,14 +94,14 @@ def faces_across(lines, rooms, ids):
     by the line's height; `down`, under it. A way between the two (either way, as a `set_in` against an exit) wins: no bound (1197's one-way
     south into the river 1199 across 1199's north face line)."""
     from bake.shared import vocab
-    from bake.face_line import OUT                       # a side's letter -> its step out of the room (east, north)
+    from bake.shared.grid import SIDE_OUT
     letter_of = vocab.letters(4)
     at = {(rooms[i]["x"], rooms[i]["y"], rooms[i]["z"]): i for i in ids if i in rooms}
     out = set()
     for rid, side, way, by, _name in lines:
         if rid not in rooms or rid not in ids:
             continue
-        room, (dx, dy) = rooms[rid], (int(v) for v in OUT[letter_of[side]])
+        room, (dx, dy) = rooms[rid], (int(v) for v in SIDE_OUT[letter_of[side]])
         across = at.get((room["x"] + dx, room["y"] + dy, room["z"]))
         if across is None or across == rid or any(t == other for a, other in ((rid, across), (across, rid))
                                                   for _d, targets, _f in rooms[a].get("exits") or () for t in targets):
@@ -210,7 +210,7 @@ def face_line_receipts(book, file, lines, refused, rooms, floors):
     """The receipts of the hand's face lines (sides_hand.json, face_lines(): FIX.798 call C, a face line is a height
     statement across its side), one a side (row "<line> <room> <side>", field `face_line`). Where a room stands across on the land
     (faces_across()), the line is taken where the floors stand its step and moved (by how much they do) where they do not; with no
-    room across, or a way across that wins, it waits for the land beyond (bake/side_facts.py, frame_land.lay_faces()), which bake/tools/verify.py
+    room across, or a way across that wins, it waits for the land beyond (bake/side_plan/side_facts.py, frame_land.lay_faces()), which bake/tools/verify.py
     reads back; a line refused (no way, no height) waits for its fix. `rooms` {id: {x, y, z, exits}}, `floors` {room: floor}."""
     for name, why in refused or ():
         hand_receipts.note(book, file, name, "face_line", "waiting", "refused: %s" % why)
@@ -220,7 +220,7 @@ def face_line_receipts(book, file, lines, refused, rooms, floors):
         bound = faces_across([line], rooms, set(floors))
         if not bound:
             hand_receipts.note(book, file, row, "face_line", "waiting",
-                 "no room across on the land, or a way across wins: the land beyond carries the step (bake/side_facts.py, frame_land.lay_faces())")
+                 "no room across on the land, or a way across wins: the land beyond carries the step (bake/side_plan/side_facts.py, frame_land.lay_faces())")
             continue
         upper, lower, need = bound[0]
         got = floors[upper] - floors[lower]

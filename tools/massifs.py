@@ -37,7 +37,8 @@ from bake import face_line
 from bake.shared import land_codecs  # noqa: E402
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
 from bake.shared.common import env  # noqa: E402
-from bake import fall_cliff, side_record
+from bake import fall_cliff
+from bake.side_plan import side_record
 from bake.shared import vocab  # noqa: E402
 OVERLAY = os.path.join(os.path.dirname(HERE), "data", "overlays", "massifs.json")
 STYLES = ("sheer", "stepped", "spires")

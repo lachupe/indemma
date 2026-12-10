@@ -45,8 +45,8 @@ from bake.shared.surface_recipe import UNIT  # noqa: E402
 from bake.shared.ctx import pt_of  # noqa: E402
 from bake.shared.noise import smoothstep  # noqa: E402
 from bake import wade, water_joins, water_verdict  # noqa: E402
-from bake import side_record  # noqa: E402
-from bake import shape_checks as sc  # noqa: E402
+from bake.side_plan import side_record  # noqa: E402
+from bake.shared import land_samples  # noqa: E402
 from bake import arda_rivers, water_model
 from bake.shared import land_codecs, lexicon, vocab, words  # noqa: E402
 from bake.shared.common import WATER_TERRAINS, UnionFind  # noqa: E402,F401
@@ -1526,7 +1526,7 @@ def load_aprons(keep):
     """The open-water sides of the rooms of water (D3, surface.json features.open_water) as masks of fine points: [(j0, j1, i0, i1, mask)]
     of each side's apron (bake/open_sides.apron(): the room's half by the side and OPEN_APRON units past it), where the water stage left
     no bank and its water runs out over the side. Read once by the stage (PlanesContext.aprons)."""
-    from bake import open_sides as OS
+    from bake.side_plan import open_sides as OS
     surface = world_json(keep, "surface.json")
     meta = world_json(keep, "world.json")
     box, plates, out = meta["box"], surface.get("plates") or {}, []
@@ -1747,7 +1747,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                 foreign |= dbg_owner == o_k
         wgt[~ins & foreign] = 0.0
         # the sea (the bake's sea mask, bake/sea.py): its land and its water stay the bake's (a tile's carve takes the gulf for a
-        # river: sea_colour_smoke, waterfront_smoke); so do an open side's apron (D3, bake/open_sides.py: the water stage's water runs out
+        # river: sea_colour_smoke, waterfront_smoke); so do an open side's apron (D3, bake/side_plan/open_sides.py: the water stage's water runs out
         # over the side, no bank: a tile's hill eased over it put land back on the Lhun mouth's open side, 104359 north)
         sea = sea_points(pc.sea, j0, j1, i0, i1) | apron_points(pc.aprons, j0, j1, i0, i1)
         wgt[sea] = 0.0
@@ -1911,7 +1911,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                     report["sides_changed"] += 1
             if rid in reg and rid in g.get("core_box", {}) and "core" in e:
                 # round 4: a natural room's shrunk core (built rooms keep today's); the block (core and insets) stays as it was
-                b0, b1, b2, b3 = sc.block_of(e)
+                b0, b1, b2, b3 = land_samples.block_of(e)
                 c0, c1, c2, c3 = g["core_box"][rid]
                 e["core"] = [int(c0), int(c1), int(c2), int(c3)]
                 e["inset"] = [max(int(c2 - b2), 0), max(int(b1 - c1), 0), max(int(b3 - c3), 0), max(int(c0 - b0), 0)]   # (a built room's core grown to its rect, rect_points)
@@ -1954,7 +1954,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                     report["plates_moved"] = report.get("plates_moved", 0) + 1
                     report.setdefault("plates_in_core", []).append(rid)
             if False:
-                b0, b1, b2, b3 = sc.block_of(e)
+                b0, b1, b2, b3 = land_samples.block_of(e)
                 js_, is__ = np.nonzero(owner == k_of[rid])
                 gi, gj = is__ + i0, js_ + j0
                 ok = (gi >= b0) & (gi < b1) & (gj >= b2) & (gj < b3)
