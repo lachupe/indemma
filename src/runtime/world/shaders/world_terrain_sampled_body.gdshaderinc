@@ -18,11 +18,12 @@ uniform int bake_layer[3];
 uniform int bake_row[3];
 uniform int bake_chunks[3];
 uniform int bake_held[96];
-uniform sampler2DArray far_levels : filter_linear, repeat_disable;
+uniform sampler2DArray far_levels : filter_linear_mipmap, repeat_disable;
 uniform vec2 far_first[3];
 uniform int far_held[3];
 uniform int far_tiles[3];
 uniform vec4 far_shape[3];
+uniform float far_lod_last = 0.0;
 
 const int FAR_LEVELS = 3;
 const int FAR_PASSES = 3;
@@ -44,7 +45,7 @@ vec4 bake_read(int slot, int pass_index, vec2 xz) {
 	return texture(bake_near_levels, vec3(xz / bake_rect[slot].z, float(bake_layer[slot] + pass_index)));
 }
 
-float far_use(int level, vec2 field, float pixel, out vec3 at) {
+float far_use(int level, vec2 field, float pixel, out vec3 at, out float lod) {
 	vec4 shape = far_shape[level];
 	int ring = far_tiles[level];
 	if (ring <= 0) {
@@ -63,6 +64,7 @@ float far_use(int level, vec2 field, float pixel, out vec3 at) {
 	}
 	float side = shape.y + 2.0 * shape.z;
 	at = vec3(((field - tile * span) / shape.x + shape.z) / side, shape.w + float(index * FAR_PASSES));
+	lod = clamp(log2(max(pixel / shape.x, 1.0)), 0.0, far_lod_last);
 	vec2 inside = (field - far_first[level] * span) / (span * float(ring));
 	vec2 edge = min(inside, 1.0 - inside);
 	float last = level == FAR_LEVELS - 1 || far_tiles[min(level + 1, FAR_LEVELS - 1)] <= 0 ? 1.0 : 0.0;
@@ -85,10 +87,11 @@ void land_baked(vec2 xz, vec2 class_wander, out vec3 colour, out vec3 bump, out 
 	vec2 field = vec2(xz.x + world_origin.x * 16.0, xz.y - world_origin.y * 16.0);
 	for (int level = 0; level < FAR_LEVELS && left > 0.001; level++) {
 		vec3 at;
-		float use = far_use(level, field, pixel, at) * left;
+		float lod;
+		float use = far_use(level, field, pixel, at, lod) * left;
 		if (use > 0.0) {
 			for (int p = 0; p < FAR_PASSES; p++) {
-				sums[p] += texture(far_levels, vec3(at.xy, at.z + float(p))) * use;
+				sums[p] += textureLod(far_levels, vec3(at.xy, at.z + float(p)), lod) * use;
 			}
 			left -= use;
 		}

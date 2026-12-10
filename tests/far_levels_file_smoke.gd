@@ -7,7 +7,7 @@ func run() -> void:
 	var folder: String = ProjectSettings.globalize_path(test_path("far_levels"))
 	DirAccess.make_dir_recursive_absolute(folder)
 	var printed: Array = []
-	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/far_levels_sample.py"), folder, "1400"], printed, true)
+	var code: int = OS.execute("python3", [ProjectSettings.globalize_path("res://tests/far_levels_sample.py"), folder], printed, true)
 	check(code == 0, "tests/far_levels_sample.py wrote the sample (exit %d) %s" % [code, printed])
 	var expected: Variant = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("expected.json")))
 	if code != 0 or not expected is Dictionary:
@@ -46,22 +46,26 @@ func check_tiles(file: FarLevelsFile, made: Dictionary) -> void:
 		check_eq(images.size(), (row["sha256"] as Array).size(), "tile %s of level %d has every pass" % [at, level])
 		for index: int in range(images.size()):
 			var image: Image = images[index]
-			check(image.get_format() == FarLevelsFile.PIXELS and image.get_width() == file.levels()[level].side(),
-				"pass %d of tile %s is block compressed at the level's size with its apron" % [index, at])
-			check_eq(_sha(image.get_data()), str(row["sha256"][index]),
+			check(image.get_format() == FarLevelsFile.PIXELS and image.get_width() == file.levels()[level].side() and image.has_mipmaps(),
+				"pass %d of tile %s is block compressed at the level's size with its apron and a mip chain" % [index, at])
+			check_eq(file.levels()[level].mips, int(row["mips"]), "level %d holds the mips its apron allows" % level)
+			check_eq(_sha(image.get_data().slice(0, int(row["bytes"]))), str(row["sha256"][index]),
 				"pass %d of tile %s holds the bytes written" % [index, at])
 			image.decompress()
 			image.convert(Image.FORMAT_RGBA8)
-			for n: int in range(samples.size()):
-				var e: int = int(samples[n][0]) % image.get_width()
-				var s: int = int(samples[n][1]) % image.get_height()
-				var colour: Color = image.get_pixel(e, s)
-				var want: Array = row["samples"][index][n]
-				var got: Array = [colour.r8, colour.g8, colour.b8, colour.a8]
-				var off: int = 0
-				for c: int in range(4):
-					off = maxi(off, absi(int(got[c]) - int(want[c])))
-				check(off <= 2, "pass %d of tile %s decodes at %d,%d as the writer's decode: %s against %s" % [index, at, e, s, got, want])
+			var data: PackedByteArray = image.get_data()
+			for mip: int in range(int(row["mips"])):
+				var side: int = image.get_width() >> mip
+				var base: int = image.get_mipmap_offset(mip)
+				for n: int in range(samples.size()):
+					var e: int = int(samples[n][0]) % side
+					var s: int = int(samples[n][1]) % side
+					var at_byte: int = base + (s * side + e) * 4
+					var want: Array = row["samples"][index][mip][n]
+					var off: int = 0
+					for c: int in range(4):
+						off = maxi(off, absi(data[at_byte + c] - int(want[c])))
+					check(off <= 2, "pass %d mip %d of tile %s decodes at %d,%d as the writer's decode: %s" % [index, mip, at, e, s, want])
 	for absent: Variant in made["absent"]:
 		var level: int = int(absent[0])
 		var at := Vector2i(int(absent[1]), int(absent[2]))

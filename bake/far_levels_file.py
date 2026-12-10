@@ -11,9 +11,9 @@ import numpy as np
 from bake import bc3
 
 MAGIC = b"FARL"
-VERSION = 2
+VERSION = 3
 HEAD = "<4sIIIII"
-LEVEL = "<fIII"
+LEVEL = "<fIIII"
 ENTRY = "<IiiQI"
 PARTS = 4
 PART_LIMIT = 95_000_000
@@ -37,8 +37,36 @@ def tile_of(spec_level, east, south):
     return math.floor(east / span), math.floor(south / span)
 
 
+def mips_of(spec_level):
+    count, step = 1, 2
+    while spec_level["apron"] >= step and spec_level["apron"] % step == 0 and spec_level["tile"] % step == 0:
+        count, step = count + 1, step * 2
+    return count
+
+
+def mip_sides(spec_level):
+    return [side_of(spec_level) >> k for k in range(mips_of(spec_level))]
+
+
+def blocked(side):
+    return -(-side // bc3.BLOCK) * bc3.BLOCK
+
+
+def mip_bytes(side):
+    return blocked(side) * blocked(side) * bc3.BLOCK_BYTES // (bc3.BLOCK * bc3.BLOCK)
+
+
 def pass_bytes(spec_level):
-    return side_of(spec_level) * side_of(spec_level) * bc3.BLOCK_BYTES // (bc3.BLOCK * bc3.BLOCK)
+    return sum(mip_bytes(side) for side in mip_sides(spec_level))
+
+
+def mips_in(spec_level, data):
+    out, at = [], 0
+    for side in mip_sides(spec_level):
+        size = mip_bytes(side)
+        out.append(bc3.decode(data[at:at + size], blocked(side), blocked(side))[:side, :side])
+        at += size
+    return out
 
 
 def blob_of(spec_level, passes):
@@ -59,7 +87,7 @@ def part_bytes(index, held, levels, parts=PARTS):
     table = list(levels) if index == 0 else []
     at_byte = struct.calcsize(HEAD) + len(table) * struct.calcsize(LEVEL) + len(held) * struct.calcsize(ENTRY)
     out = [struct.pack(HEAD, MAGIC, VERSION, index, parts, len(table), len(held))]
-    out += [struct.pack(LEVEL, row["texel"], row["tile"], row["passes"], row["apron"]) for row in table]
+    out += [struct.pack(LEVEL, row["texel"], row["tile"], row["passes"], row["apron"], mips_of(row)) for row in table]
     for key, blob in held:
         out.append(struct.pack(ENTRY, key[0], key[1], key[2], at_byte, len(blob)))
         at_byte += len(blob)
@@ -110,8 +138,10 @@ def read(folder):
         parts = total if index == 0 else parts
         at = struct.calcsize(HEAD)
         for _n in range(count_levels):
-            texel, tile, passes, apron = struct.unpack_from(LEVEL, data, at)
+            texel, tile, passes, apron, mips = struct.unpack_from(LEVEL, data, at)
             levels.append(level(texel, tile, passes, apron))
+            if mips != mips_of(levels[-1]):
+                raise ValueError("%s level %d holds %d mips, its apron of %d holds %d" % (name, len(levels) - 1, mips, apron, mips_of(levels[-1])))
             at += struct.calcsize(LEVEL)
         for n in range(count):
             lv, x, s, at_byte, length = struct.unpack_from(ENTRY, data, at + n * struct.calcsize(ENTRY))
@@ -145,8 +175,7 @@ def hold(a_folder, b_folder, tolerance=TOLERANCE):
             continue
         differ += 1
         spec = levels_a[key[0]]
-        side = side_of(spec)
         for one, two in zip(passes_of(spec, blobs_a[key]), passes_of(spec, blobs_b[key])):
-            gap = np.abs(bc3.decode(one, side, side).astype(np.int16) - bc3.decode(two, side, side).astype(np.int16))
-            worst = max(worst, int(gap.max()))
+            for mip_a, mip_b in zip(mips_in(spec, one), mips_in(spec, two)):
+                worst = max(worst, int(np.abs(mip_a.astype(np.int16) - mip_b.astype(np.int16)).max()))
     return worst <= tolerance, "%d of %d far tiles differ, by at most %d a channel (tolerance %d)" % (differ, len(blobs_a), worst, tolerance)
