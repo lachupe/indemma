@@ -11,9 +11,12 @@ import unittest
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT)
 
-from bake import code_stages
 from bake.shared import manifest  # noqa: E402
 from bake import bake_inputs  # noqa: E402
+
+
+TOP = "*"
+ENTRY = "world_bake"
 
 
 def named_paths(statements):
@@ -34,7 +37,7 @@ def named_paths(statements):
 
 
 def reached_statements(tree, reached):
-    """The top-level statements of a module the bake runs: a def or a class a stage reaches (code_stages' walk), the rest of the module's
+    """The top-level statements of a module the bake runs: a def or a class a stage reaches (every def and class of a module in a step's import closure), the rest of the module's
     top level where it is imported (never its main guard), and a named value those use."""
     values, out = {}, []
     for statement in tree.body:
@@ -45,7 +48,7 @@ def reached_statements(tree, reached):
             targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
             for name in (n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name)):
                 values.setdefault(name, []).append(statement)
-        elif not (isinstance(statement, ast.If) and "__name__" in ast.dump(statement.test)) and code_stages.TOP in reached:
+        elif not (isinstance(statement, ast.If) and "__name__" in ast.dump(statement.test)) and TOP in reached:
             out.append(statement)
     used = set()
     queue = list(out)
@@ -133,23 +136,24 @@ def used(statement, rel_module, local):
 
 def step_entries():
     """Every entry module a step of the bake runs: world_bake.py's stages and each STEP_CODE row's Python (the piece-store transforms)."""
-    entries = [code_stages.ENTRY]
+    entries = [ENTRY]
     for row in manifest.STEP_CODE.values():
         entries += [name for name in row.python if name not in entries]
     return entries
 
 
 def walked():
-    """code_stages' walk from every step entry, merged: ({file: stage}, {file: {symbol: stage}}); a step's own entry runs no other step's
-    subprocess, so only world_bake.py's walk takes RUN_BY_PATH."""
+    """The bake's code as its steps' import closures hold it: ({file: the entry that holds it}, {file: {symbol: True}}) with every def and class of a module
+    reached but its command line main()."""
     stages, symbols = {}, {}
     for entry in step_entries():
-        found, reached = code_stages._walked(entry) if entry == code_stages.ENTRY else code_stages._walked(entry, run_by_path={})
-        for path, stage in found.items():
-            stages.setdefault(path, stage if entry == code_stages.ENTRY else "%s %s" % (entry, stage))
-        for path, names in reached.items():
-            for name, stage in names.items():
-                symbols.setdefault(path, {}).setdefault(name, stage)
+        for path in manifest.code_files(entry, stop=manifest.STOP):
+            if path in stages or not path.endswith(".py"):
+                continue
+            stages[path] = entry
+            with open(path, encoding="utf-8") as handle:
+                names = {node.name: True for node in ast.parse(handle.read()).body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name != "main"}
+            symbols[path] = dict(names, **{TOP: True})
     return stages, symbols
 
 

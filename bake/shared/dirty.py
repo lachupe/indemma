@@ -18,6 +18,7 @@ step ran, not its import graph; every piece names the step's one code set, so ev
 seq when the Dirty was made (what the step read), not the seq of done(): a change another step commits during the compute stays dirty
 for the next run. A put or removal of a kind another step owns raises WrongOwner at once (the guard of bake/shared/store.py); two writes of one
 (kind, key) with different bytes raise SecondWrite at done(). Nothing is written before done(); a step that fails leaves the cursor.
+done() says the step's one line (line()) unless the owner of the Dirty says it with its own counts (`own_line`).
 Inputs are only read: a step lists the kinds it reads in `input_kinds` and writes its own kinds.
 """
 from __future__ import annotations
@@ -44,9 +45,9 @@ ALL = _All()
 
 
 class Dirty:
-    def __init__(self, step, input_kinds, store=None):
+    def __init__(self, step, input_kinds, store=None, own_line=False):
         from bake.shared import manifest
-        self.step, self.input_kinds = step, list(input_kinds)
+        self.step, self.input_kinds, self.own_line = step, list(input_kinds), own_line
         self._own = store is None
         self.store = store if store is not None else Store(store_path())
         db = self.store.db
@@ -130,6 +131,9 @@ class Dirty:
             tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (self.step, self.code.settle(tx, self.run), self.read_seq))
             counts = dict(tx.puts)
         self.puts, self.removals = {}, {}
+        if not self.own_line:
+            from bake.shared.common import log
+            log("  %s %s" % (self.step, self.line(counts.get("same", 0), counts.get("changed", 0))))
         return counts
 
     def _end(self):

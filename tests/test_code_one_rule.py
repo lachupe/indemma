@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -117,6 +118,15 @@ class FixtureStep(unittest.TestCase):
         self.assertTrue(any(name.endswith("/a.py") for name in inner_held))
         self.assertTrue(held)
         self.assertFalse(any(name.endswith("/a.py") for name in held))
+
+    def test_a_step_that_does_not_report_itself_says_its_code_line_when_done(self):
+        said = []
+        with unittest.mock.patch("bake.shared.common.log", side_effect=said.append):
+            self.run_step()
+            self.run_step()
+        self.assertEqual(len(said), 2)
+        self.assertIn("fixture code: ", said[0])
+        self.assertIn("0 redone for code", said[1])
 
     def test_a_comment_edit_of_a_keeps_the_pieces(self):
         self.run_step()

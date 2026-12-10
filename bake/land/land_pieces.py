@@ -44,7 +44,7 @@ class StepPieces:
     def __init__(self, step, store=None):
         from bake.shared.dirty import Dirty
         self.step = step
-        self.d = Dirty(step, [], store=store)
+        self.d = Dirty(step, [], store=store, own_line=True)
         self.read, self.live, self.asked = {}, {}, {}
         self.counts = {"read": 0, "made": 0}
 

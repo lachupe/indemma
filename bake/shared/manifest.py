@@ -11,7 +11,7 @@ OUTPUTS  every file a bake writes into its out folder, with where it is kept (`w
          beside it) and whether the client loads it.
 
 A bake writes OUT/manifest.json (write()): every input's sha256, the code's key and each code file's sum, the knobs seen, every
-output's sha256 and bytes (and, since BAKE.10 C3 P1, the first stage that runs each module: bake/code_stages.py). bake/needs.py holds it against the tree (the one NEEDS BAKE answer). Consumers: the quick tile cache (surface_tile), the surface and stamp resume
+output's sha256 and bytes. bake/needs.py holds it against the tree (the one NEEDS BAKE answer). Consumers: the quick tile cache (surface_tile), the surface and stamp resume
 (surface_resume), the Arda cache (arda_cache), gate_auto.kind_of, store_check's world pack, height_quick_world.sh's stamp,
 and bake/needs.py, the one NEEDS BAKE answer."""
 from __future__ import annotations

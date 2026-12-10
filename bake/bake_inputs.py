@@ -210,9 +210,8 @@ def write(out, arguments, say=None, project=PROJECT):
             outputs[name] = {"sha256": file_sha(path), "bytes": os.path.getsize(path)}
         elif not beside:
             undeclared.append(name)
-    from bake import code_stages        # lazily: it reads this module
     record = {"schema": SCHEMA, "inputs": input_sums(arguments, project), "code": code_keys(), "code_files": code_file_sums(), "knobs": knobs(),
-              "code_stages": code_stages.stages(), "outputs": outputs, "missing": sorted(set(n for n, (k, _r) in OUTPUTS.items() if k == "world") - set(outputs)),
+              "outputs": outputs, "missing": sorted(set(n for n, (k, _r) in OUTPUTS.items() if k == "world") - set(outputs)),
               "undeclared": undeclared}
     record["key"] = key({"inputs": record["inputs"], "code": record["code"]})
     if undeclared and say:

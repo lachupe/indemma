@@ -101,7 +101,7 @@ class Pieces:
 
     def __init__(self, store=None):
         from bake.shared.dirty import Dirty
-        self.d = Dirty(STEP, [], store=store)
+        self.d = Dirty(STEP, [], store=store, own_line=True)
         self.read = {}
         self.live = {}
         self.built = {}                 # {kind: objects built (not read back)} of the constraint pieces (surface_bake.by_piece())

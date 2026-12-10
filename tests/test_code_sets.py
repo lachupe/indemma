@@ -99,6 +99,13 @@ class CaveShellStaysOut(Fixture):
         with unittest.mock.patch.object(code_sets, "declared", side_effect=lambda step: {"bake/land/story.py", "bake/shared/dirty.py"}):
             self.assertEqual(code_sets.problems(sets), [])
 
+    def test_the_command_line_checks_a_store_file(self):
+        self.keep("paint", ["bake/cave_shell/field.py"])
+        lines = []
+        with unittest.mock.patch("builtins.print", side_effect=lambda *a: lines.append(" ".join(map(str, a)))):
+            self.assertEqual(code_sets.main(["--store", self.store.path, "--check"]), 1)
+        self.assertTrue(any(line.startswith("PROBLEM paint") for line in lines))
+
     def test_the_cave_shell_may_hold_its_own_files(self):
         self.keep("cave_shell", ["bake/cave_shell/field.py"])
         self.assertEqual(code_sets.foreign("cave_shell", ["bake/cave_shell/field.py"]), [])

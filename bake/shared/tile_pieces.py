@@ -118,7 +118,7 @@ class TileRecords:
 
     def __init__(self, step, base=None, store=None):
         self.step, self.base = step, base
-        self.d = Dirty(step, [], store=store)
+        self.d = Dirty(step, [], store=store, own_line=True)
         self.path = self.d.store.path
         db = self.d.store.db
         self.source = None                  # the step whose kinds are "last time" (this one, the base, or None: cold)
