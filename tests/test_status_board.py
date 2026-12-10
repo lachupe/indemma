@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import status_board  # noqa: E402
+import status_page  # noqa: E402
 import status_store  # noqa: E402
 
 NOW = status_store.moment("2026-12-09T12:00:00Z")
@@ -115,6 +116,17 @@ class Lost(unittest.TestCase):
         self.assertIn("fix/a @ aaaaaaaaaa", "\n".join(status_board.lost_lines(board, NOW)))
 
 
+class InFlight(unittest.TestCase):
+    def test_an_open_ticket_with_no_stage_is_never_in_flight(self):
+        self.assertFalse(status_board.in_flight(record("MAPEDIT.1")))
+        self.assertFalse(status_board.in_flight(record("MAPEDIT.2", status="done", stage="shots")))
+        self.assertTrue(status_board.in_flight(record("MAPEDIT.3", stage="fixing")))
+        records = [record("MAPEDIT.1"), record("MAPEDIT.3", stage="fixing")]
+        text = status_page.page({"main": "abc", "notes": [], "records": records, "branches": [], "machines": [], "events": []}, NOW)
+        row = text[text.index("<span>map edits</span>"):].split("</div></div>", 1)[0]
+        self.assertIn('<span class="dim">1</span>', row)
+
+
 class Topics(unittest.TestCase):
     def test_the_notes_of_a_topic_are_in_their_order(self):
         events = [event("note", 5, session="s-one", name="Sounds", topic="sounds", text="the first"),
@@ -140,9 +152,9 @@ class Sessions(unittest.TestCase):
         self.assertEqual(status_board.sessions_of(bare)[0]["place"], "unknown")
 
     def test_only_sessions_in_the_project_folders_are_ours(self):
-        for folder in ("/home/x/mume", "/home/x/mume/mume3d-caves", "/home/x/mume3d", "/home/x/indemma-knowledge", "/home/x/mume/storage"):
+        for folder in ("/srv/x/mume", "/srv/x/mume/mume3d-caves", "/srv/x/mume3d", "/srv/x/indemma-knowledge", "/srv/x/mume/storage"):
             self.assertTrue(status_store.ours(folder), folder)
-        for folder in ("/home/x/plat", "/home/x", "/home/x/mumble", "/srv/game"):
+        for folder in ("/srv/x/plat", "/srv/x", "/srv/x/mumble", "/srv/game"):
             self.assertFalse(status_store.ours(folder), folder)
 
     def test_the_backlog_shows_three_and_counts_the_rest(self):

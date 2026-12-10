@@ -201,6 +201,10 @@ def column(row: dict) -> str:
     return row.get("stage") if row.get("stage") in task_index.STAGES else "open"
 
 
+def in_flight(row: dict) -> bool:
+    return column(row) in task_index.STAGES
+
+
 def counts(records: list[dict]) -> dict[str, dict[str, int]]:
     table = {kind: dict.fromkeys(COLUMNS, 0) for kind in KINDS}
     for row in records:

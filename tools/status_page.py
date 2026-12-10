@@ -44,6 +44,7 @@ pre { font: 13px/1.4 ui-monospace, monospace; margin: 0; overflow-x: auto; white
 .tile span { color: var(--ink2); font-size: 0.85rem; }
 .row { display: grid; grid-template-columns: 6.5rem 4rem 1fr 4.5rem; gap: 0.6rem; align-items: center; margin: 0.35rem 0; }
 .row .n { text-align: right; font-variant-numeric: tabular-nums; }
+.unstarted { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 2px; margin-right: 0.3rem; background: var(--idle); }
 .bar { display: flex; gap: 2px; height: 1.1rem; }
 .bar i { display: block; border-radius: 4px; min-width: 3px; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.85rem; color: var(--ink2); margin-top: 0.5rem; }
@@ -133,14 +134,15 @@ def tiles(board: dict, now: datetime.datetime) -> str:
 def tickets(board: dict) -> str:
     counted = status_board.counts(board["records"])
     most = max((sum(row[c] for c in STAGES) for row in counted.values()), default=0) or 1
-    out = ['<section id="tickets"><h2>Tickets in flight, by stage</h2>',
-           '<div class="row dim"><span></span><span class="n">open</span><span></span><span class="n">closed</span></div>']
+    out = ['<section id="tickets"><h2>Tickets by stage</h2>',
+           '<p class="dim">In flight: only tickets with a pipeline stage. Not started: open, no stage yet.</p>',
+           '<div class="row dim"><span></span><span class="n">not started</span><span>in flight</span><span class="n">closed</span></div>']
     for kind, row in counted.items():
-        flying = sum(row[c] for c in STAGES)
+        flying = sum(1 for r in board["records"] if r["kind"] == kind and status_board.in_flight(r))
         marks = "".join(f'<i style="flex:{sum(row[c] for c in stages)};background:{fill(phase)}" title="{e(status_board.KINDS[kind])}, '
                         f'{e(phase)}: {e(", ".join(f"{c} {row[c]}" for c in stages))}"></i>'
                         for phase, stages in PHASES.items() if sum(row[c] for c in stages))
-        out.append(f'<div class="row"><span>{e(status_board.KINDS[kind])}</span><span class="n">{row["open"]}</span>'
+        out.append(f'<div class="row"><span>{e(status_board.KINDS[kind])}</span><span class="n"><i class="unstarted"></i>{row["open"]}</span>'
                    f'<div style="display:flex;align-items:center;gap:0.5rem"><div class="bar" style="width:{flying / most * 88:.1f}%">{marks}</div>'
                    f'<span class="dim">{flying}</span></div><span class="n">{row["closed"]}</span></div>')
     out.append('<div class="legend">' + "".join(
@@ -289,7 +291,7 @@ def tracks(board: dict, now: datetime.datetime) -> str:
         out.append(line(goal, "".join(line(topic) for topic in topics) if goal is home else ""))
     if not goals:
         out += [line(topic) for topic in topics]
-    out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e(c)}</span>' for c in ("open", *PHASES, "closed"))
+    out.append('<div class="legend">' + "".join(f'<span><i style="background:{fill(c)}"></i>{e("not started" if c == "open" else c)}</span>' for c in ("open", *PHASES, "closed"))
                + "</div></section>")
     return "".join(out)
 

@@ -15,7 +15,7 @@ Where things stand, for the user and for every session: `tools/status.py board`.
 The board fetches origin and the state store first (`--no-fetch` skips both). Its blocks:
 
 - **waits on you**: tickets with an open question, tickets at stage `user`, tickets that need a decision.
-- **tickets**: map edits, fixes, features and perf tickets by pipeline stage, read from the records on origin/main.
+- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
   The three kinds of tested are three columns: `package` (the gate passed), `user` (picture-verified after the
   landing), `closed` (accepted).
 - **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
