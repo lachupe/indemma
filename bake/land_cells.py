@@ -125,7 +125,7 @@ class CellFile:
         box = world.meta["box"]
         self.west, self.north = int(box["west"]), int(box["north"])
         self.width, self.height = int(spec["width"]), int(spec["height"])
-        self.bits = np.frombuffer(zlib.decompress(world.read_bytes(spec["file"])), np.uint8).reshape(self.height, self.width)
+        self.bits = read_raster(world, spec)
 
     def _at(self, xs, ys):
         i, j = np.asarray(xs, np.int64) - self.west, self.north - np.asarray(ys, np.int64)

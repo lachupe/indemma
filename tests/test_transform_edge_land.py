@@ -18,7 +18,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_edge_pieces as made  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
-from land_folder import write_land  # noqa: E402
+from bake.land_fixture import write_land  # noqa: E402
 from bake import edge_pieces, keys as keys_mod, room_reading, transform_edge_land as tel  # noqa: E402
 from bake.store import Store  # noqa: E402
 

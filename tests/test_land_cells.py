@@ -13,7 +13,7 @@ import numpy as np
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(TESTS), TESTS]
-from land_folder import write_land  # noqa: E402
+from bake.land_fixture import write_land  # noqa: E402
 from bake import land_codecs  # noqa: E402
 from bake.edge_land import answers  # noqa: E402
 from bake import game_file, land_cells, land_cells_step, side_banks  # noqa: E402

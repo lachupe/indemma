@@ -1,3 +1,10 @@
+"""A land folder made up for a test or a smoke (FEAT.586): the rasters a land stage writes, and its land_cells.bin and side_banks.json
+written by the steps themselves (bake/land_cells_step.py, bake/side_banks.py).
+
+    python3 -c "from bake import land_fixture; land_fixture.main([CELLS_JSON, FOLDER])"
+"""
+from __future__ import annotations
+
 import json
 import os
 import zlib
@@ -46,7 +53,7 @@ def write_land(folder, box, heights=None, water=None, banks=None, beside=None):
     return folder
 
 
-def fixture(argv):
+def main(argv):
     """`cells.json` {"box": [west, east, south, north], "rows": [[height of each cell, west to east], north to south], "sea": [[x, y]]} as
     a land folder `folder` with its land_cells.bin (bake/land_cells_step.py): a smoke's sampled land given the game's cell facts."""
     source, folder = argv

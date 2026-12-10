@@ -5,9 +5,7 @@ const LAYOUT_ROOMS = preload("res://bake/steps/layout_rooms.gd")
 const BAKE_WAYS = preload("res://bake/steps/bake_ways.gd")
 const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.room_facts import fixture; sys.exit(fixture.main(sys.argv[2:]))"
 const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
-const LAND_STEP: String = "import sys; sys.path[:0] = [sys.argv[1], sys.argv[1] + '/tests']; from land_folder import fixture; sys.exit(fixture(sys.argv[2:]))"
-const LAND_CODE: Array[String] = ["res://bake/land_cells.py", "res://bake/land_cells_step.py", "res://bake/shape_checks.py", "res://bake/land_codecs.py",
-	"res://bake/fineio.py", "res://bake/world_io.py", "res://tests/land_folder.py"]
+const LAND_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import land_fixture; sys.exit(land_fixture.main(sys.argv[2:]))"
 const LAND_MARGIN: int = 16
 
 
@@ -134,11 +132,9 @@ static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = []
 	for cell: Vector2i in sea:
 		seas.append([cell.x, cell.y])
 	var text: String = JSON.stringify({"box": box, "rows": rows, "sea": seas})
-	var files: Array[String] = []
-	files.assign(LAND_CODE)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
-	hashing.update((_key_of(files) + "\n" + text).to_utf8_buffer())
+	hashing.update((code_key() + "\n" + text).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("land-" + hashing.finish().hex_encode())
 	if not FileAccess.file_exists(folder.path_join(LandCellFacts.FILE)):
 		var making: String = folder + "-%d" % OS.get_process_id()
