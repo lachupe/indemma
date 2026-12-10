@@ -86,7 +86,7 @@ from bake.water_verdict import is_deck_room
 from bake.water_bake import SHAPE_OVER
 
 WATER_RULES = 1               # the bodies' rules the file was made by (1: the instance study's R1-R5, water_members(); tests/test_frame_water_baked.py)
-SCHEMA = 3                   # 2: the storey plane (FEAT.231, the land cut at the storey shown); 3: the kind SHELL and the shells (FIX.652)
+SCHEMA = 4
 from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
 PER = grid.FINE              # points a cell, as side_frames.flat_ground() and height_fine
 SPREAD = 2 * PER             # points a room's floor reaches past its rectangle (side_frames.SPREAD)

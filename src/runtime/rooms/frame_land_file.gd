@@ -19,10 +19,8 @@ const WATER: int = 3
 ## A land's point the cave shell's rock owns (bake/frame_land.py shell_rock(), less a room's own and the strip past a mouth): the land draws
 ## none there (as_rock()); the surround reads the shell's rock from shell_plane() (FIX.652 option C).
 const SHELL: int = 4
-## The file's schema read (bake/frame_land.py SCHEMA): 2 carries the storey plane, 3 the kind SHELL and the shells. A schema 2 file (a bake
-## before FIX.652) is read too: its lands are the same, it has no shells (shell_plane() {} everywhere).
-const SCHEMA: int = 3
-const SCHEMA_OLDEST: int = 2
+const SCHEMA: int = 4
+const SCHEMA_OLDEST: int = 4
 ## The storey plane's index (plane_at_index()'s planes: 1 kind, 2 face, 3 water, 4 storey).
 const STOREY_PLANE: int = 4
 
