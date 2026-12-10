@@ -309,9 +309,9 @@ func refresh(id: String) -> void:
 	_far_stale = true
 	guides.dirty = true
 	if frame != active_frame or storey != drawn_storey:
-		forget_far()
 		budget.open(STEP_SWITCH)
 		kept_shown = switch_frame(frame, storey, wanted)
+		aim_far()
 		budget.close()
 		switched = true
 	var relevelled: bool = false
@@ -478,8 +478,9 @@ func follow_reach() -> void:
 func far_cells() -> int:
 	return DrawReach.far_cells("", regime == ViewRegime.EYES)
 
-func forget_far() -> void:
-	far_rooms = {}
+func aim_far() -> void:
+	_far_cells = far_cells()
+	far_rooms = rooms_within(_far_cells)
 	_far_stale = true
 
 func follow_far() -> void:
@@ -1642,7 +1643,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 	masses.clear()
 	buildings.configure(catalogue)
 	surround.key = ""
-	forget_far()
+	aim_far()
 	_spaces_at_once = true
 	_marked_for = ""
 	refresh(current)

@@ -106,7 +106,10 @@ loaded but unused. Either way the rooms stay flat.
   laptop preset and Minimum a town of its own follows the window's cells as open land does (PERF.43).
 - **The far ring** (`far_rooms`, PERF.43): the drawn rooms within `DrawReach.far_cells()` of the body (7 / 12 / 15 cells
   from above, 6 / 10 / 15 through the eyes), on the storeys the window draws, made in `stream()` after a step
-  (`follow_far()`). Past the window a room is not built: its building's lid (`WindowRoofs.follow_far()`, queued through
+  (`follow_far()`); on a frame or storey switch `refresh()` sets it for the new frame at once (`aim_far()`, a query),
+  so a frame shown again from the cache keeps its far lids and space models. Only `follow_far()` lets far lids and
+  far spaces go: the whole lid pass queues a lid no room wants (`roofs_dirty`) and `sync_spaces()` keeps the spaces
+  the far ring held. Past the window a room is not built: its building's lid (`WindowRoofs.follow_far()`, queued through
   `roofs_dirty`, never built in the step), the model of the space it leads into (`LocalSpaces.follow_far()`, through
   `spaces_waiting`), the bake's sides (`SideDraw`, to `DrawReach.far_reach()`) and the forest band stand in for it, over
   its flat tile of level 0. The lid and the model are the same nodes before and after its rooms are built; no camera

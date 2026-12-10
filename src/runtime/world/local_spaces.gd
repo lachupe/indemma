@@ -73,8 +73,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 	_near_held = {}
 	for space: StringName in wanted:
 		_near_held[space] = true
-	_far_held = far_spaces()
-	for space: StringName in _far_held:
+	for space: StringName in far_spaces():
 		if not wanted.has(space):
 			wanted[space] = true
 			want_far(space)
@@ -93,7 +92,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 				else:
 					build_side_door(key, id, side, window.active_frame, true)
 	for space: StringName in space_roots.keys():
-		if not wanted.has(space):
+		if not wanted.has(space) and not _far_held.has(space):
 			let_go(space)
 	if not spaces_waiting.is_empty():
 		_spaces_waiting_frame = window.active_frame

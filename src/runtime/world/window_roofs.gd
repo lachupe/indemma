@@ -71,7 +71,10 @@ func sync_roofs(keep_old: bool = false) -> void:
 	var wanted: Dictionary[String, bool] = keys_of(window.far_rooms)
 	wanted.merge(near)
 	for key: String in roofs.keys():
-		if wanted.has(key) and (not roof_stale(key) or (keep_old and stale_roofs.has(key))):
+		if not wanted.has(key):
+			roofs_dirty[key] = true
+			continue
+		if not roof_stale(key) or (keep_old and stale_roofs.has(key)):
 			continue
 		var old: MapRoof = roofs[key]
 		window.remove_child(old)
