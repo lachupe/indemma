@@ -7,7 +7,7 @@
     RoomLayout.placed_ways();
   - a second reader of the records file (WayRecords and bake/way_records.py are the two: one per language);
   - Python placing a way: a placement rule's name anywhere under bake/ or tools/ (the mirror that was bake/vertical_ways.py);
-  - the old records: the shell header's `ways`, the plates' `openings`, CaveShellFile.way_spot(), RoomGround.opening_spot().
+  - the old records: the shell header's `ways`, the plates' `openings`, TileStore.way_spot(), RoomGround.opening_spot().
 
 And the records rules (on made-up records): an end's footprint and a way down's opening follow its spot, laid in plan only through the
 room's frame (bake/way_records.py RoomFrame, FIX.905).
@@ -96,7 +96,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_the_old_records_are_gone(self):
         old = re.compile(r"RoomGround\.(opening_spot|opening_of)\(|\.way_hidden\(|\.way_spot\(id|func (opening_spot|way_hidden)\(|"
-                         r"CaveShellFile\.of\([^)]*\)\.way_spot\(")
+                         r"TileStore\.of\([^)]*\)\.way_spot\(")
         self.assertEqual(hits("src", ".gd", old), [])
         self.assertFalse(os.path.exists(os.path.join(ROOT, "bake", "vertical_ways.py")))
 

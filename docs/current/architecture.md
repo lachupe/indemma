@@ -98,7 +98,7 @@ skipped), and compares each count with `tests/architecture_allowlist.json`.
 | `explorer_reach` | `explorer.` or `MapExplorer` in `src/runtime/app/` (ARCH.17): a controller holds its ports, not the explorer ("Controllers take ports" below); frozen 2026-10-31 at 2607 (2638 with the composition root, now left out) | the composition root, `src/runtime/app/map_explorer.gd` and `explorer_root.gd` |
 | `misfiled` | a `src/` file whose directory's layer (its `src/<directory>/*` line) is not the layer its own line gives it, or that sits at the top of `src/` (ARCH.18); none today | |
 | `tools_from_src` | `res://tools/` or `res://bake/` named in `src/` (ARCH.18, ARCH.22b): the export leaves `tools/*` and `bake/*` out, so the game and editor never load from them; `src/runtime/features/demo_entry.gd` starts the demo studio as a subprocess, allowlisted | |
-| `surround_shell` | `CaveShellFile` or a `"shell"` key in `instance_surround.gd` and `surround_*.gd` (FIX.652): the bake's SHELL points (`FrameLandFile.shell_plane()`) decide who owns a cave shell frame's rock; none today | |
+| `surround_shell` | `TileStore` or a `"shell"` key in `instance_surround.gd` and `surround_*.gd` (FIX.652): the bake's SHELL points (`FrameLandFile.shell_plane()`) decide who owns a cave shell frame's rock; none today | |
 | `upward_edge` | the files of a higher layer a `src/` file names | |
 
 The allowlist's keys:

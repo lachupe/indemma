@@ -14,14 +14,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import masonry, paths  # noqa: E402
-from bake.cave_shell import checks  # noqa: E402
+from bake.tiles import pack  # noqa: E402
 
 SHELL = os.path.join(ROOT, "data", "world", "cave_shell.bin")
 
 
 class Drawn(unittest.TestCase):
     def test_every_drawn_room_wears_the_owners_form(self):
-        header = checks.read_header(SHELL)[0]
+        header = pack.read_store(SHELL)[0]
         frames = header.get("frames") or {}
         self.assertTrue(frames and all("forms" in row for row in frames.values()),
                         "data/world/cave_shell.bin has no `forms` per frame: the bake before FIX.816 (waits for the bake)")

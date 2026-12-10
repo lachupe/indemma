@@ -247,7 +247,7 @@
 			"res://src/runtime/session/zone_scout.gd": 1,
 			"res://src/shared/core/json_file.gd": 1,
 			"res://src/runtime/core/service_addresses.gd": 1,
-			"res://src/shared/map/cave_shell_file.gd": 1,
+			"res://src/shared/map/tile_store.gd": 1,
 			"res://src/runtime/rooms/feature_layer.gd": 1,
 			"res://src/shared/map/overlay_io.gd": 3,
 			"res://src/shared/map/overlay_provenance.gd": 1
@@ -769,7 +769,7 @@
 			"res://src/runtime/session/zone_scout.gd": "Its own JSON-lines file in user://, one line each.",
 			"res://src/shared/core/json_file.gd": "JsonFile, the one reader of local JSON files (ARCH R1).",
 			"res://src/runtime/core/service_addresses.gd": "res://data/services.json, shipped with the game.",
-			"res://src/shared/map/cave_shell_file.gd": "The bake's cave-shell file's JSON head.",
+			"res://src/shared/map/tile_store.gd": "The JSON head of a baked tile store (the cave shell).",
 			"res://src/runtime/rooms/feature_layer.gd": "A feature layer file (gz) of the bake or the hand.",
 			"res://src/shared/map/overlay_io.gd": "A layer file's text and its own patched text read back; a key of the layer's own lines.",
 			"res://src/shared/map/overlay_provenance.gd": "An object cut out of a layer file's own text."

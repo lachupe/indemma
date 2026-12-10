@@ -2,12 +2,8 @@
 
     python3 -m bake.cave_shell.step --out=DIR [--frames=LIST.json] [--edges=...] [--map=...]
 
-The file: b"CSH6" (packing.MAGIC), u32 length of a JSON header, the header, then the tiles, each packed on its own with zstd (bake/cave_shell/packing.py).
-Header: {"tile": units, "layers": [the surfaces' names, in the order of the points' layer bytes (tone.LAYERS)], "overlays": [tone.OVERLAYS],
-"frames": {frame: {"rock": html colour (ICE_ROCK for a frame tone.stone_of() makes ice), "rooms": [ids], "halls": {place: {x, y, up, range, veils}},
-"storeys": {storey: {"tx,tz": [byte offset from the end of the header, packed size, raw size]}},
-"fields": [the same, of every room's map of its hollow and floor]}}}.
-The client (src/shared/map/cave_shell_file.gd) reads the header, then only the tiles round the player; no file, no change."""
+The file: a tile store (bake/tiles/pack.py write_store()), read by TileStore.
+"""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +12,6 @@ import heapq
 import json
 import os
 import pickle
-import struct
 import sys
 import time
 
@@ -28,6 +23,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # (tools/world_bake.py: a fo
 
 from bake import call_cache
 from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
+from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 
 
@@ -213,7 +209,7 @@ def tiles_task(place_bytes, spots, storey, plans, aprons):
     out["windows"] = mesh.plain_widths(f, place, storey)
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
         raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
-        out["tiles"].append(("%d,%d" % (tx, tz), packing.compress(raw), len(raw)))
+        out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
     return out
 
 
@@ -224,7 +220,7 @@ def rooms_task(place_bytes, spots, storey, plans, aprons):
     out = {"standing": zones.rows_of(f), "maps": [(r.id, *mesh.room_field(f, r), plans[r.id]) for r in f.members if not r.wet], "grown": []}
     sections = packing.pack_formations([(r.id, r.centre[0], -r.centre[1], r.floor, plans[r.id]) for r in f.members if plans[r.id]], formations.INDEX)
     for (tx, tz), raw in sorted(sections.items()):
-        out["grown"].append(("%d,%d" % (tx, tz), packing.compress(raw), len(raw)))
+        out["grown"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
     return out
 
 
@@ -235,7 +231,7 @@ def secret_task(place_bytes, spots, storey, index, aprons):
     main = StoreyField(place, storey)
     main.aprons = aprons
     before = {k for k, door in place.doors.items() if "clear" in door}
-    rows = [(key, patch, packing.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which={index})]
+    rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which={index})]
     return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}
 
 
@@ -390,7 +386,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     # in turn, a frame is one task: no work made twice; with the task store every frame is split, in turn too: its storeys' tasks are what is kept
     bake = Bake(frames, sizes, edges, map_path, 0 if store is not None else None if count > 1 else float("inf"), store)
     bake.run(count)
-    header, blob, at = {"tile": packing.TILE, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
+    header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}
     seated = {}
@@ -438,17 +434,14 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
         crossings.update(prep["crossings"])
         seated.update(prep["ways"])     # after the storeys: the ways up are seated by then (into the way records below)
         raw = packing.pack_fields(maps, formations.INDEX)
-        row["fields"] = put(packing.compress(raw), len(raw))
+        row["fields"] = put(pack.compress(raw), len(raw))
         header["frames"][frame] = row
     if sum(len(v) for v in loose.values()) > LOOSE_MOST:
         raise ValueError("cave_shell: the hollow stands open (FIX.796 step 3, mesh.loose_edges()): %d loose edges in %d frames, the most in %s" % (
             sum(len(v) for v in loose.values()), len(loose), "; ".join("%s %d (first at %s)" % (k, len(v), v[0])
                                                                      for k, v in sorted(loose.items(), key=lambda kv: -len(kv[1]))[:5])))
-    text = json.dumps(header, separators=(",", ":")).encode()
     path = os.path.join(out, "cave_shell.bin")
-    with open(path + ".tmp", "wb") as handle:
-        handle.write(packing.MAGIC + struct.pack("<I", len(text)) + text + b"".join(blob))
-    os.replace(path + ".tmp", path)
+    header_bytes = pack.write_store(path, header, blob)
     zones.write(out, standing)
     records = room_data.way_records(edges)
     if records is not None:      # the ways the shell cut and seated, back into the bake's way records (FIX.795)
@@ -461,7 +454,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     if store is not None:
         store.prune()
     return "cave_shell.bin: %d frames, %d rooms, %d triangles (hollow: 0 holes, %d folded edges), %d tiles, %d KB (header %d KB, unpacked %d KB, largest tile %d KB); %d workers, %.0f s, slowest task %.0f s %s; %s" % (
-        len(header["frames"]), rooms, triangles, folds, tiles, os.path.getsize(path) // 1024, len(text) // 1024, raw_total // 1024, largest // 1024,
+        len(header["frames"]), rooms, triangles, folds, tiles, os.path.getsize(path) // 1024, header_bytes // 1024, raw_total // 1024, largest // 1024,
         count, time.perf_counter() - started, bake.slowest[0][0] if bake.slowest else 0.0, bake.slowest[0][1] if bake.slowest else "",
         "no task store" if store is None else "%d tasks read back from the store, %d baked" % (bake.read_back, bake.baked))
 

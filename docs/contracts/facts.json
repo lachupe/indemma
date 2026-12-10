@@ -3273,9 +3273,7 @@
      "allow": [
       "src/runtime/core/gpu_readback.gd"
      ],
-     "known": [
-      "src/shared/map/cave_shell_file.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.1001 (the cave shell's add_batch(), a bake input folder: with the next bake package)"
     },
     {
@@ -4930,10 +4928,11 @@
    "sees": "which parts of a cave shell the map camera draws (floor, walls, rim, cap, bed) and which only the eyes inside see (walls_high, ceiling, dark, a way's lid), a way up's lining among the inside ones",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/packing.py:BATCHES",
-   "record": "the shell's tiles (the batch byte of each run)",
+   "record": "the shell's tiles: each G batch's material index into the store header's materials (packing.MATERIALS: cave|floor, cave|walls, cave|top, cave|high, cave|dark, cave|bed; the batch number is that index)",
    "readers": [
     "bake/cave_shell/ways.py",
-    "src/runtime/world/cave_shell_draw.gd"
+    "src/runtime/world/cave_shell_draw.gd",
+    "src/shared/map/tile_store.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -6936,7 +6935,7 @@
    "owner": "src/shared/map/bake_folder.gd:in_map",
    "record": "MapCatalogue.bake_folder: BakeFolder.folder() when the map is read from its file (MapCatalogue.load_map), the folder BakedFixture baked a made-up map into, \"\" for a map with no bake (its readers read nothing)",
    "readers": [
-    "src/shared/map/cave_shell_file.gd",
+    "src/shared/map/tile_store.gd",
     "src/shared/map/way_records.gd",
     "src/shared/map/front_stairs_read.gd",
     "src/runtime/rooms/cave_mouth.gd",
@@ -8533,6 +8532,79 @@
    "drawn_check": "tests/hud_on_change_smoke.gd (the whole HUD bound to a fight: the fight line shows the picked figure; 30 frames with no input changed repaint none of the fight line and the three action rows; a frame in which the vitals, the room's people and the pick all changed repaints each once, and the line shows the new pick)",
    "ticket": "FIX.993",
    "state": "settled"
+  },
+  {
+   "id": "tiles.store",
+   "sees": "how every baked tile is stored and read (the cave shell now; the rooms' static geometry, instances and placements as PERF.36 moves them): one file format (magic TIL1, a JSON header, tiles of 128 units packed alone with zstd 19, each a run of sections G geometry, I instance rows, P placement rows, byte planes delta-coded, positions in 1/64 unit so seams share points) and one reader that seeks and unpacks a tile on any thread",
+   "stage": "shared map",
+   "owner": "src/shared/map/tile_store.gd:decode_tile",
+   "record": "cave_shell.bin (bake/tiles/pack.py write_store(); the cave step writes it); room_tiles.bin from PERF.36 session 5",
+   "readers": [
+    "src/runtime/world/cave_shell_draw.gd",
+    "src/runtime/world/cave_secret_draw.gd",
+    "src/runtime/world/cave_formation_draw.gd",
+    "src/runtime/ground/cave_room_field.gd",
+    "bake/cave_shell/checks.py",
+    "bake/tools/cave_shell_census.py",
+    "tools/cave_shell_identity.py",
+    "tools/side_closers_census.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/tiles/pack.py",
+     "of": "src/shared/map/tile_store.gd",
+     "parity": "tests/tile_store_smoke.gd"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "\\bCaveShellFile\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 1 (CaveShellFile became TileStore)"
+    },
+    {
+     "pattern": "CSH[5-7]\\b",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "src/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 session 1 (one magic, TIL1)"
+    },
+    {
+     "pattern": "\"TIL1\"|b\"TIL1\"",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "src/*"
+     ],
+     "allow": [
+      "bake/tiles/pack.py",
+      "src/shared/map/tile_store.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.36 session 1 (one reader and one writer of the format)"
+    }
+   ],
+   "guards": [
+    "tests/test_tile_pack.py",
+    "tests/tile_store_smoke.gd",
+    "tests/tile_mesh_worker_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_items_ground_smoke.gd (a cave room's markers stand on the shell floor CaveShellDraw draws from the store's G batches, meshes made on a worker)",
+   "ticket": "PERF.36 session 1",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
@@ -8544,8 +8616,6 @@
    "tools/*/*.py"
   ],
   "known": [
-   "bake/cave_shell/checks.py",
-   "bake/cave_shell/packing.py",
    "bake/cave_shell/step.py",
    "bake/hand.py",
    "bake/held_over_drops.py",

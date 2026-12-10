@@ -167,8 +167,22 @@ stage again (264 s). Then the steps only stage 2 runs:
 - **Cover, roads, desolation** (15 s, per room with a look at neighbours): what grows or lies on each room.
 - **Side pieces** (about 150 s, per side, parallel): the wall modules, rocks and hedges along each side, on the land
   under it. `side_pieces.bin`, about 550,000 pieces.
-- **Cave shell** (191 s, per space, 12 processes): the caves' meshes. `cave_shell.bin`. Reads no land. Tasks are kept
-  in a store by content.
+- **Cave shell** (191 s, per space, 12 processes): the caves' meshes. `cave_shell.bin`, a tile store (below). Reads no
+  land. Tasks are kept in a store by content.
+- **The tile store format** (PERF.36, `bake/tiles/pack.py` writes, `TileStore` reads; facts row `tiles.store`): magic
+  `TIL1`, u32 length of a JSON header, the header (`tile` units, `materials` keys, per frame and storey the tile cells as
+  [offset, packed, raw]; the cave shell adds its rooms, doors, halls, formations, secrets and fields), then the blocks,
+  each zstd 19 on its own. A tile is a run of sections, each u8 tag and u32 length: **G** geometry (u32 record count, per
+  record u16 room, u32 length, JSON: a room's ground parameters; then batches: u16 room (0xFFFF the whole tile), u16
+  material index, u8 layer bytes, u8 flags (1: uvs), u32 points, u32 indices, 3 x i32 base in 1/64 unit, [2 x i32 uv base],
+  then delta-coded byte planes: x, y, z (u16), octahedral normal (2 bytes), tone (3 bytes, 128 a 1.0), the layer bytes,
+  [u, v (u16, 1/4096)], indices (u16)); **I** instance rows (u32 rows, 3 x i32 base; planes of room, model key index,
+  position u16 x3, turn 4 bytes (yaw u16, or a quaternion 4 x i8 with flag 1), scale u16 x3 (log2 x 4096 + 32768),
+  colour 3 bytes, flags (1 tilted, 2 behaves, 4 pick target, 8 shadow)); **P** placement rows (u32 groups of u16 room,
+  kind, own, extra; u32 rows, 3 x i32 base; planes of position u16 x3, yaw u8, scale u8 (log2 x 32 + 128), colour 3 bytes,
+  class u8, rank u16, start u8 (255 a 1.0)). The cave shell's tiles hold G only; its formations and fields stay blocks of
+  their own in the same file. Meshes are made on the worker that unpacks the tile (`CaveShellDraw.meshes_of()`; proven on
+  Forward+, Mobile and Compatibility by `tests/tile_mesh_worker_smoke.gd` through `tools/headless_gpu_run.sh`).
 - **Why two stages:** the ledges are planned on the finished land of stage 1, and their notches change that land.
 
 ## Found land

@@ -77,7 +77,7 @@ static func footprints(room: MapRoomView) -> Array[Vector3]:
 	var field: CaveRoomField = CaveRoomField.of(room)
 	if field == null or field.pieces.is_empty() or room.room_build == null:
 		return out
-	var kinds: Array = CaveShellFile.of(room.room_build.catalogue).formation_kinds
+	var kinds: Array = TileStore.of(room.room_build.catalogue).formation_kinds
 	for at: int in range(0, field.pieces.size(), CaveRoomField.PIECE):
 		if field.pieces[at] >= kinds.size():
 			continue   # a kind the header does not name

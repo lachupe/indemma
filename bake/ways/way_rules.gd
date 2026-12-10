@@ -289,7 +289,7 @@ static var shell_given: bool = false
 static func shell_owns(catalogue: MapCatalogue, id: String) -> bool:
 	if shell_given:
 		return shell_rooms.has(id)
-	var file: CaveShellFile = CaveShellFile.of(catalogue)
+	var file: TileStore = TileStore.of(catalogue)
 	return file != null and file.owns(id)
 
 static func side_passage(catalogue: MapCatalogue, layout: MapLayout, id: String, far: String) -> bool:

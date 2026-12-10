@@ -1237,7 +1237,7 @@ def loose_edges(f, parts, names=HOLLOW, folds=True):
     opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.lining()), so the hollow is closed
     round it too. Without `folds`, only the edges used by one triangle: the holes (two loops whose walls touch within the file's grid
     share an edge four times: closed, but no longer two)."""
-    from bake.cave_shell import packing
+    from bake.tiles import pack
     vs, ts, at = [], [], 0
     for name in names:
         if name in parts and len(parts[name][-1]):
@@ -1248,7 +1248,7 @@ def loose_edges(f, parts, names=HOLLOW, folds=True):
     if not vs:
         return np.zeros((0, 3))
     v, tri = np.vstack(vs), np.vstack(ts)
-    _key, first = np.unique(np.rint(v * packing.QUANTUM).astype(np.int64), axis=0, return_inverse=True)
+    _key, first = np.unique(np.rint(v * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)
     tri = first.reshape(-1)[tri]
     tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0])]
     e = np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1)

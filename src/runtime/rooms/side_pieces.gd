@@ -21,7 +21,7 @@ var closed: PackedByteArray = PackedByteArray()
 var joined: PackedByteArray = PackedByteArray()
 const COURSE_ROLES: PackedStringArray = ["core", "hero", "cover", "small", "filler", "kit_wall", "kit_seam", "kit_post", "kit_plain"]
 const KIT_ROLES: PackedStringArray = ["kit_wall", "kit_seam", "kit_post"]
-var _shells: CaveShellFile = null
+var _shells: TileStore = null
 var kit_edges: PackedByteArray = PackedByteArray()
 var plain_edges: PackedByteArray = PackedByteArray()
 var kit_pieces: Dictionary[int, PackedInt32Array] = {}
@@ -135,7 +135,7 @@ static func drawer_of(catalogue: MapCatalogue, id: String, side: int) -> String:
 		return "no_bake"
 	var key: String = pieces.key_of(ways, id, side)
 	var listed: bool = pieces.edge_index.has(key)
-	if listed and pieces.shell_edge(CaveShellFile.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id))):
+	if listed and pieces.shell_edge(TileStore.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id))):
 		return "shell"
 	if listed and pieces.interface_edges.has(key):
 		return "interface"
@@ -201,11 +201,11 @@ func key_of(ways: BakedEdges, id: String, side: int) -> String:
 	var edge: EdgeWay = ways.record(id, Grid.SIDES[side])
 	return edge.key if edge != null else ""
 
-func use_shells(file: CaveShellFile) -> void:
+func use_shells(file: TileStore) -> void:
 	_shells = file
 
-func shells() -> CaveShellFile:
-	return _shells if _shells != null else CaveShellFile.new()
+func shells() -> TileStore:
+	return _shells if _shells != null else TileStore.new()
 
 func shell_wall(at: int) -> bool:
 	if not roles[data[at * RECORD + 1] & ROLE_MASK] in KIT_ROLES or _shells == null or _shells.owned.is_empty():
@@ -216,7 +216,7 @@ func shell_wall(at: int) -> bool:
 func shell_gap(edge: int, frame: int = -1) -> bool:
 	return shell_edge(_shells, edge, frames[frame] if frame >= 0 and frame < frames.size() else "")
 
-func shell_edge(shells: CaveShellFile, edge: int, frame: String) -> bool:
+func shell_edge(shells: TileStore, edge: int, frame: String) -> bool:
 	if shells == null or shells.owned.is_empty():
 		return false
 	if not room_a[edge].is_empty() and not room_b[edge].is_empty() and shells.owns(room_a[edge]) and shells.owns(room_b[edge]):
@@ -232,7 +232,7 @@ static func shell_drawn(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	if pieces == null or side < 0 or side >= Grid.SIDES.size():
 		return false
 	var key: String = pieces.key_of(ways, id, side)
-	return pieces.edge_index.has(key) and pieces.shell_edge(CaveShellFile.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id)))
+	return pieces.edge_index.has(key) and pieces.shell_edge(TileStore.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id)))
 
 func drawn_side(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)

@@ -319,8 +319,9 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
     outline (mesh.onto_line()), so the hole's edge seen from inside is the opening's own round line, never the grid's; the rim and the cap
     over the rock keep their cut triangles whole, never dragged across the hollow onto a line at the floor. A triangle over an opening's
     middle goes too, so the middle is always bare: no part keeps a triangle over any of the opening. A point moves as one: every part's
-    copy of a drawn corner (the same point on the file's grid, packing.QUANTUM) moves with it, so a seam between two parts never opens."""
-    from bake.cave_shell import mesh, packing
+    copy of a drawn corner (the same point on the file's grid, pack.QUANTUM) moves with it, so a seam between two parts never opens."""
+    from bake.cave_shell import mesh
+    from bake.tiles import pack
     if not rects:
         return parts
     out, pulled = {}, set()
@@ -340,14 +341,14 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
             used[np.unique(kept)] = True
             edge &= used & ~inside
             if name in PULLED_PARTS:
-                pulled |= set(map(tuple, np.rint(v[edge] * packing.QUANTUM).astype(np.int64).tolist()))
+                pulled |= set(map(tuple, np.rint(v[edge] * pack.QUANTUM).astype(np.int64).tolist()))
             tri = kept
         if len(tri):
             out[name] = (v, n, tri)
     if not pulled:
         return out
     keys = sorted(pulled)
-    at = np.array(keys, dtype=np.float64) / packing.QUANTUM
+    at = np.array(keys, dtype=np.float64) / pack.QUANTUM
     qx, qy = at[:, 0], -at[:, 2]
     for _ in range(EDGE_PASSES):
         qx, qy = mesh.onto_line(lambda x, y: openings_field(x, y, rects), 0.0, qx, qy, True)
@@ -356,7 +357,7 @@ def cut_shafts(parts, rects, cut=CUT_PARTS):
     lo_x, hi_x, lo_y, hi_y = float(at[:, 0].min()), float(at[:, 0].max()), float(-at[:, 2].max()), float(-at[:, 2].min())
     for name, (v, n, tri) in list(out.items()):
         near = np.nonzero((v[:, 0] >= lo_x - 0.01) & (v[:, 0] <= hi_x + 0.01) & (-v[:, 2] >= lo_y - 0.01) & (-v[:, 2] <= hi_y + 0.01))[0]
-        hits = [(i, moved[key]) for i, key in zip(near.tolist(), map(tuple, np.rint(v[near] * packing.QUANTUM).astype(np.int64).tolist()))
+        hits = [(i, moved[key]) for i, key in zip(near.tolist(), map(tuple, np.rint(v[near] * pack.QUANTUM).astype(np.int64).tolist()))
                 if key in moved]
         if hits:
             v = v.copy()
@@ -373,7 +374,7 @@ def rim_loops(whole, parts, names, rects):
     opening its middle lies in. The points are the cut parts' own, so a lining built on them shares them. Where an opening runs into an
     edge that was open before the cut (a declared opening: mesh.declared(), a built room's side, a void's column), its edge is no loop
     but a chain from that edge back to it (`closed` false), first to last in the cut's order."""
-    from bake.cave_shell import packing
+    from bake.tiles import pack
     vs, before, after, at = [], [], [], 0
     for name in names:
         if name in whole and len(whole[name][-1]):
@@ -388,7 +389,7 @@ def rim_loops(whole, parts, names, rects):
     if not before or not after:
         return {}
     old = np.vstack([whole[name][0] for name in names if name in whole and len(whole[name][-1])])
-    _key, first, inverse = np.unique(np.rint(old * packing.QUANTUM).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    _key, first, inverse = np.unique(np.rint(old * pack.QUANTUM).astype(np.int64), axis=0, return_index=True, return_inverse=True)
     pos = np.vstack(vs)[first]
     inverse = inverse.reshape(-1)
 

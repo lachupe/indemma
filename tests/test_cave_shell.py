@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import play_zones  # noqa: E402
 from bake.cave_shell import checks, formations, mesh, outline, packing, rooms as R, secrets, space, tone, zones  # noqa: E402, packing
 from bake.cave_shell.field import STUB_PAST, StoreyField  # noqa: E402
+from bake.tiles import pack  # noqa: E402
 from bake.cave_shell.query import STAND, CaveQuery  # noqa: E402
 
 
@@ -140,7 +141,7 @@ class Rules(unittest.TestCase):
             back = packing.unpack_tile(packing.pack_tile(batches))
             self.assertEqual(sorted(back), sorted(batches))
             for batch, (v, n, tri) in batches.items():
-                self.assertLessEqual(np.abs(back[batch][0] - v).max(), 0.5 / packing.QUANTUM + 1e-6)
+                self.assertLessEqual(np.abs(back[batch][0] - v).max(), 0.5 / pack.QUANTUM + 1e-6)
                 self.assertGreater(np.einsum("ij,ij->i", back[batch][1], n / np.linalg.norm(n, axis=1, keepdims=True)).min(), 0.99)
                 self.assertTrue((back[batch][2] == tri).all())
 
@@ -969,7 +970,7 @@ class ShellFile(unittest.TestCase):
                                                                           "formations": {}, "secrets": {}, "fields": [len(a), len(b), len(fields)]}}}
         text = json.dumps(header).encode()
         with open(path, "wb") as handle:
-            handle.write(packing.MAGIC + struct.pack("<I", len(text)) + text + a + b)
+            handle.write(pack.MAGIC + struct.pack("<I", len(text)) + text + a + b)
 
     def test_a_sound_file_reads_whole_and_a_broken_one_says_why(self):
         import tempfile
@@ -991,8 +992,9 @@ class ShellFile(unittest.TestCase):
                 handle.truncate(os.path.getsize(path) - 5)
             self.assertTrue(any("past the file's end" in line for line in checks.file_faults(path)))
         import struct
-        wild = struct.pack("<BIIiii", 1, 3, 3, 0, 0, 0) + bytes(3 * packing.POINT_BYTES) + bytes([0, 1, 4]) + bytes(3)     # indices 0, 1, 5 of 3 points
-        self.assertIn("name points it does not have", checks.tile_fault(wild))
+        wild = pack.pack_tile({pack.GEOMETRY: struct.pack("<I", 0) + pack.BATCH_HEAD.pack(pack.NO_ROOM, 1, 0, 0, 3, 3, 0, 0, 0) + bytes(33)
+                               + bytes([0, 1, 4]) + bytes(3)})
+        self.assertIn("name points it does not have", pack.tile_fault(wild))
         self.assertIn("smaller than 2 by 2", checks.fields_fault(packing.pack_fields([("9", 0.0, 0.0, np.zeros((3, 1)), np.zeros((3, 1)))])))
 
     def test_the_shipped_shell_file_reads_whole(self):

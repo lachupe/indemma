@@ -45,7 +45,7 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 		if not _built.has(id):
 			if not _asked.has(id):
 				_asked[id] = true
-				_jobs.run(&"cave_secrets", _jobs.stamp(&"cave_secrets"), draw.file.batches_of.bind(rows[key]["block"]),
+				_jobs.run(&"cave_secrets", _jobs.stamp(&"cave_secrets"), CaveShellDraw.meshes_of.bind(draw.file, rows[key]["block"]),
 					take_up.bind(id, draw.file.look_of(frame), rows[key]))
 			continue
 		var node: Node3D = _built[id]
@@ -65,19 +65,13 @@ func follow(draw: CaveShellDraw, frame: String, storeys: Array[int], origin: Vec
 		_built[id].visible = shown.has(id)
 	draw.set_secret_cuts(cuts)
 
-func take_up(batches: Variant, id: String, colour: String, row: Dictionary) -> void:
-	if not _asked.erase(id) or not batches is Array or _draw == null:
+func take_up(meshes: Variant, id: String, colour: String, row: Dictionary) -> void:
+	if not _asked.erase(id) or not meshes is Array or _draw == null:
 		return
-	var seen := ArrayMesh.new()
-	var within := ArrayMesh.new()
-	for one: Array in (batches as Array):
-		var batch: int = one[0]
-		var mesh: ArrayMesh = within if batch == CaveShellDraw.HIGH or batch == CaveShellDraw.DARK else seen
-		CaveShellFile.add_batch(mesh, one[1])
-		mesh.surface_set_material(mesh.get_surface_count() - 1, _draw.material_for(batch, colour))
+	_draw.dress(meshes, colour)
 	var node := Node3D.new()
 	node.name = "Secret_%d" % _built.size()
-	for layer: Array in [["map", seen], ["inside", within]]:
+	for layer: Array in [["map", (meshes as Array)[0][0]], ["inside", (meshes as Array)[1][0]]]:
 		if (layer[1] as ArrayMesh).get_surface_count() > 0:
 			var part := MeshInstance3D.new()
 			part.name = layer[0]

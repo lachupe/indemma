@@ -66,6 +66,14 @@ this geometry. PERF.28 and the other model tickets replace code-made pieces: a p
 Open design calls, for a Fable adviser (PERF.34): tile size per kind of room; merged meshes against placed copies for
 repeated pieces; how a room edited since the bake hides its baked tile geometry.
 
+The user's answers to the 2026-12-10 design (storage perf/tiles-1210/DESIGN.md section 8, verbatim):
+1. Download size: "download for the users? I'd say yes. is that archived size?" Accepted. The figures are packed sizes
+   (zstd 19 per tile, as stored in the pack and downloaded); a generic archive gains little on top.
+2. Extra trees: "yes, what matters is final look, not exact spots. Possibly leaving the player area open is one
+   requirement". Accepted, with a requirement: placement keeps the player's area open (no tree or extra on the walking
+   area, ways, exits and doors of a room, at any preset); the placement rows are filtered by it in the bake.
+3. Laptop round D: "Ok": the next laptop round runs from main.
+
 ## Handoff / resume
 
 Updated: 2026-11-23
@@ -79,3 +87,20 @@ Blockers / unverified: PERF.1 tour numbers; the cave shell is not landed
 
 Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. Follows its parent in PERF.50's order.
 The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
+
+### Slice 1 (2026-12-10): the store (branch perf/36-tile-store)
+
+- `TileStore` (src/shared/map/tile_store.gd, `CaveShellFile` renamed and deleted) and `bake/tiles/pack.py`: one magic
+  `TIL1`; a tile is sections G (geometry batches by room and material index, a per-room record in its header), I (instance
+  rows over a model table), P (placement groups and rows); byte planes + delta, zstd 19 per tile. Format in
+  docs/current/bake-steps.md ("The tile store format"); facts row `tiles.store`.
+- The cave shell is its first user: its batches are G batches whose material index names `cave|floor` .. `cave|bed`
+  (header `materials`); `CaveShellDraw.meshes_of()` reads, decodes and makes the meshes on the worker; the main thread
+  sets materials and nodes. Its formations and fields stay blocks of their own in the same file.
+- File decision: `cave_shell.bin` stays its own file with the same magic and reader; room tiles (session 5) get their own
+  file (two bake steps, each replayed alone; one format either way).
+- Proof without a bake: today's CSH7 file converted to TIL1 (storage perf/tiles-1210/s1): every tile and secret patch
+  decodes bit-equal, 49.0 MB against 50.1 MB; ground_items_ground_smoke ok on it; worker mesh creation 0 errors on
+  Forward+, Mobile and Compatibility (test machine's GPU; the laptop's not run). Needs the package's bake (NEEDS BAKE:
+  until then the shipped CSH7 file is no store and the caves draw no shell).
+- Notes: storage perf/tiles-1210/SESSION1.md.

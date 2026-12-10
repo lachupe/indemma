@@ -15,7 +15,7 @@ DRAWING = re.compile(r"\b(ArrayMesh|ImmediateMesh|SurfaceTool|Mesh|MeshInstance3
                      r"InputEvent\w*|Input|AudioStream\w*|AudioServer)\b")
 
 DRAWING_LEFT = {
-    "src/shared/map/cave_shell_file.gd": "the shell's mesh decode (decode_tile, add_batch) sits beside the header the way rules read (owns)",
+    "src/shared/map/tile_store.gd": "the shell's mesh decode (decode_tile, add_batch) sits beside the header the way rules read (owns)",
     "src/shared/map/world_surface.gd": "the land's textures and their shader binding sit beside the sampler the bake reads",
 }
 
@@ -25,6 +25,7 @@ FACT_FORMATS = {
     "exit.is_exit": "reader: MMapper's exit flags as the map file writes them",
     "exit.far": "reader: MMapper's exit targets as the map file writes them",
     "map.bake_folder": "location: the folder of the loaded map's own baked files",
+    "tiles.store": "format: the baked tile store (TIL1) and its one reader",
 }
 
 DECIDING_LEFT = {

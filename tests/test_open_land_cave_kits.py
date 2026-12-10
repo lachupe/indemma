@@ -56,10 +56,8 @@ class Falls(unittest.TestCase):
         walled = sorted({e[k] for e in table["edges"] for k in ("a", "b") if e.get(k) in fallen and isinstance(e.get("kit_" + k), dict)}, key=int)
         self.assertEqual(walled, [], "a fall's bottom room has a kit wall: %s" % ", ".join(walled[:20]))
         if os.path.exists(SHELL):
-            with open(SHELL, "rb") as handle:
-                handle.read(4)                                  # packing.MAGIC (bake/cave_shell/step.py)
-                size = int.from_bytes(handle.read(4), "little")
-                header = json.loads(handle.read(size))
+            from bake.tiles import pack
+            header = pack.read_store(SHELL)[0]
             shelled = sorted({r for f in header.get("frames", {}).values() for r in f.get("rooms", [])} & fallen, key=int)
             self.assertEqual(shelled, [], "the cave shell draws a fall's bottom room: %s" % ", ".join(shelled[:20]))
 

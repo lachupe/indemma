@@ -130,11 +130,11 @@ def read_pieces(path):
 
 
 def shell_rooms(path):
-    """The rooms a cave shell walls and roofs (cave_shell.bin's frames' rooms: CaveShellFile.owns()); empty with no file."""
+    """The rooms a cave shell walls and roofs (cave_shell.bin's frames' rooms: TileStore.owns()); empty with no file."""
     if not os.path.exists(path):
         return set()
-    from bake.cave_shell import checks
-    header = checks.read_header(path)[0]
+    from bake.tiles import pack
+    header = pack.read_store(path)[0]
     return {str(r) for f in header.get("frames", {}).values() for r in f.get("rooms", [])}
 
 
