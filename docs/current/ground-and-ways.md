@@ -30,7 +30,10 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `bake/ways/path_rules.gd`, `src/shared/map/path_record.gd` | `PathRules.find_all()`: exits drawn as trodden paths; `PathRecord` |
 | `src/runtime/rooms/path_climbs.gd` | `PathClimbs`: the climbing piece of a steep path |
 | `bake/layout/relief_scale.gd` | `ReliefScale`: the mild miniature (`relief_scale` overlay field) |
-| `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/world_terrain_sampled.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera, placed from the land levels (near: LandBake; far: shipped, `FarLevelsWindow`) |
+| `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/world_terrain_sampled.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera by the placer, which reads the near levels (LandBake, Forward+ and Mobile with Land detail on) and the far levels (shipped, `FarLevelsWindow`) |
+| `src/shared/map/land_bind.gd` | `LandBind`: the one binder of the land producer's inputs, used by the game (`WorldTerrain`, `GroundTextures`, `LandPaint`) and by the bake's far harness |
+| `src/runtime/world/ground_field_window.gd`, `tile_ring.gd`, `far_levels_window.gd`, `far_levels_file.gd` | The rings of tiles: the ground field's 3 x 3 (`GroundFieldWindow`, one tile a frame), the far levels' 5 x 5 for the 2- and 8-unit levels and the coarsest whole (`FarLevelsWindow`), both on the generic `TileRing`; `FarLevelsFile` reads the shipped parts |
+| `bake/far_levels.py`, `bake/steps/far_tiles.gd`, `bake/far_levels_file.py`, `bake/bc3.py` | The far step: the land producer drawn once for the three far levels, BC3 encoded, written as four parts (ADR 0312) |
 | `src/runtime/map/land_paint.gd` | `LandPaint`: the surface's paint (plates, paths, wear, wetness) for the land's shader |
 | `bake/road_surfaces.py`, `data/vocab/road_words.json` | Each road room's surface and condition (FEAT.248), into `cover.bin`'s region texel |
 | `bake/cover_field.py` | The ground field (PERF.62): what the ground is at every point a unit apart (kinds and weights, states, bloom, accents), worked out once from `cover.bin` into `ground_field.bin`; tiles of 16 x 16 cells kept as pieces in the store, a tile made again only where a cell it reads changed |
@@ -148,6 +151,29 @@ mud) and condition (kept, worn, overgrown, ruined): the land reading's lc-3 `roa
 `data/vocab/road_words.json` (`ground.path` rows and the lc-3 quote; unmapped words counted in `cover.json`, never guessed), a street's
 floor, the nearest along the road, the area's sure vote, the terrain's. They ride in `cover.bin`'s region texel (A bits 4-7 the surface,
 0 none; R bits 5-6 the condition) of the room's cell and the two rings of cells round it, so the corridors between plates carry them.
+
+### The land's ground field, far levels and baked inputs (PERF.62, piece A)
+
+The land's look is worked out from the ground field, not per pixel from `cover.bin`: `bake/cover_field.py` writes
+`ground_field.bin` (kinds and weights, states, bloom, accents a unit apart, in tiles of 16 x 16 cells) and the game keeps
+a ring of 3 x 3 tiles round the camera (`GroundFieldWindow`; at most three tiles a side reach any texel, so the ring
+never holds more). The producer reads it through `ground_field.gdshaderinc` (`texelFetch` on a `sampler2DArray`, four
+corners blended by entry, the level's fade from `LandTable`: 0 on the near levels, 0.5 on the far ones). A chunk waits
+for its tile; a tile is loaded one a frame on a worker.
+
+The land past the near levels (2, 8 and 32 units a texel, three passes each) is not drawn in play. The bake's far step
+draws it once with the same producer (`LandBind` binds both) and ships it as `far_levels.0.bin` .. `far_levels.3.bin`:
+BC3 tiles, 256 texels a side plus a 4-texel apron so linear filtering has no seam, keyed in absolute world units, each
+part under 95 MB (ADR 0312). The alpha of pass 0 holds the marsh share and the alpha of pass 1 the mountain share, so the
+placer reads them from the levels and the full land shader is gone: with Land detail off, and on Compatibility, the
+placer draws from the shipped levels alone. Mobile keeps LandBake for the near levels (the user, after the pictures: "Looks
+good to me, i do not recognise the difference") and reads marsh and mountain from the maps (`LAND_SHARES_FROM_MAPS`).
+
+The far levels are drawn with every room visited except the secret rooms and the rooms behind a secret way, which are
+drawn as plain land (`GroundSight.far()`, from `room_rows.bin`); the near levels follow live discovery. The land's other
+pictures (country, the regions' rock, owned cells, plate cuts, the palette) are `land_inputs.bin`, read by
+`LandInputsFile` on the loader's thread; nothing in the game computes them again. The placer declares 16 texture inputs
+on Forward+, 18 on Mobile and 13 on Compatibility; the producer 18, 18 and 16 (`tools/shader_inputs.py`).
 
 The land draws no second road: the paint's routes (`land_paint()`, marked ways) and the rooms' road_line roads (`world_terrain_body.gdshaderinc`, the land producer)
 keep their lines and hand the distance from the middle to `road_paint()` (`road_surface.gdshaderinc`), which lays the surface's layer of
