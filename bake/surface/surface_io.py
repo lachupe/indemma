@@ -21,7 +21,7 @@ from bake.land.fine import natural_places, realised_over_cellars, water_of_the_l
 from bake.shared.grid import sides_touch
 from bake.inputs.miniature_levels import on_ground
 from bake.inputs.rect_points import rect_of
-from bake.surface_paint import PAINT_MARGIN
+from bake.surface.paint_classes import PAINT_MARGIN
 from bake.shared.surface_recipe import CARVED_ROCK
 from bake.shared.world_io import WorldFolder, as_folder
 
@@ -202,7 +202,7 @@ def surface_entrances(spaces):
 
 def write_paint(folder, paint):
     """The paint's files it is given (surface_bake.paint_classes_layer(): paint_classes.bin, before the planes stage; paint_layers(): paint.bin and
-    paint_ways.bin, after it, bake/paint_stage.py), deflated; docs/current/bake-pipeline.md, "Outputs and their readers". `folder`: a path or a
+    paint_ways.bin, after it, bake/paint/paint_stage.py), deflated; docs/current/bake-pipeline.md, "Outputs and their readers". `folder`: a path or a
     WorldFolder. Returns world.json's `surface.paint` entry (with each file's sha256, which --verify reads back): `written` only once paint.bin
     is, or {"written": False} when the bake made none."""
     if not paint:
@@ -242,7 +242,7 @@ def edge_houses(path):
 
 
 def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_spaces, coarse, water, box, texels, fine, detail):
-    from bake import surface_bake
+    from bake.surface import surface_bake
     if water is None:
         water = np.zeros_like(coarse)
     extras = {"summits": solved.get("summits") or [], "rivers": solved.get("rivers") or [], "open_sides": solved.get("open_sides") or {},
@@ -274,16 +274,14 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     offsets = extras["levels"].get("rooms") or {}
     extras["under_water"] = {i: {"rect": list(realised[i][:4]), "host": host, "lift": lift_of(offsets.get(i))}
                              for i, host in sorted(under_water_of(rooms, in_spaces, realised).items(), key=lambda kv: int(kv[0]))}
-    from bake.land.arda_cache import room_cells
-    extras["room_cells"] = [list(c) for c in room_cells(rooms)]
+    extras["room_cells"] = [list(c) for c in solved["room_cells"]]
     inputs = surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, water, box, texels, fine, detail, extras)
     if solved.get("dump"):
         import pickle
         with open(solved["dump"], "wb") as handle:
             pickle.dump(inputs, handle, protocol=4)
         log("  the surface's inputs written to %s" % solved["dump"])
-    from bake import constraint_pieces, constraints_cache
-    constraints_cache.announce(solved.get("resume"), solved.get("dump"))         # the whole map's constraints kept for the planes stage and the paint (FEAT.223 J2)
+    from bake.surface import constraint_pieces
     constraint_pieces.announce(solved.get("tile_keep"))
     result = surface_bake.build(inputs, solved["mode"], solved.get("workers"), log, cache=solved.get("cache"), resume=solved.get("resume"), keep=solved.get("tile_keep"))
     result["old_fine"] = fine

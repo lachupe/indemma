@@ -13,7 +13,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 
 from bake.shared import paths as store_paths  # noqa: E402
 import feature_catalogue  # noqa: E402
-from bake import surface_bake as sb  # noqa: E402
+from bake.surface import surface_bake as sb
+from bake.surface import constraint_pieces  # noqa: E402
 from bake.land_features import build  # noqa: E402
 
 
@@ -33,7 +34,7 @@ def stage_rooms(pf, inputs):
     """The rooms the stage pairs (room_planes.solve: surface_bake.build_constraints over the whole inputs, the bridges' decks
     with them): ({id: {"rect", "exits"}}, the bridge ids), for bake.land_features.fit_to_bake(). Rebuilds the constraints."""
     # in BAKE_WORKERS processes: pmap() keeps the rooms' order, the same constraints as one (FEAT.107)
-    C = sb.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "land_features")
+    C = constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "land_features")
     rooms = dict(C.rooms)
     rooms.update({b: C.bridges[b] for b in C.bridges if b in C.plate_by_id})
     rooms.update({b: r for b, r in getattr(C, "beds", {}).items() if b in C.plate_by_id})     # FEAT.349: the AWAY gems' beds, paired as the stage pairs them

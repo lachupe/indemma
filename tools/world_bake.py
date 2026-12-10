@@ -117,9 +117,10 @@ from bake.land.area_solve import (area_land, changed_by_area, collar_texels, dro
                              solve_area, texel_runs, tie_rooms)
 from bake.land.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, fine_field,  # noqa: E402,F401
                        land_with_detail, natural_places, realised_over_cellars, side_kinds, stamped_rooms, under_water_of, width_of_b)
-from bake import paint_stage
-from bake.land import landform_field; import land_compile  # noqa: E401,E402,F401  (paint_after_planes() runs paint_stage; the manifest follows its code)
-from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
+from bake.paint import paint_stage
+from bake.land import landform_field  # noqa: E402,F401
+from bake.surface import land_compile  # noqa: E402,F401
+from bake.surface.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.land.fine_stage import fine_stage  # noqa: E402,F401
 from bake.land.read_stage import read_stage
 from bake.land.fit_stage import fit_stage
@@ -487,7 +488,7 @@ def fine_field_stage(ctx):
               "statements": args.statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in (solve.get("beds") or {}).items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
-              "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces),
+              "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, id_of_key if id_of_key is not None else overlay_ids(rooms, args.map)),
               "ledges": read_ledges(args.ledges),
               "land_rooms": {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0},
@@ -763,7 +764,7 @@ def planes_stage(ctx):
         log("  the rivers after the planes and faces: %d of %d FLOW exits rise by more than %.2f (the most %.2f)" % (
             len(rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
-    from bake import cover_stage
+    from bake.surface import cover_stage
     cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
     book = (ctx.finished or {}).get("receipts")      # FIX.832: the story's receipt book; the side stage answers the hand lines' sides in it
     ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None))), cave_shell.in_bake(args.out, args.map, log)), cover,
@@ -781,14 +782,14 @@ def vertical_ways_after_planes(out, rooms, given=None):
 
 
 def paint_after_planes(args, planes_dump):
-    """paint.bin and paint_ways.bin on the final plates and corridors.bin on the final land (bake/paint_stage.py, BAKE.3 step 2b), in a fresh
+    """paint.bin and paint_ways.bin on the final plates and corridors.bin on the final land (bake/paint/paint_stage.py, BAKE.3 step 2b), in a fresh
     process as the planes stage runs: the last thing done to the world folder, after the planes stage (or straight after the write stage with
     --planes-faces off). The write stage wrote paint_classes.bin alone."""
     import subprocess
     sys.stdout.flush()
     sys.stderr.flush()
-    store = ["--tiles-store", "paint." + args.tile_pieces] if getattr(args, "tile_pieces", None) else []     # FEAT.517 (bake/paint_tiles.py)
-    subprocess.run([sys.executable, os.path.join(PROJECT, "bake", "paint_stage.py"), args.out, "--inputs", planes_dump] + store, check=True)
+    store = ["--tiles-store", "paint." + args.tile_pieces] if getattr(args, "tile_pieces", None) else []     # FEAT.517 (bake/paint/paint_tiles.py)
+    subprocess.run([sys.executable, os.path.join(PROJECT, "bake", "paint", "paint_stage.py"), args.out, "--inputs", planes_dump] + store, check=True)
 
 
 STAGES = (read_stage, fit_stage, solve_stage, land_stage, fine_field_stage, write_stage, planes_stage)

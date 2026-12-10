@@ -46,51 +46,44 @@ from bake.shared.surface_math import (Upsampler, _shift2, ang_dir, bilinear, blu
                                inpaint, nearest_value, north_units)
 from bake.shared.grid import rects_meet, rects_overlap  # noqa: E402,F401
 from bake.shared import ctx  # noqa: E402
-from bake.ridge_lips import lip_cuts, why_text as lip_why_text  # noqa: E402
+from bake.surface.ridge_lips import lip_cuts, why_text as lip_why_text  # noqa: E402
 from bake.shared import reads, surface_resume  # noqa: E402
 from bake.shared import piece_runner  # noqa: E402
-from bake.constraints_cache import constraints  # noqa: E402,F401  (the one way to take the whole map's constraints)
 from bake.side_plan import open_sides as OS  # noqa: E402
 from bake.shared.ctx import CORE, SurfaceContext, OVERLAP, point_cell, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
-from bake.surface_plates import (BRIDGE_UNDER, FLOOR_OVER, PLATE_TERRAINS, RectIndex, TERRACE_WANDER, base_at, base_points,  # noqa: E402,F401
+from bake.surface.surface_plates import (BRIDGE_UNDER, FLOOR_OVER, PLATE_TERRAINS, RectIndex, TERRACE_WANDER, base_at, base_points,  # noqa: E402,F401
                                  bridge_plate, class_of, make_rooms, miniature_terraces, plate_plane, plate_rule, plate_sd,
                                  radius_at, rim_of, wet_at)
-from bake.surface_corridors import bezier, corridor, plate_outside, walked_pairs  # noqa: E402,F401
-from bake.surface_cuts import (DOOR_DEEP, DOOR_HALF, DOOR_LEAN, DOOR_WANDER, SIDE_BEARINGS, SIDE_NAME, SIDE_VEC, clearance,  # noqa: E402,F401
+from bake.surface.surface_corridors import bezier, corridor, plate_outside, walked_pairs  # noqa: E402,F401
+from bake.surface.surface_cuts import (DOOR_DEEP, DOOR_HALF, DOOR_LEAN, DOOR_WANDER, SIDE_BEARINGS, SIDE_NAME, SIDE_VEC, clearance,  # noqa: E402,F401
                                cut_fractions, door_area, door_point, edge_fractions, face_area, lattice_edges, make_area,
                                make_cut, portal_face, room_cuts, side_line)
-from bake.surface_features import (drop_kind, open_sides_sets, open_water_areas, re_search, ridge_areas,  # noqa: E402,F401
+from bake.surface.surface_features import (drop_kind, open_sides_sets, open_water_areas, re_search, ridge_areas,  # noqa: E402,F401
                                    summit_features, water_areas)
-from bake import canyon_gorge  # noqa: E402
+from bake.surface import canyon_gorge  # noqa: E402
 from bake import house_pads
 from bake.sockets import socket_bed, socket_fit  # noqa: E402
-from bake.surface_window import (BAND_OFF_WALK, COVER_LOOK, JOIN_FLOORS, JOIN_REACH, bilinear_pts, cut_cover, cut_joins,  # noqa: E402,F401
+from bake.surface.surface_window import (BAND_OFF_WALK, COVER_LOOK, JOIN_FLOORS, JOIN_REACH, bilinear_pts, cut_cover, cut_joins,  # noqa: E402,F401
                                  objects_for_window, raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits,
                                  river_distance, strip_coords, tension_window, tile_weight, window_B, window_of)
-from bake.surface_window import block_of  # noqa: E402,F401
-from bake.surface_solve import lap, quick_solve, release_solve  # noqa: E402,F401
-from bake.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT, BLADE_WAYS, CRAG_CLEAR, CRAG_HIGH,  # noqa: E402,F401
+from bake.surface.surface_window import block_of  # noqa: E402,F401
+from bake.surface.surface_solve import lap, quick_solve, release_solve  # noqa: E402,F401
+from bake.surface.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT, BLADE_WAYS, CRAG_CLEAR, CRAG_HIGH,  # noqa: E402,F401
                                  CRAG_HIGH_MOST, CRAG_MOST, CRAG_SCALES, CRAG_STEEP, FIN_WAYS, GLOBAL_BLADE_DROP,
                                  GLOBAL_BLADE_WIDTH, NOTCH_BACK, NOTCH_FLAT, NOTCH_OUT, NOTCH_SIDE, NOTCH_UNDER,
                                  NOTCH_WALL, WATER_FIN_DROP, _keep_job, blade_skirt, crag_all, held_points, notch_ledges, unblade,
                                  unblade_all)
-from bake.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
+from bake.surface.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
 from bake.shared import surface_pieces  # noqa: E402
-from bake import constraint_pieces  # noqa: E402
+from bake.surface import constraint_pieces  # noqa: E402
 from bake.shared.solver import GRID, on_grid  # noqa: E402  (the one owner of the height grid, ADR 0260)
-from bake.surface_rivers import _drain_bump, drain_flows, finish_rivers, held_skirt  # noqa: E402,F401
-from bake.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES, BORDER_HW_MAX, BORDER_HW_MIN, BORDER_KIND,  # noqa: E402,F401
+from bake.surface.surface_rivers import _drain_bump, drain_flows, finish_rivers, held_skirt  # noqa: E402,F401
+from bake.surface.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES, BORDER_HW_MAX, BORDER_HW_MIN, BORDER_KIND,  # noqa: E402,F401
                                   BORDER_OFF_LINE, BORDER_RAMP, BORDER_RANK, BORDER_WANDER, BORDER_WATER_BERTH, BORDER_WET,
                                   WET_NAMES, _border_chunk, _border_corridors, border_class, border_kind, border_relief,
                                   border_side, on_cells, EDGE_FIELDS, edge_keys, edge_records)
-from bake.surface_paint import (CELL_HOLD, PAINT_CLASS_TEXELS, PAINT_MARGIN, PATH_BEARING, PATH_CLAIM, PATH_CLAIM_KIND, PATH_HALF,  # noqa: E402,F401
-                                PATH_JOIN_REACH, PATH_KIND_FADE, PATH_MEANDER, PATH_MEANDER_HOLD, PATH_NOISE, PATH_RANGE,
-                                PATH_RUN_OUT_SAMPLES, PATH_SHARE, PATH_SMOOTH, PATH_STRAIGHT, PATH_UNMARKED, PATH_WIDTH_FLOOR,
-                                PATH_WIDTH_VARY, PLATE_NOISE, PLATE_SOFT, WAY_REACH, WAY_SCALE, WET_FAR, WET_NEAR, WET_NOISE,
-                                _edge_lines, _end_bearing, _gauss_smooth, _meander, _run_out, paint_area, paint_classes,
-                                paint_classes_cells, paint_classes_layer, paint_layers, paint_paths, paint_stats, paint_tile, path_half, path_kind_of,
-                                way_of, way_routes, wet_room)
-from bake.surface_outputs import owned_cells, rock_channels, surface_documents  # noqa: E402,F401
+from bake.surface.paint_classes import paint_classes_layer  # noqa: E402
+from bake.surface.surface_outputs import owned_cells, rock_channels, surface_documents  # noqa: E402,F401
 
 
 # =============================================================================================================================
@@ -342,7 +335,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     say("  surface: %d rooms, %d deathtraps, %d bridges; %d texels filled under the old blocks (%.1fs)" % (len(rooms), len(traps), len(bridges), n_unknown, timing["context"]))
     t = time.time()
     ids = sorted(rooms, key=int)
-    reach = constraint_pieces.Reach(C, surface_pieces.code_of("bake.surface_bake")) if pieces is not None else None
+    reach = constraint_pieces.Reach(C, surface_pieces.code_of("bake.surface.surface_bake")) if pieces is not None else None
     plates_list = by_piece(pieces, constraint_pieces.PLATE, ids, lambda i: reach.plate_stamp(rooms[i]), lambda keys: pmap(_plate_chunk, keys, workers), reach)
     plate_by_id = dict(zip(ids, plates_list))
     C.plate_by_id = plate_by_id
@@ -365,7 +358,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     t = time.time()
     pairs = walked_pairs(rooms, {**bridges, **C.beds})
     from bake.inputs.hand_readers import read_land_extras, walk_grades
-    from bake.surface_corridors import apply_walks
+    from bake.surface.surface_corridors import apply_walks
     apply_walks(pairs, walk_grades(read_land_extras()["walks"]))
     for row in C.sockets:
         for w in row.get("approaches") or () if row.get("laid") else ():
@@ -418,7 +411,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     t_part = time.time()
     lip_why = {}
     lip_cuts_, C.lips = lip_cuts(C, inputs.get("ridges") or [], plate_by_id, lip_why, workers,
-                                  memo=lip_memo(pieces, reach))       # FEAT.67: the step under a ridge's or cliff's crest (bake/ridge_lips.py)
+                                  memo=lip_memo(pieces, reach))       # FEAT.67: the step under a ridge's or cliff's crest (bake/surface/ridge_lips.py)
     cuts = cuts + lip_cuts_
     say("  lips: %s" % lip_why_text(lip_why))
     say("  cuts (M1): %d top points left past their high plate, %d joins where two cuts' ends meet" % (covered, len(joins)))
@@ -627,7 +620,7 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     # FEAT.517: `keep` {"store": path or None} (world_bake --tile-pieces, bake/shared/tile_keep.py): each tile, border, band, course, network and
     # land block a piece of the store, computed again where its inputs hash changed; without it every part is computed (a test names its store)
     pieces = surface_pieces.Pieces(keep.get("store")) if keep and mode == "release" else None
-    C = constraints(inputs, workers, say, "surface", pieces)
+    C = constraint_pieces.constraints(inputs, workers, say, "surface", pieces)
     pairs = C.pairs
     C.cache_dir = cache
     laps = CpuLaps(getattr(C, "cpu", None))
@@ -725,7 +718,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     timing["outputs"] = round(time.time() - t, 1)
     laps.lap("outputs")
     C.owned = owned
-    paint = paint_classes_layer(C)          # (paint.bin and paint_ways.bin: after the planes stage, on its plates; bake/paint_stage.py)
+    paint = paint_classes_layer(C)          # (paint.bin and paint_ways.bin: after the planes stage, on its plates; bake/paint/paint_stage.py)
     timing["paint"] = paint["seconds"] if paint else 0.0
     laps.lap("paint")
     timing["total"] = round(time.time() - t0, 1)
@@ -736,11 +729,11 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
         timing["cg_iterations_mean"] = round(sum(s.get("cg", 0) for s in stats) / max(len(stats), 1), 1)
         timing["cg_residual_max"] = max((s.get("residual", 0.0) for s in stats), default=0.0)
     doc, corridors = surface_documents(C, mode, pairs, stats, rivers_report)
-    doc["lips"] = getattr(C, "lips", [])        # the ridge and cliff lips (bake/ridge_lips.py): side_pieces stands crags on them
+    doc["lips"] = getattr(C, "lips", [])        # the ridge and cliff lips (bake/surface/ridge_lips.py): side_pieces stands crags on them
     doc["borders"] = {"what": "FEAT.67: what borders each room side (n e s w), by the land: R ridge, S step, B bank, G gully, V stream bed; else X an exit (the gap), "
                               "W water, T a town, F a feature (a deathtrap, a bridge, a portal, a place of a space), P a place sharing its cell, N no room for it, - none",
                       "sides": borders["sides"], "points": borders["points"], "highest": borders["highest"], "deepest": borders["deepest"], "rooms": borders["codes"],
-                      # the barrier record per edge (FEAT.91 package 11, bake/surface_borders.py edge_records()): the client's edge layer reads it
+                      # the barrier record per edge (FEAT.91 package 11, bake/surface/surface_borders.py edge_records()): the client's edge layer reads it
                       "edges_fields": list(EDGE_FIELDS), "edges": borders.get("edges", {})}
     doc["sockets"] = {"what": "FEAT.287: each special place's bed (data/overlays/gems_hand.json, bake/sockets/socket_bed.py): `level` the bed, `floors` its rooms' floors on the gem, "
                              "`centre` [x, y] cells, `half` [east, north] units in the gem's frame, `turn` degrees (counter clockwise), `base`, `sink` and `floor` "
@@ -853,7 +846,7 @@ def build_with_window(inputs, mode, workers, cache=None):
     if cells is None:
         return build(inputs, mode, workers, cache=cache)
     workers = workers or os.cpu_count() or 4
-    C = constraints(inputs, workers, log, "surface")
+    C = constraint_pieces.constraints(inputs, workers, log, "surface")
     C.cache_dir = cache
     wanted = set(tiles_in(cells, inputs))
     tiles = [t for t in C.active if t in wanted]

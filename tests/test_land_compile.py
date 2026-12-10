@@ -1,4 +1,4 @@
-"""tools/land_compile.py steps 1 to 4 (FEAT.226): h_rel, the name lexicon, hill objects and perches, on made-up maps; the
+"""bake/surface/land_compile.py steps 1 to 4 (FEAT.226): h_rel, the name lexicon, hill objects and perches, on made-up maps; the
 real-map checks skip when the store's map or the readings are absent. They assert rules (and sanity bounds), not today's
 exact counts."""
 import os
@@ -7,7 +7,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import land_compile  # noqa: E402
+from bake.surface import land_compile  # noqa: E402
 import land_calib  # noqa: E402
 import land_edges  # noqa: E402
 import land_falls  # noqa: E402

@@ -1,5 +1,5 @@
 """A room's stand area is its own (B7 of the cave/wall/ground blocks, step 3, 2026-11-29): in a planes tile the plates are rastered
-first (bake/surface_window.py raster_plates(): each point to the plate whose shape it lies in, the nearest middle where two reach) and
+first (bake/surface/surface_window.py raster_plates(): each point to the plate whose shape it lies in, the nearest middle where two reach) and
 the rooms' cores are laid over them after (planes_region.stand_areas_step()). A core point a neighbour's plate had rastered stayed the
 neighbour's, held at the neighbour's plane: a corner of the floor 8 under it (16437 SW, its neighbour 16438's plane), a column 7 over it
 (98041 E), a wedge of the Great Gates' terrace in the Threshold (16350 W), and heights.json still named the point the room's core.

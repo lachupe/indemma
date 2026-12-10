@@ -1,4 +1,4 @@
-"""Roads step 3 (FEAT.248): the builders' table (data/vocab/road_words.json `builders`, `builder_looks`; bake/road_surfaces.py) and the
+"""Roads step 3 (FEAT.248): the builders' table (data/vocab/road_words.json `builders`, `builder_looks`; bake/surface/road_surfaces.py) and the
 loose stones' rules (CoverPlan.ROAD_STONE_DENSITY, the road_stone piece's row in data/render/piece_kinds.json, CoverClutter's centre-line share), read from their sources."""
 import json
 import os
@@ -9,7 +9,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import cover_codecs as cc  # noqa: E402
-from bake import road_surfaces as rs  # noqa: E402
+from bake.surface import road_surfaces as rs  # noqa: E402
 
 WORDS = rs.load_words()
 BUILDERS = rs.load_builders()

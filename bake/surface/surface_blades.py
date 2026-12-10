@@ -14,9 +14,9 @@ from bake.shared.grid import FINE
 from bake.mountain.field import value_noise
 from bake.shared.noise import smoothstep
 from bake.shared.surface_math import _shift2, blur, circle_extreme, east_units, north_units
-from bake.surface_paint import paint_classes_cells
+from bake.surface.paint_classes import paint_classes_cells
 from bake.shared.surface_recipe import BLADE_DROP, BLADE_WIDTH, UNIT
-from bake.surface_window import raster_corridors, raster_plates, window_B, window_of
+from bake.surface.surface_window import raster_corridors, raster_plates, window_B, window_of
 
 
 def _native_blades(h, drop, ways, width, m, least, keep):
@@ -106,7 +106,7 @@ def _keep_job(job):
     B, wet, _det = window_B(C, y0, y1, x0, x1)
     owner = raster_plates(C, (y0, y1, x0, x1), idx["plates"], B, wet)[0]
     ctarget = raster_corridors(C, (y0, y1, x0, x1), idx["corridors"], owner)[0]
-    from bake.surface_tile import held_core
+    from bake.surface.surface_tile import held_core
     cy0, cx0 = ty * ctx.CORE, tx * ctx.CORE
     held = held_core(C, ty, tx, (y0, y1, x0, x1), owner, ctarget)
     return cy0, cy0 + held.shape[0], cx0, cx0 + held.shape[1], held
@@ -166,7 +166,7 @@ def unblade_all(C, h, label, levels, workers, say, keep=None, pieces=None):
     surf = np.where(wet, np.maximum(h, lev), h).astype(np.float32)
     moved = fins = made = 0
     band = 512
-    kept, code = (pieces.kept(surface_pieces.BLADE), surface_pieces.code_of("bake.surface_blades")) if pieces is not None else (None, None)
+    kept, code = (pieces.kept(surface_pieces.BLADE), surface_pieces.code_of("bake.surface.surface_blades")) if pieces is not None else (None, None)
     for j0 in range(0, rows, band):
         j1 = min(j0 + band, rows)
         # the rows a band reads: the blades' window and its margin (GLOBAL_BLADE_WIDTH), the skirt's radius round the held points, the
@@ -402,7 +402,7 @@ def crag_all(C, h, label, cutbits, held, say, pieces=None):
     cut = (cutbits & 3) > 0 if cutbits is not None else np.zeros((rows, columns), bool)
     band, margin = 256, int(math.ceil(CRAG_CLEAR[1] / UNIT)) + 2
     changed = 0
-    kept, code, made = (pieces.kept(surface_pieces.CRAG), surface_pieces.code_of("bake.surface_blades"), 0) if pieces is not None else (None, None, 0)
+    kept, code, made = (pieces.kept(surface_pieces.CRAG), surface_pieces.code_of("bake.surface.surface_blades"), 0) if pieces is not None else (None, None, 0)
     for j0 in range(0, rows, band):
         j1 = min(j0 + band, rows)
         a, b = max(j0 - margin, 0), min(j1 + margin, rows)

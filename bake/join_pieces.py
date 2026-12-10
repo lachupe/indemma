@@ -89,13 +89,13 @@ SOLVE_GLOBALS = ("UPDOWN_PAIRS", "ROOMS", "LEVELS", "KLASS")
 def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print, **kw):
     """room_planes.solve() of the planes stage, its result a piece (FEAT.517 R2 A): kind `<store>.room_planes.solve`, key "all", read back
     where the content digest of every argument (content_digest(); of `inputs` the fields the solve reads: it reads them through the
-    constraints, which read no constraints_cache.NOT_READ field, the ledges), the planes' tuning and the stage's code key is equal: this stage's own from the last
+    constraints, which read no constraint_pieces.NOT_READ field, the ledges), the planes' tuning and the stage's code key is equal: this stage's own from the last
     run, else the base step's (stage 2 reads stage 1's: the same solve when the notch left its inputs alone). The piece holds what the solve
     leaves: its planes, its report, and the module's tables (SOLVE_GLOBALS). `keep` None (no store): solved as always."""
     if not (keep or {}).get("store"):
         return room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
     from bake.shared.grid import TUNING
-    from bake.constraints_cache import NOT_READ
+    from bake.surface.constraint_pieces import NOT_READ
     read = {k: v for k, v in inputs.items() if k not in NOT_READ}
     named = dict({"inputs": read, "descs": descs, "hold": hold, "side_facts": side_facts}, **kw)
     parts = {name: content_digest(value).hex() for name, value in sorted(named.items())}

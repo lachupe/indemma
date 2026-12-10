@@ -15,7 +15,7 @@ deflated rasters.
 The functions under it (read_raster, read_runs, read_coarse, read_fine_grid, ...) take a folder's path or a WorldFolder (as_folder()).
 Arrays are read-only views of the decoded bytes, as np.frombuffer gives them: a caller that changes one copies it. A held folder keeps
 each file's bytes exactly as the disk would (the same codec and level, the same JSON text), so a pass reads what the pass before it
-wrote and the folder ends byte for byte as if every pass had written the disk. Formats: bake/surface_io.py and world_bake.py
+wrote and the folder ends byte for byte as if every pass had written the disk. Formats: bake/surface/surface_io.py and world_bake.py
 write them (deflate: bake/common.write_deflated, zlib level 9; height_fine.bin: bake/fineio, zstd or deflate as world.json's
 height_fine.codec says)."""
 from __future__ import annotations

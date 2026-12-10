@@ -84,7 +84,7 @@ def value_bytes(value):
 
 
 # The entry modules a state of the surface (and of the stamp) is made by: their import graph is its code (bake/shared/manifest.py, BAKE.2).
-SURFACE_CODE = ("bake.surface_bake", "bake.water.water_bake", "bake.land.fine_stage")
+SURFACE_CODE = ("bake.surface.surface_bake", "bake.water.water_bake", "bake.land.fine_stage")
 
 
 def surface_code():

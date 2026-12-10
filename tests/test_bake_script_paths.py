@@ -1,5 +1,5 @@
 """Every script path the bake hands to a subprocess or to Godot exists on disk. ARCH.22b S2b moved tools/bake/ to bake/ and the Godot
-steps to bake/steps/; a path put together from parts (os.path.join(HERE, "bake", "paint_stage.py") with HERE = tools/) escaped the
+steps to bake/steps/; a path put together from parts (os.path.join(HERE, "bake", "paint", "paint_stage.py") with HERE = tools/) escaped the
 move script and failed 13 minutes into a bake. Read statically, so no bake runs:
   - in every tools/*.py and bake/*.py, each os.path.join(...) or `/` chain that evaluates (module-level anchors such as HERE, ROOT,
     PROJECT, TOOLS and __file__) to a .py/.sh/.gd path under the project;
@@ -74,11 +74,11 @@ class BakeScriptPaths(unittest.TestCase):
         missing = ["%s:%d builds %s" % (rel(f), line, rel(p)) for f in python_files() for line, p in joined_scripts(f) if not os.path.exists(p)]
         self.assertEqual(missing, [], "script paths built from parts that name no file (moved by the folder split?)")
 
-    def test_a_missing_join_is_seen(self):   # the checker itself: today's fault, tools/bake/paint_stage.py, is caught
+    def test_a_missing_join_is_seen(self):   # the checker itself: today's fault, tools/bake/paint/paint_stage.py, is caught
         scratch = os.path.join(ROOT, "tools", "planes_faces_stage.py")   # its in_a_process() joins its own path
         self.assertTrue(joined_scripts(scratch), "no join in planes_faces_stage.py evaluates to a script: the checker reads nothing")
-        self.assertFalse(os.path.exists(os.path.join(ROOT, "tools", "bake", "paint_stage.py")))
-        self.assertTrue(os.path.exists(os.path.join(ROOT, "bake", "paint_stage.py")))
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "tools", "bake", "paint", "paint_stage.py")))
+        self.assertTrue(os.path.exists(os.path.join(ROOT, "bake", "paint", "paint_stage.py")))
 
     def test_literal_script_paths_exist(self):
         missing = []

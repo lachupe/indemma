@@ -24,7 +24,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "bake"))
 from bake import held_over_drops as hod  # noqa: E402
 from bake.land.fine import attach_natural, natural_places  # noqa: E402
-from bake.surface_io import water_bodies  # noqa: E402
+from bake.surface.surface_io import water_bodies  # noqa: E402
 
 
 def room(name, terrain, exits, sky=None):

@@ -13,10 +13,10 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
-from bake import surface_bake as sb
+from bake.surface import surface_bake as sb
 from bake.shared import surface_pieces  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
-from bake.surface_tile import decode_tile, encode_tile  # noqa: E402
+from bake.surface.surface_tile import decode_tile, encode_tile  # noqa: E402
 
 BOX = {"west": 0, "east": 95, "south": 0, "north": 11}
 

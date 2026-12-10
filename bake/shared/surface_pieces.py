@@ -22,12 +22,12 @@ import hashlib
 import numpy as np
 
 STEP = "surface"
-TILE = "surface_tile"           # key "ty/tx" (bake/surface_tile.py)
-BORDER = "surface_border"       # key the room id (bake/surface_borders.py)
-CRAG = "surface_crag_band"      # key the band's first row (bake/surface_blades.py crag_all())
-BLADE = "surface_blade_band"    # key the band's first row (bake/surface_blades.py unblade_all())
-RIVER = "surface_river"         # key the hand course's id (bake/surface_rivers.py finish_rivers(); a canyon's course is made every time)
-DRAIN = "surface_drain"         # key the network's first FLOW exit "up>down" (bake/surface_rivers.py drain_flows())
+TILE = "surface_tile"           # key "ty/tx" (bake/surface/surface_tile.py)
+BORDER = "surface_border"       # key the room id (bake/surface/surface_borders.py)
+CRAG = "surface_crag_band"      # key the band's first row (bake/surface/surface_blades.py crag_all())
+BLADE = "surface_blade_band"    # key the band's first row (bake/surface/surface_blades.py unblade_all())
+RIVER = "surface_river"         # key the hand course's id (bake/surface/surface_rivers.py finish_rivers(); a canyon's course is made every time)
+DRAIN = "surface_drain"         # key the network's first FLOW exit "up>down" (bake/surface/surface_rivers.py drain_flows())
 LAND_BLOCK = "land_block"       # key "by/bx": the land as it leaves the tiles, 8 x 8 cells on the 1/1024 grid (surface_bake.blend_blocks())
 LAND_STAMP = "land_block_stamp" # key "by/bx": the hash of what the block was blended from (its tiles' inputs hashes, its old grid)
 _MAGIC = b"surface-piece-1\0"

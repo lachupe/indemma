@@ -79,7 +79,7 @@ const ACCENT_PIECES: Dictionary = {
 const WANTS_MODEL: Array[String] = ["wildflowers", "clover", "thistles", "roses", "weeds", "bracken", "thorns"]
 
 ## Loose stones on and beside a country way (roads-4): per 100 square detail units of the cell, by the way's surface (CoverCodecs.ROAD_SURFACES)
-## and its condition [kept, worn, overgrown, ruined] (the bake's, from the way's words: bake/road_surfaces.py). A stony way holds the most;
+## and its condition [kept, worn, overgrown, ruined] (the bake's, from the way's words: bake/surface/road_surfaces.py). A stony way holds the most;
 ## a made road only where it is neglected (stones come loose); mud and sand none. CoverClutter keeps the stones that fall on or beside the
 ## way (the paint's path distance).
 const ROAD_STONE_DENSITY: Dictionary = {

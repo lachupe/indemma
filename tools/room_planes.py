@@ -37,7 +37,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import exit_rule
 from bake import planes_faces as pf
-from bake import surface_bake as sb
+from bake.surface import surface_bake as sb
+from bake.surface import constraint_pieces
 from bake.land import landform_field as lf
 from bake.shared import solver
 import word_cliffs
@@ -303,7 +304,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     from bake.shared.common import Clock
     clock = Clock()                 # setup and solve as durations (FEAT.223 J0): build_constraints, setup, solve, levels, re-solve, verdicts
     rep = {}
-    C = sb.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "room_planes")      # BAKE_WORKERS: the same constraints as one (FEAT.107)
+    C = constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "room_planes")      # BAKE_WORKERS: the same constraints as one (FEAT.107)
     clock.lap("build_constraints")
     rooms = dict(C.rooms)
     rooms.update({b: C.bridges[b] for b in C.bridges if b in C.plate_by_id})

@@ -197,7 +197,7 @@ def place(C, b, record):
 
 def bed_area(gorge):
     """The surface's soft area under the gorge's bed (the water stage's river lies on it; the planes hold the walls)."""
-    from bake.surface_cuts import make_area
+    from bake.surface.surface_cuts import make_area
     p0, p1 = gorge["p0"], gorge["p1"]
     return make_area("strip", (p0[0], p0[1], p1[0], p1[1], gorge["half"] + 1.5), gorge["level"], weight=8.0, fade=2.0, taper=0.5,
                      why="gorge:" + gorge["deck"])

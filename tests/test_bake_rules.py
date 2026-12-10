@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import numpy as np
 
 from bake.land.area_solve import area_land, texel_runs
+from bake.paint import surface_paint
 from bake.shared.common import WATERY
 from bake.land.fine import fine_field
 from bake.shared.world_io import derived_coarse
@@ -491,7 +492,7 @@ def check_surface(expect):
     """tools/surface_bake.py on made-up maps (--check): a plate under a 15 drop keeps its floor and a smaller blob, a cliff cut stands off the cell
     line, a corridor keeps its grade or is listed as a steep walk, a hand river never rises, quick and release agree on the plates and the corridors,
     and the tiles meet (the same map solved with two tile sizes)."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     box = {"west": 0, "east": 39, "south": 0, "north": 11}
 
     def room(i, x, y, terrain, f, exits=(), sides="FFFF", **kw):
@@ -510,7 +511,7 @@ def check_surface(expect):
     for mode in ("quick", "release"):
         results[mode] = sb.build(inputs, mode, 2, lambda m: None)
         # (the paint's points and ways are made after the planes stage, on the final plates: the surface makes the classes alone; here the plates are the surface's)
-        results[mode]["paint"] = sb.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
+        results[mode]["paint"] = surface_paint.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
     fine = results["release"]["fine"].astype(np.float32)
     doc = results["release"]["document"]
 
@@ -565,7 +566,7 @@ def check_surface(expect):
     expect(np.array_equal(paint["paint"], results["quick"]["paint"]["paint"]) and np.array_equal(paint["classes"], results["quick"]["paint"]["classes"]),
            "the paint is the same in quick and release (it reads the constraints, not the solve)")
     sb.build(inputs, "release", 2, lambda m: None)
-    again = sb.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
+    again = surface_paint.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
     expect(np.array_equal(again["paint"], paint["paint"]) and np.array_equal(again["classes"], paint["classes"]), "the paint is the same bytes again")
     west_p, south_p, east_p, north_p = paint["cells"]
 
@@ -593,8 +594,8 @@ def check_surface(expect):
         xi, yi = int(math.floor(x)), int(math.floor(y))
         fx, fy = x - xi, y - yi
         w = sum(ways[yi + dy, xi + dx] * (fx if dx else 1 - fx) * (fy if dy else 1 - fy) for dy in (0, 1) for dx in (0, 1))
-        return math.hypot((w[0] - 128.0) / sb.WAY_SCALE, (w[1] - 128.0) / sb.WAY_SCALE) if w[3] > 127 else float("inf")
-    routes = sb.paint_paths(sb.ctx.fork_context())
+        return math.hypot((w[0] - 128.0) / surface_paint.WAY_SCALE, (w[1] - 128.0) / surface_paint.WAY_SCALE) if w[3] > 127 else float("inf")
+    routes = surface_paint.paint_paths(sb.ctx.fork_context())
     # (a free end's last unit is round, its offsets radial: up to half a unit at the tip)
     off_line = max((way_distance(float(x), float(y)) for r in routes for x, y in r["line"][2:-2]), default=0.0)
     expect(routes and off_line < 0.3, "paint: every walked route's centre line reads as its centre from the ways (%.2f units at most, %d routes)" % (off_line, len(routes)))

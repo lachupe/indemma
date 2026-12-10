@@ -263,7 +263,7 @@ class Level(unittest.TestCase):
 
     def test_a_way_pad_paints_no_walk(self):
         from types import SimpleNamespace
-        from bake import surface_paint
+        from bake.paint import surface_paint
         walks = [{"a": "-7", "b": "1"}, {"a": "1", "b": "2"}, {"a": "-8", "b": "3"}]
         context = SimpleNamespace(corridor_records=walks, beds={"-7": {"by_way": True}, "-8": {}})
         self.assertEqual(surface_paint.painted_walks(context), walks[1:])

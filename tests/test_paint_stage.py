@@ -1,4 +1,4 @@
-"""bake/paint_stage.py (BAKE.3 step 2b): paint.bin, paint_ways.bin and corridors.bin made once, after the planes stage, on the final plates and the
+"""bake/paint/paint_stage.py (BAKE.3 step 2b): paint.bin, paint_ways.bin and corridors.bin made once, after the planes stage, on the final plates and the
 final land, on a small made-up map."""
 import json
 import os
@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import paint_stage  # noqa: E402
+from bake.paint import paint_stage  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.shared.world_io import WorldFolder, read_raster  # noqa: E402
 
@@ -26,7 +26,7 @@ def room(i, x, y, terrain, f, exits=()):
 class PaintStage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         rooms = [room("1", 4, 4, "FIELD", 10.0, [("east", ["2"], ["EXIT", "ROAD"])]), room("2", 5, 4, "FIELD", 10.0, [("west", ["1"], ["EXIT", "ROAD"])]),
                  room("3", 10, 3, "FOREST", 10.0)]
         cls.inputs = sb.synthetic(BOX, rooms, land=10.0)
@@ -34,7 +34,7 @@ class PaintStage(unittest.TestCase):
 
     def world(self, root, moved=None):
         """A world folder as the write stage and the planes stage leave it: the surface's files, paint_classes.bin alone, height_fine.bin, heights.json."""
-        from bake.surface_io import write_surface
+        from bake.surface.surface_io import write_surface
         box, texels = BOX, self.inputs["texels"]
         surface_entry = write_surface(root, self.result, box, texels)
         columns, rows = (box["east"] - box["west"] + 1) * FINE, (box["north"] - box["south"] + 1) * FINE

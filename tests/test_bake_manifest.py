@@ -60,9 +60,9 @@ class CodeKey(unittest.TestCase):
             self.assertEqual(manifest.code_key("pkg.entry", root=root), key)
 
     def test_the_tile_runs_the_recipe_and_not_the_verifier(self):
-        names = {manifest.module_name(p) for p in manifest.code_files("bake.surface_tile")}
+        names = {manifest.module_name(p) for p in manifest.code_files("bake.surface.surface_tile")}
         self.assertIn("bake/shared/surface_recipe.py", names)
-        self.assertIn("bake/surface_blades.py", names)
+        self.assertIn("bake/surface/surface_blades.py", names)
         self.assertIn("bake/mountain/field.py", names)
         self.assertNotIn("bake/tools/verify.py", names)
 
@@ -79,8 +79,8 @@ class NoBytes(unittest.TestCase):
 
     def graphs(self):
         graphs = {step: manifest.code_files(*entries, stop=manifest.CODE_STOP[step]) for step, entries in manifest.CODE.items()}
-        for name, entries in (("surface", ("bake.surface_bake", "bake.water.water_bake", "bake.land.fine_stage")), ("mountain", ("bake.mountain.field",)),
-                              ("arda", ("bake.land.arda", "bake.land.arda_cache")), ("tile", ("bake.surface_tile",))):
+        for name, entries in (("surface", ("bake.surface.surface_bake", "bake.water.water_bake", "bake.land.fine_stage")), ("mountain", ("bake.mountain.field",)),
+                              ("arda", ("bake.land.arda", "bake.land.arda_cache")), ("tile", ("bake.surface.surface_tile",))):
             graphs[name] = manifest.code_files(*entries, stop=manifest.NO_BYTES)
         return graphs
 
@@ -377,7 +377,7 @@ class TileCache(unittest.TestCase):
 
     @staticmethod
     def inputs(land=32.0):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
 
         def room(i, x, y, terrain, f, exits=()):
             return {"id": i, "x": x, "y": y, "terrain": terrain, "f": f, "exits": list(exits), "sides": "FFFF", "name": "room"}
@@ -395,7 +395,7 @@ class TileCache(unittest.TestCase):
         return timing["tiles"], timing["tiles_cached"], pickle.dumps(out["fine"])
 
     def test_same_code_and_inputs_hit_with_the_same_bytes_and_a_change_misses(self):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         quiet = lambda m: None
         with tempfile.TemporaryDirectory() as folder:
             tiles, hits, first = self.cached(sb.build(self.inputs(), "quick", 2, quiet, cache=folder))
@@ -413,7 +413,7 @@ class TileCache(unittest.TestCase):
 
     def test_a_field_the_old_hand_list_left_out_changes_the_digest(self):
         import numpy as np
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         C = sb.build_constraints(self.inputs(), 1, lambda m: None)
         (ty, tx), idx = next((t, e) for t, e in C.reg.items() if e.get("plates"))
         full = {k: list(idx.get(k, ())) for k in ("plates", "corridors", "cuts", "areas", "summits", "covers")}

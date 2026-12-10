@@ -10,7 +10,7 @@ extends RefCounted
 ## (Walker.floor_rect()); 7 since 2026-10-27 ("I'd make it 7"), the width the bake holds the banks at under a deck's end
 ## (bake/shared/surface_recipe.py BRIDGE_HALF). Its top is the floor's own level, at zero, and what it crosses lies below. It is the
 ## one walking surface (FIX.525, 1196 "flickering ALL THE TIME": two faces at one height fight): no other face of it, nor the
-## land (bake/water_verdict.py), within WALK_CLEAR under it; its other pieces' tops UNDER_WALK under it (deck_one_walk_smoke).
+## land (bake/water/water_verdict.py), within WALK_CLEAR under it; its other pieces' tops UNDER_WALK under it (deck_one_walk_smoke).
 ## The words pick the build: planks, stone or marble slabs with a parapet, planks slung between ropes, or felled
 ## logs lashed side by side. The rail is left open where a way down beside the deck is reached from it (`openings`).
 ## build_bridge() leaves the width it built on the view (WIDTH_META).

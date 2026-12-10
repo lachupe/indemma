@@ -39,7 +39,10 @@ import time
 import numpy as np
 
 from bake.shared import exit_rule  # noqa: E402
-from bake import abrupt_face, canyon_planes, surface_cuts, surface_plates, surface_window
+from bake import abrupt_face, canyon_planes
+from bake.surface import surface_window
+from bake.surface import surface_plates
+from bake.surface import surface_cuts
 from bake.inputs import core_claims  # noqa: E402
 from bake.shared.surface_recipe import UNIT  # noqa: E402
 from bake.shared.ctx import pt_of  # noqa: E402

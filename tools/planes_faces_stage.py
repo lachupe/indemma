@@ -32,7 +32,9 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import abrupt_face, footprint_levels, surface_bake as sb, surface_plates
+from bake import abrupt_face, footprint_levels
+from bake.surface import surface_plates
+from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
 from bake.land import landform_field
 from bake.land import house_solve
@@ -786,7 +788,7 @@ def faced(side_facts):
 def contract(pf, world, keep=None, say=print, map_path=None):
     """The world's own contract after the tiles (bake/tools/verify.py): every plate's floor is what the land reads at its middle (within
     0.05); the changed files' sha256 and size in world.json (bake.json is the recipe, input only: BAKE.3 step 3). The paint and
-    corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint_stage.py, BAKE.3 step 2b): no
+    corridors.bin stand on the plates and the land as they end, so they are made after this stage (bake/paint/paint_stage.py, BAKE.3 step 2b): no
     plate goes back to the bake's middle for a paint made before. `world`: a WorldFolder (the stage's, held) or its path."""
     import numpy as np
     from bake import land_cells_step, side_banks

@@ -288,14 +288,14 @@
      "known": [
       "bake/cave_shell/rooms.py",
       "bake/side_plan/closed_sides.py",
-      "bake/cover_stage.py",
+      "bake/surface/cover_stage.py",
       "bake/inputs/readings_sides.py",
       "bake/side_checks.py",
       "bake/side_compose.py",
       "bake/side_plan/side_facts.py",
       "bake/land/story.py",
-      "bake/surface_io.py",
-      "bake/surface_plates.py",
+      "bake/surface/surface_io.py",
+      "bake/surface/surface_plates.py",
       "src/runtime/rooms/map_room_view.gd",
       "bake/rooms/complex_rule.gd",
       "src/shared/map/height/ground_height.gd",
@@ -646,7 +646,7 @@
     "bake/land/hand.py",
     "bake/water/water_bake.py",
     "bake/frame_land.py",
-    "bake/surface_io.py",
+    "bake/surface/surface_io.py",
     "tools/room_planes.py"
    ],
    "mirrors": [],
@@ -662,7 +662,7 @@
    "id": "miniature.step_floor",
    "sees": "how high a room of a miniature stepped on a slope stands (ADR 0180): each room at the land's height under it within the land's spread, two touching rooms at most STEP_MOST apart, a room the hand states at its own floor, a room lifted off its ground at its own plane with no step (the land does not rise to it, FIX.366); once the land is final, a stepped room whose centre the fine grid cannot hold (none of the four points read there on its plate) takes the floor the land reads at its centre, its plate, its step and its room's floor alike",
    "stage": "3 bake Python",
-   "owner": "bake/surface_plates.py:terrace_steps",
+   "owner": "bake/surface/surface_plates.py:terrace_steps",
    "record": "data/world/surface.json terraces[].steps (and `held`); data/world/heights.json rooms[].floor; surface.json plates[].f",
    "readers": [
     "tools/room_planes.py",
@@ -2564,7 +2564,7 @@
    "readers": [
     "src/shared/map/map_overlay.gd",
     "bake/steps/bake_answer.gd",
-    "bake/road_surfaces.py:recorded_streets"
+    "bake/surface/road_surfaces.py:recorded_streets"
    ],
    "mirrors": [],
    "forbid": [
@@ -2702,7 +2702,7 @@
      "paths": [
       "bake/inputs/miniature_levels.py",
       "bake/inputs/spaces.py",
-      "bake/surface_io.py",
+      "bake/surface/surface_io.py",
       "bake/water/fall_beds.py",
       "bake/land/fine.py",
       "bake/land/hand.py",
@@ -3112,7 +3112,7 @@
       "bake/cave_shell/rooms.py",
       "bake/city_ring.py",
       "bake/coarse_plan/coarse_bodies.py",
-      "bake/cover_stage.py",
+      "bake/surface/cover_stage.py",
       "bake/instance_rules.py",
       "bake/inputs/readings_sides.py",
       "bake/rooms/room_floors.py",
@@ -4171,8 +4171,8 @@
      "pattern": "get\\(\"house_model\"\\)|\\[\"house_model\"\\]",
      "paths": [
       "bake/land/fine.py",
-      "bake/surface_io.py",
-      "bake/surface_bake.py"
+      "bake/surface/surface_io.py",
+      "bake/surface/surface_bake.py"
      ],
      "allow": [],
      "known": [],
@@ -5480,7 +5480,7 @@
       "bake/inputs/folk.py"
      ],
      "known": [
-      "bake/road_surfaces.py",
+      "bake/surface/road_surfaces.py",
       "tools/readings_places.py"
      ],
      "removed_by": "O1 follow-up: a reading's `materials.culture` is an input of the owner (bake/inputs/folk.py reads it); a city street's people's stone (road_surfaces.street_surface) and the place readings' masonry check (readings_places.materials_masonry) read it directly still and move onto folk.people_of next"
@@ -5967,7 +5967,7 @@
    "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\") The record's rooms are the one building under one model instance (folded from building.rooms, FIX.934 slice 3): every room of it stands under the model (edges.json.gz#models, EdgeTable.building_models()), a kit wall under it shows from its own building's rooms with the model taken off (side_small.building_of(), the header's `inside_only`: a party wall from both houses, never a neighbour's walls round its standing model, FIX.768), and the land is levelled under it as one pad turned to its front (bake/house_pads.py). The model that stands is the one chooser's (bake/room_rules/side_records/door_models.py standing(), MAPEDIT.1408 \"the hut to the north has no exit south. We need another model\", 1402, 1382): the asked model (building_model(): the census's, the in-place look's, a Dunland hut) stands only where it offers a doorway (data/model_doors.json `doorways`, tools/model_doors.py) on every side its house has an exit out, as it faces or turned to another of its exits, else a model of its family that does, else none and the house is built of its kit walls; a hand's own model (data/overlays/layout_hand.json) stands as named (ADR 0216); the census tool's rows take the same fit (tools/house_waves.py standing(): door_models.fit(), so a type the census proposes is one the bake stands)",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "bake/edges/houses.py:record_of",
-   "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/room_rules/model_doors.py Faces (the model face a way meets, and so its drawer, bake/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front; every room of every record is in edges.json.gz#models (EdgeTable.building_models()); bake/side_small.py building_of() keys each room by its record's first room (data/world/side_pieces.bin header inside_only); bake/surface_io.py edge_houses() hands the records to bake/house_pads.py lay() (surface.json house_pads)",
+   "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/room_rules/model_doors.py Faces (the model face a way meets, and so its drawer, bake/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front; every room of every record is in edges.json.gz#models (EdgeTable.building_models()); bake/side_small.py building_of() keys each room by its record's first room (data/world/side_pieces.bin header inside_only); bake/surface/surface_io.py edge_houses() hands the records to bake/house_pads.py lay() (surface.json house_pads)",
    "readers": [
     "bake/rooms/map_buildings.gd",
     "src/runtime/rooms/map_roof.gd",
@@ -5980,8 +5980,8 @@
     "src/runtime/rooms/side_pieces.gd",
     "src/runtime/rooms/inside_only.gd",
     "bake/house_pads.py",
-    "bake/surface_io.py",
-    "bake/surface_bake.py",
+    "bake/surface/surface_io.py",
+    "bake/surface/surface_bake.py",
     "tools/house_waves.py"
    ],
    "mirrors": [
@@ -6789,10 +6789,10 @@
    "id": "land.tile_blend",
    "sees": "the land between the rooms where two solved surface tiles meet: one smooth surface with no line along the tile grid (the tiles' weights are smooth ramps read at wandered coordinates and sum to 1 everywhere), and that land as it leaves the tiles: blocks of 8 x 8 cells on the 1/1024 grid, a block put only when its bytes change",
    "stage": "3 bake Python",
-   "owner": "bake/surface_window.py:tile_weight",
-   "record": "the piece store's land_block pieces (key by/bx: 8 x 8 cells of int32 steps of 1/1024), written only by bake/surface_bake.py:blend_blocks",
+   "owner": "bake/surface/surface_window.py:tile_weight",
+   "record": "the piece store's land_block pieces (key by/bx: 8 x 8 cells of int32 steps of 1/1024), written only by bake/surface/surface_bake.py:blend_blocks",
    "readers": [
-    "bake/surface_bake.py:solve_all"
+    "bake/surface/surface_bake.py:solve_all"
    ],
    "mirrors": [],
    "forbid": [],
@@ -7693,9 +7693,9 @@
    "record": "the bake's log (its `clock ...` lines and each stage's own line); no shipped file",
    "readers": [
     "bake/shared/stage_clocks.py",
-    "bake/surface_bake.py",
+    "bake/surface/surface_bake.py",
     "bake/mountain/field.py",
-    "bake/paint_stage.py",
+    "bake/paint/paint_stage.py",
     "tools/world_bake.py"
    ],
    "mirrors": [],

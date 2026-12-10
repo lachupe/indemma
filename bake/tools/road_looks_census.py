@@ -29,7 +29,7 @@ import sys
 
 from bake.inputs import room_reading as rr
 from bake.shared import paths as store_paths
-from bake import road_surfaces
+from bake.surface import road_surfaces
 
 OVERLAYS = os.path.join(rr.ROOT, 'data', 'overlays')
 PAVINGS = ('flags', 'cobbles')

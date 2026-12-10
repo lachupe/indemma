@@ -1,4 +1,4 @@
-"""bake/road_surfaces.py (FEAT.248): a road room's surface and condition by its reading, its ways' words (data/vocab/road_words.json), a
+"""bake/surface/road_surfaces.py (FEAT.248): a road room's surface and condition by its reading, its ways' words (data/vocab/road_words.json), a
 street's floor, the road along it, its area's sure vote, its terrain; the cells round a road take its surface; unmapped words are counted,
 never guessed."""
 import collections
@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import cover_codecs as cc  # noqa: E402
-from bake import road_surfaces as rs  # noqa: E402
+from bake.surface import road_surfaces as rs  # noqa: E402
 
 WORDS = rs.load_words()
 

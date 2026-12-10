@@ -1,5 +1,5 @@
 """The landform field's rules (FEAT.226, the user's rule 1: the land's shape follows passability), on made-up rooms compiled by
-tools/land_compile.py and read by bake/land/landform_field.py: a hill beside the plain with no exit stands a face over it; an exit
+bake/surface/land_compile.py and read by bake/land/landform_field.py: a hill beside the plain with no exit stands a face over it; an exit
 between them stays walkable once the solve's clamps run; two rooms of one hilltop stand at one height; inside a hill no step is
 over STEP_MAX; two hills never chase each other up. Rules, not map state.
 
@@ -12,7 +12,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-import land_compile  # noqa: E402
+from bake.surface import land_compile  # noqa: E402
 import land_sides  # noqa: E402
 from land_world import Room  # noqa: E402
 from bake.land import landform_field as lf  # noqa: E402

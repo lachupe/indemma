@@ -15,7 +15,7 @@ What a builder reads, and so what its stamp hashes:
     corridor (corridor)      the pair's walk record (`info`) and its two plates
     lip line (line_cuts)     the line's record (its ridge's strip for one room); the plates of the rooms whose cells meet its strip's box
                              grown by LIP_REACH cells (the clear ground round them); the land over that box
-The code key (the import graph of bake.surface_bake) is in every stamp: a code edit rebuilds every object once.
+The code key (the import graph of bake.surface.surface_bake) is in every stamp: a code edit rebuilds every object once.
 """
 from __future__ import annotations
 
@@ -176,10 +176,11 @@ class Reach:
 
 ENV = "MUME_CONSTRAINT_PIECES"
 OWNER = "surface"
+NOT_READ = ("ledges",)
 
 
 def announce(keep):
-    """Name the store of the surface's pieces for this bake's processes (surface_io.surface_stage(), beside constraints_cache.announce()):
+    """Name the store of the surface's pieces for this bake's processes (surface_io.surface_stage()):
     `keep` tile_keep.tile_keep_of()'s {"store": path or None (the checkout's)}, or None: no pieces, nothing named."""
     if keep:
         from bake.shared.store import store_path
@@ -189,8 +190,8 @@ def announce(keep):
 
 
 class Readback:
-    """The constraint objects as a step that does not own them reads them (land_features, room_planes, paint_stage: constraints_cache on
-    a miss): kept() is the owner's pieces, an object whose stamp is its piece's is read back, any other is built and NOT put (put() and
+    """The constraint objects as a step that does not own them reads them (land_features, room_planes, paint_stage: constraints()):
+    kept() is the owner's pieces, an object whose stamp is its piece's is read back, any other is built and NOT put (put() and
     live_key() do nothing: only the owner writes its kinds, and only its own run says which keys are live)."""
 
     def __init__(self, path):
@@ -238,3 +239,15 @@ def take(pieces, kind, stamps):
 def put(pieces, kind, key, stamp, obj):
     if pieces is not None:
         pieces.put(kind, key, wrap(stamp, pickle.dumps(obj, protocol=4)))
+
+
+def constraints(inputs, workers, say, caller, pieces=None):
+    from bake.surface import surface_bake
+    if pieces is None and caller != OWNER:
+        reader = readback()
+        if reader is not None:
+            try:
+                return constraints(inputs, workers, say, caller, reader)
+            finally:
+                reader.close()
+    return surface_bake.build_constraints(inputs, workers, say, caller=caller, pieces=pieces)

@@ -31,7 +31,8 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
-from bake import desolation, way_records
+from bake import way_records
+from bake.surface import desolation
 from bake.land import landform_field
 from bake.coarse_plan import coarse_bodies as cb
 from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
@@ -1365,7 +1366,7 @@ def main(argv=None):
 
 def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
     """extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
-    return call_cache.kept("side_compose", ("bake.side_compose", "bake.land.landform_field", "bake.shared.lexicon", "bake.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
+    return call_cache.kept("side_compose", ("bake.side_compose", "bake.land.landform_field", "bake.shared.lexicon", "bake.surface.desolation"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
                            [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path), [os.path.join(out_dir, "sides.json")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off),
                            call_cache.roots(map_path, edges_path, overlays_dir, out_dir))

@@ -432,7 +432,7 @@ def lay_on(st, h, share):
     if blades and set_in:
         # a hand's wall stands: the strip it would leave goes down to its higher side instead (surface_blades.unblade(); 15248's west,
         # HS.42's face turned into the drop to 15167, left one blade point and was skipped, the trial landing of 2026-10-26)
-        from bake.surface_blades import unblade
+        from bake.surface.surface_blades import unblade
         new = unblade(new, st.keep | stand, BLADE_DROP, BLADE_WIDTH).astype(new.dtype)
         blades = int((blade_mask(new) & ~blade_mask(hd)).sum())
     if blades:

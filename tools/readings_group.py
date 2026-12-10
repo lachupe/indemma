@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The group reading gr-1 (FEAT.225; prompt indemma-knowledge/prompts/group-reading-gr1-2026-12-08.md): a group of connected
 rooms read together through the Batch API, for the relations between them, what lies around them, what happens there and
-what their surroundings make likely. Groups come from tools/land_compile.py's objects (trench, hill, patch, fall) and from
+what their surroundings make likely. Groups come from bake/surface/land_compile.py's objects (trench, hill, patch, fall) and from
 a place_by_hand file's spaces (a zone's heart and its instances, with the open rooms beside them).
 
   python3 tools/readings_group.py prepare RUN --compiled=landform_groups.json [--kinds=trench,hill,patch,fall]

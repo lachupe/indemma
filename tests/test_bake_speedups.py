@@ -634,7 +634,7 @@ class SurfaceResume(unittest.TestCase):
 
     @staticmethod
     def inputs(ledges, land=32.0):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
 
         def room(i, x, y, terrain, f, exits=()):
             return {"id": i, "x": x, "y": y, "terrain": terrain, "f": f, "exits": list(exits), "sides": "FFFF", "name": "room"}
@@ -679,7 +679,7 @@ class SurfaceResume(unittest.TestCase):
 
     def test_stage_two_read_back(self):
         import pickle
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         quiet = lambda m: None
         ledges = [{"course": [[72.0, 30.0, -82.0], [74.0, 31.0, -84.0], [77.0, 32.5, -84.0], [80.0, 34.0, -84.0], [82.0, 36.0, -86.0]]}]
         whole = pickle.dumps(sb.build(self.inputs(ledges), "quick", 2, quiet)["fine"])
@@ -704,7 +704,7 @@ class SurfaceWorkers(unittest.TestCase):
     @staticmethod
     def inputs():
         import random
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         rnd = random.Random(3)
         box = {"west": 0, "east": 80, "south": 0, "north": 60}
         seen, rooms = set(), []
@@ -720,7 +720,7 @@ class SurfaceWorkers(unittest.TestCase):
 
     def test_one_process_and_four_leave_the_same_bytes(self):
         import pickle
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         for mode in ("quick", "release"):
             made = {}
             for workers in (1, 4):

@@ -2,8 +2,8 @@
 """The land cover map (FEAT.290, phase 1; design land-cover-render-2026-11-15 section 4): every open room's ground by its own words, decided
 once here and drawn by the land shader (world_terrain.gdshader, cover_codecs.gdshaderinc), which decides nothing.
 
-    python3 -m bake.cover_stage WORLD [--map MAP]       write WORLD's cover.bin, cover.json and world.json `surface.cover`
-    python3 -m bake.cover_stage WORLD --rooms=ID,ID     print those rooms' records (no write)
+    python3 -m bake.surface.cover_stage WORLD [--map MAP]       write WORLD's cover.bin, cover.json and world.json `surface.cover`
+    python3 -m bake.surface.cover_stage WORLD --rooms=ID,ID     print those rooms' records (no write)
 
 It runs in the planes stage after the paint (world_bake.py planes_stage(), stage_clocks.after_planes()), on the rooms heights.json lays on the
 land, and reads data/overlays/readings_land.json.gz (the lc-3 reading: cover base rows with shares, accents with a size, state) and
@@ -37,9 +37,9 @@ data/vocab/cover_areas.json (the elf lands). The rules, each a function a test d
   5. row_step(): a field's rows run along the road or the river beside it (the line through the cells of its exits to ROAD and water
      rooms; one such neighbour: along the side it lies on), else along the room's longer open axis (its core), else a direction of the
      room's own hash (one of four); written as the field cell's row step (cover_codecs ROW_STEPS) and in cover.json as `rows` (degrees).
-  6. roads (FEAT.248, bake/road_surfaces.py): each road room's surface and condition (its land reading, its ways' words by
+  6. roads (FEAT.248, bake/surface/road_surfaces.py): each road room's surface and condition (its land reading, its ways' words by
      data/vocab/road_words.json, a street's floor, its area's, its terrain's), in the region texel of its cell and the cells round it.
-  7. desolation (FEAT.318, bake/desolation.py): each outdoor room's state record (kept .. razed, marks burned / blighted) sets the cover state where lc-3 gave
+  7. desolation (FEAT.318, bake/surface/desolation.py): each outdoor room's state record (kept .. razed, marks burned / blighted) sets the cover state where lc-3 gave
      none (apply_desolation()) and floors the roads' condition; cover.json rows carry it as `desolation`.
 cover.bin: RGBA8, three texels a cell across (bake/shared/cover_codecs.py: base texel at 3c, accent texel at 3c + 1, region texel at 3c + 2), rows
 north to south, the world box (faces.bin's cells). cover.json: each room's record and why (basis: reading, neighbours, area, terrain), its road
@@ -58,8 +58,8 @@ import numpy as np
 
 from bake.shared import cover_codecs as cc
 from bake import cover_field
-from bake import desolation
-from bake import road_surfaces
+from bake.surface import desolation
+from bake.surface import road_surfaces
 from bake.shared.common import log
 from bake.water.falls import is_fall
 from bake.shared.grid import FINE
@@ -246,7 +246,7 @@ def fill(rooms, own):
 
 
 def apply_desolation(records, desol, census):
-    """FEAT.318 step 1 (bake/desolation.py): the room's desolation record sets the cover STATE. Where lc-3 gave none (unknown): razed or burned ->
+    """FEAT.318 step 1 (bake/surface/desolation.py): the room's desolation record sets the cover STATE. Where lc-3 gave none (unknown): razed or burned ->
     burnt (char speckle; never an ash base), blighted -> withered, overgrown or ruined -> fallow with the `weeds` accent. Where lc-3 says growing or
     harvested and the record is overgrown, ruined or razed from a STRONG basis (materials.state, the room's own name), the field yields (an
     abandoned field is untended): fallow, or burnt when razed, weeds `whole`, a plain grain field the wild variant; the record's step-3 pieces
@@ -624,7 +624,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     census["soft_edge_pairs"] = dict(sorted(pairs.items()))
     tex, owner = cells(placed, records, shape, bloom, sharp=sharp, meta=rooms, regions_out=regions, edges=edges, edge_kinds=edge_kinds)
     T = cc.TEXELS_PER_CELL
-    # rule 6: the roads' surfaces and conditions in the region texels (bake/road_surfaces.py)
+    # rule 6: the roads' surfaces and conditions in the region texels (bake/surface/road_surfaces.py)
     roads, road_census = road_surfaces.run(mm, keys, heights, readings, lambda i: rr.area_of(mm, i), say=say,
                                            desolation={rid: d["state"] for rid, d in desol.items()})
     road_placed = [(rid, (((h["core"][0] + h["core"][1]) // 2) // FINE, ((h["core"][2] + h["core"][3]) // 2) // FINE),

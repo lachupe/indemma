@@ -14,10 +14,10 @@ cover.bin, RGBA8, TEXELS_PER_CELL (three) texels a cell across (the faces.bin bo
   accent texel (odd x): four slots, R G B A one each: kind (bits 0-4, 0 none, 1..19), size (bits 5-6: none, few, patches, whole), seeded here
       (bit 7: the room that names the accent; its neighbours get the blend only).
   region texel (x = 3 c + 2; FEAT.290 round 4, 2026-11-16): the cell's REGIONAL ground, the ground that runs through the land round it (the
-      bake's weighted vote of the natural grounds of the rooms within REGION_RADIUS cells, bake/cover_stage.py regional()): R region kind A
+      bake's weighted vote of the natural grounds of the rooms within REGION_RADIUS cells, bake/surface/cover_stage.py regional()): R region kind A
       (bits 0-4), G region kind B (bits 0-4), B the share of A (B takes 255 - share), A the cell's room's own patch class (bits 0-1: PATCHES,
       PATCH_NONE where the room's own ground is the region's or a field's; bits 0-2 since round 5); the cell's ROAD (FEAT.248,
-      bake/road_surfaces.py): A bits 4-7 its surface (ROAD_SURFACES, 0 none: the cell carries no road the bake knows), R bits 5-6 its
+      bake/surface/road_surfaces.py): A bits 4-7 its surface (ROAD_SURFACES, 0 none: the cell carries no road the bake knows), R bits 5-6 its
       condition (ROAD_CONDITIONS); an accent slot's littered flag (FEAT.298, littered_bit()): slots 0-2 in G bits 5-7
       (LITTERED_SHIFT + slot), slot 3 in R bit 7 (LITTERED_LAST_BIT); bit 3 of A is 0 (spare). Kind 0 in R: no region (no voting room near: the land's own grass). The shader draws the region everywhere, blended
       smoothly between the cells, and the room's own ground (the base texel) only as a patch round the room's middle of the class's size.
@@ -71,7 +71,7 @@ TEXELS_PER_CELL = 3     # base, accent, region
 REGION_TEXEL = 2        # the region texel's place in a cell's run
 PATCH_MASK = 7          # the region texel's alpha: the room's own patch class
 # FEAT.298: an accent slot's littered flag in the region texel (littered_bit()): the room's words say that accent lies littered or strewn
-# (bake/cover_stage.py LITTERED), far more pieces than its size (src/runtime/world/piece_placer.gd, the amount "littered"). Slots 0-2 in G
+# (bake/surface/cover_stage.py LITTERED), far more pieces than its size (src/runtime/world/piece_placer.gd, the amount "littered"). Slots 0-2 in G
 # bits LITTERED_SHIFT + slot (over the region kind B's bits), slot 3 in R bit LITTERED_LAST_BIT (over the road's condition).
 LITTERED_SHIFT = 5
 LITTERED_LAST_BIT = 7
@@ -96,7 +96,7 @@ BASE_KINDS = ("unknown", "grass", "meadow", "turf", "tall_grass", "dry_grass", "
               "peat", "chalk", "bare_rock", "ash", "snow", "leaf_litter", "moss")
 ACCENT_KINDS = ("none", "wildflowers", "clover", "named_bloom", "bushes", "hedge", "thorns", "thistles", "nettles", "brambles", "roses",
                 "thicket", "weeds", "bracken", "gorse", "reeds", "boulders", "stones", "stumps", "fallen_trees",
-                # the bake's own (FEAT.318 step 3, bake/desolation.py pieces_of()): what lies about a ruined, razed or burned place; never lc-3's
+                # the bake's own (FEAT.318 step 3, bake/surface/desolation.py pieces_of()): what lies about a ruined, razed or burned place; never lc-3's
                 "charred_beams", "debris", "burned_trees", "ruined_barn", "burned_house")
 SIZES = ("none", "few", "patches", "whole")
 STATES = ("growing", "harvested", "fallow", "withered", "burnt", "frozen", "unknown")
@@ -235,7 +235,7 @@ for _name in ACCENT_KINDS:
 # road_surfaces.street_surface(), the recorded street) and a way whose words name cut flags, setts or its builders' great road (data/vocab/road_words.json).
 ROAD_SURFACES = ("unknown", "dirt", "grassy", "paved", "cobbles", "broken", "white_stone", "stony", "gravel", "rutted", "sand", "mud",
                  "flagstones", "setts", "dwarven_tiles")
-ROAD_CONDITIONS = ("kept", "worn", "overgrown", "ruined")      # lc-3's `unknown` condition is decided by bake/road_surfaces.py (area, else worn)
+ROAD_CONDITIONS = ("kept", "worn", "overgrown", "ruined")      # lc-3's `unknown` condition is decided by bake/surface/road_surfaces.py (area, else worn)
 ROAD_SURFACE_SHIFT = 4      # in the region texel's A
 ROAD_SURFACE_MASK = 15
 ROAD_CONDITION_SHIFT = 5    # in the region texel's R (above the region kind's five bits)

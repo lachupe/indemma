@@ -12,9 +12,9 @@ from bake.land import valleys
 from bake.shared import ctx, surface_pieces
 from bake.shared.ctx import point_cell
 from bake.shared.grid import FINE
-from bake.surface_plates import plate_sd
+from bake.surface.surface_plates import plate_sd
 from bake.shared.surface_recipe import CUT_GRADE, UNIT
-from bake.surface_window import bilinear_pts, objects_for_window, raster_corridors, raster_plates, window_B
+from bake.surface.surface_window import bilinear_pts, objects_for_window, raster_corridors, raster_plates, window_B
 
 
 def held_skirt(held, grade, reach=24):
@@ -45,7 +45,7 @@ def finish_rivers(C, h, pieces=None):
     import json
     report = []
     keep = None
-    kept, code = (pieces.kept(surface_pieces.RIVER), surface_pieces.code_of("bake.surface_rivers")) if pieces is not None else (None, None)
+    kept, code = (pieces.kept(surface_pieces.RIVER), surface_pieces.code_of("bake.surface.surface_rivers")) if pieces is not None else (None, None)
     for rv in C.rivers:
         digest = key = None
         if kept is not None and not rv.get("canyon"):
@@ -251,7 +251,7 @@ def drain_flows(C, h, say=log, pieces=None):
         i0, j0 = (cx - C.box["west"]) * FINE, (C.box["north"] - cy) * FINE
         return (cx, cy), j0, i0
     networks = _networks(pairs, cell_block)
-    kept, code = (pieces.kept(surface_pieces.DRAIN), surface_pieces.code_of("bake.surface_rivers")) if pieces is not None else (None, None)
+    kept, code = (pieces.kept(surface_pieces.DRAIN), surface_pieces.code_of("bake.surface.surface_rivers")) if pieces is not None else (None, None)
     lowered, worst_all, todo = set(), 0.0, []
     for net in networks:
         key = digest = None

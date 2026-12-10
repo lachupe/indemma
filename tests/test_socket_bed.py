@@ -27,7 +27,7 @@ import numpy as np  # noqa: E402
 
 from bake.sockets import socket_bed as sbed  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
-from bake.surface_io import land_rooms_of  # noqa: E402
+from bake.surface.surface_io import land_rooms_of  # noqa: E402
 
 WALK_STEP = 0.6         # side_checks.WALK_STEP: the most a walker steps up at once
 
@@ -102,7 +102,7 @@ class Surface(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         cls.box = {"west": 0, "east": 8, "south": 0, "north": 8}
 
         def room(i, x, y, f, ex, terrain="HILLS"):
@@ -240,7 +240,7 @@ def camp(north=12.0, table=True, portal=False):
     """A made-up field (rooms 2..8 along y 1..3, floors 9) round an empty cell (5, 2): an instance front AWAY from three rooms, 4 (west), 6
     (east) and 5_3 = "53" (north, at `north`). Their ways into the instance are its exit table's (`table`); `portal`: the north room's way in is
     also a portal's door (world_bake.surface_entrances())."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     box = {"west": 0, "east": 10, "south": 0, "north": 5}
     rooms = []
     for x in range(2, 9):
@@ -268,7 +268,7 @@ def camp(north=12.0, table=True, portal=False):
 
 def constraints(inputs):
     """The surface's constraints for `inputs` (quick, one worker): what the tests read of them, copied (the context is the process's one)."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     C = sb.build_constraints(inputs, 1, lambda m: None)
     return {"beds": dict(C.beds), "plates": dict(C.plate_by_id), "rows": list(C.sockets), "recs": list(C.corridor_records),
             "portal_sides": dict(C.portal_sides), "rooms": dict(C.rooms)}
@@ -391,7 +391,7 @@ class Unlay(unittest.TestCase):
 
     def test_unlay_removes_bed_plate_and_pairs(self):
         from bake.sockets import socket_fit
-        from bake.surface_corridors import walked_pairs
+        from bake.surface.surface_corridors import walked_pairs
         rooms = {"4": {"f": 9.0, "cx": 4.0, "cy": 2.0, "rect": (3.5, 1.5, 1.0, 1.0), "cls": "field", "realised": False, "terrain": "FIELD",
                        "exits": exits(("east", "999"))},
                  "6": {"f": 9.0, "cx": 6.0, "cy": 2.0, "rect": (5.5, 1.5, 1.0, 1.0), "cls": "field", "realised": False, "terrain": "FIELD",

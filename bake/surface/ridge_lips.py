@@ -16,12 +16,12 @@ import numpy as np
 
 from bake.shared.ctx import point_cell
 from bake.shared.noise import value_noise
-from bake.surface_cuts import clearance, make_cut
+from bake.surface.surface_cuts import clearance, make_cut
 from bake.shared.surface_math import ang_dir
-from bake.surface_plates import bases_at, wet_at
+from bake.surface.surface_plates import bases_at, wet_at
 from bake.shared.surface_recipe import PLATE_CLEAR, UNIT
-from bake.surface_window import CAP_REACH, CREST_AT, SLOPE
-from bake.coarse_plan.coarse_bodies import RAISE
+from bake.surface.surface_window import CAP_REACH, CREST_AT, SLOPE
+from bake.coarse_plan.ridge_raise import RAISE
 
 LIP_STEP = 3.0            # units: the face's height (2-4)
 LIP_AT = 0.8              # the lip stands this far along the strip toward its crest (share of the strip's crest_at)

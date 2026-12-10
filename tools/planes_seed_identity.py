@@ -46,7 +46,6 @@ def child(run_dir, cells, out):
     sys.path[:0] = [ROOT, HERE]
     os.environ["BAKE_JOBS"] = "1"
     os.environ.setdefault("OMP_NUM_THREADS", "1")
-    os.environ.pop("MUME_CONSTRAINTS_DIR", None)        # (bake/constraints_cache.py: nothing kept beside the run)
     from bake.shared import paths as store_paths
     import planes_faces_stage
     run = json.load(open(os.path.join(run_dir, "run.json")))

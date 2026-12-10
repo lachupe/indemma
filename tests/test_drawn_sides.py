@@ -14,7 +14,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake import side_compose
 from bake.rooms import drawn_sides  # noqa: E402
-import land_compile  # noqa: E402
+from bake.surface import land_compile  # noqa: E402
 import land_sides  # noqa: E402
 from land_world import Room  # noqa: E402
 

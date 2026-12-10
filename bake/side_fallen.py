@@ -1,6 +1,6 @@
 """FEAT.318: fallen fences and the people of a ruin course (split from bake/side_pieces.py). The functions take the `side_pieces` module as `sp`."""
 
-from bake import desolation
+from bake.surface import desolation
 
 # FEAT.318: a fence of a room the desolation record calls overgrown or worse has this share of its panels down, each a fallen run (the model, lying,
 # no closer) with a bramble mound grown over it that closes the side where the panel stood (side_checks.CLOSE_H); the side stays closed
@@ -32,8 +32,8 @@ def ruin_makes(edges):
 
 
 def desolation_of(sp, key):
-    """The worst desolation state (bake/desolation.py STATES) of the rooms of edge `key` ("room:dir|room:dir") in sp.DESOLATION; "kept" for none."""
-    from bake import desolation as dz
+    """The worst desolation state (bake/surface/desolation.py STATES) of the rooms of edge `key` ("room:dir|room:dir") in sp.DESOLATION; "kept" for none."""
+    from bake.surface import desolation as dz
     worst = "kept"
     for half in str(key).split("|"):
         state = (sp.DESOLATION.get(half.split(":")[0]) or ("kept", ()))[0]

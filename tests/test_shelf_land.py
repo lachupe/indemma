@@ -14,7 +14,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake.inputs.rect_points import rect_cells  # noqa: E402
-from bake.surface_plates import class_of  # noqa: E402
+from bake.surface.surface_plates import class_of  # noqa: E402
 from bake.side_plan import side_facts  # noqa: E402
 
 

@@ -9,7 +9,7 @@ import numpy as np
 
 from bake.shared import exit_rule
 from bake.shared.noise import value_noise
-from bake.surface_plates import plate_sd
+from bake.surface.surface_plates import plate_sd
 from bake.shared.surface_recipe import G_CLIMB, G_STAIR, G_WALK, NEED_PAD, STEEP_CUT, UNIT, WIDTH
 
 

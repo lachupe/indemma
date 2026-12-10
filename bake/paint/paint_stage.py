@@ -1,7 +1,7 @@
 """The paint after the planes stage (BAKE.3 step 2b): paint.bin and paint_ways.bin made on the final plates, and corridors.bin written from the
 final land, each once.
 
-    python3 bake/paint_stage.py WORLD --inputs SURFACE_INPUTS.pkl
+    python3 bake/paint/paint_stage.py WORLD --inputs SURFACE_INPUTS.pkl
 
 The surface (tools/surface_bake.py) makes the plates, the walks and the cuts, and the planes stage (tools/planes_faces_stage.py) moves the plates'
 middles and stands to its cores and lets the land follow. The paint used to be made with the surface and held against the planes stage by
@@ -31,8 +31,8 @@ from bake.shared import ctx  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.shared.ctx import tiles_of  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
-from bake.surface_io import write_paint  # noqa: E402
-from bake.surface_outputs import corridor_rows, owned_cells  # noqa: E402
+from bake.surface.surface_io import write_paint  # noqa: E402
+from bake.surface.surface_outputs import corridor_rows, owned_cells  # noqa: E402
 from bake.shared.surface_recipe import UNIT  # noqa: E402
 from bake.shared.world_io import WorldFolder, read_mask  # noqa: E402
 
@@ -103,7 +103,8 @@ def final_corridors(C, world, rows):
 
 def run(folder, inputs_path, say=log, workers=None, store_step=None):
     """The stage on the world folder `folder`; returns its report {plates_moved, corridors_new_ends, paint: stats}."""
-    from bake import surface_bake
+    from bake.paint import surface_paint
+    from bake.surface import constraint_pieces
     from bake.shared.common import Clock
     clock = Clock()                 # FEAT.223 J0: the stage's parts as durations, one line at the end
     t0 = time.time()
@@ -111,7 +112,7 @@ def run(folder, inputs_path, say=log, workers=None, store_step=None):
         inputs = pickle.load(handle)
     clock.lap("inputs pickle")
     workers = workers or ctx.machine_workers()
-    C = surface_bake.constraints(inputs, workers, say, "paint_stage")
+    C = constraint_pieces.constraints(inputs, workers, say, "paint_stage")
     clock.lap("build_constraints")
     world = WorldFolder(folder, held=True)
     meta = world.load("world.json")
@@ -123,9 +124,9 @@ def run(folder, inputs_path, say=log, workers=None, store_step=None):
     clock.lap("owned_cells, final_plates")
     pieces = None
     if store_step:          # FEAT.517 (worker B2): the paint tiles as pieces, painted again where a piece they read changed
-        from bake import paint_tiles
+        from bake.paint import paint_tiles
         pieces = paint_tiles.PaintPieces(store_step, say)
-    paint = surface_bake.paint_layers(C, workers, say, plates_of=plates_by_tile(C), pieces=pieces)
+    paint = surface_paint.paint_layers(C, workers, say, plates_of=plates_by_tile(C), pieces=pieces)
     clock.lap("paint_layers")
     if paint is None:
         say("paint after the planes: nothing owned, no paint")
@@ -153,7 +154,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("world")
     ap.add_argument("--inputs", required=True, help="the surface's inputs the bake pickled (--surface-dump)")
-    ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the paint tiles as pieces of STEP in the piece store (bake/paint_tiles.py, FEAT.517)")
+    ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the paint tiles as pieces of STEP in the piece store (bake/paint/paint_tiles.py, FEAT.517)")
     a = ap.parse_args(argv)
     run(a.world, a.inputs, store_step=a.tiles_store)
     return 0

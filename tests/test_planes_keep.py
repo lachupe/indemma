@@ -44,7 +44,7 @@ class Table(unittest.TestCase):
         self.assertEqual(view.read, {"info"})
 
     def test_a_tiles_whole_build_reads_no_name_the_table_marks_not_read(self):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         box = {"west": 0, "east": 15, "south": 0, "north": 7}
         rooms = [{"id": str(x), "x": x, "y": 3, "terrain": "FIELD", "f": 10.0, "exits": [], "sides": "FFFF", "name": "A Field"} for x in range(2, 6)]
         made = sb.synthetic(box, rooms, land=10.0)

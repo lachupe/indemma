@@ -134,7 +134,7 @@ def _grid():
 def plate_sd_at(p, rows, columns):
     """A plate's signed distance (units) at window points (absolute rows, columns) and its gradient (east, north) a unit, as
     face_bands_step()'s np.gradient over the plate's box gives it inside."""
-    from bake import surface_plates
+    from bake.surface import surface_plates
     unit = _grid().UNIT
 
     def sd(c, r):

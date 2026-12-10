@@ -14,9 +14,9 @@ from bake.shared import ctx, surface_pieces, words
 from bake.shared.common import log
 from bake.shared.ctx import point_cell, pmap, pt_of
 from bake.shared.noise import smoothstep, value_noise
-from bake.surface_cuts import SIDE_NAME, SIDE_VEC
+from bake.surface.surface_cuts import SIDE_NAME, SIDE_VEC
 from bake.shared.grid import STEP_MAX, rects_meet
-from bake.surface_plates import plate_sd, wet_at
+from bake.surface.surface_plates import plate_sd, wet_at
 from bake.shared.surface_recipe import STEEP_CUT, UNIT
 
 
@@ -438,7 +438,7 @@ def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
     C.border_pairs = set(pairs)
     C.border_corr = _border_corridors(C, pairs)
     ids = sorted(C.rooms, key=int)
-    C.kept_borders, C.border_code = (pieces.kept(surface_pieces.BORDER), surface_pieces.code_of("bake.surface_borders")) if pieces is not None else (None, None)
+    C.kept_borders, C.border_code = (pieces.kept(surface_pieces.BORDER), surface_pieces.code_of("bake.surface.surface_borders")) if pieces is not None else (None, None)
     C.border_room_digests = _room_digests(C) if pieces is not None else None
     rooms = pmap(_border_chunk, ids, workers)
     rows, made = [], 0

@@ -943,7 +943,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     """Every front on the land `fine` (in place): rows. `held`: bool over the grid of land no front moves (the mouths' laid land, kept
     growing with each front laid); `wet`, `cores`, `corridors` as mouth_land.lay_all(). Each row: key, room, side, piece, along, width,
     depth, and `footprint` (fine-grid runs) where laid, else `unlaid` (why); a tower's `model` and `tall` where TOWER_LOOK gives one.
-    `states`: {room id: (state, marks)} of the desolation record (bake/desolation.py), a house's or hut's ruined model and its burned mark by it.
+    `states`: {room id: (state, marks)} of the desolation record (bake/surface/desolation.py), a house's or hut's ruined model and its burned mark by it.
     `front_doors`: [((room, side), (j0, j1, i0, i1), mask[, space])], each front's own door's whole threshold and every door into a front's
     house (bake/edges/door_sites.py whole_masks(); `space` the door's): held for every other front but those into the same house, so no terrace moves land
     a neighbour's door stands on (verify's doors check, 116167 S beside 14379 N), and one house stands over both its doorways (ADR 0163).
@@ -1250,7 +1250,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
                 front_doors.append((key, win, mask, str(d.get("space") or "")))
             else:
                 held[win[0]:win[1], win[2]:win[3]] |= mask
-    from bake import desolation
+    from bake.surface import desolation
     from bake.shared.world_io import read_raster
     from bake import house_faults           # the other houses' ground: laid house pads and the miniatures' built plates (surface.json, edges.json.gz)
     spec = world.load("world.json").get("classes")

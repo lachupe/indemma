@@ -102,8 +102,8 @@ def read_land_extras(path=None):
     """land_hand.json's other lists: `lakes` ({id, rooms, shore, step, reason, ...}: a lake raised as high as its neighbours allow, review 22),
     `open_water_sides` ({room: [sides]}: sides that open on water, D3) and `ridges` ({id, rooms, toward, cells, grade, reason}: land raised behind
     rooms, D1) and `not_canyon` ({id, room, reason, ...}: a room that is never a canyon member whatever its words, MAPEDIT.1146; read by
-    tools/land_compile.py into land_trench.trenches(); out: the room ids), `not_crest` ({id, room, reason, ...}: a room that is never a
-    crest room whatever its words, so its ridge lays no knife faces, MAPEDIT.1307; read by tools/land_compile.py into land_crest.crests();
+    bake/surface/land_compile.py into land_trench.trenches(); out: the room ids), `not_crest` ({id, room, reason, ...}: a room that is never a
+    crest room whatever its words, so its ridge lays no knife faces, MAPEDIT.1307; read by bake/surface/land_compile.py into land_crest.crests();
     out: the room ids) and `walks` ({id, rooms [a, b], grade, reason, ...}: the walked way
     between two rooms at most `grade` steep, walk_grades()). Entries without reason, author and date are refused as the summits are."""
     data = hand_layers.read(path or "land")

@@ -311,7 +311,7 @@ func atop_floor(id: String) -> float:
 ##                  carved at wading depth by the bake): their figures stand on the bed (DrawnGround.swum_level())
 ##   water_steps    water.json's steps
 ##   water_marsh    by reach id: 1 where the reach is a marsh's (water.json `marsh`: most of its rooms a marsh's by their words,
-##                  bake/marsh.py), drawn shallow and green (FEAT.93)
+##                  bake/water/marsh.py), drawn shallow and green (FEAT.93)
 ##   water_sea      by reach id: 1 where the reach is the sea's water (water.json `sea`: at the sea's level, water_bake.sea_reaches(),
 ##                  FIX.271), drawn as the sea (GroundKinds.SEA_COLOUR, its calm waves), not as a lake
 ##   water_chunks   Vector2i(column / WATER_CHUNK, row / WATER_CHUNK) -> the runs in that chunk, 4 ints each [row, first, length, reach],
@@ -323,7 +323,7 @@ var water_sea: PackedByteArray = PackedByteArray()
 var water_rooms: Dictionary = {}
 var water_waded: Dictionary = {}
 ## water.json's "decks" ({room: the deck's top}): the planks of a dock or pier beside its water, or of a pier that is a room of water, which
-## the bake stands over that water (bake/water_bake.py DOCK_OVER, pier_decks()); the land under them is the shore and the bed (FIX.481). The room's floor (GroundHeight.baked_floor()).
+## the bake stands over that water (bake/water/water_bake.py DOCK_OVER, pier_decks()); the land under them is the shore and the bed (FIX.481). The room's floor (GroundHeight.baked_floor()).
 var water_decks: Dictionary = {}
 var water_steps: Array = []
 var water_chunks: Dictionary = {}
@@ -421,7 +421,7 @@ func water_level_of(id: String) -> float:
 	return water_levels[reach] if reach > 0 and reach < water_levels.size() else NAN
 
 ## The water's sheet at fine point (i, j) (fractional), between the four points round it of the reach `reach` and those its water runs
-## into, from water_sheet.bin (the bake's one sheet, bake/water_verdict.py: it slopes down a river between its falls); NAN where none of
+## into, from water_sheet.bin (the bake's one sheet, bake/water/water_verdict.py: it slopes down a river between its falls); NAN where none of
 ## them is. A figure in a room of water stands on it (DrawnGround.swum_level()), not on its reach's level, so it swims down a rapid
 ## where the water is drawn. Nothing is built or locked: the file is read once at load, so any thread may ask.
 func water_sheet_at(i: float, j: float, reach: int) -> float:

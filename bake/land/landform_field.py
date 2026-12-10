@@ -1,4 +1,4 @@
-"""The landform field (FEAT.226): the bake's one reader of land_compile's objects (tools/land_compile.py writes
+"""The landform field (FEAT.226): the bake's one reader of land_compile's objects (bake/surface/land_compile.py writes
 data/world/landform_groups.json and room_land.json; bake/shared/manifest.py lists both as inputs, so bake/needs.py sees them change).
 
 The user's rule 1 (2026-11-12): the land's shape follows passability; height is only a means. Per hill (one body of connected hill
@@ -260,7 +260,7 @@ def fall_cells(land):
 
 def canyon_inputs(land):
     """The surface's inputs of the canyons (world_bake.py; FEAT.227 R2): `canyon_members` (their water a canyon's, their fall cells
-    among them) and `canyon_gorges` (the memberless bodies under a deck: bake/canyon_gorge.py places them)."""
+    among them) and `canyon_gorges` (the memberless bodies under a deck: bake/surface/canyon_gorge.py places them)."""
     return {"canyon_members": sorted(canyon_rooms(land), key=int),
             "canyon_gorges": [{"gorge": t["gorge"]} for t in land.canyons if t.get("gorge")]}
 

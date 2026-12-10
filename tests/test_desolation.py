@@ -1,4 +1,4 @@
-"""bake/desolation.py (FEAT.318 step 1): the merge order, the ignore list, the strong-basis yield of the cover state, burned and blighted never
+"""bake/surface/desolation.py (FEAT.318 step 1): the merge order, the ignore list, the strong-basis yield of the cover state, burned and blighted never
 lent, the road condition floor by surface family, lc3_state kept, the vocab closed. Made-up rooms, no map numbers."""
 import json
 import os
@@ -7,9 +7,9 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import cover_codecs as cc  # noqa: E402
-from bake import cover_stage as cs  # noqa: E402
-from bake import desolation as d  # noqa: E402
-from bake import road_surfaces as rs  # noqa: E402
+from bake.surface import cover_stage as cs  # noqa: E402
+from bake.surface import desolation as d  # noqa: E402
+from bake.surface import road_surfaces as rs  # noqa: E402
 
 W = d.load_words()
 

@@ -12,7 +12,7 @@ step to), fall cells by their cells. At o units off the axis (bake/abrupt_face.p
   - the rim lip from the wall's top to the member's cell edge (LIP, at least abrupt_face.RIM_HOLD), at the rim: the land of the room
     across as it stands at its edge (_edge_floor(): never its plane carried past it), so the wall is cut down from the land and nothing
     stands beside it.
-A body with no members, a gorge under a deck (bake/canyon_gorge.py, placed by the surface: C.gorges), is the same sweep across its own
+A body with no members, a gorge under a deck (bake/surface/canyon_gorge.py, placed by the surface: C.gorges), is the same sweep across its own
 axis, the deck's span: its bed at the gorge's level, its walls up to the land as it stands (ctx.B), nothing held past the axis's ends.
 The member's stand is narrowed to its bed on its walled sides (a crevice is a slot, not a room-wide floor; its core box shrinks to
 the points it keeps, at least 2 x 2: _shrink_cores(), ADR 0168), a bridge's plate over a body
@@ -297,7 +297,7 @@ def _shrink_cores(ctx, known):
 
 
 def _gorge_profile(ctx, g, ex_all, ny_all):
-    """A gorge under a deck (a body with no members, bake/canyon_gorge.py: its axis g["c0"] -> g["c1"] in cells across the span, its bed
+    """A gorge under a deck (a body with no members, bake/surface/canyon_gorge.py: its axis g["c0"] -> g["c1"] in cells across the span, its bed
     g["level"], half width g["half"]): (jj, ii, values, parts, walled). Across the axis the bed, the wall up to the land as it stands
     (ctx.B: the wall cut down from the land) at a canyon's angle, the lip; past the axis's ends nothing held (the gorge rises out)."""
     (ax, ay), (bx, by) = g["c0"], g["c1"]

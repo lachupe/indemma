@@ -22,7 +22,8 @@ from bake.land.room_reaches import roomed_key  # noqa: E402
 CHILD = r"""
 import hashlib, sys
 sys.path.insert(0, sys.argv[1])
-from bake import surface_bake as sb
+from bake.surface import surface_bake as sb
+from bake.surface import constraint_pieces
 from tests.test_water_keys import made_up
 res = sb.build(made_up(), "quick", 1, lambda m: None)
 d = hashlib.sha256()
@@ -39,7 +40,8 @@ def room(i, x, y, terrain, f, exits=(), name="room"):
 
 def made_up():
     """A bent river of five rooms (two at one floor, then down in steps), a lake of four, land round them, a hand course."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
+    from bake.surface import constraint_pieces
     box = {"west": 0, "east": 23, "south": 0, "north": 13}
     rooms = [room("1", 4, 5, "WATER", 30.0, [("east", ["2"], ["FLOW"])]),
              room("2", 5, 5, "WATER", 30.0, [("east", ["3"], ["FLOW"]), ("west", ["1"], [])]),
@@ -71,7 +73,8 @@ class Keys(unittest.TestCase):
 class MadeUpKeys(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
+        from bake.surface import constraint_pieces
         cls.doc = sb.build(made_up(), "quick", 1, lambda m: None)["water"]["document"]
 
     def test_every_reach_has_a_unique_key(self):
@@ -110,7 +113,8 @@ class WindowPieces(unittest.TestCase):
     reaches whose records changed."""
 
     def run_with(self, store, rooms_edit=None):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
+        from bake.surface import constraint_pieces
         orig = wb.water_reaches
         seen = {}
 
@@ -172,9 +176,10 @@ class FlipCensus(unittest.TestCase):
     slack exceeds the step; a reach that does change names a near tie in its slacks."""
 
     def test_one_grid_step_flips_only_near_ties(self):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
+        from bake.surface import constraint_pieces
         from bake.land.water_links import water_links
-        C = sb.constraints(made_up(), 1, lambda m: None, "surface")
+        C = constraint_pieces.constraints(made_up(), 1, lambda m: None, "surface")
         rooms = wb.water_rooms(C)
         floor = {i: float(C.plate_by_id[i]["f"]) for i in rooms}
         links, _, _ = water_links(rooms, C.bridges)
@@ -206,8 +211,9 @@ class LineFieldParts(unittest.TestCase):
 
     def test_window_equals_whole(self):
         import numpy as np
-        from bake import surface_bake as sb
-        C = sb.constraints(made_up(), 1, lambda m: None, "surface")
+        from bake.surface import surface_bake as sb
+        from bake.surface import constraint_pieces
+        C = constraint_pieces.constraints(made_up(), 1, lambda m: None, "surface")
         h = np.zeros((C.rows, C.columns), np.float32)
         P = wb.plan(C, h, lambda m: None)
         whole = wb.LineField(P["seeds"], C.columns, C.rows, whole=True)

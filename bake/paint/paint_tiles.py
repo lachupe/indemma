@@ -1,4 +1,4 @@
-"""The paint tiles (bake/surface_paint.py paint_tile()) as pieces in the store, painted again only where an input piece a tile reads changed
+"""The paint tiles (bake/paint/surface_paint.py paint_tile()) as pieces in the store, painted again only where an input piece a tile reads changed
 (FEAT.517 bake reshaping, worker B2; bake/shared/tile_pieces.py is the rule, this file names what a paint tile reads).
 
 A paint tile reads: its window; the plates it is handed (each plate's dict), their rooms, and for each room the rooms across its four sides

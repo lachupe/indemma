@@ -9,7 +9,8 @@ import unittest
 
 import numpy as np
 
-from bake import surface_io, surface_plates
+from bake.surface import surface_plates
+from bake.surface import surface_io
 from bake.water import water_bake
 from bake.land import hand
 from bake.land import fine

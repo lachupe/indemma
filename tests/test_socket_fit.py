@@ -237,7 +237,7 @@ class Surface(unittest.TestCase):
 
     @classmethod
     def build(cls, south):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         box = {"west": 0, "east": 8, "south": 0, "north": 8}
 
         def r(i, x, y, f, ex, terrain="HILLS"):

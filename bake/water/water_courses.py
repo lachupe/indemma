@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.shared.grid import UNIT
-from bake.surface_window import bilinear_pts
+from bake.surface.surface_window import bilinear_pts
 from bake.water import water_verdict
 from bake.shared.common import f16
 

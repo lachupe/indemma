@@ -12,7 +12,7 @@ from bake.shared import land_codecs
 from bake.shared.ctx import pt_of
 from bake.shared.noise import value_noise
 from bake.shared.grid import rects_meet
-from bake.surface_plates import base_at, bases_at, plate_sd, radius_at, wet_at
+from bake.surface.surface_plates import base_at, bases_at, plate_sd, radius_at, wet_at
 from bake.shared.surface_recipe import CUT_GRADE, CUT_OFF_LINE, FACE_DEEP, FACE_ICONS, FACE_SAMPLE, FACE_TOP, PLATE_CLEAR, STEEP_CUT, UNIT
 from bake.shared import vocab  # noqa: E402
 

@@ -30,13 +30,13 @@ falls    a fall cell in no chain is no body (FIX.493, the user, 2026-11-13: "The
          chain whose members are all deathtraps: a deathtrap draws no bed, no walls, no plate; the room stepping into it owns the drop
          (bake/side_plan/side_facts.py death_facts()). A deathtrap stays a fall cell of a chain that has rooms of its own (the Canyon 6587).
 gorge    a memberless body (gorges()): a deck spanning no member whose words name a cut or a river under it is a gorge of its own,
-         its axis across the span (bake/canyon_gorge.py: the surface places it, the planes draw its walls, the river runs on its bed).
+         its axis across the span (bake/surface/canyon_gorge.py: the surface places it, the planes draw its walls, the river runs on its bed).
 """
 import collections
 import re
 
 from land_world import LETTER_OF, feature_value, features, form as land_form, is_outdoor, rock as land_rock, verdict
-from bake import canyon_gorge
+from bake.surface import canyon_gorge
 from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.shared.grid import STEEP_MIN  # noqa: E402
@@ -350,7 +350,7 @@ def _spans(rooms, deck, inside):
 
 
 def gorges(rooms, decks):
-    """The memberless bodies (bake/canyon_gorge.py): a bridge spanning no member whose words name a cut or a river under it is a gorge of
+    """The memberless bodies (bake/surface/canyon_gorge.py): a bridge spanning no member whose words name a cut or a river under it is a gorge of
     its own, its axis across the span (the surface places it: canyon_gorge.place()). The body's `gorge`: {deck, river, depth, depth_by,
     reach, along, half}; no members, rims, axis or rooms."""
     out = []

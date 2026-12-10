@@ -38,7 +38,7 @@ ENTRY_FUNCTIONS = {
     "edge_land": (("bake.transform_edge_land", MAIN),),
     "side_bank": (("bake.side_banks", MAIN),),
     "planes": (("planes_faces_stage", "run"), ("planes_faces_stage", "in_a_process"), ("planes_faces_stage", MAIN)),
-    "paint": (("bake.paint_stage", MAIN),),
+    "paint": (("bake.paint.paint_stage", MAIN),),
     "land": (("world_bake", "land_stage"),),
     "surface": (("world_bake", "fine_field_stage"),),
     "mountain": (("bake.mountain.field", "MountainField"),),

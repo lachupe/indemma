@@ -104,7 +104,7 @@ class Candidates(unittest.TestCase):
 
 
 class Lip(unittest.TestCase):
-    """The crags on a ridge's lip (bake/ridge_lips.py, side_bodies.lay_lip): behind the step, bulk reaching over it, T1/T3/T9 as everywhere."""
+    """The crags on a ridge's lip (bake/surface/ridge_lips.py, side_bodies.lay_lip): behind the step, bulk reaching over it, T1/T3/T9 as everywhere."""
     LIP = {"id": "coarse:ridge:t:0/a#0", "room": "a", "ridge": "coarse:ridge:t:0", "a": [0.0, 0.0], "b": [30.0, 0.0], "n": [0.0, 1.0], "crest": 13.0, "step": 3.0}
 
     def lay(self, ground, lips=None):

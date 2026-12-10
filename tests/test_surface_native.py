@@ -14,7 +14,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import surface_blades
+from bake.surface import surface_blades
 from bake.shared import native  # noqa: E402
 from bake.shared.native_cache import status  # noqa: E402
 

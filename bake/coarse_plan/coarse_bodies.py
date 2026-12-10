@@ -32,9 +32,10 @@ import re
 import sys
 from collections import Counter, defaultdict
 
-from bake import desolation
+from bake.surface import desolation
 from bake.land import landform_field
 from bake.rooms import drawn_sides
+from bake.coarse_plan.ridge_raise import RAISE
 from bake.side_plan import side_stand as sstand
 from bake.shared import call_cache, grid
 from bake.shared import vocab
@@ -55,7 +56,6 @@ STAND_HALF = 5.0           # a room's plate, half width in units (its stand area
 PLATE_HALF = {"CITY": 7.0, "BUILDING": 7.0, "TUNNEL": 6.0, "CAVERN": 6.0}
 GAP_LEAST = 6.0            # D15: a body between two mapped rooms only where the gap allows this many units
 DROP_CLOSES = 3.0          # D15 3D: floors this far apart close the side by the drop itself (design: escarpment at Δh >= 3)
-RAISE = (3.0, 19.0)        # a ridge's crest above the LOCAL floor of the room whose side it is (design §3); never more than RAISE[1] (rise_at())
 PROMINENCE = 5.0           # units: a ridge's crest stands at least this over the highest local ground within its width (bake/surface_window.raster_areas); 0 between two mapped rooms
 WANDER_KNOT = 3.0          # rooms between the knots the rise wanders between along a run (no flat crest line)
 WANDER_ACROSS = 1.5        # units: a land body's line (crest, lip, strip end) moves this far either way across its side (no ruled line on even ground)
@@ -1296,7 +1296,7 @@ def main(argv=None):
 def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned. Stage 2 plans on stage 1's floors: read back."""
-    return call_cache.kept("coarse_bodies", ("bake.coarse_plan.coarse_bodies", "bake.inputs.spaces", "bake.land.landform_field", "bake.desolation"), [floors],
+    return call_cache.kept("coarse_bodies", ("bake.coarse_plan.coarse_bodies", "bake.inputs.spaces", "bake.land.landform_field", "bake.surface.desolation"), [floors],
                            [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir),

@@ -283,10 +283,11 @@
   },
   "coarse_plan": {
    "modules": [
-    "bake.coarse_plan.coarse_bodies"
+    "bake.coarse_plan.coarse_bodies",
+    "bake.coarse_plan.ridge_raise"
    ],
    "imports": {
-    "bake.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule",
+    "bake.surface.desolation": "the coarse bodies read the desolate rooms by the surface step's one desolation rule",
     "bake.land.landform_field": "the land step's interface: the hill rooms of its compiled objects (hill_rooms, load) and the land files the plan's kept key holds (land_files)",
     "bake.water.marsh": "the one marsh rule (marsh_rooms): reeds and pools close their sides, not rock",
     "bake.rooms.drawn_sides": "the rooms' one drawn-side rule (across): a one-faced side a drawn room touches is joined to it"
@@ -294,30 +295,40 @@
   },
   "surface": {
    "modules": [
-    "bake.canyon_gorge",
-    "bake.constraint_pieces",
-    "bake.constraints_cache",
-    "bake.cover_stage",
-    "bake.desolation",
-    "bake.road_surfaces",
-    "bake.surface_bake",
-    "bake.surface_blades",
-    "bake.surface_borders",
-    "bake.surface_corridors",
-    "bake.surface_cuts",
-    "bake.surface_features",
-    "bake.surface_io",
-    "bake.surface_outputs",
-    "bake.surface_plates",
-    "bake.surface_rivers",
-    "bake.surface_solve",
-    "bake.surface_tile",
-    "bake.surface_window",
-    "land_compile"
+    "bake.surface.canyon_gorge",
+    "bake.surface.constraint_pieces",
+    "bake.surface.cover_stage",
+    "bake.surface.desolation",
+    "bake.surface.land_compile",
+    "bake.surface.paint_classes",
+    "bake.surface.ridge_lips",
+    "bake.surface.road_surfaces",
+    "bake.surface.surface_bake",
+    "bake.surface.surface_blades",
+    "bake.surface.surface_borders",
+    "bake.surface.surface_corridors",
+    "bake.surface.surface_cuts",
+    "bake.surface.surface_features",
+    "bake.surface.surface_io",
+    "bake.surface.surface_outputs",
+    "bake.surface.surface_plates",
+    "bake.surface.surface_rivers",
+    "bake.surface.surface_solve",
+    "bake.surface.surface_tile",
+    "bake.surface.surface_window"
    ],
    "imports": {
     "bake.rooms.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule",
-    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)"
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
+    "bake.land.landform_field": "the land step's interface: land_compile compiles the objects the landform field reads, and writes them where it reads them",
+    "bake.coarse_plan.ridge_raise": "the ridge crest's rise (RAISE) the coarse plan decides: the surface lifts the crest and its lip by it",
+    "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
+    "bake.water.falls": "the water's falls rule (is_fall): a fall is air, no cover stands on the land under it",
+    "bake.edges.door_sites": "the one place a door stands (door_point, out_reach): the surface's door cuts and openings stand there",
+    "bake.land.fine": "the land step's interface (fine): natural places, water of the land, realised rooms over cellars, rooms under water, the rooms the surface is handed",
+    "bake.land.valleys": "the hand courses' valley rule (near_rooms, room_cells_of, LIMIT): the surface lets the land down to a course's gentle bank",
+    "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
+    "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it"
    }
   },
   "water": {
@@ -361,9 +372,9 @@
     "bake.land.face_line": "the one line a natural face wanders on (WANDER, the shares): a fall's cliff and a dock's reach follow it",
     "bake.land.sea_cliffs": "the sea cliffs' rule (feet, foot_water): a cliff's foot takes no beach",
     "bake.land.water_falls": "the hand's falls rule (HAND_FALL, HAND_RISE, fall_pairs, hand_fall_levels): the reaches' steps follow it",
-    "bake.surface_window": "the surface's window rule (window_B, objects_for_window, raster_plates, raster_corridors, bilinear_pts): the water protects the plates and walked corridors of a window by the rasters the surface solves them with",
-    "bake.surface_plates": "the surface's plate rule (make_rooms): the water takes the plates of the rooms as the surface lays them",
-    "bake.surface_blades": "the surface's fin rule (unblade): the water's land loses the same one-point fins the surface's does"
+    "bake.surface.surface_window": "the surface's window rule (window_B, objects_for_window, raster_plates, raster_corridors, bilinear_pts): the water protects the plates and walked corridors of a window by the rasters the surface solves them with",
+    "bake.surface.surface_plates": "the surface's plate rule (make_rooms): the water takes the plates of the rooms as the surface lays them",
+    "bake.surface.surface_blades": "the surface's fin rule (unblade): the water's land loses the same one-point fins the surface's does"
    }
   },
   "planes": {
@@ -401,16 +412,16 @@
     "bake.planes_guard",
     "bake.planes_keep",
     "bake.planes_region",
-    "bake.ridge_lips",
     "bake.side_angle",
     "bake.sites"
    ],
    "imports": {
-    "bake.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule",
+    "bake.surface.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule",
     "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)",
     "bake.land.water_links": "the planes' channel joins rooms of water by the one rule of the water links (gap_touch, water_links)",
     "bake.land.deck_floor": "a deck's height: the planes stage applies the floor stage's rule again on its solved planes",
-    "bake.water.deck_plates": "the deck rects and footprints (decks_of, _rect, _points_of): a bridge's walked end is the deck's rect's edge"
+    "bake.water.deck_plates": "the deck rects and footprints (decks_of, _rect, _points_of): a bridge's walked end is the deck's rect's edge",
+    "bake.surface.constraint_pieces": "the surface's interface, its constraint pieces: the planes join's key leaves out the fields the constraints do not read (NOT_READ)"
    }
   },
   "ways": {
@@ -481,17 +492,19 @@
    ],
    "imports": {
     "bake.land.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)",
-    "bake.desolation": "the sides of desolate places are laid by the surface step's one desolation rule"
+    "bake.surface.desolation": "the sides of desolate places are laid by the surface step's one desolation rule"
    }
   },
   "paint": {
    "modules": [
-    "bake.paint_stage",
-    "bake.paint_tiles",
-    "bake.surface_paint"
+    "bake.paint.paint_stage",
+    "bake.paint.paint_tiles",
+    "bake.paint.surface_paint"
    ],
    "imports": {
-    "bake.rooms.trail_rooms": "surface_paint paints the trail rooms by the rooms step's one trail rule"
+    "bake.rooms.trail_rooms": "surface_paint paints the trail rooms by the rooms step's one trail rule",
+    "bake.surface.constraint_pieces": "the surface's interface, its constraint pieces: the paint reads the whole map's constraint objects from them (constraints())",
+    "bake.surface.paint_classes": "the classes the paint's layers stand on are the surface's (paint_area, paint_cells, paint_classes, wet_room): written before the planes stage"
    }
   },
   "land_inputs": {

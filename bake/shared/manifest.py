@@ -114,7 +114,7 @@ STEP_CODE = {
         "data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json",
         "data/props/ways.json", "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json")),
     "planes": StepCode(CODE["planes"], CODE_STOP["planes"]),
-    "paint": StepCode(("bake.paint_stage",)),
+    "paint": StepCode(("bake.paint.paint_stage",)),
     "land_cells": StepCode(("bake.land_cells_step",)),
     "side_bank": StepCode(("bake.side_banks",)),
     "cover_field": StepCode(("bake.cover_field",)),
@@ -229,9 +229,9 @@ OUTPUTS = {
     "classes.bin": ("world", True),
     "cuts.bin": ("world", True),
     "faces.bin": ("world", True),
-    "cover.bin": ("world", True),               # the land cover map (bake/cover_stage.py, FEAT.290): the land shader's ground kinds a cell
+    "cover.bin": ("world", True),               # the land cover map (bake/surface/cover_stage.py, FEAT.290): the land shader's ground kinds a cell
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
-    "cover.bin": ("world", True),               # the land cover map (bake/cover_stage.py, FEAT.290): the land shader's ground kinds a cell
+    "cover.bin": ("world", True),               # the land cover map (bake/surface/cover_stage.py, FEAT.290): the land shader's ground kinds a cell
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
     "ground_field.bin": ("world", True),
     "far_levels.0.bin": ("world", True),

@@ -1,4 +1,4 @@
-// The surface's band passes' hot loops (bake/surface_blades.py, FEAT.133 step E), in C++ and threaded over rows. Each kernel is
+// The surface's band passes' hot loops (bake/surface/surface_blades.py, FEAT.133 step E), in C++ and threaded over rows. Each kernel is
 // the numpy code it replaces, double for double in the same order (built with the parity flags of bake/native_cache.py: no fused
 // multiply-add, no fast math), so its bytes are the Python code's, which stays the reference and the fallback (tests/test_surface_native.py
 // holds them equal, at several thread counts). A thread owns disjoint rows of what it writes and reads only what an earlier call

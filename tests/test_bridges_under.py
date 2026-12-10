@@ -23,7 +23,7 @@ from bake.land import deck_floor  # noqa: E402
 from bake.water import bridges_under as BU  # noqa: E402
 from bake.shared import land_codecs as LC  # noqa: E402
 from bake.water import water_verdict as WV  # noqa: E402
-from bake.canyon_gorge import gorge_ends  # noqa: E402
+from bake.surface.canyon_gorge import gorge_ends  # noqa: E402
 from bake.shared.surface_recipe import BRIDGE_CUT_WORDS  # noqa: E402
 
 
@@ -144,13 +144,13 @@ class StoneBridge(unittest.TestCase):
              "115362": {"rect": (514.4375, -153.4375, 1.0, 1.0)}}
 
     def test_the_gorge_keeps_off_the_rooms_beside(self):
-        from bake.canyon_gorge import GORGE_ROOM_KEEP, gorge_clear
+        from bake.surface.canyon_gorge import GORGE_ROOM_KEEP, gorge_clear
         half, k0, k1 = gorge_clear(None, self.BRIDGE, 6.0, 1.0, 1.0, 40.0, self.ROOMS)
         self.assertLessEqual(half, (516.0 - 515.4375) * 16.0 - GORGE_ROOM_KEEP + 1e-6, "the rooms' edges only, never their cores")
         self.assertEqual((k0, k1), (1.0, 1.0), "nothing in its way north or south")
 
     def test_a_room_in_its_way_stops_it(self):
-        from bake.canyon_gorge import GORGE_ROOM_KEEP, gorge_clear
+        from bake.surface.canyon_gorge import GORGE_ROOM_KEEP, gorge_clear
         rooms = dict(self.ROOMS, **{"9": {"rect": (515.5, -150.5, 1.0, 1.0)}})
         _, k0, k1 = gorge_clear(None, self.BRIDGE, 6.0, 1.0, 1.0, 40.0, rooms)
         self.assertAlmostEqual(k0 * 40.0, 1.5 * 16.0 - GORGE_ROOM_KEEP, msg="short of the room to the north")
@@ -215,7 +215,7 @@ class Check(unittest.TestCase):
         self.assertEqual(BU.under_decks(fine, None, box, plates, {"1"})[0], {"1": "cut"})
 
     def test_words_of_water_spanned(self):
-        from bake.canyon_gorge import SPANS_WATER
+        from bake.surface.canyon_gorge import SPANS_WATER
         self.assertTrue(SPANS_WATER.search("This bridge is but a narrow arc of weather-beaten stones spanning a lively brook"))
         self.assertFalse(SPANS_WATER.search("A rushing stream continues down from the forest to the west."))
 
@@ -387,14 +387,14 @@ class BrookUnder(unittest.TestCase):
                 "rough-hewn stones, barely visible among the lush growth.")
 
     def test_the_water_named_first(self):
-        from bake.canyon_gorge import WATER_UNDER
+        from bake.surface.canyon_gorge import WATER_UNDER
         self.assertTrue(WATER_UNDER.search(self.SMALL_STONE))
         self.assertTrue(WATER_UNDER.search("The river gently flows under the bridge"))
         self.assertTrue(WATER_UNDER.search("the icy waters of the river rush below the old stone bridge"))
         self.assertFalse(WATER_UNDER.search("A rushing stream continues down from the forest to the west. Under the trees it is dark."))
 
     def test_the_words_put_a_river_under_the_deck(self):
-        from bake import canyon_gorge as CG
+        from bake.surface import canyon_gorge as CG
         for name, desc in (("Small Stone Bridge over the Brook", self.SMALL_STONE), ("Old Thickets", self.THICKETS)):
             self.assertTrue(CG.river_words(name, desc, False), name)
             g = CG.gorge_words(name, desc, ["e", "w"])
@@ -405,7 +405,7 @@ class BrookUnder(unittest.TestCase):
 
     def test_water_beside_the_deck_is_no_gorge(self):
         # rooms of water beside the deck: the water stage joins them under it (water_bake.water_links()), no gorge is placed
-        from bake import canyon_gorge as CG
+        from bake.surface import canyon_gorge as CG
 
         class Index:
             def near(self, *_):

@@ -23,7 +23,8 @@ from bake.edges import doorways
 from bake.inputs import core_claims
 from bake import shape_checks as sc
 from bake.shared import land_samples
-from bake import surface_plates, surface_window
+from bake.surface import surface_window
+from bake.surface import surface_plates
 from bake.inputs import rect_points
 from bake.shared import noise, surface_math, surface_recipe
 from bake.shared.common import env
@@ -1300,7 +1301,7 @@ def held_points_step(ctx):
     j0, j1, klass, levels_today, owner, planes, plates = ctx.j0, ctx.j1, ctx.klass, ctx.levels_today, ctx.owner, ctx.planes, ctx.plates
     pvalue, rooms, runs_today = ctx.pvalue, ctx.rooms, ctx.runs_today
     hard = owner >= 0
-    # a bridge spans its gorge (a canyon body under the deck, bake/canyon_gorge.py; its bed a soft area above): its plate is no dam over it, the deck is
+    # a bridge spans its gorge (a canyon body under the deck, bake/surface/canyon_gorge.py; its bed a soft area above): its plate is no dam over it, the deck is
     # the client's and only its abutments are held (FIX.271, the user at 15265 Bridge in the Pass: "if there is a bridge, it has to be over
     # something"; the tiles held the whole plate at the deck, the gorge the surface cut filled to it)
     hard &= ~(ctx.is_bridge & (ctx.asw > 0)) & ~ctx.canyon_deck       # (... and over a canyon body, FEAT.227: the bed under it is held)

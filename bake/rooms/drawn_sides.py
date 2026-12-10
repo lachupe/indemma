@@ -1,7 +1,7 @@
 """Who stands beside a room's side where the client DRAWS it (route A of the land faces, 2026-11-29; the user on the Crack valley
 trial: rooms with "lots of cracks and crevices so there was almost no place to stand").
 
-The land readings that shape a room's sides (tools/land_compile.py: the crest bodies, the per-room edges and their neighbour `nb`)
+The land readings that shape a room's sides (bake/surface/land_compile.py: the crest bodies, the per-room edges and their neighbour `nb`)
 and the edge table's pairing (bake/edges/edge_ways.gd) once read the rooms at their MMapper cells: a room the hand layout moved
 kept its faces at its old place and toward its old neighbours, and a narrow room squeezed beside a wide one found "nothing across".
 The drawn layout is the one the bake stamps (found.json's `bake`: positions and rects, bake/inputs/spaces.py client_spaces(), the cores of

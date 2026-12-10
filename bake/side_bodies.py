@@ -216,7 +216,7 @@ LIP_SUNK = (0.3, 0.38)     # one crag in three sinks this share of its height in
 
 
 def lay_lip(sp, g, rng):
-    """Crags along a ridge or cliff lip (bake/ridge_lips.py) as one broken rock lip: low, wide crags touching or overlapping at uneven steps, now
+    """Crags along a ridge or cliff lip (bake/surface/ridge_lips.py) as one broken rock lip: low, wide crags touching or overlapping at uneven steps, now
     and then a short notch, some sunk deeper. A piece has a yaw only, no tilt, so each stands just behind the step with its visible bulk wider than
     its distance to the edge, reaching out over it. g: the lip as a side (u along it, v behind it, onto the crest side)."""
     out = []
@@ -441,7 +441,7 @@ def under_model(key, counts, models=frozenset()):
 
 
 def lips_of(folder):
-    """surface.json's `lips` (bake/ridge_lips.py) of a bake folder, [] when it has none."""
+    """surface.json's `lips` (bake/surface/ridge_lips.py) of a bake folder, [] when it has none."""
     import json
     import os
     path = os.path.join(folder, "surface.json")

@@ -12,7 +12,7 @@ Merge order, the first sure source wins per field:
   4. a room with no state whose words name a farm part and whose side neighbour (n, e, s, w; one ring) has a ruined or razed state of its OWN
      takes overgrown, basis neighbour. Burned and blighted are never lent.
   5. kept, basis none.
-The appliers: bake/cover_stage.py apply() (ground state and weeds, where lc-3 says no state), bake/road_surfaces.py floor_condition()."""
+The appliers: bake/surface/cover_stage.py apply() (ground state and weeds, where lc-3 says no state), bake/surface/road_surfaces.py floor_condition()."""
 from __future__ import annotations
 
 import collections
@@ -223,7 +223,8 @@ def states(records):
 
 
 def input_files(map_path=None):
-    from bake import cover_stage, road_surfaces
+    from bake.surface import road_surfaces
+    from bake.surface import cover_stage
     from bake.shared import paths as store_paths
     return [map_path or store_paths.map_path(), cover_stage.READINGS, road_surfaces.MATERIALS, WORDS]
 
@@ -232,7 +233,8 @@ _MEMO = {}
 
 
 def record(map_path=None, say=None):
-    from bake import cover_stage, road_surfaces
+    from bake.surface import road_surfaces
+    from bake.surface import cover_stage
     from bake.inputs import room_reading as rr
     files = input_files(map_path)
     key = os.path.realpath(files[0])

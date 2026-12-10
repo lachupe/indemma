@@ -1,5 +1,5 @@
 """The surface's features from the words: open water sides, ridge areas, hand summits (a fall's chasm and the gorge under a bridge are
-canyon bodies: tools/land_trench.py, bake/canyon_gorge.py, bake/canyon_planes.py).
+canyon bodies: tools/land_trench.py, bake/surface/canyon_gorge.py, bake/canyon_planes.py).
 
 Moved verbatim from tools/surface_bake.py (docs/tasks/optimize/PLAN.md B5), which re-exports every name."""
 from __future__ import annotations
@@ -11,8 +11,8 @@ import numpy as np
 from bake.shared import exit_rule
 from bake.shared.common import WATERY
 from bake.shared.ctx import pt_of
-from bake.surface_cuts import SIDE_BEARINGS, SIDE_NAME, SIDE_VEC, make_area
-from bake.coarse_plan.coarse_bodies import RAISE
+from bake.surface.surface_cuts import SIDE_BEARINGS, SIDE_NAME, SIDE_VEC, make_area
+from bake.coarse_plan.ridge_raise import RAISE
 from bake.shared.surface_math import ang_dir
 from bake.shared.lexicon import drop_kind  # noqa: F401 (re-exported by tools/surface_bake.py)
 from bake.shared.surface_recipe import SUMMIT_TOP, UNIT

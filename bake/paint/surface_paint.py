@@ -1,6 +1,4 @@
-"""The ground's paint (paint.bin, paint_classes.bin, paint_ways.bin): routes, classes, the painted tiles.
-
-Moved verbatim from tools/surface_bake.py (docs/tasks/optimize/PLAN.md B5), which re-exports every name."""
+"""The paint step's layers (paint.bin and paint_ways.bin, after the planes stage): routes, ways, the painted tiles; the classes they stand on are the surface's (bake/surface/paint_classes.py)."""
 from __future__ import annotations
 
 import collections
@@ -16,71 +14,38 @@ from bake.shared import piece_runner
 from bake.shared.ctx import tiles_of
 from bake.shared.grid import FINE, east_cells, north_cells
 from bake.shared.noise import smoothstep, value_noise
-from bake.shared.surface_math import bilinear, blur
-from bake.surface_plates import centre_points, plate_sd
-from bake.shared.surface_recipe import MARSH_WORDS, UNIT
-from bake.surface_window import river_distance
+from bake.shared.surface_math import bilinear
+from bake.surface.paint_classes import PAINT_CLASS_TEXELS, paint_area, paint_cells, paint_classes, wet_room
+from bake.surface.surface_plates import centre_points, plate_sd
+from bake.shared.surface_recipe import UNIT
+from bake.surface.surface_window import river_distance
 
 
-# =============================================================================================================================
-# The ground's paint (render.md section 6, R6; docs/current/bake-pipeline.md, "The surface"): paint.bin and paint_classes.bin
-# =============================================================================================================================
-# paint.bin, RGBA8 at the fine points (8 a cell) over the surface's area and PAINT_MARGIN cells round it:
-#   R plate   the room's floor share: 1 inside its blob, 0 PLATE_SOFT units out, the rim wandering by PLATE_NOISE units; it is held to 0 within
-#             half a unit of a cell line where the cell across is another terrain (the shader takes the floor's material from the cell's room)
-#   G path    the walked routes' distance from their centre line over their half width, / PATH_RANGE (0 the centre, 0.25 the edge, 1 four
-#             half widths and more), with an edge noise of PATH_NOISE units. A route is the walks chained through the rooms of a road, a trail or a
-#             line of walked rooms (way_routes()), one line from room centre to room centre along the corridors, smoothed (paint_paths()); its
-#             half width is its kind's (PATH_HALF, as the shader draws it)
-#   B kind    the path's kind and wear, continuous along it (MapPresentation.road()'s rule on the exits' ROAD flags): an unmarked walk 0.075
-#             (a field walked every way) to 0.25 (a line of rooms), a ROAD-flagged trail 0.5, a road 0.65, paving 0.9; two ends of different kinds cross-fade over PATH_KIND_FADE units at the corridor's
-#             middle (never at a cell line). Earth or stones is the shader's, by the stony class weight
-#   A wet     marsh rooms, the banks of water rooms and of the hand's rivers (1 to WET_NEAR units, 0 at WET_FAR, the line wandering)
-# paint_ways.bin, RGBA8 at the same points: RG the offset to the nearest route's centre line (128 + WAY_SCALE a unit, east and south), B its half
-#   width (32 a unit), A 255 within WAY_REACH units of one. The offset is linear across a route, so the land's bilinear read gives the distance
-#   exactly however narrow the path; G read so was up to a unit out between two rows of points (a path's middle at half strength).
-# paint_classes.bin, RGBA8 at PAINT_CLASS_TEXELS a cell over the same area: the rooms' terrains as blend weights, r forest, g marsh, b stony
-#   (hills half, mountains and rock rooms whole), a brush; grass is what is left. Blurred over about a cell with a noise warp, so that no class
-#   ends on a cell line. Snow is the shader's (height, the fine normal, aspect), rock and scree beside it are R3's.
-# Deterministic: the lattice noise, fixed tile order, float64 until the one rounding to bytes.
-PAINT_MARGIN = 2
-PAINT_CLASS_TEXELS = 2
 PLATE_SOFT = 1.5
 PLATE_NOISE = 0.6
 PATH_NOISE = 0.3
 PATH_KIND_FADE = 4.0
-PATH_HALF = {"road": 2.0, "trail": 1.25, "walk": 1.0}   # half widths (units) by kind, as land_paint.gdshaderinc draws them (hw there)
-PATH_SMOOTH = 3.5                # units (samples a unit apart): the sigma a route's centre line is smoothed over
-PATH_BEARING = 6.0               # units along a way from a room's centre: the way it leaves the room, to pair ways at a junction
-PATH_STRAIGHT = 0.3              # -cos of the turn: two ways at a junction run on as one route turning less than about 107 degrees
-PATH_JOIN_REACH = 6.0            # units over which a way ending at a junction bends onto the route through it
-PATH_MEANDER = 0.7               # units: how far a route's centre line wanders to either side (half that on a road), by a noise of the place
-PATH_MEANDER_HOLD = 5.0          # units from a route's ends over which its wander grows from none
-PATH_WIDTH_VARY = 0.22           # a route's half width wanders by this share either way along it, by a noise of the place
-PATH_SHARE = 0.7                 # half widths: two ways of one sort share a point inside both this deep (the more worn takes it), not at a soft edge
-PATH_CLAIM_KIND = 0.3            # the kind from which a way counts as marked for PATH_CLAIM
-PATH_WIDTH_FLOOR = 0.92          # ... but never under this share of its kind's half width
-PATH_RUN_OUT_SAMPLES = 5         # units (samples a unit apart) a dead end's path runs on past its room's middle, thinning out
-PATH_CLAIM = 2.5                 # units past a route's edge within which the more worn route of two holds a point (no walk's smudge beside a road)
-WAY_SCALE = 16.0                 # paint_ways.bin: the offset to the centre line, 128 + WAY_SCALE a unit (about 8 units either way)
-WAY_REACH = 6.0                  # units round a path's centre line its offset is written (past its edge and a point, for the land's bilinear read)
-PATH_RANGE = 4.0                 # G holds the distance up to four half widths (a trail's edge 2.5 units off its centre: 2.5 points to filter over)
+PATH_HALF = {"road": 2.0, "trail": 1.25, "walk": 1.0}
+PATH_SMOOTH = 3.5
+PATH_BEARING = 6.0
+PATH_STRAIGHT = 0.3
+PATH_JOIN_REACH = 6.0
+PATH_MEANDER = 0.7
+PATH_MEANDER_HOLD = 5.0
+PATH_WIDTH_VARY = 0.22
+PATH_SHARE = 0.7
+PATH_CLAIM_KIND = 0.3
+PATH_WIDTH_FLOOR = 0.92
+PATH_RUN_OUT_SAMPLES = 5
+PATH_CLAIM = 2.5
+WAY_SCALE = 16.0
+WAY_REACH = 6.0
+PATH_RANGE = 4.0
 WET_NEAR = 2.5
 WET_FAR = 6.0
 WET_NOISE = 1.5
-CELL_HOLD = 0.5                  # units inside a cell line where a plate's mask is 0 if the cell across differs
-PATH_UNMARKED = (0.15, 0.5)      # a walk no ROAD flag marks: its wear, from a field walked every way to a line of rooms
-
-
-def paint_area(C):
-    """The paint's window in the box's fine points (j0, j1, i0, i1), from the owned cells' bounding box and PAINT_MARGIN; None with nothing owned."""
-    owned = C.owned
-    ys, xs = np.nonzero(owned)
-    if not len(xs):
-        return None
-    cx0, cx1 = max(int(xs.min()) - PAINT_MARGIN, 0), min(int(xs.max()) + PAINT_MARGIN + 1, owned.shape[1])
-    cy0, cy1 = max(int(ys.min()) - PAINT_MARGIN, 0), min(int(ys.max()) + PAINT_MARGIN + 1, owned.shape[0])
-    return cy0 * FINE, cy1 * FINE, cx0 * FINE, cx1 * FINE
+CELL_HOLD = 0.5
+PATH_UNMARKED = (0.15, 0.5)
 
 
 def way_of(ra, rb):
@@ -104,7 +69,6 @@ def path_kind_of(r, way, wear):
     """B at one end of a path: a trail's wear (0 to 0.5: an unmarked walk 0.075 to 0.25 by `wear`, a ROAD-flagged trail 0.5), 0.65 a road (a
     bridge the way's, a trail at least), 0.9 paving (a city's or a building's room on a marked way)."""
     if r is not None and r.get("kind") == "bridge":
-        # a bridge carries the way that crosses it (a trail stays a trail on it: a road's width at a trail's bridge end was a blob, 7658)
         return 0.65 if way == "road" else 0.5
     if way and r is not None and r["terrain"] in ("CITY", "INDOORS"):
         return 0.9
@@ -113,10 +77,6 @@ def path_kind_of(r, way, wear):
     if way == "trail":
         return 0.5
     return 0.5 * (PATH_UNMARKED[0] + (PATH_UNMARKED[1] - PATH_UNMARKED[0]) * wear)
-
-
-def wet_room(r):
-    return r is not None and (r["terrain"] == "SHALLOW" or bool(MARSH_WORDS.search(r.get("name", ""))))
 
 
 def painted_walks(C):
@@ -131,15 +91,13 @@ def _edge_lines(C):
     """The walked pairs as edges of the ways graph: each walk's centre line from the centre of one room's plate along its corridor to the other's
     (global points), its kind along it (a's to the middle, b's after, cross-faded over PATH_KIND_FADE units round the middle of its length), its
     rank (2 a road, 1 a ROAD-flagged trail, 0 an unmarked walk) and whether it is a walk on the water."""
-    rooms = {**C.rooms, **C.bridges, **getattr(C, "beds", {})}          # (FEAT.349: an AWAY gem's bed ends its rooms' approaches)
-    # how many rooms each room is walked to: a line of rooms (2) wears a trail, a field walked every way (4) only a faint trace
+    rooms = {**C.rooms, **C.bridges, **getattr(C, "beds", {})}
     degree = collections.Counter()
     walks = painted_walks(C)
     for rec in walks:
         degree[rec["a"]] += 1
         degree[rec["b"]] += 1
     lines = []
-    # the walked corridors, and the far ways between trail rooms that do not meet (trail_rooms.far_records(), FIX.500: 4920 to 4921)
     far = trail_rooms.far_records(C, way_of)
     for rec in far:
         degree[rec["a"]] += 1
@@ -164,7 +122,7 @@ def _edge_lines(C):
         ra, rb = rooms.get(rec["a"]), rooms.get(rec["b"])
         way = way_of(ra, rb)
         if not way and trail_rooms.trail_room(ra) and trail_rooms.trail_room(rb):
-            way = "trail"           # two trail rooms (by their names, FIX.500) walk a trail between them, flagged or not
+            way = "trail"
         lines.append((rec, line, ra, rb, way))
     trail_ends = _trail_ends(lines, rooms)
     edges = []
@@ -172,7 +130,6 @@ def _edge_lines(C):
         arc = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))]) * UNIT
         L = max(arc[-1], 1e-6)
         wear = float(np.clip(1.0 - (0.5 * (degree[rec["a"]] + degree[rec["b"]]) - 2.0) * 0.5, 0.0, 1.0))
-        # a trail room's end of an unmarked walk is a trail's only where the trail runs on (_trail_ends(), FIX.553), fading to the walk
         ka = path_kind_of(ra, way or ("trail" if (k, "a") in trail_ends else ""), wear)
         kb = path_kind_of(rb, way or ("trail" if (k, "b") in trail_ends else ""), wear)
         kind = ka + (kb - ka) * smoothstep(L / 2.0 - PATH_KIND_FADE / 2.0, L / 2.0 + PATH_KIND_FADE / 2.0, arc)
@@ -291,9 +248,6 @@ def way_routes(edges):
                 straight = -float(np.dot(bearing[x], bearing[y]))
                 if straight < PATH_STRAIGHT:
                     continue
-                # a marked way does not run on into a plain walk at a junction of marked ways: it ends there, meeting them as a T
-                # (FIX.553, the user 2026-11-18 at 13716: the trail from 13709 ran on into the walk south and stopped short of the
-                # track it joins)
                 if marked_here >= 2 and min(edges[x[0]]["rank"], edges[y[0]]["rank"]) == 0 < max(edges[x[0]]["rank"], edges[y[0]]["rank"]):
                     continue
                 cands.append((-(straight + (0.5 if edges[x[0]]["rank"] == edges[y[0]]["rank"] else 0.0)), i, j))
@@ -315,7 +269,6 @@ def way_routes(edges):
                 break
             k, forward = nxt[0], nxt[1] == "a"
         return route
-    # open routes from their ends, then the loops
     for k in range(len(edges)):
         if k in seen:
             continue
@@ -365,7 +318,7 @@ def _meander(R, K, closed):
     wander = (value_noise(ux / 23.0 + 11.3, uy / 23.0 + 2.7) - 0.5) * 2.0 + 0.35 * (value_noise(ux / 9.0 + 5.5, uy / 9.0 + 8.8) - 0.5) * 2.0
     amp = PATH_MEANDER * np.where(K >= 0.6, 0.5, 1.0)
     if not closed:
-        s = np.arange(len(R), dtype=np.float64)       # units: the samples are a unit apart
+        s = np.arange(len(R), dtype=np.float64)
         amp = amp * smoothstep(0.0, PATH_MEANDER_HOLD, np.minimum(s, s[::-1]))
     return R + nrm * (wander * amp / UNIT)[:, None]
 
@@ -383,7 +336,6 @@ def _run_out(R, K, taper, at_start):
     R = np.concatenate([R, extra])
     K = np.concatenate([K, np.full(PATH_RUN_OUT_SAMPLES, K[-1])])
     s_end = np.concatenate([np.arange(len(taper) - 1, -1, -1).astype(np.float64), -np.arange(1, PATH_RUN_OUT_SAMPLES + 1)])
-    # units from the line's old end (negative past it): 1 up to 2 units before it, 0 at the tip of the run-out
     taper = smoothstep(-float(PATH_RUN_OUT_SAMPLES), 2.0, s_end)
     if at_start:
         R, K, taper = R[::-1], K[::-1], taper[::-1]
@@ -401,9 +353,9 @@ def paint_paths(C):
     for e in edges:
         degree_of[e["a"]] += 1
         degree_of[e["b"]] += 1
-    step = 1.0 / UNIT                       # a unit, in points
+    step = 1.0 / UNIT
     out = []
-    node_at = collections.defaultdict(list)    # room -> [(route, sample index)]: where each route passes or ends at it
+    node_at = collections.defaultdict(list)
     for route in routes:
         pts, kinds, nodes = [], [], []
         for k, forward in route:
@@ -423,7 +375,6 @@ def paint_paths(C):
         start_node = edges[first[0]]["a"] if first[1] else edges[first[0]]["b"]
         end_node = edges[last[0]]["b"] if last[1] else edges[last[0]]["a"]
         closed = start_node == end_node and len(route) > 2 and (first[0], "a" if first[1] else "b") in partner
-        # resample a unit apart, the rooms' centres kept as samples' places along the arc
         arc = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
         total = arc[-1]
         n = max(int(math.ceil(total / step)), 1)
@@ -436,8 +387,6 @@ def paint_paths(C):
         rooms_on = [(rid, int(round(arc[i] / max(total, 1e-9) * n))) for rid, i in nodes]
         taper = np.ones(len(R))
         if not closed and not edges[first[0]]["water"]:
-            # a way that ends in its room (no other way of it walked on) runs on a little past the room's middle and thins out there, as a path
-            # fades into the ground, rather than stopping in a round cap at the middle (7492: "looks a bit unfinished")
             for which, (rid, joined) in enumerate(ends):
                 if joined or degree_of[rid] != 1:
                     continue
@@ -448,7 +397,6 @@ def paint_paths(C):
         for rid, i in rooms_on:
             node_at[rid].append((len(out), i))
         out.append(rec)
-    # a route's free end at a room another route runs through bends onto it: its end to that route's point nearest the room's centre
     for ri, rec in enumerate(out):
         for which, (rid, joined) in enumerate(rec["ends"]):
             if joined or rec["closed"]:
@@ -472,74 +420,14 @@ def paint_paths(C):
             rec["line"] = L + (target - centre)[None, :] * wgt[:, None]
     for rec in out:
         line = rec["line"]
-        # the width wanders along the way by the place (two noises of the position, never of the cell or the route), thinning at a run-out
         ux, uy = line[:, 0] * UNIT, line[:, 1] * UNIT
         vary = (1.0 + PATH_WIDTH_VARY * (value_noise(ux / 17.0 + 3.1, uy / 17.0 + 7.3) - 0.5) * 2.0
                 + 0.4 * PATH_WIDTH_VARY * (value_noise(ux / 5.3 + 1.9, uy / 5.3 + 4.4) - 0.5) * 2.0)
-        # (never narrower than PATH_WIDTH_FLOOR of its kind's: a marked way's middle is always drawn whole, it never breaks)
         vary = np.maximum(vary, PATH_WIDTH_FLOOR)
         half = path_half(rec["kind"]) * vary * (0.2 + 0.8 * rec["taper"])
         reach = float(half.max()) * PATH_RANGE / UNIT + 2
         rec["half"] = half
         rec["bbox"] = (float(line[:, 0].min()) - reach, float(line[:, 1].min()) - reach, float(line[:, 0].max()) + reach, float(line[:, 1].max()) + reach)
-    return out
-
-
-def paint_classes_cells(C):
-    """The rooms' terrains per cell of the box (rows north to south) as weights (forest, marsh, stony, brush) and which cells have a room; the cells
-    with no room take their neighbours' over up to 3 cells (else none: grass)."""
-    rows, cols = C.box["north"] - C.box["south"] + 1, C.box["east"] - C.box["west"] + 1
-    val = np.zeros((rows, cols, 4), np.float32)
-    known = np.zeros((rows, cols), bool)
-    for r in sorted(C.rooms.values(), key=lambda r: (r["w"] * r["h"], int(r["id"])), reverse=True):
-        w, s, ww, hh = r["rect"]
-        t = r["terrain"]
-        v = (1.0 if t == "FOREST" else 0.0, 1.0 if wet_room(r) else 0.0,
-             1.0 if (r["cls"] == "rock" or t == "MOUNTAINS") else trail_rooms.hills_stony(r) if t == "HILLS" else 0.0, 1.0 if t == "BRUSH" else 0.0)
-        xs = range(int(math.floor(w + 0.5 + 1e-9)), int(math.ceil(w + ww - 0.5 - 1e-9)) + 1)
-        ys = range(int(math.floor(s + 0.5 + 1e-9)), int(math.ceil(s + hh - 0.5 - 1e-9)) + 1)
-        for x in xs:
-            for y in ys:
-                cx, cy = x - C.box["west"], C.box["north"] - y
-                if 0 <= cx < cols and 0 <= cy < rows:
-                    val[cy, cx] = v
-                    known[cy, cx] = True
-    for _ in range(3):
-        p = np.pad(val, ((1, 1), (1, 1), (0, 0)))
-        pk = np.pad(known, 1).astype(np.float32)
-        num = sum(p[1 + dy:1 + dy + rows, 1 + dx:1 + dx + cols] * pk[1 + dy:1 + dy + rows, 1 + dx:1 + dx + cols, None] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
-        den = sum(pk[1 + dy:1 + dy + rows, 1 + dx:1 + dx + cols] for dy in (-1, 0, 1) for dx in (-1, 0, 1))
-        new = (~known) & (den > 0)
-        val = np.where(new[..., None], num / np.maximum(den, 1)[..., None], val)
-        known = known | new
-    return val, known
-
-
-def paint_classes(C, area):
-    """paint_classes.bin over the paint's area: the cells' weights read at a point warped by the lattice noise (+-6 units), at 4 units a sample, a
-    blur of about a cell, then the mean of 2 x 2 samples (8 units, PAINT_CLASS_TEXELS a cell). uint8 rows x columns x 4."""
-    j0, j1, i0, i1 = area
-    cells, _ = paint_classes_cells(C)
-    sub = 2                                     # samples a texel
-    per = PAINT_CLASS_TEXELS * sub              # samples a cell
-    rows = (j1 - j0) // FINE * per
-    cols = (i1 - i0) // FINE * per
-    cy0, cx0 = j0 // FINE, i0 // FINE
-    J, I = np.meshgrid(np.arange(rows), np.arange(cols), indexing="ij")
-    # in cells of the box from its north-west corner (a cell's middle at +0.5), and units for the noise
-    gx = cx0 + (I + 0.5) / per
-    gy = cy0 + (J + 0.5) / per
-    ux, uy = gx * 16.0, gy * 16.0
-    wx = (value_noise(ux / 23.0 + 5.3, uy / 23.0 + 2.9) - 0.5) * 2.0 * 6.0 + (value_noise(ux / 9.0 + 1.7, uy / 9.0 + 8.1) - 0.5) * 2.0 * 2.0
-    wy = (value_noise(ux / 23.0 + 9.7, uy / 23.0 + 4.4) - 0.5) * 2.0 * 6.0 + (value_noise(ux / 9.0 + 6.2, uy / 9.0 + 0.3) - 0.5) * 2.0 * 2.0
-    sx = np.clip(np.floor(gx + wx / 16.0).astype(np.int64), 0, cells.shape[1] - 1)
-    sy = np.clip(np.floor(gy + wy / 16.0).astype(np.int64), 0, cells.shape[0] - 1)
-    out = np.zeros((rows // sub, cols // sub, 4), np.uint8)
-    for c in range(4):
-        v = cells[sy, sx, c].astype(np.float64)
-        v = blur(v, 1, passes=3)                # radius 1 sample (4 units) three times: sigma about 5.7 units
-        v = v.reshape(rows // sub, sub, cols // sub, sub).mean(axis=(1, 3))
-        out[..., c] = np.clip(np.round(v * 255.0), 0, 255).astype(np.uint8)
     return out
 
 
@@ -552,12 +440,11 @@ def plate_share(C, p, r, X, Y, x0, y0, noise):
     dx, dy = (X - cx0) * UNIT, -(Y - cy0) * UNIT
     sd = plate_sd(p, dx, dy) + noise
     m = 1.0 - smoothstep(0.0, PLATE_SOFT, sd)
-    # the cell lines round the room's rect where the cell across holds another terrain (or none)
     if r is not None:
         w, s, ww, hh = r["rect"]
         hold = np.ones_like(m)
-        ex = east_cells(C.box, X + x0)      # east, in cells
-        ny = north_cells(C.box, Y + y0)     # north, in cells
+        ex = east_cells(C.box, X + x0)
+        ny = north_cells(C.box, Y + y0)
         for side, inside, across in (("w", ex - w, (w - 0.25, r["cy"])), ("e", w + ww - ex, (w + ww + 0.25, r["cy"])),
                                      ("s", ny - s, (r["cx"], s - 0.25)), ("n", s + hh - ny, (r["cx"], s + hh + 0.25))):
             other = C.index.at(across[0], across[1], skip=r["id"])
@@ -570,12 +457,11 @@ def plate_share(C, p, r, X, Y, x0, y0, noise):
 
 def paint_tile(job):
     """One tile of paint.bin: (j0, j1, i0, i1) in the box's points, the plates and paths near it. Returns (window, uint8 rows x columns x 4)."""
-    C = ctx.fork_context()                  # a pool job: the context its forked process inherited
+    C = ctx.fork_context()
     (y0, y1, x0, x1), plate_ids, path_ids = job
     H, W = y1 - y0, x1 - x0
     J, I = np.meshgrid(np.arange(y0, y1), np.arange(x0, x1), indexing="ij")
     ux, uy = I * UNIT, J * UNIT
-    # R: the plates, the rim wandering; held off a cell line where the cell across is another terrain
     plate = np.zeros((H, W))
     wet_sd = np.full((H, W), np.inf)
     rim_noise = (value_noise(ux / 3.1 + 0.7, uy / 3.1 + 4.2) - 0.5) * 2.0 * PLATE_NOISE
@@ -597,12 +483,8 @@ def paint_tile(job):
         if r is not None and (r["cls"] == "water" or wet_room(r)):
             ws = wet_sd[ya:yb, xa:xb]
             np.minimum(ws, sd if r["cls"] == "water" else sd - WET_FAR, out=ws)
-    # G, B: the paths
-    dist = np.full((H, W), np.inf)                 # over the half width
+    dist = np.full((H, W), np.inf)
     kind = np.zeros((H, W))
-    # paint_ways.bin: the offset (units, east and south) from each point to the nearest centre line, exact to the segment, so that the land's
-    # bilinear read of it gives the distance to a path a fraction of a point wide (the distance itself read so is a unit out in the middle of
-    # a path between two rows of points: a trail 2.5 units wide painted at half strength, gone where its noise was against it), and its half width
     geo = np.full((H, W), np.inf)
     offset = np.zeros((H, W, 2))
     geo_half = np.zeros((H, W))
@@ -638,7 +520,6 @@ def paint_tile(job):
             take = gv < near
             near[take] = gv[take]
             ni[take] = g[take] + s0
-        # the nearest point of the line itself: on the segments either side of the nearest sample
         foot = line[ni].copy()
         fd = np.full(len(px), np.inf)
         for lo in (ni - 1, ni):
@@ -656,18 +537,11 @@ def paint_tile(job):
         best = best.reshape(PX.shape)
         bk = bk.reshape(PX.shape)
         if pth["water"]:
-            # a river walked from water room to water room: its banks run along the walk, not in beads round the rooms' plates
             ws = wet_sd[ya:yb, xa:xb]
             np.minimum(ws, (best - 1.0) * float(half.mean()) + 2.0, out=ws)
         sub_d, sub_k = dist[ya:yb, xa:xb], kind[ya:yb, xa:xb]
-        # Each point takes one route: the nearest (over its half width); where two claim it (inside both, or for a marked way and an
-        # unmarked one within PATH_CLAIM units past the edges of both: a junction, a crossing) the more worn, so a walk ending on a road is never painted over the road nor beside it (the
-        # smudges at 104716: the land's bilinear read mixed the road's kind with the walk's into a trail's), and its distance, kind and
-        # offset all come from that one route (the shader reads them together).
         here_half = half[ni].reshape(PX.shape)
         here_geo = (fd * UNIT).reshape(PX.shape)
-        # (a claim only between a marked way and an unmarked one, whose kinds mixed are a trail's; two of one sort share a point inside both)
-        # (a way fading from a trail into a walk counts as marked down to PATH_CLAIM_KIND, so its fade is never claimed off it at a junction)
         mixed = (bk >= PATH_CLAIM_KIND) != (sub_k >= PATH_CLAIM_KIND)
         both = np.where(mixed, (here_geo < here_half + PATH_CLAIM) & (geo[ya:yb, xa:xb] < geo_half[ya:yb, xa:xb] + PATH_CLAIM), (best < PATH_SHARE) & (sub_d < PATH_SHARE))
         take = np.where(both, (bk > sub_k + 1e-9) | ((np.abs(bk - sub_k) <= 1e-9) & (best < sub_d)), best < sub_d)
@@ -679,7 +553,6 @@ def paint_tile(job):
         sub_g[take] = here_geo[take]
     path = np.clip(dist / PATH_RANGE, 0.0, 1.0)
     path = np.where(np.isfinite(dist), path, 1.0)
-    # A: the wet: marsh rooms' plates and cells, the banks of the water rooms and the hand's rivers
     wet_line = wet_sd + (value_noise(ux / 4.3 + 7.7, uy / 4.3 + 1.1) - 0.5) * 2.0 * WET_NOISE
     wet = 1.0 - smoothstep(WET_NEAR, WET_FAR, wet_line)
     if C.rivers:
@@ -699,30 +572,12 @@ def paint_tile(job):
     return (y0, y1, x0, x1), np.clip(np.round(out * 255.0), 0, 255).astype(np.uint8), np.clip(np.round(ways), 0, 255).astype(np.uint8)
 
 
-def paint_cells(C, area):
-    """The paint's window as cells [west, south, east, north] (inclusive), from paint_area()'s points."""
-    j0, j1, i0, i1 = area
-    return [C.box["west"] + i0 // FINE, C.box["north"] - (j1 // FINE - 1), C.box["west"] + i1 // FINE - 1, C.box["north"] - j0 // FINE]
-
-
-def paint_classes_layer(C):
-    """paint_classes.bin's array alone (uint8 rows x columns x 4) over paint_area(), with the window's cells: what the surface makes. The planes
-    stage reads and changes the classes, so they are written before it; paint.bin and paint_ways.bin, which stand on the plates the planes stage
-    moves, are made after it (paint_layers(), bake/paint_stage.py; BAKE.3 step 2b). None with nothing owned."""
-    t = time.time()
-    area = paint_area(C)
-    if area is None:
-        return None
-    classes = paint_classes(C, area)
-    return {"classes": classes, "area": area, "cells": paint_cells(C, area), "seconds": round(time.time() - t, 1)}
-
-
 def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     """paint.bin's and paint_ways.bin's arrays (uint8 rows x columns x 4 each) over paint_area(), the classes they stand on (the wet) and their
     document for world.json. `plates_of`: {(tile row, tile column): [index into C.plates]}, the plates by tile (default C.reg's). `pieces`
     (bake/paint_tiles.py PaintPieces, FEAT.517): the tiles as pieces in the store, painted again only where a piece they read changed."""
     from bake.shared.common import Clock
-    clock = Clock()                 # FEAT.223 J0: the parts as durations, one line at the end
+    clock = Clock()
     t = time.time()
     area = paint_area(C)
     if area is None:
@@ -732,7 +587,6 @@ def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     j0, j1, i0, i1 = area
     classes = paint_classes(C, area)
     clock.lap("paint_classes")
-    # the classes' marsh weight at the fine points (bilinear), for the wet
     k = FINE // PAINT_CLASS_TEXELS
     fi = (np.arange(i1 - i0) + 0.5) / k - 0.5
     fj = (np.arange(j1 - j0) + 0.5) / k - 0.5
@@ -740,7 +594,6 @@ def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     C.paint_class_fine = bilinear(classes[..., 1].astype(np.float32) / 255.0, FI, FJ).astype(np.float32)
     C.paint_paths = paint_paths(C)
     clock.lap("paint_paths")
-    # the paths by tile (the plates have their index already)
     path_reg = collections.defaultdict(list)
     for n, pth in enumerate(C.paint_paths):
         a, b, c, d = tiles_of(pth["bbox"], 0)
@@ -798,7 +651,6 @@ def paint_stats(paint, area):
         if not len(ii):
             out[name + "_affinity"] = 0.0
             continue
-        # a point's place in its cell in units (the cell's west / north edge at 0), the edge between it and the next point half a point on
         px = ((ii + i0 + 1.0) % FINE) * UNIT
         py = ((jj + j0 + 1.0) % FINE) * UNIT
         near = (np.minimum(px, 16.0 - px) <= 1.0) | (np.minimum(py, 16.0 - py) <= 1.0)

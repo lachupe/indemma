@@ -12,7 +12,7 @@ extends RefCounted
 
 ## The bank way's key and the icon's meta: units the opening's sill stands over the waterline.
 const SILL: StringName = &"bank_sill"
-## mouth_seats.json's table of the bake's bank sides, by "room:up" (bake/mouth_water.py up_banks()).
+## mouth_seats.json's table of the bake's bank sides, by "room:up" (bake/water/mouth_water.py up_banks()).
 const BANKS: String = "banks"
 ## The meta of the knob's depth (build()): ModelFooting.bank_to_shore() keeps the bank out of all of it.
 const DEEP: StringName = &"bank_deep"

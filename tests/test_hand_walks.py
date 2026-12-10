@@ -24,7 +24,7 @@ from bake.inputs import hand_readers  # noqa: E402
 from bake.shared.grid import UNIT  # noqa: E402
 from bake.sockets.socket_fit import GRADE_TOL  # noqa: E402
 from bake.shared.surface_recipe import NEED_PAD  # noqa: E402
-from bake.surface_corridors import apply_walks, corridor  # noqa: E402
+from bake.surface.surface_corridors import apply_walks, corridor  # noqa: E402
 
 PROVENANCE = {"reason": "softer", "author": "the user", "made": "2026-11-29"}
 

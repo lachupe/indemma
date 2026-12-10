@@ -16,7 +16,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake.shared.grid import FINE, UNIT  # noqa: E402
-from bake.surface_plates import STEP_MOST, centre_held, miniature_terraces, refloor_unheld_steps  # noqa: E402
+from bake.surface.surface_plates import STEP_MOST, centre_held, miniature_terraces, refloor_unheld_steps  # noqa: E402
 
 
 def room(i, west, south, floor, miniature=None):

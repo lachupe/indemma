@@ -101,7 +101,7 @@ class Hilltop(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        from bake import surface_bake as sb
+        from bake.surface import surface_bake as sb
         cls.box = {"west": 0, "east": 8, "south": 0, "north": 8}
 
         def room(i, x, y, f, ex, terrain="HILLS"):

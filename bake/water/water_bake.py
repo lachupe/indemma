@@ -60,9 +60,9 @@ from bake.land.water_falls import HAND_FALL, HAND_RISE, fall_pairs, hand_fall_le
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells, shift, side_touch
 from bake.shared.ctx import point_cell, pt_of
 from bake.shared.surface_recipe import MARSH_WORDS, WATERY_WORDS
-from bake.surface_blades import unblade
-from bake.surface_plates import make_rooms
-from bake.surface_window import bilinear_pts, objects_for_window, raster_corridors, raster_plates, window_B
+from bake.surface.surface_blades import unblade
+from bake.surface.surface_plates import make_rooms
+from bake.surface.surface_window import bilinear_pts, objects_for_window, raster_corridors, raster_plates, window_B
 from bake.water import water_model  # noqa: E402
 from bake.water.water_grid import N4, N8, _box, _depth_in, _dilate  # noqa: E402,F401
 from bake.land.bank_levels import bank_floors, land_beside
@@ -787,7 +787,7 @@ GORGE_WATER_RISE = 1.5
 def gorge_rivers(C, h):
     """The river under a bridge over a gorge whose words name the river while no room of water is placed there (8537 A Creaking Bridge: "spans
     the swift river ... you can actually enter the river itself down here"): a course along the gorge body's bed (C.gorges, the memberless
-    canyon bodies the surface placed: bake/canyon_gorge.py), from its higher end."""
+    canyon bodies the surface placed: bake/surface/canyon_gorge.py), from its higher end."""
     out = []
     for bid, g in sorted((getattr(C, "gorges", None) or {}).items(), key=lambda kv: int(kv[0])):
         if not g.get("river"):

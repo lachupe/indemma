@@ -66,7 +66,7 @@ INPUTS = {
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     "data/props/imported_pieces.json": "solve",            # FEAT.287: a gem piece's `gem` block (size, floor, sink, spots) for its socket's bed
                                                            # (the solve: a gem it refuses adds no bed node, bake/sockets/gem_nodes.py)
-    "data/vocab/road_words.json": "planes",                # bake/road_surfaces.py (the cover stage): a way's words to its road surface
+    "data/vocab/road_words.json": "planes",                # bake/surface/road_surfaces.py (the cover stage): a way's words to its road surface
     "data/props/mouth_frames.json": "planes",              # bake/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
     "data/props/wall_kits.json": "fine_field",
     "data/cave_shell_waves.json": "planes",                # FEAT.212: the caves the shell draws (bake/cave_shell/step.py in_bake(), after the planes)

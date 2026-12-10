@@ -11,14 +11,14 @@ import numpy as np
 
 from bake.shared import ctx
 from bake.shared.noise import smoothstep
-from bake.surface_blades import unblade
+from bake.surface.surface_blades import unblade
 from bake.shared.surface_recipe import BLADE_DROP
 from bake.shared.surface_math import blur, circle_extreme, nearest_value
 from bake.shared.surface_recipe import COVER_OVER_COR, COVER_RISE, COVER_RISE_COR, SADDLE_BLUR, SADDLE_REACH, SADDLE_T, SADDLE_W
 from bake.shared.surface_pieces import unwrap
 from bake.shared.surface_resume import value_bytes
-from bake.surface_solve import quick_solve, release_solve
-from bake.surface_window import raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits, tension_window, window_B
+from bake.surface.surface_solve import quick_solve, release_solve
+from bake.surface.surface_window import raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits, tension_window, window_B
 
 
 # =============================================================================================================================
@@ -40,7 +40,7 @@ def tile_digest(C, win, idx, B, mode, wet=None, T=None):
         h.update(b"%d\0" % len(chunk))
         h.update(chunk)
 
-    put(repr((VERSION, manifest.code_key("bake.surface_tile", stop=manifest.NO_BYTES), win, mode, C.detail, getattr(C, "box", None), getattr(C, "rows", None),
+    put(repr((VERSION, manifest.code_key("bake.surface.surface_tile", stop=manifest.NO_BYTES), win, mode, C.detail, getattr(C, "box", None), getattr(C, "rows", None),
               getattr(C, "columns", None))).encode())
     for array in (B, wet, T):
         put(b"none" if array is None else array.dtype.str.encode() + repr(array.shape).encode() + np.ascontiguousarray(array).tobytes())

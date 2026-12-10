@@ -279,7 +279,7 @@ BREAKS = ("paved", "cobbles", "broken", "white_stone", "flagstones", "setts", "d
 
 
 def floor_condition(surface, condition, state):
-    """The condition a road keeps in a room of desolation `state` (bake/desolation.py): at least overgrown in an overgrown room; in a ruined or razed
+    """The condition a road keeps in a room of desolation `state` (bake/surface/desolation.py): at least overgrown in an overgrown room; in a ruined or razed
     one ruined on broken-able paving, else overgrown. Never kinder than `condition`."""
     if state == "overgrown":
         floor = "overgrown"

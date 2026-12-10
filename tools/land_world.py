@@ -50,7 +50,7 @@ class Room(NamedTuple):
     terrain: str | None = None     # the map's terrain word (FOREST, FIELD, ...)
     x: int | None = None           # MMapper grid cell (north is y + 1)
     y: int | None = None
-    desc: str = ''                 # the room's description (a bridge's words name the gorge under it: bake/canyon_gorge.py)
+    desc: str = ''                 # the room's description (a bridge's words name the gorge under it: bake/surface/canyon_gorge.py)
     land: dict | None = None       # the land reading's (lc-3) entry, None for a room it never read
     sky: str = ''                  # the sky over the room (bake/inputs/sky.py: open, roofed, underground); '' for a room a test builds by hand
 

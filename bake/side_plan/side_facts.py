@@ -459,7 +459,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
 # A closed side of a room of the hills or the mountains with NO room across, whose kind in package 17's table (the bake's own side_kinds.json)
 # is rock, gets a fact of its own, below every word (source "terrain"): the land beyond goes up as a rock mass. The side strips
 # (bake/planes_region.py side_strips_step()) build it on the free land only, wandering, with knolls and crags and a broken back, 8 to
-# 24 units in; a side another room shares never gets one here (its fin is the border relief's, bake/surface_borders.py).
+# 24 units in; a side another room shares never gets one here (its fin is the border relief's, bake/surface/surface_borders.py).
 SIDES_TABLE_NAME = "side_kinds.json"   # in the bake's folder (tools/side_kinds.py stage(), BAKE.12)
 # the table's kind -> (least height, spread, the face's angle, the fact's kind): mountains 6-10, a cliff 5-9 sheer, rock 4-7, a boulder
 # slope (15161 south, MAPEDIT.9) a slope of rock and stones 3.5-5 at 50 degrees; a hill room's mass TERRAIN_HILLS of that

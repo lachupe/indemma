@@ -183,7 +183,7 @@ def walked(info, a, b):
 
 
 def value_noise(px, py):
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     return sb.value_noise(px, py)
 
 
@@ -446,7 +446,7 @@ def across(rooms, index, rid, letter):
 def prepare_steps(pairs, rooms, klass, planes, box, skip_rooms=()):
     """A state per up/down pair of rooms that touch (tools/room_planes.UPDOWN_PAIRS): the upper room's sides to cut and its window,
     filled by the tiles (stash()). Returns (states, report)."""
-    from bake import surface_bake as sb
+    from bake.surface import surface_bake as sb
     index = sb.RectIndex(rooms)
     rep = collections.Counter()
     states = []

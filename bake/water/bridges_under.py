@@ -1,7 +1,7 @@
 """What lies under a bridge's deck (FIX.271; the user, 2026-10-25, at 15265 Bridge in the Pass: "if there is a bridge, it has to be over
 something. Description strongly suggests a canyon below", and at A Bridge over the Tributary 875: "the river actually does connect under
 the bridge"). The rule: a bridge spans water where rooms of water lie beside its deck (water_bake.water_links() runs the river on under it,
-BRIDGE_GAP off its sides), else a cut where its words name one (a gorge body under the deck, bake/canyon_gorge.py: a gorge, a crevice, a gully, a dip), the
+BRIDGE_GAP off its sides), else a cut where its words name one (a gorge body under the deck, bake/surface/canyon_gorge.py: a gorge, a crevice, a gully, a dip), the
 cut kept by the planes stage (planes_region: the gorge a soft area, the deck no dam over it).
 
 The check, on the final grid (bake/tools/verify.py): under the middle of every such deck there is water (water.bin) or land at least

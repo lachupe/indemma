@@ -35,7 +35,7 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `src/runtime/world/ground_field_window.gd`, `tile_ring.gd`, `far_levels_window.gd`, `far_levels_file.gd` | The rings of tiles: the ground field's 3 x 3 (`GroundFieldWindow`, one tile a frame), the far levels' 5 x 5 for the 2- and 8-unit levels and the coarsest whole (`FarLevelsWindow`), both on the generic `TileRing`; `FarLevelsFile` reads the shipped parts |
 | `bake/far_levels.py`, `bake/steps/far_tiles.gd`, `bake/far_levels_file.py`, `bake/shared/bc3.py` | The far step: the land producer drawn once for the three far levels, BC3 encoded, written as four parts (ADR 0312) |
 | `src/runtime/map/land_paint.gd` | `LandPaint`: the surface's paint (plates, paths, wear, wetness) for the land's shader |
-| `bake/road_surfaces.py`, `data/vocab/road_words.json` | Each road room's surface and condition (FEAT.248), into `cover.bin`'s region texel |
+| `bake/surface/road_surfaces.py`, `data/vocab/road_words.json` | Each road room's surface and condition (FEAT.248), into `cover.bin`'s region texel |
 | `bake/cover_field.py` | The ground field (PERF.62): what the ground is at every point a unit apart (kinds and weights, states, bloom, accents), worked out once from `cover.bin` into `ground_field.bin`; tiles of 16 x 16 cells kept as pieces in the store, a tile made again only where a cell it reads changed |
 | `src/runtime/world/shaders/road_surface.gdshaderinc` | `road_paint()`: a way drawn as its surface, meeting its land; the paint's routes and the rooms' road_line roads call it |
 | `src/runtime/world/shaders/world_surface.gdshaderinc` | The surface's heights for the distant map's tiles and the horizon |
@@ -145,7 +145,7 @@ heights through `world_surface.gdshaderinc`.
 
 ## Road surfaces
 
-A way is drawn as what it is made of (FEAT.248). The bake decides, in the cover stage (`bake/road_surfaces.py`, rules in its header),
+A way is drawn as what it is made of (FEAT.248). The bake decides, in the cover stage (`bake/surface/road_surfaces.py`, rules in its header),
 each road room's surface (`cover_codecs.ROAD_SURFACES`: dirt, grassy, paved, cobbles, broken, white_stone, stony, gravel, rutted, sand,
 mud) and condition (kept, worn, overgrown, ruined): the land reading's lc-3 `road.surface`, else the ways' words through
 `data/vocab/road_words.json` (`ground.path` rows and the lc-3 quote; unmapped words counted in `cover.json`, never guessed), a street's

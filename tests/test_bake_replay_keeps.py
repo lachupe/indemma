@@ -14,7 +14,7 @@ from unittest import mock
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
-from bake import constraints_cache, recipe
+from bake import recipe
 from bake.shared import paths, reads, surface_resume, tile_keep  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV  # noqa: E402
 
@@ -61,15 +61,6 @@ class Keeps(unittest.TestCase):
         self.assertEqual(surface_resume.load(os.path.join(tile_keep.resume_of(args(tile_pieces="world")), "stamp"), key, parts, said.append),
                          {"state": 1})
         self.assertEqual(said, [])
-
-    def test_the_constraints_keep_stage_ones_entry_beside_the_paints(self):
-        folder = os.path.join(paths.bake_keep(), "constraints")
-        keys = []
-        for sockets in ("stage 1", "the paint"):
-            parts = surface_resume.key_parts("constraints", {"sockets": sockets}, code=())
-            keys.append(surface_resume.key_of_parts(parts))
-            surface_resume.save(folder, keys[-1], {"sockets": sockets}, parts, keep=constraints_cache.KEEP)
-        self.assertEqual([surface_resume.load(folder, key) for key in keys], [{"sockets": "stage 1"}, {"sockets": "the paint"}])
 
 
 class KeyHoldsEveryInput(unittest.TestCase):

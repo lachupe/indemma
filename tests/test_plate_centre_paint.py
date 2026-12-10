@@ -1,4 +1,4 @@
-"""The points round a plate's centre are the plate's own in the paint as in the land (bake/surface_plates.py centre_points()): however thin
+"""The points round a plate's centre are the plate's own in the paint as in the land (bake/surface/surface_plates.py centre_points()): however thin
 a plate is, paint.bin's R reads whole there, at the point the release verify reads (bake/tools/verify.py, "the plates' centres painted as their
 floors"). A strip a quarter cell deep is two points deep, each a unit from its edge, where the rim's softness, its clip and the cell line's
 hold leave less than the whole; the rule holds it for any such strip, wherever its centre falls between the points."""
@@ -11,8 +11,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared.grid import FINE  # noqa: E402
-from bake.surface_paint import PLATE_NOISE, plate_share  # noqa: E402
-from bake.surface_plates import centre_points  # noqa: E402
+from bake.paint.surface_paint import PLATE_NOISE, plate_share  # noqa: E402
+from bake.surface.surface_plates import centre_points  # noqa: E402
 
 BOX = {"west": 0, "east": 40, "south": 0, "north": 40}
 

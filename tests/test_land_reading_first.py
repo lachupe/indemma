@@ -21,7 +21,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
-import land_compile  # noqa: E402
+from bake.surface import land_compile  # noqa: E402
 import land_hills  # noqa: E402
 import land_sides  # noqa: E402
 import land_trench  # noqa: E402

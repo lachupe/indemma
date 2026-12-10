@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from bake.shared import touched  # noqa: E402
 from bake.shared.grid import CELL_UNITS, FINE  # noqa: E402
 from bake.planes_keep import MARGIN_CELLS  # noqa: E402
-from bake.surface_blades import NOTCH_BACK, NOTCH_FLAT, NOTCH_SIDE  # noqa: E402
+from bake.surface.surface_blades import NOTCH_BACK, NOTCH_FLAT, NOTCH_SIDE  # noqa: E402
 from bake.shared.surface_recipe import LAND_BLOCK_CELLS, OVERLAP_CELLS, TILE_CELLS  # noqa: E402
 
 STAGES = ("land", "world")

@@ -11,7 +11,7 @@ import numpy as np
 from bake.inputs.rect_points import rect_cells
 from bake.shared.ctx import point_cell
 from bake.shared.grid import FINE
-from bake.surface_plates import rim_of
+from bake.surface.surface_plates import rim_of
 from bake.shared.surface_recipe import UNIT
 
 
@@ -138,7 +138,7 @@ def surface_documents(C, mode, pairs, stats, rivers_report):
 
 def corridor_rows(C):
     """corridors.bin's rows [a, b, width, grade, end a's floor, end b's floor, bend, steep, [x, y, z, ...]] as the surface solve made them (the
-    line's z is the solve's profile): bake/paint_stage.py sets the floors and the line's z from the final land."""
+    line's z is the solve's profile): bake/paint/paint_stage.py sets the floors and the line's z from the final land."""
     corridors = []
     for r in C.corridors:
         step = max(1, len(r["seg"]) // 8)
