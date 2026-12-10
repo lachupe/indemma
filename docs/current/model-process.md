@@ -29,7 +29,7 @@ No second list: a model wish anywhere else (a ticket, a handover, a chat) become
 the other place links to the row.
 Every other catalogue (room kinds, pieces, hand model rows, rules, pictures, creatures, the store, raw jobs) is listed in
 [assets and models, Catalogues](assets-and-models.md#catalogues). Check `keep/meshy` for a ready model before a new request.
-Project skills for these jobs (`.claude/skills/`): `picture-batches` (ChatGPT batches, picture checks), `create-models` (request to kept model), `fix-models` (the only allowed edits), `tripo-bodies` (Tripo Studio intake, pins), `rig-and-animate` (rigs, skeletons, clips, animlab), `manage-assets` (keep the catalogues true), `place-assets` (install, place, land); `import-meshy-kit` for kits.
+Project skills for these jobs (`.claude/skills/`): `picture-batches` (Codex picture batches, picture checks), `create-models` (request to kept model), `fix-models` (the only allowed edits), `tripo-bodies` (Tripo Studio intake, pins), `rig-and-animate` (rigs, skeletons, clips, animlab), `manage-assets` (keep the catalogues true), `place-assets` (install, place, land); `import-meshy-kit` for kits.
 
 ## Who does what
 
@@ -43,7 +43,7 @@ Project skills for these jobs (`.claude/skills/`): `picture-batches` (ChatGPT ba
   reason (reject or redo), never silently unused.
 - **Coordinator**: lands, keeps every row's owner alive and decides importance. **Before a session is archived, its
   rows and tickets move to a named session** (or to "coordinator"); no installed model is left without an owner.
-- **User**: makes the pictures (ChatGPT batches), approves paid steps, judges the look before a placement lands.
+- **User**: approves paid steps, judges the look before a placement lands.
 
 ## The steps and statuses
 
@@ -120,7 +120,7 @@ The parts approach is not yet proven in the game: the Old Castle's gatehouse is 
 
 Every paid step is confirmed with the user before it is sent: a batch-level yes ("finish the pictures we rendered")
 covers that batch at the stated price, nothing more. Report credits spent and the balance with each batch. Pictures are
-made by the user in ChatGPT, not paid tools, unless the user says otherwise.
+rendered with the local Codex CLI (skill indemma-picture-batches step 5), not paid tools, unless the user says otherwise; the ChatGPT app is the fallback.
 
 ## Keeping the inventory honest
 

@@ -637,6 +637,12 @@
 		"mume:10012463": {
 			"local": {"at": [215.0, -5.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arassuil's Way (102569), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); one cell, no longer a long way over 215,-5..-1 (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [213.0, -1.0, 0.0]}
 		},
+		"mume:10014878": {
+			"ceiling_rise": 8.0,
+			"local": {"at": [330.0, -66.0, 0.0], "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10: \"make some rooms much bigger\"). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [330.0, -66.0, 0.0]},
+			"materials": {"evidence": "119746 \"far above it in the domed roof of the hall there is a louver\": the temple's highest dome (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"},
+			"size": {"cells": [1.5, 1.0], "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
+		},
 		"mume:10020295": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
@@ -1312,6 +1318,12 @@
 			"elevation": 0.0,
 			"local": {"at": [243.1, -109.0, 0.0], "evidence": "FIX.117 (a): the Prancing Pony's door room (117079), in the inn's own frame from the east column to the middle, a cell wide, so that it stands under the porch and round door of the inn's model (Prancing_Pony_Inn.glb, its door 1.1 east of the model's middle) and the body walks north from the Sign of the Prancing Pony Inn (117078) into the porch; the model stays where it was, clear of the Towering Stable (117613). Undo: drop this line (tools/place_by_hand/prancing_pony.json) from data/overlays/spaces.json (TODO FIX.117 (a), the user, 2026-10-15: \"I would like to keep the model and re-lay the rooms if needed and makes sense\"; the night run's places2 worker) (tools/place_by_hand.py, prancing-pony)", "origin": "hand", "space": "space:the-prancing-pony", "was": [244.0, -109.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "FIX.117 (a); the size its position's evidence gives (tools/place_by_hand.py, prancing-pony)", "in": "local", "origin": "hand"}
+		},
+		"mume:11107817": {
+			"ceiling_rise": 1.0,
+			"local": {"at": [330.0, -68.0, 0.0], "evidence": "Dark Hallway's choked south end, as wide as the hallway (the user, 2026-12-10). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [330.0, -68.0, 0.0]},
+			"materials": {"evidence": "5622 \"a wall and a part of the ceiling had once collapsed here\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "broken", "how": {"roof": "stated"}, "roof": "stone"},
+			"size": {"cells": [0.5, 1.0], "evidence": "Dark Hallway's choked south end, as wide as the hallway (the user, 2026-12-10). Undo; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
 		},
 		"mume:11110875": {
 			"elevation": 9.2,
@@ -3252,6 +3264,12 @@
 			"local": {"at": [127.0, -198.125, -9.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-LAVA (worker \"ledger\", 2026-10-09, from the lava fixes C069 to C074 and C078, for the three pools no fix names; not the reader's own move, undo with --skip-derived=D-LAVA): the fix says \"Lower Pool of Lava ... to -118, a storey under the Great Hall's platform (C069 to C074, C078, of the five pools they name)\"; laid as: in its cell, a storey under the platforms' level [from (127, -198.125) at -41.4 to (127, -198.125) at -46.0, units over the main floor; Pandora's line: pandora:mume2015:20618]", "origin": "reading", "space": "space:moria", "was": [127.0, -198.125, -9.0]},
 			"note": "from the ways reading (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:14284122": {
+			"ceiling_rise": 1.0,
+			"local": {"at": [330.0, -67.0, 0.0], "evidence": "Dark Hallway, a hallway that \"stretches north-south ending with a low arch\": half a cell wide (the user, 2026-12-10). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [330.0, -67.0, 0.0]},
+			"materials": {"evidence": "5621 a hallway with a low arch at its end: a plain stone vault (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"},
+			"size": {"cells": [0.5, 1.0], "evidence": "Dark Hallway, a hallway that \"stretches north-south ending with a low arch\"; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
+		},
 		"mume:14295948": {
 			"elevation": -1.0,
 			"local": {"at": [117.0, -207.0, -8.0], "evidence": "from ways reading R059 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R059 (flat today): \"A strange-looking tunnel descends to the west.\" (stated: down gentle, mume:14295948 west mume:590984) [from (117, -207) at -36.8 to (117, -207) at -37.8, units over the main floor; Pandora's line: pandora:mume2015:4338]", "origin": "reading", "space": "space:moria", "was": [117.0, -207.0, -8.0]}
@@ -4021,6 +4039,12 @@
 		"mume:15435274": {
 			"local": {"at": [296.0, -198.0, -1.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [296.0, -197.0, -1.0]}
 		},
+		"mume:1543841": {
+			"ceiling_rise": 1.2,
+			"local": {"at": [329.125, -67.0, 0.0], "evidence": "Domed Chamber, \"greater in width than in height\": a quarter cell wider, into the hallway's side (the user, 2026-12-10). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [329.0, -67.0, 0.0]},
+			"materials": {"evidence": "103161 \"greater in width than in height and is covered with a low ornamented dome\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"},
+			"size": {"cells": [1.25, 1.0], "evidence": "Domed Chamber, \"greater in width than in height\"; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
+		},
 		"mume:15442027": {
 			"local": {"at": [386.0, -127.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [385.0, -127.0, -1.0]}
 		},
@@ -4477,6 +4501,10 @@
 			"elevation": 4.6,
 			"local": {"at": [125.0, -220.0, -8.0], "evidence": "from ways reading U043 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U043 (mume:10151646 up mume:13991451), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Lower the Stairwell (10151646) with Dining Hall west of it from Pandora z -107 to about -112, and the Stairwell under it (10345447) from -109 to about -114, keeping their cells, so that the drop below the hall (7 half-storeys) matches the climb above it to Mustering Stairs; the hall's other ways stay as they are. [from (125, -220) at -20.7 to (125, -220) at -32.2, units over the main floor; Pandora's line: pandora:mume2015:19505; moved (+0, -3) cells with the 9 rooms behind it to stand across the west side of Stairwell, where its exit leads]", "origin": "reading", "space": "space:moria", "was": [125.0, -220.0, -5.0]},
 			"note": "from ways reading U043 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:16208868": {
+			"ceiling_rise": 0.5,
+			"materials": {"evidence": "5620 \"The floor is covered with square panels, each of them engraved with the same ornament of a square with chipped corners cut into four parts\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "tiles", "how": {"roof": "stated"}, "roof": "stone"}
 		},
 		"mume:1621070": {
 			"local": {"at": [400.0, -29.0, -2.0], "evidence": "MAPEDIT.72 E: the fields' block (Vineyards 8020, the Fields 8021, 8034 and 8033, Path by the River Bruinen 8029, the Rocky Ledge 8028, the gorge path 8027 and the Outcrop 8026; the miniatures on 8020 and 8033 follow their anchors) three cells west into columns 399-401, which the legend homes and 8045's stretch held; four would put the Entrance Hall 99001's miniature west of 8020 into Guards' Office 114395 (the user, 2026-10-18: \"Ok, get rid of all of them, hide them and then try to shrink the geometry of the city in all 3 dimensions.\") (tools/place_by_hand.py, rivendell-compact)", "origin": "hand", "space": "space:rivendell-2", "was": [403.0, -29.0, -2.0]}
@@ -4951,6 +4979,10 @@
 		"mume:1927600": {
 			"local": {"at": [225.5, -55.0, -1.0], "evidence": "MAPEDIT.633 (the user, 2026-11-13: \"move this room one east and link it with the D room via sort of diagonal up/down\"): Cool Cellar 117966 a storey under the farm house, its middle at (225.5,-55), half under the Main Room 117965 (its west half), so the farm house's narrow staircase down (\"a narrow wooden staircase in the corner leads down to the cellar\") is a diagonal way down, and the cellar door from the Overflowing Field of Grain 117961 south of it goes down into it. Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)", "origin": "hand", "space": "space:intersection-between-fields", "was": [225.0, -55.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.633 (the user, 2026-11-13; the size its position's evidence gives (tools/place_by_hand.py, hand-20261114-fornost-road)", "in": "local", "origin": "hand"}
+		},
+		"mume:1934200": {
+			"ceiling_rise": 6.0,
+			"materials": {"evidence": "5617 \"The high ceiling of the small dark study is lost in the gloom\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"}
 		},
 		"mume:1938621": {
 			"elevation": 2.0,
@@ -5524,6 +5556,10 @@
 		"mume:3017801": {
 			"local": {"at": [49.5, -94.5, 0.0], "evidence": "FIX.227: the village's west street two cells wide in the miniature's frame, out to its west edge, so that its way west meets Sandy Beach (110563) across the cell's west side; it still has Broad Pier (110637) north of it and the Fish Shop (110638) south; MAPEDIT.568: two cells deep too, up to the frame's north edge where the piers stood, so that its way north meets Broad Pier (110637) across the cell's north side (the user, 2026-10-04) (tools/place_by_hand.py, lhun-village-bridge)", "origin": "hand", "space": "space:cobblestone-street", "was": [50.0, -95.0, 0.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "FIX.227; the size its position's evidence gives (tools/place_by_hand.py, lhun-village-bridge)", "in": "local", "origin": "hand"}
+		},
+		"mume:3018430": {
+			"ceiling_rise": 1.0,
+			"materials": {"evidence": "5616 the hidden passage, carved walls under a stone vault (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"}
 		},
 		"mume:302509": {
 			"house_in_place": {"icon": "house", "with": "mume:14056024"}
@@ -9254,6 +9290,12 @@
 			"elevation": 2.3,
 			"local": {"at": [106.0, -210.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (109.5, -196.5) at -9.2 to (106, -210) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:21013]", "origin": "reading", "space": "space:moria", "was": [109.5, -196.5, -2.0]},
 			"note": "from ways reading C037 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:9229105": {
+			"ceiling_rise": 6.0,
+			"local": {"at": [329.875, -69.25, 0.0], "evidence": "The Entrance Hall of the Temple behind the collapse (the user, 2026-12-10: \"the hut has no way past rubble to the north and in the tower there is a room E E S from the entrance, where there is the other side of this collapse\"): south of Dark Hallway 5622, a quarter cell of rubble between them (5622: \"a draught of cold air coming from the south where the hallway is choked by debris\"; 5704: \"The large domed hall ... The back part of the hall is completely choked by the debris\"), a large hall, 1.25 cells wide. Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [325.0, -74.0, 0.0]},
+			"materials": {"evidence": "5704 \"The large domed hall ... the heavy granite columns that supported the roof have been broken to pieces which lie on the ground in piles of rubble\": a high stone dome over a broken floor (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "broken", "how": {"roof": "stated"}, "roof": "stone"},
+			"size": {"cells": [1.25, 1.0], "evidence": "The Entrance Hall of the Temple behind the collapse (the user, 2026-12-10; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
 		},
 		"mume:9230120": {
 			"elevation": 1.0,
