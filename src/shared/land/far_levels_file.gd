@@ -14,12 +14,16 @@ class Level:
 	var texel: float
 	var tile: int
 	var passes: int
+	var apron: int
 
 	func span() -> float:
 		return texel * float(tile)
 
+	func side() -> int:
+		return tile + 2 * apron
+
 	func pass_bytes() -> int:
-		return tile * tile * BLOCK_BYTES / (BLOCK * BLOCK)
+		return side() * side() * BLOCK_BYTES / (BLOCK * BLOCK)
 
 var _levels: Array[Level] = []
 var _parts: Array[FileAccess] = []
@@ -52,7 +56,8 @@ func _read_levels(rows: Array) -> String:
 		level.texel = float((row as Dictionary).get("texel", 0.0))
 		level.tile = int((row as Dictionary).get("tile", 0))
 		level.passes = int((row as Dictionary).get("passes", 0))
-		if level.texel <= 0.0 or level.tile <= 0 or level.tile % BLOCK != 0 or level.passes <= 0:
+		level.apron = int((row as Dictionary).get("apron", -1))
+		if level.texel <= 0.0 or level.tile <= 0 or level.apron < 0 or level.side() % BLOCK != 0 or level.passes <= 0:
 			return "a level %s" % row
 		_levels.append(level)
 	return ""
@@ -109,5 +114,5 @@ func tile(level: int, at: Vector2i) -> Array[Image]:
 		push_warning("FarLevelsFile: tile %s of level %d does not inflate to %d bytes" % [at, level, size * shape.passes])
 		return images
 	for index: int in range(shape.passes):
-		images.append(Image.create_from_data(shape.tile, shape.tile, false, PIXELS, raw.slice(index * size, (index + 1) * size)))
+		images.append(Image.create_from_data(shape.side(), shape.side(), false, PIXELS, raw.slice(index * size, (index + 1) * size)))
 	return images
