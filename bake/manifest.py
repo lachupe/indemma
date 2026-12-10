@@ -162,12 +162,14 @@ CODE = {
     "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
     "edges": ("bake.transform_edges",),
     "ground_owners": ("bake.ground_owners",),
+    "land_inputs": ("bake.land_inputs",),
     "layout": ("bake.transform_layout",),
 }
 NO_BYTES = ("bake.manifest",)
 CODE_STOP = {"world": ("planes_faces_stage", "bake.needs") + NO_BYTES, "facts": ("bake.needs",) + NO_BYTES,
              "planes": ("bake.needs",) + NO_BYTES, "people": ("bake.needs",) + NO_BYTES, "edges": ("bake.needs",) + NO_BYTES,
-             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs",) + NO_BYTES}
+             "rooms": ("bake.needs",) + NO_BYTES, "ground_owners": ("bake.needs",) + NO_BYTES,
+             "land_inputs": ("bake.needs",) + NO_BYTES, "layout": ("bake.needs",) + NO_BYTES}
 GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/transform_layout_rooms.py"),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
@@ -228,6 +230,7 @@ STEP_CODE = {
     "cover_field": StepCode(("bake.cover_field",)),
     "far_levels": StepCode(("bake.far_levels",), STOP + ("bake.far_packed",), godot=(FAR_HARNESS,) + shader_reach(FAR_PRODUCER)),
     "far_packed": StepCode(("bake.far_packed",)),
+    "land_inputs": StepCode(CODE["land_inputs"], CODE_STOP["land_inputs"], data=("data/overlays/regions.json", "data/overlays/rock_hand.json", "data/overlays/land_hand.json")),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
     "surface": StepCode(CODE["world"], CODE_STOP["world"]),
     "mountain": StepCode(("bake.mountain",)),
@@ -351,6 +354,7 @@ OUTPUTS = {
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
     "ground_field.bin": ("world", True),
     "far_levels.0.bin": ("world", True),
+    "land_inputs.bin": ("world", True),
     "far_levels.1.bin": ("world", True),
     "far_levels.2.bin": ("world", True),
     "far_levels.3.bin": ("world", True),

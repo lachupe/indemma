@@ -156,6 +156,7 @@ log_tag=8s step 8 "the ground ways seated on the final land (one Godot run)" "${
 log_tag=8r step 8 "the seated ground ways put into the world's records" python3 -m bake.way_records seat-ground "--world=$release" "--seated=$inputs/.ways_seated.json.gz"
 step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.transform_layout step "--map=$map" "--world=$(realpath -m "$release")"
 log_tag=8o step 8 "who draws the ground at every point" python3 -m bake.ground_owners "--world=$release"
+log_tag=8i step 8 "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs "$release" "--map=$map"
 log_tag=8x step 8 "the game's layout binary from the store" python3 -m bake.transform_layout export "--world=$release"
 step 9 "manifest again" "${command[@]}" --manifest-only
 if (( verify )); then
