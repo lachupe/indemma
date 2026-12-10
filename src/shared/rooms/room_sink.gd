@@ -45,38 +45,6 @@ func to_dump() -> Dictionary:
 func dump_line() -> String:
 	return JSON.stringify(to_dump(), "", true, true)
 
-static func from_dump(dump: Dictionary) -> RoomSink:
-	var sink := RoomSink.new(str(dump.get("id", "")))
-	sink.frame = str(dump.get("frame", ""))
-	sink.storey = int(dump.get("storey", 0))
-	var at: Array = dump.get("cell", [0, 0])
-	sink.cell = Vector2i(int(at[0]), int(at[1]))
-	for row: Dictionary in dump.get("batches", []):
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		for k: int in range(ARRAYS.size()):
-			if row.has(ARRAYS[k]):
-				arrays[SLOTS[k]] = _unpacked(SLOTS[k], Marshalls.base64_to_raw(str(row[ARRAYS[k]])))
-		sink.add(StringName(str(row["part"])), str(row["key"]), arrays, JSON.to_native(row["record"]))
-	return sink
-
-static func _unpacked(slot: int, raw: PackedByteArray) -> Variant:
-	var floats: PackedFloat32Array = raw.to_float32_array()
-	match slot:
-		Mesh.ARRAY_INDEX:
-			return raw.to_int32_array()
-		Mesh.ARRAY_TEX_UV2:
-			var flat := PackedVector2Array()
-			flat.resize(floats.size() / 2)
-			for k: int in range(flat.size()):
-				flat[k] = Vector2(floats[k * 2], floats[k * 2 + 1])
-			return flat
-	var points := PackedVector3Array()
-	points.resize(floats.size() / 3)
-	for k: int in range(points.size()):
-		points[k] = Vector3(floats[k * 3], floats[k * 3 + 1], floats[k * 3 + 2])
-	return points
-
 static func from_tile(geometry: Dictionary, index: int, store: TileStore, room: String) -> RoomSink:
 	var sink := RoomSink.new(room)
 	var record: Dictionary = (geometry.get("records", {}) as Dictionary).get(index, {})

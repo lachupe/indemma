@@ -476,7 +476,9 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		sink.cell = Vector2i(coordinate.x, coordinate.y)
 		RoomGround.produce(sink, key, input)
 	room.room_sink = sink
+	FrameBudget.begin(&"room.attach", room.id)
 	RoomAttach.ground(room, sink, plans)
+	FrameBudget.end(&"room.attach")
 
 const NATURAL_LAND: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD"]
 static func land_cells(catalogue: MapCatalogue, id: String) -> int:

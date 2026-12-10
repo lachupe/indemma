@@ -173,16 +173,23 @@ stage again (264 s). Then the steps only stage 2 runs:
   `TIL1`, u32 length of a JSON header, the header (`tile` units, `materials` keys, per frame and storey the tile cells as
   [offset, packed, raw]; the cave shell adds its rooms, doors, halls, formations, secrets and fields), then the blocks,
   each zstd 19 on its own. A tile is a run of sections, each u8 tag and u32 length: **G** geometry (u32 record count, per
-  record u16 room, u32 length, JSON: a room's ground parameters; then batches: u16 room (0xFFFF the whole tile), u16
-  material index, u8 layer bytes, u8 flags (1: uvs), u32 points, u32 indices, 3 x i32 base in 1/64 unit, [2 x i32 uv base],
+  record u16 room, u32 length, JSON: the room's batches' records in order, each its part and the material's per-room
+  parameters, place and visibility; then batches: u16 room (0xFFFF the whole tile), u16 material index, u8 layer bytes,
+  u8 flags (1: uvs, 2: uv2), u32 points, u32 indices, 3 x i32 base in 1/64 unit, [2 x i32 uv base], [2 x i32 uv2 base],
   then delta-coded byte planes: x, y, z (u16), octahedral normal (2 bytes), tone (3 bytes, 128 a 1.0), the layer bytes,
-  [u, v (u16, 1/4096)], indices (u16)); **I** instance rows (u32 rows, 3 x i32 base; planes of room, model key index,
+  [u, v (u16, 1/4096)], [u2, v2 (u16, 1/1024)], indices (u16)); **I** instance rows (u32 rows, 3 x i32 base; planes of room, model key index,
   position u16 x3, turn 4 bytes (yaw u16, or a quaternion 4 x i8 with flag 1), scale u16 x3 (log2 x 4096 + 32768),
   colour 3 bytes, flags (1 tilted, 2 behaves, 4 pick target, 8 shadow)); **P** placement rows (u32 groups of u16 room,
   kind, own, extra; u32 rows, 3 x i32 base; planes of position u16 x3, yaw u8, scale u8 (log2 x 32 + 128), colour 3 bytes,
   class u8, rank u16, start u8 (255 a 1.0)). The cave shell's tiles hold G only; its formations and fields stay blocks of
   their own in the same file. A worker reads and unpacks a tile (`CaveShellDraw.batches_of()`); its meshes are made on
   the main thread (`meshes_of()`): the headless dummy renderer is not safe for meshes made on workers (PERF.36 slice 1).
+- **The room tiles** (`room_tiles.bin`, PERF.36 slice 3; facts row `room.static_geometry`): the room producer's output
+  (`RoomSink.dump_line()`, a JSON line a room: its batches' part, material key, record and arrays) packed by
+  `bake/tiles/rooms.py` into tiles of 8 x 8 cells of one frame and storey; the header adds `rooms` {id: [frame, storey,
+  tile, index in the tile]}. `RoomTiles.sink_of()` gives a room's sink from it, and the game draws it as it draws the
+  producer's own (`RoomAttach`). Written by the bake step of PERF.36 session 5; until then no file, every room from the
+  producer.
 - **Why two stages:** the ledges are planned on the finished land of stage 1, and their notches change that land.
 
 ## Found land

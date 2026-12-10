@@ -16,12 +16,15 @@ static func sink_of(catalogue: Object, id: String) -> RoomSink:
 	var row: Array = store.rooms.get(id, [])
 	if row.size() < 4:
 		return null
-	var storeys: Dictionary = (store.frames.get(str(row[0]), {}) as Dictionary).get("storeys", {})
-	var cells: Array = (storeys.get(str(row[1]), {}) as Dictionary).get(str(row[2]), [])
+	var frame: String = str(row[0])
+	var storey: String = str(int(row[1]))
+	var tile: String = str(row[2])
+	var storeys: Dictionary = (store.frames.get(frame, {}) as Dictionary).get("storeys", {})
+	var cells: Array = (storeys.get(storey, {}) as Dictionary).get(tile, [])
 	if cells.is_empty():
 		store.fault("a room whose tile the header does not hold")
 		return null
-	return RoomSink.from_tile(geometry_of(store, "%s|%s|%s" % [row[0], row[1], row[2]], cells), int(row[3]), store, id)
+	return RoomSink.from_tile(geometry_of(store, "%s|%s|%s" % [frame, storey, tile], cells), int(row[3]), store, id)
 
 static func geometry_of(store: TileStore, key: String, cells: Array) -> Dictionary:
 	var held: String = store.path + "|" + key
