@@ -29,7 +29,7 @@ Failing lines, word for word:
 - FAILED CHECK: Room 117697 has its ceiling 5 frames on
 - FAILED CHECK: Room 117641 has its ceiling 5 frames on
 
-Proven: main 98ba11b581, log <storage>/tmp/indemma-tests-1931037, throwaway worktree, test alone. First seen: 2026-12-10.
+Proven: main 98ba11b581, test log indemma-tests-1931037 in the storage scratch folder, throwaway worktree, test alone. First seen: 2026-12-10.
 Cause so far: MapRoomView.set_ceiling() hides a ceiling for over_head, model_walled, open_over, CaveRoomField.takes_ceiling or WindowRoofs.show_ceilings(); the test exempts only open sky. Which one hides these two is not found (code reading only).
 
 ## Handoff / resume

@@ -28,7 +28,7 @@ Fact and owner: the owner named above finds the fact with `tools/facts.py who` w
 Failing lines, word for word:
 - ERROR: over the shipped layers and the fixture: [... "res://data/overlays/layout_hand.json", "res://data/overlays/readings_places_over.json", "res://data/world_overlay.json"]
 
-Proven: main 98ba11b581, log <storage>/tmp/indemma-tests-1931037, throwaway worktree, test alone. First seen: 2026-12-10.
+Proven: main 98ba11b581, test log indemma-tests-1931037 in the storage scratch folder, throwaway worktree, test alone. First seen: 2026-12-10.
 Cause so far: The test reads a user-written file (world_overlay.json) instead of its own fixture: a test that depends on the machine's live overlay.
 
 ## Handoff / resume

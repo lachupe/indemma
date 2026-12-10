@@ -28,7 +28,7 @@ Fact and owner: the owner named above finds the fact with `tools/facts.py who` w
 Failing lines, word for word:
 - ERROR: At 117063, zoom 400 pitch 0.80, (384.0, 746.6667) on space:high-in-a-tree picks one of its rooms or of a space nested in it, not 118054
 
-Proven: main 98ba11b581, log <storage>/tmp/indemma-tests-1931037, throwaway worktree, test alone. First seen: 2026-12-10.
+Proven: main 98ba11b581, test log indemma-tests-1931037 in the storage scratch folder, throwaway worktree, test alone. First seen: 2026-12-10.
 Cause so far: RoomMenu.room_at_screen() picks through ground_hit() (walker.drawn_field()) then RectIndex.pick() on the layout; neither reads lids or space models.
 
 ## Handoff / resume
