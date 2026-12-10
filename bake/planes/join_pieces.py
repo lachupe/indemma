@@ -36,8 +36,7 @@ class Patches:
             return
         from bake.shared.dirty import Dirty
         self.d = Dirty(self.kind, [self.base] if self.base else [], store=store)
-        row = self.d.store.db.execute("SELECT code FROM step WHERE name=?", (self.base,)).fetchone() if self.base else None
-        self.base_ok = row is not None and row[0] == self.d.code
+        self.base_ok = bool(self.base) and self.d.code_current(self.base)
 
     def _stored(self, kind, key, dig):
         data = self.d.get_bytes(kind, key)

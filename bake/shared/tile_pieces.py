@@ -11,7 +11,7 @@ pieces the tile reads, each by its hash (digest_of(): exact bytes, never a toler
                                      the one the step read last time is changed, and the tiles its core (grown by the step's margin) meets
                                      are dirty (bake/shared/touched.py planes_tiles(), the same mapping the old keep used, now by piece hash);
   ledges   {key: course}            a ledge course added or removed is changed (its course's rectangle, grown by the margin);
-  ctx      {name: digest}           the inputs every tile reads whole (the code key, the rivers, the box...): one differs -> every tile;
+  ctx      {name: digest}           the inputs every tile reads whole (the rivers, the box...): one differs -> every tile;
   tile_in  {tile: {part: digest}}   the windows of the arrays a tile reads (its own land, water, the surface's grids): a differing part
                                      makes that tile dirty, and the live parts (the land as the tiles before it left it) are checked again
                                      where the tile is solved (replay_ok()).
@@ -19,8 +19,8 @@ pieces the tile reads, each by its hash (digest_of(): exact bytes, never a toler
 The step's own kinds in the piece store (one owner each, bake/shared/store.py's guard): `<step>.room`, `<step>.ledge`, `<step>.ctx`,
 `<step>.tile_in`, `<step>.tile` (the tile's outcome bytes) and `<step>.order` (whatever the tiles' order decides, one piece: never an
 ordinal inside a tile's piece). A tile not dirty whose outcome piece exists is replayed from it; every other tile is solved. Cold (an
-empty store or a changed code key, bake/shared/dirty.py ALL): every tile is solved. `base`: another step's kinds read as "last time" where
-this step has none of its own with the same code key (release stage 2 against stage 1: its tiles away from the ledges' notches).
+empty store or a changed recorded code set, bake/shared/dirty.py ALL): every tile is solved. `base`: another step's kinds read as "last time" where
+this step has none of its own with unchanged code (release stage 2 against stage 1: its tiles away from the ledges' notches).
 """
 from __future__ import annotations
 
@@ -124,10 +124,8 @@ class TileRecords:
         self.source = None                  # the step whose kinds are "last time" (this one, the base, or None: cold)
         if not self.d.all:
             self.source = step
-        elif base:
-            row = db.execute("SELECT code FROM step WHERE name=?", (base,)).fetchone()
-            if row is not None and row[0] == self.d.code:
-                self.source = base
+        elif base and self.d.code_current(base):
+            self.source = base
         self.prev = {"room": {}, "ledge": {}, "ctx": {}, "tile_in": {}}
         if self.source:
             for name in self.prev:
@@ -153,7 +151,7 @@ class TileRecords:
         if self.source is None:
             self.dirty = set(self.tiles)
             for t in self.tiles:
-                why[t].append("cold" if not self.base else "cold (no %s or %s of this code)" % (self.step, self.base))
+                why[t].append("cold (%s)" % self.d.code.why)
             self.why = why
             return self.dirty
         p = self.prev
@@ -264,7 +262,7 @@ def summary(rec, solved, replayed):
     import collections
     reasons = collections.Counter(w.split(" ")[0] for t in rec.dirty for w in rec.why.get(t, [])[:1])
     moved = getattr(rec, "moved", {"ctx": [], "rooms": [], "ledges": []})
-    return ("%d of %d tiles dirty (%s), %d replayed from %s; changed pieces: %d rooms, %d ledges, ctx %s"
+    return (rec.d.line(len(replayed), len(solved)) + "; %d of %d tiles dirty (%s), %d replayed from %s; changed pieces: %d rooms, %d ledges, ctx %s"
             % (len(solved), len(rec.tiles), ", ".join("%s %d" % kv for kv in sorted(reasons.items())) or "none", len(replayed),
                rec.source or "-", len(moved["rooms"]), len(moved["ledges"]), ",".join(moved["ctx"]) or "same")
             + ("; room fields moved: %s" % ", ".join("%s %d" % kv for kv in getattr(rec, "moved_fields", {}).most_common(8))

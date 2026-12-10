@@ -12,8 +12,8 @@ show what changes." / "may 2 transformers mutate the same rooms in different way
     d.remove("tile", "0/9/9")
     d.done()                                                           # puts, removals and the cursor in ONE transaction
 
-keys(kind) is ALL when the store is new for this step or its code key changed (every piece of every input kind is dirty), else the
-sorted keys of the kind whose seq is past the step's cursor, removals included (get_bytes(kind, key) is None for a removed one).
+keys(kind) is ALL when the store is new for this step or the code its last run recorded changed (bake/shared/code_ran.py: the files the
+step ran, not its import graph; every piece names the step's one code set, so every piece is dirty), else the sorted keys of the kind whose seq is past the step's cursor, removals included (get_bytes(kind, key) is None for a removed one).
 `ALL` is a sentinel, not a list: write `d.keys_or_all(kind)` to get the list of every live key when it is ALL. The cursor is the store's
 seq when the Dirty was made (what the step read), not the seq of done(): a change another step commits during the compute stays dirty
 for the next run. A put or removal of a kind another step owns raises WrongOwner at once (the guard of bake/shared/store.py); two writes of one
@@ -22,6 +22,9 @@ Inputs are only read: a step lists the kinds it reads in `input_kinds` and write
 """
 from __future__ import annotations
 
+import weakref
+
+from bake.shared import code_ran
 from bake.shared import store as store_mod
 from bake.shared.store import Store, Tx, WrongOwner, canon, digest, store_path
 
@@ -43,7 +46,7 @@ ALL = _All()
 class Dirty:
     def __init__(self, step, input_kinds, store=None):
         from bake.shared import manifest
-        self.step, self.input_kinds, self.code = step, list(input_kinds), manifest.step_code(step)
+        self.step, self.input_kinds = step, list(input_kinds)
         self._own = store is None
         self.store = store if store is not None else Store(store_path())
         db = self.store.db
@@ -52,8 +55,12 @@ class Dirty:
         self.cursor = row[1] if row else -1
         seq = db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
         self.read_seq = int(seq[0]) if seq else 0
-        self.all = (not self.known) or row[0] != self.code
-        self._read = Tx(db, 0)      # reads only
+        self._read = Tx(db, 0)
+        self.code = code_ran.Kept(self._read, step, row[0] if row else None, manifest.static_code(step))
+        self.all = not self.code.current
+        self.run = code_ran.step(step)
+        self.run.__enter__()
+        self._ended = weakref.finalize(self, self.run.__exit__, None, None, None)
         self._changed = None
         self.puts, self.removals = {}, {}
 
@@ -67,7 +74,7 @@ class Dirty:
 
     @property
     def skip(self):
-        """True when the step need not run: code key equal and none of its input kinds changed since its cursor."""
+        """True when the step need not run: its recorded code unchanged and none of its input kinds changed since its cursor."""
         return not self.all and not any(self._moved().values())
 
     def keys(self, kind):
@@ -88,6 +95,11 @@ class Dirty:
 
     def all_bytes(self, kind):
         return self._read.all_bytes(kind)
+
+    def kept_bytes(self, kind):
+        """{key: bytes} of a kind's pieces as this step may read them back: none when the step's code changed or the store is new (every piece
+        names the step's one code set)."""
+        return {} if self.all else self._read.all_bytes(kind)
 
     def _owned(self, kind, key):
         owner = self._read._owner(kind)
@@ -114,11 +126,24 @@ class Dirty:
                 tx.put_bytes(kind, key, data, self.step)
             for kind, key in sorted(self.removals):
                 tx.remove(kind, key, self.step)
-            tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (self.step, self.code, self.read_seq))
+            self._end()
+            tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (self.step, self.code.settle(tx, self.run), self.read_seq))
             counts = dict(tx.puts)
         self.puts, self.removals = {}, {}
         return counts
 
+    def _end(self):
+        self._ended()
+
+    def line(self, read_back, redone):
+        return self.code.line(read_back, redone)
+
+    def code_current(self, step):
+        """Whether step `step` last ran with the code this step has now: its recorded set unchanged and its static key this step's."""
+        row = self.store.db.execute("SELECT code FROM step WHERE name=?", (step,)).fetchone()
+        return row is not None and code_ran.Kept(self._read, step, row[0], self.code.static).current
+
     def close(self):
+        self._end()
         if self._own:
             self.store.close()

@@ -167,7 +167,7 @@ class TransformEdges(unittest.TestCase):
     def test_a_new_code_key_runs_the_whole_map(self):
         folder, path = self.copied("code")
         watched = Watched()
-        with mock.patch.object(per_room, "run", watched), mock.patch.object(manifest, "step_code", lambda name, *a, **k: "another"):
+        with mock.patch.object(per_room, "run", watched), mock.patch.object(manifest, "static_code", lambda name, *a, **k: "another"):
             run(path, self.given, os.path.join(folder, "out.json.gz"))
         (whole, made), = watched.runs
         self.assertTrue(whole)

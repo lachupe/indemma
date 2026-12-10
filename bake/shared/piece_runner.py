@@ -12,6 +12,8 @@ from concurrent.futures import ProcessPoolExecutor
 import os
 import time
 
+from bake.shared import code_ran
+
 STEP_MB = {
     "side_first": 400,
     "side_laid": 400,
@@ -82,7 +84,9 @@ def _enter_worker(job):
 
 def _run_chunk(index):
     fn, chunks = _JOB
-    return [fn(k) for k in chunks[index]], _private_mb()
+    out = [fn(k) for k in chunks[index]]
+    code_ran.settle()
+    return out, _private_mb()
 
 
 def _executor(workers, job):

@@ -6,7 +6,7 @@ step's compute of those calls only; its outputs put read-on-write, the woken cal
 and the cursor; then the export, read inside the same transaction. Prints one line: rooms in, calls woken, computed, outputs changed.
 
 A transformer T (a module) declares:
-    NAME, INPUTS (piece kinds it reads), OUTPUT (its piece kind)          its code key: manifest.step_code(NAME) (STEP_CODE's row)
+    NAME, INPUTS (piece kinds it reads), OUTPUT (its piece kind)          its code: the set its run recorded (bake/shared/code_ran.py), kept in its step row
     REACH                                PER_CALL (a run wakes the calls its wakes() names) or WHOLE_MAP (every run computes every call and
                                          puts per piece, read-on-write: the outputs that really changed are the only ones that move)
     all_calls(got)                       every call on the map now
@@ -30,7 +30,7 @@ import sys
 import time
 
 from bake.inputs import ingest as ingest_mod
-from bake.shared import piece_runner
+from bake.shared import code_ran, manifest, piece_runner
 from bake.shared.store import Store, store_path
 
 PER_CALL = "per call"
@@ -44,35 +44,37 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
     t0 = time.time()
     with store.tx() as tx:
         got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
-        from bake.shared import manifest
-        state, code = tx.step(T.NAME), manifest.step_code(T.NAME)
-        if state["code"] == code and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not tx.changed(T.INPUTS, state["seen"]):
-            calls, why = set(), "none (step skip: no input piece changed, code key equal)"
-        elif state["code"] != code or T.REACH == WHOLE_MAP:
-            calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
-            why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code key new" if state["code"] is None else "code key changed")
-        else:
-            calls = set(T.wakes(tx.changed(T.INPUTS, state["seen"]), tx, got))
-            why = "woken"
-        produced = compute(T, calls, tx, got) if calls or not why.startswith("none") else {}
-        before = dict(tx.puts)
-        old = set()
-        for call in calls:
-            old.update(tx.made(T.NAME, call))
-        if calls and T.REACH == WHOLE_MAP:
-            for kind in tuple(getattr(T, "KINDS", ())) + tuple(getattr(T, "RETIRED", ())):
-                old.update((kind, key) for key in tx.keys(kind))
-        for (kind, key), value in sorted(produced.items()):
-            tx.put(kind, key, value, T.NAME)
-            for call in T.makers(kind, key, value):
-                tx.db.execute("INSERT OR IGNORE INTO made VALUES (?,?,?,?)", (T.NAME, call, kind, key))
-        for kind, key in sorted(old - set(produced)):
-            tx.remove(kind, key, T.NAME)
-            tx.unmake(T.NAME, kind, key)
-        changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
-        tx.set_step(T.NAME, code)
-        result = T.export(tx, got, out, say=say)
+        state = tx.step(T.NAME)
+        kept = code_ran.Kept(tx, T.NAME, state["code"], manifest.static_code(T.NAME))
+        with code_ran.step(T.NAME) as run:
+            if kept.current and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not tx.changed(T.INPUTS, state["seen"]):
+                calls, why = set(), "none (step skip: no input piece changed, code key equal)"
+            elif not kept.current or T.REACH == WHOLE_MAP:
+                calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
+                why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code new" if kept.new else "code changed: %s" % kept.why)
+            else:
+                calls = set(T.wakes(tx.changed(T.INPUTS, state["seen"]), tx, got))
+                why = "woken"
+            produced = compute(T, calls, tx, got) if calls or not why.startswith("none") else {}
+            before = dict(tx.puts)
+            old = set()
+            for call in calls:
+                old.update(tx.made(T.NAME, call))
+            if calls and T.REACH == WHOLE_MAP:
+                for kind in tuple(getattr(T, "KINDS", ())) + tuple(getattr(T, "RETIRED", ())):
+                    old.update((kind, key) for key in tx.keys(kind))
+            for (kind, key), value in sorted(produced.items()):
+                tx.put(kind, key, value, T.NAME)
+                for call in T.makers(kind, key, value):
+                    tx.db.execute("INSERT OR IGNORE INTO made VALUES (?,?,?,?)", (T.NAME, call, kind, key))
+            for kind, key in sorted(old - set(produced)):
+                tx.remove(kind, key, T.NAME)
+                tx.unmake(T.NAME, kind, key)
+            changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
+            result = T.export(tx, got, out, say=say)
+        tx.set_step(T.NAME, kept.settle(tx, run))
     counts = {"rooms": len(got.keys), "woken": len(calls), "computed": len(produced), "changed": changed}
+    say("%s: %s" % (T.NAME, kept.line(max(0, len(got.keys) - len(calls)) if kept.current else 0, len(calls) if not kept.current else 0)))
     say("%s: %d rooms in, %d calls %s, %d outputs computed, %d changed -> %s (%.1fs)" % (
         T.NAME, counts["rooms"], counts["woken"], why, counts["computed"], counts["changed"], out, time.time() - t0))
     return dict(counts, export=result)

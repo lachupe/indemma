@@ -145,7 +145,7 @@ def land_sums(land):
 
 
 def faces_key(code, map_path, land, questions):
-    """What the face answers are answers of: the step's code key, the bake's input sums with the map's, the land's content
+    """What the face answers are answers of: the step's Godot reach (manifest.static_code()), the bake's input sums with the map's, the land's content
     (land_sums()), and the face questions."""
     from bake.shared import manifest
     from bake import bake_inputs
@@ -176,7 +176,8 @@ def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=Non
     else:
         answers = {}
     held = d.all_bytes(ANSWER)
-    key = canon(faces_key(d.code, map_path, land, faces))
+    from bake.shared import manifest
+    key = canon(faces_key(manifest.static_code(NAME), map_path, land, faces))
     read_back = d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
     if read_back:
         answers.update({q: load(held[q]) for q in faces})

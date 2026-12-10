@@ -59,9 +59,9 @@ def _spool(path, line):
 
 def _started(code, offset):
     monitoring = sys.monitoring
-    if not code.co_flags & OPTIMIZED:
-        return monitoring.DISABLE
     path = code.co_filename
+    if not code.co_flags & OPTIMIZED or path.startswith("<"):
+        return monitoring.DISABLE
     pid = os.getpid()
     resolved = None
     for run in _STACK:
@@ -112,15 +112,18 @@ class Run:
         self.root = tuple(os.path.realpath(base) for base in roots(root))
         self.under = tuple(base + os.sep for base in self.root)
         self.files = set()
+        self.handed = set()
         self.unseen = []
         self.spooled = spooled
         self.spool = None
         self.owner = os.getpid()
+        self.closing = None
+        self.summed = None
 
     def __enter__(self):
         if self.spooled:
-            from bake.shared import paths
-            handle, self.spool = tempfile.mkstemp(prefix="code-ran-", suffix=".txt", dir=paths.scratch())
+            from bake.shared import paths, reads
+            handle, self.spool = tempfile.mkstemp(prefix="code-ran-", suffix=reads.CODE_SPOOL_SUFFIX, dir=paths.scratch())
             os.close(handle)
         _STACK.append(self)
         _use_tool()
@@ -139,12 +142,18 @@ class Run:
 
     def _join_spool(self):
         if self.spool is not None and os.path.exists(self.spool):
-            with open(self.spool) as handle:
-                self.files.update(line for line in handle.read().splitlines() if line)
+            handle = os.open(self.spool, os.O_RDONLY)
+            try:
+                data = b"".join(iter(lambda: os.read(handle, 1 << 20), b""))
+            finally:
+                os.close(handle)
+            self.files.update(line for line in data.decode().splitlines() if line)
 
-    def code(self):
+    def hand_up(self):
         if os.getpid() == self.owner:
             self._join_spool()
+        if self.closing is not None and self.closing[0] == len(self.files):
+            return self.closing[1]
         closed = close(self.files, self.root)
         if os.getpid() != self.owner:
             for run in _STACK:
@@ -152,7 +161,14 @@ class Run:
                     for path in closed - run.files:
                         _spool(run.spool, path)
                     run.files.update(closed)
-        return sums(closed, self.root)
+        self.closing = (len(self.files), closed)
+        return closed
+
+    def code(self):
+        closed = self.hand_up()
+        if self.summed is None or self.summed[0] != len(closed):
+            self.summed = (len(closed), sums(closed, self.root))
+        return dict(self.summed[1])
 
 
 def step(name, root=ROOTS):
@@ -170,6 +186,19 @@ def code():
     return run.code() if run is not None else None
 
 
+def settle():
+    """In a forked worker: close the innermost record's files by the import rule here, where the code ran, and hand the additions up to
+    the records of the parent that run (the spool). Nothing in the process that began the record."""
+    run = current()
+    if run is not None and os.getpid() != run.owner:
+        run.hand_up()
+
+
+def unseen_now():
+    """Whether a record running has been told of code it cannot see (unseen())."""
+    return any(run.unseen for run in _STACK)
+
+
 def files_now():
     """The code files the innermost record has seen so far (in a forked worker: its parent's at the fork and its own since), sorted;
     None when none runs."""
@@ -177,14 +206,43 @@ def files_now():
     return sorted(run.files) if run is not None else None
 
 
-def saw(files):
-    """Code that shaped a result without running here (a result read back): `files`, the files its making ran, join every record running."""
+def saw(files, once=False):
+    """Code that shaped a result without running here (a result read back): `files`, the files its making ran, join every record running.
+    `once` (a frozenset): each record takes it one time, however often a memo hands it over."""
     for run in _STACK:
+        if once:
+            if files in run.handed:
+                continue
+            run.handed.add(files)
         under = [f for f in files if f.startswith(run.under)]
         run.files.update(under)
         if run.spool is not None and os.getpid() != run.owner:
             for path in under:
                 _spool(run.spool, path)
+
+
+def saw_set(recorded, root=ROOTS):
+    """saw() of a recorded code set ({file name: sum}) as keep() and sums() make it."""
+    saw([os.path.realpath(path_of(name, root)) for name in recorded])
+
+
+def hit(recorded, root=ROOTS):
+    """Whether a kept entry whose making recorded the code set `recorded` may be read back: it has a set (an entry without one is redone), every
+    file of it has its sum now, and the code of its making joins the records running (saw_set()). The one check of a cache hit."""
+    if not recorded or not unchanged(recorded, root):
+        return False
+    saw_set(recorded, root)
+    return True
+
+
+def changed_files(recorded, root=ROOTS):
+    """The names of `recorded`'s files whose sum differs now (a missing one counts), sorted."""
+    out = []
+    for name, held in recorded.items():
+        path = path_of(name, root)
+        if held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held:
+            out.append(name)
+    return sorted(out)
 
 
 def unseen(what):
@@ -240,14 +298,67 @@ def kind_of(step_name):
 
 
 def keep(tx, step_name, recorded):
-    """Put a step run's code set in the store as `<step>.code` under the set's hash; returns that key, which a piece names."""
+    """Put a step run's code set in the store as `<step>.code` under the set's hash; returns that key, which a piece names. The set is
+    bookkeeping: the transaction's counts of changed, same and removed pieces do not take it."""
     key = set_key(recorded)
+    counts = dict(tx.puts)
     tx.put(kind_of(step_name), key, recorded, step_name)
+    tx.puts.update(counts)
     return key
 
 
+def drop(tx, step_name, key):
+    counts = dict(tx.puts)
+    tx.remove(kind_of(step_name), key, step_name)
+    tx.puts.update(counts)
+
+
 def load(tx, step_name, key):
-    return tx.get(kind_of(step_name), key)
+    return tx.get(kind_of(step_name), key) if key else None
+
+
+class Kept:
+    """The code state a step keeps in the store: `<set key>|<static key>`, the key of the code set its last run recorded and the key of what no run
+    records (manifest.static_code(): a mixed step's Godot reach). `state` is None for a store that never ran the step. `current`: the recorded
+    set has every sum it had and the static key is the same. A step's pieces all name its one set, so a set that changed makes all of them
+    redone; a run that redid only some pieces adds its files to the set it found current (settle()), so the set always covers every piece."""
+
+    def __init__(self, tx, step_name, state, static=""):
+        self.step, self.static = step_name, static
+        self.new = state is None
+        key, _, held = (state or "").partition("|")
+        self.key = key
+        self.recorded = load(tx, step_name, key)
+        self.current = not self.new and held == static and bool(self.recorded) and unchanged(self.recorded)
+        if self.current:
+            saw_set(self.recorded)
+        if self.new:
+            self.why = "new"
+        elif held != static:
+            self.why = "the Godot reach"
+        elif not self.recorded:
+            self.why = "no set kept"
+        else:
+            self.why = ", ".join(changed_files(self.recorded)[:4]) or "none"
+
+    def settle(self, tx, run):
+        """Keep the code set after `run` (the step's record, ended): the found set joined with what ran when it was current, else what ran. Returns
+        the state to store (the step row's code)."""
+        if run.unseen:
+            kept = {}
+        else:
+            ran = run.code()
+            kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
+        key = keep(tx, self.step, kept) if kept else ""
+        if self.key and self.key != key:
+            drop(tx, self.step, self.key)
+        self.key = key
+        return key + "|" + self.static
+
+    def line(self, read_back, redone):
+        """The step's one line: how many of its pieces were read back and how many were redone for the code, and which files."""
+        files = "" if self.current or self.new else " (files: %s)" % self.why
+        return "code: %d pieces read back, %d redone for code%s" % (read_back, redone if not self.current else 0, files)
 
 
 def _modules_by_file():
@@ -323,17 +434,31 @@ def _is_code(value):
     return inspect.isroutine(value) or inspect.isclass(value)
 
 
+_PARSED = {}
+
+
+def _parsed(path, module):
+    stat = os.stat(path)
+    stamp = (stat.st_mtime_ns, stat.st_size, getattr(module, "__package__", None))
+    held = _PARSED.get(path)
+    if held is not None and held[0] == stamp:
+        return held[1], held[2]
+    with open(path, "rb") as handle:
+        tree = ast.parse(handle.read(), path)
+    bindings, references = _bindings(tree, stamp[2]), _references(tree)
+    _PARSED[path] = (stamp, bindings, references)
+    return bindings, references
+
+
 def imported_owners(path, module, modules=None):
     """The modules (their files) whose values `path` (the file of `module`, loaded) reads besides calling their code: the import rule. A
     name `path` imports from module X, or an attribute of an imported module X, counts X when it is a value (a constant, a table, an
     object; not a function, a class or a module) wherever `path` reads it, and when it is a function or a class read at import time
     (it ran before the record started: its module, by its __module__). The rest is code, recorded when it runs."""
     modules = _modules_by_file() if modules is None else modules
-    with open(path, "rb") as handle:
-        tree = ast.parse(handle.read(), path)
-    bindings = _bindings(tree, getattr(module, "__package__", None))
+    bindings, references = _parsed(path, module)
     owners = set()
-    for name, attrs, at_import in _references(tree):
+    for name, attrs, at_import in references:
         bound = bindings.get(name)
         if bound is None:
             continue
@@ -395,14 +520,14 @@ class _Memo:
         if entry is not None:
             self.entries.move_to_end(key)
             self.hits += 1
-            saw(entry[2])
+            saw(entry[2], once=True)
             return entry[1]
         self.misses += 1
         with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False) as fill:
             value = self.fn(*args, **kwargs)
         files = frozenset(close(fill.files))
         self.entries[key] = ((args, kwargs), value, files)
-        saw(files)
+        saw(files, once=True)
         if self.maxsize is not None:
             while len(self.entries) > self.maxsize:
                 self.entries.popitem(last=False)

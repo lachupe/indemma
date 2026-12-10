@@ -161,6 +161,18 @@ def step_code(step, root=ROOTS, project=PROJECT):
     return _row_code(row, root, project)
 
 
+def static_code(step, project=PROJECT):
+    """The key of what a step reads that no run records: its Godot reach and data files (a mixed step's Godot half, ADR 0314), "" for none.
+    The one static code rule outside NEEDS BAKE; the Python half is bake/shared/code_ran.py's record."""
+    _table, row = code_row(step)
+    if not row.godot and not row.data:
+        return ""
+    parts = godot_sums(row.godot, project=project) if row.godot else {}
+    for rel in row.data:
+        parts[rel] = _code_sha(os.path.join(project, rel))
+    return key(parts)
+
+
 def _row_code(row, root, project):
     python = code_key(*row.python, root=root, stop=row.stop) if row.python else ""
     if not row.godot and not row.data:
@@ -640,6 +652,16 @@ def godot_sums(scripts, skip=(), project=PROJECT):
     sums = {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts, project) if rel not in skip}
     sums[GODOT_ENGINE] = godot_engine()
     return sums
+
+
+def code_trigger_paths():
+    """Every path under the project, relative, in the code of a step (its import graph and the kernels it compiles): a change of one is a change a
+    NEEDS BAKE answer reads."""
+    paths = set()
+    for step, entries in CODE.items():
+        files = code_files(*entries, stop=tuple(n for n in CODE_STOP.get(step, ()) if n not in NO_BYTES))
+        paths.update(os.path.relpath(f, PROJECT).replace(os.sep, "/") for f in files + kernels(files))
+    return paths
 
 
 def code_keys():
