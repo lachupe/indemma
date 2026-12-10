@@ -31,7 +31,7 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
-from bake import way_records
+from bake.ways import way_records
 from bake.surface import desolation
 from bake.land import landform_field
 from bake.coarse_plan import coarse_bodies as cb
@@ -197,7 +197,7 @@ class NoWindow(ValueError):
 
 
 def window_for(world, e, rid):
-    """The window of way `e` on the face of room `rid` (bake/way_records.py window_of() on the edge step's row: the table's key, `edge` for a
+    """The window of way `e` on the face of room `rid` (bake/ways/way_records.py window_of() on the edge step's row: the table's key, `edge` for a
     one-face way); NoWindow where there is none."""
     key = e.get("edge") or e["key"]
     row = (world.get("way_sides") or {}).get(key)

@@ -4,7 +4,7 @@ import random
 import types
 import unittest
 
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from bake import side_stones as ss
 
 STAND = 1.8        # a man's height: the least a ruin's standing stretch tops at

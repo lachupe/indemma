@@ -11,7 +11,7 @@ from bake import side_checks as chk
 from bake import side_compose as sc
 from bake import side_frames as sf
 from bake import side_kits as sk
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from tests import test_side_frames as tf
 from tests import test_side_kits as tk
 

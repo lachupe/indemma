@@ -15,7 +15,7 @@ from bake.coarse_plan import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_houses as sh
 from bake import side_kits as sk
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from tests.test_side_kits import closed, ground_of, room, stone
 
 KIT_DIRS = ("kit:wallkits/", "kit:cavekit/", "kit:dungeonkit/", "kit:look/")       # the kit modules (side_kits.file_of(), PACKS)

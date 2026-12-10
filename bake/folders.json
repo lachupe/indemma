@@ -426,9 +426,12 @@
   },
   "ways": {
    "modules": [
-    "bake.way_records"
+    "bake.ways.way_records"
    ],
-   "imports": {}
+   "imports": {
+    "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
+    "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames"
+   }
   },
   "cave_shell": {
    "modules": [
@@ -437,12 +440,15 @@
     "bake.cave_shell.checks",
     "bake.cave_shell.field",
     "bake.cave_shell.formations",
+    "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",
     "bake.cave_shell.outline",
     "bake.cave_shell.packing",
     "bake.cave_shell.query",
     "bake.cave_shell.rooms",
     "bake.cave_shell.secrets",
+    "bake.cave_shell.shell_members",
+    "bake.cave_shell.shell_rock",
     "bake.cave_shell.space",
     "bake.cave_shell.step",
     "bake.cave_shell.surface",
@@ -451,7 +457,13 @@
     "bake.cave_shell.zones",
     "bake.play_zones"
    ],
-   "imports": {}
+   "imports": {
+    "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
+    "bake.land.face_line": "the one natural face line: the shell's wander follows it",
+    "bake.water.falls": "the water's falls rule (is_fall): a deathtrap room that is a fall is not the shell's",
+    "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
+    "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk"
+   }
   },
   "side_pieces": {
    "modules": [
@@ -459,7 +471,6 @@
     "bake.city_ring",
     "bake.frame_land",
     "bake.house_pads",
-    "bake.masonry",
     "bake.side_bodies",
     "bake.side_canopy",
     "bake.side_census",
@@ -476,7 +487,11 @@
     "bake.side_miniature",
     "bake.side_one_wall",
     "bake.side_open",
-    "bake.side_pieces",
+    "bake.side_pieces.leaf_frame",
+    "bake.side_pieces.ruined_kits",
+    "bake.side_pieces.side_pieces",
+    "bake.side_pieces.walk_step",
+    "bake.side_pieces.yard_kinds",
     "bake.side_pieces_file",
     "bake.side_portals",
     "bake.side_scree",
@@ -492,7 +507,9 @@
    ],
    "imports": {
     "bake.land.landform_field": "the land files its side plan reads are part of the plan's kept key (land_files)",
-    "bake.surface.desolation": "the sides of desolate places are laid by the surface step's one desolation rule"
+    "bake.surface.desolation": "the sides of desolate places are laid by the surface step's one desolation rule",
+    "bake.cave_shell.masonry": "the frames' land reads which rooms the cave shell draws, and in what form, by the one accessor of the owner's record (room.masonry)",
+    "bake.cave_shell.shell_rock": "the shell's rock: the frame's land and the shell's surround plane are one rule (shell_rock), and the ways out of a frame"
    }
   },
   "paint": {

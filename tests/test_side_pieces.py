@@ -15,7 +15,7 @@ from bake.coarse_plan import coarse_bodies as cb
 from bake import side_checks as chk
 from bake import side_compose as sc
 from bake import side_frame as sf
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from bake import side_water as sw
 from bake import side_small as sm
 from bake import side_kits as sk

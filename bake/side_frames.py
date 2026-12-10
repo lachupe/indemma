@@ -37,7 +37,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
-from bake import way_records
+from bake.ways import way_records
 from bake.coarse_plan import coarse_bodies as cb
 from bake.shared import grid
 from bake import side_city
@@ -91,7 +91,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     Its `closed` (side_water.WATER, PIT; FIX.418) marks, under the room that wins there, a water room (SURFACE_WATER) and a deathtrap
     (never drawn: a hole with no floor, the falls among them): the map's facts, as the land's water sheet and chasms are, so T9 and the footing
     keep a frame's pieces dry and off the drop."""
-    from bake import side_pieces as sp
+    from bake.side_pieces import side_pieces as sp
     from bake import side_water as sw
     xs = [r["rect"][0] for r in rooms.values()] + [r["rect"][2] for r in rooms.values()]
     ys = [r["rect"][1] for r in rooms.values()] + [r["rect"][3] for r in rooms.values()]
@@ -244,7 +244,7 @@ def plank_pieces(world, room, side, facts, key):
     (the family's wall file drawn as a box, "kit:<file>:box": SideKitDraw), PLANK_WALL deep and high, either side of the gap and over its head, on
     the room's floor; the gap is the leaf's (the room hangs it: RoomDoors, a slab of the wall for a door the words call plank). Role kit_plain:
     no kit module, so the room's door path is the plain wall's, not a kit arch's."""
-    from bake import side_pieces as sp
+    from bake.side_pieces import side_pieces as sp
     r = world["rooms"][room]
     p, q = cb.corners_of(r, side)
     p, q = min(p, q), max(p, q)
@@ -428,7 +428,7 @@ def seat_way(world, e, frame_rooms):
     that face (side_portals.split(): a way on an instance's border is a way of its face, laid in its frame); the land pass lays no room of a
     frame, so a leaf way the storey left open (its letter KIT with no kit facts, ALOFT, a rest's) had its seat laid by nobody. A ring's way is
     the ring's gate (city_ring.plan_ring())."""
-    from bake import side_pieces as sp
+    from bake.side_pieces import side_pieces as sp
     return sp.leaf_way(world, e) and way_left(e, frame_rooms) != RING_HELD
 
 
@@ -438,7 +438,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     pieces only on those edges, with `course` (course keys, a stone side's field wall among them), `kit` (kit wall keys: closed sides and ways
     through them), `client` (kit-faced keys another pass lays: the faced room is in another storey, frame or the land; no record here), `ways` (ways through courses framed, D1) and `plank` (face keys of a plank
     door's wall, plank_pieces()). `city`: keys the land's pass lists as a city's interface (no piece). `models`: the frame's way-in models."""
-    from bake import side_pieces as sp
+    from bake.side_pieces import side_pieces as sp
     world = storey_world(base, frame_rooms, rids, models)
     world["town_edge"] = base.get("town_edge")                        # the towns' stated edges (side_city.town_edges())
     world["ring"] = base.get("ring")                                  # the towns and their ring's kind (city_ring.towns(), FIX.535)
@@ -620,7 +620,7 @@ def world_storeys(world, storeys, edges, taken=frozenset()):
     than its cell at its `scale`, FEAT.210 step 2); `storeys` {room: storey} (off_storey()); `taken`: keys another drawer has (the land
     pass's pieces and lists, a city's interface). Rooms up a tree are the land pass's canopy. Courses are not laid here (no room of the
     world's has a frame's course letter): a course side off storey 0 keeps its reason."""
-    from bake import side_pieces as sp
+    from bake.side_pieces import side_pieces as sp
     aloft = world.get("aloft")
     aloft = sp.cn.aloft_rooms() if aloft is None else aloft
     rooms = {}
@@ -797,7 +797,7 @@ def unframed_rooms(table, world_rooms):
 
 def empty_result():
     """A storey's result with no side laid (a ring's storey whose rooms' sides are all the rooms' or a city's)."""
-    from bake import side_pieces as sp
+    from bake.side_pieces import side_pieces as sp
     return {"pieces": {}, "failures": {t: [] for t in sp.FAILURES}, "entrances": {}, "land": [],
             "interface": [], "course": [], "kit": [], "client": [], "ways": [], "plank": [], "composed": {}}
 
@@ -1018,9 +1018,9 @@ def write(path, result, framed=()):
 
 
 def encode(result, framed=()):
-    """The file's bytes (side_pieces.encode()'s format, bake/side_pieces.py): the land's pieces (frame 0, storey 0) and each frame's, records sorted by
+    """The file's bytes (side_pieces.encode()'s format, bake/side_pieces/side_pieces.py): the land's pieces (frame 0, storey 0) and each frame's, records sorted by
     (frame, storey, tile); the header's `frames` names the frames (index 0 the world) and a `tiles` row is [tx, ty, first, count, frame, storey]."""
-    from bake import side_pieces as sp
+    from bake.side_pieces import side_pieces as sp
     from bake import side_checks as chk
     parts = [("", 0, result)] + [(f["frame"], int(f["storey"]), f["result"]) for f in framed]
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[2]["pieces"].values())})      # "" the world, its storeys off 0 too (S4 B2)
@@ -1072,7 +1072,7 @@ def encode(result, framed=()):
             end += 1
         tiles.append([tk[start][2], tk[start][3], start, end - start, tk[start][0], tk[start][1]])
         start = end
-    head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces.py, bake/side_frames.py)", "tile": sp.TILE,
+    head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces/side_pieces.py, bake/side_frames.py)", "tile": sp.TILE,
                        "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + sk.names(ps), "kits": sk.table(sk.names(ps)), "roles": sp.ROLES, "frames": names,
                        "edges": keys + interface + land + list(held), "interface": interface, "land": land, "held": held, "room_drawn": list(sp.chk.ROOM_DRAWN), "listing": result.get("listing") or {},      # FIX.799 E4: the held reasons the room's own builder draws (the client's one list)
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),      # FIX.535: the towns' outline: [kind, why no ring, gate, laid]

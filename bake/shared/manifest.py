@@ -83,7 +83,7 @@ class StepCode(NamedTuple):
     data: tuple = ()
 
 
-_SIDES = StepCode(("bake.side_pieces",))
+_SIDES = StepCode(("bake.side_pieces.side_pieces",))
 FAR_HARNESS = "bake/steps/far_tiles.gd"
 FAR_PRODUCER = "src/runtime/world/shaders/world_terrain_bake.gdshader"
 _INCLUDE = re.compile(r'^\s*#include\s+"res://([^"]+)"', re.M)
@@ -251,7 +251,7 @@ OUTPUTS = {
     "ledges.json": ("world", True),
     "front_stairs.json": ("git", True),
     "rooms.json.gz": ("world", True),
-    "ways.json.gz": ("world", True),             # the way records (FIX.795): bake_ways.gd's, fitted and seated (bake/way_records.py); WayRecords
+    "ways.json.gz": ("world", True),             # the way records (FIX.795): bake_ways.gd's, fitted and seated (bake/ways/way_records.py); WayRecords
     "paint.bin": ("world", True),
     "paint_classes.bin": ("world", False),      # the planes stage's and the crags' own (rock footprints, gravel bars); the game reads the cover
                                                 # map instead (FEAT.290: no reader in src/, tests/test_cover_forbid.py); its removal: FEAT.290's follow-up
@@ -292,7 +292,7 @@ OUTPUTS = {
     "side_land.json": ("bake", False),          # the high banks' flights down to the water (bake/side_land.py, P1.8): their treads' stones go into side_pieces.bin
     "cave_shell.bin": ("world", True),          # the cave shell of the waves' caves (bake/cave_shell/step.py in_bake(), FEAT.212): its tiles, rooms' fields
     "play_zones_cave.json": ("bake", False),    # the cave shell's floors for the play zones (bake/cave_shell/zones.py, FEAT.212): read by bake/play_zones.py
-    "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
+    "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
     "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_frames.py ways_doc(), FIX.833): the
                                                 # census of the drawn file reads it (bake/tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
     "ground_owners.json.gz": ("world", False),  # who draws the ground at every point (bake/ground_owners.py, fact ground.owner): by frame, storey and cell, rects with one owner a state

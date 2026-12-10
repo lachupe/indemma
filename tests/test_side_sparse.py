@@ -7,7 +7,7 @@ import unittest
 
 from bake import side_census as census
 from bake import side_checks as chk
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from bake import side_sparse as sparse
 from tests.test_side_pieces import closed, flat_ground, pieces_of, room, side_geo
 

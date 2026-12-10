@@ -52,7 +52,7 @@ class Ratchet(unittest.TestCase):
                 print("side listing: %s %d > %d" % (why, n, most.get(why, 0)), file=sys.stderr)  # report only (the user, 2026-11-15: no count limits gate a landing)
 
     def test_no_side_without_an_exit_is_drawn_walkable(self):
-        """FIX.496: the shipped header's `open_sides` (sides with no exit and a walkable gap, bake/side_pieces.py open_gaps()) against
+        """FIX.496: the shipped header's `open_sides` (sides with no exit and a walkable gap, bake/side_pieces/side_pieces.py open_gaps()) against
         tests/open_sides_ratchet.json (only falls)."""
         path = os.path.join(os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world"), "side_pieces.bin")
         with open(os.path.join(ROOT, "tests", "open_sides_ratchet.json"), encoding="utf-8") as handle:

@@ -17,7 +17,7 @@ pieces); cave kit walls theirs from bake/side_kits.py. Plate sides and sides wit
 World frame: east x, north y, units (cell (X, Y)'s middle at (16 X, 16 Y)); the plan frame of sides.json has its lattice corner (cx, cy) at
 (16 cx, 16 cy) so the plan is shifted by half a cell (PLAN_SHIFT).
 
-    python3 -m bake.side_pieces --map MAP [--sides FILE]     the report over data/world (composes in memory without --sides)
+    python3 -m bake.side_pieces.side_pieces --map MAP [--sides FILE]     the report over data/world (composes in memory without --sides)
 """
 from __future__ import annotations
 
@@ -35,9 +35,10 @@ import numpy as np
 
 from bake.land import course_heights
 from bake.inputs import hand_receipts
-from bake import way_records
+from bake.ways import way_records
 from bake.room_rules import model_doors
 from bake.coarse_plan import coarse_bodies as cb
+from bake.shared.common import PROJECT
 from bake import side_checks as chk, support
 from bake import side_census as census
 from bake.side_census import exempt_spans      # the gap rule's exits (FIX.496: beside the census of open sides)
@@ -525,7 +526,7 @@ def corridor_of(g, rec, e=None, scale=1.0):
 
 
 def window_width(way_sides, e, rid=None):
-    """The width of edge `e`'s window (WaySides, the edge step's side rows: bake/way_records.py window_of()) at room `rid`'s face, else at its
+    """The width of edge `e`'s window (WaySides, the edge step's side rows: bake/ways/way_records.py window_of()) at room `rid`'s face, else at its
     first face with a flagged exit; CLEAR_WAY where the row has none."""
     row = way_sides.get(e.get("edge") or e["key"]) or {}
     for r in [rid] if rid else [r for r, f in ((e.get("a"), "exit_a"), (e.get("b"), "exit_b")) if r and e.get(f)]:
@@ -1945,7 +1946,7 @@ SEAT_RATCHET = os.path.join("tests", "leaf_seat_ratchet.json")
 def seat_ceiling():
     """FIX.907's drawn check: the most leaf ways whose seat stands no wall (face_walls()'s `unseated`), tests/leaf_seat_ratchet.json `most.unseated`:
     it only falls, and rises only by the user's word."""
-    with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), SEAT_RATCHET), encoding="utf-8") as handle:
+    with open(os.path.join(PROJECT, SEAT_RATCHET), encoding="utf-8") as handle:
         return int(json.load(handle)["most"]["unseated"])
 
 
@@ -2004,7 +2005,7 @@ def main(argv=None):
     Prints the report; writes side_pieces.bin to --out (the frames' land beside it) when given; exit 1 on a rule failure, as the bake stops."""
     import argparse
     import time
-    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    here = PROJECT
     parser = argparse.ArgumentParser(description="the side pieces over a world folder (data/world, or a copy): the report (and, with --out, side_pieces.bin)")
     parser.add_argument("--map", required=True)
     parser.add_argument("--world", default=os.path.join(here, "data", "world"))
@@ -2039,5 +2040,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    from bake import side_pieces as _module      # one module, never a second copy as __main__: its Piece and Geo are the ones side_frames
+    from bake.side_pieces import side_pieces as _module      # one module, never a second copy as __main__: its Piece and Geo are the ones side_frames
     raise SystemExit(_module.main())             # reads and the piece store pickles (bake/side_keys.py)

@@ -27,8 +27,7 @@ GDScript, once (tests/test_way_records_contract.py).
 
 Its commands run from the project, as bake/release.sh runs them:
 
-    python3 -m bake.way_records shell-rooms --edges=FILE [--map=FILE] --out=FILE
-    python3 -m bake.way_records seat-ground --world=DIR --seated=FILE
+    python3 -m bake.ways.way_records seat-ground --world=DIR --seated=FILE
 """
 from __future__ import annotations
 
@@ -38,7 +37,9 @@ import json
 import math
 import os
 
-from bake import side_frame, side_takers
+from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
+from bake.side_pieces.yard_kinds import YARD_KINDS
+from bake.shared.common import PROJECT
 
 NAME = "ways.json.gz"
 SCHEMA = 1
@@ -328,7 +329,7 @@ HINGES = ("a", "b")
 # (WayOpening.fitted_leaf(), FIX.922 form: "the door form has to pass"); an arched cut would leave a square leaf in an arch.
 CUT_SHAPES = ("square", "open")
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
-YARD_COURSES = side_takers.YARD_KINDS
+YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
 STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
@@ -336,8 +337,8 @@ YARD_GATE_SHAPE = CUT_SHAPES[1]
 YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
 FREE_FRAME = "posts"
 FREE_FRAME_BY = "no course stands either side of the leaf's window on any face: a free-standing frame of posts and a lintel (way_records.free_frame(), ADR 0297)"
-OWN_STANDING = side_frame.UNFRAMED_LEAVES + ("thicket", "branches", "burrow")
-WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
+OWN_STANDING = UNFRAMED_LEAVES + ("thicket", "branches", "burrow")
+WALLS_BY = "bake/side_pieces/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
 
 
 def wall_ok(wall):
@@ -357,7 +358,7 @@ def depth_of(wall, family=""):
 
 
 def yard_of(faces):
-    """The yard course a way stands in where every face stands in one (side_takers.YARD_KINDS), a wall of stone first; "" where a face stands in
+    """The yard course a way stands in where every face stands in one (YARD_KINDS), a wall of stone first; "" where a face stands in
     anything else."""
     kinds = sorted({str(face.get("wall", "")).split(":", 1)[1] if str(face.get("wall", "")).startswith("course:") else "" for face in faces.values()},
                    key=lambda kind: kind not in STONE_YARDS)
@@ -370,7 +371,7 @@ def keeps_leaves(leaf, course):
 
 def yard_gate(row, leaf):
     width = float((leaf.get("size") or [YARD_GATE_W])[0])
-    tall = min(float((leaf.get("size") or [0.0, side_frame.FIELD_GATE_H])[1]), side_frame.FIELD_GATE_H)
+    tall = min(float((leaf.get("size") or [0.0, FIELD_GATE_H])[1]), FIELD_GATE_H)
     leaf.update(kind="field_gate", material="timber", size=[width, tall])
     leaf.pop("per_face", None)
     leaf.pop("plain", None)
@@ -394,12 +395,12 @@ def free_frame(row, leaf, own_frame):
         row["frame"]["laid"] = True
     if own_frame or hangs(row) or leaf.get("kind") in OWN_STANDING or str((row.get("frame") or {}).get("kind", "none")) == "gate_towers":
         return
-    row["frame"] = {"kind": FREE_FRAME, "file": "", "piece": "", "size": [float(v) for v in (leaf.get("size") or [YARD_GATE_W, side_frame.FRAME_POST_H])[:2]]}
+    row["frame"] = {"kind": FREE_FRAME, "file": "", "piece": "", "size": [float(v) for v in (leaf.get("size") or [YARD_GATE_W, FRAME_POST_H])[:2]]}
     row.setdefault("by", {})["frame"] = FREE_FRAME_BY
 
 
 def set_walls(doc, answers):
-    """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
+    """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
     row it names, each face's `wall` and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
     a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
@@ -484,7 +485,7 @@ def take_in(world_dir, given=None, say=print):
     plate (WayRules.fit_on_plate(), the record's `plate_fit`): nothing here moves or checks it again. Without `given`, the records the folder
     holds, else data/world's (a trial with no --ways). The number of ends."""
     path = path_in(world_dir)
-    last = path_in(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world"))
+    last = path_in(os.path.join(PROJECT, "data", "world"))
     if given:
         doc = read(given)
     elif os.path.exists(path):
@@ -689,39 +690,12 @@ def set_shell(doc, seated):
             end[SEATED_BY] = "shell"
 
 
-def shell_members(edges_path, map_path=None):
-    """The rooms the cave shell draws (bake/cave_shell/rooms.py frame_rooms() of every frame it bakes, step.wave_frames()), sorted: what
-    bake/steps/bake_ways.gd places by their rock's rule (WayRules.shell_placed()), from this bake's edge table."""
-    from bake.cave_shell import rooms as room_data, step
-    table, names = room_data.sources(edges_path, map_path or room_data.default_map())
-    with open(step.PILOT) as handle:
-        pilot = json.load(handle)
-    from bake import masonry
-    forms, chambers = masonry.forms(map_path), masonry.chambers(map_path)    # once: each call asked paths.map_path() (a git process)
-    out = set()
-    for frame in step.wave_frames(table=table):
-        rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
-        if rows:
-            out.update(k for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
-    return sorted(out, key=lambda k: (len(k), k))
-
-
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description="The way records' commands (FIX.795).")
     sub = ap.add_subparsers(dest="command", required=True)
-    shell = sub.add_parser("shell-rooms", help="write the rooms the cave shell draws (the way bake's --shell-rooms)")
-    shell.add_argument("--edges", required=True)
-    shell.add_argument("--map", default=None)
-    shell.add_argument("--out", required=True)
     seat = sub.add_parser("seat-ground", help="put the ground ways seated on the final land into the world folder's records")
     seat.add_argument("--world", required=True)
     seat.add_argument("--seated", required=True)
     args = ap.parse_args()
-    if args.command == "seat-ground":
-        seat_ground(args.world, args.seated)
-        raise SystemExit(0)
-    members = shell_members(args.edges, args.map)
-    with open(args.out, "w", encoding="utf-8") as handle:
-        json.dump(members, handle)
-    print("way records: %d shell rooms -> %s" % (len(members), args.out))
+    seat_ground(args.world, args.seated)

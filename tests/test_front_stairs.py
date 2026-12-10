@@ -2,7 +2,7 @@
 decided once by the layout step with no land (bake/steps/layout_rooms.gd front_stairs_of()), exported by
 bake/layout_rooms/transform_layout_rooms.py as front_stairs.json where the recipe names it, copied into each stage's folder by the land bake (tools/world_bake.py), and read by every load with land through RoomLayout.placed_ways(). The ways step writes those rooms'
 records as the file says: in a bake folder holding both files, every room of front_stairs.json has way records equal to its entry. A
-front stair never moves (its spot is kept, bake/way_records.py shell_spots()): only its arrow may part from the file, and only where
+front stair never moves (its spot is kept, bake/ways/way_records.py shell_spots()): only its arrow may part from the file, and only where
 the cave shell seated it (`seated_by`). The edge step decides, puts and writes none: the pieces it put before the layout step took
 the fact over are removed by its next run.
 

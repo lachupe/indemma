@@ -1,4 +1,4 @@
-"""An entrance's pieces on the land (bake/side_pieces.py calls them with itself as `sp`): the enclosure run either side and the frame;
+"""An entrance's pieces on the land (bake/side_pieces/side_pieces.py calls them with itself as `sp`): the enclosure run either side and the frame;
 and the colours of the frame pieces (FEAT.67 P2.2 S2): posts and lintel are timber or stone, never the enclosure's foliage.
 
 The user's entrance rules (2026-11-08; side_compose.entrance_rule() types the entrance):
@@ -17,6 +17,8 @@ The frame took the enclosure's colour, so a doorway in a hedge had flat green po
 from __future__ import annotations
 
 import numpy as np
+
+from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 
 TIMBER = 0x8b6b45            # the fence's timber
 BEAM = 0x4a3a28              # a dark beam
@@ -70,7 +72,6 @@ HUNG_LEAVES = ("closed", "locked")                  # the leaves the client hang
 # FIX.793 S3 (the user, 2026-12-02: "The cover of the secret should go away as soon as its discovered"): no wall or course runs whole over a
 # secret way any more (whole_of(), runs_whole(), WALL_LEAVES, DOOR_LEAVES deleted). The bake keeps every way's window open like any door; the
 # game's one drawer (WayObject, FIX.794) draws the cover in it until found, then the leaf, from the way's side row.
-FIELD_GATE_H = 1.4                           # a field gate's posts
 PALISADE = "palisade"                        # a gate in a palisade hangs on log posts taller than the palisade's stakes
 PALISADE_POST_H = 3.0
 
@@ -132,11 +133,9 @@ FRAMES = ("none", "posts", "posts_lintel", "arch", "arch_open", "recess", "flush
 ARCH_TYPES = ("archway", "gateway")          # the arches (side_compose's R2)
 ARCH_IN_COURSE = ("wall", "ruin", "front", "rock", "water")   # R2: an arch in one of these stands in its own course (water: no wall in a ford)
 LOW_POST_H = 1.2                             # a gap's low posts in a wall, a stile's
-FRAME_POST_H = 2.6                           # a built wall's door posts ...
 LINTEL_LIFT = 2.4                            # ... and the lintel's foot over them: the doorway's clear height
 MOUTH_H = 2.2                                # a rock face's mouth
 GROWN_FAMILIES = ("hedge", "fence", "wood", "plant")      # courses of growth or rails: a natural leaf stands in them with no posts (doors track R1 / D5 answer 1 / D4)
-UNFRAMED_LEAVES = ("thicket", "branches", "log", "boulder", "heap", "plug", "burrow", "rockdoor")    # natural leaves (cloth is hung: it keeps its frame)
 FOUND_OF = {"rock": "rock", "bank": "rock", "hedge": "branches", "wood": "branches", "fence": "branches", "plant": "branches"}     # D4 where the door says none
 FOUND_MATERIAL = {"rock": "rock", "branches": "growth", "boulder": "rock", "stonedoor": "stone"}
 

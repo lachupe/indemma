@@ -1,12 +1,12 @@
 """The shell's meshes for one storey, from its field: the wall band along the outline, the rough ceiling, and from above the rim and the
-rock's cap. Plan x east, y north; a vertex is (x, height over the storey's level, -y), as the side pieces' (bake/side_pieces.py).
+rock's cap. Plan x east, y north; a vertex is (x, height over the storey's level, -y), as the side pieces' (bake/side_pieces/side_pieces.py).
 
 The finish shapes the wall too: natural rock splays at the foot, bulges and curls in at the top; dug rock stands nearly upright."""
 from __future__ import annotations
 
 import numpy as np
 
-from bake import side_checks
+from bake.side_pieces.walk_step import WALK_STEP
 from bake.cave_shell import aprons, field as fields, outline, rooms
 from bake.shared.noise import value_noise
 
@@ -126,7 +126,7 @@ def blended(f, px, py):
 
 
 WALK_APART = 0.5
-WALK_GRADE = side_checks.WALK_STEP / WALK_APART
+WALK_GRADE = WALK_STEP / WALK_APART
 GRADE_SAMPLE = 0.25
 
 

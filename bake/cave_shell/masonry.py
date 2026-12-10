@@ -17,8 +17,9 @@ import os
 
 from bake.shared import keys
 from bake.inputs.spaces import found_part
+from bake.shared.common import PROJECT
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = PROJECT
 FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
 
 SHELL = "shell"
@@ -38,7 +39,7 @@ def recorded(found_path=FOUND):
     """The found layer's masonry answers, by room key: those of the rooms the shell draws. Stops (NoRecord) where the found layer has none."""
     facts = found_part(found_path)["facts"]
     if not isinstance(facts.get("masonry"), dict):
-        raise NoRecord("bake/masonry.py: %s holds no facts.masonry (FIX.816): run the found refresh before the bake" % found_path)
+        raise NoRecord("bake/cave_shell/masonry.py: %s holds no facts.masonry (FIX.816): run the found refresh before the bake" % found_path)
     return dict(facts["masonry"])
 
 
@@ -47,7 +48,7 @@ def recorded_chambers(found_path=FOUND):
     Stops (NoRecord) where the found layer has none."""
     facts = found_part(found_path)["facts"]
     if not isinstance(facts.get("chamber"), list):
-        raise NoRecord("bake/masonry.py: %s holds no facts.chamber (FIX.816 step 3): run the found refresh before the bake" % found_path)
+        raise NoRecord("bake/cave_shell/masonry.py: %s holds no facts.chamber (FIX.816 step 3): run the found refresh before the bake" % found_path)
     return frozenset(str(k) for k in facts["chamber"])
 
 

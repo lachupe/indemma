@@ -15,7 +15,7 @@ from bake import planes_faces as pf  # noqa: E402
 from bake import planes_region as R  # noqa: E402
 from bake.surface import surface_plates as S  # noqa: E402
 from bake.shared import surface_math  # noqa: E402
-from bake import way_records as W  # noqa: E402
+from bake.ways import way_records as W  # noqa: E402
 
 MARGIN = 0.5
 CORE = (17, 21, 17, 21)

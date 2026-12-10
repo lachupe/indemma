@@ -157,7 +157,7 @@ class NoHashKeys(unittest.TestCase):
 MAP_HASH_IN_CODE = re.compile(r"source_hash|(file_hash|sha256_of|sha1_of|get_sha256)\([^)]*map")
 KNOWN_MAP_HASH_CODE = {
     "bake/land/knowledge.py",
-    "bake/masonry.py",
+    "bake/cave_shell/masonry.py",
     "bake/inputs/pandora_match.py",
     "bake/inputs/room_reading.py",
     "bake/inputs/sky.py",

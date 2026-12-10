@@ -16,7 +16,8 @@ import argparse
 import json
 import os
 
-from bake import side_pieces, way_records
+from bake.side_pieces import side_pieces
+from bake.ways import way_records
 from bake.coarse_plan import coarse_bodies
 from bake.edges import step as edges
 from bake.edges import transform_edges

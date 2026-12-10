@@ -73,7 +73,7 @@ def kit_sides(folder):
         import zlib
         raw = zlib.decompress(raw[1:])
     import numpy as np
-    from bake.side_pieces import RECORD
+    from bake.side_pieces.side_pieces import RECORD
     size = struct.unpack_from("<I", raw, 4)[0]
     header, body = json.loads(raw[8:8 + size]), np.frombuffer(raw[8 + size:], dtype=RECORD)
     if header.get("open_world_kits") != "model_inside":

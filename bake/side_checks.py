@@ -1,6 +1,6 @@
 """The rule checks of the side pieces (borders design §10: T0, T1, T3, T7, T8), pure functions over numpy columns and plain lists.
 
-bake/side_pieces.py places the pieces and calls these; tests/test_side_pieces.py calls them on synthetic land and sides. Nothing here reads a file.
+bake/side_pieces/side_pieces.py places the pieces and calls these; tests/test_side_pieces.py calls them on synthetic land and sides. Nothing here reads a file.
 
   gaps()        the free spans along a side's line (T0, T8): what no piece of height >= CLOSE_H covers and the land does not close
   footing()     T1: the base height of a piece on the ground and whether it stands inside [-bury, +FLOAT] of the land
@@ -10,13 +10,15 @@ bake/side_pieces.py places the pieces and calls these; tests/test_side_pieces.py
   T9 (the same call, a bridge's corridor, BRIDGE_CLEAR_H): nothing taller than 0.05 on a bridge's deck or in its approach at both ends (the user, 2026-11-05);
      and no piece in water (side_pieces.in_water: a ford's stones and reeds excepted)
 
-Ground is a Ground (bake/side_pieces.py) or anything with `.at(X, Y)` over numpy arrays of world east and north.
+Ground is a Ground (bake/side_pieces/side_pieces.py) or anything with `.at(X, Y)` over numpy arrays of world east and north.
 """
 from __future__ import annotations
 
 import math
 
 import numpy as np
+
+from bake.side_pieces.walk_step import WALK_STEP
 
 GAP_MOST = 0.9          # T0: the widest walkable gap along a closed side stays under this
 HEAP_CREST = {"scree": 0.6, "rubble": 0.6, "rapids": 0.7, "rock": 0.75, "thicket": 0.75}   # rock, thicket: round models, drawn by their longest axis at a random yaw (MAPEDIT.407, 690)   # a heap closes over this share of its base only, its slopes are walked over (the user at 5245, 117226, 5806, 117141, 118019:
@@ -30,7 +32,6 @@ CLEAR_WAY = 2.6         # T3: an exit's clear way
 BRIDGE_CLEAR_H = 0.05   # T9: nothing taller than this stands in a bridge's way (the deck and the approach on both banks): no blocks on the way to and from it
 BRIDGE_HALF_W = 6.0     # T9: the approach's half width (the deck's 3.5, WayShape.DECK_WIDTH 7, and two and a half units each side; the user, 2026-11-05)
 BRIDGE_HALF_LEN = 16.0  # T9: from the deck's middle: the whole bridge room (half a cell, 8 each way) and the near half of each bank room (8 more)
-WALK_STEP = 0.6         # the walk rule: no step over 0.6 between two points 0.5 apart
 FLOAT = 0.05            # T1: a piece stands at most this far over the ground
 HERO_BURY = 0.15        # T1: a hero rock is buried by at least this share of its height
 OVERHANG_MOST = 0.1     # T1: nothing hangs over a drop by more than this share of its width

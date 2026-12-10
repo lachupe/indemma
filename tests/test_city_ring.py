@@ -326,7 +326,7 @@ class PlateDoorKeepsTheRingOff(unittest.TestCase):
 
     def test_the_rings_module_in_a_plate_doors_way_goes(self):
         import numpy as np
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         ring_clear = ring.clear
         g = sp.Geo("3893:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
         rec = {"frame": "plate", "entrance": {"at": [8.0 + sp.PLAN_SHIFT, 0.0 + sp.PLAN_SHIFT], "width": 4.0, "type": "portal", "state": "closed"}}
@@ -349,7 +349,7 @@ class RingKeepsOffABridge(unittest.TestCase):
     def test_a_low_course_piece_on_a_bridges_way_goes_and_on_an_exits_way_stays(self):
         import numpy as np
         from bake import side_checks as chk
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         g = sp.Geo("1:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
         tuft = sp.Piece(g, "tuft", "course", 8.0, 0.3, 0.6, 0.6, 0.3, 0.0, 0x808080, 0.0, 0.0, "hedge")
@@ -412,7 +412,7 @@ class GemRing(unittest.TestCase):
     def lay(self, row):
         import numpy as np
         from collections import Counter
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
         pieces, geos = {}, {}
         keys = ring.lay_gems(sp, {"gem_rings": [row]}, pieces, geos, ground, {}, Counter())[row["id"]]
@@ -443,7 +443,7 @@ class InterfaceLeafWay(unittest.TestCase):
 
     def test_a_city_leaf_way_with_nothing_laid_has_no_seat(self):
         # face_walls(): `course:city` for a leaf only where the city laid something; nothing laid is no seat (T8), never a seat in nothing
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         from tests import test_leaf_seat as ls
         res = dict(ls.passes(sides={ls.KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}}), interface=[ls.KEY])
         answers, unseated, unlaid = sp.face_walls(res, [], {ls.KEY: ls.leaf_row()}, {ls.KEY: ls.door_way()})

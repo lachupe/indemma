@@ -201,7 +201,7 @@ class Enclosure(unittest.TestCase):
         from bake.coarse_plan import coarse_bodies as cb
         from bake import side_compose as sc
         from bake import side_kits as sk
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         from tests import test_side_kits as tk
         results = {}
         for name, takers in (("covered", [((-8.0, 8.0, 8.0, 14.0), "gem.test")]), ("bare", [])):

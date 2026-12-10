@@ -609,7 +609,7 @@ def census(ctx, frames=None):
 def floating_pieces(pieces, floors, land):
     """{edge key: count} of the world frame's pieces (a tree's canopy aside, aloft by design) whose base stands more than a storey over the
     land (the highest of the 3x3 map cells round its point: land(cx, cy) -> height or None) AND over the drawn floor of every room of its edge
-    (`floors` {room: floor}): a wall or stone hanging in the air. Read-only; the stage lays them (bake/side_pieces.py)."""
+    (`floors` {room: floor}): a wall or stone hanging in the air. Read-only; the stage lays them (bake/side_pieces/side_pieces.py)."""
     c = pieces.cols
     found = collections.Counter()
     for i in np.flatnonzero((c["frame"] == 0) & ~c["canopy"]):

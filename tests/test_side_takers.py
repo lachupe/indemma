@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake import side_checks as chk  # noqa: E402
 from bake import side_takers as st  # noqa: E402
-from bake.side_pieces import Geo  # noqa: E402
+from bake.side_pieces.side_pieces import Geo  # noqa: E402
 
 COURSE = {"wave": 10.0, "swell": 20.0, "phase": 0.0, "amp": 0.0}
 
@@ -126,7 +126,7 @@ class TestKitWall(unittest.TestCase):
         from bake.coarse_plan import coarse_bodies as cb
         from bake import side_compose as sc
         from bake import side_kits as sk
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         from tests import test_side_kits as tk
         import numpy as np
         rooms, edges = tk.house_map()               # the house h on cell (1, 0); the cell north of it is an instance's icon
@@ -158,7 +158,7 @@ class TestYard(unittest.TestCase):
         self.assertEqual(st.yard({"blocker": "ruined_wall", "family": "ruin"})["blocker"], "ruined_wall")
 
     def test_every_yard_kind_is_a_straight_built_line_the_side_pass_lays(self):
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         for kind in set(st.YARD_KINDS) | set(st.YARD_OF.values()):
             self.assertIn(kind, sp.SPEC, kind)
         for kind in set(st.YARD_OF.values()):

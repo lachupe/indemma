@@ -18,7 +18,7 @@ import os
 
 def of_folder(world_dir):
     """The support of a bake folder: its drawn land (world.json, height_fine.bin, cuts.bin, water_sheet.bin)."""
-    from bake import side_pieces as sp
+    from bake.side_pieces import side_pieces as sp
     return sp.ground_of(os.path.join(world_dir, "world.json"), os.path.join(world_dir, "height_fine.bin"))
 
 

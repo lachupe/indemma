@@ -248,7 +248,7 @@ def vacated_cells(rooms, spaces, realised=None):
     A space's footprint on such a cell keeps its own level (the entrance model's ground: world_bake laid() lays it first), held as the
     cell's plain land all the same (MAPEDIT.530: the stone temple's footprint over Alkarambar's cell was dug by 12664's drop). The one rule the land and the side pass read:
     the land lays such a cell as plain ground at its neighbours' level, never solved free under a neighbour's drop (bake/planes_region.py);
-    heights.json `vacated` hands the cells to the side pass, which lays a course facing one as a course facing land (bake/side_pieces.py).
+    heights.json `vacated` hands the cells to the side pass, which lays a course facing one as a course facing land (bake/side_pieces/side_pieces.py).
     `rooms`: the world's rooms after apply_positions()/apply_rects(); `spaces`: client_spaces()'; `realised`: {room: (west, south, width,
     height, storey)}."""
     realised = realised or {}
@@ -312,11 +312,11 @@ def land_spaces(spaces_source):
     return {e["space"] for e in (spaces_source.get("land_rooms") or {}).values()}
 
 
-VACATED_IN = 1.0         # units: a course facing a vacated cell whose pieces all fell is laid again from this far into the cell (bake/side_pieces.py)
+VACATED_IN = 1.0         # units: a course facing a vacated cell whose pieces all fell is laid again from this far into the cell (bake/side_pieces/side_pieces.py)
 
 
 def faces_vacated(world, e, sides):
-    """Whether edge `e` (bake/side_pieces.py) is one room's side (no room across) facing a vacated cell (FIX.442: world["vacated"], heights.json's;
+    """Whether edge `e` (bake/side_pieces/side_pieces.py) is one room's side (no room across) facing a vacated cell (FIX.442: world["vacated"], heights.json's;
     `sides`: direction -> (dx, dy)): its course is a course facing land, never `emptied`."""
     vacated = world.get("vacated") or ()
     a = world["rooms"].get(e.get("a"))

@@ -892,7 +892,7 @@ def way_hits(index, frame, storey, w, lets, decks=None):
     back in it, one T3 failed always does past the rounding. One rule: the census and T3 give one answer on one file."""
     import numpy as np
     from bake import side_checks as chk
-    from bake import side_pieces as sp
+    from bake.side_pieces import side_pieces as sp
     i0, j0 = math.floor(w["cx"] / sp.CELL), math.floor(w["cy"] / sp.CELL)
     box = ((i0 - 1) * sp.CELL, (j0 - 1) * sp.CELL, (i0 + 2) * sp.CELL, (j0 + 2) * sp.CELL)
     decks = decks or {}
@@ -1230,7 +1230,8 @@ def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None)
 def load_census_world(world_dir_, map_path, overlays_dir):
     """The bake's world for the census (bake/side_pieces.stage()'s first steps): the rooms where the game draws them, their floors and the
     miniatures' storeys, so the census reads a key's stretch and "drawn together" by the bake's own rules."""
-    from bake import side_miniature as smi_, side_pieces as sp
+    from bake import side_miniature as smi_
+    from bake.side_pieces import side_pieces as sp
     from bake.coarse_plan import coarse_bodies as cb  # noqa: PLC0415
     with open(os.path.join(world_dir_, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
@@ -1363,7 +1364,8 @@ def shared_holds(rooms, edges, held, stones, together, examples=12):
     side_stretches.LEAST: the outside drawer and that course both close one stretch, a double the two-key census (one frame at a time) cannot
     see. {"counts": {reason: keys}, "examples": [(held key, reason, laying key, lattice length)]}. The owner rule's number is 0
     (side_stretches.plan()'s `outside`)."""
-    from bake import side_pieces as sp, side_stretches as ss  # noqa: PLC0415
+    from bake import side_stretches as ss
+    from bake.side_pieces import side_pieces as sp  # noqa: PLC0415
     held = {k: r for k, r in held.items() if r in sp.OUTSIDE_HELD}
     eo = ss.edges_of(edges, dict(stones, **{k: () for k in held}))
     lines = collections.defaultdict(list)

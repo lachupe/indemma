@@ -268,7 +268,7 @@ variant and sides.
    the room (`MapPresentation`, `RoomBands`; `tests/outdoor_doors_smoke.gd`).
 2. A wall is shown once, by the room with the lower key (`MapWindow.update_owners()`).
 3. Natural edges wander: no band, cliff or face runs along a cell's straight edge (the bake's courses on
-   their wandering centreline, `bake/side_pieces.py`; `tests/test_side_pieces.py`).
+   their wandering centreline, `bake/side_pieces/side_pieces.py`; `tests/test_side_pieces.py`).
 4. A secret door not found leaves no trace with Discovery mode on, and no label ever names a hidden door from anything
    but the map's name (`MapPresentation.boundary()`, `door_label()`; `tests/outdoor_doors_smoke.gd`, `doors_smoke`).
 5. Every leaf fills the opening built for it, in every kind of wall (`RoomDoors`; `tests/doors_smoke.gd`).

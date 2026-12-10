@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 from bake.coarse_plan import coarse_bodies as cb
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from bake import side_checks as chk
 from bake import side_compose as sc
 from bake import side_kits as sk
@@ -329,7 +329,7 @@ class ModelReach(unittest.TestCase):
         return {"rooms": {r: {"rect": rect} for r, rect in rooms.items()}, "model_paths": paths}
 
     def line(self, rect, side):
-        from bake.side_pieces import Geo
+        from bake.side_pieces.side_pieces import Geo
         w, s, e, n = (v * 16.0 - 8.0 for v in rect)
         course = {"wave": 10.0, "swell": 20.0, "phase": 0.0, "amp": 0.0}
         ends = {"north": ((w, n), (e, n), (0.0, 1.0)), "south": ((w, s), (e, s), (0.0, -1.0)), "east": ((e, s), (e, n), (1.0, 0.0)),

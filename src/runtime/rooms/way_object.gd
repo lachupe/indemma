@@ -16,7 +16,7 @@ extends Node3D
 # (SidePieces.over_wall, Fable's calls A and D) is its marker alone (MARKER): the wall stands, the window holds nothing.
 # Door names come from the map at run time (MMapper's exit data), never from the row: nothing here names a door.
 # FIX.907 (Fable, 2026-12-04; fact face.wall): what stands on each face (`wall`), the window's depth and the face the leaf hangs on
-# (leaf.hinge, its seat) are the side stage's (bake/side_pieces.py face_walls(), stamped by bake/way_records.py set_walls()); this drawer
+# (leaf.hinge, its seat) are the side stage's (bake/side_pieces/side_pieces.py face_walls(), stamped by bake/ways/way_records.py set_walls()); this drawer
 # reads them and decides none. A row that lacks them is an unfinished bake: refused loudly (refusal()), never drawn on a default.
 
 ## What fills the window (filling(), `shown`).
@@ -106,7 +106,7 @@ static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 		return null
 	var why: String = refusal(row_in)
 	if not why.is_empty():
-		push_error("WayObject: way row %s %s: an unfinished bake (FIX.907, fact face.wall: bake/way_records.py set_walls() never stamped it); nothing drawn"
+		push_error("WayObject: way row %s %s: an unfinished bake (FIX.907, fact face.wall: bake/ways/way_records.py set_walls() never stamped it); nothing drawn"
 				% [str(row_in.get("key", "")), why])
 		return null
 	var way := WayObject.new()

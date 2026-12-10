@@ -15,7 +15,7 @@ anything is laid (plan(), FIX.793 S4b; Fable's review 2026-12-03: lay-twice-then
   Rushey front), a built line (a wall, a fence) before a heap course, a two-face key (an edge with both rooms: its faces are both rooms'
   walls) before a lone face, then the lower key (plan_rank()); every other key lays round it (side_pieces.owners_before()), never over it;
 - a way's own furniture (its frame, lintel, kit doorway, the mouth) stays its key's whatever the line: a way is its door's (FIX.793 S4a, the
-  windows of bake/way_records.py), and the other keys' courses already keep out of its corridor (side_pieces.clear_ways()).
+  windows of bake/ways/way_records.py), and the other keys' courses already keep out of its corridor (side_pieces.clear_ways()).
 Nothing laid is taken away: owners() on the laid pieces is the assert (T10, side_pieces.verify()), and an owner that laid nothing on a stretch
 it owns fails T0 (unclosed()), never mended by laying again. Ring keys ("ring:<town>", city_ring) are a town's wall, laid after, not keys of a
 room's side.

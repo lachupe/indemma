@@ -20,7 +20,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import way_records  # noqa: E402
+from bake.ways import way_records  # noqa: E402
 from bake.cave_shell import ways as shell_ways  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")

@@ -572,7 +572,7 @@ func skies() -> Dictionary:
 
 ## Step 2 (FIX.816): who draws each room the cave shell draws, and in what form, by room key: MasonryRule's answer (of(), as the room
 ## resolves) with its drawer (MasonryRule.drawer(): the room's terrain, words, sky and wall kit), {"drawer": "shell", "masonry", "hewn",
-## "cut_kit", "finish"}. A room it does not list is drawn by its builder. The shell and the frame's land read it (bake/masonry.py).
+## "cut_kit", "finish"}. A room it does not list is drawn by its builder. The shell and the frame's land read it (bake/cave_shell/masonry.py).
 var debug_ids: Array = []
 func masonries() -> Dictionary:
 	var reader := SpaceRules.new(catalogue, overlay)
@@ -614,7 +614,7 @@ func masonries() -> Dictionary:
 	return result
 
 ## Step 2: the rooms the cave shell hollows as chambers, not passages (MasonryRule.chamber(): a cavern or a chamber by its name, never a
-## passage by its name), of the terrains it may hollow (under the rock, or water), by room key: the shell reads it (bake/masonry.py
+## passage by its name), of the terrains it may hollow (under the rock, or water), by room key: the shell reads it (bake/cave_shell/masonry.py
 ## chambers(); FIX.816 step 3, its own WORD_CHAMBER and WORD_PASSAGE deleted).
 func chambers() -> Array:
 	var result: Array = []

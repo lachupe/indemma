@@ -40,7 +40,7 @@ const MODEL_OF: Dictionary[String, Array] = {
 	"tuft": ["m1121_tussock"], "log": ["m1121_log_fallen"],
 	"rock": ["m1121_boulder", "m1121_rock_angular", "m1121_rock_slab"], "stone": ["m1121_stones"], "rubble": ["m1121_stones"],
 	"scree": ["m1121_scree"],
-	# a side of ice (bake/side_pieces.py SPEC "ice": "ice-filled cracks", glaciers) is the glacier-ice mound model, long along the side; its
+	# a side of ice (bake/side_pieces/side_pieces.py SPEC "ice": "ice-filled cracks", glaciers) is the glacier-ice mound model, long along the side; its
 	# stand-in was a cluster of flat pale boxes that read as untextured white cubes on the mountains (beside the Troll Caves, 2026-11-24).
 	# Twice: the first stretched to the piece's height (tall bright shards), the second its low, darker look (LOW_LOOK)
 	"ice": ["mapedit_ice_mound", "mapedit_ice_mound"],

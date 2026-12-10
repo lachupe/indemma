@@ -35,6 +35,7 @@ from collections import defaultdict
 import numpy as np
 
 from bake import frame_land as fl
+from bake.cave_shell import shell_rock
 from bake.shared.land_codecs import DECK_THICKNESS
 from bake.shared.paths import ROOT
 from bake.shared.world_io import WorldFolder, runs_labels
@@ -321,7 +322,7 @@ def frame_pass(hits, fid, land, rows, names, gap, decks=frozenset()):
     for rid, row in rows.items():
         if rid in in_body:
             continue
-        r = fl.lattice_rect(row)
+        r = shell_rock.lattice_rect(row)
         items.append(Item(rid, "room", r, int(row[4]) * fl.LEVEL_HEIGHT + float(row[5])))
     for item in items:
         j0, j1, i0, i1 = lat.window(item.rect)

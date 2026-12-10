@@ -7,7 +7,7 @@ way too sparse for that. Just use the wall". The look rule (decided by Fable, 20
   3. a side whose kind is itself sparse (KINDS) is closed by CLOSER, low wet-brush scrub (SCRUB_H), its growth kept as dressing in front of it and
      thinly behind (lay());
   4. a gap is filled only with a closing kind (closer_of()).
-bake/side_pieces.py calls these with itself as `sp` (as bake/side_stones.py is called).
+bake/side_pieces/side_pieces.py calls these with itself as `sp` (as bake/side_stones.py is called).
 """
 from __future__ import annotations
 

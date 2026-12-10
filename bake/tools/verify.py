@@ -809,7 +809,7 @@ def verify_held(folder, fine, expect, sheets=None):
 
 
 def verify_ground_ways(folder, fine, world, expect):
-    from bake import way_records
+    from bake.ways import way_records
     from bake.shared import land_samples
     from bake.shared.grid import CELL_UNITS
     path = way_records.path_in(folder)

@@ -4,7 +4,7 @@ FIX.496b: a side is closed where its closing pieces make one barrier from end to
 the side's line (side_pieces.blocking_spans()) passed a scatter of rocks staggered across the band, which the user walked between in play (MAPEDIT.624,
 117226: "north is still traversible", two boulders two units apart in depth with 1.2 units of grass between them).
 
-bake/side_pieces.py run() calls open_gaps() on what it laid; its header carries the sides with a gap (bake/side_frames.py, `open_sides`), and
+bake/side_pieces/side_pieces.py run() calls open_gaps() on what it laid; its header carries the sides with a gap (bake/side_frames.py, `open_sides`), and
 tests/test_side_listing.py holds their count to tests/open_sides_ratchet.json. The user, 2026-11-13 (MAPEDIT.622-703): "north is fully open,
 though there is no exit at all" -- exits decide passage, so a side with none is closed along its whole length, by the land or by what stands.
 """

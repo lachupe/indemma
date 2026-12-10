@@ -9,11 +9,10 @@ party wall, a building against a cave)."""
 from __future__ import annotations
 
 from bake.room_rules import wall_kits
+from bake.side_pieces.ruined_kits import RUINED_KITS
 
 LOOK = "look/"
 KIT = "kit:"
-RUINS = {"dwarven": "dwarven_ruined", "elven": "elven_ruined", "elven_house": "elven_house_ruined", "numenorean": "numenorean_ruined",
-         "mannish": "mannish_ruined"}
 TWO_KITS, TWO_LOOKS, OTHER_PACK, KIT_AND_LOOK = "two kits", "two looks", "another family's pack", "a kit and a look"
 
 
@@ -38,7 +37,7 @@ def lines():
     for kit, row in kits.items():
         join(kit, str(row.get("beside_roof", "")))
         join(kit, str(row.get("outside", "")))
-    for whole, ruined in RUINS.items():
+    for whole, ruined in RUINED_KITS.items():
         join(whole, ruined)
     return {kit: find(kit) for kit in kits}
 

@@ -331,7 +331,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     say("planes and faces: the sea before the tiles: %d texels" % write_sea_mask(world, json.load(open(os.path.join(world, "world.json")))["classes"]))
     pc.sea = pf.load_sea(pc.keep)                   # read once here, before the tiles fork, not in every tile's process
     pc.aprons = pf.load_aprons(pc.keep)
-    from bake import way_records
+    from bake.ways import way_records
     pc.front_stairs = way_records.front_stair_boxes(world)
     say("planes and faces: the front stairs of %d rooms (%s): their plates are made where they stand" % (len(pc.front_stairs), way_records.FRONT_STAIRS))
     # the hand's height statements (the bake's --statements): their rooms keep the floors the bake's story gave them

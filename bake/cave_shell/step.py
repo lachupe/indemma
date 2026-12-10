@@ -452,7 +452,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     zones.write(out, standing)
     records = room_data.way_records(edges)
     if records is not None:      # the ways the shell cut and seated, back into the bake's way records (FIX.795)
-        from bake import way_records
+        from bake.ways import way_records
         way_records.set_shell(records, seated)
         way_records.set_shell_windows(records, widths)
         way_records.set_shell_crossings(records, crossings)

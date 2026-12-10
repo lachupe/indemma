@@ -1,4 +1,4 @@
-"""FIX.833 hole 2c, the side stage's exit windows on made maps (bake/side_pieces.py prepare(), flagged_ways(), exit_way(), verify()'s T3): every
+"""FIX.833 hole 2c, the side stage's exit windows on made maps (bake/side_pieces/side_pieces.py prepare(), flagged_ways(), exit_way(), verify()'s T3): every
 flagged exit's window is kept clear by the stage that lays the pieces, and the one rule names a way drawn as another room's face's marker.
 
 - a flagged face of a way to no room of the map (`unmapped`, a void) stays unclosed: held `open`, nothing in its window;
@@ -16,7 +16,7 @@ from bake.coarse_plan import coarse_bodies as cb
 from bake import side_checks as chk
 from bake import side_compose as sc
 from bake import side_kits as sk
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from tests import way_windows  # noqa: F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
 

@@ -13,7 +13,7 @@ from bake.coarse_plan import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_frames as sf
 from bake import side_kits as sk
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from bake import side_frame as sfr
 from bake import side_portals as portals
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)

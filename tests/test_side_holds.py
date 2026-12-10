@@ -9,7 +9,7 @@ import unittest
 from bake import side_checks as chk
 from bake import side_kits as sk
 from bake import side_miniature as smi
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from bake import side_small as sm
 from tests import test_side_kits as tk
 

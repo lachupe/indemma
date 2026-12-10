@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A read-only census of the vertical ways' footprints (block B10, FIX.606, FIX.795), end by end, in three classes, read off the way records
-the bake wrote (data/world/ways.json.gz, bake/way_records.py: the rules placed every way once, in bake/steps/bake_ways.gd; this census
+the bake wrote (data/world/ways.json.gz, bake/ways/way_records.py: the rules placed every way once, in bake/steps/bake_ways.gd; this census
 recomputes no spot):
 
   opening_off_plate   a way down the rules stood on its plate (`fit_plate`) away from their own spot: `moved` the plate search put it
@@ -37,7 +37,7 @@ from bake.shared.paths import ROOT
 
 CLASSES = ("opening_off_plate", "arrow_buried", "piece_into_neighbour")
 
-from bake import way_records
+from bake.ways import way_records
 
 from bake.shared.grid import CELL_UNITS as GRID
 
@@ -78,7 +78,7 @@ class Rects:
         return (w + wd / 2.0, s + ht / 2.0)
 
     def way_frame(self, k):
-        """Room `k`'s own frame in plan units (bake/way_records.py RoomFrame, FIX.905): where its way records' spots and shapes stand."""
+        """Room `k`'s own frame in plan units (bake/ways/way_records.py RoomFrame, FIX.905): where its way records' spots and shapes stand."""
         _f, _w, _s, wd, ht, _st = self.rect[k]
         mx, my = self.middle(k)
         return way_records.RoomFrame((mx * GRID, my * GRID), (wd, ht), self.scale.get(k, 1.0))

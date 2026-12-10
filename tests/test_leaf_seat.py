@@ -1,4 +1,4 @@
-"""FIX.907 (Fable, 2026-12-04): one owner for what stands on a way's face (fact face.wall, bake/side_pieces.py face_walls()), and the seat of a
+"""FIX.907 (Fable, 2026-12-04): one owner for what stands on a way's face (fact face.wall, bake/side_pieces/side_pieces.py face_walls()), and the seat of a
 way with a leaf (side_stretches.seat()): the face the leaf hangs on, first that applies: (1) a model owns the face (a miniature, an instance,
 a way walked through); (2) the one face whose side closes; (3) the door's word; (4) face a. A seat whose own record closes its side and laid
 nothing is T8. Rules on made maps and made stage results, no map state.
@@ -17,9 +17,9 @@ from bake.coarse_plan import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_frame as fr
 from bake import side_kits as sk
-from bake import side_pieces as sp
+from bake.side_pieces import side_pieces as sp
 from bake import side_stretches as st
-from bake import way_records
+from bake.ways import way_records
 from tools import door_fit
 from tests import way_windows  # noqa: F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk

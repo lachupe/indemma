@@ -31,13 +31,13 @@ import os
 
 from bake import side_checks as chk
 from bake.shared import grid
+from bake.side_pieces.yard_kinds import YARD_KINDS
 
 CELL = grid.CELL_UNITS      # bake/shared/grid.py: world units across a cell
 HALF = CELL / 2.0           # side_pieces.PLAN_SHIFT: a lattice corner c stands at c * CELL - HALF
 BACK_IN = 0.25              # building_fronts.BACK_IN: an inside front's back stands this far short of its side line
 NORMAL = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 ICON = "icon"               # the held reason of a line a frame's icon covers whole (side_pieces.run())
-YARD_KINDS = ("fence", "field_fence", "hedgerow", "drystone_wall", "broken_wall", "ruined_wall")   # built lines: one barrier end to end
 YARD_OF = {"wood": "hedgerow", "rock": "drystone_wall", "bank": "drystone_wall", "front": "drystone_wall"}   # family -> its yard's line
 KEEP_FAMILIES = ("water",)  # a shore, a reed bed, a stream's bed: the water closes the plot as it is
 

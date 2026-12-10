@@ -53,6 +53,7 @@ from bake.surface import desolation as dz
 from bake import side_compose as sc
 from bake import side_frame as fr
 from bake import side_one_wall as one_wall
+from bake.side_pieces.ruined_kits import RUINED_KITS
 from bake.side_plan import side_stand as sstand
 from bake.room_rules import wall_kits
 
@@ -195,7 +196,7 @@ def decide(world, e):
     if not on_land:
         return "client"
     if not all(faces) or family_of(faces) not in wall_kits.packs():
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         return None if e.get("kind") in WAY_KINDS and sp.leaf_way(world, e) and not lone_face(world, e, way=True) else "client"
     return "lay"
 
@@ -293,11 +294,6 @@ def shared(room, side, other, other_side):
         return False
     lo, hi = sorted((p[1 - axis], q[1 - axis])), sorted((r[1 - axis], t[1 - axis]))
     return min(lo[1], hi[1]) - max(lo[0], hi[0]) > 0
-
-
-# The kit a ruined or razed room (the desolation record, FEAT.318 step 2) wears instead of the whole one: the installed ruined variants, one rule with
-# WallKitRule.STATE_KITS (which says it for a room the readings' own `materials.state` calls ruined). Variant choice, no mesh cutting.
-RUINED_KITS = one_wall.RUINS
 
 
 def ruined_of(world, room, kit):
@@ -444,7 +440,7 @@ def tiers(lows, height, built, shared=True):
 
 
 def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None):
-    """The pieces of kit edge `rec` on side frame `g` (P: bake/side_pieces.py, for its Piece): Piece objects with z set. Where the whole wall would
+    """The pieces of kit edge `rec` on side frame `g` (P: bake/side_pieces/side_pieces.py, for its Piece): Piece objects with z set. Where the whole wall would
     stand in an exit's way (`index`: side_pieces' corridors by cell, T3), the way left clear (S4 B5): another room's way that crosses the side's line
     (two rooms on one cell line, a room drawn beside a tower's stair) gets a gap in the wall there, half walls either side as a kit doorway's but no
     doorway piece (the way is not this side's), widened until no piece stands in it. [] where it cannot be: a bridge's way along or over the side

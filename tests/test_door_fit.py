@@ -106,7 +106,7 @@ class Form(unittest.TestCase):
     def test_a_cut_the_side_stage_makes_is_never_an_arch(self):
         """The edge step chose the leaf's form for a square cut before the cut was made (WayOpening.fitted_leaf()): set_walls() refuses an
         arched cut, which would hang a board in an arch."""
-        from bake import way_records
+        from bake.ways import way_records
         key = "1:east|2:west"
         row = {"key": key, "faces": {"a": {"room": "1"}}, "leaf": {"kind": "plank", "size": [1.2, 2.2]}, "drawer": "way_object"}
         with self.assertRaises(ValueError):
@@ -135,7 +135,7 @@ class ModelSeat(unittest.TestCase):
                 "faces": {"a": {"room": "1", "window": {"width": 1.2, "height": 2.2}}, "b": {"room": "2", "window": {"width": 1.2, "height": 2.2}}}}
 
     def stamp(self, row, model):
-        from bake import way_records
+        from bake.ways import way_records
         face = {"wall": "model:space:hut", "depth": 0.6}
         if model is not None:
             face["model"] = model
@@ -150,7 +150,7 @@ class ModelSeat(unittest.TestCase):
             self.assertTrue(door_fit.leaf_row(row), "the leaf stays WayObject's (never dropped)")
 
     def test_the_models_own_leaf_on_the_face_draws_the_door(self):
-        from bake import way_records
+        from bake.ways import way_records
         row = self.stamp(self.row(), {"file": "res://assets/x/hut.glb", "face": "front", "leaf": True})
         self.assertEqual(row["drawer"], "model:space:hut")
         self.assertEqual(row["by"]["drawer"], way_records.MODEL_LEAF_BY)
@@ -158,7 +158,7 @@ class ModelSeat(unittest.TestCase):
         self.assertEqual(door_fit.report({row["key"]: row}, {}), {row["key"]: door_fit.MODEL_DRAWN})
 
     def test_a_model_on_a_face_that_is_not_a_model_wall_is_refused(self):
-        from bake import way_records
+        from bake.ways import way_records
         row = self.row()
         with self.assertRaises(ValueError):
             way_records.set_walls({"sides": {"rows": {row["key"]: row}}}, {row["key"]: {"faces": {"a": {
@@ -261,25 +261,26 @@ class Cut(unittest.TestCase):
            "leaf": {"kind": "thicket", "size": [1.2, 2.2]}, "drawer": "way_object"}
 
     def test_a_frame_that_sets_a_height_is_the_cut(self):
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         ent = {self.ROW["key"]: [0.0, 1.2, "gate", "", {"frame": "posts_lintel", "opening": [1.2, 2.4]}]}
         self.assertEqual(sp.cut_of(self.ROW, ent, {}, 0.6), {"width": 1.2, "height": 2.4, "shape": "square", "depth": 0.6})
 
     def test_a_gap_with_no_top_is_as_tall_as_what_stands_beside_it(self):
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         ent = {self.ROW["key"]: [0.0, 4.0, "doorway", "", {"frame": "none"}]}
         pieces = {self.ROW["key"]: [self.P(4.15), self.P(3.9), self.P(9.0, role=sorted(sp.CLOSING_OFF)[0])]}
         self.assertEqual(sp.cut_of(self.ROW, ent, pieces, 0.6), {"width": 4.0, "height": 4.15, "shape": "open", "depth": 0.6})
 
     def test_no_entrance_row_no_cut(self):
-        from bake import side_pieces as sp
+        from bake.side_pieces import side_pieces as sp
         self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6))
         self.assertIsNone(sp.cut_of(self.ROW, {self.ROW["key"]: [0.0, 1.2, "model", "", {}]}, {}, 0.6))
 
     def test_a_ring_gate_is_the_cut_of_a_way_the_stage_handed_to_the_ring(self):
         """Slice 5: a town ring's gate (no entrance row of the side stage's) cuts the opening: the gap between its flanks, as tall as the
         flank module, open to the top (city_ring.gate_cut()); the face's own key finds it too (a way split between two frames)."""
-        from bake import city_ring, side_pieces as sp
+        from bake import city_ring
+        from bake.side_pieces import side_pieces as sp
         cut = city_ring.gate_cut({"ruined": False}, city_ring.STONE, 3.4, 1.0)
         self.assertEqual(cut, {"width": 3.4, "height": city_ring.MODULE[city_ring.STONE][2], "shape": "open"})
         self.assertEqual(city_ring.gate_cut({"ruined": True}, city_ring.STONE, 3.4, 1.0)["height"], city_ring.MODULE["ruin"][2])
@@ -289,7 +290,7 @@ class Cut(unittest.TestCase):
 
     def test_set_walls_writes_the_cut_once_and_the_leaf_fits_it(self):
         import copy
-        from bake import way_records
+        from bake.ways import way_records
         doc = {"sides": {"rows": {self.ROW["key"]: copy.deepcopy(self.ROW)}}}
         cut = {"width": 4.0, "height": 4.15, "shape": "open", "depth": 0.6}
         way_records.set_walls(doc, {self.ROW["key"]: {"faces": {"a": {"wall": "kit", "depth": 0.6}}, "hinge": "a", "opening": cut}})

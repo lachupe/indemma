@@ -11,7 +11,8 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import frame_land as fl  # noqa: E402
+from bake import frame_land as fl
+from bake.cave_shell import shell_rock  # noqa: E402
 from bake import side_frames as sf  # noqa: E402
 
 LH = fl.LEVEL_HEIGHT
@@ -187,15 +188,15 @@ class ShellFrame(unittest.TestCase):
         plane = fl.shell_plane(mixed, {"1", "2"})
         self.assertEqual(plane.wide, 5 + 2 * fl.SHELL_REACH)
         px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
-        rects = {rid: fl.lattice_rect(r) for rid, r in mixed.items()}
-        self.assertTrue(np.array_equal(plane.plane, fl.shell_rock(rects, ["1", "2"], sorted(mixed), px, py)))
+        rects = {rid: shell_rock.lattice_rect(r) for rid, r in mixed.items()}
+        self.assertTrue(np.array_equal(plane.plane, shell_rock.shell_rock(rects, ["1", "2"], sorted(mixed), px, py)))
         self.assertFalse(plane.plane[mask(SimpleNamespace(west=plane.west, north=plane.north, wide=plane.wide, deep=plane.deep, height=plane.plane), mixed["3"])].any(), "the kept room's own points went to the shell")
         self.assertIsNone(fl.shell_plane(mixed, set()))
         landed = dict(mixed, **{"4": row(4, 0, 1, sky="open")})
         land = fl.make(landed, shelled={"1", "2"}, mouths=[("2", "north")])
         lx, ly = fl.point_axes(land.west, land.north, land.wide, land.deep)
-        lrects = {rid: fl.lattice_rect(r) for rid, r in landed.items()}
-        rock = fl.shell_rock(lrects, ["1", "2"], sorted(landed), lx, ly)
+        lrects = {rid: shell_rock.lattice_rect(r) for rid, r in landed.items()}
+        rock = shell_rock.shell_rock(lrects, ["1", "2"], sorted(landed), lx, ly)
         self.assertTrue(np.all(rock[land.kind == fl.SHELL]), "a land's SHELL point is not the plane's")
         self.assertFalse(np.any(land.kind[mask(land, row(1, 1, 0))] == fl.SHELL), "the strip past the mouth went to the shell in the land")
 
@@ -214,15 +215,15 @@ class ShellFrame(unittest.TestCase):
         caves = {"1": row(0, 0, 0, sky="underground", terrain="CAVERN"), "2": row(1, 0, 0, sky="underground", terrain="CAVERN")}
         edges = [{"a": "2", "b": "9", "dir_a": "east", "dir_b": "west", "exit_a": True, "exit_b": True, "kind": "drawn", "passage": "into-space"},
                  {"a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "exit_a": True, "exit_b": True, "kind": "open", "passage": "level"}]
-        ways = fl.frame_ways_out(caves, edges)
+        ways = shell_rock.frame_ways_out(caves, edges)
         self.assertEqual(ways, [("2", "east")])
         plane = fl.shell_plane(caves, {"1", "2"}, ways)
         px, py = fl.point_axes(plane.west, plane.north, plane.wide, plane.deep)
-        x0, y0, x1, y1 = fl.outside_box(fl.lattice_rect(caves["2"]), "east")
+        x0, y0, x1, y1 = shell_rock.outside_box(shell_rock.lattice_rect(caves["2"]), "east")
         cell = ((py > y0) & (py < y1))[:, None] & ((px > x0) & (px < x1))[None, :]
         self.assertTrue(cell.any(), "the plane reaches the outside cell")
         self.assertFalse(plane.plane[cell].any(), "the outside cell went to the shell")
-        self.assertTrue(plane.plane[~fl.outside({k: fl.lattice_rect(r) for k, r in caves.items()}, ways, px, py)].all())
+        self.assertTrue(plane.plane[~fl.outside({k: shell_rock.lattice_rect(r) for k, r in caves.items()}, ways, px, py)].all())
 
 
 class Terraces(Rules, unittest.TestCase):
@@ -617,7 +618,7 @@ class SideGround(unittest.TestCase):
     def test_flat_ground_past_the_rooms_is_the_frames_land(self):
         rows = {"30": row(0, 0, 0), "31": row(6, 0, 2)}
         land = fl.make(rows)
-        here = {"30": {"rect": fl.lattice_rect(rows["30"]), "floor": 0.0}}
+        here = {"30": {"rect": shell_rock.lattice_rect(rows["30"]), "floor": 0.0}}
         ground = sf.flat_ground(here, 0, land, 0)
         far = ground.fine[0, -1]
         self.assertAlmostEqual(float(far), float(land.at_points(ground.west, ground.north, ground.fine.shape)[0, -1]), places=3)

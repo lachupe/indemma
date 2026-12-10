@@ -128,7 +128,8 @@ from bake.land.solve_stage import solve_stage
 from bake.land.land_stage import land_stage
 from bake.land.room_land import room_land
 from bake.shared.world_io import derived_coarse  # noqa: E402,F401
-from bake import cave_shell, side_compose, side_pieces
+from bake import cave_shell, side_compose
+from bake.side_pieces import side_pieces
 from bake.coarse_plan import coarse_bodies
 from bake.land import horns
 from bake.side_plan import side_hand
@@ -248,7 +249,7 @@ def argument_parser():
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
     parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
-                        "final plates and seated in the cave shell into OUT/ways.json.gz (bake/way_records.py)")
+                        "final plates and seated in the cave shell into OUT/ways.json.gz (bake/ways/way_records.py)")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
                         "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
@@ -775,9 +776,9 @@ def planes_stage(ctx):
 
 
 def vertical_ways_after_planes(out, rooms, given=None):
-    """The way records (FIX.795: bake/steps/bake_ways.gd's `--ways FILE`) taken into OUT (bake/way_records.py take_in()); the cave shell then
+    """The way records (FIX.795: bake/steps/bake_ways.gd's `--ways FILE`) taken into OUT (bake/ways/way_records.py take_in()); the cave shell then
     cuts and seats its rooms' ways from them. Imported here, so its code is the planes stage's."""
-    from bake import way_records
+    from bake.ways import way_records
     return way_records.take_in(out, given, log)
 
 

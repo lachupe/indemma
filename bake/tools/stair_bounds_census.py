@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 from bake import planes_faces as pf  # noqa: E402
 from bake import planes_region  # noqa: E402
 from bake.shared import land_samples  # noqa: E402
-from bake import way_records  # noqa: E402
+from bake.ways import way_records  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 
 BOUNDS = ("block", "face", "core", "land")

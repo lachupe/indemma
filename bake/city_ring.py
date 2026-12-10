@@ -775,7 +775,7 @@ def wet_at(ground, xs, ys):
     wet = ~np.isnan(np.asarray(ground.water_at(xs, ys), float))
     land = getattr(ground, "land_wet", None)
     if land is not None:
-        from bake.side_pieces import CELL
+        from bake.side_pieces.side_pieces import CELL
         px = np.floor((np.asarray(xs, float) / CELL - (ground.west - 0.5)) * ground.per).astype(np.int64)
         py = np.floor(((ground.north + 0.5) - np.asarray(ys, float) / CELL) * ground.per).astype(np.int64)
         inside = (px >= 0) & (px < land.shape[1]) & (py >= 0) & (py < land.shape[0])

@@ -24,7 +24,7 @@ const SKIRT: float = 0.7
 ## The pieces' base is under the land by a little (bake FOOT: [-bury, +0.05]); the ground is this above it.
 const GROUND_LIFT: float = 0.0
 ## Where the land is read (`land`), the bank's base stands this far under it: the bake seats a mound a share of its height into the land
-## (bake/side_pieces.py SPEC "bank": 0.1 to 0.5 of 0.7, about 0.2), and the bank's approved height is the one it had on its pieces' own z.
+## (bake/side_pieces/side_pieces.py SPEC "bank": 0.1 to 0.5 of 0.7, about 0.2), and the bank's approved height is the one it had on its pieces' own z.
 const LAND_SINK: float = 0.2
 ## A piece whose land rises this much a unit or more has no cap: a bank is a rise on near-level land; on a hillside or a step the land is
 ## the bank, and a mound laid on it read as a pale torn sheet (FIX.544: 2736, 2733, 118878, 13882 at slopes of 0.3 to 0.6; the room

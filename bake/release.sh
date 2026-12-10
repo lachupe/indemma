@@ -139,7 +139,7 @@ if (( run )); then
   done
 fi
 log_tag=6e step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" --stage=land "--out=$edges_land"
-log_tag=6c step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
+log_tag=6c step 6 "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
 mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" \
   "--people=$people" "--ledges=$ledges")
 log_tag=6w step 6 "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
@@ -154,7 +154,7 @@ step 7 "world bake (stage 2, the ledges notched)" env "MUME_BAKE_RUNS=$work/runs
 mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(realpath -m "$release")" "--out=$inputs/.ways_seated.json.gz" \
   "--shell=$shell_rooms" "--edges=$edges_land" "--people=$people")
 log_tag=8s step 8 "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
-log_tag=8r step 8 "the seated ground ways put into the world's records" python3 -m bake.way_records seat-ground "--world=$release" "--seated=$inputs/.ways_seated.json.gz"
+log_tag=8r step 8 "the seated ground ways put into the world's records" python3 -m bake.ways.way_records seat-ground "--world=$release" "--seated=$inputs/.ways_seated.json.gz"
 step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.transform_layout step "--map=$map" "--world=$(realpath -m "$release")"
 log_tag=8o step 8 "who draws the ground at every point" python3 -m bake.ground_owners "--world=$release"
 log_tag=8i step 8 "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs "$release" "--map=$map"

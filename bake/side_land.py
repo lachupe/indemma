@@ -81,7 +81,7 @@ def classes_of(edge):
 
 def class_reason(edge):
     """Why an edge is no walked way on the land by its rooms' classes alone (None: it may be one): plate (indoors, under, a local space), city, swum
-    (water to water, the user's Q3). bake/side_pieces.py's T3 counts the land only where this is None."""
+    (water to water, the user's Q3). bake/side_pieces/side_pieces.py's T3 counts the land only where this is None."""
     ca, cb = classes_of(edge)
     reason = SKIP_CLASSES.get(ca) or SKIP_CLASSES.get(cb)
     return reason or ("swum" if ca == "water" and cb == "water" else None)
@@ -215,7 +215,7 @@ def stepped(h, water_at, made, seed, s=GRADE, level=None, risers_at=None):
     """Steps down a high bank (the user's Q2), the profile read from the land end (index 0) to the first wet sample `water_at`: risers of at most
     `s` with treads between them, then a flat landing DRY over the water's edge for LANDING samples. On a made way the risers are even; on a wild bank
     (Q1: no built steps out in the wild) rough, uneven by `seed`. None when the bank is too short for its drop (graded() serves then).
-    `risers_at`: a list that gets each riser's sample (from the land end), for the treads' stones (bake/side_pieces.py lay_steps())."""
+    `risers_at`: a list that gets each riser's sample (from the land end), for the treads' stones (bake/side_pieces/side_pieces.py lay_steps())."""
     h = np.asarray(h, float)
     top, low = h[0], (h[water_at] if level is None else level) + DRY
     drop = top - low
@@ -709,7 +709,7 @@ def apply(world, fine, box, held, wet, sheet, map_path=None, firm=None, water=No
               "steep_pairs": [[w["a"], w["b"]] for w in ways if w["key"] in set(after)]}       # (every one: bake/sockets/socket_fit.py post() reads them)
     world.dump("side_land.json", {"what": "bake/side_land.py: the flights down the high banks to the water (the user's Q2) and down the made ways' high drops "
                                           "(Q1), each tread's distance from its top and its rise; and the notches cut into a stand (`notch`: the lip model's place, the way down, "
-                                          "the cut's depth); bake/side_pieces.py lays them as the pseudo side steps:<edge key>",
+                                          "the cut's depth); bake/side_pieces/side_pieces.py lays them as the pseudo side steps:<edge key>",
                                   "flights": rep["steps"]},
                separators=(",", ":"))
     say("side land: %d walked ways (exempt %s); over the walk rule before %d, after %d (made steep %d); %d points set; %s" % (

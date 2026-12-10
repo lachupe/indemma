@@ -29,8 +29,8 @@ DOTTED = re.compile(r"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)+(:\w+)?$")
 STRICT_ONLY = frozenset(("global_write",))
 KEYS = ("file", "A", "A_module", "B", "B_module")
 ENTRY_ALIASES = {"bake.tools.verify": "bake.verify"}
-_SIDE_MEMO = (("bake.side_keys", "Memo"), ("bake.side_pieces", "candidates"))
-_SIDE_CENSUS = (("bake.side_pieces", "open_gaps"), ("bake.side_pieces", "census_view"))
+_SIDE_MEMO = (("bake.side_keys", "Memo"), ("bake.side_pieces.side_pieces", "candidates"))
+_SIDE_CENSUS = (("bake.side_pieces.side_pieces", "open_gaps"), ("bake.side_pieces.side_pieces", "census_view"))
 ENTRY_FUNCTIONS = {
     "facts": (("bake.facts.transform_facts", MAIN),),
     "people": (("bake.people.transform_people", MAIN),),

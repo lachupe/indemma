@@ -1,4 +1,4 @@
-"""FEAT.318: fallen fences and the people of a ruin course (split from bake/side_pieces.py). The functions take the `side_pieces` module as `sp`."""
+"""FEAT.318: fallen fences and the people of a ruin course (split from bake/side_pieces/side_pieces.py). The functions take the `side_pieces` module as `sp`."""
 
 from bake.surface import desolation
 
