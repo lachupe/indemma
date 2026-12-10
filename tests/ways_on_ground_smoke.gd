@@ -19,7 +19,8 @@ extends "res://tests/test_support.gd"
 #     ground (a foot on the land, WayShape.FOOT_LAND: their lining reaches up to the ground at the opening's corners, so the ground
 #     over their floor is lined, not buried); printed, not held, for the rest (climbs, trees, slopes, ways up: the
 #     follow-up FIX.232, with the land rework FEAT.52);
-#   - built, at Shady Place 8475: the Descent's meshes' top no higher than the drawn ground round the opening.
+#   - built, at Shady Place 8475: the top of the opening's body (RoomWaysBuilder's Rock, Stone, Well and Dark meshes: its lining,
+#     stones and well; not its fixtures, the rope's stake and the kerbs, which stand on the lip) no higher than the drawn ground round the opening.
 
 const MapSource = preload("res://tests/map_source.gd")
 
@@ -28,6 +29,7 @@ const PROUD: float = 0.3
 const BURIED: float = 0.3
 ## The samples across a footprint, each way.
 const SAMPLES: int = 5
+const BODY: Array[String] = ["Rock", "Stone", "Well", "Dark"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -156,7 +158,7 @@ func run() -> void:
 		var top: float = -INF
 		for node: Node in descent.find_children("*", "MeshInstance3D", true, false):
 			var instance := node as MeshInstance3D
-			if instance.mesh == null or not instance.is_visible_in_tree():
+			if instance.mesh == null or not instance.is_visible_in_tree() or not str(instance.name) in BODY:
 				continue
 			var box: AABB = instance.global_transform * instance.mesh.get_aabb()
 			top = maxf(top, box.end.y)
