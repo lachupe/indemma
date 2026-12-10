@@ -101,6 +101,7 @@ def near_of(facts, folk_word, plot, measured=None):
 MODEL_BUILT = "built"
 WALL_OUT = 0.9
 HOUSE_TALLEST = folk.size_of("")["one_storey"]
+BOUNDS = {}
 READ = None
 
 
@@ -108,11 +109,8 @@ def model_size(path):
     """(x, y, z) size of the model file `path` (res://...glb) through its nodes' transforms, as MapRoof.file_parts() reads it; None where unreadable."""
     if READ is not None:
         READ.add(("size", path))
-    return _model_size(path)
-
-
-@code_ran.memo()
-def _model_size(path):
+    if path in BOUNDS:
+        return BOUNDS[path]
     out = None
     try:
         with open(os.path.join(ROOT, str(path).replace("res://", "")), "rb") as handle:
@@ -134,6 +132,7 @@ def _model_size(path):
             out = tuple(float(v) for v in hi - lo)
     except (OSError, ValueError, KeyError, IndexError):
         out = None
+    BOUNDS[path] = out
     return out
 
 

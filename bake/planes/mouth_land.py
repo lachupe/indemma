@@ -51,6 +51,7 @@ from bake.land import face_line
 from bake.sockets import gem_fronts
 from bake.shared import land_codecs, vocab
 from bake.shared.grid import FINE, UNIT, east_cells, north_cells
+from bake.shared import code_ran
 from bake.shared.noise import smoothstep, value_noise
 
 RAISING = ("rock_face", "outcrop", "fissure", "hump")
@@ -1429,4 +1430,3 @@ from bake.water.mouth_water import SHORE_BAND, shore_of  # noqa: E402,F401
 from bake.planes.mouth_choice import RIM_EASE, SET_IN, grade, hand_seats, rim_margin, seats_to_try  # noqa: E402,F401
 from bake.planes import mouth_sunk  # noqa: E402
 from bake.planes.mouth_grid import corridor_lines, off_line, rock_texels  # noqa: E402,F401
-from bake.shared import code_ran

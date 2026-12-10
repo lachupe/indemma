@@ -32,12 +32,12 @@ class Asks(unittest.TestCase):
 
     def tearDown(self):
         self.dir.cleanup()
-        hand_layers._CACHE.clear()
+        hand_layers._read_at.cache_clear()
 
     def write(self, *statements):
         with open(self.path, "w", encoding="utf-8") as handle:
             json.dump({"statements": list(statements)}, handle)
-        hand_layers._CACHE.clear()
+        hand_layers._read_at.cache_clear()
 
     def test_a_level_without_its_anchor_is_listed_not_met_at_the_middle(self):
         self.write(said(id="HS.1", kind="level", rooms=["1", "2"]), said(id="HS.2", kind="level", rooms=["3", "4"], anchor="3"),

@@ -241,6 +241,8 @@ STATE_NOT_MEMOS = {
     ("bake/land/reads_before_windows.py", "_BEFORE_WINDOWS"): "the frozen reads of one context, replaced when the context changes",
     ("bake/room_rules/room_facts/reads.py", "_STACK"): "the stack of the room whose facts are read",
     ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
+    ("bake/planes/building_size.py", "BOUNDS"): "the model sizes a side piece's key records and replays (side_keys.register()); B2 gives them their record",
+    ("bake/side_pieces/side_kits.py", "_BOXES"): "the model boxes a side piece's key records and replays (side_keys.register()); B2 gives them their record",
     ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
     ("bake/side_pieces/side_kits.py", "TABLE"): "the kit table of the edge file in hand",
 }

@@ -365,7 +365,7 @@ class ModelReach(unittest.TestCase):
         self.assertTrue(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over))            # no footprint known: held as before
 
     def test_rooms_no_way_joins_are_two_buildings_each_under_its_own_model(self):
-        building_size.BOUNDS["res://hut.glb"] = (8.0, 4.0, 8.0)        # a hut that fills its cell (scale 2.0: 16 units)
+        building_size.BOUNDS["res://hut.glb"] = (8.0, 4.0, 8.0)
         rooms = {"a": (0.0, 0.0, 1.0, 1.0), "b": (0.0, 1.0, 1.0, 2.0)}
         edges = [{"key": "a:north|b:south", "a": "a", "b": "b", "dir_a": "north", "dir_b": "south", "kind": "closed"}]
         boxes = sm.model_boxes(self.world(rooms, {"a": "res://hut.glb", "b": "res://hut.glb"}), {"a": "building", "b": "building"}, edges)

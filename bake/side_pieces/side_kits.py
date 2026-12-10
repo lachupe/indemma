@@ -97,6 +97,7 @@ ALONG = (-0.45, -0.2, 0.0, 0.2, 0.45)
 
 LOOKS: list = []
 TABLE: dict = {}
+_BOXES: dict = {}
 READ = None
 PROPS: dict = {}
 PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in bl.PIECES.values()})
@@ -127,11 +128,8 @@ def box(file):
     """(lo, hi) corners [x, y, z] of model `file`'s first mesh (as CaveKit.loaded() takes it), read from the .glb under assets/."""
     if READ is not None:
         READ.add(("box", file))
-    return _box_of(file)
-
-
-@code_ran.memo()
-def _box_of(file):
+    if file in _BOXES:
+        return _BOXES[file]
     with open(os.path.join(HERE, "assets", file + ".glb"), "rb") as handle:
         data = handle.read()
     doc = json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])
@@ -146,6 +144,7 @@ def _box_of(file):
     for prim in mesh["primitives"]:
         acc = doc["accessors"][prim["attributes"]["POSITION"]]
         lo, hi = [min(a, b) for a, b in zip(lo, acc["min"])], [max(a, b) for a, b in zip(hi, acc["max"])]
+    _BOXES[file] = (lo, hi)
     return lo, hi
 
 
