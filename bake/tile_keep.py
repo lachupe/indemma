@@ -24,6 +24,15 @@ def tile_keep_of(args):
     return {"store": None}
 
 
+def resume_of(args):
+    """The folder the surface, the stamp and the constraints keep their states in (bake/surface_resume.py keep_dir()), or None: a real
+    pass with the tiled steps as pieces only (a story pass stamps the floors alone and solves no surface)."""
+    if not getattr(args, "tile_pieces", None) or args.story_shifts_only:
+        return None
+    from bake import surface_resume
+    return surface_resume.keep_dir()
+
+
 def planes_keep_of(args):
     """The planes stage's pieces ({"store": step, "base": step or None}, planes_faces_stage.run()'s `keep`), or None."""
     stage = getattr(args, "tile_pieces", None)

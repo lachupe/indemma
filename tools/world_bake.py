@@ -250,7 +250,7 @@ def argument_parser():
                         "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
     parser.add_argument("--desolation-of", default=None, metavar="DIR", help="the folder whose cover.json holds the desolation record the coarse bodies and the side "
                         "plan read (bake/desolation.py load_states(); default: OUT, as the bake before left it). A release's stage 1 names stage 2's folder "
-                        "(bake/release.sh): both stages then plan the same ridges, and stage 2 reads stage 1's surface back (--surface-resume)")
+                        "(bake/release.sh): both stages then plan the same ridges, and stage 2 reads stage 1's surface back (bake/surface_resume.py)")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
@@ -281,9 +281,6 @@ def argument_parser():
     parser.add_argument("--surface-dump", default=None, metavar="FILE", help="also write the surface's inputs here (a pickle) so that `python3 tools/surface_bake.py --inputs FILE` can run again without the bake")
     parser.add_argument("--surface-cache", default=None, metavar="DIR", help="quick surface: a folder of solved tiles; with it only the tiles whose constraints changed are solved again (the rest are read from the last bake)")
     tile_keep.add_arguments(parser)
-    parser.add_argument("--surface-resume", default=None, metavar="DIR", help="keep the surface's state before the ledges' notch in DIR by its "
-                        "inputs' hash, and read it back when the key matches (bake/surface_resume.py): a release's stage 2 (bake/release.sh) "
-                        "solves only the notch and what follows it; the same bytes")
     parser.add_argument("--surface-workers", type=int, default=None, metavar="N", help="processes for the surface's tiles (default: BAKE_WORKERS in machine.conf, else all cores)")
     parser.add_argument("--story-passes", type=int, default=1, metavar="N", help="bake N times, each allowing for the floor shifts of the one before (the rivers' carving moves a floor after the solve): N-1 trial passes that write nothing but the shifts, then the bake")
     parser.add_argument("--story-cache", default=None, metavar="DIR|off", help="--story-passes: keep the passes' floor shifts in DIR (default store_paths.cache(\"bake-story\")) by "
@@ -1032,7 +1029,7 @@ def fine_field_stage(ctx):
     # height of ME-DEM's sea (lift_of(0), the height curve's first point), with the water joined to it under that level (water_bake.sea_reaches())
     open_sides, sea_rooms = hand_open_sides()
     sea_level = float(heights["height_curve"][0][1])
-    solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": None if args.story_shifts_only else getattr(args, "surface_resume", None), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
+    solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": tile_keep.resume_of(args), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
               "edges": shipped_edges(args), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
               "statements": args.statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in (solve.get("beds") or {}).items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],

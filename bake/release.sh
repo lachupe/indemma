@@ -110,7 +110,7 @@ bake_command() {
   local tier="$1"; shift
   mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" \
     "--people=$people" "--arda=$arda" "--front-stairs=$inputs/no_land/front_stairs.json" "--rooms=$inputs/rooms.json.gz" \
-    "--readings=$facts" "--resume=$work/surface" "--desolation=$desolation" "$@")
+    "--readings=$facts" "--desolation=$desolation" "$@")
 }
 
 if (( run )); then
@@ -138,12 +138,12 @@ if (( run )); then
     [[ -s "$land/$file" ]] || { echo "release.sh: stage 1 left no $land/$file, which the ledges step reads" >&2; exit 1; }
   done
 fi
-step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" "--out=$edges_land"
-step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
+log_tag=6e step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" "--out=$edges_land"
+log_tag=6c step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$edges_land" "--map=$map" "--out=$shell_rooms"
 mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$inputs/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_land" \
   "--people=$people" "--ledges=$ledges")
-step 6 "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
-step 6 "way records on that land, put in place" mv -f "$inputs/.ways.json.gz" "$ways"
+log_tag=6w step 6 "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
+log_tag=6m step 6 "way records on that land, put in place" mv -f "$inputs/.ways.json.gz" "$ways"
 landrun="$work/runs/<stage 1's run>"
 if (( run )); then
   landrun="$(run_of "$work/step5.log")"

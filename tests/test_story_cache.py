@@ -95,6 +95,25 @@ class Record(Fixture):
         self.record()
         self.assertEqual(len(self.record().files), 2)
 
+    def test_a_forked_workers_code_is_recorded(self):
+        surface = importlib.import_module(self.pkg + ".surface")
+        with story_cache.Recorder(self.root) as record:
+            self.story.run(1)
+            child = os.fork()
+            if child == 0:
+                surface.solve(1)
+                os._exit(0)
+            os.waitpid(child, 0)
+        self.assertEqual(record.unseen, [])
+        self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py", "surface.py"])
+
+    def test_code_a_read_back_result_ran_joins_the_record(self):
+        with story_cache.Recorder(self.root) as record:
+            self.story.run(1)
+            story_cache.saw([self.path("planes")])
+        self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["planes.py", "steps.py", "story.py"])
+        self.assertIsNone(story_cache.files_now())
+
     def test_the_key_machinery_is_not_code(self):
         files = story_cache.code_of([os.path.join(ROOT, "bake", "manifest.py"), os.path.join(ROOT, "bake", "needs.py")])
         names = {story_cache._rel(p) for p in files}
@@ -207,6 +226,20 @@ class Passes(Fixture):
             self.assertTrue(any("read back from the story cache" in m for m in said))
             self.assertEqual(self.run_with(folder, check=True)[1:3], (0, 2))
             self.assertEqual(self.run_with(folder, check=True, shifts=b"{}")[1], 1)
+
+    def test_a_pass_that_forks_a_worker_is_kept_and_its_replay_runs_no_pass(self):
+        surface = importlib.import_module(self.pkg + ".surface")
+
+        def fork():
+            child = os.fork()
+            if child == 0:
+                surface.solve(1)
+                os._exit(0)
+            os.waitpid(child, 0)
+
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 2))
+            self.assertEqual(self.run_with(folder, in_pass=fork)[1:3], (0, 0))
 
     def test_a_pass_whose_code_the_record_did_not_see_keeps_nothing(self):
         with tempfile.TemporaryDirectory() as folder:

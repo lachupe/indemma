@@ -11,8 +11,9 @@ or docstring edit keeps the key), the Python and numpy versions, and every field
 the ledges (they count from the notch on: surface_resume's docstring), so a release's stage 2, whose inputs differ from stage 1's in the ledges
 alone, hits stage 1's entry. The workers and the caller are not in it: the bytes do not depend on them.
 
-The folder is announced by the surface stage in the environment (announce(): the bake's --surface-resume folder, else the folder of the
-surface's inputs dump), which the processes it starts inherit. Without it nothing is kept and every call builds."""
+The folder is announced by the surface stage in the environment (announce(): the release's keep folder, surface_resume.keep_dir(), else the folder
+of the surface's inputs dump), which the processes it starts inherit. Without it nothing is kept and every call builds. The folder keeps the newest KEEP
+entries: a release's paint after the planes asks under its own key (its sockets differ), and stage 1's entry must outlive it for the next bake."""
 from __future__ import annotations
 
 import os
@@ -23,10 +24,11 @@ from bake.common import log
 
 ENV = "MUME_CONSTRAINTS_DIR"
 NOT_READ = ("ledges",)
+KEEP = 2
 
 
 def announce(resume, dump):
-    """Name the folder the constraints are kept in for this bake's processes: `resume` (--surface-resume) or `dump`'s folder; None: none."""
+    """Name the folder the constraints are kept in for this bake's processes: `resume` (surface_resume.keep_dir()) or `dump`'s folder; None: none."""
     base = resume or (os.path.dirname(os.path.abspath(dump)) if dump else None)
     if base:
         os.environ[ENV] = os.path.join(base, "constraints")
@@ -66,6 +68,6 @@ def constraints(inputs, workers, say, caller, pieces=None):
     t = time.time()
     C = surface_bake.build_constraints(inputs, workers, say, caller=caller, pieces=pieces)
     built = time.time() - t
-    surface_resume.save(folder, key, C.snapshot(), parts)
+    surface_resume.save(folder, key, C.snapshot(), parts, keep=KEEP)
     log("  clock constraints (%s): cache miss (built %.1fs), kept %s" % (caller, built, key[:12]))
     return C

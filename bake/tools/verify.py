@@ -197,7 +197,7 @@ class Verdicts:
         records[first:] = _plain(records[first:])
         seen = []
         for kind, path in sorted(rec.reads):
-            if reads.ignored(path):
+            if reads.ignored(path, kind):
                 continue
             n = self._name(path)
             if n.startswith(("@", "arg:")):

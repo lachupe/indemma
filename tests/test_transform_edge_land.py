@@ -107,28 +107,66 @@ class Answered(unittest.TestCase):
             tel.answered(t, {SEA: True, BANK: ""})
 
 
+def given(answers, asked=None):
+    def ask(questions, map_path, land, scratch):
+        if asked is not None:
+            asked.append(sorted(questions))
+        return dict(answers)
+    return ask
+
+
 class Step(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.inputs = write_inputs(os.path.join(self.tmp.name, "inputs"), rooms_map(), {}, {})
+        self.land = os.path.join(self.tmp.name, "land")
+        os.makedirs(self.land)
+        self.write_land(b"stage 1")
+        path = os.path.join(self.tmp.name, "s.sqlite")
+        put_table(path, self.inputs[0], asked_table())
+        self.store = Store(path)
+        self.addCleanup(self.store.close)
+        self.out = os.path.join(self.tmp.name, "land.json.gz")
+
+    def write_land(self, data):
+        with open(os.path.join(self.land, "height_fine.bin"), "wb") as handle:
+            handle.write(data)
+
+    def run_step(self, ask):
+        return tel.run_step(self.store, self.inputs[0], self.land, self.out, say=QUIET, ask=ask)
+
     def test_answers_are_pieces_and_only_moved_ones_change(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            inputs = write_inputs(os.path.join(tmp, "inputs"), rooms_map(), {}, {})
-            path = os.path.join(tmp, "s.sqlite")
-            put_table(path, inputs[0], asked_table())
-            store = Store(path)
-            try:
-                out = os.path.join(tmp, "land.json.gz")
-                first = tel.run_step(store, inputs[0], None, out, say=QUIET, answers={SEA: True, BANK: ""})
-                self.assertEqual((first["questions"], first["moved"], first["answered"]), (2, 2, 1))
-                with open(out, "rb") as handle:
-                    written = json.loads(edge_pieces.ungz(handle.read()))
-                expected, _ = tel.answered(asked_table(), {SEA: True, BANK: ""})
-                self.assertEqual(written, json.loads(edge_pieces.text(expected)))
-                again = tel.run_step(store, inputs[0], None, out, say=QUIET, answers={SEA: True, BANK: "cut"})
-                self.assertEqual(again["moved"], 1)
-                seq = int(store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
-                self.assertEqual(store.db.execute("SELECT kind, key FROM journal WHERE seq=? AND by='edge_land'", (seq,)).fetchall(),
-                                 [("land_answer", BANK)])
-            finally:
-                store.close()
+        first = self.run_step(given({SEA: True, BANK: ""}))
+        self.assertEqual((first["questions"], first["moved"], first["answered"]), (2, 2, 1))
+        with open(self.out, "rb") as handle:
+            written = json.loads(edge_pieces.ungz(handle.read()))
+        expected, _ = tel.answered(asked_table(), {SEA: True, BANK: ""})
+        self.assertEqual(written, json.loads(edge_pieces.text(expected)))
+        self.write_land(b"stage 1, a bank cut")
+        again = self.run_step(given({SEA: True, BANK: "cut"}))
+        self.assertEqual(again["moved"], 1)
+        seq = int(self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
+        self.assertEqual(self.store.db.execute("SELECT kind, key FROM journal WHERE seq=? AND by='edge_land' AND kind=?", (seq, tel.ANSWER)).fetchall(),
+                         [("land_answer", BANK)])
+
+    def test_the_same_land_inputs_and_code_ask_no_godot(self):
+        asked = []
+        first = self.run_step(given({SEA: True, BANK: ""}, asked))
+        with open(self.out, "rb") as handle:
+            written = handle.read()
+        again = self.run_step(given({SEA: False, BANK: "bar"}, asked))
+        self.assertEqual(asked, [[BANK, SEA]])
+        self.assertEqual((first["read_back"], again["read_back"], again["moved"]), (False, True, 0))
+        with open(self.out, "rb") as handle:
+            self.assertEqual(handle.read(), written)
+
+    def test_a_changed_land_file_asks_the_land_again(self):
+        asked = []
+        self.run_step(given({SEA: True, BANK: ""}, asked))
+        self.write_land(b"stage 1 moved")
+        again = self.run_step(given({SEA: True, BANK: ""}, asked))
+        self.assertEqual((len(asked), again["read_back"]), (2, False))
 
 
 if __name__ == "__main__":

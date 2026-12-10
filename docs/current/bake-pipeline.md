@@ -47,7 +47,7 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/needs.py` | NEEDS BAKE, the one answer: a bake folder's `manifest.json` against the tree (`python3 -m bake.needs [DIR]`), as the steps and why (code, inputs, knobs). `land.sh`, `land_package.sh`, `quick_gate.sh`, `publish_pending.sh`, `preview_bake.sh` and `compare.py` ask it |
 | `bake/touched.py`, `bake/planes_keep.py` | The area a hand height edit touches (rooms moved 1 mm or more in the room-heights solve, their whole water reaches, grown 32 cells) and the surface and planes tiles it meets; the planes tiles' outcomes kept and replayed (FEAT.163 step 3, below) |
 | `bake/tools/influence.py` | `python3 -m bake.tools.influence A B --room=ID`: how far an edit reaches between two bakes (FEAT.163 step 3): per raster and per room floor the largest difference by distance in rings, the reach at 1 cm / 1 mm, the farthest changed points; `tests/test_bake_influence.py` |
-| `bake/surface_resume.py` | `--surface-resume DIR`: the fine grid's stamping and the surface up to the ledges' notch kept by their inputs' hash, read back by a release's stage 2 (FEAT.107); a hit hands the surface the same `solved` as a miss (`fine_stamp()` returns what it adds, `STAMP_READS` is its key's whitelist, a set keyed by its members; a miss logs the parts that changed; BAKE.4) |
+| `bake/surface_resume.py` | the fine grid's stamping, the surface up to the ledges' notch and the constraints kept by their inputs' hash in `keep_dir()` beside the checkout's piece store, read back by a release's stage 2 and by every later bake of the same inputs (FEAT.107, PERF.79); a hit hands the surface the same `solved` as a miss (`fine_stamp()` returns what it adds, `STAMP_READS` is its key's whitelist, a set keyed by its members; a miss logs the parts that changed; BAKE.4) |
 | `bake/call_cache.py` | Results kept by what they read (`MUME_BAKE_CALL_CACHE=off`: none; under the cache folder, `MUME_CACHE`). `kept()`: one bake call (the coarse bodies, the side plan), by its code, arguments and every file it opened. `TaskStore` (2026-12-03): a step's pure tasks, by the step's code, the files its modules read when imported, and each task's arguments as bytes, plus the files the task opened; the cave shell (`bake/cave_shell/step.py`) keeps each storey's plan, tiles, rooms and hidden-way tasks so, and a release that changes no cave bakes none again (about 1,700 task seconds before; `cave_shell.bin` the same bytes, `tests/test_cave_shell_store.py`). |
 | `bake/native.py`, `bake/story_sweeps.c` | The bake's C kernels, built with the machine's `cc` into the one native cache (`tools/native_cache.py`: keyed with the compiler's version, a failed build said once with its stderr), the Python loop where there is none; the story report's `kernel` (`c`/`python`, `kernel_why`) says which ran: the story solve's sweeps (FEAT.107) |
 | `tools/surface_bake.py` | The land between the rooms as one solved surface (`build()`, modes quick and release): `build_constraints()`, `solve_all()`, the stages in order; re-exports every name of its modules below |
@@ -294,7 +294,7 @@ push); `--no-found` and `--no-push` leave steps out.
    `bake/steps/ledge_input.gd` plans the ledges' zigzags on that land; stage 2 bakes the same inputs again with `--ledges` (a notch under each
    lane, the whole courses shipped as `ledges.json`). Without stage 2's `--ledges` no ledge ships and the client draws a ladder up every
    such face (the releases of 2026-10-22 shipped 0). Stage 2 runs `--from-stage fine_field` on stage 1's `land` snapshot, and both
-   stages `--surface-resume` in the scratch folder: stage 2 reads back the stamped grid and the surface up to the notch, the ledges
+   stages keep their states beside the piece store (`surface_resume.keep_dir()`): stage 2 reads back the stamped grid and the surface up to the notch, the ledges
    counting only from the notch on (FEAT.107; `bake/surface_resume.py`). The same bytes as the two stages baked whole.
    The read back needs both stages to plan the same ridges: the coarse bodies read the desolation record of a folder's `cover.json`
    (`desolation.load_states()`), which the cover stage writes last, so both stages name the release in place, `data/world`
@@ -513,7 +513,7 @@ Release trials (`bake/release.sh --run --no-push --out DIR`) on the desktop (12 
 After merging main 6bdefec99: 731 s against main's 1315 s (stage 1 445 / 631 s, stage 2 234 / 633 s), EQUAL.
 
 The cuts, each the same bytes: planes tiles side by side (`BAKE_JOBS`) with their windows built ahead; stage 2 from stage 1's land
-snapshot, reading back the stamped grid and the surface up to the notch (`--surface-resume`); the planes stage in a fresh process; the
+snapshot, reading back the stamped grid and the surface up to the notch (`surface_resume.keep_dir()`); the planes stage in a fresh process; the
 story solve's sweeps in C (24.5 s to 1.7 s a solve stage, three a release); the mountains' noises once a process and `value_noise` in
 uint32; the planes stage's two whole-map constraint builds in `BAKE_WORKERS`; the write stage at zstd 3 when the planes stage rewrites
 the file. The planes stage now: tiles about 124 s, word cliffs 19 s, room planes 15 s, the rest about 15 s (`planes_faces.json` `timing`).

@@ -52,6 +52,8 @@ def make(rooms, recipe, dem_path, gis_root, margin, pictures):
 def solve_window(ctx, region):
     with open(ctx.args.people) as handle:
         people = json.load(handle)
+    with open(twin_of(ctx.args.people)) as handle:
+        people["twin"] = handle.read()
     inside = {i for i, room in ctx.rooms.items() if solve_regions.in_window(room, region)}
     ids = world_bake.overlay_ids(ctx.rooms, ctx.args.map)
     overlays = hand_layers.OVERLAYS
@@ -60,6 +62,10 @@ def solve_window(ctx, region):
             "elevation": [row for row in story.read_elevation_entries(overlays) if ids.get(row[1]) in inside],
             "falls": [f for f in water_falls.hand_falls(ctx.rooms, ids, path=os.path.join(overlays, "readings.json")) if f["top"] in inside],
             "cliffs": sorted(c for c in side_hand.sea_cliffs(ctx.args.map, overlays) if c[0] in inside)}
+
+
+def twin_of(path):
+    return os.path.join(os.path.dirname(path), "people.var")
 
 
 def write_json(path, value):
@@ -140,18 +146,21 @@ class Fixture:
             return 0
 
     @classmethod
-    def bake(cls):
-        """One bake as a process of its own would run it: a new scratch folder, nothing held in memory, the reads from the start."""
+    def bake(cls, story_cache="off", passes=PASSES):
+        """One bake as a process of its own would run it: a new scratch folder, nothing held in memory, the reads from the start. The
+        handed people file has a twin beside it that no argument names (as rooms.json.gz has rooms.var), which the windows read."""
         work = tempfile.mkdtemp(prefix="release-bake.", dir=cls.scratch)
         people, stairs, settle, found = (os.path.join(work, *name) for name in (
             ("people.json",), ("no_land", "front_stairs.json"), ("settle_input.json",), ("found.json",)))
         write_json(people, cls.people)
+        with open(twin_of(people), "w") as handle:
+            handle.write(json.dumps(cls.people, sort_keys=True))
         write_json(stairs, {})
         write_json(settle, {"natural": {}, "house_floors": [], "deck_fronts": {}})
         write_json(found, cls.found)
         argv = ["--map", cls.map, "--arda", cls.arda, "--settle", settle, "--found", found, "--story-passes", str(len(PASSES)),
                 "--edges", os.path.join(work, "edges.json.gz"), "--front-stairs", stairs, "--people", people, "--tile-pieces", "land",
-                "--out", os.path.join(work, "land")]
+                "--story-cache", story_cache, "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()
         cls.seen = []
         process_reads = reads.start()
@@ -161,7 +170,7 @@ class Fixture:
         finally:
             reads.stop(process_reads)
             shutil.rmtree(work)
-        if code or [step for step, _, _ in cls.seen] != ["solve_regions.land." + name for name in PASSES]:
+        if code or [step for step, _, _ in cls.seen] != ["solve_regions.land." + name for name in passes]:
             raise AssertionError("the bake ended with %r after the passes %r" % (code, [step for step, _, _ in cls.seen]))
         return {step.rsplit(".", 1)[1]: (regions, results) for step, regions, results in cls.seen}
 
@@ -231,6 +240,28 @@ class WarmReadBack(Fixture, unittest.TestCase):
             self.assertEqual(blocks, self.first[name][0].blocks, name)
             self.assertIn(blocks[0], solving, name)
             self.assertNotIn(blocks[-1], solving, name)
+
+
+class Replay(Fixture, unittest.TestCase):
+    """PERF.79: a bake of unchanged inputs runs no solve. The cold bake's story passes solve their windows in forked workers and the story
+    cache keeps their shifts; the next bake of the same inputs skips both passes (the cache) and reads the real pass's windows back."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start()
+        cls.cold = cls.bake(story_cache="")
+        cls.warm = cls.bake(story_cache="", passes=("real",))
+
+    def test_the_cold_bake_solves_and_the_replay_solves_nothing(self):
+        self.assertEqual(self.cold["real"][0].solving, self.cold["real"][0].blocks)
+        regions, results = self.warm["real"]
+        self.assertEqual((regions.solving, sorted(regions.reused)), ([], regions.blocks))
+        self.assertEqual(results, self.cold["real"][1])
+
+    def test_a_window_piece_holds_the_code_its_solve_ran(self):
+        for name in ("trial-a", "trial-b"):
+            for piece in self.pieces()[name]:
+                self.assertIn(os.path.realpath(os.path.join(ROOT, "tools", "world_bake.py")), piece["code"], name)
 
 
 class KeyedByValue(Fixture, unittest.TestCase):

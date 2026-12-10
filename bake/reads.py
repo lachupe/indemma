@@ -48,10 +48,31 @@ def _stamp(path):
     return (st.st_size, st.st_mtime_ns, st.st_ino)
 
 
-def ignored(path):
+def machinery():
+    """The paths whose files are no input of what reads them: the keyed caches (bake/paths.py cache()), the piece store (bake/store.py
+    store_path(), with its journal files) and the states kept beside it (surface_resume.keep_dir()). Each holds results keyed by their own
+    inputs; a lookup's listing or a read of an entry is the memo's machinery, and a cache that keeps a new entry would else move every
+    result whose run looked."""
+    from bake import paths, surface_resume
+    from bake.store import store_path
+    store = os.path.abspath(store_path())
+    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", surface_resume.keep_dir())
+
+
+def _imports_from(path):
+    return path in sys.path or os.path.isfile(os.path.join(path, "__init__.py"))
+
+
+def ignored(path, kind="f", held=None):
+    """Whether a read of `path` is none of the run's inputs: code, the system, the interpreter's own files, the keyed caches and the
+    store (machinery(); `held` when the caller made it once), and the import system's listing of a folder it imports from."""
     if path.endswith(IGNORED_SUFFIXES) or "__pycache__" in path or path.startswith(SYSTEM):
         return True
-    return any(path.startswith(p + os.sep) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix} if p)
+    if any(path.startswith(p + os.sep) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix} if p):
+        return True
+    if _under(path, machinery() if held is None else held):
+        return True
+    return kind == "l" and _imports_from(path)
 
 
 def _add(kind, path):
@@ -161,7 +182,7 @@ def _parents(path):
         path = parent
 
 
-def _namer(names):
+def _namer(names, scratch=None):
     above = {}
     for root, name in sorted(names.items()):
         for ups, parent in enumerate(_parents(root), 1):
@@ -177,6 +198,11 @@ def _namer(names):
         if path in above:
             ups, name = above[path]
             return name + "/.." * ups
+        if scratch and _under(path, (scratch,)):
+            for parent in _parents(path):
+                if parent in above:
+                    ups, name = above[parent]
+                    return name + "/.." * ups + "/" + os.path.relpath(path, parent).replace(os.sep, "/")
         return path
     return name_of
 
@@ -191,14 +217,17 @@ def _path_of(name, paths):
 
 
 def fingerprint(reads, names=None, leave=()):
-    """[[kind, name, digest]] of the reads ({(kind, path): stamp at the read}), sorted; code and system files and the paths under
+    """[[kind, name, digest]] of the reads ({(kind, path): stamp at the read}), sorted; what ignored() names and the paths under
     `leave` (inputs keyed by value) left out. `names` ({path: name}): a path the run was handed goes by its name, a path under a handed
-    folder by `name/rest`, a folder above a handed path by `name/..`: where the run was handed its files is no part of what it read."""
-    name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()})
+    folder by `name/rest`, a folder above a handed path by `name/..`, and a file of the scratch folder beside or below such a folder (a
+    handed file's twin) by `name/../rest`: where the run was handed its files is no part of what it read."""
+    from bake import paths
+    name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()}, os.path.abspath(paths.scratch(create=False)))
     leave = [os.path.abspath(p) for p in leave]
+    held = machinery()
     out = []
     for (kind, path), stamp in sorted(reads.items()):
-        if ignored(path) or _under(path, leave):
+        if ignored(path, kind, held) or _under(path, leave):
             continue
         now = digest(kind, path)
         if kind == "f" and stamp != _stamp(path):
