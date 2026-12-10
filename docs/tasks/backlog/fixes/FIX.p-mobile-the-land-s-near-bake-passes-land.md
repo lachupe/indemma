@@ -37,6 +37,8 @@ Forward+ only).
   Mobile pictures (Land detail off against medium) show no visible harm, so Mobile keeps LandBake (main, PERF.62
   piece A). The marsh and country shares, which the near levels carry in alpha, are read on Mobile from world_classes
   and world_country as before (one define in the placer chosen by CURRENT_RENDERER); the packed bytes stay as they are.
+- 2026-12-10, the user, after the Mobile pictures (Land detail off against medium): "Looks good to me, i do not
+  recognise the difference". The Mobile rule stands as final; P3, no visible effect.
 - Godot's source: no setting renders Mobile's 3D pass straight into RGBA8; `use_hdr_2d` makes it RGBA16F, which holds
   linear values, not the sRGB-encoded bytes the near arrays and the placer read.
 - Measured on the test machine 2026-12-10, feat/land-far-game @ 54c1ad001d (land_bake_alpha_smoke@mobile, tests
