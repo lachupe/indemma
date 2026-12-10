@@ -32,7 +32,6 @@ extends SceneTree
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const TerrainShader: Shader = preload("res://src/runtime/world/shaders/terrain.gdshader")
 const LandShader: Shader = preload("res://src/runtime/world/shaders/world_terrain_sampled.gdshader")
-const WorldTerrain = preload("res://src/runtime/world/world_terrain.gd")
 
 const PIECE: float = 12.0
 const PITCH: float = 16.0
@@ -134,11 +133,12 @@ func build(degrees: float) -> void:
 			continue
 		pieces.append({"name": name, "room": room_piece(Vector3(x, 0.0, -PITCH * 0.5), gradient), "land": land_piece(Vector3(x, 0.0, PITCH * 0.5), gradient)})
 
-## The land's rock: the mountains' ground in the shipped layers (WorldTerrain.palette_for()), else the land's own.
 static func land_rock() -> Color:
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays/regions.json"))
-	var patch: Dictionary = ((data as Dictionary).get("terrain", {}) as Dictionary).get("MOUNTAINS", {}) if data is Dictionary else {}
-	return Color(str(patch.get("ground_color", WorldTerrain.PALETTE["rock_color"])))
+	var inputs: LandInputsFile = LandInputsFile.open(BakeFolder.folder())
+	if inputs == null:
+		printerr("slope_light_probe: no land inputs in %s" % BakeFolder.folder())
+		return Color.MAGENTA
+	return inputs.palette["rock_color"]
 
 ## The Misty Mountains' palette and saturation in the shipped layers: [tint, saturation]; ordinary country's without.
 static func mountain_palette() -> Array:

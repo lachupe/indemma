@@ -602,9 +602,6 @@
   "tests/redhorn_pass_smoke.gd": {
    "max-line-length": 2
   },
-  "tests/region_rock_smoke.gd": {
-   "max-line-length": 1
-  },
   "tests/region_smoke.gd": {
    "duplicated-load": 1
   },

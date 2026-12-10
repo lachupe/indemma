@@ -180,7 +180,7 @@ class Source:
 		north = box_north
 
 	## The land's classes (classes.bin: forest r, marsh g, water b, roads a; `per` texels a cell) and the mountains' country (one texel a
-	## cell, WorldTerrain.country_image()), for land_share(); none: all the land's own grass.
+	## cell, LandInputsFile.country()), for land_share(); none: all the land's own grass.
 	var classes: PackedByteArray = PackedByteArray()
 	var classes_width: int = 0
 	var classes_height: int = 0

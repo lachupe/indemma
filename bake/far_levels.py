@@ -5,7 +5,6 @@ import json
 import math
 import os
 import subprocess
-import sys
 import tempfile
 import time
 import zlib
@@ -13,17 +12,16 @@ import zlib
 import numpy as np
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT not in sys.path:
-    sys.path.insert(0, PROJECT)
 
-from bake import cover_codecs as cc  # noqa: E402
-from bake import cover_field  # noqa: E402
-from bake import far_levels_file as flf  # noqa: E402
-from bake import far_packed  # noqa: E402
-from bake import land_table  # noqa: E402
-from bake import tile_pieces  # noqa: E402
-from bake import world_io  # noqa: E402
-from bake.tile_pieces import digest_of  # noqa: E402
+from bake import cover_codecs as cc
+from bake import cover_field
+from bake import far_levels_file as flf
+from bake import far_packed
+from bake import land_table
+from bake import room_rows
+from bake import tile_pieces
+from bake import world_io
+from bake.tile_pieces import digest_of
 
 STEP = "far_levels"
 DRAWN_BY = "far_levels.drawn_by"
@@ -33,7 +31,6 @@ MARGIN_TEXELS = 2
 HARNESS = "bake/steps/far_tiles.gd"
 MACHINE_KEY = "FAR_TILES"
 CELL = cover_field.CELL
-SEA_MASK = "sea_mask.json"
 
 
 class Grid:
@@ -156,12 +153,23 @@ def machine_allows():
     return paths.machine(MACHINE_KEY, "off") == "on"
 
 
-def godot_draw(release, say=print):
+def piece_inputs(store):
+    from bake.store import Store, store_path
+    store = store or Store(store_path())
+    with store.tx() as tx:
+        rows = room_rows.file_of(room_rows.read(tx))
+    return {room_rows.OUT: rows}
+
+
+def godot_draw(release, inputs, say=print):
     def draw(window, todo):
         if not machine_allows():
             raise SystemExit("far levels: this machine does not draw far tiles (machine.conf %s=on on a capture-class GPU)" % MACHINE_KEY)
         from bake import paths
         with tempfile.TemporaryDirectory(dir=paths.machine("SCRATCH") or None) as jobs:
+            for name, data in inputs.items():
+                with open(os.path.join(jobs, name), "wb") as handle:
+                    handle.write(data)
             rows = []
             for key in todo:
                 name = far_packed.tile_name(key)
@@ -189,56 +197,78 @@ def godot_draw(release, say=print):
     return draw
 
 
-def cover_of(world):
-    meta = world.meta()
-    tex = world_io.read_raster(world, meta["surface"]["cover"], depth=4)
-    T = cc.TEXELS_PER_CELL
-    box = meta["box"]
-    return cover_field.Window(tex[:, 0::T], tex[:, 1::T], tex[:, cc.REGION_TEXEL::T], box["west"], -box["north"])
+FILE_READS = {
+    "world.json": "tools/world_bake.py and the stages that write their entries: the box and the six files' specs",
+    "height.bin": "tools/world_bake.py",
+    "classes.bin": "tools/world_bake.py",
+    "sea_mask.json": "bake/sea.py",
+    "sea_mask.bin": "bake/sea.py",
+    "faces.bin": "bake/face_kinds.py",
+    "water.bin": "bake/planes_faces.py",
+    "water_sheet.bin": "bake/water_verdict.py",
+    "cover.bin": "bake/cover_stage.py",
+    "surface_mask.bin": "bake/surface_io.py",
+}
 
 
-def land_of(world):
-    box = world.meta()["box"]
-    sea = world_io.read_raster(world, world.json(SEA_MASK))
-    rows, cols = box["north"] - box["south"] + 1, box["east"] - box["west"] + 1
-    per = sea.shape[0] // rows
-    land = (sea.reshape(rows, per, cols, per) < 255).any(axis=(1, 3))
-    return Grid(land, box["west"], -box["north"])
+class Handed:
+    def __init__(self, world):
+        self.world = world
+        self.meta = self.spec("world.json")
+        self.box = self.meta["box"]
+        self.left, self.top = self.box["west"], -self.box["north"]
 
+    def spec(self, name):
+        return self.world.json(self.named(name))
 
-def grids_of(world):
-    meta = world.meta()
-    box, surface = meta["box"], meta["surface"]
-    left, top = box["west"], -box["north"]
-    paint = surface["paint"]
-    paint_left, paint_top = paint["cells"][0], -paint["cells"][3]
-    grids = {
-        "height": Grid(world_io.read_coarse(world, meta), left, top, meta["height"]["texels_per_room"]),
-        "classes": Grid(world.raster("classes", depth=4), left, top, meta["classes"]["texels_per_room"]),
-        "sea": Grid(world_io.read_raster(world, world.json(SEA_MASK)), left, top, meta["classes"]["texels_per_room"]),
-        "faces": Grid(world.raster(surface["faces"], depth=2), left, top, surface["faces"]["per_cell"]),
-        "owned": Grid(world_io.read_mask(world, surface["mask"]), left, top),
-        "water": Grid(world.labels, left, top, meta["height_fine"]["points_per_cell"]),
-        "paint_classes": Grid(world.raster(paint["classes"], depth=4), paint_left, paint_top, paint["classes"]["per_cell"]),
-        "paint_points": Grid(world.raster(paint["points"], depth=4), paint_left, paint_top, paint["points"]["per_cell"]),
-        "paint_ways": Grid(world.raster(paint["ways"], depth=4), paint_left, paint_top, paint["ways"]["per_cell"]),
-    }
-    return grids
+    def raster(self, spec, depth=None, dtype=np.uint8):
+        self.named(spec["file"])
+        return world_io.read_raster(self.world, spec, dtype, depth)
 
+    def named(self, name):
+        if name not in FILE_READS:
+            raise KeyError("far levels: %s is no file the far step may read (FILE_READS)" % name)
+        return name
 
-def pictures_of(world):
-    meta = world.meta()
-    surface = meta["surface"]
-    named = {"height": meta["height"], "classes": meta["classes"], "sea": world.json(SEA_MASK), "faces": surface["faces"],
-             "owned": surface["mask"], "water": surface["water"], "water_sheet": surface["water_sheet"],
-             "paint_classes": surface["paint"]["classes"], "paint_points": surface["paint"]["points"],
-             "paint_ways": surface["paint"]["ways"], "cover": surface["cover"]}
-    return {"picture." + name: digest_of(world.read_bytes(spec.get("runs") or spec["file"])) for name, spec in sorted(named.items())}
+    def sums(self):
+        return {"file." + name: digest_of(self.world.read_bytes(name)) for name in sorted(FILE_READS)}
+
+    def cover(self):
+        tex = self.raster(self.meta["surface"]["cover"], 4)
+        T = cc.TEXELS_PER_CELL
+        return cover_field.Window(tex[:, 0::T], tex[:, 1::T], tex[:, cc.REGION_TEXEL::T], self.left, self.top)
+
+    def sea(self):
+        return self.raster(self.spec("sea_mask.json"))
+
+    def land(self):
+        rows, cols = self.box["north"] - self.box["south"] + 1, self.box["east"] - self.box["west"] + 1
+        sea = self.sea()
+        per = sea.shape[0] // rows
+        return Grid((sea.reshape(rows, per, cols, per) < 255).any(axis=(1, 3)), self.left, self.top)
+
+    def grids(self):
+        meta, surface = self.meta, self.meta["surface"]
+        per = meta["classes"]["texels_per_room"]
+        self.named(meta["height"]["file"])
+        self.named(surface["mask"]["file"])
+        self.named(surface["water"]["runs"])
+        return {
+            "height": Grid(world_io.read_coarse(self.world, meta), self.left, self.top, meta["height"]["texels_per_room"]),
+            "classes": Grid(self.raster(meta["classes"], 4), self.left, self.top, per),
+            "sea": Grid(self.sea(), self.left, self.top, per),
+            "faces": Grid(self.raster(surface["faces"], 2), self.left, self.top, surface["faces"]["per_cell"]),
+            "owned": Grid(world_io.read_mask(self.world, surface["mask"]), self.left, self.top),
+            "water": Grid(self.world.labels, self.left, self.top, meta["height_fine"]["points_per_cell"]),
+        }
 
 
 def run(release, store=None, say=print):
     world = world_io.WorldFolder(release)
-    blobs = build(cover_of(world), grids_of(world), land_of(world), godot_draw(release, say), pictures_of(world), store=store, say=say)
+    handed = Handed(world)
+    inputs = piece_inputs(store)
+    sums = dict(handed.sums(), **{"piece." + name: digest_of(data) for name, data in inputs.items()})
+    blobs = build(handed.cover(), handed.grids(), handed.land(), godot_draw(release, inputs, say), sums, store=store, say=say)
     export(world, blobs, say)
     world.flush()
 

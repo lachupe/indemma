@@ -17,6 +17,17 @@ def _lattice(i, j):
 _A, _B, _K, _M = np.uint32(374761393), np.uint32(668265263), np.uint32(1274126177), np.uint32(0x7FFFFFFF)
 
 
+def cell_hash(a, b, salt=0):
+    with np.errstate(over="ignore"):
+        h = (np.asarray(a).astype(np.int64).astype(np.uint32) * np.uint32(1597334677)) ^ \
+            (np.asarray(b).astype(np.int64).astype(np.uint32) * np.uint32(3812015801)) ^ \
+            (np.asarray(salt).astype(np.int64).astype(np.uint32) * np.uint32(2654435761))
+        h ^= h >> np.uint32(15)
+        h *= np.uint32(2246822519)
+        h ^= h >> np.uint32(13)
+    return (h & np.uint32(16777215)).astype(np.float64) / 16777215.0
+
+
 def _mixed(s):
     """_lattice() of the sum s = i * 374761393 + j * 668265263 taken mod 2 ** 32 (uint32): every step of _lattice() keeps only the low 31
     bits, which the low 32 bits of each product and sum determine, so the same values as _lattice() on int64 (FEAT.107)."""

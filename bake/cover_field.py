@@ -7,6 +7,7 @@ import numpy as np
 from bake import cover_codecs as cc
 from bake import grid
 from bake import land_table
+from bake.noise import cell_hash
 from bake import tile_pieces
 from bake.tile_pieces import digest_of
 
@@ -65,16 +66,6 @@ class Window:
     def cut(self, left, top, cols, rows):
         x, s = np.meshgrid(np.arange(left, left + cols), np.arange(top, top + rows))
         return Window(self.read(self.base, x, s), self.read(self.accent, x, s), self.read(self.region, x, s), left, top)
-
-
-def cell_hash(x, y):
-    with np.errstate(over="ignore"):
-        h = (np.asarray(x).astype(np.int64).astype(np.uint32) * np.uint32(1597334677)) ^ \
-            (np.asarray(y).astype(np.int64).astype(np.uint32) * np.uint32(3812015801))
-        h ^= h >> np.uint32(15)
-        h *= np.uint32(2246822519)
-        h ^= h >> np.uint32(13)
-    return (h & np.uint32(16777215)).astype(np.float64) / 16777215.0
 
 
 def value_noise(px, py):
@@ -438,18 +429,6 @@ def pack_blobs(blobs):
 
 def pack_file(tiles):
     return pack_blobs({at: blob_of(points) for at, points in tiles.items()})
-
-
-def unpack_file(data):
-    magic, version, side, width, count = struct.unpack_from(HEAD, data, 0)
-    if magic != MAGIC or version != VERSION:
-        raise ValueError("not a ground field of version %d" % VERSION)
-    tiles = {}
-    for n in range(count):
-        x, s, at_byte, length = struct.unpack_from(ENTRY, data, struct.calcsize(HEAD) + n * struct.calcsize(ENTRY))
-        layers = np.frombuffer(zlib.decompress(data[at_byte:at_byte + length]), np.uint8).reshape(width // 4, side, side, 4)
-        tiles[(x, s)] = np.ascontiguousarray(layers.transpose(1, 2, 0, 3)).reshape(side, side, width)
-    return tiles
 
 
 def tiles_of(window):

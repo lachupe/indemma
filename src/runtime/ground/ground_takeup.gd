@@ -150,7 +150,7 @@ func base_input(catalogue: MapCatalogue, table: GroundTable, worker: bool = true
 	input.configured_at = policy.configured_at
 	input.paths_on = layout.paths_drawn
 	if layout.paths_drawn:
-		input.paths = GroundPath.rows(catalogue, layout)
+		input.paths = GroundPath.rows(layout.room_rows)
 	input.catalogue_id = catalogue.get_instance_id()
 	input.layout_id = layout.get_instance_id()
 	input.layout_version = layout.version
@@ -160,7 +160,7 @@ func base_input(catalogue: MapCatalogue, table: GroundTable, worker: bool = true
 	for space: StringName in input.claims:
 		var foot: Dictionary = foot_of.call(catalogue, space, input.claims[space], not policy.enabled or policy.space_drawn(catalogue, space))
 		var foot_cells: Array = foot["cells"]
-		foot["roads"] = GroundTable.foot_roads(layout, foot_cells, GroundTable.table_roads(table, input.enabled, input.visited))
+		foot["roads"] = GroundTable.foot_roads(foot_cells, foot["beside"], GroundTable.table_roads(table, input.enabled, input.visited))
 		input.feet.append(foot)
 	if worker:
 		stats["base_input_ms"] = (Time.get_ticks_usec() - started) / 1000.0

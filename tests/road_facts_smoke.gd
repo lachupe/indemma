@@ -99,7 +99,7 @@ func compare(catalogue: MapCatalogue, rooms: PackedStringArray, input: GroundInp
 	live.free()
 	var widths: Dictionary[String, Color] = {}
 	for id: String in rooms:
-		var ground: Array = catalogue.layout.ground.tile_ground(id)
+		var ground: Array = catalogue.layout.room_rows.tile_ground(id)
 		widths[id] = MapHorizon.known_roads(catalogue, id, ground[2]) if ground[3] else ground[2]
 	var before: Node3D = WorldTerrainScript.new()
 	var took: Node3D = WorldTerrainScript.new()

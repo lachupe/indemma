@@ -36,21 +36,25 @@ static func exists(folder: String) -> bool:
 
 static func open(folder: String) -> FarLevelsFile:
 	var file := FarLevelsFile.new()
-	var parts: int = 1
-	var why: String = ""
-	var index: int = 0
-	while why.is_empty() and index < parts:
-		var read: Array = file._read_part(folder.path_join(PART_NAME % index), index)
-		why = str(read[1])
-		if index == 0 and why.is_empty():
-			parts = int(read[0])
-		index += 1
-	if why.is_empty() and file._levels.is_empty():
-		why = "no levels"
+	var why: String = file.read(folder)
 	if not why.is_empty():
 		push_warning("FarLevelsFile: %s holds no far levels: %s" % [folder, why])
 		return null
 	return file
+
+func read(folder: String) -> String:
+	var parts: int = 1
+	var why: String = ""
+	var index: int = 0
+	while why.is_empty() and index < parts:
+		var read_part: Array = _read_part(folder.path_join(PART_NAME % index), index)
+		why = str(read_part[1])
+		if index == 0 and why.is_empty():
+			parts = int(read_part[0])
+		index += 1
+	if why.is_empty() and _levels.is_empty():
+		why = "no levels"
+	return why
 
 func _read_part(path: String, index: int) -> Array:
 	var handle: FileAccess = FileAccess.open(path, FileAccess.READ)

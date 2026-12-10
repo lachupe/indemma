@@ -95,7 +95,7 @@ func add_ground_room(catalogue: MapCatalogue, id: String) -> void:
 func add_ground_space(catalogue: MapCatalogue, space: StringName) -> void:
 	takeup._foot_rects = []
 	var foot: Dictionary = foot_of(catalogue, space, takeup._space_claims[space], true)
-	foot["roads"] = GroundTable.foot_roads(catalogue.layout, foot["cells"], base_roads())
+	foot["roads"] = GroundTable.foot_roads(foot["cells"], foot["beside"], base_roads())
 	takeup.base.add_foot(foot)
 
 func base_roads() -> Callable:
@@ -140,69 +140,21 @@ func index_spaces(catalogue: MapCatalogue) -> void:
 	takeup._space_watch = found[1]
 
 static func spaces_index(catalogue: MapCatalogue) -> Array:
-	var layout: MapLayout = catalogue.layout
+	var feet: Dictionary = catalogue.layout.room_rows.feet
 	var space_claims: Dictionary[StringName, Array] = {}
 	var space_watch: Dictionary = {}
-	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
-	var on_land: Dictionary[StringName, bool] = {}
-	for cell: Vector3i in claims:
-		if cell.z != 0:
-			continue
-		var space := StringName(str(claims[cell]))
-		if not on_land.has(space):
-			on_land[space] = FootRead.stands_on_land(layout, space)
-		if on_land[space]:
-			continue
-		if not space_claims.has(space):
-			space_claims[space] = []
-		space_claims[space].append(cell)
-	for space: StringName in space_claims.keys():
-		if FootRead.under_land(layout, space, space_claims[space]):
-			space_claims.erase(space)
-		else:
-			var kept: Array = FootRead.ground_cells(layout, space, space_claims[space])
-			if kept.is_empty():
-				space_claims.erase(space)
-			else:
-				space_claims[space] = kept
-	for space: StringName in space_claims:
-		var front: Dictionary = layout.front_way(space)
-		var from: String = str(front.get("room", ""))
-		var watched: Array = [from, str(front.get("to", ""))]
-		if from.is_empty() or not catalogue.rooms.has(from):
-			watched.append_array(layout.space(space).get("members", []))
-		for id: Variant in watched:
-			if str(id).is_empty():
-				continue
-			if not space_watch.has(str(id)):
-				space_watch[str(id)] = []
-			(space_watch[str(id)] as Array).append(space)
+	for key: String in feet:
+		var space := StringName(key)
+		var record: Dictionary = feet[key]
+		space_claims[space] = record["cells"]
+		for id: String in record.get("watch", PackedStringArray()):
+			if not space_watch.has(id):
+				space_watch[id] = []
+			(space_watch[id] as Array).append(space)
 	return [space_claims, space_watch]
 
 static func foot_of(catalogue: MapCatalogue, space: StringName, cells: Array, drawn: bool) -> Dictionary:
-	var rule: Dictionary = foot_rule(catalogue.layout, space, cells)
-	return {"space": space, "cells": cells.duplicate(), "rects": rule["rects"], "blend": rule["blend"], "drawn": drawn,
-		"paint": rule["paint"], "colour": rule["colour"], "kind": rule["kind"]}
-
-static func foot_rule(layout: MapLayout, space: StringName, cells: Array) -> Dictionary:
-	var record: Dictionary = layout.space(space)
-	var rects: Array[Rect2] = []
-	var blend: bool = false
-	if record.has("cells") or str(record.get("display", "")) == "miniature":
-		for cell: Vector3i in cells:
-			rects.append(RectIndex.cell_rect(cell))
-	else:
-		rects.append(FootRead.footprint_rect(layout, space))
-		blend = FootRead.blends_with_land(layout, space)
-	var terrain: String = str(record.get("terrain", ""))
-	var owned: bool = FootRead.land_owns_foot(layout, space, cells)
-	if owned:
-		rects.clear()
-	return {"rects": rects, "blend": blend, "paint": not owned and not terrain in ["TUNNEL", "CAVERN"],
-		"colour": Color(str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))),
-		"kind": int(GroundKinds.TYPES.get(terrain, 0)), "terrain": terrain}
-
-
-static func space_mark(layout: MapLayout, space: StringName, cells: Array) -> Array:
-	var rule: Dictionary = foot_rule(layout, space, cells)
-	return [cells, rule["rects"], rule["blend"], rule["terrain"], rule["paint"]]
+	var record: Dictionary = catalogue.layout.room_rows.feet.get(str(space), {})
+	return {"space": space, "cells": cells.duplicate(), "rects": record.get("rects", []), "blend": record.get("blend", false), "drawn": drawn,
+		"paint": record.get("paint", false), "colour": record.get("colour", Color(GroundKinds.COLOUR_NONE)), "kind": int(record.get("kind", 0)),
+		"beside": record.get("beside", [])}
