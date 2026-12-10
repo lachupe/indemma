@@ -6,6 +6,8 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/36-trees"
 ---
 
 # PERF.36 — Baked room geometry as streamed tiles: one tile store and loader for caves, rooms and interiors
@@ -123,3 +125,8 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
   (every rank), distance_dial_smoke `extras_are_a_prefix`, detail_curve_smoke (no preset above the richest).
 - Not in this slice (next session, plan in storage perf/tiles-1210/SESSION2.md "Next"): DressingPlan in src/shared, rows as
   P data, 2b buffers from rows, runtime placement deleted, the producer on workers.
+- Measured (every 4th outdoor world room, 4,807 rooms, tier far, rows whose point is on the area / a way): extra trees
+  2,557 / 846 -> 0 / 0; other extras over 0.3: 22,497 / 19,004 -> 0 / 0; low extras 20,036 / 18,253 -> 3 / 0; own low
+  1,272 / 1,087 -> 586 / 0; own trunks on ways -> 0 (193 hung crowns overhead stay, by design). Row counts held (extra trees
+  10,681 -> 11,506; Balanced 7,481 -> 7,239). Tour (laptop preset, gpu, warm): no change beyond the noise, as expected (no
+  extras on that preset).
