@@ -95,7 +95,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                store=None, store_base=None):
     """The tiles' water joined: the steps between reaches side by side that no tile made (a river running from one tile into the next),
     and the bed let down under the water's sheet over the whole map once (water_verdict.sheet_beds()); then the portals' doors' thresholds
-    at their rooms' floors (bake/doors.py hold(), the water never raised), the last change to the land. `world`: a WorldFolder (the
+    at their rooms' floors (bake/edges/door_sites.py hold(), the water never raised), the last change to the land. `world`: a WorldFolder (the
     stage's, held) or its path. `held_faces`: the tiles' held points of the sharp faces (bake/canyon_planes.py result(): the canyons'
     beds, walls and lips), put back after every pass up to the banks (abrupt_face.Guard), the doors' thresholds let go.
 
@@ -225,7 +225,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # the rooms of water waded, not swum (PlanesContext.waded, carved WADE_DEPTH deep): the client stands their figures on the bed
     # (GroundHeight.swum_level()), tests/water_depth_smoke.gd holds the list to MapTerrain.waded()
     doc["waded"] = sorted((r for r in waded if r in doc["rooms"]), key=int)
-    from bake import doors as doors_
+    from bake.edges import door_sites as doors_
     meta = world.load("world.json")
     # no pit the rooms did not ask for (bake/pits.py fill(); the user, 2026-10-22: "rooms are pressed in"): a closed hollow among the
     # rooms that the passes before left (a gully the field dug, dammed by a corridor or a plate laid over its way out) filled to its spill
@@ -313,9 +313,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
         core = r.get("core")
         if core and not r.get("storey") and (rid in massif_rooms or rid not in falls_of_rooms):
             platforms[core[2]:core[3], core[0]:core[1]] = True
-    # ... and every doorway between two joined rooms (bake/doorways.py, B7): the walk the tiles held at its grade (5730 E: a face on the cell
+    # ... and every doorway between two joined rooms (bake/edges/doorways.py, B7): the walk the tiles held at its grade (5730 E: a face on the cell
     # line south of the doorway nudged a point into it, 10.7 over floors of 5.7)
-    from bake import doorways as doorways_
+    from bake.edges import doorways as doorways_
     no_door = {k for k, p in surface_doc["plates"].items() if "water" in p or p.get("kind") == "bridge"} | {k for k, r in hdoc_rooms.items() if r.get("storey")}
     platforms |= doorways_.map_mask(fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
                                     {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
@@ -434,7 +434,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # the water's verdicts, decided once on the final land: which steps are falls (water.json), the sheet (water_sheet.bin)
     water_verdict.write(world, meta, final, doc, say=lambda m: print("planes and faces: " + m, flush=True))
     lap("water_verdict.write")
-    meta["doors"] = {"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
+    meta["doors"] = {"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
                              "bake/tools/verify.py reads back (doors.faults())", "list": list(door_list), "held": door_report}
     meta["surface"]["water"]["steps"] = len(doc["steps"])
     world.dump("world.json", meta, indent="\t", ensure_ascii=False)

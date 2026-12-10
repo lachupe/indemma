@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from bake import edge_pieces, edges
+from bake.edges import step as edges
+from bake.edges import edge_pieces
 from bake.edges import accents, checks, exits, frames, houses, kit_face, portals, records, runs, way_sides
 from bake.room_rules.room_facts import presentation as p, reads
 from bake.room_rules.room_facts.catalogue import STREET

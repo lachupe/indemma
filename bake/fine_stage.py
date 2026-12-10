@@ -211,7 +211,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     # The mountains' shape (bake/mountain.py): one field, made once here, which the fine grid's land and the surface both read.
     from bake.shared.common import log
     from bake.fine import natural_places
-    from bake import doors as doors_
+    from bake.edges import door_sites as doors_
     from bake.mountain import MountainField
     # a lake's, a pool's room is no river's (its shore keeps its wander, FEAT.87); the rest of the open water runs (FIX.263)
     RIVER_NOT = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
@@ -220,7 +220,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     centre_of = {spec["id"]: (spec["rect"][0] + spec["rect"][2] / 2.0, spec["rect"][1] + spec["rect"][3] / 2.0) for spec in specs}
     walks = sorted({tuple(sorted((spec["id"], target), key=int)) for spec in specs for targets in spec["exits"].values()
                     for target in targets if target in centre_of and target != spec["id"]}, key=lambda k: (int(k[0]), int(k[1])))
-    # ... and the ways into the spaces: each portal's door (bake/doors.py, the one place a door stands), its footprint and its front
+    # ... and the ways into the spaces: each portal's door (bake/edges/door_sites.py, the one place a door stands), its footprint and its front
     rects = {spec["id"]: spec["rect"] for spec in specs}
     extra["doors"] = doors_.doors_of((solved or {}).get("entrances"), rects)
     kept, fronts = doors_.clearance((solved or {}).get("entrances"), rects)

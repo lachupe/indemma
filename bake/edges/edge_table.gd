@@ -2,7 +2,7 @@ class_name EdgeTable
 extends RefCounted
 ## The baked edge table (borders design §1 and §7, slice P1.1): every side of every room as one EdgeWay with its `kind`, made
 ## once by EdgeWays in the bake (bake/steps/bake_edges.gd, the producer) and exported to data/world/edges.json.gz from the piece
-## store (bake/transform_edges.py, ADR 0257); the client's EdgeWays reads it
+## store (bake/edges/transform_edges.py, ADR 0257); the client's EdgeWays reads it
 ## (EdgeWays.use_baked()). Also the rule checker both the bake and the tests run (T10), and the report of closed sides that read
 ## open (T0 as a report only).
 ##

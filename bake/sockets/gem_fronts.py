@@ -130,7 +130,7 @@ def fitted(edges, surface):
 
 
 def mark_doors(doors, fronts):
-    """The portals' doors (bake/doors.py doors_of()) whose way is drawn by a gem (fronted(): its space a gem row's, its room one of the
+    """The portals' doors (bake/edges/door_sites.py doors_of()) whose way is drawn by a gem (fronted(): its space a gem row's, its room one of the
     row's) get `gem` (in place): past the side line the land is the gem's bed, so the door's threshold stops at the line (doors.threshold())
     and the way climbs from it to the gem's door on the bed (landing s1122h, 2026-11-22: 3373, 87 and 15759's thresholds reached 5 units
     into their beds, held 0.5 to 2.0 over the rooms' floors, and the verify failed them). Returns how many."""

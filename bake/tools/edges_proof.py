@@ -23,7 +23,9 @@ import re
 import shutil
 import sys
 
-from bake import edge_pieces, transform_edges, transform_layout_rooms
+from bake.layout_rooms import transform_layout_rooms
+from bake.edges import transform_edges
+from bake.edges import edge_pieces
 from bake.people import transform_people
 from bake.inputs import transform
 from bake.shared import paths

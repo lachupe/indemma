@@ -374,7 +374,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     free = [i for i in ids if i not in held]
     col = {i: 3 * k for k, i in enumerate(free)}
     n = 3 * len(free)
-    # the portals' doors (bake/doors.py): the outward normal of each side a free room has a portal's door on
+    # the portals' doors (bake/edges/door_sites.py): the outward normal of each side a free room has a portal's door on
     door_normals = collections.defaultdict(set)
     for (i, letter) in (getattr(C, "portal_sides", None) or {}):
         if i in col:
@@ -761,7 +761,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                     extra[("face", hi, lo)] = (coef, st + 0.05 - k, 40.0 if old is None else min(old[2] * 4.0, pf.FACT_INEQ_MOST))
                     added = True
             # a room is level toward its portals' doors (round 3): its plane never rises toward a door's side, so the door's threshold,
-            # held at the room's floor (bake/doors.py hold()), meets the room's stand ring (8227's plane rose 1.5 to its west door)
+            # held at the room's floor (bake/edges/door_sites.py hold()), meets the room's stand ring (8227's plane rose 1.5 to its west door)
             # ... and never falls toward it more than DOOR_FALL at the side (FEAT.226: the hill faces' rows tilted 110231, 112982 and 112998
             # 1.6-2.8 down to their cave mouths' sides, the mouth's terrace a fill over the plate's edge, E15's `tilted`)
             for i, normals in sorted(door_normals.items()):

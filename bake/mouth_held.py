@@ -62,7 +62,7 @@ def laid_of(path):
 
 def laid_mask(world, shape):
     """Bool over the fine grid of `shape`: every laid mouth's footprint (mouth_seats.json `laid` of the world folder, a WorldFolder or its
-    path): the land this stage owns, which the later passes that hold land at a floor (bake/doors.py hold()) leave alone."""
+    path): the land this stage owns, which the later passes that hold land at a floor (bake/edges/door_sites.py hold()) leave alone."""
     from bake.shared.world_io import as_folder
     world = as_folder(world)
     mask = np.zeros(shape, bool)

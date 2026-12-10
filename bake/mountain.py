@@ -15,7 +15,7 @@ eased at its edges and broken by noise (nothing natural follows a cell line or i
     lets down what stands steeper than the scree's angle.
 The relief fades to nothing only over what is walked (round 2, 2026-10-22): the stamped rooms' stand areas (the floor the client
 stands the room's content on: surface_recipe R0 by the room's class, within its rect) and the corridors along their compass exits,
-between the rooms' centres, and the ways into the spaces (a portal's or instance's footprint and its front: bake/doors.py clearance()), a
+between the rooms' centres, and the ways into the spaces (a portal's or instance's footprint and its front: bake/edges/door_sites.py clearance()), a
 wandering line WALK_CLEAR cells off them (walked_clearance()); the rest of a room's cell and the land beside
 it keep their crags (the fine grid's stamp still lays every rect's floor and bands; the surface and the planes stage hold the plates).
 In mountain country (the rooms round it, and the land beside any mountain room: AREA_NEAR) a low rise is mountain-like from
@@ -559,7 +559,7 @@ def walked_clearance(box, r0, c0, rows, cols, rooms, walks, hm, kept=()):
     (stand_radius() round its rect's centre; 0 inside), from the nearest corridor's tube (an exit's line between two rooms' centres,
     CORRIDOR_HALF either way) and from the nearest room's rect, and (`hm` the land there) the weight of the fall beside the
     mountain rooms standing over it (FALL_*, off their rects). rooms: [(rect, terrain, floor)]; walks: [((x, y), (x, y))] in cells;
-    kept: [rect] in cells walked whole (the footprints of the portals and instances the rooms lead into: bake/doors.py clearance()), counted
+    kept: [rect] in cells walked whole (the footprints of the portals and instances the rooms lead into: bake/edges/door_sites.py clearance()), counted
     as stands and rects both. Returns (d_stand, d_walk, d_rect, fall)."""
     xs = east_cells(box, np.arange(c0, c0 + cols), MID)
     ys = north_cells(box, np.arange(r0, r0 + rows), MID)
@@ -997,7 +997,7 @@ class MountainField:
     def build(cls, box, coarse, water, rooms, texels, say=print, walks=(), kept=(), rivers=(), forms=(), pieces=None, block=None):
         """coarse: the land (rows x columns, `texels` a cell); water: its water share 0..1 (same texels) or None; rooms: [(rect in
         cells, terrain, floor)] of the stamped rooms; walks: [((x, y), (x, y))] the lines of their compass exits between their centres,
-        in cells (walked_clearance()); kept: rects (cells) walked whole (the entrances' footprints: bake/doors.py clearance(), whose fronts
+        in cells (walked_clearance()); kept: rects (cells) walked whole (the entrances' footprints: bake/edges/door_sites.py clearance(), whose fronts
         come in `walks`); rivers: [(rect in cells, level, room id)] the rooms of a river, whose banks the land rises from (bank_floor());
         forms: parallel to `rooms`, each room's region's form knobs (bake/inputs/regions.py form_of_area(): ridge, spires, knolls, terrace),
         or () for the defaults everywhere (FEAT.91 package 14).

@@ -1120,7 +1120,7 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
     beyond holds another room (taken_beyond()) is laid in the band depth mode (E12), a bank one too. Each laid row carries `footprint` (runs_of():
     the terrace, its face and a band lip, which the side bake holds under `mouth`) and `moved_others`: the points of another room's stand
     area or of a walk the mouth moved (E12's ratchet: 0). `roof`: deck_roof() of the whole grid (None: worked out from `plates`). `ways`:
-    bool over the grid, the other portals' doors' thresholds (held at their floors before the mouths, bake/doors.py): kept as walks.
+    bool over the grid, the other portals' doors' thresholds (held at their floors before the mouths, bake/edges/door_sites.py): kept as walks.
     `canyon`: int8 over the grid, the canyons' held parts (FEAT.227; canyon_rim()); a row's `canyon`: those beside its footprint ({part: runs})."""
     return _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon, pieces)
 
@@ -1355,7 +1355,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     the mouths are laid there once the rooms of water stand at their reaches' levels and the closed sides' banks and the beds are made (the
     floors they ship at: 12361 N's water rose 0.5 after a mouth laid before the join), and held from there on (Held). After laying, the
     mouths' own check (bake/mouth_faults.py) is written to mouth_seats.json `faults_laid`: --verify's on the final land must equal it.
-    `doors`: the portals' doors (bake/doors.py doors_of(), held before the mouths): the thresholds of all but the mouths' own are kept
+    `doors`: the portals' doors (bake/edges/door_sites.py doors_of(), held before the mouths): the thresholds of all but the mouths' own are kept
     (7642 N's door beside 7645 N's mouth, the bake re-check). `canyon`: the join's abrupt_face.Guard (FEAT.227): the mouth owns the land
     behind its room (Fable E7/E12): the canyon's points in a laid footprint are let go, the rest are its own cliff (lay_all()). `pieces`:
     bake/join_pieces.Patches, each mouth's laying an object (_lay_all(), FEAT.517 R2 A)."""
@@ -1397,7 +1397,7 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     corridors = surface["corridor_rows"] if surface else []
     ways = mouth_doors = None
     if doors:
-        from bake import doors as doors_
+        from bake.edges import door_sites as doors_
         own = {(m["room"], m["side"]) for m in mouths}
         others = [d for d in doors if (str(d["room"]), SIDES.get(d["side"], d["side"])) not in own]
         ways = doors_.whole_mask(fine.shape, box, others, heights["rooms"])

@@ -744,7 +744,7 @@
     "bake/ways/room_ways.gd",
     "bake/side_plan/side_record.py",
     "bake/side_plan/closed_sides.py",
-    "bake/doorways.py",
+    "bake/edges/doorways.py",
     "bake/settle.py",
     "bake/shared/keys.py",
     "bake/inputs/pandora_match.py",
@@ -871,7 +871,7 @@
    "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
    "stage": "4 edges",
    "owner": "bake/edges/records.py:faces",
-   "record": "data/world/edges.json.gz#edges (the edge step's table, one writer: bake/transform_edges.py export from the piece store, ADR 0257)",
+   "record": "data/world/edges.json.gz#edges (the edge step's table, one writer: bake/edges/transform_edges.py export from the piece store, ADR 0257)",
    "readers": [
     "bake/edges/edge_table.gd",
     "bake/side_pieces.py",
@@ -890,7 +890,7 @@
      "parity": "tools/edges_parity.py"
     },
     {
-     "file": "bake/edge_records.py",
+     "file": "bake/edges/edge_records.py",
      "of": "src/shared/map/edge_way.gd",
      "parity": "tests/test_edge_records.py"
     },
@@ -1530,7 +1530,7 @@
    "readers": [
     "bake/steps/layout_rooms.gd",
     "bake/room_rules/room_facts/layout.py",
-    "bake/edges/__init__.py",
+    "bake/edges/step.py",
     "bake/room_rules/room_facts/facts.py",
     "bake/edges/edge_ways.gd",
     "bake/ways/way_rules.gd",
@@ -1678,10 +1678,10 @@
    "sees": "what a side or way becomes once the land is known: the edge step reads no land, so for each record whose rules asked the land (a river's bank at the side, land beside a water room's free side, the sea at a shore, a raised face) it lists the questions, every set of answers under which the record or its side row is another (`if`: the answers, the record, the row) and every set under which it stays the table's (`base`); after stage 1 the land's own answers pick one, and a set nobody listed stops the bake",
    "stage": "4 edges",
    "owner": "bake/edges/land_if.py:entry",
-   "record": "the edge step's table `land_if` ({edge key: {questions, if [{answers, record, row}], base [answers]}}; pieces of kind edge_land, bake/edge_pieces.py); answered and dropped by bake/transform_edge_land.py before data/world/edges.json.gz ships",
+   "record": "the edge step's table `land_if` ({edge key: {questions, if [{answers, record, row}], base [answers]}}; pieces of kind edge_land, bake/edges/edge_pieces.py); answered and dropped by bake/transform_edge_land.py before data/world/edges.json.gz ships",
    "readers": [
     "bake/transform_edge_land.py",
-    "bake/edge_pieces.py"
+    "bake/edges/edge_pieces.py"
    ],
    "mirrors": [
     {
@@ -1819,7 +1819,7 @@
    "sees": "a way through a side: its window, leaf and state; the writer refuses a row with no face of its own room, a face with no room, side or window, a key that is not its faces, no kind or no drawer (way_sides.refuse(), the room named)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:row",
-   "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/transform_edges.py export from the piece store, ADR 0257; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
+   "record": "data/world/edges.json.gz#sides (decided once in bake/edges/way_sides.py:row; written by bake/edges/transform_edges.py export from the piece store, ADR 0257; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
     "bake/way_records.py:sides",
@@ -6328,7 +6328,7 @@
    "sees": "which rooms the layout gives a size of their own (RoomRects.sizes: a hand's or a rule's rectangle, even one of 1 x 1): only such a room's side is cut in stretches for its ways' windows (RectIndex.door_local()); a room without one, even standing across two cells on a half-cell centre, has its windows at its sides' middles",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/layout_rooms.gd:room_of",
-   "record": "the layout step's emit and its `layout_room` pieces (bake/transform_layout_rooms.py, schema 10): own_size true, absent where the room has none",
+   "record": "the layout step's emit and its `layout_room` pieces (bake/layout_rooms/transform_layout_rooms.py, schema 10): own_size true, absent where the room has none",
    "readers": [
     "bake/room_rules/room_facts/layout.py",
     "bake/room_rules/side_records/geometry.py",
@@ -6756,10 +6756,10 @@
    "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/layout_rooms.gd:front_stairs_of",
-   "record": "front_stairs.json (the layout step's export, bake/transform_layout_rooms.py, from its `layout_stair` pieces; shipped as data/world/front_stairs.json)",
+   "record": "front_stairs.json (the layout step's export, bake/layout_rooms/transform_layout_rooms.py, from its `layout_stair` pieces; shipped as data/world/front_stairs.json)",
    "readers": [
     "bake/ways/front_stairs.gd",
-    "bake/transform_layout_rooms.py",
+    "bake/layout_rooms/transform_layout_rooms.py",
     "bake/layout/room_layout.gd",
     "bake/steps/bake_ways.gd",
     "bake/way_records.py",

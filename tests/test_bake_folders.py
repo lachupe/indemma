@@ -143,6 +143,11 @@ class BakeFolders(unittest.TestCase):
         for pair, why in self.allowed.items():
             self.assertTrue(why.strip(), pair)
 
+    def test_a_step_package_init_imports_nothing_outside_its_folder(self):
+        found, _ = crossings(self.doc)
+        inits = {m for step in self.doc["steps"].values() for m in step["modules"] if module_path(m).endswith("__init__.py")}
+        self.assertEqual(sorted(pair for pair in found if pair[0] in inits), [], "a step folder's __init__.py imports another folder")
+
     def test_no_star_import_in_bake_code(self):
         _, stars = crossings(self.doc)
         self.assertEqual(sorted(set(stars)), [], "a star import in bake code")

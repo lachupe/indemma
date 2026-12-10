@@ -32,7 +32,7 @@ The plain step-by-step description (inputs, outputs, grain, why, time) is in [ba
 | `bake/surface_io.py` | The surface's inputs (`surface_inputs`), its files (`write_surface`, `write_paint`), `surface_stage` |
 | `bake/paint_stage.py` | After the planes stage (`world_bake.paint_after_planes()`, a fresh process): `paint.bin` and `paint_ways.bin` made on the final plates (the surface's constraints made again from the inputs pickle, each plate the planes stage moved set to its place in `surface.json`) and `corridors.bin` written with the final floors and the final land under its lines; one held `WorldFolder`, flushed once (BAKE.3 step 2b) |
 | `bake/water_model.py` | The water's numbers and rules: `CASCADE_LEAST`, `FALL_LEAST`, `FALL_CURTAIN`, `step_kind(drop)`, `is_fall(step)`, and the writer of `water.bin` / `water.json` (`write_runs`, `write_document`); `tests/test_water_model.py` holds the shipped steps to it |
-| `bake/doors.py` | The one door API: `doors_of()` lists the portals' doors on stamped rooms' sides, `door_point()` places one, `clearance()` keeps the mountains off it, `hold()` lays each threshold at its room's floor |
+| `bake/edges/door_sites.py` | The one door API: `doors_of()` lists the portals' doors on stamped rooms' sides, `door_point()` places one, `clearance()` keeps the mountains off it, `hold()` lays each threshold at its room's floor |
 | `bake/shared/story_cache.py` | The story passes' floor shifts kept by the inputs they read, the arguments, the knobs and the code they ran (BAKE.10 step 3) under `<storage>/cache/bake-story` |
 | `bake/mountain.py` | The mountains' relief; the fall beside a mountain room standing over the land (cliffs) is always made, no option; the mid grid is made by block with a halo (`MountainField.build()`, the same bytes as the whole window); with `--tile-pieces` each block is a piece of the bake store, read back where the hash of what its window reads is unchanged (FEAT.517 round 2; the one-key cache is gone). The ridges' centre is a constant, `RIDGE_MEAN` |
 | `bake/tools/verify.py`, `tests/test_bake_rules.py` | the verify (`python3 -m bake.tools.verify DIR`); the rules on made-up land (unittests) |
@@ -174,7 +174,7 @@ which check reads it.
 | `land` | `land_stage`, `bake/relief_land.py`, `bake/hand.py` (rivers, summits), the coast carve | the coarse land, `ground`, `classes` | `relist_rising()` (FLOW exits, logged); `tests.test_world_bake` |
 | `fine_field.stamped` | `bake/fine_stage.py`, `bake/fine.py`, `bake/settle.py`, `bake/mountain.py` | the rooms stamped on the fine grid, the mountains' field | floors, plates |
 | `fine_field` | `tools/surface_bake.py` and `bake/surface_*.py`, `bake/water_bake.py` | the solved surface, the water, the paint | plates, floors, banks, pits; `tests.test_water_bake`; contract 8 (quick bake) |
-| `write` | `write_stage`, `bake/doors.py` `hold()`, `bake/shared/fineio.py` | the world's files | the verify (sha256, derivation, doors, ledges, parity) |
+| `write` | `write_stage`, `bake/edges/door_sites.py` `hold()`, `bake/shared/fineio.py` | the world's files | the verify (sha256, derivation, doors, ledges, parity) |
 | `planes.tiles` | `tools/planes_faces_stage.py` steps 1-5, `bake/planes_region.py`, `room_planes.py`, `side_facts.py`, `land_features.py` | the land solved again tile by tile | pits, plates, floors; side facts measured (`planes_faces.json`) |
 | `planes.massifs` | `tools/massifs.py` (massifs, up/down steps) | massifs, steps | `tests.test_massifs`, `tests.test_updown_steps` |
 | `planes.word_cliffs` | `tools/word_cliffs.py` | word cliffs | `tests.test_word_cliffs` |
@@ -300,12 +300,12 @@ push); `--no-found` and `--no-push` leave steps out.
 1. The found layer fresh for the change (`tools/found_refresh.sh --map=MAP`, by the found layer's owner).
 2. The readings' facts (`bake/facts/transform_facts.py` on the piece store, ADR 0256; a trial writes them into its scratch folder).
 3. The story-off Godot inputs: the settle input and the census, one start (`INDEMMA_HEIGHTS=off`, `tools/found.gd bake-input --facts --census`, `BakeFacts`).
-4. The edge step is Python (ADR 0295): `bake/transform_edges.py` with `bake/edges/per_room.py`. It runs after the rooms layout step, reads the
+4. The edge step is Python (ADR 0295): `bake/edges/transform_edges.py` with `bake/edges/per_room.py`. It runs after the rooms layout step, reads the
    layout pieces and writes `edges.json.gz`; there is no Godot producer. The Godot steps after it read a door's look through
    `src/shared/map/edge_doors.gd`. The layout step decides a door's look at layout time as a checked mirror of the edge step's rule
    (`python3 tools/edges_parity.py looks`).
 4. The edge table reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step
-   (`bake/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
+   (`bake/edges/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
    side onto land, a shore onto the sea) is listed under every answer (`land_if`). Stage 1 reads that table; between the stages
    `bake/transform_edge_land.py` (release step 6) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
    stage 1 (the planes stage's end puts both, `bake/land_cells_step.py` and `bake/side_banks.py`, once a stage; `tools/preview_bake.sh`,

@@ -348,7 +348,7 @@ def check_mountain(expect):
     """The mountains' clearance (bake/mountain.py walked_clearance(), round 2) on a made-up box: 0 inside a room's rect, the distance off
     it beside, a corridor's tube along an exit between two rooms a cell apart; the cliffs' fall beside a mountain room standing over the
     land only, never on the corridor nor on the uphill side; a whole field faded to nothing on the rects."""
-    from bake.doors import clearance
+    from bake.edges.door_sites import clearance
     from bake.mountain import CORRIDOR_HALF, MID, MountainField, stand_radius, walked_clearance
     box = {"west": 0, "east": 9, "south": 0, "north": 9}
     rows = cols = 10 * MID
@@ -402,10 +402,10 @@ def check_mountain(expect):
 
 
 def check_doors(expect):
-    """bake/doors.py on a made-up box: a portal's door on a room's north side, the land rising 10 over its floor beyond the side and the
+    """bake/edges/door_sites.py on a made-up box: a portal's door on a room's north side, the land rising 10 over its floor beyond the side and the
     room's core tilting up to it: faults() names it, hold() lays the threshold at the floor (faults() then none), lets the room's own core
     down only, never touches the room beside it nor the land away from the door, never raises water."""
-    from bake import doors
+    from bake.edges import door_sites
     box = {"west": 0, "east": 9, "south": 0, "north": 9}
     rows = cols = 10 * FINE
     ys = 9.5 - (np.arange(rows) + 0.5) / FINE
@@ -417,16 +417,16 @@ def check_doors(expect):
     wet = np.zeros(land.shape, bool)
     wet[30:34, 14:17] = True
     land[wet] = 12.0
-    door = doors.doors_of([{"space": "s", "room": "r", "side": "north", "display": "portal", "icon": "cave", "cells": [[2, 6]]},
+    door = door_sites.doors_of([{"space": "s", "room": "r", "side": "north", "display": "portal", "icon": "cave", "cells": [[2, 6]]},
                            {"space": "t", "room": "r", "side": "up", "display": "portal", "icon": "cave", "cells": []},
                            {"space": "u", "room": "x", "side": "north", "display": "portal", "icon": "cave", "cells": []}],
                           {"r": (1.5, 4.5, 1.0, 1.0), "q": (2.5, 4.5, 1.0, 1.0)})
     expect(len(door) == 1 and (door[0]["x"], door[0]["y"], door[0]["cx"], door[0]["cy"]) == (2.0, 5.5, 2.0, 5.0),
            "doors: only a portal's way across a compass side of a stamped room, on the side's line at its footprint's middle: %s" % door)
     before = land.copy()
-    found = doors.faults(land, box, door, rooms_doc, wet)
-    report = doors.hold(land, box, door, rooms_doc, wet)
-    after = doors.faults(land, box, door, rooms_doc, wet)
+    found = door_sites.faults(land, box, door, rooms_doc, wet)
+    report = door_sites.hold(land, box, door, rooms_doc, wet)
+    after = door_sites.faults(land, box, door, rooms_doc, wet)
     expect(found and not after and report["held"] == 1,
            "doors: the threshold under the land is found (%s), held at the floor (%s), then none (%s)" % (found, report, after))
     expect(np.array_equal(land[33:40, 25:32], before[33:40, 25:32]) and np.array_equal(land[:, 50:], before[:, 50:])

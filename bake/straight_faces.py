@@ -124,7 +124,7 @@ NUDGE_DOOR = 6.0            # ... nor this near a portal door's threshold (doors
 
 def kept_points(box, plates, doors=()):
     """{(row, column)} of the fine points wander_off() leaves alone: within NUDGE_KEEP of a plate's middle (its floor is exact there,
-    --verify) or of a portal door's threshold (bake/doors.py holds it after)."""
+    --verify) or of a portal door's threshold (bake/edges/door_sites.py holds it after)."""
     keep = set()
     centres = [(p["c"][0], p["c"][1], NUDGE_KEEP) for p in plates.values()]
     centres += [(d["x"], d["y"], NUDGE_DOOR) for d in doors if "x" in d and "y" in d]

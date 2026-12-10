@@ -1,4 +1,4 @@
-"""The layout as the room rules read it: the `layout_room` pieces (bake/transform_layout_rooms.py), one a room, read back.
+"""The layout as the room rules read it: the `layout_room` pieces (bake/layout_rooms/transform_layout_rooms.py), one a room, read back.
 
 A piece (schema 1): frame, space, family and walls (of the space: its family, the walls its entry states), parents (the space's frames out to the world), group, cell [x, y, storey],
 centre [x, y] and size [w, h] (the rect in its frame, in cells), own_size (true where the layout holds a size of the room's own, RoomRects.sizes;

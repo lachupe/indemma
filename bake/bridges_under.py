@@ -183,7 +183,7 @@ def rest_ends(fine, wet, j0, j1, i0, i1, top, low, per_cell, box=None, doors=(),
     ends = REST_SIDES.get(along, ("west", "east", "north", "south"))
     near_door = np.zeros((h, w), bool)
     if box is not None and doors:
-        from bake.doors import threshold
+        from bake.edges.door_sites import threshold
         xs = east_cells(box, np.arange(i0, i1), per_cell)
         ys = north_cells(box, np.arange(j0, j1), per_cell)
         for d in doors:
@@ -385,7 +385,7 @@ def open_under_decks(fine, wet, box, plates, floors, exits, per_cell=8, doors=()
         rr, cc = np.indices(h.shape)
         keep = np.zeros(h.shape, bool)
         if box is not None and doors:
-            from bake.doors import threshold
+            from bake.edges.door_sites import threshold
             xs = east_cells(box, np.arange(i0, i1), per_cell)
             ys = north_cells(box, np.arange(j0, j1), per_cell)
             for d in doors:

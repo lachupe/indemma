@@ -4,7 +4,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tests")]
-from bake import edges  # noqa: E402
+from bake.edges import step as edges  # noqa: E402
 from bake.edges import records  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402

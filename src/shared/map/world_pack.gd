@@ -6,7 +6,7 @@ extends RefCounted
 # own Variant encoding in FileAccess's compressed file (FileAccess.get_var()), never by parsing its JSON. The twin holds what
 # JSON.parse() gives for the JSON (every number a float, the JSON's keys and order; tests/world_pack_twins_smoke.gd holds the
 # two deep-equal on the shipped files), so the readers' code is unchanged. bake/shared/godot_variant.py is the twins' one writer (the
-# world bake's manifest step, bake/transform_edges.py).
+# world bake's manifest step, bake/edges/transform_edges.py).
 #
 # Callers keep naming the JSON file (its name is the fact; BakeFolder.world_path()): twin_of() is the file read.
 #   read(path)     the twin's value, or null where neither the JSON nor its twin is there (a bake folder without that file, as
@@ -41,7 +41,7 @@ static func read(path: String) -> Variant:
 	if not FileAccess.file_exists(twin):
 		if FileAccess.file_exists(path):
 			push_error(("WorldPack: %s has no binary twin %s. The bake writes it (bake/shared/godot_variant.py: the world bake's manifest step, "
-				+ "bake/transform_edges.py for the edge table); a folder from before the twins: python3 -m bake.shared.game_rows twin --all %s")
+				+ "bake/edges/transform_edges.py for the edge table); a folder from before the twins: python3 -m bake.shared.game_rows twin --all %s")
 				% [path, twin.get_file(), ProjectSettings.globalize_path(path.get_base_dir())])
 		return null
 	var file := FileAccess.open_compressed(twin, FileAccess.READ, FileAccess.COMPRESSION_DEFLATE)

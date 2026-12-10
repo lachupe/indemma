@@ -34,7 +34,7 @@ _SIDE_CENSUS = (("bake.side_pieces", "open_gaps"), ("bake.side_pieces", "census_
 ENTRY_FUNCTIONS = {
     "facts": (("bake.facts.transform_facts", MAIN),),
     "people": (("bake.people.transform_people", MAIN),),
-    "edges": (("bake.transform_edges", MAIN),),
+    "edges": (("bake.edges.transform_edges", MAIN),),
     "edge_land": (("bake.transform_edge_land", MAIN),),
     "side_bank": (("bake.side_banks", MAIN),),
     "planes": (("planes_faces_stage", "run"), ("planes_faces_stage", "in_a_process"), ("planes_faces_stage", MAIN)),

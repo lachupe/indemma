@@ -82,7 +82,7 @@ def beside_of(d, map_path):
     ids = {key: str(mm_id) for mm_id, key in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
     views = {key: load(data) for key, data in d.all_bytes(LAYOUT).items() if key != META}
     if not views:
-        raise NoLayout("side_banks: the store holds no layout_room pieces (bake/transform_layout_rooms.py)")
+        raise NoLayout("side_banks: the store holds no layout_room pieces (bake/layout_rooms/transform_layout_rooms.py)")
     lost = sorted(set(views) - set(ids))
     if lost:
         raise NoRoom("side_banks: layout_room pieces of rooms the map lacks: %s" % ", ".join(lost[:5]))

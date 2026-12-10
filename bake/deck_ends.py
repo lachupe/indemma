@@ -6,7 +6,7 @@ from bake.deck_plates import _points_of, _rect, decks_of
 
 
 ## A bridge's walked end: the abutment the planes stage lays (planes_faces ABUT_UNDER under the deck, then the bank past it). One place for it:
-## the doors' hold (bake/doors.py) leaves it alone and a door on that side line reaches no further out.
+## the doors' hold (bake/edges/door_sites.py) leaves it alone and a door on that side line reaches no further out.
 DECK_END_UNDER = 2.2             # units under the deck's end the abutment holds (planes_faces.ABUT_UNDER)
 DECK_END_OUT = 11.0              # units past the deck's end the bank strip is kept: the most a door's threshold reaches out (DOOR_OUT + DOOR_FADE, its wander)
 

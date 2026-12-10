@@ -945,7 +945,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     depth, and `footprint` (fine-grid runs) where laid, else `unlaid` (why); a tower's `model` and `tall` where TOWER_LOOK gives one.
     `states`: {room id: (state, marks)} of the desolation record (bake/desolation.py), a house's or hut's ruined model and its burned mark by it.
     `front_doors`: [((room, side), (j0, j1, i0, i1), mask[, space])], each front's own door's whole threshold and every door into a front's
-    house (bake/doors.py whole_masks(); `space` the door's): held for every other front but those into the same house, so no terrace moves land
+    house (bake/edges/door_sites.py whole_masks(); `space` the door's): held for every other front but those into the same house, so no terrace moves land
     a neighbour's door stands on (verify's doors check, 116167 S beside 14379 N), and one house stands over both its doorways (ADR 0163).
     `classes_wet`: class_wet() of the world's classes.bin (None: none), the water the game reads under a model no wider than CLASS_WET_LARGEST;
     `decks`: water.json `decks`, the floor of a dock's or a pier's room (deck_plate()); `houses`: house_faults.house_rects() (the laid house pads, the miniatures' built plates);
@@ -1199,7 +1199,7 @@ def mark_on_water(fronts, texts=None):
 
 def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, say=print):
     """The land stage's pass (bake/mouth_land.py apply(), after the cave mouths): every front on `fine` (in place), held off the mouths'
-    laid land, the other portals' door thresholds (`doors`, bake/doors.py) and every point the verify's open-water check reads (bake/side_plan/open_sides.py
+    laid land, the other portals' door thresholds (`doors`, bake/edges/door_sites.py) and every point the verify's open-water check reads (bake/side_plan/open_sides.py
     checked_mask(): no pad raises land over a room's water along its open side or over the sea's apron past the rooms' ground), written into the
     SEATS file. Returns the rows."""
     from bake import mouth_land as ml
@@ -1239,7 +1239,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     held |= open_sides.checked_mask(fine.shape, box, plates, sides, FINE, vacated=heights.get("vacated") or ())     # the open-water sides as the verify reads them
     front_doors = []
     if doors:
-        from bake import doors as doors_
+        from bake.edges import door_sites as doors_
         mouth_own = {(m["room"], m["side"]) for m in mouths}
         own = {(f["room"], f["side"]) for f in fronts}
         houses = {f["space"] for f in fronts if f.get("space") and f["piece"] in PIECES}

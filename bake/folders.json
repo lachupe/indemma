@@ -172,16 +172,16 @@
   },
   "edges": {
    "modules": [
-    "bake.doors",
-    "bake.doorways",
-    "bake.edge_pieces",
-    "bake.edge_records",
     "bake.edges",
     "bake.edges.accents",
     "bake.edges.checks",
     "bake.edges.door_look",
+    "bake.edges.door_sites",
     "bake.edges.doors",
     "bake.edges.doorway_openings",
+    "bake.edges.doorways",
+    "bake.edges.edge_pieces",
+    "bake.edges.edge_records",
     "bake.edges.exits",
     "bake.edges.frames",
     "bake.edges.houses",
@@ -195,15 +195,18 @@
     "bake.edges.portals",
     "bake.edges.records",
     "bake.edges.runs",
+    "bake.edges.step",
+    "bake.edges.transform_edges",
     "bake.edges.way_opening",
-    "bake.edges.way_sides",
-    "bake.transform_edges"
+    "bake.edges.way_sides"
    ],
-   "imports": {}
+   "imports": {
+    "bake.deck_ends": "the doors mark the side line that is a bridge's walked end by the water's deck end rule (mark_deck_ends)"
+   }
   },
   "layout_rooms": {
    "modules": [
-    "bake.transform_layout_rooms"
+    "bake.layout_rooms.transform_layout_rooms"
    ],
    "imports": {}
   },

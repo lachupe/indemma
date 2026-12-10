@@ -788,8 +788,8 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before,
         mid = (sum(float(c[0] if ex else c[1]) for c in cells) / len(cells)) if cells else None
         side_at = dx if ex else dy
         # to the footprint's middle, DOOR_OPEN_OUT at least; with no footprint (the model inside its room against the side) a mouth in the
-        # face only (bake/doors.py out_reach())
-        from bake.doors import out_reach
+        # face only (bake/edges/door_sites.py out_reach())
+        from bake.edges.door_sites import out_reach
         deep = min(max(DOOR_OPEN_OUT, ((mid - side_at) * (ex or ny) * 16.0) if mid is not None else 0.0), 16.0) if cells \
             else out_reach(cells, DOOR_OPEN_FADE)[0]
         if front:

@@ -418,12 +418,12 @@ class StoreRepo(unittest.TestCase):
     def test_a_change_to_a_verifier_module_refuses_the_stamp(self):
         """FIX.686: the stamp names this manifest, but a module the verifier imports (not bake/tools/verify.py itself)
         changed since (a fix merged on --resume): refused."""
-        self.a.write('indemma/bake/tools/verify.py', b'from bake.doors import faults\n')
-        self.a.write('indemma/bake/doors.py', b'def faults():\n    return 1\n')
+        self.a.write('indemma/bake/tools/verify.py', b'from bake.edges.door_sites import faults\n')
+        self.a.write('indemma/bake/edges/door_sites.py', b'def faults():\n    return 1\n')
         self.pushed_then(b'GRID-TWO')
         store_check.mark_verified(os.path.join(self.a.root, 'data/world'), self.a.root)
         self.assertEqual(self.a.call(store_check.world_pending)[0][0], 0)
-        self.a.write('indemma/bake/doors.py', b'def faults():\n    return 1 + 1\n')
+        self.a.write('indemma/bake/edges/door_sites.py', b'def faults():\n    return 1 + 1\n')
         code, line = self.a.call(store_check.world_pending)[0]
         self.assertEqual(code, 4, line)
         self.assertIn('another verifier', line)

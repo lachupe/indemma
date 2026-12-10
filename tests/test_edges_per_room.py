@@ -7,7 +7,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import edges_per_room as tool  # noqa: E402
-from bake import edge_pieces
+from bake.edges import edge_pieces
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.edges import per_room, records  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402

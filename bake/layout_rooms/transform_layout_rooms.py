@@ -5,7 +5,7 @@ and entrance entered up or down, decided on the producer's load), exported as fr
 --front-stairs names it. A frame's record that moves changes its own piece only. The format is the contract the Python ports read; the producer behind it is interim: one Godot layout writer
 (bake/steps/layout_rooms.gd), story off and no land, as the rooms step laid the map out before (the layout study decides the real one).
 
-    python3 -m bake.transform_layout_rooms --map=M [--front-stairs=FILE] [--people=FILE] [--store=P] [--readings=DIR] [--no-ingest]
+    python3 -m bake.layout_rooms.transform_layout_rooms --map=M [--front-stairs=FILE] [--people=FILE] [--store=P] [--readings=DIR] [--no-ingest]
 
 The producer lays out the whole map every run; the pieces are put read-on-write, so only the rooms whose layout moved change, and the
 rooms step (bake/rooms/transform_rooms.py) wakes on those."""

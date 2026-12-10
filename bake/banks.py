@@ -121,8 +121,8 @@ def cone(target, slope, land, free, base=None):
 
 
 def door_mask(shape, box, doors, rooms_doc):
-    """Bool: the rects of the doors' thresholds (bake/doors.py), where the land is held at the room's floor."""
-    from bake import doors as doors_
+    """Bool: the rects of the doors' thresholds (bake/edges/door_sites.py), where the land is held at the room's floor."""
+    from bake.edges import door_sites as doors_
     mask = np.zeros(shape, bool)
     for _d, _floor, (j0, j1, i0, i1), wgt in doors_.thresholds(shape, box, list(doors), rooms_doc):
         if np.any(wgt > 0):

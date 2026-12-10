@@ -12,7 +12,7 @@ import json
 import os
 import re
 
-from bake import edge_records
+from bake.edges import edge_records
 from bake.inputs.space_records import load_spaces
 from bake.shared import paths as store_paths
 from bake.inputs import room_reading as rr

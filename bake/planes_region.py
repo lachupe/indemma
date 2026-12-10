@@ -17,7 +17,8 @@ import numpy as np
 
 from bake.shared import exit_rule
 from bake import planes_faces as pf
-from bake import abrupt_face, canyon_planes, crest_planes, doorways, face_line, side_angle
+from bake import abrupt_face, canyon_planes, crest_planes, face_line, side_angle
+from bake.edges import doorways
 from bake.inputs import core_claims
 from bake import shape_checks as sc
 from bake.shared import land_samples
@@ -142,7 +143,7 @@ class RegionContext:
     # held_points_step
     today_land: np.ndarray
     abut: np.ndarray
-    doorway: np.ndarray              # the doorways' held points (bake/doorways.py)
+    doorway: np.ndarray              # the doorways' held points (bake/edges/doorways.py)
     doorway_rows: list
     fixed: np.ndarray
     rfix: np.ndarray
@@ -308,7 +309,7 @@ def planes_step(ctx):
         ex = exits_between(a, b)
         walked = [e for e in ex if e[0] in ("north", "east", "south", "west") and exit_rule.is_exit(e[1])]
         pr["walked"] = bool(walked)
-        pr["random"] = doorways.no_walk(walked)       # (only RANDOM/SPECIAL ways: no doorway, bake/doorways.py)
+        pr["random"] = doorways.no_walk(walked)       # (only RANDOM/SPECIAL ways: no doorway, bake/edges/doorways.py)
         pr["climb"] = any("CLIMB" in e[1] for e in ex)
         pr["road"] = any("ROAD" in e[1] for e in walked)
         pr["updown"] = [e for e in ex if e[0] in ("up", "down")]
@@ -1347,7 +1348,7 @@ def held_points_step(ctx):
         abut_v[ya:yb, xa:xb] = np.where(sel, prof[kk], abut_v[ya:yb, xa:xb])
     hard = hard | abut
     pvalue = np.where(abut, abut_v, pvalue)
-    # the doorways (bake/doorways.py, B7): the land between two rooms an exit on the level joins, at the walk's grade, held
+    # the doorways (bake/edges/doorways.py, B7): the land between two rooms an exit on the level joins, at the walk's grade, held
     door, door_v, ctx.doorway_rows = doorways.holds(ctx.pairs, rooms, ctx.win_ids, klass, ctx.core_box, owner, pvalue, (j0, i0), C.plate_index,
                                                     free=~ctx.is_bridge & ~abut & ~edge)
     hard = hard | door

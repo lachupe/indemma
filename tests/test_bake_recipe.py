@@ -102,7 +102,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertIn("--out=%s" % recipe.people_file(inputs), by["people"])
         self.assertNotIn("--people=%s" % recipe.people_file(inputs), by["edges"])
         self.assertIn("--people=%s" % recipe.people_file(inputs), by["bake facts"])
-        self.assertEqual(by["rooms layout"][:3], ["python3", "-m", "bake.transform_layout_rooms"])
+        self.assertEqual(by["rooms layout"][:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])
         godot = by["bake facts"]
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % inputs, "--census=%s/census_storyoff.json" % inputs)))

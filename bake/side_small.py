@@ -18,7 +18,7 @@ from collections import defaultdict
 
 import numpy as np
 
-from bake import edge_pieces
+from bake.edges import edge_pieces
 from bake.shared import common
 from bake import side_frame as fr, side_kits as sk, side_water as sw, side_canopy as cn
 from bake.side_plan import side_stand as sstand
@@ -205,7 +205,7 @@ def table_over(table):
     """model_rooms() of a whole edge table (its `models`, its rooms' scales and every way's portal): what the land pass, its storeys and the frames
     hold, since a storey's or a frame's edges alone miss a portal laid in another one (the Dunland huts round Central Hearth 13232 in their frame)."""
     if table.get("schema") != edge_pieces.SCHEMA:
-        raise OldEdgeTable("the side stage reads an edge table of schema %d, not %r: remake it (bake/transform_edges.py)" % (edge_pieces.SCHEMA, table.get("schema")))
+        raise OldEdgeTable("the side stage reads an edge table of schema %d, not %r: remake it (bake/edges/transform_edges.py)" % (edge_pieces.SCHEMA, table.get("schema")))
     return model_rooms({"scales": scales_of(table), "building_models": table.get("models") or {}, "models_inside": table.get("models_inside") or ()},
                        table.get("edges") or ())
 

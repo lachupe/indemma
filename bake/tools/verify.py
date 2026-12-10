@@ -284,7 +284,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
     def doors():
         world, heights_json, fine = w.world(), w.heights(), w.fine()
         if world.get("doors") is not None:
-            from bake.doors import faults
+            from bake.edges.door_sites import faults
             runs = read_runs(folder)
             wet = None if runs is None else runs_mask(runs, fine.shape)
             door_list = world["doors"]["list"]
@@ -296,7 +296,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
                 for row in (seats.get("buildings") or {}).values():
                     steps.update(row.get("steps") or {})
                 mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
-            from bake.doors import game_floors
+            from bake.edges.door_sites import game_floors
             decks = {}
             if os.path.exists(os.path.join(folder, "water.json")):
                 with open(os.path.join(folder, "water.json")) as handle:
@@ -868,7 +868,7 @@ def verify_ground_ways(folder, fine, world, expect):
 def verify_ground(folder, expect):
     """--verify's ground censuses (bake/tools/ground_census.py, B7): peaks on the walk of an exit on the level, land over a floor inside a
     stand area (a canyon's walls apart), and the seams of a floor (a cut of the land or a hollow inside a room's core). Counting rows
-    whose ceilings only fall (data/count_bands.json ground_*): the doorways (bake/doorways.py) hold the walks."""
+    whose ceilings only fall (data/count_bands.json ground_*): the doorways (bake/edges/doorways.py) hold the walks."""
     from bake.tools import ground_census as gc
     fine, rooms, exits, portals = gc.read_world(folder)
     plates, box = gc.read_plates(folder)

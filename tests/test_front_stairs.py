@@ -1,6 +1,6 @@
 """The front stairs (FEAT.517 S4b, fact way.front_stair): the placed ways of every space's front room and entrance entered up or down,
 decided once by the layout step with no land (bake/steps/layout_rooms.gd front_stairs_of()), exported by
-bake/transform_layout_rooms.py as front_stairs.json where the recipe names it, copied into each stage's folder by the land bake (tools/world_bake.py), and read by every load with land through RoomLayout.placed_ways(). The ways step writes those rooms'
+bake/layout_rooms/transform_layout_rooms.py as front_stairs.json where the recipe names it, copied into each stage's folder by the land bake (tools/world_bake.py), and read by every load with land through RoomLayout.placed_ways(). The ways step writes those rooms'
 records as the file says: in a bake folder holding both files, every room of front_stairs.json has way records equal to its entry. A
 front stair never moves (its spot is kept, bake/way_records.py shell_spots()): only its arrow may part from the file, and only where
 the cave shell seated it (`seated_by`). The edge step decides, puts and writes none: the pieces it put before the layout step took
@@ -22,7 +22,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE, os.path.join(ROOT, "tools"), os.path.join(ROOT, "bake")]
 import test_transform_edges as edges_test  # noqa: E402
-from bake import recipe, transform_edges, transform_layout_rooms
+from bake import recipe
+from bake.layout_rooms import transform_layout_rooms
+from bake.edges import transform_edges
 from bake.shared import manifest  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
@@ -117,7 +119,7 @@ class Recipe(unittest.TestCase):
 
     def test_the_layout_step_takes_the_recipes_words(self):
         argv = [a for t, a in recipe.inputs(MAP, "/w") if t.startswith("rooms layout")][0]
-        self.assertEqual(argv[:3], ["python3", "-m", "bake.transform_layout_rooms"])
+        self.assertEqual(argv[:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         taken = transform_layout_rooms.words(argv[3:])
         self.assertEqual((taken.front_stairs, taken.people, taken.map), (recipe.front_stairs_file("/w"), recipe.people_file("/w"), MAP))
 

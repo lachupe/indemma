@@ -5,7 +5,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import edges
+from bake.edges import step as edges
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.edges import door_look, doors, records  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
@@ -254,7 +254,7 @@ class TheDoorsSection(unittest.TestCase):
         self.assertEqual(sorted(made.doors.section()), ["1:down", "2:up"])
 
     def test_the_records_door_carries_the_look_of_the_face_it_is_read_from(self):
-        from bake import edges
+        from bake.edges import step as edges
         rooms = {"1": {"east": way(["2"])}, "2": {"west": door(["1"], "hatchway")}}
         made, found = table(world(rooms, PAIR))
         emitted = edges.emitted(made, found["1:east|2:west"])["door"]

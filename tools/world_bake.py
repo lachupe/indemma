@@ -73,7 +73,7 @@ from bake.shared import map_seed, paths as store_paths, surface_resume  # noqa: 
 from bake.shared.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
 from bake.shared.fineio import read_fine, write_fine  # noqa: E402,F401
-from bake.doors import hold as doors_hold  # noqa: E402
+from bake.edges.door_sites import hold as doors_hold  # noqa: E402
 from bake.shared.grid import (BAND_OF_KIND, CLIFF_WORDS, CLIFF_WORDS_FROM, CLIMB_MAX, FINE, FLAT_UNDER, SIDE_DIRS,  # noqa: E402,F401
                        SIDE_LETTERS, STEEP_MIN, STEP_MAX, _axis, cell_texels, cell_texels_of, fine_dims, fine_points,
                        rect_texels, rects_overlap, rects_touch)
@@ -1085,7 +1085,7 @@ def write_stage(ctx):
         ctx.width, ctx.rows, ctx.area_reports, ctx.rooms_height, ctx.ground_mume, ctx.classes, ctx.per_room, ctx.fine, ctx.fine_rooms,
         ctx.fine_overlaps, ctx.fine_report, ctx.fine_extra, ctx.finished, ctx.mark)
     os.makedirs(args.out, exist_ok=True)
-    # The portals' doors on the land (bake/doors.py): each door's threshold at its room's floor, the last thing done to the grid here (the
+    # The portals' doors on the land (bake/edges/door_sites.py): each door's threshold at its room's floor, the last thing done to the grid here (the
     # planes stage, which writes the land again, holds them again at its end); no water mask here, so the land is only let down.
     door_list = gem_fronts.marked(fine_extra.get("doors") or [], args.map)     # (a gem's ways in: their thresholds stop at the side line)
     held_tops = hold_summits(fine, box, read_hand_summits(), FINE)
@@ -1237,7 +1237,7 @@ def write_stage(ctx):
                         "format": "float16 little-endian", "codec": codec, "row_order": "north to south",
                         "units": "world units above the sea", "min": round(fine_values[0], 3), "max": round(fine_values[1], 3),
                         "sha256": fine_sha, "bytes": fine_size},
-        "doors": {"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
+        "doors": {"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which "
                           "bake/tools/verify.py reads back (doors.faults())", "list": door_list, "held": door_report},
         "surface": surface_entry,
         "ground": {"file": "ground.bin", "width": ground_mume.size[0], "height": ground_mume.size[1],

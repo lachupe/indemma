@@ -675,9 +675,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     lap("word cliffs laid")
     # (the cave mouths' land, FEAT.224 bake/mouth_land.py, is laid in the join, on the floors the rooms ship at: planes_join.join_tiles())
     snapshots.probe_world("planes.word_cliffs", folder, "the word cliffs laid, before the join")
-    # the portals' doors (bake/doors.py): held at their floors by the join, the last pass that writes the land
+    # the portals' doors (bake/edges/door_sites.py): held at their floors by the join, the last pass that writes the land
     import planes_join
-    from bake.doors import doors_of
+    from bake.edges.door_sites import doors_of
     door_list = doors_of(inputs.get("entrances"), {s["id"]: s["rect"] for s in inputs["specs"]})
     from bake.sockets import gem_fronts
     gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))      # a gem's ways in: their thresholds stop at the side line

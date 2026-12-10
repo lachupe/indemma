@@ -1,10 +1,11 @@
-"""bake/edge_records.py: a way record's two rooms, a one-face record's (FIX.833) included."""
+"""bake/edges/edge_records.py: a way record's two rooms, a one-face record's (FIX.833) included."""
 import os
 import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from bake import edge_records, instance_rules  # noqa: E402
+from bake import instance_rules
+from bake.edges import edge_records  # noqa: E402
 
 
 class RoomsOf(unittest.TestCase):

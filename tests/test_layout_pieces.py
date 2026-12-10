@@ -1,4 +1,4 @@
-"""The layout step's pieces (bake/transform_layout_rooms.py) on a made-up layout: a room's facts are its own piece, a frame's space
+"""The layout step's pieces (bake/layout_rooms/transform_layout_rooms.py) on a made-up layout: a room's facts are its own piece, a frame's space
 record is its own piece, and what holds for the whole map is the one `meta` piece, so a change of one frame moves one piece. A room's
 front stair (fact way.front_stair) is its own piece too, and the step's export is front_stairs.json with its binary twin.
 
@@ -15,7 +15,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-from bake import transform_layout_rooms as T
+from bake.layout_rooms import transform_layout_rooms as T
 from bake.inputs import transform
 from bake.shared import godot_variant  # noqa: E402
 from bake.shared.store import Store  # noqa: E402

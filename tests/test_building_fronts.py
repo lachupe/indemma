@@ -878,16 +878,16 @@ class Outside(unittest.TestCase):
         self.assertNotIn("steps", far)
 
     def test_the_door_check_allows_the_levelled_houses_step(self):
-        from bake import doors
+        from bake.edges import door_sites
         box = {"west": 0, "east": 9, "south": 0, "north": 9}
-        land = np.full((10 * doors.FINE, 10 * doors.FINE), 14.0)
+        land = np.full((10 * door_sites.FINE, 10 * door_sites.FINE), 14.0)
         rooms_doc = {"r": {"floor": 14.0, "core": [20, 22, 36, 38], "inset": [0, 0, 0, 0]}}
-        door = doors.doors_of([{"space": "s", "room": "r", "side": "east", "display": "portal", "icon": "house", "cells": [[3, 4]]}], {"r": (2.0, 4.5, 1.0, 1.0)})
-        self.assertEqual(doors.faults(land, box, door, rooms_doc), [])
+        door = door_sites.doors_of([{"space": "s", "room": "r", "side": "east", "display": "portal", "icon": "house", "cells": [[3, 4]]}], {"r": (2.0, 4.5, 1.0, 1.0)})
+        self.assertEqual(door_sites.faults(land, box, door, rooms_doc), [])
         jj, ii = np.mgrid[0:land.shape[0], 0:land.shape[1]]
         land[east_cells(box, ii) > 2.5] = 14.8       # the house past the side stands 0.8 over this room's floor
-        self.assertTrue(doors.faults(land, box, door, rooms_doc))
-        self.assertEqual(doors.faults(land, box, door, rooms_doc, steps={"r:east": 0.8}), [])
+        self.assertTrue(door_sites.faults(land, box, door, rooms_doc))
+        self.assertEqual(door_sites.faults(land, box, door, rooms_doc, steps={"r:east": 0.8}), [])
 
     def test_the_last_resort_stands_inside_on_the_rim_clear_of_the_core(self):
         from bake import house_faults

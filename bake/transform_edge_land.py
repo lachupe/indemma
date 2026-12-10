@@ -1,5 +1,5 @@
 """The edges on the land (FEAT.517, FEAT.586): the edge table with each record that asked the land (the edge step's `land_if`,
-bake/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, written for the steps after stage 1.
+bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, written for the steps after stage 1.
 
     python3 -m bake.transform_edge_land --map=M --land=DIR --stage=S --out=FILE [--store=P]
 
@@ -16,7 +16,8 @@ import os
 import subprocess
 import sys
 
-from bake import edge_pieces, land_cells_step, side_banks
+from bake import land_cells_step, side_banks
+from bake.edges import edge_pieces
 from bake.shared.common import PROJECT
 from bake.edge_land import answers as land_answers
 from bake.edges import land_ask
@@ -163,7 +164,7 @@ def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=Non
     d = Dirty(NAME, INPUTS, store=store)
     pieces = {(kind, key): load(data) for kind in edge_pieces.KINDS for key, data in d.all_bytes(kind).items()}
     if not pieces:
-        raise SystemExit("edge_land: the store holds no edge table (run bake/transform_edges.py first)")
+        raise SystemExit("edge_land: the store holds no edge table (run bake/edges/transform_edges.py first)")
     table = json.loads(edge_pieces.join(pieces, keys))
     questions = sorted({q for entry in table["land_if"].values() for q in entry["questions"]})
     faces = [q for q in questions if land_answers.kind_of(q) == land_ask.FACE]

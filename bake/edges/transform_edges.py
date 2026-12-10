@@ -1,13 +1,13 @@
 """Transformer `edges` (FEAT.516, ADR 0257; per change FEAT.517 C): the edge step's table (borders design §1/§7) decided in Python
 (bake/edges/, the per-room run bake/edges/per_room.py) as pieces of the store, and the one writer of the step's edges.json.gz, the export.
 
-    python3 -m bake.transform_edges --map=M [--out=FILE] [--report=FILE] [--store=P] [--readings=DIR] [--no-ingest]
+    python3 -m bake.edges.transform_edges --map=M [--out=FILE] [--report=FILE] [--store=P] [--readings=DIR] [--no-ingest]
 
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
 show what changes." / "we expect the blast radius of changes to be rational and small".
 
 Inputs: the map seed, the shipped hand and reading layers (`entry` pieces), the people (`people` pieces, bake/people/transform_people.py) and the
-layout (`layout_room` and `layout_space` pieces, bake/transform_layout_rooms.py, which runs before this step). One run: the pieces changed
+layout (`layout_room` and `layout_space` pieces, bake/layout_rooms/transform_layout_rooms.py, which runs before this step). One run: the pieces changed
 since the step's cursor become the per-room run's tokens (a room, a cell, a space; a layer section that is no room's, the layout's
 `meta` or a new store or code key: the whole map), and per_room.run() decides again only the records, rooms and frames whose reads hold
 one of them; the rest keep their pieces. Every run puts the whole table read-on-write, so only what really moved changes. The checks
@@ -20,7 +20,8 @@ from __future__ import annotations
 import os
 import sys
 
-from bake import edge_pieces, edges
+from bake.edges import step as edges
+from bake.edges import edge_pieces
 from bake.inputs import transform
 from bake.shared import game_rows
 from bake.shared.common import PROJECT
@@ -91,7 +92,7 @@ def step_of(tx, got):
     ids = catalogue.ids
     views = tx.all(LAYOUT)
     if META not in views:
-        raise NoLayout("edges: the store holds no layout (run bake/transform_layout_rooms.py first)")
+        raise NoLayout("edges: the store holds no layout (run bake/layout_rooms/transform_layout_rooms.py first)")
     meta = views.pop(META) or {}
     layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)),
                     tx.all(LAYOUT_SPACE))

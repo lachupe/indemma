@@ -1,4 +1,4 @@
-"""Transformer `edges` on the piece store (bake/transform_edges.py, FEAT.516, ADR 0257; per change FEAT.517 C): the Python per-room run
+"""Transformer `edges` on the piece store (bake/edges/transform_edges.py, FEAT.516, ADR 0257; per change FEAT.517 C): the Python per-room run
 (bake/edges/per_room.py) driven by bake/inputs/transform.py, on a made-up map (tests/test_room_facts.py's) with the layout step's pieces put
 beside it. A cold run puts the table and exports it, equal to the run of the same inputs outside the store; an edit of one room decides
 again only the records that read it, and the incremental export equals the cold one; a new code key runs the whole map; a failed
@@ -23,7 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_room_facts as fixture  # noqa: E402
-from bake import edge_pieces, edges, transform_edges
+from bake.edges import step as edges
+from bake.edges import transform_edges
+from bake.edges import edge_pieces
 from bake.inputs import transform
 from bake.shared import manifest  # noqa: E402
 from bake.edges import checks, per_room  # noqa: E402
@@ -241,7 +243,7 @@ class OneWriter(unittest.TestCase):
     """By the syntax tree (Python) and by the call (GDScript, shell): no open()/gzip.open()/GzipFile() for writing of a path naming
     edges.json.gz outside the two writers; no def or call of merge/carry_marks outside coarse_bodies; no EdgeTable.patch(),
     touched_faces() or --rooms anywhere; no Godot edge producer."""
-    WRITERS = {os.path.join("bake", "transform_edges.py"), os.path.join("bake", "coarse_bodies.py")}
+    WRITERS = {os.path.join("bake", "edges", "transform_edges.py"), os.path.join("bake", "coarse_bodies.py")}
     OPENERS = ("open", "GzipFile")
     DOOR_PATCH = re.compile(r"door_rebake|DoorRebake|edge_patch|door_patch|lay_patch|lay_refit|refit_header|side_refit|PATCH_PATH")
     ROOMS_MODE = re.compile(r"EdgeTable\.(patch|touched_faces)\(|^\s*static func (patch|touched_faces)\(|bake_edges\.gd\b.*--rooms")

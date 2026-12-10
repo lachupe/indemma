@@ -16,7 +16,10 @@ import argparse
 import json
 import os
 
-from bake import coarse_bodies, edge_pieces, edges, side_pieces, transform_edges, way_records
+from bake import coarse_bodies, side_pieces, way_records
+from bake.edges import step as edges
+from bake.edges import transform_edges
+from bake.edges import edge_pieces
 from bake.rooms import transform_rooms
 from bake.shared import exit_rule, game_rows, godot_variant
 from bake.edges import per_room

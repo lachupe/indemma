@@ -342,8 +342,8 @@ def door_point(C, r, letter):
     """Where a portal's door stands on side `letter` of room r, in cells (x east, y north): on the side's line, along it at the middle of the
     entrance's footprint (the client stands a portal's model on its footprint's middle), not the room's: a footprint of two cells set the door
     a cell along from the niche, its front on the face's hump (7401, 71268, 8109, 8743, 2547 buried in entrances_smoke). The niche
-    (door_area()) and the stage's door openings (planes_faces.door_openings()) both stand here: bake/doors.py door_point(), the one place."""
-    from bake.doors import door_point as point
+    (door_area()) and the stage's door openings (planes_faces.door_openings()) both stand here: bake/edges/door_sites.py door_point(), the one place."""
+    from bake.edges.door_sites import door_point as point
     entrance = (C.portal_sides.get((r["id"], letter)) if getattr(C, "portal_sides", None) else None) or {}
     return point((r["cx"] - r["w"] / 32.0, r["cy"] - r["h"] / 32.0, r["w"] / 16.0, r["h"] / 16.0), SIDE_NAME_OF[letter], entrance.get("cells") or [])
 
@@ -354,11 +354,11 @@ def door_area(C, r, letter, f_here):
     its mouth and the door is not set against a wall of land. Its cheeks either side of the door and its back lean back DOOR_LEAN up to the
     face's top and wander DOOR_WANDER (8604 High Ledge: a rect's sides stood as two tall flat cut cheeks). The coarse land is not levelled
     (that made a square shelf)."""
-    from bake.doors import DOOR_LEAN_INSIDE, out_reach
+    from bake.edges.door_sites import DOOR_LEAN_INSIDE, out_reach
     ex, ny = SIDE_VEC[letter]
     cx, cy = door_point(C, r, letter)
     ci, cj = pt_of(cx, cy)
-    # a door with no footprint of its own (bake/doors.py out_reach()): a shallow mouth in the face, its back a wall, not a niche dug into
+    # a door with no footprint of its own (bake/edges/door_sites.py out_reach()): a shallow mouth in the face, its back a wall, not a niche dug into
     # the cell past the side
     entrance = (C.portal_sides.get((r["id"], letter)) if getattr(C, "portal_sides", None) else None) or {}
     cells = entrance.get("cells") or []

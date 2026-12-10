@@ -96,7 +96,7 @@ class RealTree(unittest.TestCase):
         return [m.removeprefix("tests.") for m in pick_tests.python_modules(list(changed), REAL, self.graph)]
 
     def test_the_bake_files_pick_the_test_that_runs_them(self):
-        for changed in ("bake/doors.py", "bake/area_solve.py"):
+        for changed in ("bake/edges/door_sites.py", "bake/area_solve.py"):
             with self.subTest(changed=changed):
                 self.assertIn("test_world_bake", self.pick(changed))
 

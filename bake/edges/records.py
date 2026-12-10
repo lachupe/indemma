@@ -319,7 +319,7 @@ class Records:
         return reads.memo(self._emitted, made["n"], lambda: self.alone(made["key"], lambda: self.emit(made)))
 
     def emit(self, made):
-        from bake import edges
+        from bake.edges import step as edges
         return edges.emitted(self, self.held(copy.deepcopy(self.raw(made)), made))
 
     def emitting(self, edge):
