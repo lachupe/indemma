@@ -8,7 +8,6 @@
 #include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
 
 uniform bool mountain_surface_on = false;
-uniform sampler2D ms_snow_map : filter_linear_mipmap, repeat_enable, hint_default_white;
 
 const float MS_ROCK_TILE = 13.0;
 const float MS_ROCK_TILE_BROAD = 29.0;
@@ -274,7 +273,7 @@ float mountain_snow_share(vec2 xz, float h, vec3 normal_in, MountainPoint m, vec
 		slope + (m.rock_height - 0.45) * 0.7 + sharp * 0.3 - m.gully * (0.45 + 0.8 * range) - ledges * 1.3);
 	float snow = clamp(lies * hold * 1.6 - (m.rock_height - 0.5) * m.rock * 0.8, 0.0, 1.0);
 	snow = smoothstep(0.15, 0.6, snow);
-	vec3 t = ms_unpack(textureGrad(ms_snow_map, xz / MS_SNOW_TILE, m.dxz / MS_SNOW_TILE, m.dyz / MS_SNOW_TILE).rg, MS_SNOW_BUMP);
+	vec3 t = ms_unpack(textureGrad(gs_normal_map, vec3(xz / MS_SNOW_TILE, float(GS_SNOW)), m.dxz / MS_SNOW_TILE, m.dyz / MS_SNOW_TILE).rg, MS_SNOW_BUMP);
 	vec3 snow_normal = normalize(vec3(t.x, 0.0, -t.y) + normal * t.z);
 	bumped = normalize(mix(bumped, snow_normal, snow));
 	return snow;
@@ -283,7 +282,7 @@ float mountain_snow_share(vec2 xz, float h, vec3 normal_in, MountainPoint m, vec
 vec3 mountain_snow_colour(vec2 xz, vec3 normal, MountainPoint m) {
 	float north = clamp(-normal.z, 0.0, 1.0);
 	vec3 c = mix(srgb_in(snow_color), vec3(0.74, 0.78, 0.84), north * 0.55 + m.gully * 0.2);
-	return c * mix(0.94, 1.03, textureGrad(ms_snow_map, xz / MS_SNOW_TILE, m.dxz / MS_SNOW_TILE, m.dyz / MS_SNOW_TILE).b);
+	return c * mix(0.94, 1.03, textureGrad(gs_albedo_map, vec3(xz / MS_SNOW_TILE, float(GS_SNOW)), m.dxz / MS_SNOW_TILE, m.dyz / MS_SNOW_TILE).a);
 }
 
 float cover_hold(vec3 normal, MountainPoint m) {

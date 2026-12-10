@@ -3,13 +3,13 @@
  "limit": 16,
  "variants": {},
  "ceilings": {
-  "src/runtime/world/shaders/world_terrain.gdshader::base::rd": 26,
+  "src/runtime/world/shaders/world_terrain.gdshader::base::rd": 25,
   "src/runtime/world/shaders/world_terrain.gdshader::base::compatibility": 22,
-  "src/runtime/world/shaders/world_terrain_lit.gdshader::base::rd": 26,
+  "src/runtime/world/shaders/world_terrain_lit.gdshader::base::rd": 25,
   "src/runtime/world/shaders/world_terrain_lit.gdshader::base::compatibility": 22,
-  "src/runtime/world/shaders/world_terrain_bake.gdshader::base::rd": 26,
+  "src/runtime/world/shaders/world_terrain_bake.gdshader::base::rd": 25,
   "src/runtime/world/shaders/world_terrain_bake.gdshader::base::compatibility": 22,
-  "src/runtime/world/shaders/world_terrain_sampled.gdshader::base::rd": 20,
-  "src/runtime/world/shaders/world_terrain_sampled_lit.gdshader::base::rd": 20
+  "src/runtime/world/shaders/world_terrain_sampled.gdshader::base::rd": 19,
+  "src/runtime/world/shaders/world_terrain_sampled_lit.gdshader::base::rd": 19
  }
 }

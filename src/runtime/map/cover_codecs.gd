@@ -89,10 +89,10 @@ const LAYER_PLANKS: int = 23
 const LAYER_ELVEN_PAVING: int = 24
 const LAYER_CAVE_ROCK: int = 25
 const LAYER_STRAW: int = 26
-const LAYER_SPARE: int = 27
+const LAYER_SNOW: int = 27
 
 ## Layers of the ground Texture2DArray (assets/ground), by number.
-const LAYER_NAMES: Array[String] = ["grass_wild", "grass_short", "grass_lush", "worn_ground", "forest_floor", "leaf_drift", "packed_earth", "gravel", "mud", "sand", "heath_moss", "stony", "rock", "scree", "tilled_soil", "cracked_earth", "granite", "layered_rock", "dark_rock", "flagstones", "cobbles", "tiles", "marble", "planks", "elven_paving", "cave_rock", "straw", "spare"]
+const LAYER_NAMES: Array[String] = ["grass_wild", "grass_short", "grass_lush", "worn_ground", "forest_floor", "leaf_drift", "packed_earth", "gravel", "mud", "sand", "heath_moss", "stony", "rock", "scree", "tilled_soil", "cracked_earth", "granite", "layered_rock", "dark_rock", "flagstones", "cobbles", "tiles", "marble", "planks", "elven_paving", "cave_rock", "straw", "snow"]
 const PATCHES: Array[String] = ["none", "low", "plain", "whole", "filled"]
 const BASE_KINDS: Array[String] = ["unknown", "grass", "meadow", "turf", "tall_grass", "dry_grass", "heath", "crop_grain", "crop_vegetables", "orchard", "vineyard", "crop_other", "pasture", "fallow", "marsh_grass", "mud", "sand", "dunes", "salt", "gravel", "scree", "bare_earth", "clay", "loam", "peat", "chalk", "bare_rock", "ash", "snow", "leaf_litter", "moss"]
 const ACCENT_KINDS: Array[String] = ["none", "wildflowers", "clover", "named_bloom", "bushes", "hedge", "thorns", "thistles", "nettles", "brambles", "roses", "thicket", "weeds", "bracken", "gorse", "reeds", "boulders", "stones", "stumps", "fallen_trees", "charred_beams", "debris", "burned_trees", "ruined_barn", "burned_house"]
@@ -330,7 +330,7 @@ const LAYER_TABLE: Array = [
 	[0.714, 0.695, 0.664, 0.75, 0.85, 1.15],
 	[0.378, 0.357, 0.342, 0.75, 0.85, 1.15],
 	[0.43, 0.386, 0.329, 0.75, 0.85, 1.15],
-	[0.502, 0.502, 0.502, 0.75, 0.85, 1.15],
+	[0.783, 0.787, 0.789, 0.75, 0.85, 1.15],
 ]
 
 ## One row a kind: a sweep of the cells' wander: amplitude (units), wavelength (units), the lattice's turn (radians).
