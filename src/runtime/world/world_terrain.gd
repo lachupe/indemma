@@ -243,7 +243,7 @@ static func ring0_arrays(grid: int, spacing: float, sub: int = RING0_SUB) -> Arr
 	return arrays
 
 static func ground_surface_maps() -> Dictionary[String, Texture]:
-	if OS.get_environment("MUME_GROUND_SURFACE").to_lower() == "off" or RenderPath.method() == "gl_compatibility":
+	if not BakeFolder.ground_surface_on() or RenderPath.method() == "gl_compatibility":
 		return {}
 	return LandBind.ground_maps()
 

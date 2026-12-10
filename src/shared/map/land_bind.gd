@@ -113,14 +113,21 @@ static func paint(materials: Array[ShaderMaterial], texture: Texture2D) -> void:
 		each.set_shader_parameter("paint_ways_on", texture != null)
 
 
+const GROUND_MAPS: Dictionary[String, String] = {
+	"gs_albedo_map": "res://assets/ground/ground_albedo_height.webp",
+	"gs_normal_map": "res://assets/ground/ground_normals.webp",
+}
+
+
 static func ground_maps() -> Dictionary[String, Texture]:
-	if not ResourceLoader.exists("res://assets/ground/ground_albedo_height.webp") or not ResourceLoader.exists("res://assets/ground/ground_normals.webp"):
-		push_warning("LandBind: the ground pictures are missing (the store's \"ground\" pack, tools/store.sh pull): the land keeps its old grass and wood")
-		return {}
-	var maps: Dictionary[String, Texture] = {
-		"gs_albedo_map": load("res://assets/ground/ground_albedo_height.webp") as Texture,
-		"gs_normal_map": load("res://assets/ground/ground_normals.webp") as Texture,
-	}
+	var maps: Dictionary[String, Texture] = {}
+	for parameter: String in GROUND_MAPS:
+		var path: String = GROUND_MAPS[parameter]
+		var texture: Texture = load(path) as Texture if ResourceLoader.exists(path) else null
+		if texture == null:
+			push_warning("LandBind: %s is missing (the store's \"ground\" pack, tools/store.sh pull): the land keeps its old grass and wood" % path)
+			return {}
+		maps[parameter] = texture
 	return CoverCodecs.checked_ground(maps)
 
 
