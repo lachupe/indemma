@@ -79,9 +79,13 @@ class _Record:
 
 def _names(roots):
     """(name_of, path_of) of a call's files: a file under or beside a root (`roots`: {role: path}) by its role, as bake/reads.py names a
-    run's handed files, so that the release's scratch folder, a new path each release, is no part of a key; the rest by its path."""
+    run's handed files, so that the release's scratch folder, a new path each release, is no part of a key; the rest by its path. A
+    path two roles share goes by the first of them in `roots`' order."""
     from bake import paths, reads
-    held = {os.path.abspath(path): role for role, path in (roots or {}).items() if path}
+    held = {}
+    for role, path in (roots or {}).items():
+        if path:
+            held.setdefault(os.path.abspath(path), role)
     by_role = {role: os.path.abspath(path) for role, path in (roots or {}).items() if path}
     name_of = reads._namer(held, os.path.abspath(paths.scratch(create=False)))
     return name_of, lambda name: reads._path_of(name, by_role)
@@ -250,8 +254,12 @@ def record_file(out_dir, record_dir=None):
 
 
 def roots(map_path, edges_path, overlays_dir, out_dir, record_dir=None):
-    """The roles of a plan's handed files and folders (kept()'s `roots`)."""
-    return {"map": map_path, "edges": edges_path, "overlays": overlays_dir, "out": out_dir, "record": record_dir or out_dir}
+    """The roles of a plan's handed files and folders (kept()'s `roots`). The desolation record's folder is its own role only when it is
+    not the output folder (stage 1 names stage 2's folder, bake/release.sh); where it is, the record goes as `out/cover.json`."""
+    out = {"map": map_path, "edges": edges_path, "overlays": overlays_dir, "out": out_dir}
+    if record_dir and os.path.realpath(record_dir) != os.path.realpath(out_dir):
+        out["record"] = record_dir
+    return out
 
 
 def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=(), record_dir=None):

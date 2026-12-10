@@ -9,8 +9,8 @@ stage 1's land, by the same LandAsk code (bake/steps/edge_land.gd, Godot, outsid
 record's alternative whose answers are the land's replaces it and its side row; a record whose answers are all "no land" stays. The
 answers are pieces of this step's own kind `land_answer` (question -> answer): the change log names the questions whose answer moved,
 and the records they pick are the only ones that change (pick()). The export: the edge step's table so answered, without `land_if`.
-The answers are kept under the key of what they answer (asked_key(): the step's code, the bake's inputs and map, the land's content files
-and the questions; piece ASKED/"key"): a run whose key is the kept one and whose every question is held asks no Godot (PERF.79).
+The answers are kept under the key of what they answer (asked_key(): the step's code, the bake's inputs and map, every land file but
+the run's records (land_sums()) and the questions; piece ASKED/"key"): a run whose key is the kept one and whose every question is held asks no Godot (PERF.79).
 """
 from __future__ import annotations
 
@@ -111,12 +111,34 @@ def answered(table, answers):
     return out, changed
 
 
+RUN_RECORDS = ("manifest.json",)
+CLOCKED = ("planes_faces.json",)
+
+
+def unclocked(value):
+    """`value` without the run's clocks: every `timing` and every `*seconds` field, at any depth."""
+    if isinstance(value, dict):
+        return {k: unclocked(v) for k, v in value.items() if k != "timing" and not k.endswith("seconds")}
+    if isinstance(value, list):
+        return [unclocked(v) for v in value]
+    return value
+
+
 def land_sums(land):
-    """{name: sha256} of the land folder's content: the files a load of the land reads (manifest.OUTPUTS' client-loaded files), never a
-    record of the run that made them (manifest.json, planes_faces.json's clocks)."""
+    """{name: sha256} of every file of the land folder (below it too) but the run's records: manifest.json left out (it records the
+    outputs' sums and every step's code key) and planes_faces.json taken without its clocks (unclocked()). A file a load of the land
+    may read is never left out: a mistake asks the land again."""
+    import hashlib
     from bake import manifest
-    return {name: manifest._file_sha(os.path.join(land, name)) for name in sorted(os.listdir(land))
-            if manifest.OUTPUTS.get(name, (None, False))[1] and os.path.isfile(os.path.join(land, name))}
+    sums = {}
+    for name, sha in manifest._tree(land).items():
+        if name in RUN_RECORDS:
+            continue
+        if name in CLOCKED:
+            with open(os.path.join(land, name)) as handle:
+                sha = hashlib.sha256(json.dumps(unclocked(json.load(handle)), sort_keys=True).encode()).hexdigest()
+        sums[name] = sha
+    return sums
 
 
 def asked_key(code, map_path, land, questions):

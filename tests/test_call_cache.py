@@ -116,6 +116,20 @@ class CallCacheTest(unittest.TestCase):
         kept(*second)
         self.assertEqual(self.calls, 2)
 
+    def test_a_record_in_the_output_folder_goes_by_the_output_role(self):
+        out, elsewhere = os.path.join(self.dir, "world"), os.path.join(self.dir, "data_world")
+        same = call_cache.roots("map", "edges", "overlays", out, out)
+        self.assertNotIn("record", same)
+        self.assertEqual(call_cache.roots("map", "edges", "overlays", out), same)
+        name_of, path_of = call_cache._names(same)
+        self.assertEqual(name_of(call_cache.record_file(out)), "out/cover.json")
+        apart = call_cache.roots("map", "edges", "overlays", out, elsewhere)
+        name_of, path_of = call_cache._names(apart)
+        self.assertEqual(name_of(call_cache.record_file(out, elsewhere)), "record/cover.json")
+        self.assertEqual(path_of("record/cover.json"), os.path.join(elsewhere, "cover.json"))
+        name_of, _ = call_cache._names({"out": out, "record": out})
+        self.assertEqual(name_of(os.path.join(out, "x")), "out/x")
+
     def test_a_named_file_that_appears_runs_again(self):
         """An entry made while a named file was missing (the desolation record of a folder no bake has written yet: call_cache.record_file())
         must not hit once the file is there, nor one made on another folder's record."""

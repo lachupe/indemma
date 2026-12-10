@@ -71,6 +71,82 @@ class Keeps(unittest.TestCase):
         self.assertEqual([surface_resume.load(folder, key) for key in keys], [{"sockets": "stage 1"}, {"sockets": "the paint"}])
 
 
+class KeyHoldsEveryInput(unittest.TestCase):
+    """H1 of the review: a kept state's key holds the C and C++ kernels its code compiles, the data files the code reads at its import
+    (the bake's early inputs, and the process's own recording) and the files its making reads (checked beside the key)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        patch = mock.patch.dict(os.environ, {STORE_ENV: os.path.join(self.tmp.name, "store", "pieces.sqlite"),
+                                             "MUME_CACHE": os.path.join(self.tmp.name, "cache"),
+                                             "SCRATCH": os.path.join(self.tmp.name, "scratch")})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.folder = os.path.join(surface_resume.keep_dir(), "stamp")
+        self.data = os.path.join(self.tmp.name, "data", "words.json")
+        os.makedirs(os.path.dirname(self.data))
+        self.write('{"fall": 2.0}')
+
+    def write(self, text):
+        with open(self.data, "w") as handle:
+            handle.write(text)
+
+    def test_every_kept_states_code_holds_the_kernels(self):
+        from bake import manifest
+        names = {os.path.basename(f) for f in surface_resume.surface_code()}
+        self.assertTrue({"story_sweeps.c", "surface_kernels.cpp", "mountain_kernels.cpp"} <= names, names)
+        self.assertEqual(manifest.code_and_kernels(*surface_resume.SURFACE_CODE, stop=manifest.NO_BYTES), surface_resume.surface_code())
+
+    def test_a_kernel_edit_moves_the_key(self):
+        from bake import manifest
+        key = surface_resume.key_of_parts(surface_resume.key_parts("fine stamp", {"a": 1}))
+        real = manifest.source_bytes
+
+        def edited(path, root=manifest.ROOTS):
+            return real(path, root) + (b"\n// edited" if path.endswith("surface_kernels.cpp") else b"")
+        with mock.patch.object(manifest, "source_bytes", edited):
+            self.assertNotEqual(surface_resume.key_of_parts(surface_resume.key_parts("fine stamp", {"a": 1})), key)
+
+    def test_an_early_input_edit_moves_the_key(self):
+        key = surface_resume.key_of_parts(surface_resume.key_parts("constraints", {"a": 1}))
+        with mock.patch.object(surface_resume, "early_inputs", lambda: {"data/vocab/landform_words.json": "edited"}):
+            self.assertNotEqual(surface_resume.key_of_parts(surface_resume.key_parts("constraints", {"a": 1})), key)
+
+    def keep(self, made=None):
+        parts = surface_resume.key_parts("fine stamp", {"a": 1}, code=())
+        key = surface_resume.key_of_parts(parts)
+        surface_resume.save(self.folder, key, {"state": 1}, parts, reads=reads.data_fingerprint(made))
+        return key, parts
+
+    def test_a_file_read_while_making_the_state_misses_when_it_changes(self):
+        with reads.recording() as made:
+            with open(self.data) as handle:
+                handle.read()
+        key, parts = self.keep(made)
+        self.assertEqual(surface_resume.load(self.folder, key, parts), {"state": 1})
+        self.write('{"fall": 3.0}')
+        said = []
+        self.assertIsNone(surface_resume.load(self.folder, key, parts, said.append))
+        self.assertIn(self.data, said[0])
+
+    def test_a_file_read_at_import_misses_when_it_changes(self):
+        at_import = reads.Recording()
+        at_import.add("f", self.data)
+        with mock.patch.object(reads, "_PROCESS", [at_import]):
+            key, parts = self.keep()
+        self.write('{"fall": 3.0}')
+        self.assertIsNone(surface_resume.load(self.folder, key, parts))
+
+    def test_a_dead_bakes_half_written_state_is_swept(self):
+        os.makedirs(self.folder, exist_ok=True)
+        dead, mine = (os.path.join(self.folder, "k.pkl.%d.part" % pid) for pid in (2 ** 22 + 7, os.getpid()))
+        for path in (dead, mine):
+            open(path, "w").close()
+        self.keep()
+        self.assertEqual((os.path.exists(dead), os.path.exists(mine)), (False, True))
+
+
 class Reads(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

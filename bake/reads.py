@@ -123,6 +123,33 @@ def start():
     return rec
 
 
+_PROCESS = []
+
+
+def start_process():
+    """The process's own recording, from its first import on (tools/world_bake.py): what its imports read as well as its stages."""
+    rec = start()
+    _PROCESS[:] = [rec]
+    return rec
+
+
+def process():
+    """The process's own recording (start_process()), or None."""
+    return _PROCESS[0] if _PROCESS else None
+
+
+def data_fingerprint(*recordings):
+    """The fingerprint of the files the code read itself: the reads of `recordings` (Recording objects, None skipped) and of the
+    process's own recording, without the scratch folder (a run's handed files, keyed by value where they are read) and without what
+    ignored() names. Every path is the checkout's or a fixed folder's, so another process of the same bake checks it as it is."""
+    from bake import paths
+    merged = Recording()
+    for rec in (process(),) + recordings:
+        if rec is not None:
+            merged.merge(rec.reads)
+    return fingerprint(merged.reads, leave=[paths.scratch(create=False)])
+
+
 def stop(rec):
     if rec in _ACTIVE:
         _ACTIVE.remove(rec)

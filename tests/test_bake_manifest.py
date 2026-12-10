@@ -73,7 +73,7 @@ class NoBytes(unittest.TestCase):
     # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
     ALLOWED = {"manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
                             "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/story_cache.py's key holds
-                            "CODE_STOP", "CODE", "step_code"}}
+                            "CODE_STOP", "CODE", "step_code", "code_and_kernels"}}
 
     def graphs(self):
         graphs = {step: manifest.code_files(*entries, stop=manifest.CODE_STOP[step]) for step, entries in manifest.CODE.items()}

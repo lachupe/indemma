@@ -626,7 +626,7 @@ class Noise(unittest.TestCase):
 
 
 class SurfaceResume(unittest.TestCase):
-    """FEAT.107: surface_bake.build() with --surface-resume: stage 1 (no ledges) keeps the state before the notch, stage 2 (the ledges)
+    """FEAT.107: surface_bake.build() with a keep folder (resume): stage 1 (no ledges) keeps the state before the notch, stage 2 (the ledges)
     reads it back and makes the same surface as a build of stage 2's inputs from the start; other inputs miss the key."""
 
     @staticmethod
@@ -727,7 +727,7 @@ class SurfaceWorkers(unittest.TestCase):
 
 
 class StampResume(unittest.TestCase):
-    """BAKE.4: fine_stage() with --surface-resume hands the surface the same whether the stamp is made (a miss) or read back (a hit):
+    """BAKE.4: fine_stage() with a keep folder (resume) hands the surface the same whether the stamp is made (a miss) or read back (a hit):
     the same `solved` (the rooms of the sea's water, the mountains' field, ...), the same arguments and the same return, for every key
     the later stages read; fine_stamp() reads only STAMP_READS of `solved` and never writes it; a set's order is no part of the key;
     the mountains' field by block is tests/test_mountain_blocks.py's."""

@@ -196,8 +196,9 @@ class Verdicts:
                 sys.stdout.write(buffer.getvalue())
         records[first:] = _plain(records[first:])
         seen = []
+        held = reads.machinery()
         for kind, path in sorted(rec.reads):
-            if reads.ignored(path, kind):
+            if reads.ignored(path, kind, held):
                 continue
             n = self._name(path)
             if n.startswith(("@", "arg:")):

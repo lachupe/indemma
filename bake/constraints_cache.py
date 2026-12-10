@@ -19,7 +19,7 @@ from __future__ import annotations
 import os
 import time
 
-from bake import ctx, surface_resume
+from bake import ctx, reads, surface_resume
 from bake.common import log
 
 ENV = "MUME_CONSTRAINTS_DIR"
@@ -66,8 +66,9 @@ def constraints(inputs, workers, say, caller, pieces=None):
         log("  clock constraints (%s): cache hit %s, read back in %.1fs" % (caller, key[:12], time.time() - began))
         return C
     t = time.time()
-    C = surface_bake.build_constraints(inputs, workers, say, caller=caller, pieces=pieces)
+    with reads.recording() as made:
+        C = surface_bake.build_constraints(inputs, workers, say, caller=caller, pieces=pieces)
     built = time.time() - t
-    surface_resume.save(folder, key, C.snapshot(), parts, keep=KEEP)
+    surface_resume.save(folder, key, C.snapshot(), parts, keep=KEEP, reads=reads.data_fingerprint(made))
     log("  clock constraints (%s): cache miss (built %.1fs), kept %s" % (caller, built, key[:12]))
     return C

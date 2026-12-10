@@ -168,14 +168,17 @@ class Step(unittest.TestCase):
             with open(os.path.join(folder, "manifest.json"), "w") as handle:
                 json.dump({"made": seconds, "work": folder}, handle)
             with open(os.path.join(folder, "planes_faces.json"), "w") as handle:
-                json.dump({"timing": {"solve_seconds": seconds}}, handle)
+                json.dump({"timing": {"solve_seconds": seconds}, "tiles": [{"key": "0,0", "wait_seconds": seconds}]}, handle)
         with open(os.path.join(other, "height_fine.bin"), "wb") as handle:
             handle.write(b"stage 1")
         key = tel.asked_key("code", self.inputs[0], self.land, [SEA])
         self.assertEqual(tel.asked_key("code", self.inputs[0], other, [SEA]), key)
-        with open(os.path.join(other, "height_fine.bin"), "wb") as handle:
-            handle.write(b"stage 1 moved")
-        self.assertNotEqual(tel.asked_key("code", self.inputs[0], other, [SEA]), key)
+        for name, data in (("heights.json", '{"rooms": {}}'), ("planes_faces.json", '{"tiles": [{"key": "0,1"}]}'),
+                           ("height_fine.bin", "stage 1 moved")):
+            with open(os.path.join(other, name), "w") as handle:
+                handle.write(data)
+            self.assertNotEqual(tel.asked_key("code", self.inputs[0], other, [SEA]), key, name)
+            key = tel.asked_key("code", self.inputs[0], other, [SEA])
 
     def test_a_changed_land_file_asks_the_land_again(self):
         asked = []

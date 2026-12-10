@@ -129,6 +129,20 @@ class Key(Fixture):
             key = self.fill(folder)
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root), (key, b'{"shifts":{}}'))
 
+    def test_a_data_file_the_passes_read_misses_when_it_changes(self):
+        from bake import reads
+        data = os.path.join(self.root, "words.json")
+        write(data, "{}")
+        with tempfile.TemporaryDirectory() as folder:
+            with reads.recording() as made:
+                record = self.record()
+                with open(data) as handle:
+                    handle.read()
+            key, _ = story_cache.store(folder, self.base(), record.files, b"{}", self.root, made_reads=reads.data_fingerprint(made))
+            self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
+            write(data, '{"a": 1}')
+            self.assertIsNone(story_cache.lookup(folder, self.base(), self.root)[0])
+
     def test_an_edit_of_a_recorded_file_misses(self):
         for name in ("steps", "story", "tables"):
             with self.subTest(name), tempfile.TemporaryDirectory() as folder:
