@@ -1,18 +1,18 @@
 {
  "code": {
-  "census": "630a3ed44aebf16062dbbbc720cbdc4835772fb1be764b516e625ab53343b0fb",
-  "edge_land": "24e4a09c45c98193ddea3675e8047642ac6a62ab1d2a004d08c63f4f82ba0be9",
+  "census": "e83a6471b990eb134232f1f2142a98c9e03a2260436f7345b56f027b7349a21e",
+  "edge_land": "c2563f8f02f8e4c27b4dc02a71a9aded15b9913ffdd31262ddf226549d0dfeb3",
   "edges": "2c75af4db75c2c2cfd8957c6557766ff021bfd08a390b8b4c15d8e382bbd5698",
   "facts": "da05cd634fc06e7bd4dd48c35afbcbbf03b9bf77df1dc6cf32b8aa08e97a83e7",
   "ground_owners": "f47969d7e5bc54bc4e0cf645ff6265a02a6e51d50ae16295d04ce502b8c90530",
   "layout": "006b488836748dc0c1bc1751cb347d6e59498db764d905dcb74af12f83321b33",
-  "layout_rooms": "66e248b0bd91d6a90aa79479988cb677de8421254dbfad2032a4fe9292162ffe",
-  "ledges": "625c1ca61a5ef80c3b1f22cf88e44d67d596d102326d4f26cb9f6719a8396ecd",
+  "layout_rooms": "f47b237e21c38ba04437a2ca28954756fed7a4e915c6539b8e578e2ff3e3a974",
+  "ledges": "fbb8e1e9b6e6f3ba77696d45e313246dcf5a6f6ecbed2b4ac430b8e1443e9928",
   "people": "689a5b740965f96a907e64fad9493eef234e56679a8d739238f521225d9ba520",
   "planes": "8c2481497f9e9e4c507271dd6f294caf80e9e93c9c58f48a7990bbbfa445df4b",
   "rooms": "a642f0746c65e5f7b71589d267f9a932fda3248cb04df68cf564978cd50ee444",
-  "settle": "630a3ed44aebf16062dbbbc720cbdc4835772fb1be764b516e625ab53343b0fb",
-  "ways": "625c1ca61a5ef80c3b1f22cf88e44d67d596d102326d4f26cb9f6719a8396ecd",
+  "settle": "e83a6471b990eb134232f1f2142a98c9e03a2260436f7345b56f027b7349a21e",
+  "ways": "fbb8e1e9b6e6f3ba77696d45e313246dcf5a6f6ecbed2b4ac430b8e1443e9928",
   "world": "62102360ee3c1d0d98447bdce048903fab29224c5ef26fa091365e23187c5fba"
  },
  "code_files": {
@@ -93,11 +93,11 @@
    "bake/steps/found_tool.gd": "00fbb3042d8f9fc8bea897ff1fa094dcecfa759488e25039f6e567ea16858d6a",
    "bake/ways/path_climb_pieces.gd": "aea8cdb55cf2f2a4dee5a49f7bc84809413250e4f64b57e0346b10610ddea858",
    "bake/ways/path_rules.gd": "eb212741ec95a89dbb654973a02314a89252861a23b95f93983a13d3ef6f9cb4",
-   "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
+   "bake/ways/room_ways.gd": "39e066a7beaa41b2f8d6295c0a9540998f874b7c5f44851cc0e0ae99d14caf87",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_heights.gd": "bce2f3f8aa935d5be5ef232ae3d77b1c975f9b709929c42b67fdf7171ffeb764",
-   "bake/ways/way_rules.gd": "51d737f230ef909c0d6e473c86c9557812893829b7edd05dcb01353adbe0a623",
+   "bake/ways/way_heights.gd": "3ff4c0fa015125ec7c840233ee27bc4d9cb86ab5585aefa4e5e99405de313320",
+   "bake/ways/way_rules.gd": "587c4bf25b35c5b862e9239a8a21d7611c1672dc5d2a83a00c9872b095a0f7c0",
    "data/doorway_openings.json": "f9d68f9b180949f10c3816fa79a9d3e2f9d535a360ab95bf9b52a1edbc0d7b3d",
    "data/overlays/found.json": "68cc85a1c68cb0b8b4be971b6fee95285ec6c489b3a57abf416255297b704c29",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
@@ -177,7 +177,7 @@
    "src/shared/map/foot_read.gd": "459602ed76378cf8587201110fd9be146dc4db27e51d89419ba14215c97e30ea",
    "src/shared/map/front_stairs_read.gd": "09d038144073a21c9b2afbe5eeb5ceac203c65d66feca75f180fc5bd44edff56",
    "src/shared/map/height/elevation_read.gd": "913f1d7bf062704600a4392ce9acd8efe03151daa4e3abc9b0f73f21f3bb626e",
-   "src/shared/map/height/ground_height.gd": "64905b255788378c7bb6c2a1e155fd759741e52ba9e6199f238f550fef4ecc1b",
+   "src/shared/map/height/ground_height.gd": "82a62a8a5bd61b1a67130c7db567cffcd42df8abcacb3b864aa53dcc00d72eb7",
    "src/shared/map/height/ground_kinds.gd": "f62dd515ce19e7175b55aeb47511ffd045d53ce22e5913fa6303b5067a724171",
    "src/shared/map/height/ground_land.gd": "9540e5db5290a6f7dd514dab536846f615c7cfa97a146571637d13057639c126",
    "src/shared/map/height/plate_rim.gd": "7175eb17d10b8f71479a81bc8a5154560cb7236b7fcb1dcbd784ee3789be3acf",
@@ -302,11 +302,11 @@
    "bake/transform_edge_land.py": "bcb5ebd189134f57f3b964641d2a8289946c9c6edbe1167c9018f5bcf7b992ca",
    "bake/ways/path_climb_pieces.gd": "aea8cdb55cf2f2a4dee5a49f7bc84809413250e4f64b57e0346b10610ddea858",
    "bake/ways/path_rules.gd": "eb212741ec95a89dbb654973a02314a89252861a23b95f93983a13d3ef6f9cb4",
-   "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
+   "bake/ways/room_ways.gd": "39e066a7beaa41b2f8d6295c0a9540998f874b7c5f44851cc0e0ae99d14caf87",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_heights.gd": "bce2f3f8aa935d5be5ef232ae3d77b1c975f9b709929c42b67fdf7171ffeb764",
-   "bake/ways/way_rules.gd": "51d737f230ef909c0d6e473c86c9557812893829b7edd05dcb01353adbe0a623",
+   "bake/ways/way_heights.gd": "3ff4c0fa015125ec7c840233ee27bc4d9cb86ab5585aefa4e5e99405de313320",
+   "bake/ways/way_rules.gd": "587c4bf25b35c5b862e9239a8a21d7611c1672dc5d2a83a00c9872b095a0f7c0",
    "data/overlays/found.json": "68cc85a1c68cb0b8b4be971b6fee95285ec6c489b3a57abf416255297b704c29",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
    "data/overlays/house_census.json": "853f2e2a1214da7403c729548042b1e6a472580098629cd0ed4cc739a2654f04",
@@ -381,7 +381,7 @@
    "src/shared/map/foot_read.gd": "459602ed76378cf8587201110fd9be146dc4db27e51d89419ba14215c97e30ea",
    "src/shared/map/front_stairs_read.gd": "09d038144073a21c9b2afbe5eeb5ceac203c65d66feca75f180fc5bd44edff56",
    "src/shared/map/height/elevation_read.gd": "913f1d7bf062704600a4392ce9acd8efe03151daa4e3abc9b0f73f21f3bb626e",
-   "src/shared/map/height/ground_height.gd": "64905b255788378c7bb6c2a1e155fd759741e52ba9e6199f238f550fef4ecc1b",
+   "src/shared/map/height/ground_height.gd": "82a62a8a5bd61b1a67130c7db567cffcd42df8abcacb3b864aa53dcc00d72eb7",
    "src/shared/map/height/ground_kinds.gd": "f62dd515ce19e7175b55aeb47511ffd045d53ce22e5913fa6303b5067a724171",
    "src/shared/map/height/ground_land.gd": "9540e5db5290a6f7dd514dab536846f615c7cfa97a146571637d13057639c126",
    "src/shared/map/height/plate_rim.gd": "7175eb17d10b8f71479a81bc8a5154560cb7236b7fcb1dcbd784ee3789be3acf",
@@ -915,11 +915,11 @@
    "bake/ways/front_stairs.gd": "22603aa49e520d28efe05b27278906c5a3158406014d05eb30682a794f77b459",
    "bake/ways/path_climb_pieces.gd": "aea8cdb55cf2f2a4dee5a49f7bc84809413250e4f64b57e0346b10610ddea858",
    "bake/ways/path_rules.gd": "eb212741ec95a89dbb654973a02314a89252861a23b95f93983a13d3ef6f9cb4",
-   "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
+   "bake/ways/room_ways.gd": "39e066a7beaa41b2f8d6295c0a9540998f874b7c5f44851cc0e0ae99d14caf87",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_heights.gd": "bce2f3f8aa935d5be5ef232ae3d77b1c975f9b709929c42b67fdf7171ffeb764",
-   "bake/ways/way_rules.gd": "51d737f230ef909c0d6e473c86c9557812893829b7edd05dcb01353adbe0a623",
+   "bake/ways/way_heights.gd": "3ff4c0fa015125ec7c840233ee27bc4d9cb86ab5585aefa4e5e99405de313320",
+   "bake/ways/way_rules.gd": "587c4bf25b35c5b862e9239a8a21d7611c1672dc5d2a83a00c9872b095a0f7c0",
    "data/overlays/found.json": "68cc85a1c68cb0b8b4be971b6fee95285ec6c489b3a57abf416255297b704c29",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
    "data/overlays/house_census.json": "853f2e2a1214da7403c729548042b1e6a472580098629cd0ed4cc739a2654f04",
@@ -994,7 +994,7 @@
    "src/shared/map/foot_read.gd": "459602ed76378cf8587201110fd9be146dc4db27e51d89419ba14215c97e30ea",
    "src/shared/map/front_stairs_read.gd": "09d038144073a21c9b2afbe5eeb5ceac203c65d66feca75f180fc5bd44edff56",
    "src/shared/map/height/elevation_read.gd": "913f1d7bf062704600a4392ce9acd8efe03151daa4e3abc9b0f73f21f3bb626e",
-   "src/shared/map/height/ground_height.gd": "64905b255788378c7bb6c2a1e155fd759741e52ba9e6199f238f550fef4ecc1b",
+   "src/shared/map/height/ground_height.gd": "82a62a8a5bd61b1a67130c7db567cffcd42df8abcacb3b864aa53dcc00d72eb7",
    "src/shared/map/height/ground_kinds.gd": "f62dd515ce19e7175b55aeb47511ffd045d53ce22e5913fa6303b5067a724171",
    "src/shared/map/height/ground_land.gd": "9540e5db5290a6f7dd514dab536846f615c7cfa97a146571637d13057639c126",
    "src/shared/map/height/plate_rim.gd": "7175eb17d10b8f71479a81bc8a5154560cb7236b7fcb1dcbd784ee3789be3acf",
@@ -1115,11 +1115,11 @@
    "bake/steps/ledge_input.gd": "660a77b3fbc5adb5e82aaf4b276ec5880bddcfec4ad809576940d7858a6e9083",
    "bake/ways/path_climb_pieces.gd": "aea8cdb55cf2f2a4dee5a49f7bc84809413250e4f64b57e0346b10610ddea858",
    "bake/ways/path_rules.gd": "eb212741ec95a89dbb654973a02314a89252861a23b95f93983a13d3ef6f9cb4",
-   "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
+   "bake/ways/room_ways.gd": "39e066a7beaa41b2f8d6295c0a9540998f874b7c5f44851cc0e0ae99d14caf87",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_heights.gd": "bce2f3f8aa935d5be5ef232ae3d77b1c975f9b709929c42b67fdf7171ffeb764",
-   "bake/ways/way_rules.gd": "51d737f230ef909c0d6e473c86c9557812893829b7edd05dcb01353adbe0a623",
+   "bake/ways/way_heights.gd": "3ff4c0fa015125ec7c840233ee27bc4d9cb86ab5585aefa4e5e99405de313320",
+   "bake/ways/way_rules.gd": "587c4bf25b35c5b862e9239a8a21d7611c1672dc5d2a83a00c9872b095a0f7c0",
    "data/overlays/found.json": "68cc85a1c68cb0b8b4be971b6fee95285ec6c489b3a57abf416255297b704c29",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
    "data/overlays/house_census.json": "853f2e2a1214da7403c729548042b1e6a472580098629cd0ed4cc739a2654f04",
@@ -1194,7 +1194,7 @@
    "src/shared/map/foot_read.gd": "459602ed76378cf8587201110fd9be146dc4db27e51d89419ba14215c97e30ea",
    "src/shared/map/front_stairs_read.gd": "09d038144073a21c9b2afbe5eeb5ceac203c65d66feca75f180fc5bd44edff56",
    "src/shared/map/height/elevation_read.gd": "913f1d7bf062704600a4392ce9acd8efe03151daa4e3abc9b0f73f21f3bb626e",
-   "src/shared/map/height/ground_height.gd": "64905b255788378c7bb6c2a1e155fd759741e52ba9e6199f238f550fef4ecc1b",
+   "src/shared/map/height/ground_height.gd": "82a62a8a5bd61b1a67130c7db567cffcd42df8abcacb3b864aa53dcc00d72eb7",
    "src/shared/map/height/ground_kinds.gd": "f62dd515ce19e7175b55aeb47511ffd045d53ce22e5913fa6303b5067a724171",
    "src/shared/map/height/ground_land.gd": "9540e5db5290a6f7dd514dab536846f615c7cfa97a146571637d13057639c126",
    "src/shared/map/height/plate_rim.gd": "7175eb17d10b8f71479a81bc8a5154560cb7236b7fcb1dcbd784ee3789be3acf",
@@ -1723,11 +1723,11 @@
    "bake/steps/found_tool.gd": "00fbb3042d8f9fc8bea897ff1fa094dcecfa759488e25039f6e567ea16858d6a",
    "bake/ways/path_climb_pieces.gd": "aea8cdb55cf2f2a4dee5a49f7bc84809413250e4f64b57e0346b10610ddea858",
    "bake/ways/path_rules.gd": "eb212741ec95a89dbb654973a02314a89252861a23b95f93983a13d3ef6f9cb4",
-   "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
+   "bake/ways/room_ways.gd": "39e066a7beaa41b2f8d6295c0a9540998f874b7c5f44851cc0e0ae99d14caf87",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_heights.gd": "bce2f3f8aa935d5be5ef232ae3d77b1c975f9b709929c42b67fdf7171ffeb764",
-   "bake/ways/way_rules.gd": "51d737f230ef909c0d6e473c86c9557812893829b7edd05dcb01353adbe0a623",
+   "bake/ways/way_heights.gd": "3ff4c0fa015125ec7c840233ee27bc4d9cb86ab5585aefa4e5e99405de313320",
+   "bake/ways/way_rules.gd": "587c4bf25b35c5b862e9239a8a21d7611c1672dc5d2a83a00c9872b095a0f7c0",
    "data/doorway_openings.json": "f9d68f9b180949f10c3816fa79a9d3e2f9d535a360ab95bf9b52a1edbc0d7b3d",
    "data/overlays/found.json": "68cc85a1c68cb0b8b4be971b6fee95285ec6c489b3a57abf416255297b704c29",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
@@ -1807,7 +1807,7 @@
    "src/shared/map/foot_read.gd": "459602ed76378cf8587201110fd9be146dc4db27e51d89419ba14215c97e30ea",
    "src/shared/map/front_stairs_read.gd": "09d038144073a21c9b2afbe5eeb5ceac203c65d66feca75f180fc5bd44edff56",
    "src/shared/map/height/elevation_read.gd": "913f1d7bf062704600a4392ce9acd8efe03151daa4e3abc9b0f73f21f3bb626e",
-   "src/shared/map/height/ground_height.gd": "64905b255788378c7bb6c2a1e155fd759741e52ba9e6199f238f550fef4ecc1b",
+   "src/shared/map/height/ground_height.gd": "82a62a8a5bd61b1a67130c7db567cffcd42df8abcacb3b864aa53dcc00d72eb7",
    "src/shared/map/height/ground_kinds.gd": "f62dd515ce19e7175b55aeb47511ffd045d53ce22e5913fa6303b5067a724171",
    "src/shared/map/height/ground_land.gd": "9540e5db5290a6f7dd514dab536846f615c7cfa97a146571637d13057639c126",
    "src/shared/map/height/plate_rim.gd": "7175eb17d10b8f71479a81bc8a5154560cb7236b7fcb1dcbd784ee3789be3acf",
@@ -1929,11 +1929,11 @@
    "bake/steps/ledge_input.gd": "660a77b3fbc5adb5e82aaf4b276ec5880bddcfec4ad809576940d7858a6e9083",
    "bake/ways/path_climb_pieces.gd": "aea8cdb55cf2f2a4dee5a49f7bc84809413250e4f64b57e0346b10610ddea858",
    "bake/ways/path_rules.gd": "eb212741ec95a89dbb654973a02314a89252861a23b95f93983a13d3ef6f9cb4",
-   "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
+   "bake/ways/room_ways.gd": "39e066a7beaa41b2f8d6295c0a9540998f874b7c5f44851cc0e0ae99d14caf87",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_heights.gd": "bce2f3f8aa935d5be5ef232ae3d77b1c975f9b709929c42b67fdf7171ffeb764",
-   "bake/ways/way_rules.gd": "51d737f230ef909c0d6e473c86c9557812893829b7edd05dcb01353adbe0a623",
+   "bake/ways/way_heights.gd": "3ff4c0fa015125ec7c840233ee27bc4d9cb86ab5585aefa4e5e99405de313320",
+   "bake/ways/way_rules.gd": "587c4bf25b35c5b862e9239a8a21d7611c1672dc5d2a83a00c9872b095a0f7c0",
    "data/overlays/found.json": "68cc85a1c68cb0b8b4be971b6fee95285ec6c489b3a57abf416255297b704c29",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
    "data/overlays/house_census.json": "853f2e2a1214da7403c729548042b1e6a472580098629cd0ed4cc739a2654f04",
@@ -2008,7 +2008,7 @@
    "src/shared/map/foot_read.gd": "459602ed76378cf8587201110fd9be146dc4db27e51d89419ba14215c97e30ea",
    "src/shared/map/front_stairs_read.gd": "09d038144073a21c9b2afbe5eeb5ceac203c65d66feca75f180fc5bd44edff56",
    "src/shared/map/height/elevation_read.gd": "913f1d7bf062704600a4392ce9acd8efe03151daa4e3abc9b0f73f21f3bb626e",
-   "src/shared/map/height/ground_height.gd": "64905b255788378c7bb6c2a1e155fd759741e52ba9e6199f238f550fef4ecc1b",
+   "src/shared/map/height/ground_height.gd": "82a62a8a5bd61b1a67130c7db567cffcd42df8abcacb3b864aa53dcc00d72eb7",
    "src/shared/map/height/ground_kinds.gd": "f62dd515ce19e7175b55aeb47511ffd045d53ce22e5913fa6303b5067a724171",
    "src/shared/map/height/ground_land.gd": "9540e5db5290a6f7dd514dab536846f615c7cfa97a146571637d13057639c126",
    "src/shared/map/height/plate_rim.gd": "7175eb17d10b8f71479a81bc8a5154560cb7236b7fcb1dcbd784ee3789be3acf",
@@ -2617,7 +2617,7 @@
   "arg:facts": "175fa3c60d366f4e37442dc439a87cc023a06bdcd77e0d84ec49a5d9a3f10554",
   "arg:facts_hand": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b",
   "arg:found": "read:ac1b9187928e062aff659fb9c862a2673e021006b70469b8d159e741dd84a0e1",
-  "arg:front_stairs": "dc563892120bba7f5dcb15077c3c22befeae03d89019fe26e0806eb3e17d1407",
+  "arg:front_stairs": "2cb0e09a7143a4457b9e675a8cb14f51cc5dd0d1aad18a568015812f6f6b01fb",
   "arg:ledges": "68da1f51057a5ca1c84eaaee325e6ea905df2c13795d5669a90804f75fa92f4d",
   "arg:map": "759e490e63f9e3df4c0f4c89abd2522b5edbbb445098f01b0942ff4866210f4a",
   "arg:pandora_areas": "867c039747aec262ef889d9a48aff8308325c118781ebc55ea52fa60da9903d4",
@@ -2628,7 +2628,7 @@
   "arg:rooms": "55d192d65168cebea21ca48769ca9bb8bd5ed005c2b563f17f60a92013351e82",
   "arg:settle": "9a0e64414b822c2ea747b145cc63efeff19a27072bdf49ff4f7d532151dc8178",
   "arg:statements": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
-  "arg:ways": "40bda6d3acf1e8d731a1d013f5f517dd25d065103b4010d92ec40ef607a8fd58",
+  "arg:ways": "e7e537c34456069275eed334556a04a389fc9d7cb7c1b6417194b8f6d8783375",
   "data/cave_shell_pilot.json": "086d7efc8eb59463f639a6474e6a1211fd0f575d9129567b981419222fd7b3ea",
   "data/cave_shell_waves.json": "92ae85fcb51d3d95885ab04a03887ee33edb485ac8005e012c0a9bf95510316d",
   "data/course_heights.json": "94bbdee06bb2232ab5afe910880f7bd53faef63ff33a22b7e28e198b47b27246",
@@ -2696,7 +2696,7 @@
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "2ca9b6ceddaae11efb98376a40f9f295825018f12551018cc6b6cd37518a4795",
+ "key": "c1838ddf34a63fa8342de95909cc2ef5b9ed79798220441cf88656bb1e385636",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -2751,12 +2751,12 @@
    "sha256": "e7d91102fc17be70f81ba4a45e92bc07e3836e39f631ebcba1b11a2408efc73f"
   },
   "front_stairs.json": {
-   "bytes": 641346,
-   "sha256": "dc563892120bba7f5dcb15077c3c22befeae03d89019fe26e0806eb3e17d1407"
+   "bytes": 641143,
+   "sha256": "2cb0e09a7143a4457b9e675a8cb14f51cc5dd0d1aad18a568015812f6f6b01fb"
   },
   "front_stairs.var": {
-   "bytes": 80716,
-   "sha256": "d6d00b071bcc51addf7246fa1c865061acaee9120a8a9a14453f53d198fa57f6"
+   "bytes": 81121,
+   "sha256": "ecccb6fd4b103095dd74fe16e42b0224d5a84a015cbfefe65bfc9880c0894600"
   },
   "ground.bin": {
    "bytes": 3254227,
@@ -2791,8 +2791,8 @@
    "sha256": "7079bf624c7a0951007d96acbf562b98049d090e834d68c23d2b4d43135ec0be"
   },
   "layout.var": {
-   "bytes": 16673896,
-   "sha256": "208b4285906f0214c6ff349b24b6e5ed81114bd5835fd9b0fb7a2e569f1ced6d"
+   "bytes": 16673893,
+   "sha256": "f7cc61a1335241a7f22dc2e94ee27556c7c2816d62e6a91cfddb188cd1658182"
   },
   "ledges.json": {
    "bytes": 43813,
@@ -2848,7 +2848,7 @@
   },
   "planes_faces.json": {
    "bytes": 677421,
-   "sha256": "b6762ef6a24a29d2e2d01181d8959459a74a54f1a812fa11a1560be46874f249"
+   "sha256": "17a780fcee0f5e6815fa5b15415420bf5e26874acfa34ef6e73a93d20d984dcb"
   },
   "play_zones.json": {
    "bytes": 1106073,
@@ -2876,7 +2876,7 @@
   },
   "room_land.json.gz": {
    "bytes": 1248436,
-   "sha256": "c0b960f9de58667e1c0677cf028f933f54abdebd68528c4b3963a8c16d9b8987"
+   "sha256": "49ab4eb83ebf5f4c7941dbb46b4bd96883ea8f9e46167b49ec18b9aeb181ec3a"
   },
   "rooms.json.gz": {
    "bytes": 12962353,
@@ -2916,7 +2916,7 @@
   },
   "side_ways.json.gz": {
    "bytes": 440817,
-   "sha256": "e4b7f2c9c4c75f9eb15b852b6395aa011fc3ad8902b97e1f7362346e0b0ab39b"
+   "sha256": "bf8e30adf29511b6aeb8c249800b4ac2dcd694640be96d209a8e331cfa8080f7"
   },
   "sides.json": {
    "bytes": 9402764,
@@ -2963,12 +2963,12 @@
    "sha256": "d5802109785be1084e477a79c4036e00d30617451ec60705df88cc7091bd3b11"
   },
   "ways.json.gz": {
-   "bytes": 2669683,
-   "sha256": "8866bde2facd2b1380d3c7156006120270ddf897f19de9f68add198e42743394"
+   "bytes": 2672145,
+   "sha256": "6a9d1d5eb0619e95917dbdf95266861fae500f80046821fd6d840f71e8c7758a"
   },
   "ways.var": {
-   "bytes": 3372139,
-   "sha256": "cd32d669ac502f0d5afe9247ef1c7f8a98f29850dba15abcd6fd0e856deee6ce"
+   "bytes": 3376385,
+   "sha256": "73dc9aeb1b306e224d8c030e234c2860e57e40a9f34e3310cabdd1ff62063a73"
   },
   "world.json": {
    "bytes": 3004794,
