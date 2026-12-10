@@ -70,7 +70,7 @@ the user asks.
 
 Updated: 2026-12-10 CET
 Commit: branch perf/90-heartbeat (see the PLEASE LAND line for the SHA)
-MMapper: none (no change: MumeCoreGodot and indemma-libs' MumeCore need only that one thread make, call and free the core;
+No MMapper change (MumeCoreGodot and indemma-libs' MumeCore need only that one thread make, call and free the core;
 LinkThread does)
 Implemented:
 - `LinkThread` (src/runtime/session/link_thread.gd): one long-lived thread owns the MumeCoreGodot node (made, called and
