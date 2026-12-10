@@ -1,17 +1,17 @@
 {
  "code": {
-  "census": "f21784d84b34d2e3e346090cc01a608a37630bed8ffcf6b085efc17b9709ef0c",
-  "edge_land": "7a2a03350fbd4a149007e272b900eb9a1a9ef807ed5f24915d9e1dd7c9d8fd03",
+  "census": "194b4ea07ceb6690e17a47fd215abc85a7a472ad95ac082a496098096a0beb47",
+  "edge_land": "c5857b5e99b5f8a3b9880ce7c5632e554583f6649103f2df9fbcac7e203d5ecd",
   "edges": "75541d0e482ea61a0f2cec985c211b1cde231d1ae266776185306ecb3d41a9ef",
   "facts": "f53287c3285c0fab5bc7d2974b4713079a3cf095fefa601eecdfb5b63b5c746b",
   "ground_owners": "6515e7d25353057d5ab800267cb2627e389698997612e23fcf62d03a57cf83fd",
-  "layout_rooms": "ffd50e6e69aa18286bdf1988ddd20b0e571e8ea0b919d24e8a64efc94eab48fe",
-  "ledges": "4f2409e2bb36d7d065448704d8d6fe1582369342551889c6daeda77bcca36e65",
+  "layout_rooms": "e56a155fc19ca343f17ed0c686567466baaf21ef13603865bc90be6c81e87177",
+  "ledges": "f5b301263a5ec55606f3ea008eab8ca4b128459fe3a9d7ff6cc92fc530b749d5",
   "people": "e8e73badfa99a7530ac262a88c23bd2e48aa378292a45bab4960aca3d94251ca",
   "planes": "a79ab0fb5a20b15e1410014712d79ac9816ac589ab69f82ad799286051d6dfe0",
   "rooms": "66380ed272910a1cad14df47062dbdaeb5a9ee9b85187dbc32dd7d40a4dfcb90",
-  "settle": "f21784d84b34d2e3e346090cc01a608a37630bed8ffcf6b085efc17b9709ef0c",
-  "ways": "4f2409e2bb36d7d065448704d8d6fe1582369342551889c6daeda77bcca36e65",
+  "settle": "194b4ea07ceb6690e17a47fd215abc85a7a472ad95ac082a496098096a0beb47",
+  "ways": "f5b301263a5ec55606f3ea008eab8ca4b128459fe3a9d7ff6cc92fc530b749d5",
   "world": "54bcbca16b2524247a13dfaf4ac5ecb555872f4cd5f2d1b78ff74abbd67e46de"
  },
  "code_files": {
@@ -94,7 +94,7 @@
    "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_rules.gd": "193594b1f92b70aa868e91add7f798e8306a093eda43f07abbb7823640e9466b",
+   "bake/ways/way_rules.gd": "7519620ad695965e061ec2fa5366ae0165bb5efb0ccf2066435a49ca317f8092",
    "data/doorway_openings.json": "f9d68f9b180949f10c3816fa79a9d3e2f9d535a360ab95bf9b52a1edbc0d7b3d",
    "data/overlays/found.json": "321bf4c7cdda074c47dd7e496748b52bde130132955087a524910a45b2f6d60e",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
@@ -301,7 +301,7 @@
    "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_rules.gd": "193594b1f92b70aa868e91add7f798e8306a093eda43f07abbb7823640e9466b",
+   "bake/ways/way_rules.gd": "7519620ad695965e061ec2fa5366ae0165bb5efb0ccf2066435a49ca317f8092",
    "data/overlays/found.json": "321bf4c7cdda074c47dd7e496748b52bde130132955087a524910a45b2f6d60e",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
    "data/overlays/house_census.json": "853f2e2a1214da7403c729548042b1e6a472580098629cd0ed4cc739a2654f04",
@@ -887,7 +887,7 @@
    "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_rules.gd": "193594b1f92b70aa868e91add7f798e8306a093eda43f07abbb7823640e9466b",
+   "bake/ways/way_rules.gd": "7519620ad695965e061ec2fa5366ae0165bb5efb0ccf2066435a49ca317f8092",
    "data/overlays/found.json": "321bf4c7cdda074c47dd7e496748b52bde130132955087a524910a45b2f6d60e",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
    "data/overlays/house_census.json": "853f2e2a1214da7403c729548042b1e6a472580098629cd0ed4cc739a2654f04",
@@ -1085,7 +1085,7 @@
    "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_rules.gd": "193594b1f92b70aa868e91add7f798e8306a093eda43f07abbb7823640e9466b",
+   "bake/ways/way_rules.gd": "7519620ad695965e061ec2fa5366ae0165bb5efb0ccf2066435a49ca317f8092",
    "data/overlays/found.json": "321bf4c7cdda074c47dd7e496748b52bde130132955087a524910a45b2f6d60e",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
    "data/overlays/house_census.json": "853f2e2a1214da7403c729548042b1e6a472580098629cd0ed4cc739a2654f04",
@@ -1680,7 +1680,7 @@
    "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_rules.gd": "193594b1f92b70aa868e91add7f798e8306a093eda43f07abbb7823640e9466b",
+   "bake/ways/way_rules.gd": "7519620ad695965e061ec2fa5366ae0165bb5efb0ccf2066435a49ca317f8092",
    "data/doorway_openings.json": "f9d68f9b180949f10c3816fa79a9d3e2f9d535a360ab95bf9b52a1edbc0d7b3d",
    "data/overlays/found.json": "321bf4c7cdda074c47dd7e496748b52bde130132955087a524910a45b2f6d60e",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
@@ -1884,7 +1884,7 @@
    "bake/ways/room_ways.gd": "c3c5548c5345a5ef9d99c9749d3bdafa0338e0228f4f3055132205de13b739b6",
    "bake/ways/side_ways.gd": "06559f97a44091690524b436aea2c882451a062f2f1c2c28731c494839e1d163",
    "bake/ways/spiral_stair.gd": "e7367ddd334e09fa04149f9c499545de790624da7432c4924fe4853ad95006b3",
-   "bake/ways/way_rules.gd": "193594b1f92b70aa868e91add7f798e8306a093eda43f07abbb7823640e9466b",
+   "bake/ways/way_rules.gd": "7519620ad695965e061ec2fa5366ae0165bb5efb0ccf2066435a49ca317f8092",
    "data/overlays/found.json": "321bf4c7cdda074c47dd7e496748b52bde130132955087a524910a45b2f6d60e",
    "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
    "data/overlays/house_census.json": "853f2e2a1214da7403c729548042b1e6a472580098629cd0ed4cc739a2654f04",
@@ -2568,7 +2568,7 @@
   "arg:rooms": "55d192d65168cebea21ca48769ca9bb8bd5ed005c2b563f17f60a92013351e82",
   "arg:settle": "9a0e64414b822c2ea747b145cc63efeff19a27072bdf49ff4f7d532151dc8178",
   "arg:statements": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
-  "arg:ways": "8b96c7dd60381210d0e198f6b3ca5e514b130b6a739e0ebb8fc54df3cfefd07d",
+  "arg:ways": "c4a09966456d4293b0875fc8b370d5a8f08e138b279a7ae7cce85205f1254d15",
   "data/cave_shell_pilot.json": "086d7efc8eb59463f639a6474e6a1211fd0f575d9129567b981419222fd7b3ea",
   "data/cave_shell_waves.json": "92ae85fcb51d3d95885ab04a03887ee33edb485ac8005e012c0a9bf95510316d",
   "data/course_heights.json": "94bbdee06bb2232ab5afe910880f7bd53faef63ff33a22b7e28e198b47b27246",
@@ -2636,7 +2636,7 @@
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "159187d8902efa6d4b09584c61d2a26a6e6b959228f0babe3713c48796182ac7",
+ "key": "fa35f665bed0905f9667ca4304520fd237699fb272804472efa01863c7d7e3d5",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -2732,11 +2732,11 @@
   },
   "layout.json": {
    "bytes": 135076420,
-   "sha256": "75d19b9434a2b2045103c9bf66929899306b5d6dc9c8f43bfb1be2e6cc51b07f"
+   "sha256": "2472a046ab4be8cd29b2587c74a11b3d314e8af8918349723ffa671fa738214a"
   },
   "layout.var": {
-   "bytes": 18178734,
-   "sha256": "f204b772fe7200e3f2b406c6b545852294e78d2908798714e07f04493f392660"
+   "bytes": 18178737,
+   "sha256": "f9428c8d5d4a3312985275b81e74c6d04ba94767b6fd4036b6a471c07135e016"
   },
   "ledges.json": {
    "bytes": 43872,
@@ -2791,8 +2791,8 @@
    "sha256": "660deb3da4f5257258c72555113207ec059974291eb36bc2ca492b2956060613"
   },
   "planes_faces.json": {
-   "bytes": 686834,
-   "sha256": "a2cc6420ea8fa95d3a4dd6b3f5b0dd35e27b6becddbd284ec1ce93748144d5e2"
+   "bytes": 677474,
+   "sha256": "817b2ce0477adbe8d3a92fd6a62a3282c3a7ca1d3d445c84281e781da107c4c4"
   },
   "play_zones.json": {
    "bytes": 1106095,
@@ -2820,7 +2820,7 @@
   },
   "room_land.json.gz": {
    "bytes": 1248436,
-   "sha256": "f5ccc6c5e548b8535858427e20ef5f3fa4877189f36518b91d953bcafdc0a902"
+   "sha256": "04f11a0fe97b68db5b19e298ffd26d10163e3af1493443798cb563b6d2eea6fe"
   },
   "rooms.json.gz": {
    "bytes": 12962353,
@@ -2860,7 +2860,7 @@
   },
   "side_ways.json.gz": {
    "bytes": 440885,
-   "sha256": "620af66345e3773e4fe397ed2f7844a376cbfc1683ec432eaeaf868ab1478bd0"
+   "sha256": "bda011dd1e72c08a85294f7499e0f250b6b26960e6d8dd85969bce15a46f9514"
   },
   "sides.json": {
    "bytes": 11173471,
@@ -2907,12 +2907,12 @@
    "sha256": "d5802109785be1084e477a79c4036e00d30617451ec60705df88cc7091bd3b11"
   },
   "ways.json.gz": {
-   "bytes": 2695564,
-   "sha256": "4676f40fa89e2af33e3b0077bf516d32ab4f3f6eeb7b8c4b737e23e731fe21a7"
+   "bytes": 2695586,
+   "sha256": "f9cc46d234d3980892c78860baad20551cb53f653c09a4b5cad29e857ec79675"
   },
   "ways.var": {
-   "bytes": 3415648,
-   "sha256": "824044f930d9c3c10442a7aa6758a987b88113efe22e5decc215c2f24bb0fc61"
+   "bytes": 3415656,
+   "sha256": "c075ada75c07e4b9798332eac1c9fbd2a355fec302ca7f505079f0a04b357f96"
   },
   "world.json": {
    "bytes": 3004794,
