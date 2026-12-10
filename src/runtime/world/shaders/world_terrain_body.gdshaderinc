@@ -12,6 +12,7 @@ const int ROOM_COVER_BASE_LAYER = 3;
 const int ROOM_COVER_REGION_LAYER = 4;
 uniform vec3 deep_sea_color : source_color = vec3(0.184, 0.325, 0.447);
 global uniform float water_detail;
+global uniform float land_clock;
 uniform vec3 river_color : source_color = vec3(0.13, 0.18, 0.17);
 uniform vec3 road_color : source_color = vec3(0.482, 0.435, 0.341);
 
@@ -121,7 +122,7 @@ vec3 room_colour(vec4 g, vec2 xz, vec4 near, vec4 far, float crowns, GroundPoint
 	} else if (kind == 5) {
 		c = marsh_wet(gp.marsh, near, far, crowns);
 	} else if (kind >= 4 && kind <= 6) {
-		c *= mix(0.93, 1.05, texture(noise_map, xz / 23.0 + vec2(0.0, TIME * 0.01)).r);
+		c *= mix(0.93, 1.05, texture(noise_map, xz / 23.0 + vec2(0.0, land_clock * 0.01)).r);
 	}
 	if (kind >= 0 && kind <= 2) {
 		c = mix(c, gp.grass, cover_hold);
@@ -381,11 +382,11 @@ void fragment() {
 	float sand_patches = mix(0.45, 0.9, smoothstep(0.35, 0.65, near.b * 0.7 + crowns * 0.3));
 	float shore_sand = sand_patches * mix(shore_share, coast * room_open, room_share);
 	color = mix(color, gp.sand, shore_sand * (1.0 - sea));
-	float mottle = mix(0.92, 1.06, texture(noise_map, world_xz / 23.0 + vec2(0.0, TIME * 0.01)).r);
-	vec2 sea_wave = sea_waves(world_xz, TIME, SEA_STRONG);
+	float mottle = mix(0.92, 1.06, texture(noise_map, world_xz / 23.0 + vec2(0.0, land_clock * 0.01)).r);
+	vec2 sea_wave = sea_waves(world_xz, land_clock, SEA_STRONG);
 	vec3 waves = mix(srgb_in(deep_sea_color) * mottle * sea_wave.x, SEA_CAP, sea_wave.y);
 	if (ocean < 0.999) {
-		vec2 lake_wave = sea_waves(world_xz, TIME, SEA_CALM);
+		vec2 lake_wave = sea_waves(world_xz, land_clock, SEA_CALM);
 		waves = mix(mix(srgb_in(water_color) * mottle * lake_wave.x, SEA_CAP, lake_wave.y), waves, ocean);
 	}
 	color = mix(color, srgb_in(river_color), river);
@@ -393,7 +394,7 @@ void fragment() {
 	float sea_kind = smoothstep(LAND_READ_SEA, LAND_READ_SEA_FULL, kind.b) * (1.0 - room_share);
 	float surf_near = 1.0 - smoothstep(0.25, 0.6, length(fwidth(world_xz)));
 	if (water_detail > 0.5 && sea_kind > 0.001 && sea_kind < 0.999 && surf_near > 0.0) {
-		color = mix(color, SEA_CAP, sea_surf(world_xz, 1.0 - sea_kind, TIME, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near);
+		color = mix(color, SEA_CAP, sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near);
 	}
 	float road_here = smoothstep(0.3, 0.6, kind.a) * (1.0 - sea) * (1.0 - room_share);
 	color = mix(color, srgb_in(road_color), road_here * 0.85);

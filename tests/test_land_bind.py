@@ -35,6 +35,11 @@ def binder_names():
     return set(re.findall(r'"(\w+)"', block))
 
 
+def shader_inputs_reach():
+    from bake import manifest
+    return manifest.shader_reach(PRODUCER)
+
+
 def producer_uniforms():
     code = shader_inputs.preprocess(PRODUCER, {}, "rd")
     functions = shader_inputs.functions_of(code)
@@ -76,6 +81,14 @@ class LandBindRules(unittest.TestCase):
                     continue
                 found += ["%s: %s" % (rel, name) for name in sorted(set(SETS.findall(text(rel))) & data)]
         self.assertEqual(found, [])
+
+    def test_the_producer_reads_no_clock_of_its_own(self):
+        found = [rel for rel in shader_inputs_reach() if re.search(r"\bTIME\b", shader_inputs.strip_comments(text(rel)))]
+        self.assertEqual(found, [])
+
+    def test_the_far_key_holds_the_ground_pictures_the_binder_loads(self):
+        loaded = set(re.findall(r'(?<!pre)load\("res://([^"]+)"\)', text(BINDER)))
+        self.assertEqual(sorted(loaded), sorted(land_table.GROUND_PICTURES))
 
     def test_the_exceptions_still_exist(self):
         for rel in OTHERS:

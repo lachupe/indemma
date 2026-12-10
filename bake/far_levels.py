@@ -162,6 +162,18 @@ def piece_inputs(release, store, map_path=None):
     return {room_rows.OUT: rows, land_inputs.FILE: land_inputs.from_pieces(release, store, map_path or paths.map_path())}
 
 
+def picture_sums(project=PROJECT):
+    out = {}
+    for rel in land_table.GROUND_PICTURES:
+        for name in (rel, rel + ".import"):
+            path = os.path.join(project, name)
+            if not os.path.exists(path):
+                raise SystemExit("far levels: the ground picture %s is missing; the far tiles draw with it" % name)
+            with open(path, "rb") as handle:
+                out["asset." + name] = digest_of(handle.read())
+    return out
+
+
 def link_handed(release, jobs):
     for name in sorted(FILE_READS):
         os.symlink(os.path.join(os.path.abspath(release), name), os.path.join(jobs, name))
@@ -169,6 +181,8 @@ def link_handed(release, jobs):
 
 def godot_draw(release, inputs, say=print):
     def draw(window, todo):
+        if not machine_allows():
+            raise SystemExit("far levels: %d tiles to draw and this machine draws none (machine.conf %s=on, a capture-class GPU)" % (len(todo), MACHINE_KEY))
         from bake import paths
         with tempfile.TemporaryDirectory(dir=paths.machine("SCRATCH") or None) as jobs:
             link_handed(release, jobs)
@@ -274,12 +288,10 @@ class Handed:
 
 
 def run(release, store=None, map_path=None, say=print):
-    if not machine_allows():
-        raise SystemExit("far levels: this machine draws no far tiles (machine.conf %s=on, a capture-class GPU, draws them)" % MACHINE_KEY)
     world = world_io.WorldFolder(release)
     handed = Handed(world)
     inputs = piece_inputs(release, store, map_path)
-    sums = dict(handed.sums(), **{"piece." + name: digest_of(data) for name, data in inputs.items()})
+    sums = dict(handed.sums(), **{"piece." + name: digest_of(data) for name, data in inputs.items()}, **picture_sums())
     blobs = build(handed.cover(), handed.grids(), handed.land(), godot_draw(release, inputs, say), sums, store=store, say=say)
     export(world, blobs, say)
     world.flush()

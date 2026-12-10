@@ -139,6 +139,10 @@ static func ring(material: ShaderMaterial, spacing: float, coarse: float, half: 
 	material.set_shader_parameter("split_on", split)
 
 
+static func clock(seconds: float) -> void:
+	RenderingServer.global_shader_parameter_set("land_clock", seconds)
+
+
 static func tables_texture() -> ImageTexture:
 	return ImageTexture.create_from_image(CoverCodecs.tables_image())
 

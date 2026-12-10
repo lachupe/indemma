@@ -119,6 +119,40 @@ class FarLevels(unittest.TestCase):
             for key, blob in blobs.items():
                 self.assertEqual(len(flf.passes_of(SMALL[key[0]], blob)), SMALL[key[0]]["passes"])
 
+    def test_a_machine_without_far_tiles_replays_and_fails_only_on_a_tile_to_draw(self):
+        first = self.build(self.window, Drawer())
+        allows = fl.machine_allows
+        fl.machine_allows = lambda: False
+        try:
+            self.assertEqual(self.build(self.window, fl.godot_draw(self.tmp.name, {})), first)
+            edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)
+            edited.base[30, 40] = edited.base[30, 40] ^ 1
+            with self.assertRaises(SystemExit) as failed:
+                self.build(edited, fl.godot_draw(self.tmp.name, {}))
+            self.assertIn(fl.MACHINE_KEY, str(failed.exception))
+            self.assertEqual(len(str(failed.exception).splitlines()), 1)
+        finally:
+            fl.machine_allows = allows
+
+    def test_the_ground_pictures_and_their_import_settings_key_the_far_tiles(self):
+        with tempfile.TemporaryDirectory() as project:
+            for rel in land_table.GROUND_PICTURES:
+                os.makedirs(os.path.dirname(os.path.join(project, rel)), exist_ok=True)
+                for name in (rel, rel + ".import"):
+                    with open(os.path.join(project, name), "wb") as handle:
+                        handle.write(name.encode())
+            sums = fl.picture_sums(project)
+            for rel in land_table.GROUND_PICTURES:
+                for name in (rel, rel + ".import"):
+                    with open(os.path.join(project, name), "ab") as handle:
+                        handle.write(b"x")
+                    moved = fl.picture_sums(project)
+                    self.assertNotEqual(moved, sums, name)
+                    sums = moved
+            os.remove(os.path.join(project, land_table.GROUND_PICTURES[0]))
+            with self.assertRaises(SystemExit):
+                fl.picture_sums(project)
+
     def test_drawing_and_packing_are_two_steps(self):
         self.assertIn("bake.far_packed", manifest.STEP_CODE["far_levels"].stop)
         self.assertEqual(manifest.STEP_CODE["far_packed"].python, ("bake.far_packed",))
