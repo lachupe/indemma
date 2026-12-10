@@ -54,3 +54,15 @@ long frame (about 5 ms of HUD per frame, more than room.props' 4.5). From the co
 every frame (a deliberate poll: MUME renumbers targets). Fix direction: work only on change (signals from RoomChars, the
 action model and the character), with fold_to_fit only when the text or size changed. Not filed again: this ticket stays
 the one for it. It is independent of PERF.88/89/90.
+
+### 2026-12-10: the user's words and the rule (worker, branch fix/993-hud-on-change)
+
+The user, 2026-12-10: "The action buttons and target bag got to be fixed! Are room info, stat panel, minimap etc better?"
+and, on the HUD cost: "Shall we build sort of dirty flags?"
+
+Cause: ActionButtons and TargetBar recomputed everything every frame (per-button hints and ActionFacts, the fight line's
+whole key with its key lookups, labels, assist, rescue and the model's answers) and only then compared with what they
+showed. Rule: one mechanism, HudInputs (src/runtime/hud/hud_inputs.gd, facts row `hud.repaint`): the inputs' signals and
+a few O(1) facts mark a piece dirty, and it repaints at most once a frame, only when dirty; time-driven parts (the ring,
+a lit press, a wait, the fold) run only while they last. The other HUD pieces' own `_process` are the row's `known`
+list, removed by PERF.92. Guard: tests/hud_on_change_smoke.gd. Notes: <storage>/perf/hud-1210/NOTES.md.

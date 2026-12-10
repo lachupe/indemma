@@ -222,6 +222,7 @@ var group_of: Callable = Callable()
 ## Whether developer commands answer: off while the Developer menu is off the bar.
 var developer: bool = true
 ## key ("context|Input") -> {"command", "source", "spec"}, in the order the layers gave them.
+var laid: int = 0
 var _bound: Dictionary[String, Dictionary] = {}
 ## slot_of(key) -> the key that holds the slot now.
 var _slots: Dictionary[String, String] = {}
@@ -249,6 +250,7 @@ func lay(own: Array) -> PackedStringArray:
 	return _refused
 
 func lay_one(layer: InputProfile) -> void:
+	laid += 1
 	for named: String in layer.lists:
 		var options: PackedStringArray = list_options(layer.lists[named])
 		if options.size() < 2:
