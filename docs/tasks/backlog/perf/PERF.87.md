@@ -1,11 +1,14 @@
 ---
 id: "PERF.87"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "d3ef1a207386 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.87 — Detail curve per preset: fewer trees and extras on zoom-out, simple trees earlier on the laptop presets
