@@ -4040,9 +4040,9 @@
 			"local": {"at": [296.0, -198.0, -1.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Riverbluff Walk row one storey down and one row south of the layer above (13281 down to 13282 a diagonal) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [296.0, -197.0, -1.0]}
 		},
 		"mume:1543841": {
-			"ceiling_rise": 1.2,
+			"ceiling_rise": 4.0,
 			"local": {"at": [329.125, -67.0, 0.0], "evidence": "Domed Chamber, \"greater in width than in height\": a quarter cell wider, into the hallway's side (the user, 2026-12-10). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [329.0, -67.0, 0.0]},
-			"materials": {"evidence": "103161 \"greater in width than in height and is covered with a low ornamented dome\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"},
+			"materials": {"evidence": "103161 \"greater in width than in height and is covered with a low ornamented dome\": a shallow dome over a wide room, its crown about 7 m up, not a cellar (the user, 2026-12-10: \"its the widest, but lowest?\") (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "how": {"roof": "stated"}, "roof": "stone"},
 			"size": {"cells": [1.25, 1.0], "evidence": "Domed Chamber, \"greater in width than in height\"; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
 		},
 		"mume:15442027": {
