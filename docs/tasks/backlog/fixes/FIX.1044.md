@@ -1,0 +1,36 @@
+---
+id: "FIX.1044"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1044 — ground_model_smoke and ground_jobs_stress_smoke reach SecretWays' private caches (stale _sensitive, red on main)
+## Goal and scope
+
+ground_model_smoke (and ground_jobs_stress_smoke) cleared `terrain.ways._sensitive`, a private SecretWays cache that
+243fc10f1b (cut 10) moved into the baked GroundInput: a parse error, red on main (reported by Bake reshaping,
+2026-12-10). The cause is tests reaching into private cache fields. SecretWays.forget() is the one way to drop the
+remembered offsets; the three ground tests call it. The GroundInput is baked data and stays.
+
+Fact and owner: none (test access to a runtime cache).
+
+## Acceptance
+
+- No test touches `ways._*`; ground_model_smoke, ground_jobs_stress_smoke, ground_build_smoke green.
+
+## Validation
+
+The three ground smokes; quick_gate.
+
+## Handoff / resume
+
+Updated: 2026-12-10 CET
+Commit: fix/secret-faces
+Implemented: SecretWays.forget(); tests call it.
+Validation: pending
+Next action: run the tests, gate, hand over.
+Blockers / unverified: none

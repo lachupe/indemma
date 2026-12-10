@@ -382,7 +382,7 @@ func box_colours(view: MapRoomView) -> Array:
 	for piece: Node in frame.get_children():
 		var material: StandardMaterial3D = null
 		if piece is MeshInstance3D:
-			material = piece.get_meta("opaque_material", null) as StandardMaterial3D
+			material = TypedRead.meta(piece, "opaque_material") as StandardMaterial3D
 		if material != null and not colours.has(material.albedo_color):
 			colours.append(material.albedo_color)
 	view.remove_child(frame)

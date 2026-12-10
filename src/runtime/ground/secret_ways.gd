@@ -15,6 +15,10 @@ var _offsets_key: String = ""
 var _ground: GroundInput = null
 var _ground_key: String = ""
 
+func forget() -> void:
+	_offsets_known = {}
+	_offsets_key = ""
+
 static func offsets_key_for(catalogue: MapCatalogue, layout: MapLayout) -> String:
 	return "%d|%d|%d" % [catalogue.get_instance_id(), layout.get_instance_id(), layout.version]
 
