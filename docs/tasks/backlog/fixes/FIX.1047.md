@@ -39,11 +39,25 @@ LEVEL_HEIGHT): still 12 reds, so the built ways miss their own baked reach, not 
   105345 -4.47): the builder's height against reach_of(); per kind in RoomWaysBuilder.shape().
 Also: 100835/100525 slopes build nothing measurable (box 0); 111170 stands in the way down.
 
+Probe 2026-12-10 (main 2f2abe0b81 + batch/bugfix-1210, stairs_smoke alone): no failing anchor carries a baked
+`reach` or `floor_rise`, so WayShape.reach_of() is the plain storey (4.6 down, 4.5 up); the ground node and the way's
+node stand at 0. Built box (bottom / height) against the land under the spot and layout.ground.floor_gap(far, id):
+101680 stairs down -6.75/6.22, land -2.10, far 101818 gap -7.88; 112485 hole down -3.25/3.43, far 112484 gap -6.16;
+2735 rope ladder down -3.25/3.54, far 2734 gap 0.0; 21570 rope ladder up 0.10/4.50, far 21951 gap -11.72;
+101445 stairs down -6.37/5.71, land -1.21, far 101446 gap -13.84; 101440 stairs up 0/1.15, far 101441 gap +2.30;
+101960 trapdoor down -4.90/4.90, far 102074 gap -8.04; 105345 trapdoor down -4.47/4.91, far 105347 gap -9.02;
+1055 ladder up -0.50/4.51, land -0.35, far 17221 gap +1.46; 100835/100525 slopes build nothing (box 0).
+Reading: the builder follows the land under the spot (101680, 101445 start below the floor plane and go deeper), the
+anchor has no baked height between the two floors, and floor_gap across frames is not that height (21570 up, gap
+-11.7). Design question before code: which owner gives a way its height between two rooms in different frames or on
+uneven land (the bake writing `reach` on every way end, the rule "a way reaches the far room's floor as drawn"), then
+the builders and stairs_smoke read that one fact. Fable-sized; not started.
+
 ## Handoff / resume
 
 Updated: 2026-12-10 CET
 Commit: none
 Implemented: nothing yet
 Validation: red on main: <storage>/tmp/indemma-gate-4027414/tests/stairs_smoke.log
-Next action: in the next Godot window, probe per failing way: ground node y, anchor reach/floor_rise, Mesher.height, built box.
+Next action: design call (one owner of a way's height between its two floors), then one branch.
 Blockers / unverified: Godot window (packages baking)
