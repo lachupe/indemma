@@ -145,7 +145,7 @@ static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = []
 		file.close()
 		_python(LAND_STEP, [ProjectSettings.globalize_path(input), ProjectSettings.globalize_path(making)])
 		_settle(making, folder)
-	var meta: Dictionary = _json(folder.path_join("world.json"))
+	var meta: Dictionary = BakeFolder.read_world(folder.path_join("world.json"))
 	var read: Dictionary = LandCellFacts.read(folder, meta.get("land_cells"), meta.get("box", {}))
 	assert(read["facts"] != null, str(read["reason"]))
 	var held := SampledLand.new()
