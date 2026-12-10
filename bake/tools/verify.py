@@ -28,7 +28,7 @@ from bake.inputs.hand_readers import planned_ledges, read_hand_summits, read_lan
 from bake.shared.manifest import outputs_off
 from bake.mouth_faults import mouth_faults
 from bake.story import ground_at
-from bake.shared.grid import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
+from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
 
 

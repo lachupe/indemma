@@ -129,7 +129,7 @@ from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, 
 from bake.hand import carve_rivers, course_texels, flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers, read_at_statements, relist_rising, rivers_rising, stamp_hand_summits, water_floors
 from bake.inputs.hand_readers import planned_ledges, read_hand_rivers, read_hand_summits, read_land_extras, read_ledges
 from bake.story import DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT, STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STOREY, STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES, ground_at, overlay_ids, read_elevation_entries, story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce, story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve, story_step, story_step_of, unstacked_pairs
-from bake.shared.grid import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
+from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
 
 
 CHANGED_TEXEL = 1e-6   # a room texel counts as moved by the layer only past this (m): the solve's last bits are float noise, and an exact != made them seeds of the areas' land (BAKE.21 noise chaos)

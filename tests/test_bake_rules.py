@@ -34,7 +34,7 @@ from bake.settle import AFLOAT_DECK, BRIDGE_CLEARANCE_MIN, RIVER_DIP, Settling, 
 from bake.inputs.rect_points import rect_of
 from bake.inputs.spaces import placed_cell
 from bake.story import STORY_CAP, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles, story_links, story_reaches, story_solve, story_step, unstacked_pairs
-from bake.shared.grid import STORY_STEP_DEFAULT, STORY_TOLERANCE
+from bake.shared.story_levels import STORY_STEP_DEFAULT, STORY_TOLERANCE
 from bake.tools.verify import ledge_faults
 
 

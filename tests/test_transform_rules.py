@@ -229,7 +229,7 @@ class Rules(unittest.TestCase):
         os.makedirs(d)
         script = ("import os, sys\nopened = []\n"
                   "sys.addaudithook(lambda ev, a: opened.append(a[0]) if ev == 'open' and isinstance(a[0], str) else None)\n"
-                  "sys.path[:0] = [%r, %r]\nimport transform_facts\nfrom bake import transform\nfrom bake.shared.store import Store\n"
+                  "sys.path[:0] = [%r, %r]\nimport transform_facts\nfrom bake.inputs import transform\nfrom bake.shared.store import Store\n"
                   "s = Store(%r)\ntransform.run(transform_facts, s, %r, %r, %r, %r, say=lambda *a: None)\ns.close()\n"
                   "print('\\n'.join(sorted(set(os.path.abspath(p) for p in opened))))\n") % (
             ROOT, os.path.join(ROOT, "tools"), os.path.join(d, "s.sqlite"), self.base[0], os.path.join(d, FILES[1]),

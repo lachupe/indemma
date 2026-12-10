@@ -224,7 +224,7 @@ def strip(found, rooms, height, neighbours, solve, story):
 def forget_story(gone, height, story, why):
     """The rooms `gone` out of the story's links, needs and edges (in place), a statement naming one judged first on the solved heights
     (story_finish() reads floors of the map's rooms only); `why` is what such a statement says it was held by."""
-    from bake.shared.grid import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
+    from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
     if story is not None:
         for row in story["statements"]:
             if row.get("named") and row.get("held") is None and gone & set(row["rooms"]) and all(r in height for r in row["rooms"]):

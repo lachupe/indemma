@@ -132,7 +132,7 @@ if [[ -n "$area" ]]; then
   # the area's rooms (bake/shared/mapxml.py, the one reader of the map)
   rooms="$(python3 -c '
 import sys
-from bake import mapxml
+from bake.shared import mapxml
 def plain(name):
     name = name.strip().lower()
     return name[4:] if name.startswith("the ") else name

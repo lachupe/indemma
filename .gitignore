@@ -44,7 +44,7 @@ data/mapedit_requests/
 /native/bin/*.so
 /native/bin/*.so.key
 
-# A bake output kept nowhere (bake/manifest.py OUTPUTS kept "bake"): the side-kinds table of the bake that wrote data/world.
+# A bake output kept nowhere (bake/shared/manifest.py OUTPUTS kept "bake"): the side-kinds table of the bake that wrote data/world.
 /data/world/side_kinds.json
 /data/world/masses.json
 /data/world/sides.json

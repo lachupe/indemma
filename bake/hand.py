@@ -22,7 +22,7 @@ from bake.fine import natural_places, water_of_the_land
 from bake.shared.grid import east_cells, north_cells, rects_touch
 from bake.room_heights import RIVER_TOLERANCE
 from bake.inputs.rect_points import rect_of
-from bake.shared.grid import STORY_LEVEL_TOLERANCE, STORY_TOLERANCE
+from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_TOLERANCE
 
 
 # --- Baking ------------------------------------------------------------------------------------

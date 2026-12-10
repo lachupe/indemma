@@ -16,7 +16,7 @@ class SampledLand extends RefCounted:
 
 	func height_at(x: int, y: int) -> float:
 		return float(reads.call(x, y))
-const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
+const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.shared import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
 const ROWS_CODE: Array[String] = ["res://bake/shared/game_rows.py", "res://bake/shared/game_defaults.py", "res://bake/shared/game_file.py", "res://bake/shared/godot_bytes.py", "res://bake/shared/godot_variant.py"]
 const WAYS_CODE: Array[String] = ["res://bake", "res://src"]

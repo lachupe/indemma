@@ -38,7 +38,8 @@ HERE = TOOLS  # the tools folder (world_bake.py's HERE)
 # same, `level` and `share` make rooms one level, and the elevation entries of the overlays become steps of the same kind.
 # A room is off storey 0 only for a reason (decide_storeys()); the rest stand on the land, which the solve raises.
 STORY_STEPS = tuple((step, pattern) for _word, step, pattern in vocab.step_rows("elevation"))   # data/vocab/step_words.json, MapElevation.STEP_WORDS' file
-from bake.shared.grid import LEVEL_HEIGHT as STORY_STOREY, STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
+from bake.shared.grid import LEVEL_HEIGHT as STORY_STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
+from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE  # noqa: E402
 # fix10 (the user, 2026-10-18: "exits up&down especially on plains are not very shallow. We once introduced special step in baking, which
 # tried to amplify too shallow up&downs"; 7648 Climbing into the Grey Mountains, 101706 A Bushy Hollow): the old client rule (MapElevation's
 # MIN_DRAWN_STEP and the rule ledge, FIX.125: "the rooms separated by a vertical wall or a very steep side") gave a way up or down in the

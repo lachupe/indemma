@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "bake"))
-import touched  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from bake.shared import touched  # noqa: E402
 
 BOX = {"west": 0, "north": 100}
 

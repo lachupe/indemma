@@ -40,6 +40,7 @@
     "bake.shared.steps",
     "bake.shared.store",
     "bake.shared.story_cache",
+    "bake.shared.story_levels",
     "bake.shared.surface_math",
     "bake.shared.surface_pieces",
     "bake.shared.surface_recipe",

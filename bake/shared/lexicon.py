@@ -1,7 +1,7 @@
 """The one landform lexicon (FEAT.226): data/vocab/landform_words.json read for the bake and the tools. No module keeps a private list of
 landform words; tests/test_one_land_owner.py forbids new ones.
 
-    from bake import lexicon
+    from bake.shared import lexicon
     lexicon.words("hill")              # the words of a form, a tuple
     pattern("hill", "ridge")   # one compiled whole-word, case-blind regex of those forms' words (no form: every form)
     lexicon.hill_name()                # the regex of the hill forms (HILL_FORMS): "is this room named for a hill?"

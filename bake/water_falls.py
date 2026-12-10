@@ -114,7 +114,7 @@ def story_fall_rows(rows, floors):
     """heights.json `falls` (beside `statements`, never in them: verify's statement_faults() reads every row there as an `above` or a level
     group): each story_water_falls() row with `got` (the top's floor over the foot's), `held` (got within STORY_TOLERANCE of the drop) and
     `rooms` (top, foot: the planes stage holds them at the water stage's levels, as a statement's) where the story did not refuse it."""
-    from bake.shared.grid import STORY_TOLERANCE
+    from bake.shared.story_levels import STORY_TOLERANCE
     out = []
     for row in rows:
         row = dict(row)

@@ -7,7 +7,7 @@ side and drop_rows() keeps the drop at least a cliff where it stands one.
 import unittest
 
 from bake import area_solve, story
-from bake.shared import grid
+from bake.shared import story_levels
 
 
 class HoldSteps(unittest.TestCase):
@@ -49,7 +49,7 @@ class HoldSteps(unittest.TestCase):
         moved = {"a": 10.0, "b": 5.1, "c": 5.0}
         story.story_hold_steps(moved, {}, [("a", "b", 4.6)], [("c", "b", 0.1)], {"a": "held"}, [], dict(moved), {"b", "c"})
         self.assertLessEqual(moved["a"] - moved["b"], 4.6 + story.STEP_HOLD_TOLERANCE)
-        self.assertGreaterEqual(moved["c"] - moved["b"], 0.1 - grid.STORY_TOLERANCE)
+        self.assertGreaterEqual(moved["c"] - moved["b"], 0.1 - story_levels.STORY_TOLERANCE)
 
     def test_a_weighted_bound_is_not_a_full_one(self):
         moved = {"a": 10.0, "b": 0.0}

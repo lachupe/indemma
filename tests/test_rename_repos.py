@@ -60,8 +60,8 @@ class RenameRepos(unittest.TestCase):
         self.repo = os.path.join(self.tmp, 'mume3d')
         for path, text in FILES.items():
             self.write(path, text)
-        os.makedirs(os.path.join(self.repo, 'bake'))
-        shutil.copy(os.path.join(ROOT, 'bake', 'paths.py'), os.path.join(self.repo, 'bake', 'paths.py'))
+        os.makedirs(os.path.join(self.repo, 'bake', 'shared'))
+        shutil.copy(os.path.join(ROOT, 'bake', 'shared', 'paths.py'), os.path.join(self.repo, 'bake', 'shared', 'paths.py'))
         subprocess.run(['git', 'init', '-q', self.repo], check=True)
         subprocess.run(['git', '-C', self.repo, 'add', '-A'], check=True)
 
@@ -145,7 +145,7 @@ class RenameRepos(unittest.TestCase):
 
     def test_patched_paths_fall_back_to_the_old_folder(self):
         run('--repo', self.repo, '--apply')
-        spec = importlib.util.spec_from_file_location('patched_paths', os.path.join(self.repo, 'bake', 'paths.py'))
+        spec = importlib.util.spec_from_file_location('patched_paths', os.path.join(self.repo, 'bake', 'shared', 'paths.py'))
         paths = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(paths)
         beside = os.path.join(self.tmp, 'beside')

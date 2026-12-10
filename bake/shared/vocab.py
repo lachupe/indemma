@@ -1,7 +1,7 @@
 """The vocabularies the client and the tools share, read from data/vocab/*.json (ARCH.6): one data file each, GDScript's `Vocab`
 the same files' reader (in the bake package so that a gate's scratch copy of tools/ keeps no byte code beside it). tests/test_vocab_parity.py and tests/vocab_parity_smoke.gd check both readers against the files.
 
-    from bake import vocab
+    from bake.shared import vocab
     vocab.terrain("enclosed")        # a tuple of MMapper terrain names, in the file's order
     vocab.step_rows("elevation")     # [(word, step, compiled pattern)] strongest first; MapElevation.STEP_WORDS' table
     vocab.directions(4) / letters() / names() / opposite(4, as_letters=True)    # the six ways of directions.json
