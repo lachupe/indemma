@@ -88,8 +88,9 @@ func bind_inputs(jobs: String) -> String:
 		Rect2i(surface.west, surface.north, surface.width, surface.height), rows.paths_drawn)
 	var built: Dictionary = GroundRaster.build(input)
 	var base: GroundRaster.Base = built["base"]
+	var chain: PackedByteArray = built["chain"]
 	var mask := Image.create_from_data(surface.width * GroundRaster.MASK_TEXELS, surface.height * GroundRaster.MASK_TEXELS, true,
-		Image.FORMAT_R8, built["chain"])
+		Image.FORMAT_R8, chain)
 	var noise := ImageTexture.create_from_image(LandBind.noise_image())
 	var country := ImageTexture.create_from_image(inputs.country())
 	var rock: Image = inputs.region_rock()
