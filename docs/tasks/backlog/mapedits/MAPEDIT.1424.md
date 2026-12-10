@@ -122,3 +122,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1424.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Root cause (2026-12-10)
+
+A drawing fault: FIX.1061 (branch fix/temple-doors-1210): the side row's window of 5706 west stood at the side's middle, not at the hand's place where FIX.555 stands the mouth, so the leaf stood on the ridge top. Close this map edit when FIX.1061 is verified on 5705/5706.
