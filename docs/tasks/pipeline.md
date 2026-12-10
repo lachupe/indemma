@@ -4,9 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 99, gate 27, package 0, baking 0, shots 90, live 0, user 23 (239 in flight).
+Counts: fixing 98, gate 27, package 0, baking 0, shots 91, live 0, user 23 (239 in flight).
 
-## fixing (99) — a worker is on it
+## fixing (98) — a worker is on it
 
 - [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — verification 2026-12-07: failed, see the record
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -23,7 +23,6 @@ Counts: fixing 99, gate 27, package 0, baking 0, shots 90, live 0, user 23 (239 
 - [FIX.829](../../docs/tasks/backlog/fixes/FIX.829.md) Items lying in a room (loot, a corpse's contents) float above the gro… (open, P1) — no branch — verification 2026-12-07: failed, see the record
 - [FIX.902](../../docs/tasks/backlog/fixes/FIX.902.md) Random exits: fog at the exit (the user: "open side, arrow and random… (open, P1) — no branch — verification 2026-12-07: failed, see the record
 - [FIX.904](../../docs/tasks/backlog/fixes/FIX.904.md) A mouth under a bridge or behind water: a dark opening in the abutmen… (open, P1) — no branch — acceptance 2026-12-08: broken, see the record
-- [FIX.1037](../../docs/tasks/backlog/fixes/FIX.1037.md) The slot queue stalls on a command that wraps a slot-taking run in a… (open, P1) — fix/1037-slot-queue — Local changes await a writable Git index.
 - [MAPEDIT.840](../../docs/tasks/backlog/mapedits/MAPEDIT.840.md) 21446 east: the miniature has no walls, make it an instance; its plac… (open, P1) — mapedit/pack-1119 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.903](../../docs/tasks/backlog/mapedits/MAPEDIT.903.md) the icon to the east breaks terrain (open, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
 - [MAPEDIT.1299](../../docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks… (open, P1) — no branch — acceptance 2026-12-01: broken, see the record
@@ -146,7 +145,7 @@ none
 
 none
 
-## shots (90) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (91) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1005](../../docs/tasks/backlog/fixes/FIX.1005.md) Regression: in the Blue Mountains halls (Kizdin Crafts) far walls are… (needs-verification, P0) — fix/1005-white-walls — landed 2026-12-08; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1011](../../docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, betwe… (needs-verification, P0) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -162,6 +161,7 @@ none
 - [FIX.1009](../../docs/tasks/backlog/fixes/FIX.1009.md) Fresh install: the game lets the player log in while the first shader… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1010](../../docs/tasks/backlog/fixes/FIX.1010.md) Music stutters while shaders compile, and still after loading (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1035](../../docs/tasks/backlog/fixes/FIX.1035.md) Kit walls stand on open land at the tent camp (14415, 14417): the tow… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1037](../../docs/tasks/backlog/fixes/FIX.1037.md) The slot queue stalls on a command that wraps a slot-taking run in a… (needs-verification, P1) — fix/1037-slot-queue — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1037 (no pictures)
 - [FIX.1043](../../docs/tasks/backlog/fixes/FIX.1043.md) Discovery on: the ground worker hides a secret road found from the wa… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1052](../../docs/tasks/backlog/fixes/FIX.1052.md) Main red: local_spaces_smoke: pick on high-in-a-tree at 117063 lands… (needs-verification, P1) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1053](../../docs/tasks/backlog/fixes/FIX.1053.md) Main red: smial_roofs_smoke: turf lids come out thatch, shingles or s… (needs-verification, P1) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.1053 (no pictures)
