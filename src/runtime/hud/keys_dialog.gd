@@ -7,7 +7,7 @@ extends PanelContainer
 # entry at a time. Also the Locked fallback's window (CONTEXT.md): the menu's entry and Ctrl+Shift+Esc always open it.
 #
 # Bindings: grouped by context (play, typing, in a window, everywhere), each row the input ("F5", "Left on mob"), the
-# command it runs and its source, the layer it comes from (shipped, preset NAME, include:NAME, Core, Character). The
+# command it runs and its source, the layer it comes from (shipped, include:NAME, Core, Character). The
 # list is the engine's (CommandEngine.effective_bindings()), the store the resolver lays (one list, one store). A row is
 # edited in the fields under the table and saved, unbound (an empty binding over what is under it), its key caught
 # with Press…, or reset to shipped (the Core's and the Character's own entry for it taken away). Under the table the
@@ -344,19 +344,15 @@ func filtered(rows: Array[Array]) -> Array[Array]:
 	return rows.filter(func(row: Array) -> bool:
 		return wanted in " ".join(row.slice(0, 4).map(func(v: Variant) -> String: return str(v))).to_lower())
 
-## A layer's name as the Source column says it: shipped, preset NAME, include:NAME, Core, Character.
 static func source_words(origin: String) -> String:
-	if origin == "default":
+	if origin == "system":
 		return "shipped"
-	if origin.begins_with("preset:"):
-		return "preset " + origin.trim_prefix("preset:")
 	if origin == "core":
 		return "Core"
 	if origin.begins_with("character:"):
 		return "Character"
 	return origin
 
-## Whether a row comes from the player's own Core or Character profile (not shipped, a preset or an include file).
 static func own(origin: String) -> bool:
 	return origin == "core" or origin.begins_with("character:")
 
@@ -365,7 +361,7 @@ func refresh() -> void:
 	var layers: PackedStringArray = []
 	if bindings != null and binding_tab:
 		for entry: Dictionary in bindings.taken():
-			if not str(entry["layer"]).begins_with("preset") and str(entry["layer"]) != "default":
+			if str(entry["layer"]) != "system":
 				layers.append("%s: %s, was %s (%s)" % [entry["input"], entry["by"], entry["from"], source_words(str(entry["layer"]))])
 	layers_note.text = "Your bindings over the shipped ones: " + " · ".join(layers) if not layers.is_empty() else ""
 	layers_note.visible = not layers.is_empty()

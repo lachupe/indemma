@@ -217,7 +217,7 @@ static func as_rock(mesh: ArrayMesh) -> ArrayMesh:
 		colours[k] = Color(minf(c.r / STONE.r, 1.0), minf(c.g / STONE.g, 1.0), minf(c.b / STONE.b, 1.0), c.a)
 	arrays[Mesh.ARRAY_COLOR] = colours
 	var rock_mesh := ArrayMesh.new()
-	rock_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(rock_mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return rock_mesh
 
 ## A way down's mouth in the land: a dark opening about MOUTH_RADIUS round at `centre` (the ground's height there) and the stones of its

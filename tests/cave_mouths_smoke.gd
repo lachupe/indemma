@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 # A cave's way in is always in something (FEAT.144 T13; FEAT.224 step B): the bake says what it sits in (the edge portal's `mouth`) and the
 # game draws that, reading no land height: outcrop, rock_face, fissure and hump are the inset opening cut into the rock or knoll the bake
@@ -288,15 +290,10 @@ func tones_muted() -> void:
 
 ## On the real map: every cave front is drawn by its baked mouth.
 func real_map() -> void:
-	var opts := LayoutPipeline.Options.new()
-	opts.seeding = RoomSeeding.seeded_items
-	opts.check_edits = false
-	LayoutPipeline.warm()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(MapSource.require(), MapSource.stack([MapSource.OVERLAY]), opts)
+	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
 	check(laid.error.is_empty(), "The map is laid out: " + laid.error)
 	if not laid.error.is_empty():
 		return
-	LayoutPipeline.commit(laid)
 	var map: MapCatalogue = laid.catalogue
 	var layout: MapLayout = map.layout
 	var holder := Node3D.new()

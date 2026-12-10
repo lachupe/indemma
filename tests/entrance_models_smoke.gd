@@ -1,5 +1,7 @@
 # tier: map
+# world: readonly
 extends "res://tests/test_support.gd"
+const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
 
 var failed: bool = false
@@ -457,15 +459,10 @@ func drawn_checks() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var options := LayoutPipeline.Options.new()
-	options.seeding = RoomSeeding.seeded_items
-	options.check_edits = false
-	LayoutPipeline.warm()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), options)
+	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path)
 	check(laid.error.is_empty(), "the map is laid out: " + laid.error)
 	if not laid.error.is_empty():
 		return
-	LayoutPipeline.commit(laid)
 	var catalogue: MapCatalogue = laid.catalogue
 	var index := BuildingIndex.new()
 	index.configure(catalogue)

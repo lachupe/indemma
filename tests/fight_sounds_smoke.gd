@@ -183,6 +183,8 @@ func blow_checks() -> void:
 		"a stranger's swing is dropped while the fight is loud")
 	check(engine.fights.swing_shot({"actor": "you"}, actor, orc, 0.3, false, FightSounds.BUSY + 1) != null, "the player's never")
 	check(engine.fights.swing_shot({"actor": "you"}, actor, orc, 0.3, true, 0) == null, "no swing while catching up")
+	var loosed: ShotVoices.Shot = engine.fights.swing_shot({"actor": "you", "verb": "shoot"}, actor, orc, 0.3, false, 0)
+	check(loosed != null and loosed.id == "fight.shoot", "a shot is the bow, not a blade through the air")
 	contacts.clear()
 	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": "you", "target": "a burly orc",
 		"detail": "fireball"})
@@ -210,9 +212,9 @@ func burst_checks() -> void:
 	await end_fight(room)
 
 func voice_checks() -> void:
-	check(FightSounds.voice_of({}) == "man", "with no profile the voice is the man's")
-	check(FightSounds.voice_of({"sex": "female", "side": "free"}) == "woman.free", "a woman of the west side")
-	check(FightSounds.voice_of({"sex": "female", "side": "shadow"}) == "woman.shadow", "a woman of the dark side")
+	check(FightSounds.own_voice({}) == "man", "with no profile the voice is the man's")
+	check(FightSounds.own_voice({"sex": "female", "side": "free"}) == "woman.free", "a woman of the west side")
+	check(FightSounds.own_voice({"sex": "female", "side": "shadow"}) == "woman.shadow", "a woman of the dark side")
 	check(FightSounds.cry_due(false, 3.0) and not FightSounds.cry_due(false, 1.5), "a cry rests %.1f s" % FightSounds.CRY_REST)
 	check(FightSounds.cry_due(true, 1.5) and not FightSounds.cry_due(true, 0.5), "a scream rests %.1f s" % FightSounds.SCREAM_REST)
 	var room: Dictionary = await fight_room(["a burly orc"])
@@ -226,7 +228,7 @@ func voice_checks() -> void:
 	for played: Dictionary in [{"sex": "male", "side": "free"}, {"sex": "male", "side": "shadow"}, {"sex": "female", "side": "free"},
 			{"sex": "female", "side": "shadow"}]:
 		fights.profile = func() -> Dictionary: return played
-		heard[FightSounds.voice_of(played)] = fights.cry_shot(false).id + " " + fights.cry_shot(true).id
+		heard[FightSounds.own_voice(played)] = fights.cry_shot(false).id + " " + fights.cry_shot(true).id
 	check(heard["man.free"] == heard["man.shadow"] and heard["man.free"] == "voice.man.cry voice.man.scream",
 		"one man's voice for every race: %s" % [heard])
 	check(heard["woman.free"] == "voice.woman.cry voice.woman.scream", "the west side's women have theirs: %s" % heard["woman.free"])

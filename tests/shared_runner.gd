@@ -34,6 +34,7 @@ const ScriptKeeper = preload("res://src/runtime/core/script_keeper.gd")
 # 300 by default) is left as it is and fails with code 124 TIMEOUT; its coroutines may still wake later.
 
 const META: StringName = &"indemma_shared_runner"
+const WORLD_HOLDER: String = "res://tests/readonly_world.gd"
 const DRAIN_SECONDS: float = 5.0
 const DRAIN_SCALE: float = 50.0
 const WARM_USER: PackedStringArray = ["cache", "shader_cache", "vulkan", "sync", "logs"]
@@ -271,8 +272,8 @@ class Driver extends RefCounted:
 				break
 		Engine.remove_meta(META)
 		OS.remove_logger(errors)
-		# Every loaded script held until the engine's exit has cleared them all (FIX.165), here and not after each test,
-		# where it would keep one test's statics for the next.
+		if ResourceLoader.has_cached(WORLD_HOLDER):
+			(load(WORLD_HOLDER) as Script).call(&"release")
 		ScriptKeeper.hold_loaded()
 		tree.set_script(null)
 		tree.quit(worst)

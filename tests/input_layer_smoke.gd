@@ -55,7 +55,8 @@ func press(chord: String) -> void:
 
 ## A rules file written as a player's editor writes it, beside the game.
 func write_rules(file_name: String, text: String) -> void:
-	var file := FileAccess.open(ROOT.path_join(file_name), FileAccess.WRITE)
+	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(ROOT).path_join(file_name).get_base_dir())
+	var file := FileAccess.open(ConfigTree.folder(ROOT).path_join(file_name), FileAccess.WRITE)
 	file.store_string(text)
 	file.close()
 
@@ -253,24 +254,22 @@ func run() -> void:
 	check(not prompt.visible, "Escape cancels the field")
 
 	# Profiles: files, reload, the character's layer.
-	check(FileAccess.file_exists(ROOT.path_join("bindings.txt")) and FileAccess.get_file_as_string(ROOT.path_join("aliases.txt")).contains("#alias tt=tell $1 hello $2"),
-		"#alias and #bind are written to the Core profile's files")
-	var file := FileAccess.open(ROOT.path_join("aliases.txt"), FileAccess.WRITE)
-	file.store_string("#alias tt=tell $1 edited\n")
-	file.close()
+	var core_text: String = FileAccess.get_file_as_string(ConfigTree.core_path(ROOT))
+	check(core_text.contains("#bind ") and core_text.contains("#alias tt=tell $1 hello $2"), "#alias and #bind are written to the Core's file: %s" % core_text)
+	write_rules("core.txt", "#alias tt=tell $1 edited\n")
 	typed("#reload")
 	check(typed("tt al") == ["tell al edited"], "#reload reads the files again: %s" % [link.sent])
 	var bn: Dictionary = app.profiles.create({"name": "Bn", "side": "free", "race": "man", "class": "mage"})
 	app.profiles_controller.apply_profile(bn)
 	await settle()
 	typed("#alias -char tt=tell $1 from Bn")
-	check(typed("tt al") == ["tell al from Bn"] and FileAccess.file_exists(ROOT.path_join("aliases-bn.txt")), "the Character profile's Alias wins: %s" % [link.sent])
+	check(typed("tt al") == ["tell al from Bn"] and FileAccess.get_file_as_string(ConfigTree.character_path(ROOT, "Bn")).begins_with("#include core\n"), "the Character profile's Alias wins: %s" % [link.sent])
 	app.main_menu.keys_follow("Stranger")
 	check(typed("tt al") == ["tell al edited"], "a character with no profile has the Core profile alone: %s" % [link.sent])
 	app.main_menu.keys_follow("Bn")
 	check(typed("tt al") == ["tell al from Bn"], "and Bn's comes back with Bn")
 	typed("#export")
-	check(FileAccess.get_file_as_string(ROOT.path_join("export.txt")).contains("#alias tt=tell $1 from Bn"), "#export writes both profiles to one file")
+	check(FileAccess.get_file_as_string(ConfigTree.folder(ROOT).path_join("export.txt")).contains("#alias tt=tell $1 from Bn"), "#export writes both profiles to one file")
 
 	# A Client command's reply in the Log (the play-test: the Log showed nothing of #alias, #help ...).
 	var log_before: int = app.console.lines_of("log").size()
@@ -286,10 +285,8 @@ func run() -> void:
 	var ennor: Dictionary = app.profiles.create({"name": "Ennor", "side": "free", "race": "man", "class": "warrior"})
 	app.profiles_controller.apply_profile(ennor)
 	await settle()
-	write_rules("aliases.txt", "#alias w=say core w\n")
-	write_rules("bindings.txt", "#bind Shift+W=w\n")
-	write_rules("aliases-ennor.txt", "#alias w=say ennor w\n#alias b=say ennor b\n")
-	write_rules("bindings-ennor.txt", "#bind Shift+B=b\n")
+	write_rules("core.txt", "#alias w=say core w\n#bind Shift+W=w\n")
+	write_rules("characters/ennor.txt", "#include core\n#alias w=say ennor w\n#alias b=say ennor b\n#bind Shift+B=b\n")
 	app.main_menu.load_key_layers()
 	app.get_viewport().gui_release_focus()
 	await settle()
@@ -300,8 +297,7 @@ func run() -> void:
 	await press("Shift+B")
 	check(link.sent == ["say ennor b"], "and its own Shift+B binding fires, once: %s" % [link.sent])
 	# Changed on disk again, with no #reload: read again by itself.
-	write_rules("aliases-ennor.txt", "#alias w=say ennor w again\n#alias b=say ennor b\n")
-	write_rules("bindings-ennor.txt", "#bind Shift+B=b\n#bind Shift+N=say n\n")
+	write_rules("characters/ennor.txt", "#include core\n#alias w=say ennor w again\n#alias b=say ennor b\n#bind Shift+B=b\n#bind Shift+N=say n\n")
 	await create_timer(Rules.POLL_S * 2.5).timeout
 	await settle()
 	link.sent.clear()
@@ -309,7 +305,7 @@ func run() -> void:
 	await press("Shift+N")
 	check(link.sent == ["say ennor w again", "say n"], "a change on disk is read again by itself, aliases and bindings: %s" % [link.sent])
 	check(not app.commands.poll_rules(), "and only once")
-	write_rules("buttons-ennor.txt", "#button -icon flee Run=flee\n")
+	write_rules("characters/ennor.txt", "#include core\n# my own\n#alias w=say ennor w again\n#alias b=say ennor b\n#bind Shift+B=b\n#bind Shift+N=say n\n#button -icon flee Run=flee\n")
 	await create_timer(Rules.POLL_S * 2.5).timeout
 	await settle()
 	check(app.commands.engine.character.buttons.has("Run"), "the buttons too")
@@ -335,8 +331,9 @@ func run() -> void:
 	keys_dialog.close()
 	app.get_viewport().gui_release_focus()
 	await settle()
-	check(typed("nw x") == ["say new x"] and FileAccess.get_file_as_string(ROOT.path_join("aliases-ennor.txt")).contains("#alias nw=say new $1"),
-		"an alias made with New is used and kept in the character's file: %s" % [link.sent])
+	check(typed("nw x") == ["say new x"] and FileAccess.get_file_as_string(ConfigTree.character_path(ROOT, "Ennor")).contains("#alias nw=say new $1")
+		and FileAccess.get_file_as_string(ConfigTree.character_path(ROOT, "Ennor")).contains("# my own\n"),
+		"an alias made with New is used and kept in the character's file, beside what was written there by hand: %s" % [link.sent])
 	link.sent.clear()
 	await press("F8")
 	check(link.sent == ["say new there"], "and a binding made with New: %s" % [link.sent])

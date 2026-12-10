@@ -408,7 +408,6 @@ func setup_link() -> void:
 	ports.ui.account_screen().bind(PackageRouter.of(ports.session.link_now()), sink.send, func() -> bool:
 		return sink.driving() and not account_gated())
 	ports.ui.account_screen().note = sink.note_auto
-	ports.ui.account_screen().play_requested.connect(profiles_controller.on_account_play)
 	# Window 2 of the start (TODO 11.10): each character's profile on its row, and a play that loads it, or makes
 	# it first.
 	ports.ui.account_screen().profile_of = profiles_controller.profile_name_for
@@ -1104,6 +1103,7 @@ func on_link_state(state: String) -> void:
 ## observed, too, as the readers have been asked.
 func forget_features() -> void:
 	hud.group_calls().forget()
+	hud.quick.clear()
 	ground_cover.forget()
 	for feature: Node in ports.ui.features:
 		if feature.has_method("forget") and not readers.owns(feature):

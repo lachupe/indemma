@@ -5,7 +5,6 @@
 
 #ifdef MOUNTAIN_SURFACE
 
-uniform sampler2D ms_scree_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 const float MS_SCREE_TILE = 4.5;
 const float MS_SCREE_BUMP = 0.5;
 
@@ -14,10 +13,10 @@ void mountain_scree(inout MountainPoint m, vec2 xz, float h, vec4 near, vec4 far
 	float slope = length(n.xz) / max(n.y, 0.001);
 	float high = smoothstep(rock_line, rock_line + 50.0, h + (far.r - 0.5) * 40.0) * m.land;
 	vec2 scree_uv = xz / MS_SCREE_TILE;
-	vec4 scree = textureGrad(ms_scree_map, scree_uv, m.dxz / MS_SCREE_TILE, m.dyz / MS_SCREE_TILE);
+	vec4 scree = textureGrad(gs_albedo_map, vec3(scree_uv, float(GS_SCREE)), m.dxz / MS_SCREE_TILE, m.dyz / MS_SCREE_TILE);
 	vec3 scree_grey = mix(vec3(ms_luma(scree.rgb)), scree.rgb, 0.45);
 	m.scree_colour = scree_grey / 0.39 * srgb_in(scree_color) * mix(0.9, 1.06, far.b);
-	vec3 scree_bump = ms_unpack(textureGrad(ms_normal_map, scree_uv, m.dxz / MS_SCREE_TILE, m.dyz / MS_SCREE_TILE).ba, MS_SCREE_BUMP);
+	vec3 scree_bump = ms_unpack(textureGrad(gs_normal_map, vec3(scree_uv, float(GS_SCREE)), m.dxz / MS_SCREE_TILE, m.dyz / MS_SCREE_TILE).rg, MS_SCREE_BUMP);
 	float low = 1.0 - smoothstep(rock_line - 55.0, rock_line - 5.0, h + (far.g - 0.5) * 50.0);
 	float fan = m.gully * smoothstep(0.2, 0.55, slope);
 	float scree_reach = slope * 1.6 + m.gully * 0.35 + fan * 0.45 + high * 0.5 + (scree.a - 0.5) * 0.4 + (near.r - 0.5) * 0.45 - low * 0.45;

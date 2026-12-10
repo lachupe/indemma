@@ -687,30 +687,31 @@ func app_checks(map_path: String) -> void:
 	app.knowledge.flush()
 	check(not FileAccess.file_exists(root_path.path_join("testa/knowledge.json")), "a test run writes no knowledge")
 
-	# What the session says of the character: nothing is kept while MUME is not attached.
 	var own_observed: Dictionary = app.profile.get("observed", {}).duplicate(true)
+	var own_name: String = str(app.profile.get("name", ""))
 	app.vitals.character = ""
-	link.package_received.emit("Char.StatusVars", {"name": "Brog", "race": "Troll", "subrace": "Cave Troll", "level": 5})
+	link.package_received.emit("Char.StatusVars", {"name": "Grishka", "race": "Troll", "subrace": "Cave Troll", "level": 5})
 	await settle(3)
-	check(app.profile.get("observed", {}) == own_observed,
-		"nothing new is kept while MUME is not attached")
-	# Attached, another character's report is a disagreement, said once, and never written in.
+	check(app.profile.get("observed", {}) == own_observed and str(app.profile.get("name", "")) == own_name,
+		"nothing is kept or changed while MUME is not attached")
 	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true})
 	await settle(3)
-	check(app.profile.get("observed", {}) == own_observed,
-		"another character's report is not kept in the profile")
-	check(count_doubts() == 1, "a disagreement is said once in the Info tab: %d" % count_doubts())
-	link.package_received.emit("Char.StatusVars", {"level": 6})
-	await settle(3)
-	check(count_doubts() == 1, "and not again for the same disagreement")
-	# The profile's own character is kept, and a race that does not fit is another disagreement.
+	var grishka: Dictionary = app.profiles.find_character("Grishka")
+	check(str(app.profile.get("name", "")) == "Grishka" and not grishka.is_empty(),
+		"a character MUME names that has no profile gets one, and it is played: %s" % str(app.profile.get("name", "")))
+	check(str(grishka.get("race", "")) == "troll" and str(grishka.get("side", "")) == str(app.race_table.race("troll").get("side", ""))
+		and str(grishka.get("subrace", "")) == "cave", "made from MUME's race, its side and subrace: %s" % str(grishka))
+	check(str(app.profile.get("model", "")) in app.race_table.bodies("troll") or app.race_table.bodies("troll").is_empty(),
+		"with a body of its race: %s" % str(app.profile.get("model", "")))
 	link.package_received.emit("Char.StatusVars", {"name": "Testa", "race": "Troll", "subrace": "Cave Troll", "level": 5})
 	await settle(3)
 	var observed: Dictionary = app.profile.get("observed", {})
-	check(str(observed.get("name", "")) == "Testa" and str(observed.get("race", "")) == "Troll" and int(observed.get("level", 0)) == 5,
-		"the session's report of the profile's own character is kept as observed")
-	check(str(app.profile.get("character", "")) == "Testa", "the character the session names becomes the profile's")
-	check(count_doubts() == 2, "the race MUME reports is checked against the profile's: %d" % count_doubts())
+	check(str(app.profile.get("name", "")) == "Testa" and str(observed.get("name", "")) == "Testa" and int(observed.get("level", 0)) == 5,
+		"another character named plays its own profile, and its report is kept: %s" % str(observed))
+	check(str(app.profile.get("race", "")) == "troll" and str(app.profiles.load_profile("testa").get("race", "")) == "troll",
+		"what MUME says of the race replaces what the profile was given offline")
+	check(str(app.profile.get("model", "")) in app.race_table.bodies("troll") or app.race_table.bodies("troll").is_empty(),
+		"and its body follows the race")
 	# Once the game has gone, what CharVitals still remembers is written into no other profile, nor
 	# is it when MMapper replays it to a client attaching again.
 	link.link_state_changed.emit("disconnected")
@@ -810,22 +811,19 @@ func character_checks(link: OfflineLink) -> void:
 	await settle(2)
 	screen.show_creation()
 	await settle(2)
-	check(screen.character_field.text.is_empty() and screen.character_field.placeholder_text.length() > 0,
-		"the creation view has an empty Character field, saying what it is for")
-	screen.name_field.text = "Profa"
-	screen.character_field.text = "br0g"
+	screen.name_field.text = "br0g"
 	screen.validate()
-	check(screen.create_button.disabled and "letters" in screen.problem.text, "a character's name follows MUME's rules too: '%s'" % screen.problem.text)
-	screen.character_field.grab_focus()
-	screen.character_field.edit()
-	screen.character_field.caret_column = screen.character_field.text.length()
+	check(screen.create_button.disabled and "Letters" in screen.problem.text, "the name follows MUME's rules: '%s'" % screen.problem.text)
+	screen.name_field.grab_focus()
+	screen.name_field.edit()
+	screen.name_field.caret_column = screen.name_field.text.length()
 	await settle(2)
-	check(app.input_controller.editing_field(), "the Character field counts as a field being typed into")
+	check(app.input_controller.editing_field(), "the Name field counts as a field being typed into")
 	await send(KEY_W, 119)
-	check(link.sent.is_empty() and screen.character_field.text == "br0gw", "typing into it moves nobody: '%s'" % screen.character_field.text)
-	screen.character_field.text = "brog"
+	check(link.sent.is_empty() and screen.name_field.text == "br0gw", "typing into it moves nobody: '%s'" % screen.name_field.text)
+	screen.name_field.text = "brog"
 	screen.validate()
-	check(not screen.create_button.disabled, "a valid character's name can be created: '%s'" % screen.problem.text)
+	check(not screen.create_button.disabled, "a valid name can be created: '%s'" % screen.problem.text)
 	check(screen.pick("side", "free") and screen.pick("race", "man") and screen.pick("class", "healer"), "a healer of Men can be chosen")
 	check(not screen.chosen_body().ends_with("/Healer.fbx"), "a man healer is offered a man's body first: " + screen.chosen_body())
 	check(screen.pick("sex", "female"), "the sex can be chosen")
@@ -834,27 +832,31 @@ func character_checks(link: OfflineLink) -> void:
 	check(Array(screen.bodies.slice(0, women.size())).all(func(path: String) -> bool: return path in women),
 		"the women's bodies come first for a woman")
 	check(screen.preview_body != null and not shows_cross(screen.preview_body), "the preview's Healer wears no cross")
-	check(str(screen.values().get("character", "")) == "brog", "the character's name goes with what was chosen")
+	check(not screen.values().has("character"), "a profile has one name: the character's in MUME")
 	screen.create_button.pressed.emit()
 	await settle(3)
-	check(str(app.profile.get("name", "")) == "Profa" and str(app.profile.get("character", "")) == "Brog",
-		"the profile keeps its own name and the character's, as MUME writes it: %s" % str(app.profile.get("character", "")))
+	check(str(app.profile.get("name", "")) == "Brog" and not app.profile.has("character"),
+		"the profile's name is the character's, as MUME writes it: %s" % str(app.profile.get("name", "")))
 	var drawn: String = str(app.profile.get("model", ""))
 	check(str(app.profile.get("sex", "")) == "female" and (drawn.contains("_Female_") or drawn.ends_with("/Medieval_Woman.gltf") or drawn.ends_with("/Traveller_Female.glb") or drawn.ends_with("/Witch.glb")), "the profile is a woman drawn as a woman: " + drawn)
 	check(not shows_cross(app.actor), "the player's Healer wears no cross")
-	# The character's report, heard before MUME is attached and taken once it is.
-	var doubts: int = count_doubts()
 	link.package_received.emit("Char.StatusVars", {"name": "Brog", "race": "Man", "subrace": "Eriadorian", "level": 7})
 	await settle(2)
 	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true})
 	await settle(3)
 	var observed: Dictionary = app.profile.get("observed", {})
 	check(str(observed.get("name", "")) == "Brog" and int(observed.get("level", 0)) == 7,
-		"the named character's report is kept for a profile of another name: %s" % str(observed))
-	check(count_doubts() == doubts, "and nothing is said to disagree")
+		"the character's report is kept: %s" % str(observed))
+	check(str(app.profile.get("race", "")) == "man" and str(app.profile.get("sex", "")) == "female", "a race that fits and the sex chosen here stay")
 	link.session_state_changed.emit({"upstream": "disconnected", "role": "driving", "echo": true})
-	check(app.profiles.create({"name": "Profb", "character": "x", "race": "man", "class": "warrior"}).is_empty(),
-		"the store refuses a character's name MUME could not have")
+	check(app.profiles.create({"name": "x", "race": "man", "class": "warrior"}).is_empty(),
+		"the store refuses a name MUME could not have")
+	var old: Dictionary = {"name": "Profc", "character": "Brogson", "race": "man"}
+	check(ProfileStore.one_name(old) and old["name"] == "Brogson" and not old.has("character"),
+		"a profile kept with another character's name takes that name")
+	var same: Dictionary = {"name": "Profd", "character": "", "race": "man"}
+	check(ProfileStore.one_name(same) and same["name"] == "Profd" and not same.has("character"),
+		"and one kept with none keeps its own")
 	# A profile made before bodies had a sex, with no sex or character in it, is played as it was.
 	app.profiles_controller.apply_profile({"slug": "olda", "name": "Olda", "race": "man", "class": "healer",
 		"model": "res://assets/creatures/quaternius/people/Medieval_Woman.gltf", "prefs": {"first_person": false}})
@@ -875,15 +877,7 @@ func shows_cross(figure: Node) -> bool:
 func unobserved() -> bool:
 	var observed: Variant = app.profile.get("observed", {})
 	var seen: String = str((observed as Dictionary).get("name", "")) if observed is Dictionary else ""
-	return seen.is_empty() and str(app.profile.get("character", "")).is_empty()
-
-## How many times the Info tab has said the game and the profile disagree.
-func count_doubts() -> int:
-	var found: int = 0
-	for line: String in app.console.lines_of("info"):
-		if "Not acted on yet" in line:
-			found += 1
-	return found
+	return seen.is_empty()
 
 ## The figure is a Meshy body on the library's animations, not a Kenney character, and has
 ## a clip for every pose.

@@ -143,7 +143,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	paths.assign(road_data.keys())
 	var exits: Dictionary = catalogue.exits_of(id)
 	for direction: String in ["up", "down"]:
-		if KnownExits.shown(catalogue, id, direction): vertical_exits.append(direction)
+		if KnownExits.drawn(catalogue, id, direction): vertical_exits.append(direction)
 	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
 	for direction: String in vertical_exits.duplicate():
 		if not anchors.has("exit:" + direction):
@@ -250,14 +250,15 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	if phases != null: phases.lap(RoomPhases.TAIL)
 	for direction: String in vertical_exits:
 		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
-			var entry: Dictionary = KnownExits.named(catalogue, id, direction, exits.get(direction, {}))
-			build_vertical_exit(direction, RoomExits.hidden_down(self, entry, direction))
-			RoomExits.build_vertical_door(self, entry, direction)
+			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
+			build_vertical_exit(direction, RoomExits.hidden_down(self, catalogue, entry, direction))
+			RoomExits.build_vertical_door(self, catalogue, entry, direction)
 		else:
 			var arrow: Label3D = way_arrow(direction)
 			arrow.position = WayShape.point(anchors["exit:" + direction]) + Vector3.UP * 0.35
 			RoomGroundFrame.ground_node(self).add_child(arrow)
-		RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
+		if KnownExits.shown(catalogue, id, direction):
+			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
 	build_way_fills()
 	PathClimbs.build(self, catalogue)
 	if phases != null: phases.lap(RoomPhases.WAYS)

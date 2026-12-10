@@ -427,7 +427,7 @@ func draw_sides(window: MapWindow, entries: Array[Dictionary], mesh: ArrayMesh) 
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_COLOR] = colours
 	arrays[Mesh.ARRAY_INDEX] = indices
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 
 ## Three smooth values in -1..1 for a point on the ground, the same wherever it is asked from.
 static func wobble_at(point: Vector3) -> Vector3:
