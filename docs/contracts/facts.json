@@ -250,7 +250,7 @@
    "owner": "bake/rooms/sky_rule.gd:sky",
    "record": "data/overlays/found.json#skies",
    "readers": [
-    "bake/coarse_bodies.py",
+    "bake/coarse_plan/coarse_bodies.py",
     "bake/inputs/readings_sides.py",
     "bake/side_bodies.py",
     "bake/inputs/sky.py",
@@ -959,7 +959,7 @@
    "id": "room.stacked",
    "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (a wall's height of the lower room at its drawn scale: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it); two sides on one line are one side (twins) only for rooms not apart (coarse_bodies.apart())",
    "stage": "3 bake Python",
-   "owner": "bake/coarse_bodies.py:stacked",
+   "owner": "bake/coarse_plan/coarse_bodies.py:stacked",
    "record": "",
    "readers": [
     "bake/side_stretches.py",
@@ -996,7 +996,7 @@
     {
      "pattern": "min\\(p\\[2\\], s\\[2\\]\\) - max\\(p\\[0\\], s\\[0\\]\\)|min\\(a\\[2\\], b\\[2\\]\\) - max\\(a\\[0\\], b\\[0\\]\\)",
      "paths": [
-      "bake/coarse_bodies.py",
+      "bake/coarse_plan/coarse_bodies.py",
       "bake/side_stretches.py",
       "bake/side_small.py"
      ],
@@ -1183,7 +1183,7 @@
       "bake/*.py"
      ],
      "allow": [
-      "bake/coarse_bodies.py"
+      "bake/coarse_plan/coarse_bodies.py"
      ],
      "known": [],
      "removed_by": "w7a (FIX.793): the kit table is kept by the one edge loader (coarse_bodies.read_edges()), never by a stage after the plan"
@@ -1650,7 +1650,7 @@
    "owner": "bake/edges/frames.py:world_moved",
    "record": "data/world/edges.json.gz#world ({room: [west, south, width, height, storey, scale]})",
    "readers": [
-    "bake/coarse_bodies.py",
+    "bake/coarse_plan/coarse_bodies.py",
     "bake/side_compose.py",
     "bake/side_frames.py",
     "bake/side_portals.py",
@@ -2477,7 +2477,7 @@
       "src/runtime/rooms/wall_pieces.gd"
      ],
      "known": [
-      "bake/coarse_bodies.py",
+      "bake/coarse_plan/coarse_bodies.py",
       "bake/side_kits.py",
       "src/runtime/rooms/map_roof.gd",
       "src/runtime/rooms/portal_icon.gd",
@@ -3111,7 +3111,7 @@
      "known": [
       "bake/cave_shell/rooms.py",
       "bake/city_ring.py",
-      "bake/coarse_bodies.py",
+      "bake/coarse_plan/coarse_bodies.py",
       "bake/cover_stage.py",
       "bake/instance_rules.py",
       "bake/inputs/readings_sides.py",
