@@ -26,6 +26,7 @@ MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR
 """
 import argparse
 import glob
+import gzip
 import json
 import os
 import re
@@ -247,6 +248,11 @@ def side_rules(map_path, folder, overlays=None):
     return failures, len(side_frames.failures(framed)), text
 
 
+def edge_schema(world):
+    with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+        return json.load(handle).get("schema")
+
+
 def sides_probe(map_path, world, scratch):
     """Prints the probe's lines; 0 when the side rules hold, 1 when one fails (or the stage stops), NOT_RUN when it could not run (a line
     `sides: NOT RUN: why`)."""
@@ -257,6 +263,12 @@ def sides_probe(map_path, world, scratch):
     needed = sorted(set(left) - manifest.CHECK_ONLY)      # the check-only files (rock.bin, corridors.bin) are no input of the side stage
     if needed:
         print("sides: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (", ".join(needed), sides_store()))
+        return NOT_RUN
+    kept_schema = edge_schema(copy)
+    from bake import edges
+    if kept_schema != edges.SCHEMA:
+        print("sides: NOT RUN: the kept release's edge table is schema %r, this code's edge stage writes %d: the side rules wait for the bake" % (
+            kept_schema, edges.SCHEMA))
         return NOT_RUN
     if left:
         print("sides: note: %d check-only outputs not in the world nor the keep (the side stage reads none): %s" % (len(left), ", ".join(left)))

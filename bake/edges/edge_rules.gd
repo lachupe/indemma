@@ -197,7 +197,7 @@ static func kind_of(barrier: String, water: bool, door: String, portal: bool = f
 	if doorway and not barrier.is_empty():
 		return "arch"
 	if water:
-		return "ford"
+		return "open"
 	return str(OF_ACCENT.get(barrier, ""))
 
 static func portal_way(catalogue: MapCatalogue, id: String, side: int) -> bool:
