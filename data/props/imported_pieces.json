@@ -6067,7 +6067,7 @@
 			"gem": {
 				"size": [
 					3.4,
-					1.2
+					3.39
 				],
 				"floor": 0.0,
 				"sink": 0.0,
@@ -6108,6 +6108,17 @@
 					"city_gate_mannish"
 				],
 				"tallest": 4.2
+			},
+			"gem": {
+				"size": [
+					5.04,
+					2.35
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 5.04,
+				"doors": [],
+				"measured": "2026-12-10: 5.04 x 2.35 x 4.20 m on the installed model"
 			}
 		},
 		"urgent_town_house_bree_row": {
@@ -6457,7 +6468,18 @@
 			"centre": true,
 			"kit": "amonsul-batch",
 			"item": 5,
-			"what": "one broken Numenorean arch fragment, 3 m wide, 3.2 m tall"
+			"what": "one broken Numenorean arch fragment, 3 m wide, 3.2 m tall",
+			"gem": {
+				"size": [
+					2.36,
+					0.71
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 2.36,
+				"doors": [],
+				"measured": "2026-12-10: 2.36 x 0.71 x 3.20 m on the installed model"
+			}
 		},
 		"amonsul_fallen_blocks": {
 			"path": "res://assets/props/meshy-amonsul/Fallen_Blocks.glb",
@@ -12189,7 +12211,7 @@
 			"gem": {
 				"size": [
 					3.16,
-					1.8
+					2.46
 				],
 				"floor": 0.0,
 				"sink": 0.0,
@@ -12210,7 +12232,7 @@
 			"gem": {
 				"size": [
 					0.25,
-					0.7
+					0.25
 				],
 				"floor": 0.0,
 				"sink": 0.0,
@@ -12231,7 +12253,7 @@
 			"gem": {
 				"size": [
 					2.18,
-					3.2
+					0.39
 				],
 				"floor": 0.0,
 				"sink": 0.0,
@@ -12252,7 +12274,7 @@
 			"gem": {
 				"size": [
 					1.7,
-					1.3
+					1.34
 				],
 				"floor": 0.0,
 				"sink": 0.0,
@@ -12273,7 +12295,7 @@
 			"gem": {
 				"size": [
 					1.51,
-					4.5
+					1.43
 				],
 				"floor": 0.0,
 				"sink": 0.0,
@@ -12294,7 +12316,7 @@
 			"gem": {
 				"size": [
 					1.75,
-					0.9
+					1.04
 				],
 				"floor": 0.0,
 				"sink": 0.0,
@@ -12315,7 +12337,7 @@
 			"gem": {
 				"size": [
 					4.08,
-					0.15
+					2.11
 				],
 				"floor": 0.0,
 				"sink": 0.0,
@@ -12336,7 +12358,7 @@
 			"gem": {
 				"size": [
 					1.73,
-					4.0
+					1.65
 				],
 				"floor": 0.0,
 				"sink": 0.0,

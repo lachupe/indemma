@@ -765,10 +765,56 @@
 			"piece": "cave_rubble",
 			"rooms": {"mume:11107817": "on"},
 			"cells": [1, 1],
-			"at": [0.0, -5.5],
+			"at": [0.0, -6.2],
 			"turn": 0,
 			"scale": 1.3,
 			"reason": "Dark Hallway 5622: \"the hallway is choked by debris ... Some of the chunks of stone look like pieces of ornamented panels; a few are curved as if they had once been parts of an arched structure\": its south end. (the user, 2026-12-10: looksmaxing the east priest's temple, \"add all you can\"; reading indemma-knowledge readings/east-priest-temple-2026-12-10; a stand-in piece until the temple kit's own is made). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hallway-arch-5622",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:urgent-stone-arch-mannish",
+			"piece": "urgent_stone_arch_mannish",
+			"rooms": {
+				"mume:11107817": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				0.0,
+				-6.8
+			],
+			"turn": 0,
+			"scale": 1.0,
+			"reason": "Dark Hallway 5622, its south end: \"a wall and a part of the ceiling had once collapsed here ... a few are curved as if they had once been parts of an arched structure\": the old archway south, choked by the debris heap in it (MAPEDIT.1182, the user, 2026-11-25: \"i think the archway in this room is supposed to stand south and be collapsed by the debris. there us[ed] to be a way, but it is broken\"; 2026-12-10: \"Please, finish all open points\"). Undo: drop this row",
+			"author": "the user",
+			"made": "2026-12-10"
+		},
+		{
+			"id": "gem.temple-hallway-arch-fragment-5622",
+			"socket": "floor",
+			"gem": "object_model",
+			"model": "prop:amonsul-arch-fragment",
+			"piece": "amonsul_arch_fragment",
+			"rooms": {
+				"mume:11107817": "on"
+			},
+			"cells": [
+				1,
+				1
+			],
+			"at": [
+				2.0,
+				-4.5
+			],
+			"turn": 70,
+			"scale": 0.8,
+			"reason": "Dark Hallway 5622: \"a few are curved as if they had once been parts of an arched structure\": a fallen piece of the broken arch in the debris (MAPEDIT.1182; ADR 0318, the user, 2026-12-10: \"Any prop should be usable anywhere\"). Undo: drop this row",
 			"author": "the user",
 			"made": "2026-12-10"
 		},
