@@ -78,6 +78,7 @@ GATE_EDGE = 0.1
 SLOT = 4.0
 MODULE_OVERLAP = 1.08
 from bake.shared.grid import ROOF_EAVE as EAVE  # noqa: E402
+from bake.shared import code_ran
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9}
 MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),
           "ruin": ("props/meshy-urgent/Ruin_Wall_Run_Mannish", 4.0, 2.03, 0.49)}
@@ -667,19 +668,19 @@ def shared_ways(world, row, edges):
     return out
 
 
-_RECTS = {}
+@code_ran.memo(1, key=lambda rooms: (id(rooms), len(rooms)))
+def _west_index(rooms):
+    index = {}
+    for rid, r in rooms.items():
+        index.setdefault(int(math.floor(rect_of(r)[0])), []).append(rid)
+    return index
 
 
 def rooms_near_rect(rooms, rect):
     """The rooms whose rectangle's west lies within one unit of `rect`'s: the only ones shared_ways() can find on the same rectangle."""
-    held = _RECTS.get(id(rooms))
-    if held is None or held[0] is not rooms or held[1] != len(rooms):
-        index = {}
-        for rid, r in rooms.items():
-            index.setdefault(int(math.floor(rect_of(r)[0])), []).append(rid)
-        held = _RECTS[id(rooms)] = (rooms, len(rooms), index)
+    index = _west_index(rooms)
     f = int(math.floor(rect[0]))
-    return [rid for k in (f - 1, f, f + 1) for rid in held[2].get(k, ())]
+    return [rid for k in (f - 1, f, f + 1) for rid in index.get(k, ())]
 
 
 def clear(pieces, ways, ground):

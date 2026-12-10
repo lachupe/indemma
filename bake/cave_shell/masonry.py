@@ -12,12 +12,12 @@ The form (`finish`) is the owner's too (MasonryRule.drawer()): rock nobody cut i
 (the user, 2026-12-02: "very straight lines, rough but flat floor and rough ceiling"; 2026-12-03: "Straight, off the grid"): finished
 where the dwarves cut it, rough where others did (the user, 2026-11-25: "orc wall kit - that's also caves, isn't it?").
 """
-import functools
 import os
 
 from bake.shared import keys
 from bake.inputs.spaces import found_part
 from bake.shared.common import PROJECT
+from bake.shared import code_ran
 
 ROOT = PROJECT
 FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
@@ -89,7 +89,7 @@ class Masonries:
         return self.key(i) in self.chambers
 
 
-@functools.lru_cache(maxsize=4)
+@code_ran.memo(4)
 def for_path(map_path, found_path=FOUND):
     """Masonries.for_map() of the map at `map_path`, read once a run (the shell asks it for every frame)."""
     from bake.inputs import room_reading as rr

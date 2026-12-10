@@ -19,6 +19,7 @@ import collections
 import json
 import os
 import re
+from bake.shared import code_ran
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORDS = os.path.join(PROJECT, "data", "vocab", "desolation_words.json")
@@ -227,20 +228,15 @@ def input_files(map_path=None):
     return [map_path or store_paths.map_path(), cover_stage.READINGS, road_surfaces.MATERIALS, WORDS]
 
 
-_MEMO = {}
-
-
+@code_ran.memo(key=lambda map_path=None, say=None: os.path.realpath(input_files(map_path)[0]))
 def record(map_path=None, say=None):
     from bake.surface import road_surfaces
     from bake.surface import cover_stage
     from bake.inputs import room_reading as rr
     files = input_files(map_path)
-    key = os.path.realpath(files[0])
-    if key not in _MEMO:
-        mm = rr.load(files[0])
-        keys, _ = rr.by_key(mm)
-        _MEMO[key] = run(mm, keys, cover_stage.load_readings(cover_stage.READINGS), road_surfaces.load_materials(), say=say)
-    return _MEMO[key]
+    mm = rr.load(files[0])
+    keys, _ = rr.by_key(mm)
+    return run(mm, keys, cover_stage.load_readings(cover_stage.READINGS), road_surfaces.load_materials(), say=say)
 
 
 def ruined(states, rid):

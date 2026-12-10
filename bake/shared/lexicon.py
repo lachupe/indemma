@@ -15,17 +15,17 @@ landform words; tests/test_one_land_owner.py forbids new ones.
     lexicon.crest_word("knife")        # one regex of a `crest_words` group (names, knife, narrow, broad, sheer, both, top, over, drop)
     lexicon.HILL_FORMS, lexicon.PATH
 """
-import functools
 import json
 import os
 import re
 
 from bake.shared import words as word_lists
+from bake.shared import code_ran
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "vocab", "landform_words.json")
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def table(path=PATH):
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
@@ -44,7 +44,7 @@ def _compile(ws):
     return re.compile(r"\b(" + "|".join(sorted(map(re.escape, set(ws)), key=lambda w: (-len(w), w))) + r")\b", re.I)
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def pattern(*names):
     """A whole-word, case-blind regex of the words of the forms `names` (every form when none is given)."""
     names = names or tuple(table()["forms"])
@@ -77,31 +77,31 @@ def canyon_name():
     return pattern(*CANYON_FORMS)
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def canyon_word(group):
     """A whole-word, case-blind regex of one `canyon_words` group of the lexicon (a canyon member's depth, width, overhang)."""
     return _compile(table()["canyon_words"][group])
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def crest_word(group):
     """A whole-word, case-blind regex of one `crest_words` group of the lexicon (a crest's names, cross-section, a pass's top; Ridges A)."""
     return _compile(table()["crest_words"][group])
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def mouth_word(group):
     """A whole-word, case-blind regex of one `mouth_words` group of the lexicon ("grand": the words that keep a cave mouth's way in grand,
     bake/planes/mouth_sunk.py grand())."""
     return _compile(table()["mouth_words"][group])
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def separator():
     return _compile(table()["separators"])
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def _form_patterns():
     return tuple((form, _compile(ws)) for form, ws in sorted(table()["forms"].items()))
 
@@ -118,7 +118,7 @@ def name_facts(name):
     return {"forms": sorted(found), "words": found} if found else None
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def _families():
     return {w: family for family, ws in table()["families"].items() for w in ws}
 

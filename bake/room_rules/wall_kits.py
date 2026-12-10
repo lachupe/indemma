@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import functools
 import json
 import math
 import os
@@ -10,6 +9,7 @@ import re
 from bake.shared.common import PROJECT
 from bake.room_rules.model_pool import godot_hash
 from bake.room_rules.room_facts import reads
+from bake.shared import code_ran
 
 TABLE = "data/props/wall_kits.json"
 ROOT = "res://assets/%s.glb"
@@ -18,7 +18,7 @@ PLAIN = "wall"
 LEADING_NUMBER = re.compile(r"\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def table(project=PROJECT):
     with open(os.path.join(project, TABLE), encoding="utf-8") as handle:
         return json.load(handle)

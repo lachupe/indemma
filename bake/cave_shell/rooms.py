@@ -6,7 +6,6 @@ are. A room whose walls were really built keeps its kit (the user, strong origin
 from __future__ import annotations
 
 import collections
-import functools
 import gzip
 import json
 import math
@@ -21,6 +20,7 @@ from bake.shared.paths import ROOT
 from bake.side_pieces.ruined_kits import RUINED_KITS
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared import code_ran
 
 
 @dataclass(frozen=True)
@@ -101,27 +101,29 @@ def wall_art(path="data/props/murals.json"):
     return out
 
 
-_RECORDS = {}
-_ROOM_ROWS = {}
+@code_ran.memo()
+def _records_at(path):
+    from bake.ways import way_records as records
+    return records.read(path) if os.path.exists(path) else None
+
+
+@code_ran.memo()
+def _rows_at(path):
+    from bake.ways import way_records as records
+    doc = way_records(path)
+    return records.room_rows(doc) if doc is not None else None
 
 
 def way_records(edges_path):
     """The way records (bake/ways/way_records.py) beside the edge table `edges_path` (the bake's folder), read once a run; None where there are none."""
     from bake.ways import way_records as records
     path = os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
-    if path not in _RECORDS:
-        _RECORDS[path] = records.read(path) if os.path.exists(path) else None
-    return _RECORDS[path]
+    return _records_at(path)
 
 
 def side_index(edges_path):
     """The side rows of way_records(edges_path) by room (bake/ways/way_records.py room_rows()), made once a run; None where there are no records."""
-    from bake.ways import way_records as records
-    doc = way_records(edges_path)
-    path = os.path.abspath(edges_path)
-    if doc is not None and path not in _ROOM_ROWS:
-        _ROOM_ROWS[path] = records.room_rows(doc)
-    return _ROOM_ROWS.get(path)
+    return _rows_at(os.path.abspath(edges_path))
 
 
 def spot_ways(place, doc, hidden, index=None):
@@ -503,7 +505,7 @@ def runs_through(a, b, others):
     return False
 
 
-@functools.lru_cache(maxsize=2)
+@code_ran.memo(2)
 def sources(edges_path, map_path):
     """The edge table and the map, read once for a run over many caves."""
     with gzip.open(edges_path, "rt") as handle:
@@ -544,16 +546,15 @@ def side_leaf(table, edge, room, side) -> str:
     return str(door.get("leaf_said") or door.get("leaf") or "")
 
 
-_INDEXED = [None, 0, None]   # [the edge table last indexed (held, so its id is not reused), its edge count then, edges_by_room() of it]
+@code_ran.memo(1, key=lambda table: (id(table["edges"]), len(table["edges"])))
+def _indexed(table):
+    return edges_by_room(table)
 
 
 def _edges_of(table, rows):
     """The edges that touch a room of `rows`, in the table's order: the same list as filtering every edge, from edges_by_room()'s index
     made once a table (602 frames over 100,000 edges filtered 90 million lookups: the shell's rooms step took 25 s of its 28)."""
-    edges = table["edges"]
-    if _INDEXED[0] is not edges or _INDEXED[1] != len(edges):
-        _INDEXED[:] = [edges, len(edges), edges_by_room(table)]
-    return edges_of_rows(table, _INDEXED[2], rows)
+    return edges_of_rows(table, _indexed(table), rows)
 
 
 def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None) -> dict:

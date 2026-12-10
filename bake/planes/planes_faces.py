@@ -26,7 +26,6 @@ The method (section 5.1 with the user's decisions of 2026-10-19):
 from __future__ import annotations
 
 import collections
-import functools
 import hashlib
 import json
 import math
@@ -631,6 +630,7 @@ def read_words(rid, name, desc, nb_names=None):
 
 
 from bake.shared.steps import step_of  # noqa: E402,F401
+from bake.shared import code_ran
 
 
 def shared_side(ra, rb):
@@ -1308,7 +1308,7 @@ def box_radii(hx, hy, inset=0.02):
     return list(_box_radii_kept(hx, hy, inset))
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def _box_radii_kept(hx, hy, inset):
     return tuple(box_radii_made(hx, hy, inset))
 

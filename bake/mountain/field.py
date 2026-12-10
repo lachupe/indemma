@@ -44,6 +44,7 @@ from bake.shared.noise import smoothstep
 from bake.shared.noise import value_noise as value_noise_py
 from bake.shared.common import env
 from bake.shared import native
+from bake.shared import code_ran
 
 
 
@@ -255,25 +256,19 @@ def spires(x, z, crag=None):
 # The field's noises on the mid grid are functions of the points' places alone: the same in each story pass of a bake and in each bake of one
 # box. noises() makes them once for a window and keeps the last window's (read only) for the next pass in the process (FEAT.107: they were
 # about half of build()'s time, made again in each of a release's four builds, crags() four times a build).
-_NOISES = {}
-
-
+@code_ran.memo(1, key=lambda box, rows, cols, j0, i0: (tuple(sorted(box.items())), rows, cols, j0, i0))
 def noises(box, rows, cols, j0, i0):
     """{"wander", "ridged", "crags", "spires", "depth"}: build()'s noises over the mid grid's window of rows x cols from (j0, i0)."""
-    key = (tuple(sorted(box.items())), rows, cols, j0, i0)
-    if key not in _NOISES:
-        xm, zm = _units(box, rows, cols, MID, j0, i0)
-        wx, wz = warp(xm, zm)
-        crag = crags(xm, zm)
-        fields = {"wander": WALK_WANDER[0] * (value_noise(xm / 36.0 + 4.4, zm / 36.0 + 1.7) - 0.5) * 2.0
-                  + WALK_WANDER[1] * (value_noise(xm / 13.0 + 8.8, zm / 13.0 + 2.2) - 0.5) * 2.0,
-                  "ridged": ridged(xm + wx, zm + wz), "crags": crag, "spires": spires(xm, zm, crag),
-                  "depth": FALL_DEPTH[0] + (FALL_DEPTH[1] - FALL_DEPTH[0]) * value_noise(xm / 30.0 + 6.6, zm / 30.0 + 2.8)}
-        for value in fields.values():
-            value.flags.writeable = False
-        _NOISES.clear()
-        _NOISES[key] = fields
-    return _NOISES[key]
+    xm, zm = _units(box, rows, cols, MID, j0, i0)
+    wx, wz = warp(xm, zm)
+    crag = crags(xm, zm)
+    fields = {"wander": WALK_WANDER[0] * (value_noise(xm / 36.0 + 4.4, zm / 36.0 + 1.7) - 0.5) * 2.0
+              + WALK_WANDER[1] * (value_noise(xm / 13.0 + 8.8, zm / 13.0 + 2.2) - 0.5) * 2.0,
+              "ridged": ridged(xm + wx, zm + wz), "crags": crag, "spires": spires(xm, zm, crag),
+              "depth": FALL_DEPTH[0] + (FALL_DEPTH[1] - FALL_DEPTH[0]) * value_noise(xm / 30.0 + 6.6, zm / 30.0 + 2.8)}
+    for value in fields.values():
+        value.flags.writeable = False
+    return fields
 
 
 def band_numbers(land, band, spacing):

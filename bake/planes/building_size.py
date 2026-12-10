@@ -14,7 +14,6 @@ row (storeys_over_door(): how tall the model stands over its door). The folk's n
 Owner of facts.json building.size; building_fronts.fit_models() and entrance_fronts.fit_fronts() / extra_fronts() call it."""
 from __future__ import annotations
 
-import functools
 import json
 import os
 import struct
@@ -24,6 +23,7 @@ import numpy as np
 from bake.inputs import folk
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.paths import ROOT
+from bake.shared import code_ran
 
 NEAR_SHARE = 0.8
 TALLEST = NEAR_SHARE * CELL
@@ -61,13 +61,13 @@ def plot_of(front, plates):
     return along, CELL
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def _records(path=PIECES):
     with open(path, encoding="utf-8") as handle:
         return json.load(handle).get("pieces") or {}
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def _by_path(path=PIECES):
     return {str(r.get("path")): name for name, r in _records(path).items() if r.get("path")}
 
@@ -101,7 +101,6 @@ def near_of(facts, folk_word, plot, measured=None):
 MODEL_BUILT = "built"
 WALL_OUT = 0.9
 HOUSE_TALLEST = folk.size_of("")["one_storey"]
-BOUNDS = {}
 READ = None
 
 
@@ -109,8 +108,11 @@ def model_size(path):
     """(x, y, z) size of the model file `path` (res://...glb) through its nodes' transforms, as MapRoof.file_parts() reads it; None where unreadable."""
     if READ is not None:
         READ.add(("size", path))
-    if path in BOUNDS:
-        return BOUNDS[path]
+    return _model_size(path)
+
+
+@code_ran.memo()
+def _model_size(path):
     out = None
     try:
         with open(os.path.join(ROOT, str(path).replace("res://", "")), "rb") as handle:
@@ -132,7 +134,6 @@ def model_size(path):
             out = tuple(float(v) for v in hi - lo)
     except (OSError, ValueError, KeyError, IndexError):
         out = None
-    BOUNDS[path] = out
     return out
 
 

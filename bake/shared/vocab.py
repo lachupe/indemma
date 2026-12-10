@@ -9,18 +9,15 @@ the same files' reader (in the bake package so that a gate's scratch copy of too
 import json
 import os
 import re
+from bake.shared import code_ran
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIR = os.path.join(os.path.dirname(os.path.dirname(HERE)), "data", "vocab")
-_kept = {}
-
-
+@code_ran.memo()
 def table(name):
     """The parsed file data/vocab/NAME.json (kept)."""
-    if name not in _kept:
-        with open(os.path.join(DIR, name + ".json"), encoding="utf-8") as handle:
-            _kept[name] = json.load(handle)
-    return _kept[name]
+    with open(os.path.join(DIR, name + ".json"), encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def terrain(kind):

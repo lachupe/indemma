@@ -2,12 +2,12 @@
 (RuleSettings), compiled once. Godot's RegEx is PCRE2 without UCP: \\w and \\b are ASCII, as re.ASCII makes them."""
 from __future__ import annotations
 
-import functools
 import json
 import os
 import re
 
 from bake.shared.common import PROJECT
+from bake.shared import code_ran
 
 ROOM_WORDS = "data/vocab/room_words.json"
 RULE_SETTINGS = "data/world/rule_settings.json"
@@ -31,7 +31,7 @@ def compile_pattern(pattern):
     return re.compile(pattern, re.ASCII)
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def _room_words(project=PROJECT):
     with open(os.path.join(project, ROOM_WORDS), encoding="utf-8") as handle:
         return {k: compile_pattern(v) for k, v in json.load(handle).items()}
@@ -44,7 +44,7 @@ def rx(key):
     return found
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def compiled(text):
     try:
         return compile_pattern(text)
@@ -60,7 +60,7 @@ def pattern_of(value):
     return ""
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def rule_settings(project=PROJECT):
     with open(os.path.join(project, RULE_SETTINGS), encoding="utf-8") as handle:
         return json.load(handle)
@@ -73,7 +73,7 @@ def setting(path):
     return node
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def settings_rx(member):
     if member in BUILT_IN:
         return compile_pattern(BUILT_IN[member])

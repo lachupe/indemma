@@ -13,50 +13,40 @@ The key (parts(), surface_resume.key_parts(), so a miss names the parts that cha
   the readings' facts, the settle file, ...), and the shifts file a first pass starts from (--story-shifts); the checkout's own data
   files count through the recorded reads kept beside the entry (below);
 - `value knobs`: manifest.knobs() (the environment that can change what a bake makes), and the Python and numpy versions;
-- `code <file>`: each file under tools/ the passes really ran, recorded (Recorder, sys.monitoring PY_START: a file whose function or
-  module body started during a pass), closed by the import rule (imported_owners(): a module a recorded module reads a value of, a
-  constant or anything referenced at import time, counts too), with the C kernels beside bake/shared/native.py and the code graphs of the
+- `code <file>`: each file under tools/ the passes really ran, recorded (bake/shared/code_ran.py: a file whose function started during a pass, the kernels native.library() loaded), closed by the
+  import rule (code_ran.close()), with the code graphs of the
   caches a pass may hit (IN_PASS_CACHES: a hit runs less code than the miss it replays). The list is kept with each entry (its parts'
   names) and a lookup hashes those files as they are now: an edit that makes a pass run a new file is itself an edit of a recorded one.
   Not the key's own machinery (KEY_MACHINERY: manifest.py, needs.py, which shape no shift).
 Beside the key, the entry keeps the data files the passes and the process before them read (bake/shared/reads.py data_fingerprint(): the
 process's own recording from its imports on, and the passes'); lookup() reads it back only while every one reads the same: the one rule for the data a pass reads,
-its forked workers' reads included (bake/shared/reads.py Recording's spool). A pass's forked workers are recorded too (Recorder: their files through the record's spool), and a height window read back from the store
-(bake/land/solve_regions.py) hands the record the files its solve ran (saw()). A record made while a pass ran code the record does not see is
-not kept (unseen()): a window read back from a piece that holds no such list."""
+its forked workers' reads included (bake/shared/reads.py Recording's spool). A pass's forked workers are recorded too (code_ran: their files through the record's spool), and a height window read back from the store
+(bake/land/solve_regions.py) hands the record the files its solve ran (code_ran.saw()). A record made while a pass ran code the record does not see is
+not kept (code_ran.unseen()): a window read back from a piece that holds no such list."""
 from __future__ import annotations
 
-import ast
 import glob
-import hashlib
-import importlib.util
-import inspect
 import json
 import os
 import pickle
-import sys
-import tempfile
-import types
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-PROJECT = os.path.dirname(os.path.dirname(HERE))
-TOOLS = os.path.join(PROJECT, "tools")
-ROOTS = (TOOLS, PROJECT)    # manifest.ROOTS: the bake's commands (tools/) and its package (the project's bake/)
+from bake.shared import code_ran
+
+ROOTS = code_ran.ROOTS
 LABEL = "story shifts"
 KEEP = 4
-# arguments that shape no shift: where outputs, scratch, keeps and snapshots go, the worker count, the passes' own plumbing, and the
-# tiled steps' pieces (a story pass solves no surface and its first solve is cold: bake/shared/tile_keep.py, world_bake.py). The arguments naming an input are
-# hashed by their content (bake_inputs.ARGUMENT_INPUTS) instead of their path.
+
+
 NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_workers", "snapshots",
                "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
                "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
-# the stages a story pass runs (snapshots.ORDER up to fine_field)
+
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
-# entry modules of the caches a pass may hit (a hit replays what their code made): their import graphs join the recorded code
+
 IN_PASS_CACHES = ("bake.land.arda", "bake.land.arda_cache", "bake.shared.native_cache")
-# the keys' machinery: run during a pass (the stamp's and the field's keys) but shapes no shift (PLAN slice C: not in any code key)
+
 KEY_MACHINERY = ("bake/shared/manifest.py", "bake/needs.py")
-# this module is the cache's code
+
 OWN = ("bake/shared/story_cache.py",)
 
 
@@ -70,259 +60,19 @@ def cache_dir(value=None):
     return store_paths.cache("bake-story")
 
 
-def _roots(root):
-    return (root,) if isinstance(root, str) else tuple(root)
-
-
-def _rel(path, root=ROOTS):
-    """A code file's name: its path under the longest of `root` that holds it (as a code key names it)."""
-    full = os.path.abspath(path)
-    held = [os.path.abspath(base) for base in _roots(root) if full.startswith(os.path.abspath(base) + os.sep)]
-    return os.path.relpath(full, max(held, key=len) if held else _roots(root)[0]).replace(os.sep, "/")
-
-
-def _path(name, root=ROOTS):
-    """The file of a code file's name (_rel()): under the first of `root` where it is."""
-    for base in _roots(root):
-        if os.path.exists(os.path.join(base, name)):
-            return os.path.join(base, name)
-    return os.path.join(_roots(root)[0], name)
-
-
-# =============================================================================================================================
-# The record: which files the passes run
-# =============================================================================================================================
-_UNSEEN = []
-_RECORDING = []
-
-
-def unseen(what):
-    """A pass did `what` (said after "a pass"): code shaped its result that no Recorder sees, so a record running now is not kept."""
-    if what not in _UNSEEN:
-        _UNSEEN.append(what)
-
-
-def files_now():
-    """The code files the Recorder running in this process has seen so far (in a forked worker: its parent's at the fork and its own
-    since), sorted; None when none runs."""
-    return sorted(_RECORDING[-1].files) if _RECORDING else None
-
-
-def saw(files):
-    """Code that shaped a result without running here (a window read back from the store, bake/land/solve_regions.py): `files`, the code
-    files its making ran, join the running record."""
-    if _RECORDING:
-        _RECORDING[-1].files.update(files)
-
-
-def _spool(path, line):
-    handle = os.open(path, os.O_WRONLY | os.O_APPEND)
-    try:
-        os.write(handle, (line + "\n").encode())
-    finally:
-        os.close(handle)
-
-
-class Recorder:
-    """The files under `root` whose code (a function, a method, a module body, a lambda, a comprehension) starts while recording:
-    sys.monitoring PY_START, each code object once (DISABLE after its first start, so a pass runs at full speed). A worker forked while
-    recording inherits the monitoring: the files its own code starts are appended to the record's spool (one write each) and joined at
-    the exit, so a pass's forked workers are seen. `unseen` lists what happened meanwhile that it could not see (unseen())."""
-
-    def __init__(self, root=ROOTS):
-        self.root = tuple(os.path.realpath(base) + os.sep for base in _roots(root))
-        self.files = set()
-        self.unseen = []
-        self.tool = None
-        self.spool = None
-
-    def __enter__(self):
-        from bake.shared import paths as store_paths
-        monitoring = sys.monitoring
-        for tool in range(5, 0, -1):
-            if monitoring.get_tool(tool) is None:
-                self.tool = tool
-                break
-        if self.tool is None:
-            raise RuntimeError("story cache: no free sys.monitoring tool id")
-        handle, self.spool = tempfile.mkstemp(prefix="story-record-", suffix=".txt", dir=store_paths.scratch())
-        os.close(handle)
-        monitoring.use_tool_id(self.tool, "mume story cache")
-        root, files, disable, owner, spool = self.root, self.files, monitoring.DISABLE, os.getpid(), self.spool
-
-        def started(code, offset):
-            path = code.co_filename
-            if not path.startswith(root):
-                if os.path.isabs(path):
-                    return disable
-                path = os.path.realpath(path)
-                if not path.startswith(root):
-                    return disable
-            if path not in files:
-                files.add(path)
-                if os.getpid() != owner:
-                    _spool(spool, path)
-            return disable
-
-        monitoring.register_callback(self.tool, monitoring.events.PY_START, started)
-        monitoring.restart_events()
-        monitoring.set_events(self.tool, monitoring.events.PY_START)
-        _UNSEEN.clear()
-        _RECORDING.append(self)
-        return self
-
-    def __exit__(self, *exc):
-        monitoring = sys.monitoring
-        monitoring.set_events(self.tool, 0)
-        monitoring.register_callback(self.tool, monitoring.events.PY_START, None)
-        monitoring.free_tool_id(self.tool)
-        if self in _RECORDING:
-            _RECORDING.remove(self)
-        with open(self.spool) as handle:
-            self.files.update(line for line in handle.read().splitlines() if line)
-        os.remove(self.spool)
-        self.unseen = list(_UNSEEN)
-        return False
-
-
-def _modules_by_file():
-    out = {}
-    for module in list(sys.modules.values()):
-        path = getattr(module, "__file__", None)
-        if isinstance(module, types.ModuleType) and path:
-            out.setdefault(os.path.realpath(path), module)
-    return out
-
-
-def _bindings(tree, package):
-    """{local name: ("from", module, name) | ("module", module)} of every import in `tree` (a late one inside a function too)."""
-    out = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.asname:
-                    out[alias.asname] = ("module", alias.name)
-                else:
-                    head = alias.name.split(".")[0]
-                    out[head] = ("module", head)
-        elif isinstance(node, ast.ImportFrom):
-            base = node.module or ""
-            if node.level:
-                try:
-                    base = importlib.util.resolve_name("." * node.level + base, package or "")
-                except (ImportError, ValueError):
-                    continue
-            for alias in node.names:
-                if alias.name != "*":
-                    out[alias.asname or alias.name] = ("from", base, alias.name)
-    return out
-
-
-def _references(tree):
-    """[(root name, attribute chain, at import time)] of every name loaded in `tree`: at import time when it is outside a function's
-    body (a module's or a class's body, a decorator, a default value)."""
-    out = []
-
-    def chain(node):
-        attrs = []
-        while isinstance(node, ast.Attribute):
-            attrs.append(node.attr)
-            node = node.value
-        return (node.id, list(reversed(attrs))) if isinstance(node, ast.Name) else (None, None)
-
-    def visit(node, at_import):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
-            for d in getattr(node, "decorator_list", []):
-                visit(d, at_import)
-            visit(node.args, at_import)
-            if getattr(node, "returns", None) is not None:
-                visit(node.returns, at_import)
-            body = node.body if isinstance(node.body, list) else [node.body]
-            for child in body:
-                visit(child, False)
-            return
-        if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
-            name, attrs = chain(node)
-            if name is not None:
-                out.append((name, attrs, at_import))
-                return
-        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
-            out.append((node.id, [], at_import))
-            return
-        for child in ast.iter_child_nodes(node):
-            visit(child, at_import)
-
-    visit(tree, True)
-    return out
-
-
-def _is_code(value):
-    return inspect.isroutine(value) or inspect.isclass(value)
-
-
-def imported_owners(path, module, modules=None):
-    """The modules (their files) whose values `path` (the file of `module`, loaded) reads besides calling their code: the import rule. A
-    name `path` imports from module X, or an attribute of an imported module X, counts X when it is a value (a constant, a table, an
-    object; not a function, a class or a module) wherever `path` reads it, and when it is a function or a class read at import time
-    (it ran before the record started: its module, by its __module__). The rest is code, recorded when it runs."""
-    modules = _modules_by_file() if modules is None else modules
-    with open(path, "rb") as handle:
-        tree = ast.parse(handle.read(), path)
-    bindings = _bindings(tree, getattr(module, "__package__", None))
-    owners = set()
-    for name, attrs, at_import in _references(tree):
-        bound = bindings.get(name)
-        if bound is None:
-            continue
-        if bound[0] == "module":
-            owner, value = sys.modules.get(bound[1]), sys.modules.get(bound[1])
-        else:
-            owner = sys.modules.get(bound[1])
-            value = sys.modules.get(bound[1] + "." + bound[2]) or getattr(owner, bound[2], None)
-        for attr in attrs:
-            if not isinstance(value, types.ModuleType):
-                break
-            owner, value = value, getattr(value, attr, None)
-        if isinstance(value, types.ModuleType) or value is None and owner is None:
-            continue
-        if _is_code(value):
-            if not at_import:
-                continue
-            owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
-        target = getattr(owner, "__file__", None)
-        if target:
-            owners.add(os.path.realpath(target))
-    return owners
-
-
 def code_of(recorded, root=ROOTS):
-    """The key's code files (paths under `root`, sorted): `recorded` closed by the import rule, the C kernels beside bake/shared/native.py,
-    the import graphs of IN_PASS_CACHES and this module, without KEY_MACHINERY."""
+    """The key's code files (paths under `root`, sorted): `recorded` closed by the import rule, the import graphs of IN_PASS_CACHES and
+    this module, without KEY_MACHINERY."""
     from bake.shared import manifest
-    root = tuple(os.path.realpath(base) for base in _roots(root))
+    root = tuple(os.path.realpath(base) for base in code_ran.roots(root))
     under = tuple(base + os.sep for base in root)
-    modules = _modules_by_file()
-    files = {os.path.realpath(p) for p in recorded}
-    queue = sorted(files)
-    while queue:
-        path = queue.pop()
-        module = modules.get(path)
-        if module is None or not path.endswith(".py"):
-            continue
-        for owner in imported_owners(path, module, modules):
-            if owner.startswith(under) and owner not in files:
-                files.add(owner)
-                queue.append(owner)
+    files = code_ran.close(recorded, root)
     files.update(os.path.realpath(p) for p in manifest.code_files(*IN_PASS_CACHES, root=root))
-    files.update(_path(p, root) for p in OWN)
-    files.update(manifest.kernels(sorted(files)))      # the C and C++ kernels native.py compiles, the code keys' one rule
-    machinery = {_path(p, root) for p in KEY_MACHINERY}
+    files.update(code_ran.path_of(p, root) for p in OWN)
+    machinery = {code_ran.path_of(p, root) for p in KEY_MACHINERY}
     return sorted(p for p in files if p.startswith(under) and p not in machinery)
 
 
-# =============================================================================================================================
-# The key
-# =============================================================================================================================
 def arguments_of(args):
     """The arguments of the key's `value arguments` part: the bake's but NOT_SHAPING and those naming an input (hashed by content)."""
     from bake import bake_inputs
@@ -353,14 +103,8 @@ def base_parts(args, arguments, environ=None, project=None):
 
 
 def code_parts(files, root=ROOTS):
-    """{"code <file>": sha256} of `files` (paths under `root`) as a code key reads them (manifest.source_bytes(): a module's syntax tree
-    without docstrings, another file's bytes); a missing file counts as such."""
-    from bake.shared import manifest
-    out = {}
-    for path in files:
-        name = "code " + _rel(path, root)
-        out[name] = hashlib.sha256(manifest.source_bytes(path, root)).hexdigest() if os.path.isfile(path) else "missing"
-    return out
+    """{"code <file>": sum} of `files` (paths under `root`) as code_ran.sums() reads them; a missing file counts as such."""
+    return {"code " + name: held for name, held in code_ran.sums(files, root).items()}
 
 
 def _entries(folder):
@@ -394,7 +138,7 @@ def lookup(folder, base, root=ROOTS):
     from bake.shared import surface_resume
     newest = None
     for key, kept in _entries(folder):
-        files = [_path(name[len("code "):], root) for name in kept if name.startswith("code ")]
+        files = [code_ran.path_of(name[len("code "):], root) for name in kept if name.startswith("code ")]
         parts = dict(base, **code_parts(files, root))
         newest = newest or parts
         if surface_resume.key_of_parts(parts) == key and _reads_hold(folder, key):
@@ -414,9 +158,6 @@ def store(folder, base, recorded, shifts, root=ROOTS, made_reads=None):
     return key, len(files)
 
 
-# =============================================================================================================================
-# The passes
-# =============================================================================================================================
 def run_passes(args, kept, made, main, arguments, log):
     """The N-1 story passes of world_bake.py --story-passes N (each `main` (world_bake.main()) in this process, `kept` its argv), or
     their shifts read back from the cache when the key matches (a hit skips them; --story-check runs them and compares the bytes).
@@ -439,7 +180,7 @@ def run_passes(args, kept, made, main, arguments, log):
         log("  story cache: no shifts kept under this key; %s" % surface_resume.changed(folder, found))
     from bake.shared import reads
     shifts_file = args.story_shifts
-    with Recorder() as record, reads.recording() as passes_read:
+    with code_ran.step("story") as record, reads.recording() as passes_read:
         for number in range(args.story_passes - 1):
             made.append(store_paths.scratch_dir("bake-shifts-"))
             trial = os.path.join(made[-1], "shifts.json")

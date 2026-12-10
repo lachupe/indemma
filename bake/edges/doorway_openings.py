@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import functools
 import json
 import math
 import os
@@ -8,6 +7,7 @@ import posixpath
 
 from bake.room_rules import wall_kits
 from bake.shared.common import PROJECT
+from bake.shared import code_ran
 
 TABLE = "data/doorway_openings.json"
 SQUARE = "square"
@@ -15,7 +15,7 @@ ARCH = "arch"
 LOOK_ROOT = "look/"
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def document(project=PROJECT):
     with open(os.path.join(project, TABLE), encoding="utf-8") as handle:
         return json.load(handle)

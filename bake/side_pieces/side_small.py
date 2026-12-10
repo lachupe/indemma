@@ -73,6 +73,7 @@ def model_rooms(world, edges):
 
 from bake.shared.grid import CELL_UNITS as GRID  # noqa: E402
 from bake.side_pieces import gap_rule
+from bake.shared import code_ran
 def drawn_footprint(rects, size):
     """(west, south, east, north) in room units of a building model of `size` (x, y, z) as MapRoof.build_turf_model() stands it over rooms whose
     rectangles are `rects` (in cells): over their union grown by WALL_OUT, scaled alike every way to cover it but no taller than HOUSE_TALLEST
@@ -330,22 +331,14 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
     return bool(first) and any(all(i in (owners.get(m) or ()) for m in marks[1:]) for i in first)
 
 
-_MOUTHS = {}
-
-
+@code_ran.memo(8, key=lambda laid, knobs: (id(laid), id(knobs)))
 def _mouth_index(laid, knobs):
     """under_mouth()'s reading of `laid` and `knobs`, made once for the same two objects (the pass reads them for every side)."""
-    key = (id(laid), id(knobs))
-    got = _MOUTHS.get(key)
-    if got is None or got[0] is not laid or got[1] is not knobs:
-        owners = {}
-        for i, points in enumerate((laid or {}).values()):
-            for pt in points:
-                owners.setdefault(pt, set()).add(i)
-        got = _MOUTHS[key] = (laid, knobs, set(laid or ()) | set(knobs or ()), owners)
-        while len(_MOUTHS) > 8:
-            _MOUTHS.pop(next(iter(_MOUTHS)))
-    return got[2], got[3]
+    owners = {}
+    for i, points in enumerate((laid or {}).values()):
+        for pt in points:
+            owners.setdefault(pt, set()).add(i)
+    return set(laid or ()) | set(knobs or ()), owners
 
 
 KNOB = "knob"

@@ -38,7 +38,6 @@ of the cell beyond stands RISE or more over it (bake/tools/verify.py verify_mout
 world folder (SEATS), and the report is mouth_land.json beside word_cliffs.json."""
 from __future__ import annotations
 
-import functools
 import gzip
 import json
 import math
@@ -736,7 +735,7 @@ def across_of(m):
     return _across(str(m.get("key", "")), str(m["room"]))
 
 
-@functools.lru_cache(maxsize=1 << 16)
+@code_ran.memo(1 << 16)
 def _across(key, room):
     """across_of() by its two strings (building_fronts.lay_all() asks it once a corridor a mouth: 7 million times a join, FEAT.517 R2 A)."""
     ends = [t.split(":")[0] for t in key.split("|")]
@@ -1135,7 +1134,7 @@ def digest_of(m, plate, win, box, before, keep, stands, walks, band, parts, roof
                   _frames_bytes(), bool(mouth_relief.HILLS_ON_FLAT))
 
 
-@functools.lru_cache(maxsize=1)
+@code_ran.memo(1)
 def _frames_bytes():
     return open(mouth_frames.TABLE, "rb").read() if os.path.exists(mouth_frames.TABLE) else b""
 
@@ -1430,3 +1429,4 @@ from bake.water.mouth_water import SHORE_BAND, shore_of  # noqa: E402,F401
 from bake.planes.mouth_choice import RIM_EASE, SET_IN, grade, hand_seats, rim_margin, seats_to_try  # noqa: E402,F401
 from bake.planes import mouth_sunk  # noqa: E402
 from bake.planes.mouth_grid import corridor_lines, off_line, rock_texels  # noqa: E402,F401
+from bake.shared import code_ran

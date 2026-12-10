@@ -2,7 +2,6 @@
 Dunland hut of a palisaded settlement (Settlements.hut_model)."""
 from __future__ import annotations
 
-import functools
 import json
 import os
 
@@ -10,6 +9,7 @@ from bake.room_rules import model_doors, wall_kits
 from bake.shared.common import PROJECT
 from bake.room_rules.model_pool import godot_hash
 from bake.room_rules.room_facts import overlay, presentation as p, words
+from bake.shared import code_ran
 
 PIECES = "data/props/imported_pieces.json"
 DUNLAND_HUT = "res://assets/props/meshy-next/Dunland_Round_House.glb"
@@ -40,7 +40,7 @@ def exists(path, project=PROJECT):
     return path.startswith("res://") and os.path.exists(os.path.join(project, path[len("res://"):]))
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def pieces(project=PROJECT):
     with open(os.path.join(project, PIECES), encoding="utf-8") as handle:
         return json.load(handle).get("pieces", {})

@@ -6,6 +6,7 @@
     "bake.shared",
     "bake.shared.bc3",
     "bake.shared.call_cache",
+    "bake.shared.code_ran",
     "bake.shared.common",
     "bake.shared.cover_codecs",
     "bake.shared.ctx",

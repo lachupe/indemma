@@ -38,6 +38,7 @@ from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS,
 from bake.shared import call_cache
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from bake.shared import code_ran
 TOWARD = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}
 
 MIN_ROOMS = 3
@@ -532,23 +533,19 @@ def clamp_wander(off, length):
     return max(least - length, min(WANDER_ACROSS, max(-WANDER_ACROSS, off)))
 
 
-_NEAR = {}
+@code_ran.memo(4, key=lambda rooms: (id(rooms), len(rooms)))
+def _buckets_of(rooms):
+    buckets = defaultdict(list)
+    for order, (oid, o) in enumerate(rooms.items()):
+        buckets[(o["z"], math.floor(o["x"]), math.floor(o["y"]))].append((order, oid))
+    return buckets
 
 
 def rooms_near(world, me, reach):
     """The ids of `world`'s rooms on `me`'s storey whose cell lies within `reach` of it (a square), in the rooms' own order: clear_of()'s
     candidates from an index by storey and cell (made once per rooms dict, again when it changes size), not a scan of every room per call
     (bake-speed 4b: 1357 calls over ~30k rooms took 18 s of the coarse pass). The caller still applies its exact test."""
-    rooms = world["rooms"]
-    held = _NEAR.get(id(rooms))
-    if held is None or held[0] is not rooms or held[1] != len(rooms):
-        buckets = defaultdict(list)
-        for order, (oid, o) in enumerate(rooms.items()):
-            buckets[(o["z"], math.floor(o["x"]), math.floor(o["y"]))].append((order, oid))
-        if len(_NEAR) >= 4:
-            _NEAR.clear()
-        held = _NEAR[id(rooms)] = (rooms, len(rooms), buckets)
-    buckets, z, x, y = held[2], me["z"], me["x"], me["y"]
+    buckets, z, x, y = _buckets_of(world["rooms"]), me["z"], me["x"], me["y"]
     found = []
     for bx in range(math.floor(x - reach), math.floor(x + reach) + 1):
         for by in range(math.floor(y - reach), math.floor(y + reach) + 1):

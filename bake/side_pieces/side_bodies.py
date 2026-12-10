@@ -25,6 +25,7 @@ from bake.shared.grid import CELL_UNITS as CELL
 from bake.inputs import sky as room_sky
 from bake.side_pieces import gap_rule
 from bake.side_pieces import walk_step
+from bake.shared import code_ran
 
 LAND = ("ridge", "escarpment")
 DRAWN = ("forest", "marsh", "town_wall", "ruin") + LAND
@@ -382,24 +383,22 @@ STEP_MODULE = 1.1
 STEP_DEPTH = 1.3314 / 2.7986
 
 
-MODEL_SIDES = {}
-
-
 def model_sides(path=None):
     """{"room:dir"} of every side a way-in model stands on (FIX.381): found.json `bake.inputs.spaces[*].portals` with look "model", the list the
     client's MapLayout.portals_from() draws the models from (openings: CaveMouth, HillDoor). The bake lays no mouth, frame or lintel there."""
     import os
     from bake.shared.common import PROJECT
-    path = path or os.path.join(PROJECT, "data", "overlays", "found.json")
-    if path not in MODEL_SIDES:
-        try:
-            from bake.inputs.spaces import found_part
-            spaces = found_part(path)["bake"].get("spaces") or {}
-        except (OSError, ValueError):
-            spaces = {}
-        MODEL_SIDES[path] = {"%s:%s" % (p.get("room"), p.get("dir")) for s in spaces.values() for p in s.get("portals") or ()
-                             if p.get("look") == "model"}
-    return MODEL_SIDES[path]
+    return _model_sides_at(path or os.path.join(PROJECT, "data", "overlays", "found.json"))
+
+
+@code_ran.memo()
+def _model_sides_at(path):
+    try:
+        from bake.inputs.spaces import found_part
+        spaces = found_part(path)["bake"].get("spaces") or {}
+    except (OSError, ValueError):
+        spaces = {}
+    return {"%s:%s" % (p.get("room"), p.get("dir")) for s in spaces.values() for p in s.get("portals") or () if p.get("look") == "model"}
 
 
 def entrances_of(sides, pieces, models=frozenset(), courses=frozenset()):

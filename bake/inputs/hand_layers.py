@@ -21,6 +21,7 @@ import os
 
 from bake.inputs import bed_cells_fault, ditch_spec, curtain_spec
 from bake.shared.hand_layer_files import LAYERS, path_of
+from bake.shared import code_ran
 
 STATEMENT_KINDS = ("above", "level", "share", "at", "top", "storey", "set_in", "ledge")
 FACT_KINDS = ("summit", "above", "level", "fall", "deck", "uses", "label")
@@ -44,8 +45,6 @@ EXIT_SIZES = ("small", "large", "cart", "great")
 EXIT_LEAVES = ("none", "single", "double", "planks", "stone", "portcullis")
 EXIT_DIRECTIONS = ("north", "east", "south", "west", "up", "down")
 LANDMARK_KINDS = ("settlement", "fortress", "ruin", "peak", "hill", "range", "river", "forest", "lake", "region", "falls", "bridge", "gorge")
-
-_CACHE = {}
 
 
 class HandLayerError(SystemExit):
@@ -332,9 +331,11 @@ def read(path):
         stat = os.stat(path)
     except OSError:
         return {}
-    key = (os.path.realpath(path), stat.st_size, stat.st_mtime_ns)
-    if key in _CACHE:
-        return _CACHE[key]
+    return _read_at(os.path.realpath(path), stat.st_size, stat.st_mtime_ns, path)
+
+
+@code_ran.memo(key=lambda real, size, mtime, path: (real, size, mtime))
+def _read_at(real, size, mtime, path):
     try:
         with open(path, encoding="utf-8") as handle:
             text = handle.read()
@@ -347,7 +348,6 @@ def read(path):
     if not isinstance(data, dict):
         _refuse(path, "not a JSON object")
     _check_ids(path, data, _id_lists(path))
-    _CACHE[key] = data
     return data
 
 

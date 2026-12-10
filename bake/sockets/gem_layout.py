@@ -29,6 +29,7 @@ import zlib
 
 from bake.shared import vocab
 from bake.shared.common import PROJECT
+from bake.shared import code_ran
 
 PIECES = os.path.join(PROJECT, "data", "props", "imported_pieces.json")
 EDGE = 0.74             # units: the ring's inset 0.3 and its palisade run's thickness 0.44 (palisade_ring.gd INSET, LowWallRun "palisade")
@@ -63,18 +64,14 @@ KITS = {
         {"piece": "next_post_rail_fence_run", "count": 4}]},
 }
 
-_PIECES = {}
-
-
+@code_ran.memo()
 def pieces(path=PIECES):
     """{piece: its imported_pieces.json record} (read once)."""
-    if path not in _PIECES:
-        try:
-            with open(path, encoding="utf-8") as handle:
-                _PIECES[path] = json.load(handle).get("pieces") or {}
-        except OSError:
-            _PIECES[path] = {}
-    return _PIECES[path]
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle).get("pieces") or {}
+    except OSError:
+        return {}
 
 
 def expand(parts, drop=(), add=()):

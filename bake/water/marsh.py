@@ -20,6 +20,7 @@ import numpy as np
 
 from bake.shared import paths as store_paths, vocab, words
 from bake.shared.noise import smoothstep, value_noise
+from bake.shared import code_ran
 
 READINGS = (
     ("none", 0.04, re.compile(r"\bno (?:clear |open |standing |real )?water\b|\bdry (?:ground|land|footing)\b", re.I)),
@@ -41,26 +42,23 @@ BLEND = 3.0
 
 MARSH_SHARE = 0.75
 MARSH_FROM = 0.5
-_WATER_WORDS = {}
 _NOT_BUILT = {"grounds", "descents?", "holes?", "openings?", "trees?", "trunks?", "branches", "inside", "steps", "stairs?", "ferry", "ferries",
               "boats?", "ships?", "rafts?", "well", "ruins?", "ruined", "square", "court", "vault", "throne", "study", "bath", "baths",
               "terraces?", "posts?", "outlook", "roofless", "folds?", "sheepfolds?", "pens?", "floors?", "cells?", "stores?", "market",
               "street", "lane", "alley", "gardens?", "farms?", "shelters?", "gates?"}
 _ROOFED = ("caves?", "caverns?", "tunnels?", "grottos?", "grottoes", "mines?", "catacombs?")
-_BUILT = []
 
 
+@code_ran.memo()
 def _tables():
-    if not _WATER_WORDS:
-        with open(os.path.join(store_paths.ROOT, "data", "vocab", "room_words.json"), encoding="utf-8") as handle:
-            table = json.load(handle)
-        for key in ("ground_edges.POND_WORDS", "ground_edges.STREAM_WORDS"):
-            _WATER_WORDS[key] = re.compile(table[key], re.I)
-        tokens = table["place_floor.BUILT_NAME"][len(r"\b(?:"):-len(r")\b")].split("|")
-        rock = table["local_space_root.ROCK_NAME"]
-        _BUILT.append(re.compile(r"\b(?:" + "|".join([t for t in tokens if t not in _NOT_BUILT] + [t for t in _ROOFED if t in rock] +
-                                                    ["culverts?"]) + r")\b", re.I))
-    return _WATER_WORDS["ground_edges.POND_WORDS"], _WATER_WORDS["ground_edges.STREAM_WORDS"], _BUILT[0]
+    with open(os.path.join(store_paths.ROOT, "data", "vocab", "room_words.json"), encoding="utf-8") as handle:
+        table = json.load(handle)
+    pond, stream = (re.compile(table[key], re.I) for key in ("ground_edges.POND_WORDS", "ground_edges.STREAM_WORDS"))
+    tokens = table["place_floor.BUILT_NAME"][len(r"\b(?:"):-len(r")\b")].split("|")
+    rock = table["local_space_root.ROCK_NAME"]
+    built = re.compile(r"\b(?:" + "|".join([t for t in tokens if t not in _NOT_BUILT] + [t for t in _ROOFED if t in rock] +
+                                           ["culverts?"]) + r")\b", re.I)
+    return pond, stream, built
 
 
 def marshiness(rooms):

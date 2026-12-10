@@ -12,9 +12,9 @@ import json
 import os
 
 from bake.shared.paths import ROOT
+from bake.shared import code_ran
 
 PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
-_RECORDS = {}
 
 
 def godot_hash(text):
@@ -25,15 +25,14 @@ def godot_hash(text):
     return h
 
 
+@code_ran.memo()
 def records(path=PIECES):
     """{piece: its imported_pieces.json record} (read once)."""
-    if path not in _RECORDS:
-        try:
-            with open(path, encoding="utf-8") as handle:
-                _RECORDS[path] = json.load(handle).get("pieces") or {}
-        except (OSError, ValueError):
-            _RECORDS[path] = {}
-    return _RECORDS[path]
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle).get("pieces") or {}
+    except (OSError, ValueError):
+        return {}
 
 
 def installed(rec, root=ROOT):

@@ -2,18 +2,18 @@
 an index over the whole map before they answer for one room (the floors' table, the water bodies of the sky, the maze)."""
 from __future__ import annotations
 
-import functools
 import json
 import os
 
 from bake.shared.common import PROJECT
 from bake.room_rules.room_facts import floor, look, maze, overlay as overlay_mod, people as people_mod, sky as sky_mod
+from bake.shared import code_ran
 
 PROP_RULES = "data/props/rules.json"
 FOUND_TREES = "aloft"
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def prop_rules(project=PROJECT):
     with open(os.path.join(project, PROP_RULES), encoding="utf-8") as handle:
         return json.load(handle)

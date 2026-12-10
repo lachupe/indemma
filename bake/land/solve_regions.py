@@ -7,8 +7,8 @@ equal and every file the solve read (bake/shared/reads.py: the parent's reads be
 A bake solves the windows once a pass (the story's trial passes, then the real one), each pass on other values, so each pass keeps its
 windows as pieces of its own step (step_of(): `solve_regions.<stage>.<pass>`, the pass named by land_pieces.pass_of(), kind
 `<step>.window`, key the block): a pass reads back what the same pass of the bake before left, never another pass's piece. A window
-read back ran no solve: its piece holds the code files its solve ran (story_cache.files_now() in the worker), handed to the story cache's
-record (story_cache.saw()) so that a pass that read one back is kept like one that solved it.
+read back ran no solve: its piece holds the code files its solve ran (code_ran.files_now() in the worker), handed to the story cache's
+record (code_ran.saw()) so that a pass that read one back is kept like one that solved it.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ import os
 import pickle
 
 from bake.land import land_pieces
-from bake.shared import reads, story_cache
+from bake.shared import code_ran, reads
 from bake.inputs.rect_points import drawn_cell
 
 REGION_CELLS = 128
@@ -125,7 +125,7 @@ def _solve_block(solve_one, ctx, block):
         for name in ("rooms", "spaces", "spaces_source", "recipe"):
             setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
         result = solve_one(mine, block)
-    return result, rec.reads, story_cache.files_now()
+    return result, rec.reads, code_ran.files_now()
 
 
 class Regions:
@@ -150,9 +150,9 @@ class Regions:
                     if piece is not None and piece.get("inputs") == keys[block] and reads.unchanged(piece.get("reads") or [["f", "", "?"]], paths):
                         self.reused[block] = piece["result"]
                         if piece.get("code") is None:
-                            story_cache.unseen("read a height window back")
+                            code_ran.unseen("read a height window back")
                         else:
-                            story_cache.saw(piece["code"])
+                            code_ran.saw(piece["code"])
         self.solving = [b for b in self.blocks if b not in self.reused]
         self.pending = piece_runner.start(RUNNER, self.solving, lambda block: _solve_block(solve_one, ctx, block), isolate=True)
 

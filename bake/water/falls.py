@@ -22,24 +22,20 @@ import re
 from bake.shared.exit_rule import walk_kind
 from bake.shared import lexicon, words
 from bake.shared.lexicon import drop_kind
+from bake.shared import code_ran
 
 COMPASS = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
 NAME_WORD = re.compile(r"[a-z]{4,}")
 NOT_A_NAME_WORD = {"with", "from", "into", "over", "under", "near", "along", "beside", "edge", "path", "trail", "road", "side"}
 DROP_DEPTH = lexicon.FALL_DEPTH
-_DEATH_RULES = None
-
-
+@code_ran.memo()
 def _death_rules():
     """The death words in SpaceRulesMap.death_kind()'s order, from the one list (data/vocab/room_words.json)."""
-    global _DEATH_RULES
-    if _DEATH_RULES is None:
-        from bake.shared import paths as store_paths
-        with open(os.path.join(store_paths.ROOT, "data", "vocab", "room_words.json"), encoding="utf-8") as handle:
-            said = json.load(handle)
-        _DEATH_RULES = [(k, re.compile(said["space_rules_map.DEATH_" + k].replace("(?i)", ""), re.I)) for k in ("FIRE", "WATER", "FALL")]
-    return _DEATH_RULES
+    from bake.shared import paths as store_paths
+    with open(os.path.join(store_paths.ROOT, "data", "vocab", "room_words.json"), encoding="utf-8") as handle:
+        said = json.load(handle)
+    return [(k, re.compile(said["space_rules_map.DEATH_" + k].replace("(?i)", ""), re.I)) for k in ("FIRE", "WATER", "FALL")]
 
 
 def is_fall(name, desc):

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+from bake.shared import code_ran
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
@@ -22,14 +23,10 @@ FORM_DEFAULT = {"ridge": 1.0, "spires": 1.0, "knolls": 1.0, "terrace": 0.0, "rel
 ## The range each knob may take.
 FORM_RANGE = {"ridge": (0.0, 2.0), "spires": (0.0, 2.0), "knolls": (0.0, 2.0), "terrace": (0.0, 1.0), "relief": (0.0, 1.0)}
 
-_cache = {}
-
-
+@code_ran.memo()
 def load(path=REGIONS):
     """regions.json, read once a path ({} where it is missing)."""
-    if path not in _cache:
-        _cache[path] = json.load(open(path)) if os.path.exists(path) else {}
-    return _cache[path]
+    return json.load(open(path)) if os.path.exists(path) else {}
 
 
 def region_of_areas(data=None):

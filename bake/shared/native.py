@@ -16,7 +16,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-from bake.shared import native_cache  # noqa: E402
+from bake.shared import code_ran, native_cache  # noqa: E402
 from bake.shared.common import env  # noqa: E402
 
 _LOADED = {}
@@ -29,11 +29,13 @@ def library(name, kind="c"):
     if env("MUME_BAKE_NATIVE", "on") == "off":
         _WHY[name] = "MUME_BAKE_NATIVE=off"
         return None
+    source = os.path.join(HERE, name + (".cpp" if kind == "c++" else ".c"))
+    code_ran.kernel(source)
     if name in _LOADED:
         return _LOADED[name]
     _LOADED[name] = None
     flags = native_cache.PARITY_FLAGS + (["-pthread"] if kind == "c++" else [])
-    path = native_cache.library(name, [os.path.join(HERE, name + (".cpp" if kind == "c++" else ".c"))], flags, kind)
+    path = native_cache.library(name, [source], flags, kind)
     if path is None:
         _WHY[name] = native_cache.status(name)["why"]
         return None

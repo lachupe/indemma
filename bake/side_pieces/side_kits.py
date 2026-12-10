@@ -56,6 +56,7 @@ from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces.ruined_kits import RUINED_KITS
 from bake.side_plan import side_stand as sstand
 from bake.room_rules import wall_kits
+from bake.shared import code_ran
 
 KIT = "kit_wall"
 WAY_KINDS = ("opening", "drawn", "open")
@@ -96,8 +97,6 @@ ALONG = (-0.45, -0.2, 0.0, 0.2, 0.45)
 
 LOOKS: list = []
 TABLE: dict = {}
-_BOUNDS: dict = {}
-_BOXES: dict = {}
 READ = None
 PROPS: dict = {}
 PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in bl.PIECES.values()})
@@ -110,11 +109,10 @@ def use(doc):
     return doc["edges"]
 
 
+@code_ran.memo()
 def bounds(file):
     """(width, height, middle x, middle z) of module `file` (under assets/, no extension): MODULES, a look's built piece, else its model's first mesh
     (as CaveKit.loaded() takes it), read from the .glb."""
-    if file in _BOUNDS:
-        return _BOUNDS[file]
     if file in MODULES:
         out = MODULES[file] + (0.0, 0.0)
     elif file.startswith(LOOK):
@@ -122,7 +120,6 @@ def bounds(file):
     else:
         lo, hi = box(file)
         out = (round(hi[0] - lo[0], 3), round(hi[1] - lo[1], 3), round((hi[0] + lo[0]) / 2.0, 3), round((hi[2] + lo[2]) / 2.0, 3))
-    _BOUNDS[file] = out
     return out
 
 
@@ -130,8 +127,11 @@ def box(file):
     """(lo, hi) corners [x, y, z] of model `file`'s first mesh (as CaveKit.loaded() takes it), read from the .glb under assets/."""
     if READ is not None:
         READ.add(("box", file))
-    if file in _BOXES:
-        return _BOXES[file]
+    return _box_of(file)
+
+
+@code_ran.memo()
+def _box_of(file):
     with open(os.path.join(HERE, "assets", file + ".glb"), "rb") as handle:
         data = handle.read()
     doc = json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])
@@ -146,7 +146,6 @@ def box(file):
     for prim in mesh["primitives"]:
         acc = doc["accessors"][prim["attributes"]["POSITION"]]
         lo, hi = [min(a, b) for a, b in zip(lo, acc["min"])], [max(a, b) for a, b in zip(hi, acc["max"])]
-    _BOXES[file] = (lo, hi)
     return lo, hi
 
 

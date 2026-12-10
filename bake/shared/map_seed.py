@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 
 from bake.shared import exit_rule
+from bake.shared import code_ran
 
 BLOCK = 1000
 SERVER_PREFIX = "mume:"
@@ -389,17 +390,16 @@ def write(folder, seed):
     return changed
 
 
-_CACHE = {}
-
-
 def read_cached(folder):
     folder = os.path.realpath(os.fspath(folder))
     stamp = tuple((rel, os.stat(os.path.join(folder, rel)).st_size, os.stat(os.path.join(folder, rel)).st_mtime_ns)
                   for rel in files(folder))
-    if _CACHE.get(folder, (None,))[0] != stamp:
-        _CACHE.clear()
-        _CACHE[folder] = (stamp, read(folder))
-    return _CACHE[folder][1]
+    return _read_stamped(folder, stamp)
+
+
+@code_ran.memo(1)
+def _read_stamped(folder, stamp):
+    return read(folder)
 
 
 def _marker(items):

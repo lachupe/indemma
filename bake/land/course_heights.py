@@ -6,16 +6,16 @@ is copied.
 """
 from __future__ import annotations
 
-import functools
 import json
 import os
 
 from bake.shared.common import PROJECT
+from bake.shared import code_ran
 
 PATH = os.path.join(PROJECT, "data", "course_heights.json")
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def table(path=PATH):
     """The file's `heights` (read once)."""
     with open(path, encoding="utf-8") as handle:

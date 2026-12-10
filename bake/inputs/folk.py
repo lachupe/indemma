@@ -11,7 +11,6 @@ content); the record carries no input stamps.
 """
 from __future__ import annotations
 
-import functools
 import json
 import os
 
@@ -20,12 +19,13 @@ from bake.inputs.reading_rows import reading_refused
 from bake.inputs.space_records import load_spaces
 from bake.shared import hand_layer_files
 from bake.shared.common import PROJECT
+from bake.shared import code_ran
 
 PATH = os.path.join(PROJECT, "data", "folk_sizes.json")
 CAVE_KEYS = ("height", "plan", "way", "head")
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def table(path=PATH):
     """The parsed file (read once)."""
     with open(path, encoding="utf-8") as handle:
@@ -301,13 +301,13 @@ def load_record(path=None):
         return json.load(handle)
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def recorded(path=None):
     """data/world/people.json's {overlay key: people} (load_record())."""
     return dict(load_record(path).get("people") or {})
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def recorded_ids(path=None):
     """data/world/people.json's {MMapper id (str): people} (load_record())."""
     return ids_of(load_record(path))

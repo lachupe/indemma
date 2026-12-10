@@ -16,19 +16,16 @@ import json
 import os
 
 from bake.shared import vocab
+from bake.shared import code_ran
 
 TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "model_doors.json")
 SIDES = ("west", "north", "east", "south")          # MapPresentation.SIDES
 BACK = vocab.opposite(4)                         # directions.json's (bake/shared/vocab.py)
-_table = {}
-
-
+@code_ran.memo()
 def table():
     """data/model_doors.json `models`: file key -> {size, faces: {face: {leaves, opening}}}."""
-    if not _table:
-        with open(TABLE, encoding="utf-8") as handle:
-            _table.update(json.load(handle).get("models") or {})
-    return _table
+    with open(TABLE, encoding="utf-8") as handle:
+        return json.load(handle).get("models") or {}
 
 
 def key_of(file):

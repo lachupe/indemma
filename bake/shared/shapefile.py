@@ -3,9 +3,9 @@
 Moved verbatim from tools/world_bake.py (docs/tasks/optimize/PLAN.md B2), which re-exports every name."""
 from __future__ import annotations
 
-import functools
 import os
 import struct
+from bake.shared import code_ran
 
 
 # --- Shapefiles (points, lines and polygons, with their dBase attributes) ----------------------
@@ -63,7 +63,7 @@ def read_shp(path):
     return shapes
 
 
-@functools.lru_cache(maxsize=None)
+@code_ran.memo()
 def _layer(base, stamp):
     """The rows and shapes of one layer, parsed once per file stamp: `stamp` is the .dbf's and .shp's (mtime, size)."""
     return tuple(zip(read_dbf(base + ".dbf"), read_shp(base + ".shp")))

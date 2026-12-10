@@ -5,6 +5,7 @@ from typing import NamedTuple
 import xml.etree.ElementTree as ET
 
 from bake.shared.common import PROJECT
+from bake.shared import code_ran
 
 
 class MapExit(NamedTuple):
@@ -65,16 +66,14 @@ def _views(seed):
     return MapRooms(rooms)
 
 
-_PARSED = {}
+@code_ran.memo(1, key=lambda seed: id(seed))
+def _rooms_of_seed(seed):
+    return _views(seed)
 
 
 def rooms_of(path):
     from bake.shared import map_seed
-    seed = map_seed.read_cached(path)
-    if _PARSED.get("seed") is not seed:
-        _PARSED.clear()
-        _PARSED["seed"], _PARSED["rooms"] = seed, _views(seed)
-    return _PARSED["rooms"]
+    return _rooms_of_seed(map_seed.read_cached(path))
 
 
 def hidden_ways(rooms):

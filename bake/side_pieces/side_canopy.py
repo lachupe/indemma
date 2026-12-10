@@ -13,6 +13,7 @@ import colorsys
 import json
 import os
 import random
+from bake.shared import code_ran
 
 CANOPY = "canopy"
 CLUMP_EVERY = 2.0
@@ -30,21 +31,20 @@ TONE_SAT = (0.20, 0.40)
 TONE_VAL = (0.27, 0.44)
 LOWER_DARKER = 0.88
 
-ALOFT = {}
-
-
 def aloft_rooms(path=None):
     """{room id} of the rooms drawn up a tree: found.json `bake.aloft` (RoomFacts.canopy_of() CANOPY_BAKE, exported by found bake-input).
     Empty for a found.json written before the export: no side is a canopy then, as before."""
     from bake.shared.common import PROJECT
-    path = path or os.path.join(PROJECT, "data", "overlays", "found.json")
-    if path not in ALOFT:
-        try:
-            from bake.inputs.spaces import found_part
-            ALOFT[path] = {str(r) for r in found_part(path)["bake"].get("aloft") or ()}
-        except (OSError, ValueError):
-            ALOFT[path] = set()
-    return ALOFT[path]
+    return _aloft_at(path or os.path.join(PROJECT, "data", "overlays", "found.json"))
+
+
+@code_ran.memo()
+def _aloft_at(path):
+    try:
+        from bake.inputs.spaces import found_part
+        return {str(r) for r in found_part(path)["bake"].get("aloft") or ()}
+    except (OSError, ValueError):
+        return set()
 
 
 def leaf_tone(x, y, layer):
