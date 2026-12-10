@@ -321,7 +321,7 @@ def sums(step, held, pieces, kit_table):
            (edge_pieces.TABLE, "unplaced"): exits.unplaced_joined({rid: found["unplaced"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "houses"): stood,
            (edge_pieces.TABLE, "models_inside"): houses.models_inside(parts, standing),
-           (edge_pieces.TABLE, "meta"): {"schema": edges.SCHEMA, "rooms": len(c.rooms), "sides_schema": way_sides.SCHEMA}}
+           (edge_pieces.TABLE, "meta"): {"schema": edge_pieces.SCHEMA, "rooms": len(c.rooms), "sides_schema": way_sides.SCHEMA}}
     for room, model in standing.items():
         out[("model", c.keys[room])] = model
     return out
