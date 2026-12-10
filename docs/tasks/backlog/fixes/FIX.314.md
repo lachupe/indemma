@@ -1,13 +1,15 @@
 ---
 id: "FIX.314"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.314"
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
+landed: "141aade6be2e 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FIX.314 (no pictures)"
+prove_by: "closer_sight_smoke"
 ---
 
 # FIX.314 — A closed side must read as closed from the camera: Valley Side's south line disappears

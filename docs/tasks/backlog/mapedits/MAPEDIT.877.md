@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.877"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "bc597e927a7e3d8077e9577cd124fd5f"
 requested_at: "2026-11-16T21:09:51Z"
+landed: "141aade6be2e 2026-12-10"
+stage: "shots"
+stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.877 — probably double. The room is completelly covered by trees, which do not fade away.
