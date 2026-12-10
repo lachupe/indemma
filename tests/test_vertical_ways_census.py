@@ -35,6 +35,19 @@ class Neighbours(unittest.TestCase):
         self.assertFalse(V.holds((0.0, 0.8, 1.0, 1.0), room), "over part of it")
 
 
+class Column(unittest.TestCase):
+    def test_the_room_a_way_rises_into_over_it_is_no_neighbour(self):
+        w = V.Rects.__new__(V.Rects)
+        w.rect = {"20": ("f", 0.0, 0.0, 1.0, 1.0, 0), "21": ("f", 0.0, 0.0, 0.5, 1.0, 0), "22": ("f", 0.5, 0.0, 0.5, 1.0, 0),
+                  "23": ("f", 1.0, 0.0, 1.0, 1.0, 0)}
+        w.floor = {"20": 0.0, "21": 4.6, "22": 4.6, "23": 4.6}
+        self.assertEqual(V.column_of(w, "20", "up", "21"), "21", "a level up, over part of this room")
+        self.assertEqual(V.column_of(w, "21", "down", "20"), "20", "a level down, under it")
+        self.assertIsNone(V.column_of(w, "20", "down", "21"), "a way down never leads into the floor above")
+        self.assertIsNone(V.column_of(w, "20", "up", "23"), "beside this room, not over it")
+        self.assertIsNone(V.column_of(w, "20", "up", ""), "no far room")
+
+
 class ShellTops(unittest.TestCase):
     def view(self, top):
         v = np.array([(-5, top, -5), (5, top, -5), (5, top, 5), (-5, top, 5)], float)
