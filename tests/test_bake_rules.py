@@ -345,11 +345,11 @@ def check_rects(expect):
 
 
 def check_mountain(expect):
-    """The mountains' clearance (bake/mountain.py walked_clearance(), round 2) on a made-up box: 0 inside a room's rect, the distance off
+    """The mountains' clearance (bake/mountain/field.py walked_clearance(), round 2) on a made-up box: 0 inside a room's rect, the distance off
     it beside, a corridor's tube along an exit between two rooms a cell apart; the cliffs' fall beside a mountain room standing over the
     land only, never on the corridor nor on the uphill side; a whole field faded to nothing on the rects."""
     from bake.edges.door_sites import clearance
-    from bake.mountain import CORRIDOR_HALF, MID, MountainField, stand_radius, walked_clearance
+    from bake.mountain.field import CORRIDOR_HALF, MID, MountainField, stand_radius, walked_clearance
     box = {"west": 0, "east": 9, "south": 0, "north": 9}
     rows = cols = 10 * MID
     # two mountain rooms a cell apart (a gap cell between them) joined by an exit, a hill room alone
@@ -388,7 +388,7 @@ def check_mountain(expect):
            % (float(np.abs(field.relief).max()), report.get("fall_points"), on_walks))
     # the skirt (fix round, 2026-10-22): inside every rect the relief never lowers the land (a room's sides stand on it), and it comes in
     # off the rect over SKIRT, never as a cliff along the side's line
-    from bake.mountain import SKIRT
+    from bake.mountain.field import SKIRT
     inside, beside = 0.0, 0.0
     for (w, s_, ww, hh), _t, _f in rooms:
         for x in np.arange(w + 0.125, w + ww, 0.25):
@@ -812,13 +812,13 @@ def check_layer(expect):
 
 
 def check_pits(expect):
-    """Pits (bake/pits.py, bake/mountain.py unpit(), gap_open(); 2026-10-22, the user: "rooms are pressed in") on made-up land: a round pit
+    """Pits (bake/pits.py, bake/mountain/field.py unpit(), gap_open(); 2026-10-22, the user: "rooms are pressed in") on made-up land: a round pit
     where four room cells meet is a closed hollow, a gully running out and a pond are not; a stand ringed by land rising all round it sits
     in a hollow, one on a slope or below a higher neighbour does not; a wall the words raise toward a hollow justifies it; unpit() fills a pocket the relief dug among the rooms to its spill level and keeps a
     gully that drains; the mountains' field over a ring of mountain rooms round a gap cell leaves no closed hollow among them, and digs no
     slot in a cell row between two rows of rooms."""
     from bake import pits
-    from bake.mountain import MID, PIT_KEEP, MountainField, unpit
+    from bake.mountain.field import MID, PIT_KEEP, MountainField, unpit
     box = {"west": 0, "east": 9, "south": 0, "north": 9}
     n = 10 * FINE
     xs = (np.arange(n) + 0.5) / FINE - 0.5
@@ -892,7 +892,7 @@ def check_pits(expect):
            "pits: a lake in a closed hollow is no pit: unpit() keeps its bed and bank (%.1f; filled %.1f were it dry), fill() moves no "
            "point of a pond (dry, it fills it: %s)" % (float(kept_m[20, 20]), float(filled_m[20, 20]), dry_report))
     # lake_reach(): the land beside a room of water that lies under its level is the lake's (never filled), the land over it is not
-    from bake.mountain import lake_reach
+    from bake.mountain.field import lake_reach
     low_l = np.full((10 * MID, 10 * MID), 45.0, np.float32)
     low_l[4 * MID:6 * MID, 6 * MID:7 * MID] = 35.0                 # dug beside the room of water (cells 5, 4..5), under its level 40
     reach_l = lake_reach(box, 0, 0, low_l, [((4.5, 4.5, 1.0, 1.0), 40.0)])
@@ -900,7 +900,7 @@ def check_pits(expect):
            and not reach_l[int((9.5 - 4.6) * MID), int(7.6 * MID)] and not reach_l[int((9.5 - 7.0) * MID), int(5.0 * MID)],
            "pits: a hollow beside a lake under its level is the lake's (kept), the land over the level is not")
     # gap_open(): a cell row between two rows of rooms takes no lowering (no straight slot along its middle), the land beyond them does
-    from bake.mountain import gap_open, walked_clearance
+    from bake.mountain.field import gap_open, walked_clearance
     rows_ = [((x - 0.5, y - 0.5, 1.0, 1.0), "MOUNTAINS", 40.0) for x in range(1, 9) for y in (3, 5)]
     flat_m = np.full((10 * MID, 10 * MID), 40.0, np.float32)
     _ds, _dw, d_room_, _fall = walked_clearance(box, 0, 0, 10 * MID, 10 * MID, rows_, [], flat_m)
@@ -920,7 +920,7 @@ def check_pits(expect):
     walks = [((x, y), (x + 1, y)) for x, y in ring_cells if (x + 1, y) in ring_cells] + [((x, y), (x, y + 1)) for x, y in ring_cells
                                                                                       if (x, y + 1) in ring_cells]
     field, report = MountainField.build(box, coarse, None, rooms, T, say=lambda *_: None, walks=walks)
-    from bake.mountain import _resample
+    from bake.mountain.field import _resample
     mid_land = _resample(coarse, MID // T) + field.relief
     holes = pits.hollows(mid_land, box, set(ring_cells) | {(5, 5)}, per_cell=MID)
     expect(not holes and float(field.relief.min()) < -3.0,

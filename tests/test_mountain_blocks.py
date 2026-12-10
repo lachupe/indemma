@@ -1,4 +1,4 @@
-"""The mountains' field by block (FEAT.517, the bake's reshaping round 2): bake/mountain.py MountainField.build() by block, with a halo, gives
+"""The mountains' field by block (FEAT.517, the bake's reshaping round 2): bake/mountain/field.py MountainField.build() by block, with a halo, gives
 the whole window's bytes (field and report); with the pits' halo cut short the bounds send a block to a wider window, never to other
 bytes; a primed bake store gives after an edit the bytes an empty one gives, and reads back the blocks the edit did not reach.
 
@@ -13,7 +13,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from bake import mountain  # noqa: E402
+from bake.mountain import field  # noqa: E402
 
 BOX = {"west": 0, "east": 99, "south": 0, "north": 69}
 T = 2

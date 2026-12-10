@@ -30,7 +30,7 @@ class FineLand(Upsampler):
 
 def land_with_detail(land, water, detail, chunk=256, mountain=None):
     """The whole fine grid as float32: the upsample, plus the land's own detail (surface_math.detail_of(): broad swells everywhere,
-    the mountains' field `mountain` (bake/mountain.py) or else the old crests, none on water, beside water only upwards)."""
+    the mountains' field `mountain` (bake/mountain/field.py) or else the old crests, none on water, beside water only upwards)."""
     from bake.shared.surface_math import detail_of
     box = land.box
     columns, rows = fine_dims(box)

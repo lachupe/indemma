@@ -331,7 +331,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     filled, n_unknown = fill_coarse(C, inputs, covers, pieces)
     C.up_land = Upsampler(C.box, filled, C.texels)
     C.up_water = Upsampler(C.box, inputs["water"].astype(np.float32), C.texels)
-    from bake.mountain import MountainField
+    from bake.mountain.field import MountainField
     C.mountain = MountainField.from_state(inputs.get("mountain"))
     C.bearings, C.open_side_letters, sides_of = open_sides_sets(C, rooms)
     C.open_water = C.bearings

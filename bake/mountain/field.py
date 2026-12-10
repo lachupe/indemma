@@ -1030,7 +1030,7 @@ class MountainField:
                 placed.append((whole, _window(M, box, list(rooms), list(walks), list(kept), list(rivers), any_rivers, whole, whole, None, noise)))
             else:
                 from bake.shared.surface_pieces import code_of, unwrap, wrap
-                code = code_of("bake.mountain") if d is not None else ""
+                code = code_of("bake.mountain.field") if d is not None else ""
                 items = _Items(box, M, rooms, walks, kept, rivers)
                 todo, read = [], 0
                 for key, core in _block_windows(R_m, C_m, block or BLOCK):

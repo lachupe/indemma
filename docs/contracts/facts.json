@@ -7694,7 +7694,7 @@
    "readers": [
     "bake/shared/stage_clocks.py",
     "bake/surface_bake.py",
-    "bake/mountain.py",
+    "bake/mountain/field.py",
     "bake/paint_stage.py",
     "tools/world_bake.py"
    ],

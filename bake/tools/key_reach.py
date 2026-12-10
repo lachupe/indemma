@@ -41,7 +41,7 @@ ENTRY_FUNCTIONS = {
     "paint": (("bake.paint_stage", MAIN),),
     "land": (("world_bake", "land_stage"),),
     "surface": (("world_bake", "fine_field_stage"),),
-    "mountain": (("bake.mountain", "MountainField"),),
+    "mountain": (("bake.mountain.field", "MountainField"),),
     "side_view": _SIDE_MEMO, "side_first": _SIDE_MEMO, "side_plan": _SIDE_MEMO, "side_laid": _SIDE_MEMO, "side_models": _SIDE_MEMO,
     "frame_land": (("bake.frame_land", "make_all"),), "frame_land_view": (("bake.frame_land", "make_all"),),
     "frame_storeys": (("bake.side_frames", "lay_storeys"),), "frame_storeys_view": (("bake.side_frames", "lay_storeys"),),

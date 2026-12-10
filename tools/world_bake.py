@@ -1230,7 +1230,7 @@ def write_stage(ctx):
         "height": {"file": "height.bin", "width": width, "height": rows, "format": "float16 little-endian, deflated",
                    "row_order": "north to south", "texels_per_room": texels, "units": "world units above the sea",
                    "min": round(values[0], 2), "max": round(values[-1], 2), "curve": curve,
-                   # derived from the fine grid, which holds the land's own detail and the mountains (bake/mountain.py): the far land
+                   # derived from the fine grid, which holds the land's own detail and the mountains (bake/mountain/field.py): the far land
                    # draws it as it is, with no noise of its own (WorldSurface.bind())
                    "detail_baked": True},
         "height_fine": {"file": "height_fine.bin", "width": fine.shape[1], "height": fine.shape[0], "points_per_cell": FINE,

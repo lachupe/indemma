@@ -1,4 +1,4 @@
-// The mountain field's hot loops (bake/mountain.py, FEAT.133 step D), in C++ and threaded over rows. Each kernel is the Python
+// The mountain field's hot loops (bake/mountain/field.py, FEAT.133 step D), in C++ and threaded over rows. Each kernel is the Python
 // loop it replaces, float32 operation for float32 operation in the same order (built with the parity flags of bake/native_cache.py:
 // no fused multiply-add, no fast math), so its bytes are the Python loop's, which stays the reference and the fallback
 // (tests/test_mountain_native.py holds them equal, at several thread counts). A thread owns disjoint rows of what it writes and reads only

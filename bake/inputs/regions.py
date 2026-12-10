@@ -1,6 +1,6 @@
 """The regions of data/overlays/regions.json as the bake reads them: the one place a room's area is turned into its region, its
 rock and its mountains' form (FEAT.91 package 14). bake/face_kinds.py reads a room's region here (the dry regions' hills),
-bake/mountain.py its form knobs (MountainField.build(), `forms`; a room's own over its area's, form_of_room()); the client reads the same file through MapOverlay
+bake/mountain/field.py its form knobs (MountainField.build(), `forms`; a room's own over its area's, form_of_room()); the client reads the same file through MapOverlay
 (region_of(), land_of()).
 
 A region's `land` (or an area's, over its region's where the area is unlike its region):

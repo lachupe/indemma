@@ -46,7 +46,7 @@ import numpy as np
 from bake import marsh
 from bake.shared import land_codecs
 from bake import surface_bake as S
-from bake.mountain import value_noise as mountain_noise
+from bake.mountain.field import value_noise as mountain_noise
 from bake import dock_water, fall_beds, sea_cliffs, valleys, water_verdict, water_ends
 from bake.side_plan import open_sides as OS
 from bake.shared.common import WATER_TERRAINS, UnionFind, f16, f16_down, f16_up  # noqa: F401

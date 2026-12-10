@@ -212,7 +212,7 @@
   },
   "mountain": {
    "modules": [
-    "bake.mountain"
+    "bake.mountain.field"
    ],
    "imports": {}
   },
@@ -251,7 +251,9 @@
     "bake.water_falls",
     "bake.water_rules"
    ],
-   "imports": {}
+   "imports": {
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)"
+   }
   },
   "coarse_plan": {
    "modules": [
@@ -285,7 +287,8 @@
     "land_compile"
    ],
    "imports": {
-    "bake.rooms.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule"
+    "bake.rooms.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule",
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)"
    }
   },
   "water": {
@@ -315,7 +318,9 @@
     "bake.water_spikes",
     "bake.water_verdict"
    ],
-   "imports": {}
+   "imports": {
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)"
+   }
   },
   "planes": {
    "modules": [
@@ -354,7 +359,8 @@
     "bake.sites"
    ],
    "imports": {
-    "bake.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule"
+    "bake.desolation": "building_fronts reads which rooms are desolate by the surface step's one desolation rule",
+    "bake.mountain.field": "the mountain step's interface: its field reader (MountainField and the relief rules it keeps: crags, value_noise, the rock constants)"
    }
   },
   "ways": {

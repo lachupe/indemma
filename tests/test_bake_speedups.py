@@ -613,7 +613,7 @@ class Noise(unittest.TestCase):
             self.assertEqual(np.asarray(value_noise(v, v + 2)).tobytes(), np.asarray(self.int64_noise(v, v + 2)).tobytes())
 
     def test_mountain_noises_kept(self):
-        from bake import mountain as m
+        from bake.mountain import field as m
         box = {"west": -3, "east": 40, "south": -30, "north": 2}
         made = m.noises(box, 37, 53, 11, 17)
         xm, zm = m._units(box, 37, 53, m.MID, 11, 17)

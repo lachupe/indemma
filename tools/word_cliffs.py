@@ -28,7 +28,7 @@ Laid (lay()):
     walk (kept as solved, eased over EASE points); a room standing beyond within the held depth that is not over the top (under the
     foot) cancels the side (the layout puts something else there), unless the gap between the foot line and its stand area is FIN_GAP
     or more: the wall is then a FIN (FEAT.91 package 9), rising at the side, held for the gap less FIN_KEEP, falling back toward the
-    room beyond at ROCK_FALL a unit (bake/mountain.py's rock masses'), its top broken by the crags; and where every room beyond
+    room beyond at ROCK_FALL a unit (bake/mountain/field.py's rock masses'), its top broken by the crags; and where every room beyond
     an up wall stands TURN_LEAST or more under its foot the wall is laid as the step down to them, a drop behind a cut (MAPEDIT.107,
     15248 Crevice in the Pass);
   - a cut on every edge the foot line crosses where the land steps CUT_LEAST or more, crossing at the line's own place.
@@ -77,7 +77,7 @@ GRID_KEEP = 1.5             # points either side of the straight line between tw
                             # grid_walked_cliffs walks it, not the walk's tube)
 FIN_GAP = 6.0               # units between the foot line and a room's stand area beyond, at the least, for a wall to stand as a fin
 FIN_KEEP = 4.0              # units a fin's held top stops short of the room beyond's stand area
-ROCK_FALL = 2.0             # units a unit a fin falls back toward the room beyond (bake/mountain.py ROCK_FALL)
+ROCK_FALL = 2.0             # units a unit a fin falls back toward the room beyond (bake/mountain/field.py ROCK_FALL)
 FIN_CRAG = 1.5              # units of the crags' noise on a fin's held top (no level crest)
 
 
@@ -393,7 +393,7 @@ def lay_on(st, h, share):
             return None, None, row
         row["fin"] = {"beyond": there, "gap": round(gap, 1)}
         fin_gap = gap
-        from bake.mountain import crags          # the one source of broken rock (x east, z south)
+        from bake.mountain.field import crags          # the one source of broken rock (x east, z south)
         crag = FIN_CRAG * crags(ex * 16.0, -ny * 16.0)
         lift = (fin_lift(o, hgt, depth, gap) + crag * (o >= 0.0)) * taper
         target = np.maximum(hd, base + lift)

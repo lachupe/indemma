@@ -11,7 +11,7 @@ Two rules, read on the final land:
             neighbour room standing higher that way (the layout's valley, not the land's);
 unless the words of a room beside it state a wall or a drop toward it (side_probes.json's facts: a gorge, a pit, a drop the readings
 name) or it is water. fill() runs in the planes join (tools/planes_join.py join_tiles()) before the doors' hold and again after the banks and the side land; the mountains'
-field digs no such hollow in the first place (bake/mountain.py unpit(), gap_open()). world_rows() reads both on a baked world (--verify:
+field digs no such hollow in the first place (bake/mountain/field.py unpit(), gap_open()). world_rows() reads both on a baked world (--verify:
 there must be none unjustified); tests/test_bake_rules.py check_pits() holds the rules on made-up land."""
 from __future__ import annotations
 

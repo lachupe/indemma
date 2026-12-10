@@ -208,11 +208,11 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                 "info": {spec["id"]: {"floor": float(np.float32(spec["f"]))} for spec in specs}, "overlaps": [], "mountain_report": None,
                 "solved": made, "deathtraps": list(settling.deathtraps) if settling_file else [],
                 "waded": sorted(settling.waded, key=int) if settling_file else []}
-    # The mountains' shape (bake/mountain.py): one field, made once here, which the fine grid's land and the surface both read.
+    # The mountains' shape (bake/mountain/field.py): one field, made once here, which the fine grid's land and the surface both read.
     from bake.shared.common import log
     from bake.fine import natural_places
     from bake.edges import door_sites as doors_
-    from bake.mountain import MountainField
+    from bake.mountain.field import MountainField
     # a lake's, a pool's room is no river's (its shore keeps its wander, FEAT.87); the rest of the open water runs (FIX.263)
     RIVER_NOT = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?|lagoons?)\b", re.I)
     natural = natural_places(rooms)

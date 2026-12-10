@@ -63,7 +63,7 @@ class CodeKey(unittest.TestCase):
         names = {manifest.module_name(p) for p in manifest.code_files("bake.surface_tile")}
         self.assertIn("bake/shared/surface_recipe.py", names)
         self.assertIn("bake/surface_blades.py", names)
-        self.assertIn("bake/mountain.py", names)
+        self.assertIn("bake/mountain/field.py", names)
         self.assertNotIn("bake/tools/verify.py", names)
 
 
@@ -79,7 +79,7 @@ class NoBytes(unittest.TestCase):
 
     def graphs(self):
         graphs = {step: manifest.code_files(*entries, stop=manifest.CODE_STOP[step]) for step, entries in manifest.CODE.items()}
-        for name, entries in (("surface", ("bake.surface_bake", "bake.water_bake", "bake.fine_stage")), ("mountain", ("bake.mountain",)),
+        for name, entries in (("surface", ("bake.surface_bake", "bake.water_bake", "bake.fine_stage")), ("mountain", ("bake.mountain.field",)),
                               ("arda", ("bake.arda", "bake.arda_cache")), ("tile", ("bake.surface_tile",))):
             graphs[name] = manifest.code_files(*entries, stop=manifest.NO_BYTES)
         return graphs

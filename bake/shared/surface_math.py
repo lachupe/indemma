@@ -14,7 +14,7 @@ from bake.shared.surface_recipe import UNIT
 
 def detail_of(h, wet_water, east_units, north_units, relief=None):
     """The land's own detail for heights h at world positions (units): broad swells, crests in the mountains, none on water. With
-    `relief` (the mountains' field at these points, bake/mountain.py MountainField) the mountains are that field, not the old crest."""
+    `relief` (the mountains' field at these points, bake/mountain/field.py MountainField) the mountains are that field, not the old crest."""
     x, z = east_units, -north_units
     swell = 0.65 * value_noise(x / 52.5, z / 52.5) + 0.35 * value_noise(x / 26.0 + 7.3, z / 26.0 + 3.1) - 0.5
     rugged = smoothstep(20.0, 120.0, h)

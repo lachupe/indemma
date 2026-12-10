@@ -208,7 +208,7 @@ def tile_job(job):
         h = np.where(ok & (hi > -1e8) & ~raises, np.minimum(h, cap), h)
         h = np.where(ok & (lo < 1e8) & ~lowers, np.maximum(h, lo - 0.5), h)
     if getattr(C, "mountain", None) is not None:
-        from bake.mountain import BLADE_EXTRA
+        from bake.mountain.field import BLADE_EXTRA
         h = unblade(h, hard | cor | (ssw > 0) | araise, drop=BLADE_DROP + BLADE_EXTRA * C.mountain.share_block(y0, y1, x0, x1))
     else:
         h = unblade(h, hard | cor | (ssw > 0) | araise)

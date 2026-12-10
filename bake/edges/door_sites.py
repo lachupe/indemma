@@ -5,7 +5,7 @@ A door (doors_of()): every way into a space from a stamped room of the world (wo
 compass side) -- the room, its side, the model's icon and the door's point: on the side's line, along it at the middle of the entrance's
 footprint (the client stands a portal's model on its footprint's middle; LocalSpaceRoot), else the side's middle (door_point()). The
 surface's niche (surface_cuts.door_area()), the planes stage's opening (planes_faces.door_openings()) and the mountains' clearance
-(clearance(), bake/mountain.py) all stand there.
+(clearance(), bake/mountain/field.py) all stand there.
 
 The rule (hold(), faults()): the door's THRESHOLD -- DOOR_IN units into the room, out_reach() past the side, DOOR_HALF either way along
 it, its edge wandering and easing out over DOOR_FADE -- lies at the door's floor, the room's floor at its middle (the client seats a
@@ -104,7 +104,7 @@ def doors_of(entrances, rects):
 
 
 def clearance(entrances, rects):
-    """What the mountains' field keeps clear for the ways into the spaces (bake/mountain.py walked_clearance(); every way in, a portal's,
+    """What the mountains' field keeps clear for the ways into the spaces (bake/mountain/field.py walked_clearance(); every way in, a portal's,
     a miniature's or a plain one): ([rect], [((x, y), (x, y))]) in cells: each footprint cell whole, and the front, the line from the
     room's centre through its side ENTRANCE_INTO into the footprint (rooms not stamped give no front)."""
     kept, fronts = set(), set()

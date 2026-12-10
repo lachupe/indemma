@@ -74,7 +74,7 @@ class RegionContext:
     words: dict                      # room id -> pf.read_words()
     B: np.ndarray                    # the coarse land and the broad swell
     wetc: np.ndarray
-    relief: object                   # the mountains' share of B (bake/mountain.py through surface_math.detail_of()), or None
+    relief: object                   # the mountains' share of B (bake/mountain/field.py through surface_math.detail_of()), or None
     # planes_step: every room's plane (h, gx, gy)
     held: dict
     planes: dict
@@ -270,7 +270,7 @@ def classes_and_words_step(ctx):
     calm, wetf = 1.0 - noise.smoothstep(0.45, 0.85, wetc), noise.smoothstep(0.25, 0.6, wetc)
     own = swell * (2.0 + 7.0 * rugged)
     B_plain = land + C.detail * calm * (own + (np.maximum(own, 0.0) - own) * wetf)
-    # the mountains (round 2, 2026-10-22): the base carries the mountains' field (bake/mountain.py), as the surface's window_B() does, so
+    # the mountains (round 2, 2026-10-22): the base carries the mountains' field (bake/mountain/field.py), as the surface's window_B() does, so
     # that the solve round the rooms keeps their crags instead of laying the land beside them flat; one source, faded on what is walked
     mountain = getattr(C, "mountain", None)
     if mountain is not None:
@@ -777,9 +777,9 @@ def stand_areas_step(ctx):
         q = np.clip((rr - pf.ROCK_SHOULDER) / np.maximum(Rr - pf.ROCK_SHOULDER, 1e-6), 0.0, 1.0)
         dome = top - (top - base) * q ** power_
         # (round 2, 2026-10-22: these masses stood as round haystacks beside the rooms) its faces broken as rock: the mountains' crags
-        # (bake/mountain.py crags(), the one source), none on the flat top or at the foot, their size by the mass's height
+        # (bake/mountain/field.py crags(), the one source), none on the flat top or at the foot, their size by the mass's height
         if rock_noise is None:
-            from bake.mountain import ROCK_MASS, crags
+            from bake.mountain.field import ROCK_MASS, crags
             rock_noise = crags(surface_math.east_units(ctx.box, np.arange(i0, i0 + W))[None, :], -surface_math.north_units(ctx.box, np.arange(j0, j0 + H))[:, None])
         rise_ = np.maximum(top - base, 0.0)
         dome = dome + np.minimum(ROCK_MASS[0] * rise_, ROCK_MASS[1]) * np.maximum(rock_noise, ROCK_MASS[2]) * np.sin(np.pi * q) ** 0.7
@@ -1031,7 +1031,7 @@ def side_strips_step(ctx):
     # gap between two stand areas is a blade)
     rock = None
     if any(f_.get("way") == "up" for i in reg_ids for f_ in ctx.pc.side_facts.get(i, {}).values()):
-        from bake.mountain import ROCK_EDGE, ROCK_FALL, ROCK_KNOLL, crags
+        from bake.mountain.field import ROCK_EDGE, ROCK_FALL, ROCK_KNOLL, crags
         ux_, uz_ = surface_math.east_units(ctx.box, np.arange(i0, i1))[None, :], -surface_math.north_units(ctx.box, np.arange(j0, j1))[:, None]
         rock = crags(ux_, uz_)
         # (round 3) the mass's knolls (its top rises and falls by ROCK_KNOLL of its height) and its edge's wander (ROCK_EDGE units)
@@ -1087,7 +1087,7 @@ def side_strips_step(ctx):
                 rise = np.maximum(hgt * ramp - pf.SIDE_BACK * back, 0.0)
                 if rocky:
                     # the top: knolls (ROCK_KNOLL of the height, by noise) over the face's upper part and the held depth; the back: rock
-                    # falling ROCK_FALL a unit from the held depth's end, its line wandering; the mountains' crags (bake/mountain.py
+                    # falling ROCK_FALL a unit from the held depth's end, its line wandering; the mountains' crags (bake/mountain/field.py
                     # crags(), the one source) on the face's upper part, the top and the back, pointed, never level
                     top_ = hgt * (1.0 + ROCK_KNOLL[0] * knoll)
                     rise = np.where(back > 0.0, np.maximum(top_ - ROCK_FALL * np.maximum(back + edge_wander, 0.0), 0.0),
@@ -1148,7 +1148,7 @@ def side_strips_step(ctx):
             better = sel & (wgt > 0) & ((side_w == 0) | ((t_ > side_t) if f_["way"] == "up" else (t_ < side_t)))
             side_w[better], side_t[better] = np.maximum(wgt[better], side_w[better]), t_[better]
             if rocky:
-                # the crags (bake/mountain.py crags(), the one source) on its face's upper part, its top and its back: after the solve, which
+                # the crags (bake/mountain/field.py crags(), the one source) on its face's upper part, its top and its back: after the solve, which
                 # would round them away (style_step())
                 mass = sel & (wgt > 0) & (t_ > land_before + 0.5)
                 share_ = np.where(mass, (wgt / pf.W_SIDE) * noise.smoothstep(0.1, 0.6, np.clip(o / wf, 0.0, 1.0)), 0.0)
@@ -1478,7 +1478,7 @@ def style_step(ctx):
     keep_new = 1.0 - noise.smoothstep(0.0, float(pf.BLEND_EASE), pf.dist_points(pf.dilate(needed, pf.BLEND_HOLD), pf.BLEND_EASE + 1))
     mountain = getattr(C, "mountain", None)
     if mountain is not None:
-        from bake.mountain import KNIFE_EXTRA
+        from bake.mountain.field import KNIFE_EXTRA
         far_today, knives = pf.unknife(today_land, steep=2.0 + KNIFE_EXTRA * mountain.share_block(j0, j1, i0, i1))
     else:
         far_today, knives = pf.unknife(today_land)
@@ -1490,9 +1490,9 @@ def style_step(ctx):
     h_style = keep_new * (h + pf.EDGES_BACK * edges) + (1.0 - keep_new) * far_today
     if ctx.rock_noise is not None and (ctx.rock_w > 0).any():
         # (round 3) the natural walls' rock masses (side_strips_step()) and the flanks the solve rounded off them into domes (the
-        # misty-close haystacks): the mountains' crags (bake/mountain.py rock_crags(), the one source) laid on after the solve, by how high
+        # misty-close haystacks): the mountains' crags (bake/mountain/field.py rock_crags(), the one source) laid on after the solve, by how high
         # the mass stands over the lowest land round it (local_rise()), off the walks and the stand areas and two points round them
-        from bake.mountain import local_rise, rock_crags
+        from bake.mountain.field import local_rise, rock_crags
         mass = pf.dilate(ctx.rock_w > 0, ROCK_FLANK) & ~fixed
         rise_ = np.where(mass, local_rise(h, ROCK_FLANK), 0.0)
         rock_share = noise.smoothstep(1.0, 3.0, pf.dist_points(cor | (owner >= 0), 4))

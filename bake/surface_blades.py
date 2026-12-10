@@ -11,7 +11,7 @@ import numpy as np
 from bake.shared import ctx, native, surface_pieces
 from bake.shared import piece_runner
 from bake.shared.grid import FINE
-from bake.mountain import value_noise
+from bake.mountain.field import value_noise
 from bake.shared.noise import smoothstep
 from bake.shared.surface_math import _shift2, blur, circle_extreme, east_units, north_units
 from bake.surface_paint import paint_classes_cells
@@ -62,7 +62,7 @@ def unblade(h, keep, drop=BLADE_DROP, width=BLADE_WIDTH, rounds=4, ways=((0, 1),
         return h
     h = h.astype(np.float64).copy()
     if isinstance(drop, np.ndarray):
-        drop = drop[m:H - m, m:W - m]       # a drop a point (the mountains allow more: bake/mountain.py BLADE_EXTRA)
+        drop = drop[m:H - m, m:W - m]       # a drop a point (the mountains allow more: bake/mountain/field.py BLADE_EXTRA)
     lib = native.surface() if _native_blades(h, drop, ways, width, m, least, keep) else None
     if lib is not None:
         return _unblade_native(lib, h, keep, drop, width, rounds, ways, least, threads)
@@ -176,7 +176,7 @@ def unblade_all(C, h, label, levels, workers, say, keep=None, pieces=None):
         ring = [(a - 1) % rows, b % rows]
         drop = GLOBAL_BLADE_DROP
         if getattr(C, "mountain", None) is not None:
-            from bake.mountain import BLADE_EXTRA
+            from bake.mountain.field import BLADE_EXTRA
             drop = GLOBAL_BLADE_DROP + BLADE_EXTRA * C.mountain.share_block(a, b, 0, columns)
         key = digest = got = None
         if kept is not None:

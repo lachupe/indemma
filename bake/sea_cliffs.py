@@ -78,7 +78,7 @@ def foot_water(zones, win, box, fine, sdw, kw, corew, stats):
     """The water of each foot of `zones` (feet()) in the window `win` (y0, y1, x0, x1): the room's water from its middle to CLIFF_FOOT (and the
     noise) short of the side, within its own rect. Returns (sdw, kw, corew), the water's signed distance, reach and core, changed."""
     from bake.side_plan import open_sides as OS
-    from bake.mountain import value_noise
+    from bake.mountain.field import value_noise
     y0, y1, x0, x1 = win
     here = [z for z in zones if z["bbox"][2] >= x0 and z["bbox"][0] < x1 and z["bbox"][3] >= y0 and z["bbox"][1] < y1]
     if not here:

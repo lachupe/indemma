@@ -29,7 +29,7 @@ from bake.shared.surface_recipe import STEEP_CUT, UNIT
 BORDER_KIND = {"rock": ("ridge", 3.6), "mountains": ("ridge", 3.2), "hills": ("ridge", 1.5), "forest": ("bank", 1.0), "field": ("bank", 0.8)}
 # a rock fin (FEAT.91 package 10, ADVICE-GEOMETRY.md 2.5 "a room across"): between rooms of rock or the mountains the ridge stands 2.5-4,
 # its height up to FIN_SHARE of its half width (a steep fin, not a swell; the others 0.6), its top broken by the mountains' crags
-# (bake/mountain.py crags(), the one source) by FIN_CRAGS of its height
+# (bake/mountain/field.py crags(), the one source) by FIN_CRAGS of its height
 FIN_CLASSES = ("rock", "mountains")
 BORDER_STEP = {"rock": STEP_MAX, "mountains": 2.1, "hills": 1.5}   # a step's lip keeps the old ridge heights (a drop is the cut's, not a fin)
 FIN_SHARE = 0.95
@@ -262,7 +262,7 @@ def border_side(C, r, letter):
     ends = smoothstep(-1.0, fade_len, np.minimum(a_pt, L - a_pt))
     val = A * bump * ends
     if fin:
-        from bake.mountain import crags
+        from bake.mountain.field import crags
         val *= 1.0 + FIN_CRAGS * np.clip(crags(X * 16.0, -Y * 16.0), -0.7, 1.1) * smoothstep(0.3, 0.8, bump)
     # let down at the plates, the corridors, the cuts and the water
     sd = np.full(X.shape, np.inf)

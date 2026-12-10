@@ -124,7 +124,7 @@ STEP_CODE = {
         os.path.relpath(hand_layer_files.path_of("land"), PROJECT).replace(os.sep, "/"))),
     "land": StepCode(CODE["world"], CODE_STOP["world"]),
     "surface": StepCode(CODE["world"], CODE_STOP["world"]),
-    "mountain": StepCode(("bake.mountain",)),
+    "mountain": StepCode(("bake.mountain.field",)),
     "side_view": _SIDES, "side_first": _SIDES, "side_plan": _SIDES, "side_laid": _SIDES, "side_models": _SIDES,
     "frame_land": _SIDES, "frame_land_view": _SIDES, "frame_storeys": _SIDES, "frame_storeys_view": _SIDES,
     "side_census": _SIDES, "side_census_view": _SIDES,

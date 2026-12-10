@@ -129,7 +129,7 @@ def key_of_parts(parts):
 
 
 def key_of_values(label, values, files=(), code=None):
-    """The key of a state made from `values` and `files` by `code` (key_parts()). fine_stage.fine_stamp() and bake/mountain.py key theirs so."""
+    """The key of a state made from `values` and `files` by `code` (key_parts()). fine_stage.fine_stamp() and bake/mountain/field.py key theirs so."""
     return key_of_parts(key_parts(label, values, files, code))
 
 
