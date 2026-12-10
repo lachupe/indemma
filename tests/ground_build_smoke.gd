@@ -98,8 +98,7 @@ func base_parts(terrain: Node3D) -> Dictionary:
 		"space_claims": terrain.takeup._space_claims.duplicate(true), "space_watch": terrain.takeup._space_watch.duplicate(true)}
 
 func main_base(terrain: Node3D) -> Dictionary:
-	terrain.ways._offsets_known.clear()
-	terrain.ways._offsets_key = ""
+	terrain.ways.forget()
 	terrain.build_mask_base(app.catalogue, app.window, true)
 	terrain.settle_ground()
 	return base_parts(terrain)
@@ -131,7 +130,7 @@ func worker_level(input: GroundInput, meanwhile: Callable = Callable()) -> void:
 	terrain.takeup._mask_base_key = ""
 	terrain._mask_key = ""
 	terrain.takeup._base_table = null
-	terrain.ways._offsets_known.clear()
+	terrain.ways.forget()
 	app.window.spread_distant = true
 	app.window.reload_visuals(false)
 	check(horizon.building and horizon.making_table() != null, "the level 0 is being made from the table")
@@ -236,7 +235,7 @@ func check_map(map_path: String) -> void:
 	var builds: int = int(terrain.stats.get("mask_builds", 0))
 	var takeups: int = int(terrain.stats.get("base_takeups", 0))
 	var mask_before: String = md5(terrain.takeup.base.mask)
-	terrain.ways._offsets_known.clear()
+	terrain.ways.forget()
 	terrain.defer_base()
 	app.profile["mode"] = "cartographer"
 	app.discovery.refresh_discovery(true)

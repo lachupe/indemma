@@ -37,7 +37,7 @@ static func of(catalogue: MapCatalogue, layout: MapLayout, _overlay: MapOverlay)
 		var shot: Dictionary = layout.ground.road_snapshot(id)
 		if not shot.is_empty():
 			input.sensitive[id] = shot
-	input.table = GroundTable.of(catalogue)
+	input.table = GroundTable.of(catalogue, layout)
 	input.stats = {"rooms": input.offsets.size(), "centred": input.cells.size(), "sensitive": input.sensitive.size(),
 		"ms": (Time.get_ticks_usec() - started) / 1000.0}
 	return input

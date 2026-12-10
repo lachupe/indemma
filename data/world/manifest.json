@@ -1,18 +1,18 @@
 {
  "code": {
-  "census": "3510565442e43c35e9972127fce13ce1119cfc94dfa00ba95ca6767c9a6e5479",
-  "edge_land": "840703c1652f83f5c904ac376f8aac9f0f95134716a4f7dff1117d26ebb9bf85",
+  "census": "b59f341173034aeb3832984be397666b49c757f8142d9e9ea8d6d636acf269d3",
+  "edge_land": "e8369dbd1b5110e76624994454b87c9e8c93498f985fa439836810ff33d30c00",
   "edges": "d49ede4c6e1d9f1a53ec2515153c6493a3777c8138e920c3dac124a3fbde263c",
   "facts": "a1a3b8410e84032340155bd9a430060b8c69d568c6872f41dcd635d35d3f50c4",
   "ground_owners": "a6ec8eb14257bf56268ab988a18f566dc49743a1bc03a438dcecf3d32d540d18",
   "layout": "0eab8fbb7937a64c1f03c051e6979ac06a74335159f776c7318a894ed56b9f97",
-  "layout_rooms": "e8a6183bb26a5f2df0a5e90dfd3dd44e65842a933c2a777fbd29094363d5769f",
-  "ledges": "4a8f88c0bf5ea2c1f0942e0300ffacb39aa7068ec345ab3737c18172d5cf515b",
+  "layout_rooms": "83bacbbc60f9ad9b49e75cc0eca1d480744f35b2518cbfff5eaeb1080bee5162",
+  "ledges": "5b6cfc2ba60538065af5095225e0b834b93fdfa7154b19a0f4ad0d49949e1ce5",
   "people": "d01824e32737eedd930e722e58869982142b026c6b2416b2e4b940268b9f8247",
   "planes": "186232c1d44094bb551cbec9b9fadfa686245a15f4c7b00499a78ed383211fcc",
   "rooms": "dddf4cf43c9e80fb937f7789170eb6ecf17d0f4e9ea9257e52ccf50e2157fee4",
-  "settle": "3510565442e43c35e9972127fce13ce1119cfc94dfa00ba95ca6767c9a6e5479",
-  "ways": "4a8f88c0bf5ea2c1f0942e0300ffacb39aa7068ec345ab3737c18172d5cf515b",
+  "settle": "b59f341173034aeb3832984be397666b49c757f8142d9e9ea8d6d636acf269d3",
+  "ways": "5b6cfc2ba60538065af5095225e0b834b93fdfa7154b19a0f4ad0d49949e1ce5",
   "world": "1754c433d268a5d7d1b0b0261225ef85bf8e25e927df994ef72d2646fec716ca"
  },
  "code_files": {
@@ -161,7 +161,7 @@
    "src/shared/core/json_file.gd": "4f66ea155b190e9ec105483c56eaaf7cbcb07554068ab36fc76891f3e1bfeb5f",
    "src/shared/core/prof.gd": "47d7fb701b53f6c1a14e2f155e6df56180ef16760f26e500ef478b4ffc3585c0",
    "src/shared/core/threads.gd": "6a21459f42e631791a7cacead0d51684344839c94d2bdfc281437b6f88fbd0a7",
-   "src/shared/core/typed_read.gd": "e5e2e684dcb9494583b3d15d61d57cddb861745e3948202e868ffeb9ed517d00",
+   "src/shared/core/typed_read.gd": "0406f06d7252500f428fccde68cd04e08f467c5ad7527cdcb12436f632e7eb13",
    "src/shared/core/value_hash.gd": "cf0155cf7b41d33fd8b11c13e54a1ed2d2bcc8711a199c4e0cde824d492e8aed",
    "src/shared/core/vocab.gd": "3018db4fd56b8b753211c27d0e80761ef599bfaa3936bb837e12c5c45538141c",
    "src/shared/core/workers.gd": "7a050131c95867cd54b400d0111774917716b18615b44d050c393191aa86e8da",
@@ -367,7 +367,7 @@
    "src/shared/core/json_file.gd": "4f66ea155b190e9ec105483c56eaaf7cbcb07554068ab36fc76891f3e1bfeb5f",
    "src/shared/core/prof.gd": "47d7fb701b53f6c1a14e2f155e6df56180ef16760f26e500ef478b4ffc3585c0",
    "src/shared/core/threads.gd": "6a21459f42e631791a7cacead0d51684344839c94d2bdfc281437b6f88fbd0a7",
-   "src/shared/core/typed_read.gd": "e5e2e684dcb9494583b3d15d61d57cddb861745e3948202e868ffeb9ed517d00",
+   "src/shared/core/typed_read.gd": "0406f06d7252500f428fccde68cd04e08f467c5ad7527cdcb12436f632e7eb13",
    "src/shared/core/value_hash.gd": "cf0155cf7b41d33fd8b11c13e54a1ed2d2bcc8711a199c4e0cde824d492e8aed",
    "src/shared/core/vocab.gd": "3018db4fd56b8b753211c27d0e80761ef599bfaa3936bb837e12c5c45538141c",
    "src/shared/core/workers.gd": "7a050131c95867cd54b400d0111774917716b18615b44d050c393191aa86e8da",
@@ -976,7 +976,7 @@
    "src/shared/core/json_file.gd": "4f66ea155b190e9ec105483c56eaaf7cbcb07554068ab36fc76891f3e1bfeb5f",
    "src/shared/core/prof.gd": "47d7fb701b53f6c1a14e2f155e6df56180ef16760f26e500ef478b4ffc3585c0",
    "src/shared/core/threads.gd": "6a21459f42e631791a7cacead0d51684344839c94d2bdfc281437b6f88fbd0a7",
-   "src/shared/core/typed_read.gd": "e5e2e684dcb9494583b3d15d61d57cddb861745e3948202e868ffeb9ed517d00",
+   "src/shared/core/typed_read.gd": "0406f06d7252500f428fccde68cd04e08f467c5ad7527cdcb12436f632e7eb13",
    "src/shared/core/value_hash.gd": "cf0155cf7b41d33fd8b11c13e54a1ed2d2bcc8711a199c4e0cde824d492e8aed",
    "src/shared/core/vocab.gd": "3018db4fd56b8b753211c27d0e80761ef599bfaa3936bb837e12c5c45538141c",
    "src/shared/core/workers.gd": "7a050131c95867cd54b400d0111774917716b18615b44d050c393191aa86e8da",
@@ -1175,7 +1175,7 @@
    "src/shared/core/json_file.gd": "4f66ea155b190e9ec105483c56eaaf7cbcb07554068ab36fc76891f3e1bfeb5f",
    "src/shared/core/prof.gd": "47d7fb701b53f6c1a14e2f155e6df56180ef16760f26e500ef478b4ffc3585c0",
    "src/shared/core/threads.gd": "6a21459f42e631791a7cacead0d51684344839c94d2bdfc281437b6f88fbd0a7",
-   "src/shared/core/typed_read.gd": "e5e2e684dcb9494583b3d15d61d57cddb861745e3948202e868ffeb9ed517d00",
+   "src/shared/core/typed_read.gd": "0406f06d7252500f428fccde68cd04e08f467c5ad7527cdcb12436f632e7eb13",
    "src/shared/core/value_hash.gd": "cf0155cf7b41d33fd8b11c13e54a1ed2d2bcc8711a199c4e0cde824d492e8aed",
    "src/shared/core/vocab.gd": "3018db4fd56b8b753211c27d0e80761ef599bfaa3936bb837e12c5c45538141c",
    "src/shared/core/workers.gd": "7a050131c95867cd54b400d0111774917716b18615b44d050c393191aa86e8da",
@@ -1781,7 +1781,7 @@
    "src/shared/core/json_file.gd": "4f66ea155b190e9ec105483c56eaaf7cbcb07554068ab36fc76891f3e1bfeb5f",
    "src/shared/core/prof.gd": "47d7fb701b53f6c1a14e2f155e6df56180ef16760f26e500ef478b4ffc3585c0",
    "src/shared/core/threads.gd": "6a21459f42e631791a7cacead0d51684344839c94d2bdfc281437b6f88fbd0a7",
-   "src/shared/core/typed_read.gd": "e5e2e684dcb9494583b3d15d61d57cddb861745e3948202e868ffeb9ed517d00",
+   "src/shared/core/typed_read.gd": "0406f06d7252500f428fccde68cd04e08f467c5ad7527cdcb12436f632e7eb13",
    "src/shared/core/value_hash.gd": "cf0155cf7b41d33fd8b11c13e54a1ed2d2bcc8711a199c4e0cde824d492e8aed",
    "src/shared/core/vocab.gd": "3018db4fd56b8b753211c27d0e80761ef599bfaa3936bb837e12c5c45538141c",
    "src/shared/core/workers.gd": "7a050131c95867cd54b400d0111774917716b18615b44d050c393191aa86e8da",
@@ -1984,7 +1984,7 @@
    "src/shared/core/json_file.gd": "4f66ea155b190e9ec105483c56eaaf7cbcb07554068ab36fc76891f3e1bfeb5f",
    "src/shared/core/prof.gd": "47d7fb701b53f6c1a14e2f155e6df56180ef16760f26e500ef478b4ffc3585c0",
    "src/shared/core/threads.gd": "6a21459f42e631791a7cacead0d51684344839c94d2bdfc281437b6f88fbd0a7",
-   "src/shared/core/typed_read.gd": "e5e2e684dcb9494583b3d15d61d57cddb861745e3948202e868ffeb9ed517d00",
+   "src/shared/core/typed_read.gd": "0406f06d7252500f428fccde68cd04e08f467c5ad7527cdcb12436f632e7eb13",
    "src/shared/core/value_hash.gd": "cf0155cf7b41d33fd8b11c13e54a1ed2d2bcc8711a199c4e0cde824d492e8aed",
    "src/shared/core/vocab.gd": "3018db4fd56b8b753211c27d0e80761ef599bfaa3936bb837e12c5c45538141c",
    "src/shared/core/workers.gd": "7a050131c95867cd54b400d0111774917716b18615b44d050c393191aa86e8da",
@@ -2684,7 +2684,7 @@
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b",
   "data/world_overlay.json": "falls:9767137e9f1ab29c0c3f5860ccaa418298d9fbee09e29daef177063bc7f4b948"
  },
- "key": "5eb6dc6c6e35626bbf023cb74a19eca0a55d2ff415a8259509f29a86e4f86d63",
+ "key": "7913d397ca2006de057689224e6bd0bd479c923a95147e0cd52321bf4a44cfca",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -2779,8 +2779,8 @@
    "sha256": "7079bf624c7a0951007d96acbf562b98049d090e834d68c23d2b4d43135ec0be"
   },
   "layout.var": {
-   "bytes": 16673894,
-   "sha256": "17a3f8420c5bea4c98da72046217249cd4410d95268eeced2b77a5f16cc65c1d"
+   "bytes": 16673895,
+   "sha256": "83a606ed3d2f939a774f2b0ead5420183605a2990cf1824dbed6e6f49f126414"
   },
   "ledges.json": {
    "bytes": 43813,
@@ -2835,8 +2835,8 @@
    "sha256": "660deb3da4f5257258c72555113207ec059974291eb36bc2ca492b2956060613"
   },
   "planes_faces.json": {
-   "bytes": 677421,
-   "sha256": "b6ba26d9347cd1d6dcaf8bfce5742ebe95ae0b428146eb06f59b58b495477185"
+   "bytes": 677423,
+   "sha256": "d150e3212745f1f3b8954e0cd43e3a11b885a626fb58a85d12c458308c32756c"
   },
   "play_zones.json": {
    "bytes": 1106115,
@@ -2864,7 +2864,7 @@
   },
   "room_land.json.gz": {
    "bytes": 1248436,
-   "sha256": "21355a39f893ebc5704702ec51b15634cd706fced063a92582699c5664a5d415"
+   "sha256": "8f65736bebc74cbed0619db8f7739e273ece30cc815cf8e7208dfbc28cafccce"
   },
   "rooms.json.gz": {
    "bytes": 12962353,
@@ -2904,7 +2904,7 @@
   },
   "side_ways.json.gz": {
    "bytes": 440817,
-   "sha256": "c6387fedae5cfc4555e5c02a39dd6060632e9b9860d3090083de00ad0869568b"
+   "sha256": "b75d9a1636fe7777e86a40f1ef85b6d5e37d59706c01cc2de52d9fcbf29f4f2b"
   },
   "sides.json": {
    "bytes": 9402764,
@@ -2952,7 +2952,7 @@
   },
   "ways.json.gz": {
    "bytes": 2653227,
-   "sha256": "240f46da5bcd5662024d76ef17f67ec1aee49ea9c299cd5f939d2d0f65c60d26"
+   "sha256": "4ec04850a239a94ae40677e3a28c7540aef53af318d04fc5dd07e757c6039449"
   },
   "ways.var": {
    "bytes": 3341824,
