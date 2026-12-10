@@ -8376,6 +8376,48 @@
    "drawn_check": "tests/quick_buttons_smoke.gd run() (the buttons as drawn on the HUD: over the cells, in order, on one line, the lowest left out of a narrow band)",
    "ticket": "FEAT.370",
    "state": "settled"
+  },
+  {
+   "id": "surface.rank",
+   "sees": "two surfaces at one walked height never flicker: every layer that may lie there (the world's land, a frame's land, a space's foot ground, an instance's surround ground, a room's plate, a pad, a deck, a way's piece, a well's lining, a prop's base, water, the cave shell's floor, an instance's apron, the place cover, the trodden track) stands on one rank of one separation step over the walked floor, the world's land LAND_UNDER under every plate and a plate eased onto it EASE_OVER_LAND over it",
+   "stage": "shared numbers",
+   "owner": "bake/surface_rank.py:offset",
+   "record": "",
+   "readers": [
+    "bake/frame_land.py:make",
+    "bake/ground/terrain_facts.gd",
+    "bake/tools/two_surfaces_census.py",
+    "src/runtime/world/frame_land.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/world/surround_field.gd",
+    "src/runtime/world/place_cover.gd",
+    "src/runtime/world/place_envelope.gd",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/world/world_terrain.gd",
+    "src/shared/map/foot_read.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/height/surface_rank.gd",
+     "of": "bake/surface_rank.py",
+     "parity": "tests/test_surface_rank.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "ReliefMaths\\.(LAND_UNDER|EASE_LIFT)|FrameLand\\.UNDER_ROOM|LocalSpaceRoot\\.(LAND_UNDER|GROUND_DROP)|InstanceSurround\\.GROUND_SINK|PlaceCover\\.LIFT|PlaceEnvelope\\.(TRACK_)?LIFT\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.796 step 4 (SurfaceRank: one rank each, one step)"
+    }
+   ],
+   "guards": [
+    "tests/test_surface_rank.py",
+    "tests/test_frame_land.py"
+   ],
+   "drawn_check": "tools/flicker_census.gd (every visible mesh of the window and the world's land as drawn: faces of two meshes within SurfaceRank.STEP over one place)",
+   "ticket": "FIX.796 step 4",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

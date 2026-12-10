@@ -86,7 +86,7 @@ static func under_land(layout: MapLayout, space: StringName, cells: Array) -> bo
 		for j: int in range(5):
 			for i: int in range(5):
 				var land: float = layout.ground.land_at_point((cell.x - 0.5 + i * 0.25) * Grid.SIZE, -(cell.y - 0.5 + j * 0.25) * Grid.SIZE)
-				if land - ReliefMaths.LAND_UNDER - floor_y > Grid.LEVEL_HEIGHT:
+				if land - SurfaceRank.LAND_UNDER - floor_y > Grid.LEVEL_HEIGHT:
 					return true
 	return false
 

@@ -12,8 +12,8 @@ NOT read, out of reach of the bake's files (the game draws them): props flush wi
 (drawn at runtime from words), the game's soil skirts, the frame land under the storey cut (the client cuts and sinks it), the cave shell
 (cave_shell.bin, an instance's own rock), side_pieces, a miniature's runtime plate, a prop's base.
 
-What the client separates by a constant is modelled, so it is not counted as a fight: the world land lies LAND_UNDER under every plate
-(TerrainFacts.LAND_UNDER), a frame's land lies UNDER_ROOM under every room's floor (FrameLand.UNDER_ROOM), a deck is DECK_THICKNESS thick.
+What the client separates by a rank is modelled, so it is not counted as a fight: the world land lies surface_rank.LAND_UNDER under every
+plate, a frame's land lies on its rank under every room's floor (bake/surface_rank.py, the game's SurfaceRank), a deck is DECK_THICKNESS thick.
 The raw ties those constants clear are counted apart (`cleared`).
 
     python3 -m bake.tools.two_surfaces_census [--world=DIR] [--map=FILE] [--room=ID ...] [--gap=0.032] [--json] [--tickets]
@@ -36,6 +36,7 @@ import numpy as np
 
 from bake import frame_land as fl
 from bake.land_codecs import DECK_THICKNESS
+from bake.surface_rank import LAND_UNDER
 from bake.paths import ROOT
 from bake.world_io import WorldFolder, runs_labels
 
@@ -45,8 +46,6 @@ CLASSES = ("deck_vs_land", "deck_vs_water", "deck_vs_deck", "plate_vs_deck", "pl
 GAP = 0.032                # two float16 steps of the land at 16-32 (0.0156 each) over 0.03, tools/deck_surfaces_probe.gd's two faces; flicker_census.gd's CLEAR is 0.02 (see --gap)
 MIN_POINTS = 4             # fine points (a quarter of 1/16 cell squared... a sliver at a seam does not read as a flicker): fewer is no hit
 MIN_AREA = 0.02            # cells squared two room rectangles must share (flicker_census's frame check)
-LAND_UNDER = 0.3           # TerrainFacts.LAND_UNDER: the world's land lies this far under every plate
-UNDER_ROOM = 0.03          # FrameLand.UNDER_ROOM: a frame's land lies this far under a room's floor
 from bake.grid import CELL_UNITS as GRID
 BRIDGE_HALF = 3.5          # bake/surface_recipe.py BRIDGE_HALF: a bridge's plate is a strip as wide as its deck (units)
 PLATE_KINDS = ("built", "floor")

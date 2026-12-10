@@ -206,6 +206,37 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+Slice 2 (2026-12-10, bug fixes session, branch fix/796-surface-rank): step 4's first half, the surface registry. One owner,
+`bake/surface_rank.py` (STEP 0.02, LAND_UNDER 0.3, EASE_OVER_LAND three steps, a rank per layer); `tools/gen_surface_rank.py` writes the
+game's copy `src/shared/map/height/surface_rank.gd` (class SurfaceRank, `SurfaceRank.offset(layer)`), held to the owner by
+tests/test_surface_rank.py (generated so the game keeps consts, as BAKE.20's land codecs; the bake's Python and the census import the
+module, so no number is written twice). Ranks over the walked floor: land -LAND_UNDER; surround ground -3; frame land and a space's foot
+ground -1; plate, pad, deck, way piece, prop base, water, shell floor 0 (the one owner of the ground there); well and apron +1; cover +2;
+track +3. STEP is today's smallest working gap (the apron and the well's lining over the floor); no two layers that can overlap are now
+closer than it (cover and apron were 1.5 cm apart, cover and track 2.5 cm).
+Moved (a visible change of a few cm, one look later): a frame's land under a room's floor 0.03 -> 0.02 (FrameLand and bake/frame_land.py:
+the open land past a room bakes 1 cm higher, so frame_land.bin changes at the next bake); a space's foot ground (LocalSpaceRoot GROUND_DROP)
+-0.03 -> -0.02; the place cover 0.035 -> 0.04 (times the drawn scale); a well with no floor under it runs 0.02 past the lower floor, was
+0.05. Kept: LAND_UNDER 0.3, the eased edge 0.06 (TerrainFacts.land_edge(): bake output unchanged), apron 0.02, track 0.06, the well's
+lining top and dark bottom 0.02, the surround ground 0.06 (InstanceSurround GROUND_SINK). Deleted: ReliefMaths.LAND_UNDER and EASE_LIFT
+(25 readers read SurfaceRank), FrameLand.UNDER_ROOM, LocalSpaceRoot.LAND_UNDER and GROUND_DROP, InstanceSurround.GROUND_SINK,
+PlaceCover.LIFT, PlaceEnvelope LIFT and TRACK_LIFT, the census's own LAND_UNDER and UNDER_ROOM, and two no-op heights (BankMesh
+GROUND_LIFT 0.0, FrameLand SHEET_RISE 0.0). flicker_census.gd's CLEAR is SurfaceRank.STEP.
+Not surfaces, read wrong in Problem 4: CaveShellDraw GROUND_LIFT 0.05 and the shell top's 0.06 set the palette's `lift` uniform
+(palette.gdshaderinc: a colour brightening), as does WayRubbleLook.LIFT; GroundWayBuilder.HOLD_INTO presses a climb's holds 0.05 into the
+rock face, sideways. They stay. Contract: tests/test_surface_rank.py forbids a new const named LIFT or UNDER of a float in src/ and bake/
+GDScript, and a numeric LAND_UNDER, UNDER_ROOM or EASE_LIFT in bake/, tools/ or tests/ Python, outside tests/surface_offset_allow.json
+(each entry with the reason it is no surface: HUD, labels, markers, camera, colour, bodies under water or decks); a gone entry must
+leave the list. facts.json row surface.rank (forbids the deleted names).
+Unverified (needs Godot after the coordinator's landing gate): the smokes touched (frame_land_made_up, ground_edges, ground_height,
+portal_icons, redhorn_pass, ground_audit), the class cache for the new class, flicker_census on the Covers rooms, and one look at a frame
+land room, a foot ground and the place cover. Needs the frame land bake stage.
+State note, step 4's second half (not started): WorldTerrain already cuts a way's opening (facts row way.land_hole, FIX.879 set_cuts), so
+what is left is RoomWaysBuilder asking the ground's owner (lay the lip on GroundHeight.at(), the well under it) instead of a level floor;
+the bake writing each runtime layer's footprint and rank into surface.json so two_surfaces_census.py reads all ranks (its GAP 0.032 then
+becomes SurfaceRank.STEP and its "not read" list empties); land_vertex.gdshaderinc's `base = -0.3` default (always set from SurfaceRank by
+WorldTerrain) and PlaceCover's 0.004 a patch stacking inside the cover layer are the last literal copies seen.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

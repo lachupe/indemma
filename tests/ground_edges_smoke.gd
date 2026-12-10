@@ -322,9 +322,6 @@ func check_streets(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(indoors_spanned.is_empty(), "No room indoors gives way to the land: %s" % [indoors_spanned])
 	check(walled_spanned.is_empty(), "No walled side gives way to the land: %s" % [walled_spanned])
 
-## L4-A: in steep country a room's ground eases down to the land at its edge (TerrainFacts.land_edge(), ground_height()).
-## On the line the floor gives way along, the ground stands on the land as the land is drawn (land_between() less
-## LAND_UNDER, EASE_LIFT over it); and two rooms sharing a side stand at one height all along it.
 func check_eased_edges(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	var us: int = 0
@@ -389,8 +386,8 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 						continue
 					var ground: float = floor + GroundHeight.room_ground_at(reliefs[id], edges[id], at)
 					var land: float = GroundHeight.land_between(layout, Vector2(cell.x + at.x / Grid.SIZE, cell.y - at.y / Grid.SIZE)) \
-						- ReliefMaths.LAND_UNDER
-					worst_line = maxf(worst_line, absf(ground - land - ReliefMaths.EASE_LIFT))
+						- SurfaceRank.LAND_UNDER
+					worst_line = maxf(worst_line, absf(ground - land - SurfaceRank.EASE_OVER_LAND))
 					lines += 1
 					alone_lines += 1 if faced else 0
 			# A side shared with another room that eases: one height along it.

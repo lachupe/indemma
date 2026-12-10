@@ -222,7 +222,7 @@ func part_b() -> void:
 	check(between < 0.01, "and LandHeight.drawn_at() (the mesh's triangles) equals at() between the points at the same %d places (worst %.4f)" % [points, between])
 	# The shader's base as it is drawn (BUGHUNT 1.3 / 8.2): `base` under a plate, none on a cell the land owns (base * (1 - owned)), and
 	# ring 0's land read off the fine ground. With base 0 above, a walker 0.30 under every owned cell went unseen.
-	land.base = -ReliefMaths.LAND_UNDER
+	land.base = -SurfaceRank.LAND_UNDER
 	land.ground = ground
 	var owned_bytes := PackedByteArray()
 	owned_bytes.resize(130 * 120)
@@ -237,7 +237,7 @@ func part_b() -> void:
 			var cell := Vector2(middle.x + dx, middle.y + dz)
 			var xz := Vector2(cell.x * 16.0, -cell.y * 16.0)
 			var is_owned: bool = floori(cell.x - land.box.x + 0.5) % 2 == 0
-			var expected: float = ground.at(xz.x, xz.y) + (0.0 if is_owned else -ReliefMaths.LAND_UNDER)
+			var expected: float = ground.at(xz.x, xz.y) + (0.0 if is_owned else -SurfaceRank.LAND_UNDER)
 			if is_owned:
 				owned_seen += 1
 			else:
@@ -245,7 +245,7 @@ func part_b() -> void:
 			base_worst = maxf(base_worst, absf(land.drawn_at(xz) - expected))
 	check(owned_seen > 0 and plated_seen > 0 and base_worst < 0.01,
 		"LandHeight.drawn_at() lays the land %.2f under a plate and not on an owned cell (%d owned, %d plated, worst %.4f)" % [
-			ReliefMaths.LAND_UNDER, owned_seen, plated_seen, base_worst])
+			SurfaceRank.LAND_UNDER, owned_seen, plated_seen, base_worst])
 	land.ground = null
 	land.owned = null
 	land.base = 0.0

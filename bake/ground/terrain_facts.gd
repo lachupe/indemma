@@ -249,7 +249,7 @@ static func eased_edge(catalogue: MapCatalogue, id: String) -> PackedFloat32Arra
 		for i: int in range(ReliefMaths.EDGE_LATTICE):
 			points.append(Vector2(cell.x + (-8.0 + ReliefMaths.EDGE_STEP * i) / Grid.SIZE, cell.y - (-8.0 + ReliefMaths.EDGE_STEP * j) / Grid.SIZE))
 	for height: float in GroundHeight.lands_between(layout, points):
-		var target: float = height - ReliefMaths.LAND_UNDER + ReliefMaths.EASE_LIFT - floor
+		var target: float = height - SurfaceRank.LAND_UNDER + SurfaceRank.EASE_OVER_LAND - floor
 		far = maxf(far, absf(target))
 		result.append(target)
 	if far < ReliefMaths.EASE_LEAST:

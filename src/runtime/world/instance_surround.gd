@@ -31,7 +31,6 @@ const DARK_FROM := Vector2(2.4, 6.5)
 const DARK_LEFT: float = 0.12
 const DARK_REACH := Vector2(10.0, 26.0)
 const TILT_HALF: float = Grid.SIZE * 0.5 - 0.05
-const GROUND_SINK: float = 0.06
 const GROUND_ROLL: float = 1.6
 const GROUND_FLAT: float = 24.0
 const WAY_REACH: float = 28.0
