@@ -40,6 +40,13 @@ class Recording:
         self.spool = None
         self._taken = 0
         self._spooled = set()
+        self.created = set()
+
+    def wrote(self, path):
+        """A write of `path`: a file whose first access in this recording is a write is the run's own output, and a later read of it is no input."""
+        path = os.path.abspath(os.fsdecode(path))
+        if ("f", path) not in self._reads and ("s", path) not in self._reads:
+            self.created.add(path)
 
     @property
     def reads(self):
@@ -48,7 +55,7 @@ class Recording:
 
     def add(self, kind, path):
         path = os.path.abspath(os.fsdecode(path))
-        if (kind, path) in self._reads:
+        if (kind, path) in self._reads or path in self.created:
             return
         stamp = _stamp(path)
         self._reads[(kind, path)] = stamp
@@ -164,6 +171,11 @@ def _add(kind, path):
         rec.add(kind, path)
 
 
+def _wrote(path):
+    for rec in _ACTIVE:
+        rec.wrote(path)
+
+
 def touch(path):
     """A read of `path` served from memory (a loader's cache): every recording running now holds it."""
     if _ACTIVE:
@@ -179,10 +191,15 @@ def _audit(event, args):
             return
         if mode is not None:
             if any(c in str(mode) for c in "wax+"):
+                _wrote(path)
                 return
         elif flags is not None and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT):
+            _wrote(path)
             return
         _add("f", path)
+    elif event == "os.rename":
+        if len(args) > 1 and args[1] is not None and not isinstance(args[1], int):
+            _wrote(args[1])
     elif event in ("os.listdir", "os.scandir"):
         path = args[0] if args else "."
         if path is None or isinstance(path, int):
